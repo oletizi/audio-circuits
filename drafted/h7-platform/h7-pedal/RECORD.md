@@ -3376,7 +3376,8 @@ before the fix), fails on `kicad-pro` (control 8).
 root stub label and its block page's hierarchical label): 12 warnings, no error, so no allowance.
 **Why MIDI_PIN4 draws the error and MIDI_PIN5 the warning is the pin count of the net on its page**
 (diagnosed by the Task 11b review; re-measured at fix round 1 with its `midi_probe2.py` on scratch
-copies, the MIDI exclusion removed): midi_i2c as committed (R88 to R91 pin 2, four pins) gives
+copies, the MIDI exclusion removed; that probe was never committed, and the final review's I3 rebuilt
+it as `repair/tools/midi_probe2.py`, which reproduced every result here and exits non-zero on drift): midi_i2c as committed (R88 to R91 pin 2, four pins) gives
 `label_dangling`; R90 and R91 removed (two pins), `label_dangling`; R89 to R91 removed (R88 alone),
 `isolated_pin_label` on the root label and the hierarchical label, as MIDI_PIN5 (R92 alone) and the
 SPAREs (one pad each) show. kicad-cli 10.0.5 reports a root stub label meeting no other sheet as

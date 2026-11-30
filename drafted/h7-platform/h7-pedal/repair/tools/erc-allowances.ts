@@ -38,7 +38,7 @@
  * Task 11b review, re-measured at its fix round 1): kicad-cli 10.0.5 reports a root stub label that
  * meets no other sheet as `label_dangling` when its net has two or more pins (MIDI_PIN4: R88 to R91)
  * and `isolated_pin_label` when it has one (MIDI_PIN5: R92; each SPARE: its socket pad); with R89 to
- * R91 removed in a scratch copy, MIDI_PIN4's became the warning too. The expr_ref entry is keyed in the root's `.kicad_pro` with the GND
+ * R91 removed in a scratch copy, MIDI_PIN4's became the warning too (`midi_probe2.py` beside this file re-runs it). The expr_ref entry is keyed in the root's `.kicad_pro` with the GND
  * flag's uuid on the root (`draughting/pages/kicad-pro.ts`, Task 11b).
  *
  * DATA ONLY. How narrowly an allowance matches, and the model check every entry is held to, are
