@@ -89,14 +89,19 @@ same() {
   echo "generated repair/$1 matches the committed copy"
 }
 
-# akcli's stderr goes to a file in the work directory, named in the failure, so a refusal keeps its
-# reason (Task 7a review M2: it went to /dev/null).
+# akcli's stdout and stderr each go to a file in the work directory, both named in the failure, so a
+# refusal keeps its reason (Task 7a review M2: stderr went to /dev/null; h7 pedal final review M5:
+# the draw's stdout was held in a variable and lost on a non-zero exit).
 apply() {
   err="$work/akcli-$(echo "$2" | tr '/' '-').err"
-  "$akcli" plan "$work/$1" --ops "$work/repair/$2" 2>"$err.plan" | tail -1 || fail "akcli plan $2 failed; its stderr is in $err.plan"
-  log="$("$akcli" draw "$work/$1" --ops "$work/repair/$2" --apply 2>"$err.draw")" || fail "akcli draw $2 --apply failed; its stderr is in $err.draw"
-  echo "$log" | tail -1
-  echo "$log" | grep -q 'status: APPLIED' || fail "akcli draw $2 did not report APPLIED - nothing was written; its stderr is in $err.draw"
+  "$akcli" plan "$work/$1" --ops "$work/repair/$2" >"$err.plan.out" 2>"$err.plan" \
+    || fail "akcli plan $2 failed; its stdout is in $err.plan.out and its stderr in $err.plan"
+  tail -1 "$err.plan.out"
+  "$akcli" draw "$work/$1" --ops "$work/repair/$2" --apply >"$err.draw.out" 2>"$err.draw" \
+    || fail "akcli draw $2 --apply failed; its stdout is in $err.draw.out and its stderr in $err.draw"
+  tail -1 "$err.draw.out"
+  grep -q 'status: APPLIED' "$err.draw.out" \
+    || fail "akcli draw $2 did not report APPLIED - nothing was written; its stdout is in $err.draw.out and its stderr in $err.draw"
 }
 
 # 1. make draw: one draft per block, each intent and each draft checked against the record.
