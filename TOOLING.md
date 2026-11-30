@@ -1197,7 +1197,8 @@ part is unchanged** and keeps the per-kind path, even when it declares `symbolPi
 - **copperhead needs nothing new.** The intent names `REF.<number>`, and copperhead places each unit
   of a multi-unit symbol as its own instance from the pin numbers.
 - **Reading a symbol unit by unit** is `symbolUnitPins` (`lib/kicad/symbol-library.ts`),
-  `{ unit, pins }[]` in unit order. The flat `symbolPins` and `symbolStrokeSegments` still refuse a
+  `{ unit, pins }[]` in unit order. The flat `symbolPins` and `symbolStrokeSegments` (the latter in
+  `lib/kicad/symbol-strokes.ts` since the h7 pedal final review's M2) still refuse a
   multi-unit symbol: the first would merge the units' pins, and nothing on the drawing path needs
   the second.
 - **The fixture** is `tests/fixtures/dual-opamp-board/`: one `Amplifier_Operational:TL072` with both
