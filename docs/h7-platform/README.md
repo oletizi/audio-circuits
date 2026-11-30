@@ -32,7 +32,7 @@ In this directory:
 - [schematic-checklist.md](schematic-checklist.md): the checklist items that are about the circuit.
 - [bring-up.md](bring-up.md): the bring-up acceptance checklist, BU-01 to BU-29 and BL-1 to BL-4.
 - [open-items.md](open-items.md): every unresolved requirement, allowance and freeze blocker, each with the phase that must close it, and the conflict entries.
-- [research/proven-reference-designs.md](research/proven-reference-designs.md) and [research/processor-module-form-factors.md](research/processor-module-form-factors.md): the two platform research surveys.
+- [research/proven-reference-designs.md](research/proven-reference-designs.md) and [research/processor-module-form-factors.md](research/processor-module-form-factors.md): the two platform research surveys. [research/bart-audio-core-prior-art.md](research/bart-audio-core-prior-art.md): b:art instruments' STM32H723 module and PCM3060 carrier (2026-11-30), the same module-and-carrier split, compared with ours.
 
 Elsewhere in this repository:
 - [circuits/h7-platform/module-interface.json](../../circuits/h7-platform/module-interface.json): the 40-pin module contract, `"status": "draft"`, byte-identical to the pedals file.
