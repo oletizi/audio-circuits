@@ -20,13 +20,11 @@
  * AO3400A and 2N7002 numbering: 1 G, 2 S, 3 D (CR-PEDAL-SYMBOL-AO3400A). Block-private nets: MSW_G
  * (Q_MSW's gate), MSW_X (the documents' node X), MSW_GH (C_GS to D_GS), MSWD_D, VDIS_D.
  */
-import type { Network, PartSpec } from "../../../lib/model/index.ts"
+import type { Network } from "../../../lib/model/index.ts"
 import { CAPACITOR, RESISTOR, TEST_POINT } from "../parts.ts"
 import { AO3400A, AOD4185, BAS116H } from "../pedal-parts.ts"
-import { block, capacitor, diode, part, resistor } from "./build.ts"
+import { block, capacitor, diode, part, resistor, withMpn } from "./build.ts"
 import { contractNet } from "./nets.ts"
-
-const withMpn = (base: PartSpec, mpn: string): PartSpec => ({ ...base, mpn })
 
 const VIN_MSW = "VIN_MSW"
 const VIN_MOD = contractNet("VIN_MOD")

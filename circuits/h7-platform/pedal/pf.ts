@@ -25,12 +25,10 @@
  * The block-private nets PF_OK (the documents' name), PF_CLAMP, PF_SENSE and PF_CT are named for the
  * node each is; PF_TRIP and PF_ON are shared (`nets.ts`).
  */
-import type { Network, PartSpec } from "../../../lib/model/index.ts"
+import type { Network } from "../../../lib/model/index.ts"
 import { CAPACITOR, RESISTOR } from "../parts.ts"
 import { BAS116H, SN74LVC2G14, TPS3808G01 } from "../pedal-parts.ts"
-import { block, capacitor, diode, part, resistor } from "./build.ts"
-
-const withMpn = (base: PartSpec, mpn: string): PartSpec => ({ ...base, mpn })
+import { block, capacitor, diode, part, resistor, withMpn } from "./build.ts"
 
 const VIN = "VIN"
 const V5A = "5V_A"

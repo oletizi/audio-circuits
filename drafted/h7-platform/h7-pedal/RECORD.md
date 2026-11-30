@@ -281,7 +281,8 @@ report under its one-block root (the file's header has both):
 `cross-page-drivers.ts` is unchanged. **The 5V_A entry was checked against the page that holds its
 driver**: the ldo_vmid page draws U4 pin 1, named OUT and typed `power_out` in the embedded
 `h7-platform:TPS7A4901DGN` (sheet line 897), on 5V_A (the page's model comparison is 0, 0, 0, 0),
-and the entry's source line, `circuits/h7-platform/pedal/ldo-vmid.ts:66`, is U_LDO's part line, pin
+and the entry's source line, `circuits/h7-platform/pedal/ldo-vmid.ts:66` then (line 64 since the final review's M6 deleted the
+file's private `withMpn`), is U_LDO's part line, pin
 1 on 5V_A. Under the ldo_vmid page's own one-block root no stand-in is placed for 5V_A, since
 ldo_vmid is the driving block. Whether the assembled root clears 5V_A with U4 itself is the root's
 check (`root-drivers.ts`), and is not run until the root exists.

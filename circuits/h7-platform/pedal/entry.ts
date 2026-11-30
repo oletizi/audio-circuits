@@ -19,13 +19,12 @@
  *
  * NOT HERE: the chassis-bond pad, which is layout (CR-PEDAL-CHASSIS-PAD).
  */
-import type { Network, PartSpec } from "../../../lib/model/index.ts"
+import type { Network } from "../../../lib/model/index.ts"
 import { CAPACITOR, RESISTOR, TEST_POINT } from "../parts.ts"
 import { BULK_CAPACITOR, FERRITE_IN, PMEG4030ER } from "../pedal-parts.ts"
 import { DC_JACK, FB_IN_POSITION } from "../pedal-rulings.ts"
-import { block, capacitor, diode, inductor, part, resistor } from "./build.ts"
+import { block, capacitor, diode, inductor, part, resistor, withMpn } from "./build.ts"
 
-const withMpn = (base: PartSpec, mpn: string): PartSpec => ({ ...base, mpn })
 const C_HF = withMpn(CAPACITOR, "CL21B104KBCNNNC")
 const C_PROT = withMpn(CAPACITOR, "CL31B106KBHNNNE")
 const R_VBLD = withMpn(RESISTOR, "1206W4F1002T5E")

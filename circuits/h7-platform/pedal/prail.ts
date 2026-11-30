@@ -22,13 +22,11 @@
  * 2N7002 numbering 1 G, 2 S, 3 D (pedal-pin-tables.ts, Nexperia Table 2).
  */
 import { NC } from "../../../lib/model/index.ts"
-import type { Network, PartSpec } from "../../../lib/model/index.ts"
+import type { Network } from "../../../lib/model/index.ts"
 import { CAPACITOR, RESISTOR } from "../parts.ts"
 import { FET_2N7002, PRAIL_INDUCTOR, TPS62933F } from "../pedal-parts.ts"
-import { block, capacitor, inductor, part, resistor } from "./build.ts"
+import { block, capacitor, inductor, part, resistor, withMpn } from "./build.ts"
 import { contractNet } from "./nets.ts"
-
-const withMpn = (base: PartSpec, mpn: string): PartSpec => ({ ...base, mpn })
 
 const VIN_MOD = contractNet("VIN_MOD")
 const V3P = "3V3_P"

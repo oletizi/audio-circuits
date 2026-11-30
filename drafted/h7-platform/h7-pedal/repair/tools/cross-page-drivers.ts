@@ -65,7 +65,7 @@ export const CROSS_PAGE_DRIVERS: readonly CrossPageDriver[] = [
     designator: "U4",
     pin: "1",
     pinName: "OUT",
-    source: "circuits/h7-platform/pedal/ldo-vmid.ts:66 (u_ldo pin 1 OUT = 5V_A; schematic-checklist.md:129, PWR-08; power.md:474); U4's symbol h7-platform:TPS7A4901 types pin 1 power_out (CR-PEDAL-SYMBOL-TPS7A4901; CR-PEDAL-PIN-MATCH clause 3), so its stand-in is a PWR_FLAG (CR-PEDAL-CROSS-PAGE-POWER-DRIVERS)",
+    source: "circuits/h7-platform/pedal/ldo-vmid.ts:64 (u_ldo pin 1 OUT = 5V_A; schematic-checklist.md:129, PWR-08; power.md:474); U4's symbol h7-platform:TPS7A4901 types pin 1 power_out (CR-PEDAL-SYMBOL-TPS7A4901; CR-PEDAL-PIN-MATCH clause 3), so its stand-in is a PWR_FLAG (CR-PEDAL-CROSS-PAGE-POWER-DRIVERS)",
   },
   {
     net: "PF_TRIP",
@@ -73,7 +73,7 @@ export const CROSS_PAGE_DRIVERS: readonly CrossPageDriver[] = [
     designator: "U2",
     pin: "6",
     pinName: "1Y",
-    source: "circuits/h7-platform/pedal/pf.ts:63 (u_pfinv pin 6, 1Y, on PF_TRIP: channel A makes PF_TRIP; bypass-relay.md:185; CR-PEDAL-POWER-READINGS, channel A is gate 1); 74xGxx:SN74LVC2G14DBV types pin 6 output",
+    source: "circuits/h7-platform/pedal/pf.ts:61 (u_pfinv pin 6, 1Y, on PF_TRIP: channel A makes PF_TRIP; bypass-relay.md:185; CR-PEDAL-POWER-READINGS, channel A is gate 1); 74xGxx:SN74LVC2G14DBV types pin 6 output",
   },
   {
     net: "PF_ON",
@@ -81,7 +81,7 @@ export const CROSS_PAGE_DRIVERS: readonly CrossPageDriver[] = [
     designator: "U2",
     pin: "4",
     pinName: "2Y",
-    source: "circuits/h7-platform/pedal/pf.ts:63 (u_pfinv pin 4, 2Y, on PF_ON: channel B re-inverts PF_TRIP into PF_ON; bypass-relay.md:185; CR-PEDAL-POWER-READINGS, channel B is gate 2); 74xGxx:SN74LVC2G14DBV types pin 4 output",
+    source: "circuits/h7-platform/pedal/pf.ts:61 (u_pfinv pin 4, 2Y, on PF_ON: channel B re-inverts PF_TRIP into PF_ON; bypass-relay.md:185; CR-PEDAL-POWER-READINGS, channel B is gate 2); 74xGxx:SN74LVC2G14DBV types pin 4 output",
   },
   {
     net: "3V3_CODEC",

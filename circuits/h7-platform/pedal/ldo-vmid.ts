@@ -33,12 +33,10 @@
  * none (G245).
  */
 import { NC } from "../../../lib/model/index.ts"
-import type { Network, PartSpec } from "../../../lib/model/index.ts"
+import type { Network } from "../../../lib/model/index.ts"
 import { CAPACITOR, RESISTOR, TEST_POINT } from "../parts.ts"
 import { C10U_50V, OPA1688, TPS7A4901 } from "../pedal-parts.ts"
-import { block, capacitor, dualOpamp, part, resistor } from "./build.ts"
-
-const withMpn = (base: PartSpec, mpn: string): PartSpec => ({ ...base, mpn })
+import { block, capacitor, dualOpamp, part, resistor, withMpn } from "./build.ts"
 
 const VIN_A = "VIN_A"
 const V5A = "5V_A"
