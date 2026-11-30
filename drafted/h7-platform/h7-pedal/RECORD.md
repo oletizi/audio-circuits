@@ -251,7 +251,8 @@ entries there, each from that page's ERC report (`repair/tools/`, each file's he
   approved with it; no pedal page carries a flag, so GND's goes on the root and no block page draws
   one.
 - `cross-page-drivers.ts`: **5V_A** (driven by U4's OUT on the ldo_vmid page, a `power_out` pin, so
-  its one-block-root stand-in is a PWR_FLAG; drafted ruling
+  its one-block-root stand-in is a PWR_FLAG; ruling, drafted at Task 7b and adopted by the controller
+  at the Task 7b review (recorded in its Task 7c amendment),
   [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers),
   the measurement is in the pf section), and **PF_TRIP** and **PF_ON** (driven by U2's 1Y and 2Y on
   the pf page; each reaches one MOSFET gate, typed `input`, on the modsw page).
@@ -1499,6 +1500,8 @@ page and drawn as wire, with no label. No no-connects.
   LED gate's pull-down sits on the gate, after the 100 Ohm series resistor.
 - [CR-PEDAL-SYMBOL-AO3400A](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-ao3400a): Q7 and Q8
   are the stock AO3400A, G 1, S 2, D 3.
+- [CR-PEDAL-SYMBOL-DIODES](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-diodes): the
+  LEDs, WP7113ID, are on `Device:LED`, pin 1 K, pin 2 A, both `passive` (`pedal-parts.ts` line 147).
 - [CR-PEDAL-KINDS](../../../docs/h7-platform/decisions.md#cr-pedal-kinds): the LEDs are `diode`
   (cathode 1, anode 2), the MOSFETs `ic`.
 - [CR-PEDAL-PIN-MATCH](../../../docs/h7-platform/decisions.md#cr-pedal-pin-match): clause 1 makes Q7's
@@ -1895,6 +1898,14 @@ no-connects, J4's TN and SN.
   stays open; EXP_RN, and so EXPR_DETECT, depend on RN being the ring-normal leaf.
 - [CR-PEDAL-HW-REV](../../../docs/h7-platform/decisions.md#cr-pedal-hw-rev): revision 1's divider,
   20.0 kOhm, 2.49 kOhm, 100 nF at the pin.
+- [D19](../../../docs/h7-platform/decisions.md#d19) (owner-approved, as revised): U_EXP, the MCP6001
+  follower, is supplied from VREF_A with its bypass C_EXP (`expr-ref.ts` line 76, analog.md line 335).
+- [R-17](../../../docs/h7-platform/decisions.md#r-17) and [R-19](../../../docs/h7-platform/decisions.md#r-19):
+  the back-feed blocking network, U_REFBLK with R_CE, Q_REFEN and R_ENG, R_EXPIN 2.2 MOhm, and
+  D_RCLAMP with R_REF 3.30 kOhm for the -5 V ring case (`expr-ref.ts` lines 12 and 53, analog.md
+  lines 307 to 314).
+- [OWN-03](../../../docs/h7-platform/decisions.md#own-03) (owner decision): the PESD12VL1BA,115 on
+  the expression tip and ring, d_esd_tip and d_esd_ring (`expr-ref.ts` line 60, parts.md line 107).
 - [CR-PEDAL-SYMBOL-LM66100](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-lm66100),
   [CR-PEDAL-SYMBOL-MCP6001](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-mcp6001) and
   [CR-PEDAL-SYMBOL-PESD12VL1BA](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-pesd12vl1ba):
@@ -2087,6 +2098,14 @@ note lists it with the codec's not-fitted parts.
   R_RST_PD not fitted (amended by [R-40](../../../docs/h7-platform/decisions.md#r-40) and R-53).
 - [R-37](../../../docs/h7-platform/decisions.md#r-37): Q_PFR, an AO3400A, on CODEC_RST_N, driven by
   PF_TRIP.
+- [D20](../../../docs/h7-platform/decisions.md#d20) (owner-approved): the codec is clock master from a
+  12.288 MHz XO, which is U_XO here; R-29 chooses the part (`codec-sup.ts` line 4).
+- [D21](../../../docs/h7-platform/decisions.md#d21) (owner-approved): the codec's RST comes from a
+  local reset circuit on the pedal board, which is U_CRST and R_CRST here; R-31 and R-37 choose the
+  part and the fan-out (`codec-sup.ts` line 4).
+- [D22](../../../docs/h7-platform/decisions.md#d22) (owner-approved): codec VDD from a local 3.3 V
+  regulator on 5V_A, which is U_CVDD here; R-30 chooses it (`codec-sup.ts` lines 4 and 43, analog.md
+  line 387).
 - [CR-PEDAL-DIGITAL-READINGS](../../../docs/h7-platform/decisions.md#cr-pedal-digital-readings):
   U_CVDD's EN tied to IN and pin 4 open (TI SBVS386E p. 3 Table 5-1, p. 11 section 7.3.1); Q_PFR's
   source on GND; each decoupling capacitor from its rail to GND.
@@ -2616,7 +2635,8 @@ Set by clause, recorded in
 - `cross-page-drivers.ts` gains VINL (adc_drv R107, `r_o_l`, pin 2) and VINR (adc_drv R112, `r_o_r`,
   pin 2): R_O's end on the codec pin, passive, so each stand-in is a TestPoint. The driver check now
   resolves a resistor's `b` to `Device:R` pin 2 through PIN_NUMBERS, and takes an empty `pinName` for
-  the symbol's unnamed pin; both mechanisms await the controller in that amendment.
+  the symbol's unnamed pin; both mechanisms are in that amendment, which the controller adopted on
+  2026-11-13.
 - `erc-allowances.ts` holds the expr_ref entry alone. The one-item support is deleted from
   `draughting/pages/erc-allowances.ts`, `erc_match.py`, `erc_sheets.py`, `root_erc.py` and
   `kicad-pro.ts`, with `tests/draught/erc-allowances-one-item.test.ts` and the one-item case of
@@ -2679,6 +2699,13 @@ as wire, with no label. Fifteen no-connects: every jack's R, RN and SN, J9's, J1
   D12 to D15's project symbol.
 - [CR-PEDAL-SYMBOL-DIODES](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-diodes): D17 and
   D19, BZT52C12-7-F, on `Device:D_Zener`.
+- [OWN-03](../../../docs/h7-platform/decisions.md#own-03) (owner decision): the jack ESD part is the
+  PESD12VL1BA,115 on every audio tip (`jacks-byp.ts` lines 12 and 46, parts.md line 107).
+- [R-13](../../../docs/h7-platform/decisions.md#r-13): the relay gate's series resistor R_RELAY_EN
+  3.9 kOhm and its pull-down R_BPD 15.0 kOhm (`jacks-byp.ts` lines 76 and 77, bypass-relay.md lines
+  242 and 243).
+- [R-37](../../../docs/h7-platform/decisions.md#r-37): Q_PFG, an AO3400A, pulls the relay gate low
+  on PF_TRIP, the bypass failsafe (`jacks-byp.ts` line 79, bypass-relay.md line 185).
 - [CR-PEDAL-NETS](../../../docs/h7-platform/decisions.md#cr-pedal-nets) and
   [CR-PEDAL-NETS-AMENDED](../../../docs/h7-platform/decisions.md#cr-pedal-nets-amended): FX_IN_x,
   FX_OUT_x, RELAY_EN, PF_TRIP and 3V3_P as shared nets; IN_TIP_L private to this block.
@@ -2835,6 +2862,9 @@ wire, with no label. No no-connects.
   drawn on this page.
 - [CR-PEDAL-TEST-PADS](../../../docs/h7-platform/decisions.md#cr-pedal-test-pads): the input pad on
   IN_RF_x and the GND pad beside it, each a `Connector:TestPoint`.
+- [OWN-02](../../../docs/h7-platform/decisions.md#own-02) (a controller ruling the source heads as an
+  owner decision): the RF filter, R_RF 1.0 kOhm and C_RF 100 pF on each channel (`in-fe.ts` line 48,
+  analog.md line 167).
 - [CR-PEDAL-SYMBOL-OPA1688](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-opa1688): U17's
   project symbol, numbered unit by unit from `part.symbolPins` (A 1 OUT, 2 -IN, 3 +IN; B 5 +IN, 6
   -IN, 7 OUT; C 8 V+, 4 V-).
@@ -3269,16 +3299,17 @@ where the table's relative path does not resolve, reported 32).
 - [CR-MODULE-ROOT-FITS-LETTER](../../../docs/h7-platform/decisions.md#cr-module-root-fits-letter):
   the arrangement on US Letter, the pin justification, and the first flag rule.
 - [CR-PEDAL-ROOT-FLAG-EDGE-SLOT](../../../docs/h7-platform/decisions.md#cr-pedal-root-flag-edge-slot)
-  (drafted at Task 11b, awaiting the controller): the second flag rule.
+  (drafted at Task 11b, adopted by the controller 2026-11-13): the second flag rule.
 - [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers),
   [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers)
   and [CR-PEDAL-CODEC-VIN-AWAITING-ERC-AMENDED](../../../docs/h7-platform/decisions.md#cr-pedal-codec-vin-awaiting-erc-amended):
   no stand-in; every entry cleared by its real driver.
 - [CR-PEDAL-LM66100-ST-ERC](../../../docs/h7-platform/decisions.md#cr-pedal-lm66100-st-erc) and
   [CR-PEDAL-LM66100-ST-ERC-ROOT-KEY](../../../docs/h7-platform/decisions.md#cr-pedal-lm66100-st-erc-root-key)
-  (drafted at Task 11b, awaiting the controller): the ST exclusion, keyed with the root flag's uuid.
+  (drafted at Task 11b, adopted by the controller 2026-11-13): the ST exclusion, keyed with the root
+  flag's uuid.
 - [CR-PEDAL-ROOT-MIDI-PIN4-ERC](../../../docs/h7-platform/decisions.md#cr-pedal-root-midi-pin4-erc)
-  (drafted at Task 11b, awaiting the controller): the MIDI_PIN4 exclusion.
+  (drafted at Task 11b, adopted by the controller 2026-11-13): the MIDI_PIN4 exclusion.
 - [CR-PEDAL-MIDI](../../../docs/h7-platform/decisions.md#cr-pedal-midi) and
   [CR-PEDAL-NETS-AMENDED](../../../docs/h7-platform/decisions.md#cr-pedal-nets-amended): MIDI_PIN4,
   MIDI_PIN5 and the five SPARE nets are board ports that reach one sheet.
