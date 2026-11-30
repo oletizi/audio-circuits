@@ -7,6 +7,10 @@
  * - a `path:line` (`.md`, `.ts` or `.json`): the file exists, under `docs/h7-platform/` for a bare
  *   name such as `parts.md:158` or from the repository root for a path such as
  *   `docs/h7-platform/parts.md:158`, and the line exists and is not blank;
+ * - a `decisions.md:<n>` line, in addition: it is written `decisions.md:<n> (<ID>)`, naming the
+ *   `### <ID>` entry the line is in, and line `<n>` falls inside that entry. decisions.md is the file
+ *   most often amended mid-file, and a line that only has to be non-blank stays green when an
+ *   insertion above it moves the entry away (final review M3);
  * - a ruling id (`CR-...`, `R-<n>`, `RR-<n>`, `O-<n>`, `D<n>`): a `### <id>` heading in
  *   `docs/h7-platform/decisions.md`.
  *
@@ -23,10 +27,55 @@ import type { Component } from "../../lib/model/index.ts"
 const REPO = path.join(import.meta.dir, "../..")
 const DOCS = path.join(REPO, "docs/h7-platform")
 const DECISIONS = fs.readFileSync(path.join(DOCS, "decisions.md"), "utf8")
-const HEADINGS = new Set(DECISIONS.split("\n").filter((l) => l.startsWith("### ")).map((l) => l.slice(4).trim()))
+const DECISIONS_LINES = DECISIONS.split("\n")
+const HEADINGS = new Set(DECISIONS_LINES.filter((l) => l.startsWith("### ")).map((l) => l.slice(4).trim()))
 
 const FILE_LINE = /([\w./-]+\.(?:md|ts|json)):(\d+)/g
 const RULING_ID = /\b(CR-[A-Z0-9]+(?:-[A-Z0-9]+)*|RR-\d+|R-\d+|O-\d+|D\d+)\b/g
+/** A decisions.md line citation with the entry it names: `decisions.md:<n> (<ID>)`. */
+const DECISIONS_CITATION = /(?:^|[\s/(])decisions\.md:(\d+)( \(([^)\s]+)\))?/g
+
+/**
+ * The `### <id>` entry decisions.md line `line` (1-based) falls in: the nearest heading at or above it,
+ * or null when that heading is not a `### ` entry (or there is none). An entry ends at the next line
+ * starting with `#`, as `h7-pedal-rulings.test.ts`'s `entry` reads it.
+ */
+export function decisionsEntryAt(line: number): string | null {
+  for (let i = line - 1; i >= 0; i--) {
+    const text = DECISIONS_LINES[i] ?? ""
+    if (text.startsWith("### ")) return text.slice(4).trim()
+    if (text.startsWith("#")) return null
+  }
+  return null
+}
+
+/**
+ * Every problem with the `decisions.md:<n>` line citations in `source`: each must name its entry as
+ * `decisions.md:<n> (<ID>)`, the line must exist and not be blank, and it must fall inside `### <ID>`.
+ * Empty is a pass; a source with no decisions.md line citation passes.
+ */
+export function decisionsCitationProblems(source: string): string[] {
+  const problems: string[] = []
+  for (const m of source.matchAll(DECISIONS_CITATION)) {
+    const line = Number(m[1])
+    const named = m[3]
+    const text = DECISIONS_LINES[line - 1]
+    if (text === undefined || text.trim().length === 0) {
+      problems.push(`cites decisions.md:${line}, which is ${text === undefined ? "past the end of the file" : "blank"}`)
+      continue
+    }
+    const at = decisionsEntryAt(line)
+    if (named === undefined) {
+      problems.push(
+        `cites decisions.md:${line} without naming its entry; write it "decisions.md:${line} (${at ?? "<ID>"})" so a ` +
+          "line that moves out of its entry fails instead of staying green",
+      )
+    } else if (at !== named) {
+      problems.push(`cites decisions.md:${line} (${named}), but line ${line} is in ${at === null ? "no ### entry" : `### ${at}`}`)
+    }
+  }
+  return problems
+}
 
 function lineProblem(file: string, line: number): string | null {
   const candidates = file.includes("/") ? [path.join(REPO, file)] : [path.join(DOCS, file), path.join(REPO, file)]
@@ -58,5 +107,6 @@ export function provenanceProblems(c: Component): string[] {
   for (const id of rulings) {
     if (!HEADINGS.has(id)) problems.push(`${c.id}: cites ruling ${id}, which is not a heading in docs/h7-platform/decisions.md`)
   }
+  for (const problem of decisionsCitationProblems(source)) problems.push(`${c.id}: ${problem}`)
   return problems
 }

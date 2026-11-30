@@ -32,11 +32,11 @@ const READINGS = "CR-PEDAL-DIGITAL-READINGS"
 const A255 = "architecture.md:255"
 
 /** The three to-module signals, in architecture.md:255's order, each with its gate on U_ISO_M. */
-const TO_MODULE = [
+const TO_MODULE: ReadonlyArray<{ readonly signal: string; readonly gate: string; readonly codecNet: string; readonly out: string; readonly pin: string }> = [
   { signal: "DOUT", gate: "1", codecNet: "DOUT_CODEC", out: "ISO_DOUT", pin: contractNet("CODEC_DOUT") },
   { signal: "LRCK", gate: "2", codecNet: "LRCK_CODEC", out: "ISO_LRCK", pin: contractNet("CODEC_LRCK") },
   { signal: "BCK", gate: "3", codecNet: "BCK_CODEC", out: "ISO_BCK", pin: contractNet("CODEC_BCK") },
-] as const
+]
 
 function decouplingFarads(partName: "U_ISO_M" | "U_ISO_C"): number {
   const entry = LOGIC_DECOUPLING.parts.find((p) => p.part === partName)

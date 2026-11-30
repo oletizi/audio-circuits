@@ -65,7 +65,7 @@ function controls(positions: readonly number[]): Network {
 }
 
 /** CR-PEDAL-BLOCKS: which control block holds which positions. `population.ts` reads it to match a variant pair by full id. */
-export const CONTROL_BLOCK_POSITIONS = { controls_a: [1, 2, 3], controls_b: [4, 5, 6] } as const satisfies Readonly<Record<string, readonly number[]>>
+export const CONTROL_BLOCK_POSITIONS: { readonly controls_a: readonly number[]; readonly controls_b: readonly number[] } = { controls_a: [1, 2, 3], controls_b: [4, 5, 6] }
 
 /** Positions 1-3 (contract pins 22-24). */
 export function controlsABlock(): Network {

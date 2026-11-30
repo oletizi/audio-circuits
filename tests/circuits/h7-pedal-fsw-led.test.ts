@@ -75,7 +75,8 @@ describe("fsw_led (B15)", () => {
   test("the footswitch connectors and LED switches are the Task 3 rulings' (FOOTSWITCH_CONNECTION, LED_SWITCH)", () => {
     const n = fswLedBlock()
     const part = (id: string) => n.components.find((c) => c.id === id)
-    for (const f of [1, 2] as const) {
+    const footswitches: ReadonlyArray<1 | 2> = [1, 2]
+    for (const f of footswitches) {
       const pins = Object.fromEntries(Object.entries(part(`j_fsw${f}`)?.units[0]?.pins ?? {}).map(([k, v]) => [k, v.kind === "net" ? v.net : "NC"]))
       expect(pins).toEqual({ ...FOOTSWITCH_CONNECTION.pins(f) })
       expect(part(`j_fsw${f}`)?.part).toEqual(FOOTSWITCH_CONNECTION.part)

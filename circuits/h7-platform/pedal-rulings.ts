@@ -18,6 +18,19 @@ import { AO3400A } from "./pedal-parts.ts"
 const CHK = "docs/h7-platform/schematic-checklist.md"
 const OI = "docs/h7-platform/open-items.md"
 
+/**
+ * What every ruled constant here and in `pedal-population.ts` carries: its decisions.md entry id and its
+ * `path:line` sources. A `decisions.md` line is written `decisions.md:<n> (<ID>)`, naming the entry it is
+ * in, and `tests/circuits/h7-pedal-rulings.test.ts` holds the line inside that entry. The ruled values
+ * themselves differ per ruling, so any further field is allowed; `satisfies` checks the two shared ones
+ * without widening each constant's own type.
+ */
+export interface RuledConstant {
+  readonly ruling: string
+  readonly sources: readonly string[]
+  readonly [value: string]: unknown
+}
+
 /** A carrier part's value, read from the carrier model (the pedal adopts the carrier's ruling for it). */
 function carrierValue(id: string, quantity: "farads" | "ohms"): number {
   const part: Component | undefined = h7Carrier().components.find((c) => c.id === id)
@@ -40,7 +53,7 @@ export const DC_JACK = {
   part: { symbol: "Connector:Barrel_Jack", electricallyInert: true } satisfies PartSpec,
   pins: { "1": "GND", "2": "VIN" },
   sources: [`${CHK}:117`, "docs/h7-platform/parts.md:134", `${OI}:123`, "docs/h7-platform/power.md:47"],
-} as const
+} satisfies RuledConstant
 
 /**
  * CR-PEDAL-FB-IN: FB_IN in series on the path both branches share, between the jack node VIN (C_SCH, the
@@ -59,14 +72,14 @@ export const FB_IN_POSITION = {
     "docs/h7-platform/power.md:25", "docs/h7-platform/power.md:28", "docs/h7-platform/power.md:295",
     "docs/h7-platform/power.md:498", "docs/h7-platform/parts.md:58", "docs/h7-platform/parts.md:82", `${OI}:56`,
   ],
-} as const
+} satisfies RuledConstant
 
 /** CR-PEDAL-CHASSIS-PAD: the chassis-bond GND pad is layout (pad geometry on GND), not a model part. */
 export const CHASSIS_BOND_PAD = {
   ruling: "CR-PEDAL-CHASSIS-PAD",
   modelled: false,
-  sources: ["docs/h7-platform/power.md:533", "docs/h7-platform/decisions.md:652", "docs/h7-platform/layout-carry-forward.md:71"],
-} as const
+  sources: ["docs/h7-platform/power.md:533", "docs/h7-platform/decisions.md:652 (PW-CHASSIS)", "docs/h7-platform/layout-carry-forward.md:71"],
+} satisfies RuledConstant
 
 /** CR-PEDAL-LOGIC-DECOUPLING: 100 nF on each logic buffer's single VCC pin, from each part's data sheet. */
 export const LOGIC_DECOUPLING = {
@@ -86,7 +99,7 @@ export const LOGIC_DECOUPLING = {
     },
   ],
   sources: ["docs/h7-platform/architecture.md:255", "docs/h7-platform/architecture.md:256", "docs/h7-platform/parts.md:139"],
-} as const
+} satisfies RuledConstant
 
 /**
  * CR-PEDAL-TEST-PADS: the pedal's test pads, one `Connector:TestPoint` each. Power pads on VIN, VIN_A,
@@ -120,10 +133,10 @@ export const TEST_PADS = {
   ],
   sources: [
     "docs/h7-platform/layout-carry-forward.md:88", `${OI}:124`, `${OI}:145`, "docs/h7-platform/architecture.md:344",
-    `${CHK}:152`, `${CHK}:167`, "docs/h7-platform/bring-up.md:88", "docs/h7-platform/decisions.md:241",
-    "docs/h7-platform/decisions.md:133", "docs/h7-platform/power.md:26",
+    `${CHK}:152`, `${CHK}:167`, "docs/h7-platform/bring-up.md:88", "docs/h7-platform/decisions.md:241 (D15)",
+    "docs/h7-platform/decisions.md:133 (O-9)", "docs/h7-platform/power.md:26",
   ],
-} as const
+} satisfies RuledConstant
 
 /** The TEST_PADS entry `id` (CR-PEDAL-TEST-PADS); throws where the ruling's list has none. */
 export function testPad(id: string): { readonly id: string; readonly net: string } {
@@ -146,8 +159,8 @@ export const HW_REV_STRAP = {
   topOhm: ID_STRAP.topOhm,
   bottomOhm: ID_STRAP.bottomOhm,
   pinCapF: ID_STRAP.pinCapF,
-  sources: ["docs/h7-platform/analog.md:347", "docs/h7-platform/analog.md:351", "docs/h7-platform/decisions.md:1499"],
-} as const
+  sources: ["docs/h7-platform/analog.md:347", "docs/h7-platform/analog.md:351", "docs/h7-platform/decisions.md:1499 (CR-MODULE-ID-STRAP-VALUES)"],
+} satisfies RuledConstant
 
 /**
  * CR-PEDAL-CONTROL-NODE: per position n, the node POS<n>_NODE joins the pot's wiper, R_PUn from 3V3_D, the
@@ -165,7 +178,7 @@ export const CONTROL_POSITION = {
     "docs/h7-platform/power.md:417", "docs/h7-platform/architecture.md:230", "docs/h7-platform/analog.md:364",
     "docs/h7-platform/mechanical-and-controls.md:298", "docs/h7-platform/mechanical-and-controls.md:300",
   ],
-} as const
+} satisfies RuledConstant
 
 export interface ControlPositionNets {
   readonly pot: { readonly ccw: string; readonly wiper: string; readonly cw: string }
@@ -203,7 +216,7 @@ export const FOOTSWITCH_CONNECTION = {
   part: HEADER_2,
   pins: (n: 1 | 2): { readonly "1": string; readonly "2": string } => ({ "1": `FSW${n}_SW`, "2": "GND" }),
   sources: ["docs/h7-platform/mechanical-and-controls.md:398", "docs/h7-platform/power.md:415", `${CHK}:183`],
-} as const
+} satisfies RuledConstant
 
 /** CR-PEDAL-LED-MOSFET: each LED's low-side switch is an AO3400A, gate through 100 ohm, 10.0 kohm pull-down. */
 export const LED_SWITCH = {
@@ -211,15 +224,15 @@ export const LED_SWITCH = {
   part: AO3400A,
   gateSeriesOhm: 100,
   gatePullDownOhm: 10e3,
-  sources: [`${CHK}:187`, "docs/h7-platform/parts.md:61", "docs/h7-platform/architecture.md:266", "docs/h7-platform/decisions.md:876"],
-} as const
+  sources: [`${CHK}:187`, "docs/h7-platform/parts.md:61", "docs/h7-platform/architecture.md:266", "docs/h7-platform/decisions.md:876 (R-13)"],
+} satisfies RuledConstant
 
 /** CR-PEDAL-USB-C: the pedal's receptacle is the stock generic USB 2.0 Type-C symbol, no MPN. */
 export const PEDAL_USB_C = {
   ruling: "CR-PEDAL-USB-C",
   part: USB_C_RECEPTACLE,
   sources: [`${CHK}:207`, `${CHK}:208`, `${CHK}:214`],
-} as const
+} satisfies RuledConstant
 
 /** CR-PEDAL-USBSW: the carrier's rulings for U_USBSW hold on the pedal: S to GND, port 2 unused, 100 nF at VCC. */
 export const PEDAL_USB_SWITCH = {
@@ -227,8 +240,8 @@ export const PEDAL_USB_SWITCH = {
   select: "GND",
   port2: "not connected",
   decouplingFarads: carrierValue("c_usbsw", "farads"),
-  sources: ["docs/h7-platform/decisions.md:885", "docs/h7-platform/decisions.md:1376", "docs/h7-platform/architecture.md:258"],
-} as const
+  sources: ["docs/h7-platform/decisions.md:885 (R-14)", "docs/h7-platform/decisions.md:1376 (CR-CARRIER-USBSW-SELECT)", "docs/h7-platform/architecture.md:258"],
+} satisfies RuledConstant
 
 /** CR-PEDAL-VBUS-SENSE-CAP: R-57's sense-node capacitor is fitted on the pedal, at the carrier's value. */
 export const VBUS_SENSE_CAP = {
@@ -236,8 +249,8 @@ export const VBUS_SENSE_CAP = {
   farads: carrierValue("c_vbus_sense", "farads"),
   dividerTopOhm: carrierValue("r_vbus_top", "ohms"),
   dividerBottomOhm: carrierValue("r_vbus_bot", "ohms"),
-  sources: [`${OI}:78`, "docs/h7-platform/parts.md:177", "docs/h7-platform/architecture.md:257", "docs/h7-platform/decisions.md:1366"],
-} as const
+  sources: [`${OI}:78`, "docs/h7-platform/parts.md:177", "docs/h7-platform/architecture.md:257", "docs/h7-platform/decisions.md:1366 (CR-CARRIER-VBUS-SENSE-CAP)"],
+} satisfies RuledConstant
 
 /** CR-PEDAL-VBUS-IDS: the two capacitors two documents both call C_VBUS take the carrier's ids. */
 export const VBUS_CAP_IDS = {
@@ -245,14 +258,14 @@ export const VBUS_CAP_IDS = {
   esdBypass: "c_vbus",
   senseNode: "c_vbus_sense",
   sources: [`${CHK}:213`, "docs/h7-platform/parts.md:177", `${OI}:78`],
-} as const
+} satisfies RuledConstant
 
 /** CR-PEDAL-I2C-EXPANSION: no source names an I2C expansion connector; none is drawn (open row I2C-EXPANSION-CONNECTOR). */
 export const I2C_EXPANSION = {
   ruling: "CR-PEDAL-I2C-EXPANSION",
   connector: "not drawn",
   sources: ["docs/h7-platform/architecture.md:342", "docs/h7-platform/power.md:413"],
-} as const
+} satisfies RuledConstant
 
 /**
  * CR-PEDAL-PCM3060-VALUES: the straps and decoupling schematic-checklist.md CODEC-02 to CODEC-09 give.
@@ -266,4 +279,4 @@ export const PCM3060_VALUES = {
   dempToGndOhm: 4.7e3,
   decoupling: { vcc: [100e-9, 10e-6], vdd: [100e-9, 10e-6], vcom: [100e-9, 10e-6] },
   sources: [`${CHK}:88`, `${CHK}:92`, `${CHK}:93`, `${CHK}:98`, `${CHK}:99`, `${CHK}:103`, `${CHK}:104`, `${CHK}:105`],
-} as const
+} satisfies RuledConstant

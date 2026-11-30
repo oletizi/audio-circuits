@@ -121,8 +121,8 @@ export function dualOpamp(
   }
 }
 
-export const PEDAL_GROUPS = ["power", "digital and controls", "analog", "interface"] as const
-export type PedalGroup = (typeof PEDAL_GROUPS)[number]
+export type PedalGroup = "power" | "digital and controls" | "analog" | "interface"
+export const PEDAL_GROUPS: readonly PedalGroup[] = ["power", "digital and controls", "analog", "interface"]
 
 export interface PedalBlock {
   /** The block's prefix: its component ids start `<prefix>_`, and its page is named by it. */

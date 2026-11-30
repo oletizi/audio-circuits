@@ -15,7 +15,7 @@ import { NOT_FITTED_PARTS, VARIANT_PART_IDS, VARIANT_POSITIONS } from "../../cir
 import { controlsABlock, controlsBBlock } from "../../circuits/h7-platform/pedal/controls.ts"
 import { h7Pedal } from "../../circuits/h7-platform/pedal-board.ts"
 
-const n = (net: string) => ({ kind: "net" as const, net })
+const n = (net: string): { readonly kind: "net"; readonly net: string } => ({ kind: "net", net })
 
 function testResistor(id: string, ohms: number, a: string, b: string): Component {
   return {

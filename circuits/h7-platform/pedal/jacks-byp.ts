@@ -49,7 +49,7 @@ const SUPPRESSOR = `bypass-relay.md:102 (1N4148W anode on RELAY_DRV, its cathode
 
 /** A TS jack: tip on `tip`, sleeve on GND, `tn` on the tip-normal; the no-plug contact only where TN carries a net. */
 function tsJack(id: string, tip: string, tn: string | null, source: string) {
-  const normal = tn === null ? [] : [["T", "TN"] as const]
+  const normal: ReadonlyArray<readonly [string, string]> = tn === null ? [] : [["T", "TN"]]
   return switchingPart(id, { T: tip, R: NC, S: GND, TN: tn ?? NC, RN: NC, SN: NC }, { "no plug": normal, "plug in": [] }, NMJ6HCD2, source)
 }
 

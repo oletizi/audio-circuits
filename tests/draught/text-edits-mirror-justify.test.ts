@@ -54,7 +54,8 @@ function referenceJustify(sheet: string, ref: string): string {
 test("a part mirrored left to right gets its field justification swapped, and the pages are unchanged", () => {
   const work = fs.mkdtempSync(join(tmpdir(), "text-edits-mirror-"))
   try {
-    for (const [block, ref, written] of [["usb", "U15", "right"], ["midi_i2c", "J8", "left"]] as const) {
+    const pages: ReadonlyArray<readonly [string, string, string]> = [["usb", "U15", "right"], ["midi_i2c", "J8", "left"]]
+    for (const [block, ref, written] of pages) {
       const out = runTool(block, join(PEDAL, "repair", block), work)
       expect(out === fs.readFileSync(join(PEDAL, `${block}.kicad_sch`), "utf8")).toBe(true)
       expect(referenceJustify(out, ref)).toBe(written)

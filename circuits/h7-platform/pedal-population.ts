@@ -19,6 +19,7 @@
  */
 import type { PartSpec } from "../../lib/model/index.ts"
 import { MIDI_HEADER } from "./pedal-parts.ts"
+import type { RuledConstant } from "./pedal-rulings.ts"
 
 const CHK = "docs/h7-platform/schematic-checklist.md"
 
@@ -118,8 +119,8 @@ export const POPULATION = {
   sheetNote: CODEC10_SHEET_NOTE,
   sources: [
     "docs/h7-platform/mechanical-and-controls.md:298", "docs/h7-platform/mechanical-and-controls.md:300",
-    "docs/h7-platform/architecture.md:230", `${CHK}:98`, `${CHK}:104`, `${CHK}:105`, `${CHK}:217`, `${CHK}:245`, "docs/h7-platform/analog.md:63", "docs/h7-platform/decisions.md:613"],
-} as const
+    "docs/h7-platform/architecture.md:230", `${CHK}:98`, `${CHK}:104`, `${CHK}:105`, `${CHK}:217`, `${CHK}:245`, "docs/h7-platform/analog.md:63", "docs/h7-platform/decisions.md:613 (OWN-04)"],
+} satisfies RuledConstant
 
 /**
  * CR-PEDAL-MIDI. Drawn: U_MIDIDRV, R_TXPU, Q_MIDI, R_MGP, RA (four) and RC, up to the nets R-26 names, here
@@ -133,7 +134,7 @@ export const MIDI = {
   loopConnector: "not drawn",
   receiver: "not drawn",
   sources: [
-    "docs/h7-platform/power.md:460", "docs/h7-platform/decisions.md:1002", "docs/h7-platform/decisions.md:613",
+    "docs/h7-platform/power.md:460", "docs/h7-platform/decisions.md:1002 (R-26)", "docs/h7-platform/decisions.md:613 (OWN-04)",
     `${CHK}:217`, "docs/h7-platform/architecture.md:341", "docs/h7-platform/open-items.md:62", "docs/h7-platform/open-items.md:73",
   ],
-} as const
+} satisfies RuledConstant

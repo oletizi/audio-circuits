@@ -16,17 +16,17 @@ import {
   I2C_EXPANSION, LED_SWITCH, LOGIC_DECOUPLING, PCM3060_VALUES, PEDAL_USB_C, PEDAL_USB_SWITCH, TEST_PADS,
   VBUS_CAP_IDS, VBUS_SENSE_CAP, controlPositionNets,
 } from "../../circuits/h7-platform/pedal-rulings.ts"
+import type { RuledConstant } from "../../circuits/h7-platform/pedal-rulings.ts"
 import {
   CODEC10_SHEET_NOTE, MIDI, NOT_FITTED_CONNECTORS, NOT_FITTED_PARTS, POPULATION, VARIANT_PART_IDS, VARIANT_POSITIONS,
 } from "../../circuits/h7-platform/pedal-population.ts"
 import { symbolExistsOnDisk } from "../kicad/symbol-library-disk.ts"
+import { decisionsCitationProblems, decisionsEntryAt } from "./h7-pedal-provenance.ts"
 
 const REPO = path.join(import.meta.dir, "../..")
 const DECISIONS = fs.readFileSync(path.join(REPO, "docs/h7-platform/decisions.md"), "utf8")
 
-interface Ruled { readonly ruling: string; readonly sources: readonly string[] }
-
-const RULED: ReadonlyArray<readonly [string, Ruled]> = [
+const RULED: ReadonlyArray<readonly [string, RuledConstant]> = [
   ["CR-PEDAL-DC-JACK", DC_JACK],
   ["CR-PEDAL-FB-IN", FB_IN_POSITION],
   ["CR-PEDAL-CHASSIS-PAD", CHASSIS_BOND_PAD],
@@ -57,9 +57,9 @@ function entry(id: string): string {
   return rest.slice(0, end === -1 ? rest.length : end).join("\n")
 }
 
-/** The text of a `path:line` citation, relative to the repository. */
+/** The text of a `path:line` citation, relative to the repository; a decisions.md one carries ` (<ID>)` after it. */
 function cited(source: string): string {
-  const match = /^(.+):(\d+)$/.exec(source)
+  const match = /^(.+?):(\d+)(?: \([^)\s]+\))?$/.exec(source)
   if (match === null) throw new Error(`"${source}" is not a path:line citation`)
   const [, file, line] = match
   if (file === undefined || line === undefined) throw new Error(`"${source}" did not parse`)
@@ -94,8 +94,37 @@ describe("every ruled constant", () => {
       expect(body).toContain("Costs if wrong:")
       expect(constant.sources.length).toBeGreaterThan(0)
       for (const source of constant.sources) expect(cited(source).trim().length).toBeGreaterThan(0)
+      for (const source of constant.sources) expect(decisionsCitationProblems(source)).toEqual([])
     })
   }
+})
+
+describe("a decisions.md line citation is held inside the entry it names (final review M3)", () => {
+  const decisionsSources = RULED.flatMap(([, c]) => c.sources).filter((s) => s.includes("decisions.md:"))
+
+  test("the ruled constants cite decisions.md by line eleven times, each naming its entry", () => {
+    expect(decisionsSources.length).toBe(11)
+    for (const source of decisionsSources) expect(source).toMatch(/^docs\/h7-platform\/decisions\.md:\d+ \([^)\s]+\)$/)
+  })
+
+  test("control: each citation, shifted to the first line outside its entry, fails", () => {
+    const lineCount = DECISIONS.split("\n").length
+    for (const source of decisionsSources) {
+      const match = /decisions\.md:(\d+) \(([^)\s]+)\)$/.exec(source)
+      if (match === null) throw new Error(`"${source}" did not parse`)
+      const named = match[2] ?? ""
+      let shifted = Number(match[1])
+      while (shifted <= lineCount && decisionsEntryAt(shifted) === named) shifted++
+      while (shifted <= lineCount && DECISIONS.split("\n")[shifted - 1]?.trim() === "") shifted++
+      const moved = `docs/h7-platform/decisions.md:${shifted} (${named})`
+      expect(decisionsCitationProblems(moved).join("\n")).toContain(`decisions.md:${shifted} (${named}), but line ${shifted} is in`)
+    }
+  })
+
+  test("control: a decisions.md line cited without its entry fails, naming the entry to write", () => {
+    expect(decisionsCitationProblems("docs/h7-platform/decisions.md:876").join("\n")).toContain('"decisions.md:876 (R-13)"')
+    expect(decisionsCitationProblems("docs/h7-platform/decisions.md:876 (R-13)")).toEqual([])
+  })
 })
 
 describe("the rulings' content", () => {
@@ -160,7 +189,8 @@ describe("the rulings' content", () => {
     expect(PCM3060_VALUES.fmtToVddOhm).toBe(4.7e3)
     expect(PCM3060_VALUES.dempToGndOhm).toBe(4.7e3)
     expect(PCM3060_VALUES.ifmd).toBe("3V3_CODEC")
-    for (const pin of ["vcc", "vdd", "vcom"] as const) expect(PCM3060_VALUES.decoupling[pin]).toEqual([100e-9, 10e-6])
+    const pins: ReadonlyArray<keyof typeof PCM3060_VALUES.decoupling> = ["vcc", "vdd", "vcom"]
+    for (const pin of pins) expect(PCM3060_VALUES.decoupling[pin]).toEqual([100e-9, 10e-6])
   })
 })
 

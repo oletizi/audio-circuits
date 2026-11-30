@@ -62,7 +62,7 @@ const JACKS_BYP: readonly PartExpectation[] = [
     id: "j_out_r", kind: "switch", mpn: "NMJ6HCD2", pins: { T: "OUT_JACK_R", R: NC, S: "GND", TN: NC, RN: NC, SN: NC },
     cites: [["schematic-checklist.md:168", "Two output jacks used as TS (TN, R, RN and SN open)"], ["bypass-relay.md:94", "Output jack tip, its jack ESD diode, **K_BYP_OUT COM**"], JACK, SLEEVE],
   },
-  ...(["IN_TIP_L", "IN_TIP_R", "OUT_JACK_L", "OUT_JACK_R"] as const).map((net): PartExpectation => ({
+  ...["IN_TIP_L", "IN_TIP_R", "OUT_JACK_L", "OUT_JACK_R"].map((net): PartExpectation => ({
     id: `d_esd_${net.startsWith("IN") ? "in" : "out"}_${net.endsWith("L") ? "l" : "r"}`, kind: "ic", pins: { "1": net, "2": "GND" },
     mpn: "PESD12VL1BA,115", cites: [ESD, ESD_PINS, ["parts.md:107", "PESD12VL1BA,115"]],
   })),
@@ -145,7 +145,8 @@ describe("jacks_byp (B12)", () => {
     }
     // Pole A (pins 2, 3, 4) is L; pole B (5, 6, 7) is R (bypass-relay.md:99-100).
     const pole = (pin: string): "L" | "R" => (["2", "3", "4"].includes(pin) ? "L" : "R")
-    for (const relay of ["in", "out"] as const) {
+    const relays: ReadonlyArray<"in" | "out"> = ["in", "out"]
+    for (const relay of relays) {
       for (const [pin, role] of Object.entries(roles)) {
         const want = expected[role]?.(relay, pole(pin)) ?? "(no role)"
         expect([relay, pin, role, netOn(b, `k_byp_${relay}`, pin)]).toEqual([relay, pin, role, want])

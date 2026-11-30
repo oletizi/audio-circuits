@@ -147,7 +147,8 @@ function codecFindings(n: Network): string[] {
     )
   }
   // No join from pin 1 or pin 2 to the expansion bus.
-  for (const [pin, net] of [["1", fmt], ["2", demp]] as const) {
+  const strapped: ReadonlyArray<readonly [string, string]> = [["1", fmt], ["2", demp]]
+  for (const [pin, net] of strapped) {
     if (I2C_NETS.includes(net)) findings.push(`${codec.id} pin ${pin} is on ${net} itself; CODEC-10's links are not fitted (schematic-checklist.md:105)`)
     for (const m of members(n, net).filter((x) => x.component !== codec)) {
       const joined = otherNets(m.component, net).filter((x) => I2C_NETS.includes(x))

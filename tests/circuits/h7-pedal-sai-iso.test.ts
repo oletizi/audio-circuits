@@ -32,11 +32,11 @@ const SAI_ISO: readonly PartExpectation[] = [
       ["decisions.md:2200", "\"32, 34, 35 (DOUT, LRCK, BCK)\""], ["decisions.md:2201", "fourth model unit, `power`"],
     ],
   },
-  ...(["DOUT", "LRCK", "BCK"] as const).map((s): PartExpectation => ({
+  ...["DOUT", "LRCK", "BCK"].map((s): PartExpectation => ({
     id: `r_bias_${s.toLowerCase()}`, kind: "resistor", value: 47e3, pins: { a: `${s}_CODEC`, b: "GND" },
     cites: [[A255, BIAS], [OI45, "47 kΩ bias on each buffer input"]],
   })),
-  ...(["DOUT", "LRCK", "BCK"] as const).map((s): PartExpectation => ({
+  ...["DOUT", "LRCK", "BCK"].map((s): PartExpectation => ({
     id: `r_iso_${s.toLowerCase()}`, kind: "resistor", value: 470, pins: { a: `ISO_${s}`, b: `CODEC_${s}` },
     cites: [[A255, "470 Ω 1 % between each output and its interface pin"], [OI45, "470 Ω between each to-module output and pins 32/34/35"]],
   })),
