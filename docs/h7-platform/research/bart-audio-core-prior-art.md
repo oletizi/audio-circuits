@@ -48,7 +48,7 @@ The b:ounce is an 8HP Eurorack stereo multi-effect with four modes: delay, tape 
 - an x16 FMC SDRAM;
 - QSPI NOR flash.
 
-**Its place among our sources.** [proven-reference-designs.md](proven-reference-designs.md) surveyed OSCAR, Daisy, OWL and others before the split. This is the first open design we have found that also puts the H7 and its memory on a plug-in module and the codec on the carrier.
+**Its place among our sources.** [proven-reference-designs.md](proven-reference-designs.md) surveyed OSCAR, Daisy, OWL and others before the split (its original is [docs/research/2026-09-30-proven-reference-designs.md](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/docs/research/2026-09-30-proven-reference-designs.md) in the pedals repository). This is the first open design we have found that also puts the H7 and its memory on a plug-in module and the codec on the carrier.
 
 ## 2. Side by side
 
