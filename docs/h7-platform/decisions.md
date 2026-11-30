@@ -2345,6 +2345,18 @@ Each entry below is a controller ruling. The owner may override any of them. Non
 - **Set by:** adopted by the controller, 2026-11-13, with the review's changes.
 - **Carried in:** `draughting/pages/kicad-pro.ts`; `drafted/h7-platform/h7-pedal/h7-pedal.kicad_pro`; `tests/draught/kicad-pro-root-keys.test.ts`; `drafted/h7-platform/h7-pedal/repair/tools/root-control.sh`, `exclusion_key_probe.py`.
 
+### OWNER-STACK-HEIGHT
+
+**The owner accepts the 15.17 mm stack and the 4.97 mm connector-face limit as the values the module contract freezes.**
+- **Label:** Owner decision.
+- **Date:** 2026-11-30.
+- **Asked:** the controller sent the owner the stack-height report (plan `2026-11-12-h7-pedal-pages`, Task 12 row 4) as a message of its own: the stack 4.19 + 3.18 + 1.6 + 6.2 = 15.17 mm against 18.7 mm of room (2.53 mm spare after the 1 mm tolerance); the connector-face limit 4.19 + 3.18 - 1.4 - 1.0 = 4.97 mm, used by neither module today; that the owner had earlier accepted 13.89 mm under [O-17](#o-17) with a lower socket and header pair, and the Mill-Max pair ([R-54](#r-54), [R-61](#r-61)) gives 15.17 mm; and that the 6.2 mm button height is read from the vendor drawing and unconfirmed. The question, verbatim: *"Do you accept a 15.17 mm stack and a 4.97 mm connector-face limit as the values to fix in the module contract?"*
+- **Owner, verbatim:** *"yes"*
+- **Decides:** `moduleEnvelope.stackHeightMm` 15.17 and `maxHeightBottomMm` 4.97 are the values the contract freezes with. Closes STACK-HEIGHT-OWNER-REPORT.
+- **Does not decide:** the freeze itself, which stays held by the other blockers CONTRACT-FREEZE lists; STACK-HEIGHT-CONFIRM, which stays open as a paper analysis of an unbuilt board; the unconfirmed 6.2 mm button height; MODULE-HEADER-SOURCING. The owner has said they lack electrical engineering expertise; this records their acceptance of the values as reported, not an independent check of the analysis.
+- **Supersedes:** [R-54](#r-54)'s "reported" clause is now met; the 13.89 mm figure under [O-17](#o-17) is not in force for the stack.
+- **Derived in:** [mechanical-and-controls.md FIG-STACK-HEIGHT](mechanical-and-controls.md).
+
 ## What this document does not carry
 
 - **Generator-only rulings.** S1 ledger R-3 (hermetic `kicad-cli` gates and the v1 manifest), R-4 (the gate-9 role model) and R-7 (which gates apply to the carrier). Every entry of [the A1 rulings][a1], which are about the pedals generator; its one ruling touching an owner approval, that gate 8 accepts deltas `CORE-BRIEF.md` §4 declares with owner approval, is a generator rule, and the approvals themselves are [D14](#d14) to [D19](#d19); its words are quoted as evidence under [D1](#d1). The unnumbered controller rulings in [the A2 rulings][a2], except the two still live in the design notes, carried as [PW-CHASSIS](#pw-chassis) and [AN-RING](#an-ring), and the first, quoted under [OWN-02](#own-02). `OWNER-DEFAULTS.md` ALL-07 (an ERC exclusion for a stock KiCad symbol on v1); the module's own allowance for the same VCAP1–VCAP2 error is a new controller ruling, [CR-MODULE-VCAP-ERC](#cr-module-vcap-erc), not this carried. The gate clauses of [O-8](#o-8), [O-10](#o-10), [RR-5](#rr-5), [RR-9](#rr-9) and [RR-10](#rr-10), and split spec §10; and O-10's clause putting the pedals layout tooling (Sub-project B) before both layouts.
