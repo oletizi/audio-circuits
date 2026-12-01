@@ -63,8 +63,8 @@ committed bytes, with the pinned kicad-cli (10.0.5).
 
 | page | status | render |
 | --- | --- | --- |
-| root | **UNREVIEWED** (Task 5b); `verify-root.sh` exits 0 | `h7-carrier.svg` |
-| carrier | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `carrier.svg` |
+| root | **reviewed 2026-11-30**, approved (`docs/schematic/verdicts.md`); `verify-root.sh` exits 0 | `h7-carrier.svg` |
+| carrier | **reviewed 2026-11-30**, approved (`docs/schematic/verdicts.md`); `verify.sh` exits 0 | `carrier.svg` |
 | codec_5v | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `codec_5v.svg` |
 | codec_sup | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `codec_sup.svg` |
 | codec | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `codec.svg` |
@@ -144,7 +144,7 @@ this index adds no figure.
 
 ## carrier: cut one, the sockets, breakouts, VIN entry, USB, dummy loads and test points (Task 5)
 
-**Status: UNREVIEWED.** sha256 `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` (since the loopback plan's controller ruling 12; it was
+**Status: reviewed 2026-11-30** - *"good. both approved"*, recorded in `docs/schematic/verdicts.md` against this sha256. sha256 `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` (since the loopback plan's controller ruling 12; it was
 `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` from Task 5a until then, also unreviewed). Render: `carrier.svg` beside it.
 
 The block: `circuits/h7-platform/carrier/cut-one.ts`, 31 parts, cut one moved unchanged into a block
@@ -722,7 +722,7 @@ comparison by the same steps run without stopping), the draft beside the committ
 
 ## root: the carrier's root sheet (Task 5b)
 
-**Status: UNREVIEWED.** sha256 `2363b45b044eaaebac19ad9e5d079dfa95dc4d6d078b5d5b005fe02a253980fd`.
+**Status: reviewed 2026-11-30** - *"good. both approved"*, recorded in `docs/schematic/verdicts.md` against this sha256. sha256 `2363b45b044eaaebac19ad9e5d079dfa95dc4d6d078b5d5b005fe02a253980fd`.
 Render: `h7-carrier.svg` beside it (`sh draughting/pages/render.sh h7-carrier.kicad_sch <out-dir> root`).
 `verify-root.sh` exits 0: the root export agrees with `h7Carrier()`, one PWR_FLAG stands on each flagged
 net, every cross-page driver entry is cleared by its real driver, the ERC has 0 errors with no

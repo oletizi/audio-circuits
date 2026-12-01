@@ -905,6 +905,36 @@ rows the codec domain carries.
 
 ---
 
+## h7-carrier root sheet and carrier (cut one) page, hierarchical project
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-carrier/h7-carrier.kicad_sch` sha256 `2363b45b044eaaebac19ad9e5d079dfa95dc4d6d078b5d5b005fe02a253980fd` (commit `7b4d26ca`), with
+    `h7-carrier.kicad_pro` sha256 `f8455b60df6f63e4dbe2ee678979d13da30b9198c36dc3239546eb4e2b626aae`.
+  - `drafted/h7-platform/h7-carrier/carrier.kicad_sch` sha256 `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` (commit `73eae345`)
+- **Produced by** the h7 carrier loopback plan's Task 5: the carrier page repaired from the flat page
+  (its earlier verdict stays bound to the flat sha256 `c9355a88...` above), re-repaired under that plan's
+  controller ruling 12 so only shared nets are ports; the root by `tools/draught/assemble-root.ts` over
+  the six carrier pages. The carrier's `RECORD.md` and `repair/` have the detail. `verify-root.sh` passes:
+  the root export against `h7Carrier()` with 0 disagreements, every component once, the cross-page
+  drivers found, and root ERC 0 errors with no allowance.
+- **Shown** 2026-11-30 as SVG renders, the root then the carrier page, with only the question *"The
+  first is the top-level sheet, the second is the redrawn carrier page. What is your verdict on each?"*,
+  and again at the owner's request ("Please show the two pages you want verdicts on") with *"First the
+  top-level sheet, then the redrawn carrier page. What is your verdict on each?"* The sheets were
+  unchanged between the showings; the fix round between them changed no drafted page.
+- **Verdict, verbatim** (2026-11-30):
+
+  > *"good. both approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** It records no owner decision on the controller rulings these pages
+rest on (the loopback plan's rulings 11 and 12, CR-CARRIER-BLOCKS, CR-CARRIER-DESIGNATORS,
+CR-CARRIER-PF-TRIP, CR-CARRIER-DUMMY-LOADS), each of which stays the controller's and the owner may
+override. It does not cover the carrier's codec_5v, codec_sup, codec, sai_iso and loopback pages, whose
+verdicts on this board are still open, and it is a verdict on the drawings, not a clearance of the
+carrier circuit.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.
