@@ -37,6 +37,7 @@ file), not to the carrier page drawn from it, whose bytes differ.
 | sheet | role | sha256 |
 | --- | --- | --- |
 | `carrier.kicad_sch` | block carrier | `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` |
+| `codec_5v.kicad_sch` | block codec_5v | `ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642` |
 
 The flat page, `h7-carrier.generated-do-not-edit.kicad_sch` (sha256
 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`), is still on disk and still the
@@ -49,6 +50,7 @@ committed bytes, with the pinned kicad-cli (10.0.5).
 | page | status | render |
 | --- | --- | --- |
 | carrier | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `carrier.svg` |
+| codec_5v | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `codec_5v.svg` |
 
 ## The drafts
 
@@ -77,7 +79,7 @@ runs. No ADVISORY section printed.
 
 `repair/tools/`, each file's header says why each entry is there and what measured it:
 
-- `pwr-flag-homes.ts`: GND and 3V3_D on the root (the carrier page).
+- `pwr-flag-homes.ts`: GND and 3V3_D on the root (the carrier page); VIN_IN on the root (the codec_5v page).
 - `cross-page-drivers.ts`: none from the carrier page.
 - `erc-allowances.ts`: empty.
 
@@ -174,7 +176,7 @@ remaining rows are the same steps run without stopping.
 | ports whose label is on the wrong net | **5 of 40** (3V3_D, GND, VIN_MOD, VREF_A named by power symbols, not `/`-scoped; VIN_IN unlabelled) | 0 of 40 |
 | ERC, the sheet alone | 0 errors, 36 warnings (`lib_symbol_issues` 35, `lib_symbol_mismatch` 1) | 42 errors (`pin_not_connected` 40: each hierarchical label has no parent sheet; `power_pin_not_driven` 2, U1's GND and VCC), 2 warnings (`lib_symbol_issues` 1, U1's `h7-platform` library; `lib_symbol_mismatch` 1, U2) |
 | ERC under a one-block root, `/carrier/` | 0 errors, 0 warnings | **0 errors, 0 warnings** |
-| ERC under a one-block root, `/` | 78 errors (`hier_label_mismatch` 40: the flat page has no hierarchical label; `label_dangling` 38), 39 warnings | 38 errors (`label_dangling` 38, the stubs' labels, alone with one block; `erc_sheets.py` admits them), 2 warnings |
+| ERC under a one-block root, `/` | 78 errors (`hier_label_mismatch` 40: the flat page has no hierarchical label; `label_dangling` 38), 39 warnings | 38 errors (`label_dangling` 38, the stubs' labels, alone with one block; `erc_sheets.py` admits them), 2 warnings; **37** `label_dangling` since the codec_5v page homed VIN_IN's flag on the root |
 | parenthesis depth at end, lowest | 0, 0 | 0, 0 |
 | true wire crossings, T-meetings | 33, 0 | **63**, 0 |
 | orphan junctions, of total | 0 of 31 | 0 of 45 |
@@ -240,6 +242,123 @@ Coordinates are sheet millimetres, x east, y south.
   124.46, up to y 19.05, east to x 259.08, down to y 83.82 and west to R2.
 - VIN_IN's label sits on the J5-F1 wire at x 27.94 mm, rotated 90.
 - The title block shows `h7-carrier: carrier` and the file name `carrier.kicad_sch`.
+
+## codec_5v: the codec's 5 V LDO and the PF_TRIP hold-off (Task 5)
+
+**Status: UNREVIEWED.** sha256 `ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642`.
+Render: `codec_5v.svg` beside it.
+
+The block: `circuits/h7-platform/carrier/codec-5v.ts`, 10 parts. U12 (U_LDO, TPS7A4901DGNR,
+`h7-platform:TPS7A4901DGN`: IN and EN on VIN_IN, OUT on 5V_A_CODEC, FB on LDO_FB, NR/SS on LDO_NR,
+GND and PowerPAD on GND, NC (3) and DNC (7) no-connects), built by the pedal's own `ldo5v`
+(`circuits/h7-platform/pedal/ldo-vmid.ts` line 66); C44 (C_LIN 10 uF, VIN_IN to GND); R41 (R_LDOT
+32.4 k) and R42 (R_LDOB 10 k), the feedback divider; C47 (C_FF .01 uF, OUT to FB); C46 (C_NR .01 uF,
+NR/SS to GND); C45 (C_LOUT 10 uF, 5V_A_CODEC to GND); TP9 on 5V_A_CODEC; R43 (the pedal's R_PFTPD,
+100 k, PF_TRIP to GND, read from `pfBlock()`) and TP10 on PF_TRIP. Ports VIN_IN, 5V_A_CODEC, PF_TRIP
+and GND. Private nets LDO_FB and LDO_NR.
+
+**Drafted** by `make draw` (draft sha256 `93a947cb...`) **and repaired by the shared tools** (`repair/codec_5v/`,
+`repair_block` in `repair/replay.sh`). **The LDO section is placed point for point as the pedal's
+ldo_vmid page places the same circuit** (the owner's 2026-11-13 verdict on that page): the same
+builder and the same symbols, references mapped (`repair/codec_5v/layout.py` lists the mapping);
+that page's R21 (R_5VA) is not on the carrier. The PF_TRIP hold-off is east of it, on its own row.
+A drawing choice, not a transcription.
+
+### The rulings this page rests on
+
+- [CR-CARRIER-CODEC-SUPPLY](../../../docs/h7-platform/decisions.md#cr-carrier-codec-supply): the
+  pedal's TPS7A4901 circuit at 5.024 V, fed from VIN_IN ahead of F1, straight onto 5V_A_CODEC with no
+  R_5VA, and a test pad (TP9) on 5V_A_CODEC.
+- [CR-CARRIER-PF-TRIP](../../../docs/h7-platform/decisions.md#cr-carrier-pf-trip) (as amended):
+  PF_TRIP held low by the pedal's R_PFTPD, 100 kOhm to GND (R43), with a probe test pad (TP10).
+- [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks): `codec_5v` is the
+  second page.
+- [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators): U12, R41-R43,
+  C44-C47, TP9 and TP10, the next numbers above every block's highest.
+- Carried from the pedal's ldo_vmid page, because the circuit is that page's U_LDO built by the same
+  function: [D3](../../../docs/h7-platform/decisions.md#d3) (the LDO);
+  [CR-PEDAL-SYMBOL-TPS7A4901](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-tps7a4901) (U12
+  is the project symbol; OUT `power_out`, PowerPAD stacked under GND);
+  [CR-PEDAL-PIN-MATCH](../../../docs/h7-platform/decisions.md#cr-pedal-pin-match);
+  [CR-PEDAL-POWER-READINGS](../../../docs/h7-platform/decisions.md#cr-pedal-power-readings) (pin 3
+  open, drawn as a no-connect);
+  [CR-PEDAL-POWER-DATASHEET-ENDS](../../../docs/h7-platform/decisions.md#cr-pedal-power-datasheet-ends)
+  (C_NR from NR/SS to GND, C_FF from FB to OUT);
+  [CR-PEDAL-KINDS](../../../docs/h7-platform/decisions.md#cr-pedal-kinds) (U12 is an `ic`).
+- [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails): VIN_IN,
+  5V_A_CODEC and GND are wires ending in hierarchical labels; no power symbol on the page.
+- [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags): no PWR_FLAG on
+  this page; VIN_IN's flag is on the root (below), GND's too.
+- [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers)
+  and [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers):
+  this page holds 5V_A_CODEC's driver, U12 pin 1 OUT (`power_out`), which the pages that reach
+  5V_A_CODEC without it take as a cross-page driver entry.
+- [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check):
+  0 of 4 ports on the wrong net.
+
+### The tables after this page
+
+- `pwr-flag-homes.ts`: **VIN_IN on the root.** Under this page's one-block root `kicad-cli sch erc`
+  reported `power_pin_not_driven` on U12's IN (pin 8, `power_in`). Survey of the six drafts: VIN_IN's
+  non-passive pins are U12's IN (power_in) and EN (input); no power output. With the stub flag,
+  `/codec_5v/` reads 0 errors.
+- 5V_A_CODEC is not homed: U12's OUT (pin 1) is `power_out`.
+- **What the new home does to the carrier page: nothing to its bytes.** Its VIN_IN port (J5 pin 1,
+  F1) now takes the root's stub flag under its one-block root: `/` reads 37 `label_dangling` where it
+  read 38 (the VIN_IN stub's label); `/carrier/` stays at 0 errors, 0 warnings; `verify.sh` exits 0;
+  its sha256 is unchanged and the replay reaches it.
+
+### Measurements, before (the draft) and after (this page)
+
+Both columns by `verify.sh` with the tables as this page leaves them (the draft's past the model
+comparison by the same steps run without stopping), the draft beside the committed `sym-lib-table`.
+
+| measure | draft | page |
+| --- | --- | --- |
+| netlist export against the block's model: componentIdentity, netMembership, pinIdentity, values | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| footprints; footprints undeclared | 0; 10 | 0; 10 |
+| exported components, nets, net members | 10, 8, 25 | 10, 8, 25 |
+| exported nets carrying a model net name | 6 of 8 | 4 of 8 (the four ports; LDO_FB, LDO_NR and the two no-connects take KiCad's names) |
+| ports whose label is on the wrong net | 1 of 4 (GND, a global label) | 0 of 4 |
+| ERC, the sheet alone | 2 errors (`power_pin_not_driven` 2, U12's IN and GND), 1 warning (`lib_symbol_issues`, U12) | 6 errors (`pin_not_connected` 4, each hierarchical label with no parent sheet; `power_pin_not_driven` 2), 1 warning (`lib_symbol_issues`) |
+| ERC under a one-block root, `/codec_5v/` | 2 errors (`power_pin_not_driven` 2), 1 warning (`same_local_global_label`) | **0 errors, 0 warnings** |
+| ERC under a one-block root, `/` | 6 errors (`hier_label_mismatch` 4, `label_dangling` 2), 3 warnings | 2 errors (`label_dangling` 2, the 5V_A_CODEC and PF_TRIP stubs' labels, alone with one block; `erc_sheets.py` admits them), 1 warning (`lib_symbol_issues`) |
+| parenthesis depth at end, lowest | 0, 0 | 0, 0 |
+| true wire crossings, T-meetings | 2, 0 | 1, 0 |
+| orphan junctions, of total | 0 of 6 | 0 of 13 |
+| wire-to-wire tees without a dot; collinear overlapping pairs | 0; 0 | 0; 0 |
+| labels | 8 on 6 nets | 4 on 4 nets, all hierarchical |
+| paper fit (US Letter) | fits | fits |
+| wire groups with more than one stroke | 0 of 8 | 0 of 6 |
+| symbols (parts, power symbols, PWR_FLAGs) | 10 (10, 0, 0) | 10 (10, 0, 0) |
+| placed pins | 25 | 25 |
+| wires, total length | 42, 401.32 mm | 37, 509.27 mm |
+| wire corners | 12 | 6 |
+| junctions | 6 | 13 |
+| no-connects | 2 (U12 pins 3 and 7) | 2 |
+
+**The one crossing**, at (74.93, 88.9) mm: C46's drop from NR/SS to the GND row crosses the FB row,
+as on the pedal's ldo_vmid page (NR/SS sits between OUT and FB on the symbol, inside the loop
+OUT-R41-FB; `layout.py` says so).
+
+**`lib_symbol_issues` 1**, on U12: *"The current configuration does not include the symbol library
+'h7-platform'"*, the pedal pages' warning (no `.kicad_pro` beside a block page); the symbol is
+embedded in the sheet.
+
+### What the page shows, as observations
+
+- One band between a VIN_IN row on top (y 60.96 mm) and a GND row at the bottom (y 114.3 mm), both
+  from their hierarchical labels at x 33.02 mm.
+- C44 across the rows by the labels; a riser at x 49.53 mm from VIN_IN into U12's IN (pin 8) and EN
+  (pin 5).
+- U12's OUT runs east on the 5V_A_CODEC row (y 73.66 mm) past R41, C47, C45 and TP9 to 5V_A_CODEC's
+  label at x 129.54 mm.
+- U12's FB drops at x 71.12 mm to the FB row (y 88.9 mm) under R41 and C47; R42 hangs from it to the
+  GND row. C46 hangs from NR/SS to the GND row, crossing the FB row.
+- PF_TRIP's label at x 167.64 mm, y 88.9 mm, starts a row east past TP10 into R43, which hangs to the
+  GND row.
+- U12's NC (3) and DNC (7) carry no-connects. TP9's and TP10's Values (`TestPoint`) show, as TP5's
+  does on the pedal's ldo_vmid page.
 
 ## The flat page: cut one on one sheet (2026-11-11), the carrier page's starting point
 

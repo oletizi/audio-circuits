@@ -24,7 +24,13 @@
  *   `power_pin_not_driven`. Same survey: 3V3_D's non-passive pins are U1's VCC and U10's VCC
  *   (sai_iso), both power_in; every other pin (J2 and J4 pin 18, C1, J7 pin 1, R1, TP2, C42) is
  *   passive; no power output.
- * VBUS, VIN_MOD and VREF_A need none on this page: with the flat page's VBUS flag kept, a control
+ * The codec_5v page added:
+ * - VIN_IN, on the ROOT. Under the codec_5v page's one-block root, `kicad-cli sch erc` reported
+ *   `power_pin_not_driven` on U12's IN (pin 8, `power_in`, h7-platform:TPS7A4901DGN). Same survey:
+ *   VIN_IN's non-passive pins are U12's IN (power_in) and EN (pin 5, input); J5 pin 1, F1 and C44 are
+ *   passive; no power output. VIN_IN is the bench supply's pin, ahead of F1
+ *   (CR-CARRIER-CODEC-SUPPLY).
+ * On the carrier page, VBUS, VIN_MOD and VREF_A need none: with the flat page's VBUS flag kept, a control
  *   copy of the page without it reported only the two errors above, and none on VBUS (U2's VBUS pin 5
  *   is `passive` in the embedded `Power_Protection:USBLC6-2SC6`).
  *
@@ -43,6 +49,7 @@ export const ROOT_SHEET = "root"
 export const SHARED_FLAG_HOME: Readonly<Record<string, string>> = {
   GND: ROOT_SHEET,
   "3V3_D": ROOT_SHEET,
+  VIN_IN: ROOT_SHEET,
 }
 
 /** Block -> the private nets its own page flags. Empty: no page drawn so far flags a net. */

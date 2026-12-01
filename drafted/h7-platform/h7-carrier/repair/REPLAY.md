@@ -12,11 +12,34 @@ bash drafted/h7-platform/h7-carrier/repair/replay.sh <new-or-empty-work-dir>
 It refuses a non-empty directory, stops non-zero naming the step when any step cannot run or any
 file differs, and ends `replay.sh: every sha256 reached`.
 
+**Until the root is bound (Task 5 Step 6), step 0 refuses.** `boards/h7-carrier/perfboard.json`
+still names the flat page and its export as the board's `sch` and `netlist`, and `make draw` compares
+every block against that export, which holds none of the five new blocks' parts. The Task 5a
+replays were run with the declaration's `sch` and `netlist` removed for the run and the committed
+file restored after it (`git checkout -- boards/h7-carrier/perfboard.json`), which is how the drafts
+were made (`../RECORD.md`, "The drafts"); `make draw` then prints its `NO INDEPENDENT NETLIST:` block.
+Once the declaration names the root's export, step 0 runs as written.
+
 ## The pages, and how each is made
 
 | page | how | start | end sha256 |
 | --- | --- | --- | --- |
+| `codec_5v.kicad_sch` | drafted by `make draw`, repaired by the shared tools | the draft, sha256 `93a947cbddfc88414fc998fb194590554fd1f1f8a6f9817dd451a1deecfd2284` | `ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642` |
 | `carrier.kicad_sch` | repaired from the flat page (an existing page with a verdict) | the flat page, `git show 2edf28c8:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`, sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8` | `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` |
+
+### 0. The drafts
+
+`make -C boards/h7-carrier draw`; each block's draft is checked against the sha256 `replay.sh`'s
+`draft_sha` records (the same as `../RECORD.md`'s "The drafts"), and each repaired block's generated
+intent against its committed `<block>/intent.json`.
+
+### The drafted pages (codec_5v)
+
+`replay.sh`'s `repair_block`, copied from the pedal's (`../../h7-pedal/repair/replay.sh`): from the
+draft, `draughting/pages/ports.ts`, `net_strokes.py`, `place.py` (op-list 01, from `<block>/layout.py`),
+`pins.py`, `<block>/02-wire.py` (op-list 02), `tools/draught/hierarchical-labels.ts ops` (op-list 04)
+and its `check`, and `draughting/pages/text_edits.py`; every generated file checked against the
+committed copy, every op-list dry-run and then applied, and the sheet's sha256 and bytes checked.
 
 ### carrier (cut one)
 

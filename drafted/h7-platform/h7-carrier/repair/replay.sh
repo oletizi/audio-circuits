@@ -34,6 +34,7 @@ FLAT_COMMIT=2edf28c8
 FLAT_SHEET=drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch
 FLAT=c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8
 PAGE_CARRIER=3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7
+PAGE_CODEC_5V=ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642
 
 fail() {
   echo "replay.sh: FAILED - $1" >&2
@@ -80,6 +81,72 @@ same_page() {
 
 mkdir -p "$work/repair"
 
+# 0. make draw: one draft per block, each checked against the sha256 recorded here, and each repaired
+#    block's intent against its committed copy. UNTIL THE ROOT IS BOUND (Task 5 Step 6) THE BOARD'S
+#    DECLARED NETLIST IS THE FLAT PAGE'S EXPORT, and make draw refuses every new block against it
+#    (RECORD.md, "The drafts"); this step then stops the replay, naming make-draw.log. The pages of
+#    Task 5a were replayed with the declaration's sch and netlist removed for the run and restored
+#    after it (REPLAY.md), as the drafts were made.
+BLOCKS="carrier codec_5v codec_sup codec sai_iso loopback"
+draft_sha() {
+  case "$1" in
+    carrier) echo cca3d4919af2f6767babf64577c4452a514d069da434ba8670b062d86121ed0d ;;
+    codec_5v) echo 93a947cbddfc88414fc998fb194590554fd1f1f8a6f9817dd451a1deecfd2284 ;;
+    codec_sup) echo 9390a014569c83cd32908125a65d021e58f18488b79d0f4b4ed6d1f9c4fa723c ;;
+    codec) echo 06a886b93ffa8ff1a3bb52a04de5d018f765dbd83031ffc6fb8695f547af1a60 ;;
+    sai_iso) echo 8686ecd5ebd920c4e74f9f5d90efe3c8bf074b519669507341d439a73690bb6e ;;
+    loopback) echo 52acc13f6edd64a3bcef47f9c5871d31f28b6c895bce6653a589c9843700dcab ;;
+    *) fail "no draft sha256 recorded for block $1" ;;
+  esac
+}
+make -C "$root/boards/$board" draw > "$work/make-draw.log" 2>&1 \
+  || fail "make -C boards/$board draw failed; see $work/make-draw.log (until the root is bound, the declared netlist is the flat page's: REPLAY.md)"
+mkdir -p "$work/draft"
+for b in $BLOCKS; do
+  cp "$root/build/draw/$board/$b/$b.kicad_sch" "$work/draft/$b.kicad_sch" || fail "make draw wrote no sheet for block $b"
+  want="$(draft_sha "$b")" || exit 1
+  check "draft/$b.kicad_sch" "make draw" "$want"
+done
+for b in carrier codec_5v; do
+  cmp -s "$root/build/draw/$board/$b.intent.json" "$here/$b/intent.json" \
+    || fail "the intent make draw generated for block $b differs from the committed $b/intent.json - the model has changed since this record"
+done
+echo "every draft matches its recorded sha256, and every repaired block's intent its committed copy"
+
+# The drafted blocks, by the shared tools (draughting/pages/page.py) and each block's own layout.py
+# and 02-wire.py, as ../../h7-pedal/repair/replay.sh's repair_block (copied unchanged but for the
+# draft's place in the work directory, and no private PWR_FLAG step: no carrier page has one).
+repair_block() {
+  b="$1"
+  want="$2"
+  mkdir -p "$work/repair/$b"
+  cp "$work/draft/$b.kicad_sch" "$work/$b.kicad_sch"
+  (cd "$root" && bun "$pages/ports.ts" "$drafted" "$b") > "$work/repair/$b/ports.json" || fail "ports.ts $b failed"
+  same "$b/ports.json"
+  python3 "$pages/net_strokes.py" "$work/$b.kicad_sch" > "$work/repair/$b/net_strokes.json" || fail "net_strokes.py $b failed"
+  same "$b/net_strokes.json"
+  python3 "$pages/place.py" "$here/$b" "$work/$b.kicad_sch" > "$work/repair/$b/01-place.json" || fail "place.py $b failed"
+  same "$b/01-place.json"
+  apply "$b.kicad_sch" "$b/01-place.json"
+  python3 "$pages/pins.py" "$work/$b.kicad_sch" > "$work/repair/$b/pins.json" || fail "pins.py $b failed"
+  same "$b/pins.json"
+  python3 "$here/$b/02-wire.py" "$work/repair/$b/pins.json" "$work/repair/$b/ports.json" "$b.kicad_sch" \
+    "$work/repair/$b/02-wire.nets.json" > "$work/repair/$b/02-wire.json" || fail "02-wire.py $b failed"
+  same "$b/02-wire.json"
+  same "$b/02-wire.nets.json"
+  apply "$b.kicad_sch" "$b/02-wire.json"
+  (cd "$root" && bun tools/draught/hierarchical-labels.ts ops "$module" "$b" "$work/$b.kicad_sch") \
+    > "$work/repair/$b/04-hierarchical-labels.json" || fail "hierarchical-labels.ts ops $b failed"
+  same "$b/04-hierarchical-labels.json"
+  apply "$b.kicad_sch" "$b/04-hierarchical-labels.json"
+  (cd "$root" && bun tools/draught/hierarchical-labels.ts check "$module" "$b" "$work/$b.kicad_sch") \
+    || fail "block $b fails the hierarchical-label post-condition after its op-list"
+  python3 "$pages/text_edits.py" "$here/$b" "$work/$b.kicad_sch" "$work/repair/$b/02-wire.nets.json" \
+    "$work/repair/$b/net_strokes.json" || fail "text_edits.py $b failed"
+  check "$b.kicad_sch" "$b 01 to 05" "$want"
+  same_page "$b"
+}
+
 # 1. The carrier page (cut one), repaired from the flat page: strip (01), pins, ports, wire (02),
 #    hierarchical labels (04, then its post-condition), text edits (05).
 replay_carrier() {
@@ -111,6 +178,9 @@ replay_carrier() {
   same_page carrier
 }
 replay_carrier
+
+# 2. codec_5v, drafted and repaired.
+repair_block codec_5v "$PAGE_CODEC_5V"
 
 # The committed sym-lib-table names the project symbol library IN PLACE in the repository
 # (TOOLING.md C4). Make it here and require it byte-identical to the committed one.
