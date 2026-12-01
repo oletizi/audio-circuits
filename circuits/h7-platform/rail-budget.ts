@@ -16,6 +16,11 @@
  *
  * IDS are the composed carrier's (`carrier-board.ts`): cut one's parts carry the `carrier_` block
  * prefix since the loopback plan's Task 3, so every key below is `cutOne(<id in carrier/cut-one.ts>)`.
+ *
+ * A RAIL IS NAMED BY ITS CONTRACT SIGNAL, and found on the composed carrier by `RAIL_NETS`: 3V3_D is a
+ * port of cut one (sai_iso binds it) and keeps its name; VREF_A reaches no other block, so since the
+ * loopback plan's controller ruling 12 it is private to cut one and `include()` names it
+ * `carrier_VREF_A`.
  */
 import type { Component, Network } from "../../lib/model/index.ts"
 import { isResistor } from "../../tools/bom/rail-bound.ts"
@@ -30,6 +35,9 @@ const saiIso = (id: string): string => `sai_iso_${id}`
 const SAI_ISOLATION_MODULE_SIDE_A = 2.15e-3
 
 export type Rail = "3V3_D" | "VREF_A"
+
+/** Each rail's net on the composed carrier (see the module doc). */
+export const RAIL_NETS: Readonly<Record<Rail, string>> = { "3V3_D": "3V3_D", VREF_A: cutOne("VREF_A") }
 
 export interface CarrierState {
   /** The 3V3_D dummy-load jumper is fitted. */
@@ -92,10 +100,11 @@ export function worstResistorAmps(resistorOhms: number): number {
  * worst-case formula describes.
  */
 export function dummyResistorBehind(network: Network, jumperId: string, rail: Rail): Component {
-  const far = connectionsOf(component(network, jumperId)).filter(([, n]) => n !== rail).map(([, n]) => n)
+  const railNet = RAIL_NETS[rail]
+  const far = connectionsOf(component(network, jumperId)).filter(([, n]) => n !== railNet).map(([, n]) => n)
   const farNet = far[0]
   if (far.length !== 1 || farNet === undefined) {
-    throw new Error(`rail budget: jumper "${jumperId}" must have exactly one pin off ${rail}, found ${far.length}`)
+    throw new Error(`rail budget: jumper "${jumperId}" must have exactly one pin off ${railNet} (rail ${rail}), found ${far.length}`)
   }
   const loads = network.components.filter((c) => c.id !== jumperId && connectionsOf(c).some(([, n]) => n === farNet))
   const only = loads[0]
@@ -154,13 +163,17 @@ export const RAIL_LOADS: Readonly<Record<Rail, Readonly<Record<string, RailLoad>
 /** The carrier's worst-case draw on `rail` in `state`, in amps. Refuses an unbudgeted load. */
 export function railDraw(network: Network, rail: Rail, state: CarrierState): number {
   const table = RAIL_LOADS[rail]
+  const railNet = RAIL_NETS[rail]
+  if (!network.components.some((c) => connectionsOf(c).some(([, n]) => n === railNet))) {
+    throw new Error(`rail budget: no component of the network is on ${railNet}, rail ${rail}'s net (RAIL_NETS); a rail with nothing on it is a misnamed rail, not a zero draw`)
+  }
   let total = 0
   for (const c of network.components) {
-    if (!connectionsOf(c).some(([, n]) => n === rail)) continue
+    if (!connectionsOf(c).some(([, n]) => n === railNet)) continue
     const entry = table[c.id]
     if (entry === undefined) {
       throw new Error(
-        `rail budget: component "${c.id}" has a pin on ${rail} but no RAIL_LOADS["${rail}"] entry. ` +
+        `rail budget: component "${c.id}" has a pin on ${railNet} but no RAIL_LOADS["${rail}"] entry. ` +
           "Every part on the rail must state its worst-case current (0 with a reason, if it draws none); " +
           "leaving it out would understate the aggregate the contract limit bounds.",
       )

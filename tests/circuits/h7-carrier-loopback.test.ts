@@ -6,7 +6,7 @@
 import { describe, expect, test } from "bun:test"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
 import { DESIGNATORS, drawingPages, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
-import { CUT_ONE_PREFIX } from "../../circuits/h7-platform/carrier/cut-one.ts"
+import { CUT_ONE_PREFIX, cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
 import { CODEC_5V_PREFIX } from "../../circuits/h7-platform/carrier/codec-5v.ts"
 import { LOOPBACK_PREFIX, channelPartIds, legPadId, type Channel } from "../../circuits/h7-platform/carrier/loopback.ts"
 import {
@@ -22,7 +22,8 @@ import { saiIsoBlock } from "../../circuits/h7-platform/pedal/sai-iso.ts"
 import { provenanceProblems } from "./h7-pedal-provenance.ts"
 
 const CARRIER = h7Carrier()
-const SOCKETS = { J_MOD_A: `${CUT_ONE_PREFIX}_j_mod_a`, J_MOD_B: `${CUT_ONE_PREFIX}_j_mod_b` }
+/** The module sockets, by their ids in cut one, where checkInterface reads them (ruling 12). */
+const SOCKETS = { J_MOD_A: "j_mod_a", J_MOD_B: "j_mod_b" }
 const n = (net: string): Connection => ({ kind: "net", net })
 
 /** Every pin of a component as `id.pin` with its net (multi-unit pins as `id.unit/pin`). */
@@ -202,6 +203,8 @@ describe("the carrier as a whole", () => {
     const controls: readonly Component[] = [
       testResistor("test_only_mode_link", 0, "codec_CODEC_MODE", "GND"),
       testResistor("test_only_demp_pullup", 4.7e3, "codec_CODEC_DEMP", "3V3_CODEC"),
+      // EXP_I2C_SCL is private to cut one on the carrier (carrier_EXP_I2C_SCL, ruling 12), so a codec-block
+      // part could reach it only through a port of that name: the net this control joins.
       testResistor("test_only_scl_link", 0, "codec_CODEC_FMT", "EXP_I2C_SCL"),
     ]
     for (const extra of controls) {
@@ -211,9 +214,12 @@ describe("the carrier as a whole", () => {
   })
 
   /**
-   * checkInterface reads only the sockets' pads, so a swap behind the pads is invisible to it. The SAI
-   * crossings are therefore also read on the sai_iso side: each contract SAI net carries the sai_iso pin
-   * architecture.md:255-256 puts on it.
+   * checkInterface reads only the sockets' pads, and since the loopback plan's controller ruling 12 it
+   * reads them on cut one (`cutOneBlock()`), the block that holds them, whose own nets carry the
+   * contract names: a contract net no other block binds is private to cut one and reads `carrier_<NET>`
+   * on the composed carrier. A swap behind the pads is invisible to it, so the SAI crossings - the four
+   * contract nets cut one shares, as ports - are read on the composed carrier, on the sai_iso side: each
+   * carries the sai_iso pin architecture.md:255-256 puts on it.
    */
   function interfaceMismatches(network: Network): string[] {
     const crossings: ReadonlyArray<readonly [string, string]> = [
@@ -221,7 +227,7 @@ describe("the carrier as a whole", () => {
       ["CODEC_BCK", "sai_iso_r_iso_bck.b"], ["CODEC_DIN", "sai_iso_u_iso_c.2"],
     ]
     const sai = crossings.filter(([net, pin]) => !members(network, net).includes(pin)).map(([net, pin]) => `${net} does not carry ${pin}`)
-    return [...checkInterface(network, "carrier", SOCKETS).mismatches, ...sai]
+    return [...checkInterface(cutOneBlock(), "carrier", SOCKETS).mismatches, ...sai]
   }
   test("the interface holds", () => {
     expect(interfaceMismatches(CARRIER)).toEqual([])
@@ -230,8 +236,8 @@ describe("the carrier as a whole", () => {
     const sai = new Set(CARRIER.blocks.find((b) => b.prefix === "sai_iso")?.componentIds ?? [])
     const swap = (net: string): string => (net === "CODEC_DIN" ? "CODEC_DOUT" : net === "CODEC_DOUT" ? "CODEC_DIN" : net)
     const swapped = withComponents(CARRIER, CARRIER.components.map((c) => (sai.has(c.id) ? renamed(c, swap) : c)))
-    // The pads are untouched, so checkInterface alone reports nothing; the sai_iso side reports both moved pins.
-    expect(checkInterface(swapped, "carrier", SOCKETS).mismatches).toEqual([])
+    // The pads are untouched (cut one's own check reports nothing); the sai_iso side reports both moved pins.
+    expect(checkInterface(cutOneBlock(), "carrier", SOCKETS).mismatches).toEqual([])
     expect(interfaceMismatches(swapped)).toEqual([
       "CODEC_DOUT does not carry sai_iso_r_iso_dout.b",
       "CODEC_DIN does not carry sai_iso_u_iso_c.2",

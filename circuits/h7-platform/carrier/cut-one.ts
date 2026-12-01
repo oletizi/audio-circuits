@@ -12,13 +12,18 @@
  * controller rulings in `decisions.md` (CR-CARRIER-*), each named beside what it decides. Every
  * component carries its source in `provenance`.
  *
- * THE PORTS are every net the sockets carry - each contract signal and each carrier `RESERVED_<pin>`
- * net - and `VIN_IN`, each named by its net. That covers every net another carrier block binds
- * (GND, VIN_IN ahead of F1 per CR-CARRIER-CODEC-SUPPLY, VIN_MOD, 3V3_D and the four contract SAI
- * nets), and it keeps the contract's names on the carrier's root nets, which is what
- * `checkInterface` reads there - the pedal's `interfaceBlock` makes its sockets' ports the same way.
- * The nets left private are the dummy-load nodes and the USB-C side of the switch (`VBUS`,
- * `USB_C_DP`, `USB_C_DM`, `USB_CC1`, `USB_CC2`, `USB_SHIELD`), which no other block reaches.
+ * THE PORTS are exactly the nets another carrier block, or a root PWR_FLAG home, binds
+ * (`CUT_ONE_PORTS`): GND, 3V3_D and VIN_IN, and the four contract SAI nets sai_iso binds (the loopback
+ * plan's controller ruling 12, which supersedes its ruling 5; the owner may override it). A net is a
+ * port only when it crosses a block boundary (CLAUDE.md, "Composition"), so every other socket net -
+ * the rest of the contract signals and the carrier's `RESERVED_<pin>` nets - stays inside the block,
+ * and `include()` names it `carrier_<NET>` on the composed carrier. Ruling 5 had ported every socket
+ * net, to keep the contract's names on the carrier's root nets for `checkInterface`; on the assembled
+ * root that left 33 sheet-pin stub labels meeting no other sheet, each a `label_dangling` ERC error
+ * (`drafted/h7-platform/h7-carrier/RECORD.md`). `checkInterface` now reads this block, whose own nets
+ * carry the contract names unprefixed and which holds the sockets it checks.
+ * Also private: the dummy-load nodes and the USB-C side of the switch (`VBUS`, `USB_C_DP`,
+ * `USB_C_DM`, `USB_CC1`, `USB_CC2`, `USB_SHIELD`).
  *
  * NOT CARRIED, deliberately:
  * - the codec loopback on the SAI2 pins (architecture.md:356) and anything from the codec domain:
@@ -164,8 +169,16 @@ function usbPath(): Component[] {
 }
 
 /**
+ * The nets cut one shares with the rest of the carrier, each named by its net (ruling 12, the module
+ * doc): GND, 3V3_D and VIN_IN (codec_5v, codec_sup, codec, sai_iso and loopback bind GND; sai_iso
+ * binds 3V3_D; codec_5v binds VIN_IN, ahead of F1, CR-CARRIER-CODEC-SUPPLY; each of the three also has
+ * its single PWR_FLAG on the root), and the four contract SAI nets, which sai_iso binds.
+ */
+export const CUT_ONE_PORTS: readonly string[] = ["GND", "3V3_D", "VIN_IN", "CODEC_DOUT", "CODEC_DIN", "CODEC_LRCK", "CODEC_BCK"]
+
+/**
  * Cut one as a block. Contract pins 20 and 40 are both net GND, which joins AGND and DGND
- * (architecture.md section 8, item 10). The ports: every socket net, and VIN_IN (see the module doc).
+ * (architecture.md section 8, item 10). The ports: `CUT_ONE_PORTS`; each must be a net of the block.
  */
 export function cutOneBlock(): Network {
   const nets = contractNets()
@@ -173,6 +186,10 @@ export function cutOneBlock(): Network {
   for (const component of [...sockets(nets), ...testPoints(), ...powerEntry(), ...usbPath()]) {
     builder.add(component)
   }
-  for (const port of [...new Set([...nets.values(), "VIN_IN"])]) builder.port(port, port)
+  const own = new Set([...nets.values(), "VIN_IN"])
+  for (const port of CUT_ONE_PORTS) {
+    if (!own.has(port)) throw new Error(`cut one's port "${port}" is not a net of the block; CUT_ONE_PORTS names only nets its sockets or VIN entry carry`)
+    builder.port(port, port)
+  }
   return builder.done()
 }

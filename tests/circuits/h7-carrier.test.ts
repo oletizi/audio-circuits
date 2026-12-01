@@ -33,6 +33,7 @@ import { DESIGNATORS as PEDAL_DESIGNATORS } from "../../circuits/h7-platform/ped
 import { railDraw } from "../../circuits/h7-platform/rail-budget.ts"
 import { vbusSenseAnalysis } from "../../circuits/h7-platform/vbus-sense.ts"
 import type { CarrierState } from "../../circuits/h7-platform/rail-budget.ts"
+import { ROOT_SHEET, SHARED_FLAG_HOME } from "../../drafted/h7-platform/h7-carrier/repair/tools/pwr-flag-homes.ts"
 
 const PROJECT_NICKNAME = "h7-platform"
 
@@ -67,6 +68,12 @@ function cutOneAsComposed(): Component[] {
   return network.components
     .filter((c) => block.componentIds.includes(c.id))
     .map((c) => ({ ...c, id: unprefixed(c.id), pins: unprefixedPins(c.pins), units: c.units.map((u) => ({ ...u, pins: unprefixedPins(u.pins) })) }))
+}
+
+/** Every net a network's pins name. */
+function netsOf(network: Network): Set<string> {
+  return new Set(network.components.flatMap((c) => [c.pins, ...c.units.map((u) => u.pins)])
+    .flatMap((pins) => Object.values(pins)).flatMap((conn) => (conn.kind === "net" ? [conn.net] : [])))
 }
 
 /** `h7Carrier().components` as committed before the move (loopback plan Task 3, Step 1). */
@@ -143,13 +150,25 @@ describe("the carrier as blocks (loopback plan Task 3)", () => {
     expect(inBlock).toEqual(network.components.map((c) => c.id).sort())
   })
 
-  test("cut one's ports carry every net the codec blocks bind, each bound to the root net of its name", () => {
-    const block = h7Carrier().blocks.find((b) => b.prefix === CUT_ONE_PREFIX)
+  test("cut one's ports are exactly the nets another block or a root PWR_FLAG home binds, each bound to the root net of its name (ruling 12)", () => {
+    const network = h7Carrier()
+    const block = network.blocks.find((b) => b.prefix === CUT_ONE_PREFIX)
     if (block === undefined) throw new Error(`the carrier has no "${CUT_ONE_PREFIX}" block`)
-    for (const net of ["GND", "VIN_IN", "VIN_MOD", "3V3_D", "CODEC_DOUT", "CODEC_DIN", "CODEC_LRCK", "CODEC_BCK"]) {
-      expect(block.ports[net]).toBe(net)
-    }
+    expect(Object.keys(block.ports).sort()).toEqual(["3V3_D", "CODEC_BCK", "CODEC_DIN", "CODEC_DOUT", "CODEC_LRCK", "GND", "VIN_IN"])
     for (const [port, net] of Object.entries(block.ports)) expect(net).toBe(port)
+    // Each port is bound by another block, or is a root PWR_FLAG home; every net another block shares with cut one is a port.
+    const others = new Set(network.blocks.filter((b) => b.prefix !== CUT_ONE_PREFIX).flatMap((b) => Object.values(b.ports)))
+    const rootFlagged = new Set(Object.entries(SHARED_FLAG_HOME).filter(([, home]) => home === ROOT_SHEET).map(([net]) => net))
+    for (const port of Object.keys(block.ports)) expect([port, others.has(port) || rootFlagged.has(port)]).toEqual([port, true])
+    const own = netsOf(cutOneBlock())
+    for (const net of others) if (own.has(net)) expect([net, block.ports[net]]).toEqual([net, net])
+  })
+
+  test("a contract net no other block binds stays inside cut one, named carrier_<NET> on the carrier (ruling 12)", () => {
+    const nets = netsOf(h7Carrier())
+    for (const net of ["FSW1", "VIN_MOD", "VREF_A", "USB_VBUS_SENSE", "RESERVED_16"]) {
+      expect([net, nets.has(net), nets.has(id(net))]).toEqual([net, false, true])
+    }
   })
 })
 
@@ -159,7 +178,8 @@ describe("h7 bring-up carrier", () => {
   })
 
   test("the carrier's interface matches the contract", () => {
-    const report = checkInterface(h7Carrier(), "carrier", { J_MOD_A: id("j_mod_a"), J_MOD_B: id("j_mod_b") })
+    // On cut one, the block that holds the sockets: its own nets carry the contract names (ruling 12).
+    const report = checkInterface(cutOneBlock(), "carrier", { J_MOD_A: "j_mod_a", J_MOD_B: "j_mod_b" })
     expect(report.mismatches).toEqual([])
   })
 
@@ -272,14 +292,14 @@ describe("h7 bring-up carrier", () => {
 
   test("R-57's sense capacitor sits on USB_VBUS_SENSE, apart from the ESD part's VBUS bypass", () => {
     const network = h7Carrier()
-    const netsOf = (local: string): string[] => {
+    const netsOfPart = (local: string): string[] => {
       const c = network.components.find((x) => x.id === id(local))
       if (c === undefined) throw new Error(`the carrier has no "${id(local)}"`)
       return Object.values(c.units[0]?.pins ?? {}).map((p) => (p.kind === "net" ? p.net : "NC")).sort()
     }
     // Issue 30: the two capacitors two documents both call C_VBUS. Only the first is R-57's option.
-    expect(netsOf("c_vbus_sense")).toEqual(["GND", "USB_VBUS_SENSE"])
-    expect(netsOf("c_vbus")).toEqual(["GND", id("VBUS")])
+    expect(netsOfPart("c_vbus_sense")).toEqual(["GND", id("USB_VBUS_SENSE")])
+    expect(netsOfPart("c_vbus")).toEqual(["GND", id("VBUS")])
   })
 
   test("the sense capacitor's plug-in windows, on FIG-VBUS-HOTPLUG's basis, not derated twice", () => {
