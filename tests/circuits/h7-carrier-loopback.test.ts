@@ -235,15 +235,24 @@ describe("the carrier as a whole", () => {
     expect(new Set(ids).size).toBe(ids.length)
     expect([...ids].sort()).toEqual(CARRIER.components.map((c) => c.id).sort())
     expect(Object.keys(DESIGNATORS).sort()).toEqual([...ids].sort())
-    // Cut one is left out, and pinned unchanged by h7-carrier.test.ts: its carrier_c_usbsw cites only "TI SCDS220M
-    // p. 15 section 8.3" and "the plan's Task 5", no file:line or ruling id, so this check reports it. Recorded,
-    // not fixed here, because Task 4 does not change cut one.
-    const added = new Set(CARRIER.blocks.filter((b) => b.prefix !== CUT_ONE_PREFIX).flatMap((b) => b.componentIds))
-    expect(CARRIER.components.filter((c) => added.has(c.id)).flatMap(provenanceProblems)).toEqual([])
+    // Every component, cut one included: its carrier_c_usbsw cites a data sheet by number and page.
+    expect(CARRIER.components.flatMap(provenanceProblems)).toEqual([])
+  })
+  test("a data-sheet citation by document number and page counts as a source", () => {
+    expect(provenanceProblems({ ...testResistor("test_only_probe", 1e3, "A", "B"), provenance: { source: "TI SCDS220M p. 15 section 8.3" } }))
+      .toEqual([])
+    expect(provenanceProblems({ ...testResistor("test_only_probe", 1e3, "A", "B"), provenance: { source: "TI SLAS533B (rev. March 2008) p. 24" } }))
+      .toEqual([])
+  })
+  test("control: a source citing no document, page, file:line or ruling still fails", () => {
+    for (const source of ["100 nF per the plan's Task 5", "TI SCDS220M", "p. 15 section 8.3", "see the data sheet, page 15"]) {
+      expect(provenanceProblems({ ...testResistor("test_only_probe", 1e3, "A", "B"), provenance: { source } }))
+        .toEqual([`test_only_probe: provenance ${JSON.stringify(source)} cites no file:line, no ruling id and no data-sheet page`])
+    }
   })
   test("control: a component with an empty provenance fails", () => {
     expect(provenanceProblems({ ...testResistor("test_only_probe", 1e3, "A", "B"), provenance: { source: "" } }))
-      .toEqual(['test_only_probe: provenance "" cites no file:line and no ruling id'])
+      .toEqual(['test_only_probe: provenance "" cites no file:line, no ruling id and no data-sheet page'])
   })
 
   test("the pages lower, one per block: PF_TRIP and GND are two parent nets of codec_sup", () => {

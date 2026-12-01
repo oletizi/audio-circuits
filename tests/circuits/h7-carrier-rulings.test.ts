@@ -8,8 +8,8 @@
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { DESIGNATORS as CARRIER_CUT_ONE_DESIGNATORS } from "../../circuits/h7-platform/carrier-board.ts"
-import { cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
+import { DESIGNATORS as CARRIER_DESIGNATOR_MAP } from "../../circuits/h7-platform/carrier-board.ts"
+import { CUT_ONE_PREFIX, cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
 import {
   CARRIER_BLOCKS, CARRIER_CODEC_SUPPLY, CARRIER_DESIGNATORS, CARRIER_PF_TRIP_NET, LOOPBACK_ATTENUATOR,
   LOOPBACK_FORM, UNUSED_DAC_LEG,
@@ -248,7 +248,8 @@ describe("CR-CARRIER-PF-TRIP", () => {
 describe("CR-CARRIER-DESIGNATORS", () => {
   const included = Object.entries(PEDAL_DESIGNATORS)
     .filter(([id]) => CARRIER_DESIGNATORS.keepPedalDesignators.some((block) => id.startsWith(`${block}_`)))
-  const cutOne = new Set(Object.values(CARRIER_CUT_ONE_DESIGNATORS))
+  // Cut one's own designators: since Task 4 the carrier's map also holds the new and the included blocks'.
+  const cutOne = new Set(Object.entries(CARRIER_DESIGNATOR_MAP).filter(([id]) => id.startsWith(`${CUT_ONE_PREFIX}_`)).map(([, d]) => d))
 
   test("the included blocks' pedal designators collide with none of cut one's", () => {
     expect(included.length).toBe(35)

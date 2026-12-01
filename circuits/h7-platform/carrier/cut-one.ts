@@ -115,7 +115,7 @@ function powerEntry(): Component[] {
     make("j_vin", "connector", { "1": "VIN_IN", "2": "GND" }, HEADER_2, vin),
     make("f_vin", "ic", { "1": "VIN_IN", "2": "VIN_MOD" }, FUSE, `${vin}; hold 0.75 A from power.md:246 and power.md:240`),
     make("j_dummy_3v3d", "connector", { "1": "3V3_D", "2": "DUMMY_3V3D" }, HEADER_2, dummy),
-    make("r_dummy_3v3d", "resistor", { a: "DUMMY_3V3D", b: "GND" }, RESISTOR, `${dummy}; 147 ohm 1 % 1206`, "147"),
+    make("r_dummy_3v3d", "resistor", { a: "DUMMY_3V3D", b: "GND" }, RESISTOR, `${dummy}; 162 ohm 1 % 1206, re-applied with U_ISO_M on 3V3_D (loopback plan Task 4)`, "162"),
     make("j_dummy_vref_a", "connector", { "1": "VREF_A", "2": "DUMMY_VREF_A" }, HEADER_2, dummy),
     make("r_dummy_vref_a", "resistor", { a: "DUMMY_VREF_A", b: "GND" }, RESISTOR, `${dummy}; 357 ohm 1 % 0805`, "357"),
   ]

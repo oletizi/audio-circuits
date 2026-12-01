@@ -12,7 +12,12 @@
  *   most often amended mid-file, and a line that only has to be non-blank stays green when an
  *   insertion above it moves the entry away (final review M3);
  * - a ruling id (`CR-...`, `R-<n>`, `RR-<n>`, `O-<n>`, `D<n>`): a `### <id>` heading in
- *   `docs/h7-platform/decisions.md`.
+ *   `docs/h7-platform/decisions.md`;
+ * - a data-sheet citation: a document number (letters and digits, at least one of each, such as
+ *   `SCDS220M` or `SLAS533B`), optionally followed by a parenthesised revision, then a page, `p. <n>`.
+ *   It cannot be resolved against a file here, so it counts as a citation without a resolution check
+ *   (h7 carrier loopback plan Task 4, controller ruling: cut one's carrier_c_usbsw cites
+ *   "TI SCDS220M p. 15 section 8.3" and nothing else).
  *
  * A source with no citation, or with one citation that does not resolve, is a problem: a citation
  * that points at nothing is a source nobody can read, which is the failure this check exists for.
@@ -31,6 +36,8 @@ const DECISIONS_LINES = DECISIONS.split("\n")
 const HEADINGS = new Set(DECISIONS_LINES.filter((l) => l.startsWith("### ")).map((l) => l.slice(4).trim()))
 
 const FILE_LINE = /([\w./-]+\.(?:md|ts|json)):(\d+)/g
+/** A data-sheet citation: a document number, an optional `(rev. ...)`, then `p. <n>`. */
+const DATASHEET_PAGE = /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z]{2})[A-Z][A-Z0-9]{3,}\b(?:\s*\([^)]*\))?\s+p\.\s*\d+/g
 const RULING_ID = /\b(CR-[A-Z0-9]+(?:-[A-Z0-9]+)*|RR-\d+|R-\d+|O-\d+|D\d+)\b/g
 /** A decisions.md line citation with the entry it names: `decisions.md:<n> (<ID>)`. */
 const DECISIONS_CITATION = /(?:^|[\s/(])decisions\.md:(\d+)( \(([^)\s]+)\))?/g
@@ -97,8 +104,9 @@ export function provenanceProblems(c: Component): string[] {
   // name such as `R-61.md` is not read as a ruling.
   const rest = source.replace(FILE_LINE, " ")
   const rulings = [...rest.matchAll(RULING_ID)].map((m) => m[1] ?? "")
-  if (fileLines.length === 0 && rulings.length === 0) {
-    return [`${c.id}: provenance ${JSON.stringify(source)} cites no file:line and no ruling id`]
+  const datasheets = [...source.matchAll(DATASHEET_PAGE)]
+  if (fileLines.length === 0 && rulings.length === 0 && datasheets.length === 0) {
+    return [`${c.id}: provenance ${JSON.stringify(source)} cites no file:line, no ruling id and no data-sheet page`]
   }
   for (const m of fileLines) {
     const problem = lineProblem(m[1] ?? "", Number(m[2]))

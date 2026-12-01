@@ -681,7 +681,7 @@
     "id": "r_dummy_3v3d",
     "kind": "resistor",
     "parameters": {
-      "ohms": 147
+      "ohms": 162
     },
     "part": {
       "symbol": "Device:R"
@@ -703,7 +703,7 @@
       }
     ],
     "provenance": {
-      "source": "controller ruling CR-CARRIER-DUMMY-LOADS; architecture.md:356 (dummy loads at the contract limits, fitted by jumper); 147 ohm 1 % 1206"
+      "source": "controller ruling CR-CARRIER-DUMMY-LOADS; architecture.md:356 (dummy loads at the contract limits, fitted by jumper); 162 ohm 1 % 1206, re-applied with U_ISO_M on 3V3_D (loopback plan Task 4)"
     }
   },
   {

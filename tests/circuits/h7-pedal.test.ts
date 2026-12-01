@@ -270,11 +270,11 @@ describe("provenance (Review Focus 4)", () => {
     provenance: { source: "" },
   }
   test("control: a component with an empty provenance fails", () => {
-    expect(provenanceProblems(probe)).toEqual(['test_only_probe: provenance "" cites no file:line and no ruling id'])
+    expect(provenanceProblems(probe)).toEqual(['test_only_probe: provenance "" cites no file:line, no ruling id and no data-sheet page'])
   })
   test("control: a component with no provenance at all fails", () => {
     const bare: Component = { id: probe.id, kind: probe.kind, parameters: probe.parameters, pins: probe.pins, units: probe.units }
-    expect(provenanceProblems(bare)).toEqual(['test_only_probe: provenance "" cites no file:line and no ruling id'])
+    expect(provenanceProblems(bare)).toEqual(['test_only_probe: provenance "" cites no file:line, no ruling id and no data-sheet page'])
   })
   test("control: a line past the end of a file, and a ruling that is not a heading, each fail", () => {
     expect(provenanceProblems({ ...probe, provenance: { source: "parts.md:99999; CR-PEDAL-NO-SUCH-RULING" } })).toEqual([

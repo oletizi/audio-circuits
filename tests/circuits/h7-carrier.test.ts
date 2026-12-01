@@ -90,6 +90,10 @@ const CUT_ONE_REFERENCES: Readonly<Record<string, string>> = {
 
 describe("the carrier as blocks (loopback plan Task 3)", () => {
   test("cut one's components are unchanged by the move", () => {
+    // ONE VALUE CHANGED SINCE THE MOVE, in the fixture too: carrier_r_dummy_3v3d is 162 ohm, not 147, with its
+    // source saying so. The loopback plan's Task 4 put U_ISO_M (2.15 mA, power.md:402) on 3V3_D, and
+    // CR-CARRIER-DUMMY-LOADS' own rule (smallest E96 keeping every state within 25 mA) then gives 162 ohm.
+    // Everything else in the fixture is cut one as it stood before the move.
     const pinned = pinnedCutOne()
     // The block itself, before include(): the move took the parts across verbatim.
     expect<unknown>(cutOneBlock().components).toEqual(pinned)
@@ -202,6 +206,23 @@ describe("h7 bring-up carrier", () => {
     const usbOff = railDraw(network, "3V3_D", { dummy3v3d: true, dummyVrefA: true, usbEnabled: false })
     expect(worst).toBeLessThanOrEqual(0.025)
     expect(worst).toBeGreaterThan(usbOff)
+    // CR-CARRIER-DUMMY-LOADS, re-applied: 162 ohm 21.904 mA + R_USBEN 0.355 mA + TS3USB221 0.071 mA + U_ISO_M 2.15 mA.
+    expect(worst * 1e3).toBeCloseTo(24.480, 3)
+  })
+
+  test("the 3V3_D dummy is the smallest E96 value that keeps the worst state within 25 mA: 158 ohm exceeds it, 162 ohm does not", () => {
+    const network = h7Carrier()
+    const worstState: CarrierState = { dummy3v3d: true, dummyVrefA: true, usbEnabled: true }
+    const withDummy = (ohms: number): Network => ({
+      ...network,
+      components: network.components.map((c) =>
+        c.id === id("r_dummy_3v3d") && c.kind === "resistor" ? { ...c, parameters: { ohms } } : c),
+    })
+    expect(railDraw(withDummy(158), "3V3_D", worstState) * 1e3).toBeCloseTo(25.035, 3)
+    expect(railDraw(withDummy(158), "3V3_D", worstState)).toBeGreaterThan(0.025)
+    expect(railDraw(withDummy(162), "3V3_D", worstState)).toBeLessThanOrEqual(0.025)
+    const fitted = network.components.find((c) => c.id === id("r_dummy_3v3d"))
+    expect(fitted?.parameters).toEqual({ ohms: 162 })
   })
 
   test("a dummy load is read from the network, not a constant", () => {
