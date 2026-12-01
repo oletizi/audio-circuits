@@ -1,0 +1,192 @@
+Through-hole Daisy Seed pedal prototype
+=======================================
+
+**Status** DRAFT, written 2026-12-01 from the owner's answers in conversation;
+not yet approved. **Next** a builder check, the owner's answers to the questions
+under **Open questions**, the owner's approval, then an implementation plan.
+
+## Intent
+
+The owner wants a physical prototype of the digital pedal platform in hand,
+because *"It's easier for me to envision solutions when I can hold the object in
+my hands"* (2026-11-30). The designed h7-pedal board is almost wholly
+surface-mount and its contract is not frozen, so the first prototype is a
+smaller, separate, through-hole board built around a real Daisy Seed, soldered
+by the owner. Its job, in the owner's words: *"I want to test that everything
+actually works as expected with a daisy seed"*, and *"Part of the purpose of
+the prototype is to test (and potentially iterate on) physical layout."*
+
+The pedal platform *"is specifically designed to land in a guitar pedal form
+factor"*, unlike the pt2399 core board, which is a general prototyping board
+for many effects and form factors including Eurorack. So the box is a design
+input from the start: the board is shaped by the enclosure, not sized to its
+parts.
+
+The owner's decisions on the way here are recorded verbatim in
+`docs/h7-platform/decisions.md`: OWNER-PROTOTYPE-FIRST,
+OWNER-PROTOTYPE-LAYOUT-BEFORE-FREEZE and OWNER-PROTOTYPE-THT-SEED.
+
+## Goals
+
+1. **Every function on the list below works with a fitted Daisy Seed**, which the
+   owner establishes with firmware they write.
+2. **Every panel-mating part sits at its layout B position**, so the board can be
+   fitted into the 1590BB-size box later without redesign, and the physical
+   layout itself can be tried and iterated.
+3. **Hand-buildable by the owner:** every part through-hole.
+4. **Firmware carries over:** each function sits on the Seed pin the contract
+   (`circuits/h7-platform/module-interface.json`) assigns it, so firmware written
+   for the prototype runs on the full pedal's pin map unchanged, except where
+   this document names a difference.
+
+**The functions** (the owner confirmed this list, *"yes"*): stereo audio in and
+out; the six control positions POS1-POS6; two footswitches and two LEDs; relay
+true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
+
+## Non-goals
+
+- **Firmware.** The owner: *"Don't worry about firmware. I'll take care of that
+  separately."*
+- **The full pedal's power protection and power-fail circuits, its own codec
+  domain, and the I²C expansion bus.** The Seed's own regulator stands in for
+  the power circuits. (The codec is the open question below.)
+- **Any change to the h7-pedal, h7-module or bring-up carrier** models, pages or
+  contract. The prototype is a new circuit beside them.
+- **The contract freeze.** Its five open blockers concern the h7-module's own
+  parts or the record's accuracy; none holds this prototype
+  (OWNER-PROTOTYPE-LAYOUT-BEFORE-FREEZE).
+- **Surface-mount assembly, a turnkey BOM, an enclosure drilling drawing or panel
+  art.** The board goes out as a bare board; the owner sources and solders.
+
+## Anti-goals: what would make this a failure even if it worked
+
+1. **A panel part off its layout B position** without that being the owner's
+   call. The point is to test layout B, and a silently moved jack tests
+   something else.
+2. **A pin assignment differing from the contract that nobody named.** Firmware
+   written against the prototype would then break on the full pedal.
+3. **A surface-mount part on the board.** The owner cannot build it.
+4. **A drawing or layout adopted without the owner seeing it.**
+   `EVALUATING-DRAWINGS.md` binds the schematic pages and the layout renders.
+5. **A layout's acceptance criteria authored by the agent producing it** (the
+   CLAUDE.md invariant). Layout B's positions are the owner's and enter as
+   anchors; any other rule goes through independent review and the owner.
+
+## Decisions
+
+| Decision | Who | Why |
+| --- | --- | --- |
+| Prototype first, layout before the contract freezes | owner, 2026-11-30 and 2026-12-01 | OWNER-PROTOTYPE-FIRST, OWNER-PROTOTYPE-LAYOUT-BEFORE-FREEZE |
+| A smaller through-hole board around a Daisy Seed, hand-assembled | owner, 2026-12-01 (*"Let's do A"*) | OWNER-PROTOTYPE-THT-SEED; *"I need to assemble the prototype by hand"* |
+| The functions list above | owner (*"yes"*) | the controller proposed it from the full design's functions |
+| Not in a box immediately, but fit-ready | owner: *"I want the option to fit it to an enclosure, so the jacks, controls, leds, etc, that have a mating connection to the enclosure must be placed appropriately"* | |
+| The 1590BB-size box and layout B | owner: *"yes. Part of the purpose of the prototype is to test (and potentially iterate on) physical layout."* | the box and layout the owner chose on 2026-10-05 (O-17, O-18; `mechanical-and-controls.md` EC-ENCLOSURE, EC-LAYOUT-B, §4.1) |
+| Firmware out of scope | owner | quoted under Non-goals |
+| Contract pin assignments | controller default; owner *"That looks right"* | goal 4 |
+| The full design's circuits where a through-hole realisation exists; a named substitution where not | controller default; owner *"That looks right"* | the prototype then tests the real design wherever it can |
+| Both footprints (pot and button) at every control position | controller default; owner *"That looks right"* | the full design's EC-CONTROL-POSITIONS does the same |
+| Soft footswitches: the PBS-24-MP actuator over a tact switch on a hung board | controller default; owner *"That looks right"* | the owner's own choice for the full pedal (EC-FOOTSWITCH). **Needs checking:** the Schurter LSH must be confirmed through-hole, or a through-hole 6 × 6 tact switch of the same actuation found |
+| 9 V barrel jack feeding the Seed's VIN; no protection or power-fail circuits | controller default; owner *"That looks right"* | contract `seedExceptions` S-1: Seed benches run on 9-12 V only. A series reverse-polarity diode is the builder's to add |
+| Schematic first, owner verdict per page; then layout with the through-hole tooling | controller default; owner *"That looks right"* | the drawing loop in `TOOLING.md`; the PCB tooling of `2026-11-12-agent-pcb-place-and-route-design.md` |
+
+## The board
+
+**Authority:** model-authoritative. A new `Network` model under
+`circuits/h7-seed-prototype/` (the name is the builder's), composed with
+`include()` per CLAUDE.md; it may reuse h7-pedal blocks where their parts are
+through-hole, and otherwise declares its own.
+
+**The Seed** sits in two 1 × 20 female sockets at the full design's module
+position (layout B: the module outline turned 90° under the middle, §4.1). The
+Seed's header posts are longer than the socket bore, so the Seed stands higher
+than our module would (`mechanical-and-controls.md` FIG-SEED-IN-SOCKETS); the
+prototype must show the Seed clears the back plate in the box, or say plainly
+that it does not.
+
+**Per function:**
+
+| Function | Contract pins | What the prototype carries |
+| --- | --- | --- |
+| Audio, stereo in and out | see **Open questions** | input and output buffering with through-hole op-amps; jacks at layout B's wall positions (J_IN_L/R right wall, J_OUT_L/R left wall) |
+| Relay true bypass | 8 RELAY_EN | two through-hole DPDT relays at layout B's rear corners, driven as the full design drives them, with a through-hole driver. The relay coil supply is the builder's (contract S-2: the Seed's 3V3 pin has no published rating) |
+| Control positions | 22-27 POS1-POS6; 21 VREF_A | an RV16AF-41 pot and an HCTL TC-6610-17-100G button footprint at each layout B position, as EC-CONTROL-POSITIONS |
+| Footswitches | 6 FSW1, 9 FSW2 | the hung switch boards at layout B's positions, with the full design's series resistance (S-5) |
+| LEDs | 4 LED2, 5 LED1 | WP7113ID at layout B's positions, series resistors |
+| Expression | 28 EXPR_TIP, 30 EXPR_DETECT | J_EXP at layout B's left-wall position; the full design's input network in through-hole parts |
+| MIDI in and out | 14 MIDI_UART_TX, 15 MIDI_UART_RX | the full design's MIDI circuits with through-hole optocoupler and driver substitutes; the connector form follows the full design |
+| USB | 36 USB_DM, 37 USB_DP; 31 USB_VBUS_SENSE | a through-hole USB-C receptacle wired to pins 36/37 as the full design wires it, **without** the TS3USB221 isolation switch (leadless, R-14), so pin 11 USB_EN_N drives nothing. See the note below |
+| Power | 39 VIN_MOD; 20, 40 GND | J_DC at layout B's position; GND pins 20 and 40 joined (S-4) |
+| Hardware revision | 29 HW_REV | a divider giving the prototype its own HW_REV value, so firmware can tell it from the full pedal (the builder picks a value the full design does not use) |
+| Spare pins | 1, 2, 3, 7, 10 SPARE1-5; 12, 13 I²C | brought to a 0.1 in header for experiments (controller default, not yet put to the owner; cheap, and the owner wants to iterate) |
+| Reserved | 16-19 | see **Open questions** |
+
+**USB note, a correction to what the owner was told.** The controller said the
+panel USB would let firmware load with the board in its box. That holds only
+for the owner's own bootloader: the full design's update path over pins 36/37
+is *"Our bootloader over the pedal's USB-C"*, while a Seed out of the box loads
+through *"The Seed's own micro-USB (Daisy DFU or ST ROM DFU)"*
+(`firmware-facing-requirements.md` line 31). The Seed's micro-USB stays the
+first-load path. Whether a plug reaches it with the board in the box is for the
+layout to show.
+
+**Omitting the USB switch** costs the protection R-14 bought: the Daisy
+bootloader may run a USB host on pins 36/37 during its grace period (S-5). On a
+bench with nothing plugged into the panel USB-C during that window, nothing
+fights it.
+
+**Parts:** every part through-hole (anti-goal 3). Footprints are verified
+against the installed KiCad libraries, never written from memory. The parts
+list is the owner's to buy from, so it names a real orderable part per line;
+a fully specified assembly BOM is not required (G245).
+
+## The layout
+
+- **Tooling:** the through-hole place-and-route discipline on branch
+  `feature/pt2399-core` (`docs/superpowers/specs/2026-11-12-agent-pcb-place-and-route-design.md`,
+  its Phase 1 executed and the pt2399-core board fabricated). It must be brought
+  onto this branch; how is the plan's.
+- **Outline:** fixed by the box, not by the parts. It is the full design's audio
+  board outline in layout B (the room inside the 1590BB-size box, the lid-screw
+  bosses' allowances, `mechanical-and-controls.md` §2 and §4.1), plus the two
+  hung footswitch boards, which are separate small boards.
+- **Anchors:** every panel-mating part (jacks, pots and buttons, LEDs, J_DC, the
+  USB-C, the footswitch boards) is anchored at its layout B position. These are
+  the owner's positions; the placement engine does not move them.
+- **The rest is placed and routed by the engine** inside that outline, with the
+  intent, rules and policy files the discipline requires, drafted by the agent,
+  reviewed independently and approved by the owner before they bind.
+- **Height:** the full design keeps everything tall on the underside and trims
+  leads over the module (EC-LEAD-TRIM). The prototype's tall parts and the Seed
+  must be checked against the room under the board (FIG-ROOM-UNDER-BOARD).
+- **Output:** renders for the owner's verdict, then a gerber package for
+  PCBWay or similar, bare boards.
+
+## Open questions
+
+1. **Which codec does the prototype's audio run through?** *(The owner's: it
+   changes the board and the firmware.)* The controller told the owner the
+   prototype would rely on the Seed's own codec, and missed that the contract
+   forbids it: Seed pins 16-19 carry the Seed's onboard codec's analog audio,
+   and the contract reserves them, *"Unconnected on every audio board and on our
+   module; the gate refuses to assign it"* (contract pin 16, `seedExceptions`
+   S-3). The full pedal runs its audio through its own PCM3060 codec on SAI2,
+   pins 32-35.
+   - **A. The Seed's onboard codec, pins 16-19.** All through-hole. The audio
+     firmware differs from the full pedal's (a different codec path), against
+     goal 4, and the prototype does not test the full pedal's audio path.
+   - **B. The full pedal's codec on the board, pins 32-35.** Matches the full
+     pedal and its firmware. But the PCM3060 is TSSOP-28 at 0.65 mm pitch and its
+     oscillator is leadless, against goal 3 unless it goes on a pre-assembled
+     adapter, which this design has not found.
+   This question goes to the owner with a drawing of both paths.
+2. **Spare pins to a header** (a controller default above), to confirm with the
+   owner.
+3. **Where the Seed's micro-USB plug goes** in the box, for the layout to
+   answer.
+
+## What is left to the builder
+
+Circuit values and through-hole substitutes, each named against the full-design
+part it replaces; the relay coil supply; the reverse-polarity diode; the HW_REV
+value; how the PCB tooling comes onto this branch; the model's file layout under
+`circuits/`.
