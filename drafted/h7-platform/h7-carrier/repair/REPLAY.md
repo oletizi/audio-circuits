@@ -76,8 +76,8 @@ draw --apply`, which must report `APPLIED`:
 `carrier/intent.json` is the intent `make -C boards/h7-carrier draw` generated for the block on
 2026-11-30 (`build/draw/h7-carrier/carrier.intent.json`); the page was not drafted from it, and
 `02-wire.py` reads it for each pin's net. `carrier/flat/` is the flat page's own repair record,
-moved here (its `REPLAY.md` says how the flat page was made; its `replay.sh` stops at its first step
-since the model's carrier became a block).
+moved here (its `REPLAY.md` says how the flat page was made; it and its `replay.sh` are that page's
+historical record and are not runnable as they stand, as the header of each says).
 
 ## The rest
 

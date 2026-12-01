@@ -448,7 +448,7 @@ its rulings and what the page shows are in the pedal's section, *codec: the PCM3
 - Every ruling the pedal's section lists for this page: [CR-PEDAL-BLOCKS](../../../docs/h7-platform/decisions.md#cr-pedal-blocks), [CR-PEDAL-PCM3060-VALUES](../../../docs/h7-platform/decisions.md#cr-pedal-pcm3060-values), [D20](../../../docs/h7-platform/decisions.md#d20), [D2](../../../docs/h7-platform/decisions.md#d2), [CR-PEDAL-DIGITAL-READINGS](../../../docs/h7-platform/decisions.md#cr-pedal-digital-readings), [CR-PEDAL-NETS](../../../docs/h7-platform/decisions.md#cr-pedal-nets), [CR-PEDAL-POPULATION](../../../docs/h7-platform/decisions.md#cr-pedal-population), [CR-PEDAL-SYMBOL-PCM3060](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-pcm3060), [CR-PEDAL-KINDS](../../../docs/h7-platform/decisions.md#cr-pedal-kinds), [CR-PEDAL-PIN-MATCH](../../../docs/h7-platform/decisions.md#cr-pedal-pin-match).
 - [CR-CARRIER-LOOPBACK-FORM](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-form), [CR-CARRIER-LOOPBACK-ATTENUATOR](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-attenuator), [CR-CARRIER-UNUSED-DAC-LEG](../../../docs/h7-platform/decisions.md#cr-carrier-unused-dac-leg), [CR-CARRIER-CODEC-SUPPLY](../../../docs/h7-platform/decisions.md#cr-carrier-codec-supply). On the carrier VOUTL+ and VOUTR+ feed VINL and VINR through the loopback page's attenuators (CR-CARRIER-LOOPBACK-FORM, CR-CARRIER-LOOPBACK-ATTENUATOR) and VOUTL- and VOUTR- go to the loopback page's test pads (CR-CARRIER-UNUSED-DAC-LEG); the codec stays in the pedal's hardware mode (D2). The pedal section's CR-PEDAL-CODEC-VIN-AWAITING-ERC is not used here: VINL's and VINR's entries name the loopback page's R44 and R48.
 - [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks), [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators): the block is included from the pedal, unchanged, as the
-  page after `codec_5v`'s in the ruled order, keeping the pedal's designators.
+  page after `codec_sup`'s in the ruled order (the fourth of six), keeping the pedal's designators.
 - [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails), [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags), [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers), [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers), [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check), with the carrier's tables (below).
 
 ### The tables after this page
@@ -507,7 +507,7 @@ its rulings and what the page shows are in the pedal's section, *sai_iso: the SA
 - Every ruling the pedal's section lists for this page: [CR-PEDAL-BLOCKS](../../../docs/h7-platform/decisions.md#cr-pedal-blocks), [R-10](../../../docs/h7-platform/decisions.md#r-10), [CR-PEDAL-DIGITAL-READINGS](../../../docs/h7-platform/decisions.md#cr-pedal-digital-readings), [CR-PEDAL-LOGIC-DECOUPLING](../../../docs/h7-platform/decisions.md#cr-pedal-logic-decoupling), [CR-PEDAL-NETS](../../../docs/h7-platform/decisions.md#cr-pedal-nets), [CR-PEDAL-SYMBOL-SN74LVC3G34](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-sn74lvc3g34), [CR-PEDAL-SYMBOL-SN74LVC1G34](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-sn74lvc1g34), [CR-PEDAL-KINDS](../../../docs/h7-platform/decisions.md#cr-pedal-kinds), [CR-PEDAL-PIN-MATCH](../../../docs/h7-platform/decisions.md#cr-pedal-pin-match).
 - [CR-CARRIER-LOOPBACK-FORM](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-form), [CR-CARRIER-DUMMY-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-dummy-loads). On the carrier the CODEC_* nets reach the module socket on the carrier page, with test points TP5-TP8 (CR-CARRIER-TEST-POINTS); U10 (U_ISO_M) on 3V3_D is the load CR-CARRIER-DUMMY-LOADS was re-applied for at Task 4.
 - [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks), [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators): the block is included from the pedal, unchanged, as the
-  page after `codec_5v`'s in the ruled order, keeping the pedal's designators.
+  page after `codec`'s in the ruled order (the fifth of six), keeping the pedal's designators.
 - [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails), [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags), [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers), [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers), [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check), with the carrier's tables (below).
 
 ### The tables after this page
@@ -637,8 +637,12 @@ comparison by the same steps run without stopping), the draft beside the committ
 This is the flat page's record as it stood, moved under this heading by the loopback plan's Task 5,
 with one line amended (R7's value, in the rulings list). **Its repair record moved with it, to
 `repair/carrier/flat/`**: the `repair/` paths below now read `repair/carrier/flat/`. Its
-`replay.sh` stops at its first step since the loopback plan's Task 3 (its start sha256 is the flat
-intent's draft, and the model's carrier is now a block), and the board copies of the tools it ran
+`REPLAY.md` and `replay.sh` are the historical record of how this page was made and are **not
+runnable as they stand**, and each now says so at its top: they were moved unchanged from two
+directories higher, so `replay.sh`'s `root` resolves to `drafted/h7-platform` and its `$here/../`
+paths name files that are not beside it; since the loopback plan's Task 3 `make draw` writes one
+draft per block, not the flat draft it checks for; and it calls board tools deleted below. The flat
+sheet's bytes are read from git by `repair/replay.sh` instead. The board copies of the tools it ran
 that `draughting/pages/` now holds (`counts.py`, `depth.py`, `erc_counts.py`, `net_strokes.py`,
 `pins.py`, `render.sh`, `verify.sh`, `netcompare.ts` -> `block-netcompare.ts`) and `erc-control.sh`
 (a control of the deleted `erc_counts.py`) were deleted in favour of the shared ones (supersede means

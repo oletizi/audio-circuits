@@ -1,4 +1,21 @@
 #!/usr/bin/env bash
+# HISTORICAL RECORD OF THE FLAT PAGE - NOT RUNNABLE AS IT STANDS. This is the replay of cut one's flat
+# page (h7-carrier.generated-do-not-edit.kicad_sch, sha256 c9355a88..., the owner's 2026-11-12
+# verdict), moved here unchanged from drafted/h7-platform/h7-carrier/repair/ by the h7 carrier
+# loopback plan's Task 5. It is kept as the record of how that page was made, not as a step anyone
+# runs. It cannot run now, for four reasons:
+#  - it was written two directories higher, so `root` below resolves to drafted/h7-platform, not the
+#    repository root, and every "$here/../..." path names a file in repair/carrier/ that is not there;
+#  - since the loopback plan's Task 3 the carrier is a pages board: `make -C boards/h7-carrier draw`
+#    writes one draft per block under build/draw/h7-carrier/<block>/, not the one flat draft this
+#    checks for (f5c427e8...), from a different intent;
+#  - the board copies of net_strokes.py and pins.py it calls were deleted at Task 5 in favour of the
+#    shared draughting/pages/ ones (supersede means delete);
+#  - the flat sheet it compares against is no longer the board's page. Its bytes are in git at
+#    2edf28c8 (`git show 2edf28c8:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`),
+#    which is where ../../replay.sh reads it from to repair the carrier page.
+# The replay that runs is ../../replay.sh; ../../REPLAY.md says what it does.
+#
 # Replay the h7-carrier repair from a fresh `make draw` to the committed page, in a work
 # directory, checking every sha256 and every generated op-list on the way. Exits non-zero on any
 # mismatch.

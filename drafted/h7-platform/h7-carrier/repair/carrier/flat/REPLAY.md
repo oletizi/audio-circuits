@@ -1,5 +1,29 @@
 # Replaying the h7-carrier repair
 
+> **THE HISTORICAL RECORD OF THE FLAT PAGE. NOT RUNNABLE AS IT STANDS.** This file and `replay.sh`
+> beside it record how cut one's flat page (`h7-carrier.generated-do-not-edit.kicad_sch`, sha256
+> `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`, the owner's 2026-11-12
+> verdict) was made. They were moved here unchanged from `drafted/h7-platform/h7-carrier/repair/` by
+> the h7 carrier loopback plan's Task 5, and every path below is written from that old place. They
+> cannot be run now:
+>
+> - `replay.sh` was written two directories higher, so its `root` resolves to `drafted/h7-platform`,
+>   not the repository root, and each `$here/../...` path names a file in `repair/carrier/` that is not
+>   there. The command below names `repair/replay.sh`, which is now the project's replay
+>   (`../../replay.sh`), not this one.
+> - Since the loopback plan's Task 3 the carrier is a pages board: `make -C boards/h7-carrier draw`
+>   writes one draft per block, not the flat draft (`f5c427e8...`) step 1 checks for, from a different
+>   intent.
+> - The board copies of `net_strokes.py`, `pins.py`, `verify.sh`, `render.sh`, `netcompare.ts`,
+>   `depth.py`, `erc_counts.py` and `counts.py` that this file names were deleted at Task 5 in favour of
+>   the shared `draughting/pages/` ones (supersede means delete).
+> - The flat sheet is no longer the board's page. Its bytes are in git at `2edf28c8`
+>   (`git show 2edf28c8:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`), which
+>   is where `../../replay.sh` reads it from to repair the carrier page.
+>
+> Kept because it is the record of how the page with a verdict was made, which nothing else holds.
+> The op-lists, generating scripts, intent, pin file and stroke table beside it are that record.
+
 **What this is.** The record of how `../h7-carrier.generated-do-not-edit.kicad_sch` was made
 from a fresh `make -C boards/h7-carrier draw` (`TOOLING.md` step 5.5). The replay drafts again,
 regenerates every op-list from the scripts here, checks each against the committed copy, applies
