@@ -4,17 +4,25 @@
  * Model-authoritative: a drawing is derived from this file (TOOLING.md step 0).
  *
  * THE BLOCKS are controller ruling CR-CARRIER-BLOCKS (`carrier-rulings.ts`, `CARRIER_BLOCKS`), in its
- * page order. Task 3 moved cut one's parts unchanged into the first, `carrier`
- * (`carrier/cut-one.ts`); the codec blocks are added beside it by the plan's next task. Every block
- * port is named by the root net it binds to, so each binding below is the identity.
+ * page order: `carrier`, cut one moved unchanged by Task 3 (`carrier/cut-one.ts`); `codec_5v`, the
+ * codec's 5 V LDO and the PF_TRIP pull-down (`carrier/codec-5v.ts`); the pedal's own `codec_sup`,
+ * `codec` and `sai_iso`, `include()`d from `pedal/` and never copied (CR-CARRIER-LOOPBACK-FORM); and
+ * `loopback`, the attenuators and the unused DAC legs' pads (`carrier/loopback.ts`). Every block port
+ * is named by the root net it binds to, so each binding below is the identity; `codec_sup`'s PF_TRIP
+ * binds to `CARRIER_PF_TRIP_NET.net` (CR-CARRIER-PF-TRIP, as amended), which is the net PF_TRIP.
+ *
+ * NOT CARRIED from the pedal (CR-CARRIER-LOOPBACK-FORM): its input front ends (`in_fe`), ADC drivers
+ * (`adc_drv`) and output stages (`out`), and everything else outside the three codec blocks. Its
+ * power-fail supervisor (`pf`) is not carried either; only R_PFTPD, read from it, holds PF_TRIP low.
  *
  * AUTHORITIES. Each block's own file names its sources; every component carries its source in
  * `provenance`.
  */
 import { circuit } from "../../lib/model/index.ts"
 import type { Network } from "../../lib/model/index.ts"
-import { CARRIER_BLOCKS } from "./carrier-rulings.ts"
+import { CARRIER_BLOCKS, CARRIER_PF_TRIP_NET } from "./carrier-rulings.ts"
 import { CUT_ONE_PREFIX, cutOneBlock } from "./carrier/cut-one.ts"
+import { CODEC_5V_PREFIX, codec5vBlock } from "./carrier/codec-5v.ts"
 
 export { RAIL_LOADS } from "./rail-budget.ts"
 // The project symbol library this circuit draws from (spec C4); `make draw` reads this export
@@ -43,7 +51,13 @@ export const PIN_NUMBERS: Readonly<Record<string, Readonly<Record<string, string
 /** Block prefix -> its builder and the caption copperhead draws around its page, in CR-CARRIER-BLOCKS' order. */
 const BLOCKS: readonly (readonly [string, () => Network, string])[] = [
   [CUT_ONE_PREFIX, cutOneBlock, "H7 bring-up carrier, cut one"],
+  [CODEC_5V_PREFIX, codec5vBlock, "Codec 5 V and PF_TRIP hold-off"],
 ]
+
+/** The root net a block's port binds to: its own name, except PF_TRIP, which CR-CARRIER-PF-TRIP names. */
+function parentNet(port: string): string {
+  return port === CARRIER_PF_TRIP_NET.port ? CARRIER_PF_TRIP_NET.net : port
+}
 
 BLOCKS.forEach(([prefix], i) => {
   const ruled = CARRIER_BLOCKS.blocks[i]
@@ -58,12 +72,12 @@ BLOCKS.forEach(([prefix], i) => {
 
 export const PAGE_GROUPS: Readonly<Record<string, string>> = Object.fromEntries(BLOCKS.map(([p, , caption]) => [p, caption]))
 
-/** The carrier: every built block included, each port bound to the root net of its own name. */
+/** The carrier: every block included, each port bound to `parentNet(port)`. */
 export function h7Carrier(): Network {
   const builder = circuit()
   for (const [prefix, build] of BLOCKS) {
     const net = build()
-    builder.include(prefix, net, Object.fromEntries(Object.keys(net.ports).map((port) => [port, port])))
+    builder.include(prefix, net, Object.fromEntries(Object.keys(net.ports).map((port) => [port, parentNet(port)])))
   }
   return builder.done()
 }
@@ -79,4 +93,8 @@ export const DESIGNATORS: Readonly<Record<string, string>> = {
   carrier_c_usbsw: "C1", carrier_c_shld: "C2", carrier_c_vbus: "C3", carrier_c_vbus_sense: "C4",
   carrier_tp_vin_mod: "TP1", carrier_tp_3v3d: "TP2", carrier_tp_vref_a: "TP3", carrier_tp_gnd: "TP4",
   carrier_tp_codec_dout: "TP5", carrier_tp_codec_din: "TP6", carrier_tp_codec_lrck: "TP7", carrier_tp_codec_bck: "TP8",
+  // codec_5v: new parts, from CR-CARRIER-DESIGNATORS' next free numbers (U12, R41, C44, TP9), in the block's order.
+  codec_5v_u_ldo: "U12", codec_5v_r_ldot: "R41", codec_5v_r_ldob: "R42",
+  codec_5v_c_lin: "C44", codec_5v_c_lout: "C45", codec_5v_c_nr: "C46", codec_5v_c_ff: "C47",
+  codec_5v_tp_5v_a_codec: "TP9", codec_5v_r_pftpd: "R43", codec_5v_tp_pf_trip: "TP10",
 }

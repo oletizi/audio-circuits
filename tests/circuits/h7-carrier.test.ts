@@ -4,8 +4,9 @@
  * draw on the two module rails in every supported state.
  *
  * This is also the board's `make check` test (`boards/h7-carrier`, kind "pcb"). The board declares
- * the agent-drafted page in `drafted/h7-platform/h7-carrier/` as its `"sch"`, so the last block
- * below registers `./drafted-sheet.ts`'s guards for it (H7 carrier plan, Task 7).
+ * the agent-drafted page in `drafted/h7-platform/h7-carrier/` as its `"sch"`; the last block below
+ * registered `./drafted-sheet.ts`'s guards for it (H7 carrier plan, Task 7) until the loopback plan's
+ * Task 4 added blocks that flat page does not draw, and is now a named todo for Task 5.
  *
  * Since the loopback plan's Task 3 the carrier is composed of `include()`d blocks, and cut one's parts
  * are the block `carrier` (`circuits/h7-platform/carrier/cut-one.ts`), so every id here carries the
@@ -16,7 +17,7 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
-import { pinNumberFor } from "../../lib/kicad/from-network.ts"
+import { everyPin, pinNumberFor } from "../../lib/kicad/from-network.ts"
 import { librarySymbols, splitLibId, symbolPins } from "../../lib/kicad/symbol-library.ts"
 import { installedSymbolNames, installedSymbolPins } from "../kicad/symbol-library-disk.ts"
 import { checkInterface } from "../../circuits/h7-platform/interface-check.ts"
@@ -24,11 +25,12 @@ import {
   DESIGNATORS, PIN_NUMBERS, drawingPages, h7Carrier,
 } from "../../circuits/h7-platform/carrier-board.ts"
 import { CUT_ONE_PREFIX, cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
-import { CARRIER_BLOCKS } from "../../circuits/h7-platform/carrier-rulings.ts"
+import { CARRIER_BLOCKS, CARRIER_DESIGNATORS } from "../../circuits/h7-platform/carrier-rulings.ts"
 import { DATASHEET_PIN_NAMES, FUSE_HOLD_CURRENT_A, PROJECT_SYMBOL_LIBRARY } from "../../circuits/h7-platform/parts.ts"
+import { DATASHEET_PIN_NAMES as PEDAL_DATASHEET_PIN_NAMES } from "../../circuits/h7-platform/pedal-parts.ts"
+import { DESIGNATORS as PEDAL_DESIGNATORS } from "../../circuits/h7-platform/pedal-board.ts"
 import { railDraw } from "../../circuits/h7-platform/rail-budget.ts"
 import { vbusSenseAnalysis } from "../../circuits/h7-platform/vbus-sense.ts"
-import { registerDraftedPageTests } from "./drafted-sheet.ts"
 import type { CarrierState } from "../../circuits/h7-platform/rail-budget.ts"
 
 const PROJECT_NICKNAME = "h7-platform"
@@ -42,10 +44,6 @@ function pinsOf(libId: string): ReadonlyMap<string, string> {
     return new Map(symbolPins(block).map((p) => [p.number, p.name]))
   }
   return new Map(installedSymbolPins(libId).map((p) => [p.number, p.name]))
-}
-
-function allPinNames(c: Network["components"][number]): string[] {
-  return [...Object.keys(c.pins), ...c.units.flatMap((u) => Object.keys(u.pins))]
 }
 
 const STATES: readonly CarrierState[] = [false, true].flatMap((dummy3v3d) =>
@@ -112,7 +110,30 @@ describe("the carrier as blocks (loopback plan Task 3)", () => {
     expect(Object.keys(DESIGNATORS).sort()).toEqual(ids)
     const refs = Object.values(DESIGNATORS)
     expect(new Set(refs).size).toBe(refs.length)
-    expect(Object.fromEntries(Object.entries(DESIGNATORS).map(([k, ref]) => [unprefixed(k), ref]))).toEqual({ ...CUT_ONE_REFERENCES })
+    const cutOne = Object.entries(DESIGNATORS).filter(([k]) => k.startsWith(`${CUT_ONE_PREFIX}_`))
+    expect(Object.fromEntries(cutOne.map(([k, ref]) => [unprefixed(k), ref]))).toEqual({ ...CUT_ONE_REFERENCES })
+  })
+
+  test("the included pedal blocks keep the pedal's designators, and every new part takes CR-CARRIER-DESIGNATORS' next free numbers", () => {
+    const kept = CARRIER_DESIGNATORS.keepPedalDesignators
+    const isKept = (k: string): boolean => kept.some((b) => k.startsWith(`${b}_`))
+    for (const [k, ref] of Object.entries(DESIGNATORS).filter(([k]) => isKept(k))) expect([k, ref]).toEqual([k, PEDAL_DESIGNATORS[k]])
+    expect(Object.keys(DESIGNATORS).filter(isKept).sort())
+      .toEqual(Object.keys(PEDAL_DESIGNATORS).filter(isKept).sort())
+    // The rest, outside cut one and the kept blocks: per prefix, exactly the run from the ruled next free number.
+    const fresh = Object.entries(DESIGNATORS).filter(([k]) => !isKept(k) && !k.startsWith(`${CUT_ONE_PREFIX}_`))
+    const byPrefix = new Map<string, number[]>()
+    for (const [, ref] of fresh) {
+      const m = /^([A-Z]+)(\d+)$/.exec(ref)
+      if (m === null || m[1] === undefined || m[2] === undefined) throw new Error(`"${ref}" is not prefix+number`)
+      byPrefix.set(m[1], [...(byPrefix.get(m[1]) ?? []), Number(m[2])])
+    }
+    const nextFree: Readonly<Record<string, number>> = CARRIER_DESIGNATORS.nextFree
+    for (const [prefix, numbers] of byPrefix) {
+      const start = nextFree[prefix]
+      if (start === undefined) throw new Error(`CR-CARRIER-DESIGNATORS gives prefix ${prefix} no next free number`)
+      expect([prefix, [...numbers].sort((a, b) => a - b)]).toEqual([prefix, numbers.map((_, i) => start + i)])
+    }
   })
 
   test("the blocks are included in CR-CARRIER-BLOCKS' order, and every part came in through one", () => {
@@ -163,12 +184,15 @@ describe("h7 bring-up carrier", () => {
     for (const c of h7Carrier().components) {
       const symbol = c.part?.symbol ?? ""
       const pins = pinsOf(symbol)
-      const numbers = allPinNames(c).map((pin) => pinNumberFor(c, pin, PIN_NUMBERS))
+      const numbers = everyPin(c).map((pin) => pinNumberFor(c, pin, PIN_NUMBERS))
       // Every model pin lands on a symbol pin, and every symbol pin is listed by the model.
       expect([...numbers].sort()).toEqual([...pins.keys()].sort())
       if (c.kind === "ic") {
-        const names = DATASHEET_PIN_NAMES[symbol]
-        if (names === undefined) throw new Error(`no datasheet pin names recorded for ${symbol} (${c.id})`)
+        // The carrier's own table, then the pedal's for the parts the included pedal blocks bring.
+        const names = DATASHEET_PIN_NAMES[symbol] ?? PEDAL_DATASHEET_PIN_NAMES[symbol]
+        if (names === undefined) {
+          throw new Error(`no datasheet pin names recorded for ${symbol} (${c.id}) in parts.ts or pedal-parts.ts DATASHEET_PIN_NAMES`)
+        }
         for (const n of numbers) expect(`${n}=${pins.get(n)}`).toBe(`${n}=${names[n]}`)
       }
       checked += numbers.length
@@ -296,30 +320,14 @@ describe("h7 bring-up carrier", () => {
 })
 
 /**
- * The drafted page against the model. Every list below is asserted exactly.
- *
- * - `pinDisagreements: []` - every carrier pin is numbered as its symbol numbers it. Most are named
- *   by number in the model (sockets, headers, test points, the fuse, U1, U2) and reach the page by
- *   identity, so this empty list is what checks them; the round-trip test asserts the fresh
- *   `kicad-cli` export reports the same.
- * - `valueDisagreements: []` - every Value field on the page is the model's value for that part.
- * - `footprintComparisons: "none"` - the carrier's model declares no footprint (a schematic needs
- *   none, CLAUDE.md G245), so `footprints` must be empty and every component is footprintless.
- * - `footprintlessParts` - therefore every component, by model id, in the sorted order
- *   `compareSheetToModel` reports them. The ids carry the `carrier_` block prefix since the
- *   loopback plan's Task 3; the page is unchanged, and binds by reference (`DESIGNATORS`).
+ * The drafted page against the model: a todo, not a check. The committed page under
+ * `drafted/h7-platform/h7-carrier/` is cut one's flat page, and since the loopback plan's Task 4 the
+ * model also holds `codec_5v`, the pedal's three codec blocks and `loopback`, which that page does not
+ * draw, so its exact component and net lists can no longer bind to this model. Until Task 5 there is
+ * no carrier page that does: this says so rather than passing. `registerDraftedPageTests` held it to
+ * `tests/fixtures/h7-carrier.net` with empty pin and value disagreements and every cut-one part
+ * footprintless.
  */
-registerDraftedPageTests({
-  board: "h7-carrier",
-  circuit: "h7-platform",
-  netlist: "tests/fixtures/h7-carrier.net",
-  pinDisagreements: [],
-  valueDisagreements: [],
-  footprintComparisons: "none",
-  footprintlessParts: [
-    "brk_a", "brk_b", "c_shld", "c_usbsw", "c_vbus", "c_vbus_sense", "f_vin", "j_dummy_3v3d", "j_dummy_vref_a",
-    "j_mod_a", "j_mod_b", "j_usb", "j_vin", "r_cc1", "r_cc2", "r_dummy_3v3d", "r_dummy_vref_a",
-    "r_shld", "r_usben", "r_vbus_bot", "r_vbus_top", "tp_3v3d", "tp_codec_bck", "tp_codec_din",
-    "tp_codec_dout", "tp_codec_lrck", "tp_gnd", "tp_vin_mod", "tp_vref_a", "u_esd", "u_usbsw",
-  ].map(id),
+test.todo("h7-carrier: the drafted page against the model - loopback plan Task 5 redraws the carrier as a hierarchical project", () => {
+  throw new Error("the committed carrier page is cut one's flat page; loopback plan Task 5 draws the composed carrier")
 })
