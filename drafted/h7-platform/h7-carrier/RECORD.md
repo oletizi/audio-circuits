@@ -215,8 +215,10 @@ is a port.
 
 ### Measurements, before (the flat page) and after (this page)
 
-Both columns by `draughting/pages/verify.sh drafted/h7-platform/h7-carrier carrier <sheet>` with the
-tables as this page leaves them; on the flat page verify.sh stops at the model comparison, so its
+The "page" column is Task 5a's page (`3d9dae2c...`, 40 ports); where ruling 12's re-repair changed a
+row, the table in "Re-repaired under ruling 12" above gives the current value. Both columns by
+`draughting/pages/verify.sh drafted/h7-platform/h7-carrier carrier <sheet>` with the tables as this page
+leaves them; on the flat page verify.sh stops at the model comparison, so its
 remaining rows are the same steps run without stopping.
 
 | measure | flat page | page |
