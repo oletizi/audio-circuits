@@ -36,7 +36,7 @@ file), not to the carrier page drawn from it, whose bytes differ.
 
 | sheet | role | sha256 |
 | --- | --- | --- |
-| `carrier.kicad_sch` | block carrier | `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` |
+| `carrier.kicad_sch` | block carrier | `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` |
 | `codec_5v.kicad_sch` | block codec_5v | `ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642` |
 | `codec_sup.kicad_sch` | block codec_sup | `9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147` |
 | `codec.kicad_sch` | block codec | `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588` |
@@ -93,13 +93,16 @@ runs. No ADVISORY section printed.
 
 ## carrier: cut one, the sockets, breakouts, VIN entry, USB, dummy loads and test points (Task 5)
 
-**Status: UNREVIEWED.** sha256 `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7`.
-Render: `carrier.svg` beside it.
+**Status: UNREVIEWED.** sha256 `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` (since the loopback plan's controller ruling 12; it was
+`3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` from Task 5a until then, also unreviewed). Render: `carrier.svg` beside it.
 
 The block: `circuits/h7-platform/carrier/cut-one.ts`, 31 parts, cut one moved unchanged into a block
-by the loopback plan's Task 3, except R7 (162 Ω, CR-CARRIER-DUMMY-LOADS as re-applied at Task 4). 40
-ports: every contract net, plus VIN_IN. Private nets: VBUS, USB_CC1, USB_CC2, USB_C_DP, USB_C_DM,
-USB_SHIELD, DUMMY_3V3D, DUMMY_VREF_A, and the unconnected pins.
+by the loopback plan's Task 3, except R7 (162 Ω, CR-CARRIER-DUMMY-LOADS as re-applied at Task 4).
+**7 ports** since ruling 12: GND, 3V3_D, VIN_IN and the four contract SAI nets (CODEC_DOUT, CODEC_DIN,
+CODEC_LRCK, CODEC_BCK), the nets another carrier block or a root PWR_FLAG home binds. Private nets:
+the other 33 contract and reserved nets (each labelled locally by its contract name, and exported as
+`/carrier/<NET>` under the root, `carrier_<NET>` in the model), VBUS, USB_CC1, USB_CC2, USB_C_DP,
+USB_C_DM, USB_SHIELD, DUMMY_3V3D, DUMMY_VREF_A, and the unconnected pins.
 
 **Repaired, not re-drafted: the starting point is the flat page** (`h7-carrier.generated-do-not-edit.kicad_sch`,
 sha256 `c9355a88...`, the owner's 2026-11-12 verdict, *"ok, approved"*), an existing page (`TOOLING.md`
@@ -117,7 +120,7 @@ every field is the flat page's.
 | class | what changed | connectivity |
 | --- | --- | --- |
 | power symbols and flags | all 30 power symbols (3V3_D 5, GND 17, VBUS 3, VIN_MOD 3, VREF_A 2) and all 5 PWR_FLAGs deleted (op-list 01): a power symbol joins every sheet by name (C3, CR-MODULE-PAGE-RAILS); GND's and 3V3_D's flags are on the root (`pwr-flag-homes.ts`); VIN_MOD, VREF_A and VBUS need none (measured, below) | none: each rail is now wire |
-| labels | the flat page's 35 local labels deleted; 40 labels drawn, one per port, then each made hierarchical at its own place by `tools/draught/hierarchical-labels.ts` (op-list 04). 39 sit in the flat page's label column (x 152.4 mm) on their band row, including the four new ones on B rows 1, 18, 19 and 20 (VREF_A, 3V3_D, VIN_MOD, GND); VIN_IN's is on the J5-F1 wire, rotated 90 | the export is unchanged against the model; 40 of 52 exported nets now carry a model net name |
+| labels | the flat page's 35 local labels deleted; 40 labels drawn, one per band row and VIN_IN, then each port's made hierarchical at its own place by `tools/draught/hierarchical-labels.ts` (op-list 04): 7 hierarchical, 33 local since ruling 12 (all 40 hierarchical before it). 39 sit in the flat page's label column (x 152.4 mm) on their band row, including the four new ones on B rows 1, 18, 19 and 20 (VREF_A, 3V3_D, VIN_MOD, GND); VIN_IN's is on the J5-F1 wire, rotated 90 | the export is unchanged against the model; 40 of 52 exported nets now carry a model net name |
 | wiring | the flat page's 139 wires and 31 junctions deleted and the whole page redrawn by one script, `repair/carrier/02-wire.py`, grown from the flat page's: 208 wires, 45 junctions. The bands, taps, USB path and entry strip run as before. New: B rows 18 and 19 are band wires; 3V3_D down from row 18 to U1, C1 and R1 and west to J7 and TP2; VIN_MOD down from row 19, under J2 and over the entry strip to F1 and TP1; VREF_A up from row 1 over J2 to J8 and TP3; GND as four rows (under the entry strip, under R4/R5/C3/C1, under the USB parts, and row 20's stub), joined down the west edge, down under C3, up to J2's pin 20, and round the east of the breakouts from J4's pin 20 to J3's; VBUS from the receptacle rail down to U2 and over the top of the page and down its east edge to R2 | none |
 | value | R7's Value `147R` -> `162R` (op-list 01, `set_component_parameters`) | the model's value; the flat page's `values` disagreement is gone |
 | wire stroke | each wire the stroke of its net on the flat page's draft (`flat/net_strokes.json`) | not a connectivity change |
@@ -152,9 +155,40 @@ from the flat page (its record, below, says what each decides on the page), plus
 - [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails),
   [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags) and
   [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check): no
-  power symbol or flag on the page; 0 of 40 ports on the wrong net.
-- The loopback plan's ledger ruling 5 (Task 3): the block ports every contract net plus VIN_IN, so its
-  sheet carries 40 hierarchical labels.
+  power symbol or flag on the page; 0 of 7 ports on the wrong net.
+- The loopback plan's controller ruling 12 (the owner may override), which supersedes its ruling 5:
+  cut one ports only the nets another carrier block, or a root PWR_FLAG home, binds; the 33 nets used
+  only on this page stay inside the block, and `checkInterface` reads `cutOneBlock()`, whose own nets
+  carry the contract names. Why, as the controller gave it: a net is a port only when it crosses a
+  block boundary (CLAUDE.md, "Composition"), and these 33 do not. Under ruling 5 (Task 3: every
+  contract net plus VIN_IN a port, 40 hierarchical labels), the assembled root carried 33 sheet-pin
+  stubs whose labels met no other sheet, each a `label_dangling` ERC error (measured on a scratch root
+  at Task 5b: `/` 33 errors, every block sheet 0); the root label allowance could not admit them
+  (`h7Carrier()` declares no board port), and the controller declined an allowance that would hold of
+  every dangling stub, board ports the carrier does not have, and dropping the stub labels.
+
+### Re-repaired under ruling 12 (Task 5b)
+
+The page is the same repair replayed with the new ports (`repair/replay.sh`, `replay_carrier`): op-lists
+01 and 02 and the pin and stroke files are byte-identical to Task 5a's; `ports.json` holds 7 ports, not
+40, and op-list 04 (`04-hierarchical-labels.json`) converts 7 labels, not 40. `02-wire.py` still draws
+one local label per band row; its check now requires a label on every port and lets a band row's label
+name a private net (its header says so). So the 33 private nets keep a LOCAL label of their contract
+name at the same point, one per net, as the flat page's 35 were local; no wire, junction or part moved.
+`make draw`'s carrier intent and draft are unchanged by ruling 12 (sha256 `cca3d491...`, and
+`carrier/intent.json` byte-identical), since every net on a page is drawn as a signal whether or not it
+is a port.
+
+| measure | Task 5a page (`3d9dae2c...`) | this page (`ad8e151c...`) |
+| --- | --- | --- |
+| labels | 40 on 40 nets, all hierarchical | 40 on 40 nets: 7 hierarchical, 33 local |
+| ports whose label is on the wrong net | 0 of 40 | 0 of 7 |
+| exported nets carrying a model net name | 40 of 52 | 40 of 52 (the 7 ports and the 33 private nets, by their unprefixed page names) |
+| ERC, the sheet alone | 42 errors (`pin_not_connected` 40, `power_pin_not_driven` 2), 2 warnings | 9 errors (`pin_not_connected` 7, one per hierarchical label with no parent sheet; `power_pin_not_driven` 2, U1's GND and VCC), 2 warnings |
+| ERC under a one-block root, `/carrier/` | 0, 0 | 0, 0 |
+| ERC under a one-block root, `/` | 37 errors (`label_dangling`) | 4 errors (`label_dangling`: the four SAI stubs, alone with one block), 2 warnings |
+| every other row of the table below | as listed | unchanged: crossings 63, T-meetings 0, junctions 45 (0 orphans), wires 208 / 6035.04 mm, corners 40, symbols 31, pins 153, paper fits |
+
 
 ### The tables after this page
 
@@ -176,7 +210,7 @@ remaining rows are the same steps run without stopping.
 
 | measure | flat page | page |
 | --- | --- | --- |
-| sha256 | `c9355a88...` | `3d9dae2c...` |
+| sha256 | `c9355a88...` | `3d9dae2c...` (Task 5a; `ad8e151c...` since ruling 12, the section above) |
 | netlist export against the block's model: componentIdentity, netMembership, pinIdentity, values | 0, 0, 0, **1** (R7: the sheet says `147R`, the model `162R`) | 0, 0, 0, 0 |
 | footprints; footprints undeclared | 0; 31 (the model declares none) | 0; 31 |
 | exported components, nets, net members | 31, 52, 153 | 31, 52, 153 |
@@ -232,7 +266,8 @@ SOT-666 fields; a footprint for U2 is taken from the part, not the symbol).
 Coordinates are sheet millimetres, x east, y south.
 
 - The bands, the USB path and the entry strip are where the flat page drew them (its observations,
-  below). Each band row carries its hierarchical label at x 152.4 mm, on the wire.
+  below). Each band row carries its label at x 152.4 mm, on the wire: hierarchical on the four SAI rows
+  (B 12 to 15) and rows 18 (3V3_D) and 20 (GND); local on the other 33 rows.
 - B row 1 (VREF_A) rises at x 160.02 mm to y 22.86, runs west over J2's fields to x 104.14 and down to
   TP3 and J8's pin 1.
 - B row 18 (3V3_D): down at x 154.94 to y 83.82 and west to U1's VCC column (x 121.92), which runs

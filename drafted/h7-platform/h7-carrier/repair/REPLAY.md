@@ -29,7 +29,7 @@ Once the declaration names the root's export, step 0 runs as written.
 | `codec.kicad_sch` | the pedal's page, copied (`codec/README.md`) | `../../h7-pedal/codec.kicad_sch` | `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588` |
 | `sai_iso.kicad_sch` | the pedal's page, copied (`sai_iso/README.md`) | `../../h7-pedal/sai_iso.kicad_sch` | `ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8` |
 | `loopback.kicad_sch` | drafted by `make draw`, repaired by the shared tools | the draft, sha256 `52acc13f6edd64a3bcef47f9c5871d31f28b6c895bce6653a589c9843700dcab` | `488b4acd2fe35ed5b42ce9db40aa222de6dfe62d058d0a557fec5dc8a4661de3` |
-| `carrier.kicad_sch` | repaired from the flat page (an existing page with a verdict) | the flat page, `git show 2edf28c8:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`, sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8` | `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` |
+| `carrier.kicad_sch` | repaired from the flat page (an existing page with a verdict) | the flat page, `git show 2edf28c8:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`, sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8` | `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` |
 
 ### 0. The drafts
 
@@ -65,10 +65,12 @@ draw --apply`, which must report `APPLIED`:
 3. `python3 draughting/pages/pins.py` -> `carrier/pins.json`; `bun draughting/pages/ports.ts` ->
    `carrier/ports.json`.
 4. `python3 carrier/02-wire.py` -> `carrier/02-wire.json` and its sidecar `carrier/02-wire.nets.json`:
-   every wire, junction, no-connect, one local label per port, and the title block (from
-   `tools/title_block.py`).
-5. `bun tools/draught/hierarchical-labels.ts ops` -> `carrier/04-hierarchical-labels.json`; then its
-   `check`, the post-condition (one hierarchical label per port, no global label).
+   every wire, junction, no-connect, one local label per band row and VIN_IN (40), and the title block
+   (from `tools/title_block.py`).
+5. `bun tools/draught/hierarchical-labels.ts ops` -> `carrier/04-hierarchical-labels.json`: each of the 7
+   ports' labels made hierarchical (the loopback plan's controller ruling 12; the other 33 name private
+   nets and stay local); then its `check`, the post-condition (one hierarchical label per port, no
+   global label).
 6. `python3 carrier/05-text-edits.py`: wire strokes (from `carrier/flat/net_strokes.json`), the group
    rectangle and the caption.
 7. Check the sha256 and that the sheet is byte-identical to the committed page.

@@ -19,14 +19,19 @@ into a wire (EVALUATING-DRAWINGS.md, P1, "A label"):
 - VBUS (private): the receptacle's rail east to C3, down to U2's VBUS, and over the top of the page
   and down the east edge to R2.
 
-Every label is LOCAL here; op-list 04 (`tools/draught/hierarchical-labels.ts ops`) makes each the
-block's hierarchical label at the same place. One label per port: on each band row at x 6000 mil
-(the flat page's label column), and VIN_IN's on the J5-F1 wire.
+Every label is LOCAL here. One label per band row, naming its contract net, at x 6000 mil (the flat
+page's label column), and VIN_IN's on the J5-F1 wire. Op-list 04 (`tools/draught/hierarchical-labels.ts
+ops`) makes a PORT's label the block's hierarchical label at the same place; the label of a band net
+that is not a port stays local. Since the loopback plan's controller ruling 12 cut one ports only the
+nets another block or a root PWR_FLAG home binds (GND, 3V3_D, VIN_IN and the four contract SAI nets),
+so 33 of the 40 labels are local: each names a net private to the block, once, as the flat page's
+did.
 
 Checks, each refusing: a segment not axis-aligned or of zero length; a wire end on another
 segment's interior (KiCad would join it); a pin on a segment's interior; a wire end on a pin of
 another net than the one it is drawn for (nets from the committed intent, `intent.json`, and the
-ports); a label not on a wire drawn for its own net; labels that are not one per port.
+ports); a label not on a wire drawn for its own net; a port without exactly one label; a label
+twice, or a label for a net that is neither a port nor a band row's.
 
 usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out> > 02-wire.json
 """
@@ -257,8 +262,13 @@ for name, at, _ in labels:
     if under != {name}:
         raise SystemExit(f"02-wire: label {name} at {at} sits on wire ends drawn for {sorted(under)}")
 named = Counter(name for name, _, _ in labels)
-if set(named) != PORT_NAMES or any(n != 1 for n in named.values()):
-    raise SystemExit(f"02-wire: the labels {dict(named)} are not one per port {sorted(PORT_NAMES)}")
+BAND_NETS = set(A_NETS.values()) | set(B_NETS.values())
+if any(n != 1 for n in named.values()):
+    raise SystemExit(f"02-wire: a label is drawn more than once: {dict(named)}")
+if not PORT_NAMES <= set(named):
+    raise SystemExit(f"02-wire: the ports {sorted(PORT_NAMES - set(named))} have no label")
+if not set(named) <= PORT_NAMES | BAND_NETS:
+    raise SystemExit(f"02-wire: the labels {sorted(set(named) - PORT_NAMES - BAND_NETS)} name neither a port nor a band row's net")
 
 ops = [{"op": "add_wire", "vertices": [list(a), list(b)]} for a, b, _ in segments]
 ops += [{"op": "add_junction", "at": list(pt)} for pt in junctions]
