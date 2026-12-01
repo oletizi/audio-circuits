@@ -25,7 +25,7 @@ pin 1 at its origin, body north.
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[4] / "draughting" / "pages"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[5] / "draughting" / "pages"))
 from page import above, east, fields  # noqa: E402
 
 Y_LEG = 1700       # each VOUTx- row, above the 5V_A_CODEC row

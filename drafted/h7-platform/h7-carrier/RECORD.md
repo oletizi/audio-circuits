@@ -1043,3 +1043,24 @@ The embedded copy carries the parent's fields, which is what copperhead's flatte
 **Trap for footprint assignment in a later PCB output:** a footprint taken from this page's
 symbol fields for U2 is SOT-666, and its filter is SOT-666, while the installed part is
 SOT-23-6. Take U2's footprint from the part, not from the embedded symbol.
+
+## The repair scripts' path to `draughting/pages/`: fixed here, still wrong in the pedal's copies
+
+Found by the loopback plan's final whole-branch review (Minor 4), confirmed by this writer.
+`repair/codec_5v/layout.py` and `repair/loopback/layout.py` put
+`Path(__file__).resolve().parents[4] / "draughting" / "pages"` on `sys.path`. From
+`drafted/h7-platform/h7-carrier/repair/<block>/layout.py`, `parents[4]` is `drafted/`, so the
+inserted directory, `drafted/draughting/pages`, does not exist. The import of `page` worked only
+because every caller (`draughting/pages/place.py`, or the block's `02-wire.py`, whose
+`HERE.parents[4]` does reach the repository root) had already put the right directory on the path;
+a standalone import of either `layout.py` failed. A path that works only through its caller's is a
+silent success. **Both now use `parents[5]`**, the repository root. Checked: each imports on its own
+from an unrelated working directory, and `repair/replay.sh` run into a new empty directory reached
+every sha256 after the change (no layout value changed, so no page moved).
+
+**The pedal's copies carry the same defect and are not changed here**, since no pedal file is in
+this plan's scope. Every one of the pedal's `layout.py` files under
+`drafted/h7-platform/h7-pedal/repair/` uses `parents[4]`: `adc_drv`, `codec`, `codec_sup`, `entry`,
+`expr_ref`, `fsw_led`, `in_fe`, `jacks_byp`, `ldo_vmid`, `midi_i2c`, `modsw`, `out`, `pf`, `prail`,
+`sai_iso` and `usb` (16 files). The fix for each is the same one-character change, followed by the
+pedal's own `repair/replay.sh` into a new empty directory to confirm every sha256.

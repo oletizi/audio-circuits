@@ -33,7 +33,7 @@ and PowerPAD (9) both 300 south; Connector:TestPoint pin 1 at its origin, body n
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[4] / "draughting" / "pages"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[5] / "draughting" / "pages"))
 from page import east, fields  # noqa: E402
 
 Y_VIN = 2400       # the VIN_IN row
