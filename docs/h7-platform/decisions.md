@@ -2357,6 +2357,99 @@ Each entry below is a controller ruling. The owner may override any of them. Non
 - **Supersedes:** [R-54](#r-54)'s "reported" clause is now met; the 13.89 mm figure under [O-17](#o-17) is not in force for the stack.
 - **Derived in:** [mechanical-and-controls.md FIG-STACK-HEIGHT](mechanical-and-controls.md).
 
+### CR-CARRIER-LOOPBACK-FORM
+
+**The carrier's codec loopback is analog: each channel's DAC output goes back into the same channel's ADC input through a fixed attenuator.**
+- **Label:** Controller ruling (the owner may override).
+- **Date:** 2026-11-30.
+- **Decides:** the form [architecture.md](architecture.md) §7 (line 358) and open item CARRIER-LOOPBACK-FORM left open. The pedal's `codec_sup`, `codec` and `sai_iso` come onto the carrier through `include()`, unchanged; the pedal's input front ends (`in_fe`), ADC drivers (`adc_drv`) and output stages (`out`) are not carried. VOUTL+ feeds VINL and VOUTR+ feeds VINR through [CR-CARRIER-LOOPBACK-ATTENUATOR](#cr-carrier-loopback-attenuator). The owner decisions [D2](#d2), [O-2](#o-2)/[D20](#d20), [D21](#d21) and [D22](#d22) stand (owner, 2026-11-30: "Let's keep our current decisions.").
+- **Why:** firmware can play a tone and read it back. That exercises the SAI in both directions, and the slave lock that the carrier's acceptance names (architecture.md line 359, "the SAI slave locks to the loopback clocks"), with no analog stage beyond the codec's own pins.
+- **Costs if wrong:** a digital-only loopback would test less (no DAC-to-ADC path), and would need its own clock source, because [O-2](#o-2) puts the clock at the codec.
+- **Set by:** the controller, h7 carrier loopback plan Task 1 (`docs/superpowers/plans/2026-11-30-h7-carrier-loopback.md`).
+- **Carried in:** `circuits/h7-platform/carrier-rulings.ts` (`LOOPBACK_FORM`).
+
+### CR-CARRIER-LOOPBACK-ATTENUATOR
+
+**Per channel, VOUTx+ goes through 10.2 kΩ 1 % to VINx, and VINx through 10.2 kΩ 1 % to its own mid-VCC bias node VBIAS_x, built as AIO-10 builds it: the ADC reads DAC full scale at about −7.1 dBFS, and at most 0.81 of full scale.**
+- **Label:** Controller ruling (the owner may override).
+- **Date:** 2026-11-30.
+- **Read from:** TI SLAS533B (rev. March 2008), fetched 2026-11-30 from https://www.ti.com/lit/ds/symlink/pcm3060.pdf. p. 2 Absolute Maximum Ratings (VINL, VINR −0.3 V to VCC + 0.3 V; input current ±10 mA) and Recommended Operating Conditions (analog output load resistance: DC-coupled 10 kΩ minimum, AC-coupled 5 kΩ minimum); p. 3 Electrical Characteristics, ADC (full scale input 0.6 VCC Vp-p, center voltage 0.5 VCC, input impedance 10 kΩ with no minimum or maximum, gain error ±8 % of FSR maximum); p. 4 Electrical Characteristics, DAC (output voltage single-ended 0.8 VCC and differential 1.6 VCC Vp-p; center voltage single-ended 0.5 VCC and differential 0.48 VCC; load impedance DC-coupled 10 kΩ minimum; gain error ±6 % of FSR maximum; the ADC's HPF −3 dB at 0.019 fS/1000); p. 23 Analog Inputs To ADC and Analog Outputs From DAC ("each capable of driving 0.8-VCC Vpp (1.6-Vpp in differential)"); p. 24 Mode Control (MODE pulled down to DGND: hardware control, differential VOUTX); p. 40 Figure 34(a) (VINX driven DC-coupled from a VCOM-biased stage); p. 41 VINL, VINR Pins (a series resistor forms a divider with the input resistance, "about 10% gain error" for 9.1 kΩ).
+- **Decides:** the topology and values, each channel the same:
+  - **Series** R from VOUTx+ to VINx, **10.2 kΩ 1 %**. **Shunt** R from VINx to VBIAS_x, **10.2 kΩ 1 %**.
+  - **VBIAS_x**: 2 × 2.00 kΩ 0.1 % from 5V_A_CODEC to GND with 10 µF X7R at the node, one node per channel ([schematic-checklist.md](schematic-checklist.md) AIO-10, line 160; [analog.md](analog.md) §6.1). On 5V_A_CODEC because it is the carrier's only 5 V rail and is the codec's VCC, so the node tracks the ADC's 0.5 VCC centre from the same rail. **Not VCOM**: CODEC-03 (line 92) allows VCOM no other connection. No series resistor or clamp beyond these (AIO-11, line 161, applied to the parts the loopback adds).
+  - **The codec stays in the pedal's mode**: MODE 220 kΩ to DGND (CODEC-06, line 98; [D2](#d2)) is hardware control with **differential** VOUTx (SLAS533B p. 24), so the loopback works from one leg of a differential pair.
+- **The arithmetic**, at VCC = 5V_A_CODEC = 5.024 V ([power.md](power.md) line 474), each recomputed by `tests/circuits/h7-carrier-rulings.test.ts`:
+  - *Full scales.* DAC differential 1.6 × 5.024 = 8.038 Vp-p, so one leg swings half of it, **4.019 Vp-p** (p. 4; p. 23's 0.8 VCC). ADC **3.014 Vp-p** (0.6 × 5.024; [analog.md](analog.md) line 73). The divider must therefore be under 3.014 / 4.019 = 0.75.
+  - *Nominal*, with the input resistance at its typical 10 kΩ and the 10 µF making VBIAS_x an AC ground (15.9 Ω at 1 kHz): shunt ∥ input = 10.2 ∥ 10 = 5.050 kΩ; gain 5.050 / (10.2 + 5.050) = **0.3311**; ADC peak 0.3311 × 4.019 = **1.331 Vp-p**, 0.4415 of full scale, **−7.10 dBFS**.
+  - *Bound*, needing no figure SLAS533B does not give: input resistance **open** (any finite input resistance only lowers the gain), series at −1 %, shunt at +1 %, and VBIAS_x's 1.0 kΩ Thevenin in series with the shunt (its largest magnitude; the test sweeps 0.1 Hz to 100 kHz and the magnitude peaks at DC). Gain (10.302 + 1.0) / (10.098 + 10.302 + 1.0) = **0.5281**; peak 2.123 Vp-p, 0.7042 of full scale; times the DAC's +6 % and the ADC's +8 % gain errors at maximum, **0.806 of full scale** (−1.87 dBFS). DAC full scale lands below ADC full scale in every case.
+  - *DAC minimum load.* The leg sees the series resistor plus whatever is behind it, so its load is at least 10.2 kΩ × 0.99 = 10.098 kΩ ≥ the 10 kΩ DC-coupled minimum (p. 2, p. 4), whatever the input resistance. SLAS533B's own Figure 34(c) loads VOUTX+ with 10 kΩ.
+  - *DC level (the DAC leg is not at mid-VCC).* In differential mode each leg centres at 0.48 VCC = 2.4115 V, not at the ADC's 0.5 VCC = 2.512 V (p. 4, p. 3). The shunt to VBIAS_x pulls VINx toward 2.512 V: with the input open, VINx = 2.4115 + (2.512 − 2.4115) × 10.2 / (10.2 + 10.2 + 1.0) = 2.4594 V, an offset of **−52.6 mV** (1.74 % of the 3.014 V range); with a 10 kΩ input resistance returning to 0.5 VCC (SLAS533B does not draw the input's internals, so this case is indicative), −34.3 mV. The ADC's digital high-pass (0.019 fS/1000, 0.91 Hz at 48 kHz, p. 4; [analog.md](analog.md) §6.1) removes it. Swing plus offset at the bound, 2.123 / 2 + 0.0526 = 1.114 V, against half of full scale, 1.507 V.
+  - *VINx absolute maximum, for any DAC code.* The external network presents VINx a source that is a weighted mean of VOUTx+ and VBIAS_x; VBIAS_x is a divider of 5V_A_CODEC, VCC itself, and VOUTx+ is a pin with the same −0.3 V to VCC + 0.3 V rating as VINx (p. 2). So no DAC code makes the network drive VINx outside that range. Its Thevenin resistance is at least 10.098 ∥ (10.098 + 0.999) = 5.287 kΩ, so even a pin held at one limit against the source at the other passes at most (5.024 + 0.3) / 5.287 kΩ = **1.01 mA**, under the ±10 mA input-current rating.
+- **What the gain is:** a quantity, **conditional until bring-up measures it**. SLAS533B gives the input resistance as typical only, and its own example puts a series resistor's gain error at "about 10%"; the ratio here moves by a third of the input resistance's relative change. The row closes on a bring-up reading of the loopback level, not on this ruling.
+- **Not settled by this:** power-down. VBIAS_x's 10 µF holds the node up with τ = 1.0 kΩ × 10 µF = 10 ms, so if 5V_A_CODEC collapses faster than that, VINx can sit above VCC + 0.3 V for some milliseconds. The current is bounded by 2.512 V / 10.098 kΩ = 0.25 mA, under the ±10 mA input-current rating; the fall rate on the carrier is not analysed.
+- **Costs if wrong:** if bring-up reads too low a level for the SAI test, the shunt is raised (the bound leaves 1.87 dB); if the input resistance were far below typical the level drops further, never rises. Two resistor values per channel change; no block or net changes.
+- **Set by:** the controller, h7 carrier loopback plan Task 1.
+- **Carried in:** `circuits/h7-platform/carrier-rulings.ts` (`LOOPBACK_ATTENUATOR`).
+
+### CR-CARRIER-UNUSED-DAC-LEG
+
+**VOUTL− and VOUTR− are left open, each to one test pad.**
+- **Label:** Controller ruling (the owner may override).
+- **Date:** 2026-11-30.
+- **Decides:** each negative leg goes to a probe test pad (`Connector:TestPoint`), and to nothing else. The pad is the real part the codec block's port reaches, since a one-pin net is refused. Read from SLAS533B (rev. March 2008, https://www.ti.com/lit/ds/symlink/pcm3060.pdf): p. 2 Recommended Operating Conditions and p. 4 give the output load resistance as a **minimum** only (10 kΩ DC-coupled), which an open leg meets; p. 41 asks for VOUTx− open only in single-ended mode, and states no load requirement on an unused leg in differential mode. A test pad draws no current (no DC path).
+- **Why not a matching load:** SLAS533B asks for none, and a pad lets bring-up scope the antiphase leg against VOUTx+.
+- **Costs if wrong:** a matching 10.2 kΩ + 10.2 kΩ load to its own bias node, two resistors per channel, if bring-up shows the unloaded leg disturbs the loaded one.
+- **Set by:** the controller, h7 carrier loopback plan Task 1.
+- **Carried in:** `circuits/h7-platform/carrier-rulings.ts` (`UNUSED_DAC_LEG`).
+
+### CR-CARRIER-CODEC-SUPPLY
+
+**The codec's 5 V, 5V_A_CODEC, comes from the pedal's TPS7A4901 circuit fed from VIN_MOD after the fuse, with no R_5VA.**
+- **Label:** Controller ruling (the owner may override).
+- **Date:** 2026-11-30.
+- **Decides:**
+  - The LDO is the pedal's U_LDO circuit at 5.024 V ([power.md](power.md) line 474; [D3](#d3)), built through the helper Task 2 factors out of `ldo_vmid`, in the block `codec_5v` with a test pad on 5V_A_CODEC.
+  - Its output feeds **5V_A_CODEC directly**. There is no R_5VA on the carrier: PWR-15's link (power.md line 489) joins 5V_A to the codec's VCC on the pedal, and on the carrier 5V_A has no other consumer.
+  - Its input is **VIN_MOD, after F1**, so the bench supply's current limit and F1 cover the codec too ([CR-CARRIER-VIN](#cr-carrier-vin)). VIN_MOD's 7.93–12.6 V contract range and 18 V survival (power.md lines 236–238) are inside the LDO's 36 V input absolute maximum (TI SBVS121E (rev. May 2015) p. 5, 6.1).
+  - [D22](#d22)'s order holds: U_CVDD in `codec_sup` makes 3V3_CODEC from 5V_A_CODEC.
+- **Bring-up note, not a contract change:** read from TI SBVS121E (rev. May 2015), fetched 2026-11-30 from https://www.ti.com/lit/ds/symlink/tps7a49.pdf, p. 6, 6.5 Electrical Characteristics. Dropout VDO is 600 mV maximum at IOUT = 150 mA (the only maximum given; 260 mV typical at 100 mA), so 5.024 V regulates from **VIN_MOD ≥ 5.624 V**. The table's overall-accuracy figure (±2.5 %) is stated from VOUT(nom) + 1 V = **6.024 V**. Both are below the contract's 7.93 V `minV`, which a bench supply should meet anyway for the module's sake.
+- **The LDO's draw through F1: 56.98 mA**, summed: codec VCC 36 mA, the codec domain through U_CVDD 17.15 mA, and the LDO feedback 0.12 mA (power.md line 476; analog.md line 426); the two VBIAS_x dividers 2 × 5.024 V / 4.00 kΩ = 2.512 mA; the DAC drive into both attenuators at full scale, 2 × 2.010 V / 10.098 kΩ = 0.40 mA peak; the ground current 0.8 mA (SBVS121E p. 6, IGND 800 µA at 100 mA, typical only, so an allowance, as power.md line 477 takes it). There is no power-fail supervisor on the carrier, so power.md's 0.006 mA for it is not counted.
+- **Costs if wrong:** the LDO's 56.98 mA adds to F1's current. With the module at the contract's `maxPeakCurrentMa`, 674 + 56.98 = **730.98 mA**, under F1's 0.75 A hold. With the module at its brown-out peak, 729 mA at VIN_MOD 7.32 V (power.md line 246), the sum is **785.98 mA, over the hold**. That case arises on the pedal while U_PF trips; on the carrier it needs the bench supply set below `minV`. So the bench VIN_MOD for the carrier is 7.93 V to 12.6 V. F1 is not changed by this ruling; if bring-up runs the carrier below 7.93 V, F1's hold is revisited.
+- **Set by:** the controller, h7 carrier loopback plan Task 1.
+- **Carried in:** `circuits/h7-platform/carrier-rulings.ts` (`CARRIER_CODEC_SUPPLY`).
+
+### CR-CARRIER-PF-TRIP
+
+**codec_sup's PF_TRIP port binds to GND on the carrier, so Q_PFR is held off.**
+- **Label:** Controller ruling (the owner may override).
+- **Date:** 2026-11-30.
+- **Decides:** the carrier has no power-fail supervisor, so nothing drives PF_TRIP. Bound to GND, Q_PFR's gate sits at its source and the transistor is off; the codec's reset comes from U_CRST and R_CRST alone ([analog.md](analog.md) line 63; [D21](#d21)).
+- **Costs if wrong:** the carrier cannot exercise the pedal's power-fail reset path. That path belongs to the pedal's bring-up, not to the carrier's acceptance (architecture.md line 359).
+- **Set by:** the controller, h7 carrier loopback plan Task 1.
+- **Carried in:** `circuits/h7-platform/carrier-rulings.ts` (`CARRIER_PF_TRIP_NET`).
+
+### CR-CARRIER-BLOCKS
+
+**The carrier is six blocks, in page order: `carrier`, `codec_5v`, `codec_sup`, `codec`, `sai_iso`, `loopback`.**
+- **Label:** Controller ruling (the owner may override).
+- **Date:** 2026-11-30.
+- **Decides:** `carrier` is cut one, unchanged (sockets, breakouts, VIN entry, USB, dummy loads, test points); `codec_5v` is the 5 V LDO and a test pad on 5V_A_CODEC ([CR-CARRIER-CODEC-SUPPLY](#cr-carrier-codec-supply)); `codec_sup`, `codec` and `sai_iso` are the pedal's blocks, included ([CR-CARRIER-LOOPBACK-FORM](#cr-carrier-loopback-form)); `loopback` holds both channels' attenuators, their VBIAS_x nodes and the two VOUTx− test pads ([CR-CARRIER-LOOPBACK-ATTENUATOR](#cr-carrier-loopback-attenuator), [CR-CARRIER-UNUSED-DAC-LEG](#cr-carrier-unused-dac-leg)).
+- **Costs if wrong:** a block split or merged moves parts between pages and renames their id prefix; nothing about the circuit changes.
+- **Set by:** the controller, h7 carrier loopback plan Task 1.
+- **Carried in:** `circuits/h7-platform/carrier-rulings.ts` (`CARRIER_BLOCKS`).
+
+### CR-CARRIER-DESIGNATORS
+
+**The included pedal blocks keep the pedal's designators; a new part takes the next number above the highest in use for its prefix.**
+- **Label:** Controller ruling (the owner may override).
+- **Date:** 2026-11-30.
+- **Decides:**
+  - `codec_sup`, `codec` and `sai_iso` keep the pedal's 35 designators (`DESIGNATORS` in `circuits/h7-platform/pedal-board.ts`: U6–U11, R26–R40, C32–C43, D6, Q5), so their pages can start from the pedal's sheets. None collides with cut one's (J1–J8, F1, U1–U2, R1–R8, C1–C4, TP1–TP8); `tests/circuits/h7-carrier-rulings.test.ts` checks it against both maps.
+  - A new part on the carrier takes, for its prefix, the next number above the highest in use across all six blocks: J9, F2, U12, R41, C44, TP9, D7, Q6 onward.
+- **Costs if wrong:** gaps in the numbering. U3–U5, R9–R25, C5–C31, D1–D5 and Q1–Q4 are unused on the carrier, so a reader sees numbers missing; no designator is shared. Filling the gaps instead would put a carrier part on a number that means a different part on the pedal (U4, for one, is the pedal's LDO).
+- **Set by:** the controller, h7 carrier loopback plan Task 1.
+- **Carried in:** `circuits/h7-platform/carrier-rulings.ts` (`CARRIER_DESIGNATORS`).
+
 ## What this document does not carry
 
 - **Generator-only rulings.** S1 ledger R-3 (hermetic `kicad-cli` gates and the v1 manifest), R-4 (the gate-9 role model) and R-7 (which gates apply to the carrier). Every entry of [the A1 rulings][a1], which are about the pedals generator; its one ruling touching an owner approval, that gate 8 accepts deltas `CORE-BRIEF.md` §4 declares with owner approval, is a generator rule, and the approvals themselves are [D14](#d14) to [D19](#d19); its words are quoted as evidence under [D1](#d1). The unnumbered controller rulings in [the A2 rulings][a2], except the two still live in the design notes, carried as [PW-CHASSIS](#pw-chassis) and [AN-RING](#an-ring), and the first, quoted under [OWN-02](#own-02). `OWNER-DEFAULTS.md` ALL-07 (an ERC exclusion for a stock KiCad symbol on v1); the module's own allowance for the same VCAP1–VCAP2 error is a new controller ruling, [CR-MODULE-VCAP-ERC](#cr-module-vcap-erc), not this carried. The gate clauses of [O-8](#o-8), [O-10](#o-10), [RR-5](#rr-5), [RR-9](#rr-9) and [RR-10](#rr-10), and split spec §10; and O-10's clause putting the pedals layout tooling (Sub-project B) before both layouts.
