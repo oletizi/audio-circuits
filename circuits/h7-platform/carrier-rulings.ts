@@ -157,12 +157,24 @@ export const CARRIER_CODEC_SUPPLY = {
   ],
 } satisfies RuledConstant
 
-/** CR-CARRIER-PF-TRIP: codec_sup's PF_TRIP port binds to GND on the carrier, so Q_PFR is held off. */
+/**
+ * CR-CARRIER-PF-TRIP (as amended): codec_sup's PF_TRIP port binds to the carrier's own net PF_TRIP, held
+ * low by the pedal's R_PFTPD (100 kOhm to GND, the part `pedal/pf.ts` fits) with a probe test pad, both
+ * in `codec_5v`; so Q_PFR is held off, and a probe on the pad can assert the codec's reset. First ruled
+ * bound straight to GND, which `tools/draught/drawing-pages.ts` refuses: PF_TRIP and GND would be two
+ * ports of `codec_sup` on one parent net.
+ */
 export const CARRIER_PF_TRIP_NET = {
   ruling: "CR-CARRIER-PF-TRIP",
   port: "PF_TRIP",
-  net: "GND",
-  sources: ["docs/h7-platform/analog.md:63", "docs/h7-platform/architecture.md:359"],
+  net: "PF_TRIP",
+  pullDown: { ohms: 100e3, to: "GND", pedalPart: "r_pftpd" },
+  testPad: TEST_POINT,
+  block: "codec_5v",
+  sources: [
+    "docs/h7-platform/analog.md:63", "docs/h7-platform/architecture.md:359",
+    "docs/h7-platform/bypass-relay.md:186", "docs/h7-platform/parts.md:74",
+  ],
 } satisfies RuledConstant
 
 /** CR-CARRIER-BLOCKS: the carrier's six blocks, in page order. */

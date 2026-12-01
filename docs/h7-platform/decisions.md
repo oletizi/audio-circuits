@@ -2421,11 +2421,11 @@ Each entry below is a controller ruling. The owner may override any of them. Non
 
 ### CR-CARRIER-PF-TRIP
 
-**codec_sup's PF_TRIP port binds to GND on the carrier, so Q_PFR is held off.**
+**codec_sup's PF_TRIP port binds to the carrier's own net PF_TRIP, held low by a 100 kΩ pull-down to GND with a test pad, so Q_PFR is held off and a bench probe can assert the codec's reset.** *Amended 2026-11-30 by the controller: first ruled bound straight to GND, which the drawing tool refuses (two ports of `codec_sup`, PF_TRIP and GND, on one parent net; `tools/draught/drawing-pages.ts`, `portsByParentNet`).*
 - **Label:** Controller ruling (the owner may override).
 - **Date:** 2026-11-30.
-- **Decides:** the carrier has no power-fail supervisor, so nothing drives PF_TRIP. Bound to GND, Q_PFR's gate sits at its source and the transistor is off; the codec's reset comes from U_CRST and R_CRST alone ([analog.md](analog.md) line 63; [D21](#d21)).
-- **Costs if wrong:** the carrier cannot exercise the pedal's power-fail reset path. That path belongs to the pedal's bring-up, not to the carrier's acceptance (architecture.md line 359).
+- **Decides:** the carrier has no power-fail supervisor, so nothing drives PF_TRIP. It stays its own net, PF_TRIP, held low by a 100 kΩ resistor to GND: the pedal's R_PFTPD in value, part and role ([bypass-relay.md](bypass-relay.md) line 186: R_PFTPD and R_PFONPD, 100 kΩ, "hold PF_TRIP and PF_ON low"; [parts.md](parts.md) line 74, 0603WAF1003T5E), with a probe test pad on PF_TRIP. Both are in the `codec_5v` block, whose ports gain PF_TRIP. Held low, Q_PFR's gate sits at its source and the transistor is off, so by default the codec's reset comes from U_CRST and R_CRST alone ([analog.md](analog.md) line 63; [D21](#d21)); a bench probe driving the pad high asserts the codec reset. Designators by [CR-CARRIER-DESIGNATORS](#cr-carrier-designators).
+- **Costs if wrong:** two extra parts and their designators; a floating probe lead on the pad could assert the codec reset. The carrier still does not exercise the pedal's power-fail supervisor, which belongs to the pedal's bring-up, not to the carrier's acceptance (architecture.md line 359).
 - **Set by:** the controller, h7 carrier loopback plan Task 1.
 - **Carried in:** `circuits/h7-platform/carrier-rulings.ts` (`CARRIER_PF_TRIP_NET`).
 

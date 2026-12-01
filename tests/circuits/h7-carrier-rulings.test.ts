@@ -16,6 +16,7 @@ import {
 } from "../../circuits/h7-platform/carrier-rulings.ts"
 import type { RuledConstant } from "../../circuits/h7-platform/pedal-rulings.ts"
 import { DESIGNATORS as PEDAL_DESIGNATORS } from "../../circuits/h7-platform/pedal-board.ts"
+import { pfBlock } from "../../circuits/h7-platform/pedal/pf.ts"
 import { decisionsCitationProblems } from "./h7-pedal-provenance.ts"
 
 const REPO = path.join(import.meta.dir, "../..")
@@ -231,9 +232,16 @@ describe("CR-CARRIER-CODEC-SUPPLY, recomputed", () => {
 })
 
 describe("CR-CARRIER-PF-TRIP", () => {
-  test("PF_TRIP binds to GND, holding Q_PFR off", () => {
+  test("PF_TRIP is its own net, held low by the pedal's R_PFTPD, with a test pad (as amended)", () => {
     expect(CARRIER_PF_TRIP_NET.port).toBe("PF_TRIP")
-    expect(CARRIER_PF_TRIP_NET.net).toBe("GND")
+    expect(CARRIER_PF_TRIP_NET.net).toBe("PF_TRIP")
+    expect(CARRIER_PF_TRIP_NET.block).toBe("codec_5v")
+    // The pedal's R_PFTPD is the value and role the ruling takes.
+    const pftpd = pfBlock().components.find((c) => c.id === CARRIER_PF_TRIP_NET.pullDown.pedalPart)
+    expect(pftpd?.parameters).toEqual({ ohms: CARRIER_PF_TRIP_NET.pullDown.ohms })
+    expect(cited("docs/h7-platform/bypass-relay.md:186")).toContain("hold PF_TRIP and PF_ON low")
+    expect(cited("docs/h7-platform/parts.md:74")).toContain("R_PFTPD")
+    expect(entry("CR-CARRIER-PF-TRIP")).toContain("Amended 2026-11-30 by the controller")
   })
 })
 
