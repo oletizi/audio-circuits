@@ -2,8 +2,8 @@ Task 5b report: the carrier's root, ruling 12, and the project binding
 
 Renders (open these first; both are the committed files)
 
-1. Root: /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-platform/h7-carrier/h7-carrier.svg
-2. Carrier page (re-repaired): /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-platform/h7-carrier/carrier.svg
+1. Root: drafted/h7-platform/h7-carrier/h7-carrier.svg
+2. Carrier page (re-repaired): drafted/h7-platform/h7-carrier/carrier.svg
 
 Both are UNREVIEWED. Nothing below judges a drawing; every line is an observation or a measurement.
 
@@ -175,7 +175,7 @@ Important 1 (the population check reads literal nets): ADDRESSED, under controll
 
 Verified first. On h7Carrier() the nets EXP_I2C_SCL, EXP_I2C_SDA and VREF_A are absent; the carrier_*
 names are present. The probe script is at
-/private/tmp/claude-501/-Users-orion-work-audio-circuits-work-digital-pedal-platform/c729a991-f777-4832-b741-bdd4bc3b0883/scratchpad/probe-nets.ts.
+<session scratchpad>/probe-nets.ts.
 
 The change:
 - checkDefaultPopulation(n, nets) and populationFindings(n, variants, nets) take a required

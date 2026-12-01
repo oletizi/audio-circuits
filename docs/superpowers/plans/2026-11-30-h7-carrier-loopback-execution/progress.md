@@ -100,4 +100,15 @@ Task 6: final-review item: the 21 derived nulls (tests/circuits/h7-contract-null
 Task 6: minor (deferred): pointer from firmware-facing-requirements.md:146 to the FB-AN2606 row for the PB15 / V9.1 claims not in Table 145
 Task 6: complete (commits e92d7ebe..52967a08, review clean after round 1); blockers 1, 3, 4 closed; 2, 5, 6, 7, 8, 9, 10 open; no freeze
 Ruling: (16) Task 7 commits the execution record as it stands (ledger, briefs, reports, reviews; not the review-package diffs, which regenerate from git); the controller re-copies the ledger and adds the final review and its fix wave to that directory after the final review — why: the final review is part of the record and happens after Task 7 — cost if wrong: one extra docs commit.
-Task 7: dispatched (BASE 52967a08, implementer sonnet)
+Task 7: dispatched (BASE 52967a08, implementer sonnet, agent a11f1bbbb88337027)
+Task 7: implementer DONE_WITH_CONCERNS (commit b709a75d); row kept a test-asserted phrase and appended the final state; controller ran full bun test at b709a75d: 3480 pass, 1 fail (known temp-scratch); review dispatched (sonnet)
+Task 7: minor (deferred): absolute home paths in 8 execution-record files; open-items.md:50 first cell present tense; ruling index covers nine rulings
+Task 7: complete (commits 52967a08..b709a75d, review clean)
+Final review: dispatched (range 04705fd2..b709a75d, opus)
+Owner verdict 2026-11-30: root (2363b45b) and carrier (ad8e151c) "good. both approved"; recorded in verdicts.md and RECORD.md, commit e88d7b01. codec_5v, codec_sup, codec, sai_iso, loopback verdicts on the carrier still open.
+Final review: ready for the fix wave; no Critical/Important; 8 new minors (fix 1-6); all 21 derived nulls ACCEPTED by an independent reviewer (ruling 15 satisfied for them; blocker 10 narrows to the 19 missing); SLUSEA4D Table 10-2 40 uF verified; attenuator and 24.480 mA re-derived; deferred minors to fix now listed in final-review.md item 5
+Final fix wave: dispatched (BASE e88d7b01, opus)
+Final fix wave: DONE (commits eb7da030..61e04b26); all addressed; disputed SLAS533B 3 Vpp as MAX (NOM column per text positions, carried as nominal); prefix helpers moved into lib/model/include.ts; 16 pedal layout.py files share the parents[4] bug (recorded, not changed); full bun test 3484 pass, 1 known fail; scoped re-review dispatched (opus, core model change)
+Final re-review: all ADDRESSED, no new Critical/Important; 3 Vpp confirmed NOM by text positions; residuals parked: include() now throws on an empty net name (previously "<prefix>_"; malformed input only, undocumented), 3 Vpp test title says "within" a nominal, pedal layout.py bug noted in carrier RECORD.md not beside the pedal files, carrier-rulings.ts:78 missing space, split spec 764 not cited for pins 16-19
+Ruling: (17) the final re-review's residuals are parked, not fixed: none changes behaviour on any circuit or a drawing, and the skill allows one fix wave — why: each is cosmetic or a refusal of already-malformed input — cost if wrong: a later reader takes the 3 Vpp nominal as a limit, or meets the empty-name refusal without a docblock line.
+Plan complete: execution record re-copied with the final review, fix wave and re-review (ruling 16), home paths made repo-relative

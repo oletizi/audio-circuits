@@ -62,7 +62,7 @@ Commands and output
 - bun test tests/draught/draw-pages.test.ts: 7 pass, 0 fail.
 - make -C boards/h7-carrier check: netlist-sync left the fixture unchanged. board-info printed "ok: .../carrier-board.ts (h7Carrier) built and validated, 31 components". bun test h7-carrier.test.ts: 26 pass, 0 fail.
 - Full bun test: 3441 pass, 1 fail, Ran 3442 tests across 327 files. The one failure is the pre-existing tests/stripboard/temp-scratch.test.ts flagging "schgen-trial/comparator-controls.test.ts: 1 unnamed site(s)".
-- PEDALS_REPO=/Users/orion/work/pedals-work/digital-pedal-platform bash docs/superpowers/plans/2026-11-10-digital-pedal-platform-port-execution/verify.sh: 17 PASS.
+- PEDALS_REPO=<pedals repository checkout> bash docs/superpowers/plans/2026-11-10-digital-pedal-platform-port-execution/verify.sh: 17 PASS.
 
 Concerns
 

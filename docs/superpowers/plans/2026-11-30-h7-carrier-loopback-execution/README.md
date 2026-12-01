@@ -49,6 +49,18 @@ sheet and the re-repair of cut one under ruling 12.
 
 ## What is added afterwards
 
-The final whole-branch review, and the fix wave that follows it, are added to
-this directory after Task 7, once that review has run. The ledger is re-copied
-at the same time, so `progress.md` here is the ledger as of Task 7's dispatch.
+The final whole-branch review, and the fix wave that follows it, were added to
+this directory after Task 7, once that review had run, and the ledger was
+re-copied at the same time (controller ruling 16):
+
+- `final-review.md` - the whole-branch review on the range 04705fd2..b709a75d,
+  including the independent acceptance of the 21 derived contract nulls
+  (controller ruling 15).
+- `final-fix-report.md` - the one fix wave's report (e88d7b01..61e04b26).
+- `final-rereview.md` - the scoped re-review of that fix wave.
+- `progress.md` - the ledger as of the plan's end, rulings 1 to 17.
+
+On that re-copy, absolute paths on the controller's machine were rewritten:
+paths inside this repository are repository-relative, and the rest read
+`<session scratchpad>`, `<pedals repository checkout>`,
+`<pedals repository clone>`, `<superpowers plugin>` or `<home>`.

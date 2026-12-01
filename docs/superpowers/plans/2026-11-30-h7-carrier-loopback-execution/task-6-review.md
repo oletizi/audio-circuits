@@ -1,7 +1,7 @@
 Task 6 review: the contract freeze, alongside (e92d7ebe..1c1f0159)
 
 Reviewer: a reviewing agent, not the implementer. Read-only. I checked the evidence against:
-- the split spec at pedals 5b926d0 (`git show`, from /Users/orion/work/pedals-work/pedals);
+- the split spec at pedals 5b926d0 (`git show`, from <pedals repository clone>);
 - architecture.md, power.md and module-interface.json at HEAD;
 - the implementer's extracted SLUSEA4D and AN2606 text in the session scratchpad.
 

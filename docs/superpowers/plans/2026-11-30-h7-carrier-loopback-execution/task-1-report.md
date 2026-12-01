@@ -60,7 +60,7 @@ Total fetching time: one call, under a minute.
 - The new test plus every test citing decisions.md/open-items.md (21 files): 173 pass, 0 fail. The first run caught one blank-line citation (power.md:478); fixed to :477.
 - `bun run typecheck`: clean.
 - `bun test` (full): 3435 pass, 1 fail; the failure is the pre-existing tests/stripboard/temp-scratch.test.ts flagging "schgen-trial/comparator-controls.test.ts: 1 unnamed site(s)".
-- Port verifier (PEDALS_REPO=/Users/orion/work/pedals-work/digital-pedal-platform bash docs/superpowers/plans/2026-11-10-digital-pedal-platform-port-execution/verify.sh): 17 PASS.
+- Port verifier (PEDALS_REPO=<pedals repository checkout> bash docs/superpowers/plans/2026-11-10-digital-pedal-platform-port-execution/verify.sh): 17 PASS.
 - Control bytes counted in all four changed files: 0.
 
 Commit: 5addfa7d, pushed to origin/feature/digital-pedal-platform.

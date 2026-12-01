@@ -73,7 +73,7 @@ Not finished when I handed back
 - `make -C boards/h7-carrier check` and `make -C boards/h7-pedal check` had not run. Carrier check will fail on the two rail tests.
 - The port verifier had not run.
 - The pedal's draughting/pages/verify-root.sh had not run.
-Results land in /private/tmp/claude-501/-Users-orion-work-audio-circuits-work-digital-pedal-platform/c729a991-f777-4832-b741-bdd4bc3b0883/scratchpad/verify-out/ (summary.txt and per-step logs; launched by verify.sh in the scratchpad).
+Results land in <session scratchpad>/verify-out/ (summary.txt and per-step logs; launched by verify.sh in the scratchpad).
 
 Other findings
 - carrier_c_usbsw (cut one) fails the provenance check: its source cites no file:line or ruling id. I did not fix it because cut one is pinned. The new provenance test leaves cut one out and says why.
@@ -101,12 +101,12 @@ Commits (pushed):
   - draw-pages.test.ts, the carrier draw: the per-block check refused every new block against the declared flat netlist before drafting. This is beyond the allowance you gave (the flat round-trip entry only); revert it if you disagree.
   - Both are now named test.todo for Task 5.
 
-Verification at HEAD e15e0acc (script: /private/tmp/claude-501/-Users-orion-work-audio-circuits-work-digital-pedal-platform/c729a991-f777-4832-b741-bdd4bc3b0883/scratchpad/verify.sh; logs in verify-out2/ beside it):
+Verification at HEAD e15e0acc (script: <session scratchpad>/verify.sh; logs in verify-out2/ beside it):
 - bun run typecheck: exit 0.
 - bun test: 3452 pass, 3 todo, 1 fail. The one failure is the pre-existing "every mkdtemp site under tests/ ..." (tests/stripboard/temp-scratch.test.ts flagging schgen-trial/comparator-controls.test.ts).
 - make -C boards/h7-carrier check: exit 0 (21 pass, 1 todo, 0 fail).
 - make -C boards/h7-pedal check: exit 0 (43 pass, 0 fail).
-- Port verifier (PEDALS_REPO=/Users/orion/work/pedals-work/digital-pedal-platform bash docs/superpowers/plans/2026-11-10-digital-pedal-platform-port-execution/verify.sh): exit 0, 17 PASS.
+- Port verifier (PEDALS_REPO=<pedals repository checkout> bash docs/superpowers/plans/2026-11-10-digital-pedal-platform-port-execution/verify.sh): exit 0, 17 PASS.
 - sh draughting/pages/verify-root.sh drafted/h7-platform/h7-pedal: exit 0, "verify-root.sh: every check passed".
 
 Fix round 1 (review: task-4-review.md)

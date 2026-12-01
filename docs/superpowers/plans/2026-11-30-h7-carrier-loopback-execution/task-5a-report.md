@@ -2,12 +2,12 @@
 
 ## Renders (open these first)
 
-1. /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-platform/h7-carrier/carrier.svg
-2. /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-platform/h7-carrier/codec_5v.svg
-3. /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-platform/h7-carrier/codec_sup.svg
-4. /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-platform/h7-carrier/codec.svg
-5. /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-platform/h7-carrier/sai_iso.svg
-6. /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-platform/h7-carrier/loopback.svg
+1. drafted/h7-platform/h7-carrier/carrier.svg
+2. drafted/h7-platform/h7-carrier/codec_5v.svg
+3. drafted/h7-platform/h7-carrier/codec_sup.svg
+4. drafted/h7-platform/h7-carrier/codec.svg
+5. drafted/h7-platform/h7-carrier/sai_iso.svg
+6. drafted/h7-platform/h7-carrier/loopback.svg
 
 Every page is UNREVIEWED. Nothing below assesses a drawing; every line is an observation or a
 measurement.

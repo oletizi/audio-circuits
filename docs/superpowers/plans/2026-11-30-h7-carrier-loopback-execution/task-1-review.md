@@ -44,7 +44,7 @@ What was checked against the brief, item by item:
 
 ## Data-sheet verification (SLAS533B, fetched by this reviewer)
 
-- Fetch: https://www.ti.com/lit/ds/symlink/pcm3060.pdf, one attempt, 709,659 bytes (the same size the implementer reports). Saved to `/private/tmp/claude-501/-Users-orion-work-audio-circuits-work-digital-pedal-platform/c729a991-f777-4832-b741-bdd4bc3b0883/scratchpad/review1-dl/pcm3060/`.
+- Fetch: https://www.ti.com/lit/ds/symlink/pcm3060.pdf, one attempt, 709,659 bytes (the same size the implementer reports). Saved to `<session scratchpad>/review1-dl/pcm3060/`.
 - Read with `pdftotext -layout` per page. No Python was run on it.
 - The header on every page read is "SLAS533B – MARCH 2007 – REVISED MARCH 2008".
 

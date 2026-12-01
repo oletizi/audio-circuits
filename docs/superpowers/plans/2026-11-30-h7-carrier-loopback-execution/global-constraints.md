@@ -17,7 +17,7 @@
 - Commit and push after each coherent step. No AI attribution in commits. No git hooks, no `--no-verify`. No PR or merge, and never ask the owner about either.
 - No memory files. Pass every constraint above to every sub-agent, and tell each one to Write its report to disk.
 - **Checks stay green after every task:**
-  - the port verifier prints 17 `PASS` (`PEDALS_REPO=/Users/orion/work/pedals-work/digital-pedal-platform bash docs/superpowers/plans/2026-11-10-digital-pedal-platform-port-execution/verify.sh`);
+  - the port verifier prints 17 `PASS` (`PEDALS_REPO=<pedals repository checkout> bash docs/superpowers/plans/2026-11-10-digital-pedal-platform-port-execution/verify.sh`);
   - `bun run typecheck` is clean;
   - `bun test` shows only the pre-existing failure (`tests/stripboard/temp-scratch.test.ts` flagging `tests/schgen-trial/comparator-controls.test.ts`);
   - every module and pedal page keeps its sha256, and their `verify-root.sh` still pass. Cut one's page changes only in Task 5, which says so.
