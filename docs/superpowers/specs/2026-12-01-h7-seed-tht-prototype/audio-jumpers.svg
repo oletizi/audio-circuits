@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" width="2200" height="1400" font-family="Helvetica, Arial, sans-serif">
+<rect width="1100" height="700" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<style>.b{fill:#f4f4f4;stroke:#222;stroke-width:1.5}.u{fill:#ffffff;stroke:#a33;stroke-width:1.5;stroke-dasharray:6 4}.seed{fill:#e3edf9;stroke:#225;stroke-width:1.5}.t{font-size:15px;fill:#111}.h{font-size:20px;font-weight:bold;fill:#111}.n{font-size:13px;fill:#333}.r{font-size:13px;fill:#a33}.w{stroke:#222;stroke-width:1.6;fill:none}.wa{stroke:#222;stroke-width:1.6;fill:none;marker-end:url(#a)}.wu{stroke:#a33;stroke-width:1.6;fill:none;stroke-dasharray:6 4}.pin{fill:#fff;stroke:#222;stroke-width:1.5}.sh{fill:#2a7;stroke:#174;stroke-width:1.5}</style>
+
+<text x="20" y="32" class="h">One jumper per audio line: four in all (in L, in R, out L, out R)</text>
+<text x="20" y="54" class="n">Shown: the left channel. The right channel is the same, on Seed pins 17 (in) and 19 (out).</text>
+
+<!-- INPUT ROW -->
+<text x="20" y="100" class="t" font-weight="bold">Input, left</text>
+<rect x="20" y="115" width="110" height="56" class="b"/><text x="75" y="140" text-anchor="middle" class="t">Input jack</text><text x="75" y="158" text-anchor="middle" class="n">J_IN_L</text>
+<rect x="170" y="115" width="130" height="56" class="b"/><text x="235" y="140" text-anchor="middle" class="t">Input buffer</text><text x="235" y="158" text-anchor="middle" class="n">+ level adjust</text>
+<path d="M130,143 L168,143" class="wa"/>
+<!-- header 3 pins vertical at x=380 -->
+<rect x="360" y="95" width="40" height="110" fill="none" stroke="#555" stroke-width="1"/>
+<circle cx="380" cy="113" r="8" class="pin"/><circle cx="380" cy="150" r="8" class="pin"/><circle cx="380" cy="187" r="8" class="pin"/>
+<rect x="369" y="102" width="22" height="58" rx="4" class="sh" opacity="0.85"/>
+<text x="380" y="225" text-anchor="middle" class="n">3-pin header</text>
+<path d="M300,143 L330,143 L330,150 L370,150" class="w"/>
+<path d="M388,113 L560,113" class="wa"/>
+<path d="M388,187 L440,187 L440,250" class="wu"/><text x="448" y="215" class="r">codec input L</text>
+<text x="420" y="105" class="n">Seed pin 16, audio in L</text>
+
+<!-- OUTPUT ROW -->
+<text x="20" y="400" class="t" font-weight="bold">Output, left</text>
+<rect x="960" y="415" width="120" height="56" class="b"/><text x="1020" y="440" text-anchor="middle" class="t">Output jack</text><text x="1020" y="458" text-anchor="middle" class="n">J_OUT_L</text>
+<rect x="800" y="415" width="130" height="56" class="b"/><text x="865" y="440" text-anchor="middle" class="t">Output buffer</text><text x="865" y="458" text-anchor="middle" class="n">+ level adjust</text>
+<path d="M930,443 L958,443" class="wa"/>
+<rect x="700" y="395" width="40" height="110" fill="none" stroke="#555" stroke-width="1"/>
+<circle cx="720" cy="413" r="8" class="pin"/><circle cx="720" cy="450" r="8" class="pin"/><circle cx="720" cy="487" r="8" class="pin"/>
+<rect x="709" y="402" width="22" height="58" rx="4" class="sh" opacity="0.85"/>
+<text x="720" y="525" text-anchor="middle" class="n">3-pin header</text>
+<path d="M730,450 L798,443" class="wa"/>
+<path d="M630,300 L630,413 L710,413" class="w"/>
+<path d="M630,345 L670,345 L670,487 L710,487" class="wu"/>
+<text x="560" y="430" class="n">Seed pin 18,</text><text x="560" y="446" class="n">audio out L</text>
+
+<!-- Seed -->
+<rect x="560" y="80" width="200" height="220" class="seed"/>
+<text x="660" y="100" text-anchor="middle" class="t">Daisy Seed (in sockets)</text>
+<rect x="575" y="120" width="170" height="50" class="b"/><text x="660" y="142" text-anchor="middle" class="t">Seed's onboard codec</text><text x="660" y="160" text-anchor="middle" class="n">drives pins 16-19</text>
+<text x="660" y="275" text-anchor="middle" class="n">pins 32-35: digital audio (SAI2)</text>
+
+<!-- Board codec, unfitted -->
+<rect x="280" y="250" width="240" height="120" class="u"/>
+<text x="400" y="275" text-anchor="middle" class="t">Board's codec: PCM3060</text>
+<text x="400" y="293" text-anchor="middle" class="r">oscillator, regulator, isolation buffers</text>
+<text x="400" y="311" text-anchor="middle" class="r">surface-mount footprints, NOT FITTED</text>
+<text x="400" y="329" text-anchor="middle" class="r">on the prototype</text>
+<path d="M520,280 L558,280" class="wu"/>
+<text x="525" y="272" class="r">32-35</text>
+<path d="M520,345 L630,345" class="wu"/>
+
+<!-- legend -->
+<rect x="20" y="580" width="22" height="14" rx="3" class="sh"/><text x="52" y="592" class="n">Shunt (plug-on jumper). Shown in the prototype setting: Seed's codec selected. Moved down, it selects the board's codec.</text>
+<path d="M20,620 L60,620" class="wu"/><text x="70" y="625" class="r">Dashed red: the board's codec path, on the board but not fitted on the prototype.</text>
+<text x="20" y="655" class="n">One shunt joins the buffer to one side only, so the two codecs can never drive the same line.</text>
+<text x="20" y="677" class="n">All parts the prototype needs fitted are through-hole.</text>
+</svg>
