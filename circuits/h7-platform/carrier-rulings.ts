@@ -9,8 +9,11 @@
  * and the URL it was fetched from on 2026-11-30. The test recomputes the attenuator's and the supply's
  * arithmetic from those figures.
  *
- * This module imports no board model: the carrier's model will import it, and the pedal's rulings
- * import the carrier's model, so an import of either board here would close a cycle.
+ * This module imports no board model. The carrier's model (`carrier-board.ts`) and its blocks
+ * (`carrier/codec-5v.ts`, `carrier/loopback.ts`) import it, so importing the carrier's model here
+ * would close a cycle. (This said until the final fix wave that the pedal's rulings import the
+ * carrier's model; since Task 3 they import only `cutOneBlock` from `carrier/cut-one.ts`, which does
+ * not import this module, so the pedal's model is kept out for being a board, not for a cycle.)
  */
 import { TEST_POINT } from "./parts.ts"
 import type { RuledConstant } from "./pedal-rulings.ts"

@@ -19,8 +19,18 @@ import { join } from "node:path"
 import type { Network } from "../../lib/model/index.ts"
 import { moduleCapacitance3v3 } from "./module-3v3-budget.ts"
 
+/** The SLUSEA4D figures this check reads; every field is a number in SI units, named with its unit. */
+export interface Slusea4dFigures {
+  readonly issMax_A: number
+  readonly vref_V: number
+  readonly ihsLimitMin_A: number
+  readonly ilsLimitMin_A: number
+  readonly fswMin_Hz: number
+  readonly table10_2TypicalCout_F: number
+}
+
 /** SLUSEA4D figures, each with its page. */
-export const SLUSEA4D = {
+export const SLUSEA4D: Slusea4dFigures = {
   /** p. 7, §8.5, SS charge current ISS, TPS62933F, maximum. */
   issMax_A: 6.5e-6,
   /** p. 22, Eq. 6: tSS = CSS × VREF / ISS, VREF 0.8 V. */
@@ -36,10 +46,22 @@ export const SLUSEA4D = {
    * table's values, p. 32 asks for "a careful study of start-up at full load and loop stability".
    */
   table10_2TypicalCout_F: 40e-6,
-} as const
+}
+
+/** The module design inputs this check reads; every field is a number in SI units or a fraction. */
+export interface ModuleBuckInputs {
+  readonly css_F: number
+  readonly cssTolerance: number
+  readonly l_H: number
+  readonly lTolerance: number
+  readonly voutMax_V: number
+  readonly vinMax_V: number
+  readonly loadPeak_A: number
+  readonly capacitanceAllowance: number
+}
 
 /** The module design's inputs, each with where it is recorded. */
-export const MODULE_BUCK = {
+export const MODULE_BUCK: ModuleBuckInputs = {
   /** power.md line 379: C_SS 33 nF, CL10B333KB8NNNC (K, ±10 %); the fastest tSS takes −10 %. */
   css_F: 33e-9,
   cssTolerance: 0.1,
@@ -57,7 +79,7 @@ export const MODULE_BUCK = {
    * (CR-MODULE-3V3-SUM), so +20 % covers a ±20 % (M) MLCC at its high end.
    */
   capacitanceAllowance: 0.2,
-} as const
+}
 
 export const LOOP_STABILITY_MISSING =
   "SLUSEA4D states the compensation is internal (p. 1; p. 16, §9.1: \"With the optimized internal loop compensation, the devices eliminate the external compensation components\") and gives no small-signal model of it: no error-amplifier transconductance, no compensation network values, no current-sense gain or slope compensation. Its only loop data are Table 10-2 (p. 32: at 3.3 V, 500 kHz, 4.7 µH, typical effective COUT 40 µF, minimum 15 µF), one measured response at 5 V and 3 A (Figure 10-7, p. 35: BW 49.4 kHz, PM 57°), and p. 32's statement that the maximum total output capacitance is in TI's \"TPS62933 Thermal Performance with SOT583 Package Application Report\" and that above Table 10-2's values \"a careful study of start-up at full load and loop stability must be performed\". So loop stability with the module's capacitance needs that application report, TI's small-signal model, or a measured Bode plot"
