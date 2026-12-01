@@ -8,7 +8,7 @@ import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { h7Module } from "../../circuits/h7-platform/module-board.ts"
-import { LOOP_STABILITY_MISSING, contractExternalCapacitance_F, moduleBuckStartup } from "../../circuits/h7-platform/module-buck-startup.ts"
+import { SLUSEA4D, contractExternalCapacitance_F, moduleBuckStartup } from "../../circuits/h7-platform/module-buck-startup.ts"
 
 const CONTRACT = join(import.meta.dir, "../../circuits/h7-platform/module-interface.json")
 
@@ -36,7 +36,11 @@ describe("module 3V3 buck start-up with the contract's external capacitance (blo
     )
   })
 
-  test("the loop-stability half says what the data sheet lacks", () => {
-    expect(LOOP_STABILITY_MISSING).toContain("no small-signal model")
+  // The loop half stays open because the capacitance is beyond what SLUSEA4D's own table covers.
+  // If the module's capacitance ever fell to Table 10-2's typical value, this fails and the reason
+  // in LOOP_STABILITY_MISSING would need re-reading.
+  test("the module's 3V3 capacitance exceeds SLUSEA4D Table 10-2's typical effective COUT, so p. 32's loop study applies", () => {
+    const b = moduleBuckStartup(h7Module(), CONTRACT)
+    expect(b.moduleCapacitance_F + b.externalCapacitance_F).toBeGreaterThan(SLUSEA4D.table10_2TypicalCout_F)
   })
 })

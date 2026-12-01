@@ -31,6 +31,11 @@ export const SLUSEA4D = {
   ilsLimitMin_A: 2.9,
   /** p. 7, §8.5, fSW with RT floating, minimum. */
   fswMin_Hz: 450e3,
+  /**
+   * p. 32, Table 10-2, VOUT 3.3 V, fSW 500 kHz, L 4.7 µH: typical effective COUT. Above the
+   * table's values, p. 32 asks for "a careful study of start-up at full load and loop stability".
+   */
+  table10_2TypicalCout_F: 40e-6,
 } as const
 
 /** The module design's inputs, each with where it is recorded. */
@@ -43,7 +48,7 @@ export const MODULE_BUCK = {
   lTolerance: 0.2,
   /** module-interface.json line 241: 3V3_D maxV 3.513 V, the highest setpoint. */
   voutMax_V: 3.513,
-  /** module-interface.json lines 138-139: VIN_MOD survivalV 18 V, continuous; the widest ripple (Eq. 12). */
+  /** module-interface.json lines 138-139: VIN_MOD survivalV 18 V, continuous; the widest ripple (Eq. 15, used in Eq. 12). */
   vinMax_V: 18,
   /** power.md line 353: the module's 3V3 budget, about 892 mA; 1.5 × it is the peak the contract's VIN_MOD figures take. */
   loadPeak_A: 1.5 * 0.892,
@@ -99,6 +104,8 @@ export function moduleBuckStartup(module: Network, contractPath?: string): Start
   const lMin = MODULE_BUCK.l_H * (1 - MODULE_BUCK.lTolerance)
   const vin = MODULE_BUCK.vinMax_V
   const vout = MODULE_BUCK.voutMax_V
+  // ΔIL. This is Eq. 15 (p. 30), the same ripple expression power.md line 376 cites "Eq. 15, 17"
+  // for; Eq. 12 (p. 25) subtracts half of it from IHS_LIMIT, so the two citations name one quantity.
   const ripple = ((vin - vout) * vout) / (lMin * SLUSEA4D.fswMin_Hz * vin)
   const eq11 = (SLUSEA4D.ihsLimitMin_A + SLUSEA4D.ilsLimitMin_A) / 2
   const eq12 = SLUSEA4D.ihsLimitMin_A - ripple / 2
