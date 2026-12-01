@@ -5,7 +5,7 @@
  */
 import { describe, expect, test } from "bun:test"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
-import { DESIGNATORS, drawingPages, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
+import { CARRIER_POPULATION_NETS, DESIGNATORS, drawingPages, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
 import { CUT_ONE_PREFIX, cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
 import { CODEC_5V_PREFIX } from "../../circuits/h7-platform/carrier/codec-5v.ts"
 import { LOOPBACK_PREFIX, channelPartIds, legPadId, type Channel } from "../../circuits/h7-platform/carrier/loopback.ts"
@@ -17,7 +17,8 @@ import { RESISTOR } from "../../circuits/h7-platform/parts.ts"
 import { codecBlock } from "../../circuits/h7-platform/pedal/codec.ts"
 import { codecSupBlock } from "../../circuits/h7-platform/pedal/codec-sup.ts"
 import { ldo5v } from "../../circuits/h7-platform/pedal/ldo-vmid.ts"
-import { checkDefaultPopulation } from "../../circuits/h7-platform/pedal/population.ts"
+import { checkDefaultPopulation, PEDAL_POPULATION_NETS } from "../../circuits/h7-platform/pedal/population.ts"
+import { TC_6610 } from "../../circuits/h7-platform/pedal-parts.ts"
 import { saiIsoBlock } from "../../circuits/h7-platform/pedal/sai-iso.ts"
 import { provenanceProblems } from "./h7-pedal-provenance.ts"
 
@@ -197,37 +198,57 @@ describe("the loopback", () => {
 
 describe("the carrier as a whole", () => {
   test("the default population holds on the carrier", () => {
-    expect(checkDefaultPopulation(CARRIER)).toEqual([])
+    expect(checkDefaultPopulation(CARRIER, CARRIER_POPULATION_NETS)).toEqual([])
   })
   test("control: the pedal's three not-fitted positions, applied to the carrier, each return a finding", () => {
     const controls: readonly Component[] = [
       testResistor("test_only_mode_link", 0, "codec_CODEC_MODE", "GND"),
       testResistor("test_only_demp_pullup", 4.7e3, "codec_CODEC_DEMP", "3V3_CODEC"),
-      // EXP_I2C_SCL is private to cut one on the carrier (carrier_EXP_I2C_SCL, ruling 12), so a codec-block
-      // part could reach it only through a port of that name: the net this control joins.
-      testResistor("test_only_scl_link", 0, "codec_CODEC_FMT", "EXP_I2C_SCL"),
+      // The carrier's real expansion bus: EXP_I2C_SCL is private to cut one since ruling 12, so include()
+      // names it carrier_EXP_I2C_SCL. include() does not restrict which parent net a port binds to, so a
+      // codec part (or a port bound to this name) can reach it; the check must see that net.
+      testResistor("test_only_scl_link", 0, "codec_CODEC_FMT", "carrier_EXP_I2C_SCL"),
     ]
     for (const extra of controls) {
-      const findings = checkDefaultPopulation(withComponents(CARRIER, [...CARRIER.components, extra]))
+      const findings = checkDefaultPopulation(withComponents(CARRIER, [...CARRIER.components, extra]), CARRIER_POPULATION_NETS)
       expect(findings).toEqual([expect.stringContaining(extra.id)])
     }
+  })
+  test("control: a control node pulled up to the carrier's VREF_A (carrier_VREF_A) is a finding", () => {
+    // The carrier has no control position, so this rule has nothing of its own to read; the control shows
+    // it reads the carrier's real VREF_A net when a node is there.
+    const button: Component = {
+      id: "test_only_button", kind: "switch", parameters: { positions: ["released", "pressed"], contacts: { released: [], pressed: [["1", "2"]] } },
+      part: TC_6610, pins: {}, units: [{ name: "MAIN", pins: { "1": n("TEST_ONLY_NODE"), "2": n("GND") } }], provenance: { source: "test-only control" },
+    }
+    const pullUp = testResistor("test_only_vref_pullup", 10e3, "carrier_VREF_A", "TEST_ONLY_NODE")
+    const findings = checkDefaultPopulation(withComponents(CARRIER, [...CARRIER.components, button, pullUp]), CARRIER_POPULATION_NETS)
+    expect(findings).toEqual([expect.stringContaining("test_only_vref_pullup")])
+  })
+  test("control: the pedal's net names, which the carrier does not hold since ruling 12, are refused by name", () => {
+    expect(() => checkDefaultPopulation(CARRIER, PEDAL_POPULATION_NETS)).toThrow(/EXP_I2C_SCL, EXP_I2C_SDA, VREF_A/)
   })
 
   /**
    * checkInterface reads only the sockets' pads, and since the loopback plan's controller ruling 12 it
-   * reads them on cut one (`cutOneBlock()`), the block that holds them, whose own nets carry the
-   * contract names: a contract net no other block binds is private to cut one and reads `carrier_<NET>`
-   * on the composed carrier. A swap behind the pads is invisible to it, so the SAI crossings - the four
-   * contract nets cut one shares, as ports - are read on the composed carrier, on the sai_iso side: each
-   * carries the sai_iso pin architecture.md:255-256 puts on it.
+   * reads them on cut one, the block that holds them, whose own nets carry the contract names: a
+   * contract net no other block binds is private to cut one and reads `carrier_<NET>` on the composed
+   * carrier. So the pad half reads cut one AS `network` HOLDS IT (`unprefixedBlock`: ids and private
+   * nets without the prefix, port nets by their port names), not a fresh `cutOneBlock()`. A swap behind
+   * the pads is invisible to it, so the SAI crossings - the four contract nets cut one shares, as ports -
+   * are read on the composed carrier, on the sai_iso side: each carries the sai_iso pin
+   * architecture.md:255-256 puts on it.
    */
+  function padMismatches(network: Network): string[] {
+    return [...checkInterface(withComponents(cutOneBlock(), unprefixedBlock(network, CUT_ONE_PREFIX)), "carrier", SOCKETS).mismatches]
+  }
   function interfaceMismatches(network: Network): string[] {
     const crossings: ReadonlyArray<readonly [string, string]> = [
       ["CODEC_DOUT", "sai_iso_r_iso_dout.b"], ["CODEC_LRCK", "sai_iso_r_iso_lrck.b"],
       ["CODEC_BCK", "sai_iso_r_iso_bck.b"], ["CODEC_DIN", "sai_iso_u_iso_c.2"],
     ]
     const sai = crossings.filter(([net, pin]) => !members(network, net).includes(pin)).map(([net, pin]) => `${net} does not carry ${pin}`)
-    return [...checkInterface(cutOneBlock(), "carrier", SOCKETS).mismatches, ...sai]
+    return [...padMismatches(network), ...sai]
   }
   test("the interface holds", () => {
     expect(interfaceMismatches(CARRIER)).toEqual([])
@@ -236,12 +257,22 @@ describe("the carrier as a whole", () => {
     const sai = new Set(CARRIER.blocks.find((b) => b.prefix === "sai_iso")?.componentIds ?? [])
     const swap = (net: string): string => (net === "CODEC_DIN" ? "CODEC_DOUT" : net === "CODEC_DOUT" ? "CODEC_DIN" : net)
     const swapped = withComponents(CARRIER, CARRIER.components.map((c) => (sai.has(c.id) ? renamed(c, swap) : c)))
-    // The pads are untouched (cut one's own check reports nothing); the sai_iso side reports both moved pins.
-    expect(checkInterface(cutOneBlock(), "carrier", SOCKETS).mismatches).toEqual([])
+    // The swap is behind the pads: the pad check, reading cut one as `swapped` holds it, reports nothing;
+    // the sai_iso side reports both moved pins.
+    expect(padMismatches(swapped)).toEqual([])
     expect(interfaceMismatches(swapped)).toEqual([
       "CODEC_DOUT does not carry sai_iso_r_iso_dout.b",
       "CODEC_DIN does not carry sai_iso_u_iso_c.2",
     ])
+  })
+
+  test("control: a pad moved in the composed carrier fails the pad half - it reads the network it is given", () => {
+    const pad = `${CUT_ONE_PREFIX}_j_mod_a`
+    const moved = withComponents(CARRIER, CARRIER.components.map((c) => (c.id === pad
+      ? { ...c, units: c.units.map((u) => ({ ...u, pins: { ...u.pins, "16": n("GND") } })) }
+      : c)))
+    expect(padMismatches(moved)).toEqual([expect.stringContaining("16")])
+    expect(interfaceMismatches(moved)).toEqual([expect.stringContaining("16")])
   })
 
   test("every block is included once, in CR-CARRIER-BLOCKS' order, and every component cites a source", () => {

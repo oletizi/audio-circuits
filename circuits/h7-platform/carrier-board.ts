@@ -28,6 +28,7 @@ import { PEDAL_PIN_NUMBERS } from "./pedal/build.ts"
 import { codecBlock } from "./pedal/codec.ts"
 import { codecSupBlock } from "./pedal/codec-sup.ts"
 import { saiIsoBlock } from "./pedal/sai-iso.ts"
+import type { PopulationNets } from "./pedal/population.ts"
 import { LOOPBACK_PREFIX, loopbackBlock } from "./carrier/loopback.ts"
 
 export { RAIL_LOADS } from "./rail-budget.ts"
@@ -114,6 +115,16 @@ BLOCKS.forEach(([prefix], i) => {
 })
 
 export const PAGE_GROUPS: Readonly<Record<string, string>> = Object.fromEntries(BLOCKS.map(([p, , caption]) => [p, caption]))
+
+/**
+ * The nets the pedal's default-population check inspects by name, as `h7Carrier()` names them (the
+ * loopback plan's controller ruling 13): the expansion I2C bus and VREF_A are cut one's private nets
+ * since its ruling 12, so `include()` prefixes them.
+ */
+export const CARRIER_POPULATION_NETS: PopulationNets = {
+  i2cBus: [`${CUT_ONE_PREFIX}_EXP_I2C_SCL`, `${CUT_ONE_PREFIX}_EXP_I2C_SDA`],
+  forbiddenPullUpRails: [`${CUT_ONE_PREFIX}_VREF_A`],
+}
 
 /** The carrier: every block included, each port bound to `parentNet(port)`. */
 export function h7Carrier(): Network {

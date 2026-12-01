@@ -183,6 +183,19 @@ describe("h7 bring-up carrier", () => {
     expect(report.mismatches).toEqual([])
   })
 
+  test("control: one socket pad moved on cut one is a contract mismatch", () => {
+    const block = cutOneBlock()
+    const moved: Network = {
+      ...block,
+      components: block.components.map((c) => (c.id === "j_mod_a"
+        ? { ...c, units: c.units.map((u) => ({ ...u, pins: { ...u.pins, "16": { kind: "net", net: "GND" } } })) }
+        : c)),
+    }
+    const { mismatches } = checkInterface(moved, "carrier", { J_MOD_A: "j_mod_a", J_MOD_B: "j_mod_b" })
+    expect(mismatches).toHaveLength(1)
+    expect(mismatches[0]).toContain("RESERVED_16")
+  })
+
   test("every part names a symbol that exists in the installed KiCad libraries", () => {
     for (const c of h7Carrier().components) {
       const symbol = c.part?.symbol
@@ -254,6 +267,18 @@ describe("h7 bring-up carrier", () => {
         c.id === id("r_dummy_vref_a") && c.kind === "resistor" ? { ...c, parameters: { ohms: 714 } } : c),
     }
     expect(railDraw(halved, "VREF_A", s)).toBeLessThan(railDraw(network, "VREF_A", s) * 0.6)
+  })
+
+  test("a rail with nothing on its net refuses rather than summing to 0", () => {
+    // VREF_A is carrier_VREF_A since ruling 12 (RAIL_NETS); remove every part on it and the sum would be 0 A.
+    const network = h7Carrier()
+    const bare: Network = {
+      ...network,
+      components: network.components.filter((c) => ![c.pins, ...c.units.map((u) => u.pins)]
+        .some((pins) => Object.values(pins).some((conn) => conn.kind === "net" && conn.net === id("VREF_A")))),
+    }
+    expect(() => railDraw(bare, "VREF_A", { dummy3v3d: false, dummyVrefA: false, usbEnabled: false }))
+      .toThrow(/no component of the network is on carrier_VREF_A/)
   })
 
   test("a rail load with no stated current refuses", () => {

@@ -30,6 +30,16 @@
  *
  * Its limit: it knows the not-fitted positions the sources name. A not-fitted part a later source adds
  * needs its own rule here, with a control.
+ *
+ * THE NETS IT INSPECTS ARE THE CALLER'S, a required argument with no default (`PopulationNets`; the h7
+ * carrier loopback plan's controller ruling 13, the owner may override). The expansion bus and the
+ * forbidden pull-up rail are named differently on different boards: the pedal's are `EXP_I2C_SCL`,
+ * `EXP_I2C_SDA` and `VREF_A` (`PEDAL_POPULATION_NETS`), while on the h7 carrier, whose cut-one block
+ * keeps them private (its ruling 12), they are `carrier_EXP_I2C_SCL`, `carrier_EXP_I2C_SDA` and
+ * `carrier_VREF_A`. A literal name here read nothing on the carrier and passed. So a net the caller
+ * names must be on the network, or the check throws naming it: a rule reading an absent net is a check
+ * that cannot fail. A caller checking one block alone names only the nets that block holds, and says
+ * why where it names none.
  */
 import { blockOf } from "../../../lib/model/include.ts"
 import type { Component, Connection, Network } from "../../../lib/model/index.ts"
@@ -38,9 +48,30 @@ import { NOT_FITTED_PARTS, VARIANT_POSITIONS, type VariantPosition } from "../pe
 import { PCM3060_VALUES } from "../pedal-rulings.ts"
 import { CONTROL_BLOCK_POSITIONS } from "./controls.ts"
 
-const I2C_NETS = ["EXP_I2C_SCL", "EXP_I2C_SDA"]
 const BUTTON_PULLUP_RAIL = "3V3_D"
-const FORBIDDEN_PULLUP_RAIL = "VREF_A"
+
+/** The nets the check inspects by name, on the network it is given (see the module doc). */
+export interface PopulationNets {
+  /** The expansion I2C bus: CODEC-10's not-fitted links would join codec pin 1 or 2 to one of these. */
+  readonly i2cBus: readonly string[]
+  /** The rails no control node may be pulled up to: architecture.md:230, "never to VREF_A". */
+  readonly forbiddenPullUpRails: readonly string[]
+}
+
+/** The pedal's own names for them, on `h7Pedal()`. */
+export const PEDAL_POPULATION_NETS: PopulationNets = { i2cBus: ["EXP_I2C_SCL", "EXP_I2C_SDA"], forbiddenPullUpRails: ["VREF_A"] }
+
+function requireNets(n: Network, nets: PopulationNets): void {
+  const present = new Set(n.components.flatMap((c) => pinNets(c).map((p) => p.net)))
+  const absent = [...nets.i2cBus, ...nets.forbiddenPullUpRails].filter((net) => !present.has(net))
+  if (absent.length > 0) {
+    throw new Error(
+      `the population check was told to inspect net(s) ${absent.join(", ")}, which no pin of this network is on. ` +
+        "A rule reading an absent net finds nothing and would pass; name the nets this network actually holds " +
+        "(PopulationNets, the h7 carrier loopback plan's ruling 13).",
+    )
+  }
+}
 
 interface PinOnNet {
   readonly component: Component
@@ -90,7 +121,7 @@ function codecPin(codec: Component, pin: string): string | undefined {
   return pinNets(codec).find((p) => p.pin === pin)?.net
 }
 
-function codecFindings(n: Network): string[] {
+function codecFindings(n: Network, i2cBus: readonly string[]): string[] {
   const codecs = n.components.filter((c) => c.part?.mpn === PCM3060.mpn)
   if (codecs.length > 1) return [`${codecs.length} PCM3060 parts (${codecs.map((c) => c.id).join(", ")}); the pedal has one (schematic-checklist.md:87)`]
   const codec = codecs[0]
@@ -149,9 +180,9 @@ function codecFindings(n: Network): string[] {
   // No join from pin 1 or pin 2 to the expansion bus.
   const strapped: ReadonlyArray<readonly [string, string]> = [["1", fmt], ["2", demp]]
   for (const [pin, net] of strapped) {
-    if (I2C_NETS.includes(net)) findings.push(`${codec.id} pin ${pin} is on ${net} itself; CODEC-10's links are not fitted (schematic-checklist.md:105)`)
+    if (i2cBus.includes(net)) findings.push(`${codec.id} pin ${pin} is on ${net} itself; CODEC-10's links are not fitted (schematic-checklist.md:105)`)
     for (const m of members(n, net).filter((x) => x.component !== codec)) {
-      const joined = otherNets(m.component, net).filter((x) => I2C_NETS.includes(x))
+      const joined = otherNets(m.component, net).filter((x) => i2cBus.includes(x))
       if (joined.length > 0) {
         findings.push(
           `${m.component.id} joins ${codec.id} pin ${pin} (net ${net}) to ${joined.join(", ")}; CODEC-10's links are not fitted ` +
@@ -206,7 +237,7 @@ function bothFitsFindings(n: Network, variants: readonly VariantPosition[]): str
   return findings
 }
 
-function vrefPullUpFindings(n: Network): string[] {
+function vrefPullUpFindings(n: Network, forbidden: readonly string[]): string[] {
   const nodes = new Set<string>()
   for (const c of n.components) {
     if (c.kind === "potentiometer") {
@@ -216,11 +247,11 @@ function vrefPullUpFindings(n: Network): string[] {
     if (c.kind === "switch") for (const p of pinNets(c)) nodes.add(p.net)
   }
   const findings: string[] = []
-  for (const node of [...nodes].filter((x) => x !== FORBIDDEN_PULLUP_RAIL)) {
+  for (const node of [...nodes].filter((x) => !forbidden.includes(x))) {
     for (const m of members(n, node).filter((x) => ohms(x.component) !== undefined)) {
-      if (otherNets(m.component, node).includes(FORBIDDEN_PULLUP_RAIL)) {
+      for (const rail of otherNets(m.component, node).filter((x) => forbidden.includes(x))) {
         findings.push(
-          `${m.component.id} pulls the control node ${node} up to ${FORBIDDEN_PULLUP_RAIL}; a button fit pulls up to 3V3_D, ` +
+          `${m.component.id} pulls the control node ${node} up to ${rail}; a button fit pulls up to 3V3_D, ` +
             "never to VREF_A (architecture.md:230)",
         )
       }
@@ -230,14 +261,19 @@ function vrefPullUpFindings(n: Network): string[] {
 }
 
 /**
- * Every finding, with `variants` as the variant-position exemption. `checkDefaultPopulation` passes
- * exactly VARIANT_POSITIONS (whose pot-fit and button-fit ids are VARIANT_PART_IDS).
+ * Every finding, with `variants` as the variant-position exemption and `nets` the nets inspected by
+ * name. `checkDefaultPopulation` passes exactly VARIANT_POSITIONS (whose pot-fit and button-fit ids are
+ * VARIANT_PART_IDS). Throws when a net in `nets` is on no pin of `n`.
  */
-export function populationFindings(n: Network, variants: readonly VariantPosition[]): string[] {
-  return [...codecFindings(n), ...notFittedIdFindings(n), ...bothFitsFindings(n, variants), ...vrefPullUpFindings(n)]
+export function populationFindings(n: Network, variants: readonly VariantPosition[], nets: PopulationNets): string[] {
+  requireNets(n, nets)
+  return [
+    ...codecFindings(n, nets.i2cBus), ...notFittedIdFindings(n), ...bothFitsFindings(n, variants),
+    ...vrefPullUpFindings(n, nets.forbiddenPullUpRails),
+  ]
 }
 
-/** The default-population check: no findings is a pass. */
-export function checkDefaultPopulation(n: Network): string[] {
-  return populationFindings(n, VARIANT_POSITIONS)
+/** The default-population check, inspecting `nets` by name: no findings is a pass. */
+export function checkDefaultPopulation(n: Network, nets: PopulationNets): string[] {
+  return populationFindings(n, VARIANT_POSITIONS, nets)
 }
