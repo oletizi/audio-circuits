@@ -111,13 +111,16 @@ export const UNUSED_DAC_LEG = {
 } satisfies RuledConstant
 
 /**
- * CR-CARRIER-CODEC-SUPPLY: the pedal's TPS7A4901 circuit (power.md:474) from VIN_MOD, after F1, straight
- * onto 5V_A_CODEC with no R_5VA. `load` is what the LDO draws through F1; `f1` sets it beside the
- * module's documented peaks against CR-CARRIER-VIN's 0.75 A hold.
+ * CR-CARRIER-CODEC-SUPPLY: the pedal's TPS7A4901 circuit (power.md:474) from VIN_IN, ahead of F1 (so the
+ * bench supply's limit covers it and F1 carries the module alone), straight onto 5V_A_CODEC with no
+ * R_5VA. `load` is what the LDO draws from the bench supply beside F1; `f1` is the module alone against
+ * CR-CARRIER-VIN's 0.75 A hold.
  */
 export const CARRIER_CODEC_SUPPLY = {
   ruling: "CR-CARRIER-CODEC-SUPPLY",
-  inputNet: "VIN_MOD",
+  inputNet: "VIN_IN",
+  /** The fuse's other side: the codec branch does not pass through F1. */
+  notThrough: "f_vin",
   outputNet: "5V_A_CODEC",
   testPadNet: "5V_A_CODEC",
   r5va: "not carried",
@@ -126,6 +129,7 @@ export const CARRIER_CODEC_SUPPLY = {
     dropout: { maxV: 0.6, cite: `${SBVS121E} p. 6, 6.5 Electrical Characteristics, VDO (VIN = 95 % VOUT(nom), IOUT = 150 mA: 600 mV maximum, the only maximum given); ${TPS7A49_URL}` },
     accuracyCondition: { aboveVoutV: 1, cite: `${SBVS121E} p. 6, 6.5 Electrical Characteristics, VOUT overall accuracy (VOUT(nom) + 1 V <= VIN <= 35 V); ${TPS7A49_URL}` },
     groundCurrent: { typicalMa: 0.8, cite: `${SBVS121E} p. 6, 6.5 Electrical Characteristics, IGND (IOUT = 100 mA: 800 uA, typical only); ${TPS7A49_URL}` },
+    currentLimit: { minMa: 220, cite: `${SBVS121E} p. 6, 6.5 Electrical Characteristics, ILIM (VOUT = 90 % VOUT(nom): 220 mA minimum); ${TPS7A49_URL}` },
     inputAbsoluteMaximum: { v: 36, cite: `${SBVS121E} p. 5, 6.1 Absolute Maximum Ratings, IN pin to GND pin (36 V); ${TPS7A49_URL}` },
   },
   minVinForRegulationV: 5.624,
@@ -138,9 +142,14 @@ export const CARRIER_CODEC_SUPPLY = {
     { item: "DAC drive into both attenuators at full scale, peak, series resistor at low tolerance", ma: 0.4, source: "CR-CARRIER-LOOPBACK-ATTENUATOR" },
     { item: "LDO ground current, an allowance from the typical figure", ma: 0.8, source: "SBVS121E p. 6 IGND; power.md:477" },
   ],
-  addedToF1Ma: 56.98,
-  f1: { holdMa: 750, atContractPeakMa: 730.98, atBrownOutPeakMa: 785.98 },
+  /** Drawn from the bench supply beside F1, not through it. */
+  besideF1Ma: 56.98,
+  /** F1 carries the module alone; the brown-out figure through F1, as first ruled, is kept for the record. */
+  f1: { holdMa: 750, moduleContractPeakMa: 674, moduleBrownOutPeakMa: 729, brownOutIfThroughF1Ma: 785.98 },
+  /** The LDO's own output current limit, minimum: what bounds a fault on its output side. */
+  ldoCurrentLimitMinMa: 220,
   sources: [
+    "docs/h7-platform/architecture.md:356",
     "docs/h7-platform/power.md:474", "docs/h7-platform/power.md:476", "docs/h7-platform/power.md:477",
     "docs/h7-platform/power.md:236", "docs/h7-platform/power.md:237", "docs/h7-platform/power.md:240",
     "docs/h7-platform/power.md:246", "docs/h7-platform/power.md:489", "docs/h7-platform/analog.md:426",

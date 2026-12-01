@@ -8,7 +8,7 @@
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { DESIGNATORS as CARRIER_CUT_ONE_DESIGNATORS } from "../../circuits/h7-platform/carrier-board.ts"
+import { DESIGNATORS as CARRIER_CUT_ONE_DESIGNATORS, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
 import {
   CARRIER_BLOCKS, CARRIER_CODEC_SUPPLY, CARRIER_DESIGNATORS, CARRIER_PF_TRIP_NET, LOOPBACK_ATTENUATOR,
   LOOPBACK_FORM, UNUSED_DAC_LEG,
@@ -196,8 +196,15 @@ describe("CR-CARRIER-UNUSED-DAC-LEG", () => {
 
 describe("CR-CARRIER-CODEC-SUPPLY, recomputed", () => {
   const s = CARRIER_CODEC_SUPPLY
-  test("VIN_MOD in, 5V_A_CODEC out, no R_5VA", () => {
-    expect(s.inputNet).toBe("VIN_MOD")
+  test("VIN_IN in, ahead of F1; 5V_A_CODEC out, no R_5VA", () => {
+    expect(s.inputNet).toBe("VIN_IN")
+    const fuse = h7Carrier().components.find((c) => c.id === s.notThrough)
+    if (fuse === undefined) throw new Error(`cut one has no "${s.notThrough}"`)
+    const unit = fuse.units[0]
+    if (unit === undefined) throw new Error(`"${s.notThrough}" has no unit`)
+    const fuseNets = Object.values(unit.pins).map((c) => ("net" in c ? c.net : `not a net: ${c.kind}`))
+    expect(fuseNets).toEqual(["VIN_IN", "VIN_MOD"])
+    expect(cited("docs/h7-platform/architecture.md:356")).toContain("the supply, not the board, sets the limit")
     expect(s.outputNet).toBe("5V_A_CODEC")
     expect(s.r5va).toBe("not carried")
     expect(cited("docs/h7-platform/power.md:474")).toContain("5.024 V")
@@ -209,13 +216,16 @@ describe("CR-CARRIER-CODEC-SUPPLY, recomputed", () => {
     expect(s.minVinForSpecifiedAccuracyV).toBeLessThan(7.93)
   })
 
-  test("the load the LDO adds to F1 is the sum of its parts", () => {
+  test("the LDO's draw beside F1 is the sum of its parts; F1 carries the module alone, under its hold", () => {
     const sum = s.load.reduce((total, item) => total + item.ma, 0)
-    expect(close(sum, s.addedToF1Ma, 0.005)).toBe(true)
-    expect(close(s.f1.atContractPeakMa, 674 + s.addedToF1Ma, 0.01)).toBe(true)
-    expect(close(s.f1.atBrownOutPeakMa, 729 + s.addedToF1Ma, 0.01)).toBe(true)
-    expect(s.f1.atContractPeakMa).toBeLessThan(s.f1.holdMa)
-    expect(s.f1.atBrownOutPeakMa).toBeGreaterThan(s.f1.holdMa)
+    expect(close(sum, s.besideF1Ma, 0.005)).toBe(true)
+    expect(cited("docs/h7-platform/power.md:240")).toContain("674 mA")
+    expect(cited("docs/h7-platform/power.md:246")).toContain("729 mA")
+    expect(s.f1.moduleContractPeakMa).toBeLessThan(s.f1.holdMa)
+    expect(s.f1.moduleBrownOutPeakMa).toBeLessThan(s.f1.holdMa)
+    expect(close(s.f1.brownOutIfThroughF1Ma, s.f1.moduleBrownOutPeakMa + s.besideF1Ma, 0.01)).toBe(true)
+    expect(s.f1.brownOutIfThroughF1Ma).toBeGreaterThan(s.f1.holdMa)
+    expect(s.ldoCurrentLimitMinMa).toBe(s.datasheet.currentLimit.minMa)
   })
 })
 
