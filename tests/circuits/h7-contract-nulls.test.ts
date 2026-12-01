@@ -40,22 +40,65 @@ describe("the contract's nulls (CONTRACT-FREEZE blocker 10)", () => {
     expect(all.every((n) => n.basis.length > 0)).toBe(true)
   })
 
-  test("the nulls no line establishes as structural are exactly these", () => {
-    const open = classifyContractNulls(TEXT)
-      .filter((n) => n.status === "open")
+  const withStatus = (s: string): string[] =>
+    classifyContractNulls(TEXT)
+      .filter((n) => n.status === s)
       .map((n) => `${n.pin}.${n.key}`)
-    expect(open).toEqual([
+
+  test("the nulls no line establishes as structural (missing) are exactly these", () => {
+    expect(withStatus("missing")).toEqual([
       "20.maxSourceCurrent",
       "20.maxSinkCurrent",
+      "20.seedMcuPin",
+      "20.moduleMcuPin",
+      "20.function",
+      "20.resetState",
       "21.maxSourceCurrent",
+      "21.seedMcuPin",
+      "21.moduleMcuPin",
+      "21.function",
+      "21.resetState",
       "38.maxSourceCurrent",
       "39.maxSinkCurrent",
       "40.maxSourceCurrent",
       "40.maxSinkCurrent",
+      "40.seedMcuPin",
+      "40.moduleMcuPin",
+      "40.function",
+      "40.resetState",
     ])
   })
 
-  test("the contract lines the open entries cite hold the rail limits they name", () => {
+  // Derived nulls rest on a step this classifier's author chose. They are not a closure:
+  // each stands only once a reviewer who did not class it accepts it (controller ruling 15).
+  // Pinned so that any reclass shows up as a change to this list.
+  test("the nulls classed derived, awaiting an independent reviewer's acceptance, are exactly these", () => {
+    expect(withStatus("derived")).toEqual([
+      "16.maxSourceCurrent",
+      "16.maxSinkCurrent",
+      "16.resetState",
+      "17.maxSourceCurrent",
+      "17.maxSinkCurrent",
+      "17.resetState",
+      "18.maxSourceCurrent",
+      "18.maxSinkCurrent",
+      "18.resetState",
+      "19.maxSourceCurrent",
+      "19.maxSinkCurrent",
+      "19.resetState",
+      "21.maxSinkCurrent",
+      "38.maxSinkCurrent",
+      "38.moduleMcuPin",
+      "38.function",
+      "38.resetState",
+      "39.maxSourceCurrent",
+      "39.moduleMcuPin",
+      "39.function",
+      "39.resetState",
+    ])
+  })
+
+  test("the contract lines the missing entries cite hold the rail limits they name", () => {
     const at = (line: number): string => LINES[line - 1] ?? ""
     expect(at(144)).toContain('"maxSteadyCurrentMa"')
     expect(at(150)).toContain('"maxPeakCurrentMa"')

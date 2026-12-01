@@ -4,8 +4,10 @@
  *
  * - `stated`: a schema or document line says the field has no value in this case.
  * - `derived`: no line says so outright; it follows, by the step named in `basis`,
- *   from the cited lines.
- * - `open`: no line read establishes the null as structural. Each says why, and
+ *   from the cited lines. The step is this classifier's author's, so a derived null
+ *   is NOT a closure: it stands only once a reviewer who did not class it accepts it
+ *   (controller ruling 15, h7 carrier loopback plan Task 6, fix round 1).
+ * - `missing`: no line read establishes the null as structural. Each says why, and
  *   whether the value exists elsewhere in the contract.
  *
  * Citations. SPLIT = the split spec at the commit the port pins,
@@ -19,7 +21,7 @@
 import { readFileSync } from "node:fs"
 import { CONTRACT_PATH, enumerateContractNulls, type ContractNull } from "./contract-nulls.ts"
 
-export type NullStatus = "stated" | "derived" | "open"
+export type NullStatus = "stated" | "derived" | "missing"
 
 export interface ClassifiedNull extends ContractNull {
   readonly status: NullStatus
@@ -32,7 +34,13 @@ interface PinFacts {
   readonly failsafeRequired: boolean
 }
 
-const PORTLESS = new Set(["power", "ground", "reference", "reservedCompatibility"])
+/**
+ * Categories a cited line places outside the MCU ports: SPLIT line 475 ("null for
+ * power and NC pins") and line 764 (reservedCompatibility). Ground and reference are
+ * not in it: ARCH line 191 lists "power, reference and ground" as three things, so
+ * 475's "power" is not read to cover them (fix round 1, ruling 15).
+ */
+const PORTLESS = new Set(["power", "reservedCompatibility"])
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v)
@@ -53,7 +61,7 @@ function pinFacts(contract: unknown): Map<number, PinFacts> {
 }
 
 const NO_PORT =
-  "the pin has no MCU port: SPLIT line 475 (seedMcuPin \"null for power and NC pins\") and line 764 (a reservedCompatibility pin may have no port); ARCH line 191 counts pins 20, 21, 38, 39, 40 as \"power, reference and ground\", outside the 31 signal-capable pins"
+  "the pin has no MCU port: SPLIT line 475 (seedMcuPin \"null for power and NC pins\") and line 764 (a reservedCompatibility pin may have no port); the step from the Seed's port to the module's is this classifier's"
 
 function classify(n: ContractNull, f: PinFacts): { status: NullStatus; basis: string } {
   const reserved = f.category === "reservedCompatibility"
@@ -69,7 +77,6 @@ function classify(n: ContractNull, f: PinFacts): { status: NullStatus; basis: st
       break
     case "seedMcuPin":
       if (reserved || f.category === "power") return { status: "stated", basis: "SPLIT line 475: \"null for power and NC pins\"; line 764 for reservedCompatibility" }
-      if (PORTLESS.has(f.category)) return { status: "derived", basis: `SPLIT line 475 says \"power and NC pins\"; ARCH line 191 groups this ${f.category} pin with the power pins as not signal-capable, so "power" is read to include it` }
       break
     case "moduleMcuPin":
       if (reserved) return { status: "stated", basis: "SPLIT line 764: a reservedCompatibility pin may have no port" }
@@ -89,7 +96,10 @@ function classify(n: ContractNull, f: PinFacts): { status: NullStatus; basis: st
     case "maxSinkCurrent":
       return classifyCurrent(n.key, f)
   }
-  return { status: "open", basis: `no line read establishes ${n.key} null on a ${f.category} pin` }
+  if (f.category === "ground" || f.category === "reference") {
+    return { status: "missing", basis: `SPLIT line 475 makes port fields null for "power and NC pins"; ARCH line 191 lists ground and reference apart from power, so no line read makes ${n.key} null on this ${f.category} pin` }
+  }
+  return { status: "missing", basis: `no line read establishes ${n.key} null on a ${f.category} pin` }
 }
 
 function classifyCurrent(key: string, f: PinFacts): { status: NullStatus; basis: string } {
@@ -100,19 +110,19 @@ function classifyCurrent(key: string, f: PinFacts): { status: NullStatus; basis:
   if (f.pin === 21) {
     return sink
       ? { status: "derived", basis: "ARCH line 289: nothing on the pedal sources current into VREF_A, so the module pin sinks none" }
-      : { status: "open", basis: "SPLIT line 472 names this pin's value as a per-pin example (\"pin 21: 10 mA continuous, 15 mA transient\"); CONTRACT carries it on rails[VREF_A].limits (maxContinuousMa line 312, maxTransientMa line 318), not on the pin. Whether the rail entry satisfies the per-pin field is not decided" }
+      : { status: "missing", basis: "SPLIT line 472 names this pin's value as a per-pin example (\"pin 21: 10 mA continuous, 15 mA transient\"); CONTRACT carries it on rails[VREF_A].limits (maxContinuousMa line 312, maxTransientMa line 318), not on the pin. Whether the rail entry satisfies the per-pin field is not decided" }
   }
   if (f.pin === 38) {
     return sink
       ? { status: "derived", basis: "ARCH line 290: nothing on the pedal sources current into 3V3_D, so the module pin sinks none" }
-      : { status: "open", basis: "SPLIT line 472 names this pin's value as a per-pin example (\"pin 38: 25 mA\"); CONTRACT carries it on rails[3V3_D].limits.maxContinuousMa (line 246), not on the pin. Whether the rail entry satisfies the per-pin field is not decided" }
+      : { status: "missing", basis: "SPLIT line 472 names this pin's value as a per-pin example (\"pin 38: 25 mA\"); CONTRACT carries it on rails[3V3_D].limits.maxContinuousMa (line 246), not on the pin. Whether the rail entry satisfies the per-pin field is not decided" }
   }
   if (f.pin === 39) {
     return sink
-      ? { status: "open", basis: "SPLIT line 472 \"Where relevant\" does not say whether VIN_MOD's draw is relevant on the pin; CONTRACT carries it on rails[VIN_MOD].limits (maxSteadyCurrentMa line 144, maxPeakCurrentMa line 150). Not decided" }
+      ? { status: "missing", basis: "SPLIT line 472 \"Where relevant\" does not say whether VIN_MOD's draw is relevant on the pin; CONTRACT carries it on rails[VIN_MOD].limits (maxSteadyCurrentMa line 144, maxPeakCurrentMa line 150). Not decided" }
       : { status: "derived", basis: "ARCH line 291: VIN_MOD is never back-fed from the module, so the module pin sources none" }
   }
-  return { status: "open", basis: `no line read says whether a source or sink limit is relevant on a ${f.category} pin (SPLIT line 472 \"Where relevant\" only)` }
+  return { status: "missing", basis: `no line read says whether a source or sink limit is relevant on a ${f.category} pin (SPLIT line 472 \"Where relevant\" only)` }
 }
 
 /** Every null in the contract, classified. Throws on a null outside `pins`, which no rule here covers. */
@@ -132,5 +142,5 @@ if (import.meta.main) {
   const all = classifyContractNulls(readFileSync(CONTRACT_PATH, "utf8"))
   for (const n of all) console.log(`${n.line}\tpin ${n.pin}\t${n.key}\t${n.status}\t${n.basis}`)
   const by = (s: NullStatus): number => all.filter((n) => n.status === s).length
-  console.log(`${all.length} nulls: ${by("stated")} stated, ${by("derived")} derived, ${by("open")} open`)
+  console.log(`${all.length} nulls: ${by("stated")} stated, ${by("derived")} derived, ${by("missing")} missing`)
 }
