@@ -1,5 +1,6 @@
 #!/bin/sh
 # Render one sheet of a board (first copied from the h7-carrier's repair/render.sh for the h7-module;
+# that copy was deleted at the h7 carrier loopback plan's Task 5, and is in git at 2edf28c8;
 # moved here from drafted/h7-platform/h7-module/repair/tools/ by the H7 pedal plan's Task 4; it needs
 # no board argument) to PDF, SVG and a 150 dpi PNG in <out-dir>. Both sides of a
 # before/after comparison are rendered from a copy under the same file name in sibling

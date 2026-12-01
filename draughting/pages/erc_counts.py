@@ -2,7 +2,8 @@
 
 EXIT STATUS: ALWAYS 0 when the report can be read. This copy NEVER FAILS on a violation, and that
 is the one way it differs from the h7-carrier's `../../../h7-carrier/repair/erc_counts.py`, which
-fails on any error since issue 32. Why: verify.sh runs it on the block sheet ALONE, and a block
+fails on any error since issue 32 (that copy was deleted at the h7 carrier loopback plan's Task 5;
+it is in git at 2edf28c8). Why: verify.sh runs it on the block sheet ALONE, and a block
 sheet alone carries `pin_not_connected` errors on its hierarchical labels ("cannot be connected to
 non-existent parent sheet"), which no repair of the block can remove. Not one per label in every
 case: the h7-module's final review counted 31 such errors on its sdram page's 41 labels. The ERC verdict

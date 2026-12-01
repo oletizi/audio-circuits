@@ -1101,7 +1101,9 @@ stay two nets.
 
 **What a block page shares with a one-page board** is everything after the intent: the same
 draft, re-paper, render and measurement sequence (`tools/draught/draw-sheet.ts`, moved out of
-`tools/cli/draw.ts` unchanged - the h7-carrier still drafts to its recorded sha256), the same
+`tools/cli/draw.ts` unchanged - `tests/draught/draw-pages.test.ts` holds a one-page draft, the
+transistor-preamp staged board's since the h7 carrier became block-composed, to its measured
+sha256), the same
 repair loop and repair classes, the same project symbol libraries (C4), US Letter, and the same
 rule that no measurement withholds a page. **What is new** is the per-block intent, the
 per-block partition check, the two op-lists above, the root sheet, and the project-level check.

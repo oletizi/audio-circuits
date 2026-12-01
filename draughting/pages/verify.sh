@@ -5,7 +5,8 @@
 # pins, port-labels.ts), the PWR_FLAG homes (flag-check.ts), ERC alone and under a one-block root
 # (erc-one-block-root.sh, with the declared allowances of the board's erc-allowances.ts, whose excused
 # violations the closing lines name), the draughting/measure suite (selftest first), paper fit, and
-# the counts table. First written for the h7-module (copied from the h7-carrier's repair/verify.sh);
+# the counts table. First written for the h7-module (copied from the h7-carrier's repair/verify.sh,
+# deleted at the h7 carrier loopback plan's Task 5 and in git at 2edf28c8);
 # moved here from drafted/h7-platform/h7-module/repair/tools/ by the H7 pedal plan's Task 4, with
 # the board named by its first argument.
 #
