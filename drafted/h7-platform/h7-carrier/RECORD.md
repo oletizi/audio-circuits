@@ -38,6 +38,9 @@ file), not to the carrier page drawn from it, whose bytes differ.
 | --- | --- | --- |
 | `carrier.kicad_sch` | block carrier | `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` |
 | `codec_5v.kicad_sch` | block codec_5v | `ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642` |
+| `codec_sup.kicad_sch` | block codec_sup | `9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147` |
+| `codec.kicad_sch` | block codec | `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588` |
+| `sai_iso.kicad_sch` | block sai_iso | `ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8` |
 
 The flat page, `h7-carrier.generated-do-not-edit.kicad_sch` (sha256
 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`), is still on disk and still the
@@ -51,6 +54,9 @@ committed bytes, with the pinned kicad-cli (10.0.5).
 | --- | --- | --- |
 | carrier | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `carrier.svg` |
 | codec_5v | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `codec_5v.svg` |
+| codec_sup | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `codec_sup.svg` |
+| codec | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `codec.svg` |
+| sai_iso | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `sai_iso.svg` |
 
 ## The drafts
 
@@ -80,7 +86,7 @@ runs. No ADVISORY section printed.
 `repair/tools/`, each file's header says why each entry is there and what measured it:
 
 - `pwr-flag-homes.ts`: GND and 3V3_D on the root (the carrier page); VIN_IN on the root (the codec_5v page).
-- `cross-page-drivers.ts`: none from the carrier page.
+- `cross-page-drivers.ts`: none from the carrier and codec_5v pages; 5V_A_CODEC and PF_TRIP (codec_sup), 3V3_CODEC, CODEC_RST_N, XO_OUT, DIN_CODEC, VINL and VINR (codec).
 - `erc-allowances.ts`: empty.
 
 ## carrier: cut one, the sockets, breakouts, VIN entry, USB, dummy loads and test points (Task 5)
@@ -359,6 +365,183 @@ embedded in the sheet.
   GND row.
 - U12's NC (3) and DNC (7) carry no-connects. TP9's and TP10's Values (`TestPoint`) show, as TP5's
   does on the pedal's ldo_vmid page.
+
+## codec_sup: the codec domain's supply, oscillator and local reset, the pedal's page (Task 5)
+
+**Status: UNREVIEWED** on this board. sha256 `9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147`. Render: `codec_sup.svg` beside it. The
+pedal's verdict on the same bytes (2026-11-13, *"approved"*, `docs/schematic/verdicts.md`) is bound to
+the pedal's page; a verdict binds to a page on its own board, so this one is sent for its own.
+
+**Copied byte for byte from `../h7-pedal/codec_sup.kicad_sch`**, with its render: the carrier's
+`DrawingPage` for the block equals the pedal's (the intent and all 6 ports, parent nets
+included, compared as JSON on 2026-11-30), the carrier's generated intent is byte-identical to the
+pedal's committed one, and its draft to the pedal's recorded draft. No op-list is duplicated: how the
+page was made is the pedal's record (`../h7-pedal/repair/codec_sup/`); `repair/codec_sup/README.md`
+says so, and `repair/replay.sh` (`copy_pedal_page`) re-checks the equality on every run before it
+copies. 11 parts, the pedal's designators (CR-CARRIER-DESIGNATORS). The block, its parts,
+its rulings and what the page shows are in the pedal's section, *codec_sup: the codec domain's supply, oscillator and local reset (Task 9c)*
+(`../h7-pedal/RECORD.md`), and hold here for the same bytes.
+
+### The rulings this page rests on
+
+- Every ruling the pedal's section lists for this page: [CR-PEDAL-BLOCKS](../../../docs/h7-platform/decisions.md#cr-pedal-blocks), [R-29](../../../docs/h7-platform/decisions.md#r-29), [R-30](../../../docs/h7-platform/decisions.md#r-30), [R-53](../../../docs/h7-platform/decisions.md#r-53), [R-31](../../../docs/h7-platform/decisions.md#r-31), [R-40](../../../docs/h7-platform/decisions.md#r-40), [R-37](../../../docs/h7-platform/decisions.md#r-37), [D20](../../../docs/h7-platform/decisions.md#d20), [D21](../../../docs/h7-platform/decisions.md#d21), [D22](../../../docs/h7-platform/decisions.md#d22), [CR-PEDAL-DIGITAL-READINGS](../../../docs/h7-platform/decisions.md#cr-pedal-digital-readings), [CR-PEDAL-POPULATION](../../../docs/h7-platform/decisions.md#cr-pedal-population), [CR-PEDAL-SYMBOL-TPS7A2433](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-tps7a2433), [CR-PEDAL-SYMBOL-SG-210STF](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-sg-210stf), [CR-PEDAL-SYMBOL-TLV803EA29](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-tlv803ea29), [CR-PEDAL-SYMBOL-AO3400A](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-ao3400a), [CR-PEDAL-SYMBOL-AO3400A-AMENDED](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-ao3400a-amended), [CR-PEDAL-SYMBOL-DIODES](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-diodes), [CR-PEDAL-KINDS](../../../docs/h7-platform/decisions.md#cr-pedal-kinds), [CR-PEDAL-PIN-MATCH](../../../docs/h7-platform/decisions.md#cr-pedal-pin-match).
+- [CR-CARRIER-PF-TRIP](../../../docs/h7-platform/decisions.md#cr-carrier-pf-trip), [CR-CARRIER-CODEC-SUPPLY](../../../docs/h7-platform/decisions.md#cr-carrier-codec-supply). PF_TRIP binds to the carrier's own net, held low by R43 on the codec_5v page (CR-CARRIER-PF-TRIP, as amended); 5V_A_CODEC comes from U12 on the codec_5v page (CR-CARRIER-CODEC-SUPPLY), where the pedal fed it through R21.
+- [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks), [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators): the block is included from the pedal, unchanged, as the
+  page after `codec_5v`'s in the ruled order, keeping the pedal's designators.
+- [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails), [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags), [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers), [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers), [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check), with the carrier's tables (below).
+
+### The tables after this page
+
+`cross-page-drivers.ts` gained **5V_A_CODEC** (U12 pin 1 OUT, codec_5v, `power_out`, so a PWR_FLAG stand-in) and **PF_TRIP** (R43 pin 1, codec_5v, passive, a TestPoint stand-in; it certifies connectivity, not drive). The page alone under the board's tables before them: `/codec_sup/` 2 errors, `power_pin_not_driven` on U6's IN (pin 1) and `pin_not_driven` on Q5's gate (pin 1); with them, 0.
+
+### Measurements (the page is not repaired, so there is one column)
+
+`verify.sh drafted/h7-platform/h7-carrier codec_sup codec_sup.kicad_sch`, with the tables as this page
+leaves them. Every line but the one-block root's is a property of the bytes and equals the pedal
+section's page column; the one-block root's lines read the same under the pedal's tables (re-run
+2026-11-30).
+
+| measure | page |
+| --- | --- |
+| netlist export against the block's model: componentIdentity, netMembership, pinIdentity, values | 0, 0, 0, 0 |
+| exported nets carrying a model net name; ports whose label is on the wrong net | 6 of 7; 0 of 6 |
+| ERC, the sheet alone | 9 errors (`pin_not_connected` 6, `pin_not_driven` 1, `power_pin_not_driven` 2), 5 warnings (`isolated_pin_label` 2, `lib_symbol_issues` 2, `lib_symbol_mismatch` 1) |
+| ERC under a one-block root, `/codec_sup/` | **0 errors, 0 warnings** |
+| ERC under a one-block root, `/` | 2 errors (`label_dangling` 2), 5 warnings |
+| parenthesis depth at end, lowest | 0, 0 |
+| true wire crossings, T-meetings | 0, 0 |
+| orphan junctions, of total | 0 of 22 |
+| wire-to-wire tees without a dot; collinear overlapping pairs | 0; 0 |
+| labels | 6 on 6 nets, all hierarchical |
+| paper fit (US Letter) | fits |
+| symbols (parts, power symbols, PWR_FLAGs) | 11 (11, 0, 0) |
+| placed pins | 29 |
+| wires, total length | 44, 591.82 mm |
+| wire corners; junctions | 4; 22 |
+
+### What the page shows, as observations
+
+The pedal section's observations hold for these bytes. One more, about this board: the title block
+reads `h7-pedal: codec_sup` and the date 2026-11-13, the pedal's; a copy does not take the carrier's
+`title_block.py`.
+
+## codec: the PCM3060 in hardware mode, the pedal's page (Task 5)
+
+**Status: UNREVIEWED** on this board. sha256 `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588`. Render: `codec.svg` beside it. The
+pedal's verdict on the same bytes (2026-11-13, *"approved"*, `docs/schematic/verdicts.md`) is bound to
+the pedal's page; a verdict binds to a page on its own board, so this one is sent for its own.
+
+**Copied byte for byte from `../h7-pedal/codec.kicad_sch`**, with its render: the carrier's
+`DrawingPage` for the block equals the pedal's (the intent and all 15 ports, parent nets
+included, compared as JSON on 2026-11-30), the carrier's generated intent is byte-identical to the
+pedal's committed one, and its draft to the pedal's recorded draft. No op-list is duplicated: how the
+page was made is the pedal's record (`../h7-pedal/repair/codec/`); `repair/codec/README.md`
+says so, and `repair/replay.sh` (`copy_pedal_page`) re-checks the equality on every run before it
+copies. 13 parts, the pedal's designators (CR-CARRIER-DESIGNATORS). The block, its parts,
+its rulings and what the page shows are in the pedal's section, *codec: the PCM3060 in hardware mode (Task 9c)*
+(`../h7-pedal/RECORD.md`), and hold here for the same bytes.
+
+### The rulings this page rests on
+
+- Every ruling the pedal's section lists for this page: [CR-PEDAL-BLOCKS](../../../docs/h7-platform/decisions.md#cr-pedal-blocks), [CR-PEDAL-PCM3060-VALUES](../../../docs/h7-platform/decisions.md#cr-pedal-pcm3060-values), [D20](../../../docs/h7-platform/decisions.md#d20), [D2](../../../docs/h7-platform/decisions.md#d2), [CR-PEDAL-DIGITAL-READINGS](../../../docs/h7-platform/decisions.md#cr-pedal-digital-readings), [CR-PEDAL-NETS](../../../docs/h7-platform/decisions.md#cr-pedal-nets), [CR-PEDAL-POPULATION](../../../docs/h7-platform/decisions.md#cr-pedal-population), [CR-PEDAL-SYMBOL-PCM3060](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-pcm3060), [CR-PEDAL-KINDS](../../../docs/h7-platform/decisions.md#cr-pedal-kinds), [CR-PEDAL-PIN-MATCH](../../../docs/h7-platform/decisions.md#cr-pedal-pin-match).
+- [CR-CARRIER-LOOPBACK-FORM](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-form), [CR-CARRIER-LOOPBACK-ATTENUATOR](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-attenuator), [CR-CARRIER-UNUSED-DAC-LEG](../../../docs/h7-platform/decisions.md#cr-carrier-unused-dac-leg), [CR-CARRIER-CODEC-SUPPLY](../../../docs/h7-platform/decisions.md#cr-carrier-codec-supply). On the carrier VOUTL+ and VOUTR+ feed VINL and VINR through the loopback page's attenuators (CR-CARRIER-LOOPBACK-FORM, CR-CARRIER-LOOPBACK-ATTENUATOR) and VOUTL- and VOUTR- go to the loopback page's test pads (CR-CARRIER-UNUSED-DAC-LEG); the codec stays in the pedal's hardware mode (D2). The pedal section's CR-PEDAL-CODEC-VIN-AWAITING-ERC is not used here: VINL's and VINR's entries name the loopback page's R44 and R48.
+- [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks), [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators): the block is included from the pedal, unchanged, as the
+  page after `codec_5v`'s in the ruled order, keeping the pedal's designators.
+- [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails), [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags), [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers), [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers), [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check), with the carrier's tables (below).
+
+### The tables after this page
+
+`cross-page-drivers.ts` gained **3V3_CODEC** (U6 pin 5, codec_sup, `power_out`, a PWR_FLAG stand-in), **CODEC_RST_N** (U8 pin 2, codec_sup), **XO_OUT** (U7 pin 3, codec_sup), **DIN_CODEC** (U11 pin 4, sai_iso), **VINL** and **VINR** (R44 and R48 pin 2, loopback, passive: connectivity, not drive). Before them `/codec/` reported 7 errors: `pin_not_driven` on U9's RST (15), VINL (25), VINR (26), SCKI1 (6) and DIN (12), `power_pin_not_driven` on VDD (7) and VCC (24); with them and 5V_A_CODEC's entry, 0.
+
+### Measurements (the page is not repaired, so there is one column)
+
+`verify.sh drafted/h7-platform/h7-carrier codec codec.kicad_sch`, with the tables as this page
+leaves them. Every line but the one-block root's is a property of the bytes and equals the pedal
+section's page column; the one-block root's lines read the same under the pedal's tables (re-run
+2026-11-30).
+
+| measure | page |
+| --- | --- |
+| netlist export against the block's model: componentIdentity, netMembership, pinIdentity, values | 0, 0, 0, 0 |
+| exported nets carrying a model net name; ports whose label is on the wrong net | 15 of 24; 0 of 15 |
+| ERC, the sheet alone | 23 errors (`pin_not_connected` 15, `pin_not_driven` 5, `power_pin_not_driven` 3), 12 warnings (`isolated_pin_label` 11, `lib_symbol_issues` 1) |
+| ERC under a one-block root, `/codec/` | **0 errors, 0 warnings** |
+| ERC under a one-block root, `/` | 0 errors, 15 warnings (`isolated_pin_label` 14, `lib_symbol_issues` 1) |
+| parenthesis depth at end, lowest | 0, 0 |
+| true wire crossings, T-meetings | 4, 0 |
+| orphan junctions, of total | 0 of 21 |
+| wire-to-wire tees without a dot; collinear overlapping pairs | 0; 0 |
+| labels | 15 on 15 nets, all hierarchical |
+| paper fit (US Letter) | fits |
+| symbols (parts, power symbols, PWR_FLAGs) | 13 (13, 0, 0) |
+| placed pins | 52 |
+| wires, total length | 72, 1115.06 mm |
+| wire corners; junctions | 13; 21 |
+
+### What the page shows, as observations
+
+The pedal section's observations hold for these bytes. One more, about this board: the title block
+reads `h7-pedal: codec` and the date 2026-11-13, the pedal's; a copy does not take the carrier's
+`title_block.py`.
+
+## sai_iso: the SAI domain isolation buffers, the pedal's page (Task 5)
+
+**Status: UNREVIEWED** on this board. sha256 `ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8`. Render: `sai_iso.svg` beside it. The
+pedal's verdict on the same bytes (2026-11-13, *"approved"*, `docs/schematic/verdicts.md`) is bound to
+the pedal's page; a verdict binds to a page on its own board, so this one is sent for its own.
+
+**Copied byte for byte from `../h7-pedal/sai_iso.kicad_sch`**, with its render: the carrier's
+`DrawingPage` for the block equals the pedal's (the intent and all 11 ports, parent nets
+included, compared as JSON on 2026-11-30), the carrier's generated intent is byte-identical to the
+pedal's committed one, and its draft to the pedal's recorded draft. No op-list is duplicated: how the
+page was made is the pedal's record (`../h7-pedal/repair/sai_iso/`); `repair/sai_iso/README.md`
+says so, and `repair/replay.sh` (`copy_pedal_page`) re-checks the equality on every run before it
+copies. 11 parts, the pedal's designators (CR-CARRIER-DESIGNATORS). The block, its parts,
+its rulings and what the page shows are in the pedal's section, *sai_iso: the SAI domain isolation buffers (Task 9c)*
+(`../h7-pedal/RECORD.md`), and hold here for the same bytes.
+
+### The rulings this page rests on
+
+- Every ruling the pedal's section lists for this page: [CR-PEDAL-BLOCKS](../../../docs/h7-platform/decisions.md#cr-pedal-blocks), [R-10](../../../docs/h7-platform/decisions.md#r-10), [CR-PEDAL-DIGITAL-READINGS](../../../docs/h7-platform/decisions.md#cr-pedal-digital-readings), [CR-PEDAL-LOGIC-DECOUPLING](../../../docs/h7-platform/decisions.md#cr-pedal-logic-decoupling), [CR-PEDAL-NETS](../../../docs/h7-platform/decisions.md#cr-pedal-nets), [CR-PEDAL-SYMBOL-SN74LVC3G34](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-sn74lvc3g34), [CR-PEDAL-SYMBOL-SN74LVC1G34](../../../docs/h7-platform/decisions.md#cr-pedal-symbol-sn74lvc1g34), [CR-PEDAL-KINDS](../../../docs/h7-platform/decisions.md#cr-pedal-kinds), [CR-PEDAL-PIN-MATCH](../../../docs/h7-platform/decisions.md#cr-pedal-pin-match).
+- [CR-CARRIER-LOOPBACK-FORM](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-form), [CR-CARRIER-DUMMY-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-dummy-loads). On the carrier the CODEC_* nets reach the module socket on the carrier page, with test points TP5-TP8 (CR-CARRIER-TEST-POINTS); U10 (U_ISO_M) on 3V3_D is the load CR-CARRIER-DUMMY-LOADS was re-applied for at Task 4.
+- [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks), [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators): the block is included from the pedal, unchanged, as the
+  page after `codec_5v`'s in the ruled order, keeping the pedal's designators.
+- [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails), [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags), [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers), [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers), [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check), with the carrier's tables (below).
+
+### The tables after this page
+
+Nothing new: its one report under the board's tables, `power_pin_not_driven` on U11's VCC (pin 5), is cleared by the 3V3_CODEC entry the codec page added; 3V3_D's and GND's flags are on the root.
+
+### Measurements (the page is not repaired, so there is one column)
+
+`verify.sh drafted/h7-platform/h7-carrier sai_iso sai_iso.kicad_sch`, with the tables as this page
+leaves them. Every line but the one-block root's is a property of the bytes and equals the pedal
+section's page column; the one-block root's lines read the same under the pedal's tables (re-run
+2026-11-30).
+
+| measure | page |
+| --- | --- |
+| netlist export against the block's model: componentIdentity, netMembership, pinIdentity, values | 0, 0, 0, 0 |
+| exported nets carrying a model net name; ports whose label is on the wrong net | 11 of 15; 0 of 11 |
+| ERC, the sheet alone | 12 errors (`pin_not_connected` 9, `power_pin_not_driven` 3), 9 warnings (`isolated_pin_label` 4, `lib_symbol_issues` 5) |
+| ERC under a one-block root, `/sai_iso/` | **0 errors, 0 warnings** |
+| ERC under a one-block root, `/` | 4 errors (`label_dangling` 4), 13 warnings |
+| parenthesis depth at end, lowest | 0, 0 |
+| true wire crossings, T-meetings | 0, 0 |
+| orphan junctions, of total | 0 of 13 |
+| wire-to-wire tees without a dot; collinear overlapping pairs | 0; 0 |
+| labels | 11 on 11 nets, all hierarchical |
+| paper fit (US Letter) | fits |
+| symbols (parts, power symbols, PWR_FLAGs) | 14 (14 instances, U10's three units; 0, 0) |
+| placed pins | 31 |
+| wires, total length | 36, 675.64 mm |
+| wire corners; junctions | 3; 13 |
+
+### What the page shows, as observations
+
+The pedal section's observations hold for these bytes. One more, about this board: the title block
+reads `h7-pedal: sai_iso` and the date 2026-11-13, the pedal's; a copy does not take the carrier's
+`title_block.py`.
 
 ## The flat page: cut one on one sheet (2026-11-11), the carrier page's starting point
 

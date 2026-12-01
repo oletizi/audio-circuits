@@ -35,6 +35,9 @@ FLAT_SHEET=drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad
 FLAT=c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8
 PAGE_CARRIER=3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7
 PAGE_CODEC_5V=ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642
+PAGE_CODEC_SUP=9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147
+PAGE_CODEC=1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588
+PAGE_SAI_ISO=ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8
 
 fail() {
   echo "replay.sh: FAILED - $1" >&2
@@ -181,6 +184,28 @@ replay_carrier
 
 # 2. codec_5v, drafted and repaired.
 repair_block codec_5v "$PAGE_CODEC_5V"
+
+# 3. codec_sup, codec and sai_iso: the pedal's committed pages, copied byte for byte. The copy rests on
+#    the carrier's page for the block equalling the pedal's, so that is re-checked here every run: the
+#    intent make draw generated for the carrier block against the pedal's committed intent, and the
+#    carrier block's ports (ports.ts) against the pedal's committed ports. No op-list is duplicated;
+#    the pedal's repair record (../../h7-pedal/repair/<block>/) is how the page was made.
+copy_pedal_page() {
+  b="$1"
+  want="$2"
+  mkdir -p "$work/repair/$b"
+  cmp -s "$root/build/draw/$board/$b.intent.json" "$pedal/repair/$b/intent.json" \
+    || fail "the carrier's intent for $b differs from the pedal's committed $pedal/repair/$b/intent.json - the copy no longer rests on equal pages; repair from the pedal's sheet instead ($b/README.md)"
+  (cd "$root" && bun "$pages/ports.ts" "$drafted" "$b") > "$work/repair/$b/ports.json" || fail "ports.ts $b failed"
+  cmp -s "$work/repair/$b/ports.json" "$pedal/repair/$b/ports.json" \
+    || fail "the carrier's ports for $b differ from the pedal's committed $pedal/repair/$b/ports.json - the copy no longer rests on equal pages ($b/README.md)"
+  cp "$pedal/$b.kicad_sch" "$work/$b.kicad_sch" || fail "could not copy the pedal's $b.kicad_sch"
+  check "$b.kicad_sch" "copying the pedal's page" "$want"
+  same_page "$b"
+}
+copy_pedal_page codec_sup "$PAGE_CODEC_SUP"
+copy_pedal_page codec "$PAGE_CODEC"
+copy_pedal_page sai_iso "$PAGE_SAI_ISO"
 
 # The committed sym-lib-table names the project symbol library IN PLACE in the repository
 # (TOOLING.md C4). Make it here and require it byte-identical to the committed one.
