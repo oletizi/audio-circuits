@@ -85,7 +85,7 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
 | Contract pin assignments | controller default; owner *"That looks right"* | goal 4 |
 | The full design's circuits where a through-hole realisation exists; a named substitution where not | controller default; owner *"That looks right"* | the prototype then tests the real design wherever it can |
 | Both footprints (pot and button) at every control position | controller default; owner *"That looks right"* | the full design's EC-CONTROL-POSITIONS does the same |
-| Soft footswitches: the PBS-24-MP actuator over a tact switch on a hung board | controller default; owner *"That looks right"* | the owner's own choice for the full pedal (EC-FOOTSWITCH). **Needs checking:** the Schurter LSH must be confirmed through-hole, or a through-hole 6 × 6 tact switch of the same actuation found |
+| Soft footswitches: the PBS-24-MP actuator over a tact switch on a hung board | controller default; owner *"That looks right"* | the owner's own choice for the full pedal (EC-FOOTSWITCH). The Schurter LSH is gull-wing, surface-mount (`mechanical-and-controls.md` line 335), so a through-hole 6 × 6 tact switch replaces it, and the rest-gap and stack-up figures (§5) are re-worked for its height and travel (builder check, 2026-12-01) |
 | 9 V barrel jack feeding the Seed's VIN; no protection or power-fail circuits | controller default; owner *"That looks right"* | contract `seedExceptions` S-1: Seed benches run on 9-12 V only. A series reverse-polarity diode is the builder's to add |
 | Schematic first, owner verdict per page; then layout with the through-hole tooling | controller default; owner *"That looks right"* | the drawing loop in `TOOLING.md`; the PCB tooling of `2026-11-12-agent-pcb-place-and-route-design.md` |
 
@@ -114,7 +114,7 @@ that it does not.
 | LEDs | 4 LED2, 5 LED1 | WP7113ID at layout B's positions, series resistors |
 | Expression | 28 EXPR_TIP, 30 EXPR_DETECT | J_EXP at layout B's left-wall position; the full design's input network in through-hole parts |
 | MIDI in and out | 14 MIDI_UART_TX, 15 MIDI_UART_RX | the full design's MIDI circuits with through-hole optocoupler and driver substitutes; the connector form follows the full design |
-| USB | 36 USB_DM, 37 USB_DP; 31 USB_VBUS_SENSE | a through-hole USB-C receptacle wired to pins 36/37 as the full design wires it, **without** the TS3USB221 isolation switch (leadless, R-14), so pin 11 USB_EN_N drives nothing. See the note below |
+| USB | 36 USB_DM, 37 USB_DP; 31 USB_VBUS_SENSE | a through-hole USB-C receptacle at a panel position the owner sets (Open question 3), wired to pins 36/37 as the full design wires it, **without** the TS3USB221 isolation switch (leadless, R-14), so pin 11 USB_EN_N drives nothing. See the note below |
 | Power | 39 VIN_MOD; 20, 40 GND | J_DC at layout B's position; GND pins 20 and 40 joined (S-4) |
 | Hardware revision | 29 HW_REV | a divider giving the prototype its own HW_REV value, so firmware can tell it from the full pedal (the builder picks a value the full design does not use) |
 | Spare pins | 1, 2, 3, 7, 10 SPARE1-5; 12, 13 I²C | brought to a 0.1 in header for experiments (controller default, not yet put to the owner; cheap, and the owner wants to iterate) |
@@ -150,8 +150,9 @@ a fully specified assembly BOM is not required (G245).
   bosses' allowances, `mechanical-and-controls.md` §2 and §4.1), plus the two
   hung footswitch boards, which are separate small boards.
 - **Anchors:** every panel-mating part (jacks, pots and buttons, LEDs, J_DC, the
-  USB-C, the footswitch boards) is anchored at its layout B position. These are
-  the owner's positions; the placement engine does not move them.
+  footswitch boards) is anchored at its layout B position, and the USB-C and any
+  panel MIDI connector at the positions the owner sets (Open questions 2 and 3).
+  These are the owner's positions; the placement engine does not move them.
 - **The rest is placed and routed by the engine** inside that outline, with the
   intent, rules and policy files the discipline requires, drafted by the agent,
   reviewed independently and approved by the owner before they bind.
@@ -179,10 +180,30 @@ a fully specified assembly BOM is not required (G245).
      oscillator is leadless, against goal 3 unless it goes on a pre-assembled
      adapter, which this design has not found.
    This question goes to the owner with a drawing of both paths.
-2. **Spare pins to a header** (a controller default above), to confirm with the
+   If A, **which Seed revision** matters too: the onboard codec is a WM8731 on
+   Rev5 and a PCM3060 on Rev7 (contract `seedExceptions` S-11), which changes
+   the buffer levels and the firmware's codec driver (builder check,
+   2026-12-01). Decision O-16 says only that the owner has original Seeds.
+2. **The MIDI connectors.** The full design names none: its MIDI is an unfitted
+   1 × 4 header (`architecture.md` line 341), and its MIDI OUT connector is the
+   open item MIDI-OUT-CONNECTOR (`open-items.md` line 128). 5-pin DIN, 3.5 mm
+   TRS, or an internal header is the owner's choice; a panel connector also
+   needs a position.
+3. **The panel USB-C's position.** Layout B has none (`mechanical-and-controls.md`
+   §4.1 lists no USB-C; `layout-carry-forward.md` line 69 marks its placement
+   as that document's own reading), and both side walls carry jacks. Under
+   anti-goals 1 and 5 a panel position is the owner's. The same holds for any
+   panel MIDI connector. These go to the owner with a drawing of the box.
+4. **Spare pins to a header** (a controller default above), to confirm with the
    owner.
-3. **Where the Seed's micro-USB plug goes** in the box, for the layout to
+5. **Where the Seed's micro-USB plug goes** in the box, for the layout to
    answer.
+
+**Left to the builder by the builder check:** the supplies for the LEDs and the
+MIDI OUT loop as well as the relay coils (the full design runs them from a
+surface-mount 3.3 V buck); the board outline, from the box sizes and the
+corner allowances; extending the PCB tooling, whose spec has no panel anchors
+and no fixed outline.
 
 ## What is left to the builder
 
