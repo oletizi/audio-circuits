@@ -69,7 +69,13 @@ export const LOOPBACK_ATTENUATOR = {
     dacCentreDifferential: { perVcc: 0.48, cite: `${SLAS533B} p. 4, Electrical Characteristics, DAC Analog Output, center voltage (differential 0.48 VCC, typical); ${PCM3060_URL}` },
     dacMinLoad: { ohms: 10e3, cite: `${SLAS533B} p. 2, Recommended Operating Conditions, analog output load resistance (DC-coupled 10 kOhm minimum); p. 4, load impedance; ${PCM3060_URL}` },
     dacGainError: { maxFraction: 0.06, cite: `${SLAS533B} p. 4, Electrical Characteristics, DAC DC Accuracy, gain error (+/-6 % of FSR maximum); ${PCM3060_URL}` },
-    adcFullScale: { perVcc: 0.6, cite: `${SLAS533B} p. 3, Electrical Characteristics, ADC Analog Input, full scale input voltage (0.6 VCC Vp-p); ${PCM3060_URL}` },
+    /**
+     * Recommended Operating Conditions, analog input level: 3 Vpp, printed in the NOM column with no MIN
+     * or MAX (read from the page's text positions: the 3 is right-aligned with VCC's nominal 5, not with
+     * its 5.5 maximum). Not a maximum, then, but the level the device is specified at; 0.6 VCC at 5 V.
+     */
+    recommendedInputLevel: { nominalVpp: 3, cite: `${SLAS533B} p. 2, Recommended Operating Conditions, analog input level (3 Vpp, NOM column; no MIN or MAX given); ${PCM3060_URL}` },
+    adcFullScale: { perVcc: 0.6, cite:`${SLAS533B} p. 3, Electrical Characteristics, ADC Analog Input, full scale input voltage (0.6 VCC Vp-p); ${PCM3060_URL}` },
     adcCentre: { perVcc: 0.5, cite: `${SLAS533B} p. 3, Electrical Characteristics, ADC Analog Input, center voltage (0.5 VCC); ${PCM3060_URL}` },
     adcInputResistance: { ohms: 10e3, cite: `${SLAS533B} p. 3, Electrical Characteristics, ADC Analog Input, input impedance (10 kOhm, typical only); p. 23, Analog Inputs To ADC; ${PCM3060_URL}` },
     adcGainError: { maxFraction: 0.08, cite: `${SLAS533B} p. 3, Electrical Characteristics, ADC DC Accuracy, gain error (+/-8 % of FSR maximum); ${PCM3060_URL}` },
@@ -145,7 +151,12 @@ export const CARRIER_CODEC_SUPPLY = {
     { item: "DAC drive into both attenuators at full scale, peak, series resistor at low tolerance", ma: 0.4, source: "CR-CARRIER-LOOPBACK-ATTENUATOR" },
     { item: "LDO ground current, an allowance from the typical figure", ma: 0.8, source: "SBVS121E p. 6 IGND; power.md:477" },
   ],
-  /** Drawn from the bench supply beside F1, not through it. */
+  /**
+   * Drawn from the bench supply beside F1, not through it. The LDO's dissipation from VIN_IN up to 18 V is
+   * bounded by the pedal's: power.md:477-482 takes the same TPS7A4901 at 60.75 mA out plus 0.8 mA IGND,
+   * VIN up to 18 V (0.803 W, TJ at most 125 C up to 74 C ambient), and this load's output part, the sum
+   * less the 0.8 mA IGND allowance, is 56.18 mA, under it.
+   */
   besideF1Ma: 56.98,
   /** F1 carries the module alone; the brown-out figure through F1, as first ruled, is kept for the record. */
   f1: { holdMa: 750, moduleContractPeakMa: 674, moduleBrownOutPeakMa: 729, brownOutIfThroughF1Ma: 785.98 },
@@ -154,6 +165,7 @@ export const CARRIER_CODEC_SUPPLY = {
   sources: [
     "docs/h7-platform/architecture.md:356",
     "docs/h7-platform/power.md:474", "docs/h7-platform/power.md:476", "docs/h7-platform/power.md:477",
+    "docs/h7-platform/power.md:482",
     "docs/h7-platform/power.md:236", "docs/h7-platform/power.md:237", "docs/h7-platform/power.md:240",
     "docs/h7-platform/power.md:246", "docs/h7-platform/power.md:489", "docs/h7-platform/analog.md:426",
     "docs/h7-platform/decisions.md:1415 (CR-CARRIER-VIN)",

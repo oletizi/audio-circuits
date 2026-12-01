@@ -4,11 +4,12 @@
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { ldo5v, ldoVmidBlock } from "../../circuits/h7-platform/pedal/ldo-vmid.ts"
 
 describe("the shared 5 V LDO", () => {
   test("ldoVmidBlock is unchanged by the factoring", () => {
-    const before: unknown = JSON.parse(readFileSync("tests/fixtures/h7-pedal-ldo-vmid-block.json", "utf8"))
+    const before: unknown = JSON.parse(readFileSync(join(import.meta.dir, "../fixtures/h7-pedal-ldo-vmid-block.json"), "utf8"))
     expect(JSON.parse(JSON.stringify(ldoVmidBlock()))).toEqual(before)
   })
 

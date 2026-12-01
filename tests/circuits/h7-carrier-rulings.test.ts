@@ -57,6 +57,20 @@ function cited(source: string): string {
 }
 
 const close = (a: number, b: number, tolerance: number): boolean => Math.abs(a - b) <= tolerance
+
+/** The contract's VIN_MOD `limits.minV` in volts, read from module-interface.json; throws on any other shape. */
+function contractVinModMinV(): number {
+  const raw: unknown = JSON.parse(fs.readFileSync(path.join(REPO, "circuits/h7-platform/module-interface.json"), "utf8"))
+  if (typeof raw !== "object" || raw === null || !("rails" in raw) || !Array.isArray(raw.rails)) {
+    throw new Error("module-interface.json has no rails array; the codec LDO's input minimum is compared with rails[VIN_MOD].limits.minV")
+  }
+  const rail: unknown = raw.rails.find((r: unknown) => typeof r === "object" && r !== null && "net" in r && r.net === "VIN_MOD")
+  const minV = typeof rail === "object" && rail !== null && "limits" in rail && typeof rail.limits === "object" && rail.limits !== null && "minV" in rail.limits ? rail.limits.minV : undefined
+  const value = typeof minV === "object" && minV !== null && "value" in minV ? minV.value : undefined
+  const unit = typeof minV === "object" && minV !== null && "unit" in minV ? minV.unit : undefined
+  if (typeof value !== "number" || unit !== "V") throw new Error("module-interface.json rails[VIN_MOD].limits.minV is not a number in V")
+  return value
+}
 const parallel = (a: number, b: number): number => (a * b) / (a + b)
 
 describe("every carrier ruled constant", () => {
@@ -125,7 +139,11 @@ describe("CR-CARRIER-LOOPBACK-ATTENUATOR, recomputed", () => {
 
   test("full scales at 5.024 V: the DAC leg 4.019 Vp-p, the ADC 3.014 Vp-p (analog.md:73)", () => {
     expect(vcc).toBe(5.024)
-    expect(cited("docs/h7-platform/analog.md:73")).toContain("3.014 Vp-p")
+    expect(cited("docs/h7-platform/analog.md:73")).toContain("ADC full scale 0.6 × 5.024 = **3.014 Vp-p**")
+    // The DAC's 1.6 VCC differential full scale, cross-checked against the same line as the ADC's.
+    expect(cited("docs/h7-platform/analog.md:73")).toContain("DAC full scale (differential) 1.6 × 5.024 = **8.038 Vp-p**")
+    expect(close(d.dacFullScaleDifferential.perVcc * vcc, 8.038, 5e-4)).toBe(true)
+    expect(close(d.adcFullScale.perVcc * vcc, 3.014, 5e-4)).toBe(true)
     expect(close(dacLegFsVpp, 4.0192, 1e-9)).toBe(true)
     expect(close(adcFsVpp, 3.0144, 1e-9)).toBe(true)
   })
@@ -148,6 +166,14 @@ describe("CR-CARRIER-LOOPBACK-ATTENUATOR, recomputed", () => {
     const fraction = (gain * dacLegFsVpp / adcFsVpp) * (1 + d.dacGainError.maxFraction) * (1 + d.adcGainError.maxFraction)
     expect(close(fraction, a.adcPeakAtDacFullScale.boundFractionOfFullScale, 5e-5)).toBe(true)
     expect(fraction).toBeLessThan(1)
+  })
+
+  test("the bound with the DAC gain error, about 2.25 Vp-p, is within SLAS533B's recommended 3 Vpp analog input level", () => {
+    // SLAS533B p. 2 prints the 3 Vpp in the NOM column, with no MIN or MAX (`recommendedInputLevel`'s comment).
+    expect(d.recommendedInputLevel.cite).toContain("p. 2, Recommended Operating Conditions, analog input level (3 Vpp")
+    const boundVpp = a.adcPeakAtDacFullScale.boundGain * dacLegFsVpp * (1 + d.dacGainError.maxFraction)
+    expect(close(boundVpp, 2.25, 0.005)).toBe(true)
+    expect(boundVpp).toBeLessThanOrEqual(d.recommendedInputLevel.nominalVpp)
   })
 
   test("control: the bound's gain magnitude over frequency peaks at DC, so the DC figure bounds the band", () => {
@@ -175,7 +201,8 @@ describe("CR-CARRIER-LOOPBACK-ATTENUATOR, recomputed", () => {
     const shuntDc = rb + biasThevenin
     const open = legDc + (biasDc - legDc) * ra / (ra + shuntDc)
     expect(close(open - d.adcCentre.perVcc * vcc, a.dcAtAdcInput.offsetInputOpenV, 5e-5)).toBe(true)
-    const swing = a.adcPeakAtDacFullScale.boundGain * dacLegFsVpp / 2
+    // The ADC's gain error scales codes, not the voltage at which the input clips, so only the DAC's enters.
+    const swing = a.adcPeakAtDacFullScale.boundGain * dacLegFsVpp / 2 * (1 + d.dacGainError.maxFraction)
     expect(swing + Math.abs(a.dcAtAdcInput.offsetInputOpenV)).toBeLessThan(adcFsVpp / 2)
   })
 
@@ -212,10 +239,21 @@ describe("CR-CARRIER-CODEC-SUPPLY, recomputed", () => {
     expect(cited("docs/h7-platform/power.md:474")).toContain("5.024 V")
   })
 
-  test("the minimum VIN_MOD for regulation is 5.024 V plus SBVS121E's maximum dropout", () => {
+  test("the minimum VIN_IN for regulation is 5.024 V plus SBVS121E's maximum dropout, under the contract's VIN_MOD minimum", () => {
     expect(close(s.vout + s.datasheet.dropout.maxV, s.minVinForRegulationV, 1e-9)).toBe(true)
     expect(close(s.vout + s.datasheet.accuracyCondition.aboveVoutV, s.minVinForSpecifiedAccuracyV, 1e-9)).toBe(true)
-    expect(s.minVinForSpecifiedAccuracyV).toBeLessThan(7.93)
+    // VIN_IN sits ahead of F1, so it is at least VIN_MOD, whose minimum the bench supply meets for the module.
+    expect(s.minVinForSpecifiedAccuracyV).toBeLessThan(contractVinModMinV())
+  })
+
+  test("the LDO's dissipation is bounded by the pedal's table (power.md:477-482): same part, same VIN, less current", () => {
+    expect(cited("docs/h7-platform/power.md:476")).toContain("5V_A load on the split pedal: 60.75 mA")
+    expect(cited("docs/h7-platform/power.md:477")).toContain("P = (VIN − 5.024 V) × 60.75 mA + VIN × 0.8 mA (IGND typical)")
+    expect(cited("docs/h7-platform/power.md:482")).toContain("| 18 V (survival) | 0.803 W |")
+    const ground = s.load.find((item) => item.item.startsWith("LDO ground current"))
+    if (ground === undefined) throw new Error("CARRIER_CODEC_SUPPLY.load has no LDO ground current item")
+    expect(ground.ma).toBe(0.8)
+    expect(s.besideF1Ma - ground.ma).toBeLessThan(60.75)
   })
 
   test("the LDO's draw beside F1 is the sum of its parts; F1 carries the module alone, under its hold", () => {
