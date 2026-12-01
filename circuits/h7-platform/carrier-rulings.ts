@@ -199,6 +199,14 @@ export const CARRIER_BLOCKS = {
   sources: ["docs/h7-platform/architecture.md:356", "docs/h7-platform/architecture.md:358"],
 } satisfies RuledConstant
 
+/** A carrier block's `include()` prefix, refused unless CR-CARRIER-BLOCKS rules a block of that name. */
+export function carrierBlockPrefix(block: string): string {
+  if (!CARRIER_BLOCKS.blocks.some((ruled) => ruled === block)) {
+    throw new Error(`"${block}" is not a carrier block; CR-CARRIER-BLOCKS (carrier-rulings.ts, CARRIER_BLOCKS) rules ${CARRIER_BLOCKS.blocks.join(", ")}`)
+  }
+  return block
+}
+
 /**
  * CR-CARRIER-DESIGNATORS: the included pedal blocks keep the pedal's designators; a new part takes the
  * next number above the highest in use for its prefix, across every block of the carrier.

@@ -4,6 +4,7 @@
  * a control can fail it: a test-only copy of the carrier, changed in one place, that the check rejects.
  */
 import { describe, expect, test } from "bun:test"
+import { isPrefixedBy, localName, prefixedName } from "../../lib/model/index.ts"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
 import { CARRIER_POPULATION_NETS, DESIGNATORS, drawingPages, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
 import { CUT_ONE_PREFIX, cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
@@ -72,12 +73,11 @@ function renamed(c: Component, rename: (net: string) => string): Component {
 function unprefixedBlock(network: Network, prefix: string): Component[] {
   const block = network.blocks.find((b) => b.prefix === prefix)
   if (block === undefined) throw new Error(`the carrier has no block "${prefix}"`)
-  const own = `${prefix}_`
   const portOf = new Map(Object.entries(block.ports).map(([port, parent]) => [parent, port]))
-  const strip = (net: string): string => portOf.get(net) ?? (net.startsWith(own) ? net.slice(own.length) : net)
+  const strip = (net: string): string => portOf.get(net) ?? (isPrefixedBy(prefix, net) ? localName(prefix, net) : net)
   return network.components
     .filter((c) => block.componentIds.includes(c.id))
-    .map((c) => ({ ...renamed(c, strip), id: c.id.slice(own.length) }))
+    .map((c) => ({ ...renamed(c, strip), id: localName(prefix, c.id) }))
 }
 
 const INCLUDED: ReadonlyArray<readonly [string, () => Network]> = [
@@ -106,8 +106,8 @@ describe("the included codec blocks", () => {
   test("PF_TRIP is held off: Q_PFR's gate is pulled to GND through R_PFTPD alone, with a probe pad", () => {
     const pf = CARRIER_PF_TRIP_NET.net
     expect(pinNets(component(CARRIER, "codec_sup_q_pfr")).find((p) => p.key.endsWith(".1"))?.net).toBe(pf)
-    expect(members(CARRIER, pf)).toEqual([`${CODEC_5V_PREFIX}_r_pftpd.a`, `${CODEC_5V_PREFIX}_tp_pf_trip.1`, "codec_sup_q_pfr.1"])
-    const pull = component(CARRIER, `${CODEC_5V_PREFIX}_r_pftpd`)
+    expect(members(CARRIER, pf)).toEqual([`${prefixedName(CODEC_5V_PREFIX, "r_pftpd")}.a`, `${prefixedName(CODEC_5V_PREFIX, "tp_pf_trip")}.1`, "codec_sup_q_pfr.1"])
+    const pull = component(CARRIER, prefixedName(CODEC_5V_PREFIX, "r_pftpd"))
     expect(pull.parameters).toEqual({ ohms: CARRIER_PF_TRIP_NET.pullDown.ohms })
     expect(pinNets(pull).map((p) => p.net).sort()).toEqual(["GND", pf])
     // The binding: codec_sup's PF_TRIP port is the carrier's PF_TRIP net, not GND.
@@ -126,9 +126,9 @@ describe("codec_5v", () => {
       expect(c?.provenance?.source).toStartWith(p.provenance?.source ?? "missing")
       expect(c?.provenance?.source).toContain(s.ruling)
     }
-    expect(members(CARRIER, s.testPadNet)).toContain(`${CODEC_5V_PREFIX}_tp_5v_a_codec.1`)
-    expect(members(CARRIER, s.inputNet)).toContain(`${CODEC_5V_PREFIX}_u_ldo.8`)
-    expect(members(CARRIER, s.inputNet)).not.toContain(`${CUT_ONE_PREFIX}_f_vin.2`)
+    expect(members(CARRIER, s.testPadNet)).toContain(`${prefixedName(CODEC_5V_PREFIX, "tp_5v_a_codec")}.1`)
+    expect(members(CARRIER, s.inputNet)).toContain(`${prefixedName(CODEC_5V_PREFIX, "u_ldo")}.8`)
+    expect(members(CARRIER, s.inputNet)).not.toContain(`${prefixedName(CUT_ONE_PREFIX, "f_vin")}.2`)
   })
 })
 
@@ -136,7 +136,7 @@ describe("the loopback", () => {
   /** VINx's members other than the codec's pin and the channel's own series and shunt resistors. */
   const attenuatorMembers = (network: Network, c: (typeof LOOPBACK_ATTENUATOR.channels)[number]): string[] => {
     const ids = channelPartIds(c.channel)
-    const allowed = [`${LOOPBACK_PREFIX}_${ids.series}.b`, `${LOOPBACK_PREFIX}_${ids.shunt}.a`]
+    const allowed = [`${prefixedName(LOOPBACK_PREFIX, ids.series)}.b`, `${prefixedName(LOOPBACK_PREFIX, ids.shunt)}.a`]
     return members(network, c.adcInput).filter((m) => !m.startsWith("codec_u_codec.") && !allowed.includes(m))
   }
 
@@ -148,7 +148,7 @@ describe("the loopback", () => {
     for (const [c, pin] of vinPins) {
       const ids = channelPartIds(c.channel)
       expect(members(CARRIER, c.adcInput))
-        .toEqual([`codec_u_codec.${pin}`, `${LOOPBACK_PREFIX}_${ids.series}.b`, `${LOOPBACK_PREFIX}_${ids.shunt}.a`].sort())
+        .toEqual([`codec_u_codec.${pin}`, `${prefixedName(LOOPBACK_PREFIX, ids.series)}.b`, `${prefixedName(LOOPBACK_PREFIX, ids.shunt)}.a`].sort())
       expect(attenuatorMembers(CARRIER, c)).toEqual([])
     }
   })
@@ -169,7 +169,7 @@ describe("the loopback", () => {
   test("each unused DAC leg reaches its pad and nothing else", () => {
     for (const leg of UNUSED_DAC_LEG.legs) {
       const pin = leg === "VOUTL-" ? "19" : "17"
-      expect(members(CARRIER, leg)).toEqual([`codec_u_codec.${pin}`, `${LOOPBACK_PREFIX}_${legPadId(leg)}.1`].sort())
+      expect(members(CARRIER, leg)).toEqual([`codec_u_codec.${pin}`, `${prefixedName(LOOPBACK_PREFIX, legPadId(leg))}.1`].sort())
     }
   })
 
@@ -177,9 +177,9 @@ describe("the loopback", () => {
     const a = LOOPBACK_ATTENUATOR
     for (const c of a.channels) {
       const ids = channelPartIds(c.channel)
-      const at = (id: string): Component => component(CARRIER, `${LOOPBACK_PREFIX}_${id}`)
+      const at = (id: string): Component => component(CARRIER, prefixedName(LOOPBACK_PREFIX, id))
       const nets = (id: string): string[] => pinNets(at(id)).map((p) => p.net).sort()
-      const bias = `${LOOPBACK_PREFIX}_${c.bias}`
+      const bias = prefixedName(LOOPBACK_PREFIX, c.bias)
       expect(at(ids.series).parameters).toEqual({ ohms: a.seriesOhm })
       expect(nets(ids.series)).toEqual([c.adcInput, c.dacLeg].sort())
       expect(at(ids.shunt).parameters).toEqual({ ohms: a.shuntOhm })
@@ -267,7 +267,7 @@ describe("the carrier as a whole", () => {
   })
 
   test("control: a pad moved in the composed carrier fails the pad half - it reads the network it is given", () => {
-    const pad = `${CUT_ONE_PREFIX}_j_mod_a`
+    const pad = prefixedName(CUT_ONE_PREFIX, "j_mod_a")
     const moved = withComponents(CARRIER, CARRIER.components.map((c) => (c.id === pad
       ? { ...c, units: c.units.map((u) => ({ ...u, pins: { ...u.pins, "16": n("GND") } })) }
       : c)))

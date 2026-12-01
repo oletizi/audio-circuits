@@ -18,7 +18,7 @@
  * AUTHORITIES. Each block's own file names its sources; every component carries its source in
  * `provenance`.
  */
-import { circuit } from "../../lib/model/index.ts"
+import { circuit, isPrefixedBy, prefixedName } from "../../lib/model/index.ts"
 import type { Network } from "../../lib/model/index.ts"
 import { CARRIER_BLOCKS, CARRIER_DESIGNATORS, CARRIER_PF_TRIP_NET } from "./carrier-rulings.ts"
 import { CUT_ONE_PREFIX, cutOneBlock } from "./carrier/cut-one.ts"
@@ -64,7 +64,7 @@ function pedalCaption(prefix: string): string {
 /** The pedal's designators for the blocks CR-CARRIER-DESIGNATORS keeps, by prefixed id. */
 function keptPedalDesignators(): Record<string, string> {
   const kept = Object.entries(PEDAL_DESIGNATORS)
-    .filter(([id]) => CARRIER_DESIGNATORS.keepPedalDesignators.some((block) => id.startsWith(`${block}_`)))
+    .filter(([id]) => CARRIER_DESIGNATORS.keepPedalDesignators.some((block) => isPrefixedBy(block, id)))
   if (kept.length === 0) {
     throw new Error("circuits/h7-platform/pedal-board.ts DESIGNATORS holds none of the blocks CR-CARRIER-DESIGNATORS keeps; the carrier takes their designators from it")
   }
@@ -122,8 +122,8 @@ export const PAGE_GROUPS: Readonly<Record<string, string>> = Object.fromEntries(
  * since its ruling 12, so `include()` prefixes them.
  */
 export const CARRIER_POPULATION_NETS: PopulationNets = {
-  i2cBus: [`${CUT_ONE_PREFIX}_EXP_I2C_SCL`, `${CUT_ONE_PREFIX}_EXP_I2C_SDA`],
-  forbiddenPullUpRails: [`${CUT_ONE_PREFIX}_VREF_A`],
+  i2cBus: [prefixedName(CUT_ONE_PREFIX, "EXP_I2C_SCL"), prefixedName(CUT_ONE_PREFIX, "EXP_I2C_SDA")],
+  forbiddenPullUpRails: [prefixedName(CUT_ONE_PREFIX, "VREF_A")],
 }
 
 /** The carrier: every block included, each port bound to `parentNet(port)`. */

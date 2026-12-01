@@ -15,6 +15,7 @@
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
+import { isPrefixedBy, localName, prefixedName } from "../../lib/model/index.ts"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
 import { everyPin, pinNumbersFromTable } from "../../lib/kicad/from-network.ts"
 import { splitLibId } from "../../lib/kicad/symbol-library.ts"
@@ -44,12 +45,11 @@ const STATES: readonly CarrierState[] = [false, true].flatMap((dummy3v3d) =>
     [false, true].map((usbEnabled) => ({ dummy3v3d, dummyVrefA, usbEnabled }))))
 
 /** A cut-one id or net as the composed carrier names it. */
-const id = (local: string): string => `${CUT_ONE_PREFIX}_${local}`
+const id = (local: string): string => prefixedName(CUT_ONE_PREFIX, local)
 
 /** A name with the cut-one block's prefix removed; a name without it (a port's net) is returned as is. */
 function unprefixed(name: string): string {
-  const own = `${CUT_ONE_PREFIX}_`
-  return name.startsWith(own) ? name.slice(own.length) : name
+  return isPrefixedBy(CUT_ONE_PREFIX, name) ? localName(CUT_ONE_PREFIX, name) : name
 }
 
 function unprefixedConnection(c: Connection): Connection {
@@ -113,7 +113,7 @@ describe("the carrier as blocks (loopback plan Task 3)", () => {
     expect(Object.keys(DESIGNATORS).sort()).toEqual(ids)
     const refs = Object.values(DESIGNATORS)
     expect(new Set(refs).size).toBe(refs.length)
-    const cutOne = Object.entries(DESIGNATORS).filter(([k]) => k.startsWith(`${CUT_ONE_PREFIX}_`))
+    const cutOne = Object.entries(DESIGNATORS).filter(([k]) => isPrefixedBy(CUT_ONE_PREFIX, k))
     expect(Object.fromEntries(cutOne.map(([k, ref]) => [unprefixed(k), ref]))).toEqual({ ...CUT_ONE_REFERENCES })
   })
 
@@ -126,7 +126,7 @@ describe("the carrier as blocks (loopback plan Task 3)", () => {
     expect(Object.keys(DESIGNATORS).filter(isKept).sort()).toEqual([...keptIds].sort())
     expect(keptIds.size).toBe(35)
     // The rest, outside cut one and the kept blocks: per prefix, exactly the run from the ruled next free number.
-    const fresh = Object.entries(DESIGNATORS).filter(([k]) => !isKept(k) && !k.startsWith(`${CUT_ONE_PREFIX}_`))
+    const fresh = Object.entries(DESIGNATORS).filter(([k]) => !isKept(k) && !isPrefixedBy(CUT_ONE_PREFIX, k))
     const byPrefix = new Map<string, number[]>()
     for (const [, ref] of fresh) {
       const m = /^([A-Z]+)(\d+)$/.exec(ref)

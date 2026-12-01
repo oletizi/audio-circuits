@@ -22,14 +22,16 @@
  * loopback plan's controller ruling 12 it is private to cut one and `include()` names it
  * `carrier_VREF_A`.
  */
+import { prefixedName } from "../../lib/model/index.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
 import { isResistor } from "../../tools/bom/rail-bound.ts"
 import { CUT_ONE_PREFIX } from "./carrier/cut-one.ts"
+import { carrierBlockPrefix } from "./carrier-rulings.ts"
 
 /** A cut-one part's id in the composed carrier. */
-const cutOne = (id: string): string => `${CUT_ONE_PREFIX}_${id}`
+const cutOne = (id: string): string => prefixedName(CUT_ONE_PREFIX, id)
 /** A part of the pedal's `sai_iso` block, as the carrier includes it (CR-CARRIER-BLOCKS). */
-const saiIso = (id: string): string => `sai_iso_${id}`
+const saiIso = (id: string): string => prefixedName(carrierBlockPrefix("sai_iso"), id)
 
 /** power.md:402: the pedal's declared 3V3_D load for the module-side SAI buffer, U_ISO_M, 2.15 mA. */
 const SAI_ISOLATION_MODULE_SIDE_A = 2.15e-3

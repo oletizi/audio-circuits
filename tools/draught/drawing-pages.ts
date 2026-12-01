@@ -26,6 +26,7 @@
  *
  * Nothing here computes a coordinate.
  */
+import { isPrefixedBy, localName } from "../../lib/model/index.ts"
 import type { Component, Connection, Network } from "../../lib/model/types.ts"
 import type { PinNumbers } from "../../lib/kicad/from-network.ts"
 import { intentFromNetwork, type CopperheadIntent, type CopperheadIntentNet } from "./intent-from-network.ts"
@@ -69,15 +70,14 @@ function portsByParentNet(prefix: string, ports: Readonly<Record<string, string>
 function pageText(prefix: string, net: string, byParent: ReadonlyMap<string, string>): string {
   const port = byParent.get(net)
   if (port !== undefined) return port
-  const own = `${prefix}_`
-  if (!net.startsWith(own)) {
+  if (!isPrefixedBy(prefix, net)) {
     throw new Error(
-      `block "${prefix}" has a part on net "${net}", which is neither one of its ports nor prefixed "${own}". ` +
+      `block "${prefix}" has a part on net "${net}", which is neither one of its ports nor prefixed "${prefix}_". ` +
         "include() names every unbound net with the prefix, so this block was not built by include(); a page " +
         "cannot tell whether such a net is the block's own or shared.",
     )
   }
-  return net.slice(own.length)
+  return localName(prefix, net)
 }
 
 function renamed(c: Connection, prefix: string, byParent: ReadonlyMap<string, string>): Connection {

@@ -24,6 +24,30 @@ import type { Component, Connection, Network, Unit } from "./types.ts"
 
 export type PortMap = Readonly<Record<string, string>>
 
+/**
+ * THE ONE NAMING RULE OF COMPOSITION: a component id or private net `local` inside a block included as
+ * `prefix` is named `<prefix>_<local>` in the parent. `includeNetwork` names everything through this, so
+ * a caller that needs a block's name in the composed network calls it rather than retyping the rule.
+ * Refuses an empty prefix or local name: either would make a name that no included block produces.
+ */
+export function prefixedName(prefix: string, local: string): string {
+  if (prefix.length === 0) throw new Error(`prefixedName: empty prefix for "${local}"; include() refuses an empty prefix, so no block is named this way`)
+  if (local.length === 0) throw new Error(`prefixedName: empty local name in block "${prefix}"; no component id or net is empty`)
+  return `${prefix}_${local}`
+}
+
+/** Whether `name` is one `prefixedName(prefix, ...)` makes: it starts with the prefix and its separator. */
+export function isPrefixedBy(prefix: string, name: string): boolean {
+  if (prefix.length === 0) throw new Error(`isPrefixedBy: empty prefix for "${name}"; include() refuses an empty prefix, so no block is named this way`)
+  return name.startsWith(`${prefix}_`) && name.length > prefix.length + 1
+}
+
+/** The local name `prefixedName(prefix, local)` was made from; refuses a name that is not in the block. */
+export function localName(prefix: string, name: string): string {
+  if (!isPrefixedBy(prefix, name)) throw new Error(`localName: "${name}" is not a name in block "${prefix}" (it does not start with "${prefix}_")`)
+  return name.slice(prefix.length + 1)
+}
+
 /** The prefix of the block holding the component, or null for a top-level part. */
 export function blockOf(network: Network, componentId: string): string | null {
   for (const block of network.blocks) {
@@ -39,7 +63,7 @@ function rename(
 ): Connection {
   if (c.kind === "nc") return c
   const parent = bound[c.net]
-  return { kind: "net", net: parent ?? `${prefix}_${c.net}` }
+  return { kind: "net", net: parent ?? prefixedName(prefix, c.net) }
 }
 
 export function includeNetwork(
@@ -95,7 +119,7 @@ export function includeNetwork(
     }))
     return {
       ...component,
-      id: `${prefix}_${component.id}`,
+      id: prefixedName(prefix, component.id),
       pins: Object.fromEntries(
         Object.entries(component.pins).map(([pin, c]) => [pin, rename(c, prefix, bound)]),
       ),

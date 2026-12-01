@@ -11,10 +11,11 @@
  * and R. VBUS-HOTPLUG closes on a host-and-cable model or the bring-up scope of PA1 (IF-PD-1-MEASURE).
  */
 import type { CapacitorComponent, Component, Network, ResistorComponent } from "../../lib/model/types.ts"
+import { prefixedName } from "../../lib/model/index.ts"
 import { CUT_ONE_PREFIX } from "./carrier/cut-one.ts"
 
 /** A cut-one part's id in the composed carrier (`carrier-board.ts`), which prefixes each block's ids. */
-const cutOne = (id: string): string => `${CUT_ONE_PREFIX}_${id}`
+const cutOne = (id: string): string => prefixedName(CUT_ONE_PREFIX, id)
 
 /** VBUS held at the lossless-ring bound, 2 x 5.555 V (FIG-VBUS-HOTPLUG). */
 export const VBUS_RING_BOUND_V = 11.11

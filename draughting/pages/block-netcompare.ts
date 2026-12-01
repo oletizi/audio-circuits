@@ -23,6 +23,7 @@ import { readFileSync } from "node:fs"
 import { pinNumbersFromTable } from "../../lib/kicad/from-network.ts"
 import { importNetlist } from "../../lib/kicad/netlist.ts"
 import { compareSheetToModel } from "../../lib/kicad/sheet-agreement.ts"
+import { isPrefixedBy, localName } from "../../lib/model/index.ts"
 import type { Network } from "../../lib/model/index.ts"
 import { blockOf, boardFromArgs } from "./board.ts"
 import { checkPortLabels } from "./port-labels.ts"
@@ -56,7 +57,7 @@ const modelNames = new Set<string>()
 for (const component of network.components) {
   for (const pinMap of [component.pins, ...component.units.map((u) => u.pins)]) {
     for (const connection of Object.values(pinMap)) {
-      if (connection.kind === "net") modelNames.add(connection.net.startsWith(`${block}_`) ? connection.net.slice(block.length + 1) : connection.net)
+      if (connection.kind === "net") modelNames.add(isPrefixedBy(block, connection.net) ? localName(block, connection.net) : connection.net)
     }
   }
 }
