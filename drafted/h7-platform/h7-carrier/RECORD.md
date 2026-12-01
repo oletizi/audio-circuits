@@ -1,5 +1,257 @@
-h7-carrier - drafted page record
-================================
+# h7-carrier: the bring-up carrier, drawn one page per block
+
+The circuit: `circuits/h7-platform/carrier-board.ts` (`h7Carrier()`, `DESIGNATORS`, `PIN_NUMBERS`,
+`PAGE_GROUPS`, `drawingPages()`), six `include()`d blocks in the order ruling
+[CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks) sets: `carrier` (cut
+one), `codec_5v`, `codec_sup`, `codec`, `sai_iso`, `loopback`. Model-authoritative (`TOOLING.md`
+step 0): every page is derived from the model. The board is `boards/h7-carrier/perfboard.json`,
+kind `pcb`.
+
+The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"), as the pedal's is
+(`../h7-pedal/RECORD.md`): one sheet per block, each block's ports drawn as hierarchical labels,
+every net drawn as a signal (no GND or power symbol on a block page), and a root sheet joining them.
+**The root is not assembled yet** (h7 carrier loopback plan, Task 5 Steps 5-6, a separate dispatch):
+until it is, `perfboard.json`'s `sch` and `netlist` still name the flat page below and its export, and
+the project's root round trip (`registerDraftedProjectTests`) does not exist. Each block page is
+checked against its own block of the model by the shared tools, `sh draughting/pages/verify.sh
+drafted/h7-platform/h7-carrier <block> <sheet>`. The carrier's own data for those tools is in
+`repair/tools/`: its three declared tables (`pwr-flag-homes.ts`, `cross-page-drivers.ts`,
+`erc-allowances.ts`, each written page by page from the pages' ERC reports) and its title-block data
+(`title_block.py`).
+
+**The pages carry the module's page conventions unchanged** (`docs/h7-platform/decisions.md`):
+[CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails),
+[CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags),
+[CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers) and
+[CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check), with the
+pedal's [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers).
+
+**A page here is UNREVIEWED until the owner records a verdict on its sha256; each page's status
+below says which it is.** A verdict is bound to the sha256 in the table below;
+`docs/schematic/verdicts.md` is where it is recorded. **The owner's 2026-11-12 verdict ("ok,
+approved") is bound to the FLAT page's sha256 `c9355a88...`** (its record is the last section of this
+file), not to the carrier page drawn from it, whose bytes differ.
+
+## Sheets
+
+| sheet | role | sha256 |
+| --- | --- | --- |
+| `carrier.kicad_sch` | block carrier | `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` |
+
+The flat page, `h7-carrier.generated-do-not-edit.kicad_sch` (sha256
+`c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`), is still on disk and still the
+board's declared `sch`; it is not a sheet of the project. Whether it stays is the root dispatch's to
+decide, when the project is bound.
+
+Each committed `.svg` beside a block sheet is `draughting/pages/render.sh`'s render of that sheet's
+committed bytes, with the pinned kicad-cli (10.0.5).
+
+| page | status | render |
+| --- | --- | --- |
+| carrier | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `carrier.svg` |
+
+## The drafts
+
+`make -C boards/h7-carrier draw`, 2026-11-30, toolchain checked first by `make draught-doctor` (every
+pinned tool matched; akcli doctor's only note, `MISSING config: no akcli.toml`, is optional).
+
+**The declaration's `sch` and `netlist` were removed for that one draft and restored unchanged
+after it**, as the flat page's C4 redraft did (its record, below): with them, `make draw` refused,
+comparing every block against the flat page's netlist (`tests/fixtures/h7-carrier.net`), which holds
+no part of the five new blocks (the refusal named every codec_5v, codec_sup, codec, sai_iso and
+loopback net; the carrier block agreed). Without them `make draw` printed its `NO INDEPENDENT
+NETLIST:` block (design change C2): the pre-draft partition check did not run. That is a check not
+made; the binding check is each page's own `kicad-cli` export against the model, which `verify.sh`
+runs. No ADVISORY section printed.
+
+| draft | block | sha256 | paper (copperhead, then re-papered to US Letter) |
+| --- | --- | --- | --- |
+| `build/draw/h7-carrier/carrier/carrier.kicad_sch` | carrier | `cca3d4919af2f6767babf64577c4452a514d069da434ba8670b062d86121ed0d` | A4; overshoots east by 18.373 mm. Not used: the page is repaired from the flat page |
+| `build/draw/h7-carrier/codec_5v/codec_5v.kicad_sch` | codec_5v | `93a947cbddfc88414fc998fb194590554fd1f1f8a6f9817dd451a1deecfd2284` | A5; fits |
+| `build/draw/h7-carrier/codec_sup/codec_sup.kicad_sch` | codec_sup | `9390a014569c83cd32908125a65d021e58f18488b79d0f4b4ed6d1f9c4fa723c` | A5; fits. **Byte-identical to the pedal's recorded draft** |
+| `build/draw/h7-carrier/codec/codec.kicad_sch` | codec | `06a886b93ffa8ff1a3bb52a04de5d018f765dbd83031ffc6fb8695f547af1a60` | A4; overshoots east by 8.213 mm. **Byte-identical to the pedal's recorded draft** |
+| `build/draw/h7-carrier/sai_iso/sai_iso.kicad_sch` | sai_iso | `8686ecd5ebd920c4e74f9f5d90efe3c8bf074b519669507341d439a73690bb6e` | A4; fits. **Byte-identical to the pedal's recorded draft** |
+| `build/draw/h7-carrier/loopback/loopback.kicad_sch` | loopback | `52acc13f6edd64a3bcef47f9c5871d31f28b6c895bce6653a589c9843700dcab` | A5; fits |
+
+## The tables
+
+`repair/tools/`, each file's header says why each entry is there and what measured it:
+
+- `pwr-flag-homes.ts`: GND and 3V3_D on the root (the carrier page).
+- `cross-page-drivers.ts`: none from the carrier page.
+- `erc-allowances.ts`: empty.
+
+## carrier: cut one, the sockets, breakouts, VIN entry, USB, dummy loads and test points (Task 5)
+
+**Status: UNREVIEWED.** sha256 `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7`.
+Render: `carrier.svg` beside it.
+
+The block: `circuits/h7-platform/carrier/cut-one.ts`, 31 parts, cut one moved unchanged into a block
+by the loopback plan's Task 3, except R7 (162 Ω, CR-CARRIER-DUMMY-LOADS as re-applied at Task 4). 40
+ports: every contract net, plus VIN_IN. Private nets: VBUS, USB_CC1, USB_CC2, USB_C_DP, USB_C_DM,
+USB_SHIELD, DUMMY_3V3D, DUMMY_VREF_A, and the unconnected pins.
+
+**Repaired, not re-drafted: the starting point is the flat page** (`h7-carrier.generated-do-not-edit.kicad_sch`,
+sha256 `c9355a88...`, the owner's 2026-11-12 verdict, *"ok, approved"*), an existing page (`TOOLING.md`
+step 5.5: a repair of an existing page skips the draft step, and its replay starts from the page's
+previous committed sha256). **Its sha256 changes, and the 2026-11-12 verdict stays bound to the old
+sha256**: this page is unreviewed. The intent the block's draft came from is committed as
+`repair/carrier/intent.json`; its nets are the flat page's intent's, pin for pin (compared: the only
+differences are every net's `kind`, now `signal`, the group caption and R7's value).
+
+### What the repair did, by class
+
+Every part stays where the flat page put it (`repair/carrier/flat/layout.py`); no part moved, so
+every field is the flat page's.
+
+| class | what changed | connectivity |
+| --- | --- | --- |
+| power symbols and flags | all 30 power symbols (3V3_D 5, GND 17, VBUS 3, VIN_MOD 3, VREF_A 2) and all 5 PWR_FLAGs deleted (op-list 01): a power symbol joins every sheet by name (C3, CR-MODULE-PAGE-RAILS); GND's and 3V3_D's flags are on the root (`pwr-flag-homes.ts`); VIN_MOD, VREF_A and VBUS need none (measured, below) | none: each rail is now wire |
+| labels | the flat page's 35 local labels deleted; 40 labels drawn, one per port, then each made hierarchical at its own place by `tools/draught/hierarchical-labels.ts` (op-list 04). 39 sit in the flat page's label column (x 152.4 mm) on their band row, including the four new ones on B rows 1, 18, 19 and 20 (VREF_A, 3V3_D, VIN_MOD, GND); VIN_IN's is on the J5-F1 wire, rotated 90 | the export is unchanged against the model; 40 of 52 exported nets now carry a model net name |
+| wiring | the flat page's 139 wires and 31 junctions deleted and the whole page redrawn by one script, `repair/carrier/02-wire.py`, grown from the flat page's: 208 wires, 45 junctions. The bands, taps, USB path and entry strip run as before. New: B rows 18 and 19 are band wires; 3V3_D down from row 18 to U1, C1 and R1 and west to J7 and TP2; VIN_MOD down from row 19, under J2 and over the entry strip to F1 and TP1; VREF_A up from row 1 over J2 to J8 and TP3; GND as four rows (under the entry strip, under R4/R5/C3/C1, under the USB parts, and row 20's stub), joined down the west edge, down under C3, up to J2's pin 20, and round the east of the breakouts from J4's pin 20 to J3's; VBUS from the receptacle rail down to U2 and over the top of the page and down its east edge to R2 | none |
+| value | R7's Value `147R` -> `162R` (op-list 01, `set_component_parameters`) | the model's value; the flat page's `values` disagreement is gone |
+| wire stroke | each wire the stroke of its net on the flat page's draft (`flat/net_strokes.json`) | not a connectivity change |
+| group rectangle and caption | rectangle (13.97, 15.24)-(261.62, 170.18) mm, wider and taller to hold the new west, top and east runs; caption text `H7 bring-up carrier, cut one`, the model's caption for the block | not a connectivity change |
+| title block | title `h7-carrier: carrier`, date 2026-11-30 (`repair/tools/title_block.py`), `comment 1` = `generated - do not edit` | not a connectivity change |
+
+### The rulings this page rests on
+
+Each is a **controller ruling (the owner may override)** in `docs/h7-platform/decisions.md`, carried
+from the flat page (its record, below, says what each decides on the page), plus the loopback plan's:
+
+- [CR-CARRIER-BREAKOUT](../../../docs/h7-platform/decisions.md#cr-carrier-breakout),
+  [CR-CARRIER-TEST-POINTS](../../../docs/h7-platform/decisions.md#cr-carrier-test-points),
+  [CR-CARRIER-USB-C](../../../docs/h7-platform/decisions.md#cr-carrier-usb-c),
+  [CR-CARRIER-ESD](../../../docs/h7-platform/decisions.md#cr-carrier-esd),
+  [CR-CARRIER-VBUS-SENSE](../../../docs/h7-platform/decisions.md#cr-carrier-vbus-sense),
+  [CR-CARRIER-VBUS-SENSE-CAP](../../../docs/h7-platform/decisions.md#cr-carrier-vbus-sense-cap),
+  [CR-CARRIER-USBSW-SELECT](../../../docs/h7-platform/decisions.md#cr-carrier-usbsw-select),
+  [CR-CARRIER-USBSW-SYMBOL](../../../docs/h7-platform/decisions.md#cr-carrier-usbsw-symbol),
+  [CR-CARRIER-RAIL-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-rail-loads),
+  [CR-CARRIER-VIN](../../../docs/h7-platform/decisions.md#cr-carrier-vin) and
+  [R-14](../../../docs/h7-platform/decisions.md#r-14), as on the flat page.
+- [CR-CARRIER-DUMMY-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-dummy-loads): R7 is
+  **162 Ω** on 3V3_D (re-applied at the loopback plan's Task 4 with U_ISO_M on the rail); R8 357 Ω on
+  VREF_A.
+- [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks): `carrier` is cut one,
+  unchanged, the first page.
+- [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators): cut one's
+  references are unchanged (J1-J8, F1, U1-U2, R1-R8, C1-C4, TP1-TP8).
+- [CR-CARRIER-CODEC-SUPPLY](../../../docs/h7-platform/decisions.md#cr-carrier-codec-supply): VIN_IN is
+  a port, because the codec's LDO (codec_5v page) is fed from it ahead of F1.
+- [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails),
+  [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags) and
+  [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check): no
+  power symbol or flag on the page; 0 of 40 ports on the wrong net.
+- The loopback plan's ledger ruling 5 (Task 3): the block ports every contract net plus VIN_IN, so its
+  sheet carries 40 hierarchical labels.
+
+### The tables after this page
+
+- `pwr-flag-homes.ts`: **GND and 3V3_D on the root.** The page alone reported `power_pin_not_driven`
+  on U1's GND (pin 5) and VCC (pin 10), both `power_in`; survey of the six drafts' embedded symbols:
+  no power output on either net (the file's header lists every non-passive pin). With the root's stub
+  flags on both, `/carrier/` reads 0 errors.
+- **No flag on VBUS, VIN_MOD or VREF_A.** The flat page flagged all five rails. A control copy of an
+  earlier build of this page that kept the flat page's VBUS flag, with that flag deleted, reported the
+  same two errors and nothing on VBUS: U2's VBUS (pin 5) is `passive` in the embedded
+  `Power_Protection:USBLC6-2SC6`, and no other pin on VBUS, VIN_MOD or VREF_A here is a power input.
+- `cross-page-drivers.ts` and `erc-allowances.ts`: nothing from this page.
+
+### Measurements, before (the flat page) and after (this page)
+
+Both columns by `draughting/pages/verify.sh drafted/h7-platform/h7-carrier carrier <sheet>` with the
+tables as this page leaves them; on the flat page verify.sh stops at the model comparison, so its
+remaining rows are the same steps run without stopping.
+
+| measure | flat page | page |
+| --- | --- | --- |
+| sha256 | `c9355a88...` | `3d9dae2c...` |
+| netlist export against the block's model: componentIdentity, netMembership, pinIdentity, values | 0, 0, 0, **1** (R7: the sheet says `147R`, the model `162R`) | 0, 0, 0, 0 |
+| footprints; footprints undeclared | 0; 31 (the model declares none) | 0; 31 |
+| exported components, nets, net members | 31, 52, 153 | 31, 52, 153 |
+| exported nets carrying a model net name | 40 of 52 | 40 of 52 (the 40 ports) |
+| ports whose label is on the wrong net | **5 of 40** (3V3_D, GND, VIN_MOD, VREF_A named by power symbols, not `/`-scoped; VIN_IN unlabelled) | 0 of 40 |
+| ERC, the sheet alone | 0 errors, 36 warnings (`lib_symbol_issues` 35, `lib_symbol_mismatch` 1) | 42 errors (`pin_not_connected` 40: each hierarchical label has no parent sheet; `power_pin_not_driven` 2, U1's GND and VCC), 2 warnings (`lib_symbol_issues` 1, U1's `h7-platform` library; `lib_symbol_mismatch` 1, U2) |
+| ERC under a one-block root, `/carrier/` | 0 errors, 0 warnings | **0 errors, 0 warnings** |
+| ERC under a one-block root, `/` | 78 errors (`hier_label_mismatch` 40: the flat page has no hierarchical label; `label_dangling` 38), 39 warnings | 38 errors (`label_dangling` 38, the stubs' labels, alone with one block; `erc_sheets.py` admits them), 2 warnings |
+| parenthesis depth at end, lowest | 0, 0 | 0, 0 |
+| true wire crossings, T-meetings | 33, 0 | **63**, 0 |
+| orphan junctions, of total | 0 of 31 | 0 of 45 |
+| wire-to-wire tees without a dot; collinear overlapping pairs; pins on a wire interior | 0; 0; 0 | 0; 0; 0 |
+| labels | 35 on 35 nets (local) | 40 on 40 nets, all hierarchical |
+| paper fit (US Letter) | fits | fits |
+| wire groups with more than one stroke | 0 of 55 | 0 of 48 |
+| symbols (parts, power symbols, PWR_FLAGs) | 66 (31, 30, 5) | 31 (31, 0, 0) |
+| placed pins | 188 (153 on parts) | 153 |
+| wires, total length | 139, 4378.96 mm | 208, 6035.04 mm |
+| wire corners | 11 | 40 |
+| junctions | 31 | 45 |
+| no-connects | 4 (U1 pins 3 and 4, J6's SBU1 and SBU2) | 4 |
+
+**The 30 new crossings, by cause** (the flat page's 33 are where they were, its record says where):
+
+- 14: the seven B-band taps (rows 11 to 17, down to U1, TP5-TP8 and R2/R3) now also cross rows 18
+  (3V3_D) and 19 (VIN_MOD), which were power symbols at each connector's pin on the flat page. The
+  flat page's record names that as the reason it drew them by symbol ("21 more crossings" for three
+  rows); row 20 (GND) is a stub west of the taps and reaches J4's pin 20 round the east of the
+  breakouts, which takes 7 of the 21 away.
+- 3: the 3V3_D tap to U1 crosses rows 19 and 20; the 3V3_D drop to R1 crosses row 19.
+- 1: the VIN_MOD tap crosses row 20's stub.
+- 1: 3V3_D from the entry strip crosses the entry strip's GND row.
+- 1: VIN_MOD over the entry strip crosses VREF_A's rise from TP3.
+- 1: the mid GND row crosses 3V3_D's drop into U1's VCC.
+- 2: GND down from the mid row to the bottom row crosses the D+ and D- lines.
+- 2: VBUS down to U2's VBUS pin crosses the mid GND row and the D+ line (on the flat page U2's VBUS had
+  its own symbol).
+- 4: VBUS to R2 crosses 3V3_D's drop at U1, VIN_MOD and VREF_A over the entry strip, and the GND run
+  down from J4's pin 20 (on the flat page R2's VBUS had its own symbol).
+
+Recorded so the cost is visible: driving the 14 down means taking rows 18 and 19 off the band, which
+leaves J4's pins 18 and 19 to reach their nets some other way; not drawn, so not measured.
+
+**`lib_symbol_issues` 1**, on U1: *"The current configuration does not include the symbol library
+'h7-platform'"*, the pedal pages' warning: a block page has no `.kicad_pro`, and kicad-cli 10.0.5 does
+not take the committed `sym-lib-table` without one. U1's symbol is embedded in the sheet. The flat
+page's 35 `copperhead_power` warnings are gone with its power symbols. **`lib_symbol_mismatch` 1**,
+on U2: the flat page's, measured in its record below (the embedded copy carries the parent's
+SOT-666 fields; a footprint for U2 is taken from the part, not the symbol).
+
+### What the page shows, as observations
+
+Coordinates are sheet millimetres, x east, y south.
+
+- The bands, the USB path and the entry strip are where the flat page drew them (its observations,
+  below). Each band row carries its hierarchical label at x 152.4 mm, on the wire.
+- B row 1 (VREF_A) rises at x 160.02 mm to y 22.86, runs west over J2's fields to x 104.14 and down to
+  TP3 and J8's pin 1.
+- B row 18 (3V3_D): down at x 154.94 to y 83.82 and west to U1's VCC column (x 121.92), which runs
+  from C1's top (y 78.74) to U1's VCC (y 88.9); down at x 187.96 to R1's top. From the entry strip,
+  3V3_D runs down from x 78.74 to y 60.96 and east to U1's VCC column.
+- B row 19 (VIN_MOD): down at x 149.86 to y 81.28, west to x 127.0, up to y 31.75 and west to x 50.8,
+  down to TP1 and F1.
+- GND: the entry strip's row at y 53.34 from J5 to TP4; the west edge at x 15.24 from y 53.34 to the
+  bottom row at y 127.0, which runs east under the shield's R6 and C2, the receptacle, U2, U1 and on
+  to x 134.62, where U1's S comes down; from there down to y 167.64 and east under J1 to J1's pin 20.
+  The mid row at y 86.36 from R5 east past R4, C3 and C1 to x 157.48, up to J2's pin 20 row; down
+  from the mid row at x 96.52 to the bottom row. J4's pin 20: west to x 241.3, down past R3 and C4's
+  GND row (y 91.44), to y 109.22, east to x 256.54, down to y 167.64 and west under J3 to its pin 20.
+- VBUS: the receptacle rail at y 71.12 east past U2's column (x 86.36, down to U2's VBUS) and C3 to x
+  124.46, up to y 19.05, east to x 259.08, down to y 83.82 and west to R2.
+- VIN_IN's label sits on the J5-F1 wire at x 27.94 mm, rotated 90.
+- The title block shows `h7-carrier: carrier` and the file name `carrier.kicad_sch`.
+
+## The flat page: cut one on one sheet (2026-11-11), the carrier page's starting point
+
+This is the flat page's record as it stood, moved under this heading by the loopback plan's Task 5,
+with one line amended (R7's value, in the rulings list). **Its repair record moved with it, to
+`repair/carrier/flat/`**: the `repair/` paths below now read `repair/carrier/flat/`. Its
+`replay.sh` stops at its first step since the loopback plan's Task 3 (its start sha256 is the flat
+intent's draft, and the model's carrier is now a block), and the board copies of the tools it ran
+that `draughting/pages/` now holds (`counts.py`, `depth.py`, `erc_counts.py`, `net_strokes.py`,
+`pins.py`, `render.sh`, `verify.sh`, `netcompare.ts` -> `block-netcompare.ts`) and `erc-control.sh`
+(a control of the deleted `erc_counts.py`) were deleted in favour of the shared ones (supersede means
+delete); every op-list, generating script, intent, pin file and stroke table is kept.
 
 **STATUS: REVIEWED, 2026-11-12.** The owner's verdict, verbatim: *"ok, approved"*.
 It is recorded in `../../../docs/schematic/verdicts.md`, bound to the sha256
@@ -25,8 +277,7 @@ a measurement another reader can check.
 | `sym-lib-table` | names one library, `h7-platform`, at `${KIPRJMOD}/../../../circuits/h7-platform/h7-platform.kicad_sym` - inside the repository, so it resolves from a fresh checkout. Every symbol is also embedded in the sheet. Measured: ERC from this directory reports no `h7-platform` library issue; the same ERC with an empty `sym-lib-table` reports one more `lib_symbol_issues` warning, naming `h7-platform` |
 | Netlist fixture | `../../../tests/fixtures/h7-carrier.net` is **`kicad-cli`'s export of this drafted page**, written by `make -C boards/h7-carrier netlist-agrees`. It is not derived from the model |
 
-The controller rulings this page rests on
------------------------------------------
+### The controller rulings this page rests on
 
 Each is a **controller ruling (the owner may override)**, not an owner decision,
 and each is recorded in `docs/h7-platform/decisions.md`:
@@ -39,12 +290,11 @@ and each is recorded in `docs/h7-platform/decisions.md`:
 - [CR-CARRIER-VBUS-SENSE-CAP](../../../docs/h7-platform/decisions.md#cr-carrier-vbus-sense-cap) - R-57's sense-node capacitor **C4**, 100 nF from USB_VBUS_SENSE to GND, in parallel with R3, a separate part from C3. The page shows its Value as `.1uF`, the form copperhead's intent gives it and C3.
 - [CR-CARRIER-USBSW-SELECT](../../../docs/h7-platform/decisions.md#cr-carrier-usbsw-select) - **U1's S pin (9) to GND**, its second port (pins 3, 4) not connected.
 - [CR-CARRIER-USBSW-SYMBOL](../../../docs/h7-platform/decisions.md#cr-carrier-usbsw-symbol) - **U1 is drawn from the project symbol** `h7-platform:TS3USB221RSER`.
-- [CR-CARRIER-RAIL-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-rail-loads) and [CR-CARRIER-DUMMY-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-dummy-loads) - J7 with R7 147R on 3V3_D, J8 with R8 357R on VREF_A.
+- [CR-CARRIER-RAIL-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-rail-loads) and [CR-CARRIER-DUMMY-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-dummy-loads) - J7 with R7 on 3V3_D (147R on this page, the value when it was drawn; **162 Ω since the loopback plan's Task 4**, CR-CARRIER-DUMMY-LOADS re-applied with U_ISO_M on the rail, so this page's R7 now disagrees with the model, and the carrier page above carries 162R), J8 with R8 357R on VREF_A.
 - [CR-CARRIER-VIN](../../../docs/h7-platform/decisions.md#cr-carrier-vin) - the VIN entry J5 and **the fuse F1, 0.75 A hold**, shown on the page as `0.75A hold`.
 - [R-14](../../../docs/h7-platform/decisions.md#r-14) - the USB isolation switch U1, its 3V3_D supply with C1, and its enable pull-up R1 on USB_EN_N.
 
-What the repair did, by class
------------------------------
+### What the repair did, by class
 
 **copperhead's placement was replaced, not adjusted.** The repaired page keeps
 copperhead's symbols, its embedded library, its title, its group rectangle and
@@ -63,8 +313,7 @@ and every wire on it is agent-authored**, written in `repair/layout.py` and
 | group rectangle and caption | resized to (13.97, 15.24)-(254.00, 168.91) mm and the caption moved with it | not a connectivity change |
 | title block | date 2026-11-11 (the draft carried copperhead's `2020-01-01`); `comment 1` = `generated - do not edit` | not a connectivity change |
 
-Measurements, before and after
-------------------------------
+### Measurements, before and after
 
 Before = the sheet `make draw` wrote, measured in `build/draw/h7-carrier/`.
 After = the sheet in this directory, measured here. Every number came from
@@ -127,8 +376,7 @@ model puts pins 1 and 6 on one net (USB_C_DP) and pins 3 and 4 on another
 D+ line north of it and a D- line south of it, and each of its four I/O pins is
 wired to its line. The table above is measured on this page.
 
-Choices made, and the ones not taken
-------------------------------------
+### Choices made, and the ones not taken
 
 - **One draft was taken.** The intent has one group (`carrier-board.drawing.ts`)
   and the repair replaced every placement, so no second group arrangement was
@@ -156,8 +404,7 @@ Choices made, and the ones not taken
   DUMMY_VREF_A, USB_CC1, USB_CC2, USB_C_DP, USB_C_DM, USB_SHIELD. Each is drawn
   as wire; the export names them by KiCad's own rule.
 
-Observations
-------------
+### Observations
 
 Coordinates are sheet millimetres, x east, y south.
 
@@ -192,8 +439,7 @@ Coordinates are sheet millimetres, x east, y south.
 - The title block shows `generated - do not edit` and the file name
   `h7-carrier.generated-do-not-edit.kicad_sch`.
 
-Left as it is, and why
-----------------------
+### Left as it is, and why
 
 - **The ERC warnings from this directory are the library-configuration kind**,
   not connectivity: `copperhead_power` is embedded in the sheet and named in no
@@ -206,9 +452,7 @@ Left as it is, and why
   the region changed since the previous page. The owner's verdict on this sheet
   is in `docs/schematic/verdicts.md`.
 
-U2's embedded symbol (`Power_Protection:USBLC6-2SC6`), measured against the sheet and the installed
-`Power_Protection.kicad_sym`
----------------------------------------------------------------------------------------------
+### U2's embedded symbol (`Power_Protection:USBLC6-2SC6`), measured against the sheet and the installed `Power_Protection.kicad_sym`
 
 | | embedded in the sheet (and so in the netlist fixture) | installed `USBLC6-2SC6` |
 | --- | --- | --- |

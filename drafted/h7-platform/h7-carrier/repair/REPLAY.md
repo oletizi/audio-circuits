@@ -1,66 +1,54 @@
-# Replaying the h7-carrier repair
+# Replaying the h7-carrier's pages
 
-**What this is.** The record of how `../h7-carrier.generated-do-not-edit.kicad_sch` was made
-from a fresh `make -C boards/h7-carrier draw` (`TOOLING.md` step 5.5). The replay drafts again,
-regenerates every op-list from the scripts here, checks each against the committed copy, applies
-them, and checks the result against the committed page byte for byte.
-
-| | sha256 |
-| --- | --- |
-| start: `build/draw/h7-carrier/h7-carrier.kicad_sch`, as `make draw` writes it (re-papered to US Letter) | `f5c427e8c6558c2e744762890dc8dd2a24bd39ff52784d29af9e4ad89c27419f` |
-| `build/draw/h7-carrier.intent.json`, the intent that draft came from (copied here as `intent.json`) | `804c48cfba820eebce830c3a7bce78bbebcbed4d5cb5d31f9337c2947377b439` |
-| end: the committed page | `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8` |
-
-## Replay
-
-From the repository root, with a new or empty work directory outside the repository
-(`replay.sh` refuses a non-empty one, so nothing an earlier run left there can be read as this
-run's result; it stops non-zero, naming the step, when any step cannot run or any file differs):
+**What this is.** The record of how each block page under `drafted/h7-platform/h7-carrier/` was
+made (`TOOLING.md` step 5.5; design change C3), and the one command that makes them again and
+checks every byte. The root sheet (Task 5 Steps 5-6 of the h7 carrier loopback plan) is not here
+yet.
 
 ```
-bash drafted/h7-platform/h7-carrier/repair/replay.sh <work-dir>
+bash drafted/h7-platform/h7-carrier/repair/replay.sh <new-or-empty-work-dir>
 ```
 
-`replay.sh` does, in order:
+It refuses a non-empty directory, stops non-zero naming the step when any step cannot run or any
+file differs, and ends `replay.sh: every sha256 reached`.
 
-1. `make -C boards/h7-carrier draw` (this writes `build/draw/h7-carrier*` inside the repository, overwriting any draft already there); checks the generated intent is byte-identical to
-   `intent.json` and the draft's sha256 is the start value above. A model change since this
-   repair stops the replay here, by name.
-2. `python3 net_strokes.py` on the draft: copperhead's stroke for each net. Checked against
-   `net_strokes.json`.
-3. `python3 01-place.py` on the draft, writing `01-place.json`; checked against the committed copy;
-   `akcli plan`, then `akcli draw --apply`, which must report `APPLIED`.
-4. `python3 pins.py` on the placed sheet: every pin point akcli reports, cross-checked against the
-   sheet's own `lib_symbols`. Checked against `pins.json`.
-5. `python3 02-wire.py`, writing `02-wire.json` and its sidecar `02-wire.nets.json`; both checked
-   against the committed copies; `akcli plan`, then `akcli draw --apply`.
-6. `python3 03-text-edits.py`: wire strokes, fields, the group rectangle and caption.
-7. Checks the sha256 is the end value above and the sheet is byte-identical to the committed page.
-8. Makes the page's `sym-lib-table` (one row, `h7-platform`, naming `circuits/h7-platform/h7-platform.kicad_sym` in place in the repository) and checks it is byte-identical to the committed one.
+## The pages, and how each is made
 
-Toolchain: copperhead 0.12.0 and akcli 0.22.0 under `draughting/` (`make draught-doctor` matched
-every pinned tool), kicad-cli 10.0.5, python3, bun. Replayed on 2026-11-11 into a new directory and
-reached the end sha256.
+| page | how | start | end sha256 |
+| --- | --- | --- | --- |
+| `carrier.kicad_sch` | repaired from the flat page (an existing page with a verdict) | the flat page, `git show 2edf28c8:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`, sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8` | `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` |
 
-Then, to check and look at the result:
+### carrier (cut one)
 
-```
-bash drafted/h7-platform/h7-carrier/repair/verify.sh <sheet.kicad_sch>
-bash drafted/h7-platform/h7-carrier/repair/render.sh <sheet.kicad_sch> <out-dir>
-```
+`replay.sh`'s `replay_carrier`, in order, each generated file checked byte for byte against the
+committed copy in `carrier/`, each op-list dry-run with `akcli plan` and then applied with `akcli
+draw --apply`, which must report `APPLIED`:
 
-## The files
+1. `git show` the flat page into the work directory; check its sha256.
+2. `python3 carrier/01-strip.py` -> `carrier/01-strip.json`: delete every wire, label, junction and
+   no-connect (by uuid), every power symbol and PWR_FLAG, and set R7's Value to the model's 162R.
+3. `python3 draughting/pages/pins.py` -> `carrier/pins.json`; `bun draughting/pages/ports.ts` ->
+   `carrier/ports.json`.
+4. `python3 carrier/02-wire.py` -> `carrier/02-wire.json` and its sidecar `carrier/02-wire.nets.json`:
+   every wire, junction, no-connect, one local label per port, and the title block (from
+   `tools/title_block.py`).
+5. `bun tools/draught/hierarchical-labels.ts ops` -> `carrier/04-hierarchical-labels.json`; then its
+   `check`, the post-condition (one hierarchical label per port, no global label).
+6. `python3 carrier/05-text-edits.py`: wire strokes (from `carrier/flat/net_strokes.json`), the group
+   rectangle and the caption.
+7. Check the sha256 and that the sheet is byte-identical to the committed page.
 
-| file | what it is |
-| --- | --- |
-| `intent.json` | the copperhead intent `drawingIntent()` generated from `circuits/h7-platform/carrier-board.ts` at draft time |
-| `layout.py` | every part, power symbol and flag position, rotation and mirror, and the band columns, in mils; the one place this page's placement is written |
-| `01-place.py` -> `01-place.json` | akcli op-list: delete every copperhead wire, label, junction and no-connect, delete the six power symbols the page does not use, then move and orient every part and the rest of the power symbols to `layout.py` |
-| `pins.py` -> `pins.json` | the pin points after 01, from `akcli component --json`, each cross-checked against `lib_symbols` (the `akcli pins` command is not used: `TOOLING.md` step 4 records its mixed units) |
-| `02-wire.py` -> `02-wire.json`, `02-wire.nets.json` | akcli op-list: every wire as one straight segment with the net it is drawn for (the sidecar), a junction wherever three or more connections meet, the four no-connects, one local label per breakout-band net, and the title block (date, `comment 1` = `generated - do not edit`) |
-| `net_strokes.py` -> `net_strokes.json` | copperhead's per-net wire stroke, read off the draft; refuses a net drawn in two strokes |
-| `03-text-edits.py` | what akcli 0.22.0 has no op for: each wire's stroke from its net, every part's Reference and Value and every power symbol's Value as literals, and the group rectangle and caption |
-| `netcompare.ts` | `compareSheetToModel` over a `kicad-cli` export, printing all six lists and the count of exported nets that carry a model net name |
-| `verify.sh` | the verification set: sha256, parenthesis depth (`depth.py`), the netlist export against the model (`netcompare.ts`), ERC (`erc_counts.py`), the `draughting/measure/` selftest, crossings, junction audit, label survey, paper fit, and `counts.py` |
-| `render.sh` | PDF, SVG and a 150 dpi PNG of one sheet |
-| `depth.py`, `erc_counts.py`, `counts.py` | copied unchanged from `../../../transistor-preamp/transistor-preamp-staged/repair/` |
+`carrier/intent.json` is the intent `make -C boards/h7-carrier draw` generated for the block on
+2026-11-30 (`build/draw/h7-carrier/carrier.intent.json`); the page was not drafted from it, and
+`02-wire.py` reads it for each pin's net. `carrier/flat/` is the flat page's own repair record,
+moved here (its `REPLAY.md` says how the flat page was made; its `replay.sh` stops at its first step
+since the model's carrier became a block).
+
+## The rest
+
+The committed `sym-lib-table` is made and compared, as the pedal's replay does: it names
+`circuits/h7-platform/h7-platform.kicad_sym` in place in the repository.
+
+Toolchain: akcli 0.22.0 under `draughting/` (`make draught-doctor` matched every pinned tool),
+kicad-cli 10.0.5, python3, bun. Replayed 2026-11-30 into a new directory and reached every sha256
+above.
