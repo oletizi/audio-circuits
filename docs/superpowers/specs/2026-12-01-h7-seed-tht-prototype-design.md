@@ -33,7 +33,10 @@ OWNER-PROTOTYPE-LAYOUT-BEFORE-FREEZE and OWNER-PROTOTYPE-THT-SEED.
 2. **Every panel-mating part sits at its layout B position**, so the board can be
    fitted into the 1590BB-size box later without redesign, and the physical
    layout itself can be tried and iterated.
-3. **Hand-buildable by the owner:** every part through-hole.
+3. **Hand-buildable by the owner:** every part the owner fits is through-hole.
+   The full pedal's codec path is on the board as unfitted surface-mount
+   footprints (see **The audio paths**); nothing surface-mount is needed for the
+   prototype to work.
 4. **Firmware carries over:** each function sits on the Seed pin the contract
    (`circuits/h7-platform/module-interface.json`) assigns it, so firmware written
    for the prototype runs on the full pedal's pin map unchanged, except where
@@ -47,9 +50,9 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
 
 - **Firmware.** The owner: *"Don't worry about firmware. I'll take care of that
   separately."*
-- **The full pedal's power protection and power-fail circuits, its own codec
-  domain, and the I²C expansion bus.** The Seed's own regulator stands in for
-  the power circuits. (The codec is the open question below.)
+- **The full pedal's power protection and power-fail circuits, and the I²C
+  expansion bus.** The Seed's own regulator stands in for the power circuits.
+  The codec path is on the board but not fitted (see **The audio paths**).
 - **Any change to the h7-pedal, h7-module or bring-up carrier** models, pages or
   contract. The prototype is a new circuit beside them.
 - **The contract freeze.** Its five open blockers concern the h7-module's own
@@ -65,7 +68,9 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
    something else.
 2. **A pin assignment differing from the contract that nobody named.** Firmware
    written against the prototype would then break on the full pedal.
-3. **A surface-mount part on the board.** The owner cannot build it.
+3. **A surface-mount part the prototype needs fitted.** The owner cannot build
+   it. The unfitted footprints of the board's codec path are the owner's own
+   call (Decisions) and are not needed for the prototype to work.
 4. **A drawing or layout adopted without the owner seeing it.**
    `EVALUATING-DRAWINGS.md` binds the schematic pages and the layout renders.
 5. **A layout's acceptance criteria authored by the agent producing it** (the
@@ -83,6 +88,7 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
 | The 1590BB-size box and layout B | owner: *"yes. Part of the purpose of the prototype is to test (and potentially iterate on) physical layout."* | the box and layout the owner chose on 2026-10-05 (O-17, O-18; `mechanical-and-controls.md` EC-ENCLOSURE, EC-LAYOUT-B, §4.1) |
 | Firmware out of scope | owner | quoted under Non-goals |
 | MIDI in and out on 3.5 mm TRS jacks, Type A wiring | owner, 2026-12-01, asked *"What kind of MIDI sockets do you want?"* (5-pin DIN, 3.5 mm TRS, or an internal header): *"TRS--type A"* | settles Open question 2's connector form; their panel positions stay with Open question 3 |
+| Both audio paths on the board, chosen by jumpers; the board's own codec not fitted for the prototype | owner, 2026-12-01: *"Can we keep the codec on the audio board and not populate it for the prototype, using the compute module or the audio board's codec in a configurable way?"*; asked *"Should I add this to the prototype design and draw the jumper arrangement for you to look at?"*, the owner: *"yes"* | settles Open question 1. Before it, the controller laid out moving the codec onto our module (amending O-2); the owner did not take that and kept O-2 |
 | Contract pin assignments | controller default; owner *"That looks right"* | goal 4 |
 | The full design's circuits where a through-hole realisation exists; a named substitution where not | controller default; owner *"That looks right"* | the prototype then tests the real design wherever it can |
 | Both footprints (pot and button) at every control position | controller default; owner *"That looks right"* | the full design's EC-CONTROL-POSITIONS does the same |
@@ -108,7 +114,7 @@ that it does not.
 
 | Function | Contract pins | What the prototype carries |
 | --- | --- | --- |
-| Audio, stereo in and out | see **Open questions** | input and output buffering with through-hole op-amps; jacks at layout B's wall positions (J_IN_L/R right wall, J_OUT_L/R left wall) |
+| Audio, stereo in and out | 16-19 (the Seed's codec) or 32-35 (the board's codec), by jumper | input and output buffering with through-hole op-amps; jacks at layout B's wall positions (J_IN_L/R right wall, J_OUT_L/R left wall). See **The audio paths** |
 | Relay true bypass | 8 RELAY_EN | two through-hole DPDT relays at layout B's rear corners, driven as the full design drives them, with a through-hole driver. The relay coil supply is the builder's (contract S-2: the Seed's 3V3 pin has no published rating) |
 | Control positions | 22-27 POS1-POS6; 21 VREF_A | an RV16AF-41 pot and an HCTL TC-6610-17-100G button footprint at each layout B position, as EC-CONTROL-POSITIONS |
 | Footswitches | 6 FSW1, 9 FSW2 | the hung switch boards at layout B's positions, with the full design's series resistance (S-5) |
@@ -119,7 +125,39 @@ that it does not.
 | Power | 39 VIN_MOD; 20, 40 GND | J_DC at layout B's position; GND pins 20 and 40 joined (S-4) |
 | Hardware revision | 29 HW_REV | a divider giving the prototype its own HW_REV value, so firmware can tell it from the full pedal (the builder picks a value the full design does not use) |
 | Spare pins | 1, 2, 3, 7, 10 SPARE1-5; 12, 13 I²C | brought to a 0.1 in header for experiments (controller default, not yet put to the owner; cheap, and the owner wants to iterate) |
-| Reserved | 16-19 | see **Open questions** |
+| Reserved in the contract | 16-19 | used here, through the jumpers: a named departure from the contract (goal 4), see **The audio paths** |
+
+**The audio paths.** The owner's decision (Decisions): the board carries both.
+
+- **The module's codec path:** the input buffers feed Seed pins 16 and 17 (audio
+  in L, R) and Seed pins 18 and 19 (audio out L, R) feed the output buffers.
+  With a Seed fitted, its onboard codec does the audio. Our own module has no
+  codec, so with it fitted this path is silent.
+- **The board's codec path:** the full pedal's PCM3060 codec on SAI2, pins
+  32-35, with its oscillator, its VDD regulator and the SAI isolation buffers,
+  as the full design draws them (`analog.md` §13, the `codec`, `codec_sup` and
+  `sai_iso` blocks). **Not fitted on the prototype**; the footprints are there
+  so the parts can be fitted later, by hand or by an assembler. Whether a
+  through-hole 12.288 MHz 3.3 V oscillator can stand in for the leadless one is
+  the builder's to find; if one exists, its footprint goes beside the leadless
+  one.
+- **Selection:** one through-hole 3-pin header with a shunt per audio line,
+  four in all (in L, in R, out L, out R). The centre pin goes to the buffer; the
+  outer pins go to the Seed pin or to the codec pin. One shunt can join only one
+  side, so two codecs never drive the same line. The two output lines matter
+  most here, since both codecs drive them; the input lines are selected the same
+  way so an unselected codec input does not load the buffer.
+- **Levels:** the Seed's codec (WM8731 on Rev5, PCM3060 on Rev7) and the board's
+  PCM3060 take and give different levels. Each path gets its own level
+  adjustment, extending the per-revision adjustment the owner approved under
+  Open question 1.
+- **Firmware** differs with the jumper setting: the Seed-codec path in one, the
+  full pedal's SAI2 path in the other. That is the owner's (Non-goals).
+- **The contract:** pins 16-19 are `reservedCompatibility`, *"Unconnected on
+  every audio board and on our module; the gate refuses to assign it"*. The
+  prototype connects them, as a named departure. Whether the full h7-pedal
+  should carry the same jumpers, which would amend the contract, is not decided
+  here.
 
 **USB note, a correction to what the owner was told.** The controller said the
 panel USB would let firmware load with the board in its box. That holds only
@@ -165,7 +203,10 @@ a fully specified assembly BOM is not required (G245).
 
 ## Open questions
 
-1. **Which codec does the prototype's audio run through?** *(The owner's: it
+1. **Which codec does the prototype's audio run through?** **Settled by the
+   owner, 2026-12-01: both paths, chosen by jumpers, the board's codec not
+   fitted** (Decisions; **The audio paths**). The question as it was put:
+   *(The owner's: it
    changes the board and the firmware.)* The controller told the owner the
    prototype would rely on the Seed's own codec, and missed that the contract
    forbids it: Seed pins 16-19 carry the Seed's onboard codec's analog audio,
