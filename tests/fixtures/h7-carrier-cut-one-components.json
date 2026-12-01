@@ -1,0 +1,1244 @@
+[
+  {
+    "id": "j_mod_a",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "mpn": "801-43-020-10-012000",
+      "symbol": "Connector_Generic:Conn_01x20",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "SPARE1"
+          },
+          "2": {
+            "kind": "net",
+            "net": "SPARE2"
+          },
+          "3": {
+            "kind": "net",
+            "net": "SPARE3"
+          },
+          "4": {
+            "kind": "net",
+            "net": "LED2"
+          },
+          "5": {
+            "kind": "net",
+            "net": "LED1"
+          },
+          "6": {
+            "kind": "net",
+            "net": "FSW1"
+          },
+          "7": {
+            "kind": "net",
+            "net": "SPARE4"
+          },
+          "8": {
+            "kind": "net",
+            "net": "RELAY_EN"
+          },
+          "9": {
+            "kind": "net",
+            "net": "FSW2"
+          },
+          "10": {
+            "kind": "net",
+            "net": "SPARE5"
+          },
+          "11": {
+            "kind": "net",
+            "net": "USB_EN_N"
+          },
+          "12": {
+            "kind": "net",
+            "net": "EXP_I2C_SCL"
+          },
+          "13": {
+            "kind": "net",
+            "net": "EXP_I2C_SDA"
+          },
+          "14": {
+            "kind": "net",
+            "net": "MIDI_UART_TX"
+          },
+          "15": {
+            "kind": "net",
+            "net": "MIDI_UART_RX"
+          },
+          "16": {
+            "kind": "net",
+            "net": "RESERVED_16"
+          },
+          "17": {
+            "kind": "net",
+            "net": "RESERVED_17"
+          },
+          "18": {
+            "kind": "net",
+            "net": "RESERVED_18"
+          },
+          "19": {
+            "kind": "net",
+            "net": "RESERVED_19"
+          },
+          "20": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "parts.md:158 (R-61); pad nets from module-interface.json; architecture.md section 4.2"
+    }
+  },
+  {
+    "id": "j_mod_b",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "mpn": "801-43-020-10-012000",
+      "symbol": "Connector_Generic:Conn_01x20",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "VREF_A"
+          },
+          "2": {
+            "kind": "net",
+            "net": "POS1"
+          },
+          "3": {
+            "kind": "net",
+            "net": "POS2"
+          },
+          "4": {
+            "kind": "net",
+            "net": "POS3"
+          },
+          "5": {
+            "kind": "net",
+            "net": "POS4"
+          },
+          "6": {
+            "kind": "net",
+            "net": "POS5"
+          },
+          "7": {
+            "kind": "net",
+            "net": "POS6"
+          },
+          "8": {
+            "kind": "net",
+            "net": "EXPR_TIP"
+          },
+          "9": {
+            "kind": "net",
+            "net": "HW_REV"
+          },
+          "10": {
+            "kind": "net",
+            "net": "EXPR_DETECT"
+          },
+          "11": {
+            "kind": "net",
+            "net": "USB_VBUS_SENSE"
+          },
+          "12": {
+            "kind": "net",
+            "net": "CODEC_DOUT"
+          },
+          "13": {
+            "kind": "net",
+            "net": "CODEC_DIN"
+          },
+          "14": {
+            "kind": "net",
+            "net": "CODEC_LRCK"
+          },
+          "15": {
+            "kind": "net",
+            "net": "CODEC_BCK"
+          },
+          "16": {
+            "kind": "net",
+            "net": "USB_DM"
+          },
+          "17": {
+            "kind": "net",
+            "net": "USB_DP"
+          },
+          "18": {
+            "kind": "net",
+            "net": "3V3_D"
+          },
+          "19": {
+            "kind": "net",
+            "net": "VIN_MOD"
+          },
+          "20": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "parts.md:158 (R-61); pad nets from module-interface.json; architecture.md section 4.2"
+    }
+  },
+  {
+    "id": "brk_a",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector_Generic:Conn_01x20",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "SPARE1"
+          },
+          "2": {
+            "kind": "net",
+            "net": "SPARE2"
+          },
+          "3": {
+            "kind": "net",
+            "net": "SPARE3"
+          },
+          "4": {
+            "kind": "net",
+            "net": "LED2"
+          },
+          "5": {
+            "kind": "net",
+            "net": "LED1"
+          },
+          "6": {
+            "kind": "net",
+            "net": "FSW1"
+          },
+          "7": {
+            "kind": "net",
+            "net": "SPARE4"
+          },
+          "8": {
+            "kind": "net",
+            "net": "RELAY_EN"
+          },
+          "9": {
+            "kind": "net",
+            "net": "FSW2"
+          },
+          "10": {
+            "kind": "net",
+            "net": "SPARE5"
+          },
+          "11": {
+            "kind": "net",
+            "net": "USB_EN_N"
+          },
+          "12": {
+            "kind": "net",
+            "net": "EXP_I2C_SCL"
+          },
+          "13": {
+            "kind": "net",
+            "net": "EXP_I2C_SDA"
+          },
+          "14": {
+            "kind": "net",
+            "net": "MIDI_UART_TX"
+          },
+          "15": {
+            "kind": "net",
+            "net": "MIDI_UART_RX"
+          },
+          "16": {
+            "kind": "net",
+            "net": "RESERVED_16"
+          },
+          "17": {
+            "kind": "net",
+            "net": "RESERVED_17"
+          },
+          "18": {
+            "kind": "net",
+            "net": "RESERVED_18"
+          },
+          "19": {
+            "kind": "net",
+            "net": "RESERVED_19"
+          },
+          "20": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-BREAKOUT; architecture.md:356"
+    }
+  },
+  {
+    "id": "brk_b",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector_Generic:Conn_01x20",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "VREF_A"
+          },
+          "2": {
+            "kind": "net",
+            "net": "POS1"
+          },
+          "3": {
+            "kind": "net",
+            "net": "POS2"
+          },
+          "4": {
+            "kind": "net",
+            "net": "POS3"
+          },
+          "5": {
+            "kind": "net",
+            "net": "POS4"
+          },
+          "6": {
+            "kind": "net",
+            "net": "POS5"
+          },
+          "7": {
+            "kind": "net",
+            "net": "POS6"
+          },
+          "8": {
+            "kind": "net",
+            "net": "EXPR_TIP"
+          },
+          "9": {
+            "kind": "net",
+            "net": "HW_REV"
+          },
+          "10": {
+            "kind": "net",
+            "net": "EXPR_DETECT"
+          },
+          "11": {
+            "kind": "net",
+            "net": "USB_VBUS_SENSE"
+          },
+          "12": {
+            "kind": "net",
+            "net": "CODEC_DOUT"
+          },
+          "13": {
+            "kind": "net",
+            "net": "CODEC_DIN"
+          },
+          "14": {
+            "kind": "net",
+            "net": "CODEC_LRCK"
+          },
+          "15": {
+            "kind": "net",
+            "net": "CODEC_BCK"
+          },
+          "16": {
+            "kind": "net",
+            "net": "USB_DM"
+          },
+          "17": {
+            "kind": "net",
+            "net": "USB_DP"
+          },
+          "18": {
+            "kind": "net",
+            "net": "3V3_D"
+          },
+          "19": {
+            "kind": "net",
+            "net": "VIN_MOD"
+          },
+          "20": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-BREAKOUT; architecture.md:356"
+    }
+  },
+  {
+    "id": "tp_vin_mod",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:TestPoint",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "VIN_MOD"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "architecture.md:356 (test points on VIN_MOD, 3V3_D, VREF_A, GND and the SAI nets); ruling CR-CARRIER-TEST-POINTS"
+    }
+  },
+  {
+    "id": "tp_3v3d",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:TestPoint",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "3V3_D"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "architecture.md:356 (test points on VIN_MOD, 3V3_D, VREF_A, GND and the SAI nets); ruling CR-CARRIER-TEST-POINTS"
+    }
+  },
+  {
+    "id": "tp_vref_a",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:TestPoint",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "VREF_A"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "architecture.md:356 (test points on VIN_MOD, 3V3_D, VREF_A, GND and the SAI nets); ruling CR-CARRIER-TEST-POINTS"
+    }
+  },
+  {
+    "id": "tp_gnd",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:TestPoint",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "architecture.md:356 (test points on VIN_MOD, 3V3_D, VREF_A, GND and the SAI nets); ruling CR-CARRIER-TEST-POINTS"
+    }
+  },
+  {
+    "id": "tp_codec_dout",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:TestPoint",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "CODEC_DOUT"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "architecture.md:356 (test points on VIN_MOD, 3V3_D, VREF_A, GND and the SAI nets); ruling CR-CARRIER-TEST-POINTS"
+    }
+  },
+  {
+    "id": "tp_codec_din",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:TestPoint",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "CODEC_DIN"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "architecture.md:356 (test points on VIN_MOD, 3V3_D, VREF_A, GND and the SAI nets); ruling CR-CARRIER-TEST-POINTS"
+    }
+  },
+  {
+    "id": "tp_codec_lrck",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:TestPoint",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "CODEC_LRCK"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "architecture.md:356 (test points on VIN_MOD, 3V3_D, VREF_A, GND and the SAI nets); ruling CR-CARRIER-TEST-POINTS"
+    }
+  },
+  {
+    "id": "tp_codec_bck",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:TestPoint",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "CODEC_BCK"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "architecture.md:356 (test points on VIN_MOD, 3V3_D, VREF_A, GND and the SAI nets); ruling CR-CARRIER-TEST-POINTS"
+    }
+  },
+  {
+    "id": "j_vin",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector_Generic:Conn_01x02",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "VIN_IN"
+          },
+          "2": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-VIN; architecture.md:356 (a current-limited VIN entry, with a fuse)"
+    }
+  },
+  {
+    "id": "f_vin",
+    "kind": "ic",
+    "parameters": {},
+    "part": {
+      "symbol": "Device:Fuse",
+      "value": "0.75A hold"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "VIN_IN"
+          },
+          "2": {
+            "kind": "net",
+            "net": "VIN_MOD"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-VIN; architecture.md:356 (a current-limited VIN entry, with a fuse); hold 0.75 A from power.md:246 and power.md:240"
+    }
+  },
+  {
+    "id": "j_dummy_3v3d",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector_Generic:Conn_01x02",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "3V3_D"
+          },
+          "2": {
+            "kind": "net",
+            "net": "DUMMY_3V3D"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-DUMMY-LOADS; architecture.md:356 (dummy loads at the contract limits, fitted by jumper)"
+    }
+  },
+  {
+    "id": "r_dummy_3v3d",
+    "kind": "resistor",
+    "parameters": {
+      "ohms": 147
+    },
+    "part": {
+      "symbol": "Device:R"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "DUMMY_3V3D"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-DUMMY-LOADS; architecture.md:356 (dummy loads at the contract limits, fitted by jumper); 147 ohm 1 % 1206"
+    }
+  },
+  {
+    "id": "j_dummy_vref_a",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector_Generic:Conn_01x02",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "VREF_A"
+          },
+          "2": {
+            "kind": "net",
+            "net": "DUMMY_VREF_A"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-DUMMY-LOADS; architecture.md:356 (dummy loads at the contract limits, fitted by jumper)"
+    }
+  },
+  {
+    "id": "r_dummy_vref_a",
+    "kind": "resistor",
+    "parameters": {
+      "ohms": 357
+    },
+    "part": {
+      "symbol": "Device:R"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "DUMMY_VREF_A"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-DUMMY-LOADS; architecture.md:356 (dummy loads at the contract limits, fitted by jumper); 357 ohm 1 % 0805"
+    }
+  },
+  {
+    "id": "u_usbsw",
+    "kind": "ic",
+    "parameters": {},
+    "part": {
+      "mpn": "TS3USB221RSER",
+      "symbol": "h7-platform:TS3USB221RSER"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "USB_C_DP"
+          },
+          "2": {
+            "kind": "net",
+            "net": "USB_C_DM"
+          },
+          "3": {
+            "kind": "nc"
+          },
+          "4": {
+            "kind": "nc"
+          },
+          "5": {
+            "kind": "net",
+            "net": "GND"
+          },
+          "6": {
+            "kind": "net",
+            "net": "USB_EN_N"
+          },
+          "7": {
+            "kind": "net",
+            "net": "USB_DM"
+          },
+          "8": {
+            "kind": "net",
+            "net": "USB_DP"
+          },
+          "9": {
+            "kind": "net",
+            "net": "GND"
+          },
+          "10": {
+            "kind": "net",
+            "net": "3V3_D"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "decisions.md R-14; parts.md:145; architecture.md:258; S and port 2: ruling CR-CARRIER-USBSW-SELECT"
+    }
+  },
+  {
+    "id": "r_usben",
+    "kind": "resistor",
+    "parameters": {
+      "ohms": 10000
+    },
+    "part": {
+      "symbol": "Device:R"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "3V3_D"
+          },
+          "b": {
+            "kind": "net",
+            "net": "USB_EN_N"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "decisions.md R-14; parts.md:145; architecture.md:258 (R_USBEN 10.0 kOhm 1 %)"
+    }
+  },
+  {
+    "id": "c_usbsw",
+    "kind": "capacitor",
+    "parameters": {
+      "farads": 1e-7
+    },
+    "part": {
+      "symbol": "Device:C"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "3V3_D"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "TI SCDS220M p. 15 section 8.3 (a bypass capacitor at VCC); 100 nF per the plan's Task 5 (USB path)"
+    }
+  },
+  {
+    "id": "u_esd",
+    "kind": "ic",
+    "parameters": {},
+    "part": {
+      "mpn": "USBLC6-2SC6",
+      "symbol": "Power_Protection:USBLC6-2SC6"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "1": {
+            "kind": "net",
+            "net": "USB_C_DP"
+          },
+          "2": {
+            "kind": "net",
+            "net": "GND"
+          },
+          "3": {
+            "kind": "net",
+            "net": "USB_C_DM"
+          },
+          "4": {
+            "kind": "net",
+            "net": "USB_C_DM"
+          },
+          "5": {
+            "kind": "net",
+            "net": "VBUS"
+          },
+          "6": {
+            "kind": "net",
+            "net": "USB_C_DP"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "parts.md:146 (D10); schematic-checklist.md:213 USB-04; controller ruling CR-CARRIER-ESD"
+    }
+  },
+  {
+    "id": "c_vbus",
+    "kind": "capacitor",
+    "parameters": {
+      "farads": 1e-7
+    },
+    "part": {
+      "symbol": "Device:C"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "VBUS"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "schematic-checklist.md:213 USB-04 (C_VBUS 100 nF X7R 50 V at the USBLC6-2 pin 5); controller ruling CR-CARRIER-ESD"
+    }
+  },
+  {
+    "id": "j_usb",
+    "kind": "connector",
+    "parameters": {},
+    "part": {
+      "symbol": "Connector:USB_C_Receptacle_USB2.0_16P",
+      "electricallyInert": true
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "A1": {
+            "kind": "net",
+            "net": "GND"
+          },
+          "A4": {
+            "kind": "net",
+            "net": "VBUS"
+          },
+          "A5": {
+            "kind": "net",
+            "net": "USB_CC1"
+          },
+          "A6": {
+            "kind": "net",
+            "net": "USB_C_DP"
+          },
+          "A7": {
+            "kind": "net",
+            "net": "USB_C_DM"
+          },
+          "A8": {
+            "kind": "nc"
+          },
+          "A9": {
+            "kind": "net",
+            "net": "VBUS"
+          },
+          "A12": {
+            "kind": "net",
+            "net": "GND"
+          },
+          "B1": {
+            "kind": "net",
+            "net": "GND"
+          },
+          "B4": {
+            "kind": "net",
+            "net": "VBUS"
+          },
+          "B5": {
+            "kind": "net",
+            "net": "USB_CC2"
+          },
+          "B6": {
+            "kind": "net",
+            "net": "USB_C_DP"
+          },
+          "B7": {
+            "kind": "net",
+            "net": "USB_C_DM"
+          },
+          "B8": {
+            "kind": "nc"
+          },
+          "B9": {
+            "kind": "net",
+            "net": "VBUS"
+          },
+          "B12": {
+            "kind": "net",
+            "net": "GND"
+          },
+          "SH": {
+            "kind": "net",
+            "net": "USB_SHIELD"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-USB-C"
+    }
+  },
+  {
+    "id": "r_cc1",
+    "kind": "resistor",
+    "parameters": {
+      "ohms": 5100
+    },
+    "part": {
+      "symbol": "Device:R"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "USB_CC1"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-USB-C; processor-and-memory.md:267 (5.1 kOhm Rd)"
+    }
+  },
+  {
+    "id": "r_cc2",
+    "kind": "resistor",
+    "parameters": {
+      "ohms": 5100
+    },
+    "part": {
+      "symbol": "Device:R"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "USB_CC2"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-USB-C; processor-and-memory.md:267 (5.1 kOhm Rd)"
+    }
+  },
+  {
+    "id": "r_shld",
+    "kind": "resistor",
+    "parameters": {
+      "ohms": 1000000
+    },
+    "part": {
+      "symbol": "Device:R"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "USB_SHIELD"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-USB-C; schematic-checklist.md:214 USB-05 (R_SHLD 1 MOhm)"
+    }
+  },
+  {
+    "id": "c_shld",
+    "kind": "capacitor",
+    "parameters": {
+      "farads": 4.7e-9
+    },
+    "part": {
+      "symbol": "Device:C"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "USB_SHIELD"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-USB-C; schematic-checklist.md:214 USB-05 (C_SHLD 4.7 nF 2 kV)"
+    }
+  },
+  {
+    "id": "r_vbus_top",
+    "kind": "resistor",
+    "parameters": {
+      "ohms": 12000
+    },
+    "part": {
+      "symbol": "Device:R"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "VBUS"
+          },
+          "b": {
+            "kind": "net",
+            "net": "USB_VBUS_SENSE"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-VBUS-SENSE; architecture.md:257 (12.0 kOhm over 20.0 kOhm, 1 %)"
+    }
+  },
+  {
+    "id": "r_vbus_bot",
+    "kind": "resistor",
+    "parameters": {
+      "ohms": 20000
+    },
+    "part": {
+      "symbol": "Device:R"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "USB_VBUS_SENSE"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-VBUS-SENSE; architecture.md:257 (12.0 kOhm over 20.0 kOhm, 1 %)"
+    }
+  },
+  {
+    "id": "c_vbus_sense",
+    "kind": "capacitor",
+    "parameters": {
+      "farads": 1e-7
+    },
+    "part": {
+      "symbol": "Device:C"
+    },
+    "pins": {},
+    "units": [
+      {
+        "name": "MAIN",
+        "pins": {
+          "a": {
+            "kind": "net",
+            "net": "USB_VBUS_SENSE"
+          },
+          "b": {
+            "kind": "net",
+            "net": "GND"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "source": "controller ruling CR-CARRIER-VBUS-SENSE-CAP; R-57's option (parts.md:177, 100 nF X7R, C1591); analog.md FIG-VBUS-HOTPLUG; issue 30"
+    }
+  }
+]
