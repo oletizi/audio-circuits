@@ -45,11 +45,19 @@ describe("the contract's nulls (CONTRACT-FREEZE blocker 10)", () => {
       .filter((n) => n.status === s)
       .map((n) => `${n.pin}.${n.key}`)
 
-  // Blocker 10 stays open for these alone. The final review's consistency caveat: 20, 21 and 40's
-  // port fields are missing under SPLIT line 475's literal "power and NC", while 38 and 39's are
-  // derived; the freeze decision may want to treat all five pins alike.
-  test("the nulls no line establishes as structural (missing) are exactly these", () => {
-    expect(withStatus("missing")).toEqual([
+  // Blocker 10 is closed when no null is missing. These 19 were missing under SPLIT line 475's
+  // literal "power and NC" and the per-pin current fields' "Where relevant"; the owner decision
+  // OWNER-CONTRACT-PIN-NULLS (decisions.md, 2026-11-30) settles them: a null current on a power,
+  // reference or ground pin means the rail's limit in rails[], and a null port field means no
+  // MCU port. Pinned so a new missing null, or one the ruling does not cover, shows up here.
+  test("no null is missing", () => {
+    expect(withStatus("missing")).toEqual([])
+  })
+
+  test("the nulls the owner's ruling settles are exactly these, each citing it", () => {
+    const ruled = classifyContractNulls(TEXT).filter((n) => n.status === "ruled")
+    expect(ruled.every((n) => n.basis.startsWith("OWNER-CONTRACT-PIN-NULLS"))).toBe(true)
+    expect(withStatus("ruled")).toEqual([
       "20.maxSourceCurrent",
       "20.maxSinkCurrent",
       "20.seedMcuPin",

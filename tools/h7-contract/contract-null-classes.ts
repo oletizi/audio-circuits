@@ -12,6 +12,11 @@
  *   derived null needs a reviewer's acceptance again.
  * - `missing`: no line read establishes the null as structural. Each says why, and
  *   whether the value exists elsewhere in the contract.
+ * - `ruled`: a null that would be `missing`, settled by the owner decision
+ *   OWNER-CONTRACT-PIN-NULLS (docs/h7-platform/decisions.md, 2026-11-30): on the power,
+ *   reference and ground pins a null current field means the limit is the rail's, in
+ *   `rails[]`, and a null port field means the pin has no MCU port. Only those two
+ *   kinds are ruled; any other missing null stays `missing`.
  *
  * Citations. SPLIT = the split spec at the commit the port pins,
  * https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/docs/superpowers/specs/2026-10-05-h7-modular-split-design.md
@@ -24,7 +29,20 @@
 import { readFileSync } from "node:fs"
 import { CONTRACT_PATH, enumerateContractNulls, type ContractNull } from "./contract-nulls.ts"
 
-export type NullStatus = "stated" | "derived" | "missing"
+export type NullStatus = "stated" | "derived" | "missing" | "ruled"
+
+/** The owner decision that settles the missing nulls on power, reference and ground pins. */
+const OWNER_PIN_NULLS = "OWNER-CONTRACT-PIN-NULLS (decisions.md, owner decision 2026-11-30)"
+const RULED_CATEGORIES = new Set(["power", "reference", "ground"])
+const RULED_KEYS = new Set(["maxSourceCurrent", "maxSinkCurrent", "seedMcuPin", "moduleMcuPin", "function", "resetState"])
+
+function applyOwnerRuling(n: ContractNull, f: PinFacts, c: { status: NullStatus; basis: string }): { status: NullStatus; basis: string } {
+  if (c.status !== "missing" || !RULED_CATEGORIES.has(f.category) || !RULED_KEYS.has(n.key)) return c
+  const reading = n.key.endsWith("Current")
+    ? "the pin's current limit is its rail's, in rails[]"
+    : "the pin has no MCU port, so the field has no value"
+  return { status: "ruled", basis: `${OWNER_PIN_NULLS}: ${reading}. Before the ruling: ${c.basis}` }
+}
 
 export interface ClassifiedNull extends ContractNull {
   readonly status: NullStatus
@@ -152,7 +170,7 @@ export function classifyContractNulls(text: string): ClassifiedNull[] {
     }
     const f = facts.get(n.pin)
     if (f === undefined) throw new Error(`contract-null-classes: ${n.path} names pin ${n.pin}, which the pins array does not hold`)
-    return { ...n, ...classify(n, f) }
+    return { ...n, ...applyOwnerRuling(n, f, classify(n, f)) }
   })
 }
 
@@ -160,5 +178,5 @@ if (import.meta.main) {
   const all = classifyContractNulls(readFileSync(CONTRACT_PATH, "utf8"))
   for (const n of all) console.log(`${n.line}\tpin ${n.pin}\t${n.key}\t${n.status}\t${n.basis}`)
   const by = (s: NullStatus): number => all.filter((n) => n.status === s).length
-  console.log(`${all.length} nulls: ${by("stated")} stated, ${by("derived")} derived, ${by("missing")} missing`)
+  console.log(`${all.length} nulls: ${by("stated")} stated, ${by("derived")} derived, ${by("ruled")} ruled, ${by("missing")} missing`)
 }
