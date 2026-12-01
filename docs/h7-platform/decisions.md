@@ -565,7 +565,7 @@ Each entry below is a controller ruling. The owner may override any of them. Non
 - **Date:** 2026-10-05.
 - **Decides:** socketed ([O-12](#o-12)), on the audio board's underside in the [O-17](#o-17) baseline. The module envelope and stack height are frozen with the contract after the mechanical study, as a precondition of audio-board layout.
 - **Set by:** [split spec §2.1][split], §5.1, §5.1.1, §13.
-- **Amended by:** none. The study's values are in the contract (`stackHeightMm` 15.17 mm, `maxHeightBottomMm` 4.97 mm; [R-61](#r-61)); the contract is still a draft.
+- **Amended by:** [OWNER-PROTOTYPE-LAYOUT-BEFORE-FREEZE](#owner-prototype-layout-before-freeze) (owner, 2026-12-01): a prototype pedal board carrying a Daisy Seed is laid out before the freeze. The study's values are in the contract (`stackHeightMm` 15.17 mm, `maxHeightBottomMm` 4.97 mm; [R-61](#r-61)); the contract is still a draft.
 - **Derived in:** [mechanical-and-controls.md FIG-STACK-HEIGHT](mechanical-and-controls.md#fig-stack-height) and [EC-STACK-HEIGHT](mechanical-and-controls.md#ec-stack-height).
 
 ### RR-9
@@ -2494,6 +2494,17 @@ Each entry below is a controller ruling. The owner may override any of them. Non
 - **Owner, verbatim:** *"Let's not worry about the pin headers right now. I want to build a prototype and see if it works. It's easier for me to envision solutions when I can hold the object in my hands"*
 - **Decides:** the module header sourcing (blocker 5) is set aside for now; no Mill-Max contact and no generic-header measurement is pursued. The next work is aimed at a physical prototype.
 - **Does not decide:** whether blocker 5 leaves the freeze list (it stays on it, set aside); which board the prototype is, or whether audio-board layout may start before the contract freezes, which [RR-8](#rr-8) (controller ruling; the owner may override) forbids today. Under [O-16](#o-16) development uses a real Daisy Seed, whose own headers fit the socket, so a prototype carrying a Seed does not need the module header at all.
+
+### OWNER-PROTOTYPE-LAYOUT-BEFORE-FREEZE
+
+**PCB layout of a prototype pedal board, carrying a Daisy Seed, proceeds before the contract freezes.**
+- **Label:** Owner decision.
+- **Date:** 2026-12-01.
+- **Asked:** the controller asked *"Do you want the pedal board laid out and ordered now as a prototype with a Daisy Seed plugged in, without waiting for the spec sheet to freeze?"*, saying that [RR-8](#rr-8) (controller ruling; the owner may override) holds audio-board layout until the contract freezes, and that the cost is that a later freeze change makes this board an early revision to replace. The owner asked to go through the blockers first. The controller explained the five open CONTRACT-FREEZE blockers ([open-items.md](open-items.md) line 39) and observed that 5 (module header), 7 (module 3V3 buck stability) and 8 (module part heights) concern the h7-module's own parts, none of which a Seed-carrying prototype contains, and that 2 (data-sheet figures re-read) and 9 (the contract's source strings) are record accuracy, of which only 2 could move a value.
+- **Owner, verbatim:** *"Ok, good. Let's proceed to pcb layout, assuming we'll be building a prototype with the Daisy Seed"*
+- **Decides:** layout of the h7-pedal audio board starts now, for a prototype revision built with a real Daisy Seed fitted ([O-16](#o-16)); [RR-8](#rr-8)'s freeze-before-layout precondition does not hold this prototype.
+- **Does not decide:** the freeze, which stays held by its open blockers; that the prototype revision is the board the frozen contract is laid out against (a value the freeze changes is carried into a later revision); fabrication and assembly choices, the layout tooling, and the BOM, which the layout's own design settles; the Seed's listed exceptions to the contract ([O-16](#o-16), split spec §2), which the prototype carries as they stand. The owner has said they lack electrical engineering expertise; this records a decision on the order of the work.
+- **Amends:** [RR-8](#rr-8), for this prototype revision only.
 
 ## What this document does not carry
 
