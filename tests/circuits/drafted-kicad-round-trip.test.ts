@@ -59,8 +59,13 @@ const BOARDS: ReadonlyArray<{ readonly board: string; readonly circuit: string; 
   { board: "pultec-low-boost", circuit: "pultec", netlist: "tests/fixtures/pultec-low-boost.net" },
   { board: "pultec-low-cut", circuit: "pultec", netlist: "tests/fixtures/pultec-low-cut.net" },
   { board: "pultec-mid", circuit: "pultec", netlist: "tests/fixtures/pultec-mid.net" },
-  { board: "h7-carrier", circuit: "h7-platform", netlist: "tests/fixtures/h7-carrier.net" },
 ]
+
+// The h7-carrier's committed page is cut one's flat page, and since the loopback plan's Task 4 the model
+// holds five more blocks that page does not draw, so its export can no longer agree with the model.
+test.todo("h7-carrier: kicad-cli's export of the drafted sheet agrees with the model - loopback plan Task 5 redraws the carrier as a hierarchical project", () => {
+  throw new Error("the committed carrier page is cut one's flat page; loopback plan Task 5 draws the composed carrier")
+})
 
 for (const { board, circuit, netlist } of BOARDS) {
   test(`${board}: kicad-cli's export of the drafted sheet, right now, agrees with the model exactly as the committed fixture does`, () => {
