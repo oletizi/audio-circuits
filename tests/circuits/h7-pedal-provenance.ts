@@ -13,11 +13,19 @@
  *   insertion above it moves the entry away (final review M3);
  * - a ruling id (`CR-...`, `R-<n>`, `RR-<n>`, `O-<n>`, `D<n>`): a `### <id>` heading in
  *   `docs/h7-platform/decisions.md`;
- * - a data-sheet citation: a document number (letters and digits, at least one of each, such as
- *   `SCDS220M` or `SLAS533B`), optionally followed by a parenthesised revision, then a page, `p. <n>`.
- *   It cannot be resolved against a file here, so it counts as a citation without a resolution check
- *   (h7 carrier loopback plan Task 4, controller ruling: cut one's carrier_c_usbsw cites
- *   "TI SCDS220M p. 15 section 8.3" and nothing else).
+ * - a data-sheet citation: a vendor document number in one of the two shapes the h7 sources cite,
+ *   optionally followed by a parenthesised revision, then a page, `p. <n>`. The shapes, surveyed from
+ *   every h7 component's provenance and the h7 docs (loopback plan Task 4, fix round 1):
+ *   - TI literature numbers, S + three letters + three letters or digits (at least one digit) + one or
+ *     two revision letters: SBOS724A,
+ *     SBVS050N, SBVS121E, SBVS386E, SCDS220M, SCDS255G, SCES200O, SCES296AG, SCES366L, SCES519O,
+ *     SLAS533B, SLVSES2J, SLVSEZ8A;
+ *   - DS-numbered data sheets, DS + three to eight digits + an optional letter: DS20001733L
+ *     (Microchip), DS12110 (ST), DS120 (Electrosmith).
+ *   A part number ("TL072 p. 3", "LM317 p. 2", "USB3 p. 2") is not a document number and does not
+ *   count. A data-sheet citation cannot be resolved against a file here, so it counts as a citation
+ *   without a resolution check (controller ruling: cut one's carrier_c_usbsw cites "TI SCDS220M p. 15
+ *   section 8.3" and nothing else). A new vendor's numbering is added here with its own control.
  *
  * A source with no citation, or with one citation that does not resolve, is a problem: a citation
  * that points at nothing is a source nobody can read, which is the failure this check exists for.
@@ -36,8 +44,8 @@ const DECISIONS_LINES = DECISIONS.split("\n")
 const HEADINGS = new Set(DECISIONS_LINES.filter((l) => l.startsWith("### ")).map((l) => l.slice(4).trim()))
 
 const FILE_LINE = /([\w./-]+\.(?:md|ts|json)):(\d+)/g
-/** A data-sheet citation: a document number, an optional `(rev. ...)`, then `p. <n>`. */
-const DATASHEET_PAGE = /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z]{2})[A-Z][A-Z0-9]{3,}\b(?:\s*\([^)]*\))?\s+p\.\s*\d+/g
+/** A data-sheet citation: a TI or DS-numbered document number, an optional `(rev. ...)`, then `p. <n>`. */
+export const DATASHEET_PAGE = /\b(?:S[A-Z]{3}(?=[A-Z0-9]{0,2}\d)[A-Z0-9]{3}[A-Z]{1,2}|DS\d{3,8}[A-Z]?)\b(?:\s*\([^)]*\))?\s+p\.\s*\d+/g
 const RULING_ID = /\b(CR-[A-Z0-9]+(?:-[A-Z0-9]+)*|RR-\d+|R-\d+|O-\d+|D\d+)\b/g
 /** A decisions.md line citation with the entry it names: `decisions.md:<n> (<ID>)`. */
 const DECISIONS_CITATION = /(?:^|[\s/(])decisions\.md:(\d+)( \(([^)\s]+)\))?/g

@@ -8,7 +8,7 @@ import type { Component, Connection, Network } from "../../lib/model/index.ts"
 import { DESIGNATORS, drawingPages, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
 import { CUT_ONE_PREFIX } from "../../circuits/h7-platform/carrier/cut-one.ts"
 import { CODEC_5V_PREFIX } from "../../circuits/h7-platform/carrier/codec-5v.ts"
-import { LOOPBACK_PREFIX, channelPartIds, legPadId } from "../../circuits/h7-platform/carrier/loopback.ts"
+import { LOOPBACK_PREFIX, channelPartIds, legPadId, type Channel } from "../../circuits/h7-platform/carrier/loopback.ts"
 import {
   CARRIER_BLOCKS, CARRIER_CODEC_SUPPLY, CARRIER_PF_TRIP_NET, LOOPBACK_ATTENUATOR, UNUSED_DAC_LEG,
 } from "../../circuits/h7-platform/carrier-rulings.ts"
@@ -139,7 +139,11 @@ describe("the loopback", () => {
   }
 
   test("each VINx is reached only through its attenuator", () => {
-    for (const [c, pin] of [[LOOPBACK_ATTENUATOR.channels[0], "25"], [LOOPBACK_ATTENUATOR.channels[1], "26"]] as const) {
+    // U_CODEC's VINL is pin 25 and VINR pin 26 (pedal/codec.ts; schematic-checklist.md:110).
+    const vinPins: ReadonlyArray<readonly [Channel, string]> = LOOPBACK_ATTENUATOR.channels.map((c): readonly [Channel, string] =>
+      [c, c.channel === "L" ? "25" : "26"])
+    expect(vinPins).toHaveLength(2)
+    for (const [c, pin] of vinPins) {
       const ids = channelPartIds(c.channel)
       expect(members(CARRIER, c.adcInput))
         .toEqual([`codec_u_codec.${pin}`, `${LOOPBACK_PREFIX}_${ids.series}.b`, `${LOOPBACK_PREFIX}_${ids.shunt}.a`].sort())
@@ -226,7 +230,12 @@ describe("the carrier as a whole", () => {
     const sai = new Set(CARRIER.blocks.find((b) => b.prefix === "sai_iso")?.componentIds ?? [])
     const swap = (net: string): string => (net === "CODEC_DIN" ? "CODEC_DOUT" : net === "CODEC_DOUT" ? "CODEC_DIN" : net)
     const swapped = withComponents(CARRIER, CARRIER.components.map((c) => (sai.has(c.id) ? renamed(c, swap) : c)))
-    expect(interfaceMismatches(swapped).length).toBeGreaterThan(0)
+    // The pads are untouched, so checkInterface alone reports nothing; the sai_iso side reports both moved pins.
+    expect(checkInterface(swapped, "carrier", SOCKETS).mismatches).toEqual([])
+    expect(interfaceMismatches(swapped)).toEqual([
+      "CODEC_DOUT does not carry sai_iso_r_iso_dout.b",
+      "CODEC_DIN does not carry sai_iso_u_iso_c.2",
+    ])
   })
 
   test("every block is included once, in CR-CARRIER-BLOCKS' order, and every component cites a source", () => {
@@ -238,6 +247,17 @@ describe("the carrier as a whole", () => {
     // Every component, cut one included: its carrier_c_usbsw cites a data sheet by number and page.
     expect(CARRIER.components.flatMap(provenanceProblems)).toEqual([])
   })
+  test("every document number the h7 sources cite with a page counts as a source", () => {
+    // The survey behind DATASHEET_PAGE (h7-pedal-provenance.ts): every TI and DS-numbered document cited with a page.
+    const cited = [
+      "SBOS724A", "SBVS050N", "SBVS121E", "SBVS386E", "SCDS220M", "SCDS255G", "SCES200O", "SCES296AG", "SCES366L",
+      "SCES519O", "SLAS533B", "SLVSES2J", "SLVSEZ8A", "DS20001733L", "DS12110", "DS120",
+    ]
+    for (const doc of cited) {
+      expect([doc, provenanceProblems({ ...testResistor("test_only_probe", 1e3, "A", "B"), provenance: { source: `${doc} p. 4` } })])
+        .toEqual([doc, []])
+    }
+  })
   test("a data-sheet citation by document number and page counts as a source", () => {
     expect(provenanceProblems({ ...testResistor("test_only_probe", 1e3, "A", "B"), provenance: { source: "TI SCDS220M p. 15 section 8.3" } }))
       .toEqual([])
@@ -245,7 +265,11 @@ describe("the carrier as a whole", () => {
       .toEqual([])
   })
   test("control: a source citing no document, page, file:line or ruling still fails", () => {
-    for (const source of ["100 nF per the plan's Task 5", "TI SCDS220M", "p. 15 section 8.3", "see the data sheet, page 15"]) {
+    for (const source of [
+      "100 nF per the plan's Task 5", "TI SCDS220M", "p. 15 section 8.3", "see the data sheet, page 15",
+      // A part number before a page is not a document number (fix round 1).
+      "TL072 p. 3", "LM317 p. 2", "USB3 p. 2", "from memory, like the TL072 p. 1 app note",
+    ]) {
       expect(provenanceProblems({ ...testResistor("test_only_probe", 1e3, "A", "B"), provenance: { source } }))
         .toEqual([`test_only_probe: provenance ${JSON.stringify(source)} cites no file:line, no ruling id and no data-sheet page`])
     }
