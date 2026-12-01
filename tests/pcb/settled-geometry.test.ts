@@ -16,8 +16,39 @@
  * are in `./settled-mounting-holes.test.ts` and `./courtyard-rule.test.ts`.
  *
  * **THESE TESTS DO NOT GRADE THE PLACEMENT.** That is
- * `py_tools/check_floorplan.py --require-rules 1`, which the last test here
- * runs rather than reimplements.
+ * `py_tools/check_floorplan.py --require-rules 1`, which the grader tests here
+ * run rather than reimplement.
+ *
+ * **WHICH BOARD EACH TEST TAKES CHANGED ON 2026-12-01, AND THE SPLIT IS THE
+ * POINT.** The owner hand-laid a 45 x 100 mm board and sent it to fabrication,
+ * so the 150 x 100 mm envelope this intent declares is not the rectangle his
+ * board is, and `requireDeclaredSize` refuses to resolve the intent against it -
+ * correctly, because every zone in that file is a fraction of the outline and
+ * grading a 45 x 100 board against fractions of 150 x 100 would move the
+ * criteria rather than fail. Seven tests here refused on that one fact.
+ *
+ * So, by `./placed-board.ts`'s dividing line:
+ *
+ *   - THE FLOORPLAN INTENT AND THE GRADER ARE EXERCISED AGAINST THE COMMITTED
+ *     PLACEMENT, which is the artifact the intent was authored for and is
+ *     150 x 100 mm. Resolution, the staleness digest, the keepout circles and
+ *     the engine's own `oob_count` are all properties of the TOOLING, and they
+ *     were only ever read off `circuits/` because that is where the agent
+ *     placement used to live.
+ *   - WHAT STILL READS HIS BOARD IS WHAT IS STILL TRUE OF IT: that no part
+ *     leaves the outline at its own copper-to-edge clearance, that the only
+ *     parts leaving a 2.0 mm margined outline are the four mounting holes by
+ *     name, and - stated as its own test rather than left implicit - that the
+ *     declared envelope and his outline DISAGREE.
+ *
+ * **THAT LAST TEST IS AN OPEN OWNER QUESTION WEARING A TEST'S CLOTHES, and it
+ * is deliberate.** `floorplan-intent.json` is untouched: whether the floorplan
+ * criteria apply at all to a board he laid out himself is his call and not an
+ * agent's, and editing the declared size to match his board is the one fix
+ * `requireDeclaredSize`'s own refusal tells the reader not to make. The test
+ * asserts the disagreement so that it is visible on every run and so that it
+ * goes red the moment either side moves - which is what a ruling from him would
+ * do. `docs/known-gaps.md` G315 records the question.
  */
 import { afterAll, test, expect } from "bun:test"
 import fs from "node:fs"
@@ -35,23 +66,64 @@ import { mountingHoleRule } from "../../tools/pcb/mounting-hardware.ts"
 import { minPartGapMm } from "../../tools/pcb/courtyard-rule.ts"
 import { REFERENCES } from "../../tools/pcb/place-mounting-holes.ts"
 import {
-  BOARD, INTENT, RULES, boardText, insetBy, intent, partsLeaving, rules,
+  BOARD, INTENT, RULES, boardText, insetBy, intent, partsLeaving, partsLeavingOf, rules,
 } from "./settled-board.ts"
+import { PLACED_BOARD, placedBoardText, stagePlacedBoard } from "./placed-board.ts"
 
 afterAll(cleanUpTempScratch)
 
 // ---- the outline is the owner's declared size -------------------------------
 
-test("the board's Edge.Cuts is exactly the size the intent declares", () => {
+test("the committed PLACEMENT's Edge.Cuts is exactly the size the intent declares", () => {
   const size = declaredEnvelopeSize(intent(), INTENT)
   if (size === undefined) throw new Error(`${INTENT} declares no envelope.size_mm`)
-  const bounds = outlineBounds(boardText(), BOARD)
+  const bounds = outlineBounds(placedBoardText(), PLACED_BOARD)
   console.log(
-    `  declared ${size[0]} x ${size[1]} mm; board ${(bounds.x1 - bounds.x0).toFixed(3)} x ` +
+    `  declared ${size[0]} x ${size[1]} mm; placement ${(bounds.x1 - bounds.x0).toFixed(3)} x ` +
       `${(bounds.y1 - bounds.y0).toFixed(3)} mm at (${bounds.x0}, ${bounds.y0})`,
   )
   expect(size).toEqual([150, 100])
-  expect(() => requireDeclaredSize(intent(), bounds, INTENT, BOARD)).not.toThrow()
+  expect(() => requireDeclaredSize(intent(), bounds, INTENT, PLACED_BOARD)).not.toThrow()
+})
+
+test("THE OWNER'S BOARD IS NOT THAT SIZE, so the intent does not resolve against it - his ruling, not a pass", () => {
+  // THIS TEST ASSERTS A DISAGREEMENT, WHICH IS AN ODD THING FOR A TEST TO DO, so
+  // here is why it is not a check being waved through. The owner hand-laid a
+  // 45 x 100 mm board and sent it to PCBWay; `floorplan-intent.json` still
+  // declares the 150 x 100 mm envelope he asked for on 2026-11-13, when the
+  // board was an agent artifact. Those two facts are both true and they
+  // disagree, and the disagreement has exactly one honest resolution available
+  // to an agent: none. Editing the declared size is what the refusal below
+  // explicitly says not to do, because every zone in that intent is a FRACTION
+  // of the outline - a declared size edited to match would move all of them and
+  // still report a pass. Deleting the check would lose the question.
+  //
+  // So it is pinned. It prints both figures on every run, and it goes RED the
+  // moment either side moves: if he rules that the envelope follows his hand
+  // layout, this fails and names him; if he rules that the floorplan criteria
+  // are for agent-produced placements only, it keeps saying so out loud.
+  const size = declaredEnvelopeSize(intent(), INTENT)
+  const bounds = outlineBounds(boardText(), BOARD)
+  const width = bounds.x1 - bounds.x0
+  const height = bounds.y1 - bounds.y0
+  console.log(
+    `  intent declares ${String(size?.[0])} x ${String(size?.[1])} mm; the fabricated board is ` +
+      `${width.toFixed(3)} x ${height.toFixed(3)} mm at (${bounds.x0}, ${bounds.y0})`,
+  )
+  let message = ""
+  try {
+    requireDeclaredSize(intent(), bounds, INTENT, BOARD)
+  } catch (error) {
+    message = error instanceof Error ? error.message : String(error)
+  }
+  expect(
+    message,
+    "the owner's board now matches the declared envelope. If he has ruled - either by resizing the " +
+      "board or by amending floorplan-intent.json - then this test has done its job and should be " +
+      "replaced by the assertion his ruling calls for, with the grader tests below pointed back at " +
+      "his board if the intent now resolves against it. Do not simply delete it.",
+  ).toContain("do not edit the declared size to match the board")
+  expect(width).not.toBeCloseTo(Number(size?.[0]), 3)
 })
 
 test("a board of the wrong size REFUSES, and the refusal says not to edit the declared size", () => {
@@ -72,9 +144,15 @@ test("a board of the wrong size REFUSES, and the refusal says not to edit the de
 })
 
 test("the origin is deliberately NOT checked, which is why the intent declares a size", () => {
-  const bounds = outlineBounds(boardText(), BOARD)
-  const moved = { x0: 1000, y0: 2000, x1: 1000 + (bounds.x1 - bounds.x0), y1: 2000 + (bounds.y1 - bounds.y0) }
-  expect(() => requireDeclaredSize(intent(), moved, INTENT, BOARD)).not.toThrow()
+  // THE RECTANGLE COMES FROM THE DECLARED SIZE AND NOT FROM ANY BOARD. This test
+  // asks one thing about `requireDeclaredSize` - that it compares extents and
+  // ignores where the outline sits - so taking a board's bounds only coupled it
+  // to whichever board was handy, and that is what made it fail when the owner's
+  // outline changed, on a question about the origin.
+  const size = declaredEnvelopeSize(intent(), INTENT)
+  if (size === undefined) throw new Error(`${INTENT} declares no envelope.size_mm`)
+  const moved = { x0: 1000, y0: 2000, x1: 1000 + size[0], y1: 2000 + size[1] }
+  expect(() => requireDeclaredSize(intent(), moved, INTENT, "a rectangle at (1000, 2000)")).not.toThrow()
 })
 
 test("an envelope with a rect, or a malformed size, is refused wherever the intent is read", () => {
@@ -163,7 +241,15 @@ test("at the board's OWN copper-to-edge clearance, nothing leaves the outline at
   expect(partsLeaving(bounds)).toEqual([])
 })
 
-/** The grader's own numbers for the committed board, at a stated clearance. */
+/**
+ * The grader's own numbers for the COMMITTED PLACEMENT, at a stated clearance.
+ *
+ * It grades the fixture rather than `circuits/`: the intent declares 150 x 100
+ * and the owner's fabricated board is 45 x 100, so `resolveToFile` refuses
+ * against his board before the engine is ever reached. See this file's header -
+ * the grader's behaviour is a property of the tooling, and the placement is the
+ * artifact this intent was written for.
+ */
 function graderSummary(clearance: number | undefined): { readonly graded: Record<string, unknown>; readonly output: string; readonly status: number | null } {
   // IT IS THE FIRST TEST HERE TO INVOKE THE PINNED ENGINE, and it REFUSES
   // rather than skipping when the engine is not built, for the reason every
@@ -181,13 +267,14 @@ function graderSummary(clearance: number | undefined): { readonly graded: Record
     )
   }
   const dir = freshTempScratch("pcb-grade-")
+  const board = stagePlacedBoard(dir)
   const resolved = path.join(dir, "resolved-intent.json")
-  resolveToFile(BOARD, INTENT, resolved, RULES)
+  resolveToFile(board, INTENT, resolved, RULES)
 
   const result = spawnSync(
     python,
     [
-      "py_tools/check_floorplan.py", BOARD, "--intent", resolved, "--require-rules", "1",
+      "py_tools/check_floorplan.py", board, "--intent", resolved, "--require-rules", "1",
       ...(clearance === undefined ? [] : ["--clearance", String(clearance)]),
     ],
     { cwd: engineDir(repoRoot), encoding: "utf8", env: { ...engineEnv(process.env) } },
@@ -203,7 +290,7 @@ function graderSummary(clearance: number | undefined): { readonly graded: Record
   return { graded: JSON.parse(summary[1] as string) as Record<string, unknown>, output, status: result.status }
 }
 
-test("INTEGRATION, real engine: check_floorplan grades the committed board with oob_count 0 and oob_amount 0.0", () => {
+test("INTEGRATION, real engine: check_floorplan grades the committed PLACEMENT with oob_count 0 and oob_amount 0.0", () => {
   // THE GRADER'S OWN VERDICT, not a reimplementation of it. The two tests above
   // compute the off-board quantity in TypeScript, which is the only way to
   // assert WHICH parts leave a margined outline - but a reimplementation cannot
@@ -267,7 +354,14 @@ test("INTEGRATION, real engine: at --clearance 2.0 the ENGINE re-derives oob_cou
 
   // AND THE TWO IMPLEMENTATIONS AGREE PART BY PART, not just in total - which
   // is what makes this a cross-check of `outsideAmount` rather than of a sum.
-  const leaving = partsLeaving(insetBy(outlineBounds(boardText(), BOARD), margin))
+  // Both sides read the SAME board, which is the placement the engine was just
+  // asked about and not the owner's: a cross-check across two different boards
+  // would agree by luck or disagree for the wrong reason.
+  const leaving = partsLeavingOf(
+    placedBoardText(),
+    PLACED_BOARD,
+    insetBy(outlineBounds(placedBoardText(), PLACED_BOARD), margin),
+  )
   expect(leaving.length).toBe(Number(graded["oob_count"]))
   expect(leaving.reduce((sum, p) => sum + p.amount, 0)).toBeCloseTo(Number(graded["oob_amount"]), 6)
 
@@ -292,11 +386,12 @@ test("a resolved intent records the board it was resolved against", () => {
   // OLD rectangle against the NEW board and could report a pass: the staleness
   // the fraction construct exists to prevent, one level down.
   const dir = freshTempScratch("pcb-bound-")
+  const board = stagePlacedBoard(dir)
   const resolved = path.join(dir, "resolved-intent.json")
-  resolveToFile(BOARD, INTENT, resolved, RULES)
+  resolveToFile(board, INTENT, resolved, RULES)
 
-  const stamp = verifyResolvedIntent(resolved, BOARD)
-  const bounds = outlineBounds(boardText(), BOARD)
+  const stamp = verifyResolvedIntent(resolved, board)
+  const bounds = outlineBounds(placedBoardText(), PLACED_BOARD)
   console.log(`  bound to sha256 ${stamp.board_sha256.slice(0, 16)}..., outline [${stamp.outline.join(", ")}]`)
   expect(stamp.outline).toEqual([bounds.x0, bounds.y0, bounds.x1, bounds.y1])
   expect(stamp.size_mm).toEqual([150, 100])
@@ -314,15 +409,16 @@ test("a resolved intent records the board it was resolved against", () => {
 
 test("a resolved intent from a DIFFERENT board is refused, and one with no stamp is too", () => {
   const dir = freshTempScratch("pcb-stale-")
+  const board = stagePlacedBoard(dir)
   const resolved = path.join(dir, "resolved-intent.json")
-  resolveToFile(BOARD, INTENT, resolved, RULES)
+  resolveToFile(board, INTENT, resolved, RULES)
 
   // THE STALENESS, reproduced: the same resolved file against a board whose
   // bytes have moved on. Any change to the board makes it a different grading
   // subject - the digest is over the whole file, not just the outline, because
   // a placement is graded against this intent too.
   const moved = path.join(dir, "moved.kicad_pcb")
-  fs.writeFileSync(moved, `${boardText()}\n`)
+  fs.writeFileSync(moved, `${placedBoardText()}\n`)
   let message = ""
   try {
     verifyResolvedIntent(resolved, moved)
@@ -344,7 +440,7 @@ test("a resolved intent from a DIFFERENT board is refused, and one with no stamp
   fs.writeFileSync(unstamped, JSON.stringify({ ...parsed, context }))
   let unbound = ""
   try {
-    verifyResolvedIntent(unstamped, BOARD)
+    verifyResolvedIntent(unstamped, board)
   } catch (error) {
     unbound = error instanceof Error ? error.message : String(error)
   }
@@ -357,19 +453,20 @@ test("INTEGRATION, real engine: the documented grading path resolves first, so a
   // half that matters since nothing can stop a hand-run of the engine.
   const repoRoot = path.resolve(import.meta.dir, "../..")
   const dir = freshTempScratch("pcb-grade-path-")
+  const board = stagePlacedBoard(dir)
   // Plant a stale resolved intent - resolved against a DIFFERENT board - where
   // the grading path will look for it.
   const stale = path.join(dir, "resolved-intent.json")
   const other = path.join(dir, "other.kicad_pcb")
-  fs.writeFileSync(other, `${boardText()}\n`)
+  fs.writeFileSync(other, `${placedBoardText()}\n`)
   resolveToFile(other, INTENT, stale, RULES)
-  expect(() => verifyResolvedIntent(stale, BOARD)).toThrow(/resolved against a different/)
+  expect(() => verifyResolvedIntent(stale, board)).toThrow(/resolved against a different/)
 
-  const result = grade(repoRoot, BOARD, INTENT, RULES, dir)
+  const result = grade(repoRoot, board, INTENT, RULES, dir)
   console.log(`  grade exit ${String(result.status)} after overwriting the planted stale intent`)
   // It overwrote the stale file rather than using it, so the grade is clean and
   // the file now binds to this board.
   expect(result.status).toBe(0)
-  expect(() => verifyResolvedIntent(result.resolved, BOARD)).not.toThrow()
+  expect(() => verifyResolvedIntent(result.resolved, board)).not.toThrow()
   expect(result.output).toContain("PASS: 6 rule(s) ran, no violations")
 })

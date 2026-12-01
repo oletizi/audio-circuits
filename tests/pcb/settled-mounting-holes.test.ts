@@ -13,6 +13,25 @@
  * `./mounting-hole-placement.test.ts` holds the TOOL that writes them;
  * `./mounting-hardware.test.ts` holds the footprint's derivation from the stock
  * one and the catalogued washer. This file is about the artifact.
+ *
+ * **THE FOUR RULE AREAS ARE GONE FROM THE OWNER'S BOARD SINCE 2026-11-21**, and
+ * the two tests that read them have moved to `./placed-board.ts`'s committed
+ * placement, where the emitter's output is what is being checked. He removed
+ * them while hand-laying the board he sent to fabrication, in the same pass as
+ * the `courtyard_clearance` rule - *"I removed the courtyard rule because I
+ * don't need it for hand layout. I can make those judgements myself."*
+ * (`docs/known-gaps.md` G315).
+ *
+ * **A RULE AREA IS A MECHANISM AND NOT THE CRITERION, so its absence is
+ * reported as a MEASUREMENT rather than as a missing feature.** What the keepout
+ * was for is keeping copper out from under a 7.0 mm metal washer. With it gone,
+ * the ground pour fills to its ordinary netclass clearance from the hole barrel
+ * instead - so the question is no longer "is there a Rule Area" but "what is
+ * under the washer", and `tools/pcb/washer-clearance.ts` measures that on every
+ * run. The last test here reports it. What it finds is HIS to rule on: the pour
+ * is ground, the screw is steel, and whether a washer bearing on mask over a
+ * ground plane is a defect or a chassis bond is a hardware judgement and not an
+ * agent's.
  */
 import { afterAll, test, expect } from "bun:test"
 import fs from "node:fs"
@@ -30,7 +49,9 @@ import {
   inwardLabelOffsetY, readMountingFootprint, referenceLabelOffsetY,
 } from "../../tools/pcb/mounting-hardware-forms.ts"
 import { REFERENCES, RULE_AREA_PREFIX } from "../../tools/pcb/place-mounting-holes.ts"
+import { washerClearances } from "../../tools/pcb/washer-clearance.ts"
 import { BOARD, INTENT, LIBRARY, RULES, boardText, rules } from "./settled-board.ts"
+import { PLACED_BOARD, placedBoardText, stagePlacedBoard } from "./placed-board.ts"
 
 afterAll(cleanUpTempScratch)
 
@@ -85,12 +106,16 @@ test("each hole's courtyard is the washer envelope and clears the board edge", (
   }
 })
 
-test("four copper-only Rule Areas sit on the four holes, with pads and footprints ALLOWED", () => {
-  const text = boardText()
+test("four copper-only Rule Areas sit on the four holes of the PLACEMENT, with pads and footprints ALLOWED", () => {
+  // THE SUBJECT IS THE COMMITTED PLACEMENT, NOT THE OWNER'S BOARD. He removed
+  // these four Rule Areas by hand before fabrication (see this file's header),
+  // so what is checkable is that the emitter writes them correctly - a property
+  // of the tooling - and the placement is where the tooling's output lives.
+  const text = placedBoardText()
   const names = [...text.matchAll(new RegExp(`\\(name "(${RULE_AREA_PREFIX}[a-z]+)"\\)`, "g"))].map((m) => m[1])
   console.log(`  rule areas: ${names.join(", ")}`)
   expect(names.sort()).toEqual(
-    mountingHoles(outlineBounds(text, BOARD), mountingHoleRule(rules(), RULES))
+    mountingHoles(outlineBounds(text, PLACED_BOARD), mountingHoleRule(rules(), RULES))
       .map((h) => `${RULE_AREA_PREFIX}${h.corner}`)
       .sort(),
   )
@@ -108,9 +133,15 @@ test("four copper-only Rule Areas sit on the four holes, with pads and footprint
 })
 
 test("the resolved intent carries the four keepouts and locks every hole", () => {
+  // THE PLACEMENT AGAIN, and for a second reason on top of the one above:
+  // `resolveToFile` refuses outright against the owner's board, because the
+  // intent declares a 150 x 100 mm envelope and his is 45 x 100. That refusal is
+  // the subject of `./settled-geometry.test.ts`'s own test and his to rule on;
+  // what this test is about is the keepout circles the resolver derives.
   const dir = freshTempScratch("pcb-resolved-")
+  const board = stagePlacedBoard(dir)
   const out = path.join(dir, "resolved-intent.json")
-  resolveToFile(BOARD, INTENT, out, RULES)
+  resolveToFile(board, INTENT, out, RULES)
   const resolved = JSON.parse(fs.readFileSync(out, "utf8")) as Record<string, unknown>
   const keepouts = resolved["keepouts"] as readonly Record<string, unknown>[]
   const rule = mountingHoleRule(rules(), RULES)
@@ -125,6 +156,55 @@ test("the resolved intent carries the four keepouts and locks every hole", () =>
     expect((keepout["allow"] as readonly string[]).length).toBe(1)
   }
   expect([...(resolved["must_lock"] as readonly string[])].sort()).toEqual(["J1", ...REFERENCES].sort())
+})
+
+test("WHAT IS UNDER THE WASHER on the fabricated board, measured, with no Rule Area left to enforce it", () => {
+  // THIS IS A DISCLOSURE THAT RE-RUNS, not a pass. The owner removed the four
+  // washer keepouts from the board he hand-laid; this reports what the copper
+  // did with the room that gave it, and it is deliberately phrased as the
+  // measurement rather than as a verdict, because the verdict is his.
+  //
+  // WHY IT IS NOT ASSERTED CLEAN: it is not clean. The ground pour fills to its
+  // ordinary netclass clearance from the hole barrel, which puts copper well
+  // inside the 3.5 mm radius the washer covers. Asserting the criterion met
+  // would be a false green; asserting nothing would be a measurement nobody
+  // takes. So the numbers are printed every run and what is pinned is the shape
+  // of the situation - copper inside the envelope, on every hole, by a margin
+  // this test states - so that a change in either direction shows up.
+  const rule = mountingHoleRule(rules(), RULES)
+  const bounds = outlineBounds(boardText(), BOARD)
+  const radius = rule.envelopeDiameterMm / 2
+  const measured = washerClearances(boardText(), BOARD, bounds, rule)
+  expect(measured.length).toBe(rule.count)
+  for (const hole of measured) {
+    console.log(
+      `  ${hole.corner} (${hole.centre[0]}, ${hole.centre[1]}): nearest copper is a ${hole.nearest} at ` +
+        `${hole.gapMm.toFixed(3)} mm, which is ${Math.abs(hole.marginMm).toFixed(3)} mm ` +
+        `${hole.marginMm < 0 ? "INSIDE" : "clear of"} the ${radius} mm washer radius`,
+    )
+  }
+
+  // THE OWNER'S BOARD CARRIES NO RULE AREA AT ALL - the mechanism's absence,
+  // asserted so that this test cannot quietly become a test of a board that has
+  // them back.
+  expect(boardText()).not.toContain(`(name "${RULE_AREA_PREFIX}`)
+
+  // AND COPPER IS INSIDE THE ENVELOPE ON EVERY HOLE. If this goes green-to-red
+  // because the pour was pulled back, that is the criterion being met and this
+  // test should be rewritten to assert it positively. Do not widen the margin to
+  // keep it passing.
+  for (const hole of measured) {
+    expect(
+      hole.marginMm,
+      `${hole.corner} now has ${hole.gapMm.toFixed(3)} mm of clearance to the nearest copper, which ` +
+        `clears the ${radius} mm washer radius. Either the owner has ruled and the pour was pulled ` +
+        "back, or a keepout is back on the board - in both cases this test should now assert the " +
+        "criterion MET rather than the measurement, and this file's header needs updating with it.",
+    ).toBeLessThan(0)
+  }
+  // The pour keeps SOME distance - it is not shorting the barrel - and that
+  // distance is the netclass clearance doing its job rather than a keepout.
+  for (const hole of measured) expect(hole.gapMm).toBeGreaterThan(0)
 })
 
 test("a hole NOT at a derived centre refuses rather than getting a keep-out where it sits", () => {

@@ -4,10 +4,29 @@
  *
  * `BOARD` IS THE OWNER'S LIVE BOARD, AND DELIBERATELY SO. He adopted the routed
  * candidate on 2026-11-17 to hand-edit it in KiCad, and the assertions reached
- * through here are about THE DELIVERABLE: that the board being sent out grades
+ * through here are about THE DELIVERABLE. Those have to fail when a hand edit
+ * breaks a rule, so they must read his file and not a copy of it.
+ *
+ * **WHAT THEY ARE CHANGED ON 2026-12-01, AFTER HE SENT A 45 x 100 mm HAND
+ * LAYOUT TO FABRICATION.** This header named two of them - that the board grades
  * clean against the engine's own `oob_count`, and that its `.kicad_dru` is what
- * the approved 2 mm figure generates. Those have to fail when a hand edit breaks
- * a rule, so they must read his file and not a copy of it.
+ * the approved 2 mm figure generates - and NEITHER IS STILL CHECKED AGAINST HIS
+ * BOARD, which is recorded here rather than quietly dropped:
+ *
+ *   - THE GRADE cannot run. `floorplan-intent.json` declares 150 x 100 mm, every
+ *     zone in it is a fraction of that outline, and `requireDeclaredSize`
+ *     therefore refuses his 45 x 100 board rather than grading it against
+ *     fractions of a rectangle it is not. `./settled-geometry.test.ts` pins the
+ *     refusal and runs the grader against the committed placement.
+ *   - THE `.kicad_dru` IS EMPTY, by his instruction (`docs/known-gaps.md` G315),
+ *     and `./courtyard-rule.test.ts` now asserts that it STAYS empty.
+ *
+ * What still reads his board through here: no part leaves the outline at its own
+ * copper-to-edge clearance, the only parts leaving a 2.0 mm margined outline are
+ * the four mounting holes by name, the four holes sit at the derived corners with
+ * the washer envelope clear of the edge, every shape-hole is one of this tool's
+ * holes - and what copper now sits under the washers, which is the measurement
+ * that replaced the Rule Area check he removed the mechanism for.
  *
  * A TEST THAT ASKS ABOUT THE TOOLING TAKES `./placed-board.ts`'s FIXTURE
  * INSTEAD, and `tests/pcb/mounting-hole-placement.test.ts` is the worked
@@ -91,10 +110,19 @@ export function insetBy(bounds: Bounds, margin: number): Bounds {
   }
 }
 
-/** Which of the committed board's parts leave `inset`, and by how much. */
-export function partsLeaving(inset: Bounds): readonly { readonly ref: string; readonly amount: number }[] {
-  return placedCourtyards(boardText(), BOARD)
+/** Which of a board's parts leave `inset`, and by how much. */
+export function partsLeavingOf(
+  text: string,
+  where: string,
+  inset: Bounds,
+): readonly { readonly ref: string; readonly amount: number }[] {
+  return placedCourtyards(text, where)
     .map((c) => ({ ref: c.ref, amount: outsideAmount(c.box, inset) }))
     .filter((p) => p.amount > 1e-9)
     .sort((a, b) => a.ref.localeCompare(b.ref))
+}
+
+/** Which of the OWNER'S board's parts leave `inset`. The deliverable; see this file's header. */
+export function partsLeaving(inset: Bounds): readonly { readonly ref: string; readonly amount: number }[] {
+  return partsLeavingOf(boardText(), BOARD, inset)
 }

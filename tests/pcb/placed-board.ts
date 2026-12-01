@@ -38,3 +38,34 @@ export const PLACED_BOARD = path.resolve(
 )
 
 export const placedBoardText = (): string => fs.readFileSync(PLACED_BOARD, "utf8")
+
+/**
+ * The fixture COPIED INTO `dir` with the project file, library table and
+ * mounting-hole footprint beside it, and the staged board's path returned.
+ *
+ * WHY STAGING IS NEEDED AT ALL: the fixture directory holds the board and its
+ * `NOTES.txt` and nothing else, but `kicad-cli` and the pinned engine's grader
+ * both read a board's netclasses out of the `.kicad_pro` NEXT TO IT, and KiCad
+ * resolves footprints through `fp-lib-table`. Without those a grader run reports
+ * default clearances rather than this board's, which is the quiet kind of wrong:
+ * it still prints a verdict.
+ *
+ * The project file and the library come from `circuits/` because they are not
+ * what any test using this is asking about - they are what makes the board
+ * loadable - and because a second copy of them would be a second thing to keep
+ * in step. The board is the fixture; its settings are the circuit's.
+ */
+export function stagePlacedBoard(dir: string): string {
+  const circuit = path.resolve(import.meta.dir, "../../circuits/pt2399-core")
+  const board = path.join(dir, "placed.kicad_pcb")
+  fs.copyFileSync(PLACED_BOARD, board)
+  for (const file of ["pt2399-core.kicad_pro", "fp-lib-table"]) {
+    fs.copyFileSync(path.join(circuit, file), path.join(dir, file.replace("pt2399-core", "placed")))
+  }
+  const library = path.join(dir, "pt2399-core.pretty")
+  fs.mkdirSync(library, { recursive: true })
+  for (const module of fs.readdirSync(path.join(circuit, "pt2399-core.pretty"))) {
+    fs.copyFileSync(path.join(circuit, "pt2399-core.pretty", module), path.join(library, module))
+  }
+  return board
+}
