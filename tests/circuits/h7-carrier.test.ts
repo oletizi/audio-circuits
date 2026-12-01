@@ -17,9 +17,10 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
-import { everyPin, pinNumberFor } from "../../lib/kicad/from-network.ts"
-import { librarySymbols, splitLibId, symbolPins } from "../../lib/kicad/symbol-library.ts"
-import { installedSymbolNames, installedSymbolPins } from "../kicad/symbol-library-disk.ts"
+import { everyPin } from "../../lib/kicad/from-network.ts"
+import { splitLibId } from "../../lib/kicad/symbol-library.ts"
+import { installedSymbolNames } from "../kicad/symbol-library-disk.ts"
+import { symbolProblems } from "./h7-module-checks.ts"
 import { checkInterface } from "../../circuits/h7-platform/interface-check.ts"
 import {
   DESIGNATORS, PIN_NUMBERS, drawingPages, h7Carrier,
@@ -35,16 +36,7 @@ import type { CarrierState } from "../../circuits/h7-platform/rail-budget.ts"
 
 const PROJECT_NICKNAME = "h7-platform"
 
-/** A symbol's pins, number -> name: the project library for `h7-platform:`, the installed KiCad otherwise. */
-function pinsOf(libId: string): ReadonlyMap<string, string> {
-  const { library, name } = splitLibId(libId)
-  if (library === PROJECT_NICKNAME) {
-    const block = librarySymbols(fs.readFileSync(PROJECT_SYMBOL_LIBRARY, "utf8")).get(name)
-    if (block === undefined) throw new Error(`${PROJECT_SYMBOL_LIBRARY} defines no symbol "${name}"`)
-    return new Map(symbolPins(block).map((p) => [p.number, p.name]))
-  }
-  return new Map(installedSymbolPins(libId).map((p) => [p.number, p.name]))
-}
+
 
 const STATES: readonly CarrierState[] = [false, true].flatMap((dummy3v3d) =>
   [false, true].flatMap((dummyVrefA) =>
@@ -115,11 +107,13 @@ describe("the carrier as blocks (loopback plan Task 3)", () => {
   })
 
   test("the included pedal blocks keep the pedal's designators, and every new part takes CR-CARRIER-DESIGNATORS' next free numbers", () => {
-    const kept = CARRIER_DESIGNATORS.keepPedalDesignators
-    const isKept = (k: string): boolean => kept.some((b) => k.startsWith(`${b}_`))
+    // By block membership, not by id prefix: "codec_5v_u_ldo" starts with "codec_" but is not in codec.
+    const keptBlocks = new Set<string>(CARRIER_DESIGNATORS.keepPedalDesignators)
+    const keptIds = new Set(h7Carrier().blocks.filter((b) => keptBlocks.has(b.prefix)).flatMap((b) => b.componentIds))
+    const isKept = (k: string): boolean => keptIds.has(k)
     for (const [k, ref] of Object.entries(DESIGNATORS).filter(([k]) => isKept(k))) expect([k, ref]).toEqual([k, PEDAL_DESIGNATORS[k]])
-    expect(Object.keys(DESIGNATORS).filter(isKept).sort())
-      .toEqual(Object.keys(PEDAL_DESIGNATORS).filter(isKept).sort())
+    expect(Object.keys(DESIGNATORS).filter(isKept).sort()).toEqual([...keptIds].sort())
+    expect(keptIds.size).toBe(35)
     // The rest, outside cut one and the kept blocks: per prefix, exactly the run from the ruled next free number.
     const fresh = Object.entries(DESIGNATORS).filter(([k]) => !isKept(k) && !k.startsWith(`${CUT_ONE_PREFIX}_`))
     const byPrefix = new Map<string, number[]>()
@@ -180,24 +174,17 @@ describe("h7 bring-up carrier", () => {
   })
 
   test("every pin number names the symbol pin it claims", () => {
-    let checked = 0
-    for (const c of h7Carrier().components) {
-      const symbol = c.part?.symbol ?? ""
-      const pins = pinsOf(symbol)
-      const numbers = everyPin(c).map((pin) => pinNumberFor(c, pin, PIN_NUMBERS))
-      // Every model pin lands on a symbol pin, and every symbol pin is listed by the model.
-      expect([...numbers].sort()).toEqual([...pins.keys()].sort())
-      if (c.kind === "ic") {
-        // The carrier's own table, then the pedal's for the parts the included pedal blocks bring.
-        const names = DATASHEET_PIN_NAMES[symbol] ?? PEDAL_DATASHEET_PIN_NAMES[symbol]
-        if (names === undefined) {
-          throw new Error(`no datasheet pin names recorded for ${symbol} (${c.id}) in parts.ts or pedal-parts.ts DATASHEET_PIN_NAMES`)
-        }
-        for (const n of numbers) expect(`${n}=${pins.get(n)}`).toBe(`${n}=${names[n]}`)
-      }
-      checked += numbers.length
+    // The pedal's check (h7-module-checks.ts symbolProblems): every model pin on a symbol pin and every symbol pin
+    // listed, multi-unit parts unit by unit, and each ic pin's symbol name the data sheet's (KiCad markup rendered).
+    // The carrier's own names and the pedal's, for the parts its included blocks bring; a symbol in both must agree.
+    for (const [symbol, table] of Object.entries(DATASHEET_PIN_NAMES)) {
+      const pedal = PEDAL_DATASHEET_PIN_NAMES[symbol]
+      if (pedal !== undefined) expect([symbol, pedal]).toEqual([symbol, table])
     }
-    expect(checked).toBeGreaterThan(80)
+    const names = { ...PEDAL_DATASHEET_PIN_NAMES, ...DATASHEET_PIN_NAMES }
+    const network = h7Carrier()
+    expect(network.components.flatMap((c) => symbolProblems(c, PIN_NUMBERS, names))).toEqual([])
+    expect(network.components.flatMap((c) => everyPin(c)).length).toBeGreaterThan(80)
   })
 
   test("every supported state keeps each rail within its limit", () => {

@@ -23,6 +23,11 @@ import { CUT_ONE_PREFIX } from "./carrier/cut-one.ts"
 
 /** A cut-one part's id in the composed carrier. */
 const cutOne = (id: string): string => `${CUT_ONE_PREFIX}_${id}`
+/** A part of the pedal's `sai_iso` block, as the carrier includes it (CR-CARRIER-BLOCKS). */
+const saiIso = (id: string): string => `sai_iso_${id}`
+
+/** power.md:402: the pedal's declared 3V3_D load for the module-side SAI buffer, U_ISO_M, 2.15 mA. */
+const SAI_ISOLATION_MODULE_SIDE_A = 2.15e-3
 
 export type Rail = "3V3_D" | "VREF_A"
 
@@ -131,6 +136,12 @@ export const RAIL_LOADS: Readonly<Record<Rail, Readonly<Record<string, RailLoad>
       amps: (s, n) => (s.usbEnabled ? worstResistorAmps(ohms(component(n, cutOne("r_usben")))) : 0),
     },
     [cutOne("j_dummy_3v3d")]: dummy(cutOne("j_dummy_3v3d"), "3V3_D", (s) => s.dummy3v3d),
+    // The pedal's sai_iso, included (loopback plan Task 4): U_ISO_M is powered from 3V3_D (architecture.md:255).
+    [saiIso("u_iso_m")]: {
+      source: "power.md:402 (sai-isolation-module-side, 2.15 mA: the module-side SAI buffer, the pedal's declared 3V3_D load for it), in every state",
+      amps: () => SAI_ISOLATION_MODULE_SIDE_A,
+    },
+    [saiIso("c_iso_m")]: ZERO("U_ISO_M's decoupling capacitor: no DC path"),
   },
   VREF_A: {
     [cutOne("j_mod_b")]: SOURCE,

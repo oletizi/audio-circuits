@@ -22,7 +22,8 @@
  *
  * NOT CARRIED, deliberately:
  * - the codec loopback on the SAI2 pins (architecture.md:356) and anything from the codec domain:
- *   those are the other blocks of CR-CARRIER-BLOCKS, added beside this one;
+ *   those are the other blocks of CR-CARRIER-BLOCKS beside this one (`codec-5v.ts`, the pedal's
+ *   `codec_sup`, `codec` and `sai_iso`, and `loopback.ts`), included by `carrier-board.ts`;
  * - the failsafe-protection half of the interface check: the model has no part-role field, so
  *   `checkInterface` lists the failsafe-required pins as unchecked (open item CONTRACT-MODEL-CHECK).
  */

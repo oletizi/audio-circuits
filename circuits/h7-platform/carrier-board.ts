@@ -20,9 +20,15 @@
  */
 import { circuit } from "../../lib/model/index.ts"
 import type { Network } from "../../lib/model/index.ts"
-import { CARRIER_BLOCKS, CARRIER_PF_TRIP_NET } from "./carrier-rulings.ts"
+import { CARRIER_BLOCKS, CARRIER_DESIGNATORS, CARRIER_PF_TRIP_NET } from "./carrier-rulings.ts"
 import { CUT_ONE_PREFIX, cutOneBlock } from "./carrier/cut-one.ts"
 import { CODEC_5V_PREFIX, codec5vBlock } from "./carrier/codec-5v.ts"
+import { DESIGNATORS as PEDAL_DESIGNATORS, PAGE_GROUPS as PEDAL_PAGE_GROUPS } from "./pedal-board.ts"
+import { PEDAL_PIN_NUMBERS } from "./pedal/build.ts"
+import { codecBlock } from "./pedal/codec.ts"
+import { codecSupBlock } from "./pedal/codec-sup.ts"
+import { saiIsoBlock } from "./pedal/sai-iso.ts"
+import { LOOPBACK_PREFIX, loopbackBlock } from "./carrier/loopback.ts"
 
 export { RAIL_LOADS } from "./rail-budget.ts"
 // The project symbol library this circuit draws from (spec C4); `make draw` reads this export
@@ -33,6 +39,37 @@ export { PROJECT_SYMBOL_LIBRARY } from "./parts.ts"
 // a re-export is only evaluated when drawingPages() is called.
 export { drawingPages } from "./carrier-board.drawing.ts"
 
+/** The pedal's pin numbers for one kind, refused where the pedal gives none. */
+function pedalPinNumbers(kind: string): Readonly<Record<string, string>> {
+  const table = PEDAL_PIN_NUMBERS[kind]
+  if (table === undefined) {
+    throw new Error(
+      `circuits/h7-platform/pedal/build.ts PEDAL_PIN_NUMBERS has no "${kind}" entry; the carrier numbers the included ` +
+        "pedal blocks' parts as the pedal does. Not defaulted, because a guessed pin number draws a part wrong.",
+    )
+  }
+  return table
+}
+
+/** The pedal's page caption for an included block, refused where the pedal gives none. */
+function pedalCaption(prefix: string): string {
+  const caption = PEDAL_PAGE_GROUPS[prefix]
+  if (caption === undefined) {
+    throw new Error(`circuits/h7-platform/pedal-board.ts PAGE_GROUPS has no caption for "${prefix}"; the carrier draws an included pedal block under the pedal's caption`)
+  }
+  return caption
+}
+
+/** The pedal's designators for the blocks CR-CARRIER-DESIGNATORS keeps, by prefixed id. */
+function keptPedalDesignators(): Record<string, string> {
+  const kept = Object.entries(PEDAL_DESIGNATORS)
+    .filter(([id]) => CARRIER_DESIGNATORS.keepPedalDesignators.some((block) => id.startsWith(`${block}_`)))
+  if (kept.length === 0) {
+    throw new Error("circuits/h7-platform/pedal-board.ts DESIGNATORS holds none of the blocks CR-CARRIER-DESIGNATORS keeps; the carrier takes their designators from it")
+  }
+  return Object.fromEntries(kept)
+}
+
 /**
  * Pin numbers by kind, for `intentFromNetwork`. Every `ic`, connector and switch pin in this model
  * is already named by its symbol's pin number, so only the two-terminal passives and the USB-C
@@ -41,6 +78,8 @@ export { drawingPages } from "./carrier-board.drawing.ts"
  */
 export const PIN_NUMBERS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   resistor: { a: "1", b: "2" },
+  // codec_sup's D_CVCL: the pedal's numbering, read from its table (CR-PEDAL-KINDS).
+  diode: pedalPinNumbers("diode"),
   capacitor: { a: "1", b: "2" },
   connector: Object.fromEntries(
     ["A1", "A4", "A5", "A6", "A7", "A8", "A9", "A12", "B1", "B4", "B5", "B6", "B7", "B8", "B9", "B12", "SH"]
@@ -52,6 +91,10 @@ export const PIN_NUMBERS: Readonly<Record<string, Readonly<Record<string, string
 const BLOCKS: readonly (readonly [string, () => Network, string])[] = [
   [CUT_ONE_PREFIX, cutOneBlock, "H7 bring-up carrier, cut one"],
   [CODEC_5V_PREFIX, codec5vBlock, "Codec 5 V and PF_TRIP hold-off"],
+  ["codec_sup", codecSupBlock, pedalCaption("codec_sup")],
+  ["codec", codecBlock, pedalCaption("codec")],
+  ["sai_iso", saiIsoBlock, pedalCaption("sai_iso")],
+  [LOOPBACK_PREFIX, loopbackBlock, "Codec analog loopback"],
 ]
 
 /** The root net a block's port binds to: its own name, except PF_TRIP, which CR-CARRIER-PF-TRIP names. */
@@ -97,4 +140,10 @@ export const DESIGNATORS: Readonly<Record<string, string>> = {
   codec_5v_u_ldo: "U12", codec_5v_r_ldot: "R41", codec_5v_r_ldob: "R42",
   codec_5v_c_lin: "C44", codec_5v_c_lout: "C45", codec_5v_c_nr: "C46", codec_5v_c_ff: "C47",
   codec_5v_tp_5v_a_codec: "TP9", codec_5v_r_pftpd: "R43", codec_5v_tp_pf_trip: "TP10",
+  // codec_sup, codec, sai_iso: the pedal's own designators, read from its map (CR-CARRIER-DESIGNATORS).
+  ...keptPedalDesignators(),
+  // loopback: new parts, continuing CR-CARRIER-DESIGNATORS' runs (R44, C48, TP11), L then R, then the two leg pads.
+  loopback_r_series_l: "R44", loopback_r_shunt_l: "R45", loopback_r_vbias_top_l: "R46", loopback_r_vbias_bot_l: "R47", loopback_c_vbias_l: "C48",
+  loopback_r_series_r: "R48", loopback_r_shunt_r: "R49", loopback_r_vbias_top_r: "R50", loopback_r_vbias_bot_r: "R51", loopback_c_vbias_r: "C49",
+  loopback_tp_voutl_n: "TP11", loopback_tp_voutr_n: "TP12",
 }
