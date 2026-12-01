@@ -45,6 +45,9 @@ describe("the contract's nulls (CONTRACT-FREEZE blocker 10)", () => {
       .filter((n) => n.status === s)
       .map((n) => `${n.pin}.${n.key}`)
 
+  // Blocker 10 stays open for these alone. The final review's consistency caveat: 20, 21 and 40's
+  // port fields are missing under SPLIT line 475's literal "power and NC", while 38 and 39's are
+  // derived; the freeze decision may want to treat all five pins alike.
   test("the nulls no line establishes as structural (missing) are exactly these", () => {
     expect(withStatus("missing")).toEqual([
       "20.maxSourceCurrent",
@@ -71,8 +74,12 @@ describe("the contract's nulls (CONTRACT-FREEZE blocker 10)", () => {
 
   // Derived nulls rest on a step this classifier's author chose. They are not a closure:
   // each stands only once a reviewer who did not class it accepts it (controller ruling 15).
-  // Pinned so that any reclass shows up as a change to this list.
-  test("the nulls classed derived, awaiting an independent reviewer's acceptance, are exactly these", () => {
+  // ACCEPTED: the final whole-branch review of the h7 carrier loopback plan, which classed
+  // none of them, accepted all 21 below on 2026-11-30 (final-review.md, in the plan's
+  // execution record), asking only for the extra citations pins 38 and 39 now carry.
+  // The acceptance is of exactly this list: pinned so that any reclass, or any new derived
+  // null, shows up as a change here and needs an independent reviewer again.
+  test("the nulls classed derived, accepted by the final whole-branch review on 2026-11-30, are exactly these", () => {
     expect(withStatus("derived")).toEqual([
       "16.maxSourceCurrent",
       "16.maxSinkCurrent",

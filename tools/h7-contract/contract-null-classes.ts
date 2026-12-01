@@ -6,7 +6,10 @@
  * - `derived`: no line says so outright; it follows, by the step named in `basis`,
  *   from the cited lines. The step is this classifier's author's, so a derived null
  *   is NOT a closure: it stands only once a reviewer who did not class it accepts it
- *   (controller ruling 15, h7 carrier loopback plan Task 6, fix round 1).
+ *   (controller ruling 15, h7 carrier loopback plan Task 6, fix round 1). The final
+ *   whole-branch review of that plan, which classed none of them, accepted all 21 on
+ *   2026-11-30 (final-review.md, in the plan's execution record); a reclass or a new
+ *   derived null needs a reviewer's acceptance again.
  * - `missing`: no line read establishes the null as structural. Each says why, and
  *   whether the value exists elsewhere in the contract.
  *
@@ -63,6 +66,21 @@ function pinFacts(contract: unknown): Map<number, PinFacts> {
 const NO_PORT =
   "the pin has no MCU port: SPLIT line 475 (seedMcuPin \"null for power and NC pins\") and line 764 (a reservedCompatibility pin may have no port); the step from the Seed's port to the module's is this classifier's"
 
+/**
+ * The lines that put pins 38 and 39 outside the MCU's ports, added at the final whole-branch review of the
+ * h7 carrier loopback plan (2026-11-30), which accepted their derived port-field nulls and asked for them.
+ */
+const POWER_PIN_NOT_A_PORT: Readonly<Record<number, string>> = {
+  38: "power.md line 31: U_BUCK's \"output feeds the module and leaves on pin 38 as 3V3_D\"; ARCH line 191 counts pins 20, 21, 38, 39 and 40 apart from the 31 signal-capable pins",
+  39: "power.md line 55: \"interface pin 39 -> module input network -> module buck\", not an MCU port; ARCH line 191 counts pins 20, 21, 38, 39 and 40 apart from the 31 signal-capable pins",
+}
+
+/** NO_PORT, with the power pin's own lines where the review gave them. */
+function noPort(f: PinFacts): string {
+  const own = POWER_PIN_NOT_A_PORT[f.pin]
+  return own === undefined ? NO_PORT : `${NO_PORT}; ${own}`
+}
+
 function classify(n: ContractNull, f: PinFacts): { status: NullStatus; basis: string } {
   const reserved = f.category === "reservedCompatibility"
   switch (n.key) {
@@ -80,14 +98,14 @@ function classify(n: ContractNull, f: PinFacts): { status: NullStatus; basis: st
       break
     case "moduleMcuPin":
       if (reserved) return { status: "stated", basis: "SPLIT line 764: a reservedCompatibility pin may have no port" }
-      if (PORTLESS.has(f.category)) return { status: "derived", basis: `SPLIT line 476 allows null without a condition; ${NO_PORT}` }
+      if (PORTLESS.has(f.category)) return { status: "derived", basis: `SPLIT line 476 allows null without a condition; ${noPort(f)}` }
       break
     case "function":
       if (reserved) return { status: "stated", basis: "SPLIT line 764: a reservedCompatibility pin may have no function; ARCH line 288" }
-      if (PORTLESS.has(f.category)) return { status: "derived", basis: `SPLIT line 477 defines function as the port's peripheral signal; ${NO_PORT}` }
+      if (PORTLESS.has(f.category)) return { status: "derived", basis: `SPLIT line 477 defines function as the port's peripheral signal; ${noPort(f)}` }
       break
     case "resetState":
-      if (PORTLESS.has(f.category)) return { status: "derived", basis: `SPLIT line 478 defines it as the required state at and through reset (e.g. hi-z for RELAY_EN), a state of the MCU port; ${NO_PORT}` }
+      if (PORTLESS.has(f.category)) return { status: "derived", basis: `SPLIT line 478 defines it as the required state at and through reset (e.g. hi-z for RELAY_EN), a state of the MCU port; ${noPort(f)}` }
       break
     case "seedOnboardPullTolerance":
       if (f.category !== "signal") return { status: "stated", basis: "ARCH line 270: the tolerance is stated \"For each signal pin\"; SPLIT line 482 adds it as the R-2a margin; this pin is not a signal pin" }
