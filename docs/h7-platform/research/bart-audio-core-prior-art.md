@@ -4,6 +4,8 @@
 
 Research date: 2026-11-30. Requested by the owner, who found the repository and asked whether it gives a reason to revisit the codec's hardware-versus-software setup and its clock source.
 
+**Owner decision, 2026-11-30, on reading this note:** *"Let's keep our current decisions."* D2 (hardware mode) and O-2/D20 (the codec as clock master, its oscillator on the pedal) stand unchanged. The software-mode build stays available by fitting parts, as §4 describes.
+
 **Source.** [github.com/bartinstruments/open-source](https://github.com/bartinstruments/open-source) at commit [`7205810`](https://github.com/bartinstruments/open-source/tree/72058108ce9a4815200486147af8cf92d6aa469e) (2026-11-26). It holds two projects:
 - `AUDIO CORE/`: an STM32H723 plug-in module, schematic Rev 1.1;
 - `BOUNCE MULTIEFFECT/`: the b:ounce carrier board, schematic Rev 1.2.
