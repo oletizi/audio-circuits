@@ -82,6 +82,7 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
 | Not in a box immediately, but fit-ready | owner: *"I want the option to fit it to an enclosure, so the jacks, controls, leds, etc, that have a mating connection to the enclosure must be placed appropriately"* | |
 | The 1590BB-size box and layout B | owner: *"yes. Part of the purpose of the prototype is to test (and potentially iterate on) physical layout."* | the box and layout the owner chose on 2026-10-05 (O-17, O-18; `mechanical-and-controls.md` EC-ENCLOSURE, EC-LAYOUT-B, §4.1) |
 | Firmware out of scope | owner | quoted under Non-goals |
+| MIDI in and out on 3.5 mm TRS jacks, Type A wiring | owner, 2026-12-01, asked *"What kind of MIDI sockets do you want?"* (5-pin DIN, 3.5 mm TRS, or an internal header): *"TRS--type A"* | settles Open question 2's connector form; their panel positions stay with Open question 3 |
 | Contract pin assignments | controller default; owner *"That looks right"* | goal 4 |
 | The full design's circuits where a through-hole realisation exists; a named substitution where not | controller default; owner *"That looks right"* | the prototype then tests the real design wherever it can |
 | Both footprints (pot and button) at every control position | controller default; owner *"That looks right"* | the full design's EC-CONTROL-POSITIONS does the same |
