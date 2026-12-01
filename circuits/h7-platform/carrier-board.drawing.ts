@@ -5,8 +5,9 @@
  * are carrier-board.ts's `PAGE_GROUPS`.
  *
  * Until the loopback plan's Task 3 the carrier was one flat page drafted from a `drawingIntent()`
- * here. The committed page under `drafted/h7-platform/h7-carrier/` is that flat page; the plan's
- * Task 5 redraws the carrier as a hierarchical project from these pages.
+ * here. Its committed flat page was replaced at the plan's Task 5 by the hierarchical project under
+ * `drafted/h7-platform/h7-carrier/`, drawn from these pages, and deleted (its record is kept in that
+ * directory's RECORD.md).
  *
  * The intents name `h7-platform:TS3USB221RSER`, a project symbol (spec C4), so a draft of them must
  * pass `PROJECT_SYMBOL_LIBRARY` to `draftWithCopperhead`'s `projectSymbolLibraries`.

@@ -547,7 +547,7 @@ about, and not as a ruling on that spec's open questions.
 
 ## h7-carrier, copperhead draft repaired with akcli, with C4
 
-- **Sheet** `drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`,
+- **Sheet** `drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch` (deleted at the h7 carrier loopback plan's Task 5 by its ruling 11, replaced by the hierarchical project; sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`, last held by commit `7b4d26caebec5b15577b2122ce17be6edd694513`),
   sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`
   (commit `6d498a0`)
 - **Produced by** `make -C boards/h7-carrier draw` from the intent

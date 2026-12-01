@@ -48,9 +48,12 @@ file), not to the carrier page drawn from it, whose bytes differ.
 | `loopback.kicad_sch` | block loopback | `488b4acd2fe35ed5b42ce9db40aa222de6dfe62d058d0a557fec5dc8a4661de3` |
 
 The flat page, `h7-carrier.generated-do-not-edit.kicad_sch` (sha256
-`c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`), is still on disk and still the
-board's declared `sch`; it is not a sheet of the project. Whether it stays is the root dispatch's to
-decide, when the project is bound.
+`c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`), is **deleted**, with its render,
+its `.kicad_pro` and its (untracked) `.kicad_prl`, by the loopback plan's controller ruling 11 (the
+owner may override): the root project replaces it, and supersede means delete. **The last commit that
+holds it is `7b4d26ca`**; `git show 7b4d26ca:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`
+gives its bytes, which reach the sha256 above, so the owner's 2026-11-12 verdict stays bound to bytes git
+reproduces. Its record is the last section of this file.
 
 `h7-carrier.kicad_pro`, the root's project file: sha256
 `f8455b60df6f63e4dbe2ee678979d13da30b9198c36dc3239546eb4e2b626aae`, no ERC exclusion.
@@ -792,9 +795,9 @@ a measurement another reader can check.
 
 | | |
 | --- | --- |
-| Sheet | `h7-carrier.generated-do-not-edit.kicad_sch` |
+| Sheet | `h7-carrier.generated-do-not-edit.kicad_sch`, **deleted** by the loopback plan's ruling 11; its last commit is `7b4d26caebec5b15577b2122ce17be6edd694513` (`git show 7b4d26ca:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`) |
 | **sha256 of the sheet - THE BINDING** | `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8` |
-| Render | `h7-carrier.generated-do-not-edit.svg` |
+| Render | `h7-carrier.generated-do-not-edit.svg`, deleted with the sheet; in git at `7b4d26ca` |
 | sha256 of the render, volatile `<title>` line dropped - **evidence, not a binding** | `b49ee79296e37e0aeef957ef9c473759a5e19cca16315439b219126367fe8e67` |
 | Status | **reviewed 2026-11-12** - *"ok, approved"*, recorded in `docs/schematic/verdicts.md` against the sha256 above |
 | Authority | model-authoritative: `circuits/h7-platform/carrier-board.ts` (`h7Carrier()`), the circuit's own transcription record |
