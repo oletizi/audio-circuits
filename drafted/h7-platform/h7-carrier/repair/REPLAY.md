@@ -25,6 +25,10 @@ Once the declaration names the root's export, step 0 runs as written.
 | page | how | start | end sha256 |
 | --- | --- | --- | --- |
 | `codec_5v.kicad_sch` | drafted by `make draw`, repaired by the shared tools | the draft, sha256 `93a947cbddfc88414fc998fb194590554fd1f1f8a6f9817dd451a1deecfd2284` | `ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642` |
+| `codec_sup.kicad_sch` | the pedal's page, copied (`codec_sup/README.md`) | `../../h7-pedal/codec_sup.kicad_sch` | `9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147` |
+| `codec.kicad_sch` | the pedal's page, copied (`codec/README.md`) | `../../h7-pedal/codec.kicad_sch` | `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588` |
+| `sai_iso.kicad_sch` | the pedal's page, copied (`sai_iso/README.md`) | `../../h7-pedal/sai_iso.kicad_sch` | `ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8` |
+| `loopback.kicad_sch` | drafted by `make draw`, repaired by the shared tools | the draft, sha256 `52acc13f6edd64a3bcef47f9c5871d31f28b6c895bce6653a589c9843700dcab` | `488b4acd2fe35ed5b42ce9db40aa222de6dfe62d058d0a557fec5dc8a4661de3` |
 | `carrier.kicad_sch` | repaired from the flat page (an existing page with a verdict) | the flat page, `git show 2edf28c8:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`, sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8` | `3d9dae2cd3063ecb82a5ba4666f0a0ed6ed331764ee783ac9dd09771909b9ea7` |
 
 ### 0. The drafts
@@ -33,13 +37,21 @@ Once the declaration names the root's export, step 0 runs as written.
 `draft_sha` records (the same as `../RECORD.md`'s "The drafts"), and each repaired block's generated
 intent against its committed `<block>/intent.json`.
 
-### The drafted pages (codec_5v)
+### The drafted pages (codec_5v, loopback)
 
 `replay.sh`'s `repair_block`, copied from the pedal's (`../../h7-pedal/repair/replay.sh`): from the
 draft, `draughting/pages/ports.ts`, `net_strokes.py`, `place.py` (op-list 01, from `<block>/layout.py`),
 `pins.py`, `<block>/02-wire.py` (op-list 02), `tools/draught/hierarchical-labels.ts ops` (op-list 04)
 and its `check`, and `draughting/pages/text_edits.py`; every generated file checked against the
 committed copy, every op-list dry-run and then applied, and the sheet's sha256 and bytes checked.
+
+### The copied pages (codec_sup, codec, sai_iso)
+
+`replay.sh`'s `copy_pedal_page`: re-check the equality the copy rests on (the carrier's generated
+intent for the block byte-identical to the pedal's committed `repair/<block>/intent.json`, and the
+carrier's `ports.ts` output to the pedal's committed `repair/<block>/ports.json`), stopping and naming
+`<block>/README.md` if either differs; copy the pedal's committed sheet; check its sha256 and that it is
+byte-identical to the committed copy here. No op-list is duplicated.
 
 ### carrier (cut one)
 

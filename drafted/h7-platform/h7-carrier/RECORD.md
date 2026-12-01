@@ -41,6 +41,7 @@ file), not to the carrier page drawn from it, whose bytes differ.
 | `codec_sup.kicad_sch` | block codec_sup | `9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147` |
 | `codec.kicad_sch` | block codec | `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588` |
 | `sai_iso.kicad_sch` | block sai_iso | `ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8` |
+| `loopback.kicad_sch` | block loopback | `488b4acd2fe35ed5b42ce9db40aa222de6dfe62d058d0a557fec5dc8a4661de3` |
 
 The flat page, `h7-carrier.generated-do-not-edit.kicad_sch` (sha256
 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`), is still on disk and still the
@@ -57,6 +58,7 @@ committed bytes, with the pinned kicad-cli (10.0.5).
 | codec_sup | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `codec_sup.svg` |
 | codec | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `codec.svg` |
 | sai_iso | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `sai_iso.svg` |
+| loopback | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `loopback.svg` |
 
 ## The drafts
 
@@ -542,6 +544,93 @@ section's page column; the one-block root's lines read the same under the pedal'
 The pedal section's observations hold for these bytes. One more, about this board: the title block
 reads `h7-pedal: sai_iso` and the date 2026-11-13, the pedal's; a copy does not take the carrier's
 `title_block.py`.
+
+## loopback: the codec's analog loopback (Task 5)
+
+**Status: UNREVIEWED.** sha256 `488b4acd2fe35ed5b42ce9db40aa222de6dfe62d058d0a557fec5dc8a4661de3`.
+Render: `loopback.svg` beside it.
+
+The block: `circuits/h7-platform/carrier/loopback.ts`, 12 parts, per channel x (L, R): the series
+resistor R44 / R48 (10.2 k) from VOUTx+ to VINx; the shunt R45 / R49 (10.2 k) from VINx to VBIAS_x;
+VBIAS_x's top resistor R46 / R50 (2 k) from 5V_A_CODEC and bottom resistor R47 / R51 (2 k) to GND,
+with C48 / C49 (10 uF) to GND; and TP11 / TP12 on VOUTL- / VOUTR-. Ports VOUTL+, VOUTL-, VOUTR+,
+VOUTR- (each reaching one pin), VINL, VINR, 5V_A_CODEC and GND; VBIAS_L and VBIAS_R are private.
+
+**Drafted** by `make draw` (draft sha256 `52acc13f...`) **and repaired by the shared tools**
+(`repair/loopback/`, `repair_block` in `repair/replay.sh`). Two channels side by side, drawn the same
+(`repair/loopback/layout.py` says how). A drawing choice, not a transcription.
+
+### The rulings this page rests on
+
+- [CR-CARRIER-LOOPBACK-FORM](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-form): each
+  channel's DAC output back into the same channel's ADC input through a fixed attenuator.
+- [CR-CARRIER-LOOPBACK-ATTENUATOR](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-attenuator):
+  10.2 kOhm series, 10.2 kOhm shunt to VBIAS_x, VBIAS_x from 2 x 2.00 kOhm on 5V_A_CODEC with 10 uF;
+  its gain is a quantity conditional until bring-up measures it (the ruling says so).
+- [CR-CARRIER-UNUSED-DAC-LEG](../../../docs/h7-platform/decisions.md#cr-carrier-unused-dac-leg):
+  VOUTL- and VOUTR- each to a test pad and nothing else.
+- [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks): `loopback` is the
+  sixth page.
+- [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators): R44-R51,
+  C48, C49, TP11, TP12, continuing the runs.
+- [CR-CARRIER-CODEC-SUPPLY](../../../docs/h7-platform/decisions.md#cr-carrier-codec-supply): VBIAS_x
+  hangs from 5V_A_CODEC, U12's output on the codec_5v page.
+- [CR-MODULE-PAGE-RAILS](../../../docs/h7-platform/decisions.md#cr-module-page-rails): 5V_A_CODEC and
+  GND are wires ending in hierarchical labels; no power symbol.
+- [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags),
+  [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers)
+  and [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers):
+  no flag here; under the one-block root 5V_A_CODEC's stand-in is U12's entry's PWR_FLAG. This page
+  holds VINL's and VINR's entries' pins (R44 and R48 pin 2), which the codec page's one-block root
+  stands in for.
+- [CR-MODULE-PORT-LABEL-CHECK](../../../docs/h7-platform/decisions.md#cr-module-port-label-check):
+  0 of 8 ports on the wrong net.
+
+### The tables after this page
+
+Nothing new: every pin here is passive, and `/loopback/` reads 0 errors with the tables as they were.
+
+### Measurements, before (the draft) and after (this page)
+
+Both columns by `verify.sh` with the tables as this page leaves them (the draft's past the model
+comparison by the same steps run without stopping), the draft beside the committed `sym-lib-table`.
+
+| measure | draft | page |
+| --- | --- | --- |
+| netlist export against the block's model: componentIdentity, netMembership, pinIdentity, values | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| footprints; footprints undeclared | 0; 12 | 0; 12 |
+| exported components, nets, net members | 12, 10, 22 | 12, 10, 22 |
+| exported nets carrying a model net name | 6 of 10 | 8 of 10 (the eight ports; VBIAS_L and VBIAS_R take KiCad's names) |
+| ports whose label is on the wrong net | 7 of 8 (the four one-pin ports unlabelled; 5V_A_CODEC and GND global; VINR local) | 0 of 8 |
+| ERC, the sheet alone | 4 errors (`pin_not_connected` 4: R44 and R48 pin 1, TP11, TP12), 0 warnings | 8 errors (`pin_not_connected` 8, each hierarchical label with no parent sheet), 4 warnings (`isolated_pin_label` 4, the one-pin ports' labels) |
+| ERC under a one-block root, `/loopback/` | 4 errors (`pin_not_connected` 4), 3 warnings (`same_local_global_label` 3) | **0 errors, 0 warnings** |
+| ERC under a one-block root, `/` | 14 errors (`hier_label_mismatch` 8, `label_dangling` 6), 2 warnings | 2 errors (`label_dangling` 2, the VINL and VINR stubs' labels, alone with one block; `erc_sheets.py` admits them), 8 warnings (`isolated_pin_label` 8) |
+| parenthesis depth at end, lowest | 0, 0 | 0, 0 |
+| true wire crossings, T-meetings | 0, 0 | 0, 0 |
+| orphan junctions, of total | 0 of 0 | 0 of 10 |
+| wire-to-wire tees without a dot; collinear overlapping pairs | 0; 0 | 0; 0 |
+| labels | 14 on 6 nets | 8 on 8 nets, all hierarchical |
+| paper fit (US Letter) | fits | fits |
+| wire groups with more than one stroke | 0 of 14 | 0 of 10 |
+| symbols (parts, power symbols, PWR_FLAGs) | 12 (12, 0, 0) | 12 (12, 0, 0) |
+| placed pins | 22 | 22 |
+| wires, total length | 22, 121.92 mm | 36, 553.72 mm |
+| wire corners | 7 | 6 |
+| junctions | 0 | 10 |
+| no-connects | 0 | 0 |
+
+### What the page shows, as observations
+
+- A 5V_A_CODEC row (y 53.34 mm) and a GND row (y 104.14 mm) from their hierarchical labels at x
+  53.34 mm.
+- Channel L from x 66.04 mm, channel R from x 147.32 mm, the same shape. VOUTx-'s label (y 43.18 mm)
+  runs east into its pad. VOUTx+'s label on the signal row (y 66.04 mm) runs into the series resistor,
+  drawn horizontal, to the VINx node and on to VINx's label, pointing east; the shunt hangs from the
+  node to the VBIAS_x row (y 86.36 mm), which runs east past the capacitor and bottom resistor (each
+  hanging to the GND row) to the top resistor, which rises to the 5V_A_CODEC row east of VINx's label.
+- The VBIAS_x rows carry copperhead's VBIAS family stroke (blue); the four one-pin ports take the
+  default stroke (`layout.py`, `UNDRAWN_STROKES`, says why). TP11's and TP12's Values (`TestPoint`)
+  show.
 
 ## The flat page: cut one on one sheet (2026-11-11), the carrier page's starting point
 

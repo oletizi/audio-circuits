@@ -12,7 +12,7 @@
 #    carrier's intent and ports for each equal the pedal's (carrier/../<block>/README.md).
 #  - codec_5v and loopback: DRAFTED by make draw and repaired by the shared tools (repair_block).
 #
-# Grows one page at a time, as each page is drawn. The root (Task 5 Steps 5-6) is not here yet.
+# All six block pages. The root (Task 5 Steps 5-6) is not here yet.
 #
 # Fails loudly: the work directory must be new or empty, every command's status is checked through
 # pipes (pipefail), each generated op-list must be byte-identical to the committed one, and each
@@ -38,6 +38,7 @@ PAGE_CODEC_5V=ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642
 PAGE_CODEC_SUP=9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147
 PAGE_CODEC=1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588
 PAGE_SAI_ISO=ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8
+PAGE_LOOPBACK=488b4acd2fe35ed5b42ce9db40aa222de6dfe62d058d0a557fec5dc8a4661de3
 
 fail() {
   echo "replay.sh: FAILED - $1" >&2
@@ -110,7 +111,7 @@ for b in $BLOCKS; do
   want="$(draft_sha "$b")" || exit 1
   check "draft/$b.kicad_sch" "make draw" "$want"
 done
-for b in carrier codec_5v; do
+for b in carrier codec_5v loopback; do
   cmp -s "$root/build/draw/$board/$b.intent.json" "$here/$b/intent.json" \
     || fail "the intent make draw generated for block $b differs from the committed $b/intent.json - the model has changed since this record"
 done
@@ -206,6 +207,9 @@ copy_pedal_page() {
 copy_pedal_page codec_sup "$PAGE_CODEC_SUP"
 copy_pedal_page codec "$PAGE_CODEC"
 copy_pedal_page sai_iso "$PAGE_SAI_ISO"
+
+# 4. loopback, drafted and repaired.
+repair_block loopback "$PAGE_LOOPBACK"
 
 # The committed sym-lib-table names the project symbol library IN PLACE in the repository
 # (TOOLING.md C4). Make it here and require it byte-identical to the committed one.
