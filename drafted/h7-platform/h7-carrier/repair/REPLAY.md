@@ -2,8 +2,8 @@
 
 **What this is.** The record of how each block page under `drafted/h7-platform/h7-carrier/` was
 made (`TOOLING.md` step 5.5; design change C3), and the one command that makes them again and
-checks every byte. The root sheet (Task 5 Steps 5-6 of the h7 carrier loopback plan) is not here
-yet.
+checks every byte, then of the root sheet and its `.kicad_pro` (Task 5 Steps 5-6 of the h7 carrier
+loopback plan, the Task 5b dispatch).
 
 ```
 bash drafted/h7-platform/h7-carrier/repair/replay.sh <new-or-empty-work-dir>
@@ -12,13 +12,13 @@ bash drafted/h7-platform/h7-carrier/repair/replay.sh <new-or-empty-work-dir>
 It refuses a non-empty directory, stops non-zero naming the step when any step cannot run or any
 file differs, and ends `replay.sh: every sha256 reached`.
 
-**Until the root is bound (Task 5 Step 6), step 0 refuses.** `boards/h7-carrier/perfboard.json`
-still names the flat page and its export as the board's `sch` and `netlist`, and `make draw` compares
-every block against that export, which holds none of the five new blocks' parts. The Task 5a
-replays were run with the declaration's `sch` and `netlist` removed for the run and the committed
-file restored after it (`git checkout -- boards/h7-carrier/perfboard.json`), which is how the drafts
-were made (`../RECORD.md`, "The drafts"); `make draw` then prints its `NO INDEPENDENT NETLIST:` block.
-Once the declaration names the root's export, step 0 runs as written.
+**Step 0 runs `make draw` as committed.** Since Task 5b `boards/h7-carrier/perfboard.json` names the
+root as `sch` and its `kicad-cli` export, `tests/fixtures/h7-carrier.net`, as `netlist`, so `make draw`
+checks every block's partition against it before drafting and prints no `NO INDEPENDENT NETLIST:`
+block (`replay.sh` fails if it does). Until then the declaration named the flat page and its export,
+which held none of the five newer blocks' parts, and `make draw` refused them; the Task 5a replays
+were run with the declaration's `sch` and `netlist` removed for the run and restored after it, which is
+how the drafts were made (`../RECORD.md`, "The drafts"). The drafts are the same bytes either way.
 
 ## The pages, and how each is made
 
@@ -29,6 +29,8 @@ Once the declaration names the root's export, step 0 runs as written.
 | `codec.kicad_sch` | the pedal's page, copied (`codec/README.md`) | `../../h7-pedal/codec.kicad_sch` | `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588` |
 | `sai_iso.kicad_sch` | the pedal's page, copied (`sai_iso/README.md`) | `../../h7-pedal/sai_iso.kicad_sch` | `ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8` |
 | `loopback.kicad_sch` | drafted by `make draw`, repaired by the shared tools | the draft, sha256 `52acc13f6edd64a3bcef47f9c5871d31f28b6c895bce6653a589c9843700dcab` | `488b4acd2fe35ed5b42ce9db40aa222de6dfe62d058d0a557fec5dc8a4661de3` |
+| `h7-carrier.kicad_sch`, the root | assembled by `assemble-root.ts` and the root tools (step 5 below) | `assemble-root.ts blank h7-carrier`, sha256 `89f82f895c288614ee47b7fab6ed4493922c381d447cc770947890f5d43485ee` | `2363b45b044eaaebac19ad9e5d079dfa95dc4d6d078b5d5b005fe02a253980fd` |
+| `h7-carrier.kicad_pro` | written by `draughting/pages/kicad-pro.ts` (no exclusion) | | `f8455b60df6f63e4dbe2ee678979d13da30b9198c36dc3239546eb4e2b626aae` |
 | `carrier.kicad_sch` | repaired from the flat page (an existing page with a verdict) | the flat page, `git show 2edf28c8:drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch`, sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8` | `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` |
 
 ### 0. The drafts
@@ -80,6 +82,16 @@ draw --apply`, which must report `APPLIED`:
 `02-wire.py` reads it for each pin's net. `carrier/flat/` is the flat page's own repair record,
 moved here (its `REPLAY.md` says how the flat page was made; it and its `replay.sh` are that page's
 historical record and are not runnable as they stand, as the header of each says).
+
+### 5. The root
+
+`replay.sh` step 5, as the pedal's replay step 4: `assemble-root.ts blank` (its sha256 checked),
+`assemble-root.ts ops` (`root/01-assemble.json`), `draughting/pages/root-flags.ts` (`root/02-pwr-flags.json`:
+three flags, GND's on a label of its own, CR-PEDAL-ROOT-FLAG-EDGE-SLOT), `draughting/pages/root_flag_refs.py`
+(3), `draughting/repair/root_pin_justify.py`; each op-list checked against the committed copy and applied
+as above, then the root's sha256 and bytes checked. Then `draughting/pages/kicad-pro.ts` writes the
+`.kicad_pro`, checked by sha256 and against the committed one, and every block sheet must be unchanged by
+the root's assembly.
 
 ## The rest
 

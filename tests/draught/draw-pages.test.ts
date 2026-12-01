@@ -103,10 +103,11 @@ test("a one-page board's draft is byte-for-byte unchanged: the transistor-preamp
   }
 }, 180_000)
 
-// A todo since the loopback plan's Task 4: the carrier's declared netlist is the export of cut one's flat page,
-// so the per-block check refuses every block that page does not draw (codec_5v, codec_sup, codec, sai_iso,
-// loopback) before drafting. Task 5 redraws the carrier as a hierarchical project and declares its export.
-test.todo("the h7-carrier, composed of blocks, drafts one page per block, each agreeing with its declared flat netlist - loopback plan Task 5", async () => {
+// The carrier declares its root's export (tests/fixtures/h7-carrier.net) since the loopback plan's Task 5,
+// so every block's page is checked against that netlist before drafting. From the plan's Task 4 until
+// then this was a todo: the declared netlist was cut one's flat page's, which holds no part of the five
+// newer blocks, and the per-block check refused each of them.
+test("the h7-carrier, composed of blocks, drafts one page per block, each agreeing with its declared root export - loopback plan Task 5", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "draw-pages-carrier-"))
   const outDir = path.join(dir, "h7-carrier")
   try {
@@ -115,7 +116,10 @@ test.todo("the h7-carrier, composed of blocks, drafts one page per block, each a
     expect(result.exitCode).toBe(0)
     expect(fs.existsSync(path.join(outDir, "carrier", "carrier.kicad_sch"))).toBe(true)
     expect([...result.stdout.matchAll(/^page carrier:/gm)]).toHaveLength(1)
-    // The declared netlist (the committed flat page's export) is independent, so the per-block check ran.
+    for (const block of ["codec_5v", "codec_sup", "codec", "sai_iso", "loopback"]) {
+      expect(fs.existsSync(path.join(outDir, block, `${block}.kicad_sch`))).toBe(true)
+    }
+    // The declared netlist (the committed root's export) is independent, so the per-block check ran.
     expect(result.stdout).not.toContain("NO INDEPENDENT NETLIST")
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })

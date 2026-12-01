@@ -12,7 +12,9 @@
 #    carrier's intent and ports for each equal the pedal's (carrier/../<block>/README.md).
 #  - codec_5v and loopback: DRAFTED by make draw and repaired by the shared tools (repair_block).
 #
-# All six block pages. The root (Task 5 Steps 5-6) is not here yet.
+# All six block pages, then the root (Task 5 Step 5, the Task 5b dispatch): assemble-root.ts's blank
+# text and op-list, the three root PWR_FLAGs, their references, the sheet pins' justify, and the
+# .kicad_pro, as ../../h7-pedal/repair/replay.sh step 4 does.
 #
 # Fails loudly: the work directory must be new or empty, every command's status is checked through
 # pipes (pipefail), each generated op-list must be byte-identical to the committed one, and each
@@ -39,6 +41,9 @@ PAGE_CODEC_SUP=9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147
 PAGE_CODEC=1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588
 PAGE_SAI_ISO=ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8
 PAGE_LOOPBACK=488b4acd2fe35ed5b42ce9db40aa222de6dfe62d058d0a557fec5dc8a4661de3
+ROOT_BLANK=89f82f895c288614ee47b7fab6ed4493922c381d447cc770947890f5d43485ee
+ROOT=2363b45b044eaaebac19ad9e5d079dfa95dc4d6d078b5d5b005fe02a253980fd
+ROOT_PRO=f8455b60df6f63e4dbe2ee678979d13da30b9198c36dc3239546eb4e2b626aae
 
 fail() {
   echo "replay.sh: FAILED - $1" >&2
@@ -86,11 +91,11 @@ same_page() {
 mkdir -p "$work/repair"
 
 # 0. make draw: one draft per block, each checked against the sha256 recorded here, and each repaired
-#    block's intent against its committed copy. UNTIL THE ROOT IS BOUND (Task 5 Step 6) THE BOARD'S
-#    DECLARED NETLIST IS THE FLAT PAGE'S EXPORT, and make draw refuses every new block against it
-#    (RECORD.md, "The drafts"); this step then stops the replay, naming make-draw.log. The pages of
-#    Task 5a were replayed with the declaration's sch and netlist removed for the run and restored
-#    after it (REPLAY.md), as the drafts were made.
+#    block's intent against its committed copy. Since Task 5b the board declares the root's export
+#    (tests/fixtures/h7-carrier.net) as its netlist, so make draw runs its per-block partition check
+#    against it (a refusal stops make draw non-zero, which fails here) and prints no NO INDEPENDENT
+#    NETLIST block. Until then the declaration named the flat page's export, which make draw refused
+#    every new block against; Task 5a's replays ran with the declaration stripped (REPLAY.md).
 BLOCKS="carrier codec_5v codec_sup codec sai_iso loopback"
 draft_sha() {
   case "$1" in
@@ -104,7 +109,10 @@ draft_sha() {
   esac
 }
 make -C "$root/boards/$board" draw > "$work/make-draw.log" 2>&1 \
-  || fail "make -C boards/$board draw failed; see $work/make-draw.log (until the root is bound, the declared netlist is the flat page's: REPLAY.md)"
+  || fail "make -C boards/$board draw failed; see $work/make-draw.log"
+if grep -q '^NO INDEPENDENT NETLIST:' "$work/make-draw.log"; then
+  fail "make draw printed a NO INDEPENDENT NETLIST block, so it did not read the board's declared netlist"
+fi
 mkdir -p "$work/draft"
 for b in $BLOCKS; do
   cp "$root/build/draw/$board/$b/$b.kicad_sch" "$work/draft/$b.kicad_sch" || fail "make draw wrote no sheet for block $b"
@@ -219,4 +227,34 @@ printf '(sym_lib_table\n%s(version 7)\n%s(lib (name "h7-platform")(type "KiCad")
   "$(printf '\t')" "$(printf '\t')" "$lib_rel" > "$work/sym-lib-table" || fail "could not write the sym-lib-table"
 cmp -s "$work/sym-lib-table" "$drafted/sym-lib-table" || fail "the sym-lib-table this replay makes differs from the committed one"
 echo "the committed sym-lib-table matches the one this replay makes"
+
+# 5. The root (Task 5b), as ../../h7-pedal/repair/replay.sh step 4: assemble-root.ts's starting text
+#    and op-list (US Letter, CR-MODULE-ROOT-FITS-LETTER), the three root-held PWR_FLAGs on GND, 3V3_D
+#    and VIN_IN (draughting/pages/root-flags.ts, CR-MODULE-PWR-FLAGS; tools/pwr-flag-homes.ts), their
+#    references renamed #FLG01 to #FLG03 (root_flag_refs.py), every sheet pin's name justified into its
+#    box (draughting/repair/root_pin_justify.py), and the .kicad_pro (kicad-pro.ts; no exclusion, the
+#    carrier declares no ERC allowance). Every block sheet must be unchanged by it.
+mkdir -p "$work/repair/root"
+(cd "$root" && bun tools/draught/assemble-root.ts blank "$board") > "$work/$board.kicad_sch" || fail "assemble-root.ts blank failed"
+check "$board.kicad_sch" "assemble-root blank" "$ROOT_BLANK"
+(cd "$root" && bun tools/draught/assemble-root.ts ops "$module" h7Carrier "$board") > "$work/repair/root/01-assemble.json" \
+  || fail "assemble-root.ts ops failed"
+same root/01-assemble.json
+apply "$board.kicad_sch" root/01-assemble.json
+(cd "$root" && bun "$pages/root-flags.ts" "$drafted") > "$work/repair/root/02-pwr-flags.json" || fail "root-flags.ts failed"
+same root/02-pwr-flags.json
+apply "$board.kicad_sch" root/02-pwr-flags.json
+python3 "$pages/root_flag_refs.py" "$work/$board.kicad_sch" 3 || fail "root_flag_refs.py failed"
+python3 "$root/draughting/repair/root_pin_justify.py" "$work/$board.kicad_sch" "$work/repair/root/01-assemble.json" || fail "root_pin_justify.py failed"
+check "$board.kicad_sch" "root, blank to pin justify" "$ROOT"
+cmp -s "$work/$board.kicad_sch" "$drafted/$board.kicad_sch" || fail "the replayed $board.kicad_sch differs from the committed $drafted/$board.kicad_sch"
+echo "the replayed $board.kicad_sch is byte-identical to the committed root"
+(cd "$root" && bun "$pages/kicad-pro.ts" "$drafted" "$work") > "$work/$board.kicad_pro" || fail "kicad-pro.ts failed"
+check "$board.kicad_pro" "kicad-pro.ts" "$ROOT_PRO"
+cmp -s "$work/$board.kicad_pro" "$drafted/$board.kicad_pro" || fail "the replayed $board.kicad_pro differs from the committed one"
+echo "the replayed $board.kicad_pro is byte-identical to the committed one"
+for b in $BLOCKS; do
+  cmp -s "$work/$b.kicad_sch" "$drafted/$b.kicad_sch" || fail "after the root, $b.kicad_sch differs from the committed sheet"
+done
+echo "every block sheet is unchanged by the root's assembly"
 echo "replay.sh: every sha256 reached"

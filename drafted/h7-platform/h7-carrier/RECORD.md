@@ -10,9 +10,12 @@ kind `pcb`.
 The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"), as the pedal's is
 (`../h7-pedal/RECORD.md`): one sheet per block, each block's ports drawn as hierarchical labels,
 every net drawn as a signal (no GND or power symbol on a block page), and a root sheet joining them.
-**The root is not assembled yet** (h7 carrier loopback plan, Task 5 Steps 5-6, a separate dispatch):
-until it is, `perfboard.json`'s `sch` and `netlist` still name the flat page below and its export, and
-the project's root round trip (`registerDraftedProjectTests`) does not exist. Each block page is
+**The root is `h7-carrier.kicad_sch`** (h7 carrier loopback plan, Task 5 Steps 5-6; its section is
+"root" below), with `h7-carrier.kicad_pro` beside it. `boards/h7-carrier/perfboard.json`'s `sch` names
+the root and its `netlist` the root's `kicad-cli` export, `tests/fixtures/h7-carrier.net`; the project
+is bound to `h7Carrier()` by `registerDraftedProjectTests` (`tests/circuits/h7-carrier.test.ts`), and
+the whole project is checked by `sh draughting/pages/verify-root.sh drafted/h7-platform/h7-carrier`.
+Each block page is
 checked against its own block of the model by the shared tools, `sh draughting/pages/verify.sh
 drafted/h7-platform/h7-carrier <block> <sheet>`. The carrier's own data for those tools is in
 `repair/tools/`: its three declared tables (`pwr-flag-homes.ts`, `cross-page-drivers.ts`,
@@ -36,6 +39,7 @@ file), not to the carrier page drawn from it, whose bytes differ.
 
 | sheet | role | sha256 |
 | --- | --- | --- |
+| `h7-carrier.kicad_sch` | root | `2363b45b044eaaebac19ad9e5d079dfa95dc4d6d078b5d5b005fe02a253980fd` |
 | `carrier.kicad_sch` | block carrier | `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` |
 | `codec_5v.kicad_sch` | block codec_5v | `ad4f5107e1448f25e1a1826a1361c322a28b6bc9b3e00532b0ee39bfe3c58642` |
 | `codec_sup.kicad_sch` | block codec_sup | `9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147` |
@@ -48,11 +52,15 @@ The flat page, `h7-carrier.generated-do-not-edit.kicad_sch` (sha256
 board's declared `sch`; it is not a sheet of the project. Whether it stays is the root dispatch's to
 decide, when the project is bound.
 
-Each committed `.svg` beside a block sheet is `draughting/pages/render.sh`'s render of that sheet's
+`h7-carrier.kicad_pro`, the root's project file: sha256
+`f8455b60df6f63e4dbe2ee678979d13da30b9198c36dc3239546eb4e2b626aae`, no ERC exclusion.
+
+Each committed `.svg` beside a sheet is `draughting/pages/render.sh`'s render of that sheet's
 committed bytes, with the pinned kicad-cli (10.0.5).
 
 | page | status | render |
 | --- | --- | --- |
+| root | **UNREVIEWED** (Task 5b); `verify-root.sh` exits 0 | `h7-carrier.svg` |
 | carrier | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `carrier.svg` |
 | codec_5v | **UNREVIEWED** (Task 5); `verify.sh` exits 0 | `codec_5v.svg` |
 | codec_sup | **UNREVIEWED** (Task 5; the pedal's page, copied); `verify.sh` exits 0 | `codec_sup.svg` |
@@ -666,6 +674,97 @@ comparison by the same steps run without stopping), the draft beside the committ
 - The VBIAS_x rows carry copperhead's VBIAS family stroke (blue); the four one-pin ports take the
   default stroke (`layout.py`, `UNDRAWN_STROKES`, says why). TP11's and TP12's Values (`TestPoint`)
   show.
+
+## root: the carrier's root sheet (Task 5b)
+
+**Status: UNREVIEWED.** sha256 `2363b45b044eaaebac19ad9e5d079dfa95dc4d6d078b5d5b005fe02a253980fd`.
+Render: `h7-carrier.svg` beside it (`sh draughting/pages/render.sh h7-carrier.kicad_sch <out-dir> root`).
+`verify-root.sh` exits 0: the root export agrees with `h7Carrier()`, one PWR_FLAG stands on each flagged
+net, every cross-page driver entry is cleared by its real driver, the ERC has 0 errors with no
+allowance and no exclusion, and every sheet symbol lies on US Letter's paper.
+
+### How it was assembled
+
+`repair/root/`, replayed by `repair/replay.sh` (step 5) after the six pages, as the pedal's root is
+(`../h7-pedal/RECORD.md`, "root"):
+
+1. `bun tools/draught/assemble-root.ts blank h7-carrier`: the starting text, uuid seeded by the board,
+   US Letter (sha256 `89f82f895c288614ee47b7fab6ed4493922c381d447cc770947890f5d43485ee`).
+2. `assemble-root.ts ops circuits/h7-platform/carrier-board.ts h7Carrier h7-carrier`, `01-assemble.json`:
+   one sheet per block, placed by `tools/draught/root-arrangement.ts` (CR-MODULE-ROOT-FITS-LETTER), each
+   port a sheet pin wired to a stub ending in a LOCAL label naming the parent net. 51 sheet pins, all on
+   west edges.
+3. `draughting/pages/root-flags.ts`, `02-pwr-flags.json`: the three root-held PWR_FLAGs
+   (`repair/tools/pwr-flag-homes.ts`). 3V3_D's stands on carrier's top stub (rotation 0) and VIN_IN's
+   on carrier's bottom stub (rotation 180); GND has no stub at an edge's end, so its flag stands on a GND
+   label of its own in the slot above codec_5v's top pin (CR-PEDAL-ROOT-FLAG-EDGE-SLOT, the pedal's
+   second rule).
+4. `draughting/pages/root_flag_refs.py`: their references `#FLG01` to `#FLG03`.
+5. `draughting/repair/root_pin_justify.py`: 51 west-edge sheet pin names justified left.
+6. `draughting/pages/kicad-pro.ts`: `h7-carrier.kicad_pro`, no exclusion (`erc-allowances.ts` is empty).
+
+No block sheet changed: the replay checks every block sheet byte-identical after the root's assembly.
+
+### The rulings it rests on
+
+- [CR-MODULE-PWR-FLAGS](../../../docs/h7-platform/decisions.md#cr-module-pwr-flags): the three flags,
+  homed on the root.
+- [CR-MODULE-ROOT-FITS-LETTER](../../../docs/h7-platform/decisions.md#cr-module-root-fits-letter): the
+  fixed arrangement on US Letter.
+- [CR-MODULE-CROSS-PAGE-DRIVERS](../../../docs/h7-platform/decisions.md#cr-module-cross-page-drivers) and
+  [CR-PEDAL-CROSS-PAGE-POWER-DRIVERS](../../../docs/h7-platform/decisions.md#cr-pedal-cross-page-power-drivers):
+  each of the 8 entries cleared at the root by its real driver.
+- [CR-PEDAL-ROOT-FLAG-EDGE-SLOT](../../../docs/h7-platform/decisions.md#cr-pedal-root-flag-edge-slot): GND's flag on a label of its own.
+- [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks): the six blocks.
+- The loopback plan's controller ruling 12 (the carrier section above): cut one's 7 ports. Under ruling
+  5 the same root, assembled on a scratch copy, carried 84 sheet pins and 33 `label_dangling` errors on
+  `/`, one per carrier-only port's stub label; with ruling 12 it carries 51 and none.
+
+### PWR_FLAGs and cross-page drivers
+
+- PWR_FLAGs across the hierarchy (`hierarchy_flag_probe.py`, `hierarchy-flags.ts`): 3, all on the root,
+  on 3V3_D, GND and VIN_IN, one per declared net, each at its home; 3 `#` references across the 7
+  sheets, none repeated.
+- Cross-page drivers (`root-drivers.ts` on the root's export): 8 of 8 on their net with the real
+  driver and every model pin of the net: 5V_A_CODEC U12.1 (14 pins), PF_TRIP R43.1 (3), 3V3_CODEC U6.5
+  (17), CODEC_RST_N U8.2 (4), XO_OUT U7.3 (3), DIN_CODEC U11.4 (2), VINL R44.2 (3), VINR R48.2 (3).
+  PF_TRIP's, VINL's and VINR's drivers are passive pins: at the root each is on the net with the input
+  its page's ERC reported, and the root's ERC reports no `pin_not_driven`.
+- ERC allowances: none, and none needed.
+
+### Measurements
+
+From `draughting/pages/verify-root.sh` (kicad-cli 10.0.5), run on the committed project. None of these
+is a judgement of the page.
+
+| measure | root |
+| --- | --- |
+| root export against the WHOLE model: componentIdentity, netMembership, pinIdentity, values | 0, 0, 0, 0 (`footprints` 0; `footprintsUndeclared` 88: the model declares no footprint) |
+| exported components, nets, net members | 88 (the model's 88, each once), 87, 312 |
+| kicad-cli annotation warning on export | none |
+| ERC, every sheet, errors | **0** (`/` and each of the six block sheets) |
+| ERC, excluded | 0 |
+| ERC, warnings | 2, both `lib_symbol_mismatch` on `/`: U2 (USBLC6-2SC6, the flat page's, its record says why) and Q5 (AO3400A, the pedal's codec_sup page's) |
+| sheets | 6 sheet symbols, 51 sheet pins (one per port of each block), all on west edges |
+| wires, labels | 51 wires (259.08 mm, 0 corners); 52 local labels on 22 nets (51 stub labels and GND's flag label); 0 junctions |
+| symbols (parts, power symbols, PWR_FLAGs) | 3 (0, 0, 3) |
+| true crossings, T-meetings, orphan junctions, tees without a dot | 0, 0, 0, 0 |
+| paper fit (US Letter), `paper_fit.py` | fits: yes (content x 31.750 to 200.660 mm, y 20.320 to 60.960 mm) |
+| sheet symbols on the paper, `root_sheets_fit.py` | 6 of 6, each inside the inner frame and outside the title block |
+| drawn text (`svg_stroked_text.py`, reported, never judged) | no two body text boxes overlap; two sheet names (loopback, codec_sup) cross their box's edge |
+| sheet page numbers (`root_pages.py`, reported, never judged) | / 1; carrier 2; codec_5v 17; codec_sup 26; codec 39; sai_iso 70; loopback 93 |
+
+### What the page shows, as observations
+
+Sheet symbols in mils from the page's origin, x east, y south (`01-assemble.json`):
+
+- Along the top row, west to east: codec (1450, 700; 1150 x 1600, 15 pins), sai_iso (3500, 700; 1250 x
+  1200, 11 pins), loopback (5650, 700; 1300 x 900, 8 pins) and carrier (7850, 700; 1250 x 800, 7 pins).
+- Below loopback, codec_5v (5650, 1900; 1300 x 500, 4 pins); below carrier, codec_sup (7900, 1800; 1350 x
+  700, 6 pins).
+- Each sheet's pins run down its west edge in port-name order, each with a wire west to a local label
+  naming the parent net.
+- The page's content spans y 20.32 to 60.96 mm of the sheet; no sheet symbol reaches the title block.
 
 ## The flat page: cut one on one sheet (2026-11-11), the carrier page's starting point
 

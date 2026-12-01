@@ -4,9 +4,8 @@
  * draw on the two module rails in every supported state.
  *
  * This is also the board's `make check` test (`boards/h7-carrier`, kind "pcb"). The board declares
- * the agent-drafted page in `drafted/h7-platform/h7-carrier/` as its `"sch"`; the last block below
- * registered `./drafted-sheet.ts`'s guards for it (H7 carrier plan, Task 7) until the loopback plan's
- * Task 4 added blocks that flat page does not draw, and is now a named todo for Task 5.
+ * the root of the hierarchical project in `drafted/h7-platform/h7-carrier/` as its `"sch"` (loopback
+ * plan Task 5), and the last block below binds it with `registerDraftedProjectTests`.
  *
  * Since the loopback plan's Task 3 the carrier is composed of `include()`d blocks, and cut one's parts
  * are the block `carrier` (`circuits/h7-platform/carrier/cut-one.ts`), so every id here carries the
@@ -17,10 +16,11 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
-import { everyPin } from "../../lib/kicad/from-network.ts"
+import { everyPin, pinNumbersFromTable } from "../../lib/kicad/from-network.ts"
 import { splitLibId } from "../../lib/kicad/symbol-library.ts"
 import { installedSymbolNames } from "../kicad/symbol-library-disk.ts"
 import { symbolProblems } from "./h7-module-checks.ts"
+import { registerDraftedProjectTests, type ProjectModel } from "./drafted-project.ts"
 import { checkInterface } from "../../circuits/h7-platform/interface-check.ts"
 import {
   DESIGNATORS, PIN_NUMBERS, drawingPages, h7Carrier,
@@ -348,14 +348,32 @@ describe("h7 bring-up carrier", () => {
 })
 
 /**
- * The drafted page against the model: a todo, not a check. The committed page under
- * `drafted/h7-platform/h7-carrier/` is cut one's flat page, and since the loopback plan's Task 4 the
- * model also holds `codec_5v`, the pedal's three codec blocks and `loopback`, which that page does not
- * draw, so its exact component and net lists can no longer bind to this model. Until Task 5 there is
- * no carrier page that does: this says so rather than passing. `registerDraftedPageTests` held it to
- * `tests/fixtures/h7-carrier.net` with empty pin and value disagreements and every cut-one part
- * footprintless.
+ * THE DRAWN PROJECT (loopback plan Task 5): the root `drafted/h7-platform/h7-carrier/h7-carrier.kicad_sch`
+ * and its six block sheets, bound by `registerDraftedProjectTests` - kicad-cli's export of the root
+ * against the whole model, every component drawn exactly once on its block's sheet, every sheet's
+ * sha256 against RECORD.md, and the committed fixture `tests/fixtures/h7-carrier.net`, the root's
+ * export (`make netlist-agrees`). Every list below is asserted exactly:
+ *
+ * - `pinDisagreements: []` - every pin is numbered as its symbol numbers it.
+ * - `valueDisagreements: []` - every Value field is the model's value for its part.
+ * - `footprintComparisons: "none"` - the carrier's model declares no footprint (a schematic needs none,
+ *   CLAUDE.md G245), so every component is footprintless, listed by model id in sorted order.
+ *
+ * Until Task 5 this was cut one's flat page under `registerDraftedPageTests`; that page is deleted
+ * (the loopback plan's controller ruling 11) and its record kept in RECORD.md.
  */
-test.todo("h7-carrier: the drafted page against the model - loopback plan Task 5 redraws the carrier as a hierarchical project", () => {
-  throw new Error("the committed carrier page is cut one's flat page; loopback plan Task 5 draws the composed carrier")
+function projectModel(): ProjectModel {
+  const network = h7Carrier()
+  return { network, designators: new Map(Object.entries(DESIGNATORS)), pinNumbers: pinNumbersFromTable(network, PIN_NUMBERS) }
+}
+
+registerDraftedProjectTests({
+  board: "h7-carrier",
+  circuit: "h7-platform",
+  netlist: "tests/fixtures/h7-carrier.net",
+  model: projectModel,
+  pinDisagreements: [],
+  valueDisagreements: [],
+  footprintComparisons: "none",
+  footprintlessParts: h7Carrier().components.map((c) => c.id).sort(),
 })

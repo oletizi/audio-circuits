@@ -46,6 +46,7 @@ import { pinNumbersFromTable } from "../../lib/kicad/from-network.ts"
 import { DESIGNATORS as TWO_BLOCK_DESIGNATORS, PIN_NUMBERS as TWO_BLOCK_PIN_NUMBERS, twoBlockBoard } from "../fixtures/two-block-board/two-block-board.ts"
 import { DESIGNATORS as H7_MODULE_DESIGNATORS, PIN_NUMBERS as H7_MODULE_PIN_NUMBERS, h7Module } from "../../circuits/h7-platform/module-board.ts"
 import { DESIGNATORS as H7_PEDAL_DESIGNATORS, PIN_NUMBERS as H7_PEDAL_PIN_NUMBERS, h7Pedal } from "../../circuits/h7-platform/pedal-board.ts"
+import { DESIGNATORS as H7_CARRIER_DESIGNATORS, PIN_NUMBERS as H7_CARRIER_PIN_NUMBERS, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
 
 /**
  * The boards with a page committed under `drafted/`, and the committed netlist fixture each
@@ -60,12 +61,6 @@ const BOARDS: ReadonlyArray<{ readonly board: string; readonly circuit: string; 
   { board: "pultec-low-cut", circuit: "pultec", netlist: "tests/fixtures/pultec-low-cut.net" },
   { board: "pultec-mid", circuit: "pultec", netlist: "tests/fixtures/pultec-mid.net" },
 ]
-
-// The h7-carrier's committed page is cut one's flat page, and since the loopback plan's Task 4 the model
-// holds five more blocks that page does not draw, so its export can no longer agree with the model.
-test.todo("h7-carrier: kicad-cli's export of the drafted sheet agrees with the model - loopback plan Task 5 redraws the carrier as a hierarchical project", () => {
-  throw new Error("the committed carrier page is cut one's flat page; loopback plan Task 5 draws the composed carrier")
-})
 
 for (const { board, circuit, netlist } of BOARDS) {
   test(`${board}: kicad-cli's export of the drafted sheet, right now, agrees with the model exactly as the committed fixture does`, () => {
@@ -109,7 +104,9 @@ for (const { board, circuit, netlist } of BOARDS) {
  *
  * The two-block board is the C3 test fixture, kept under tests/fixtures/ rather than drafted/: its
  * pages are test data and never sent for review. The h7 module is the first board drawn this way,
- * the h7 pedal the second (Task 11b of its pages plan).
+ * the h7 pedal the second (Task 11b of its pages plan), and the h7 carrier the third (the loopback
+ * plan's Task 5; until then the carrier was cut one's flat page, a one-page board, and from that plan's
+ * Task 4 a named todo here, since that page no longer drew the whole model).
  *
  * Known limitation (H7 module plan, Task 5 review): each entry's `model` rebuilds the ProjectModel here
  * (designators and pin numbers from the board's tables) rather than taking it from the board's own
@@ -141,6 +138,15 @@ const PROJECTS: ReadonlyArray<{ readonly board: string; readonly dir: string; re
     model: () => {
       const network = h7Pedal()
       return { network, designators: new Map(Object.entries(H7_PEDAL_DESIGNATORS)), pinNumbers: pinNumbersFromTable(network, H7_PEDAL_PIN_NUMBERS) }
+    },
+  },
+  {
+    board: "h7-carrier",
+    dir: path.join(moduleRepoRoot(), "drafted", "h7-platform", "h7-carrier"),
+    netlist: "tests/fixtures/h7-carrier.net",
+    model: () => {
+      const network = h7Carrier()
+      return { network, designators: new Map(Object.entries(H7_CARRIER_DESIGNATORS)), pinNumbers: pinNumbersFromTable(network, H7_CARRIER_PIN_NUMBERS) }
     },
   },
 ]
