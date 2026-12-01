@@ -8,7 +8,8 @@
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { DESIGNATORS as CARRIER_CUT_ONE_DESIGNATORS, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
+import { DESIGNATORS as CARRIER_CUT_ONE_DESIGNATORS } from "../../circuits/h7-platform/carrier-board.ts"
+import { cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
 import {
   CARRIER_BLOCKS, CARRIER_CODEC_SUPPLY, CARRIER_DESIGNATORS, CARRIER_PF_TRIP_NET, LOOPBACK_ATTENUATOR,
   LOOPBACK_FORM, UNUSED_DAC_LEG,
@@ -198,7 +199,7 @@ describe("CR-CARRIER-CODEC-SUPPLY, recomputed", () => {
   const s = CARRIER_CODEC_SUPPLY
   test("VIN_IN in, ahead of F1; 5V_A_CODEC out, no R_5VA", () => {
     expect(s.inputNet).toBe("VIN_IN")
-    const fuse = h7Carrier().components.find((c) => c.id === s.notThrough)
+    const fuse = cutOneBlock().components.find((c) => c.id === s.notThrough)
     if (fuse === undefined) throw new Error(`cut one has no "${s.notThrough}"`)
     const unit = fuse.units[0]
     if (unit === undefined) throw new Error(`"${s.notThrough}" has no unit`)

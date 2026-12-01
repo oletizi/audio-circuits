@@ -13,9 +13,16 @@
  *
  * Each entry takes the network as well as the state, because the value it reads lives there.
  * Every combination of the three state flags is supported (controller ruling CR-CARRIER-DUMMY-LOADS).
+ *
+ * IDS are the composed carrier's (`carrier-board.ts`): cut one's parts carry the `carrier_` block
+ * prefix since the loopback plan's Task 3, so every key below is `cutOne(<id in carrier/cut-one.ts>)`.
  */
 import type { Component, Network } from "../../lib/model/index.ts"
 import { isResistor } from "../../tools/bom/rail-bound.ts"
+import { CUT_ONE_PREFIX } from "./carrier/cut-one.ts"
+
+/** A cut-one part's id in the composed carrier. */
+const cutOne = (id: string): string => `${CUT_ONE_PREFIX}_${id}`
 
 export type Rail = "3V3_D" | "VREF_A"
 
@@ -111,25 +118,25 @@ function dummy(jumperId: string, rail: Rail, fitted: (s: CarrierState) => boolea
 
 export const RAIL_LOADS: Readonly<Record<Rail, Readonly<Record<string, RailLoad>>>> = {
   "3V3_D": {
-    j_mod_b: SOURCE,
-    brk_b: BREAKOUT,
-    tp_3v3d: TEST_POINT,
-    c_usbsw: ZERO("decoupling capacitor: no DC path"),
-    u_usbsw: {
+    [cutOne("j_mod_b")]: SOURCE,
+    [cutOne("brk_b")]: BREAKOUT,
+    [cutOne("tp_3v3d")]: TEST_POINT,
+    [cutOne("c_usbsw")]: ZERO("decoupling capacitor: no DC path"),
+    [cutOne("u_usbsw")]: {
       source: "TS3USB221 I_CC 30 uA + Delta-I_CC 20 uA x 2 control inputs + I_IN 1 uA (SCDS220M p. 5, section 5.5), in every state: the switch is powered whenever 3V3_D is up",
       amps: () => TS3USB221_ICC_A + TS3USB221_DELTA_ICC_A * TS3USB221_CONTROL_INPUTS + TS3USB221_IIN_A,
     },
-    r_usben: {
+    [cutOne("r_usben")]: {
       source: `R_USBEN with OE held at 0 V when USB is enabled: ${RAIL_MAX_V} V / (R x 0.99), R read from the network (R-14: 0.35 mA); 0 otherwise, OE then sitting at 3V3_D`,
-      amps: (s, n) => (s.usbEnabled ? worstResistorAmps(ohms(component(n, "r_usben"))) : 0),
+      amps: (s, n) => (s.usbEnabled ? worstResistorAmps(ohms(component(n, cutOne("r_usben")))) : 0),
     },
-    j_dummy_3v3d: dummy("j_dummy_3v3d", "3V3_D", (s) => s.dummy3v3d),
+    [cutOne("j_dummy_3v3d")]: dummy(cutOne("j_dummy_3v3d"), "3V3_D", (s) => s.dummy3v3d),
   },
   VREF_A: {
-    j_mod_b: SOURCE,
-    brk_b: BREAKOUT,
-    tp_vref_a: TEST_POINT,
-    j_dummy_vref_a: dummy("j_dummy_vref_a", "VREF_A", (s) => s.dummyVrefA),
+    [cutOne("j_mod_b")]: SOURCE,
+    [cutOne("brk_b")]: BREAKOUT,
+    [cutOne("tp_vref_a")]: TEST_POINT,
+    [cutOne("j_dummy_vref_a")]: dummy(cutOne("j_dummy_vref_a"), "VREF_A", (s) => s.dummyVrefA),
   },
 }
 

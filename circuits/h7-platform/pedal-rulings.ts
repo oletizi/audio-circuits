@@ -6,11 +6,11 @@
  *
  * `sources` are `path:line` citations into this repository; `tests/circuits/h7-pedal-rulings.test.ts`
  * reads each one. A value the pedal adopts from the carrier or the module is read from that model or
- * constant, never copied: the USB switch's decoupling and the VBUS sense capacitor from `h7Carrier()`,
+ * constant, never copied: the USB switch's decoupling and the VBUS sense capacitor from cut one's block,
  * the HW_REV divider from the module's `ID_STRAP`.
  */
 import type { Component, PartSpec } from "../../lib/model/index.ts"
-import { h7Carrier } from "./carrier-board.ts"
+import { cutOneBlock } from "./carrier/cut-one.ts"
 import { ID_STRAP } from "./module-parts.ts"
 import { HEADER_2, TEST_POINT, USB_C_RECEPTACLE } from "./parts.ts"
 import { AO3400A } from "./pedal-parts.ts"
@@ -31,12 +31,12 @@ export interface RuledConstant {
   readonly [value: string]: unknown
 }
 
-/** A carrier part's value, read from the carrier model (the pedal adopts the carrier's ruling for it). */
+/** A carrier part's value, read from cut one's block, unprefixed (the pedal adopts the carrier's ruling for it). */
 function carrierValue(id: string, quantity: "farads" | "ohms"): number {
-  const part: Component | undefined = h7Carrier().components.find((c) => c.id === id)
+  const part: Component | undefined = cutOneBlock().components.find((c) => c.id === id)
   if (part === undefined) {
     throw new Error(
-      `the carrier model (circuits/h7-platform/carrier-board.ts) has no "${id}". The pedal adopts the ` +
+      `the carrier's cut one (circuits/h7-platform/carrier/cut-one.ts) has no "${id}". The pedal adopts the ` +
         "carrier's ruled value for it (decisions.md CR-PEDAL-USBSW, CR-PEDAL-VBUS-SENSE-CAP) rather than " +
         "retyping it, so the carrier must carry the part; restore it there, or rule the pedal's value separately.",
     )

@@ -5,8 +5,9 @@
  * source, the partition check, the labels a block page goes on to get) is decided by the caller.
  *
  * Moved out of `tools/cli/draw.ts` unchanged in order and in every section's wording, so a
- * one-page board's run reads as it did; `tests/draught/draw-pages.test.ts` holds the h7-carrier
- * draft to its recorded sha256.
+ * one-page board's run reads as it did; `tests/draught/draw-pages.test.ts` holds a one-page draft
+ * (the transistor-preamp staged board's, since the h7 carrier became block-composed) to its
+ * measured sha256.
  */
 import { draftWithCopperhead } from "./draw-draft.ts"
 import { renderSheet, repaperToUSLetter, runMeasurementSuite } from "./draw-render.ts"

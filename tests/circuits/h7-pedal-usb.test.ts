@@ -4,11 +4,12 @@
  * switch with its enable pull-up and decoupling, and the VBUS sense divider with C_VBUS_SENSE. The
  * sources make it the carrier's circuit (CR-PEDAL-USB-C, CR-PEDAL-USBSW, CR-PEDAL-VBUS-SENSE-CAP,
  * CR-PEDAL-VBUS-IDS; CR-PEDAL-DIGITAL-READINGS for the private net names), so it is checked part by
- * part against the carrier model as well as against the cited lines.
+ * part against the carrier's cut one (its block, before include() prefixes it) as well as against the
+ * cited lines.
  */
 import { describe, expect, test } from "bun:test"
 import type { Component } from "../../lib/model/index.ts"
-import { h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
+import { cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
 import { usbBlock } from "../../circuits/h7-platform/pedal/usb.ts"
 import { PEDAL_USB_SWITCH, VBUS_CAP_IDS, VBUS_SENSE_CAP } from "../../circuits/h7-platform/pedal-rulings.ts"
 import { expectBlock, expectPorts, type PartExpectation } from "./h7-pedal-expect.ts"
@@ -78,7 +79,7 @@ describe("usb (B16)", () => {
     expectPorts(usbBlock(), ["3V3_D", "USB_VBUS_SENSE", "USB_EN_N", "USB_DM", "USB_DP", "GND"])
   })
   test("the USB path is the carrier's, part for part: same ids, kinds, values, parts and nets", () => {
-    const carrier = h7Carrier()
+    const carrier = cutOneBlock()
     const pedal = usbBlock()
     for (const c of pedal.components) {
       const twin = carrier.components.find((x) => x.id === c.id)

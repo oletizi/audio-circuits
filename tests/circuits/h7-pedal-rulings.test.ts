@@ -9,7 +9,7 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import type { Component } from "../../lib/model/index.ts"
-import { h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
+import { cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
 import { ID_STRAP } from "../../circuits/h7-platform/module-parts.ts"
 import {
   CHASSIS_BOND_PAD, CONTROL_POSITION, DC_JACK, FB_IN_POSITION, FOOTSWITCH_CONNECTION, HW_REV_STRAP,
@@ -70,7 +70,7 @@ function cited(source: string): string {
 }
 
 function carrierPart(id: string): Component {
-  const part = h7Carrier().components.find((c) => c.id === id)
+  const part = cutOneBlock().components.find((c) => c.id === id)
   if (part === undefined) throw new Error(`the carrier model has no "${id}"`)
   return part
 }

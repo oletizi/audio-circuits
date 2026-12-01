@@ -17,7 +17,10 @@ import { drawingPages } from "../fixtures/two-block-board/two-block-board.ts"
 
 const REPO = moduleRepoRoot()
 const FIXTURE = path.join(REPO, "tests", "fixtures", "two-block-board", "two-block-board.ts")
-const CARRIER_DRAFT = "f5c427e8c6558c2e744762890dc8dd2a24bd39ff52784d29af9e4ad89c27419f"
+// The transistor-preamp staged board's one-page draft, measured at 0ab31233 (the commit before the
+// h7 carrier became a block-composed board in the loopback plan's Task 3, which moved this test off
+// the carrier): the one-page path drafts a board that exports drawingIntent() exactly as it did.
+const STAGED_DRAFT = "7cce9055f030ee21bb991efa1f752a35355fdee83ca7436dce376a67faf9ea40"
 
 function scratch(declaration: Readonly<Record<string, string>>, board: string): { dir: string; outDir: string } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "draw-pages-"))
@@ -85,15 +88,32 @@ test("the per-block partition check compares a page with the model's nets restri
   if (!outcome.agrees) expect(outcome.disagreements.join("\n")).toContain("R2.1")
 })
 
-test("a one-page board's draft is byte-for-byte unchanged: the h7-carrier still drafts to its REPLAY.md start sha256", async () => {
+test("a one-page board's draft is byte-for-byte unchanged: the transistor-preamp staged board still drafts to its measured sha256", async () => {
+  const board = "transistor-preamp-staged"
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "draw-pages-staged-"))
+  const outDir = path.join(dir, board)
+  try {
+    const result = await runDraw({ boardDir: path.join(REPO, "boards", board), board, outDir })
+    expect(result.exitCode).toBe(0)
+    const sha = createHash("sha256").update(fs.readFileSync(path.join(outDir, `${board}.kicad_sch`))).digest("hex")
+    expect(sha).toBe(STAGED_DRAFT)
+    expect(result.stdout).not.toMatch(/^page /m)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+}, 180_000)
+
+test("the h7-carrier, composed of blocks, drafts one page per block, each agreeing with its declared flat netlist", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "draw-pages-carrier-"))
   const outDir = path.join(dir, "h7-carrier")
   try {
     const result = await runDraw({ boardDir: path.join(REPO, "boards", "h7-carrier"), board: "h7-carrier", outDir })
+    expect(result.stderr).not.toMatch(/did not produce|failed/)
     expect(result.exitCode).toBe(0)
-    const sha = createHash("sha256").update(fs.readFileSync(path.join(outDir, "h7-carrier.kicad_sch"))).digest("hex")
-    expect(sha).toBe(CARRIER_DRAFT)
-    expect(result.stdout).not.toMatch(/^page /m)
+    expect(fs.existsSync(path.join(outDir, "carrier", "carrier.kicad_sch"))).toBe(true)
+    expect([...result.stdout.matchAll(/^page carrier:/gm)]).toHaveLength(1)
+    // The declared netlist (the committed flat page's export) is independent, so the per-block check ran.
+    expect(result.stdout).not.toContain("NO INDEPENDENT NETLIST")
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

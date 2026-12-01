@@ -18,8 +18,8 @@ test("the carrier's sheet model uses the carrier's own pin numbers", () => {
   // Literals read off the symbols, not off PIN_NUMBERS: h7-platform:TS3USB221RSER numbers D- as 7
   // (circuits/h7-platform/h7-platform.kicad_sym), and Connector:USB_C_Receptacle_USB2.0_16P numbers
   // its SHIELD pin "SH" (KiCad's Connector.kicad_sym).
-  expect(model.pinNumbers.get("u_usbsw")?.get("7")).toBe("7")
-  expect(model.pinNumbers.get("j_usb")?.get("SH")).toBe("SH")
+  expect(model.pinNumbers.get("carrier_u_usbsw")?.get("7")).toBe("7")
+  expect(model.pinNumbers.get("carrier_j_usb")?.get("SH")).toBe("SH")
 })
 
 test("an undeclared board still refuses", () => {

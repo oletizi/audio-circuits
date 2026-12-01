@@ -11,6 +11,10 @@
  * and R. VBUS-HOTPLUG closes on a host-and-cable model or the bring-up scope of PA1 (IF-PD-1-MEASURE).
  */
 import type { CapacitorComponent, Component, Network, ResistorComponent } from "../../lib/model/types.ts"
+import { CUT_ONE_PREFIX } from "./carrier/cut-one.ts"
+
+/** A cut-one part's id in the composed carrier (`carrier-board.ts`), which prefixes each block's ids. */
+const cutOne = (id: string): string => `${CUT_ONE_PREFIX}_${id}`
 
 /** VBUS held at the lossless-ring bound, 2 x 5.555 V (FIG-VBUS-HOTPLUG). */
 export const VBUS_RING_BOUND_V = 11.11
@@ -92,11 +96,11 @@ function riseTime(tau: number, v0: number, vFinal: number, v: number): number {
   return tau * Math.log((vFinal - v0) / (vFinal - v))
 }
 
-/** The plug-in analysis of the carrier's sense node, from `r_vbus_top`, `r_vbus_bot` and `c_vbus_sense`. */
+/** The plug-in analysis of the carrier's sense node, from cut one's `r_vbus_top`, `r_vbus_bot` and `c_vbus_sense`. */
 export function vbusSenseAnalysis(network: Network): VbusSenseAnalysis {
-  const top = ohms(network, "r_vbus_top")
-  const bot = ohms(network, "r_vbus_bot")
-  const c = farads(network, "c_vbus_sense")
+  const top = ohms(network, cutOne("r_vbus_top"))
+  const bot = ohms(network, cutOne("r_vbus_bot"))
+  const c = farads(network, cutOne("c_vbus_sense"))
   const tops = [top * (1 - R_TOL), top * (1 + R_TOL)]
   const bots = [bot * (1 - R_TOL), bot * (1 + R_TOL)]
   const corners = tops.flatMap((t) => bots.map((b) => ({ ratio: b / (t + b), rth: parallel(t, b) })))

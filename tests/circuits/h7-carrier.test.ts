@@ -6,18 +6,25 @@
  * This is also the board's `make check` test (`boards/h7-carrier`, kind "pcb"). The board declares
  * the agent-drafted page in `drafted/h7-platform/h7-carrier/` as its `"sch"`, so the last block
  * below registers `./drafted-sheet.ts`'s guards for it (H7 carrier plan, Task 7).
+ *
+ * Since the loopback plan's Task 3 the carrier is composed of `include()`d blocks, and cut one's parts
+ * are the block `carrier` (`circuits/h7-platform/carrier/cut-one.ts`), so every id here carries the
+ * `carrier_` prefix. The move is pinned against `tests/fixtures/h7-carrier-cut-one-components.json`,
+ * the components as they stood before it.
  */
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import type { Network } from "../../lib/model/index.ts"
+import type { Component, Connection, Network } from "../../lib/model/index.ts"
 import { pinNumberFor } from "../../lib/kicad/from-network.ts"
 import { librarySymbols, splitLibId, symbolPins } from "../../lib/kicad/symbol-library.ts"
 import { installedSymbolNames, installedSymbolPins } from "../kicad/symbol-library-disk.ts"
 import { checkInterface } from "../../circuits/h7-platform/interface-check.ts"
 import {
-  DESIGNATORS, PIN_NUMBERS, drawingIntent, h7Carrier,
+  DESIGNATORS, PIN_NUMBERS, drawingPages, h7Carrier,
 } from "../../circuits/h7-platform/carrier-board.ts"
+import { CUT_ONE_PREFIX, cutOneBlock } from "../../circuits/h7-platform/carrier/cut-one.ts"
+import { CARRIER_BLOCKS } from "../../circuits/h7-platform/carrier-rulings.ts"
 import { DATASHEET_PIN_NAMES, FUSE_HOLD_CURRENT_A, PROJECT_SYMBOL_LIBRARY } from "../../circuits/h7-platform/parts.ts"
 import { railDraw } from "../../circuits/h7-platform/rail-budget.ts"
 import { vbusSenseAnalysis } from "../../circuits/h7-platform/vbus-sense.ts"
@@ -45,21 +52,96 @@ const STATES: readonly CarrierState[] = [false, true].flatMap((dummy3v3d) =>
   [false, true].flatMap((dummyVrefA) =>
     [false, true].map((usbEnabled) => ({ dummy3v3d, dummyVrefA, usbEnabled }))))
 
+/** A cut-one id or net as the composed carrier names it. */
+const id = (local: string): string => `${CUT_ONE_PREFIX}_${local}`
+
+/** A name with the cut-one block's prefix removed; a name without it (a port's net) is returned as is. */
+function unprefixed(name: string): string {
+  const own = `${CUT_ONE_PREFIX}_`
+  return name.startsWith(own) ? name.slice(own.length) : name
+}
+
+function unprefixedConnection(c: Connection): Connection {
+  return c.kind === "net" ? { kind: "net", net: unprefixed(c.net) } : c
+}
+
+function unprefixedPins(pins: Readonly<Record<string, Connection>>): Record<string, Connection> {
+  return Object.fromEntries(Object.entries(pins).map(([pin, c]) => [pin, unprefixedConnection(c)]))
+}
+
+/** The composed carrier's cut-one components with the block prefix stripped from ids and private nets. */
+function cutOneAsComposed(): Component[] {
+  const network = h7Carrier()
+  const block = network.blocks.find((b) => b.prefix === CUT_ONE_PREFIX)
+  if (block === undefined) throw new Error(`the carrier has no "${CUT_ONE_PREFIX}" block`)
+  return network.components
+    .filter((c) => block.componentIds.includes(c.id))
+    .map((c) => ({ ...c, id: unprefixed(c.id), pins: unprefixedPins(c.pins), units: c.units.map((u) => ({ ...u, pins: unprefixedPins(u.pins) })) }))
+}
+
+/** `h7Carrier().components` as committed before the move (loopback plan Task 3, Step 1). */
+function pinnedCutOne(): unknown {
+  const file = path.join(import.meta.dir, "../fixtures/h7-carrier-cut-one-components.json")
+  const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"))
+  return parsed
+}
+
+/** Cut one's designators as they stood before the move, by unprefixed id. */
+const CUT_ONE_REFERENCES: Readonly<Record<string, string>> = {
+  j_mod_a: "J1", j_mod_b: "J2", brk_a: "J3", brk_b: "J4",
+  j_vin: "J5", j_usb: "J6", j_dummy_3v3d: "J7", j_dummy_vref_a: "J8",
+  f_vin: "F1", u_usbsw: "U1", u_esd: "U2",
+  r_usben: "R1", r_vbus_top: "R2", r_vbus_bot: "R3", r_cc1: "R4", r_cc2: "R5", r_shld: "R6",
+  r_dummy_3v3d: "R7", r_dummy_vref_a: "R8",
+  c_usbsw: "C1", c_shld: "C2", c_vbus: "C3", c_vbus_sense: "C4",
+  tp_vin_mod: "TP1", tp_3v3d: "TP2", tp_vref_a: "TP3", tp_gnd: "TP4",
+  tp_codec_dout: "TP5", tp_codec_din: "TP6", tp_codec_lrck: "TP7", tp_codec_bck: "TP8",
+}
+
+describe("the carrier as blocks (loopback plan Task 3)", () => {
+  test("cut one's components are unchanged by the move", () => {
+    const pinned = pinnedCutOne()
+    // The block itself, before include(): the move took the parts across verbatim.
+    expect<unknown>(cutOneBlock().components).toEqual(pinned)
+    // And as the carrier holds them: only the prefix include() adds differs.
+    expect<unknown>(cutOneAsComposed()).toEqual(pinned)
+  })
+
+  test("every component has one designator, and the references are cut one's", () => {
+    const ids = h7Carrier().components.map((c) => c.id).sort()
+    expect(Object.keys(DESIGNATORS).sort()).toEqual(ids)
+    const refs = Object.values(DESIGNATORS)
+    expect(new Set(refs).size).toBe(refs.length)
+    expect(Object.fromEntries(Object.entries(DESIGNATORS).map(([k, ref]) => [unprefixed(k), ref]))).toEqual({ ...CUT_ONE_REFERENCES })
+  })
+
+  test("the blocks are included in CR-CARRIER-BLOCKS' order, and every part came in through one", () => {
+    const network = h7Carrier()
+    const prefixes = network.blocks.map((b) => b.prefix)
+    expect(prefixes).toEqual(CARRIER_BLOCKS.blocks.slice(0, prefixes.length))
+    expect(prefixes[0]).toBe(CUT_ONE_PREFIX)
+    const inBlock = network.blocks.flatMap((b) => b.componentIds).sort()
+    expect(inBlock).toEqual(network.components.map((c) => c.id).sort())
+  })
+
+  test("cut one's ports carry every net the codec blocks bind, each bound to the root net of its name", () => {
+    const block = h7Carrier().blocks.find((b) => b.prefix === CUT_ONE_PREFIX)
+    if (block === undefined) throw new Error(`the carrier has no "${CUT_ONE_PREFIX}" block`)
+    for (const net of ["GND", "VIN_IN", "VIN_MOD", "3V3_D", "CODEC_DOUT", "CODEC_DIN", "CODEC_LRCK", "CODEC_BCK"]) {
+      expect(block.ports[net]).toBe(net)
+    }
+    for (const [port, net] of Object.entries(block.ports)) expect(net).toBe(port)
+  })
+})
+
 describe("h7 bring-up carrier", () => {
   test("the carrier validates", () => {
     expect(() => h7Carrier()).not.toThrow()
   })
 
   test("the carrier's interface matches the contract", () => {
-    const report = checkInterface(h7Carrier(), "carrier", { J_MOD_A: "j_mod_a", J_MOD_B: "j_mod_b" })
+    const report = checkInterface(h7Carrier(), "carrier", { J_MOD_A: id("j_mod_a"), J_MOD_B: id("j_mod_b") })
     expect(report.mismatches).toEqual([])
-  })
-
-  test("every component has a unique designator", () => {
-    const ids = h7Carrier().components.map((c) => c.id).sort()
-    expect(Object.keys(DESIGNATORS).sort()).toEqual(ids)
-    const refs = Object.values(DESIGNATORS)
-    expect(new Set(refs).size).toBe(refs.length)
   })
 
   test("every part names a symbol that exists in the installed KiCad libraries", () => {
@@ -117,7 +199,7 @@ describe("h7 bring-up carrier", () => {
     const halved: Network = {
       ...network,
       components: network.components.map((c) =>
-        c.id === "r_dummy_vref_a" && c.kind === "resistor" ? { ...c, parameters: { ohms: 714 } } : c),
+        c.id === id("r_dummy_vref_a") && c.kind === "resistor" ? { ...c, parameters: { ohms: 714 } } : c),
     }
     expect(railDraw(halved, "VREF_A", s)).toBeLessThan(railDraw(network, "VREF_A", s) * 0.6)
   })
@@ -136,8 +218,8 @@ describe("h7 bring-up carrier", () => {
   })
 
   test("the fuse's hold rating is its value on the drawing", () => {
-    const fuseRef = DESIGNATORS["f_vin"]
-    const fuse = drawingIntent().parts.find((p) => p.ref === fuseRef)
+    const fuseRef = DESIGNATORS[id("f_vin")]
+    const fuse = drawingPages().flatMap((page) => page.intent.parts).find((p) => p.ref === fuseRef)
     if (fuse === undefined) throw new Error(`the intent has no part ${fuseRef} for f_vin`)
     expect(fuse.libId).toBe("Device:Fuse")
     expect(fuse.value).toContain(`${FUSE_HOLD_CURRENT_A}A`)
@@ -158,14 +240,14 @@ describe("h7 bring-up carrier", () => {
 
   test("R-57's sense capacitor sits on USB_VBUS_SENSE, apart from the ESD part's VBUS bypass", () => {
     const network = h7Carrier()
-    const netsOf = (id: string): string[] => {
-      const c = network.components.find((x) => x.id === id)
-      if (c === undefined) throw new Error(`the carrier has no "${id}"`)
+    const netsOf = (local: string): string[] => {
+      const c = network.components.find((x) => x.id === id(local))
+      if (c === undefined) throw new Error(`the carrier has no "${id(local)}"`)
       return Object.values(c.units[0]?.pins ?? {}).map((p) => (p.kind === "net" ? p.net : "NC")).sort()
     }
     // Issue 30: the two capacitors two documents both call C_VBUS. Only the first is R-57's option.
     expect(netsOf("c_vbus_sense")).toEqual(["GND", "USB_VBUS_SENSE"])
-    expect(netsOf("c_vbus")).toEqual(["GND", "VBUS"])
+    expect(netsOf("c_vbus")).toEqual(["GND", id("VBUS")])
   })
 
   test("the sense capacitor's plug-in windows, on FIG-VBUS-HOTPLUG's basis, not derated twice", () => {
@@ -197,11 +279,14 @@ describe("h7 bring-up carrier", () => {
     expect(a.detectS * 1e3).toBeCloseTo(2.60, 2)
   })
 
-  test("the intent lowers", () => {
-    const intent = drawingIntent()
-    expect(intent.parts).toHaveLength(h7Carrier().components.length)
-    const claimed = [...intent.nets.flatMap((n) => n.pins), ...intent.noConnect]
-    expect(new Set(claimed).size).toBe(claimed.length)
+  test("the pages lower, one per block, every part on exactly one", () => {
+    const pages = drawingPages()
+    expect(pages.map((p) => p.block)).toEqual(h7Carrier().blocks.map((b) => b.prefix))
+    expect(pages.flatMap((p) => p.intent.parts)).toHaveLength(h7Carrier().components.length)
+    for (const page of pages) {
+      const claimed = [...page.intent.nets.flatMap((n) => n.pins), ...page.intent.noConnect]
+      expect(new Set(claimed).size).toBe(claimed.length)
+    }
   })
 
   test("the project symbol library path is the committed one", () => {
@@ -221,7 +306,8 @@ describe("h7 bring-up carrier", () => {
  * - `footprintComparisons: "none"` - the carrier's model declares no footprint (a schematic needs
  *   none, CLAUDE.md G245), so `footprints` must be empty and every component is footprintless.
  * - `footprintlessParts` - therefore every component, by model id, in the sorted order
- *   `compareSheetToModel` reports them.
+ *   `compareSheetToModel` reports them. The ids carry the `carrier_` block prefix since the
+ *   loopback plan's Task 3; the page is unchanged, and binds by reference (`DESIGNATORS`).
  */
 registerDraftedPageTests({
   board: "h7-carrier",
@@ -235,5 +321,5 @@ registerDraftedPageTests({
     "j_mod_a", "j_mod_b", "j_usb", "j_vin", "r_cc1", "r_cc2", "r_dummy_3v3d", "r_dummy_vref_a",
     "r_shld", "r_usben", "r_vbus_bot", "r_vbus_top", "tp_3v3d", "tp_codec_bck", "tp_codec_din",
     "tp_codec_dout", "tp_codec_lrck", "tp_gnd", "tp_vin_mod", "tp_vref_a", "u_esd", "u_usbsw",
-  ],
+  ].map(id),
 })
