@@ -33,7 +33,7 @@
  * none (G245).
  */
 import { NC } from "../../../lib/model/index.ts"
-import type { Network } from "../../../lib/model/index.ts"
+import type { Component, Network } from "../../../lib/model/index.ts"
 import { CAPACITOR, RESISTOR, TEST_POINT } from "../parts.ts"
 import { C10U_50V, OPA1688, TPS7A4901 } from "../pedal-parts.ts"
 import { block, capacitor, dualOpamp, part, resistor, withMpn } from "./build.ts"
@@ -58,16 +58,27 @@ const FOLLOW = "schematic-checklist.md:131 (PWR-10, each input fed from the divi
 const DECOUPLE = "schematic-checklist.md:132 (PWR-11, V+ with 100 nF + 10 uF 50 V to GND)"
 const C10N = withMpn(CAPACITOR, "CL21B103KBANNNC")
 
+/**
+ * The 5 V LDO both boards use: U_LDO with its feedback divider, CIN, COUT, CNR/SS and CFF. `input` carries
+ * IN (8) and EN (5); `output` carries OUT (1). LDO_FB and LDO_NR are private to it. The provenance strings
+ * are the pedal's and name VIN_A and 5V_A; a caller on other nets adds its own ruling citation.
+ */
+export function ldo5v(input: string, output: string): Component[] {
+  return [
+    part("u_ldo", "ic", { "1": output, "2": FB, "3": NC, "4": GND, "5": input, "6": NR, "7": NC, "8": input, "9": GND }, TPS7A4901,
+      `${LDO}; ${PWR08}: IN (8), EN (5) tied to IN, OUT (1) = 5V_A, pin 7 DNC no-connect, NC (3) open (CR-PEDAL-POWER-READINGS), GND (4) and PowerPAD; parts.md:86`),
+    resistor("r_ldot", "32.4k", output, FB, RESISTOR, `${LDO}: feedback 32.4 kOhm over 10.0 kOhm; ${PWR08} (R_LDOT)`),
+    resistor("r_ldob", "10.0k", FB, GND, RESISTOR, `${LDO}: feedback 32.4 kOhm over 10.0 kOhm; ${PWR08} (R_LDOB)`),
+    capacitor("c_lin", "10u", input, GND, C10U_50V, `${LDO}: CIN 10 uF 50 V; parts.md:57 (C_LIN)`),
+    capacitor("c_lout", "10u", output, GND, withMpn(CAPACITOR, "CL31B106KOHNNNE"), `${LDO}: COUT 10 uF; parts.md:83 (C_LOUT)`),
+    capacitor("c_nr", "10n", NR, GND, C10N, `${LDO}: CNR/SS 10 nF; parts.md:84 (C_NR); to GND: ${SBVS121E} p. 4 Pin Functions, NR/SS`),
+    capacitor("c_ff", "10n", output, FB, C10N, `${LDO}: CFF 10 nF; parts.md:84 (C_FF); FB to OUT: ${SBVS121E} p. 6 note 4`),
+  ]
+}
+
 export function ldoVmidBlock(): Network {
   return block([
-    part("u_ldo", "ic", { "1": V5A, "2": FB, "3": NC, "4": GND, "5": VIN_A, "6": NR, "7": NC, "8": VIN_A, "9": GND }, TPS7A4901,
-      `${LDO}; ${PWR08}: IN (8), EN (5) tied to IN, OUT (1) = 5V_A, pin 7 DNC no-connect, NC (3) open (CR-PEDAL-POWER-READINGS), GND (4) and PowerPAD; parts.md:86`),
-    resistor("r_ldot", "32.4k", V5A, FB, RESISTOR, `${LDO}: feedback 32.4 kOhm over 10.0 kOhm; ${PWR08} (R_LDOT)`),
-    resistor("r_ldob", "10.0k", FB, GND, RESISTOR, `${LDO}: feedback 32.4 kOhm over 10.0 kOhm; ${PWR08} (R_LDOB)`),
-    capacitor("c_lin", "10u", VIN_A, GND, C10U_50V, `${LDO}: CIN 10 uF 50 V; parts.md:57 (C_LIN)`),
-    capacitor("c_lout", "10u", V5A, GND, withMpn(CAPACITOR, "CL31B106KOHNNNE"), `${LDO}: COUT 10 uF; parts.md:83 (C_LOUT)`),
-    capacitor("c_nr", "10n", NR, GND, C10N, `${LDO}: CNR/SS 10 nF; parts.md:84 (C_NR); to GND: ${SBVS121E} p. 4 Pin Functions, NR/SS`),
-    capacitor("c_ff", "10n", V5A, FB, C10N, `${LDO}: CFF 10 nF; parts.md:84 (C_FF); FB to OUT: ${SBVS121E} p. 6 note 4`),
+    ...ldo5v(VIN_A, V5A),
     resistor("r_5va", "0", V5A, V5A_CODEC, RESISTOR,
       "power.md:489 (R_5VA, 0805 0 ohm fitted between the LDO output and the codec VCC decoupling; 5V_A_CODEC); schematic-checklist.md:138 (PWR-15)"),
     resistor("r_vmid_top", "100k", VIN_A, VMID, RESISTOR, DIV),
