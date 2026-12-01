@@ -102,6 +102,46 @@ runs. No ADVISORY section printed.
 - `cross-page-drivers.ts`: none from the carrier and codec_5v pages; 5V_A_CODEC and PF_TRIP (codec_sup), 3V3_CODEC, CODEC_RST_N, XO_OUT, DIN_CODEC, VINL and VINR (codec).
 - `erc-allowances.ts`: empty.
 
+## Ruling index: the loopback plan's rulings, by page
+
+Each ruling is a **controller ruling (the owner may override)** in `docs/h7-platform/decisions.md`.
+The index lists the plan's own rulings and the pages whose "The rulings this page rests on" section
+cites them; the module and pedal rulings each page also rests on are in that section, not repeated
+here. An empty cell means the page's section does not cite the ruling.
+
+| ruling | decides, in one line | pages |
+| --- | --- | --- |
+| [CR-CARRIER-LOOPBACK-FORM](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-form) | the loopback is analog, each DAC leg into its own ADC input; the pedal's `codec_sup`, `codec` and `sai_iso` come on through `include()` | codec, sai_iso, loopback |
+| [CR-CARRIER-LOOPBACK-ATTENUATOR](../../../docs/h7-platform/decisions.md#cr-carrier-loopback-attenuator) | per channel, VOUTx+ through 10.2 kOhm 1 % to VINx, and VINx through 10.2 kOhm 1 % to its own VBIAS_x | codec, loopback |
+| [CR-CARRIER-UNUSED-DAC-LEG](../../../docs/h7-platform/decisions.md#cr-carrier-unused-dac-leg) | VOUTL- and VOUTR- are left open, each to one test pad | codec, loopback |
+| [CR-CARRIER-CODEC-SUPPLY](../../../docs/h7-platform/decisions.md#cr-carrier-codec-supply) | 5V_A_CODEC comes from the pedal's TPS7A4901 circuit fed from VIN_IN ahead of the fuse, with no R_5VA | carrier, codec_5v, codec_sup, codec, loopback |
+| [CR-CARRIER-PF-TRIP](../../../docs/h7-platform/decisions.md#cr-carrier-pf-trip) | PF_TRIP is its own net, held low by a resistor, since the carrier has no power-fail supervisor | codec_5v, codec_sup |
+| [CR-CARRIER-BLOCKS](../../../docs/h7-platform/decisions.md#cr-carrier-blocks) | the six blocks and their order | root, carrier, codec_5v, codec_sup, codec, sai_iso, loopback |
+| [CR-CARRIER-DESIGNATORS](../../../docs/h7-platform/decisions.md#cr-carrier-designators) | the reference designators | carrier, codec_5v, codec_sup, codec, sai_iso, loopback |
+| [CR-CARRIER-DUMMY-LOADS](../../../docs/h7-platform/decisions.md#cr-carrier-dummy-loads) | the dummy-load values | carrier, sai_iso |
+| [CR-CONTRACT-SOURCE-STRINGS](../../../docs/h7-platform/decisions.md#cr-contract-source-strings) | the contract's wrong data-sheet citations are corrected in a later plan, before the freeze | none: it concerns `module-interface.json`, which no page draws |
+
+The root's own rulings are CR-MODULE-ROOT-FITS-LETTER and CR-PEDAL-ROOT-FLAG-EDGE-SLOT, in its
+section below.
+
+### Where each page's measurements are
+
+The measurement set (the "Measurements" table in each page's section, taken from the repair records
+under `repair/`, not re-measured for this index):
+
+| page | repaired | before / after | where |
+| --- | --- | --- | --- |
+| carrier | yes, from the flat page; re-repaired under ruling 12 | flat page, Task 5a page, and the page after ruling 12 | "Measurements, before (the flat page) and after (this page)" and "Re-repaired under ruling 12 (Task 5b)" |
+| codec_5v | yes, from the draft | draft, page | "Measurements, before (the draft) and after (this page)" |
+| codec_sup | no, the pedal's page copied | one column | "Measurements (the page is not repaired, so there is one column)" |
+| codec | no, the pedal's page copied | one column | the same heading |
+| sai_iso | no, the pedal's page copied | one column | the same heading |
+| loopback | yes, from the draft | draft, page | "Measurements, before (the draft) and after (this page)" |
+| root | assembled, not repaired | one column | "Measurements" |
+
+Where a before-or-after measure was not recorded in those tables, the table says so in its own row;
+this index adds no figure.
+
 ## carrier: cut one, the sockets, breakouts, VIN entry, USB, dummy loads and test points (Task 5)
 
 **Status: UNREVIEWED.** sha256 `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` (since the loopback plan's controller ruling 12; it was
