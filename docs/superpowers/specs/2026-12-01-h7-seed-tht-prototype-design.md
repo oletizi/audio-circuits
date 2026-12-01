@@ -181,10 +181,12 @@ a fully specified assembly BOM is not required (G245).
      oscillator is leadless, against goal 3 unless it goes on a pre-assembled
      adapter, which this design has not found.
    This question goes to the owner with a drawing of both paths.
-   If A, **which Seed revision** matters too: the onboard codec is a WM8731 on
-   Rev5 and a PCM3060 on Rev7 (contract `seedExceptions` S-11), which changes
-   the buffer levels and the firmware's codec driver (builder check,
-   2026-12-01). Decision O-16 says only that the owner has original Seeds.
+   If A, the Seed revision matters too: the onboard codec is a WM8731 on Rev5
+   and a PCM3060 on Rev7 (contract `seedExceptions` S-11), which changes the
+   buffer levels and the firmware's codec set-up (builder check, 2026-12-01).
+   **Settled:** the controller proposed designing for either revision, with an
+   on-board level adjustment covering both, so the owner need not check theirs;
+   the owner: *"ok, good. proceed"* (2026-12-01).
 2. **The MIDI connectors.** The full design names none: its MIDI is an unfitted
    1 × 4 header (`architecture.md` line 341), and its MIDI OUT connector is the
    open item MIDI-OUT-CONNECTOR (`open-items.md` line 128). 5-pin DIN, 3.5 mm
