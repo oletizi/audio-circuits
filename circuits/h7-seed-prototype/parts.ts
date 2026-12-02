@@ -142,6 +142,22 @@ export const CONTROL_POT: PartSpec = { ...RV16AF_41, footprint: "h7_seed_prototy
  */
 export const DC_JACK: PartSpec = { mpn: "PJ-057AH", footprint: "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal" }
 
+// ---- the audio input (plan Task 7, CR-SEED-AUDIO-IN-PARTS) --------------------------------------------
+
+const DISC_2_5 = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
+/** C_RF, 100 pF C0G 2 % 100 V, 2.54 mm leads (KEMET Goldmax C315, Mouser 80-C315C101G1G). */
+export const C0G_100P: PartSpec = { mpn: "C315C101G1G5TA", footprint: DISC_2_5 }
+/** C1 across R1, 110 pF C0G 2 % 250 V, 2.54 mm leads (KEMET Goldmax C326, Mouser 80-C326C111GAG5TA). */
+export const C0G_110P: PartSpec = { mpn: "C326C111GAG5TA", footprint: DISC_2_5 }
+/** C_T, 160 pF C0G 1 % 250 V, 2.54 mm leads (KEMET Goldmax C326, Mouser 80-C326C161FAG5TA). */
+export const C0G_160P: PartSpec = { mpn: "C326C161FAG5TA", footprint: DISC_2_5 }
+/** C_IN, 47 nF C0G 5 % 50 V, 2.5 mm leads (TDK FG16, Mouser 810-FG16C0G1H473JNT0). */
+export const C0G_47N: PartSpec = { mpn: "FG16C0G1H473JNT00", footprint: DISC_2_5 }
+/** R_PD, 22 MOhm 2 % (KOA Speer RK1/4LC, Mouser 660-RK1/4LCT52R226G); the MFR-25 series has no 22 MOhm. */
+export const RESISTOR_22M: PartSpec = { mpn: "RK1/4LCT52R226G", footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
+/** The Seed level trimmers, 10 kOhm linear +/-20 % (Piher PT6 data sheet p. 1), RM-065 pattern (Mouser 531-PT6KV-10K). */
+export const TRIMMER_10K: PartSpec = { mpn: "PT6KV-103A2020", footprint: "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical" }
+
 /** Footprints for passive families whose part number follows the value, chosen by the block that sets it. */
 export const THT_PASSIVE_FOOTPRINTS = {
   /** Yageo MFR-25FBF52-<value>, 1/4 W 1 % 0207 (docs/parts/sourcing-notes.md, Lessons 2026-09-30). */
@@ -183,6 +199,12 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   BUTTON_KEPT: { part: BUTTON_KEPT, kind: "switch", replaces: "TC-6610-17-100G, kept", ruling: "CR-SEED-KEPT" },
   CONTROL_POT: { part: CONTROL_POT, kind: "potentiometer", replaces: "RV16AF-41 B10K (RV_POSn), kept", ruling: "CR-SEED-POT" },
   DC_JACK: { part: DC_JACK, kind: "connector", replaces: "PJ-057AH (J_DC), kept", ruling: "CR-SEED-DC-JACK" },
+  C0G_100P: { part: C0G_100P, kind: "capacitor", replaces: "C_RF 100 pF C0G (analog.md section 6.3)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
+  C0G_110P: { part: C0G_110P, kind: "capacitor", replaces: "C1 110 pF C0G +/-2 % (analog.md section 6.4)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
+  C0G_160P: { part: C0G_160P, kind: "capacitor", replaces: "C_T 160 pF C0G +/-2 % (analog.md section 6.4)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
+  C0G_47N: { part: C0G_47N, kind: "capacitor", replaces: "C_IN 47 nF C0G 50 V 1206 (analog.md section 6.3)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
+  RESISTOR_22M: { part: RESISTOR_22M, kind: "resistor", replaces: "R_PD 22 MOhm (analog.md section 6.2)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
+  TRIMMER_10K: { part: TRIMMER_10K, kind: "potentiometer", replaces: "none (new: the Seed input level trimmers)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
 }
 
 /** A part whose choice or footprint this task could not close from fetchable evidence. */
