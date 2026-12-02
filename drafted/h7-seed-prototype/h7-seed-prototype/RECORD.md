@@ -1,0 +1,144 @@
+# h7-seed-prototype: the Seed through-hole prototype board, drawn one page per block
+
+The circuit: `circuits/h7-seed-prototype/board.ts` (`h7SeedPrototype()`, `DESIGNATORS`, `PIN_NUMBERS`,
+`PAGE_GROUPS`, `PAGE_NOTES`, `drawingPages()`), thirteen `include()`d blocks (plan Task 10). Model-authoritative
+(`TOOLING.md` step 0): every page is derived from the model. The board is `boards/h7-seed-prototype/perfboard.json`,
+kind `pcb`; since Task 11 its `sch` is the root, `h7-seed-prototype.kicad_sch`, and its `netlist` the root's export,
+`tests/fixtures/h7-seed-prototype.net`.
+
+The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"), as the h7 pedal's is
+(`../../h7-platform/h7-pedal/RECORD.md`): one sheet per block, each block's ports drawn as hierarchical labels, and
+a root sheet joining them. `kicad-cli`'s export of that root is the evidence of how the pages connect
+(`tests/circuits/drafted-kicad-round-trip.test.ts`, and `sh draughting/pages/verify-root.sh
+drafted/h7-seed-prototype/h7-seed-prototype`). Each block page is checked against its own block of the model by the
+shared tools, `sh draughting/pages/verify.sh drafted/h7-seed-prototype/h7-seed-prototype <block> <sheet>` (all
+thirteen at once: `sh repair/tools/verify-all.sh <out-dir>`). The board's data for those tools is in `repair/tools/`:
+`pwr-flag-homes.ts` (six nets flagged on the root), `cross-page-drivers.ts` (eight entries), `erc-allowances.ts`
+(none), and `title_block.py`.
+
+The pages carry the h7 module's and pedal's page conventions unchanged (CR-MODULE-PAGE-RAILS, CR-MODULE-PWR-FLAGS,
+CR-MODULE-CROSS-PAGE-DRIVERS, CR-MODULE-PORT-LABEL-CHECK; `docs/h7-platform/decisions.md`).
+
+**A page here is UNREVIEWED until the owner records a verdict on its sha256.** A verdict is bound to the sha256 in
+the table below; `docs/schematic/verdicts.md` is where it is recorded. No page here has one.
+
+## Sheets
+
+| sheet | role | sha256 |
+| --- | --- | --- |
+| `h7-seed-prototype.kicad_sch` | root | `8a1bda55582eb57d9f79ca1443bff4ea77a8ab1305d4820a9559a347a83b5fbc` |
+| `power.kicad_sch` | block power | `04de203124523b6b6910351f38f53ade64f923c5311ca741e01fb8579e9c9f46` |
+| `seed.kicad_sch` | block seed | `1a7d6a6da2e2307c948fe063b3b8d939bc66be804ea7584a5a9730d3b630d0cf` |
+| `bypass.kicad_sch` | block bypass | `0d626f4227f15685d6b22aaf0d6749ac0f7916040e9e1a98f37f1835fd9dd31a` |
+| `audio_in.kicad_sch` | block audio_in | `2ff51093b32db564efcaa798ec3769137b27ae083ee9cdd4c4ece3f16dcc4c6b` |
+| `audio_out.kicad_sch` | block audio_out | `4328846b574ffe57a858ee7263379965b2d86d55176836fbdd97e78637b8e076` |
+| `codec.kicad_sch` | block codec | `be6067528a82c2373156af3b7cddb326a047829b64e820dac344a2b39e9bda01` |
+| `codec_sup.kicad_sch` | block codec_sup | `bc7da50b90156c9f434ac35d93929122acec088850912d9a6174e7c161a581d2` |
+| `sai_iso.kicad_sch` | block sai_iso | `30e23d2d0f3865c12fae552718f9ecf28fa50eea93345034ac15e59cede7f9e9` |
+| `adc_drv.kicad_sch` | block adc_drv | `0efb4c7b05348f9152a96dd9f82ce928b2cdf3823b6ec2bd500ef8325b76d50a` |
+| `supply.kicad_sch` | block supply | `a8cd2ea1abbd39e4d4a41357dea8407305b45c0516579f571040b57db871ae2b` |
+| `diff.kicad_sch` | block diff | `a4ef8fcc928d2092cfd5c6b743e069f80b8b002c4edbfdee661d3ef940914c33` |
+| `panel.kicad_sch` | block panel | `1c4781b6e411a8b2227d39549ec47789027c3244cc3815662edad4ac37173813` |
+| `io.kicad_sch` | block io | `b174d6744d83f7356938e23b3ec3bbd570a320df556d00aa3de81e507f492a33` |
+
+The root's `.kicad_pro`, `h7-seed-prototype.kicad_pro` (sha256
+`3057caf93454dc691779f0b034287d5f72e5748f758c60120cf58a502803f3f9`, no ERC exclusion), is committed beside it and
+is not a sheet. Each `.svg` beside a sheet and each `renders/<page>.png` (300 dpi, from the PDF) is
+`repair/tools/render-all.sh`'s render of that sheet's committed bytes with the pinned kicad-cli.
+
+| page | status | verification | render |
+| --- | --- | --- | --- |
+| root | awaiting the owner's verdict | `verify-root.sh` exits 0: ERC 0 errors on every sheet; the root sheet 35 warnings (33 `lib_symbol_mismatch`, 2 `isolated_pin_label` on USB_EN_N) | `renders/h7-seed-prototype.png` |
+| power | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/power.png` |
+| seed | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/seed.png` |
+| bypass | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/bypass.png` |
+| audio_in | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/audio_in.png` |
+| audio_out | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/audio_out.png` |
+| codec | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/codec.png` |
+| codec_sup | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/codec_sup.png` |
+| sai_iso | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/sai_iso.png` |
+| adc_drv | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/adc_drv.png` |
+| supply | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/supply.png` |
+| diff | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/diff.png` |
+| panel | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/panel.png` |
+| io | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/io.png` |
+
+## The drafts every repair starts from
+
+`make -C boards/h7-seed-prototype draw`, 2026-12-02, toolchain checked first by `make draught-doctor` (every pinned
+tool matched). The first run printed one `NO INDEPENDENT NETLIST:` block (the board declared no netlist then) and no
+ADVISORY section; `repair/replay.sh`'s run, after the board declared the root's export, ran the partition check
+against it and drafted the same thirteen sheets byte for byte. Each block's intent is committed as
+`repair/<block>/intent.json`.
+
+| block | parts | draft sha256 |
+| --- | --- | --- |
+| power | 24 | `28619ac13b2fb0c9edf2ea256772bc8c22bec2b8c97bd3bf6972ac471b055040` |
+| seed | 2 | `7dab4ebddeb7143188970fae064cb65a6e4d264e73d0c5578ab0adb1fd4c9cdd` |
+| bypass | 13 | `7ec07dbea7a210e2e6923dd71ccb1a32e7fe4faea9d1c286515cb38f618f7a53` |
+| audio_in | 38 | `993bb187efcc7630fb8e0476c97c24266ff2b653cdebcb1e9e6b859b81d39c23` |
+| audio_out | 37 | `569af14d177abdd1bd10a26cb811b6d63218c3354ec786f9c45f1a11e20b43e0` |
+| codec | 13 | `9c71ebe3d7e0f0e0aa5dd7478146143c53aa994f9c155af1e790af5efc2235cf` |
+| codec_sup | 11 | `fb501f12b8bd6d6e3be0f3c935bd8aad8819ff99fa50f156654a6077c993d4aa` |
+| sai_iso | 11 | `fbae0fd1b4522b6a32d930992619760b10abef928c7479c7627f21b886fe862f` |
+| adc_drv | 21 | `e75645df8d9293da34cc77c7c593bf3e4202eecc63bd272bd48c518a86a60724` |
+| supply | 8 | `2253728483e393fd3ea82570b4cefd15bcaf2c9215b43cb9544c400f26354cbb` |
+| diff | 19 | `11b50b8b531ddc01274e4fba96f79cc17ade4611f096a0d5af7908e5fbe7b7b3` |
+| panel | 58 | `7a0f69600f4c9d5988ac3fe709114c8c0aba17d1dd49d1415f524613e18a10df` |
+| io | 46 | `c44bb8d72c6a09a2151065c968d32ea19716013b95f88f445734d99ed535d60e` |
+
+copperhead drafted audio_in, audio_out, panel and io on A3 and codec on A4 content that did not fit US Letter after
+re-papering (io overshot the inner frame east by 139.0 mm and south by 48.9 mm); every repaired page fits.
+
+## How each page was repaired
+
+Every page by the h7 pedal's shared procedure (`draughting/pages/page.py`, `repair/tools/build_block.sh`, which is
+`replay.sh`'s `repair_block`): op-list 01 deletes copperhead's wiring and labels and places every part
+(`<block>/layout.py`); op-list 02 draws every net as wire with one label per port (`<block>/02-wire.py`); op-list 04
+makes each port label hierarchical; `text_edits.py` sets fields, strokes, rectangle and notes.
+
+- codec, codec_sup, sai_iso and adc_drv are the h7 pedal's blocks under other designators: their `layout.py` and
+  `02-wire.py` are the pedal's, ported by `repair/tools/port_pedal_block.py`, which pairs the two committed intents
+  part by part and refuses on any difference but one: codec_sup's Q2 (Q_PFR) gate is on GND here (CR-SEED-PF-TRIP as
+  amended in CR-SEED-BOARD), so its PF_TRIP label became a wire down to the GND row.
+- seed takes the pedal's interface placement; supply the pedal's ldo_vmid LDO section; diff the pedal's out page's
+  difference amplifiers; bypass the pedal's jacks_byp placement less its ESD diodes and PF_TRIP pull-down; panel two
+  stacks of the pedal's control-position arrangement (`repair/tools/positions.py`) with the footswitches and LEDs
+  under them. power, audio_in, audio_out and io are new arrangements, each described in its `layout.py`.
+- audio_out's U6 units 1 and 2 (drafted mirrored) and io's U17 unit 3 (drafted turned 180) are put back to rotation
+  0, unmirrored, by `repair/tools/unit_transform.py` before op-list 01 (`<block>/00-units.txt`), because akcli 0.22.0's
+  `set_component_transform` cannot reach one unit.
+
+## The verification set, before (the draft) and after (the page)
+
+Before: `sh repair/tools/measure-draft.sh <block> build/draw/h7-seed-prototype/<block>/<block>.kicad_sch`. After:
+`sh draughting/pages/verify.sh drafted/h7-seed-prototype/h7-seed-prototype <block> <block>.kicad_sch`. On every page,
+before and after: the netlist export against the model's block 0/0/0/0 (componentIdentity, netMembership,
+pinIdentity, values), parenthesis depth 0, orphan junctions 0, pins on a wire interior without a dot 0, symbols and
+placed pins unchanged, every wire group one stroke. Footprints are reported, not compared: the drafted pages carry
+no footprint field and the model declares one per part.
+
+| page | crossings | tees without a dot | labels (all on distinct nets after) | wires | wire length mm | paper fit |
+| --- | --- | --- | --- | --- | --- | --- |
+| power | 0 -> 0 | 0 -> 0 | 24 -> 9 | 88 -> 86 | 596.90 -> 1248.41 | yes -> yes |
+| seed | 0 -> 0 | 0 -> 0 | 1 -> 39 | 3 -> 44 | 17.78 -> 382.27 | yes -> yes |
+| bypass | 0 -> 0 | 0 -> 0 | 30 -> 7 | 42 -> 54 | 138.43 -> 1101.09 | yes -> yes |
+| audio_in | 5 -> 3 | 0 -> 0 | 52 -> 9 | 159 -> 141 | 1253.49 -> 1958.34 | no -> yes |
+| audio_out | 1 -> 5 | 0 -> 0 | 56 -> 9 | 144 -> 137 | 843.28 -> 2491.74 | no -> yes |
+| codec | 10 -> 4 | 0 -> 0 | 15 -> 15 | 74 -> 72 | 1338.58 -> 1115.06 | no -> yes |
+| codec_sup | 0 -> 0 | 0 -> 0 | 17 -> 5 | 42 -> 46 | 238.76 -> 599.44 | yes -> yes |
+| sai_iso | 0 -> 0 | 0 -> 0 | 16 -> 11 | 39 -> 36 | 191.77 -> 675.64 | yes -> yes |
+| adc_drv | 0 -> 0 | 0 -> 0 | 25 -> 6 | 75 -> 74 | 570.23 -> 1280.16 | yes -> yes |
+| supply | 8 -> 1 | 0 -> 0 | 5 -> 4 | 40 -> 36 | 530.86 -> 425.45 | yes -> yes |
+| diff | 0 -> 0 | 2 -> 0 | 17 -> 9 | 75 -> 58 | 519.43 -> 746.76 | yes -> yes |
+| panel | 9 -> 5 | 0 -> 0 | 69 -> 14 | 197 -> 184 | 1369.06 -> 2874.01 | no -> yes |
+| io | 8 -> 3 | 8 -> 0 | 68 -> 18 | 185 -> 191 | 1506.22 -> 2658.11 | no -> yes |
+
+ERC, `kicad-cli sch erc --format json --severity-all <sheet>`: stand-alone, every page reports errors and warnings
+(its hierarchical labels and power inputs have nothing to meet without a root), which is why the binding ERC is the
+one-block root `verify.sh` runs (0 errors on every block sheet, every page) and the assembled root `verify-root.sh`
+runs (0 errors on all fourteen sheets).
+
+## The owner's verdicts
+
+None recorded. Each page is awaiting the owner's verdict.
