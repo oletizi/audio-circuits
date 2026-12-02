@@ -14,7 +14,8 @@
 - panel anchors and the fixed outline;
 - surface-mount pads and not-fitted parts;
 - the Seed's measured connector clearances;
-- gerbers.
+- gerbers;
+- obligations carried from the review on issue 36: the layout netlist checked against the whole board model, alternatives included; DRC on the complete board; and a test that every not-fitted part and every unchosen alternative keeps its pads, routing and space.
 
 Plan 2 also places and routes the board. It is written when this plan's part choices and footprints settle, because every layout input depends on them. Controller ruling (the owner may override).
 
@@ -55,7 +56,7 @@ Plan 2 also places and routes the board. It is written when this plan's part cho
 ## Review Focus
 
 1. **A DC step when a shunt moves.** The two outer pins of a selector at different DC levels. Expected: equal by construction. Test in Task 7 and Task 8: `selector outer pins sit at one DC level`.
-2. **A level adjustment that can over-drive a codec pin.** Any trimmer setting, at either end of its travel, with full-scale input at the jack. Expected: no codec pin past its absolute maximum, for Seed Rev5, Seed Rev7 and the board codec. Test in Task 7: `no trimmer setting drives a codec input past its absolute maximum`.
+2. **A level adjustment that can over-drive a codec pin.** Any trimmer setting, anywhere in its travel, with full-scale input at the jack. Expected: no codec pin past its absolute maximum, counting DC bias, for Seed Rev5 and the board codec. Rev7 is proven only across its provisional bounds, and is otherwise reported open until bring-up measures it. Test in Task 7: `pinSafety`. Bring-up starts at minimum gain (Task 12).
 3. **A surface-mount part on the Seed path.** For example an SMD resistor slipped into a level stage. Expected: the population check fails. Negative control in Task 2, and the board-level assertion in Task 10.
 4. **The USB data links fitted by default.** Expected: the Seed default leaves them off (spec, "What the prototype does instead"). Test in Task 10: `Seed default leaves the USB data links off`.
 5. **A load on the Seed's 3V3 pin.** The relay coils, LEDs or MIDI OUT loop fed from pin 38, which has no published rating (contract S-2). Expected: none is. Test in Task 9: `no relay, LED or MIDI OUT current is drawn from Seed pin 38`.
@@ -96,24 +97,34 @@ Plan 2 also places and routes the board. It is written when this plan's part cho
 - Produces:
   - `type Configuration = "seed-default" | "board-codec"`.
   - `interface SelectorSetting { header: string; side: "seed" | "codec" }`.
-  - `interface PopulationManifest { notFitted: Readonly<Record<Configuration, readonly string[]>>; selectors: Readonly<Record<Configuration, readonly SelectorSetting[]>>; usbLinks: Readonly<Record<Configuration, "fitted" | "off">> }`.
-  - `fittedNetwork(network: Network, manifest: PopulationManifest, config: Configuration): Network`. It removes the not-fitted components, and joins each selector's centre pin to the pin of the side its setting names. It throws on a manifest id the network lacks.
+  - `interface Alternative { id: string; options: Readonly<Record<string, readonly string[]>> }`: one physical choice on the board, each option naming the component ids it fits. Every id in every option is on the board. An option may be empty (the "neither" choice).
+  - `interface PopulationManifest { notFitted: Readonly<Record<Configuration, readonly string[]>>; alternatives: readonly Alternative[]; choices: Readonly<Record<Configuration, Readonly<Record<string, string>>>>; selectors: Readonly<Record<Configuration, readonly SelectorSetting[]>>; usbLinks: Readonly<Record<Configuration, "fitted" | "off">> }`. `choices[config][alternative.id]` names the option fitted; the ids of every other option of that alternative are not fitted in that configuration.
+  - `fittedNetwork(network: Network, manifest: PopulationManifest, config: Configuration): Network`. It removes the not-fitted components and the unchosen options' components, and joins each selector's centre pin to the pin of the side its setting names. It throws on a manifest id the network lacks, and on a configuration that makes no choice for some alternative.
   - `populationFindings(network: Network, manifest: PopulationManifest, footprintDir: string, paths: AudioPaths): string[]`. An empty result is a pass.
-  - `interface AudioPaths { seed: readonly PathSpec[]; codec: readonly PathSpec[] }` and `interface PathSpec { from: string; to: string }`, given as net names. Connectivity is traced through fitted two-terminal parts and op-amp units, using the model's own graph.
+  - `interface AudioPaths { seed: readonly SignalPath[]; codec: readonly SignalPath[]; digital: readonly SignalPath[] }`.
+  - `interface SignalPath { name: string; waypoints: readonly Waypoint[] }` and `interface Waypoint { component: string; unit?: string; pin: string }`. A path is an ordered chain of the series parts the signal must pass through, from a jack or socket pin to a codec or socket pin. Consecutive waypoints are checked pairwise: waypoint k's exit pin and waypoint k+1's entry pin share a net in the fitted network, and both components are fitted. A path never contains an edge through the Seed or through a codec: an analog path ends at the codec or socket pin, and the digital paths run from codec pin to socket pin separately.
+
+**Why a waypoint chain and not a graph search** (review on issue 36, plan finding 1). A search that walks fitted two-terminal parts reaches almost anything: a bleed resistor or shunt capacitor joins every node to GND, feedback runs backwards around each op-amp, and the relay's bypass joins the jacks with no codec path at all. A chain of named series parts cannot be satisfied by any of those, because each waypoint must be present and fitted. The chain is the acceptance criterion and comes from the spec's signal flow, not from the layout.
 
 What `populationFindings` asserts (spec, "The model is the whole physical board"):
 - In seed-default, every fitted part is through-hole.
-- In seed-default, every `seed` path is connected.
-- In board-codec, every `codec` path is connected.
-- In both configurations, no net carries two codec outputs.
+- In seed-default, every `seed` path holds.
+- In board-codec, every `codec` and every `digital` path holds.
+- In both configurations, no net is driven by two outputs that the manifest's selectors or alternatives keep apart. The drivers counted are the selector-facing ones, each Seed-side level amplifier's output and each difference amplifier's output, as well as every oscillator output.
+- Every alternative has exactly one chosen option per configuration.
 - A not-fitted part is still in the network, so it is on the board.
 
-- [ ] **Step 1: Write the failing tests** on a small fixture network built in the test: two sources, one selector header, one SMD and one THT resistor.
+- [ ] **Step 1: Write the failing tests** on a small fixture network built in the test. It has two sources, one selector header, one SMD and one THT resistor, a series resistor with a shunt capacitor and a bleed resistor to GND, an op-amp with feedback, a bypass connection between the jacks, and one two-option alternative.
   - The positive case passes.
   - Negative control: an SMD resistor fitted on the seed path, reported naming its id.
   - Negative control: a manifest naming a not-fitted id that is not on the board throws.
   - Negative control: a codec-path footprint wired to the wrong net breaks the codec path, reported naming the path.
-  - Negative control: both selector sides joined at once, reported as two codec outputs on one net.
+  - Negative control: both selector sides joined at once, reported as two outputs on one net.
+  - Negative control: the series resistor removed, with the shunt capacitor, bleed resistor and feedback kept, reported as a broken path naming the missing waypoint.
+  - Negative control: only the bypass connection left between the jacks, reported as a broken path.
+  - Negative control: a digital path cut, reported naming the path.
+  - Negative control: an alternative with both options fitted, reported naming the alternative.
+  - Negative control: a configuration with no choice for an alternative throws.
 - [ ] **Step 2:** Run `bun test tests/circuits/h7-seed-prototype-population.test.ts`. Expected: FAIL.
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** Run the same test. Expected: PASS.
@@ -171,7 +182,7 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
 
 **Codec-path footprints, not fitted.** Give every part of `codecBlock`, `codecSupBlock` and `saiIsoBlock`, and of the codec path's supply, ADC driver and difference amplifier (Task 6), a KiCad footprint. Each must match its data sheet's package, and each name is verified on disk.
 
-**The oscillator.** Look for a through-hole 12.288 MHz 3.3 V oscillator that can stand in for the SG-210STF. If one exists and matches its data sheet's output and supply, its footprint goes beside the leadless one, as a second unfitted part on the same nets. The spec makes this the builder's to find. Record what was found either way.
+**The oscillator.** Look for a through-hole 12.288 MHz 3.3 V oscillator that can stand in for the SG-210STF. If one exists and matches its data sheet's output and supply, its footprint goes beside the leadless one, as a second part on the same nets. The two are one `Alternative` in the manifest (Task 10): exactly one is fitted when the codec path is fitted, and neither in seed-default. The spec makes this the builder's to find. Record what was found either way.
 
 **What `parts.ts` exports:**
 - one `PartSpec` per through-hole part, with `footprint` and `mpn`;
@@ -202,6 +213,7 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
 **Requirements:**
 - J_DC, with a series reverse-polarity diode, feeds `VIN_MOD`, the Seed's VIN, at 9 V (contract S-1).
 - `V_COIL`, `V_LED` and `V_MIDI` come from a through-hole regulator on `VIN_9V`, never from Seed pin 38 (spec, "Left to the builder"; S-2).
+- A through-hole 3.3 V rail, `3V3_PU`, on `VIN_9V` feeds the button pull-ups (Task 9), so they do not load pin 38.
 - `VA_PROTO` and `VMID_PROTO` supply the common audio stages.
 - The rail values come from Task 4's part choices and are each recorded as a ruling, with the current budget computed in the test from the parts' data-sheet figures.
 
@@ -241,7 +253,7 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
 - [ ] **Step 1: Write the failing test.**
   - VOUTL+ reaches the inverting input of the left difference amplifier, and VOUTL− its non-inverting input.
   - Every component has a footprint.
-  - None is through-hole-only: these parts are SMD by package.
+  - None is through-hole, except the through-hole oscillator if Task 4 found one: every other part is SMD by package.
   - The reused blocks' part ids appear unchanged under their include prefix.
 - [ ] **Step 2:** Run the test. Expected: FAIL.
 - [ ] **Step 3:** Implement.
@@ -260,8 +272,11 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
   - `audioInBlock(): Network`. Ports: `FX_IN_L`, `FX_IN_R`, `CODEC_IN_L`, `CODEC_IN_R`, `SEED_AUDIO_IN_L`, `SEED_AUDIO_IN_R`, `VA_PROTO`, `VMID_PROTO`, `GND`.
   - Selector header ids `sel_in_l` and `sel_in_r`. Pin 1 is the Seed side, pin 2 the centre (the common stage's output), pin 3 the codec side.
 - `levels.ts` exports:
-  - `CODEC_FULL_SCALE: Readonly<Record<"seed-rev5" | "seed-rev7" | "board", { inVpp: number; outVpp: number; source: string }>>`;
+  - `type Figure = { status: "verified"; value: number; source: string } | { status: "provisional"; low: number; high: number; basis: string; settledBy: string }`. A verified figure comes from a published circuit or data sheet. A provisional one is a bounded assumption, says what it rests on, and names the measurement that settles it.
+  - `CODEC_PATHS: Readonly<Record<"seed-rev5" | "seed-rev7" | "board", { inFullScaleVpp: Figure; outFullScaleVpp: Figure; headerToCodecGain: Figure; pinBiasV: Figure; pinAbsMax: { low: number; high: number; source: string } }>>`. `headerToCodecGain` is the transfer from the Seed's header pin to the codec chip's pin. For `board` it is 1 (no Seed between). For seed-rev5 it comes from `SCH-R5` sheet 4. For seed-rev7 it is provisional.
   - `stageGain(network: Network, from: string, to: string, trim: number): number`, a nodal solution at 1 kHz, with `trim` from 0 to 1 over the trimmer's travel.
+  - `type CheckResult = { status: "pass" } | { status: "fail"; detail: string } | { status: "open"; detail: string; settledBy: string }`. A check that rests on a provisional figure can return `pass` only when it passes at both ends of that figure's bounds. Otherwise it is `open`, never `pass`.
+  - `levelReach(path, network, trimSweep): CheckResult` and `pinSafety(path, network, trimSweep): CheckResult`.
 
 **Requirements** (spec, "What each selector pin carries" and "Levels and polarity"):
 - The common stage takes the jack's full scale of 7.63 Vp-p (`analog.md` §6.5).
@@ -272,13 +287,19 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
   - PCM3060 from SLAS533B;
   - the Seed's own input network from `SCH-R5` sheet 4.
 
-  Rev7's onboard network is unpublished (contract S-11, "U"). Its entry says so, and the trimmer range covers Rev5's network with a ruled margin. It is marked for measurement at bring-up.
+  Rev7's onboard network is unpublished (contract S-11, "U"). Its `headerToCodecGain` and `pinBiasV` are provisional: Rev5's figures with a ruled margin each way, recorded as a ruling. The trimmer range is chosen to cover those bounds. Nothing in this plan claims a Rev7 figure as verified, and Rev7's checks are expected to come out `open`.
 - Both outer pins of a selector sit at the same DC level.
+- **The safety check works in pin voltages, not gains.** For each path it computes the codec pin's extremes: the DC bias, plus or minus half of 7.63 Vp-p times the stage gain and times `headerToCodecGain`. It then compares them with the pin's absolute-maximum range from the data sheet.
+- **The trim sweep covers the whole travel.** It runs over at least 101 evenly spaced trim settings from 0 to 1, and a test asserts the stage gain is monotonic in trim over that sweep. That is what justifies treating the endpoints as the bounds of the adjustment.
 
 - [ ] **Step 1: Write the failing tests:**
   - `selector outer pins sit at one DC level`;
-  - `full scale at the jack reaches each codec's full scale within the trimmer's range` (for each of seed-rev5, seed-rev7 and board, some trim in [0, 1] gives full scale within 0.5 dB);
-  - `no trimmer setting drives a codec input past its absolute maximum` (trim 0 and trim 1, 7.63 Vp-p at the jack, each codec's absolute maximum from its data sheet);
+  - `stage gain is monotonic over the trimmer's travel`;
+  - `levelReach` is `pass` for seed-rev5 and board, meaning some trim gives full scale within 0.5 dB;
+  - `levelReach` for seed-rev7 is `pass` only if it passes across the whole provisional bound, and otherwise `open` naming the bring-up measurement. The test asserts it is not `fail`, and that an `open` result carries `settledBy`;
+  - `pinSafety` is `pass` for seed-rev5 and board. For seed-rev7 it is `pass` or `open`, never `fail`;
+  - negative control: a `CheckResult` from a provisional figure that passes at one bound and fails at the other is `open`, not `pass`;
+  - negative control: a fixture stage whose extreme trim puts the pin 0.1 V past its absolute maximum returns `fail`;
   - polarity: the inversions counted from the jack to each codec side.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [ ] **Step 3:** Implement, recording each value's derivation as a ruling or citation.
@@ -305,7 +326,7 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
 
 - [ ] **Step 1: Write the failing tests:**
   - `selector outer pins sit at one DC level`;
-  - the level reach for seed-rev5, seed-rev7 and board;
+  - `levelReach` on the output side: `pass` for seed-rev5 and board, and `pass` or `open` for seed-rev7, as in Task 7;
   - bypass continuity with the coils off;
   - polarity matches the firmware note.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
@@ -324,6 +345,9 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
 **Requirements** (spec, "Per function" table):
 - Each function sits on the contract pin the table names, using `contractNet()` for contract signals.
 - Control positions carry both the pot and the button footprint, as EC-CONTROL-POSITIONS. Reuse `controlPositionNets(n)` and `CONTROL_POSITION` (`pedal-rulings.ts`).
+- Each position is one `Alternative` (Task 2), `pos<n>_fit`, with options `pot: [rv_pos<n>]` and `button: [sw_btn<n>, r_pu<n>]`. The button's 10 kΩ pull-up belongs to the button option, so it is never fitted beside a pot, where it would pull the wiper towards the digital supply (`controls.ts`, button fit alone). The ids follow `VARIANT_POSITIONS` (`pedal-population.ts:99`).
+- The full design leaves the fit per effect, with no default (`pedal-population.ts:13`), and the prototype keeps that. Controller ruling (the owner may override): the control fits are a build choice independent of the two audio configurations. The board test runs the population check over all 64 pot/button combinations in each configuration, and the bring-up notes say one fit per position.
+- The button pull-ups' supply is not Seed pin 38. Found while revising this task: each pull-up draws 0.33 mA while its button is held, and pin 38 is unrated (S-2). They go to `3V3_PU` from Task 5.
 - Footswitch series resistance is as in S-5. Each footswitch sits on its own small hung board (spec, "Outline"). It reaches the main board through the connection `FOOTSWITCH_CONNECTION` rules (`pedal-rulings.ts:214`), in through-hole parts. Both hung boards are in the model, as parts of the `panel` block.
 - MIDI uses the full design's circuits with Task 4's through-hole substitutes, on two TRS Type A jacks.
 - USB-C goes to pins 36/37 through a 2 × 2 data-link header `usb_links`. Pin 11 USB_EN_N drives nothing, and that is noted on the page.
@@ -333,7 +357,8 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
 
 - [ ] **Step 1: Write the failing tests:**
   - every contract signal the table names reaches its function;
-  - `no relay, LED or MIDI OUT current is drawn from Seed pin 38`: trace each LED anode, relay coil and MIDI OUT loop to its supply net, and assert it is not the pin-38 net;
+  - `no relay, LED, MIDI OUT or pull-up current is drawn from Seed pin 38`: trace each LED anode, relay coil, MIDI OUT loop and button pull-up to its supply net, and assert it is not the pin-38 net;
+  - negative control: a fixture with a button pull-up on the pin-38 net is reported;
   - `usb_links` lies in series on both data lines.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [ ] **Step 3:** Implement.
@@ -355,12 +380,19 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
   - `DESIGNATORS`, `PIN_NUMBERS` and `PAGE_GROUPS`, one page per block;
   - `drawingPages()`, which is `drawingPagesFromNetwork(...)`;
   - `MANIFEST: PopulationManifest`:
-    - seed-default: the whole codec path not fitted, every selector on `seed`, `usbLinks` `"off"`;
-    - board-codec: nothing in the codec path left off, every selector on `codec`, `usbLinks` `"off"`;
-  - `AUDIO_PATHS`, each jack to each side.
+    - seed-default: the whole codec path not fitted, the oscillator alternative on its empty option, every selector on `seed`, `usbLinks` `"off"`;
+    - board-codec: the codec path fitted except the unchosen oscillator, exactly one oscillator chosen, every selector on `codec`, `usbLinks` `"off"`;
+    - the six `pos<n>_fit` alternatives (Task 9), swept by the test rather than fixed;
+  - `AUDIO_PATHS`, as waypoint chains (Task 2):
+    - `seed`: each input jack, through the relay contact in the effect position, the common input stage, `sel_in_*` and the Seed-side level stage, to socket pin 16 or 17. Each socket pin 18 or 19, through the Seed-side level amplifier, `sel_out_*`, the common output stage and the relay contact, to the output jack;
+    - `codec`: the same, with the ADC driver to the PCM3060's VIN pins, and the difference amplifier from its VOUT pins;
+    - `digital`: each SAI line from the PCM3060 pin, through the isolation buffer, to socket pins 32–35, and the oscillator to the codec's clock pin;
+    - all of these are checked with the relays energised, in the effect position. Bypass is checked on its own (Task 8, coils off), and is never accepted as an audio path.
 
 - [ ] **Step 1: Write the failing tests:**
-  - `populationFindings(h7SeedPrototype(), MANIFEST, dir, AUDIO_PATHS)` is empty;
+  - `populationFindings(h7SeedPrototype(), MANIFEST, dir, AUDIO_PATHS)` is empty, for every one of the 64 control-fit combinations;
+  - negative control: `pos1_fit` set to pot with `r_pu1` still fitted is reported;
+  - negative control: both oscillators chosen in board-codec is reported;
   - `checkInterface(h7SeedPrototype(), "prototype", sockets).mismatches` is empty;
   - `Seed default leaves the USB data links off`;
   - every component has a footprint;
@@ -398,8 +430,14 @@ Each page goes to the owner as its own message: the render first, then only a qu
 - the USB operating rule, verbatim from the spec: USB data links off, or the cable unplugged, before reset or bootloader entry and while the ROM or Daisy bootloader runs; joined only once the owner's application runs;
 - ST-Link as the expected load path;
 - the Seed's USB reached from the underside;
-- the trimmer settings for each Seed revision;
-- the Rev7 level measurement to make at first power.
+- one fit per control position, pot or button, with the pull-up fitted only with a button;
+- the trimmer settings for Rev5 and the board codec, from the model;
+- for Rev7, and for any check Task 7 or 8 reported `open`, a calibration done before any full-scale signal:
+  - every Seed-side trimmer starts at minimum gain;
+  - with a small, known test level at the jack, measure the level at the Seed's header pin and read the level the firmware reports. Firmware is the owner's; this step only reads what it reports;
+  - work out the header-to-codec transfer from those readings, and check it against the provisional bounds in `levels.ts`;
+  - raise the trim towards full scale only within the setting that keeps the pin inside its absolute maximum;
+  - record the measured figures, so `levels.ts` can turn the provisional figure into a verified one.
 
 - [ ] **Step 1:** Write both files. The execution record says it is not findings, and that the rulings in `docs/h7-seed-prototype/decisions.md` bind.
 - [ ] **Step 2:** Run `bun test`, `bun run typecheck` and `verify.sh`. Expected: green, and 17 `PASS`.
