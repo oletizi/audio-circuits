@@ -3,7 +3,9 @@ Through-hole Daisy Seed pedal prototype
 
 **Status** APPROVED by the owner, 2026-12-01. Asked *"Does the design capture
 what you want?"* with the controller's six calls listed, the owner: *"yes.
-proceed"*. **Next** an implementation plan.
+proceed"*. Revised after review issue 36 and the owner's answers on firmware
+loading and the Seed's USB, then approved again: *"ok, good. design approved"*.
+**Next** an implementation plan.
 
 ## Intent
 
