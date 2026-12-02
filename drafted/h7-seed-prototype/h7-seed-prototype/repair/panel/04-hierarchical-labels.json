@@ -1,0 +1,203 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "panel.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "5d0bcc85-6961-5da7-9322-97d4ba2eacfe"
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_PU",
+   "at": [
+    9700,
+    1500
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "9a020083-0df5-5342-ac76-a963b20f11cd"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW1",
+   "at": [
+    3800,
+    6700
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "109aaa22-41c9-5f57-b9b7-2af7576d12ff"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW2",
+   "at": [
+    6600,
+    6700
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b09876c1-f8f3-55e9-89b5-51f163e6a914"
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    900,
+    7300
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "8ea7e646-0147-5e13-aeb1-2b23e4a247d9"
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED1",
+   "at": [
+    6400,
+    6350
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "10938890-0812-5090-937f-27cd66067947"
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED2",
+   "at": [
+    8100,
+    6350
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "c8a44583-d602-57d8-973e-9fa0300e3460"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS1",
+   "at": [
+    4700,
+    1800
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "f824c5ad-e430-50b3-9d29-8d3ae888c8f5"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS2",
+   "at": [
+    4700,
+    3800
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "0f968b8f-ccda-5826-849e-a69d57bcb67a"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS3",
+   "at": [
+    4700,
+    4800
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "a44a318a-5c3c-5d1f-af4b-57ad3edfc083"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS4",
+   "at": [
+    8800,
+    1800
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "0b7f2f65-c489-5f3f-a335-77c8bd3dab56"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS5",
+   "at": [
+    8800,
+    3800
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "65916137-0f53-5f69-8a45-a921f29878bd"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS6",
+   "at": [
+    8800,
+    4800
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "37be8aa4-2eaa-5309-85e6-bc393352806c"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VREF_A",
+   "at": [
+    1700,
+    1100
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d3f8a95d-63b2-5bd4-a0ba-5201896b8270"
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_LED",
+   "at": [
+    6200,
+    5900
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  }
+ ]
+}
