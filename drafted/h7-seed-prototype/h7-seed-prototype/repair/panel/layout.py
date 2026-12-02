@@ -107,7 +107,9 @@ for x0, r_led, led, q, r_g, r_gpd, _ in LEDS:
     FIELDS[q] = fields((3.81, -1.27, "left"), (3.81, 1.27, "left"))
     FIELDS[r_g] = fields((0, 2.159, None), (0, 4.445, None))
     FIELDS[r_gpd] = east(1.778)
-RECT = (17.78, 17.78, 259.08, 189.23)
+# The rectangle stops above the title block (US Letter, its top at 172 mm), so the bottom band
+# stands below it; the rectangle's fill drawn over the title block hid the title on the first render.
+RECT = (17.78, 17.78, 259.08, 170.18)
 TITLE = "h7-seed-prototype: panel"
 PWR_FLAGS = 0
 # Four ports reach one pin each on this page (R102's and R104's pin 2, FSW1 and FSW2; R106's and R109's

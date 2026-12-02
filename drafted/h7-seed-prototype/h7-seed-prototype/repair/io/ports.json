@@ -1,0 +1,179 @@
+[
+ {
+  "name": "EXPR_DETECT",
+  "pins": [
+   "R116.2",
+   "R117.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "EXPR_TIP",
+  "pins": [
+   "C83.1",
+   "R115.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "EXP_I2C_SCL",
+  "pins": [
+   "J21.6"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "EXP_I2C_SDA",
+  "pins": [
+   "J21.7"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C80.2",
+   "C81.2",
+   "C82.2",
+   "C83.2",
+   "C84.2",
+   "C85.2",
+   "C86.2",
+   "C87.2",
+   "C88.2",
+   "D11.2",
+   "J16.S",
+   "J17.S",
+   "J19.A1",
+   "J19.A12",
+   "J19.B1",
+   "J19.B12",
+   "R113.2",
+   "R117.2",
+   "R119.2",
+   "R127.2",
+   "R130.2",
+   "R131.2",
+   "R132.2",
+   "R134.2",
+   "U17.4",
+   "U17.5",
+   "U18.12",
+   "U18.2",
+   "U18.5",
+   "U18.7",
+   "U18.9",
+   "U19.5"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "HW_REV",
+  "pins": [
+   "C84.1",
+   "R118.2",
+   "R119.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "MIDI_UART_RX",
+  "pins": [
+   "R129.1",
+   "U19.4"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "MIDI_UART_TX",
+  "pins": [
+   "R120.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "SPARE1",
+  "pins": [
+   "J21.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "SPARE2",
+  "pins": [
+   "J21.2"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "SPARE3",
+  "pins": [
+   "J21.3"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "SPARE4",
+  "pins": [
+   "J21.4"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "SPARE5",
+  "pins": [
+   "J21.5"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "USB_DM",
+  "pins": [
+   "J20.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "USB_DP",
+  "pins": [
+   "J20.3"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "USB_VBUS_SENSE",
+  "pins": [
+   "C88.1",
+   "R133.2",
+   "R134.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VREF_A",
+  "pins": [
+   "C82.1",
+   "D10.2",
+   "R118.1",
+   "U17.8"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "V_MIDI",
+  "pins": [
+   "C85.1",
+   "C86.1",
+   "Q5.1",
+   "R121.2",
+   "R122.2",
+   "R129.2",
+   "U18.10",
+   "U18.13",
+   "U18.14",
+   "U18.4",
+   "U19.6"
+  ],
+  "drafted": true
+ }
+]

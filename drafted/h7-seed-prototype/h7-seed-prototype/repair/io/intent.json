@@ -1,0 +1,603 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "J16",
+      "libId": "Connector_Audio:NMJ6HCD2",
+      "value": "NMJ6HCD2",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "D10",
+      "libId": "Diode:BAT43",
+      "value": "BAT43-TAP",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "D11",
+      "libId": "Diode:BAT43",
+      "value": "BAT43-TAP",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R111",
+      "libId": "Device:R",
+      "value": "3.3K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C80",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R112",
+      "libId": "Device:R",
+      "value": "22K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C81",
+      "libId": "Device:C",
+      "value": "1000pF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R113",
+      "libId": "Device:R",
+      "value": "10M",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R114",
+      "libId": "Device:R",
+      "value": "2.2M",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "U17",
+      "libId": "Amplifier_Operational:MCP6002-xP",
+      "value": "MCP6002-I/P",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C82",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R115",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C83",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R116",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R117",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R118",
+      "libId": "Device:R",
+      "value": "2.49K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R119",
+      "libId": "Device:R",
+      "value": "20K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C84",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "U18",
+      "libId": "74xx:74LS125",
+      "value": "SN74HC125N",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C85",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R120",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R121",
+      "libId": "Device:R",
+      "value": "18K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "Q5",
+      "libId": "Transistor_FET:Q_PMOS_SGD",
+      "value": "LP0701N3-G",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R122",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R123",
+      "libId": "Device:R",
+      "value": "130R",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R124",
+      "libId": "Device:R",
+      "value": "130R",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R125",
+      "libId": "Device:R",
+      "value": "130R",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R126",
+      "libId": "Device:R",
+      "value": "130R",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R127",
+      "libId": "Device:R",
+      "value": "10R",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "J17",
+      "libId": "Connector_Audio:AudioJack3",
+      "value": "SJ1-3523N",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "J18",
+      "libId": "Connector_Audio:AudioJack3",
+      "value": "SJ1-3523N",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R128",
+      "libId": "Device:R",
+      "value": "220R",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "U19",
+      "libId": "Isolator:H11L1",
+      "value": "H11L1M",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "D12",
+      "libId": "Diode:1N4148",
+      "value": "1N4148-TAP",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R129",
+      "libId": "Device:R",
+      "value": "270R",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C86",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "J19",
+      "libId": "Connector:USB_C_Receptacle_USB2.0_16P",
+      "value": "USB4085-GF-A",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R130",
+      "libId": "Device:R",
+      "value": "5.1K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R131",
+      "libId": "Device:R",
+      "value": "5.1K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R132",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C87",
+      "libId": "Device:C",
+      "value": "4700pF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "J20",
+      "libId": "Connector_Generic:Conn_02x02_Odd_Even",
+      "value": "TSW-102-07-G-D",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R133",
+      "libId": "Device:R",
+      "value": "12K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "R134",
+      "libId": "Device:R",
+      "value": "20K",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "C88",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    },
+    {
+      "ref": "J21",
+      "libId": "Connector_Generic:Conn_01x07",
+      "value": "TSW-107-07-G-S",
+      "group": "Expression, HW_REV, MIDI, USB and spares"
+    }
+  ],
+  "nets": [
+    {
+      "name": "EXPR_DETECT",
+      "kind": "signal",
+      "pins": [
+        "R116.2",
+        "R117.1"
+      ]
+    },
+    {
+      "name": "EXPR_TIP",
+      "kind": "signal",
+      "pins": [
+        "C83.1",
+        "R115.2"
+      ]
+    },
+    {
+      "name": "EXP_BUF",
+      "kind": "signal",
+      "pins": [
+        "R115.1",
+        "U17.1",
+        "U17.2"
+      ]
+    },
+    {
+      "name": "EXP_IN",
+      "kind": "signal",
+      "pins": [
+        "R114.2",
+        "U17.3"
+      ]
+    },
+    {
+      "name": "EXP_RING",
+      "kind": "signal",
+      "pins": [
+        "C80.1",
+        "J16.R",
+        "R111.2"
+      ]
+    },
+    {
+      "name": "EXP_RN",
+      "kind": "signal",
+      "pins": [
+        "J16.RN",
+        "R116.1"
+      ]
+    },
+    {
+      "name": "EXP_SPARE",
+      "kind": "signal",
+      "pins": [
+        "U17.6",
+        "U17.7"
+      ]
+    },
+    {
+      "name": "EXP_TIP_J",
+      "kind": "signal",
+      "pins": [
+        "J16.T",
+        "R112.1"
+      ]
+    },
+    {
+      "name": "EXP_TIP_RC",
+      "kind": "signal",
+      "pins": [
+        "C81.1",
+        "R112.2",
+        "R113.1",
+        "R114.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C80.2",
+        "C81.2",
+        "C82.2",
+        "C83.2",
+        "C84.2",
+        "C85.2",
+        "C86.2",
+        "C87.2",
+        "C88.2",
+        "D11.2",
+        "J16.S",
+        "J17.S",
+        "J19.A1",
+        "J19.A12",
+        "J19.B1",
+        "J19.B12",
+        "R113.2",
+        "R117.2",
+        "R119.2",
+        "R127.2",
+        "R130.2",
+        "R131.2",
+        "R132.2",
+        "R134.2",
+        "U17.4",
+        "U17.5",
+        "U18.12",
+        "U18.2",
+        "U18.5",
+        "U18.7",
+        "U18.9",
+        "U19.5"
+      ]
+    },
+    {
+      "name": "HW_REV",
+      "kind": "signal",
+      "pins": [
+        "C84.1",
+        "R118.2",
+        "R119.1"
+      ]
+    },
+    {
+      "name": "MIDI_DRAIN",
+      "kind": "signal",
+      "pins": [
+        "Q5.3",
+        "R123.1",
+        "R124.1",
+        "R125.1",
+        "R126.1"
+      ]
+    },
+    {
+      "name": "MIDI_GATE",
+      "kind": "signal",
+      "pins": [
+        "Q5.2",
+        "R122.1",
+        "U18.3"
+      ]
+    },
+    {
+      "name": "MIDI_IN_K",
+      "kind": "signal",
+      "pins": [
+        "D12.2",
+        "R128.2",
+        "U19.2"
+      ]
+    },
+    {
+      "name": "MIDI_IN_RING",
+      "kind": "signal",
+      "pins": [
+        "D12.1",
+        "J18.R",
+        "U19.1"
+      ]
+    },
+    {
+      "name": "MIDI_IN_TIP",
+      "kind": "signal",
+      "pins": [
+        "J18.T",
+        "R128.1"
+      ]
+    },
+    {
+      "name": "MIDI_OUT_RING",
+      "kind": "signal",
+      "pins": [
+        "J17.R",
+        "R123.2",
+        "R124.2",
+        "R125.2",
+        "R126.2"
+      ]
+    },
+    {
+      "name": "MIDI_OUT_TIP",
+      "kind": "signal",
+      "pins": [
+        "J17.T",
+        "R127.1"
+      ]
+    },
+    {
+      "name": "MIDI_TX_BUF",
+      "kind": "signal",
+      "pins": [
+        "R120.2",
+        "R121.1",
+        "U18.1"
+      ]
+    },
+    {
+      "name": "MIDI_UART_RX",
+      "kind": "signal",
+      "pins": [
+        "R129.1",
+        "U19.4"
+      ]
+    },
+    {
+      "name": "REF_OUT",
+      "kind": "signal",
+      "pins": [
+        "D10.1",
+        "D11.1",
+        "R111.1"
+      ]
+    },
+    {
+      "name": "USB_CC1",
+      "kind": "signal",
+      "pins": [
+        "J19.A5",
+        "R130.1"
+      ]
+    },
+    {
+      "name": "USB_CC2",
+      "kind": "signal",
+      "pins": [
+        "J19.B5",
+        "R131.1"
+      ]
+    },
+    {
+      "name": "USB_C_DM",
+      "kind": "signal",
+      "pins": [
+        "J19.A7",
+        "J19.B7",
+        "J20.2"
+      ]
+    },
+    {
+      "name": "USB_C_DP",
+      "kind": "signal",
+      "pins": [
+        "J19.A6",
+        "J19.B6",
+        "J20.4"
+      ]
+    },
+    {
+      "name": "USB_SHIELD",
+      "kind": "signal",
+      "pins": [
+        "C87.1",
+        "J19.SH",
+        "R132.1"
+      ]
+    },
+    {
+      "name": "USB_VBUS_SENSE",
+      "kind": "signal",
+      "pins": [
+        "C88.1",
+        "R133.2",
+        "R134.1"
+      ]
+    },
+    {
+      "name": "VBUS",
+      "kind": "signal",
+      "pins": [
+        "J19.A4",
+        "J19.A9",
+        "J19.B4",
+        "J19.B9",
+        "R133.1"
+      ]
+    },
+    {
+      "name": "VREF_A",
+      "kind": "signal",
+      "pins": [
+        "C82.1",
+        "D10.2",
+        "R118.1",
+        "U17.8"
+      ]
+    },
+    {
+      "name": "V_MIDI",
+      "kind": "signal",
+      "pins": [
+        "C85.1",
+        "C86.1",
+        "Q5.1",
+        "R121.2",
+        "R122.2",
+        "R129.2",
+        "U18.10",
+        "U18.13",
+        "U18.14",
+        "U18.4",
+        "U19.6"
+      ]
+    }
+  ],
+  "noConnect": [
+    "J16.SN",
+    "J16.TN",
+    "J18.S",
+    "J19.A8",
+    "J19.B8",
+    "U18.11",
+    "U18.6",
+    "U18.8",
+    "U19.3"
+  ],
+  "hints": {
+    "groupOrder": [
+      "Expression, HW_REV, MIDI, USB and spares"
+    ]
+  }
+}

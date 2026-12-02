@@ -1344,7 +1344,7 @@
 				(embedded_fonts no)
 			)
 	)
-	(rectangle (start 17.78 17.78) (end 259.08 189.23)
+	(rectangle (start 17.78 17.78) (end 259.08 170.18)
 		(stroke (width 0.3) (type dash) (color 20 130 60 1))
 		(fill (type color) (color 20 130 60 0.08))
 		(uuid "2f9ec285-9dd6-599c-9e4c-85bd91a21856")
