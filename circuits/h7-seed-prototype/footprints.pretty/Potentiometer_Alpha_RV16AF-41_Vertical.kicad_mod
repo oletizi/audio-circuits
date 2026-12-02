@@ -1,0 +1,148 @@
+(footprint "Potentiometer_Alpha_RV16AF-41_Vertical"
+	(version 20260206)
+	(generator "h7_seed_prototype")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Potentiometer, Alpha (Taiwan) RV16AF-41, 16 mm single unit, vertical terminals, metal bushing. Drawn from Taiwan Alpha Electronic Co. '16mm Rotary Type, Metal Shaft Series' catalog (no document number or revision printed; PDF created 2019-07-24), page 3, row RV16AF-41, PCB MOUNTING HOLE DETAIL: 3 x 1.2 +0.2/-0 holes at 5 pitch, 16 from the shaft axis; 7.5 +0.2/-0 hole on the shaft axis; 3 +0.2/-0 hole 7.8 from the axis; body 17 dia from the front view. Pin numbers 1-2-3 left to right as the CIRCUIT diagram beside the detail draws them; the detail itself numbers no hole. Pad copper is 0.5 mm ring (not given on the drawing). https://static.rapidonline.com/pdf/571098_v1.pdf")
+	(tags "potentiometer alpha RV16AF 16mm vertical")
+	(property "Reference" "REF**"
+		(at 5 2.6 0)
+		(layer "F.SilkS")
+		(uuid "50bb6815-8675-4b6c-ad33-62b1781e9af2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Potentiometer_Alpha_RV16AF-41_Vertical"
+		(at 5 -26 0)
+		(layer "F.Fab")
+		(uuid "64d50337-665e-4ae7-8923-adf7ebec77e5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://static.rapidonline.com/pdf/571098_v1.pdf"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4a0b3230-8691-49b3-b959-53b6d555069b")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "84c9ef6c-5a46-4945-bbc4-1e93a7441cb5")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -4.8 -25)
+		(end 14 -25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "28dab252-e01d-48ca-9121-c24bc0125e84")
+	)
+	(fp_line
+		(start 14 -25)
+		(end 14 1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "38da04ef-0159-47ae-8de6-f20db3656c4f")
+	)
+	(fp_line
+		(start 14 1.6)
+		(end -4.8 1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7173c680-3604-4404-a621-4a651914777c")
+	)
+	(fp_line
+		(start -4.8 1.6)
+		(end -4.8 -25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7f99c5c8-df27-4fea-b7d9-7705c2a4a346")
+	)
+	(fp_circle
+		(center 5 -16)
+		(end 13.5 -16)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "f84a2c25-9771-48f8-8e75-1b4e90646577")
+	)
+	(pad "" np_thru_hole circle
+		(at 5 -16)
+		(size 7.5 7.5)
+		(drill 7.5)
+		(layers "*.Cu" "*.Mask")
+		(uuid "d4055192-d14a-48a8-b944-37cd63d9e6bd")
+	)
+	(pad "" np_thru_hole circle
+		(at -2.8 -16)
+		(size 3 3)
+		(drill 3)
+		(layers "*.Cu" "*.Mask")
+		(uuid "2008f1ba-30ec-497a-8b6d-ddcd1dfeac04")
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2.2 2.2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a9404330-c15c-4186-93e2-0224b5392da4")
+	)
+	(pad "2" thru_hole circle
+		(at 5 0)
+		(size 2.2 2.2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "bbe01704-7d46-4e3b-b37f-b62579b791c1")
+	)
+	(pad "3" thru_hole circle
+		(at 10 0)
+		(size 2.2 2.2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "adf2daf4-1d3f-443e-9e1a-a463afb768a5")
+	)
+	(embedded_fonts no)
+)

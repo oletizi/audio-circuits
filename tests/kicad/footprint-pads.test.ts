@@ -1,11 +1,20 @@
 import { describe, expect, test } from "bun:test"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
-import { footprintPadKinds, isThroughHole } from "../../lib/kicad/footprint-pads.ts"
+import { footprintFilePath, footprintPadKinds, isThroughHole } from "../../lib/kicad/footprint-pads.ts"
+import {
+  H7_SEED_PROTOTYPE_LIBRARY,
+  PROJECT_FOOTPRINT_LIBRARIES,
+} from "../../circuits/h7-seed-prototype/footprint-library.ts"
 
 // Negative-control ids are joined in code so the footprint-name sweep (footprint-sweep.ts) does not read them as claims of a real footprint.
 const dir = defaultFootprintDir(defaultKicadCli())
 const AXIAL = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 const TSSOP = "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm"
+const POT = "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical"
+const DC_JACK = "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal"
 
 describe("footprintPadKinds", () => {
   test("an axial resistor is two through-hole pads", () => {
@@ -24,5 +33,51 @@ describe("footprintPadKinds", () => {
   })
   test("an id without a library separator throws", () => {
     expect(() => footprintPadKinds("nolibrary", dir)).toThrow(/Library:Name/)
+  })
+})
+
+describe("footprintPadKinds with a project library", () => {
+  test("the project library is the h7 Seed prototype's footprints.pretty", () => {
+    expect(PROJECT_FOOTPRINT_LIBRARIES).toEqual({ h7_seed_prototype: H7_SEED_PROTOTYPE_LIBRARY })
+    expect(H7_SEED_PROTOTYPE_LIBRARY.endsWith(path.join("circuits", "h7-seed-prototype", "footprints.pretty"))).toBe(true)
+  })
+  test("the RV16AF-41: three pins and two mounting holes, all through-hole", () => {
+    // Taiwan Alpha 16mm Metal Shaft Series p. 3, RV16AF-41 PCB MOUNTING HOLE DETAIL: 3 x 1.2 pins, 7.5 and 3 holes.
+    expect(footprintPadKinds(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 5, smd: 0 })
+    expect(isThroughHole(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
+  })
+  test("the PJ-057AH: three slotted terminals and one locating peg, all through-hole", () => {
+    // Same Sky PJ-057AH (09/12/2024) p. 2, Recommended PCB Layout: 3-(3.0 x 0.8) slots, one 2.10 peg hole.
+    expect(footprintPadKinds(DC_JACK, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 4, smd: 0 })
+    expect(isThroughHole(DC_JACK, dir, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
+  })
+  test("a project footprint resolves to its file in the project library, not the installed root", () => {
+    expect(footprintFilePath(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toBe(
+      path.join(H7_SEED_PROTOTYPE_LIBRARY, "Potentiometer_Alpha_RV16AF-41_Vertical.kicad_mod"),
+    )
+  })
+  test("without the project map, a project fpid is an unknown library", () => {
+    expect(() => footprintPadKinds(POT, dir)).toThrow(/h7_seed_prototype/)
+  })
+  test("an unknown project footprint throws naming it", () => {
+    const missing = ["h7_seed_prototype", "No_Such_Project_Footprint"].join(":")
+    expect(() => footprintPadKinds(missing, dir, PROJECT_FOOTPRINT_LIBRARIES)).toThrow(/No_Such_Project_Footprint/)
+  })
+  test("a project library whose directory is absent throws naming it", () => {
+    const absent = path.join(os.tmpdir(), "no-such-project-footprints-4b.pretty")
+    const fpid = ["Absent_Project_Lib", "X"].join(":")
+    expect(() => footprintPadKinds(fpid, dir, { Absent_Project_Lib: absent })).toThrow(/Absent_Project_Lib/)
+  })
+  test("a nickname present in both the installed root and the project map throws", () => {
+    // Package_DIP is installed; naming a project library by it would make the fpid resolve from two places.
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "shadow-"))
+    const shadow = path.join(tmp, "Package_DIP.pretty")
+    fs.mkdirSync(shadow)
+    try {
+      const fpid = ["Package_DIP", "DIP-8_W7.62mm"].join(":")
+      expect(() => footprintPadKinds(fpid, dir, { Package_DIP: shadow })).toThrow(/both/)
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true })
+    }
   })
 })

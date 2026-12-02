@@ -7,6 +7,9 @@
  * its `ruling` names, with the data sheet (number, revision, page, URL), the footprint as found on
  * disk and one orderable source. Footprints were checked on disk under the installed KiCad library,
  * and tests/circuits/h7-seed-prototype-parts.test.ts reads each file and asserts it is through-hole.
+ * Two kept parts KiCad does not ship a footprint for (the RV16AF-41 pot and the PJ-057AH DC jack) use
+ * the project library `h7_seed_prototype` (`./footprint-library.ts`, plan Task 4b), each drawn from its
+ * manufacturer's drawing; pass `PROJECT_FOOTPRINT_LIBRARIES` when reading their pads.
  *
  * Symbols are not set on the new parts: a symbol is checked pin for pin against its data sheet
  * (CR-PEDAL-PIN-MATCH's discipline), which is the block's work when it draws the part. Parts kept
@@ -16,7 +19,7 @@
  */
 import type { ComponentKind, PartSpec } from "../../lib/model/index.ts"
 import { MODULE_SOCKET, USB_C_RECEPTACLE } from "../h7-platform/parts.ts"
-import { NMJ6HCD2, TC_6610, WP7113ID } from "../h7-platform/pedal-parts.ts"
+import { NMJ6HCD2, RV16AF_41, TC_6610, WP7113ID } from "../h7-platform/pedal-parts.ts"
 
 export { CODEC_PATH_BLOCK_FOOTPRINTS, CODEC_PATH_FOOTPRINTS, CODEC_PATH_PACKAGES } from "./codec-footprints.ts"
 
@@ -96,6 +99,16 @@ export const LED_KEPT: PartSpec = { ...WP7113ID, footprint: "LED_THT:LED_D5.0mm"
 export const AUDIO_JACK_KEPT: PartSpec = { ...NMJ6HCD2, footprint: "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal" }
 /** TC-6610-17-100G: HCTL drawing rev A, PCB layout 6.5 x 4.5 mm, 4 x 1.0 mm holes; through-hole. */
 export const BUTTON_KEPT: PartSpec = { ...TC_6610, footprint: "Button_Switch_THT:SW_PUSH_6mm" }
+/**
+ * RV16AF-41 B10K, the control-position pot, kept. Project footprint from Taiwan Alpha's 16mm Metal Shaft
+ * Series catalog p. 3, RV16AF-41 PCB MOUNTING HOLE DETAIL (3 x 1.2 at 5 pitch, 16 from the axis). CR-SEED-POT.
+ */
+export const CONTROL_POT: PartSpec = { ...RV16AF_41, footprint: "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical" }
+/**
+ * PJ-057AH, the DC jack, kept. Project footprint from Same Sky's PJ-057AH data sheet (09/12/2024, rev 1.06)
+ * p. 2, Recommended PCB Layout: pads 1 centre pin, 2 sleeve, 3 switch, as its SCHEMATIC numbers them. CR-SEED-DC-JACK.
+ */
+export const DC_JACK: PartSpec = { mpn: "PJ-057AH", footprint: "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal" }
 
 /** Footprints for passive families whose part number follows the value, chosen by the block that sets it. */
 export const THT_PASSIVE_FOOTPRINTS = {
@@ -131,6 +144,8 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   LED_KEPT: { part: LED_KEPT, kind: "diode", replaces: "WP7113ID, kept", ruling: "CR-SEED-KEPT" },
   AUDIO_JACK_KEPT: { part: AUDIO_JACK_KEPT, kind: "switch", replaces: "NMJ6HCD2, kept", ruling: "CR-SEED-KEPT" },
   BUTTON_KEPT: { part: BUTTON_KEPT, kind: "switch", replaces: "TC-6610-17-100G, kept", ruling: "CR-SEED-KEPT" },
+  CONTROL_POT: { part: CONTROL_POT, kind: "potentiometer", replaces: "RV16AF-41 B10K (RV_POSn), kept", ruling: "CR-SEED-POT" },
+  DC_JACK: { part: DC_JACK, kind: "connector", replaces: "PJ-057AH (J_DC), kept", ruling: "CR-SEED-DC-JACK" },
 }
 
 /** A part whose choice or footprint this task could not close from fetchable evidence. */
@@ -142,18 +157,6 @@ export interface OpenPartChoice {
 }
 
 export const OPEN_PART_CHOICES: ReadonlyArray<OpenPartChoice> = [
-  {
-    key: "CONTROL_POT",
-    replaces: "RV16AF-41 B10K (RV_POSn), kept",
-    why: "no installed KiCad footprint for the Alpha RV16AF-41, and no Alpha drawing was read here; a footprint drawn from its data sheet is needed",
-    ruling: "CR-SEED-OPEN-POT",
-  },
-  {
-    key: "DC_JACK",
-    replaces: "PJ-057AH (J_DC), kept",
-    why: "the PJ-057AH is through-hole but has no installed KiCad footprint; a footprint drawn from Same Sky's p. 2 drawing is needed",
-    ruling: "CR-SEED-OPEN-DC-JACK",
-  },
   {
     key: "JACK_ESD",
     replaces: "PESD12VL1BA,115 (jack ESD on the audio tips and the expression tip and ring)",

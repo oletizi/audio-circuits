@@ -13,6 +13,7 @@ import { codecBlock } from "../../circuits/h7-platform/pedal/codec.ts"
 import { codecSupBlock } from "../../circuits/h7-platform/pedal/codec-sup.ts"
 import { saiIsoBlock } from "../../circuits/h7-platform/pedal/sai-iso.ts"
 import { withFootprints } from "../../circuits/h7-seed-prototype/footprints.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import {
   CODEC_PATH_BLOCK_FOOTPRINTS,
   CODEC_PATH_FOOTPRINTS,
@@ -45,7 +46,7 @@ describe("through-hole parts", () => {
       expect(entry.part.mpn ?? "").not.toBe("")
       const fp = entry.part.footprint
       if (fp === undefined) throw new Error(`${key} has no footprint`)
-      expect(isThroughHole(fp, DIR)).toBe(true)
+      expect(isThroughHole(fp, DIR, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
     })
     test(`${key} names the part it replaces and a ruling recorded in decisions.md`, () => {
       expect(entry.replaces).not.toBe("")
@@ -58,6 +59,22 @@ describe("through-hole parts", () => {
       expect(isThroughHole(fp, DIR)).toBe(true)
     })
   }
+})
+
+describe("parts on the project footprint library (Task 4b)", () => {
+  test("the RV16AF-41 and the PJ-057AH are chosen, on h7_seed_prototype footprints, and no longer open", () => {
+    expect(THT_PARTS["CONTROL_POT"]?.part.footprint).toBe(["h7_seed_prototype", "Potentiometer_Alpha_RV16AF-41_Vertical"].join(":"))
+    expect(THT_PARTS["CONTROL_POT"]?.part.mpn).toBe("RV16AF-41 B10K")
+    expect(THT_PARTS["CONTROL_POT"]?.ruling).toBe("CR-SEED-POT")
+    expect(THT_PARTS["DC_JACK"]?.part.footprint).toBe(["h7_seed_prototype", "BarrelJack_CUI_PJ-057AH_Horizontal"].join(":"))
+    expect(THT_PARTS["DC_JACK"]?.part.mpn).toBe("PJ-057AH")
+    expect(THT_PARTS["DC_JACK"]?.ruling).toBe("CR-SEED-DC-JACK")
+    const openKeys = OPEN_PART_CHOICES.map((o) => o.key)
+    expect(openKeys).not.toContain("CONTROL_POT")
+    expect(openKeys).not.toContain("DC_JACK")
+    expect(DECISIONS).not.toContain("### CR-SEED-OPEN-POT")
+    expect(DECISIONS).not.toContain("### CR-SEED-OPEN-DC-JACK")
+  })
 })
 
 describe("choices left open", () => {

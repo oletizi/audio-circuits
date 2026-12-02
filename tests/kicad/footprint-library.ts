@@ -24,6 +24,8 @@ import path from "node:path"
 import { defaultFootprintDir } from "../../lib/kicad/install.ts"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import type { PadPosition } from "../../lib/kicad/pin-pattern-model.ts"
+import type { ProjectFootprintLibraries } from "../../lib/kicad/footprint-pads.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 
 /**
  * Overridable the way `KICAD_CLI` is, and DERIVED from the same resolved
@@ -151,8 +153,9 @@ export function installedFootprintLibraries(
 export type FootprintResolution = "resolved" | "no-such-library" | "no-such-footprint"
 
 /**
- * Whether `name` resolves in the installed libraries, and if not, which half of
- * it is missing.
+ * Whether `name` resolves in the installed libraries or a project library
+ * (`PROJECT_FOOTPRINT_LIBRARIES` by default), and if not, which half of it is
+ * missing.
  *
  * The two causes are reported SEPARATELY rather than collapsed into a boolean,
  * because they have different remedies: a missing library is usually a wholly
@@ -160,10 +163,35 @@ export type FootprintResolution = "resolved" | "no-such-library" | "no-such-foot
  * misspelling or a name from a different KiCad version. A refusal that says
  * which one saves the reader the lookup.
  */
-export function resolveFootprintOnDisk(name: string): FootprintResolution {
+export function resolveFootprintOnDisk(
+  name: string,
+  projectLibraries: ProjectFootprintLibraries = PROJECT_FOOTPRINT_LIBRARIES,
+): FootprintResolution {
   const file = footprintFile(name)
-  const library = name.split(":")[0] ?? ""
-  if (!installedFootprintLibraries().has(library)) return "no-such-library"
+  const [library = "", footprint = ""] = name.split(":")
+  const installed = installedFootprintLibraries().has(library)
+  const projectDir = projectLibraries[library]
+  // A PROJECT LIBRARY RESOLVES ONLY FROM ITS OWN DIRECTORY, and a nickname that is
+  // also installed refuses, as lib/kicad/footprint-pads.ts does: an fpid resolves
+  // from exactly one place, never by whichever was looked at first.
+  if (projectDir !== undefined) {
+    if (installed) {
+      throw new Error(
+        `footprint library "${library}" is both installed under ${FOOTPRINT_LIBRARY_ROOT} and a ` +
+          `project library (${projectDir}); rename the project library, since a name must resolve ` +
+          "from exactly one place.",
+      )
+    }
+    if (!fs.existsSync(projectDir)) {
+      throw new Error(
+        `the project footprint library "${library}" is mapped to ${projectDir}, which is not there. ` +
+          "This does not skip: an absent project library would report every name in it as missing " +
+          "for the wrong reason; fix the map in the circuit's footprint-library.ts.",
+      )
+    }
+    return fs.existsSync(path.join(projectDir, `${footprint}.kicad_mod`)) ? "resolved" : "no-such-footprint"
+  }
+  if (!installed) return "no-such-library"
   return fs.existsSync(file) ? "resolved" : "no-such-footprint"
 }
 

@@ -390,31 +390,83 @@ Controller ruling (the owner may override), under controller ruling B for this t
   data sheet's own outline pages are DGN0008D, and the vias are plated holes that would make the
   footprint read as partly through-hole.
 
+### CR-SEED-POT
+
+Controller ruling (the owner may override). Plan Task 4b; this entry was CR-SEED-OPEN-POT, open
+in Task 4 for want of a footprint.
+
+- **Part:** Alpha (Taiwan) **RV16AF-41 B10K**, kept (`docs/h7-platform/parts.md:131`, the full
+  design's control-position pot fit; `CONTROL_POT` spreads `circuits/h7-platform/pedal-parts.ts`'s
+  `RV16AF_41`, symbol `Device:R_Potentiometer`).
+- **Drawing:** Taiwan Alpha Electronic Co., Ltd., *16mm Rotary Type, Metal Shaft Series*, page 3,
+  row RV16AF-41, PCB MOUNTING HOLE DETAIL, with the front view beside it. Fetched from
+  https://static.rapidonline.com/pdf/571098_v1.pdf (Rapid Electronics' copy for their 571098,
+  RV16AF-41-17K-B; the same document lists the whole RV16AF series). **The document prints no
+  document number and no revision**; its PDF metadata gives creation 2019-07-24. That is what there
+  is to cite, and it is said here rather than supplied.
+- **Footprint:** `h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical`
+  (`circuits/h7-seed-prototype/footprints.pretty/`). Figures, each from the PCB MOUNTING HOLE
+  DETAIL unless said:
+  - three pin holes **Ø1.2 +0.2/−0** ("3-Ø1.2"), drilled 1.2, at **5** pitch ("5", "5");
+  - the pin row **16** from the shaft axis ("16");
+  - a **Ø7.5 +0.2/−0** hole on the shaft axis and a **Ø3 +0.2/−0** hole **7.8** from the axis on
+    the same line, away from the pins, both `np_thru_hole`;
+  - the body **Ø17** (front view), the Fab outline, centred on the axis;
+  - pad numbers **1, 2, 3 left to right**, as the CIRCUIT diagram beside the detail draws them.
+    **The detail itself numbers no hole**, so that order is read from the diagram, not from a label
+    on a hole; the block that wires the pot (ccw 1, wiper 2, cw 3,
+    `POTENTIOMETER_PIN_NUMBERS`) and Plan 2 should check it against a fitted part.
+  - Not on the drawing, so chosen and said: a 0.5 mm copper ring (2.2 mm pads), pad 1 square,
+    origin on pad 1, courtyard 0.5 mm outside the body circle, the holes and the pads.
+- **For the layout, recorded and not ruled here.** The Ø7.5 hole sits on the shaft axis, where the
+  full design's both-fits scheme centres the TC-6610 button land (spec Decisions, "Both footprints
+  (pot and button) at every control position"; `mechanical-and-controls.md` §4.2). A Ø7.5 hole
+  reaches 3.75 (3.85 at +0.2) from the axis; `Button_Switch_THT:SW_PUSH_6mm`'s pads centred there
+  sit 3.95 from it with 2 mm copper, so **the hole cuts the button's pads**. The side view also puts
+  the board behind the body (leads run back 10.7 + 5 from the mounting face; the full design reads
+  the same, `mechanical-and-controls.md:50`, :251), where the Ø7.5 and Ø3 holes match the bushing
+  and the anti-rotation tab, which seat on the panel. The footprint carries both holes because the
+  drawing's PCB detail draws them; whether a board under the body needs them, or the button
+  footprint is the one to keep at the centre, is Plan 2's or the owner's to rule.
+
+### CR-SEED-DC-JACK
+
+Controller ruling (the owner may override). Plan Task 4b; this entry was CR-SEED-OPEN-DC-JACK, open
+in Task 4 for want of a footprint.
+
+- **Part:** Same Sky (formerly CUI Devices) **PJ-057AH**, kept, because the full design's
+  mechanical figures and its enclosure hole are built on it (`mechanical-and-controls.md:165`;
+  `layout-carry-forward.md:73`, which also requires a plastic-bodied jack, sleeve +V). The
+  installed PJ-063AH, which Same Sky describes as "shielded" (its data sheet, dated 09/30/2025,
+  p. 1), was not substituted.
+- **Data sheet:** Same Sky PJ-057AH, date 09/12/2024, revision 1.06 (p. 3 revision history:
+  "CUI Devices rebranded to Same Sky", 09/12/2024), https://www.cuidevices.com/product/resource/pj-057ah.pdf.
+  p. 1: 2.0 mm centre pin, 24 Vdc, 5.0 A, right angle, through hole. p. 2: mechanical drawing,
+  Recommended PCB Layout (Top View), SCHEMATIC.
+- **Footprint:** `h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal`
+  (`circuits/h7-seed-prototype/footprints.pretty/`). Figures, from p. 2's Recommended PCB Layout
+  unless said, measured from the jack's front face along the peg axis:
+  - locating peg hole **Ø2.10 +0.10/−0.00** at **3.00**, `np_thru_hole`, drilled 2.10 (the
+    housing's peg is Ø1.80 ± 0.10, side view);
+  - pin **2** at **7.50** and pin **1** at **13.75**, on the peg axis; pin **3** at **10.75** and
+    **4.80** off that axis;
+  - three slots **3.0 × 0.8** ("3-(3.0x0.8)"); pins 1 and 2 drawn long across the axis, pin 3 long
+    along it, so the drills are oval 0.8 × 3.0 and 3.0 × 0.8. The terminals are 2.40 wide
+    (front and side views) and 0.30-0.40 thick (p. 2 material table), inside the slots;
+  - the body **14.3** deep (side view, "14.3±0.30") and **9.00** wide (front view, centred on the
+    pin axis), the Fab outline;
+  - pad numbers from p. 2's SCHEMATIC: **1 centre pin, 2 sleeve, 3 the switched contact**, which
+    are `Connector:Barrel_Jack_Switch`'s pin numbers (1 centre, 2 sleeve, 3 switch, read on disk)
+    and agree with `Connector:Barrel_Jack`'s 1 and 2, the full design's `DC_JACK` symbol. Pad 3 is
+    unconnected where the block uses the two-pin symbol.
+  - Not on the drawing, so chosen and said: a 0.5 mm copper ring around each slot (pads
+    1.8 × 4.0), pad 1 rectangular, origin on pad 1, courtyard 0.5 mm outside the body and pads.
+- **Orderable:** Mouser 490-PJ-057AH, 4,632 in stock, 1.10 USD (Task 4, 2026-12-01).
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in
 `OPEN_PART_CHOICES` in `circuits/h7-seed-prototype/parts.ts`.
-
-### CR-SEED-OPEN-POT
-
-Controller ruling (the owner may override): **the RV16AF-41 B10K is kept** (a through-hole 16 mm
-pot, the full design's control-position pot, `parts.md` section 5), **and its footprint is open.**
-No installed KiCad footprint is an Alpha RV16AF (the installed Alpha pots are the RD901F and
-RD902F), and this task read no Alpha drawing. A footprint drawn from the RV16AF-41's own data sheet
-is needed before the layout; `mechanical-and-controls.md` lines 290 and 298 record its pin row
-16 mm from the shaft.
-
-### CR-SEED-OPEN-DC-JACK
-
-Controller ruling (the owner may override): **the PJ-057AH is kept** (Same Sky, through-hole,
-2.0 mm centre pin; data sheet dated 09/12/2024, https://www.cuidevices.com/product/resource/pj-057ah.pdf,
-p. 1), because the full design's mechanical figures and its enclosure hole are built on it
-(`mechanical-and-controls.md:165`; `layout-carry-forward.md:73`, which also requires a
-plastic-bodied jack, sleeve +V). **Its footprint is open:** no installed KiCad footprint is a
-PJ-057AH. The installed PJ-063AH is described by Same Sky as "shielded" (its data sheet, dated
-09/30/2025, p. 1), which the isolated-jack requirement argues against, so it was not substituted.
-A footprint drawn from the PJ-057AH's p. 2 drawing is needed. Orderable: Mouser 490-PJ-057AH,
-4,632 in stock, 1.10 USD.
 
 ### CR-SEED-OPEN-ESD
 

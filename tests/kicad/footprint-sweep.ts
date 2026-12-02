@@ -21,7 +21,10 @@
  *    BOTH footprint names this repository has shipped that nobody can look up
  *    were a real library plus a name that library does not hold, which is
  *    exactly what this arm catches and what a declaration-shaped sweep misses
- *    when the name is passed inline.
+ *    when the name is passed inline. A PROJECT library's nickname
+ *    (`PROJECT_FOOTPRINT_LIBRARIES`, `circuits/h7-seed-prototype/footprint-library.ts`)
+ *    counts as a library here too, so a mistyped project name is caught the same
+ *    way; `resolveFootprintOnDisk` then resolves it from the project directory only.
  *
  * **WHAT IT DOES NOT COVER, SAID PLAINLY.** Markdown under `docs/` is not swept:
  * it discusses footprint names, including deliberately fictional ones held up as
@@ -35,6 +38,7 @@ import path from "node:path"
 import { splitLibId } from "../../lib/kicad/symbol-library.ts"
 import { VENDORED_CHECKOUT_NAMES } from "../../lib/not-source.ts"
 import { installedFootprintLibraries, resolveFootprintOnDisk } from "./footprint-library.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import { installedSymbolNames, symbolLibraryFile } from "./symbol-library-disk.ts"
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..", "..")
@@ -243,7 +247,8 @@ export function sweptFootprints(): ReadonlyMap<string, readonly string[]> {
       const library = match[1]
       const name = match[0].slice(1, -1)
       if (library === undefined) continue
-      if (!libraries.has(library) && !name.startsWith(SYNTHETIC_PREFIX)) continue
+      const project = Object.hasOwn(PROJECT_FOOTPRINT_LIBRARIES, library)
+      if (!libraries.has(library) && !project && !name.startsWith(SYNTHETIC_PREFIX)) continue
       record(found, name, file)
     }
   }
