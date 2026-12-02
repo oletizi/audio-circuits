@@ -1454,3 +1454,11 @@ USBLC6 part is in `ioBlock()`. The open item applies to all of them.
 - **Ruling:** the codec page keeps the population note the h7 pedal's codec page carries (class 1 of CR-PEDAL-POPULATION, `docs/h7-platform/decisions.md` line 2080, listing the five not-fitted codec parts and CODEC-10's sheet note). The codec blocks are the pedal's, included unchanged (`circuits/h7-seed-prototype/blocks/codec-path.ts`), so the five parts are not modelled on this board either, and EXP_I2C_SCL and EXP_I2C_SDA are contract pins 12 and 13 here too: the note is true of this board's model. Its mention of v1's `R_RST_PD` is the pedal's history, carried with the note.
 - **Binding:** `PAGE_NOTES.codec` in `circuits/h7-seed-prototype/board.ts` is built from the pedal's `NOT_FITTED_PARTS` and `CODEC10_SHEET_NOTE`, and `tests/circuits/h7-seed-prototype-page-notes.test.ts` holds the committed codec sheet to it.
 - **If the owner overrides:** dropping the note is a one-page redraft of the codec page (its sha256 and replay record change), plus removing the `codec` entry from `PAGE_NOTES`.
+
+### CR-SEED-BENCH-9V
+
+**With a Seed fitted, the first bench runs are on a 9 V adapter; 12 V only after the Seed's VIN current is measured.**
+- **Label:** Controller ruling (the owner may override).
+- **Ruling:** this board follows the full design's R-50 (`docs/h7-platform/decisions.md` line 1211; EC-SEED-BENCH in `docs/h7-platform/power.md`): a Seed's switch-on cannot be bounded from published data, so the Seed is first powered from 9 V, and the adapter moves to 12 V (recommended for full output, CR-SEED-VA-PROTO) only after bring-up has measured the Seed's VIN current through switch-on (`docs/h7-seed-prototype/bring-up.md` sections 1 and 7.1). R-50's stated cause is the full design's module switch Q_MSW, which this board does not have; the ruling carries the measurement order rather than that cause, because the measurement it asks for is cheap and the Seed's switch-on is unbounded here too.
+- **Cost if wrong:** one extra adapter swap at bring-up; the first output-level checks on 9 V read about 1 dB short of full swing.
+- **If the owner overrides:** bring-up.md sections 1 and 7.1 start on 12 V directly.
