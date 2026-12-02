@@ -1,0 +1,63 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "supply.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "1c0e9e5e-0fd7-5d22-8da5-58ba30c127dd"
+  },
+  {
+   "op": "add_net_label",
+   "name": "5V_A",
+   "at": [
+    5500,
+    2900
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "50c73968-57b6-5630-ae0a-d61abe1076a5"
+  },
+  {
+   "op": "add_net_label",
+   "name": "5V_A_CODEC",
+   "at": [
+    5500,
+    3500
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "6897841a-b540-5df7-aef7-39598262d27e"
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1300,
+    4500
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "038292e5-6f92-5d27-a957-f1a4723c1a4f"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_9V",
+   "at": [
+    1300,
+    2400
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  }
+ ]
+}
