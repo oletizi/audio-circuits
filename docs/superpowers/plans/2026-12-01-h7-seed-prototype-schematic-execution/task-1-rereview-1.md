@@ -1,0 +1,8 @@
+Verdict: ADDRESSED.
+
+- Ran tests/kicad/footprint-names.test.ts and footprint-pads.test.ts: 13 pass, 0 fail.
+- Diff touches only tests/kicad/footprint-pads.test.ts. Both negative controls still mean what the brief says: ["No_Such_Lib","X"].join(":") is an unknown library; ["Package_SO","No_Such_Footprint"].join(":") is a known library with an unknown footprint. The toThrow regexes are unchanged, so the assertions are as strong as before.
+- Sweep purpose intact: footprint-sweep.ts and footprint-names.test.ts are untouched. The sweep still catches any ordinary literal <InstalledLibrary>:<Name> anywhere in the repo, so a mistyped real name written as a normal literal still fails. The only names it no longer sees are ones deliberately built by join in this one file. That blind spot is inherent to any in-code construction and is limited to two intentional-bad names.
+- Declining the SYNTHETIC: exemption was right. That prefix replaces the library half of a fixture name, is enforced by a separate test (name half must exist in no installed library, floor of 5), and exists for fictional fixture footprints. Using it here would have turned the "known library, unknown footprint" control into "unknown library", destroying that control. The CONSTRUCTED_FOR_A_REFUSAL map is also wrong: it is for names that drive a refusal in import-string logic and need a registered reason, and adding the sweep-visible name there would widen an exemption list.
+- No new Critical or Important breakage.
+- Minor: the join idiom is a different mechanism from the sweep's own two sanctioned exemptions, so a future agent may not find it by searching. The one-line comment in the test points to footprint-sweep.ts, which is enough. Commit a8815822 also notes the idiom in its message.
