@@ -31,6 +31,10 @@ apply() {
 }
 (cd "$root" && bun "$pages/ports.ts" "$drafted" "$b") > "$d/ports.json" || fail "ports.ts"
 python3 "$pages/net_strokes.py" "$work/$b.kicad_sch" > "$d/net_strokes.json" || fail "net_strokes.py"
+if [ -f "$d/00-units.txt" ]; then
+  # shellcheck disable=SC2046
+  python3 "$here/unit_transform.py" "$work/$b.kicad_sch" $(cat "$d/00-units.txt") || fail "unit_transform.py"
+fi
 python3 "$pages/place.py" "$d" "$work/$b.kicad_sch" > "$d/01-place.json" || fail "place.py"
 apply 01-place.json
 python3 "$pages/pins.py" "$work/$b.kicad_sch" > "$d/pins.json" || fail "pins.py"
