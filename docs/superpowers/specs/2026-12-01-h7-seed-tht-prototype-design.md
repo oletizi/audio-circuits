@@ -1,9 +1,9 @@
 Through-hole Daisy Seed pedal prototype
 =======================================
 
-**Status** DRAFT, written 2026-12-01 from the owner's answers in conversation;
-builder check done and the owner's questions answered; awaiting the owner's
-approval. **Next** the owner's approval, then an implementation plan.
+**Status** APPROVED by the owner, 2026-12-01. Asked *"Does the design capture
+what you want?"* with the controller's six calls listed, the owner: *"yes.
+proceed"*. **Next** an implementation plan.
 
 ## Intent
 
