@@ -221,9 +221,33 @@ panel USB would let firmware load with the board in its box. That holds only
 for the owner's own bootloader: the full design's update path over pins 36/37
 is *"Our bootloader over the pedal's USB-C"*, while a Seed out of the box loads
 through *"The Seed's own micro-USB (Daisy DFU or ST ROM DFU)"*
-(`firmware-facing-requirements.md` line 31). The Seed's micro-USB stays the
-first-load path. Whether a plug reaches it with the board in the box is for the
-layout to show.
+(`firmware-facing-requirements.md` line 31).
+
+**How the owner will load firmware, and what the Seed's own USB is for.** The
+owner, 2026-12-01: *"I will likely flash the daisy seed with an stlink debugger,
+but it's good to have the option to connect to the seed's onboard usb c port,
+especially for sending and receiving midi and audio under certain
+circumstances"*. So, as requirements on the board and its layout:
+
+- **An ST-Link reaches the Seed's debug connection** with the Seed seated in
+  its sockets on the board: nothing on the board covers it or blocks its
+  cable. That is the expected first-load path.
+- **A cable reaches the Seed's own USB port** with the Seed seated, on the
+  bench, so the port can carry USB MIDI and audio (with the owner's firmware) as
+  well as Daisy or ROM DFU. Nothing on the board covers the port or blocks the
+  plug.
+- **In the box**, whether either cable still reaches is for the layout to show,
+  with a render; if one does not, the remedy (a panel opening, a short
+  extension to a panel socket, or bench-only use) goes to the owner with a
+  drawing.
+- **The connector type is read off the owner's Seed.** This repository's
+  documents describe the original Seed's port as micro-USB
+  (`firmware-facing-requirements.md` line 31) and the owner calls theirs USB-C;
+  the layout uses the fitted Seed's measured connector and debug-connection
+  positions, never a remembered drawing.
+- The Seed's own port and the panel USB-C are two separate USB ports. The panel
+  one (pins 36/37) can also carry USB MIDI and audio once the owner's firmware
+  runs and the USB data links are fitted; both stay available.
 
 **Omitting the USB switch** costs the protection R-14 bought, and it bought it
 against **two** states, not one (review issue 36, finding 2; this paragraph
@@ -235,9 +259,9 @@ first named only the first):
   output idling high. A host on the panel USB-C reads that as a device attaching
   and resets the port by driving both lines low through 28-49.5 Ω against it,
   putting more than 20 mA through the pin, past its absolute maximum (contract
-  pin 36 notes; AN2606 Rev 70 Table 135). ROM DFU over the Seed's own micro-USB
-  is a first-load path (above), so this state is a normal one on this board, not
-  a corner case.
+  pin 36 notes; AN2606 Rev 70 Table 135). ROM DFU over the Seed's own USB port
+  stays available on this board (above), even though the owner expects to load
+  firmware with an ST-Link, so this state is a normal one, not a corner case.
 
 **What the prototype does instead** (controller ruling, the owner may
 override). A through-hole 2 × 2 header with two shunts, **USB data links**,
@@ -331,8 +355,9 @@ a fully specified assembly BOM is not required (G245).
    (Decisions).
 4. **Spare pins to a header:** a controller ruling (the owner may override),
    listed for the owner at approval (Decisions).
-5. **Where the Seed's micro-USB plug goes** in the box, for the layout to
-   answer.
+5. **Where the Seed's USB plug and the ST-Link cable go** in the box, for the
+   layout to answer (see **How the owner will load firmware**); on the bench
+   both are required to reach.
 
 **Review issue 36** (third-party design review, 2026-12-01) raised three
 findings, all taken; the controller's replies are on the issue. Where the
