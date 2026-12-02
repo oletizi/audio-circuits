@@ -200,6 +200,12 @@ Kept parts: RV16AF-41, TC-6610 if it is through-hole (check its footprint), WP71
 - [ ] **Step 4:** Run the test. Expected: PASS.
 - [ ] **Step 5:** Commit: "h7 Seed prototype: through-hole part choices and codec-path footprints".
 
+### Task 4b: Project footprints for the parts KiCad does not ship
+
+Inserted during execution, by controller ruling (the owner may override). Task 4 found no installed KiCad footprint for the RV16AF-41 pot or the PJ-057AH DC jack, and no task created one; Task 10's through-hole check needs both. A project library `h7_seed_prototype` (`circuits/h7-seed-prototype/footprints.pretty/`) holds them, each drawn from its fetched data-sheet drawing with the figures cited. `footprintPadKinds` and `isThroughHole` resolve a project library, and the footprint-name sweep accepts it while still rejecting a mistyped name. A drawing that cannot be fetched leaves its part open. Plan 2 re-checks the pads against the physical parts.
+
+Also ruled during Task 4: the through-hole oscillator found (CTS MXO45HSLV-3C-12M288000) is legacy with no stock and a 1000-piece minimum, so it is recorded and not placed. The oscillator alternative in Tasks 6 and 10 is dropped.
+
 ### Task 5: Power entry and supplies
 
 **Files:**
