@@ -488,9 +488,10 @@ Controller ruling (the owner may override).
 - **Not budgeted: d_mod.** The Seed's VIN current is not bounded by published data
   (`power.md:74`, open item SEED-VIN-SWITCH-ON); the bring-up measurement settles it against the
   1N5819's 1.0 A.
-- **d_9v's current** at a 9 V adapter is 136 mA (R-78E input at its lowest listed efficiency, 75 %,
-  plus the VA_PROTO branch and the LM2940's 15 mA quiescent maximum); × 1.5 is inside 1.0 A. Its drop is
-  the 0.1 A and 1.0 A vF rows log-interpolated (`power.md:252`'s method), 0.375 V at 25 °C maxima; no
+- **d_9v's current** at a 9 V adapter is 177 mA (R-78E input at its lowest listed efficiency, 75 %,
+  plus the VA_PROTO branch and a 50 mA allowance for the LM2940's quiescent current in dropout, which
+  has no guaranteed figure: CR-SEED-VA-PROTO); × 1.5 = 265 mA, inside 1.0 A. Its drop is
+  the 0.1 A and 1.0 A vF rows log-interpolated (`power.md:252`'s method), 0.404 V at 25 °C maxima; no
   cold allowance is added. Task 6's codec supply, when fitted, adds to this branch and is Task 6's to
   budget.
 
@@ -533,16 +534,19 @@ to keep VA_PROTO under the TLC2272's 16 V.
   **Data sheet:** TI SNVS769J (March 2000, revised December 2014), https://www.ti.com/lit/ds/symlink/lm2940-n.pdf:
   p. 3 TO-220 (NDE) pins 1 IN, 2 GND, 3 OUT, tab GND; p. 4 section 6.3 input 6-26 V; p. 7 section 6.7
   12 V output **11.40-12.6 V** for 5 mA ≤ IOUT ≤ 1 A over temperature, dropout ≤ 200 mV at 100 mA,
-  LM2940C quiescent ≤ 15 mA; p. 14 section 7.4.1, the output tracks the input below VOUT + 1 V;
+  LM2940C quiescent ≤ 15 mA **only for VOUT + 2 V ≤ VIN** (see the dropout quiescent bullet below);
+  p. 14 section 7.4.1, the output tracks the input below VOUT + 1 V;
   p. 15 section 8.1, COUT ≥ 22 µF with ESR 100 mΩ to 1 Ω. Footprint
   `Package_TO_SOT_THT:TO-220-3_Vertical` (3 through-hole pads). **Orderable:** Digi-Key
   LM2940CT-12/NOPB-ND, 1,933 in stock, 2.12 USD; Mouser 926-LM2940CT-12/NOPB showed 0 in stock.
-- **The bound:** below regulation VA_PROTO is VIN_9V less the dropout, under 12 V; in regulation it is
-  at most 12.6 V. So **for any input up to the LM2940's 26 V, VA_PROTO ≤ 12.6 V, 3.4 V under the
-  TLC2272's 16 V** (SLOS190H p. 5). The 1N5819 (40 V) and R-78E (28 V) take the same 26 V. Above 26 V
+- **The bound, two cases, both computed by `vaProtoMax()`:** tracking (below regulation, p. 14) VA_PROTO
+  is at most VIN_9V, itself at most the largest S-1 adapter with the full design's 5 % tolerance
+  (`power.md:252`), 12 V × 1.05 = **12.6 V**; no diode drop or dropout is credited, because the 1N5817/D
+  and SNVS769J publish only their maxima. Regulating, it is at most the 12 V row's **12.6 V**. The larger,
+  12.6 V, holds **for any input up to the LM2940's 26 V: 3.4 V under the TLC2272's 16 V** (SLOS190H p. 5). The 1N5819 (40 V) and R-78E (28 V) take the same 26 V. Above 26 V
   the board is not protected; the Seed's own limit is 17 V (S-1) in any case.
 - **A clamp rather than a supply, in practice.** On S-1's 9-12 V adapters the LM2940 never regulates:
-  VIN_9V is below 12 V, so it passes the input through less its dropout (p. 14). It costs ≤ 0.2 V of
+  its 12 V row needs 13.6 V in (p. 7), so it passes VIN_9V through less its dropout (p. 14). It costs ≤ 0.2 V of
   headroom and exists only for the overvoltage case. A plain Zener or TVS clamp was not taken: at an
   18 V adapter it would have to dissipate the difference continuously.
 - **Why 12 V:** the highest fixed LM2940 whose maximum (12.6 V) leaves clear margin under 16 V; the
@@ -556,11 +560,27 @@ to keep VA_PROTO under the TLC2272's 16 V.
   ceiling. **The 100 mΩ floor is not bounded by the catalog**, which gives no minimum; bring-up checks
   VA_PROTO for oscillation. Footprint `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` (Mouser lists 3.5 mm
   lead spacing). Orderable: Mouser 647-UPJ1V101MPD, 1,607 in stock, 0.43 USD.
-- **Budget** at 12.6 V: four TLC2272 packages × 3 mA (SLOS190H p. 8, IDD maximum per package, full
-  range) = 12 mA; six signal channels × 1 mA = 6 mA; the VMID divider 0.06 mA; r_va_load 5.79 mA.
-  **23.8 mA, × 1.5 = 35.8 mA, against 1 A.** The four packages (u_vmid and one dual each for the common
-  input stage, the Seed input level stages and the Seed output level stages) and the 1 mA per channel
-  are allocations Tasks 7 and 8 hold.
+- **The LM2940's quiescent current in dropout has no guaranteed figure.** The 15 mA maximum above is
+  stated only for VOUT + 2 V ≤ VIN; on every S-1 adapter the part is in dropout, where *"Higher
+  quiescent currents only exist"* (p. 1; p. 13 section 7.1) and no maximum is published. The supplies
+  carry a **50 mA allowance, read from the typical p. 9 Fig. 5** (drawn for the 5 V part at TJ 25 °C):
+  the 500 mA trace's dropout peak, about 48 mA at VIN about 6 V, rounded up. The 100 mA trace, which
+  VA_PROTO's ~29 mA load lies under, peaks at about 12 mA in dropout; the larger trace is carried
+  because the curve is typical, for another output voltage, and its labels were read differently in
+  review (which read about 40-50 mA at 100 mA). It is ground current: it loads d_9v and the adapter, not
+  the LM2940's output rating. **Settled by bring-up** (below).
+- **Budget** at 12.6 V: **five** TLC2272 packages × 3 mA (SLOS190H p. 8, IDD maximum per package, full
+  range) = 15 mA; eight signal channels × 1 mA = 8 mA; the VMID divider 0.06 mA; r_va_load 5.79 mA.
+  **28.8 mA, × 1.5 = 43.3 mA, against 1 A.**
+- **Allocations Tasks 7 and 8 hold** (`VA_ALLOCATION` in `supplies.ts`):
+  - **Five TLC2272 duals on VA_PROTO** (controller ruling, fix round 1): u_vmid, and one dual each for
+    the common input stage (Task 7), the Seed input level stages (Task 7), the Seed output level stages
+    (Task 8) and the common output stage (Task 8).
+  - **≤ 1 mA per signal channel** at peak, the −1 mA VOM+ row the headroom is taken on.
+  - **≤ 500 µA sink per output stage** at peak, load and feedback network together: the 500 µA VOM−
+    row the headroom is taken on. The jack load alone is 3.84 V / (100 Ω + 10 kΩ ∥ 100 kΩ) = 0.42 mA
+    (`analog.md:94`), leaving about 80 µA for a feedback network; beyond it the next row is 5 mA at
+    1.5 V and the headroom below no longer holds. The test checks the jack load against this allocation.
 - **VMID_PROTO:** VA_PROTO / 2 from 2 × 100 kΩ (`schematic-checklist.md:130`, PWR-09), 10 µF at the node
   (`analog.md:148`), buffered by u_vmid unit A through 10.0 kΩ (PWR-10; `analog.md:149`), V+ decoupled
   by 100 nF + 10 µF (PWR-11). The full design's divider is 0.1 % for its codec-bias matching (δ,
@@ -577,20 +597,35 @@ resistor), carrying about 0.42 mA into the load, which is why the −1 mA row ap
 
 | Adapter | VA_PROTO minimum | Output op-amp, guaranteed | Needs |
 |---|---|---|---|
-| 9 V | 8.43 V | **6.84 Vp-p** | 7.677 Vp-p |
-| 9 V − 5 % | 7.97 V | **6.39 Vp-p** | 7.677 Vp-p |
-| 12 V − 5 % | 10.84 V | 9.23 Vp-p | 7.677 Vp-p |
+| 9 V | 8.40 V | **6.81 Vp-p** | 7.677 Vp-p |
+| 9 V − 5 % | 7.94 V | **6.36 Vp-p** | 7.677 Vp-p |
+| 12 V − 5 % | 10.81 V | 9.20 Vp-p | 7.677 Vp-p |
+
+(Fix round 1: re-derived with the 50 mA dropout quiescent allowance and five op-amp packages; the
+d_9v drop rose from 0.375 V to 0.404 V at 9 V.)
 
 **A 9 V adapter cannot give the output stage its full level on the data sheet's guaranteed rows**:
-6.84 Vp-p is 0.98 dB short of 7.677 Vp-p. Output full scale needs VA_PROTO ≥ 9.27 V, which is an
-adapter of at least 9.84 V. The input side passes at 9 V **only if Task 7 keeps the full design's
+6.81 Vp-p is 1.04 dB short of 7.677 Vp-p. Output full scale needs VA_PROTO ≥ 9.27 V, which is an
+adapter of at least 9.87 V. The input side passes at 9 V **only if Task 7 keeps the full design's
 0.40000 divider before the follower** (`analog.md:170`), so the follower sees 3.05 Vp-p; a follower
-taking the jack's 7.63 Vp-p directly would need VA_PROTO ≥ 10.74 V (an adapter ≥ 11.30 V), because the
+taking the jack's 7.63 Vp-p directly would need VA_PROTO ≥ 10.74 V (an adapter ≥ 11.33 V), because the
 TLC2272's input stops 1.5 V below its supply. **A 12 V adapter (S-1's top) gives every stage its full
 level.** The spec says *"9 V power"* and S-1 allows 9-12 V; which adapter the prototype is built and
 measured with is the owner's to choose, and a 9 V bench will clip the output about 1 dB below full
 scale unless the fitted parts beat their guaranteed rows. The test asserts both the 12 V pass and the
 9 V shortfall, so a change to either figure is seen.
+
+**Bring-up items for Task 12** (the measurements that settle what this section could not close from
+published data):
+
+1. **LM2940 quiescent (ground) current in dropout**, at the adapter fitted and VA_PROTO's real load:
+   current into u_va pin 1 less current out of pin 3. Settles the 50 mA Fig. 5 allowance above; if it
+   exceeds 50 mA, re-run the d_9v current, drop and headroom.
+2. **VA_PROTO for oscillation** with c_va_out fitted (the 100 mΩ ESR floor the Nichicon catalog does
+   not bound).
+3. **The Seed's VIN current through d_mod** (open item SEED-VIN-SWITCH-ON), against the 1N5819's 1.0 A.
+4. **3.3 V ripple at light load** (R-78E below its 2 % minimum load), and whether any branch is
+   affected (CR-SEED-3V3-RAILS).
 
 ### CR-SEED-SUPPLY-PASSIVES
 

@@ -13,7 +13,7 @@ import { powerBlock, POWER_NETS } from "../../circuits/h7-seed-prototype/blocks/
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import {
   ADAPTER, LM2940_12, R78E_3V3, SCHOTTKY, TLC2272, OPAMP_SWING_NEEDED,
-  rail3v3Budget, railVaBudget, vaProtoMax, vaProtoMin, vin9vCurrent, stageHeadroom,
+  rail3v3Budget, railVaBudget, vaProtoMax, vaProtoTrackingMax, vaProtoMin, VA_ALLOCATION, vin9vCurrent, stageHeadroom,
 } from "../../circuits/h7-seed-prototype/supplies.ts"
 
 const DIR = defaultFootprintDir(defaultKicadCli())
@@ -149,12 +149,24 @@ describe("VA_PROTO (LM2940CT-12)", () => {
     expect(railVaBudget().totalA * 1.5).toBeLessThan(LM2940_12.ratedA.value)
   })
 
+  test("the allocation counts five TLC2272 duals, and the 500 uA output-sink allocation covers the jack load", () => {
+    expect(VA_ALLOCATION.opampPackages.value).toBe(5)
+    // analog.md:94: 100 ohm series into 10 kOhm || 100 kOhm, at the 7.677 Vp-p peak.
+    const jackLoadA = (OPAMP_SWING_NEEDED.outputVpp.value / 2) / (100 + 1 / (1 / 10e3 + 1 / 100e3))
+    expect(jackLoadA).toBeLessThan(VA_ALLOCATION.outputSinkA.value)
+    expect(VA_ALLOCATION.outputSinkA.value).toBeLessThanOrEqual(VA_ALLOCATION.channelOutputA.value)
+  })
+
   test("the minimum-load resistor alone holds the 5 mA the output-voltage row is stated at", () => {
     expect(railVaBudget().minLoadResistorA).toBeGreaterThanOrEqual(LM2940_12.minLoadA.value)
   })
 
   test("its worst-case output is under the TLC2272's 16 V absolute maximum, for any input up to the LM2940's 26 V", () => {
-    expect(vaProtoMax()).toBe(LM2940_12.voutMax.value)
+    // Both cases computed from cited inputs: tracking (S-1's 12 V + 5 %, no drop credited) and regulating (12.6 V).
+    expect(vaProtoTrackingMax()).toBeLessThan(TLC2272.vddMax.value)
+    expect(LM2940_12.voutMax.value).toBeLessThan(TLC2272.vddMax.value)
+    expect(vaProtoMax()).toBeGreaterThanOrEqual(vaProtoTrackingMax())
+    expect(vaProtoMax()).toBeGreaterThanOrEqual(LM2940_12.voutMax.value)
     expect(vaProtoMax()).toBeLessThan(TLC2272.vddMax.value)
     expect(LM2940_12.vinMax.value).toBeGreaterThan(ADAPTER.maxV.value * (1 + ADAPTER.tolerance.value))
     expect(SCHOTTKY.vrrm.value).toBeGreaterThan(LM2940_12.vinMax.value)

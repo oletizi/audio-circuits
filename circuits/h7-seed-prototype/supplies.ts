@@ -42,7 +42,16 @@ export const LM2940_12 = {
   voutMin: fig(11.4, `${SNVS769J} p. 7 section 6.7, 12 V output min, 5 mA <= IOUT <= 1 A, full range`),
   minLoadA: fig(0.005, `${SNVS769J} p. 7 section 6.7, the 5 mA the output row is stated from`),
   dropoutMax: fig(0.2, `${SNVS769J} p. 7 section 6.7, dropout max at IOUT = 100 mA, full range (p. 8 Fig. 1: lower at lower current)`),
-  quiescentMaxA: fig(0.015, `${SNVS769J} p. 7 section 6.7, LM2940C quiescent max, TJ 25 C, IOUT 5 mA`),
+  /**
+   * NOT a guaranteed figure. The table's 15 mA maximum (p. 7 section 6.7) holds only for VOUT + 2 V <= VIN,
+   * and on every S-1 adapter the part is in dropout, where "Higher quiescent currents only exist" (p. 1,
+   * p. 13 section 7.1) and no maximum is published. This is an allowance read from the typical p. 9 Fig. 5
+   * (5 V part, TJ 25 C): the 500 mA trace's dropout peak, about 48 mA at VIN about 6 V, taken as 50 mA. The
+   * 100 mA trace, which VA_PROTO's ~25 mA load lies under, peaks at about 12 mA; the larger trace is
+   * carried because the curve is typical, drawn for another output voltage, and its labels were read
+   * differently in review. Settled by the bring-up measurement CR-SEED-VA-PROTO names (Task 12).
+   */
+  dropoutQuiescentAllowanceA: fig(0.05, `${SNVS769J} p. 9 Fig. 5 (typical), 500 mA trace dropout peak ~48 mA at VIN ~6 V: an allowance, not a maximum`),
   ratedA: fig(1.0, `${SNVS769J} p. 1, 1 A`),
   vinMax: fig(26, `${SNVS769J} p. 4 section 6.3, input 6-26 V`),
   coutMinF: fig(22e-6, `${SNVS769J} p. 15 section 8.1, COUT at least 22 uF`),
@@ -83,9 +92,10 @@ export const VA_RESISTORS = {
 
 /** Allocations for loads later tasks build on VA_PROTO; those tasks hold them (CR-SEED-VA-PROTO). */
 export const VA_ALLOCATION = {
-  opampPackages: fig(4, "u_vmid plus one dual each for the common input stage, the Seed input level stages and the Seed output level stages (plan Tasks 7, 8)"),
-  signalChannels: fig(6, "the six signal channels of those three duals"),
+  opampPackages: fig(5, "controller ruling (fix round 1): u_vmid plus one dual each for the common input stage, the Seed input level stages, the Seed output level stages and the common output stage (plan Tasks 7, 8)"),
+  signalChannels: fig(8, "the eight signal channels of those four duals"),
   channelOutputA: fig(0.001, "per channel, the -1 mA row the headroom figure is taken on"),
+  outputSinkA: fig(0.0005, "per output stage, load plus feedback network at peak: the 500 uA VOM- row the headroom figure is taken on (Task 8 holds it)"),
 } as const
 
 const ln10 = Math.log(10)
@@ -166,18 +176,26 @@ export function railVaBudget(): RailVaBudget {
 }
 
 /**
- * VA_PROTO's highest voltage. Below the LM2940's regulation it is VIN_9V less the dropout, which is under
- * 12 V; in regulation it is at most the 12 V row's maximum. So for any input up to the LM2940's 26 V it is
- * at most that maximum.
+ * VA_PROTO's highest voltage while the LM2940 tracks its input (p. 14 section 7.4.1): the largest S-1
+ * adapter with its tolerance, less nothing. The 1N5819's vF and the LM2940's dropout are published only
+ * as maxima (1N5817/D p. 2; SNVS769J p. 7), so no drop is credited here.
+ */
+export function vaProtoTrackingMax(): number {
+  return ADAPTER.maxV.value * (1 + ADAPTER.tolerance.value)
+}
+
+/**
+ * VA_PROTO's highest voltage: the larger of the tracking case and the regulating case (the 12 V row's
+ * 12.6 V maximum, SNVS769J p. 7). It holds for any input up to the LM2940's 26 V.
  */
 export function vaProtoMax(): number {
-  return LM2940_12.voutMax.value
+  return Math.max(vaProtoTrackingMax(), LM2940_12.voutMax.value)
 }
 
 /** The current through the VIN_9V diode at adapter voltage `adapterV`: the R-78E's input and the LM2940's. */
 export function vin9vCurrent(adapterV: number): number {
   const p3v3 = rail3v3MaxV() * rail3v3Budget().normalA
-  const vaBranch = railVaBudget().totalA + LM2940_12.quiescentMaxA.value
+  const vaBranch = railVaBudget().totalA + LM2940_12.dropoutQuiescentAllowanceA.value
   let amps = 0.1
   for (let i = 0; i < 50; i++) {
     const vin9v = adapterV - schottkyVf(amps)
