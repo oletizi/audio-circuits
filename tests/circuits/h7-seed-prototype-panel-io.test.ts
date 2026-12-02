@@ -23,7 +23,7 @@ import {
 } from "../../circuits/h7-seed-prototype/blocks/io.ts"
 import { SEED_SOCKETS, seedBlock } from "../../circuits/h7-seed-prototype/blocks/seed.ts"
 import {
-  MIDI_IN_FIGURES, detectHighRatio, hwRevBand, ledCurrentMax, midiGateCurrentMax, midiGateTurnOffS, midiInForwardCurrent,
+  CA033_WORST_CASE_LOOP_A, HC125_INPUT, MIDI_IN_FIGURES, SEED_GPIO, detectHighRatio, midiLoopCurrentMin, midiTxSeries, hwRevBand, ledCurrentMax, midiGateCurrentMax, midiGateTurnOffS, midiInForwardCurrent,
   midiLoopCurrentMax, midiShortCurrentMax, rail3v3CapacitanceF,
 } from "../../circuits/h7-seed-prototype/panel-io-figures.ts"
 import { PIN38_NET, pin38Findings, supplyRoot } from "../../circuits/h7-seed-prototype/pin38.ts"
@@ -116,7 +116,7 @@ describe("every contract signal the spec's Per function table names reaches its 
     ["LED1", "panel_r_led1_g", "a"], ["LED2", "panel_r_led2_g", "a"],
     ["EXPR_TIP", "io_r_exp_out", "b"], ["EXPR_DETECT", "io_r_det", "b"], ["HW_REV", "io_r_hwrev_top", "b"],
     ["VREF_A", "io_d_refblk", "anode"], ["VREF_A", "io_u_exp", "v+"],
-    ["MIDI_UART_TX", "io_u_mididrv", "1"], ["MIDI_UART_RX", "io_u_midiin", "4"],
+    ["MIDI_UART_TX", "io_r_txs", "a"], ["MIDI_UART_RX", "io_u_midiin", "4"],
     ["USB_DM", "io_usb_links", USB_LINKS.dm[0]], ["USB_DP", "io_usb_links", USB_LINKS.dp[0]], ["USB_VBUS_SENSE", "io_r_vbus_top", "b"],
     ["SPARE1", "io_j_spare", "1"], ["SPARE2", "io_j_spare", "2"], ["SPARE3", "io_j_spare", "3"], ["SPARE4", "io_j_spare", "4"],
     ["SPARE5", "io_j_spare", "5"], ["EXP_I2C_SCL", "io_j_spare", "6"], ["EXP_I2C_SDA", "io_j_spare", "7"],
@@ -175,7 +175,9 @@ describe("no relay, LED, MIDI OUT or pull-up current is drawn from Seed pin 38",
       }),
     }
     const f = pin38Findings(bad)
-    expect(f.findings.some((s) => s.includes("panel_r_pu1"))).toBe(true)
+    // the sweep catches the pin, and the trace names the net the pull-up is fed from
+    expect(f.findings).toContain(`panel_r_pu1.a is on ${PIN38_NET}, Seed pin 38 (contract S-2)`)
+    expect(f.findings).toContain(`switch pull-up panel_r_pu1 is fed from ${PIN38_NET}, Seed pin 38 (contract S-2)`)
   })
 
   test("supplyRoot follows the 0 ohm branch links back to 3V3_PROTO", () => {
@@ -312,6 +314,31 @@ describe("MIDI on TRS Type A (RP-054)", () => {
     }
   })
 
+  test("the loop's least current is at least CA-033's own 3.3 V reference worst case, 4.472 mA", () => {
+    expect(midiLoopCurrentMin()).toBeGreaterThanOrEqual(CA033_WORST_CASE_LOOP_A)
+  })
+
+  test("R_TXS sits between MIDI_UART_TX and the buffer's 1OE, R_TXPU on the buffer side", () => {
+    const drv = byId(io, "u_mididrv")
+    expect(pinNet(byId(io, "r_txs"), "a")).toBe("MIDI_UART_TX")
+    expect(pinNet(byId(io, "r_txs"), "b")).toBe(pinNet(drv, "1"))
+    expect(pinNet(byId(io, "r_txpu"), "a")).toBe(pinNet(drv, "1"))
+    expect(pinNet(byId(io, "r_txpu"), "b")).toBe("V_MIDI")
+    expect(members(io, "MIDI_UART_TX")).toEqual(["r_txs.a"])
+  })
+
+  test("board off, Seed on: the clamp current into V_MIDI stays inside the GPIO's 8 mA row and a quarter of the HC125's 20 mA IIK", () => {
+    const t = midiTxSeries()
+    expect(t.clampMaxA).toBeLessThanOrEqual(SEED_GPIO.rowA)
+    expect(t.clampMaxA).toBeLessThanOrEqual(HC125_INPUT.iikMaxA / 4)
+  })
+
+  test("1OE still meets the interpolated VIL with TX low, and VIH with TX high for any Seed VDD of at least 2.9 V", () => {
+    const t = midiTxSeries()
+    expect(t.lowNodeV).toBeLessThan(t.vilV)
+    expect(t.minSeedVddV).toBeLessThan(2.9)
+  })
+
   test("Q_MIDI turns off inside CA-033's 2 us at the hot threshold", () => {
     expect(midiGateTurnOffS()).toBeLessThanOrEqual(2e-6)
   })
@@ -327,6 +354,12 @@ describe("expression and HW_REV", () => {
     const band = hwRevBand()
     expect(band.lo).toBeGreaterThan((HW_REV_PROTOTYPE.revision - 0.5) / 9)
     expect(band.hi).toBeLessThan((HW_REV_PROTOTYPE.revision + 0.5) / 9)
+  })
+
+  test("C_SHLD's body fits its footprint: the Vishay Z5U 12.0 mm disc on the 12.5 mm outline", () => {
+    const c = byId(ioBlock(), "c_shld")
+    expect(c.part?.mpn).toBe("S472M47Z5UP63K7R")
+    expect(c.part?.footprint).toBe("Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm")
   })
 
   test("jack ESD stays open (OWN-03, CR-SEED-OPEN-ESD): no TVS on any jack this task holds", () => {

@@ -12,8 +12,9 @@
  * The roles are recognised by part, not by id: an LED is a `diode` with the WP7113ID's part number; a relay coil is
  * pin 1 of a G6K-2P-Y; the MIDI OUT loop is the LP0701's source, and its gate pull-up any resistor from its gate; a
  * switch pull-up is a resistor from a push-button's net to a net that is neither GND nor a contract signal (so the
- * series resistor to the contract pin and the button's resistor to GND are not pull-ups); the MIDI TX and RX
- * pull-ups are resistors from MIDI_UART_TX or MIDI_UART_RX; the MIDI logic supplies are the SN74HC125's pin 14 and
+ * series resistor to the contract pin and the button's resistor to GND are not pull-ups); the MIDI TX pull-up is
+ * a resistor from the SN74HC125's input (pin 1) to a net that is neither GND nor a contract signal (so the series
+ * R_TXS from MIDI_UART_TX is not one), the MIDI RX pull-up a resistor from MIDI_UART_RX; the MIDI logic supplies are the SN74HC125's pin 14 and
  * the H11L1M's pin 6.
  */
 import type { Component, Network } from "../../lib/model/index.ts"
@@ -153,6 +154,13 @@ export function pin38Findings(network: Network): Pin38Report {
     if (mpn === MIDI_OUT_BUFFER.mpn) {
       const vcc = netOf(c, "14")
       if (vcc !== undefined) trace("MIDI logic supply", c, vcc)
+      const input = netOf(c, "1")
+      if (input !== undefined) {
+        for (const r of resistorsOn(input)) {
+          if (r.far === "GND" || (CONTRACT_SIGNALS.has(r.far) && r.far !== PIN38_NET)) continue
+          trace("MIDI TX pull-up", r.c, r.far)
+        }
+      }
     }
     if (mpn === MIDI_IN_OPTO.mpn) {
       const vcc = netOf(c, "6")
@@ -165,8 +173,6 @@ export function pin38Findings(network: Network): Pin38Report {
       trace("switch pull-up", r.c, r.far)
     }
   }
-  for (const [signal, role] of [["MIDI_UART_TX", "MIDI TX pull-up"], ["MIDI_UART_RX", "MIDI RX pull-up"]] as const) {
-    for (const r of resistorsOn(signal)) if (r.far !== "GND") trace(role, r.c, r.far)
-  }
+  for (const r of resistorsOn("MIDI_UART_RX")) if (r.far !== "GND") trace("MIDI RX pull-up", r.c, r.far)
   return { findings, traced }
 }

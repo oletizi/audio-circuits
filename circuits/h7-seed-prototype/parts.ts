@@ -201,12 +201,12 @@ export const C0G_1N: PartSpec = { mpn: "K102J15C0GF53L2", footprint: DISC_2_5 }
 export const RESISTOR_10M: PartSpec = { mpn: "VR25000001005JA100", footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
 /**
  * C_SHLD, 4.7 nF 2 kV (schematic-checklist.md:214, USB-05). Vishay S series, document 28515 (rev. 08-Sep-2025):
- * p. 5, Y5P 2000 VDC, 4700 pF is S472#69Y5PP63K7R, diameter 17.5 mm max, thickness 4.5 mm max; p. 2 ordering code,
- * 15th digit 7 = 7.5 mm lead spacing; lead diameter 0.6 mm. Its X7R table (p. 6) has no 2000 VDC 4700 pF part.
- * Footprint `C_Disc_D16.0mm_W5.0mm_P7.50mm`: pitch 7.5 mm and 1.0 mm drills fit; its drawn body is 16.0 mm against
- * the part's 17.5 mm maximum, which the layout's courtyard must widen (CR-SEED-IO-PARTS). Mouser 594-S472K69Y5PP63K7R.
+ * p. 4, Z5U 2000 VDC, 4700 pF is S472#47Z5UP6###R, diameter 12.0 mm max, thickness 4.5 mm max; p. 2 ordering code,
+ * M = +/-20 %, 6 = 0.60 mm leads, 3 = bulk, K lead style, 7 = 7.5 mm lead spacing. Footprint
+ * `C_Disc_D12.5mm_W5.0mm_P7.50mm` (on disk: pitch 7.5 mm, 1.0 mm drills, body 12.5 x 5.0 mm, covering 12.0 x 4.5).
+ * Digi-Key S472M47Z5UP63K7R-ND (Mouser 594-S472M47Z5UP63K7R showed 0 in stock). CR-SEED-IO-PARTS, fix round 1.
  */
-export const SHIELD_CAP_2KV: PartSpec = { mpn: "S472K69Y5PP63K7R", footprint: "Capacitor_THT:C_Disc_D16.0mm_W5.0mm_P7.50mm" }
+export const SHIELD_CAP_2KV: PartSpec = { mpn: "S472M47Z5UP63K7R", footprint: "Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm" }
 
 /** Footprints for passive families whose part number follows the value, chosen by the block that sets it. */
 export const THT_PASSIVE_FOOTPRINTS = {

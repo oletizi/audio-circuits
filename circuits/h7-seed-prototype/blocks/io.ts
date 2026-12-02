@@ -9,7 +9,7 @@
  *   drive and are not carried (CR-SEED-IO). No jack ESD part: CR-SEED-OPEN-ESD (OWN-03) is open and applies to J_EXP.
  * - HW_REV: revision 8's divider of analog.md section 11, from VREF_A, 100 nF at the pin (CR-SEED-HW-REV).
  * - MIDI OUT: the full design's (power.md:460, R-26) with CR-SEED-MIDI-OUT's substitutes: one SN74HC125N gate, A on
- *   GND and OE from MIDI_UART_TX, pulls Q_MIDI's (LP0701N3-G) gate low; R_MGP is this board's own, 1.00 kOhm
+ *   GND and OE from MIDI_UART_TX through R_TXS 1.00 kOhm (R_TXPU on the buffer side), pulls Q_MIDI's (LP0701N3-G) gate low; R_MGP is this board's own, 1.00 kOhm
  *   (CR-SEED-MIDI). RA four 130 ohm to the ring (DIN pin 4), RC 10 ohm from the tip (DIN pin 5) to GND, the sleeve
  *   (DIN pin 2) on GND (CA-033 p. 3, pin 2 tied to ground on the transmitter; RP-054 p. 1 Type A).
  * - MIDI IN: CA-033 p. 3 Figure 2 with the H11L1M (CR-SEED-MIDI-IN): the ring (pin 4) to the opto's anode, the tip
@@ -59,6 +59,7 @@ export const MIDI_VALUES = {
   rbOhms: 220,
   rdOhms: 270,
   txPullUpOhms: 18e3,
+  txSeriesOhms: 1000,
 } as const
 
 /** HW_REV: analog.md section 11, revision 8 (R_top 2.49 kOhm, R_bot 20.0 kOhm, nominal 0.8893). CR-SEED-HW-REV. */
@@ -124,13 +125,15 @@ function hwRev() {
 function midiOut() {
   return [
     part("u_mididrv", "ic", {
-      "1": TX, "2": GND, "3": "MIDI_GATE", "4": V_MIDI, "5": GND, "6": NC, "7": GND,
+      "1": "MIDI_TX_BUF", "2": GND, "3": "MIDI_GATE", "4": V_MIDI, "5": GND, "6": NC, "7": GND,
       "8": NC, "9": GND, "10": V_MIDI, "11": NC, "12": GND, "13": V_MIDI, "14": V_MIDI,
     }, MIDI_OUT_BUFFER,
     `${R26}: U_MIDIDRV pulls Q_MIDI's gate low; CR-SEED-MIDI-OUT (SN74HC125N gate 1, OE from TX, A on GND; TI SCLS104F p. 3 Pin Functions, p. 11 Table 8-1); ` +
       "unused gates 2-4: OE to VCC, A to GND, Y open (SCLS104F p. 12 section 9.1); VCC on V_MIDI (CR-SEED-MIDI)"),
     capacitor("c_mididrv", "100n", V_MIDI, GND, CERAMIC_100N, "TI SCLS104F p. 14 section 10 (a 0.1 uF bypass at VCC); CR-SEED-MIDI"),
-    resistor("r_txpu", "18.0k", TX, V_MIDI, metalFilmResistor("18K"), "R-28 (R_TXPU 18.0 kOhm from MIDI_UART_TX at the buffer's input); to V_MIDI, the buffer's supply (CR-SEED-MIDI)"),
+    resistor("r_txs", "1.00k", TX, "MIDI_TX_BUF", metalFilmResistor("1K"),
+      "CR-SEED-MIDI (fix round 1): limits the HC125's input-clamp current into an unpowered V_MIDI while the Seed drives TX high (SCLS104F p. 4 section 6.1, IIK +/-20 mA); `midiTxSeries`"),
+    resistor("r_txpu", "18.0k", "MIDI_TX_BUF", V_MIDI, metalFilmResistor("18K"), "R-28 (R_TXPU 18.0 kOhm at the buffer's input); to V_MIDI, the buffer's supply, on the buffer side of R_TXS (CR-SEED-MIDI)"),
     part("q_midi", "ic", { "1": V_MIDI, "2": "MIDI_GATE", "3": "MIDI_DRAIN" }, PFET_LOGIC,
       `${R26}: Q_MIDI, high-side P-MOSFET, source on the MIDI rail; CR-SEED-MIDI-OUT (LP0701N3-G; DS20005447A p. 6 Table 3-1: 1 source, 2 gate, 3 drain)`),
     resistor("r_mgp", "1.00k", "MIDI_GATE", V_MIDI, metalFilmResistor("1K"), `${R26}: R_MGP, the gate pull-up; 1.00 kOhm for the LP0701 (CR-SEED-MIDI)`),

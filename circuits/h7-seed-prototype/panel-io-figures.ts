@@ -40,6 +40,92 @@ export function midiLoopCurrentMax(): number {
   return (rail3v3MaxV() - 1.4) / ((raOhms() + MIDI_VALUES.rcOhms) * (1 - TOL) + 220 * 0.95)
 }
 
+/**
+ * The MIDI OUT loop current at its lowest into a CA-033 receiver (p. 4: an LED of up to 1.9 V in series with 220 ohm,
+ * taken 5 % high): the rail's lowest, RA and RC 1 % high, Q_MIDI at its VGS -2 V row, 4 ohm (DS20005447A p. 2).
+ * CA-033 p. 5's own 3.3 V reference reaches 4.472 mA at its worst case; this floor is held against that.
+ */
+export function midiLoopCurrentMin(): number {
+  return (rail3v3MinV() - 1.9) / ((raOhms() + MIDI_VALUES.rcOhms) * (1 + TOL) + 4 + 220 * 1.05)
+}
+
+/** CA-033 p. 5: the 3.3 V reference design's worst-case loop current. */
+export const CA033_WORST_CASE_LOOP_A = 0.004472
+
+/**
+ * SN74HC125 input figures (TI SCLS104F, rev. Apr 2021). p. 4 section 6.1: IIK +/-20 mA (VI < 0 or VI > VCC); p. 4
+ * section 6.3: VIH 1.5 / 3.15 V and VIL 0.5 / 1.35 V at VCC 2 / 4.5 V, nothing at 3.3 V, so they are interpolated
+ * linearly here (not a guaranteed figure); p. 5: II +/-1 uA at 6 V, -40 to 85 C.
+ */
+export const HC125_INPUT = {
+  iikMaxA: 0.020,
+  iiMaxA: 1e-6,
+  vihAt: [[2, 1.5], [4.5, 3.15]],
+  vilAt: [[2, 0.5], [4.5, 1.35]],
+} as const
+
+function interpolate(rows: readonly (readonly [number, number])[], vcc: number): number {
+  const [a, b] = rows
+  if (a === undefined || b === undefined) throw new Error("interpolate: HC125_INPUT needs two rows; see SCLS104F p. 4 section 6.3")
+  return a[1] + ((vcc - a[0]) * (b[1] - a[1])) / (b[0] - a[0])
+}
+
+/**
+ * The STM32 GPIO driving MIDI_UART_TX (architecture.md:390, DS12110 Table 61, the contract's figure): VOL <= 0.4 V and
+ * VOH >= VDD - 0.4 V at 8 mA, VDD 2.7 to 3.6 V. The Seed's own 3.3 V tolerance is unpublished (S-2, S-9).
+ */
+export const SEED_GPIO = { volMaxV: 0.4, vohDropV: 0.4, rowA: 0.008, vddMaxV: 3.6 } as const
+
+export interface MidiTxSeries {
+  /** Board off, Seed on, TX high: the current into the HC125's clamp and R_TXPU, both to the unpowered V_MIDI. */
+  readonly clampMaxA: number
+  /** TX low: 1OE's highest voltage, and the interpolated VIL at V_MIDI's lowest. */
+  readonly lowNodeV: number
+  readonly vilV: number
+  /** TX high: the interpolated VIH at V_MIDI's highest, and the least Seed VDD that keeps 1OE above it. */
+  readonly vihV: number
+  readonly minSeedVddV: number
+}
+
+/**
+ * R_TXS between MIDI_UART_TX and the SN74HC125's 1OE, R_TXPU from 1OE to V_MIDI (CR-SEED-MIDI, fix round 1).
+ * - Board off with the Seed on (powered from an ST-Link or its own USB; spec lines 226-233): V_MIDI taken at 0 V and
+ *   no diode drop credited, TX at VDD's 3.6 V maximum, R_TXS 1 % low: the whole current is TX / R_TXS.
+ * - TX low: 0.4 V, divided towards V_MIDI's highest through R_TXS 1 % high and R_TXPU 1 % low, plus II through their
+ *   parallel resistance.
+ * - TX high: VDD - 0.4 V; 1OE sits between it and V_MIDI by the same divider, less II; the worst case is the lower of
+ *   V_MIDI's two ends, against the VIH at V_MIDI's highest.
+ */
+export function midiTxSeries(): MidiTxSeries {
+  const rs = MIDI_VALUES.txSeriesOhms
+  const rp = MIDI_VALUES.txPullUpOhms
+  const clampMaxA = SEED_GPIO.vddMaxV / (rs * (1 - TOL))
+  const rsHi = rs * (1 + TOL)
+  const rpLo = rp * (1 - TOL)
+  const par = (rsHi * rpLo) / (rsHi + rpLo)
+  const vmMax = rail3v3MaxV()
+  const vmMin = rail3v3MinV()
+  const lowNodeV = SEED_GPIO.volMaxV + ((vmMax - SEED_GPIO.volMaxV) * rsHi) / (rsHi + rpLo) + HC125_INPUT.iiMaxA * par
+  const vilV = interpolate(HC125_INPUT.vilAt, vmMin)
+  const vihV = interpolate(HC125_INPUT.vihAt, vmMax)
+  const highNode = (vdd: number): number => {
+    const tx = vdd - SEED_GPIO.vohDropV
+    const at = (vm: number) => tx + ((vm - tx) * rsHi) / (rsHi + rpLo) - HC125_INPUT.iiMaxA * par
+    return Math.min(at(vmMin), at(vmMax))
+  }
+  let lo = 2.7
+  let hi: number = SEED_GPIO.vddMaxV
+  if (highNode(hi) < vihV) {
+    throw new Error("midiTxSeries: even at VDD 3.6 V, 1OE stays under the interpolated VIH; R_TXS or R_TXPU in io.ts must change")
+  }
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2
+    if (highNode(mid) >= vihV) hi = mid
+    else lo = mid
+  }
+  return { clampMaxA, lowNodeV, vilV, vihV, minSeedVddV: hi }
+}
+
 /** The MIDI OUT current with ring (DIN pin 4) shorted to GND: the rail's highest through RA 1 % low (power.md:446's case). */
 export function midiShortCurrentMax(): number {
   return rail3v3MaxV() / (raOhms() * (1 - TOL))

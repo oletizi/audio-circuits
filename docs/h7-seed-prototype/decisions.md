@@ -1197,11 +1197,34 @@ Controller ruling (the owner may override). The owner's *"TRS--type A"* (spec, D
 - **Every MIDI part is on V_MIDI**: Q_MIDI's source and R_MGP (the loop and gate current, as the full design has them on
   3V3_P), and also U_MIDIDRV's VCC, R_TXPU and the receiver's VCC and RD. **The full design puts U_MIDIDRV and R_TXPU on
   3V3_D** (R-23, R-28); here that is Seed pin 38, unrated (S-2), and R_TXPU is a pull-up. The SN74HC125, unlike the
-  SN74LVC1G07, has no Ioff: it rates an output clamp current for VO > VCC (SCLS104F p. 4, IOK), its output clamps to its VCC: with VCC on pin 38 a powered V_MIDI would push R_MGP's current
-  into an unpowered Seed's 3.3 V. On V_MIDI the gate never rises above the buffer's VCC. The costs: TX's high level comes
-  from the Seed's 3.3 V and the buffer's VCC from the R-78E's (3.201-3.399 V), unrated against each other; and with the
-  Seed unpowered and V_MIDI up, R_TXPU can feed at most 0.19 mA into the Seed's TX pin. Both supplies come up from the
-  same jack.
+  SN74LVC1G07, has no Ioff: it rates an output clamp current for VO > VCC (SCLS104F p. 4, IOK), so its output clamps to
+  its VCC. With VCC on pin 38, a powered V_MIDI would push R_MGP's current into an unpowered Seed's 3.3 V. On V_MIDI the
+  gate never rises above the buffer's VCC. The cost while both are powered: TX's high level comes from the Seed's 3.3 V
+  and the buffer's VCC from the R-78E's (3.201-3.399 V), and the two are unrated against each other.
+- **The SN74HC125 at 3.3 V has no data-sheet row** (SCLS104F p. 4 section 6.3 states VCC 2, 4.5 and 6 V). Interpolated
+  linearly: VIH 2.42 V at V_MIDI's highest, VIL 0.91 V at its lowest. VOL at the 3.43 mA R_MGP sink has only the 6 mA at
+  4.5 V row (0.33 V). These are the figures bring-up checks against, not guaranteed ones.
+- **Fix round 1, after review: the Seed powered with the board off, and R_TXS.** The owner will power the Seed from an
+  ST-Link or its own USB port (spec lines 226-233), so the board can be off while the Seed runs. **"Both supplies come up
+  from the same jack" was wrong for that state.** In it, TX idles high into the HC125's 1OE, and the HC125's input clamp
+  to VCC (SCLS104F p. 4 section 6.1, IIK +/-20 mA; section 8.3.3) feeds the unpowered V_MIDI and, through the 0 ohm
+  links, all of 3V3_PROTO: V_COIL, V_LED, 3V3_PU, the H11L1M and the R-78E's output. The ruling (controller): keep the
+  buffer on V_MIDI and put **R_TXS 1.00 kOhm** in series between MIDI_UART_TX and 1OE, with R_TXPU moved to the buffer side
+  (1OE to V_MIDI). `midiTxSeries` (panel-io-figures.ts) computes, and the test asserts:
+  - **Board off, Seed on:** at most **3.64 mA** from TX into V_MIDI (TX at VDD's 3.6 V maximum, V_MIDI at 0 V, no diode
+    drop credited, R_TXS 1 % low). That is inside the GPIO's 8 mA row (VOH >= VDD - 0.4 V at 8 mA, DS12110 Table 61,
+    architecture.md:390, the contract's figure) and under a quarter of the HC125's 20 mA. What that current raises
+    3V3_PROTO to depends on the unpowered R-78E and the loads on the rail, which are not published; it is not computed.
+  - **TX low:** 1OE at most **0.562 V** (0.4 V VOL, divided towards V_MIDI's 3.399 V through R_TXS 1 % high and R_TXPU 1 %
+    low, plus II 1 uA, SCLS104F p. 5) against the interpolated VIL **0.908 V** at V_MIDI's 3.201 V.
+  - **TX high:** 1OE stays above the interpolated VIH **2.42 V** for any Seed VDD of at least **2.78 V**; the Seed's
+    nominal is 3.3 V, and its tolerance is unpublished (S-2, S-9).
+  - The reverse direction: with the Seed unpowered and V_MIDI up, R_TXPU and R_TXS in series can feed at most 0.18 mA towards the
+    Seed's TX pin, and RD 270 ohm towards its RX pin. Both are FT pins, which take up to 4.0 V unpowered with 0 mA
+    positive injection (architecture.md:247, DS12110 Tables 21-22).
+- **The loop's least current is 4.68 mA** (`midiLoopCurrentMin`: the rail's lowest, RA and RC 1 % high, Q_MIDI at its
+  VGS -2 V row of 4 ohm, a CA-033 receiver's 1.9 V and 220 ohm 5 % high), at least CA-033 p. 5's own 3.3 V reference
+  worst case of 4.472 mA.
 - **The 3.3 V budget** (`rail3v3Loads`) gains the footswitch pull-ups (0.69 mA), the buffer's ICC (80 uA, SCLS104F p. 5,
   6 V) and R_TXPU (0.19 mA), and the receiver's ICC (5.0 mA, H11L3M/D p. 3 at 5 V) and RD (12.7 mA while a 0 is
   received): **normal 201.3 mA, x 1.5 = 302 mA against 0.5 A; faulted 305 mA; idle 5.08 mA**, still under the 10 mA
@@ -1249,14 +1272,17 @@ Controller ruling (the owner may override). Read with `bun run parts lookup` on 
 - **The tip's 10 MOhm:** Vishay **VR25000001005JA100** (document 28907 p. 2: VR25 to 22 MOhm at 5 %, as RESISTOR_22M),
   the 0207 footprint; Mouser 594-5043DM10M00J, 291 in stock; Digi-Key BC4869CT-ND, 880. The MFR-25FBF52-10M lookup gave
   no stock figure at Mouser and no match at Digi-Key.
-- **C_SHLD 4.7 nF 2 kV:** Vishay **S472K69Y5PP63K7R**, S series, document 28515 rev. 08-Sep-2025
-  (https://www.vishay.com/docs/28515/sseries.pdf): p. 5, Y5P 2000 VDC 4700 pF, **diameter 17.5 mm max**, thickness 4.5 mm
-  max; p. 2 ordering code, lead spacing code 7 = 7.5 mm; lead diameter 0.6 mm. Its X7R table (p. 6) has no 2 kV 4700 pF
-  part, so Y5P, a class 2 dielectric like the full design's X7R. Footprint
-  `Capacitor_THT:C_Disc_D16.0mm_W5.0mm_P7.50mm` (pitch 7.5 mm, 1.0 mm drills for 0.6 mm leads): **its drawn body is 16.0
-  mm against the part's 17.5 mm maximum**, so the layout must keep 0.75 mm more clear around it than the courtyard shows.
-  No installed disc footprint is larger at 7.5 mm pitch. Mouser 594-S472K69Y5PP63K7R, 3,122 in stock; Digi-Key 12,898.
-  The TDK CK45-B3DD472KYVNA (14 mm, 7.5 mm) was looked at; its catalog could not be fetched, so it was not chosen.
+- **C_SHLD 4.7 nF 2 kV (fix round 1, after review):** Vishay **S472M47Z5UP63K7R**, S series, document 28515 rev.
+  08-Sep-2025 (https://www.vishay.com/docs/28515/sseries.pdf): p. 4, Z5U 2000 VDC 4700 pF, **diameter 12.0 mm max**,
+  thickness 4.5 mm max; p. 2 ordering code, M = +/-20 %, 6 = 0.60 mm leads, 3 = bulk, 7 = 7.5 mm lead spacing. Footprint
+  `Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm` (on disk: pitch 7.5 mm, 1.0 mm drills, outline 12.5 x 5.0 mm), which
+  covers the body. Digi-Key S472M47Z5UP63K7R-ND, 5,938 in stock; Mouser 594-S472M47Z5UP63K7R showed 0. **Why Z5U is
+  enough:** C_SHLD is the shell's high-frequency path to GND beside R_SHLD 1 MOhm (USB-05); nothing about the USB
+  signals or any level rests on its value, so a class 2 dielectric's swing with temperature and voltage changes only how
+  low that path's corner sits. The full design's own part is a class 2 X7R. **First chosen and withdrawn:** the Y5P
+  S472K69Y5PP63K7R, 17.5 mm across on the 16.0 mm footprint, whose body overran its courtyard (review). Neither this
+  document's X7R table (p. 6, no 2 kV 4700 pF part) nor the TDK CK45-B3DD472KYVNA (its catalog could not be fetched) was
+  taken.
 - **Footswitch headers:** TSW-102-07-G-S (CR-SEED-PANEL).
 - **Resistors, MFR-25FBF52** (CR-SEED-PASSIVES), Mouser stock on 2026-12-02: -5K1 (8,301), -12K (5,312), -20K (30,806),
   -2K49 (4,472), -1K2 (11,969), -100R (42,936), -18K (7,780), -1K (93,153), -130R (4,056), -10R (14,330), -220R
