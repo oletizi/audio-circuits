@@ -409,25 +409,24 @@ in Task 4 for want of a footprint.
   DETAIL unless said:
   - three pin holes **Ø1.2 +0.2/−0** ("3-Ø1.2"), drilled 1.2, at **5** pitch ("5", "5");
   - the pin row **16** from the shaft axis ("16");
-  - a **Ø7.5 +0.2/−0** hole on the shaft axis and a **Ø3 +0.2/−0** hole **7.8** from the axis on
-    the same line, away from the pins, both `np_thru_hole`;
+  - the detail's **Ø7.5 +0.2/−0** hole on the shaft axis and **Ø3 +0.2/−0** hole **7.8** from it
+    are **not** in the footprint (ruling below);
   - the body **Ø17** (front view), the Fab outline, centred on the axis;
   - pad numbers **1, 2, 3 left to right**, as the CIRCUIT diagram beside the detail draws them.
     **The detail itself numbers no hole**, so that order is read from the diagram, not from a label
     on a hole; the block that wires the pot (ccw 1, wiper 2, cw 3,
     `POTENTIOMETER_PIN_NUMBERS`) and Plan 2 should check it against a fitted part.
   - Not on the drawing, so chosen and said: a 0.5 mm copper ring (2.2 mm pads), pad 1 square,
-    origin on pad 1, courtyard 0.5 mm outside the body circle, the holes and the pads.
-- **For the layout, recorded and not ruled here.** The Ø7.5 hole sits on the shaft axis, where the
-  full design's both-fits scheme centres the TC-6610 button land (spec Decisions, "Both footprints
-  (pot and button) at every control position"; `mechanical-and-controls.md` §4.2). A Ø7.5 hole
-  reaches 3.75 (3.85 at +0.2) from the axis; `Button_Switch_THT:SW_PUSH_6mm`'s pads centred there
-  sit 3.95 from it with 2 mm copper, so **the hole cuts the button's pads**. The side view also puts
-  the board behind the body (leads run back 10.7 + 5 from the mounting face; the full design reads
-  the same, `mechanical-and-controls.md:50`, :251), where the Ø7.5 and Ø3 holes match the bushing
-  and the anti-rotation tab, which seat on the panel. The footprint carries both holes because the
-  drawing's PCB detail draws them; whether a board under the body needs them, or the button
-  footprint is the one to keep at the centre, is Plan 2's or the owner's to rule.
+    origin on pad 1, courtyard 0.5 mm outside the body circle and the pads.
+- **Ruling (fix round 1, after review): the Ø7.5 and Ø3 holes are panel features, not board
+  holes, and the footprint leaves them out.** They take the M7 bushing and the anti-rotation tab,
+  which seat on the panel. Evidence: the catalog's p. 3 side view bends the leads back behind the
+  body (10.7 + 5 from the mounting face), so nothing of the pot passes through the board;
+  `docs/h7-platform/mechanical-and-controls.md:50` puts the board 10.7 below the panel's inner face,
+  where the mounting face seats; and `:298` centres the button land on the pot axis, where a Ø7.5
+  hole (3.75 from the axis, 3.85 at +0.2) would cut `Button_Switch_THT:SW_PUSH_6mm`'s pads (3.95
+  from the axis, 2 mm copper). The board carries only the three pin holes; the panel drilling is
+  the enclosure's.
 
 ### CR-SEED-DC-JACK
 

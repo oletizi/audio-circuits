@@ -41,9 +41,10 @@ describe("footprintPadKinds with a project library", () => {
     expect(PROJECT_FOOTPRINT_LIBRARIES).toEqual({ h7_seed_prototype: H7_SEED_PROTOTYPE_LIBRARY })
     expect(H7_SEED_PROTOTYPE_LIBRARY.endsWith(path.join("circuits", "h7-seed-prototype", "footprints.pretty"))).toBe(true)
   })
-  test("the RV16AF-41: three pins and two mounting holes, all through-hole", () => {
-    // Taiwan Alpha 16mm Metal Shaft Series p. 3, RV16AF-41 PCB MOUNTING HOLE DETAIL: 3 x 1.2 pins, 7.5 and 3 holes.
-    expect(footprintPadKinds(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 5, smd: 0 })
+  test("the RV16AF-41: three pins, all through-hole, and no panel holes", () => {
+    // Taiwan Alpha 16mm Metal Shaft Series p. 3, RV16AF-41 PCB MOUNTING HOLE DETAIL: 3 x 1.2 pins. Its 7.5 and 3
+    // holes are panel features (bushing, anti-rotation tab) and are not on the board: CR-SEED-POT.
+    expect(footprintPadKinds(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 3, smd: 0 })
     expect(isThroughHole(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
   })
   test("the PJ-057AH: three slotted terminals and one locating peg, all through-hole", () => {

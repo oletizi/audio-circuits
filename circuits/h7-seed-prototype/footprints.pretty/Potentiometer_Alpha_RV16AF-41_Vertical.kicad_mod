@@ -3,7 +3,7 @@
 	(generator "h7_seed_prototype")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Potentiometer, Alpha (Taiwan) RV16AF-41, 16 mm single unit, vertical terminals, metal bushing. Drawn from Taiwan Alpha Electronic Co. '16mm Rotary Type, Metal Shaft Series' catalog (no document number or revision printed; PDF created 2019-07-24), page 3, row RV16AF-41, PCB MOUNTING HOLE DETAIL: 3 x 1.2 +0.2/-0 holes at 5 pitch, 16 from the shaft axis; 7.5 +0.2/-0 hole on the shaft axis; 3 +0.2/-0 hole 7.8 from the axis; body 17 dia from the front view. Pin numbers 1-2-3 left to right as the CIRCUIT diagram beside the detail draws them; the detail itself numbers no hole. Pad copper is 0.5 mm ring (not given on the drawing). https://static.rapidonline.com/pdf/571098_v1.pdf")
+	(descr "Potentiometer, Alpha (Taiwan) RV16AF-41, 16 mm single unit, vertical terminals, metal bushing. Drawn from Taiwan Alpha Electronic Co. '16mm Rotary Type, Metal Shaft Series' catalog (no document number or revision printed; PDF created 2019-07-24), page 3, row RV16AF-41, PCB MOUNTING HOLE DETAIL: 3 x 1.2 +0.2/-0 holes at 5 pitch, 16 from the shaft axis; body 17 dia from the front view. The detail's 7.5 hole on the axis and 3 hole 7.8 from it are NOT drawn: they take the M7 bushing and the anti-rotation tab, which seat on the panel, while the side view bends the leads back behind the body so nothing of the pot passes through the board (controller ruling CR-SEED-POT). Pin numbers 1-2-3 left to right as the CIRCUIT diagram beside the detail draws them; the detail itself numbers no hole. Pad copper is 0.5 mm ring (not given on the drawing). https://static.rapidonline.com/pdf/571098_v1.pdf")
 	(tags "potentiometer alpha RV16AF 16mm vertical")
 	(property "Reference" "REF**"
 		(at 5 2.6 0)
@@ -56,7 +56,7 @@
 	(attr through_hole)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
-		(start -4.8 -25)
+		(start -4 -25)
 		(end 14 -25)
 		(stroke
 			(width 0.05)
@@ -77,7 +77,7 @@
 	)
 	(fp_line
 		(start 14 1.6)
-		(end -4.8 1.6)
+		(end -4 1.6)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -86,8 +86,8 @@
 		(uuid "7173c680-3604-4404-a621-4a651914777c")
 	)
 	(fp_line
-		(start -4.8 1.6)
-		(end -4.8 -25)
+		(start -4 1.6)
+		(end -4 -25)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -105,20 +105,6 @@
 		(fill no)
 		(layer "F.Fab")
 		(uuid "f84a2c25-9771-48f8-8e75-1b4e90646577")
-	)
-	(pad "" np_thru_hole circle
-		(at 5 -16)
-		(size 7.5 7.5)
-		(drill 7.5)
-		(layers "*.Cu" "*.Mask")
-		(uuid "d4055192-d14a-48a8-b944-37cd63d9e6bd")
-	)
-	(pad "" np_thru_hole circle
-		(at -2.8 -16)
-		(size 3 3)
-		(drill 3)
-		(layers "*.Cu" "*.Mask")
-		(uuid "2008f1ba-30ec-497a-8b6d-ddcd1dfeac04")
 	)
 	(pad "1" thru_hole rect
 		(at 0 0)
