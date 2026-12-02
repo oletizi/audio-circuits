@@ -8,9 +8,11 @@
  * Included unchanged, each under the prefix the full pedal gives it (circuits/h7-platform/pedal-board.ts) and
  * each port bound to the net of its own name, as the pedal binds them:
  * - `codec`, `codec_sup`, `sai_iso` (circuits/h7-platform/pedal/), footprinted from Task 4's
- *   CODEC_PATH_BLOCK_FOOTPRINTS. One exception to the identity binding: codec_sup's PF_TRIP goes to GND, its
+ *   CODEC_PATH_BLOCK_FOOTPRINTS. One exception to the identity binding: codec_sup's PF_TRIP is on GND, its
  *   inactive level (CR-SEED-PF-TRIP): Q_PFR's gate (codec-sup.ts, q_pfr pin 1) low holds the reset released;
- *   PF_TRIP is "high when tripped" (power.md:142), and the prototype has no supervisor to drive it.
+ *   PF_TRIP is "high when tripped" (power.md:142), and the prototype has no supervisor to drive it. Since Task 10
+ *   the net is renamed GND inside the block rather than its port bound to GND (`withPfTripOnGround`), so the
+ *   block's page carries one label for GND; the connectivity is the same.
  * - `adc_drv` (circuits/h7-platform/pedal/adc-drv.ts), the full design's ADC drivers, which are analog.md
  *   sections 6.1 and 6.5 transcribed, on 5V_A with a VBIAS_x node per channel; its IN_FOLLOW_x inputs are
  *   bound to CODEC_IN_x, the codec side of the input selectors.
@@ -25,7 +27,7 @@
  *   (CR-SEED-CODEC-PATH-SUPPLY), where the full design has VIN_A and VMID_x.
  */
 import { circuit } from "../../../lib/model/index.ts"
-import type { Network } from "../../../lib/model/index.ts"
+import type { Connection, Network } from "../../../lib/model/index.ts"
 import { CAPACITOR, RESISTOR } from "../../h7-platform/parts.ts"
 import { C10U_50V, OPA1688 } from "../../h7-platform/pedal-parts.ts"
 import { adcDrvBlock } from "../../h7-platform/pedal/adc-drv.ts"
@@ -135,8 +137,6 @@ export const CODEC_PATH_REUSED: ReadonlyArray<{ readonly prefix: string; readonl
 
 /** Port bindings that are not identity: the prototype's own net for a reused block's port. */
 const REBIND: Readonly<Record<string, string>> = {
-  /** CR-SEED-PF-TRIP: Q_PFR's gate held at PF_TRIP's inactive level. */
-  PF_TRIP: GND,
   /** The ADC drivers' inputs are the codec side of the input selectors. */
   IN_FOLLOW_L: "CODEC_IN_L",
   IN_FOLLOW_R: "CODEC_IN_R",
@@ -152,17 +152,55 @@ function bindings(network: Network): Record<string, string> {
   return Object.fromEntries(Object.keys(network.ports).map((port) => [port, REBIND[port] ?? port]))
 }
 
+/**
+ * CR-SEED-PF-TRIP: codec_sup's PF_TRIP net renamed to GND inside the block, and the port dropped, so Q_PFR's
+ * gate sits on GND. Done here rather than by binding the PF_TRIP port to GND because a block whose PF_TRIP and
+ * GND ports both bind to GND would carry two hierarchical labels for one net on its page, which
+ * `drawingPagesFromNetwork` refuses (Task 10). The connectivity is the binding's, pin for pin.
+ */
+function withPfTripOnGround(network: Network): Network {
+  if (network.ports.PF_TRIP !== "PF_TRIP" || network.ports.GND !== GND) {
+    throw new Error(
+      "codec-path.ts: codecSupBlock() no longer has ports PF_TRIP and GND on nets of those names; CR-SEED-PF-TRIP ties " +
+        "PF_TRIP to GND by renaming that net, so re-read codec-sup.ts and restate the tie. Not defaulted: a guessed net would float Q_PFR's gate",
+    )
+  }
+  const onGround = (pins: Readonly<Record<string, Connection>>): Record<string, Connection> =>
+    Object.fromEntries(Object.entries(pins).map(([pin, c]) => [pin, c.kind === "net" && c.net === "PF_TRIP" ? { kind: "net", net: GND } : c]))
+  const { PF_TRIP: _dropped, ...ports } = network.ports
+  return {
+    ...network,
+    ports,
+    components: network.components.map((c) => ({ ...c, pins: onGround(c.pins), units: c.units.map((u) => ({ ...u, pins: onGround(u.pins) })) })),
+  }
+}
+
+/** One codec-path block as a board includes it: its prefix, its footprinted network, and its port bindings. */
+export interface CodecPathPart {
+  readonly prefix: string
+  readonly network: Network
+  readonly bindings: Readonly<Record<string, string>>
+}
+
+/**
+ * The codec path's six blocks, each to be `include()`d directly by a board: include() refuses a network that
+ * itself holds blocks, so the board (Task 10) includes these rather than `codecPathBlock()`.
+ */
+export function codecPathParts(): readonly CodecPathPart[] {
+  const reused = CODEC_PATH_REUSED.map(({ prefix, build, footprints }) => {
+    const built = withFootprints(build(), footprints)
+    return { prefix, network: prefix === "codec_sup" ? withPfTripOnGround(built) : built }
+  })
+  const own = [
+    { prefix: "supply", network: withFootprints(supplyBlock(), SUPPLY_FOOTPRINTS) },
+    { prefix: "diff", network: withFootprints(diffBlock(), DIFF_FOOTPRINTS) },
+  ]
+  return [...reused, ...own].map(({ prefix, network }) => ({ prefix, network, bindings: bindings(network) }))
+}
+
 export function codecPathBlock(): Network {
   const builder = circuit()
-  for (const { prefix, build, footprints } of CODEC_PATH_REUSED) {
-    const net = withFootprints(build(), footprints)
-    builder.include(prefix, net, bindings(net))
-  }
-  const own: ReadonlyArray<readonly [string, Network]> = [
-    ["supply", withFootprints(supplyBlock(), SUPPLY_FOOTPRINTS)],
-    ["diff", withFootprints(diffBlock(), DIFF_FOOTPRINTS)],
-  ]
-  for (const [prefix, net] of own) builder.include(prefix, net, bindings(net))
+  for (const { prefix, network, bindings: bound } of codecPathParts()) builder.include(prefix, network, bound)
   for (const p of PORTS) builder.port(p, p)
   return builder.done()
 }

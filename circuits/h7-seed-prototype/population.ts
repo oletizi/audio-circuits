@@ -49,7 +49,7 @@
  */
 import { UnionFind } from "../../lib/model/union-find.ts"
 import type { Component, Connection, Network, Unit } from "../../lib/model/index.ts"
-import { isThroughHole } from "../../lib/kicad/footprint-pads.ts"
+import { isThroughHole, type ProjectFootprintLibraries } from "../../lib/kicad/footprint-pads.ts"
 
 export type Configuration = "seed-default" | "board-codec"
 
@@ -334,12 +334,12 @@ function alternativeFindings(ctx: Context, manifest: PopulationManifest): string
   return out
 }
 
-function throughHoleFindings(ctx: Context, footprintDir: string): string[] {
+function throughHoleFindings(ctx: Context, footprintDir: string, projectLibraries: ProjectFootprintLibraries): string[] {
   const out: string[] = []
   for (const c of ctx.fitted.values()) {
     const fp = c.part?.footprint
     if (fp === undefined) out.push(`${ctx.config} fits "${c.id}", which has no footprint, so it cannot be shown through-hole`)
-    else if (!isThroughHole(fp, footprintDir)) out.push(`${ctx.config} fits "${c.id}" with footprint ${fp}, which is not through-hole; every part the Seed default fits is through-hole`)
+    else if (!isThroughHole(fp, footprintDir, projectLibraries)) out.push(`${ctx.config} fits "${c.id}" with footprint ${fp}, which is not through-hole; every part the Seed default fits is through-hole`)
   }
   return out
 }
@@ -350,6 +350,8 @@ export function populationFindings(
   manifest: PopulationManifest,
   footprintDir: string,
   paths: AudioPaths,
+  /** Project footprint libraries by nickname, for footprints the KiCad install does not ship (Task 10); an unknown nickname throws in `isThroughHole`. */
+  projectLibraries: ProjectFootprintLibraries = {},
 ): string[] {
   const onBoard = new Set(network.components.map((c) => c.id))
   const findings: string[] = []
@@ -357,7 +359,7 @@ export function populationFindings(
     const fitted = fittedNetwork(network, manifest, config)
     const ctx: Context = { config, onBoard, fitted: new Map(fitted.components.map((c) => [c.id, c])) }
     if (config === "seed-default") {
-      findings.push(...throughHoleFindings(ctx, footprintDir))
+      findings.push(...throughHoleFindings(ctx, footprintDir, projectLibraries))
       for (const p of paths.seed) findings.push(...pathFindings(ctx, p))
     } else {
       for (const p of [...paths.codec, ...paths.digital]) findings.push(...pathFindings(ctx, p))
