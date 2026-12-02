@@ -14,7 +14,7 @@ import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts
 import type { Component, Network } from "../../lib/model/index.ts"
 import { checkInterface } from "../../circuits/h7-platform/interface-check.ts"
 import {
-  BOARD_SOCKETS, DESIGNATORS, NOTES, PAGE_GROUPS, PAGE_NOTES, PIN_NUMBERS, SOCKET_ONLY_NETS, drawingPages, h7SeedPrototype,
+  BOARD_SOCKETS, DESIGNATORS, NOTES, PAGE_GROUPS, PAGE_NOTES, SOCKET_ONLY_NETS, drawingPages, h7SeedPrototype,
 } from "../../circuits/h7-seed-prototype/board.ts"
 import { RELAY_CONTACTS } from "../../circuits/h7-seed-prototype/blocks/bypass.ts"
 import { USB_LINKS } from "../../circuits/h7-seed-prototype/blocks/io.ts"
@@ -25,7 +25,6 @@ import {
 import { pin38Findings } from "../../circuits/h7-seed-prototype/pin38.ts"
 import { fittedNetwork, populationFindings, type AudioPaths, type PopulationManifest } from "../../circuits/h7-seed-prototype/population.ts"
 import { VA_ALLOCATION } from "../../circuits/h7-seed-prototype/supplies.ts"
-import { drawingPagesFromNetwork } from "../../tools/draught/drawing-pages.ts"
 import { loadDeclaration } from "../../tools/perfboard/declaration.ts"
 import { importCircuitModule } from "../../tools/perfboard/load.ts"
 import path from "node:path"
@@ -291,17 +290,6 @@ describe("the pages", () => {
     expect(NOTES.length).toBe(io.length)
   })
 
-  test("with a stand-in symbol on each part that has none (test data only: Device:R, an installed name, stands in for every one), every block lowers to its own page", () => {
-    const dual = { A: { out: "1", "in-": "2", "in+": "3" }, B: { "in+": "5", "in-": "6", out: "7" }, package: { "v-": "4", "v+": "8" } }
-    const stood: Network = {
-      ...BOARD,
-      components: BOARD.components.map((c) => c.part?.symbol !== undefined ? c : { ...c, part: { ...c.part, symbol: "Device:R", ...(c.units.length > 1 ? { symbolPins: dual } : {}) } }),
-    }
-    const pins = { ...PIN_NUMBERS, connector: { ...PIN_NUMBERS.connector, T: "1", R: "2", S: "3" } }
-    const pages = drawingPagesFromNetwork(stood, DESIGNATORS, pins, PAGE_GROUPS)
-    expect(pages.map((p) => p.block)).toEqual(BLOCK_ORDER)
-  })
-
   test("boards/h7-seed-prototype declares this module, and `make draw` finds a multi-page board there: drawingPages, no drawingIntent", async () => {
     const declaration = loadDeclaration(path.join(import.meta.dir, "../../boards/h7-seed-prototype/perfboard.json"))
     expect(declaration.kind).toBe("pcb")
@@ -313,11 +301,12 @@ describe("the pages", () => {
     expect(typeof module.PROJECT_SYMBOL_LIBRARY).toBe("string")
   })
 
-  // NOT DELIVERED (Task 10 report, NEEDS_CONTEXT): 190 of the board's parts carry no KiCad symbol (Task 4 left symbols to
-  // "the block's work when it draws the part", circuits/h7-seed-prototype/parts.ts), the TLC2272 and MCP6002 duals no
-  // symbolPins, and the 3.5 mm MIDI jacks' T/R/S no pin numbers. drawingPages() refuses at the first such part. This
-  // test passes once those are assigned and checked against their data sheets; then drop `.failing`.
-  test.failing("drawingPages() returns one page per block", () => {
+  // Settled by plan Task 10b (CR-SEED-SYMBOLS): Task 10 left 190 parts without a KiCad symbol, the TLC2272 and MCP6002
+  // duals without symbolPins and the MIDI jacks' T/R/S unnumbered, and this test was `.failing`. Every part now carries a
+  // stock symbol, checked against its data sheet in tests/circuits/h7-seed-prototype-symbols.test.ts, which also holds
+  // the board's connectivity to the fixture captured before the change. The stand-in-symbol test that stood here is
+  // deleted with it: no part is left for a stand-in to stand for.
+  test("drawingPages() returns one page per block", () => {
     expect(drawingPages().map((p) => p.block)).toEqual(BLOCK_ORDER)
   })
 })

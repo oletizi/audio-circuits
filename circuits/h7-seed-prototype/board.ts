@@ -30,14 +30,22 @@ import { panelBlock } from "./blocks/panel.ts"
 import { powerBlock } from "./blocks/power.ts"
 import { seedBlock, SEED_SOCKETS } from "./blocks/seed.ts"
 import { DESIGNATORS } from "./designators.ts"
+import { MIDI_JACK_PIN_NUMBERS } from "./parts.ts"
+import type { PinNumbers } from "../../lib/kicad/from-network.ts"
 
 // The project symbol library the reused pedal blocks' symbols draw from (the PCM3060, the OPA1688, the
 // SN74LVC parts, the TPS7A4901 and TPS7A2433); `make draw` reads this export (tools/draught/draw-intent.ts).
 export { PROJECT_SYMBOL_LIBRARY } from "../h7-platform/parts.ts"
 export { DESIGNATORS } from "./designators.ts"
 
-/** Pin numbers by kind: the pedal's (`pedal/build.ts`), since every kind here is one the pedal draws. */
-export const PIN_NUMBERS = PEDAL_PIN_NUMBERS
+/**
+ * Pin numbers by kind: the pedal's (`pedal/build.ts`), since every kind here is one the pedal draws, with the MIDI
+ * jacks' T, R and S added to `connector` (`MIDI_JACK_PIN_NUMBERS`, CR-SEED-SYMBOLS; plan Task 10b).
+ */
+export const PIN_NUMBERS: PinNumbers = {
+  ...PEDAL_PIN_NUMBERS,
+  connector: { ...PEDAL_PIN_NUMBERS.connector, ...MIDI_JACK_PIN_NUMBERS },
+}
 
 /** The Seed sockets as the board names them, for `checkInterface`. */
 export const BOARD_SOCKETS = { J_MOD_A: `seed_${SEED_SOCKETS.a}`, J_MOD_B: `seed_${SEED_SOCKETS.b}` } as const

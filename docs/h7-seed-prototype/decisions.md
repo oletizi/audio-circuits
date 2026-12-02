@@ -20,7 +20,7 @@ and checked by `tests/circuits/h7-seed-prototype-parts.test.ts`, which reads eac
 and asserts it is through-hole.
 
 Symbols are not chosen here: a symbol is checked pin for pin against its data sheet, which is the
-work of the block that draws the part.
+work of the block that draws the part. (No block did; plan Task 10b set every symbol, CR-SEED-SYMBOLS below.)
 
 ### CR-SEED-OPAMP
 
@@ -1354,6 +1354,74 @@ Controller ruling (the owner may override).
   jacks' T, R, S pins no pin numbers in `PIN_NUMBERS`. `drawingPages()` refuses at the first such part. The test marks
   that behaviour as not delivered (`test.failing`) and shows every block lowering to its page with test-only stand-in
   symbols. The symbols are to be chosen on disk and checked pin for pin against each data sheet before Task 11 draws.
+  **Settled by plan Task 10b, CR-SEED-SYMBOLS below**: the `test.failing` is now a passing test, and the stand-in test
+  is deleted.
+
+## Symbols (plan Task 10b)
+
+Every part carries a KiCad symbol (`circuits/h7-seed-prototype/parts.ts`), and `drawingPages()` lowers all thirteen
+pages. The test is `tests/circuits/h7-seed-prototype-symbols.test.ts`; the non-generic parts' data sheet tables are
+`circuits/h7-seed-prototype/symbol-pin-tables.ts`.
+
+### CR-SEED-SYMBOLS
+
+Controller ruling (the owner may override).
+
+- **The order of choice is the h7-pedal's** (spec C4, `circuits/h7-platform/pedal-parts.ts`): the part's own stock
+  symbol where one is installed; otherwise a stock symbol with the same pin numbers, named here; generic `Device` and
+  `Connector_Generic` symbols for passives and headers. No project symbol is added. Every name was read from
+  `/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols`, and `tests/kicad/symbol-names.test.ts` sweeps them.
+  Parts kept from the full design keep its symbols, and the codec path's parts are the h7-pedal's, unchanged.
+- **Own stock symbols:** MCP6002-I/P `Amplifier_Operational:MCP6002-xP`; R-78E3.3-0.5 `Converter_DCDC:R-78E3.3-0.5`;
+  G6K-2P-Y-DC3 `Relay:G6K-2` (the h7-pedal's relay symbol; K106-E1-11 p. 6 gives the through-hole G6K-2P-Y the same
+  terminals 1-8 as the G6K-2F-Y, CR-SEED-RELAY); 1N4148-TAP `Diode:1N4148`; 1N5819RLG `Diode:1N5819`; BAT43-TAP
+  `Diode:BAT43`; H11L1M `Isolator:H11L1`, whose own Datasheet field is onsemi H11L3M/D, the document CR-SEED-MIDI-IN
+  chose the part from. Its pins agree with H11L3M/D Rev. 4 p. 1 (1 anode, 2 cathode, 3 unnamed, typed `no_connect` on
+  the symbol and NC in the model, 4 VO, 5 GND, 6 VCC).
+- **Stand-ins, each the same pinout:**
+  - **TLC2272ACP -> `Amplifier_Operational:TLC272`.** No TLC2272 symbol is installed. SLOS190H p. 3-4 (P package):
+    1OUT 1, 1IN- 2, 1IN+ 3, VDD-/GND 4, 2IN+ 5, 2IN- 6, 2OUT 7, VDD+ 8; the TLC272 symbol has section 1 on 1-3, section
+    2 on 5-7 and the supply (V-, V+) on 4 and 8 as unit 3. `symbolPins` (`DUAL_OPAMP_PINS`): A out 1, in- 2, in+ 3; B in+
+    5, in- 6, out 7; package v- 4, v+ 8. The MCP6002 (DS20001733L p. 11 Table 3-1, PDIP) has the same table.
+  - **SN74HC125N -> `74xx:74LS125`.** No 74HC125 symbol is installed (`74xx` has 74LS125, 74AHCT125, 74LVC125).
+    SCLS104F p. 3 Pin Functions: gate k is OE, A, Y at 1-2-3, 4-5-6, 10-9-8, 13-12-11; GND 7, VCC 14. The 74LS125
+    symbol has the same four gates as units 1-4, each with its OE drawn as the inverted input (pin 1 at the gate's foot,
+    read on disk), A as the input and Y as the 3-state output, and GND 7, VCC 14 as unit 5.
+  - **LM2940CT-12/NOPB -> `Regulator_Linear:L7812`.** No LM2940 symbol is installed. SNVS769J p. 3 (NDE): 1 IN, 2 GND,
+    3 OUT; L7812 names its pins IN, GND, OUT on 1, 2, 3. The TO-220's tab (pin 4, GND) has no lead and no pad on
+    `TO-220-3_Vertical`, so neither the symbol nor the model carries it.
+  - **TN0702N3-G -> `Transistor_FET:Q_NMOS_SGD`; LP0701N3-G -> `Transistor_FET:Q_PMOS_SGD`.** No symbol of either
+    part is installed. The generic SGD symbols name pin 1 S, 2 G, 3 D, the leads' order in DSFP-TN0702 C080813 p. 1
+    and p. 5 (CR-SEED-RELAY-DRIVER-PINS, `NFET_PADS`) and DS20005447A p. 6 Table 3-1.
+  - **1N5242B -> `Device:D_Zener`.** `Diode` has no 1N52xx symbol; the h7-pedal's Zener (BZT52C12) uses the same
+    generic. 1 K, 2 A, as `PEDAL_PIN_NUMBERS.diode` numbers cathode and anode.
+- **Connectors:** PJ-057AH `Connector:Barrel_Jack_Switch` (CR-SEED-DC-JACK already read 1 centre, 2 sleeve, 3 switch
+  off p. 2's SCHEMATIC and off the symbol; pad 3 is now drawn, on no net); SJ1-3523N `Connector_Audio:AudioJack3`,
+  whose pins are numbered T, R, S, as the footprint's pads are, so the board's `PIN_NUMBERS.connector` maps T, R, S to
+  themselves (`MIDI_JACK_PIN_NUMBERS`). The data sheet numbers the terminals 1 sleeve, 2 tip, 3 ring (SJ1-352XN p. 2);
+  neither the symbol nor the footprint uses those numbers. Selector headers `Connector_Generic:Conn_01x03`; spare
+  header `Conn_01x07`; USB data links `Conn_02x02_Odd_Even`, which numbers 1-2 and 3-4 across a row as
+  PinHeader_2x02 does (`USB_LINKS`).
+- **Passives and switches:** every resistor, the 0 ohm links included, `Device:R`; every ceramic, film and the 2 kV
+  disc `Device:C`; the aluminium parts **ECA-1VM100, UPJ1V101MPD and UPJ1V220MDD `Device:C_Polarized`**, whose pin 1
+  is +, and on every use the model's `a` is the positive node (each bulk on its rail to GND, C_VMID and C_VBO on their
+  bias node to GND, C_DC "+ toward the op-amp"). **UES1H100MPM, bipolar, `Device:C`**: a polarised symbol would draw a
+  + the part does not have. The trimmers (PT6KV) `Device:R_Potentiometer_Trim`, numbered by the h7-pedal's
+  `POTENTIOMETER_PIN_NUMBERS` (CR-PEDAL-KINDS: ccw 1, wiper 2, cw 3); pin 2 is the symbol's side pin. B3F-1000
+  `Switch:SW_Push`, pins 1 and 2 as the model has them.
+- **The SN74HC125N's model shape is not changed.** `drawingPagesFromNetwork` writes each pin as `REF.<number>` and never
+  names a unit; copperhead places one instance per symbol unit that has a referenced pin of its own
+  (`draughting/copperhead/src/kicad/draft/engine.ts`, "instance expansion"). U_MIDIDRV's model numbers all fourteen
+  pins, so all five units are referenced: gate 1 wired, gates 2-4 tied off as the model ties them (OE to V_MIDI, A to
+  GND, Y no-connect), and the supply unit. The test asserts every unit of every multi-unit symbol on every page has a
+  referenced pin. If copperhead treats a single-unit model on a multi-unit symbol differently, Task 11's draw shows it,
+  and the change then is the model's shape in `blocks/io.ts`.
+- **Connectivity is unchanged.** `tests/fixtures/h7-seed-prototype-connectivity.json` is the board's nets as sets of
+  `<component id>.<pin key>`, and its no-connect pins, captured at 60840b49 before any symbol was set; the test compares
+  the board against it, with a negative control (one op-amp input moved) that fails the comparison.
+- **Cost if wrong:** a stand-in whose pin numbers matched but whose drawing implies a different part (the L7812 reads as
+  a 78xx) misleads only a reader of the page; the value field carries the MPN. A pin number wrong against the data
+  sheet would put a net on the wrong lead of the built board; that is what the data sheet tables are there to catch.
 
 ## Choices left open
 
