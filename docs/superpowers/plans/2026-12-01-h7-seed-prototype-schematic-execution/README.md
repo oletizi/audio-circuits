@@ -56,7 +56,7 @@ state of the task.
 | 10 | the board, its manifest and designators | 26e31cbf..ff358db1 | clean |
 | 10b | KiCad symbols for every part (inserted, plan amended at 60840b49) | 60840b49..069a90b6 | clean |
 | 11 | drawing the thirteen pages and the root, and the owner's verdicts | 069a90b6..8567b7f7 | phase A reviewed (spec pass, quality approved; one important and three minor findings), fix round 1 at cee09b34 re-reviewed by the controller; phase B: all fourteen sheets approved by the owner, verbatim, committed at 8567b7f7 |
-| 12 | bring-up notes and this record | from 8567b7f7 | review not yet run; added here afterwards |
+| 12 | bring-up notes and this record | from 8567b7f7 | spec pass, quality changes needed (one important, eight minor); fix round 1 follows `task-12-review.md` |
 
 ## What is here
 
@@ -68,12 +68,12 @@ state of the task.
 | `task-N-brief.md` | what each task was asked to do (1 to 4, 4b, 5 to 10, 10b, 11, 12) |
 | `task-12-carried.md` | the sixteen items earlier tasks carried to the bring-up notes, given to Task 12 with its brief |
 | `task-N-report.md` | what the implementer says it did (1 to 4, 4b, 5 to 10, 10b, 11, 12); `task-11-fix1-report.md` is Task 11's fix round |
-| `task-N-review.md` | the reviewer's findings on that report (1 to 4, 4b, 5 to 10, 10b, 11) |
+| `task-N-review.md` | the reviewer's findings on that report (1 to 4, 4b, 5 to 10, 10b, 11, 12) |
 | `task-N-rereview-1.md` | the scoped re-review after a fix round (1, 4, 4b, 5, 7, 8, 9) |
 
 Task 11's fix round was re-reviewed by the controller inline (five files, 29
-lines; the ledger records it), so there is no `task-11-rereview-1.md`. Tasks 6,
-10 and 10b were clean at first review. Tasks 2, 3 and 6 had no fix round.
+lines; the ledger records it), so there is no `task-11-rereview-1.md`. Tasks 2,
+3, 6, 10 and 10b were clean at first review and had no fix round.
 
 ## What is deliberately not here
 
@@ -82,8 +82,9 @@ lines; the ledger records it), so there is no `task-11-rereview-1.md`. Tasks 6,
 
 ## What is added afterwards
 
-Task 12's review, and any re-review after a fix round on it, are added to this
-directory once they have run, with the ledger re-copied at the same time.
+Task 12's review was added with its fix round 1, the ledger re-copied at the
+same time; the re-review of that fix round, and the ledger again, are added
+once it has run.
 
 ## A caution about this directory's contents
 

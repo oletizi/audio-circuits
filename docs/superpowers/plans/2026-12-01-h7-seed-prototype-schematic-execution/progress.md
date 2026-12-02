@@ -177,3 +177,5 @@ Verdict, io.kicad_sch: owner said "approved" (verbatim). Root sheet sent next (e
 Verdict, root h7-seed-prototype.kicad_sch: owner said "approved" (verbatim).
 Verdicts committed: 8567b7f7. Task 11: complete (069a90b6..8567b7f7); all 14 sheets approved.
 Task 12: dispatched (BASE 8567b7f7, opus); carried list at task-12-carried.md.
+Task 12: DONE_WITH_CONCERNS (8567b7f7..080b73d8). Concerns 2-4 are errors in my carried list (70 C coil not ambient; oscillation item sources; MIDI floor already closed in T9) — implementer followed the sources, accepted. Concern 1: no trimmer position in the model; doc states targets and travel ranges — accepted. Review dispatched (opus).
+Task 12 review: spec PASS, quality CHANGES NEEDED; 0C/1I/8M (I1: bolded 26 V input rule; Seed VIN 17 V and S-1 9-12 V must lead). Fix round 1: implementer resumed with all nine.

@@ -40,16 +40,29 @@ Contents:
 
 ## 1. Before you start
 
-**Use a 12 V adapter if you want the full output level.** The supply rules allow a 9-12 V adapter (contract
-S-1). On a 9 V adapter everything works, but the output stages are about 1 dB short of the full output swing
-on the op-amp data sheet's guaranteed figures: full output needs the analog rail VA_PROTO at 9.27 V or more,
-which takes an adapter of at least 9.87 V. A 12 V adapter gives every stage its full level. Sources:
-CR-SEED-VA-PROTO ("The headroom, and what a 9 V adapter cannot give"), and the same shortfall for the output
-stages in CR-SEED-AUDIO-OUT ("Headroom") and for the board codec's output in CR-SEED-CODEC-PATH-SUPPLY. The
-test `tests/circuits/h7-seed-prototype-power.test.ts` asserts both the 12 V pass and the 9 V shortfall.
+**Use a 9-12 V adapter, and never more than 17 V with a Seed fitted.** D1 passes the adapter straight to the
+Seed's VIN, pin 39 (CR-SEED-POWER-ENTRY), and a Seed's VIN is rated to 17 V with no survival above it, so Seed
+benches run on 9-12 V supplies only (contract S-1, `circuits/h7-platform/module-interface.json`,
+`seedExceptions`; spec, Decisions table, "9 V barrel jack feeding the Seed's VIN").
 
-**Do not exceed 26 V in.** VA_PROTO is held at or under 12.6 V for any input up to the LM2940's 26 V; above
-that the board is not protected, and the Seed's own limit is 17 V in any case (CR-SEED-VA-PROTO, "The bound").
+**With a Seed fitted, start on a 9 V adapter, and move to 12 V only once section 7.1's measurement is taken.**
+The full design's bench rule narrows S-1 to 9 V *"until bring-up measures a Seed's VIN current and capacitance"*
+(EC-SEED-BENCH, `docs/h7-platform/power.md`; R-50). Its stated reasons are the full design's own: a switch
+(Q_MSW) this board does not carry, and a hot-plug bound computed for the full design's input. No ruling says
+whether it applies to this board, so these notes follow it until one does.
+
+**12 V is recommended for the full output level.** On a 9 V adapter everything works, but the output stages
+are about 1-1.2 dB short of the full output swing on the op-amp data sheet's guaranteed figures: the output
+level stage is 1.04 dB short (CR-SEED-VA-PROTO, "The headroom, and what a 9 V adapter cannot give"), and the
+common output follower after it about 1.2 dB (CR-SEED-AUDIO-OUT, "Headroom"). The 9.87 V adapter that
+CR-SEED-VA-PROTO gives as the least for full output is the level stage's figure; the follower needs somewhat
+more, and no source computes how much. A 12 V adapter gives every stage its full level; the board codec's
+output has the same shortfall on 9 V (CR-SEED-CODEC-PATH-SUPPLY). The test
+`tests/circuits/h7-seed-prototype-power.test.ts` asserts both the 12 V pass and the 9 V shortfall.
+
+**What the board alone survives, not a usable input:** with no Seed fitted, the board's own parts are protected
+up to 26 V, the LM2940's input limit, which holds VA_PROTO at or under 12.6 V; above 26 V the board is not
+protected (CR-SEED-VA-PROTO, "The bound"). With a Seed fitted, the 17 V limit above is the one that binds.
 
 **Reverse polarity.** D1 and D2 (1N5819) block a reversed adapter up to 40 V (CR-SEED-POWER-ENTRY).
 
@@ -124,15 +137,18 @@ from the diagram.
 (CR-SEED-RELAY-DRIVER-PINS). The board's pads are **1 source, 2 gate, 3 drain** (`NFET_PADS`). Q1 drives the
 relays; Q3 and Q4 switch the LEDs with the same part and the same pads (CR-SEED-PANEL).
 
-**Do:** with a meter on diode test, hold the part with its flat face towards you, leads down. Put red on the left
+**Do:** first touch all three leads together (for example against a piece of foil), so that no charge left on the
+gate holds the part on and makes drain and source conduct both ways. Then, with a meter on diode test, hold the
+part with its flat face towards you, leads down. Put red on the left
 lead (taken as source) and black on the right lead (taken as drain). **Expect:** the body diode's forward drop,
 up to 1.0 V (DSFP-TN0702 p. 2), on that pair and in that direction only; no other pair, either way round, shows a
 diode drop. If another pair does, the pad mapping is wrong: do not fit the part, and report it.
 
 ### 4.3 Level trimmers (RV1-RV4) set to minimum before fitting
 
-**Why:** every level trimmer starts at minimum gain, so no first signal can overdrive a codec input pin
-(CR-SEED-SEED-OVERDRIVE, "Bring-up rule"; CR-SEED-REV7-PROVISIONAL). Each trimmer is wired as a variable
+**Why:** every level trimmer starts at minimum gain, so a small first signal cannot overdrive a codec input pin
+(CR-SEED-SEED-OVERDRIVE, "Bring-up rule"; CR-SEED-REV7-PROVISIONAL). Minimum gain alone does not make a
+full-scale signal safe on a Rev7: that is why section 9.3 uses a small test level first. Each trimmer is wired as a variable
 resistance in its stage's feedback between its pin 1 and its joined pins 2 and 3, and minimum gain is zero
 resistance there (`circuits/h7-seed-prototype/blocks/audio-in.ts` and `audio-out.ts`; the solver's convention
 in `nodal.ts`, trim 0 = no resistance between the counter-clockwise end and the wiper).
@@ -212,10 +228,9 @@ no oscillation.
 - **VMID_PROTO** (the mid-rail follower U3, its output pin 1): the one buffered mid-rail every Seed-side stage
   and, on the board codec build, both difference amplifiers return to (CR-SEED-VA-PROTO, "VMID_PROTO";
   CR-SEED-CODEC-PATH-SUPPLY).
-- **The input level stages' outputs** (U5 pins 1 and 7): R_S 2.2 kΩ sits inside each stage's feedback loop, and
-  no stability analysis of it with stray capacitance at the header was recorded (minor b of
-  `docs/superpowers/plans/2026-12-01-h7-seed-prototype-schematic-execution/task-7-rereview-1.md`, which puts the
-  extra pole near 3.6 MHz at 20 pF; CR-SEED-SEED-OVERDRIVE for why R_S is there).
+- **The input level stages' outputs** (U5 pins 1 and 7): R_S 2.2 kΩ sits inside each stage's feedback loop
+  (CR-SEED-AUDIO-IN, "The Seed level stage"; CR-SEED-SEED-OVERDRIVE for why it is there), so stray capacitance
+  at the header adds a pole inside the loop. `decisions.md` records no stability analysis of it.
 
 ## 7. Loading firmware, and the USB operating rule
 
@@ -257,7 +272,8 @@ seed and io pages (section 13).
 
 ### 7.1 The Seed's supply current through D1
 
-**Do:** with the Seed fitted and running, measure the current the Seed draws from VIN (pin 39) through D1.
+**Do:** on a 9 V adapter (section 1), with the Seed fitted and running, measure the current the Seed draws from
+VIN (pin 39) through D1, including its surge as the adapter is plugged in.
 **Expect:** no published figure bounds it (open item SEED-VIN-SWITCH-ON, `docs/h7-platform/power.md:74`); compare
 it with the 1N5819's 1.0 A rating (CR-SEED-POWER-ENTRY, "Not budgeted: d_mod"; CR-SEED-VA-PROTO bring-up item 3).
 
@@ -276,9 +292,10 @@ must-operate (CR-SEED-BYPASS, "Coil voltage").
 ### 8.2 Hot enclosures: the relays may not pull in
 
 The relay drive is short when the coils are hot: at an 85 °C coil the coil sees 2.80 V against the 2.978 V
-it must have to operate, and the controller's ruling puts the start of the shortfall at a coil temperature of
-about 70 °C (CR-SEED-BYPASS, "Not carried: the full design's hot relay claim"; the Task 8 ruling in
-`docs/superpowers/plans/2026-12-01-h7-seed-prototype-schematic-execution/progress.md`). On a bench at room temperature the margin holds. **If the relays fail to pull in when the box is hot,
+it must have to operate (CR-SEED-BYPASS, "Not carried: the full design's hot relay claim"). For the same relay
+in the full design, an 85 °C coil is *"70 °C ambient plus self-heating"* (`docs/h7-platform/power.md:448`), so
+in a box at about 70 °C the drive is short. Where between room temperature and that the shortfall begins is not
+stated in any source. On a bench at room temperature the margin holds. **If the relays fail to pull in when the box is hot,
 this is why**; the remedy is a lower-resistance through-hole driver, which is CR-SEED-NFET's choice.
 
 ### 8.3 Flyback at turn-off: a scope check
@@ -341,7 +358,8 @@ figures (CR-SEED-CODEC-PATH-SUPPLY, "Headroom").
 **Why:** a Rev7's network between pins 16-19 and its codec is unpublished, so the model checks Rev7 against
 bounded assumptions, not published figures (CR-SEED-REV7-PROVISIONAL). On the input side **pin safety is open**:
 at one corner of the assumptions (the codec pin's bias at its low bound) and the trimmer's full travel, the pin
-would swing to -0.66 V, past its -0.3 V absolute maximum (CR-SEED-AUDIO-IN, check results, "seed-rev7"). That is
+would swing to -0.66 V or lower (-0.66 V is the first failing corner the check reports, not necessarily the
+worst), past its -0.3 V absolute maximum (CR-SEED-AUDIO-IN, check results, "seed-rev7"). That is
 the only check Tasks 7 and 8 reported open; the output side passes at every corner of its bounds but rests on a
 provisional source level (CR-SEED-AUDIO-OUT, "Rev7, provisional"). Rev5 needs none of this.
 
@@ -489,7 +507,7 @@ Each item the plan's tasks carried to these notes, and where it is.
 | 9 | Oscillation: VA_PROTO, VMID_PROTO, the input level stages | CR-SEED-VA-PROTO; CR-SEED-SEED-OVERDRIVE | 6.3 |
 | 10 | Rev7 calibration before any full-scale signal | CR-SEED-REV7-PROVISIONAL | 9.3 |
 | 11 | USB cross-shunt hazard; pin 11 USB_EN_N; every page note | CR-SEED-USB; CR-SEED-BOARD; CR-SEED-CODEC-NOTE | 7, 13 |
-| 12 | A 12 V adapter for full output level; 9 V is about 1 dB short | CR-SEED-VA-PROTO | 1 |
+| 12 | A 9-12 V adapter (17 V limit with a Seed); 9 V first with a Seed; 12 V for full output level, 9 V about 1-1.2 dB short | CR-SEED-VA-PROTO; CR-SEED-AUDIO-OUT; S-1; EC-SEED-BENCH | 1, 7.1 |
 | 13 | MIDI: HC125 levels at 3.3 V, loop current, R_TXS back-feed | CR-SEED-MIDI | 11 |
 | 14 | Pin 38: U12 in the board codec build; nothing in the Seed default | CR-SEED-BOARD; CR-SEED-PULL-UPS | 5.3 |
 | 15 | Jack ESD diodes not fitted | CR-SEED-OPEN-ESD | 12 |

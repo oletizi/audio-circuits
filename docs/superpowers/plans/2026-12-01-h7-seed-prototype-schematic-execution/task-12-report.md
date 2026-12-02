@@ -85,4 +85,56 @@ DONE_WITH_CONCERNS (concerns below; none blocks the files).
 ## Commits
 
 One commit on 8567b7f7, "h7 Seed prototype: bring-up notes and the plan's execution record" (the hash is in
-`git log`; this report is copied into the commit, so it cannot carry its own hash).
+`git log`; this report is copied into the commit, so it cannot carry its own hash). That commit is 080b73d8.
+
+## Fix round 1
+
+Review: `task-12-review.md` (spec PASS; quality CHANGES NEEDED; 1 Important, 8 Minor). All nine were addressed in
+`docs/h7-seed-prototype/bring-up.md` and the execution README:
+
+- **I1, fixed.** Section 1 now opens with the rule the builder follows: *a 9-12 V adapter, and never more than
+  17 V with a Seed fitted*. It cites contract S-1 (`module-interface.json` `seedExceptions`: VIN rated to 17 V,
+  "Seed benches run on 9–12 V supplies only (O-15)"), D1 feeding pin 39 (CR-SEED-POWER-ENTRY), and the spec's
+  Decisions table. 12 V is recommended for the full output level. The board's own 26 V figure is last, labelled
+  as what the board survives without a Seed and not as a usable input.
+- **M1, fixed.** Section 9.3 says "-0.66 V or lower", and that -0.66 V is the first failing corner the check
+  reports, not necessarily the worst. Making `pinSafety` report the worst corner would be a code change and is
+  left to the controller.
+- **M2, fixed.** Section 4.3 now says minimum gain keeps a *small* first signal safe, and that on a Rev7 minimum
+  gain alone does not make a full-scale signal safe (pointing to 9.3).
+- **M3, fixed without a ruling.** bring-up.md no longer cites the execution record anywhere (grep for
+  `execution/`: 0).
+  - The R_S stability item cites CR-SEED-AUDIO-IN and CR-SEED-SEED-OVERDRIVE for the facts (R_S inside the
+    loop), and states that decisions.md records no stability analysis. The 3.6 MHz figure is dropped, since its
+    only source is the re-review.
+  - The 70 C coil figure is replaced by M4's sourced ambient figure.
+  - If the controller wants either item to bind, it belongs in CR-SEED-BYPASS or CR-SEED-SEED-OVERDRIVE. I did
+    not write rulings.
+- **M4, fixed.** Section 8.2 cites `docs/h7-platform/power.md:448`: an 85 C coil is "70 °C ambient plus
+  self-heating" for the same relay. So in a box at about 70 C the drive is short. Where the shortfall begins is
+  said to be in no source, and none is invented.
+- **M5, fixed.** "About 1-1.2 dB" now names its two sources: the level stage, 1.04 dB (CR-SEED-VA-PROTO), and
+  the common output follower, about 1.2 dB (CR-SEED-AUDIO-OUT). The 9.87 V adapter is labelled as the level
+  stage's figure; the follower needs somewhat more, and no source computes how much.
+- **M6, fixed by ordering, not ruled.** EC-SEED-BENCH / R-50 (power.md:72-79) limits a Seed bench to 9 V until
+  bring-up measures a Seed's VIN current. Section 1 now has a Seed fitted start on 9 V and move to 12 V only
+  after section 7.1's measurement. Section 7.1 now takes that measurement on 9 V, including the plug-in surge.
+  The doc says R-50's stated reasons are the full design's own (Q_MSW, and its hot-plug bound), and that no
+  ruling says whether it applies to this board, so the notes follow it until one does. The index row for item
+  12 is updated.
+- **M7, fixed.** README: "Tasks 2, 3, 6, 10 and 10b were clean at first review and had no fix round."
+- **M8, fixed.** Section 4.2 now has the builder touch all three leads together before the diode test, so a
+  charged gate cannot make the part read as wrongly pinned. This is advice, as the review says.
+- **README** also: the Task 12 row gives the review outcome, task-N-review now lists 12, and "What is added
+  afterwards" says the re-review comes next.
+- **Copied again** into the execution directory: `task-12-review.md`, the current `progress.md`, and this
+  report. The same email/secret scan was run; its only hit is this report's own description of the scan.
+
+Checks after the fix round are in the hand-back.
+
+Concerns left for the controller:
+
+1. Whether R-50 / EC-SEED-BENCH applies to this board is unruled. The doc follows it, which costs the builder
+   nothing but a 9 V first bench.
+2. `pinSafety` reports the first failing corner, not the worst one (M1's root).
+3. Whether the 70 C coil figure and the R_S stability item should be recorded in decisions.md (M3's root).
