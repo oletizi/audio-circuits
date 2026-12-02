@@ -105,6 +105,32 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
 `include()` per CLAUDE.md; it may reuse h7-pedal blocks where their parts are
 through-hole, and otherwise declares its own.
 
+**The model is the whole physical board, and population is a checked list**
+(review issue 36, finding 3). The board carries parts the prototype build
+leaves off, so the h7-pedal's convention, that the model is the default fitted
+build and not-fitted parts are left out of it (CR-PEDAL-POPULATION,
+`circuits/h7-platform/pedal/population.ts`), does not fit this board and is not
+used here. Instead:
+
+- the model holds every part with a footprint on the board, the board codec's
+  path included, so the schematic, the netlist and the layout all describe the
+  board that is fabricated;
+- a population manifest beside the model names each configuration this board
+  actually has, and no others: **Seed default** (the board codec's path and its
+  support parts not fitted, the four audio selectors on the Seed side, the USB
+  data links as the build sets them) and **board codec** (those parts fitted,
+  the selectors on the codec side);
+- a check derives each configuration's fitted network from the model and the
+  manifest and asserts: in Seed default, **every fitted part is through-hole**
+  and the Seed audio path is connected jack to jack in both channels; in board
+  codec, the PCM3060 path is connected jack to SAI pins 32-35 and back; in
+  both, no net is driven by two codec outputs at once;
+- the check has negative controls that must fail it: a surface-mount part the
+  Seed default needs (for example an SMD resistor on the Seed path), and an
+  unfitted codec footprint left off the board or wired to the wrong net;
+- the fabricated board is checked separately: the layout's netlist against the
+  whole model (every pad, fitted or not), and DRC on the complete board.
+
 **The Seed** sits in two 1 × 20 female sockets at the full design's module
 position (layout B: the module outline turned 90° under the middle, §4.1). The
 Seed's header posts are longer than the socket bore, so the Seed stands higher
@@ -123,10 +149,10 @@ that it does not.
 | LEDs | 4 LED2, 5 LED1 | WP7113ID at layout B's positions, series resistors |
 | Expression | 28 EXPR_TIP, 30 EXPR_DETECT | J_EXP at layout B's left-wall position; the full design's input network in through-hole parts |
 | MIDI in and out | 14 MIDI_UART_TX, 15 MIDI_UART_RX | the full design's MIDI circuits with through-hole optocoupler and driver substitutes; two 3.5 mm TRS jacks, Type A, on the rear wall (Decisions) |
-| USB | 36 USB_DM, 37 USB_DP; 31 USB_VBUS_SENSE | a through-hole USB-C receptacle on the rear wall (Decisions), wired to pins 36/37 as the full design wires it, **without** the TS3USB221 isolation switch (leadless, R-14), so pin 11 USB_EN_N drives nothing. See the note below |
+| USB | 36 USB_DM, 37 USB_DP; 31 USB_VBUS_SENSE | a through-hole USB-C receptacle on the rear wall (Decisions), wired to pins 36/37 as the full design wires it, **without** the TS3USB221 isolation switch (leadless, R-14), so pin 11 USB_EN_N drives nothing; removable USB data links instead. See the note below |
 | Power | 39 VIN_MOD; 20, 40 GND | J_DC at layout B's position; GND pins 20 and 40 joined (S-4) |
 | Hardware revision | 29 HW_REV | a divider giving the prototype its own HW_REV value, so firmware can tell it from the full pedal (the builder picks a value the full design does not use) |
-| Spare pins | 1, 2, 3, 7, 10 SPARE1-5; 12, 13 I²C | brought to a 0.1 in header for experiments (controller default, not yet put to the owner; cheap, and the owner wants to iterate) |
+| Spare pins | 1, 2, 3, 7, 10 SPARE1-5; 12, 13 I²C | brought to a 0.1 in header for experiments (controller ruling, the owner may override; listed for the owner at approval) |
 | Reserved in the contract | 16-19 | used here, through the jumpers: a named departure from the contract (goal 4), see **The audio paths** |
 
 **The audio paths.** The owner's decision (Decisions): the board carries both.
@@ -138,21 +164,50 @@ that it does not.
 - **The board's codec path:** the full pedal's PCM3060 codec on SAI2, pins
   32-35, with its oscillator, its VDD regulator and the SAI isolation buffers,
   as the full design draws them (`analog.md` §13, the `codec`, `codec_sup` and
-  `sai_iso` blocks). **Not fitted on the prototype**; the footprints are there
+  `sai_iso` blocks), and on the output side the full design's difference
+  amplifier (`analog.md` §7.1), which turns the codec's two output legs per
+  channel (VOUT+ and VOUT−, the DAC in differential mode) into one signal. **Not fitted on the prototype**; the footprints are there
   so the parts can be fitted later, by hand or by an assembler. Whether a
   through-hole 12.288 MHz 3.3 V oscillator can stand in for the leadless one is
   the builder's to find; if one exists, its footprint goes beside the leadless
   one.
 - **Selection:** one through-hole 3-pin header with a shunt per audio line,
-  four in all (in L, in R, out L, out R). The centre pin goes to the buffer; the
-  outer pins go to the Seed pin or to the codec pin. One shunt can join only one
-  side, so two codecs never drive the same line. The two output lines matter
-  most here, since both codecs drive them; the input lines are selected the same
-  way so an unselected codec input does not load the buffer.
-- **Levels:** the Seed's codec (WM8731 on Rev5, PCM3060 on Rev7) and the board's
-  PCM3060 take and give different levels. Each path gets its own level
-  adjustment, extending the per-revision adjustment the owner approved under
-  Open question 1.
+  four in all (in L, in R, out L, out R). One shunt can join only one side, so
+  two codecs never drive the same line. The two output lines matter most here,
+  since both codecs drive them; the input lines are selected the same way so an
+  unselected codec input does not load the buffer.
+- **What each selector pin carries** (review issue 36, finding 1). Every
+  selector switches **one single-ended signal per side**, never a differential
+  pair:
+  - *Output selectors:* the codec-side pin is the **difference amplifier's
+    output**, so the conversion from the PCM3060's two legs happens before the
+    selector; the Seed-side pin is Seed pin 18 or 19 after its own level stage;
+    the centre pin feeds a **common output stage** (DC block, series resistor,
+    RF filter and bleed, as `analog.md` §7.3-7.4) to the relay. The board codec
+    stays in differential mode, as the full design has it; nothing is dropped.
+  - *Input selectors:* the centre pin is the common input stage's output; the
+    codec-side pin is the PCM3060's single-ended VIN (the full design's ADC
+    driver arrangement, `analog.md` §6); the Seed-side pin goes to Seed pin 16
+    or 17 through its own level stage.
+  - *DC level:* both outer pins of a selector sit at the same DC level, and the
+    common stage is AC-coupled, so moving a shunt does not put a DC step on the
+    stage. The Seed's pins 16-19 are AC-coupled on the Seed (2.2 µF, `SCH-R5`
+    sheet 4); the full design's codec nodes sit at mid-supply.
+- **Levels and polarity:** the Seed's codec (WM8731 on Rev5, PCM3060 on Rev7)
+  and the board's PCM3060 take and give different levels. Each path gets its own
+  level adjustment, extending the per-revision adjustment the owner approved
+  under Open question 1. **The requirement:** with the shunts on either side,
+  the full design's input full scale at the jack (7.63 Vp-p, `analog.md` §6.5)
+  reaches the selected codec's full scale and no more, and the selected codec's
+  full-scale output gives the full design's output level at the jack (`analog.md`
+  §7.2), within the adjustment range, for Seed Rev5, Seed Rev7 and the board
+  codec; no setting of an adjustment drives any codec pin past its absolute
+  maximum. The figures (each codec's full scale, the gain ranges, the coupling
+  corners) are derived in the model from the data sheets and asserted in tests,
+  not written here. **Polarity:** the full design's path inverts twice, so jack
+  to jack it does not invert (`analog.md` §7.1); the Seed path's inversions are
+  counted in the model and stated beside it, and where it inverts once, the
+  firmware note says the Seed path's samples are negated.
 - **Firmware** differs with the jumper setting: the Seed-codec path in one, the
   full pedal's SAI2 path in the other. That is the owner's (Non-goals).
 - **The contract:** pins 16-19 are `reservedCompatibility`, *"Unconnected on
@@ -170,12 +225,35 @@ through *"The Seed's own micro-USB (Daisy DFU or ST ROM DFU)"*
 first-load path. Whether a plug reaches it with the board in the box is for the
 layout to show.
 
-**Omitting the USB switch** costs the protection R-14 bought: the Daisy
-bootloader may run a USB host on pins 36/37 during its grace period (S-5). On a
-bench with nothing plugged into the panel USB-C during that window, nothing
-fights it.
+**Omitting the USB switch** costs the protection R-14 bought, and it bought it
+against **two** states, not one (review issue 36, finding 2; this paragraph
+first named only the first):
 
-**Parts:** every part through-hole (anti-goal 3). Footprints are verified
+- the Daisy bootloader may run a USB host on pins 36/37 during its grace period
+  (S-5);
+- **the ST ROM bootloader drives pin 36 (PB14) as USART1_TX**, a push-pull
+  output idling high. A host on the panel USB-C reads that as a device attaching
+  and resets the port by driving both lines low through 28-49.5 Ω against it,
+  putting more than 20 mA through the pin, past its absolute maximum (contract
+  pin 36 notes; AN2606 Rev 70 Table 135). ROM DFU over the Seed's own micro-USB
+  is a first-load path (above), so this state is a normal one on this board, not
+  a corner case.
+
+**What the prototype does instead** (controller ruling, the owner may
+override). A through-hole 2 × 2 header with two shunts, **USB data links**,
+between Seed pins 36/37 and the USB-C, the shunts **left off by default**, so
+the safe state is the one the board is built in. **The operating rule**, in this
+design and in the assembly and bring-up notes the plan produces: the panel
+USB-C data links are open, or the panel USB cable is unplugged, before any
+reset or bootloader entry and for as long as the ROM or Daisy bootloader runs;
+the panel USB is joined only once the owner's application firmware is running
+and has set pins 36/37 up as the USB device. The bring-up notes carry that as a
+step the owner runs on the bench. Firmware itself stays the owner's (Non-goals);
+this design does not claim to verify it.
+
+**Parts:** every part the Seed default fits is through-hole (anti-goal 3, the
+population check above); the board codec's parts are surface-mount footprints,
+not fitted. Footprints are verified
 against the installed KiCad libraries, never written from memory. The parts
 list is the owner's to buy from, so it names a real orderable part per line;
 a fully specified assembly BOM is not required (G245).
@@ -185,7 +263,15 @@ a fully specified assembly BOM is not required (G245).
 - **Tooling:** the through-hole place-and-route discipline on branch
   `feature/pt2399-core` (`docs/superpowers/specs/2026-11-12-agent-pcb-place-and-route-design.md`,
   its Phase 1 executed and the pt2399-core board fabricated). It must be brought
-  onto this branch; how is the plan's.
+  onto this branch; how is the plan's. **Its spec excludes three things this
+  board needs**, and the plan extends it for each: panel anchors and a fixed
+  outline (above), and **surface-mount footprints and not-fitted parts** (*"Not
+  SMD. No surface-mount footprint library, ... no DNP handling"*, that spec's
+  "What this is not"; review issue 36, finding 3). The extension is only what
+  this board uses: SMD pads placed, routed and kept clear like any other part,
+  and the not-fitted parts placed and routed in full. A footprint-substitution
+  layer and an assembly BOM stay out. The plan shows, with a test, that the
+  routed board keeps every unfitted part's pads, its routing and its space.
 - **Outline:** fixed by the box, not by the parts. It is the full design's audio
   board outline in layout B (the room inside the 1590BB-size box, the lid-screw
   bosses' allowances, `mechanical-and-controls.md` §2 and §4.1), plus the two
@@ -247,6 +333,12 @@ a fully specified assembly BOM is not required (G245).
    listed for the owner at approval (Decisions).
 5. **Where the Seed's micro-USB plug goes** in the box, for the layout to
    answer.
+
+**Review issue 36** (third-party design review, 2026-12-01) raised three
+findings, all taken; the controller's replies are on the issue. Where the
+review asked for figures in this document, the requirement is stated here and
+the figures go in the model and its tests (CLAUDE.md: a measurement goes in a
+tool or a test that re-runs it).
 
 **Left to the builder by the builder check:** the supplies for the LEDs and the
 MIDI OUT loop as well as the relay coils (the full design runs them from a
