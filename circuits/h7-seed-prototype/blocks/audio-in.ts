@@ -19,17 +19,19 @@
  *   VMID_PROTO is above VBIAS_x (5V_A / 2), so C_AC's polarity holds.
  * - THE SEED LEVEL STAGE, a TLC2272 unit inverting about VMID_PROTO: R_LIN 22.0 kOhm in, feedback R_LF 15.0 kOhm
  *   plus a 10 kOhm trimmer wired as a rheostat, gain -(15 k + trim x 10 k) / 22 k = -0.682 to -1.136 over the
- *   travel. R_S 1.0 kOhm in series to the Seed pin (SEED_AUDIO_IN_x, pin 16 or 17), INSIDE the loop: the feedback
- *   is taken from the pin side, so the Seed's input network does not change the gain, and R_S limits the current
- *   into the Seed's codec pin when the stage is driven past full scale. One inversion, as the board path has one
- *   (U_ADC), so both paths reach their codec with the same polarity.
+ *   travel. R_S 2.2 kOhm in series, INSIDE the loop (the feedback is taken at LVL_SENSE_x, after R_S), so it does not
+ *   change the gain and it bounds the current into the Seed's codec pin when the stage is overdriven
+ *   (CR-SEED-SEED-OVERDRIVE, `../overdrive.ts`). Then C_SEED, a 10 uF bipolar electrolytic, to the Seed pin
+ *   (SEED_AUDIO_IN_x, pin 16 or 17), with R_SEED_BLEED 1 MOhm from the pin to GND: our VMID_PROTO DC never reaches
+ *   the Seed, whatever its revision couples the pin to (CR-SEED-SEED-COUPLING). One inversion, as the board path
+ *   has one (U_ADC), so both paths reach their codec with the same polarity.
  */
 import type { Network } from "../../../lib/model/index.ts"
 import { block, capacitor, dualOpamp, part, potentiometer, resistor } from "../../h7-platform/pedal/build.ts"
 import { PROTOTYPE_RESERVED_NETS } from "../../h7-platform/interface-check.ts"
 import { contractNet } from "../../h7-platform/pedal/nets.ts"
 import {
-  BULK_10U, C0G_100P, C0G_110P, C0G_160P, C0G_47N, CERAMIC_100N, OPAMP_DUAL, RESISTOR_22M, SELECTOR_HEADER, TRIMMER_10K,
+  BULK_10U, C0G_100P, C0G_110P, C0G_160P, C0G_47N, CERAMIC_100N, OPAMP_DUAL, RESISTOR_22M, SEED_COUPLING_10U, SELECTOR_HEADER, TRIMMER_10K,
   metalFilmResistor,
 } from "../parts.ts"
 
@@ -59,6 +61,8 @@ export function audioInNets(x: "L" | "R") {
     inv: `LVL_INV_${x}`, fb: `LVL_FB_${x}`,
     /** The level stage's op-amp output, before R_S. */
     levelOut: `LVL_OUT_${x}`,
+    /** After R_S, where the feedback is taken: C_SEED's stage side. */
+    sense: `LVL_SENSE_${x}`,
     /** The Seed's input pin, 16 or 17. */
     header: seedPin(x),
   } as const
@@ -89,9 +93,14 @@ function channel(x: "L" | "R") {
       `${RULING}: holds the codec-side pin at VMID_PROTO when unselected (spec "both outer pins of a selector sit at the same DC level")`),
     resistor(`r_lin_${lc}`, "22.0k", n.seedSide, n.inv, metalFilmResistor("22K"), `${RULING}: the Seed level stage's input resistor`),
     resistor(`r_lf_${lc}`, "15.0k", n.inv, n.fb, metalFilmResistor("15K"), `${RULING}: the level stage's fixed feedback`),
-    potentiometer(`rv_lvl_${lc}`, "10k", { ccw: n.fb, wiper: n.header, cw: n.header }, TRIMMER_10K,
-      `${RULING}: the level trimmer, a rheostat in the feedback, taken from the Seed pin side of R_S; ${PARTS}`),
-    resistor(`r_s_${lc}`, "1.0k", n.levelOut, n.header, metalFilmResistor("1K"), `${RULING}: R_S inside the loop, limiting the codec pin's current past full scale`),
+    potentiometer(`rv_lvl_${lc}`, "10k", { ccw: n.fb, wiper: n.sense, cw: n.sense }, TRIMMER_10K,
+      `${RULING}: the level trimmer, a rheostat in the feedback, taken after R_S; ${PARTS}`),
+    resistor(`r_s_${lc}`, "2.2k", n.levelOut, n.sense, metalFilmResistor("2K2"),
+      `${RULING}; CR-SEED-SEED-OVERDRIVE: R_S inside the loop, bounding the Seed codec pin's current when overdriven`),
+    capacitor(`c_seed_${lc}`, "10u", n.sense, n.header, SEED_COUPLING_10U,
+      "CR-SEED-SEED-COUPLING: bipolar, so its polarity does not rest on the Seed's unpublished pin bias (Rev7)"),
+    resistor(`r_seed_bleed_${lc}`, "1M", n.header, GND, metalFilmResistor("1M"),
+      "CR-SEED-SEED-COUPLING: holds the Seed pin's side of C_SEED at a DC level with no Seed fitted"),
   ]
 }
 

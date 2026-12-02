@@ -8,10 +8,12 @@
  *   - Rev5 (SCH-R5 sheet 4, DS105 p. 15): R24 0R, C35 DNI, C33 2.2 uF into the WM8731's LLINEIN, whose input
  *     resistance is 20 kOhm minimum at 0 dB gain (WM8731 Rev 4.0 p. 7), returned to its VMID, decoupled to AGND
  *     (AC ground at 1 kHz).
- *   - Rev7: unpublished (contract S-11). For the op-amp load only, 10 kOhm straight to AC ground: the PCM3060's
- *     typical input impedance (SLAS533B p. 3) with nothing between, which draws more than any network that adds
- *     series impedance. A provisional stand-in (CR-SEED-REV7-PROVISIONAL), never a gain figure: the gain beyond the
- *     header is `CODEC_PATHS["seed-rev7"].headerToCodecGain`.
+ *   - Rev7: unpublished (contract S-11). A resistance straight to AC ground at the pin, at either end of
+ *     `REV7_INPUT_OHMS`: the PCM3060's 10 kOhm typical input impedance (SLAS533B p. 3) over the 7-13 kOhm spread the
+ *     full design takes for it (analog.md:190), with nothing between, which draws more than any network that adds
+ *     series impedance. A provisional stand-in (CR-SEED-REV7-PROVISIONAL) for the op-amp load and C_SEED's corner,
+ *     never a gain figure: the gain beyond the header is `CODEC_PATHS["seed-rev7"].headerToCodecGain`. A coupling
+ *     capacitor of Rev7's own, if it has one, adds a corner this cannot bound.
  * - The board codec (board-codec configuration only): the full design's ADC drivers, `adcDrvBlock()` unchanged,
  *   their inputs on CODEC_IN_x as `codec-path.ts` binds them, and the PCM3060's VINL/VINR loaded by its 10 kOhm
  *   typical input impedance (SLAS533B p. 3) to VCOM, AC ground.
@@ -28,7 +30,15 @@ import type { Configuration, PopulationManifest } from "./population.ts"
 
 export const INPUT_CHANNELS = ["L", "R"] as const
 export type Channel = (typeof INPUT_CHANNELS)[number]
-export type SeedLoad = "seed-rev5" | "seed-rev7"
+export type SeedLoad = "seed-rev5" | "seed-rev7-low" | "seed-rev7-high"
+
+/** Rev7's input stand-in, ohms: analog.md:190's 7-13 kOhm spread of the PCM3060's 10 kOhm typical (SLAS533B p. 3). */
+export const REV7_INPUT_OHMS = { low: 7e3, high: 13e3 } as const
+
+/** The net that is the codec chip's input pin in the analysis network for `load`. */
+export function seedCodecPin(load: SeedLoad, x: Channel): string {
+  return load === "seed-rev5" ? `SEED_CODEC_LIN_${x}` : audioInNets(x).header
+}
 
 /** Only the selectors: everything in an analysis network is fitted. */
 const MANIFEST: PopulationManifest = {
@@ -54,7 +64,8 @@ function seedLoad(load: SeedLoad, x: Channel): Component[] {
       resistor(`seed_rinline_${lc}`, "20k", pin, "GND", {}, `${ANALYSIS}: WM8731 Rev 4.0 p. 7, RINLINE 20 kOhm minimum`),
     ]
   }
-  return [resistor(`seed_rin_${lc}`, "10k", header, "GND", {}, `${ANALYSIS}: SLAS533B p. 3, 10 kOhm typical, nothing between (CR-SEED-REV7-PROVISIONAL)`)]
+  const ohms = load === "seed-rev7-low" ? REV7_INPUT_OHMS.low : REV7_INPUT_OHMS.high
+  return [resistor(`seed_rin_${lc}`, ohms, header, "GND", {}, `${ANALYSIS}: SLAS533B p. 3 / analog.md:190, ${ohms} Ohm, nothing between (CR-SEED-REV7-PROVISIONAL)`)]
 }
 
 /** The analysis network for one configuration: the input block, its shunts set, and the codec side's loads. */
@@ -86,7 +97,7 @@ export function inputPath(codec: CodecPathKey, x: Channel): LevelPath {
   const board = codec === "board"
   return {
     name: `input ${codec} ${x}`,
-    network: board ? inputAnalysis("board-codec", "seed-rev5") : inputAnalysis("seed-default", codec),
+    network: board ? inputAnalysis("board-codec", "seed-rev5") : inputAnalysis("seed-default", codec === "seed-rev5" ? "seed-rev5" : "seed-rev7-low"),
     from: `FX_IN_${x}`,
     to: board ? `VIN${x}` : audioInNets(x).header,
     sourceVpp: JACK_FULL_SCALE_VPP,

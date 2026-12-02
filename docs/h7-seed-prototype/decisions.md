@@ -731,11 +731,13 @@ and the test reads each file and asserts it has SMD pads and no through-hole pad
 ## The audio input (plan Task 7)
 
 The block is `audioInBlock()` in `circuits/h7-seed-prototype/blocks/audio-in.ts`; the codec figures and the
-checks are `circuits/h7-seed-prototype/levels.ts` (on the nodal solver `nodal.ts`), and the analysis networks
-are `input-paths.ts`. `tests/circuits/h7-seed-prototype-audio-in.test.ts` re-runs every check and
-`tests/circuits/h7-seed-prototype-nodal.test.ts` checks the solver against hand-worked answers. The figures
-quoted below are those tests' results on the day this was written; the tests are the authority if they drift.
-Data sheets were fetched and read on 2026-12-02.
+checks are `circuits/h7-seed-prototype/levels.ts` (on the nodal solver `nodal.ts`), the analysis networks are
+`input-paths.ts`, and the overdrive bound is `overdrive.ts`. `tests/circuits/h7-seed-prototype-audio-in.test.ts`
+re-runs every check and `tests/circuits/h7-seed-prototype-nodal.test.ts` checks the solver against hand-worked
+answers. The figures quoted below are those tests' results on the day this was written; the tests are the
+authority if they drift. Data sheets were fetched and read on 2026-12-02. Revised in fix round 1 after review:
+the Seed pin is now AC-coupled (CR-SEED-SEED-COUPLING), R_S is 2.2 kOhm (CR-SEED-SEED-OVERDRIVE), and C1 and R_PD
+are different parts (CR-SEED-AUDIO-IN-PARTS).
 
 ### CR-SEED-AUDIO-IN
 
@@ -745,7 +747,7 @@ Controller ruling (the owner may override).
   C_RF 100 pF and R_PD 22 MOhm at the jack; C_IN 47 nF; the compensated 0.40000 divider, R1 1.50 MOhm with C1
   110 pF across it, R2 1.00 MOhm with C_T 160 pF at node T; a unity follower. **R2 returns to VMID_PROTO**, the
   prototype's one mid-rail (CR-SEED-VA-PROTO). The divider is kept, as CR-SEED-VA-PROTO requires: the follower
-  sees 3.05 Vp-p at full scale, inside the TLC2272's guaranteed follower swing at a 9 V adapter (5.31 Vp-p).
+  sees 3.08 Vp-p at full scale, inside the TLC2272's guaranteed follower swing at a 9 V adapter (5.31 Vp-p).
   **R1 and R2 are 1 % here, not 0.1 %**: the ratio may move about 0.1 dB, which the Seed paths' trimmers take up
   and which sits inside the board path's 0.5 dB reach tolerance.
 - **The selectors** (`sel_in_l`, `sel_in_r`): pin 1 the Seed level stage's input, pin 2 the follower's output, pin 3
@@ -759,11 +761,9 @@ Controller ruling (the owner may override).
   feedback R_LF 15.0 kOhm plus a 10 kOhm trimmer wired as a rheostat, so the gain is -(15 k + trim x 10 k) / 22 k,
   0.682 to 1.136 over the travel and monotonic in it (the test sweeps 101 settings). Jack to Seed pin that is
   0.2748 to 0.4580. **Why this range:** Rev5 needs 0.3707 (2.828 Vp-p from 7.63 Vp-p); Rev7's provisional bounds
-  (CR-SEED-REV7-PROVISIONAL) need 0.300 to 0.417; the top is held down by the pin safety check (below). **R_S 1.0
-  kOhm** in series to the Seed pin, **inside the loop** (the feedback is taken from the pin side), so the Seed's
-  input network does not change the gain, and past full scale, when the op-amp saturates, R_S limits the current
-  into the Seed codec's pin. The WM8731's data sheet states no input current rating, so that current is not
-  checked against one; this is a limit, not a verified protection.
+  (CR-SEED-REV7-PROVISIONAL) need 0.300 to 0.417; the top is held down by the pin safety check. Then **R_S
+  2.2 kOhm** inside the loop (the feedback is taken at LVL_SENSE_x, after it), so it does not change the gain
+  (CR-SEED-SEED-OVERDRIVE), and **C_SEED** to the Seed pin with a 1 MOhm bleed (CR-SEED-SEED-COUPLING).
 - **Polarity:** the Seed path inverts once (the level stage) between the jack and the Seed's codec; the board path
   inverts once (U_ADC, `analog.md` section 6.5). Both reach their codec with the same polarity. Whether the Seed
   path is non-inverting jack to jack depends on Task 8's output side, which counts it and, if it inverts once,
@@ -771,38 +771,58 @@ Controller ruling (the owner may override).
 - **VA_PROTO allocation** (CR-SEED-VA-PROTO): two TLC2272 duals, `u_in` (the common stage) and `u_lvl` (the Seed
   level stages), as VA_ALLOCATION gives this task; each with 100 nF + 10 uF on VA_PROTO (PWR-11). Peak output
   current at full scale and full trim: follower 0.16 mA (driving the ADC driver), level stage 0.16 mA into Rev5's
-  input and 0.24 mA into Rev7's stand-in load, each under the 1 mA per channel.
-- **Check results** (`levelReach` and `pinSafety`, 101 trim settings, both channels):
+  input and 0.32 mA into Rev7's 7 kOhm stand-in, each under the 1 mA per channel. With C_SEED in place no op-amp
+  here sources DC into a load: the level stage's only DC path is its own feedback to a virtual node at VMID_PROTO.
+- **Check results** (`levelReach` and `pinSafety`, 101 trim settings, both channels; `pinSafety` uses the Seed
+  codec pin's own bias, which C_SEED now makes true for every revision):
 
   | Path | levelReach | pinSafety |
   |---|---|---|
   | seed-rev5 | pass | pass (pin -0.10 to 3.40 V at full trim, against -0.3 to 3.6 V) |
   | board | pass (3.045 Vp-p against 3.014, +0.09 dB, no trimmer) | pass |
-  | seed-rev7 | pass at every corner of the provisional bounds | **open**: fails where the pin's bias is at its provisional low (0.90 V) |
+  | seed-rev7 | pass at every corner of the provisional bounds | **open**: 2 of 4 corners pass; at the bias's 0.90 V bound and full trim the pin swings to -0.66 V |
 
   With the trimmer at either end of its +/-20 % tolerance (Piher PT6 p. 1) seed-rev5 still passes both; at +20 %
   the pin's low extreme is -0.24 V, 0.06 V inside the -0.3 V maximum.
 - **Not modelled:** the 2-8 pF parasitic at node T that `analog.md:172` counts on, so the follower's 1 kHz gain
-  reads 0.403 rather than 0.400 (+0.07 dB); op-amp swing and offset, checked separately on the guaranteed rows.
+  reads 0.403 rather than 0.400 (+0.07 dB); op-amp swing and offset, checked separately on the guaranteed rows. The
+  input passband (`analog.md` section 6.7) is **not re-derived** for the TLC2272 and these through-hole parts; that
+  re-check is open for the plan.
+- **Open observation (review fix round 1, item 9):** at power-up VMID_PROTO rises with a time constant of about
+  0.5 s (power.ts, 2 x 100 kOhm and 10 uF) and couples through C_SEED and C33 into Rev5's 20 kOhm input (36 ms):
+  roughly 6.3 V x 36 / 500 = 0.45 V of transient at the WM8731 pin, inside its -0.3 to 3.6 V range about its
+  1.65 V bias when the Seed is powered; with the Seed unpowered its range is not stated. Not tested; measured at
+  bring-up if it matters.
 
 ### CR-SEED-AUDIO-IN-PARTS
 
 Controller ruling (the owner may override). Through-hole parts for the values CR-SEED-AUDIO-IN sets. Read with
-`bun run parts lookup` on 2026-12-02; stock moves.
+`bun run parts lookup` and `search` on 2026-12-02; stock moves.
 
 - **C_RF 100 pF C0G 2 % 100 V:** KEMET **C315C101G1G5TA**, 2.54 mm leads; Mouser 80-C315C101G1G, 9,994 in stock,
   1.25 USD; Digi-Key 399-13906-ND, 1,152.
-- **C1 110 pF C0G 2 % 250 V:** KEMET **C326C111GAG5TA**, 2.54 mm leads. **Not in stock at either supplier on the
-  day** (Mouser stock not stated, Digi-Key 0): orderable on lead time, and no stocked leaded 110 pF at 2 % or
-  better was found.
+- **C1 110 pF C0G 1 % 25 V:** KEMET **C320C111F3G5TA**, 2.54 mm leads; Mouser 80-C320C111F3G5TA, **216 in stock**.
+  The value is unchanged, so no response is re-derived. Fix round 1: the first choice, C326C111GAG5TA (2 %, 250 V),
+  showed no stock at either supplier. 25 V is enough: C1 sits between two nodes at VMID_PROTO and carries only the
+  signal's share across R1 (0.6 of a step at the jack).
 - **C_T 160 pF C0G 1 % 250 V:** KEMET **C326C161FAG5TA**, 2.54 mm leads; Mouser 80-C326C161FAG5TA, 433 in stock,
   1.38 USD.
 - **C_IN 47 nF C0G 5 % 50 V:** TDK **FG16C0G1H473JNT00**, 2.5 mm leads; Mouser 810-FG16C0G1H473JNT0, 398 in stock.
-- **R_PD 22 MOhm 2 %:** KOA Speer **RK1/4LCT52R226G**; Mouser 660-RK1/4LCT52R226G, 4,247 in stock. The MFR-25
-  series has no 22 MOhm (Mouser: no match for MFR-25FBF52-22M). Mouser lists no data sheet, so **its body size is
-  not read**: it takes the 0207 footprint, which the layout must check against the part.
+- **R_PD 22 MOhm 5 %:** Vishay **VR25000002205JA100** (VR25, high-ohmic); Mouser 594-VR2522M5%, 2,591 in stock,
+  0.40 USD; Digi-Key BC4881CT-ND, 345. **Data sheet:** Vishay document 28907, revision 03-Jun-2025,
+  https://www.vishay.com/docs/28907/vr25vr37vr68.pdf: p. 2, VR25 at +/-5 % covers 100 kOhm to 22 MOhm (E24); p. 8,
+  body diameter 2.5 mm max, L1 6.5 mm max, L2 7.5 mm max, leads 0.58 mm. **Footprint**
+  `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal`: its 10.16 mm pitch clears L2's 7.5 mm and its
+  0.8 mm drills take the 0.58 mm leads; its drawn body is 6.3 mm against the VR25's 6.5 mm maximum, a 0.2 mm
+  difference the layout's courtyard check sees. Fix round 1: the first choice, KOA RK1/4LCT52R226G, had no data
+  sheet that could be fetched (none at Mouser; KOA's site returned no PDF).
+- **C_SEED, 10 uF 50 V bipolar:** Nichicon **UES1H100MPM** (CR-SEED-SEED-COUPLING); Mouser 647-UES1H100MPM, 9,704 in
+  stock; Digi-Key 493-15033-ND, 10,445. **Data sheet:** Nichicon CAT.8100N,
+  https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf: p. 1 bi-polarized, rated 16-50 V, lead
+  spacing 3.5 mm and lead diameter 0.6 mm at 8 mm diameter; p. 2 UES1H100MPM, 10 uF 50 V, 8 x 11.5 mm. **Footprint**
+  `Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm`, the non-polarised radial outline at that size.
 - **Resistors, MFR-25FBF52** (CR-SEED-PASSIVES): -1K (Mouser 93,158 in stock), -1M (13,029), -1M5 (Mouser 0,
-  **Digi-Key 13-MFR-25FBF52-1M5-ND, 2,108**), -22K (14,567), -15K (11,798).
+  **Digi-Key 13-MFR-25FBF52-1M5-ND, 2,108**), -22K (14,567), -15K (11,798), -2K2 (15,667, CR-SEED-SUPPLY-PASSIVES).
 - **Trimmers, 10 kOhm linear:** Amphenol Piher **PT6KV-103A2020** (Mouser 531-PT6KV-10K, 10,889 in stock, 0.62
   USD), the RM-065 pattern of CR-SEED-PASSIVES. Piher PT6 data sheet
   (https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf, p. 1): tolerance +/-20 % for
@@ -810,6 +830,55 @@ Controller ruling (the owner may override). Through-hole parts for the values CR
 - **Footprints:** the ceramics take CR-SEED-PASSIVES' `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm` (the KEMET
   parts' leads are 2.54 mm); the resistors the 0207 footprint; the trimmers
   `Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical`; the selectors CR-SEED-HEADERS' 1 x 3 header.
+
+### CR-SEED-SEED-COUPLING
+
+Controller ruling (the owner may override), fix round 1, after review: the level stage held the Seed pin at
+VMID_PROTO (4.2-6.3 V), and a Rev7 that couples pin 16/17 straight to its PCM3060 input would put that pin above its
+4.575 V maximum at every trim, with no signal.
+
+- **C_SEED, 10 uF bipolar, between each Seed level stage (after R_S, at LVL_SENSE_x) and SEED_AUDIO_IN_x**, and
+  **R_SEED_BLEED 1 MOhm from SEED_AUDIO_IN_x to GND**, so none of our DC reaches the Seed pin whatever the revision
+  couples it to. The test solves the DC network with each Seed load, both configurations, trim 0 and 1, and
+  VA_PROTO at 8.40 V and 12.6 V: the Seed pin sits at 0 V and LVL_SENSE_x at VMID_PROTO.
+- **Bipolar, not polarised:** our side sits at VMID_PROTO (4.15-6.30 V); the Seed side is at the bleed's 0 V on a
+  Rev5 (C33 blocks the WM8731's 1.65 V) but at Rev7's unpublished pin bias if Rev7 DC-couples it, and during
+  power-up our side starts from 0 V. A bipolar part takes either sign, so no polarity rests on the unknown.
+  DC across it is at most 6.3 V plus a Rev7 bias, against its 50 V rating.
+- **The bleed** holds the Seed pin's side at a DC level with no Seed fitted or a Rev5's C33 in series. On a Rev7
+  that DC-couples the pin to a 10 kOhm input at its 0.5 VCC centre, 1 MOhm pulls that centre by about 1 %.
+- **The corner** of C_SEED into the Seed's input is below 20 Hz in every case the test solves (pin voltage over
+  LVL_SENSE at 20 Hz above 0.707): Rev5, C_SEED in series with C33 2.2 uF (1.80 uF) into the WM8731's 20 kOhm
+  minimum, 4.4 Hz (0.977 at 20 Hz); Rev7, 10 uF into the 7 kOhm and 13 kOhm stand-ins (`analog.md:190`'s spread of
+  the PCM3060's 10 kOhm typical), 2.3 Hz and 1.2 Hz (0.994 and 0.998 at 20 Hz). A coupling capacitor inside a Rev7,
+  if it has one, adds a corner this cannot bound.
+- **`pinSafety` now rests on the Seed codec pin's own bias** (Rev5 1.65 V verified; Rev7's provisional 0.90-2.40 V
+  unchanged), which C_SEED makes true; the results are in CR-SEED-AUDIO-IN's table.
+- **Bring-up step for Task 12, before a Rev7 is seated:** with the board unpowered, measure the DC resistance from
+  Seed pin 16 and pin 17 to the codec's input (PCM3060 VINL, VINR). That says whether the Rev7 couples the pin
+  through a capacitor or DC-couples it, which settles part of CR-SEED-REV7-PROVISIONAL's pin bias.
+
+### CR-SEED-SEED-OVERDRIVE
+
+Controller ruling (the owner may override), fix round 1, after review: driving the Seed level stage past full scale
+can push current into the Seed codec's input pin. **Accepted, with a computed bound**, rather than prevented by a
+clamp at the header.
+
+- **The bound** (`overdrivePinCurrent`, `overdrive.ts`; the test asserts it): the level stage's output swings at
+  most 0 to 12.6 V (VA_PROTO's maximum; SLOS190H p. 1, output swing includes both rails, which over-states the p. 8
+  guaranteed rows); C_SEED (and C33 on Rev5) carries a rail-to-rail step to the pin from its bias; the pin's clamp is
+  taken at its supply rails with no diode drop, since neither data sheet gives the clamp's forward voltage (WM8731
+  Rev 4.0 p. 6 and SLAS533B p. 2 give only -0.3 V to supply + 0.3 V); only R_S limits the current.
+  Peak = max(bias + 12.6 V - supply, 12.6 V - bias) / R_S.
+- **R_S raised from 1.0 kOhm to 2.2 kOhm** so the bound sits inside the PCM3060's rating. It is inside the loop, so
+  the gain is unchanged; the op-amp swings an extra 2.2 mV per uA of load, inside its headroom (the test checks
+  the level stage's output swing at a 9 V adapter).
+- **Results:** Rev5 (bias 1.65 V, AVDD 3.3 V) **4.98 mA peak, unrated**: the WM8731's data sheet states no input
+  current. Rev7 (bias 0.90-2.40 V, VCC at its ruled 4.275 V low) **5.32 mA peak**, inside the PCM3060's
+  **+/-10 mA** (SLAS533B p. 2, input current, any pin except supplies). Each peak is a transient on an overdriven
+  edge, decaying with R_S and the series coupling capacitance.
+- **Bring-up rule for Task 12:** every level trimmer starts at minimum, and the input is not driven past full scale
+  with a Seed fitted.
 
 ### CR-SEED-REV7-PROVISIONAL
 
@@ -820,26 +889,31 @@ passes at every corner of the bounds, else it is open.
 
 - **What is published:** DS120 p. 12 (Daisy Seed datasheet v1.2.0): the PCM3060 in *"H/W Mode, Single-ended
   VoutX"*, *"Analog VCC 4.5V provided by on board LDO"*. SLAS533B p. 3: input full scale 0.6 VCC, centre 0.5 VCC,
-  input impedance 10 kOhm; p. 4: single-ended output 0.8 VCC; p. 2: VINL/VINR -0.3 V to VCC + 0.3 V.
+  input impedance 10 kOhm; p. 4: single-ended output 0.8 VCC; p. 2: VINL/VINR -0.3 V to VCC + 0.3 V, input current
+  +/-10 mA.
 - **Full scales:** 0.6 x 4.5 V and 0.8 x 4.5 V, each **+/-5 %** for the LDO, whose accuracy is unpublished: input
   2.565 to 2.835 Vp-p, output 3.42 to 3.78 Vp-p. The absolute maximum is taken at the low VCC: 4.575 V.
 - **headerToCodecGain:** Rev5's (SCH-R5 sheet 4: R24 0R, C33 2.2 uF into the WM8731's 20 kOhm minimum, 0.99999 at
   1 kHz) **+/-1 dB**: 0.891 to 1.122. The Seed level trimmer covers the whole bound (CR-SEED-AUDIO-IN).
 - **pinBiasV:** Rev5's 1.65 V **+/-0.75 V**: 0.90 to 2.40 V, wide enough to hold the PCM3060's own centre, 0.5 VCC
-  (2.14 to 2.36 V over the VCC bound), whether Rev7 couples the pin through a capacitor or drives it at its centre.
-- **For the op-amp load only**, Rev7's input is stood in by 10 kOhm straight to AC ground, the PCM3060's typical
-  input impedance with nothing between, which draws more than any network adding series impedance.
+  (2.14 to 2.36 V over the VCC bound). This is the bias the Rev7's own network sets: since fix round 1, C_SEED keeps
+  our VMID_PROTO off the pin (CR-SEED-SEED-COUPLING), so a DC-coupled Rev7 is not a corner this bound misses.
+- **The input load,** for the op-amp current and C_SEED's corner only: a resistance straight to AC ground at the
+  pin, 7 kOhm and 13 kOhm (`analog.md:190`'s spread of the PCM3060's 10 kOhm typical), with nothing between.
 - **Result:** Rev7's level reach passes at every corner; its **pin safety is open**: at the bias's 0.90 V bound and
-  the trimmer's full travel the pin would go below -0.3 V. **Settled by** bring-up on a Rev7 Seed (Task 12): the
-  1 kHz transfer and the DC resistance from pin 16/17 to VINL/VINR, the DC level at VINL/VINR with the Seed
-  running, and the codec's VCC; or an Electrosmith statement of the network. Until then, on a Rev7 the trimmer is
-  set from a measured level, not turned to its end.
+  the trimmer's full travel the pin would swing to -0.66 V. **Settled by** bring-up on a Rev7 Seed (Task 12): with
+  the board unpowered, the DC resistance from pin 16/17 to VINL/VINR (CR-SEED-SEED-COUPLING's step); then the 1 kHz
+  transfer from pin 16/17 to VINL/VINR, the DC level at VINL/VINR with the Seed running, and the codec's VCC; or an
+  Electrosmith statement of the network. Until then, on a Rev7 the trimmer starts at minimum and is set from a
+  measured level, not turned to its end.
 - **WM8731's source.** Cirrus's current WM8731 data sheet (v4.9) refused the fetch (access denied, 2026-12-02); the
-  Rev5 figures are read from Wolfson's **WM8731 Production Data Rev 4.0, February 2005**
-  (https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/WolfsonWM8731.pdf): p. 6 analogue inputs AGND - 0.3 V
-  to AVDD + 0.3 V; p. 7 line input 1.0 Vrms x AVDD/3.3 at 0 dB, RINLINE 20 kOhm minimum, 30 kOhm typical, VMID
-  AVDD/2; p. 8 line output 1.0 Vrms x AVDD/3.3; p. 20 the line inputs biased internally to VMID. The Rev5 input
-  full scale assumes the WM8731's line input gain at 0 dB, which firmware sets.
+  Rev5 figures are read from Wolfson's **WM8731 Production Data Rev 4.0, February 2005**, hosted by a third party
+  (SparkFun, https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/WolfsonWM8731.pdf), and **not cross-checked
+  against the current revision**: p. 6 analogue inputs AGND - 0.3 V to AVDD + 0.3 V, no input current stated; p. 7
+  line input 1.0 Vrms x AVDD/3.3 at 0 dB, RINLINE 20 kOhm minimum, 30 kOhm typical, VMID AVDD/2; p. 8 line output
+  1.0 Vrms x AVDD/3.3; p. 20 the line inputs biased internally to VMID. The Rev5 input full scale assumes the
+  WM8731's line input gain at 0 dB, which firmware sets. Rev5's AVDD is taken at its 3.3 V nominal for both the bias
+  and the absolute maximum, which move together with it.
 
 ## Choices left open
 

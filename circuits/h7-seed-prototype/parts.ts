@@ -147,14 +147,22 @@ export const DC_JACK: PartSpec = { mpn: "PJ-057AH", footprint: "h7_seed_prototyp
 const DISC_2_5 = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 /** C_RF, 100 pF C0G 2 % 100 V, 2.54 mm leads (KEMET Goldmax C315, Mouser 80-C315C101G1G). */
 export const C0G_100P: PartSpec = { mpn: "C315C101G1G5TA", footprint: DISC_2_5 }
-/** C1 across R1, 110 pF C0G 2 % 250 V, 2.54 mm leads (KEMET Goldmax C326, Mouser 80-C326C111GAG5TA). */
-export const C0G_110P: PartSpec = { mpn: "C326C111GAG5TA", footprint: DISC_2_5 }
+/** C1 across R1, 110 pF C0G 1 % 25 V, 2.54 mm leads (KEMET Goldmax C320, Mouser 80-C320C111F3G5TA, in stock). */
+export const C0G_110P: PartSpec = { mpn: "C320C111F3G5TA", footprint: DISC_2_5 }
 /** C_T, 160 pF C0G 1 % 250 V, 2.54 mm leads (KEMET Goldmax C326, Mouser 80-C326C161FAG5TA). */
 export const C0G_160P: PartSpec = { mpn: "C326C161FAG5TA", footprint: DISC_2_5 }
 /** C_IN, 47 nF C0G 5 % 50 V, 2.5 mm leads (TDK FG16, Mouser 810-FG16C0G1H473JNT0). */
 export const C0G_47N: PartSpec = { mpn: "FG16C0G1H473JNT00", footprint: DISC_2_5 }
-/** R_PD, 22 MOhm 2 % (KOA Speer RK1/4LC, Mouser 660-RK1/4LCT52R226G); the MFR-25 series has no 22 MOhm. */
-export const RESISTOR_22M: PartSpec = { mpn: "RK1/4LCT52R226G", footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
+/**
+ * R_PD, 22 MOhm 5 %, Vishay VR25 (document 28907, rev. 03-Jun-2025, https://www.vishay.com/docs/28907/vr25vr37vr68.pdf, p. 2: VR25 100 kOhm to 22 MOhm at +/-5 %, E24;
+ * p. 8 dimensions: body diameter 2.5 max, L1 6.5 max, L2 7.5 max, leads 0.58 mm). The MFR-25 series has no 22 MOhm.
+ */
+export const RESISTOR_22M: PartSpec = { mpn: "VR25000002205JA100", footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
+/**
+ * C_SEED, 10 uF 50 V bipolar aluminium, Nichicon UES (CAT.8100N, https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf:
+ * p. 2 UES1H100MPM, 10 uF 50 V, 8 x 11.5 mm; p. 1 lead spacing 3.5 mm and lead 0.6 mm at 8 mm diameter). Bipolar so the Seed side's unpublished Rev7 bias cannot reverse it (CR-SEED-SEED-COUPLING).
+ */
+export const SEED_COUPLING_10U: PartSpec = { mpn: "UES1H100MPM", footprint: "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm" }
 /** The Seed level trimmers, 10 kOhm linear +/-20 % (Piher PT6 data sheet p. 1), RM-065 pattern (Mouser 531-PT6KV-10K). */
 export const TRIMMER_10K: PartSpec = { mpn: "PT6KV-103A2020", footprint: "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical" }
 
@@ -204,6 +212,7 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   C0G_160P: { part: C0G_160P, kind: "capacitor", replaces: "C_T 160 pF C0G +/-2 % (analog.md section 6.4)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
   C0G_47N: { part: C0G_47N, kind: "capacitor", replaces: "C_IN 47 nF C0G 50 V 1206 (analog.md section 6.3)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
   RESISTOR_22M: { part: RESISTOR_22M, kind: "resistor", replaces: "R_PD 22 MOhm (analog.md section 6.2)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
+  SEED_COUPLING_10U: { part: SEED_COUPLING_10U, kind: "capacitor", replaces: "none (new: the Seed input coupling capacitors)", ruling: "CR-SEED-SEED-COUPLING" },
   TRIMMER_10K: { part: TRIMMER_10K, kind: "potentiometer", replaces: "none (new: the Seed input level trimmers)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
 }
 

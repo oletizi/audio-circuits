@@ -11,7 +11,11 @@ import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts
 import type { Component, Network } from "../../lib/model/index.ts"
 import { block, dualOpamp, potentiometer, resistor } from "../../circuits/h7-platform/pedal/build.ts"
 import { AUDIO_IN_PORTS, audioInBlock, audioInNets } from "../../circuits/h7-seed-prototype/blocks/audio-in.ts"
-import { INPUT_CHANNELS, commonNet, inputAnalysis, inputPath, scaleTrimmers } from "../../circuits/h7-seed-prototype/input-paths.ts"
+import {
+  INPUT_CHANNELS, REV7_INPUT_OHMS, commonNet, inputAnalysis, inputPath, scaleTrimmers, seedCodecPin,
+} from "../../circuits/h7-seed-prototype/input-paths.ts"
+import type { SeedLoad } from "../../circuits/h7-seed-prototype/input-paths.ts"
+import { PCM3060_INPUT_CURRENT_MAX_A, overdrivePinCurrent } from "../../circuits/h7-seed-prototype/overdrive.ts"
 import {
   CODEC_PATHS, JACK_FULL_SCALE_VPP, levelReach, pinSafety, trimSweep,
 } from "../../circuits/h7-seed-prototype/levels.ts"
@@ -80,8 +84,9 @@ describe("DC levels at the selectors", () => {
         for (const trim of [0, 1]) for (const x of INPUT_CHANNELS) {
           const v = solveDc(inputAnalysis(config, "seed-rev5"), fixed, { trim })
           const nets = audioInNets(x)
-          const seedSide = v.get(nets.seedSide) ?? v.get(nets.common)
-          const codecSide = v.get(`CODEC_IN_${x}`) ?? v.get(nets.common)
+          // fittedNetwork names the joined centre after the side it joins (commonNet), so each pin has one name.
+          const seedSide = v.get(nets.seedSide)
+          const codecSide = v.get(nets.codecSide)
           if (seedSide === undefined || codecSide === undefined) throw new Error("selector pins missing from the DC solution")
           expect(Math.abs(seedSide - codecSide)).toBeLessThan(1e-9)
           expect(seedSide).toBeCloseTo(va / 2, 9)
@@ -227,9 +232,56 @@ describe("polarity", () => {
   }
 })
 
+const LOADS: readonly SeedLoad[] = ["seed-rev5", "seed-rev7-low", "seed-rev7-high"]
+
+describe("C_SEED: the Seed pin is AC-coupled (CR-SEED-SEED-COUPLING)", () => {
+  for (const load of LOADS) {
+    test(`none of our DC reaches the Seed pin (${load} load, both configurations, trim 0 and 1, VA_PROTO at both limits)`, () => {
+      for (const va of [vaProtoMin(ADAPTER_9V), vaProtoMax()]) {
+        for (const config of ["seed-default", "board-codec"] as const) for (const trim of [0, 1]) {
+          const v = solveDc(inputAnalysis(config, load), { GND: 0, VA_PROTO: va, VMID_PROTO: va / 2, "5V_A": 5.024 }, { trim })
+          for (const x of INPUT_CHANNELS) {
+            expect(Math.abs(v.get(audioInNets(x).header) ?? NaN)).toBeLessThan(1e-9)
+            expect(v.get(audioInNets(x).sense) ?? NaN).toBeCloseTo(va / 2, 9)
+          }
+        }
+      }
+    })
+    test(`C_SEED's corner into the Seed's input is below 20 Hz (${load})`, () => {
+      const n = inputAnalysis("seed-default", load)
+      for (const x of INPUT_CHANNELS) {
+        // Driven from the jack; C_SEED and the Seed's input are the ratio of the pin's voltage to LVL_SENSE's.
+        const v = solveAc(n, `FX_IN_${x}`, 1, { hz: 20, trim: 0.5 })
+        const pin = v.get(seedCodecPin(load, x))
+        const sense = v.get(audioInNets(x).sense)
+        if (pin === undefined || sense === undefined) throw new Error("C_SEED nets missing from the solution")
+        expect(Math.hypot(pin.re, pin.im) / Math.hypot(sense.re, sense.im)).toBeGreaterThan(Math.SQRT1_2)
+      }
+    })
+  }
+  test("the Rev7 stand-in spans the full design's 7-13 kOhm codec input spread", () => {
+    expect([REV7_INPUT_OHMS.low, REV7_INPUT_OHMS.high]).toEqual([7e3, 13e3])
+  })
+})
+
+describe("overdrive into the Seed's codec pin (CR-SEED-SEED-OVERDRIVE)", () => {
+  test("worst-case pin current through R_S with the stage at its rails: Rev5 unrated, Rev7 inside the PCM3060's 10 mA", () => {
+    const swing = vaProtoMax()
+    const r5 = overdrivePinCurrent("seed-rev5")
+    expect(r5.seriesOhms).toBe(2200)
+    // WM8731: bias 1.65 V, clamp at 0 and 3.3 V.
+    expect(r5.amps).toBeCloseTo(Math.max(1.65 + swing - 3.3, swing - 1.65) / 2200, 12)
+    expect(r5.ratingA).toBeNull()
+    const r7 = overdrivePinCurrent("seed-rev7")
+    // PCM3060: bias 0.90-2.40 V, clamp at 0 and the ruled low VCC 4.275 V; the low bias is the worst.
+    expect(r7.amps).toBeCloseTo((swing - 0.9) / 2200, 12)
+    expect(r7.amps).toBeLessThan(PCM3060_INPUT_CURRENT_MAX_A)
+  })
+})
+
 describe("op-amp load and swing", () => {
   const peak = JACK_FULL_SCALE_VPP.value / 2
-  for (const seedLoad of ["seed-rev5", "seed-rev7"] as const) {
+  for (const seedLoad of ["seed-rev5", "seed-rev7-low"] as const) {
     for (const config of ["seed-default", "board-codec"] as const) {
       test(`every Task 7 op-amp output carries at most VA_ALLOCATION's 1 mA at full scale (${config}, ${seedLoad} load, trim 1)`, () => {
         const n = inputAnalysis(config, seedLoad)
