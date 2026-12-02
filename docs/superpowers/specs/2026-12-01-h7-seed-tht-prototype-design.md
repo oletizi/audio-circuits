@@ -2,8 +2,8 @@ Through-hole Daisy Seed pedal prototype
 =======================================
 
 **Status** DRAFT, written 2026-12-01 from the owner's answers in conversation;
-not yet approved. **Next** a builder check, the owner's answers to the questions
-under **Open questions**, the owner's approval, then an implementation plan.
+builder check done and the owner's questions answered; awaiting the owner's
+approval. **Next** the owner's approval, then an implementation plan.
 
 ## Intent
 
@@ -89,6 +89,8 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
 | Firmware out of scope | owner | quoted under Non-goals |
 | MIDI in and out on 3.5 mm TRS jacks, Type A wiring | owner, 2026-12-01, asked *"What kind of MIDI sockets do you want?"* (5-pin DIN, 3.5 mm TRS, or an internal header): *"TRS--type A"* | settles Open question 2's connector form; their panel positions stay with Open question 3 |
 | Both audio paths on the board, chosen by jumpers; the board's own codec not fitted for the prototype | owner, 2026-12-01: *"Can we keep the codec on the audio board and not populate it for the prototype, using the compute module or the audio board's codec in a configurable way?"*; asked *"Should I add this to the prototype design and draw the jumper arrangement for you to look at?"*, the owner: *"yes"*. Shown the drawing `2026-12-01-h7-seed-tht-prototype/audio-jumpers.png` and asked *"Is this jumper arrangement what you meant?"*, the owner: *"looks great. proceed"* | settles Open question 1. Before it, the controller laid out moving the codec onto our module (amending O-2); the owner did not take that and kept O-2 |
+| The USB-C socket, MIDI IN and MIDI OUT on the rear wall, between the relays | owner, 2026-12-01: shown `2026-12-01-h7-seed-tht-prototype/panel-positions.png` and asked *"Where should the USB-C socket, the MIDI IN jack and the MIDI OUT jack go: in space A, B or C, or somewhere else?"*, the owner: *"Space A--the rear wall"* | settles Open questions 2 and 3. Their order and spacing along the wall: controller ruling (the owner may override), left to the layout, which shows it to the owner as a render |
+| Spare pins to a 0.1 in header | controller ruling (the owner may override) | cheap, and the owner wants to iterate; put to the owner in the approval hand-over rather than as a separate question |
 | Contract pin assignments | controller default; owner *"That looks right"* | goal 4 |
 | The full design's circuits where a through-hole realisation exists; a named substitution where not | controller default; owner *"That looks right"* | the prototype then tests the real design wherever it can |
 | Both footprints (pot and button) at every control position | controller default; owner *"That looks right"* | the full design's EC-CONTROL-POSITIONS does the same |
@@ -120,8 +122,8 @@ that it does not.
 | Footswitches | 6 FSW1, 9 FSW2 | the hung switch boards at layout B's positions, with the full design's series resistance (S-5) |
 | LEDs | 4 LED2, 5 LED1 | WP7113ID at layout B's positions, series resistors |
 | Expression | 28 EXPR_TIP, 30 EXPR_DETECT | J_EXP at layout B's left-wall position; the full design's input network in through-hole parts |
-| MIDI in and out | 14 MIDI_UART_TX, 15 MIDI_UART_RX | the full design's MIDI circuits with through-hole optocoupler and driver substitutes; the connector form follows the full design |
-| USB | 36 USB_DM, 37 USB_DP; 31 USB_VBUS_SENSE | a through-hole USB-C receptacle at a panel position the owner sets (Open question 3), wired to pins 36/37 as the full design wires it, **without** the TS3USB221 isolation switch (leadless, R-14), so pin 11 USB_EN_N drives nothing. See the note below |
+| MIDI in and out | 14 MIDI_UART_TX, 15 MIDI_UART_RX | the full design's MIDI circuits with through-hole optocoupler and driver substitutes; two 3.5 mm TRS jacks, Type A, on the rear wall (Decisions) |
+| USB | 36 USB_DM, 37 USB_DP; 31 USB_VBUS_SENSE | a through-hole USB-C receptacle on the rear wall (Decisions), wired to pins 36/37 as the full design wires it, **without** the TS3USB221 isolation switch (leadless, R-14), so pin 11 USB_EN_N drives nothing. See the note below |
 | Power | 39 VIN_MOD; 20, 40 GND | J_DC at layout B's position; GND pins 20 and 40 joined (S-4) |
 | Hardware revision | 29 HW_REV | a divider giving the prototype its own HW_REV value, so firmware can tell it from the full pedal (the builder picks a value the full design does not use) |
 | Spare pins | 1, 2, 3, 7, 10 SPARE1-5; 12, 13 I²C | brought to a 0.1 in header for experiments (controller default, not yet put to the owner; cheap, and the owner wants to iterate) |
@@ -189,8 +191,8 @@ a fully specified assembly BOM is not required (G245).
   bosses' allowances, `mechanical-and-controls.md` §2 and §4.1), plus the two
   hung footswitch boards, which are separate small boards.
 - **Anchors:** every panel-mating part (jacks, pots and buttons, LEDs, J_DC, the
-  footswitch boards) is anchored at its layout B position, and the USB-C and any
-  panel MIDI connector at the positions the owner sets (Open questions 2 and 3).
+  footswitch boards) is anchored at its layout B position, and the USB-C and the
+  two MIDI jacks on the rear wall between the relays (the owner's, Decisions).
   These are the owner's positions; the placement engine does not move them.
 - **The rest is placed and routed by the engine** inside that outline, with the
   intent, rules and policy files the discipline requires, drafted by the agent,
@@ -232,14 +234,17 @@ a fully specified assembly BOM is not required (G245).
    1 × 4 header (`architecture.md` line 341), and its MIDI OUT connector is the
    open item MIDI-OUT-CONNECTOR (`open-items.md` line 128). 5-pin DIN, 3.5 mm
    TRS, or an internal header is the owner's choice; a panel connector also
-   needs a position.
+   needs a position. **Settled by the owner, 2026-12-01:** 3.5 mm TRS, Type A,
+   on the rear wall (Decisions).
 3. **The panel USB-C's position.** Layout B has none (`mechanical-and-controls.md`
    §4.1 lists no USB-C; `layout-carry-forward.md` line 69 marks its placement
    as that document's own reading), and both side walls carry jacks. Under
    anti-goals 1 and 5 a panel position is the owner's. The same holds for any
    panel MIDI connector. These go to the owner with a drawing of the box.
-4. **Spare pins to a header** (a controller default above), to confirm with the
-   owner.
+   **Settled by the owner, 2026-12-01:** the rear wall, between the relays
+   (Decisions).
+4. **Spare pins to a header:** a controller ruling (the owner may override),
+   listed for the owner at approval (Decisions).
 5. **Where the Seed's micro-USB plug goes** in the box, for the layout to
    answer.
 
