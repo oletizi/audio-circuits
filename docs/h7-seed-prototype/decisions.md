@@ -1050,7 +1050,11 @@ Controller ruling (the owner may override). `bypassBlock()` is the full design's
   kOhm (`bypass-relay.md:113-114`, R-13), suppressors 1N4148-TAP and 1N5242B per coil (CR-SEED-RELAY-DRIVER).
   **Q_PFG is not carried**: the full design's power-fail override has nothing to drive it here (spec Non-goals), so the
   prototype has no relay release on a power-fail trip; the relays release when RELAY_EN falls or the Seed loses power,
-  through R_BPD.
+  through R_BPD. **What that costs:** `analog.md` section 8 tables a power-down step of up to 4.10 V on an unprotected
+  jack, which the full design prevents by opening the output relay before the analog rail reaches VMID + 0.1 V
+  (R-PF-1). Here nothing orders the coil supply's fall (the R-78E on VIN_9V) against VA_PROTO's (the LM2940 on VIN_9V)
+  or the Seed's, so that pop is not prevented by design; bring-up (Task 12) watches the output jack into 10 kOhm as the
+  adapter is pulled.
 - **Coil voltage** (`coilDrive()`): V_COIL at 3.201 V (3.3 V less RECOM's +/-3 % typical, the only accuracy it
   publishes), coil 91 Ohm -10 %, both coils through the FET at its VGS = 2.0 V row, 5.0 Ohm (DSFP-TN0702 p. 2): **2.85 V
   at 25 C against the 2.4 V must-operate** (K106-E1-11 p. 3). The gate reaches 2.58 V on the full design's figure
