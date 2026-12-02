@@ -48,8 +48,8 @@ benches run on 9-12 V supplies only (contract S-1, `circuits/h7-platform/module-
 **With a Seed fitted, start on a 9 V adapter, and move to 12 V only once section 7.1's measurement is taken.**
 The full design's bench rule narrows S-1 to 9 V *"until bring-up measures a Seed's VIN current and capacitance"*
 (EC-SEED-BENCH, `docs/h7-platform/power.md`; R-50). Its stated reasons are the full design's own: a switch
-(Q_MSW) this board does not carry, and a hot-plug bound computed for the full design's input. No ruling says
-whether it applies to this board, so these notes follow it until one does.
+(Q_MSW) this board does not carry, and a hot-plug bound computed for the full design's input. This board
+follows its measurement order under CR-SEED-BENCH-9V (`docs/h7-seed-prototype/decisions.md`).
 
 **12 V is recommended for the full output level.** On a 9 V adapter everything works, but the output stages
 are about 1-1.2 dB short of the full output swing on the op-amp data sheet's guaranteed figures: the output
