@@ -47,6 +47,7 @@ import { DESIGNATORS as TWO_BLOCK_DESIGNATORS, PIN_NUMBERS as TWO_BLOCK_PIN_NUMB
 import { DESIGNATORS as H7_MODULE_DESIGNATORS, PIN_NUMBERS as H7_MODULE_PIN_NUMBERS, h7Module } from "../../circuits/h7-platform/module-board.ts"
 import { DESIGNATORS as H7_PEDAL_DESIGNATORS, PIN_NUMBERS as H7_PEDAL_PIN_NUMBERS, h7Pedal } from "../../circuits/h7-platform/pedal-board.ts"
 import { DESIGNATORS as H7_CARRIER_DESIGNATORS, PIN_NUMBERS as H7_CARRIER_PIN_NUMBERS, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
+import { DESIGNATORS as H7_SEED_DESIGNATORS, PIN_NUMBERS as H7_SEED_PIN_NUMBERS, h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
 
 /**
  * The boards with a page committed under `drafted/`, and the committed netlist fixture each
@@ -104,7 +105,7 @@ for (const { board, circuit, netlist } of BOARDS) {
  *
  * The two-block board is the C3 test fixture, kept under tests/fixtures/ rather than drafted/: its
  * pages are test data and never sent for review. The h7 module is the first board drawn this way,
- * the h7 pedal the second (Task 11b of its pages plan), and the h7 carrier the third (the loopback
+ * the h7 pedal the second (Task 11b of its pages plan), the h7 Seed prototype the fifth (its plan's Task 11), and the h7 carrier the third (the loopback
  * plan's Task 5; until then the carrier was cut one's flat page, a one-page board, and from that plan's
  * Task 4 a named todo here, since that page no longer drew the whole model).
  *
@@ -147,6 +148,15 @@ const PROJECTS: ReadonlyArray<{ readonly board: string; readonly dir: string; re
     model: () => {
       const network = h7Carrier()
       return { network, designators: new Map(Object.entries(H7_CARRIER_DESIGNATORS)), pinNumbers: pinNumbersFromTable(network, H7_CARRIER_PIN_NUMBERS) }
+    },
+  },
+  {
+    board: "h7-seed-prototype",
+    dir: path.join(moduleRepoRoot(), "drafted", "h7-seed-prototype", "h7-seed-prototype"),
+    netlist: "tests/fixtures/h7-seed-prototype.net",
+    model: () => {
+      const network = h7SeedPrototype()
+      return { network, designators: new Map(Object.entries(H7_SEED_DESIGNATORS)), pinNumbers: pinNumbersFromTable(network, H7_SEED_PIN_NUMBERS) }
     },
   },
 ]
