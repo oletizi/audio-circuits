@@ -105,9 +105,10 @@ for (const { board, circuit, netlist } of BOARDS) {
  *
  * The two-block board is the C3 test fixture, kept under tests/fixtures/ rather than drafted/: its
  * pages are test data and never sent for review. The h7 module is the first board drawn this way,
- * the h7 pedal the second (Task 11b of its pages plan), the h7 Seed prototype the fifth (its plan's Task 11), and the h7 carrier the third (the loopback
+ * the h7 pedal the second (Task 11b of its pages plan), the h7 carrier the third (the loopback
  * plan's Task 5; until then the carrier was cut one's flat page, a one-page board, and from that plan's
  * Task 4 a named todo here, since that page no longer drew the whole model).
+ * The h7 Seed prototype is a later multi-page board (its plan's Task 11).
  *
  * Known limitation (H7 module plan, Task 5 review): each entry's `model` rebuilds the ProjectModel here
  * (designators and pin numbers from the board's tables) rather than taking it from the board's own

@@ -287,7 +287,7 @@ describe("the pages", () => {
     expect((PAGE_NOTES.seed ?? []).some((n) => n.includes("pin 11 USB_EN_N drives nothing"))).toBe(true)
     for (const block of Object.keys(PAGE_NOTES)) expect(BLOCK_ORDER).toContain(block)
     expect(new Set(NOTES).size).toBe(NOTES.length)
-    expect(NOTES.length).toBe(io.length)
+    expect(NOTES.length).toBe(io.length + (PAGE_NOTES.codec ?? []).length)
   })
 
   test("boards/h7-seed-prototype declares this module, and `make draw` finds a multi-page board there: drawingPages, no drawingIntent", async () => {

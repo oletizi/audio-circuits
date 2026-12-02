@@ -41,6 +41,10 @@ the table below; `docs/schematic/verdicts.md` is where it is recorded. No page h
 | `panel.kicad_sch` | block panel | `1c4781b6e411a8b2227d39549ec47789027c3244cc3815662edad4ac37173813` |
 | `io.kicad_sch` | block io | `b174d6744d83f7356938e23b3ec3bbd570a320df556d00aa3de81e507f492a33` |
 
+The root sheet's blank text, `assemble-root.ts blank h7-seed-prototype`, is sha256
+`75f643cbe73b8ef457da59901ba3ea317b15f077d8edc3258c8777d737bd9a9e` (`repair/REPLAY.md`); `h7-seed-prototype.kicad_sch`
+above is that text after the root's repair.
+
 The root's `.kicad_pro`, `h7-seed-prototype.kicad_pro` (sha256
 `3057caf93454dc691779f0b034287d5f72e5748f758c60120cf58a502803f3f9`, no ERC exclusion), is committed beside it and
 is not a sheet. Each `.svg` beside a sheet and each `renders/<page>.png` (300 dpi, from the PDF) is

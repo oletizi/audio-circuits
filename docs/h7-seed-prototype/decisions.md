@@ -1446,3 +1446,11 @@ owner decision for this board. The expression jack is Task 9's.
 **Task 9 (2026-12-02) did not choose one either.** The expression jack, the two MIDI jacks and the
 panel USB-C are held without ESD parts (CR-SEED-IO, CR-SEED-USB), and its test asserts no PESD or
 USBLC6 part is in `ioBlock()`. The open item applies to all of them.
+
+### CR-SEED-CODEC-NOTE
+
+**The codec page carries the h7 pedal's CR-PEDAL-POPULATION note unchanged.**
+- **Label:** Controller ruling (the owner may override).
+- **Ruling:** the codec page keeps the population note the h7 pedal's codec page carries (class 1 of CR-PEDAL-POPULATION, `docs/h7-platform/decisions.md` line 2080, listing the five not-fitted codec parts and CODEC-10's sheet note). The codec blocks are the pedal's, included unchanged (`circuits/h7-seed-prototype/blocks/codec-path.ts`), so the five parts are not modelled on this board either, and EXP_I2C_SCL and EXP_I2C_SDA are contract pins 12 and 13 here too: the note is true of this board's model. Its mention of v1's `R_RST_PD` is the pedal's history, carried with the note.
+- **Binding:** `PAGE_NOTES.codec` in `circuits/h7-seed-prototype/board.ts` is built from the pedal's `NOT_FITTED_PARTS` and `CODEC10_SHEET_NOTE`, and `tests/circuits/h7-seed-prototype-page-notes.test.ts` holds the committed codec sheet to it.
+- **If the owner overrides:** dropping the note is a one-page redraft of the codec page (its sha256 and replay record change), plus removing the `codec` entry from `PAGE_NOTES`.

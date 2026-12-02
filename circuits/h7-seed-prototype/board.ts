@@ -21,6 +21,7 @@ import { circuit } from "../../lib/model/index.ts"
 import type { Network } from "../../lib/model/index.ts"
 import { drawingPagesFromNetwork, type DrawingPage } from "../../tools/draught/drawing-pages.ts"
 import { PEDAL_PIN_NUMBERS } from "../h7-platform/pedal/build.ts"
+import { CODEC10_SHEET_NOTE, NOT_FITTED_PARTS } from "../h7-platform/pedal-population.ts"
 import { audioInBlock } from "./blocks/audio-in.ts"
 import { audioOutBlock } from "./blocks/audio-out.ts"
 import { bypassBlock } from "./blocks/bypass.ts"
@@ -107,10 +108,23 @@ if (PIN11_NOTE === undefined) {
   throw new Error("blocks/io.ts USB_NOTES no longer carries the pin 11 USB_EN_N note; board.ts puts it on the Seed sockets' page, so restore it there")
 }
 
+/**
+ * The codec page's population note: the h7 pedal's, carried unchanged because the codec blocks are the pedal's
+ * (CR-SEED-CODEC-NOTE; CR-PEDAL-POPULATION, class 1). One line per not-fitted part from `NOT_FITTED_PARTS`, then
+ * CODEC-10's sheet note, as `repair/codec/layout.py` writes them.
+ */
+const CODEC_POPULATION_NOTE: readonly string[] = [
+  "Not fitted, not modelled and not drawn (CR-PEDAL-POPULATION, class 1):",
+  ...NOT_FITTED_PARTS.map((p) => `- ${p.id}: ${p.what}`),
+  "CODEC-10's sheet note:",
+  CODEC10_SHEET_NOTE,
+]
+
 /** Per block, the lines its page carries (written by the repair pass; see the module comment). */
 export const PAGE_NOTES: Readonly<Record<string, readonly string[]>> = {
   io: USB_NOTES,
   seed: [PIN11_NOTE],
+  codec: CODEC_POPULATION_NOTE,
 }
 
 /** Every builder-visible note, once each, for the bring-up notes (Task 12). */
