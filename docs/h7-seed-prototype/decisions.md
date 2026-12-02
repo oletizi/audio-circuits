@@ -1050,11 +1050,16 @@ Controller ruling (the owner may override). `bypassBlock()` is the full design's
   kOhm (`bypass-relay.md:113-114`, R-13), suppressors 1N4148-TAP and 1N5242B per coil (CR-SEED-RELAY-DRIVER).
   **Q_PFG is not carried**: the full design's power-fail override has nothing to drive it here (spec Non-goals), so the
   prototype has no relay release on a power-fail trip; the relays release when RELAY_EN falls or the Seed loses power,
-  through R_BPD. **What that costs:** `analog.md` section 8 tables a power-down step of up to 4.10 V on an unprotected
-  jack, which the full design prevents by opening the output relay before the analog rail reaches VMID + 0.1 V
-  (R-PF-1). Here nothing orders the coil supply's fall (the R-78E on VIN_9V) against VA_PROTO's (the LM2940 on VIN_9V)
-  or the Seed's, so that pop is not prevented by design; bring-up (Task 12) watches the output jack into 10 kOhm as the
-  adapter is pulled.
+  through R_BPD. **What that costs, on this board** (fix round 1; `powerDownStepV`, `output-paths.ts`): C_DC holds the
+  follower's DC, VBIAS_OUT = 0.421 VA_PROTO, against the jack's 0 V, and when the follower collapses that whole voltage
+  can step onto the jack. Its upper bound, the divider's 1 % resistors at their limits plus the TLC2272A's offset, is
+  **5.37 V at VA_PROTO's 12.6 V maximum, 4.61 V at a 12 V adapter 5 % low and 3.58 V at a 9 V adapter's 8.396 V**.
+  (The full design's figure, 4.10 V into 10 kOhm from its 4.27 V mid-rail, `analog.md:233`, is context only: it is a
+  time-domain result for another bias.) The full design prevents it by opening the output relay before the analog
+  rail reaches VMID + 0.1 V (R-PF-1). Here nothing orders the coil supply's fall (the R-78E on VIN_9V) against
+  VA_PROTO's (the LM2940 on VIN_9V) or the Seed's, so the pop is not prevented by design. **Bring-up (Task 12):** watch
+  the output jack into 10 kOhm as the adapter is pulled, at the adapter used, and compare the step against these
+  bounds.
 - **Coil voltage** (`coilDrive()`): V_COIL at 3.201 V (3.3 V less RECOM's +/-3 % typical, the only accuracy it
   publishes), coil 91 Ohm -10 %, both coils through the FET at its VGS = 2.0 V row, 5.0 Ohm (DSFP-TN0702 p. 2): **2.85 V
   at 25 C against the 2.4 V must-operate** (K106-E1-11 p. 3). The gate reaches 2.58 V on the full design's figure
@@ -1066,8 +1071,11 @@ Controller ruling (the owner may override). `bypassBlock()` is the full design's
   meets it with the AO3400A's 68.8 mOhm. The test asserts the shortfall. On a bench at room temperature the 25 C
   margin holds. A lower-resistance through-hole driver would close it; that is CR-SEED-NFET's choice, not changed here.
 - **Flyback** (`flybackPeak()`): 3.399 V + VF 1 V + VZ 13.65 V (1N5242B 12.6 V max at 20 mA plus 30 Ohm x the 55 mA
-  cold coil current, onsemi 1N5221B/D Rev. 5 p. 2) = **18.05 V against the TN0702's 20 V BVDSS**. VF is Vishay 81857's
-  only row, 1 V at 10 mA; at 55 mA it is not guaranteed, and the margin left for it is 2.95 V.
+  cold coil current, onsemi 1N5221B/D Rev. 5 p. 2) = **18.05 V against the TN0702's BVDSS at the same -40 C, 18.5 V**
+  (20 V minimum, p. 2, x 0.925 read off p. 4's typical "BVDSS Variation with Temperature"; fix round 1, which had
+  compared the -40 C current against the 25 C 20 V). **Margin 0.45 V**, and it rests on VF: Vishay 81857's only row is
+  1 V at 10 mA, not guaranteed at 55 mA, and a typical curve applied to a minimum. At room temperature the margin is
+  about 1.95 V. Bring-up can confirm the drain's peak at turn-off on a scope.
 - **Bring-up for Task 12:** with the coils on, RELAY_GATE and RELAY_DRV (expect RELAY_DRV well under 0.4 V); both
   relays pull in at the lowest V_COIL measured; continuity jack to jack with the board unpowered.
 

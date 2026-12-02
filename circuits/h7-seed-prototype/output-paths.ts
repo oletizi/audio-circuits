@@ -175,6 +175,20 @@ export function biasedFollowerVpp(va: number): number {
   return 2 * Math.min(up, down)
 }
 
+/**
+ * The largest step the power-down pop can put on the jack on this board (CR-SEED-BYPASS): C_DC holds the follower's
+ * DC, VBIAS_OUT, against the jack's 0 V; when the follower's output collapses to 0 V that whole voltage steps onto
+ * FX_OUT_x, and with no power-fail release nothing opens the relay first. Taken at VBIAS_OUT's highest for VA_PROTO =
+ * `va`: the divider's 1 % resistors at their limits, plus the TLC2272A's offset. An upper bound: the full design's
+ * time-domain figure (4.10 V into 10 kOhm from a 4.27 V mid-rail, analog.md:233) comes in under its own DC level.
+ */
+export function powerDownStepV(va: number): number {
+  const tol = VA_RESISTORS.tolerance.value
+  const { topOhms, bottomOhms } = VBIAS_OUT_DIVIDER
+  const b = bottomOhms * (1 + tol)
+  return (va * b) / (topOhms * (1 - tol) + b) + TLC2272.vioMax.value
+}
+
 export interface SeedOutPinBound {
   readonly amps: number
   readonly seriesOhms: number

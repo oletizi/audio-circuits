@@ -26,6 +26,11 @@ export const NFET = {
   /** Change in RDS(on) with temperature, maximum 0.75 %/C (stated at VGS 5 V, 500 mA). */
   rdsTempcoPerC: 0.0075,
   bvdssV: 20,
+  /**
+   * BVDSS at -40 C over its 25 C value: p. 4 "BVDSS Variation with Temperature" (typical), a straight line from about
+   * 0.914 at -50 C to 1.131 at 150 C read off the plot's grid, 0.925 at -40 C. A typical curve applied to the minimum.
+   */
+  bvdssColdFactor: 0.925,
   source: `${TN0702}: RDS(ON) 5.0 Ohm max at VGS 2.0 V / 50 mA, 2.5 Ohm at 3.0 V / 200 mA; dRDS 0.75 %/C max; BVDSS 20 V min`,
 } as const
 
@@ -99,8 +104,11 @@ export function flybackPeak(): FlybackPeak {
   const coilAmps = vMax / (COIL.ohms * (1 - COIL.tolerance) * COLD_FACTOR)
   const vz = SUPPRESSOR.vzMaxV + SUPPRESSOR.zztOhms * Math.max(0, coilAmps - SUPPRESSOR.izt)
   const drainPeakV = vMax + SUPPRESSOR.vfMaxV + vz
+  // The current is taken at -40 C, so the breakdown is too (fix round 1): BVDSS falls as it gets colder.
+  const bvdssV = NFET.bvdssV * NFET.bvdssColdFactor
   return {
-    coilAmps, drainPeakV, bvdssV: NFET.bvdssV,
-    detail: `${vMax.toFixed(3)} V + VF ${SUPPRESSOR.vfMaxV} V (the 10 mA row; at ${(coilAmps * 1e3).toFixed(1)} mA not guaranteed) + VZ ${vz.toFixed(2)} V = ${drainPeakV.toFixed(2)} V against BVDSS ${NFET.bvdssV} V`,
+    coilAmps, drainPeakV, bvdssV,
+    detail: `${vMax.toFixed(3)} V + VF ${SUPPRESSOR.vfMaxV} V (the 10 mA row; at ${(coilAmps * 1e3).toFixed(1)} mA not guaranteed) + VZ ${vz.toFixed(2)} V = ` +
+      `${drainPeakV.toFixed(2)} V against BVDSS ${bvdssV.toFixed(2)} V at -40 C (${NFET.bvdssV} V x ${NFET.bvdssColdFactor}, p. 4 typical)`,
   }
 }

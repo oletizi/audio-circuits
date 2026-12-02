@@ -159,8 +159,9 @@ describe("the coil drive", () => {
     expect(d.hotCoilV).toBeLessThan(d.hotMustOperateV)
   })
 
-  test("the flyback clamp holds the drain under the TN0702's 20 V BVDSS", () => {
+  test("the flyback clamp holds the drain under the TN0702's BVDSS at the same -40 C as the coil current (20 V x 0.925)", () => {
     const f = flybackPeak()
+    expect(f.bvdssV).toBeCloseTo(18.5, 9)
     expect(f.drainPeakV).toBeLessThan(f.bvdssV)
   })
 })

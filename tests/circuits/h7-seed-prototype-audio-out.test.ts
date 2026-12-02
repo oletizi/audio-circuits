@@ -17,7 +17,7 @@ import { audioInBlock } from "../../circuits/h7-seed-prototype/blocks/audio-in.t
 import { powerBlock } from "../../circuits/h7-seed-prototype/blocks/power.ts"
 import { INPUT_CHANNELS, inputPath, scaleTrimmers } from "../../circuits/h7-seed-prototype/input-paths.ts"
 import {
-  JACK_LOAD_OHMS, JACK_OUTPUT_VPP, biasedFollowerVpp, outputAnalysis, outputPath, rev5CodecToHeaderGain, seedCodecOutPin, seedOutPinCurrent,
+  JACK_LOAD_OHMS, JACK_OUTPUT_VPP, biasedFollowerVpp, outputAnalysis, powerDownStepV, outputPath, rev5CodecToHeaderGain, seedCodecOutPin, seedOutPinCurrent,
 } from "../../circuits/h7-seed-prototype/output-paths.ts"
 import { PCM3060_INPUT_CURRENT_MAX_A } from "../../circuits/h7-seed-prototype/overdrive.ts"
 import { levelReach, pinSafety, trimSweep } from "../../circuits/h7-seed-prototype/levels.ts"
@@ -103,6 +103,21 @@ describe("VA_PROTO's op-amp allocation, counted over the composed audio blocks",
     }
     expect(ohms("r_vbo_top") + ohms("r_vbo_bot")).toBe(VA_RESISTORS.outputBiasDividerOhms.value)
     expect(railVaBudget().outputBiasA).toBeGreaterThan(0)
+  })
+
+  test("the power-down step on the jack is VBIAS_OUT's highest, from the block's divider; above the full design's 4.10 V at 12.6 V (CR-SEED-BYPASS)", () => {
+    const ohms = (id: string) => {
+      const p = byId(audioOutBlock(), id).parameters
+      return "ohms" in p ? p.ohms : NaN
+    }
+    const tol = VA_RESISTORS.tolerance.value
+    const bound = (va: number) => {
+      const b = ohms("r_vbo_bot") * (1 + tol)
+      return (va * b) / (ohms("r_vbo_top") * (1 - tol) + b) + 0.0015
+    }
+    for (const va of [vaProtoMax(), vaProtoMin(ADAPTER.minV.value)]) expect(powerDownStepV(va)).toBeCloseTo(bound(va), 12)
+    expect(powerDownStepV(vaProtoMax())).toBeGreaterThan(4.1)
+    expect(powerDownStepV(vaProtoMax())).toBeLessThan(vaProtoMax() / 2)
   })
 
   test("eight signal channels besides u_vmid", () => {
