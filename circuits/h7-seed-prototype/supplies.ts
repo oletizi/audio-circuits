@@ -99,6 +99,16 @@ export const VA_ALLOCATION = {
   outputSinkA: fig(0.0005, "per output stage, load plus feedback network at peak: the 500 uA VOM- row the headroom figure is taken on (Task 8 holds it)"),
 } as const
 
+/**
+ * The MIDI logic parts' supply currents (plan Task 9, CR-SEED-MIDI), on V_MIDI. Neither data sheet states a figure at
+ * 3.3 V, so each is its highest published maximum: SN74HC125N ICC 80 uA at VCC 6 V over -40 to 85 C (TI SCLS104F p. 5);
+ * H11L1M ICC(off) and ICC(on) 5.0 mA at VCC 5 V (onsemi H11L3M/D Rev. 4 p. 3; p. 4 Fig. 5 shows it lower at 3.3 V, typical).
+ */
+export const MIDI_LOGIC = {
+  hc125IccA: fig(80e-6, "TI SCLS104F p. 5, ICC 80 uA max, VCC 6 V, -40 to 85 C"),
+  h11l1IccA: fig(0.005, "onsemi H11L3M/D Rev. 4 p. 3, ICC 5.0 mA max, VCC 5 V"),
+} as const
+
 const ln10 = Math.log(10)
 
 /** 1N5819 vF at `amps`: the 0.1 A row below it, log-interpolated to the 1.0 A row (power.md:252's method). */
@@ -139,6 +149,14 @@ export function rail3v3Loads(): RailLoad[] {
       source: "power.md:444 (R_MGP 160 ohm while a 0 bit is sent): an allocation Task 9 holds" },
     { name: "button pull-ups, six", normalA: 6 * pullUp, faultedA: 6 * pullUp, idleA: 0,
       source: "plan Task 9 (10 kOhm each, only while a button is held; 1 %, CR-SEED-PASSIVES)" },
+    { name: "footswitch pull-ups, two", normalA: 2 * pullUp, faultedA: 2 * pullUp, idleA: 0,
+      source: "plan Task 9, CR-SEED-PULL-UPS (10.0 kOhm each, power.md:415, only while a footswitch is held; moved off Seed pin 38)" },
+    { name: "MIDI OUT buffer and TX pull-up", normalA: MIDI_LOGIC.hc125IccA.value + v / (18e3 * 0.99), faultedA: MIDI_LOGIC.hc125IccA.value + v / (18e3 * 0.99),
+      idleA: MIDI_LOGIC.hc125IccA.value,
+      source: "plan Task 9, CR-SEED-MIDI: SN74HC125N ICC (TI SCLS104F p. 5, 80 uA, 6 V, -40 to 85 C) always; R_TXPU 18.0 kOhm while TX is low" },
+    { name: "MIDI IN receiver", normalA: MIDI_LOGIC.h11l1IccA.value + v / (270 * 0.99), faultedA: MIDI_LOGIC.h11l1IccA.value + v / (270 * 0.99),
+      idleA: MIDI_LOGIC.h11l1IccA.value,
+      source: "plan Task 9, CR-SEED-MIDI: H11L1M ICC (onsemi H11L3M/D Rev. 4 p. 3, 5.0 mA max at VCC 5 V) always; RD 270 ohm while a 0 bit is received" },
   ]
 }
 

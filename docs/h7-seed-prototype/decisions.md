@@ -1095,6 +1095,178 @@ Controller ruling (the owner may override). Settles the TN0702's lead-to-pad map
   lead taken as source and black on the drain, shows the body diode's forward drop (VSD up to 1.0 V, p. 2), and no
   other pair does.
 
+## The panel, I/O and Seed sockets (plan Task 9)
+
+The blocks are `panelBlock()`, `ioBlock()` and `seedBlock()` in `circuits/h7-seed-prototype/blocks/` (`panel.ts`,
+`io.ts`, `seed.ts`); the figures they are checked against are `circuits/h7-seed-prototype/panel-io-figures.ts`, the
+pin-38 check is `circuits/h7-seed-prototype/pin38.ts`, and the 3.3 V loads this task adds are in `supplies.ts`
+(`rail3v3Loads`). `tests/circuits/h7-seed-prototype-panel-io.test.ts` re-runs every one over the panel, I/O and Seed
+blocks composed with Task 5's `powerBlock` and Task 8's `bypassBlock`; the figures below are its results on the day this
+was written, and the test is the authority if they drift. Data sheets were fetched and read on 2026-12-02.
+
+### CR-SEED-PANEL
+
+Controller ruling (the owner may override).
+
+- **Control positions** are the full design's (`controls.ts`; CR-PEDAL-CONTROL-NODE, `controlPositionNets`,
+  `CONTROL_POSITION`; ids from `VARIANT_POSITIONS`), in Task 4's parts: the RV16AF-41 on its project footprint
+  (CR-SEED-POT), the TC-6610 (CR-SEED-KEPT), MFR-25 resistors and the 100 nF radial X7R for C_POS. Both fits are on the
+  board; each position is one population `Alternative` `pos<n>_fit`, options `pot: [rv_pos<n>]` and
+  `button: [sw_btn<n>, r_pu<n>]` (`CONTROL_FITS`, exported for Task 10's manifest). The pull-up is in the button option,
+  so it is never fitted beside a pot, where it would pull the wiper towards the digital supply. The fit stays per effect
+  with no default (`pedal-population.ts:13`): a build choice independent of the two audio configurations, one fit per
+  position. The test fits all 64 combinations on the panel and checks each wiper node has a pull-up exactly when a
+  button is fitted.
+- **Footswitches** are the full design's `fsw_led` inputs (power.md:415, R-22, CTL-04): 10.0 kOhm pull-up, 100 nF at the
+  node, R_FSW 1.20 kOhm to the contract pin (S-5's series resistance). Each switch, the B3F-1000 (CR-SEED-FOOTSWITCH), is
+  on its **own hung board** (spec "Outline") with a 1 x 2 header, and the main board has the mating 1 x 2 header:
+  `FOOTSWITCH_CONNECTION`'s pins, 1 FSW<f>_SW and 2 GND, on both (`HUNG_BOARDS` names each hung board's two parts). The
+  header is Samtec **TSW-102-07-G-S** (the TSW family of CR-SEED-HEADERS; footprint
+  `Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical`, on disk; Mouser 200-TSW10207GS, 238,627 in stock). The
+  two headers are joined by a two-wire lead, which is not a board part, like the shunts.
+- **LEDs**: WP7113ID, R_LED 100 ohm (power.md:458, R-27) from **V_LED**, the TN0702N3-G as the low-side switch for the
+  AO3400A (CR-SEED-NFET), pads 1 source, 2 gate, 3 drain as Task 8 reads them (`NFET_PADS`, CR-SEED-RELAY-DRIVER-PINS),
+  gate through 100 ohm from LED<l> with 10.0 kOhm to GND (CR-PEDAL-LED-MOSFET). **18.2 mA** at the rail's highest
+  (3.399 V), 1.6 V forward (power.md:458's allowance) and the resistor 1 % low: inside the 20 mA allocation.
+
+### CR-SEED-PULL-UPS
+
+Controller ruling (the owner may override).
+
+- **The six button pull-ups go to 3V3_PU** (controller ruling C, CR-SEED-3V3-RAILS), not 3V3_D: each draws 0.33 mA while
+  its button is held, and Seed pin 38 has no published rating (contract S-2).
+- **The two footswitch pull-ups go to 3V3_PU too.** The contract lists footswitch pull-ups as a permitted pin-38 load,
+  but the reason the button pull-ups moved applies to them unchanged (0.33 mA each while held, an unrated pin), and the
+  plan's test is that no pull-up current is drawn from pin 38. They add 0.69 mA to the 3.3 V budget.
+- **Nothing on this board is on Seed pin 38.** With the MIDI parts on V_MIDI (CR-SEED-MIDI) and no USB switch
+  (CR-SEED-USB), 3V3_D reaches only its socket pad; the test asserts it, and `pin38Findings` traces every LED anode,
+  relay coil, MIDI OUT loop and gate pull-up, switch pull-up, MIDI TX and RX pull-up and MIDI logic supply to the
+  R-78E's output. Its negative control, a button pull-up moved onto the pin-38 net, is reported.
+
+### CR-SEED-IO
+
+Controller ruling (the owner may override).
+
+- **Expression** is the full design's `expr_ref` (analog.md sections 10-11, CTL-08 to CTL-10) with CR-SEED-EXPRESSION's
+  substitutes: U_EXP an MCP6002 (unit A the follower; unit B a follower of GND driving nothing, inside its VSS - 0.3 V
+  input range, DS20001733L p. 3), and a BAT43 for each of D_RCLAMP and U_REFBLK. **Q_REFEN, R_ENG and R_CE are not
+  carried**: they only drive the LM66100's CE, and the plain diode has none (CR-SEED-EXPRESSION left this to the block).
+  The cost CR-SEED-EXPRESSION names stands: the ring reference sits up to 330 mV below VREF_A. Plug detect still reads
+  high with no plug: **0.862 VREF_A** at the pin (`detectHighRatio`: the diode's 330 mV maximum, the resistors 1 % the
+  wrong way), above VIH 0.7 VDD (DS12110 Table 60, analog.md:340), taking VDD equal to VREF_A at the Seed's nominal 3.3 V,
+  since S-10 leaves its tolerance unpublished.
+- **No jack ESD part on J_EXP, the MIDI jacks or the USB-C**: CR-SEED-OPEN-ESD (OWN-03) is open and applies to every jack
+  this task holds; the test asserts no PESD or USBLC6 part is in the block. The DC jack is Task 5's and carries none either.
+- **Spare header**: SPARE1-5 on pins 1-5 and EXP_I2C_SCL, EXP_I2C_SDA on 6 and 7 of the 1 x 7 TSW-107 (CR-SEED-HEADERS),
+  bare. The full design's 2.40 kOhm I2C pull-ups (power.md:413) are not fitted: the I2C expansion bus is a non-goal, and
+  on this board they would be a pin-38 load. An experiment on the header that needs them brings its own.
+
+### CR-SEED-MIDI
+
+Controller ruling (the owner may override). The owner's *"TRS--type A"* (spec, Decisions).
+
+- **Type A, read from its source:** MMA/AMEI **RP-054**, *Specification for use of TRS Connectors with MIDI Devices*,
+  last revised 05/17/2018 (MMA approval 06/08/2018), p. 1 Pin-out Correspondence drawing: a female TRS jack's **tip is
+  DIN pin 5, ring pin 4, sleeve pin 2** (`MIDI_TRS_TYPE_A`). Fetched from the MIDI Association's link at
+  https://midi.org/specification-for-use-of-trs-connectors-with-midi-devices. The SJ1-3523N footprint's pads are named T,
+  R and S on disk. RP-054 p. 1 also advises protection circuitry against a DC-coupled headphone driver plugged into a
+  MIDI output; the series RA and RC are the only protection here.
+- **MIDI OUT** is the full design's (power.md:460, R-26) with CR-SEED-MIDI-OUT's parts: SN74HC125N gate 1, A on GND,
+  OE from MIDI_UART_TX (TX low pulls the gate low: SCLS104F p. 11 Table 8-1), Q_MIDI the LP0701N3-G (DS20005447A p. 6
+  Table 3-1: 1 source, 2 gate, 3 drain), RA four 130 ohm to the ring, RC 10 ohm from the tip to GND, the sleeve on GND
+  (CA-033 p. 3: the shield may be tied to ground on a MIDI Out). Unused gates 2-4: OE to VCC, A to GND, Y open
+  (SCLS104F p. 12 section 9.1), 100 nF at VCC (p. 14 section 10).
+- **R_MGP is 1.00 kOhm, not 160 ohm.** The full design sized 160 ohm to turn the AO3401A off inside CA-033's 2 us
+  (power.md:460: its 1.00 kOhm and 270 ohm were rejected for that). The LP0701 has CISS 250 pF and CRSS 60 pF maximum
+  (DS20005447A p. 3), so 1.00 kOhm turns it off in **0.80 us** at the hot threshold, the full design's method (|VGS(th)|
+  0.5 V less 60 C x 4 mV, p. 2; R_MGP 1 % high; the rail's highest). And the SN74HC125's only VOL rows are 6 mA at VCC
+  4.5 V and 7.8 mA at 6 V (SCLS104F p. 5); 160 ohm would ask it to sink 22 mA at 3.3 V, where no row applies. At 1.00
+  kOhm it sinks **3.43 mA**, inside the 22.18 mA allocation. Not guaranteed: VOL at VCC 3.3 V; if it is under 1.2 V,
+  Q_MIDI sees at least 2 V, whose RDS(on) row is 4 ohm (p. 2), negligible beside the loop's 250 ohm.
+- **Loop current at its highest 7.96 mA** (allocation 8.46 mA): the rail's highest, RA and RC 1 % low, a CA-033
+  receiver's 220 ohm 5 % low and 1.4 V (power.md:443's figures). **Into a shorted ring 105.6 mA** (allocation 112.1 mA);
+  each 130 ohm then takes 90 mW of its 250 mW.
+- **MIDI IN** is CA-033 p. 3 Figure 2 with the H11L1M (CR-SEED-MIDI-IN): ring (pin 4) to the opto's anode, tip (pin 5)
+  through RB 220 ohm to its cathode, D1 a 1N4148-TAP across the LED (cathode on the anode), the sleeve unconnected
+  (CA-033 p. 3: no DC path to the receiver's ground; the optional 0.1 uF is not fitted), no ferrites. **RD 270 ohm**, the
+  RL every DC and switching row of H11L3M/D p. 3 is stated at, from MIDI_UART_RX to V_MIDI, with 0.1 uF at VCC (p. 5 test
+  circuit). Forward current from a CA-033 3.3 V sender **6.12 to 10.5 mA**, from a 5 V sender **4.38 to 7.47 mA**,
+  against IF(on) 1.6 mA with note 2's 10 % guard band and the 30 mA maximum (p. 2). **Not guaranteed:** IF(on) is
+  stated at VCC 5 V and 25 C; at 3.3 V only the typical p. 4 Fig. 2 applies (it falls below the 5 V value), and Fig. 3
+  raises it about 1.24 times at 85 C, still under the 4.38 mA least.
+- **Every MIDI part is on V_MIDI**: Q_MIDI's source and R_MGP (the loop and gate current, as the full design has them on
+  3V3_P), and also U_MIDIDRV's VCC, R_TXPU and the receiver's VCC and RD. **The full design puts U_MIDIDRV and R_TXPU on
+  3V3_D** (R-23, R-28); here that is Seed pin 38, unrated (S-2), and R_TXPU is a pull-up. The SN74HC125, unlike the
+  SN74LVC1G07, has no Ioff: it rates an output clamp current for VO > VCC (SCLS104F p. 4, IOK), its output clamps to its VCC: with VCC on pin 38 a powered V_MIDI would push R_MGP's current
+  into an unpowered Seed's 3.3 V. On V_MIDI the gate never rises above the buffer's VCC. The costs: TX's high level comes
+  from the Seed's 3.3 V and the buffer's VCC from the R-78E's (3.201-3.399 V), unrated against each other; and with the
+  Seed unpowered and V_MIDI up, R_TXPU can feed at most 0.19 mA into the Seed's TX pin. Both supplies come up from the
+  same jack.
+- **The 3.3 V budget** (`rail3v3Loads`) gains the footswitch pull-ups (0.69 mA), the buffer's ICC (80 uA, SCLS104F p. 5,
+  6 V) and R_TXPU (0.19 mA), and the receiver's ICC (5.0 mA, H11L3M/D p. 3 at 5 V) and RD (12.7 mA while a 0 is
+  received): **normal 201.3 mA, x 1.5 = 302 mA against 0.5 A; faulted 305 mA; idle 5.08 mA**, still under the 10 mA
+  minimum-load figure CR-SEED-3V3-RAILS rules on. CR-SEED-3V3-RAILS' 182.6 mA was before these loads.
+- **Capacitance on the 3.3 V rail** over the power, bypass, panel and I/O blocks: 10.3 uF (Task 5's 10.1 uF and this
+  task's two 100 nF), against the R-78E's 220 uF (`rail3v3CapacitanceF`).
+
+### CR-SEED-USB
+
+Controller ruling (the owner may override), under the spec's "What the prototype does instead".
+
+- **The receptacle** is the GCT USB4085-GF-A (CR-SEED-USB-C), pads A1-A12, B1-B12 and SH as the footprint names them on
+  disk, wired as the full design's `usb` block: CC1 and CC2 5.1 kOhm to GND (USB-01), D+ and D- each joined across A and B,
+  SBU open, VBUS on no rail (USB-02), the shell through 1 MOhm and 4.7 nF 2 kV to GND (USB-05), and the VBUS sense divider
+  12.0 kOhm over 20.0 kOhm with 100 nF to USB_VBUS_SENSE, pin 31 (architecture.md:257, CR-PEDAL-VBUS-SENSE-CAP).
+- **Not carried:** U_USBSW (the TS3USB221 is leadless, R-14), so **pin 11 USB_EN_N drives nothing** and R_USBEN is not
+  fitted; U_ESD (USBLC6-2SC6, no through-hole form; CR-SEED-OPEN-ESD) and its VBUS bypass C_VBUS, whose only purpose is the
+  ESD part's pin 5. `USB_NOTES` carries this for the page and the bring-up notes.
+- **The USB data links** `usb_links`, the 2 x 2 TSW-102-07-G-D (CR-SEED-HEADERS), in series on both lines: pad 1 USB_DM
+  (pin 36), pad 2 the receptacle's D-, pad 3 USB_DP (pin 37), pad 4 the receptacle's D+. A shunt along a row of the
+  footprint (pads 1-2 at y 0, 3-4 at y 2.54, read on disk) joins one line. **A shunt across the rows would join D- to D+**;
+  no 2 x 2 arrangement prevents that, so the bring-up notes say which way they go. `USB_LINKS` exports the id and the two
+  pin pairs for Task 10's population setting. The shunts are off by default; the operating rule is the spec's.
+
+### CR-SEED-HW-REV
+
+Controller ruling (the owner may override). The spec: *"a divider giving the prototype its own HW_REV value ... the
+builder picks a value the full design does not use"*.
+
+- **Revision 8** of analog.md section 11's table: R_top **2.49 kOhm** from VREF_A, R_bot **20.0 kOhm** to GND, 100 nF at
+  pin 29; nominal ratio 0.8893. The full design's pedal and module straps are revision 1 (`HW_REV_STRAP`, `ID_STRAP`), and
+  revision 8 is the code farthest from it.
+- **Band** (`hwRevBand`, analog.md section 11's method: 1 % plus 0.65 % TCR non-tracking, ADC +/-1 % of full scale,
+  leakage, charge sharing): **0.8758 to 0.9027**, inside its decode thresholds 7.5/9 and 8.5/9, and equal to the table's
+  own band for revision 8, which the computation reproduces. The divider draws 0.15 mA from VREF_A, as the full design's
+  revision 1 does 0.15 mA (S-2: pin 21 is unrated on a Seed too).
+
+### CR-SEED-IO-PARTS
+
+Controller ruling (the owner may override). Read with `bun run parts lookup` on 2026-12-02; stock moves.
+
+- **C_TIP 1 nF C0G:** Vishay **K102J15C0GF53L2** (document 45171's K series; the suffix F53L2 is the catalog's
+  K104K15X7RF53L2 one, `parts/ceramic-100nf-50v-x7r-radial-2.5mm.json`), footprint
+  `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm`; Mouser 594-K102J15C0GF53L2, 17,917 in stock.
+- **The tip's 10 MOhm:** Vishay **VR25000001005JA100** (document 28907 p. 2: VR25 to 22 MOhm at 5 %, as RESISTOR_22M),
+  the 0207 footprint; Mouser 594-5043DM10M00J, 291 in stock; Digi-Key BC4869CT-ND, 880. The MFR-25FBF52-10M lookup gave
+  no stock figure at Mouser and no match at Digi-Key.
+- **C_SHLD 4.7 nF 2 kV:** Vishay **S472K69Y5PP63K7R**, S series, document 28515 rev. 08-Sep-2025
+  (https://www.vishay.com/docs/28515/sseries.pdf): p. 5, Y5P 2000 VDC 4700 pF, **diameter 17.5 mm max**, thickness 4.5 mm
+  max; p. 2 ordering code, lead spacing code 7 = 7.5 mm; lead diameter 0.6 mm. Its X7R table (p. 6) has no 2 kV 4700 pF
+  part, so Y5P, a class 2 dielectric like the full design's X7R. Footprint
+  `Capacitor_THT:C_Disc_D16.0mm_W5.0mm_P7.50mm` (pitch 7.5 mm, 1.0 mm drills for 0.6 mm leads): **its drawn body is 16.0
+  mm against the part's 17.5 mm maximum**, so the layout must keep 0.75 mm more clear around it than the courtyard shows.
+  No installed disc footprint is larger at 7.5 mm pitch. Mouser 594-S472K69Y5PP63K7R, 3,122 in stock; Digi-Key 12,898.
+  The TDK CK45-B3DD472KYVNA (14 mm, 7.5 mm) was looked at; its catalog could not be fetched, so it was not chosen.
+- **Footswitch headers:** TSW-102-07-G-S (CR-SEED-PANEL).
+- **Resistors, MFR-25FBF52** (CR-SEED-PASSIVES), Mouser stock on 2026-12-02: -5K1 (8,301), -12K (5,312), -20K (30,806),
+  -2K49 (4,472), -1K2 (11,969), -100R (42,936), -18K (7,780), -1K (93,153), -130R (4,056), -10R (14,330), -220R
+  (13,792), -270R (18,493), -10K (69,134), -3K3 (16,387), -22K (14,562), -2M2 (10,626), -100K (27,362), -1M (13,029).
+- **Data sheets read for this task:** onsemi H11L3M/D Rev. 4 (Sep 2024), https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF;
+  TI SCLS104F (Aug 1984, rev. Apr 2021), https://www.ti.com/lit/ds/symlink/sn74hc125.pdf; Microchip DS20005447A (2018),
+  the LP0701 link in CR-SEED-MIDI-OUT; MMA/AMEI CA-033 (issued Aug 1 2014),
+  https://midi.org/wp-content/uploads/wpforo/default_attachments/1709416667-ca33-MIDI-10-Electrical-Specification-Update.pdf;
+  RP-054 above; Vishay 28515 above.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in
@@ -1114,3 +1286,7 @@ choice belongs to the blocks that carry the jacks (Tasks 8 and 9) or to the owne
 parts and its test asserts that nothing but the jacks and relays touches a jack net, so the
 choice stays open and visible rather than defaulted; the full design's OWN-03 remains an open
 owner decision for this board. The expression jack is Task 9's.
+
+**Task 9 (2026-12-02) did not choose one either.** The expression jack, the two MIDI jacks and the
+panel USB-C are held without ESD parts (CR-SEED-IO, CR-SEED-USB), and its test asserts no PESD or
+USBLC6 part is in `ioBlock()`. The open item applies to all of them.

@@ -18,7 +18,7 @@
  * Choices this task could not close are in `OPEN_PART_CHOICES`, never stood in for.
  */
 import type { ComponentKind, PartSpec } from "../../lib/model/index.ts"
-import { MODULE_SOCKET, USB_C_RECEPTACLE } from "../h7-platform/parts.ts"
+import { HEADER_2, MODULE_SOCKET, USB_C_RECEPTACLE } from "../h7-platform/parts.ts"
 import { NMJ6HCD2, RV16AF_41, TC_6610, WP7113ID } from "../h7-platform/pedal-parts.ts"
 
 export { CODEC_PATH_BLOCK_FOOTPRINTS, CODEC_PATH_FOOTPRINTS, CODEC_PATH_PACKAGES } from "./codec-footprints.ts"
@@ -177,6 +177,37 @@ export const C0G_220P: PartSpec = { mpn: "K221J15C0GH5TL2", footprint: DISC_2_5 
 /** The Seed output level trimmers, 20 kOhm linear +/-20 % (Piher PT6 data sheet p. 1), RM-065 pattern (Mouser 531-PT6KV-20K). */
 export const TRIMMER_20K: PartSpec = { mpn: "PT6KV-203A2020", footprint: "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical" }
 
+// ---- the panel and I/O (plan Task 9, CR-SEED-PANEL and CR-SEED-IO-PARTS) ---------------------------------
+
+/**
+ * The footswitch connection, a 1 x 2 header on the main board and another on each hung board (CR-PEDAL-FOOTSWITCH's
+ * 2-pad connection, `FOOTSWITCH_CONNECTION`, whose symbol it keeps). Samtec TSW-102-07-G-S, the TSW family of
+ * CR-SEED-HEADERS (Samtec TSW/HTSW catalog page p. 1, 2.54 mm pitch); Mouser 200-TSW10207GS. CR-SEED-PANEL.
+ */
+export const FOOTSWITCH_HEADER: PartSpec = {
+  ...HEADER_2, mpn: "TSW-102-07-G-S", footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+}
+/**
+ * C_TIP, the expression tip's 1 nF C0G (analog.md:335). Vishay K series, document 45171 (rev. 05-Sep-2025, p. 2
+ * ordering code): K 102 = 1 nF, J +/-5 %, size 15, C0G, F53L2 the suffix of the catalog's K104K15X7RF53L2
+ * (parts/ceramic-100nf-50v-x7r-radial-2.5mm.json: 50 V, 0.5 mm leads, bulk, straight 2.5 mm). Mouser
+ * 594-K102J15C0GF53L2. CR-SEED-IO-PARTS.
+ */
+export const C0G_1N: PartSpec = { mpn: "K102J15C0GF53L2", footprint: DISC_2_5 }
+/**
+ * The expression tip's 10 MOhm (analog.md:335), Vishay VR25 (document 28907, rev. 03-Jun-2025, p. 2: VR25 100 kOhm
+ * to 22 MOhm at +/-5 %, E24), as RESISTOR_22M; the MFR-25 lookup for 10M gave no stock figure. Mouser 594-5043DM10M00J.
+ */
+export const RESISTOR_10M: PartSpec = { mpn: "VR25000001005JA100", footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
+/**
+ * C_SHLD, 4.7 nF 2 kV (schematic-checklist.md:214, USB-05). Vishay S series, document 28515 (rev. 08-Sep-2025):
+ * p. 5, Y5P 2000 VDC, 4700 pF is S472#69Y5PP63K7R, diameter 17.5 mm max, thickness 4.5 mm max; p. 2 ordering code,
+ * 15th digit 7 = 7.5 mm lead spacing; lead diameter 0.6 mm. Its X7R table (p. 6) has no 2000 VDC 4700 pF part.
+ * Footprint `C_Disc_D16.0mm_W5.0mm_P7.50mm`: pitch 7.5 mm and 1.0 mm drills fit; its drawn body is 16.0 mm against
+ * the part's 17.5 mm maximum, which the layout's courtyard must widen (CR-SEED-IO-PARTS). Mouser 594-S472K69Y5PP63K7R.
+ */
+export const SHIELD_CAP_2KV: PartSpec = { mpn: "S472K69Y5PP63K7R", footprint: "Capacitor_THT:C_Disc_D16.0mm_W5.0mm_P7.50mm" }
+
 /** Footprints for passive families whose part number follows the value, chosen by the block that sets it. */
 export const THT_PASSIVE_FOOTPRINTS = {
   /** Yageo MFR-25FBF52-<value>, 1/4 W 1 % 0207 (docs/parts/sourcing-notes.md, Lessons 2026-09-30). */
@@ -227,6 +258,10 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   TRIMMER_10K: { part: TRIMMER_10K, kind: "potentiometer", replaces: "none (new: the Seed input level trimmers)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
   C0G_220P: { part: C0G_220P, kind: "capacitor", replaces: "C_O 220 pF C0G (analog.md section 7.4)", ruling: "CR-SEED-AUDIO-OUT-PARTS" },
   TRIMMER_20K: { part: TRIMMER_20K, kind: "potentiometer", replaces: "none (new: the Seed output level trimmers)", ruling: "CR-SEED-AUDIO-OUT-PARTS" },
+  FOOTSWITCH_HEADER: { part: FOOTSWITCH_HEADER, kind: "connector", replaces: "HEADER_2 (J_FSWn, no MPN; CR-PEDAL-FOOTSWITCH), on both boards of each connection", ruling: "CR-SEED-PANEL" },
+  C0G_1N: { part: C0G_1N, kind: "capacitor", replaces: "C_TIP 1 nF C0G (analog.md:335)", ruling: "CR-SEED-IO-PARTS" },
+  RESISTOR_10M: { part: RESISTOR_10M, kind: "resistor", replaces: "the tip's 10 MOhm (analog.md:335)", ruling: "CR-SEED-IO-PARTS" },
+  SHIELD_CAP_2KV: { part: SHIELD_CAP_2KV, kind: "capacitor", replaces: "C_SHLD 4.7 nF 2 kV X7R 1206 (schematic-checklist.md:214, USB-05)", ruling: "CR-SEED-IO-PARTS" },
 }
 
 /** A part whose choice or footprint this task could not close from fetchable evidence. */
