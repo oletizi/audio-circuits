@@ -357,9 +357,8 @@ figures (CR-SEED-CODEC-PATH-SUPPLY, "Headroom").
 
 **Why:** a Rev7's network between pins 16-19 and its codec is unpublished, so the model checks Rev7 against
 bounded assumptions, not published figures (CR-SEED-REV7-PROVISIONAL). On the input side **pin safety is open**:
-at one corner of the assumptions (the codec pin's bias at its low bound) and the trimmer's full travel, the pin
-would swing to -0.66 V or lower (-0.66 V is the first failing corner the check reports, not necessarily the
-worst), past its -0.3 V absolute maximum (CR-SEED-AUDIO-IN, check results, "seed-rev7"). That is
+at the worst corner of the assumptions (the codec pin's bias at its low bound and the Seed's own gain at its
+high bound) and the trimmer's full travel, the pin would swing to -1.06 V, past its -0.3 V absolute maximum (CR-SEED-AUDIO-IN, check results, "seed-rev7"). That is
 the only check Tasks 7 and 8 reported open; the output side passes at every corner of its bounds but rests on a
 provisional source level (CR-SEED-AUDIO-OUT, "Rev7, provisional"). Rev5 needs none of this.
 

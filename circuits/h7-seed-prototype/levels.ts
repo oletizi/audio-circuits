@@ -185,17 +185,29 @@ function provisionals(figures: readonly Figure[]): Array<Extract<Figure, { statu
   return figures.flatMap((f) => (f.status === "provisional" ? [f] : []))
 }
 
-/** Combines per-corner outcomes as the header says: all pass, all fail, or open. */
-function combine(path: LevelPath, figures: readonly Figure[], outcomes: ReadonlyArray<string | null>): CheckResult {
-  const failures = outcomes.filter((o): o is string => o !== null)
-  if (failures.length === 0) return { status: "pass" }
+/** One corner's failure: what it says, and how far past its limit it is (volts past the absolute maximum, or dB outside the tolerance). */
+interface CornerFailure {
+  readonly message: string
+  readonly excess: number
+}
+
+/**
+ * Combines per-corner outcomes as the header says: all pass, all fail, or open. The detail quotes the WORST failing
+ * corner, the one furthest past its limit, not the first in `corners()` order: a record that quotes the mildest
+ * failure understates the excursion (final review, I1).
+ */
+function combine(path: LevelPath, figures: readonly Figure[], outcomes: ReadonlyArray<CornerFailure | null>): CheckResult {
+  const failures = outcomes.filter((o): o is CornerFailure => o !== null)
+  const [first, ...rest] = failures
+  if (first === undefined) return { status: "pass" }
+  const worst = rest.reduce((a, b) => (b.excess > a.excess ? b : a), first)
   const provisional = provisionals(figures)
   if (provisional.length === 0 || failures.length === outcomes.length) {
-    return { status: "fail", detail: `${path.name}: ${failures[0] ?? ""}${failures.length > 1 ? ` (and ${failures.length - 1} more corners)` : ""}` }
+    return { status: "fail", detail: `${path.name}: ${worst.message}${failures.length > 1 ? ` (the worst of ${failures.length} failing corners)` : ""}` }
   }
   return {
     status: "open",
-    detail: `${path.name}: passes at ${outcomes.length - failures.length} of ${outcomes.length} corners of its provisional figures, fails at the rest: ${failures[0] ?? ""}`,
+    detail: `${path.name}: passes at ${outcomes.length - failures.length} of ${outcomes.length} corners of its provisional figures, fails at the rest; the worst: ${worst.message}`,
     settledBy: [...new Set(provisional.map((f) => f.settledBy))].join("; "),
   }
 }
@@ -221,7 +233,10 @@ export function levelReach(path: LevelPath, trims: readonly number[]): CheckResu
     if (Math.abs(best) <= REACH_TOLERANCE_DB) return null
     const lo = Math.min(...errors)
     const hi = Math.max(...errors)
-    return `the trim range gives ${lo.toFixed(2)} to ${hi.toFixed(2)} dB against ${target.toFixed(3)} Vp-p (source ${src.toFixed(3)} Vp-p, beyond-gain ${beyond.toFixed(4)}); nearest ${best.toFixed(2)} dB, outside ${REACH_TOLERANCE_DB} dB`
+    return {
+      message: `the trim range gives ${lo.toFixed(2)} to ${hi.toFixed(2)} dB against ${target.toFixed(3)} Vp-p (source ${src.toFixed(3)} Vp-p, beyond-gain ${beyond.toFixed(4)}); nearest ${best.toFixed(2)} dB, outside ${REACH_TOLERANCE_DB} dB`,
+      excess: Math.abs(best) - REACH_TOLERANCE_DB,
+    }
   })
   return combine(path, figures, outcomes)
 }
@@ -244,7 +259,10 @@ export function pinSafety(path: LevelPath, trims: readonly number[]): CheckResul
     const top = bias + half
     const bottom = bias - half
     if (top <= absMax.high && bottom >= absMax.low) return null
-    return `at the trim's highest gain ${worst.toFixed(4)} the pin swings ${bottom.toFixed(3)} to ${top.toFixed(3)} V (bias ${bias.toFixed(3)} V) against ${absMax.low} to ${absMax.high.toFixed(3)} V (${absMax.source})`
+    return {
+      message: `at the trim's highest gain ${worst.toFixed(4)} the pin swings ${bottom.toFixed(3)} to ${top.toFixed(3)} V (bias ${bias.toFixed(3)} V) against ${absMax.low} to ${absMax.high.toFixed(3)} V (${absMax.source})`,
+      excess: Math.max(top - absMax.high, absMax.low - bottom),
+    }
   })
   return combine(path, figures, outcomes)
 }

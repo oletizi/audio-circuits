@@ -136,6 +136,16 @@ describe("level reach and pin safety", () => {
     test(`pinSafety for seed-rev7 is pass or open, never fail (${x})`, () => {
       expectNotFail(pinSafety(inputPath("seed-rev7", x), SWEEP))
     })
+    test(`pinSafety for seed-rev7 quotes the worst corner, -1.060 V at bias 0.90 V and header gain +1 dB, not the first (${x})`, () => {
+      // Final review I1: the first failing corner in corners() order is header gain 0.8912 (-0.657 V); the worst is
+      // header gain 1.1220 at the same 0.90 V bias, -1.060 to 2.860 V.
+      const r = pinSafety(inputPath("seed-rev7", x), SWEEP)
+      expect(r.status).toBe("open")
+      if (r.status === "open") {
+        expect(r.detail).toContain("the pin swings -1.060 to 2.860 V (bias 0.900 V)")
+        expect(r.detail).not.toContain("-0.657")
+      }
+    })
     test(`seed-rev5 holds with the trimmer at either end of its +/-20 % tolerance (${x})`, () => {
       for (const k of [0.8, 1.2]) {
         const p = inputPath("seed-rev5", x)
@@ -210,6 +220,12 @@ describe("negative controls", () => {
     // At trim 1 the pin peaks at 2.5 + 4/2 = 4.5 V; put the maximum 0.1 V below it.
     const r = pinSafety(fixturePath({ pin: { biasV: { status: "verified", value: 2.5, source: "fixture" }, absMax: { low: -10, high: 4.4, source: "fixture" } } }), SWEEP)
     expect(r.status).toBe("fail")
+  })
+  test("when every corner fails, the detail quotes the corner furthest past the maximum, whatever its order", () => {
+    // Bias provisional 2.6 to 3.0 V: peaks 4.6 and 5.0 V against 4.4 V. corners() lists 2.6 first; 3.0 is worse.
+    const r = pinSafety(fixturePath({ pin: { biasV: { status: "provisional", low: 2.6, high: 3.0, basis: "fixture", settledBy: "fixture" }, absMax: { low: -10, high: 4.4, source: "fixture" } } }), SWEEP)
+    expect(r.status).toBe("fail")
+    if (r.status === "fail") expect(r.detail).toContain("swings 1.000 to 5.000 V")
   })
   test("the same stage 0.1 V inside its maximum passes", () => {
     const r = pinSafety(fixturePath({ pin: { biasV: { status: "verified", value: 2.5, source: "fixture" }, absMax: { low: -10, high: 4.6, source: "fixture" } } }), SWEEP)

@@ -780,7 +780,7 @@ Controller ruling (the owner may override).
   |---|---|---|
   | seed-rev5 | pass | pass (pin -0.10 to 3.40 V at full trim, against -0.3 to 3.6 V) |
   | board | pass (3.045 Vp-p against 3.014, +0.09 dB, no trimmer) | pass |
-  | seed-rev7 | pass at every corner of the provisional bounds | **open**: 2 of 4 corners pass; at the bias's 0.90 V bound and full trim the pin swings to -0.66 V |
+  | seed-rev7 | pass at every corner of the provisional bounds | **open**: 2 of 4 corners pass; the worst, at the bias's 0.90 V bound with the header gain at its +1 dB bound (1.122) and full trim, swings the pin -1.06 to 2.86 V. Corrected in the final review from -0.66 V, which was the first failing corner `pinSafety` happened to report (header gain at -1 dB), not the worst; `pinSafety` now quotes the worst corner |
 
   With the trimmer at either end of its +/-20 % tolerance (Piher PT6 p. 1) seed-rev5 still passes both; at +20 %
   the pin's low extreme is -0.24 V, 0.06 V inside the -0.3 V maximum.
@@ -900,8 +900,10 @@ passes at every corner of the bounds, else it is open.
   our VMID_PROTO off the pin (CR-SEED-SEED-COUPLING), so a DC-coupled Rev7 is not a corner this bound misses.
 - **The input load,** for the op-amp current and C_SEED's corner only: a resistance straight to AC ground at the
   pin, 7 kOhm and 13 kOhm (`analog.md:190`'s spread of the PCM3060's 10 kOhm typical), with nothing between.
-- **Result:** Rev7's level reach passes at every corner; its **pin safety is open**: at the bias's 0.90 V bound and
-  the trimmer's full travel the pin would swing to -0.66 V. **Settled by** bring-up on a Rev7 Seed (Task 12): with
+- **Result:** Rev7's level reach passes at every corner; its **pin safety is open**: at the bias's 0.90 V bound, the
+  header gain's +1 dB bound and the trimmer's full travel the pin would swing to -1.06 V (to 2.86 V at the top). Corrected
+  in the final review from -0.66 V: `pinSafety` then reported the first failing corner (header gain at -1 dB), not the
+  worst, and now reports the worst; the result (open) and the ruling below are unchanged. **Settled by** bring-up on a Rev7 Seed (Task 12): with
   the board unpowered, the DC resistance from pin 16/17 to VINL/VINR (CR-SEED-SEED-COUPLING's step); then the 1 kHz
   transfer from pin 16/17 to VINL/VINR, the DC level at VINL/VINR with the Seed running, and the codec's VCC; or an
   Electrosmith statement of the network. Until then, on a Rev7 the trimmer starts at minimum and is set from a
