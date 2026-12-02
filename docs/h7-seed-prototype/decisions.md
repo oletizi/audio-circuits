@@ -645,6 +645,89 @@ Controller ruling (the owner may override). The supplies' capacitors.
   -10K (603-MFR-25FBF52-10K, 69,403) and -2K2 (603-MFR-25FBF52-2K2, 15,667), each read with
   `bun run parts lookup` on 2026-12-01.
 
+## The board codec's path (plan Task 6)
+
+The block is `codecPathBlock()` in `circuits/h7-seed-prototype/blocks/codec-path.ts`; its supply figures
+are in `circuits/h7-seed-prototype/codec-supplies.ts`, and `tests/circuits/h7-seed-prototype-codec-path.test.ts`
+re-runs every one. The figures below are that test's results on the day this was written; the test is the
+authority if they drift. Every part here is surface-mount and not fitted in the Seed default.
+
+### CR-SEED-CODEC-PATH-SUPPLY
+
+Controller ruling (the owner may override). Given in Task 6 after the implementer showed that the
+dispatch's first ruling, the difference amplifiers on 5V_A, could not carry the stage's level: 5V_A is
+5.024 V (`power.md:474`) and U_OUT must swing 7.677 Vp-p (`analog.md:203`).
+
+- **The difference amplifiers (U_OUT, an SMD OPA1688 dual, unfitted, `analog.md` section 7.1's values
+  verbatim) are supplied from VA_PROTO, and R_G and C_G return to VMID_PROTO**, Task 5's buffered mid-rail
+  (`blocks/power.ts`: VA_PROTO / 2 from 2 × 100 kΩ, buffered by a TLC2272 follower through 10 kΩ, as
+  U_VMID). Why: the codec side of each output selector then sits at the same DC level as the Seed side (the
+  spec's "both outer pins of a selector sit at the same DC level"), and VMID_PROTO is a low-impedance
+  follower output, not the shared high-impedance node `analog.md:150` argues against.
+- **Departure from the full design, and its cost.** The full design has U_OUT on VIN_A (`analog.md:138`)
+  and one VMID follower per channel, VMID_L and VMID_R (`analog.md:146-150`), so the two channels share no
+  reference impedance. Here both channels' R_G return to the one VMID_PROTO follower, so on the
+  board-codec build the channels can couple through its output impedance. Per-channel followers could be
+  added later. VA_PROTO's five-dual allocation (CR-SEED-VA-PROTO) is unchanged: U_OUT is a sixth package on
+  the rail, present only on the board-codec build.
+- **The ADC drivers stay on 5V_A** (`analog.md:139`), from the full design's LDO on VIN_9V (`ldo5v`,
+  `circuits/h7-platform/pedal/ldo-vmid.ts`; `power.md:474`) and R_5VA to 5V_A_CODEC (`power.md:489`), with
+  a VBIAS_x node per channel (`analog.md:159`). The full design's `adcDrvBlock` is included unchanged. The
+  full design's `ldo_vmid` block is not included, so its 5V_A test pad is not on this board.
+- **Budgets with the board-codec configuration fitted** (1.5× rule, `architecture.md:221`):
+  - VA_PROTO: Task 5's 28.8 mA plus U_OUT, 2 × 2 mA IQ maximum (SBOS724A, `analog.md:142`) and 2 × 1 mA of
+    output allocation (CR-SEED-VA-PROTO's per-channel figure) = 34.8 mA; × 1.5 = 52.3 mA against the
+    LM2940's 1 A.
+  - The VIN_9V diode d_9v (CR-SEED-POWER-ENTRY left this to Task 6): plus U_OUT's 6 mA and the 5V_A LDO's
+    input, `power.md:476`'s 60.75 mA (which includes 6 µA for the full design's supervisor, absent here) and
+    0.8 mA ground current (`power.md:478`, typical, taken as an allowance) = 67.6 mA more; at a 9 V adapter
+    5 % low 250 mA, × 1.5 = 375 mA, against 1.0 A.
+  - The 5V_A LDO's input at a 9 V adapter 5 % low is 8.11 V, above the 5.62 V its 5.024 V output and 0.6 V
+    dropout (`power.md:474`) need.
+- **Headroom: U_OUT on VA_PROTO**, computed by `codecOutputHeadroom()` with `analog.md:105`'s method:
+  SBOS724A's guaranteed linear edge, 0.35 V from each rail at RL = 10 kΩ; VMID_PROTO's 1 % divider spread
+  and TLC2272A offset; U_OUT's 1.6 mV offset at noise gain 2. VA_PROTO's minimum includes the codec path's
+  extra current through d_9v.
+
+  | Adapter | VA_PROTO minimum | U_OUT, guaranteed | Needs |
+  |---|---|---|---|
+  | 9 V | 8.36 V | **7.57 Vp-p** (−0.13 dB) | 7.677 Vp-p |
+  | 9 V − 5 % | 7.91 V | **7.12 Vp-p** (−0.66 dB) | 7.677 Vp-p |
+  | 12 V − 5 % | 10.77 V | 9.95 Vp-p | 7.677 Vp-p |
+
+  **A 9 V adapter does not give the board-codec path's output its full level on the guaranteed edge**, as
+  CR-SEED-VA-PROTO found for the Seed path's TLC2272 stages; a 12 V adapter does. The edge is stated at
+  RL = 10 kΩ, and U_OUT's real load is the common output stage's input (Task 8), not known here. The test
+  asserts both the 12 V pass and the 9 V shortfall.
+
+### CR-SEED-PF-TRIP
+
+Controller ruling (the owner may override). `codecSupBlock()` (`circuits/h7-platform/pedal/codec-sup.ts`)
+drives Q_PFR's gate, which pulls CODEC_RST_N low, from PF_TRIP, *"high when tripped"* (`power.md:142`).
+The prototype has none of the full design's power-fail circuits (spec, Non-goals), so nothing drives
+PF_TRIP. **It is tied to GND, its inactive level**, by binding the block's PF_TRIP port to GND: Q_PFR is
+held off, and the codec's reset comes from U_CRST and R_CRST alone (EC-CODEC-RESET, `analog.md:63`). The
+block itself is unchanged. The cost: on the board-codec build there is no codec reset on a power-fail trip,
+so the codec's behaviour as its supply collapses is that of the U_CRST supervisor only.
+
+### CR-SEED-CODEC-PATH-FOOTPRINTS
+
+Controller ruling (the owner may override), under CR-SEED-CODEC-FOOTPRINTS. The parts Task 6 places (the
+5V_A LDO and R_5VA, the reused ADC drivers, the difference amplifiers) take Task 4's named packages
+(`CODEC_PATH_PACKAGES`), applied with `withFootprints`:
+
+- OPA1688 (U_ADC, U_OUT): SOIC-8 (SBOS724A p. 3). TPS7A4901: DGN0008D without thermal vias.
+  EEE-FT1E220AR (C_AC): size code B.
+- 10 µF X7R (C_A, C_VBIAS, C_LIN, C_LOUT, op-amp bulk): 1206, as `parts.md:57` and `:83` give.
+- 100 nF: 0805 (`parts.md:82`). 10 nF C_NR, C_FF: 0805 (`parts.md:84`, CL21).
+- 0.1 % resistors (R_VBIAS, R1, R2, R_F, R_G): 0805, as `analog.md:163` gives its 0.1 % divider.
+  R_5VA: 0805 (`power.md:489`).
+- Every other resistor, and the small C0G capacitors (C_F 47 pF, C_VIN 2.2 nF): 0603, CR-SEED-CODEC-FOOTPRINTS'
+  size for parts the documents give no package.
+
+No new footprint name was needed; every one is a `CODEC_PATH_PACKAGES` constant Task 4 verified on disk,
+and the test reads each file and asserts it has SMD pads and no through-hole pad.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

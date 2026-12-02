@@ -194,19 +194,32 @@ export function vaProtoMax(): number {
 
 /** The current through the VIN_9V diode at adapter voltage `adapterV`: the R-78E's input and the LM2940's. */
 export function vin9vCurrent(adapterV: number): number {
+  return vin9vCurrentWith(adapterV, 0)
+}
+
+/**
+ * The VIN_9V diode's current with `extraA` more drawn through it: the board-codec configuration's loads
+ * (plan Task 6, `codec-supplies.ts`), which CR-SEED-POWER-ENTRY leaves Task 6 to budget.
+ */
+export function vin9vCurrentWith(adapterV: number, extraA: number): number {
   const p3v3 = rail3v3MaxV() * rail3v3Budget().normalA
   const vaBranch = railVaBudget().totalA + LM2940_12.dropoutQuiescentAllowanceA.value
   let amps = 0.1
   for (let i = 0; i < 50; i++) {
     const vin9v = adapterV - schottkyVf(amps)
-    amps = p3v3 / (R78E_3V3.efficiencyMin.value * vin9v) + R78E_3V3.quiescentA.value + vaBranch
+    amps = p3v3 / (R78E_3V3.efficiencyMin.value * vin9v) + R78E_3V3.quiescentA.value + vaBranch + extraA
   }
   return amps
 }
 
 /** VA_PROTO's lowest voltage at adapter voltage `adapterV`: in dropout, or at the regulated minimum. */
 export function vaProtoMin(adapterV: number): number {
-  const passThrough = adapterV - schottkyVf(vin9vCurrent(adapterV)) - LM2940_12.dropoutMax.value
+  return vaProtoMinWith(adapterV, 0)
+}
+
+/** VA_PROTO's lowest voltage with `extraA` more through the VIN_9V diode (see `vin9vCurrentWith`). */
+export function vaProtoMinWith(adapterV: number, extraA: number): number {
+  const passThrough = adapterV - schottkyVf(vin9vCurrentWith(adapterV, extraA)) - LM2940_12.dropoutMax.value
   return Math.min(passThrough, LM2940_12.voutMin.value)
 }
 
