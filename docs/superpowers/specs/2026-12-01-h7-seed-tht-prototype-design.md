@@ -90,6 +90,7 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
 | MIDI in and out on 3.5 mm TRS jacks, Type A wiring | owner, 2026-12-01, asked *"What kind of MIDI sockets do you want?"* (5-pin DIN, 3.5 mm TRS, or an internal header): *"TRS--type A"* | settles Open question 2's connector form; their panel positions stay with Open question 3 |
 | Both audio paths on the board, chosen by jumpers; the board's own codec not fitted for the prototype | owner, 2026-12-01: *"Can we keep the codec on the audio board and not populate it for the prototype, using the compute module or the audio board's codec in a configurable way?"*; asked *"Should I add this to the prototype design and draw the jumper arrangement for you to look at?"*, the owner: *"yes"*. Shown the drawing `2026-12-01-h7-seed-tht-prototype/audio-jumpers.png` and asked *"Is this jumper arrangement what you meant?"*, the owner: *"looks great. proceed"*. Redrawn after review issue 36 (the difference amplifier on the codec side of each output selector) and asked *"Is this revised jumper arrangement still what you meant?"*, the owner: *"Yes."* | settles Open question 1. Before it, the controller laid out moving the codec onto our module (amending O-2); the owner did not take that and kept O-2 |
 | The USB-C socket, MIDI IN and MIDI OUT on the rear wall, between the relays | owner, 2026-12-01: shown `2026-12-01-h7-seed-tht-prototype/panel-positions.png` and asked *"Where should the USB-C socket, the MIDI IN jack and the MIDI OUT jack go: in space A, B or C, or somewhere else?"*, the owner: *"Space A--the rear wall"* | settles Open questions 2 and 3. Their order and spacing along the wall: controller ruling (the owner may override), left to the layout, which shows it to the owner as a render |
+| The Seed's own USB port reached from the underside of the box, with no panel connection | owner, 2026-12-01: *"i can reach the usb port on the seed from the underside of the pedal enclosure. I don't want to add an external connection to the daisy usb port through the already crowded enclosure interface"* | settles Open question 5 for the USB port; the ST-Link follows it as a controller ruling (the owner may override) |
 | Spare pins to a 0.1 in header | controller ruling (the owner may override) | cheap, and the owner wants to iterate; put to the owner in the approval hand-over rather than as a separate question |
 | Contract pin assignments | controller default; owner *"That looks right"* | goal 4 |
 | The full design's circuits where a through-hole realisation exists; a named substitution where not | controller default; owner *"That looks right"* | the prototype then tests the real design wherever it can |
@@ -236,10 +237,15 @@ circumstances"*. So, as requirements on the board and its layout:
   bench, so the port can carry USB MIDI and audio (with the owner's firmware) as
   well as Daisy or ROM DFU. Nothing on the board covers the port or blocks the
   plug.
-- **In the box**, whether either cable still reaches is for the layout to show,
-  with a render; if one does not, the remedy (a panel opening, a short
-  extension to a panel socket, or bench-only use) goes to the owner with a
-  drawing.
+- **In the box, from the underside, with no panel connection.** The owner,
+  2026-12-01: *"i can reach the usb port on the seed from the underside of the
+  pedal enclosure. I don't want to add an external connection to the daisy usb
+  port through the already crowded enclosure interface"*. So the Seed's USB port
+  gets no panel opening and no extension; it is reached with the back plate
+  off. The layout keeps the space in front of the port clear of parts so a plug
+  goes in from the underside with the board in the box, and shows that with a
+  render. The ST-Link is treated the same way: reached from the underside, no
+  panel connection (controller ruling, the owner may override).
 - **The connector type is read off the owner's Seed.** This repository's
   documents describe the original Seed's port as micro-USB
   (`firmware-facing-requirements.md` line 31) and the owner calls theirs USB-C;
@@ -355,9 +361,10 @@ a fully specified assembly BOM is not required (G245).
    (Decisions).
 4. **Spare pins to a header:** a controller ruling (the owner may override),
    listed for the owner at approval (Decisions).
-5. **Where the Seed's USB plug and the ST-Link cable go** in the box, for the
-   layout to answer (see **How the owner will load firmware**); on the bench
-   both are required to reach.
+5. **Where the Seed's USB plug and the ST-Link cable go** in the box.
+   **Settled by the owner, 2026-12-01:** from the underside, with no panel
+   connection (see **How the owner will load firmware**); the layout shows the
+   plug's clear space.
 
 **Review issue 36** (third-party design review, 2026-12-01) raised three
 findings, all taken; the controller's replies are on the issue. Where the
