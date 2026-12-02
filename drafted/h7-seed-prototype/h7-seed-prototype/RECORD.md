@@ -20,7 +20,8 @@ The pages carry the h7 module's and pedal's page conventions unchanged (CR-MODUL
 CR-MODULE-CROSS-PAGE-DRIVERS, CR-MODULE-PORT-LABEL-CHECK; `docs/h7-platform/decisions.md`).
 
 **A page here is UNREVIEWED until the owner records a verdict on its sha256.** A verdict is bound to the sha256 in
-the table below; `docs/schematic/verdicts.md` is where it is recorded. No page here has one.
+the table below; `docs/schematic/verdicts.md` is where it is recorded. Every page here has one, recorded
+2026-12-02 against the sha256s below (section "The owner's verdicts").
 
 ## Sheets
 
@@ -52,20 +53,20 @@ is not a sheet. Each `.svg` beside a sheet and each `renders/<page>.png` (300 dp
 
 | page | status | verification | render |
 | --- | --- | --- | --- |
-| root | awaiting the owner's verdict | `verify-root.sh` exits 0: ERC 0 errors on every sheet; the root sheet 35 warnings (33 `lib_symbol_mismatch`, 2 `isolated_pin_label` on USB_EN_N) | `renders/h7-seed-prototype.png` |
-| power | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/power.png` |
-| seed | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/seed.png` |
-| bypass | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/bypass.png` |
-| audio_in | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/audio_in.png` |
-| audio_out | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/audio_out.png` |
-| codec | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/codec.png` |
-| codec_sup | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/codec_sup.png` |
-| sai_iso | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/sai_iso.png` |
-| adc_drv | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/adc_drv.png` |
-| supply | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/supply.png` |
-| diff | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/diff.png` |
-| panel | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/panel.png` |
-| io | awaiting the owner's verdict | `verify.sh` exits 0 | `renders/io.png` |
+| root | owner: "approved" (2026-12-02) | `verify-root.sh` exits 0: ERC 0 errors on every sheet; the root sheet 35 warnings (33 `lib_symbol_mismatch`, 2 `isolated_pin_label` on USB_EN_N) | `renders/h7-seed-prototype.png` |
+| power | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/power.png` |
+| seed | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/seed.png` |
+| bypass | owner: "ok, good. approved" (2026-12-02) | `verify.sh` exits 0 | `renders/bypass.png` |
+| audio_in | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/audio_in.png` |
+| audio_out | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/audio_out.png` |
+| codec | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/codec.png` |
+| codec_sup | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/codec_sup.png` |
+| sai_iso | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/sai_iso.png` |
+| adc_drv | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/adc_drv.png` |
+| supply | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/supply.png` |
+| diff | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/diff.png` |
+| panel | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/panel.png` |
+| io | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/io.png` |
 
 ## The drafts every repair starts from
 
@@ -145,4 +146,12 @@ runs (0 errors on all fourteen sheets).
 
 ## The owner's verdicts
 
-None recorded. Each page is awaiting the owner's verdict.
+Shown 2026-12-02, one page per message as `renders/<page>.png`, each with only the question "Page N of 13,
+<page>: what is your verdict on this page?" (the root: "The root sheet, which links the 13 pages: what is your
+verdict on this page?"). The owner's words, verbatim, against the sha256s in the table above:
+
+- power, seed, audio_in, audio_out, codec, codec_sup, sai_iso, adc_drv, supply, diff, panel, io, root: "approved"
+- bypass: "ok, good. approved", after asking "explain again why we need a relay instead of a simple switch"
+
+`docs/schematic/verdicts.md`, section "h7-seed-prototype, all thirteen block pages and the root sheet", is the
+authority, and says what these verdicts do not claim. A verdict holds only while the page's bytes match its sha256.

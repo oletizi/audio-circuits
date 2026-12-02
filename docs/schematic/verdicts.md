@@ -935,6 +935,62 @@ carrier circuit.
 
 ---
 
+## h7-seed-prototype, all thirteen block pages and the root sheet, copperhead drafts repaired with akcli
+
+- **Sheets** (all under `drafted/h7-seed-prototype/h7-seed-prototype/`):
+  - `power.kicad_sch` sha256 `04de203124523b6b6910351f38f53ade64f923c5311ca741e01fb8579e9c9f46` (commit `4eff92f9`)
+  - `seed.kicad_sch` sha256 `1a7d6a6da2e2307c948fe063b3b8d939bc66be804ea7584a5a9730d3b630d0cf` (commit `56f5437f`)
+  - `bypass.kicad_sch` sha256 `0d626f4227f15685d6b22aaf0d6749ac0f7916040e9e1a98f37f1835fd9dd31a` (commit `017afb7f`)
+  - `audio_in.kicad_sch` sha256 `2ff51093b32db564efcaa798ec3769137b27ae083ee9cdd4c4ece3f16dcc4c6b` (commit `5f41c320`)
+  - `audio_out.kicad_sch` sha256 `4328846b574ffe57a858ee7263379965b2d86d55176836fbdd97e78637b8e076` (commit `82c731d8`)
+  - `codec.kicad_sch` sha256 `be6067528a82c2373156af3b7cddb326a047829b64e820dac344a2b39e9bda01` (commit `56f5437f`)
+  - `codec_sup.kicad_sch` sha256 `bc7da50b90156c9f434ac35d93929122acec088850912d9a6174e7c161a581d2` (commit `56f5437f`)
+  - `sai_iso.kicad_sch` sha256 `30e23d2d0f3865c12fae552718f9ecf28fa50eea93345034ac15e59cede7f9e9` (commit `56f5437f`)
+  - `adc_drv.kicad_sch` sha256 `0efb4c7b05348f9152a96dd9f82ce928b2cdf3823b6ec2bd500ef8325b76d50a` (commit `56f5437f`)
+  - `supply.kicad_sch` sha256 `a8cd2ea1abbd39e4d4a41357dea8407305b45c0516579f571040b57db871ae2b` (commit `218cf56c`)
+  - `diff.kicad_sch` sha256 `a4ef8fcc928d2092cfd5c6b743e069f80b8b002c4edbfdee661d3ef940914c33` (commit `218cf56c`)
+  - `panel.kicad_sch` sha256 `1c4781b6e411a8b2227d39549ec47789027c3244cc3815662edad4ac37173813` (commit `be6f1ff3`)
+  - `io.kicad_sch` sha256 `b174d6744d83f7356938e23b3ec3bbd570a320df556d00aa3de81e507f492a33` (commit `be6f1ff3`)
+  - `h7-seed-prototype.kicad_sch` (root) sha256 `8a1bda55582eb57d9f79ca1443bff4ea77a8ab1305d4820a9559a347a83b5fbc` (commit `d532f3be`), with
+    `h7-seed-prototype.kicad_pro` sha256 `3057caf93454dc691779f0b034287d5f72e5748f758c60120cf58a502803f3f9`.
+- **Produced by** the h7 Seed prototype schematic plan's Task 11: one copperhead intent per block of
+  `circuits/h7-seed-prototype/board.ts`, each draft repaired with akcli op-lists and literal text edits; every
+  part position and wire is agent-authored; the root by `tools/draught/assemble-root.ts`. The board's
+  `RECORD.md` and `repair/` have the detail, and `repair/replay.sh` reaches every sha256 above.
+  `verify.sh` passes on all thirteen pages and `verify-root.sh` on the root (0 disagreements with the
+  model; ERC 0 errors on every sheet).
+- **Shown** 2026-12-02 as the 300 dpi PNG renders under `renders/`, one page per message, each carrying
+  only the question *"Page N of 13, <page>: what is your verdict on this page?"*, in the order power, seed,
+  bypass, audio_in, audio_out, codec, codec_sup, sai_iso, adc_drv, supply, diff, panel, io; then the root
+  with *"The root sheet, which links the 13 pages: what is your verdict on this page?"* No sheet changed
+  while they were being shown (the one fix round in that time changed no sheet byte).
+- **Verdicts, verbatim** (2026-12-02):
+  - power: *"approved"*
+  - seed: *"approved"*
+  - bypass: *"ok, good. approved"*, after the owner asked *"explain again why we need a relay instead of a
+    simple switch"* and was answered from OWN-01 and `docs/h7-platform/bypass-relay.md`
+  - audio_in: *"approved"*
+  - audio_out: *"approved"*
+  - codec: *"approved"*
+  - codec_sup: *"approved"*
+  - sai_iso: *"approved"*
+  - adc_drv: *"approved"*
+  - supply: *"approved"*
+  - diff: *"approved"*
+  - panel: *"approved"*
+  - io: *"approved"*
+  - root: *"approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** It is a verdict on the drawings, not a clearance of the prototype
+circuit. It records no owner decision on the controller rulings these pages rest on (the CR-SEED-* entries
+in `docs/h7-seed-prototype/decisions.md`, among them CR-SEED-CODEC-NOTE, under which the codec page carries
+the h7 pedal's CR-PEDAL-POPULATION note, and the h7 module and pedal page conventions the board's
+`RECORD.md` cites); each stays the controller's, and the owner may override it. The owner's
+*"ok, good."* on the bypass page answers the relay explanation; it is not read as a decision on any ruling.
+It closes no open item and no bring-up check.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.
