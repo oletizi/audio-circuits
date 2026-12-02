@@ -35,7 +35,10 @@ const DO35 = "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 
 // ---- op-amps ---------------------------------------------------------------------------------
 
-/** Audio and VMID stages. TI SLOS190H p. 31 addendum PDIP (P) 8; rail-to-rail output, 4.4-16 V. */
+/**
+ * Audio and VMID stages. TI SLOS190H p. 31 addendum PDIP (P) 8; rail-to-rail output, 4.4-16 V. The 16 V is the
+ * absolute maximum as well as the recommended maximum (p. 5, 6.1 and 6.3): Task 5 must hold VA_PROTO under it.
+ */
 export const OPAMP_DUAL: PartSpec = { mpn: "TLC2272ACP", footprint: DIP8 }
 /** Expression follower. Microchip DS20001733L p. 1, MCP6002 in 8-lead PDIP; 1.8-6.0 V, rail-to-rail in and out. */
 export const OPAMP_EXPRESSION: PartSpec = { mpn: "MCP6002-I/P", footprint: DIP8 }
@@ -84,11 +87,6 @@ export const SPARE_HEADER: PartSpec = { mpn: "TSW-107-07-G-S", footprint: "Conne
 export const REGULATOR_3V3: PartSpec = { mpn: "R-78E3.3-0.5", footprint: "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT" }
 /** C_DC, 22 uF aluminium (parts/electrolytic-22uf-35v-radial-5x11mm.json, 5 x 11 mm, 2.0 mm leads). */
 export const DC_BLOCK_CAPACITOR: PartSpec = { mpn: "UPJ1V220MDD", footprint: "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm" }
-/**
- * The leadless oscillator's through-hole alternative, on the same nets, never fitted with it. CTS 008-0278-0
- * Rev. L p. 2 (2.97-3.63 V, HCMOS), p. 4 (DIP-8: pin 4 GND, 5 output, 8 VCC; pins 1/4/5/8 on a 7.62 mm square).
- */
-export const OSCILLATOR_12M288_THT: PartSpec = { mpn: "MXO45HSLV-3C-12M288000", footprint: "Oscillator:Oscillator_DIP-8" }
 
 // ---- kept from the full design, with footprints ------------------------------------------------------
 
@@ -130,7 +128,6 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   SPARE_HEADER: { part: SPARE_HEADER, kind: "connector", replaces: "none (new: the spare-pin header)", ruling: "CR-SEED-HEADERS" },
   REGULATOR_3V3: { part: REGULATOR_3V3, kind: "ic", replaces: "TPS62933FDRLR (U_PRAIL, 3V3_P)", ruling: "CR-SEED-SUPPLIES" },
   DC_BLOCK_CAPACITOR: { part: DC_BLOCK_CAPACITOR, kind: "capacitor", replaces: "EEE-FT1E220AR (C_DC)", ruling: "CR-SEED-DC-BLOCK" },
-  OSCILLATOR_12M288_THT: { part: OSCILLATOR_12M288_THT, kind: "ic", replaces: "none: an alternative beside X1G0041710019 (SG-210STF), not a replacement", ruling: "CR-SEED-OSCILLATOR" },
   LED_KEPT: { part: LED_KEPT, kind: "diode", replaces: "WP7113ID, kept", ruling: "CR-SEED-KEPT" },
   AUDIO_JACK_KEPT: { part: AUDIO_JACK_KEPT, kind: "switch", replaces: "NMJ6HCD2, kept", ruling: "CR-SEED-KEPT" },
   BUTTON_KEPT: { part: BUTTON_KEPT, kind: "switch", replaces: "TC-6610-17-100G, kept", ruling: "CR-SEED-KEPT" },
@@ -162,5 +159,11 @@ export const OPEN_PART_CHOICES: ReadonlyArray<OpenPartChoice> = [
     replaces: "PESD12VL1BA,115 (jack ESD on the audio tips and the expression tip and ring)",
     why: "no through-hole bidirectional TVS with a stated capacitance near the PESD12VL1BA's was found; the choice between one, rail clamps, or none is open",
     ruling: "CR-SEED-OPEN-ESD",
+  },
+  {
+    key: "OSCILLATOR_12M288_THT",
+    replaces: "none: a through-hole alternative beside X1G0041710019 (SG-210STF), which stays the board's only oscillator",
+    why: "the one found, CTS MXO45HSLV-3C-12M288000, is legacy (CTS 008-0278-0 Rev. L p. 1) and showed 0 in stock with a 1,000-piece first price break at Mouser and Digi-Key on 2026-12-01: found, not orderable, not placed",
+    ruling: "CR-SEED-OSCILLATOR",
   },
 ]

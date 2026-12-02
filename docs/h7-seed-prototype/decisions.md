@@ -38,6 +38,14 @@ Controller ruling (the owner may override).
   adapter (contract S-1), inside the TLC2272's 16 V, and its output swings to both rails, which the
   stages near the supply need. The input is not rail-to-rail at the top (VDD+ − 1.5 V), so every
   stage biases its inputs at mid-rail, as the full design's stages do.
+- **The supply margin is zero, and that is recorded (fix round 1, after review).** In SLOS190H the
+  ±8 V supply (16 V single) is both the p. 5 section 6.1 absolute maximum and the p. 5 section 6.3
+  recommended maximum: there is no headroom between where the part is specified and where it may
+  be damaged. A 12 V adapter (contract S-1's top) minus a Schottky drop is inside it; anything that
+  raises VA_PROTO past 16 V is outside the absolute maximum. **The full design's survival of 18 V DC
+  continuously plus reverse polarity (`docs/h7-platform/power.md:68`, the owner's) is therefore not
+  carried by this op-amp alone.** Task 5 must keep VA_PROTO under 16 V by a through-hole clamp or
+  regulator it cites from a data sheet (CR-SEED-SUPPLIES); the op-amp choice is not changed.
 - **Footprint:** `Package_DIP:DIP-8_W7.62mm` (8 through-hole pads).
 - **Orderable:** Digi-Key 296-7109-5-ND (tube), 699 in stock, 5.35 USD at 1. Mouser
   595-TLC2272ACP listed 9 in stock.
@@ -237,12 +245,16 @@ Controller ruling (the owner may override). Chosen here for Task 5.
   design uses a buck for the same rail. Whether V_COIL, V_LED, V_MIDI and 3V3_PU are one net or
   filtered branches of it, and the budget against 0.5 A with the 1.5× rule, are Task 5's. Task 5
   should also check the 2 % (10 mA) minimum load.
-- **VA_PROTO and VMID_PROTO need no regulator part.** The full design runs its op-amps from VIN_A,
-  the input after its reverse diode, unregulated (`docs/h7-platform/analog.md:142`, *"12 mA on
-  VIN_A"*), and its mid-rail from a divider buffered by an op-amp (U_VMID, `parts.md:105`). The
-  prototype does the same: VA_PROTO from VIN_9V after the reverse-polarity diode
-  (CR-SEED-REVERSE-DIODE), inside the TLC2272's 16 V (CR-SEED-OPAMP); VMID_PROTO buffered by one
-  TLC2272 unit. Task 5 rules the filtering and the divider.
+- **VA_PROTO and VMID_PROTO: no part chosen here, and an obligation on Task 5 (revised in fix
+  round 1, after review).** The full design runs its op-amps from VIN_A, the input after its
+  reverse diode, unregulated (`docs/h7-platform/analog.md:142`, *"12 mA on VIN_A"*), and its
+  mid-rail from a divider buffered by an op-amp (U_VMID, `parts.md:105`). That arrangement is not
+  enough here: the TLC2272's 16 V is its absolute maximum as well as its recommended maximum
+  (SLOS190H p. 5, sections 6.1 and 6.3; CR-SEED-OPAMP), and the full design's 18 V survival
+  (`power.md:68`) is not carried by the op-amp alone. **Task 5 must keep VA_PROTO under 16 V in
+  every input condition it rules, with a through-hole clamp or regulator cited from its data
+  sheet**, and choose that part. VMID_PROTO is buffered by one TLC2272 unit; Task 5 rules the
+  filtering and the divider.
 - **The board codec's own 5V_A** is not this part: it is the full design's TPS7A4901 LDO, surface-mount
   and unfitted, whose footprint is `CODEC_PATH_PACKAGES.ldoDgn8` (CR-SEED-CODEC-FOOTPRINTS).
 - **Footprint:** `Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT` (3 through-hole pads).
@@ -344,9 +356,12 @@ goes beside the leadless one."*
   1,000** on 2026-12-01. Through-hole 12.288 MHz oscillators that were in stock were Digi-Key
   Marketplace listings (SCTF SXOB12.288B20F30TNN, TGS RB12M28800L100), which the sourcing notes'
   counterfeit rule and the `parts source` tool both refuse; their data sheets were not read.
-- **Footprint:** `Oscillator:Oscillator_DIP-8` (pads 1, 4, 5, 8; 7.62 mm square). It goes beside
-  the SG-210STF's `Oscillator:Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm` as a second part on
-  the same nets, the two one `Alternative` in the manifest (Task 10), at most one fitted.
+- **Ruling (fix round 1, after review): found, not orderable, NOT placed.** A part the builder
+  cannot buy is not a choice, so no through-hole oscillator footprint goes on the board. The
+  SG-210STF (`Oscillator:Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm`) stays the board's only
+  oscillator, and there is no oscillator `Alternative` in the manifest. The CTS part is listed in
+  `OPEN_PART_CHOICES` with this reason, not in `THT_PARTS`. Revisit only if a through-hole
+  12.288 MHz 3.3 V part appears at a standard supplier in hobby quantities.
 
 ### CR-SEED-CODEC-FOOTPRINTS
 

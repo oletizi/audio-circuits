@@ -101,10 +101,11 @@ describe("codec-path footprints", () => {
     expect(Object.keys(CODEC_PATH_FOOTPRINTS).length).toBe(sizes.reduce((a, b) => a + b, 0))
   })
 
-  test("the leadless oscillator's through-hole alternative is through-hole", () => {
-    const osc = THT_PARTS.OSCILLATOR_12M288_THT
-    if (osc === undefined || osc.part.footprint === undefined) throw new Error("no through-hole oscillator alternative")
-    expect(isThroughHole(osc.part.footprint, DIR)).toBe(true)
+  test("the SG-210STF is the only oscillator: the through-hole one found is open, not placed", () => {
     expect(isSmdOnly(CODEC_PATH_FOOTPRINTS.u_xo ?? "")).toBe(true)
+    expect(Object.keys(THT_PARTS)).not.toContain("OSCILLATOR_12M288_THT")
+    const open = OPEN_PART_CHOICES.find((o) => o.key === "OSCILLATOR_12M288_THT")
+    expect(open?.ruling).toBe("CR-SEED-OSCILLATOR")
+    expect(open?.why ?? "").toContain("not orderable")
   })
 })
