@@ -88,6 +88,7 @@ export const VA_RESISTORS = {
   tolerance: fig(0.01, "CR-SEED-PASSIVES, MFR-25FBF52 1 %"),
   minLoadOhms: fig(2200, "CR-SEED-VA-PROTO, r_va_load"),
   vmidEachOhms: fig(100e3, "schematic-checklist.md:130 (PWR-09, 2 x 100 kOhm)"),
+  outputBiasDividerOhms: fig(57e3, "CR-SEED-AUDIO-OUT (plan Task 8): VBIAS_OUT's divider, 33 kOhm + 24 kOhm across VA_PROTO (blocks/audio-out.ts)"),
 } as const
 
 /** Allocations for loads later tasks build on VA_PROTO; those tasks hold them (CR-SEED-VA-PROTO). */
@@ -157,6 +158,8 @@ export interface RailVaBudget {
   readonly opampsA: number
   readonly signalA: number
   readonly dividerA: number
+  /** The common output stage's bias divider (Task 8). */
+  readonly outputBiasA: number
   /** r_va_load's current at VA_PROTO's highest voltage, in the total. */
   readonly loadResistorA: number
   /** r_va_load's least current while the LM2940 regulates (VA_PROTO at its 11.40 V minimum). */
@@ -172,7 +175,11 @@ export function railVaBudget(): RailVaBudget {
   const dividerA = v / (2 * VA_RESISTORS.vmidEachOhms.value * (1 - tol))
   const loadResistorA = v / (VA_RESISTORS.minLoadOhms.value * (1 - tol))
   const minLoadResistorA = LM2940_12.voutMin.value / (VA_RESISTORS.minLoadOhms.value * (1 + tol))
-  return { opampsA, signalA, dividerA, loadResistorA, minLoadResistorA, totalA: opampsA + signalA + dividerA + loadResistorA }
+  const outputBiasA = v / (VA_RESISTORS.outputBiasDividerOhms.value * (1 - tol))
+  return {
+    opampsA, signalA, dividerA, outputBiasA, loadResistorA, minLoadResistorA,
+    totalA: opampsA + signalA + dividerA + outputBiasA + loadResistorA,
+  }
 }
 
 /**

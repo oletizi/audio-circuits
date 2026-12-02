@@ -74,8 +74,11 @@ function diffChannel(x: "L" | "R") {
   ]
 }
 
-/** The two difference amplifiers, U_OUT one whole OPA1688 dual (A = L, B = R, schematic-checklist.md:149). */
-function diffBlock(): Network {
+/**
+ * The two difference amplifiers, U_OUT one whole OPA1688 dual (A = L, B = R, schematic-checklist.md:149). Exported
+ * for Task 8's output analysis (`../output-paths.ts`), which solves them with the common output stage.
+ */
+export function diffBlock(): Network {
   return block([
     ...diffChannel("L"),
     ...diffChannel("R"),

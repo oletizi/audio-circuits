@@ -166,6 +166,17 @@ export const SEED_COUPLING_10U: PartSpec = { mpn: "UES1H100MPM", footprint: "Cap
 /** The Seed level trimmers, 10 kOhm linear +/-20 % (Piher PT6 data sheet p. 1), RM-065 pattern (Mouser 531-PT6KV-10K). */
 export const TRIMMER_10K: PartSpec = { mpn: "PT6KV-103A2020", footprint: "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical" }
 
+// ---- the audio output (plan Task 8, CR-SEED-AUDIO-OUT-PARTS) -------------------------------------------
+
+/**
+ * C_O, 220 pF C0G 5 % 100 V, Vishay K series (document 45171, rev. 05-Sep-2025, https://www.vishay.com/docs/45171/kseries.pdf,
+ * p. 2 ordering code: K 221 = 220 pF, J = +/-5 %, 15 size, C0G, H = 100 VDC, 5 = 0.50 mm leads, T tape, L2 straight 2.5 mm),
+ * CR-SEED-PASSIVES' ceramic family. Mouser 594-K221J15C0GH5TL2.
+ */
+export const C0G_220P: PartSpec = { mpn: "K221J15C0GH5TL2", footprint: DISC_2_5 }
+/** The Seed output level trimmers, 20 kOhm linear +/-20 % (Piher PT6 data sheet p. 1), RM-065 pattern (Mouser 531-PT6KV-20K). */
+export const TRIMMER_20K: PartSpec = { mpn: "PT6KV-203A2020", footprint: "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical" }
+
 /** Footprints for passive families whose part number follows the value, chosen by the block that sets it. */
 export const THT_PASSIVE_FOOTPRINTS = {
   /** Yageo MFR-25FBF52-<value>, 1/4 W 1 % 0207 (docs/parts/sourcing-notes.md, Lessons 2026-09-30). */
@@ -214,6 +225,8 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   RESISTOR_22M: { part: RESISTOR_22M, kind: "resistor", replaces: "R_PD 22 MOhm (analog.md section 6.2)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
   SEED_COUPLING_10U: { part: SEED_COUPLING_10U, kind: "capacitor", replaces: "none (new: the Seed input coupling capacitors)", ruling: "CR-SEED-SEED-COUPLING" },
   TRIMMER_10K: { part: TRIMMER_10K, kind: "potentiometer", replaces: "none (new: the Seed input level trimmers)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
+  C0G_220P: { part: C0G_220P, kind: "capacitor", replaces: "C_O 220 pF C0G (analog.md section 7.4)", ruling: "CR-SEED-AUDIO-OUT-PARTS" },
+  TRIMMER_20K: { part: TRIMMER_20K, kind: "potentiometer", replaces: "none (new: the Seed output level trimmers)", ruling: "CR-SEED-AUDIO-OUT-PARTS" },
 }
 
 /** A part whose choice or footprint this task could not close from fetchable evidence. */

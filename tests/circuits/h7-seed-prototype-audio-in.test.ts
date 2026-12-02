@@ -71,8 +71,8 @@ describe("audioInBlock", () => {
     const duals = n.components.filter((c) => c.kind === "opamp")
     expect(duals.map((c) => c.part?.mpn)).toEqual([OPAMP_DUAL.mpn, OPAMP_DUAL.mpn])
     expect(duals.every((c) => c.units.length === 2)).toBe(true)
-    // u_vmid (Task 5) + these two + Task 8's two = the five VA_ALLOCATION holds.
-    expect(1 + duals.length + 2).toBe(VA_ALLOCATION.opampPackages.value)
+    // The rail's total is counted over the composed blocks in h7-seed-prototype-audio-out.test.ts (Task 8).
+    expect(duals.length).toBe(2)
   })
 })
 

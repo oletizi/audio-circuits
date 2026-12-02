@@ -915,6 +915,174 @@ passes at every corner of the bounds, else it is open.
   WM8731's line input gain at 0 dB, which firmware sets. Rev5's AVDD is taken at its 3.3 V nominal for both the bias
   and the absolute maximum, which move together with it.
 
+## The audio output (plan Task 8)
+
+The blocks are `audioOutBlock()` in `circuits/h7-seed-prototype/blocks/audio-out.ts` and `bypassBlock()` in
+`circuits/h7-seed-prototype/blocks/bypass.ts`; the analysis networks and output level paths are
+`circuits/h7-seed-prototype/output-paths.ts` (on Task 7's `levels.ts` and `nodal.ts`), and the coil-drive figures
+`circuits/h7-seed-prototype/bypass-drive.ts`. `tests/circuits/h7-seed-prototype-audio-out.test.ts` and
+`tests/circuits/h7-seed-prototype-bypass.test.ts` re-run every check; the figures below are their results on the day
+this was written, and the tests are the authority if they drift. Data sheets were fetched and read on 2026-12-02.
+The polarity count is stated for the firmware in `docs/h7-seed-prototype/firmware-notes.md`.
+
+### CR-SEED-AUDIO-OUT
+
+Controller ruling (the owner may override). Per channel x = L, R:
+
+- **The Seed level stage** (a TLC2272 unit, `u_olvl`): C_SO from Seed pin 18 or 19 (CR-SEED-SEED-OUT-COUPLING), then
+  inverting about VMID_PROTO, R_OLIN 20.0 kOhm in, feedback R_OLF 36.0 kOhm plus a 20 kOhm trimmer as a rheostat:
+  gain -(36 k + trim x 20 k) / 20 k, 1.80 to 2.80, monotonic over the travel (the test sweeps 101 settings). Its output
+  is the selector's Seed-side pin, at VMID_PROTO DC through the feedback. **Why this range:** codec pin to jack, Rev5
+  needs 2.73 (7.59 Vp-p from the WM8731's 2.828 Vp-p, through Rev5's network and the common stage); Rev7's provisional
+  bounds need 1.82 to 2.53. **Why 20 kOhm in:** the WM8731's line output is specified into 10 kOhm (Rev 4.0 p. 8), and
+  Rev5's R29 47 kOhm in parallel with R_OLIN leaves the codec 13.9 kOhm at 1 kHz (14.5 kOhm at 20 Hz); with the 10
+  kOhm trimmer of Task 7 no input resistance both met that and gave the 1.5:1 range, hence the 20 kOhm trimmer
+  (CR-SEED-AUDIO-OUT-PARTS).
+- **The selectors** (`sel_out_l`, `sel_out_r`): pin 1 the level stage's output, pin 2 the centre, pin 3 `CODEC_OUT_x`,
+  Task 6's difference amplifier output. All three sit at VMID_PROTO DC: pin 3 through **r_cobias_x 1 MOhm to
+  VMID_PROTO**, which holds it when U_OUT is not fitted (U_OUT's own output sits at VMID_PROTO through R_G when it is);
+  the centre through **r_obias_x 1 MOhm** with no shunt on. The test solves DC in both configurations at VA_PROTO's
+  9 V minimum (8.396 V) and its 12.6 V maximum, trim 0 and 1.
+- **The common output stage** is `analog.md` sections 7.3-7.4 verbatim (C_DC 22 uF, R_B 100 kOhm, R_S 100 Ohm after
+  the feedback tap, C_O 220 pF C0G), **after a TLC2272 unity follower** (`u_ocom`). The follower is there for the Task 6
+  carry: SBOS724A guarantees the OPA1688's 0.35 V edge only into 10 kOhm (`analog.md:119`), and the passive network
+  alone presents about 9.2 kOhm. With the follower, the stage driving the selector sees 83 kOhm (the centre's 90.9 kOhm
+  in parallel with r_cobias_x), asserted at 20 Hz, 1 kHz and 20 kHz to be at least 10 kOhm. The follower is
+  non-inverting, so the board path keeps `analog.md:198`'s polarity.
+- **The follower is AC-coupled and biased at VBIAS_OUT, 0.421 VA_PROTO**, not at VMID_PROTO: C_OIN 10 uF bipolar
+  (UES1H100MPM) from the centre, R_OCBIAS 100 kOhm to VBIAS_OUT, a 33 kOhm / 24 kOhm divider from VA_PROTO with 10 uF
+  at the node, shared by both channels. **Why:** a follower's input stops 1.5 V under VDD+ (SLOS190H p. 5) and its
+  output reaches 0.15 V over GND at 500 uA (p. 8); centred on VA_PROTO / 2 it would clip first at the top, at
+  **5.31 Vp-p** guaranteed at a 9 V adapter. Centred at 0.421 VA_PROTO, the two limits balance: **6.64 Vp-p** at a 9 V
+  adapter, against the level stage's own 6.81. The coupling keeps the centre at VMID_PROTO, as the selector requires.
+  The divider draws 0.22 mA at 12.6 V, now in `railVaBudget()` (29.1 mA, x 1.5 = 43.6 mA against the LM2940's 1 A).
+- **Headroom** (SLOS190H guaranteed rows; the op-amp must swing 7.677 Vp-p, `analog.md:203`): at a 12 V adapter 5 %
+  low, the level stage 9.20 Vp-p and the follower 8.70 Vp-p, both pass. **At a 9 V adapter neither does**: level stage
+  6.81 Vp-p, follower 6.64 Vp-p (6.36 and 6.12 at 9 V - 5 %), about 1.2 dB short, as CR-SEED-VA-PROTO found for the
+  Seed path and CR-SEED-CODEC-PATH-SUPPLY for U_OUT. The test asserts both the 12 V pass and the 9 V shortfall.
+- **VA_PROTO allocation** (CR-SEED-VA-PROTO): two TLC2272 duals, `u_olvl` and `u_ocom`, each with 100 nF + 10 uF.
+  **The count is now real**: the test counts the duals on VA_PROTO over `powerBlock`, `audioInBlock` and
+  `audioOutBlock` (u_vmid, u_in, u_lvl, u_olvl, u_ocom: five) and their signal channels (eight), replacing Task 7's
+  test line that added Task 8's two by hand. Peak output current at full level, trim 1, 1 kHz and 20 kHz: the follower
+  442 uA (Seed path) and 428 uA (board path), the level stage 114 uA, each under VA_ALLOCATION's 500 uA sink figure.
+- **Check results** (`levelReach`, 101 trim settings, both channels; codec pin to FX_OUT_x into 10 kOhm):
+
+  | Path | levelReach | jack level over the trim travel |
+  |---|---|---|
+  | seed-rev5 | pass (also with the trimmer at -20 % and +20 %, Piher PT6 p. 1) | 5.01 to 7.79 Vp-p against 7.59 |
+  | board | pass (no trimmer) | 7.593 Vp-p, `analog.md:203`'s figure |
+  | seed-rev7 | pass at every corner of the provisional bounds | 5.40 to 8.40 Vp-p at the low source bound, 7.51 to 11.69 at the high |
+
+  `pinSafety` is not applied on the output side: no codec pin is downstream of an output stage, so an output path
+  names none, and `pinSafety` now refuses a path without one (`levels.ts`, `LevelPath.pin` optional) rather than pass
+  it. The current into the Seed's output pin is bounded instead (CR-SEED-SEED-OUT-COUPLING).
+- **Passband** (not re-derived for the full chain, only codec pin to jack, the codecs' own responses not counted):
+  within 0.5 dB at 20 Hz and 20 kHz on every path (`analog.md:80`'s requirement); Rev5 -0.36 dB at 20 Hz, most of it
+  the Seed's own C54 2.2 uF into R29 in parallel with R_OLIN; board -0.01 / -0.06 dB.
+- **Polarity:** codec pin to jack, the Seed path inverts once (the level stage) and the board path once (U_OUT). With
+  the input side's one each (CR-SEED-AUDIO-IN), **both paths invert twice jack to jack**, so neither path's samples are
+  negated. The test counts it from the model's phase at three trims and checks `firmware-notes.md`'s table. The count
+  takes each codec's own conversion as not inverting; the firmware note names the bench check.
+- **Rev7, provisional** (CR-SEED-REV7-PROVISIONAL's method on the output side): Rev7's network between its PCM3060 and
+  pins 18/19 is unpublished, so its path drives the header itself, at the PCM3060's single-ended full scale (0.8 VCC,
+  4.5 V +/-5 %: 3.42 to 3.78 Vp-p) times Rev5's codec-to-header gain (0.9949 at 1 kHz, computed into this stage) +/-1
+  dB: 3.03 to 4.22 Vp-p. Settled by measuring Rev7's pin 18/19 level at codec full scale (Task 12), or an Electrosmith
+  statement of the network.
+- **Rev5's output network, as read:** SCH-R5 sheet 4 (DS105 p. 15, "Schematic 4 of 4"), CODEC_LOUT through C54 2.2 uF
+  to a node with R29 47 kOhm to AGND, then R30 100 Ohm to AUDIO_OUT_L; C55, R28 and R31 for R. **Read from the sheet's
+  105 ppi raster**, where the designators are legible only just; the values (2.2 uF, 47 K, 100 R) are clear. The
+  WM8731's output resistance is not published; its line output is taken as an ideal source.
+
+### CR-SEED-SEED-OUT-COUPLING
+
+Controller ruling (the owner may override), given in the Task 8 dispatch: mirror Task 7's CR-SEED-SEED-COUPLING on the
+output side.
+
+- **C_SO, 10 uF bipolar (UES1H100MPM), in series at the input of each Seed output level stage**, from SEED_AUDIO_OUT_x
+  (pin 18 or 19), and **R_SO_BLEED 1 MOhm from the pin to GND**, so our VMID_PROTO never reaches the Seed's output pin,
+  whatever Rev7's unpublished network couples it to. Bipolar for the reason C_SEED is: the Seed side sits at Rev5's
+  R29-held 0 V, or at a Rev7's unknown bias if it DC-couples the pin.
+- **Corner:** C_SO into R_OLIN is 0.8 Hz. From the codec pin to the level stage's output at 20 Hz against 1 kHz, the
+  test asserts above 0.707: Rev5 (with its own C54 and R29) 0.961, Rev7 (the header driven directly) 0.999.
+- **DC:** the test solves DC with Rev5's network and with no Seed, VA_PROTO at 8.396 V and 12.6 V, trim 0 and 1: the
+  Seed pin sits at 0 V.
+- **The current our side can put into the Seed's output pin** (`seedOutPinCurrent`): C_SO settles to VMID_PROTO less
+  the pin's DC; when the level stage's inverting node leaves VMID_PROTO (power-down, every rail falling to 0 V; or the
+  stage unpowered), that step reaches the pin through C_SO with only R_OLIN to limit it, the pin taken as held at its
+  rail. VMID_PROTO's highest, 12.6 V through the 1 % divider, 6.36 V: **0.318 mA**. Rev7: inside the PCM3060's +/-10
+  mA (SLAS533B p. 2, any pin except supplies). Rev5: the WM8731 data sheet rates no pin current; Rev5's own R30 100 Ohm
+  and C54 sit between the pin and the codec, and are not credited.
+
+### CR-SEED-AUDIO-OUT-PARTS
+
+Controller ruling (the owner may override). Through-hole parts for the values CR-SEED-AUDIO-OUT sets. Read with
+`bun run parts lookup` on 2026-12-02; stock moves.
+
+- **Trimmers, 20 kOhm linear:** Amphenol Piher **PT6KV-203A2020** (Mouser 531-PT6KV-20K, 1,049 in stock, 0.54 USD),
+  the same PT6 family as Task 7's 10 kOhm (Piher PT6 data sheet p. 1, +/-20 % for 220 Ohm to 1 MOhm), footprint
+  `Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical`. Tested at both ends of the +/-20 %: Rev5 still reaches
+  (top gain 2.56 at -20 %, -0.41 dB from 7.59 Vp-p).
+- **C_O, 220 pF C0G 5 % 100 V:** Vishay **K221J15C0GH5TL2** (document 45171, rev. 05-Sep-2025, p. 2 ordering code: 221
+  = 220 pF, J +/-5 %, size 15, C0G, H = 100 VDC, 5 = 0.50 mm leads, T tape, L2 straight 2.5 mm); Mouser
+  594-K221J15C0GH5TL2, 17,933 in stock, 0.40 USD; Digi-Key BC1058TR-ND. CR-SEED-PASSIVES' ceramic family and footprint
+  `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm`. KEMET's C315C221 parts showed 0 in stock.
+- **C_DC:** CR-SEED-DC-BLOCK's UPJ1V220MDD (35 V; at most 12.6 V across it). **C_SO, C_OIN:** CR-SEED-AUDIO-IN-PARTS'
+  UES1H100MPM. **VBIAS_OUT's 10 uF:** CR-SEED-SUPPLY-PASSIVES' ECA-1VM100.
+- **Resistors, MFR-25FBF52** (CR-SEED-PASSIVES), Mouser stock on 2026-12-02: -20K (30,806), -36K (62,327), -100R
+  (42,941), -100K (27,367), -1M (13,029), -33K (24,963), -24K (78,644); for the bypass block -3K9 (3,288) and -15K
+  (11,798).
+
+### CR-SEED-BYPASS
+
+Controller ruling (the owner may override). `bypassBlock()` is the full design's `jacks_byp`
+(`circuits/h7-platform/pedal/jacks-byp.ts`, `bypass-relay.md` section 2.1) in Task 4's through-hole parts.
+
+- **Jacks:** the four NMJ6HCD2 (CR-SEED-KEPT) as TS, the right input's tip-normal on the left tip (`bypass-relay.md:125`).
+  **No jack ESD part**: CR-SEED-OPEN-ESD is open and applies here; the jacks are left without it, and the test asserts
+  that no part but the jacks and relays touches a jack net. Task 9 holds the MIDI, USB and DC jacks.
+- **Relays:** G6K-2P-Y-DC3 (CR-SEED-RELAY). The through-hole part's terminal numbers and internal connections match the
+  G6K-2F-Y's (Omron K106-E1-11 PDF p. 6: the G6K-2P-Y drawing is a bottom view, the G6K-2F-Y's a top view, the same
+  numbers on the same contacts, coil + at 1), so `bypass-relay.md:97-101`'s pin map is carried unchanged. Coils on
+  V_COIL. `RELAY_CONTACTS` in the block states each state's contact pairs; the test derives continuity from it:
+  **coils off, IN_TIP_x reaches OUT_JACK_x and neither reaches FX_IN_x or FX_OUT_x; coils on, the reverse**; a relay
+  with NC and NO swapped fails it (a negative control).
+- **Drive:** Q_BYP the TN0702N3-G (CR-SEED-NFET; pads CR-SEED-RELAY-DRIVER-PINS), R_RELAY_EN 3.9 kOhm and R_BPD 15.0
+  kOhm (`bypass-relay.md:113-114`, R-13), suppressors 1N4148-TAP and 1N5242B per coil (CR-SEED-RELAY-DRIVER).
+  **Q_PFG is not carried**: the full design's power-fail override has nothing to drive it here (spec Non-goals), so the
+  prototype has no relay release on a power-fail trip; the relays release when RELAY_EN falls or the Seed loses power,
+  through R_BPD.
+- **Coil voltage** (`coilDrive()`): V_COIL at 3.201 V (3.3 V less RECOM's +/-3 % typical, the only accuracy it
+  publishes), coil 91 Ohm -10 %, both coils through the FET at its VGS = 2.0 V row, 5.0 Ohm (DSFP-TN0702 p. 2): **2.85 V
+  at 25 C against the 2.4 V must-operate** (K106-E1-11 p. 3). The gate reaches 2.58 V on the full design's figure
+  (`architecture.md:266`, the same divider at a 3V3_D of 3.274 V); the Seed's 3V3_D tolerance is unpublished
+  (contract S-2). The 5.0 Ohm row is stated at 50 mA; the coils draw about 70 mA, so it is not a guaranteed figure
+  at this current.
+- **Not carried: the full design's hot relay claim.** At an 85 C coil (`power.md:448`'s 2.978 V must-operate) with
+  the FET's resistance raised by its 0.75 %/C maximum tempco, the coil sees **2.80 V, under 2.978 V**; the full design
+  meets it with the AO3400A's 68.8 mOhm. The test asserts the shortfall. On a bench at room temperature the 25 C
+  margin holds. A lower-resistance through-hole driver would close it; that is CR-SEED-NFET's choice, not changed here.
+- **Flyback** (`flybackPeak()`): 3.399 V + VF 1 V + VZ 13.65 V (1N5242B 12.6 V max at 20 mA plus 30 Ohm x the 55 mA
+  cold coil current, onsemi 1N5221B/D Rev. 5 p. 2) = **18.05 V against the TN0702's 20 V BVDSS**. VF is Vishay 81857's
+  only row, 1 V at 10 mA; at 55 mA it is not guaranteed, and the margin left for it is 2.95 V.
+- **Bring-up for Task 12:** with the coils on, RELAY_GATE and RELAY_DRV (expect RELAY_DRV well under 0.4 V); both
+  relays pull in at the lowest V_COIL measured; continuity jack to jack with the board unpowered.
+
+### CR-SEED-RELAY-DRIVER-PINS
+
+Controller ruling (the owner may override). Settles the TN0702's lead-to-pad mapping CR-SEED-NFET left to the block.
+
+- **Pads on `Package_TO_SOT_THT:TO-92_Inline`: 1 source, 2 gate, 3 drain** (`NFET_PADS` in `blocks/bypass.ts`).
+- **Evidence:** Supertex DSFP-TN0702 C080813 (https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702%20C080813.pdf),
+  p. 1 "Pin Configuration": a photograph of the TO-92 with its flat face toward the viewer, leads labelled, left to
+  right, SOURCE (left), GATE (the label under the lead ends, by elimination the middle lead) and DRAIN (right); p. 5
+  the outline DSPD-3TO92N3, front view, numbering the leads 1, 2, 3 left to right. The KiCad footprint (read on disk)
+  draws the flat face's edge on the silkscreen at +y with pads 1, 2, 3 at x = 0, 1.27, 2.54 mm: seen from above with
+  the flat face toward the viewer, pad 1 is left.
+- **How strong it is:** the drawing is a photograph, not a numbered table, and the GATE label is placed by
+  elimination. **Bring-up check, before fitting Q_BYP (Task 12):** a meter's diode test across the leads, red on the
+  lead taken as source and black on the drain, shows the body diode's forward drop (VSD up to 1.0 V, p. 2), and no
+  other pair does.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in
@@ -929,3 +1097,8 @@ found no through-hole bidirectional TVS whose data sheet states a capacitance ne
 TVS would load the high-impedance input. Fitting a through-hole TVS, clamping to the rails with
 diodes, or leaving ESD protection off the bench prototype are three different circuits, and the
 choice belongs to the blocks that carry the jacks (Tasks 8 and 9) or to the owner.
+
+**Task 8 (2026-12-02) did not choose one.** `bypassBlock()` holds the four audio jacks without ESD
+parts and its test asserts that nothing but the jacks and relays touches a jack net, so the
+choice stays open and visible rather than defaulted; the full design's OWN-03 remains an open
+owner decision for this board. The expression jack is Task 9's.

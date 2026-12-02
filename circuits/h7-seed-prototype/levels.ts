@@ -14,9 +14,10 @@
  * - `type LevelPath`: a network, the nets `from` and `to` the stage gain runs between, the level driven into `from`
  *   at full scale (`sourceVpp`), the gain beyond `to` up to the point the checks apply at (`beyondGain`: for an input,
  *   `headerToCodecGain`), the level wanted there (`targetVpp`), and the pin there (`pin`: its bias and absolute
- *   maximum). An output path (Task 8) fills the same fields: `from` the Seed's output pin, `sourceVpp` the codec's
- *   output full scale times the Seed's codec-to-header gain, `targetVpp` the jack level, and as `pin` whichever pin
- *   its stage could overdrive. `inputPath` in `./input-paths.ts` builds the input paths.
+ *   maximum). An output path (Task 8, `./output-paths.ts`) fills the same fields except `pin`: `from` the codec's
+ *   output pin (or the Seed's header, for Rev7), `sourceVpp` the level driven there, `targetVpp` the jack level. It
+ *   names no pin, because no codec pin is downstream of an output stage; `pinSafety` refuses a path without one.
+ *   `inputPath` in `./input-paths.ts` builds the input paths.
  * - `levelReach(path, trimSweep)`: `pass` when some trim gives `targetVpp` within 0.5 dB.
  * - `pinSafety(path, trimSweep)`: `pass` when no trim drives the pin outside its absolute maximum: the pin's
  *   extremes are its bias plus or minus half of `sourceVpp` x stage gain x `beyondGain`.
@@ -69,7 +70,8 @@ export interface LevelPath {
   readonly sourceVpp: Figure
   readonly beyondGain: Figure
   readonly targetVpp: Figure
-  readonly pin: { readonly biasV: Figure; readonly absMax: PinAbsMax }
+  /** The codec pin the path's stages could overdrive; absent on an output path, whose stages drive the jack. */
+  readonly pin?: { readonly biasV: Figure; readonly absMax: PinAbsMax }
 }
 
 const verified = (value: number, source: string): Figure => ({ status: "verified", value, source })
@@ -226,9 +228,16 @@ export function levelReach(path: LevelPath, trims: readonly number[]): CheckResu
 
 /** `pass` when no trim drives the pin past its absolute maximum, at every corner of the provisional figures. */
 export function pinSafety(path: LevelPath, trims: readonly number[]): CheckResult {
+  const pin = path.pin
+  if (pin === undefined) {
+    throw new Error(
+      `pinSafety: ${path.name} names no pin its stages could overdrive (an output path: its stages drive the jack, not a codec pin). ` +
+        "Give the path a pin if one is downstream of it; the check is not passed by default",
+    )
+  }
   const g = gains(path, trims)
-  const { absMax } = path.pin
-  const figures = [path.sourceVpp, path.beyondGain, path.pin.biasV]
+  const { absMax } = pin
+  const figures = [path.sourceVpp, path.beyondGain, pin.biasV]
   const outcomes = corners(figures).map(([src = NaN, beyond = NaN, bias = NaN]) => {
     const worst = Math.max(...g)
     const half = (src / 2) * worst * beyond
