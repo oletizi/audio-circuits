@@ -1293,6 +1293,68 @@ Controller ruling (the owner may override). Read with `bun run parts lookup` on 
   https://midi.org/wp-content/uploads/wpforo/default_attachments/1709416667-ca33-MIDI-10-Electrical-Specification-Update.pdf;
   RP-054 above; Vishay 28515 above.
 
+## The board (plan Task 10)
+
+The board is `circuits/h7-seed-prototype/board.ts` (`h7SeedPrototype()`), its manifest and audio paths
+`circuits/h7-seed-prototype/manifest.ts`, its designators `circuits/h7-seed-prototype/designators.ts`, its declaration
+`boards/h7-seed-prototype/`, and its test `tests/circuits/h7-seed-prototype.test.ts`.
+
+### CR-SEED-BOARD
+
+Controller ruling (the owner may override).
+
+- **Thirteen blocks, thirteen pages.** power, seed, bypass, audio_in, audio_out, then the codec path's six (codec,
+  codec_sup, sai_iso, adc_drv, supply, diff), then panel and io. `include()` refuses a network that itself holds
+  blocks (`lib/model/include.ts`: *"Include the inner blocks directly in the parent instead"*), so the board includes
+  the codec path's six blocks directly (`codecPathParts`, `blocks/codec-path.ts`), under the prefixes
+  `codecPathBlock()` gives them, so the ids are Task 6's. Every port binds to the root net of its own name except
+  adc_drv's IN_FOLLOW_x, bound to CODEC_IN_x as Task 6 binds it.
+- **USB_EN_N, contract pin 11, is a root port**, as the pedal's socket-only spares are (`SOCKET_ONLY_NETS`): nothing on
+  this board loads it (CR-SEED-USB), so its net is the socket pad alone.
+- **The manifest** (`MANIFEST`): Seed default does not fit the whole codec path (every component of those six blocks,
+  the SG-210STF included); board codec fits all of it. No oscillator alternative (CR-SEED-OSCILLATOR). Every selector on
+  `seed` in the Seed default and `codec` in the board codec; `usbLinks` `"off"` in both. The six control-fit
+  alternatives (`pos<n>_fit`, prefixed `panel_`) are given **no choice** in `MANIFEST`, since the fit is per effect with
+  no default (`circuits/h7-platform/pedal-population.ts:13`); a build's manifest is `withControlFits(MANIFEST, fits)`,
+  and the test runs all 64 combinations in both configurations.
+- **The audio paths run with the relays energised.** Each path passes through a relay as two of its waypoints, COM then
+  NO on the input relay and NO then COM on the output relay, from `RELAY_CONTACTS["coils on"]`; the test refuses any
+  other relay step, with a control routed through NC. The bypass is never an audio path (Task 8 tests it).
+- **The codec output is checked leg by leg**: one path from VOUT+ through C_A and R1 to U_OUT's inverting input, one
+  from VOUT- through C_A and R2 to its non-inverting input, each on to the jack. The clock is two paths, the SG-210STF's
+  output to SCKI1 (pin 6) and SCKI2 (pin 9). DIN runs from Seed pin 33 to PCM3060 pin 12, the direction it is driven.
+- **Drivers** (`AUDIO_PATHS.drivers`): per channel U_IN's output (the input selector's centre), U_OLVL's (the output
+  selector's pin 1), U_OUT's (its pin 3), and the SG-210STF's output. The test holds the list complete: every op-amp
+  output on any selector pin's net is in it, each output selector's pins 1 and 3 nets carry one, and each input
+  selector's centre does. The input selectors' outer pins carry no driver (pin 1 goes into R_LIN, pin 3 into C_AC), so
+  only their centre can be listed.
+- **VA_PROTO, per configuration**: the Seed default supplies `VA_ALLOCATION`'s five TLC2272 packages from VA_PROTO; the
+  board codec adds U_OUT, the OPA1688, as a sixth, which CR-SEED-CODEC-PATH-SUPPLY's budget covers.
+- **Pin 38, qualified.** CR-SEED-IO's *"Nothing on this board is on Seed pin 38"* holds for the Seed default. The board
+  codec's path, as Task 6 built it from the full design's `sai_iso`, puts U_ISO_M (SN74LVC3G34) and C_ISO_M on 3V3_D,
+  Seed pin 38, as the full design does (architecture.md:255). The test asserts those two are the only pin-38 loads in
+  the board-codec build. Whether a logic buffer's supply on pin 38 is acceptable on a Seed (contract S-2, unrated) is
+  left to the controller; it is not changed here.
+- **The page notes** (`PAGE_NOTES`, `NOTES`): the io page carries `USB_NOTES` (Task 9), among them the cross-shunt
+  hazard and pin 11 driving nothing; the seed page carries the pin 11 line. Task 11's repair pass writes them on the
+  committed sheets, as the h7-pedal's codec page carries its population note.
+- **The declaration names no `sch`/`netlist` pair yet**, as `boards/h7-pedal/perfboard.json` named none until its pages
+  were drawn: `sch` and `netlist` come as a pair (`tools/perfboard/declaration.ts`), and a declared `sch` that does not
+  exist fails `make check`. Task 11 adds the pair with the drawn root. The board test is
+  `tests/circuits/h7-seed-prototype.test.ts`, the name `make check` runs for a pcb board (`make/board.mk`
+  `NETLIST_TEST`), where the plan named `-board.test.ts`.
+- **CR-SEED-PF-TRIP, amended.** PF_TRIP was tied to GND by binding codec_sup's PF_TRIP port to GND. With the block
+  included in a board that draws one page per block, both the PF_TRIP and the GND port would bind to GND, and
+  `drawingPagesFromNetwork` refuses two ports on one parent net (two hierarchical labels for one net). The net is now
+  renamed GND inside the block before it is included (`withPfTripOnGround`, `blocks/codec-path.ts`); Q_PFR's gate is on
+  GND pin for pin as before, and Task 6's tests pass unchanged. Cost: none in the circuit; the codec_sup page shows the
+  gate on GND rather than a PF_TRIP label.
+- **Open: symbols.** Task 4 left symbols to *"the block's work when it draws the part"* (`parts.ts`), and no task set
+  them: 190 of the 299 parts carry no KiCad symbol, the TLC2272 and MCP6002 duals no `symbolPins`, and the 3.5 mm MIDI
+  jacks' T, R, S pins no pin numbers in `PIN_NUMBERS`. `drawingPages()` refuses at the first such part. The test marks
+  that behaviour as not delivered (`test.failing`) and shows every block lowering to its page with test-only stand-in
+  symbols. The symbols are to be chosen on disk and checked pin for pin against each data sheet before Task 11 draws.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in
