@@ -1,0 +1,166 @@
+/**
+ * Part choices for the through-hole Daisy Seed prototype (h7 Seed prototype plan, Task 4). Every
+ * part the Seed default fits is through-hole (spec goal 3, anti-goal 3), and each is named against
+ * the full-design part it replaces, as the spec's "What is left to the builder" asks.
+ *
+ * Each entry is a controller ruling recorded in docs/h7-seed-prototype/decisions.md under the heading
+ * its `ruling` names, with the data sheet (number, revision, page, URL), the footprint as found on
+ * disk and one orderable source. Footprints were checked on disk under the installed KiCad library,
+ * and tests/circuits/h7-seed-prototype-parts.test.ts reads each file and asserts it is through-hole.
+ *
+ * Symbols are not set on the new parts: a symbol is checked pin for pin against its data sheet
+ * (CR-PEDAL-PIN-MATCH's discipline), which is the block's work when it draws the part. Parts kept
+ * from the full design spread the full design's spec, symbol included, and add the footprint.
+ *
+ * Choices this task could not close are in `OPEN_PART_CHOICES`, never stood in for.
+ */
+import type { ComponentKind, PartSpec } from "../../lib/model/index.ts"
+import { MODULE_SOCKET, USB_C_RECEPTACLE } from "../h7-platform/parts.ts"
+import { NMJ6HCD2, TC_6610, WP7113ID } from "../h7-platform/pedal-parts.ts"
+
+export { CODEC_PATH_BLOCK_FOOTPRINTS, CODEC_PATH_FOOTPRINTS, CODEC_PATH_PACKAGES } from "./codec-footprints.ts"
+
+/** One through-hole part: its spec, the model kind, the full-design part it replaces, and its ruling. */
+export interface ThtPart {
+  readonly part: PartSpec
+  readonly kind: ComponentKind
+  readonly replaces: string
+  /** Heading in docs/h7-seed-prototype/decisions.md. */
+  readonly ruling: string
+}
+
+const DIP8 = "Package_DIP:DIP-8_W7.62mm"
+const TO92 = "Package_TO_SOT_THT:TO-92_Inline"
+const DO35 = "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
+
+// ---- op-amps ---------------------------------------------------------------------------------
+
+/** Audio and VMID stages. TI SLOS190H p. 31 addendum PDIP (P) 8; rail-to-rail output, 4.4-16 V. */
+export const OPAMP_DUAL: PartSpec = { mpn: "TLC2272ACP", footprint: DIP8 }
+/** Expression follower. Microchip DS20001733L p. 1, MCP6002 in 8-lead PDIP; 1.8-6.0 V, rail-to-rail in and out. */
+export const OPAMP_EXPRESSION: PartSpec = { mpn: "MCP6002-I/P", footprint: DIP8 }
+
+// ---- relays and switching ------------------------------------------------------------------------
+
+/** Bypass relays. Omron K106-E1-11 PDF p. 3 coil table (3 VDC: 33.0 mA, 91 ohm), p. 6 G6K-2P-Y. */
+export const RELAY_DPDT: PartSpec = { mpn: "G6K-2P-Y-DC3", footprint: "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y" }
+/** N-MOSFET: relay driver, LED switches, Q_REFEN. Supertex DSFP-TN0702 C080813 p. 2: VGS(th) 0.5-1.0 V, RDS(on) 2.5 ohm at 3 V. */
+export const NFET_LOGIC: PartSpec = { mpn: "TN0702N3-G", footprint: TO92 }
+/** P-MOSFET, the MIDI OUT high-side switch. Microchip DS20005447A p. 2: VGS(th) -0.5 to -1 V, RDS(on) 2 ohm at -3 V. */
+export const PFET_LOGIC: PartSpec = { mpn: "LP0701N3-G", footprint: TO92 }
+/** MIDI OUT open-drain driver: one gate of a quad 3-state buffer, A on GND, OE from TX. TI SCLS104F p. 11 Table 8-1. */
+export const MIDI_OUT_BUFFER: PartSpec = { mpn: "SN74HC125N", footprint: "Package_DIP:DIP-14_W7.62mm" }
+/** MIDI IN receiver. onsemi H11L3M/D Rev. 4 p. 1 (PDIP6), p. 3 (VCC 3-15 V, IF(on) 1.6 mA max). */
+export const MIDI_IN_OPTO: PartSpec = { mpn: "H11L1M", footprint: "Package_DIP:DIP-6_W7.62mm" }
+
+// ---- diodes -------------------------------------------------------------------------------------
+
+/** Coil flyback diodes and the MIDI IN reverse diode. Vishay 81857 Rev. 1.6 p. 1, DO-35. */
+export const DIODE_SIGNAL: PartSpec = { mpn: "1N4148-TAP", footprint: DO35 }
+/** Coil suppressor Zeners, 12 V. onsemi 1N5221B/D Rev. 5 p. 2 (VZ 12.0 V nominal), case 017AG (DO-204AH). */
+export const ZENER_12V: PartSpec = { mpn: "1N5242B", footprint: DO35 }
+/** Reverse-polarity diode on the DC input. onsemi 1N5817/D Rev. 11 p. 2 (40 V, 1.0 A), case 59-10 (JEDEC DO-41). */
+export const SCHOTTKY_POWER: PartSpec = { mpn: "1N5819RLG", footprint: "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal" }
+/** Expression ring clamp and back-feed blocker. Vishay 85660 Rev. 2.2 p. 1 (DO-35, 30 V), p. 2 (VF <= 330 mV at 2 mA). */
+export const SCHOTTKY_SIGNAL: PartSpec = { mpn: "BAT43-TAP", footprint: DO35 }
+
+// ---- panel, connectors, supply --------------------------------------------------------------------
+
+/** Footswitch tact switch on each hung board. Omron A070-E1-08 p. 1 (B3F-1000, 4.3 mm, 0.98 N), p. 4. */
+export const FOOTSWITCH_TACT: PartSpec = { mpn: "B3F-1000", footprint: "Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x" }
+/** MIDI IN and MIDI OUT, 3.5 mm TRS. Same Sky SJ1-352XN (09/12/2024) p. 1-2, SJ1-3523N, no switch. */
+export const MIDI_JACK: PartSpec = { mpn: "SJ1-3523N", footprint: "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal" }
+/** Panel USB-C, USB 2.0, through-hole. GCT USB4085 product specification Rev B (05/04/23) p. 1. */
+export const USB_C_THT: PartSpec = { ...USB_C_RECEPTACLE, mpn: "USB4085-GF-A", footprint: "Connector_USB:USB_C_Receptacle_GCT_USB4085" }
+/** Seed sockets, 2 x (1 x 20) female, 2.54 mm: the full design's MODULE_SOCKET (R-61). */
+export const SEED_SOCKET: PartSpec = { ...MODULE_SOCKET, footprint: "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical" }
+/** Audio selector headers, 1 x 3, 2.54 mm (parts/pin-header-3position-2.54mm.json). */
+export const SELECTOR_HEADER: PartSpec = { mpn: "TSW-103-07-G-S", footprint: "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", electricallyInert: true }
+/** USB data links, 2 x 2, 2.54 mm. */
+export const USB_LINK_HEADER: PartSpec = { mpn: "TSW-102-07-G-D", footprint: "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical", electricallyInert: true }
+/** Spare header, 1 x 7, 2.54 mm: SPARE1-5 and the two I2C pins. */
+export const SPARE_HEADER: PartSpec = { mpn: "TSW-107-07-G-S", footprint: "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical", electricallyInert: true }
+/** 3.3 V for V_COIL, V_LED, V_MIDI and 3V3_PU. RECOM R-78E-0.5 REV. 9/2025 p. I-1: 6-28 V in, 3.3 V, 0.5 A. */
+export const REGULATOR_3V3: PartSpec = { mpn: "R-78E3.3-0.5", footprint: "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT" }
+/** C_DC, 22 uF aluminium (parts/electrolytic-22uf-35v-radial-5x11mm.json, 5 x 11 mm, 2.0 mm leads). */
+export const DC_BLOCK_CAPACITOR: PartSpec = { mpn: "UPJ1V220MDD", footprint: "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm" }
+/**
+ * The leadless oscillator's through-hole alternative, on the same nets, never fitted with it. CTS 008-0278-0
+ * Rev. L p. 2 (2.97-3.63 V, HCMOS), p. 4 (DIP-8: pin 4 GND, 5 output, 8 VCC; pins 1/4/5/8 on a 7.62 mm square).
+ */
+export const OSCILLATOR_12M288_THT: PartSpec = { mpn: "MXO45HSLV-3C-12M288000", footprint: "Oscillator:Oscillator_DIP-8" }
+
+// ---- kept from the full design, with footprints ------------------------------------------------------
+
+/** WP7113ID is a 5 mm (T-1 3/4) lamp with 2.54 mm leads: Kingbright DSAF0012 V.14A p. 1. */
+export const LED_KEPT: PartSpec = { ...WP7113ID, footprint: "LED_THT:LED_D5.0mm" }
+/** NMJ6HCD2, its own installed footprint. */
+export const AUDIO_JACK_KEPT: PartSpec = { ...NMJ6HCD2, footprint: "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal" }
+/** TC-6610-17-100G: HCTL drawing rev A, PCB layout 6.5 x 4.5 mm, 4 x 1.0 mm holes; through-hole. */
+export const BUTTON_KEPT: PartSpec = { ...TC_6610, footprint: "Button_Switch_THT:SW_PUSH_6mm" }
+
+/** Footprints for passive families whose part number follows the value, chosen by the block that sets it. */
+export const THT_PASSIVE_FOOTPRINTS = {
+  /** Yageo MFR-25FBF52-<value>, 1/4 W 1 % 0207 (docs/parts/sourcing-notes.md, Lessons 2026-09-30). */
+  resistor: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+  /** Vishay K series radial MLCC, size 15, 2.5 mm (parts/ceramic-100nf-50v-x7r-radial-2.5mm.json). */
+  ceramic: "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+  /** Level trimmers, RM-065 pattern (parts/trimmer-*-rm065.json). */
+  trimmer: "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical",
+} as const
+
+export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
+  OPAMP_DUAL: { part: OPAMP_DUAL, kind: "opamp", replaces: "OPA1688IDR (U_VMID, U_IN, U_OUT, U_ADC)", ruling: "CR-SEED-OPAMP" },
+  OPAMP_EXPRESSION: { part: OPAMP_EXPRESSION, kind: "opamp", replaces: "MCP6001T-I/OT (U_EXP)", ruling: "CR-SEED-EXPRESSION" },
+  RELAY_DPDT: { part: RELAY_DPDT, kind: "ic", replaces: "G6K-2F-Y DC3 (K_BYP_IN, K_BYP_OUT)", ruling: "CR-SEED-RELAY" },
+  NFET_LOGIC: { part: NFET_LOGIC, kind: "ic", replaces: "AO3400A (Q_BYP, the LED switches) and 2N7002,215 (Q_REFEN)", ruling: "CR-SEED-NFET" },
+  PFET_LOGIC: { part: PFET_LOGIC, kind: "ic", replaces: "AO3401A (Q_MIDI)", ruling: "CR-SEED-MIDI-OUT" },
+  MIDI_OUT_BUFFER: { part: MIDI_OUT_BUFFER, kind: "ic", replaces: "SN74LVC1G07DBVR (U_MIDIDRV)", ruling: "CR-SEED-MIDI-OUT" },
+  MIDI_IN_OPTO: { part: MIDI_IN_OPTO, kind: "ic", replaces: "none ruled (open row MIDI-IN-RECEIVER-STOCK)", ruling: "CR-SEED-MIDI-IN" },
+  DIODE_SIGNAL: { part: DIODE_SIGNAL, kind: "diode", replaces: "1N4148W-7-F (D_BF_IN, D_BF_OUT)", ruling: "CR-SEED-RELAY-DRIVER" },
+  ZENER_12V: { part: ZENER_12V, kind: "diode", replaces: "BZT52C12-7-F (D_BZ_IN, D_BZ_OUT)", ruling: "CR-SEED-RELAY-DRIVER" },
+  SCHOTTKY_POWER: { part: SCHOTTKY_POWER, kind: "diode", replaces: "none (the series reverse-polarity diode the spec leaves to the builder)", ruling: "CR-SEED-REVERSE-DIODE" },
+  SCHOTTKY_SIGNAL: { part: SCHOTTKY_SIGNAL, kind: "diode", replaces: "PMEG4005AEA,115 (D_RCLAMP) and LM66100DCKR (U_REFBLK)", ruling: "CR-SEED-EXPRESSION" },
+  FOOTSWITCH_TACT: { part: FOOTSWITCH_TACT, kind: "switch", replaces: "Schurter LSH 1301.9314.24 (build B, 4.30 mm)", ruling: "CR-SEED-FOOTSWITCH" },
+  MIDI_JACK: { part: MIDI_JACK, kind: "connector", replaces: "none (the full design's MIDI is an unfitted 1 x 4 header)", ruling: "CR-SEED-MIDI-JACK" },
+  USB_C_THT: { part: USB_C_THT, kind: "connector", replaces: "USB_C_RECEPTACLE (no MPN)", ruling: "CR-SEED-USB-C" },
+  SEED_SOCKET: { part: SEED_SOCKET, kind: "connector", replaces: "MODULE_SOCKET, the same part, given its footprint", ruling: "CR-SEED-HEADERS" },
+  SELECTOR_HEADER: { part: SELECTOR_HEADER, kind: "connector", replaces: "none (new: the audio selectors)", ruling: "CR-SEED-HEADERS" },
+  USB_LINK_HEADER: { part: USB_LINK_HEADER, kind: "connector", replaces: "TS3USB221RSER (U_USBSW), by the spec's USB data links", ruling: "CR-SEED-HEADERS" },
+  SPARE_HEADER: { part: SPARE_HEADER, kind: "connector", replaces: "none (new: the spare-pin header)", ruling: "CR-SEED-HEADERS" },
+  REGULATOR_3V3: { part: REGULATOR_3V3, kind: "ic", replaces: "TPS62933FDRLR (U_PRAIL, 3V3_P)", ruling: "CR-SEED-SUPPLIES" },
+  DC_BLOCK_CAPACITOR: { part: DC_BLOCK_CAPACITOR, kind: "capacitor", replaces: "EEE-FT1E220AR (C_DC)", ruling: "CR-SEED-DC-BLOCK" },
+  OSCILLATOR_12M288_THT: { part: OSCILLATOR_12M288_THT, kind: "ic", replaces: "none: an alternative beside X1G0041710019 (SG-210STF), not a replacement", ruling: "CR-SEED-OSCILLATOR" },
+  LED_KEPT: { part: LED_KEPT, kind: "diode", replaces: "WP7113ID, kept", ruling: "CR-SEED-KEPT" },
+  AUDIO_JACK_KEPT: { part: AUDIO_JACK_KEPT, kind: "switch", replaces: "NMJ6HCD2, kept", ruling: "CR-SEED-KEPT" },
+  BUTTON_KEPT: { part: BUTTON_KEPT, kind: "switch", replaces: "TC-6610-17-100G, kept", ruling: "CR-SEED-KEPT" },
+}
+
+/** A part whose choice or footprint this task could not close from fetchable evidence. */
+export interface OpenPartChoice {
+  readonly key: string
+  readonly replaces: string
+  readonly why: string
+  readonly ruling: string
+}
+
+export const OPEN_PART_CHOICES: ReadonlyArray<OpenPartChoice> = [
+  {
+    key: "CONTROL_POT",
+    replaces: "RV16AF-41 B10K (RV_POSn), kept",
+    why: "no installed KiCad footprint for the Alpha RV16AF-41, and no Alpha drawing was read here; a footprint drawn from its data sheet is needed",
+    ruling: "CR-SEED-OPEN-POT",
+  },
+  {
+    key: "DC_JACK",
+    replaces: "PJ-057AH (J_DC), kept",
+    why: "the PJ-057AH is through-hole but has no installed KiCad footprint; a footprint drawn from Same Sky's p. 2 drawing is needed",
+    ruling: "CR-SEED-OPEN-DC-JACK",
+  },
+  {
+    key: "JACK_ESD",
+    replaces: "PESD12VL1BA,115 (jack ESD on the audio tips and the expression tip and ring)",
+    why: "no through-hole bidirectional TVS with a stated capacitance near the PESD12VL1BA's was found; the choice between one, rail clamps, or none is open",
+    ruling: "CR-SEED-OPEN-ESD",
+  },
+]
