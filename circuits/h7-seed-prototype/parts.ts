@@ -88,6 +88,38 @@ export const USB_LINK_HEADER: PartSpec = { mpn: "TSW-102-07-G-D", footprint: "Co
 export const SPARE_HEADER: PartSpec = { mpn: "TSW-107-07-G-S", footprint: "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical", electricallyInert: true }
 /** 3.3 V for V_COIL, V_LED, V_MIDI and 3V3_PU. RECOM R-78E-0.5 REV. 9/2025 p. I-1: 6-28 V in, 3.3 V, 0.5 A. */
 export const REGULATOR_3V3: PartSpec = { mpn: "R-78E3.3-0.5", footprint: "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT" }
+/**
+ * VA_PROTO's clamp (plan Task 5). TI SNVS769J (Mar 2000, rev. Dec 2014) p. 7 section 6.7: 12 V output 11.40-12.6 V
+ * for 5 mA <= IOUT <= 1 A over temperature; p. 4 section 6.3 input 6-26 V; p. 3 TO-220 (NDE) pins 1 IN, 2 GND, 3 OUT.
+ */
+export const REGULATOR_VA: PartSpec = { mpn: "LM2940CT-12/NOPB", footprint: "Package_TO_SOT_THT:TO-220-3_Vertical" }
+/**
+ * The LM2940's COUT. Nichicon CAT.8100M (UPJ) PDF p. 6: 100 uF 35 V, 8 x 11.5 mm, impedance at most 0.26 ohm
+ * (20 C, 100 kHz) and 0.65 ohm (-10 C, 100 kHz); Mouser lists 3.5 mm lead spacing. CR-SEED-VA-PROTO.
+ */
+export const VA_OUTPUT_CAPACITOR: PartSpec = { mpn: "UPJ1V101MPD", footprint: "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm" }
+/** 10 uF 35 V aluminium, the supplies' bulk (parts/electrolytic-10uf-35v-radial-5x11mm.json, 5 x 11 mm, 2.0 mm leads). */
+export const BULK_10U: PartSpec = { mpn: "ECA-1VM100", footprint: "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm" }
+/** 0 ohm link, the 3.3 V branches. Yageo ZOR series data sheet V.2 (1 Apr 2024) p. 3: ZOR-25 6.3 x 2.3 mm, <= 10 mOhm, 10 A. */
+export const JUMPER_0R: PartSpec = { mpn: "ZOR-25-R-52-0R", footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
+/** 100 nF 50 V X7R radial MLCC (parts/ceramic-100nf-50v-x7r-radial-2.5mm.json), CR-SEED-PASSIVES' ceramic family. */
+export const CERAMIC_100N: PartSpec = { mpn: "K104K15X7RF53L2", footprint: "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm" }
+
+/**
+ * A Yageo MFR-25FBF52 1/4 W 1 % metal-film resistor (CR-SEED-PASSIVES), by its RKM value code (`100K`, `2K2`).
+ * Each code a block uses is confirmed with `bun run parts lookup MFR-25FBF52-<code> --supplier mouser`
+ * (docs/parts/sourcing-notes.md, 2026-09-30) and recorded in that block's ruling.
+ */
+export function metalFilmResistor(code: string): PartSpec {
+  if (!/^[0-9]+[RKM][0-9]*$/.test(code)) {
+    throw new Error(
+      `metalFilmResistor: "${code}" is not an RKM value code such as 100K or 2K2 (docs/parts/sourcing-notes.md, 2026-09-30); ` +
+        "fix the code at the call site. Not defaulted, because a misspelt code is a part number that does not exist.",
+    )
+  }
+  return { mpn: `MFR-25FBF52-${code}`, footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
+}
+
 /** C_DC, 22 uF aluminium (parts/electrolytic-22uf-35v-radial-5x11mm.json, 5 x 11 mm, 2.0 mm leads). */
 export const DC_BLOCK_CAPACITOR: PartSpec = { mpn: "UPJ1V220MDD", footprint: "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm" }
 
@@ -141,6 +173,11 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   SPARE_HEADER: { part: SPARE_HEADER, kind: "connector", replaces: "none (new: the spare-pin header)", ruling: "CR-SEED-HEADERS" },
   REGULATOR_3V3: { part: REGULATOR_3V3, kind: "ic", replaces: "TPS62933FDRLR (U_PRAIL, 3V3_P)", ruling: "CR-SEED-SUPPLIES" },
   DC_BLOCK_CAPACITOR: { part: DC_BLOCK_CAPACITOR, kind: "capacitor", replaces: "EEE-FT1E220AR (C_DC)", ruling: "CR-SEED-DC-BLOCK" },
+  REGULATOR_VA: { part: REGULATOR_VA, kind: "ic", replaces: "none: the full design runs its op-amps from VIN_A unregulated (analog.md:142); this is CR-SEED-SUPPLIES' clamp", ruling: "CR-SEED-VA-PROTO" },
+  VA_OUTPUT_CAPACITOR: { part: VA_OUTPUT_CAPACITOR, kind: "capacitor", replaces: "none (the LM2940's COUT)", ruling: "CR-SEED-VA-PROTO" },
+  BULK_10U: { part: BULK_10U, kind: "capacitor", replaces: "CL31B106KBHNNNE (10 uF 50 V X7R: the VMID node and op-amp bulk, analog.md:148, parts.md:57)", ruling: "CR-SEED-SUPPLY-PASSIVES" },
+  JUMPER_0R: { part: JUMPER_0R, kind: "resistor", replaces: "none (new: the 3.3 V branch links)", ruling: "CR-SEED-3V3-RAILS" },
+  CERAMIC_100N: { part: CERAMIC_100N, kind: "capacitor", replaces: "CL21B104KBCNNNC (100 nF 0805 decoupling, parts.md:82)", ruling: "CR-SEED-SUPPLY-PASSIVES" },
   LED_KEPT: { part: LED_KEPT, kind: "diode", replaces: "WP7113ID, kept", ruling: "CR-SEED-KEPT" },
   AUDIO_JACK_KEPT: { part: AUDIO_JACK_KEPT, kind: "switch", replaces: "NMJ6HCD2, kept", ruling: "CR-SEED-KEPT" },
   BUTTON_KEPT: { part: BUTTON_KEPT, kind: "switch", replaces: "TC-6610-17-100G, kept", ruling: "CR-SEED-KEPT" },

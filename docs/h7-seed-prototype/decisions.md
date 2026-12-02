@@ -254,7 +254,8 @@ Controller ruling (the owner may override). Chosen here for Task 5.
   (`power.md:68`) is not carried by the op-amp alone. **Task 5 must keep VA_PROTO under 16 V in
   every input condition it rules, with a through-hole clamp or regulator cited from its data
   sheet**, and choose that part. VMID_PROTO is buffered by one TLC2272 unit; Task 5 rules the
-  filtering and the divider.
+  filtering and the divider. **Discharged by CR-SEED-VA-PROTO** (Task 5): an LM2940CT-12 holds
+  VA_PROTO at or under 12.6 V; the branches and budget are CR-SEED-3V3-RAILS.
 - **The board codec's own 5V_A** is not this part: it is the full design's TPS7A4901 LDO, surface-mount
   and unfitted, whose footprint is `CODEC_PATH_PACKAGES.ldoDgn8` (CR-SEED-CODEC-FOOTPRINTS).
 - **Footprint:** `Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT` (3 through-hole pads).
@@ -461,6 +462,153 @@ in Task 4 for want of a footprint.
   - Not on the drawing, so chosen and said: a 0.5 mm copper ring around each slot (pads
     1.8 × 4.0), pad 1 rectangular, origin on pad 1, courtyard 0.5 mm outside the body and pads.
 - **Orderable:** Mouser 490-PJ-057AH, 4,632 in stock, 1.10 USD (Task 4, 2026-12-01).
+
+## Supplies (plan Task 5)
+
+The block is `powerBlock()` in `circuits/h7-seed-prototype/blocks/power.ts`. Every figure below is
+carried, with its source, in `circuits/h7-seed-prototype/supplies.ts`, and
+`tests/circuits/h7-seed-prototype-power.test.ts` recomputes it on every run; the figures quoted here are
+that test's inputs and results on the day this was written, and the test is the authority if they drift.
+Data sheets were fetched and read on 2026-12-01.
+
+### CR-SEED-POWER-ENTRY
+
+Controller ruling (the owner may override).
+
+- **J_DC** (PJ-057AH, CR-SEED-DC-JACK): pad 1, the centre pin, on GND; pad 2, the sleeve, on the
+  jack's +V net `VIN_JACK` ("centre pin GND, sleeve +V", `docs/h7-platform/schematic-checklist.md:117`,
+  PWR-01; `layout-carry-forward.md:73`); pad 3, the switched contact, unconnected.
+- **Two series 1N5819RLG Schottkys** (CR-SEED-REVERSE-DIODE) from `VIN_JACK`: `d_mod` to **VIN_MOD**,
+  the Seed's VIN (contract pin 39, S-1), and `d_9v` to **VIN_9V**, which feeds every other supply (and
+  Task 6's 5V_A source). One diode per branch, as the full design has D_AIN and D_MIN
+  (`docs/h7-platform/power.md:26`), because the plan's ports keep VIN_MOD and VIN_9V apart and
+  `architecture.md:291` (rule 6) forbids back-feeding VIN_MOD from the analog side's capacitors: with
+  one diode both would be one net.
+- **Reverse polarity:** each diode blocks up to its 40 V VRRM (onsemi 1N5817/D Rev. 11 p. 2).
+- **Not budgeted: d_mod.** The Seed's VIN current is not bounded by published data
+  (`power.md:74`, open item SEED-VIN-SWITCH-ON); the bring-up measurement settles it against the
+  1N5819's 1.0 A.
+- **d_9v's current** at a 9 V adapter is 136 mA (R-78E input at its lowest listed efficiency, 75 %,
+  plus the VA_PROTO branch and the LM2940's 15 mA quiescent maximum); × 1.5 is inside 1.0 A. Its drop is
+  the 0.1 A and 1.0 A vF rows log-interpolated (`power.md:252`'s method), 0.375 V at 25 °C maxima; no
+  cold allowance is added. Task 6's codec supply, when fitted, adds to this branch and is Task 6's to
+  budget.
+
+### CR-SEED-3V3-RAILS
+
+Controller ruling (the owner may override). Settles what CR-SEED-SUPPLIES left to Task 5.
+
+- **One R-78E3.3-0.5 rail, four branches.** The module's output is the private net `3V3_PROTO`;
+  V_COIL, V_LED, V_MIDI and 3V3_PU (controller ruling C: the six button pull-ups) each reach it through
+  one 0 Ω link, Yageo **ZOR-25-R-52-0R** (Yageo ZOR data sheet V.2, 1 Apr 2024, p. 3: ZOR-25 6.3 × 2.3
+  mm, ≤ 10 mΩ, 10 A; Mouser 603-ZOR-25-R-520R, 36,907 in stock, 0.12 USD), on the 0207 resistor
+  footprint. The full design puts these loads on one rail, 3V3_P, and its values are sized for that; the
+  links keep the four port names apart without filtering anything, and let bring-up measure each branch
+  by lifting its link. None of it is Seed pin 38 (contract S-2).
+- **Capacitors:** 100 nF radial MLCC across the output, the condition RECOM states its ripple at (REV.
+  9/2025 p. I-1 note 4), and 10 µF aluminium in the place of p. I-4's optional 10 µF C2. 10.1 µF of the
+  module's 220 µF maximum capacitive load (p. I-1) is used here; Tasks 8 and 9 own the rest.
+- **Budget at 3.399 V** (3.3 V + the ±3.0 % typical accuracy, p. I-2, the only accuracy figure RECOM
+  publishes): relay coils 2 × 3.399 V / (91 Ω × 0.9 × 0.755) = 109.9 mA (Omron K106-E1-11 PDF p. 3, and
+  `power.md:441`'s −10 % and cold factors); LEDs 40 mA (`power.md:442`'s 20 mA cap each); MIDI OUT loop
+  8.46 mA (`power.md:443`); Q_MIDI gate pull-up 22.18 mA (`power.md:444`); six 10 kΩ pull-ups 2.06 mA.
+  **Normal 182.6 mA, × 1.5 = 274 mA, against 0.5 A.** Faulted (MIDI pin 4 shorted, 112.1 mA,
+  `power.md:446`) 286.3 mA. The LED, MIDI and gate figures are the full design's, held here as
+  allocations: Task 9's resistors must keep within them.
+- **No dummy load for the 2 % minimum load (10 mA).** With the coils, LEDs and MIDI loop off and no
+  button held, the rail draws nothing. RECOM p. I-1 note 3: below 2 % *"the ripple of the product may
+  exceed the specification, but doesn't affect the reliability of the product"*. Every load on this rail
+  is switched or digital (relay coils, LEDs, a MIDI current loop, GPIO pull-ups); none is an analog
+  reference or supply, which are all on VA_PROTO. How far the ripple exceeds 50 mVp-p below 2 % RECOM
+  does not say; a resistor burning 10 mA continuously to avoid an unquantified, reliability-neutral
+  effect on loads that do not need low ripple is not fitted. If bring-up finds the ripple matters, the
+  remedy is that resistor. The test asserts no resistor joins a 3.3 V branch to GND.
+
+### CR-SEED-VA-PROTO
+
+Controller ruling (the owner may override). Discharges CR-SEED-SUPPLIES' and CR-SEED-OPAMP's obligation
+to keep VA_PROTO under the TLC2272's 16 V.
+
+- **Part:** Texas Instruments **LM2940CT-12/NOPB**, 1 A low-dropout regulator, TO-220, on VIN_9V.
+  **Data sheet:** TI SNVS769J (March 2000, revised December 2014), https://www.ti.com/lit/ds/symlink/lm2940-n.pdf:
+  p. 3 TO-220 (NDE) pins 1 IN, 2 GND, 3 OUT, tab GND; p. 4 section 6.3 input 6-26 V; p. 7 section 6.7
+  12 V output **11.40-12.6 V** for 5 mA ≤ IOUT ≤ 1 A over temperature, dropout ≤ 200 mV at 100 mA,
+  LM2940C quiescent ≤ 15 mA; p. 14 section 7.4.1, the output tracks the input below VOUT + 1 V;
+  p. 15 section 8.1, COUT ≥ 22 µF with ESR 100 mΩ to 1 Ω. Footprint
+  `Package_TO_SOT_THT:TO-220-3_Vertical` (3 through-hole pads). **Orderable:** Digi-Key
+  LM2940CT-12/NOPB-ND, 1,933 in stock, 2.12 USD; Mouser 926-LM2940CT-12/NOPB showed 0 in stock.
+- **The bound:** below regulation VA_PROTO is VIN_9V less the dropout, under 12 V; in regulation it is
+  at most 12.6 V. So **for any input up to the LM2940's 26 V, VA_PROTO ≤ 12.6 V, 3.4 V under the
+  TLC2272's 16 V** (SLOS190H p. 5). The 1N5819 (40 V) and R-78E (28 V) take the same 26 V. Above 26 V
+  the board is not protected; the Seed's own limit is 17 V (S-1) in any case.
+- **A clamp rather than a supply, in practice.** On S-1's 9-12 V adapters the LM2940 never regulates:
+  VIN_9V is below 12 V, so it passes the input through less its dropout (p. 14). It costs ≤ 0.2 V of
+  headroom and exists only for the overvoltage case. A plain Zener or TVS clamp was not taken: at an
+  18 V adapter it would have to dissipate the difference continuously.
+- **Why 12 V:** the highest fixed LM2940 whose maximum (12.6 V) leaves clear margin under 16 V; the
+  15 V part's 15.75 V maximum would leave 0.25 V.
+- **r_va_load 2.2 kΩ** (MFR-25FBF52-2K2, Mouser 603-MFR-25FBF52-2K2, 15,667 in stock). Not habit: the
+  12.6 V maximum is stated only for IOUT ≥ 5 mA, and SLOS190H publishes no minimum supply current for
+  the op-amps, so the resistor alone holds the condition: 11.40 V / (2.2 kΩ × 1.01) = 5.13 mA. It
+  dissipates at most 73 mW of its 250 mW.
+- **c_va_out:** Nichicon **UPJ1V101MPD**, 100 µF 35 V, 8 × 11.5 mm. Nichicon CAT.8100M (UPJ), PDF
+  p. 6: impedance ≤ 0.26 Ω at 20 °C and ≤ 0.65 Ω at −10 °C, 100 kHz, so its ESR is under p. 15's 1 Ω
+  ceiling. **The 100 mΩ floor is not bounded by the catalog**, which gives no minimum; bring-up checks
+  VA_PROTO for oscillation. Footprint `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` (Mouser lists 3.5 mm
+  lead spacing). Orderable: Mouser 647-UPJ1V101MPD, 1,607 in stock, 0.43 USD.
+- **Budget** at 12.6 V: four TLC2272 packages × 3 mA (SLOS190H p. 8, IDD maximum per package, full
+  range) = 12 mA; six signal channels × 1 mA = 6 mA; the VMID divider 0.06 mA; r_va_load 5.79 mA.
+  **23.8 mA, × 1.5 = 35.8 mA, against 1 A.** The four packages (u_vmid and one dual each for the common
+  input stage, the Seed input level stages and the Seed output level stages) and the 1 mA per channel
+  are allocations Tasks 7 and 8 hold.
+- **VMID_PROTO:** VA_PROTO / 2 from 2 × 100 kΩ (`schematic-checklist.md:130`, PWR-09), 10 µF at the node
+  (`analog.md:148`), buffered by u_vmid unit A through 10.0 kΩ (PWR-10; `analog.md:149`), V+ decoupled
+  by 100 nF + 10 µF (PWR-11). The full design's divider is 0.1 % for its codec-bias matching (δ,
+  `analog.md` §3); VMID_PROTO biases AC-coupled stages, so 1 % (CR-SEED-PASSIVES), whose spread the
+  headroom figure below includes. Unit B follows the same node and drives nothing: the prototype has
+  one VMID_PROTO, where the full design has VMID_L and VMID_R.
+
+**The headroom, and what a 9 V adapter cannot give.** Taken on SLOS190H's guaranteed rows (p. 8
+section 6.6, the same rail drops as the 5 V table): the output reaches VDD+ − 0.75 V at −1 mA and
+VDD− + 0.15 V at 500 µA; the input stays below VDD+ − 1.5 V (p. 5). VMID_PROTO is VA/2 with the 1 %
+divider's spread and the TLC2272A's 1.5 mV offset. The op-amp that produces the jack's output level
+must swing **7.677 Vp-p** (`analog.md:94`, :203: 7.59 Vp-p into 10 kΩ, §7.2, after the 100 Ω series
+resistor), carrying about 0.42 mA into the load, which is why the −1 mA row applies.
+
+| Adapter | VA_PROTO minimum | Output op-amp, guaranteed | Needs |
+|---|---|---|---|
+| 9 V | 8.43 V | **6.84 Vp-p** | 7.677 Vp-p |
+| 9 V − 5 % | 7.97 V | **6.39 Vp-p** | 7.677 Vp-p |
+| 12 V − 5 % | 10.84 V | 9.23 Vp-p | 7.677 Vp-p |
+
+**A 9 V adapter cannot give the output stage its full level on the data sheet's guaranteed rows**:
+6.84 Vp-p is 0.98 dB short of 7.677 Vp-p. Output full scale needs VA_PROTO ≥ 9.27 V, which is an
+adapter of at least 9.84 V. The input side passes at 9 V **only if Task 7 keeps the full design's
+0.40000 divider before the follower** (`analog.md:170`), so the follower sees 3.05 Vp-p; a follower
+taking the jack's 7.63 Vp-p directly would need VA_PROTO ≥ 10.74 V (an adapter ≥ 11.30 V), because the
+TLC2272's input stops 1.5 V below its supply. **A 12 V adapter (S-1's top) gives every stage its full
+level.** The spec says *"9 V power"* and S-1 allows 9-12 V; which adapter the prototype is built and
+measured with is the owner's to choose, and a 9 V bench will clip the output about 1 dB below full
+scale unless the fitted parts beat their guaranteed rows. The test asserts both the 12 V pass and the
+9 V shortfall, so a change to either figure is seen.
+
+### CR-SEED-SUPPLY-PASSIVES
+
+Controller ruling (the owner may override). The supplies' capacitors.
+
+- **10 µF bulk:** Panasonic **ECA-1VM100**, 10 µF 35 V radial aluminium, the catalog's
+  `parts/electrolytic-10uf-35v-radial-5x11mm.json` (Panasonic M-A data sheet, 5.0 × 11.0 mm, 2.0 mm
+  leads), footprint `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm`. It replaces the full design's
+  CL31B106KBHNNNE 10 µF 50 V X7R (`parts.md:57`, `analog.md:148`) at the VMID node and the op-amp
+  bulk, and serves as c_vin (the LM2940's input capacitor, SNVS769J p. 15 Fig. 26, which the adapter
+  cable makes necessary) and c_3v3_bulk. 35 V covers the 26 V the supplies are ruled for. Orderable:
+  Mouser 667-ECA-1VM100, 2,345 in stock, 0.30 USD.
+- **100 nF:** Vishay **K104K15X7RF53L2**, the catalog's `parts/ceramic-100nf-50v-x7r-radial-2.5mm.json`
+  (CR-SEED-PASSIVES' family), in the place of the full design's CL21B104KBCNNNC 0805
+  (`parts.md:82`).
+- **Resistors** (CR-SEED-PASSIVES): MFR-25FBF52-100K (Mouser 603-MFR-25FBF52-100K, 27,452 in stock),
+  -10K (603-MFR-25FBF52-10K, 69,403) and -2K2 (603-MFR-25FBF52-2K2, 15,667), each read with
+  `bun run parts lookup` on 2026-12-01.
 
 ## Choices left open
 
