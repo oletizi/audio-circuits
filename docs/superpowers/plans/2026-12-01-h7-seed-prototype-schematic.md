@@ -408,6 +408,12 @@ Also ruled during Task 4: the through-hole oscillator found (CTS MXO45HSLV-3C-12
 - [ ] **Step 4:** Run the tests, then `bun test`, `bun run typecheck` and `verify.sh`. Expected: PASS, and 17 `PASS`.
 - [ ] **Step 5:** Commit: "h7 Seed prototype: the board, its manifest, and its drawing pages".
 
+### Task 10b: KiCad symbols for every part
+
+Inserted during execution, by controller ruling (the owner may override). Task 10 found that `drawingPages()` refuses: 190 of 299 parts carry no KiCad symbol, the dual op-amps need `symbolPins`, the MIDI jacks' pins are unnumbered, and the HC125 is one unit in the model against a multi-unit stock symbol. No task assigned symbols. Task 10b gives every part a symbol verified on disk, with pin maps read from data sheets, and leaves connectivity unchanged, which a netlist comparison asserts.
+
+Also ruled during Task 10: in the board-codec build, the SAI isolation buffer's module side sits on Seed pin 38, as the contract designs it (`module-interface.json`, U_ISO_M on 3V3_D). "Nothing on pin 38" holds for the Seed default.
+
 ### Task 11: Draw the pages, one owner verdict per page
 
 **Files:**
