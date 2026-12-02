@@ -23,7 +23,19 @@ import { loadContract, socketPadFor } from "./contract.ts"
 import type { ContractPin } from "./contract.ts"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
 
-export type BoardKind = "carrier" | "module" | "pedal"
+export type BoardKind = "carrier" | "module" | "pedal" | "prototype"
+
+/**
+ * On the prototype board the Seed's onboard codec audio is wired to named nets, so the four pins the
+ * contract reserves elsewhere (16-19) carry these instead of being nc (spec "The contract"). Every other
+ * pin is checked as on the pedal.
+ */
+export const PROTOTYPE_RESERVED_NETS: Readonly<Record<number, string>> = {
+  16: "SEED_AUDIO_IN_L",
+  17: "SEED_AUDIO_IN_R",
+  18: "SEED_AUDIO_OUT_L",
+  19: "SEED_AUDIO_OUT_R",
+}
 
 export interface InterfaceReport {
   readonly mismatches: readonly string[]
@@ -96,6 +108,19 @@ function checkPin(
   }
   if (cp.category !== "reservedCompatibility") {
     out.push(`${where}: contract gives category "${cp.category}" no signal, so the check cannot say what it should carry`)
+    return
+  }
+  if (board === "prototype") {
+    const wanted = PROTOTYPE_RESERVED_NETS[cp.pin]
+    if (wanted === undefined) {
+      throw new Error(
+        `reserved contract pin ${cp.pin} has no entry in PROTOTYPE_RESERVED_NETS; add its Seed-audio net in ` +
+          "interface-check.ts, since the prototype check cannot say what it should carry and does not default it",
+      )
+    }
+    if (found.kind !== "net" || found.net !== wanted) {
+      out.push(`${where}: reserved pin on the prototype must be net "${wanted}", found ${describe(found)}`)
+    }
     return
   }
   const unconnected = found.kind === "nc"

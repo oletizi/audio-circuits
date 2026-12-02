@@ -2,7 +2,7 @@ import { test, expect } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { loadContract, parseContract, socketPadFor } from "../../circuits/h7-platform/contract.ts"
-import { checkInterface } from "../../circuits/h7-platform/interface-check.ts"
+import { checkInterface, PROTOTYPE_RESERVED_NETS } from "../../circuits/h7-platform/interface-check.ts"
 import type { BoardKind } from "../../circuits/h7-platform/interface-check.ts"
 import { NC, net } from "../../lib/model/index.ts"
 import type { Component, Connection, Network } from "../../lib/model/index.ts"
@@ -21,6 +21,7 @@ function fixture(board: BoardKind, overrides: Overrides = {}, extra: readonly Co
     let connection: Connection
     if (override !== undefined) connection = override
     else if (cp.signal !== null) connection = net(cp.signal)
+    else if (board === "prototype") connection = net(PROTOTYPE_RESERVED_NETS[cp.pin] ?? `UNEXPECTED_${cp.pin}`)
     else if (board === "carrier") {
       connection = net(`RESERVED_${cp.pin}`)
       breakouts[`r${cp.pin}`] = connection
@@ -152,4 +153,44 @@ test("a pin without moduleMcuPin refuses", () => {
   expect(() => parseContract(missing)).toThrow(/pin 3.*moduleMcuPin/)
   expect(() => parseContract(withPin3((p) => ({ ...p, moduleMcuPin: 7 })))).toThrow(/pin 3.*moduleMcuPin/)
   expect(() => parseContract(withPin3((p) => ({ ...p, moduleMcuPin: "" })))).toThrow(/pin 3.*moduleMcuPin/)
+})
+
+test("a prototype with pins 16-19 on the named Seed-audio nets passes", () => {
+  expect(PROTOTYPE_RESERVED_NETS).toEqual({
+    16: "SEED_AUDIO_IN_L", 17: "SEED_AUDIO_IN_R", 18: "SEED_AUDIO_OUT_L", 19: "SEED_AUDIO_OUT_R",
+  })
+  expect(checkInterface(fixture("prototype"), "prototype", SOCKETS).mismatches).toEqual([])
+})
+
+test("a prototype reserved pin on another net is reported, naming the expected net", () => {
+  const { mismatches } = checkInterface(fixture("prototype", { 16: net("AUDIO_L") }), "prototype", SOCKETS)
+  expect(mismatches).toHaveLength(1)
+  expect(mismatches[0]).toContain("pin 16")
+  expect(mismatches[0]).toContain("SEED_AUDIO_IN_L")
+  expect(mismatches[0]).toContain('"AUDIO_L"')
+})
+
+test("a prototype reserved pin left nc is reported", () => {
+  const { mismatches } = checkInterface(fixture("prototype", { 19: NC }), "prototype", SOCKETS)
+  expect(mismatches).toHaveLength(1)
+  expect(mismatches[0]).toContain("SEED_AUDIO_OUT_R")
+})
+
+test("a prototype's signal pins are checked as on the pedal", () => {
+  const { mismatches } = checkInterface(fixture("prototype", { 8: net("RELAY") }), "prototype", SOCKETS)
+  expect(mismatches).toHaveLength(1)
+  expect(mismatches[0]).toContain("RELAY_EN")
+})
+
+test("socketPads: prototype puts pins 16-19 on the Seed-audio nets; module and pedal keep them nc", async () => {
+  const { socketPads } = await import("../../circuits/h7-platform/socket-pads.ts")
+  const proto = socketPads("prototype")
+  expect(proto.J_MOD_A["16"]).toEqual(net("SEED_AUDIO_IN_L"))
+  expect(proto.J_MOD_A["19"]).toEqual(net("SEED_AUDIO_OUT_R"))
+  expect(proto.nets).toContain("SEED_AUDIO_IN_R")
+  for (const board of ["module", "pedal"] as const) {
+    const pads = socketPads(board)
+    expect(pads.J_MOD_A["16"]).toEqual(NC)
+    expect(pads.nets).not.toContain("SEED_AUDIO_IN_L")
+  }
 })
