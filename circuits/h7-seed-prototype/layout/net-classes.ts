@@ -1,7 +1,7 @@
 /**
  * The h7 Seed prototype's nets in the `Power` net class, which the fab standard routes at 0.5 mm against
  * `Default`'s 0.3 mm (`tools/pcb/fab-standard.ts`). Each board's `.kicad_pro` names, as `netclass_patterns`,
- * exactly those of these nets the board carries; tests/circuits/h7-seed-prototype-boards.test.ts holds the
+ * exactly those of these nets the board carries; tests/circuits/h7-seed-prototype-board.test.ts holds the
  * patterns equal to this list and measures the assignment through `pcbnew`.
  *
  * THE RULE is CR-SEED-POWER-NETCLASS in docs/h7-seed-prototype/decisions.md (controller ruling R12, the

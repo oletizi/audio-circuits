@@ -1,11 +1,12 @@
 /**
- * Which board each part of `h7SeedPrototype()` is on (plan 2, Task 5): the main board and the two hung
- * footswitch boards, keyed by designator. Every model part is on exactly one board
- * (tests/circuits/h7-seed-prototype-boards.test.ts).
+ * Which parts of `h7SeedPrototype()` the board holds, and which of them hang on the footswitch boards (plan 2,
+ * Task 6d). The board is ONE KiCad board, beside the schematic, holding all 299 parts: the main board and the two hung
+ * footswitch boards are a snap-off panel (`./panel.ts`, CR-SEED-PANEL), so its model partition is the whole model
+ * (`BOARD_PARTITION.panel`), and `boardAgainstModel` checks it as one.
  *
- * A HUNG BOARD holds its footswitch and the header it hangs from, and nothing else: SW7 (`panel_sw_fsw1`,
- * the Omron B3F-1000) with J13 (`panel_j_fsw1_hung`), and SW8 with J15 likewise. Their mates on the main
- * board, J12 and J14, stay on the main board with the rest of the panel block. The ids are checked against
+ * A HUNG BOARD holds its footswitch and the solder-wire pads its lead lands on, and nothing else: SW7
+ * (`panel_sw_fsw1`, the Omron B3F-1000) with J13 (`panel_j_fsw1_hung`), and SW8 with J15 likewise. Their mates on the
+ * main board, J12 and J14, stay on the main board with the rest of the panel block. The ids are checked against
  * DESIGNATORS here, so a renumbering refuses rather than moving a different part onto a hung board.
  *
  * EVERYTHING ELSE IS ON THE MAIN BOARD, not-fitted parts and every alternative's options included, with
@@ -14,8 +15,6 @@
  */
 import { DESIGNATORS } from "../designators.ts"
 import { compareRefs } from "../../../tools/pcb/model-board.ts"
-
-export type BoardName = "main" | "fsw1" | "fsw2"
 
 /** Model id -> designator, for each hung board's two parts. */
 export const HUNG_BOARD_PARTS: Readonly<Record<"fsw1" | "fsw2", Readonly<Record<string, string>>>> = {
@@ -36,12 +35,10 @@ function hungRefs(board: "fsw1" | "fsw2"): readonly string[] {
   }).sort(compareRefs)
 }
 
-const FSW1 = hungRefs("fsw1")
-const FSW2 = hungRefs("fsw2")
-const HUNG = new Set([...FSW1, ...FSW2])
+/** The designators on each hung board, checked against DESIGNATORS. */
+export const HUNG_BOARD_REFS: Readonly<Record<"fsw1" | "fsw2", readonly string[]>> = { fsw1: hungRefs("fsw1"), fsw2: hungRefs("fsw2") }
 
-export const BOARD_PARTITION: Readonly<Record<BoardName, readonly string[]>> = {
-  main: Object.values(DESIGNATORS).filter((ref) => !HUNG.has(ref)).sort(compareRefs),
-  fsw1: FSW1,
-  fsw2: FSW2,
+/** The one board's model partition: every designator, in reading order. */
+export const BOARD_PARTITION: Readonly<Record<"panel", readonly string[]>> = {
+  panel: Object.values(DESIGNATORS).sort(compareRefs),
 }

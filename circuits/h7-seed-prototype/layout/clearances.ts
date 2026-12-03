@@ -77,7 +77,10 @@ const standoffHole = (name: string, c: Point): BoardKeepout => {
   }
 }
 
-/** A round non-plated hole through a board: cut on Edge.Cuts (`tools/pcb/place-keepouts.ts` says why not a footprint). */
+/**
+ * A round non-plated hole through a board. The board writes the footswitch-axis holes as routed Edge.Cuts circles and
+ * the standoff holes as drilled NPTH footprints (`./board-geometry.ts`, CR-SEED-BOARD-HOLES as amended in Task 6d).
+ */
 export interface BoardHole {
   readonly name: string
   readonly x: number

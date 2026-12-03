@@ -1,11 +1,14 @@
 /**
- * THE h7 SEED PROTOTYPE'S BOARDS WITH THEIR FIXED GEOMETRY WRITTEN (plan 2, Task 6, as amended: the owner places the
- * Seed). These read the COMMITTED boards, written by `make -C circuits/h7-seed-prototype/pcb/<board> pcb-geometry`
- * from `circuits/h7-seed-prototype/layout/board-geometry.ts`:
- * - the outline is the declared polygon and the board's only outline: no footprint carries Edge.Cuts of its own, and
- *   KiCad's DRC finds no malformed outline;
- * - every anchor is at its pose, locked; every keep-out is a rule area, and nothing else is;
- * - the main board is handed off: every other footprint parked off the board, unlocked, J1 and J2 first, as a pair;
+ * THE h7 SEED PROTOTYPE BOARD'S FIXED GEOMETRY (plan 2, Task 6 as amended, and Task 6d: one snap-off panel). These
+ * read the COMMITTED board, written by `make -C drafted/h7-seed-prototype/h7-seed-prototype pcb-geometry` from
+ * `circuits/h7-seed-prototype/layout/board-geometry.ts`:
+ * - the outline is the declared panel ring, the slots between the tabs and the footswitch-axis holes are the only
+ *   other cuts, no footprint carries Edge.Cuts of its own, and KiCad's DRC finds no malformed outline;
+ * - every anchor is at its pose, locked - a hung board's at its box pose moved by the stated transform;
+ * - the standoff holes are drilled NPTH footprints and the tabs carry their mouse bites, all board-only and locked;
+ * - every keep-out is a rule area, and nothing else is; round a standoff hole the rule area allows the hole itself,
+ *   and the hole's washer courtyard keeps top-side parts out instead (negative controls below);
+ * - the board is handed off: every other footprint parked beside the main board, unlocked, J1 and J2 first, as a pair;
  * - the step is idempotent, and a changed anchor moves only that part.
  */
 import { describe, expect, test } from "bun:test"
@@ -13,29 +16,31 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { spawnSync } from "node:child_process"
-import { child, parseSexpr } from "../../lib/kicad/sexpr.ts"
+import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { defaultKicadCli } from "../../lib/kicad/install.ts"
 import { BOARD_GEOMETRY_SOURCE } from "../../circuits/h7-seed-prototype/layout/board-geometry.ts"
-import { BOARD_HOLES, BOARD_KEEPOUTS, FIXED_VOLUMES, seedVolumes } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { BOARD_HOLES, FIXED_VOLUMES, seedVolumes } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { HUNG_BOARD_ANCHORS } from "../../circuits/h7-seed-prototype/layout/footswitch.ts"
-import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
-import { placeLocal } from "../../circuits/h7-seed-prototype/layout/pose.ts"
+import { MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+import { HUNG_BOARDS, PANEL_OUTLINE, PANEL_SLOTS, toBox } from "../../circuits/h7-seed-prototype/layout/panel.ts"
 import { socketPoses } from "../../circuits/h7-seed-prototype/layout/seed.ts"
 import { boardPath, loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
 import { placedCourtyards } from "../../tools/pcb/board-outline.ts"
 import { edgeCutsShapes, footprintEdgeCuts, openRing, sameRing } from "../../tools/pcb/edge-cuts.ts"
-import { anchorMismatches, writtenPoses } from "../../tools/pcb/place-anchors.ts"
+import { anchorMismatches, placeAnchors, writtenPoses } from "../../tools/pcb/place-anchors.ts"
 import { RULE_AREA_PREFIX } from "../../tools/pcb/place-keepouts.ts"
 import { writeBoardGeometry } from "../../tools/pcb/pcb-geometry.ts"
 
-const PCB = path.resolve(import.meta.dir, "../../circuits/h7-seed-prototype/pcb")
-const BOARDS = { main: MAIN_OUTLINE, fsw1: FSW1_OUTLINE, fsw2: FSW2_OUTLINE } as const
-const boardOf = (name: keyof typeof BOARDS): string => boardPath(loadPcbBoardConfig(path.join(PCB, name)))
-const textOf = (name: keyof typeof BOARDS): string => fs.readFileSync(boardOf(name), "utf8")
+const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-prototype/h7-seed-prototype")
+const config = loadPcbBoardConfig(DIR)
+const BOARD = boardPath(config)
+const text = (): string => fs.readFileSync(BOARD, "utf8")
+const geometry = BOARD_GEOMETRY_SOURCE.panel
+const BOARD_ONLY = new Set(geometry.boardOnlyFootprints.map((f) => f.ref))
 
 /** Every rule area on a board: its name, layers, keep-out flags and polygon. */
-function ruleAreas(text: string) {
-  return parseSexpr(text).nodes.filter((n) => n.name === "zone" && child(n, "keepout") !== undefined).map((z) => {
+function ruleAreas(boardText: string) {
+  return parseSexpr(boardText).nodes.filter((n) => n.name === "zone" && child(n, "keepout") !== undefined).map((z) => {
     const keepout = child(z, "keepout")
     const flag = (k: string): string | undefined => (keepout === undefined ? undefined : child(keepout, k)?.atoms[0])
     const pts = child(child(z, "polygon") ?? z, "pts")?.nodes.filter((n) => n.name === "xy").map((n) => ({ x: Number(n.atoms[0]), y: Number(n.atoms[1]) })) ?? []
@@ -48,134 +53,157 @@ function ruleAreas(text: string) {
   })
 }
 
-for (const name of ["main", "fsw1", "fsw2"] as const) describe(`the ${name} board's fixed geometry`, () => {
-  const geometry = BOARD_GEOMETRY_SOURCE[name]
+/** Runs kicad-cli DRC on `board` (beside a copy of the project) and returns the violations' types and item texts. */
+function drcViolations(board: string): readonly { type: string; items: readonly string[] }[] {
+  const report = path.join(path.dirname(board), "drc.json")
+  const run = spawnSync(defaultKicadCli(), ["pcb", "drc", "--format", "json", "--severity-all", "-o", report, board], { encoding: "utf8" })
+  expect(run.status).toBe(0)
+  expect(`${run.stdout}${run.stderr}`).not.toMatch(/malformed/i)
+  const parsed: unknown = JSON.parse(fs.readFileSync(report, "utf8"))
+  const violations = typeof parsed === "object" && parsed !== null && "violations" in parsed && Array.isArray(parsed.violations) ? parsed.violations : undefined
+  if (violations === undefined) throw new Error("the DRC report carries no violations list")
+  return violations.map((v: unknown) => {
+    const r = typeof v === "object" && v !== null ? v : {}
+    const items = "items" in r && Array.isArray(r.items) ? r.items.map((i: unknown) => (typeof i === "object" && i !== null && "description" in i ? String(i.description) : "")) : []
+    return { type: "type" in r ? String(r.type) : "?", items }
+  })
+}
 
-  test("exactly one closed Edge.Cuts outline, equal to the declared polygon; the only other cuts are the declared holes", () => {
-    const text = textOf(name)
-    const shapes = edgeCutsShapes(text, name)
-    const polys = shapes.filter((s) => s.kind === "poly")
-    expect(polys.length).toBe(1)
-    const poly = polys[0]
-    if (poly === undefined || poly.kind !== "poly") throw new Error("no outline polygon")
-    expect(sameRing(poly.points, openRing(BOARDS[name], name), 1e-4)).toBe(true)
+/** A scratch copy of the board, beside the project files DRC reads, removed afterwards. */
+function onCopy<T>(body: (board: string) => T): T {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "h7-geometry-"))
+  try {
+    for (const f of fs.readdirSync(DIR)) if (/\.(kicad_pro|kicad_pcb)$|lib-table$/.test(f)) fs.copyFileSync(path.join(DIR, f), path.join(dir, f))
+    return body(path.join(dir, path.basename(BOARD)))
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+describe("the outline", () => {
+  test("one outer ring, the panel's; the tab slots and the axis holes are the only other cuts; no footprint draws an edge", () => {
+    const shapes = edgeCutsShapes(text(), BOARD)
+    const polys = shapes.flatMap((s) => (s.kind === "poly" ? [s.points] : []))
+    expect(polys.length).toBe(1 + PANEL_SLOTS.length)
+    expect(polys.filter((p) => sameRing(p, openRing(PANEL_OUTLINE, "panel"), 1e-4)).length).toBe(1)
+    for (const slot of PANEL_SLOTS) expect(polys.filter((p) => sameRing(p, openRing(slot.polygon, slot.name), 1e-4)).length).toBe(1)
     const circles = shapes.flatMap((s) => (s.kind === "circle" ? [{ x: s.center.x, y: s.center.y, d: Math.round(2 * s.radius * 1e4) / 1e4 }] : []))
-    expect(circles.sort((a, b) => a.x - b.x || a.y - b.y)).toEqual(geometry.holes.map((h) => ({ x: h.x, y: h.y, d: h.diameter })).sort((a, b) => a.x - b.x || a.y - b.y))
+    expect(circles.sort((a, b) => a.x - b.x)).toEqual(BOARD_HOLES.filter((h) => h.name.includes("axis")).map((h) => ({ x: h.x, y: h.y, d: h.diameter })).sort((a, b) => a.x - b.x))
     expect(shapes.filter((s) => s.kind !== "poly" && s.kind !== "circle")).toEqual([])
-    expect(footprintEdgeCuts(text)).toEqual([])
+    // The SJ1-3523N (J17, J18) draws Edge.Cuts of its own; the strip removes it from the board instances. Update PCB
+    // from Schematic with footprint replacement, or Update Footprints from Library, would bring it back: this fails then.
+    expect(footprintEdgeCuts(text())).toEqual([])
   })
+})
 
+describe("anchors and board-only footprints", () => {
   test("every anchor is at its pose, on its side, locked", () => {
-    expect(geometry.anchors.length).toBeGreaterThan(0)
-    expect(anchorMismatches(textOf(name), name, geometry.anchors)).toEqual([])
+    expect(geometry.anchors.length).toBe(27)
+    expect(anchorMismatches(text(), BOARD, geometry.anchors)).toEqual([])
   })
+  test("each hung board's switch, read back from the panel and mapped to the box, is at its box anchor", () => {
+    const poses = writtenPoses(text(), BOARD)
+    for (const b of HUNG_BOARDS) for (const a of HUNG_BOARD_ANCHORS[b]) {
+      const p = poses.find((q) => q.ref === a.ref)
+      if (p === undefined) throw new Error(`${a.ref} is not on the board`)
+      expect({ ...toBox(b, p), rotation: p.rotation, side: p.side }).toEqual({ x: a.x, y: a.y, rotation: a.rotation, side: a.side })
+    }
+  })
+  test("MH1-MH8 and MB1-MB4: their footprints, at their places, board-only and locked", () => {
+    const fps = children(parseSexpr(text()), "footprint")
+    for (const spec of geometry.boardOnlyFootprints) {
+      const fp = fps.find((f) => children(f, "property").some((p) => p.atoms[0] === "Reference" && p.atoms[1] === spec.ref))
+      if (fp === undefined) throw new Error(`${spec.ref} is not on the board`)
+      const at = child(fp, "at")
+      expect({ ref: spec.ref, fpid: fp.atoms[0], x: Number(at?.atoms[0]), y: Number(at?.atoms[1]), boardOnly: child(fp, "attr")?.atoms.includes("board_only"), locked: child(fp, "locked")?.atoms[0] })
+        .toEqual({ ref: spec.ref, fpid: spec.footprint, x: spec.x, y: spec.y, boardOnly: true, locked: "yes" })
+    }
+    expect([...BOARD_ONLY].sort()).toEqual(["MB1", "MB2", "MB3", "MB4", "MH1", "MH2", "MH3", "MH4", "MH5", "MH6", "MH7", "MH8"])
+  })
+})
 
-  test("only BOARD_KEEPOUTS become rule areas, each forbidding exactly what it names on its layers; no volume is one", () => {
-    const areas = ruleAreas(textOf(name))
-    expect(areas.map((a) => a.name).sort()).toEqual(geometry.keepouts.map((k) => `${RULE_AREA_PREFIX}${k.name}`).sort())
-    for (const k of geometry.keepouts) {
-      const area = areas.find((a) => a.name === `${RULE_AREA_PREFIX}${k.name}`)
-      expect(area?.layers).toEqual(["F.Cu", "B.Cu"])
-      expect(area?.flags).toEqual({ tracks: "not_allowed", vias: "not_allowed", pads: "not_allowed", copperpour: "not_allowed", footprints: "not_allowed" })
-      expect(sameRing(area?.pts ?? [], openRing(k.polygon, k.name), 1e-4)).toBe(true)
+describe("keep-outs", () => {
+  test("only the keep-outs become rule areas; round a standoff hole pads are allowed and footprints are kept out on the underside only", () => {
+    const areas = ruleAreas(text())
+    const standoff = (name: string) => name.includes("standoff hole")
+    const expected = geometry.keepouts.flatMap((k) => (standoff(k.name) ? [`${k.name} (copper)`, `${k.name} (footprints)`] : [k.name])).map((n) => `${RULE_AREA_PREFIX}${n}`)
+    expect(areas.map((a) => a.name).sort()).toEqual(expected.sort())
+    for (const a of areas) {
+      if (!standoff(a.name)) {
+        expect([a.layers, a.flags]).toEqual([["F.Cu", "B.Cu"], { tracks: "not_allowed", vias: "not_allowed", pads: "not_allowed", copperpour: "not_allowed", footprints: "not_allowed" }])
+      } else if (a.name.endsWith("(copper)")) {
+        expect([a.layers, a.flags]).toEqual([["F.Cu", "B.Cu"], { tracks: "not_allowed", vias: "not_allowed", pads: "allowed", copperpour: "not_allowed", footprints: "allowed" }])
+      } else {
+        expect([a.layers, a.flags]).toEqual([["B.Cu"], { tracks: "allowed", vias: "allowed", pads: "allowed", copperpour: "allowed", footprints: "not_allowed" }])
+      }
     }
     const volumeNames = [...FIXED_VOLUMES, ...seedVolumes({ x: 50, y: 30, rotation: 0, side: "bottom" })].map((v) => v.name)
     expect(areas.filter((a) => volumeNames.some((v) => a.name.includes(v)))).toEqual([])
   })
+  test("each standoff hole's washer courtyard (r 3.5) encloses its keep-out, so the courtyard keeps top-side parts out at least as far", () => {
+    for (const spec of geometry.boardOnlyFootprints.filter((f) => f.ref.startsWith("MH"))) {
+      const k = geometry.keepouts.find((q) => q.polygon.every((p) => Math.hypot(p.x - spec.x, p.y - spec.y) < 4))
+      if (k === undefined) throw new Error(`no keep-out round ${spec.ref}`)
+      expect(Math.max(...k.polygon.map((p) => Math.hypot(p.x - spec.x, p.y - spec.y)))).toBeLessThan(3.5)
+    }
+  })
+  test("negative controls: a part under a standoff hole is caught on either side", () => {
+    onCopy((board) => {
+      placeAnchors(board, [{ ref: "R1", x: 17.5, y: 78, rotation: 0, side: "bottom" }, { ref: "R2", x: 34.5, y: 78, rotation: 0, side: "top" }])
+      const v = drcViolations(board)
+      expect(v.some((x) => x.type === "items_not_allowed" && x.items.some((i) => i.includes("R1")))).toBe(true)
+      expect(v.some((x) => x.type === "courtyards_overlap" && x.items.some((i) => i.includes("R2")) && x.items.some((i) => i.includes("MH2")))).toBe(true)
+    })
+  }, 120000)
+})
 
-  test("every footprint that is not anchored is parked off the board, unlocked, and the parked bodies do not overlap", () => {
-    const text = textOf(name)
+describe("the hand-off", () => {
+  test("every other footprint is parked right of the panel, unlocked, without overlap; J1 and J2 first, as a valid pair", () => {
+    const t = text()
     const anchored = new Set(geometry.anchors.map((a) => a.ref))
-    const right = Math.max(...BOARDS[name].map((p) => p.x))
-    const parked = placedCourtyards(text, name).filter((c) => !anchored.has(c.ref))
+    const right = Math.max(...PANEL_OUTLINE.map((p) => p.x))
+    const parked = placedCourtyards(t, BOARD).filter((c) => !anchored.has(c.ref) && !BOARD_ONLY.has(c.ref))
+    expect(parked.length).toBe(299 - 27)
     for (const c of parked) expect({ ref: c.ref, off: c.box.x0 > right }).toEqual({ ref: c.ref, off: true })
-    for (const p of writtenPoses(text, name).filter((p) => !anchored.has(p.ref))) expect({ ref: p.ref, locked: p.locked }).toEqual({ ref: p.ref, locked: false })
+    for (const p of writtenPoses(t, BOARD).filter((q) => !anchored.has(q.ref) && !BOARD_ONLY.has(q.ref))) expect({ ref: p.ref, locked: p.locked }).toEqual({ ref: p.ref, locked: false })
     const overlaps: string[] = []
     parked.forEach((a, i) => parked.slice(i + 1).forEach((b) => {
       if (a.box.x0 < b.box.x1 && b.box.x0 < a.box.x1 && a.box.y0 < b.box.y1 && b.box.y0 < a.box.y1) overlaps.push(`${a.ref}/${b.ref}`)
     }))
     expect(overlaps).toEqual([])
-  })
-})
-
-describe("the main board's hand-off", () => {
-  test("J1 and J2 are at the front of the parked block, on the underside, as a valid pair", () => {
-    const text = textOf("main")
-    const poses = writtenPoses(text, "main")
+    const poses = writtenPoses(t, BOARD)
     const j1 = poses.find((p) => p.ref === "J1")
     const j2 = poses.find((p) => p.ref === "J2")
-    if (j1 === undefined || j2 === undefined) throw new Error("J1 or J2 is not on the main board")
-    expect([j1.side, j2.side, j1.locked, j2.locked]).toEqual(["bottom", "bottom", false, false])
-    if (j1.rotation !== 270) throw new Error(`J1 parked at ${j1.rotation}, not 270`)
-    const pair = socketPoses({ x: j1.x, y: j1.y, rotation: j1.rotation, side: j1.side })
+    if (j1 === undefined || j2 === undefined) throw new Error("J1 or J2 is not on the board")
+    expect([j1.side, j2.side, j1.locked, j2.locked, j1.rotation]).toEqual(["bottom", "bottom", false, false, 270])
+    const pair = socketPoses({ x: j1.x, y: j1.y, rotation: 270, side: j1.side })
     expect({ x: j2.x, y: j2.y, rotation: j2.rotation }).toEqual({ x: pair.J2.x, y: pair.J2.y, rotation: pair.J2.rotation })
-    // first in the block: no parked part starts above or left of the pair's row
-    const courts = placedCourtyards(text, "main")
-    const pairBox = courts.filter((c) => c.ref === "J1" || c.ref === "J2")
+    const pairBox = parked.filter((c) => c.ref === "J1" || c.ref === "J2")
     const top = Math.min(...pairBox.map((c) => c.box.y0))
     const left = Math.min(...pairBox.map((c) => c.box.x0))
-    const right = Math.max(...MAIN_OUTLINE.map((p) => p.x))
-    expect(courts.filter((c) => c.box.x0 > right && c.box.x0 < left - 1e-6 && c.box.y0 < top + 1e-6).map((c) => c.ref)).toEqual([])
+    expect(parked.filter((c) => c.box.x0 < left - 1e-6 && c.box.y0 < top + 1e-6).map((c) => c.ref)).toEqual([])
+    // Beside the main board: the block starts level with its top.
+    expect(Math.abs(top - Math.min(...MAIN_OUTLINE.map((p) => p.y)))).toBeLessThan(1)
   })
 
-  test("KiCad's DRC finds no malformed board outline", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "h7-geometry-drc-"))
-    try {
-      const report = path.join(dir, "drc.json")
-      const run = spawnSync(defaultKicadCli(), ["pcb", "drc", "--format", "json", "--severity-all", "-o", report, boardOf("main")], { encoding: "utf8" })
-      expect(run.status).toBe(0)
-      const parsed: unknown = JSON.parse(fs.readFileSync(report, "utf8"))
-      const violations = typeof parsed === "object" && parsed !== null && "violations" in parsed && Array.isArray(parsed.violations) ? parsed.violations : undefined
-      if (violations === undefined) throw new Error("the DRC report carries no violations list, so it says nothing about the outline")
-      const types = violations.map((v: unknown) => (typeof v === "object" && v !== null && "type" in v ? String(v.type) : "?"))
-      expect(types.length).toBeGreaterThan(0) // not vacuous: this unrouted board does have violations
-      expect(types.filter((t) => t === "invalid_outline")).toEqual([])
-      expect(`${run.stdout}${run.stderr}`).not.toMatch(/malformed/i)
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true })
-    }
+  test("KiCad's DRC finds no malformed outline and nothing in a keep-out", () => {
+    onCopy((board) => {
+      const v = drcViolations(board)
+      expect(v.length).toBeGreaterThan(0) // not vacuous: this unrouted board does have violations
+      expect(v.filter((x) => x.type === "invalid_outline" || x.type === "items_not_allowed")).toEqual([])
+    })
   }, 60000)
 
   test("writing the geometry again changes nothing; a changed anchor moves only that part", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "h7-geometry-rerun-"))
-    try {
-      const board = path.join(dir, "main.kicad_pcb")
-      const committed = textOf("main")
-      fs.writeFileSync(board, committed)
-      writeBoardGeometry(board, "h7-seed-prototype-main", BOARD_GEOMETRY_SOURCE.main)
+    onCopy((board) => {
+      const committed = text()
+      writeBoardGeometry(board, config.basename, geometry, config.projectLibraries)
       expect(fs.readFileSync(board, "utf8")).toBe(committed)
-      const geometry = BOARD_GEOMETRY_SOURCE.main
       const moved = { ...geometry, anchors: geometry.anchors.map((a) => (a.ref === "K1" ? { ...a, x: a.x + 0.01 } : a)) }
-      writeBoardGeometry(board, "h7-seed-prototype-main", moved)
+      writeBoardGeometry(board, config.basename, moved, config.projectLibraries)
       const after = writtenPoses(fs.readFileSync(board, "utf8"), board)
       const before = writtenPoses(committed, "committed")
-      const changed = after.filter((p) => JSON.stringify(p) !== JSON.stringify(before.find((q) => q.ref === p.ref))).map((p) => p.ref)
-      expect(changed).toEqual(["K1"])
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true })
-    }
-  }, 120000)
-})
-
-describe("the hung boards", () => {
-  test("each switch's body is centred on its footswitch axis, pads across the board, inside the outline", () => {
-    for (const [name, axis] of [["fsw1", { x: 25.5, y: 77 }], ["fsw2", { x: 87.16, y: 77 }]] as const) {
-      const sw = HUNG_BOARD_ANCHORS[name][0]
-      if (sw === undefined) throw new Error(`${name} has no switch anchor`)
-      const centre = placeLocal(sw, { x: 3.25, y: 2.25 })
-      expect([Math.abs(centre.x - axis.x) < 1e-9, Math.abs(centre.y - axis.y) < 1e-9]).toEqual([true, true])
-      const p1 = placeLocal(sw, { x: 0, y: 0 })
-      const p2 = placeLocal(sw, { x: 6.5, y: 0 })
-      expect(Math.abs(p1.x - p2.x)).toBeLessThan(1e-9) // the 6.5 pad span runs along y, across the board
-      expect(BOARD_HOLES.filter((h) => h.name.startsWith(`${name.toUpperCase()} standoff`)).length).toBe(2)
-      const outline = BOARDS[name]
-      for (const local of [{ x: 0, y: 0 }, { x: 6.5, y: 0 }, { x: 0, y: 4.5 }, { x: 6.5, y: 4.5 }]) {
-        const pad = placeLocal(sw, local)
-        const inside = pad.x - 0.85 > Math.min(...outline.map((q) => q.x)) && pad.x + 0.85 < Math.max(...outline.map((q) => q.x)) &&
-          pad.y - 0.85 > Math.min(...outline.map((q) => q.y)) && pad.y + 0.85 < Math.max(...outline.map((q) => q.y))
-        expect({ name, pad: local, inside }).toEqual({ name, pad: local, inside: true })
-      }
-    }
-    expect(BOARD_KEEPOUTS.length).toBe(6)
-  })
+      expect(after.filter((p) => JSON.stringify(p) !== JSON.stringify(before.find((q) => q.ref === p.ref))).map((p) => p.ref)).toEqual(["K1"])
+    })
+  }, 180000)
 })

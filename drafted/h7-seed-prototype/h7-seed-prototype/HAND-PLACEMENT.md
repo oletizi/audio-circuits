@@ -5,10 +5,22 @@ that meet the box are on the board and locked: the jacks, the knobs and buttons,
 LEDs, the relays, and the USB-C and MIDI jacks at the back. Every other part sits in
 a block to the right of the board, and nothing else has been placed.
 
+The board file is one panel. The main board is at the top. The two small footswitch
+boards sit in front of it, joined to it by short break-off tabs, each with its switch
+and its two screw holes already in place. The footswitch boards are not part of this
+step.
+
 ## What to open
 
-Open `h7-seed-prototype-main.kicad_pro` (in this folder) in KiCad, then open the PCB
-Editor. The board is `h7-seed-prototype-main.kicad_pcb`.
+Open `h7-seed-prototype.kicad_pro` (in this folder) in KiCad. It is the same project
+as the schematic pages, so the PCB Editor and the Schematic Editor are linked:
+selecting a part in one shows it in the other. Open the PCB Editor. The board is
+`h7-seed-prototype.kicad_pcb`.
+
+Please do not run "Update PCB from Schematic" or "Update Footprints from Library" in
+this step. The board is already up to date with the pages. Reloading a footprint from
+the library would put back board-outline lines on the two MIDI jacks (J17, J18) that
+were removed on purpose.
 
 ## Which two parts to move
 

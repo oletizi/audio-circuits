@@ -1,0 +1,11 @@
+{
+  "basename": "h7-seed-prototype",
+  "fabFloor": "route-fab-floor.txt",
+  "projectLibraries": {
+    "h7_seed_prototype": "../../../circuits/h7-seed-prototype/footprints.pretty"
+  },
+  "model": "../../../circuits/h7-seed-prototype/layout/model-boards.ts",
+  "modelBoard": "panel",
+  "geometry": "../../../circuits/h7-seed-prototype/layout/board-geometry.ts",
+  "geometryBoard": "panel"
+}

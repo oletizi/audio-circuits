@@ -213,7 +213,7 @@ export function seedPinPosition(j1: SocketPose, contractPin: number): Point {
 export function ownerSocketPose(): SocketPose {
   throw new Error(
     "layout/seed.ts: J1/J2's pose is the owner's and is not recorded yet. He places the Seed's sockets by hand on " +
-      "circuits/h7-seed-prototype/pcb/main (HAND-PLACEMENT.md there says how), and plan 2 Task 6b reads his placement " +
+      "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb (HAND-PLACEMENT.md beside it says how), and plan 2 Task 6b reads his placement " +
       "back from that board and records it in ownerSocketPose(). Nothing stands in for it before Task 6b: not layout " +
       "B's pose, and not any other.",
   )
