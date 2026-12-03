@@ -155,3 +155,22 @@ test("a build that exits 0 without producing a library is refused even if an old
     expect(builtCommit(root)).toBeUndefined()
   })
 })
+
+test("installs against krt.constraints.txt", () => {
+  withTempDir((root) => {
+    const calls: Call[] = []
+    ensureBuilt(PIN, { repoRoot: root, run: fakeRunner(root, calls), env: {} })
+    const installs = calls.filter((c) => c.args.includes("pip") && c.args.includes("install"))
+    expect(installs.length).toBe(1)
+    expect(installs[0].args).toEqual([
+      "-m", "pip", "install", "-r", "requirements.txt", "-c", path.join(root, "krt.constraints.txt"),
+    ])
+  })
+})
+
+test("krt.constraints.txt pins numpy, scipy and shapely exactly", () => {
+  const text = fs.readFileSync(path.join(import.meta.dir, "..", "..", "krt.constraints.txt"), "utf8")
+  expect(text).toContain("numpy==2.5.4")
+  expect(text).toContain("scipy==1.18.1")
+  expect(text).toContain("shapely==2.2.0")
+})

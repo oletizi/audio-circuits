@@ -110,6 +110,8 @@ export function readPin(file: string): Pin {
 /** Where the engine is cloned and built, relative to the repository root. */
 const CLONE_RELATIVE = path.join(".tools", "krt")
 const STAMP_BASENAME = ".built-commit"
+/** The committed pip constraints file at the repository root. */
+const CONSTRAINTS_BASENAME = "krt.constraints.txt"
 const VENV_RELATIVE = ".venv"
 /** Where `build_router.py --from-source` leaves the router library. */
 const ROUTER_LIBRARY_RELATIVE = path.join("rust_router", "grid_router.so")
@@ -260,7 +262,14 @@ export function acquire(pin: Pin, opts: AcquireOptions): Built {
   const venv = path.join(dir, VENV_RELATIVE)
   step(run, env, "venv", "python3", ["-m", "venv", venv], dir)
   const python = venvPython(opts.repoRoot)
-  step(run, env, "python dependencies", python, ["-m", "pip", "install", "-r", "requirements.txt"], dir)
+  // The engine's requirements.txt is lower bounds only; the constraints file
+  // pins the dependency versions the engine was proven with. pip refuses a
+  // missing constraints file, so no separate existence check.
+  const constraints = path.join(opts.repoRoot, CONSTRAINTS_BASENAME)
+  step(
+    run, env, "python dependencies", python,
+    ["-m", "pip", "install", "-r", "requirements.txt", "-c", constraints], dir,
+  )
   // Delete any library left by the previous commit's build, so the existence
   // check below is evidence THIS build produced it, not an exit code alone.
   const library = routerLibraryPath(opts.repoRoot)
