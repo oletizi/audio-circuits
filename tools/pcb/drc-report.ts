@@ -54,6 +54,28 @@ export interface ReportItem {
    * silently treated as not-one-of-the-gate-critical-checks.
    */
   readonly type: string
+  /**
+   * The items KiCad names in the finding, each with its description and position when the report gives one. Read
+   * for the cross-board allowance (`./drc-cross-board.ts`), which must know which board each end of an unconnected
+   * item is on; an item without them cannot be classified and is not expected.
+   */
+  readonly items?: readonly ReportItemRef[]
+}
+
+export interface ReportItemRef {
+  readonly description: string
+  readonly pos?: { readonly x: number; readonly y: number }
+}
+
+function itemRefs(value: unknown): readonly ReportItemRef[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  return value.flatMap((entry): ReportItemRef[] => {
+    if (!isRecord(entry) || typeof entry["description"] !== "string") return []
+    const pos = entry["pos"]
+    const x = isRecord(pos) ? pos["x"] : undefined
+    const y = isRecord(pos) ? pos["y"] : undefined
+    return [{ description: entry["description"], ...(typeof x === "number" && typeof y === "number" ? { pos: { x, y } } : {}) }]
+  })
 }
 
 export interface ParsedReport {
@@ -133,7 +155,8 @@ function items(report: Record<string, unknown>, key: string, where: string): rea
       )
     }
     const description = typeof entry["description"] === "string" ? entry["description"] : type
-    return { description, severity, type }
+    const refs = itemRefs(entry["items"])
+    return { description, severity, type, ...(refs !== undefined ? { items: refs } : {}) }
   })
 }
 

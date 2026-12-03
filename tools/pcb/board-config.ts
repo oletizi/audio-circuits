@@ -25,11 +25,10 @@
  *   its schematic and project share one basename (DRC needs it), the router has
  *   no standing floor without a declared one, and a board that draws no
  *   footprints of its own says so with `{}` rather than by omission.
- * - `model` and `modelBoard` are optional: a board written from the canonical model
- *   (`make pcb-populate`, `./populate-from-model.ts`) names the circuit module that
- *   exports its `MODEL_BOARD_SOURCE` (a path, like the others) and which of that
- *   module's boards it is (a NAME, not a path). A board populated from a schematic
- *   has neither. See `./model-source.ts`.
+ * - `model` and `modelBoard` are optional: a board checked against the canonical model
+ *   as well as its schematic (`make pcb-model-check`, `./model-check-cli.ts`) names the
+ *   circuit module that exports its `MODEL_BOARD_SOURCE` (a path, like the others) and
+ *   which of that module's partitions it is (a NAME, not a path). See `./model-source.ts`.
  * - `geometry` and `geometryBoard` are optional, and paired the same way: a board with a fixed outline, anchors and
  *   keep-outs (`make pcb-geometry`, `./pcb-geometry-cli.ts`) names the circuit module exporting its
  *   `BOARD_GEOMETRY_SOURCE` and which of its boards this is. See `./geometry-source.ts`.
@@ -58,7 +57,7 @@ export interface PcbBoardConfig {
   readonly fabFloor: string
   /** Footprint library nickname to its `.pretty` directory, for footprints this board draws itself. */
   readonly projectLibraries: Readonly<Record<string, string>>
-  /** The circuit module exporting `MODEL_BOARD_SOURCE`, for a board populated from the model. */
+  /** The circuit module exporting `MODEL_BOARD_SOURCE`, for a board checked against the model. */
   readonly model?: string
   /** Which board of that module's partition this directory is. */
   readonly modelBoard?: string

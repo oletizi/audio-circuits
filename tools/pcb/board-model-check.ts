@@ -1,21 +1,31 @@
 /**
- * A BOARD AGAINST THE MODEL, pad by pad. This replaces KiCad's schematic parity for a board written from
- * the model (`./update-from-model.ts`), which parity cannot check: the drawn pages are one schematic for
- * the whole circuit, and a board may hold only part of it.
+ * A BOARD AGAINST THE MODEL, pad by pad: the second, independent check on a board KiCad's schematic parity also
+ * checks (plan 2 Task 6d). Parity compares the board with the drawn pages; this compares it with the canonical model
+ * the pages were drawn from, so a fault the pages and the board share is caught here and nowhere else.
  *
  * For every ref the board should hold - fitted, not fitted and alternative alike, since nothing here
  * knows or asks which - it reports:
  * - `missingParts` / `extraParts`: a ref absent, or a footprint whose ref the board should not hold
- *   (a second footprint with one ref is extra too);
+ *   (a second footprint with one ref is extra too). A footprint NAMED in the context's `boardOnlyFootprints`
+ *   and carrying KiCad's `board_only` attribute (a drilled hole, a mouse bite) is board hardware, not a part,
+ *   and is not extra;
  * - `footprintMismatches`: the footprint's `Library:Name` is not the model's assignment;
  * - `missingPads` / `extraPads`: a TWO-WAY pad inventory against the model's footprint file on disk,
  *   counted per pad, so a number repeated on two pads must appear twice;
- * - `padNetMismatches`: a numbered pad whose net is not the model's - every pad of a repeated number
+ * - `padNetMismatches`: a numbered pad that breaks the model's CONNECTIVITY - every pad of a repeated number
  *   is compared, not only the first;
- * - `ncConnected`: a pad the model leaves NC that carries a net. Its pad must be present and on none.
+ * - `ncConnected`: a pad the model leaves NC that carries a net, other than KiCad's own name for an
+ *   unconnected pin (`unconnected-(...)`) carried by that pad alone, which is how the schematic's netlist
+ *   writes an NC pin and how KiCad's board updater nets it;
  * - `exemptPadsNetted`: an UNNUMBERED pad, or a mechanical pad its footprint's entry excuses, that carries
  *   a net. Excused from needing a model pin is not excused from copper: no model pin puts a net there, so
  *   one there came from somewhere else (review M3, plan 2 Task 5 fix round 1).
+ *
+ * NETS ARE COMPARED BY CONNECTIVITY, NOT BY NAME. A board populated from the schematic carries the schematic's
+ * net names (`/GND`, `Net-(U1-OUT)`), which are not the model's; matching the NAMES is KiCad parity's job. Here each
+ * model net is paired with the board net most of its pads carry (`netCorrespondence`), one to one, and a pad off
+ * its net's pair is a mismatch - which catches a split, a merge and a pad on the wrong net, and is blind only to a
+ * consistent renaming, which is not a connectivity fault.
  *
  * A pad is excused from the net comparison only when it is UNNUMBERED (KiCad's empty number, as on an
  * NPTH hole) or listed by name in its footprint's `MECHANICAL_PADS` entry; `./model-board.ts` refuses any
@@ -52,8 +62,13 @@ export interface BoardPadReading {
 export interface BoardFootprint {
   readonly ref: string
   readonly fpid: string
+  /** KiCad's "Not in schematic" attribute. */
+  readonly boardOnly: boolean
   readonly pads: readonly BoardPadReading[]
 }
+
+/** KiCad's name for the net of a pin the schematic leaves unconnected: `unconnected-(<ref>-<pin>...)`. */
+const UNCONNECTED_NET = /^unconnected-\(/
 
 function referenceOf(footprint: SNode): string {
   const property = children(footprint, "property").find((p) => p.atoms[0] === "Reference")
@@ -70,6 +85,7 @@ export function readBoardFootprints(boardPath: string): readonly BoardFootprint[
   return children(board, "footprint").map((footprint) => ({
     ref: referenceOf(footprint),
     fpid: footprint.atoms[0] ?? "",
+    boardOnly: (child(footprint, "attr")?.atoms ?? []).includes("board_only"),
     pads: children(footprint, "pad").map((pad) => ({
       number: pad.atoms[0] ?? "",
       net: child(pad, "net")?.atoms[0] ?? "",
@@ -83,7 +99,48 @@ function tally(numbers: readonly string[]): Map<string, number> {
   return counts
 }
 
-function comparePads(part: ModelPart, footprint: BoardFootprint, result: ModelCheck): void {
+/**
+ * Each model net paired with one board net: the board net most of its numbered pads carry (ties to the name that
+ * sorts first), and no board net paired twice - when two model nets would take the same board net, the one with more
+ * pads on it keeps it (ties to the model name that sorts first) and the other is paired with nothing, so every one of
+ * its pads is reported. A model net none of whose pads carries a net is paired with nothing.
+ */
+export function netCorrespondence(parts: readonly ModelPart[], footprints: readonly BoardFootprint[]): ReadonlyMap<string, string> {
+  const byRef = new Map(footprints.map((f) => [f.ref, f]))
+  const votes = new Map<string, Map<string, number>>()
+  for (const part of parts) {
+    const footprint = byRef.get(part.ref)
+    if (footprint === undefined) continue
+    for (const pad of footprint.pads) {
+      const connection = part.padConnections.get(pad.number)
+      if (connection === undefined || connection.kind === "nc" || pad.net === "") continue
+      const tally = votes.get(connection.net) ?? new Map<string, number>()
+      tally.set(pad.net, (tally.get(pad.net) ?? 0) + 1)
+      votes.set(connection.net, tally)
+    }
+  }
+  const best = [...votes.entries()].map(([model, tally]) => {
+    const top = [...tally.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]
+    if (top === undefined) throw new Error(`netCorrespondence: model net ${model} has a tally with no entry, which it is only created with`)
+    return { model, board: top[0], count: top[1] }
+  }).sort((a, b) => b.count - a.count || (a.model < b.model ? -1 : 1))
+  const taken = new Set<string>()
+  const out = new Map<string, string>()
+  for (const { model, board } of best) {
+    if (taken.has(board)) continue
+    taken.add(board)
+    out.set(model, board)
+  }
+  return out
+}
+
+function comparePads(
+  part: ModelPart,
+  footprint: BoardFootprint,
+  pairs: ReadonlyMap<string, string>,
+  netSizes: ReadonlyMap<string, number>,
+  result: ModelCheck,
+): void {
   const expected = tally(part.filePads.map((p) => p.number))
   const actual = tally(footprint.pads.map((p) => p.number))
   for (const [pad, want] of expected) {
@@ -101,8 +158,9 @@ function comparePads(part: ModelPart, footprint: BoardFootprint, result: ModelCh
     // A numbered pad the model does not reach is not in the footprint file; extraPads has it already.
     if (connection === undefined) continue
     if (connection.kind === "nc") {
-      if (pad.net !== "") result.ncConnected.push({ ref: part.ref, pad: pad.number, net: pad.net })
-    } else if (pad.net !== connection.net) {
+      const keptApart = UNCONNECTED_NET.test(pad.net) && netSizes.get(pad.net) === 1
+      if (pad.net !== "" && !keptApart) result.ncConnected.push({ ref: part.ref, pad: pad.number, net: pad.net })
+    } else if (pad.net === "" || pad.net !== pairs.get(connection.net)) {
       result.padNetMismatches.push({ ref: part.ref, pad: pad.number, board: pad.net, model: connection.net })
     }
   }
@@ -126,11 +184,16 @@ export function boardAgainstModel(
     ncConnected: [],
     exemptPadsNetted: [],
   }
+  const footprints = readBoardFootprints(boardPath)
   const onBoard = new Map<string, BoardFootprint>()
-  for (const footprint of readBoardFootprints(boardPath)) {
+  for (const footprint of footprints) {
+    const name = footprint.fpid.slice(footprint.fpid.indexOf(":") + 1)
+    if (footprint.boardOnly && context.boardOnlyFootprints[name] !== undefined && !refs.includes(footprint.ref)) continue
     if (onBoard.has(footprint.ref) || !refs.includes(footprint.ref)) result.extraParts.push(footprint.ref)
     else onBoard.set(footprint.ref, footprint)
   }
+  const pairs = netCorrespondence(parts, [...onBoard.values()])
+  const netSizes = tally(footprints.flatMap((f) => f.pads.map((p) => p.net)).filter((n) => n !== ""))
   for (const part of parts) {
     const footprint = onBoard.get(part.ref)
     if (footprint === undefined) {
@@ -138,7 +201,7 @@ export function boardAgainstModel(
       continue
     }
     if (footprint.fpid !== part.fpid) result.footprintMismatches.push({ ref: part.ref, board: footprint.fpid, model: part.fpid })
-    comparePads(part, footprint, result)
+    comparePads(part, footprint, pairs, netSizes, result)
   }
   result.extraParts.sort(compareRefs)
   return result

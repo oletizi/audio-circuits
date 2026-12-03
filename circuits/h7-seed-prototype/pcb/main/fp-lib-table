@@ -1,4 +1,0 @@
-(fp_lib_table
-	(version 7)
-	(lib (name "h7_seed_prototype")(type "KiCad")(uri "${KIPRJMOD}/../../footprints.pretty")(options "")(descr "The h7 Seed prototype's own footprints, for kept through-hole parts KiCad does not ship (circuits/h7-seed-prototype/footprint-library.ts). The same directory pcb-board.json declares under projectLibraries."))
-)

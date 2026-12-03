@@ -1,6 +1,8 @@
 /**
  * `tools/pcb/place-anchors.ts` (plan 2, Task 6): anchored footprints to their poses through KiCad's own pcbnew,
- * locked, verified off the written file. The board is a scratch copy of the committed h7 Seed prototype fsw1 board
+ * locked, verified off the written file. The board is a scratch copy of `tests/fixtures/pcb/two-part-board/`, the bytes of
+ * the h7 Seed prototype's former hung-board fsw1 board (deleted in plan 2 Task 6d; review M6 of Task 6 asked for a
+ * fixture so this tooling test no longer rides on a deliverable)
  * (two footprints: the B3F-1000 SW7 and J13, the footswitch lead's solder-wire pads, CR-SEED-FSW-WIRE-PADS), so every run here is KiCad's real flip and save.
  *
  * Each pad is checked against `circuits/h7-seed-prototype/layout/pose.ts`'s `placeLocal` from the footprint FILE on
@@ -19,7 +21,7 @@ import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/fo
 import type { AnchorPose } from "../../tools/pcb/board-geometry.ts"
 import { anchorMismatches, parkFootprints, placeAnchors, writtenPoses } from "../../tools/pcb/place-anchors.ts"
 
-const FSW1 = path.resolve(import.meta.dir, "../../circuits/h7-seed-prototype/pcb/fsw1/h7-seed-prototype-fsw1.kicad_pcb")
+const FSW1 = path.resolve(import.meta.dir, "../fixtures/pcb/two-part-board/two-part-board.kicad_pcb")
 const FP_DIR = defaultFootprintDir(defaultKicadCli())
 const FOOTPRINTS: Readonly<Record<string, string>> = {
   SW7: "Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x",

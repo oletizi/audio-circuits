@@ -35,7 +35,7 @@ PT2399_DIR := $(PCB_REPO_ROOT)/circuits/pt2399-core
 # recipe with the CLI's own message instead of running on with an empty path.
 PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --field
 
-.PHONY: pcb-update pcb-populate pcb-geometry pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
+.PHONY: pcb-update pcb-model-check pcb-model-partition pcb-geometry pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
 
@@ -66,15 +66,18 @@ pcb-update:
 update-pt2399-core:
 	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-update
 
-# The MODEL route to the same result (tools/pcb/populate-cli.ts), for a board
-# whose pcb-board.json names a model module and its board in that module's
-# partition (`model`, `modelBoard`): every part on the board's refs, every pad
-# netted as the model says, verified against the model off the written file,
-# then the board's model-partition.json written beside it. Like pcb-update it
-# refuses a board that already holds footprints; tools/pcb/populate-from-model.ts
-# names the empty board's bytes.
-pcb-populate:
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/populate-cli.ts" "$(CURDIR)"
+# THE MODEL CHECK (tools/pcb/model-check-cli.ts), for a board whose pcb-board.json
+# names a model module and its partition key (`model`, `modelBoard`): the board
+# against the canonical model, pad by pad and by connectivity, as a second check
+# beside KiCad's schematic parity; then the committed model-partition.json held
+# equal to a regeneration. `pcb-model-partition` rewrites that file, after the
+# board passes. (The model ROUTE that once populated a board from the model,
+# pcb-populate, is deleted: plan 2 Task 6d populates from the schematic.)
+pcb-model-check:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/model-check-cli.ts" "$(CURDIR)"
+
+pcb-model-partition:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/model-check-cli.ts" "$(CURDIR)" --write-partition
 
 # A FIXED GEOMETRY, WRITTEN FROM THE LAYOUT DATA (tools/pcb/pcb-geometry-cli.ts),
 # for a board whose pcb-board.json names a geometry module and its board in it

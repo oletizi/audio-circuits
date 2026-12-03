@@ -3,9 +3,9 @@
  * footprint (library and name, from the model's `withFootprints` assignment), every pad that footprint
  * file declares, and the net - or the deliberate NC - each numbered pad gets from the model's pins.
  *
- * This is the one derivation both halves of the model route share: `./update-from-model.ts` writes a
- * board from it and `./board-model-check.ts` checks a board against it, so the writer and the checker
- * cannot disagree about what the model says.
+ * `./board-model-check.ts` checks a board against it, and `./model-partition.ts` writes the committed
+ * partition file from it, so the check and the file cannot disagree about what the model says. (It was also
+ * the writer's derivation while boards were populated from the model; plan 2 Task 6d deleted that route.)
  *
  * A PIN'S PAD is its KiCad pin number (`pinNumberFor`, `lib/kicad/from-network.ts`): the drawn page's
  * symbol pin number, which is what KiCad matches to a footprint pad. Nothing else numbers a pin here.
@@ -38,6 +38,12 @@ export interface ModelBoardContext {
   readonly footprintDir: string
   /** Per-footprint mechanical pads, by name (`MECHANICAL_PADS` in `lib/kicad/footprint-pads.ts`). */
   readonly mechanicalPads: MechanicalPadTable
+  /**
+   * Footprints the board carries that no model part is - a drilled mounting hole, a panel's mouse bites - by footprint
+   * NAME (no library nickname), each with its reason. `./board-model-check.ts` exempts a board footprint from
+   * `extraParts` only when its name is listed here AND it carries KiCad's `board_only` attribute.
+   */
+  readonly boardOnlyFootprints: Readonly<Record<string, string>>
 }
 
 export interface ModelPin {

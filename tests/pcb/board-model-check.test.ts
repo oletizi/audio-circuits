@@ -7,8 +7,8 @@
  * below is run on both halves: a control that only bit on fitted parts would let a not-fitted part reach
  * fabrication unchecked (h7 Seed prototype plan 2, Task 5, Review Focus 3).
  *
- * REAL pcbnew, NO SKIP. The board is written by KiCad's own Python from the model's instructions, as
- * `make pcb-populate` writes it. `pcbnew`'s `FindPadByNumber` returns ONE pad, so the instruction writer
+ * REAL pcbnew, NO SKIP. The board is written by KiCad's own Python from the model's instructions
+ * (`../support/model-board-fixture.ts`). `pcbnew`'s `FindPadByNumber` returns ONE pad, so the instruction writer
  * once netted only the first pad of each number: the first test is the one that turned red on that.
  */
 import { afterAll, describe, expect, test } from "bun:test"
@@ -18,13 +18,14 @@ import { circuit, NC } from "../../lib/model/index.ts"
 import { defaultFootprintDir } from "../../lib/kicad/install.ts"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import { children, parseSexpr } from "../../lib/kicad/sexpr.ts"
-import { boardAgainstModel } from "../../tools/pcb/board-model-check.ts"
+import { boardAgainstModel, netCorrespondence, readBoardFootprints } from "../../tools/pcb/board-model-check.ts"
 import type { ModelCheck } from "../../tools/pcb/board-model-check.ts"
 import type { ModelBoardContext } from "../../tools/pcb/model-board.ts"
-import { modelBoardInstructions } from "../../tools/pcb/update-from-model.ts"
-import { writeBoardFromInstructions } from "../../tools/pcb/populate-from-model.ts"
+import { modelBoardInstructions, writeBoardFromInstructions } from "../support/model-board-fixture.ts"
 import { modelParts } from "../../tools/pcb/model-board.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
+import { withTopLevelForms } from "../../tools/pcb/board-forms.ts"
+import { footprintInstanceForm } from "../../tools/pcb/footprint-instance.ts"
 import { EMPTY_BOARD } from "../support/pcb-update.ts"
 
 afterAll(cleanUpTempScratch)
@@ -55,6 +56,7 @@ const CONTEXT: ModelBoardContext = {
   projectLibraries: {},
   footprintDir: defaultFootprintDir(KICAD_CLI),
   mechanicalPads: {},
+  boardOnlyFootprints: {},
 }
 /** Which of the fixture's parts stand for fitted and which for not-fitted ones. */
 const HALVES = [
@@ -82,6 +84,13 @@ function populated(): string {
   writeBoardFromInstructions(EMPTY_BOARD, board, modelBoardInstructions(fixtureNetwork(), DESIGNATORS, REFS, CONTEXT))
   written = fs.readFileSync(board, "utf8")
   return written
+}
+
+function netCorrespondenceOf(text: string): ReadonlyMap<string, string> {
+  const dir = freshTempScratch("board-model-check-")
+  const board = path.join(dir, "corr.kicad_pcb")
+  fs.writeFileSync(board, text)
+  return netCorrespondence(modelParts(fixtureNetwork(), DESIGNATORS, REFS, CONTEXT), readBoardFootprints(board))
 }
 
 function check(text: string): ModelCheck {
@@ -177,6 +186,60 @@ for (const half of HALVES) describe(`negative controls on the ${half.label} part
       editPad(b, "2", 0, (p) => p.replace(/\n\t\t\t\(uuid /, `\n\t\t\t(net "${half.a}")\n\t\t\t(uuid `)),
     )
     expect(check(text)).toEqual({ ...EMPTY_CHECK, ncConnected: [{ ref: half.u, pad: "2", net: half.a }] })
+  })
+})
+
+/**
+ * NETS ARE COMPARED BY CONNECTIVITY, NOT BY NAME (plan 2 Task 6d). A board populated from the SCHEMATIC carries the
+ * schematic's net names (`/GND`, `Net-(U1-OUT)`), the model its own, and the two name sets do not meet; KiCad's own
+ * schematic parity compares the names. So the model check pairs each model net with the board net most of its pads
+ * carry, one to one, and reports every pad that breaks the pairing: a split, a merge, a pad on the wrong net.
+ */
+describe("nets by connectivity", () => {
+  const renamed = (text: string): string => text.replaceAll('(net "A_FIT")', '(net "/A_FIT_RENAMED")').replaceAll('(net "GND")', '(net "Net-(SW1-Pad2)")')
+  test("a board whose nets carry other names, the same pads on each, agrees", () => {
+    const text = renamed(populated())
+    expect(text).toContain('(net "/A_FIT_RENAMED")')
+    expect(check(text)).toEqual(EMPTY_CHECK)
+    expect(netCorrespondenceOf(text).get("A_FIT")).toBe("/A_FIT_RENAMED")
+  })
+  test("two model nets merged into one board net are reported, pad by pad, against the smaller", () => {
+    // B_FIT is U1 pad 5 alone; putting it on the renamed A_FIT net merges the two.
+    const text = editFootprint(renamed(populated()), "U1", (b) => editPad(b, "5", 0, (p) => p.replace('(net "B_FIT")', '(net "/A_FIT_RENAMED")')))
+    expect(check(text)).toEqual({ ...EMPTY_CHECK, padNetMismatches: [{ ref: "U1", pad: "5", board: "/A_FIT_RENAMED", model: "B_FIT" }] })
+  })
+  test("a pad the model leaves NC may sit alone on KiCad's own unconnected-(...) net, and on no other", () => {
+    const alone = editFootprint(populated(), "U1", (b) =>
+      editPad(b, "2", 0, (p) => p.replace(/\n\t\t\t\(uuid /, '\n\t\t\t(net "unconnected-(U1-Pad2)")\n\t\t\t(uuid ')))
+    expect(check(alone)).toEqual(EMPTY_CHECK)
+    const shared = editFootprint(alone, "U2", (b) =>
+      editPad(b, "2", 0, (p) => p.replace(/\n\t\t\t\(uuid /, '\n\t\t\t(net "unconnected-(U1-Pad2)")\n\t\t\t(uuid ')))
+    expect(check(shared)).toEqual({
+      ...EMPTY_CHECK,
+      ncConnected: [{ ref: "U1", pad: "2", net: "unconnected-(U1-Pad2)" }, { ref: "U2", pad: "2", net: "unconnected-(U1-Pad2)" }],
+    })
+  })
+})
+
+describe("board-only footprints", () => {
+  const HOLE = "MountingHole_3.2mm_M3_Washer7.0mm"
+  const holeFile = path.resolve(import.meta.dir, "../../circuits/pt2399-core/pt2399-core.pretty", `${HOLE}.kicad_mod`)
+  const withHole = (boardOnly: boolean): string => withTopLevelForms(populated(), "fixture", [footprintInstanceForm(fs.readFileSync(holeFile, "utf8"), holeFile, {
+    library: "pt2399-core", name: HOLE, reference: "MH1", x: 5, y: 5, uuid: "00000000-0000-4000-8000-0000000000aa", locked: true, boardOnly,
+  })])
+  const listed: ModelBoardContext = { ...CONTEXT, boardOnlyFootprints: { [HOLE]: "a drilled standoff hole, no symbol" } }
+  const checkWith = (text: string, context: ModelBoardContext): ModelCheck => {
+    const dir = freshTempScratch("board-model-check-")
+    const board = path.join(dir, "holes.kicad_pcb")
+    fs.writeFileSync(board, text)
+    return boardAgainstModel(board, fixtureNetwork(), DESIGNATORS, REFS, context)
+  }
+  test("a footprint named in boardOnlyFootprints AND carrying KiCad's board_only attribute is exempt", () => {
+    expect(checkWith(withHole(true), listed)).toEqual(EMPTY_CHECK)
+  })
+  test("without the attribute, or unnamed, it is an extra part", () => {
+    expect(checkWith(withHole(false), listed)).toEqual({ ...EMPTY_CHECK, extraParts: ["MH1"] })
+    expect(checkWith(withHole(true), CONTEXT)).toEqual({ ...EMPTY_CHECK, extraParts: ["MH1"] })
   })
 })
 

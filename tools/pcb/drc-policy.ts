@@ -13,7 +13,9 @@
  * | all other DRC violations     | zero tolerated at error severity; warnings and exclusions are     |
  * |                              | counted and reported, not failed                                  |
  * | `unconnected_items`          | zero on a routed candidate; COUNTED, not ignored, on an           |
- * |                              | unrouted one, where it measures what the router left undone       |
+ * |                              | unrouted one, where it measures what the router left undone. On a |
+ * |                              | panel (`crossBoard`), only a named net's gap between two of its   |
+ * |                              | boards is expected, never one within a board (./drc-cross-board.ts)|
  *
  * **THE SECOND ROW IS NEW AND IT CLOSES A VACUOUS PASS. This table said
  * "zero tolerated at error severity" for every violation until it was
@@ -45,10 +47,18 @@
 
 import type { ParsedReport } from "./drc-report.ts"
 import { REQUIRED_ACTIVE_CHECKS } from "./drc-report.ts"
+import type { CrossBoardSpec } from "./board-geometry.ts"
+import { classifyCrossBoard } from "./drc-cross-board.ts"
 
 export interface DrcPolicy {
   /** Explicit, never defaulted: whether this candidate is meant to be fully routed. */
   readonly routed: boolean
+  /**
+   * A panel's boards and the nets that cross between them through a soldered lead. Each such net's unconnected gaps
+   * BETWEEN TWO DIFFERENT BOARDS are expected (at most boards - 1 per net), named with their reason in
+   * `expectedCrossBoard`; every other unconnected item still counts against a routed board. Absent for a single board.
+   */
+  readonly crossBoard?: CrossBoardSpec
 }
 
 export interface Verdict {
@@ -71,6 +81,8 @@ export interface Verdict {
   }
   /** Set only for an unrouted candidate: the connections still undone. */
   readonly leftUnrouted: number | undefined
+  /** The unconnected items the cross-board allowance expected, each as "<net>: <board> to <board> (<reason>)". */
+  readonly expectedCrossBoard: readonly string[]
 }
 
 export function verdictOf(report: ParsedReport, policy: DrcPolicy): Verdict {
@@ -107,14 +119,19 @@ export function verdictOf(report: ParsedReport, policy: DrcPolicy): Verdict {
         "REQUIRED_ACTIVE_CHECKS exists to prevent - not a finding to note and route past.",
     )
   }
-  if (policy.routed && counts.unconnectedItems > 0) {
-    failures.push(`${counts.unconnectedItems} unconnected item(s) on a board declared routed`)
+  const cross = policy.crossBoard === undefined
+    ? { expected: [], unexpected: report.unconnectedItems.length, overCrossed: [] }
+    : classifyCrossBoard(report.unconnectedItems, policy.crossBoard)
+  if (policy.routed && cross.unexpected > 0) {
+    failures.push(`${cross.unexpected} unconnected item(s) on a board declared routed`)
   }
+  if (policy.routed) for (const line of cross.overCrossed) failures.push(line)
 
   return {
     pass: failures.length === 0,
     failures,
     counts,
     leftUnrouted: policy.routed ? undefined : counts.unconnectedItems,
+    expectedCrossBoard: cross.expected,
   }
 }

@@ -40,9 +40,18 @@ export interface KeepoutSpec {
   readonly polygon: readonly GeometryPoint[]
   readonly layers: readonly KeepoutLayer[]
   readonly forbids: readonly KeepoutForbid[]
+  /**
+   * Set when the keep-out surrounds a drilled-hole FOOTPRINT on this side (a board-only mounting hole). A rule area that
+   * forbids pads or footprints rejects the very hole it surrounds (measured: `items_not_allowed` on the hole's NPTH pad
+   * and on the footprint, h7 Seed prototype plan 2 Task 6d; `./mounting-hardware-forms.ts` records the same on
+   * pt2399-core). So pads are allowed in it, and footprints are forbidden only on the OTHER side: on the hole's own
+   * side its courtyard does that job, and the washer courtyard must enclose the keep-out for that to hold
+   * (`tests/circuits/h7-seed-prototype-geometry.test.ts` checks it).
+   */
+  readonly aroundHoleOn?: "top" | "bottom"
 }
 
-/** A round non-plated hole, cut as an Edge.Cuts circle (see `./place-keepouts.ts` for why not a footprint). */
+/** A round non-plated hole, ROUTED as an Edge.Cuts circle; a drilled hole is a `BoardOnlyFootprintSpec` (`./place-keepouts.ts` says why). */
 export interface HoleSpec {
   readonly name: string
   readonly x: number
@@ -59,14 +68,52 @@ export interface ParkGroup {
   readonly members: readonly AnchorPose[]
 }
 
+/** An internal cut-out: a closed polygon on Edge.Cuts inside the outline (a panel's slot between two tabs). */
+export interface CutoutSpec {
+  readonly name: string
+  /** Closed: the first point repeated at the end. */
+  readonly polygon: readonly GeometryPoint[]
+}
+
+/**
+ * A footprint that belongs to the board and to no schematic symbol: a drilled mounting hole, a panel's mouse bites.
+ * Written from its library file's own bytes, locked, with KiCad's "Not in schematic" (`board_only`) attribute, which
+ * is KiCad's own mechanism for a board-only footprint: schematic parity does not report it as extra.
+ */
+export interface BoardOnlyFootprintSpec {
+  readonly ref: string
+  /** `Library:Name`; the library nickname is one of the board's `projectLibraries`. */
+  readonly footprint: string
+  readonly x: number
+  readonly y: number
+  /** Why this footprint has no symbol; carried to the model check's exemption. */
+  readonly reason: string
+}
+
+/**
+ * Boards cut from one panel, and the nets that cross between them through something other than copper (a lead
+ * soldered at assembly). DRC sees each such crossing as an unconnected item, because a tab is bare FR4; the DRC
+ * policy (`./drc-policy.ts`) expects exactly these, named with their reason, and nothing else.
+ */
+export interface CrossBoardSpec {
+  readonly boards: readonly { readonly name: string; readonly outline: readonly GeometryPoint[] }[]
+  readonly nets: readonly { readonly net: string; readonly reason: string }[]
+}
+
 export interface BoardGeometry {
   /** Closed: the first point repeated at the end. */
   readonly outline: readonly GeometryPoint[]
+  readonly cutouts: readonly CutoutSpec[]
   readonly anchors: readonly AnchorPose[]
   readonly keepouts: readonly KeepoutSpec[]
   readonly holes: readonly HoleSpec[]
+  readonly boardOnlyFootprints: readonly BoardOnlyFootprintSpec[]
   /** Parked first, in this order, at the front of the parked block; every other unanchored footprint follows by reference. */
   readonly parkFirst: readonly ParkGroup[]
+  /** Where the parked block starts: this x and y (the right and top of the board the parked parts belong beside). */
+  readonly parkOrigin: GeometryPoint
+  /** Present for a panel of several boards; absent for a single board. */
+  readonly crossBoard?: CrossBoardSpec
 }
 
 /**
@@ -168,6 +215,7 @@ export function keepoutSpecs(value: unknown, where: string): readonly KeepoutSpe
       polygon: closedPolygon(r["polygon"], `${at}.polygon`),
       layers: list(r["layers"], `${at}.layers`).map((l, j) => oneOf(LAYERS, l, `${at}.layers[${j}]`)),
       forbids: list(r["forbids"], `${at}.forbids`).map((f, j) => oneOf(FORBIDS, f, `${at}.forbids[${j}]`)),
+      ...(r["aroundHoleOn"] !== undefined ? { aroundHoleOn: side(r["aroundHoleOn"], `${at}.aroundHoleOn`) } : {}),
     }
   })
 }
@@ -182,17 +230,55 @@ export function holeSpecs(value: unknown, where: string): readonly HoleSpec[] {
   })
 }
 
+function cutoutSpecs(value: unknown, where: string): readonly CutoutSpec[] {
+  return list(value, where).map((c, i) => {
+    const r = record(c, `${where}[${i}]`)
+    return { name: text(r["name"], `${where}[${i}].name`), polygon: closedPolygon(r["polygon"], `${where}[${i}].polygon`) }
+  })
+}
+
+function boardOnlySpecs(value: unknown, where: string): readonly BoardOnlyFootprintSpec[] {
+  return list(value, where).map((f, i) => {
+    const at = `${where}[${i}]`
+    const r = record(f, at)
+    const footprint = text(r["footprint"], `${at}.footprint`)
+    if (!/^[^:]+:[^:]+$/.test(footprint)) throw new Error(`${at}.footprint: "${footprint}" is not Library:Name`)
+    return { ref: text(r["ref"], `${at}.ref`), footprint, x: finite(r["x"], `${at}.x`), y: finite(r["y"], `${at}.y`), reason: text(r["reason"], `${at}.reason`) }
+  })
+}
+
+function crossBoardSpec(value: unknown, where: string): CrossBoardSpec {
+  const r = record(value, where)
+  const boards = list(r["boards"], `${where}.boards`).map((b, i) => {
+    const s = record(b, `${where}.boards[${i}]`)
+    return { name: text(s["name"], `${where}.boards[${i}].name`), outline: closedPolygon(s["outline"], `${where}.boards[${i}].outline`) }
+  })
+  if (boards.length < 2) throw new Error(`${where}.boards: a panel has at least two boards, got ${boards.length}`)
+  const nets = list(r["nets"], `${where}.nets`).map((n, i) => {
+    const s = record(n, `${where}.nets[${i}]`)
+    return { net: text(s["net"], `${where}.nets[${i}].net`), reason: text(s["reason"], `${where}.nets[${i}].reason`) }
+  })
+  return { boards, nets }
+}
+
 /** A whole `BoardGeometry`, checked field by field. */
 export function boardGeometry(value: unknown, where: string): BoardGeometry {
   const r = record(value, where)
   return {
     outline: closedPolygon(r["outline"], `${where}.outline`),
+    cutouts: cutoutSpecs(r["cutouts"], `${where}.cutouts`),
     anchors: anchorPoses(r["anchors"], `${where}.anchors`),
     keepouts: keepoutSpecs(r["keepouts"], `${where}.keepouts`),
     holes: holeSpecs(r["holes"], `${where}.holes`),
-    parkFirst: list(r["parkFirst"], `${where}.parkFirst`).map((g, i) => ({
-      members: anchorPoses(record(g, `${where}.parkFirst[${i}]`)["members"], `${where}.parkFirst[${i}].members`),
-    })),
+    boardOnlyFootprints: boardOnlySpecs(r["boardOnlyFootprints"], `${where}.boardOnlyFootprints`),
+    parkFirst: list(r["parkFirst"], `${where}.parkFirst`).map((g, i) => {
+      const members = anchorPoses(record(g, `${where}.parkFirst[${i}]`)["members"], `${where}.parkFirst[${i}].members`)
+      // footprint-poses.py measures a group's extent from its members; an empty group has none (review M7, Task 6).
+      if (members.length === 0) throw new Error(`${where}.parkFirst[${i}].members: a park group with no members has no extent to park`)
+      return { members }
+    }),
+    parkOrigin: point(r["parkOrigin"], `${where}.parkOrigin`),
+    ...(r["crossBoard"] !== undefined ? { crossBoard: crossBoardSpec(r["crossBoard"], `${where}.crossBoard`) } : {}),
   }
 }
 

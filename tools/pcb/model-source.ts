@@ -1,20 +1,28 @@
 /**
- * WHERE A BOARD DIRECTORY'S MODEL COMES FROM. A board written from the model (`./populate-from-model.ts`)
- * declares, in its `pcb-board.json`, the circuit module that holds its model (`model`) and which of that
- * module's boards it is (`modelBoard`). The module exports `MODEL_BOARD_SOURCE`, a `ModelBoardSource`.
+ * WHERE A BOARD DIRECTORY'S MODEL COMES FROM. A board checked against the canonical model (`./model-check-cli.ts`,
+ * `./board-model-check.ts`) declares, in its `pcb-board.json`, the circuit module that holds its model (`model`) and
+ * which of that module's partitions it is (`modelBoard`). The module exports `MODEL_BOARD_SOURCE`, a
+ * `ModelBoardSource`.
  *
  * The module is loaded by path, so its export arrives untyped and is checked here field by field before
  * anything uses it: a module that exports the wrong shape refuses by name rather than failing deep inside
- * the populate step.
+ * the check.
  */
 import path from "node:path"
 import type { Network } from "../../lib/model/types.ts"
 import type { PcbBoardConfig } from "./board-config.ts"
 import { PCB_BOARD_FILE } from "./board-config.ts"
 import type { ModelBoardContext } from "./model-board.ts"
-import type { ModelBoardInputs } from "./populate-from-model.ts"
 
 export const MODEL_BOARD_EXPORT = "MODEL_BOARD_SOURCE"
+
+/** One board's model inputs: the network, its designators, the refs the board holds, and the context. */
+export interface ModelBoardInputs {
+  readonly network: Network
+  readonly designators: Readonly<Record<string, string>>
+  readonly refs: readonly string[]
+  readonly context: ModelBoardContext
+}
 
 export interface ModelBoardSource {
   readonly network: () => Network
@@ -44,7 +52,8 @@ function isContext(value: unknown): value is ModelBoardContext {
     isStringRecord(value["projectLibraries"]) &&
     typeof value["footprintDir"] === "string" &&
     isRecord(value["mechanicalPads"]) &&
-    Object.values(value["mechanicalPads"]).every(isStringArray)
+    Object.values(value["mechanicalPads"]).every(isStringArray) &&
+    isStringRecord(value["boardOnlyFootprints"])
   )
 }
 
@@ -65,8 +74,8 @@ export async function loadModelBoardInputs(config: PcbBoardConfig): Promise<Mode
   const file = path.join(config.dir, PCB_BOARD_FILE)
   if (config.model === undefined || config.modelBoard === undefined) {
     throw new Error(
-      `${file} declares no "model" and "modelBoard", so there is no model to populate this board from. ` +
-        "A board written from the model names the circuit module holding it and which of its boards this is.",
+      `${file} declares no "model" and "modelBoard", so there is no model to check this board against. ` +
+        "A board checked against the model names the circuit module holding it and which of its boards this is.",
     )
   }
   const module: unknown = await import(config.model)

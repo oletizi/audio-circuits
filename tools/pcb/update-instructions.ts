@@ -56,7 +56,8 @@ export interface InstructionNet {
 /**
  * What `./update-from-schematic.py` places and nets, without the two board paths it reads from and writes
  * to: the instruction file is `{ boardIn, boardOut, ...UpdateInstructions }`. Produced from a schematic's
- * netlist by `./update-from-schematic.ts` and from the model by `./update-from-model.ts`.
+ * netlist by `./update-from-schematic.ts` (and, for the model check's own fixture boards, from a model by
+ * `tests/support/model-board-fixture.ts`).
  */
 export interface UpdateInstructions {
   readonly footprints: readonly PlacedFootprint[]

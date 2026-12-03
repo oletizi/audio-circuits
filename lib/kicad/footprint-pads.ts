@@ -119,7 +119,7 @@ export function footprintPads(
  * which is the failure this table exists to prevent (controller ruling R3, plan 2 Task 5).
  *
  * EMPTY, AND THAT IS MEASURED: every numbered pad of every footprint the h7 Seed prototype assigns is a
- * model pin (`tests/circuits/h7-seed-prototype-boards.test.ts` populates and checks all three boards). An
+ * model pin (`tests/circuits/h7-seed-prototype-board.test.ts` checks the one board against the whole model). An
  * entry is added with the footprint it names, and with the reason beside it.
  */
 export type MechanicalPadTable = Readonly<Record<string, readonly string[]>>
