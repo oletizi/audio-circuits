@@ -17,7 +17,7 @@
  */
 import { BOX } from "./box.ts"
 import { cite } from "./sources.ts"
-import type { Point } from "./pose.ts"
+import type { Point, Pose } from "./pose.ts"
 
 const GF = 9.80665 / 1000 // N per gram-force
 const CAP_TRAVEL_ALPHA = 5.1
@@ -134,4 +134,30 @@ const standoffs = (axisX: number): readonly Point[] => [{ x: axisX - OFFSET, y: 
 export const STANDOFF_POSITIONS: Readonly<Record<"fsw1" | "fsw2", readonly Point[]>> = {
   fsw1: standoffs(25.5),
   fsw2: standoffs(87.16),
+}
+
+/**
+ * The hung boards' switches as anchors (plan 2 Task 6; CR-SEED-HUNG-SWITCH in docs/h7-seed-prototype/decisions.md):
+ * each B3F-1000 on its hung board's top face, its body centred on the footswitch axis (MC:271; the plunger under the
+ * spring, MC:395), turned 90 degrees so its pads run across the board (MC:397, "On the hung board the switch is
+ * turned 90°, its pads across the board"). The pose is in the box frame, which is each hung board's own frame too
+ * (`./outline.ts` gives FSW1_OUTLINE and FSW2_OUTLINE there).
+ *
+ * Footprint `Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x` (KiCad 10 library): pads 1 at (0, 0) and (6.5, 0), 2 at
+ * (0, 4.5) and (6.5, 4.5); F.Fab body 0.25..6.25 x -0.75..5.25, centre (3.25, 2.25). On the top face at rotation 90 a
+ * local (u, v) lands at origin + (v, -u) (`./pose.ts`), so the centre lands at origin + (2.25, -3.25): origin = axis -
+ * (2.25, -3.25), and the 6.5 pad span runs along y, across the 15-wide board.
+ *
+ * Only the switch is anchored. The 1 x 2 header (J13, J15) has no ruled position on the hung board, and its
+ * 8.38 above the board (`./heights.ts`) does not fit the 6.5 between the hung board and the main board in build B,
+ * so its place is left open (decisions.md, CR-SEED-HUNG-SWITCH) and it is parked off the board like any unplaced part.
+ */
+const B3F_CENTRE = { x: 3.25, y: 2.25 } as const
+const hungSwitch = (ref: string, axisName: string, axis: Point): Pose & { readonly ref: string; readonly source: string } => ({
+  ref, x: Math.round((axis.x - B3F_CENTRE.y) * 1e4) / 1e4, y: Math.round((axis.y + B3F_CENTRE.x) * 1e4) / 1e4, rotation: 90, side: "top",
+  source: `CR-SEED-HUNG-SWITCH: ${axisName} at (${axis.x}, ${axis.y}) (MC:271); B3F F.Fab body centre (3.25, 2.25) on it, rotation 90 (MC:397, pads across the board); origin = axis - (2.25, -3.25)`,
+})
+export const HUNG_BOARD_ANCHORS: Readonly<Record<"fsw1" | "fsw2", readonly (Pose & { readonly ref: string; readonly source: string })[]>> = {
+  fsw1: [hungSwitch("SW7", "FSW1_AXIS", { x: 25.5, y: 77 })],
+  fsw2: [hungSwitch("SW8", "FSW2_AXIS", { x: 87.16, y: 77 })],
 }

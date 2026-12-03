@@ -77,6 +77,26 @@ const standoffHole = (name: string, c: Point): BoardKeepout => {
   }
 }
 
+/** A round non-plated hole through a board: cut on Edge.Cuts (`tools/pcb/place-keepouts.ts` says why not a footprint). */
+export interface BoardHole {
+  readonly name: string
+  readonly x: number
+  readonly y: number
+  readonly diameter: number
+  readonly source: string
+}
+
+/** The holes the keep-outs below surround: the Ø7.0 footswitch-axis holes (main board) and the Ø3.2 standoff holes (main and hung boards). */
+export const BOARD_HOLES: readonly BoardHole[] = [
+  ...([["FSW1 axis hole", 25.5], ["FSW2 axis hole", 87.16]] as const).map(([name, x]) => ({
+    name, x, y: 77, diameter: 2 * AXIS_HOLE_R, source: "MC:394: a Ø7.0 non-plated hole on the footswitch axis (the Ø5.0 spring plus 1 a side)",
+  })),
+  ...(["fsw1", "fsw2"] as const).flatMap((b) => STANDOFF_POSITIONS[b].map((p, i) => ({
+    name: `${b.toUpperCase()} standoff hole ${i === 0 ? "A" : "B"}`, x: p.x, y: p.y, diameter: 2 * STANDOFF_HOLE_R,
+    source: "CR-SEED-HUNG-STANDOFF: an M3 clearance hole Ø3.2, in the main board and in the hung board",
+  }))),
+]
+
 export const BOARD_KEEPOUTS: readonly BoardKeepout[] = [
   axisHole("FSW1 axis hole", { x: 25.5, y: 77 }),
   axisHole("FSW2 axis hole", { x: 87.16, y: 77 }),

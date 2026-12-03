@@ -5,5 +5,7 @@
     "h7_seed_prototype": "../../footprints.pretty"
   },
   "model": "../../layout/model-boards.ts",
-  "modelBoard": "main"
+  "modelBoard": "main",
+  "geometry": "../../layout/board-geometry.ts",
+  "geometryBoard": "main"
 }

@@ -1927,6 +1927,60 @@ B's socket position, so that a module plugged into the Seed's sockets would fit.
   which drew the outline, keeps its own copy in `docs/h7-seed-prototype/layout-b-study-pose.ts` so its committed
   picture stays reproducible; that copy binds nothing.
 
+### CR-SEED-FOOTPRINT-EDGE-CUTS
+
+Controller ruling (the owner may override). **Footprint Edge.Cuts graphics are stripped from the placed footprint
+instances on each board, never from the library.** Affected, on the main board only: **J17 and J18**
+(`Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal`, 7 graphics each: the nose notch the footprint draws for a
+jack at the board edge). No other footprint on the three boards carries any.
+
+- **Why:** KiCad merges a footprint's Edge.Cuts into the board outline, and those lines crossed the rear edge, so
+  `kicad-cli pcb drc` reported `invalid_outline` ("Board has malformed outline (not a closed shape)", 3 items on the
+  populated board). `MAIN_OUTLINE` already carries the SJ1-3523N nose notches (CR-SEED-REAR-EDGE-TABS), so the
+  footprint's own lines say nothing the outline does not.
+- **Held by:** `tests/circuits/h7-seed-prototype-geometry.test.ts`: each board has exactly one Edge.Cuts polygon,
+  equal to its declared outline, no footprint carries Edge.Cuts, and DRC on the main board reports no
+  `invalid_outline` and no "malformed".
+- **Cost if wrong:** none to the copper; the notch is in the outline. `make pcb-geometry` strips them again on every
+  run, so a board re-populated from the library is put right the same way.
+
+### CR-SEED-BOARD-HOLES
+
+Controller ruling (the owner may override). **The Ø7.0 footswitch-axis holes and the Ø3.2 standoff holes are cut
+as circles on Edge.Cuts, not placed as mounting-hole footprints.** A footprint is a board part; one the model does not
+hold is an extra part to the model-level board check (ruling 2), and these are features of the board like its
+outline. Fabrication routes them as internal cut-outs. Each has its keep-out rule area around it
+(`BOARD_KEEPOUTS`). **Cost if wrong:** a fab house that wants drilled NPTH holes for the Ø3.2 would need them as
+footprints; the outline and the keep-outs stay.
+
+### CR-SEED-HUNG-SWITCH
+
+Controller ruling (the owner may override). **Each hung board's B3F-1000 is anchored with its body centred on the
+footswitch axis, on the hung board's top face, turned 90 degrees so its pads run across the board** (MC:397, "On
+the hung board the switch is turned 90°, its pads across the board"): SW7 at (23.25, 80.25), SW8 at (84.91, 80.25),
+rotation 90 (`HUNG_BOARD_ANCHORS` in `layout/footswitch.ts`). Its pads' copper is 2.4 or more inside the 24 x 15
+outline and clear of the standoff keep-outs.
+
+**The hung boards' 1 x 2 headers (J13, J15) are NOT anchored, and their place is open.** Nothing rules where the
+header sits on the prototype's hung board (MC:397's "7.75 along and 6.0 across" is the full design's, beside a
+spacer the prototype replaced with standoffs 8.5 either side of the axis), and the header does not fit on either
+face as specified: it is 8.38 above the board it sits on (`PART_HEIGHTS`, TSW lead style -07, before the lead's
+mating housing), against 6.5 between the hung board and the main board in build B (6.0 standoff plus the 0.5 shim),
+and 7.6 from the hung board's underside down to the back plate's lip top (6.6 after the 1 mm tolerance: underside
+20.40 below the panel by CR-SEED-HUNG-STANDOFF, lip top 28.0 by MC:153). Each header is
+parked off its board, unlocked. **What would settle it:** a ruling on the connection (a lower header, a right-angle
+one, or wires soldered to pads) and then its position; that changes the model's footprint for J13/J15, which is
+plan-1 data, so it is not made here.
+
+### The coordinate map
+
+The board files use the box frame unchanged: KiCad x = box x, KiCad y = box y (x from the left wall, y from the
+rear wall, seen from above; `layout/box.ts`). KiCad's own board frame is x right and y down the screen, which is the
+box frame, so every anchor, outline vertex and hole is written as its layout-data numbers, and a pose read back from
+a board (Task 6b, the owner's J1) is a box-frame pose with no transform. The hung boards use the same frame, so each
+hung board's outline sits where it hangs. The A4 drawing sheet's frame is not moved to clear the board: the board
+starts at x 1.5, inside the sheet's 10 mm margin, which is cosmetic in the editor and changes nothing fabricated.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

@@ -84,13 +84,14 @@
 		)
 	)
 	(footprint "Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x"
+		(locked yes)
 		(layer "F.Cu")
 		(uuid "73e21aa2-7114-4793-b498-6db335542447")
-		(at 35 20)
+		(at 23.25 80.25 90)
 		(descr "Tactile switch, 6x6 mm, H4.3 mm, 6.5 mm pitch, https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf")
 		(tags "Omron B3F-10xx SPST 1P1T")
 		(property "Reference" "SW7"
-			(at 3.25 -2.05 0)
+			(at 3.25 -2.05 90)
 			(layer "F.SilkS")
 			(uuid "c682a4fe-487d-4d96-9e4a-7a089cbdc8e7")
 			(effects
@@ -101,7 +102,7 @@
 			)
 		)
 		(property "Value" "B3F-1000"
-			(at 3.25 6.5 0)
+			(at 3.25 6.5 90)
 			(layer "F.Fab")
 			(uuid "56e087a9-76ea-4827-aa58-667902f2c269")
 			(effects
@@ -112,7 +113,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 0)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -125,7 +126,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 0)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -140,16 +141,6 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 0.13 3.35)
-			(end 0.13 1.15)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "22fef526-9bb7-4d76-b7ff-622003ecadf1")
-		)
-		(fp_line
 			(start 0.75 -0.87)
 			(end 5.75 -0.87)
 			(stroke
@@ -160,16 +151,6 @@
 			(uuid "e242bc00-1ae1-40c4-a786-7da5cf77aee2")
 		)
 		(fp_line
-			(start 0.75 5.37)
-			(end 5.75 5.37)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0a8185d0-6604-486d-9ecd-6b3c66f958f3")
-		)
-		(fp_line
 			(start 6.37 1.15)
 			(end 6.37 3.35)
 			(stroke
@@ -178,6 +159,26 @@
 			)
 			(layer "F.SilkS")
 			(uuid "d09fa214-cc55-44c0-8057-503cf518f2b9")
+		)
+		(fp_line
+			(start 0.13 3.35)
+			(end 0.13 1.15)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "22fef526-9bb7-4d76-b7ff-622003ecadf1")
+		)
+		(fp_line
+			(start 0.75 5.37)
+			(end 5.75 5.37)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "0a8185d0-6604-486d-9ecd-6b3c66f958f3")
 		)
 		(fp_circle
 			(center 3.25 2.25)
@@ -192,16 +193,6 @@
 		)
 		(fp_line
 			(start -1.1 -1.1)
-			(end -1.1 5.6)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "98e95605-bf36-479d-a105-b15e6590f477")
-		)
-		(fp_line
-			(start -1.1 -1.1)
 			(end 7.6 -1.1)
 			(stroke
 				(width 0.05)
@@ -211,14 +202,14 @@
 			(uuid "ffb5534c-1d3a-49e0-a257-fcc561927f14")
 		)
 		(fp_line
-			(start -1.1 5.6)
-			(end 7.6 5.6)
+			(start -1.1 -1.1)
+			(end -1.1 5.6)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "134e40ff-ddef-4fb5-b1bd-50808e0d6c00")
+			(uuid "98e95605-bf36-479d-a105-b15e6590f477")
 		)
 		(fp_line
 			(start 7.6 5.6)
@@ -231,14 +222,24 @@
 			(uuid "e7e212e8-89ff-497f-bdf0-02a76d8c8b07")
 		)
 		(fp_line
-			(start 0.25 -0.75)
-			(end 0.25 5.25)
+			(start -1.1 5.6)
+			(end 7.6 5.6)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "134e40ff-ddef-4fb5-b1bd-50808e0d6c00")
+		)
+		(fp_line
+			(start 6.25 -0.75)
+			(end 6.25 5.25)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "9e0aae7a-f5a1-4a13-8835-16cf8b89334e")
+			(uuid "d69bed85-3dbc-4754-81e3-f4d4d79356fc")
 		)
 		(fp_line
 			(start 0.25 -0.75)
@@ -251,6 +252,16 @@
 			(uuid "3e2020ac-4074-40f1-ba40-952eb27a3dcd")
 		)
 		(fp_line
+			(start 0.25 -0.75)
+			(end 0.25 5.25)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "9e0aae7a-f5a1-4a13-8835-16cf8b89334e")
+		)
+		(fp_line
 			(start 0.25 5.25)
 			(end 6.25 5.25)
 			(stroke
@@ -260,18 +271,8 @@
 			(layer "F.Fab")
 			(uuid "adf81e4f-a095-450b-8ba1-4308981708dd")
 		)
-		(fp_line
-			(start 6.25 -0.75)
-			(end 6.25 5.25)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "d69bed85-3dbc-4754-81e3-f4d4d79356fc")
-		)
 		(fp_text user "${REFERENCE}"
-			(at 3.25 2.25 0)
+			(at 3.25 2.25 90)
 			(layer "F.Fab")
 			(uuid "707e2ed5-2382-47f9-aced-20f4818541f7")
 			(effects
@@ -282,7 +283,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 90)
 			(size 1.7 1.7)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -292,7 +293,7 @@
 			(uuid "780a80f4-aa38-47af-b64d-2880bc0918e2")
 		)
 		(pad "1" thru_hole circle
-			(at 6.5 0)
+			(at 6.5 0 90)
 			(size 1.7 1.7)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -301,7 +302,7 @@
 			(uuid "78673f8e-52bf-432a-b204-b9df5902c60b")
 		)
 		(pad "2" thru_hole circle
-			(at 0 4.5)
+			(at 0 4.5 90)
 			(size 1.7 1.7)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -310,7 +311,7 @@
 			(uuid "f6a60ab8-1aaa-448a-acab-ebfa96f4a76e")
 		)
 		(pad "2" thru_hole circle
-			(at 6.5 4.5)
+			(at 6.5 4.5 90)
 			(size 1.7 1.7)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -334,7 +335,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "d501554f-f33a-4521-8770-85ba1fa81563")
-		(at 20 20)
+		(at 49.295 72.295)
 		(descr "Through hole straight pin header, 1x02, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x02 2.54mm single row")
 		(property "Reference" "J13"
@@ -559,4 +560,161 @@
 		)
 	)
 	(embedded_fonts no)
+	(gr_poly
+		(pts
+			(xy 13.5 70.5)
+			(xy 37.5 70.5)
+			(xy 37.5 85.5)
+			(xy 13.5 85.5)
+		)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "Edge.Cuts")
+		(uuid "44ed4d18-c481-45cf-80e1-06279fec4374")
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "F.Cu" "B.Cu")
+		(uuid "096c12f1-ff76-48c7-8dfa-562e5a5a7f09")
+		(name "keepout: FSW1 standoff hole A")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads not_allowed)
+			(copperpour not_allowed)
+			(footprints not_allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 20.4031 78)
+				(xy 20.3377 78.6639)
+				(xy 20.1441 79.3023)
+				(xy 19.8296 79.8907)
+				(xy 19.4064 80.4064)
+				(xy 18.8907 80.8296)
+				(xy 18.3023 81.1441)
+				(xy 17.6639 81.3377)
+				(xy 17 81.4031)
+				(xy 16.3361 81.3377)
+				(xy 15.6977 81.1441)
+				(xy 15.1093 80.8296)
+				(xy 14.5936 80.4064)
+				(xy 14.1704 79.8907)
+				(xy 13.8559 79.3023)
+				(xy 13.6623 78.6639)
+				(xy 13.5969 78)
+				(xy 13.6623 77.3361)
+				(xy 13.8559 76.6977)
+				(xy 14.1704 76.1093)
+				(xy 14.5936 75.5936)
+				(xy 15.1093 75.1704)
+				(xy 15.6977 74.8559)
+				(xy 16.3361 74.6623)
+				(xy 17 74.5969)
+				(xy 17.6639 74.6623)
+				(xy 18.3023 74.8559)
+				(xy 18.8907 75.1704)
+				(xy 19.4064 75.5936)
+				(xy 19.8296 76.1093)
+				(xy 20.1441 76.6977)
+				(xy 20.3377 77.3361)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "F.Cu" "B.Cu")
+		(uuid "00021eb7-0456-4674-86c0-4312b9cb7181")
+		(name "keepout: FSW1 standoff hole B")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads not_allowed)
+			(copperpour not_allowed)
+			(footprints not_allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 37.4031 78)
+				(xy 37.3377 78.6639)
+				(xy 37.1441 79.3023)
+				(xy 36.8296 79.8907)
+				(xy 36.4064 80.4064)
+				(xy 35.8907 80.8296)
+				(xy 35.3023 81.1441)
+				(xy 34.6639 81.3377)
+				(xy 34 81.4031)
+				(xy 33.3361 81.3377)
+				(xy 32.6977 81.1441)
+				(xy 32.1093 80.8296)
+				(xy 31.5936 80.4064)
+				(xy 31.1704 79.8907)
+				(xy 30.8559 79.3023)
+				(xy 30.6623 78.6639)
+				(xy 30.5969 78)
+				(xy 30.6623 77.3361)
+				(xy 30.8559 76.6977)
+				(xy 31.1704 76.1093)
+				(xy 31.5936 75.5936)
+				(xy 32.1093 75.1704)
+				(xy 32.6977 74.8559)
+				(xy 33.3361 74.6623)
+				(xy 34 74.5969)
+				(xy 34.6639 74.6623)
+				(xy 35.3023 74.8559)
+				(xy 35.8907 75.1704)
+				(xy 36.4064 75.5936)
+				(xy 36.8296 76.1093)
+				(xy 37.1441 76.6977)
+				(xy 37.3377 77.3361)
+			)
+		)
+	)
+	(gr_circle
+		(center 17 78)
+		(end 18.6 78)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "Edge.Cuts")
+		(uuid "e260326e-a053-4f04-85b4-375ffcf24809")
+	)
+	(gr_circle
+		(center 34 78)
+		(end 35.6 78)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "Edge.Cuts")
+		(uuid "c4939426-2567-4f5e-80a3-3c0021ac0bbc")
+	)
 )
