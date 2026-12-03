@@ -73,8 +73,18 @@ Controller ruling (the owner may override): **where the model and a photo readin
 the model's figure**, because it is the maker's geometry for this revision and the photo readings carry jaw
 placement; the larger USB overhang (1.30) is also the one that keeps more room in front of the port.
 
-**Still needed from the owner: G, the plugs** (the USB cable's plug and the ST-Link's cable connector:
-body length and width, straight or right-angle).
+**The data sheet's drawing.** Asked for the plug sizes, the owner asked *"what plugs?"*, then, after the
+question was explained, sent a screenshot of the Electrosmith Daisy Seed data sheet's "Technical Drawing"
+(page 10): board 51.15 x 18; USB socket 8 wide, 3 tall, 1 past the board edge; pins 8.4 below; tallest part
+5.6; a 1.6 figure at the board. These agree with the model to within the drawing's rounding (USB 1 against
+the model's 1.30 and photo 3's 0.98); the model's figures stand, by the ruling above.
+
+**G, the plugs: no owner figures; sized by controller ruling (the owner may override).** The owner did not
+give plug sizes and is not asked again. The layout keeps clear, in front of the Seed's USB-C socket, the
+largest USB-C plug body the USB Type-C specification allows, and around the 2 x 5 debug header the body of
+a 10-pin 1.27 mm cable connector, each from a fetched document with its figures cited (plan 2). If the
+space in front of the USB-C socket cannot hold a straight plug where layout B puts the Seed, the render
+shows it and the owner decides.
 
 **Pin 1.** With the chip side up and the USB end on the left, the photos show "1" printed at the bottom-left
 corner pin and "40" at the top-left, so pin 1 is the USB-end pin of the lower row in that view. The request
