@@ -1667,8 +1667,9 @@ Controller ruling (the owner may override), implementing plan 2 ruling 5. **On t
     within the tolerance would put that 0.50 dip onto the board edge. KiCad's footprint notches the board under the
     nose (its Edge.Cuts reference, x +/-2.2).
   A drawing would need to show the rear strip seen from above and in section: the wall, the three mouths, the
-  board edge at y 1.0, and these pads and noses with their distances. **Held by:** `EXPECTED CONFLICT
-  (controller/owner): the rear edge at y 1.0 is too close for the USB4085 shell pads and the SJ1 noses`.
+  board edge at y 1.0, and these pads and noses with their distances. **Resolved by CR-SEED-REAR-EDGE-TABS**
+  (fix round 2): the rear edge steps toward the wall behind each part. The y 1.0 figures above remain as the
+  test's control (`without the tabs the USB4085 shell pads would be 0.15 from the y 1.0 edge`).
 - **Cost:** three wall openings (none exist in layout B, spec lines 357-363), sized from these figures by the
   enclosure work. **If the owner overrides** the order, only `rear-wall.ts`'s x figures change.
 - **R10 checked and NOT applied (Task 4 fix round 1).** The controller proposed "mouths 0.5 behind the rear wall's
@@ -1691,8 +1692,58 @@ Controller ruling (the owner may override), implementing plan 2 ruling 5. **On t
     figures (USB shell pad copper 0.65 from the edge, SJ1 NPTH edge 0.60), but needs 0.5 of recess (0.35 for the
     SJ1) that the plugs do not have (0.11 and 0) and leaves the SJ1 bodies 0.54 from the J1 tails, under the 1 mm
     tolerance.
-  - **So the rear-edge conflict stays open** for the outline (a local tab under the USB4085 to the footprint's own
-    PCB Edge mark, and the SJ1 notch) or for a different receptacle or jack.
+  - So R10 left the rear-edge conflict open. CR-SEED-REAR-EDGE-TABS (R11) then resolved it in the outline.
+
+### CR-SEED-REAR-EDGE-TABS
+
+Controller ruling R11 (the owner may override), replacing R10 (recorded above under CR-SEED-REAR-WALL as checked
+and not applied). **The parts stay where CR-SEED-REAR-WALL puts them, with their mouths at the wall. The main
+board's rear edge steps toward the wall behind each one, so its pads and holes clear the edge by the fab
+standard's copper-to-edge project value, 0.5 (`docs/standards/pcbway-fab-rules.md` line 37). Elsewhere the rear
+edge stays at y 1.0 (CR-SEED-REAR-EDGE).**
+
+| Tab | x | Edge y = gap to the rear wall's inner face at the top-panel plan | Set by |
+| --- | --- | --- | --- |
+| J19 USB4085 | 35.665 .. 46.215 | **0.65** | the rear shell pads "SH" (local y 4.36, 1.7 long) reach y 1.15; 1.15 - 0.5 |
+| J17 SJ1-3523N (MIDI OUT) | 53.24 .. 65.44, notch 57.14 .. 61.54 at y 1.0 | **0.60** | the front Ø1.2 NPTH holes (local y 2.5) reach y 1.10; 1.10 - 0.5 |
+| J18 SJ1-3523N (MIDI IN) | 67.24 .. 79.44, notch 71.14 .. 75.54 at y 1.0 | **0.60** | as J17 |
+
+- **Computed from the footprints, not rounded.** Each tab's y is the extent of the part's pads and holes nearest the
+  wall, less 0.5. Each tab's width is the part's pad and hole extent across x plus 0.5 each side: the USB4085's
+  pads span local x -1.8..7.75, and the SJ1-3523N's pads and holes span -5.6..5.6. `REAR_EDGE_TABS` in
+  `circuits/h7-seed-prototype/layout/rear-wall.ts` computes them from the anchors and these extents.
+  `layout/outline.ts` builds the rear edge from them. The test re-reads every pad and NPTH hole from the footprint
+  files and checks two things: that each part clears the stepped outline by at least 0.5, and that it is within
+  0.01 of 0.5, so no edge is stepped further toward the wall than it needs to be.
+- **The nose notches were added by this ruling's implementer, beyond R11's text.** The SJ1-3523N's Ø6.00 nose
+  (axis 2.50, Same Sky SJ1-352XN p. 2) dips below the top face within 1.66 of its axis and ends at y 0.90. A
+  tab at y 0.60 under it would put the board in the nose's way. Each SJ1 tab therefore keeps a 4.4-wide notch
+  back to y 1.0 under the nose: the footprint's own notch width (its Edge.Cuts reference, x +/-2.2). The notch
+  corners are 2.2 from the nearest NPTH hole. The nose clears the notch floor by 0.10, as it cleared the untabbed
+  edge before.
+- **Corners are square.** The fab standard sets no minimum inside radius for a routed edge (pcbway-fab-rules.md has
+  no such row). The router's bit leaves its own radius in each inside corner; the shell pads and holes keep their
+  0.5 to the straight edges in any case.
+- **The floor of this ruling:** no tab within 0.25 of the wall's inner face. The nearest is 0.60.
+- **Cost.** At these tabs the board edge is 0.60 / 0.65 from the rear wall's inner face, **less than the 1 mm
+  tolerance** (MC:285) that CR-SEED-REAR-EDGE kept everywhere else. A board placed 0.6 too far rearward would
+  touch the wall there. The board is located by the pot bushings in their panel holes (MC:412), not by its edge.
+- **The wall draft.** The plan is quoted at the top panel. The sources say the walls slope outward going down:
+  `docs/h7-platform/mechanical-and-controls.md:141`, *"112.66 × 87.16 (the walls draft outward: 113.83 × 89.50 at
+  the rim)"*; and `docs/h7-seed-prototype/seed-measurements.md:42-43`, *"Both inner and outer faces carry the same
+  draft, so the thickness does not change with depth."* So the real gap at the board's depth (10.7 to 12.3 below
+  the panel) is no smaller than the figures above. **How much larger is not quantified**: the sources give the
+  draft only as its two end figures.
+- **Held by:** in `tests/circuits/h7-seed-prototype-mech.test.ts`:
+  - `each rear-wall part's pads and holes clear the stepped outline by at least 0.5 (CR-SEED-REAR-EDGE-TABS)`;
+  - `the SJ1-3523N noses stay off the board: each tab keeps a notch to y 1.0 under the nose`;
+  - `every point of the main outline keeps the computed minimum from the walls' inner faces`;
+  - the control, `without the tabs the USB4085 shell pads would be 0.15 from the y 1.0 edge`.
+
+  In `tests/circuits/h7-seed-prototype-layout-data.test.ts`: the outline test now allows a tab's y within its span,
+  and still requires y 1.0 everywhere else.
+- **If the owner overrides** (no tabs), the rear-edge conflict returns as CR-SEED-REAR-WALL describes it:
+  0.15 copper-to-edge at the USB4085 and 0.10 hole-to-edge at the SJ1-3523Ns.
 
 ### CR-SEED-MODULE-OUTLINE
 

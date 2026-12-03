@@ -22,6 +22,7 @@ import {
   SEED, SEED_PLACEMENT, SEED_SEATED, seatedDepthBelowUnderside, seedPinPosition, seedToBox,
 } from "../../circuits/h7-seed-prototype/layout/seed.ts"
 import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE, REAR_EDGE_CLEARANCE, WALL_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+import { REAR_EDGE_TABS } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
 import { RULE_MINIMUMS } from "../../tools/pcb/fab-standard.ts"
 
 const TOL = 0.01
@@ -317,6 +318,8 @@ const c = WALL_CLEARANCE.value
 const rc = REAR_EDGE_CLEARANCE.value
 const X = BOX.insideX.value
 const Y = BOX.insideY.value
+/** The nearest the main outline may come to the rear wall at x: a rear-wall tab's y inside its span, else rc. */
+const rearLimit = (x: number): number => Math.min(rc, ...REAR_EDGE_TABS.filter((t) => x >= t.xMin - 1e-9 && x <= t.xMax + 1e-9).map((t) => t.y))
 
 describe("outlines", () => {
   test("outlines are closed, simple, and inside the box less the walls and corner allowances", () => {
@@ -334,7 +337,7 @@ describe("outlines", () => {
         expect({ name, i, j, cross: segmentsCross(a, b, p, q) }).toEqual({ name, i, j, cross: false })
       }
       for (const p of samples(poly)) {
-        const ok = p.x >= c - 1e-9 && p.x <= X - c + 1e-9 && p.y >= rc - 1e-9 && p.y <= Y - c + 1e-9 &&
+        const ok = p.x >= c - 1e-9 && p.x <= X - c + 1e-9 && p.y >= rearLimit(p.x) - 1e-9 && p.y <= Y - c + 1e-9 &&
           cornerAllowances().every((k) => !(p.x > k.xMin + 1e-9 && p.x < k.xMax - 1e-9 && p.y > k.yMin + 1e-9 && p.y < k.yMax - 1e-9))
         if (!ok) throw new Error(`${name} outline point (${p.x}, ${p.y}) is in a wall clearance or a corner allowance`)
       }
@@ -342,7 +345,12 @@ describe("outlines", () => {
     }
     const xs = MAIN_OUTLINE.map((p) => p.x)
     const ys = MAIN_OUTLINE.map((p) => p.y)
-    expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([c, X - c, rc, Y - c])
+    const tabMin = Math.min(...REAR_EDGE_TABS.map((t) => t.y))
+    expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([c, X - c, tabMin, Y - c])
+    // away from the rear-wall tabs (CR-SEED-REAR-EDGE-TABS) the rear edge is CR-SEED-REAR-EDGE's y 1.0
+    const untabbed = MAIN_OUTLINE.filter((p) => p.y < c && !REAR_EDGE_TABS.some((t) => p.x >= t.xMin && p.x <= t.xMax))
+    expect(untabbed.length).toBeGreaterThan(0)
+    expect(untabbed.every((p) => p.y === rc)).toBe(true)
   })
   test("each hung board is MC §5's 24 x 15 rectangle at layout B's position", () => {
     const bounds = (p: Poly): number[] => [Math.min(...p.map((q) => q.x)), Math.max(...p.map((q) => q.x)), Math.min(...p.map((q) => q.y)), Math.max(...p.map((q) => q.y))]
@@ -355,7 +363,8 @@ describe("outlines", () => {
     const edge = RULE_MINIMUMS.min_copper_edge_clearance
     if (edge === undefined) throw new Error("tools/pcb/fab-standard.ts RULE_MINIMUMS has no min_copper_edge_clearance")
     expect(edge).toBe(0.5) // docs/standards/pcbway-fab-rules.md:37, project value
-    const rearY = Math.min(...MAIN_OUTLINE.map((p) => p.y))
+    // the rear edge behind the relays: away from the rear-wall tabs it is y rc
+    const rearY = Math.min(...MAIN_OUTLINE.filter((p) => !REAR_EDGE_TABS.some((t) => p.x >= t.xMin && p.x <= t.xMax)).map((p) => p.y))
     let nearest = Infinity
     for (const ref of ["K1", "K2"]) for (const pad of geometryOf(ref).pads) {
       const centre = placeLocal(anchor(ref), pad)

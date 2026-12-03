@@ -9,6 +9,8 @@
  * fail loudly if the geometry changes under them.
  */
 import { describe, expect, test } from "bun:test"
+import fs from "node:fs"
+import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
 import { footprintFilePath, isThroughHole } from "../../lib/kicad/footprint-pads.ts"
 import { h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
@@ -19,11 +21,11 @@ import { ANCHORS, LAYOUT_B_ANCHORS, type Anchor } from "../../circuits/h7-seed-p
 import { placeLocal, placeRect, type Point, type Rect } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import { SEED, SEED_SEATED, seedPinPosition, seedToBox } from "../../circuits/h7-seed-prototype/layout/seed.ts"
-import { MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+import { MAIN_OUTLINE, REAR_EDGE_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { FETCHED_DOCUMENTS, citedDocuments } from "../../circuits/h7-seed-prototype/layout/sources.ts"
 import { LEAD_TRIM, OPEN_HEIGHTS, PART_HEIGHTS, heightOf } from "../../circuits/h7-seed-prototype/layout/heights.ts"
 import { BOARD_KEEPOUTS, NMJ6_REAR_TAB, VOLUMES, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
-import { REAR_WALL_ANCHORS, REAR_WALL_BODIES } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
+import { REAR_EDGE_TABS, REAR_WALL_ANCHORS, REAR_WALL_BODIES } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
 import {
   ACTUATORS, BUILDS, CHOSEN_BUILD, COLLAR_ALLOWANCE, SCREW, SWITCHES, restGap, restGapWindow, STANDOFF_POSITIONS,
 } from "../../circuits/h7-seed-prototype/layout/footswitch.ts"
@@ -54,6 +56,34 @@ const bounds = (poly: readonly Point[]): Rect => ({
 })
 const planGap = (p: Rect, q: Rect): number =>
   Math.hypot(Math.max(0, p.xMin - q.xMax, q.xMin - p.xMax), Math.max(0, p.yMin - q.yMax, q.yMin - p.yMax))
+/** Every pad and every non-plated hole of a footprint, read from its file: centre and extent in its own frame. */
+function padsAndHoles(ref: string): readonly { x: number; y: number; w: number; h: number }[] {
+  const root = parseSexpr(fs.readFileSync(footprintFilePath(footprintOf(ref), FP_DIR, PROJECT_FOOTPRINT_LIBRARIES), "utf8"))
+  return children(root, "pad").map((p) => {
+    const at = child(p, "at")
+    const size = child(p, "size")
+    const n = (node: typeof at, i: number): number => {
+      const v = Number(node?.atoms[i])
+      if (!Number.isFinite(v)) throw new Error(`${ref}: a pad has no number at position ${i}`)
+      return v
+    }
+    const angle = Number(at?.atoms[2] ?? 0)
+    const quarter = Math.round(angle / 90) % 2 !== 0
+    const w = n(size, 0)
+    const h = n(size, 1)
+    return { x: n(at, 0), y: n(at, 1), w: quarter ? h : w, h: quarter ? w : h }
+  })
+}
+function insidePoly(poly: readonly Point[], p: Point): boolean {
+  let hit = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]
+    const b = poly[j]
+    if (a === undefined || b === undefined) continue
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit
+  }
+  return hit
+}
 const overlap = (a0: number, a1: number, b0: number, b1: number): number => Math.min(a1, b1) - Math.max(a0, b0)
 const near = (a: number, b: number, tol = 0.005): boolean => Math.abs(a - b) <= tol
 
@@ -253,19 +283,52 @@ describe("rear wall (rear-wall.ts, ruling 5)", () => {
     expect(Math.abs(centre(usb) - (dm + dp) / 2)).toBeLessThan(0.01)
   })
 
-  test("EXPECTED CONFLICT (controller/owner): the rear edge at y 1.0 is too close for the USB4085 shell pads and the SJ1 noses", () => {
-    // USB4085: shell pad "SH" at local (-1.35, 4.36), 1.7 long; the footprint's PCB Edge mark is 2.51 behind the mouth
-    const usb = anchor("J19")
-    const sh = placeLocal(usb, { x: -1.35, y: 4.36 })
-    const copperToEdge = sh.y - 1.7 / 2 - 1.0
-    expect(near(copperToEdge, 0.15, 0.01)).toBe(true)
-    expect(copperToEdge).toBeLessThan(RULE_MINIMUMS.min_copper_edge_clearance)
-    // SJ1-3523N: the Ø6.00 nose at axis 2.50 dips 0.50 below the top face; its back end is the body front
-    const sj = REAR_WALL_BODIES.J17
-    if (sj === undefined) throw new Error("no J17 body")
-    expect(near(1.0 - sj.yMin, 0.1, 0.01)).toBe(true) // nose clears the edge by 0.10, under the 1 mm tolerance
-    const edgeY = Math.min(...MAIN_OUTLINE.map((p) => p.y))
-    expect(edgeY).toBe(1.0)
+  test("control: without the tabs the USB4085 shell pads would be 0.15 from the y 1.0 edge", () => {
+    const sh = placeLocal(anchor("J19"), { x: -1.35, y: 4.36 }) // shell pad "SH", 1.7 long
+    expect(near(sh.y - 1.7 / 2 - REAR_EDGE_CLEARANCE.value, 0.15, 0.01)).toBe(true)
+  })
+
+  test("each rear-wall part's pads and holes clear the stepped outline by at least 0.5 (CR-SEED-REAR-EDGE-TABS)", () => {
+    const edge = RULE_MINIMUMS.min_copper_edge_clearance
+    const segs = MAIN_OUTLINE.slice(1).map((p, i) => {
+      const q = MAIN_OUTLINE[i]
+      if (q === undefined) throw new Error("outline index")
+      return { xMin: Math.min(p.x, q.x), xMax: Math.max(p.x, q.x), yMin: Math.min(p.y, q.y), yMax: Math.max(p.y, q.y) }
+    })
+    for (const a of REAR_WALL_ANCHORS) {
+      const items = padsAndHoles(a.ref)
+      expect(items.length).toBeGreaterThan(0)
+      let nearest = Infinity
+      for (const it of items) {
+        const r = placeRect(a, { xMin: it.x - it.w / 2, xMax: it.x + it.w / 2, yMin: it.y - it.h / 2, yMax: it.y + it.h / 2 })
+        expect({ ref: a.ref, onBoard: insidePoly(MAIN_OUTLINE, { x: (r.xMin + r.xMax) / 2, y: (r.yMin + r.yMax) / 2 }) }).toEqual({ ref: a.ref, onBoard: true })
+        for (const s of segs) nearest = Math.min(nearest, planGap(r, s))
+      }
+      expect({ ref: a.ref, nearest: nearest >= edge - 1e-9 }).toEqual({ ref: a.ref, nearest: true })
+      expect({ ref: a.ref, tight: nearest < edge + 0.01 }).toEqual({ ref: a.ref, tight: true }) // not stepped further than needed
+    }
+  })
+
+  test("the SJ1-3523N noses stay off the board: each tab keeps a notch to y 1.0 under the nose", () => {
+    for (const ref of ["J17", "J18"]) {
+      const a = anchor(ref)
+      const body = REAR_WALL_BODIES[ref]
+      if (body === undefined) throw new Error(`no ${ref} body`)
+      // the nose dips below the top face within sqrt(3.00^2 - 2.50^2) = 1.66 of its axis, back to the body front
+      const dip = Math.sqrt(3.0 * 3.0 - 2.5 * 2.5)
+      for (const dx of [-dip, 0, dip]) expect(insidePoly(MAIN_OUTLINE, { x: a.x + dx, y: body.yMin - 1e-6 })).toBe(false)
+    }
+  })
+
+  test("every point of the main outline keeps the computed minimum from the walls' inner faces", () => {
+    const tabMin = Math.min(...REAR_EDGE_TABS.map((t) => t.y))
+    expect(tabMin).toBeGreaterThan(0.25) // the ruling's floor: no tab within 0.25 of the wall
+    const pts = MAIN_OUTLINE
+    expect(Math.min(...pts.map((p) => p.y))).toBeGreaterThanOrEqual(tabMin - 1e-9)
+    expect(near(tabMin, 0.6)).toBe(true)
+    expect(Math.min(...pts.map((p) => p.x))).toBeGreaterThanOrEqual(1.5 - 1e-9)
+    expect(Math.max(...pts.map((p) => p.x))).toBeLessThanOrEqual(BOX.insideX.value - 1.5 + 1e-9)
+    expect(Math.max(...pts.map((p) => p.y))).toBeLessThanOrEqual(BOX.insideY.value - 1.5 + 1e-9)
   })
 })
 

@@ -24,6 +24,7 @@ import { BOX } from "./box.ts"
 import type { Rect } from "./pose.ts"
 import { seedPinPosition } from "./seed.ts"
 import { cite } from "./sources.ts"
+import { RULE_MINIMUMS } from "../../../tools/pcb/fab-standard.ts"
 
 const WALL_OUTER = -BOX.walls.value
 const mm = (v: number): number => Math.round(v * 1e4) / 1e4
@@ -65,6 +66,50 @@ export const REAR_WALL_ANCHORS: readonly Anchor[] = [
   sj1("J17", midiOutX, "MIDI OUT, left of x 66.34 (Seed pin 14, TX)"),
   sj1("J18", midiInX, "MIDI IN, right of x 66.34 (Seed pin 15, RX)"),
 ]
+
+/**
+ * CR-SEED-REAR-EDGE-TABS: where the main board's rear edge steps toward the wall behind each rear-wall part, so the
+ * part's pads and NPTH holes clear the edge by the fab standard's copper-to-edge project value (0.5,
+ * docs/standards/pcbway-fab-rules.md:37). Elsewhere the rear edge stays at CR-SEED-REAR-EDGE's y 1.0.
+ *
+ * The extents are each footprint's pads and holes (pad size, NPTH drill) in its own frame, read from the files:
+ * - USB4085: pads x -1.8..7.75 (the shell pads "SH" at x -1.35 and 7.3, 0.9 wide), y -0.35..5.21 (the rear "SH"
+ *   pads at y 4.36, 1.7 long, reach 5.21);
+ * - SJ1-3523N: pads and holes x -5.6..5.6 (Ø1.2 NPTH at x +/-5, R/T pads 1.2 wide at x -/+5), y up to 3.1 (the
+ *   front NPTH at y 2.5, Ø1.2). The S pad, R/T pads and the rear NPTH lie further back.
+ * The test re-reads every pad and hole from the files and checks the clearance on the placed outline.
+ *
+ * Each SJ1-3523N tab keeps a notch under the nose: the Ø6.00 nose (axis 2.50) dips below the top face within
+ * +/-1.66 of the axis and ends at the body front, y 0.90 here, so the board must not run under it. The notch is the
+ * footprint's own (its Edge.Cuts reference, x +/-2.2) and its floor is the untabbed edge, y 1.0.
+ */
+export interface RearEdgeTab {
+  readonly ref: string
+  readonly xMin: number
+  readonly xMax: number
+  readonly y: number
+  readonly notch?: { readonly xMin: number; readonly xMax: number; readonly y: number }
+}
+
+const LOCAL_EXTENTS: Readonly<Record<string, { xMin: number; xMax: number; yMax: number }>> = {
+  J19: { xMin: -1.8, xMax: 7.75, yMax: 5.21 },
+  J17: { xMin: -5.6, xMax: 5.6, yMax: 3.1 },
+  J18: { xMin: -5.6, xMax: 5.6, yMax: 3.1 },
+}
+const NOSE_NOTCH_HALF = 2.2
+/** CR-SEED-REAR-EDGE's y 1.0; `outline.ts` holds the same figure as REAR_EDGE_CLEARANCE and checks they agree. */
+const REAR_EDGE_UNTABBED = 1.0
+
+function tabFor(a: Anchor): RearEdgeTab {
+  const e = LOCAL_EXTENTS[a.ref]
+  if (e === undefined) throw new Error(`rear-wall.ts: no pad and hole extents for ${a.ref}; read them from its footprint file`)
+  if (a.rotation !== 180 || a.side !== "top") throw new Error(`rear-wall.ts: ${a.ref}'s tab assumes rotation 180 on the top face, where local (u, v) lands at origin + (-u, -v)`)
+  const edge = RULE_MINIMUMS.min_copper_edge_clearance
+  const tab = { ref: a.ref, xMin: mm(a.x - e.xMax - edge), xMax: mm(a.x - e.xMin + edge), y: mm(a.y - e.yMax - edge) }
+  return a.ref === "J19" ? tab : { ...tab, notch: { xMin: mm(a.x - NOSE_NOTCH_HALF), xMax: mm(a.x + NOSE_NOTCH_HALF), y: REAR_EDGE_UNTABBED } }
+}
+
+export const REAR_EDGE_TABS: readonly RearEdgeTab[] = [usb, ...REAR_WALL_ANCHORS.filter((a) => a.ref !== "J19")].map(tabFor)
 
 /**
  * Each part's body in plan, from its data sheet, placed by its anchor: the USB4085's 8.94 x 9.17 from its mouth; the
