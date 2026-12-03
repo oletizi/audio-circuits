@@ -1584,6 +1584,171 @@ jack and sockets have no free choice: each rotation is the one that points its m
 layout B puts it. Each anchor's pose is the footprint origin's, in KiCad's convention (`layout/pose.ts`),
 and its derivation is written beside it in `layout/anchors.ts`.
 
+## Mechanical facts from data sheets (plan 2, Task 4)
+
+`circuits/h7-seed-prototype/layout/` (`heights.ts`, `clearances.ts`, `rear-wall.ts`, `footswitch.ts`, `sources.ts`),
+checked by `tests/circuits/h7-seed-prototype-mech.test.ts`. Every figure cites a document in `FETCHED_DOCUMENTS`
+(`sources.ts`) by its number, revision, page and URL. Three footprints have no height because a part on them had no
+fetchable data sheet; they are `OPEN_HEIGHTS` and the test lists each as a todo, never as a pass.
+
+### CR-SEED-NMJ6-REAR-EXTENT
+
+Controller ruling (the owner may override). **The NMJ6HCD2 is 23.53 deep from its front face, not layout B's
+20.86, and on the left wall J7 (J_OUT_R) and on the right wall J5 (J_IN_R) reach the rear-row pot pins. Nothing
+moves here; the conflict goes to the owner.**
+
+- **The drawing.** Neutrik ST-NMJ6HCD2 (revision "-", modified 23.02.2021, released;
+  https://www.neutrik.com/media/8582/download/st-nmj6hcd2.PDF?v=3): 20.61 from the front face to the back of the
+  body, 23.53 to the rear tab; 15.67 high, axis 8.14; terminals 4 long. KiCad's footprint draws the same 23.53
+  (rear block x -6.83..-3.91, y 3.765..12.465, 8.7 wide on the axis).
+- **What it reaches.** With the front faces on the wall's inner face (Task 3's anchors), J7's rear block spans
+  x 20.61..23.53, y 35.85..44.55; RV5's pin 1 (POS1, the rear row's pins at y 38) is at x 23.50, 0.03 inside it,
+  before the lead's own width. J5's spans x 89.13..92.05 on the right; RV7's pin 3 is at x 89.16, 0.03 inside it.
+  The jack body sits against the underside, so the pot lead's trimmed tail (up to 1.4 below) and its solder fillet
+  are in the block. J4, J6 and J16 meet nothing: no pot pin row crosses their blocks' y bands.
+- **What would have to move**, for the owner: a jack, or POS1/POS3 by about 1.5 inboard, or a different jack.
+  A drawing would need to show, seen from below, the J7 and J5 bodies at 23.53 with their rear tabs, and RV5's
+  and RV7's three pins at y 38 with the 1.4 trimmed tails, at the 0.03 overlap and the 1 mm tolerance.
+- **Held by:** `EXPECTED CONFLICT (owner): J7's and J5's rear blocks reach POS1's and POS3's pot pins`.
+
+### CR-SEED-LEAD-TRIM
+
+Controller ruling (the owner may override), extending EC-LEAD-TRIM (`mechanical-and-controls.md` lines 100-104)
+and FIG-SOCKET-TAILS (lines 249-253) to every through-hole part of this board.
+
+- **Every THT lead is trimmed after soldering to at most 1.4 past the board's far face**, the figure EC-LEAD-TRIM
+  uses for leads over the module. On this board all parts are through-hole, so the rule is general rather than
+  limited to the module outline.
+- **The Seed sockets' tails, and any underside part's lead that emerges on the top face inside a pot body's Ø17
+  plan, to at most 0.6 above the top face**: the RV16AF-41 body's rear face is 1.6 above the top face, and 1.0 is
+  the tolerance. Each trimmed joint is reflowed or inspected, as EC-LEAD-TRIM says.
+- `PART_HEIGHTS[...].below` is the trimmed figure (`LEAD_TRIM` in `heights.ts`); a lead shorter than the bound
+  keeps its own data-sheet figure (the TSW tails, 0.94; the USB4085, 0.50).
+- **Cost:** one more trim step at assembly for every part, where EC-LEAD-TRIM named only pot, button and LED
+  leads. **If wrong** (a lead left long), it can reach the module outline or a jack body below; the volumes in
+  `clearances.ts` are checked against these figures.
+
+### CR-SEED-REAR-WALL
+
+Controller ruling (the owner may override), implementing plan 2 ruling 5. **On the top face, left to right: J19
+(USB4085, panel USB-C) centred at x 40.94; J17 (MIDI OUT) at x 59.34; J18 (MIDI IN) at x 73.34.**
+
+- **Order from the module's pins, recomputed.** LCF:69 puts the USB-C where its path to the module is short. Under
+  CR-SEED-SEED-HANDEDNESS, `seedPinPosition` puts pins 36/37 (USB D-/D+) at x 42.21 / 39.67, not at the geometry
+  survey's x ~70 (which used the envelope's rotation). MIDI TX/RX are pins 14/15 at x 65.07 / 67.61; the jacks
+  straddle their midpoint 66.34, 2.0 apart (1 tolerance plus 1 for a hand), OUT (TX) on the left.
+- **Depth.** The wall is 2.25 thick. The USB4085's mouth is at the wall's outer face (y -2.25), because the plug
+  must seat and the USB Type-C specification (Release 2.0, Figure 3-80, p. 136) draws the receptacle at the
+  product's exterior surface with the overmold 0.05 min. clear of it. The SJ1-3523N's Ø6.00 nose (3.30 long,
+  Same Sky SJ1-352XN 09/12/2024 p. 2) is 0.15 proud of the outer face so the 11.0 body ends at y 11.90, 1.04 clear
+  of the J1 socket tails at y 12.94.
+- **Plan check:** all three between the relays with at least 1 to spare (x 36.47..79.34 against K2's 22.75 and
+  K1's 89.91), 1.6 clear of the rear-row pot bodies (Ø17 from y 13.5), 7.9 and 2.0 apart.
+- **Two conflicts with the rear edge at y 1.0 (CR-SEED-REAR-EDGE), for the outline's owner:**
+  - the USB4085's rear shell pads (`SH` at local y 4.36, 1.7 long) come to 0.15 of the edge, under the fab
+    standard's 0.5 copper-to-edge. The footprint's own "PCB Edge" mark is 2.51 behind the mouth, i.e. y 0.26 here:
+    the part expects the board to run further toward the wall than the 1 mm tolerance allows;
+  - the SJ1-3523N's nose dips 0.50 below the top face (axis 2.50, Ø6.00) and ends at y 0.90, 0.10 short of the
+    edge, under the 1 mm tolerance; its front NPTH location holes (footprint local y 2.5) land at y 1.70, 0.10 to
+    0.30 from the edge. KiCad's footprint notches the board under the nose (its Edge.Cuts reference, x +/-2.2).
+  A drawing would need to show the rear strip seen from above and in section: the wall, the three mouths, the
+  board edge at y 1.0, and these pads and noses with their distances. **Held by:** `EXPECTED CONFLICT
+  (controller/owner): the rear edge at y 1.0 is too close for the USB4085 shell pads and the SJ1 noses`.
+- **Cost:** three wall openings (none exist in layout B, spec lines 357-363), sized from these figures by the
+  enclosure work. **If the owner overrides** the order, only `rear-wall.ts`'s x figures change.
+
+### CR-SEED-MODULE-OUTLINE
+
+Controller ruling (the owner may override), implementing plan 2 ruling 4. **Our module's outline is placed on J1/J2
+the way the Seed is, by the reflection of CR-SEED-SEED-HANDEDNESS: box x 28.55..83.52, y 10.70..65.82, from the
+underside (z -1.6) to the back plate's centre face (z -20.3), permitting J1 and J2.**
+
+- MC:212 gives the outline in the module frame, x -2.52..52.60, y -3.50..51.47, with J_MOD_A's pins at x 0 and
+  J_MOD_B's at x 15.24 (MC:198), pin n at y 2.54(n-1). Reflected onto the sockets: box x = pin 1's x + module y,
+  box y = pin 1's y + module x, pin 1 at (32.05, 13.22).
+- **Shift from MC:276 (28.85..83.82): -0.30 in x**, because the outline is not symmetric about the pin rows
+  (3.50 before pin 1, 3.21 past pin 20) and the reflection swaps the two ends. y is unchanged.
+- It restricts part bodies, not copper. **Cost:** none beyond ruling 4's. **If wrong** (the module's own layout
+  later places its outline differently) the volume moves with `MODULE` in `clearances.ts`.
+
+### CR-SEED-PLUG-VOLUMES
+
+Controller ruling (the owner may override), implementing plan 2 ruling 6 and `seed-measurements.md` G.
+
+- **USB-C plug.** Section 12.85 (across the receptacle) x 7 (its height): Figure 3-79 (p. 136) of the USB Type-C
+  Cable and Connector Specification, Release 2.0, gives 12.85 and 7 as the recommended minimum spacing between
+  receptacle centres, so a plug's overmold fits inside them; the specification sets no maximum overmold section
+  otherwise. Length 35: Figure 3-11 (p. 57) gives the overmold's (35) as a reference length; **the specification
+  sets no maximum overmold length, and the cable's strain relief beyond the overmold is not dimensioned**, so 35 is
+  the overmold alone. Placed on the Seed's USB-C socket under SEED_SEATED: mouth at box x 29.32, centre y 20.87,
+  z -12.367 (the socket is on the chip side, which faces the back plate); the volume is x -5.68..29.32,
+  y 14.44..27.29, z -15.87..-8.87.
+- **The plug does not fit, and that is the owner's.** From the mouth to the nearest left-wall jack body (J6's rear
+  tab, x 23.53) is 5.79; to the left wall's inner face 29.32. A 35 overmold runs 23.5 into J6's body (y and z
+  overlap fully: J6 spans y 11.3..29.5, z -1.6..-17.27) and 5.68 through the wall. No straight plug can be fitted
+  with the Seed in the box; a right-angle plug's body is not bounded by the specification. A drawing would need to
+  show, from below and in section along y 20.87, the Seed in its sockets with its USB-C mouth, J6 with its rear
+  tab, the left wall, and the 12.85 x 7 x 35 overmold. **Held by:** `EXPECTED CONFLICT (owner): the USB-C plug
+  volume runs into the left-wall jack J6 and through the left wall`.
+- **Debug cable.** A Samtec FFSD-05 IDC socket (FFSD-XX-X-XX.XX-01-X-X-XXX-MKT, revision AW, sheet 1): (5 x 1.27)
+  + 4.19 = 10.54 along the rows, 3.05 across, 5.08 +0.15 high, the -N key 1.02 taken on both sides (5.09 across).
+  Seated on the header's body top: box x 37.03..47.57, y 18.29..23.38, z -18.48..-13.25, 1.82 above the back
+  plate's centre face (0.82 after the tolerance). The ribbon's route beyond the connector is not bounded.
+
+### CR-SEED-FOOTSWITCH-STACKUP
+
+Controller ruling (the owner may override). **The board is laid out for build B (panel between two nuts): the
+B3F-1000 on a 6.0 standoff plus one 0.5 shim, switch top 14.50 below the panel, rest gap 1.50 (Alpha) and 1.41
+(PBS-24-MP), inside both reworked windows. Build A works for the Alpha only.**
+
+- **The B3F-1000** (Omron Cat. No. A070-E1-08): operating force 0.98 +/-0.29 N (0.69..1.27), pretravel 0.25
+  +0.2/-0.1 (largest 0.45), height 4.3 +/-0.2, plunger Ø3.5, terminals 3.5, -25 to +70 °C (p. 2-4). **Not in the
+  data sheet: total travel, and any static-load or end-stop rating** (it refers to Omron's common precautions,
+  which did not fetch).
+- **Method unchanged** from FIG-REST-GAP-WINDOWS (MC:343-348), with FIG-SPRING-RATE's 0.865..1.634 N/mm. The test
+  first reproduces MC's own windows from the Schurter figures (0.80..1.22 and 0.80..1.09), then applies it:
+  - rule 1 (preload at rest at most 30 % of 0.69 N = 0.207 N): floor 1 - 0.207 / 1.634 = **0.873**;
+  - rule 2 (weakest spring at the largest gap still pushes 1.27 N past 0.45 of travel): ceiling Alpha 5.1 - 1 -
+    0.45 - 1.27 / 0.865 = **2.182**, PBS-24-MP 4.97 - ... = **2.052**.
+  The lighter switch widens both windows; the floor moves up from 0.80 to 0.873.
+- **Build B:** 12.30 + 6.0 + 0.5 - 4.3 = 14.50; gaps 1.50 and 1.41; margins 0.63 / 0.54 above the floor and 0.68 /
+  0.64 below the ceilings. The shim (ISO 7092 M3, 0.45..0.55) moves the gap by at most 0.05.
+- **Build A, B3F-1000, shortest listed standoff (5.0):** 12.30 + 5.0 - 4.3 = 13.00; Alpha 2.00 (inside, 0.18
+  under its ceiling); **PBS-24-MP 2.10, 0.05 above its 2.052 ceiling**. Build A with the PBS-24-MP needs a 4.95 or
+  shorter stack, which the Keystone page (5.0 shortest) does not list. The part stays the B3F-1000 (plan 1); this is
+  for the owner only if build A with the PBS-24-MP is wanted. **Held by:** `EXPECTED CONFLICT (owner): build A with
+  the B3F-1000 on the shortest catalogue standoff misses the PBS-24-MP window`.
+- **Load.** The most the stiffest spring puts on the switch when the cap seats, at the smallest gap and the
+  smallest pretravel (0.15): build B 7.27 N (Alpha) / 7.21 N (PBS-24-MP), against MC's 8.42 N for the LSH's build
+  A. **The B3F publishes no rating to set it against** (the LSH's was 50 N / 3 s); this stays open.
+- **Plunger.** The PBS-24-MP's spring tip reaches 1.75 from the axis (MC:395); the B3F's Ø3.5 plunger has a 1.75
+  radius, so the tip lands at the plunger's edge with no margin (the LSH's was 1.80). Confirmed at the first build
+  (CONTROLS-FIRST-BUILD), with the closing check MC:361 already asks for.
+- **Temperature:** -25 to +70 °C covers the 57 °C envelope (R-20).
+
+### CR-SEED-HUNG-STANDOFF
+
+Controller ruling (the owner may override). **Each hung board hangs on two through-hole M3 female/female hex
+standoffs, Keystone 24391 (5.0 hex, 6.0 long; Keystone catalog p. 87), screwed from both sides with ISO 7045 M3
+pan heads, one ISO 7092 M3 washer per screw on the hung board's side (build B). Centres 8.5 either side of each
+axis on y 78: FSW1 (17.0, 78) and (34.0, 78); FSW2 (78.66, 78) and (95.66, 78).**
+
+- **Replaces** MC §5.4's Würth WA-SMSI SMT spacers, which the all-through-hole build excludes; the model carries
+  no spacer part, and the standoffs and screws are hardware, not board parts.
+- **Holes:** Ø3.2 in both boards, with a keep-out of max(head Ø5.6, hex circumradius 2.887) + 0.5 copper clearance
+  on all layers (`BOARD_KEEPOUTS`).
+- **The screw head against the collar.** On the main board's top face each head (ISO 7045:2011 Table 1, M3: dk 5.6,
+  k 2.40 max.) is partly under the 14.05 collar (FSW1's at x 14.2..19.8 against the collar from x 18.475). The
+  collar allowance for build B is 10.7 - 7.09 - 1 = 2.61 (MC:379, MC:396); **2.40 <= 2.61, margin 0.21**. Build A's
+  allowance is 4.70.
+- **On the hung board** each hex is 2.6 from the B3F's 6 x 6 body and inside the 24 x 15 outline (FSW1's hexes at
+  x 14.11..19.89 and 31.11..36.89 against 13.5..37.5).
+- **Depth:** build B hung board top face 18.80 below the panel, underside 20.40, B3F leads trimmed to 21.80, 6.20
+  above the lip's 28.0.
+- **Cost:** two screw heads per footswitch on the top face under the collar, 0.21 below its allowance; the
+  standoffs need hand assembly. **If the owner overrides** (another standoff or length), `footswitch.ts`'s
+  `BUILDS` and `STANDOFF` change and the rest-gap test re-runs.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in
