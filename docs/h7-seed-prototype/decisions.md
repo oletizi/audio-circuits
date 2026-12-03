@@ -1594,22 +1594,35 @@ fetchable data sheet; they are `OPEN_HEIGHTS` and the test lists each as a todo,
 ### CR-SEED-NMJ6-REAR-EXTENT
 
 Controller ruling (the owner may override). **The NMJ6HCD2 is 23.53 deep from its front face, not layout B's
-20.86, and on the left wall J7 (J_OUT_R) and on the right wall J5 (J_IN_R) reach the rear-row pot pins. Nothing
-moves here; the conflict goes to the owner.**
+20.86. In plan, J7's (J_OUT_R) and J5's (J_IN_R) rear tabs reach the rear-row pot pins by 0.03; in three dimensions
+the tab stands 3.925 off the board face and clears the trimmed pot tails by 2.525. No jack moves, and nothing goes
+to the owner.**
 
 - **The drawing.** Neutrik ST-NMJ6HCD2 (revision "-", modified 23.02.2021, released;
   https://www.neutrik.com/media/8582/download/st-nmj6hcd2.PDF?v=3): 20.61 from the front face to the back of the
-  body, 23.53 to the rear tab; 15.67 high, axis 8.14; terminals 4 long. KiCad's footprint draws the same 23.53
-  (rear block x -6.83..-3.91, y 3.765..12.465, 8.7 wide on the axis).
-- **What it reaches.** With the front faces on the wall's inner face (Task 3's anchors), J7's rear block spans
-  x 20.61..23.53, y 35.85..44.55; RV5's pin 1 (POS1, the rear row's pins at y 38) is at x 23.50, 0.03 inside it,
-  before the lead's own width. J5's spans x 89.13..92.05 on the right; RV7's pin 3 is at x 89.16, 0.03 inside it.
-  The jack body sits against the underside, so the pot lead's trimmed tail (up to 1.4 below) and its solder fillet
-  are in the block. J4, J6 and J16 meet nothing: no pot pin row crosses their blocks' y bands.
-- **What would have to move**, for the owner: a jack, or POS1/POS3 by about 1.5 inboard, or a different jack.
-  A drawing would need to show, seen from below, the J7 and J5 bodies at 23.53 with their rear tabs, and RV5's
-  and RV7's three pins at y 38 with the 1.4 trimmed tails, at the 0.03 overlap and the 1 mm tolerance.
-- **Held by:** `EXPECTED CONFLICT (owner): J7's and J5's rear blocks reach POS1's and POS3's pot pins`.
+  body, 23.53 to the rear tab; 15.67 high, axis 8.14; terminals 4 long. The side view does not dimension the tab's
+  height off the board.
+- **The model.** Neutrik's STEP model, "3-D NMJ6HCD2" (https://www.neutrik.com/media/15276/download/3-D%20NMJ6HCD2.stp?v=1,
+  FILE_NAME D-NMJ6HCD2 2012-08-02, sha256 db63ec1a...6e54e), agrees with the drawing on 18.20, 15.67, 23.53 and the
+  4 terminals. Measured with OpenCascade (`docs/h7-seed-prototype/tools/step_region.py`; the measurement is
+  `docs/h7-seed-prototype/tools/nmj6hcd2-rear-tab.txt`): the rear tab, 20.61..23.53 behind the front face, is 8.70
+  wide on the axis and spans **3.925 to 12.355 off the board face**; the body in front of it stands 0.22 off the face;
+  no terminal is behind 17.25. These are the maker's model's figures, not a scaling.
+- **In plan.** With the front faces on the wall's inner face (Task 3's anchors), J7's tab spans x 20.61..23.53,
+  y 35.85..44.55; RV5's pin 1 (POS1, the rear row's pins at y 38) is at x 23.50, 0.03 inside it. J5's spans
+  x 89.13..92.05; RV7's pin 3 at x 89.16 is 0.03 inside it. J4, J6 and J16 meet no pin row.
+- **In three dimensions.** A pot lead's tail ends at most 1.4 below the underside (CR-SEED-LEAD-TRIM), z -3.0; its
+  fillet is above the tip. The tab's nearest face is 3.925 below the underside, z -5.525. **Clearance 2.525**, 1.525
+  more than the 1 mm tolerance. The body in front of the tab ends 20.61 from the wall, 1.79 short of pin 1's pad
+  edge (x 22.40).
+- **Settled at the first build** (ENCLOSURE-FIRST-BUILD) by looking under J7 and J5 with the pots fitted; the
+  figures above say it fits.
+- **Held by:** `in plan the rear tabs of J7 and J5 reach POS1's pin 1 and POS3's pin 3 by 0.03` and `in 3D the rear
+  tabs clear the trimmed pot tails by more than the tolerance, so no jack moves`. A later lead-trim relaxation past
+  about 2.9 would break the second.
+- **Withdrawn:** the first version of this ruling (b343db9a) sent this to the owner as a conflict on the plan overlap
+  alone, assuming the tab sat against the underside. The Task 4 review found the drawing's side view showed it
+  standing off the board, and the model confirms it.
 
 ### CR-SEED-LEAD-TRIM
 

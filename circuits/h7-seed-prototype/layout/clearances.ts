@@ -77,6 +77,19 @@ export const BOARD_KEEPOUTS: readonly BoardKeepout[] = [
   ...(["fsw1", "fsw2"] as const).flatMap((b) => STANDOFF_POSITIONS[b].map((p, i) => standoffHole(`${b.toUpperCase()} standoff hole ${i === 0 ? "A" : "B"}`, p))),
 ]
 
+/**
+ * The NMJ6HCD2's rear tab, in the jack's own terms (CR-SEED-NMJ6-REAR-EXTENT): from `behindFront` back from the
+ * front face, `halfWidth` either side of the axis, and `offFace` measured from the board face it mounts on. Read
+ * from Neutrik's STEP model (docs/h7-seed-prototype/tools/nmj6hcd2-rear-tab.txt); the plan figures agree with the
+ * drawing ST-NMJ6HCD2 (20.61, 23.53).
+ */
+export const NMJ6_REAR_TAB = {
+  behindFront: { min: 20.61, max: 23.53 },
+  halfWidth: 4.35,
+  offFace: { min: 3.925, max: 12.355 },
+  source: `${cite("neutrik-nmj6hcd2-3d", "STEP model", "rear tab z -23.53..-20.61, x +/-4.35, 3.925..12.355 off the board face (step_region.py, docs/h7-seed-prototype/tools/nmj6hcd2-rear-tab.txt)")}; ${cite("neutrik-nmj6hcd2", "sheet 1/1", "20.61 to the body's back, 23.53 to the rear tab")}`,
+} as const
+
 // ---- volumes ----
 
 /**

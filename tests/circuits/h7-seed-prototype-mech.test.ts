@@ -22,7 +22,7 @@ import { SEED, SEED_SEATED, seedPinPosition, seedToBox } from "../../circuits/h7
 import { MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { FETCHED_DOCUMENTS, citedDocuments } from "../../circuits/h7-seed-prototype/layout/sources.ts"
 import { LEAD_TRIM, OPEN_HEIGHTS, PART_HEIGHTS, heightOf } from "../../circuits/h7-seed-prototype/layout/heights.ts"
-import { BOARD_KEEPOUTS, VOLUMES, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { BOARD_KEEPOUTS, NMJ6_REAR_TAB, VOLUMES, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { REAR_WALL_ANCHORS, REAR_WALL_BODIES } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
 import {
   ACTUATORS, BUILDS, CHOSEN_BUILD, COLLAR_ALLOWANCE, SCREW, SWITCHES, restGap, restGapWindow, STANDOFF_POSITIONS,
@@ -157,7 +157,7 @@ describe("volumes and keep-outs (clearances.ts)", () => {
     const v = volume("USB-C plug")
     const b = bounds(v.polygon)
     const j6 = placeRect(anchor("J6"), geometry("J6").fabBounds)
-    const jackDepth = 15.67 // ST-NMJ6HCD2: body 15.67 below the board
+    const jackDepth = heightOf(footprintOf("J6")).above // ST-NMJ6HCD2: body 15.67 below the board
     const intoJack = { x: overlap(b.xMin, b.xMax, j6.xMin, j6.xMax), y: overlap(b.yMin, b.yMax, j6.yMin, j6.yMax), z: overlap(v.zMin, v.zMax, BOX.z.underside.value - jackDepth, BOX.z.underside.value) }
     expect({ x: intoJack.x > 0, y: intoJack.y > 0, z: intoJack.z > 0 }).toEqual({ x: true, y: true, z: true })
     expect(near(b.xMax - j6.xMax, 5.79, 0.02)).toBe(true) // room from the mouth to J6's rear block
@@ -213,7 +213,12 @@ describe("rear wall (rear-wall.ts, ruling 5)", () => {
     for (const a of REAR_WALL_ANCHORS) expect(ANCHORS.includes(a)).toBe(true)
     const k2 = placeRect(anchor("K2"), geometry("K2").fabBounds)
     const k1 = placeRect(anchor("K1"), geometry("K1").fabBounds)
-    const pots = ["RV5", "RV6", "RV7"].map((r) => ({ x: [28.5, 56.33, 84.16][["RV5", "RV6", "RV7"].indexOf(r)] ?? NaN, y: 22 }))
+    // each rear-row pot's shaft axis: its footprint's F.Fab circle placed by its anchor
+    const pots = ["RV5", "RV6", "RV7"].map((r) => {
+      const c = geometry(r).fabCircles[0]
+      if (c === undefined) throw new Error(`${r}: no F.Fab circle`)
+      return placeLocal(anchor(r), { x: c.cx, y: c.cy })
+    })
     const bodies = Object.entries(REAR_WALL_BODIES)
     for (const [ref, body] of bodies) {
       expect({ ref, betweenRelays: body.xMin >= k2.xMax + BOX.tolerance.value && body.xMax <= k1.xMin - BOX.tolerance.value }).toEqual({ ref, betweenRelays: true })
@@ -264,15 +269,41 @@ describe("rear wall (rear-wall.ts, ruling 5)", () => {
   })
 })
 
-describe("NMJ6HCD2 rear extent (Neutrik ST-NMJ6HCD2)", () => {
-  test("EXPECTED CONFLICT (owner): J7's and J5's rear blocks reach POS1's and POS3's pot pins", () => {
-    const j7 = placeRect(anchor("J7"), { xMin: -6.83, xMax: -3.91, yMin: 3.765, yMax: 12.465 })
-    const j5 = placeRect(anchor("J5"), { xMin: -6.83, xMax: -3.91, yMin: 3.765, yMax: 12.465 })
-    expect(near(j7.xMax, 23.53) && near(j5.xMin, 112.66 - 23.53)).toBe(true) // 23.53 from the wall, the drawing's figure
+describe("NMJ6HCD2 rear extent (Neutrik ST-NMJ6HCD2 and its STEP model)", () => {
+  // The rear tab in the footprint's frame: KiCad's F.Fab rear block, x -6.83..-3.91 behind pad T, the front face at
+  // x 16.70 (read from the file), against the model's 20.61..23.53 behind the front face.
+  const fab = (): Rect => {
+    const g = geometry("J7")
+    const front = 16.7
+    const blocks = g.fabSegments.filter((s) => near(s.x1, s.x2, 1e-6) && near(s.x1, front - NMJ6_REAR_TAB.behindFront.max, 0.005))
+    if (blocks.length === 0) throw new Error("no F.Fab edge at the rear tab's end in the NMJ6HCD2 footprint")
+    const ys = blocks.flatMap((s) => [s.y1, s.y2])
+    return { xMin: front - NMJ6_REAR_TAB.behindFront.max, xMax: front - NMJ6_REAR_TAB.behindFront.min, yMin: Math.min(...ys), yMax: Math.max(...ys) }
+  }
+
+  test("in plan the rear tabs of J7 and J5 reach POS1's pin 1 and POS3's pin 3 by 0.03", () => {
+    const tab = fab()
+    expect(near((tab.yMax - tab.yMin) / 2, NMJ6_REAR_TAB.halfWidth, 0.01)).toBe(true) // KiCad's block = the model's width
+    const j7 = placeRect(anchor("J7"), tab)
+    const j5 = placeRect(anchor("J5"), tab)
+    expect(near(j7.xMax, 23.53) && near(j5.xMin, BOX.insideX.value - 23.53)).toBe(true)
     const rv5pin1 = placeLocal(anchor("RV5", LAYOUT_B_ANCHORS), { x: 0, y: 0 })
     const rv7pin3 = placeLocal(anchor("RV7", LAYOUT_B_ANCHORS), { x: 10, y: 0 })
-    expect(rv5pin1.x < j7.xMax && rv5pin1.y > j7.yMin && rv5pin1.y < j7.yMax).toBe(true)
-    expect(rv7pin3.x > j5.xMin && rv7pin3.y > j5.yMin && rv7pin3.y < j5.yMax).toBe(true)
+    expect(near(j7.xMax - rv5pin1.x, 0.03) && rv5pin1.y > j7.yMin && rv5pin1.y < j7.yMax).toBe(true)
+    expect(near(rv7pin3.x - j5.xMin, 0.03) && rv7pin3.y > j5.yMin && rv7pin3.y < j5.yMax).toBe(true)
+  })
+
+  test("in 3D the rear tabs clear the trimmed pot tails by more than the tolerance, so no jack moves", () => {
+    const underside = BOX.z.underside.value
+    const tailTip = underside - LEAD_TRIM.general.value // a pot lead's trimmed tip; its fillet is above the tip
+    const tabNearest = underside - NMJ6_REAR_TAB.offFace.min // the tab's face nearest the board
+    const gap = tailTip - tabNearest
+    expect(near(gap, 2.525, 0.001)).toBe(true)
+    expect(gap).toBeGreaterThan(BOX.tolerance.value)
+    // the body in front of the tab ends 20.61 from the wall, short of pin 1 at 23.50 even counting the 2.2 pad
+    const j7Body = placeRect(anchor("J7"), { xMin: 16.7 - NMJ6_REAR_TAB.behindFront.min, xMax: 16.7, yMin: -0.985, yMax: 17.215 })
+    const rv5pin1 = placeLocal(anchor("RV5", LAYOUT_B_ANCHORS), { x: 0, y: 0 })
+    expect(rv5pin1.x - 2.2 / 2 - j7Body.xMax).toBeGreaterThan(BOX.tolerance.value)
   })
 })
 
