@@ -13,6 +13,11 @@
 # `akcli draw` must report APPLIED (its dry run also exits 0 having written nothing - TOOLING.md
 # step 4), and each block sheet must pass hierarchical-labels.ts's post-condition.
 #
+# SINCE PLAN 2's TASK 6c this reaches the APPROVED sheets from the model at commit ac7bf585, and runs from a
+# checkout of that commit: R15 changed J13/J15's part (4ab6cfa5), so `make draw` here drafts panel with their new
+# Value, its intent check refuses, and the committed sheets are now step 5's (footprints/replay.sh). ../REPLAY.md says
+# how.
+#
 # usage: bash replay.sh <new-or-empty-work-dir>
 set -eu
 set -o pipefail

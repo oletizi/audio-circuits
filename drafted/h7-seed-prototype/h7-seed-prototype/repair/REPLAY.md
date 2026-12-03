@@ -6,12 +6,44 @@
 | | sha256 |
 | --- | --- |
 | start: each block's draft, `build/draw/h7-seed-prototype/<block>/<block>.kicad_sch` as `make draw` writes it (re-papered to US Letter) | the thirteen values in `../RECORD.md`, "The drafts every repair starts from", and in `replay.sh` |
-| end: each block sheet | the thirteen values in `../RECORD.md`, "Sheets", and in `replay.sh` |
+| end of steps 1-4: each block sheet as the owner approved it | the thirteen values in `../RECORD.md`, "Sheets", and in `replay.sh` |
+| end of step 5 (`footprints/replay.sh`): each block sheet as committed now, awaiting re-approval | the thirteen right-hand values in `../RECORD.md`, "AWAITING RE-APPROVAL", and in `footprints/replay.sh` |
 | start: the root's blank text, `assemble-root.ts blank h7-seed-prototype` | `75f643cbe73b8ef457da59901ba3ea317b15f077d8edc3258c8777d737bd9a9e` |
 | end: `h7-seed-prototype.kicad_sch`, the root | `8a1bda55582eb57d9f79ca1443bff4ea77a8ab1305d4820a9559a347a83b5fbc` |
 | end: `h7-seed-prototype.kicad_pro` | `3057caf93454dc691779f0b034287d5f72e5748f758c60120cf58a502803f3f9` |
 
-## Replay
+## Two replays since plan 2's Task 6c, and why
+
+**Step 5 (plan 2, Task 6c) is the footprints**, and it is a repair of existing pages that skips the draft step, so its
+replay starts from the pages' previous committed bytes (`TOOLING.md` step 5.5):
+
+```
+bash drafted/h7-seed-prototype/h7-seed-prototype/repair/footprints/replay.sh <work-dir>
+```
+
+It reads each page from git at `4ab6cfa5` and checks it against its approved sha256. It then makes the project
+`fp-lib-table` (one row, `h7_seed_prototype`, naming `circuits/h7-seed-prototype/footprints.pretty` in place) and
+checks it byte for byte against `../fp-lib-table`. `footprints/write-footprints.ts` then writes the model's footprint
+into the Footprint field of every placed symbol, 322 on the thirteen block pages; the root's six PWR_FLAGs carry
+none. It also writes J13's and J15's Value (controller ruling R15) and resolves every footprint through the committed
+project's fp-lib-tables. `footprints/check-only-footprints.ts` holds each page against its approved copy: only
+Footprint values and J13/J15's Value differ, its tree and line counts agree, and the depth is 0. Each page must then
+reach its new sha256 and be byte-identical to the committed page. Replayed on 2026-12-03 into a new directory: every
+sha256 reached.
+
+**Steps 1-4 (`replay.sh`, below) now replay from a checkout of `ac7bf585`, not from this tree.** Ruling R15 changed
+J13's and J15's part in the model (commit `4ab6cfa5`), so `make draw` now drafts the panel page with their new Value.
+Its generated intent differs from the committed `panel/intent.json` in exactly those two `value` entries, and its
+draft is sha256 `de30442db229917e408b0e83f72919d05bd9984b5432154d36d55b299713ce41`, not the recorded `7a0f6960...`.
+`replay.sh`'s intent check refuses that, by design. The other twelve drafts and intents are unchanged: each draft
+reached its recorded sha256 on 2026-12-03, and each intent is byte-identical to its committed copy. `replay.sh` also
+ends by comparing each sheet with the committed one, and the committed sheets are now step 5's. So steps 1-4 reach
+the approved bytes from the model at `ac7bf585`: a `git worktree add --detach <dir> ac7bf585` with `draughting/copperhead`,
+`draughting/venv-akcli` and `node_modules` linked in (they are not in git), then that checkout's `replay.sh`. Run
+that way on 2026-12-03 into a new directory, it reached every sha256: the thirteen drafts, the thirteen approved block
+sheets, the root and the `.kicad_pro`.
+
+## Replay (steps 1-4)
 
 From the repository root, into a new or empty directory outside the repository (`replay.sh` refuses a non-empty
 one; it stops non-zero, naming the step, when any step cannot run or any file differs):
@@ -73,4 +105,8 @@ sh drafted/h7-seed-prototype/h7-seed-prototype/repair/tools/render-all.sh
 | `tools/survey_block.py` | prints a draft's parts, pin offsets, nets and ports for a layout author |
 | `tools/verify-all.sh` | `verify.sh` on all thirteen pages |
 | `tools/render-all.sh` | renders every sheet to its `.svg` and `../renders/<page>.png` |
-| `replay.sh` | the replay above |
+| `replay.sh` | the replay above (steps 1-4) |
+| `footprints/replay.sh` | step 5's replay, from the approved pages in git to the committed ones |
+| `footprints/write-footprints.ts` | step 5: the model's footprints (and J13/J15's Value) into the pages' fields |
+| `footprints/check-only-footprints.ts` | step 5's proof: a page differs from its approved copy only in those fields |
+| `footprints/compare-netlists.py` | the root's kicadxml exports before and after step 5, compared as sets (Task 6c's check; not run by the replay) |
