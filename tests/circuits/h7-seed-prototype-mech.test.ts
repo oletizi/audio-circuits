@@ -1,0 +1,307 @@
+/**
+ * Plan 2, Task 4: mechanical facts from data sheets, and the rulings they force (`circuits/h7-seed-prototype/layout/`
+ * heights.ts, clearances.ts, footswitch.ts, rear-wall.ts, sources.ts).
+ *
+ * Every figure the layout is later checked against comes from a document in `FETCHED_DOCUMENTS`. A figure whose
+ * document could not be fetched is an OPEN item: it is reported here with `test.todo`, named, and never passes on a
+ * guessed value. The conflicts this task found and may not resolve itself (a jack or a board edge would have to move,
+ * which is the owner's call) are asserted as EXPECTED CONFLICT tests carrying their figures, so they stay visible and
+ * fail loudly if the geometry changes under them.
+ */
+import { describe, expect, test } from "bun:test"
+import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
+import { footprintFilePath, isThroughHole } from "../../lib/kicad/footprint-pads.ts"
+import { h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
+import { DESIGNATORS } from "../../circuits/h7-seed-prototype/designators.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
+import { BOX } from "../../circuits/h7-seed-prototype/layout/box.ts"
+import { ANCHORS, LAYOUT_B_ANCHORS, type Anchor } from "../../circuits/h7-seed-prototype/layout/anchors.ts"
+import { placeLocal, placeRect, type Point, type Rect } from "../../circuits/h7-seed-prototype/layout/pose.ts"
+import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
+import { SEED, SEED_SEATED, seedPinPosition, seedToBox } from "../../circuits/h7-seed-prototype/layout/seed.ts"
+import { MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+import { FETCHED_DOCUMENTS, citedDocuments } from "../../circuits/h7-seed-prototype/layout/sources.ts"
+import { LEAD_TRIM, OPEN_HEIGHTS, PART_HEIGHTS } from "../../circuits/h7-seed-prototype/layout/heights.ts"
+import { BOARD_KEEPOUTS, VOLUMES, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { REAR_WALL_ANCHORS, REAR_WALL_BODIES } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
+import {
+  ACTUATORS, BUILDS, CHOSEN_BUILD, COLLAR_ALLOWANCE, SCREW, SWITCHES, restGap, restGapWindow, STANDOFF_POSITIONS,
+} from "../../circuits/h7-seed-prototype/layout/footswitch.ts"
+import { RULE_MINIMUMS } from "../../tools/pcb/fab-standard.ts"
+
+const network = h7SeedPrototype()
+const FP_DIR = defaultFootprintDir(defaultKicadCli())
+const idOf: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(DESIGNATORS).map(([id, ref]) => [ref, id]))
+const footprintOf = (ref: string): string => {
+  const fp = network.components.find((c) => c.id === idOf[ref])?.part?.footprint
+  if (fp === undefined) throw new Error(`${ref} has no footprint in h7SeedPrototype()`)
+  return fp
+}
+const geometry = (ref: string) => readFootprintGeometry(footprintFilePath(footprintOf(ref), FP_DIR, PROJECT_FOOTPRINT_LIBRARIES))
+const anchor = (ref: string, list: readonly Anchor[] = ANCHORS): Anchor => {
+  const a = list.find((x) => x.ref === ref)
+  if (a === undefined) throw new Error(`no anchor ${ref}`)
+  return a
+}
+const volume = (name: string): MechanicalVolume => {
+  const v = VOLUMES.find((x) => x.name === name)
+  if (v === undefined) throw new Error(`no volume ${name}`)
+  return v
+}
+const bounds = (poly: readonly Point[]): Rect => ({
+  xMin: Math.min(...poly.map((p) => p.x)), xMax: Math.max(...poly.map((p) => p.x)),
+  yMin: Math.min(...poly.map((p) => p.y)), yMax: Math.max(...poly.map((p) => p.y)),
+})
+const planGap = (p: Rect, q: Rect): number =>
+  Math.hypot(Math.max(0, p.xMin - q.xMax, q.xMin - p.xMax), Math.max(0, p.yMin - q.yMax, q.yMin - p.yMax))
+const overlap = (a0: number, a1: number, b0: number, b1: number): number => Math.min(a1, b1) - Math.max(a0, b0)
+const near = (a: number, b: number, tol = 0.005): boolean => Math.abs(a - b) <= tol
+
+// The THT footprints on the board. The model holds every part with a footprint (population.ts); the parts the
+// Seed-default configuration leaves off are the codec path's, all surface mount, so every THT footprint is fitted
+// in some build.
+const THT_FOOTPRINTS = [...new Set(network.components.flatMap((c) => {
+  const fp = c.part?.footprint
+  return fp !== undefined && isThroughHole(fp, FP_DIR, PROJECT_FOOTPRINT_LIBRARIES) ? [fp] : []
+}))].sort()
+
+describe("part heights (heights.ts)", () => {
+  test("every fitted footprint has a height", () => {
+    const missing = THT_FOOTPRINTS.filter((fp) => PART_HEIGHTS[fp] === undefined && OPEN_HEIGHTS[fp] === undefined)
+    expect(missing).toEqual([])
+    const stale = [...Object.keys(PART_HEIGHTS), ...Object.keys(OPEN_HEIGHTS)].filter((fp) => !THT_FOOTPRINTS.includes(fp))
+    expect(stale).toEqual([])
+    for (const [fp, h] of Object.entries(PART_HEIGHTS)) {
+      expect({ fp, open: OPEN_HEIGHTS[fp] !== undefined }).toEqual({ fp, open: false })
+      expect({ fp, above: h.above > 0, below: h.below >= 0 && h.below <= LEAD_TRIM.general.value }).toEqual({ fp, above: true, below: true })
+    }
+  })
+  // Reported as todo, never as pass: run with --todo and each fails with what is missing.
+  for (const [fp, why] of Object.entries(OPEN_HEIGHTS)) {
+    test.todo(`OPEN ITEM: ${fp} has no height from a fetched data sheet`, () => {
+      throw new Error(`${fp}: ${why}. Fetch the data sheet and move the footprint into PART_HEIGHTS`)
+    })
+  }
+
+  test("the Seed sockets' tails keep EC-LEAD-TRIM's 0.6, and the B3F-1000 is 4.3 +/-0.2 tall", () => {
+    expect(PART_HEIGHTS["Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"]?.below).toBe(0.6)
+    expect(PART_HEIGHTS["Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"]?.above).toBe(4.19)
+    expect(PART_HEIGHTS["Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x"]?.above).toBe(4.5)
+  })
+})
+
+describe("sources", () => {
+  test("every keep-out and volume cites a fetched source", () => {
+    const sourced = [
+      ...BOARD_KEEPOUTS.map((k) => ({ name: k.name, source: k.source })),
+      ...VOLUMES.map((v) => ({ name: v.name, source: v.source })),
+      ...Object.entries(PART_HEIGHTS).map(([fp, h]) => ({ name: fp, source: h.source })),
+    ]
+    for (const s of sourced) {
+      const ids = citedDocuments(s.source)
+      expect({ name: s.name, cites: ids.length > 0, unknown: ids.filter((id) => FETCHED_DOCUMENTS[id] === undefined) })
+        .toEqual({ name: s.name, cites: true, unknown: [] })
+    }
+  })
+})
+
+describe("volumes and keep-outs (clearances.ts)", () => {
+  test("every volume's z range lies in the Task 3 frame and inside the box", () => {
+    for (const v of VOLUMES) {
+      const first = v.polygon[0]
+      const last = v.polygon[v.polygon.length - 1]
+      expect({ v: v.name, closed: first !== undefined && last !== undefined && first.x === last.x && first.y === last.y }).toEqual({ v: v.name, closed: true })
+      expect({ v: v.name, ordered: v.zMin < v.zMax }).toEqual({ v: v.name, ordered: true })
+      expect({ v: v.name, inBox: v.zMin >= BOX.z.backPlateCentreFace.value && v.zMax <= BOX.z.panelInnerFace.value }).toEqual({ v: v.name, inBox: true })
+      const throughBoard = v.zMin < BOX.z.topFace.value && v.zMax > BOX.z.underside.value
+      expect({ v: v.name, throughBoard }).toEqual({ v: v.name, throughBoard: false })
+    }
+  })
+
+  test("the module outline is our module's, reflected onto J1/J2 as the Seed is, permitting only J1 and J2", () => {
+    const m = volume("module outline")
+    expect([...m.permits].sort()).toEqual(["J1", "J2"])
+    // MC:212: the outline is x -2.52..52.60, y -3.50..51.47 in the module frame, sockets at x 0 and 15.24 (MC:198),
+    // pin n of J_MOD_A at y 2.54(n-1). Reflected (CR-SEED-SEED-HANDEDNESS): box x = pin1.x + my, box y = pin1.y + mx.
+    const p1 = seedPinPosition(1)
+    const mb = bounds(m.polygon)
+    const want = { xMin: p1.x - 3.5, xMax: p1.x + 51.47, yMin: p1.y - 2.52, yMax: p1.y + 52.6 }
+    expect([near(mb.xMin, want.xMin), near(mb.xMax, want.xMax), near(mb.yMin, want.yMin), near(mb.yMax, want.yMax)]).toEqual([true, true, true, true])
+    expect(near(mb.yMin, 10.7) && near(mb.yMax, 65.82)).toBe(true) // MC:276's y, unchanged
+    expect(near(bounds(m.polygon).xMin - 28.85, -0.3, 0.011)).toBe(true) // the shift from MC:276
+    expect(m.zMin).toBe(BOX.z.backPlateCentreFace.value)
+    expect(m.zMax).toBe(BOX.z.underside.value)
+  })
+
+  test("the USB-C plug volume sits on the Seed's socket axis, at its seated height, out of its mouth", () => {
+    const v = volume("USB-C plug")
+    const mouth = seedToBox({ x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
+    const b = bounds(v.polygon)
+    expect(near(b.xMax, mouth.x)).toBe(true)
+    expect(near(b.xMax - b.xMin, 35)).toBe(true)
+    expect(near((b.yMin + b.yMax) / 2, mouth.y)).toBe(true)
+    expect(near(b.yMax - b.yMin, 12.85)).toBe(true)
+    expect(near((v.zMin + v.zMax) / 2, mouth.z)).toBe(true)
+    expect(near(v.zMax - v.zMin, 7)).toBe(true)
+    expect(mouth.z).toBeLessThan(SEED_SEATED.zPcbBottom) // the socket is on the chip side, which faces the back plate
+  })
+
+  test("EXPECTED CONFLICT (owner): the USB-C plug volume runs into the left-wall jack J6 and through the left wall", () => {
+    const v = volume("USB-C plug")
+    const b = bounds(v.polygon)
+    const j6 = placeRect(anchor("J6"), geometry("J6").fabBounds)
+    const jackDepth = 15.67 // ST-NMJ6HCD2: body 15.67 below the board
+    const intoJack = { x: overlap(b.xMin, b.xMax, j6.xMin, j6.xMax), y: overlap(b.yMin, b.yMax, j6.yMin, j6.yMax), z: overlap(v.zMin, v.zMax, BOX.z.underside.value - jackDepth, BOX.z.underside.value) }
+    expect({ x: intoJack.x > 0, y: intoJack.y > 0, z: intoJack.z > 0 }).toEqual({ x: true, y: true, z: true })
+    expect(near(b.xMax - j6.xMax, 5.79, 0.02)).toBe(true) // room from the mouth to J6's rear block
+    expect(b.xMin).toBeLessThan(0) // 35 of overmold from x 29.32 passes the left wall's inner face
+  })
+
+  test("the debug-cable volume is over the Seed's 2 x 5 header and clears the back plate", () => {
+    const v = volume("debug cable connector")
+    const b = bounds(v.polygon)
+    const pins = SEED.debugHeader.pins
+    const c = seedToBox({ x: (pins.xMin + pins.xMax) / 2, y: (pins.yMin + pins.yMax) / 2, z: SEED.debugHeader.body.zMax })
+    expect(near((b.xMin + b.xMax) / 2, c.x)).toBe(true)
+    expect(near((b.yMin + b.yMax) / 2, c.y)).toBe(true)
+    expect(near(v.zMax, c.z)).toBe(true)
+    expect(v.zMin).toBeGreaterThan(BOX.z.backPlateCentreFace.value + BOX.tolerance.value - 1e-9 - 1.0)
+  })
+
+  test("the collar keep-outs are 14.05 square on each footswitch axis, above the chosen build's allowance", () => {
+    for (const [name, axis] of [["collar FSW1", "FSW1_AXIS"], ["collar FSW2", "FSW2_AXIS"]] as const) {
+      const v = volume(name)
+      const a = anchor(axis)
+      const b = bounds(v.polygon)
+      expect([near(b.xMin, a.x - 7.025), near(b.xMax, a.x + 7.025), near(b.yMin, a.y - 7.025), near(b.yMax, a.y + 7.025)]).toEqual([true, true, true, true])
+      expect(v.zMin).toBe(COLLAR_ALLOWANCE[CHOSEN_BUILD])
+      expect(v.zMax).toBe(BOX.z.panelInnerFace.value)
+    }
+  })
+
+  test("board keep-outs: the Ø7.0 axis holes and the standoff holes, each with the fab copper clearance", () => {
+    const names = BOARD_KEEPOUTS.map((k) => k.name).sort()
+    expect(names).toEqual(["FSW1 axis hole", "FSW1 standoff hole A", "FSW1 standoff hole B", "FSW2 axis hole", "FSW2 standoff hole A", "FSW2 standoff hole B"])
+    for (const k of BOARD_KEEPOUTS) {
+      expect({ k: k.name, copper: k.forbids.includes("copper") && k.layers.includes("F.Cu") && k.layers.includes("B.Cu") }).toEqual({ k: k.name, copper: true })
+    }
+    const axis = BOARD_KEEPOUTS.find((k) => k.name === "FSW1 axis hole")
+    if (axis === undefined) throw new Error("no FSW1 axis hole")
+    // the polygon circumscribes the circle: every edge midpoint is at least the hole radius plus the clearance out
+    const r = 3.5 + RULE_MINIMUMS.min_copper_edge_clearance
+    const c = { x: 25.5, y: 77 }
+    const mids = axis.polygon.slice(1).map((p, i) => {
+      const q = axis.polygon[i]
+      if (q === undefined) throw new Error("polygon index")
+      return Math.hypot((p.x + q.x) / 2 - c.x, (p.y + q.y) / 2 - c.y)
+    })
+    expect(Math.min(...mids)).toBeGreaterThanOrEqual(r - 1e-3)
+    expect(Math.min(...mids)).toBeLessThan(r + 0.01)
+  })
+})
+
+describe("rear wall (rear-wall.ts, ruling 5)", () => {
+  test("rear-wall parts sit between the relays and clear the pot bodies", () => {
+    expect(REAR_WALL_ANCHORS.map((a) => a.ref).sort()).toEqual(["J17", "J18", "J19"])
+    for (const a of REAR_WALL_ANCHORS) expect(ANCHORS.includes(a)).toBe(true)
+    const k2 = placeRect(anchor("K2"), geometry("K2").fabBounds)
+    const k1 = placeRect(anchor("K1"), geometry("K1").fabBounds)
+    const pots = ["RV5", "RV6", "RV7"].map((r) => ({ x: [28.5, 56.33, 84.16][["RV5", "RV6", "RV7"].indexOf(r)] ?? NaN, y: 22 }))
+    const bodies = Object.entries(REAR_WALL_BODIES)
+    for (const [ref, body] of bodies) {
+      expect({ ref, betweenRelays: body.xMin >= k2.xMax + BOX.tolerance.value && body.xMax <= k1.xMin - BOX.tolerance.value }).toEqual({ ref, betweenRelays: true })
+      for (const p of pots) {
+        const dx = Math.max(0, body.xMin - p.x, p.x - body.xMax)
+        const dy = Math.max(0, body.yMin - p.y, p.y - body.yMax)
+        expect({ ref, pot: p.x, clear: Math.hypot(dx, dy) - 17 / 2 >= BOX.tolerance.value }).toEqual({ ref, pot: p.x, clear: true })
+      }
+      // the Seed socket tails on the top face (J1's row, MC:253; Ø0.56 tail, MC:216) clear each body by the tolerance
+      expect({ ref, tails: 13.22 - 0.28 - body.yMax >= BOX.tolerance.value }).toEqual({ ref, tails: true })
+    }
+    bodies.forEach(([r1, b1], i) => bodies.slice(i + 1).forEach(([r2, b2]) => {
+      expect({ pair: `${r1}/${r2}`, ok: planGap(b1, b2) >= BOX.tolerance.value }).toEqual({ pair: `${r1}/${r2}`, ok: true })
+    }))
+    // each part's footprint body, placed by its anchor, lies inside the body the data sheet gives
+    for (const a of REAR_WALL_ANCHORS) {
+      const fab = placeRect(a, geometry(a.ref).fabBounds)
+      const ds = REAR_WALL_BODIES[a.ref]
+      if (ds === undefined) throw new Error(`no data-sheet body for ${a.ref}`)
+      expect({ ref: a.ref, x: near(fab.xMin, ds.xMin, 0.31) && near(fab.xMax, ds.xMax, 0.31) }).toEqual({ ref: a.ref, x: true })
+    }
+  })
+
+  test("USB-C sits nearest Seed pins 36/37 (LCF:69), recomputed under the derived handedness", () => {
+    const usb = REAR_WALL_BODIES.J19
+    const midi = [REAR_WALL_BODIES.J17, REAR_WALL_BODIES.J18]
+    if (usb === undefined || midi.some((m) => m === undefined)) throw new Error("rear-wall bodies missing")
+    const dm = seedPinPosition(36).x
+    const dp = seedPinPosition(37).x
+    expect(near(dm, 42.21) && near(dp, 39.67)).toBe(true)
+    const centre = (r: Rect): number => (r.xMin + r.xMax) / 2
+    expect(Math.abs(centre(usb) - (dm + dp) / 2)).toBeLessThan(0.01)
+  })
+
+  test("EXPECTED CONFLICT (controller/owner): the rear edge at y 1.0 is too close for the USB4085 shell pads and the SJ1 noses", () => {
+    // USB4085: shell pad "SH" at local (-1.35, 4.36), 1.7 long; the footprint's PCB Edge mark is 2.51 behind the mouth
+    const usb = anchor("J19")
+    const sh = placeLocal(usb, { x: -1.35, y: 4.36 })
+    const copperToEdge = sh.y - 1.7 / 2 - 1.0
+    expect(near(copperToEdge, 0.15, 0.01)).toBe(true)
+    expect(copperToEdge).toBeLessThan(RULE_MINIMUMS.min_copper_edge_clearance)
+    // SJ1-3523N: the Ø6.00 nose at axis 2.50 dips 0.50 below the top face; its back end is the body front
+    const sj = REAR_WALL_BODIES.J17
+    if (sj === undefined) throw new Error("no J17 body")
+    expect(near(1.0 - sj.yMin, 0.1, 0.01)).toBe(true) // nose clears the edge by 0.10, under the 1 mm tolerance
+    const edgeY = Math.min(...MAIN_OUTLINE.map((p) => p.y))
+    expect(edgeY).toBe(1.0)
+  })
+})
+
+describe("NMJ6HCD2 rear extent (Neutrik ST-NMJ6HCD2)", () => {
+  test("EXPECTED CONFLICT (owner): J7's and J5's rear blocks reach POS1's and POS3's pot pins", () => {
+    const j7 = placeRect(anchor("J7"), { xMin: -6.83, xMax: -3.91, yMin: 3.765, yMax: 12.465 })
+    const j5 = placeRect(anchor("J5"), { xMin: -6.83, xMax: -3.91, yMin: 3.765, yMax: 12.465 })
+    expect(near(j7.xMax, 23.53) && near(j5.xMin, 112.66 - 23.53)).toBe(true) // 23.53 from the wall, the drawing's figure
+    const rv5pin1 = placeLocal(anchor("RV5", LAYOUT_B_ANCHORS), { x: 0, y: 0 })
+    const rv7pin3 = placeLocal(anchor("RV7", LAYOUT_B_ANCHORS), { x: 10, y: 0 })
+    expect(rv5pin1.x < j7.xMax && rv5pin1.y > j7.yMin && rv5pin1.y < j7.yMax).toBe(true)
+    expect(rv7pin3.x > j5.xMin && rv7pin3.y > j5.yMin && rv7pin3.y < j5.yMax).toBe(true)
+  })
+})
+
+describe("footswitch stack-up (footswitch.ts)", () => {
+  test("control: the method reproduces MC FIG-REST-GAP-WINDOWS for the Schurter LSH", () => {
+    const alpha = restGapWindow(ACTUATORS.alpha, SWITCHES.schurter)
+    const pbs = restGapWindow(ACTUATORS.pbs, SWITCHES.schurter)
+    expect([alpha.floor, alpha.ceiling, pbs.floor, pbs.ceiling].map((v) => Math.round(v * 100) / 100)).toEqual([0.8, 1.22, 0.8, 1.09])
+  })
+
+  test("the footswitch rest gap lies inside the reworked window for the chosen build", () => {
+    expect(CHOSEN_BUILD).toBe("B")
+    for (const act of [ACTUATORS.alpha, ACTUATORS.pbs]) {
+      const w = restGapWindow(act, SWITCHES.b3f)
+      const g = restGap(BUILDS.B, act, SWITCHES.b3f)
+      expect({ act: act.name, g, inside: g >= w.floor && g <= w.ceiling }).toEqual({ act: act.name, g, inside: true })
+    }
+  })
+
+  test("EXPECTED CONFLICT (owner): build A with the B3F-1000 on the shortest catalogue standoff misses the PBS-24-MP window", () => {
+    const w = restGapWindow(ACTUATORS.pbs, SWITCHES.b3f)
+    const g = restGap(BUILDS.A, ACTUATORS.pbs, SWITCHES.b3f)
+    expect(g).toBeGreaterThan(w.ceiling)
+    expect(near(g - w.ceiling, 0.05, 0.01)).toBe(true)
+    const ga = restGap(BUILDS.A, ACTUATORS.alpha, SWITCHES.b3f)
+    const wa = restGapWindow(ACTUATORS.alpha, SWITCHES.b3f)
+    expect(ga >= wa.floor && ga <= wa.ceiling).toBe(true)
+  })
+
+  test("standoff screw heads under the collar stay under the chosen build's allowance, and sit on the hung boards", () => {
+    expect(SCREW.headHeight).toBeLessThanOrEqual(COLLAR_ALLOWANCE[CHOSEN_BUILD])
+    for (const [board, pts] of Object.entries(STANDOFF_POSITIONS)) {
+      const axis = anchor(board === "fsw1" ? "FSW1_AXIS" : "FSW2_AXIS")
+      for (const p of pts) {
+        expect({ board, clearOfHole: Math.hypot(p.x - axis.x, p.y - axis.y) - 3.5 - SCREW.headDiameter / 2 >= BOX.tolerance.value }).toEqual({ board, clearOfHole: true })
+      }
+    }
+  })
+})

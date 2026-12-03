@@ -1,0 +1,137 @@
+/**
+ * The footswitch stack-up reworked for the Omron B3F-1000 (plan 2, Task 4; CR-SEED-FOOTSWITCH-STACKUP and
+ * CR-SEED-HUNG-STANDOFF in docs/h7-seed-prototype/decisions.md).
+ *
+ * The method is MC's (`docs/h7-platform/mechanical-and-controls.md` FIG-REST-GAP-WINDOWS, MC:343-348), unchanged;
+ * only the switch's figures change. The rest gap is the spring tip's height above the switch actuator at rest. Two
+ * rules, each in the worst case of the +/-1 tolerance:
+ * 1. at rest the preload, at the stiffest spring and the smallest gap, is at most 30 % of the switch's smallest
+ *    operating force;
+ * 2. at a full stomp the weakest spring at the largest gap, compressed until the cap seats, less the switch's largest
+ *    travel, pushes at least the switch's largest operating force.
+ * The spring rate is FIG-SPRING-RATE's (MC:339-341): the Alpha's 650 +/-200 gf read over its 5.1 cap travel. The test
+ * checks that this module reproduces MC's own windows from the Schurter figures before trusting it with the B3F.
+ *
+ * switch top below the panel = 12.30 + standoff + shims - switch height (FIG-FOOTSWITCH-BUILDS, MC:352);
+ * rest gap = switch top - spring tip.
+ */
+import { BOX } from "./box.ts"
+import { cite } from "./sources.ts"
+import type { Point } from "./pose.ts"
+
+const GF = 9.80665 / 1000 // N per gram-force
+const CAP_TRAVEL_ALPHA = 5.1
+
+/** FIG-SPRING-RATE (MC:339-341): 450 gf / 5.1 and 850 gf / 5.1, in N/mm. */
+export const SPRING_RATE = {
+  min: (450 * GF) / CAP_TRAVEL_ALPHA,
+  max: (850 * GF) / CAP_TRAVEL_ALPHA,
+  source: "MC:339-341 FIG-SPRING-RATE (the Alpha SF12030F's 650 +/-200 gf over its 5.1 cap travel)",
+} as const
+
+export interface Actuator {
+  readonly name: string
+  /** Spring tip below the panel's inner face in stack-up (a) and (b), MC:330-331. */
+  readonly tip: { readonly a: number; readonly b: number }
+  readonly capTravel: number
+}
+
+export const ACTUATORS = {
+  alpha: { name: "Alpha SF12030F", tip: { a: 11.0, b: 13.0 }, capTravel: 5.1 },
+  pbs: { name: "DAIER PBS-24-MP", tip: { a: 10.9, b: 13.09 }, capTravel: 4.97 },
+} as const satisfies Readonly<Record<string, Actuator>>
+
+export interface TactSwitch {
+  readonly name: string
+  readonly forceMin: number
+  readonly forceMax: number
+  readonly travelMax: number
+  readonly height: number
+  readonly source: string
+}
+
+export const SWITCHES = {
+  schurter: { name: "Schurter LSH (MC §5.3)", forceMin: 1.1, forceMax: 2.1, travelMax: 0.45, height: 4.3, source: "MC:335 (1.6 +/-0.5 N; travel 0.25 +0.2/-0.1)" },
+  b3f: {
+    name: "Omron B3F-1000", forceMin: 0.98 - 0.29, forceMax: 0.98 + 0.29, travelMax: 0.25 + 0.2, height: 4.3,
+    source: `${cite("omron-b3f", "p. 3", "operating force 0.98 +/-0.29 N; pretravel 0.25 +0.2/-0.1 mm; total travel not printed")}; ${cite("omron-b3f", "p. 4", "height 4.3 +/-0.2; plunger Ø3.5")}`,
+  },
+} as const satisfies Readonly<Record<string, TactSwitch>>
+
+export interface Window {
+  readonly floor: number
+  readonly ceiling: number
+}
+
+export function restGapWindow(act: Actuator, sw: TactSwitch): Window {
+  const tol = BOX.tolerance.value
+  return {
+    floor: tol - (0.3 * sw.forceMin) / SPRING_RATE.max,
+    ceiling: act.capTravel - tol - sw.travelMax - sw.forceMax / SPRING_RATE.min,
+  }
+}
+
+export interface Build {
+  readonly name: "A" | "B"
+  readonly stackUp: "a" | "b"
+  readonly standoff: number
+  readonly shims: number
+}
+
+const UNDERSIDE_BELOW_PANEL = BOX.topFaceBelowPanel.value + BOX.boardThickness.value
+const SHIM = 0.5
+
+export const BUILDS = {
+  A: { name: "A", stackUp: "a", standoff: 5.0, shims: 0 },
+  B: { name: "B", stackUp: "b", standoff: 6.0, shims: 1 },
+} as const satisfies Readonly<Record<string, Build>>
+
+/** The build this board is laid out for (CR-SEED-FOOTSWITCH chose build B's 4.3 height). */
+export const CHOSEN_BUILD = "B" as const
+
+export function switchTopBelowPanel(b: Build, sw: TactSwitch): number {
+  return UNDERSIDE_BELOW_PANEL + b.standoff + b.shims * SHIM - sw.height
+}
+
+export function restGap(b: Build, act: Actuator, sw: TactSwitch): number {
+  return switchTopBelowPanel(b, sw) - act.tip[b.stackUp]
+}
+
+/**
+ * Parts on the top face under a collar stay at or under the collar's underside less the tolerance (MC:396): build A
+ * 10.7 - 5.00 - 1 = 4.70; build B 10.7 - 7.09 - 1 = 2.61, both in the z frame.
+ */
+export const COLLAR_ALLOWANCE = { A: 4.7, B: 2.61 } as const
+
+/** The hung-board standoff (CR-SEED-HUNG-STANDOFF): a through-hole M3 female/female hex, screwed through both boards. */
+export const STANDOFF = {
+  part: "Keystone 24391 (brass, nickel plate; 5.0 hex, M3, female/female, 6.0 long)",
+  acrossFlats: 5.0,
+  length: BUILDS.B.standoff,
+  source: cite("keystone-k75-p87", "p. 87", "metric standoffs, 5.0 hex dia. (M3 thread), female, L 6.0: stainless 24471, brass 24391, aluminium 24431; the shortest female length listed is 5.0"),
+} as const
+
+export const SCREW = {
+  part: "M3 pan head, ISO 7045 (for example Keystone 29311, steel zinc, 6.00 below the head)",
+  headDiameter: 5.6,
+  headHeight: 2.4,
+  source: cite("iso-7045", "p. 7, Table 1", "M3: dk max. 5.6, k max. 2.40"),
+} as const
+
+export const SHIM_WASHER = {
+  part: "ISO 7092 M3 washer, one per screw on the hung board's side (build B)",
+  thickness: SHIM,
+  source: cite("iso-7092", "p. 7, Table 1", "nominal size 3: h 0.5 (0.45-0.55)"),
+} as const
+
+/**
+ * Standoff centres, 8.5 either side of each footswitch axis along x, on the hung board's centre line y 78 (MC:277).
+ * On the hung board the B3F body (6 x 6 centred on the axis) is 2.6 from each hex; on the main board each screw head
+ * sits partly under the collar, which `COLLAR_ALLOWANCE` covers (head 2.40 <= 2.61).
+ */
+const OFFSET = 8.5
+const standoffs = (axisX: number): readonly Point[] => [{ x: axisX - OFFSET, y: 78 }, { x: axisX + OFFSET, y: 78 }]
+export const STANDOFF_POSITIONS: Readonly<Record<"fsw1" | "fsw2", readonly Point[]>> = {
+  fsw1: standoffs(25.5),
+  fsw2: standoffs(87.16),
+}

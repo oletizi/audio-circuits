@@ -15,7 +15,7 @@ import { DESIGNATORS } from "../../circuits/h7-seed-prototype/designators.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import { HUNG_BOARDS } from "../../circuits/h7-seed-prototype/blocks/panel.ts"
 import { BOX, cornerAllowances } from "../../circuits/h7-seed-prototype/layout/box.ts"
-import { ANCHORS, FOOTSWITCH_AXES, type Anchor } from "../../circuits/h7-seed-prototype/layout/anchors.ts"
+import { ANCHORS, FOOTSWITCH_AXES, LAYOUT_B_ANCHORS, type Anchor } from "../../circuits/h7-seed-prototype/layout/anchors.ts"
 import { placeLocal, placeRect, type Point, type Rect } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { readFootprintGeometry, type FootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import {
@@ -110,8 +110,8 @@ const TABLE: Readonly<Record<string, { x: number; y: number; side: "top" | "bott
 
 describe("layout B anchors", () => {
   test("anchors match MC §4.1", () => {
-    expect(ANCHORS.map((a) => a.ref).sort()).toEqual(Object.keys(TABLE).sort())
-    for (const a of ANCHORS) {
+    expect(LAYOUT_B_ANCHORS.map((a) => a.ref).sort()).toEqual(Object.keys(TABLE).sort())
+    for (const a of LAYOUT_B_ANCHORS) {
       const want = TABLE[a.ref]
       if (want === undefined) throw new Error(`no table row for ${a.ref}`)
       expect({ ref: a.ref, side: a.side }).toEqual({ ref: a.ref, side: want.side })

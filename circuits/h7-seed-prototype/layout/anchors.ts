@@ -15,9 +15,11 @@
  * part's mating feature where layout B puts it (the survey's reading, docs/superpowers/plans/
  * 2026-12-02-h7-seed-prototype-layout-inputs/geometry-survey.md §3, re-derived here).
  *
- * Task 4 appends the three rear-wall anchors (USB4085, two SJ1-3523N) to `ANCHORS`; the test iterates `ANCHORS`.
+ * Task 4 appends the three rear-wall anchors (USB4085, two SJ1-3523N) to `ANCHORS` from `./rear-wall.ts`; the Task 3
+ * test checks `LAYOUT_B_ANCHORS` against MC's table and every plan-check rule over `ANCHORS`.
  */
 import type { Pose } from "./pose.ts"
+import { REAR_WALL_ANCHORS } from "./rear-wall.ts"
 
 export interface Anchor extends Pose {
   /** A designator from `../designators.ts`, or a footswitch axis (`FOOTSWITCH_AXES`). */
@@ -74,7 +76,8 @@ const relay = (ref: string, name: string, xMin: number, xMax: number): Anchor =>
   }
 }
 
-export const ANCHORS: readonly Anchor[] = [
+/** Layout B's own parts (MC §4.1), each checked against MC's table by the Task 3 test. */
+export const LAYOUT_B_ANCHORS: readonly Anchor[] = [
   // the Seed sockets (MC:253, SVG:125-127): rows along x, 15.24 apart, row A (J1, contract pins 1-20) at the rear
   {
     ref: "J1", x: 32.05, y: 13.22, rotation: 270, side: "bottom",
@@ -108,3 +111,6 @@ export const ANCHORS: readonly Anchor[] = [
   { ref: "FSW1_AXIS", x: 25.5, y: 77, rotation: 0, side: "top", source: "MC:271 (FSW1 actuator axis (25.50, 77); collar 14.05 square); the audio board's Ø7.0 hole on the axis, MC:394" },
   { ref: "FSW2_AXIS", x: 87.16, y: 77, rotation: 0, side: "top", source: "MC:271 (FSW2 actuator axis (87.16, 77); collar 14.05 square); the audio board's Ø7.0 hole on the axis, MC:394" },
 ]
+
+/** Every anchor: layout B's, then the rear-wall parts ruled in Task 4 (`./rear-wall.ts`, CR-SEED-REAR-WALL). */
+export const ANCHORS: readonly Anchor[] = [...LAYOUT_B_ANCHORS, ...REAR_WALL_ANCHORS]
