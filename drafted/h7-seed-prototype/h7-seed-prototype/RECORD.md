@@ -23,6 +23,42 @@ CR-MODULE-CROSS-PAGE-DRIVERS, CR-MODULE-PORT-LABEL-CHECK; `docs/h7-platform/deci
 the table below; `docs/schematic/verdicts.md` is where it is recorded. Every page here has one, recorded
 2026-12-02 against the sha256s below (section "The owner's verdicts").
 
+## AWAITING RE-APPROVAL: the thirteen block pages changed in their Footprint fields (plan 2, Task 6c)
+
+**The committed block pages no longer have the bytes their verdicts are bound to.** Plan 2's amendment 2 (the owner,
+2026-12-02: *"footprints written into the schematic"*) had the model's footprint assignment written into the
+Footprint field of every placed symbol: 322 placed symbols, 299 references, on the thirteen block pages. **The panel
+page also changed in two Value fields:** J13 and J15, the hung boards' ends of the footswitch lead, went from
+"TSW-102-07-G-S" to "solder wire 0.25 mm²". Controller rulings R14 and R15 (CR-SEED-FSW-WIRE-PADS,
+`docs/h7-seed-prototype/decisions.md`) changed their part to solder-wire pads with no part fitted. Nothing else on
+any page changed: `repair/footprints/check-only-footprints.ts` holds each page against its approved bytes.
+**The root sheet did not change** (it holds only power flags), and its verdict still binds its bytes.
+
+The table "Sheets" below and `docs/schematic/verdicts.md` still name the APPROVED sha256s, and they stay that way
+until the owner's words on each changed page are recorded. Until then each block page is awaiting re-approval.
+
+| page | approved sha256 (the verdict binds this) | committed sha256 now (awaiting re-approval) |
+| --- | --- | --- |
+| `power.kicad_sch` | `04de203124523b6b6910351f38f53ade64f923c5311ca741e01fb8579e9c9f46` | `9f47808b2bafbe0d02d3aec8aa342bcfa5dd3ead016faeedad2515f345ad7028` |
+| `seed.kicad_sch` | `1a7d6a6da2e2307c948fe063b3b8d939bc66be804ea7584a5a9730d3b630d0cf` | `0f5265426d49bf3f94c800349675c0f13ead734ed025ee7219d9d2282457de32` |
+| `bypass.kicad_sch` | `0d626f4227f15685d6b22aaf0d6749ac0f7916040e9e1a98f37f1835fd9dd31a` | `3b7367eb45fddb37aeb02d9fe890ed24e138ee0813e530dcdd7623c560ad93b8` |
+| `audio_in.kicad_sch` | `2ff51093b32db564efcaa798ec3769137b27ae083ee9cdd4c4ece3f16dcc4c6b` | `9b20408336c1114a306b4b5d6bb219fe5e00107b48a84743a2042346555572d4` |
+| `audio_out.kicad_sch` | `4328846b574ffe57a858ee7263379965b2d86d55176836fbdd97e78637b8e076` | `13b097df3f82d515460a4766eaf63aed74f65e010e8ff16b9a0276fbaa2801f7` |
+| `codec.kicad_sch` | `be6067528a82c2373156af3b7cddb326a047829b64e820dac344a2b39e9bda01` | `f990d81ce87679274b855b8b02ec0ff0563b9ef07cbcc20757482138c0f4e10f` |
+| `codec_sup.kicad_sch` | `bc7da50b90156c9f434ac35d93929122acec088850912d9a6174e7c161a581d2` | `5a42c793b890983006f994491161ed6364c8c8946399ebde52901c9281547f30` |
+| `sai_iso.kicad_sch` | `30e23d2d0f3865c12fae552718f9ecf28fa50eea93345034ac15e59cede7f9e9` | `7b6c990f9e7b5afa82be0f4d3558f5fe080984c63d8298f858f09bac3c22b784` |
+| `adc_drv.kicad_sch` | `0efb4c7b05348f9152a96dd9f82ce928b2cdf3823b6ec2bd500ef8325b76d50a` | `87a148a3115f6a4d0ac52f4e0f6d62908e44709b8f773eb269cd402984fe123c` |
+| `supply.kicad_sch` | `a8cd2ea1abbd39e4d4a41357dea8407305b45c0516579f571040b57db871ae2b` | `42114072905b6e0cd914a03f944be5f55197632e2d3b47241de72593bd394a3f` |
+| `diff.kicad_sch` | `a4ef8fcc928d2092cfd5c6b743e069f80b8b002c4edbfdee661d3ef940914c33` | `d33462c88f7d66077de2aadf5d97ee6323922e59d820817523f8f32f9477382b` |
+| `panel.kicad_sch` (also J13's and J15's Value) | `1c4781b6e411a8b2227d39549ec47789027c3244cc3815662edad4ac37173813` | `c5486a76ee2036cf42232d218a41b1a9871d4b6c03caf9c1d5cb1dc7c2698948` |
+| `io.kicad_sch` | `b174d6744d83f7356938e23b3ec3bbd570a320df556d00aa3de81e507f492a33` | `f15fd1b496e923ffbab52d9eff6afac32434c89c6b3eda319636ed4482a941d4` |
+
+The renders (`renders/<page>.png`, `<page>.svg`) are `repair/tools/render-all.sh`'s renders of the bytes committed
+now, not of the approved ones; the approved renders are in git at the commit before Task 6c's page change.
+`repair/REPLAY.md` step 5 reaches every sha256 in the right-hand column. The project gained an `fp-lib-table`
+naming the project footprint library (`h7_seed_prototype`, `circuits/h7-seed-prototype/footprints.pretty`), which
+the Footprint fields need and which no page's bytes depend on.
+
 ## Sheets
 
 | sheet | role | sha256 |
