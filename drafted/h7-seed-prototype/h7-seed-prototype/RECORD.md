@@ -55,6 +55,22 @@ until the owner's words on each changed page are recorded. Until then each block
 
 The renders (`renders/<page>.png`, `<page>.svg`) are `repair/tools/render-all.sh`'s renders of the bytes committed
 now, not of the approved ones; the approved renders are in git at the commit before Task 6c's page change.
+**What the renders show changed, as measured** (`magick compare -metric AE` against the approved renders, 300 dpi;
+not a judgement of either): 0 pixels on the twelve other block pages and on the root. On panel, 4670 pixels:
+- 2,170 pixels each at J13's and J15's Value text;
+- 159 and 155 pixels at SW7's and SW8's "B3F-1000" text, where it crosses J12's and J14's body outline: the drawing
+  order changed, so the approved render drew the outline over "-100" and the new one draws the text over the outline;
+- four 4-pixel spots at wire corners, each a change of one grey level.
+
+**ERC.** The project ERC (the root and its whole hierarchy) is unchanged: 0 errors on every sheet, 35 warnings on the
+root. Opened alone, without its parent, the panel page no longer reports the error "Hierarchical label 'LED1' in root
+sheet cannot be connected to non-existent parent sheet"; LED1 is still flagged as an isolated label. That error is
+spurious for any sheet opened without its parent. The task's review established that on the approved page the J13/J15
+Value change alone drops it and the Footprint fields alone keep it, and that it depends only on the length of the
+J13/J15 value text (20 characters drop it; 14 or 37 keep it; 8 of 8 runs). The exact KiCad mechanism is not found.
+Opened alone, power and panel also gain footprint_link_issues warnings (1 and 6), because a sheet opened without its
+project does not load the project fp-lib-table.
+
 `repair/REPLAY.md` step 5 reaches every sha256 in the right-hand column. The project gained an `fp-lib-table`
 naming the project footprint library (`h7_seed_prototype`, `circuits/h7-seed-prototype/footprints.pretty`), which
 the Footprint fields need and which no page's bytes depend on.

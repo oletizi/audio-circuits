@@ -14,6 +14,9 @@
 # every model footprint through the COMMITTED project's tables; check-only-footprints.ts holds each against its
 # approved copy; each page must reach its new sha256 and be byte-identical to the committed page.
 #
+# The MODEL is read from the current tree (write-footprints.ts imports it), the pages from git: a later model change
+# to a footprint, a designator or J13/J15's value breaks this replay. It reproduces at commit d9b13be0.
+#
 # usage: bash replay.sh <new-or-empty-work-dir>      (from anywhere; exits non-zero naming the step on any mismatch)
 set -eu
 set -o pipefail

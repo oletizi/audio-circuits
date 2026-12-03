@@ -31,6 +31,12 @@ Footprint values and J13/J15's Value differ, its tree and line counts agree, and
 reach its new sha256 and be byte-identical to the committed page. Replayed on 2026-12-03 into a new directory: every
 sha256 reached.
 
+**`footprints/replay.sh` reads the MODEL from the current tree** (`write-footprints.ts` imports
+`circuits/h7-seed-prototype/board.ts`, `designators.ts` and the parts behind them), while it reads the pages from git.
+A later change to any footprint, designator or J13/J15's value in the model will break it. It reproduces at commit
+`d9b13be0` (the pages and scripts as committed in `250c76c5`, with this record): replay from a checkout of that commit
+when the model has moved on.
+
 **Steps 1-4 (`replay.sh`, below) now replay from a checkout of `ac7bf585`, not from this tree.** Ruling R15 changed
 J13's and J15's part in the model (commit `4ab6cfa5`), so `make draw` now drafts the panel page with their new Value.
 Its generated intent differs from the committed `panel/intent.json` in exactly those two `value` entries, and its
