@@ -1,0 +1,58 @@
+/**
+ * Dumps the h7 Seed prototype's layout data (box, outlines, anchors with footprints, Seed pins and placement,
+ * volumes, part heights) to JSON, for the STEP assembly scripts beside it (build-pcb.py, assemble.py).
+ * Usage: bun docs/h7-seed-prototype/assembly/dump-layout.ts <out.json>
+ */
+import { writeFileSync } from "node:fs"
+import { BOX } from "../../../circuits/h7-seed-prototype/layout/box.ts"
+import { MAIN_OUTLINE, FSW1_OUTLINE, FSW2_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
+import { ANCHORS } from "../../../circuits/h7-seed-prototype/layout/anchors.ts"
+import { SEED, SEED_SEATED, SEED_PLACEMENT, seedPinPosition, seedToBox } from "../../../circuits/h7-seed-prototype/layout/seed.ts"
+import { VOLUMES } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { PART_HEIGHTS, OPEN_HEIGHTS } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
+import { BUILDS, CHOSEN_BUILD, SHIM_WASHER, STANDOFF, STANDOFF_POSITIONS } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"
+import { DESIGNATORS } from "../../../circuits/h7-seed-prototype/designators.ts"
+import { h7SeedPrototype } from "../../../circuits/h7-seed-prototype/board.ts"
+
+const out = process.argv[2]
+if (out === undefined) throw new Error("usage: dump-layout.ts <out.json>")
+
+const network = h7SeedPrototype()
+const byRef = new Map<string, string>()
+for (const c of network.components) {
+  const ref = DESIGNATORS[c.id]
+  if (ref === undefined) throw new Error(`no designator for ${c.id}`)
+  if (c.part === undefined) throw new Error(`component ${c.id} (${ref}) has no part, so no footprint to place; give it one in the board model`)
+  const fp = c.part.footprint
+  if (fp === undefined) throw new Error(`component ${c.id} (${ref}) has no footprint; assign one in the board model`)
+  byRef.set(ref, fp)
+}
+
+const anchors = ANCHORS.map((a) => ({ ...a, footprint: byRef.get(a.ref) ?? null }))
+const hung = BUILDS[CHOSEN_BUILD]
+const undersideZ = BOX.z.underside.value
+const hungTopZ = undersideZ - hung.standoff - hung.shims * SHIM_WASHER.thickness
+
+const seedUsbMouth = seedToBox({ x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
+
+writeFileSync(out, JSON.stringify({
+  box: BOX,
+  outlines: { main: MAIN_OUTLINE, fsw1: FSW1_OUTLINE, fsw2: FSW2_OUTLINE },
+  anchors,
+  footprintsByRef: Object.fromEntries(byRef),
+  seed: {
+    model: SEED,
+    seated: SEED_SEATED,
+    placement: SEED_PLACEMENT,
+    pin1: seedPinPosition(1),
+    pin20: seedPinPosition(20),
+    pin21: seedPinPosition(21),
+    pin40: seedPinPosition(40),
+    usbMouth: seedUsbMouth,
+  },
+  volumes: VOLUMES,
+  heights: PART_HEIGHTS,
+  openHeights: OPEN_HEIGHTS,
+  hung: { build: CHOSEN_BUILD, standoff: STANDOFF, topZ: hungTopZ, undersideZ: hungTopZ - BOX.boardThickness.value, standoffPositions: STANDOFF_POSITIONS },
+}, null, 2))
+console.log(`wrote ${out}: ${anchors.length} anchors`)
