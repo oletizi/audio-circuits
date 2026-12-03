@@ -3,7 +3,7 @@
     {
       "ref": "J15",
       "id": "panel_j_fsw2_hung",
-      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "footprint": "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm",
       "pins": [
         {
           "pad": "1",

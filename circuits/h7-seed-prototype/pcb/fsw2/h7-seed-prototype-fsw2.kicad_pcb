@@ -83,16 +83,16 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+	(footprint "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
 		(layer "F.Cu")
-		(uuid "2c175f09-bfd6-4629-a707-b327ead80ccd")
-		(at 110.955 72.295)
-		(descr "Through hole straight pin header, 1x02, 2.54mm pitch, single row")
-		(tags "Through hole pin header THT 1x02 2.54mm single row")
+		(uuid "6d3a766a-59eb-44b6-a4ee-e18e98da5165")
+		(at 110.785 71.945)
+		(descr "Soldered wire connection, for 2 times 0.25 mm² wires, basic insulation, conductor diameter 0.65mm, outer diameter 1.7mm, size source Multi-Contact FLEXI-E_0.25 (https://www.staubli.com/content/dam/ecs/catalogs-brochures/TM/CAB-Main-11014119-en.pdf#page=9), bend radius 3 times outer diameter")
+		(tags "connector wire 0.25sqmm")
 		(property "Reference" "J15"
-			(at 0 -2.38 0)
+			(at 2.1 -2.12 0)
 			(layer "F.SilkS")
-			(uuid "47874ef0-c2a9-4b46-8031-bc741b0076cb")
+			(uuid "ef4bad4b-83e2-446b-af4e-16211a99d95b")
 			(effects
 				(font
 					(size 1 1)
@@ -100,10 +100,10 @@
 				)
 			)
 		)
-		(property "Value" "TSW-102-07-G-S"
-			(at 0 4.92 0)
+		(property "Value" "solder wire 0.25 mm²"
+			(at 2.1 2.12 0)
 			(layer "F.Fab")
-			(uuid "d62cf380-a82c-4f72-8e61-abedda562f1d")
+			(uuid "f3c81c71-98ac-4ddf-99b5-815133726111")
 			(effects
 				(font
 					(size 1 1)
@@ -115,7 +115,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "c83a3a80-3744-4311-a5d0-d0355a9e4ea8")
+			(uuid "e8b2c4a3-0320-4946-9200-76a0bdccdc8a")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -126,18 +126,18 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "edccfcc1-a3c0-420d-b907-c1a2dbe26ff8")
+			(uuid "3d0682f3-e9c3-48ae-b3a1-2e3f3525d583")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "KiLib_Generator" "connector/pin_header_socket"
+		(property "KiLib_Generator" "connector/wire"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
-			(uuid "5a46779e-3f66-4adf-a39b-670b8978090b")
+			(uuid "98bc6fb7-bff2-4c05-bafb-5ab544cef1d4")
 			(effects
 				(font
 					(size 1 1)
@@ -145,160 +145,84 @@
 				)
 			)
 		)
-		(attr through_hole)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -1.38 -1.38)
-			(end 0 -1.38)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "7a25ddbb-bf39-4826-b448-8920b243e4d0")
-		)
-		(fp_line
-			(start -1.38 0)
-			(end -1.38 -1.38)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ce0fa73f-6369-41bc-94a5-d7196e758090")
-		)
-		(fp_line
-			(start -1.38 1.27)
-			(end -1.38 3.92)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "93967308-dd30-42ff-a5f4-c9a4a17b0075")
-		)
-		(fp_line
-			(start -1.38 1.27)
-			(end 1.38 1.27)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2d943635-44be-4ea7-b7c1-739b89a941ad")
-		)
-		(fp_line
-			(start -1.38 3.92)
-			(end 1.38 3.92)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "10830e07-6b6f-4f64-9ea9-4f178fa27153")
-		)
-		(fp_line
-			(start 1.38 1.27)
-			(end 1.38 3.92)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "385e5145-a72c-4e0a-8c52-7ee0c8303a5f")
-		)
 		(fp_rect
-			(start -1.77 -1.77)
-			(end 1.77 4.32)
+			(start -1.6 -1.42)
+			(end 1.6 1.42)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "f44d4989-3ae5-4942-a3a6-7a672190651a")
+			(uuid "b4e39120-2f9b-4ef9-b923-cd5ea277da30")
 		)
-		(fp_line
-			(start -1.27 -0.635)
-			(end -0.635 -1.27)
+		(fp_rect
+			(start 2.6 -1.42)
+			(end 5.8 1.42)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "d87190a1-75d6-4184-bce9-5aa4ff8d95aa")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 0.85 0)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
+			(fill no)
 			(layer "F.Fab")
-			(uuid "b0bb9dde-16bf-49cd-a260-f4cd99277ac4")
+			(uuid "65a14b2d-3711-41c3-b671-95d45c58ec82")
 		)
-		(fp_line
-			(start -1.27 3.81)
-			(end -1.27 -0.635)
+		(fp_circle
+			(center 4.2 0)
+			(end 5.05 0)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
+			(fill no)
 			(layer "F.Fab")
-			(uuid "3f38d5a6-2c45-45b4-a45e-17eea46b7114")
-		)
-		(fp_line
-			(start -0.635 -1.27)
-			(end 1.27 -1.27)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "a382473e-9a9b-4d0d-bf4b-277dd905e0ed")
-		)
-		(fp_line
-			(start 1.27 -1.27)
-			(end 1.27 3.81)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "144f6429-cd59-47a0-8fda-deadd6a1eff5")
-		)
-		(fp_line
-			(start 1.27 3.81)
-			(end -1.27 3.81)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "3363fd35-faef-45d5-ae58-0c6e9243e56c")
+			(uuid "5b24dfc3-0a47-4f75-a1ee-6d1cc66d8e01")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 1.27 90)
+			(at 2.1 0 90)
 			(layer "F.Fab")
-			(uuid "465f43f4-b0f1-48d9-b3b3-6ffb19a2ae57")
+			(uuid "13f680cb-f39a-449f-8760-93d0646b531e")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 0.71 0.71)
+					(thickness 0.11)
 				)
 			)
 		)
-		(pad "1" thru_hole rect
+		(pad "1" thru_hole roundrect
 			(at 0 0)
-			(size 1.7 1.7)
-			(drill 1)
+			(size 1.85 1.85)
+			(drill 0.85)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
+			(roundrect_rratio 0.135135)
 			(net "panel_FSW2_SW")
-			(uuid "2ce44250-aa24-4e2b-a7ed-33f6878fb8ab")
+			(uuid "6e914fab-010f-48c5-bff5-c97d477bdf46")
 		)
 		(pad "2" thru_hole circle
-			(at 0 2.54)
-			(size 1.7 1.7)
-			(drill 1)
+			(at 4.2 0)
+			(size 1.85 1.85)
+			(drill 0.85)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "GND")
-			(uuid "b043a976-f156-4c06-b4a0-5fc14f927e34")
+			(uuid "574c6b98-5d68-4899-beb5-569af3f50247")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+		(model "${KICAD10_3DMODEL_DIR}/Connector_Wire.3dshapes/SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -313,14 +237,14 @@
 	(footprint "Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x"
 		(locked yes)
 		(layer "F.Cu")
-		(uuid "8f65115e-9166-4754-b624-7d42930f368d")
+		(uuid "9899fdca-a533-4ca8-b1b4-89927002615b")
 		(at 84.91 80.25 90)
 		(descr "Tactile switch, 6x6 mm, H4.3 mm, 6.5 mm pitch, https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf")
 		(tags "Omron B3F-10xx SPST 1P1T")
 		(property "Reference" "SW8"
 			(at 3.25 -2.05 90)
 			(layer "F.SilkS")
-			(uuid "41944e95-fd2f-4d2e-b603-c1418e9c8265")
+			(uuid "dd6edff4-8eae-4156-bd6e-bafb750b2eb5")
 			(effects
 				(font
 					(size 1 1)
@@ -331,7 +255,7 @@
 		(property "Value" "B3F-1000"
 			(at 3.25 6.5 90)
 			(layer "F.Fab")
-			(uuid "34376d4b-240c-4e95-b6a8-ad338241991c")
+			(uuid "5174ed46-0123-449c-b0d5-b17d190d5512")
 			(effects
 				(font
 					(size 1 1)
@@ -344,7 +268,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "47f61215-ac9a-427f-b8a8-918e7030d9a3")
+			(uuid "d1c980d3-2b27-4e3d-8ae8-94233280d2f9")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -357,7 +281,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "36b57cd0-fb70-40de-be4e-64b62edc6640")
+			(uuid "c3a1a7ff-bc0f-43cf-81a4-2786946f758c")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -375,7 +299,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "0e7a53b9-56b5-4456-8ea9-d640e55df049")
+			(uuid "ddad18cd-4f84-4c27-9caf-6799987f43b6")
 		)
 		(fp_line
 			(start 6.37 1.15)
@@ -385,7 +309,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "4fa9040a-a9c8-46d6-93c8-059592382486")
+			(uuid "65c4bc57-bdde-45ea-b0c7-3d0e60a404f0")
 		)
 		(fp_line
 			(start 0.13 3.35)
@@ -395,7 +319,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "8b1c6cb5-cd69-4e98-8935-f9e48448f46e")
+			(uuid "92317ec8-f3b0-4739-a6a2-e16003344d92")
 		)
 		(fp_line
 			(start 0.75 5.37)
@@ -405,7 +329,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "ce3d709b-35c6-42b1-b1c9-3096727730e8")
+			(uuid "d20020e1-5f44-459e-ba60-7e97dd097483")
 		)
 		(fp_circle
 			(center 3.25 2.25)
@@ -416,7 +340,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "cbc701a9-433c-4935-968e-36086081e343")
+			(uuid "048d4146-b299-475d-aa6c-a4e419688fae")
 		)
 		(fp_line
 			(start -1.1 -1.1)
@@ -426,7 +350,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "8cc597d4-d8e8-4f92-a2c6-98d899a65c85")
+			(uuid "f690552b-b159-45a1-838a-2eb1492ca7d3")
 		)
 		(fp_line
 			(start -1.1 -1.1)
@@ -436,7 +360,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "eb236f31-c0ae-4dfe-974a-c468fe59ff4b")
+			(uuid "a2b8e648-aa8a-4ea7-bdbf-c301cdaf0d97")
 		)
 		(fp_line
 			(start 7.6 5.6)
@@ -446,7 +370,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "733c8fdd-46f5-4c12-b285-74c32480f2e5")
+			(uuid "80535df8-5d2c-4cca-97c5-9994a5c75565")
 		)
 		(fp_line
 			(start -1.1 5.6)
@@ -456,7 +380,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "43865720-c8e4-4362-bbe6-24a1f83dfdb0")
+			(uuid "b74d9d62-129e-4378-88d0-679408021e91")
 		)
 		(fp_line
 			(start 6.25 -0.75)
@@ -466,7 +390,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "a0d715aa-8d93-45fb-88bf-e6b36e654d2e")
+			(uuid "4a24495e-4b5b-41a1-9941-a0497f70132e")
 		)
 		(fp_line
 			(start 0.25 -0.75)
@@ -476,7 +400,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "93a378c0-f3eb-4657-8ba8-94979396f9e7")
+			(uuid "7783df07-91c2-4033-8970-c3cb1b16565d")
 		)
 		(fp_line
 			(start 0.25 -0.75)
@@ -486,7 +410,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "7276f2f7-122b-46fb-8c22-52befe6b6780")
+			(uuid "6865b3d0-99f4-44cc-adb0-9d13bd7afb05")
 		)
 		(fp_line
 			(start 0.25 5.25)
@@ -496,12 +420,12 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "3dd30300-0f39-403e-a751-ba57aa569b0c")
+			(uuid "24487d76-8ef6-4387-8f66-a0b7ba4c3f48")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 3.25 2.25 90)
 			(layer "F.Fab")
-			(uuid "d983c78f-8305-4537-8d31-15c026eaaa82")
+			(uuid "62335544-e65f-4f33-835a-3c168e21e4a1")
 			(effects
 				(font
 					(size 1 1)
@@ -517,7 +441,7 @@
 			(remove_unused_layers no)
 			(net "panel_FSW2_SW")
 			(thermal_bridge_angle 90)
-			(uuid "9c29db9b-99d0-4d91-a6ba-8923bd10a428")
+			(uuid "b1a0195c-5a5a-430b-954c-77956996bc34")
 		)
 		(pad "1" thru_hole circle
 			(at 6.5 0 90)
@@ -526,7 +450,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "panel_FSW2_SW")
-			(uuid "802c8a4a-e3d1-45fd-abd9-530c501f38d2")
+			(uuid "a3515565-e2f6-431a-814b-c476210ce092")
 		)
 		(pad "2" thru_hole circle
 			(at 0 4.5 90)
@@ -535,7 +459,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "GND")
-			(uuid "56912a06-e815-423e-86d4-d447dfd717b6")
+			(uuid "5da0e9ca-0deb-45d3-8867-e3aa42b2c9fe")
 		)
 		(pad "2" thru_hole circle
 			(at 6.5 4.5 90)
@@ -544,7 +468,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "GND")
-			(uuid "15aa4bdf-1a34-4492-b5c4-215d8c23e7d4")
+			(uuid "9c95c751-a294-478c-99eb-f7fe80a5ba76")
 		)
 		(embedded_fonts no)
 		(model "${KICAD10_3DMODEL_DIR}/Button_Switch_THT.3dshapes/SW_TH_Tactile_Omron_B3F-100x.step"

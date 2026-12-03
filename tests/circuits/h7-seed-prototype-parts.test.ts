@@ -41,9 +41,21 @@ describe("through-hole parts", () => {
     expect(entries.length).toBeGreaterThan(15)
   })
 
+  /**
+   * The one entry with no MPN: the hung boards' solder-wire pads (J13, J15), where the footswitch lead is soldered in
+   * and no part is fitted (CR-SEED-FSW-WIRE-PADS). Named by key, never by kind, and held to no MPN and its stated value.
+   */
+  const NO_PART_FITTED: Readonly<Record<string, string>> = {
+    FOOTSWITCH_WIRE_PADS: "J13 and J15: the footswitch lead soldered into the hung board, no part fitted",
+  }
+
   for (const [key, entry] of entries) {
-    test(`${key} has an MPN and a through-hole footprint`, () => {
-      expect(entry.part.mpn ?? "").not.toBe("")
+    test(`${key} has an MPN (or is the named no-part entry) and a through-hole footprint`, () => {
+      if (NO_PART_FITTED[key] !== undefined) {
+        expect({ mpn: entry.part.mpn, value: entry.part.value }).toEqual({ mpn: undefined, value: "solder wire 0.25 mm²" })
+      } else {
+        expect(entry.part.mpn ?? "").not.toBe("")
+      }
       const fp = entry.part.footprint
       if (fp === undefined) throw new Error(`${key} has no footprint`)
       expect(isThroughHole(fp, DIR, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)

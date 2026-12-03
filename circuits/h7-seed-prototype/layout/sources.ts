@@ -60,6 +60,7 @@ export const FETCHED_DOCUMENTS: Readonly<Record<string, FetchedDocument>> = {
   "keystone-k75-p87": { title: "Keystone Electronics catalog: metric standoffs, metric screws", number: "Catalog page 87", revision: "as served 2026-12-02", url: "https://www.keyelco.com/userAssets/file/K75p87.pdf", copy: "fetched" },
   "iso-7045": { title: "ISO 7045 pan head screws with type H or type Z cross recess, product grade A (iTeh preview)", number: "ISO 7045:2011", revision: "Third edition 2011-09-01", url: "https://cdn.standards.iteh.ai/samples/57372/fafe91d8504049fc8953281401736c79/ISO-7045-2011.pdf", copy: "fetched" },
   "iso-7092": { title: "ISO 7092 plain washers, small series (iTeh preview)", number: "ISO 7092:2000", revision: "2000", url: "https://cdn.standards.iteh.ai/samples/13674/95f610684c2649df8c45073e2ed6d085/ISO-7092-2000.pdf", copy: "fetched" },
+  "staubli-cab-main": { title: "Stäubli cables and multistrand wires main catalog (sha256 5892cfa7...04abf)", number: "11014119-en", revision: "I 12.2024", url: "https://www.staubli.com/content/dam/ecs/catalogs-brochures/TM/CAB-Main-11014119-en.pdf", copy: "fetched" },
   "millmax-p53": { title: "Mill-Max catalogue page 53 (800/801/803 series, FIG. 4 801-XX-0__-10-012000)", number: "p. 53", revision: "as saved by the pedals study", url: `${PEDALS}/MillMax-800-803-p53.pdf`, copy: "pedals-copy" },
   "hctl-tc6610": { title: "HCTL TC-6610-17-100G drawing", number: "TC-6610-17-100G", revision: "A (as cited by MC:404)", url: `${PEDALS}/HCTL-TC-6610-17-100G.pdf`, copy: "pedals-copy" },
 }

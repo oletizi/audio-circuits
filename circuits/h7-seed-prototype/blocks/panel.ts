@@ -23,9 +23,10 @@
  * - main board: j_fsw<f>, the 2-pad connection (`FOOTSWITCH_CONNECTION`: pin 1 FSW<f>_SW, pin 2 GND) as a 1 x 2
  *   through-hole header; r_fsw_pu<f> 10.0 kOhm from 3V3_PU (CR-SEED-PULL-UPS), c_fsw<f> 100 nF to GND, r_fsw<f>
  *   1.20 kOhm from the node to the contract pin FSW<f>;
- * - its hung board (spec "Outline": a separate small board): j_fsw<f>_hung, the same header and pins, and
- *   sw_fsw<f>, the B3F-1000 tact switch (CR-SEED-FOOTSWITCH) from FSW<f>_SW to GND. The two headers are joined by
- *   a two-wire lead, which is not a board part. `HUNG_BOARDS` names each hung board's parts.
+ * - its hung board (spec "Outline": a separate small board): j_fsw<f>_hung, the same pins as two solder-wire pads
+ *   with no part fitted (CR-SEED-FSW-WIRE-PADS), and sw_fsw<f>, the B3F-1000 tact switch (CR-SEED-FOOTSWITCH) from
+ *   FSW<f>_SW to GND. A two-wire lead, which is not a board part, plugs onto the header and is soldered into the pads.
+ *   `HUNG_BOARDS` names each hung board's parts.
  *
  * Per LED l (CTL-05 schematic-checklist.md:187; R-27 power.md:458): led<l> WP7113ID (CR-SEED-KEPT), anode from
  * V_LED through r_led<l> 100 ohm, cathode to q_led<l>'s drain; q_led<l> the TN0702N3-G (CR-SEED-NFET) for the
@@ -39,7 +40,7 @@ import { block, capacitor, diode, part, potentiometer, pushButton, resistor } fr
 import { contractNet } from "../../h7-platform/pedal/nets.ts"
 import type { Alternative } from "../population.ts"
 import {
-  BUTTON_KEPT, CERAMIC_100N, CONTROL_POT, FOOTSWITCH_HEADER, FOOTSWITCH_TACT, LED_KEPT, NFET_LOGIC, metalFilmResistor,
+  BUTTON_KEPT, CERAMIC_100N, CONTROL_POT, FOOTSWITCH_HEADER, FOOTSWITCH_TACT, FOOTSWITCH_WIRE_PADS, LED_KEPT, NFET_LOGIC, metalFilmResistor,
 } from "../parts.ts"
 import { NFET_PADS } from "./bypass.ts"
 
@@ -137,7 +138,8 @@ function footswitch(f: 1 | 2): Component[] {
     capacitor(`c_fsw${f}`, "100n", node, GND, CERAMIC_100N, "power.md:415 (100 nF at the node); schematic-checklist.md:183 (100 nF from the node to GND)"),
     resistor(`r_fsw${f}`, "1.20k", node, contractNet(`FSW${f}`), metalFilmResistor("1K2"),
       "power.md:415 (1.20 kOhm 1 % from the node to the pin; R-22); contract S-5 (switch inputs carry series resistance)"),
-    part(`j_fsw${f}_hung`, "connector", pinNets, FOOTSWITCH_HEADER, `${FSW_SOURCE}; hung board side (spec "Outline"); ${PANEL}`),
+    part(`j_fsw${f}_hung`, "connector", pinNets, FOOTSWITCH_WIRE_PADS,
+      `${FSW_SOURCE}; hung board side (spec "Outline"); ${PANEL}; the lead soldered in, no part fitted (CR-SEED-FSW-WIRE-PADS)`),
     pushButton(`sw_fsw${f}`, node, GND, FOOTSWITCH_TACT,
       `spec Decisions (soft footswitch: a through-hole 6 x 6 tact switch on a hung board); CR-SEED-FOOTSWITCH; on the hung board (${PANEL})`),
   ]

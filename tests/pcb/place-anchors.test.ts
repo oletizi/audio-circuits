@@ -1,7 +1,7 @@
 /**
  * `tools/pcb/place-anchors.ts` (plan 2, Task 6): anchored footprints to their poses through KiCad's own pcbnew,
  * locked, verified off the written file. The board is a scratch copy of the committed h7 Seed prototype fsw1 board
- * (two footprints: the B3F-1000 SW7 and the 1 x 2 header J13), so every run here is KiCad's real flip and save.
+ * (two footprints: the B3F-1000 SW7 and J13, the footswitch lead's solder-wire pads, CR-SEED-FSW-WIRE-PADS), so every run here is KiCad's real flip and save.
  *
  * Each pad is checked against `circuits/h7-seed-prototype/layout/pose.ts`'s `placeLocal` from the footprint FILE on
  * disk, so a pose that KiCad writes differently from how the layout data reads it fails here and not on a board.
@@ -23,7 +23,7 @@ const FSW1 = path.resolve(import.meta.dir, "../../circuits/h7-seed-prototype/pcb
 const FP_DIR = defaultFootprintDir(defaultKicadCli())
 const FOOTPRINTS: Readonly<Record<string, string>> = {
   SW7: "Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x",
-  J13: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+  J13: "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm",
 }
 
 /** Runs `body` on a scratch copy of the fsw1 board, removed afterwards. */

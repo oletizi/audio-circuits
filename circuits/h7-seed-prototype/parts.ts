@@ -203,12 +203,22 @@ export const TRIMMER_20K: PartSpec = { mpn: "PT6KV-203A2020", footprint: "Potent
 // ---- the panel and I/O (plan Task 9, CR-SEED-PANEL and CR-SEED-IO-PARTS) ---------------------------------
 
 /**
- * The footswitch connection, a 1 x 2 header on the main board and another on each hung board (CR-PEDAL-FOOTSWITCH's
- * 2-pad connection, `FOOTSWITCH_CONNECTION`, whose symbol it keeps). Samtec TSW-102-07-G-S, the TSW family of
- * CR-SEED-HEADERS (Samtec TSW/HTSW catalog page p. 1, 2.54 mm pitch); Mouser 200-TSW10207GS. CR-SEED-PANEL.
+ * The footswitch connection's main-board end, a 1 x 2 header (J12, J14; CR-PEDAL-FOOTSWITCH's 2-pad connection,
+ * `FOOTSWITCH_CONNECTION`, whose symbol it keeps). Samtec TSW-102-07-G-S, the TSW family of CR-SEED-HEADERS (Samtec
+ * TSW/HTSW catalog page p. 1, 2.54 mm pitch); Mouser 200-TSW10207GS. CR-SEED-PANEL.
  */
 export const FOOTSWITCH_HEADER: PartSpec = {
   ...HEADER_2, mpn: "TSW-102-07-G-S", footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+}
+/**
+ * The footswitch connection's hung-board end (J13, J15): the two-wire lead is soldered straight into two pads, so
+ * NO PART IS FITTED and there is no MPN. KiCad's `Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm`
+ * (read on disk: pads 1.85, drill 0.85, pitch 4.2, attribute exclude_from_bom), sized for a 0.25 mm² stranded wire,
+ * Stäubli FLEXI-E 0,25 (catalog 11014119-en p. 9: conductor 0.65, outer 1.7). The header on the hung board did not fit
+ * the 6.5 gap of build B (heights.ts, 8.38 tall). CR-SEED-FSW-WIRE-PADS (controller rulings R14 and R15).
+ */
+export const FOOTSWITCH_WIRE_PADS: PartSpec = {
+  ...HEADER_2, value: "solder wire 0.25 mm²", footprint: "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm",
 }
 /**
  * C_TIP, the expression tip's 1 nF C0G (analog.md:335). Vishay K series, document 45171 (rev. 05-Sep-2025, p. 2
@@ -281,7 +291,8 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   TRIMMER_10K: { part: TRIMMER_10K, kind: "potentiometer", replaces: "none (new: the Seed input level trimmers)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
   C0G_220P: { part: C0G_220P, kind: "capacitor", replaces: "C_O 220 pF C0G (analog.md section 7.4)", ruling: "CR-SEED-AUDIO-OUT-PARTS" },
   TRIMMER_20K: { part: TRIMMER_20K, kind: "potentiometer", replaces: "none (new: the Seed output level trimmers)", ruling: "CR-SEED-AUDIO-OUT-PARTS" },
-  FOOTSWITCH_HEADER: { part: FOOTSWITCH_HEADER, kind: "connector", replaces: "HEADER_2 (J_FSWn, no MPN; CR-PEDAL-FOOTSWITCH), on both boards of each connection", ruling: "CR-SEED-PANEL" },
+  FOOTSWITCH_HEADER: { part: FOOTSWITCH_HEADER, kind: "connector", replaces: "HEADER_2 (J_FSWn, no MPN; CR-PEDAL-FOOTSWITCH), on the main board's end of each connection", ruling: "CR-SEED-PANEL" },
+  FOOTSWITCH_WIRE_PADS: { part: FOOTSWITCH_WIRE_PADS, kind: "connector", replaces: "HEADER_2 (J_FSWn, no MPN; CR-PEDAL-FOOTSWITCH), on the hung board's end: the lead soldered in, no part fitted", ruling: "CR-SEED-FSW-WIRE-PADS" },
   C0G_1N: { part: C0G_1N, kind: "capacitor", replaces: "C_TIP 1 nF C0G (analog.md:335)", ruling: "CR-SEED-IO-PARTS" },
   RESISTOR_10M: { part: RESISTOR_10M, kind: "resistor", replaces: "the tip's 10 MOhm (analog.md:335)", ruling: "CR-SEED-IO-PARTS" },
   SHIELD_CAP_2KV: { part: SHIELD_CAP_2KV, kind: "capacitor", replaces: "C_SHLD 4.7 nF 2 kV X7R 1206 (schematic-checklist.md:214, USB-05)", ruling: "CR-SEED-IO-PARTS" },

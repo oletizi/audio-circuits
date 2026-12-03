@@ -71,6 +71,10 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
     above: 8.38, below: trimmed(2.54),
     source: cite("samtec-tsw", "F-226 p. 1", "TSW lead style -07: overall 10.92, tail 2.54, post 5.84, so the insulator is 2.54 and post top 8.38 above the board; tail 0.94 past a 1.6 board. The two-wire lead's mating housing is not a board part and is not in this figure"),
   },
+  "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm": {
+    above: 6.8, below: LEAD_TRIM.general.value,
+    source: `${cite("staubli-cab-main", "p. 9", "FLEXI-E 0,25 (the wire the footprint is sized for): conductor 0.65, outer diameter 1.7")}; ${cite("staubli-cab-main", "p. 26", "smallest bend radius of a fixed flexible lead at or under 600 V and 8 mm: 3d = 5.1")}. No part is fitted (CR-SEED-FSW-WIRE-PADS). An underside part: the lead enters from the hung board's underside and is soldered on its top face. Above (downward from the underside) is the insulated lead turning through its smallest bend, 5.1 + 1.7 = 6.8, before it runs parallel to the board; below is the conductor's end on the top face, trimmed to CR-SEED-LEAD-TRIM's 1.4`,
+  },
   "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical": {
     above: 8.64, below: trimmed(2.54),
     source: `${cite("samtec-tsw", "F-226 p. 1", "TSW-103-07-G-S: insulator 2.54, post 5.84, tail 2.54")}; ${cite("samtec-snt", "F-226", "SNT-100 shunt body 6.10 high, seated on the insulator: 2.54 + 6.10 = 8.64")}`,

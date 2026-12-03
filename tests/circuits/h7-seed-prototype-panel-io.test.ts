@@ -29,7 +29,7 @@ import {
 import { PIN38_NET, pin38Findings, supplyRoot } from "../../circuits/h7-seed-prototype/pin38.ts"
 import { fittedNetwork } from "../../circuits/h7-seed-prototype/population.ts"
 import type { PopulationManifest } from "../../circuits/h7-seed-prototype/population.ts"
-import { OPEN_PART_CHOICES } from "../../circuits/h7-seed-prototype/parts.ts"
+import { FOOTSWITCH_WIRE_PADS, OPEN_PART_CHOICES } from "../../circuits/h7-seed-prototype/parts.ts"
 import { R78E_3V3, rail3v3Budget } from "../../circuits/h7-seed-prototype/supplies.ts"
 
 const DIR = defaultFootprintDir(defaultKicadCli())
@@ -87,17 +87,36 @@ describe("the blocks", () => {
     expect(IO_PORTS).not.toContain(PIN38_NET)
   })
 
+  /**
+   * The only components with no part number: J13 and J15, the hung boards' ends of the footswitch lead, where the wire
+   * is soldered straight into two pads and no part is fitted (CR-SEED-FSW-WIRE-PADS). Named by id, not by kind or
+   * footprint, so a third part losing its MPN still fails; and each is held to exactly that footprint and no MPN.
+   */
+  const NO_PART_FITTED: Readonly<Record<string, string>> = {
+    j_fsw1_hung: "J13: the footswitch lead soldered into the hung board, no part fitted",
+    j_fsw2_hung: "J15: the footswitch lead soldered into the hung board, no part fitted",
+  }
+
   for (const [name, make] of [["panel", panelBlock], ["io", ioBlock], ["seed", seedBlock]] as const) {
-    test(`${name}: every component is through-hole, carries a part number and states its source`, () => {
+    test(`${name}: every component is through-hole, carries a part number (or is a named no-part solder pad) and states its source`, () => {
       for (const c of make().components) {
         const fp = c.part?.footprint
         if (fp === undefined) throw new Error(`${c.id} has no footprint`)
         expect(isThroughHole(fp, DIR, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
-        expect(c.part?.mpn ?? "").not.toBe("")
+        if (name === "panel" && NO_PART_FITTED[c.id] !== undefined) {
+          expect({ id: c.id, mpn: c.part?.mpn, fp }).toEqual({ id: c.id, mpn: undefined, fp: FOOTSWITCH_WIRE_PADS.footprint ?? "<FOOTSWITCH_WIRE_PADS states no footprint>" })
+        } else {
+          expect(c.part?.mpn ?? "").not.toBe("")
+        }
         expect(c.provenance?.source ?? "").not.toBe("")
       }
     })
   }
+
+  test("panel: the no-part exemption names exactly J13's and J15's parts, both present", () => {
+    const ids = panelBlock().components.filter((c) => c.part?.mpn === undefined).map((c) => c.id).sort()
+    expect(ids).toEqual(Object.keys(NO_PART_FITTED).sort())
+  })
 
   test("each ruling the blocks cite is recorded in decisions.md", () => {
     for (const r of ["CR-SEED-PANEL", "CR-SEED-PULL-UPS", "CR-SEED-IO", "CR-SEED-MIDI", "CR-SEED-USB", "CR-SEED-HW-REV", "CR-SEED-IO-PARTS"]) {

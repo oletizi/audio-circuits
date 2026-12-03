@@ -1982,7 +1982,37 @@ axis). What the data does and does not show about where it can go:
   underside is 20.40 below the panel (CR-SEED-HUNG-STANDOFF) and the back plate 31.0 (MC:138), so 10.6, or 9.6
   after the 1 mm tolerance. Less the header's 8.38 that leaves 1.22 for the two-wire lead's mating housing, whose
   height is not in the data.
-Each header is parked off its board, unlocked, until the controller rules on it.
+Each header is parked off its board, unlocked, until the controller rules on it. **Ruled since: CR-SEED-FSW-WIRE-PADS
+below** - J13 and J15 are no longer headers.
+
+### CR-SEED-FSW-WIRE-PADS
+
+Controller ruling (the owner may override); controller rulings R14 and R15 of plan 2 (amendment 2, Task 6c).
+**On each hung board the two-wire lead is soldered straight into two pads: J13 and J15 are
+`Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm`, with no part fitted and no MPN.** The main
+board's ends, J12 and J14, keep their TSW-102-07-G-S headers (`FOOTSWITCH_HEADER`), so the lead still unplugs there.
+
+- **Part (R15):** `FOOTSWITCH_WIRE_PADS` in `circuits/h7-seed-prototype/parts.ts`: `HEADER_2`'s symbol
+  (`Connector_Generic:Conn_01x02`), that footprint, and `part.value` "solder wire 0.25 mm²", which is what the
+  schematic's Value field reads. It has no MPN because nothing is bought for it; the two MPN tests
+  (`tests/circuits/h7-seed-prototype-panel-io.test.ts`, `tests/circuits/h7-seed-prototype-parts.test.ts`) excuse
+  exactly these two parts by name, and assert that each of them has that footprint and no MPN.
+- **Footprint, verified on disk** (`/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_Wire.pretty/`):
+  pads 1 and 2 at 4.2 pitch, 1.85 pads, 0.85 drill, attribute `exclude_from_bom`. Its description says it is sized for
+  Stäubli FLEXI-E 0,25.
+- **Size: 0.25 mm², chosen because nothing in the model or the bring-up notes names a wire gauge.** The lead carries
+  the footswitch node (10 kOhm pull-up to 3.3 V, a few hundred microamps) and GND, so the size is set by handling, not
+  current. Stäubli FLEXI-E 0,25 (catalog 11014119-en, rev. I 12.2024, p. 9): conductor 0.65, outer diameter 1.7, rated
+  6 A. Either of the 0.25 mm² footprints KiCad ships would do; the 4.2 pitch one is the smaller.
+- **Height** (`PART_HEIGHTS`, `layout/heights.ts`): an underside part. The lead enters from the hung board's
+  underside and is soldered on its top face, the face that looks at the main board across build B's 6.5 gap. Above
+  (downward from the underside, the convention for an underside part): the insulated lead turning through its
+  smallest fixed bend radius, 3d = 5.1 (catalog p. 26, VDE 0298-3), plus its 1.7 diameter, 6.8, against the 9.6
+  CR-SEED-HUNG-SWITCH measures there. Below: the conductor's end on the top face, trimmed to CR-SEED-LEAD-TRIM's 1.4. **Fed from the top face instead it would need the same 6.8 above, more than the 6.5 gap**, so the
+  side the lead enters from is part of this ruling.
+- **Cost:** the hung board's end of the lead cannot be unplugged; taking a hung board out means unsoldering two wires
+  (or unplugging the other end at J12/J14 and lifting the hung board out with its lead). The panel page changes in two
+  Value fields as well as its Footprint fields, and goes back to the owner with the rest.
 
 ### The coordinate map
 
