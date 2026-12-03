@@ -65,10 +65,16 @@ def main():
             footprint = board.FindFootprintByReference(member["ref"])
             if footprint is None:
                 raise SystemExit("no footprint on the board for reference %s" % member["ref"])
-            pad = footprint.FindPadByNumber(member["pin"])
-            if pad is None:
+            # EVERY pad of that number, not only the first. FindPadByNumber
+            # returns ONE pad, so a footprint that repeats a number (a 6 mm
+            # push button's 1, 1, 2, 2; a USB-C shell's four SH lugs; an
+            # exposed pad split in two) was left with its other pads on no
+            # net. tests/pcb/board-model-check.test.ts turned red on that.
+            pads = [pad for pad in footprint.Pads() if pad.GetNumber() == member["pin"]]
+            if not pads:
                 raise SystemExit("footprint %s has no pad %s" % (member["ref"], member["pin"]))
-            pad.SetNet(info)
+            for pad in pads:
+                pad.SetNet(info)
 
     pcbnew.SaveBoard(spec["boardOut"], board)
 

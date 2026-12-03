@@ -53,7 +53,7 @@ import os from "node:os"
 import path from "node:path"
 import type { BoardSurvey } from "./board-survey.ts"
 import { checkPreconditions } from "./update-preconditions.ts"
-import { planNets, planPlacement } from "./update-instructions.ts"
+import { nettedPadCount, planNets, planPlacement } from "./update-instructions.ts"
 import { UpdateRefusal } from "./update-refusal.ts"
 import {
   defaultExportNetlist,
@@ -203,14 +203,17 @@ function buildBoard(run: Run): UpdateResult {
   const after = readBoard(written, "written", KEEPS_EVIDENCE)
   // R7. A tool that exits 0 having written nothing is this repository's
   // most-repeated failure; these two counts are what make that impossible. The
-  // netted-pad side is compared against the EXPORT's node count, not the parsed
-  // map's - see exportedNodeCount.
-  if (after.footprints !== netlist.components.length || after.nettedPads !== exportedNodes) {
+  // netted-pad side was compared against the EXPORT's node count; the export
+  // and the parsed map are held equal by `netlist-nodes` above, so it is now
+  // the pads those nodes reach, EACH PAD COUNTED: update-from-schematic.py
+  // nets every pad of a repeated number, which one node per number undercounts.
+  const wantPads = nettedPadCount(nets, plan.padCounts)
+  if (after.footprints !== netlist.components.length || after.nettedPads !== wantPads) {
     throw new UpdateRefusal(
       "post-run-counts",
       `the written board does not match the netlist: ${after.footprints} footprint(s) on the board against ` +
         `${netlist.components.length} component(s) in the netlist, and ${after.nettedPads} netted pad(s) ` +
-        `against ${exportedNodes} node(s). Both board figures are read off the file at ${written}, not taken ` +
+        `against the ${wantPads} pad(s) the netlist's ${exportedNodes} node(s) reach. Both board figures are read off the file at ${written}, not taken ` +
         `from the writer. Nothing was written to ${run.outputPath}. (Python reported: ${pythonSummary})`,
       KEEPS_EVIDENCE,
     )

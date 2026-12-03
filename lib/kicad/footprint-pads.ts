@@ -89,6 +89,48 @@ export function footprintPadKinds(
   return { tht, npth, smd }
 }
 
+/** One pad as a `.kicad_mod` declares it: its number (empty on an unnumbered pad) and its type. */
+export interface FootprintPad {
+  readonly number: string
+  readonly type: string
+}
+
+/** Every pad of a footprint file, in file order, REPEATED NUMBERS KEPT: a number on two pads is two pads. */
+export function footprintPads(
+  fpid: string,
+  footprintDir: string,
+  projectLibraries: ProjectFootprintLibraries = {},
+): readonly FootprintPad[] {
+  const file = footprintFilePath(fpid, footprintDir, projectLibraries)
+  return children(parseSexpr(fs.readFileSync(file, "utf8")), "pad").map((pad) => ({
+    number: pad.atoms[0] ?? "",
+    type: pad.atoms[1] ?? "",
+  }))
+}
+
+/**
+ * Fpid -> the NUMBERED pads of that footprint which are mechanical and carry no lead of any model pin
+ * (a mounting lug, say), listed BY NAME in the footprint's own entry.
+ *
+ * WHY PER FOOTPRINT AND BY NAME. A numbered pad no model pin reaches is otherwise a disagreement between
+ * the model and the footprint, and the board check (`tools/pcb/board-model-check.ts`) refuses it. An
+ * UNNUMBERED pad (KiCad's empty number, as on an `np_thru_hole`) needs no entry: it cannot carry a net.
+ * A blanket rule - "pads named MP", "every pad above N" - would excuse a real lead that happens to match,
+ * which is the failure this table exists to prevent (controller ruling R3, plan 2 Task 5).
+ *
+ * EMPTY, AND THAT IS MEASURED: every numbered pad of every footprint the h7 Seed prototype assigns is a
+ * model pin (`tests/circuits/h7-seed-prototype-boards.test.ts` populates and checks all three boards). An
+ * entry is added with the footprint it names, and with the reason beside it.
+ */
+export type MechanicalPadTable = Readonly<Record<string, readonly string[]>>
+
+export const MECHANICAL_PADS: MechanicalPadTable = {}
+
+/** The mechanical pads `fpid`'s own entry lists in `table`; none when it has no entry. */
+export function mechanicalPads(fpid: string, table: MechanicalPadTable): ReadonlySet<string> {
+  return new Set(table[fpid] ?? [])
+}
+
 export function isThroughHole(
   fpid: string,
   footprintDir: string,

@@ -3,7 +3,14 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
-import { footprintFilePath, footprintPadKinds, isThroughHole } from "../../lib/kicad/footprint-pads.ts"
+import {
+  footprintFilePath,
+  footprintPadKinds,
+  footprintPads,
+  isThroughHole,
+  MECHANICAL_PADS,
+  mechanicalPads,
+} from "../../lib/kicad/footprint-pads.ts"
 import {
   H7_SEED_PROTOTYPE_LIBRARY,
   PROJECT_FOOTPRINT_LIBRARIES,
@@ -98,5 +105,24 @@ describe("footprintPadKinds with a project library", () => {
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true })
     }
+  })
+})
+
+describe("footprintPads and the per-footprint mechanical-pad entry", () => {
+  test("every pad is listed in file order, a repeated number as two pads", () => {
+    const pads = footprintPads("Button_Switch_THT:SW_PUSH_6mm", dir).map((p) => p.number)
+    expect(pads).toEqual(["1", "1", "2", "2"])
+  })
+  test("an unnumbered pad keeps its empty number", () => {
+    const pads = footprintPads(DC_JACK, dir, PROJECT_FOOTPRINT_LIBRARIES)
+    expect(pads.some((p) => p.number === "" && p.type === "np_thru_hole")).toBe(true)
+  })
+  test("a footprint's entry excuses exactly the pads it names, and no entry excuses none", () => {
+    const table = { [AXIAL]: ["MP"] }
+    expect([...mechanicalPads(AXIAL, table)]).toEqual(["MP"])
+    expect(mechanicalPads(TSSOP, table).size).toBe(0)
+  })
+  test("the committed table is empty: no footprint the h7 Seed prototype assigns needs an entry", () => {
+    expect(MECHANICAL_PADS).toEqual({})
   })
 })
