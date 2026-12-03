@@ -144,7 +144,7 @@ export const VOLUMES: readonly MechanicalVolume[] = [
     name: "USB-C plug",
     polygon: rect(usbMouth.x - PLUG.length, usbMouth.x, usbMouth.y - PLUG.width / 2, usbMouth.y + PLUG.width / 2),
     zMin: usbMouth.z - PLUG.height / 2, zMax: usbMouth.z + PLUG.height / 2, permits: [],
-    source: `Ruling 6 and seed-measurements.md G: ${cite("usb-c-r2","p. 136, Figure 3-79", "receptacle centres 12.85 apart side by side and 7 stacked")}; ${cite("usb-c-r2","p. 57, Figure 3-11", "overmold (35) reference length, exposed shell 6.51 min.")}; ${cite("usb-c-r2","p. 136, Figure 3-80", "overmold 0.05 min. from the exterior surface with the plug seated")}. Placed on the Seed's USB-C socket (SM:66, model y -1.301 mouth, z 0.59..3.904) under SEED_PLACEMENT / SEED_SEATED: mouth at box (${usbMouth.x.toFixed(2)}, ${usbMouth.y.toFixed(2)}, z ${usbMouth.z.toFixed(3)})`,
+    source: `Ruling 6 and seed-measurements.md G: ${cite("usb-c-r2","p. 136, Figure 3-79", "receptacle centres 12.85 apart side by side and 7 stacked")} (the section is inferred: a compliant overmold fits the recommended spacing; the specification states no overmold maximum); ${cite("usb-c-r2","p. 57, Figure 3-11", "overmold (35) reference length, exposed shell 6.51 min.")}; ${cite("usb-c-r2","p. 136, Figure 3-80", "overmold 0.05 min. from the exterior surface with the plug seated")}. Placed on the Seed's USB-C socket (SM:66, model y -1.301 mouth, z 0.59..3.904) under SEED_PLACEMENT / SEED_SEATED: mouth at box (${usbMouth.x.toFixed(2)}, ${usbMouth.y.toFixed(2)}, z ${usbMouth.z.toFixed(3)})`,
   },
   {
     name: "debug cable connector",

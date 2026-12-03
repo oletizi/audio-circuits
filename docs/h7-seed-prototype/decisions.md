@@ -1661,14 +1661,38 @@ Controller ruling (the owner may override), implementing plan 2 ruling 5. **On t
   - the USB4085's rear shell pads (`SH` at local y 4.36, 1.7 long) come to 0.15 of the edge, under the fab
     standard's 0.5 copper-to-edge. The footprint's own "PCB Edge" mark is 2.51 behind the mouth, i.e. y 0.26 here:
     the part expects the board to run further toward the wall than the 1 mm tolerance allows;
-  - the SJ1-3523N's nose dips 0.50 below the top face (axis 2.50, Ø6.00) and ends at y 0.90, 0.10 short of the
-    edge, under the 1 mm tolerance; its front NPTH location holes (footprint local y 2.5) land at y 1.70, 0.10 to
-    0.30 from the edge. KiCad's footprint notches the board under the nose (its Edge.Cuts reference, x +/-2.2).
+  - the SJ1-3523N's front NPTH location holes (footprint local y 2.5) land at y 1.70, so their Ø1.2 edges are 0.10
+    from the board edge. The nose itself overhangs the edge and does not touch the board at nominal: it dips 0.50
+    below the top face (axis 2.50, Ø6.00) but ends at y 0.90, 0.10 in front of the edge. A 1 mm inboard shift
+    within the tolerance would put that 0.50 dip onto the board edge. KiCad's footprint notches the board under the
+    nose (its Edge.Cuts reference, x +/-2.2).
   A drawing would need to show the rear strip seen from above and in section: the wall, the three mouths, the
   board edge at y 1.0, and these pads and noses with their distances. **Held by:** `EXPECTED CONFLICT
   (controller/owner): the rear edge at y 1.0 is too close for the USB4085 shell pads and the SJ1 noses`.
 - **Cost:** three wall openings (none exist in layout B, spec lines 357-363), sized from these figures by the
   enclosure work. **If the owner overrides** the order, only `rear-wall.ts`'s x figures change.
+- **R10 checked and NOT applied (Task 4 fix round 1).** The controller proposed "mouths 0.5 behind the rear wall's
+  inner face" (y +0.5), so that the USB4085 shell pads and the SJ1-3523N NPTH holes clear the y 1.0 edge by 0.5,
+  conditional on both plugs still mating fully through the 2.25 wall and the 0.5 gap. Neither plug's mating part
+  reaches that far, so it was not applied and the outline stays as it is:
+  - **USB-C.** The plug's exposed shell is 6.51 min. (USB Type-C R2.0, Figure 3-11, p. 57); with the plug fully
+    seated its mating-side plane is 6.20 +/-0.20 from the receptacle's Datum A (continuity fixture, section
+    3.8.1.7, p. 129). That leaves 6.51 - 6.40 = **0.11** of shell, worst case (0.31 nominal), to cross any recess.
+    Moving the mouth from the outer face to 0.5 behind the inner face is a **2.75** recess: the overmold itself
+    would have to enter the wall hole 2.64 or more, and the specification bounds the overmold's section only by
+    inference (Figure 3-79's 12.85 x 7 spacing).
+  - **3.5 mm.** The mating plug is 14 from shoulder to tip (Same Sky SJ1-352XN p. 2); the jack is 3.30 + 11.0 =
+    14.30 from its nose to its far end, so the plug seats with its shoulder on the nose and has **no shaft to
+    spare**. The nose would sit 2.75 behind the outer face (2.90 from where it is now), so the plug's moulded body,
+    which no fetched document dimensions, would have to pass 2.75 into the wall.
+  - **Placement.** At y +0.5 the SJ1's 11.0 body would end at y 14.80, over the J1 socket tails (y 12.94) and into
+    the rear-row pot bodies' plan (Ø17 from y 13.5).
+  - The other reading, all three parts 0.5 further toward the front of where they are now, clears both edge
+    figures (USB shell pad copper 0.65 from the edge, SJ1 NPTH edge 0.60), but needs 0.5 of recess (0.35 for the
+    SJ1) that the plugs do not have (0.11 and 0) and leaves the SJ1 bodies 0.54 from the J1 tails, under the 1 mm
+    tolerance.
+  - **So the rear-edge conflict stays open** for the outline (a local tab under the USB4085 to the footprint's own
+    PCB Edge mark, and the SJ1 notch) or for a different receptacle or jack.
 
 ### CR-SEED-MODULE-OUTLINE
 
@@ -1698,7 +1722,9 @@ Controller ruling (the owner may override), implementing plan 2 ruling 6 and `se
   y 14.44..27.29, z -15.87..-8.87.
 - **The plug does not fit, and that is the owner's.** From the mouth to the nearest left-wall jack body (J6's rear
   tab, x 23.53) is 5.79; to the left wall's inner face 29.32. A 35 overmold runs 23.5 into J6's body (y and z
-  overlap fully: J6 spans y 11.3..29.5, z -1.6..-17.27) and 5.68 through the wall. No straight plug can be fitted
+  overlap fully: J6 spans y 11.3..29.5, z -1.6..-17.27) and 5.68 through the wall. The conflict does not turn on
+  the 35: it is the specification's only overmold length, a reference figure, and any straight overmold longer
+  than 5.79 reaches J6; the 35 decides only whether it also passes the wall. No straight plug can be fitted
   with the Seed in the box; a right-angle plug's body is not bounded by the specification. A drawing would need to
   show, from below and in section along y 20.87, the Seed in its sockets with its USB-C mouth, J6 with its rear
   tab, the left wall, and the 12.85 x 7 x 35 overmold. **Held by:** `EXPECTED CONFLICT (owner): the USB-C plug
