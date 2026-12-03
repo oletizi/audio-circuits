@@ -91,6 +91,33 @@ The approved plan-1 pages are the schematic. This amendment overrides the tasks 
 - **Task 6b (new): read back the owner's placement.** J1's and J2's poses are read from the board the owner returns, checked to form a valid pair (rows 15.24 apart, pin 1 to pin 1 as the contract numbers them, under CR-SEED-SEED-HANDEDNESS), and committed as owner anchors. The Seed-dependent volumes (USB-C plug, debug cable, the Seed's own body and bottom parts) are then computed from that pose, not from layout B. The volume and height checks of Task 9 use them.
 - **Tasks 7 onward run after Task 6b.** The placer places only the parts that are neither anchors nor owner-placed.
 
+## Amendment 2: KiCad's schematic-to-board link is kept; one snap-off board
+
+The owner, 2026-12-02:
+- *"Ok, well... by breaking the link between the schematic and the pcb, we lose all of kicad's capabilities. That's stupid. We can drive the schematic from the circuit model and drive the pcb from the schematic AND the circuit model."*
+- *"I know kicad can handle perforated boards that snap off--I'm pretty sure it's cheaper to do it that way."*
+- Asked whether to write the footprints into the 13 pages (which re-opens their verdicts) or leave the pages unchanged: *"footprints written into the schematic"*.
+
+The investigation behind this is in the execution record (`kicad-link-report.md`).
+
+**Ruling 2 is reversed by the owner.** It overrides the tasks above and below where they disagree.
+
+- **Task 6c (new): footprints into the pages.**
+  - The model's footprint assignment is written into the Footprint field of every placed symbol on the 13 drafted pages. Nothing else on a page changes. A script driven by the model does it, and it is committed under `drafted/h7-seed-prototype/h7-seed-prototype/repair/`, with `REPLAY.md` extended so a replay reaches the new sha256 of each page (TOOLING.md step 5.5).
+  - The renders are regenerated and compared with the approved ones.
+  - Each page goes back to the owner with its render and only the question about its verdict. RECORD.md and `docs/schematic/verdicts.md` bind the new sha256s only after the owner's words are recorded.
+  - Global constraint "No committed `.kicad_sch` page changes" is lifted for the Footprint field only.
+- **Task 6d (new): one linked board.**
+  - The board becomes `h7-seed-prototype.kicad_pcb` beside the schematic project in `drafted/h7-seed-prototype/h7-seed-prototype/`. It holds the main board and both footswitch boards, joined by mouse-bite tabs to PCBWay's published rules (1.6 gap, 0.55–0.6 holes, 5–6 per tab, tabs at least 2 wide).
+  - It is populated from the schematic's netlist with the schematic's footprints. `boardAgainstModel` stays as a second check. DRC runs with `--schematic-parity`.
+  - The three separate board directories and their partitions are deleted, because supersede means delete. Their tooling (outline, anchors, keep-outs) is reused: the hung boards' anchors are given in the panel's frame with a stated transform to where they hang in the box.
+  - The standoff holes become NPTH `MountingHole_3.2mm_M3_Washer7.0mm` footprints (`pcbway-fab-rules.md:36`).
+  - The courtyard overlaps between locked anchors are identified and ruled on.
+  - The hand-off to the owner (Task 6's HAND-PLACEMENT.md) is made on this board.
+- **J13/J15: controller ruling, the owner may override.** The 1×2 header on each hung board (8.38 tall) does not fit the 6.5 gap in build B. The two-wire lead is soldered instead: J13 and J15 take KiCad's `Connector_Wire` solder-wire footprint, the size chosen in Task 6c and verified on disk. It is assigned in the model's footprints, so it reaches the pages with the other footprints. The main-board ends J12/J14 keep their headers.
+  - Cost: the hung board's lead cannot be unplugged.
+- Task 6b then reads the owner's J1/J2 placement from this board. Tasks 7 onward work on this one board.
+
 ---
 
 ### Task 1: Bring the tooling onto this branch
