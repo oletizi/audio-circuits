@@ -1330,8 +1330,9 @@ been neither budgeted nor carried to bring-up.
   (CR-SEED-IO).
 - **What this does not settle.** The 10 mA and 4 uF are our module's figures. On a Seed, pin 21 is an LDO output
   shared with the Seed's own analog loads (S-10), with no published rating, so the budget shows only that this board
-  asks no more of pin 21 than the contract allows our module. **Settled by** bring-up (section 7.2): pin 21 measured
-  on the Seed alone and again seated with every pot fitted, the drop recorded.
+  asks no more of pin 21 than the contract allows our module. **Recorded at** bring-up (section 7.2): pin 21 measured
+  seated with every pot fitted and the reading recorded. No published figure gives a threshold to settle it against;
+  the final re-review dropped an earlier two-reading comparison whose two readings came through different supply routes.
 
 ## The board (plan Task 10)
 

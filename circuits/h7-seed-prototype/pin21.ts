@@ -148,7 +148,11 @@ function opampSupply(network: Network, c: Component, v: number): Pin21Row {
   for (const u of c.units) {
     const o = u.pins.out
     if (o === undefined || o.kind !== "net") continue
-    for (const r of on(network, o.net).filter((x) => x.kind === "resistor")) charge = Math.max(charge, v / (numberParameter(r, "ohms") * RESISTOR_LOW))
+    // Each unit's output charges its own filter, so the units' terms add (final re-review N1); within one unit the
+    // largest resistor current on its output net stands for that unit.
+    let unitCharge = 0
+    for (const r of on(network, o.net).filter((x) => x.kind === "resistor")) unitCharge = Math.max(unitCharge, v / (numberParameter(r, "ohms") * RESISTOR_LOW))
+    charge += unitCharge
   }
   return { component: c.id, role: "expression follower supply", amps: c.units.length * MCP6002_IQ_PER_AMPLIFIER_A, peakExtraA: charge, farads: 0 }
 }

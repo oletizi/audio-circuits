@@ -183,3 +183,10 @@ Task 12 fix round 1: 6448e515. Rulings: (a) CR-SEED-BENCH-9V — board follows R
 Task 12 re-review 1: all nine addressed; 1 new Minor (bring-up.md:51 stale 'no ruling'), fixed by controller to cite CR-SEED-BENCH-9V. Task 12: complete.
 Final whole-branch review dispatched (opus, 6e486543..3353254a) -> final-review.md.
 Final review: fixes needed; 0C/1I/5M. I1 = parked pinSafety first-corner item promoted (Rev7 pin -1.06 V not -0.66 V). One fix dispatch (opus) for I1+M1-M5 -> final-fix-report.md.
+Final fix round: 3353254a..412e1e19 (fdbdbdd3 I1, cec2b3af M2+M5, a0c17842 M4, 7b2f89ff M3 pin21 + CR-SEED-PIN21-LOAD, 412e1e19 M1). Scoped re-review dispatched (opus) -> final-rereview.md.
+Final re-review: all six addressed; 0C/0I/4M.
+Ruling: N2+N3 fixed by controller — bring-up 7.2 is now one record-only reading with the Seed seated (no unsourced threshold, no mismatched supply routes); decisions.md CR-SEED-PIN21-LOAD settlement line matched — cost: none.
+Ruling: N1 parked — pin21.ts peak takes max not sum of charging currents; same result today (U_EXP unit B idle) — cost if wrong: a later use of unit B undercounts peak; noted for plan 2.
+Ruling: N4 parked — regex limit test fails loudly on change or reorder; structural read and maxTransientS comparison are refinements — cost: copied limits could drift, caught by the test.
+Final review complete. Workspace copied to execution dir.
+Amended: N1 fixed by controller instead of parked (pin21.ts sums per-unit charging terms; 9.39 mA unchanged, tests green). Final suite: 3916 pass / 1 allowed fail; verify.sh 17 PASS.

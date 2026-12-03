@@ -287,16 +287,13 @@ at power-up, and puts **0.1 uF** on it, all inside the limits our own module wou
 
 **Do:**
 
-1. Before the Seed goes into the board: power the Seed on its own from its USB port and measure from its pin 21 to
-   its GND (pin 20 or 40). Write the reading down.
-2. With the Seed seated, all six pots RV5-RV10 fitted, no expression plug in, and the board powered (section 1):
-   measure from J2 pad 1 (Seed pin 21) to GND. Write it down too.
+1. With the Seed seated, all six pots RV5-RV10 fitted, no expression plug in, and the board powered (section 1):
+   measure from J2 pad 1 (Seed pin 21) to GND. Write the reading down in the bring-up record.
 
-**Expect:** about 3.3 V both times (the Seed's nominal; its tolerance is unpublished, S-10). The model has no figure
-for how far the Seed's own regulator droops under load, so it cannot say how big the difference between the two
-readings should be: record both, with the difference, in the bring-up record. If the second reading is well below
-the first, stop and ask before going on, because every pot reading and the expression input are measured against
-this voltage.
+**Expect:** about 3.3 V (the Seed's nominal; its tolerance is unpublished, S-10). This is a record, not a pass/fail
+check: no published figure says how far the Seed's reference may droop under this load, so there is no threshold
+to compare against. The reading is kept because every pot reading and the expression input are measured against
+this voltage, and the firmware's calibration of them starts from it.
 
 ## 8. The bypass relays
 
@@ -532,4 +529,4 @@ Each item the plan's tasks carried to these notes, and where it is.
 | 14 | Pin 38: U12 in the board codec build; nothing in the Seed default | CR-SEED-BOARD; CR-SEED-PULL-UPS | 5.3 |
 | 15 | Jack ESD diodes not fitted | CR-SEED-OPEN-ESD | 12 |
 | 16 | Firmware does not negate the samples | `firmware-notes.md` | 10.1 |
-| 17 | Seed pin 21 (VREF_A): unrated on a Seed; measure it alone and with every pot fitted | CR-SEED-PIN21-LOAD; S-2 | 7.2 |
+| 17 | Seed pin 21 (VREF_A): unrated on a Seed; record it with every pot fitted | CR-SEED-PIN21-LOAD; S-2 | 7.2 |
