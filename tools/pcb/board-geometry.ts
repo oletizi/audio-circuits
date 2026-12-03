@@ -9,9 +9,9 @@
  * The frame is the board's own KiCad frame, x right and y down the screen. A circuit whose design frame differs
  * maps it before the values reach here; this module applies no transform, so a coordinate is what lands.
  *
- * The values cross a process boundary as JSON (the make target dumps them, each writer reads its file), so every
- * reader below checks the shape field by field and refuses by name: a value that arrived as the wrong shape is a
- * defect upstream, not something to coerce.
+ * The values arrive untyped, from a module loaded by path (`./geometry-source.ts`) or from a JSON file
+ * (`./board-outline.ts --write-polygon`), so every reader below checks the shape field by field and refuses by name:
+ * a value that arrived as the wrong shape is a defect upstream, not something to coerce.
  */
 import { createHash } from "node:crypto"
 
