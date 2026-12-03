@@ -15,14 +15,18 @@ const AXIAL = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 const TSSOP = "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm"
 const POT = "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical"
 const DC_JACK = "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal"
+const MOUNTING_HOLE = "MountingHole:MountingHole_2.1mm"
+// Fixture footprints that are not real parts (tests/fixtures/pad-kinds.pretty), reached as a project library.
+const FIXTURE_LIBRARIES = { Pad_Kinds_Fixture: path.join(import.meta.dir, "..", "fixtures", "pad-kinds.pretty") }
+const fixture = (name: string): string => ["Pad_Kinds_Fixture", name].join(":")
 
 describe("footprintPadKinds", () => {
   test("an axial resistor is two through-hole pads", () => {
-    expect(footprintPadKinds(AXIAL, dir)).toEqual({ tht: 2, smd: 0 })
+    expect(footprintPadKinds(AXIAL, dir)).toEqual({ tht: 2, npth: 0, smd: 0 })
     expect(isThroughHole(AXIAL, dir)).toBe(true)
   })
   test("a TSSOP-28 is 28 smd pads", () => {
-    expect(footprintPadKinds(TSSOP, dir)).toEqual({ tht: 0, smd: 28 })
+    expect(footprintPadKinds(TSSOP, dir)).toEqual({ tht: 0, npth: 0, smd: 28 })
     expect(isThroughHole(TSSOP, dir)).toBe(false)
   })
   test("an unknown library throws naming it", () => {
@@ -30,6 +34,20 @@ describe("footprintPadKinds", () => {
   })
   test("an unknown footprint throws naming it", () => {
     expect(() => footprintPadKinds(["Package_SO", "No_Such_Footprint"].join(":"), dir)).toThrow(/No_Such_Footprint/)
+  })
+  test("a footprint of unplated holes alone is not through-hole: no hole carries a lead", () => {
+    expect(footprintPadKinds(MOUNTING_HOLE, dir)).toEqual({ tht: 0, npth: 1, smd: 0 })
+    expect(isThroughHole(MOUNTING_HOLE, dir)).toBe(false)
+  })
+  test("a footprint with plated through-hole pads and an smd pad is not through-hole", () => {
+    expect(footprintPadKinds(fixture("Mixed_THT_SMD"), dir, FIXTURE_LIBRARIES)).toEqual({ tht: 2, npth: 0, smd: 1 })
+    expect(isThroughHole(fixture("Mixed_THT_SMD"), dir, FIXTURE_LIBRARIES)).toBe(false)
+  })
+  test("a pad type it does not classify throws, naming the footprint, the pad and the type", () => {
+    // Two unplated holes and a KiCad `connect` pad: before final review M4 the connect pad was dropped silently.
+    const id = fixture("Unknown_Pad_Type")
+    expect(() => footprintPadKinds(id, dir, FIXTURE_LIBRARIES)).toThrow(/Unknown_Pad_Type[\s\S]*pad "1"[\s\S]*"connect"/)
+    expect(() => isThroughHole(id, dir, FIXTURE_LIBRARIES)).toThrow(/connect/)
   })
   test("an id without a library separator throws", () => {
     expect(() => footprintPadKinds("nolibrary", dir)).toThrow(/Library:Name/)
@@ -44,12 +62,12 @@ describe("footprintPadKinds with a project library", () => {
   test("the RV16AF-41: three pins, all through-hole, and no panel holes", () => {
     // Taiwan Alpha 16mm Metal Shaft Series p. 3, RV16AF-41 PCB MOUNTING HOLE DETAIL: 3 x 1.2 pins. Its 7.5 and 3
     // holes are panel features (bushing, anti-rotation tab) and are not on the board: CR-SEED-POT.
-    expect(footprintPadKinds(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 3, smd: 0 })
+    expect(footprintPadKinds(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 3, npth: 0, smd: 0 })
     expect(isThroughHole(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
   })
-  test("the PJ-057AH: three slotted terminals and one locating peg, all through-hole", () => {
+  test("the PJ-057AH: three slotted terminals, plated, and one unplated locating peg hole", () => {
     // Same Sky PJ-057AH (09/12/2024) p. 2, Recommended PCB Layout: 3-(3.0 x 0.8) slots, one 2.10 peg hole.
-    expect(footprintPadKinds(DC_JACK, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 4, smd: 0 })
+    expect(footprintPadKinds(DC_JACK, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 3, npth: 1, smd: 0 })
     expect(isThroughHole(DC_JACK, dir, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
   })
   test("a project footprint resolves to its file in the project library, not the installed root", () => {

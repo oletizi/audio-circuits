@@ -1,9 +1,13 @@
 /**
  * What kinds of pad a KiCad footprint carries, read from its `.kicad_mod` on
- * disk. A footprint is through-hole when it has at least one `thru_hole` or
- * `np_thru_hole` pad and no `smd` pad. Nothing is assumed from the name: the
- * file is the authority, and a missing library or footprint throws rather than
- * being guessed at.
+ * disk: plated `thru_hole` pads (`tht`), unplated `np_thru_hole` holes (`npth`)
+ * and `smd` pads. A footprint is through-hole when it has at least one plated
+ * `thru_hole` pad and no `smd` pad; an unplated hole carries no lead, so a
+ * footprint of holes alone is not a through-hole part. Nothing is assumed from
+ * the name: the file is the authority, and a missing library or footprint
+ * throws rather than being guessed at. So does a pad type outside those three
+ * (KiCad's `connect`, say): the through-hole check is a gate, and a gate that
+ * skipped what it could not classify would pass it quietly (final review, M4).
  *
  * A footprint resolves from the installed library root, or from a PROJECT
  * library: an optional map from library nickname to its `.pretty` directory,
@@ -18,7 +22,10 @@ import path from "node:path"
 import { children, parseSexpr } from "./sexpr.ts"
 
 export interface PadKinds {
+  /** Plated `thru_hole` pads. */
   readonly tht: number
+  /** Unplated `np_thru_hole` holes: mounting and locating holes, no lead. */
+  readonly npth: number
   readonly smd: number
 }
 
@@ -64,13 +71,22 @@ export function footprintPadKinds(
 ): PadKinds {
   const file = footprintFilePath(fpid, footprintDir, projectLibraries)
   let tht = 0
+  let npth = 0
   let smd = 0
   for (const pad of children(parseSexpr(fs.readFileSync(file, "utf8")), "pad")) {
     const type = pad.atoms[1]
-    if (type === "thru_hole" || type === "np_thru_hole") tht += 1
+    if (type === "thru_hole") tht += 1
+    else if (type === "np_thru_hole") npth += 1
     else if (type === "smd") smd += 1
+    else {
+      throw new Error(
+        `footprint "${fpid}" (${file}): pad "${pad.atoms[0] ?? ""}" has pad type "${type ?? "(none)"}", which is none of ` +
+          "thru_hole, np_thru_hole or smd. Classify the type in footprintPadKinds (lib/kicad/footprint-pads.ts) with a " +
+          "test beside it; it is not counted as either kind by default, because the through-hole check is a gate",
+      )
+    }
   }
-  return { tht, smd }
+  return { tht, npth, smd }
 }
 
 export function isThroughHole(
