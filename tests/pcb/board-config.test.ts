@@ -75,3 +75,12 @@ test("the mounting hole's library is found among a board's projectLibraries, and
   expect(found.file).toBe(path.join(PT2399, "pt2399-core.pretty", `${MOUNTING_FOOTPRINT}.kicad_mod`))
   expect(() => mountingLibraryOf(loadPcbBoardConfig(scratchBoard(COMPLETE)))).toThrow(/exactly one of projectLibraries/)
 })
+
+test("a model-populated board names its model module (a path) and its board (a name), together or not at all", () => {
+  const dir = scratchBoard({ ...COMPLETE, model: "../model.ts", modelBoard: "main" })
+  const config = loadPcbBoardConfig(dir)
+  expect(config.model).toBe(path.resolve(dir, "../model.ts"))
+  expect(config.modelBoard).toBe("main")
+  expect(() => loadPcbBoardConfig(scratchBoard({ ...COMPLETE, model: "../model.ts" }))).toThrow(/together/)
+  expect(() => loadPcbBoardConfig(scratchBoard({ ...COMPLETE, modelBoard: "main" }))).toThrow(/together/)
+})

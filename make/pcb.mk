@@ -35,7 +35,7 @@ PT2399_DIR := $(PCB_REPO_ROOT)/circuits/pt2399-core
 # recipe with the CLI's own message instead of running on with an empty path.
 PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --field
 
-.PHONY: pcb-update pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
+.PHONY: pcb-update pcb-populate pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
 
@@ -65,6 +65,16 @@ pcb-update:
 
 update-pt2399-core:
 	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-update
+
+# The MODEL route to the same result (tools/pcb/populate-cli.ts), for a board
+# whose pcb-board.json names a model module and its board in that module's
+# partition (`model`, `modelBoard`): every part on the board's refs, every pad
+# netted as the model says, verified against the model off the written file,
+# then the board's model-partition.json written beside it. Like pcb-update it
+# refuses a board that already holds footprints; tools/pcb/populate-from-model.ts
+# names the empty board's bytes.
+pcb-populate:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/populate-cli.ts" "$(CURDIR)"
 
 # THERE IS NO CUSTOM-DESIGN-RULE PREREQUISITE ON THESE TARGETS, AND THE OWNER
 # IS WHY. Until 2026-11-21 all three depended on a `courtyard-rule-pt2399-core`

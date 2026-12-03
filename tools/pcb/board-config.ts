@@ -25,6 +25,11 @@
  *   its schematic and project share one basename (DRC needs it), the router has
  *   no standing floor without a declared one, and a board that draws no
  *   footprints of its own says so with `{}` rather than by omission.
+ * - `model` and `modelBoard` are optional: a board written from the canonical model
+ *   (`make pcb-populate`, `./populate-from-model.ts`) names the circuit module that
+ *   exports its `MODEL_BOARD_SOURCE` (a path, like the others) and which of that
+ *   module's boards it is (a NAME, not a path). A board populated from a schematic
+ *   has neither. See `./model-source.ts`.
  * - `intent`, `rules` and `policy` are optional because they are the criteria a
  *   board's placement is graded against, and criteria reach an artifact only
  *   after independent review and owner approval (CLAUDE.md). A board without
@@ -50,13 +55,17 @@ export interface PcbBoardConfig {
   readonly fabFloor: string
   /** Footprint library nickname to its `.pretty` directory, for footprints this board draws itself. */
   readonly projectLibraries: Readonly<Record<string, string>>
+  /** The circuit module exporting `MODEL_BOARD_SOURCE`, for a board populated from the model. */
+  readonly model?: string
+  /** Which board of that module's partition this directory is. */
+  readonly modelBoard?: string
 }
 
 /** A key a verb needs and the board did not declare. */
 export type OptionalKey = "intent" | "rules" | "policy"
 
 const REQUIRED_KEYS = ["basename", "fabFloor", "projectLibraries"] as const
-const OPTIONAL_KEYS = ["intent", "rules", "policy"] as const
+const OPTIONAL_KEYS = ["intent", "rules", "policy", "model", "modelBoard"] as const
 const KEYS: ReadonlySet<string> = new Set<string>([...REQUIRED_KEYS, ...OPTIONAL_KEYS])
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -122,12 +131,20 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
   const intent = resolveOptional("intent")
   const rules = resolveOptional("rules")
   const policy = resolveOptional("policy")
+  const modelValue = stringKey(raw, "model", file)
+  const model = modelValue === undefined ? undefined : path.resolve(absoluteDir, modelValue)
+  const modelBoard = stringKey(raw, "modelBoard", file)
+  if ((model === undefined) !== (modelBoard === undefined)) {
+    throw new Error(`${file}: "model" and "modelBoard" are declared together or not at all; one without the other names no board.`)
+  }
   return {
     dir: absoluteDir,
     basename,
     ...(intent !== undefined ? { intent } : {}),
     ...(rules !== undefined ? { rules } : {}),
     ...(policy !== undefined ? { policy } : {}),
+    ...(model !== undefined ? { model } : {}),
+    ...(modelBoard !== undefined ? { modelBoard } : {}),
     fabFloor: path.resolve(absoluteDir, fabFloor),
     projectLibraries,
   }
