@@ -242,7 +242,7 @@ function boardOnlySpecs(value: unknown, where: string): readonly BoardOnlyFootpr
     const at = `${where}[${i}]`
     const r = record(f, at)
     const footprint = text(r["footprint"], `${at}.footprint`)
-    if (!/^[^:]+:[^:]+$/.test(footprint)) throw new Error(`${at}.footprint: "${footprint}" is not Library:Name`)
+    if (!/^[^:]+:[^:]+$/.test(footprint)) throw new Error(`${at}.footprint ${JSON.stringify(footprint)} is not Library:Name`)
     return { ref: text(r["ref"], `${at}.ref`), footprint, x: finite(r["x"], `${at}.x`), y: finite(r["y"], `${at}.y`), reason: text(r["reason"], `${at}.reason`) }
   })
 }

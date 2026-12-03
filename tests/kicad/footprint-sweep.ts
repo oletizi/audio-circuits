@@ -128,6 +128,16 @@ export const NOT_A_KICAD_FOOTPRINT: ReadonlyMap<string, string> = new Map([
       "courtyard against the approved envelope and the catalogued washer's outside diameter - a " +
       "stronger check than existence, which is all this sweep performs.",
   ],
+  // The h7 Seed prototype's mouse-bite tab, authored in its own project library (plan 2 Task 6d,
+  // CR-SEED-PANEL). Swept bare because circuits/h7-seed-prototype/layout/panel.ts declares the name and
+  // board-geometry.ts composes it with the `h7_seed_prototype:` nickname.
+  [
+    "MouseBite_Tab_2x5_NPTH_D0.6mm_P1.15mm_Gap1.6mm",
+    "the project-local mouse-bite tab in circuits/h7-seed-prototype/footprints.pretty/. It is NOT " +
+      "unverified: tests/circuits/h7-seed-prototype-panel.test.ts opens the file and checks its name, " +
+      "its board_only attribute and every hole against PCBWay's panel rules and the fab standard, and " +
+      "tests/circuits/h7-seed-prototype-geometry.test.ts reads the instances KiCad wrote from it.",
+  ],
   // TWO ENTRIES WENT WITH THE SCHEMATIC GENERATOR, and they are named here
   // rather than silently absent because the pin in both directions is what
   // keeps this list honest: `"F"`, a one-letter placeholder footprint in the
