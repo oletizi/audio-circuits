@@ -218,10 +218,10 @@ def standoffs(d, a, notes):
 
 def seed(d, seed_path, a, notes):
     t = d["seed"]["placement"]["translation"]
-    X0, Y0, Z0 = t["x"], t["y"], t["z"]
+    m = d["seed"]["placement"]["matrix"]
 
     def fn(mx, my, mz):
-        return U.to_out(X0 + my, Y0 - mx, Z0 - mz)
+        return U.to_out(*(t[k] + m[i][0] * mx + m[i][1] * my + m[i][2] * mz for i, k in enumerate(("x", "y", "z"))))
 
     trsf = U.affine_trsf(fn)
     parts = U.flatten(seed_path, 2)
@@ -242,7 +242,7 @@ def seed(d, seed_path, a, notes):
 
 
 def volumes(d, a, notes):
-    colours = {"module outline": PURPLE, "USB-C plug": ORANGE, "debug cable connector": YELLOW}
+    colours = {"USB-C plug": ORANGE, "debug cable connector": YELLOW}
     shapes = {}
     for v in d["volumes"]:
         pts = [(p["x"], -p["y"]) for p in v["polygon"]]

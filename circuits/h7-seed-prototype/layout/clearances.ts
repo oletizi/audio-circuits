@@ -4,14 +4,20 @@
  * Two kinds, because a flat keep-out cannot say what a height-limited volume means:
  * - `BOARD_KEEPOUTS` are board-plane exclusions, written onto the board as Rule Areas (Task 6), used only where copper
  *   or a footprint actually conflicts: the Ø7.0 footswitch-axis holes and the hung boards' standoff holes.
- * - `VOLUMES` are in the z frame of `./box.ts` (z = 0 at the top face, up positive). A volume forbids part bodies that
- *   intersect it in three dimensions, except the designators in `permits`. It says nothing about copper. Task 9
- *   checks them; Task 6 draws them on the box view and does NOT write them as Rule Areas.
+ * - Mechanical volumes are in the z frame of `./box.ts` (z = 0 at the top face, up positive). A volume forbids part
+ *   bodies that intersect it in three dimensions, except the designators in `permits`. It says nothing about copper.
+ *   Task 9 checks them; they are never written as Rule Areas. `FIXED_VOLUMES` stand wherever the Seed goes;
+ *   `seedVolumes(j1)` are the Seed's own, placed from J1's pose (`./seed.ts`), which is the owner's (plan 2's
+ *   amendment) - so a caller takes `ownerSocketPose()`, which refuses until plan 2 Task 6b records his placement.
+ *
+ * NO MODULE-OUTLINE VOLUME. Ruling 4 reserved our own module's 55 x 55 outline under the board at layout B's socket
+ * position; it is withdrawn (docs/h7-seed-prototype/decisions.md, "Ruling 4 withdrawn") now that the owner places the
+ * Seed by hand, and the volume went with it.
  */
 import { BOX } from "./box.ts"
 import { COLLAR_ALLOWANCE, CHOSEN_BUILD, SCREW, STANDOFF, STANDOFF_POSITIONS } from "./footswitch.ts"
 import type { Point } from "./pose.ts"
-import { SEED, seedPinPosition, seedToBox } from "./seed.ts"
+import { SEED, SEED_SEATED, seedToBox, type SocketPose } from "./seed.ts"
 import { cite } from "./sources.ts"
 import { RULE_MINIMUMS } from "../../../tools/pcb/fab-standard.ts"
 
@@ -92,40 +98,88 @@ export const NMJ6_REAR_TAB = {
 
 // ---- volumes ----
 
-/**
- * Ruling 4 and CR-SEED-MODULE-OUTLINE: our own module's outline, MC:212's x -2.52..52.60, y -3.50..51.47 in the module
- * frame (J_MOD_A pins at x 0, y 2.54(n-1); J_MOD_B at x 15.24, MC:198), placed on J1/J2 the way the Seed is: by the
- * reflection box x = pin1.x + my, box y = pin1.y + mx (CR-SEED-SEED-HANDEDNESS), not the envelope's rotation. This
- * moves MC:276's x 28.85..83.82 by -0.30 to 28.55..83.52; y is unchanged, 10.70..65.82.
- */
-const MODULE = { xMin: -2.52, xMax: 52.6, yMin: -3.5, yMax: 51.47 } as const
-const pin1 = seedPinPosition(1)
-export const MODULE_OUTLINE = {
-  box: { xMin: pin1.x + MODULE.yMin, xMax: pin1.x + MODULE.yMax, yMin: pin1.y + MODULE.xMin, yMax: pin1.y + MODULE.xMax },
-  shiftFromMc276: pin1.x + MODULE.yMin - 28.85,
-} as const
+/** A rectangle in the Seed's model frame, carried to the box frame with the sockets at `j1`, as its plan bounds. */
+function modelBoxPlan(j1: SocketPose, xMin: number, xMax: number, yMin: number, yMax: number, z: number): readonly Point[] {
+  const corners = [seedToBox(j1, { x: xMin, y: yMin, z }), seedToBox(j1, { x: xMax, y: yMax, z })]
+  return rect(Math.min(...corners.map((c) => c.x)), Math.max(...corners.map((c) => c.x)), Math.min(...corners.map((c) => c.y)), Math.max(...corners.map((c) => c.y)))
+}
+/** A model-frame z range in the box frame: face-down, so the two ends swap. */
+function modelZ(j1: SocketPose, zMin: number, zMax: number): { readonly zMin: number; readonly zMax: number } {
+  const a = seedToBox(j1, { x: 0, y: 0, z: zMin }).z
+  const b = seedToBox(j1, { x: 0, y: 0, z: zMax }).z
+  return { zMin: Math.min(a, b), zMax: Math.max(a, b) }
+}
 
 /**
  * The USB Type-C plug in front of the Seed's socket. Section: the 12.85 x 7 bounding section MC FIG-USB-PLUG-COLUMN
  * reads from Figure 3-79 (the recommended minimum spacing between receptacle centres, so a compliant plug's overmold
- * fits within it), across the receptacle's width (box y) and height (z). Length: the 35 reference length of the plug
- * overmold in Figure 3-11. The specification sets no maximum overmold length, and the cable and strain relief beyond
- * the overmold are not dimensioned at all, so 35 is the overmold alone. The overmold's front is at the receptacle
- * mouth (Figure 3-80 draws it 0.05 min. clear of the exterior surface with the plug seated).
+ * fits within it), across the receptacle's width (model x) and height (z). Length: the 35 reference length of the plug
+ * overmold in Figure 3-11, out of the mouth along the Seed's long axis (model -y). The specification sets no maximum
+ * overmold length, and the cable and strain relief beyond the overmold are not dimensioned at all, so 35 is the
+ * overmold alone. The overmold's front is at the receptacle mouth (Figure 3-80 draws it 0.05 min. clear of the exterior
+ * surface with the plug seated).
  */
-const usbMouth = seedToBox({ x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
 const PLUG = { width: 12.85, height: 7, length: 35 } as const
 
 /**
  * The 10-pin 1.27 mm cable connector on the Seed's 2 x 5 debug header: a Samtec FFSD-05 IDC socket, (5 x 1.27) +
- * 4.19 = 10.54 along the rows, 3.05 across them, 5.08 +0.15 high, plus the 1.02 polarisation key (-N option) taken on
- * both long sides because the key's side depends on the cable's orientation. It seats on the header's body top
- * (model z 3.134) and stands toward the back plate. The ribbon's exit is across the rows over the connector's top; its
- * route beyond the connector is not bounded here.
+ * 4.19 = 10.54 along the rows (model y), 3.05 across them (model x), 5.08 +0.15 high, plus the 1.02 polarisation key
+ * (-N option) taken on both long sides because the key's side depends on the cable's orientation. It seats on the
+ * header's body top (model z 3.134) and stands toward the back plate. The ribbon's exit is across the rows over the
+ * connector's top; its route beyond the connector is not bounded here.
  */
-const pins = SEED.debugHeader.pins
-const debugSeat = seedToBox({ x: (pins.xMin + pins.xMax) / 2, y: (pins.yMin + pins.yMax) / 2, z: SEED.debugHeader.body.zMax })
 const FFSD = { along: 5 * 1.27 + 4.19, across: 3.05 + 2 * 1.02, height: 5.08 + 0.15 } as const
+
+const SEATING = `under SEED_SEATED, the Seed's PCB bottom ${SEED_SEATED.belowUnderside.toFixed(2)} below the underside, z ${SEED_SEATED.zPcbBottom.toFixed(2)} (${cite("millmax-p53", "FIG. 4", "801-XX-0__-10-012000: insulator 4.19, bore 3.71")})`
+
+/**
+ * The Seed's own volumes, with its sockets at `j1`: its plug and cable spaces, and the Seed itself. The Seed is two
+ * envelopes, each over its whole board plan (SM:64), so a part of ours under any point of it is caught:
+ * - "Seed body": the board and its chip side, from the board's bottom face to the tallest point of the model (the
+ *   debug header's pin tops, model z 6.934, SOL:1), with the USB-C receptacle's 1.30 overhang past the USB-end edge;
+ * - "Seed underside": the bottom-side parts (to 1.97 below the board, SM:68) and the header insulators (2.54, SM:69),
+ *   the layer between the Seed's board and our sockets' tops.
+ */
+export function seedVolumes(j1: SocketPose): readonly MechanicalVolume[] {
+  const usb = SEED.usbC
+  const mouth = seedToBox(j1, { x: (usb.xMin + usb.xMax) / 2, y: usb.yMin, z: (usb.zMin + usb.zMax) / 2 })
+  const ux = (usb.xMin + usb.xMax) / 2
+  const pins = SEED.debugHeader.pins
+  const seat = SEED.debugHeader.body.zMax
+  const dx = (pins.xMin + pins.xMax) / 2
+  const dy = (pins.yMin + pins.yMax) / 2
+  const body = SEED.board
+  const bodyOutline = [
+    { x: 0, y: 0 }, { x: usb.xMin, y: 0 }, { x: usb.xMin, y: usb.yMin }, { x: usb.xMax, y: usb.yMin }, { x: usb.xMax, y: 0 },
+    { x: body.width, y: 0 }, { x: body.width, y: body.length }, { x: 0, y: body.length },
+  ].map((p) => seedToBox(j1, { ...p, z: 0 }))
+  return [
+    {
+      name: "USB-C plug",
+      polygon: modelBoxPlan(j1, ux - PLUG.width / 2, ux + PLUG.width / 2, usb.yMin - PLUG.length, usb.yMin, 0),
+      zMin: mouth.z - PLUG.height / 2, zMax: mouth.z + PLUG.height / 2, permits: [],
+      source: `Ruling 6 and seed-measurements.md G: ${cite("usb-c-r2", "p. 136, Figure 3-79", "receptacle centres 12.85 apart side by side and 7 stacked")} (the section is inferred: a compliant overmold fits the recommended spacing; the specification states no overmold maximum); ${cite("usb-c-r2", "p. 57, Figure 3-11", "overmold (35) reference length, exposed shell 6.51 min.")}; ${cite("usb-c-r2", "p. 136, Figure 3-80", "overmold 0.05 min. from the exterior surface with the plug seated")}. Placed on the Seed's USB-C socket (SM:66, model y -1.301 mouth, z 0.59..3.904) with J1 at (${j1.x}, ${j1.y}, ${j1.rotation}, ${j1.side}), ${SEATING}: mouth at box (${mouth.x.toFixed(2)}, ${mouth.y.toFixed(2)}, z ${mouth.z.toFixed(3)})`,
+    },
+    {
+      name: "debug cable connector",
+      polygon: modelBoxPlan(j1, dx - FFSD.across / 2, dx + FFSD.across / 2, dy - FFSD.along / 2, dy + FFSD.along / 2, seat),
+      ...modelZ(j1, seat, seat + FFSD.height), permits: [],
+      source: `Ruling 6 and seed-measurements.md G: ${cite("samtec-ffsd", "sheet 1, FIG 1", "body (No of pos x 1.27) + 4.19 long, 3.05 REF across, 5.08 +0.15/-0.08 high, -N key 1.02 REF")}; seated on the Seed's 2 x 5 header body top (SOL:467, model z 3.134), J1 at (${j1.x}, ${j1.y}, ${j1.rotation}, ${j1.side}), ${SEATING}`,
+    },
+    {
+      name: "Seed body",
+      polygon: closed(bodyOutline),
+      ...modelZ(j1, 0, SEED.tallestZ.value), permits: [],
+      source: `The Daisy Seed Rev7's board and chip side: SM:64 (board 18.00 x 51.15), SM:66 (USB-C 1.30 past the USB-end edge), SOL:1 (the model's z max 6.934); J1 at (${j1.x}, ${j1.y}, ${j1.rotation}, ${j1.side}), ${SEATING}`,
+    },
+    {
+      name: "Seed underside",
+      polygon: closed([{ x: 0, y: 0 }, { x: body.width, y: 0 }, { x: body.width, y: body.length }, { x: 0, y: body.length }].map((p) => seedToBox(j1, { ...p, z: 0 }))),
+      ...modelZ(j1, -Math.max(SEED.insulator, -SEED.bottomSide.envelope.zMin), 0), permits: [],
+      source: `The Daisy Seed Rev7's bottom side, toward our board: SM:68 (parts to 1.97 below the board), SM:69 (header insulators 2.54); over the whole board plan (SM:64); J1 at (${j1.x}, ${j1.y}, ${j1.rotation}, ${j1.side}), ${SEATING}`,
+    },
+  ]
+}
 
 const collar = (name: string, axis: Point): MechanicalVolume => ({
   name, polygon: rect(axis.x - 14.05 / 2, axis.x + 14.05 / 2, axis.y - 14.05 / 2, axis.y + 14.05 / 2),
@@ -133,25 +187,8 @@ const collar = (name: string, axis: Point): MechanicalVolume => ({
   source: `MC:396: parts under the 14.05 collar stay at or under 4.70 (build A) and 2.61 (build B); MC:379 collar underside 7.09 below the panel in build B, so 10.7 - 7.09 - 1 = 2.61, the chosen build's (CR-SEED-FOOTSWITCH-STACKUP; build A's 4.70 is higher, so this volume covers both); ${SCREW.source} (the standoff screw heads under it, 2.40)`,
 })
 
-export const VOLUMES: readonly MechanicalVolume[] = [
-  {
-    name: "module outline",
-    polygon: rect(MODULE_OUTLINE.box.xMin, MODULE_OUTLINE.box.xMax, MODULE_OUTLINE.box.yMin, MODULE_OUTLINE.box.yMax),
-    zMin: BOX.z.backPlateCentreFace.value, zMax: BOX.z.underside.value, permits: ["J1", "J2"],
-    source: `Ruling 4 and CR-SEED-MODULE-OUTLINE: MC:212 (outline x -2.52..52.60, y -3.50..51.47, module frame) and MC:198 (J_MOD_A/B), reflected onto J1/J2 by CR-SEED-SEED-HANDEDNESS, ${MODULE_OUTLINE.shiftFromMc276.toFixed(2)} in x from MC:276; down to the back plate's centre face (MC:138); ${cite("millmax-p53", "FIG. 4", "the sockets J1/J2 the module plugs into, 4.19 tall, which the volume permits")}`,
-  },
-  {
-    name: "USB-C plug",
-    polygon: rect(usbMouth.x - PLUG.length, usbMouth.x, usbMouth.y - PLUG.width / 2, usbMouth.y + PLUG.width / 2),
-    zMin: usbMouth.z - PLUG.height / 2, zMax: usbMouth.z + PLUG.height / 2, permits: [],
-    source: `Ruling 6 and seed-measurements.md G: ${cite("usb-c-r2","p. 136, Figure 3-79", "receptacle centres 12.85 apart side by side and 7 stacked")} (the section is inferred: a compliant overmold fits the recommended spacing; the specification states no overmold maximum); ${cite("usb-c-r2","p. 57, Figure 3-11", "overmold (35) reference length, exposed shell 6.51 min.")}; ${cite("usb-c-r2","p. 136, Figure 3-80", "overmold 0.05 min. from the exterior surface with the plug seated")}. Placed on the Seed's USB-C socket (SM:66, model y -1.301 mouth, z 0.59..3.904) under SEED_PLACEMENT / SEED_SEATED: mouth at box (${usbMouth.x.toFixed(2)}, ${usbMouth.y.toFixed(2)}, z ${usbMouth.z.toFixed(3)})`,
-  },
-  {
-    name: "debug cable connector",
-    polygon: rect(debugSeat.x - FFSD.along / 2, debugSeat.x + FFSD.along / 2, debugSeat.y - FFSD.across / 2, debugSeat.y + FFSD.across / 2),
-    zMin: debugSeat.z - FFSD.height, zMax: debugSeat.z, permits: [],
-    source: `Ruling 6 and seed-measurements.md G: ${cite("samtec-ffsd", "sheet 1, FIG 1", "body (No of pos x 1.27) + 4.19 long, 3.05 REF across, 5.08 +0.15/-0.08 high, -N key 1.02 REF")}; seated on the Seed's 2 x 5 header body top (SOL:467, model z 3.134) under SEED_PLACEMENT / SEED_SEATED`,
-  },
+/** The volumes that stand wherever the Seed goes: the footswitch collars. */
+export const FIXED_VOLUMES: readonly MechanicalVolume[] = [
   collar("collar FSW1", { x: 25.5, y: 77 }),
   collar("collar FSW2", { x: 87.16, y: 77 }),
 ]

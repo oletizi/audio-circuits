@@ -20,11 +20,11 @@ import { BOX } from "../../circuits/h7-seed-prototype/layout/box.ts"
 import { ANCHORS, LAYOUT_B_ANCHORS, type Anchor } from "../../circuits/h7-seed-prototype/layout/anchors.ts"
 import { placeLocal, placeRect, type Point, type Rect } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
-import { SEED, SEED_SEATED, seedPinPosition, seedToBox } from "../../circuits/h7-seed-prototype/layout/seed.ts"
+import { SEED, SEED_SEATED, seedPinPosition, seedToBox, type SocketPose } from "../../circuits/h7-seed-prototype/layout/seed.ts"
 import { MAIN_OUTLINE, REAR_EDGE_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { FETCHED_DOCUMENTS, citedDocuments } from "../../circuits/h7-seed-prototype/layout/sources.ts"
 import { LEAD_TRIM, OPEN_HEIGHTS, PART_HEIGHTS, heightOf } from "../../circuits/h7-seed-prototype/layout/heights.ts"
-import { BOARD_KEEPOUTS, NMJ6_REAR_TAB, VOLUMES, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { BOARD_KEEPOUTS, FIXED_VOLUMES, NMJ6_REAR_TAB, seedVolumes, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { REAR_EDGE_TABS, REAR_WALL_ANCHORS, REAR_WALL_BODIES } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
 import {
   ACTUATORS, BUILDS, CHOSEN_BUILD, COLLAR_ALLOWANCE, SCREW, SWITCHES, restGap, restGapWindow, STANDOFF_POSITIONS,
@@ -45,8 +45,18 @@ const anchor = (ref: string, list: readonly Anchor[] = ANCHORS): Anchor => {
   if (a === undefined) throw new Error(`no anchor ${ref}`)
   return a
 }
-const volume = (name: string): MechanicalVolume => {
-  const v = VOLUMES.find((x) => x.name === name)
+/**
+ * LAYOUT B'S SOCKET POSE, A TEST FIXTURE ONLY: J1 where the Seed sat until plan 2's amendment gave its placement to
+ * the owner (MC:253). The Seed's volumes are functions of the pose; this fixture tests their geometry on a pose whose
+ * figures CR-SEED-PLUG-VOLUMES records. Production code takes `ownerSocketPose()`, and no pose but the owner's is ever
+ * the Seed's outside tests/.
+ */
+const LAYOUT_B_J1_FIXTURE: SocketPose = { x: 32.05, y: 13.22, rotation: 270, side: "bottom" }
+/** A pose that is not layout B's, so the volumes are seen to follow the sockets. */
+const TURNED_FIXTURE: SocketPose = { x: 70.4, y: 30.1, rotation: 0, side: "bottom" }
+const VOLUMES: readonly MechanicalVolume[] = [...FIXED_VOLUMES, ...seedVolumes(LAYOUT_B_J1_FIXTURE)]
+const volume = (name: string, list: readonly MechanicalVolume[] = VOLUMES): MechanicalVolume => {
+  const v = list.find((x) => x.name === name)
   if (v === undefined) throw new Error(`no volume ${name}`)
   return v
 }
@@ -155,24 +165,35 @@ describe("volumes and keep-outs (clearances.ts)", () => {
     }
   })
 
-  test("the module outline is our module's, reflected onto J1/J2 as the Seed is, permitting only J1 and J2", () => {
-    const m = volume("module outline")
-    expect([...m.permits].sort()).toEqual(["J1", "J2"])
-    // MC:212: the outline is x -2.52..52.60, y -3.50..51.47 in the module frame, sockets at x 0 and 15.24 (MC:198),
-    // pin n of J_MOD_A at y 2.54(n-1). Reflected (CR-SEED-SEED-HANDEDNESS): box x = pin1.x + my, box y = pin1.y + mx.
-    const p1 = seedPinPosition(1)
-    const mb = bounds(m.polygon)
-    const want = { xMin: p1.x - 3.5, xMax: p1.x + 51.47, yMin: p1.y - 2.52, yMax: p1.y + 52.6 }
-    expect([near(mb.xMin, want.xMin), near(mb.xMax, want.xMax), near(mb.yMin, want.yMin), near(mb.yMax, want.yMax)]).toEqual([true, true, true, true])
-    expect(near(mb.yMin, 10.7) && near(mb.yMax, 65.82)).toBe(true) // MC:276's y, unchanged
-    expect(near(bounds(m.polygon).xMin - 28.85, -0.3, 0.011)).toBe(true) // the shift from MC:276
-    expect(m.zMin).toBe(BOX.z.backPlateCentreFace.value)
-    expect(m.zMax).toBe(BOX.z.underside.value)
+  test("no module-outline volume: ruling 4 is withdrawn, and only the collars and the Seed's own volumes remain", () => {
+    expect(FIXED_VOLUMES.map((v) => v.name).sort()).toEqual(["collar FSW1", "collar FSW2"])
+    expect(seedVolumes(LAYOUT_B_J1_FIXTURE).map((v) => v.name).sort()).toEqual(["Seed body", "Seed underside", "USB-C plug", "debug cable connector"])
+    expect(VOLUMES.some((v) => /module/i.test(v.name))).toBe(false)
+  })
+
+  test("the Seed's own volumes follow its sockets: each moves with the pose and keeps its z", () => {
+    const turned = seedVolumes(TURNED_FIXTURE)
+    for (const v of seedVolumes(LAYOUT_B_J1_FIXTURE)) {
+      const w = volume(v.name, turned)
+      expect({ name: v.name, moved: JSON.stringify(bounds(w.polygon)) !== JSON.stringify(bounds(v.polygon)), z: near(w.zMin, v.zMin) && near(w.zMax, v.zMax) })
+        .toEqual({ name: v.name, moved: true, z: true })
+    }
+    // the Seed body covers every pin at either pose, and the underside sits between the sockets' tops and the Seed
+    for (const j1 of [LAYOUT_B_J1_FIXTURE, TURNED_FIXTURE]) {
+      const body = volume("Seed body", seedVolumes(j1))
+      for (const n of [1, 20, 21, 40]) expect({ n, inside: insidePoly(body.polygon, seedPinPosition(j1, n)) }).toEqual({ n, inside: true })
+      const under = volume("Seed underside", seedVolumes(j1))
+      expect(near(under.zMax, SEED_SEATED.zPcbBottom + SEED.insulator)).toBe(true)
+      expect(near(under.zMin, SEED_SEATED.zPcbBottom)).toBe(true)
+      expect(near(body.zMax, SEED_SEATED.zPcbBottom)).toBe(true)
+      expect(near(body.zMin, SEED_SEATED.zPcbBottom - SEED.tallestZ.value)).toBe(true)
+      expect(under.zMax).toBeLessThan(BOX.z.underside.value - SEED_SEATED.socket.height) // clear of the sockets' tops
+    }
   })
 
   test("the USB-C plug volume sits on the Seed's socket axis, at its seated height, out of its mouth", () => {
     const v = volume("USB-C plug")
-    const mouth = seedToBox({ x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
+    const mouth = seedToBox(LAYOUT_B_J1_FIXTURE, { x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
     const b = bounds(v.polygon)
     expect(near(b.xMax, mouth.x)).toBe(true)
     expect(near(b.xMax - b.xMin, 35)).toBe(true)
@@ -183,7 +204,7 @@ describe("volumes and keep-outs (clearances.ts)", () => {
     expect(mouth.z).toBeLessThan(SEED_SEATED.zPcbBottom) // the socket is on the chip side, which faces the back plate
   })
 
-  test("EXPECTED CONFLICT (owner): the USB-C plug volume runs into the left-wall jack J6 and through the left wall", () => {
+  test("at the layout B fixture the USB-C plug volume runs into J6 and through the left wall (the finding that led to the amendment)", () => {
     const v = volume("USB-C plug")
     const b = bounds(v.polygon)
     const j6 = placeRect(anchor("J6"), geometry("J6").fabBounds)
@@ -198,7 +219,7 @@ describe("volumes and keep-outs (clearances.ts)", () => {
     const v = volume("debug cable connector")
     const b = bounds(v.polygon)
     const pins = SEED.debugHeader.pins
-    const c = seedToBox({ x: (pins.xMin + pins.xMax) / 2, y: (pins.yMin + pins.yMax) / 2, z: SEED.debugHeader.body.zMax })
+    const c = seedToBox(LAYOUT_B_J1_FIXTURE, { x: (pins.xMin + pins.xMax) / 2, y: (pins.yMin + pins.yMax) / 2, z: SEED.debugHeader.body.zMax })
     expect(near((b.xMin + b.xMax) / 2, c.x)).toBe(true)
     expect(near((b.yMin + b.yMax) / 2, c.y)).toBe(true)
     expect(near(v.zMax, c.z)).toBe(true)
@@ -257,8 +278,6 @@ describe("rear wall (rear-wall.ts, ruling 5)", () => {
         const dy = Math.max(0, body.yMin - p.y, p.y - body.yMax)
         expect({ ref, pot: p.x, clear: Math.hypot(dx, dy) - 17 / 2 >= BOX.tolerance.value }).toEqual({ ref, pot: p.x, clear: true })
       }
-      // the Seed socket tails on the top face (J1's row, MC:253; Ø0.56 tail, MC:216) clear each body by the tolerance
-      expect({ ref, tails: 13.22 - 0.28 - body.yMax >= BOX.tolerance.value }).toEqual({ ref, tails: true })
     }
     bodies.forEach(([r1, b1], i) => bodies.slice(i + 1).forEach(([r2, b2]) => {
       expect({ pair: `${r1}/${r2}`, ok: planGap(b1, b2) >= BOX.tolerance.value }).toEqual({ pair: `${r1}/${r2}`, ok: true })
@@ -272,15 +291,19 @@ describe("rear wall (rear-wall.ts, ruling 5)", () => {
     }
   })
 
-  test("USB-C sits nearest Seed pins 36/37 (LCF:69), recomputed under the derived handedness", () => {
+  test("the rear-wall positions are fixed figures: x 40.94 and 66.34, ruled from the Seed at layout B's pose (fixture)", () => {
     const usb = REAR_WALL_BODIES.J19
     const midi = [REAR_WALL_BODIES.J17, REAR_WALL_BODIES.J18]
     if (usb === undefined || midi.some((m) => m === undefined)) throw new Error("rear-wall bodies missing")
-    const dm = seedPinPosition(36).x
-    const dp = seedPinPosition(37).x
-    expect(near(dm, 42.21) && near(dp, 39.67)).toBe(true)
     const centre = (r: Rect): number => (r.xMin + r.xMax) / 2
-    expect(Math.abs(centre(usb) - (dm + dp) / 2)).toBeLessThan(0.01)
+    expect(near(centre(usb), 40.94)).toBe(true)
+    // where CR-SEED-REAR-WALL took them from: LCF:69's pins 36/37 (USB) and 14/15 (MIDI) with the Seed at layout B
+    const pin = (n: number): number => seedPinPosition(LAYOUT_B_J1_FIXTURE, n).x
+    expect(near(pin(36), 42.21) && near(pin(37), 39.67)).toBe(true)
+    expect(Math.abs(centre(usb) - (pin(36) + pin(37)) / 2)).toBeLessThan(0.01)
+    const [out, inn] = midi
+    if (out === undefined || inn === undefined) throw new Error("MIDI bodies missing")
+    expect(Math.abs((centre(out) + centre(inn)) / 2 - (pin(14) + pin(15)) / 2)).toBeLessThan(0.01)
   })
 
   test("control: without the tabs the USB4085 shell pads would be 0.15 from the y 1.0 edge", () => {

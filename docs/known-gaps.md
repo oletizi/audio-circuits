@@ -4780,3 +4780,27 @@ that file is untouched and the grade target is left refusing rather than quietly
 repointed. What would settle it: a ruling from him, either that the declared
 envelope now follows his hand layout, or that grading is for agent-produced
 placements only.
+
+### G317 - OWNER DECISION, 2026-12-02: he places the h7 Seed prototype's Daisy Seed by hand; an agent lays out only the parts that meet the enclosure
+
+**His words, verbatim:**
+
+> *"our module's socket can be moved, right. We haven't done a pcb layout for it
+> yet, so the socket placement is based on nothing but what seemed easiest to you
+> when you first started the design."*
+
+and then:
+
+> *"Here's what we should do: if and when there is a suitable schematic for the
+> pedal, start a pcb layout placing ONLY the fixed components that have a
+> physical interface with the enclosure. Then I will place the daisy seed by
+> hand."*
+
+Said after the USB-C access drawing (`docs/h7-seed-prototype/usb-c-access.png`)
+and the Seed rotation study showed that, at layout B's socket rows, a USB-C plug
+cannot reach the Seed. What it binds and how it was carried out are in
+`docs/superpowers/plans/2026-12-02-h7-seed-prototype-layout.md` ("Amendment: the
+owner places the Seed by hand") and `docs/h7-seed-prototype/decisions.md` ("The
+owner places the Seed by hand"): the Seed sockets J1/J2 are not anchors, every
+Seed-dependent position takes his pose, and nothing stands layout B's pose in for
+his until plan 2 Task 6b reads it back from the board he returns.

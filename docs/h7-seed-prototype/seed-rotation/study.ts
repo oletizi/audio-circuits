@@ -3,6 +3,10 @@
  * centre to eight angles, and at each what the USB-C plug runs into, what the Seed, its sockets and its plug
  * intersect, whether they stay on the main board, and whether our own module's outline still fits.
  *
+ * THE SEED IS AT LAYOUT B'S SOCKET POSE, WHICH NO LONGER BINDS: the owner answered this study by placing the Seed
+ * himself (plan 2's amendment, 2026-12-02). `../layout-b-study-pose.ts` keeps the pose and the withdrawn module
+ * outline this study was drawn with, so its committed picture stays reproducible.
+ *
  * Every figure is read from `circuits/h7-seed-prototype/layout/` or from the footprint files on disk. A figure that
  * is missing throws, naming it. Nothing here moves a panel part: the anchors are read, never changed.
  *
@@ -26,13 +30,14 @@ import { DESIGNATORS } from "../../../circuits/h7-seed-prototype/designators.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../../circuits/h7-seed-prototype/footprint-library.ts"
 import { ANCHORS, FOOTSWITCH_AXES, type Anchor } from "../../../circuits/h7-seed-prototype/layout/anchors.ts"
 import { BOX, cornerAllowances } from "../../../circuits/h7-seed-prototype/layout/box.ts"
-import { NMJ6_REAR_TAB, VOLUMES } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { NMJ6_REAR_TAB, seedVolumes } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { readFootprintGeometry } from "../../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import { BUILDS, CHOSEN_BUILD, SHIM_WASHER } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"
 import { heightOf } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
 import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
 import { placeLocal, placeRect, type Point, type Rect } from "../../../circuits/h7-seed-prototype/layout/pose.ts"
 import { SEED, SEED_SEATED, seedPinPosition, seedToBox } from "../../../circuits/h7-seed-prototype/layout/seed.ts"
+import { LAYOUT_B_STUDY_J1, LAYOUT_B_STUDY_SOCKETS, WITHDRAWN_MODULE_VOLUME } from "../layout-b-study-pose.ts"
 import { corridorContact, convexIntersection, polyInsideRing, rectPoly, rotateAbout, rotatePoly, type Poly } from "./geometry.ts"
 
 export function need<T>(v: T | undefined, what: string): T {
@@ -146,18 +151,18 @@ export const POT_BODIES: readonly { ref: string; c: Point; r: number }[] = panel
   })
 
 // ---------------------------------------------------------------- the Seed at 0 degrees
-const modelRect = (r: Rect): Poly => rectPoly(r).map((p) => { const b = seedToBox({ x: p.x, y: p.y, z: 0 }); return { x: b.x, y: b.y } })
-const zOfModel = (z: number): number => seedToBox({ x: 0, y: 0, z }).z
-export const SEED_CENTRE: Point = (() => { const b = seedToBox({ x: SEED.board.width / 2, y: SEED.board.length / 2, z: 0 }); return { x: b.x, y: b.y } })()
+const modelRect = (r: Rect): Poly => rectPoly(r).map((p) => { const b = seedToBox(LAYOUT_B_STUDY_J1, { x: p.x, y: p.y, z: 0 }); return { x: b.x, y: b.y } })
+const zOfModel = (z: number): number => seedToBox(LAYOUT_B_STUDY_J1, { x: 0, y: 0, z }).z
+export const SEED_CENTRE: Point = (() => { const b = seedToBox(LAYOUT_B_STUDY_J1, { x: SEED.board.width / 2, y: SEED.board.length / 2, z: 0 }); return { x: b.x, y: b.y } })()
 const SEED_BOARD0 = modelRect({ xMin: 0, xMax: SEED.board.width, yMin: 0, yMax: SEED.board.length })
 const USB0 = modelRect(SEED.usbC)
 export const SEED_Z = { zMin: zOfModel(SEED.tallestZ.value), zMax: zOfModel(SEED.bottomSide.envelope.zMin) }
 const USB_Z = { zMin: zOfModel(SEED.usbC.zMax), zMax: zOfModel(SEED.usbC.zMin) }
-const socketAnchors = SEED_REFS.map((r) => need(ANCHORS.find((a) => a.ref === r), `the anchor of ${r}`))
+const socketAnchors = LAYOUT_B_STUDY_SOCKETS
 const SOCKETS0 = socketAnchors.map((a) => ({ ref: a.ref, poly: rectPoly(placeRect(a, readFootprintGeometry(fileOf(a.ref)).fabBounds)) }))
 const SOCKET_Z = { zMin: SEED_SEATED.zPcbBottom, zMax: UNDER }
-export const PLUG_VOLUME = need(VOLUMES.find((v) => v.name === "USB-C plug"), 'the "USB-C plug" volume in VOLUMES')
-export const MODULE_VOLUME = need(VOLUMES.find((v) => v.name === "module outline"), 'the "module outline" volume in VOLUMES')
+export const PLUG_VOLUME = need(seedVolumes(LAYOUT_B_STUDY_J1).find((v) => v.name === "USB-C plug"), 'the "USB-C plug" volume in seedVolumes')
+export const MODULE_VOLUME = WITHDRAWN_MODULE_VOLUME
 const PLUG0 = PLUG_VOLUME.polygon.slice(0, -1)
 const MODULE0 = MODULE_VOLUME.polygon.slice(0, -1)
 const px = PLUG0.map((p) => p.x)
@@ -264,7 +269,7 @@ export function orient(angle: number): Orientation {
   const parts: [string, Poly][] = [["Seed", seed], ["Seed USB-C socket", usb], ...sockets.map((s): [string, Poly] => [`socket ${s.ref}`, s.poly])]
   const outsideParts = parts.filter(([, p]) => !polyInsideRing(p, ring)).map(([n]) => n)
 
-  const pins = Array.from({ length: 40 }, (_, i) => rotateAbout(seedPinPosition(i + 1), SEED_CENTRE, angle))
+  const pins = Array.from({ length: 40 }, (_, i) => rotateAbout(seedPinPosition(LAYOUT_B_STUDY_J1, i + 1), SEED_CENTRE, angle))
   const tailsUnder = POT_BODIES.filter((b) => pins.some((p) => Math.hypot(p.x - b.c.x, p.y - b.c.y) < b.r)).map((b) => b.ref)
 
   const moduleCrosses: string[] = []

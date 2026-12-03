@@ -2,13 +2,17 @@
  * Dumps the h7 Seed prototype's layout data (box, outlines, anchors with footprints, Seed pins and placement,
  * volumes, part heights) to JSON, for the STEP assembly scripts beside it (build-pcb.py, assemble.py).
  * Usage: bun docs/h7-seed-prototype/assembly/dump-layout.ts <out.json>
+ *
+ * The Seed and its sockets J1/J2 are placed at the OWNER'S pose (`ownerSocketPose()`), which plan 2 Task 6b records
+ * from the board he places by hand. Until then this refuses, naming Task 6b: the assembly is not drawn with a Seed
+ * nobody put there.
  */
 import { writeFileSync } from "node:fs"
 import { BOX } from "../../../circuits/h7-seed-prototype/layout/box.ts"
 import { MAIN_OUTLINE, FSW1_OUTLINE, FSW2_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
 import { ANCHORS } from "../../../circuits/h7-seed-prototype/layout/anchors.ts"
-import { SEED, SEED_SEATED, SEED_PLACEMENT, seedPinPosition, seedToBox } from "../../../circuits/h7-seed-prototype/layout/seed.ts"
-import { VOLUMES } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { SEED, SEED_SEATED, ownerSocketPose, seedPinPosition, seedPlacement, seedToBox, socketPoses } from "../../../circuits/h7-seed-prototype/layout/seed.ts"
+import { FIXED_VOLUMES, seedVolumes } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { PART_HEIGHTS, OPEN_HEIGHTS } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
 import { BUILDS, CHOSEN_BUILD, SHIM_WASHER, STANDOFF, STANDOFF_POSITIONS } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"
 import { DESIGNATORS } from "../../../circuits/h7-seed-prototype/designators.ts"
@@ -28,12 +32,15 @@ for (const c of network.components) {
   byRef.set(ref, fp)
 }
 
-const anchors = ANCHORS.map((a) => ({ ...a, footprint: byRef.get(a.ref) ?? null }))
+const j1 = ownerSocketPose()
+const sockets = socketPoses(j1)
+const anchors = [...ANCHORS, { ref: "J1", ...sockets.J1, source: sockets.source }, { ref: "J2", ...sockets.J2, source: sockets.source }]
+  .map((a) => ({ ...a, footprint: byRef.get(a.ref) ?? null }))
 const hung = BUILDS[CHOSEN_BUILD]
 const undersideZ = BOX.z.underside.value
 const hungTopZ = undersideZ - hung.standoff - hung.shims * SHIM_WASHER.thickness
 
-const seedUsbMouth = seedToBox({ x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
+const seedUsbMouth = seedToBox(j1, { x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
 
 writeFileSync(out, JSON.stringify({
   box: BOX,
@@ -43,14 +50,14 @@ writeFileSync(out, JSON.stringify({
   seed: {
     model: SEED,
     seated: SEED_SEATED,
-    placement: SEED_PLACEMENT,
-    pin1: seedPinPosition(1),
-    pin20: seedPinPosition(20),
-    pin21: seedPinPosition(21),
-    pin40: seedPinPosition(40),
+    placement: seedPlacement(j1),
+    pin1: seedPinPosition(j1, 1),
+    pin20: seedPinPosition(j1, 20),
+    pin21: seedPinPosition(j1, 21),
+    pin40: seedPinPosition(j1, 40),
     usbMouth: seedUsbMouth,
   },
-  volumes: VOLUMES,
+  volumes: [...FIXED_VOLUMES, ...seedVolumes(j1)],
   heights: PART_HEIGHTS,
   openHeights: OPEN_HEIGHTS,
   hung: { build: CHOSEN_BUILD, standoff: STANDOFF, topZ: hungTopZ, undersideZ: hungTopZ - BOX.boardThickness.value, standoffPositions: STANDOFF_POSITIONS },

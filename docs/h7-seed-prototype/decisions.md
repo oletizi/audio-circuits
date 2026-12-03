@@ -1471,6 +1471,15 @@ Controller ruling (the owner may override).
 
 ### CR-SEED-SEED-HANDEDNESS
 
+**Amended 2026-12-02 (plan 2's amendment, "OWNER DECISION: the owner places the Seed by hand" below). The
+handedness rule stands; the pose is now the owner's.** What still binds is the rule: the Seed plugs face-down into
+the underside, pins 1-20 run along J1 (pad n is contract pin n) and pins 21-40 along J2 (pad n is pin n + 20), and
+pin 40 sits opposite pin 1 a quarter turn CLOCKWISE, seen from above, from J1's direction pin 1 to pin 20. So J2 is
+J1 turned half a turn, its pad 1 15.24 across from J1's pad 20 (`socketPoses` in `layout/seed.ts`). What no longer
+binds is WHERE: the result below - pin 1 at box (32.05, 13.22), USB-C end to the left wall - was this rule applied to
+layout B's socket rows, and the owner places the sockets himself. `ownerSocketPose()` refuses until plan 2 Task 6b
+reads his placement back; the tests run the rule on layout B's pose as a labelled fixture and on four other poses.
+
 Controller ruling (the owner may override). **The Seed's USB-C end faces the LEFT wall** (the J_OUT_L,
 J_OUT_R and J_EXP side), and contract pin 1 is the left end of the rear socket row, box (32.05, 13.22).
 
@@ -1520,7 +1529,8 @@ is not changed here.
   derivation rests on the photo's printed "1" and "40" and on J1 holding pins 1-20 on the rear row;
   bring-up confirms pin 1 before power (MODULE-SOCKET-MATE).
 - **If the owner overrides** (USB end to the right): J1 and J2 swap ends (J1 rotation 90 at x 80.31, J2
-  rotation 270 at x 32.05), and `SEED_PLACEMENT` turns 180 degrees about the vertical.
+  rotation 270 at x 32.05), and the placement turns 180 degrees about the vertical. (Since the amendment this
+  is simply a pose he chooses; `seedPlacement(j1)` follows it.)
 
 **The model frame is settled, and it does not move a pin.** `layout/seed.ts` keeps the Seed's geometry in
 the Rev7 STEP model's frame, with pin 1 in the row at model x 16.649. The first version of this ruling
@@ -1631,20 +1641,25 @@ and FIG-SOCKET-TAILS (lines 249-253) to every through-hole part of this board.
 
 - **Every THT lead is trimmed after soldering to at most 1.4 past the board's far face**, the figure EC-LEAD-TRIM
   uses for leads over the module. On this board all parts are through-hole, so the rule is general rather than
-  limited to the module outline.
+  limited to the module's area.
 - **The Seed sockets' tails, and any underside part's lead that emerges on the top face inside a pot body's Ø17
   plan, to at most 0.6 above the top face**: the RV16AF-41 body's rear face is 1.6 above the top face, and 1.0 is
   the tolerance. Each trimmed joint is reflowed or inspected, as EC-LEAD-TRIM says.
 - `PART_HEIGHTS[...].below` is the trimmed figure (`LEAD_TRIM` in `heights.ts`); a lead shorter than the bound
   keeps its own data-sheet figure (the TSW tails, 0.94; the USB4085, 0.50).
 - **Cost:** one more trim step at assembly for every part, where EC-LEAD-TRIM named only pot, button and LED
-  leads. **If wrong** (a lead left long), it can reach the module outline or a jack body below; the volumes in
+  leads. **If wrong** (a lead left long), it can reach the Seed or a jack body below; the volumes in
   `clearances.ts` are checked against these figures.
 
 ### CR-SEED-REAR-WALL
 
 Controller ruling (the owner may override), implementing plan 2 ruling 5. **On the top face, left to right: J19
 (USB4085, panel USB-C) centred at x 40.94; J17 (MIDI OUT) at x 59.34; J18 (MIDI IN) at x 73.34.**
+
+**Since plan 2's amendment these x figures are fixed numbers in `rear-wall.ts`, not computed from the Seed.** They
+were taken from the Seed's pins at layout B's socket rows, as below; the three parts stay enclosure anchors wherever
+the owner puts the Seed. The socket-tail clearance below (1.04 to the J1 tails at y 12.94) was measured against layout
+B's sockets and no longer binds anything: where the sockets go is his.
 
 - **Order from the module's pins, recomputed.** LCF:69 puts the USB-C where its path to the module is short. Under
   CR-SEED-SEED-HANDEDNESS, `seedPinPosition` puts pins 36/37 (USB D-/D+) at x 42.21 / 39.67, not at the geometry
@@ -1745,23 +1760,16 @@ edge stays at y 1.0 (CR-SEED-REAR-EDGE).**
 - **If the owner overrides** (no tabs), the rear-edge conflict returns as CR-SEED-REAR-WALL describes it:
   0.15 copper-to-edge at the USB4085 and 0.10 hole-to-edge at the SJ1-3523Ns.
 
-### CR-SEED-MODULE-OUTLINE
-
-Controller ruling (the owner may override), implementing plan 2 ruling 4. **Our module's outline is placed on J1/J2
-the way the Seed is, by the reflection of CR-SEED-SEED-HANDEDNESS: box x 28.55..83.52, y 10.70..65.82, from the
-underside (z -1.6) to the back plate's centre face (z -20.3), permitting J1 and J2.**
-
-- MC:212 gives the outline in the module frame, x -2.52..52.60, y -3.50..51.47, with J_MOD_A's pins at x 0 and
-  J_MOD_B's at x 15.24 (MC:198), pin n at y 2.54(n-1). Reflected onto the sockets: box x = pin 1's x + module y,
-  box y = pin 1's y + module x, pin 1 at (32.05, 13.22).
-- **Shift from MC:276 (28.85..83.82): -0.30 in x**, because the outline is not symmetric about the pin rows
-  (3.50 before pin 1, 3.21 past pin 20) and the reflection swaps the two ends. y is unchanged.
-- It restricts part bodies, not copper. **Cost:** none beyond ruling 4's. **If wrong** (the module's own layout
-  later places its outline differently) the volume moves with `MODULE` in `clearances.ts`.
-
 ### CR-SEED-PLUG-VOLUMES
 
 Controller ruling (the owner may override), implementing plan 2 ruling 6 and `seed-measurements.md` G.
+
+**Since plan 2's amendment the volumes are functions of the socket pose** (`seedVolumes(j1)` in `clearances.ts`),
+with two more for the Seed itself: "Seed body" (its board and chip side, to the model's tallest point, with the USB-C
+receptacle's overhang) and "Seed underside" (its bottom-side parts and header insulators, between its board and our
+sockets' tops), which take over the job the module-outline volume did of keeping our parts out from under the Seed.
+The positions below are at layout B's socket rows; the tests keep them as a labelled fixture, and the conflict with
+J6 is the finding the owner answered by placing the Seed himself.
 
 - **USB-C plug.** Section 12.85 (across the receptacle) x 7 (its height): Figure 3-79 (p. 136) of the USB Type-C
   Cable and Connector Specification, Release 2.0, gives 12.85 and 7 as the recommended minimum spacing between
@@ -1874,6 +1882,50 @@ Left out, and why:
 **Cost if wrong:** a net in `Default` that carries more routes at 0.3 mm; a net in `Power` that need not costs
 routing room. **If the owner overrides**, the list in `net-classes.ts` and the board `.kicad_pro` patterns change
 together and the boards test re-measures.
+
+## The owner places the Seed by hand (plan 2 amendment, Task 6)
+
+### OWNER DECISION, 2026-12-02: the Seed is placed by hand
+
+The owner, 2026-12-02, verbatim:
+
+> *"our module's socket can be moved, right. We haven't done a pcb layout for it yet, so the socket placement is
+> based on nothing but what seemed easiest to you when you first started the design."*
+
+and then:
+
+> *"Here's what we should do: if and when there is a suitable schematic for the pedal, start a pcb layout placing
+> ONLY the fixed components that have a physical interface with the enclosure. Then I will place the daisy seed by
+> hand."*
+
+What it changes (`docs/superpowers/plans/2026-12-02-h7-seed-prototype-layout.md`, "Amendment: the owner places the
+Seed by hand"):
+- **J1 and J2 are not anchors.** `ANCHORS` holds the enclosure-interface parts only: the jacks, pots and buttons,
+  LEDs, relays, the rear-wall USB4085 (J19) and SJ1-3523Ns (J17, J18), and the footswitch axes.
+- **Everything that depended on the Seed's position takes a socket pose.** `SocketPose` is J1's footprint pose; J2 is
+  derived from it (`socketPoses`, CR-SEED-SEED-HANDEDNESS as amended); `seedPinPosition`, `seedToBox`,
+  `seedPlacement` and `seedVolumes` take it. `ownerSocketPose()` refuses, naming plan 2 Task 6b, until his
+  placement is read back; nothing in production code stands layout B's pose in for his.
+- **The main board is handed to him** with the outline, the anchors and the keep-outs written, and every other part
+  parked off the board: `circuits/h7-seed-prototype/pcb/main/HAND-PLACEMENT.md` says what to do.
+
+### Ruling 4 withdrawn
+
+Controller ruling (the owner may override). **Plan 2 ruling 4 is withdrawn, and with it CR-SEED-MODULE-OUTLINE and
+the "module outline" volume.** Ruling 4 reserved our own module's 55 x 55 outline under the main board, at layout
+B's socket position, so that a module plugged into the Seed's sockets would fit.
+
+- **Why:** the owner places the Seed's sockets by hand, so there is no position to reserve the outline at; the
+  socket position was itself "based on nothing but what seemed easiest" (his words above), and he called the volume
+  "enormous" when shown it. The reservation was the controller's (ruling 4), never his.
+- **What replaces it under the Seed:** the Seed's own volumes, "Seed body" and "Seed underside", placed from his
+  pose (CR-SEED-PLUG-VOLUMES as amended). They keep our parts out from under the Seed, which the module outline also
+  did, without reserving room for a module that is not designed.
+- **Cost if wrong:** a later module that plugs into the same sockets may not fit where he puts them. **If the owner
+  overrides**, the reservation comes back as a volume placed from `ownerSocketPose()`, not from layout B.
+- CR-SEED-MODULE-OUTLINE, including its -0.30 shift from MC:276, is deleted: nothing uses it. The rotation study,
+  which drew the outline, keeps its own copy in `docs/h7-seed-prototype/layout-b-study-pose.ts` so its committed
+  picture stays reproducible; that copy binds nothing.
 
 ## Choices left open
 

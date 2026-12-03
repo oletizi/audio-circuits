@@ -14,10 +14,14 @@ One AP214 STEP file, `h7-seed-prototype-assembly.step`, holding one top assembly
 - `main board` and the two hung boards, built from `outline.ts`, with the footswitch-axis and standoff holes;
 - every anchored part in `ANCHORS` (`anchors.ts`, `rear-wall.ts`), named by designator and placed by its anchor pose;
 - the B3F-1000 on each hung board, centred on its footswitch axis, and the hung boards' standoffs;
-- the Daisy Seed, face-down on J1/J2 at `SEED_SEATED`'s height by `SEED_PLACEMENT`, with its USB-C socket as a
-  separate part `Seed USB-C socket`;
-- each mechanical volume in `clearances.ts` `VOLUMES`, one solid each (named `... (volume)`), so it can be hidden or
-  coloured on its own.
+- the Daisy Seed, face-down on J1/J2 at `SEED_SEATED`'s height by `seedPlacement(ownerSocketPose())`, with its USB-C
+  socket as a separate part `Seed USB-C socket`;
+- each mechanical volume in `clearances.ts` (`FIXED_VOLUMES` and `seedVolumes(ownerSocketPose())`), one solid each
+  (named `... (volume)`), so it can be hidden or coloured on its own.
+
+**Since plan 2's amendment (2026-12-02) the owner places the Seed by hand**, so `dump-layout.ts` refuses until plan 2
+Task 6b records his pose in `ownerSocketPose()`. The assembly this README describes was made before that, with the
+Seed at layout B's socket rows and the module-outline volume of ruling 4, which is withdrawn.
 
 The output frame is right-handed: **X = box x, Y = -box y, Z = box z**. The rear wall's inner face is at Y = 0, the
 player is toward -Y, and the top panel is up. `occ_util.py` states the map, and every rigid motion is refused unless

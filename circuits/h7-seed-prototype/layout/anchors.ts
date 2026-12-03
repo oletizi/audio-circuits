@@ -3,20 +3,23 @@
  * (`./box.ts`), in KiCad's convention (`./pose.ts`). Placement and routing never move an anchor.
  *
  * THE POSITIONS ARE THE OWNER'S (O-18, layout B): MC §4.1, `docs/h7-platform/mechanical-and-controls.md` lines
- * 269-277, cross-checked against `docs/h7-platform/layout-B.svg` lines 114-162; the Seed socket bodies are MC:253
- * (SVG:125-127). What is derived here is the pose: each row states the footprint feature that mates with the panel
+ * 269-277, cross-checked against `docs/h7-platform/layout-B.svg` lines 114-162. What is derived here is the pose: each row states the footprint feature that mates with the panel
  * or box, read from the footprint file on disk (KiCad 10 library, `(version 20260206)`, or the project library
  * `../footprints.pretty`), and the arithmetic that puts that feature on layout B's figure.
  * tests/circuits/h7-seed-prototype-layout-data.test.ts re-reads each footprint and re-derives every mating point.
  *
  * Faces: pots, buttons and LEDs on the top face (EC-BUTTON MC:118; the pot's mounting face on the panel, MC:50);
- * jacks, the DC jack, the relays and the Seed sockets on the underside (FIG-HEIGHTS-UNDER-BOARD MC:164-166,
- * EC-SOCKET-AND-HEADER MC:62). Rotations are not stated by layout B; each is the one quarter-turn that points the
+ * jacks, the DC jack and the relays on the underside (FIG-HEIGHTS-UNDER-BOARD MC:164-166). Rotations are not stated by layout B; each is the one quarter-turn that points the
  * part's mating feature where layout B puts it (the survey's reading, docs/superpowers/plans/
  * 2026-12-02-h7-seed-prototype-layout-inputs/geometry-survey.md §3, re-derived here).
  *
  * Task 4 appends the three rear-wall anchors (USB4085, two SJ1-3523N) to `ANCHORS` from `./rear-wall.ts`; the Task 3
  * test checks `LAYOUT_B_ANCHORS` against MC's table and every plan-check rule over `ANCHORS`.
+ *
+ * THE ANCHORS ARE THE ENCLOSURE-INTERFACE PARTS ONLY (plan 2's amendment, 2026-12-02): the jacks, pots and buttons,
+ * LEDs, relays, the rear-wall USB-C and MIDI jacks, and the footswitch axes. The Seed sockets J1 and J2 are NOT
+ * anchors: layout B's socket rows (MC:253) were "based on nothing but what seemed easiest" (the owner), and he places
+ * the Seed by hand. Their pose is `ownerSocketPose()` in `./seed.ts`, recorded by plan 2 Task 6b.
  */
 import type { Pose } from "./pose.ts"
 import { REAR_WALL_ANCHORS } from "./rear-wall.ts"
@@ -36,7 +39,6 @@ const LED_FP = "LED_THT:LED_D5.0mm: pad 1 at (0,0), pad 2 at (2.54,0); F.Fab cir
 const JACK_FP = "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal: F.Fab body -3.91..16.70 x -0.985..17.215, its front face at x 16.70 (line 339); the bushing 16.70..19.70 x 2.415..13.815, 11.4 across (lines 349-369), so the axis is y 8.115; pad T at (0,0) (line 421)"
 const DC_FP = "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal (footprints.pretty): pad 1 at the origin (line 145); F.Fab body -13.75..0.55 x -4.5..4.5 (lines 99-129), front face x -13.75, plug axis y 0 (on the peg axis, the footprint's descr)"
 const RELAY_FP = "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y: pads 1-4 at x 0, 5-8 at x 5.08, y 0..7.6 (line 299 on); F.Fab body -0.7..5.8 x -1.2..8.8 (lines 249-269), centre (2.55, 3.8)"
-const SOCKET_FP = "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical: pad n at (0, 2.54(n-1)) (lines 185-318); F.Fab body -1.27..1.27 x -1.27..49.53 (lines 131-140), centre (0, 24.13)"
 
 /** Poses are rounded to 0.1 um so each is an exact decimal: an anchor check compares poses exactly. */
 const mm = (v: number): number => Math.round(v * 1e4) / 1e4
@@ -78,15 +80,6 @@ const relay = (ref: string, name: string, xMin: number, xMax: number): Anchor =>
 
 /** Layout B's own parts (MC §4.1), each checked against MC's table by the Task 3 test. */
 export const LAYOUT_B_ANCHORS: readonly Anchor[] = [
-  // the Seed sockets (MC:253, SVG:125-127): rows along x, 15.24 apart, row A (J1, contract pins 1-20) at the rear
-  {
-    ref: "J1", x: 32.05, y: 13.22, rotation: 270, side: "bottom",
-    source: `MC:253 (J_MOD_A body x 30.53..81.83, y 11.70..14.74: centre (56.18, 13.22)); ${SOCKET_FP}. J1 pad n is contract pin n (blocks/seed.ts). Underside at rotation 270 a local (0, v) lands at origin + (v, 0), so pads run +x; contract pin 1 at the LEFT end of the rear row, (56.18 - 24.13, 13.22), by the handedness derivation in layout/seed.ts and decisions.md (CR-SEED-SEED-HANDEDNESS)`,
-  },
-  {
-    ref: "J2", x: 80.31, y: 28.46, rotation: 90, side: "bottom",
-    source: `MC:253 (J_MOD_B body x 30.53..81.83, y 26.94..29.98: centre (56.18, 28.46)); ${SOCKET_FP}. J2 pad n is contract pin n + 20. Underside at rotation 90 a local (0, v) lands at origin + (-v, 0), so pads run -x: pin 21 opposite pin 20 at the right end, pin 40 opposite pin 1 (CR-SEED-SEED-HANDEDNESS)`,
-  },
   // the jacks (MC:273-274)
   leftJack("J6", "J_OUT_L", 20.4),
   leftJack("J7", "J_OUT_R", 40.2),

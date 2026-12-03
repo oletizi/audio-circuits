@@ -7,6 +7,8 @@
  * transcribed here, independently of the anchor file, so a wrong pose cannot pass by agreeing with itself.
  */
 import { describe, expect, test } from "bun:test"
+import fs from "node:fs"
+import path from "node:path"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
 import { footprintFilePath } from "../../lib/kicad/footprint-pads.ts"
 import { h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
@@ -19,7 +21,8 @@ import { ANCHORS, FOOTSWITCH_AXES, LAYOUT_B_ANCHORS, type Anchor } from "../../c
 import { placeLocal, placeRect, type Point, type Rect } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { readFootprintGeometry, type FootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import {
-  SEED, SEED_PLACEMENT, SEED_SEATED, seatedDepthBelowUnderside, seedPinPosition, seedToBox,
+  SEED, SEED_SEATED, ownerSocketPose, seatedDepthBelowUnderside, seedPinPosition, seedPlacement, seedToBox, socketPoses,
+  type SocketPose,
 } from "../../circuits/h7-seed-prototype/layout/seed.ts"
 import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE, REAR_EDGE_CLEARANCE, WALL_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { REAR_EDGE_TABS } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
@@ -105,7 +108,6 @@ const TABLE: Readonly<Record<string, { x: number; y: number; side: "top" | "bott
   J6: { x: L, y: 20.4, side: "bottom" }, J7: { x: L, y: 40.2, side: "bottom" }, J16: { x: L, y: 60.0, side: "bottom" },
   J4: { x: R, y: 20.4, side: "bottom" }, J5: { x: R, y: 40.2, side: "bottom" }, J3: { x: R, y: 57.0, side: "bottom" },
   K2: { x: (12.25 + 22.75) / 2, y: (1.5 + 8.5) / 2, side: "bottom" }, K1: { x: (89.91 + 100.41) / 2, y: (1.5 + 8.5) / 2, side: "bottom" },
-  J1: { x: (30.53 + 81.83) / 2, y: (11.7 + 14.74) / 2, side: "bottom" }, J2: { x: (30.53 + 81.83) / 2, y: (26.94 + 29.98) / 2, side: "bottom" },
   FSW1_AXIS: { x: 25.5, y: 77, side: "top" }, FSW2_AXIS: { x: 87.16, y: 77, side: "top" },
 }
 
@@ -211,59 +213,107 @@ describe("plan-check rules hold (MC:283-290)", () => {
 })
 
 // ---- the Seed: handedness and seating ----
-/** Contract pin n's pad on the socket anchors: J1 pad n is pin n, J2 pad n is pin n + 20 (blocks/seed.ts). */
-function contractPinOnSockets(n: number, anchors: readonly Anchor[]): Point {
+/**
+ * LAYOUT B'S SOCKET POSE, A TEST FIXTURE ONLY. J1 at layout B's rear socket row (MC:253, J_MOD_A body centre
+ * (56.18, 13.22), pad 1 24.13 left of it), where the Seed sat until plan 2's amendment gave its placement to the owner.
+ * It is here to test the geometry on a pose whose answer MC states; production code takes `ownerSocketPose()`, and
+ * nothing outside tests/ may carry this pose.
+ */
+const LAYOUT_B_J1_FIXTURE: SocketPose = { x: 32.05, y: 13.22, rotation: 270, side: "bottom" }
+/** MC:253's two socket bodies' centres, for the fixture above: J_MOD_A rear (pins 1-20), J_MOD_B front (21-40). */
+const LAYOUT_B_SOCKET_CENTRES = { J1: { x: (30.53 + 81.83) / 2, y: (11.7 + 14.74) / 2 }, J2: { x: (30.53 + 81.83) / 2, y: (26.94 + 29.98) / 2 } }
+/** Every quarter turn at an arbitrary place on the underside: the geometry must not depend on layout B's. */
+const OTHER_FIXTURES: readonly SocketPose[] = ([0, 90, 180, 270] as const).map((rotation) => ({ x: 61.3, y: 42.7, rotation, side: "bottom" }))
+
+type SocketAnchors = Readonly<Record<"J1" | "J2", SocketPose>>
+const socketAnchors = (j1: SocketPose): SocketAnchors => {
+  const p = socketPoses(j1)
+  return { J1: p.J1, J2: p.J2 }
+}
+/** Contract pin n's pad on the sockets: J1 pad n is pin n, J2 pad n is pin n + 20 (blocks/seed.ts). Pads from the file. */
+function contractPinOnSockets(n: number, sockets: SocketAnchors): Point {
   const ref = n <= 20 ? "J1" : "J2"
   const padNumber = String(n <= 20 ? n : n - 20)
   const pad = geometryOf(ref).pads.find((p) => p.number === padNumber)
   if (pad === undefined) throw new Error(`${ref} has no pad ${padNumber}`)
-  return placeLocal(anchor(ref, anchors), pad)
+  return placeLocal(sockets[ref], pad)
 }
-const mismatches = (anchors: readonly Anchor[]): number[] => Array.from({ length: 40 }, (_, i) => i + 1).filter((n) => {
-  const a = contractPinOnSockets(n, anchors)
-  const b = seedPinPosition(n)
+const mismatches = (sockets: SocketAnchors, j1: SocketPose): number[] => Array.from({ length: 40 }, (_, i) => i + 1).filter((n) => {
+  const a = contractPinOnSockets(n, sockets)
+  const b = seedPinPosition(j1, n)
   return !(near(a.x, b.x) && near(a.y, b.y))
 })
 
 describe("the Seed in its sockets", () => {
-  test("contract pin 1 and pin 39 land where the Seed's own pins 1 and 39 do, plugged face-down", () => {
+  test("J1 and J2 are not anchors: the owner places them, and a caller with no pose is refused naming Task 6b", () => {
+    expect(ANCHORS.filter((a) => a.ref === "J1" || a.ref === "J2")).toEqual([])
+    expect(() => ownerSocketPose()).toThrow(/Task 6b/)
+  })
+  test("no production module carries a layout-B Seed pose: nothing under circuits/ or tools/ imports the study pose", () => {
+    const root = path.resolve(import.meta.dir, "../..")
+    const offenders: string[] = []
+    for (const dir of ["circuits", "tools"]) {
+      for (const file of fs.readdirSync(path.join(root, dir), { recursive: true, encoding: "utf8" })) {
+        if (!file.endsWith(".ts")) continue
+        if (fs.readFileSync(path.join(root, dir, file), "utf8").includes("layout-b-study-pose")) offenders.push(`${dir}/${file}`)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+  test("contract pin 1 and pin 39 land where the Seed's own pins 1 and 39 do, plugged face-down (layout B fixture)", () => {
+    const sockets = socketAnchors(LAYOUT_B_J1_FIXTURE)
     for (const n of [1, 39]) {
-      const socket = contractPinOnSockets(n, ANCHORS)
-      const seed = seedPinPosition(n)
+      const socket = contractPinOnSockets(n, sockets)
+      const seed = seedPinPosition(LAYOUT_B_J1_FIXTURE, n)
       expect({ n, x: near(socket.x, seed.x), y: near(socket.y, seed.y) }).toEqual({ n, x: true, y: true })
     }
-    expect(mismatches(ANCHORS)).toEqual([])
+    expect(mismatches(sockets, LAYOUT_B_J1_FIXTURE)).toEqual([])
+    // the derived J2 is MC:253's front row, and both sockets' bodies sit on MC's figures
+    for (const ref of ["J1", "J2"] as const) {
+      const got = placeLocal(sockets[ref], localMatingPoint(ref))
+      const want = LAYOUT_B_SOCKET_CENTRES[ref]
+      expect({ ref, x: near(got.x, want.x), y: near(got.y, want.y) }).toEqual({ ref, x: true, y: true })
+    }
+    expect(sockets.J2).toEqual({ x: 80.31, y: 28.46, rotation: 90, side: "bottom" })
+  })
+  test("every pin agrees at every quarter turn of a pose that is not layout B's", () => {
+    for (const j1 of OTHER_FIXTURES) expect({ rotation: j1.rotation, bad: mismatches(socketAnchors(j1), j1) }).toEqual({ rotation: j1.rotation, bad: [] })
   })
   test("negative control: the sockets placed mirrored put pins 1 and 39 elsewhere", () => {
-    const j1 = anchor("J1")
-    const j2 = anchor("J2")
-    const centre = TABLE.J1?.x ?? NaN
-    const mirror = (a: Anchor, rotation: Anchor["rotation"]): Anchor => ({ ...a, x: 2 * centre - a.x, rotation })
-    const mirrored = ANCHORS.map((a) => (a.ref === "J1" ? mirror(j1, j2.rotation) : a.ref === "J2" ? mirror(j2, j1.rotation) : a))
-    expect(placeLocal(anchor("J1", mirrored), localMatingPoint("J1")).x).toBeCloseTo(centre, 2) // still on layout B's socket body
-    const bad = mismatches(mirrored)
+    const sockets = socketAnchors(LAYOUT_B_J1_FIXTURE)
+    const centre = LAYOUT_B_SOCKET_CENTRES.J1.x
+    const mirror = (a: SocketPose, rotation: SocketPose["rotation"]): SocketPose => ({ ...a, x: 2 * centre - a.x, rotation })
+    const mirrored = { J1: mirror(sockets.J1, sockets.J2.rotation), J2: mirror(sockets.J2, sockets.J1.rotation) }
+    expect(placeLocal(mirrored.J1, localMatingPoint("J1")).x).toBeCloseTo(centre, 2) // still on layout B's socket body
+    const bad = mismatches(mirrored, LAYOUT_B_J1_FIXTURE)
     expect(bad).toContain(1)
     expect(bad).toContain(39)
   })
-  test("the Seed is turned over, not mirrored: a proper rotation with its chips toward the back plate", () => {
-    const m = SEED_PLACEMENT.matrix
-    // box (x, y, z) is left-handed; (x, -y, z) is right-handed, so the physical motion is diag(1, -1, 1) * m.
-    const p = [m[0], m[1].map((v) => -v), m[2]]
+  test("a top-side socket pose is refused, not mirrored into a guess", () => {
+    expect(() => socketPoses({ ...LAYOUT_B_J1_FIXTURE, side: "top" })).toThrow(/underside/)
+    expect(() => seedPinPosition({ ...LAYOUT_B_J1_FIXTURE, side: "top" }, 1)).toThrow(/underside/)
+  })
+  test("the Seed is turned over, not mirrored: a proper rotation with its chips toward the back plate, at every quarter turn", () => {
     const det = (a: readonly (readonly number[])[]): number => {
       const [r0, r1, r2] = a
       if (r0 === undefined || r1 === undefined || r2 === undefined) throw new Error("3 x 3 expected")
       const g = (r: readonly number[], i: number): number => r[i] ?? NaN
       return g(r0, 0) * (g(r1, 1) * g(r2, 2) - g(r1, 2) * g(r2, 1)) - g(r0, 1) * (g(r1, 0) * g(r2, 2) - g(r1, 2) * g(r2, 0)) + g(r0, 2) * (g(r1, 0) * g(r2, 1) - g(r1, 1) * g(r2, 0))
     }
-    expect(det(p)).toBe(1)
-    const chipsUp = seedToBox({ x: 0, y: 0, z: 1 })
-    const origin = seedToBox({ x: 0, y: 0, z: 0 })
-    expect(chipsUp.z - origin.z).toBe(-1)
+    for (const j1 of [LAYOUT_B_J1_FIXTURE, ...OTHER_FIXTURES]) {
+      const m = seedPlacement(j1).matrix
+      // box (x, y, z) is left-handed; (x, -y, z) is right-handed, so the physical motion is diag(1, -1, 1) * m.
+      const p = m.map((row, i) => (i === 1 ? row.map((v) => -v) : row))
+      expect({ rotation: j1.rotation, det: det(p) }).toEqual({ rotation: j1.rotation, det: 1 })
+      const chipsUp = seedToBox(j1, { x: 0, y: 0, z: 1 })
+      const origin = seedToBox(j1, { x: 0, y: 0, z: 0 })
+      expect(chipsUp.z - origin.z).toBe(-1)
+    }
   })
-  test("the Seed's USB-C end faces the left wall", () => {
+  test("at the layout B fixture the Seed's USB-C end faces the left wall (CR-SEED-SEED-HANDEDNESS's original result)", () => {
     const usb = SEED.usbC
-    const mouth = seedToBox({ x: (usb.xMin + usb.xMax) / 2, y: usb.yMin, z: usb.zMin })
-    const far = seedToBox({ x: SEED.board.width / 2, y: SEED.board.length, z: 0 })
+    const mouth = seedToBox(LAYOUT_B_J1_FIXTURE, { x: (usb.xMin + usb.xMax) / 2, y: usb.yMin, z: usb.zMin })
+    const far = seedToBox(LAYOUT_B_J1_FIXTURE, { x: SEED.board.width / 2, y: SEED.board.length, z: 0 })
     expect(mouth.x).toBeLessThan(far.x)
     expect(mouth.x).toBeLessThan(BOX.insideX.value / 2)
   })
@@ -282,7 +332,7 @@ describe("the Seed in its sockets", () => {
     expect(SEED_SEATED.belowUnderside).toBeCloseTo(8.52, 6)
     expect(SEED_SEATED.proud).toBeCloseTo(1.79, 6)
     expect(SEED_SEATED.zPcbBottom).toBeCloseTo(-10.12, 6)
-    expect(seedToBox({ x: 0, y: 0, z: 0 }).z).toBeCloseTo(-10.12, 6)
+    for (const j1 of [LAYOUT_B_J1_FIXTURE, ...OTHER_FIXTURES]) expect(seedToBox(j1, { x: 0, y: 0, z: 0 }).z).toBeCloseTo(-10.12, 6)
     // Control: a post shorter than the bore bottoms nothing, so the insulator seats flush: 4.19 + 2.54.
     expect(seatedDepthBelowUnderside({ ...inputs, pinLength: 2.54 + 3.0 })).toBeCloseTo(6.73, 6)
   })

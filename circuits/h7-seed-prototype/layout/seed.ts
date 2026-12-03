@@ -16,16 +16,20 @@
  * the frame is not mirrored. What was reversed is SM:70's first button naming: BOOT is the x 12.27..15.47 button,
  * beside the pin-1 row as photo 6 prints it, and RESET the x 2.62..5.82 one (SM:70 now says so).
  *
- * HANDEDNESS (CR-SEED-SEED-HANDEDNESS in decisions.md). Take the chip-side view (USB end left, pin 1 bottom-left,
- * pins 1-20 left to right along the lower row, 21-40 right to left along the upper). Turn the Seed over so its
- * chips face the back plate: a rotation, so seen from above the pin pattern is that view's mirror image. Layout B's
- * rear row holds J1 (contract pins 1-20, MC:253). Of the two ways to lay the turned Seed along the rows, only the one
- * with the USB end at the LEFT wall puts pins 1-20 on the rear row; the other puts them on J2's row. So pin 1 is the
- * left end of the rear row, and the USB-C end faces the left wall (J_OUT_L, J_OUT_R, J_EXP). The envelope study's
- * pure rotation (geometry survey §3) put pin 1 at the right end; that is the mirror image (AUDIO-BOARD-MECH-LAYOUT).
+ * HANDEDNESS (CR-SEED-SEED-HANDEDNESS in decisions.md, as amended 2026-12-02). Take the chip-side view (USB end
+ * left, pin 1 bottom-left, pins 1-20 left to right along the lower row, 21-40 right to left along the upper). Turn
+ * the Seed over so its chips face the back plate: a rotation, so seen from above the pin pattern is that view's
+ * mirror image - pins 1-20 run along one row, and pin 40 sits opposite pin 1 a quarter turn CLOCKWISE (as seen from
+ * above, y down the screen) from the direction pin 1 to pin 20. That rule stands wherever the sockets go.
+ *
+ * WHERE THE SOCKETS GO IS THE OWNER'S, NOT THIS FILE'S. Until 2026-12-02 this file fixed J1 and J2 at layout B's
+ * socket rows (MC:253). The owner then took the Seed's placement for himself ("Then I will place the daisy seed by
+ * hand", plan 2's amendment), so every Seed-dependent position here is a function of J1's pose (`SocketPose`), and
+ * J2's pose is derived from J1's by the rule above (`socketPoses`). Plan 2 Task 6b reads his pose back from the board
+ * he returns; until then `ownerSocketPose()` refuses, and nothing in production code stands in a pose for his.
  */
 import { BOX } from "./box.ts"
-import type { Point } from "./pose.ts"
+import { placeLocal, type Point, type Pose, type Rotation } from "./pose.ts"
 
 export interface Point3 {
   readonly x: number
@@ -80,14 +84,6 @@ export function seedPinModel(n: number): Point3 {
     : { x: PIN40_ROW_X, y: FIRST_PIN_Y + (40 - n) * PITCH, z: 0 }
 }
 
-/** The socket rows in the box frame (MC:253; SVG:125-127): body x 30.53..81.83; rows y 11.70..14.74 and 26.94..29.98. */
-export const SOCKET_ROWS = {
-  xCentre: (30.53 + 81.83) / 2,
-  rearRowY: (11.7 + 14.74) / 2,
-  frontRowY: (26.94 + 29.98) / 2,
-  source: "MC:253 (J_MOD_A, rear, contract pins 1-20; J_MOD_B, front, 21-40), SVG:125-127",
-} as const
-
 /** The socket the Seed sits in (MC:216): Mill-Max 801-43-020-10-012000, insulator 4.19 tall, 3.71 bore. */
 const SOCKET = { height: 4.19, bore: 3.71, source: "MC:216 (Mill-Max 801-43-020-10-012000: insulator 4.19, clip 2.24 down a 3.71 bore)" } as const
 
@@ -121,35 +117,104 @@ export const SEED_SEATED = {
   source: "post 8.04 - 2.54 = 5.50 > 3.71 bore, so it bottoms: 4.19 - 3.71 + 8.04 = 8.52 below the underside (z -10.12), against 6.73 flush; plan 2 Task 3 brief, MC:216, SM:69",
 } as const
 
-/**
- * The face-down placement as a matrix on model coordinates plus a translation, in the box frame: box x = X0 + model
- * y (USB end at the left), box y = Y0 - model x, box z = Z0 - model z (chips down). In the right-handed copy
- * (x, -y, z) of the box frame this is a proper rotation; the test checks its determinant.
- */
-const X0 = SOCKET_ROWS.xCentre - (FIRST_PIN_Y + (19 * PITCH) / 2)
-const Y0 = SOCKET_ROWS.rearRowY + PIN1_ROW_X
-export const SEED_PLACEMENT = {
-  matrix: [[0, 1, 0], [-1, 0, 0], [0, 0, -1]] as const,
-  translation: { x: X0, y: Y0, z: SEED_SEATED.zPcbBottom },
-  usbFaces: "left wall",
-} as const
 
-if (Math.abs(Y0 - PIN40_ROW_X - SOCKET_ROWS.frontRowY) > 1e-6) {
-  throw new Error(`layout/seed.ts: the Seed's row spacing ${PIN1_ROW_X - PIN40_ROW_X} does not match the socket rows in MC:253; one of SM:65 or MC:253 is mistranscribed`)
+/**
+ * J1's footprint pose, which is where the Seed goes: the pose of `PinSocket_1x20_P2.54mm_Vertical` holding contract
+ * pins 1-20, in KiCad's convention (`./pose.ts`). J2's follows from it (`socketPoses`).
+ */
+export type SocketPose = Pose
+
+const SOCKET_FP = "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical: pad n at (0, 2.54(n-1)) (lines 185-318), so pad 1 is the origin and the pads run along local +y"
+/** The two socket rows' spacing, the Seed's own (SM:65) and the contract's (MC:198, J_MOD_B at x 15.24). */
+const ROW_SPACING = 15.24
+if (Math.abs(PIN1_ROW_X - PIN40_ROW_X - ROW_SPACING) > 1e-6) {
+  throw new Error(`layout/seed.ts: the Seed's row spacing ${PIN1_ROW_X - PIN40_ROW_X} (SM:65) is not the sockets' ${ROW_SPACING} (MC:198); one of them is mistranscribed`)
 }
 
-export function seedToBox(p: Point3): Point3 {
-  const [r0, r1, r2] = SEED_PLACEMENT.matrix
-  const t = SEED_PLACEMENT.translation
+const mm = (v: number): number => Math.round(v * 1e4) / 1e4
+
+/**
+ * The direction pin 1 to pin 20 (J1's pads, local +y) and the direction from pin 1 across to pin 40, a quarter turn
+ * clockwise as seen from above (CR-SEED-SEED-HANDEDNESS). Refuses a top-side pose: the Seed plugs face-down into the
+ * UNDERSIDE (EC-SOCKET-AND-HEADER, MC:62), and a top-side socket would need its own handedness derivation, which
+ * nobody has made.
+ */
+function frame(j1: SocketPose): { readonly pin1: Point; readonly along: Point; readonly across: Point } {
+  if (j1.side !== "bottom") {
+    throw new Error(
+      `layout/seed.ts: J1's pose is on the ${j1.side} side. The Seed plugs face-down into sockets on the main board's ` +
+        "underside (MC:62), and CR-SEED-SEED-HANDEDNESS is derived for that face only. A top-side Seed is not defaulted " +
+        "to a mirror image: it needs its own derivation in docs/h7-seed-prototype/decisions.md first.",
+    )
+  }
+  const pin1 = placeLocal(j1, { x: 0, y: 0 })
+  const next = placeLocal(j1, { x: 0, y: 1 })
+  const along = { x: next.x - pin1.x, y: next.y - pin1.y }
+  return { pin1, along, across: { x: -along.y, y: along.x } }
+}
+
+/**
+ * J1 at `j1`, and J2 derived from it: J2's pad 1 is contract pin 21, opposite pin 20 one row-spacing across, and its
+ * pads run back toward pin 40 opposite pin 1 - the same footprint turned half a turn, on the same face.
+ */
+export function socketPoses(j1: SocketPose): { readonly J1: SocketPose; readonly J2: SocketPose; readonly source: string } {
+  const f = frame(j1)
+  const span = 19 * PITCH
+  const rotation: Rotation = j1.rotation === 0 ? 180 : j1.rotation === 90 ? 270 : j1.rotation === 180 ? 0 : 90
   return {
-    x: t.x + r0[0] * p.x + r0[1] * p.y + r0[2] * p.z,
-    y: t.y + r1[0] * p.x + r1[1] * p.y + r1[2] * p.z,
-    z: t.z + r2[0] * p.x + r2[1] * p.y + r2[2] * p.z,
+    J1: { x: j1.x, y: j1.y, rotation: j1.rotation, side: j1.side },
+    J2: { x: mm(f.pin1.x + span * f.along.x + ROW_SPACING * f.across.x), y: mm(f.pin1.y + span * f.along.y + ROW_SPACING * f.across.y), rotation, side: j1.side },
+    source: `${SOCKET_FP}; J1 pad n is contract pin n, J2 pad n is contract pin n + 20 (blocks/seed.ts); J2 is J1 turned half a turn with its pad 1 ${ROW_SPACING} across from J1's pad 20, a quarter turn clockwise from J1's pad direction (CR-SEED-SEED-HANDEDNESS)`,
   }
 }
 
-/** Where contract pin n (the Seed's own pin n) lands in the box frame, the Seed plugged face-down. */
-export function seedPinPosition(contractPin: number): Point {
-  const p = seedToBox(seedPinModel(contractPin))
+/**
+ * The face-down placement for the sockets at `j1`, as a matrix on model coordinates plus a translation, in the box
+ * frame: model y (from the USB end) runs along J1 from pin 1 to pin 20, model x (from the pin-40 row toward the pin-1
+ * row) runs from J2's row back to J1's, and model z runs down (chips toward the back plate). In the right-handed copy
+ * (x, -y, z) of the box frame this is a proper rotation for every quarter-turn pose; the test checks its determinant.
+ */
+export function seedPlacement(j1: SocketPose): { readonly matrix: readonly (readonly number[])[]; readonly translation: Point3 } {
+  const { pin1, along, across } = frame(j1)
+  const matrix = [[-across.x, along.x, 0], [-across.y, along.y, 0], [0, 0, -1]] as const
+  return {
+    matrix,
+    translation: {
+      x: pin1.x - (matrix[0][0] * PIN1_ROW_X + matrix[0][1] * FIRST_PIN_Y),
+      y: pin1.y - (matrix[1][0] * PIN1_ROW_X + matrix[1][1] * FIRST_PIN_Y),
+      z: SEED_SEATED.zPcbBottom,
+    },
+  }
+}
+
+/** A point of the Seed's model frame in the box frame, with the sockets at `j1`. */
+export function seedToBox(j1: SocketPose, p: Point3): Point3 {
+  const { matrix, translation: t } = seedPlacement(j1)
+  const row = (i: number): readonly number[] => {
+    const r = matrix[i]
+    if (r === undefined) throw new Error(`layout/seed.ts: the placement matrix has no row ${i}`)
+    return r
+  }
+  const dot = (r: readonly number[]): number => (r[0] ?? NaN) * p.x + (r[1] ?? NaN) * p.y + (r[2] ?? NaN) * p.z
+  return { x: t.x + dot(row(0)), y: t.y + dot(row(1)), z: t.z + dot(row(2)) }
+}
+
+/** Where contract pin n (the Seed's own pin n) lands in the box frame, the Seed plugged face-down into sockets at `j1`. */
+export function seedPinPosition(j1: SocketPose, contractPin: number): Point {
+  const p = seedToBox(j1, seedPinModel(contractPin))
   return { x: p.x, y: p.y }
+}
+
+/**
+ * The owner's pose for J1. HE PLACES THE SEED BY HAND (plan 2's amendment, 2026-12-02), and plan 2 Task 6b reads his
+ * placement back from the board he returns and records it here. Until it does this refuses: a pose stood in for his,
+ * layout B's or any other, would put the Seed's volumes and the routing somewhere he has not put the Seed.
+ */
+export function ownerSocketPose(): SocketPose {
+  throw new Error(
+    "layout/seed.ts: J1/J2's pose is the owner's and is not recorded yet. He places the Seed's sockets by hand on " +
+      "circuits/h7-seed-prototype/pcb/main (HAND-PLACEMENT.md there says how), and plan 2 Task 6b reads his placement " +
+      "back from that board and records it in ownerSocketPose(). Nothing stands in for it before Task 6b: not layout " +
+      "B's pose, and not any other.",
+  )
 }

@@ -7,7 +7,10 @@
  * Every figure comes from the committed layout data (`circuits/h7-seed-prototype/layout/`) or from the footprint file
  * on disk; nothing is typed in. A figure that is missing throws, naming it. Run:  bun docs/h7-seed-prototype/usb-c-access.ts
  *
- * Sources: BOX (box.ts), ANCHORS (anchors.ts), SEED / SEED_SEATED / seedToBox (seed.ts), VOLUMES (clearances.ts),
+ * THE SEED IS AT LAYOUT B'S SOCKET POSE, WHICH NO LONGER BINDS: the owner answered this drawing by placing the Seed
+ * himself (plan 2's amendment, 2026-12-02); `./layout-b-study-pose.ts` keeps the pose it was drawn at.
+ *
+ * Sources: BOX (box.ts), ANCHORS (anchors.ts), SEED / SEED_SEATED / seedToBox (seed.ts), seedVolumes (clearances.ts),
  * PART_HEIGHTS (heights.ts), MAIN_OUTLINE / WALL_CLEARANCE (outline.ts), footprint-geometry.ts + pose.ts for the J6 body.
  * The courtyard is read here from the footprint's F.CrtYd lines because footprint-geometry.ts reads F.Fab only.
  */
@@ -21,12 +24,13 @@ import { DESIGNATORS } from "../../circuits/h7-seed-prototype/designators.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import { ANCHORS } from "../../circuits/h7-seed-prototype/layout/anchors.ts"
 import { BOX } from "../../circuits/h7-seed-prototype/layout/box.ts"
-import { VOLUMES } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { seedVolumes } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import { PART_HEIGHTS } from "../../circuits/h7-seed-prototype/layout/heights.ts"
 import { MAIN_OUTLINE, WALL_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { placeRect, type Rect } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { SEED, SEED_SEATED, seedToBox } from "../../circuits/h7-seed-prototype/layout/seed.ts"
+import { LAYOUT_B_STUDY_J1, LAYOUT_B_STUDY_SOCKETS } from "./layout-b-study-pose.ts"
 
 // ---------------------------------------------------------------- data
 function need<T>(v: T | undefined, what: string): T {
@@ -75,7 +79,7 @@ const J6 = need(JACKS.find((j) => j.ref === "J6"), "J6")
 const JACK_ABOVE = need(PART_HEIGHTS[jackFp], `PART_HEIGHTS for ${jackFp}`).above
 const JACK_Z = { top: BOX.z.underside.value, bottom: BOX.z.underside.value - JACK_ABOVE }
 
-const plugVol = need(VOLUMES.find((v) => v.name === "USB-C plug"), 'the "USB-C plug" volume in VOLUMES')
+const plugVol = need(seedVolumes(LAYOUT_B_STUDY_J1).find((v) => v.name === "USB-C plug"), 'the "USB-C plug" volume in seedVolumes')
 const PLUG = {
   xMin: Math.min(...plugVol.polygon.map((p) => p.x)), xMax: Math.max(...plugVol.polygon.map((p) => p.x)),
   yMin: Math.min(...plugVol.polygon.map((p) => p.y)), yMax: Math.max(...plugVol.polygon.map((p) => p.y)),
@@ -86,7 +90,7 @@ const PLUG_W = PLUG.yMax - PLUG.yMin
 const PLUG_H = PLUG.zMax - PLUG.zMin
 const CUT_Y = (PLUG.yMin + PLUG.yMax) / 2
 
-const corner = (mx: number, my: number, mz: number) => seedToBox({ x: mx, y: my, z: mz })
+const corner = (mx: number, my: number, mz: number) => seedToBox(LAYOUT_B_STUDY_J1, { x: mx, y: my, z: mz })
 const sc = [corner(0, 0, 0), corner(SEED.board.width, SEED.board.length, SEED.board.thickness)]
 const SEED_BOX = {
   xMin: Math.min(...sc.map((p) => p.x)), xMax: Math.max(...sc.map((p) => p.x)),
@@ -109,8 +113,8 @@ const OVER_LEN = OVER.xMax - OVER.xMin
 const WALL = BOX.walls.value
 const BOARD_EDGE_X = WALL_CLEARANCE.value
 const SOCKET_H = SEED_SEATED.socket.height
-const socketRows = ANCHORS.filter((a) => a.ref === "J1" || a.ref === "J2")
-const j1 = anchorOf("J1")
+const socketRows = LAYOUT_B_STUDY_SOCKETS
+const j1 = need(LAYOUT_B_STUDY_SOCKETS.find((a) => a.ref === "J1"), "J1 at the study pose")
 const socketGeom = readFootprintGeometry(footprintFilePath(fpidOf("J1"), FP_DIR, PROJECT_FOOTPRINT_LIBRARIES))
 const SOCKET_BODY = placeRect(j1, socketGeom.fabBounds)
 

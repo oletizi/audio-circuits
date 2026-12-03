@@ -3,12 +3,16 @@
  * USB-C receptacle J19 (GCT USB4085) and the two MIDI TRS jacks J17 (OUT) and J18 (IN) (Same Sky SJ1-3523N), on the
  * main board's top face, mouths at the rear wall, between the relays K2 and K1.
  *
- * ORDER. The full design's hint (LCF:69) puts the panel USB-C where its path to the module's USB pins is short. Under
- * CR-SEED-SEED-HANDEDNESS Seed pins 36/37 (USB D-/D+) land at x 42.21 / 39.67 on the front socket row
- * (`seedPinPosition`), not at the x ~70 the geometry survey computed from the envelope's rotation; so USB-C is
- * centred on x 40.94, their midpoint. MIDI TX/RX are Seed pins 14/15 at x 65.07 / 67.61 on the rear row, so the two
- * jacks are centred either side of x 66.34, MIDI OUT (pin 14, TX) on the left. Spacing: 2.0 between the jack bodies
- * (the 1 mm tolerance plus 1 for a hand on the plugs).
+ * ORDER. The full design's hint (LCF:69) puts the panel USB-C where its path to the module's USB pins is short. When
+ * this was ruled the Seed sat at layout B's socket rows, where Seed pins 36/37 (USB D-/D+) land at x 42.21 / 39.67 and
+ * pins 14/15 (MIDI TX/RX) at x 65.07 / 67.61; so USB-C is centred on x 40.94, their midpoint, and the two MIDI jacks
+ * either side of x 66.34, MIDI OUT (pin 14, TX) on the left. Spacing: 2.0 between the jack bodies (the 1 mm tolerance
+ * plus 1 for a hand on the plugs).
+ *
+ * THESE ARE NOW FIXED FIGURES, NOT A FUNCTION OF THE SEED. Plan 2's amendment (2026-12-02) gave the Seed's placement
+ * to the owner and kept these three parts as enclosure anchors, so x 40.94 and x 66.34 stand as ruled
+ * (CR-SEED-REAR-WALL) wherever he puts the Seed. They are written here as the numbers, because computing them from a
+ * Seed pose would either need his pose, which does not exist until plan 2 Task 6b, or stand layout B's in for it.
  *
  * DEPTH. Each mouth is at the rear wall's OUTER face, y = -2.25 (the wall is 2.25 thick, BOX.walls): a plug must
  * seat fully, and the USB Type-C specification draws the receptacle at the product's exterior surface with the
@@ -22,7 +26,6 @@
 import type { Anchor } from "./anchors.ts"
 import { BOX } from "./box.ts"
 import type { Rect } from "./pose.ts"
-import { seedPinPosition } from "./seed.ts"
 import { cite } from "./sources.ts"
 import { RULE_MINIMUMS } from "../../../tools/pcb/fab-standard.ts"
 
@@ -42,8 +45,9 @@ const SJ1_NOSE = 3.3
 const SJ1_BODY = 11.0
 const SJ1_PROUD = 0.15
 
-const usbX = (seedPinPosition(36).x + seedPinPosition(37).x) / 2
-const midiMid = (seedPinPosition(14).x + seedPinPosition(15).x) / 2
+/** CR-SEED-REAR-WALL: the panel USB-C's centre, and the midpoint the two MIDI jacks straddle (see ORDER above). */
+const usbX = 40.94
+const midiMid = 66.34
 const SJ1_WIDTH = 12.0
 const MIDI_GAP = 2.0
 const midiOutX = midiMid - (SJ1_WIDTH + MIDI_GAP) / 2
@@ -54,7 +58,7 @@ const sj1OriginY = WALL_OUTER - SJ1_PROUD + SJ1_FRONT_LOCAL + SJ1_NOSE
 
 const usb: Anchor = {
   ref: "J19", x: mm(usbX + USB_X_CENTRE_LOCAL), y: mm(usbOriginY), rotation: 180, side: "top",
-  source: `CR-SEED-REAR-WALL: centred on Seed pins 36/37 (x ${usbX.toFixed(2)}, LCF:69's hint, recomputed with seedPinPosition), mouth at the wall's outer face y -2.25; ${USB_FP}; ${cite("gct-usb4085", "sheet 1", "body 8.94 wide, 9.17 deep, 3.46 high")}`,
+  source: `CR-SEED-REAR-WALL: centred on x ${usbX.toFixed(2)} (between Seed pins 36/37 as layout B placed the Seed, LCF:69's hint; a fixed figure since plan 2's amendment), mouth at the wall's outer face y -2.25; ${USB_FP}; ${cite("gct-usb4085", "sheet 1", "body 8.94 wide, 9.17 deep, 3.46 high")}`,
 }
 const sj1 = (ref: string, x: number, what: string): Anchor => ({
   ref, x: mm(x), y: mm(sj1OriginY), rotation: 180, side: "top",
