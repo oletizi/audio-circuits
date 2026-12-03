@@ -25,11 +25,15 @@ import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import {
+  declaredEnvelopeSize,
   longEdge,
   outlineBounds,
+  outlineShape,
+  requireDeclaredPolygon,
   resolveIntentZones,
   type Bounds,
 } from "../../tools/pcb/resolve-intent-zones.ts"
+import { withOutlinePolygon } from "../../tools/pcb/board-outline.ts"
 
 const INTENT = path.resolve(import.meta.dir, "../../circuits/pt2399-core/floorplan-intent.json")
 
@@ -190,4 +194,57 @@ test("THE APPROVED INTENT STILL DECLARES NO BOARD COORDINATES", () => {
   // Keepouts are the mounting holes, which Task 8 derives from its own rule;
   // the approved file carries none for the same reason the zones are fractions.
   expect(intent["keepouts"]).toEqual([])
+})
+
+// ---- a fixed polygon outline (plan 2, Task 6: the h7 Seed prototype's main board) ----
+
+const EMPTY_BOARD = fs.readFileSync(path.resolve(import.meta.dir, "../fixtures/pcb/pt2399-core-empty/pt2399-core.kicad_pcb"), "utf8")
+/** A notched outline, so its bounding box is not the outline. */
+const NOTCHED = [
+  { x: 10, y: 10 }, { x: 40, y: 10 }, { x: 40, y: 9 }, { x: 45, y: 9 }, { x: 45, y: 10 }, { x: 75, y: 10 },
+  { x: 75, y: 60 }, { x: 10, y: 60 }, { x: 10, y: 10 },
+]
+const polygonBoard = (): string => withOutlinePolygon(EMPTY_BOARD, "fixture", NOTCHED, "0a110000-0000-4000-8000-0000000000aa").text
+/** The approved intent with its declared SIZE swapped for a declared POLYGON, as `[x, y]` pairs, closed. */
+function withPolygonEnvelope(points: readonly { x: number; y: number }[]): Record<string, unknown> {
+  return { ...approvedIntent(), envelope: { polygon: points.map((p) => [p.x, p.y]) } }
+}
+
+test("a polygon envelope that agrees with Edge.Cuts is accepted, and zones resolve against its bounding box", () => {
+  const intent = withPolygonEnvelope(NOTCHED)
+  const board = polygonBoard()
+  expect(requireDeclaredPolygon(intent, board, "intent", "board")?.length).toBe(NOTCHED.length)
+  expect(declaredEnvelopeSize(intent, "intent")).toBeUndefined()
+  const bounds = outlineBounds(board, "board")
+  expect(bounds).toEqual({ x0: 10, y0: 9, x1: 75, y1: 60 })
+  const zone = (resolveIntentZones(intent, bounds, "intent")["blocks"] as readonly Record<string, unknown>[]).find((b) => b["name"] === "delay_ic")?.["zone"]
+  expect(zone).toEqual([16.5, 14.1, 68.5, 54.9])
+  // the resolver says the rects came from a bounding box, not from the polygon
+  const shape = outlineShape(board, "board")
+  expect(shape?.kind).toBe("polygon")
+  expect(shape?.vertices).toBe(NOTCHED.length - 1)
+  expect(shape?.note).toMatch(/bounding box/)
+})
+
+test("a polygon envelope that disagrees with Edge.Cuts refuses", () => {
+  const moved = NOTCHED.map((p, i) => (i === 3 ? { x: p.x + 0.002, y: p.y } : p))
+  expect(() => requireDeclaredPolygon(withPolygonEnvelope(moved), polygonBoard(), "intent", "board")).toThrow(/does not match/)
+  // within 0.001 it is the same polygon
+  const nudged = NOTCHED.map((p, i) => (i === 3 ? { x: p.x + 0.0005, y: p.y } : p))
+  expect(requireDeclaredPolygon(withPolygonEnvelope(nudged), polygonBoard(), "intent", "board")?.length).toBe(NOTCHED.length)
+  // a board with a rectangle, or no polygon at all, has no polygon to match
+  expect(() => requireDeclaredPolygon(withPolygonEnvelope(NOTCHED), boardWithOutline(10, 10, 75, 60), "intent", "board")).toThrow(/no Edge\.Cuts polygon/)
+})
+
+test("an envelope declaring both a size and a polygon refuses; a rectangle board's resolution is unchanged", () => {
+  const both = { ...approvedIntent(), envelope: { size_mm: [65, 50], polygon: NOTCHED.map((p) => [p.x, p.y]) } }
+  expect(() => declaredEnvelopeSize(both, "intent")).toThrow(/both/)
+  expect(() => requireDeclaredPolygon(both, polygonBoard(), "intent", "board")).toThrow(/both/)
+  // pt2399-core's own intent declares a size and no polygon, and its rectangle board has no outline shape note
+  expect(requireDeclaredPolygon(approvedIntent(), boardWithOutline(10, 10, 160, 110), "intent", "board")).toBeUndefined()
+  expect(outlineShape(boardWithOutline(10, 10, 160, 110), "board")).toBeUndefined()
+})
+
+test("an open polygon envelope is refused", () => {
+  expect(() => requireDeclaredPolygon(withPolygonEnvelope(NOTCHED.slice(0, -1)), polygonBoard(), "intent", "board")).toThrow(/closed/)
 })

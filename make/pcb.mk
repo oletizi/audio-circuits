@@ -35,7 +35,7 @@ PT2399_DIR := $(PCB_REPO_ROOT)/circuits/pt2399-core
 # recipe with the CLI's own message instead of running on with an empty path.
 PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --field
 
-.PHONY: pcb-update pcb-populate pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
+.PHONY: pcb-update pcb-populate pcb-geometry pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
 
@@ -75,6 +75,15 @@ update-pt2399-core:
 # names the empty board's bytes.
 pcb-populate:
 	@bun "$(PCB_REPO_ROOT)/tools/pcb/populate-cli.ts" "$(CURDIR)"
+
+# A FIXED GEOMETRY, WRITTEN FROM THE LAYOUT DATA (tools/pcb/pcb-geometry-cli.ts),
+# for a board whose pcb-board.json names a geometry module and its board in it
+# (`geometry`, `geometryBoard`): footprint Edge.Cuts stripped, the anchors placed
+# and locked, every other footprint parked off the board unlocked, the outline
+# polygon, the keep-outs as rule areas and the holes. In place, and idempotent:
+# a second run writes the same bytes. It never runs the placer or the router.
+pcb-geometry:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/pcb-geometry-cli.ts" "$(CURDIR)"
 
 # THERE IS NO CUSTOM-DESIGN-RULE PREREQUISITE ON THESE TARGETS, AND THE OWNER
 # IS WHY. Until 2026-11-21 all three depended on a `courtyard-rule-pt2399-core`

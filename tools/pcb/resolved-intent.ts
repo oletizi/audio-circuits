@@ -16,8 +16,8 @@ import path from "node:path"
 import { createHash } from "node:crypto"
 import { derivedHardware, mountingHoleRule } from "./mounting-hardware.ts"
 import {
-  declaredEnvelopeSize, longEdge, outlineBounds, requireDeclaredSize, resolveIntentZones,
-  type Bounds,
+  declaredEnvelopePolygon, declaredEnvelopeSize, longEdge, POLYGON_TOLERANCE_MM, outlineBounds, outlineShape, requireDeclaredPolygon, requireDeclaredSize, resolveIntentZones,
+  type Bounds, type OutlineShape,
 } from "./resolve-intent-zones.ts"
 
 interface Record_ {
@@ -92,6 +92,8 @@ export interface ResolvedAgainst {
   readonly size_mm: readonly [number, number] | null
   readonly board_sha256: string
   readonly note: string
+  /** Present only for a polygon outline: the zones were resolved against its bounding box, and this says so. */
+  readonly outline_shape?: OutlineShape
 }
 
 /**
@@ -127,7 +129,9 @@ export interface ResolvedAgainst {
 const RESOLVED_AGAINST = "resolved_against"
 
 function resolvedAgainst(boardPath: string, boardText: string, bounds: Bounds, size: readonly [number, number] | undefined): ResolvedAgainst {
+  const shape = outlineShape(boardText, boardPath)
   return {
+    ...(shape === undefined ? {} : { outline_shape: shape }),
     board: boardPath,
     outline: [bounds.x0, bounds.y0, bounds.x1, bounds.y1],
     size_mm: size === undefined ? null : [size[0], size[1]],
@@ -201,6 +205,7 @@ export function resolveToFile(
   // and anything that resolves from files - so a board quietly resized away
   // from the owner's declared size cannot reach the seeder or the grader.
   const size = requireDeclaredSize(intent, bounds, intentPath, boardPath)
+  requireDeclaredPolygon(intent, boardText, intentPath, boardPath)
   const zoned = resolveIntentZones(intent, bounds, intentPath)
   const resolved = withHardware(zoned, boardText, boardPath, rulesPath, bounds)
   fs.mkdirSync(path.dirname(outPath), { recursive: true })
@@ -237,12 +242,18 @@ if (import.meta.main) {
   // state - the engine reads the outline from the board and most boards' sizes
   // are nobody's ruling - but a guard that does not run must never read like one
   // that passed.
-  const size = declaredEnvelopeSize(JSON.parse(fs.readFileSync(intent, "utf8")), intent)
+  const intentJson: unknown = JSON.parse(fs.readFileSync(intent, "utf8"))
+  const size = declaredEnvelopeSize(intentJson, intent)
+  const polygon = declaredEnvelopePolygon(intentJson, intent)
   console.log(
-    size === undefined
-      ? `${intent} declares no envelope.size_mm, so THE OUTLINE SIZE WAS NOT CHECKED against anything`
-      : `outline size matches the declared envelope.size_mm of ${size[0]} x ${size[1]} mm`,
+    polygon !== undefined
+      ? `outline matches the declared envelope.polygon (${polygon.length - 1} vertices) to ${POLYGON_TOLERANCE_MM} mm`
+      : size === undefined
+        ? `${intent} declares no envelope.size_mm or envelope.polygon, so THE OUTLINE WAS NOT CHECKED against anything`
+        : `outline size matches the declared envelope.size_mm of ${size[0]} x ${size[1]} mm`,
   )
+  const shape = outlineShape(fs.readFileSync(board, "utf8"), board)
+  if (shape !== undefined) console.log(`NOTE: ${shape.note}`)
   const stamp = verifyResolvedIntent(written, board)
   console.log(
     `bound to ${path.basename(board)} sha256 ${stamp.board_sha256.slice(0, 16)}... ` +

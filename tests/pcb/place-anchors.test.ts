@@ -1,0 +1,130 @@
+/**
+ * `tools/pcb/place-anchors.ts` (plan 2, Task 6): anchored footprints to their poses through KiCad's own pcbnew,
+ * locked, verified off the written file. The board is a scratch copy of the committed h7 Seed prototype fsw1 board
+ * (two footprints: the B3F-1000 SW7 and the 1 x 2 header J13), so every run here is KiCad's real flip and save.
+ *
+ * Each pad is checked against `circuits/h7-seed-prototype/layout/pose.ts`'s `placeLocal` from the footprint FILE on
+ * disk, so a pose that KiCad writes differently from how the layout data reads it fails here and not on a board.
+ */
+import { expect, test } from "bun:test"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { child, parseSexpr } from "../../lib/kicad/sexpr.ts"
+import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
+import { footprintFilePath } from "../../lib/kicad/footprint-pads.ts"
+import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
+import { placeLocal } from "../../circuits/h7-seed-prototype/layout/pose.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
+import type { AnchorPose } from "../../tools/pcb/board-geometry.ts"
+import { anchorMismatches, parkFootprints, placeAnchors, writtenPoses } from "../../tools/pcb/place-anchors.ts"
+
+const FSW1 = path.resolve(import.meta.dir, "../../circuits/h7-seed-prototype/pcb/fsw1/h7-seed-prototype-fsw1.kicad_pcb")
+const FP_DIR = defaultFootprintDir(defaultKicadCli())
+const FOOTPRINTS: Readonly<Record<string, string>> = {
+  SW7: "Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x",
+  J13: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+}
+
+/** Runs `body` on a scratch copy of the fsw1 board, removed afterwards. */
+function onCopy<T>(body: (board: string) => T): T {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pcb-place-anchors-"))
+  try {
+    const board = path.join(dir, "board.kicad_pcb")
+    fs.copyFileSync(FSW1, board)
+    return body(board)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+/** Each pad's board position, read from the written file: the footprint's (at) and angle, the pad's own (at). */
+function padsOnBoard(text: string, ref: string): readonly { number: string; x: number; y: number }[] {
+  const fp = parseSexpr(text).nodes.find((n) => n.name === "footprint" && n.nodes.some((p) => p.name === "property" && p.atoms[0] === "Reference" && p.atoms[1] === ref))
+  if (fp === undefined) throw new Error(`no footprint ${ref}`)
+  const at = child(fp, "at")
+  const [x0, y0, a] = [Number(at?.atoms[0]), Number(at?.atoms[1]), Number(at?.atoms[2] ?? 0)]
+  const t = (-a * Math.PI) / 180
+  return fp.nodes.filter((n) => n.name === "pad").map((pad) => {
+    const pa = child(pad, "at")
+    const [u, v] = [Number(pa?.atoms[0]), Number(pa?.atoms[1])]
+    return { number: pad.atoms[0] ?? "", x: x0 + u * Math.cos(t) - v * Math.sin(t), y: y0 + u * Math.sin(t) + v * Math.cos(t) }
+  })
+}
+
+const ANCHORS: readonly AnchorPose[] = [
+  { ref: "SW7", x: 23.25, y: 80.25, rotation: 90, side: "top" },
+  { ref: "J13", x: 30.1234, y: 72.5, rotation: 270, side: "bottom" },
+]
+
+test("every anchor lands exactly, locked, with every pad where the layout data's pose convention puts it", () => {
+  onCopy((board) => {
+    placeAnchors(board, ANCHORS)
+    const text = fs.readFileSync(board, "utf8")
+    expect(anchorMismatches(text, board, ANCHORS)).toEqual([])
+    expect(writtenPoses(text, board).map((p) => p.ref).sort()).toEqual(["J13", "SW7"])
+    for (const a of ANCHORS) {
+      const fpid = FOOTPRINTS[a.ref]
+      if (fpid === undefined) throw new Error(`no footprint for ${a.ref}`)
+      const lib = readFootprintGeometry(footprintFilePath(fpid, FP_DIR, PROJECT_FOOTPRINT_LIBRARIES)).pads
+      const onBoard = padsOnBoard(text, a.ref)
+      expect(onBoard.length).toBe(lib.length)
+      lib.forEach((pad, i) => {
+        const want = placeLocal(a, pad)
+        const got = onBoard[i]
+        expect({ ref: a.ref, pad: pad.number, x: got !== undefined && Math.abs(got.x - want.x) < 1e-6, y: got !== undefined && Math.abs(got.y - want.y) < 1e-6 })
+          .toEqual({ ref: a.ref, pad: pad.number, x: true, y: true })
+      })
+    }
+  })
+}, 60000)
+
+test("placing is idempotent, and a changed anchor moves only that part", () => {
+  onCopy((board) => {
+    placeAnchors(board, ANCHORS)
+    const first = fs.readFileSync(board, "utf8")
+    placeAnchors(board, ANCHORS)
+    expect(fs.readFileSync(board, "utf8")).toBe(first)
+    const moved = ANCHORS.map((a) => (a.ref === "J13" ? { ...a, x: a.x + 0.01 } : a))
+    placeAnchors(board, moved)
+    const after = fs.readFileSync(board, "utf8")
+    const pose = (text: string, ref: string) => writtenPoses(text, board).find((p) => p.ref === ref)
+    expect(pose(after, "SW7")).toEqual(pose(first, "SW7"))
+    expect(pose(after, "J13")?.x).toBe(30.1334)
+    // the SW7 footprint's form is byte-for-byte what it was
+    const form = (text: string, ref: string): string => {
+      const start = text.indexOf(`(property "Reference" "${ref}"`)
+      return text.slice(text.lastIndexOf("(footprint", start), text.indexOf("(embedded_fonts", start))
+    }
+    expect(form(after, "SW7")).toBe(form(first, "SW7"))
+    expect(form(after, "J13")).not.toBe(form(first, "J13"))
+  })
+}, 60000)
+
+test("a missing ref refuses, and the board is left as it was", () => {
+  onCopy((board) => {
+    const before = fs.readFileSync(board, "utf8")
+    expect(() => placeAnchors(board, [...ANCHORS, { ref: "SW99", x: 0, y: 0, rotation: 0, side: "top" }])).toThrow(/SW99 is on the board 0 times/)
+    expect(() => placeAnchors(board, [ANCHORS[0] ?? ANCHORS[1] ?? { ref: "", x: 0, y: 0, rotation: 0, side: "top" }, ...ANCHORS])).toThrow(/named twice/)
+    expect(fs.readFileSync(board, "utf8")).toBe(before)
+  })
+}, 60000)
+
+test("parked footprints are unlocked and off the board's right edge, the first group first and intact", () => {
+  onCopy((board) => {
+    placeAnchors(board, ANCHORS)
+    const order = parkFootprints(board, ["SW7"], {
+      parkFirst: [{ members: [{ ref: "J13", x: 0, y: 0, rotation: 90, side: "bottom" }] }],
+      outlineRight: 37.5, outlineTop: 70.5, margin: 10, width: 100, gap: 2,
+    })
+    expect(order).toEqual(["J13"])
+    const poses = writtenPoses(fs.readFileSync(board, "utf8"), board)
+    const j13 = poses.find((p) => p.ref === "J13")
+    expect(j13?.locked).toBe(false)
+    expect(j13?.side).toBe("bottom")
+    expect(j13?.rotation).toBe(90)
+    expect(j13 !== undefined && j13.x > 47.5).toBe(true)
+    // the anchored part is untouched by parking
+    expect(anchorMismatches(fs.readFileSync(board, "utf8"), board, ANCHORS.filter((a) => a.ref === "SW7"))).toEqual([])
+  })
+}, 60000)

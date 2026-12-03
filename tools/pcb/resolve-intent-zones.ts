@@ -29,6 +29,7 @@
  */
 import fs from "node:fs"
 import { parseSexpr, child, type SNode } from "../../lib/kicad/sexpr.ts"
+import { edgeCutsShapes, openRing, sameRing, type EdgePoint } from "./edge-cuts.ts"
 
 /** The outline's bounding box, in board millimetres. */
 export interface Bounds {
@@ -164,6 +165,13 @@ export function declaredEnvelopeSize(
     )
   }
   const size = spec["size_mm"]
+  if (size !== undefined && spec["polygon"] !== undefined) {
+    throw new Error(
+      `${where}: envelope declares both size_mm and polygon. They are two statements of one outline, and the ` +
+        "resolver will not choose between them: declare the polygon for a fixed outline, or the size for a rectangle.",
+    )
+  }
+  if (size === undefined && spec["polygon"] !== undefined) return undefined
   if (size === undefined) {
     throw new Error(
       `${where}: envelope is declared with no size_mm. An envelope block that constrains nothing ` +
@@ -183,6 +191,94 @@ export function declaredEnvelopeSize(
     return value
   }) as [number, number]
   return [width, height]
+}
+
+/**
+ * The closed outline polygon an intent DECLARES (`envelope.polygon`, `[x, y]` pairs with the first repeated at the
+ * end), or `undefined` when it declares none.
+ *
+ * A POLYGON CARRIES COORDINATES, AND THAT IS WHY IT IS ACCEPTED HERE ONLY FOR A FIXED OUTLINE. The size rule above
+ * refuses a rect because a rect's origin is a board coordinate nobody ruled on. A board whose outline IS ruled - the
+ * h7 Seed prototype's main board, cut to the box (`circuits/h7-seed-prototype/layout/outline.ts`) - has nothing
+ * else to declare, and its coordinates are the ruling. `requireDeclaredPolygon` then holds the board to it.
+ */
+export function declaredEnvelopePolygon(intent: unknown, where: string): readonly EdgePoint[] | undefined {
+  const root = asRecord(intent, where)
+  if (root["envelope"] === undefined) return undefined
+  const spec = asRecord(root["envelope"], `${where}: envelope`)
+  if (spec["polygon"] === undefined) return undefined
+  declaredEnvelopeSize(intent, where)
+  const points = asArray(spec["polygon"], `${where}: envelope.polygon`).map((pair, i) => {
+    const xy = asArray(pair, `${where}: envelope.polygon[${i}]`)
+    const [x, y] = xy
+    if (xy.length !== 2 || typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) {
+      throw new Error(`${where}: envelope.polygon[${i}] is ${JSON.stringify(pair)}, not an [x, y] pair of mm`)
+    }
+    return { x, y }
+  })
+  openRing(points, `${where}: envelope.polygon`)
+  return points
+}
+
+/** How far a declared polygon's vertex may sit from the board's before it is a different outline. */
+export const POLYGON_TOLERANCE_MM = 0.001
+
+/**
+ * Refuses a board whose Edge.Cuts polygon is not the one its intent declares, to `POLYGON_TOLERANCE_MM`; returns the
+ * declared polygon, or `undefined` when the intent declares none. The comparison is the polygon's, vertex by vertex,
+ * not its bounding box's: two outlines with one box differ in exactly the places a part or a keep-out might sit.
+ */
+export function requireDeclaredPolygon(intent: unknown, boardText: string, intentWhere: string, boardWhere: string): readonly EdgePoint[] | undefined {
+  const declared = declaredEnvelopePolygon(intent, intentWhere)
+  if (declared === undefined) return undefined
+  const polys = edgeCutsShapes(boardText, boardWhere).flatMap((s) => (s.kind === "poly" ? [s.points] : []))
+  if (polys.length !== 1) {
+    throw new Error(
+      `${intentWhere} declares envelope.polygon, and ${boardWhere} has ${polys.length === 0 ? "no Edge.Cuts polygon" : `${polys.length} Edge.Cuts polygons`}, ` +
+        "so there is no one board outline to hold it to. Write the declared polygon with `bun tools/pcb/board-outline.ts " +
+        "<board> --write-polygon <outline.json>`; the resolver never resolves against an outline it cannot match.",
+    )
+  }
+  const board = polys[0] ?? []
+  const ring = openRing(declared, `${intentWhere}: envelope.polygon`)
+  if (!sameRing(ring, board, POLYGON_TOLERANCE_MM)) {
+    throw new Error(
+      `${boardWhere}'s Edge.Cuts polygon (${board.length} vertices) does not match ${intentWhere}'s envelope.polygon ` +
+        `(${ring.length} vertices) to ${POLYGON_TOLERANCE_MM} mm. THE DECLARED OUTLINE IS THE RULING, so the board is ` +
+        "wrong and not the intent: every zone resolves against this outline, and resolving against a different one " +
+        "would move the criteria silently. Rewrite the board's outline from the layout data; do not edit the intent to match.",
+    )
+  }
+  return declared
+}
+
+/** What the resolver says about an outline that is not a rectangle: its rects are fractions of the bounding box. */
+export interface OutlineShape {
+  readonly kind: "polygon"
+  readonly vertices: number
+  readonly note: string
+}
+
+/**
+ * `undefined` for a board whose Edge.Cuts is a rectangle (pt2399-core's, unchanged); for a board whose outline is a
+ * polygon that is not its own bounding box, what the resolver must say out loud: the zone fractions resolve against
+ * the BOUNDING BOX, so a zone can reach into a notch or a corner allowance the polygon cuts away.
+ */
+export function outlineShape(boardText: string, where: string): OutlineShape | undefined {
+  const polys = edgeCutsShapes(boardText, where).flatMap((s) => (s.kind === "poly" ? [s.points] : []))
+  const poly = polys[0]
+  if (polys.length !== 1 || poly === undefined) return undefined
+  const b = outlineBounds(boardText, where)
+  const corners = [{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y0 }, { x: b.x1, y: b.y1 }, { x: b.x0, y: b.y1 }]
+  if (sameRing(poly, corners, POLYGON_TOLERANCE_MM)) return undefined
+  return {
+    kind: "polygon",
+    vertices: poly.length,
+    note:
+      `the board outline is a ${poly.length}-vertex polygon, and every zone was resolved against its bounding box ` +
+      `[${b.x0}, ${b.y0}, ${b.x1}, ${b.y1}], not the polygon: a zone can reach into a corner allowance or a notch the ` +
+      "outline cuts away, and the engine's own legality check against the board edge is what catches a part placed there.",
+  }
 }
 
 /** How far a board's outline may differ from the declared size before it is a different board. */
