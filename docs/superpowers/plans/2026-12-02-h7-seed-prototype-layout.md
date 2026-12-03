@@ -79,6 +79,18 @@ Each ruling is labelled "Controller ruling (the owner may override)" and is reco
 7. **The box is the design's.** Plan sizes, depths and boss positions come from O-17 and R-62 (on F-5). Only the 2.25 mm wall thickness comes from the Hammond 1590BBS model.
 8. **The routed board's fab rules are the merged PCBWay standard.** Its surface-mount rows (solder-mask web, pad-to-pad) come from PCBWay's published capabilities, fetched and cited. These are bare boards with no assembly.
 
+## Amendment: the owner places the Seed by hand
+
+The owner, 2026-12-02, after the USB-C access drawings and the 3D model: *"Here's what we should do: if and when there is a suitable schematic for the pedal, start a pcb layout placing ONLY the fixed components that have a physical interface with the enclosure. Then I will place the daisy seed by hand."* Before that, on the module: *"our module's socket can be moved, right. We haven't done a pcb layout for it yet, so the socket placement is based on nothing but what seemed easiest to you when you first started the design."*
+
+The approved plan-1 pages are the schematic. This amendment overrides the tasks below where they disagree:
+
+- **Anchors are the enclosure-interface parts only:** the jacks, pots and buttons, LEDs, relays, the rear-wall USB-C and MIDI jacks, the footswitch boards and their holes. **J1 and J2 (the Seed sockets) are not anchors.** Task 3's data keeps the Seed's geometry and `SEED_SEATED`, but J1/J2's pose is no longer layout B's.
+- **Ruling 4 is withdrawn** (controller ruling, the owner may override). With the owner placing the Seed, no 55 × 55 module outline is reserved. The module-outline volume is removed.
+- **Task 6 ends in a hand-off.** It writes the outlines and locks the anchors, and leaves every other part unplaced. The owner then places J1 and J2 by hand in KiCad.
+- **Task 6b (new): read back the owner's placement.** J1's and J2's poses are read from the board the owner returns, checked to form a valid pair (rows 15.24 apart, pin 1 to pin 1 as the contract numbers them, under CR-SEED-SEED-HANDEDNESS), and committed as owner anchors. The Seed-dependent volumes (USB-C plug, debug cable, the Seed's own body and bottom parts) are then computed from that pose, not from layout B. The volume and height checks of Task 9 use them.
+- **Tasks 7 onward run after Task 6b.** The placer places only the parts that are neither anchors nor owner-placed.
+
 ---
 
 ### Task 1: Bring the tooling onto this branch
