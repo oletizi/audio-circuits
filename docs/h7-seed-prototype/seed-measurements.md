@@ -21,7 +21,7 @@ sent back to the owner in `measure-seed-readings.png` to confirm. Until the owne
 | A, width | 18.01 | 4 | jaws across the two long edges | read |
 | B, pin 1 to the USB-end edge | 1.43 | 6 | jaw on the USB-end edge, other jaw on the end pin's centre | read; consistent with 18.01 wide and the 15.24 row pitch ((18.01 - 15.24) / 2 = 1.385 to a pin centre) |
 | B, pin 1 to the long edge | 1.43 | 5 | across the corner pin from the long edge | read |
-| C, USB socket | micro-USB (visible); 0.98 past the board edge | 3 | jaws on the socket face and the board edge | read |
+| C, USB socket | 0.98 past the board edge. *Misread as micro-USB at first; the owner, 2026-12-02: "its a usb-c jack", and the model's socket (8.65 x 3.31) is USB-C size* | 3 | jaws on the socket face and the board edge | read; type corrected by the owner |
 | D, debug connector | a 2 x 5 pin header on the chip side, between the BOOT and RESET buttons, at the USB end (visible in photos 1, 3, 6) | 1, 3, 6 | | read |
 | D, position | 15.27 | 1 | jaws from the USB-end edge to about the far side of the header | **unsure** which edge each jaw sits on |
 | D, height | 3.56 | 2 | the Seed seen edge-on, jaws across the board and the header | **unsure** whether this is the header's height above the board or includes the board |
@@ -63,7 +63,7 @@ the chips are on +z.
 | --- | --- | --- |
 | A, board | 18.00 x 51.15 x 1.115 thick | width 18.01 yes; length 51.51 in photo 7 is 0.36 longer (the jaw is probably not on the board edge) |
 | B, pin 1 | first pin centre 1.429 from the USB-end edge; row centres at x 1.409 and 16.649 (1.41 from each long edge, 15.24 apart) | 1.43 and 1.43, yes |
-| C, USB | micro-USB on the chip side, x 4.675..13.325 (8.65 wide, centred on the board), y -1.301..4.593 (**1.30 past the board edge**), z 0.59..3.90 | photo 3 reads 0.98 past the edge; the layout takes the model's 1.30, the larger |
+| C, USB | **USB-C** (the owner: *"its a usb-c jack"*; the readings drawing sent to the owner said micro-USB, the controller's misreading) on the chip side, x 4.675..13.325 (8.65 wide, centred on the board), y -1.301..4.593 (**1.30 past the board edge**), z 0.59..3.90 | photo 3 reads 0.98 past the edge; the layout takes the model's 1.30, the larger |
 | D, debug connector | a 2 x 5 header on the chip side between the BOOT and RESET buttons: x 7.31..10.76, y 8.60..14.75, top at z 3.134 (2.02 above the board's top face) | 15.27 in photo 1 is close to its far side (14.75); 3.56 in photo 2 is not this figure, so the model's binds |
 | E, bottom side | yes: parts down to 1.97 below the board (the largest 6.23 x 5.00 at x 4.08..10.32, y 11.58..16.58) | not in the photos |
 | F, pin insulator | 2.54 (z -2.541..0), so the bottom-side parts (1.97) sit inside it; pins 8.04 below the board's bottom face | not in the photos |
