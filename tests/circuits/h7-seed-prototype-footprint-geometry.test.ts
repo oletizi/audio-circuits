@@ -8,9 +8,7 @@ import path from "node:path"
 import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 
-afterAll(() => {
-  cleanUpTempScratch()
-})
+afterAll(cleanUpTempScratch)
 
 const FAB_LINE = '(fp_line (start -1 -1) (end 1 1) (stroke (width 0.1) (type solid)) (layer "F.Fab"))'
 const PAD = '(pad "1" thru_hole circle (at 0 0) (size 1.6 1.6) (drill 0.8) (layers "*.Cu" "*.Mask"))'
