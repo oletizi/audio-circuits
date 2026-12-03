@@ -4796,11 +4796,8 @@ and then:
 > physical interface with the enclosure. Then I will place the daisy seed by
 > hand."*
 
-Said after the USB-C access drawing (`docs/h7-seed-prototype/usb-c-access.png`)
-and the Seed rotation study showed that, at layout B's socket rows, a USB-C plug
-cannot reach the Seed. What it binds and how it was carried out are in
-`docs/superpowers/plans/2026-12-02-h7-seed-prototype-layout.md` ("Amendment: the
-owner places the Seed by hand") and `docs/h7-seed-prototype/decisions.md` ("The
-owner places the Seed by hand"): the Seed sockets J1/J2 are not anchors, every
-Seed-dependent position takes his pose, and nothing stands layout B's pose in for
-his until plan 2 Task 6b reads it back from the board he returns.
+Said after the USB-C access drawing (`docs/h7-seed-prototype/usb-c-access.png`),
+which showed the 35 mm straight USB-C plug volume, at layout B's socket rows,
+intersecting the jack J6 and the left wall. What it binds and how it was carried
+out are in `docs/h7-seed-prototype/decisions.md` ("The owner places the Seed by
+hand").

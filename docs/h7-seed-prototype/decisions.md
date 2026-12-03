@@ -1916,8 +1916,16 @@ the "module outline" volume.** Ruling 4 reserved our own module's 55 x 55 outlin
 B's socket position, so that a module plugged into the Seed's sockets would fit.
 
 - **Why:** the owner places the Seed's sockets by hand, so there is no position to reserve the outline at; the
-  socket position was itself "based on nothing but what seemed easiest" (his words above), and he called the volume
-  "enormous" when shown it. The reservation was the controller's (ruling 4), never his.
+  socket position was itself "based on nothing but what seemed easiest" (his words above). The owner, 2026-12-02,
+  verbatim, after viewing the 3D model:
+
+  > *"The daisy seed can be flashed via the debug port. But, looking at the 3d model, there is \*plenty\* of room to
+  > place the daisy. And, the module volume you've blocked out is enormous. I have a hard time believing we'll
+  > actually need all that volume, especially considering how compact the daisy seed is. I'm also very confused
+  > about why the daisy seed can't be placed closer to the center of the board and our module use the same header
+  > footprint."*
+
+  The reservation was the controller's (ruling 4), never his.
 - **What replaces it under the Seed:** the Seed's own volumes, "Seed body" and "Seed underside", placed from his
   pose (CR-SEED-PLUG-VOLUMES as amended). They keep our parts out from under the Seed, which the module outline also
   did, without reserving room for a module that is not designed.
@@ -1961,16 +1969,20 @@ the hung board the switch is turned 90°, its pads across the board"): SW7 at (2
 rotation 90 (`HUNG_BOARD_ANCHORS` in `layout/footswitch.ts`). Its pads' copper is 2.4 or more inside the 24 x 15
 outline and clear of the standoff keep-outs.
 
-**The hung boards' 1 x 2 headers (J13, J15) are NOT anchored, and their place is open.** Nothing rules where the
-header sits on the prototype's hung board (MC:397's "7.75 along and 6.0 across" is the full design's, beside a
-spacer the prototype replaced with standoffs 8.5 either side of the axis), and the header does not fit on either
-face as specified: it is 8.38 above the board it sits on (`PART_HEIGHTS`, TSW lead style -07, before the lead's
-mating housing), against 6.5 between the hung board and the main board in build B (6.0 standoff plus the 0.5 shim),
-and 7.6 from the hung board's underside down to the back plate's lip top (6.6 after the 1 mm tolerance: underside
-20.40 below the panel by CR-SEED-HUNG-STANDOFF, lip top 28.0 by MC:153). Each header is
-parked off its board, unlocked. **What would settle it:** a ruling on the connection (a lower header, a right-angle
-one, or wires soldered to pads) and then its position; that changes the model's footprint for J13/J15, which is
-plan-1 data, so it is not made here.
+**The hung boards' 1 x 2 headers (J13, J15) are NOT anchored, and their place is an open item for the
+controller to rule on.** Nothing rules where the header sits on the prototype's hung board (MC:397's "7.75 along
+and 6.0 across" is the full design's, beside a spacer the prototype replaced with standoffs 8.5 either side of the
+axis). What the data does and does not show about where it can go:
+- **Top face: it does not fit.** Its post top is 8.38 above the board it sits on (`PART_HEIGHTS`, heights.ts:70-72,
+  TSW lead style -07), against 6.5 between the hung board and the main board in build B (6.0 standoff plus the 0.5
+  shim, footswitch.ts:86).
+- **Underside: not established either way.** The back plate's lip band is 4 wide (box.ts:45, MC:139, an
+  assumption), so with the inside plan 87.16 deep it covers only the front 2.34 of a hung board spanning y
+  70.5..85.5 (outline.ts:76-78). Everywhere else the underside faces the back plate's inner face: the hung board's
+  underside is 20.40 below the panel (CR-SEED-HUNG-STANDOFF) and the back plate 31.0 (MC:138), so 10.6, or 9.6
+  after the 1 mm tolerance. Less the header's 8.38 that leaves 1.22 for the two-wire lead's mating housing, whose
+  height is not in the data.
+Each header is parked off its board, unlocked, until the controller rules on it.
 
 ### The coordinate map
 
