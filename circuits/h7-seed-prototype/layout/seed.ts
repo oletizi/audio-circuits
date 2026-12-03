@@ -10,11 +10,11 @@
  * WHICH ROW IS PIN 1 IN THE MODEL FRAME. SM:89-91: with the chip side up and the USB end on the left, "1" is printed
  * at the bottom-left pin and "40" at the top-left. Seen from +z (chip side up) with +y pointing right, a right-handed
  * frame has +x pointing down the page, so the lower row is the row at the larger x: pin 1 is at (16.649, 1.429).
- * SM:70 names the button at x 2.62..5.82 BOOT, and photo 6 prints BOOT beside the pin-1 row, which would put pin 1 at
- * x 1.409 instead; SOL lists no part names, so that naming cannot be checked here. The disagreement moves only the
- * Seed's own asymmetric parts across its width (the bottom-side part, the debug header's pin solids); it does not
- * move a contract pin in the box frame or change which wall the USB-C faces, because both are derived from the
- * physical view below, not from the model frame. Recorded under CR-SEED-SEED-HANDEDNESS in decisions.md.
+ * The STEP itself agrees (Task 3 review, read with STEPCAFControl): its pin-1 strip, the square-pad
+ * `1X20_NO_SILK_SQR`, sits at x 15.379..17.919 (row x 16.649) and the plain `1X20_NO_SILK` at x 0.139..2.679; its
+ * PWR LED `DIODE_0603:DPWR` is at x 2.996..3.796, the low-x side, where photo 6 prints PWR (the pin-40 side). So
+ * the frame is not mirrored. What was reversed is SM:70's first button naming: BOOT is the x 12.27..15.47 button,
+ * beside the pin-1 row as photo 6 prints it, and RESET the x 2.62..5.82 one (SM:70 now says so).
  *
  * HANDEDNESS (CR-SEED-SEED-HANDEDNESS in decisions.md). Take the chip-side view (USB end left, pin 1 bottom-left,
  * pins 1-20 left to right along the lower row, 21-40 right to left along the upper). Turn the Seed over so its
@@ -62,13 +62,13 @@ export const SEED = {
   usbC: { xMin: 4.675, xMax: 13.325, yMin: -1.301, yMax: 4.593, zMin: 0.59, zMax: 3.904, source: "SM:66 (USB-C on the chip side, 1.30 past the USB-end edge); SOL:116 for z 3.904" } satisfies Box3,
   debugHeader: {
     body: { xMin: 7.31, xMax: 10.755, yMin: 8.601, yMax: 14.751, zMin: 1.634, zMax: 3.134, source: "SM:67; SOL:467 (2 x 5 header body)" } satisfies Box3,
-    pins: { xMin: 6.285, xMax: 8.6, yMin: 8.936, yMax: 14.416, zMin: 1.134, zMax: 6.934, source: "SOL:216-220 (five solids 5.80 tall at 1.27 pitch, the Seed's tallest point, SOL:1 'whole' z max 6.934). SM:67 gives the body's top, 3.134, and not these" } satisfies Box3,
+    pins: { xMin: 6.285, xMax: 11.785, yMin: 8.936, yMax: 14.416, zMin: 1.134, zMax: 6.934, source: "SOL:216-220 and SOL:299-303 (two rows of five pin solids, x 6.285..8.600 and 9.470..11.785, 5.80 tall at 1.27 pitch, to z 6.934, the Seed's tallest point, SOL:1 'whole'); SM:67 (corrected in fix round 1 to carry the pin top as well as the body top 3.134)" } satisfies Box3,
   },
   bottomSide: {
     envelope: { zMin: -1.969, zMax: 0, source: "SM:68 (parts down to 1.97 below the board); SOL:4" },
     largest: { xMin: 4.081, xMax: 10.316, yMin: 11.583, yMax: 16.583, zMin: -1.969, zMax: 0.155, source: "SM:68; SOL:4" } satisfies Box3,
   },
-  buttons: { source: "SM:70: BOOT and RESET x 2.62..5.82 and 12.27..15.47, y 9.69..13.89, caps to z 3.82 (SOL:6-7 by solid, unnamed)" },
+  buttons: { source: "SM:70 as corrected: RESET x 2.62..5.82, BOOT x 12.27..15.47 (beside the pin-1 row, photo 6), y 9.69..13.89, caps to z 3.82 (SOL:6-7)" },
   tallestZ: { value: 6.934, source: "SOL:1, the whole model's z max" },
 } as const
 

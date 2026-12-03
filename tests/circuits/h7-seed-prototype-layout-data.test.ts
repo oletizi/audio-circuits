@@ -21,7 +21,8 @@ import { readFootprintGeometry, type FootprintGeometry } from "../../circuits/h7
 import {
   SEED, SEED_PLACEMENT, SEED_SEATED, seatedDepthBelowUnderside, seedPinPosition, seedToBox,
 } from "../../circuits/h7-seed-prototype/layout/seed.ts"
-import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE, WALL_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE, REAR_EDGE_CLEARANCE, WALL_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+import { RULE_MINIMUMS } from "../../tools/pcb/fab-standard.ts"
 
 const TOL = 0.01
 const near = (a: number, b: number, tol = TOL): boolean => Math.abs(a - b) <= tol + 1e-9
@@ -265,6 +266,14 @@ describe("the Seed in its sockets", () => {
     expect(mouth.x).toBeLessThan(far.x)
     expect(mouth.x).toBeLessThan(BOX.insideX.value / 2)
   })
+  test("the debug header's pin box spans both pin rows and contains the header body in plan", () => {
+    const { pins, body } = SEED.debugHeader
+    expect(pins.xMin).toBeLessThanOrEqual(body.xMin)
+    expect(pins.xMax).toBeGreaterThanOrEqual(body.xMax)
+    expect(pins.zMax).toBe(SEED.tallestZ.value)
+    // two rows of 1.27-pitch pins, symmetric about the body's centre line (SOL:216-220, 299-303)
+    expect(pins.xMin + pins.xMax).toBeCloseTo(body.xMin + body.xMax, 1)
+  })
   test("SEED_SEATED puts the Seed's PCB bottom 8.52 below the underside", () => {
     const inputs = { socketHeight: SEED_SEATED.socket.height, bore: SEED_SEATED.socket.bore, insulator: SEED.insulator, pinLength: SEED.pinLength }
     expect(inputs).toEqual({ socketHeight: 4.19, bore: 3.71, insulator: 2.54, pinLength: 8.04 })
@@ -305,12 +314,14 @@ function samples(poly: Poly): Point[] {
   return out
 }
 const c = WALL_CLEARANCE.value
+const rc = REAR_EDGE_CLEARANCE.value
 const X = BOX.insideX.value
 const Y = BOX.insideY.value
 
 describe("outlines", () => {
   test("outlines are closed, simple, and inside the box less the walls and corner allowances", () => {
     expect(c).toBe(1.5)
+    expect(rc).toBe(1)
     for (const [name, poly] of [["main", MAIN_OUTLINE], ["fsw1", FSW1_OUTLINE], ["fsw2", FSW2_OUTLINE]] as const) {
       const first = poly[0]
       const last = poly[poly.length - 1]
@@ -323,7 +334,7 @@ describe("outlines", () => {
         expect({ name, i, j, cross: segmentsCross(a, b, p, q) }).toEqual({ name, i, j, cross: false })
       }
       for (const p of samples(poly)) {
-        const ok = p.x >= c - 1e-9 && p.x <= X - c + 1e-9 && p.y >= c - 1e-9 && p.y <= Y - c + 1e-9 &&
+        const ok = p.x >= c - 1e-9 && p.x <= X - c + 1e-9 && p.y >= rc - 1e-9 && p.y <= Y - c + 1e-9 &&
           cornerAllowances().every((k) => !(p.x > k.xMin + 1e-9 && p.x < k.xMax - 1e-9 && p.y > k.yMin + 1e-9 && p.y < k.yMax - 1e-9))
         if (!ok) throw new Error(`${name} outline point (${p.x}, ${p.y}) is in a wall clearance or a corner allowance`)
       }
@@ -331,7 +342,7 @@ describe("outlines", () => {
     }
     const xs = MAIN_OUTLINE.map((p) => p.x)
     const ys = MAIN_OUTLINE.map((p) => p.y)
-    expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([c, X - c, c, Y - c])
+    expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([c, X - c, rc, Y - c])
   })
   test("each hung board is MC §5's 24 x 15 rectangle at layout B's position", () => {
     const bounds = (p: Poly): number[] => [Math.min(...p.map((q) => q.x)), Math.max(...p.map((q) => q.x)), Math.min(...p.map((q) => q.y)), Math.max(...p.map((q) => q.y))]
@@ -339,6 +350,19 @@ describe("outlines", () => {
     expect(bounds(FSW2_OUTLINE)).toEqual([75.16, 99.16, 70.5, 85.5])
     expect(inside(FSW1_OUTLINE, anchor("FSW1_AXIS"))).toBe(true)
     expect(inside(FSW2_OUTLINE, anchor("FSW2_AXIS"))).toBe(true)
+  })
+  test("the relays' copper clears the rear outline edge by the fab standard's project value", () => {
+    const edge = RULE_MINIMUMS.min_copper_edge_clearance
+    if (edge === undefined) throw new Error("tools/pcb/fab-standard.ts RULE_MINIMUMS has no min_copper_edge_clearance")
+    expect(edge).toBe(0.5) // docs/standards/pcbway-fab-rules.md:37, project value
+    const rearY = Math.min(...MAIN_OUTLINE.map((p) => p.y))
+    let nearest = Infinity
+    for (const ref of ["K1", "K2"]) for (const pad of geometryOf(ref).pads) {
+      const centre = placeLocal(anchor(ref), pad)
+      nearest = Math.min(nearest, centre.y - Math.max(pad.width, pad.height) / 2 - rearY)
+    }
+    expect(nearest).toBeGreaterThanOrEqual(edge)
+    expect(nearest).toBeCloseTo(0.62, 6)
   })
   test("every anchored part's pads lie on the main board", () => {
     for (const a of partAnchors()) for (const pad of geometryOf(a.ref).pads) {

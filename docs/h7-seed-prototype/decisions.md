@@ -1522,28 +1522,57 @@ is not changed here.
 - **If the owner overrides** (USB end to the right): J1 and J2 swap ends (J1 rotation 90 at x 80.31, J2
   rotation 270 at x 32.05), and `SEED_PLACEMENT` turns 180 degrees about the vertical.
 
-**A model-frame note, which does not move a pin.** `layout/seed.ts` keeps the Seed's geometry in the Rev7
-STEP model's frame. Reading that frame as right-handed puts pin 1 in the row at model x 16.649;
-`seed-measurements.md` line 70 names the button at x 2.62..5.82 BOOT, and photo 6 prints BOOT beside the
-pin-1 row, which would put pin 1 at x 1.409 instead. The solids listing names no part, so this is not
-settled here. It moves only the Seed's asymmetric parts across its 18 mm width (the 6.23 x 5.00
-bottom-side part, the debug header's pin solids) by up to about 1.8 mm, not any contract pin and not the
-wall the USB-C faces, both of which come from the physical view in steps 1-4.
+**The model frame is settled, and it does not move a pin.** `layout/seed.ts` keeps the Seed's geometry in
+the Rev7 STEP model's frame, with pin 1 in the row at model x 16.649. The first version of this ruling
+left that open, because `seed-measurements.md` line 70 named the x 2.62..5.82 button BOOT, and photo 6
+prints BOOT beside the pin-1 row, which would have put pin 1 at x 1.409. The Task 3 review settled it from
+the STEP's own part names, read with STEPCAFControl:
+- the square-pad pin-1 strip `1X20_NO_SILK_SQR` sits at model x 15.379..17.919, so its row is x 16.649,
+  and the plain `1X20_NO_SILK` at x 0.139..2.679;
+- the PWR LED `DIODE_0603:DPWR` is at x 2.996..3.796, the low-x side, and photo 6 prints PWR beside pin 40.
+
+So the frame is not mirrored. What was reversed was line 70's button naming: BOOT is the x 12.27..15.47
+button and RESET the x 2.62..5.82 one. `seed-measurements.md` line 70 is corrected and says so (plan 2
+Task 3 fix round 1).
 
 ### CR-SEED-WALL-CLEARANCE
 
-Controller ruling (the owner may override). **The main board's edge keeps 1.5 from every wall: 0.5 plus
-the 1 mm tolerance** (`mechanical-and-controls.md` line 285). The corner allowances, 9.58 square
-(`mechanical-and-controls.md` line 142, `layout-B.svg` lines 119-122), are cut out as they stand, with no
-clearance added: each is already the provisional room for a boss whose diameter is not dimensioned (boss
-centre 4.58 from both walls, plus 5.0). The main outline is x 1.5..111.16, y 1.5..85.66, less the four
-corner squares. The hung boards are MC §5's 24 x 15 rectangles at layout B's positions (line 277).
+Controller ruling (the owner may override). **The main board's edge keeps 1.5 from the left, right and
+front walls: 0.5 plus the 1 mm tolerance** (`mechanical-and-controls.md` line 285). The rear edge keeps
+1.0 (CR-SEED-REAR-EDGE). The corner allowances, 9.58 square (`mechanical-and-controls.md` line 142,
+`layout-B.svg` lines 119-122), are cut out as they stand, with no clearance added: each is already the
+provisional room for a boss whose diameter is not dimensioned (boss centre 4.58 from both walls, plus
+5.0). The main outline is x 1.5..111.16, y 1.0..85.66, less the four corner squares. The hung boards are
+MC §5's 24 x 15 rectangles at layout B's positions (line 277).
 
-- **Cost:** layout B puts the relays 1.5 from the rear wall (line 275), on the board's edge line. With the
-  relay bodies centred in their allotment, relay pads 5-8 sit 0.97 from the rear edge, so their 1.7
-  copper reaches within 0.12 of it. Whether that meets the fab floor's copper-to-edge rule is Task 6's and
-  Task 9's to check; this ruling does not move an anchor to make it.
 - **If the owner overrides:** the outline polygon in `layout/outline.ts` changes; no anchor moves.
+
+### CR-SEED-REAR-EDGE
+
+Controller ruling (the owner may override). **At the rear edge only, the wall clearance is the 1 mm
+tolerance alone, not 0.5 + 1. The board's rear edge is at y 1.0.**
+
+- **Why.** Layout B puts the bypass relays K1 and K2 in y 1.5..8.5 (`mechanical-and-controls.md` line
+  275). They are the owner's anchors and do not move. The board's copper-to-edge must meet the merged fab
+  standard's project value, 0.5 (`docs/standards/pcbway-fab-rules.md` line 37; `RULE_MINIMUMS
+  .min_copper_edge_clearance` in `tools/pcb/fab-standard.ts`).
+- **The figures.** With the anchors as placed, relay pads 5-8 centre at y 2.47 and their 1.7 copper
+  reaches y 1.62. At 1.5 from the wall that is 0.12 from the edge, under 0.5. At 1.0 it is 0.62, which
+  meets 0.5 with 0.12 to spare.
+- **Why measuring from the panel-level plan is conservative.** The box's inside plan is quoted at the top
+  panel, 112.66 x 87.16, and "the walls draft outward: 113.83 x 89.50 at the rim"
+  (`mechanical-and-controls.md` line 141). The walls are 2.25 thick at every depth, because both faces
+  carry the same draft (`seed-measurements.md` lines 41-44). So at the board, 10.7 to 12.3 below the
+  panel, the inside wall is no nearer the board than at the panel. A clearance measured from the
+  panel-level plan is therefore at least that clearance at the board's own depth. The sources state the
+  draft only as the two end figures, so the exact gain at the board's depth is not stated; the direction
+  is.
+- **Cost:** the board's rear edge sits 0.5 nearer the rear wall than its other edges: 1.0, against the
+  1 mm position tolerance with no extra allowance.
+- **Held by:** the test `the relays' copper clears the rear outline edge by the fab standard's project
+  value` in `tests/circuits/h7-seed-prototype-layout-data.test.ts`.
+- **If the owner overrides:** the rear edge returns to 1.5, and K1 and K2 then miss the fab standard's
+  copper-to-edge value unless layout B's relay position changes.
 
 ### CR-SEED-LAYOUT-ANCHORS
 

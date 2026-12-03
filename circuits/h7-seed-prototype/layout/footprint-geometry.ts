@@ -92,10 +92,14 @@ export function readFootprintGeometry(file: string): FootprintGeometry {
   const pads: FootprintPad[] = children(root, "pad")
     .filter((p) => p.atoms[1] !== "np_thru_hole")
     .map((p) => {
+      const number = p.atoms[0]
+      if (number === undefined) {
+        throw new Error(`${file}: a plated pad has no number. Pads are matched to the model's pins by number, so an unnumbered pad is not given one here; fix the footprint`)
+      }
       const at = child(p, "at")
       const size = child(p, "size")
       return {
-        number: p.atoms[0] ?? "",
+        number,
         x: num(at, 0, "(pad at)", file),
         y: num(at, 1, "(pad at)", file),
         width: num(size, 0, "(pad size)", file),
@@ -129,9 +133,12 @@ export function readFootprintGeometry(file: string): FootprintGeometry {
     } else if (n.name === "fp_arc") {
       pts.push(...arcExtremes(point(n, "start", file), point(n, "mid", file), point(n, "end", file)))
     } else if (n.name === "fp_poly") {
-      for (const xy of children(child(n, "pts") ?? { name: "", atoms: [], nodes: [] }, "xy")) {
-        pts.push({ x: num(xy, 0, "(fp_poly xy)", file), y: num(xy, 1, "(fp_poly xy)", file) })
+      const ring = child(n, "pts")
+      const xys = ring === undefined ? [] : children(ring, "xy")
+      if (xys.length === 0) {
+        throw new Error(`${file}: an F.Fab fp_poly has no (pts (xy ...)) points. It is not read as an empty shape, because the body's bounds would then be smaller than the part; fix the footprint`)
       }
+      for (const xy of xys) pts.push({ x: num(xy, 0, "(fp_poly xy)", file), y: num(xy, 1, "(fp_poly xy)", file) })
     } else if (n.name === "point") {
       // KiCad 10's anchor point: a marker (LED_D5.0mm puts one on its body centre), not part of the body's outline.
     } else if (n.name !== "fp_text" && n.name !== "property") {
