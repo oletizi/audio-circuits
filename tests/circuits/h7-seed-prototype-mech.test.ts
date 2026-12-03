@@ -21,7 +21,7 @@ import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/f
 import { SEED, SEED_SEATED, seedPinPosition, seedToBox } from "../../circuits/h7-seed-prototype/layout/seed.ts"
 import { MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { FETCHED_DOCUMENTS, citedDocuments } from "../../circuits/h7-seed-prototype/layout/sources.ts"
-import { LEAD_TRIM, OPEN_HEIGHTS, PART_HEIGHTS } from "../../circuits/h7-seed-prototype/layout/heights.ts"
+import { LEAD_TRIM, OPEN_HEIGHTS, PART_HEIGHTS, heightOf } from "../../circuits/h7-seed-prototype/layout/heights.ts"
 import { BOARD_KEEPOUTS, VOLUMES, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { REAR_WALL_ANCHORS, REAR_WALL_BODIES } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
 import {
@@ -76,12 +76,19 @@ describe("part heights (heights.ts)", () => {
       expect({ fp, above: h.above > 0, below: h.below >= 0 && h.below <= LEAD_TRIM.general.value }).toEqual({ fp, above: true, below: true })
     }
   })
-  // Reported as todo, never as pass: run with --todo and each fails with what is missing.
-  for (const [fp, why] of Object.entries(OPEN_HEIGHTS)) {
-    test.todo(`OPEN ITEM: ${fp} has no height from a fetched data sheet`, () => {
-      throw new Error(`${fp}: ${why}. Fetch the data sheet and move the footprint into PART_HEIGHTS`)
-    })
-  }
+  test("heightOf refuses each open footprint by name, with what would settle it, and refuses an unknown one", () => {
+    expect(Object.keys(OPEN_HEIGHTS).sort()).toEqual([
+      "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+    ])
+    for (const fp of Object.keys(OPEN_HEIGHTS)) {
+      expect(() => heightOf(fp)).toThrow(`OPEN ITEM: ${fp}`)
+      expect(() => heightOf(fp)).toThrow("move it into PART_HEIGHTS")
+    }
+    expect(() => heightOf("Nowhere:Nothing")).toThrow("no height recorded")
+    for (const fp of THT_FOOTPRINTS.filter((f) => OPEN_HEIGHTS[f] === undefined)) expect(heightOf(fp)).toBe(PART_HEIGHTS[fp])
+  })
 
   test("the Seed sockets' tails keep EC-LEAD-TRIM's 0.6, and the B3F-1000 is 4.3 +/-0.2 tall", () => {
     expect(PART_HEIGHTS["Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"]?.below).toBe(0.6)

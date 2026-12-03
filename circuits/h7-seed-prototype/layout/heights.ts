@@ -146,14 +146,35 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
 }
 
 /**
- * Footprints whose height is OPEN: a fitted part on them has no fetched document giving its height. Each is
- * reported (plan 2 Task 4 report) and the test lists it by name; none is given a figure.
+ * Footprints whose height is OPEN: a fitted part on them has no fetched document giving its height. Each says which
+ * document could not be fetched and what would settle it; none is given a figure. `heightOf` refuses them.
  */
 export const OPEN_HEIGHTS: Readonly<Record<string, string>> = {
   "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm":
-    "ECA-1VM100: Panasonic's M-A data sheet (industrial.panasonic.com ABA0000C1218) timed out on every fetch; UPJ1V220MDD: Nichicon CAT.8100M covers only φ8 and larger, so its 5 x 11 row was not in the fetched catalogue",
+    "not fetched: ECA-1VM100's Panasonic M-A data sheet (industrial.panasonic.com ABA0000C1218, timed out on every fetch), and UPJ1V220MDD's 5 x 11 row (Nichicon CAT.8100M covers only φ8 and larger). Settled by fetching both and reading each part's L and its tolerance",
   "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm":
-    "KEMET C320C111F3G5TA and C326C161FAG5TA: no KEMET document for their sizes was fetched (content.kemet.com served an expired certificate; only C315C151J1G5TA's sheet, a sibling, was read); TDK FG16C0G1H473JNT00's catalogue gives the body 6.0 max. but no seating height for its straight leads. Read so far: Vishay K series size 15 L2, 4.0 + 1.6 = 5.6 (document 45171 p. 2)",
+    "not fetched: KEMET's sheets for C320C111F3G5TA and C326C161FAG5TA (content.kemet.com served an expired certificate; only the sibling C315C151J1G5TA's sheet was read), and TDK FG16C0G1H473JNT00's seating height, which its catalogue does not give (body 6.0 max.). Read so far: Vishay K series size 15 L2, 4.0 + 1.6 = 5.6 (document 45171 p. 2). Settled by fetching the two KEMET sheets and a TDK delivery specification that states the seating height",
   "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal":
-    "ZOR-25-R-52-0R (R1-R4): YAGEO's ZOR data sheet did not load from Mouser or LCSC. Read so far: MFR-25 Ø2.4 +/-0.2 (YAGEO MFR V.3 p. 3), VR25 Ø2.5 max. (Vishay 28907 p. 8)",
+    "not fetched: YAGEO's ZOR data sheet for ZOR-25-R-52-0R (R1-R4), which did not load from Mouser or LCSC. Read so far: MFR-25 Ø2.4 +/-0.2 (YAGEO MFR V.3 p. 3), VR25 Ø2.5 max. (Vishay 28907 p. 8). Settled by fetching the ZOR sheet and reading the ZOR-25 body diameter",
+}
+
+/**
+ * The height of a footprint, or a refusal. An open footprint throws with its `OPEN_HEIGHTS` reason; a footprint with
+ * no entry at all throws too. The throw IS the open state: nothing returns a figure for a part nobody has read.
+ *
+ * Task 9's `heightsFit` MUST call this for every fitted footprint on each board (iterating the board, not
+ * `Object.keys(PART_HEIGHTS)`), and must fail by name on the throw, never skip it. `PART_HEIGHTS[fp]` indexed
+ * directly types as always present (no `noUncheckedIndexedAccess`), so a lookup that tolerates `undefined` would pass
+ * silently over the open footprints.
+ */
+export function heightOf(footprint: string): PartHeight {
+  const open = OPEN_HEIGHTS[footprint]
+  if (open !== undefined) {
+    throw new Error(`OPEN ITEM: ${footprint}: ${open}. Fetch the data sheet and move it into PART_HEIGHTS (circuits/h7-seed-prototype/layout/heights.ts); it is not defaulted, because a guessed height makes a height check pass on nothing`)
+  }
+  const h = PART_HEIGHTS[footprint]
+  if (h === undefined) {
+    throw new Error(`${footprint}: no height recorded in PART_HEIGHTS or OPEN_HEIGHTS (circuits/h7-seed-prototype/layout/heights.ts). Read its data sheet and add it; a footprint the board carries is never assumed to fit`)
+  }
+  return h
 }
