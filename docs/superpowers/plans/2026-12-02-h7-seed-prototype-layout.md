@@ -274,9 +274,9 @@ Every figure comes from a fetched document, cited with its document number, revi
   - decoupling within the engine's distance of each IC;
   - the Seed and module outline kept clear on the underside.
 
-  Every zone, rule and severity carries a one-line reason. **The 2 mm finger spacing binds** (G314 as renumbered: *"remember that I have fingers ... Use 2mm min spacing"*).
+  Every zone, rule and severity carries a one-line reason. **The 2 mm finger spacing binds** (G315 after Task 1's renumbering; G314 on the tooling branch: *"remember that I have fingers ... Use 2mm min spacing"*).
 - The **policy** states its own pass/fail predicate: which grader findings, at which severity, reject a candidate. It is part of the file the reviewer checks and the owner approves, so the predicate is never the implementer's choice. The imported policy says *"Nothing here is enforced by code yet"*; Task 9 adds the enforcement.
-- **Independent review.** A fresh reviewer, never the drafting agent, checks the files against the spec, the anchors and G314, and writes its review to the workspace.
+- **Independent review.** A fresh reviewer, never the drafting agent, checks the files against the spec, the anchors and G315, and writes its review to the workspace.
 - **Owner approval.** Render the outline, anchors, keep-outs, volumes and intent zones as one picture (`renders/intent.png`). Send it to the owner as its own message with only the question: *"These are the zones the placer will work to on the main board. What is your verdict?"* Record the owner's words verbatim in `circuits/h7-seed-prototype/pcb/main/APPROVAL.md`, with the sha256 of each of the four files. The files bind only once recorded. A changed file invalidates the record.
 
 - [ ] **Step 1:** Draft the files. Run `make ... pcb-resolve` and `pcb-grade` on the anchored, unplaced board. Expected: the grader runs and reports. It may report violations, since nothing is placed yet.
