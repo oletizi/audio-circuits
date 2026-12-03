@@ -1,14 +1,14 @@
 /**
- * The h7 Seed prototype's nets in the `Power` net class (plan 2, Task 5: "power nets in `Power`"), which
- * the fab standard routes at 0.5 mm against `Default`'s 0.3 mm (`tools/pcb/fab-standard.ts`). Each board's
- * `.kicad_pro` names, as `netclass_patterns`, exactly those of these nets the board carries;
- * tests/circuits/h7-seed-prototype-boards.test.ts measures the assignment through `pcbnew`.
+ * The h7 Seed prototype's nets in the `Power` net class, which the fab standard routes at 0.5 mm against
+ * `Default`'s 0.3 mm (`tools/pcb/fab-standard.ts`). Each board's `.kicad_pro` names, as `netclass_patterns`,
+ * exactly those of these nets the board carries; tests/circuits/h7-seed-prototype-boards.test.ts holds the
+ * patterns equal to this list and measures the assignment through `pcbnew`.
  *
- * THE RULE THIS LIST FOLLOWS, so a reviewer can check it rather than trust it: a net is a power net when it
- * carries a supply's current - ground, the DC input and each regulator's input and output, and each 0 ohm
- * link's rail. A REFERENCE is not, however wide its fan-out: VMID_PROTO and VREF_A are bias references
- * buffered or loaded at microamps, and io_VBUS reaches only a sense divider. This list is the implementer's
- * reading of the brief and awaits a controller ruling (plan 2 Task 5 report); it is not an owner criterion.
+ * THE RULE is CR-SEED-POWER-NETCLASS in docs/h7-seed-prototype/decisions.md (controller ruling R12, the
+ * owner may override): a net is in Power when it carries a supply or load current of tens of mA or more -
+ * ground, the DC input, regulator inputs and outputs, link rails and the relay coil path. That entry lists
+ * each net's reason and the candidates left out (VREF_A, io_VBUS, 3V3_PU, VMID_PROTO); this list is its copy
+ * in code, and a change goes in both.
  */
 export const POWER_NETS: readonly string[] = [
   "GND",
@@ -16,12 +16,11 @@ export const POWER_NETS: readonly string[] = [
   "power_VIN_JACK",
   "VIN_MOD",
   "VIN_9V",
-  // the R-78E3.3 output and its four 0 ohm links (CR-SEED-3V3-RAILS)
+  // the R-78E3.3 output and the 0 ohm link rails carrying load current (CR-SEED-3V3-RAILS)
   "power_3V3_PROTO",
   "V_COIL",
   "V_LED",
   "V_MIDI",
-  "3V3_PU",
   // the LM2940-12 output (CR-SEED-VA-PROTO)
   "VA_PROTO",
   // the Seed's 3.3 V digital output, supplying the SAI isolator's module side
@@ -30,4 +29,8 @@ export const POWER_NETS: readonly string[] = [
   "5V_A",
   "5V_A_CODEC",
   "3V3_CODEC",
+  // the relay coil path (blocks/bypass.ts): both coils' low side to Q1, and the flyback returns
+  "bypass_RELAY_DRV",
+  "bypass_SUP_IN",
+  "bypass_SUP_OUT",
 ]

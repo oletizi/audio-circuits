@@ -1839,6 +1839,42 @@ axis on y 78: FSW1 (17.0, 78) and (34.0, 78); FSW2 (78.66, 78) and (95.66, 78).*
   standoffs need hand assembly. **If the owner overrides** (another standoff or length), `footswitch.ts`'s
   `BUILDS` and `STANDOFF` change and the rest-gap test re-runs.
 
+### CR-SEED-POWER-NETCLASS
+
+Controller ruling (the owner may override); plan 2 ruling R12, Task 5 fix round 1. **A net is in the `Power` net
+class (0.5 mm against `Default`'s 0.3 mm, docs/standards/pcbway-fab-rules.md) when it carries a supply or load
+current of tens of mA or more: ground, the DC input, regulator inputs and outputs, link rails, and the relay coil
+path.** `POWER_NETS` in `circuits/h7-seed-prototype/layout/net-classes.ts` is this list in code; each board's
+`.kicad_pro` names exactly the listed nets it carries, and tests/circuits/h7-seed-prototype-boards.test.ts holds
+both and measures the assignment through `pcbnew`.
+
+In Power:
+- `GND`: every return current on the board.
+- `power_VIN_JACK`: the DC jack's +V, the whole input current, before the two Schottkys (CR-SEED-POWER-ENTRY).
+- `VIN_MOD`: the Seed's VIN branch, the module's supply current.
+- `VIN_9V`: every other supply's input branch (the R-78E3.3, the LM2940-12, the codec LDO).
+- `power_3V3_PROTO`: the R-78E3.3's output, feeding the link rails.
+- `V_COIL`: the link rail feeding both relay coils (CR-SEED-3V3-RAILS).
+- `V_LED`: the link rail feeding the LEDs.
+- `V_MIDI`: the link rail feeding the MIDI output's current loop.
+- `VA_PROTO`: the LM2940-12's output, every op-amp's supply (CR-SEED-VA-PROTO).
+- `3V3_D`: the Seed's 3.3 V regulator output, supplying the SAI isolator's module side.
+- `5V_A`: the codec-path LDO's (U15) output (not fitted in seed-default; its copper is routed regardless).
+- `5V_A_CODEC`: 5V_A through R74 (`supply_r_5va`), the codec's VCC and the codec 3.3 V regulator's (U9) input.
+- `3V3_CODEC`: U9's output, the codec's VDD and its oscillator, reset and isolator supplies.
+- `bypass_RELAY_DRV`: both relay coils' low side to Q1's drain, the full coil current.
+- `bypass_SUP_IN`, `bypass_SUP_OUT`: the coils' flyback returns, the coil current's magnitude at turn-off.
+
+Left out, and why:
+- `VREF_A`: supplies one MCP6002 (U17) and the pot ends, mA level or less.
+- `io_VBUS`: reaches only a sense divider; the model puts VBUS on no rail.
+- `3V3_PU`: feeds only pull-ups.
+- `VMID_PROTO`: a buffered bias reference, not a supply.
+
+**Cost if wrong:** a net in `Default` that carries more routes at 0.3 mm; a net in `Power` that need not costs
+routing room. **If the owner overrides**, the list in `net-classes.ts` and the board `.kicad_pro` patterns change
+together and the boards test re-measures.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

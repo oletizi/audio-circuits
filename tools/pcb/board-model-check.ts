@@ -13,6 +13,9 @@
  * - `padNetMismatches`: a numbered pad whose net is not the model's - every pad of a repeated number
  *   is compared, not only the first;
  * - `ncConnected`: a pad the model leaves NC that carries a net. Its pad must be present and on none.
+ * - `exemptPadsNetted`: an UNNUMBERED pad, or a mechanical pad its footprint's entry excuses, that carries
+ *   a net. Excused from needing a model pin is not excused from copper: no model pin puts a net there, so
+ *   one there came from somewhere else (review M3, plan 2 Task 5 fix round 1).
  *
  * A pad is excused from the net comparison only when it is UNNUMBERED (KiCad's empty number, as on an
  * NPTH hole) or listed by name in its footprint's `MECHANICAL_PADS` entry; `./model-board.ts` refuses any
@@ -36,6 +39,8 @@ export interface ModelCheck {
   extraPads: { ref: string; pad: string }[]
   padNetMismatches: { ref: string; pad: string; board: string; model: string }[]
   ncConnected: { ref: string; pad: string; net: string }[]
+  /** An unnumbered or excused mechanical pad on a net; `pad` is "" for an unnumbered one. */
+  exemptPadsNetted: { ref: string; pad: string; net: string }[]
 }
 
 export interface BoardPadReading {
@@ -88,7 +93,10 @@ function comparePads(part: ModelPart, footprint: BoardFootprint, result: ModelCh
     for (let i = expected.get(pad) ?? 0; i < have; i += 1) result.extraPads.push({ ref: part.ref, pad })
   }
   for (const pad of footprint.pads) {
-    if (pad.number === "" || part.mechanical.has(pad.number)) continue
+    if (pad.number === "" || part.mechanical.has(pad.number)) {
+      if (pad.net !== "") result.exemptPadsNetted.push({ ref: part.ref, pad: pad.number, net: pad.net })
+      continue
+    }
     const connection = part.padConnections.get(pad.number)
     // A numbered pad the model does not reach is not in the footprint file; extraPads has it already.
     if (connection === undefined) continue
@@ -116,6 +124,7 @@ export function boardAgainstModel(
     extraPads: [],
     padNetMismatches: [],
     ncConnected: [],
+    exemptPadsNetted: [],
   }
   const onBoard = new Map<string, BoardFootprint>()
   for (const footprint of readBoardFootprints(boardPath)) {

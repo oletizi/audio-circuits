@@ -23,6 +23,7 @@ import type { ModelCheck } from "../../tools/pcb/board-model-check.ts"
 import type { ModelBoardContext } from "../../tools/pcb/model-board.ts"
 import { modelBoardInstructions } from "../../tools/pcb/update-from-model.ts"
 import { writeBoardFromInstructions } from "../../tools/pcb/populate-from-model.ts"
+import { modelParts } from "../../tools/pcb/model-board.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { EMPTY_BOARD } from "../support/pcb-update.ts"
 
@@ -69,6 +70,7 @@ const EMPTY_CHECK: ModelCheck = {
   extraPads: [],
   padNetMismatches: [],
   ncConnected: [],
+  exemptPadsNetted: [],
 }
 
 let written: string | undefined
@@ -188,5 +190,71 @@ describe("parts on the wrong board", () => {
     expect(result).toEqual({ ...EMPTY_CHECK, extraParts: ["SW2"] })
     const removed = editFootprint(text, "U2", () => "")
     expect(check(removed)).toEqual({ ...EMPTY_CHECK, missingParts: ["U2"] })
+  })
+})
+
+/**
+ * THE TWO EXEMPTIONS R3 ALLOWS, AND THAT THEY EXEMPT A PAD FROM NEEDING A PIN BUT NOT FROM COPPER
+ * (fix round 1: review M2 and M3). J1 is the SJ1-3523N, whose five locating holes are UNNUMBERED; U9 is a
+ * DIP-8 whose model declares pins 1 to 7 only, so its pad 8 is a numbered pad no pin reaches. The fixture
+ * table `{ DIP-8: ["8"] }` stands for a footprint's own MECHANICAL_PADS entry.
+ */
+const JACK = "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal"
+const EXEMPT_DESIGNATORS = { j_jack: "J1", u_mech: "U9" }
+const EXEMPT_REFS = ["J1", "U9"]
+const EXEMPT_CONTEXT: ModelBoardContext = {
+  ...CONTEXT,
+  pinNumbers: { connector: { T: "T", R: "R", S: "S" } },
+  mechanicalPads: { [DIP8]: ["8"] },
+}
+
+function exemptNetwork() {
+  return circuit()
+    .connector("j_jack", { T: "SIG", R: NC, S: "GND" }, { mpn: "SJ1-3523N", footprint: JACK, electricallyInert: false })
+    .ic("u_mech", { "1": "SIG", "2": NC, "3": "GND", "4": "GND", "5": "OUT", "6": NC, "7": "SIG" }, { mpn: "TLC2272ACP", footprint: DIP8 })
+    .port("out", "OUT")
+    .port("gnd", "GND")
+    .done()
+}
+
+let exemptWritten: string | undefined
+function exemptPopulated(): string {
+  if (exemptWritten !== undefined) return exemptWritten
+  const dir = freshTempScratch("board-model-check-")
+  const board = path.join(dir, "exempt.kicad_pcb")
+  writeBoardFromInstructions(EMPTY_BOARD, board, modelBoardInstructions(exemptNetwork(), EXEMPT_DESIGNATORS, EXEMPT_REFS, EXEMPT_CONTEXT))
+  exemptWritten = fs.readFileSync(board, "utf8")
+  return exemptWritten
+}
+
+function exemptCheck(text: string): ModelCheck {
+  const dir = freshTempScratch("board-model-check-")
+  const board = path.join(dir, "exempt-edited.kicad_pcb")
+  fs.writeFileSync(board, text)
+  return boardAgainstModel(board, exemptNetwork(), EXEMPT_DESIGNATORS, EXEMPT_REFS, EXEMPT_CONTEXT)
+}
+
+describe("R3's exemptions", () => {
+  test("a mechanical pad listed in its footprint's entry is excused, and so are unnumbered pads", () => {
+    expect(exemptCheck(exemptPopulated())).toEqual(EMPTY_CHECK)
+  })
+  test("a numbered pad no model pin reaches, unlisted, is refused before any board is read", () => {
+    const unlisted = { ...EXEMPT_CONTEXT, mechanicalPads: {} }
+    expect(() => modelParts(exemptNetwork(), EXEMPT_DESIGNATORS, EXEMPT_REFS, unlisted)).toThrow(/pad\(s\) 8 that no model pin reaches/)
+    // A listing for another footprint does not reach this one: the entry is per footprint, not a blanket rule.
+    const elsewhere = { ...EXEMPT_CONTEXT, mechanicalPads: { [BUTTON]: ["8"] } }
+    expect(() => modelParts(exemptNetwork(), EXEMPT_DESIGNATORS, EXEMPT_REFS, elsewhere)).toThrow(/pad\(s\) 8 that no model pin reaches/)
+  })
+  test("an excused mechanical pad given a net is reported", () => {
+    const text = editFootprint(exemptPopulated(), "U9", (b) =>
+      editPad(b, "8", 0, (p) => p.replace(/\n\t\t\t\(uuid /, '\n\t\t\t(net "GND")\n\t\t\t(uuid ')),
+    )
+    expect(exemptCheck(text)).toEqual({ ...EMPTY_CHECK, exemptPadsNetted: [{ ref: "U9", pad: "8", net: "GND" }] })
+  })
+  test("an unnumbered pad given a net is reported", () => {
+    const text = editFootprint(exemptPopulated(), "J1", (b) =>
+      editPad(b, "", 0, (p) => p.replace(/\n\t\t\t\(uuid /, '\n\t\t\t(net "GND")\n\t\t\t(uuid ')),
+    )
+    expect(exemptCheck(text)).toEqual({ ...EMPTY_CHECK, exemptPadsNetted: [{ ref: "J1", pad: "", net: "GND" }] })
   })
 })

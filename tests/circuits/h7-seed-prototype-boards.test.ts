@@ -75,6 +75,7 @@ for (const name of BOARDS) describe(`the ${name} board`, () => {
       extraPads: [],
       padNetMismatches: [],
       ncConnected: [],
+      exemptPadsNetted: [],
     })
     // Not vacuous: the board holds every ref the partition gives it.
     expect(readBoardFootprints(boardPath(config)).map((f) => f.ref).sort()).toEqual([...refs].sort())
@@ -97,5 +98,19 @@ for (const name of BOARDS) describe(`the ${name} board`, () => {
     }
     expect(survey.classes["Power"]).toEqual({ trackWidthMm: 0.5, clearanceMm: 0.25, viaDiameterMm: 0.8 })
     expect(survey.classes["Default"]).toEqual({ trackWidthMm: 0.3, clearanceMm: 0.25, viaDiameterMm: 0.8 })
+  })
+
+  test("the .kicad_pro Power class is CR-SEED-POWER-NETCLASS's list, restricted to the board's nets", () => {
+    const project: unknown = JSON.parse(fs.readFileSync(path.join(config.dir, `${config.basename}.kicad_pro`), "utf8"))
+    const settings = typeof project === "object" && project !== null && "net_settings" in project ? project.net_settings : undefined
+    const patterns = typeof settings === "object" && settings !== null && "netclass_patterns" in settings ? settings.netclass_patterns : undefined
+    if (!Array.isArray(patterns)) throw new Error(`${config.basename}.kicad_pro has no net_settings.netclass_patterns list`)
+    const power = patterns
+      .filter((p: unknown) => typeof p === "object" && p !== null && "netclass" in p && p.netclass === "Power")
+      .map((p: unknown) => (typeof p === "object" && p !== null && "pattern" in p ? p.pattern : undefined))
+    const boardNets = new Set(readBoardFootprints(boardPath(config)).flatMap((f) => f.pads.map((p) => p.net)))
+    expect([...power].sort()).toEqual(POWER_NETS.filter((n) => boardNets.has(n)).sort())
+    // The main board carries every rail in the ruling, so there the class is the whole list.
+    if (name === "main") expect([...power].sort()).toEqual([...POWER_NETS].sort())
   })
 })

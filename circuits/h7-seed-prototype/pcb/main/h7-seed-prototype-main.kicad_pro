@@ -92,10 +92,6 @@
       },
       {
         "netclass": "Power",
-        "pattern": "3V3_PU"
-      },
-      {
-        "netclass": "Power",
         "pattern": "VA_PROTO"
       },
       {
@@ -113,6 +109,18 @@
       {
         "netclass": "Power",
         "pattern": "3V3_CODEC"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "bypass_RELAY_DRV"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "bypass_SUP_IN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "bypass_SUP_OUT"
       }
     ]
   }
