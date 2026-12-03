@@ -4801,3 +4801,19 @@ which showed the 35 mm straight USB-C plug volume, at layout B's socket rows,
 intersecting the jack J6 and the left wall. What it binds and how it was carried
 out are in `docs/h7-seed-prototype/decisions.md` ("The owner places the Seed by
 hand").
+
+### G318 - OWNER DECISION, 2026-12-03: a pot's turned orientation on the h7 Seed prototype board does not matter to the knobs
+
+**Their words, verbatim:**
+
+> *"the dead spot orientation doesn't matter. To fit the knobs, you rotate all
+> the pots fully ccw, then align the knob indicators so they all face the same
+> way. That way, the phase of each pot is translated to the common phase of the
+> knobs"*
+
+Said in answer to the caveat that turning a pot 180 degrees about its shaft also
+turns the end-of-travel gap by half a turn. It came after the owner asked whether
+turning one row of pots 180 degrees resolves the front/back pot leg collision
+(`docs/h7-seed-prototype/pot-terminals/pot-terminals.png`). What it binds: a
+pot's rotation about its own shaft is free for layout purposes; no layout rule
+may refuse or prefer a pot pose for the direction of its travel.
