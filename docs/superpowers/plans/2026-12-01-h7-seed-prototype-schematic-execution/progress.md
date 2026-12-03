@@ -181,3 +181,5 @@ Task 12: DONE_WITH_CONCERNS (8567b7f7..080b73d8). Concerns 2-4 are errors in my 
 Task 12 review: spec PASS, quality CHANGES NEEDED; 0C/1I/8M (I1: bolded 26 V input rule; Seed VIN 17 V and S-1 9-12 V must lead). Fix round 1: implementer resumed with all nine.
 Task 12 fix round 1: 6448e515. Rulings: (a) CR-SEED-BENCH-9V — board follows R-50's 9 V-first order — measurement cheap, Seed switch-on unbounded — cost one adapter swap; recorded in decisions.md. (b) pinSafety reports first failing corner not worst — parked for final review (doc says 'or lower'). (c) 70 C (power.md:448) and R_S stability stay as cited in bring-up.md, no new ruling — sources exist.
 Task 12 re-review 1: all nine addressed; 1 new Minor (bring-up.md:51 stale 'no ruling'), fixed by controller to cite CR-SEED-BENCH-9V. Task 12: complete.
+Final whole-branch review dispatched (opus, 6e486543..3353254a) -> final-review.md.
+Final review: fixes needed; 0C/1I/5M. I1 = parked pinSafety first-corner item promoted (Rev7 pin -1.06 V not -0.66 V). One fix dispatch (opus) for I1+M1-M5 -> final-fix-report.md.

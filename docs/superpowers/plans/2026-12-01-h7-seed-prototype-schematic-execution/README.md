@@ -46,7 +46,7 @@ state of the task.
 | 1 | footprint tooling: `withFootprints`, pad kinds, through-hole check | 6e486543..a8815822 | clean after fix round 1 (reopened by the controller's full-suite run: a footprint-sweep regression both implementer and reviewer missed) |
 | 2 | population manifest and audio-path check | a8815822..da0b4ce2 | clean |
 | 3 | the prototype socket pads and interface check | da0b4ce2..cc6a49c6 | clean |
-| 4 | part choices (through-hole substitutes) | cc6a49c6..28d31d4a | clean after fix round 1 (the through-hole oscillator found, not orderable, not placed; the op-amp's zero supply margin recorded) |
+| 4 | part choices (through-hole substitutes) | cc6a49c6..28d31d4a (contains the plan amendment 2a978af9, below) | clean after fix round 1 (the through-hole oscillator found, not orderable, not placed; the op-amp's zero supply margin recorded) |
 | 4b | project footprints for the pot and the DC jack (inserted, plan amended at 2a978af9) | 28d31d4a..14f6803d | clean after fix round 1 (the pot's panel holes dropped) |
 | 5 | supplies | 14f6803d..6e351f72 | clean after fix round 1 (the LM2940's dropout current allowance, the five-op-amp allocation, a bound computed, not returned) |
 | 6 | the board codec's path | 6e351f72..71d1460e | clean |
@@ -56,7 +56,9 @@ state of the task.
 | 10 | the board, its manifest and designators | 26e31cbf..ff358db1 | clean |
 | 10b | KiCad symbols for every part (inserted, plan amended at 60840b49) | 60840b49..069a90b6 | clean |
 | 11 | drawing the thirteen pages and the root, and the owner's verdicts | 069a90b6..8567b7f7 | phase A reviewed (spec pass, quality approved; one important and three minor findings), fix round 1 at cee09b34 re-reviewed by the controller; phase B: all fourteen sheets approved by the owner, verbatim, committed at 8567b7f7 |
-| 12 | bring-up notes and this record | from 8567b7f7 | spec pass, quality changes needed (one important, eight minor); fix round 1 follows `task-12-review.md` |
+| 12 | bring-up notes and this record | 8567b7f7..3353254a | clean after fix round 1 (6448e515, 80d629c2, 3353254a); re-review 1: all nine findings addressed, one new minor fixed by the controller at 3353254a |
+| final review | the whole branch | 6e486543..3353254a | fixes needed: one important (I1, `pinSafety` quoted the first failing corner, so `decisions.md` stated -0.66 V where the worst Rev7 corner is -1.06 V) and five minor (M1 to M5); `final-review.md` |
+| final fix round | all six findings | from 3353254a | `final-fix-report.md`; I1 corrected in code, test and `decisions.md`; M3 added CR-SEED-PIN21-LOAD and bring-up 7.2 |
 
 ## What is here
 
@@ -69,7 +71,9 @@ state of the task.
 | `task-12-carried.md` | the sixteen items earlier tasks carried to the bring-up notes, given to Task 12 with its brief |
 | `task-N-report.md` | what the implementer says it did (1 to 4, 4b, 5 to 10, 10b, 11, 12); `task-11-fix1-report.md` is Task 11's fix round |
 | `task-N-review.md` | the reviewer's findings on that report (1 to 4, 4b, 5 to 10, 10b, 11, 12) |
-| `task-N-rereview-1.md` | the scoped re-review after a fix round (1, 4, 4b, 5, 7, 8, 9) |
+| `task-N-rereview-1.md` | the scoped re-review after a fix round (1, 4, 4b, 5, 7, 8, 9, 12) |
+| `final-review.md` | the final whole-branch review, 6e486543..3353254a |
+| `final-fix-report.md` | what the implementer of the final fix round says it did |
 
 Task 11's fix round was re-reviewed by the controller inline (five files, 29
 lines; the ledger records it), so there is no `task-11-rereview-1.md`. Tasks 2,
@@ -80,11 +84,21 @@ lines; the ledger records it), so there is no `task-11-rereview-1.md`. Tasks 2,
 - **The review-package diffs** (`review-<base>..<head>.diff`). They regenerate
   exactly from `git diff <base>..<head>` for the ranges above.
 
-## What is added afterwards
+## Plan amendments outside the task ranges
 
-Task 12's review was added with its fix round 1, the ledger re-copied at the
-same time; the re-review of that fix round, and the ledger again, are added
-once it has run.
+Two commits amend the plan rather than do task work:
+
+- `2a978af9` ("Plan 1: Task 4b inserted"), which falls inside Task 4's range;
+- `60840b49` ("Task 10b inserted for KiCad symbols; pin-38 load in the
+  board-codec build ruled"), which falls between Task 10 (ending ff358db1) and
+  Task 10b (starting after it).
+
+## What was added afterwards
+
+Task 12's review was added with its fix round 1, and its re-review with the
+ledger at 3353254a. The final whole-branch review (`final-review.md`), the
+ledger as it stood after it (`progress.md`) and the final fix round's report
+(`final-fix-report.md`) were added with that fix round.
 
 ## A caution about this directory's contents
 
