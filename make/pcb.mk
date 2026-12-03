@@ -51,7 +51,7 @@ update-pt2399-core:
 #      I can make those judgements myself."
 #
 # docs/known-gaps.md G316 records the declination, and what it does and does not
-# withdraw from G316's directive. The FIGURE is untouched and still binds the
+# withdraw from G315's directive. The FIGURE is untouched and still binds the
 # placer; what he withdrew is the KiCad rule on a board he placed himself.
 #
 # SO THE PREREQUISITE WAS NOT A LOOSENED CHECK - IT WAS THREE CHECKS THAT

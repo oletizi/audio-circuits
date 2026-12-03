@@ -91,7 +91,7 @@
       "count": 4,
       "hole_diameter_mm": 3.2,
       "plated": false,
-      "hole_source": "A standard M3 screw in the standard 3.2 mm clearance hole - the owner's instruction of 2026-11-13, recorded verbatim in docs/known-gaps.md G313. MountingHole:MountingHole_3.2mm_M3 is exactly this hole, non-plated.",
+      "hole_source": "A standard M3 screw in the standard 3.2 mm clearance hole - the owner's instruction of 2026-11-13, recorded verbatim in docs/known-gaps.md G312. MountingHole:MountingHole_3.2mm_M3 is exactly this hole, non-plated.",
       "envelope_diameter_mm": 7.0,
       "envelope_source": "The outside diameter of an M3 flat washer, DIN 125 Type A / ISO 7089 - 3.2 mm inside, 7.0 mm outside. No copper, part or silkscreen may sit under the washer. Two neighbours to avoid when sourcing: DIN 433 / ISO 7092 is the small series at 6.0 mm OD and DIN 9021 is the large series at 9.0 mm OD; fitting either changes this number.",
       "centre_inset_mm": 4.0,

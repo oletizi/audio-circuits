@@ -4,7 +4,7 @@
  * **EVERY ASSERTION HERE IS A MEASURED NUMBER AGAINST A FIXTURE, NEVER A
  * VERDICT.** "This fixture's narrowest neck is 0.85 mm" is a fact about the
  * fixture; "this fixture fails" would be an acceptance criterion, and the owner
- * declined to set any (`docs/known-gaps.md` G315) while the standing rule is that
+ * declined to set any (`docs/known-gaps.md` G314) while the standing rule is that
  * an agent may not author them for the artifact it is producing. So there is no
  * test below that compares a measurement to a limit, and one test pins the SET OF
  * FIELDS a result carries so a `pass` or `ok` cannot be added without this file

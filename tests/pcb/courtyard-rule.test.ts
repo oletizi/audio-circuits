@@ -23,7 +23,7 @@
  * layout. I can make those judgements myself."* - so every assertion here that
  * read his file has moved to `./placed-board.ts`'s committed fixture, and
  * `make/pcb.mk` no longer gates any DRC target on the rule. `docs/known-gaps.md`
- * **G316** records the declination; **G316**'s own amendment named this file and
+ * **G316** records the declination; **G315**'s own amendment named this file and
  * `make drc-unrouted-pt2399-core` as the two authorities for the floor being
  * met, and only the first of those is still one.
  *
@@ -156,7 +156,7 @@ test("INTEGRATION, real kicad-cli: the rule FIRES, and it fires as a type the ga
 
   // AT THE APPROVED FIGURE the agent-produced placement is clean, which is the
   // half that says the PLACER honours the owner's ruling. That is the claim
-  // G316's directive was recorded for, and it is unaffected by G316: what he
+  // G315's directive was recorded for, and it is unaffected by G316: what he
   // withdrew was the rule on a board he placed himself.
   const atLimit = run("2mm")
   const overlapsAtLimit = atLimit.violations.filter((v) => v.type === "courtyards_overlap")

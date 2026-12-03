@@ -18,7 +18,7 @@ workspace a plan was run in.
   `tools/pcb/routed-survey.ts`;
 - the **pour measurement** is `tools/pcb/pour.ts` and it **gates nothing,
   indefinitely** - the owner declined to set thresholds (`docs/known-gaps.md`
-  **G315**) and a declination is not a delegation.
+  **G314**) and a declination is not a delegation.
 
 What is here is the evidence a later reader cannot re-derive: which commands
 ran, what they printed, and the artifacts they produced.

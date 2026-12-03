@@ -10,7 +10,7 @@
  * that were perfectly computable. A surface-mount build of this circuit - one of
  * the five output classes this repository's mandate names - has no through-hole
  * ground pad at all. A measurement that declines to measure the whole board is
- * a gate on it, and there is no gate here (`docs/known-gaps.md` G315).
+ * a gate on it, and there is no gate here (`docs/known-gaps.md` G314).
  *
  * What still refuses, in `./pour-refusal.ts`, is what makes EVERY figure
  * meaningless: a board that cannot be read, a board with no ground zone, a zone
@@ -46,7 +46,7 @@ export const PT2399_CORE: PourSubject = { groundNet: "GND", supplyNet: "+5V", ic
  *
  * **COVERAGE AND CONNECTEDNESS ARE BOTH REPORTED, SO THAT NOBODY HAS TO DEFINE
  * "CONTINUITY".** The owner never defined the word and declined to engage with
- * pour metrics (G315), and an agent may not decide for him what it means. It can
+ * pour metrics (G314), and an agent may not decide for him what it means. It can
  * mean COVERAGE - how much of the way round the IC there is ground under the loop
  * (`coveredFraction`, `breaksMm`, `uncoveredMm`) - or CONNECTEDNESS - whether the
  * ground there is one electrical piece (`connectedGroupsTouched`). Both are here.

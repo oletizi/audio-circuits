@@ -3,7 +3,7 @@
  * copper - and what that number does and does not claim.
  *
  * **IT IS A NECK WITHIN CONNECTED FILL, NOT A BRIDGE BETWEEN REGIONS.** It was
- * named `narrowestBridgeMm` until Task 9's review, and `docs/known-gaps.md` G315
+ * named `narrowestBridgeMm` until Task 9's review, and `docs/known-gaps.md` G314
  * records the owner being asked about "the narrowest bridge between pour
  * regions". This figure is the opposite quantity: on one solid plane with two
  * pad voids in it, it reads the gap between the voids (2.45 mm on this repository's
@@ -28,7 +28,7 @@
  * constant is the resolution of this technique, not an acceptance criterion: it
  * decides what the figure resolves, and it is reported as `noiseFloorMm` in the
  * result. NOTHING HERE COMPARES THE RESULT TO A LIMIT. The owner declined to set
- * one (G315) and an agent may not author the criteria for the artifact it is
+ * one (G314) and an agent may not author the criteria for the artifact it is
  * producing.
  *
  * **WHY 2 AND NOT 1, MEASURED.** The ripple the raster puts on a uniformly wide
