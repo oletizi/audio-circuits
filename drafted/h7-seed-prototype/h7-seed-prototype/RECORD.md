@@ -109,7 +109,22 @@ above is that text after the root's repair.
 
 The root's `.kicad_pro`, `h7-seed-prototype.kicad_pro` (sha256
 `3057caf93454dc691779f0b034287d5f72e5748f758c60120cf58a502803f3f9`, no ERC exclusion), is committed beside it and
-is not a sheet. Each `.svg` beside a sheet and each `renders/<page>.png` (300 dpi, from the PDF) is
+is not a sheet.
+
+**CHANGED (board settings only), AWAITING THE OWNER: the `.kicad_pro` is now sha256
+`3ceeaab09277448c3306430c0bbd0afa47f6dd03d1b7bbae953e6d39b5b96b0d`** (plan 2 Task 6d). The root's verdict in
+`docs/schematic/verdicts.md` cites the old sha256 above, `3057caf9...`, and is not edited. The board now lives beside
+the schematic as `h7-seed-prototype.kicad_pcb` (KiCad allows one board per project), so the project file gained the
+board's settings: `board.design_settings` (the fab standard's rules and rule severities, `tools/pcb/fab-standard.ts`)
+and `net_settings` (the Default and Power net classes, and the Power class's 16 patterns: the schematic names of
+CR-SEED-POWER-NETCLASS's nets). Its `erc` and `meta` blocks are unchanged, and no sheet's bytes changed. Measured
+afterwards: `tests/circuits/drafted-render-binding.test.ts` (every committed render is kicad-cli's render of its sheet)
+and `tests/circuits/drafted-kicad-round-trip.test.ts` both pass. The owner's 2026-12-03 re-approval of the pages does
+not cover this file.
+
+The board files beside the schematic are the PCB's, not the drawing's: `h7-seed-prototype.kicad_pcb`, `pcb-board.json`,
+`Makefile`, `model-partition.json` and `HAND-PLACEMENT.md` (plan 2 Task 6d; `docs/h7-seed-prototype/decisions.md`,
+CR-SEED-PANEL). Each `.svg` beside a sheet and each `renders/<page>.png` (300 dpi, from the PDF) is
 `repair/tools/render-all.sh`'s render of that sheet's committed bytes with the pinned kicad-cli.
 
 | page | status | verification | render |

@@ -1853,8 +1853,10 @@ Controller ruling (the owner may override); plan 2 ruling R12, Task 5 fix round 
 class (0.5 mm against `Default`'s 0.3 mm, docs/standards/pcbway-fab-rules.md) when it carries a supply or load
 current of tens of mA or more: ground, the DC input, regulator inputs and outputs, link rails, and the relay coil
 path.** `POWER_NETS` in `circuits/h7-seed-prototype/layout/net-classes.ts` is this list in code; each board's
-`.kicad_pro` names exactly the listed nets it carries, and tests/circuits/h7-seed-prototype-boards.test.ts holds
-both and measures the assignment through `pcbnew`.
+`.kicad_pro` names exactly the listed nets it carries, and tests/circuits/h7-seed-prototype-board.test.ts holds
+both and measures the assignment through `pcbnew`. **Since Task 6d** the one board carries the SCHEMATIC's net names,
+so the `.kicad_pro` patterns are these nets' schematic names (`/GND`, `Net-(D1-A)` for `power_VIN_JACK`, and so on),
+found by the model check's net correspondence; the list below stays in the model's names.
 
 In Power:
 - `GND`: every return current on the board.
@@ -1907,7 +1909,8 @@ Seed by hand"):
   `seedPlacement` and `seedVolumes` take it. `ownerSocketPose()` refuses, naming plan 2 Task 6b, until his
   placement is read back; nothing in production code stands layout B's pose in for his.
 - **The main board is handed to him** with the outline, the anchors and the keep-outs written, and every other part
-  parked off the board: `circuits/h7-seed-prototype/pcb/main/HAND-PLACEMENT.md` says what to do.
+  parked off the board: `HAND-PLACEMENT.md` says what to do (since Task 6d beside the one board,
+  `drafted/h7-seed-prototype/h7-seed-prototype/`).
 
 ### Ruling 4 withdrawn
 
@@ -1951,8 +1954,18 @@ jack at the board edge). No other footprint on the three boards carries any.
   `invalid_outline` and no "malformed".
 - **Cost if wrong:** none to the copper; the notch is in the outline. `make pcb-geometry` strips them again on every
   run, so a board re-populated from the library is put right the same way.
+- **Amended in Task 6d (one board linked to the schematic).** The strip and its test stand. With KiCad's link kept,
+  **Update PCB from Schematic with footprint replacement, or Update Footprints from Library, brings the 7 lines back**
+  on each of J17 and J18 (they are the library's). Both checks catch that: the geometry test's "no footprint carries
+  Edge.Cuts" fails, and KiCad's DRC reports `invalid_outline` (measured in Task 6d on a copy with J17's library
+  Edge.Cuts put back: 2 `invalid_outline` errors). `make pcb-geometry` removes them again. The strip also leaves 2
+  `lib_footprint_mismatch` warnings (J17, J18: the instance differs from its library), which the DRC policy counts and
+  does not fail (review M5 of Task 6).
 
 ### CR-SEED-BOARD-HOLES
+
+**Amended in Task 6d: the Ø3.2 standoff holes are now drilled NPTH footprints; see CR-SEED-STANDOFF-HOLES below.
+The Ø7.0 axis holes stay routed Edge.Cuts circles.** The original ruling, kept for its history:
 
 Controller ruling (the owner may override). **The Ø7.0 footswitch-axis holes and the Ø3.2 standoff holes are cut
 as circles on Edge.Cuts, not placed as mounting-hole footprints.** A footprint is a board part; one the model does not
@@ -2016,12 +2029,137 @@ board's ends, J12 and J14, keep their TSW-102-07-G-S headers (`FOOTSWITCH_HEADER
 
 ### The coordinate map
 
+**Amended in Task 6d:** the MAIN board keeps this identity map. The hung boards no longer sit where they hang: they are
+laid out in front of the main board on the panel, each by the rigid transform of CR-SEED-PANEL, and their layout data
+stays in the box frame. The rest of this entry is the Task 6 map.
+
 The board files use the box frame unchanged: KiCad x = box x, KiCad y = box y (x from the left wall, y from the
 rear wall, seen from above; `layout/box.ts`). KiCad's own board frame is x right and y down the screen, which is the
 box frame, so every anchor, outline vertex and hole is written as its layout-data numbers, and a pose read back from
 a board (Task 6b, the owner's J1) is a box-frame pose with no transform. The hung boards use the same frame, so each
 hung board's outline sits where it hangs. The A4 drawing sheet's frame is not moved to clear the board: the board
 starts at x 1.5, inside the sheet's 10 mm margin, which is cosmetic in the editor and changes nothing fabricated.
+
+## One board, linked to the schematic, cut as a snap-off panel (plan 2 amendment 2, Task 6d)
+
+The owner reversed ruling 2 (*"by breaking the link between the schematic and the pcb, we lose all of kicad's
+capabilities. That's stupid."*) and asked for one board that snaps apart (*"I know kicad can handle perforated boards
+that snap off--I'm pretty sure it's cheaper to do it that way."*); both quoted in the plan's amendment 2. The board is
+`drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb`, beside the schematic, populated from the
+schematic's netlist with the footprints the pages carry (`make pcb-update`), checked by KiCad's schematic parity and,
+independently, against the model (`make pcb-model-check`). The three model-populated boards under
+`circuits/h7-seed-prototype/pcb/` are deleted.
+
+### CR-SEED-PANEL
+
+Controller ruling (the owner may override). **The main board and the two hung boards are one panel. The main board
+sits in the panel exactly where it sits in the box. Each hung board sits 1.6 in front of the main board's front edge,
+at its own box x, joined to it by two mouse-bite tabs.** `circuits/h7-seed-prototype/layout/panel.ts`.
+
+- **Why there.** In the box both hung boards lie under the main board, and each one's x span (13.5..37.5,
+  75.16..99.16) is inside the main board's front edge (9.58..103.08 at y 85.66). Each tab is the 1.6 gap and no longer.
+  The panel is no wider than the main board, and its bounding box is 109.66 x 101.66 (x 1.5..111.16, y 0.6..102.26).
+- **The transform, per hung board, box to panel:** no rotation, no flip, x unchanged, **y + 16.76** (the rear edge, box
+  y 70.5, to the main front edge 85.66 plus the 1.6 gap). `toPanel`, `toBox` and `poseToPanel` apply it. Every
+  hung-board figure stays in the box frame in the layout data (`footswitch.ts`, `outline.ts`, `clearances.ts`), so a
+  height or volume check reads the box frame and maps a panel position back with `toBox`. Tested on a known point:
+  FSW1's axis, box (25.5, 77), is panel (25.5, 93.76), and maps back.
+- **The tabs, to PCBWay's published panel rules** (https://www.pcbway.com/pcb_prototype/Panel_Requirements_for_Assembly.html):
+  "1.6mm space is needed between boards"; breaking holes "regular diameter is 0.55mm-0.6mm"; "Holes space has to be
+  >=0.35mm, usually we will add 5-6 holes to each tab"; "Tab width has to be at least 2mm". Two tabs per hung board,
+  6.0 wide, their centres 4.0 in from the hung board's left and right edges: MB1 x 14.5..20.5, MB2 30.5..36.5, MB3
+  76.16..82.16, MB4 92.16..98.16. Each carries `h7_seed_prototype:MouseBite_Tab_2x5_NPTH_D0.6mm_P1.15mm_Gap1.6mm`:
+  five Ø0.6 NPTH holes at 1.15 pitch on each of the tab's two break lines, so both boards break clean and the tab
+  falls away. The pitch leaves 0.55 between holes, which meets the repository fab standard's 0.5 hole-to-hole as well
+  as PCBWay's 0.35 (a 1.0 pitch, 0.4 between holes, drew 32 `hole_to_hole` warnings and was changed).
+  "5-6 holes to each tab" is read as per break line; with a row on each line a tab has ten.
+- **The outline** is one closed ring: the main outline with each hung board joined through its two tabs. The gap
+  between a hung board's two tabs is enclosed on four sides, so it is an internal Edge.Cuts slot (`PANEL_SLOTS`), like
+  the axis holes. This is the method the plan's KiCad-link report tested (one merged outline plus NPTH rows, no KiKit:
+  DRC and gerbers clean); separate outlines joined by overlapping tab shapes are `invalid_outline` there.
+- **No V-score:** any score between the hung boards would run on through the main board, and the main outline is not
+  a rectangle.
+- **Cost if wrong:** the panel order costs what PCBWay charges for one design with tabs; no price is published. A tab
+  in a place the owner does not want moves with `TAB_INSET` and one `make pcb-geometry`.
+
+### CR-SEED-PANEL-CROSS-NETS
+
+Controller ruling (the owner may override). **Three nets cross between the boards through the soldered two-wire lead,
+and on a routed panel DRC expects exactly their gaps between boards, named with their reason:** `/GND`;
+`Net-(J12-Pin_1)` (the model's `panel_FSW1_SW`: the schematic leaves it unlabelled, so KiCad names it after J12's pin 1);
+and `Net-(J14-Pin_1)` (`panel_FSW2_SW`). `CROSS_BOARD_NETS` in `layout/board-geometry.ts`; the board test derives the
+list off the board (the nets a hung-board part shares with a main-board part) and holds it equal.
+
+- **How they appear to DRC (measured):** as unconnected items. A tab is bare FR4 and carries no copper, so KiCad sees
+  no path between the boards. On the unrouted board, `/GND`'s ratsnest runs from SW7's and SW8's pad 2 to main-board
+  GND pads; the two switched lines run from SW7/SW8 to J13/J15, which are still parked.
+- **The allowance** (`tools/pcb/drc-cross-board.ts`, read by `drc-policy.ts` from the board's geometry): an unconnected
+  item is expected only when its net is one of the three, its two ends lie inside two DIFFERENT boards' outlines, and
+  that net has crossed no more than twice (one fewer than the panel's three boards). Anything else - another net, a
+  named net's gap within one board, an end on no board (a parked part), an item with no positions, a third crossing -
+  still fails a routed board (`tests/pcb/drc-cross-board.test.ts`). It is not a blanket waiver, and an unrouted board
+  still counts every item.
+- **Cost if wrong:** none to copper; if the lead were ever copper across a tab, the allowance would simply go unused.
+
+### CR-SEED-STANDOFF-HOLES
+
+Controller ruling (the owner may override); supersedes CR-SEED-BOARD-HOLES for the Ø3.2 holes. **The standoff holes
+are drilled NPTH footprints, `h7_seed_prototype:MountingHole_3.2mm_M3_Washer7.0mm`, board-only and locked: MH1-MH4 on
+the main board at (17, 78), (34, 78), (78.66, 78), (95.66, 78); MH5-MH6 on FSW1 and MH7-MH8 on FSW2, the same holes
+moved by the panel transform.** `docs/standards/pcbway-fab-rules.md:36` holds a mounting hole to the NPTH drilled
+tolerance, ±0.05; a milled Edge.Cuts circle gets only the routing tolerance (review of Task 6, M3).
+
+- **The footprint** is pt2399-core's washer-courtyard hole, byte for byte (the panel test holds the two files equal;
+  `tests/pcb/mounting-hardware.test.ts` derives pt2399-core's from KiCad's stock `MountingHole_3.2mm_M3`). The name
+  was verified on disk: KiCad's own library has no `..._Washer7.0mm`; this repository's derived one is in
+  `circuits/pt2399-core/pt2399-core.pretty/`, and is now copied into the h7 project library.
+- **How KiCad parity treats a footprint with no symbol:** as `extra_footprint`, unless the footprint carries the
+  "Not in schematic" attribute (`board_only`), which parity skips for extra and duplicate references
+  (`drc_test_provider_schematic_parity.cpp`, 10.0.5). That is KiCad's own mechanism, and MH1-MH8 and MB1-MB4 carry it.
+  The model check exempts them by footprint NAME, with a reason, and only with `board_only` set
+  (`boardOnlyFootprints` in `layout/model-boards.ts`).
+- **The keep-out round each hole changes, and why.** A rule area that forbids pads or footprints rejects the hole it
+  surrounds: measured, 16 `items_not_allowed` (the NPTH pad and the footprint of each of MH1-MH8). pt2399-core met
+  the same (`tools/pcb/mounting-hardware-forms.ts`). So each standoff keep-out is now two rule areas: copper (tracks,
+  vias, pour forbidden; pads and footprints allowed) on both copper layers, and footprints forbidden on the underside
+  only. On the top side the hole's washer courtyard (r 3.5) keeps parts out instead, through `courtyards_overlap`;
+  it encloses the keep-out (r 3.387 circumscribed: max(head 2.8, hex 2.887) + 0.5), so it reaches at least as far.
+  Negative controls (geometry test): a resistor on the underside under MH1 is `items_not_allowed`; one on the top
+  side at MH2 is `courtyards_overlap` with MH2.
+- **Cost if wrong:** none to copper; a part that would have been allowed between r 3.387 and r 3.5 on the top side is
+  now refused.
+
+### Findings recorded for the controller (Task 6d), not ruled
+
+- **The twelve courtyard overlaps are all between locked anchors, and MC §4.2's mechanism does not clear any of
+  them.** MC §4.2 says the pot/button overlap is "declared on the button footprint with the footprint attribute
+  'Exempt from courtyard requirement'". Measured on KiCad 10.0.5: that attribute (`allow_missing_courtyard`, set on
+  SW1-SW6 on a copy) leaves all six pot/button overlaps reported; it exempts a footprint from HAVING a courtyard, not
+  from overlap. It is therefore NOT applied. A KiCad custom rule, `(constraint courtyard_clearance (min -100mm))` with a
+  condition naming one pair, did clear that pair on a copy; it is a criterion, so it is the controller's to rule on.
+  The twelve, overlap measured from pcbnew's courtyard polygons:
+  - by design (MC §4.2, a pot and a button on one axis, never both fitted): SW1/RV5, SW2/RV6, SW3/RV7, SW4/RV8,
+    SW5/RV9, SW6/RV10, each 71.08 mm² on F.CrtYd, 9.49 x 7.49;
+  - pot against pot, the front row's courtyard over the back row's: RV5/RV8, RV7/RV10, RV9/RV6, each 147.34 mm² on
+    F.CrtYd, 17.99 x 8.19;
+  - jack against jack, side by side on the underside: J4/J5, J6/J7, J7/J16, each 11.56 mm² on B.CrtYd, 27.52 x 0.42.
+  The last six are a fact about layout B, which is the owner's; the anchors do not move, and they stay failing DRC.
+- **The exclude-from-BOM parity mismatch (J13, J15, J17, J18) is fixed on the board side.** Cause: the library
+  footprints carry `exclude_from_bom` (and `exclude_from_pos_files`) of their own -
+  `Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm` and
+  `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` - while their symbols are in the BOM, and the headless update
+  did not set a footprint's attributes from its symbol. KiCad's own updater does (`board_netlist_updater.cpp`, 10.0.5),
+  and now so does `tools/pcb/update-from-schematic.py`. No page changed. Parity reports 0 `footprint_symbol_mismatch`.
+- **KiCad 10.0.5's false `net_conflict` occurs on this board: 407 items, recorded, not suppressed.** Every pad on an
+  auto-named net (`Net-(...)`, 376 pads, and `unconnected-(...)`, 31) draws "No corresponding pin found in schematic",
+  and no pad on a labelled net does; 407 is the count of netted pads on auto-named nets, repeated pad numbers counted
+  (a census in batches under the 199-per-type cap). The board's nets are the exported netlist's by construction, and
+  the model check confirms its connectivity. The parity netlist kicad-cli builds in-process has no pin entry for those
+  pads; this is consistent with upstream issue 26065 (fixed for 10.0.9: "the pcb parity service kept a private copy of
+  the schematic loader that skipped instance repair, so unconnected net names diverged"), not proven to be the same
+  mechanism. Effects: the parity verdict fails until KiCad moves past 10.0.9; the 199 cap means a genuine net_conflict
+  later in the board could go unreported, which the model check covers. The board test pins the shape (every parity
+  finding is this description on an auto-named net) so any other finding fails it.
 
 ## Choices left open
 
