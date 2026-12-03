@@ -51,6 +51,31 @@ from `/Users/orion/work/pedals-work/enclosure-spec/fuzz/models/`). Measured with
   Controller ruling (the owner may override): **the layout takes the wall thickness, 2.25, from this model
   and nothing else**; the plan sizes, depths and boss positions stay the design's (O-17, R-62 on F-5).
 
+**The Seed Rev7 model the owner supplied.** The owner then sent `ES_Daisy_Seed_Rev7-1.step` (in a zip,
+2026-12-02, no text; Electrosmith's model, exported 2025-02-20; sha256
+`704ba5e05340692ed94b9c85c3808bdea6cb7d908decaa592d760267f98e3323`). It is not committed (a 10 MB
+third-party file); the figures below are read from it with `tools/step_parts.py` (every solid's tight box,
+output in `tools/seed-rev7-solids.txt`) and `tools/step_rays.py` (vertical lines cast through it). Model
+frame: x across the board 0..18.00, y along it from the USB end 0..51.15, z up from the board's bottom face;
+the chips are on +z.
+
+| Item | From the model | Agrees with the photos? |
+| --- | --- | --- |
+| A, board | 18.00 x 51.15 x 1.115 thick | width 18.01 yes; length 51.51 in photo 7 is 0.36 longer (the jaw is probably not on the board edge) |
+| B, pin 1 | first pin centre 1.429 from the USB-end edge; row centres at x 1.409 and 16.649 (1.41 from each long edge, 15.24 apart) | 1.43 and 1.43, yes |
+| C, USB | micro-USB on the chip side, x 4.675..13.325 (8.65 wide, centred on the board), y -1.301..4.593 (**1.30 past the board edge**), z 0.59..3.90 | photo 3 reads 0.98 past the edge; the layout takes the model's 1.30, the larger |
+| D, debug connector | a 2 x 5 header on the chip side between the BOOT and RESET buttons: x 7.31..10.76, y 8.60..14.75, top at z 3.134 (2.02 above the board's top face) | 15.27 in photo 1 is close to its far side (14.75); 3.56 in photo 2 is not this figure, so the model's binds |
+| E, bottom side | yes: parts down to 1.97 below the board (the largest 6.23 x 5.00 at x 4.08..10.32, y 11.58..16.58) | not in the photos |
+| F, pin insulator | 2.54 (z -2.541..0), so the bottom-side parts (1.97) sit inside it; pins 8.04 below the board's bottom face | not in the photos |
+| Buttons | BOOT and RESET, x 2.62..5.82 and 12.27..15.47, y 9.69..13.89, caps to z 3.82 | |
+
+Controller ruling (the owner may override): **where the model and a photo reading differ, the layout takes
+the model's figure**, because it is the maker's geometry for this revision and the photo readings carry jaw
+placement; the larger USB overhang (1.30) is also the one that keeps more room in front of the port.
+
+**Still needed from the owner: G, the plugs** (the USB cable's plug and the ST-Link's cable connector:
+body length and width, straight or right-angle).
+
 **Pin 1.** With the chip side up and the USB end on the left, the photos show "1" printed at the bottom-left
 corner pin and "40" at the top-left, so pin 1 is the USB-end pin of the lower row in that view. The request
 drawing had put pin 1 at the top-left; the readings drawing corrects it.
