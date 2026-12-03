@@ -21,7 +21,8 @@ import { defaultKicadCli } from "../../lib/kicad/install.ts"
 import { BOARD_GEOMETRY_SOURCE } from "../../circuits/h7-seed-prototype/layout/board-geometry.ts"
 import { BOARD_HOLES, FIXED_VOLUMES, seedVolumes } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { HUNG_BOARD_ANCHORS } from "../../circuits/h7-seed-prototype/layout/footswitch.ts"
-import { MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+import { placeLocal } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { HUNG_BOARDS, PANEL_OUTLINE, PANEL_SLOTS, toBox } from "../../circuits/h7-seed-prototype/layout/panel.ts"
 import { socketPoses } from "../../circuits/h7-seed-prototype/layout/seed.ts"
 import { boardPath, loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
@@ -73,7 +74,7 @@ function drcViolations(board: string): readonly { type: string; items: readonly 
 function onCopy<T>(body: (board: string) => T): T {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "h7-geometry-"))
   try {
-    for (const f of fs.readdirSync(DIR)) if (/\.(kicad_pro|kicad_pcb)$|lib-table$/.test(f)) fs.copyFileSync(path.join(DIR, f), path.join(dir, f))
+    for (const f of fs.readdirSync(DIR)) if (/\.(kicad_pro|kicad_pcb|kicad_dru)$|lib-table$/.test(f)) fs.copyFileSync(path.join(DIR, f), path.join(dir, f))
     return body(path.join(dir, path.basename(BOARD)))
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
@@ -107,6 +108,23 @@ describe("anchors and board-only footprints", () => {
       const p = poses.find((q) => q.ref === a.ref)
       if (p === undefined) throw new Error(`${a.ref} is not on the board`)
       expect({ ...toBox(b, p), rotation: p.rotation, side: p.side }).toEqual({ x: a.x, y: a.y, rotation: a.rotation, side: a.side })
+    }
+  })
+  test("each hung switch's body is centred on its footswitch axis, pads across the board, inside the hung outline", () => {
+    for (const [b, axis] of [["fsw1", { x: 25.5, y: 77 }], ["fsw2", { x: 87.16, y: 77 }]] as const) {
+      const sw = HUNG_BOARD_ANCHORS[b][0]
+      if (sw === undefined) throw new Error(`${b} has no switch anchor`)
+      // The B3F footprint's F.Fab body centre is (3.25, 2.25) in its own frame (CR-SEED-HUNG-SWITCH).
+      const centre = placeLocal(sw, { x: 3.25, y: 2.25 })
+      expect([Math.abs(centre.x - axis.x) < 1e-9, Math.abs(centre.y - axis.y) < 1e-9]).toEqual([true, true])
+      expect(Math.abs(placeLocal(sw, { x: 0, y: 0 }).x - placeLocal(sw, { x: 6.5, y: 0 }).x)).toBeLessThan(1e-9)
+      const outline = b === "fsw1" ? FSW1_OUTLINE : FSW2_OUTLINE
+      for (const local of [{ x: 0, y: 0 }, { x: 6.5, y: 0 }, { x: 0, y: 4.5 }, { x: 6.5, y: 4.5 }]) {
+        const pad = placeLocal(sw, local)
+        const inside = pad.x - 0.85 > Math.min(...outline.map((q) => q.x)) && pad.x + 0.85 < Math.max(...outline.map((q) => q.x)) &&
+          pad.y - 0.85 > Math.min(...outline.map((q) => q.y)) && pad.y + 0.85 < Math.max(...outline.map((q) => q.y))
+        expect({ b, local, inside }).toEqual({ b, local, inside: true })
+      }
     }
   })
   test("MH1-MH8 and MB1-MB4: their footprints, at their places, board-only and locked", () => {

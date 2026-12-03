@@ -7,6 +7,10 @@
  * - its net is one of the named nets (read from the item's own description, `... [<net>] of <ref>`), and
  * - its two ends lie on two DIFFERENT boards of the panel (point in each board's outline), and
  * - that net has not already used up its crossings: at most one fewer than the panel's boards.
+ * WHICH two boards is not restricted: a GND gap between two hung boards (fsw1 to fsw2) is expected too. Neither hung
+ * board is wired to the other, but KiCad's ratsnest is a spanning tree over the whole net and may join any two islands
+ * of it, so a fsw1-fsw2 edge is a legitimate report of the same lead-joined net; the per-net count bounds it. The
+ * h7 board test asserts which two boards each expected gap joins on the committed board.
  * Anything else - another net, a named net's gap within one board, an end on no board (a part still parked), an item
  * KiCad gave no positions - is unexpected, and a routed board fails on it.
  */

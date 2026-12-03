@@ -122,8 +122,15 @@ afterwards: `tests/circuits/drafted-render-binding.test.ts` (every committed ren
 and `tests/circuits/drafted-kicad-round-trip.test.ts` both pass. The owner's 2026-12-03 re-approval of the pages does
 not cover this file.
 
+**The change reaches the schematic's own netlist export.** With the Power patterns in the project, `kicad-cli sch
+export netlist` writes `(class "Power,Default")` on those 16 nets in place of `(class "Default")`, and lists 5
+multi-unit symbols' tstamps in another order, so the committed fixture `tests/fixtures/h7-seed-prototype.net` changed
+with it (commit e981bbc1; components, nodes and net names unchanged; that commit's message calls the nets unchanged,
+which is wrong about the class lines). If the owner rejects the board settings, the fixture reverts with them.
+
 The board files beside the schematic are the PCB's, not the drawing's: `h7-seed-prototype.kicad_pcb`, `pcb-board.json`,
-`Makefile`, `model-partition.json` and `HAND-PLACEMENT.md` (plan 2 Task 6d; `docs/h7-seed-prototype/decisions.md`,
+`Makefile`, `model-partition.json`, `h7-seed-prototype.kicad_dru` (custom DRC rules, written from
+`circuits/h7-seed-prototype/layout/drc-rules.ts`) and `HAND-PLACEMENT.md` (plan 2 Task 6d; `docs/h7-seed-prototype/decisions.md`,
 CR-SEED-PANEL). Each `.svg` beside a sheet and each `renders/<page>.png` (300 dpi, from the PDF) is
 `repair/tools/render-all.sh`'s render of that sheet's committed bytes with the pinned kicad-cli.
 

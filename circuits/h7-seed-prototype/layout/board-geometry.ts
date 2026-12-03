@@ -63,6 +63,17 @@ const STANDOFF_REASON = "a drilled M3 standoff hole (CR-SEED-HUNG-STANDOFF, pcbw
 const MOUSE_BITE_REASON = "a mouse-bite tab between the main board and a hung board (CR-SEED-PANEL): panel hardware with no schematic symbol"
 
 const standoffs = named<BoardHole>(BOARD_HOLES, HUNG_BOARDS.flatMap(standoffNames), "hole")
+
+/**
+ * Each drilled standoff hole and the keep-out round it, by the keep-out's name as `BOARD_GEOMETRY_SOURCE.panel`
+ * writes it (main-board holes by their `clearances.ts` name, hung-board ones with " (<BOARD> board)"). Read by
+ * `./drc-rules.ts` to keep other parts' pads out of each standoff area.
+ */
+export const STANDOFF_HOLES: readonly { readonly ref: string; readonly keepout: string }[] = [
+  ...standoffs.map((h, i) => ({ ref: `MH${i + 1}`, keepout: h.name })),
+  ...HUNG_BOARDS.flatMap((b, bi) => standoffNames(b).map((n, i) => ({ ref: `MH${standoffs.length + 2 * bi + i + 1}`, keepout: `${n} (${b.toUpperCase()} board)` }))),
+]
+
 const boardOnlyFootprints: BoardGeometry["boardOnlyFootprints"] = [
   ...standoffs.map((h, i) => ({ ref: `MH${i + 1}`, footprint: STANDOFF_FOOTPRINT, x: h.x, y: h.y, reason: `${h.name} on the main board: ${STANDOFF_REASON}` })),
   ...HUNG_BOARDS.flatMap((b, bi) => named<BoardHole>(BOARD_HOLES, standoffNames(b), "hole").map((h, i) => {

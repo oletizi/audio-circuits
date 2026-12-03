@@ -1,0 +1,52 @@
+(version 1)
+(rule "R18 pot or button, never both: RV5 SW1"
+	(condition "(A.Reference == 'RV5' && B.Reference == 'SW1') || (A.Reference == 'SW1' && B.Reference == 'RV5')")
+	(constraint courtyard_clearance (min -100mm)))
+(rule "R18 pot or button, never both: RV6 SW2"
+	(condition "(A.Reference == 'RV6' && B.Reference == 'SW2') || (A.Reference == 'SW2' && B.Reference == 'RV6')")
+	(constraint courtyard_clearance (min -100mm)))
+(rule "R18 pot or button, never both: RV7 SW3"
+	(condition "(A.Reference == 'RV7' && B.Reference == 'SW3') || (A.Reference == 'SW3' && B.Reference == 'RV7')")
+	(constraint courtyard_clearance (min -100mm)))
+(rule "R18 pot or button, never both: RV8 SW4"
+	(condition "(A.Reference == 'RV8' && B.Reference == 'SW4') || (A.Reference == 'SW4' && B.Reference == 'RV8')")
+	(constraint courtyard_clearance (min -100mm)))
+(rule "R18 pot or button, never both: RV9 SW5"
+	(condition "(A.Reference == 'RV9' && B.Reference == 'SW5') || (A.Reference == 'SW5' && B.Reference == 'RV9')")
+	(constraint courtyard_clearance (min -100mm)))
+(rule "R18 pot or button, never both: RV10 SW6"
+	(condition "(A.Reference == 'RV10' && B.Reference == 'SW6') || (A.Reference == 'SW6' && B.Reference == 'RV10')")
+	(constraint courtyard_clearance (min -100mm)))
+(rule "R19 wall jacks 1.6 apart body to body: J4 J5"
+	(condition "(A.Reference == 'J4' && B.Reference == 'J5') || (A.Reference == 'J5' && B.Reference == 'J4')")
+	(constraint courtyard_clearance (min -0.5mm)))
+(rule "R19 wall jacks 1.6 apart body to body: J6 J7"
+	(condition "(A.Reference == 'J6' && B.Reference == 'J7') || (A.Reference == 'J7' && B.Reference == 'J6')")
+	(constraint courtyard_clearance (min -0.5mm)))
+(rule "R19 wall jacks 1.6 apart body to body: J7 J16"
+	(condition "(A.Reference == 'J7' && B.Reference == 'J16') || (A.Reference == 'J16' && B.Reference == 'J7')")
+	(constraint courtyard_clearance (min -0.5mm)))
+(rule "standoff MH1: no other part's pad"
+	(condition "A.Type == 'Pad' && !A.memberOfFootprint('MH1') && A.intersectsArea('keepout: FSW1 standoff hole A (copper)')")
+	(constraint disallow pad))
+(rule "standoff MH2: no other part's pad"
+	(condition "A.Type == 'Pad' && !A.memberOfFootprint('MH2') && A.intersectsArea('keepout: FSW1 standoff hole B (copper)')")
+	(constraint disallow pad))
+(rule "standoff MH3: no other part's pad"
+	(condition "A.Type == 'Pad' && !A.memberOfFootprint('MH3') && A.intersectsArea('keepout: FSW2 standoff hole A (copper)')")
+	(constraint disallow pad))
+(rule "standoff MH4: no other part's pad"
+	(condition "A.Type == 'Pad' && !A.memberOfFootprint('MH4') && A.intersectsArea('keepout: FSW2 standoff hole B (copper)')")
+	(constraint disallow pad))
+(rule "standoff MH5: no other part's pad"
+	(condition "A.Type == 'Pad' && !A.memberOfFootprint('MH5') && A.intersectsArea('keepout: FSW1 standoff hole A (FSW1 board) (copper)')")
+	(constraint disallow pad))
+(rule "standoff MH6: no other part's pad"
+	(condition "A.Type == 'Pad' && !A.memberOfFootprint('MH6') && A.intersectsArea('keepout: FSW1 standoff hole B (FSW1 board) (copper)')")
+	(constraint disallow pad))
+(rule "standoff MH7: no other part's pad"
+	(condition "A.Type == 'Pad' && !A.memberOfFootprint('MH7') && A.intersectsArea('keepout: FSW2 standoff hole A (FSW2 board) (copper)')")
+	(constraint disallow pad))
+(rule "standoff MH8: no other part's pad"
+	(condition "A.Type == 'Pad' && !A.memberOfFootprint('MH8') && A.intersectsArea('keepout: FSW2 standoff hole B (FSW2 board) (copper)')")
+	(constraint disallow pad))

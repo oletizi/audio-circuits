@@ -27,6 +27,13 @@ import { isInClass, surveyNetClasses } from "../../tools/pcb/netclass-survey.ts"
 import { runDrc, type DrcReport } from "../../tools/pcb/drc.ts"
 import { verdictOf } from "../../tools/pcb/drc-policy.ts"
 import { loadBoardGeometry } from "../../tools/pcb/geometry-source.ts"
+import { compareBoardToNetlist } from "../../tools/pcb/board-netlist-compare.ts"
+import { defaultExportNetlist } from "../../tools/pcb/update-io.ts"
+import { importNetlist, type ImportedNetlist } from "../../lib/kicad/netlist.ts"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
+import { afterAll } from "bun:test"
+
+afterAll(cleanUpTempScratch)
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-prototype/h7-seed-prototype")
 const config = loadPcbBoardConfig(DIR)
@@ -102,6 +109,31 @@ describe("the project's board settings", () => {
   })
 })
 
+describe("the board against the schematic's netlist, uncapped", () => {
+  let netlist: ImportedNetlist | undefined
+  /** The committed pages' netlist, exported with the real kicad-cli. */
+  function pages(): ImportedNetlist {
+    if (netlist !== undefined) return netlist
+    const out = path.join(freshTempScratch("h7-board-netlist-"), "pages.net")
+    defaultExportNetlist(path.join(DIR, `${config.basename}.kicad_sch`), out)
+    netlist = importNetlist(fs.readFileSync(out, "utf8"))
+    return netlist
+  }
+  test("every pin the netlist names is on its net on the board, and every netted pad is one it names: 824 of 824, no mismatch", () => {
+    const result = compareBoardToNetlist(readBoardFootprints(BOARD), pages())
+    expect(result.mismatches).toEqual([])
+    expect(result.pins).toBe(824)
+    expect(result.padKeys).toBe(824)
+  }, 60000)
+  test("control: one pad moved to the wrong net is reported", () => {
+    const footprints = readBoardFootprints(BOARD).map((f) =>
+      f.ref !== "C1" ? f : { ...f, pads: f.pads.map((p, i) => (i === 0 ? { ...p, net: "/GND_NOT_THIS" } : p)) })
+    const moved = footprints.find((f) => f.ref === "C1")?.pads[0]
+    if (moved === undefined) throw new Error("C1 has no pads")
+    expect(compareBoardToNetlist(footprints, pages()).mismatches.map((m) => [m.ref, m.pad, m.board])).toContainEqual(["C1", moved.number, "/GND_NOT_THIS"])
+  }, 60000)
+})
+
 describe("KiCad's DRC with schematic parity", () => {
   test("parity: no missing, extra or mismatched footprint; every finding is 10.0.5's false net_conflict on an auto-named net", () => {
     const r = report()
@@ -115,19 +147,22 @@ describe("KiCad's DRC with schematic parity", () => {
       const net = item.items?.[0]?.description.match(/\[(.*)\] of /)?.[1] ?? "<no net>"
       expect({ net, auto: /^(Net|unconnected)-\(/.test(net) }).toEqual({ net, auto: true })
     }
-    // 199 is KiCad's per-type cap (drc_engine.cpp ERROR_LIMIT), not the count: the census is in the Task 6d report.
+    // 199 is KiCad's per-type cap (drc_engine.cpp ERROR_LIMIT), not the count (407, decisions.md "Findings recorded
+    // for the controller"). THIS LINE IS EXPECTED TO FAIL once the pinned KiCad reaches 10.0.9, where the false
+    // conflicts go: then parity should report none, so replace this block with an assertion that schematicParity is
+    // empty and drop the auto-named-net loop above. The uncapped comparison below does not depend on either.
     expect(r.schematicParity.length).toBe(199)
     expect(verdictOf(r, { routed: false }).pass).toBe(false)
   }, 120000)
 
-  test("DRC: no malformed outline, nothing in a keep-out; the courtyard overlaps are the twelve between locked anchors", () => {
+  test("DRC: no malformed outline, nothing in a keep-out; the only courtyard overlaps left are the three pot/pot terminal collisions", () => {
     const r = report()
     expect(r.violations.filter((v) => v.type === "invalid_outline" || v.type === "items_not_allowed")).toEqual([])
+    // The six pot/button alternatives (R18) and the three wall-jack pairs (R19) are allowed by the board's .kicad_dru,
+    // pair by pair; the pot/pot overlaps are a terminal collision in layout B, open with the owner, and stay failing.
     const pairs = r.violations.filter((v) => v.type === "courtyards_overlap")
       .map((v) => (v.items ?? []).map((i) => i.description.replace(/^Footprint /, "")).sort().join("/")).sort()
-    expect(pairs).toEqual([
-      "J16/J7", "J4/J5", "J6/J7", "RV10/RV7", "RV10/SW6", "RV5/RV8", "RV5/SW1", "RV6/RV9", "RV6/SW2", "RV7/SW3", "RV8/SW4", "RV9/SW5",
-    ])
+    expect(pairs).toEqual(["RV10/RV7", "RV5/RV8", "RV6/RV9"])
   }, 120000)
 
   test("the soldered lead's nets show as unconnected between boards, and the allowance names them", async () => {

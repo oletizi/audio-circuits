@@ -1856,7 +1856,13 @@ path.** `POWER_NETS` in `circuits/h7-seed-prototype/layout/net-classes.ts` is th
 `.kicad_pro` names exactly the listed nets it carries, and tests/circuits/h7-seed-prototype-board.test.ts holds
 both and measures the assignment through `pcbnew`. **Since Task 6d** the one board carries the SCHEMATIC's net names,
 so the `.kicad_pro` patterns are these nets' schematic names (`/GND`, `Net-(D1-A)` for `power_VIN_JACK`, and so on),
-found by the model check's net correspondence; the list below stays in the model's names.
+found by the model check's net correspondence; the list below stays in the model's names. **And the schematic's own
+netlist now carries the class:** with these patterns in the project, `kicad-cli sch export netlist` writes
+`(class "Power,Default")` on the 16 nets in place of `(class "Default")`, so the committed fixture
+`tests/fixtures/h7-seed-prototype.net` changed with them (commit e981bbc1: the 16 class lines, 5 multi-unit tstamps
+lines reordered, the date; components, nodes and net names unchanged). That commit's message says "nets are
+unchanged", which is wrong about the class lines; this entry is the correction. The fixture reverts with the
+`.kicad_pro` if the owner rejects the board settings.
 
 In Power:
 - `GND`: every return current on the board.
@@ -2126,13 +2132,68 @@ tolerance, ±0.05; a milled Edge.Cuts circle gets only the routing tolerance (re
   it encloses the keep-out (r 3.387 circumscribed: max(head 2.8, hex 2.887) + 0.5), so it reaches at least as far.
   Negative controls (geometry test): a resistor on the underside under MH1 is `items_not_allowed`; one on the top
   side at MH2 is `courtyards_overlap` with MH2.
-- **Cost if wrong:** none to copper; a part that would have been allowed between r 3.387 and r 3.5 on the top side is
-  now refused.
+- **Cost, as the Task 6d review found it, and what fix round 1 put back:**
+  - tracks, vias and copper pour are still kept out of each standoff area on both layers by the rule area;
+  - the rule area no longer forbids OTHER parts' pads (it must allow the hole's own). Fix round 1 restores that with
+    a scoped custom rule in the board's `.kicad_dru` (`layout/drc-rules.ts`): `disallow pad` for every pad that
+    intersects the standoff's copper keep-out and is not a pad of that hole's footprint (`memberOfFootprint`).
+    Control (tests/circuits/h7-seed-prototype-drc-rules.test.ts): R1's pad placed inside MH1's area fails with
+    `items_not_allowed` naming the rule, and no MH pad is flagged;
+  - on the top side, other parts' BODIES are kept out by the washer courtyard alone, through `courtyards_overlap`.
+    That is why the pot/button and wall-jack allowances (R18, R19) are pair-scoped: a global negative
+    `courtyard_clearance` would silently remove this protection, and the rules test refuses any rule whose condition
+    does not name its parts;
+  - a part that would have been allowed between r 3.387 and r 3.5 on the top side is now refused.
+
+### CR-SEED-POT-BUTTON-ALTERNATIVES (ruling R18)
+
+Controller ruling (the owner may override); plan 2 ruling R18, Task 6d fix round 1. **Each position's pot and its
+button may overlap at the courtyard: one negative `courtyard_clearance` custom rule per pair, scoped by both
+references, in the board's `.kicad_dru`.** The pairs are the population manifest's (`circuits/h7-seed-prototype/
+manifest.ts` `alternatives`: the `pot` option against the switch of the `button` option): RV5/SW1, RV6/SW2, RV7/SW3,
+RV8/SW4, RV9/SW5, RV10/SW6. Rule text from `circuits/h7-seed-prototype/layout/drc-rules.ts`.
+
+- **Why:** MC §4.2: each position carries the pot footprint and the button footprint on one axis, "a pot and a button
+  cannot both be fitted". MC §4.2 names the attribute "Exempt from courtyard requirement" for this; the KiCad 10 PCB
+  manual says what that attribute does - "If exempt from courtyard requirement is checked, the footprint will not
+  trigger a DRC violation if it does not contain a courtyard" - and, under Courtyards overlap, "A negative courtyard
+  clearance allows courtyards to intersect" (docs.kicad.org/10.0/en/pcbnew/pcbnew.html, as quoted by the Task 6d
+  review). Measured on 10.0.5: the attribute clears none of the six; the pair-scoped rule clears each.
+- **Never global** (CR-SEED-STANDOFF-HOLES: the standoffs' top-side protection is a courtyard). Control: SW2 moved
+  onto RV5's courtyard (not its pair) still fails `courtyards_overlap`.
+- **Measured:** the depth in a negative `courtyard_clearance` does not bound the overlap on 10.0.5 (-0.01 mm cleared a
+  0.42 overlap as -0.5 did), so the rule's -100 mm is not a tolerance; the pair scope is the whole rule.
+- **Cost if wrong:** a pot and a button of the same position fitted together would not be flagged by DRC; the
+  population manifest is what keeps them apart.
+
+### CR-SEED-WALL-JACK-COURTYARDS (ruling R19)
+
+Controller ruling (the owner may override); plan 2 ruling R19, Task 6d fix round 1. **J4/J5, J6/J7 and J7/J16 may
+overlap at the courtyard: one negative `courtyard_clearance` rule per pair (min -0.5 mm), scoped by both references.**
+
+- **Why (the Task 6d review's measurement):** the NMJ6HCD2 is 18.20 wide in plan (Neutrik drawing and STEP,
+  CR-SEED-NMJ6-REAR-EXTENT; the footprint's Fab outline agrees, 11.30..29.50 for J4). The axes are 19.8 apart (20.4,
+  40.2, 60.0), so the bodies are **1.6 clear body to body**, above layout B's 1 mm part clearance. The stock
+  footprint's B.CrtYd is about 1.0 outside the body on each side, so the courtyards overlap by about **0.42, over
+  27.52**. Every pad of each jack lies inside its own body; the nearest foreign pad (J5's TN, copper edge y 30.59) is
+  1.09 from J4's body edge in plan, so no foreign pad sits under a body. The 8.70-wide rear tab is on the axis and adds
+  nothing across.
+- **Cost if wrong:** a jack swapped for a wider one would not be flagged at these three pairs.
 
 ### Findings recorded for the controller (Task 6d), not ruled
 
-- **The twelve courtyard overlaps are all between locked anchors, and MC §4.2's mechanism does not clear any of
-  them.** MC §4.2 says the pot/button overlap is "declared on the button footprint with the footprint attribute
+- **The pot/pot courtyard overlaps are a TERMINAL COLLISION in layout B, open with the owner. They stay failing DRC,
+  and no anchor moves.** RV5/RV8, RV7/RV10 and RV9/RV6 (each 147.34 mm² on F.CrtYd, 17.99 x 8.19). The Task 6d
+  review's measurement: the front and rear pots of a column use the same three x columns (RV5's pins at x 23.5, 28.5,
+  33.5 on y 38; RV8's at x 33.5, 28.5, 23.5 on y 33). Each RV16AF-41 terminal runs radially from the body out to 16
+  from the shaft axis, at the lid end of the stack, then turns down to the board. On each column the two pots' radial
+  terminal runs are collinear over y 33..38, **5.0 mm**, in the same plane, and each pot's descending pin passes
+  through the other's terminal run. The bodies clear (Ø17 bodies 10.0 apart). The courtyard is drawn to the part here,
+  so its overlap reports a real interference. A column with a button at either position does not collide. **Caveat:**
+  the terminal shape is read from the Alpha catalogue's 2D side and front views (p. 3, RV16AF-41), not a 3D model.
+  The controller takes it to the owner with a drawing.
+- **The twelve courtyard overlaps as first measured, and MC §4.2's mechanism.** (Since fix round 1: the six
+  pot/button pairs are R18's and the three wall-jack pairs R19's; the three pot/pot overlaps above remain.) MC §4.2 says the pot/button overlap is "declared on the button footprint with the footprint attribute
   'Exempt from courtyard requirement'". Measured on KiCad 10.0.5: that attribute (`allow_missing_courtyard`, set on
   SW1-SW6 on a copy) leaves all six pot/button overlaps reported; it exempts a footprint from HAVING a courtyard, not
   from overlap. It is therefore NOT applied. A KiCad custom rule, `(constraint courtyard_clearance (min -100mm))` with a
@@ -2142,8 +2203,8 @@ tolerance, ±0.05; a milled Edge.Cuts circle gets only the routing tolerance (re
     SW5/RV9, SW6/RV10, each 71.08 mm² on F.CrtYd, 9.49 x 7.49;
   - pot against pot, the front row's courtyard over the back row's: RV5/RV8, RV7/RV10, RV9/RV6, each 147.34 mm² on
     F.CrtYd, 17.99 x 8.19;
-  - jack against jack, side by side on the underside: J4/J5, J6/J7, J7/J16, each 11.56 mm² on B.CrtYd, 27.52 x 0.42.
-  The last six are a fact about layout B, which is the owner's; the anchors do not move, and they stay failing DRC.
+  - jack against jack, side by side on the underside: J4/J5, J6/J7, J7/J16, each 11.56 mm² on B.CrtYd, 27.52 x 0.42
+    (courtyard only: R19).
 - **The exclude-from-BOM parity mismatch (J13, J15, J17, J18) is fixed on the board side.** Cause: the library
   footprints carry `exclude_from_bom` (and `exclude_from_pos_files`) of their own -
   `Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm` and
