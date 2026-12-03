@@ -47,7 +47,7 @@ export const LM2940_12 = {
    * and on every S-1 adapter the part is in dropout, where "Higher quiescent currents only exist" (p. 1,
    * p. 13 section 7.1) and no maximum is published. This is an allowance read from the typical p. 9 Fig. 5
    * (5 V part, TJ 25 C): the 500 mA trace's dropout peak, about 48 mA at VIN about 6 V, taken as 50 mA. The
-   * 100 mA trace, which VA_PROTO's ~25 mA load lies under, peaks at about 12 mA; the larger trace is
+   * 100 mA trace, which VA_PROTO's load (`railVaBudget()`, below) lies under, peaks at about 12 mA; the larger trace is
    * carried because the curve is typical, drawn for another output voltage, and its labels were read
    * differently in review. Settled by the bring-up measurement CR-SEED-VA-PROTO names (Task 12).
    */

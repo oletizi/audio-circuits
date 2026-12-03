@@ -72,8 +72,10 @@ describe("powerBlock", () => {
     for (const branch of ["V_COIL", "V_LED", "V_MIDI", "3V3_PU"]) {
       const link = block.components.filter((c) => c.kind === "resistor" && members(block, branch).includes(`${c.id}.b`))
       expect(link.length).toBe(1)
-      expect(netOf(link[0] as Component, "a")).toBe(rail)
-      expect(link[0]?.parameters).toEqual({ ohms: 0 })
+      const [only] = link
+      if (only === undefined) throw new Error(`no 0 Ohm link from the 3.3 V rail to ${branch}`)
+      expect(netOf(only, "a")).toBe(rail)
+      expect(only.parameters).toEqual({ ohms: 0 })
     }
     const nets = new Set(block.components.flatMap((c) => c.units.flatMap((u) => Object.values(u.pins))).flatMap((x) => (x.kind === "net" ? [x.net] : [])))
     expect(nets.has("3V3_D")).toBe(false)
