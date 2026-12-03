@@ -1464,6 +1464,97 @@ Controller ruling (the owner may override).
   a 78xx) misleads only a reader of the page; the value field carries the MPN. A pin number wrong against the data
   sheet would put a net on the wrong lead of the built board; that is what the data sheet tables are there to catch.
 
+## Layout data: the box, layout B's anchors, the Seed and the outlines (plan 2, Task 3)
+
+`circuits/h7-seed-prototype/layout/` (`box.ts`, `anchors.ts`, `seed.ts`, `outline.ts`, with `pose.ts` and
+`footprint-geometry.ts`), checked by `tests/circuits/h7-seed-prototype-layout-data.test.ts`.
+
+### CR-SEED-SEED-HANDEDNESS
+
+Controller ruling (the owner may override). **The Seed's USB-C end faces the LEFT wall** (the J_OUT_L,
+J_OUT_R and J_EXP side), and contract pin 1 is the left end of the rear socket row, box (32.05, 13.22).
+
+The derivation, step by step, from the Seed's own pin numbering:
+
+1. **The Seed as Electrosmith numbers it.** `seed-measurements.md` lines 89-91: with the chip side up and
+   the USB end on the left, "1" is printed at the bottom-left corner pin and "40" at the top-left. The
+   numbering (`circuits/h7-platform/module-interface.json` lines 17-20; `architecture.md` line 128): pins
+   1-20 run down one row and 21-40 back up the other, 1 opposite 40, 20 opposite 21, pin 1 at the
+   USB-connector end. So in that view pins 1-20 run left to right along the lower row and 21-40 right to
+   left along the upper row.
+2. **Turn it face-down.** The Seed plugs into sockets on the main board's underside with its chips toward
+   the back plate. Turning it over is a rotation of the physical board; seen from above through the main
+   board, its pin pattern is therefore the MIRROR IMAGE of the chip-side view. Turned over its long axis
+   with the USB end kept on the left: pin 1 at the top-left, pins 1-20 left to right along the upper row,
+   pin 40 at the bottom-left.
+3. **Put its pins on layout B's socket rows.** The box frame is seen from above with the rear wall at the
+   top (`mechanical-and-controls.md` line 21). J1, which holds contract pins 1-20 (socket A pad n is pin
+   n, `circuits/h7-seed-prototype/blocks/seed.ts`), is the rear row, box y 13.22; J2, pins 21-40 (pad n is
+   pin n + 20), is the front row, y 28.46 (`mechanical-and-controls.md` line 253). Step 2's placement puts
+   pins 1-20 on the upper (rear) row: it matches. The only other way to lay the turned Seed along the rows
+   is that placement turned 180 degrees, which puts pins 1-20 on the front row, J2's: it does not.
+4. **Result.** The USB end is at the left: pin 1 at box (32.05, 13.22), pin 20 at (80.31, 13.22), pin 21
+   at (80.31, 28.46), pin 39 (VIN) at (34.59, 28.46), pin 40 at (32.05, 28.46). The socket anchors are
+   placed so: J1 on the underside at rotation 270 with pad 1 at (32.05, 13.22) and its pads running +x; J2
+   at rotation 90 with pad 1 at (80.31, 28.46) and its pads running -x.
+
+The test holds it: `contract pin 1 and pin 39 land where the Seed's own pins 1 and 39 do, plugged
+face-down` compares every socket pad (read from the footprint on disk and placed by KiCad's convention,
+which was cross-checked against pcbnew) with the Seed's own pin under its face-down placement; with the
+sockets mirrored (the negative control) pins 1 and 39 no longer agree. A second test holds that the
+Seed's placement is a proper rotation with its chips down, not a reflection.
+
+**Disagreement with the envelope study (open item AUDIO-BOARD-MECH-LAYOUT).** The envelope's numbers
+(FIG-USB-PLUG-COLUMN, `mechanical-and-controls.md` lines 210 and 259, as the geometry survey
+`docs/superpowers/plans/2026-12-02-h7-seed-prototype-layout-inputs/geometry-survey.md` §3 solves them) map
+the module frame onto the box frame by a pure rotation, box x = 80.32 - my, box y = 13.22 + mx, which puts
+contract pin 1 at the RIGHT end of the rear row, (80.32, 13.22), and the USB end toward J_IN_L. The module
+frame is "seen from the module's component face" (`mechanical-and-controls.md` line 21) and that face
+points at the back plate, so a map into the from-above box frame must be a reflection, which a pure
+rotation is not. This ruling's placement is the mirror image of the envelope's across the socket centre
+x 56.18. It decides the Seed sockets only; where our own module's outline (layout B's 28.85..83.82,
+placed by the envelope's rotation) lands under the same contract numbering is the module's question and
+is not changed here.
+
+- **Cost if wrong:** a mirrored footprint puts VIN on a signal pin (`architecture.md` line 128). The
+  derivation rests on the photo's printed "1" and "40" and on J1 holding pins 1-20 on the rear row;
+  bring-up confirms pin 1 before power (MODULE-SOCKET-MATE).
+- **If the owner overrides** (USB end to the right): J1 and J2 swap ends (J1 rotation 90 at x 80.31, J2
+  rotation 270 at x 32.05), and `SEED_PLACEMENT` turns 180 degrees about the vertical.
+
+**A model-frame note, which does not move a pin.** `layout/seed.ts` keeps the Seed's geometry in the Rev7
+STEP model's frame. Reading that frame as right-handed puts pin 1 in the row at model x 16.649;
+`seed-measurements.md` line 70 names the button at x 2.62..5.82 BOOT, and photo 6 prints BOOT beside the
+pin-1 row, which would put pin 1 at x 1.409 instead. The solids listing names no part, so this is not
+settled here. It moves only the Seed's asymmetric parts across its 18 mm width (the 6.23 x 5.00
+bottom-side part, the debug header's pin solids) by up to about 1.8 mm, not any contract pin and not the
+wall the USB-C faces, both of which come from the physical view in steps 1-4.
+
+### CR-SEED-WALL-CLEARANCE
+
+Controller ruling (the owner may override). **The main board's edge keeps 1.5 from every wall: 0.5 plus
+the 1 mm tolerance** (`mechanical-and-controls.md` line 285). The corner allowances, 9.58 square
+(`mechanical-and-controls.md` line 142, `layout-B.svg` lines 119-122), are cut out as they stand, with no
+clearance added: each is already the provisional room for a boss whose diameter is not dimensioned (boss
+centre 4.58 from both walls, plus 5.0). The main outline is x 1.5..111.16, y 1.5..85.66, less the four
+corner squares. The hung boards are MC §5's 24 x 15 rectangles at layout B's positions (line 277).
+
+- **Cost:** layout B puts the relays 1.5 from the rear wall (line 275), on the board's edge line. With the
+  relay bodies centred in their allotment, relay pads 5-8 sit 0.97 from the rear edge, so their 1.7
+  copper reaches within 0.12 of it. Whether that meets the fab floor's copper-to-edge rule is Task 6's and
+  Task 9's to check; this ruling does not move an anchor to make it.
+- **If the owner overrides:** the outline polygon in `layout/outline.ts` changes; no anchor moves.
+
+### CR-SEED-LAYOUT-ANCHORS
+
+Controller ruling (the owner may override). **Layout B fixes each part's position; where it leaves the
+rotation free, the anchors take:** the buttons at rotation 0 (the 6.5 pad span along x, as layout B's
+8.3 x 6.5 lead fields draw it); the LEDs at rotation 0 (leads along x); the relays on the underside at
+rotation 90 (rotation 270 fits the allotment equally; nothing in the sources chooses). The pots, jacks, DC
+jack and sockets have no free choice: each rotation is the one that points its mating feature where
+layout B puts it. Each anchor's pose is the footprint origin's, in KiCad's convention (`layout/pose.ts`),
+and its derivation is written beside it in `layout/anchors.ts`.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in
