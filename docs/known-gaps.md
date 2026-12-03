@@ -4450,3 +4450,333 @@ the amendment.
   ask him circuit questions before the pages exist.
 - **What would REOPEN it** his own word, not an agent's view that some question
   is too important to wait for a drawing.
+
+### G312 - OWNER DECISION, 2026-11-13: the `pt2399-core` PCB takes the STANDARD M3 mounting hole - 3.2 mm, with a 7.0 mm washer envelope - and the reason is that the board is a prototype
+
+> *"ok, then use the standard m3 hole. It doesn't matter that much. I have both
+> sizes and this is for prototyping"*
+
+**This answers the open question raised against the Phase 1 plan the same day** -
+which mounting hardware is fitted - and it is recorded because it fixes board
+geometry, so an agent that loses it would re-ask it and stall the layout behind
+it.
+
+| Quantity | Value | Source |
+| --- | --- | --- |
+| hole | **3.2 mm**, non-plated | the standard M3 clearance; `MountingHole:MountingHole_3.2mm_M3` is exactly this |
+| envelope, from the washer | **7.0 mm** | M3 flat washer, DIN 125 Type A / ISO 7089 - 3.2 mm ID, 7.0 mm OD |
+
+When sourcing, two neighbours are easy to grab by mistake: **DIN 433 / ISO 7092**
+is the small series at 6.0 mm OD, **DIN 9021** the large series at 9.0 mm OD.
+Either changes the envelope.
+
+**HE ASKED FOR 8-32 FIRST, AND THE REVERSAL IS THE PART WORTH KEEPING.** On being
+shown what the larger fastener cost - a 4.5 mm free-fit hole and an **11.51 mm**
+envelope from the #8 SAE washer, nearly double the M3 exclusion at each of four
+corners on a small board - he chose the smaller hole on the grounds above: he
+owns both sizes, and this board is for prototyping. **The durable rule is his
+reasoning, not the number**: on a prototype whose purpose is trying
+configurations, hardware that costs board area loses to hardware already in the
+drawer. An agent must not read this as a standing preference for M3 on boards
+that are not prototypes.
+
+**ONE MEASURED TRAP THIS ENTRY EXISTS TO STOP BEING REDISCOVERED**, and the
+8-32 excursion is what exposed it: **a stock footprint's courtyard is not the
+envelope.** Every stock mounting-hole courtyard in the KiCad 10.0.5 library
+models the **screw head**, and heads are smaller than washers. For 8-32 the gap
+was 9.5 mm of courtyard against an 11.51 mm washer - **2 mm short, silently**,
+with every check still passing. For M3 it is 6.9 mm against 7.0 mm, which is
+why this board uses the stock footprint and takes its keepout from the washer
+instead of cutting a custom one. **Whether the gap matters is a property of the
+fastener, not of the library, so it is re-measured whenever the fastener
+changes** - this entry is not a finding that stock courtyards are fine.
+
+Related, and the reason the Phase 1 DRC reader validates the report's
+`ignored_checks` field: **`missing_courtyard` is in KiCad 10.0.5's DEFAULT
+ignored-checks set**, so a mounting-hole footprint reaching the board with no
+courtyard at all raises nothing, and the envelope check would silently not
+exist.
+
+**Where this is implemented** `docs/superpowers/plans/2026-11-12-agent-pcb-place-and-route-phase-1.md`,
+Task 3 (the fabrication standard's NPTH row), Task 7 Step 1 (the approved
+derivation rule, which carries both diameters) and Task 8 Step 2 (the final
+coordinates and the keepout).
+
+### G313 - OWNER DECISION, 2026-11-13: `pt2399-core` is built with a DIP-16 SOCKET, not a soldered PT2399
+
+> *"yes to the dip-16 socket"*
+
+**A socket shares the IC's land pattern, so this is a parts-list fact and not a
+layout one.** The board carries one `DIP-16_W7.62mm` footprint either way;
+whether an IC or a socket sits in it is decided when the board is stuffed. That
+is why this could be asked late and answered without a respin, and an agent
+should not treat it as a geometry input.
+
+**Where it lands** `boards/pt2399-core/bom.json` gains the socket as an
+`extras` line beside the PT2399's own `lines` entry, and `parts/` gains a
+catalogue entry for the socket with sourcing evidence, as for any part.
+
+**The one physical consequence** the PT2399 sits roughly a socket's height
+higher. If anything is ever mounted over it, clearance is measured to the
+socketed height rather than the bare IC's.
+
+**Why he was asked at all** the board exists to prototype configurations, where
+a swappable delay IC is worth a line in the parts list - `G312` records the same
+reasoning applied to the mounting hardware on the same day, and it is the same
+principle: a prototype's purpose governs its cheap choices.
+
+### G314 - OWNER DECLINATION, 2026-11-13: he will NOT set the ground-pour thresholds, so the pour measurements gate NOTHING - and this is not a delegation to an agent
+
+> *"I don't care about pour thresholds"*
+
+**Asked whether he wanted to set acceptance criteria for `pt2399-core`'s ground
+pour - continuity around `U1`, the narrowest bridge between pour regions, spokes
+per through-hole ground pad, and whether the supply bypass return rides the pour
+- he declined.** The measurements are still taken and still reported beside the
+render. They gate nothing, indefinitely.
+
+**THE TRAP THIS ENTRY EXISTS TO PREVENT: reading "I don't care" as "you
+decide."** It is not. The rule that would have to be overridden -
+**an agent may never author the acceptance criteria for the artifact it is
+producing** - is this project's standing invariant, stated in `CLAUDE.md`, and
+it is not a gap left open for want of an owner's attention. A declination
+removes HIS pass mark; it does not authorise an agent's. So the pour has **no**
+threshold rather than an agent-written one, and an agent that later proposes one
+because "nobody set it" has reproduced the exact failure `CLAUDE.md` describes:
+every check passing because the agent chose what the checks were.
+
+**WHY THIS IS SAFE AND NEEDS NO ESCALATION, which is the other half.** The gates
+that decide whether this board is sound are untouched by it: schematic parity,
+DRC at error severity against the fabrication standard, and unconnected items. A
+pour bad enough to matter is visible in the render he reviews, and
+`EVALUATING-DRAWINGS.md` already governs how a ruling on a drawing is made and
+by whom. The declination costs an informational gate, not a real one.
+
+**NOBODY ASKS HIM AGAIN UNPROMPTED.** A question he declined is not a closed
+question, but re-asking it costs his attention and stalls the work behind it.
+What would REOPEN it: his own request, or a measured pour he looks at and
+objects to - not an agent's view that thresholds would be tidier.
+
+### G315 - OWNER DIRECTIVE, 2026-11-13: he assembles these boards BY HAND, so parts need room between them - and this binds EVERY output class, not the one it was first recorded against
+
+**HIS WORDS, and he had to say them twice.** 2026-11-13, on the `pt2399-core`
+THT PCB:
+
+> *"remember that I have fingers, so I need enough room between parts to use my
+> fingers. I'm not a pick and place machine"*
+
+And the figures, when asked what number he wanted:
+
+> *"Use 2mm min spacing and increase the board size to 150mm x 100mm"*
+
+**THE REASON THIS IS AN ENTRY AND NOT JUST A NUMBER: THE SAME DIRECTIVE WAS
+ALREADY ON RECORD AND DID NOT REACH THE PCB PATH.** `lib/stripboard/seed-area.ts`
+carries it in nearly the same words, from 2026-10-15:
+
+> *"I try to cluster related parts, AND I try to give myself room to work. I have
+> actual fingers-I'm not a pick and place machine."*
+
+with his priority beside it - *"Clustering is nice, but secondary to ease of
+assembly"* - and it is ENFORCED there, in the stripboard seed builder's tier
+order. The PCB place-and-route path, brought into this repository three weeks
+later, had no equivalent. **So a directive recorded against one output class did
+not reach another, nothing in this repository checked for that, and the cost was
+that he had to repeat himself.** The five output classes in `CLAUDE.md` -
+topologies, schematics, perfboard, THT PCB, SMD PCB - are five places a build
+constraint has to land, and the next one to miss this is the SMD path, where
+"room for fingers" means something different again and where nobody has asked
+him what it means.
+
+**WHAT THE PCB HAD BEFORE THE RULING, AND NOBODY CHOSE IT.** 0.25 mm. The
+placer's `--clearance` flag means *min courtyard gap*, but its default is the
+board's Default net-class **copper** clearance, so part-to-part spacing was
+silently inheriting a copper-to-copper electrical rule. Measured on a clean
+65 x 50 seed before the ruling: tightest pair 0.318 mm courtyard to courtyard,
+about 0.8 mm body to body, with 6 of 24 parts inside 0.5 mm of a neighbour.
+**A figure that arrives by inheritance from an unrelated rule is worse than one
+nobody set, because it looks deliberate.**
+
+**WHY HIS STRIPBOARD TOLERANCE DOES NOT TRANSFER, in his own words.** His built
+stripboard layouts mostly leave parts touching - 14 of 16 parts on
+`transistor-preamp-feedback` are adjacent to their nearest neighbour with no
+free hole between - and `seed-area.ts` therefore makes crowding a PREFERENCE
+rather than a refusal. The reason it can: *"Don't worry about body collisions on
+the stripboard. It's extremely flexible."* A stripboard part can be jostled
+aside; a drilled hole in a fabricated board cannot. **So the PCB gets a refusal
+where stripboard gets a tier, and reading the stripboard tolerance as the
+general rule would have been the wrong generalisation of a true measurement.**
+
+**EVIDENCE, and it is a check that could have failed.** Seeds 0-7 at
+`--clearance 2.0` on his 150 x 100 board: **3 clean of 8**, every failure a
+single named cap (C1 or C2, the known structural pair where both bridge +5V/GND
+and U1 has one +5V pin), eight decap seats on every run, and no `legality`,
+`zone_containment`, `edge_connector` or unseated part - so it meets the Task 8
+evidence bar on both of its clauses. On a clean seed the achieved minimum gap is
+exactly **2.000 mm** with nothing below it. The earlier candidate rectangles
+could not take 2.0 mm: 65 x 50 gave **0 of 8** and pulled a third cap (C4) into
+the failures; 50 x 80 gave 3 of 8. At 3.0 mm nothing produces a clean seed and
+J1 can no longer reach its edge setback. **2.0 mm therefore sits inside the
+feasible range rather than at its edge, which is the thing worth knowing if it
+is ever questioned.**
+
+**THE TRADE, because both sides of it are his.** Spacing pushes the bypass caps
+away from U1, so this rule fights `decaps.max_distance_mm` of 10.0 mm and the
+decap rule is what fails first as spacing rises. Neither is an agent's to relax
+to make the other reachable.
+
+**THE BOARD SIZE IS A DECISION, NOT A DERIVATION.** Nothing measured
+150 x 100 mm. On the DELIVERED board the 24 circuit parts span
+**50.84 x 57.80 mm**, which is **19.6%** of its area. It supersedes the plan's
+two-pass step that brought the board edge in to the placed extent: the size is
+now an input he set, not an output a task computed.
+
+> **CORRECTED 2026-11-13, AND THE OWNER WAS TOLD THE WRONG FIGURE BEFORE IT WAS
+> CAUGHT.** This paragraph read *"about 42.7 x 66.6 mm of it, so roughly a
+> quarter of the area carries the circuit. He was told that figure."* The area
+> claim survives at 19.6%; the dimensions do not. **42.7 x 66.6 mm was a real
+> measurement of the WRONG ARTIFACT** - a throwaway probe seed placed on a bare
+> 150 x 100 rectangle before the mounting holes and the final geometry existed,
+> not the placement that was adopted. No seed in the sweep produces it. Found by
+> the Task 8 reviewer, re-measured independently by the controller, and reported
+> to the owner as a correction.
+>
+> **THE LESSON IS NOT THE 8 MM.** A figure measured on a scratch file and then
+> quoted about the deliverable is indistinguishable, in prose, from one measured
+> on the deliverable - which is this file's own standing argument for why a
+> measurement belongs in a tool that re-runs it rather than in a sentence. The
+> controller wrote that argument into the criteria files in the same sitting and
+> then broke it here.
+
+**WHERE IT IS RECORDED, since this register is not what binds.**
+`circuits/pt2399-core/placement-rules.json` `separation.part_to_part` carries the
+2.0 mm with his words and both intended mechanisms;
+`circuits/pt2399-core/floorplan-intent.json` `envelope.size_mm` carries the
+150 x 100 as a SIZE and not a rect, because a rect carries an origin and an
+origin is the board coordinate that file's whole design keeps out. Commit
+`29cf4c7`.
+
+**WHAT WOULD SETTLE IT - and the criterion is not the mechanism.** The
+CRITERION: no two parts' courtyards closer than 2.0 mm on the delivered board,
+checkable without trusting the tool that placed them. The MECHANISM, which is
+this writer's guess and is recorded as such: the placer's `--clearance 2.0` as a
+hard veto, plus a KiCad `(constraint courtyard_clearance (min 2mm))` custom
+design rule as the independent second check.
+
+**BOTH ARE NOW MEASURED AND BOTH ARE NOW ENFORCED - AMENDED 2026-11-13, the
+same day, and the superseded wording is kept because an entry whose own
+"not yet" clauses have quietly come true is the failure this register was cut
+down for.** It read: *"The constraint is confirmed present in the pinned KiCad
+10.0.5's own documentation; what violation type it REPORTS is NOT yet
+measured"*, and then *"NEITHER NUMBER IS ENFORCED AT THE TIME OF WRITING ... No
+tool compares the declared size to the board's Edge.Cuts; no tool yet carries
+the courtyard rule."* **Both sentences were true when written and both were
+false within hours**, which is exactly why the project's rule sends a
+measurement to a tool and not to prose. What is true at this amendment:
+
+- `courtyard_clearance` **reports as `courtyards_overlap`**, at error severity -
+  measured against the pinned KiCad rather than reasoned from its docs. That
+  type was ALREADY in `tools/pcb/drc-policy.ts`'s required-checks list, so
+  nothing was widened to fit, which was the hazard the struck clause existed to
+  guard. Verified in both directions: clean at 2 mm, 24 violations naming the
+  rule at 2.5 mm.
+- `circuits/pt2399-core/pt2399-core.kicad_dru` carries the rule, is generated
+  from the approved figure, is compared BY CONTENT as a prerequisite of every
+  DRC make target, and refuses when missing or loosened.
+- `tools/pcb/resolve-intent-zones.ts` compares the board's Edge.Cuts against
+  `envelope.size_mm` and refuses a mismatch, ignoring the origin by design.
+- The minimum gap on the delivered board meets the floor, and **the figure that
+  stood here is withdrawn rather than corrected.** It read *"Independently
+  measured minimum courtyard gap on the delivered board: 2.0000 mm, zero pairs
+  below it"* and **named no method**, so the next reviewer could not reproduce
+  it: KiCad's own `courtyard_clearance` measure reports about **2.0100 mm**.
+  Neither number is wrong. 2.0000 mm is the minimum separation of axis-aligned
+  courtyard BOUNDING BOXES, which enclose the courtyard and so give a lower
+  bound; KiCad compares the courtyard outlines themselves. **An unattributable
+  measurement in a register entry is this file's own named failure mode**, and
+  the controller wrote one into an amendment whose subject was stale claims.
+  The authority is `tests/pcb/courtyard-rule.test.ts` and
+  `make drc-unrouted-pt2399-core`, which fail when the floor stops being met.
+
+**WHAT IS STILL UNCHECKED, stated so this amendment does not overclaim in the
+other direction:** `tools/pcb/fab-standard.ts` reads no `.kicad_dru` at all, so
+this board's rule is gated by a make prerequisite and nothing else and a second
+board gaining one would get no check - recorded in that file's own "WHAT THIS
+FILE DOES NOT CHECK" section, and deliberately not solved, there being no second
+board.
+
+**ON OPEN FINDINGS, THIS ENTRY POINTS AT THE REVIEWS AND NAMES NOTHING,
+DELIBERATELY.** The live record is
+`.superpowers/sdd/2026-11-12-agent-pcb-place-and-route-phase-1/` during
+execution and, once committed,
+`docs/superpowers/plans/2026-11-12-agent-pcb-place-and-route-phase-1-execution/`.
+**That path was written as the literal placeholder `<plan-name>-execution/`** -
+the same defect class as the `<pre-placement commit>` placeholder this plan had
+just made an implementer fix in `make/pcb.mk`, committed by the controller in
+the act of correcting placeholder defects. Named in full here because a
+placeholder in a pointer is indistinguishable from a path until someone tries
+to follow it.
+**An earlier version of this paragraph named a specific open defect - that
+`place-mounting-holes.ts` would silently delete a real footprint carrying a
+single non-plated pad - and it was fixed NINETEEN MINUTES LATER, in the same
+push.** A reader following it would have gone after a closed, tested defect. The
+re-review that caught it noted the sentence was time-scoped in its own wording,
+so it was not strictly the staleness this amendment is about; it is struck
+anyway, because **a register entry is the wrong instrument for the state of a
+defect that is actively being worked**, and the right lesson is to point at the
+record that moves rather than to copy a snapshot of it. (The underlying defect
+also turned out to recur one predicate-width over - deletion keyed on a part's
+SHAPE rather than its IDENTITY, so an all-non-plated heatsink or DIN-rail
+adapter was removed just as silently - which is a second argument for not
+naming defect states here: the sentence would have been wrong, then right
+again, then wrong.)
+
+### G316 - OWNER DECLINATION, 2026-11-21: he removed the `courtyard_clearance` rule from the board he hand-laid, so the judgement **G315** delegated to a DRC rule is one he makes himself when the layout is his
+
+**His words, verbatim:**
+
+> *"I removed the courtyard rule because I don't need it for hand layout. I can
+> make those judgements myself."*
+
+Said after he adopted the routed candidate on 2026-11-17 to edit by hand -
+*"some of the layout choices are a little odd, so I want to start with one of
+them and make manual edits"* - and after the board he hand-laid went to PCBWay
+for fabrication.
+
+**WHAT THIS WITHDRAWS, AND WHAT IT LEAVES STANDING.** **G315** is the directive -
+he assembles these boards by hand, so parts need room between them - and it is
+NOT withdrawn. What he removed is one of the two mechanisms
+`circuits/pt2399-core/placement-rules.json` `separation.part_to_part.enforced_by`
+names at that one figure: the KiCad `(constraint courtyard_clearance (min 2mm))`
+custom design rule, on a board he placed himself. The figure stays in the
+approved rules and the PLACER is still held to it, which is the case the
+directive was recorded for - **an agent cannot see whether two parts leave room
+for fingers, and he can.** The claim to retire is not the spacing; it is the
+assumption that the shipped board's spacing needs checking independently of the
+person who placed it when that person is the one who will solder it.
+
+**THE TOOLING HAD IT THE OTHER WAY ROUND, AND THAT IS THE DEFECT HIS SENTENCE
+EXPOSED.** `tools/pcb/courtyard-rule.ts` verifies the `.kicad_dru` beside the
+BOARD, and `make/pcb.mk` made that verification a prerequisite of
+`parity-pt2399-core`, `drc-pt2399-core` and `drc-unrouted-pt2399-core`. So
+emptying that file did not loosen a check: it stopped three unrelated checks
+from running at all, each exiting non-zero while naming a drift the owner had
+authored. The mechanism was built to catch an agent or a tool quietly loosening
+the rule - a real failure, and the one `./fab-standard.ts` exists to catch in
+the `.kicad_pro` - and it could not tell that case from the owner withdrawing
+his own criterion. The dividing line it needed is the one
+`tests/pcb/placed-board.ts` already states for the board file itself: a check on
+the TOOLING takes the committed agent-produced placement, and a check on the
+DELIVERABLE takes his live board. The 2 mm rule is a check on the tooling.
+
+**WHAT IS OPEN, AND IS HIS.** `circuits/pt2399-core/floorplan-intent.json`
+`envelope.size_mm` is 150 x 100 mm, from his *"increase the board size to 150mm
+x 100mm"*. The board he sent to fabrication is a 45 x 100 mm rectangle, so
+`make grade-pt2399-core` refuses to resolve the intent rather than grading
+against a rectangle the intent does not declare - correctly, because every zone
+in that file is a fraction OF the outline, and resolving against a different
+rectangle would silently move the criteria. **Whether the floorplan criteria
+apply at all to a board he laid out himself is his call and not an agent's**, so
+that file is untouched and the grade target is left refusing rather than quietly
+repointed. What would settle it: a ruling from him, either that the declared
+envelope now follows his hand layout, or that grading is for agent-produced
+placements only.

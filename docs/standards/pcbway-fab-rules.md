@@ -1,89 +1,193 @@
-# PCB fabrication rules: PCBWay standard spec
+# PCBWay fabrication rules for this project
+
+This is the one place the bare-board fabrication rules are written down. The
+KiCad project's Board Setup and the autorouter's floor instruction are both set
+from this document, so neither depends on anyone's memory of a number.
 
 Ported from: [docs/standards/pcbway-fab-rules.md](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/docs/standards/pcbway-fab-rules.md)
 
-> **Authority at phase 4.** PCBWay's currently published capabilities are the authority when a board is prepared for fabrication in phase 4 of this port. Every figure below is kept with the date it carries: the pedals file gives no capture date for the PCBWay column, and its last change before the pin was 2026-10-04 (from that file's history in the pedals repository), so read each figure as of that date and no later. The one dated-by-event supersession inside the text, the "A2 Task 8 fix round 1" item in the plated-slot row, carries no calendar date and is kept as written.
->
-> The board paths, file names and tools named in this document belong to the pedals repository at the pinned commit; they are linked where the file exists there and have no counterpart in this repository.
->
-> **Edited in the port's final review (controller ruling):** the section the pedals file titles "Where the rules are enforced" read as a live instruction here (a board conforms when it carries the pedals router's `route-fab-floor.txt`; copy both files when starting a board; other boards must be brought to the standard). It is retitled "Where the rules were enforced in the pedals repository" and reframed as history of how pedals enforced the rules at the pin; this repository's enforcement is set in phase 4 with its own tooling. Every figure, date and pinned link in it is kept, and the rules table is not changed.
+The plated-slot row is carried over from the digital-pedal-platform branch's earlier port of the pedals file. That port gave no capture date for the PCBWay column and its last change before the pin was 2026-10-04, so read the plated-slot figures as of that date and no later; the one dated-by-event supersession inside the row ("A2 Task 8 fix round 1") carries no calendar date and is kept as written. The rest of this document is the three-column standard from the through-hole tooling.
 
-Every board in this repository is designed to PCBWay's **standard, no-extra-cost** 2-layer FR-4
-specification. A design rule tighter than this spec raises the price of every order, so it is
-a project standard, not a per-board choice. Where PCBWay's absolute capability is finer, those
-finer values cost extra and are not used here.
+Scope: a 2-layer FR-4 bare board with 1 oz (35 um) outer copper, sent to PCBWay
+for fabrication. Through-hole parts, no assembly.
 
-## The rules
+Three columns sit beside every rule, because a reader needs to know whose number
+is whose:
 
-PCBWay's limits are floors, not targets. Pedal boards have room, so the project values carry
-a margin over them: easier to fabricate, more tolerant of etch and drill variation, and still
-at the lowest price.
+- **PCBWay publishes** is what PCBWay's capabilities page states, with its tier.
+  It is the only column that is the vendor's.
+- **Adopted floor** is the plan's approved floor for this project. **PCBWay does
+  not publish these as a tier.** They are this project's own values, set at or
+  above what the page publishes.
+- **Project value** is what this project designs to. It is the binding column,
+  and the one the KiCad project and the router file are set from.
 
-| Rule | PCBWay, no extra cost | Project value |
-|---|---|---|
-| Track width | ≥ 0.15 mm (6 mil); 4–5 mil costs extra | 0.3 mm signal, 0.5 mm power; 0.25 mm minimum |
-| Copper clearance | ≥ 0.15 mm (6 mil) | 0.25 mm |
-| Drill (vias and PTH) | ≥ 0.3 mm; smaller costs extra | 0.4 mm via drill; 0.3 mm minimum hole |
-| Annular ring | ≥ 0.15 mm | 0.2 mm (0.8 mm via pad on a 0.4 mm drill) |
-| Hole to hole | ≥ 16 mil (0.4 mm) | 0.5 mm |
-| Plated slot | width ≥ 0.5 mm; length ≥ 2 × width (shorter is "medium difficulty") | same. The h7-platform DC jack is now the Same Sky PJ-057AH, whose layout's 3.0 × 0.8 mm (3.75:1) slots meet the normal-process ratio. (Superseded: the PJ-102AH footprint's 1.60 × 1.00 mm (1.6:1) slots, accepted as medium difficulty, left the design in A2 Task 8 fix round 1.) |
-| Copper to board edge | ≥ 0.25 mm (routed edge) | 0.5 mm |
-| Silkscreen text | stroke ≥ 0.15 mm, height ≥ 0.8 mm | stroke 0.15 mm, height 0.8 mm minimum |
-| Layers, material | 2-layer FR-4, standard thickness and copper | same |
+## Rules
 
-Never go below the PCBWay column. Drop below the project column only where a footprint forces
-it (for example, a fine-pitch part), and record why on the board.
+| Rule | PCBWay publishes | Adopted floor | Project value |
+| --- | --- | --- | --- |
+| Track width | 0.1 mm (4 mil), standard tier | >= 0.15 mm | 0.3 mm signal, 0.5 mm power; 0.25 mm minimum |
+| Copper clearance | 0.1 mm (4 mil), standard tier | >= 0.15 mm | 0.25 mm |
+| Drill, vias and PTH | 0.15 mm minimum; below 0.2 mm or above 6 mm is surcharged, standard tier | >= 0.3 mm | 0.4 mm via drill; 0.8 mm via pad diameter; 0.3 mm minimum hole |
+| Via annular ring | 0.15 mm (6 mil) for pads with vias, standard tier | >= 0.15 mm | 0.2 mm (0.8 mm via pad on a 0.4 mm drill) |
+| Component-hole annular ring | not in the standard tier; advanced normal process >= 10 mil (0.254 mm) | not set by this standard | set by each footprint; must clear 0.254 mm (see below) |
+| Plated slot | not in the standard tier; width >= 0.5 mm, length >= 2 x width (shorter is medium difficulty) | not set by this standard | same. The h7-platform DC jack is the Same Sky PJ-057AH, whose layout's 3.0 x 0.8 mm (3.75:1) slots meet the normal-process ratio. (Superseded: the PJ-102AH footprint's 1.60 x 1.00 mm (1.6:1) slots, accepted as medium difficulty, left the design in A2 Task 8 fix round 1.) |
+| Hole to hole | not in the standard tier; advanced normal process: component hole >= 16 mil (0.406 mm), via (<= 0.45 mm) >= 11 mil | >= 0.4 mm | 0.5 mm |
+| Mounting holes (NPTH) | NPTH finished-hole tolerance +/-0.05 mm, standard tier | non-plated, no annular ring | 3.2 mm hole, 7.0 mm keepout (see below) |
+| Copper to board edge | not in the standard tier; advanced normal process, CNC milling, 0.25 mm | >= 0.25 mm | 0.5 mm |
+| Silkscreen text | character width >= 0.15 mm, character height >= 0.8 mm, standard tier | stroke >= 0.15 mm, height >= 0.8 mm | stroke 0.15 mm, height 0.8 mm minimum |
+| Layers, material | standard table spans 1 to 14 layers, FR-4 among materials; no separate 2-layer table | 2-layer FR-4, standard thickness and copper | same |
 
-These boards carry audio-frequency signals. The rules exist for manufacturability, not signal
-integrity: trace impedance and via inductance do not matter here. What matters electrically
-(input/output separation, ground pour) is set per board, for example in smd-v2's
-[`fuzz/boards/smd-v2/fuzz.kicad_dru`](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/fuzz/boards/smd-v2/fuzz.kicad_dru).
+Silkscreen note: PCBWay's figure is a minimum **character width**; this
+project's figure is **stroke** width. They are different quantities and are not
+asserted equal. The 0.15 mm stroke is the project's own choice, and PCBWay's
+page does not state a stroke figure.
 
-## Where the rules were enforced in the pedals repository
+### Caveat on the advanced-tier figures
 
-**History, not an instruction.** This section says how the pedals repository enforced these
-rules at the pinned commit. Nothing in it applies to this repository: the files, the router,
-the DRC target and the board named below belong to the pedals repository and none of them came
-across. This repository's enforcement of the rules table is set in phase 4 of this port, with
-its own tooling. The rules table above is unchanged by this framing.
+Rows marked "advanced normal process" come from PCBWay's advanced-capability
+table, not the standard table. Two things limit how far to trust them here.
 
-The pedals source's reasoning was that a rule written only in prose drifts, so each value lived
-in the files the pedals tools read:
+- The page's tables render with garbled columns when fetched, so the tier
+  (normal / medium / high) of each advanced figure was **read, not copied**.
+  Re-check them on the live page before quoting one elsewhere.
+- The advanced weld-ring and width/spacing rows are conditioned on outer copper
+  weight. The figures quoted here are the **35 um (1 oz) outer copper** rows,
+  which is why this standard assumes 2-layer, 1 oz copper.
 
-- **`<board>/fuzz.kicad_pro`**: Board Setup constraints (`min_track_width`, `min_clearance` via the
-  Default net class, `min_via_diameter`, `min_via_annular_width`, `min_through_hole_diameter`,
-  `min_hole_to_hole`, `min_copper_edge_clearance`, `min_text_thickness`, `min_text_height`) and
-  every net class's `via_diameter` 0.8 / `via_drill` 0.4 and track widths. KiCad's DRC (in the pedals repository the DRC target lived in
-  [`fuzz/Makefile`](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/fuzz/Makefile) at the pin,
-  and the `drc_kicad` check belonged to the pedals routing tool `krt`, whose make rules are in
-  [`make/krt.mk`](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/make/krt.mk)) failed a board that broke them.
-  Neither tool came across to this repository.
-- **`<board>/route-fab-floor.txt`** (a pedals artifact; for example
-  [`fuzz/boards/smd-v2/route-fab-floor.txt`](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/fuzz/boards/smd-v2/route-fab-floor.txt)):
-  the same minimums for the KiCadRoutingTools router, applied as
-  a standing route instruction from `placement-policy.json` (a pedals artifact; for example
-  [`fuzz/boards/smd-v2/placement-policy.json`](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/fuzz/boards/smd-v2/placement-policy.json)). Without it the router's own
-  fab tier necks tracks down to 0.127 mm and shrinks vias, below this spec.
+For the same 35 um row, the advanced normal process also lists minimum outer
+width/spacing of 5/6 mil and a via weld ring of >= 5 mil. The standard tier's
+looser 4 mil trace and spacing figures are the ones in the table above.
 
-In the pedals repository, a board conformed when both of those files carried these values and
-its DRC was clean, and a new pedals board started from copies of both taken from
-[`fuzz/boards/smd-v2/`](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/fuzz/boards/smd-v2/).
+### Annular rings: vias and component holes are different rules
 
-Conformance as the pedals file recorded it at the pin (its last change before the pin was
-2026-10-04): [`fuzz/boards/smd-v2/`](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/fuzz/boards/smd-v2/) conformed, and the
-pedals repository's other boards predated the standard and were to be brought to it before they
-were ordered. That is a statement about pedals boards; it names no board in this repository.
+PCBWay publishes two different annular-ring figures, and they must not be
+conflated.
 
-## Not checked by DRC
+- **Vias.** Standard tier: 0.15 mm (6 mil) "for pads with vias in the middle".
+  Advanced, 35 um, normal process: >= 5 mil. This project's 0.2 mm (7.87 mil)
+  is a **via** ring, from a 0.8 mm pad on a 0.4 mm drill, and it sits above both
+  of those figures.
+- **Component holes (PTH pads).** Advanced tier, "Minimum weld ring (outer
+  layer)", 35 um: **>= 10 mil (0.254 mm)** normal process, >= 8 mil medium
+  difficulty. The standard tier publishes no component-hole figure. The 0.2 mm
+  via ring above would fall below even the medium figure if read as a
+  component-hole ring.
 
-- **Silkscreen line width.** Some stock KiCad footprints draw 0.12 mm silkscreen outlines,
-  thinner than PCBWay's 0.15 mm legend guideline. The worst case is faint outlines; it does not
-  reject the board or add cost. KiCad has no rule for graphic line width, so this is not enforced.
-- **Assembly.** These are bare-board rules. PCBWay assembly notes (part sourcing, LED spacer,
-  fiducials) are in [`docs/superpowers/specs/fuzz-v2-sourcing/pcbway-assembly-notes.md`](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/docs/superpowers/specs/fuzz-v2-sourcing/pcbway-assembly-notes.md).
+**This standard does not set the component-hole annular ring.** It comes from
+each footprint's own pad and drill geometry. This is a through-hole board, so
+every part pad is a component hole; the via rule does not cover them. The figure
+those footprints must clear is 0.254 mm.
+
+### Mounting holes
+
+The fastener is a standard M3 screw in a 3.2 mm non-plated hole. The 7.0 mm
+keepout envelope is taken from a DIN 125 Type A / ISO 7089 washer (3.2 mm
+inside diameter, 7.0 mm outside diameter): no copper, part or silkscreen may sit
+under the washer. This is an owner decision, recorded verbatim in
+`docs/known-gaps.md` as G312.
+
+## Why the adopted floors differ from what PCBWay publishes
+
+The adopted floors are the plan's approved values. PCBWay does not publish them
+as a tier: its page has no tier by that name, and its only extra-cost statement
+for hole size is that holes above 6 mm or below 0.2 mm are surcharged. Where an
+adopted floor is tighter than the page's figure (track, clearance, drill), that
+is a project choice, not a vendor requirement. Where the page has no figure at
+all in the standard tier (hole to hole, copper to edge, component-hole ring),
+the advanced-tier figure is recorded as the nearest published reference and is
+subject to the caveat above.
+
+## Where each value is enforced
+
+A rule written only in prose drifts, so each value is enforced from a file a
+tool reads, not from this document.
+
+- **`circuits/pt2399-core/pt2399-core.kicad_pro`** carries the Board Setup
+  constraints (minimum track width, clearance, via and hole sizes, via annular
+  ring, hole-to-hole, copper-to-edge, minimum text size) and the net-class
+  widths. KiCad's DRC reads these. The net classes are named, and the names
+  are part of this standard: **`Default`** is signal (track 0.3 mm, via
+  diameter 0.8 mm, via drill 0.4 mm) and **`Power`** is power (track 0.5 mm).
+  The project's `rule_severities` must also set `items_not_allowed`,
+  `courtyards_overlap` and `missing_courtyard` to **`error`** - not merely
+  "enabled" (KiCad ignores `missing_courtyard` by default, and presents
+  `warning` as enabled). `tools/pcb/fab-standard.ts` checks the constraint
+  values, the net-class widths and those three severities.
+
+  **WHICH NETS ARE IN `Power` IS A SEPARATE CHECK, because the gate above
+  cannot see it.** `fab-standard.ts` compares class DEFINITIONS, so a project
+  declaring `Power` with no net assigned to it passes - and DRC passes too,
+  because the signal width clears the minimum. The supply rails would then
+  route at signal width with nothing red anywhere. The assignment lives in that
+  project's `net_settings.netclass_patterns`, and
+  `tests/pcb/netclass-patterns.test.ts` is what holds it: it asks `pcbnew` which
+  class each net on the board resolves into, rather than reading the patterns
+  back out of the JSON that is the matcher's input.
+
+  **THE THREE GATE-CRITICAL CHECKS ARE HELD IN THREE PLACES, AND IT TAKES ALL
+  THREE.** They are `items_not_allowed`, `courtyards_overlap` and
+  `missing_courtyard`, named `REQUIRED_ACTIVE_CHECKS` in
+  `tools/pcb/drc-report.ts`, and the hardware-envelope mechanism - keeping
+  copper and parts out of the mounting-hole envelope - is built on them and on
+  nothing else. What enforces what:
+
+  | Where | What it establishes | Why the others cannot |
+  | --- | --- | --- |
+  | `tools/pcb/drc-policy.ts` | a violation of one of the three FAILS at **any** severity | the only one that makes the gate **sound**; the report is the authority, and a report can come from a run whose severities disagree with any project file on disk |
+  | `tools/pcb/drc-report.ts` | the report does not list any of the three under `ignored_checks` | catches a check that did not run **at all**, which no severity setting can tell you |
+  | `tools/pcb/fab-standard.ts` | the project sets all three to `error` | the only place the severity is knowable **before** a run: an absence of violations cannot tell you what severity they would have carried |
+
+  `tests/pcb/gate-critical-checks.test.ts` holds the whole contract and each
+  mechanism was driven red without its own code.
+
+  **WHY `error` AND NOT "anything but `ignore`", which is what this section said
+  until it was measured.** `drc-policy.ts` failed on error severity only, so
+  setting one of the three to `warning` produced violations that were counted
+  and **not failed** - the same vacuous pass that `ignore` gives, reached
+  through a setting KiCad presents as enabled. `drc-report.ts`'s own refusal
+  text was recommending it, in the words *"set each of them to `error` or
+  `warning`"*. Both halves are fixed: the policy is severity-independent for
+  these three types, and the refusal now says `error` and says not `warning`.
+
+  **NOTHING HERE IS A NEW REQUIREMENT.** The plan's Task 8 Step 4 table already
+  specifies both hardware-envelope mechanisms at `error`; this section had
+  written it down as "enabled", and the code enforced less than either.
+- **`circuits/pt2399-core/route-fab-floor.txt`** carries the same minimums as a
+  standing instruction to the router.
+
+The second file exists because without a standing floor instruction the
+router's own fabrication tier necks tracks and shrinks vias below this
+standard. KiCad's DRC would catch the result afterward, but the router should
+not produce it in the first place.
+
+`pt2399-core.kicad_pro` exists and passes `tools/pcb/fab-standard.ts`;
+`route-fab-floor.txt` does not exist yet and a later task creates it from this
+document. If a value here changes, both files change in the same commit.
+
+## Not enforced
+
+None of these is checked, so none should be mistaken for checked.
+
+1. **Trace impedance and via inductance.** They do not matter at this board's
+   audio frequencies and are not why these rules exist.
+2. **Silkscreen graphic line width.** KiCad has no design rule for it at all.
+   Text stroke is set above; graphic line width is not. It is MEASURED and
+   disclosed rather than gated: `tests/pcb/silkscreen-widths.test.ts` reads the
+   widths off the populated board through `tools/pcb/silkscreen-survey.ts`,
+   compares them with the silkscreen stroke figure in the table above, and
+   prints the result - run it to read the widths. No width is transcribed into
+   this document, because these widths belong to the stock KiCad footprints the
+   board places and change when its parts or KiCad's libraries change. Nothing
+   refuses over the comparison; the consequence of a thin outline is a faint
+   legend, not a rejected or dearer board.
+3. **Assembly.** These are bare-board rules. Nothing here constrains part
+   placement for an assembler, paste stencils or pick-and-place.
 
 ## Sources
 
-- PCBWay PCB capabilities: <https://www.pcbway.com/capabilities.html>
-- KiCad forum, design rules for PCBWay (6/6 mil and 0.3 mm holes for lowest price):
-  <https://forum.kicad.info/t/board-setup-design-rules-for-pcbway-and-other-questions/52197>
+- PCBWay, "PCB Capabilities": https://www.pcbway.com/capabilities.html
+  (figures checked against the page on 2026-11-13, twice; see the caveat on the
+  advanced-tier figures above).
+- Mounting-hole washer envelope: DIN 125 Type A / ISO 7089 (3.2 mm ID, 7.0 mm
+  OD), by owner decision G312 in `docs/known-gaps.md`.
