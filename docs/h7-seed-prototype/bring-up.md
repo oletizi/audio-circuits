@@ -277,6 +277,27 @@ VIN (pin 39) through D1, including its surge as the adapter is plugged in.
 **Expect:** no published figure bounds it (open item SEED-VIN-SWITCH-ON, `docs/h7-platform/power.md:74`); compare
 it with the 1N5819's 1.0 A rating (CR-SEED-POWER-ENTRY, "Not budgeted: d_mod"; CR-SEED-VA-PROTO bring-up item 3).
 
+### 7.2 Seed pin 21 (VREF_A) with every pot fitted
+
+**Why:** pin 21 is the Seed's 3.3 V reference for its analog inputs, and the six pots, the expression input and the
+HW_REV divider all draw from it. Electrosmith publish no current rating for it (contract S-2), so this first Seed
+bring-up is where it is confirmed. On paper this board draws at most **5.84 mA** from it, **9.39 mA** for a moment
+at power-up, and puts **0.1 uF** on it, all inside the limits our own module would guarantee: 10 mA, 15 mA and
+4 uF (CR-SEED-PIN21-LOAD).
+
+**Do:**
+
+1. Before the Seed goes into the board: power the Seed on its own from its USB port and measure from its pin 21 to
+   its GND (pin 20 or 40). Write the reading down.
+2. With the Seed seated, all six pots RV5-RV10 fitted, no expression plug in, and the board powered (section 1):
+   measure from J2 pad 1 (Seed pin 21) to GND. Write it down too.
+
+**Expect:** about 3.3 V both times (the Seed's nominal; its tolerance is unpublished, S-10). The model has no figure
+for how far the Seed's own regulator droops under load, so it cannot say how big the difference between the two
+readings should be: record both, with the difference, in the bring-up record. If the second reading is well below
+the first, stop and ask before going on, because every pot reading and the expression input are measured against
+this voltage.
+
 ## 8. The bypass relays
 
 Firmware energises the relays by setting RELAY_EN (contract pin 8). With the coils on, the audio passes through
@@ -511,3 +532,4 @@ Each item the plan's tasks carried to these notes, and where it is.
 | 14 | Pin 38: U12 in the board codec build; nothing in the Seed default | CR-SEED-BOARD; CR-SEED-PULL-UPS | 5.3 |
 | 15 | Jack ESD diodes not fitted | CR-SEED-OPEN-ESD | 12 |
 | 16 | Firmware does not negate the samples | `firmware-notes.md` | 10.1 |
+| 17 | Seed pin 21 (VREF_A): unrated on a Seed; measure it alone and with every pot fitted | CR-SEED-PIN21-LOAD; S-2 | 7.2 |

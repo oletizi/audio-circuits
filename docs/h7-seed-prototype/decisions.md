@@ -1295,6 +1295,44 @@ Controller ruling (the owner may override). Read with `bun run parts lookup` on 
   https://midi.org/wp-content/uploads/wpforo/default_attachments/1709416667-ca33-MIDI-10-Electrical-Specification-Update.pdf;
   RP-054 above; Vishay 28515 above.
 
+### CR-SEED-PIN21-LOAD
+
+Controller ruling (the owner may override). Added in the final review's fix round (finding M3): pin 21's load had
+been neither budgeted nor carried to bring-up.
+
+- **Why it needs a budget.** Seed pin 21, VREF_A, has **no published current rating** on a Seed (contract S-2,
+  `circuits/h7-platform/module-interface.json`: *"No published current rating on pin 38 or pin 21 ... the Seed is
+  confirmed at first bring-up"*), and its capacitance limit on a Seed is unpublished too (S-10). This board is the
+  first Seed bring-up. So the load is budgeted against the **contract's VREF_A limits**, the ones our own module
+  guarantees, as the reference: **10 mA continuous with the 1.5x rule, 15 mA for at most 1 ms, 4 uF external
+  capacitance** (module-interface.json, VREF_A `limits`; architecture.md:221 and :227). The 4 uF is verified in the
+  contract (`maxExternalCapacitanceUf`, value 4).
+- **The budget** is `pin21Budget` (`circuits/h7-seed-prototype/pin21.ts`), tested in
+  `tests/circuits/h7-seed-prototype-pin21.test.ts`. It sums every component on VREF_A in the composed board (all six
+  positions with pots, the worst case; a button puts nothing on VREF_A) and refuses any it cannot classify. Computed
+  at **3.513 V**, the full design's module maximum that the contract's declared loads use; **not a Seed figure** (S-10:
+  the Seed's pin 21 tolerance is unpublished), and every current scales with it. Following the full design's
+  FIG-VREF-LOAD (analog.md:256-268) with this board's parts:
+
+  | Load | Basis | mA |
+  |---|---|---|
+  | Six pot tops (RV16AF-41 B10K) | 6 x 3.513 V / 8.0 kOhm (-20 %, R-16's allowance) | 2.635 |
+  | Ring reference (BAT43 for the LM66100) | -5 V on the ring through R_REF 3.30 kOhm -1 %, the diode drop taken as 0: 2.606; plus D_RCLAMP's leakage at the BAT43 maximum, 100 uA at 25 V and 100 C (Vishay 85660 Rev. 2.2 p. 2) | 2.706 |
+  | U_EXP (MCP6002, both amplifiers) | 2 x 170 uA, IQ maximum per amplifier (DS20001733L p. 3) | 0.340 |
+  | HW_REV divider (revision 8) | 3.513 V / (2.49 + 20.0 kOhm) -1 % | 0.158 |
+  | **Continuous** | | **5.838** |
+
+  **x 1.5 = 8.76 mA, under 10 mA.** The peak adds U_EXP charging its 1.00 kOhm / 100 nF output filter from 0 V,
+  3.513 V / 0.99 kOhm = 3.548 mA: **9.39 mA, under 15 mA** (the full design's own conservative sum, analog.md:268).
+  **Capacitance on VREF_A: 0.1 uF** (C_EXP alone; C_RING and the HW_REV capacitor sit behind resistors), **under
+  4 uF**. No contract limit is exceeded. The full design declares 6.49 mA; this board's figure is lower mainly because
+  the BAT43's leakage maximum is far under the PMEG's allowance and the LM66100's enable network is not carried
+  (CR-SEED-IO).
+- **What this does not settle.** The 10 mA and 4 uF are our module's figures. On a Seed, pin 21 is an LDO output
+  shared with the Seed's own analog loads (S-10), with no published rating, so the budget shows only that this board
+  asks no more of pin 21 than the contract allows our module. **Settled by** bring-up (section 7.2): pin 21 measured
+  on the Seed alone and again seated with every pot fitted, the drop recorded.
+
 ## The board (plan Task 10)
 
 The board is `circuits/h7-seed-prototype/board.ts` (`h7SeedPrototype()`), its manifest and audio paths
