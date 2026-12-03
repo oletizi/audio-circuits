@@ -10,6 +10,8 @@
  * the same convention `drc-cli.ts` uses, where that is never the same as a
  * failing board. Success exits 0.
  */
+import path from "node:path"
+import { loadPcbBoardConfig } from "./board-config.ts"
 import { updateBoardFromSchematic, UpdateRefusal } from "./update-from-schematic.ts"
 
 const USAGE = "usage: bun tools/pcb/update-cli.ts <board.kicad_pcb> <schematic.kicad_sch> [--output <board.kicad_pcb>]"
@@ -26,8 +28,11 @@ if (flag !== undefined && (flag !== "--output" || flagValue === undefined)) {
 }
 
 try {
+  // The board's directory declares its own project libraries; none is assumed.
+  const config = loadPcbBoardConfig(path.dirname(path.resolve(board)))
   const result = updateBoardFromSchematic(board, {
     schematicPath: schematic,
+    projectLibraries: config.projectLibraries,
     ...(flagValue !== undefined ? { outputPath: flagValue } : {}),
   })
   console.log(`wrote: ${result.outputPath} (${result.librariesResolved} footprint libraries resolved)`)

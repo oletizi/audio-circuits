@@ -180,7 +180,7 @@ export function placedCourtyards(boardText: string, where: string): readonly Pla
   if (out.length === 0) {
     throw new Error(
       `${where} holds no footprints, so there is no placed extent to derive an outline from. ` +
-        "An outline is not invented for an empty board: see make/pcb.mk's update-pt2399-core for " +
+        "An outline is not invented for an empty board: see make/pcb.mk's pcb-update (pt2399-core's alias: update-pt2399-core) for " +
         "how a board gets its footprints.",
     )
   }
@@ -333,7 +333,7 @@ const USAGE = [
   "       so ('a rect carries an origin, and an origin goes stale').",
   "  --write-derived <uuid>",
   "       Write the placed courtyard extent grown by the standard's copper-to-edge",
-  "       clearance. ONLY for a board whose size nobody has ruled on - on pt2399-core",
+  "       clearance. ONLY for a board whose size nobody has ruled on - on a board whose intent declares one",
   "       this would override the owner with a measurement.",
   "",
   "  The uuid is required and never generated, so re-running produces the same bytes.",

@@ -1,0 +1,8 @@
+{
+  "basename": "pt2399-core",
+  "intent": "floorplan-intent.json",
+  "rules": "placement-rules.json",
+  "policy": "placement-policy.json",
+  "fabFloor": "route-fab-floor.txt",
+  "projectLibraries": { "pt2399-core": "pt2399-core.pretty" }
+}

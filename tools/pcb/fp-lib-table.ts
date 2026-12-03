@@ -62,6 +62,16 @@ export interface ResolveOptions {
   readonly env?: Readonly<Record<string, string | undefined>>
   /** The user configuration directory holding `fp-lib-table`; defaults to the platform's own. */
   readonly userConfigDir?: string
+  /**
+   * Nickname to `.pretty` directory for the libraries a board declares itself
+   * (`PcbBoardConfig.projectLibraries`). The same one-place rule as
+   * `lib/kicad/footprint-pads.ts`: a nickname that a table ALSO defines throws,
+   * since no search order between two definitions is assumed. The one
+   * exception is both naming the same directory, which is one place written
+   * twice - KiCad itself needs the board's `fp-lib-table` entry, so a board
+   * cannot omit it to satisfy this rule.
+   */
+  readonly projectLibraries?: Readonly<Record<string, string>>
 }
 
 /**
@@ -145,6 +155,18 @@ export function resolveFootprintLibraries(opts: ResolveOptions): ResolvedLibrari
   const visited = new Set<string>()
   for (const candidate of [path.join(opts.projectDir, "fp-lib-table"), path.join(userConfigDir, "fp-lib-table")]) {
     readTable(candidate, directories, tablesSearched, visited, defaults, env)
+  }
+  for (const [nickname, projectDir] of Object.entries(opts.projectLibraries ?? {})) {
+    const fromTable = directories[nickname]
+    if (fromTable === undefined) {
+      directories[nickname] = projectDir
+    } else if (path.resolve(fromTable) !== path.resolve(projectDir)) {
+      throw new Error(
+        `footprint library "${nickname}" is both a project library (${projectDir}) and an fp-lib-table entry ` +
+          `(${fromTable}, from ${tablesSearched.join(", ")}); rename one, since a nickname must resolve from ` +
+          "exactly one place and no search order is assumed",
+      )
+    }
   }
   return { directories, tablesSearched }
 }

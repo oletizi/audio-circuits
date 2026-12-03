@@ -80,6 +80,8 @@ export interface UpdateOptions {
   readonly runPython?: PythonRunner
   /** The interpreter to use. Defaults to `lib/kicad/install.ts`'s derived one. */
   readonly kicadPython?: string
+  /** `PcbBoardConfig.projectLibraries`: libraries the board draws itself, resolved under the one-place rule. */
+  readonly projectLibraries?: Readonly<Record<string, string>>
 }
 
 export interface UpdateResult {
@@ -118,6 +120,7 @@ interface Run {
   readonly interpreter: string
   readonly exportNetlist: NetlistExporter
   readonly runPython: PythonRunner
+  readonly projectLibraries: Readonly<Record<string, string>> | undefined
 }
 
 function buildBoard(run: Run): UpdateResult {
@@ -155,7 +158,7 @@ function buildBoard(run: Run): UpdateResult {
     )
   }
 
-  const plan = planPlacement(netlist.components, path.dirname(path.resolve(run.boardPath)))
+  const plan = planPlacement(netlist.components, path.dirname(path.resolve(run.boardPath)), run.projectLibraries)
   const nets = planNets(netlist.nets, plan.padNumbers)
 
   const written = path.join(run.scratch, path.basename(run.outputPath))
@@ -274,6 +277,7 @@ export function updateBoardFromSchematic(boardPath: string, opts: UpdateOptions)
     interpreter,
     exportNetlist,
     runPython,
+    projectLibraries: opts.projectLibraries,
   }
   try {
     const result = buildBoard(run)

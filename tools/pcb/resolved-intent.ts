@@ -137,8 +137,9 @@ function resolvedAgainst(boardPath: string, boardText: string, bounds: Bounds, s
       "below is derived from that outline, and the engine does not re-derive it - so a resolved " +
       "intent used against a different board would grade the wrong rectangle and report a pass. " +
       "tools/pcb/resolved-intent.ts's verifyResolvedIntent refuses that, and " +
-      "`make grade-pt2399-core` runs the resolve first so it cannot be skipped. Regenerate with " +
-      "`make resolve-pt2399-core`; this file is derived and belongs under build/.",
+      "`make -C <board-dir> pcb-grade` runs the resolve first so it cannot be skipped. Regenerate with " +
+      "`make -C <board-dir> pcb-resolve` (pt2399-core's alias: `make resolve-pt2399-core`); this file is " +
+      "derived and belongs under build/.",
   }
 }
 
@@ -148,7 +149,7 @@ function resolvedAgainst(boardPath: string, boardText: string, bounds: Bounds, s
  * A resolved intent with no `resolved_against` block is REFUSED rather than
  * accepted: it was written before this guard existed, and the whole point is
  * that an unbound resolved file is the thing that can silently grade the wrong
- * board. `make resolve-pt2399-core` rewrites it in seconds.
+ * board. `make -C <board-dir> pcb-resolve` rewrites it in seconds.
  */
 export function verifyResolvedIntent(resolvedPath: string, boardPath: string): ResolvedAgainst {
   for (const file of [resolvedPath, boardPath]) {
@@ -162,7 +163,7 @@ export function verifyResolvedIntent(resolvedPath: string, boardPath: string): R
       `${resolvedPath} carries no context.${RESOLVED_AGAINST} block, so there is nothing to check ` +
         "it " +
         "against. An unbound resolved intent can grade a board it was not resolved for and " +
-        `report a pass. Rewrite it: make resolve-pt2399-core`,
+        `report a pass. Rewrite it: make -C ${path.dirname(boardPath)} pcb-resolve (pt2399-core: make resolve-pt2399-core)`,
     )
   }
   const stamp = asRecord(block, `${resolvedPath}: ${RESOLVED_AGAINST}`)
@@ -175,7 +176,7 @@ export function verifyResolvedIntent(resolvedPath: string, boardPath: string): R
         "Every zone rect and keepout circle in that file is derived from the board's outline, and " +
         "the engine does not re-derive it - so grading with this file would check the wrong " +
         "rectangle and could report a pass for a placement that is wrong for this board. " +
-        "Rewrite it: make resolve-pt2399-core",
+        `Rewrite it: make -C ${path.dirname(boardPath)} pcb-resolve (pt2399-core: make resolve-pt2399-core)`,
     )
   }
   return stamp as unknown as ResolvedAgainst

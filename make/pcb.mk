@@ -1,20 +1,41 @@
-# Schematic-parity and DRC for the pt2399-core board (tools/pcb/drc.ts).
+# The PCB targets: schematic-parity, DRC, update, mounting holes, resolve, grade.
 #
-# Both targets fail closed: a refusal (exit 2) means the check could not
+# THE DIRECTORY YOU ARE STANDING IN IS THE BOARD, the same way make/board.mk
+# treats $(CURDIR). A board directory holds a pcb-board.json (see
+# tools/pcb/board-config.ts) and a one-line Makefile:
+#
+#     include $(shell git rev-parse --show-toplevel)/make/pcb.mk
+#
+#     cd circuits/pt2399-core && make pcb-parity
+#     make -C circuits/pt2399-core pcb-parity       the same, from outside
+#
+# There is no BOARD=<name> variable and no environment variable: two ways to say
+# which board is two places for one fact to be wrong, and the owner (G308) hates
+# environment variables. Every recipe shells out to a TypeScript CLI and reads
+# the board's files through tools/pcb/board-config-cli.ts, so this file never
+# parses JSON and never names a board's files.
+#
+# The pt2399-core targets further down (parity-pt2399-core and the rest) are
+# thin aliases: each is `make -C circuits/pt2399-core pcb-<verb>` and nothing
+# more, kept because the documentation and the tests name them.
+#
+# Both check targets fail closed: a refusal (exit 2) means the check could not
 # establish that it ran, which is not the same as the board failing (exit 1).
-# The board sits beside its schematic in circuits/pt2399-core/ (same basename,
-# which DRC needs). boards/pt2399-core/ is the built perfboard and is never a
-# target. Until a later task writes the board these refuse naming the path.
+# The board sits beside its schematic in the board directory (same basename,
+# which DRC needs). boards/<name>/ is the built perfboard and is never a target.
 
 ifndef PCB_MK
 PCB_MK := 1
 
 PCB_REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))..)
-PT2399_BOARD := $(PCB_REPO_ROOT)/circuits/pt2399-core/pt2399-core.kicad_pcb
-PT2399_SCH := $(PCB_REPO_ROOT)/circuits/pt2399-core/pt2399-core.kicad_sch
-PT2399_INTENT := $(PCB_REPO_ROOT)/circuits/pt2399-core/floorplan-intent.json
-PT2399_RULES := $(PCB_REPO_ROOT)/circuits/pt2399-core/placement-rules.json
+PT2399_DIR := $(PCB_REPO_ROOT)/circuits/pt2399-core
 
+# One field of THIS directory's pcb-board.json. Used inside a recipe under
+# `set -e`, so a board that does not declare what the verb needs stops the
+# recipe with the CLI's own message instead of running on with an empty path.
+PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --field
+
+.PHONY: pcb-update pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
 
@@ -26,7 +47,7 @@ PT2399_RULES := $(PCB_REPO_ROOT)/circuits/pt2399-core/placement-rules.json
 # Nobody clicks that menu item in this repository.
 #
 # THIS TARGET WILL REFUSE AS THINGS STAND, AND THAT IS NOT A FAULT.
-# $(PT2399_BOARD) HAS BEEN POPULATED - it carries its schematic's footprints,
+# circuits/pt2399-core/pt2399-core.kicad_pcb HAS BEEN POPULATED - it carries its schematic's footprints,
 # committed - so the tool refuses it at board-not-empty. Re-placing from the
 # schematic means putting an empty board back first:
 #
@@ -38,13 +59,17 @@ PT2399_RULES := $(PCB_REPO_ROOT)/circuits/pt2399-core/placement-rules.json
 # on whether it has drifted from the committed board. A later task that needs to
 # re-place reads this comment, so the sentence lives here rather than only in a
 # plan: the refusal names the rule but no route back to an empty board.
+pcb-update:
+	@set -e; board=$$($(PCB_FIELD) board); sch=$$($(PCB_FIELD) schematic); \
+	    bun "$(PCB_REPO_ROOT)/tools/pcb/update-cli.ts" "$$board" "$$sch"
+
 update-pt2399-core:
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/update-cli.ts" "$(PT2399_BOARD)" "$(PT2399_SCH)"
+	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-update
 
 # THERE IS NO CUSTOM-DESIGN-RULE PREREQUISITE ON THESE TARGETS, AND THE OWNER
 # IS WHY. Until 2026-11-21 all three depended on a `courtyard-rule-pt2399-core`
-# target that refused unless $(PT2399_BOARD)'s .kicad_dru was exactly what
-# $(PT2399_RULES)'s 2 mm figure generates. He emptied that file on the board he
+# target that refused unless circuits/pt2399-core's .kicad_dru was exactly what
+# circuits/pt2399-core/placement-rules.json's 2 mm figure generates. He emptied that file on the board he
 # hand-laid and sent to fabrication:
 #
 #     "I removed the courtyard rule because I don't need it for hand layout.
@@ -73,17 +98,29 @@ update-pt2399-core:
 # that always fails; tools/pcb/courtyard-rule.ts still generates and verifies a
 # .kicad_dru for a board that declares one, and is run by hand:
 #
-#     bun tools/pcb/courtyard-rule.ts <board.kicad_pcb> $(PT2399_RULES)
-parity-pt2399-core:
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/drc-cli.ts" "$(PT2399_BOARD)" "$(PT2399_SCH)" parity
+#     bun tools/pcb/courtyard-rule.ts <board.kicad_pcb> circuits/pt2399-core/placement-rules.json
+pcb-parity:
+	@set -e; board=$$($(PCB_FIELD) board); sch=$$($(PCB_FIELD) schematic); \
+	    bun "$(PCB_REPO_ROOT)/tools/pcb/drc-cli.ts" "$$board" "$$sch" parity
 
 # An unrouted candidate: unconnected items are counted, not failed.
-drc-unrouted-pt2399-core:
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/drc-cli.ts" "$(PT2399_BOARD)" "$(PT2399_SCH)" drc --unrouted
+pcb-drc-unrouted:
+	@set -e; board=$$($(PCB_FIELD) board); sch=$$($(PCB_FIELD) schematic); \
+	    bun "$(PCB_REPO_ROOT)/tools/pcb/drc-cli.ts" "$$board" "$$sch" drc --unrouted
 
 # A board declared fully routed: any unconnected item fails.
+pcb-drc:
+	@set -e; board=$$($(PCB_FIELD) board); sch=$$($(PCB_FIELD) schematic); \
+	    bun "$(PCB_REPO_ROOT)/tools/pcb/drc-cli.ts" "$$board" "$$sch" drc --routed
+
+parity-pt2399-core:
+	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-parity
+
+drc-unrouted-pt2399-core:
+	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-drc-unrouted
+
 drc-pt2399-core:
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/drc-cli.ts" "$(PT2399_BOARD)" "$(PT2399_SCH)" drc --routed
+	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-drc
 
 # THE GEOMETRY, WRITTEN FROM THE APPROVED CRITERIA AND NOT FROM A MEASUREMENT.
 # The board is 150 x 100 mm because the owner said so - "increase the board size
@@ -149,7 +186,7 @@ drc-pt2399-core:
 # THE STARTING BOARD IS b926f69's, and that sha is pinned here rather than left
 # as `<pre-placement commit>`:
 #
-#   git show b926f69:circuits/pt2399-core/pt2399-core.kicad_pcb > $(PT2399_BOARD)
+#   git show b926f69:circuits/pt2399-core/pt2399-core.kicad_pcb > circuits/pt2399-core/pt2399-core.kicad_pcb
 #
 # It is the last commit before the placement was settled, it carries 0 locks
 # against the committed board's 5 (measured), and both this task's reviewers
@@ -176,10 +213,18 @@ drc-pt2399-core:
 # becomes a 2.0 mm board-edge margin, and the four mounting-hole courtyards sit
 # 0.5 mm from the edge BY THE APPROVED RULE. check_floorplan grades at the
 # board's own 0.25 mm / 0.5 mm and passes. See the Task 8 report.
+#
+# THERE IS NO GENERIC OUTLINE TARGET, and that is deliberate: writing the outline
+# needs an origin and a uuid, and pcb-board.json declares neither, so the two
+# pt2399-core literals below are that board's and stay in its alias. The holes
+# are generic (pcb-holes): the board, rules and library come from the directory.
+pcb-holes:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/place-mounting-holes.ts" "$(CURDIR)" --write
+
 geometry-pt2399-core:
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/board-outline.ts" "$(PT2399_BOARD)" --write-declared \
-	    "$(PT2399_INTENT)" 10 10 "7a110000-0000-4000-8000-00000000ed9e"
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/place-mounting-holes.ts" "$(PT2399_BOARD)" "$(PT2399_RULES)" --write
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/board-outline.ts" "$(PT2399_DIR)/pt2399-core.kicad_pcb" --write-declared \
+	    "$(PT2399_DIR)/floorplan-intent.json" 10 10 "7a110000-0000-4000-8000-00000000ed9e"
+	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-holes
 
 # GRADE THE BOARD. This is the documented grading path, and it RESOLVES FIRST
 # rather than trusting whatever resolved intent is on disk.
@@ -193,17 +238,26 @@ geometry-pt2399-core:
 # re-resolves and verifies before grading. tools/pcb/grade-cli.ts states what
 # remains unguarded (a hand-run of check_floorplan.py against a file nobody
 # re-resolved) rather than implying it cannot happen.
+pcb-grade:
+	@set -e; board=$$($(PCB_FIELD) board); intent=$$($(PCB_FIELD) intent); \
+	    rules=$$($(PCB_FIELD) rules); out=$$($(PCB_FIELD) buildDir); \
+	    bun "$(PCB_REPO_ROOT)/tools/pcb/grade-cli.ts" "$$board" "$$intent" "$$rules" "$$out"
+
 grade-pt2399-core:
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/grade-cli.ts" "$(PT2399_BOARD)" "$(PT2399_INTENT)" \
-	    "$(PT2399_RULES)" "$(PCB_REPO_ROOT)/build/pcb/pt2399-core"
+	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-grade
 
 # The resolved intent is a DERIVED artifact and is not committed: the approved
 # floorplan-intent.json declares fractions and no coordinates, and the rects,
 # the compass edge and the mounting-hole keepouts are computed from the board's
 # own outline every run. `grade-pt2399-core` above is the path that uses it;
 # this target is for looking at it.
+pcb-resolve:
+	@set -e; board=$$($(PCB_FIELD) board); intent=$$($(PCB_FIELD) intent); \
+	    rules=$$($(PCB_FIELD) rules); out=$$($(PCB_FIELD) buildDir); \
+	    bun "$(PCB_REPO_ROOT)/tools/pcb/resolved-intent.ts" "$$board" "$$intent" \
+	        "$$out/resolved-intent.json" "$$rules"
+
 resolve-pt2399-core:
-	@bun "$(PCB_REPO_ROOT)/tools/pcb/resolved-intent.ts" "$(PT2399_BOARD)" "$(PT2399_INTENT)" \
-	    "$(PCB_REPO_ROOT)/build/pcb/pt2399-core/resolved-intent.json" "$(PT2399_RULES)"
+	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-resolve
 
 endif

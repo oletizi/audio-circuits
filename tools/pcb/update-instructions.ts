@@ -82,10 +82,15 @@ export function fieldsToCopy(component: ImportedComponent): Readonly<Record<stri
 }
 
 /** R3, R4 and `component-footprint`: every component resolved to a real file on disk, with a position. */
-export function planPlacement(components: readonly ImportedComponent[], boardDir: string): PlacementPlan {
+export function planPlacement(
+  components: readonly ImportedComponent[],
+  boardDir: string,
+  projectLibraries: Readonly<Record<string, string>> = {},
+): PlacementPlan {
   const libraries = resolveFootprintLibraries({
     projectDir: boardDir,
     footprintRoot: defaultFootprintDir(KICAD_CLI),
+    projectLibraries,
   })
   const placed: PlacedFootprint[] = []
   const padNumbers = new Map<string, ReadonlySet<string>>()
