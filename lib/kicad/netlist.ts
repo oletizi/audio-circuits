@@ -65,6 +65,22 @@ export interface ImportedComponent {
    * absent only when the `(comp)` has no `(fields)` block at all.
    */
   readonly fields?: Readonly<Record<string, string>>
+  /**
+   * KiCad's fabrication flags the symbol carries, sorted: `dnp`, `exclude_from_bom`, `exclude_from_pos_files`.
+   * `kicad-cli` writes each as a bare `(property (name "<flag>"))` when it is SET and writes nothing when it is not,
+   * so a missing flag is the netlist saying "not set", not a value left out. The key is ABSENT when the comp
+   * carries none, so a component without flags reads exactly as it did before this field existed.
+   */
+  readonly flags?: readonly FabricationFlag[]
+}
+
+/** The symbol flags KiCad's own board updater copies onto a footprint's attributes. */
+export const FABRICATION_FLAGS = ["dnp", "exclude_from_bom", "exclude_from_pos_files"] as const
+export type FabricationFlag = (typeof FABRICATION_FLAGS)[number]
+
+function flagsOf(comp: SNode): readonly FabricationFlag[] {
+  const names = new Set(children(comp, "property").map((p) => attr(p, "name")))
+  return FABRICATION_FLAGS.filter((flag) => names.has(flag))
 }
 
 export interface ImportedNetlist {
@@ -140,6 +156,7 @@ export function importNetlist(text: string): ImportedNetlist {
     const libPart = libsource === undefined ? undefined : attr(libsource, "part")
     const uuidPath = uuidPathOf(comp)
     const fields = fieldsOf(comp, designator)
+    const flags = flagsOf(comp)
     return {
       designator,
       value,
@@ -147,6 +164,7 @@ export function importNetlist(text: string): ImportedNetlist {
       ...(libPart !== undefined ? { libPart } : {}),
       ...(uuidPath !== undefined ? { uuidPath } : {}),
       ...(fields !== undefined ? { fields } : {}),
+      ...(flags.length > 0 ? { flags } : {}),
     }
   })
 

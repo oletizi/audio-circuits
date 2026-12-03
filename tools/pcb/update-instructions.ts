@@ -13,7 +13,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { children, parseSexpr } from "../../lib/kicad/sexpr.ts"
-import type { ImportedComponent } from "../../lib/kicad/netlist.ts"
+import type { FabricationFlag, ImportedComponent } from "../../lib/kicad/netlist.ts"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import { defaultFootprintDir } from "../../lib/kicad/install.ts"
 import { resolveFootprintLibraries } from "./fp-lib-table.ts"
@@ -37,6 +37,12 @@ export interface PlacedFootprint {
   readonly value: string
   readonly path: string
   readonly fields: Readonly<Record<string, string>>
+  /**
+   * The symbol's fabrication flags (`ImportedComponent.flags`). `./update-from-schematic.py` sets exactly these on
+   * the footprint and CLEARS the other two, as KiCad's own `BOARD_NETLIST_UPDATER` does, so a flag the LIBRARY
+   * footprint carries and the symbol does not is removed rather than left to disagree with the schematic.
+   */
+  readonly flags: readonly FabricationFlag[]
   readonly xMm: number
   readonly yMm: number
 }
@@ -184,6 +190,8 @@ export function planPlacement(
       value: component.value,
       path: component.uuidPath ?? "",
       fields: fieldsToCopy(component),
+      // Absent means the netlist set none (see ImportedComponent.flags), which is a value, not a gap.
+      flags: component.flags ?? [],
       xMm: PLACEMENT.originMm + (index % PLACEMENT.perRow) * PLACEMENT.pitchMm,
       yMm: PLACEMENT.originMm + Math.floor(index / PLACEMENT.perRow) * PLACEMENT.pitchMm,
     })

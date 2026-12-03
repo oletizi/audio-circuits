@@ -30,6 +30,7 @@ function placed(part: ModelPart, index: number): PlacedFootprint {
     // No schematic symbol is linked: the board is the model's, not a page's.
     path: "",
     fields: {},
+    flags: [],
     xMm: PLACEMENT.originMm + (index % PLACEMENT.perRow) * PLACEMENT.pitchMm,
     yMm: PLACEMENT.originMm + Math.floor(index / PLACEMENT.perRow) * PLACEMENT.pitchMm,
   }
