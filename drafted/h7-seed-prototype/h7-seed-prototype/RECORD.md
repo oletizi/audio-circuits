@@ -20,12 +20,21 @@ The pages carry the h7 module's and pedal's page conventions unchanged (CR-MODUL
 CR-MODULE-CROSS-PAGE-DRIVERS, CR-MODULE-PORT-LABEL-CHECK; `docs/h7-platform/decisions.md`).
 
 **A page here is UNREVIEWED until the owner records a verdict on its sha256.** A verdict is bound to the sha256 in
-the table below; `docs/schematic/verdicts.md` is where it is recorded. Every page here has one, recorded
-2026-12-02 against the sha256s below (section "The owner's verdicts").
+the table below; `docs/schematic/verdicts.md` is where it is recorded. Every page here has one: the root's recorded
+2026-12-02, and the thirteen block pages' re-approved 2026-12-03 against the sha256s in "Sheets" below after the
+Footprint change (next section).
 
-## AWAITING RE-APPROVAL: the thirteen block pages changed in their Footprint fields (plan 2, Task 6c)
+## RE-APPROVED 2026-12-03: the thirteen block pages changed in their Footprint fields (plan 2, Task 6c)
 
-**The committed block pages no longer have the bytes their verdicts are bound to.** Plan 2's amendment 2 (the owner,
+**The owner re-approved all thirteen changed block pages on 2026-12-03**, and the verdicts now bind the sha256s in
+the right-hand column of the table below (and in "Sheets"). He was shown the panel page's render with the question
+*"What is your verdict on the panel page?"*, and the other twelve pages' renders with the question *"What is your
+verdict on these twelve pages?"* His answer, verbatim, 2026-12-03: *"pages approved"*. The change he approved is the
+Footprint field of every placed symbol on the thirteen pages, plus J13's and J15's Value on panel; nothing else on
+any page. The re-approval is recorded in `docs/schematic/verdicts.md` beside the 2026-12-02 verdicts, which stay
+there as history. The rest of this section is the record of the change as it stood before the re-approval.
+
+**Before 2026-12-03 the committed block pages no longer had the bytes their verdicts were bound to.** Plan 2's amendment 2 (the owner,
 2026-12-02: *"footprints written into the schematic"*) had the model's footprint assignment written into the
 Footprint field of every placed symbol: 322 placed symbols, 299 references, on the thirteen block pages. **The panel
 page also changed in two Value fields:** J13 and J15, the hung boards' ends of the footswitch lead, went from
@@ -34,10 +43,10 @@ page also changed in two Value fields:** J13 and J15, the hung boards' ends of t
 any page changed: `repair/footprints/check-only-footprints.ts` holds each page against its approved bytes.
 **The root sheet did not change** (it holds only power flags), and its verdict still binds its bytes.
 
-The table "Sheets" below and `docs/schematic/verdicts.md` still name the APPROVED sha256s, and they stay that way
-until the owner's words on each changed page are recorded. Until then each block page is awaiting re-approval.
+Until the re-approval, the table "Sheets" below and `docs/schematic/verdicts.md` named the 2026-12-02 sha256s, and
+each block page was awaiting re-approval. Since 2026-12-03 "Sheets" names the re-approved sha256s.
 
-| page | approved sha256 (the verdict binds this) | committed sha256 now (awaiting re-approval) |
+| page | 2026-12-02 approved sha256 (superseded) | committed sha256, re-approved 2026-12-03 |
 | --- | --- | --- |
 | `power.kicad_sch` | `04de203124523b6b6910351f38f53ade64f923c5311ca741e01fb8579e9c9f46` | `9f47808b2bafbe0d02d3aec8aa342bcfa5dd3ead016faeedad2515f345ad7028` |
 | `seed.kicad_sch` | `1a7d6a6da2e2307c948fe063b3b8d939bc66be804ea7584a5a9730d3b630d0cf` | `0f5265426d49bf3f94c800349675c0f13ead734ed025ee7219d9d2282457de32` |
@@ -80,19 +89,19 @@ the Footprint fields need and which no page's bytes depend on.
 | sheet | role | sha256 |
 | --- | --- | --- |
 | `h7-seed-prototype.kicad_sch` | root | `8a1bda55582eb57d9f79ca1443bff4ea77a8ab1305d4820a9559a347a83b5fbc` |
-| `power.kicad_sch` | block power | `04de203124523b6b6910351f38f53ade64f923c5311ca741e01fb8579e9c9f46` |
-| `seed.kicad_sch` | block seed | `1a7d6a6da2e2307c948fe063b3b8d939bc66be804ea7584a5a9730d3b630d0cf` |
-| `bypass.kicad_sch` | block bypass | `0d626f4227f15685d6b22aaf0d6749ac0f7916040e9e1a98f37f1835fd9dd31a` |
-| `audio_in.kicad_sch` | block audio_in | `2ff51093b32db564efcaa798ec3769137b27ae083ee9cdd4c4ece3f16dcc4c6b` |
-| `audio_out.kicad_sch` | block audio_out | `4328846b574ffe57a858ee7263379965b2d86d55176836fbdd97e78637b8e076` |
-| `codec.kicad_sch` | block codec | `be6067528a82c2373156af3b7cddb326a047829b64e820dac344a2b39e9bda01` |
-| `codec_sup.kicad_sch` | block codec_sup | `bc7da50b90156c9f434ac35d93929122acec088850912d9a6174e7c161a581d2` |
-| `sai_iso.kicad_sch` | block sai_iso | `30e23d2d0f3865c12fae552718f9ecf28fa50eea93345034ac15e59cede7f9e9` |
-| `adc_drv.kicad_sch` | block adc_drv | `0efb4c7b05348f9152a96dd9f82ce928b2cdf3823b6ec2bd500ef8325b76d50a` |
-| `supply.kicad_sch` | block supply | `a8cd2ea1abbd39e4d4a41357dea8407305b45c0516579f571040b57db871ae2b` |
-| `diff.kicad_sch` | block diff | `a4ef8fcc928d2092cfd5c6b743e069f80b8b002c4edbfdee661d3ef940914c33` |
-| `panel.kicad_sch` | block panel | `1c4781b6e411a8b2227d39549ec47789027c3244cc3815662edad4ac37173813` |
-| `io.kicad_sch` | block io | `b174d6744d83f7356938e23b3ec3bbd570a320df556d00aa3de81e507f492a33` |
+| `power.kicad_sch` | block power | `9f47808b2bafbe0d02d3aec8aa342bcfa5dd3ead016faeedad2515f345ad7028` |
+| `seed.kicad_sch` | block seed | `0f5265426d49bf3f94c800349675c0f13ead734ed025ee7219d9d2282457de32` |
+| `bypass.kicad_sch` | block bypass | `3b7367eb45fddb37aeb02d9fe890ed24e138ee0813e530dcdd7623c560ad93b8` |
+| `audio_in.kicad_sch` | block audio_in | `9b20408336c1114a306b4b5d6bb219fe5e00107b48a84743a2042346555572d4` |
+| `audio_out.kicad_sch` | block audio_out | `13b097df3f82d515460a4766eaf63aed74f65e010e8ff16b9a0276fbaa2801f7` |
+| `codec.kicad_sch` | block codec | `f990d81ce87679274b855b8b02ec0ff0563b9ef07cbcc20757482138c0f4e10f` |
+| `codec_sup.kicad_sch` | block codec_sup | `5a42c793b890983006f994491161ed6364c8c8946399ebde52901c9281547f30` |
+| `sai_iso.kicad_sch` | block sai_iso | `7b6c990f9e7b5afa82be0f4d3558f5fe080984c63d8298f858f09bac3c22b784` |
+| `adc_drv.kicad_sch` | block adc_drv | `87a148a3115f6a4d0ac52f4e0f6d62908e44709b8f773eb269cd402984fe123c` |
+| `supply.kicad_sch` | block supply | `42114072905b6e0cd914a03f944be5f55197632e2d3b47241de72593bd394a3f` |
+| `diff.kicad_sch` | block diff | `d33462c88f7d66077de2aadf5d97ee6323922e59d820817523f8f32f9477382b` |
+| `panel.kicad_sch` | block panel | `c5486a76ee2036cf42232d218a41b1a9871d4b6c03caf9c1d5cb1dc7c2698948` |
+| `io.kicad_sch` | block io | `f15fd1b496e923ffbab52d9eff6afac32434c89c6b3eda319636ed4482a941d4` |
 
 The root sheet's blank text, `assemble-root.ts blank h7-seed-prototype`, is sha256
 `75f643cbe73b8ef457da59901ba3ea317b15f077d8edc3258c8777d737bd9a9e` (`repair/REPLAY.md`); `h7-seed-prototype.kicad_sch`
@@ -106,19 +115,19 @@ is not a sheet. Each `.svg` beside a sheet and each `renders/<page>.png` (300 dp
 | page | status | verification | render |
 | --- | --- | --- | --- |
 | root | owner: "approved" (2026-12-02) | `verify-root.sh` exits 0: ERC 0 errors on every sheet; the root sheet 35 warnings (33 `lib_symbol_mismatch`, 2 `isolated_pin_label` on USB_EN_N) | `renders/h7-seed-prototype.png` |
-| power | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/power.png` |
-| seed | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/seed.png` |
-| bypass | owner: "ok, good. approved" (2026-12-02) | `verify.sh` exits 0 | `renders/bypass.png` |
-| audio_in | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/audio_in.png` |
-| audio_out | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/audio_out.png` |
-| codec | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/codec.png` |
-| codec_sup | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/codec_sup.png` |
-| sai_iso | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/sai_iso.png` |
-| adc_drv | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/adc_drv.png` |
-| supply | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/supply.png` |
-| diff | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/diff.png` |
-| panel | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/panel.png` |
-| io | owner: "approved" (2026-12-02) | `verify.sh` exits 0 | `renders/io.png` |
+| power | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/power.png` |
+| seed | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/seed.png` |
+| bypass | owner: "ok, good. approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/bypass.png` |
+| audio_in | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/audio_in.png` |
+| audio_out | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/audio_out.png` |
+| codec | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/codec.png` |
+| codec_sup | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/codec_sup.png` |
+| sai_iso | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/sai_iso.png` |
+| adc_drv | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/adc_drv.png` |
+| supply | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/supply.png` |
+| diff | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/diff.png` |
+| panel | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/panel.png` |
+| io | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/io.png` |
 
 ## The drafts every repair starts from
 

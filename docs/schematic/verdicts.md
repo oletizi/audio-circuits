@@ -989,6 +989,38 @@ the h7 pedal's CR-PEDAL-POPULATION note, and the h7 module and pedal page conven
 *"ok, good."* on the bypass page answers the relay explanation; it is not read as a decision on any ruling.
 It closes no open item and no bring-up check.
 
+### Re-approval, 2026-12-03: the thirteen block pages after the Footprint change (plan 2, Task 6c)
+
+The 2026-12-02 verdicts above are kept as history; for the thirteen block pages they bound sha256s that are
+no longer the committed bytes. This re-approval binds the bytes now committed.
+
+- **What changed** (plan 2 amendment 2, the owner 2026-12-02: *"footprints written into the schematic"*): the
+  Footprint field of every placed symbol on the thirteen block pages, plus J13's and J15's Value on panel
+  ("TSW-102-07-G-S" to "solder wire 0.25 mm²", CR-SEED-FSW-WIRE-PADS). Nothing else on any page. The root sheet
+  did not change and keeps its 2026-12-02 verdict.
+- **Sheets** (all under `drafted/h7-seed-prototype/h7-seed-prototype/`):
+  - `power.kicad_sch` sha256 `9f47808b2bafbe0d02d3aec8aa342bcfa5dd3ead016faeedad2515f345ad7028`
+  - `seed.kicad_sch` sha256 `0f5265426d49bf3f94c800349675c0f13ead734ed025ee7219d9d2282457de32`
+  - `bypass.kicad_sch` sha256 `3b7367eb45fddb37aeb02d9fe890ed24e138ee0813e530dcdd7623c560ad93b8`
+  - `audio_in.kicad_sch` sha256 `9b20408336c1114a306b4b5d6bb219fe5e00107b48a84743a2042346555572d4`
+  - `audio_out.kicad_sch` sha256 `13b097df3f82d515460a4766eaf63aed74f65e010e8ff16b9a0276fbaa2801f7`
+  - `codec.kicad_sch` sha256 `f990d81ce87679274b855b8b02ec0ff0563b9ef07cbcc20757482138c0f4e10f`
+  - `codec_sup.kicad_sch` sha256 `5a42c793b890983006f994491161ed6364c8c8946399ebde52901c9281547f30`
+  - `sai_iso.kicad_sch` sha256 `7b6c990f9e7b5afa82be0f4d3558f5fe080984c63d8298f858f09bac3c22b784`
+  - `adc_drv.kicad_sch` sha256 `87a148a3115f6a4d0ac52f4e0f6d62908e44709b8f773eb269cd402984fe123c`
+  - `supply.kicad_sch` sha256 `42114072905b6e0cd914a03f944be5f55197632e2d3b47241de72593bd394a3f`
+  - `diff.kicad_sch` sha256 `d33462c88f7d66077de2aadf5d97ee6323922e59d820817523f8f32f9477382b`
+  - `panel.kicad_sch` sha256 `c5486a76ee2036cf42232d218a41b1a9871d4b6c03caf9c1d5cb1dc7c2698948`
+  - `io.kicad_sch` sha256 `f15fd1b496e923ffbab52d9eff6afac32434c89c6b3eda319636ed4482a941d4`
+- **Shown** as the renders under `renders/`: the panel page's render with the question *"What is your verdict
+  on the panel page?"*, and the other twelve pages' renders with the question *"What is your verdict on these
+  twelve pages?"*
+- **Verdict, verbatim** (2026-12-03): *"pages approved"*, read as covering all thirteen pages shown.
+- **Not covered:** the project file `h7-seed-prototype.kicad_pro`, whose sha256 the root's 2026-12-02 entry
+  cites. If plan 2 Task 6d adds board settings to it, that change is awaiting the owner and is recorded in the
+  board's `RECORD.md`; this re-approval says nothing about it. The same limits as the entry above apply: a
+  verdict on the drawings, not a clearance of the circuit or of any controller ruling.
+
 ---
 
 ## Microsoft SchGen's attempts at the five approved Pultec boards
