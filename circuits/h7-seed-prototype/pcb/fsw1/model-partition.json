@@ -1,0 +1,38 @@
+{
+  "parts": [
+    {
+      "ref": "J13",
+      "id": "panel_j_fsw1_hung",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "panel_FSW1_SW"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "SW7",
+      "id": "panel_sw_fsw1",
+      "footprint": "Button_Switch_THT:SW_TH_Tactile_Omron_B3F-100x",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "panel_FSW1_SW"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    }
+  ]
+}

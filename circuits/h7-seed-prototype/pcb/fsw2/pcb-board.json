@@ -1,0 +1,9 @@
+{
+  "basename": "h7-seed-prototype-fsw2",
+  "fabFloor": "route-fab-floor.txt",
+  "projectLibraries": {
+    "h7_seed_prototype": "../../footprints.pretty"
+  },
+  "model": "../../layout/model-boards.ts",
+  "modelBoard": "fsw2"
+}

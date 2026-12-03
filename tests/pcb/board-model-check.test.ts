@@ -26,9 +26,7 @@ import { writeBoardFromInstructions } from "../../tools/pcb/populate-from-model.
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { EMPTY_BOARD } from "../support/pcb-update.ts"
 
-afterAll(() => {
-  cleanUpTempScratch()
-})
+afterAll(cleanUpTempScratch)
 
 const BUTTON = "Button_Switch_THT:SW_PUSH_6mm"
 const DIP8 = "Package_DIP:DIP-8_W7.62mm"
