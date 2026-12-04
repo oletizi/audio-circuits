@@ -5003,3 +5003,15 @@ binds: the six control positions (RV5-RV10) of the h7 Seed prototype no longer
 use the RV16AF-41; a 9 mm-class board-mount pot of the PTV09 kind takes its
 place. The specific part, its footprint and the board-depth consequences are
 for the plan to settle and record.
+
+### G330 - OWNER DECISION, 2026-12-04: the h7 Seed prototype's small pots face their pin rows toward each other, where they fit
+
+**Their words, verbatim:**
+
+> *"If the pots fit rotated such that the pins of each row face the pins of the other row, that would be my preference"*
+
+Said while the small-pot placement (G329) was being measured. What it binds:
+the preferred pose for the six small control pots is rear row (RV5-RV7) pins
+pointing forward and front row (RV8-RV10) pins pointing rearward, each toward
+the other row. It holds where that pose fits; where it does not, what blocks it
+is shown to the owner before another pose is taken.
