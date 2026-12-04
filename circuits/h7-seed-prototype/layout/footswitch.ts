@@ -121,7 +121,9 @@ export const SCREW = {
 export const SHIM_WASHER = {
   part: "ISO 7092 M3 washer, one per screw on the hung board's side (build B)",
   thickness: SHIM,
-  source: cite("iso-7092", "p. 7, Table 1", "nominal size 3: h 0.5 (0.45-0.55)"),
+  /** d2, the outside diameter at its nominal (max.) figure (plan 2 Task 7 fix round 3; ruling R26 checks against it). */
+  outsideDiameter: 6.0,
+  source: cite("iso-7092", "p. 7, Table 1", "nominal size 3: h 0.5 (0.45-0.55); d2 6,0 nom. (max.), 5,7 min. (read 2026-12-03, sha256 09a0441f...b0c6)"),
 } as const
 
 /**
@@ -148,16 +150,35 @@ export const STANDOFF_POSITIONS: Readonly<Record<"fsw1" | "fsw2", readonly Point
  * local (u, v) lands at origin + (v, -u) (`./pose.ts`), so the centre lands at origin + (2.25, -3.25): origin = axis -
  * (2.25, -3.25), and the 6.5 pad span runs along y, across the 15-wide board.
  *
- * Only the switch is anchored. The 1 x 2 header (J13, J15) has no ruled position on the hung board, and its
- * 8.38 above the board (`./heights.ts`) does not fit the 6.5 between the hung board and the main board in build B,
- * so its place is left open (decisions.md, CR-SEED-HUNG-SWITCH) and it is parked off the board like any unplaced part.
+ * The lead's end on the hung board (J13, J15) was left open here until ruling R26 placed it: since Task 6c it is a
+ * solder-wire pad pair on the underside (CR-SEED-FSW-WIRE-PADS), anchored by `HUNG_LEAD_ANCHORS` below.
  */
 const B3F_CENTRE = { x: 3.25, y: 2.25 } as const
 const hungSwitch = (ref: string, axisName: string, axis: Point): Pose & { readonly ref: string; readonly source: string } => ({
   ref, x: Math.round((axis.x - B3F_CENTRE.y) * 1e4) / 1e4, y: Math.round((axis.y + B3F_CENTRE.x) * 1e4) / 1e4, rotation: 90, side: "top",
   source: `CR-SEED-HUNG-SWITCH: ${axisName} at (${axis.x}, ${axis.y}) (MC:271); B3F F.Fab body centre (3.25, 2.25) on it, rotation 90 (MC:397, pads across the board); origin = axis - (2.25, -3.25)`,
 })
+/**
+ * The soldered footswitch lead's pads on each hung board, J13 and J15 (controller ruling R26, plan 2 Task 7 fix round 3;
+ * CR-SEED-FSW-WIRE-PADS, R14, for the footprint and the underside). Footprint
+ * `Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm` (KiCad 10 library): pad 1 at (0, 0), pad 2 at
+ * (4.2, 0), each 1.85 x 1.85 on a 0.85 drill. On the underside at rotation 0 a local (u, v) lands at origin + (u, -v)
+ * (`./pose.ts`: mirrored about the footprint's x axis, then not turned), so both pads stay on the footprint's y: origin
+ * = (axis - 2.1, 83.5) puts them at axis -/+ 2.1, y 83.5. Pad copper reaches y 84.425, 1.075 inside the hung board's
+ * 85.5 edge (the fab standard's floor is 0.5), and x axis -/+ 3.025, clear of the standoffs' washers (ISO 7092 d2 6.0,
+ * centred axis -/+ 8.5, reaching axis -/+ 5.5) and of the B3F pads (y 73.75..80.25).
+ * tests/circuits/h7-seed-prototype-hung-leads.test.ts re-derives each figure from the footprint files.
+ */
+const hungLead = (ref: string, axisName: string, axisX: number): Pose & { readonly ref: string; readonly source: string } => ({
+  ref, x: Math.round((axisX - 2.1) * 1e4) / 1e4, y: 83.5, rotation: 0, side: "bottom",
+  source: `R26: ${axisName} at x ${axisX}; SolderWire 1x02 P4.2 pads at (0, 0) and (4.2, 0), underside rotation 0 maps (u, v) to (u, -v); origin = (axis - 2.1, 83.5), pads at x ${axisX} -/+ 2.1, y 83.5`,
+})
+export const HUNG_LEAD_ANCHORS: Readonly<Record<"fsw1" | "fsw2", Pose & { readonly ref: string; readonly source: string }>> = {
+  fsw1: hungLead("J13", "FSW1_AXIS", 25.5),
+  fsw2: hungLead("J15", "FSW2_AXIS", 87.16),
+}
+
 export const HUNG_BOARD_ANCHORS: Readonly<Record<"fsw1" | "fsw2", readonly (Pose & { readonly ref: string; readonly source: string })[]>> = {
-  fsw1: [hungSwitch("SW7", "FSW1_AXIS", { x: 25.5, y: 77 })],
-  fsw2: [hungSwitch("SW8", "FSW2_AXIS", { x: 87.16, y: 77 })],
+  fsw1: [hungSwitch("SW7", "FSW1_AXIS", { x: 25.5, y: 77 }), HUNG_LEAD_ANCHORS.fsw1],
+  fsw2: [hungSwitch("SW8", "FSW2_AXIS", { x: 87.16, y: 77 }), HUNG_LEAD_ANCHORS.fsw2],
 }

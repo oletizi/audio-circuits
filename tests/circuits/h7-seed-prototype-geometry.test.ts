@@ -109,7 +109,8 @@ describe("the outline", () => {
 
 describe("anchors and board-only footprints", () => {
   test("every anchor is at its pose, on its side, locked", () => {
-    expect(geometry.anchors.length).toBe(27)
+    // 25 main-board anchors, SW7 and SW8, and since ruling R26 the hung boards' lead pads J13 and J15
+    expect(geometry.anchors.length).toBe(29)
     expect(anchorMismatches(text(), BOARD, geometry.anchors)).toEqual([])
   })
   test("the owner-placed J1 and J2 are at the poses recorded from their hand placement (plan 2 Task 6b), and a move is caught", () => {
@@ -207,7 +208,7 @@ describe("the hand-off", () => {
     const right = Math.max(...PANEL_OUTLINE.map((p) => p.x))
     const unplaced = (ref: string): boolean => !anchored.has(ref) && !BOARD_ONLY.has(ref) && !OWNER_REFS.has(ref)
     const parked = placedCourtyards(t, BOARD).filter((c) => unplaced(c.ref))
-    expect(parked.length).toBe(299 - 27 - 2)
+    expect(parked.length).toBe(299 - 29 - 2)
     for (const c of parked) expect({ ref: c.ref, off: c.box.x0 > right }).toEqual({ ref: c.ref, off: true })
     for (const p of writtenPoses(t, BOARD).filter((q) => unplaced(q.ref))) expect({ ref: p.ref, locked: p.locked }).toEqual({ ref: p.ref, locked: false })
     const overlaps: string[] = []

@@ -2534,6 +2534,36 @@ board**: G326 was asked about this board alone.
 - **Cost if wrong:** if the owner meant a non-zero gap (say IPC's nominal through-hole excess, or hand-assembly room),
   every candidate placed at 0.25 is too tight by that much and is re-run.
 
+### CR-SEED-HUNG-LEAD-PADS (ruling R26)
+
+Controller ruling (the owner may override). **Each hung board's lead pads go on its UNDERSIDE (R14,
+CR-SEED-FSW-WIRE-PADS), in a row along x centred on the footswitch axis, at y 83.5: J13 at x 25.5 -/+ 2.1 on FSW1, J15
+at x 87.16 -/+ 2.1 on FSW2** (box frame). `HUNG_LEAD_ANCHORS` in `circuits/h7-seed-prototype/layout/footswitch.ts`
+carries the poses: underside, rotation 0, origin (axis - 2.1, 83.5), from the footprint's pads at (0, 0) and (4.2, 0)
+and the underside mapping (u, v) to (u, -v). In the panel they are at y 100.26 (dy 16.76).
+
+- **Basis, checked against the code and the footprint on disk.** Hung board y 70.5..85.5 (outline.ts). B3F pads at
+  y 73.75 and 80.25 (footswitch.ts). Standoffs at axis -/+ 8.5, y 78 (STANDOFF_POSITIONS); ISO 7092 M3 washer d2 6.0
+  (ISO 7092:2000 p. 7, Table 1, now `SHIM_WASHER.outsideDiameter`), so washer, hex (2.887 circumradius) and head (2.8)
+  reach no nearer than axis -/+ 5.5. Pads 1.85 x 1.85: copper to axis -/+ 3.025 and to y 84.425.
+- **Corrected figure.** The ruling first gave the pads as OD 1.7, leaving 1.15 to the 85.5 edge; "OD1.7" in the
+  footprint's name is the wire's diameter. The pads are 1.85, so **1.075** is left, which clears the fab standard's
+  0.5 copper-to-edge floor. The controller confirmed the position with the corrected figure.
+- **Held by** tests/circuits/h7-seed-prototype-hung-leads.test.ts (pads, washers, hexes, heads, switch pads, edge).
+  Placed with tools/pcb/place-anchors.ts `placeAnchors` (J13 and J15 only); a pose diff of all 311 footprints shows only
+  those two changed, and the board is byte-identical outside their two blocks.
+- **Cost if wrong:** two pads move on each hung board.
+
+### CR-SEED-JUMPERS-UNDERSIDE (ruling R28)
+
+Controller ruling (the owner may override). **The jumper headers J20 (USB links) and J21 (the spare header) go on the
+UNDERSIDE.** The underside faces the removable back plate (docs/h7-platform/mechanical-and-controls.md line 19: the
+back plate is the removable cover on the back), so with the back plate off it is reachable; the top face faces the top
+panel and is reached only with the board out. The intent's `underside_jumpers` block (side B, no zone) holds them.
+
+- **Correction:** the Task 7 round-1 report had this reversed (it said the underside could not be reached in the box).
+- **Cost if wrong:** two headers move face.
+
 ### CR-SEED-UNDER-POT-ROOM (ruling R27)
 
 Controller ruling (the owner may override), citing G319 (*"parts *will* fit under them"*). **The room under the pots

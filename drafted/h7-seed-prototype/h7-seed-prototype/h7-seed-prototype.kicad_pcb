@@ -3135,157 +3135,6 @@
 			)
 		)
 	)
-	(footprint "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
-		(layer "F.Cu")
-		(uuid "05adab73-ba06-407e-98b7-cf04c5317501")
-		(at 226.925 53.845)
-		(descr "Soldered wire connection, for 2 times 0.25 mm² wires, basic insulation, conductor diameter 0.65mm, outer diameter 1.7mm, size source Multi-Contact FLEXI-E_0.25 (https://www.staubli.com/content/dam/ecs/catalogs-brochures/TM/CAB-Main-11014119-en.pdf#page=9), bend radius 3 times outer diameter")
-		(tags "connector wire 0.25sqmm")
-		(property "Reference" "J13"
-			(at 2.1 -2.12 0)
-			(layer "F.SilkS")
-			(uuid "98ad717b-f78c-4c0c-8311-e8776089458a")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "solder wire 0.25 mm²"
-			(at 2.1 2.12 0)
-			(layer "F.Fab")
-			(uuid "65a57543-7f19-4d1f-bf93-d2516c841bca")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "70489be2-ee72-427d-8af6-90f56f78724d")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "4de0a9a5-bfd0-4b5f-a0a0-848cb86e3fd9")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "KiLib_Generator" "connector/wire"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(hide yes)
-			(uuid "889054e0-bdad-41e7-9dd8-7cd70ecc0735")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(path "/15243ef6-61f0-5c4d-abf2-ce00a8becce8/80bd54ca-6acd-51cc-b0ed-774000130db7")
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_rect
-			(start -1.6 -1.42)
-			(end 1.6 1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "d4e86fd6-5451-49f5-a0b6-131df1bc1c9c")
-		)
-		(fp_rect
-			(start 2.6 -1.42)
-			(end 5.8 1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "db0f177e-3ba8-4bf6-ba9d-0166047b0eec")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 0.85 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "e5a4d680-33c9-477c-9911-8ac90d076983")
-		)
-		(fp_circle
-			(center 4.2 0)
-			(end 5.05 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "9067b2e9-951d-48b7-9ec0-8888ea628d48")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 2.1 0 90)
-			(layer "F.Fab")
-			(uuid "fda9d322-1600-43de-8164-0892f43c9dd7")
-			(effects
-				(font
-					(size 0.71 0.71)
-					(thickness 0.11)
-				)
-			)
-		)
-		(pad "1" thru_hole roundrect
-			(at 0 0)
-			(size 1.85 1.85)
-			(drill 0.85)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(roundrect_rratio 0.135135)
-			(net "Net-(J12-Pin_1)")
-			(uuid "803822e9-d991-4524-8598-8b8da2eb6ec5")
-		)
-		(pad "2" thru_hole circle
-			(at 4.2 0)
-			(size 1.85 1.85)
-			(drill 0.85)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/GND")
-			(uuid "5784265a-7335-4850-bb9a-385cb6f69906")
-		)
-		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Wire.3dshapes/SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "0672c9fb-c213-4e54-b69d-4f4b4bc7d59a")
@@ -7620,157 +7469,6 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
-	(footprint "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
-		(layer "F.Cu")
-		(uuid "106bc5ea-8562-4bf2-8659-659238f0b068")
-		(at 242.025 53.845)
-		(descr "Soldered wire connection, for 2 times 0.25 mm² wires, basic insulation, conductor diameter 0.65mm, outer diameter 1.7mm, size source Multi-Contact FLEXI-E_0.25 (https://www.staubli.com/content/dam/ecs/catalogs-brochures/TM/CAB-Main-11014119-en.pdf#page=9), bend radius 3 times outer diameter")
-		(tags "connector wire 0.25sqmm")
-		(property "Reference" "J15"
-			(at 2.1 -2.12 0)
-			(layer "F.SilkS")
-			(uuid "94edac97-6438-4b7a-a4b0-bbeab9b477b6")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "solder wire 0.25 mm²"
-			(at 2.1 2.12 0)
-			(layer "F.Fab")
-			(uuid "d810bc1c-a197-455e-8aba-7eaa6202df1b")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "9dded064-6d68-447c-8494-a16a7088cbdd")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "d06741cb-1cc9-4c14-b54d-f12034c3eacf")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "KiLib_Generator" "connector/wire"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(hide yes)
-			(uuid "41195365-18d7-4fae-bb05-968f2c526a1e")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(path "/15243ef6-61f0-5c4d-abf2-ce00a8becce8/f1b28523-b8ab-5539-bf99-fbd277a3e737")
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_rect
-			(start -1.6 -1.42)
-			(end 1.6 1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "46e3ba75-2337-400d-81d2-20ce17ae7111")
-		)
-		(fp_rect
-			(start 2.6 -1.42)
-			(end 5.8 1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "95780032-fe57-4ca4-b202-b13909d73c48")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 0.85 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "a988dae7-6e2a-4f1c-abfa-b3597f63c1d8")
-		)
-		(fp_circle
-			(center 4.2 0)
-			(end 5.05 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "b38d2f91-f35e-48e8-8953-b302ba2aa675")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 2.1 0 90)
-			(layer "F.Fab")
-			(uuid "c8f4dee9-cd8f-4f22-bea5-fa01788d2e9a")
-			(effects
-				(font
-					(size 0.71 0.71)
-					(thickness 0.11)
-				)
-			)
-		)
-		(pad "1" thru_hole roundrect
-			(at 0 0)
-			(size 1.85 1.85)
-			(drill 0.85)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(roundrect_rratio 0.135135)
-			(net "Net-(J14-Pin_1)")
-			(uuid "5ff601d6-375e-4402-8f31-cd578abec10e")
-		)
-		(pad "2" thru_hole circle
-			(at 4.2 0)
-			(size 1.85 1.85)
-			(drill 0.85)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/GND")
-			(uuid "35eeb30a-877c-4673-8354-6dd2e0a9566c")
-		)
-		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Wire.3dshapes/SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -72510,6 +72208,164 @@
 			)
 		)
 	)
+	(footprint "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
+		(locked yes)
+		(layer "B.Cu")
+		(uuid "05adab73-ba06-407e-98b7-cf04c5317501")
+		(at 23.4 100.26)
+		(descr "Soldered wire connection, for 2 times 0.25 mm² wires, basic insulation, conductor diameter 0.65mm, outer diameter 1.7mm, size source Multi-Contact FLEXI-E_0.25 (https://www.staubli.com/content/dam/ecs/catalogs-brochures/TM/CAB-Main-11014119-en.pdf#page=9), bend radius 3 times outer diameter")
+		(tags "connector wire 0.25sqmm")
+		(property "Reference" "J13"
+			(at 2.1 2.12 180)
+			(layer "B.SilkS")
+			(uuid "98ad717b-f78c-4c0c-8311-e8776089458a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Value" "solder wire 0.25 mm²"
+			(at 2.1 -2.12 180)
+			(layer "B.Fab")
+			(uuid "65a57543-7f19-4d1f-bf93-d2516c841bca")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 180)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "70489be2-ee72-427d-8af6-90f56f78724d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 180)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "4de0a9a5-bfd0-4b5f-a0a0-848cb86e3fd9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "KiLib_Generator" "connector/wire"
+			(at 0 0 180)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "889054e0-bdad-41e7-9dd8-7cd70ecc0735")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(path "/15243ef6-61f0-5c4d-abf2-ce00a8becce8/80bd54ca-6acd-51cc-b0ed-774000130db7")
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -1.6 1.42)
+			(end 1.6 -1.42)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "d4e86fd6-5451-49f5-a0b6-131df1bc1c9c")
+		)
+		(fp_rect
+			(start 2.6 1.42)
+			(end 5.8 -1.42)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "db0f177e-3ba8-4bf6-ba9d-0166047b0eec")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 0.85 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.Fab")
+			(uuid "e5a4d680-33c9-477c-9911-8ac90d076983")
+		)
+		(fp_circle
+			(center 4.2 0)
+			(end 5.05 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.Fab")
+			(uuid "9067b2e9-951d-48b7-9ec0-8888ea628d48")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 2.1 0 90)
+			(layer "B.Fab")
+			(uuid "fda9d322-1600-43de-8164-0892f43c9dd7")
+			(effects
+				(font
+					(size 0.71 0.71)
+					(thickness 0.11)
+				)
+				(justify mirror)
+			)
+		)
+		(pad "1" thru_hole roundrect
+			(at 0 0)
+			(size 1.85 1.85)
+			(drill 0.85)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(roundrect_rratio 0.135135)
+			(net "Net-(J12-Pin_1)")
+			(uuid "803822e9-d991-4524-8598-8b8da2eb6ec5")
+		)
+		(pad "2" thru_hole circle
+			(at 4.2 0)
+			(size 1.85 1.85)
+			(drill 0.85)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/GND")
+			(uuid "5784265a-7335-4850-bb9a-385cb6f69906")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Connector_Wire.3dshapes/SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
 	(footprint "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"
 		(layer "B.Cu")
 		(uuid "0c0df7b4-698d-44e5-84d7-936bf93f0a15")
@@ -72924,6 +72780,164 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x20_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+	(footprint "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
+		(locked yes)
+		(layer "B.Cu")
+		(uuid "106bc5ea-8562-4bf2-8659-659238f0b068")
+		(at 85.06 100.26)
+		(descr "Soldered wire connection, for 2 times 0.25 mm² wires, basic insulation, conductor diameter 0.65mm, outer diameter 1.7mm, size source Multi-Contact FLEXI-E_0.25 (https://www.staubli.com/content/dam/ecs/catalogs-brochures/TM/CAB-Main-11014119-en.pdf#page=9), bend radius 3 times outer diameter")
+		(tags "connector wire 0.25sqmm")
+		(property "Reference" "J15"
+			(at 2.1 2.12 180)
+			(layer "B.SilkS")
+			(uuid "94edac97-6438-4b7a-a4b0-bbeab9b477b6")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Value" "solder wire 0.25 mm²"
+			(at 2.1 -2.12 180)
+			(layer "B.Fab")
+			(uuid "d810bc1c-a197-455e-8aba-7eaa6202df1b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 180)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "9dded064-6d68-447c-8494-a16a7088cbdd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 180)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "d06741cb-1cc9-4c14-b54d-f12034c3eacf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "KiLib_Generator" "connector/wire"
+			(at 0 0 180)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "41195365-18d7-4fae-bb05-968f2c526a1e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(path "/15243ef6-61f0-5c4d-abf2-ce00a8becce8/f1b28523-b8ab-5539-bf99-fbd277a3e737")
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -1.6 1.42)
+			(end 1.6 -1.42)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "46e3ba75-2337-400d-81d2-20ce17ae7111")
+		)
+		(fp_rect
+			(start 2.6 1.42)
+			(end 5.8 -1.42)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "95780032-fe57-4ca4-b202-b13909d73c48")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 0.85 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.Fab")
+			(uuid "a988dae7-6e2a-4f1c-abfa-b3597f63c1d8")
+		)
+		(fp_circle
+			(center 4.2 0)
+			(end 5.05 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.Fab")
+			(uuid "b38d2f91-f35e-48e8-8953-b302ba2aa675")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 2.1 0 90)
+			(layer "B.Fab")
+			(uuid "c8f4dee9-cd8f-4f22-bea5-fa01788d2e9a")
+			(effects
+				(font
+					(size 0.71 0.71)
+					(thickness 0.11)
+				)
+				(justify mirror)
+			)
+		)
+		(pad "1" thru_hole roundrect
+			(at 0 0)
+			(size 1.85 1.85)
+			(drill 0.85)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(roundrect_rratio 0.135135)
+			(net "Net-(J14-Pin_1)")
+			(uuid "5ff601d6-375e-4402-8f31-cd578abec10e")
+		)
+		(pad "2" thru_hole circle
+			(at 4.2 0)
+			(size 1.85 1.85)
+			(drill 0.85)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/GND")
+			(uuid "35eeb30a-877c-4673-8354-6dd2e0a9566c")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Connector_Wire.3dshapes/SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
