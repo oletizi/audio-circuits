@@ -50,6 +50,7 @@ import path from "node:path"
 import { spawnSync } from "node:child_process"
 import { builtCommit, engineDir, engineEnv, venvPython } from "../krt/acquire.ts"
 import { resolveToFile, verifyResolvedIntent } from "./resolved-intent.ts"
+import { loadPanelSelection, type PanelSelection } from "./panel-intent.ts"
 
 export const GRADER = "py_tools/check_floorplan.py"
 
@@ -75,6 +76,7 @@ export function grade(
   rulesPath: string,
   outDir: string,
   extraArgs: readonly string[] = [],
+  panel?: PanelSelection,
 ): GradeResult {
   const python = venvPython(repoRoot)
   if (builtCommit(repoRoot) === undefined || !fs.existsSync(python)) {
@@ -89,7 +91,7 @@ export function grade(
   // RESOLVE FIRST, EVERY TIME. Not "if it is missing" and not "if it looks
   // stale": re-deriving it costs milliseconds, and a conditional resolve is how
   // the stale file survives.
-  resolveToFile(boardPath, intentPath, resolved, rulesPath)
+  resolveToFile(boardPath, intentPath, resolved, rulesPath, panel)
   // And then check the stamp anyway, so the one command that writes it also
   // proves the binding it just wrote.
   verifyResolvedIntent(resolved, boardPath)
@@ -121,7 +123,10 @@ if (import.meta.main) {
   const separator = args.indexOf("--")
   const extra = separator === -1 ? [] : args.slice(separator + 1)
   const repoRoot = path.resolve(import.meta.dir, "../..")
-  const result = grade(repoRoot, board, intent, rules, outDir, extra)
+  // A panel board's intent (`envelope.panel_board`) resolves against the board the panel model names; the selection
+  // is made here because the geometry module loads asynchronously (tools/pcb/panel-intent.ts).
+  const panel = await loadPanelSelection(board, JSON.parse(fs.readFileSync(intent, "utf8")), intent, fs.readFileSync(board, "utf8"))
+  const result = grade(repoRoot, board, intent, rules, outDir, extra, panel)
   console.log(result.output.trimEnd())
   const meaning = result.status === null ? "the grader did not run" : GRADER_EXITS[result.status] ?? "unknown exit"
   console.log(`check_floorplan exit ${String(result.status)}: ${meaning}`)

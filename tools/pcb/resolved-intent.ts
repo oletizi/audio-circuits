@@ -19,6 +19,7 @@ import {
   declaredEnvelopePolygon, declaredEnvelopeSize, longEdge, POLYGON_TOLERANCE_MM, outlineBounds, outlineShape, requireDeclaredPolygon, requireDeclaredSize, resolveIntentZones,
   type Bounds, type OutlineShape,
 } from "./resolve-intent-zones.ts"
+import { declaredPanelBoard, loadPanelSelection, type PanelSelection } from "./panel-intent.ts"
 
 interface Record_ {
   [key: string]: unknown
@@ -68,6 +69,34 @@ function withHardware(resolved: Record_, boardText: string, boardWhere: string, 
 }
 
 /**
+ * A panel board's hardware: the keep-outs and locks `./panel-intent.ts` derived from the board's geometry. The rules
+ * file must SAY the holes are the geometry's (`anchors.mounting_holes.source: "board-geometry"`), so a corner rule left
+ * in it refuses instead of being silently ignored, and a missing declaration is not read as "no holes".
+ */
+function withPanelHardware(resolved: Record_, rulesPath: string, panel: PanelSelection): Record_ {
+  const rules = asRecord(JSON.parse(fs.readFileSync(rulesPath, "utf8")), rulesPath)
+  const holes = asRecord(asRecord(rules["anchors"], `${rulesPath}: anchors`)["mounting_holes"], `${rulesPath}: anchors.mounting_holes`)
+  if (holes["source"] !== "board-geometry" || Object.keys(holes).some((k) => !["source", "why"].includes(k))) {
+    throw new Error(
+      `${rulesPath}: anchors.mounting_holes must be { source "board-geometry", why } for a panel board: its holes are fixed by the ` +
+        "board's geometry, not derived from four corners, and a corner rule here would be a second statement of them that nothing reads.",
+    )
+  }
+  const existing = asArray(resolved["keepouts"], `${rulesPath}: keepouts`)
+  if (existing.length > 0) {
+    throw new Error(`the intent already carries ${existing.length} keepout(s). A panel board's keep-outs are derived from its geometry; resolve from the approved file, never from a resolved one.`)
+  }
+  const mustLock = asArray(resolved["must_lock"], `${rulesPath}: must_lock`).map(String)
+  return { ...resolved, keepouts: panel.keepouts, must_lock: [...new Set([...mustLock, ...panel.mustLock])] }
+}
+
+function ringBounds(ring: PanelSelection["outline"]): Bounds {
+  const xs = ring.map((p) => p.x)
+  const ys = ring.map((p) => p.y)
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }
+}
+
+/**
  * The block a resolved intent carries naming the board it was resolved against.
  *
  * **WHY A RESOLVED INTENT HAS TO SAY WHAT IT WAS RESOLVED AGAINST.** The
@@ -94,6 +123,8 @@ export interface ResolvedAgainst {
   readonly note: string
   /** Present only for a polygon outline: the zones were resolved against its bounding box, and this says so. */
   readonly outline_shape?: OutlineShape
+  /** Present only for a panel board (`envelope.panel_board`): the board of the panel the outline is. */
+  readonly panel_board?: string
 }
 
 /**
@@ -128,10 +159,21 @@ export interface ResolvedAgainst {
  */
 const RESOLVED_AGAINST = "resolved_against"
 
-function resolvedAgainst(boardPath: string, boardText: string, bounds: Bounds, size: readonly [number, number] | undefined): ResolvedAgainst {
-  const shape = outlineShape(boardText, boardPath)
+function resolvedAgainst(boardPath: string, boardText: string, bounds: Bounds, size: readonly [number, number] | undefined, panel?: PanelSelection): ResolvedAgainst {
+  const shape: OutlineShape | undefined = panel === undefined
+    ? outlineShape(boardText, boardPath)
+    : {
+        kind: "polygon",
+        vertices: panel.outline.length - 1,
+        note:
+          `the panel board "${panel.board}" is a ${panel.outline.length - 1}-vertex polygon, selected by name from the panel model ` +
+          `(tools/pcb/panel-intent.ts), and every zone was resolved against its bounding box [${bounds.x0}, ${bounds.y0}, ${bounds.x1}, ${bounds.y1}], ` +
+          "not against the polygon and not against the panel: a zone can reach into a corner allowance or a notch the outline cuts away, " +
+          "and the engine's legality check against the board edge is what catches a part placed there.",
+      }
   return {
     ...(shape === undefined ? {} : { outline_shape: shape }),
+    ...(panel === undefined ? {} : { panel_board: panel.board }),
     board: boardPath,
     outline: [bounds.x0, bounds.y0, bounds.x1, bounds.y1],
     size_mm: size === undefined ? null : [size[0], size[1]],
@@ -192,13 +234,26 @@ export function resolveToFile(
   intentPath: string,
   outPath: string,
   rulesPath: string,
+  panel?: PanelSelection,
 ): string {
   for (const file of [boardPath, intentPath, rulesPath]) {
     if (!fs.existsSync(file)) throw new Error(`${file} does not exist`)
   }
   const boardText = fs.readFileSync(boardPath, "utf8")
-  const bounds = outlineBounds(boardText, boardPath)
   const intent: unknown = JSON.parse(fs.readFileSync(intentPath, "utf8"))
+  // A PANEL BOARD (`envelope.panel_board`) resolves against the selection `./panel-intent.ts` made from the panel
+  // model, and only that one: an intent naming a panel board with no selection, or with another board's, refuses.
+  const named = declaredPanelBoard(intent, intentPath)
+  if (named !== undefined && panel?.board !== named) {
+    throw new Error(
+      `${intentPath} names panel board "${named}", and ${panel === undefined ? "no panel selection was given" : `the selection given is "${panel.board}"`}. ` +
+        "Resolve through `make -C <board-dir> pcb-resolve` (or loadPanelSelection), which selects it from the board's panel model.",
+    )
+  }
+  if (named === undefined && panel !== undefined) {
+    throw new Error(`${intentPath} names no panel board, and a panel selection ("${panel.board}") was given; an intent for a whole board resolves against the board's outline.`)
+  }
+  const bounds = panel === undefined ? outlineBounds(boardText, boardPath) : ringBounds(panel.outline)
   // THE GUARD AGAINST A RESIZED BOARD, and it is here rather than inside
   // `resolveIntentZones` because this is the function that has a real board.
   // Every consumer of a resolved intent goes through this path - the CLI below,
@@ -207,12 +262,14 @@ export function resolveToFile(
   const size = requireDeclaredSize(intent, bounds, intentPath, boardPath)
   requireDeclaredPolygon(intent, boardText, intentPath, boardPath)
   const zoned = resolveIntentZones(intent, bounds, intentPath)
-  const resolved = withHardware(zoned, boardText, boardPath, rulesPath, bounds)
+  const resolved = panel === undefined
+    ? withHardware(zoned, boardText, boardPath, rulesPath, bounds)
+    : withPanelHardware(zoned, rulesPath, panel)
   fs.mkdirSync(path.dirname(outPath), { recursive: true })
   const context = asRecord(resolved["context"] ?? {}, `${intentPath}: context`)
   const stamped = {
     ...resolved,
-    context: { ...context, [RESOLVED_AGAINST]: resolvedAgainst(boardPath, boardText, bounds, size) },
+    context: { ...context, [RESOLVED_AGAINST]: resolvedAgainst(boardPath, boardText, bounds, size, panel) },
   }
   fs.writeFileSync(outPath, `${JSON.stringify(stamped, null, 2)}\n`)
   return outPath
@@ -232,8 +289,11 @@ if (import.meta.main) {
         "hardware clearance at all, which reads exactly like a clean pass.",
     )
   }
-  const written = resolveToFile(board, intent, out, rules)
-  const bounds = outlineBounds(fs.readFileSync(board, "utf8"), board)
+  const boardText = fs.readFileSync(board, "utf8")
+  const intentJson: unknown = JSON.parse(fs.readFileSync(intent, "utf8"))
+  const panel = await loadPanelSelection(board, intentJson, intent, boardText)
+  const written = resolveToFile(board, intent, out, rules, panel)
+  const bounds = panel === undefined ? outlineBounds(boardText, board) : ringBounds(panel.outline)
   console.log(
     `resolved against ${(bounds.x1 - bounds.x0).toFixed(2)} x ${(bounds.y1 - bounds.y0).toFixed(2)} mm ` +
       `outline at (${bounds.x0.toFixed(2)}, ${bounds.y0.toFixed(2)}); long edge ${longEdge(bounds)}`,
@@ -242,19 +302,21 @@ if (import.meta.main) {
   // state - the engine reads the outline from the board and most boards' sizes
   // are nobody's ruling - but a guard that does not run must never read like one
   // that passed.
-  const intentJson: unknown = JSON.parse(fs.readFileSync(intent, "utf8"))
   const size = declaredEnvelopeSize(intentJson, intent)
   const polygon = declaredEnvelopePolygon(intentJson, intent)
   console.log(
-    polygon !== undefined
-      ? `outline matches the declared envelope.polygon (${polygon.length - 1} vertices) to ${POLYGON_TOLERANCE_MM} mm`
-      : size === undefined
-        ? `${intent} declares no envelope.size_mm or envelope.polygon, so THE OUTLINE WAS NOT CHECKED against anything`
-        : `outline size matches the declared envelope.size_mm of ${size[0]} x ${size[1]} mm`,
+    panel !== undefined
+      ? `outline is panel board "${panel.board}" (${panel.outline.length - 1} vertices), selected by name from the panel model; every vertex is on the board's Edge.Cuts to 0.001 mm; ${panel.keepouts.length} keep-out(s) and ${panel.mustLock.length} lock(s) derived from its geometry`
+      : polygon !== undefined
+        ? `outline matches the declared envelope.polygon (${polygon.length - 1} vertices) to ${POLYGON_TOLERANCE_MM} mm`
+        : size === undefined
+          ? `${intent} declares no envelope.size_mm or envelope.polygon, so THE OUTLINE WAS NOT CHECKED against anything`
+          : `outline size matches the declared envelope.size_mm of ${size[0]} x ${size[1]} mm`,
   )
-  const shape = outlineShape(fs.readFileSync(board, "utf8"), board)
+  const shape = panel === undefined ? outlineShape(boardText, board) : undefined
   if (shape !== undefined) console.log(`NOTE: ${shape.note}`)
   const stamp = verifyResolvedIntent(written, board)
+  if (stamp.outline_shape !== undefined && panel !== undefined) console.log(`NOTE: ${stamp.outline_shape.note}`)
   console.log(
     `bound to ${path.basename(board)} sha256 ${stamp.board_sha256.slice(0, 16)}... ` +
       `outline [${stamp.outline.join(", ")}]`,

@@ -30,6 +30,7 @@
 import fs from "node:fs"
 import { parseSexpr, child, type SNode } from "../../lib/kicad/sexpr.ts"
 import { edgeCutsShapes, openRing, sameRing, type EdgePoint } from "./edge-cuts.ts"
+import { declaredPanelBoard } from "./panel-intent.ts"
 
 /** The outline's bounding box, in board millimetres. */
 export interface Bounds {
@@ -156,6 +157,8 @@ export function declaredEnvelopeSize(
   const root = asRecord(intent, where)
   const envelope = root["envelope"]
   if (envelope === undefined) return undefined
+  // A panel board's outline is the panel model's (`./panel-intent.ts`), which refuses a size or polygon beside it.
+  if (declaredPanelBoard(intent, where) !== undefined) return undefined
   const spec = asRecord(envelope, `${where}: envelope`)
   if (spec["rect"] !== undefined) {
     throw new Error(
