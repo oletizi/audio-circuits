@@ -4970,3 +4970,17 @@ that the plan needs; each addition is recorded with its reason in that file and
 the approval record re-bound to the new sha256 by this decision. It does not
 remove or loosen a criterion: the policy's post-conditions and the fab floor
 stand. Asked about this plan only.
+
+### G328 - OWNER DECLINATION, 2026-12-04: the board codec's unfitted surface-mount footprints stay on the h7 Seed prototype
+
+**Their words, verbatim:**
+
+> *"why are you placing surface mount parts?"* and, after the answer, *"got it. no problem"*
+
+The answer given: no surface-mount part is fitted; the 83 surface-mount
+footprints are the full pedal's codec path (PCM3060, its oscillator, regulator
+and SAI isolation buffers), on the board unfitted as the approved spec
+(`docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`, "The audio
+paths") requires; leaving that path off would free board room and remove their
+open heights, at the cost of the prototype never testing it. The owner took no
+change: the footprints stay, are placed and routed, and keep their space.
