@@ -4882,3 +4882,19 @@ the conclusion all the same - the trimmed pot lead ends at z -3.00 and the
 block starts at z -5.53. What it binds: KiCad's `pth_inside_courtyard` between
 a pot leg and an underside jack is not a defect where the lead's trimmed end is
 above the jack body in z.
+
+### G323 - OWNER DECISION, 2026-12-03: the Seed's USB-C takes the owner's own right-angle plug, 16 mm from its tip
+
+**Their words, verbatim:**
+
+> *"i have a right angle plug that only needs 16mm clearance"*
+
+and, asked whether the 16 mm runs from the face of the Seed's socket or from the
+plug's tip, *"the latter"*.
+
+Said after being told that every right-angle plug in CR-SEED-USB-RIGHT-ANGLE
+(`docs/h7-seed-prototype/decisions.md`) has a 20 mm head that reaches 4.5 into
+the DC jack J3 at the owner's Seed pose, and that a head ending within 15.5 of
+the socket mouth would clear J3. What it binds: the plug's extent along its
+insertion axis is 16 from its tip; the part of that inside the receptacle comes
+off before measuring from the mouth.
