@@ -50,7 +50,8 @@ const inputs = {
   outline: MAIN_OUTLINE,
   keepouts: BOARD_KEEPOUTS.map((k) => ({ polygon: k.polygon, faces: "FB" })),
   seed: OWNER_SEED_VOLUMES.map((v) => v.polygon),
-  levers: { pots: POT_BUTTON_PAIRS.flat() },
+  // R27: only the pots' courtyards open; each position's button land (its courtyard) stays closed.
+  levers: { pots: POT_BUTTON_PAIRS.map(([pot]) => pot) },
   placed: placedBlocks.flatMap((b) => b.refs),
   sides,
   spacings: [0, 2],

@@ -2534,6 +2534,28 @@ board**: G326 was asked about this board alone.
 - **Cost if wrong:** if the owner meant a non-zero gap (say IPC's nominal through-hole excess, or hand-assembly room),
   every candidate placed at 0.25 is too tight by that much and is re-run.
 
+### CR-SEED-UNDER-POT-ROOM (ruling R27)
+
+Controller ruling (the owner may override), citing G319 (*"parts *will* fit under them"*). **The room under the pots
+on the TOP face is open, but only to parts whose seated height is at most 1.1 mm** - the pot's can clears the board
+top by 1.6 (docs/h7-seed-prototype/pot-terminals/catalogue.ts: canDepth 9.1 against legToBoard 10.7), less a 0.5 margin, which is the controller's figure -
+**and only outside each pot's leg holes and each position's button land** (the button's courtyard, since a position
+fits a pot or a button, R18).
+
+- **NOT EXPRESSIBLE IN THE ENGINE, and not faked.** The pinned grader and placer have no height-limited region: zones
+  carry a rect, a side and an exclusive flag, keep-outs a rect or circle and sides (.tools/krt/py_placer/placement/
+  floorplan.py, `_BLOCK_KEYS`, keep-out parsing; "height" occurs nowhere in floorplan.py, and no placer or tool module
+  matches max_height, height_limit or z_max). An unrestricted zone there would admit every part, which the ruling
+  forbids, so the intent carries none; the pots' courtyards keep every placed part out, as before. Task 9's height
+  check is where the room could be used and checked.
+- **Who could use it:** no through-hole part this board places is 1.1 or lower (PART_HEIGHTS: the lowest is the DO-35
+  diode at 1.91). The 83 codec-path SMD parts have no recorded height (layout/heights.ts covers through-hole only), so
+  none can be counted as eligible until their heights are read from data sheets.
+- **Size, measured** (`bun docs/h7-seed-prototype/intent-area/measure.ts`, pot courtyards opened, holes and button
+  courtyards kept, R25 spacing): about 2,324 mm2 on the top face by polygons (2,315 by the grid).
+- **Cost if wrong:** none in placement while the engine cannot use it; if a height check opens it later, a part under
+  a pot that is taller than its datasheet says touches the can.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

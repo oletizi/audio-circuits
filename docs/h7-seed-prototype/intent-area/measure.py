@@ -12,9 +12,10 @@ For each part-to-part spacing s, free area per face is what is left of the main 
 every fixed part's courtyard on that face (fixed = locked, or the owner-placed J1/J2) and every fixed part's hole pad
 (a through-hole lead occupies both faces); and, not grown, the board keep-outs, and on the underside the Seed's
 volumes. Demand is each placed part's courtyard bounding box grown by s/2 a side, (w + s)(h + s), so two neighbours
-sit s apart. Two LEVERS are reported beside the base figure, each the owner's to open: "pots open" frees the top
-face under the pot and button courtyards (keeping their holes; G319: "the pots are suspended above the board, so
-parts will fit under them"), and "seed open" frees the underside under the Seed's own volumes (keeping its sockets).
+sit s apart. Two LEVERS are reported beside the base figure: "pots open" frees the top face under the pots'
+courtyards, keeping every hole (the pots' leg holes) and each position's button courtyard (its land) - the room
+ruling R27 opens, citing G319 ("parts *will* fit under them"), but ONLY to parts seated 1.1 or less, which this area
+figure does not check (no height is applied here; see placement-rules.json faces.under_a_pot_body) - and "seed open" frees the underside under the Seed's own volumes (keeping its sockets).
 
 TWO METHODS, both reported: "grid" counts 0.5 mm grid points, keep-outs and hole pads as bounding boxes, so it reads
 low; "polygon" subtracts the exact shapes with pcbnew's polygon booleans (the method of the Task 7 review). Neither
