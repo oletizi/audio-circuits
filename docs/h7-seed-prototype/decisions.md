@@ -1916,7 +1916,9 @@ Seed by hand"):
 - **Everything that depended on the Seed's position takes a socket pose.** `SocketPose` is J1's footprint pose; J2 is
   derived from it (`socketPoses`, CR-SEED-SEED-HANDEDNESS as amended); `seedPinPosition`, `seedToBox`,
   `seedPlacement` and `seedVolumes` take it. `ownerSocketPose()` refuses, naming plan 2 Task 6b, until his
-  placement is read back; nothing in production code stands layout B's pose in for his.
+  placement is read back; nothing in production code stands layout B's pose in for his. **Since Task 6b** it no
+  longer refuses: it returns the owner's J1, read back from their board (`layout/owner-placement.ts`; "The owner's
+  Seed placement read back" below).
 - **The main board is handed to him** with the outline, the anchors and the keep-outs written, and every other part
   parked off the board: `HAND-PLACEMENT.md` says what to do (since Task 6d beside the one board,
   `drafted/h7-seed-prototype/h7-seed-prototype/`).
@@ -2233,8 +2235,31 @@ The owner returned the board with J1 and J2 placed (docs/known-gaps.md G319), co
 (80.137, 71.983054) and pad 20 at (31.877, 71.983054), J2's pad 1 at (31.877, 56.743054) and pad 20 at
 (80.137, 56.743054). The pair passes `checkSocketPair` (`layout/owner-placement.ts`): rows parallel and 15.24 apart
 to 1e-6, pin 1 across from pin 40, pin 20 across from pin 21, and J2's row a quarter turn clockwise from J1's pad
-direction (CR-SEED-SEED-HANDEDNESS). That puts the Seed's USB-C end at pin 1's end, x 80.137, toward the right wall,
-which is where the owner said they meant it (G319). J1 is the front row, J2 the rear.
+direction (CR-SEED-SEED-HANDEDNESS). That puts the Seed's USB-C end at pin 1's end, x 80.137, facing the right
+wall, the direction the owner said they assumed (G319: "assuming the usb port is oriented on the right side"). J1 is
+the front row, J2 the rear. **The pair is valid. Whether a USB-C plug fits at this pose is NOT settled - see the
+finding below, open with the owner.**
+
+### Finding, open with the owner: the USB-C plug volume at the owner's pose crosses the right wall and J3
+
+An observation, not a ruling, and nothing here was changed to make it go away: not the pose, not the volume, and not
+any check. The figures were measured by the Task 6b implementer and are not yet confirmed by Task 9's check.
+
+- **How it was computed.** `OWNER_SEED_VOLUMES` in `circuits/h7-seed-prototype/layout/owner-placement.ts` is
+  `seedVolumes(ownerSocketPose())` from `layout/clearances.ts`. Its "USB-C plug" volume (CR-SEED-PLUG-VOLUMES: 12.85 x 7
+  section, 35 overmold length, out of the Seed's USB-C mouth) is placed by `seedToBox` at the owner's J1.
+- **The plug volume.** It runs out of the mouth at box (82.867, 64.334, z -12.367) toward +x, and covers
+  x 82.867..117.867, y 57.909..70.759, z -15.867..-8.867.
+- **The right wall.** Its inner face is at x 112.66 (`BOX.insideX`), so the volume runs **5.21 past it**: a seated
+  plug's 35 overmold does not fit inside the box.
+- **J3, the DC jack.** J3's anchor is (98.91, 57.0), rotation 180, underside (`layout/anchors.ts`). Its F.Fab body
+  (-13.75..0.55 x -4.5..4.5, read from `footprints.pretty/BarrelJack_CUI_PJ-057AH_Horizontal.kicad_mod`) placed
+  there covers x 98.36..112.66, y 52.5..61.5. It is 11.2 tall below the underside (`PART_HEIGHTS`), so it spans
+  z -12.8..-1.6. The plug volume overlaps it over **x 98.36..112.66, y 57.909..61.5, z -12.8..-8.867**.
+- **Open with the owner.** The placement was made "assuming the usb port is oriented on the right side" (G319). These
+  figures say a plug in that port meets J3 and the right wall. What to do - move the sockets, open the wall, not use
+  the port in the box, or something else - is the owner's question, not ruled here.
+- **Task 9's volume and height check will report it** when it runs over `OWNER_SEED_VOLUMES` and the anchored parts.
 
 ### CR-SEED-OWNER-PLACED
 

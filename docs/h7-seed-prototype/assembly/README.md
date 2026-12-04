@@ -19,9 +19,11 @@ One AP214 STEP file, `h7-seed-prototype-assembly.step`, holding one top assembly
 - each mechanical volume in `clearances.ts` (`FIXED_VOLUMES` and `seedVolumes(ownerSocketPose())`), one solid each
   (named `... (volume)`), so it can be hidden or coloured on its own.
 
-**Since plan 2's amendment (2026-12-02) the owner places the Seed by hand**, so `dump-layout.ts` refuses until plan 2
-Task 6b records his pose in `ownerSocketPose()`. The assembly this README describes was made before that, with the
-Seed at layout B's socket rows and the module-outline volume of ruling 4, which is withdrawn.
+**Since plan 2's amendment (2026-12-02) the owner places the Seed by hand.** Plan 2 Task 6b read their placement back,
+and `dump-layout.ts` now places the Seed at it through `ownerSocketPose()`
+(`circuits/h7-seed-prototype/layout/owner-placement.ts`). The assembly this README describes was made before that,
+with the Seed at layout B's socket rows and the module-outline volume of ruling 4, which is withdrawn; it has not been
+re-made at the owner's pose.
 
 The output frame is right-handed: **X = box x, Y = -box y, Z = box z**. The rear wall's inner face is at Y = 0, the
 player is toward -Y, and the top panel is up. `occ_util.py` states the map, and every rigid motion is refused unless

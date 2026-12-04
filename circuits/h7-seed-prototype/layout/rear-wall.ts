@@ -11,8 +11,9 @@
  *
  * THESE ARE NOW FIXED FIGURES, NOT A FUNCTION OF THE SEED. Plan 2's amendment (2026-12-02) gave the Seed's placement
  * to the owner and kept these three parts as enclosure anchors, so x 40.94 and x 66.34 stand as ruled
- * (CR-SEED-REAR-WALL) wherever he puts the Seed. They are written here as the numbers, because computing them from a
- * Seed pose would either need his pose, which does not exist until plan 2 Task 6b, or stand layout B's in for it.
+ * (CR-SEED-REAR-WALL) wherever they put the Seed. They are written here as the numbers, ruled before the owner's pose
+ * existed; plan 2 Task 6b has since read that pose back (`./owner-placement.ts`), and these figures are not derived
+ * from it.
  *
  * DEPTH. Each mouth is at the rear wall's OUTER face, y = -2.25 (the wall is 2.25 thick, BOX.walls): a plug must
  * seat fully, and the USB Type-C specification draws the receptacle at the product's exterior surface with the

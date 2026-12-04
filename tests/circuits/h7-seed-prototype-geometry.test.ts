@@ -217,9 +217,23 @@ describe("the hand-off", () => {
     expect(overlaps).toEqual([])
     // Beside the main board: the block starts level with its top.
     expect(Math.abs(Math.min(...parked.map((c) => c.box.y0)) - Math.min(...MAIN_OUTLINE.map((p) => p.y)))).toBeLessThan(1)
-    // J1 and J2 are inside the main board's outline, not parked
-    const mainRight = Math.max(...MAIN_OUTLINE.map((p) => p.x))
-    for (const c of placedCourtyards(t, BOARD).filter((q) => OWNER_REFS.has(q.ref))) expect({ ref: c.ref, onMain: c.box.x1 < mainRight }).toEqual({ ref: c.ref, onMain: true })
+    // J1 and J2 are inside the main board's outline, not parked: every corner of each courtyard box inside the polygon
+    const inside = (x: number, y: number): boolean => {
+      let hit = false
+      MAIN_OUTLINE.forEach((a, i) => {
+        const b = MAIN_OUTLINE[(i + 1) % MAIN_OUTLINE.length]
+        if (b !== undefined && (a.y > y) !== (b.y > y) && x < a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y)) hit = !hit
+      })
+      return hit
+    }
+    const owned = placedCourtyards(t, BOARD).filter((q) => OWNER_REFS.has(q.ref))
+    expect(owned.map((c) => c.ref).sort()).toEqual(["J1", "J2"])
+    for (const c of owned) {
+      const corners = [[c.box.x0, c.box.y0], [c.box.x1, c.box.y0], [c.box.x1, c.box.y1], [c.box.x0, c.box.y1]] as const
+      expect({ ref: c.ref, onMain: corners.every(([x, y]) => inside(x, y)) }).toEqual({ ref: c.ref, onMain: true })
+    }
+    // negative control: a box past the main board's right edge is not inside
+    expect(inside(Math.max(...MAIN_OUTLINE.map((p) => p.x)) + 1, 60)).toBe(false)
   })
 
   test("KiCad's DRC finds no malformed outline and nothing in a keep-out", () => {
