@@ -95,7 +95,8 @@ function courtyards(refs: readonly string[]): ReadonlyMap<string, Courtyard> {
   }
   return out
 }
-const fixedRefs = [...locked.filter((r) => !r.startsWith("MH")), "J1", "J2"]
+/** The main board's locks, the owner-placed sockets, and the hung boards' anchors (SW7, SW8; J13, J15 by R26). */
+const fixedRefs = [...locked.filter((r) => !r.startsWith("MH")), "J1", "J2", "SW7", "SW8", "J13", "J15"]
 const CRT = courtyards(fixedRefs)
 
 // ---------------------------------------------------------------- page
@@ -184,7 +185,7 @@ legend.forEach((e, i) => {
 const notes = [
   `Zones are the intent's blocks resolved against the main board's outline (x 1.50..111.16, y 0.60..85.66); the count is the block's parts. A zone on one face may overlap a zone on the other.`,
   `No zone (placed by connectivity): ${unzoned.filter((u) => u.name !== "enclosure_anchors").map((u) => `${u.name} (${u.count}, ${u.side === "F" ? "top face" : u.side === "B" ? "underside" : "either face"})`).join(", ")}.`,
-  `Locked by must_lock (derived): ${locked.length} parts. Two hung boards: rules and fab floor only; J13 and J15 are not placed. Part spacing: courtyards may touch, never overlap (G326, R25).`,
+  `Locked by must_lock (derived): ${locked.length} parts. Two hung boards: rules and fab floor only; their parts SW7, SW8 (top) and J13, J15 (underside, R26) are anchored. Part spacing: courtyards may touch, never overlap (G326, R25).`,
 ]
 notes.forEach((t, i) => pg.text(M, L + legend.length * 24 + 16 + i * 22, t, { size: 13 }))
 

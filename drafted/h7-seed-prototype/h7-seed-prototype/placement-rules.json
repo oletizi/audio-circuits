@@ -87,9 +87,9 @@
 
   "hung_boards": {
     "what": "FSW1 and FSW2 (CR-SEED-PANEL): rules and the fab floor only, no floorplan intent (R22).",
-    "parts": "Each carries its switch (SW7, SW8), anchored and locked, its two standoff holes (MH5-MH8), and the board end of its soldered footswitch lead (J13, J15; CR-SEED-FSW-WIRE-PADS).",
+    "parts": "Each carries its switch (SW7, SW8) and its lead pads (J13, J15), all anchored and locked, and its two standoff holes (MH5-MH8). J13 and J15 are on the underside at the footswitch axis -/+ 2.1, y 83.5 (ruling R26, HUNG_LEAD_ANCHORS in layout/footswitch.ts; CR-SEED-FSW-WIRE-PADS for the footprint).",
     "rules_that_apply": "separation.part_to_part (R25: courtyards do not overlap) and route-fab-floor.txt.",
-    "finding": "J13 AND J15 ARE NOT ANCHORED AND NOT PLACED: on the committed board they are parked with the main board's parts, off the panel, and unlocked. The brief says each hung board's parts are anchored; two of its four footprints are not. With no intent for the hung boards, nothing places them. Put to the controller: anchor them (a geometry change), or give the hung boards an intent.",
+    "finding": "None open: J13 and J15, unanchored until Task 7 fix round 3, are anchored by R26 and placed on the board. Every footprint on the hung boards is now anchored, so nothing is left for a placer there.",
     "enforced_by": "the placer's clearance and the fab floor; nothing grades the hung boards until Task 9."
   }
 }

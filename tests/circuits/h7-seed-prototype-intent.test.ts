@@ -62,6 +62,8 @@ const footprintOf = (() => {
 /** The top face's room for a part body: the panel's inner face less the 1 mm tolerance (placement-rules.json faces). */
 const TOP_ROOM = BOX.z.panelInnerFace.value - BOX.tolerance.value
 const CODEC_PAGES = ["codec", "codec_sup", "sai_iso", "adc_drv", "supply", "diff"]
+/** Ruling R28: the hand-set jumper headers go on the underside, which the removable back plate exposes. */
+const UNDERSIDE_JUMPERS = ["J20", "J21"]
 
 function derivedBlocks(): ReadonlyMap<string, readonly string[]> {
   const g = BOARD_GEOMETRY_SOURCE.panel
@@ -77,6 +79,7 @@ function derivedBlocks(): ReadonlyMap<string, readonly string[]> {
     else if (fixed.has(ref)) add("enclosure_anchors", ref)
     else if ((PART_HEIGHTS[footprintOf.get(ref) ?? ""]?.above ?? 0) > TOP_ROOM) add("underside_tall", ref)
     else if (CODEC_PAGES.includes(page)) add("codec_path", ref)
+    else if (UNDERSIDE_JUMPERS.includes(ref)) add("underside_jumpers", ref)
     else add(page, ref)
   }
   return out
@@ -94,6 +97,13 @@ test("every block of the intent is the model's page less the stated cuts, part f
 test("J13 and J15 are on the hung boards and in no main-board block", () => {
   const all = readIntent().blocks.flatMap((b) => b.refs)
   for (const ref of ["J13", "J15", "SW7", "SW8"]) expect(all).not.toContain(ref)
+})
+
+test("the jumper headers J20 and J21 are on the underside (R28)", () => {
+  const b = readIntent().blocks.find((x) => x.refs.includes("J20"))
+  expect(b?.name).toBe("underside_jumpers")
+  expect(b?.side).toBe("B")
+  expect(b?.refs).toContain("J21")
 })
 
 test("every part too tall for the top face is in an underside block", () => {

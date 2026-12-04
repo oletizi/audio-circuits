@@ -27,6 +27,8 @@
 <path d="M259.42,394.68 L259.42,444.12 L196.78,444.12 L196.78,394.68 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
 <path d="M443.1,394.68 L443.1,444.12 L380.46,444.12 L380.46,394.68 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
 <path d="M626.77,394.68 L626.77,444.12 L564.14,444.12 L564.14,394.68 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
+<path d="M230.38,686.14 L230.38,743.49 L186.22,743.49 L186.22,686.14 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
+<path d="M637.33,686.14 L637.33,743.49 L593.18,743.49 L593.18,686.14 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
 <circle cx="208.3" cy="604.2" r="26.53" stroke="#a31515" stroke-width="1.6" fill="url(#hatch)"/>
 <circle cx="615.26" cy="604.2" r="26.53" stroke="#a31515" stroke-width="1.6" fill="url(#hatch)"/>
 <circle cx="152.2" cy="610.8" r="22.46" stroke="#a31515" stroke-width="1.6" fill="url(#hatch)"/>
@@ -53,6 +55,8 @@
 <text x="228.1" y="423.4" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">SW4</text>
 <text x="411.78" y="423.4" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">SW5</text>
 <text x="595.46" y="423.4" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">SW6</text>
+<text x="208.3" y="718.82" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">SW7</text>
+<text x="615.26" y="718.82" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">SW8</text>
 <text x="208.3" y="608.2" font-size="10" font-weight="400" text-anchor="middle" fill="#a31515" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">axis</text>
 <text x="615.26" y="608.2" font-size="10" font-weight="400" text-anchor="middle" fill="#a31515" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">axis</text>
 <text x="152.2" y="614.8" font-size="10" font-weight="400" text-anchor="middle" fill="#a31515" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">MH</text>
@@ -85,6 +89,10 @@
 <path d="M1005.92,105.08 L1005.92,153.06 L936.68,153.06 L936.68,105.08 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
 <path d="M1396.35,559.44 L1396.35,582.74 L1054.54,582.74 L1054.54,559.44 Z" stroke="#0b6e75" stroke-width="1.6" fill="#0b6e75" fill-opacity="0.25"/>
 <path d="M1396.35,458.86 L1396.35,482.15 L1054.54,482.15 L1054.54,458.86 Z" stroke="#0b6e75" stroke-width="1.6" fill="#0b6e75" fill-opacity="0.25"/>
+<path d="M1048.49,748.38 L1048.49,767.06 L1027.43,767.06 L1027.43,748.38 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
+<path d="M1020.77,748.38 L1020.77,767.06 L999.71,767.06 L999.71,748.38 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
+<path d="M1455.44,748.38 L1455.44,767.06 L1434.39,767.06 L1434.39,748.38 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
+<path d="M1427.72,748.38 L1427.72,767.06 L1406.67,767.06 L1406.67,748.38 Z" stroke="#4d4d4d" stroke-width="1.1" fill="#8c8c8c" fill-opacity="0.3"/>
 <circle cx="1024.1" cy="604.2" r="26.53" stroke="#a31515" stroke-width="1.6" fill="url(#hatch)"/>
 <circle cx="1431.06" cy="604.2" r="26.53" stroke="#a31515" stroke-width="1.6" fill="url(#hatch)"/>
 <circle cx="968" cy="610.8" r="22.46" stroke="#a31515" stroke-width="1.6" fill="url(#hatch)"/>
@@ -104,6 +112,8 @@
 <text x="971.3" y="133.07" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">K2</text>
 <text x="1225.45" y="575.09" font-size="11" font-weight="400" text-anchor="middle" fill="#0b6e75" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J1</text>
 <text x="1225.45" y="474.5" font-size="11" font-weight="400" text-anchor="middle" fill="#0b6e75" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J2</text>
+<text x="1024.1" y="761.72" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J13</text>
+<text x="1431.06" y="761.72" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J15</text>
 <text x="1024.1" y="608.2" font-size="10" font-weight="400" text-anchor="middle" fill="#a31515" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">axis</text>
 <text x="1431.06" y="608.2" font-size="10" font-weight="400" text-anchor="middle" fill="#a31515" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">axis</text>
 <text x="968" y="614.8" font-size="10" font-weight="400" text-anchor="middle" fill="#a31515" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">MH</text>
@@ -124,5 +134,5 @@
 <rect x="40" y="919.2" width="34" height="16" stroke="#d98200" stroke-width="1.4" fill="none" stroke-dasharray="5 3"/>
 <text x="84" y="931.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">top face: footswitch collar, parts under it no taller than 2.61</text>
 <text x="40" y="971.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Zones are the intent's blocks resolved against the main board's outline (x 1.50..111.16, y 0.60..85.66); the count is the block's parts. A zone on one face may overlap a zone on the other.</text>
-<text x="40" y="993.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">No zone (placed by connectivity): bypass (7, either face), panel (40, either face), io (41, either face).</text>
-<text x="40" y="1015.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Locked by must_lock (derived): 29 parts. Two hung boards: rules and fab floor only; J13 and J15 are not placed. Part spacing: courtyards may touch, never overlap (G326, R25).</text></svg>
+<text x="40" y="993.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">No zone (placed by connectivity): bypass (7, either face), panel (40, either face), io (39, either face), underside_jumpers (2, underside).</text>
+<text x="40" y="1015.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Locked by must_lock (derived): 29 parts. Two hung boards: rules and fab floor only; their parts SW7, SW8 (top) and J13, J15 (underside, R26) are anchored. Part spacing: courtyards may touch, never overlap (G326, R25).</text></svg>
