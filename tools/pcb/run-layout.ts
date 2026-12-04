@@ -31,7 +31,7 @@ import type { PcbBoardConfig } from "./board-config.ts"
 import { fill, loadEngine, runStep, template, type Engine, type StepResult } from "./engine-invocations.ts"
 import { GRADER_EXITS, grade } from "./grade-cli.ts"
 import { inputSet, seedInputBoard, sha256Text, withBoard, type InputEntry, type InputSet, type PresentInput } from "./input-set.ts"
-import { checkArgv, operationPolicy } from "./policy-flags.ts"
+import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-flags.ts"
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard } from "./run-stage.ts"
 
@@ -139,11 +139,18 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   const cli = defaultKicadCli()
   const recorded = refillArgv[0]
   refillArgv[0] = cli
-  for (const flag of zonePolicy.required.flatMap((f) => f.flag.split(/\s+/))) {
-    if (flag.startsWith("--") && !refillArgv.includes(flag)) throw new Error(`the refill argv lacks ${flag}, which ${policy} zone-refill requires`)
-  }
+  // Held to zone-refill's lists like every other step. A flag the policy only fails to LIST (the template's
+  // `--output {report}`, which writes the report the isolated-copper check reads) is run and recorded as a named
+  // deviation on this step; anything else - a forbidden flag, a wrong value, a required flag missing - refuses.
+  const refillProblems = argvProblems(zonePolicy, refillArgv.slice(1), true)
+  const blocking = refillProblems.filter((p) => !p.endsWith(UNLISTED))
+  if (blocking.length > 0) throw new Error(`the refill argv is out of the approved policy (${policy} zone-refill):\n  ${blocking.join("\n  ")}`)
   const refill = runStep("refill", refillArgv, path.join(engine.repoRoot, refillT.cwd), logDir)
-  chain.steps.push(record(refill, refillT, recorded === cli ? null : `argv[0] is this machine's kicad-cli (${cli}), not the recorded ${String(recorded)}`))
+  const refillDeviations = [
+    ...refillProblems.map((p) => `OUT OF POLICY: ${p} in placement-policy.json operations.zone-refill; it is build/krt/invocations.json's template flag, kept because it writes the refill report the isolated-copper check reads, and only the owner's approval path can list it`),
+    ...(recorded === cli ? [] : [`argv[0] is this machine's kicad-cli (${cli}), not the recorded ${String(recorded)}`]),
+  ]
+  chain.steps.push(record(refill, refillT, refillDeviations.length === 0 ? null : refillDeviations.join("; ")))
   if (refill.exit !== 0) {
     chain.stoppedAt = `refill: kicad-cli exited ${String(refill.exit)}`
     return

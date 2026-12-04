@@ -35,6 +35,9 @@
  * - `layoutData` is optional: a board in a box names the circuit module exporting `LAYOUT_DATA_SOURCE` (the mechanical
  *   volumes, part heights, box and population manifest; `./layout-data.ts`), which a layout run binds into its input
  *   set (`./input-set.ts`) and the box view draws (`./box-view.ts`). A board with no box declares none.
+ * - `pourSubject` is optional: `{ groundNet, supplyNet, icReference }`, what a layout run's pour measurement is about
+ *   (`./pour.ts`). Without it the run records that check as refused, by name, rather than measuring another board's
+ *   subject.
  * - `intent`, `rules` and `policy` are optional because they are the criteria a
  *   board's placement is graded against, and criteria reach an artifact only
  *   after independent review and owner approval (CLAUDE.md). A board without
@@ -73,13 +76,19 @@ export interface PcbBoardConfig {
    * manifest a layout run binds and the box view draws. Absent for a board with no box.
    */
   readonly layoutData?: string
+  /**
+   * What the pour measurement (`./pour.ts`) is about on this board: its ground net, its supply net and the IC the
+   * continuity figure is taken round. A layout run measures the final board's pour only when it is declared; it is
+   * a measurement subject, not a threshold (the owner declined pour thresholds, G314).
+   */
+  readonly pourSubject?: { readonly groundNet: string; readonly supplyNet: string; readonly icReference: string }
 }
 
 /** A key a verb needs and the board did not declare. */
 export type OptionalKey = "intent" | "rules" | "policy"
 
 const REQUIRED_KEYS = ["basename", "fabFloor", "projectLibraries"] as const
-const OPTIONAL_KEYS = ["intent", "rules", "policy", "model", "modelBoard", "geometry", "geometryBoard", "layoutData"] as const
+const OPTIONAL_KEYS = ["intent", "rules", "policy", "model", "modelBoard", "geometry", "geometryBoard", "layoutData", "pourSubject"] as const
 const KEYS: ReadonlySet<string> = new Set<string>([...REQUIRED_KEYS, ...OPTIONAL_KEYS])
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -159,6 +168,16 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
   }
   const layoutDataValue = stringKey(raw, "layoutData", file)
   const layoutData = layoutDataValue === undefined ? undefined : path.resolve(absoluteDir, layoutDataValue)
+  const pourRaw = raw["pourSubject"]
+  let pourSubject: PcbBoardConfig["pourSubject"]
+  if (pourRaw !== undefined) {
+    if (!isRecord(pourRaw)) throw new Error(`${file}: "pourSubject" must be an object { groundNet, supplyNet, icReference }.`)
+    pourSubject = {
+      groundNet: requiredString(pourRaw, "groundNet", `${file} pourSubject`),
+      supplyNet: requiredString(pourRaw, "supplyNet", `${file} pourSubject`),
+      icReference: requiredString(pourRaw, "icReference", `${file} pourSubject`),
+    }
+  }
   return {
     dir: absoluteDir,
     basename,
@@ -170,6 +189,7 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
     ...(geometry !== undefined ? { geometry } : {}),
     ...(geometryBoard !== undefined ? { geometryBoard } : {}),
     ...(layoutData !== undefined ? { layoutData } : {}),
+    ...(pourSubject !== undefined ? { pourSubject } : {}),
     fabFloor: path.resolve(absoluteDir, fabFloor),
     projectLibraries,
   }

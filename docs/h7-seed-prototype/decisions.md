@@ -2644,10 +2644,22 @@ on the final routed board and record their real result; each check plan 2 Task 9
 `not-implemented`, and is never `pass`.**
 
 - **The checks that run today** (`tools/pcb/run-checks.ts`): the grader on the final board (`grade`), KiCad DRC under
-  the routed policy with the panel's cross-board allowance (`drc-routed`), schematic parity (`schematic-parity`), the
-  board against the model (`model`), and four the phase-1 probe ran: the route and pour logs free of FAB FLOOR
-  RELAXED, the engine's own project files equal to the fabrication standard (placement-policy.json's post-conditions),
-  the engine's connectivity check, and the routed survey (no copper below the fab floor, no part moved by routing).
+  the routed policy with the panel's cross-board allowance (`drc-routed`) and the same report under the unrouted
+  policy (`drc-unrouted`), schematic parity (`schematic-parity`), the board against the model (`model`), and the
+  phase-1 probe's others: the engine's own DRC (`engine-drc`, `py_router/check_drc.py`), dead copper read off the
+  refill report (`isolated-copper`), the pour measurement (`pour`, `tools/pcb/pour.ts`, failing only when the board
+  refuses measurement - its figures are recorded and judge nothing, G314 - and refused by name on a board whose
+  `pcb-board.json` declares no `pourSubject`, which the h7 board does not yet), the route and pour logs free of FAB
+  FLOOR RELAXED, the engine's own project files equal to the fabrication standard (placement-policy.json's
+  post-conditions), the engine's connectivity check, and the routed survey (no copper below the fab floor, no part
+  moved by routing). `PORTED_PROBE_CHECKS` names them and tests/pcb/run-layout.test.ts fails if one is dropped.
+- **Not ported, deliberately:** the probe's courtyard-rule check, which held pt2399-core's `.kicad_dru` to the 2 mm
+  rule. The owner withdrew that rule on pt2399-core's board (G316), and on this board G326/R25 replaced it with KiCad's
+  `courtyards_overlap`, which `drc-routed` already carries.
+- **The refill's `--output {report}`** (build/krt/invocations.json's template) is not listed in placement-policy.json
+  `operations.zone-refill`. The runner holds that argv to the policy's lists like every other step, runs it, and
+  records the unlisted flag as a named `OUT OF POLICY` deviation on the refill step of every run.json. Only the owner's
+  approval path can list it (task 8 review I2).
 - **Listed as not implemented:** `anchors-unmoved`, `kept-parts`, `heights`, `volumes`, `policy`, `model-parity-drc`.
   Task 9 replaces each entry with its check through the one registry (`TASK_9_CHECKS`).
 - **Verdict:** `fail` when any check failed or the run stopped; otherwise `incomplete` while any check is

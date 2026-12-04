@@ -14,6 +14,8 @@ import { loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
 import { inputSet, INPUT_ROLES } from "../../tools/pcb/input-set.ts"
 import { writtenPoses } from "../../tools/pcb/place-anchors.ts"
 import { prepareSeedInput, requireSeedLocks, runLayout, seedPlacement, TASK_9_CHECKS } from "../../tools/pcb/run-layout.ts"
+import { isolatedCopper, PORTED_PROBE_CHECKS, pourMeasurement } from "../../tools/pcb/run-checks.ts"
+import { PLACED_BOARD } from "./placed-board.ts"
 import { sha256, stageRunBoard } from "./run-layout-fixture.ts"
 
 const REPO = path.resolve(import.meta.dir, "../..")
@@ -54,7 +56,35 @@ describe("the layout runner", () => {
       expect(entry?.detail).toBe("added by plan 2 Task 9")
     }
     expect(run.verdict).not.toBe("pass")
+
+    // Every check the phase-1 probe ran on a final board runs here and records a real result (review I1): a check
+    // dropped from the registry fails this, by name.
+    for (const name of PORTED_PROBE_CHECKS) {
+      const entry = checks.find((c) => c.name === name)
+      expect({ name, ran: entry !== undefined && entry.status !== "not-implemented" }).toEqual({ name, ran: true })
+    }
+    expect(checks.find((c) => c.name === "pour")?.status).toBe("pass")
+
+    // The refill's template flag the policy does not list is a named deviation on that step, never null (review I2).
+    const refill = run.steps.find((s) => s.name === "refill")
+    expect(refill?.deviation ?? "").toContain("OUT OF POLICY: --output is neither required nor allowed")
   }, 600_000)
+
+  test("the probe's board-failing checks fail a board here: dead copper, and a pour that refuses measurement", () => {
+    const dir = scratch("negative")
+    const report = path.join(dir, "refill-drc.rpt")
+    fs.writeFileSync(report, "** Found 1 DRC violations **\n[isolated_copper]: Isolated copper fill\n")
+    expect(isolatedCopper(report).status).toBe("fail")
+    fs.writeFileSync(report, "** Found 0 DRC violations **\n")
+    expect(isolatedCopper(report).status).toBe("pass")
+    expect(isolatedCopper(path.join(dir, "absent.rpt")).status).toBe("refused")
+
+    const config = loadPcbBoardConfig(stageRunBoard(path.join(dir, "board")))
+    // The placed fixture carries no ground pour: the measurement refuses it, and that fails the board as in the probe.
+    expect(pourMeasurement(config, PLACED_BOARD).status).toBe("fail")
+    const { pourSubject: _unused, ...noSubject } = config
+    expect(pourMeasurement(noSubject, PLACED_BOARD).status).toBe("refused")
+  })
 
   test("a run refuses a stale approval", async () => {
     const config = loadPcbBoardConfig(stageRunBoard(path.join(scratch("stale"), "board")))

@@ -67,6 +67,17 @@ export function literalRequired(policy: OperationPolicy): readonly string[] {
 
 /** Refuses an argv that uses a flag the policy does not list, a forbidden one, or (with `requireAll`) misses a required one. */
 export function checkArgv(policy: OperationPolicy, argv: readonly string[], policyPath: string, requireAll: boolean): void {
+  const problems = argvProblems(policy, argv, requireAll)
+  if (problems.length > 0) {
+    throw new Error(
+      `the argv for ${policy.operation} is out of the approved policy (${policyPath}), so it is not run:\n  ${problems.join("\n  ")}\n  argv: ${argv.join(" ")}\n` +
+        "A flag the policy does not list is a criterion nobody approved; change the policy through its approval, not the run.",
+    )
+  }
+}
+
+/** Every way the argv departs from the policy's lists, as `checkArgv` would state it; empty when it holds. */
+export function argvProblems(policy: OperationPolicy, argv: readonly string[], requireAll: boolean): readonly string[] {
   const required = new Set(policy.required.flatMap(tokens))
   const allowed = new Set(policy.allowed.flatMap(tokens))
   const problems: string[] = []
@@ -81,13 +92,11 @@ export function checkArgv(policy: OperationPolicy, argv: readonly string[], poli
       return
     }
     if (policy.forbidden.some((f) => tokens(f).includes(token) && f.value === undefined)) problems.push(`${token} is forbidden`)
-    else if (!allowed.has(token)) problems.push(`${token} is neither required nor allowed`)
+    else if (!allowed.has(token)) problems.push(`${token} ${UNLISTED}`)
   })
   if (requireAll) for (const flag of required) if (!argv.includes(flag)) problems.push(`${flag} is required and missing`)
-  if (problems.length > 0) {
-    throw new Error(
-      `the argv for ${policy.operation} is out of the approved policy (${policyPath}), so it is not run:\n  ${problems.join("\n  ")}\n  argv: ${argv.join(" ")}\n` +
-        "A flag the policy does not list is a criterion nobody approved; change the policy through its approval, not the run.",
-    )
-  }
+  return problems
 }
+
+/** The suffix `argvProblems` gives a flag that is merely unlisted, as opposed to forbidden, misvalued or missing. */
+export const UNLISTED = "is neither required nor allowed"

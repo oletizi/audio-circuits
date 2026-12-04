@@ -4,5 +4,6 @@
   "rules": "placement-rules.json",
   "policy": "placement-policy.json",
   "fabFloor": "route-fab-floor.txt",
-  "projectLibraries": { "pt2399-core": "pt2399-core.pretty" }
+  "projectLibraries": { "pt2399-core": "pt2399-core.pretty" },
+  "pourSubject": { "groundNet": "GND", "supplyNet": "+5V", "icReference": "U1" }
 }

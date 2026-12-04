@@ -18,6 +18,7 @@ import { verifyFabStandard } from "./fab-standard.ts"
 import { loadBoardGeometry } from "./geometry-source.ts"
 import { GRADER_EXITS, grade } from "./grade-cli.ts"
 import { loadModelBoardInputs } from "./model-source.ts"
+import { measurePour, PourRefusal } from "./pour.ts"
 import type { PanelSelection } from "./panel-intent.ts"
 import { belowFloor, copperGeometry, movedParts, partPoses, readFabFloor } from "./routed-survey.ts"
 import { runStep } from "./engine-invocations.ts"
@@ -36,6 +37,20 @@ export type Verdict = "pass" | "fail" | "incomplete"
 export const TASK_9_CHECKS = ["anchors-unmoved", "kept-parts", "heights", "volumes", "policy", "model-parity-drc"] as const
 
 export const NOT_IMPLEMENTED = "added by plan 2 Task 9"
+
+/** The three checks one KiCad DRC report answers. */
+const DRC_CHECKS = ["drc-routed", "drc-unrouted", "schematic-parity"] as const
+
+/**
+ * Every check the phase-1 probe ran on a final board that this registry runs, by name. The probe's courtyard-rule
+ * check is NOT ported: it held pt2399-core's .kicad_dru to the 2 mm rule, which the owner withdrew on that board (G316)
+ * and which G326/R25 replaced on the h7 board with KiCad's courtyards_overlap, already in `drc-routed`
+ * (docs/h7-seed-prototype/decisions.md, CR-SEED-RUN-CHECKS-LISTED).
+ */
+export const PORTED_PROBE_CHECKS = [
+  "grade", ...DRC_CHECKS, "engine-drc", "isolated-copper", "pour", "fab-floor-not-relaxed", "engine-project-fab-standard",
+  "engine-connected", "routed-survey",
+] as const
 
 export interface CheckContext {
   readonly config: PcbBoardConfig
@@ -83,13 +98,15 @@ async function drcChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
   } catch (error) {
     if (!(error instanceof DrcRefusal)) throw error
     const detail = `DRC refused: ${error.message}`
-    return [{ name: "drc-routed", status: "refused", detail }, { name: "schematic-parity", status: "refused", detail }]
+    return DRC_CHECKS.map((name): CheckResult => ({ name, status: "refused", detail }))
   }
   const crossBoard = ctx.config.geometry === undefined ? undefined : (await loadBoardGeometry(ctx.config)).crossBoard
   const verdict = drcVerdictOf(report, { routed: true, ...(crossBoard !== undefined ? { crossBoard } : {}) })
   const counts = JSON.stringify(verdict.counts)
+  const unrouted = drcVerdictOf(report, { routed: false, ...(crossBoard !== undefined ? { crossBoard } : {}) })
   return [
     { name: "drc-routed", status: verdict.pass ? "pass" : "fail", detail: `${counts}${verdict.failures.length > 0 ? `; ${verdict.failures.join("; ")}` : ""} (report ${report.reportPath})` },
+    { name: "drc-unrouted", status: unrouted.pass ? "pass" : "fail", detail: `the same report under the unrouted policy: ${JSON.stringify(unrouted.counts)}${unrouted.failures.length > 0 ? `; ${unrouted.failures.join("; ")}` : ""}` },
     { name: "schematic-parity", status: report.counts.schematicParity === 0 ? "pass" : "fail", detail: `${report.counts.schematicParity} parity finding(s) against ${report.netlistComponents} schematic components` },
   ]
 }
@@ -141,6 +158,42 @@ function routedSurvey(ctx: CheckContext): CheckResult {
     : { name: "routed-survey", status: "fail", detail: problems.join("; ") }
 }
 
+/** The probe's engine DRC (`py_router/check_drc.py`): a non-zero exit failed the board there and fails it here. */
+function engineDrc(ctx: CheckContext): CheckResult {
+  const step = runStep("engine-check-drc", [ctx.enginePython, "py_router/check_drc.py", ctx.final], ctx.engineDir, ctx.logDir)
+  return { name: "engine-drc", status: step.exit === 0 ? "pass" : "fail", detail: `check_drc.py exit ${String(step.exit)} (log ${path.basename(step.log)})` }
+}
+
+/**
+ * Dead copper, read off the report KiCad wrote for the refill: its `isolated_copper` check. The probe recorded the flag;
+ * here an isolated island fails the board. A missing report refuses (the check could not run), never passes.
+ */
+export function isolatedCopper(reportPath: string): CheckResult {
+  if (!fs.existsSync(reportPath)) return { name: "isolated-copper", status: "refused", detail: `no refill report at ${reportPath}` }
+  const found = fs.readFileSync(reportPath, "utf8").includes("[isolated_copper]")
+  return found
+    ? { name: "isolated-copper", status: "fail", detail: `the refill report names [isolated_copper]: an island of fill on no connection (${reportPath})` }
+    : { name: "isolated-copper", status: "pass", detail: `no [isolated_copper] in the refill report (${reportPath})` }
+}
+
+/**
+ * The pour measurement (`./pour.ts`), as the probe ran `pour-cli.ts --json`: the figures are recorded and judge
+ * nothing (G314), and a board that REFUSES measurement fails, as it failed the board there. A board that declares no
+ * `pourSubject` is refused by name: measuring another board's subject would be a figure about nothing.
+ */
+export function pourMeasurement(config: PcbBoardConfig, board: string): CheckResult {
+  if (config.pourSubject === undefined) {
+    return { name: "pour", status: "refused", detail: `${config.dir}/pcb-board.json declares no "pourSubject" (groundNet, supplyNet, icReference), so the pour was not measured` }
+  }
+  try {
+    const metrics = measurePour(board, config.pourSubject)
+    return { name: "pour", status: "pass", detail: `measured (figures only, no threshold - G314): regions by layer ${JSON.stringify(Object.fromEntries(metrics.regionsByLayer))}` }
+  } catch (error) {
+    if (error instanceof PourRefusal) return { name: "pour", status: "fail", detail: `the pour measurement refused the board: ${error.message}` }
+    throw error
+  }
+}
+
 /** Every check on the final board, the existing ones run and Task 9's listed. */
 export async function runChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
   const out: CheckResult[] = []
@@ -148,8 +201,11 @@ export async function runChecks(ctx: CheckContext): Promise<readonly CheckResult
   try {
     out.push(...(await drcChecks(ctx)))
   } catch (error) {
-    out.push({ name: "drc-routed", status: "refused", detail: message(error) }, { name: "schematic-parity", status: "refused", detail: message(error) })
+    out.push(...DRC_CHECKS.map((name): CheckResult => ({ name, status: "refused", detail: message(error) })))
   }
+  out.push(await guarded("engine-drc", () => engineDrc(ctx)))
+  out.push(await guarded("isolated-copper", () => isolatedCopper(path.join(path.dirname(ctx.final), "refill-drc.rpt"))))
+  out.push(await guarded("pour", () => pourMeasurement(ctx.config, ctx.final)))
   out.push(await guarded("model", () => modelCheck(ctx)))
   out.push(await guarded("fab-floor-not-relaxed", () => fabFloorNotRelaxed(ctx)))
   out.push(await guarded("engine-project-fab-standard", () => engineProjects(ctx)))
@@ -164,7 +220,7 @@ export const notImplemented = (): readonly CheckResult[] =>
 
 /** Every check `refused` with the reason the run stopped before the final board existed, then Task 9's listed. */
 export function stoppedChecks(reason: string): readonly CheckResult[] {
-  const names = ["grade", "drc-routed", "schematic-parity", "model", "fab-floor-not-relaxed", "engine-project-fab-standard", "engine-connected", "routed-survey"]
+  const names = ["grade", ...DRC_CHECKS, "engine-drc", "isolated-copper", "pour", "model", "fab-floor-not-relaxed", "engine-project-fab-standard", "engine-connected", "routed-survey"]
   return [...names.map((name): CheckResult => ({ name, status: "refused", detail: `not run: ${reason}` })), ...notImplemented()]
 }
 
