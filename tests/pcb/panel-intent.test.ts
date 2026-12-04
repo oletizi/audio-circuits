@@ -7,15 +7,17 @@
  * hardware keep-outs and locks come from the geometry, not from pt2399-core's corner rule; an intent that names a
  * panel board cannot be resolved without the selection; and the committed h7 board resolves against MAIN_OUTLINE.
  */
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
 import fs from "node:fs"
-import os from "node:os"
 import path from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import type { BoardGeometry } from "../../tools/pcb/board-geometry.ts"
 import { declaredPanelBoard, loadPanelSelection, panelSelection, selectPanelBoard } from "../../tools/pcb/panel-intent.ts"
 import { resolveToFile } from "../../tools/pcb/resolved-intent.ts"
 import { outlinePolyForm } from "../../tools/pcb/board-outline.ts"
 import { MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
+
+afterAll(cleanUpTempScratch)
 
 const ring = (pts: readonly (readonly [number, number])[]) => [...pts, pts[0] ?? [0, 0]].map(([x, y]) => ({ x, y }))
 /** A two-board panel: board "a" x 0..40, board "b" x 50..70, joined along y 0..10 by one ring with a bridge. */
@@ -35,7 +37,7 @@ const GEOMETRY: BoardGeometry = {
     { name: "copper only on a", polygon: keepoutCircle(20, 5, 1), layers: ["F.Cu"], forbids: ["copper"] },
   ],
   holes: [],
-  boardOnlyFootprints: [{ ref: "MH1", footprint: "x:MountingHole", x: 30, y: 5, reason: "test" }],
+  boardOnlyFootprints: [{ ref: "MH1", footprint: "MountingHole:MountingHole_3.2mm_M3", x: 30, y: 5, reason: "test" }],
   parkFirst: [],
   parkOrigin: { x: 80, y: 0 },
   crossBoard: { boards: [{ name: "a", outline: A }, { name: "b", outline: B }], nets: [] },
@@ -87,7 +89,7 @@ const INTENT = {
 const RULES = { anchors: { mounting_holes: { source: "board-geometry" } } }
 
 function files(intent: unknown, rules: unknown, boardText: string): { dir: string; board: string; intent: string; rules: string; out: string } {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "panel-intent-"))
+  const dir = freshTempScratch("panel-intent-")
   const at = (n: string, body: string) => {
     fs.writeFileSync(path.join(dir, n), body)
     return path.join(dir, n)
