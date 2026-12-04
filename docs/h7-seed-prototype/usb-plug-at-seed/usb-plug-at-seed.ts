@@ -23,7 +23,10 @@ import { SEED, seedToBox } from "../../../circuits/h7-seed-prototype/layout/seed
 import type { BoxDirection } from "../../../circuits/h7-seed-prototype/layout/usb-plug.ts"
 import { need, readSockets } from "../pot-legs-at-seed/parts-data.ts"
 import { INK, Page, writeAndRender, type Pt, type Style } from "../pot-legs-at-seed/svg.ts"
+import { RIGHT_ANGLE_PLUG } from "../../../circuits/h7-seed-prototype/layout/usb-plug.ts"
 import { OBSTACLES, RESULTS, type Box3, type TurnResult } from "./measure.ts"
+
+const FIT = RIGHT_ANGLE_PLUG.fitted
 
 // ---------------------------------------------------------------- data
 const f2 = (v: number): string => v.toFixed(2)
@@ -162,7 +165,7 @@ function elevation(): void {
   pg.text(...e(E.xMin + 0.4, panelTop + 0.4), "top panel", { size: 11, weight: 700 })
   pg.text(...e(E.xMin + 0.4, BOX.z.topFace.value + 0.3), "main board", { size: 11, weight: 700 })
   pg.text(...e(E.xMin + 0.4, -15.5), "Seed (dashed)", { size: 11, fill: SEED_C })
-  pg.callout(...e(84.5, -26), ...e(90, -4), "FSW2 hung board", { size: 11, fill: "#3b5775" })
+  pg.callout(...e(93.6, -24.5), ...e(86, -5), "FSW2 hung board", { size: 11, fill: "#3b5775" })
   pg.text(...e(obstacle("J3").xMin + 0.3, -3.2), "J3", { size: 11, weight: 700 })
   pg.text(...e(103.4, -15.6), "J4, J5", { size: 11, weight: 700 })
   pg.text(...e(103.4, -16.9), "(projected)", { size: 11 })
@@ -200,9 +203,10 @@ function notes(): void {
   const y0 = 905
   const lines = [
     `Cable +z (toward the main board) is not drawn: ${BLOCKED.blocked ?? ""}.`,
-    "Up/down-exit plug (-z): Newnex U4S2C92C92-010, hood 20 x 12.55 x 13.90 (dimensioned), plug axis 4.1 from the hood's back, strain relief 8.6 long, 7.3 square (scaled at the drawing's 1:1).",
-    "Left/right-exit plug (-y, +y): hood 19.95 deep (L-com U3A00078: (26.5) less 6.55 min.), 39.8 from the hood's back to the strain relief's end (ShowMeCables SU32CC-MLMRA), 7 thick and",
-    "6.425 behind the axis (USB Type-C R2.0 Figure 3-79 bounds, inferred). Clearances are between axis-aligned boxes; bodies are F.Fab plan bounds and PART_HEIGHTS depths.",
+    `The owner's plug (measured, G323 and owner-plug-caliper.jpg): ${f2(FIT.tipToHoodBack)} from its tip to the back of its hood, less the ${f2(FIT.insertedMin)} it enters the receptacle at least (USB Type-C R2.0 Fig. 3-1, 6.20 +/- 0.20): the head ends ${f2(FIT.headDepth)} out of the mouth.`,
+    "STAND-INS, not the owner's plug. -z: Newnex U4S2C92C92-010 hood 12.55 wide, 13.90 along the cable, axis 4.1 from its back, strain relief 8.6 long and 7.3 square, 4.0 in from the head's end.",
+    "-y, +y: 39.8 from the hood's back to the strain relief's end (ShowMeCables SU32CC-MLMRA), 7 thick and 6.425 behind the axis (USB Type-C R2.0 Figure 3-79 bounds, inferred).",
+    "Clearances are between axis-aligned boxes; bodies are F.Fab plan bounds and PART_HEIGHTS depths.",
     "FSW2 hung board stack: its outline from the main board's underside down to the hung board's underside less the 1.4 lead trim. z from the main board's top face, up positive.",
   ]
   lines.forEach((t, i) => pg.text(x, y0 + i * 19, t, { size: 12.5, halo: false, italic: i > 0 }))
@@ -217,7 +221,7 @@ function notes(): void {
   pg.text(x + 838, ky + 12, "FSW2 hung board stack", { size: 12, halo: false })
 }
 
-pg.text(40, 42, "The Seed's USB-C with a right-angle plug, each way its cable can turn", { size: 24, weight: 700, halo: false })
+pg.text(40, 42, "The Seed's USB-C with the owner's right-angle plug, each way its cable can turn", { size: 24, weight: 700, halo: false })
 pg.text(40, 66, "The Seed where the owner placed it. To scale. Figures from measure.ts; the box is open whenever the Seed's USB-C is plugged in (G321).", { size: 13, halo: false })
 PLAN_TURNS.forEach((t, i) => plan(t, i + 1, 40 + i * 430, 150))
 elevation()

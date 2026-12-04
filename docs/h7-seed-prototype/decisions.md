@@ -2245,7 +2245,8 @@ finding below, open with the owner.**
 ### Finding, open with the owner: the USB-C plug volume at the owner's pose crosses the right wall and J3
 
 *Amended after G320 and G321: the straight volume below is superseded by a right-angle one (CR-SEED-USB-RIGHT-ANGLE),
-which clears the right wall but still meets J3 at every turn the board allows - see the last two bullets.*
+which clears the right wall but still met J3 at every turn the board allows; amended again after G323: the owner's
+own plug clears J3 in every turn - see the last three bullets.*
 
 An observation, not a ruling, and nothing here was changed to make it go away: not the pose, not the volume, and not
 any check. The figures were measured by the Task 6b implementer and are not yet confirmed by Task 9's check.
@@ -2272,6 +2273,12 @@ any check. The figures were measured by the Task 6b implementer and are not yet 
   below. **The finding is not closed by that**: at the owner's pose every right-angle turn the board allows still
   meets J3, and each turn meets something more (the table below). The right-wall overrun is gone: every turn leaves
   9.79 or more of room to the wall.
+- **What G323 changed (2026-12-03).** The fitted plug is the owner's own (*"i have a right angle plug that only needs
+  16mm clearance"*, from *"the plug's tip"*; measured 15.40 on their caliper photo), so its head ends 9.40 out of the
+  mouth instead of 20 (CR-SEED-USB-RIGHT-ANGLE, as amended). **J3 is now clear in every turn, by 6.09**, and the right
+  wall by 20.39. What still overlaps: -z only the FSW2 hung board's rear edge, by 0.11, from the stand-in head width;
+  -y J4, J5 and the FSW2 edge; +y the FSW2 hung board and 16.97 past the front wall. The finding stays open with the
+  owner for the choice of turn and for the stand-in figures (head width, thickness, where the cable leaves the head).
 - **Task 9's volume and height check** runs over `OWNER_SEED_VOLUMES` (no plug now) and reports each of
   `OWNER_USB_PLUG_OPTIONS` until the owner chooses a turn.
 
@@ -2347,6 +2354,43 @@ box will not be closed when i plug in the daisy usb"*).
   (y 70.5), which is the head's or the envelope's back side, not its cable.
 - **If the owner overrides**: a different plug (another drawing) changes `RIGHT_ANGLE_PLUG` in `layout/usb-plug.ts` and
   every figure above re-derives from `measure.ts`.
+
+**Amended 2026-12-03 (G323): the fitted plug is the owner's own, and it replaces the 20 / 19.95 head depth.** The table
+above is the first round's, with the drawings' 20 and 19.95 heads; it stays as the record of that round, and the
+figures that now hold are below.
+
+- **The owner's words (G323, verbatim):** *"i have a right angle plug that only needs 16mm clearance"*, and, asked
+  whether the 16 runs from the socket's face or from the plug's tip, *"the latter"*.
+- **Owner-supplied fact, measured:** their caliper photo, `docs/h7-seed-prototype/usb-plug-at-seed/owner-plug-caliper.jpg`
+  (committed in `e2fa3802`), reads **15.40 from the plug's tip to the back of its hood**, along the insertion axis. It
+  supersedes G323's 16 for the figure; G323's words stand as recorded.
+- **Where the head ends.** Fully seated, the plug enters the receptacle by the receptacle's effective shell length:
+  USB Type-C Cable and Connector Specification Release 2.0, Figure 3-1 SECTION A-A, p. 42, "(6.20)" from Datum A,
+  "REFERENCE LENGTH - SEE NOTE 7"; Note 7, p. 40: *"The USB Type-C receptacle is designed to have shell length of 6.20
+  ± 0.20 mm to provide proper mechanical and electrical mating of the plug to the receptacle (e.g., full seating of the
+  plug ...)"*. The plug's own shell, 6.65 ± 0.10 from its overmold to its tip (Figure 3-3 SECTION C-C, p. 47), is longer,
+  so the receptacle sets the depth; Figure 3-80 (p. 136) draws the overmold 0.05 min. clear of the receptacle's face
+  when fully seated. Taking the least insertion, 6.20 - 0.20 = **6.00**, the head reaches furthest: it ends
+  **15.40 - 6.00 = 9.40** out of the mouth (9.20 at the nominal 6.20). The L-com "6.55 MIN. exposed plug" is not used.
+  The Seed's own receptacle is not dimensioned for this (SM:66 gives its body, not its shell length); the
+  specification's figure is taken for it, as Note 7 asks a system to provide.
+- **Everything else is a STAND-IN, labelled so in the code and on the drawing**: the owner gave no head width,
+  thickness, cable turn or strain relief, and the photo shows neither which way the cable turns relative to the plug's
+  wide side nor the head's width. Up/down exit (-z): Newnex's 12.55 width, 13.90 along the cable, 4.1 axis-to-back,
+  and its strain relief (8.6 long, 7.3 square) kept 4.0 in from the head's end, as Newnex places it. Left/right exit
+  (-y, +y): the composite's 39.8 to the strain relief's end, 7 thick, 6.425 behind the axis, within the owner's 9.40.
+  All three turns -z, -y, +y stay options; +z is still blocked by the board (its strain relief to z 6.033).
+- **What it meets now** (`bun docs/h7-seed-prototype/usb-plug-at-seed/measure.ts`; head x 82.87..92.27 in every turn):
+
+  | turn | right wall (x 112.66) | J3 | other wall | overlaps | which figure the overlap rests on |
+  | --- | --- | --- | --- | --- | --- |
+  | -z | 20.39 room | 6.09 clear | front 16.55 room | FSW2 hung board: y 70.50..70.61 (0.11), z -11.10..-8.27 | the head's 12.55 width, a Newnex STAND-IN: the head's side reaches y 70.61 and the hung board's rear edge is y 70.50, so a head 12.33 wide or less clears it |
+  | -y | 20.39 room | 6.09 clear | rear 24.53 room | J4 x 89.13..92.27, y 24.53..29.50; J5 x 89.13..92.27, y 31.10..49.30 (z -15.87..-8.87); FSW2 hung board y 70.50..70.76 (0.26) | J4/J5: the cable's run toward the rear wall (the 39.8 STAND-IN reaches J4; J5's near face is 15.0 from the axis) taken over the whole 9.40 head depth (STAND-IN: where along x the cable leaves the head is not known), so a cable leaving the head less than 6.26 out of the mouth clears both; FSW2: the 6.425 behind-the-axis STAND-IN |
+  | +y | 20.39 room | 6.09 clear | **front 16.97 past the inner face** | FSW2 hung board: x 82.87..92.27, y 70.50..85.50, z -11.10..-8.87 | the direction itself in plan: the hung board's rear edge is 6.17 from the axis, so any cable turned +y passes under it. In z it rests on the 7 thickness STAND-IN and on the hung-board volume's floor, which is the 1.4 lead trim taken over the whole outline (z -11.10): the axis is at z -12.37, so anything thicker than 2.53 there reaches that floor (the drawings' cables are 4.2 to 5.2 across). The front-wall overrun rests on the 39.8 STAND-IN |
+
+  Still clear in every turn: the Seed's board edge 1.30; J1/J2 2.88 (-z) and 3.41 (-y, +y); the debug connector
+  7.71; K1, K2, J6, J7, J16 and FSW1 farther. **No turn is clear of everything on these figures**; -z is the one whose
+  only overlap rests wholly on a stand-in (the head's width, by 0.11).
 
 ### CR-SEED-OWNER-PLACED
 
