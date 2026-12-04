@@ -11,7 +11,8 @@
  * - `potBodies`: footprints whose body is suspended above the board, with the body's plan circle in the footprint's own
  *   coordinates and how far above the top face it starts (the room under it is that, net of the box's tolerance, R39);
  * - `throughPanel`: footprints that pass through or seat on the top panel by design, each with its cited source (R39);
- * - `referenceFit`: footprints a cited source allows to rest on the owner's reference fit, judged nominally (R39);
+ * - `referenceFit`: the parts (by footprint AND reference) a cited source allows to rest on the owner's reference fit
+ *   over the lip band, judged nominally there and net everywhere else (R43);
  * - `bodyBlocks`: for a footprint whose body is not a solid over its whole courtyard, the blocks it is, each a local
  *   rectangle and how far off the board face it starts, so a lead over it is judged in z (M4);
  * - `hungBoards`: boards of the panel that hang below the main board, each with its panel outline, the translation from
@@ -92,7 +93,7 @@ export interface HeightRules {
   readonly leadTrim: { readonly general: Sourced; readonly underPotBody: Sourced; readonly socketTail: Sourced }
   readonly potBodies: readonly PotBody[]
   readonly throughPanel: readonly { readonly footprint: string; readonly source: string }[]
-  readonly referenceFit: readonly { readonly footprint: string; readonly source: string }[]
+  readonly referenceFit: readonly { readonly footprint: string; readonly refs: readonly string[]; readonly source: string }[]
   readonly bodyBlocks: readonly { readonly footprint: string; readonly blocks: readonly BodyBlock[] }[]
   readonly hungBoards: readonly HungBoardFrame[]
   readonly seed: { readonly bodyVolume: string; readonly bottomSideDepth: number; readonly source: string } | null
@@ -165,7 +166,12 @@ export function heightRules(raw: unknown, where: string): HeightRules {
     return { footprint: str(tr["footprint"], `${where}.${key}[${i}].footprint`), source: str(tr["source"], `${where}.${key}[${i}].source`) }
   })
   const throughPanel = cited("throughPanel")
-  const referenceFit = cited("referenceFit")
+  const referenceFit = list(r["referenceFit"], `${where}.referenceFit`).map((t, i) => {
+    const w = `${where}.referenceFit[${i}]`
+    const tr = rec(t, w)
+    const refs = list(tr["refs"], `${w}.refs`).map((x, k) => str(x, `${w}.refs[${k}]`))
+    return { footprint: str(tr["footprint"], `${w}.footprint`), refs, source: str(tr["source"], `${w}.source`) }
+  })
   const bodyBlocks = list(r["bodyBlocks"], `${where}.bodyBlocks`).map((b, i) => {
     const w = `${where}.bodyBlocks[${i}]`
     const br = rec(b, w)

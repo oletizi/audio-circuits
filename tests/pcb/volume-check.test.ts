@@ -66,6 +66,25 @@ describe("the volume check", () => {
     expect(hit?.volume).toBe(probe.name)
   })
 
+  test("each hung board's own body is judged against every volume; the h7 geometry fails by name (I1)", () => {
+    const rules = heightRules(h7.heights, "h7 heights")
+    const box = boxRules(h7.box, "h7 box")
+    // At the owner's Seed pose each hung board's substrate (z -9.7..-8.1) lies inside the Seed's underside layer
+    // (z -10.12..-7.58): FSW1 by 7.08 x 2.83 in plan, FSW2 by 6.41 x 2.83 (Task 9b review I1). Open with the owner.
+    const committed = volumesClear(H7_BOARD, h7.volumes, rules, box, h7Options)
+    const fsw1 = committed.find((f) => f.ref === "FSW1 hung board" && f.volume === "Seed underside")
+    expect(fsw1?.status).toBe("intersects")
+    expect(fsw1?.detail).toContain("7.08 x 2.83")
+    const fsw2 = committed.find((f) => f.ref === "FSW2 hung board" && f.volume === "Seed underside")
+    expect(fsw2?.status).toBe("intersects")
+    expect(fsw2?.detail).toContain("6.41 x 2.83")
+    expect(volumeVerdict(committed)).toBe("fail")
+
+    // Control: the same boards given a test z frame clear of every volume produce no hung-board finding.
+    const raised = { ...rules, hungBoards: rules.hungBoards.map((h) => ({ ...h, zTop: -2 })) }
+    expect(volumesClear(H7_BOARD, h7.volumes, raised, box, h7Options).filter((f) => f.ref.endsWith("hung board"))).toEqual([])
+  })
+
   test("copper and a low part under an elevated volume, clear of it in z, pass; a tall part reaching into it is refused", () => {
     // C5 (a disc, test figure 4.0 above the face) and the copper round it, under a volume from z 4.5 up.
     const low = ptCheck([testVolume("elevated, over C5", 82, 90, 80, 86, 4.5, 12)])

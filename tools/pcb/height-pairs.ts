@@ -129,9 +129,9 @@ export function leadOverBody(lead: Checked, body: Checked, rules: HeightRules, b
   const start = down ? face - shallowest : face + shallowest
   const where = `pads ${hits.map((h) => h.pad.number).join(", ")} lie over ${body.body.ref}'s body block (${first.block.source}), which starts ${fmt(shallowest)} off the face, at z ${fmt(start)}; the trimmed lead ends at z ${fmt(end)}: ${clearance(shallowest - tail, box)}`
   if (exemption !== undefined) {
-    return tail < shallowest
-      ? { ref: lead.body.ref, region, status: "exempt", detail: `${where}; not a collision by ${cite}, its condition met (the trimmed end is clear of the body in z)` }
-      : { ref: lead.body.ref, region, status: "exceeds", detail: `${where}; ${exemption.decision}'s condition (the trimmed end clear of the body in z) is NOT met` }
+    return tail <= shallowest - box.tolerance
+      ? { ref: lead.body.ref, region, status: "exempt", detail: `${where}; not a collision by ${cite}, its condition met (the trimmed end clear of the body in z, net of the tolerance: R46)` }
+      : { ref: lead.body.ref, region, status: "exceeds", detail: `${where}; ${exemption.decision}'s condition (the trimmed end clear of the body in z, net of the tolerance: R46) is NOT met` }
   }
   return { ref: lead.body.ref, region, status: tail <= shallowest - box.tolerance ? "fits" : "exceeds", detail: where }
 }

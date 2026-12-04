@@ -38,6 +38,36 @@ export interface VolumeOptions {
   readonly mainBoard?: readonly GeometryPoint[]
 }
 
+const extent = (pts: readonly GeometryPoint[]): { readonly xMin: number; readonly xMax: number; readonly yMin: number; readonly yMax: number } => ({
+  xMin: Math.min(...pts.map((p) => p.x)), xMax: Math.max(...pts.map((p) => p.x)), yMin: Math.min(...pts.map((p) => p.y)), yMax: Math.max(...pts.map((p) => p.y)),
+})
+
+/**
+ * Each hung board's own body - its outline in the box's plan, between its underside and its top face (R42) - against
+ * every volume (Task 9b review I1). A hung board is not a part and no volume permits it. The plan overlap is printed as
+ * the overlap of the two outlines' bounding boxes, which is exact for the rectangles h7 has.
+ */
+function hungBoardBodies(volumes: readonly LayoutVolume[], rules: HeightRules): readonly VolumeFinding[] {
+  const out: VolumeFinding[] = []
+  for (const hung of rules.hungBoards) {
+    const plan = hung.outline.map((p) => ({ x: p.x - hung.dx, y: p.y - hung.dy }))
+    const span = { zMin: hung.zTop - hung.thickness, zMax: hung.zTop }
+    const a = extent(plan)
+    for (const v of volumes) {
+      const overlap = Math.min(span.zMax, v.zMax) - Math.max(span.zMin, v.zMin)
+      if (overlap <= EPS || !ringsOverlap([plan], [v.polygon])) continue
+      const b = extent(v.polygon)
+      const w = Math.min(a.xMax, b.xMax) - Math.max(a.xMin, b.xMin)
+      const h = Math.min(a.yMax, b.yMax) - Math.max(a.yMin, b.yMin)
+      out.push({
+        ref: `${hung.name.toUpperCase()} hung board`, volume: v.name, status: "intersects",
+        detail: `the ${hung.name.toUpperCase()} hung board itself (x ${fmt(a.xMin)}..${fmt(a.xMax)}, y ${fmt(a.yMin)}..${fmt(a.yMax)} in the box's plan; z ${fmt(span.zMin)} to ${fmt(span.zMax)}, ${hung.source}) enters ${v.name} (x ${fmt(b.xMin)}..${fmt(b.xMax)}, y ${fmt(b.yMin)}..${fmt(b.yMax)}, z ${fmt(v.zMin)} to ${fmt(v.zMax)}; ${v.source}): ${w.toFixed(2)} x ${h.toFixed(2)} in plan, ${fmt(overlap)} in z`,
+      })
+    }
+  }
+  return out
+}
+
 /** Every part body that enters a volume it is not permitted in, every open height that meets one, every part unchecked. */
 export function volumesClear(boardPath: string, volumes: readonly LayoutVolume[], rules: HeightRules, box: BoxRules, options: VolumeOptions): VolumeFinding[] {
   const out: VolumeFinding[] = []
@@ -71,6 +101,7 @@ export function volumesClear(boardPath: string, volumes: readonly LayoutVolume[]
       })
     }
   }
+  out.push(...hungBoardBodies(volumes, rules))
   return out
 }
 

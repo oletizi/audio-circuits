@@ -4,10 +4,9 @@
  * (`./height-rules.ts`); this file holds none.
  *
  * EVERY ROOM IS NET OF THE BOX'S 1 mm TOLERANCE (controller ruling R39): a part fits only if it is within the room less
- * the tolerance, and each finding prints the clearance both nominal and net. The exceptions are cited, never chosen:
- * a footprint the layout data lists as `throughPanel` (a cited source puts it through or onto the top panel) is
- * `through-panel`, and one listed as `referenceFit` (a cited source lets it rest on the owner's reference fit) is judged
- * nominally and reported `reference-fit`.
+ * the tolerance, and each finding prints the clearance both nominal and net. The exceptions are controller ruling R43's,
+ * each on a cited source: a footprint the layout data lists as `throughPanel` is `through-panel`, and a part listed by
+ * reference in `referenceFit` is judged nominally (`reference-fit`) over the lip band only - net anywhere else.
  *
  * WHAT IS JUDGED, part by part, and each judgement is a finding (never a silent pass):
  * - each face's room: a main-board top-face body against the panel's inner face; a hung board's top-face body against
@@ -69,7 +68,7 @@ function faceRoom(c: Checked, rules: HeightRules, box: BoxRules): HeightFinding 
   const gap = span.zMin - floor.z
   const what = `${fmt(height.above)} below ${board}'s underside at z ${fmt(frame.zUnderside)}, to z ${fmt(span.zMin)} (${height.source}); ${floor.name} is at z ${fmt(floor.z)}`
   const region = `underside${onHung ? ` of ${board}` : ""}, over ${floor.name}`
-  const reference = rules.referenceFit.find((r) => r.footprint === body.fpid)
+  const reference = floor.z === box.lipTopZ ? rules.referenceFit.find((r) => r.footprint === body.fpid && r.refs.includes(body.ref)) : undefined
   if (reference !== undefined) {
     return { ref: body.ref, region, status: gap >= 0 ? "reference-fit" : "exceeds", detail: `${what}: ${gap >= 0 ? clearance(gap, box) : `${fmt(-gap)} into it`}; judged nominally, on the reference fit (${reference.source})` }
   }

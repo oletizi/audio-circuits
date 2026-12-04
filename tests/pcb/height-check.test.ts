@@ -95,6 +95,26 @@ describe("the height check", () => {
     expect(relay?.detail).toContain("net of the 1 tolerance")
   })
 
+  test("the reference fit is the five jacks over the lip band only; an NMJ6 elsewhere is judged net (R43)", () => {
+    const board = stageH7(path.join(freshTempScratch("heights-jack-"), "board"))
+    movePart(board, "J4", 56, 30, 0, "bottom")
+    const moved = of(heightsFit(board, h7Rules, h7Box, h7.volumes, h7Options), "J4").find((f) => f.region.startsWith("underside"))
+    expect(moved?.status).toBe("fits")
+    expect(moved?.detail).toContain("net of the 1 tolerance")
+    // A jack the reference fit does not name, over the lip, is judged net and fails by the tolerance.
+    const unnamed = { ...h7Rules, referenceFit: h7Rules.referenceFit.map((r) => ({ ...r, refs: r.refs.filter((ref) => ref !== "J4") })) }
+    expect(of(heightsFit(H7_BOARD, unnamed, h7Box, h7.volumes, h7Options), "J4").find((f) => f.region.startsWith("underside"))?.status).toBe("exceeds")
+    expect(of(onCommitted(), "J4").find((f) => f.region.startsWith("underside"))?.detail).toContain("R43")
+  }, 60_000)
+
+  test("a main-board underside part over a hung board is judged against it (I1)", () => {
+    const board = stageH7(path.join(freshTempScratch("heights-over-hung-"), "board"))
+    movePart(board, "C5", 20, 72.5, 0, "bottom")
+    const over = of(heightsFit(board, h7Rules, h7Box, h7.volumes, h7Options), "C5").find((f) => f.region === "underside, over the FSW1 hung board")
+    expect(over?.status).toBe("exceeds")
+    expect(over?.detail).toContain("-8.1")
+  }, 60_000)
+
   test("an open height is a refusal naming the part, never a pass (R38)", () => {
     const findings = onCommitted()
     const open = findings.filter((f) => f.status === "open")
@@ -142,6 +162,12 @@ describe("the height check", () => {
     const blocks = h7Rules.bodyBlocks.map((b) => ({ ...b, blocks: b.blocks.map((k) => (k.offFace > 0 ? { ...k, offFace: 1.0 } : k)) }))
     const shallow = of(heightsFit(H7_BOARD, { ...h7Rules, bodyBlocks: blocks }, h7Box, h7.volumes, h7Options), "RV7").find((f) => f.region.includes("J5"))
     expect(shallow?.status).toBe("exceeds")
+    // R46: the condition is held net of the tolerance, as the same geometry without a decision is: a block 2.0 off
+    // the face clears the 1.4 tail by 0.6 nominal but not by the 1 mm tolerance.
+    const near = h7Rules.bodyBlocks.map((b) => ({ ...b, blocks: b.blocks.map((k) => (k.offFace > 0 ? { ...k, offFace: 2.0 } : k)) }))
+    const tight = of(heightsFit(H7_BOARD, { ...h7Rules, bodyBlocks: near }, h7Box, h7.volumes, h7Options), "RV7").find((f) => f.region.includes("J5"))
+    expect(tight?.status).toBe("exceeds")
+    expect(tight?.detail).toContain("NOT met")
   })
 
   test("the Seed's tallest part is said plainly against the back plate", () => {

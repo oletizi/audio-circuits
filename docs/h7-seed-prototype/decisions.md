@@ -2567,8 +2567,9 @@ panel and is reached only with the board out. The intent's `underside_jumpers` b
 ### CR-SEED-UNDER-POT-ROOM (ruling R27)
 
 Controller ruling (the owner may override), citing G319 (*"parts *will* fit under them"*). **The room under the pots
-on the TOP face is open, but only to parts whose seated height is at most 1.1 mm** - the pot's can clears the board
-top by 1.6 (docs/h7-seed-prototype/pot-terminals/catalogue.ts: canDepth 9.1 against legToBoard 10.7), less a 0.5 margin, which is the controller's figure -
+on the TOP face is open, but only to parts whose seated height is at most 0.6 mm** - the pot's can clears the board
+top by 1.6 (docs/h7-seed-prototype/pot-terminals/catalogue.ts: canDepth 9.1 against legToBoard 10.7), less the box's 1 mm
+tolerance (amended by R45, below; the figure this ruling first gave is withdrawn) -
 **and only outside each pot's leg holes and each position's button land** (the button's courtyard, since a position
 fits a pot or a button, R18).
 
@@ -2578,7 +2579,7 @@ fits a pot or a button, R18).
   matches max_height, height_limit or z_max). An unrestricted zone there would admit every part, which the ruling
   forbids, so the intent carries none; the pots' courtyards keep every placed part out, as before. Task 9's height
   check is where the room could be used and checked.
-- **Who could use it:** no through-hole part this board places is 1.1 or lower (PART_HEIGHTS: the lowest is the DO-35
+- **Who could use it:** no through-hole part this board places is 0.6 or lower (PART_HEIGHTS: the lowest is the DO-35
   diode at 1.91). The 83 codec-path SMD parts have no recorded height (layout/heights.ts covers through-hole only), so
   none can be counted as eligible until their heights are read from data sheets.
 - **Size, measured** (`bun docs/h7-seed-prototype/intent-area/measure.ts`, pot courtyards opened, holes and button
@@ -2783,12 +2784,8 @@ figures. A part designed to pass through a panel hole is judged as through-panel
 
 - **How:** `tools/pcb/height-check.ts` and `height-pairs.ts`: the panel (10.7, 9.7 net), the lip and back plate, the
   room under a pot body (1.6, 0.6 net), the Seed's bottom-side parts and the back plate, a hung board's ceiling. The
-  pot body's room replaces R27's 0.5 margin with the tolerance; it is now 0.6, not 1.1.
-- **Cited exceptions** (`circuits/h7-seed-prototype/layout/height-check-data.ts`): `throughPanel` - the buttons
-  (EC-BUTTON) and the pots, whose mounting face seats on the panel (EC-BOARD-HEIGHT: "set by short-shaft Alpha
-  RV16AF-41 pots (D = 10.7), whose mounting face seats on the top panel"); `referenceFit` - the five 1/4 in jacks,
-  judged nominally, because FIG-JACKS-OVER-LIP (on R-62) says "Layout B names the five jacks as the only parts allowed
-  to rest on the reference fit; any other part within the tolerance of the lip over the band is a violation".
+  pot body's room is 0.6 (R45 amends R27 to it).
+- **Cited exceptions:** the buttons (EC-BUTTON) under R39 itself; the pots and the five jacks under R43 (below).
 - **The LEDs:** no source in the repository puts the WP7113ID through or onto the panel. heights.ts says "The LED's
   mounting height in the panel (spacer, G-L1) is open"; open-items.md AUDIO-BOARD-MECH-LAYOUT and
   layout-carry-forward.md §1 carry "the LED spacers" as an open G-L1 item; the plan 2 geometry survey records "LED hole
@@ -2847,6 +2844,86 @@ spec and mechanical docs give, so their parts are judged for heights and volumes
   underside (1.0 net): fit. J13 and J15 fail (R39 above).
 - **Evidence:** tests/pcb/height-check.test.ts and tests/pcb/volume-check.test.ts (R42 tests).
 - **Cost if wrong:** a hung-board clash found at the bench.
+
+### CR-SEED-HEIGHT-CITED-EXCEPTIONS (ruling R43)
+
+Controller ruling (the owner may override). **Two exceptions to R39's net rooms, each on its cited source:**
+
+- **The pots are through-panel.** EC-BOARD-HEIGHT (docs/h7-platform/mechanical-and-controls.md): the board's top face is
+  "set by short-shaft Alpha RV16AF-41 pots (D = 10.7), whose mounting face seats on the top panel".
+- **The five 1/4 in jacks rest on the reference fit over the lip band**, judged nominally there. FIG-JACKS-OVER-LIP (on
+  R-62): "Layout B names the five jacks as the only parts allowed to rest on the reference fit; any other part within
+  the tolerance of the lip over the band is a violation".
+
+How it is applied:
+- `referenceFit` in layout/height-check-data.ts names the five jacks by reference (J4, J5, J6, J7, J16, from
+  `LAYOUT_B_ANCHORS`), not by footprint.
+- tools/pcb/height-check.ts applies it only where the floor under the part is the lip. Any other NMJ6, or one of these
+  five anywhere else, is judged net of the tolerance.
+
+Task 9b first recorded both exceptions under R39 as the implementer's reading. This ruling replaces that.
+
+- **Evidence:** tests/pcb/height-check.test.ts:
+  - J4 moved to (56, 30), over the back plate, fits net.
+  - J4 left out of `refs` fails over the lip.
+- **Cost if wrong:** a pot or a jack passed that does not fit, found at the first build (ENCLOSURE-FIRST-BUILD).
+
+### CR-SEED-PARITY-CAP (ruling R44)
+
+Controller ruling (the owner may override). **A parity finding type that comes back at exactly KiCad's per-type cap
+(199) is truncated.** `schematic-parity` passes only if both hold:
+- its detail states the truncation ("KiCad reported 199, its per-type cap; the rest are judged by model-parity-drc");
+- `model-parity-drc` ran and passed on the same board, which the model check does over every pad.
+
+Otherwise `schematic-parity` is `refused`. A failing parity stays failing.
+
+- **How:** `KICAD_PER_TYPE_CAP`, `cappedTypes` and `applyParityCap` in tools/pcb/run-checks.ts, applied after every
+  check has run.
+- **Evidence:** tests/pcb/parity-cap.test.ts covers both branches, a missing `model-parity-drc`, and an uncapped report.
+  On the committed h7 board, KiCad returns exactly 199 `net_conflict` items (Task 9b review).
+- **Cost if wrong:** none beyond a refusal until model-parity-drc passes.
+
+### R45: CR-SEED-UNDER-POT-ROOM (R27) amended
+
+Controller ruling (the owner may override). **The room under the pot body is 0.6, net of the 1 mm tolerance. This
+supersedes R27's first figure**, which came from a 0.5 margin. The R27 entry above now carries 0.6, and the code
+(layout/height-check-data.ts, tools/pcb/height-pairs.ts) has no other figure.
+
+- **Not amended here:** the owner-approved placement-rules.json (its pot-courtyard clause, "what ruling R27 opens: parts seated at
+  most 1.1 mm high") and floorplan-intent.json (`context.fit`) still quote the old figure. They are approved criteria files, which
+  this task may not edit. Their next amendment goes through the owner's approval path.
+- **Cost if wrong:** a part under a pot refused that fits by 0.5 or less.
+
+### CR-SEED-G322-NET (ruling R46)
+
+Controller ruling (the owner may override). **G322's z condition is held net of the tolerance**, as the same geometry
+is when no decision names it: the trimmed lead's end must clear the jack body by the 1 mm tolerance.
+
+- **How:** tools/pcb/height-pairs.ts `leadOverBody`.
+- **Evidence:** tests/pcb/height-check.test.ts. With the rear tab given as starting 2.0 off the face, the 1.4 tail
+  clears by 0.6 nominal and fails ("NOT met"). On the committed board RV7 over J5 clears by 1.525 net and stays
+  exempt.
+- **Cost if wrong:** a lead refused that clears the body by less than 1 mm.
+
+### Open finding for the owner: the hung boards inside the Seed's underside layer (Task 9b review I1)
+
+Not ruled. The owner decides which changes; the controller is asking separately. Measured from the layout data in the
+tree:
+
+- **"Seed underside"** (the layer of the Seed's header insulators and bottom-side parts, at the owner's pose) spans
+  x 30.416..81.566, y 55.334..73.334, z -10.12..-7.58.
+- **The FSW1 hung board** spans x 13.5..37.5, y 70.5..85.5, z -9.7..-8.1. It overlaps that layer by 7.08 x 2.83 in plan,
+  over its full 1.6 thickness.
+- **The FSW2 hung board** spans x 75.16..99.16, the same y and the same z. It overlaps by 6.41 x 2.83 in plan.
+- **The Seed's headers fall inside the boards:** J1's pads 18-20 (x 31.877..36.957, y 71.983) lie inside FSW1's
+  outline, and pads 1-2 (x 77.597..80.137) inside FSW2's.
+
+The volume check now judges each hung board's own body against every volume. On the committed geometry it fails by
+name ("FSW1 hung board" and "FSW2 hung board" in "Seed underside", with these figures). The height check already
+judged a main-board underside part over a hung board. Nothing in this task moves the Seed or reshapes a hung board.
+
+- **Evidence:** tests/pcb/volume-check.test.ts ("each hung board's own body is judged against every volume ...").
+  The control: the same boards given a test z clear of every volume produce no finding.
 
 ### Review M1 and M4, fixed
 

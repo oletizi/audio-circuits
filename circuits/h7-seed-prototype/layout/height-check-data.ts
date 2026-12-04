@@ -6,18 +6,20 @@
  * - `potBodies`: the RV16AF-41's can, suspended above the board. Plan: the footprint's F.Fab circle, centre (5, -16),
  *   radius 8.5 (footprints.pretty/Potentiometer_Alpha_RV16AF-41_Vertical.kicad_mod line 99), the Ø17 plan
  *   CR-SEED-LEAD-TRIM trims under (the catalogue's can is Ø16.5). It starts 1.6 above the top face (R27,
- *   CR-SEED-UNDER-POT-ROOM); the room under it is that net of the box's 1 mm tolerance (R39), 0.6, which replaces R27's
- *   0.5 margin and equals the 0.6 the underside leads under it are already trimmed to.
- * - `throughPanel` (R39: only where a cited source says so): the pots, whose mounting face seats on the top panel
+ *   CR-SEED-UNDER-POT-ROOM); the room under it is that net of the box's 1 mm tolerance, 0.6 (R39, and R45's amendment
+ *   of R27), the same 0.6 the underside leads under it are trimmed to.
+ * - `throughPanel` (controller ruling R43, each on its cited source): the pots, whose mounting face seats on the top panel
  *   (EC-BOARD-HEIGHT), and the buttons, which pass it (EC-BUTTON). The LEDs are NOT here: no source in the repository
  *   puts them through or onto the panel (the LED panel hole and the LED spacers are open, G-L1).
- * - `referenceFit` (R39): the 1/4 in jacks, the only parts FIG-JACKS-OVER-LIP lets rest on the owner's reference fit.
+ * - `referenceFit` (R43): the five 1/4 in jacks of layout B by reference, the only parts FIG-JACKS-OVER-LIP lets rest
+ *   on the owner's reference fit, and only over the lip band; any other NMJ6, or these anywhere else, is judged net.
  * - `bodyBlocks` (review M4): the NMJ6HCD2 as its two blocks, so a lead over it is judged in z.
  * - `hungBoards` (R42): each footswitch board's panel outline, its panel translation and its own z frame.
  * - `seed`: the Seed's body volume (`seedVolumes`, `./clearances.ts`) and its bottom-side parts' reach (`SEED`).
  * - `leadOverBodyExemptions`: G319 and G322 with the owner's words, applied by the footprint names they bind (R38);
  *   G322 only where its condition holds, which the check tests against `bodyBlocks`.
  */
+import { LAYOUT_B_ANCHORS } from "./anchors.ts"
 import { BOX } from "./box.ts"
 import { NMJ6_REAR_TAB } from "./clearances.ts"
 import { BUILDS, CHOSEN_BUILD, SHIM_WASHER } from "./footswitch.ts"
@@ -33,6 +35,10 @@ const JACK_FRONT_X = 16.7
 const JACK_AXIS_Y = 8.115
 const r4 = (v: number): number => Math.round(v * 1e4) / 1e4
 
+/** The five 1/4 in jacks of layout B (MC:273-274; `LAYOUT_B_ANCHORS`, ./anchors.ts): J6, J7, J16 on the left wall, J4, J5 on the right. */
+const REFERENCE_FIT_JACKS: readonly string[] = LAYOUT_B_ANCHORS.filter((a) => ["J4", "J5", "J6", "J7", "J16"].includes(a.ref)).map((a) => a.ref)
+if (REFERENCE_FIT_JACKS.length !== 5) throw new Error(`height-check-data.ts: layout B's anchors carry ${REFERENCE_FIT_JACKS.length} of the five 1/4 in jacks J4, J5, J6, J7, J16; FIG-JACKS-OVER-LIP names five`)
+
 const build = BUILDS[CHOSEN_BUILD]
 const HUNG_TOP_Z = r4(BOX.z.underside.value - build.standoff - build.shims * SHIM_WASHER.thickness)
 
@@ -43,11 +49,12 @@ export const HEIGHT_CHECK_DATA = {
   }],
   throughPanel: [
     { footprint: "Button_Switch_THT:SW_PUSH_6mm", source: `EC-BUTTON (${MC} §EC-BUTTON): the TC-6610-17-100G on the top face with no extension, through a Ø4.0 drilled panel hole` },
-    { footprint: POT, source: `EC-BOARD-HEIGHT (${MC} §EC-BOARD-HEIGHT): the board's top face sits 10.7 below the panel's inner face, set by the RV16AF-41 pots (D = 10.7), whose mounting face seats on the top panel` },
+    { footprint: POT, source: `R43; EC-BOARD-HEIGHT (${MC} §EC-BOARD-HEIGHT): the board's top face sits 10.7 below the panel's inner face, set by the RV16AF-41 pots (D = 10.7), whose mounting face seats on the top panel` },
   ],
   referenceFit: [{
     footprint: NMJ6,
-    source: `FIG-JACKS-OVER-LIP (${MC} §FIG-JACKS-OVER-LIP, on R-62): the jacks' bottom 0.03 above the lip's top, -0.97 under the tolerance rule; "Layout B names the five jacks as the only parts allowed to rest on the reference fit; any other part within the tolerance of the lip over the band is a violation"`,
+    refs: REFERENCE_FIT_JACKS,
+    source: `R43; FIG-JACKS-OVER-LIP (${MC} §FIG-JACKS-OVER-LIP, on R-62): the jacks' bottom 0.03 above the lip's top, -0.97 under the tolerance rule; "Layout B names the five jacks as the only parts allowed to rest on the reference fit; any other part within the tolerance of the lip over the band is a violation"`,
   }],
   bodyBlocks: [{
     footprint: NMJ6,

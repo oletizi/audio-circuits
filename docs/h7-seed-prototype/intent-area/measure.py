@@ -16,7 +16,7 @@ every fixed part's courtyard on that face (fixed = locked, or the owner-placed J
 volumes. Demand is each placed part's courtyard bounding box grown by s/2 a side, (w + s)(h + s), so two neighbours
 sit s apart. Two LEVERS are reported beside the base figure: "pots open" frees the top face under the pots'
 courtyards, keeping every hole (the pots' leg holes) and each position's button courtyard (its land) - the room
-ruling R27 opens, citing G319 ("parts *will* fit under them"), but ONLY to parts seated 1.1 or less, which this area
+ruling R27 opens, citing G319 ("parts *will* fit under them"), but ONLY to parts seated 0.6 or less (R45), which this area
 figure does not check (no height is applied here; see placement-rules.json faces.under_a_pot_body) - and "seed open" frees the underside under the Seed's own volumes (keeping its sockets).
 
 TWO METHODS, both reported: "grid" counts 0.5 mm grid points, keep-outs and hole pads as bounding boxes, so it reads

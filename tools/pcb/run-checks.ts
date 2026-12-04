@@ -24,6 +24,7 @@ import { belowFloor, copperGeometry, movedParts, partPoses, readFabFloor } from 
 import { runStep } from "./engine-invocations.ts"
 import { layoutChecks } from "./run-checks-layout.ts"
 import { excuseParity } from "./parity-excuse.ts"
+import type { ReportItem } from "./drc-report.ts"
 
 export type CheckStatus = "pass" | "fail" | "refused"
 
@@ -90,7 +91,7 @@ function gradeCheck(ctx: CheckContext): CheckResult {
   return { name: "grade", status, detail: `check_floorplan exit ${String(result.status)}: ${meaning} (log final-grade.log)` }
 }
 
-async function drcChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
+async function drcChecks(ctx: CheckContext): Promise<{ readonly checks: readonly CheckResult[]; readonly capped: readonly string[] }> {
   const schematic = path.join(path.dirname(ctx.final), `${ctx.config.basename}.kicad_sch`)
   let report: DrcReport
   try {
@@ -98,7 +99,7 @@ async function drcChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
   } catch (error) {
     if (!(error instanceof DrcRefusal)) throw error
     const detail = `DRC refused: ${error.message}`
-    return DRC_CHECKS.map((name): CheckResult => ({ name, status: "refused", detail }))
+    return { checks: DRC_CHECKS.map((name): CheckResult => ({ name, status: "refused", detail })), capped: [] }
   }
   // R40 (CR-SEED-PARITY-PER-FINDING): each parity finding is excused only by the model, pad by pad; a board that
   // declares no model has nothing to excuse one with, so every finding stands.
@@ -112,7 +113,7 @@ async function drcChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
   const counts = JSON.stringify(verdict.counts)
   const unrouted = drcVerdictOf(standing, { routed: false, ...(crossBoard !== undefined ? { crossBoard } : {}) })
   const excusedNote = `${judged.excused.length} parity finding(s) excused by model parity, each in parity-excused.txt`
-  return [
+  const checks: readonly CheckResult[] = [
     { name: "drc-routed", status: verdict.pass ? "pass" : "fail", detail: `${counts}${verdict.failures.length > 0 ? `; ${verdict.failures.join("; ")}` : ""}; ${excusedNote} (report ${report.reportPath})` },
     { name: "drc-unrouted", status: unrouted.pass ? "pass" : "fail", detail: `the same report under the unrouted policy: ${JSON.stringify(unrouted.counts)}${unrouted.failures.length > 0 ? `; ${unrouted.failures.join("; ")}` : ""}` },
     {
@@ -120,6 +121,7 @@ async function drcChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
       detail: `${report.counts.schematicParity} parity finding(s) against ${report.netlistComponents} schematic components: ${excusedNote}; ${judged.unexcused.length} standing${judged.unexcused.length > 0 ? `: ${judged.unexcused.slice(0, 4).map((i) => `${i.type} ${i.items?.[0]?.description ?? i.description}`).join("; ")}` : ""}`,
     },
   ]
+  return { checks, capped: cappedTypes(report.schematicParity) }
 }
 
 async function modelCheck(ctx: CheckContext): Promise<CheckResult> {
@@ -205,12 +207,44 @@ export function pourMeasurement(config: PcbBoardConfig, board: string): CheckRes
   }
 }
 
+/** KiCad 10.0.5's per-type finding cap (drc_engine.cpp ERROR_LIMIT; decisions.md's Task 6d findings measured it). */
+export const KICAD_PER_TYPE_CAP = 199
+
+export const PARITY_CAP_NOTE = `KiCad reported ${KICAD_PER_TYPE_CAP}, its per-type cap; the rest are judged by model-parity-drc`
+
+/** The parity finding types that came back at exactly the cap, so are known to be truncated. */
+export function cappedTypes(items: readonly ReportItem[]): readonly string[] {
+  const counts = new Map<string, number>()
+  for (const item of items) counts.set(item.type, (counts.get(item.type) ?? 0) + 1)
+  return [...counts].filter(([, n]) => n === KICAD_PER_TYPE_CAP).map(([type]) => type)
+}
+
+/**
+ * Controller ruling R44 (CR-SEED-PARITY-CAP): when a parity type came back at the cap, `schematic-parity` passes only if
+ * its detail states the truncation and `model-parity-drc` ran and passed on the same board, which the model check
+ * does over every pad; otherwise it is `refused`. A failing parity stays failing. With nothing capped, nothing changes.
+ */
+export function applyParityCap(checks: readonly CheckResult[], capped: readonly string[]): readonly CheckResult[] {
+  if (capped.length === 0) return checks
+  const model = checks.find((c) => c.name === "model-parity-drc")
+  return checks.map((c): CheckResult => {
+    if (c.name !== "schematic-parity") return c
+    const note = `${PARITY_CAP_NOTE} (${capped.join(", ")})`
+    if (c.status !== "pass") return { ...c, detail: `${c.detail}; ${note}` }
+    if (model?.status === "pass") return { ...c, detail: `${c.detail}; ${note}` }
+    return { ...c, status: "refused", detail: `${c.detail}; ${note}, and model-parity-drc ${model === undefined ? "did not run" : `is ${model.status}`}, so the findings past the cap are judged by nothing (R44)` }
+  })
+}
+
 /** Every check on the final board, the existing ones run and Task 9's listed. */
 export async function runChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
   const out: CheckResult[] = []
+  let capped: readonly string[] = []
   out.push(await guarded("grade", () => gradeCheck(ctx)))
   try {
-    out.push(...(await drcChecks(ctx)))
+    const drc = await drcChecks(ctx)
+    out.push(...drc.checks)
+    capped = drc.capped
   } catch (error) {
     out.push(...DRC_CHECKS.map((name): CheckResult => ({ name, status: "refused", detail: message(error) })))
   }
@@ -223,7 +257,7 @@ export async function runChecks(ctx: CheckContext): Promise<readonly CheckResult
   out.push(await guarded("engine-connected", () => engineConnected(ctx)))
   out.push(await guarded("routed-survey", () => routedSurvey(ctx)))
   out.push(...(await layoutChecks(ctx)))
-  return out
+  return applyParityCap(out, capped)
 }
 
 /** Every check `refused` with the reason the run stopped before the final board existed. */
