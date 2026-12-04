@@ -5,8 +5,8 @@
  *     bun docs/h7-seed-prototype/intent-area/measure.ts
  *
  * The inputs come from the layout model and the intent, never typed in: the main outline (MAIN_OUTLINE), the keep-out
- * rectangles (each board keep-out's plan bounds on both faces; the Seed's own volumes at the owner's pose and every
- * possible USB plug turn's volumes on the underside), and the placed parts (every block of floorplan-intent.json but
+ * rectangles (each board keep-out's plan bounds on both faces; the Seed's own volumes at the owner's pose on the
+ * underside - and no USB plug volume, by the owner's G325), and the placed parts (every block of floorplan-intent.json but
  * seed and enclosure_anchors). The measuring is pcbnew's (./measure.py, which states the method), run with KiCad's
  * bundled Python; this refuses if that interpreter is missing rather than reporting nothing.
  */
@@ -16,7 +16,7 @@ import path from "node:path"
 import { spawnSync } from "node:child_process"
 import { BOARD_KEEPOUTS } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { MAIN_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
-import { OWNER_SEED_VOLUMES, OWNER_USB_PLUG_OPTIONS } from "../../../circuits/h7-seed-prototype/layout/owner-placement.ts"
+import { OWNER_SEED_VOLUMES } from "../../../circuits/h7-seed-prototype/layout/owner-placement.ts"
 
 const ROOT = path.resolve(import.meta.dir, "../../..")
 const DIR = path.join(ROOT, "drafted/h7-seed-prototype/h7-seed-prototype")
@@ -32,9 +32,7 @@ const bounds = (pts: readonly { x: number; y: number }[]): [number, number, numb
 ]
 const rects: (number | string)[][] = [
   ...BOARD_KEEPOUTS.map((k) => [...bounds(k.polygon), "FB"]),
-  ...OWNER_SEED_VOLUMES.map((v) => [...bounds(v.polygon), "B"]),
-  ...Object.values(OWNER_USB_PLUG_OPTIONS).flatMap((vs) => vs ?? []).map((v) => [...bounds(v.polygon), "B"]),
-]
+  ...OWNER_SEED_VOLUMES.map((v) => [...bounds(v.polygon), "B"]),]
 
 interface Block { readonly name: string; readonly refs: readonly string[] }
 const parsed: unknown = JSON.parse(fs.readFileSync(INTENT, "utf8"))

@@ -4,7 +4,7 @@
   "board": "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb",
   "units": "mm",
   "status": "DRAFT. Not reviewed, not approved. Drafted by plan 2 Task 7 step 1. It covers the whole panel: the main board (whose zones are in floorplan-intent.json) and the two hung footswitch boards (rules and the fab floor only, R22). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256.",
-  "derived_from": "The circuit model (circuits/h7-seed-prototype/board.ts, designators.ts), the layout data (circuits/h7-seed-prototype/layout/: anchors.ts, owner-placement.ts, heights.ts, clearances.ts, usb-plug.ts, panel.ts), docs/known-gaps.md for the owner's words, docs/h7-seed-prototype/decisions.md for the rulings, and docs/standards/pcbway-fab-rules.md for fabrication. NOT the board's current part positions: the 270 unplaced parts sit in a parking block off the board, which carries no intent.",
+  "derived_from": "The circuit model (circuits/h7-seed-prototype/board.ts, designators.ts), the layout data (circuits/h7-seed-prototype/layout/: anchors.ts, owner-placement.ts, heights.ts, clearances.ts, panel.ts), docs/known-gaps.md for the owner's words, docs/h7-seed-prototype/decisions.md for the rulings, and docs/standards/pcbway-fab-rules.md for fabrication. NOT the board's current part positions: the 270 unplaced parts sit in a parking block off the board, which carries no intent.",
   "reading_the_enforced_by_field": "Each rule names the mechanism that can make it fail. `not yet` means nothing checks it today and it must not be read as checked; plan 2 Task 9 is where the checks a routed board must pass are written.",
 
   "separation": {
@@ -78,9 +78,8 @@
   },
 
   "seed_keep_clear": {
-    "what": "No underside part in the Daisy Seed's plan or in the head space of its right-angle USB-C plug, in every cable turn the board allows.",
-    "why": "Controller ruling R23: the Seed's own volumes at the owner's pose (OWNER_SEED_VOLUMES) and the plug's head region for all three possible turns (OWNER_USB_PLUG_OPTIONS, CR-SEED-USB-RIGHT-ANGLE), since which turn is fitted is still the owner's. There is no module volume: ruling 4 was withdrawn when the owner took the Seed's placement (G317).",
-    "not_reserved": "The cable runs of the -y and +y turns beyond the head (to y 24.53 and to y 104.13). An underside part there removes that turn. Put to the owner.",
+    "what": "No underside part in the Daisy Seed's plan: its own volumes at the owner's pose, and nothing else.",
+    "why": "Controller ruling R23 as amended by the owner's decision G325: the Seed's own volumes at the owner's pose (OWNER_SEED_VOLUMES) only. There is no module volume (ruling 4 was withdrawn when the owner took the Seed's placement, G317), and there is NO USB-C plug space in any cable turn: the owner, G325, \"you should stop worrying about the usb plug.\" No zone, rule, policy entry or severity here concerns the plug; its fit is the owner's at the bench.",
     "top_face": "A top-face through-hole part over the Seed is allowed: its leads, trimmed to 1.4 past the underside (CR-SEED-LEAD-TRIM), end at z -3.0, and the Seed's highest underside volume starts at z -7.58. The engine's keepout rule would forbid it (it treats a through-hole part as on both faces), which is why this is an exclusive zone on the underside and not a keep-out.",
     "enforced_by": "floorplan-intent.json block seed (exclusive, side B), graded by zone_exclusive at error severity; tests/circuits/h7-seed-prototype-intent.test.ts holds its rectangle to the layout model."
   },

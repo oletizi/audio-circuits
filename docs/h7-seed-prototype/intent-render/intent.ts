@@ -10,7 +10,7 @@
  * Sources, nothing positional typed in: the zones, keep-outs and locks from resolving the committed
  * floorplan-intent.json against the committed board (tools/pcb/resolved-intent.ts, tools/pcb/panel-intent.ts, into a
  * temporary file); the outlines from layout/panel.ts and layout/outline.ts; the courtyards from the board with pcbnew
- * (./courtyards.py); the Seed's volumes and the USB plug's turns from layout/owner-placement.ts; the footswitch collars
+ * (./courtyards.py); the Seed's own volumes from layout/owner-placement.ts (no USB plug volume: the owner's G325); the footswitch collars
  * from layout/clearances.ts. A missing figure throws, naming it.
  */
 import { spawnSync } from "node:child_process"
@@ -19,7 +19,7 @@ import os from "node:os"
 import path from "node:path"
 import { BOX } from "../../../circuits/h7-seed-prototype/layout/box.ts"
 import { FIXED_VOLUMES } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
-import { OWNER_SEED_VOLUMES, OWNER_USB_PLUG_OPTIONS } from "../../../circuits/h7-seed-prototype/layout/owner-placement.ts"
+import { OWNER_SEED_VOLUMES } from "../../../circuits/h7-seed-prototype/layout/owner-placement.ts"
 import { PANEL_OUTLINE, PANEL_SLOTS } from "../../../circuits/h7-seed-prototype/layout/panel.ts"
 import { defaultKicadPython } from "../../../lib/kicad/install.ts"
 import { loadPanelSelection } from "../../../tools/pcb/panel-intent.ts"
@@ -137,9 +137,6 @@ for (const v of views) {
     for (const vol of FIXED_VOLUMES) pg.poly(P(vol.polygon), { stroke: "#d98200", width: 1.4, dash: "5 3" })
   } else {
     for (const vol of OWNER_SEED_VOLUMES) pg.poly(P(vol.polygon), { stroke: "#0b6e75", width: 1.5, dash: "5 3" })
-    for (const [turn, vols] of Object.entries(OWNER_USB_PLUG_OPTIONS)) {
-      for (const vol of vols ?? []) pg.poly(P(vol.polygon), { stroke: "#b8442a", width: 1.3, dash: turn === "-z" ? "2 2" : "8 4" })
-    }
   }
   // courtyards of the fixed parts on this face
   for (const ref of fixedRefs) {
@@ -177,7 +174,6 @@ const legend: readonly { readonly s: Style; readonly text: string; readonly dash
   { s: OWNER, text: "J1, J2: the Seed's sockets as the owner placed them (not locked)" },
   { s: { stroke: "#a31515", width: 1.6, fill: "url(#hatch)" }, text: "keep-out derived from the board geometry: footswitch-axis hole, standoff hole with its washer (both faces)" },
   { s: { stroke: "#0b6e75", width: 1.5, dash: "5 3" }, text: "underside: the Seed's volumes at the owner's pose (body, underside, debug cable connector)" },
-  { s: { stroke: "#b8442a", width: 1.3, dash: "8 4" }, text: "underside: the USB-C right-angle plug, cable turned -y or +y (head and cable run); short dashes: turned -z (head, strain relief)" },
   { s: { stroke: "#d98200", width: 1.4, dash: "5 3" }, text: "top face: footswitch collar, parts under it no taller than 2.61" },
 ]
 legend.forEach((e, i) => {

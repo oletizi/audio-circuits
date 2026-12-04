@@ -13,7 +13,7 @@
       "refs": ["J1", "J2"],
       "side": "B",
       "exclusive": true,
-      "note": "The Daisy Seed's sockets, where the owner placed them (G317, G319; CR-SEED-OWNER-PLACED). EXCLUSIVE ON THE UNDERSIDE so no other underside part may sit in the Seed's plan or the USB plug's head space (controller ruling R23). Zone: context.outline_derivation.zones.seed."
+      "note": "The Daisy Seed's sockets, where the owner placed them (G317, G319; CR-SEED-OWNER-PLACED). EXCLUSIVE ON THE UNDERSIDE so no other underside part may sit in the Seed's plan (controller ruling R23 as amended by the owner's G325: no USB plug space). Zone: context.outline_derivation.zones.seed."
     },
     {
       "name": "underside_tall",
@@ -98,7 +98,7 @@
     "every_rule_and_severity": {
       "zone_containment, error": "A part outside its zone breaks the requirement the zone states (inputs right, outputs left, power by the DC jack, the codec group together, tall parts in the centre room); none is a preference.",
       "zone_side, error": "A part on the wrong face is either a tall part under the panel (it does not fit) or a part that broke its block's face assignment; both are physical.",
-      "zone_exclusive, error": "The Seed's underside plan and the USB plug's head space hold the Seed and the plug; an underside part there collides with them (R23).",
+      "zone_exclusive, error": "The Seed's underside plan holds the Seed; an underside part there collides with it (R23).",
       "keepout, error": "The derived keep-outs are the footswitch-axis holes and the standoff holes with their washers (CR-SEED-STANDOFF-HOLES); a part there is in a hole or under a washer.",
       "decap_distance, error": "A decoupling cap beyond its reach does not decouple; the limit is derived in placement-rules.json proximity.decoupling.",
       "must_lock, error": "An anchor or a hole that is not locked can be moved by the placer; anchors never move (plan 2 global constraint).",
@@ -109,7 +109,7 @@
     "outline_derivation": {
       "what": "Each zone as fractions of the main board outline's bounding box [x0, y0, x1, y1] (0 at the minimum, 1 at the maximum), resolved by tools/pcb/resolved-intent.ts against the panel board named in envelope.panel_board. A zone on one face may overlap a zone on the other; two zones on one face may not (the engine's intent_zone_overlap).",
       "zones": {
-        "seed": [0.2604, 0.6387, 0.8278, 0.8606],
+        "seed": [0.2604, 0.6387, 0.742, 0.8606],
         "underside_tall": [0.2, 0.04, 0.42, 0.63],
         "codec_path": [0.42, 0.04, 0.82, 0.63],
         "audio_in": [0.67, 0.0, 1.0, 0.65],
@@ -117,7 +117,7 @@
         "power": [0.67, 0.65, 1.0, 1.0]
       },
       "why_each_zone": {
-        "seed": "DERIVED, NOT CHOSEN: the plan bounds of the Seed's own volumes at the owner's pose (OWNER_SEED_VOLUMES: the Seed body, its underside, the debug cable connector), the head space of the Seed's right-angle USB-C plug in every possible cable turn (OWNER_USB_PLUG_OPTIONS -z, -y, +y: x to 92.27, y within the heads' 57.91..70.76), and the sockets' own courtyards, each fraction rounded outward to 1e-4. It resolves to x 30.06..92.28, y 54.93..73.80. R21 and R23: the Seed's volumes plus the plug's head region at least, and no module volume (ruling 4 withdrawn). THE CABLE RUNS ARE NOT RESERVED: the -y turn's envelope runs on to y 24.53 and the +y turn's to y 104.13 (CR-SEED-USB-RIGHT-ANGLE, stand-in figures); an underside part placed under either run removes that turn. Which turn is fitted is the owner's (CR-SEED-USB-RIGHT-ANGLE), so this is put to them. tests/circuits/h7-seed-prototype-intent.test.ts re-derives the rectangle from the layout model and fails if the fractions stop containing it, or exceed it by more than 0.5.",
+        "seed": "DERIVED, NOT CHOSEN: the plan bounds of the Seed's own volumes at the owner's pose (OWNER_SEED_VOLUMES: the Seed body, its underside, the debug cable connector) and the sockets' own courtyards, each fraction rounded outward to 1e-4. It resolves to x 30.06..82.87, y 54.93..73.80. R23 as amended: the Seed's own volumes ONLY - no module volume (ruling 4 withdrawn) and NO USB-C plug space in any cable turn, by the owner's decision G325 (\"you should stop worrying about the usb plug.\"): the plug's fit is the owner's at the bench, and no intent, rule, policy or check here reserves or reports it. tests/circuits/h7-seed-prototype-intent.test.ts re-derives the rectangle from the layout model and fails if the fractions stop containing it, or exceed it by more than 0.5.",
         "underside_tall": "x 23.43..47.56, y 4.00..54.19 on the underside: the centre room (18.7, MC:152) behind the left jacks' rear tabs (courtyards to x 24.08) and at least 4 from the rear wall (the lip band, MC:153), up to the Seed zone. The width left of codec_path is sized to the ten tall parts' courtyards: their (w+2)(h+2) sum is about 1,145 mm2 against this zone's 1,211 mm2 (measured, docs/h7-seed-prototype/intent-area/measure.py), so it is the smallest region that holds them, not a figure of feel.",
         "codec_path": "x 47.56..91.42, y 4.00..54.19 on the underside: the rest of the free underside between the tall zone and the right wall jacks' bodies (courtyards from x 88.59), up to the Seed zone. The codec path's SAI lines run to the Seed sockets just in front of it.",
         "audio_in": "x 74.97..111.16, y 0.60..55.89 on the top face: the right third of the board, the input jacks' side (J4, J5 at y 20.4, 40.2). It ends at the DC jack's band so power can take the front-right.",
@@ -132,6 +132,6 @@
     "legality_budget_reasoning": "oob_count and oob_amount 0: no part leaves the board. overlap_area is DELIBERATELY NOT BUDGETED, and that is a gap, not a pass: the anchors overlap one another by the owner's rulings (each control position's pot and button, R18; the wall jack pairs, R19; J2 under the front pots, G319; RV7's leg over J5, G322), so any overlap budget the anchors can meet is one a placed part could also hide in, and the engine's legality measure does not read overlap_waivers when grading (measured: only place_reconstruct.py and check_assembly.py call waiver_pairs). Part-to-part overlap and the 2 mm finger spacing are held by the placer's --clearance and by KiCad DRC (placement-rules.json separation.part_to_part).",
     "decap_rule": "decaps.max_distance_mm 10.0 is measured by the engine from each cap's centroid to the pad bounding box of the nearest IC it shares a non-ground net with (groups.decap_tethers). search_radius_mm 150.0 is not a second limit: the tether drops caps beyond the radius, so it is larger than the main board's diagonal (about 139) and no cap goes quiet by being far away.",
     "rules_this_intent_runs": "Resolved, seven rules run: zone_containment, zone_side, zone_exclusive, keepout, decap_distance, must_lock, legality. Two report as skipped: envelope and edge_connector (above). placement-policy.json's predicate requires all seven.",
-    "it_does_not_fit": "FINDING FOR THE OWNER, measured before any placement (docs/h7-seed-prototype/intent-area/measure.py re-runs it): the 268 main-board parts this intent places need about 15,200 mm2 of courtyard at the 2 mm spacing ((w+2)(h+2) summed), and the main board has about 7,170 mm2 free of the anchors' courtyards (plus 1 mm), the hole keep-outs, the Seed's volumes and the USB plug's turns - about 3,660 on the top face and 3,510 on the underside. Even with no spacing at all, the courtyards alone (about 8,000 mm2) exceed it. These figures are transcriptions; the script is the authority. No zoning of these parts can make that fit; what would is the owner's (fewer parts on this board, smaller footprints such as standing resistors, a spacing other than 2 mm, or the room the not-fitted codec path takes). This file does not choose among them."
+    "it_does_not_fit": "FINDING FOR THE OWNER, measured before any placement (docs/h7-seed-prototype/intent-area/measure.py re-runs it): the 268 main-board parts this intent places need about 15,200 mm2 of courtyard at the 2 mm spacing ((w+2)(h+2) summed), and the main board has about 7,520 mm2 free of the anchors' courtyards (plus 1 mm), the hole keep-outs and the Seed's volumes - about 3,660 on the top face and 3,860 on the underside. Even with no spacing at all, the courtyards alone (about 8,000 mm2) exceed it. These figures are transcriptions; the script is the authority. No zoning of these parts can make that fit; what would is the owner's (fewer parts on this board, smaller footprints such as standing resistors, a spacing other than 2 mm, or the room the not-fitted codec path takes). This file does not choose among them."
   }
 }

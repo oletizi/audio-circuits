@@ -7,8 +7,8 @@
  *  - the blocks: each page of the model (board.ts PAGE_GROUPS), less the anchored and owner-placed parts
  *    (enclosure_anchors, seed), the parts too tall for the top face (underside_tall), the six codec pages folded
  *    into codec_path, and the hung-board parts left out;
- *  - the seed zone: the Seed's own volumes at the owner's pose and the USB plug's heads, which it must contain
- *    (R23) and exceed by no more than the engine's 0.5 zone tolerance;
+ *  - the seed zone: the Seed's own volumes at the owner's pose, which it must contain (R23, as amended by G325: no
+ *    USB plug space) and exceed by no more than the engine's 0.5 zone tolerance;
  *  - no two zones on one face overlap, which the engine would report as an intent that cannot be satisfied.
  */
 import { test, expect } from "bun:test"
@@ -19,9 +19,8 @@ import { BOARD_GEOMETRY_SOURCE } from "../../circuits/h7-seed-prototype/layout/b
 import { BOX } from "../../circuits/h7-seed-prototype/layout/box.ts"
 import { PART_HEIGHTS } from "../../circuits/h7-seed-prototype/layout/heights.ts"
 import { MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
-import { OWNER_SEED_VOLUMES, OWNER_USB_PLUG_OPTIONS } from "../../circuits/h7-seed-prototype/layout/owner-placement.ts"
+import { OWNER_SEED_VOLUMES } from "../../circuits/h7-seed-prototype/layout/owner-placement.ts"
 import { HUNG_BOARD_ANCHORS } from "../../circuits/h7-seed-prototype/layout/footswitch.ts"
-import { RIGHT_ANGLE_PLUG } from "../../circuits/h7-seed-prototype/layout/usb-plug.ts"
 import { parseSexpr } from "../../lib/kicad/sexpr.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-prototype/h7-seed-prototype")
@@ -114,21 +113,13 @@ const resolve = (f: readonly number[]): readonly [number, number, number, number
   X0 + (f[0] ?? NaN) * (X1 - X0), Y0 + (f[1] ?? NaN) * (Y1 - Y0), X0 + (f[2] ?? NaN) * (X1 - X0), Y0 + (f[3] ?? NaN) * (Y1 - Y0),
 ]
 
-test("the seed zone holds the Seed's volumes and the USB plug's heads, and exceeds them by less than the zone tolerance", () => {
+test("the seed zone holds the Seed's own volumes, and exceeds them by less than the zone tolerance (no USB plug space, G325)", () => {
   const seedPts = OWNER_SEED_VOLUMES.flatMap((v) => v.polygon)
-  const plug = Object.values(OWNER_USB_PLUG_OPTIONS).flatMap((vs) => vs ?? [])
-  expect(plug.length).toBeGreaterThan(0)
-  const minus = plug.find((v) => v.name.includes("-z: head"))
-  if (minus === undefined) throw new Error("no -z head volume in OWNER_USB_PLUG_OPTIONS")
-  const minusY = minus.polygon.map((p) => p.y)
-  const axisY = (Math.min(...minusY) + Math.max(...minusY)) / 2
-  const back = RIGHT_ANGLE_PLUG.leftRight.backFromAxis
-  const headsY = [...minusY, axisY - back, axisY + back]
   const want = [
     Math.min(...seedPts.map((p) => p.x)),
-    Math.min(...seedPts.map((p) => p.y), ...headsY),
-    Math.max(...seedPts.map((p) => p.x), ...plug.flatMap((v) => v.polygon.map((p) => p.x))),
-    Math.max(...seedPts.map((p) => p.y), ...headsY),
+    Math.min(...seedPts.map((p) => p.y)),
+    Math.max(...seedPts.map((p) => p.x)),
+    Math.max(...seedPts.map((p) => p.y)),
   ]
   const zone = readIntent().zones["seed"]
   if (zone === undefined) throw new Error("no seed zone")

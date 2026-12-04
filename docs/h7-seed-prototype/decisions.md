@@ -2484,15 +2484,16 @@ only; their parts are anchored (SW7, SW8) - except J13 and J15, which are not (f
 
 ### CR-SEED-INTENT-SEED-KEEP-CLEAR (ruling R23)
 
-Controller ruling (the owner may override). **"The Seed and module outline kept clear on the underside" reads as the
-Seed's own volumes at the owner's pose (`OWNER_SEED_VOLUMES`) plus the head space of its right-angle USB-C plug for
-all three possible cable turns (`OWNER_USB_PLUG_OPTIONS`), kept clear of underside parts.** There is no module volume:
-ruling 4 was withdrawn when the owner took the Seed's placement (G317). The intent holds it as the `seed` block's
-exclusive zone on the underside, not as a keep-out, because the engine's keep-out treats a through-hole part as on
-both faces and would forbid top-face parts whose trimmed leads end 4.6 above the Seed's highest volume.
+Controller ruling (the owner may override), as amended by the owner's decision G325 (docs/known-gaps.md: *"you
+should stop worrying about the usb plug."*). **"The Seed and module outline kept clear on the underside" reads as the
+Seed's own volumes at the owner's pose (`OWNER_SEED_VOLUMES`) ONLY, kept clear of underside parts.** There is no module
+volume: ruling 4 was withdrawn when the owner took the Seed's placement (G317). **There is no USB-C plug space in any
+cable turn**: no zone, rule, policy entry or severity concerns the plug (G325); its fit is the owner's at the bench.
+The ruling as first written also reserved the plug's head space for all three turns; G325 removed that before the
+files were reviewed. The intent holds the keep-clear as the `seed` block's exclusive zone on the underside, not as a
+keep-out, because the engine's keep-out treats a through-hole part as on both faces and would forbid top-face parts
+whose trimmed leads end 4.6 above the Seed's highest volume.
 
-- **Not reserved:** the -y and +y turns' cable runs beyond the head; an underside part there removes that turn. Put to
-  the owner with the render.
 - **Cost if wrong:** a module of a different size would not fit; the owner's module socket placement was explicitly
   left to them (G317).
 
