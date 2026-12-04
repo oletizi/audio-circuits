@@ -4898,3 +4898,26 @@ the DC jack J3 at the owner's Seed pose, and that a head ending within 15.5 of
 the socket mouth would clear J3. What it binds: the plug's extent along its
 insertion axis is 16 from its tip; the part of that inside the receptacle comes
 off before measuring from the mouth.
+
+### G324 - OWNER DECISION, 2026-12-03: the Seed stays where the owner put it; RV5, RV6, RV9 and RV10 turn a quarter turn counter-clockwise
+
+**Their words, verbatim:**
+
+> *"What if you rotate rv5 , rv6, rv9, and rv10 ccw 90 degrees?"*
+
+and, after the result was reported (no pot-to-pot courtyard overlap and no leg
+strip meeting another pot's strips or can, on a scratch copy of the board):
+
+> *"I think the daisy position will work. I'd prefer not to move it, since it's
+> roughly centered. Can you update the canonical layout and the kicad file with
+> the changes we've discussed"*
+
+Also measured by the owner and committed as
+`docs/h7-seed-prototype/usb-plug-at-seed/owner-plug-caliper.jpg`: their
+right-angle USB-C plug is 15.40 mm from its tip to the back of its hood. What it
+binds: J1/J2 keep the owner-placed pose read back in Task 6b; RV5, RV6, RV9 and
+RV10 are each turned 90 degrees counter-clockwise seen from above (KiCad +90)
+about their own shaft, so RV5's and RV6's legs lie 16 to the right of their
+shafts and RV9's and RV10's 16 to the left; RV7 and RV8 keep layout B's poses.
+This departs from `docs/h7-platform/mechanical-and-controls.md` §4.1's pin-row
+directions, by the owner's directive.
