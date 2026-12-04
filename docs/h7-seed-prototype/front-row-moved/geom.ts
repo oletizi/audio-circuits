@@ -3,7 +3,8 @@
  *
  * Two polygons that do not meet are nearest at a vertex of one against an edge of the other, so the gap is the least
  * vertex-to-edge distance both ways, exact for the outlines pcbnew gives. Outlines that meet return a negative figure:
- * the deepest a vertex of either goes inside the other, measured to the other's boundary (a depth, not an area).
+ * the deepest a vertex of either goes inside the other, measured to the other's boundary (a depth, not an area). That
+ * depth is a lower bound: where the deepest point lies on an edge rather than a vertex it reads less than the truth.
  */
 import type { Point, Rect } from "../../../circuits/h7-seed-prototype/layout/pose.ts"
 
@@ -80,3 +81,6 @@ export function copperGap(a: Copper, b: Copper): number {
 
 /** Distance from a point to a rectangle (0 inside). */
 export const pointRect = (p: Point, r: Rect): number => Math.hypot(Math.max(r.xMin - p.x, 0, p.x - r.xMax), Math.max(r.yMin - p.y, 0, p.y - r.yMax))
+
+/** Distance from a point to a polygon's region: 0 inside, else to its nearest edge. Exact for any outline. */
+export const pointToPoly = (p: Point, poly: readonly Point[]): number => (insidePoly(p, poly) ? 0 : edgeDist(p, poly))

@@ -23,7 +23,7 @@ import type { Point, Rect } from "../../../circuits/h7-seed-prototype/layout/pos
 import { RULE_MINIMUMS } from "../../../tools/pcb/fab-standard.ts"
 import { JACKS, bodyOf, need } from "../pot-legs-at-seed/parts-data.ts"
 import { CLEARANCE, SOCKET_BODY, TOL } from "../seed-vs-hung-boards/measure.ts"
-import { copperGap, copperOf, rectGap, type Copper } from "./geom.ts"
+import { copperGap, copperOf, pointToPoly, rectGap, type Copper } from "./geom.ts"
 import { D_KNOB_MAX, FRONT, KNOB_GAP_MIN, KNOB_NUT_MIN, MAIN_PADS, MOVED_REFS, POT_BODY_R, REAR, S_TOL, STEP, axisOf, knobFigures, type Pad } from "./measure.ts"
 import { STRIP_Z, potShape, turnVec, type PotShape, type Quarter } from "./pot-shapes.ts"
 import { TOP_BODIES, movesWithFront } from "./top-bodies.ts"
@@ -134,7 +134,8 @@ export function evaluate(turns: Turns, s: number = S_TOL): Result {
     if (ia === ib) return
     A.legs.forEach((leg, i) => {
       const pin = need(A.pins[i], "pin")
-      const face = copperGap(leg, B.can)
+      // exact: the leg's nearest point to the can's centre, less the radius (negative = that deep inside)
+      const face = pointToPoly(B.shaft, leg.poly) - POT_BODY_R
       legCan.push({ leg: `${A.ref} leg ${i + 1}`, can: B.ref, centre: Math.hypot(pin.x - B.shaft.x, pin.y - B.shaft.y) - POT_BODY_R, face, tol: face - TOL })
     })
     if (ia > ib) return
