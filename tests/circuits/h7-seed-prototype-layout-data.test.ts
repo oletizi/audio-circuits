@@ -201,14 +201,55 @@ describe("plan-check rules hold (MC:283-290)", () => {
       expect({ relay, nearest: nearest <= 10 }).toEqual({ relay, nearest: true })
     }
   })
-  test("LED to its footswitch within 20; pot leg row 16 off the shaft, into the gap between the rows", () => {
+  test("LED to its footswitch within 20", () => {
     expect(Math.hypot(centreOf("D8").x - anchor("FSW1_AXIS").x, centreOf("D8").y - anchor("FSW1_AXIS").y)).toBeLessThanOrEqual(20)
     expect(Math.hypot(centreOf("D9").x - anchor("FSW2_AXIS").x, centreOf("D9").y - anchor("FSW2_AXIS").y)).toBeLessThanOrEqual(20)
-    for (const [ref, dy] of [["RV5", 16], ["RV6", 16], ["RV7", 16], ["RV8", -16], ["RV9", -16], ["RV10", -16]] as const) {
+  })
+})
+
+/**
+ * THE POTS' TURN. The shafts are MC's (checked above); which way each pot's pin row points from its shaft is NOT MC's
+ * for four of them. MC §4.1 puts the rear row's pins 16 forward of the shaft (rotation 0) and the front row's 16
+ * rearward (rotation 180). docs/known-gaps.md G324, the owner's decision: RV5, RV6, RV9 and RV10 are each turned 90
+ * degrees counter-clockwise seen from above (KiCad +90) about their own shaft, "so RV5's and RV6's legs lie 16 to the
+ * right of their shafts and RV9's and RV10's 16 to the left; RV7 and RV8 keep layout B's poses". Transcribed here, not
+ * read from the anchor file, so a turn that differs from G324 cannot pass by agreeing with itself.
+ */
+const LAYOUT_B_POT_ROTATION: Readonly<Record<string, 0 | 180>> = { RV5: 0, RV6: 0, RV7: 0, RV8: 180, RV9: 180, RV10: 180 }
+const G324_TURNED: readonly string[] = ["RV5", "RV6", "RV9", "RV10"]
+/** Each pot's pin row from its shaft after G324: every pad 16 off the shaft along this direction. */
+const PIN_ROW_DIRECTION: Readonly<Record<string, Point>> = {
+  RV5: { x: 1, y: 0 }, RV6: { x: 1, y: 0 }, RV7: { x: 0, y: 1 }, RV8: { x: 0, y: -1 }, RV9: { x: -1, y: 0 }, RV10: { x: -1, y: 0 },
+}
+
+describe("the pots' pin rows (MC §4.1, turned by G324)", () => {
+  test("RV5, RV6, RV9 and RV10 are layout B's rotation plus a quarter turn counter-clockwise; RV7 and RV8 are layout B's", () => {
+    for (const [ref, base] of Object.entries(LAYOUT_B_POT_ROTATION)) {
+      const want = G324_TURNED.includes(ref) ? (base + 90) % 360 : base
+      expect({ ref, rotation: anchor(ref).rotation }).toEqual({ ref, rotation: want })
+    }
+  })
+  test("every pin lies 16 off its shaft in G324's direction, the three pins across it at 0 and 5 either side", () => {
+    for (const [ref, dir] of Object.entries(PIN_ROW_DIRECTION)) {
       const shaft = centreOf(ref)
-      for (const pad of geometryOf(ref).pads) {
-        expect({ ref, pad: pad.number, dy: near(placeLocal(anchor(ref), pad).y - shaft.y, dy) }).toEqual({ ref, pad: pad.number, dy: true })
-      }
+      const pads = geometryOf(ref).pads
+      expect(pads.length).toBe(3)
+      const across = pads.map((pad) => {
+        const p = placeLocal(anchor(ref), pad)
+        const along = (p.x - shaft.x) * dir.x + (p.y - shaft.y) * dir.y
+        expect({ ref, pad: pad.number, along: near(along, 16) }).toEqual({ ref, pad: pad.number, along: true })
+        return Math.round(((p.x - shaft.x) * dir.y - (p.y - shaft.y) * dir.x) * 100) / 100
+      })
+      expect({ ref, across: [...across].sort((a, b) => a - b) }).toEqual({ ref, across: [-5, 0, 5] })
+    }
+  })
+  test("pad 2, the wiper, at the figures G324's turn gives: RV5 (44.5, 22), RV6 (72.33, 22), RV9 (40.33, 49), RV10 (68.16, 49)", () => {
+    const want: Readonly<Record<string, Point>> = { RV5: { x: 44.5, y: 22 }, RV6: { x: 72.33, y: 22 }, RV9: { x: 40.33, y: 49 }, RV10: { x: 68.16, y: 49 } }
+    for (const [ref, w] of Object.entries(want)) {
+      const pad = geometryOf(ref).pads.find((p) => p.number === "2")
+      if (pad === undefined) throw new Error(`${ref} has no pad 2`)
+      const p = placeLocal(anchor(ref), pad)
+      expect({ ref, x: near(p.x, w.x), y: near(p.y, w.y), at: p }).toEqual({ ref, x: true, y: true, at: p })
     }
   })
 })

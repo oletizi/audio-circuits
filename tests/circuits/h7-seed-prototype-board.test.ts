@@ -155,14 +155,15 @@ describe("KiCad's DRC with schematic parity", () => {
     expect(verdictOf(r, { routed: false }).pass).toBe(false)
   }, 120000)
 
-  test("DRC: no malformed outline, nothing in a keep-out; the only courtyard overlaps left are the three pot/pot terminal collisions", () => {
+  test("DRC: no malformed outline, nothing in a keep-out, no courtyard overlap", () => {
     const r = report()
     expect(r.violations.filter((v) => v.type === "invalid_outline" || v.type === "items_not_allowed")).toEqual([])
     // The six pot/button alternatives (R18) and the three wall-jack pairs (R19) are allowed by the board's .kicad_dru,
-    // pair by pair; the pot/pot overlaps are a terminal collision in layout B, open with the owner, and stay failing.
+    // pair by pair. The three pot/pot terminal collisions of layout B (RV5/RV8, RV6/RV9, RV7/RV10) went with the
+    // owner's quarter turn of RV5, RV6, RV9 and RV10 (docs/known-gaps.md G324).
     const pairs = r.violations.filter((v) => v.type === "courtyards_overlap")
       .map((v) => (v.items ?? []).map((i) => i.description.replace(/^Footprint /, "")).sort().join("/")).sort()
-    expect(pairs).toEqual(["RV10/RV7", "RV5/RV8", "RV6/RV9"])
+    expect(pairs).toEqual([])
   }, 120000)
 
   test("the soldered lead's nets show as unconnected between boards, and the allowance names them", async () => {
@@ -171,6 +172,14 @@ describe("KiCad's DRC with schematic parity", () => {
     const verdict = verdictOf(report(), { routed: false, crossBoard: geometry.crossBoard })
     // Unrouted: GND's ratsnest reaches each hung board's switch from the main board. J13 and J15 are still parked, so
     // the switched lines' gaps run to the parked block, which is on no board and is NOT expected.
-    expect(verdict.expectedCrossBoard.map((g) => g.slice(0, g.indexOf(" ("))).sort()).toEqual(["/GND: fsw1 to main", "/GND: fsw2 to main"])
+    // A gap is between two boards, unordered: KiCad lists an unconnected item's two pads in whichever order its
+    // ratsnest gives, and moving unrelated GND pads (G324's pot turn) flipped J1/SW7's to "main to fsw1". So each gap's
+    // two boards are compared sorted.
+    const unordered = (g: string): string => {
+      const m = /^(.*): (\S+) to (\S+) \(/.exec(g)
+      if (m === null || m[1] === undefined || m[2] === undefined || m[3] === undefined) throw new Error(`not a cross-board gap label: ${g}`)
+      return `${m[1]}: ${[m[2], m[3]].sort().join(" / ")}`
+    }
+    expect(verdict.expectedCrossBoard.map(unordered).sort()).toEqual(["/GND: fsw1 / main", "/GND: fsw2 / main"])
   }, 120000)
 })

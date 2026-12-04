@@ -368,16 +368,27 @@ describe("NMJ6HCD2 rear extent (Neutrik ST-NMJ6HCD2 and its STEP model)", () => 
     return { xMin: front - NMJ6_REAR_TAB.behindFront.max, xMax: front - NMJ6_REAR_TAB.behindFront.min, yMin: Math.min(...ys), yMax: Math.max(...ys) }
   }
 
-  test("in plan the rear tabs of J7 and J5 reach POS1's pin 1 and POS3's pin 3 by 0.03", () => {
+  test("in plan J5's rear tab reaches POS3's pin 3 by 0.03; since G324 turned RV5, J7's reaches no pot pin", () => {
     const tab = fab()
     expect(near((tab.yMax - tab.yMin) / 2, NMJ6_REAR_TAB.halfWidth, 0.01)).toBe(true) // KiCad's block = the model's width
     const j7 = placeRect(anchor("J7"), tab)
     const j5 = placeRect(anchor("J5"), tab)
     expect(near(j7.xMax, 23.53) && near(j5.xMin, BOX.insideX.value - 23.53)).toBe(true)
-    const rv5pin1 = placeLocal(anchor("RV5", LAYOUT_B_ANCHORS), { x: 0, y: 0 })
     const rv7pin3 = placeLocal(anchor("RV7", LAYOUT_B_ANCHORS), { x: 10, y: 0 })
-    expect(near(j7.xMax - rv5pin1.x, 0.03) && rv5pin1.y > j7.yMin && rv5pin1.y < j7.yMax).toBe(true)
     expect(near(rv7pin3.x - j5.xMin, 0.03) && rv7pin3.y > j5.yMin && rv7pin3.y < j5.yMax).toBe(true)
+    // Before G324, RV5's pin 1 sat at (23.50, 38), 0.03 inside J7's tab. Turned, every pot pin is clear of J7's tab and
+    // of J5's except RV7's pin 3, each by more than the 2.2 pad's half width.
+    const pots = ["RV5", "RV6", "RV7", "RV8", "RV9", "RV10"]
+    for (const [jack, t] of [["J7", j7], ["J5", j5]] as const) {
+      for (const ref of pots) {
+        for (const pad of geometry(ref).pads) {
+          if (jack === "J5" && ref === "RV7" && pad.number === "3") continue
+          const p = placeLocal(anchor(ref), pad)
+          const g = Math.hypot(Math.max(0, t.xMin - p.x, p.x - t.xMax), Math.max(0, t.yMin - p.y, p.y - t.yMax))
+          expect({ jack, ref, pad: pad.number, clear: g > 2.2 / 2 }).toEqual({ jack, ref, pad: pad.number, clear: true })
+        }
+      }
+    }
   })
 
   test("in 3D the rear tabs clear the trimmed pot tails by more than the tolerance, so no jack moves", () => {
@@ -387,10 +398,10 @@ describe("NMJ6HCD2 rear extent (Neutrik ST-NMJ6HCD2 and its STEP model)", () => 
     const gap = tailTip - tabNearest
     expect(near(gap, 2.525, 0.001)).toBe(true)
     expect(gap).toBeGreaterThan(BOX.tolerance.value)
-    // the body in front of the tab ends 20.61 from the wall, short of pin 1 at 23.50 even counting the 2.2 pad
-    const j7Body = placeRect(anchor("J7"), { xMin: 16.7 - NMJ6_REAR_TAB.behindFront.min, xMax: 16.7, yMin: -0.985, yMax: 17.215 })
-    const rv5pin1 = placeLocal(anchor("RV5", LAYOUT_B_ANCHORS), { x: 0, y: 0 })
-    expect(rv5pin1.x - 2.2 / 2 - j7Body.xMax).toBeGreaterThan(BOX.tolerance.value)
+    // the body in front of J5's tab ends 20.61 from the wall, short of RV7's pin 3 at 89.16 even counting the 2.2 pad
+    const j5Body = placeRect(anchor("J5"), { xMin: 16.7 - NMJ6_REAR_TAB.behindFront.min, xMax: 16.7, yMin: -0.985, yMax: 17.215 })
+    const rv7pin3 = placeLocal(anchor("RV7", LAYOUT_B_ANCHORS), { x: 10, y: 0 })
+    expect(j5Body.xMin - (rv7pin3.x + 2.2 / 2)).toBeGreaterThan(BOX.tolerance.value)
   })
 })
 

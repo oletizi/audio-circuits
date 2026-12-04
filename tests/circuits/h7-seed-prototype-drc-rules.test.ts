@@ -60,8 +60,10 @@ describe("the rules file", () => {
 })
 
 describe("KiCad's DRC under the rules", () => {
-  test("the committed board: the allowed pairs no longer overlap; the three pot/pot collisions still do", () => {
-    expect(overlapPairs(drcOnCopy(() => undefined))).toEqual(["RV10/RV7", "RV5/RV8", "RV6/RV9"])
+  test("the committed board: no courtyard overlaps; the allowed pairs are cleared, and G324's turn removed the pot/pot ones", () => {
+    // Until G324 (the owner turned RV5, RV6, RV9 and RV10 a quarter turn) RV5/RV8, RV6/RV9 and RV7/RV10 overlapped here.
+    // No rule was ever written for them, so none is removed; they are gone because the pots no longer share a column.
+    expect(overlapPairs(drcOnCopy(() => undefined))).toEqual([])
   }, 120000)
 
   test("control: a pot and a button that are NOT a pair still fail when they overlap", () => {

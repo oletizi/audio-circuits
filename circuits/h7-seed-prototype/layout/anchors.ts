@@ -13,6 +13,12 @@
  * part's mating feature where layout B puts it (the survey's reading, docs/superpowers/plans/
  * 2026-12-02-h7-seed-prototype-layout-inputs/geometry-survey.md §3, re-derived here).
  *
+ * ONE DEPARTURE FROM MC, BY THE OWNER'S DIRECTIVE (docs/known-gaps.md G324): RV5, RV6, RV9 and RV10 are turned a
+ * quarter turn counter-clockwise about their shafts. Their shafts are still MC's; their pin rows no longer point where
+ * MC §4.1 says (16 forward for the rear row, 16 rearward for the front row) but 16 right (RV5, RV6) and 16 left (RV9,
+ * RV10). Layout B put each column's front and rear pin rows on the same three x columns, where the two pots' terminals
+ * collided (docs/h7-seed-prototype/decisions.md, the Task 6d findings); the turn takes them apart.
+ *
  * Task 4 appends the three rear-wall anchors (USB4085, two SJ1-3523N) to `ANCHORS` from `./rear-wall.ts`; the Task 3
  * test checks `LAYOUT_B_ANCHORS` against MC's table and every plan-check rule over `ANCHORS`.
  *
@@ -50,6 +56,19 @@ const rearPot = (ref: string, pos: string, x: number): Anchor => ({
 const frontPot = (ref: string, pos: string, x: number): Anchor => ({
   ref, x: mm(x + 5), y: 33, rotation: 180, side: "top",
   source: `MC:270 (${pos} shaft at (${x}, 49); front-row pot pin rows 16 rearward); ${POT_FP}. Rotation 180 turns (5,-16) to (-5,16), putting the pins 16 behind the shaft (y 33, SVG lead field y 31.8..34.2); origin = shaft + (5, -16)`,
+})
+/**
+ * A pot the owner turned (docs/known-gaps.md G324): its shaft stays on layout B's figure (MC:269/270), and it is turned
+ * 90 degrees counter-clockwise seen from above (KiCad +90, `./pose.ts`) about that shaft, departing from MC §4.1's pin-row
+ * direction by the owner's directive. The rear row goes from rotation 0 to 90, the front row from 180 to 270.
+ */
+const turnedRearPot = (ref: string, pos: string, x: number): Anchor => ({
+  ref, x: mm(x + 16), y: 27, rotation: 90, side: "top",
+  source: `MC:269 (${pos} shaft at (${x}, 22)); G324 (the owner's quarter turn counter-clockwise about the shaft, KiCad +90: MC's rotation 0, pin rows 16 forward, becomes 90, pin row 16 to the right); ${POT_FP}. Rotation 90 turns (5,-16) to (-16,-5) and pad (u,0) to (0,-u): pads 1-2-3 at x ${mm(x + 16)}, y 27, 22, 17, pad 2 16 right of the shaft; origin = shaft - (-16, -5)`,
+})
+const turnedFrontPot = (ref: string, pos: string, x: number): Anchor => ({
+  ref, x: mm(x - 16), y: 44, rotation: 270, side: "top",
+  source: `MC:270 (${pos} shaft at (${x}, 49)); G324 (the owner's quarter turn counter-clockwise about the shaft, KiCad +90: MC's rotation 180, pin rows 16 rearward, becomes 270, pin row 16 to the left); ${POT_FP}. Rotation 270 turns (5,-16) to (16,5) and pad (u,0) to (0,u): pads 1-2-3 at x ${mm(x - 16)}, y 44, 49, 54, pad 2 16 left of the shaft; origin = shaft - (16, 5)`,
 })
 const button = (ref: string, pos: string, x: number, y: number, line: number): Anchor => ({
   ref, x: mm(x - 3.25), y: mm(y - 2.25), rotation: 0, side: "top",
@@ -93,9 +112,10 @@ export const LAYOUT_B_ANCHORS: readonly Anchor[] = [
   // the relays (MC:275)
   relay("K2", "K_BYP_OUT", 12.25, 22.75),
   relay("K1", "K_BYP_IN", 89.91, 100.41),
-  // the control positions (MC:269-270): each position carries a pot and a button on one axis (MC §4.2)
-  rearPot("RV5", "POS1", 28.5), rearPot("RV6", "POS2", 56.33), rearPot("RV7", "POS3", 84.16),
-  frontPot("RV8", "POS4", 28.5), frontPot("RV9", "POS5", 56.33), frontPot("RV10", "POS6", 84.16),
+  // the control positions (MC:269-270): each position carries a pot and a button on one axis (MC §4.2). RV5, RV6, RV9
+  // and RV10 are turned a quarter turn by the owner (G324); RV7 and RV8 keep MC's pin-row directions.
+  turnedRearPot("RV5", "POS1", 28.5), turnedRearPot("RV6", "POS2", 56.33), rearPot("RV7", "POS3", 84.16),
+  frontPot("RV8", "POS4", 28.5), turnedFrontPot("RV9", "POS5", 56.33), turnedFrontPot("RV10", "POS6", 84.16),
   button("SW1", "POS1", 28.5, 22, 269), button("SW2", "POS2", 56.33, 22, 269), button("SW3", "POS3", 84.16, 22, 269),
   button("SW4", "POS4", 28.5, 49, 270), button("SW5", "POS5", 56.33, 49, 270), button("SW6", "POS6", 84.16, 49, 270),
   // the LEDs (MC:272)
