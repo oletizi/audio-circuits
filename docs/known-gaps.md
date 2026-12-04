@@ -4851,3 +4851,14 @@ which showed the straight USB-C plug volume at the owner's Seed pose running 5.2
 past the right wall's inner face and through the DC jack J3. What it binds: the
 straight 35 mm plug volume no longer stands for the Seed's USB-C; the plug that
 must fit is a right-angle one.
+
+### G321 - OWNER DECISION, 2026-12-03: the Seed's USB-C is plugged in only with the h7 Seed prototype's box open
+
+**Their words, verbatim:**
+
+> *"the box will not be closed when i plug in the daisy usb"*
+
+Said right after G320, while the right-angle plug volume was being worked out.
+What it binds: a plug in the Seed's USB-C need not fit inside the closed box. The
+back plate is off when it is used, so the back plate is no limit on the plug or
+its cable; the walls, the board and the parts in the box body still are.
