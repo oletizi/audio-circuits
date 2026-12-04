@@ -36,6 +36,7 @@ PT2399_DIR := $(PCB_REPO_ROOT)/circuits/pt2399-core
 PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --field
 
 .PHONY: pcb-update pcb-model-check pcb-model-partition pcb-geometry pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
+.PHONY: pcb-run pcb-render
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
 
@@ -159,7 +160,10 @@ drc-pt2399-core:
 # compares the size and ignores the origin.
 #
 # GRADING IS A TARGET: `grade-pt2399-core` below, and it is the one to use.
-# SEEDING is not, and needs the pinned engine's venv by hand.
+# SEEDING ALONE is not; it is the first step of `pcb-run` (further down, plan 2
+# Task 8), which makes a whole candidate - seed, grade, pour, route, refill,
+# checks - against an approved APPROVAL.md. The hand route below is how
+# pt2399-core's adopted placement was made, kept as that board's history.
 #
 # THIS COMMENT SAID "SEEDING AND GRADING ARE NOT TARGETS HERE ... a later task's
 # to wire up" WHILE grade-pt2399-core WAS ALREADY DEFINED BELOW IT, added in
@@ -281,5 +285,25 @@ pcb-resolve:
 
 resolve-pt2399-core:
 	@$(MAKE) --no-print-directory -C "$(PT2399_DIR)" pcb-resolve
+
+# PLACE, ROUTE AND CHECK, ONE CANDIDATE PER SEED (tools/pcb/run-layout.ts, plan 2 Task 8): the committed, anchored
+# board staged with its owner-placed parts locked and its side-declaring blocks' parts on their side, seeded, graded
+# (an early report), poured, routed with the fab floor, refilled and checked, each candidate under runs/<seed>/
+# (gitignored) with a run.json manifest. It refuses before writing anything when the engine is not built (make krt),
+# the invocation record is from another engine (make krt-preflight), or APPROVAL.md does not match the criteria files.
+# A seed whose run.json exists is skipped, so a relaunch continues a batch; run a long one detached with nohup.
+#
+#     make -C <board-dir> pcb-run SEEDS="1 2 3 4"
+#     make -C <board-dir> pcb-render SEEDS="1 2"     the five views and the box view of each candidate
+#
+# SEEDS names the candidates and is required: there is no default batch, because which seeds were run is part of the
+# record.
+pcb-run:
+	@test -n "$(SEEDS)" || { echo 'pcb-run needs SEEDS, e.g. make pcb-run SEEDS="1 2 3 4"' >&2; exit 2; }
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/run-layout-cli.ts" "$(CURDIR)" $(SEEDS)
+
+pcb-render:
+	@test -n "$(SEEDS)" || { echo 'pcb-render needs SEEDS, the runs to render, e.g. make pcb-render SEEDS="1 2"' >&2; exit 2; }
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/render-board.ts" "$(CURDIR)" $(SEEDS)
 
 endif

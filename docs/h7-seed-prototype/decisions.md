@@ -2611,6 +2611,77 @@ rail: C40 and C41 to U8, and C60 to U15. C6 and C35 stay exempt.**
 - **Cost if wrong:** three caps are placed nearer their IC than they needed to be, or, if C6 or C35 should have been
   bound to something, two caps are free to sit anywhere in their block's zone.
 
+## The layout runner (plan 2, Task 8)
+
+`tools/pcb/run-layout.ts` (`make -C drafted/h7-seed-prototype/h7-seed-prototype pcb-run SEEDS="..."`) is the one path
+that seeds, pours, routes and refills a candidate. Four controller rulings bind it.
+
+### CR-SEED-RUN-OWNER-PLACED-LOCKED (ruling R30)
+
+Controller ruling (the owner may override). **Before any seed runs, every owner-placed part (J1 and J2,
+CR-SEED-OWNER-PLACED) is treated exactly as an anchor: checked at its recorded pose, then locked there.**
+
+- **Why:** the committed board carries no `locked` flag on J1 or J2 (CR-SEED-OWNER-PLACED left the lock to the owner),
+  and the pinned seeder moves every unlocked part, so a run would move the parts the owner placed by hand.
+- **How:** the lock is set by a tool, never by hand-editing a file: `prepareSeedInput` (`tools/pcb/run-stage.ts`)
+  stages the committed board into the run's directory and calls `placeAnchors` (KiCad's pcbnew) with the recorded
+  poses (`OWNER_SOCKETS`, `circuits/h7-seed-prototype/layout/owner-placement.ts`). The COMMITTED board is not changed;
+  each run locks its own staged copy. A pose diff of every footprint then refuses the input unless the only change
+  is J1's and J2's lock flag, and `requireSeedLocks` refuses a seed input on which any anchor or owner-placed part is
+  off its pose or unlocked.
+- **Evidence (2026-12-03, the committed board):** 311 footprints before and after; lock changed on J1 and J2 only
+  (false to true); J1 at (80.137, 71.983054) 90 bottom and J2 at (31.877, 56.743054) 270 bottom, unchanged; every
+  other footprint's position, rotation and side unchanged except the 95 underside-block parts R33 flips, each at its
+  own position. Held by tests/pcb/run-layout.test.ts ("the seed input locks J1 and J2 ...", and "a run refuses to start
+  from a board on which an owner-placed part is unlocked", which fails on the committed board as it stands).
+- **Cost if wrong:** one extra lock flag on two parts, on a staged copy.
+
+### CR-SEED-RUN-CHECKS-LISTED (ruling R31)
+
+Controller ruling (the owner may override). **A run's `run.json` carries a `checks` list. The checks that exist run
+on the final routed board and record their real result; each check plan 2 Task 9 adds is listed by name with status
+`not-implemented` and the text "added by plan 2 Task 9". The run's verdict is `incomplete` while any check is
+`not-implemented`, and is never `pass`.**
+
+- **The checks that run today** (`tools/pcb/run-checks.ts`): the grader on the final board (`grade`), KiCad DRC under
+  the routed policy with the panel's cross-board allowance (`drc-routed`), schematic parity (`schematic-parity`), the
+  board against the model (`model`), and four the phase-1 probe ran: the route and pour logs free of FAB FLOOR
+  RELAXED, the engine's own project files equal to the fabrication standard (placement-policy.json's post-conditions),
+  the engine's connectivity check, and the routed survey (no copper below the fab floor, no part moved by routing).
+- **Listed as not implemented:** `anchors-unmoved`, `kept-parts`, `heights`, `volumes`, `policy`, `model-parity-drc`.
+  Task 9 replaces each entry with its check through the one registry (`TASK_9_CHECKS`).
+- **Verdict:** `fail` when any check failed or the run stopped; otherwise `incomplete` while any check is
+  `not-implemented` or `refused`; `pass` only when every check passed.
+- **Cost if wrong:** a field renamed in Task 9.
+
+### CR-SEED-RUN-CANDIDATES-IGNORED (ruling R32)
+
+Controller ruling (the owner may override). **`<board-dir>/runs/` is gitignored** (`.gitignore`: `drafted/*/*/runs`,
+`circuits/*/runs`). Candidates are regenerated; plan 2 Task 10 commits the one it chooses.
+
+- **Cost if wrong:** one `.gitignore` line.
+
+### CR-SEED-RUN-UNDERSIDE-BLOCKS (ruling R33)
+
+Controller ruling (the owner may override). **The pinned seeder does not put a part on the side its block declares,
+so the runner flips every unlocked part of a side-declaring block to that side before seeding, from the intent's own
+`side` field.**
+
+- **What was found in the engine** (`.tools/krt`, commit 749cfa83): `py_placer/placement/writer.py` rewrites only a
+  footprint's `(at ...)`; `py_placer/placement/floorplan.py` reads a block's `side` only to grade it (`rule_zone_side`)
+  and the seeder takes each part's side from its footprint's layer. A part parked on the top face therefore stays on
+  the top face, and grades as a `zone_side` error. placement-policy.json's `place` post-condition already says the
+  runner must do this step.
+- **How:** `prepareSeedInput` reads every block's `side` and `refs` from floorplan-intent.json (the refs matched as
+  globs, as the engine reads them) and calls `setSides` (`tools/pcb/place-anchors.ts`, KiCad's flip about the part's
+  own position, through `tools/pcb/footprint-poses.py`). A LOCKED part on the wrong side refuses: it is an anchor, and
+  the intent and the anchor disagreeing is the owner's to settle. No list of parts is written anywhere.
+- **Evidence:** on the committed board, 95 parts are flipped (underside_tall, codec_path and underside_jumpers; J1 and
+  J2 are already on the underside), each at its own position; tests/pcb/run-layout.test.ts ("place_seed leaves the
+  underside block's parts on B.Cu") declares one pt2399-core block side B and finds both its parts on B.Cu after
+  `place_seed.py`.
+- **Cost if wrong:** a re-seed.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

@@ -32,6 +32,9 @@
  * - `geometry` and `geometryBoard` are optional, and paired the same way: a board with a fixed outline, anchors and
  *   keep-outs (`make pcb-geometry`, `./pcb-geometry-cli.ts`) names the circuit module exporting its
  *   `BOARD_GEOMETRY_SOURCE` and which of its boards this is. See `./geometry-source.ts`.
+ * - `layoutData` is optional: a board in a box names the circuit module exporting `LAYOUT_DATA_SOURCE` (the mechanical
+ *   volumes, part heights, box and population manifest; `./layout-data.ts`), which a layout run binds into its input
+ *   set (`./input-set.ts`) and the box view draws (`./box-view.ts`). A board with no box declares none.
  * - `intent`, `rules` and `policy` are optional because they are the criteria a
  *   board's placement is graded against, and criteria reach an artifact only
  *   after independent review and owner approval (CLAUDE.md). A board without
@@ -65,13 +68,18 @@ export interface PcbBoardConfig {
   readonly geometry?: string
   /** Which of that module's boards this directory is. */
   readonly geometryBoard?: string
+  /**
+   * The circuit module exporting `LAYOUT_DATA_SOURCE` (`./layout-data.ts`): the volumes, heights, box and population
+   * manifest a layout run binds and the box view draws. Absent for a board with no box.
+   */
+  readonly layoutData?: string
 }
 
 /** A key a verb needs and the board did not declare. */
 export type OptionalKey = "intent" | "rules" | "policy"
 
 const REQUIRED_KEYS = ["basename", "fabFloor", "projectLibraries"] as const
-const OPTIONAL_KEYS = ["intent", "rules", "policy", "model", "modelBoard", "geometry", "geometryBoard"] as const
+const OPTIONAL_KEYS = ["intent", "rules", "policy", "model", "modelBoard", "geometry", "geometryBoard", "layoutData"] as const
 const KEYS: ReadonlySet<string> = new Set<string>([...REQUIRED_KEYS, ...OPTIONAL_KEYS])
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -149,6 +157,8 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
   if ((geometry === undefined) !== (geometryBoard === undefined)) {
     throw new Error(`${file}: "geometry" and "geometryBoard" are declared together or not at all; one without the other names no board.`)
   }
+  const layoutDataValue = stringKey(raw, "layoutData", file)
+  const layoutData = layoutDataValue === undefined ? undefined : path.resolve(absoluteDir, layoutDataValue)
   return {
     dir: absoluteDir,
     basename,
@@ -159,6 +169,7 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
     ...(modelBoard !== undefined ? { modelBoard } : {}),
     ...(geometry !== undefined ? { geometry } : {}),
     ...(geometryBoard !== undefined ? { geometryBoard } : {}),
+    ...(layoutData !== undefined ? { layoutData } : {}),
     fabFloor: path.resolve(absoluteDir, fabFloor),
     projectLibraries,
   }

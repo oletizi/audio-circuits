@@ -10,5 +10,6 @@
   "model": "../../../circuits/h7-seed-prototype/layout/model-boards.ts",
   "modelBoard": "panel",
   "geometry": "../../../circuits/h7-seed-prototype/layout/board-geometry.ts",
-  "geometryBoard": "panel"
+  "geometryBoard": "panel",
+  "layoutData": "../../../circuits/h7-seed-prototype/layout/layout-data.ts"
 }

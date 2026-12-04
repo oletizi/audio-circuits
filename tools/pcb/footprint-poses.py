@@ -6,6 +6,11 @@ Three operations on one load and one save, each optional, in this order:
    board. The library is not touched. KiCad merges footprint Edge.Cuts into the board outline, so a footprint that
    draws its own edge (the SJ1-3523N's nose notch) makes a board with a declared outline read as malformed.
 2. `anchors`: each anchored footprint to its pose, on its side, LOCKED.
+2b. `sides`: each named footprint put on its side by KiCad's flip about its own position, and nothing else: its lock
+   is left as it is, and a LOCKED footprint on the wrong side is refused here as well as by the caller, because a
+   locked footprint is an anchor and an anchor never moves. The layout runner (`./run-stage.ts`) uses it to put an
+   underside block's parts on B.Cu before seeding, since the pinned seeder does not change a part's side (controller
+   ruling R33).
 3. `park`: groups of footprints laid out off the board, UNLOCKED, in the order given. Each group's members are set to
    their poses relative to the group, the group's extent is measured from KiCad's own bounding boxes (text
    excluded), and the group is moved, whole, to the next place in rows `width` wide from `origin`, `gap` apart.
@@ -75,6 +80,15 @@ def main():
         set_pose(fp, anchor, pcbnew.FromMM(anchor["x"]), pcbnew.FromMM(anchor["y"]))
         fp.SetLocked(True)
 
+    sided = 0
+    for want in spec.get("sides", []):
+        fp = by_ref[want["ref"]]
+        if fp.IsLocked():
+            raise SystemExit("%s is locked; a locked footprint is an anchor and is never flipped" % want["ref"])
+        if fp.IsFlipped() != (want["side"] == "bottom"):
+            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+            sided += 1
+
     parked = 0
     park = spec.get("park")
     if park is not None:
@@ -110,7 +124,7 @@ def main():
             row_height = max(row_height, h)
 
     board.Save(spec["boardOut"])
-    print(json.dumps({"stripped": stripped, "anchored": len(spec.get("anchors", [])), "parked": parked}))
+    print(json.dumps({"stripped": stripped, "anchored": len(spec.get("anchors", [])), "sided": sided, "parked": parked}))
 
 
 main()

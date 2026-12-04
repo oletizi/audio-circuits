@@ -112,6 +112,7 @@ function interpreter(): string {
 interface PoseOps {
   readonly stripEdgeCuts?: boolean
   readonly anchors?: readonly AnchorPose[]
+  readonly sides?: readonly { readonly ref: string; readonly side: "top" | "bottom" }[]
   readonly park?: { readonly origin: readonly [number, number]; readonly width: number; readonly gap: number; readonly groups: readonly (readonly AnchorPose[])[] }
 }
 
@@ -135,7 +136,9 @@ function requireRefs(boardText: string, where: string, refs: readonly string[]):
 /** Runs the pcbnew writer on a scratch copy, checks the result, and replaces the board only if every check holds. */
 function writePoses(boardPath: string, ops: PoseOps, check: (written: string) => readonly string[]): string {
   const before = fs.readFileSync(boardPath, "utf8")
-  requireRefs(before, boardPath, [...(ops.anchors ?? []).map((a) => a.ref), ...(ops.park?.groups ?? []).flat().map((m) => m.ref)])
+  requireRefs(before, boardPath, [
+    ...(ops.anchors ?? []).map((a) => a.ref), ...(ops.sides ?? []).map((s) => s.ref), ...(ops.park?.groups ?? []).flat().map((m) => m.ref),
+  ])
   const python = interpreter()
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "pcb-poses-"))
   try {
@@ -159,6 +162,31 @@ function writePoses(boardPath: string, ops: PoseOps, check: (written: string) =>
 /** Each anchored footprint at its pose, on its side, locked. */
 export function placeAnchors(boardPath: string, anchors: readonly AnchorPose[]): void {
   writePoses(boardPath, { anchors }, (written) => anchorMismatches(written, boardPath, anchors))
+}
+
+/**
+ * Each named footprint on its side, by KiCad's flip about its own position; nothing else about it changes but what the
+ * flip itself changes (its angle and its layers). Refuses a locked one before anything is written: a locked footprint
+ * is an anchor. Checked on the written file: every named footprint on its side, at its position, its lock unchanged.
+ */
+export function setSides(boardPath: string, sides: readonly { readonly ref: string; readonly side: "top" | "bottom" }[]): void {
+  if (sides.length === 0) return
+  const before = writtenPoses(fs.readFileSync(boardPath, "utf8"), boardPath)
+  const locked = sides.filter((s) => before.some((p) => p.ref === s.ref && p.locked)).map((s) => s.ref)
+  if (locked.length > 0) throw new Error(`${boardPath}: refused before writing anything - ${locked.join(", ")} locked, and a locked footprint is an anchor, never flipped`)
+  writePoses(boardPath, { sides }, (written) => {
+    const after = writtenPoses(written, boardPath)
+    return sides.flatMap((s) => {
+      const was = before.find((p) => p.ref === s.ref)
+      const now = after.find((p) => p.ref === s.ref)
+      if (was === undefined || now === undefined) return [`${s.ref}: not on the board`]
+      const out: string[] = []
+      if (now.side !== s.side) out.push(`${s.ref}: on the ${now.side}, not the ${s.side}`)
+      if (now.x !== was.x || now.y !== was.y) out.push(`${s.ref}: moved from (${was.x}, ${was.y}) to (${now.x}, ${now.y}) by a flip`)
+      if (now.locked !== was.locked) out.push(`${s.ref}: its lock changed`)
+      return out
+    })
+  })
 }
 
 /**
