@@ -6,10 +6,10 @@
  * The first test drives the pinned engine end to end - seed, grade, pour, route, refill, checks - on one seed, which
  * takes some tens of seconds; the engine and kicad-cli are required, and a missing one fails here rather than skips.
  */
-import { describe, expect, test } from "bun:test"
+import { afterAll, describe, expect, test } from "bun:test"
 import fs from "node:fs"
-import os from "node:os"
 import path from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
 import { inputSet, INPUT_ROLES } from "../../tools/pcb/input-set.ts"
 import { writtenPoses } from "../../tools/pcb/place-anchors.ts"
@@ -18,7 +18,9 @@ import { sha256, stageRunBoard } from "./run-layout-fixture.ts"
 
 const REPO = path.resolve(import.meta.dir, "../..")
 const H7_DIR = path.join(REPO, "drafted/h7-seed-prototype/h7-seed-prototype")
-const scratch = (tag: string): string => fs.mkdtempSync(path.join(os.tmpdir(), `run-layout-${tag}-`))
+const scratch = (tag: string): string => freshTempScratch(`run-layout-${tag}-`)
+
+afterAll(cleanUpTempScratch)
 
 describe("the layout runner", () => {
   test("a run writes a manifest naming every input's sha256", async () => {
