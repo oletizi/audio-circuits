@@ -5,7 +5,12 @@
  *   (b) the front row turned half a turn about each shaft: front-row pins at y 65, between the Seed's socket rows.
  * Below them, close-ups of the three spots where a pin meets a jack's rear block.
  *
- * Sources: pots from the committed board via pcbnew (`../pot-terminals/board-data.ts`); jacks, J3 and the Seed
+ * A RECORD OF A SUPERSEDED STATE. "As the board is now" in (a) means the board before G324 (docs/known-gaps.md): the
+ * owner then chose a third option, neither panel, turning RV5, RV6, RV9 and RV10 a quarter turn. The page is kept as
+ * what they decided from.
+ *
+ * Sources: pots from the board at `POT_RECORD_REVISION`, layout B's pot poses, via pcbnew
+ * (`../pot-terminals/board-data.ts`; regenerating reproduces the committed page byte for byte); jacks, J3 and the Seed
  * sockets from the board's poses with their library F.Fab drawings, cross-checked against the board's own
  * fabrication segments (`./parts-data.ts`); the Seed from OWNER_SEED_VOLUMES (owner-placement.ts); leg strips from
  * the Alpha catalogue (`../pot-terminals/catalogue.ts`); lead trim from MC (docs/h7-platform/mechanical-and-controls.md)

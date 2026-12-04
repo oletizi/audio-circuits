@@ -1,13 +1,22 @@
 /**
- * The six panel pots as the committed board has them, read with KiCad's pcbnew (`./board-pots.py`), paired into
+ * The six panel pots as the board had them IN LAYOUT B, read with KiCad's pcbnew (`./board-pots.py`), paired into
  * layout B's three columns. Nothing here is typed in: a pot, pad or body circle the board lacks throws, naming it.
+ *
+ * A RECORD OF A SUPERSEDED STATE. The owner turned RV5, RV6, RV9 and RV10 a quarter turn (docs/known-gaps.md G324),
+ * which took the front and back pots out of shared columns; the current board has no columns for this file to pair.
+ * So the pots are read from the board as committed at `POT_RECORD_REVISION`, the last revision with layout B's pot
+ * poses, never from the working board: the two drawings that use this file (`./pot-terminals.ts` and
+ * `../pot-legs-at-seed/pot-legs-at-seed.ts`) show what the owner decided on, and no check reads them as current.
  */
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { defaultKicadPython } from "../../../lib/kicad/install.ts"
 
 export const BOARD_FILE = "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb"
+/** The board's last revision before G324's turn (`9b6bc524`, the owner's J1/J2 placement); its pots are layout B's. */
+export const POT_RECORD_REVISION = "9b6bc524"
 
 export interface Pin { readonly number: string; readonly x: number; readonly y: number; readonly size: number; readonly drill: number }
 export interface Pot {
@@ -46,13 +55,20 @@ const stringAt = (o: Record<string, unknown>, k: string, where: string): string 
 }
 
 function readBoard(repo: string): Record<string, unknown> {
-  const board = path.join(repo, BOARD_FILE)
-  if (!fs.existsSync(board)) fail(`${BOARD_FILE} is not on disk`)
-  const script = path.join(import.meta.dir, "board-pots.py")
-  const run = spawnSync(defaultKicadPython(), ["-I", script, board], { encoding: "utf8" })
-  if (run.status !== 0) fail(`board-pots.py exited ${String(run.status)}: ${run.stderr}`)
-  const parsed: unknown = JSON.parse(run.stdout)
-  return isRecord(parsed) ? parsed : fail("board-pots.py did not print a JSON object")
+  const show = spawnSync("git", ["-C", repo, "show", `${POT_RECORD_REVISION}:${BOARD_FILE}`], { encoding: "utf8", maxBuffer: 1 << 28 })
+  if (show.status !== 0) fail(`git show ${POT_RECORD_REVISION}:${BOARD_FILE} exited ${String(show.status)}: ${show.stderr}`)
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pot-record-"))
+  try {
+    const board = path.join(dir, path.basename(BOARD_FILE))
+    fs.writeFileSync(board, show.stdout)
+    const script = path.join(import.meta.dir, "board-pots.py")
+    const run = spawnSync(defaultKicadPython(), ["-I", script, board], { encoding: "utf8" })
+    if (run.status !== 0) fail(`board-pots.py exited ${String(run.status)}: ${run.stderr}`)
+    const parsed: unknown = JSON.parse(run.stdout)
+    return isRecord(parsed) ? parsed : fail("board-pots.py did not print a JSON object")
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 }
 
 function toPot(ref: string, raw: unknown): Pot {

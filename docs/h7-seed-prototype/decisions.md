@@ -1597,6 +1597,10 @@ jack and sockets have no free choice: each rotation is the one that points its m
 layout B puts it. Each anchor's pose is the footprint origin's, in KiCad's convention (`layout/pose.ts`),
 and its derivation is written beside it in `layout/anchors.ts`.
 
+**Amended by the owner, docs/known-gaps.md G324 (plan 2 Task 6e):** RV5, RV6, RV9 and RV10 are turned a quarter turn
+counter-clockwise about their shafts, away from MC §4.1's pin-row directions (rotations 90, 90, 270, 270 for MC's 0,
+0, 180, 180). Their shafts are still layout B's. See the resolved pot/pot finding under Task 6d below.
+
 ## Mechanical facts from data sheets (plan 2, Task 4)
 
 `circuits/h7-seed-prototype/layout/` (`heights.ts`, `clearances.ts`, `rear-wall.ts`, `footswitch.ts`, `sources.ts`),
@@ -1630,9 +1634,13 @@ to the owner.**
   edge (x 22.40).
 - **Settled at the first build** (ENCLOSURE-FIRST-BUILD) by looking under J7 and J5 with the pots fitted; the
   figures above say it fits.
-- **Held by:** `in plan the rear tabs of J7 and J5 reach POS1's pin 1 and POS3's pin 3 by 0.03` and `in 3D the rear
-  tabs clear the trimmed pot tails by more than the tolerance, so no jack moves`. A later lead-trim relaxation past
-  about 2.9 would break the second.
+- **Held by:** `in plan J5's rear tab reaches POS3's pin 3 by 0.03; since G324 turned RV5, J7's reaches no pot pin`
+  and `in 3D the rear tabs clear the trimmed pot tails by more than the tolerance, so no jack moves`. A later
+  lead-trim relaxation past about 2.9 would break the second.
+- **Since G324 (docs/known-gaps.md; plan 2 Task 6e) only J5's tab meets a pot pin.** The owner turned RV5 a quarter
+  turn, so its pins are at x 44.5, y 17..27, clear of J7's tab; RV7 kept layout B's pose, so J5's tab still reaches
+  its pin 3 by 0.03 as above. The 3D test now measures J5's body against RV7's pin 3 (1.79 clear, the mirror image of
+  the J7/RV5 figure above). The text above describes layout B's poses and is kept as the record.
 - **Withdrawn:** the first version of this ruling (b343db9a) sent this to the owner as a conflict on the plan overlap
   alone, assuming the tab sat against the underside. The Task 4 review found the drawing's side view showed it
   standing off the board, and the model confirms it.
@@ -2199,6 +2207,25 @@ overlap at the courtyard: one negative `courtyard_clearance` rule per pair (min 
   so its overlap reports a real interference. A column with a button at either position does not collide. **Caveat:**
   the terminal shape is read from the Alpha catalogue's 2D side and front views (p. 3, RV16AF-41), not a 3D model.
   The controller takes it to the owner with a drawing.
+  - **RESOLVED BY THE OWNER'S DECISION, docs/known-gaps.md G324 (plan 2 Task 6e).** RV5, RV6, RV9 and RV10 are each
+    turned 90 degrees counter-clockwise seen from above (KiCad +90) about their own shaft; RV7 and RV8 keep layout B's
+    poses. Shafts unchanged (MC:269/270). After the turn: RV5 at (44.5, 27) rotation 90, RV6 at (72.33, 27) 90, RV9
+    at (40.33, 44) 270, RV10 at (68.16, 44) 270; pad 2 at (44.5, 22), (72.33, 22), (40.33, 49), (68.16, 49), so the
+    legs of RV5 and RV6 lie 16 right of their shafts and those of RV9 and RV10 16 left. No two pots share a pin
+    column any more. **KiCad DRC (10.0.5) on the committed board: `courtyards_overlap` 3 -> 0** (RV5/RV8, RV6/RV9,
+    RV7/RV10 gone, no other overlap appeared); `pth_inside_courtyard` naming RV5-RV10, 36 -> 22. The 22 left are
+    owner-ruled not defects: J2 pads inside RV8's (pads 1-3), RV9's (4-14) and RV10's (15-20) courtyards (G319, which
+    rules any J1/J2 pad in a front-row pot's courtyard); RV7 pad 3 in J5's and RV8 pad 3 in J7's (G322). The count of
+    J2 pads under a pot courtyard rose from 14 to 20 because the turned RV9 and RV10 courtyards now lie along J2's
+    row; G319 covers them. Measured beside it, not ruled: the nearest copper, RV9 pad 3 to J2 pad 4 and RV10 pad 3
+    to J2 pad 15, is 0.92 and 0.89 apart edge to edge, and DRC reports no clearance error between them. No
+    `.kicad_dru` rule had been written for the pot/pot overlaps, so none was removed. The departure from MC §4.1's
+    pin-row directions (16 forward for the rear row, 16 rearward for the front row) is the owner's directive;
+    `layout/anchors.ts` states it, and `tests/circuits/h7-seed-prototype-layout-data.test.ts` checks the shafts
+    against MC and each rotation and pin-row direction against G324. The two drawings made for this question,
+    `docs/h7-seed-prototype/pot-terminals/` and `docs/h7-seed-prototype/pot-legs-at-seed/`, are kept as the record of
+    it: they read the pots from the board at `9b6bc524` (layout B's pot poses), not from the current board, and
+    regenerate byte for byte.
 - **The twelve courtyard overlaps as first measured, and MC §4.2's mechanism.** (Since fix round 1: the six
   pot/button pairs are R18's and the three wall-jack pairs R19's; the three pot/pot overlaps above remain.) MC §4.2 says the pot/button overlap is "declared on the button footprint with the footprint attribute
   'Exempt from courtyard requirement'". Measured on KiCad 10.0.5: that attribute (`allow_missing_courtyard`, set on

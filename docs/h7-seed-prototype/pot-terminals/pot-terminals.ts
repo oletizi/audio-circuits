@@ -5,7 +5,11 @@
  *   2. close-up plan of the RV5/RV8 column;
  *   3. side view of that column, cut through its centre pins, seen from the left wall.
  *
- * Sources: pins, body circles and shaft centres from the committed board via pcbnew (`./board-data.ts`); the box,
+ * A RECORD OF LAYOUT B'S POT POSES, SUPERSEDED BY G324 (docs/known-gaps.md): the owner turned RV5, RV6, RV9 and RV10 a
+ * quarter turn, which ended the shared columns this page shows. It is kept as what the owner decided on.
+ *
+ * Sources: pins, body circles and shaft centres from the board at `POT_RECORD_REVISION` via pcbnew (`./board-data.ts`,
+ * the last revision with layout B's pot poses; regenerating at it reproduces the committed page byte for byte); the box,
  * lid gap and panel from BOX (circuits/h7-seed-prototype/layout/box.ts); the knob size from MC §4.1
  * (docs/h7-platform/mechanical-and-controls.md); the pot's shape from the Alpha catalogue (`./catalogue.ts`).
  * A missing figure throws, naming it. Run:  bun docs/h7-seed-prototype/pot-terminals/pot-terminals.ts

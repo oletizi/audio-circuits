@@ -25,6 +25,11 @@ and `dump-layout.ts` now places the Seed at it through `ownerSocketPose()`
 with the Seed at layout B's socket rows and the module-outline volume of ruling 4, which is withdrawn; it has not been
 re-made at the owner's pose.
 
+**The pots RV5, RV6, RV9 and RV10 are turned a quarter turn (docs/known-gaps.md G324).** The scripts read the pots
+from `ANCHORS`, so they take the turned poses with no change here: `build-pcb.py` places the four at their new
+rotations (90, 90, 270, 270) and its pad check against `placeLocal` holds for them, and `assemble.py`'s pot-body
+cylinders sit on the shafts, which did not move. No assembly has been re-made since the turn.
+
 The output frame is right-handed: **X = box x, Y = -box y, Z = box z**. The rear wall's inner face is at Y = 0, the
 player is toward -Y, and the top panel is up. `occ_util.py` states the map, and every rigid motion is refused unless
 its determinant is +1, so no part is mirrored.
