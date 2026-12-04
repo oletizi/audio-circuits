@@ -55,6 +55,9 @@ import { DrcRefusal } from "./drc-refusal.ts"
 import { parseReport } from "./drc-report.ts"
 import type { ParsedReport } from "./drc-report.ts"
 import { verifyFabStandard } from "./fab-standard.ts"
+import { boardAgainstModel, type ModelCheck } from "./board-model-check.ts"
+import { modelFindingsAsItems } from "./drc-model.ts"
+import type { ModelBoardInputs } from "./model-source.ts"
 
 export { DrcRefusal } from "./drc-refusal.ts"
 export type { DrcGuard } from "./drc-refusal.ts"
@@ -71,7 +74,18 @@ export interface KicadResult {
 /** Runs kicad-cli with the given arguments. Injectable so report handling can be tested without the tool. */
 export type KicadInvoker = (args: readonly string[]) => KicadResult
 
-export interface RunDrcOptions {
+/**
+ * WHICH PARITY THE DRC CARRIES (plan 2 Task 9), and it is never defaulted: a caller names it.
+ * - `"kicad"`: KiCad's own `--schematic-parity` against the named schematic, with the two legs above.
+ * - `"model"`: whole-board DRC WITHOUT `--schematic-parity`, and the board checked against the canonical model
+ *   (`./board-model-check.ts`) in its place (the plan's ruling 2: the model-level check stands where KiCad's parity
+ *   cannot). The model's findings fill the report's parity slot (`./drc-model.ts`), so KiCad's empty parity list -
+ *   which is what a parity check that never ran looks like - is never read as one that passed.
+ */
+export type RunDrcOptions = KicadParityOptions | ModelParityOptions
+
+export interface KicadParityOptions {
+  readonly parity: "kicad"
   /**
    * The schematic this board is meant to match. Named by the caller, and then REQUIRED to be the one DRC
    * compares against: same directory and basename as the board, since DRC finds it by that convention.
@@ -80,7 +94,28 @@ export interface RunDrcOptions {
   readonly invoke?: KicadInvoker
 }
 
+export interface ModelParityOptions {
+  readonly parity: "model"
+  readonly model: ModelBoardInputs
+  readonly invoke?: KicadInvoker
+}
+
+/** The report of a model-parity run: `schematicParity` holds the model check's findings, as `./drc-model.ts` says. */
+export interface ModelParityDrcReport extends ParsedReport {
+  readonly parity: "model"
+  readonly reportPath: string
+  /** The model parts checked: the model leg's evidence that it compared against something. */
+  readonly modelParts: number
+  readonly model: ModelCheck
+  readonly counts: {
+    readonly schematicParity: number
+    readonly violations: number
+    readonly unconnectedItems: number
+  }
+}
+
 export interface DrcReport extends ParsedReport {
+  readonly parity: "kicad"
   readonly reportPath: string
   /** Components in the named schematic's netlist: leg 1's evidence. */
   readonly netlistComponents: number
@@ -91,7 +126,8 @@ export interface DrcReport extends ParsedReport {
   }
 }
 
-function realInvoker(args: readonly string[]): KicadResult {
+/** The real kicad-cli, as `runDrc` runs it when no invoker is injected; exported so a test can wrap it and see the arguments. */
+export function runKicadCli(args: readonly string[]): KicadResult {
   const cli = defaultKicadCli()
   if (!fs.existsSync(cli)) {
     throw new DrcRefusal(
@@ -152,13 +188,60 @@ function requirePaired(boardPath: string, schematicPath: string): void {
   }
 }
 
-export function runDrc(boardPath: string, opts: RunDrcOptions): DrcReport {
-  const invoke = opts.invoke ?? realInvoker
+/** The KiCad report of a whole-board DRC without parity, refused unless complete and from the pinned version. */
+function runModelParity(boardPath: string, opts: ModelParityOptions): ModelParityDrcReport {
+  const invoke = opts.invoke ?? runKicadCli
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "pcb-drc-"))
+  const reportPath = path.join(scratch, "drc.json")
+  const result = invoke(["pcb", "drc", "--format", "json", "--severity-all", "--refill-zones", "-o", reportPath, boardPath])
+  if (result.status !== 0) {
+    throw new DrcRefusal("process-exit", `kicad-cli pcb drc exited ${result.status}. Any report at ${reportPath} is not read.\n${result.stderr.trim()}`)
+  }
+  if (!fs.existsSync(reportPath)) throw new DrcRefusal("report-unreadable", `kicad-cli exited 0 but wrote no report at ${reportPath}.`)
+  const parsed = parseReport(fs.readFileSync(reportPath, "utf8"), reportPath)
+  requirePinnedVersion(parsed)
+  if (parsed.schematicParity.length > 0) {
+    throw new DrcRefusal("report-shape", `${reportPath} carries ${parsed.schematicParity.length} schematic-parity item(s) from a run made without --schematic-parity; the report is not what this mode asked for.`)
+  }
+  const { network, designators, refs, context } = opts.model
+  if (refs.length === 0) {
+    throw new DrcRefusal("invocation", `the model names no parts for ${boardPath}; a model check over nothing would fill the parity slot with nothing and read as a pass.`)
+  }
+  const model = boardAgainstModel(boardPath, network, designators, refs, context)
+  const findings = modelFindingsAsItems(model)
+  return {
+    ...parsed,
+    schematicParity: findings,
+    parity: "model",
+    reportPath,
+    modelParts: refs.length,
+    model,
+    counts: { schematicParity: findings.length, violations: parsed.violations.length, unconnectedItems: parsed.unconnectedItems.length },
+  }
+}
+
+function requirePinnedVersion(parsed: ParsedReport): void {
+  if (parsed.kicadVersion !== PINNED_KICAD_VERSION) {
+    throw new DrcRefusal(
+      "kicad-version",
+      `the report was written by KiCad ${parsed.kicadVersion}, not the ${PINNED_KICAD_VERSION} this module's leg 2 ` +
+        "wording and report keys were measured on. A release may have reworded the parity-fetch diagnostic, which " +
+        "would disable leg 2 without a sound. Re-measure, then update PINNED_KICAD_VERSION.",
+    )
+  }
+}
+
+// The kicad overload is last so `ReturnType<typeof runDrc>` is the kicad report, as it was before the model mode.
+export function runDrc(boardPath: string, opts: ModelParityOptions): ModelParityDrcReport
+export function runDrc(boardPath: string, opts: KicadParityOptions): DrcReport
+export function runDrc(boardPath: string, opts: RunDrcOptions): DrcReport | ModelParityDrcReport {
   if (!fs.existsSync(boardPath)) {
     throw new DrcRefusal("invocation", `no board at ${boardPath}.`)
   }
 
   verifyFabStandard(boardPath.replace(/\.kicad_pcb$/, ".kicad_pro"))
+  if (opts.parity === "model") return runModelParity(boardPath, opts)
+  const invoke = opts.invoke ?? runKicadCli
 
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "pcb-drc-"))
   const netlistComponents = netlistComponentCount(opts.schematicPath, scratch, invoke)
@@ -187,16 +270,10 @@ export function runDrc(boardPath: string, opts: RunDrcOptions): DrcReport {
   }
 
   const parsed = parseReport(fs.readFileSync(reportPath, "utf8"), reportPath)
-  if (parsed.kicadVersion !== PINNED_KICAD_VERSION) {
-    throw new DrcRefusal(
-      "kicad-version",
-      `the report was written by KiCad ${parsed.kicadVersion}, not the ${PINNED_KICAD_VERSION} this module's leg 2 ` +
-        "wording and report keys were measured on. A release may have reworded the parity-fetch diagnostic, which " +
-        "would disable leg 2 without a sound. Re-measure, then update PINNED_KICAD_VERSION.",
-    )
-  }
+  requirePinnedVersion(parsed)
   return {
     ...parsed,
+    parity: "kicad",
     reportPath,
     netlistComponents,
     counts: {

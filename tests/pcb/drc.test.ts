@@ -87,7 +87,7 @@ function withGood<T>(body: (board: string, schematic: string) => T): T {
 }
 
 function runFake(report: unknown, drc: Partial<KicadResult> = {}): ReturnType<typeof runDrc> {
-  return withGood((board, schematic) => runDrc(board, { schematicPath: schematic, invoke: fakeKicad(report, drc) }))
+  return withGood((board, schematic) => runDrc(board, { parity: "kicad", schematicPath: schematic, invoke: fakeKicad(report, drc) }))
 }
 
 function without(key: string): Record<string, unknown> {
@@ -104,7 +104,7 @@ test("a missing report file FAILS rather than reading as zero violations, naming
     return { status: 0, stderr: "" }
   }
   const refusal = withGood((board, schematic) =>
-    expectGuard(() => runDrc(board, { schematicPath: schematic, invoke }), "report-unreadable"),
+    expectGuard(() => runDrc(board, { parity: "kicad", schematicPath: schematic, invoke }), "report-unreadable"),
   )
   expect(refusal.message).toContain("drc.json")
 })
@@ -193,7 +193,7 @@ test("DRC is invoked with --refill-zones and never --save-board", () => {
   const seen: string[][] = []
   const inner = fakeKicad(CLEAN_REPORT)
   withGood((board, schematic) =>
-    runDrc(board, { schematicPath: schematic, invoke: (args) => (seen.push([...args]), inner(args)) }),
+    runDrc(board, { parity: "kicad", schematicPath: schematic, invoke: (args) => (seen.push([...args]), inner(args)) }),
   )
   const drc = seen.find((a) => a[0] === "pcb")
   expect(drc).toContain("--refill-zones")
@@ -206,7 +206,7 @@ test("a schematic that is not the board's sibling is refused even though leg 1 c
   try {
     const other = path.join(elsewhere, "pair.kicad_sch")
     fs.copyFileSync(path.join(FIXTURES, "good/pair.kicad_sch"), other)
-    expectGuard(() => runDrc(pair.board, { schematicPath: other }), "schematic-pairing")
+    expectGuard(() => runDrc(pair.board, { parity: "kicad", schematicPath: other }), "schematic-pairing")
   } finally {
     fs.rmSync(pair.dir, { recursive: true, force: true })
     fs.rmSync(elsewhere, { recursive: true, force: true })
@@ -239,7 +239,7 @@ function lowered(edit: (project: Record<string, unknown>) => void): string {
 }
 
 function drcOnLowered(board: string): unknown {
-  return runDrc(board, { schematicPath: board.replace(".kicad_pcb", ".kicad_sch"), invoke: fakeKicad(CLEAN_REPORT) })
+  return runDrc(board, { parity: "kicad", schematicPath: board.replace(".kicad_pcb", ".kicad_sch"), invoke: fakeKicad(CLEAN_REPORT) })
 }
 
 test("a project whose min_clearance was lowered is refused, naming the constraint and the value", () => {
@@ -293,7 +293,7 @@ test("the pinned kicad-cli is 10.0.5, the version the diagnostic wording was mea
 test("INTEGRATION, real kicad-cli: no schematic beside the board is rejected BY LEG 1", () => {
   const pair = scratchPair("good", { board: "pair", schematic: null, project: "pair" })
   try {
-    const refusal = expectGuard(() => runDrc(pair.board, { schematicPath: pair.schematic }), "leg1-netlist-components")
+    const refusal = expectGuard(() => runDrc(pair.board, { parity: "kicad", schematicPath: pair.schematic }), "leg1-netlist-components")
     expect(refusal.message).toContain("nothing to export")
   } finally {
     fs.rmSync(pair.dir, { recursive: true, force: true })
@@ -306,7 +306,7 @@ test("INTEGRATION, real kicad-cli: an empty schematic exports with exit 0 and is
     const sch = fs.readFileSync(path.join(FIXTURES, "good/pair.kicad_sch"), "utf8")
     const header = sch.slice(0, sch.indexOf("(lib_symbols"))
     fs.writeFileSync(pair.schematic, `${header}(lib_symbols)\n\t(embedded_fonts no)\n)\n`)
-    const refusal = expectGuard(() => runDrc(pair.board, { schematicPath: pair.schematic }), "leg1-netlist-components")
+    const refusal = expectGuard(() => runDrc(pair.board, { parity: "kicad", schematicPath: pair.schematic }), "leg1-netlist-components")
     expect(refusal.message).toContain("no components")
   } finally {
     fs.rmSync(pair.dir, { recursive: true, force: true })
@@ -316,7 +316,7 @@ test("INTEGRATION, real kicad-cli: an empty schematic exports with exit 0 and is
 test("INTEGRATION, real kicad-cli: a basename mismatch passes leg 1 and is rejected BY LEG 2", () => {
   const pair = scratchPair("good", { board: "theboard", schematic: "theschematic", project: "theboard" })
   try {
-    const refusal = expectGuard(() => runDrc(pair.board, { schematicPath: pair.schematic }), "leg2-parity-fetch-diagnostic")
+    const refusal = expectGuard(() => runDrc(pair.board, { parity: "kicad", schematicPath: pair.schematic }), "leg2-parity-fetch-diagnostic")
     // Leg 1 passed: the refusal reports the component count of the schematic it did export.
     expect(refusal.message).toContain("2 component(s)")
     expect(refusal.message).toContain(PARITY_FETCH_DIAGNOSTIC)
@@ -348,11 +348,11 @@ test("INTEGRATION, real kicad-cli: the matching pair RUNS parity; a wrong pad-to
   const good = scratchPair("good", { board: "pair", schematic: "pair", project: "pair" })
   const wrong = scratchPair("wrong-net", { board: "pair", schematic: "pair", project: "pair" })
   try {
-    const goodReport = runDrc(good.board, { schematicPath: good.schematic })
+    const goodReport = runDrc(good.board, { parity: "kicad", schematicPath: good.schematic })
     expect(goodReport.netlistComponents).toBe(2)
     expect(goodReport.counts.schematicParity).toBe(0)
 
-    const wrongReport = runDrc(wrong.board, { schematicPath: wrong.schematic })
+    const wrongReport = runDrc(wrong.board, { parity: "kicad", schematicPath: wrong.schematic })
     expect(wrongReport.counts.schematicParity).toBeGreaterThan(0)
     expect(wrongReport.schematicParity[0]?.description).toContain("doesn't match net")
     expect(verdictOf(wrongReport, { routed: false }).pass).toBe(false)
@@ -365,7 +365,7 @@ test("INTEGRATION, real kicad-cli: the matching pair RUNS parity; a wrong pad-to
 test("the known-good pair reports zero parity violations, passes both legs, and an unrouted policy counts what is left", () => {
   const pair = scratchPair("good", { board: "pair", schematic: "pair", project: "pair" })
   try {
-    const report = runDrc(pair.board, { schematicPath: pair.schematic })
+    const report = runDrc(pair.board, { parity: "kicad", schematicPath: pair.schematic })
     expect(report.counts.schematicParity).toBe(0)
     expect(report.counts.violations).toBe(0)
     const unrouted = verdictOf(report, { routed: false })
@@ -382,8 +382,8 @@ test("the known-good pair reports zero parity violations, passes both legs, and 
 test("each run writes its report to a fresh path", () => {
   const pair = scratchPair("good", { board: "pair", schematic: "pair", project: "pair" })
   try {
-    const a = runDrc(pair.board, { schematicPath: pair.schematic })
-    const b = runDrc(pair.board, { schematicPath: pair.schematic })
+    const a = runDrc(pair.board, { parity: "kicad", schematicPath: pair.schematic })
+    const b = runDrc(pair.board, { parity: "kicad", schematicPath: pair.schematic })
     expect(a.reportPath).not.toBe(b.reportPath)
   } finally {
     fs.rmSync(pair.dir, { recursive: true, force: true })

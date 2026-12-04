@@ -48,20 +48,23 @@ describe("the layout runner", () => {
     expect(Reflect.get(board, "sha256")).toBe(sha256(boardFile))
 
     expect(Reflect.get(manifest, "engineCommit")).toBe(fs.readFileSync(path.join(REPO, ".tools/krt/.built-commit"), "utf8").trim())
-    // Every Task 9 check is listed and none of them passes, so this manifest cannot be read as a pass (R31).
+    // Every Task 9 check runs through the one registry and records a real result (R31, plan 2 Task 9). pt2399-core
+    // declares no geometry, layout data, model or acceptance predicate, so each refuses by name - and a refusal is
+    // never a pass.
     const checks = run.checks
-    for (const name of TASK_9_CHECKS) {
-      const entry = checks.find((c) => c.name === name)
-      expect(entry?.status).toBe("not-implemented")
-      expect(entry?.detail).toBe("added by plan 2 Task 9")
-    }
+    const task9 = TASK_9_CHECKS.map((name) => checks.find((c) => c.name === name))
+    expect(task9.map((c) => c?.status)).toEqual(TASK_9_CHECKS.map(() => "refused"))
+    expect(task9.find((c) => c?.name === "anchors-unmoved")?.detail).toContain('declares no "geometry"')
+    expect(task9.find((c) => c?.name === "policy")?.detail).toContain("acceptance_predicate")
+    expect(task9.find((c) => c?.name === "model-parity-drc")?.detail).toContain('"model"')
+    for (const c of checks) expect({ name: c.name, real: ["pass", "fail", "refused"].includes(c.status) }).toEqual({ name: c.name, real: true })
     expect(run.verdict).not.toBe("pass")
 
     // Every check the phase-1 probe ran on a final board runs here and records a real result (review I1): a check
     // dropped from the registry fails this, by name.
     for (const name of PORTED_PROBE_CHECKS) {
       const entry = checks.find((c) => c.name === name)
-      expect({ name, ran: entry !== undefined && entry.status !== "not-implemented" }).toEqual({ name, ran: true })
+      expect({ name, ran: entry !== undefined }).toEqual({ name, ran: true })
     }
     expect(checks.find((c) => c.name === "pour")?.status).toBe("pass")
 

@@ -42,7 +42,7 @@ if (!(mode === "parity" && flag === undefined) && !(mode === "drc" && routed !==
 }
 
 try {
-  const report = runDrc(board, { schematicPath: schematic })
+  const report = runDrc(board, { parity: "kicad", schematicPath: schematic })
   const crossBoard = await crossBoardOf(board)
   const verdict = verdictOf(report, { routed: routed === true, ...(crossBoard !== undefined ? { crossBoard } : {}) })
   console.log(`report: ${report.reportPath} (KiCad ${report.kicadVersion}, ${report.netlistComponents} schematic components)`)

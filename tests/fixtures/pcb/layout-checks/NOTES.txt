@@ -1,0 +1,18 @@
+TEST DATA for the plan 2 Task 9 layout checks (tools/pcb/height-check.ts,
+volume-check.ts, kept-parts-check.ts), shaped like a board's layout data
+(tools/pcb/layout-data.ts) so the checks can be run on pt2399-core's routed
+fixture (../pt2399-core-routed/), which has no box, no heights and no
+population manifest of its own.
+
+EVERY FIGURE IN pt2399-layout-data.json IS A TEST FIGURE, NOT A MEASUREMENT.
+The box mirrors the shape of circuits/h7-seed-prototype/layout/box.ts with the
+inside plan set to the fixture board's outline (10..160 x 10..110); the part
+heights are round numbers chosen so that every part fits, which is the positive
+control; the tests change one figure or move one part for each negative
+control. No height here may be quoted as a part's real height.
+
+The population manifest is invented for the test: one alternative, "pos_fit",
+with R5 as its "pot" option and C5 with R4 as its "button" option (R4 standing
+for the button's pull-up, which belongs to the button option only), and C9 not
+fitted in seed-default. The ids are pt2399-core's model ids
+(circuits/pt2399-core/pt2399-core.ts, DESIGNATORS).

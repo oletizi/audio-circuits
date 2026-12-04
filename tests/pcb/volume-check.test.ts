@@ -1,0 +1,83 @@
+/**
+ * THE VOLUME CHECK (`tools/pcb/volume-check.ts`, plan 2 Task 9): no part body intersects a mechanical volume in three
+ * dimensions unless the volume permits it. Copper is not looked at.
+ *
+ * Controller ruling R36 (no module outline: the Seed's own volumes at the owner's pose stand in for it): J1 and J2
+ * inside the Seed's footprint pass, and an unrelated underside body inside the Seed's volume is refused, on the h7
+ * Seed prototype's board. Controller ruling R35 (G325 removes the USB plug from the checks): the two elevated-volume
+ * controls are run on a synthetic volume over pt2399-core's routed fixture, never on the plug, and the h7 board's
+ * volumes carry none of the plug's.
+ */
+import { afterAll, describe, expect, test } from "bun:test"
+import path from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
+import { LAYOUT_DATA_SOURCE } from "../../circuits/h7-seed-prototype/layout/layout-data.ts"
+import { BOARD_GEOMETRY_SOURCE } from "../../circuits/h7-seed-prototype/layout/board-geometry.ts"
+import { OWNER_SEED_VOLUMES, OWNER_USB_PLUG_OPTIONS } from "../../circuits/h7-seed-prototype/layout/owner-placement.ts"
+import { boxRules, heightRules } from "../../tools/pcb/height-rules.ts"
+import { layoutData } from "../../tools/pcb/layout-data.ts"
+import { volumesClear, volumeVerdict } from "../../tools/pcb/volume-check.ts"
+import { H7_BOARD, movePart, ptLayoutData, ROUTED_BOARD, stageH7, testVolume } from "./layout-checks-fixture.ts"
+
+afterAll(cleanUpTempScratch)
+
+const h7 = layoutData(LAYOUT_DATA_SOURCE.panel, "h7 layout data")
+const main = BOARD_GEOMETRY_SOURCE.panel.crossBoard?.boards.find((b) => b.name === "main")?.outline
+const h7Options = main !== undefined ? { mainBoard: main } : {}
+
+const ptCheck = (volumes: ReturnType<typeof testVolume>[]) => {
+  const data = ptLayoutData(volumes)
+  return volumesClear(ROUTED_BOARD, data.volumes, heightRules(data.heights, "test heights"), boxRules(data.box, "test box"), {})
+}
+
+describe("the volume check", () => {
+  test("the h7 board's volumes are the collars and the Seed's own, and none of the USB plug's (R35)", () => {
+    const names = h7.volumes.map((v) => v.name)
+    for (const v of OWNER_SEED_VOLUMES) expect(names).toContain(v.name)
+    const plug = Object.values(OWNER_USB_PLUG_OPTIONS).flatMap((vs) => (vs ?? []).map((v) => v.name))
+    expect(plug.length).toBeGreaterThan(0)
+    for (const p of plug) expect(names).not.toContain(p)
+  })
+
+  test("J1 and J2 inside the Seed's footprint pass; an unrelated underside body inside the Seed's volume is refused (R36)", () => {
+    const committed = volumesClear(H7_BOARD, h7.volumes, heightRules(h7.heights, "h7 heights"), boxRules(h7.box, "h7 box"), h7Options)
+    expect(committed.filter((f) => f.ref === "J1" || f.ref === "J2")).toEqual([])
+
+    // The 8 mm electrolytic (13.0 below the underside) on the underside under the middle of the Seed's plan.
+    const board = stageH7(path.join(freshTempScratch("volumes-seed-"), "board"))
+    movePart(board, "C5", 56, 64, 0, "bottom")
+    const findings = volumesClear(board, h7.volumes, heightRules(h7.heights, "h7 heights"), boxRules(h7.box, "h7 box"), h7Options)
+    const c5 = findings.filter((f) => f.ref === "C5" && f.status === "intersects").map((f) => f.volume)
+    expect(c5).toContain("Seed underside")
+    expect(c5).toContain("Seed body")
+    expect(volumeVerdict(findings)).toBe("fail")
+  }, 60_000)
+
+  test("copper and a low part under an elevated volume, clear of it in z, pass; a tall part reaching into it is refused", () => {
+    // C5 (a disc, test figure 4.0 above the face) and the copper round it, under a volume from z 4.5 up.
+    const low = ptCheck([testVolume("elevated, over C5", 82, 90, 80, 86, 4.5, 12)])
+    expect(low).toEqual([])
+    expect(volumeVerdict(low)).toBe("pass")
+
+    // U1 (the DIP-16, test figure 5.08) reaches up into the same height of volume.
+    const tall = ptCheck([testVolume("elevated, over U1", 84, 92, 58, 80, 4.5, 12)])
+    const u1 = tall.find((f) => f.ref === "U1")
+    expect(u1?.status).toBe("intersects")
+    expect(u1?.detail).toContain("5.08")
+    expect(u1?.detail).toContain("4.5")
+    expect(volumeVerdict(tall)).toBe("fail")
+
+    // A volume that permits U1 admits it, and only it.
+    expect(ptCheck([testVolume("elevated, over U1", 84, 92, 58, 80, 4.5, 12, ["U1"])]).filter((f) => f.ref === "U1")).toEqual([])
+  })
+
+  test("a part whose height is open is refused when its plan meets a volume, never passed", () => {
+    const data = ptLayoutData([testVolume("over U1", 84, 92, 58, 80, 4.5, 12)])
+    const rules = heightRules(data.heights, "test heights")
+    const { "Package_DIP:DIP-16_W7.62mm": _dip, ...rest } = rules.partHeights
+    const open = { ...rules, partHeights: rest, openHeights: { "Package_DIP:DIP-16_W7.62mm": "test: not read" } }
+    const findings = volumesClear(ROUTED_BOARD, data.volumes, open, boxRules(data.box, "test box"), {})
+    expect(findings.find((f) => f.ref === "U1")?.status).toBe("open")
+    expect(volumeVerdict(findings)).toBe("refused")
+  })
+})

@@ -2694,6 +2694,91 @@ so the runner flips every unlocked part of a side-declaring block to that side b
   `place_seed.py`.
 - **Cost if wrong:** a re-seed.
 
+## The checks a routed board must pass (plan 2, Task 9)
+
+The six checks R31 listed as not implemented now run on every candidate's final board, through the same registry
+(`tools/pcb/run-checks-layout.ts`): `anchors-unmoved` (`tools/pcb/anchors-check.ts`), `kept-parts`
+(`kept-parts-check.ts`), `heights` (`height-check.ts`), `volumes` (`volume-check.ts`), `policy` (`policy-check.ts`,
+which applies placement-policy.json's `acceptance_predicate`) and `model-parity-drc` (`drc.ts` with
+`parity: "model"`). The `not-implemented` status is gone with them. Each check also has its own CLI. Four controller
+rulings bind them.
+
+### CR-SEED-CHECK-USB-PLUG-OUT (ruling R35)
+
+Controller ruling (the owner may override). **G325 removes the USB plug from the checks. The volume check does not
+check the Seed's USB plug volumes (`layout/usb-plug.ts`, `OWNER_USB_PLUG_OPTIONS`).** The brief's two USB-C controls
+are kept as controls of the mechanism, on a synthetic elevated volume in a test fixture, not on the plug: copper and a
+low part under it, clear in z, pass; a tall part reaching up into it is refused.
+
+- **How:** the layout data (`circuits/h7-seed-prototype/layout/layout-data.ts`) carries no plug volume, as Task 8 left
+  it; tests/pcb/volume-check.test.ts holds that none of `OWNER_USB_PLUG_OPTIONS`' volumes is among the board's, and runs
+  the two controls on pt2399-core's routed fixture.
+- **Cost if wrong:** a plug clash found at the bench, which the owner has accepted (the box is open for USB, G321).
+
+### CR-SEED-CHECK-NO-MODULE-OUTLINE (ruling R36)
+
+Controller ruling (the owner may override). **There is no module outline (plan ruling 4 withdrew it; R23). Wherever the
+brief says "module outline", read the Seed's own volumes at the owner's pose (`OWNER_SEED_VOLUMES`,
+`layout/owner-placement.ts`).** The controls become: J1 and J2 inside the Seed's footprint pass, and an unrelated
+underside body inside the Seed's volume is refused.
+
+- **Evidence:** tests/pcb/volume-check.test.ts: on the committed board, no finding names J1 or J2; on a scratch copy
+  with C5 (the 8 mm electrolytic, 13.0) moved to the underside at (56, 64), the check refuses C5 in "Seed underside"
+  and "Seed body".
+- **Cost if wrong:** a different module would need a new volume.
+
+### CR-SEED-CHECK-ANCHORS (ruling R37)
+
+Controller ruling (the owner may override). **The owner-placed sockets are anchors for the anchor check.
+`anchorsUnmoved` covers every anchor in `layout/anchors.ts` (through the board geometry, which carries them with the
+hung boards' switches) AND J1/J2 at the owner's pose, comparing position, rotation and side exactly.** The negative
+control moves one part by 0.01 mm; a second control moves J2.
+
+- **What is not compared:** the lock flag. A run locks the anchors and J1/J2 before seeding (R30, `requireSeedLocks`);
+  this check asks whether the pose survived.
+- **Evidence:** tests/pcb/anchors-check.test.ts: the committed board holds every declared pose; RV7 moved 0.01 in x,
+  J2 moved 0.01 in y, and SW1 turned and flipped are each reported by name.
+- **Cost if wrong:** none.
+
+### CR-SEED-CHECK-OPEN-HEIGHT (ruling R38)
+
+Controller ruling (the owner may override). **An open height is a refusal, not a pass. `heightsFit` names each part
+whose height is open as a finding (status `open`, the part named, "height not on record"), never skips it. The
+owner-ruled exemptions G319 and G322 are applied by name, with the decision and the owner's words cited in the
+finding, never by widening a room.**
+
+- **How:** `tools/pcb/height-rules.ts` `heightFor` refuses an open or absent footprint. Both owner decisions are data
+  in the layout data (`leadOverBodyExemptions`): G319 binds the socket footprint's leads over the RV16AF-41's courtyard,
+  G322 the RV16AF-41's leads over the NMJ6 jack's courtyard. A lead pair no decision names is a finding that fails.
+- **Evidence:** tests/pcb/height-check.test.ts: on the committed board R1 (the axial resistor, open) is `open`; J1/J2
+  under the front-row pots cite G319; RV7 over J5 cites G322.
+- **Cost if wrong:** a candidate fails until a height is recorded.
+
+### Findings recorded for the controller (Task 9), not ruled
+
+Each is how the implementation reads the brief where the brief, the rulings and the data did not settle it. None is a
+ruling; each is visible in the code and its finding text.
+
+- **The rooms are nominal.** A body fits a face when it reaches no further than the face itself; the box's 1 mm
+  tolerance is printed beside every clearance and not taken off it, because the owner's reference build accepts the
+  1/4 in jacks over the lip at 0.03 nominal (FIG-JACKS-OVER-LIP). The Task 4 and Task 7 reports quoted a 9.7 top-face
+  room, which is 10.7 less that tolerance; at 10.7 the LEDs (9.85) fit, at 9.7 they would not.
+- **The button passes the panel by design** (EC-BUTTON: the TC-6610-17-100G through a Ø4.0 panel hole), so the layout
+  data names its footprint under `throughPanel` and the check reports it `through-panel`, not against the panel.
+- **The room under a pot body** uses the footprint's F.Fab circle (Ø17, CR-SEED-LEAD-TRIM's plan) and R27's 1.6 less
+  0.5. A part of the pot's own alternative (the button on its axis) is not judged against it: the two are never fitted
+  together.
+- **G322 is applied to every RV16AF-41 leg over an NMJ6 jack**, as its binding text reads ("a pot leg and an underside
+  jack"); on the committed board that covers RV8 over J7 as well as RV7 over J5. The owner's words were about RV7.
+- **Parts off the panel's main board are `unchecked`** by the height and volume checks, which refuses them: the hung
+  footswitch boards hang at their own z (CR-SEED-FOOTSWITCH-STACKUP), not the box's frame, and this check does not
+  model it. Until that is modelled or ruled, no h7 candidate's `heights` or `volumes` can pass.
+- **Every SMD footprint has no height on record** (`layout/heights.ts` covers through-hole parts only), so the codec
+  path's 83 parts are `open` and `heights` refuses on every h7 candidate until their heights are read.
+- **KiCad's own parity still runs** (`schematic-parity`, `drc-routed` on its report) beside `model-parity-drc`, as
+  amendment 2 keeps it. On this board KiCad 10.0.5's false `net_conflict` findings (Task 6d's finding above) fail
+  `schematic-parity` on every candidate; whether h7 drops it for the model mode is not decided here.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

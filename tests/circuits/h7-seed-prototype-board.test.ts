@@ -45,7 +45,7 @@ const BOARD_ONLY = ["MB1", "MB2", "MB3", "MB4", "MH1", "MH2", "MH3", "MH4", "MH5
 let drc: DrcReport | undefined
 /** One real parity DRC run, shared: kicad-cli takes several seconds on 311 footprints. */
 function report(): DrcReport {
-  drc ??= runDrc(BOARD, { schematicPath: path.join(DIR, `${config.basename}.kicad_sch`) })
+  drc ??= runDrc(BOARD, { parity: "kicad", schematicPath: path.join(DIR, `${config.basename}.kicad_sch`) })
   return drc
 }
 

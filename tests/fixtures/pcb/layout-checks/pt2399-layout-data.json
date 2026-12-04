@@ -1,0 +1,44 @@
+{
+  "box": {
+    "inside": { "xMin": 10, "xMax": 160, "yMin": 10, "yMax": 110 },
+    "data": {
+      "lipBandWidth": { "value": 4, "source": "test figure" },
+      "tolerance": { "value": 1, "source": "test figure" },
+      "z": {
+        "panelInnerFace": { "value": 10.7, "source": "test figure" },
+        "underside": { "value": -1.6, "source": "test figure" },
+        "lipTop": { "value": -17.3, "source": "test figure" },
+        "rim": { "value": -19.3, "source": "test figure" },
+        "backPlateCentreFace": { "value": -20.3, "source": "test figure" }
+      }
+    }
+  },
+  "heights": {
+    "partHeights": {
+      "Package_DIP:DIP-16_W7.62mm": { "above": 5.08, "below": 1.4, "source": "test figure" },
+      "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm": { "above": 7.0, "below": 1.4, "source": "test figure" },
+      "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm": { "above": 7.0, "below": 1.4, "source": "test figure" },
+      "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm": { "above": 8.0, "below": 1.4, "source": "test figure" },
+      "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm": { "above": 4.0, "below": 1.4, "source": "test figure" },
+      "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": { "above": 2.5, "below": 1.4, "source": "test figure" },
+      "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical": { "above": 8.38, "below": 0.94, "source": "test figure" }
+    },
+    "openHeights": {},
+    "leadTrim": {
+      "general": { "value": 1.4, "source": "test figure" },
+      "underPotBody": { "value": 0.6, "source": "test figure" },
+      "socketTail": { "value": 0.6, "source": "test figure" }
+    },
+    "potBodies": [],
+    "throughPanel": [],
+    "seed": null,
+    "leadOverBodyExemptions": []
+  },
+  "population": {
+    "notFitted": { "seed-default": ["output_node_filter_cap"], "board-codec": [] },
+    "alternatives": [
+      { "id": "pos_fit", "options": { "pot": ["output_mix_resistor"], "button": ["oscillator_cc0_bypass", "input_bias_resistor"] } }
+    ],
+    "choices": { "seed-default": {}, "board-codec": {} }
+  }
+}

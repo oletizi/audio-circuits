@@ -2,12 +2,12 @@
  * THE CHECKS A LAYOUT RUN RECORDS ON ITS FINAL ROUTED BOARD, through one registry (controller ruling R31).
  *
  * Each check returns `pass`, `fail` or `refused` (it could not establish that it ran: a missing input, a tool that
- * would not run). The checks that exist run for real. Each check plan 2 Task 9 adds is listed by name with status
- * `not-implemented` and the text "added by plan 2 Task 9", so a manifest written before Task 9 carries an entry for
- * it and can never be read as a pass; Task 9 replaces each entry with its check in `TASK_9_CHECKS`' place.
+ * would not run). Every check runs for real: the ones plan 2 Task 8 ported from the phase-1 probe, here, and the six
+ * plan 2 Task 9 added (`TASK_9_CHECKS`), in `./run-checks-layout.ts`. Until Task 9 those six were listed with status
+ * `not-implemented`; that status is gone with them, since nothing is listed that does not run (R31).
  *
- * `verdictOf`: `fail` if any check failed; otherwise `incomplete` while any check is `not-implemented` or `refused`;
- * `pass` only when every check passed. A refusal is never a pass.
+ * `verdictOf`: `fail` if any check failed; otherwise `incomplete` while any check is `refused`; `pass` only when every
+ * check passed. A refusal is never a pass.
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -22,8 +22,9 @@ import { measurePour, PourRefusal } from "./pour.ts"
 import type { PanelSelection } from "./panel-intent.ts"
 import { belowFloor, copperGeometry, movedParts, partPoses, readFabFloor } from "./routed-survey.ts"
 import { runStep } from "./engine-invocations.ts"
+import { layoutChecks } from "./run-checks-layout.ts"
 
-export type CheckStatus = "pass" | "fail" | "refused" | "not-implemented"
+export type CheckStatus = "pass" | "fail" | "refused"
 
 export interface CheckResult {
   readonly name: string
@@ -33,10 +34,8 @@ export interface CheckResult {
 
 export type Verdict = "pass" | "fail" | "incomplete"
 
-/** The checks plan 2 Task 9 adds (its interfaces and Review Focus 1, 4, 5, 6 and ruling 2's model-parity DRC). */
+/** The checks plan 2 Task 9 added (its interfaces and Review Focus 1, 4, 5, 6 and ruling 2's model-parity DRC). */
 export const TASK_9_CHECKS = ["anchors-unmoved", "kept-parts", "heights", "volumes", "policy", "model-parity-drc"] as const
-
-export const NOT_IMPLEMENTED = "added by plan 2 Task 9"
 
 /** The three checks one KiCad DRC report answers. */
 const DRC_CHECKS = ["drc-routed", "drc-unrouted", "schematic-parity"] as const
@@ -94,7 +93,7 @@ async function drcChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
   const schematic = path.join(path.dirname(ctx.final), `${ctx.config.basename}.kicad_sch`)
   let report: DrcReport
   try {
-    report = runDrc(ctx.final, { schematicPath: schematic })
+    report = runDrc(ctx.final, { parity: "kicad", schematicPath: schematic })
   } catch (error) {
     if (!(error instanceof DrcRefusal)) throw error
     const detail = `DRC refused: ${error.message}`
@@ -211,17 +210,14 @@ export async function runChecks(ctx: CheckContext): Promise<readonly CheckResult
   out.push(await guarded("engine-project-fab-standard", () => engineProjects(ctx)))
   out.push(await guarded("engine-connected", () => engineConnected(ctx)))
   out.push(await guarded("routed-survey", () => routedSurvey(ctx)))
-  out.push(...notImplemented())
+  out.push(...(await layoutChecks(ctx)))
   return out
 }
 
-export const notImplemented = (): readonly CheckResult[] =>
-  TASK_9_CHECKS.map((name): CheckResult => ({ name, status: "not-implemented", detail: NOT_IMPLEMENTED }))
-
-/** Every check `refused` with the reason the run stopped before the final board existed, then Task 9's listed. */
+/** Every check `refused` with the reason the run stopped before the final board existed. */
 export function stoppedChecks(reason: string): readonly CheckResult[] {
-  const names = ["grade", ...DRC_CHECKS, "engine-drc", "isolated-copper", "pour", "model", "fab-floor-not-relaxed", "engine-project-fab-standard", "engine-connected", "routed-survey"]
-  return [...names.map((name): CheckResult => ({ name, status: "refused", detail: `not run: ${reason}` })), ...notImplemented()]
+  const names = ["grade", ...DRC_CHECKS, "engine-drc", "isolated-copper", "pour", "model", "fab-floor-not-relaxed", "engine-project-fab-standard", "engine-connected", "routed-survey", ...TASK_9_CHECKS]
+  return names.map((name): CheckResult => ({ name, status: "refused", detail: `not run: ${reason}` }))
 }
 
 export function verdictOf(checks: readonly CheckResult[], runFailed: boolean): Verdict {
