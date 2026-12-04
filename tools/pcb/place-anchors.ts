@@ -69,6 +69,36 @@ export function anchorMismatches(boardText: string, where: string, anchors: read
   return out
 }
 
+/**
+ * Every way the board disagrees with the poses a person placed by hand: an absent or repeated ref, or a pose off by
+ * any amount. Whether such a footprint is locked is that person's choice, so it is not checked.
+ */
+export function ownerPlacedMismatches(boardText: string, where: string, placed: readonly AnchorPose[]): readonly string[] {
+  const poses = writtenPoses(boardText, where)
+  return placed.flatMap((a) => {
+    const found = poses.filter((p) => p.ref === a.ref)
+    const p = found[0]
+    if (found.length !== 1 || p === undefined) return [`${a.ref}: ${found.length} footprints on the board carry this reference, not one`]
+    if (p.x !== a.x || p.y !== a.y || p.rotation !== a.rotation || p.side !== a.side) {
+      return [`${a.ref}: at (${p.x}, ${p.y}) ${p.rotation} ${p.side}, not where it was placed by hand, (${a.x}, ${a.y}) ${a.rotation} ${a.side}`]
+    }
+    return []
+  })
+}
+
+/** Refuses, before anything is written, a board on which an owner-placed footprint has moved, or one that is also anchored. */
+export function requireOwnerPlaced(boardText: string, where: string, anchors: readonly AnchorPose[], placed: readonly AnchorPose[]): void {
+  const both = placed.filter((p) => anchors.some((a) => a.ref === p.ref)).map((p) => p.ref)
+  if (both.length > 0) throw new Error(`${where}: ${both.join(", ")} both anchored and owner-placed; a part is one or the other`)
+  const moved = ownerPlacedMismatches(boardText, where, placed)
+  if (moved.length > 0) {
+    throw new Error(
+      `${where}: refused before writing anything - a footprint placed by hand is not where its recorded pose says:\n  ${moved.join("\n  ")}\n` +
+        "The recorded pose is the read-back of that placement; a part that has moved since is either a new placement to read back again or an accident to undo, and which it is is not decided here.",
+    )
+  }
+}
+
 function interpreter(): string {
   const python = defaultKicadPython()
   try {
@@ -182,19 +212,23 @@ export function parkFootprints(boardPath: string, anchored: readonly string[], l
 
 /**
  * The three footprint edits a fixed geometry needs, in one pcbnew load and save: footprint Edge.Cuts stripped, the
- * anchors placed and locked, everything else parked. Every check of the three runs on the written file.
+ * anchors placed and locked, everything else parked - except the `ownerPlaced` footprints, which are left where a
+ * person put them and checked before and after. Every check runs on the written file.
  */
 export function footprintGeometry(
   boardPath: string,
   anchors: readonly AnchorPose[],
   layout: ParkLayout,
+  ownerPlaced: readonly AnchorPose[],
 ): { readonly stripped: readonly { readonly ref: string; readonly count: number }[]; readonly parked: readonly string[] } {
   const before = fs.readFileSync(boardPath, "utf8")
+  requireOwnerPlaced(before, boardPath, anchors, ownerPlaced)
   const stripped = footprintEdgeCuts(before)
-  const park = parkOps(before, boardPath, anchors.map((a) => a.ref), layout)
+  const park = parkOps(before, boardPath, [...anchors, ...ownerPlaced].map((a) => a.ref), layout)
   writePoses(boardPath, { stripEdgeCuts: true, anchors, park }, (written) => [
     ...footprintEdgeCuts(written).map((f) => `${f.ref} still carries ${f.count} Edge.Cuts graphic(s)`),
     ...anchorMismatches(written, boardPath, anchors),
+    ...ownerPlacedMismatches(written, boardPath, ownerPlaced),
     ...parkedLocked(written, boardPath, park),
   ])
   return { stripped, parked: park.groups.flat().map((m) => m.ref) }

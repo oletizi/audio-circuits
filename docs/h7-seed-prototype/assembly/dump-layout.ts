@@ -3,15 +3,16 @@
  * volumes, part heights) to JSON, for the STEP assembly scripts beside it (build-pcb.py, assemble.py).
  * Usage: bun docs/h7-seed-prototype/assembly/dump-layout.ts <out.json>
  *
- * The Seed and its sockets J1/J2 are placed at the OWNER'S pose (`ownerSocketPose()`), which plan 2 Task 6b records
- * from the board he places by hand. Until then this refuses, naming Task 6b: the assembly is not drawn with a Seed
- * nobody put there.
+ * The Seed and its sockets J1/J2 are placed at the OWNER'S pose (`ownerSocketPose()` in
+ * circuits/h7-seed-prototype/layout/owner-placement.ts), which plan 2 Task 6b read back from the board they placed by
+ * hand.
  */
 import { writeFileSync } from "node:fs"
 import { BOX } from "../../../circuits/h7-seed-prototype/layout/box.ts"
 import { MAIN_OUTLINE, FSW1_OUTLINE, FSW2_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
 import { ANCHORS } from "../../../circuits/h7-seed-prototype/layout/anchors.ts"
-import { SEED, SEED_SEATED, ownerSocketPose, seedPinPosition, seedPlacement, seedToBox, socketPoses } from "../../../circuits/h7-seed-prototype/layout/seed.ts"
+import { SEED, SEED_SEATED, seedPinPosition, seedPlacement, seedToBox, socketPoses } from "../../../circuits/h7-seed-prototype/layout/seed.ts"
+import { ownerSocketPose } from "../../../circuits/h7-seed-prototype/layout/owner-placement.ts"
 import { FIXED_VOLUMES, seedVolumes } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { PART_HEIGHTS, OPEN_HEIGHTS } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
 import { BUILDS, CHOSEN_BUILD, SHIM_WASHER, STANDOFF, STANDOFF_POSITIONS } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"

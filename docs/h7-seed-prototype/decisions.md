@@ -1479,6 +1479,9 @@ J1 turned half a turn, its pad 1 15.24 across from J1's pad 20 (`socketPoses` in
 binds is WHERE: the result below - pin 1 at box (32.05, 13.22), USB-C end to the left wall - was this rule applied to
 layout B's socket rows, and the owner places the sockets himself. `ownerSocketPose()` refuses until plan 2 Task 6b
 reads his placement back; the tests run the rule on layout B's pose as a labelled fixture and on four other poses.
+**Since Task 6b** `ownerSocketPose()` (now in `layout/owner-placement.ts`) returns the owner's J1, read back from the
+board they placed, and their pair passes this rule ("The owner's Seed placement read back" below): USB-C end to the
+RIGHT wall, J1 the front row.
 
 Controller ruling (the owner may override). **The Seed's USB-C end faces the LEFT wall** (the J_OUT_L,
 J_OUT_R and J_EXP side), and contract pin 1 is the left end of the rear socket row, box (32.05, 13.22).
@@ -2221,6 +2224,48 @@ overlap at the courtyard: one negative `courtyard_clearance` rule per pair (min 
   mechanism. Effects: the parity verdict fails until KiCad moves past 10.0.9; the 199 cap means a genuine net_conflict
   later in the board could go unreported, which the model check covers. The board test pins the shape (every parity
   finding is this description on an auto-named net) so any other finding fails it.
+
+## The owner's Seed placement read back (plan 2, Task 6b)
+
+The owner returned the board with J1 and J2 placed (docs/known-gaps.md G319), committed as they saved it in
+`9b6bc524`. Read back: **J1 at (80.137, 71.983054), 90, underside; J2 at (31.877, 56.743054), 270 (the file writes
+-90), underside**, both unlocked and grouped together; no other footprint moved. pcbnew puts J1's pad 1 at
+(80.137, 71.983054) and pad 20 at (31.877, 71.983054), J2's pad 1 at (31.877, 56.743054) and pad 20 at
+(80.137, 56.743054). The pair passes `checkSocketPair` (`layout/owner-placement.ts`): rows parallel and 15.24 apart
+to 1e-6, pin 1 across from pin 40, pin 20 across from pin 21, and J2's row a quarter turn clockwise from J1's pad
+direction (CR-SEED-SEED-HANDEDNESS). That puts the Seed's USB-C end at pin 1's end, x 80.137, toward the right wall,
+which is where the owner said they meant it (G319). J1 is the front row, J2 the rear.
+
+### CR-SEED-OWNER-PLACED
+
+Controller ruling (the owner may override). **A part the owner placed by hand is recorded as owner-placed, not as an
+anchor.** `OWNER_SOCKETS` in `layout/owner-placement.ts` carries the poses with `placedBy: "owner"` and the commit;
+the board geometry lists them as `ownerPlaced` (`tools/pcb/board-geometry.ts`). The geometry step never moves, locks
+or parks them; it checks each is still at its recorded pose, exactly, and refuses the board with nothing written
+if one has moved (`requireOwnerPlaced`, `ownerPlacedMismatches` in `tools/pcb/place-anchors.ts`). The placer places
+only what is neither anchored nor owner-placed.
+
+- **Why not anchors:** an anchor is placed and LOCKED by the tooling. The owner left J1 and J2 unlocked, and this task
+  may not edit their board, so making them anchors would leave the committed board failing the anchor check until
+  someone re-wrote it. Whether to lock them is the owner's choice about their own placement.
+- **What it leaves open:** an unlocked footprint can be dragged in the KiCad GUI. The read-back check catches any
+  move (tests and every geometry run), but does not prevent one.
+- **Cost if wrong:** if the owner wants them locked, the change is one geometry run with J1/J2 moved from
+  `ownerPlaced` to `anchors`; their poses do not change.
+
+**Two test changes follow from the board now being the owner's KiCad save rather than the geometry step's output**,
+recorded so they are not read as weakening:
+- KiCad writes a single-layer rule area as `(layer "B.Cu")` where the tooling wrote `(layers "B.Cu")`; the geometry
+  test's rule-area reader now reads both. No rule area changed in meaning (each was compared field by field).
+- "Writing the geometry again changes nothing" was a byte comparison with the committed board. The committed board's
+  parked block still has the gap J1 and J2 left, and its rule areas are in KiCad's spelling, so the step's own output
+  differs from it. The test now holds the property itself - written once, written again, the same bytes - and
+  separately that writing on the owner's board moves no anchored and no owner-placed part. A pcbnew load and save of
+  the owner's file, by itself, reproduces it byte for byte (checked).
+
+**A full exchange of J1's and J2's poses is not refused:** for two identical sockets it is the same pair turned half
+a turn about its centre, and the Seed turned with it plugs in the same way. The refused "swap" is the rows exchanged
+with each socket keeping its direction, which is the mirror image.
 
 ## Choices left open
 

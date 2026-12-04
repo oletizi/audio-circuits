@@ -19,7 +19,7 @@ import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/f
 import { placeLocal } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import type { AnchorPose } from "../../tools/pcb/board-geometry.ts"
-import { anchorMismatches, parkFootprints, placeAnchors, writtenPoses } from "../../tools/pcb/place-anchors.ts"
+import { anchorMismatches, footprintGeometry, ownerPlacedMismatches, parkFootprints, placeAnchors, writtenPoses } from "../../tools/pcb/place-anchors.ts"
 
 const FSW1 = path.resolve(import.meta.dir, "../fixtures/pcb/two-part-board/two-part-board.kicad_pcb")
 const FP_DIR = defaultFootprintDir(defaultKicadCli())
@@ -128,5 +128,35 @@ test("parked footprints are unlocked and off the board's right edge, the first g
     expect(j13 !== undefined && j13.x > 47.5).toBe(true)
     // the anchored part is untouched by parking
     expect(anchorMismatches(fs.readFileSync(board, "utf8"), board, ANCHORS.filter((a) => a.ref === "SW7"))).toEqual([])
+  })
+}, 60000)
+
+/**
+ * An OWNER-PLACED footprint (a person's hand placement, recorded as a pose: the h7 Seed prototype's J1/J2, plan 2
+ * Task 6b) is neither moved, locked nor parked by the geometry step; it is checked, and a board where it has moved
+ * since it was recorded is refused before anything is written.
+ */
+test("an owner-placed footprint is left exactly where it is, not parked, and a moved one refuses", () => {
+  onCopy((board) => {
+    placeAnchors(board, ANCHORS.filter((a) => a.ref === "SW7"))
+    const j13 = writtenPoses(fs.readFileSync(board, "utf8"), board).find((p) => p.ref === "J13")
+    if (j13 === undefined) throw new Error("no J13 on the fixture")
+    const rotation = j13.rotation === 0 || j13.rotation === 90 || j13.rotation === 180 || j13.rotation === 270 ? j13.rotation : undefined
+    if (rotation === undefined) throw new Error(`J13 is at ${j13.rotation}, not a quarter turn`)
+    const owner: readonly AnchorPose[] = [{ ref: "J13", x: j13.x, y: j13.y, rotation, side: j13.side }]
+    const layout = { parkFirst: [], outlineRight: 37.5, outlineTop: 70.5, margin: 10, width: 100, gap: 2 }
+    expect(ownerPlacedMismatches(fs.readFileSync(board, "utf8"), board, owner)).toEqual([])
+    const done = footprintGeometry(board, ANCHORS.filter((a) => a.ref === "SW7"), layout, owner)
+    expect(done.parked).toEqual([])
+    const after = writtenPoses(fs.readFileSync(board, "utf8"), board).find((p) => p.ref === "J13")
+    expect(after).toEqual(j13)
+    // negative control: the recorded pose no longer matches the board, so the step refuses and writes nothing
+    const moved = [{ ...owner[0] ?? { ref: "", x: 0, y: 0, rotation: 0, side: "top" }, x: j13.x + 0.01 }]
+    expect(ownerPlacedMismatches(fs.readFileSync(board, "utf8"), board, moved)).toEqual([`J13: at (${j13.x}, ${j13.y}) ${j13.rotation} ${j13.side}, not where it was placed by hand, (${j13.x + 0.01}, ${j13.y}) ${rotation} ${j13.side}`])
+    const before = fs.readFileSync(board, "utf8")
+    expect(() => footprintGeometry(board, ANCHORS.filter((a) => a.ref === "SW7"), layout, moved)).toThrow(/placed by hand/)
+    expect(fs.readFileSync(board, "utf8")).toBe(before)
+    // a part cannot be both anchored and owner-placed
+    expect(() => footprintGeometry(board, ANCHORS, layout, owner)).toThrow(/both anchored and owner-placed/)
   })
 }, 60000)

@@ -21,7 +21,9 @@ try {
   const w = writeBoardGeometry(board, config.basename, geometry, config.projectLibraries)
   console.log(`footprint Edge.Cuts stripped: ${w.stripped.length === 0 ? "none" : w.stripped.map((f) => `${f.ref} (${f.count})`).join(", ")}`)
   console.log(`anchored and locked: ${geometry.anchors.length} (${geometry.anchors.map((a) => a.ref).join(", ")})`)
-  console.log(`parked off the board, unlocked: ${w.parked.length}${w.parked.length > 0 ? `, first ${w.parked.slice(0, 3).join(", ")}` : ""}`)
+  const owner = geometry.ownerPlaced ?? []
+  console.log(`placed by hand, checked and left where they are: ${owner.length}${owner.length > 0 ? ` (${owner.map((a) => a.ref).join(", ")})` : ""}`)
+  console.log(`parked off the board, unlocked:${w.parked.length}${w.parked.length > 0 ? `, first ${w.parked.slice(0, 3).join(", ")}` : ""}`)
   console.log(`outline: a ${geometry.outline.length - 1}-vertex polygon (replaced ${w.outlineReplaced} Edge.Cuts shape(s))`)
   console.log(`rule areas: ${w.ruleAreas}; routed holes: ${w.holes}; cut-outs: ${w.cutouts}; board-only footprints: ${w.boardOnly}`)
   console.log(`wrote ${board}`)

@@ -23,10 +23,10 @@
  * above, y down the screen) from the direction pin 1 to pin 20. That rule stands wherever the sockets go.
  *
  * WHERE THE SOCKETS GO IS THE OWNER'S, NOT THIS FILE'S. Until 2026-12-02 this file fixed J1 and J2 at layout B's
- * socket rows (MC:253). The owner then took the Seed's placement for himself ("Then I will place the daisy seed by
+ * socket rows (MC:253). The owner then took the Seed's placement for themself ("Then I will place the daisy seed by
  * hand", plan 2's amendment), so every Seed-dependent position here is a function of J1's pose (`SocketPose`), and
- * J2's pose is derived from J1's by the rule above (`socketPoses`). Plan 2 Task 6b reads his pose back from the board
- * he returns; until then `ownerSocketPose()` refuses, and nothing in production code stands in a pose for his.
+ * J2's pose is derived from J1's by the rule above (`socketPoses`). Plan 2 Task 6b read their pose back from the board
+ * they returned: `ownerSocketPose()` in `./owner-placement.ts`, which checks the pair against this rule.
  */
 import { BOX } from "./box.ts"
 import { placeLocal, type Point, type Pose, type Rotation } from "./pose.ts"
@@ -206,15 +206,10 @@ export function seedPinPosition(j1: SocketPose, contractPin: number): Point {
 }
 
 /**
- * The owner's pose for J1. HE PLACES THE SEED BY HAND (plan 2's amendment, 2026-12-02), and plan 2 Task 6b reads his
- * placement back from the board he returns and records it here. Until it does this refuses: a pose stood in for his,
- * layout B's or any other, would put the Seed's volumes and the routing somewhere he has not put the Seed.
+ * Where pad n (1..20) of a socket at `pose` lands: the footprint's pad n is at (0, 2.54(n-1)) (`SOCKET_FP`;
+ * tests/circuits/h7-seed-prototype-owner-placement.test.ts re-reads the footprint file and holds every pad to this).
  */
-export function ownerSocketPose(): SocketPose {
-  throw new Error(
-    "layout/seed.ts: J1/J2's pose is the owner's and is not recorded yet. He places the Seed's sockets by hand on " +
-      "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb (HAND-PLACEMENT.md beside it says how), and plan 2 Task 6b reads his placement " +
-      "back from that board and records it in ownerSocketPose(). Nothing stands in for it before Task 6b: not layout " +
-      "B's pose, and not any other.",
-  )
+export function socketPad(pose: SocketPose, n: number): Point {
+  if (!Number.isInteger(n) || n < 1 || n > 20) throw new Error(`socket pad ${n} is not 1..20; ${SOCKET_FP}`)
+  return placeLocal(pose, { x: 0, y: (n - 1) * PITCH })
 }

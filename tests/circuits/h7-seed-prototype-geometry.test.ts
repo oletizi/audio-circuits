@@ -24,11 +24,11 @@ import { HUNG_BOARD_ANCHORS } from "../../circuits/h7-seed-prototype/layout/foot
 import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { placeLocal } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { HUNG_BOARDS, PANEL_OUTLINE, PANEL_SLOTS, toBox } from "../../circuits/h7-seed-prototype/layout/panel.ts"
-import { socketPoses } from "../../circuits/h7-seed-prototype/layout/seed.ts"
+import { OWNER_SOCKETS } from "../../circuits/h7-seed-prototype/layout/owner-placement.ts"
 import { boardPath, loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
 import { placedCourtyards } from "../../tools/pcb/board-outline.ts"
 import { edgeCutsShapes, footprintEdgeCuts, openRing, sameRing } from "../../tools/pcb/edge-cuts.ts"
-import { anchorMismatches, placeAnchors, writtenPoses } from "../../tools/pcb/place-anchors.ts"
+import { anchorMismatches, ownerPlacedMismatches, placeAnchors, writtenPoses } from "../../tools/pcb/place-anchors.ts"
 import { RULE_AREA_PREFIX } from "../../tools/pcb/place-keepouts.ts"
 import { writeBoardGeometry } from "../../tools/pcb/pcb-geometry.ts"
 
@@ -38,8 +38,18 @@ const BOARD = boardPath(config)
 const text = (): string => fs.readFileSync(BOARD, "utf8")
 const geometry = BOARD_GEOMETRY_SOURCE.panel
 const BOARD_ONLY = new Set(geometry.boardOnlyFootprints.map((f) => f.ref))
+const OWNER_PLACED = (() => {
+  const o = geometry.ownerPlaced
+  if (o === undefined) throw new Error("the h7 board geometry records no owner-placed footprints; plan 2 Task 6b records J1 and J2 there")
+  return o
+})()
+const OWNER_REFS = new Set(OWNER_PLACED.map((p) => p.ref))
 
-/** Every rule area on a board: its name, layers, keep-out flags and polygon. */
+/**
+ * Every rule area on a board: its name, layers, keep-out flags and polygon. KiCad writes a zone on one layer as
+ * `(layer "B.Cu")` and on several as `(layers ...)`: the owner's save from the KiCad GUI (plan 2 Task 6b) wrote the
+ * single-layer footprint keep-outs the first way, where the tooling's own text wrote `(layers "B.Cu")`. Both are read.
+ */
 function ruleAreas(boardText: string) {
   return parseSexpr(boardText).nodes.filter((n) => n.name === "zone" && child(n, "keepout") !== undefined).map((z) => {
     const keepout = child(z, "keepout")
@@ -47,7 +57,7 @@ function ruleAreas(boardText: string) {
     const pts = child(child(z, "polygon") ?? z, "pts")?.nodes.filter((n) => n.name === "xy").map((n) => ({ x: Number(n.atoms[0]), y: Number(n.atoms[1]) })) ?? []
     return {
       name: child(z, "name")?.atoms[0] ?? "",
-      layers: child(z, "layers")?.atoms ?? [],
+      layers: child(z, "layers")?.atoms ?? child(z, "layer")?.atoms ?? [],
       flags: { tracks: flag("tracks"), vias: flag("vias"), pads: flag("pads"), copperpour: flag("copperpour"), footprints: flag("footprints") },
       pts,
     }
@@ -102,6 +112,21 @@ describe("anchors and board-only footprints", () => {
     expect(geometry.anchors.length).toBe(27)
     expect(anchorMismatches(text(), BOARD, geometry.anchors)).toEqual([])
   })
+  test("the owner-placed J1 and J2 are at the poses recorded from their hand placement (plan 2 Task 6b), and a move is caught", () => {
+    expect(OWNER_PLACED).toEqual((["J1", "J2"] as const).map((ref) => {
+      const s = OWNER_SOCKETS[ref]
+      return { ref, x: s.x, y: s.y, rotation: s.rotation, side: s.side }
+    }))
+    expect(geometry.anchors.filter((a) => OWNER_REFS.has(a.ref))).toEqual([])
+    expect(ownerPlacedMismatches(text(), BOARD, OWNER_PLACED)).toEqual([])
+    // negative control: the same check on the board with J1 nudged 0.01
+    onCopy((board) => {
+      const j1 = OWNER_PLACED.find((p) => p.ref === "J1")
+      if (j1 === undefined) throw new Error("no owner-placed J1")
+      placeAnchors(board, [{ ...j1, x: j1.x + 0.01 }])
+      expect(ownerPlacedMismatches(fs.readFileSync(board, "utf8"), board, OWNER_PLACED).map((m) => m.split(":")[0])).toEqual(["J1"])
+    })
+  }, 60000)
   test("each hung board's switch, read back from the panel and mapped to the box, is at its box anchor", () => {
     const poses = writtenPoses(text(), BOARD)
     for (const b of HUNG_BOARDS) for (const a of HUNG_BOARD_ANCHORS[b]) {
@@ -176,32 +201,25 @@ describe("keep-outs", () => {
 })
 
 describe("the hand-off", () => {
-  test("every other footprint is parked right of the panel, unlocked, without overlap; J1 and J2 first, as a valid pair", () => {
+  test("every other footprint is parked right of the panel, unlocked, without overlap; J1 and J2 are on the main board, as the owner placed them", () => {
     const t = text()
     const anchored = new Set(geometry.anchors.map((a) => a.ref))
     const right = Math.max(...PANEL_OUTLINE.map((p) => p.x))
-    const parked = placedCourtyards(t, BOARD).filter((c) => !anchored.has(c.ref) && !BOARD_ONLY.has(c.ref))
-    expect(parked.length).toBe(299 - 27)
+    const unplaced = (ref: string): boolean => !anchored.has(ref) && !BOARD_ONLY.has(ref) && !OWNER_REFS.has(ref)
+    const parked = placedCourtyards(t, BOARD).filter((c) => unplaced(c.ref))
+    expect(parked.length).toBe(299 - 27 - 2)
     for (const c of parked) expect({ ref: c.ref, off: c.box.x0 > right }).toEqual({ ref: c.ref, off: true })
-    for (const p of writtenPoses(t, BOARD).filter((q) => !anchored.has(q.ref) && !BOARD_ONLY.has(q.ref))) expect({ ref: p.ref, locked: p.locked }).toEqual({ ref: p.ref, locked: false })
+    for (const p of writtenPoses(t, BOARD).filter((q) => unplaced(q.ref))) expect({ ref: p.ref, locked: p.locked }).toEqual({ ref: p.ref, locked: false })
     const overlaps: string[] = []
     parked.forEach((a, i) => parked.slice(i + 1).forEach((b) => {
       if (a.box.x0 < b.box.x1 && b.box.x0 < a.box.x1 && a.box.y0 < b.box.y1 && b.box.y0 < a.box.y1) overlaps.push(`${a.ref}/${b.ref}`)
     }))
     expect(overlaps).toEqual([])
-    const poses = writtenPoses(t, BOARD)
-    const j1 = poses.find((p) => p.ref === "J1")
-    const j2 = poses.find((p) => p.ref === "J2")
-    if (j1 === undefined || j2 === undefined) throw new Error("J1 or J2 is not on the board")
-    expect([j1.side, j2.side, j1.locked, j2.locked, j1.rotation]).toEqual(["bottom", "bottom", false, false, 270])
-    const pair = socketPoses({ x: j1.x, y: j1.y, rotation: 270, side: j1.side })
-    expect({ x: j2.x, y: j2.y, rotation: j2.rotation }).toEqual({ x: pair.J2.x, y: pair.J2.y, rotation: pair.J2.rotation })
-    const pairBox = parked.filter((c) => c.ref === "J1" || c.ref === "J2")
-    const top = Math.min(...pairBox.map((c) => c.box.y0))
-    const left = Math.min(...pairBox.map((c) => c.box.x0))
-    expect(parked.filter((c) => c.box.x0 < left - 1e-6 && c.box.y0 < top + 1e-6).map((c) => c.ref)).toEqual([])
     // Beside the main board: the block starts level with its top.
-    expect(Math.abs(top - Math.min(...MAIN_OUTLINE.map((p) => p.y)))).toBeLessThan(1)
+    expect(Math.abs(Math.min(...parked.map((c) => c.box.y0)) - Math.min(...MAIN_OUTLINE.map((p) => p.y)))).toBeLessThan(1)
+    // J1 and J2 are inside the main board's outline, not parked
+    const mainRight = Math.max(...MAIN_OUTLINE.map((p) => p.x))
+    for (const c of placedCourtyards(t, BOARD).filter((q) => OWNER_REFS.has(q.ref))) expect({ ref: c.ref, onMain: c.box.x1 < mainRight }).toEqual({ ref: c.ref, onMain: true })
   })
 
   test("KiCad's DRC finds no malformed outline and nothing in a keep-out", () => {
@@ -212,16 +230,37 @@ describe("the hand-off", () => {
     })
   }, 60000)
 
-  test("writing the geometry again changes nothing; a changed anchor moves only that part", () => {
+  /**
+   * The committed board is the owner's save from the KiCad GUI (plan 2 Task 6b), not this step's output: the GUI wrote
+   * the rule areas in its own spelling, and the parked block still has the gap J1 and J2 left. So the step's
+   * idempotence is held on its own output - written once, written again, the same bytes - and what writing it on the
+   * owner's board may change is held separately: no anchored and no owner-placed footprint moves.
+   */
+  test("writing the geometry again changes nothing; it moves no anchored or owner-placed part; a changed anchor moves only that part", () => {
     onCopy((board) => {
       const committed = text()
       writeBoardGeometry(board, config.basename, geometry, config.projectLibraries)
-      expect(fs.readFileSync(board, "utf8")).toBe(committed)
+      const once = fs.readFileSync(board, "utf8")
+      const fixed = (t: string, where: string) => writtenPoses(t, where).filter((p) => geometry.anchors.some((a) => a.ref === p.ref) || OWNER_REFS.has(p.ref))
+      expect(fixed(once, board)).toEqual(fixed(committed, "committed"))
+      writeBoardGeometry(board, config.basename, geometry, config.projectLibraries)
+      expect(fs.readFileSync(board, "utf8")).toBe(once)
       const moved = { ...geometry, anchors: geometry.anchors.map((a) => (a.ref === "K1" ? { ...a, x: a.x + 0.01 } : a)) }
       writeBoardGeometry(board, config.basename, moved, config.projectLibraries)
       const after = writtenPoses(fs.readFileSync(board, "utf8"), board)
-      const before = writtenPoses(committed, "committed")
+      const before = writtenPoses(once, "written once")
       expect(after.filter((p) => JSON.stringify(p) !== JSON.stringify(before.find((q) => q.ref === p.ref))).map((p) => p.ref)).toEqual(["K1"])
     })
-  }, 180000)
+  }, 240000)
+
+  test("a board where an owner-placed part has moved is refused, and nothing is written", () => {
+    onCopy((board) => {
+      const j2 = OWNER_PLACED.find((p) => p.ref === "J2")
+      if (j2 === undefined) throw new Error("no owner-placed J2")
+      placeAnchors(board, [{ ...j2, y: j2.y - 0.1 }])
+      const before = fs.readFileSync(board, "utf8")
+      expect(() => writeBoardGeometry(board, config.basename, geometry, config.projectLibraries)).toThrow(/J2: .*placed by hand/)
+      expect(fs.readFileSync(board, "utf8")).toBe(before)
+    })
+  }, 120000)
 })

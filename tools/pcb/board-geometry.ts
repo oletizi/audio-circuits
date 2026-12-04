@@ -105,6 +105,12 @@ export interface BoardGeometry {
   readonly outline: readonly GeometryPoint[]
   readonly cutouts: readonly CutoutSpec[]
   readonly anchors: readonly AnchorPose[]
+  /**
+   * Footprints a person placed by hand, at the poses read back from the board they returned (the h7 Seed prototype's
+   * J1/J2, plan 2 Task 6b). The geometry step neither moves, locks nor parks them; it checks they are still where they
+   * were placed and refuses the board, writing nothing, if one has moved. Absent when nobody has placed anything.
+   */
+  readonly ownerPlaced?: readonly AnchorPose[]
   readonly keepouts: readonly KeepoutSpec[]
   readonly holes: readonly HoleSpec[]
   readonly boardOnlyFootprints: readonly BoardOnlyFootprintSpec[]
@@ -268,6 +274,7 @@ export function boardGeometry(value: unknown, where: string): BoardGeometry {
     outline: closedPolygon(r["outline"], `${where}.outline`),
     cutouts: cutoutSpecs(r["cutouts"], `${where}.cutouts`),
     anchors: anchorPoses(r["anchors"], `${where}.anchors`),
+    ...(r["ownerPlaced"] !== undefined ? { ownerPlaced: anchorPoses(r["ownerPlaced"], `${where}.ownerPlaced`) } : {}),
     keepouts: keepoutSpecs(r["keepouts"], `${where}.keepouts`),
     holes: holeSpecs(r["holes"], `${where}.holes`),
     boardOnlyFootprints: boardOnlySpecs(r["boardOnlyFootprints"], `${where}.boardOnlyFootprints`),

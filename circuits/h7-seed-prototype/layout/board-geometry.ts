@@ -18,8 +18,8 @@
  * - the Ø3.2 standoff holes as drilled NPTH footprints, `MountingHole_3.2mm_M3_Washer7.0mm`
  *   (docs/standards/pcbway-fab-rules.md:36): MH1-MH4 on the main board, MH5-MH6 on FSW1, MH7-MH8 on FSW2;
  * - the mouse bites MB1-MB4, one per tab;
- * - the Seed sockets J1 and J2 parked first, as a pair in their relative pose (`socketPoses`), on the underside, to the
- *   right of the main board, for the owner to place (HAND-PLACEMENT.md beside the board).
+ * - the Seed sockets J1 and J2 as the owner placed them by hand (plan 2 Task 6b, `./owner-placement.ts`): checked
+ *   where they are, never moved, locked or parked.
  *
  * Only `BOARD_KEEPOUTS` become rule areas. The mechanical volumes (`FIXED_VOLUMES`, `seedVolumes`) never do.
  */
@@ -30,7 +30,7 @@ import { MAIN_OUTLINE } from "./outline.ts"
 import {
   HUNG_BOARDS, MOUSE_BITE_FOOTPRINT, MOUSE_BITES, PANEL_BOARDS, PANEL_OUTLINE, PANEL_SLOTS, poseToPanel, toPanel, type HungBoard,
 } from "./panel.ts"
-import { socketPoses } from "./seed.ts"
+import { OWNER_SOCKETS, ownerSocketPose } from "./owner-placement.ts"
 import type { BoardGeometry } from "../../../tools/pcb/board-geometry.ts"
 
 const pose = (a: { ref: string; x: number; y: number; rotation: 0 | 90 | 180 | 270; side: "top" | "bottom" }) =>
@@ -84,14 +84,13 @@ const boardOnlyFootprints: BoardGeometry["boardOnlyFootprints"] = [
 ]
 
 /**
- * J1 and J2 as the owner gets them: J1 on the underside with its pads running +x from pin 1, and J2 where the
- * handedness rule puts it relative to J1 (rows 15.24 apart, CR-SEED-SEED-HANDEDNESS). Moving or turning the two
- * TOGETHER keeps them a valid pair; that is the only reason they are parked as one group. This pose is a parking
- * pose relative to the group, and is not, and does not suggest, where the Seed goes.
+ * J1 and J2 where the owner placed them by hand (plan 2 Task 6b, `./owner-placement.ts`), after the recorded pair
+ * passes the handedness check. Until Task 6b they were parked first as a pair for the owner to place; that parking
+ * pose is gone with the hand-off it served.
  */
-const SOCKET_PAIR = (() => {
-  const p = socketPoses({ x: 0, y: 0, rotation: 270, side: "bottom" })
-  return [{ ref: "J1", ...p.J1 }, { ref: "J2", ...p.J2 }]
+const OWNER_PLACED = (() => {
+  ownerSocketPose()
+  return (["J1", "J2"] as const).map((ref) => pose(OWNER_SOCKETS[ref]))
 })()
 
 /**
@@ -117,13 +116,14 @@ export const BOARD_GEOMETRY_SOURCE: Readonly<Record<"panel", BoardGeometry>> = {
       ...ANCHORS.filter((a) => !FOOTSWITCH_AXES.includes(a.ref)).map(pose),
       ...HUNG_BOARDS.flatMap((b) => HUNG_BOARD_ANCHORS[b].map((a) => poseToPanel(b, pose(a)))),
     ],
+    ownerPlaced: OWNER_PLACED,
     keepouts: [
       ...BOARD_KEEPOUTS.map(mainKeepout),
       ...HUNG_BOARDS.flatMap((b) => named<BoardKeepout>(BOARD_KEEPOUTS, standoffNames(b), "keep-out").map((k) => hungKeepout(b, k))),
     ],
     holes: named<BoardHole>(BOARD_HOLES, AXIS_HOLES, "hole").map((h) => ({ name: h.name, x: h.x, y: h.y, diameter: h.diameter })),
     boardOnlyFootprints,
-    parkFirst: [{ members: SOCKET_PAIR }],
+    parkFirst: [],
     parkOrigin: { x: MAIN_RIGHT, y: MAIN_TOP },
     crossBoard: { boards: PANEL_BOARDS.map((b) => ({ name: b.name, outline: b.outline })), nets: CROSS_BOARD_NETS },
   },

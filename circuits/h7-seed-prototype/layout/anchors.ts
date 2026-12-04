@@ -19,7 +19,7 @@
  * THE ANCHORS ARE THE ENCLOSURE-INTERFACE PARTS ONLY (plan 2's amendment, 2026-12-02): the jacks, pots and buttons,
  * LEDs, relays, the rear-wall USB-C and MIDI jacks, and the footswitch axes. The Seed sockets J1 and J2 are NOT
  * anchors: layout B's socket rows (MC:253) were "based on nothing but what seemed easiest" (the owner), and he places
- * the Seed by hand. Their pose is `ownerSocketPose()` in `./seed.ts`, recorded by plan 2 Task 6b.
+ * the Seed by hand. Their poses are owner-placed, `OWNER_SOCKETS` in `./owner-placement.ts`, read back by plan 2 Task 6b.
  */
 import type { Pose } from "./pose.ts"
 import { REAR_WALL_ANCHORS } from "./rear-wall.ts"

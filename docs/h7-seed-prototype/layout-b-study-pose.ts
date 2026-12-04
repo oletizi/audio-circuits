@@ -5,7 +5,7 @@
  * the record of that exchange, so the scripts keep the pose they were drawn at, here, to stay reproducible.
  *
  * THIS IS NOT THE SEED'S POSE. The Seed's pose is the owner's, `ownerSocketPose()` in
- * `circuits/h7-seed-prototype/layout/seed.ts`, recorded by plan 2 Task 6b. Nothing under `circuits/` or `tools/` may
+ * `circuits/h7-seed-prototype/layout/owner-placement.ts`, recorded by plan 2 Task 6b. Nothing under `circuits/` or `tools/` may
  * import this file; `tests/circuits/h7-seed-prototype-layout-data.test.ts` holds that.
  *
  * The module outline is here for the same reason: ruling 4 reserved our own module's 55 x 55 outline at layout B's

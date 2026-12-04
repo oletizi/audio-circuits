@@ -21,9 +21,10 @@ import { ANCHORS, FOOTSWITCH_AXES, LAYOUT_B_ANCHORS, type Anchor } from "../../c
 import { placeLocal, placeRect, type Point, type Rect } from "../../circuits/h7-seed-prototype/layout/pose.ts"
 import { readFootprintGeometry, type FootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import {
-  SEED, SEED_SEATED, ownerSocketPose, seatedDepthBelowUnderside, seedPinPosition, seedPlacement, seedToBox, socketPoses,
+  SEED, SEED_SEATED, seatedDepthBelowUnderside, seedPinPosition, seedPlacement, seedToBox, socketPoses,
   type SocketPose,
 } from "../../circuits/h7-seed-prototype/layout/seed.ts"
+import { ownerSocketPose } from "../../circuits/h7-seed-prototype/layout/owner-placement.ts"
 import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE, REAR_EDGE_CLEARANCE, WALL_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { REAR_EDGE_TABS } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
 import { RULE_MINIMUMS } from "../../tools/pcb/fab-standard.ts"
@@ -245,9 +246,9 @@ const mismatches = (sockets: SocketAnchors, j1: SocketPose): number[] => Array.f
 })
 
 describe("the Seed in its sockets", () => {
-  test("J1 and J2 are not anchors: the owner places them, and a caller with no pose is refused naming Task 6b", () => {
+  test("J1 and J2 are not anchors: the owner placed them, and their pose is the one plan 2 Task 6b read back", () => {
     expect(ANCHORS.filter((a) => a.ref === "J1" || a.ref === "J2")).toEqual([])
-    expect(() => ownerSocketPose()).toThrow(/Task 6b/)
+    expect(ownerSocketPose()).toEqual({ x: 80.137, y: 71.983054, rotation: 90, side: "bottom" })
   })
   test("no production module carries a layout-B Seed pose: nothing under circuits/ or tools/ imports the study pose", () => {
     const root = path.resolve(import.meta.dir, "../..")

@@ -8,7 +8,8 @@
  *   bodies that intersect it in three dimensions, except the designators in `permits`. It says nothing about copper.
  *   Task 9 checks them; they are never written as Rule Areas. `FIXED_VOLUMES` stand wherever the Seed goes;
  *   `seedVolumes(j1)` are the Seed's own, placed from J1's pose (`./seed.ts`), which is the owner's (plan 2's
- *   amendment) - so a caller takes `ownerSocketPose()`, which refuses until plan 2 Task 6b records his placement.
+ *   amendment) - so a caller takes `OWNER_SEED_VOLUMES` (`./owner-placement.ts`), computed at the pose plan 2 Task 6b
+ *   read back from their hand placement.
  *
  * NO MODULE-OUTLINE VOLUME. Ruling 4 reserved our own module's 55 x 55 outline under the board at layout B's socket
  * position; it is withdrawn (docs/h7-seed-prototype/decisions.md, "Ruling 4 withdrawn") now that the owner places the
