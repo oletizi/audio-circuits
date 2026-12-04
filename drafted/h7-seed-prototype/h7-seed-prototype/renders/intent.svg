@@ -67,8 +67,8 @@
 <text x="1599.36" y="90" font-size="11" font-weight="400" text-anchor="end" fill="#808080" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">box inside walls</text>
 <rect x="1054.17" y="458.52" width="348.56" height="124.57" stroke="#0b6e75" stroke-width="2.4" fill="#0b6e75" fill-opacity="0.08"/>
 <rect x="1054.17" y="458.52" width="348.56" height="124.57" stroke="none" stroke-width="1" fill="url(#hatch)" fill-opacity="0.35"/>
-<rect x="1010.45" y="122.42" width="159.23" height="331.22" stroke="#c0392b" stroke-width="2.4" fill="#c0392b" fill-opacity="0.13"/>
-<rect x="1169.68" y="122.42" width="289.5" height="331.22" stroke="#8e44ad" stroke-width="2.4" fill="#8e44ad" fill-opacity="0.13"/>
+<rect x="1014.87" y="122.42" width="210.54" height="331.22" stroke="#c0392b" stroke-width="2.4" fill="#c0392b" fill-opacity="0.13"/>
+<rect x="1225.41" y="122.42" width="214.96" height="331.22" stroke="#8e44ad" stroke-width="2.4" fill="#8e44ad" fill-opacity="0.13"/>
 <path d="M919.03,102.6 L1091.19,102.6 L1091.19,100.29 L1160.82,100.29 L1160.82,102.6 L1207.18,102.6 L1207.18,99.96 L1232.92,99.96 L1232.92,102.6 L1261.96,102.6 L1261.96,99.96 L1287.7,99.96 L1287.7,102.6 L1299.58,102.6 L1299.58,99.96 L1325.32,99.96 L1325.32,102.6 L1354.36,102.6 L1354.36,99.96 L1380.1,99.96 L1380.1,102.6 L1536.13,102.6 L1536.13,159.23 L1589.46,159.23 L1589.46,608.03 L1536.13,608.03 L1536.13,661.36 L1503.66,661.36 L1503.66,671.92 L1510.26,671.92 L1510.26,770.92 L1351.86,770.92 L1351.86,671.92 L1358.46,671.92 L1358.46,661.36 L1096.7,661.36 L1096.7,671.92 L1103.3,671.92 L1103.3,770.92 L944.9,770.92 L944.9,671.92 L951.5,671.92 L951.5,661.36 L919.03,661.36 L919.03,608.03 L865.7,608.03 L865.7,159.23 L919.03,159.23 L919.03,102.6 Z" stroke="#1b1b1b" stroke-width="2.2" fill="none"/>
 <path d="M991.1,661.36 L1057.1,661.36 L1057.1,671.92 L991.1,671.92 L991.1,661.36 Z" stroke="#1b1b1b" stroke-width="1.4" fill="#ffffff"/>
 <path d="M1398.06,661.36 L1464.06,661.36 L1464.06,671.92 L1398.06,671.92 L1398.06,661.36 Z" stroke="#1b1b1b" stroke-width="1.4" fill="#ffffff"/>
@@ -92,8 +92,8 @@
 <circle cx="1374.96" cy="610.8" r="22.46" stroke="#a31515" stroke-width="1.6" fill="url(#hatch)"/>
 <circle cx="1487.16" cy="610.8" r="22.46" stroke="#a31515" stroke-width="1.6" fill="url(#hatch)"/>
 <text x="1060.17" y="476.52" font-size="14" font-weight="700" text-anchor="start" fill="#0b6e75" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">seed (2) EXCLUSIVE</text>
-<text x="1016.45" y="140.42" font-size="14" font-weight="700" text-anchor="start" fill="#c0392b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">underside_tall (10)</text>
-<text x="1175.68" y="140.42" font-size="14" font-weight="700" text-anchor="start" fill="#8e44ad" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">codec_path (83)</text>
+<text x="1020.87" y="140.42" font-size="14" font-weight="700" text-anchor="start" fill="#c0392b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">underside_tall (10)</text>
+<text x="1231.41" y="140.42" font-size="14" font-weight="700" text-anchor="start" fill="#8e44ad" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">codec_path (83)</text>
 <text x="923.55" y="496" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J16</text>
 <text x="1551.01" y="480.16" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J3</text>
 <text x="1531.61" y="234.64" font-size="11" font-weight="400" text-anchor="middle" fill="#333333" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J4</text>
@@ -124,5 +124,5 @@
 <rect x="40" y="919.2" width="34" height="16" stroke="#d98200" stroke-width="1.4" fill="none" stroke-dasharray="5 3"/>
 <text x="84" y="931.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">top face: footswitch collar, parts under it no taller than 2.61</text>
 <text x="40" y="971.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Zones are the intent's blocks resolved against the main board's outline (x 1.50..111.16, y 0.60..85.66); the count is the block's parts. A zone on one face may overlap a zone on the other.</text>
-<text x="40" y="993.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">No zone (placed by connectivity): bypass (7, top face), panel (40, top face), io (41, top face).</text>
-<text x="40" y="1015.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Locked by must_lock (derived): 29 parts. Two hung boards: rules and fab floor only; J13 and J15 are not placed. Every part: 2 mm courtyard to courtyard (G315).</text></svg>
+<text x="40" y="993.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">No zone (placed by connectivity): bypass (7, either face), panel (40, either face), io (41, either face).</text>
+<text x="40" y="1015.2" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Locked by must_lock (derived): 29 parts. Two hung boards: rules and fab floor only; J13 and J15 are not placed. Part spacing: courtyards may touch, never overlap (G326, R25).</text></svg>

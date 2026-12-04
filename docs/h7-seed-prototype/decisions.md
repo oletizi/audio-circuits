@@ -2497,6 +2497,43 @@ whose trimmed leads end 4.6 above the Seed's highest volume.
 - **Cost if wrong:** a module of a different size would not fit; the owner's module socket placement was explicitly
   left to them (G317).
 
+### CR-SEED-PART-SPACING-COURTYARD (ruling R25)
+
+Controller ruling (the owner may override), implementing the owner's decision G326 (docs/known-gaps.md: *"reduce the
+spacing requirement to industry standards"*). **On this board the part-to-part spacing is the footprint courtyard:
+the assembly room is already inside each footprint's courtyard, and the rule is courtyard to courtyard >= 0 mm -
+courtyards may touch, never overlap.** It replaces G315's 2 mm on this board only. **G315 still governs every other
+board**: G326 was asked about this board alone.
+
+- **Source, read for this ruling (2026-12-03), not from memory.** The KiCad Library Convention, rule F5.3 "Courtyard
+  layer requirements", from its source file
+  https://gitlab.com/kicad/libraries/klc/-/raw/master/content/footprint/F5/F5.3.adoc (sha256
+  b3fd69fdc526de034d02aec31264e49a93e98359e5d35b9dce2c21caebafd08a; the rendered page https://klc.kicad.org/footprint/f5/f5.3/
+  refused the fetch, HTTP 403): *"The component courtyard is defined as the smallest rectangular area that provides a
+  minimum electrical and mechanical clearance around the combined component body and land pattern boundaries."*
+  (citing IPC-7351C), and *"Unless otherwise specified, clearance is `0.25mm`. This shrinks to `0.15mm` for parts
+  smaller than 1.5mm in any dimension."*, connectors, canned capacitors and crystals `0.5mm`, BGA `1.0mm`. The board's
+  footprints are KiCad's library ones or this project's, drawn to that convention. KiCad's own DRC check
+  `courtyards_overlap` (required active at error, tools/pcb/drc-report.ts) is the mechanism; a negative
+  `courtyard_clearance` is what lets courtyards intersect (KiCad 10 PCB manual, quoted under R18 above), so the default
+  is no overlap.
+- **WHAT WAS NOT VERIFIED, AND IS PUT TO THE OWNER RATHER THAN CHOSEN.** IPC-7351B's own text was not obtained (it is
+  sold, not published). Its courtyard-excess figures were found only second-hand, on the PCB Libraries forum
+  (https://www.pcblibraries.com/Forum/topic3372.html): Tom H, 2024-04-07, *"IPC-7351B refers to a 0.25 Courtyard Excess
+  for Nominal Density Level."*; and a user's table titled "IPC-7352 Courtyard Distances", 2025-02-20, giving
+  THROUGH-HOLE excess of 0.75 / 0.50 / 0.25 from the pad edge and 1.25 / 1.00 / 0.50 from the body (levels A / B / C),
+  which the forum's own administrator disputed the same day. **If that table is right, a through-hole part's courtyard
+  at IPC's nominal level is up to 0.5 larger than KiCad's library draws it**, so courtyards touching under KLC would be
+  closer than IPC's nominal for this board's through-hole parts. No source read says a non-zero courtyard-to-courtyard
+  gap is the norm for hand assembly; the same forum says practice is to use the courtyard as the placement boundary
+  *"or use the CAD tool rules for footprint to footprint spacing rules"*, which is a designer's choice, not a standard.
+- **How it is applied:** placement-rules.json `separation.part_to_part` (min 0.0); placement-policy.json requires
+  the placer's `--clearance 0.25`, because its one clearance is both the courtyard gap and the different-net pad
+  clearance and cannot go below the board's copper clearance - so courtyards sit at least 0.25 apart, 0.25 stricter
+  than this ruling.
+- **Cost if wrong:** if the owner meant a non-zero gap (say IPC's nominal through-hole excess, or hand-assembly room),
+  every candidate placed at 0.25 is too tight by that much and is re-run.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

@@ -183,8 +183,8 @@ legend.forEach((e, i) => {
 })
 const notes = [
   `Zones are the intent's blocks resolved against the main board's outline (x 1.50..111.16, y 0.60..85.66); the count is the block's parts. A zone on one face may overlap a zone on the other.`,
-  `No zone (placed by connectivity): ${unzoned.filter((u) => u.name !== "enclosure_anchors").map((u) => `${u.name} (${u.count}, ${u.side === "F" ? "top face" : u.side})`).join(", ")}.`,
-  `Locked by must_lock (derived): ${locked.length} parts. Two hung boards: rules and fab floor only; J13 and J15 are not placed. Every part: 2 mm courtyard to courtyard (G315).`,
+  `No zone (placed by connectivity): ${unzoned.filter((u) => u.name !== "enclosure_anchors").map((u) => `${u.name} (${u.count}, ${u.side === "F" ? "top face" : u.side === "B" ? "underside" : "either face"})`).join(", ")}.`,
+  `Locked by must_lock (derived): ${locked.length} parts. Two hung boards: rules and fab floor only; J13 and J15 are not placed. Part spacing: courtyards may touch, never overlap (G326, R25).`,
 ]
 notes.forEach((t, i) => pg.text(M, L + legend.length * 24 + 16 + i * 22, t, { size: 13 }))
 

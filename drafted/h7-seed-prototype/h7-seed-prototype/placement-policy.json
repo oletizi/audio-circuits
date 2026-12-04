@@ -31,7 +31,7 @@
       }
     ],
     "reported_not_rejecting": "Findings at severity `warn`. None is configured today; a rule moved to `warn` is an amendment to floorplan-intent.json, approved like it.",
-    "outside_the_grader": "Two checks the grader cannot make bind the same candidate and are Task 9's to enforce beside this predicate: the 2 mm part-to-part spacing on KiCad's courtyard measure (placement-rules.json separation.part_to_part; the grader's legality measures at the board's copper clearance and does not budget overlap, floorplan-intent.json context.legality_budget_reasoning), and every anchor and owner-placed part at its exact pose (Review Focus 1)."
+    "outside_the_grader": "Two checks the grader cannot make bind the same candidate and are Task 9's to enforce beside this predicate: R25's part-to-part spacing, courtyards not overlapping, on KiCad's courtyards_overlap check (placement-rules.json separation.part_to_part; the grader's legality measures at the board's copper clearance and does not budget overlap, floorplan-intent.json context.legality_budget_reasoning), and every anchor and owner-placed part at its exact pose (Review Focus 1)."
   },
 
   "operations": {
@@ -87,7 +87,7 @@
         { "flag": "--emit-intent", "reason": "It writes an intent READ OFF the board, which grades clean by construction: the layout would author its own criteria." },
         { "flag": "--declare-classes", "reason": "A modifier of --emit-intent." },
         { "flag": "--exit-zero", "reason": "Reports violations and exits 0. A failed check must never look like a passing one." },
-        { "flag": "--clearance", "reason": "Grades legality at a clearance other than the board's own copper clearance. The 2 mm finger spacing is the PLACER's clearance and KiCad's courtyard check, not this one; widening the grader's would count anchor pairs the owner accepted as violations, narrowing it would hide real ones." },
+        { "flag": "--clearance", "reason": "Grades legality at a clearance other than the board's own copper clearance. R25's courtyard spacing is held by the PLACER's clearance and KiCad's courtyards_overlap check, not this one; widening the grader's would count anchor pairs the owner accepted as violations, narrowing it would hide real ones." },
         { "flag": "--board-edge-clearance", "reason": "The board's own min_copper_edge_clearance (docs/standards/pcbway-fab-rules.md) is the figure to grade at." },
         { "flag": "--group-by", "reason": "Every block is declared by `refs` from the circuit model; a derived group would take membership from the layout." },
         { "flag": "--allow-unplaced", "reason": "Grades a board the grader judges unplaced. A candidate is placed; an unplaced board's grade is a census, not a verdict." }
@@ -104,8 +104,8 @@
         },
         {
           "flag": "--clearance",
-          "value": "2.0",
-          "reason": "THE OWNER'S FINGER SPACING (G315: \"Use 2mm min spacing\"). The placer's --clearance is its minimum courtyard gap, and its default is the board's copper clearance (0.25), which is how part spacing once inherited a copper rule nobody chose (G315). It is required, not allowed, on every seeding and refinement run. This DEPARTS from pt2399-core's policy, which listed --clearance as forbidden on `place` while its rules file required 2.0 there; the two disagreed, and this file follows the rule."
+          "value": "0.25",
+          "reason": "R25 (G326: \"reduce the spacing requirement to industry standards\"): courtyards may touch but not overlap. The placer's one --clearance is both its minimum courtyard gap and its different-net pad clearance (.tools/krt/py_placer/placement/legality.py), so it is set to the board's copper clearance, 0.25 (docs/standards/pcbway-fab-rules.md), and courtyards then sit at least 0.25 apart - 0.25 stricter than R25, stated rather than hidden. It is written explicitly, not left to the placer's default, because a default that happens to equal the copper clearance is how part spacing once inherited a copper rule nobody chose (G315). G315's 2 mm no longer applies to this board (G326) and still governs other boards. This DEPARTS from pt2399-core's policy, which forbade --clearance on `place`."
         }
       ],
       "allowed": [
@@ -119,7 +119,7 @@
       ],
       "forbidden": [
         { "flag": "--max-displacement", "value": "on the first pass", "reason": "The first pass's input is the parking block; bounding moves from it would make the parking block the floorplan." },
-        { "flag": "--clearance", "value": "any value but 2.0", "reason": "The figure is the owner's." },
+        { "flag": "--clearance", "value": "any value but 0.25", "reason": "Below the board's copper clearance lets different-net pads touch; above it is a spacing nobody ruled (R25)." },
         { "flag": "--board-edge-clearance", "reason": "The board's own edge clearance is the figure." }
       ],
       "post_conditions": [
@@ -170,7 +170,7 @@
 
   "custom_design_rules": {
     "kicad_dru": "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_dru, generated by circuits/h7-seed-prototype/layout/drc-rules.ts (R18, R19, the standoff pad rules)",
-    "why": "It is a graded input like the intent, the rules and this policy, and is held equal to its generator by tests/circuits/h7-seed-prototype-drc-rules.test.ts. The 2 mm courtyard rule for agent-placed candidates is not in it yet (placement-rules.json separation.part_to_part); adding it is Task 9's and changes this input set."
+    "why": "It is a graded input like the intent, the rules and this policy, and is held equal to its generator by tests/circuits/h7-seed-prototype-drc-rules.test.ts. R25's spacing needs no rule in it: KiCad's courtyards_overlap check already enforces courtyards not overlapping, and the file's R18 and R19 rules are its scoped exemptions (placement-rules.json separation.part_to_part)."
   },
 
   "what_this_policy_does_not_do": "Nothing here is enforced by code yet; Task 9 adds the enforcement. A run that used a flag not listed here is out of policy whether or not anything stopped it."

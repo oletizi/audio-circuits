@@ -1,20 +1,22 @@
 /**
  * THE MAIN BOARD'S AREA BUDGET against the draft placement intent (plan 2 Task 7): how much of the main board is free
- * for the parts the intent places, and how much those parts need at the owner's 2 mm finger spacing (G315).
+ * for the parts the intent places, and how much those parts need, at R25's spacing (courtyards may touch, 0 mm;
+ * G326) and, for comparison, at G315's 2 mm.
  *
  *     bun docs/h7-seed-prototype/intent-area/measure.ts
  *
- * The inputs come from the layout model and the intent, never typed in: the main outline (MAIN_OUTLINE), the keep-out
- * rectangles (each board keep-out's plan bounds on both faces; the Seed's own volumes at the owner's pose on the
- * underside - and no USB plug volume, by the owner's G325), and the placed parts (every block of floorplan-intent.json but
- * seed and enclosure_anchors). The measuring is pcbnew's (./measure.py, which states the method), run with KiCad's
- * bundled Python; this refuses if that interpreter is missing rather than reporting nothing.
+ * The inputs come from the layout model and the intent, never typed in: the main outline (MAIN_OUTLINE), the board
+ * keep-outs (BOARD_KEEPOUTS, both faces), the Seed's own volumes at the owner's pose (underside; no USB plug volume,
+ * G325), the pot and button anchors for the under-pot lever (POT_BUTTON_PAIRS), and the placed parts with their faces
+ * (every block of floorplan-intent.json but seed and enclosure_anchors). The measuring is pcbnew's (./measure.py,
+ * which states both methods and the levers), run with KiCad's bundled Python; this refuses if that interpreter is
+ * missing rather than reporting nothing.
  */
 import fs from "node:fs"
-import os from "node:os"
 import path from "node:path"
 import { spawnSync } from "node:child_process"
 import { BOARD_KEEPOUTS } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { POT_BUTTON_PAIRS } from "../../../circuits/h7-seed-prototype/layout/drc-rules.ts"
 import { MAIN_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
 import { OWNER_SEED_VOLUMES } from "../../../circuits/h7-seed-prototype/layout/owner-placement.ts"
 
@@ -27,14 +29,7 @@ if (!fs.existsSync(PYTHON)) {
   throw new Error(`no KiCad Python at ${PYTHON}; pcbnew ships only inside KiCad's bundled interpreter. Set KICAD_PYTHON. Nothing was measured.`)
 }
 
-const bounds = (pts: readonly { x: number; y: number }[]): [number, number, number, number] => [
-  Math.min(...pts.map((p) => p.x)), Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)),
-]
-const rects: (number | string)[][] = [
-  ...BOARD_KEEPOUTS.map((k) => [...bounds(k.polygon), "FB"]),
-  ...OWNER_SEED_VOLUMES.map((v) => [...bounds(v.polygon), "B"]),]
-
-interface Block { readonly name: string; readonly refs: readonly string[] }
+interface Block { readonly name: string; readonly refs: readonly string[]; readonly side: "F" | "B" | undefined }
 const parsed: unknown = JSON.parse(fs.readFileSync(INTENT, "utf8"))
 const blocksOf = (v: unknown): readonly Block[] => {
   const blocks = typeof v === "object" && v !== null && "blocks" in v ? v.blocks : undefined
@@ -43,18 +38,25 @@ const blocksOf = (v: unknown): readonly Block[] => {
     if (typeof b !== "object" || b === null || !("name" in b) || !("refs" in b) || typeof b.name !== "string" || !Array.isArray(b.refs)) {
       throw new Error(`${INTENT}: blocks[${i}] has no name and refs`)
     }
-    return { name: b.name, refs: b.refs.map(String) }
+    const side = "side" in b && (b.side === "F" || b.side === "B") ? b.side : undefined
+    return { name: b.name, refs: b.refs.map(String), side }
   })
 }
 const placedBlocks = blocksOf(parsed).filter((b) => b.name !== "seed" && b.name !== "enclosure_anchors")
+/** A block with no face (bypass, panel, io) may go either face: "E". */
+const sides: Record<string, "F" | "B" | "E"> = {}
+for (const b of placedBlocks) for (const r of b.refs) sides[r] = b.side ?? "E"
 const inputs = {
   outline: MAIN_OUTLINE,
-  rects,
+  keepouts: BOARD_KEEPOUTS.map((k) => ({ polygon: k.polygon, faces: "FB" })),
+  seed: OWNER_SEED_VOLUMES.map((v) => v.polygon),
+  levers: { pots: POT_BUTTON_PAIRS.flat() },
   placed: placedBlocks.flatMap((b) => b.refs),
-  groups: Object.fromEntries(placedBlocks.map((b) => [b.name, b.refs])),
+  sides,
+  spacings: [0, 2],
 }
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intent-area-"))
-const file = path.join(tmp, "inputs.json")
+const file = path.join(ROOT, "build", "intent-area", "inputs.json")
+fs.mkdirSync(path.dirname(file), { recursive: true })
 fs.writeFileSync(file, JSON.stringify(inputs))
 const run = spawnSync(PYTHON, [path.join(import.meta.dir, "measure.py"), BOARD, file], { encoding: "utf8" })
 if (run.status !== 0) throw new Error(`measure.py exited ${String(run.status)}: ${run.stderr}`)

@@ -163,7 +163,8 @@ export const OWNER_SEED_VOLUMES: readonly MechanicalVolume[] = seedVolumes(owner
 
 /**
  * The Seed's right-angle USB-C plug at the owner's pose (G320), one entry per cable turn the main board does not block.
- * Which turn is fitted is the owner's to choose (CR-SEED-USB-RIGHT-ANGLE); none of them is in OWNER_SEED_VOLUMES
- * until they choose, and Task 9 reports each option's clashes rather than enforcing one.
+ * None of them is in OWNER_SEED_VOLUMES. SINCE G325 (docs/known-gaps.md: "you should stop worrying about the usb
+ * plug.") NO PLACEMENT INTENT, RULE, POLICY OR CHECK REFUSES OR REPORTS A LAYOUT FOR THE PLUG: these volumes stay
+ * only for the committed USB-plug studies (docs/h7-seed-prototype/usb-plug-at-seed/), and Task 9 does not read them.
  */
 export const OWNER_USB_PLUG_OPTIONS: Readonly<Partial<Record<BoxDirection, readonly MechanicalVolume[]>>> = seedUsbPlugOptions(ownerSocketPose())

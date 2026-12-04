@@ -9,12 +9,13 @@
 
   "separation": {
     "part_to_part": {
-      "what": "No placed part's courtyard comes within 2.0 mm of another part's courtyard, on either board of the panel.",
-      "min_gap_mm": 2.0,
-      "why": "THE OWNER ASSEMBLES THESE BOARDS BY HAND (docs/known-gaps.md G315, binding every output class). His words, 2026-11-13: \"remember that I have fingers, so I need enough room between parts to use my fingers. I'm not a pick and place machine\" and \"Use 2mm min spacing\". It is his number; an agent may not author it.",
-      "exempt": "A pair of two parts that are BOTH anchored or owner-placed: their positions are the owner's (layout B, G317, G319, G324), and the rulings that already accept their overlaps stand (R18 pot or button, R19 wall jacks, G319 J2 under the front pots, G322 RV7's leg over J5). Every pair with at least one placed part is held to 2.0.",
-      "enforced_by": "(1) The placer: `--clearance 2.0`, REQUIRED by placement-policy.json on every seeding and refinement run; it is a hard veto on candidate positions. (2) KiCad DRC on an agent-produced candidate: NOT YET. This board's .kicad_dru (circuits/h7-seed-prototype/layout/drc-rules.ts) carries only the scoped R18, R19 and standoff rules, and no 2 mm courtyard_clearance rule; Task 9 adds the check, scoped so the exempt pairs above do not fail it. G316 (the owner removed that rule from a board HE laid out) does not reach this board while an agent places it: it withdrew the rule as a check on his own placement, not on a tool's.",
-      "measured_cost": "The main board cannot hold its parts at this spacing: see floorplan-intent.json context.it_does_not_fit and docs/h7-seed-prototype/intent-area/measure.ts. That is a finding for the owner, not a reason for an agent to lower the figure."
+      "what": "No placed part's courtyard overlaps another part's courtyard, on either board of the panel: courtyard to courtyard >= 0 mm.",
+      "min_gap_mm": 0.0,
+      "why": "THE OWNER'S DECISION FOR THIS BOARD, docs/known-gaps.md G326, verbatim: \"reduce the spacing requirement to industry standards\". Controller ruling R25 (docs/h7-seed-prototype/decisions.md, the owner may override) reads the industry standard as the footprint COURTYARD: the KiCad Library Convention F5.3 defines it as \"the smallest rectangular area that provides a minimum electrical and mechanical clearance around the combined component body and land pattern boundaries\" (citing IPC-7351C) and sets the clearance it already contains - 0.25 by default, 0.5 for connectors, canned capacitors and crystals, 0.15 for parts under 1.5 - so the assembly room is inside each courtyard and two courtyards may touch but not overlap, which is what KiCad's courtyards_overlap DRC check enforces. Source and its limits: decisions.md R25.",
+      "g315_still_governs_other_boards": "G315 (the owner's 2 mm finger spacing, \"remember that I have fingers ... Use 2mm min spacing\") is NOT withdrawn: G326 was asked about this board only, and G315 still binds every other board's output classes until the owner says otherwise.",
+      "exempt": "A pair of two parts that are BOTH anchored or owner-placed: their positions are the owner's (layout B, G317, G319, G324), and the rulings that already accept their overlaps stand (R18 pot or button, R19 wall jacks, G319 J2 under the front pots, G322 RV7's leg over J5). Every pair with at least one placed part is held to it.",
+      "enforced_by": "(1) The placer: `--clearance 0.25`, REQUIRED by placement-policy.json. The placer's one clearance is both its courtyard gap and its different-net pad clearance (.tools/krt/py_placer/placement/legality.py), so it cannot go below the board's 0.25 copper clearance without letting copper touch; courtyards therefore sit at least 0.25 apart, 0.25 stricter than R25, a cost stated rather than hidden. (2) KiCad DRC's courtyards_overlap, at error severity and required active (tools/pcb/drc-report.ts REQUIRED_ACTIVE_CHECKS, tools/pcb/fab-standard.ts), with this board's scoped exemptions R18 and R19 (.kicad_dru). The anchor pairs G319 and G322 accepted still fail it on the committed board (Task 6e); Task 9's check must read them as the owner's, not as a candidate's.",
+      "measured_cost": "At this spacing the parts fit the main board's free area in aggregate at 78% fill, 59% with the room under the pots and the Seed opened: floorplan-intent.json context.fit and docs/h7-seed-prototype/intent-area/measure.ts."
     },
     "input_to_output": {
       "what": "The input stages sit on the right, by J4 and J5; the output stages on the left, by J6 and J7; the control and MIDI parts between.",
@@ -34,7 +35,7 @@
       "open_heights": "Three footprints have no fetched height (OPEN_HEIGHTS in layout/heights.ts): the 5 mm radial electrolytic, the 5 mm disc and the DIN0207 axial resistor. Each is short on every reading so far, and is placed on the top face, but no figure has been read for the fitted parts, and Task 9's height check refuses them until one is."
     },
     "under_a_pot_body": {
-      "what": "No top-face part body inside a pot body's plan.",
+      "what": "No top-face part courtyard overlaps a pot's courtyard. The pot COURTYARD binds, not the narrower body: the courtyard is what the placer and KiCad's courtyards_overlap check see (R25), and it covers the body plus the leg strip. G319 says parts will fit under the suspended pots; using that room is a lever put to the owner (floorplan-intent.json context.fit), not taken here.",
       "why": "The RV16AF-41 body's rear face is 1.6 above the top face (CR-SEED-LEAD-TRIM), so only a lead trimmed to 0.6 fits under it.",
       "enforced_by": "The pot footprint's courtyard (circuits/h7-seed-prototype/footprints.pretty/Potentiometer_Alpha_RV16AF-41_Vertical.kicad_mod, F.CrtYd): a rectangle x -4..14, y -25..1.6 about the shaft at (5, -16), plus a circle of radius 8.5 on it, so it contains the Ø16.5 body. The placer's clearance and the grader's legality keep other top-face bodies out of it."
     },
@@ -52,10 +53,10 @@
 
   "proximity": {
     "decoupling": {
-      "what": "Every cap that shares a non-ground net with an IC sits within 10.0 mm of the nearest such IC.",
+      "what": "Every DECOUPLING cap - one terminal on GND, the other on a supply rail of the Power net class (CR-SEED-POWER-NETCLASS) - sits within 10.0 mm of the nearest IC on its rail; every other cap is exempt (floorplan-intent.json decaps.exempt and context.decap_rule, Task 7 review I2).",
       "value_mm": 10.0,
       "measured_as": "cap centroid to the IC's pad bounding box, the engine's decap tether (groups.decap_tethers); which caps bind is the engine's to compute on each candidate, from the nets.",
-      "derivation": "A feasibility bound, the same figure the owner approved for pt2399-core, re-argued for this board's 2 mm spacing. The DIP-8's courtyard (9.82 x 10.75) reaches 0.30 beyond its pad field (1.6 pads at 7.62 x 7.62) across the rows and 0.77 along them (installed KiCad library, Package_DIP.pretty/DIP-8_W7.62mm). A 5 mm disc (courtyard 5.59 x 3.09) laid broadside beside the rows centres 0.30 + 2.0 + 1.55 = 3.85 from the pad field, and a second row 3.09 + 2.0 further, at 8.94; at the DIP's ends, 0.77 + 2.0 + 1.55 = 4.32 and 9.41. So 10.0 admits a second row of the smallest through-hole caps on every side and still fails a cap parked across the board. NO TEST RE-DERIVES THESE FIGURES FOR THIS BOARD YET, which the review should weigh.",
+      "derivation": "A feasibility bound, the same figure the owner approved for pt2399-core, re-argued for the placer's 0.25 courtyard gap (R25). The DIP-8's courtyard (9.82 x 10.75) reaches 0.30 beyond its pad field (1.6 pads at 7.62 x 7.62) across the rows and 0.77 along them (installed KiCad library, Package_DIP.pretty/DIP-8_W7.62mm). A 5 mm disc (courtyard 5.59 x 3.09) laid broadside beside the rows centres 0.30 + 0.25 + 1.55 = 2.10 from the pad field, a second row 3.09 + 0.25 further at 5.44, a third at 8.78; at the DIP's ends 2.57, 5.91, 9.25. So 10.0 admits three rows of the smallest through-hole caps and still fails a cap parked across the board; at 2 mm it admitted two. NO TEST RE-DERIVES THESE FIGURES FOR THIS BOARD YET, which the review should weigh.",
       "least_certain": "The figure here least able to be defended as THE value rather than A value; the owner may move it inside the range the geometry allows.",
       "enforced_by": "floorplan-intent.json decaps.max_distance_mm, graded by decap_distance at error severity."
     }
@@ -87,7 +88,7 @@
   "hung_boards": {
     "what": "FSW1 and FSW2 (CR-SEED-PANEL): rules and the fab floor only, no floorplan intent (R22).",
     "parts": "Each carries its switch (SW7, SW8), anchored and locked, its two standoff holes (MH5-MH8), and the board end of its soldered footswitch lead (J13, J15; CR-SEED-FSW-WIRE-PADS).",
-    "rules_that_apply": "separation.part_to_part (2.0) and route-fab-floor.txt.",
+    "rules_that_apply": "separation.part_to_part (R25: courtyards do not overlap) and route-fab-floor.txt.",
     "finding": "J13 AND J15 ARE NOT ANCHORED AND NOT PLACED: on the committed board they are parked with the main board's parts, off the panel, and unlocked. The brief says each hung board's parts are anchored; two of its four footprints are not. With no intent for the hung boards, nothing places them. Put to the controller: anchor them (a geometry change), or give the hung boards an intent.",
     "enforced_by": "the placer's clearance and the fab floor; nothing grades the hung boards until Task 9."
   }

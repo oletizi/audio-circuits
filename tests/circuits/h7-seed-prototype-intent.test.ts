@@ -14,7 +14,8 @@
 import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { DESIGNATORS, PAGE_GROUPS } from "../../circuits/h7-seed-prototype/board.ts"
+import { DESIGNATORS, PAGE_GROUPS, h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
+import { POWER_NETS } from "../../circuits/h7-seed-prototype/layout/net-classes.ts"
 import { BOARD_GEOMETRY_SOURCE } from "../../circuits/h7-seed-prototype/layout/board-geometry.ts"
 import { BOX } from "../../circuits/h7-seed-prototype/layout/box.ts"
 import { PART_HEIGHTS } from "../../circuits/h7-seed-prototype/layout/heights.ts"
@@ -129,6 +130,26 @@ test("the seed zone holds the Seed's own volumes, and exceeds them by less than 
   expect(got[2]).toBeGreaterThanOrEqual(want[2] ?? NaN)
   expect(got[3]).toBeGreaterThanOrEqual(want[3] ?? NaN)
   for (let i = 0; i < 4; i++) expect(Math.abs((got[i] ?? NaN) - (want[i] ?? NaN))).toBeLessThan(0.5)
+})
+
+test("the decap rule binds exactly the caps between GND and a Power-class supply rail; every other placed cap is exempt", () => {
+  const raw: unknown = JSON.parse(fs.readFileSync(path.join(DIR, "floorplan-intent.json"), "utf8"))
+  const decaps = typeof raw === "object" && raw !== null && "decaps" in raw ? raw.decaps : undefined
+  const exempt = typeof decaps === "object" && decaps !== null && "exempt" in decaps && Array.isArray(decaps.exempt) ? decaps.exempt.map(String) : undefined
+  if (exempt === undefined) throw new Error("floorplan-intent.json: no decaps.exempt list")
+  const placed = new Set(readIntent().blocks.filter((b) => b.name !== "seed" && b.name !== "enclosure_anchors").flatMap((b) => b.refs))
+  const rails = new Set(POWER_NETS.filter((n) => n !== "GND"))
+  const want: string[] = []
+  for (const c of h7SeedPrototype().components.filter((k) => k.kind === "capacitor")) {
+    const ref = DESIGNATORS[c.id]
+    if (ref === undefined || !placed.has(ref)) continue
+    const nets = c.units.flatMap((u) => Object.values(u.pins)).flatMap((p) => (p.kind === "net" ? [p.net] : []))
+    const other = nets.filter((n) => n !== "GND")
+    const decoupling = nets.includes("GND") && other.length === 1 && rails.has(other[0] ?? "")
+    if (!decoupling) want.push(ref)
+  }
+  expect([...exempt].sort()).toEqual(want.sort())
+  for (const ref of ["C26", "C30", "C78", "C79", "C80", "C87"]) expect(exempt).toContain(ref)
 })
 
 test("no two zones on one face overlap", () => {
