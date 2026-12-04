@@ -121,10 +121,14 @@ export function selectPanelBoard(geometry: BoardGeometry, name: string, where: s
   return one.outline
 }
 
-/** Refuses unless every vertex of `outline` is a vertex of one of the board's Edge.Cuts polygons. */
+/** Refuses unless every vertex of `outline` is a vertex of one and the same Edge.Cuts polygon of the board. */
 function requireOnBoard(outline: readonly GeometryPoint[], boardText: string, name: string, boardWhere: string): void {
-  const vertices = edgeCutsShapes(boardText, boardWhere).flatMap((s) => (s.kind === "poly" ? s.points : []))
-  const missing = outline.filter((p) => !vertices.some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= PANEL_VERTEX_TOLERANCE_MM))
+  // ONE polygon must carry every vertex: vertices scattered over several Edge.Cuts polygons are not one outline.
+  const polys = edgeCutsShapes(boardText, boardWhere).flatMap((s) => (s.kind === "poly" ? [s.points] : []))
+  const missingOn = (vertices: readonly GeometryPoint[]) =>
+    outline.filter((p) => !vertices.some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= PANEL_VERTEX_TOLERANCE_MM))
+  const fewest = polys.map(missingOn).sort((a, b) => a.length - b.length)[0] ?? outline
+  const missing = fewest
   if (missing.length > 0) {
     throw new Error(
       `${boardWhere}: ${missing.length} vertex/vertices of panel board "${name}"'s outline are not on the board's Edge.Cuts ` +

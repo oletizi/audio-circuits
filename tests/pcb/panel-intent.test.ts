@@ -68,6 +68,13 @@ test("a panel board whose outline is not on the board's Edge.Cuts refuses", () =
   expect(() => panelSelection(GEOMETRY, "a", board(A.map((p) => ({ x: p.x + 1, y: p.y }))), "t.kicad_pcb")).toThrow(/not on the board's Edge.Cuts/)
 })
 
+test("a panel board whose vertices are split over two Edge.Cuts polygons refuses: one outline is one polygon", () => {
+  const left = ring([[0, 0], [40, 0], [40, 10], [100, 100]])
+  const right = ring([[0, 10], [200, 200], [210, 200]])
+  const split = `(kicad_pcb\n\t(version 20260206)\n\t${outlinePolyForm(left.slice(0, -1), "00000000-0000-0000-0000-000000000002")}\n\t${outlinePolyForm(right.slice(0, -1), "00000000-0000-0000-0000-000000000003")}\n)\n`
+  expect(() => panelSelection(GEOMETRY, "a", split, "t.kicad_pcb")).toThrow(/not on the board's Edge.Cuts/)
+})
+
 test("keep-outs and locks come from the geometry on the selected board only", () => {
   const sel = panelSelection(GEOMETRY, "a", board(PANEL), "t.kicad_pcb")
   expect(sel.keepouts.map((k) => k.name)).toEqual(["hole on a"])
