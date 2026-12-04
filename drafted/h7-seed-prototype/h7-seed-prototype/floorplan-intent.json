@@ -97,7 +97,7 @@
     "block_unresolved": "error"
   },
   "context": {
-    "status": "DRAFT. Not reviewed, not approved. Drafted by plan 2 Task 7 step 1 (docs/superpowers/plans/2026-12-02-h7-seed-prototype-layout.md). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it, with this file's sha256; a changed file invalidates that record.",
+    "status": "Reviewed (plan 2 Task 7 step 2) and owner-approved (step 3). Drafted by plan 2 Task 7 step 1 (docs/superpowers/plans/2026-12-02-h7-seed-prototype-layout.md). It binds because the owner's approval is recorded in APPROVAL.md beside it with this file's sha256; a changed file invalidates that record.",
     "where_the_blocks_came_from": "The circuit model, not the board: each block is a page of circuits/h7-seed-prototype/board.ts (PAGE_GROUPS), its parts by their designators (designators.ts), with three cuts made by stated rules - anchored and owner-placed parts (board-geometry.ts) go to enclosure_anchors and seed; parts too tall for the top face (heights.ts) go to underside_tall; the six codec pages go to codec_path. The hung-board parts SW7 SW8 J13 J15 are in no block. tests/circuits/h7-seed-prototype-intent.test.ts re-derives every block from the model and the geometry and holds this file equal to it.",
     "every_rule_and_severity": {
       "zone_containment, error": "A part outside its zone breaks the requirement the zone states (inputs right, outputs left, power by the DC jack, the codec group together, tall parts in the centre room); none is a preference.",

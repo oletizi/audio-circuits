@@ -3,7 +3,7 @@
   "kind": "placement-rules",
   "board": "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb",
   "units": "mm",
-  "status": "DRAFT. Not reviewed, not approved. Drafted by plan 2 Task 7 step 1. It covers the whole panel: the main board (whose zones are in floorplan-intent.json) and the two hung footswitch boards (rules and the fab floor only, R22). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256.",
+  "status": "Reviewed (plan 2 Task 7 step 2) and owner-approved (step 3). Drafted by plan 2 Task 7 step 1. It covers the whole panel: the main board (whose zones are in floorplan-intent.json) and the two hung footswitch boards (rules and the fab floor only, R22). It binds because the owner's approval is recorded in APPROVAL.md beside it with this file's sha256; a changed file invalidates that record.",
   "derived_from": "The circuit model (circuits/h7-seed-prototype/board.ts, designators.ts), the layout data (circuits/h7-seed-prototype/layout/: anchors.ts, owner-placement.ts, heights.ts, clearances.ts, panel.ts), docs/known-gaps.md for the owner's words, docs/h7-seed-prototype/decisions.md for the rulings, and docs/standards/pcbway-fab-rules.md for fabrication. NOT the board's current part positions: the 270 unplaced parts sit in a parking block off the board, which carries no intent.",
   "reading_the_enforced_by_field": "Each rule names the mechanism that can make it fail. `not yet` means nothing checks it today and it must not be read as checked; plan 2 Task 9 is where the checks a routed board must pass are written.",
 

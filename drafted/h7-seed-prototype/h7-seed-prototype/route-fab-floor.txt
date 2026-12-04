@@ -1,7 +1,7 @@
 # route-fab-floor.txt - the standing fabrication floor for the router on the h7 Seed prototype's panel
 # (the main board and both hung footswitch boards; pcb-board.json "fabFloor").
 #
-# DRAFT. Not approved. Drafted by plan 2 Task 7 step 1, on circuits/pt2399-core/route-fab-floor.txt
+# Reviewed and owner-approved (APPROVAL.md beside this file). Drafted by plan 2 Task 7 step 1, on circuits/pt2399-core/route-fab-floor.txt
 # as the format. It binds only after an independent review and the owner's approval are recorded in
 # APPROVAL.md beside it with this file's sha256.
 #

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "placement-policy",
   "board": "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb",
-  "status": "DRAFT. Not reviewed, not approved. Drafted by plan 2 Task 7 step 1, on pt2399-core's approved policy (circuits/pt2399-core/placement-policy.json) as the format. It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256. NOTHING HERE IS ENFORCED BY CODE YET: plan 2 Task 9 adds `policy-check.ts`, which applies `acceptance_predicate` below. Until then this is the list a reviewer and the owner hold a run against by reading it.",
+  "status": "Reviewed (plan 2 Task 7 step 2) and owner-approved (step 3). Drafted by plan 2 Task 7 step 1, on pt2399-core's approved policy (circuits/pt2399-core/placement-policy.json) as the format. It binds because the owner's approval is recorded in APPROVAL.md beside it with this file's sha256; a changed file invalidates that record. NOTHING HERE IS ENFORCED BY CODE YET: plan 2 Task 9 adds `policy-check.ts`, which applies `acceptance_predicate` below. Until then this is the list a reviewer and the owner hold a run against by reading it.",
 
   "principle": "An override is allowed only where this file lists it for that operation. Anything not listed is REFUSED, not defaulted and not passed through: every flag below changes what a run is graded against or what fabrication floor it is built to, so a flag nobody approved is a criterion nobody approved.",
 

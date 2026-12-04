@@ -1,5 +1,5 @@
 /**
- * THE h7 SEED PROTOTYPE'S DRAFT PLACEMENT INTENT AGAINST THE MODEL IT WAS DRAWN FROM (plan 2 Task 7).
+ * THE h7 SEED PROTOTYPE'S OWNER-APPROVED PLACEMENT INTENT AGAINST THE MODEL IT WAS DRAWN FROM (plan 2 Task 7).
  *
  * drafted/h7-seed-prototype/h7-seed-prototype/floorplan-intent.json lists its blocks' parts by designator and its
  * zones as fractions, which are transcriptions; this re-derives each from the circuit model and the layout data and
