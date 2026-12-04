@@ -4838,3 +4838,16 @@ the can clears the board's top face by 1.6. What it binds: KiCad's
 `pth_inside_courtyard` between a J1/J2 pad and a front-row pot (RV8, RV9, RV10)
 is not a defect. The socket-tail trim of `docs/h7-platform/mechanical-and-controls.md`
 (at most 0.6 above the board within the module outline) still applies.
+
+### G320 - OWNER DECISION, 2026-12-03: the h7 Seed prototype's Seed USB-C takes a right-angle cable
+
+**Their words, verbatim:**
+
+> *"i can use a right-angle usb cable"*
+
+Said in answer to *"Does the Seed's own USB-C socket need to take a plug in the
+closed box?"*, asked with `docs/h7-seed-prototype/usb-plug-at-seed/usb-plug-at-seed.png`,
+which showed the straight USB-C plug volume at the owner's Seed pose running 5.21
+past the right wall's inner face and through the DC jack J3. What it binds: the
+straight 35 mm plug volume no longer stands for the Seed's USB-C; the plug that
+must fit is a right-angle one.
