@@ -141,7 +141,8 @@
       ],
       "allowed": [
         { "flag": "--nets", "reason": "Selects which nets to route; work, not limits." },
-        { "flag": "--output", "reason": "The run's own output path; the committed board is never a route run's output." }
+        { "flag": "--output", "reason": "The run's own output path; the committed board is never a route run's output." },
+        { "flag": "--no-fix-drc-settings", "reason": "Added under G327 (owner, 2026-12-04). Without it route.py rewrites the .kicad_pro beside its output, loosening the minimum spacing and size rules to what it routed, so the fab-standard post-condition below fails on every candidate. With it the project keeps the board-maker's minimums and the post-condition can hold." }
       ],
       "forbidden": [
         { "flag": "--fab-tier", "value": "advanced", "reason": "Another vendor's tighter tier. The floor reaches the router through --fab-overrides only." }
@@ -159,7 +160,9 @@
       ],
       "allowed": [
         { "flag": "--plane-layers", "reason": "Which layers carry a pour; recorded in the run." },
-        { "flag": "--nets", "reason": "Which net the pour belongs to." }
+        { "flag": "--nets", "reason": "Which net the pour belongs to." },
+        { "flag": "--no-fix-drc-settings", "reason": "Added under G327 (owner, 2026-12-04), on route_planes.py: the same .kicad_pro rewrite as `route`, kept from loosening the board-maker's minimums." },
+        { "flag": "--output", "reason": "Added under G327 (owner, 2026-12-04), on the kicad-cli refill: the path of the refill's DRC report, which the isolated-copper check reads. It writes a report; it sets no limit." }
       ],
       "forbidden": [],
       "post_conditions": [

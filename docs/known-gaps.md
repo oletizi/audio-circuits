@@ -4950,3 +4950,23 @@ part-to-part spacing is the industry standard rather than G315's 2 mm. Which
 standard and which figure is a controller ruling with its source, in
 `docs/h7-seed-prototype/decisions.md`. Asked about this board only; whether it
 also amends G315 for other boards was not asked.
+
+### G327 - OWNER DECISION, 2026-12-04: the h7 Seed prototype plan may add any routing-program option it needs
+
+**Their words, verbatim:**
+
+> *"yes, yoy may add any option/flag to the routing program you need to complete your plan"*
+
+Said in answer to *"May I add `--no-fix-drc-settings` to the approved rules, so
+routed boards are checked against the board-maker's minimums instead of the
+loosened ones?"*. The question explained that the routing program by default
+rewrites the `.kicad_pro` beside each board it routes, loosening its minimum
+spacing and size rules to what it used, so the owner-approved placement policy's
+post-condition (that `.kicad_pro` still meets `tools/pcb/fab-standard.ts`) fails
+on every candidate. What it binds: plan 2
+(`docs/superpowers/plans/2026-12-02-h7-seed-prototype-layout.md`) may list in
+the approved `placement-policy.json` any option or flag of the routing program
+that the plan needs; each addition is recorded with its reason in that file and
+the approval record re-bound to the new sha256 by this decision. It does not
+remove or loosen a criterion: the policy's post-conditions and the fab floor
+stand. Asked about this plan only.
