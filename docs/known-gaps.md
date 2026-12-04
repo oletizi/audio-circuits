@@ -4984,3 +4984,22 @@ and SAI isolation buffers), on the board unfitted as the approved spec
 paths") requires; leaving that path off would free board room and remove their
 open heights, at the cost of the prototype never testing it. The owner took no
 change: the footprints stay, are placed and routed, and keep their space.
+
+### G329 - OWNER DECISION, 2026-12-04: the h7 Seed prototype's 16 mm control pots are replaced by small board-mount pots
+
+**Their words, verbatim:**
+
+> *"why are you still using the 16mm pots? they are obviously too big for this project."*
+
+Said after a run of drawings of the Seed module clashing with the hung
+footswitch boards (`docs/h7-seed-prototype/seed-vs-hung-boards/`,
+`front-row-moved/`, `rv9-rv10-turned/`, `pots-angled/`), in which the Alpha
+RV16AF-41's pin row sits 16 from its shaft, and after the owner had shown the
+Bourns PTV09 datasheet (https://www.mouser.com/datasheet/3/40/1/ptv09.pdf) as
+the kind of pot meant. The 16 mm pot had been carried over from the full
+pedal's parts list by a controller ruling (CR-SEED-POT,
+`docs/h7-seed-prototype/decisions.md`) that was never put to the owner. What it
+binds: the six control positions (RV5-RV10) of the h7 Seed prototype no longer
+use the RV16AF-41; a 9 mm-class board-mount pot of the PTV09 kind takes its
+place. The specific part, its footprint and the board-depth consequences are
+for the plan to settle and record.
