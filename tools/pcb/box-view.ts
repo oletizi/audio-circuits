@@ -75,7 +75,14 @@ export async function writeBoxView(config: PcbBoardConfig, board: string, stem: 
   const X = (x: number): string => r2((x - x0) * SCALE)
   const Y = (y: number): string => r2((y - y0) * SCALE)
   const pts = (ring: readonly GeometryPoint[]): string => ring.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")
-  const out: string[] = [`<rect width="${width}" height="${height}" fill="#ffffff"/>`]
+  const planWidth = Math.round((inside.xMax + MARGIN - x0) * SCALE)
+  // The plan is clipped to the box and its margin: parts parked off the board are not in the box, and their courtyards
+  // would otherwise run under the key.
+  const out: string[] = [
+    `<rect width="${width}" height="${height}" fill="#ffffff"/>`,
+    `<defs><clipPath id="plan"><rect x="0" y="0" width="${planWidth}" height="${height}"/></clipPath></defs>`,
+    `<g clip-path="url(#plan)">`,
+  ]
   const text = (x: number, y: number, s: string, size = 12, fill = "#1b1b1b"): void => {
     out.push(`<text x="${r2(x)}" y="${r2(y)}" font-size="${size}" fill="${fill}">${esc(s)}</text>`)
   }
@@ -114,7 +121,8 @@ export async function writeBoxView(config: PcbBoardConfig, board: string, stem: 
     out.push(`<text x="${r2(cx)}" y="${r2(cy)}" font-size="10" font-weight="700" text-anchor="middle" fill="#ffffff">${i + 1}</text>`)
   })
 
-  const kx = Math.round((inside.xMax + MARGIN - x0) * SCALE) + 16
+  out.push("</g>")
+  const kx = planWidth + 16
   let ky = 28
   const line = (s: string, size = 13, fill = "#1b1b1b"): void => {
     text(kx, ky, s, size, fill)
@@ -127,7 +135,9 @@ export async function writeBoxView(config: PcbBoardConfig, board: string, stem: 
   line("keep-outs: red; Daisy Seed outline: blue", 13)
   line("volumes, orange dashed, z from the main board's top face:", 13, "#ef6c00")
   data.volumes.forEach((v, i) => line(`${i + 1}  ${v.name}: z ${v.zMin.toFixed(2)} .. ${v.zMax.toFixed(2)} mm`, 12))
-  line(`keep-outs: ${geometry.keepouts.map((k) => k.name).join(", ")}`, 11)
+  line("keep-outs:", 11)
+  for (const k of geometry.keepouts) line(`  ${k.name}`, 11)
+  line(`the plan is cut off ${MARGIN} mm outside the box; anything further out (parked parts) is not shown`, 11)
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.max(height, ky + 20)}" viewBox="0 0 ${width} ${Math.max(height, ky + 20)}" font-family="Helvetica, Arial, sans-serif">\n${out.join("\n")}\n</svg>\n`
   fs.mkdirSync(path.dirname(stem), { recursive: true })
