@@ -4862,3 +4862,23 @@ Said right after G320, while the right-angle plug volume was being worked out.
 What it binds: a plug in the Seed's USB-C need not fit inside the closed box. The
 back plate is off when it is used, so the back plate is no limit on the plug or
 its cable; the walls, the board and the parts in the box body still are.
+
+### G322 - OWNER DECISION, 2026-12-03: RV7's leg over the input jack J5's footprint is not a collision
+
+**Their words, verbatim:**
+
+> *"RV7's interference with the input jack seems like a similar courtyard issue.
+> The part of the input jack's courtyard that rv7 interferes with is a) on the
+> other side of the board from the pot legs and b) represents the overhang of the
+> barrel bushing that is suspended above the board. I doubt they actually collide
+> in real light."*
+
+Said after being told that RV7's outer leg lands, in plan, 0.03 inside the small
+block at the back of the NMJ6 footprint (F.Fab local x -6.83..-3.91, y
+3.765..12.465; `docs/h7-seed-prototype/pot-legs-at-seed/`). The controller's
+note beside it, not the owner's words: that block is at the jack's rear, away
+from the bushing, which faces the right wall; the drawing's heights agree with
+the conclusion all the same - the trimmed pot lead ends at z -3.00 and the
+block starts at z -5.53. What it binds: KiCad's `pth_inside_courtyard` between
+a pot leg and an underside jack is not a defect where the lead's trimmed end is
+above the jack body in z.
