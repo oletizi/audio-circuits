@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "kind": "placement-rules",
+  "board": "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb",
+  "units": "mm",
+  "status": "DRAFT. Not reviewed, not approved. Drafted by plan 2 Task 7 step 1. It covers the whole panel: the main board (whose zones are in floorplan-intent.json) and the two hung footswitch boards (rules and the fab floor only, R22). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256.",
+  "derived_from": "The circuit model (circuits/h7-seed-prototype/board.ts, designators.ts), the layout data (circuits/h7-seed-prototype/layout/: anchors.ts, owner-placement.ts, heights.ts, clearances.ts, usb-plug.ts, panel.ts), docs/known-gaps.md for the owner's words, docs/h7-seed-prototype/decisions.md for the rulings, and docs/standards/pcbway-fab-rules.md for fabrication. NOT the board's current part positions: the 270 unplaced parts sit in a parking block off the board, which carries no intent.",
+  "reading_the_enforced_by_field": "Each rule names the mechanism that can make it fail. `not yet` means nothing checks it today and it must not be read as checked; plan 2 Task 9 is where the checks a routed board must pass are written.",
+
+  "separation": {
+    "part_to_part": {
+      "what": "No placed part's courtyard comes within 2.0 mm of another part's courtyard, on either board of the panel.",
+      "min_gap_mm": 2.0,
+      "why": "THE OWNER ASSEMBLES THESE BOARDS BY HAND (docs/known-gaps.md G315, binding every output class). His words, 2026-11-13: \"remember that I have fingers, so I need enough room between parts to use my fingers. I'm not a pick and place machine\" and \"Use 2mm min spacing\". It is his number; an agent may not author it.",
+      "exempt": "A pair of two parts that are BOTH anchored or owner-placed: their positions are the owner's (layout B, G317, G319, G324), and the rulings that already accept their overlaps stand (R18 pot or button, R19 wall jacks, G319 J2 under the front pots, G322 RV7's leg over J5). Every pair with at least one placed part is held to 2.0.",
+      "enforced_by": "(1) The placer: `--clearance 2.0`, REQUIRED by placement-policy.json on every seeding and refinement run; it is a hard veto on candidate positions. (2) KiCad DRC on an agent-produced candidate: NOT YET. This board's .kicad_dru (circuits/h7-seed-prototype/layout/drc-rules.ts) carries only the scoped R18, R19 and standoff rules, and no 2 mm courtyard_clearance rule; Task 9 adds the check, scoped so the exempt pairs above do not fail it. G316 (the owner removed that rule from a board HE laid out) does not reach this board while an agent places it: it withdrew the rule as a check on his own placement, not on a tool's.",
+      "measured_cost": "The main board cannot hold its parts at this spacing: see floorplan-intent.json context.it_does_not_fit and docs/h7-seed-prototype/intent-area/measure.ts. That is a finding for the owner, not a reason for an agent to lower the figure."
+    },
+    "input_to_output": {
+      "what": "The input stages sit on the right, by J4 and J5; the output stages on the left, by J6 and J7; the control and MIDI parts between.",
+      "why": "Layout B puts the input jacks on the right wall and the output jacks on the left (MC:273-274); laying the stages beside their jacks keeps each path short and keeps the inputs and outputs a board's width apart, which is the separation this arrangement buys.",
+      "min_gap_mm": null,
+      "why_no_number": "Nothing in this repository establishes a crosstalk clearance for these paths, and an agent may not author one. The gap is measured and ruled on by the owner on the render.",
+      "enforced_by": "floorplan-intent.json zones audio_in and audio_out, graded by zone_containment at error severity."
+    }
+  },
+
+  "faces": {
+    "top_face_room": {
+      "what": "A part on the top face stands no taller than 9.7 above it.",
+      "value_mm": 9.7,
+      "derivation": "The panel's inner face is 10.7 above the top face (MC:50, BOX.z.panelInnerFace in layout/box.ts) less the 1 mm mechanical tolerance (MC:285). The anchors that pass through the panel (pots, buttons, LEDs) are the owner's and are not placed.",
+      "enforced_by": "floorplan-intent.json block underside_tall (side B, zone_side at error) for every part whose PART_HEIGHTS above exceeds it: C5 C13 C18 C23 C24 C27 C28 C87 U1 U2. The height check itself, part by part against each room, is Task 9's `heightsFit`.",
+      "open_heights": "Three footprints have no fetched height (OPEN_HEIGHTS in layout/heights.ts): the 5 mm radial electrolytic, the 5 mm disc and the DIN0207 axial resistor. Each is short on every reading so far, and is placed on the top face, but no figure has been read for the fitted parts, and Task 9's height check refuses them until one is."
+    },
+    "under_a_pot_body": {
+      "what": "No top-face part body inside a pot body's plan.",
+      "why": "The RV16AF-41 body's rear face is 1.6 above the top face (CR-SEED-LEAD-TRIM), so only a lead trimmed to 0.6 fits under it.",
+      "enforced_by": "The pot footprint's courtyard (circuits/h7-seed-prototype/footprints.pretty/Potentiometer_Alpha_RV16AF-41_Vertical.kicad_mod, F.CrtYd): a rectangle x -4..14, y -25..1.6 about the shaft at (5, -16), plus a circle of radius 8.5 on it, so it contains the Ø16.5 body. The placer's clearance and the grader's legality keep other top-face bodies out of it."
+    },
+    "under_a_footswitch_collar": {
+      "what": "A top-face part under a footswitch collar (14.05 square on each footswitch axis) stands no taller than 2.61.",
+      "why": "FIXED_VOLUMES in layout/clearances.ts (MC:379, MC:396; CR-SEED-FOOTSWITCH-STACKUP).",
+      "enforced_by": "not yet: the engine has no height-limited region. Task 9's volume check."
+    },
+    "underside_rooms": {
+      "what": "An underside part stands no deeper than 18.7 below the underside in the centre, and 15.7 within 4 of a wall.",
+      "why": "FIG-ROOM-UNDER-BOARD (MC:146-154; BOX.rooms in layout/box.ts). U2 (17.01) and C87 (16.8) therefore keep out of the lip band.",
+      "enforced_by": "floorplan-intent.json zone underside_tall (at least 4 from the rear wall and clear of the side walls' bands). The per-part check is Task 9's."
+    }
+  },
+
+  "proximity": {
+    "decoupling": {
+      "what": "Every cap that shares a non-ground net with an IC sits within 10.0 mm of the nearest such IC.",
+      "value_mm": 10.0,
+      "measured_as": "cap centroid to the IC's pad bounding box, the engine's decap tether (groups.decap_tethers); which caps bind is the engine's to compute on each candidate, from the nets.",
+      "derivation": "A feasibility bound, the same figure the owner approved for pt2399-core, re-argued for this board's 2 mm spacing. The DIP-8's courtyard (9.82 x 10.75) reaches 0.30 beyond its pad field (1.6 pads at 7.62 x 7.62) across the rows and 0.77 along them (installed KiCad library, Package_DIP.pretty/DIP-8_W7.62mm). A 5 mm disc (courtyard 5.59 x 3.09) laid broadside beside the rows centres 0.30 + 2.0 + 1.55 = 3.85 from the pad field, and a second row 3.09 + 2.0 further, at 8.94; at the DIP's ends, 0.77 + 2.0 + 1.55 = 4.32 and 9.41. So 10.0 admits a second row of the smallest through-hole caps on every side and still fails a cap parked across the board. NO TEST RE-DERIVES THESE FIGURES FOR THIS BOARD YET, which the review should weigh.",
+      "least_certain": "The figure here least able to be defended as THE value rather than A value; the owner may move it inside the range the geometry allows.",
+      "enforced_by": "floorplan-intent.json decaps.max_distance_mm, graded by decap_distance at error severity."
+    }
+  },
+
+  "anchors": {
+    "enclosure_parts": {
+      "what": "Every part that meets the enclosure stays at layout B's pose, locked: the jacks, the DC jack, the relays, the pots and buttons, the LEDs, the rear-wall USB-C and MIDI jacks, and each hung board's switch.",
+      "source": "circuits/h7-seed-prototype/layout/anchors.ts (MC §4.1; RV5 RV6 RV9 RV10 turned a quarter turn by the owner, G324), rear-wall.ts (CR-SEED-REAR-WALL: its x positions were ruled with the Seed at layout B and are fixed figures now), footswitch.ts for SW7 SW8.",
+      "enforced_by": "must_lock, derived by the resolver from the board geometry (tools/pcb/panel-intent.ts), graded at error severity; and Task 9's exact-pose check after every run (Review Focus 1)."
+    },
+    "owner_placed": {
+      "what": "J1 and J2, the Seed's sockets, stay exactly where the owner placed them. They are not locked and not anchors (CR-SEED-OWNER-PLACED).",
+      "enforced_by": "the geometry step's read-back check (requireOwnerPlaced); the placer must treat them as fixed, which Task 8's runner enforces. NOTHING IN THE GRADE HOLDS THEM: must_lock cannot name an unlocked part without failing on the owner's own choice."
+    },
+    "mounting_holes": {
+      "source": "board-geometry",
+      "why": "The standoff holes MH1-MH8 (Ø3.2 M3, washer courtyard 7.0; CR-SEED-HUNG-STANDOFF, CR-SEED-STANDOFF-HOLES) are fixed by the footswitch boards' standoff positions, not derived from four corners, so pt2399-core's corner rule cannot describe them. tools/pcb/resolved-intent.ts reads their keep-outs and locks from the board's geometry when this key says so, and refuses a corner rule here."
+    }
+  },
+
+  "seed_keep_clear": {
+    "what": "No underside part in the Daisy Seed's plan or in the head space of its right-angle USB-C plug, in every cable turn the board allows.",
+    "why": "Controller ruling R23: the Seed's own volumes at the owner's pose (OWNER_SEED_VOLUMES) and the plug's head region for all three possible turns (OWNER_USB_PLUG_OPTIONS, CR-SEED-USB-RIGHT-ANGLE), since which turn is fitted is still the owner's. There is no module volume: ruling 4 was withdrawn when the owner took the Seed's placement (G317).",
+    "not_reserved": "The cable runs of the -y and +y turns beyond the head (to y 24.53 and to y 104.13). An underside part there removes that turn. Put to the owner.",
+    "top_face": "A top-face through-hole part over the Seed is allowed: its leads, trimmed to 1.4 past the underside (CR-SEED-LEAD-TRIM), end at z -3.0, and the Seed's highest underside volume starts at z -7.58. The engine's keepout rule would forbid it (it treats a through-hole part as on both faces), which is why this is an exclusive zone on the underside and not a keep-out.",
+    "enforced_by": "floorplan-intent.json block seed (exclusive, side B), graded by zone_exclusive at error severity; tests/circuits/h7-seed-prototype-intent.test.ts holds its rectangle to the layout model."
+  },
+
+  "hung_boards": {
+    "what": "FSW1 and FSW2 (CR-SEED-PANEL): rules and the fab floor only, no floorplan intent (R22).",
+    "parts": "Each carries its switch (SW7, SW8), anchored and locked, its two standoff holes (MH5-MH8), and the board end of its soldered footswitch lead (J13, J15; CR-SEED-FSW-WIRE-PADS).",
+    "rules_that_apply": "separation.part_to_part (2.0) and route-fab-floor.txt.",
+    "finding": "J13 AND J15 ARE NOT ANCHORED AND NOT PLACED: on the committed board they are parked with the main board's parts, off the panel, and unlocked. The brief says each hung board's parts are anchored; two of its four footprints are not. With no intent for the hung boards, nothing places them. Put to the controller: anchor them (a geometry change), or give the hung boards an intent.",
+    "enforced_by": "the placer's clearance and the fab floor; nothing grades the hung boards until Task 9."
+  }
+}

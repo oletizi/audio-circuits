@@ -2450,6 +2450,52 @@ recorded so they are not read as weakening:
 a turn about its centre, and the Seed turned with it plugs in the same way. The refused "swap" is the rows exchanged
 with each socket keeping its direction, which is the mirror image.
 
+## The placement criteria (plan 2, Task 7)
+
+The intent, rules, policy and fab floor are DRAFTS until the independent review and the owner's approval are recorded
+in `drafted/h7-seed-prototype/h7-seed-prototype/APPROVAL.md`. The three rulings below decide only where they live and
+what they resolve against; their content is the owner's to approve.
+
+### CR-SEED-INTENT-FILES-BESIDE-THE-BOARD (ruling R21)
+
+Controller ruling (the owner may override). **The four files - `floorplan-intent.json`, `placement-rules.json`,
+`placement-policy.json`, `route-fab-floor.txt` - sit beside the board, in `drafted/h7-seed-prototype/h7-seed-prototype/`,
+with `APPROVAL.md` and the render at `renders/intent.png`.** pt2399-core keeps its four beside its board
+(`circuits/pt2399-core/`), and this board's `pcb-board.json` already named `route-fab-floor.txt` there. The plan's
+`circuits/h7-seed-prototype/pcb/main/` no longer exists: Task 6d deleted it when the three boards became one panel.
+
+- **Cost if wrong:** a path move.
+
+### CR-SEED-INTENT-PANEL-BOARD (ruling R22)
+
+Controller ruling (the owner may override). **The intent is for the MAIN board of the panel, and the resolver takes
+the main board's outline from the panel model by name** (`envelope.panel_board: "main"`; `crossBoard.boards` in
+`circuits/h7-seed-prototype/layout/board-geometry.ts`), never as the largest or the first polygon of the ring, and
+refuses unless the model yields exactly one board of that name whose every vertex is on the board's Edge.Cuts
+(`tools/pcb/panel-intent.ts`, `tests/pcb/panel-intent.test.ts`). The hung boards get placement rules and the fab floor
+only; their parts are anchored (SW7, SW8) - except J13 and J15, which are not (finding in `placement-rules.json`
+`hung_boards`).
+
+- **What it changed in the tooling:** the resolver's hardware keep-outs and locks for a panel board come from the same
+  geometry (the keep-outs that forbid footprints, each as the circle containing its polygon; every anchor and board-only
+  footprint on the board), since pt2399-core's four-corner mounting-hole rule cannot describe this board's standoff
+  holes; the rules file says so (`anchors.mounting_holes.source: "board-geometry"`), and a corner rule there refuses.
+- **Cost if wrong:** the hung boards are graded by nothing until Task 9.
+
+### CR-SEED-INTENT-SEED-KEEP-CLEAR (ruling R23)
+
+Controller ruling (the owner may override). **"The Seed and module outline kept clear on the underside" reads as the
+Seed's own volumes at the owner's pose (`OWNER_SEED_VOLUMES`) plus the head space of its right-angle USB-C plug for
+all three possible cable turns (`OWNER_USB_PLUG_OPTIONS`), kept clear of underside parts.** There is no module volume:
+ruling 4 was withdrawn when the owner took the Seed's placement (G317). The intent holds it as the `seed` block's
+exclusive zone on the underside, not as a keep-out, because the engine's keep-out treats a through-hole part as on
+both faces and would forbid top-face parts whose trimmed leads end 4.6 above the Seed's highest volume.
+
+- **Not reserved:** the -y and +y turns' cable runs beyond the head; an underside part there removes that turn. Put to
+  the owner with the render.
+- **Cost if wrong:** a module of a different size would not fit; the owner's module socket placement was explicitly
+  left to them (G317).
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

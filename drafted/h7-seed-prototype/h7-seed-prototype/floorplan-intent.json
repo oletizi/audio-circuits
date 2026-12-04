@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "kind": "floorplan-intent",
+  "board": "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb",
+  "units": "mm",
+  "envelope": {
+    "panel_board": "main",
+    "why": "This intent is for the MAIN board of the snap-off panel (CR-SEED-PANEL). Its outline is taken by NAME from the panel model, `crossBoard.boards` in circuits/h7-seed-prototype/layout/board-geometry.ts (MAIN_OUTLINE, circuits/h7-seed-prototype/layout/outline.ts), by tools/pcb/panel-intent.ts - never the largest or the first board of the ring (controller ruling R22). The outline is fixed by the box (CR-SEED-WALL-CLEARANCE, CR-SEED-REAR-EDGE, CR-SEED-REAR-EDGE-TABS) and is not this file's to state again; every zone fraction below is a fraction of its bounding box, x 1.5..111.16, y 0.6..85.66, which the resolver prints on every run. The two hung footswitch boards get no intent: their parts are anchored (SW7, SW8) or are the soldered lead's pads (J13, J15), and they are governed by placement-rules.json and route-fab-floor.txt only (the brief, R22)."
+  },
+  "blocks": [
+    {
+      "name": "seed",
+      "refs": ["J1", "J2"],
+      "side": "B",
+      "exclusive": true,
+      "note": "The Daisy Seed's sockets, where the owner placed them (G317, G319; CR-SEED-OWNER-PLACED). EXCLUSIVE ON THE UNDERSIDE so no other underside part may sit in the Seed's plan or the USB plug's head space (controller ruling R23). Zone: context.outline_derivation.zones.seed."
+    },
+    {
+      "name": "underside_tall",
+      "refs": ["C5", "C13", "C18", "C23", "C24", "C27", "C28", "C87", "U1", "U2"],
+      "side": "B",
+      "note": "Every part taller than the top face allows: PART_HEIGHTS (circuits/h7-seed-prototype/layout/heights.ts) above 9.7, the 10.7 from the top face to the panel's inner face (MC:50) less the 1 mm tolerance (MC:285). TO-220 U2 17.01, disc C87 16.8, the 8 mm electrolytics C5 C13 C18 C23 C24 C27 C28 13.0, R-78E U1 10.9. They go on the underside, in the centre room (18.7, MC:152), never in the lip band within 4 of a wall (15.7, MC:153), which U2 and C87 would not fit. Zone: context.outline_derivation.zones.underside_tall."
+    },
+    {
+      "name": "codec_path",
+      "refs": ["C36", "C37", "C38", "C39", "C40", "C41", "C42", "C43", "C44", "C45", "C46", "C47", "C48", "C49", "C50", "C51", "C52", "C53", "C54", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "C62", "C63", "C64", "C65", "C66", "C67", "C68", "C69", "C70", "C71", "D7", "Q2", "R47", "R48", "R49", "R50", "R51", "R52", "R53", "R54", "R55", "R56", "R57", "R58", "R59", "R60", "R61", "R62", "R63", "R64", "R65", "R66", "R67", "R68", "R69", "R70", "R71", "R72", "R73", "R74", "R75", "R76", "R77", "R78", "R79", "R80", "R81", "R82", "U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16"],
+      "side": "B",
+      "note": "The board codec's path: every part of the six codec pages (codec, codec_sup, sai_iso, adc_drv, supply, diff; board.ts PAGE_GROUPS), all surface-mount and none fitted in the Seed default (manifest.ts). One block, so the SMD group stays together (the brief). Underside, under the pot columns, where the underside is free of the wall jacks and the Seed; the top face there is the pots' bodies. Zone: context.outline_derivation.zones.codec_path."
+    },
+    {
+      "name": "audio_in",
+      "refs": ["C9", "C10", "C11", "C12", "C14", "C15", "C16", "C17", "C19", "C20", "C21", "C22", "J8", "J9", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27", "R28", "RV1", "RV2", "U4", "U5"],
+      "side": "F",
+      "note": "The input stages and selectors (the audio_in page), less its two tall coupling caps C13 C18 (underside_tall). Top face, near the input jacks J4 and J5 on the right wall (MC:274, axes y 20.4 and 40.2): inputs near the right-wall jacks (the brief). Zone: context.outline_derivation.zones.audio_in."
+    },
+    {
+      "name": "audio_out",
+      "refs": ["C25", "C26", "C29", "C30", "C31", "C32", "C33", "C34", "C35", "J10", "J11", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40", "R41", "R42", "R43", "R44", "R45", "R46", "RV3", "RV4", "U6", "U7"],
+      "side": "F",
+      "note": "The output stages and selectors (the audio_out page), less its four tall caps C23 C24 C27 C28 (underside_tall). Top face, near the output jacks J6 and J7 on the left wall (MC:273, axes y 20.4 and 40.2): outputs near the left (the brief). Zone: context.outline_derivation.zones.audio_out."
+    },
+    {
+      "name": "power",
+      "refs": ["C1", "C2", "C3", "C4", "C6", "C7", "C8", "D1", "D2", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "U3"],
+      "side": "F",
+      "note": "Power entry and supplies (the power page), less the DC jack J3 (an anchor) and its tall parts U1 U2 C5 (underside_tall). Top face, by the DC jack J3 on the right wall (MC:274, plug axis y 57.0): power by the DC jack (the brief). Zone: context.outline_derivation.zones.power."
+    },
+    {
+      "name": "bypass",
+      "refs": ["D3", "D4", "D5", "D6", "Q1", "R9", "R10"],
+      "side": "F",
+      "note": "The relay driver and the coil diodes (the bypass page, less its jacks and relays, which are anchors). Top face, no zone: they serve both relays, K2 at the rear-left and K1 at the rear-right (MC:275), so no one region is theirs, and the engine's connectivity stage places them."
+    },
+    {
+      "name": "panel",
+      "refs": ["C72", "C73", "C74", "C75", "C76", "C77", "C78", "C79", "J12", "J14", "Q3", "Q4", "R83", "R84", "R85", "R86", "R87", "R88", "R89", "R90", "R91", "R92", "R93", "R94", "R95", "R96", "R97", "R98", "R99", "R100", "R101", "R102", "R103", "R104", "R105", "R106", "R107", "R108", "R109", "R110"],
+      "side": "F",
+      "note": "The control positions' and footswitches' resistors, caps, LED drivers and the main-board ends of the footswitch leads J12 J14 (the panel page, less its anchors and the hung-board parts SW7 SW8 J13 J15). Top face, no zone: they serve six positions spread over the whole board."
+    },
+    {
+      "name": "io",
+      "refs": ["C80", "C81", "C82", "C83", "C84", "C85", "C86", "C88", "D10", "D11", "D12", "J20", "J21", "Q5", "R111", "R112", "R113", "R114", "R115", "R116", "R117", "R118", "R119", "R120", "R121", "R122", "R123", "R124", "R125", "R126", "R127", "R128", "R129", "R130", "R131", "R132", "R133", "R134", "U17", "U18", "U19"],
+      "side": "F",
+      "note": "Expression, HW_REV, MIDI, USB and the spares (the io page), less its jacks (anchors) and its tall shield cap C87 (underside_tall). Top face, no zone: it serves the expression jack J16 on the left wall and the MIDI and USB jacks J17 J18 J19 on the rear wall, which are far apart."
+    },
+    {
+      "name": "enclosure_anchors",
+      "refs": ["D8", "D9", "J3", "J4", "J5", "J6", "J7", "J16", "J17", "J18", "J19", "K1", "K2", "RV5", "RV6", "RV7", "RV8", "RV9", "RV10", "SW1", "SW2", "SW3", "SW4", "SW5", "SW6"],
+      "note": "The main board's enclosure-interface parts, at layout B's positions as anchors (circuits/h7-seed-prototype/layout/anchors.ts; RV5 RV6 RV9 RV10 turned by G324). Declared as a block, with no zone and no side, only so the block census covers every main-board part; must_lock (derived) is what holds them."
+    }
+  ],
+  "keepouts": [],
+  "edge_connectors": [],
+  "decaps": {
+    "max_distance_mm": 10.0,
+    "search_radius_mm": 150.0
+  },
+  "must_lock": [],
+  "legality_budget": {
+    "oob_count": 0,
+    "oob_amount": 0.0
+  },
+  "severity": {
+    "zone_containment": "error",
+    "zone_side": "error",
+    "zone_exclusive": "error",
+    "keepout": "error",
+    "decap_distance": "error",
+    "must_lock": "error",
+    "legality": "error",
+    "intent_zone_overlap": "error",
+    "intent_zone_outside_envelope": "error",
+    "block_unresolved": "error"
+  },
+  "context": {
+    "status": "DRAFT. Not reviewed, not approved. Drafted by plan 2 Task 7 step 1 (docs/superpowers/plans/2026-12-02-h7-seed-prototype-layout.md). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it, with this file's sha256; a changed file invalidates that record.",
+    "where_the_blocks_came_from": "The circuit model, not the board: each block is a page of circuits/h7-seed-prototype/board.ts (PAGE_GROUPS), its parts by their designators (designators.ts), with three cuts made by stated rules - anchored and owner-placed parts (board-geometry.ts) go to enclosure_anchors and seed; parts too tall for the top face (heights.ts) go to underside_tall; the six codec pages go to codec_path. The hung-board parts SW7 SW8 J13 J15 are in no block. tests/circuits/h7-seed-prototype-intent.test.ts re-derives every block from the model and the geometry and holds this file equal to it.",
+    "every_rule_and_severity": {
+      "zone_containment, error": "A part outside its zone breaks the requirement the zone states (inputs right, outputs left, power by the DC jack, the codec group together, tall parts in the centre room); none is a preference.",
+      "zone_side, error": "A part on the wrong face is either a tall part under the panel (it does not fit) or a part that broke its block's face assignment; both are physical.",
+      "zone_exclusive, error": "The Seed's underside plan and the USB plug's head space hold the Seed and the plug; an underside part there collides with them (R23).",
+      "keepout, error": "The derived keep-outs are the footswitch-axis holes and the standoff holes with their washers (CR-SEED-STANDOFF-HOLES); a part there is in a hole or under a washer.",
+      "decap_distance, error": "A decoupling cap beyond its reach does not decouple; the limit is derived in placement-rules.json proximity.decoupling.",
+      "must_lock, error": "An anchor or a hole that is not locked can be moved by the placer; anchors never move (plan 2 global constraint).",
+      "legality, error": "A part off the main board is not on the board it was drawn for: oob_count and oob_amount 0.",
+      "intent_zone_overlap and intent_zone_outside_envelope, error": "A self-contradictory intent cannot be satisfied by any placement; it is the intent's fault and is reported as one.",
+      "block_unresolved, error": "A block naming a part the board does not carry means the intent and the board have drifted apart."
+    },
+    "outline_derivation": {
+      "what": "Each zone as fractions of the main board outline's bounding box [x0, y0, x1, y1] (0 at the minimum, 1 at the maximum), resolved by tools/pcb/resolved-intent.ts against the panel board named in envelope.panel_board. A zone on one face may overlap a zone on the other; two zones on one face may not (the engine's intent_zone_overlap).",
+      "zones": {
+        "seed": [0.2604, 0.6387, 0.8278, 0.8606],
+        "underside_tall": [0.2, 0.04, 0.42, 0.63],
+        "codec_path": [0.42, 0.04, 0.82, 0.63],
+        "audio_in": [0.67, 0.0, 1.0, 0.65],
+        "audio_out": [0.0, 0.0, 0.32, 0.65],
+        "power": [0.67, 0.65, 1.0, 1.0]
+      },
+      "why_each_zone": {
+        "seed": "DERIVED, NOT CHOSEN: the plan bounds of the Seed's own volumes at the owner's pose (OWNER_SEED_VOLUMES: the Seed body, its underside, the debug cable connector), the head space of the Seed's right-angle USB-C plug in every possible cable turn (OWNER_USB_PLUG_OPTIONS -z, -y, +y: x to 92.27, y within the heads' 57.91..70.76), and the sockets' own courtyards, each fraction rounded outward to 1e-4. It resolves to x 30.06..92.28, y 54.93..73.80. R21 and R23: the Seed's volumes plus the plug's head region at least, and no module volume (ruling 4 withdrawn). THE CABLE RUNS ARE NOT RESERVED: the -y turn's envelope runs on to y 24.53 and the +y turn's to y 104.13 (CR-SEED-USB-RIGHT-ANGLE, stand-in figures); an underside part placed under either run removes that turn. Which turn is fitted is the owner's (CR-SEED-USB-RIGHT-ANGLE), so this is put to them. tests/circuits/h7-seed-prototype-intent.test.ts re-derives the rectangle from the layout model and fails if the fractions stop containing it, or exceed it by more than 0.5.",
+        "underside_tall": "x 23.43..47.56, y 4.00..54.19 on the underside: the centre room (18.7, MC:152) behind the left jacks' rear tabs (courtyards to x 24.08) and at least 4 from the rear wall (the lip band, MC:153), up to the Seed zone. The width left of codec_path is sized to the ten tall parts' courtyards: their (w+2)(h+2) sum is about 1,145 mm2 against this zone's 1,211 mm2 (measured, docs/h7-seed-prototype/intent-area/measure.py), so it is the smallest region that holds them, not a figure of feel.",
+        "codec_path": "x 47.56..91.42, y 4.00..54.19 on the underside: the rest of the free underside between the tall zone and the right wall jacks' bodies (courtyards from x 88.59), up to the Seed zone. The codec path's SAI lines run to the Seed sockets just in front of it.",
+        "audio_in": "x 74.97..111.16, y 0.60..55.89 on the top face: the right third of the board, the input jacks' side (J4, J5 at y 20.4, 40.2). It ends at the DC jack's band so power can take the front-right.",
+        "audio_out": "x 1.50..36.59, y 0.60..55.89 on the top face: the left third, the output jacks' side (J6, J7 at y 20.4, 40.2).",
+        "power": "x 74.97..111.16, y 55.89..85.66 on the top face: the front-right, the DC jack's band (J3, plug axis y 57.0) and in front of it."
+      },
+      "why_these_fractions_are_round": "Except seed, which is derived, the fractions are the drafter's split of the board into thirds and bands, and are put to the owner as such: a criterion like 'near the right-wall jacks' has no single rectangle, and the round figures say plainly that the boundary is a judgement rather than a measurement."
+    },
+    "what_is_not_zoned_and_why": "bypass, panel and io carry a face and no zone: each serves parts spread over the board (both relays; six control positions; a left-wall jack and three rear-wall jacks), so a single rectangle for any of them would be a floorplan drawn before the placement. The engine's connectivity stage places them. A zone for any of them is the owner's to add.",
+    "no_edge_connectors": "Every part that mates with a wall is an anchor at layout B's pose (anchors.ts, rear-wall.ts), locked; the edge_connector rule seats parts the placer moves, and nothing the placer moves mates with a wall. The edge_connector rule and the envelope rule (no envelope.rect: the outline is read from the board) therefore report as skipped.",
+    "keepouts_and_must_lock_are_derived": "keepouts and must_lock are EMPTY here and filled by the resolver from the board's geometry (tools/pcb/panel-intent.ts): the six main-board keep-outs that forbid footprints (the two footswitch-axis holes, the four standoff holes with their washers), each as the circle containing its polygon, the standoff hole it surrounds allowed; and every main-board anchor and standoff hole MH1-MH4 for must_lock. J1 and J2 are NOT locked and not in must_lock: they are owner-placed and unlocked by the owner's choice (CR-SEED-OWNER-PLACED); the placer leaves them where they are because they are neither anchors nor movable parts (plan 2 amendment), which Task 8's runner must enforce, since nothing here does.",
+    "legality_budget_reasoning": "oob_count and oob_amount 0: no part leaves the board. overlap_area is DELIBERATELY NOT BUDGETED, and that is a gap, not a pass: the anchors overlap one another by the owner's rulings (each control position's pot and button, R18; the wall jack pairs, R19; J2 under the front pots, G319; RV7's leg over J5, G322), so any overlap budget the anchors can meet is one a placed part could also hide in, and the engine's legality measure does not read overlap_waivers when grading (measured: only place_reconstruct.py and check_assembly.py call waiver_pairs). Part-to-part overlap and the 2 mm finger spacing are held by the placer's --clearance and by KiCad DRC (placement-rules.json separation.part_to_part).",
+    "decap_rule": "decaps.max_distance_mm 10.0 is measured by the engine from each cap's centroid to the pad bounding box of the nearest IC it shares a non-ground net with (groups.decap_tethers). search_radius_mm 150.0 is not a second limit: the tether drops caps beyond the radius, so it is larger than the main board's diagonal (about 139) and no cap goes quiet by being far away.",
+    "rules_this_intent_runs": "Resolved, seven rules run: zone_containment, zone_side, zone_exclusive, keepout, decap_distance, must_lock, legality. Two report as skipped: envelope and edge_connector (above). placement-policy.json's predicate requires all seven.",
+    "it_does_not_fit": "FINDING FOR THE OWNER, measured before any placement (docs/h7-seed-prototype/intent-area/measure.py re-runs it): the 268 main-board parts this intent places need about 15,200 mm2 of courtyard at the 2 mm spacing ((w+2)(h+2) summed), and the main board has about 7,170 mm2 free of the anchors' courtyards (plus 1 mm), the hole keep-outs, the Seed's volumes and the USB plug's turns - about 3,660 on the top face and 3,510 on the underside. Even with no spacing at all, the courtyards alone (about 8,000 mm2) exceed it. These figures are transcriptions; the script is the authority. No zoning of these parts can make that fit; what would is the owner's (fewer parts on this board, smaller footprints such as standing resistors, a spacing other than 2 mm, or the room the not-fitted codec path takes). This file does not choose among them."
+  }
+}
