@@ -2586,6 +2586,31 @@ fits a pot or a button, R18).
 - **Cost if wrong:** none in placement while the engine cannot use it; if a height check opens it later, a part under
   a pot that is taller than its datasheet says touches the can.
 
+### CR-SEED-REFERENCE-PIN-BYPASS (ruling R29)
+
+Controller ruling (the owner may override). **Three reference-pin bypass caps are bound to their IC under the decap
+distance rule (10.0 mm, floorplan-intent.json `decaps.max_distance_mm`), although none sits between GND and a supply
+rail: C40 and C41 to U8, and C60 to U15. C6 and C35 stay exempt.**
+
+- **Basis, read from the board's own netlist** (the pads of the committed `.kicad_pcb`, by pcbnew, and again by
+  tests/circuits/h7-seed-prototype-intent.test.ts on every run), not from the schematic's labels:
+  - C40 and C41: pad 1 on `Net-(U8-V_{COM})`, pad 2 on GND. The net's pins are C40.1, C41.1 and **U8.21** only
+    (U8 is the PCM3060 codec; pin 21 is its VCOM reference).
+  - C60: pad 1 on `Net-(U15-NR{slash}SS)`, pad 2 on GND. The net's pins are C60.1 and **U15.6** only (U15 is the
+    TPS7A4901 regulator; pin 6 is its noise-reduction pin).
+  - C6: pad 1 on `Net-(C6-Pad1)`, whose other pins are R6.2, R7.1 and R8.1 (the VMID divider). No IC pin.
+  - C35: pad 1 on `Net-(C35-Pad1)`, whose other pins are R34.2, R42.2, R45.2 and R46.1 (the output VBIAS node). No
+    IC pin.
+- **Why:** a bypass on an IC's own reference pin does its work at that pin, so it is held to the same distance as a
+  supply decoupling cap; a cap on a node that reaches only resistors has no IC pin to be held to, and the engine would
+  have nothing of its own to tether it to. The Task 7 re-reviewer put the same split forward as a criterion that was
+  not its to set; this ruling sets it.
+- **How it is applied:** C40, C41 and C60 are removed from floorplan-intent.json `decaps.exempt` (55 exempt becomes
+  52; 33 bound becomes 36), and the engine then tethers each to the IC on its net unaided. `context.decap_rule` and
+  placement-rules.json `proximity.decoupling` state it.
+- **Cost if wrong:** three caps are placed nearer their IC than they needed to be, or, if C6 or C35 should have been
+  bound to something, two caps are free to sit anywhere in their block's zone.
+
 ## Choices left open
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in

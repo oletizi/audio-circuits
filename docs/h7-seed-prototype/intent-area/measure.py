@@ -6,7 +6,9 @@ inputs from the layout model; run with KiCad's bundled Python, the only one that
 inputs.json: {"outline": [{x, y}...] the main outline, closed; "keepouts": [{"polygon": [{x, y}...], "faces": "FB"}]
 the board keep-outs; "seed": [[{x, y}...]...] the Seed's own volumes' plan polygons (underside only); "levers":
 {"pots": [ref...]} the anchors whose top-face courtyards the under-pot lever opens; "placed": [ref...] the parts the
-intent places; "sides": {ref: "F"|"B"|"E"} each placed part's face as its block declares, "E" for either; "spacings": [mm...]}.
+intent places; "sides": {ref: "F"|"B"|"E"} each placed part's face as its block declares, "E" for either; "spacings":
+[mm...]; "placer_clearance": mm, the policy's required place --clearance, which is one of the spacings and is the one
+the placer works to (courtyards 0.25 apart; R25's own bound, 0, is measured beside it)}.
 
 For each part-to-part spacing s, free area per face is what is left of the main outline after removing, grown by s/2:
 every fixed part's courtyard on that face (fixed = locked, or the owner-placed J1/J2) and every fixed part's hole pad
@@ -175,7 +177,28 @@ def demand(s):
     return {k: round(v, 1) for k, v in out.items()}
 
 
-result = {"placed_parts": len(placed), "by_spacing": {}}
+def summary(need_by_face, free):
+    """The aggregate figures the intent and the rules quote, from the polygon method: fill is need over free."""
+    need = sum(need_by_face.values())
+    base = free["F"]["base"] + free["B"]["base"]
+    pots = free["F"]["lever_open"] + free["B"]["base"]
+    both = free["F"]["lever_open"] + free["B"]["lever_open"]
+    return {
+        "need": round(need),
+        "free": round(base),
+        "fill_percent": round(100 * need / base),
+        "pot_room": round(free["F"]["lever_open"] - free["F"]["base"], 1),
+        "seed_room": round(free["B"]["lever_open"] - free["B"]["base"], 1),
+        "free_pot_room_open": round(pots),
+        "fill_pot_room_open_percent": round(100 * need / pots),
+        "free_pot_and_seed_room_open": round(both),
+        "fill_pot_and_seed_room_open_percent": round(100 * need / both),
+    }
+
+
+result = {"placed_parts": len(placed), "placer_clearance": inputs["placer_clearance"], "by_spacing": {}}
 for s in inputs["spacings"]:
-    result["by_spacing"][str(s)] = {"demand": demand(s), "free_polygon": polygon_free(s / 2), "free_grid": grid_free(s / 2)}
+    d = demand(s)
+    free = polygon_free(s / 2)
+    result["by_spacing"][str(s)] = {"demand": d, "free_polygon": free, "free_grid": grid_free(s / 2), "summary": summary(d, free)}
 print(json.dumps(result, indent=1))

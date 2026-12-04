@@ -1,7 +1,8 @@
 /**
  * THE MAIN BOARD'S AREA BUDGET against the draft placement intent (plan 2 Task 7): how much of the main board is free
- * for the parts the intent places, and how much those parts need, at R25's spacing (courtyards may touch, 0 mm;
- * G326) and, for comparison, at G315's 2 mm.
+ * for the parts the intent places, and how much those parts need, at THE PLACER'S CLEARANCE (the policy's required
+ * `place --clearance`, read from placement-policy.json, never typed here: the spacing a candidate is actually placed
+ * at), at R25's own bound (courtyards may touch, 0 mm; G326) and, for comparison, at G315's 2 mm.
  *
  *     bun docs/h7-seed-prototype/intent-area/measure.ts
  *
@@ -24,10 +25,28 @@ const ROOT = path.resolve(import.meta.dir, "../../..")
 const DIR = path.join(ROOT, "drafted/h7-seed-prototype/h7-seed-prototype")
 const BOARD = path.join(DIR, "h7-seed-prototype.kicad_pcb")
 const INTENT = path.join(DIR, "floorplan-intent.json")
+const POLICY = path.join(DIR, "placement-policy.json")
 const PYTHON = process.env["KICAD_PYTHON"] ?? "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3"
 if (!fs.existsSync(PYTHON)) {
   throw new Error(`no KiCad Python at ${PYTHON}; pcbnew ships only inside KiCad's bundled interpreter. Set KICAD_PYTHON. Nothing was measured.`)
 }
+
+/** The policy's required `place --clearance`: the spacing the placer keeps between courtyards (Task 7 re-review N1). */
+function placerClearance(): number {
+  const where = `${POLICY}: operations.place.required`
+  const policy: unknown = JSON.parse(fs.readFileSync(POLICY, "utf8"))
+  const operations = typeof policy === "object" && policy !== null && "operations" in policy ? policy.operations : undefined
+  const place = typeof operations === "object" && operations !== null && "place" in operations ? operations.place : undefined
+  const required = typeof place === "object" && place !== null && "required" in place ? place.required : undefined
+  if (!Array.isArray(required)) throw new Error(`${where} is not a list; the placer's clearance is read from it and is not defaulted, since a typed figure is how the fit was once measured at a spacing the placer may not use.`)
+  const values = required.flatMap((r: unknown) => (typeof r === "object" && r !== null && "flag" in r && r.flag === "--clearance" && "value" in r ? [r.value] : []))
+  const value = values[0]
+  if (values.length !== 1 || typeof value !== "string" || !/^\d+(\.\d+)?$/.test(value)) {
+    throw new Error(`${where} must carry exactly one --clearance whose value is a plain number of millimetres; found ${JSON.stringify(values)}. Fix the policy; nothing was measured.`)
+  }
+  return Number(value)
+}
+const clearance = placerClearance()
 
 interface Block { readonly name: string; readonly refs: readonly string[]; readonly side: "F" | "B" | undefined }
 const parsed: unknown = JSON.parse(fs.readFileSync(INTENT, "utf8"))
@@ -54,7 +73,8 @@ const inputs = {
   levers: { pots: POT_BUTTON_PAIRS.map(([pot]) => pot) },
   placed: placedBlocks.flatMap((b) => b.refs),
   sides,
-  spacings: [0, 2],
+  placer_clearance: clearance,
+  spacings: [...new Set([0, clearance, 2])],
 }
 const file = path.join(ROOT, "build", "intent-area", "inputs.json")
 fs.mkdirSync(path.dirname(file), { recursive: true })

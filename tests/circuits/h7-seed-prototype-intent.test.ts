@@ -9,11 +9,16 @@
  *    into codec_path, and the hung-board parts left out;
  *  - the seed zone: the Seed's own volumes at the owner's pose, which it must contain (R23, as amended by G325: no
  *    USB plug space) and exceed by no more than the engine's 0.5 zone tolerance;
- *  - no two zones on one face overlap, which the engine would report as an intent that cannot be satisfied.
+ *  - no two zones on one face overlap, which the engine would report as an intent that cannot be satisfied;
+ *  - the decap rule's bound caps: the supply decoupling caps, plus ruling R29's three reference-pin bypasses, whose
+ *    pin and net facts are read from the board's own netlist;
+ *  - the fit figures the intent and the rules quote: docs/h7-seed-prototype/intent-area/measure.ts is run and the
+ *    quoted figures must be its output at the policy's placer clearance (Task 7 re-review N1).
  */
 import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
+import { spawnSync } from "node:child_process"
 import { DESIGNATORS, PAGE_GROUPS, h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
 import { POWER_NETS } from "../../circuits/h7-seed-prototype/layout/net-classes.ts"
 import { BOARD_GEOMETRY_SOURCE } from "../../circuits/h7-seed-prototype/layout/board-geometry.ts"
@@ -50,14 +55,37 @@ function readIntent(): Intent {
   return { blocks, zones: out }
 }
 
+const BOARD_FOOTPRINTS = parseSexpr(BOARD_TEXT).nodes.filter((n) => n.name === "footprint")
+const refOf = (fp: (typeof BOARD_FOOTPRINTS)[number]): string | undefined => fp.nodes.find((n) => n.name === "property" && n.atoms[0] === "Reference")?.atoms[1]
 const footprintOf = (() => {
   const map = new Map<string, string>()
-  for (const fp of parseSexpr(BOARD_TEXT).nodes.filter((n) => n.name === "footprint")) {
-    const ref = fp.nodes.find((n) => n.name === "property" && n.atoms[0] === "Reference")?.atoms[1]
+  for (const fp of BOARD_FOOTPRINTS) {
+    const ref = refOf(fp)
     if (ref !== undefined) map.set(ref, fp.atoms[0] ?? "")
   }
   return map
 })()
+/** The board's own netlist: every net's pins as "REF.pad", read from the pads of the committed .kicad_pcb. */
+const boardNetPins = (() => {
+  const map = new Map<string, string[]>()
+  for (const fp of BOARD_FOOTPRINTS) {
+    const ref = refOf(fp)
+    if (ref === undefined) continue
+    for (const pad of fp.nodes.filter((n) => n.name === "pad")) {
+      const net = pad.nodes.find((n) => n.name === "net")?.atoms.at(-1)
+      if (net !== undefined) map.set(net, [...(map.get(net) ?? []), `${ref}.${pad.atoms[0] ?? ""}`])
+    }
+  }
+  return map
+})()
+const boardNetsOf = (ref: string): readonly string[] => [...boardNetPins].filter(([, pins]) => pins.some((p) => p.startsWith(`${ref}.`))).map(([net]) => net)
+/**
+ * Ruling R29 (decisions.md CR-SEED-REFERENCE-PIN-BYPASS): the caps bound to their IC under the decap rule although
+ * they are on a reference pin and not a supply rail, each with the one IC pin its net reaches.
+ */
+const REFERENCE_PIN_BYPASSES: Readonly<Record<string, string>> = { C40: "U8.21", C41: "U8.21", C60: "U15.6" }
+/** Ruling R29: the reference bypasses that stay exempt, their nodes touching resistors only. */
+const RESISTOR_NODE_BYPASSES = ["C6", "C35"]
 
 /** The top face's room for a part body: the panel's inner face less the 1 mm tolerance (placement-rules.json faces). */
 const TOP_ROOM = BOX.z.panelInnerFace.value - BOX.tolerance.value
@@ -156,11 +184,70 @@ test("the decap rule binds exactly the caps between GND and a Power-class supply
     const nets = c.units.flatMap((u) => Object.values(u.pins)).flatMap((p) => (p.kind === "net" ? [p.net] : []))
     const other = nets.filter((n) => n !== "GND")
     const decoupling = nets.includes("GND") && other.length === 1 && rails.has(other[0] ?? "")
-    if (!decoupling) want.push(ref)
+    if (!decoupling && !(ref in REFERENCE_PIN_BYPASSES)) want.push(ref)
   }
   expect([...exempt].sort()).toEqual(want.sort())
-  for (const ref of ["C26", "C30", "C78", "C79", "C80", "C87"]) expect(exempt).toContain(ref)
+  for (const ref of ["C26", "C30", "C78", "C79", "C80", "C87", ...RESISTOR_NODE_BYPASSES]) expect(exempt).toContain(ref)
+  for (const ref of Object.keys(REFERENCE_PIN_BYPASSES)) expect(exempt).not.toContain(ref)
 })
+
+test("R29's facts on the board's own netlist: C40, C41 and C60 sit between GND and one pin of their IC; C6 and C35 touch only resistors", () => {
+  const offGround = (ref: string): string => {
+    const nets = boardNetsOf(ref)
+    const other = nets.filter((n) => n !== "/GND")
+    expect(`${ref}: ${nets.length} nets, ${other.length} off ground`).toBe(`${ref}: 2 nets, 1 off ground`)
+    return other[0] ?? ""
+  }
+  const notCaps = (net: string): readonly string[] => (boardNetPins.get(net) ?? []).filter((p) => !/^C\d+\./.test(p))
+  for (const [ref, pin] of Object.entries(REFERENCE_PIN_BYPASSES)) expect(`${ref}: ${notCaps(offGround(ref)).join(" ")}`).toBe(`${ref}: ${pin}`)
+  for (const ref of RESISTOR_NODE_BYPASSES) {
+    const pins = notCaps(offGround(ref))
+    expect(pins.length).toBeGreaterThan(0)
+    for (const p of pins) expect(`${ref}: ${p}`).toMatch(/^C\d+: R\d+\./)
+  }
+})
+
+test("the fit figures the intent and the rules quote are the area measure's output at the policy's placer clearance", () => {
+  const root = path.resolve(import.meta.dir, "../..")
+  const run = spawnSync("bun", [path.join(root, "docs/h7-seed-prototype/intent-area/measure.ts")], { encoding: "utf8", cwd: root })
+  if (run.status !== 0) throw new Error(`the area measure did not run (exit ${String(run.status)}): ${run.stderr}. The quoted fit figures are unchecked; this is a failure, not a skip.`)
+  const out: unknown = JSON.parse(run.stdout)
+  const field = (v: unknown, key: string): unknown => {
+    if (typeof v !== "object" || v === null || !(key in v)) throw new Error(`the area measure's output has no ${key}`)
+    return Object.entries(v).find(([k]) => k === key)?.[1]
+  }
+  const num = (v: unknown, key: string): number => {
+    const n = field(v, key)
+    if (typeof n !== "number") throw new Error(`the area measure's ${key} is not a number`)
+    return n
+  }
+  const text = (file: string, keys: readonly string[]): string => {
+    let v: unknown = JSON.parse(fs.readFileSync(path.join(DIR, file), "utf8"))
+    for (const k of keys) v = field(v, k)
+    if (typeof v !== "string") throw new Error(`${file} ${keys.join(".")} is not text`)
+    return v
+  }
+  const fmt = (n: number): string => n.toLocaleString("en-US")
+  const clearance = num(out, "placer_clearance")
+  expect(clearance).toBeGreaterThan(0)
+  const at = (s: number): unknown => field(field(field(out, "by_spacing"), String(s)), "summary")
+  const placer = at(clearance)
+  const touching = at(0)
+  const fit = text("floorplan-intent.json", ["context", "fit"])
+  const cost = text("placement-rules.json", ["separation", "part_to_part", "measured_cost"])
+  for (const prose of [fit, cost]) {
+    expect(prose).toContain(`--clearance ${String(clearance)}`)
+    expect(prose).toContain(`${fmt(num(placer, "need"))} mm2`)
+    expect(prose).toContain(`${fmt(num(placer, "free"))} free`)
+    expect(prose).toContain(`${String(num(placer, "fill_percent"))}% fill`)
+    expect(prose).toContain(`${String(num(placer, "fill_pot_room_open_percent"))}% with the room under the pots`)
+    expect(prose).toContain(`${String(num(placer, "fill_pot_and_seed_room_open_percent"))}% with the under-Seed room too`)
+    expect(prose).toContain(`${fmt(num(touching, "need"))} against ${fmt(num(touching, "free"))}, ${String(num(touching, "fill_percent"))}%`)
+    expect(prose).toContain("usable by no known part")
+  }
+  expect(fit).toContain(`adds ${fmt(num(placer, "pot_room"))}`)
+  expect(fit).toContain(`adds ${fmt(num(placer, "seed_room"))}`)
+}, 120_000)
 
 test("no two zones on one face overlap", () => {
   const intent = readIntent()
