@@ -110,3 +110,5 @@ tools/schgen-drawing-trial/.venv
 # repository content. No trailing slash, for the reason the two entries above
 # give: a directory-only pattern reports NOT ignored until the directory exists.
 circuits/*/.history
+# The drafted boards are KiCad projects opened in the GUI too, so they need the same rule.
+drafted/*/*/.history
