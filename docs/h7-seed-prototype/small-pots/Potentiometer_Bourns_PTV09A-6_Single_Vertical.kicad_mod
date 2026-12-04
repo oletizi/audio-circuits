@@ -1,0 +1,192 @@
+(footprint "Potentiometer_Bourns_PTV09A-6_Single_Vertical"
+	(version 20260206)
+	(generator "h7_seed_prototype_small_pots")
+	(layer "F.Cu")
+	(descr "Potentiometer, Bourns PTV09A-6 (horizontal/rear mount, metal threaded M9 x 0.75 bushing), shaft perpendicular to the board. Holes from the datasheet's RECOMMENDED PCB LAYOUT (HORIZONTAL/REAR MOUNT), PTV09 Series REV. 01/25 p. 1: pins 3 x 1 +0.2/-0 at 2.5 pitch, 7 from the lug line; lug slots 2.2 x 1.8 +0.2/-0, 10.6 over their outer edges (centres +-4.3999999999999995), the shaft on the lug line. Pad copper: the 0.254 component-hole ring of docs/standards/pcbway-fab-rules.md (not printed on the datasheet). The slots are plated, 1.22:1, under PCBWay's 2:1 normal-process ratio (medium difficulty). Body 10.0 x 12.0 (5.5 / 6.5 about the axis, p. 3). A boss Ø2 on the axis, 3.5 +-0.3 behind the rear plane, is drawn on p. 3 and has no hole in the layout: drawn here on F.Fab only, OPEN. Pin numbering as KiCad's PTV09A-1. https://www.mouser.com/datasheet/3/40/1/ptv09.pdf")
+	(tags "potentiometer bourns PTV09 9mm vertical threaded bushing")
+	(property "Reference" "REF**"
+		(at 7 -9.305 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Potentiometer_Bourns_PTV09A-6_Single_Vertical"
+		(at 7 4.305 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_line
+		(start 0.5 -7.5)
+		(end 12.5 -7.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start 12.5 -7.5)
+		(end 12.5 2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start 12.5 2.5)
+		(end 0.5 2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start 0.5 2.5)
+		(end 0.5 -7.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_circle
+		(center 7 -2.5)
+		(end 11.5 -2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_circle
+		(center 7 -2.5)
+		(end 8 -2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start 0.39 -7.61)
+		(end 12.61 -7.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 12.61 -7.61)
+		(end 12.61 2.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 12.61 2.61)
+		(end 0.39 2.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 0.39 2.61)
+		(end 0.39 -7.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -1.005 -8.305)
+		(end 12.75 -8.305)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 12.75 -8.305)
+		(end 12.75 3.305)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 12.75 3.305)
+		(end -1.005 3.305)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -1.005 3.305)
+		(end -1.005 -8.305)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 1.51 1.51)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(pad "2" thru_hole circle
+		(at 0 -2.5)
+		(size 1.51 1.51)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(pad "3" thru_hole circle
+		(at 0 -5)
+		(size 1.51 1.51)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(pad "MP" thru_hole oval
+		(at 7 -6.9)
+		(size 2.71 2.31)
+		(drill oval 2.2 1.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(pad "MP" thru_hole oval
+		(at 7 1.9)
+		(size 2.71 2.31)
+		(drill oval 2.2 1.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(embedded_fonts no)
+)
