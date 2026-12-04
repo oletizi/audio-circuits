@@ -1,7 +1,7 @@
 /**
  * The parts pot-legs-at-seed.ts and usb-plug-at-seed.ts draw, read from the committed board and the layout modules.
  *
- * - Poses (x, y, angle, side) of J1, J2, J3, J4..J7, J16, J19: the board's own `(at ...)`, via `writtenPoses`.
+ * - Poses (x, y, angle, side) of J1, J2, J3, J4..J7, J16, J19, K1, K2: the board's own `(at ...)`, via `writtenPoses`.
  * - Body shapes: each footprint's F.Fab drawing read from the library file on disk (`readFootprintGeometry`), placed
  *   at that pose (`placeRect`), then CROSS-CHECKED against the board's own fabrication segments read with pcbnew
  *   (`./board-fab.py`): every placed F.Fab segment must be on the board. A disagreement throws.
@@ -50,7 +50,7 @@ export function poseOf(ref: string): Pose {
   return { x: p.x, y: p.y, rotation, side: p.side }
 }
 
-const REFS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J16", "J19"] as const
+const REFS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J16", "J19", "K1", "K2"] as const
 /** The board's fabrication segments per reference, read with pcbnew. */
 function boardFab(): ReadonlyMap<string, readonly Segment[]> {
   const run = spawnSync(defaultKicadPython(), ["-I", path.join(import.meta.dir, "board-fab.py"), path.join(REPO, BOARD_FILE), ...REFS], { encoding: "utf8" })

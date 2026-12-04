@@ -1774,7 +1774,9 @@ sockets' tops), which take over the job the module-outline volume did of keeping
 The positions below are at layout B's socket rows; the tests keep them as a labelled fixture, and the conflict with
 J6 is the finding the owner answered by placing the Seed himself.
 
-- **USB-C plug.** Section 12.85 (across the receptacle) x 7 (its height): Figure 3-79 (p. 136) of the USB Type-C
+- **USB-C plug.** *Superseded for the Seed by G320 ("i can use a right-angle usb cable"): the Seed's USB-C volume is
+  CR-SEED-USB-RIGHT-ANGLE's, and this straight volume survives only as `straightUsbPlugVolume` for the layout-B
+  studies.* Section 12.85 (across the receptacle) x 7 (its height): Figure 3-79 (p. 136) of the USB Type-C
   Cable and Connector Specification, Release 2.0, gives 12.85 and 7 as the recommended minimum spacing between
   receptacle centres, so a plug's overmold fits inside them; the specification sets no maximum overmold section
   otherwise. Length 35: Figure 3-11 (p. 57) gives the overmold's (35) as a reference length; **the specification
@@ -2242,12 +2244,16 @@ finding below, open with the owner.**
 
 ### Finding, open with the owner: the USB-C plug volume at the owner's pose crosses the right wall and J3
 
+*Amended after G320 and G321: the straight volume below is superseded by a right-angle one (CR-SEED-USB-RIGHT-ANGLE),
+which clears the right wall but still meets J3 at every turn the board allows - see the last two bullets.*
+
 An observation, not a ruling, and nothing here was changed to make it go away: not the pose, not the volume, and not
 any check. The figures were measured by the Task 6b implementer and are not yet confirmed by Task 9's check.
 
 - **How it was computed.** `OWNER_SEED_VOLUMES` in `circuits/h7-seed-prototype/layout/owner-placement.ts` is
-  `seedVolumes(ownerSocketPose())` from `layout/clearances.ts`. Its "USB-C plug" volume (CR-SEED-PLUG-VOLUMES: 12.85 x 7
-  section, 35 overmold length, out of the Seed's USB-C mouth) is placed by `seedToBox` at the owner's J1.
+  `seedVolumes(ownerSocketPose())` from `layout/clearances.ts`. Until G320 its "USB-C plug" volume (CR-SEED-PLUG-VOLUMES:
+  12.85 x 7 section, 35 overmold length, out of the Seed's USB-C mouth) was placed by `seedToBox` at the owner's J1; that
+  straight volume is now `straightUsbPlugVolume` and is in neither list (see the last two bullets).
 - **The plug volume.** It runs out of the mouth at box (82.867, 64.334, z -12.367) toward +x, and covers
   x 82.867..117.867, y 57.909..70.759, z -15.867..-8.867.
 - **The right wall.** Its inner face is at x 112.66 (`BOX.insideX`), so the volume runs **5.21 past it**: a seated
@@ -2259,7 +2265,88 @@ any check. The figures were measured by the Task 6b implementer and are not yet 
 - **Open with the owner.** The placement was made "assuming the usb port is oriented on the right side" (G319). These
   figures say a plug in that port meets J3 and the right wall. What to do - move the sockets, open the wall, not use
   the port in the box, or something else - is the owner's question, not ruled here.
-- **Task 9's volume and height check will report it** when it runs over `OWNER_SEED_VOLUMES` and the anchored parts.
+- **What G320 and G321 changed (2026-12-03).** The owner answered: *"i can use a right-angle usb cable"* (G320) and
+  *"the box will not be closed when i plug in the daisy usb"* (G321). So the straight 12.85 x 7 x 35 volume above no
+  longer stands for the Seed's USB-C, and the back plate is no limit on the plug or its cable. The straight volume is
+  out of `seedVolumes` and `OWNER_SEED_VOLUMES`; the right-angle plug that replaces it is CR-SEED-USB-RIGHT-ANGLE
+  below. **The finding is not closed by that**: at the owner's pose every right-angle turn the board allows still
+  meets J3, and each turn meets something more (the table below). The right-wall overrun is gone: every turn leaves
+  9.79 or more of room to the wall.
+- **Task 9's volume and height check** runs over `OWNER_SEED_VOLUMES` (no plug now) and reports each of
+  `OWNER_USB_PLUG_OPTIONS` until the owner chooses a turn.
+
+### CR-SEED-USB-RIGHT-ANGLE
+
+Controller ruling (the owner may override). Implements G320 (*"i can use a right-angle usb cable"*) and G321 (*"the
+box will not be closed when i plug in the daisy usb"*).
+
+- **The Seed's USB-C volume is a right-angle plug's**, one volume set per way the cable turns, built from
+  `ownerSocketPose()` by `circuits/h7-seed-prototype/layout/usb-plug.ts` and held by
+  `tests/circuits/h7-seed-prototype-usb-right-angle.test.ts`. It starts at the receptacle's mouth, as the straight
+  volume did (SEED.usbC, model y -1.301; at the owner's pose box (82.867, 64.334, z -12.367), insertion axis +x).
+- **The four turns.** A right-angle plug turns its cable square to its insertion axis: at the owner's pose -z (toward
+  the back plate, out of the open back), +z (toward the main board), -y (toward the rear wall) and +y (toward the
+  player). A turn along the receptacle's height (model z, here +/-z) is an UP/DOWN-EXIT plug; a turn along its width
+  (model x, here +/-y) is a LEFT/RIGHT-EXIT plug. One plug of either family gives both of its turns, since it is
+  reversible. A turn along the insertion axis refuses (`rightAnglePlugEnvelope`). **+z is not possible**: its strain
+  relief reaches z 6.033, 7.633 above the main board's underside, under the board, so the plug cannot be seated;
+  `rightAnglePlugVolumes` refuses it with those figures (`boardBlocks`). The three possible turns are
+  `OWNER_USB_PLUG_OPTIONS` in `layout/owner-placement.ts`. **Which turn is fitted is the owner's**, and none is in
+  `OWNER_SEED_VOLUMES` until they choose.
+- **Up/down-exit plug (-z), from a drawing of a cable a person can buy.** Newnex **U4S2C92C92-010** (USB 3.1 USB-C male
+  angle to USB-C male angle, 1 m), https://newnex.com/images/U4S2C92C92-010.pdf, sheet 1 of 1, dated 05/14/2018, scale
+  1:1 in its title block (sha256 2c5cbb6b9f29cc83fa522c1cf1e3bdea3810643b2a00f9585f11aca112accb99):
+  - head 20 along the insertion axis (the dimensioned "20" of the side view), 12.55 across the plug's wide side
+    ("12.55", same view), 13.90 along the cable ("13.90", the end view);
+  - NOT dimensioned, scaled from the drawing at its stated 1:1, rendered at 300 dpi: the plug's axis 4.06 from the
+    hood's back face, the ribbed strain relief 8.55 long beyond the hood and 7.2 square (the same in both views), its
+    axis 15.96 from the hood's plug face. The scale was checked on the dimensioned features first (13.90 measures
+    13.97, 20 measures 19.98, 12.55 measures 12.45), so each scaled figure is taken to the next 0.1 up: **4.1, 8.6,
+    7.3**, and the centre 16.0;
+  - L-com **U3A00077** (USB 3.0 Type C up/down exit to straight A, rev A 03/06/18),
+    https://www.l-com.com/Images/Downloadables/2D/U3A00077-1M_2D.pdf (sha256
+    49c3d449d2388f07752316e309ef8ca9a2765d80f850f116c4897f88f875757c), agrees on the head's depth: (26.5) from the plug's
+    tip to the hood's far face less .258 [6.55] MIN. of exposed plug is 19.95.
+  - So: head 20 x 12.55, from 4.1 behind the plug's axis to 9.8 in front of it along the cable; strain relief 7.3
+    square, 8.6 long beyond that, centred 16.0 out of the mouth. **The cable is bounded to the strain relief's end,
+    18.4 from the plug's axis**; beyond it the cable (Newnex's measures 5.2 across, scaled) is not bounded.
+- **Left/right-exit plug (-y, +y): a composite**, because no single drawing found gives every figure. Each bound is
+  stated:
+  - head **19.95** deep along the insertion axis: L-com **U3A00078** (USB 3.0 Type C RA / Type A RA, left/right exit,
+    rev A 03/06/18), https://www.l-com.com/Images/Downloadables/2D/U3A00078-1M_2D.pdf (sha256
+    a093a1f5a13132c1eda97d5b33bbedb6f6746c612cd2fee9008ad01ccd1ccce1): (26.5) less .258 [6.55] MIN.;
+  - **39.8** from the hood's back face to the strain relief's end, along the cable: ShowMeCables **SU32CC-MLMRA** (USB 3.2
+    USB-C male top screw to one-side right angle, rev A 02/08/2024),
+    https://www.showmecables.com/media/specs/SU32CC-MLMRA-1M_2D.pdf (sha256
+    ee16764656c8ae391f5181c13930c6af245e9c784790e6f2ad0f836096cf8e49), P2 "1.57 [39.8]"; its hood is .250 [6.35] thick.
+    The drawing is scaled NONE, so where the plug's axis sits inside the 39.8 is not read: **the envelope runs the full
+    39.8 from the axis on the cable's side** (an over-bound by however far the axis sits from the hood's back);
+  - **6.425** behind the axis and **7** thick: half of the 12.85 and all of the 7 of USB Type-C R2.0 Figure 3-79
+    (p. 136), the bounds the straight plug's section took (inferred, not dimensioned by any drawing found). The 7 holds
+    SU32CC-MLMRA's 6.35 hood; the strain relief's thickness and its extent along the insertion axis are not dimensioned
+    and are taken within the 7 and the 19.95;
+  - so: one envelope 19.95 along the insertion axis, 7 thick, from 6.425 behind the axis to 39.8 along the cable.
+- **The back plate is not a limit (G321).** The -z cable leaves through the open back; its strain relief ends at
+  z -30.77, 10.47 past the back plate's inner face (z -20.3). Reported for information, never as a clash. The walls,
+  the main board and the parts in the box body still bind.
+- **What it meets at the owner's pose** (`bun docs/h7-seed-prototype/usb-plug-at-seed/measure.ts` re-derives every
+  figure; drawing `docs/h7-seed-prototype/usb-plug-at-seed/usb-plug-at-seed.png`). Volumes and bodies as axis-aligned
+  boxes: the parts' F.Fab plan bounds read from the committed board (cross-checked by pcbnew) and their `PART_HEIGHTS`
+  depths; the FSW2 hung board as its outline from the main board's underside down to its own underside less the 1.4
+  lead trim.
+
+  | turn | right wall (x 112.66) | other wall | main board underside | overlaps | nearest clear |
+  | --- | --- | --- | --- | --- | --- |
+  | -z | 9.79 room | front 16.55 room | 6.67 below it | J3: x 98.36..102.87, y 58.06..61.50, z -12.80..-8.27; FSW2 hung board: y 70.50..70.61 (0.11), z -11.10..-8.27 | Seed board edge 1.30, J1/J2 2.88, debug connector 7.71, J5 8.76 |
+  | -y | 9.84 room | rear 24.53 room | 7.27 below it | J3: x 98.36..102.82, y 52.50..61.50, z -12.80..-8.87; J4: y 24.53..29.50; J5: y 31.10..49.30 (both x 89.13..102.82, z -15.87..-8.87); FSW2 hung board: y 70.50..70.76 (0.26) | Seed board edge 1.30, J1/J2 3.41, K1 16.40 |
+  | +y | 9.84 room | **front 16.97 past the inner face** (y 104.13) | 7.27 below it | J3: x 98.36..102.82, y 57.91..61.50, z -12.80..-8.87; FSW2 hung board: x 82.87..99.16, y 70.50..85.50, z -11.10..-8.87 | Seed board edge 1.30, J1/J2 3.41, J5 8.61 |
+  | +z | (blocked) | | strain relief 7.63 into the board | J3 as -z, to z -2.57 | |
+
+  The Seed's own body: every turn's plug face is at the mouth and 1.30 clear of the Seed's board edge; the receptacle
+  itself is mated, not a clash. The FSW2 overlaps under -z and -y are 0.11 and 0.26 into the hung board's rear edge
+  (y 70.5), which is the head's or the envelope's back side, not its cable.
+- **If the owner overrides**: a different plug (another drawing) changes `RIGHT_ANGLE_PLUG` in `layout/usb-plug.ts` and
+  every figure above re-derives from `measure.ts`.
 
 ### CR-SEED-OWNER-PLACED
 
