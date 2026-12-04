@@ -67,6 +67,14 @@ describe("the kept-parts check", () => {
     movePart(intoButton, "C14", 86, 82.8, 0, "top")
     expect(notFittedKept(intoButton, refs, ptModel(), withChoice(m, "button")).some((f) => f.includes("reserved space") && f.includes("C5") && f.includes("C14"))).toBe(true)
 
+    // M1: two parts of ONE option are fitted together, so they may not overlap: R4 (the button option's pull-up) moved
+    // over C5 (its button) is refused, while its overlap with R5 (the pot option) is not.
+    const sameOption = staged("same-option")
+    movePart(sameOption, "R4", 84, 82.8, 0, "top")
+    const pair = notFittedKept(sameOption, refs, ptModel(), withChoice(m, "button")).filter((f) => f.includes("reserved space"))
+    expect(pair.some((f) => f.startsWith("R4:") && f.includes("C5"))).toBe(true)
+    expect(pair.some((f) => f.includes("R4") && f.includes("R5"))).toBe(false)
+
     // A not-fitted part left unrouted: C9 moved clear of its copper.
     const unrouted = staged("unrouted")
     movePart(unrouted, "C9", 40, 40, 0, "top")

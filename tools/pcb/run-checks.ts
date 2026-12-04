@@ -23,6 +23,7 @@ import type { PanelSelection } from "./panel-intent.ts"
 import { belowFloor, copperGeometry, movedParts, partPoses, readFabFloor } from "./routed-survey.ts"
 import { runStep } from "./engine-invocations.ts"
 import { layoutChecks } from "./run-checks-layout.ts"
+import { excuseParity } from "./parity-excuse.ts"
 
 export type CheckStatus = "pass" | "fail" | "refused"
 
@@ -99,14 +100,25 @@ async function drcChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
     const detail = `DRC refused: ${error.message}`
     return DRC_CHECKS.map((name): CheckResult => ({ name, status: "refused", detail }))
   }
+  // R40 (CR-SEED-PARITY-PER-FINDING): each parity finding is excused only by the model, pad by pad; a board that
+  // declares no model has nothing to excuse one with, so every finding stands.
+  const judged = ctx.config.model === undefined
+    ? { excused: [], unexcused: report.schematicParity }
+    : excuseParity(report.schematicParity, ctx.final, await loadModelBoardInputs(ctx.config))
+  fs.writeFileSync(path.join(ctx.logDir, "parity-excused.txt"), `${judged.excused.map((e) => e.reason).join("\n")}\n`)
+  const standing = { ...report, schematicParity: judged.unexcused }
   const crossBoard = ctx.config.geometry === undefined ? undefined : (await loadBoardGeometry(ctx.config)).crossBoard
-  const verdict = drcVerdictOf(report, { routed: true, ...(crossBoard !== undefined ? { crossBoard } : {}) })
+  const verdict = drcVerdictOf(standing, { routed: true, ...(crossBoard !== undefined ? { crossBoard } : {}) })
   const counts = JSON.stringify(verdict.counts)
-  const unrouted = drcVerdictOf(report, { routed: false, ...(crossBoard !== undefined ? { crossBoard } : {}) })
+  const unrouted = drcVerdictOf(standing, { routed: false, ...(crossBoard !== undefined ? { crossBoard } : {}) })
+  const excusedNote = `${judged.excused.length} parity finding(s) excused by model parity, each in parity-excused.txt`
   return [
-    { name: "drc-routed", status: verdict.pass ? "pass" : "fail", detail: `${counts}${verdict.failures.length > 0 ? `; ${verdict.failures.join("; ")}` : ""} (report ${report.reportPath})` },
+    { name: "drc-routed", status: verdict.pass ? "pass" : "fail", detail: `${counts}${verdict.failures.length > 0 ? `; ${verdict.failures.join("; ")}` : ""}; ${excusedNote} (report ${report.reportPath})` },
     { name: "drc-unrouted", status: unrouted.pass ? "pass" : "fail", detail: `the same report under the unrouted policy: ${JSON.stringify(unrouted.counts)}${unrouted.failures.length > 0 ? `; ${unrouted.failures.join("; ")}` : ""}` },
-    { name: "schematic-parity", status: report.counts.schematicParity === 0 ? "pass" : "fail", detail: `${report.counts.schematicParity} parity finding(s) against ${report.netlistComponents} schematic components` },
+    {
+      name: "schematic-parity", status: judged.unexcused.length === 0 ? "pass" : "fail",
+      detail: `${report.counts.schematicParity} parity finding(s) against ${report.netlistComponents} schematic components: ${excusedNote}; ${judged.unexcused.length} standing${judged.unexcused.length > 0 ? `: ${judged.unexcused.slice(0, 4).map((i) => `${i.type} ${i.items?.[0]?.description ?? i.description}`).join("; ")}` : ""}`,
+    },
   ]
 }
 

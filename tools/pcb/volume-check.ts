@@ -9,8 +9,9 @@
  * removes the plug from the checks; circuits/h7-seed-prototype/layout/layout-data.ts leaves it out). There is no module
  * outline (R36): the Seed's volumes stand where it was.
  *
- * A part whose plan meets a volume and whose height is open is `open` (refused, R38); a part off a panel's main board
- * is `unchecked`, since the volumes are in the main board's frame. Neither is ever a pass. Board hardware is skipped:
+ * A part whose plan meets a volume and whose height is open is `open` (refused, R38). A part on a hung board is judged
+ * in that board's frame (R42: its plan moved into the box's, its faces at the board's own z); a part on no described
+ * board is `unchecked`. Neither `open` nor `unchecked` is ever a pass. Lead tails are not judged (review M7). Board hardware is skipped:
  * a drilled hole or a tab has no body.
  *
  * `bun tools/pcb/volume-check.ts <board-dir> [<board.kicad_pcb>]`
@@ -20,10 +21,10 @@ import type { GeometryPoint } from "./board-geometry.ts"
 import { readBoardBodies } from "./board-bodies.ts"
 import { loadPcbBoardConfig } from "./board-config.ts"
 import { fmt } from "./height-check.ts"
-import { bodySpan, heightFor, type BoxRules, type HeightRules } from "./height-rules.ts"
+import { bodySpan, frameOf, heightFor, toBoxPlan, type BoxRules, type HeightRules } from "./height-rules.ts"
 import type { LayoutVolume } from "./layout-data.ts"
 import { layoutCheckInputs } from "./layout-check-inputs.ts"
-import { EPS, onBoundary, ringsOverlap, strictlyInside } from "./plan-geometry.ts"
+import { EPS, ringsOverlap } from "./plan-geometry.ts"
 
 export interface VolumeFinding {
   readonly ref: string
@@ -42,20 +43,21 @@ export function volumesClear(boardPath: string, volumes: readonly LayoutVolume[]
   const out: VolumeFinding[] = []
   for (const body of readBoardBodies(boardPath)) {
     if (body.boardOnly) continue
-    const meets = volumes.filter((v) => !v.permits.includes(body.ref) && ringsOverlap(body.courtyard, [v.polygon]))
-    const main = options.mainBoard
-    if (main !== undefined && !strictlyInside(body, main) && !onBoundary(body, main)) {
-      out.push({ ref: body.ref, volume: "(none: off the main board)", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), not on the panel's main board, whose frame the volumes are in; this check does not judge it` })
+    const frame = frameOf(body, rules, box, options.mainBoard)
+    if (frame === undefined) {
+      out.push({ ref: body.ref, volume: "(none: off every described board)", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), on neither the main board nor a hung board the layout data describes, so it has no place in the volumes' frame; this check does not judge it` })
       continue
     }
     if (body.courtyard.length === 0) {
       out.push({ ref: body.ref, volume: "(none: no courtyard)", status: "unchecked", detail: `${body.fpid} has no courtyard on its face, so its body plan is unknown` })
       continue
     }
+    const plan = body.courtyard.map((ring) => ring.map((p) => toBoxPlan(p, frame)))
+    const meets = volumes.filter((v) => !v.permits.includes(body.ref) && ringsOverlap(plan, [v.polygon]))
     if (meets.length === 0) continue
     let span: { readonly zMin: number; readonly zMax: number }
     try {
-      span = bodySpan(body.side, heightFor(rules, body.fpid), box)
+      span = bodySpan(body.side, heightFor(rules, body.fpid), frame)
     } catch (error) {
       for (const v of meets) out.push({ ref: body.ref, volume: v.name, status: "open", detail: `its plan meets ${v.name}, and ${error instanceof Error ? error.message : String(error)}` })
       continue

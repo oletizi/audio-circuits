@@ -9,16 +9,21 @@
  * - `openHeights`: footprint to the reason its height is not on record. `heightFor` refuses these (R38);
  * - `leadTrim`: the trim bounds (`general`, `underPotBody`, `socketTail`);
  * - `potBodies`: footprints whose body is suspended above the board, with the body's plan circle in the footprint's own
- *   coordinates, how far above the top face it starts, and the margin a part under it must keep (R27);
- * - `throughPanel`: footprints that pass through the top panel by design, each with its source;
+ *   coordinates and how far above the top face it starts (the room under it is that, net of the box's tolerance, R39);
+ * - `throughPanel`: footprints that pass through or seat on the top panel by design, each with its cited source (R39);
+ * - `referenceFit`: footprints a cited source allows to rest on the owner's reference fit, judged nominally (R39);
+ * - `bodyBlocks`: for a footprint whose body is not a solid over its whole courtyard, the blocks it is, each a local
+ *   rectangle and how far off the board face it starts, so a lead over it is judged in z (M4);
+ * - `hungBoards`: boards of the panel that hang below the main board, each with its panel outline, the translation from
+ *   the box's plan to the panel's, its top face's z and its thickness (R42);
  * - `seed`: the module plugged into the board - the volume that is its body and how far its bottom-side parts reach
  *   toward our board - or `null` on a board that carries none (explicitly null, never absent);
- * - `leadOverBodyExemptions`: owner decisions that a lead of one footprint over the body plan of another, on the other
+ * - `leadOverBodyExemptions`: owner decisions that a lead of one footprint over the body of another, on the other
  *   face, is not a collision, each with the decision and the owner's words, applied by name (R38).
  */
 import type { GeometryPoint } from "./board-geometry.ts"
 import type { LayoutBox } from "./layout-data.ts"
-import type { PlanRect } from "./plan-geometry.ts"
+import { onBoundary, strictlyInside, type PlanRect } from "./plan-geometry.ts"
 
 export interface PartHeight {
   readonly above: number
@@ -38,9 +43,39 @@ export interface PotBody {
   readonly diameter: number
   /** Where the body starts above the top face. */
   readonly zBottom: number
-  /** What a part under the body keeps below `zBottom`. */
-  readonly margin: number
   readonly source: string
+}
+
+export interface BodyBlock {
+  readonly xMin: number
+  readonly xMax: number
+  readonly yMin: number
+  readonly yMax: number
+  /** How far off the board face the block starts. */
+  readonly offFace: number
+  readonly source: string
+}
+
+/** A board that hangs below the main board: its parts are judged in its own z frame and in the box's plan. */
+export interface HungBoardFrame {
+  readonly name: string
+  /** Its outline in the panel's frame. */
+  readonly outline: readonly GeometryPoint[]
+  /** Panel = box + (dx, dy). */
+  readonly dx: number
+  readonly dy: number
+  readonly zTop: number
+  readonly thickness: number
+  readonly source: string
+}
+
+/** Where a part's board is: the translation from the board file's plan to the box's, and the z of its two faces. */
+export interface PartFrame {
+  readonly board: string
+  readonly dx: number
+  readonly dy: number
+  readonly zTop: number
+  readonly zUnderside: number
 }
 
 export interface LeadOverBodyExemption {
@@ -57,6 +92,9 @@ export interface HeightRules {
   readonly leadTrim: { readonly general: Sourced; readonly underPotBody: Sourced; readonly socketTail: Sourced }
   readonly potBodies: readonly PotBody[]
   readonly throughPanel: readonly { readonly footprint: string; readonly source: string }[]
+  readonly referenceFit: readonly { readonly footprint: string; readonly source: string }[]
+  readonly bodyBlocks: readonly { readonly footprint: string; readonly blocks: readonly BodyBlock[] }[]
+  readonly hungBoards: readonly HungBoardFrame[]
   readonly seed: { readonly bodyVolume: string; readonly bottomSideDepth: number; readonly source: string } | null
   readonly leadOverBodyExemptions: readonly LeadOverBodyExemption[]
 }
@@ -119,13 +157,42 @@ export function heightRules(raw: unknown, where: string): HeightRules {
       centre: { x: num(c["x"], `${w}.centre.x`), y: num(c["y"], `${w}.centre.y`) },
       diameter: num(pr["diameter"], `${w}.diameter`),
       zBottom: num(pr["zBottom"], `${w}.zBottom`),
-      margin: num(pr["margin"], `${w}.margin`),
       source: str(pr["source"], `${w}.source`),
     }
   })
-  const throughPanel = list(r["throughPanel"], `${where}.throughPanel`).map((t, i) => {
-    const tr = rec(t, `${where}.throughPanel[${i}]`)
-    return { footprint: str(tr["footprint"], `${where}.throughPanel[${i}].footprint`), source: str(tr["source"], `${where}.throughPanel[${i}].source`) }
+  const cited = (key: string): readonly { readonly footprint: string; readonly source: string }[] => list(r[key], `${where}.${key}`).map((t, i) => {
+    const tr = rec(t, `${where}.${key}[${i}]`)
+    return { footprint: str(tr["footprint"], `${where}.${key}[${i}].footprint`), source: str(tr["source"], `${where}.${key}[${i}].source`) }
+  })
+  const throughPanel = cited("throughPanel")
+  const referenceFit = cited("referenceFit")
+  const bodyBlocks = list(r["bodyBlocks"], `${where}.bodyBlocks`).map((b, i) => {
+    const w = `${where}.bodyBlocks[${i}]`
+    const br = rec(b, w)
+    return {
+      footprint: str(br["footprint"], `${w}.footprint`),
+      blocks: list(br["blocks"], `${w}.blocks`).map((k, j): BodyBlock => {
+        const kw = `${w}.blocks[${j}]`
+        const kr = rec(k, kw)
+        return {
+          xMin: num(kr["xMin"], `${kw}.xMin`), xMax: num(kr["xMax"], `${kw}.xMax`), yMin: num(kr["yMin"], `${kw}.yMin`), yMax: num(kr["yMax"], `${kw}.yMax`),
+          offFace: num(kr["offFace"], `${kw}.offFace`), source: str(kr["source"], `${kw}.source`),
+        }
+      }),
+    }
+  })
+  const hungBoards = list(r["hungBoards"], `${where}.hungBoards`).map((h, i): HungBoardFrame => {
+    const w = `${where}.hungBoards[${i}]`
+    const hr = rec(h, w)
+    return {
+      name: str(hr["name"], `${w}.name`),
+      outline: list(hr["outline"], `${w}.outline`).map((p, k) => {
+        const pr = rec(p, `${w}.outline[${k}]`)
+        return { x: num(pr["x"], `${w}.outline[${k}].x`), y: num(pr["y"], `${w}.outline[${k}].y`) }
+      }),
+      dx: num(hr["dx"], `${w}.dx`), dy: num(hr["dy"], `${w}.dy`),
+      zTop: num(hr["zTop"], `${w}.zTop`), thickness: num(hr["thickness"], `${w}.thickness`), source: str(hr["source"], `${w}.source`),
+    }
   })
   if (!("seed" in r)) throw new Error(`${where}.seed is missing: a board with no module says "seed": null, so a forgotten module is never read as none`)
   const seedRaw = r["seed"]
@@ -145,8 +212,31 @@ export function heightRules(raw: unknown, where: string): HeightRules {
   return {
     partHeights, openHeights,
     leadTrim: { general: sourced(trim["general"], `${where}.leadTrim.general`), underPotBody: sourced(trim["underPotBody"], `${where}.leadTrim.underPotBody`), socketTail: sourced(trim["socketTail"], `${where}.leadTrim.socketTail`) },
-    potBodies, throughPanel, seed, leadOverBodyExemptions,
+    potBodies, throughPanel, referenceFit, bodyBlocks, hungBoards, seed, leadOverBodyExemptions,
   }
+}
+
+/** The main board's frame: the box's plan, its top face at z 0 and its underside at the box's. */
+export const mainFrame = (box: BoxRules): PartFrame => ({ board: "main", dx: 0, dy: 0, zTop: 0, zUnderside: box.undersideZ })
+
+/** A hung board's frame, from its layout data. */
+export const hungFrame = (h: HungBoardFrame): PartFrame => ({ board: h.name, dx: h.dx, dy: h.dy, zTop: h.zTop, zUnderside: h.zTop - h.thickness })
+
+/** A point of the board file's plan, in the box's plan. */
+export const toBoxPlan = (p: GeometryPoint, frame: PartFrame): GeometryPoint => ({ x: p.x - frame.dx, y: p.y - frame.dy })
+
+const within = (p: GeometryPoint, ring: readonly GeometryPoint[]): boolean => strictlyInside(p, ring) || onBoundary(p, ring)
+
+/**
+ * The frame of the board a part at `origin` is on: a hung board whose outline holds it, else the main board when it is
+ * on the main board's outline (or the board is a single board, `mainBoard` absent). `undefined` when it is on no board
+ * the layout data describes (a parked part): such a part is `unchecked`, never judged in a frame it is not in.
+ */
+export function frameOf(origin: GeometryPoint, rules: HeightRules, box: BoxRules, mainBoard: readonly GeometryPoint[] | undefined): PartFrame | undefined {
+  const hung = rules.hungBoards.find((h) => within(origin, h.outline))
+  if (hung !== undefined) return hungFrame(hung)
+  if (mainBoard === undefined || within(origin, mainBoard)) return mainFrame(box)
+  return undefined
 }
 
 /** The box's faces, from the layout data's `box` (its `inside` plan and its `data`, shaped as the box module writes it). */
@@ -175,7 +265,7 @@ export function heightFor(rules: HeightRules, footprint: string): PartHeight {
   return h
 }
 
-/** The body's z span: from the face up for a top part, from the underside down for a bottom one. */
-export function bodySpan(side: "top" | "bottom", height: PartHeight, box: BoxRules): { readonly zMin: number; readonly zMax: number } {
-  return side === "top" ? { zMin: 0, zMax: height.above } : { zMin: box.undersideZ - height.above, zMax: box.undersideZ }
+/** The body's z span on its board: from the top face up for a top part, from the underside down for a bottom one. */
+export function bodySpan(side: "top" | "bottom", height: PartHeight, frame: PartFrame): { readonly zMin: number; readonly zMax: number } {
+  return side === "top" ? { zMin: frame.zTop, zMax: frame.zTop + height.above } : { zMin: frame.zUnderside - height.above, zMax: frame.zUnderside }
 }

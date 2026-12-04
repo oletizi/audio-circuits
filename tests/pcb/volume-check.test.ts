@@ -53,6 +53,19 @@ describe("the volume check", () => {
     expect(volumeVerdict(findings)).toBe("fail")
   }, 60_000)
 
+  test("the hung boards' parts are judged in their own z frame and in the box's plan (R42)", () => {
+    const rules = heightRules(h7.heights, "h7 heights")
+    const box = boxRules(h7.box, "h7 box")
+    const committed = volumesClear(H7_BOARD, h7.volumes, rules, box, h7Options)
+    for (const ref of ["SW7", "SW8", "J13", "J15"]) expect(committed.filter((f) => f.ref === ref)).toEqual([])
+    // A test volume in the box's frame round FSW1's axis (25.5, 77), at the height SW7's body occupies under the main
+    // board (its hung board's top face at z -8.1, the switch 4.5 tall): SW7 is refused in it.
+    const probe = testVolume("test volume over FSW1's switch", 22.5, 28.5, 74, 80, -6, -5)
+    const hit = volumesClear(H7_BOARD, [...h7.volumes, probe], rules, box, h7Options).find((f) => f.ref === "SW7")
+    expect(hit?.status).toBe("intersects")
+    expect(hit?.volume).toBe(probe.name)
+  })
+
   test("copper and a low part under an elevated volume, clear of it in z, pass; a tall part reaching into it is refused", () => {
     // C5 (a disc, test figure 4.0 above the face) and the copper round it, under a volume from z 4.5 up.
     const low = ptCheck([testVolume("elevated, over C5", 82, 90, 80, 86, 4.5, 12)])

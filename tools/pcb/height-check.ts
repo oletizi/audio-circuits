@@ -1,177 +1,94 @@
 /**
- * HEIGHTS FIT THEIR ROOMS (plan 2 Task 9, Review Focus 5), in the box's z frame: z 0 at the main board's top face, up
- * positive, the underside at the board's thickness below (circuits/h7-seed-prototype/layout/box.ts). Every figure comes
- * from the board's layout data (`./height-rules.ts`); this file holds none.
+ * HEIGHTS FIT THEIR ROOMS (plan 2 Task 9, Review Focus 5; Task 9b), in the box's z frame: z 0 at the main board's top
+ * face, up positive (circuits/h7-seed-prototype/layout/box.ts). Every figure comes from the board's layout data
+ * (`./height-rules.ts`); this file holds none.
+ *
+ * EVERY ROOM IS NET OF THE BOX'S 1 mm TOLERANCE (controller ruling R39): a part fits only if it is within the room less
+ * the tolerance, and each finding prints the clearance both nominal and net. The exceptions are cited, never chosen:
+ * a footprint the layout data lists as `throughPanel` (a cited source puts it through or onto the top panel) is
+ * `through-panel`, and one listed as `referenceFit` (a cited source lets it rest on the owner's reference fit) is judged
+ * nominally and reported `reference-fit`.
  *
  * WHAT IS JUDGED, part by part, and each judgement is a finding (never a silent pass):
- * - each face's room: a top-face body against the panel's inner face, an underside body against the face below it -
- *   the back plate's lip within the lip band of a wall (which also covers a body reaching past the wall, over the
- *   rim), the back plate's centre face elsewhere. Rooms are nominal; the box's 1 mm tolerance is reported beside each
- *   clearance, not taken off it (the owner's reference build accepts the jacks over the lip at 0.03 nominal,
- *   FIG-JACKS-OVER-LIP);
- * - the room under a suspended pot body: a top-face part under its plan circle against the body's start less the
- *   stated margin (R27), and an underside part's trimmed lead tails emerging inside that circle against the same;
- * - leads over another part's body on the other face: a through-hole pad strictly inside the courtyard of a part on
- *   the other face puts its lead tail into that part's body, unless an owner decision names the pair (G319, G322 -
- *   R38: applied by name, never by widening a room);
- * - the Seed, seated: an underside part over its plan against its bottom-side parts, and its tallest part against
- *   the face below it, said plainly either way.
+ * - each face's room: a main-board top-face body against the panel's inner face; a hung board's top-face body against
+ *   the main board's underside; an underside body against the face below it - the back plate's lip within the lip
+ *   band of a wall (which also covers a body reaching past the wall, over the rim), its centre face elsewhere;
+ * - the room under a suspended pot body, for parts under its plan and for lead tails emerging inside it;
+ * - leads over another part's body on the other face of the same board, in z where the body's blocks are on record
+ *   (G322 with its condition, review M4), with the owner's decisions applied by name (G319, G322 - R38);
+ * - the seated Seed: an underside part over its plan against its bottom-side parts, and its tallest part against the
+ *   face below it, said plainly either way;
+ * - a main-board underside part over a hung board, against that board and its parts (R42).
  *
- * WHAT REFUSES (R38): a part whose height is open or absent is a finding `open` naming it ("height not on record"),
- * and a part not on the main board of a panel is `unchecked` (its z frame is not the box's). Either keeps the verdict
- * from passing. Parts of one alternative (a pot and the button on its axis) are never fitted together, so the button
- * under its own pot is not judged against that pot. Board hardware (KiCad's board-only holes and tabs) is `hardware`.
+ * THE HUNG BOARDS (R42): a part on a hung board's outline (panel frame) is judged in that board's frame - its plan moved
+ * into the box's by the layout data's translation, its faces at the board's own z. A part on no described board (a
+ * parked part) is `unchecked`; a part whose height is open or absent is `open` ("height not on record", R38). Either
+ * keeps the verdict from passing. Two parts in DIFFERENT options of one alternative are never fitted together and are
+ * not judged against each other; two parts of one option are (review M1). Board hardware is `hardware`.
  *
  * `bun tools/pcb/height-check.ts <board-dir> [<board.kicad_pcb>] [--json]`
  */
 import path from "node:path"
 import type { GeometryPoint } from "./board-geometry.ts"
-import { readBoardBodies, type BoardBody } from "./board-bodies.ts"
+import { readBoardBodies } from "./board-bodies.ts"
 import { loadPcbBoardConfig } from "./board-config.ts"
-import { layoutCheckInputs } from "./layout-check-inputs.ts"
-import { bodySpan, heightFor, type BoxRules, type HeightRules, type PartHeight } from "./height-rules.ts"
+import { bodySpan, frameOf, heightFor, toBoxPlan, type BoxRules, type HeightRules, type PartHeight } from "./height-rules.ts"
+import {
+  clearance, floorUnder, fmt, leadOverBody, otherOption, overHungBoards, potFindings, seedFindings, type Checked, type HeightFinding,
+} from "./height-pairs.ts"
 import type { LayoutVolume } from "./layout-data.ts"
-import { circleRing, insetFrom, onBoundary, placeLocalPoint, ringsOverlap, strictlyInside } from "./plan-geometry.ts"
+import { layoutCheckInputs } from "./layout-check-inputs.ts"
 
-export type HeightStatus = "fits" | "exceeds" | "open" | "exempt" | "hardware" | "through-panel" | "unchecked"
-
-export interface HeightFinding {
-  readonly ref: string
-  readonly region: string
-  readonly status: HeightStatus
-  readonly detail: string
-}
+export { fmt, floorUnder, type HeightFinding, type HeightStatus } from "./height-pairs.ts"
 
 export interface HeightOptions {
-  /** Groups of refs never fitted together (each alternative's options); a part is not judged against its own group. */
-  readonly related: readonly (readonly string[])[]
-  /** The main board's outline on a panel; a part outside it is `unchecked`. Absent for a single board. */
+  /** Each alternative as its options, each option its refs: parts in different options are never fitted together. */
+  readonly related: readonly (readonly (readonly string[])[])[]
+  /** The main board's outline on a panel. Absent for a single board. */
   readonly mainBoard?: readonly GeometryPoint[]
 }
 
-export const fmt = (v: number): string => String(Math.round(v * 1000) / 1000)
-
-interface Checked {
-  readonly body: BoardBody
-  readonly height: PartHeight
-}
-
-/** The face below a plan outline: the lip within the lip band of a wall, the back plate's centre face elsewhere. */
-export function floorUnder(points: readonly GeometryPoint[], box: BoxRules): { readonly z: number; readonly name: string } {
-  const inset = Math.min(...points.map((p) => insetFrom(p, box.inside)))
-  if (inset < box.lipBandWidth) {
-    const past = inset < 0 ? `, and past the wall's inner face by ${fmt(-inset)} (the rim at z ${fmt(box.rimZ)} lies lower still)` : ""
-    return { z: box.lipTopZ, name: `the back plate's lip (within ${fmt(box.lipBandWidth)} of a wall${past})` }
-  }
-  return { z: box.backPlateZ, name: "the back plate's centre face" }
-}
-
-const clearance = (room: number, used: number, box: BoxRules): string => `clears by ${fmt(room - used)} (${fmt(room - used - box.tolerance)} after the ${fmt(box.tolerance)} tolerance)`
-
 function faceRoom(c: Checked, rules: HeightRules, box: BoxRules): HeightFinding {
-  const { body, height } = c
+  const { body, height, frame } = c
+  const span = bodySpan(body.side, height, frame)
+  const onHung = frame.board !== "main"
+  const board = onHung ? `the ${frame.board.toUpperCase()} hung board` : "the main board"
   if (body.side === "top") {
-    const region = "top face, to the panel's inner face"
-    const through = rules.throughPanel.find((t) => t.footprint === body.fpid)
-    if (through !== undefined) return { ref: body.ref, region, status: "through-panel", detail: `${fmt(height.above)} above the top face; it passes the panel by design (${through.source})` }
-    const status = height.above <= box.panelZ ? "fits" : "exceeds"
-    const verdict = status === "fits" ? clearance(box.panelZ, height.above, box) : `${fmt(height.above - box.panelZ)} past it`
-    return { ref: body.ref, region, status, detail: `${fmt(height.above)} above the top face (${height.source}); the panel's inner face is at z ${fmt(box.panelZ)}: ${verdict}` }
+    const ceiling = onHung ? { z: box.undersideZ, name: "the main board's underside" } : { z: box.panelZ, name: "the panel's inner face" }
+    const region = onHung ? `top face of ${board}, to the main board's underside` : "top face, to the panel's inner face"
+    const through = onHung ? undefined : rules.throughPanel.find((t) => t.footprint === body.fpid)
+    const what = `${fmt(height.above)} above its face (${board}'s top face at z ${fmt(frame.zTop)}), to z ${fmt(span.zMax)} (${height.source})`
+    if (through !== undefined) return { ref: body.ref, region, status: "through-panel", detail: `${what}; it passes or seats on the panel by design (${through.source})` }
+    const gap = ceiling.z - span.zMax
+    return {
+      ref: body.ref, region, status: gap >= box.tolerance ? "fits" : "exceeds",
+      detail: `${what}; ${ceiling.name} is at z ${fmt(ceiling.z)}, ${fmt(ceiling.z - box.tolerance)} net of the ${fmt(box.tolerance)} tolerance: ${gap >= 0 ? clearance(gap, box) : `${fmt(-gap)} past it nominal`}`,
+    }
   }
-  const floor = floorUnder(body.courtyard.flat(), box)
-  const zMin = bodySpan("bottom", height, box).zMin
-  const status = zMin >= floor.z ? "fits" : "exceeds"
-  const verdict = status === "fits" ? clearance(zMin - floor.z, 0, box) : `${fmt(floor.z - zMin)} into it`
-  return { ref: body.ref, region: `underside, over ${floor.name}`, status, detail: `${fmt(height.above)} below the underside, to z ${fmt(zMin)} (${height.source}); ${floor.name} is at z ${fmt(floor.z)}: ${verdict}` }
+  const floor = floorUnder(c.plan.flat(), box)
+  const gap = span.zMin - floor.z
+  const what = `${fmt(height.above)} below ${board}'s underside at z ${fmt(frame.zUnderside)}, to z ${fmt(span.zMin)} (${height.source}); ${floor.name} is at z ${fmt(floor.z)}`
+  const region = `underside${onHung ? ` of ${board}` : ""}, over ${floor.name}`
+  const reference = rules.referenceFit.find((r) => r.footprint === body.fpid)
+  if (reference !== undefined) {
+    return { ref: body.ref, region, status: gap >= 0 ? "reference-fit" : "exceeds", detail: `${what}: ${gap >= 0 ? clearance(gap, box) : `${fmt(-gap)} into it`}; judged nominally, on the reference fit (${reference.source})` }
+  }
+  return { ref: body.ref, region, status: gap >= box.tolerance ? "fits" : "exceeds", detail: `${what}: ${gap >= 0 ? clearance(gap, box) : `${fmt(-gap)} into it nominal`}` }
 }
-
-/** Every pad of `lead` strictly inside any of `ring`'s rings, through-hole only. */
-const throughPadsInside = (lead: BoardBody, rings: readonly (readonly GeometryPoint[])[]): readonly string[] =>
-  lead.pads.filter((p) => p.through && rings.some((r) => strictlyInside(p, r))).map((p) => p.number)
 
 function bbox(rings: readonly (readonly GeometryPoint[])[]): { readonly xMin: number; readonly xMax: number; readonly yMin: number; readonly yMax: number } {
   const pts = rings.flat()
   return { xMin: Math.min(...pts.map((p) => p.x)), xMax: Math.max(...pts.map((p) => p.x)), yMin: Math.min(...pts.map((p) => p.y)), yMax: Math.max(...pts.map((p) => p.y)) }
 }
 
-const near = (a: BoardBody, b: BoardBody): boolean => {
-  const p = bbox(a.courtyard)
-  const q = bbox(b.courtyard)
-  return p.xMin <= q.xMax && q.xMin <= p.xMax && p.yMin <= q.yMax && q.yMin <= p.yMax
-}
-
-function potFindings(pot: Checked, others: readonly Checked[], rules: HeightRules, related: (a: string, b: string) => boolean): readonly HeightFinding[] {
-  const spec = rules.potBodies.find((p) => p.footprint === pot.body.fpid)
-  if (spec === undefined) return []
-  const centre = placeLocalPoint(pot.body, pot.body.rotation, spec.centre, pot.body.side === "bottom")
-  const circle = [circleRing(centre, spec.diameter / 2)]
-  const room = spec.zBottom - spec.margin
-  const region = `under ${pot.body.ref}'s body`
-  const out: HeightFinding[] = []
-  for (const c of others) {
-    if (c.body.ref === pot.body.ref || related(c.body.ref, pot.body.ref)) continue
-    if (c.body.side === pot.body.side && ringsOverlap(c.body.courtyard, circle)) {
-      const status = c.height.above <= room ? "fits" : "exceeds"
-      out.push({ ref: c.body.ref, region, status, detail: `${fmt(c.height.above)} above the face, under ${pot.body.ref}'s body, which starts ${fmt(spec.zBottom)} above it; room ${fmt(room)} (${spec.source})` })
-    } else if (c.body.side !== pot.body.side) {
-      const pads = throughPadsInside(c.body, circle)
-      if (pads.length === 0) continue
-      const tail = Math.min(c.height.below, rules.leadTrim.underPotBody.value)
-      const status = tail <= room ? "fits" : "exceeds"
-      out.push({ ref: c.body.ref, region: `lead tails ${region}`, status, detail: `pads ${pads.join(", ")} emerge inside ${pot.body.ref}'s body plan, trimmed to ${fmt(tail)} (${rules.leadTrim.underPotBody.source}); room ${fmt(room)} (${spec.source})` })
-    }
-  }
-  return out
-}
-
-function leadOverBody(lead: Checked, body: Checked, rules: HeightRules): HeightFinding | undefined {
-  const spec = rules.potBodies.find((p) => p.footprint === body.body.fpid)
-  const inside = throughPadsInside(lead.body, body.body.courtyard)
-  const pads = spec === undefined ? inside : inside.filter((n) => {
-    const centre = placeLocalPoint(body.body, body.body.rotation, spec.centre, body.body.side === "bottom")
-    const pad = lead.body.pads.find((p) => p.number === n)
-    return pad === undefined || Math.hypot(pad.x - centre.x, pad.y - centre.y) >= spec.diameter / 2
-  })
-  if (pads.length === 0) return undefined
-  const region = `leads of ${lead.body.ref} over ${body.body.ref}'s body on the other face`
-  const exemption = rules.leadOverBodyExemptions.find((e) => e.leadFootprint === lead.body.fpid && e.bodyFootprint === body.body.fpid)
-  const where = `pads ${pads.join(", ")} lie inside ${body.body.ref}'s courtyard, and their trimmed tails (${fmt(lead.height.below)}) reach into the body plan on its face`
-  if (exemption !== undefined) {
-    return { ref: lead.body.ref, region, status: "exempt", detail: `${where}; not a collision by owner decision ${exemption.decision} (${exemption.source}): "${exemption.words}"` }
-  }
-  return { ref: lead.body.ref, region, status: "exceeds", detail: `${where}; no owner decision names ${lead.body.fpid} over ${body.body.fpid}` }
-}
-
-function seedFindings(checked: readonly Checked[], rules: HeightRules, box: BoxRules, volumes: readonly LayoutVolume[]): readonly HeightFinding[] {
-  const seed = rules.seed
-  if (seed === null) return []
-  const volume = volumes.find((v) => v.name === seed.bodyVolume)
-  if (volume === undefined) throw new Error(`the heights name the Seed's body volume "${seed.bodyVolume}", which the layout data's volumes do not carry (${volumes.map((v) => v.name).join(", ")}); the Seed cannot be judged without it`)
-  const bottomParts = volume.zMax + seed.bottomSideDepth
-  const out: HeightFinding[] = []
-  for (const c of checked) {
-    if (c.body.side !== "bottom" || !ringsOverlap(c.body.courtyard, [volume.polygon])) continue
-    const zMin = bodySpan("bottom", c.height, box).zMin
-    const status = zMin >= bottomParts ? "fits" : "exceeds"
-    out.push({ ref: c.body.ref, region: "over the Seed's bottom-side parts", status, detail: `to z ${fmt(zMin)}; the Seed's PCB is at z ${fmt(volume.zMax)} and its bottom-side parts reach ${fmt(seed.bottomSideDepth)} toward this board, to z ${fmt(bottomParts)} (${seed.source})` })
-  }
-  const floor = floorUnder(volume.polygon, box)
-  const gap = volume.zMin - floor.z
-  const face = floor.z === box.backPlateZ ? "the back plate" : "the back plate's lip"
-  out.push({
-    ref: "Seed", region: `the Seed's tallest part, against ${floor.name}`, status: gap >= 0 ? "fits" : "exceeds",
-    detail: gap >= 0
-      ? `its tallest point at z ${fmt(volume.zMin)} clears ${face} by ${fmt(gap)} (${fmt(gap - box.tolerance)} after the ${fmt(box.tolerance)} tolerance); ${floor.name} at z ${fmt(floor.z)} (${volume.source})`
-      : `it does NOT clear ${face}: its tallest point at z ${fmt(volume.zMin)} is ${fmt(-gap)} past ${floor.name} at z ${fmt(floor.z)} (${volume.source})`,
-  })
-  return out
+const near = (a: Checked, b: Checked): boolean => {
+  const p = bbox(a.body.courtyard)
+  const q = bbox(b.body.courtyard)
+  return a.frame.board === b.frame.board && p.xMin <= q.xMax && q.xMin <= p.xMax && p.yMin <= q.yMax && q.yMin <= p.yMax
 }
 
 /** Every height finding on the board; see the module comment for what each is. */
 export function heightsFit(boardPath: string, rules: HeightRules, box: BoxRules, volumes: readonly LayoutVolume[], options: HeightOptions): HeightFinding[] {
-  const groups = new Map<string, Set<string>>()
-  for (const group of options.related) for (const ref of group) groups.set(ref, new Set([...(groups.get(ref) ?? []), ...group]))
-  const related = (a: string, b: string): boolean => groups.get(a)?.has(b) ?? false
   const out: HeightFinding[] = []
   const checked: Checked[] = []
   for (const body of readBoardBodies(boardPath)) {
@@ -186,27 +103,29 @@ export function heightsFit(boardPath: string, rules: HeightRules, box: BoxRules,
       out.push({ ref: body.ref, region: "its own height", status: "open", detail: error instanceof Error ? error.message : String(error) })
       continue
     }
-    const main = options.mainBoard
-    if (main !== undefined && !strictlyInside(body, main) && !onBoundary(body, main)) {
-      out.push({ ref: body.ref, region: "off the main board", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), not on the panel's main board: its z frame is not the box's, and this check does not judge it` })
+    const frame = frameOf(body, rules, box, options.mainBoard)
+    if (frame === undefined) {
+      out.push({ ref: body.ref, region: "off every described board", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), on neither the main board nor a hung board the layout data describes: no z frame to judge it in` })
       continue
     }
     if (body.courtyard.length === 0) {
       out.push({ ref: body.ref, region: "its own plan", status: "unchecked", detail: `${body.fpid} has no courtyard on its face, so its body plan is unknown` })
       continue
     }
-    checked.push({ body, height })
-    out.push(faceRoom({ body, height }, rules, box))
+    const c: Checked = { body, height, frame, plan: body.courtyard.map((ring) => ring.map((p) => toBoxPlan(p, frame))) }
+    checked.push(c)
+    out.push(faceRoom(c, rules, box))
   }
-  for (const pot of checked) out.push(...potFindings(pot, checked.filter((c) => near(c.body, pot.body)), rules, related))
+  for (const pot of checked) out.push(...potFindings(pot, checked.filter((c) => near(c, pot)), rules, box, options.related))
   for (const lead of checked) {
     for (const body of checked) {
-      if (lead.body.side === body.body.side || related(lead.body.ref, body.body.ref) || !near(lead.body, body.body)) continue
-      const finding = leadOverBody(lead, body, rules)
+      if (lead.body.side === body.body.side || otherOption(options.related, lead.body.ref, body.body.ref) || !near(lead, body)) continue
+      const finding = leadOverBody(lead, body, rules, box)
       if (finding !== undefined) out.push(finding)
     }
   }
   out.push(...seedFindings(checked, rules, box, volumes))
+  out.push(...overHungBoards(checked, rules, box))
   return out
 }
 

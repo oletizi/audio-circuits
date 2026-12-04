@@ -24,8 +24,8 @@ export interface LayoutCheckInputs {
   readonly box: BoxRules
   readonly population: Population
   readonly model: ModelBoardInputs
-  /** Each alternative's parts, as designators. */
-  readonly related: readonly (readonly string[])[]
+  /** Each alternative as its options, each option its parts as designators. */
+  readonly related: readonly (readonly (readonly string[])[])[]
   readonly mainBoard?: readonly GeometryPoint[]
   readonly crossBoard?: readonly { readonly name: string; readonly outline: readonly GeometryPoint[] }[]
 }
@@ -35,11 +35,11 @@ export async function layoutCheckInputs(config: PcbBoardConfig): Promise<LayoutC
   const where = `${config.layoutData ?? "layoutData"}`
   const model = await loadModelBoardInputs(config)
   const manifest = population(data.population, `${where} population`)
-  const related = manifest.alternatives.map((a) => Object.values(a.options).flat().map((id) => {
+  const related = manifest.alternatives.map((a) => Object.values(a.options).map((ids) => ids.map((id) => {
     const ref = model.designators[id]
     if (ref === undefined) throw new Error(`${where}: the population manifest's alternative ${a.id} names ${id}, which has no designator in the model (${config.model ?? "model"}); a part nobody can find on the board cannot be grouped`)
     return ref
-  }))
+  })))
   const geometry = config.geometry === undefined ? undefined : await loadBoardGeometry(config)
   const boards = geometry?.crossBoard?.boards
   const main = boards?.find((b) => b.name === "main")

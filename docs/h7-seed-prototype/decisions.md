@@ -2748,8 +2748,10 @@ owner-ruled exemptions G319 and G322 are applied by name, with the decision and 
 finding, never by widening a room.**
 
 - **How:** `tools/pcb/height-rules.ts` `heightFor` refuses an open or absent footprint. Both owner decisions are data
-  in the layout data (`leadOverBodyExemptions`): G319 binds the socket footprint's leads over the RV16AF-41's courtyard,
-  G322 the RV16AF-41's leads over the NMJ6 jack's courtyard. A lead pair no decision names is a finding that fails.
+  in the layout data (`leadOverBodyExemptions`): G319 binds the socket footprint's leads over the RV16AF-41's courtyard;
+  G322 binds "a pot leg and an underside jack ... where the lead's trimmed end is above the jack body in z", and is
+  applied only where that condition holds (Task 9b, review M4, below). A lead pair no decision names is a finding that
+  fails.
 - **Evidence:** tests/pcb/height-check.test.ts: on the committed board R1 (the axial resistor, open) is `open`; J1/J2
   under the front-row pots cite G319; RV7 over J5 cites G322.
 - **Cost if wrong:** a candidate fails until a height is recorded.
@@ -2759,25 +2761,105 @@ finding, never by widening a room.**
 Each is how the implementation reads the brief where the brief, the rulings and the data did not settle it. None is a
 ruling; each is visible in the code and its finding text.
 
-- **The rooms are nominal.** A body fits a face when it reaches no further than the face itself; the box's 1 mm
-  tolerance is printed beside every clearance and not taken off it, because the owner's reference build accepts the
-  1/4 in jacks over the lip at 0.03 nominal (FIG-JACKS-OVER-LIP). The Task 4 and Task 7 reports quoted a 9.7 top-face
-  room, which is 10.7 less that tolerance; at 10.7 the LEDs (9.85) fit, at 9.7 they would not.
 - **The button passes the panel by design** (EC-BUTTON: the TC-6610-17-100G through a Ø4.0 panel hole), so the layout
   data names its footprint under `throughPanel` and the check reports it `through-panel`, not against the panel.
-- **The room under a pot body** uses the footprint's F.Fab circle (Ø17, CR-SEED-LEAD-TRIM's plan) and R27's 1.6 less
-  0.5. A part of the pot's own alternative (the button on its axis) is not judged against it: the two are never fitted
-  together.
-- **G322 is applied to every RV16AF-41 leg over an NMJ6 jack**, as its binding text reads ("a pot leg and an underside
-  jack"); on the committed board that covers RV8 over J7 as well as RV7 over J5. The owner's words were about RV7.
-- **Parts off the panel's main board are `unchecked`** by the height and volume checks, which refuses them: the hung
-  footswitch boards hang at their own z (CR-SEED-FOOTSWITCH-STACKUP), not the box's frame, and this check does not
-  model it. Until that is modelled or ruled, no h7 candidate's `heights` or `volumes` can pass.
 - **Every SMD footprint has no height on record** (`layout/heights.ts` covers through-hole parts only), so the codec
   path's 83 parts are `open` and `heights` refuses on every h7 candidate until their heights are read.
-- **KiCad's own parity still runs** (`schematic-parity`, `drc-routed` on its report) beside `model-parity-drc`, as
-  amendment 2 keeps it. On this board KiCad 10.0.5's false `net_conflict` findings (Task 6d's finding above) fail
-  `schematic-parity` on every candidate; whether h7 drops it for the model mode is not decided here.
+- The Task 9 review put four of these findings to the controller; the rulings that settled them (R39 rooms, R40
+  parity, R42 hung boards) and the correction of how G322 was applied (review M4) are the next section. The text they
+  replace is deleted.
+
+## The Task 9 review's rulings (plan 2, Task 9b)
+
+Four controller rulings on the Task 9 review, and two of its minor findings fixed with them.
+
+### CR-SEED-HEIGHTS-NET-OF-TOLERANCE (ruling R39)
+
+Controller ruling (the owner may override). **Rooms are net of the 1 mm tolerance.** `layout/box.ts` carries it from
+MC:13 and MC:285 ("the 1 mm mechanical tolerance on every position"), and `heights.ts` already subtracts it for the room
+under the pot body (underPotBody 0.6 = 1.6 - 1.0). Every room the height check judges is therefore net of it,
+consistently: a part fits only if its height is within the room less the tolerance, and each finding prints both
+figures. A part designed to pass through a panel hole is judged as through-panel only where a cited source says so.
+
+- **How:** `tools/pcb/height-check.ts` and `height-pairs.ts`: the panel (10.7, 9.7 net), the lip and back plate, the
+  room under a pot body (1.6, 0.6 net), the Seed's bottom-side parts and the back plate, a hung board's ceiling. The
+  pot body's room replaces R27's 0.5 margin with the tolerance; it is now 0.6, not 1.1.
+- **Cited exceptions** (`circuits/h7-seed-prototype/layout/height-check-data.ts`): `throughPanel` - the buttons
+  (EC-BUTTON) and the pots, whose mounting face seats on the panel (EC-BOARD-HEIGHT: "set by short-shaft Alpha
+  RV16AF-41 pots (D = 10.7), whose mounting face seats on the top panel"); `referenceFit` - the five 1/4 in jacks,
+  judged nominally, because FIG-JACKS-OVER-LIP (on R-62) says "Layout B names the five jacks as the only parts allowed
+  to rest on the reference fit; any other part within the tolerance of the lip over the band is a violation".
+- **The LEDs:** no source in the repository puts the WP7113ID through or onto the panel. heights.ts says "The LED's
+  mounting height in the panel (spacer, G-L1) is open"; open-items.md AUDIO-BOARD-MECH-LAYOUT and
+  layout-carry-forward.md §1 carry "the LED spacers" as an open G-L1 item; the plan 2 geometry survey records "LED hole
+  size NOT in the repo". So D8 and D9 (9.85) fail at 9.7, and the finding is reported.
+- **Also failing under it:** J13 and J15, the solder-wire lead's bend under each hung board (6.8 below its underside,
+  to z -16.5, against the lip at z -17.3: 0.8 nominal, -0.2 net).
+- **Evidence:** tests/pcb/height-check.test.ts ("every room is net of the 1 mm tolerance, both figures printed (R39)").
+- **Cost if wrong:** a part refused that fits by 1 mm or less.
+
+### CR-SEED-PARITY-PER-FINDING (ruling R40)
+
+Controller ruling (the owner may override). **KiCad schematic parity stays (amendment 2 keeps the link) and is judged
+per finding.** A `net_conflict` finding from KiCad 10.0.5's schematic parity is excused only when, for that exact pad,
+`boardAgainstModel` shows the pad's net equals the model's net; the excuse is written into the finding (the pad, both
+nets, "excused by model parity, CR-SEED-PARITY-PER-FINDING"). Every other parity finding, and any net_conflict whose
+pad disagrees with the model, fails. Never a blanket ignore by type or count.
+
+- **How:** `tools/pcb/parity-excuse.ts`; the registry's `schematic-parity`, `drc-routed` and `drc-unrouted` count only
+  the findings left standing, and each run writes the excuses to `parity-excused.txt`. A net named in the report with
+  "/" is read against the board's "{slash}" token (KiCad writes one and prints the other).
+- **Where the false class was first measured on this branch:** commit b71235a4 (plan 2 Task 6d, 2026-12-03), whose
+  tests/circuits/h7-seed-prototype-board.test.ts pins "No corresponding pin found in schematic" on auto-named nets, and
+  commit 6e4b0439, which recorded it in this file ("KiCad 10.0.5's false `net_conflict` occurs on this board: 407
+  items, recorded, not suppressed").
+- **Evidence:** tests/pcb/parity-excuse.test.ts: one false net_conflict excused and one real one (the same pad under a
+  model that disagrees, a net the pad is not on, another type) failing; on the committed h7 board every finding KiCad
+  reports is excused pad by pad. KiCad caps each type at 199, so the findings past the cap are never seen; the model
+  check, uncapped, covers them.
+- **Cost if wrong:** a genuine KiCad parity error hidden behind an agreeing model, which the model check would still
+  show.
+
+### CR-SEED-CHECK-NOTHING-DECLARED (ruling R41)
+
+Controller ruling (the owner may override). **A check with nothing declared to judge stays `refused`.** pt2399-core is
+not this plan's deliverable; a skipped check never looks like a passing one. No change.
+
+- **Cost if wrong:** none for this plan.
+
+### CR-SEED-HUNG-BOARD-FRAME (ruling R42)
+
+Controller ruling (the owner may override). **The hung footswitch boards get their z frame**, from the stack-up the
+spec and mechanical docs give, so their parts are judged for heights and volumes like the main board's instead of
+`unchecked`. Every figure is cited to its source; a figure not on record is a refusal naming it (R38), never a default.
+
+- **The figures** (`layout/height-check-data.ts` `hungBoards`, each from an export of its owning module):
+  - plan: each board's outline in the panel (`HUNG_PANEL_OUTLINE`, `layout/panel.ts`) and the panel's translation
+    from the box (`HUNG_BOARD_TRANSFORM`: no turn, dy from CR-SEED-PANEL), so a part's plan moves back into the box;
+  - top face: the main board's underside (z -1.6, `BOX.z.underside`, MC:50) less the build B standoff 6.0 and one
+    0.5 shim (`BUILDS.B`, `SHIM_WASHER`, `layout/footswitch.ts`; CR-SEED-FOOTSWITCH-STACKUP, CR-SEED-HUNG-STANDOFF):
+    z -8.1, which is CR-SEED-HUNG-STANDOFF's "top face 18.80 below the panel";
+  - thickness: 1.6, CR-SEED-HUNG-STANDOFF's "underside 20.40" (`BOX.boardThickness`, MC:50).
+- **What is judged:** a hung board's top-face part against the main board's underside (net of the tolerance); its
+  underside part against the face below it; a main-board underside part over a hung board against that board and its
+  parts; the volumes in the box's plan at the hung board's z.
+- **Measured on the committed board:** SW7 and SW8 (B3F-1000, 4.5) reach z -3.6, 2.0 under the main board's
+  underside (1.0 net): fit. J13 and J15 fail (R39 above).
+- **Evidence:** tests/pcb/height-check.test.ts and tests/pcb/volume-check.test.ts (R42 tests).
+- **Cost if wrong:** a hung-board clash found at the bench.
+
+### Review M1 and M4, fixed
+
+- **M1:** the kept-parts and height checks excuse a pair only when the two parts are in DIFFERENT options of one
+  alternative. Two parts of one option are fitted together and are held apart like any two parts (the button's
+  pull-up over its own button is refused). Tests in tests/pcb/kept-parts-check.test.ts and height-check.test.ts.
+- **M4: G322 is applied with its condition.** Its binding text is "a pot leg and an underside jack is not a defect where
+  the lead's trimmed end is above the jack body in z". The NMJ6 is held as its two blocks (main body on the board face;
+  rear tab from 3.925 off it, NMJ6_REAR_TAB), and a lead over a block is judged in z. **G322 binds RV7 over J5:** RV7's
+  pad 3 lies over J5's rear tab, which starts at z -5.525, and the trimmed lead ends at z -3.0, so the condition holds
+  and the finding cites G322. **RV8 over J7 is courtyard-only:** no block of J7 is under the leg, so no decision is
+  needed and its finding says "courtyard only". The Task 9 text that G322 covered every RV16AF-41 leg over an NMJ6 is
+  withdrawn.
 
 ## Choices left open
 

@@ -27,6 +27,7 @@ import type { GeometryPoint } from "./board-geometry.ts"
 import { boardAgainstModel } from "./board-model-check.ts"
 import { loadPcbBoardConfig } from "./board-config.ts"
 import { modelFindingsAsItems } from "./drc-model.ts"
+import { otherOption } from "./height-pairs.ts"
 import type { ModelBoardInputs } from "./model-source.ts"
 import { onBoundary, ringsOverlap, strictlyInside } from "./plan-geometry.ts"
 
@@ -152,7 +153,11 @@ function routingFindings(refs: readonly string[], bodies: readonly BoardBody[], 
   return out
 }
 
-function spaceFindings(refs: readonly string[], bodies: readonly BoardBody[], byRef: ReadonlyMap<string, BoardBody>, groups: ReadonlyMap<string, ReadonlySet<string>>): string[] {
+/**
+ * The reserved space: a kept part's courtyard on its face, which only a part of ANOTHER option of its own alternative
+ * may enter (review M1: two parts of one option are fitted together, so they are held apart like any two parts).
+ */
+function spaceFindings(refs: readonly string[], bodies: readonly BoardBody[], byRef: ReadonlyMap<string, BoardBody>, related: readonly (readonly (readonly string[])[])[]): string[] {
   const out: string[] = []
   for (const ref of refs) {
     const body = byRef.get(ref)
@@ -161,10 +166,9 @@ function spaceFindings(refs: readonly string[], bodies: readonly BoardBody[], by
       out.push(`${ref}: no courtyard on its face, so its reserved space cannot be held`)
       continue
     }
-    const group = groups.get(ref) ?? new Set([ref])
     for (const other of bodies) {
-      if (group.has(other.ref) || other.side !== body.side || !ringsOverlap(body.courtyard, other.courtyard)) continue
-      out.push(`${ref}: its reserved space (its courtyard on the ${body.side} face${group.size > 1 ? `, in its alternative with ${[...group].filter((r) => r !== ref).join(", ")}` : ""}) is entered by ${other.ref}, which is not of its alternative`)
+      if (other.ref === ref || otherOption(related, ref, other.ref) || other.side !== body.side || !ringsOverlap(body.courtyard, other.courtyard)) continue
+      out.push(`${ref}: its reserved space (its courtyard on the ${body.side} face) is entered by ${other.ref}, which is not in another option of its alternative`)
     }
   }
   return out
@@ -196,16 +200,12 @@ export function notFittedKept(boardPath: string, refs: readonly string[], model:
   out.push(...modelFindingsAsItems(scoped).map((i) => i.description))
   const bodies = readBoardBodies(boardPath)
   const byRef = bodiesByRef(bodies, boardPath)
-  const groups = new Map<string, Set<string>>()
-  for (const alt of manifest.alternatives) {
-    const members = Object.values(alt.options).flat().flatMap((id) => {
-      const ref = model.designators[id]
-      return ref === undefined ? [] : [ref]
-    })
-    for (const ref of members) groups.set(ref, new Set([...(groups.get(ref) ?? []), ...members]))
-  }
+  const related = manifest.alternatives.map((alt) => Object.values(alt.options).map((ids) => ids.flatMap((id) => {
+    const ref = model.designators[id]
+    return ref === undefined ? [] : [ref]
+  })))
   out.push(...routingFindings(refs, bodies, byRef, options.boards))
-  out.push(...spaceFindings(refs, bodies, byRef, groups))
+  out.push(...spaceFindings(refs, bodies, byRef, related))
   return out
 }
 

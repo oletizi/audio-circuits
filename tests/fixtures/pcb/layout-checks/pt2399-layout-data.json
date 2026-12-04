@@ -31,6 +31,9 @@
     },
     "potBodies": [],
     "throughPanel": [],
+    "referenceFit": [],
+    "bodyBlocks": [],
+    "hungBoards": [],
     "seed": null,
     "leadOverBodyExemptions": []
   },
