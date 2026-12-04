@@ -115,7 +115,7 @@ describe("the pair check refuses what is not a face-down Seed's pair", () => {
 describe("the Seed's volumes at the owner's pose", () => {
   test("OWNER_SEED_VOLUMES are seedVolumes at the owner's J1, and each source names that pose", () => {
     expect(OWNER_SEED_VOLUMES).toEqual(seedVolumes(OWNER.J1))
-    expect(OWNER_SEED_VOLUMES.map((v) => v.name).sort()).toEqual(["Seed body", "Seed underside", "USB-C plug", "debug cable connector"])
+    expect(OWNER_SEED_VOLUMES.map((v) => v.name).sort()).toEqual(["Seed body", "Seed underside", "debug cable connector"])
     for (const v of OWNER_SEED_VOLUMES) expect(v.source).toContain("J1 at (80.137, 71.983054, 90, bottom)")
   })
 })

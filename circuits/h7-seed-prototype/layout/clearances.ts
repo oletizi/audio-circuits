@@ -45,7 +45,8 @@ const closed = (pts: readonly Point[]): readonly Point[] => {
   if (first === undefined) throw new Error("clearances.ts: a polygon needs points")
   return [...pts.map((p) => ({ x: r4(p.x), y: r4(p.y) })), { x: r4(first.x), y: r4(first.y) }]
 }
-const rect = (xMin: number, xMax: number, yMin: number, yMax: number): readonly Point[] =>
+/** An axis-aligned plan rectangle as a closed polygon, corners rounded to 0.1 um (`./usb-plug.ts` builds its volumes with it). */
+export const rect = (xMin: number, xMax: number, yMin: number, yMax: number): readonly Point[] =>
   closed([{ x: xMin, y: yMin }, { x: xMax, y: yMin }, { x: xMax, y: yMax }, { x: xMin, y: yMax }])
 /** A circle as a 32-gon circumscribing it, so the polygon never cuts inside the circle. */
 const circle = (c: Point, r: number): readonly Point[] => {
@@ -154,10 +155,31 @@ const PLUG = { width: 12.85, height: 7, length: 35 } as const
  */
 const FFSD = { along: 5 * 1.27 + 4.19, across: 3.05 + 2 * 1.02, height: 5.08 + 0.15 } as const
 
-const SEATING = `under SEED_SEATED, the Seed's PCB bottom ${SEED_SEATED.belowUnderside.toFixed(2)} below the underside, z ${SEED_SEATED.zPcbBottom.toFixed(2)} (${cite("millmax-p53", "FIG. 4", "801-XX-0__-10-012000: insulator 4.19, bore 3.71")})`
+/**
+ * THE STRAIGHT PLUG, SUPERSEDED FOR THE SEED BY G320 ("i can use a right-angle usb cable"; docs/known-gaps.md). The
+ * Seed's USB-C volume is the right-angle plug's, `./usb-plug.ts` (CR-SEED-USB-RIGHT-ANGLE), and this volume is in
+ * neither `seedVolumes` nor `OWNER_SEED_VOLUMES`. It is kept only because two committed studies of layout B's pose draw
+ * it to show why the Seed moved (docs/h7-seed-prototype/usb-c-access.ts, docs/h7-seed-prototype/seed-rotation/), and
+ * the layout-B findings in tests/circuits/h7-seed-prototype-mech.test.ts carry its figures.
+ */
+export function straightUsbPlugVolume(j1: SocketPose): MechanicalVolume {
+  const usb = SEED.usbC
+  const mouth = seedToBox(j1, { x: (usb.xMin + usb.xMax) / 2, y: usb.yMin, z: (usb.zMin + usb.zMax) / 2 })
+  const ux = (usb.xMin + usb.xMax) / 2
+  return {
+    name: "USB-C plug (straight, superseded for the Seed by G320)",
+    polygon: modelBoxPlan(j1, ux - PLUG.width / 2, ux + PLUG.width / 2, usb.yMin - PLUG.length, usb.yMin, 0),
+    zMin: mouth.z - PLUG.height / 2, zMax: mouth.z + PLUG.height / 2, permits: [],
+    source: `Ruling 6 and seed-measurements.md G: ${cite("usb-c-r2", "p. 136, Figure 3-79", "receptacle centres 12.85 apart side by side and 7 stacked")} (the section is inferred: a compliant overmold fits the recommended spacing; the specification states no overmold maximum); ${cite("usb-c-r2", "p. 57, Figure 3-11", "overmold (35) reference length, exposed shell 6.51 min.")}; ${cite("usb-c-r2", "p. 136, Figure 3-80", "overmold 0.05 min. from the exterior surface with the plug seated")}. Placed on the Seed's USB-C socket (SM:66, model y -1.301 mouth, z 0.59..3.904) with J1 at (${j1.x}, ${j1.y}, ${j1.rotation}, ${j1.side}), ${SEATING}: mouth at box (${mouth.x.toFixed(2)}, ${mouth.y.toFixed(2)}, z ${mouth.z.toFixed(3)})`,
+  }
+}
+
+export const SEATING = `under SEED_SEATED, the Seed's PCB bottom ${SEED_SEATED.belowUnderside.toFixed(2)} below the underside, z ${SEED_SEATED.zPcbBottom.toFixed(2)} (${cite("millmax-p53", "FIG. 4", "801-XX-0__-10-012000: insulator 4.19, bore 3.71")})`
 
 /**
- * The Seed's own volumes, with its sockets at `j1`: its plug and cable spaces, and the Seed itself. The Seed is two
+ * The Seed's own volumes, with its sockets at `j1`: its debug cable's space, and the Seed itself. Its USB-C plug is not
+ * here: since G320 the plug is a right-angle one whose cable turn is the owner's to choose, so its volumes are per turn,
+ * `seedUsbPlugOptions` in `./usb-plug.ts` (CR-SEED-USB-RIGHT-ANGLE). The Seed is two
  * envelopes, each over its whole board plan (SM:64), so a part of ours under any point of it is caught:
  * - "Seed body": the board and its chip side, from the board's bottom face to the tallest point of the model (the
  *   debug header's pin tops, model z 6.934, SOL:1), with the USB-C receptacle's 1.30 overhang past the USB-end edge;
@@ -166,8 +188,6 @@ const SEATING = `under SEED_SEATED, the Seed's PCB bottom ${SEED_SEATED.belowUnd
  */
 export function seedVolumes(j1: SocketPose): readonly MechanicalVolume[] {
   const usb = SEED.usbC
-  const mouth = seedToBox(j1, { x: (usb.xMin + usb.xMax) / 2, y: usb.yMin, z: (usb.zMin + usb.zMax) / 2 })
-  const ux = (usb.xMin + usb.xMax) / 2
   const pins = SEED.debugHeader.pins
   const seat = SEED.debugHeader.body.zMax
   const dx = (pins.xMin + pins.xMax) / 2
@@ -178,12 +198,6 @@ export function seedVolumes(j1: SocketPose): readonly MechanicalVolume[] {
     { x: body.width, y: 0 }, { x: body.width, y: body.length }, { x: 0, y: body.length },
   ].map((p) => seedToBox(j1, { ...p, z: 0 }))
   return [
-    {
-      name: "USB-C plug",
-      polygon: modelBoxPlan(j1, ux - PLUG.width / 2, ux + PLUG.width / 2, usb.yMin - PLUG.length, usb.yMin, 0),
-      zMin: mouth.z - PLUG.height / 2, zMax: mouth.z + PLUG.height / 2, permits: [],
-      source: `Ruling 6 and seed-measurements.md G: ${cite("usb-c-r2", "p. 136, Figure 3-79", "receptacle centres 12.85 apart side by side and 7 stacked")} (the section is inferred: a compliant overmold fits the recommended spacing; the specification states no overmold maximum); ${cite("usb-c-r2", "p. 57, Figure 3-11", "overmold (35) reference length, exposed shell 6.51 min.")}; ${cite("usb-c-r2", "p. 136, Figure 3-80", "overmold 0.05 min. from the exterior surface with the plug seated")}. Placed on the Seed's USB-C socket (SM:66, model y -1.301 mouth, z 0.59..3.904) with J1 at (${j1.x}, ${j1.y}, ${j1.rotation}, ${j1.side}), ${SEATING}: mouth at box (${mouth.x.toFixed(2)}, ${mouth.y.toFixed(2)}, z ${mouth.z.toFixed(3)})`,
-    },
     {
       name: "debug cable connector",
       polygon: modelBoxPlan(j1, dx - FFSD.across / 2, dx + FFSD.across / 2, dy - FFSD.along / 2, dy + FFSD.along / 2, seat),

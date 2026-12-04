@@ -24,7 +24,7 @@ import { SEED, SEED_SEATED, seedPinPosition, seedToBox, type SocketPose } from "
 import { MAIN_OUTLINE, REAR_EDGE_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
 import { FETCHED_DOCUMENTS, citedDocuments } from "../../circuits/h7-seed-prototype/layout/sources.ts"
 import { LEAD_TRIM, OPEN_HEIGHTS, PART_HEIGHTS, heightOf } from "../../circuits/h7-seed-prototype/layout/heights.ts"
-import { BOARD_KEEPOUTS, FIXED_VOLUMES, NMJ6_REAR_TAB, seedVolumes, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { BOARD_KEEPOUTS, FIXED_VOLUMES, NMJ6_REAR_TAB, seedVolumes, straightUsbPlugVolume, type MechanicalVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { REAR_EDGE_TABS, REAR_WALL_ANCHORS, REAR_WALL_BODIES } from "../../circuits/h7-seed-prototype/layout/rear-wall.ts"
 import {
   ACTUATORS, BUILDS, CHOSEN_BUILD, COLLAR_ALLOWANCE, SCREW, SWITCHES, restGap, restGapWindow, STANDOFF_POSITIONS,
@@ -167,7 +167,8 @@ describe("volumes and keep-outs (clearances.ts)", () => {
 
   test("no module-outline volume: ruling 4 is withdrawn, and only the collars and the Seed's own volumes remain", () => {
     expect(FIXED_VOLUMES.map((v) => v.name).sort()).toEqual(["collar FSW1", "collar FSW2"])
-    expect(seedVolumes(LAYOUT_B_J1_FIXTURE).map((v) => v.name).sort()).toEqual(["Seed body", "Seed underside", "USB-C plug", "debug cable connector"])
+    // since G320 the USB-C plug is right-angle and per cable turn (layout/usb-plug.ts), so it is not among these
+    expect(seedVolumes(LAYOUT_B_J1_FIXTURE).map((v) => v.name).sort()).toEqual(["Seed body", "Seed underside", "debug cable connector"])
     expect(VOLUMES.some((v) => /module/i.test(v.name))).toBe(false)
   })
 
@@ -191,8 +192,8 @@ describe("volumes and keep-outs (clearances.ts)", () => {
     }
   })
 
-  test("the USB-C plug volume sits on the Seed's socket axis, at its seated height, out of its mouth", () => {
-    const v = volume("USB-C plug")
+  test("the straight USB-C plug volume (superseded for the Seed by G320) sits on the Seed's socket axis, at its seated height, out of its mouth", () => {
+    const v = straightUsbPlugVolume(LAYOUT_B_J1_FIXTURE)
     const mouth = seedToBox(LAYOUT_B_J1_FIXTURE, { x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
     const b = bounds(v.polygon)
     expect(near(b.xMax, mouth.x)).toBe(true)
@@ -204,8 +205,8 @@ describe("volumes and keep-outs (clearances.ts)", () => {
     expect(mouth.z).toBeLessThan(SEED_SEATED.zPcbBottom) // the socket is on the chip side, which faces the back plate
   })
 
-  test("at the layout B fixture the USB-C plug volume runs into J6 and through the left wall (the finding that led to the amendment)", () => {
-    const v = volume("USB-C plug")
+  test("at the layout B fixture the straight USB-C plug volume runs into J6 and through the left wall (the finding that led to the amendment)", () => {
+    const v = straightUsbPlugVolume(LAYOUT_B_J1_FIXTURE)
     const b = bounds(v.polygon)
     const j6 = placeRect(anchor("J6"), geometry("J6").fabBounds)
     const jackDepth = heightOf(footprintOf("J6")).above // ST-NMJ6HCD2: body 15.67 below the board

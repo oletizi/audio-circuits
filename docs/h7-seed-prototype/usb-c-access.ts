@@ -10,7 +10,7 @@
  * THE SEED IS AT LAYOUT B'S SOCKET POSE, WHICH NO LONGER BINDS: the owner answered this drawing by placing the Seed
  * himself (plan 2's amendment, 2026-12-02); `./layout-b-study-pose.ts` keeps the pose it was drawn at.
  *
- * Sources: BOX (box.ts), ANCHORS (anchors.ts), SEED / SEED_SEATED / seedToBox (seed.ts), seedVolumes (clearances.ts),
+ * Sources: BOX (box.ts), ANCHORS (anchors.ts), SEED / SEED_SEATED / seedToBox (seed.ts), straightUsbPlugVolume (clearances.ts),
  * PART_HEIGHTS (heights.ts), MAIN_OUTLINE / WALL_CLEARANCE (outline.ts), footprint-geometry.ts + pose.ts for the J6 body.
  * The courtyard is read here from the footprint's F.CrtYd lines because footprint-geometry.ts reads F.Fab only.
  */
@@ -24,7 +24,7 @@ import { DESIGNATORS } from "../../circuits/h7-seed-prototype/designators.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import { ANCHORS } from "../../circuits/h7-seed-prototype/layout/anchors.ts"
 import { BOX } from "../../circuits/h7-seed-prototype/layout/box.ts"
-import { seedVolumes } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { straightUsbPlugVolume } from "../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { readFootprintGeometry } from "../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import { PART_HEIGHTS } from "../../circuits/h7-seed-prototype/layout/heights.ts"
 import { MAIN_OUTLINE, WALL_CLEARANCE } from "../../circuits/h7-seed-prototype/layout/outline.ts"
@@ -79,7 +79,7 @@ const J6 = need(JACKS.find((j) => j.ref === "J6"), "J6")
 const JACK_ABOVE = need(PART_HEIGHTS[jackFp], `PART_HEIGHTS for ${jackFp}`).above
 const JACK_Z = { top: BOX.z.underside.value, bottom: BOX.z.underside.value - JACK_ABOVE }
 
-const plugVol = need(seedVolumes(LAYOUT_B_STUDY_J1).find((v) => v.name === "USB-C plug"), 'the "USB-C plug" volume in seedVolumes')
+const plugVol = straightUsbPlugVolume(LAYOUT_B_STUDY_J1)
 const PLUG = {
   xMin: Math.min(...plugVol.polygon.map((p) => p.x)), xMax: Math.max(...plugVol.polygon.map((p) => p.x)),
   yMin: Math.min(...plugVol.polygon.map((p) => p.y)), yMax: Math.max(...plugVol.polygon.map((p) => p.y)),

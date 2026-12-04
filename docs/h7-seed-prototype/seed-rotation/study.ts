@@ -30,7 +30,7 @@ import { DESIGNATORS } from "../../../circuits/h7-seed-prototype/designators.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../../circuits/h7-seed-prototype/footprint-library.ts"
 import { ANCHORS, FOOTSWITCH_AXES, type Anchor } from "../../../circuits/h7-seed-prototype/layout/anchors.ts"
 import { BOX, cornerAllowances } from "../../../circuits/h7-seed-prototype/layout/box.ts"
-import { NMJ6_REAR_TAB, seedVolumes } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
+import { NMJ6_REAR_TAB, straightUsbPlugVolume } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { readFootprintGeometry } from "../../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
 import { BUILDS, CHOSEN_BUILD, SHIM_WASHER } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"
 import { heightOf } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
@@ -161,7 +161,7 @@ const USB_Z = { zMin: zOfModel(SEED.usbC.zMax), zMax: zOfModel(SEED.usbC.zMin) }
 const socketAnchors = LAYOUT_B_STUDY_SOCKETS
 const SOCKETS0 = socketAnchors.map((a) => ({ ref: a.ref, poly: rectPoly(placeRect(a, readFootprintGeometry(fileOf(a.ref)).fabBounds)) }))
 const SOCKET_Z = { zMin: SEED_SEATED.zPcbBottom, zMax: UNDER }
-export const PLUG_VOLUME = need(seedVolumes(LAYOUT_B_STUDY_J1).find((v) => v.name === "USB-C plug"), 'the "USB-C plug" volume in seedVolumes')
+export const PLUG_VOLUME = straightUsbPlugVolume(LAYOUT_B_STUDY_J1)
 export const MODULE_VOLUME = WITHDRAWN_MODULE_VOLUME
 const PLUG0 = PLUG_VOLUME.polygon.slice(0, -1)
 const MODULE0 = MODULE_VOLUME.polygon.slice(0, -1)

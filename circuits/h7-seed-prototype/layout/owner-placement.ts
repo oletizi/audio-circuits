@@ -30,6 +30,7 @@
 import { seedVolumes, type MechanicalVolume } from "./clearances.ts"
 import type { Point, Rotation } from "./pose.ts"
 import { socketPad, socketPoses, type SocketPose } from "./seed.ts"
+import { seedUsbPlugOptions, type BoxDirection } from "./usb-plug.ts"
 import { writtenPoses } from "../../../tools/pcb/place-anchors.ts"
 
 export interface SocketPair {
@@ -157,5 +158,12 @@ export function ownerSocketPose(): SocketPose {
   return pose(OWNER_SOCKETS.J1)
 }
 
-/** The Seed's own volumes (USB-C plug, debug cable connector, body, underside) at the owner's pose; plan 2 Task 9 checks them. */
+/** The Seed's own volumes (debug cable connector, body, underside) at the owner's pose; plan 2 Task 9 checks them. */
 export const OWNER_SEED_VOLUMES: readonly MechanicalVolume[] = seedVolumes(ownerSocketPose())
+
+/**
+ * The Seed's right-angle USB-C plug at the owner's pose (G320), one entry per cable turn the main board does not block.
+ * Which turn is fitted is the owner's to choose (CR-SEED-USB-RIGHT-ANGLE); none of them is in OWNER_SEED_VOLUMES
+ * until they choose, and Task 9 reports each option's clashes rather than enforcing one.
+ */
+export const OWNER_USB_PLUG_OPTIONS: Readonly<Partial<Record<BoxDirection, readonly MechanicalVolume[]>>> = seedUsbPlugOptions(ownerSocketPose())
