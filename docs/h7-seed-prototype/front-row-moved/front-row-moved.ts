@@ -5,7 +5,8 @@
  * tolerance (./measure.ts `SOLVES[0]`). To scale, in the frame and style of ../seed-vs-hung-boards/:
  *   1. a plan of the box seen from above: both control rows (front row at its old place faint, at its new place solid),
  *      the Seed at its old place faint and its new place solid, the hung boards, and the closest gaps with their figures;
- *   2. close-ups of the four closest places, each to the same larger scale.
+ *   2. close-ups of the four closest places, each to the same larger scale, the two legs inside a can in magenta;
+ *   3. round 2: RV7 and RV8 turned through their four quarter turns each (./round2.ts, ./turns.ts), what refuses each.
  * Nothing here changes anchors.ts or the board. Every figure comes from ./measure.ts and ./figures.ts.
  * Run:  bun docs/h7-seed-prototype/front-row-moved/front-row-moved.ts
  */
@@ -17,6 +18,7 @@ import { need } from "../pot-legs-at-seed/parts-data.ts"
 import { INK, Page, writeAndRender, type Style, type TextOpt } from "../pot-legs-at-seed/svg.ts"
 import { SEED_RECT, SOCKET_BODY } from "../seed-vs-hung-boards/measure.ts"
 import { legsToCans, seedAfter } from "./figures.ts"
+import { round2Lines, R1, slabOf } from "./round2.ts"
 import {
   FRONT, FSW_AXES, HUNG_RECTS, KNOB_D, MAIN_PADS, MOVED_REFS, NUT_D, OFF_BOARD_REFS, POT_BODY_R, REAR, SOLVES, TRACK_COUNT, axisOf, closePadGaps, knobFigures, moved, type Pad,
 } from "./measure.ts"
@@ -33,7 +35,7 @@ const W = BOX.walls.value
 const SOCK = new Set(["J1", "J2"])
 const DRAWN = new Set([...REAR, ...FRONT].map((a) => a.ref))
 
-const pg = new Page(1720, 2380)
+const pg = new Page(1720, 2860)
 const boxes: { s: string; r: Rect }[] = []
 function label(x: number, y: number, s: string, o: TextOpt = {}): void {
   const size = o.size ?? 13
@@ -96,6 +98,17 @@ function scene(m: Map2, sc: number): void {
 const g1 = need(closePadGaps(D, SS, 2.0)[0], "the closest pad pair")
 const g2 = need(closePadGaps(D, SS, 2.0).find((g) => g.a !== g1.a), "the second part's closest pad pair")
 const legs = legsToCans(D).filter((l) => l.gap < 0)
+/** The leg's face (its 0.5 x 3.57 vertical run, pot-shapes.ts) against the can, from ./turns.ts at today's rotations. */
+const faceOf = (l: (typeof legs)[number]): number => {
+  const [ref, , pin] = l.leg.split(" ")
+  return need(R1.legCan.find((q) => q.leg === `${ref} leg ${pin}` && q.can === l.can), `${l.leg}'s face figure`).face
+}
+const slabs = (m: Map2): void => {
+  for (const l of legs) {
+    const [ref, , pin] = l.leg.split(" ")
+    pg.poly(slabOf(ref ?? "", Number(pin), D).poly.map((q) => m(q.x, q.y)), { stroke: STYLE.clash, width: 2, fill: STYLE.clash, opacity: 0.55 })
+  }
+}
 const sa = seedAfter(SS, D)
 const kf = knobFigures(D)
 const kf0 = knobFigures(0)
@@ -119,6 +132,7 @@ for (let y = 0; y <= Y; y += 10) label(m(-W, 0)[0] - 6, m(0, y)[1] + 4, `${y}`, 
 pg.poly(MAIN_OUTLINE.map((p) => m(p.x, p.y)), { stroke: "#8a8a8a", width: 1, dash: "3,3" })
 pg.add(`<clipPath id="plan"><rect x="${m(0, 0)[0]}" y="${m(0, 0)[1]}" width="${X * S}" height="${Y * S}"/></clipPath><g clip-path="url(#plan)">`)
 scene(m, S)
+slabs(m)
 pg.add("</g>")
 for (const f of FSW_AXES) {
   const [fx, fy] = m(f.x, f.y)
@@ -143,7 +157,7 @@ const hg = need(sa.hung[0], "FSW1's gap")
 callout(...m(56, 65.6), ...m(50, sa.seedRect.yMax), `Seed edge, y ${f2(sa.seedRect.yMax)}: ${f3(hg.seedGap)} from both hung boards (y ${f2(need(HUNG_RECTS[0], "FSW1").rect.yMin)})`, { size: 12, weight: 700, fill: STYLE.seed, anchor: "middle" })
 for (const l of legs) {
   const right = l.at.x > X / 2
-  callout(...m(right ? X - 1 : 1, 38.4), ...m(l.at.x, l.at.y), `${l.leg}: ${f3(-l.gap)} inside ${l.can}'s can`, { size: 12, weight: 700, fill: STYLE.red, anchor: right ? "end" : "start" })
+  callout(...m(right ? X - 1 : 1, right ? 41.8 : 38.4), ...m(l.at.x, l.at.y), `${l.leg} leg in ${l.can}'s can: ${f3(-l.gap)} (face ${f3(-faceOf(l))})`, { size: 12, weight: 700, fill: STYLE.clash, anchor: right ? "end" : "start" })
 }
 const [k1, k2] = kf.knobGapPair.split("-")
 const ka = need(FRONT.concat(REAR).find((a) => a.ref === k2), "the knob pair's front pot")
@@ -178,6 +192,7 @@ function closeUp(win: Rect, ix: number, iy: number, title: string, mark: (mi: Ma
   pg.add(`<clipPath id="c${ix}_${iy}"><rect x="${l}" y="${t}" width="${r - l}" height="${b - t}"/></clipPath><g clip-path="url(#c${ix}_${iy})">`)
   pg.rect(l, t, r, b, { fill: "#ffffff" })
   scene(mi, SI)
+  slabs(mi)
   pg.add("</g>")
   pg.rect(l, t, r, b, { stroke: "#777777", width: 1 })
   mark(mi)
@@ -198,8 +213,7 @@ const padMark = (mi: Map2, g: typeof g1, side: "start" | "end"): void => {
 const legMark = (mi: Map2, l: (typeof legs)[number], up: boolean): void => {
   const dir = up ? -1 : 1
   const edge = { x: l.centre.x, y: l.centre.y - dir * POT_BODY_R }
-  pg.dim(...mi(l.at.x + 0.9, l.at.y), ...mi(l.at.x + 0.9, edge.y), "", 0, 0, { fill: STYLE.red })
-  label(...mi(l.at.x + 1.4, (l.at.y + edge.y) / 2 + 0.15), `${f3(-l.gap)} inside`, { size: 13, weight: 700, fill: STYLE.red })
+  pg.dim(...mi(l.at.x + 2.2, l.at.y), ...mi(l.at.x + 2.2, edge.y), "", 0, 0, { fill: STYLE.clash })
   label(...mi(l.at.x, l.at.y - dir * (up ? 2.0 : 1.4)), `${l.leg} (its leg)`, { size: 12, weight: 700, anchor: "middle", fill: MOVED_REFS.has(l.leg.split(" ")[0] ?? "") ? STYLE.front : STYLE.rear })
   label(...mi(l.at.x, l.at.y + dir * 3.4), `${l.can}'s can, Ø${f2(POT_BODY_R * 2)}`, { size: 12, weight: 700, anchor: "middle", fill: MOVED_REFS.has(l.can) ? STYLE.front : STYLE.rear })
 }
@@ -212,8 +226,8 @@ const b1 = closeUp(win(c1), need(colX[0], "x"), CY, `${g2.a} pin ${g2.padA} and 
 closeUp(win(c2), need(colX[1], "x"), CY, `${g1.a} pin ${g1.padA} and ${g1.b}`, (mi) => padMark(mi, g1, "end"))
 const CY2 = b1 + 70
 const lw = (l: typeof L0): Rect => win({ x: l.at.x - 3, y: l.at.y })
-const b2 = closeUp(lw(L0), need(colX[0], "x"), CY2, `${L0.leg} under ${L0.can}'s can`, (mi) => legMark(mi, L0, L0.centre.y < L0.at.y))
-closeUp(lw(L1), need(colX[1], "x"), CY2, `${L1.leg} under ${L1.can}'s can`, (mi) => legMark(mi, L1, L1.centre.y < L1.at.y))
+const b2 = closeUp(lw(L0), need(colX[0], "x"), CY2, `${L0.leg}'s leg (magenta) inside ${L0.can}'s can: centre ${f3(-L0.gap)}, face ${f3(-faceOf(L0))}`, (mi) => legMark(mi, L0, L0.centre.y < L0.at.y))
+closeUp(lw(L1), need(colX[1], "x"), CY2, `${L1.leg}'s leg (magenta) inside ${L1.can}'s can: centre ${f3(-L1.gap)}, face ${f3(-faceOf(L1))}`, (mi) => legMark(mi, L1, L1.centre.y < L1.at.y))
 label(60, b2 + 26, `1 mm = ${SI} px in the close-ups (${f2(SI / S)} times the plan).`, { size: 12.5, halo: false })
 
 // ---------------------------------------------------------------- figures
@@ -221,13 +235,19 @@ const under2 = closePadGaps(D, SS, 2.0)
 const notes = [
   `Copper (pad outlines from the committed board, pcbnew), the Seed moved ${f3(SS)} and the front row ${f3(D)}: ${under2.length} pad pairs from a moved part are under 2.0,`,
   `${under2.map((g) => `${g.a} pin ${g.padA} to ${g.b} pad ${g.padB} ${f3(g.gap)}`).join(", ")}. The board has no tracks yet (${TRACK_COUNT}), so every figure is pad to pad.`,
-  `Pot legs under the other row's can: a pot's leg stands from the board to its mounting face (10.7); the can starts 1.6 above the board. At this move ${legs.map((l) => `${l.leg} is ${f3(-l.gap)} inside ${l.can}'s Ø17 plan`).join(" and ")}.`,
+  `Pot legs in the other row's can (magenta): a pot's leg stands from the board to its mounting face (10.7); the can starts 1.6 above the board. ${legs.map((l) => `${l.leg}: centre ${f3(-l.gap)}, face ${f3(-faceOf(l))} inside ${l.can}'s Ø17 plan`).join("; ")}.`,
+  `Underside, not ruled on (no rule on record): ${R1.under.filter((u) => u.copper < 0).map((u) => `${u.what}: pad copper ${f3(-u.copper)} under it, the lead (Ø1.2 drill) ${f3(u.lead)} clear`).join("; ")}.`,
   `Knobs (19 mm): front to back ${f2(kf.knobGap)} apart (rule at least 4); knob to footswitch nut ${f2(kf.nutGap)} (rule at least 10). Seed to the hung boards ${f3(hg.seedGap)}; J1's body ${f3(hg.j1BodyGap)}, its copper ${f3(hg.j1CopperGap)}.`,
   `${OFF_BOARD_REFS.length} of the board's parts are not placed yet and sit outside the box (not drawn); every "nothing else nearby" figure holds for the parts placed so far only.`,
   "Nothing in this drawing has been reviewed.",
 ]
 notes.forEach((t, i) => label(40, b2 + 70 + i * 20, t, { size: 12.5, halo: false }))
-const used = b2 + 70 + notes.length * 20 + 20
+const R2Y = b2 + 70 + notes.length * 20 + 50
+label(40, R2Y, `3. RV7 and RV8 turned about their shafts (G318), every quarter turn (KiCad rotation; today RV7 0, RV8 180), d re-solved for the ${f3(SS)} Seed move: none passes.`, { size: 17, weight: 700, halo: false })
+label(40, R2Y + 22, "Each line: the figures that refuse it, as how far past its limit (pot parts: plan overlap; legs to a can: less the 1 mm tolerance; copper: less 0.25).", { size: 12.5, halo: false })
+const r2 = round2Lines()
+r2.forEach((t, i) => label(40, R2Y + 46 + i * 19, t, { size: 12.5, halo: false }))
+const used = R2Y + 46 + r2.length * 19 + 20
 if (used > pg.height) throw new Error(`front-row-moved.ts: the page is ${pg.height} tall but the content reaches ${used}`)
 for (let i = 0; i < boxes.length; i++) {
   for (let j = i + 1; j < boxes.length; j++) {

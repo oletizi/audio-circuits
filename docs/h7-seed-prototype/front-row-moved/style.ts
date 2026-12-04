@@ -11,6 +11,8 @@ export const STYLE = {
   ghost: "#9a9a9a",
   front: "#6a3d9a",
   rear: "#8a5a2b",
+  /** A pot leg standing inside another pot's can: a collision, marked apart from the copper figures (red). */
+  clash: "#d1007a",
   hung: { stroke: "#3b5775", width: 1.6, fill: "#9fb6d1", opacity: 0.35 } satisfies Style,
   socket: { stroke: "#555555", width: 1, fill: "#cfcfcf", opacity: 0.9 } satisfies Style,
 } as const
