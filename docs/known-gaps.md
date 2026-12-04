@@ -4934,3 +4934,19 @@ does the cable leave from the wide face or the narrow edge?"* was open, with
 no placement intent, rule, policy or check refuses or reports a layout for the
 Seed's USB-C plug volume; the plug's fit is the owner's at the bench. That
 question is withdrawn, not answered.
+
+### G326 - OWNER DECISION, 2026-12-03: the h7 Seed prototype board's part spacing is reduced to industry standards
+
+**Their words, verbatim:**
+
+> *"reduce the spacing requirement to industry standards"*
+
+Said in answer to *"The parts still to place need about twice the free room at
+2 mm spacing. What do you want to change?"*, asked with
+`docs/h7-seed-prototype/board-area/board-area.png`: the 268 parts still to place
+need 15,219 mm2 at G315's 2 mm against 7,936 mm2 free (10,965 with the room
+under the pots and the Seed opened). What it binds: on this board, the
+part-to-part spacing is the industry standard rather than G315's 2 mm. Which
+standard and which figure is a controller ruling with its source, in
+`docs/h7-seed-prototype/decisions.md`. Asked about this board only; whether it
+also amends G315 for other boards was not asked.
