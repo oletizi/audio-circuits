@@ -4817,3 +4817,24 @@ turning one row of pots 180 degrees resolves the front/back pot leg collision
 (`docs/h7-seed-prototype/pot-terminals/pot-terminals.png`). What it binds: a
 pot's rotation about its own shaft is free for layout purposes; no layout rule
 may refuse or prefer a pot pose for the direction of its travel.
+
+### G319 - OWNER DECISION, 2026-12-03: the Seed sockets J1/J2 are placed by hand, and a pot courtyard over a socket is not a collision
+
+**Their words, verbatim:**
+
+> *"I've placed the daisy seed headers in a place that looks to me has plenty of
+> room, assuming the usb port is oriented on the right side. One thing to note:
+> there's a reported collision between the headers and the courtyard for the
+> second row of pots. That's not actually a physical collision, since the pots
+> are suspended above the board, so parts *will* fit under them, plus the pots
+> are mounted to the front and the daisy/module will be mounted to the back."*
+
+Said on returning the board
+(`drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb`) with
+J1 and J2 placed, per G317 and `HAND-PLACEMENT.md`. The catalogue figures in
+`docs/h7-seed-prototype/pot-terminals/catalogue.ts` agree: the RV16AF-41 can's
+rear face is 9.1 behind the mounting face and the board is 10.7 behind it, so
+the can clears the board's top face by 1.6. What it binds: KiCad's
+`pth_inside_courtyard` between a J1/J2 pad and a front-row pot (RV8, RV9, RV10)
+is not a defect. The socket-tail trim of `docs/h7-platform/mechanical-and-controls.md`
+(at most 0.6 above the board within the module outline) still applies.
