@@ -26,22 +26,31 @@ type Vec = readonly [number, number, number]
 const VEC: Readonly<Record<BoxDirection, Vec>> = { "+x": [1, 0, 0], "-x": [-1, 0, 0], "+y": [0, 1, 0], "-y": [0, -1, 0], "+z": [0, 0, 1], "-z": [0, 0, -1] }
 
 /**
- * The figures, each read from a published drawing of a cable a person can buy (fetched 2026-12-03; `./sources.ts`).
+ * The figures. THE HEAD'S DEPTH IS THE OWNER'S PLUG (G323, "i have a right angle plug that only needs 16mm clearance",
+ * the 16 measured "from the plug's tip"); every other figure is a STAND-IN from a published drawing, because the owner
+ * gave no width, thickness, cable turn or strain relief.
  *
- * UP/DOWN EXIT - Newnex U4S2C92C92-010 (USB-C male angle both ends), drawn at its title block's scale 1:1:
- * - hoodDepth 20: the dimensioned "20" of the side view, the hood from its plug face back along the insertion axis.
- *   L-com U3A00077 (up/down exit) agrees: (26.5) overall less 6.55 min. of exposed plug is 19.95.
- * - hoodWidth 12.55: the dimensioned "12.55" of the same view, across the plug's wide side.
+ * FITTED - the owner's plug, an owner-supplied fact, measured: their caliper photo
+ * (docs/h7-seed-prototype/usb-plug-at-seed/owner-plug-caliper.jpg, sha256 3ae14e74...331edc) reads 15.40 from the
+ * plug's tip to the back of its hood along the insertion axis; it supersedes G323's rounder 16 for the figure. Fully
+ * seated, the plug enters the receptacle by the receptacle's effective shell length, 6.20 +/- 0.20 from its Datum A
+ * (USB Type-C R2.0 Figure 3-1 SECTION A-A "(6.20)", p. 42, and its Note 7, p. 40: "shell length of 6.20 +/- 0.20 mm to
+ * provide proper mechanical and electrical mating of the plug ... full seating"). The plug's own shell is 6.65 +/- 0.10
+ * from its overmold to its tip (Figure 3-3 SECTION C-C, p. 47), so it cannot enter further than the receptacle allows,
+ * and Figure 3-80 (p. 136) draws the overmold 0.05 min. clear of the receptacle's face. The head therefore ends
+ * 15.40 - 6.00 = 9.40 out of the mouth, taking the least insertion (6.20 - 0.20) so the head reaches furthest.
+ *
+ * UP/DOWN EXIT stand-ins - Newnex U4S2C92C92-010 (USB-C male angle both ends), drawn at its title block's scale 1:1:
+ * - hoodWidth 12.55: the dimensioned "12.55" of the side view, across the plug's wide side.
  * - hoodAlongExit 13.90: the dimensioned "13.90" of the end view, the hood along the cable's direction.
  * - axisToBack 4.1, relief: NOT dimensioned; scaled from the 1:1 drawing rendered at 300 dpi (11.811 px/mm). The scale
  *   was checked on the dimensioned features first: 13.90 measures 13.97, 20 measures 19.98 and 12.55 measures 12.45,
  *   so a scaled figure is good to about 0.1 and each is rounded UP to the next 0.1. The plug's centre is 4.06 from the
  *   hood's back face (4.1); the ribbed strain relief runs 8.55 beyond the hood (8.6), is 7.2 square (7.3) - in both
- *   views - and its axis is 15.96 from the hood's plug face (16.0, kept at the measured centre).
+ *   views - and its axis sits 4.0 in from the hood's far end (Newnex: 15.96 from the plug face of a 20 hood), which is
+ *   where it is kept on the owner's shorter head.
  *
- * LEFT/RIGHT EXIT - no single drawing found gives every figure, so the envelope is a composite, each bound stated:
- * - hoodDepth 19.95: L-com U3A00078 (left/right exit), (26.5) from the plug's tip to the hood's far face less the
- *   .258 [6.55] MIN. of exposed plug, so the hood reaches at most 19.95 from its plug face.
+ * LEFT/RIGHT EXIT stand-ins - no single drawing found gives every figure, so the envelope is a composite:
  * - toReliefEnd 39.8: ShowMeCables SU32CC-MLMRA, P2 "1.57 [39.8]" from the hood's back face to the strain relief's end
  *   along the cable. The drawing is scaled NONE, so where the plug's axis sits inside that 39.8 is not read: the
  *   envelope runs the full 39.8 from the axis on the cable's side, and backFromAxis behind it.
@@ -50,17 +59,23 @@ const VEC: Readonly<Record<BoxDirection, Vec>> = { "+x": [1, 0, 0], "-x": [-1, 0
  *   dimensions it; this is the inferred bound, the same inference CR-SEED-PLUG-VOLUMES made.
  * - thickness 7: Figure 3-79's 7 stacked spacing; it holds SU32CC-MLMRA's dimensioned 6.35 hood thickness. The strain
  *   relief's thickness is not dimensioned in any drawing found and is taken within the same 7, and its extent along the
- *   insertion axis within the hood's 19.95.
+ *   insertion axis within the owner's head depth.
  */
+const TIP_TO_HOOD_BACK = 15.4
+const INSERTED_MIN = 6.2 - 0.2
 export const RIGHT_ANGLE_PLUG = {
+  fitted: {
+    tipToHoodBack: TIP_TO_HOOD_BACK, insertedMin: INSERTED_MIN, headDepth: Math.round((TIP_TO_HOOD_BACK - INSERTED_MIN) * 1e4) / 1e4,
+    source: `the owner's right-angle plug, owner-supplied fact, measured: 15.40 from its tip to the back of its hood along the insertion axis (docs/h7-seed-prototype/usb-plug-at-seed/owner-plug-caliper.jpg; G323 "i have a right angle plug that only needs 16mm clearance", from "the plug's tip"); ${cite("usb-c-r2", "p. 42, Figure 3-1 SECTION A-A and p. 40 Note 7", "receptacle effective shell length (6.20), 6.20 +/- 0.20 from Datum A for full seating: the plug enters at least 6.00")}; ${cite("usb-c-r2", "p. 47, Figure 3-3 SECTION C-C", "plug shell 6.65 +/- 0.10 from overmold to tip")}; so the head ends 15.40 - 6.00 = 9.40 out of the mouth`,
+  },
   upDown: {
-    hoodDepth: 20, hoodWidth: 12.55, hoodAlongExit: 13.9, axisToBack: 4.1,
-    relief: { length: 8.6, section: 7.3, centreFromMouth: 16.0 },
-    source: `${cite("newnex-u4s2c92c92", "sheet 1 of 1, P1", "hood 20 along the insertion axis, 12.55 across, 13.90 along the cable (dimensioned); at the drawing's 1:1 scale the plug axis 4.06 from the hood's back face, the strain relief 8.55 long and 7.2 square with its axis 15.96 from the plug face (scaled, rounded up to 0.1)")}; ${cite("lcom-u3a00077", "sheet 1, P1 up/down exit", "(26.5) overall, .258 [6.55] MIN. exposed plug, so a hood of at most 19.95")}`,
+    hoodWidth: 12.55, hoodAlongExit: 13.9, axisToBack: 4.1,
+    relief: { length: 8.6, section: 7.3, fromHeadEnd: 4.0 },
+    source: `STAND-INS (the owner gave no width, thickness or strain relief): ${cite("newnex-u4s2c92c92", "sheet 1 of 1, P1", "hood 12.55 across, 13.90 along the cable (dimensioned); at the drawing's 1:1 scale the plug axis 4.06 from the hood's back face, the strain relief 8.55 long and 7.2 square with its axis 4.0 in from the hood's far end (scaled, rounded up to 0.1)")}`,
   },
   leftRight: {
-    hoodDepth: 19.95, toReliefEnd: 39.8, backFromAxis: 12.85 / 2, thickness: 7,
-    source: `${cite("lcom-u3a00078", "sheet 1, P1 left/right exit", "(26.5) overall, .258 [6.55] MIN. exposed plug, so a hood of at most 19.95")}; ${cite("smc-su32cc-mlmra", "sheet 1, P2", "1.57 [39.8] hood back face to strain relief end, hood .250 [6.35] thick; scale NONE")}; ${cite("usb-c-r2", "p. 136, Figure 3-79", "receptacle centres 12.85 apart side by side and 7 stacked: the hood's back face taken no more than 6.425 behind the axis and the section no thicker than 7 (inferred bounds; no drawing found dimensions them)")}`,
+    toReliefEnd: 39.8, backFromAxis: 12.85 / 2, thickness: 7,
+    source: `STAND-INS (the owner gave no width, thickness or strain relief): ${cite("smc-su32cc-mlmra", "sheet 1, P2", "1.57 [39.8] hood back face to strain relief end, hood .250 [6.35] thick; scale NONE")}; ${cite("usb-c-r2", "p. 136, Figure 3-79", "receptacle centres 12.85 apart side by side and 7 stacked: the hood's back face taken no more than 6.425 behind the axis and the section no thicker than 7 (inferred bounds; no drawing found dimensions them)")}`,
   },
 } as const
 
@@ -122,15 +137,17 @@ export function rightAnglePlugEnvelope(j1: SocketPose, turn: BoxDirection): read
   })
   if (axisOf(turn) === axisOf(f.height)) {
     const u = RIGHT_ANGLE_PLUG.upDown
+    const d = RIGHT_ANGLE_PLUG.fitted.headDepth
+    const centre = d - u.relief.fromHeadEnd
     const front = u.hoodAlongExit - u.axisToBack
     const half = u.relief.section / 2
     return [
-      vol("head", place(f, turn, f.width, { out: [0, u.hoodDepth], exit: [-u.axisToBack, front], across: [-u.hoodWidth / 2, u.hoodWidth / 2] }), `up/down-exit hood: ${u.source}`),
-      vol("strain relief", place(f, turn, f.width, { out: [u.relief.centreFromMouth - half, u.relief.centreFromMouth + half], exit: [front, front + u.relief.length], across: [-half, half] }), `up/down-exit strain relief: ${u.source}`),
+      vol("head", place(f, turn, f.width, { out: [0, d], exit: [-u.axisToBack, front], across: [-u.hoodWidth / 2, u.hoodWidth / 2] }), `up/down-exit hood: ${RIGHT_ANGLE_PLUG.fitted.source}; ${u.source}`),
+      vol("strain relief", place(f, turn, f.width, { out: [centre - half, centre + half], exit: [front, front + u.relief.length], across: [-half, half] }), `up/down-exit strain relief: ${RIGHT_ANGLE_PLUG.fitted.source}; ${u.source}`),
     ]
   }
   const l = RIGHT_ANGLE_PLUG.leftRight
-  return [vol("head and strain relief", place(f, turn, f.height, { out: [0, l.hoodDepth], exit: [-l.backFromAxis, l.toReliefEnd], across: [-l.thickness / 2, l.thickness / 2] }), `left/right-exit envelope: ${l.source}`)]
+  return [vol("head and strain relief", place(f, turn, f.height, { out: [0, RIGHT_ANGLE_PLUG.fitted.headDepth], exit: [-l.backFromAxis, l.toReliefEnd], across: [-l.thickness / 2, l.thickness / 2] }), `left/right-exit envelope: ${RIGHT_ANGLE_PLUG.fitted.source}; ${l.source}`)]
 }
 
 function insideOutline(p: Point): boolean {

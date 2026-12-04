@@ -49,38 +49,51 @@ describe("the right-angle USB-C plug at the owner's Seed pose (G320, G321)", () 
     for (const t of ["-z", "-y", "+y"] as const) expect(boardBlocks(j1, t)).toBeUndefined()
   })
 
-  test("-z (out of the open back): the up/down-exit head and its strain relief, from the Newnex figures", () => {
+  test("the fitted plug is the owner's: 15.40 from tip to hood back (photo), less the 6.00 least the plug enters (6.20 - 0.20)", () => {
+    expect(RIGHT_ANGLE_PLUG.fitted).toMatchObject({ tipToHoodBack: 15.4, insertedMin: 6.0, headDepth: 9.4 })
+    expect(RIGHT_ANGLE_PLUG.fitted.source).toContain("owner-plug-caliper.jpg")
+    expect(RIGHT_ANGLE_PLUG.upDown).not.toHaveProperty("hoodDepth")
+    expect(RIGHT_ANGLE_PLUG.leftRight).not.toHaveProperty("hoodDepth")
+    for (const t of ["-z", "-y", "+y"] as const) {
+      const xMax = Math.max(...rightAnglePlugVolumes(j1, t).flatMap((v) => v.polygon.map((q) => q.x)))
+      expect({ t, ok: near(xMax, mouth.x + 9.4) }).toEqual({ t, ok: true })
+    }
+  })
+
+  test("-z (out of the open back): the owner's head depth, Newnex stand-ins for the rest", () => {
     const u = RIGHT_ANGLE_PLUG.upDown
+    const d = RIGHT_ANGLE_PLUG.fitted.headDepth
     const vols = rightAnglePlugVolumes(j1, "-z")
     expect(vols.map((v) => v.name)).toEqual(["Seed USB-C right-angle plug, cable -z: head", "Seed USB-C right-angle plug, cable -z: strain relief"])
     expectBox(box3(named(vols, "head")), {
-      xMin: mouth.x, xMax: mouth.x + u.hoodDepth, yMin: mouth.y - u.hoodWidth / 2, yMax: mouth.y + u.hoodWidth / 2,
+      xMin: mouth.x, xMax: mouth.x + d, yMin: mouth.y - u.hoodWidth / 2, yMax: mouth.y + u.hoodWidth / 2,
       zMin: mouth.z - (u.hoodAlongExit - u.axisToBack), zMax: mouth.z + u.axisToBack,
     })
     expectBox(box3(named(vols, "strain relief")), {
-      xMin: mouth.x + u.relief.centreFromMouth - u.relief.section / 2, xMax: mouth.x + u.relief.centreFromMouth + u.relief.section / 2,
+      xMin: mouth.x + d - u.relief.fromHeadEnd - u.relief.section / 2, xMax: mouth.x + d - u.relief.fromHeadEnd + u.relief.section / 2,
       yMin: mouth.y - u.relief.section / 2, yMax: mouth.y + u.relief.section / 2,
       zMin: mouth.z - (u.hoodAlongExit - u.axisToBack) - u.relief.length, zMax: mouth.z - (u.hoodAlongExit - u.axisToBack),
     })
   })
 
-  test("-y and +y: the left/right-exit envelope, from the L-com and ShowMeCables figures", () => {
+  test("-y and +y: the owner's head depth, the left/right composite stand-ins for the rest", () => {
     const l = RIGHT_ANGLE_PLUG.leftRight
+    const d = RIGHT_ANGLE_PLUG.fitted.headDepth
     const minus = rightAnglePlugVolumes(j1, "-y")
     expect(minus.map((v) => v.name)).toEqual(["Seed USB-C right-angle plug, cable -y: head and strain relief"])
     expectBox(box3(named(minus, "head and strain relief")), {
-      xMin: mouth.x, xMax: mouth.x + l.hoodDepth, yMin: mouth.y - l.toReliefEnd, yMax: mouth.y + l.backFromAxis,
+      xMin: mouth.x, xMax: mouth.x + d, yMin: mouth.y - l.toReliefEnd, yMax: mouth.y + l.backFromAxis,
       zMin: mouth.z - l.thickness / 2, zMax: mouth.z + l.thickness / 2,
     })
     expectBox(box3(named(rightAnglePlugVolumes(j1, "+y"), "head and strain relief")), {
-      xMin: mouth.x, xMax: mouth.x + l.hoodDepth, yMin: mouth.y - l.backFromAxis, yMax: mouth.y + l.toReliefEnd,
+      xMin: mouth.x, xMax: mouth.x + d, yMin: mouth.y - l.backFromAxis, yMax: mouth.y + l.toReliefEnd,
       zMin: mouth.z - l.thickness / 2, zMax: mouth.z + l.thickness / 2,
     })
   })
 
   test("the figures are the drawings' own, and every volume cites fetched drawings", () => {
-    expect(RIGHT_ANGLE_PLUG.upDown).toMatchObject({ hoodDepth: 20, hoodWidth: 12.55, hoodAlongExit: 13.9 })
-    expect(RIGHT_ANGLE_PLUG.leftRight).toMatchObject({ hoodDepth: 19.95, toReliefEnd: 39.8 })
+    expect(RIGHT_ANGLE_PLUG.upDown).toMatchObject({ hoodWidth: 12.55, hoodAlongExit: 13.9, relief: { fromHeadEnd: 4.0 } })
+    expect(RIGHT_ANGLE_PLUG.leftRight).toMatchObject({ toReliefEnd: 39.8 })
     for (const t of ["-z", "-y", "+y"] as const) {
       for (const v of rightAnglePlugVolumes(j1, t)) {
         const ids = citedDocuments(v.source)
