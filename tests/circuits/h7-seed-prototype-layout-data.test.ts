@@ -226,7 +226,8 @@ describe("the pots' pin rows (MC §4.1, turned by G324)", () => {
   test("RV5, RV6, RV9 and RV10 are layout B's rotation plus a quarter turn counter-clockwise; RV7 and RV8 are layout B's", () => {
     for (const [ref, base] of Object.entries(LAYOUT_B_POT_ROTATION)) {
       const want = G324_TURNED.includes(ref) ? (base + 90) % 360 : base
-      expect({ ref, rotation: anchor(ref).rotation }).toEqual({ ref, rotation: want })
+      const got: number = anchor(ref).rotation
+      expect({ ref, rotation: got }).toEqual({ ref, rotation: want })
     }
   })
   test("every pin lies 16 off its shaft in G324's direction, the three pins across it at 0 and 5 either side", () => {
