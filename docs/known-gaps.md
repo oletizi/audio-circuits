@@ -4921,3 +4921,16 @@ about their own shaft, so RV5's and RV6's legs lie 16 to the right of their
 shafts and RV9's and RV10's 16 to the left; RV7 and RV8 keep layout B's poses.
 This departs from `docs/h7-platform/mechanical-and-controls.md` §4.1's pin-row
 directions, by the owner's directive.
+
+### G325 - OWNER DECISION, 2026-12-03: the Seed's USB plug is not a layout constraint on the h7 Seed prototype
+
+**Their words, verbatim:**
+
+> *"you should stop worrying about the usb plug."*
+
+Said while the question *"How wide is your plug's head across its wide face, and
+does the cable leave from the wide face or the narrow edge?"* was open, with
+`docs/h7-seed-prototype/usb-plug-at-seed/usb-plug-at-seed.png`. What it binds:
+no placement intent, rule, policy or check refuses or reports a layout for the
+Seed's USB-C plug volume; the plug's fit is the owner's at the bench. That
+question is withdrawn, not answered.
