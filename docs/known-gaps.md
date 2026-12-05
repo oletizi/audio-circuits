@@ -5081,3 +5081,20 @@ immediately, but fit-ready" and "The 1590BB-size box and layout B"; and with
 them G329-G331 (the small pots, their pin rows and panel 1) and G332's premise
 of a height limit set by the lid. G332's industry-practice placement still
 binds.
+
+### G334 - OWNER DECISION, 2026-12-05: the box layout work is kept for an SMD version; the lab-test board is a separate version
+
+**Their words, verbatim:**
+
+> *"keep the work we've done on the layout we have done thus far--we will return to it when we are satisfied that the circuit works as expected, at which time we will use smd components which are more likely to fit in the space needed. For the prototype that is intended solely for lab testing, let's create a separate version so we don't get them confused and we can iterate on them independently"*
+
+Said when shown the spec amendment written for G333, which would have deleted
+the box-fitted layout work (the box, the lid depth, the panel anchors, the hung
+boards, the height limits, the small-pot studies, the G332 packing and the
+criteria amendment drafts) under "supersede means delete", and asked whether it
+captured what they wanted with eight controller calls. What it binds: the
+box-fitted h7 Seed prototype and all its layout work stay as they are, paused,
+to be resumed once the circuit is proven, with surface-mount parts; G333's
+bench board is a separate version, with its own name, files and iteration,
+not an amendment of the box-fitted one. G333 binds the bench version only, so
+G329-G332 are not withdrawn: they stay with the paused box-fitted version.
