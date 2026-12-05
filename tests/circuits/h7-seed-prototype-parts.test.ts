@@ -74,10 +74,12 @@ describe("through-hole parts", () => {
 })
 
 describe("parts on the project footprint library (Task 4b)", () => {
-  test("the RV16AF-41 and the PJ-057AH are chosen, on h7_seed_prototype footprints, and no longer open", () => {
-    expect(THT_PARTS["CONTROL_POT"]?.part.footprint).toBe(["h7_seed_prototype", "Potentiometer_Alpha_RV16AF-41_Vertical"].join(":"))
-    expect(THT_PARTS["CONTROL_POT"]?.part.mpn).toBe("RV16AF-41 B10K")
-    expect(THT_PARTS["CONTROL_POT"]?.ruling).toBe("CR-SEED-POT")
+  test("the PTV09A-6 (G329-G331) and the PJ-057AH are chosen, on h7_seed_prototype footprints, and no longer open", () => {
+    expect(THT_PARTS["CONTROL_POT"]?.part.footprint).toBe(["h7_seed_prototype", "Potentiometer_Bourns_PTV09A-6_Single_Vertical"].join(":"))
+    expect(THT_PARTS["CONTROL_POT"]?.part.mpn).toBe("PTV09A-6 B10K")
+    expect(THT_PARTS["CONTROL_POT"]?.part.symbol).toBe("Device:R_Potentiometer")
+    expect(THT_PARTS["CONTROL_POT"]?.ruling).toBe("CR-SEED-POT-PTV09")
+    expect(THT_PARTS["CONTROL_POT"]?.replaces).toContain("RV16AF-41")
     expect(THT_PARTS["DC_JACK"]?.part.footprint).toBe(["h7_seed_prototype", "BarrelJack_CUI_PJ-057AH_Horizontal"].join(":"))
     expect(THT_PARTS["DC_JACK"]?.part.mpn).toBe("PJ-057AH")
     expect(THT_PARTS["DC_JACK"]?.ruling).toBe("CR-SEED-DC-JACK")

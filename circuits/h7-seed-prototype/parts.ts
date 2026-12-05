@@ -7,7 +7,7 @@
  * its `ruling` names, with the data sheet (number, revision, page, URL), the footprint as found on
  * disk and one orderable source. Footprints were checked on disk under the installed KiCad library,
  * and tests/circuits/h7-seed-prototype-parts.test.ts reads each file and asserts it is through-hole.
- * Two kept parts KiCad does not ship a footprint for (the RV16AF-41 pot and the PJ-057AH DC jack) use
+ * Two parts KiCad does not ship a footprint for (the PTV09A-6 control pot and the PJ-057AH DC jack) use
  * the project library `h7_seed_prototype` (`./footprint-library.ts`, plan Task 4b), each drawn from its
  * manufacturer's drawing; pass `PROJECT_FOOTPRINT_LIBRARIES` when reading their pads.
  *
@@ -23,7 +23,7 @@
  */
 import type { ComponentKind, PartSpec } from "../../lib/model/index.ts"
 import { HEADER_2, MODULE_SOCKET, USB_C_RECEPTACLE } from "../h7-platform/parts.ts"
-import { NMJ6HCD2, RV16AF_41, TC_6610, WP7113ID } from "../h7-platform/pedal-parts.ts"
+import { NMJ6HCD2, TC_6610, WP7113ID } from "../h7-platform/pedal-parts.ts"
 
 export { CODEC_PATH_BLOCK_FOOTPRINTS, CODEC_PATH_FOOTPRINTS, CODEC_PATH_PACKAGES } from "./codec-footprints.ts"
 
@@ -155,10 +155,14 @@ export const AUDIO_JACK_KEPT: PartSpec = { ...NMJ6HCD2, footprint: "Connector_Au
 /** TC-6610-17-100G: HCTL drawing rev A, PCB layout 6.5 x 4.5 mm, 4 x 1.0 mm holes; through-hole. */
 export const BUTTON_KEPT: PartSpec = { ...TC_6610, footprint: "Button_Switch_THT:SW_PUSH_6mm" }
 /**
- * RV16AF-41 B10K, the control-position pot, kept. Project footprint from Taiwan Alpha's 16mm Metal Shaft
- * Series catalog p. 3, RV16AF-41 PCB MOUNTING HOLE DETAIL (3 x 1.2 at 5 pitch, 16 from the axis). CR-SEED-POT.
+ * Bourns PTV09A-6 B10K, the control-position pot, by the owner's decisions docs/known-gaps.md G329-G331 (the full
+ * design's RV16AF-41 is too big for this prototype). Project footprint from Bourns PTV09 Series REV. 01/25 p. 1,
+ * RECOMMENDED PCB LAYOUT (HORIZONTAL/REAR MOUNT): 3 x 1.0 pins at 2.5 pitch, 7.0 from the shaft, and two plated lug
+ * slots. "PTV09A-6 B10K" names the series, mount and track (10 kOhm linear) as the full design named the RV16AF-41;
+ * the full Bourns order code (shaft length, detent) is not chosen, and a schematic or a hand-built board does not need
+ * it (docs/known-gaps.md G245). CR-SEED-POT-PTV09.
  */
-export const CONTROL_POT: PartSpec = { ...RV16AF_41, footprint: "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical" }
+export const CONTROL_POT: PartSpec = { mpn: "PTV09A-6 B10K", footprint: "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical", symbol: "Device:R_Potentiometer" }
 /**
  * PJ-057AH, the DC jack, kept. Project footprint from Same Sky's PJ-057AH data sheet (09/12/2024, rev 1.06)
  * p. 2, Recommended PCB Layout: pads 1 centre pin, 2 sleeve, 3 switch, as its SCHEMATIC numbers them. CR-SEED-DC-JACK.
@@ -280,7 +284,7 @@ export const THT_PARTS: Readonly<Record<string, ThtPart>> = {
   LED_KEPT: { part: LED_KEPT, kind: "diode", replaces: "WP7113ID, kept", ruling: "CR-SEED-KEPT" },
   AUDIO_JACK_KEPT: { part: AUDIO_JACK_KEPT, kind: "switch", replaces: "NMJ6HCD2, kept", ruling: "CR-SEED-KEPT" },
   BUTTON_KEPT: { part: BUTTON_KEPT, kind: "switch", replaces: "TC-6610-17-100G, kept", ruling: "CR-SEED-KEPT" },
-  CONTROL_POT: { part: CONTROL_POT, kind: "potentiometer", replaces: "RV16AF-41 B10K (RV_POSn), kept", ruling: "CR-SEED-POT" },
+  CONTROL_POT: { part: CONTROL_POT, kind: "potentiometer", replaces: "RV16AF-41 B10K (RV_POSn), replaced by the owner's G329-G331", ruling: "CR-SEED-POT-PTV09" },
   DC_JACK: { part: DC_JACK, kind: "connector", replaces: "PJ-057AH (J_DC), kept", ruling: "CR-SEED-DC-JACK" },
   C0G_100P: { part: C0G_100P, kind: "capacitor", replaces: "C_RF 100 pF C0G (analog.md section 6.3)", ruling: "CR-SEED-AUDIO-IN-PARTS" },
   C0G_110P: { part: C0G_110P, kind: "capacitor", replaces: "C1 110 pF C0G +/-2 % (analog.md section 6.4)", ruling: "CR-SEED-AUDIO-IN-PARTS" },

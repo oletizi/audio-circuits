@@ -13,11 +13,17 @@
  * part's mating feature where layout B puts it (the survey's reading, docs/superpowers/plans/
  * 2026-12-02-h7-seed-prototype-layout-inputs/geometry-survey.md §3, re-derived here).
  *
- * ONE DEPARTURE FROM MC, BY THE OWNER'S DIRECTIVE (docs/known-gaps.md G324): RV5, RV6, RV9 and RV10 are turned a
- * quarter turn counter-clockwise about their shafts. Their shafts are still MC's; their pin rows no longer point where
- * MC §4.1 says (16 forward for the rear row, 16 rearward for the front row) but 16 right (RV5, RV6) and 16 left (RV9,
- * RV10). Layout B put each column's front and rear pin rows on the same three x columns, where the two pots' terminals
- * collided (docs/h7-seed-prototype/decisions.md, the Task 6d findings); the turn takes them apart.
+ * THE CONTROL POSITIONS DEPART FROM MC BY THE OWNER'S DECISIONS (docs/known-gaps.md G329, G330, G331; the small-pots
+ * layout of docs/h7-seed-prototype/small-pots/small-pots.png panel 1; CR-SEED-CONTROL-POSES in
+ * docs/h7-seed-prototype/decisions.md):
+ * - the pots are Bourns PTV09A-6 (G329), not MC's RV16AF-41: the pin row 7.0 from the shaft, not 16;
+ * - each row's pin row faces the other row (G330): the rear row's (RV5-RV7) 7.0 forward of the shaft, the front row's
+ *   (RV8-RV10) 7.0 rearward. G331 calls these "KiCad 0" and "KiCad 180" in the drawing's own frame (angle 0 = pins
+ *   toward +y); in the footprint's frame, whose pins lie 7.0 in -x of the shaft, they are rotations 90 and 270;
+ * - the front row of control positions (RV8-RV10, SW4-SW6, their panel holes and knobs) moves 3.441 toward the rear
+ *   wall from MC:270's y 49, to y 45.559 (G331);
+ * - every button (SW1-SW6) turns a quarter turn about its own stem axis (G331), KiCad +90, as the drawing turned them.
+ * G324's quarter turns of RV5, RV6, RV9 and RV10 are superseded with the RV16AF-41 they were made for.
  *
  * Task 4 appends the three rear-wall anchors (USB4085, two SJ1-3523N) to `ANCHORS` from `./rear-wall.ts`; the Task 3
  * test checks `LAYOUT_B_ANCHORS` against MC's table and every plan-check rule over `ANCHORS`.
@@ -39,7 +45,7 @@ export interface Anchor extends Pose {
 /** The footswitch actuator axes: panel features, not board parts. Each hung board is centred near its axis. */
 export const FOOTSWITCH_AXES: readonly string[] = ["FSW1_AXIS", "FSW2_AXIS"]
 
-const POT_FP = "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical (footprints.pretty): pads 1-2-3 at (0,0), (5,0), (10,0) (lines 109-125); F.Fab circle, the shaft axis, at (5,-16) (line 99)"
+const POT_FP = "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical (footprints.pretty): pads 1-2-3 at (0,0), (0,-2.5), (0,-5), the lug slots MP at (7,-6.9) and (7,1.9); F.Fab circles, the M9 bushing and the axis boss, centred on the shaft axis (7,-2.5)"
 const BTN_FP = "Button_Switch_THT:SW_PUSH_6mm: pads at (0,0), (6.5,0), (0,4.5), (6.5,4.5); F.Fab circle, the stem axis, at (3.25,2.25) (line 269)"
 const LED_FP = "LED_THT:LED_D5.0mm: pad 1 at (0,0), pad 2 at (2.54,0); F.Fab circle, the body axis, at (1.27,0) (line 109)"
 const JACK_FP = "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal: F.Fab body -3.91..16.70 x -0.985..17.215, its front face at x 16.70 (line 339); the bushing 16.70..19.70 x 2.415..13.815, 11.4 across (lines 349-369), so the axis is y 8.115; pad T at (0,0) (line 421)"
@@ -49,30 +55,37 @@ const RELAY_FP = "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y: pads 1-4 at x 0, 5-8 at x
 /** Poses are rounded to 0.1 um so each is an exact decimal: an anchor check compares poses exactly. */
 const mm = (v: number): number => Math.round(v * 1e4) / 1e4
 
+/** MC:269's rear row of control positions, y 22. */
+const REAR_ROW_Y = 22
+/** G331: the front row moves 3.441 toward the rear wall from MC:270's y 49. */
+const FRONT_ROW_MOVE = 3.441
+const FRONT_ROW_Y = mm(49 - FRONT_ROW_MOVE)
+const FRONT = `MC:270 moved by G331 (y 49 - ${FRONT_ROW_MOVE} = ${FRONT_ROW_Y})`
+/**
+ * A rear-row pot (G330/G331: pins 7.0 forward of the shaft). At rotation 90 a local (u, v) turns to (v, -u)
+ * (`./pose.ts`), so the shaft (7, -2.5) lands at origin + (-2.5, -7) and pad (0, -2.5k) at origin + (-2.5k, 0): the pin
+ * row 7.0 in +y of the shaft, pin 1 2.5 in +x of it. origin = shaft + (2.5, 7).
+ */
 const rearPot = (ref: string, pos: string, x: number): Anchor => ({
-  ref, x: mm(x - 5), y: 38, rotation: 0, side: "top",
-  source: `MC:269 (${pos} shaft at (${x}, 22); rear-row pot pin rows 16 forward); ${POT_FP}. Rotation 0 puts the pins 16 forward of the shaft (y 38, SVG lead field y 36.8..39.2); origin = shaft - (5, -16)`,
-})
-const frontPot = (ref: string, pos: string, x: number): Anchor => ({
-  ref, x: mm(x + 5), y: 33, rotation: 180, side: "top",
-  source: `MC:270 (${pos} shaft at (${x}, 49); front-row pot pin rows 16 rearward); ${POT_FP}. Rotation 180 turns (5,-16) to (-5,16), putting the pins 16 behind the shaft (y 33, SVG lead field y 31.8..34.2); origin = shaft + (5, -16)`,
+  ref, x: mm(x + 2.5), y: mm(REAR_ROW_Y + 7), rotation: 90, side: "top",
+  source: `MC:269 (${pos} shaft at (${x}, ${REAR_ROW_Y})); G330/G331 (rear row, pin row toward the front row: the drawing's "KiCad 0"); ${POT_FP}. Rotation 90 puts the pins 7.0 forward of the shaft at y ${mm(REAR_ROW_Y + 7)}, pin 1 at x ${mm(x + 2.5)}; origin = shaft + (2.5, 7)`,
 })
 /**
- * A pot the owner turned (docs/known-gaps.md G324): its shaft stays on layout B's figure (MC:269/270), and it is turned
- * 90 degrees counter-clockwise seen from above (KiCad +90, `./pose.ts`) about that shaft, departing from MC §4.1's pin-row
- * direction by the owner's directive. The rear row goes from rotation 0 to 90, the front row from 180 to 270.
+ * A front-row pot (G330/G331: pins 7.0 rearward of the shaft). At rotation 270 a local (u, v) turns to (-v, u), so the
+ * shaft (7, -2.5) lands at origin + (2.5, 7): the pin row 7.0 in -y of the shaft, pin 1 2.5 in -x of it.
+ * origin = shaft - (2.5, 7).
  */
-const turnedRearPot = (ref: string, pos: string, x: number): Anchor => ({
-  ref, x: mm(x + 16), y: 27, rotation: 90, side: "top",
-  source: `MC:269 (${pos} shaft at (${x}, 22)); G324 (the owner's quarter turn counter-clockwise about the shaft, KiCad +90: MC's rotation 0, pin rows 16 forward, becomes 90, pin row 16 to the right); ${POT_FP}. Rotation 90 turns (5,-16) to (-16,-5) and pad (u,0) to (0,-u): pads 1-2-3 at x ${mm(x + 16)}, y 27, 22, 17, pad 2 16 right of the shaft; origin = shaft - (-16, -5)`,
+const frontPot = (ref: string, pos: string, x: number): Anchor => ({
+  ref, x: mm(x - 2.5), y: mm(FRONT_ROW_Y - 7), rotation: 270, side: "top",
+  source: `${FRONT} (${pos} shaft at (${x}, ${FRONT_ROW_Y})); G330/G331 (front row, pin row toward the rear row: the drawing's "KiCad 180"); ${POT_FP}. Rotation 270 puts the pins 7.0 behind the shaft at y ${mm(FRONT_ROW_Y - 7)}, pin 1 at x ${mm(x - 2.5)}; origin = shaft - (2.5, 7)`,
 })
-const turnedFrontPot = (ref: string, pos: string, x: number): Anchor => ({
-  ref, x: mm(x - 16), y: 44, rotation: 270, side: "top",
-  source: `MC:270 (${pos} shaft at (${x}, 49)); G324 (the owner's quarter turn counter-clockwise about the shaft, KiCad +90: MC's rotation 180, pin rows 16 rearward, becomes 270, pin row 16 to the left); ${POT_FP}. Rotation 270 turns (5,-16) to (16,5) and pad (u,0) to (0,u): pads 1-2-3 at x ${mm(x - 16)}, y 44, 49, 54, pad 2 16 left of the shaft; origin = shaft - (16, 5)`,
-})
-const button = (ref: string, pos: string, x: number, y: number, line: number): Anchor => ({
-  ref, x: mm(x - 3.25), y: mm(y - 2.25), rotation: 0, side: "top",
-  source: `MC:${line} (${pos} axis at (${x}, ${y}); the button fit on the same axis, MC §4.2); ${BTN_FP}. Rotation 0 lays the 6.5 pad span along x (SVG lead field 8.3 x 6.5); origin = axis - (3.25, 2.25)`,
+/**
+ * A button turned a quarter turn about its stem (G331, KiCad +90). At rotation 90 the stem (3.25, 2.25) lands at
+ * origin + (2.25, -3.25), so origin = axis + (-2.25, 3.25) and the 6.5 pad span runs along y.
+ */
+const button = (ref: string, pos: string, x: number, y: number, where: string): Anchor => ({
+  ref, x: mm(x - 2.25), y: mm(y + 3.25), rotation: 90, side: "top",
+  source: `${where} (${pos} axis at (${x}, ${y}); the button fit on the same axis, MC §4.2); G331 (turned a quarter turn about its stem, KiCad +90); ${BTN_FP}. Rotation 90 lays the 6.5 pad span along y; origin = axis + (-2.25, 3.25)`,
 })
 const led = (ref: string, name: string, x: number): Anchor => ({
   ref, x: mm(x - 1.27), y: 77, rotation: 0, side: "top",
@@ -112,12 +125,12 @@ export const LAYOUT_B_ANCHORS: readonly Anchor[] = [
   // the relays (MC:275)
   relay("K2", "K_BYP_OUT", 12.25, 22.75),
   relay("K1", "K_BYP_IN", 89.91, 100.41),
-  // the control positions (MC:269-270): each position carries a pot and a button on one axis (MC §4.2). RV5, RV6, RV9
-  // and RV10 are turned a quarter turn by the owner (G324); RV7 and RV8 keep MC's pin-row directions.
-  turnedRearPot("RV5", "POS1", 28.5), turnedRearPot("RV6", "POS2", 56.33), rearPot("RV7", "POS3", 84.16),
-  frontPot("RV8", "POS4", 28.5), turnedFrontPot("RV9", "POS5", 56.33), turnedFrontPot("RV10", "POS6", 84.16),
-  button("SW1", "POS1", 28.5, 22, 269), button("SW2", "POS2", 56.33, 22, 269), button("SW3", "POS3", 84.16, 22, 269),
-  button("SW4", "POS4", 28.5, 49, 270), button("SW5", "POS5", 56.33, 49, 270), button("SW6", "POS6", 84.16, 49, 270),
+  // the control positions (MC:269-270, the front row moved by G331): each position carries a pot and a button on one
+  // axis (MC §4.2). The pots' pin rows face each other (G330/G331); the buttons are turned a quarter turn (G331).
+  rearPot("RV5", "POS1", 28.5), rearPot("RV6", "POS2", 56.33), rearPot("RV7", "POS3", 84.16),
+  frontPot("RV8", "POS4", 28.5), frontPot("RV9", "POS5", 56.33), frontPot("RV10", "POS6", 84.16),
+  button("SW1", "POS1", 28.5, REAR_ROW_Y, "MC:269"), button("SW2", "POS2", 56.33, REAR_ROW_Y, "MC:269"), button("SW3", "POS3", 84.16, REAR_ROW_Y, "MC:269"),
+  button("SW4", "POS4", 28.5, FRONT_ROW_Y, FRONT), button("SW5", "POS5", 56.33, FRONT_ROW_Y, FRONT), button("SW6", "POS6", 84.16, FRONT_ROW_Y, FRONT),
   // the LEDs (MC:272)
   led("D8", "LED1", 42.0), led("D9", "LED2", 70.66),
   // the footswitch actuator axes (MC:271): panel features; the Ø7.0 board holes and the hung boards sit on them

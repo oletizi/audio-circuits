@@ -6,8 +6,10 @@
  *
  * Per control position n (CR-PEDAL-CONTROL-NODE, `controlPositionNets`, `CONTROL_POSITION`; the ids are
  * `VARIANT_POSITIONS`'):
- * - the pot fit, rv_pos<n>, RV16AF-41 B10K on its project footprint (CR-SEED-POT), ccw GND, cw VREF_A, wiper
- *   POS<n>_NODE (analog.md:364);
+ * - the pot fit, rv_pos<n>, PTV09A-6 B10K on its project footprint (CR-SEED-POT-PTV09, the owner's G329-G331), ccw
+ *   GND, cw VREF_A, wiper POS<n>_NODE (analog.md:364). Pin 1 is ccw by KiCad's PTV09A-1 numbering, which the footprint
+ *   follows because the datasheet does not say (a controller ruling in CR-SEED-POT-PTV09: if wrong, the knob turns
+ *   the wrong way and the two end wires are swapped at the bench);
  * - the button fit, sw_btn<n>, TC-6610-17-100G (CR-SEED-KEPT), POS<n>_NODE to POS<n>_BTN, and its pull-up
  *   r_pu<n> 10.0 kOhm from **3V3_PU** to the node. The full design pulls up to 3V3_D (power.md:417); here 3V3_D
  *   is Seed pin 38, which has no published rating (contract S-2), so the pull-up is on Task 5's 3V3_PU branch

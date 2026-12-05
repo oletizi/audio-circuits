@@ -1,8 +1,11 @@
 /**
- * Writes ./Potentiometer_Bourns_PTV09A-6_Single_Vertical.kicad_mod from ./ptv09.ts (the datasheet's RECOMMENDED PCB
- * LAYOUT, DS p. 1), in the KiCad library's frame for Potentiometer_Bourns_PTV09A-1_Single_Vertical so the two compare
- * pad by pad: pad 1 at the origin, pins 2 and 3 at -2.5 and -5 in y, the shaft axis 7.0 in +x from the pin row. It is
- * a drawing for review, in this directory only; it is not in footprints.pretty and no part names it.
+ * Writes the h7 Seed prototype's project footprint Potentiometer_Bourns_PTV09A-6_Single_Vertical.kicad_mod
+ * (circuits/h7-seed-prototype/footprints.pretty/, CR-SEED-POT-PTV09 in docs/h7-seed-prototype/decisions.md) from
+ * ./ptv09.ts (the datasheet's RECOMMENDED PCB LAYOUT, DS p. 1), in the KiCad library's frame for
+ * Potentiometer_Bourns_PTV09A-1_Single_Vertical so the two compare pad by pad: pad 1 at the origin, pins 2 and 3 at
+ * -2.5 and -5 in y, the shaft axis 7.0 in +x from the pin row. The small-pots round drew it here for review; the owner
+ * adopted that round's layout (docs/known-gaps.md G331), and the file moved into the project library, where it is
+ * written now.
  * Run: bun docs/h7-seed-prototype/small-pots/footprint.ts
  */
 import fs from "node:fs"
@@ -12,7 +15,7 @@ import { readFootprintGeometry } from "../../../circuits/h7-seed-prototype/layou
 import { BODY, LAYOUT, LUG_PAD, LUG_T, PIN_PAD, PIN_PITCH, PIN_R, RING } from "./ptv09.ts"
 
 export const NAME = "Potentiometer_Bourns_PTV09A-6_Single_Vertical"
-export const FILE = path.join(import.meta.dir, `${NAME}.kicad_mod`)
+export const FILE = path.join(import.meta.dir, "..", "..", "..", "circuits", "h7-seed-prototype", "footprints.pretty", `${NAME}.kicad_mod`)
 const SHAFT = { x: PIN_R, y: -PIN_PITCH }
 const n = (v: number): string => String(Math.round(v * 10000) / 10000)
 export interface MyPad { readonly n: string; readonly x: number; readonly y: number; readonly shape: string; readonly sx: number; readonly sy: number; readonly dx: number; readonly dy: number }
@@ -39,7 +42,7 @@ const crt = {
   xMin: Math.min(BODY_RECT.xMin, -PIN_PAD / 2) - CRT, xMax: BODY_RECT.xMax + CRT,
   yMin: Math.min(BODY_RECT.yMin, SHAFT.y - LUG_T - LUG_PAD.across / 2) - CRT, yMax: Math.max(BODY_RECT.yMax, SHAFT.y + LUG_T + LUG_PAD.across / 2) - 0 + CRT,
 }
-const DESCR = `Potentiometer, Bourns PTV09A-6 (horizontal/rear mount, metal threaded M9 x 0.75 bushing), shaft perpendicular to the board. Holes from the datasheet's RECOMMENDED PCB LAYOUT (HORIZONTAL/REAR MOUNT), PTV09 Series REV. 01/25 p. 1: pins 3 x ${LAYOUT.pinHole.value} +0.2/-0 at ${PIN_PITCH} pitch, ${PIN_R} from the lug line; lug slots ${LAYOUT.slotAlong.value} x ${LAYOUT.slotAcross.value} +0.2/-0, ${LAYOUT.slotOuterSpan.value} over their outer edges (centres +-${LUG_T}), the shaft on the lug line. Pad copper: the ${RING} component-hole ring of docs/standards/pcbway-fab-rules.md (not printed on the datasheet). The slots are plated, ${(LAYOUT.slotAlong.value / LAYOUT.slotAcross.value).toFixed(2)}:1, under PCBWay's 2:1 normal-process ratio (medium difficulty). Body 10.0 x 12.0 (5.5 / 6.5 about the axis, p. 3). A boss Ø${BODY.bossDia.value} on the axis, ${BODY.boss.value} +-0.3 behind the rear plane, is drawn on p. 3 and has no hole in the layout: drawn here on F.Fab only, OPEN. Pin numbering as KiCad's PTV09A-1. https://www.mouser.com/datasheet/3/40/1/ptv09.pdf`
+const DESCR = `Potentiometer, Bourns PTV09A-6 (horizontal/rear mount, metal threaded M9 x 0.75 bushing), shaft perpendicular to the board. Holes from the datasheet's RECOMMENDED PCB LAYOUT (HORIZONTAL/REAR MOUNT), PTV09 Series REV. 01/25 p. 1: pins 3 x ${LAYOUT.pinHole.value} +0.2/-0 at ${PIN_PITCH} pitch, ${PIN_R} from the lug line; lug slots ${LAYOUT.slotAlong.value} x ${LAYOUT.slotAcross.value} +0.2/-0, ${LAYOUT.slotOuterSpan.value} over their outer edges (centres +-${n(LUG_T)}), the shaft on the lug line. Pad copper: the ${RING} component-hole ring of docs/standards/pcbway-fab-rules.md (not printed on the datasheet). The slots are plated, ${(LAYOUT.slotAlong.value / LAYOUT.slotAcross.value).toFixed(2)}:1, under PCBWay's 2:1 normal-process ratio (medium difficulty). Body 10.0 x 12.0 (5.5 / 6.5 about the axis, p. 3). A boss Ø${BODY.bossDia.value} on the axis, ${BODY.boss.value} +-0.3 behind the rear plane, is drawn on p. 3 and has no hole in the layout: drawn here on F.Fab only, OPEN. Pin numbering as KiCad's PTV09A-1. https://www.mouser.com/datasheet/3/40/1/ptv09.pdf`
 export function write(): void {
   const body = [
     `(footprint "${NAME}"`, "\t(version 20260206)", '\t(generator "h7_seed_prototype_small_pots")', '\t(layer "F.Cu")',

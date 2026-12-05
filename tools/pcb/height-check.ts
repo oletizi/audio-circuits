@@ -5,23 +5,24 @@
  *
  * EVERY ROOM IS NET OF THE BOX'S 1 mm TOLERANCE (controller ruling R39): a part fits only if it is within the room less
  * the tolerance, and each finding prints the clearance both nominal and net. The exceptions are controller ruling R43's,
- * each on a cited source: a footprint the layout data lists as `throughPanel` is `through-panel`, and a part listed by
- * reference in `referenceFit` is judged nominally (`reference-fit`) over the lip band only - net anywhere else.
+ * each on a cited source: a footprint the layout data lists as `throughPanel` is `through-panel` (or `open`, where the
+ * entry says its fit is not settled), and a part listed by reference in `referenceFit` is judged nominally
+ * (`reference-fit`) over the lip band only - net anywhere else.
  *
  * WHAT IS JUDGED, part by part, and each judgement is a finding (never a silent pass):
  * - each face's room: a main-board top-face body against the panel's inner face; a hung board's top-face body against
  *   the main board's underside; an underside body against the face below it - the back plate's lip within the lip
  *   band of a wall (which also covers a body reaching past the wall, over the rim), its centre face elsewhere;
- * - the room under a suspended pot body, for parts under its plan and for lead tails emerging inside it;
+ * - what lies under a pot body's plan, parts and lead tails both (a body on the board leaves no room: a collision);
  * - leads over another part's body on the other face of the same board, in z where the body's blocks are on record
- *   (G322 with its condition, review M4), with the owner's decisions applied by name (G319, G322 - R38);
+ *   (G322 with its condition, review M4), with the owner's decisions applied by name (G322 - R38);
  * - the seated Seed: an underside part over its plan against its bottom-side parts, and its tallest part against the
  *   face below it, said plainly either way;
  * - a main-board underside part over a hung board, against that board and its parts (R42).
  *
  * THE HUNG BOARDS (R42): a part on a hung board's outline (panel frame) is judged in that board's frame - its plan moved
- * into the box's by the layout data's translation, its faces at the board's own z. A part on no described board (a
- * parked part) is `unchecked`; a part whose height is open or absent is `open` ("height not on record", R38). Either
+ * into the box's by the layout data's translation, its faces at the board's own z; where that z is open, the part is
+ * `open` with the reason. A part on no described board (a parked part) is `unchecked`; a part whose height is open or absent is `open` ("height not on record", R38). Either
  * keeps the verdict from passing. Two parts in DIFFERENT options of one alternative are never fitted together and are
  * not judged against each other; two parts of one option are (review M1). Board hardware is `hardware`.
  *
@@ -57,6 +58,7 @@ function faceRoom(c: Checked, rules: HeightRules, box: BoxRules): HeightFinding 
     const region = onHung ? `top face of ${board}, to the main board's underside` : "top face, to the panel's inner face"
     const through = onHung ? undefined : rules.throughPanel.find((t) => t.footprint === body.fpid)
     const what = `${fmt(height.above)} above its face (${board}'s top face at z ${fmt(frame.zTop)}), to z ${fmt(span.zMax)} (${height.source})`
+    if (through?.open !== undefined) return { ref: body.ref, region, status: "open", detail: `${what}; it passes the panel by design (${through.source}), but its fit is not settled: ${through.open}` }
     if (through !== undefined) return { ref: body.ref, region, status: "through-panel", detail: `${what}; it passes or seats on the panel by design (${through.source})` }
     const gap = ceiling.z - span.zMax
     return {
@@ -105,6 +107,10 @@ export function heightsFit(boardPath: string, rules: HeightRules, box: BoxRules,
     const frame = frameOf(body, rules, box, options.mainBoard)
     if (frame === undefined) {
       out.push({ ref: body.ref, region: "off every described board", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), on neither the main board nor a hung board the layout data describes: no z frame to judge it in` })
+      continue
+    }
+    if ("open" in frame) {
+      out.push({ ref: body.ref, region: `on the ${frame.board.toUpperCase()} hung board`, status: "open", detail: `its board's z is not on record: ${frame.open}` })
       continue
     }
     if (body.courtyard.length === 0) {

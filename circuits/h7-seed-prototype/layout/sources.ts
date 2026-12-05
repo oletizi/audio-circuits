@@ -7,7 +7,9 @@
  * - "fetched": downloaded from `url` on 2026-12-02 and read there;
  * - "pedals-copy": the vendor's own drawing as the pedals envelope study saved it (`docs/h7-platform/
  *   mechanical-and-controls.md` cites these by name); read from that copy, because the vendor's site did not serve
- *   the file to this task. `url` is the pinned pedals path.
+ *   the file to this task. `url` is the pinned pedals path;
+ * - "owner-copy": the copy the owner supplied (the PTV09 datasheet, docs/known-gaps.md G329), read from that copy;
+ *   `url` is where the maker publishes the same document, and the title carries the copy's sha256.
  *
  * Documents that could NOT be fetched are not here; the items that needed them are open (`OPEN_HEIGHTS` in
  * `./heights.ts`, and the report for plan 2 Task 4).
@@ -18,7 +20,7 @@ export interface FetchedDocument {
   readonly number: string
   readonly revision: string
   readonly url: string
-  readonly copy: "fetched" | "pedals-copy"
+  readonly copy: "fetched" | "pedals-copy" | "owner-copy"
 }
 
 const PEDALS = "https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/h7-platform/interface-analysis/sources"
@@ -49,6 +51,7 @@ export const FETCHED_DOCUMENTS: Readonly<Record<string, FetchedDocument>> = {
   "microchip-lp0701": { title: "Microchip LP0701 P-channel MOSFET", number: "DS20005447A", revision: "A, October 2018", url: "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf", copy: "fetched" },
   "piher-pt6": { title: "Piher PT6 6 mm carbon trimmer potentiometer", number: "PT6", revision: "as served by pk-components.de (no revision printed)", url: "https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf", copy: "fetched" },
   "alpha-rv16": { title: "Taiwan Alpha 16mm rotary type, metal shaft series (Rapid Electronics copy for 571098)", number: "571098_v1", revision: "v1", url: "https://static.rapidonline.com/pdf/571098_v1.pdf", copy: "fetched" },
+  "bourns-ptv09": { title: "Bourns PTV09 Series 9 mm rotary potentiometer (the owner's copy, sha256 411cdb6a...28558)", number: "PTV09", revision: "REV. 01/25", url: "https://www.mouser.com/datasheet/3/40/1/ptv09.pdf", copy: "owner-copy" },
   "samesky-pj057ah": { title: "Same Sky PJ-057AH DC power jack", number: "PJ-057AH", revision: "date 09/12/2024 (rev 1.04 updated drawing listed)", url: "https://www.cuidevices.com/product/resource/pj-057ah.pdf", copy: "fetched" },
   "nichicon-upj": { title: "Nichicon UPJ series", number: "CAT.8100M", revision: "CAT.8100M", url: "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf", copy: "fetched" },
   "nichicon-ues": { title: "Nichicon UES series", number: "CAT.8100N", revision: "CAT.8100N", url: "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf", copy: "fetched" },

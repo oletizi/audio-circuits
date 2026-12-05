@@ -21,8 +21,6 @@ import { spawnSync } from "node:child_process"
 import path from "node:path"
 import { defaultKicadPython } from "../../../lib/kicad/install.ts"
 import { LAYOUT_B_ANCHORS, type Anchor } from "../../../circuits/h7-seed-prototype/layout/anchors.ts"
-import { HEIGHT_CHECK_DATA } from "../../../circuits/h7-seed-prototype/layout/height-check-data.ts"
-import { LEAD_TRIM } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
 import { MAIN_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
 import { placeLocal, type Point, type Rect } from "../../../circuits/h7-seed-prototype/layout/pose.ts"
 import { BOARD_FILE } from "../pot-terminals/board-data.ts"
@@ -84,12 +82,18 @@ for (const a of [...FRONT, ...REAR]) {
 }
 for (const a of FRONT) if (Math.abs(axisOf(a).y - 49) > 1e-9) fail(`${a.ref}'s axis is at y ${axisOf(a).y}, not MC:270's 49`)
 
-const POT_BODY = need(HEIGHT_CHECK_DATA.potBodies[0], "HEIGHT_CHECK_DATA.potBodies[0]")
+/**
+ * The RV16AF-41's can as this round read it from HEIGHT_CHECK_DATA.potBodies and LEAD_TRIM.underPotBody at a67692b8:
+ * Ø17 centred on the footprint's (5, -16), starting 1.6 above the top face, the leads under it trimmed to 0.6. The
+ * PTV09A-6 superseded that part (docs/known-gaps.md G329-G331, CR-SEED-POT-PTV09) and the live data no longer carries
+ * it, so this record states the figures it was drawn with. The committed drawing is the record of this round.
+ */
+const POT_BODY = { centre: { x: 5, y: -16 }, diameter: 17 } as const
 export const POT_BODY_R = POT_BODY.diameter / 2
 /** The can's centre: the footprint's F.Fab circle, the same point as the shaft. */
 export const potBodyCentre = (a: Anchor): Point => placeLocal(a, POT_BODY.centre)
 /** The room between the top face and the can, net of the box tolerance (R39): what a lead under it is trimmed to. */
-export const UNDER_POT_ROOM = LEAD_TRIM.underPotBody.value
+export const UNDER_POT_ROOM = 0.6
 
 // ---------------------------------------------------------------- the knob and nut figures (MC)
 /** MC:279, "8 between 19 mm knobs (the common MXR and Davies 1510 size)". */

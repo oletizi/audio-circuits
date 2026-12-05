@@ -20,7 +20,7 @@ import {
 const dir = defaultFootprintDir(defaultKicadCli())
 const AXIAL = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 const TSSOP = "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm"
-const POT = "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical"
+const POT = "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical"
 const DC_JACK = "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal"
 const MOUNTING_HOLE = "MountingHole:MountingHole_2.1mm"
 // Fixture footprints that are not real parts (tests/fixtures/pad-kinds.pretty), reached as a project library.
@@ -66,11 +66,16 @@ describe("footprintPadKinds with a project library", () => {
     expect(PROJECT_FOOTPRINT_LIBRARIES).toEqual({ h7_seed_prototype: H7_SEED_PROTOTYPE_LIBRARY })
     expect(H7_SEED_PROTOTYPE_LIBRARY.endsWith(path.join("circuits", "h7-seed-prototype", "footprints.pretty"))).toBe(true)
   })
-  test("the RV16AF-41: three pins, all through-hole, and no panel holes", () => {
-    // Taiwan Alpha 16mm Metal Shaft Series p. 3, RV16AF-41 PCB MOUNTING HOLE DETAIL: 3 x 1.2 pins. Its 7.5 and 3
-    // holes are panel features (bushing, anti-rotation tab) and are not on the board: CR-SEED-POT.
-    expect(footprintPadKinds(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 3, npth: 0, smd: 0 })
+  test("the PTV09A-6: three pins and two plated lug slots, all through-hole, and no hole for the axis boss", () => {
+    // Bourns PTV09 Series REV. 01/25 p. 1, RECOMMENDED PCB LAYOUT (HORIZONTAL/REAR MOUNT): 3 x 1.0 pins and two 2.2 x
+    // 1.8 slots; no hole on the axis (CR-SEED-POT-PTV09). The slots are the "MP" pads, on no net.
+    expect(footprintPadKinds(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toEqual({ tht: 5, npth: 0, smd: 0 })
     expect(isThroughHole(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
+    expect(footprintPads(POT, dir, PROJECT_FOOTPRINT_LIBRARIES).map((p) => p.number)).toEqual(["1", "2", "3", "MP", "MP"])
+    expect([...mechanicalPads(POT, MECHANICAL_PADS)]).toEqual(["MP"])
+  })
+  test("the RV16AF-41's footprint is gone from the project library (superseded by the PTV09A-6, G329)", () => {
+    expect(fs.existsSync(path.join(H7_SEED_PROTOTYPE_LIBRARY, ["Potentiometer_Alpha_RV16AF-41", "Vertical.kicad_mod"].join("_")))).toBe(false)
   })
   test("the PJ-057AH: three slotted terminals, plated, and one unplated locating peg hole", () => {
     // Same Sky PJ-057AH (09/12/2024) p. 2, Recommended PCB Layout: 3-(3.0 x 0.8) slots, one 2.10 peg hole.
@@ -79,7 +84,7 @@ describe("footprintPadKinds with a project library", () => {
   })
   test("a project footprint resolves to its file in the project library, not the installed root", () => {
     expect(footprintFilePath(POT, dir, PROJECT_FOOTPRINT_LIBRARIES)).toBe(
-      path.join(H7_SEED_PROTOTYPE_LIBRARY, "Potentiometer_Alpha_RV16AF-41_Vertical.kicad_mod"),
+      path.join(H7_SEED_PROTOTYPE_LIBRARY, "Potentiometer_Bourns_PTV09A-6_Single_Vertical.kicad_mod"),
     )
   })
   test("without the project map, a project fpid is an unknown library", () => {
@@ -122,7 +127,7 @@ describe("footprintPads and the per-footprint mechanical-pad entry", () => {
     expect([...mechanicalPads(AXIAL, table)]).toEqual(["MP"])
     expect(mechanicalPads(TSSOP, table).size).toBe(0)
   })
-  test("the committed table is empty: no footprint the h7 Seed prototype assigns needs an entry", () => {
-    expect(MECHANICAL_PADS).toEqual({})
+  test("the committed table names one footprint: the PTV09A-6's two lug slots, \"MP\", and nothing else", () => {
+    expect(MECHANICAL_PADS).toEqual({ [POT]: ["MP"] })
   })
 })

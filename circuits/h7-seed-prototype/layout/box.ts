@@ -20,7 +20,15 @@ export interface Sourced {
 
 const s = (value: number, source: string): Sourced => ({ value, source })
 
-const PANEL_TO_TOP_FACE = 10.7
+/**
+ * THE BOARD DEPTH, CR-SEED-BOARD-DEPTH (docs/h7-seed-prototype/decisions.md), on the owner's G329-G331
+ * (docs/known-gaps.md): the PTV09A-6 pot's rear plane sits on the board and its body's front face, where the M9 bushing
+ * starts, seats on the panel's inner face; Bourns PTV09 Series REV. 01/25 p. 3, PTV09A-6 side view, prints 8.4 between
+ * the two, with no tolerance. The full pedal's EC-BOARD-HEIGHT (MC:50, 10.7 for the RV16AF-41) does not bind this
+ * prototype since G329; MC's other faces (rim, lip, back plate) are the box's and still do.
+ */
+const PANEL_TO_TOP_FACE = 8.4
+const DEPTH = "CR-SEED-BOARD-DEPTH (G329-G331; Bourns PTV09 Series REV. 01/25 DS p. 3, PTV09A-6 side view: 8.4 from the rear plane on the board to the body's front face on the panel)"
 const BOARD_THICKNESS = 1.6
 const RIM_BELOW_PANEL = 30.0
 const LIP_BELOW_PANEL = 28.0
@@ -32,6 +40,8 @@ const BOSS_PITCH_Y = 78.0
 
 /** A face below the panel's inner face, in the z frame. */
 const zOfDepth = (depthBelowPanel: number): number => PANEL_TO_TOP_FACE - depthBelowPanel
+/** Room below the underside down to a face this far below the panel, rounded to 1 um so it reads as the figure it is. */
+const room = (depthBelowPanel: number): number => Math.round((depthBelowPanel - PANEL_TO_TOP_FACE - BOARD_THICKNESS) * 1e6) / 1e6
 
 export const BOX = {
   frame: "box frame: x from the left wall's inner face, y from the rear wall's inner face toward the player, seen from above, mm (MC:21); z = 0 at the main board's top face, up positive",
@@ -43,7 +53,7 @@ export const BOX = {
   lipBelowPanel: s(LIP_BELOW_PANEL, "MC:137, back plate lip's top below the top panel's inner face (F-5; R-62 takes 28.0)"),
   backPlateBelowPanel: s(BACK_PLATE_BELOW_PANEL, "MC:138, back plate's inner face inside the lip below the top panel's inner face (F-5)"),
   lipBandWidth: s(4, "MC:139, the lip band lies within 4 of the inside wall: an assumption, not measured (R-62)"),
-  topFaceBelowPanel: s(PANEL_TO_TOP_FACE, "MC:50, the main board's top face 10.7 below the top panel's inner face (EC-BOARD-HEIGHT)"),
+  topFaceBelowPanel: s(PANEL_TO_TOP_FACE, `${DEPTH}: the main board's top face 8.4 below the top panel's inner face`),
   boardThickness: s(BOARD_THICKNESS, "MC:50, the board 1.6 thick (PCBWay order page)"),
   bossPitchX: s(BOSS_PITCH_X, "MC:142, lid-screw boss centres 103.50 apart along x (Hammond drawing, INSIDE BOX, 4X 6-32 UNC)"),
   bossPitchY: s(BOSS_PITCH_Y, "MC:142, lid-screw boss centres 78.00 apart along y"),
@@ -51,18 +61,18 @@ export const BOX = {
   tolerance: s(1, "MC:13 and MC:285, the 1 mm mechanical tolerance on every position"),
   /** Faces in the z frame (MC:50, MC:136-138). */
   z: {
-    panelInnerFace: s(PANEL_TO_TOP_FACE, "MC:50, the panel's inner face 10.7 above the top face"),
+    panelInnerFace: s(PANEL_TO_TOP_FACE, `${DEPTH}: the panel's inner face 8.4 above the top face`),
     topFace: s(0, "the z frame's origin, the main board's top face"),
     underside: s(-BOARD_THICKNESS, "MC:50, the board 1.6 thick"),
-    lipTop: s(zOfDepth(LIP_BELOW_PANEL), "MC:137, 28.0 below the panel: 10.7 - 28.0"),
-    rim: s(zOfDepth(RIM_BELOW_PANEL), "MC:136, 30.0 below the panel: 10.7 - 30.0"),
-    backPlateCentreFace: s(zOfDepth(BACK_PLATE_BELOW_PANEL), "MC:138, 31.0 below the panel: 10.7 - 31.0"),
+    lipTop: s(zOfDepth(LIP_BELOW_PANEL), `MC:137, 28.0 below the panel, less the board depth (${DEPTH})`),
+    rim: s(zOfDepth(RIM_BELOW_PANEL), `MC:136, 30.0 below the panel, less the board depth (${DEPTH})`),
+    backPlateCentreFace: s(zOfDepth(BACK_PLATE_BELOW_PANEL), `MC:138, 31.0 below the panel, less the board depth (${DEPTH})`),
   },
-  /** FIG-ROOM-UNDER-BOARD (MC:146-154): room below the underside, each face's z as well. */
+  /** FIG-ROOM-UNDER-BOARD's method (MC:146-154) at this prototype's depth: room below the underside, each face's z as well. */
   rooms: {
-    centre: { room: s(18.7, "MC:152, to the back plate's centre face, 31.0 - 10.7 - 1.6 (the module and a Seed)"), zFloor: zOfDepth(BACK_PLATE_BELOW_PANEL) },
-    lipBand: { room: s(15.7, "MC:153, to the lip's top within 4 of a wall, 28.0 - 10.7 - 1.6 (jacks, relays, hung boards)"), zFloor: zOfDepth(LIP_BELOW_PANEL) },
-    rim: { room: s(17.7, "MC:154, to the box rim below a wall opening, 30.0 - 10.7 - 1.6"), zFloor: zOfDepth(RIM_BELOW_PANEL) },
+    centre: { room: s(room(BACK_PLATE_BELOW_PANEL), `MC:152's method, to the back plate's centre face: 31.0 - 8.4 - 1.6 = 21.0 (the Seed); ${DEPTH}`), zFloor: zOfDepth(BACK_PLATE_BELOW_PANEL) },
+    lipBand: { room: s(room(LIP_BELOW_PANEL), `MC:153's method, to the lip's top within 4 of a wall: 28.0 - 8.4 - 1.6 = 18.0 (jacks, relays, hung boards); ${DEPTH}`), zFloor: zOfDepth(LIP_BELOW_PANEL) },
+    rim: { room: s(room(RIM_BELOW_PANEL), `MC:154's method, to the box rim below a wall opening: 30.0 - 8.4 - 1.6 = 20.0; ${DEPTH}`), zFloor: zOfDepth(RIM_BELOW_PANEL) },
   },
 } as const
 

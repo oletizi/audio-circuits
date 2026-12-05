@@ -1,7 +1,8 @@
 /**
- * THE HEIGHT CHECK'S JUDGEMENTS BETWEEN PARTS (plan 2 Task 9, Task 9b), for `./height-check.ts`: the room under a
- * suspended pot body, a lead over another part's body on the other face, the seated Seed, and a main-board underside
- * part over a hung board. Every room is net of the box's tolerance (R39), and both figures are printed.
+ * THE HEIGHT CHECK'S JUDGEMENTS BETWEEN PARTS (plan 2 Task 9, Task 9b), for `./height-check.ts`: what lies under a
+ * pot body's plan (a body that sits on the board leaves no room: any part or lead tail inside its plan is a collision),
+ * a lead over another part's body on the other face, the seated Seed, and a main-board underside part over a hung
+ * board. Every room is net of the box's tolerance (R39), and both figures are printed.
  *
  * NOT JUDGED (review M7): a top-face part's trimmed lead tails below the underside against anything but a body directly
  * under them - not against the Seed's bottom-side parts, an underside volume or the floor. The tails end 1.4 below the
@@ -9,9 +10,9 @@
  */
 import type { GeometryPoint } from "./board-geometry.ts"
 import type { BoardBody } from "./board-bodies.ts"
-import { bodySpan, type BodyBlock, type BoxRules, type HeightRules, type PartFrame, type PartHeight } from "./height-rules.ts"
+import { bodySpan, isOpen, type BodyBlock, type BoxRules, type HeightRules, type PartFrame, type PartHeight, type PotBody } from "./height-rules.ts"
 import type { LayoutVolume } from "./layout-data.ts"
-import { circleRing, insetFrom, placeLocalPoint, ringsOverlap, strictlyInside } from "./plan-geometry.ts"
+import { insetFrom, placeLocalPoint, ringsOverlap, strictlyInside } from "./plan-geometry.ts"
 
 export type HeightStatus = "fits" | "exceeds" | "open" | "exempt" | "hardware" | "through-panel" | "reference-fit" | "unchecked"
 
@@ -58,25 +59,41 @@ export function otherOption(related: readonly (readonly (readonly string[])[])[]
 const throughPadsInside = (lead: BoardBody, rings: readonly (readonly GeometryPoint[])[]): readonly BoardBody["pads"][number][] =>
   lead.pads.filter((p) => p.through && rings.some((r) => strictlyInside(p, r)))
 
-const potCentre = (pot: BoardBody, centre: GeometryPoint): GeometryPoint => placeLocalPoint(pot, pot.rotation, centre, pot.side === "bottom")
+/** A pot body's plan on the board: its footprint rectangle, placed with the footprint's pose. */
+function planRing(pot: BoardBody, plan: PotBody["plan"]): readonly GeometryPoint[] {
+  const corners = [{ x: plan.xMin, y: plan.yMin }, { x: plan.xMax, y: plan.yMin }, { x: plan.xMax, y: plan.yMax }, { x: plan.xMin, y: plan.yMax }]
+  const ring = corners.map((p) => placeLocalPoint(pot, pot.rotation, p, pot.side === "bottom"))
+  const [first] = ring
+  if (first === undefined) throw new Error("planRing: a rectangle placed to no points")
+  return [...ring, first]
+}
 
+/**
+ * What lies under a pot body's plan, on the pot's own board: a part on the same face whose courtyard meets the plan,
+ * and a part on the other face whose through-hole pads emerge inside it. A body that starts above the face leaves that
+ * much room, net of the tolerance; a body that sits on the board (zBottom 0) leaves none, so every such part and every
+ * such lead tail is a collision.
+ */
 export function potFindings(pot: Checked, others: readonly Checked[], rules: HeightRules, box: BoxRules, related: readonly (readonly (readonly string[])[])[]): readonly HeightFinding[] {
   const spec = rules.potBodies.find((p) => p.footprint === pot.body.fpid)
   if (spec === undefined) return []
-  const circle = [circleRing(potCentre(pot.body, spec.centre), spec.diameter / 2)]
+  const plan = [planRing(pot.body, spec.plan)]
+  const seated = spec.zBottom === 0
   const net = spec.zBottom - box.tolerance
-  const room = `room ${fmt(spec.zBottom)} nominal, ${fmt(net)} net of the ${fmt(box.tolerance)} tolerance (${spec.source})`
+  const room = seated
+    ? `the body sits on the board face, so nothing fits under it: a collision (${spec.source})`
+    : `room ${fmt(spec.zBottom)} nominal, ${fmt(net)} net of the ${fmt(box.tolerance)} tolerance (${spec.source})`
   const region = `under ${pot.body.ref}'s body`
   const out: HeightFinding[] = []
   for (const c of others) {
     if (c.body.ref === pot.body.ref || c.frame.board !== pot.frame.board || otherOption(related, c.body.ref, pot.body.ref)) continue
-    if (c.body.side === pot.body.side && ringsOverlap(c.body.courtyard, circle)) {
-      out.push({ ref: c.body.ref, region, status: c.height.above <= net ? "fits" : "exceeds", detail: `${fmt(c.height.above)} above the face, under ${pot.body.ref}'s body, which starts ${fmt(spec.zBottom)} above it; ${room}` })
+    if (c.body.side === pot.body.side && ringsOverlap(c.body.courtyard, plan)) {
+      out.push({ ref: c.body.ref, region, status: !seated && c.height.above <= net ? "fits" : "exceeds", detail: `${fmt(c.height.above)} above the face, inside ${pot.body.ref}'s body plan, which starts ${fmt(spec.zBottom)} above it; ${room}` })
     } else if (c.body.side !== pot.body.side) {
-      const pads = throughPadsInside(c.body, circle).map((p) => p.number)
+      const pads = throughPadsInside(c.body, plan).map((p) => p.number)
       if (pads.length === 0) continue
-      const tail = Math.min(c.height.below, rules.leadTrim.underPotBody.value)
-      out.push({ ref: c.body.ref, region: `lead tails ${region}`, status: tail <= net ? "fits" : "exceeds", detail: `pads ${pads.join(", ")} emerge inside ${pot.body.ref}'s body plan, trimmed to ${fmt(tail)} (${rules.leadTrim.underPotBody.source}); ${room}` })
+      const tail = c.height.below
+      out.push({ ref: c.body.ref, region: `lead tails ${region}`, status: !seated && tail <= net ? "fits" : "exceeds", detail: `pads ${pads.join(", ")} emerge inside ${pot.body.ref}'s body plan, their tails ${fmt(tail)} past the face (${c.height.source}); ${room}` })
     }
   }
   return out
@@ -98,11 +115,16 @@ const inBlock = (q: GeometryPoint, b: BodyBlock): boolean => q.x > b.xMin && q.x
 /** A lead of `lead` inside the courtyard of `body` on the other face of the same board. */
 export function leadOverBody(lead: Checked, body: Checked, rules: HeightRules, box: BoxRules): HeightFinding | undefined {
   const spec = rules.potBodies.find((p) => p.footprint === body.body.fpid)
-  const pads = throughPadsInside(lead.body, body.body.courtyard).filter((pad) => {
-    if (spec === undefined) return true
-    const centre = potCentre(body.body, spec.centre)
-    return Math.hypot(pad.x - centre.x, pad.y - centre.y) >= spec.diameter / 2
-  })
+  const inCourtyard = throughPadsInside(lead.body, body.body.courtyard)
+  if (spec !== undefined) {
+    // A pot body's plan is judged by `potFindings`; outside the plan the courtyard holds the pot's own pads and lugs,
+    // which are copper on the board, not a body in z, and the copper checks judge them.
+    const plan = [planRing(body.body, spec.plan)]
+    const outside = inCourtyard.filter((pad) => !plan.some((r) => strictlyInside(pad, r)))
+    if (outside.length === 0) return undefined
+    return { ref: lead.body.ref, region: `leads of ${lead.body.ref} over ${body.body.ref} on the other face`, status: "fits", detail: `pads ${outside.map((p) => p.number).join(", ")} lie inside ${body.body.ref}'s courtyard but outside its body plan (${spec.source}): no body of ${body.body.fpid} is over them` }
+  }
+  const pads = inCourtyard
   if (pads.length === 0) return undefined
   const region = `leads of ${lead.body.ref} over ${body.body.ref} on the other face`
   const names = pads.map((p) => p.number).join(", ")
@@ -169,9 +191,14 @@ export function overHungBoards(checked: readonly Checked[], rules: HeightRules, 
     for (const hung of rules.hungBoards) {
       const outline = hung.outline.map((p) => ({ x: p.x - hung.dx, y: p.y - hung.dy }))
       if (!ringsOverlap(c.plan, [outline])) continue
+      if (isOpen(hung.zTop)) {
+        out.push({ ref: c.body.ref, region: `underside, over the ${hung.name.toUpperCase()} hung board`, status: "open", detail: `the hung board's z is not on record: ${hung.zTop.open}` })
+        continue
+      }
+      const zTop = hung.zTop
       const tops = checked.filter((h) => h.frame.board === hung.name && h.body.side === "top" && ringsOverlap(c.plan, h.plan))
-      const highest = Math.max(hung.zTop, ...tops.map((h) => bodySpan("top", h.height, h.frame).zMax))
-      const what = tops.length === 0 ? `its top face at z ${fmt(hung.zTop)}` : `${tops.map((h) => h.body.ref).join(", ")} on it, to z ${fmt(highest)}`
+      const highest = Math.max(zTop, ...tops.map((h) => bodySpan("top", h.height, h.frame).zMax))
+      const what = tops.length === 0 ? `its top face at z ${fmt(zTop)}` : `${tops.map((h) => h.body.ref).join(", ")} on it, to z ${fmt(highest)}`
       out.push({ ref: c.body.ref, region: `underside, over the ${hung.name.toUpperCase()} hung board`, status: zMin - highest >= box.tolerance ? "fits" : "exceeds", detail: `to z ${fmt(zMin)}, over ${what} (${hung.source}): ${zMin >= highest ? clearance(zMin - highest, box) : `${fmt(highest - zMin)} into it`}` })
     }
   }

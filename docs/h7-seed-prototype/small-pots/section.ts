@@ -9,7 +9,6 @@
 import { BOX } from "../../../circuits/h7-seed-prototype/layout/box.ts"
 import { INK } from "../pot-legs-at-seed/svg.ts"
 import { SOCKET_BODY } from "../seed-vs-hung-boards/measure.ts"
-import { HEIGHT_CHECK_DATA } from "../../../circuits/h7-seed-prototype/layout/height-check-data.ts"
 import { PART_HEIGHTS } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
 import { STYLE } from "../front-row-moved/style.ts"
 import { need } from "../pot-legs-at-seed/parts-data.ts"
@@ -19,7 +18,8 @@ import { axisAt, type Config, type PotRef } from "./margins.ts"
 import { label, pg } from "./scene.ts"
 
 const SOCKET_H = need(PART_HEIGHTS["Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"], "the socket's height").above
-const CAN = need(HEIGHT_CHECK_DATA.potBodies[0], "the 16 mm can")
+/** The RV16AF-41's can as this round drew it (HEIGHT_CHECK_DATA.potBodies at a67692b8): Ø17, 1.6 above the top face. Superseded by the PTV09A-6 (G331). */
+const CAN = { diameter: 17, zBottom: 1.6 } as const
 /** Draws the section with its top-left at (x0, y0), `sc` px per mm; returns the bottom. */
 export function section(x0: number, y0: number, sc: number, ref: PotRef, c: Config, pinSign: number): number {
   const sy = axisAt(ref, c.d).y

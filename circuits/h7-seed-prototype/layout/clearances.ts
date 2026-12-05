@@ -222,7 +222,7 @@ export function seedVolumes(j1: SocketPose): readonly MechanicalVolume[] {
 const collar = (name: string, axis: Point): MechanicalVolume => ({
   name, polygon: rect(axis.x - 14.05 / 2, axis.x + 14.05 / 2, axis.y - 14.05 / 2, axis.y + 14.05 / 2),
   zMin: COLLAR_ALLOWANCE[CHOSEN_BUILD], zMax: BOX.z.panelInnerFace.value, permits: [],
-  source: `MC:396: parts under the 14.05 collar stay at or under 4.70 (build A) and 2.61 (build B); MC:379 collar underside 7.09 below the panel in build B, so 10.7 - 7.09 - 1 = 2.61, the chosen build's (CR-SEED-FOOTSWITCH-STACKUP; build A's 4.70 is higher, so this volume covers both); ${SCREW.source} (the standoff screw heads under it, 2.40)`,
+  source: `MC:396's method at this prototype's board depth (CR-SEED-BOARD-DEPTH): parts under the 14.05 collar stay at or under ${COLLAR_ALLOWANCE.A} (build A) and ${COLLAR_ALLOWANCE.B} (build B); MC:379 collar underside 7.09 below the panel in build B, so ${BOX.topFaceBelowPanel.value} - 7.09 - 1, the chosen build's (CR-SEED-FOOTSWITCH-STACKUP; build A's is higher, so this volume covers both). The standoff screw heads under it (${SCREW.headHeight}, ${SCREW.source}) do not fit at this depth: part of the open hung-board question, CR-SEED-BOARD-DEPTH`,
 })
 
 /** The volumes that stand wherever the Seed goes: the footswitch collars. */

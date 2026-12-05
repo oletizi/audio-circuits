@@ -26,6 +26,11 @@
  * A full exchange of J1's and J2's poses is NOT a fault: it is the same pair turned half a turn about its centre, and
  * the Seed turned with it plugs in the same way with its USB end at the other side. What the check refuses is the
  * rows exchanged with each socket keeping its direction, which is the mirror image.
+ *
+ * THE OWNER MOVED THE SEED SINCE (docs/known-gaps.md G331): "the Seed module (J1, J2) moves 3.834 toward the rear wall,
+ * clear of the hung footswitch boards". `OWNER_SOCKETS` stays the read-back of 9b6bc524, which is what the committed
+ * board still holds until it is regenerated; `SEED_SOCKETS` is that pair moved by G331, and it is the pose everything
+ * else takes (`ownerSocketPose`, the board geometry's owner-placed parts, the Seed's volumes).
  */
 import { seedVolumes, type MechanicalVolume } from "./clearances.ts"
 import type { Point, Rotation } from "./pose.ts"
@@ -54,6 +59,17 @@ export const OWNER_SOCKETS: Readonly<Record<"J1" | "J2", OwnerPlacedSocket>> = {
   J1: { ref: "J1", x: 80.137, y: 71.983054, rotation: 90, side: "bottom", placedBy: "owner", source: SOURCE },
   J2: { ref: "J2", x: 31.877, y: 56.743054, rotation: 270, side: "bottom", placedBy: "owner", source: `${SOURCE}; the board writes J2's angle as -90` },
 }
+
+/** G331: the Seed (J1, J2 and the module as one) moves 3.834 toward the rear wall, y decreasing in the box frame. */
+export const SEED_MOVE_G331 = 3.834
+
+const moved = (s: OwnerPlacedSocket): OwnerPlacedSocket => ({
+  ...s, y: Math.round((s.y - SEED_MOVE_G331) * 1e6) / 1e6,
+  source: `${s.source}; moved ${SEED_MOVE_G331} toward the rear wall by docs/known-gaps.md G331 (the owner's adoption of the small-pots layout, panel 1)`,
+})
+
+/** J1 and J2 where the owner's decisions put them now: the hand placement, moved by G331. */
+export const SEED_SOCKETS: Readonly<Record<"J1" | "J2", OwnerPlacedSocket>> = { J1: moved(OWNER_SOCKETS.J1), J2: moved(OWNER_SOCKETS.J2) }
 
 /**
  * How far apart two positions in the pair check may be and still count as the same, in mm. KiCad holds positions in
@@ -152,10 +168,10 @@ export function readSocketPair(boardText: string, where: string): SocketPair {
 
 const pose = (s: OwnerPlacedSocket): SocketPose => ({ x: s.x, y: s.y, rotation: s.rotation, side: s.side })
 
-/** J1's pose as the owner placed it, after the recorded pair passes the check. The Seed's placement follows from it. */
+/** J1's pose as the owner's decisions put it (`SEED_SOCKETS`), after the pair passes the check. The Seed's placement follows from it. */
 export function ownerSocketPose(): SocketPose {
-  checkSocketPair({ J1: pose(OWNER_SOCKETS.J1), J2: pose(OWNER_SOCKETS.J2) }, "owner-placement.ts OWNER_SOCKETS")
-  return pose(OWNER_SOCKETS.J1)
+  checkSocketPair({ J1: pose(SEED_SOCKETS.J1), J2: pose(SEED_SOCKETS.J2) }, "owner-placement.ts SEED_SOCKETS")
+  return pose(SEED_SOCKETS.J1)
 }
 
 /** The Seed's own volumes (debug cable connector, body, underside) at the owner's pose; plan 2 Task 9 checks them. */

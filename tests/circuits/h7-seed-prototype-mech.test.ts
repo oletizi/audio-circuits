@@ -368,27 +368,26 @@ describe("NMJ6HCD2 rear extent (Neutrik ST-NMJ6HCD2 and its STEP model)", () => 
     return { xMin: front - NMJ6_REAR_TAB.behindFront.max, xMax: front - NMJ6_REAR_TAB.behindFront.min, yMin: Math.min(...ys), yMax: Math.max(...ys) }
   }
 
-  test("in plan J5's rear tab reaches POS3's pin 3 by 0.03; since G324 turned RV5, J7's reaches no pot pin", () => {
+  // The four jacks whose rear tabs sit beside a control position, and each pot whose lug slot reaches over it in plan
+  // at G331's poses (measured for the pot swap; the PTV09A-6's lug slots lie 4.4 either side of the shaft, across the
+  // pin row). Before G331 only J5's tab met a pot pin (RV7's pin 3, by 0.03, RV16AF-41).
+  const LUG_OVER_TAB: Readonly<Record<string, string>> = { J6: "RV5", J4: "RV7", J7: "RV8", J5: "RV10" }
+  test("in plan the lug slots of RV5, RV7, RV8 and RV10 reach over J6's, J4's, J7's and J5's rear tabs; every pin and every other pad is clear", () => {
     const tab = fab()
     expect(near((tab.yMax - tab.yMin) / 2, NMJ6_REAR_TAB.halfWidth, 0.01)).toBe(true) // KiCad's block = the model's width
-    const j7 = placeRect(anchor("J7"), tab)
-    const j5 = placeRect(anchor("J5"), tab)
-    expect(near(j7.xMax, 23.53) && near(j5.xMin, BOX.insideX.value - 23.53)).toBe(true)
-    const rv7pin3 = placeLocal(anchor("RV7", LAYOUT_B_ANCHORS), { x: 10, y: 0 })
-    expect(near(rv7pin3.x - j5.xMin, 0.03) && rv7pin3.y > j5.yMin && rv7pin3.y < j5.yMax).toBe(true)
-    // Before G324, RV5's pin 1 sat at (23.50, 38), 0.03 inside J7's tab. Turned, every pot pin is clear of J7's tab and
-    // of J5's except RV7's pin 3, each by more than the 2.2 pad's half width.
-    const pots = ["RV5", "RV6", "RV7", "RV8", "RV9", "RV10"]
-    for (const [jack, t] of [["J7", j7], ["J5", j5]] as const) {
-      for (const ref of pots) {
+    const tabs = Object.fromEntries(["J6", "J7", "J16", "J4", "J5"].map((j) => [j, placeRect(anchor(j), tab)] as const))
+    expect(near(tabs["J7"]?.xMax ?? NaN, 23.53) && near(tabs["J5"]?.xMin ?? NaN, BOX.insideX.value - 23.53)).toBe(true)
+    const reach: string[] = []
+    for (const [jack, t] of Object.entries(tabs)) {
+      for (const ref of ["RV5", "RV6", "RV7", "RV8", "RV9", "RV10"]) {
         for (const pad of geometry(ref).pads) {
-          if (jack === "J5" && ref === "RV7" && pad.number === "3") continue
           const p = placeLocal(anchor(ref), pad)
           const g = Math.hypot(Math.max(0, t.xMin - p.x, p.x - t.xMax), Math.max(0, t.yMin - p.y, p.y - t.yMax))
-          expect({ jack, ref, pad: pad.number, clear: g > 2.2 / 2 }).toEqual({ jack, ref, pad: pad.number, clear: true })
+          if (g <= Math.max(pad.width, pad.height) / 2) reach.push(`${jack}/${ref} ${pad.number}`)
         }
       }
     }
+    expect(reach.sort()).toEqual(Object.entries(LUG_OVER_TAB).map(([j, r]) => `${j}/${r} MP`).sort())
   })
 
   test("in 3D the rear tabs clear the trimmed pot tails by more than the tolerance, so no jack moves", () => {
@@ -398,10 +397,18 @@ describe("NMJ6HCD2 rear extent (Neutrik ST-NMJ6HCD2 and its STEP model)", () => 
     const gap = tailTip - tabNearest
     expect(near(gap, 2.525, 0.001)).toBe(true)
     expect(gap).toBeGreaterThan(BOX.tolerance.value)
-    // the body in front of J5's tab ends 20.61 from the wall, short of RV7's pin 3 at 89.16 even counting the 2.2 pad
-    const j5Body = placeRect(anchor("J5"), { xMin: 16.7 - NMJ6_REAR_TAB.behindFront.min, xMax: 16.7, yMin: -0.985, yMax: 17.215 })
-    const rv7pin3 = placeLocal(anchor("RV7", LAYOUT_B_ANCHORS), { x: 10, y: 0 })
-    expect(j5Body.xMin - (rv7pin3.x + 2.2 / 2)).toBeGreaterThan(BOX.tolerance.value)
+    // the body in front of each tab (from the board face, 20.61 from the wall) is more than the tolerance from every pot
+    // pad's copper: only the tab, 3.925 below the underside, is under a lead (G322's case, judged in z by the height check)
+    for (const jack of ["J6", "J7", "J16", "J4", "J5"]) {
+      const body = placeRect(anchor(jack), { xMin: 16.7 - NMJ6_REAR_TAB.behindFront.min, xMax: 16.7, yMin: -0.985, yMax: 17.215 })
+      for (const ref of ["RV5", "RV6", "RV7", "RV8", "RV9", "RV10"]) {
+        for (const pad of geometry(ref).pads) {
+          const p = placeLocal(anchor(ref), pad)
+          const g = Math.hypot(Math.max(0, body.xMin - p.x, p.x - body.xMax), Math.max(0, body.yMin - p.y, p.y - body.yMax)) - Math.max(pad.width, pad.height) / 2
+          expect({ jack, ref, pad: pad.number, clear: g > BOX.tolerance.value }).toEqual({ jack, ref, pad: pad.number, clear: true })
+        }
+      }
+    }
   })
 })
 
@@ -412,27 +419,20 @@ describe("footswitch stack-up (footswitch.ts)", () => {
     expect([alpha.floor, alpha.ceiling, pbs.floor, pbs.ceiling].map((v) => Math.round(v * 100) / 100)).toEqual([0.8, 1.22, 0.8, 1.09])
   })
 
-  test("the footswitch rest gap lies inside the reworked window for the chosen build", () => {
+  // AT THE BOARD DEPTH 8.4 (CR-SEED-BOARD-DEPTH) THE HUNG BOARDS' STACK IS THE OWNER'S OPEN QUESTION: the rest gap of
+  // either build refuses, naming it, rather than computing a gap for a stack nobody chose. At 10.7 build B's gap lay
+  // inside the window and build A's missed the PBS-24-MP's by 0.05 (the tests these replace).
+  test("OPEN (owner): the footswitch rest gap of either build refuses at this board depth, naming the question", () => {
     expect(CHOSEN_BUILD).toBe("B")
-    for (const act of [ACTUATORS.alpha, ACTUATORS.pbs]) {
-      const w = restGapWindow(act, SWITCHES.b3f)
-      const g = restGap(BUILDS.B, act, SWITCHES.b3f)
-      expect({ act: act.name, g, inside: g >= w.floor && g <= w.ceiling }).toEqual({ act: act.name, g, inside: true })
+    for (const b of [BUILDS.A, BUILDS.B]) for (const act of [ACTUATORS.alpha, ACTUATORS.pbs]) {
+      expect(() => restGap(b, act, SWITCHES.b3f)).toThrow(/OPEN OWNER QUESTION, the hung footswitch boards at board depth 8.4/)
     }
   })
 
-  test("EXPECTED CONFLICT (owner): build A with the B3F-1000 on the shortest catalogue standoff misses the PBS-24-MP window", () => {
-    const w = restGapWindow(ACTUATORS.pbs, SWITCHES.b3f)
-    const g = restGap(BUILDS.A, ACTUATORS.pbs, SWITCHES.b3f)
-    expect(g).toBeGreaterThan(w.ceiling)
-    expect(near(g - w.ceiling, 0.05, 0.01)).toBe(true)
-    const ga = restGap(BUILDS.A, ACTUATORS.alpha, SWITCHES.b3f)
-    const wa = restGapWindow(ACTUATORS.alpha, SWITCHES.b3f)
-    expect(ga >= wa.floor && ga <= wa.ceiling).toBe(true)
-  })
-
-  test("standoff screw heads under the collar stay under the chosen build's allowance, and sit on the hung boards", () => {
-    expect(SCREW.headHeight).toBeLessThanOrEqual(COLLAR_ALLOWANCE[CHOSEN_BUILD])
+  test("OPEN (owner): the standoff screw heads no longer fit under build B's collar (2.40 against 0.31); they sit on the hung boards", () => {
+    // At 10.7 the head fitted with 0.21 to spare (CR-SEED-HUNG-STANDOFF); at 8.4 it is part of the hung-board question.
+    expect(SCREW.headHeight).toBeGreaterThan(COLLAR_ALLOWANCE[CHOSEN_BUILD])
+    expect(COLLAR_ALLOWANCE[CHOSEN_BUILD]).toBeCloseTo(0.31, 9)
     for (const [board, pts] of Object.entries(STANDOFF_POSITIONS)) {
       const axis = anchor(board === "fsw1" ? "FSW1_AXIS" : "FSW2_AXIS")
       for (const p of pts) {

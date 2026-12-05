@@ -64,9 +64,9 @@ const isAxis = (ref: string): boolean => FOOTSWITCH_AXES.includes(ref)
 const partAnchors = (): readonly Anchor[] => ANCHORS.filter((a) => !isAxis(a.ref))
 
 // ---- the mating feature of each footprint, read off its F.Fab drawing ----
-type Mating = "circle" | "jack" | "dc" | "centre"
+type Mating = "circle" | "concentric" | "jack" | "dc" | "centre"
 const MATING: Readonly<Record<string, Mating>> = {
-  "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical": "circle",
+  "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical": "concentric",
   "Button_Switch_THT:SW_PUSH_6mm": "circle",
   "LED_THT:LED_D5.0mm": "circle",
   "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal": "jack",
@@ -86,6 +86,13 @@ function localMatingPoint(ref: string): Point {
     if (c === undefined) throw new Error(`${ref}: no circle`)
     return { x: c.cx, y: c.cy }
   }
+  if (kind === "concentric") {
+    // The PTV09A-6 draws its M9 bushing and its axis boss as two F.Fab circles; both are on the shaft axis.
+    const [c, ...rest] = g.fabCircles
+    if (c === undefined) throw new Error(`${ref}: no F.Fab circle`)
+    for (const o of rest) if (!near(o.cx, c.cx, 1e-9) || !near(o.cy, c.cy, 1e-9)) throw new Error(`${ref}: F.Fab circles not concentric`)
+    return { x: c.cx, y: c.cy }
+  }
   if (kind === "jack") {
     // The body's front face: the furthest-forward vertical F.Fab edge that spans the body's full height; the
     // bushing (Ø11.4, the panel hole's size, MC:164) is the shorter rectangle ahead of it, centred on the axis.
@@ -99,12 +106,17 @@ function localMatingPoint(ref: string): Point {
 
 const L = 0
 const R = BOX.insideX.value
-/** Layout B's figures (MC §4.1 lines 269-277, MC:253 for the socket bodies), and the face each part is on. */
+/**
+ * docs/known-gaps.md G331, the owner's adoption of the small-pots layout: the front row of control positions (RV8-RV10,
+ * SW4-SW6, their panel holes and knobs) moves 3.441 toward the rear wall from MC:270's y 49.
+ */
+const FRONT_ROW_Y = 49 - 3.441
+/** Layout B's figures (MC §4.1 lines 269-277, MC:253 for the socket bodies), the front row moved by G331, and the face each part is on. */
 const TABLE: Readonly<Record<string, { x: number; y: number; side: "top" | "bottom" }>> = {
   RV5: { x: 28.5, y: 22, side: "top" }, RV6: { x: 56.33, y: 22, side: "top" }, RV7: { x: 84.16, y: 22, side: "top" },
-  RV8: { x: 28.5, y: 49, side: "top" }, RV9: { x: 56.33, y: 49, side: "top" }, RV10: { x: 84.16, y: 49, side: "top" },
+  RV8: { x: 28.5, y: FRONT_ROW_Y, side: "top" }, RV9: { x: 56.33, y: FRONT_ROW_Y, side: "top" }, RV10: { x: 84.16, y: FRONT_ROW_Y, side: "top" },
   SW1: { x: 28.5, y: 22, side: "top" }, SW2: { x: 56.33, y: 22, side: "top" }, SW3: { x: 84.16, y: 22, side: "top" },
-  SW4: { x: 28.5, y: 49, side: "top" }, SW5: { x: 56.33, y: 49, side: "top" }, SW6: { x: 84.16, y: 49, side: "top" },
+  SW4: { x: 28.5, y: FRONT_ROW_Y, side: "top" }, SW5: { x: 56.33, y: FRONT_ROW_Y, side: "top" }, SW6: { x: 84.16, y: FRONT_ROW_Y, side: "top" },
   D8: { x: 42, y: 77, side: "top" }, D9: { x: 70.66, y: 77, side: "top" },
   J6: { x: L, y: 20.4, side: "bottom" }, J7: { x: L, y: 40.2, side: "bottom" }, J16: { x: L, y: 60.0, side: "bottom" },
   J4: { x: R, y: 20.4, side: "bottom" }, J5: { x: R, y: 40.2, side: "bottom" }, J3: { x: R, y: 57.0, side: "bottom" },
@@ -113,7 +125,7 @@ const TABLE: Readonly<Record<string, { x: number; y: number; side: "top" | "bott
 }
 
 describe("layout B anchors", () => {
-  test("anchors match MC §4.1", () => {
+  test("anchors match MC §4.1, the front row moved by G331", () => {
     expect(LAYOUT_B_ANCHORS.map((a) => a.ref).sort()).toEqual(Object.keys(TABLE).sort())
     for (const a of LAYOUT_B_ANCHORS) {
       const want = TABLE[a.ref]
@@ -184,7 +196,9 @@ describe("plan-check rules hold (MC:283-290)", () => {
       minNut = Math.min(minNut, Math.hypot(k.x - f.x, k.y - f.y) - KNOB_OD / 2 - NUT_ACROSS_CORNERS / 2)
     }
     expect(minNut).toBeGreaterThanOrEqual(10)
-    expect(near(minNut, 10.78)).toBe(true) // MC:279: "knobs 10.78 from the nearest footswitch nut"
+    // MC:279 gave 10.78 with the front row at y 49; G331 moves it 3.441 further from the footswitches (axes y 77, 3.0 off in x).
+    expect(near(minNut, Math.hypot(3, 77 - FRONT_ROW_Y) - KNOB_OD / 2 - NUT_ACROSS_CORNERS / 2)).toBe(true)
+    expect(near(minGap, 27 - 3.441 - KNOB_OD)).toBe(true) // the rows' 27 less G331's 3.441, less one knob: 4.559
   })
   test("relay to its jacks within 10, the jacks it switches read from the model", () => {
     for (const relay of ["K1", "K2"]) {
@@ -207,53 +221,7 @@ describe("plan-check rules hold (MC:283-290)", () => {
   })
 })
 
-/**
- * THE POTS' TURN. The shafts are MC's (checked above); which way each pot's pin row points from its shaft is NOT MC's
- * for four of them. MC §4.1 puts the rear row's pins 16 forward of the shaft (rotation 0) and the front row's 16
- * rearward (rotation 180). docs/known-gaps.md G324, the owner's decision: RV5, RV6, RV9 and RV10 are each turned 90
- * degrees counter-clockwise seen from above (KiCad +90) about their own shaft, "so RV5's and RV6's legs lie 16 to the
- * right of their shafts and RV9's and RV10's 16 to the left; RV7 and RV8 keep layout B's poses". Transcribed here, not
- * read from the anchor file, so a turn that differs from G324 cannot pass by agreeing with itself.
- */
-const LAYOUT_B_POT_ROTATION: Readonly<Record<string, 0 | 180>> = { RV5: 0, RV6: 0, RV7: 0, RV8: 180, RV9: 180, RV10: 180 }
-const G324_TURNED: readonly string[] = ["RV5", "RV6", "RV9", "RV10"]
-/** Each pot's pin row from its shaft after G324: every pad 16 off the shaft along this direction. */
-const PIN_ROW_DIRECTION: Readonly<Record<string, Point>> = {
-  RV5: { x: 1, y: 0 }, RV6: { x: 1, y: 0 }, RV7: { x: 0, y: 1 }, RV8: { x: 0, y: -1 }, RV9: { x: -1, y: 0 }, RV10: { x: -1, y: 0 },
-}
-
-describe("the pots' pin rows (MC §4.1, turned by G324)", () => {
-  test("RV5, RV6, RV9 and RV10 are layout B's rotation plus a quarter turn counter-clockwise; RV7 and RV8 are layout B's", () => {
-    for (const [ref, base] of Object.entries(LAYOUT_B_POT_ROTATION)) {
-      const want = G324_TURNED.includes(ref) ? (base + 90) % 360 : base
-      const got: number = anchor(ref).rotation
-      expect({ ref, rotation: got }).toEqual({ ref, rotation: want })
-    }
-  })
-  test("every pin lies 16 off its shaft in G324's direction, the three pins across it at 0 and 5 either side", () => {
-    for (const [ref, dir] of Object.entries(PIN_ROW_DIRECTION)) {
-      const shaft = centreOf(ref)
-      const pads = geometryOf(ref).pads
-      expect(pads.length).toBe(3)
-      const across = pads.map((pad) => {
-        const p = placeLocal(anchor(ref), pad)
-        const along = (p.x - shaft.x) * dir.x + (p.y - shaft.y) * dir.y
-        expect({ ref, pad: pad.number, along: near(along, 16) }).toEqual({ ref, pad: pad.number, along: true })
-        return Math.round(((p.x - shaft.x) * dir.y - (p.y - shaft.y) * dir.x) * 100) / 100
-      })
-      expect({ ref, across: [...across].sort((a, b) => a - b) }).toEqual({ ref, across: [-5, 0, 5] })
-    }
-  })
-  test("pad 2, the wiper, at the figures G324's turn gives: RV5 (44.5, 22), RV6 (72.33, 22), RV9 (40.33, 49), RV10 (68.16, 49)", () => {
-    const want: Readonly<Record<string, Point>> = { RV5: { x: 44.5, y: 22 }, RV6: { x: 72.33, y: 22 }, RV9: { x: 40.33, y: 49 }, RV10: { x: 68.16, y: 49 } }
-    for (const [ref, w] of Object.entries(want)) {
-      const pad = geometryOf(ref).pads.find((p) => p.number === "2")
-      if (pad === undefined) throw new Error(`${ref} has no pad 2`)
-      const p = placeLocal(anchor(ref), pad)
-      expect({ ref, x: near(p.x, w.x), y: near(p.y, w.y), at: p }).toEqual({ ref, x: true, y: true, at: p })
-    }
-  })
-})
+// The pots' pin rows (G330, G331) and the buttons' quarter turn: tests/circuits/h7-seed-prototype-control-poses.test.ts.
 
 // ---- the Seed: handedness and seating ----
 /**
@@ -288,9 +256,9 @@ const mismatches = (sockets: SocketAnchors, j1: SocketPose): number[] => Array.f
 })
 
 describe("the Seed in its sockets", () => {
-  test("J1 and J2 are not anchors: the owner placed them, and their pose is the one plan 2 Task 6b read back", () => {
+  test("J1 and J2 are not anchors: the owner placed them (plan 2 Task 6b's read-back), and G331 moved the Seed 3.834 toward the rear wall", () => {
     expect(ANCHORS.filter((a) => a.ref === "J1" || a.ref === "J2")).toEqual([])
-    expect(ownerSocketPose()).toEqual({ x: 80.137, y: 71.983054, rotation: 90, side: "bottom" })
+    expect(ownerSocketPose()).toEqual({ x: 80.137, y: 68.149054, rotation: 90, side: "bottom" })
   })
   test("no production module carries a layout-B Seed pose: nothing under circuits/ or tools/ imports the study pose", () => {
     const root = path.resolve(import.meta.dir, "../..")

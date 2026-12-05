@@ -255,13 +255,13 @@ test("an absent or empty footprint install refuses, and the message says it does
 test("the project library's footprints are swept and resolve there, and a mistyped project name does not", () => {
   // The h7 Seed prototype's project library (circuits/h7-seed-prototype/footprint-library.ts). The two
   // real names are swept out of parts.ts; the negative control is joined in code so the sweep cannot read it.
-  const pot = ["h7_seed_prototype", "Potentiometer_Alpha_RV16AF-41_Vertical"].join(":")
+  const pot = ["h7_seed_prototype", "Potentiometer_Bourns_PTV09A-6_Single_Vertical"].join(":")
   const jack = ["h7_seed_prototype", "BarrelJack_CUI_PJ-057AH_Horizontal"].join(":")
   expect([...SWEPT.keys()]).toContain(pot)
   expect([...SWEPT.keys()]).toContain(jack)
   expect(resolveFootprintOnDisk(pot)).toBe("resolved")
   expect(resolveFootprintOnDisk(jack)).toBe("resolved")
-  expect(resolveFootprintOnDisk(["h7_seed_prototype", "Potentiometer_Alpha_RV16AF-41_Vertica"].join(":"))).toBe(
+  expect(resolveFootprintOnDisk(["h7_seed_prototype", "Potentiometer_Bourns_PTV09A-6_Single_Vertica"].join(":"))).toBe(
     "no-such-footprint",
   )
   expect(resolveFootprintOnDisk(["h7_seed_prototyp", "BarrelJack_CUI_PJ-057AH_Horizontal"].join(":"))).toBe(

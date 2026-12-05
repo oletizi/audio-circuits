@@ -98,7 +98,7 @@ describe("the right-angle USB-C plug at the owner's Seed pose (G320, G321)", () 
       for (const v of rightAnglePlugVolumes(j1, t)) {
         const ids = citedDocuments(v.source)
         expect({ v: v.name, cites: ids.length > 0, unknown: ids.filter((id) => FETCHED_DOCUMENTS[id] === undefined) }).toEqual({ v: v.name, cites: true, unknown: [] })
-        expect(v.source).toContain("J1 at (80.137, 71.983054, 90, bottom)")
+        expect(v.source).toContain("J1 at (80.137, 68.149054, 90, bottom)")
       }
     }
   })

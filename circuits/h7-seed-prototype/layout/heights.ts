@@ -23,15 +23,15 @@ export interface PartHeight {
 const BOARD = 1.6
 
 /**
- * CR-SEED-LEAD-TRIM (docs/h7-seed-prototype/decisions.md), extending EC-LEAD-TRIM (MC:100-104) and
- * FIG-SOCKET-TAILS (MC:249-253) to every THT part of this board:
+ * CR-SEED-LEAD-TRIM (docs/h7-seed-prototype/decisions.md), extending EC-LEAD-TRIM (MC:100-104) to every THT part of
+ * this board:
  * - every THT lead is trimmed after soldering to at most 1.4 past the board's far face;
- * - the Seed sockets' tails, and any underside part's lead that emerges on the top face inside a pot body's Ø17
- *   plan, to at most 0.6 above the top face (the pot body's rear face is 1.6 above it; 1.0 is the tolerance).
+ * - the Seed sockets' tails to at most 0.6 above the top face.
+ * The 0.6 bound for leads under a pot body's Ø17 plan went with the RV16AF-41 (CR-SEED-POT-PTV09): the PTV09A-6's
+ * body sits on the board, so no lead may emerge under it at any trim (the height check's `potBodies`).
  */
 export const LEAD_TRIM = {
   general: { value: 1.4, source: "CR-SEED-LEAD-TRIM; EC-LEAD-TRIM's 1.4 (MC:102) applied to every THT lead" },
-  underPotBody: { value: 0.6, source: "CR-SEED-LEAD-TRIM; FIG-SOCKET-TAILS (MC:251-253): the RV16AF-41 body's rear face 1.6 above the top face, less the 1 mm tolerance" },
   socketTail: { value: 0.6, source: "EC-LEAD-TRIM (MC:102): the module sockets' tails to at most 0.6 above the board" },
 } as const
 
@@ -143,9 +143,9 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
     above: 11.2, below: trimmed(3.9),
     source: cite("samesky-pj057ah", "p. 2", "PJ-057AH: 11.00 high (X.XX +/-0.20), axis 6.50; terminals 3.60 +/-0.30 below (3.9 max., 2.3 past a 1.6 board, trimmed to 1.4)"),
   },
-  "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical": {
-    above: 10.7, below: trimmed(3.5),
-    source: cite("alpha-rv16", "p. 3, RV16AF-41", "mounting face 10.7 above the board (the body Ø16.5, 9.1 deep, below it; the bushing passes the panel); pins 3.5 (1.9 past a 1.6 board, trimmed to 1.4)"),
+  "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical": {
+    above: 8.4, below: trimmed(3.3),
+    source: cite("bourns-ptv09", "p. 3, PTV09A-6 side view", "the body's front face 8.4 above its rear plane, which sits on the board (no tolerance printed; the M9 bushing passes the panel); pins 3.0 +/-0.3 behind the rear plane (3.3 - 1.6 = 1.7 past a 1.6 board, trimmed to 1.4). The mounting tabs' length behind the rear plane is not printed: they are soldered in the plated slots and trimmed with every lead (CR-SEED-LEAD-TRIM). The Ø2.0 axis boss, 3.5 +/-0.3 behind the rear plane, has no hole in the recommended layout (p. 1): OPEN, CR-SEED-POT-PTV09"),
   },
 }
 

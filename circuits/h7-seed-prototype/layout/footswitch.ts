@@ -12,10 +12,17 @@
  * The spring rate is FIG-SPRING-RATE's (MC:339-341): the Alpha's 650 +/-200 gf read over its 5.1 cap travel. The test
  * checks that this module reproduces MC's own windows from the Schurter figures before trusting it with the B3F.
  *
- * switch top below the panel = 12.30 + standoff + shims - switch height (FIG-FOOTSWITCH-BUILDS, MC:352);
+ * switch top below the panel = underside depth + standoff + shims - switch height (FIG-FOOTSWITCH-BUILDS, MC:352);
  * rest gap = switch top - spring tip.
+ *
+ * AT THIS PROTOTYPE'S BOARD DEPTH THE STACK IS OPEN (CR-SEED-BOARD-DEPTH): `BUILDS` and `STANDOFF` are the stack
+ * CR-SEED-HUNG-STANDOFF chose for a board 10.7 below the panel, and at 8.4 they give a rest gap outside the window and
+ * screw heads taller than the collar allows. Which stack replaces them is the owner's question, so `switchTopBelowPanel`
+ * and `restGap` refuse with it (`./open-at-board-depth.ts`) rather than compute a height nobody chose. `restGapWindow`
+ * does not depend on the depth and still answers.
  */
 import { BOX } from "./box.ts"
+import { refuseOpen } from "./open-at-board-depth.ts"
 import { cite } from "./sources.ts"
 import type { Point, Pose } from "./pose.ts"
 
@@ -78,7 +85,6 @@ export interface Build {
   readonly shims: number
 }
 
-const UNDERSIDE_BELOW_PANEL = BOX.topFaceBelowPanel.value + BOX.boardThickness.value
 const SHIM = 0.5
 
 export const BUILDS = {
@@ -89,19 +95,25 @@ export const BUILDS = {
 /** The build this board is laid out for (CR-SEED-FOOTSWITCH chose build B's 4.3 height). */
 export const CHOSEN_BUILD = "B" as const
 
+/** Refuses: the hung boards' stack at this board depth is the owner's open question (CR-SEED-BOARD-DEPTH). */
 export function switchTopBelowPanel(b: Build, sw: TactSwitch): number {
-  return UNDERSIDE_BELOW_PANEL + b.standoff + b.shims * SHIM - sw.height
+  return refuseOpen("hungStack", `switchTopBelowPanel(build ${b.name}, ${sw.name}) with the board ${BOX.topFaceBelowPanel.value} below the panel`)
 }
 
+/** Refuses with `switchTopBelowPanel`. */
 export function restGap(b: Build, act: Actuator, sw: TactSwitch): number {
   return switchTopBelowPanel(b, sw) - act.tip[b.stackUp]
 }
 
+/** The collar's underside below the panel's inner face (MC:375-385 FIG-FOOTSWITCH-BUILDS): build A 5.00 (Alpha), build B 7.09 (PBS). */
+const COLLAR_UNDERSIDE = { A: 5.0, B: 7.09 } as const
+const allowance = (collar: number): number => Math.round((BOX.topFaceBelowPanel.value - collar - BOX.tolerance.value) * 1e6) / 1e6
 /**
- * Parts on the top face under a collar stay at or under the collar's underside less the tolerance (MC:396): build A
- * 10.7 - 5.00 - 1 = 4.70; build B 10.7 - 7.09 - 1 = 2.61, both in the z frame.
+ * Parts on the top face under a collar stay at or under the collar's underside less the tolerance (MC:396's method),
+ * in the z frame: at this prototype's depth (CR-SEED-BOARD-DEPTH) build A 8.4 - 5.00 - 1 = 2.40, build B 8.4 - 7.09 - 1
+ * = 0.31. The collar hangs from the panel, so this does not depend on the hung boards' open stack.
  */
-export const COLLAR_ALLOWANCE = { A: 4.7, B: 2.61 } as const
+export const COLLAR_ALLOWANCE = { A: allowance(COLLAR_UNDERSIDE.A), B: allowance(COLLAR_UNDERSIDE.B) } as const
 
 /** The hung-board standoff (CR-SEED-HUNG-STANDOFF): a through-hole M3 female/female hex, screwed through both boards. */
 export const STANDOFF = {
@@ -129,7 +141,8 @@ export const SHIM_WASHER = {
 /**
  * Standoff centres, 8.5 either side of each footswitch axis along x, on the hung board's centre line y 78 (MC:277).
  * On the hung board the B3F body (6 x 6 centred on the axis) is 2.6 from each hex; on the main board each screw head
- * sits partly under the collar, which `COLLAR_ALLOWANCE` covers (head 2.40 <= 2.61).
+ * sits partly under the collar. At 10.7 `COLLAR_ALLOWANCE` covered it (head 2.40 <= 2.61); at this prototype's 8.4 it
+ * does not (2.40 > 0.31), which is part of the open hung-board question (CR-SEED-BOARD-DEPTH).
  */
 const OFFSET = 8.5
 const standoffs = (axisX: number): readonly Point[] => [{ x: axisX - OFFSET, y: 78 }, { x: axisX + OFFSET, y: 78 }]

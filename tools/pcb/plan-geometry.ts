@@ -97,15 +97,6 @@ export function ringsOverlap(a: readonly (readonly GeometryPoint[])[], b: readon
   return a.some((p) => b.some((q) => polygonsOverlap(p, q)))
 }
 
-/** A circle as a closed 32-gon circumscribing it, so the polygon never cuts inside the circle. */
-export function circleRing(centre: GeometryPoint, radius: number): readonly GeometryPoint[] {
-  const n = 32
-  const r = radius / Math.cos(Math.PI / n)
-  const pts = Array.from({ length: n }, (_, k) => ({ x: centre.x + r * Math.cos((2 * Math.PI * k) / n), y: centre.y + r * Math.sin((2 * Math.PI * k) / n) }))
-  const first = pts[0]
-  if (first === undefined) throw new Error("plan-geometry: circleRing made no points")
-  return [...pts, first]
-}
 
 export interface PlanRect {
   readonly xMin: number

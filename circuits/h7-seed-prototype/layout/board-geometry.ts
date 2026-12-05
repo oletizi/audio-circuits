@@ -30,7 +30,7 @@ import { MAIN_OUTLINE } from "./outline.ts"
 import {
   HUNG_BOARDS, MOUSE_BITE_FOOTPRINT, MOUSE_BITES, PANEL_BOARDS, PANEL_OUTLINE, PANEL_SLOTS, poseToPanel, toPanel, type HungBoard,
 } from "./panel.ts"
-import { OWNER_SOCKETS, ownerSocketPose } from "./owner-placement.ts"
+import { SEED_SOCKETS, ownerSocketPose } from "./owner-placement.ts"
 import type { BoardGeometry } from "../../../tools/pcb/board-geometry.ts"
 
 const pose = (a: { ref: string; x: number; y: number; rotation: 0 | 90 | 180 | 270; side: "top" | "bottom" }) =>
@@ -84,13 +84,13 @@ const boardOnlyFootprints: BoardGeometry["boardOnlyFootprints"] = [
 ]
 
 /**
- * J1 and J2 where the owner placed them by hand (plan 2 Task 6b, `./owner-placement.ts`), after the recorded pair
- * passes the handedness check. Until Task 6b they were parked first as a pair for the owner to place; that parking
+ * J1 and J2 where the owner placed them by hand (plan 2 Task 6b, `./owner-placement.ts`), moved by the owner's G331
+ * (`SEED_SOCKETS`), after the pair passes the handedness check. Until Task 6b they were parked first as a pair for the owner to place; that parking
  * pose is gone with the hand-off it served.
  */
 const OWNER_PLACED = (() => {
   ownerSocketPose()
-  return (["J1", "J2"] as const).map((ref) => pose(OWNER_SOCKETS[ref]))
+  return (["J1", "J2"] as const).map((ref) => pose(SEED_SOCKETS[ref]))
 })()
 
 /**

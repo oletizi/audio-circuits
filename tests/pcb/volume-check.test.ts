@@ -53,36 +53,58 @@ describe("the volume check", () => {
     expect(volumeVerdict(findings)).toBe("fail")
   }, 60_000)
 
-  test("the hung boards' parts are judged in their own z frame and in the box's plan (R42)", () => {
+  /**
+   * The hung boards' z at 10.7 (CR-SEED-HUNG-STANDOFF's build B: top face 18.80 below the panel, z -8.1), as a TEST
+   * FIGURE only: at this prototype's board depth 8.4 the stack is the owner's open question (CR-SEED-BOARD-DEPTH), and
+   * the layout data states it open. The frame logic is exercised on this figure; the h7 data is held to refuse.
+   */
+  const AT_10_7 = -8.1
+  const rulesAt = (zTop: number) => {
     const rules = heightRules(h7.heights, "h7 heights")
+    return { ...rules, hungBoards: rules.hungBoards.map((h) => ({ ...h, zTop })) }
+  }
+
+  test("OPEN (owner): with the hung boards' z open, every hung-board part meeting a volume is open, never judged or passed", () => {
+    const rules = heightRules(h7.heights, "h7 heights")
+    const box = boxRules(h7.box, "h7 box")
+    for (const h of rules.hungBoards) expect(h.zTop).toEqual({ open: expect.stringContaining("OPEN OWNER QUESTION, the hung footswitch boards") })
+    const committed = volumesClear(H7_BOARD, h7.volumes, rules, box, h7Options)
+    for (const ref of ["SW7", "SW8", "J13", "J15"]) {
+      const fs = committed.filter((f) => f.ref === ref)
+      expect({ ref, statuses: fs.map((f) => f.status) }).toEqual({ ref, statuses: ["open"] })
+      expect(fs[0]?.detail).toContain("CR-SEED-BOARD-DEPTH")
+    }
+    expect(volumeVerdict(committed)).not.toBe("pass")
+  })
+
+  test("the hung boards' parts are judged in their own z frame and in the box's plan (R42), on a test z", () => {
+    const rules = rulesAt(AT_10_7)
     const box = boxRules(h7.box, "h7 box")
     const committed = volumesClear(H7_BOARD, h7.volumes, rules, box, h7Options)
     for (const ref of ["SW7", "SW8", "J13", "J15"]) expect(committed.filter((f) => f.ref === ref)).toEqual([])
     // A test volume in the box's frame round FSW1's axis (25.5, 77), at the height SW7's body occupies under the main
-    // board (its hung board's top face at z -8.1, the switch 4.5 tall): SW7 is refused in it.
+    // board (its hung board's top face at the test z -8.1, the switch 4.5 tall): SW7 is refused in it.
     const probe = testVolume("test volume over FSW1's switch", 22.5, 28.5, 74, 80, -6, -5)
     const hit = volumesClear(H7_BOARD, [...h7.volumes, probe], rules, box, h7Options).find((f) => f.ref === "SW7")
     expect(hit?.status).toBe("intersects")
     expect(hit?.volume).toBe(probe.name)
   })
 
-  test("each hung board's own body is judged against every volume; the h7 geometry fails by name (I1)", () => {
-    const rules = heightRules(h7.heights, "h7 heights")
+  test("each hung board's own body is judged against every volume (I1); G331's Seed move took the Seed's plan off both", () => {
     const box = boxRules(h7.box, "h7 box")
-    // At the owner's Seed pose each hung board's substrate (z -9.7..-8.1) lies inside the Seed's underside layer
-    // (z -10.12..-7.58): FSW1 by 7.08 x 2.83 in plan, FSW2 by 6.41 x 2.83 (Task 9b review I1). Open with the owner.
-    const committed = volumesClear(H7_BOARD, h7.volumes, rules, box, h7Options)
-    const fsw1 = committed.find((f) => f.ref === "FSW1 hung board" && f.volume === "Seed underside")
-    expect(fsw1?.status).toBe("intersects")
-    expect(fsw1?.detail).toContain("7.08 x 2.83")
-    const fsw2 = committed.find((f) => f.ref === "FSW2 hung board" && f.volume === "Seed underside")
-    expect(fsw2?.status).toBe("intersects")
-    expect(fsw2?.detail).toContain("6.41 x 2.83")
-    expect(volumeVerdict(committed)).toBe("fail")
-
-    // Control: the same boards given a test z frame clear of every volume produce no hung-board finding.
-    const raised = { ...rules, hungBoards: rules.hungBoards.map((h) => ({ ...h, zTop: -2 })) }
-    expect(volumesClear(H7_BOARD, h7.volumes, raised, box, h7Options).filter((f) => f.ref.endsWith("hung board"))).toEqual([])
+    // Before G331 each hung board's substrate lay inside the Seed's underside layer in plan and z (FSW1 by 7.08 x 2.83,
+    // FSW2 by 6.41 x 2.83; Task 9b review I1). The Seed moved 3.834 toward the rear wall and no plan overlap with its
+    // volumes remains: at the test z no hung-board finding. With the z open, each board's plan still meets its own
+    // collar (above the main board), and that is reported open, not passed: the data does not say where the board is.
+    expect(volumesClear(H7_BOARD, h7.volumes, rulesAt(AT_10_7), box, h7Options).filter((f) => f.ref.endsWith("hung board"))).toEqual([])
+    const openFindings = volumesClear(H7_BOARD, h7.volumes, heightRules(h7.heights, "h7 heights"), box, h7Options).filter((f) => f.ref.endsWith("hung board"))
+    expect(openFindings.map((f) => `${f.ref} / ${f.volume}: ${f.status}`).sort()).toEqual(["FSW1 hung board / collar FSW1: open", "FSW2 hung board / collar FSW2: open"])
+    // Controls: a test volume over FSW1's board at its test z is entered by the board itself; with the z open it is open.
+    const probe = testVolume("test volume under FSW1", 14, 37, 72, 84, -9, -8.5)
+    const hit = volumesClear(H7_BOARD, [...h7.volumes, probe], rulesAt(AT_10_7), box, h7Options).find((f) => f.ref === "FSW1 hung board")
+    expect(hit?.status).toBe("intersects")
+    const open = volumesClear(H7_BOARD, [...h7.volumes, probe], heightRules(h7.heights, "h7 heights"), box, h7Options).find((f) => f.ref === "FSW1 hung board")
+    expect(open?.status).toBe("open")
   })
 
   test("copper and a low part under an elevated volume, clear of it in z, pass; a tall part reaching into it is refused", () => {

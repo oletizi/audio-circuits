@@ -147,7 +147,7 @@ describe("the population manifest", () => {
     expect(failing).toEqual([])
   }, 60_000)
 
-  test("the through-hole check reads the project footprint library: without it, the RV16AF-41 and PJ-057AH refuse loudly", () => {
+  test("the through-hole check reads the project footprint library: without it, the PTV09A-6 and PJ-057AH refuse loudly", () => {
     expect(() => populationFindings(BOARD, ALL_POTS, DIR, AUDIO_PATHS)).toThrow(/h7_seed_prototype/)
   })
 })

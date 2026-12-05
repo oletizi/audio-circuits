@@ -118,13 +118,18 @@ export function footprintPads(
  * A blanket rule - "pads named MP", "every pad above N" - would excuse a real lead that happens to match,
  * which is the failure this table exists to prevent (controller ruling R3, plan 2 Task 5).
  *
- * EMPTY, AND THAT IS MEASURED: every numbered pad of every footprint the h7 Seed prototype assigns is a
- * model pin (`tests/circuits/h7-seed-prototype-board.test.ts` checks the one board against the whole model). An
- * entry is added with the footprint it names, and with the reason beside it.
+ * ONE ENTRY: every other numbered pad of every footprint the h7 Seed prototype assigns is a model pin
+ * (`tests/circuits/h7-seed-prototype-board.test.ts` checks the one board against the whole model). An entry is
+ * added with the footprint it names, and with the reason beside it.
  */
 export type MechanicalPadTable = Readonly<Record<string, readonly string[]>>
 
-export const MECHANICAL_PADS: MechanicalPadTable = {}
+export const MECHANICAL_PADS: MechanicalPadTable = {
+  // The Bourns PTV09A-6's two plated lug slots (datasheet REV. 01/25 p. 1, RECOMMENDED PCB LAYOUT: 2.2 x 1.8 slots
+  // 10.6 over their outer edges): the pot's mounting tabs, soldered for strength, on no net (CR-SEED-POT-PTV09; the
+  // owner's G282 on a mechanical lug: "why do you need to specify a mechanical part in the schematic?").
+  "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical": ["MP"],
+}
 
 /** The mechanical pads `fpid`'s own entry lists in `table`; none when it has no entry. */
 export function mechanicalPads(fpid: string, table: MechanicalPadTable): ReadonlySet<string> {

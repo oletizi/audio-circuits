@@ -26,7 +26,6 @@
     "openHeights": {},
     "leadTrim": {
       "general": { "value": 1.4, "source": "test figure" },
-      "underPotBody": { "value": 0.6, "source": "test figure" },
       "socketTail": { "value": 0.6, "source": "test figure" }
     },
     "potBodies": [],

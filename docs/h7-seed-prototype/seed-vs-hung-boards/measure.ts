@@ -30,7 +30,7 @@ import { PANEL_TABS, toBox, type HungBoard } from "../../../circuits/h7-seed-pro
 import { placeLocal, placeRect, type Point, type Rect } from "../../../circuits/h7-seed-prototype/layout/pose.ts"
 import { SEED, SEED_SEATED, seedToBox } from "../../../circuits/h7-seed-prototype/layout/seed.ts"
 import { RULE_MINIMUMS } from "../../../tools/pcb/fab-standard.ts"
-import { heightRules } from "../../../tools/pcb/height-rules.ts"
+import { heightRules, isOpen, type OpenFigure } from "../../../tools/pcb/height-rules.ts"
 import { layoutData } from "../../../tools/pcb/layout-data.ts"
 import { BOARD_FILE } from "../pot-terminals/board-data.ts"
 import { REPO, need, readSockets } from "../pot-legs-at-seed/parts-data.ts"
@@ -80,6 +80,8 @@ export interface Hung {
   readonly zUnder: number
   readonly axis: Point
 }
+/** The hung board's z, or a refusal: since CR-SEED-BOARD-DEPTH it is open, and this drawing does not guess it. */
+const zTopOf = (z: number | OpenFigure): number => (isOpen(z) ? fail(z.open) : z)
 export const HUNG: readonly Hung[] = rules.hungBoards.map((h): Hung => {
   const name = h.name === "fsw1" || h.name === "fsw2" ? h.name : fail(`hung board "${h.name}" is not fsw1 or fsw2`)
   if (h.dx !== 0) fail(`${h.name} has dx ${h.dx}; this drawing maps hung boards by dy only`)
@@ -87,7 +89,7 @@ export const HUNG: readonly Hung[] = rules.hungBoards.map((h): Hung => {
   const axis = placeRect(sw, b3f.fabBounds)
   return {
     name, label: name.toUpperCase(), rect: bbox(h.outline.map((p) => ({ x: p.x - h.dx, y: p.y - h.dy }))), dy: h.dy,
-    zTop: h.zTop, zUnder: h.zTop - h.thickness, axis: { x: (axis.xMin + axis.xMax) / 2, y: (axis.yMin + axis.yMax) / 2 },
+    zTop: zTopOf(h.zTop), zUnder: zTopOf(h.zTop) - h.thickness, axis: { x: (axis.xMin + axis.xMax) / 2, y: (axis.yMin + axis.yMax) / 2 },
   }
 })
 

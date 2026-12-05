@@ -7,16 +7,20 @@
  * - `partHeights`: footprint to `{ above, below, source }` - the body above the face it sits on (downward for an
  *   underside part), and how far its leads reach past the other face after trimming;
  * - `openHeights`: footprint to the reason its height is not on record. `heightFor` refuses these (R38);
- * - `leadTrim`: the trim bounds (`general`, `underPotBody`, `socketTail`);
- * - `potBodies`: footprints whose body is suspended above the board, with the body's plan circle in the footprint's own
- *   coordinates and how far above the top face it starts (the room under it is that, net of the box's tolerance, R39);
- * - `throughPanel`: footprints that pass through or seat on the top panel by design, each with its cited source (R39);
+ * - `leadTrim`: the trim bounds (`general`, `socketTail`);
+ * - `potBodies`: footprints whose body plan is judged in z against what lies under it, each with the plan as a
+ *   rectangle in the footprint's own coordinates and how far above its face the body starts (the room under it is
+ *   that, net of the box's tolerance, R39). A body that sits on the board starts at 0: any part or lead tail inside its
+ *   plan is a collision (the PTV09A-6, CR-SEED-BOARD-DEPTH);
+ * - `throughPanel`: footprints that pass through or seat on the top panel by design, each with its cited source (R39),
+ *   or with `open`, the reason the fit is not settled, which the check reports as open (R38);
  * - `referenceFit`: the parts (by footprint AND reference) a cited source allows to rest on the owner's reference fit
  *   over the lip band, judged nominally there and net everywhere else (R43);
  * - `bodyBlocks`: for a footprint whose body is not a solid over its whole courtyard, the blocks it is, each a local
  *   rectangle and how far off the board face it starts, so a lead over it is judged in z (M4);
  * - `hungBoards`: boards of the panel that hang below the main board, each with its panel outline, the translation from
- *   the box's plan to the panel's, its top face's z and its thickness (R42);
+ *   the box's plan to the panel's, its top face's z (or `{ open }`, the reason it is not on record) and its thickness
+ *   (R42);
  * - `seed`: the module plugged into the board - the volume that is its body and how far its bottom-side parts reach
  *   toward our board - or `null` on a board that carries none (explicitly null, never absent);
  * - `leadOverBodyExemptions`: owner decisions that a lead of one footprint over the body of another, on the other
@@ -37,12 +41,16 @@ export interface Sourced {
   readonly source: string
 }
 
+/** A figure the layout data states as not on record; `open` is the reason, and the check refuses with it (R38). */
+export interface OpenFigure {
+  readonly open: string
+}
+
 export interface PotBody {
   readonly footprint: string
-  /** The body's plan circle centre, in the footprint's own coordinates. */
-  readonly centre: GeometryPoint
-  readonly diameter: number
-  /** Where the body starts above the top face. */
+  /** The body's plan, a rectangle in the footprint's own coordinates. */
+  readonly plan: { readonly xMin: number; readonly xMax: number; readonly yMin: number; readonly yMax: number }
+  /** Where the body starts above the face it is on; 0 for a body that sits on the board. */
   readonly zBottom: number
   readonly source: string
 }
@@ -65,7 +73,7 @@ export interface HungBoardFrame {
   /** Panel = box + (dx, dy). */
   readonly dx: number
   readonly dy: number
-  readonly zTop: number
+  readonly zTop: number | OpenFigure
   readonly thickness: number
   readonly source: string
 }
@@ -90,9 +98,9 @@ export interface LeadOverBodyExemption {
 export interface HeightRules {
   readonly partHeights: Readonly<Record<string, PartHeight>>
   readonly openHeights: Readonly<Record<string, string>>
-  readonly leadTrim: { readonly general: Sourced; readonly underPotBody: Sourced; readonly socketTail: Sourced }
+  readonly leadTrim: { readonly general: Sourced; readonly socketTail: Sourced }
   readonly potBodies: readonly PotBody[]
-  readonly throughPanel: readonly { readonly footprint: string; readonly source: string }[]
+  readonly throughPanel: readonly { readonly footprint: string; readonly source: string; readonly open?: string }[]
   readonly referenceFit: readonly { readonly footprint: string; readonly refs: readonly string[]; readonly source: string }[]
   readonly bodyBlocks: readonly { readonly footprint: string; readonly blocks: readonly BodyBlock[] }[]
   readonly hungBoards: readonly HungBoardFrame[]
@@ -134,6 +142,12 @@ function list(v: unknown, what: string): readonly unknown[] {
   return v
 }
 
+/** A number, or `{ open: reason }`: a figure the data says is not on record. Anything else refuses. */
+function numOrOpen(v: unknown, what: string): number | OpenFigure {
+  if (isRecord(v) && "open" in v) return { open: str(v["open"], `${what}.open`) }
+  return num(v, what)
+}
+
 const sourced = (v: unknown, what: string): Sourced => {
   const r = rec(v, what)
   return { value: num(r["value"], `${what}.value`), source: str(r["source"], `${what}.source`) }
@@ -152,20 +166,19 @@ export function heightRules(raw: unknown, where: string): HeightRules {
   const potBodies = list(r["potBodies"], `${where}.potBodies`).map((p, i): PotBody => {
     const w = `${where}.potBodies[${i}]`
     const pr = rec(p, w)
-    const c = rec(pr["centre"], `${w}.centre`)
-    return {
-      footprint: str(pr["footprint"], `${w}.footprint`),
-      centre: { x: num(c["x"], `${w}.centre.x`), y: num(c["y"], `${w}.centre.y`) },
-      diameter: num(pr["diameter"], `${w}.diameter`),
-      zBottom: num(pr["zBottom"], `${w}.zBottom`),
-      source: str(pr["source"], `${w}.source`),
-    }
+    const c = rec(pr["plan"], `${w}.plan`)
+    const plan = { xMin: num(c["xMin"], `${w}.plan.xMin`), xMax: num(c["xMax"], `${w}.plan.xMax`), yMin: num(c["yMin"], `${w}.plan.yMin`), yMax: num(c["yMax"], `${w}.plan.yMax`) }
+    if (!(plan.xMin < plan.xMax && plan.yMin < plan.yMax)) throw new Error(`${w}.plan is empty (${JSON.stringify(plan)}); a body with no area is not a body`)
+    const zBottom = num(pr["zBottom"], `${w}.zBottom`)
+    if (zBottom < 0) throw new Error(`${w}.zBottom is ${zBottom}: a body starts at or above the face it is on`)
+    return { footprint: str(pr["footprint"], `${w}.footprint`), plan, zBottom, source: str(pr["source"], `${w}.source`) }
   })
-  const cited = (key: string): readonly { readonly footprint: string; readonly source: string }[] => list(r[key], `${where}.${key}`).map((t, i) => {
-    const tr = rec(t, `${where}.${key}[${i}]`)
-    return { footprint: str(tr["footprint"], `${where}.${key}[${i}].footprint`), source: str(tr["source"], `${where}.${key}[${i}].source`) }
+  const throughPanel = list(r["throughPanel"], `${where}.throughPanel`).map((t, i) => {
+    const w = `${where}.throughPanel[${i}]`
+    const tr = rec(t, w)
+    const base = { footprint: str(tr["footprint"], `${w}.footprint`), source: str(tr["source"], `${w}.source`) }
+    return "open" in tr ? { ...base, open: str(tr["open"], `${w}.open`) } : base
   })
-  const throughPanel = cited("throughPanel")
   const referenceFit = list(r["referenceFit"], `${where}.referenceFit`).map((t, i) => {
     const w = `${where}.referenceFit[${i}]`
     const tr = rec(t, w)
@@ -197,7 +210,7 @@ export function heightRules(raw: unknown, where: string): HeightRules {
         return { x: num(pr["x"], `${w}.outline[${k}].x`), y: num(pr["y"], `${w}.outline[${k}].y`) }
       }),
       dx: num(hr["dx"], `${w}.dx`), dy: num(hr["dy"], `${w}.dy`),
-      zTop: num(hr["zTop"], `${w}.zTop`), thickness: num(hr["thickness"], `${w}.thickness`), source: str(hr["source"], `${w}.source`),
+      zTop: numOrOpen(hr["zTop"], `${w}.zTop`), thickness: num(hr["thickness"], `${w}.thickness`), source: str(hr["source"], `${w}.source`),
     }
   })
   if (!("seed" in r)) throw new Error(`${where}.seed is missing: a board with no module says "seed": null, so a forgotten module is never read as none`)
@@ -217,7 +230,7 @@ export function heightRules(raw: unknown, where: string): HeightRules {
   })
   return {
     partHeights, openHeights,
-    leadTrim: { general: sourced(trim["general"], `${where}.leadTrim.general`), underPotBody: sourced(trim["underPotBody"], `${where}.leadTrim.underPotBody`), socketTail: sourced(trim["socketTail"], `${where}.leadTrim.socketTail`) },
+    leadTrim: { general: sourced(trim["general"], `${where}.leadTrim.general`), socketTail: sourced(trim["socketTail"], `${where}.leadTrim.socketTail`) },
     potBodies, throughPanel, referenceFit, bodyBlocks, hungBoards, seed, leadOverBodyExemptions,
   }
 }
@@ -225,8 +238,17 @@ export function heightRules(raw: unknown, where: string): HeightRules {
 /** The main board's frame: the box's plan, its top face at z 0 and its underside at the box's. */
 export const mainFrame = (box: BoxRules): PartFrame => ({ board: "main", dx: 0, dy: 0, zTop: 0, zUnderside: box.undersideZ })
 
-/** A hung board's frame, from its layout data. */
-export const hungFrame = (h: HungBoardFrame): PartFrame => ({ board: h.name, dx: h.dx, dy: h.dy, zTop: h.zTop, zUnderside: h.zTop - h.thickness })
+/** A frame whose z is not on record: a part in it is refused with `open`, never judged at a guessed height. */
+export interface OpenFrame {
+  readonly board: string
+  readonly open: string
+}
+
+export const isOpen = (v: number | OpenFigure): v is OpenFigure => typeof v !== "number"
+
+/** A hung board's frame, from its layout data; an open frame when its z is open. */
+export const hungFrame = (h: HungBoardFrame): PartFrame | OpenFrame =>
+  isOpen(h.zTop) ? { board: h.name, open: h.zTop.open } : { board: h.name, dx: h.dx, dy: h.dy, zTop: h.zTop, zUnderside: h.zTop - h.thickness }
 
 /** A point of the board file's plan, in the box's plan. */
 export const toBoxPlan = (p: GeometryPoint, frame: PartFrame): GeometryPoint => ({ x: p.x - frame.dx, y: p.y - frame.dy })
@@ -236,9 +258,10 @@ const within = (p: GeometryPoint, ring: readonly GeometryPoint[]): boolean => st
 /**
  * The frame of the board a part at `origin` is on: a hung board whose outline holds it, else the main board when it is
  * on the main board's outline (or the board is a single board, `mainBoard` absent). `undefined` when it is on no board
- * the layout data describes (a parked part): such a part is `unchecked`, never judged in a frame it is not in.
+ * the layout data describes (a parked part): such a part is `unchecked`, never judged in a frame it is not in. A hung
+ * board whose z is open gives an `OpenFrame`: its parts are `open`.
  */
-export function frameOf(origin: GeometryPoint, rules: HeightRules, box: BoxRules, mainBoard: readonly GeometryPoint[] | undefined): PartFrame | undefined {
+export function frameOf(origin: GeometryPoint, rules: HeightRules, box: BoxRules, mainBoard: readonly GeometryPoint[] | undefined): PartFrame | OpenFrame | undefined {
   const hung = rules.hungBoards.find((h) => within(origin, h.outline))
   if (hung !== undefined) return hungFrame(hung)
   if (mainBoard === undefined || within(origin, mainBoard)) return mainFrame(box)

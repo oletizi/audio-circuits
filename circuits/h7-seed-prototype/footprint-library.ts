@@ -1,9 +1,10 @@
 /**
- * The h7 Seed prototype's project footprint library (plan Task 4b): footprints for kept through-hole
+ * The h7 Seed prototype's project footprint library (plan Task 4b): footprints for through-hole
  * parts the installed KiCad libraries do not ship, each drawn from its manufacturer's drawing, which
  * its `descr` and `docs/h7-seed-prototype/decisions.md` cite.
  *
- * - `Potentiometer_Alpha_RV16AF-41_Vertical`: CR-SEED-POT.
+ * - `Potentiometer_Bourns_PTV09A-6_Single_Vertical`: CR-SEED-POT-PTV09 (written by
+ *   docs/h7-seed-prototype/small-pots/footprint.ts).
  * - `BarrelJack_CUI_PJ-057AH_Horizontal`: CR-SEED-DC-JACK.
  *
  * The nickname is `h7_seed_prototype`, so an fpid is `h7_seed_prototype:<Name>`. Pass

@@ -21,7 +21,7 @@ import type { GeometryPoint } from "./board-geometry.ts"
 import { readBoardBodies } from "./board-bodies.ts"
 import { loadPcbBoardConfig } from "./board-config.ts"
 import { fmt } from "./height-check.ts"
-import { bodySpan, frameOf, heightFor, toBoxPlan, type BoxRules, type HeightRules } from "./height-rules.ts"
+import { bodySpan, frameOf, heightFor, isOpen, toBoxPlan, type BoxRules, type HeightRules } from "./height-rules.ts"
 import type { LayoutVolume } from "./layout-data.ts"
 import { layoutCheckInputs } from "./layout-check-inputs.ts"
 import { EPS, ringsOverlap } from "./plan-geometry.ts"
@@ -51,6 +51,12 @@ function hungBoardBodies(volumes: readonly LayoutVolume[], rules: HeightRules): 
   const out: VolumeFinding[] = []
   for (const hung of rules.hungBoards) {
     const plan = hung.outline.map((p) => ({ x: p.x - hung.dx, y: p.y - hung.dy }))
+    if (isOpen(hung.zTop)) {
+      for (const v of volumes) {
+        if (ringsOverlap([plan], [v.polygon])) out.push({ ref: `${hung.name.toUpperCase()} hung board`, volume: v.name, status: "open", detail: `its plan meets ${v.name}, and its z is not on record: ${hung.zTop.open}` })
+      }
+      continue
+    }
     const span = { zMin: hung.zTop - hung.thickness, zMax: hung.zTop }
     const a = extent(plan)
     for (const v of volumes) {
@@ -76,6 +82,10 @@ export function volumesClear(boardPath: string, volumes: readonly LayoutVolume[]
     const frame = frameOf(body, rules, box, options.mainBoard)
     if (frame === undefined) {
       out.push({ ref: body.ref, volume: "(none: off every described board)", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), on neither the main board nor a hung board the layout data describes, so it has no place in the volumes' frame; this check does not judge it` })
+      continue
+    }
+    if ("open" in frame) {
+      out.push({ ref: body.ref, volume: `(none: the ${frame.board.toUpperCase()} hung board's z)`, status: "open", detail: `its board's z is not on record, so its body has no place in z: ${frame.open}` })
       continue
     }
     if (body.courtyard.length === 0) {
