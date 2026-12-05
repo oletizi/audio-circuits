@@ -118,7 +118,6 @@ describe("part heights (heights.ts)", () => {
   })
   test("heightOf refuses each open footprint by name, with what would settle it, and refuses an unknown one", () => {
     expect(Object.keys(OPEN_HEIGHTS).sort()).toEqual([
-      "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
       "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
       "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
     ])
@@ -128,6 +127,14 @@ describe("part heights (heights.ts)", () => {
     }
     expect(() => heightOf("Nowhere:Nothing")).toThrow("no height recorded")
     for (const fp of THT_FOOTPRINTS.filter((f) => OPEN_HEIGHTS[f] === undefined)) expect(heightOf(fp)).toBe(PART_HEIGHTS[fp])
+  })
+
+  test("the 5 x 11 electrolytics stand at most 12.0 upright, from both makers' sheets (L +1.0 max at D 5)", () => {
+    const h = PART_HEIGHTS["Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"]
+    expect(h?.above).toBe(12.0)
+    expect(h?.below).toBe(LEAD_TRIM.general.value)
+    expect(h?.source).toContain("[doc:panasonic-m-a")
+    expect(h?.source).toContain("[doc:nichicon-upj-8100j")
   })
 
   test("the Seed sockets' tails keep EC-LEAD-TRIM's 0.6, and the B3F-1000 is 4.3 +/-0.2 tall", () => {

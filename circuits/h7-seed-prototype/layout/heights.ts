@@ -51,6 +51,10 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
     above: 13.0, below: trimmed(15),
     source: `${cite("nichicon-upj", "p. 6", "UPJ1V101MPD is 8 x 11.5")}; ${cite("nichicon-upj", "p. 1", "radial lead type: L +/-1.5, so 11.5 + 1.5 = 13.0; leads 15 min., trimmed to 1.4")}`,
   },
+  "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm": {
+    above: 12.0, below: trimmed(14),
+    source: `${cite("panasonic-m-a", "p. 1 Dimensions and p. 3", "ECA-1VM100 is 5.0 x 11.0; 'L ≤ 16：L±1.0', 'øD±0.5', lead 14 min., so 12.0 seated upright (D 5.5 max.)")}; ${cite("nichicon-upj-8100j", "p. 1 and p. 6", "UPJ1V220MDD is 5 x 11; 'L + α MAX.' with α 1.0 for φD < 8, 'φD+0.5 MAX.', lead 15 min., so 12.0 (D 5.5 max.)")}. The larger of the two, 12.0, standing on the board; leads trimmed to 1.4`,
+  },
   "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm": {
     above: 13.0, below: trimmed(15),
     source: `${cite("nichicon-ues", "p. 2", "UES1H100MPM is 8 x 11.5")}; ${cite("nichicon-ues", "p. 1", "radial lead type: L +/-1.5, so 13.0; leads 15 min., trimmed to 1.4")}`,
@@ -154,8 +158,6 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
  * document could not be fetched and what would settle it; none is given a figure. `heightOf` refuses them.
  */
 export const OPEN_HEIGHTS: Readonly<Record<string, string>> = {
-  "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm":
-    "not fetched: ECA-1VM100's Panasonic M-A data sheet (industrial.panasonic.com ABA0000C1218, timed out on every fetch), and UPJ1V220MDD's 5 x 11 row (Nichicon CAT.8100M covers only φ8 and larger). The part files give the NOMINAL case only, no tolerance and no seated height: parts/electrolytic-10uf-35v-radial-5x11mm.json (ECA-1VM100: 'case size (diameter x L) 5.0 x 11.0mm', from that M-A sheet as fetched 2026-09-30) and parts/electrolytic-22uf-35v-radial-5x11mm.json (UPJ1V220MDD: '5x11', Mouser's description). So the seated maximum is NOT ON RECORD; the nominal 11.0 alone is 3.6 above the 7.4 the top face leaves at board depth 8.4 (CR-SEED-BOARD-DEPTH). Settled by fetching both sheets and reading each part's L and its tolerance",
   "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm":
     "not fetched: KEMET's sheets for C320C111F3G5TA and C326C161FAG5TA (content.kemet.com served an expired certificate; only the sibling C315C151J1G5TA's sheet was read), and TDK FG16C0G1H473JNT00's seating height, which its catalogue does not give (body 6.0 max.). Read so far: Vishay K series size 15 L2, 4.0 + 1.6 = 5.6 (document 45171 p. 2). Settled by fetching the two KEMET sheets and a TDK delivery specification that states the seating height",
   "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal":
