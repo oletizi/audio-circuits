@@ -84,10 +84,6 @@ export function volumesClear(boardPath: string, volumes: readonly LayoutVolume[]
       out.push({ ref: body.ref, volume: "(none: off every described board)", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), on neither the main board nor a hung board the layout data describes, so it has no place in the volumes' frame; this check does not judge it` })
       continue
     }
-    if ("open" in frame) {
-      out.push({ ref: body.ref, volume: `(none: the ${frame.board.toUpperCase()} hung board's z)`, status: "open", detail: `its board's z is not on record, so its body has no place in z: ${frame.open}` })
-      continue
-    }
     if (body.courtyard.length === 0) {
       out.push({ ref: body.ref, volume: "(none: no courtyard)", status: "unchecked", detail: `${body.fpid} has no courtyard on its face, so its body plan is unknown` })
       continue
@@ -95,6 +91,10 @@ export function volumesClear(boardPath: string, volumes: readonly LayoutVolume[]
     const plan = body.courtyard.map((ring) => ring.map((p) => toBoxPlan(p, frame)))
     const meets = volumes.filter((v) => !v.permits.includes(body.ref) && ringsOverlap(plan, [v.polygon]))
     if (meets.length === 0) continue
+    if ("open" in frame) {
+      for (const v of meets) out.push({ ref: body.ref, volume: v.name, status: "open", detail: `its plan meets ${v.name}, and its board's z is not on record (the ${frame.board.toUpperCase()} hung board): ${frame.open}` })
+      continue
+    }
     let span: { readonly zMin: number; readonly zMax: number }
     try {
       span = bodySpan(body.side, heightFor(rules, body.fpid), frame)

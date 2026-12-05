@@ -241,6 +241,9 @@ export const mainFrame = (box: BoxRules): PartFrame => ({ board: "main", dx: 0, 
 /** A frame whose z is not on record: a part in it is refused with `open`, never judged at a guessed height. */
 export interface OpenFrame {
   readonly board: string
+  /** Panel = box + (dx, dy): the plan is known; only the z is not. */
+  readonly dx: number
+  readonly dy: number
   readonly open: string
 }
 
@@ -248,10 +251,10 @@ export const isOpen = (v: number | OpenFigure): v is OpenFigure => typeof v !== 
 
 /** A hung board's frame, from its layout data; an open frame when its z is open. */
 export const hungFrame = (h: HungBoardFrame): PartFrame | OpenFrame =>
-  isOpen(h.zTop) ? { board: h.name, open: h.zTop.open } : { board: h.name, dx: h.dx, dy: h.dy, zTop: h.zTop, zUnderside: h.zTop - h.thickness }
+  isOpen(h.zTop) ? { board: h.name, dx: h.dx, dy: h.dy, open: h.zTop.open } : { board: h.name, dx: h.dx, dy: h.dy, zTop: h.zTop, zUnderside: h.zTop - h.thickness }
 
 /** A point of the board file's plan, in the box's plan. */
-export const toBoxPlan = (p: GeometryPoint, frame: PartFrame): GeometryPoint => ({ x: p.x - frame.dx, y: p.y - frame.dy })
+export const toBoxPlan = (p: GeometryPoint, frame: { readonly dx: number; readonly dy: number }): GeometryPoint => ({ x: p.x - frame.dx, y: p.y - frame.dy })
 
 const within = (p: GeometryPoint, ring: readonly GeometryPoint[]): boolean => strictlyInside(p, ring) || onBoundary(p, ring)
 
