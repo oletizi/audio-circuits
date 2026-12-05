@@ -3170,8 +3170,14 @@ The owner, docs/known-gaps.md **G332**: *"I want to do as much of industry stand
 parts accordingly, choosing the top or the bottom side of the pcb as necessary considering physical constraints"*. It
 replaces both options drawn in `docs/h7-seed-prototype/criteria-amendment-2/` (neither was chosen). The data is
 `circuits/h7-seed-prototype/layout/tall-parts.ts`, held by `tests/circuits/h7-seed-prototype-tall-parts.test.ts`; the
-fit is `bun docs/h7-seed-prototype/g332-placement/measure.ts`; the criteria text is revision 3 of
+packing is `docs/h7-seed-prototype/g332-placement/pack.ts`; the criteria text is revision 4 of
 `docs/h7-seed-prototype/criteria-amendment-2/proposal.md`. Nothing here edits the board or the approved criteria.
+
+**Rewritten after the independent review** (`.superpowers/sdd/2026-12-02-h7-seed-prototype-layout/g332-review.md`):
+its C-1 (the area figures hid that underside_tall does not pack), I-1 (both makers do give the electrolytics' maxima),
+I-2 (shorter parts were not weighed), I-3 (J12/J14's practice was unsourced and unmarked), I-4 (the region rule could
+not fail) and I-5 (the fit test could not fail on a known misfit). The area measure (`g332-placement/measure.ts`) is
+deleted: a packing supersedes it.
 
 ### The practices, and where each comes from
 
@@ -3181,84 +3187,125 @@ contents are free), the entry says so, and the practice rests on what else is ci
 - **P1, a part near the circuit it serves.** IPC-2221C (2023) §8.1.2 *Component Placement* exists (title only:
   https://www.ipc.org/TOC/IPC-2221C-TOC.pdf, sha256 9bccf0a6...4d9dc6, TOC p. vii); its text was not read. Applied
   through the approved criteria's own `separation.input_to_output` (inputs by J4 J5, outputs by J6 J7) and P2.
-- **P2, a supply's bulk capacitor near the IC it serves.** TI THS4281 data sheet, SLOS432B, §9.1 *Power-Supply
-  Decoupling Techniques and Recommendations* (https://ti.com/document-viewer/THS4281/datasheet/power_supply_recommendations):
-  *"A bulk decoupling capacitor is recommended (6.8 μF to 22 μF) within 1 inch"* and *"a ceramic (0.1 μF) within
-  0.1 inch of the power input pins"*. One maker's sheet for one op-amp, used as the widely given rule it states; the
-  approved `decaps.max_distance_mm` 10.0 already binds C1 C4 C8 C20 C22 C32 C34 (none is in `decaps.exempt`), which is
-  tighter than 25.4.
-- **P3, a user-set jumper near its circuit and reachable.** IPC-2221C §8.1.4 *Accessibility* exists (title only, TOC
-  p. vii); its text was not read, so **reach as an industry rule is not sourced**. Applied on the repository's own
-  record of reach: CR-SEED-JUMPERS-UNDERSIDE (R28), the underside faces the removable back plate (MC:19) and is reached
-  with it off; the top face is reached only with the board out.
-- **P4, laying a radial electrolytic on its side for height.** That it is a recognised mounting: IPC-A-610J §7.1.7
-  *Radial Leads – Horizontal*, §7.1.2.1 *Lead Forming – Bend Radius* (Table 7-1), §7.1.2.2 *Space between Seal/Weld and
-  Bend*, §7.2.2.1 *Adhesive Bonding – Nonelevated Components* (titles only: https://www.ipc.org/TOC/IPC-A-610J_TOC.pdf,
-  sha256 7f4381e0...2e4, TOC p. 6). The maker: Nichicon *Application Guidelines for Aluminum Electrolytic Capacitors*
-  (https://www.nichicon.com/getmedia/8caebfb7-5464-4cb6-b2d9-dad04ab4cc75/e-guide_all.pdf, sha256 7bcf8f75...0ab9):
-  PDF p. 6, horizontal mounting is a made-to-order lead form (*"Please contact us if you need horizontal mounting type
-  ... Please have schematic of dimensions for lead bend"*); p. 9 (12) w, a lead that must be formed is bent *"prior to
-  soldering without applying too much stress to the capacitor"*; p. 10 (17), *"Do not tilt lay down or twist the
-  capacitor body after the capacitor are soldered"*; p. 8 (10) e, vent clearance is given for φ8 and up only. **Not
-  sourced:** the minimum distance from the body to the bend and the bend radius (IPC-A-610J §7.1.2's text not read),
-  and how the laid body is secured (§7.2.2.1's text not read).
-- **P5, a right-angle header against a vertical one.** Samtec TSW, catalog F-226 p. 1 (`samtec-tsw` in
-  `layout/sources.ts`), offers right-angle (-RA) versions of the same header. Which is the practice for a hand-set
-  jumper: **not sourced**; decided on P3's reach.
+- **P2, a supply's bulk capacitor near the IC it serves.** TI THS4281 data sheet, SLOS432B, §9.1
+  (https://ti.com/document-viewer/THS4281/datasheet/power_supply_recommendations): *"A bulk decoupling capacitor is
+  recommended (6.8 μF to 22 μF) within 1 inch"* and *"a ceramic (0.1 μF) within 0.1 inch of the power input pins"*.
+  **This is another op-amp's sheet**, used as the rule it states; the fitted TLC2272ACP's own sheet asks only that the
+  0.1 µF sit *"as close to the device as possible"* (relayed from the review, not read here). The approved
+  `decaps.max_distance_mm` 10.0 already binds C1 C4 C8 C20 C22 C32 C34, tighter than 25.4.
+- **P3, a user-set jumper near its circuit and reachable.** IPC-2221C §8.1.4 *Accessibility* exists (title only); its
+  text was not read, so **reach as an industry rule is not sourced**. Applied on the repository's own record of reach:
+  CR-SEED-JUMPERS-UNDERSIDE (R28), the underside faces the removable back plate (MC:19) and is reached with it off.
+- **P4, a radial electrolytic laid on its side.** That it is a recognised mounting: IPC-A-610J §7.1.7 *Radial Leads –
+  Horizontal*, §7.1.2.1 *Bend Radius* (Table 7-1), §7.1.2.2 *Space between Seal/Weld and Bend*, §7.2.2.1 *Adhesive
+  Bonding – Nonelevated Components* (titles only: https://www.ipc.org/TOC/IPC-A-610J_TOC.pdf, sha256 7f4381e0...2e4).
+  The maker: Nichicon *Application Guidelines for Aluminum Electrolytic Capacitors*
+  (https://www.nichicon.com/getmedia/8caebfb7-5464-4cb6-b2d9-dad04ab4cc75/e-guide_all.pdf, sha256 7bcf8f75...0ab9): PDF
+  p. 6, horizontal mounting is a made-to-order lead form; p. 9 (12) w, a lead is bent *"prior to soldering without
+  applying too much stress"*; p. 10 (17), *"Do not tilt lay down or twist the capacitor body after the capacitor are
+  soldered"*; p. 11 (21), a fixing material must contain no halide and must not be applied *"all around the end
+  seal"*. The bend: J-STD-001E 6.11 as NASA's comparison quotes it (*What's new in J-STD-001ES*, NASA Workmanship
+  Standards Program, 26 March 2013, https://nepp.nasa.gov/files/24348/What%E2%80%99s%20new%20in%20J-STD-001ES%20032113.pdf,
+  sha256 c941551e...0ae7b, PDF p. 14): *"Leads shall extend at least one lead diameter or thickness but not less than
+  0.8 mm [0.031 in] from the body or weld before the start of the bend radius"*. **The minimum bend radius is not
+  sourced** (IPC-A-610J Table 7-1's text not read).
+- **P5, a right-angle header against a vertical one.** Samtec TSW, catalog F-226 p. 1 (`samtec-tsw`), offers
+  right-angle (-RA) versions of the same header. Which is the practice for a hand-set jumper: **not sourced**; decided
+  on P3's reach.
 - **P6, tall through-hole parts on the underside of a board whose underside faces a removable plate.** **Not sourced**
   as an industry practice (IPC-2221C §8.1.1.2 *Mixed Assemblies* exists, title only). Applied as G332's own words
-  direct, on physical constraint: the rooms (`BOX.rooms`, CR-SEED-BOARD-DEPTH) and the reach record (P3).
+  direct, on physical constraint.
+- **P7, a lead header near the hung board its lead goes to, standing vertical.** **Not sourced.** Applied on physical
+  constraint only. What the footswitch lead header actually needs is **not on record**: the mating housing (no part is
+  chosen for the two-wire lead's main-board end, so its height above the 8.38 posts is unknown), and the wire's route
+  from the main board's underside to J13/J15 on the hung boards' underside (CR-SEED-FSW-WIRE-PADS gives J13/J15's
+  footprint, not the lead's length or path).
+- **P8, a lower part of the same value and rating.** Searched for a current, orderable through-hole radial of 10 µF
+  35 V and 22 µF 35 V whose maker's maximum height is at most 7.4: Rubycon's MH5 (5 mm height; 35 V 10 µF 5 x 5, 22 µF
+  6.3 x 5, *"L+1.5MAX"*) is marked **"OBSOLETE PRODUCTS"** on its own sheet
+  (https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MH5.pdf, sha256 367f8083...); Rubycon's MH7 (7 mm
+  height) prints *"L+1MAX"*, 8.0 at most, over 7.4 (.../MH7.pdf, sha256 89ea773b...); Nichicon's current radial
+  catalogues (CAT.8100M UPJ, UVK; CAT.8100N UPW) tabulate φ8 and up only. **No current maker's sheet for such a part
+  was found**; distributor listings (5 x 5 parts under resellers' own brands, surface-mount cans) are not a maker's
+  sheet and are not taken.
+
+### The electrolytics' dimensions, from both makers (review I-1)
+
+- **ECA-1VM100**, Panasonic M-A series, ABA0000C1218, 01-Sep-25 (`panasonic-m-a` in `layout/sources.ts`): p. 1
+  Dimensions *"øD±0.5"*, *"L ≤ 16：L±1.0"*, øD 5.0: ød 0.5, F 2.0 (F±0.5); p. 3, 35 V, 10 µF, 5.0 x 11.0, ECA1VM100.
+- **UPJ1V220MDD**, Nichicon CAT.8100J (`nichicon-upj-8100j`; Nichicon's document as a distributor hosts it): p. 1
+  *"φD+0.5 MAX."*, *"L + α MAX."* with α 1.0 for φD < 8, P 2.0, φd 0.5; p. 6, 35 V, 22 µF, 5 x 11, UPJ1V220MDD.
+  **The current CAT.8100M no longer lists it**, so whether it is still made is not established (the review's sourcing
+  flag; for parts/electrolytic-22uf-35v-radial-5x11mm.json, not this placement).
+- So each is at most **5.5** across and **12.0** long. `PART_HEIGHTS` now carries the upright pose, 12.0 (the
+  footprint is no longer OPEN); laid on its side a body stands at most 5.5.
 
 ### CR-SEED-G332-PLACEMENT
 
-Controller ruling (the owner may override), citing G332. **All seventeen go on the UNDERSIDE, standing vertical, each in
-the region under its own circuit** (`TALL_PARTS`, `UNDERSIDE_REGIONS` in `layout/tall-parts.ts`):
+Controller ruling (the owner may override), citing G332. **All seventeen go on the UNDERSIDE, standing vertical, on
+their present footprints, each in the region under its own circuit** (`TALL_PARTS`, `UNDERSIDE_REGIONS`):
 
-| part | face, orientation | region | serves |
+| part | face, orientation, part | region | serves |
 | --- | --- | --- | --- |
-| J8, J9 | underside, vertical 1x03 with shunt | under audio_in (x 74.97..111.16, y 0.60..55.89) | the input stages' selectors |
-| J10, J11 | underside, vertical 1x03 with shunt | under audio_out (x 1.50..36.59, y 0.60..55.89) | the output stages' selectors |
+| J8, J9 | underside, vertical 1x03 with shunt, TSW-103-07-G-S | under audio_in (x 74.97..111.16, y 0.60..55.89) | the input stages' selectors |
+| J10, J11 | underside, vertical 1x03 with shunt, TSW-103-07-G-S | under audio_out (x 1.50..36.59, y 0.60..55.89) | the output stages' selectors |
 | J12 | underside, vertical 1x02 | front left (x 1.50..56.33, y 55.89..85.66) | FSW1's lead (J13), R101 C78 R102 |
 | J14 | underside, vertical 1x02 | front right (x 56.33..111.16, y 55.89..85.66) | FSW2's lead (J15), R103 C79 R104 |
-| C1 | underside, upright | underside_tall | U1's and U2's input (VIN_9V) |
-| C4 | underside, upright | underside_tall | U1's 3.3 V output |
-| C6, C8 | underside, upright | under power (x 74.97..111.16, y 55.89..85.66) | the VMID divider; U3's supply |
-| C20, C22 | underside, upright | under audio_in | U4's, U5's supply |
-| C26, C30, C32, C34, C35 | underside, upright | under audio_out | the output DC blocks; U6's, U7's supply; the output bias |
+| C1, C4 | underside, upright, ECA-1VM100 | underside_tall | U1's and U2's input (VIN_9V); U1's 3.3 V output |
+| C6, C8 | underside, upright, ECA-1VM100 | under power | the VMID divider; U3's supply |
+| C20, C22 | underside, upright, ECA-1VM100 | under audio_in | U4's, U5's supply |
+| C26, C30 | underside, upright, UPJ1V220MDD | under audio_out | the output DC blocks |
+| C32, C34, C35 | underside, upright, ECA-1VM100 | under audio_out | U6's, U7's supply; the output bias |
 
-- **Why the headers are vertical on the underside, not right-angle on the top:** a right-angle header's shunt would be
-  low enough for the top face, but the top face is reached only with the board out (P3, R28); on the underside the
-  shunt is changed with the back plate off. 8.64 (`PART_HEIGHTS`) fits the lip band's 17.0 net with 8.36 to spare.
-  J12 and J14: 8.38 unmated; **the mating housing's height is not on record** (heights.ts says so), and 8.62 of room
-  is left for it in the lip band; the lead's route to J13/J15 is not on record either.
-- **Why the electrolytics stand upright on the underside, not laid on the top:** (1) **neither part's maximum diameter
-  or length is on record**: Panasonic's M-A sheet (ABA0000C1218) timed out again on 2026-12-04, and Nichicon CAT.8100M
-  (UPJ) prints *"φD+0.5max."* and *"L ± 1.5"* on p. 1 but tabulates φ8 and up only, so its 5 x 11 row is not there and a
-  sibling's figure is not taken. A laid pose's height IS the diameter and its courtyard is the length plus the bend,
-  so no lay-down footprint can be drawn from the maker's dimensions, and none is drawn. (2) The maker sells horizontal
-  mounting as a formed-lead product (P4), formed before soldering, and the bend distance and the securing are not
-  sourced. (3) Laid, the nominal body alone covers 11.0 x 5.0 = 55.0 mm2 of the top face, against
-  the upright courtyard's 30.25 (its Ø5.50 circle's square), before the leads and the bend are added. Upright on the underside needs no new
-  footprint and the nominal 11.0 leaves 6.0 of the lip band's 17.0. **They stay OPEN heights:** `undersideFit` refuses
-  each by name until both sheets are read.
-- **No other part is caught.** The test derives the set from the model: every part not anchored, owner-placed, on a
-  hung board, on a codec page, or in an approved underside block, whose recorded height or nominal case exceeds 7.4. The
-  5 mm discs and the DIN0207 resistors stay OPEN and short on every reading (5.6; Ø2.5).
-- **The fit, measured** (`g332-placement/measure.ts`, layout data, 0.1 mm grid, courtyard bounding rectangles,
-  placer clearance 0.25): top free 6,503.8 against 2,970.4 top-only need; underside free 3,885.4 against 2,321.1;
-  either-face need 3,177.9; 82 % overall. By region, need against room outside the underside zones: under audio_in
-  133.4 / 196.3; under power 66.1 / 438.9; front left 24.0 / 499.7; front right 24.0 / 722.4; underside_tall (C1, C4,
-  with its own ten) 848 / 1,090.3. **Under audio_out does NOT fit outside the zones: 232.5 against 122.0.** The 110.5
-  over sits in underside_tall's rectangle where it overlaps (x 24.10..36.59), taking that zone to **88 %** by bounding
-  rectangles (Task 7's review I3 found the earlier zone unplaceable at about 95 %). codec_path stays 79 %.
-- **Deviation from the brief, recorded:** the fit is measured by a new script from the layout data, not by
-  `intent-area/measure.ts`, because that script reads the committed board, which still carries the RV16AF-41's
-  courtyards and the Seed before G331: it reports top free 4,966.9 where the layout data gives 6,503.8. The method
-  (free room less grown fixed courtyards and holes; need (w + s)(h + s)) is the same.
-- **Cost if wrong:** six headers and eleven capacitors on the other face; the open heights keep the capacitors refused
-  until read, so a wrong length cannot pass silently.
+- **The electrolytics, weighed on the three practices the owner was told about (review I-1, I-2):**
+  - **(c) a lower part:** none current from a maker's sheet (P8). Not available.
+  - **(b) laid on the top face:** it fits the height, 5.5 against 7.4 net. It needs leads formed before soldering
+    (P4), a fixing that keeps off the end seal, and a bend radius that is not sourced. Its courtyard is at least the
+    body 12.0 + the 0.8 straight run + half the 0.5 lead + the 1.6 pad's half, 13.85 long, plus KiCad's 0.5 canned-cap
+    courtyard margin each end (KLC F5.3, R25), **14.85 x 6.5 = 96.5 mm2 before any bend radius**, against the upright
+    footprint's 7.5 x 7.5 = 56.25 (KiCad's CP_Radial_D5.0mm_P2.00mm courtyard, Ø7.5). It would go on the top face,
+    which the packing below shows cannot hold even the approved zones' own parts.
+  - **(a) upright on the underside:** 12.0 against the lip band's 17.0 net and the centre's 20.0; no new footprint;
+    the smaller courtyard. Through-hole parts on the secondary side are not sourced as a practice (P6).
+  - **Ruled (a)**, on physical constraint: (c) is not available, and (b) puts about 1.7 times the area on the face
+    with the least room. No lay-down footprint is written, since none is chosen. Laying down stays the lever if the
+    owner frees top-face room (the blocker below).
+- **The headers J8-J11 stand vertical on the underside**, not right-angle on the top: the top face is reached only
+  with the board out (P3, R28); the underside with the back plate off. 8.64 fits the lip band's 17.0 net by 8.36.
+- **J12 and J14 stand vertical on the underside on P7, which is not sourced.** Reach does not decide them (they are
+  lead headers, not jumpers; review I-3). They go to the underside because 8.38 unmated is over the top's 7.4 and a
+  right-angle header's mated housing is not on record either; vertical leaves 8.62 of the lip band for a housing whose
+  height is not on record. **What would settle it:** the lead's mating part and its route to J13/J15.
+- **No other part is caught:** the test derives the set from the model and the recorded heights. The 5 mm discs and
+  the DIN0207 resistors stay OPEN; the one reading of each is short (5.6; Ø2.5), and the test does NOT cover them
+  (review M-4).
+- **All seventeen moves rest on the 8.4 board depth** (CR-SEED-BOARD-DEPTH), which rests on the open axis-boss
+  question (CR-SEED-POT-PTV09): if the boss holds the pot body 3.5 off the board, the top room returns to about 10.9
+  net and most of the seventeen fit the top face (review M-6).
+
+### Finding, for the owner: the main board is not shown to place (BLOCKED)
+
+`pack.ts` packs every part at the placer's clearance against the real keep-outs (each lead tail kept off a pot body,
+a wall jack's body and the hung boards; each underside body off the Seed zone). A greedy first fit, so a part it
+cannot place is "not shown to place", not "proven impossible". Its controls: codec_path's 83 parts place in their zone
+(positive); underside_tall's ten at revision 2's bounds do not, C5 left over, as the review found by hand (negative).
+
+- **The whole board, with the seventeen where G332 puts them and the approved zones (revision 2's I-4/I-5 bounds): 146
+  of 268 placed, 122 not**: audio_in 28, audio_out 23, power 6, underside_tall 1 (C5), the seventeen 12, panel 22, io
+  26, bypass 4. `tests/circuits/h7-seed-prototype-tall-parts.test.ts` "THE BOARD PLACES" fails naming each.
+- **The approved top-face zones do not hold their own parts:** each packed alone, less the parts G332 moves, audio_in
+  places 9 of 32, audio_out 5 of 26, power 10 of 14. Their outer thirds lie over the underside wall jacks, whose bodies sit on the underside, so no
+  through-hole part's lead may come through there; the pots, buttons and their pads take most of the rest.
+- **Without any zone, 121 of 268 are still not placed**; 200 DIN0207 resistors packed alone on an otherwise empty board
+  stop at 65 (the board carries 98). The gap is too large to be the greedy packer's alone.
+- **This is not G332's to settle.** Where the board's through-hole parts can go is now an owner question: what the
+  board may give up or change (for example the 83 unfitted codec footprints kept by G328, the resistors' footprint, the
+  hung boards' z, which this packing treats as blocking both faces because it is open). No option is chosen here.
+- **Cost if wrong:** the placement is proposed and the regions are data, but no run can succeed until the board's room
+  is settled; the checks say so by name.
 
 ## Choices left open
+
 
 Each is a choice this task could not close from evidence it read. None is stood in for; each is in
 `OPEN_PART_CHOICES` in `circuits/h7-seed-prototype/parts.ts`.
