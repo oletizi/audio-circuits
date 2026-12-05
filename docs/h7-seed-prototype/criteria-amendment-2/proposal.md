@@ -1,4 +1,9 @@
-Proposed amendment to the approved criteria for the pot swap (G329, G330, G331) and the owner's G332, revision 3
+Proposed amendment to the approved criteria for the pot swap (G329, G330, G331) and the owner's G332, revision 4
+
+**STATUS: BLOCKED. The main board is not shown to place** ("The board does not place", below): with the seventeen
+where G332 puts them, a packing at the placer's clearance against the real keep-outs leaves 122 of 268 parts without a
+legal spot, and the approved top-face zones audio_in, audio_out and power do not hold even their own parts. That is an
+owner question before any of this can be approved; the placement below is proposed on its own terms only.
 
 This is for the controller to put to the owner, and nothing in it has been applied. These files are unedited:
 - floorplan-intent.json
@@ -10,17 +15,21 @@ This is for the controller to put to the owner, and nothing in it has been appli
 An agent never authors the criteria its own artifact is judged by. These are the producing agent's proposal, and they
 bind only after independent review and the owner's approval.
 
-Revision 3 answers the owner's G332 (docs/known-gaps.md): *"I want to do as much of industry standard practice as
-possible. Place the parts accordingly, choosing the top or the bottom side of the pcb as necessary considering physical
-constraints"*. Neither option of revision 2's "For the owner to choose" was chosen; that section is replaced by "The
-G332 placement", the last section. Every item of revision 2 that the independent review corrected (R-1, M1, R-7, R-2,
-M3, R-3, R-4, R-5, R-6, I-1, I-3, I-4, I-5, I-6, I-7, I-8, M4) is kept; M2, I-2, M3, I-6 and M7 now carry G332's text
-instead of pointing at the choice. Revision 2 is kept beside this file as proposal-revision-2.md, the text the drawing
-criteria-amendment-2.png shows.
+Revision 4 answers the independent review of revision 3
+(.superpowers/sdd/2026-12-02-h7-seed-prototype-layout/g332-review.md): C-1 (area figures hid that the left underside
+does not pack; replaced by a packing), I-1 (both makers give the electrolytics' maxima: D 5.5, L 12.0), I-2 (lower
+parts weighed), I-3 (J12/J14's practice marked not sourced, their needs stated), I-4 (near_own_circuit now has a check
+that fails until the board is placed), I-5 (the fit test replaced by a packing check with a positive and a negative
+control). Revision 3 answered the owner's G332 (docs/known-gaps.md): *"I want to do as much of industry standard
+practice as possible. Place the parts accordingly, choosing the top or the bottom side of the pcb as necessary
+considering physical constraints"*; neither option of revision 2 was chosen. Every item of revision 2 that its review
+corrected (R-1, M1, R-7, R-2, M3, R-3, R-4, R-5, R-6, I-1, I-3, I-4, I-5, I-6, I-7, I-8, M4) is kept. Revision 2 is
+kept beside this file as proposal-revision-2.md, the text the drawing criteria-amendment-2.png shows (that drawing's
+generator now refuses to re-render, since the electrolytics' height it drew as "not on record" is recorded).
 
 The placement and the practices it rests on are docs/h7-seed-prototype/decisions.md, CR-SEED-G332-PLACEMENT (each a
-controller ruling the owner may override); the data is circuits/h7-seed-prototype/layout/tall-parts.ts; the fit is
-`bun docs/h7-seed-prototype/g332-placement/measure.ts`.
+controller ruling the owner may override); the data is circuits/h7-seed-prototype/layout/tall-parts.ts; the packing is
+docs/h7-seed-prototype/g332-placement/pack.ts, run by tests/circuits/h7-seed-prototype-tall-parts.test.ts.
 
 Directory: drafted/h7-seed-prototype/h7-seed-prototype/. Line numbers are at HEAD; the two criteria files are unchanged
 since cf77c54c, and their sha256 still match APPROVAL.md. Each item gives the file and line, the exact old text, the
@@ -51,17 +60,12 @@ record as 0 (commit b4af6ecd).
   - the 1x03 headers with shunt J8 and J9 (audio_in) and J10 and J11 (audio_out), 8.64 each;
   - the 1x02 footswitch lead headers J12 and J14 (panel), 8.38 each.
   - J20 (8.64) and J21 (8.38) are also above 7.4, but they are already on the underside (underside_jumpers, R28).
-- **Not on record, and above 7.4 even at the nominal size:** the eleven 5 x 11 mm radial electrolytics on
-  CP_Radial_D5.0mm_P2.00mm:
-  - C1, C4, C6 and C8 (power);
-  - C20 and C22 (audio_in);
-  - C26, C30, C32, C34 and C35 (audio_out).
-
-  Their part files give only the nominal case: parts/electrolytic-10uf-35v-radial-5x11mm.json (ECA-1VM100, "case size
-  (diameter x L) 5.0 x 11.0mm") and parts/electrolytic-22uf-35v-radial-5x11mm.json (UPJ1V220MDD, "5x11"). Neither gives
-  a tolerance or a seated height, so heights.ts keeps the footprint OPEN, and the checks refuse it by name. The nominal
-  11.0 alone is 3.6 over 7.4. These parts were already over the old 9.7, unseen, because the intent test read an open
-  height as 0.
+- **Recorded since revision 3, 12.0 upright (above 7.4):** the eleven 5 x 11 mm radial electrolytics on
+  CP_Radial_D5.0mm_P2.00mm: C1, C4, C6 and C8 (power); C20 and C22 (audio_in); C26, C30, C32, C34 and C35 (audio_out).
+  Panasonic M-A ABA0000C1218 (01-Sep-25) p. 1, *"øD±0.5"*, *"L ≤ 16：L±1.0"*, for ECA-1VM100 (p. 3, 5.0 x 11.0);
+  Nichicon CAT.8100J p. 1, *"φD+0.5 MAX."*, *"L + α MAX."*, α 1.0, for UPJ1V220MDD (p. 6, 5 x 11). So D 5.5 and L 12.0
+  at most; PART_HEIGHTS carries 12.0 (heights.ts). They were over the old 9.7 too, unseen, because the intent test once
+  read an open height as 0.
 - **Not on record, probably short:** the 5 mm discs (33 parts) and the DIN0207 axial resistors (98 parts). Their one
   reading so far is 5.6 for the discs (Vishay K series), and Ø2.4 to 2.5 lying flat for the resistors. They stay where
   they are, and the intent test names them until their sheets are read.
@@ -139,7 +143,7 @@ New: G332's text, given in "The G332 placement" (M2 there).
 
 Old: "open_heights": "Three footprints have no fetched height (OPEN_HEIGHTS in layout/heights.ts): the 5 mm radial electrolytic, the 5 mm disc and the DIN0207 axial resistor. Each is short on every reading so far, and is placed on the top face, but no figure has been read for the fitted parts, and Task 9's height check refuses them until one is."
 
-New: "open_heights": "Three footprints have no fetched height (OPEN_HEIGHTS in layout/heights.ts). The 5 mm radial electrolytic (5 x 11 mm parts: nominal 11.0, 3.6 over 7.4, seated maximum not on record) does NOT fit the top face on any reading; its eleven parts stand upright on the underside (G332, CR-SEED-G332-PLACEMENT), where the nominal is 6.0 inside the lip band's 17.0 net; the seated maximum is still not on record, and the height check refuses them by name until both data sheets are read. The 5 mm disc (one reading 5.6) and the DIN0207 axial resistor (Ø2.4-2.5 lying) are short on every reading so far and are placed on the top face, but no figure has been read for the fitted parts: tests/circuits/h7-seed-prototype-intent.test.ts names each one, and Task 9's height check refuses them, until one is."
+New: "open_heights": "Two footprints have no fetched height (OPEN_HEIGHTS in layout/heights.ts). The 5 mm radial electrolytic is no longer open: 12.0 upright from both makers' sheets (PART_HEIGHTS), 4.6 over 7.4, so its eleven parts stand upright on the underside (G332, CR-SEED-G332-PLACEMENT), 5.0 inside the lip band's 17.0 net. The 5 mm disc (one reading 5.6) and the DIN0207 axial resistor (Ø2.4-2.5 lying) are short on every reading so far and are placed on the top face, but no figure has been read for the fitted parts: tests/circuits/h7-seed-prototype-intent.test.ts names each one, and Task 9's height check refuses them, until one is."
 
 Reason: the review's M3 and M5. The old "short on every reading" was false for the electrolytics.
 
@@ -244,8 +248,9 @@ Line 125, underside_tall. Change these parts of the text:
 - "The ten courtyards fill 754 of its 1,601 mm2 (47%)" becomes "The ten courtyards fill 754 of its 1,479 mm2 (51%)".
 
 "At least 4 from the rear wall (the lip band, MC:153)" still holds, because U2 (17.01) does not fit the lip band's 17.0
-net (R-5). The packing sentence (four cans, 35.11 down) still fits the 46.36 depth. G332 adds C1 and C4 (66.1 mm2 at
-the placer's clearance) and the audio_out overflow ("The G332 placement").
+net (R-5). **The packing sentence (four cans, 35.11 down) no longer holds** (review C-1): packed against the PTV09A-6 bodies,
+the buttons' pads and J19's pads, the zone's own ten do not place at these bounds (C5 is left over). Line 125's
+packing sentence is struck; what replaces it waits on the owner ("The board does not place").
 
 Line 126, codec_path:
 - "y 4.00..54.19" becomes "y 4.00..50.36";
@@ -309,35 +314,40 @@ each footswitch lead header in the front band on its footswitch's side.
 | C20, C22 | underside, upright | under audio_in | U4's and U5's supply |
 | C26, C30, C32, C34, C35 | underside, upright | under audio_out | the output DC blocks; U6's and U7's supply; the output bias |
 
-Why not lower parts on the top face (CR-SEED-G332-PLACEMENT, in short):
-- Right-angle headers would be low enough, but the top face is reached only with the board out (R28), so a shunt there
-  is not user-settable in the box.
-- Laying the electrolytics down is a recognised mounting (IPC-A-610J §7.1.7; the maker sells it as a formed-lead
-  part), but neither part's maximum diameter or length is on record, so a lay-down footprint and height cannot be drawn
-  from the maker's dimensions, and none is. Upright on the underside needs no new footprint.
+The parts: J8-J11 are TSW-103-07-G-S with an SNT-100 shunt; J12 and J14 the 1x02 TSW; C1 C4 C6 C8 C20 C22 C32 C34 C35
+ECA-1VM100; C26 C30 UPJ1V220MDD. No part changes.
 
-Heights, net of the 1 mm tolerance (R39), against the lip band's 17.0 wherever a region reaches within 4 of a wall:
-headers 8.64 and 8.38 fit (J12 J14's mating housing is not on record; 8.62 is left for it); the electrolytics' seated
-maximum is not on record, so the check REFUSES each by name (`undersideFit`, layout/tall-parts.ts) until the two data
-sheets are read. Their nominal 11.0 is 6.0 inside the 17.0.
+How the electrolytics were decided, on the three practices the owner was told about (decisions.md P4, P8):
+- **A lower part** of the same value and rating: no current maker's sheet found (Rubycon's 5 mm-high MH5 is marked
+  obsolete by Rubycon; 7 mm-high parts reach 8.0, over 7.4; Nichicon's current radial catalogues start at φ8).
+- **Laid on the top face:** 5.5 high fits 7.4; leads formed before soldering (Nichicon), at least 0.8 straight before
+  the bend (J-STD-001E 6.11), fixed with a halide-free material kept off the end seal (Nichicon); the bend radius is not
+  sourced. Its courtyard is at least 14.85 x 6.5 = 96.5 mm2, against 56.25 upright, on the face with the least room.
+- **Upright on the underside:** 12.0 in the lip band's 17.0; ruled, on physical constraint.
+- Right-angle headers would be low enough for the top, but the top face is reached only with the board out (R28).
+- J12 and J14 rest on a practice that is **not sourced** (P7); their mating housing and the lead's route to J13/J15 are
+  not on record.
 
-## The fit, measured
+Every move rests on the 8.4 board depth, which rests on the open axis-boss question (CR-SEED-POT-PTV09): if the boss
+holds the pot body 3.5 off the board, the top room returns to about 10.9 net and most of the seventeen fit the top.
 
-`bun docs/h7-seed-prototype/g332-placement/measure.ts`, from the layout data (the committed board is stale: it still
-carries the RV16AF-41's courtyards, and reports top free 4,966.9 against the layout data's 6,503.8), on a 0.1 mm grid,
-courtyards as bounding rectangles, at the placer's clearance 0.25. Necessary conditions, not a packing.
+## The board does not place
 
-- By face: top free 6,503.8 against 2,970.4 for the top-only blocks; underside free 3,885.4 against 2,321.1 for the
-  underside blocks with the seventeen; the either-face blocks (bypass, panel, io) need 3,177.9; 82 % overall.
-- By region, need against the room outside every underside zone:
-  - under audio_in: 133.4 against 196.3 (and 383.6 more inside codec_path's rectangle);
-  - under power: 66.1 against 438.9;
-  - front left: 24.0 against 499.7; front right: 24.0 against 722.4;
-  - underside_tall: C1 and C4 (66.1) join its own ten (781.8) in 1,090.3.
-- **Under audio_out does not fit outside the zones: 232.5 against 122.0.** The 110.5 over sits inside underside_tall's
-  rectangle where the two overlap (x 24.10..36.59), beside that zone's cans. underside_tall is then **88 %** full by
-  bounding rectangles (Task 7's review I3 found the earlier zone unplaceable at about 95 %); codec_path is 79 %. The
-  owner should know the left underside is the tight place.
+`pack.ts` places every main-board part, most constrained first, at the placer's clearance 0.25, against the real
+keep-outs from the layout data: no lead tail inside a pot body, over a wall jack's body (the jacks sit on the
+underside) or over a hung board (z open); no underside body in the Seed zone. A greedy first fit: what it cannot place
+is not shown to place. Controls: codec_path's 83 place in their zone; underside_tall's ten at these bounds do not.
+
+- **With the seventeen where G332 puts them and the approved zones: 146 of 268 placed, 122 not** (audio_in 28,
+  audio_out 23, power 6, underside_tall 1, the seventeen 12, panel 22, io 26, bypass 4).
+- **The approved top-face zones do not hold their own parts:** less the seventeen, audio_in places 9 of 32, audio_out
+  5 of 26, power 10 of 14. Their outer thirds lie over the wall jacks' bodies, and the pots and buttons take most of
+  the rest.
+- **With no zones at all, 121 are still left;** 200 DIN0207 resistors alone stop at 65, and the board carries 98.
+- So the region rules below cannot be shown to hold until the board's room is settled. What the board may give up or
+  change (for example the 83 unfitted codec footprints kept by G328, the resistors' footprint, the hung boards' z,
+  treated here as blocking both faces because it is open) is the owner's; no option is chosen here.
+- Not drawn (review M-7): the placement goes as text; a plan-view drawing waits until there is a placement to draw.
 
 ## Criteria text
 
@@ -348,8 +358,8 @@ floorplan-intent.json:
   (circuits/h7-seed-prototype/layout/heights.ts) above 7.4, the 8.4 from the top face to the panel's inner face
   (CR-SEED-BOARD-DEPTH) less the 1 mm tolerance (MC:285): TO-220 U2 17.01, disc C87 16.8, the 8 mm electrolytics C5 C13
   C18 C23 C24 C27 C28 13.0, R-78E U1 10.9; and, by G332 (CR-SEED-G332-PLACEMENT), the regulators' 5 x 11 electrolytics
-  C1 (U1 and U2's input, VIN_9V) and C4 (U1's output), placed with the parts they serve (nominal 11.0, seated maximum
-  not on record). They go on the underside, in the centre room (20.0 net), never in the lip band (17.0 net), which U2
+  C1 (U1 and U2's input, VIN_9V) and C4 (U1's output), placed with the parts they serve (12.0 upright at most, Panasonic
+  M-A p. 1, PART_HEIGHTS). They go on the underside, in the centre room (20.0 net), never in the lip band (17.0 net), which U2
   would not fit. Zone: context.outline_derivation.zones.underside_tall."
   Reason: G332; C1 and C4 serve U1 and U2, which are in this block (P2).
 - **I-2c, the moved refs leave their page blocks.** Line 32 (audio_in) loses C20 C22 J8 J9; line 38 (audio_out) loses
@@ -369,7 +379,8 @@ floorplan-intent.json:
 - **I-9, line 121 and a new zone (zones).** After `"power": [0.67, 0.65, 1.0, 1.0]` add `"underside_power": [0.742, 0.65, 1.0, 1.0]`.
   Its why (after line 129): "x 82.87..111.16, y 55.89..85.66 on the underside: under the power zone, from the Seed zone's
   right edge (x 82.87, the same fraction 0.742, so the two touch and do not overlap). 431.1 mm2 free against 66.1
-  needed (g332-placement/measure.ts's method)." Reason: a zone holds C6 C8 by the DC jack without overlapping another
+  needed, by the area method of revision 3; whether the engine reads a shared edge as an overlap is not shown (no resolver
+  run; review M-5)." Reason: a zone holds C6 C8 by the DC jack without overlapping another
   underside zone, which the other three new blocks cannot have (their notes).
 - **M7, line 101 (where_the_blocks_came_from).** Old clause: "parts too tall for the top face (heights.ts) go to
   underside_tall;" New: "parts too tall for the top face (heights.ts, or whose nominal case is: the 5 x 11
@@ -389,7 +400,7 @@ placement-rules.json:
   graded by zone_containment at error severity." New: "floorplan-intent.json zones audio_in and audio_out, graded by
   zone_containment at error severity; for the stages' parts on the underside (G332), proximity.near_own_circuit."
 - **N-2, a new rule after proximity.decoupling (line 62), `proximity.near_own_circuit`:**
-  `"near_own_circuit": {"what": "Each part G332 moved to the underside lies in the region under its own circuit: its courtyard's centre inside UNDERSIDE_REGIONS[region] for its entry in TALL_PARTS (circuits/h7-seed-prototype/layout/tall-parts.ts).", "why": "The owner's G332 (docs/known-gaps.md): industry standard practice, a part near the circuit it serves (decisions.md CR-SEED-G332-PLACEMENT, P1-P3). The regions are the approved top-face zones of each part's page taken on the underside, underside_tall for the regulators' caps, and the front band on each footswitch's side for J12 J14.", "enforced_by": "not yet: a check after the run, reading tall-parts.ts (Task 9's); until then only underside_power's zone and, for C1 C4 C8 C20 C22 C32 C34, the decap rule (10.0) hold any of it. The placer's connectivity stage is EXPECTED to put the unzoned ones near their nets, and nothing enforces it before that check exists."}`
+  `"near_own_circuit": {"what": "Each part G332 moved to the underside lies in the region under its own circuit: its courtyard's centre inside UNDERSIDE_REGIONS[region] for its entry in TALL_PARTS (circuits/h7-seed-prototype/layout/tall-parts.ts).", "why": "The owner's G332 (docs/known-gaps.md): industry standard practice, a part near the circuit it serves (decisions.md CR-SEED-G332-PLACEMENT, P1-P3). The regions are the approved top-face zones of each part's page taken on the underside, underside_tall for the regulators' caps, and the front band on each footswitch's side for J12 J14.", "enforced_by": "tests/circuits/h7-seed-prototype-tall-parts.test.ts, NEAR OWN CIRCUIT: reads each part's pose and face on the committed board and FAILS BY NAME until each is in its region; it fails today, since the board does not place them. The grader does not run it; until Task 9 puts it in the run's checks, the test is where it can fail. underside_power's zone and, for C1 C4 C8 C20 C22 C32 C34, the decap rule (10.0) hold part of it in the run itself."}`
 
 ## Code that goes with this text, in the same change (not criteria; listed so it is not missed)
 
@@ -401,6 +412,9 @@ placement-rules.json:
 - **M4** as above: the fit test's pot-room assertions go, and measure.ts / measure.py drop the pot lever.
 
 ## Until the amendment lands, these checks fail by name
+
+- "THE BOARD PLACES" (tests/circuits/h7-seed-prototype-tall-parts.test.ts), until the owner settles the board's room;
+- "NEAR OWN CIRCUIT", until the board is placed;
 
 - "every block of the intent is the model's page less the stated cuts" (M8);
 - "every part too tall for the top face is in an underside block";
