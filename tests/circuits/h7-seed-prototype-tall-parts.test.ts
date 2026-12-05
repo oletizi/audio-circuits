@@ -15,6 +15,7 @@
 import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
+import { spawnSync } from "node:child_process"
 import { DESIGNATORS, PAGE_GROUPS, h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
 import { BOARD_GEOMETRY_SOURCE } from "../../circuits/h7-seed-prototype/layout/board-geometry.ts"
 import { BOX } from "../../circuits/h7-seed-prototype/layout/box.ts"
@@ -116,3 +117,32 @@ test("the headers fit the underside's lip-band room net of the tolerance; the el
     }
   }
 })
+
+test("G332's fit, measured from the layout data: each face holds its need, and each region's overflow into a zone is stated", () => {
+  const root = path.resolve(import.meta.dir, "../..")
+  const run = spawnSync("bun", [path.join(root, "docs/h7-seed-prototype/g332-placement/measure.ts")], { encoding: "utf8", cwd: root })
+  if (run.status !== 0) throw new Error(`the G332 measure did not run (exit ${String(run.status)}): ${run.stderr}. The fit is unchecked; this is a failure, not a skip.`)
+  const out: unknown = JSON.parse(run.stdout)
+  const get = (v: unknown, ...keys: readonly string[]): unknown => keys.reduce<unknown>((o, k) => {
+    if (typeof o !== "object" || o === null || !(k in o)) throw new Error(`the G332 measure's output has no ${keys.join(".")}`)
+    return Object.entries(o).find(([key]) => key === k)?.[1]
+  }, v)
+  const n = (v: unknown): number => {
+    if (typeof v !== "number") throw new Error("not a number")
+    return v
+  }
+  expect(n(get(out, "faces", "fill_percent"))).toBeLessThan(100)
+  const regions = get(out, "regions")
+  const zones = get(out, "zones")
+  if (!Array.isArray(regions) || !Array.isArray(zones)) throw new Error("no regions or zones")
+  const zoneNames = new Set(zones.map((z) => String(get(z, "zone"))))
+  for (const r of regions) {
+    const name = String(get(r, "region"))
+    const overflow = n(get(r, "overflow"))
+    // a region that IS a zone (underside_tall) holds its parts as zone members: they are counted in that zone's fill
+    const want = zoneNames.has(name) ? 0 : Math.max(0, Math.round((n(get(r, "need")) - n(get(r, "free_outside_underside_zones"))) * 10) / 10)
+    expect(`${name} ${overflow}`).toBe(`${name} ${want}`)
+    expect(`${name} ${overflow <= n(get(r, "free"))}`).toBe(`${name} true`)
+  }
+  for (const z of zones) expect(`${String(get(z, "zone"))} ${n(get(z, "fill_percent")) < 100}`).toBe(`${String(get(z, "zone"))} true`)
+}, 60_000)
