@@ -18,24 +18,6 @@ import { heightOf } from "./heights.ts"
 import { MAIN_OUTLINE } from "./outline.ts"
 import type { Rect } from "./pose.ts"
 
-/** A nominal case figure that puts a footprint over the top room although its height is OPEN (heights.ts). */
-export interface NominalCase {
-  readonly nominal: number
-  readonly source: string
-}
-
-/**
- * The 5 mm radial electrolytic's nominal length. It is NOT a height: no tolerance and no seated maximum is on record
- * (OPEN_HEIGHTS in ./heights.ts keeps the footprint open and `heightOf` refuses it). It is used only to say that the
- * part cannot stay on the top face, since the nominal alone is above the 7.4 there.
- */
-export const NOMINAL_OVER_TOP: Readonly<Record<string, NominalCase>> = {
-  "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm": {
-    nominal: 11.0,
-    source: "parts/electrolytic-10uf-35v-radial-5x11mm.json (ECA-1VM100: 'case size (diameter x L) 5.0 x 11.0mm', Panasonic M-A as fetched 2026-09-30) and parts/electrolytic-22uf-35v-radial-5x11mm.json (UPJ1V220MDD: '5x11'); nominal only",
-  },
-}
-
 export type RegionName = "under_audio_in" | "under_audio_out" | "under_power" | "underside_tall" | "front_left" | "front_right"
 
 export interface Region {
@@ -71,10 +53,24 @@ export const UNDERSIDE_REGIONS: Readonly<Record<RegionName, Region>> = {
 
 export type Practice = "near-circuit" | "bulk-within-1in" | "jumper-reachable" | "vertical-not-right-angle" | "underside-upright-not-laid" | "lead-toward-hung-board"
 
+/**
+ * Each practice, the entry of docs/h7-seed-prototype/decisions.md (CR-SEED-G332-PLACEMENT, "The practices") that
+ * states it, and whether that entry cites a source for it. An unsourced practice is applied only as the entry says,
+ * and is never presented as industry practice (the brief: "not applied silently").
+ */
+export const PRACTICES: Readonly<Record<Practice, { readonly entry: string; readonly sourced: boolean }>> = {
+  "near-circuit": { entry: "P1", sourced: true },
+  "bulk-within-1in": { entry: "P2", sourced: true },
+  "jumper-reachable": { entry: "P3", sourced: false },
+  "vertical-not-right-angle": { entry: "P5", sourced: false },
+  "underside-upright-not-laid": { entry: "P4", sourced: true },
+  "lead-toward-hung-board": { entry: "P7", sourced: false },
+}
+
 export interface TallPart {
   readonly ref: string
   readonly footprint: string
-  readonly face: "bottom"
+  readonly face: "top" | "bottom"
   /** How the body stands on the underside: a header's posts and an electrolytic's can both perpendicular to the board. */
   readonly orientation: "vertical"
   readonly region: RegionName
@@ -98,7 +94,7 @@ export const TALL_PARTS: readonly TallPart[] = [
   part("J10", H3, "under_audio_out", "the left output stage's selector (audio_out)", SELECTOR),
   part("J11", H3, "under_audio_out", "the right output stage's selector (audio_out)", SELECTOR),
   part("J12", H2, "front_left", "footswitch 1's lead to the hung board (J13) and its pull-up and filter R101, C78, R102", ["near-circuit", "lead-toward-hung-board", "vertical-not-right-angle"]),
-  part("J14", H2, "front_right", "footswitch 2's lead to the hung board (J15) and its pull-up and filter R103, C79", ["near-circuit", "lead-toward-hung-board", "vertical-not-right-angle"]),
+  part("J14", H2, "front_right", "footswitch 2's lead to the hung board (J15) and its pull-up and filter R103, C79, R104", ["near-circuit", "lead-toward-hung-board", "vertical-not-right-angle"]),
   part("C1", CP5, "underside_tall", "U1's and U2's input bulk (VIN_9V, at U1.1 and U2.1; both regulators are in underside_tall)", BULK),
   part("C4", CP5, "underside_tall", "U1's 3.3 V output bulk (the R-78E is in underside_tall)", BULK),
   part("C6", CP5, "under_power", "the VMID divider's reference cap (R6, R7), at U3's input", COUPLING),
@@ -130,6 +126,7 @@ export interface UndersideFit {
  * an OPEN footprint: a part whose height is not on record is refused, never passed.
  */
 export function undersideFit(p: TallPart): UndersideFit {
+  if (p.face !== "bottom") throw new Error(`${p.ref} is placed on the ${p.face} face; the underside rooms do not judge it`)
   const height = heightOf(p.footprint).above
   const lip = inLipBand(UNDERSIDE_REGIONS[p.region].rect)
   const room = (lip ? BOX.rooms.lipBand.room.value : BOX.rooms.centre.room.value) - BOX.tolerance.value
