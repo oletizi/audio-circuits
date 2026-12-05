@@ -17,6 +17,7 @@ PT2399_RULES := $(PCB_REPO_ROOT)/circuits/pt2399-core/placement-rules.json
 
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
+.PHONY: build-guide-pt2399-core check-build-guide-pt2399-core
 
 # The headless Tools > Update PCB from Schematic (tools/pcb/update-from-schematic.ts):
 # puts every schematic component on the board, with its fields, its schematic
@@ -205,5 +206,27 @@ grade-pt2399-core:
 resolve-pt2399-core:
 	@bun "$(PCB_REPO_ROOT)/tools/pcb/resolved-intent.ts" "$(PT2399_BOARD)" "$(PT2399_INTENT)" \
 	    "$(PCB_REPO_ROOT)/build/pcb/pt2399-core/resolved-intent.json" "$(PT2399_RULES)"
+
+# THE BUILD GUIDE FOR THE FABRICATED BOARD: docs/pt2399-core/BUILD.md, written
+# from circuits/pt2399-core/pt2399-core.kicad_pcb and the circuit model on every
+# run. The document IS committed because it is what a person reads away from a
+# checkout; the check target below is what keeps it honest, and
+# tests/pcb/build-guide.test.ts runs the same comparison in the suite.
+#
+# THE PLOT IS NOT COMMITTED, and the two halves are separate targets for that
+# reason alone. kicad-cli stamps a creation date into every PDF it writes, so a
+# committed plot would come back modified on every regeneration - the same trap
+# make/board.mk records for the netlist export - and it regenerates in seconds
+# from a committed board. It lands in the git-ignored build/ beside the
+# stripboard build packets.
+build-guide-pt2399-core:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/build-guide-cli.ts"
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/assembly-plot.ts" "$(PT2399_BOARD)" \
+	    "$(PCB_REPO_ROOT)/build/pcb/pt2399-core/assembly-top.pdf"
+
+# Exits 3 when the committed guide is no longer what the board says - a hand
+# edit to the document, or a board edit nobody regenerated behind.
+check-build-guide-pt2399-core:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/build-guide-cli.ts" --check
 
 endif
