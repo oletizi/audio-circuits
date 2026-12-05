@@ -393,6 +393,8 @@ Controller ruling (the owner may override), under controller ruling B for this t
 
 ### CR-SEED-POT
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-POT-PTV09 below.
+
 Controller ruling (the owner may override). Plan Task 4b; this entry was CR-SEED-OPEN-POT, open
 in Task 4 for want of a footprint.
 
@@ -1108,6 +1110,8 @@ was written, and the test is the authority if they drift. Data sheets were fetch
 
 ### CR-SEED-PANEL
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see "Superseding rulings for the entries the RV16AF-41 and the 10.7 depth carried" (the pot fit) below.
+
 Controller ruling (the owner may override).
 
 - **Control positions** are the full design's (`controls.ts`; CR-PEDAL-CONTROL-NODE, `controlPositionNets`,
@@ -1296,6 +1300,8 @@ Controller ruling (the owner may override). Read with `bun run parts lookup` on 
   RP-054 above; Vishay 28515 above.
 
 ### CR-SEED-PIN21-LOAD
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see "Superseding rulings for the entries the RV16AF-41 and the 10.7 depth carried" below.
 
 Controller ruling (the owner may override). Added in the final review's fix round (finding M3): pin 21's load had
 been neither budgeted nor carried to bring-up.
@@ -1562,6 +1568,8 @@ MC §5's 24 x 15 rectangles at layout B's positions (line 277).
 
 ### CR-SEED-REAR-EDGE
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-BOARD-DEPTH (the 10.7 and 12.3 figures only) below.
+
 Controller ruling (the owner may override). **At the rear edge only, the wall clearance is the 1 mm
 tolerance alone, not 0.5 + 1. The board's rear edge is at y 1.0.**
 
@@ -1589,6 +1597,8 @@ tolerance alone, not 0.5 + 1. The board's rear edge is at y 1.0.**
 
 ### CR-SEED-LAYOUT-ANCHORS
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-CONTROL-POSES (the buttons' rotation and the G324 amendment) below.
+
 Controller ruling (the owner may override). **Layout B fixes each part's position; where it leaves the
 rotation free, the anchors take:** the buttons at rotation 0 (the 6.5 pad span along x, as layout B's
 8.3 x 6.5 lead fields draw it); the LEDs at rotation 0 (leads along x); the relays on the underside at
@@ -1609,6 +1619,8 @@ checked by `tests/circuits/h7-seed-prototype-mech.test.ts`. Every figure cites a
 fetchable data sheet; they are `OPEN_HEIGHTS` and the test lists each as a todo, never as a pass.
 
 ### CR-SEED-NMJ6-REAR-EXTENT
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see "Superseding rulings for the entries the RV16AF-41 and the 10.7 depth carried" (its pot-pin findings) below.
 
 Controller ruling (the owner may override). **The NMJ6HCD2 is 23.53 deep from its front face, not layout B's
 20.86. In plan, J7's (J_OUT_R) and J5's (J_IN_R) rear tabs reach the rear-row pot pins by 0.03; in three dimensions
@@ -1646,6 +1658,8 @@ to the owner.**
   standing off the board, and the model confirms it.
 
 ### CR-SEED-LEAD-TRIM
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-POT-PTV09 (the 0.6 bound under a pot body) below.
 
 Controller ruling (the owner may override), extending EC-LEAD-TRIM (`mechanical-and-controls.md` lines 100-104)
 and FIG-SOCKET-TAILS (lines 249-253) to every through-hole part of this board.
@@ -1721,6 +1735,8 @@ B's sockets and no longer binds anything: where the sockets go is his.
   - So R10 left the rear-edge conflict open. CR-SEED-REAR-EDGE-TABS (R11) then resolved it in the outline.
 
 ### CR-SEED-REAR-EDGE-TABS
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-BOARD-DEPTH (the 10.7 and 12.3 figures only) below.
 
 Controller ruling R11 (the owner may override), replacing R10 (recorded above under CR-SEED-REAR-WALL as checked
 and not applied). **The parts stay where CR-SEED-REAR-WALL puts them, with their mouths at the wall. The main
@@ -1808,6 +1824,8 @@ J6 is the finding the owner answered by placing the Seed himself.
 
 ### CR-SEED-FOOTSWITCH-STACKUP
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-BOARD-DEPTH (its results at 8.4 are an open owner question) below.
+
 Controller ruling (the owner may override). **The board is laid out for build B (panel between two nuts): the
 B3F-1000 on a 6.0 standoff plus one 0.5 shim, switch top 14.50 below the panel, rest gap 1.50 (Alpha) and 1.41
 (PBS-24-MP), inside both reworked windows. Build A works for the Alpha only.**
@@ -1838,6 +1856,8 @@ B3F-1000 on a 6.0 standoff plus one 0.5 shim, switch top 14.50 below the panel, 
 - **Temperature:** -25 to +70 °C covers the 57 °C envelope (R-20).
 
 ### CR-SEED-HUNG-STANDOFF
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-BOARD-DEPTH (the screw head under the collar and the depth line) below.
 
 Controller ruling (the owner may override). **Each hung board hangs on two through-hole M3 female/female hex
 standoffs, Keystone 24391 (5.0 hex, 6.0 long; Keystone catalog p. 87), screwed from both sides with ISO 7045 M3
@@ -2197,6 +2217,8 @@ overlap at the courtyard: one negative `courtyard_clearance` rule per pair (min 
 
 ### Findings recorded for the controller (Task 6d), not ruled
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-CONTROL-POSES (the pot/pot and J2/pot findings went with the RV16AF-41) below.
+
 - **The pot/pot courtyard overlaps are a TERMINAL COLLISION in layout B, open with the owner. They stay failing DRC,
   and no anchor moves.** RV5/RV8, RV7/RV10 and RV9/RV6 (each 147.34 mm² on F.CrtYd, 17.99 x 8.19). The Task 6d
   review's measurement: the front and rear pots of a column use the same three x columns (RV5's pins at x 23.5, 28.5,
@@ -2257,6 +2279,8 @@ overlap at the courtyard: one negative `courtyard_clearance` rule per pair (min 
   finding is this description on an auto-named net) so any other finding fails it.
 
 ## The owner's Seed placement read back (plan 2, Task 6b)
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-CONTROL-POSES (the Seed moved 3.834 by G331) below.
 
 The owner returned the board with J1 and J2 placed (docs/known-gaps.md G319), committed as they saved it in
 `9b6bc524`. Read back: **J1 at (80.137, 71.983054), 90, underside; J2 at (31.877, 56.743054), 270 (the file writes
@@ -2566,6 +2590,8 @@ panel and is reached only with the board out. The intent's `underside_jumpers` b
 
 ### CR-SEED-UNDER-POT-ROOM (ruling R27)
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-POT-PTV09 (withdrawn) below.
+
 Controller ruling (the owner may override), citing G319 (*"parts *will* fit under them"*). **The room under the pots
 on the TOP face is open, but only to parts whose seated height is at most 0.6 mm** - the pot's can clears the board
 top by 1.6 (docs/h7-seed-prototype/pot-terminals/catalogue.ts: canDepth 9.1 against legToBoard 10.7), less the box's 1 mm
@@ -2743,6 +2769,8 @@ control moves one part by 0.01 mm; a second control moves J2.
 
 ### CR-SEED-CHECK-OPEN-HEIGHT (ruling R38)
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see "Superseding rulings for the entries the RV16AF-41 and the 10.7 depth carried" (G319 no longer applied) below.
+
 Controller ruling (the owner may override). **An open height is a refusal, not a pass. `heightsFit` names each part
 whose height is open as a finding (status `open`, the part named, "height not on record"), never skips it. The
 owner-ruled exemptions G319 and G322 are applied by name, with the decision and the owner's words cited in the
@@ -2775,6 +2803,8 @@ ruling; each is visible in the code and its finding text.
 Four controller rulings on the Task 9 review, and two of its minor findings fixed with them.
 
 ### CR-SEED-HEIGHTS-NET-OF-TOLERANCE (ruling R39)
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-BOARD-DEPTH (the panel 8.4 above the top face; no room under a pot body) below.
 
 Controller ruling (the owner may override). **Rooms are net of the 1 mm tolerance.** `layout/box.ts` carries it from
 MC:13 and MC:285 ("the 1 mm mechanical tolerance on every position"), and `heights.ts` already subtracts it for the room
@@ -2826,6 +2856,8 @@ not this plan's deliverable; a skipped check never looks like a passing one. No 
 
 ### CR-SEED-HUNG-BOARD-FRAME (ruling R42)
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-BOARD-DEPTH (the hung boards' z is open) below.
+
 Controller ruling (the owner may override). **The hung footswitch boards get their z frame**, from the stack-up the
 spec and mechanical docs give, so their parts are judged for heights and volumes like the main board's instead of
 `unchecked`. Every figure is cited to its source; a figure not on record is a refusal naming it (R38), never a default.
@@ -2846,6 +2878,8 @@ spec and mechanical docs give, so their parts are judged for heights and volumes
 - **Cost if wrong:** a hung-board clash found at the bench.
 
 ### CR-SEED-HEIGHT-CITED-EXCEPTIONS (ruling R43)
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see "Superseding rulings for the entries the RV16AF-41 and the 10.7 depth carried" below.
 
 Controller ruling (the owner may override). **Two exceptions to R39's net rooms, each on its cited source:**
 
@@ -2884,6 +2918,8 @@ Otherwise `schematic-parity` is `refused`. A failing parity stays failing.
 - **Cost if wrong:** none beyond a refusal until model-parity-drc passes.
 
 ### R45: CR-SEED-UNDER-POT-ROOM (R27) amended
+
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see CR-SEED-POT-PTV09 (withdrawn) below.
 
 Controller ruling (the owner may override). **The room under the pot body is 0.6, net of the 1 mm tolerance. This
 supersedes R27's first figure**, which came from a 0.5 margin. The R27 entry above now carries 0.6, and the code
@@ -2927,6 +2963,8 @@ judged a main-board underside part over a hung board. Nothing in this task moves
 
 ### Review M1 and M4, fixed
 
+> **Superseded by the pot swap** (docs/known-gaps.md G329-G331): see "Superseding rulings for the entries the RV16AF-41 and the 10.7 depth carried" (M4's G322 findings) below.
+
 - **M1:** the kept-parts and height checks excuse a pair only when the two parts are in DIFFERENT options of one
   alternative. Two parts of one option are fitted together and are held apart like any two parts (the button's
   pull-up over its own button is refused). Tests in tests/pcb/kept-parts-check.test.ts and height-check.test.ts.
@@ -2937,6 +2975,181 @@ judged a main-board underside part over a hung board. Nothing in this task moves
   and the finding cites G322. **RV8 over J7 is courtyard-only:** no block of J7 is under the leg, so no decision is
   needed and its finding says "courtyard only". The Task 9 text that G322 covered every RV16AF-41 leg over an NMJ6 is
   withdrawn.
+
+## The small control pots (plan 2, pot swap: the owner's G329, G330, G331)
+
+The owner replaced the six 16 mm control pots with small board-mount pots (docs/known-gaps.md **G329**: *"why are you
+still using the 16mm pots? they are obviously too big for this project."*), asked for each row's pin row to face the
+other row (**G330**), and adopted panel 1 of `docs/h7-seed-prototype/small-pots/small-pots.png` (**G331**: *"yes, adopt
+it"*). G329 binds this prototype, not the full pedal: `docs/h7-platform/` is not changed, and where its figures no
+longer apply here, this prototype's code cites the rulings below. The entries below replace, for this prototype, every
+ruling that rested on the RV16AF-41 or on the board 10.7 below the panel; each superseded entry carries a pointer here.
+
+### CR-SEED-POT-PTV09
+
+Controller ruling (the owner may override); the part is the owner's (G329, G331). **Supersedes CR-SEED-POT.**
+
+- **Part:** Bourns **PTV09A-6 B10K** (`CONTROL_POT`, `circuits/h7-seed-prototype/parts.ts`; symbol
+  `Device:R_Potentiometer`): the horizontal/rear-mount PTV09 with the M9 x 0.75 threaded bushing, 10 kOhm linear.
+  "PTV09A-6 B10K" names series, mount and track as the full design named the RV16AF-41; the full order code (shaft
+  length, detent) is not chosen, and a schematic or a hand-built board does not need it (G245).
+- **Datasheet:** Bourns *PTV09 Series*, REV. 01/25, the owner's copy (sha256 411cdb6a...28558),
+  https://www.mouser.com/datasheet/3/40/1/ptv09.pdf (`bourns-ptv09` in `layout/sources.ts`, copy `owner-copy`).
+- **Footprint:** `h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical`
+  (`circuits/h7-seed-prototype/footprints.pretty/`, written by `docs/h7-seed-prototype/small-pots/footprint.ts` from
+  `ptv09.ts`), moved there from the small-pots round. From DS p. 1, RECOMMENDED PCB LAYOUT (HORIZONTAL/REAR MOUNT):
+  three Ø1.0 +0.2/-0 pin holes at 2.5 pitch, the pin row 7.0 from the lug line, the shaft axis on that line; two plated
+  lug slots 2.2 x 1.8 +0.2/-0, 10.6 over their outer edges (centres 4.4 either side of the axis). Pad copper: the 0.254
+  component-hole ring of `docs/standards/pcbway-fab-rules.md` (pins Ø1.51, slots 2.71 x 2.31 ovals). F.Fab: the body
+  10.0 x 12.0 (DS p. 3: 5.5 and 6.5 about the axis), the Ø9 bushing and the Ø2 boss. Pad for pad the positions are
+  KiCad's `Potentiometer_Bourns_PTV09A-1_Single_Vertical` (0 offset at every pad). The RV16AF-41's footprint is deleted.
+- **The lug slots are the pads "MP"** and are on no net: `MECHANICAL_PADS` in `lib/kicad/footprint-pads.ts` names them
+  for this footprint (the owner's G282 on a mechanical lug).
+- **Controller ruling (the owner may override) - pin 1 to 3 order follows KiCad's PTV09A-1.** DS p. 1 does not say from
+  which face its layout is drawn, so which end is pin 1 is not on record. The footprint numbers the pins as KiCad's
+  library does, and the panel block wires pin 1 ccw to GND, pin 3 cw to VREF_A (`blocks/panel.ts`). **Cost if wrong:**
+  the knob turns the wrong way; fixed by swapping the two end wires at the bench.
+- **Controller ruling (the owner may override) - no hole for the axis boss. OPEN, flagged for the owner.** DS p. 3's
+  PTV09A-6 side view draws a Ø2.0 +/-0.15 boss on the axis, 3.5 +/-0.3 behind the rear plane; DS p. 1's layout (and
+  p. 2's for the -1) has no hole for it, so the footprint has none, and draws the boss on F.Fab only. If the boss is
+  real and there is no hole, it holds the body 3.5 off the board and the 3.0 +/-0.3 pin tails would not reach through:
+  the drawing is consistent only with a hole it does not show. What would settle it: Bourns, or a fitted part.
+- **Heights** (`PART_HEIGHTS`, `layout/heights.ts`): 8.4 above the board (DS p. 3, the body's front face; the bushing
+  passes the panel); pins 3.0 +/-0.3 behind the rear plane, trimmed to 1.4 (CR-SEED-LEAD-TRIM). The mounting tabs'
+  length is not printed; they are soldered in the plated slots and trimmed with every lead.
+- **The body sits on the board** (`potBodies`, `layout/height-check-data.ts`; `tools/pcb/height-rules.ts`,
+  `height-pairs.ts`): its plan is the footprint's 10 x 12 F.Fab rectangle starting at the top face, so **any part or
+  lead tail inside it is a collision**, at any height or trim. The height tooling now states a body as a rectangular
+  plan and how far off the face it starts (0 for this pot) instead of a suspended circle.
+- **Superseded with the RV16AF-41, and removed (supersede means delete):** the 0.6 trim under a pot body
+  (`LEAD_TRIM.underPotBody`) and the room under the pots (CR-SEED-UNDER-POT-ROOM, R27, and its amendment R45); the G319
+  exemption (*"the pots are suspended above the board, so parts *will* fit under them"*), whose premise this pot does
+  not meet; the RV16AF-41's height entry and its Ø17 can.
+- **G322 is kept, on the PTV09A-6's legs.** Its binding text, *"a pot leg and an underside jack is not a defect where
+  the lead's trimmed end is above the jack body in z"*, is about a pot leg, not the RV16AF-41 in particular, and the
+  height check still holds its z condition (R46). At G331's poses the lug slots of RV5, RV7, RV8 and RV10 lie over the
+  rear tabs of J6, J4, J7 and J5 in plan (`tests/circuits/h7-seed-prototype-mech.test.ts`); the trimmed tails end
+  2.525 above the tabs (1.525 net of the tolerance).
+- **Pin 21's load is unchanged** (CR-SEED-PIN21-LOAD): the B10K at -20 % is R-16's allowance, and the PTV09's standard
+  tolerance is +/-20 % (DS p. 1, read from a copy of REV. 01/25 fetched from the URL above, sha256 c073f8c5..., not
+  checked against the owner's copy).
+- **Cost if wrong:** the footprint is a drawing of a datasheet nobody has fitted; the boss and the pin order are the two
+  places it can be wrong, each said above.
+
+### CR-SEED-BOARD-DEPTH
+
+Controller ruling (the owner may override), on the owner's G329-G331. **The h7 Seed prototype's main board top face sits
+8.4 below the top panel's inner face** (`BOX.topFaceBelowPanel`, `layout/box.ts`): the PTV09A-6's rear plane sits on
+the board and its body's front face, where the bushing starts, seats on the panel's inner face; DS p. 3 prints 8.4
+between the two, with no tolerance. **This is the prototype's own figure: MC's EC-BOARD-HEIGHT (10.7, MC:50) does not
+bind it since G329**, and `docs/h7-platform/mechanical-and-controls.md` is not changed. MC's box faces (rim, lip, back
+plate, MC:136-138) still bind.
+
+- **Thread stack** (DS p. 3): panel 2.25 + washer 0.4 + nut 2.0 = 4.65 on the 5.0 thread, 0.35 to spare (0.15 at the
+  2.2 maximum nut). Powder coat on the two faces comes out of that and is not on record.
+- **What follows, each computed from `BOX` by MC's method:** underside 10.0 below the panel; room to the back plate's
+  centre face 21.0, to the lip's top 18.0, to the rim 20.0 (MC:152-154's method); the 1/4 in jacks clear the lip by 1.33
+  net, so the reference fit (FIG-JACKS-OVER-LIP) is no longer needed for them; the collar allowance on the top face is
+  8.4 - 7.09 - 1 = **0.31** in build B and 8.4 - 5.00 - 1 = **2.40** in build A (MC:396's method); the Seed's tallest
+  part clears the back plate by 5.546 (4.546 net).
+- **THREE CONSEQUENCES ARE OPEN OWNER QUESTIONS, NOT SETTLED HERE AND NOT DEFAULTED**
+  (`circuits/h7-seed-prototype/layout/open-at-board-depth.ts`; the small-pot impact survey, section 2):
+  1. **The hung footswitch boards' stack and rest gap.** CR-SEED-HUNG-STANDOFF's 6.0 standoff and one shim were chosen
+     for 10.7; at 8.4 build B's rest gap is -0.80 (Alpha) / -0.89 (PBS), outside the window, and the standoff screw heads
+     (2.40) no longer fit under build B's collar (0.31). `switchTopBelowPanel` and `restGap` refuse with the question; the
+     layout data states the hung boards' z open, so the height and volume checks report every hung-board part `open`.
+     The survey measured one restoration (Keystone 24392, 8.0 mm, with one or two shims) and found the screw heads under
+     the collar fail at any standoff length: a different collar stack-up, or screws that do not sit under the collar.
+  2. **The push-button stem.** The TC-6610-17-100G stands 6.35 proud of the panel at 8.4 (4.05 at 10.7, FIG-BUTTON-FIT);
+     LCSC lists a TC-6610-13-260G (2.35 proud, 2.6 N against 1 N). Which is acceptable is the owner's call; the height
+     check reports the buttons `open` with the question rather than `through-panel`.
+  3. **LEDs D8 and D9** (WP7113ID, 9.85 seated) stand above the 7.4 left under the panel net of the tolerance. The height
+     check reports them `exceeds`; their mounting (spacer, panel hole, G-L1) is the owner's.
+- **Other top-face parts above 7.4** that are not placed yet: the 1x02 and 1x07 headers (8.38), the 1x03 and 2x02 with
+  shunts (8.64), the R-78E (10.9) and the radial and disc capacitors. They go to the underside by the intent's own rule,
+  whose figure is the approved criteria's (below).
+- **Supersedes, for this prototype:** the 10.7 and 12.3 figures in CR-SEED-REAR-EDGE and CR-SEED-REAR-EDGE-TABS (their
+  argument, that the wall is no nearer the board below the panel than at it, holds at 8.4 to 10.0 too); the depth line
+  of CR-SEED-HUNG-STANDOFF and its collar margin; the 10.7 in R39's and R43's applications (the panel at 8.4, 7.4 net;
+  the pots seat on the panel by this ruling, not EC-BOARD-HEIGHT).
+
+### CR-SEED-CONTROL-POSES
+
+Controller ruling (the owner may override) on how G330/G331 are written as poses; the positions are the owner's.
+**Supersedes the G324 amendment of CR-SEED-LAYOUT-ANCHORS, its buttons-at-rotation-0 choice, and the Task 6d pot/pot
+finding's resolution.** In `layout/anchors.ts`:
+
+- **The pots' pin rows face each other** (G330): the rear row's (RV5-RV7) 7.0 forward of the shaft, the front row's
+  (RV8-RV10) 7.0 rearward. G331 and its drawing call these "KiCad 0" and "KiCad 180" in the drawing's own frame
+  (`small-pots/ptv09.ts`: angle 0 puts the pin row toward +y); the footprint's pins lie 7.0 in -x of the shaft, so the
+  footprint rotations are **90** (rear row) and **270** (front row). Pin 1 sits 2.5 in +x of the shaft in the rear row
+  and 2.5 in -x in the front row, as the drawing numbered them.
+- **The front row of control positions moves 3.441 toward the rear wall** (G331), from MC:270's y 49 to **45.559**:
+  RV8-RV10, SW4-SW6, their panel holes and knobs. The knob gap becomes 4.559 (limit 4) and the knob to footswitch nut
+  14.20 (limit 10). This changes MC:270's panel holes for this prototype; G331 is the owner's ruling on it.
+- **Every button SW1-SW6 turns a quarter turn about its own stem axis** (G331), KiCad +90 as the drawing turned it: the
+  6.5 pad span runs along y, and the pot's lug slots clear the button's pads by 1.577.
+- **The Seed (J1, J2 and the module) moves 3.834 toward the rear wall** (G331): `SEED_SOCKETS` in
+  `layout/owner-placement.ts` is the owner's hand placement (`OWNER_SOCKETS`, the read-back of 9b6bc524) moved by
+  G331, J1 at y 68.149054 and J2 at y 52.909054; the Seed's edge is 1.000 from both hung boards.
+- **G324's quarter turns are superseded** with the RV16AF-41 they were made for.
+- **Held by:** `tests/circuits/h7-seed-prototype-control-poses.test.ts` (pin rows, lug slots, pin 1, the buttons) and
+  `tests/circuits/h7-seed-prototype-layout-data.test.ts` (every axis against MC's table with G331's front row);
+  **panel 1's clearance tests re-run against the layout data** in
+  `tests/circuits/h7-seed-prototype-control-clearances.test.ts` (`layout/control-clearances.ts`): every test the round
+  ran (176, plus one pad pair that holding round pads exactly brings inside the round's 3 mm listing filter) passes, the
+  least being the front pot bodies at the 1 mm limit from J2's pads (RV8 / pad 1, RV9 / pads 9-12, RV10 / pad 20, each
+  1.000).
+- **Cost if wrong:** the front pot bodies sit exactly at the 1 mm part-to-part limit from J2's socket pads; any move of
+  the Seed rearward, or of the front row forward, fails that test (the test's negative control moves the Seed 0.01).
+
+### Superseding rulings for the entries the RV16AF-41 and the 10.7 depth carried
+
+Each is a controller ruling (the owner may override); each superseded entry above carries a pointer to this section.
+
+- **CR-SEED-PANEL** (the control positions' parts): the pot fit is the PTV09A-6 B10K on its project footprint
+  (CR-SEED-POT-PTV09), not the RV16AF-41.
+- **CR-SEED-PIN21-LOAD:** the six pot tops are PTV09A-6 B10K; the 8.0 kOhm (-20 %) allowance and the 2.635 mA stand
+  (CR-SEED-POT-PTV09).
+- **CR-SEED-LAYOUT-ANCHORS:** the buttons are at rotation 90, not 0, and the pots' rotations are CR-SEED-CONTROL-POSES';
+  the relays' and LEDs' choices stand.
+- **CR-SEED-NMJ6-REAR-EXTENT:** its pot-pin findings (J5's tab reaching RV7's pin 3, G324's RV5) are of the RV16AF-41;
+  at G331's poses the lug slots of RV5, RV7, RV8 and RV10 reach over the rear tabs of J6, J4, J7 and J5 in plan, and the
+  z argument (the trimmed tail 2.525 above the tab) still holds (CR-SEED-POT-PTV09).
+- **CR-SEED-LEAD-TRIM:** its 0.6 bound under a pot body is withdrawn; no lead may emerge under a PTV09A-6 body at any
+  trim. The 1.4 general bound and the sockets' 0.6 stand.
+- **CR-SEED-HUNG-STANDOFF:** the parts and positions stand; the screw head under the collar (2.40 against 0.31) and the
+  depth line are the open hung-board question of CR-SEED-BOARD-DEPTH.
+- **CR-SEED-FOOTSWITCH-STACKUP:** the rest-gap method stands; its results at 8.4 are the same open question.
+- **CR-SEED-POT-BUTTON-ALTERNATIVES (R18):** stands unchanged. Each position's pot and button still share an axis and
+  their courtyards still overlap; the six pairs are the same.
+- **The Task 6d findings** (the pot/pot terminal collisions resolved by G324; J2 pads under the front pots' courtyards
+  covered by G319): withdrawn with the RV16AF-41. Under G331 no pot pad meets another pot's, and J2's pads are 1.000
+  from the front pot bodies (CR-SEED-CONTROL-POSES).
+- **The owner's Seed placement read back (plan 2, Task 6b):** the read-back stands as the record of what the committed
+  board holds; the Seed's pose is now that placement moved by G331 (CR-SEED-CONTROL-POSES).
+- **CR-SEED-UNDER-POT-ROOM (R27) and R45:** withdrawn (CR-SEED-POT-PTV09).
+- **CR-SEED-CHECK-OPEN-HEIGHT (R38):** G319 is no longer applied; G322 is, on the PTV09A-6's legs. An open figure the
+  layout data states (the hung boards' z, the buttons' fit) is reported `open` like an open height.
+- **CR-SEED-HEIGHTS-NET-OF-TOLERANCE (R39):** the panel is 8.4 above the top face, 7.4 net; there is no room under a pot
+  body.
+- **CR-SEED-HUNG-BOARD-FRAME (R42):** the frame logic stands; the hung boards' z is open (CR-SEED-BOARD-DEPTH), so their
+  parts are `open`.
+- **CR-SEED-HEIGHT-CITED-EXCEPTIONS (R43):** the pots seat on the panel by CR-SEED-BOARD-DEPTH; the buttons' pass is
+  open (the stem question); the five jacks' reference fit stands but at 8.4 they clear the lip net without it.
+- **Review M1 and M4:** M1 stands; M4's G322 findings were of the RV16AF-41's legs over J5 and J7, and are re-stated in
+  CR-SEED-NMJ6-REAR-EXTENT's supersession above.
+
+### What the pot swap leaves disagreeing (not regenerated here)
+
+- **The board** `drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb` still carries the RV16AF-41's
+  footprint at G324's poses, the buttons at rotation 0, and J1/J2 at the 9b6bc524 placement. The checks that compare it
+  with the model fail, by name, until it is regenerated: the schematic page's six pot Footprint fields first
+  (`panel.kicad_sch`, a drawing change for the owner's verdict), then the board from the schematic (`make pcb-update` on
+  an empty board), `make pcb-geometry` (anchors and owner-placed parts), and `make pcb-model-partition`.
+- **The approved criteria** (`floorplan-intent.json`, `placement-rules.json`) quote 10.7, 9.7, 18.7, 15.7, the collar's
+  2.61, G319 and G324; a proposed amendment is with the controller for the owner. Not edited here: an agent never
+  authors the criteria its own artifact is judged by.
 
 ## Choices left open
 
