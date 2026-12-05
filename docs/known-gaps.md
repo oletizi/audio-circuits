@@ -5035,3 +5035,24 @@ front row of control positions (pots, buttons SW4-SW6, their panel holes and
 knobs) moves 3.441 toward the rear wall from y 49; the six buttons SW1-SW6 turn
 a quarter turn about their own axes; the Seed module (J1, J2) moves 3.834
 toward the rear wall, clear of the hung footswitch boards.
+
+### G332 - OWNER DECISION, 2026-12-04: the h7 Seed prototype's parts are placed by industry standard practice, each side chosen by physical constraint
+
+**Their words, verbatim:**
+
+> *"I want to do as much of industry standard practice as possible. Place the parts accordingly, choosing the top or the bottom side of the pcb as necessary considering physical constraints"*
+
+Said when shown the proposed amendment to the approved placement criteria after
+the pot swap (`docs/h7-seed-prototype/criteria-amendment-2/`), in answer to
+where the seventeen parts too tall for the top face at the 8.4 board depth go
+(J8-J11 selector headers with shunts, J12/J14 footswitch lead headers, eleven
+5 x 11 electrolytics): option 1, all in the central underside zone; option 2,
+each on the underside near its own circuit. Before deciding, the owner asked
+what industry standard practice is, and was told: parts near the circuit they
+serve (short traces, most of all on audio inputs; capacitors next to what they
+serve; user-set jumpers near their circuit and reachable), grouping tall parts
+only when the enclosure forces it, and, for height, laying radial capacitors on
+their side or using lower parts (right-angle headers, shorter capacitors). What
+it binds: placement follows industry standard practice wherever it can; each
+part goes on the top or the bottom face as its physical constraints require;
+neither option 1 nor option 2 was chosen as drawn.
