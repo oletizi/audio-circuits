@@ -120,16 +120,20 @@ at each position are fitted either way. The board test fits all 64 combinations 
 
 ### 4.1 Pot pin order (RV5-RV10), on the first pot, before soldering all six
 
-**Why:** the pot's footprint numbers its three holes 1, 2, 3 from the pot's circuit diagram; the maker's
-mounting-hole drawing numbers no hole, so the order is read, not printed (CR-SEED-POT, "pad numbers 1, 2, 3
-left to right"). The model wires pin 1 counter-clockwise end, 2 wiper, 3 clockwise end
-(`POTENTIOMETER_PIN_NUMBERS`; CR-SEED-SYMBOLS).
+**Why:** the pot is the Bourns PTV09A-6 (the owner's G329-G331). Its footprint numbers its three holes 1, 2, 3 as
+KiCad's PTV09A-1 footprint does; the datasheet's recommended layout does not say from which face it is drawn, so
+the order is not on record (CR-SEED-POT-PTV09, a controller ruling). The model wires pin 1 counter-clockwise end,
+2 wiper, 3 clockwise end (`POTENTIOMETER_PIN_NUMBERS`; CR-SEED-SYMBOLS).
 
-**Do:** take one RV16AF-41, and with a meter on resistance turn its shaft fully counter-clockwise (seen from the
+**Do:** take one PTV09A-6, and with a meter on resistance turn its shaft fully counter-clockwise (seen from the
 shaft end). **Expect:** near 0 Ω between the lead that lands in hole 1 and the lead that lands in hole 2 (the
 wiper), and about 10 kΩ between holes 2 and 3; turned fully clockwise, the reverse. If it is the other way
-round, stop before soldering the rest: the footprint's pin order is wrong and the drawing records it as read
-from the diagram.
+round, stop before soldering the rest: the footprint's pin order is wrong (the knob would turn the wrong way;
+swap the two end wires at the bench, and record it against CR-SEED-POT-PTV09).
+
+**Also, on that first pot:** look for the Ø2 boss on the shaft axis behind the body (datasheet p. 3, 3.5 behind
+the rear plane). The footprint has no hole for it (CR-SEED-POT-PTV09, open with the owner): if the boss is there,
+the body will not sit on the board and the pins will not reach through.
 
 ### 4.2 TN0702 pinout (Q1, Q3, Q4), a diode test before fitting
 
