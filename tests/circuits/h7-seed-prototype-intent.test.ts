@@ -93,6 +93,15 @@ const CODEC_PAGES = ["codec", "codec_sup", "sai_iso", "adc_drv", "supply", "diff
 /** Ruling R28: the hand-set jumper headers go on the underside, which the removable back plate exposes. */
 const UNDERSIDE_JUMPERS = ["J20", "J21"]
 
+/**
+ * A part's recorded height above its face, or undefined when heights.ts has none for its footprint (open or absent).
+ * An undefined height is NEVER read as fitting the top face: derivedBlocks files such a part under NOT_ON_RECORD
+ * (unless its block is underside-only, codec_path or underside_jumpers, where the top room does not apply), so the block
+ * comparison fails naming it, and the test below lists every such part by name.
+ */
+const heightOf = (ref: string): number | undefined => PART_HEIGHTS[footprintOf.get(ref) ?? ""]?.above
+const NOT_ON_RECORD = "(height not on record)"
+
 function derivedBlocks(): ReadonlyMap<string, readonly string[]> {
   const g = BOARD_GEOMETRY_SOURCE.panel
   const fixed = new Set([...g.anchors.map((a) => a.ref), ...(g.ownerPlaced ?? []).map((a) => a.ref)])
@@ -105,9 +114,11 @@ function derivedBlocks(): ReadonlyMap<string, readonly string[]> {
     if (hung.has(ref)) continue
     if (page === "seed") add("seed", ref)
     else if (fixed.has(ref)) add("enclosure_anchors", ref)
-    else if ((PART_HEIGHTS[footprintOf.get(ref) ?? ""]?.above ?? 0) > TOP_ROOM) add("underside_tall", ref)
+    else if ((heightOf(ref) ?? NaN) > TOP_ROOM) add("underside_tall", ref)
     else if (CODEC_PAGES.includes(page)) add("codec_path", ref)
     else if (UNDERSIDE_JUMPERS.includes(ref)) add("underside_jumpers", ref)
+    // a part that could go on the top face with no recorded height is not assumed to fit it
+    else if (heightOf(ref) === undefined) add(NOT_ON_RECORD, ref)
     else add(page, ref)
   }
   return out
@@ -138,10 +149,18 @@ test("every part too tall for the top face is in an underside block", () => {
   const intent = readIntent()
   for (const b of intent.blocks) {
     for (const ref of b.refs) {
-      const h = PART_HEIGHTS[footprintOf.get(ref) ?? ""]
-      if (h !== undefined && h.above > TOP_ROOM && b.name !== "enclosure_anchors") expect(`${ref} ${b.side}`).toBe(`${ref} B`)
+      const h = heightOf(ref)
+      if (h !== undefined && h > TOP_ROOM && b.name !== "enclosure_anchors") expect(`${ref} ${b.side}`).toBe(`${ref} B`)
     }
   }
+})
+
+test("no placed part is judged on a height that is not on record: each one is named (heights.ts OPEN_HEIGHTS)", () => {
+  // A part whose footprint has no PART_HEIGHTS entry cannot be said to fit the top face's room; it is reported here by
+  // name and footprint, and the check stays failing until its data sheet is read (CR-SEED-BOARD-DEPTH, R38).
+  const unrecorded = readIntent().blocks.filter((b) => b.name !== "enclosure_anchors" && b.name !== "seed" && b.side !== "B")
+    .flatMap((b) => b.refs.filter((r) => heightOf(r) === undefined).map((r) => `${r} (${footprintOf.get(r) ?? "no footprint on the board"}, block ${b.name})`))
+  expect(unrecorded).toEqual([])
 })
 
 const X0 = Math.min(...MAIN_OUTLINE.map((p) => p.x))
