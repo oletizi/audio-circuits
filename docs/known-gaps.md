@@ -5056,3 +5056,28 @@ their side or using lower parts (right-angle headers, shorter capacitors). What
 it binds: placement follows industry standard practice wherever it can; each
 part goes on the top or the bottom face as its physical constraints require;
 neither option 1 nor option 2 was chosen as drawn.
+
+### G333 - OWNER DECISION, 2026-12-05: the h7 Seed prototype is a bench board, not fitted to an enclosure; controls and jacks are wired to it
+
+**Their words, verbatim:**
+
+> *"the purpose of building a more expansive tht prototype is to manufacture a pcb that i can populate and test on the bench to ensure the circuit works properly. As such, I don't want to be constrained by the enclosure; this version will not be fitted to an enclosure. It is purely to test and debug the circuit. Controls and jacks will be attached with wire to board junctions."*
+
+Said after being told that the through-hole board does not fit as configured
+(an independent packing check: 122 of 268 parts with no legal place; the
+through-hole parts need about 7,600 mm2 against about 4,000 mm2 free on both
+faces, the main board being about 9,000 mm2 in all; the board the criteria were
+first approved on packs worse, 148), and after asking *"Is this to compact and
+complex for tht? Would we be better off doing a tht prototype without the jacks
+and controls soldered to the board?"* and being told that taking the jacks and
+controls off the board roughly doubles the free room (about 8,500 mm2) but on
+the same outline still leaves it about full. What it binds: the prototype board
+is a bench test and debug board; the enclosure (the 1590BB-size box and its
+outline) does not constrain it, and it is not fitted to a box; every control
+and jack is wired to junctions on the board rather than mounted on it. It
+supersedes, for this prototype, the spec's goal 2 (panel parts at their layout
+B positions, fit-ready), anti-goal 1, and the decisions "Not in a box
+immediately, but fit-ready" and "The 1590BB-size box and layout B"; and with
+them G329-G331 (the small pots, their pin rows and panel 1) and G332's premise
+of a height limit set by the lid. G332's industry-practice placement still
+binds.
