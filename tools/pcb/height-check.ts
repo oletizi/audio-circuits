@@ -61,9 +61,11 @@ function faceRoom(c: Checked, rules: HeightRules, box: BoxRules): HeightFinding 
     if (through?.open !== undefined) return { ref: body.ref, region, status: "open", detail: `${what}; it passes the panel by design (${through.source}), but its fit is not settled: ${through.open}` }
     if (through !== undefined) return { ref: body.ref, region, status: "through-panel", detail: `${what}; it passes or seats on the panel by design (${through.source})` }
     const gap = ceiling.z - span.zMax
+    const status = gap >= box.tolerance ? "fits" : "exceeds"
+    const question = status === "exceeds" ? rules.openFits.find((o) => o.footprint === body.fpid) : undefined
     return {
-      ref: body.ref, region, status: gap >= box.tolerance ? "fits" : "exceeds",
-      detail: `${what}; ${ceiling.name} is at z ${fmt(ceiling.z)}, ${fmt(ceiling.z - box.tolerance)} net of the ${fmt(box.tolerance)} tolerance: ${gap >= 0 ? clearance(gap, box) : `${fmt(-gap)} past it nominal`}`,
+      ref: body.ref, region, status,
+      detail: `${what}; ${ceiling.name} is at z ${fmt(ceiling.z)}, ${fmt(ceiling.z - box.tolerance)} net of the ${fmt(box.tolerance)} tolerance: ${gap >= 0 ? clearance(gap, box) : `${fmt(-gap)} past it nominal`}${question === undefined ? "" : `. Its fit is the owner's to settle, not this check's: ${question.open}`}`,
     }
   }
   const floor = floorUnder(c.plan.flat(), box)

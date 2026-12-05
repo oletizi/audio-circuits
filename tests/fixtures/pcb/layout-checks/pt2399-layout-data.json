@@ -29,6 +29,7 @@
       "socketTail": { "value": 0.6, "source": "test figure" }
     },
     "potBodies": [],
+    "openFits": [],
     "throughPanel": [],
     "referenceFit": [],
     "bodyBlocks": [],

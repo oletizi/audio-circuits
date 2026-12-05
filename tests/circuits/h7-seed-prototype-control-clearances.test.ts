@@ -19,6 +19,8 @@ import { SEED_SOCKETS } from "../../circuits/h7-seed-prototype/layout/owner-plac
 const margins = controlClearances()
 const of = (kind: Margin["kind"]): readonly Margin[] => margins.filter((m) => m.kind === kind)
 const least = (kind: Margin["kind"]): number => Math.min(...of(kind).map((m) => m.value))
+/** What a failure of a front-body / J2-pad margin says: the figure that keeps it, and the move that breaks it. */
+const J2_RULE = "J2's y must stay at 52.909 or more (G331's 52.909054): the front pot bodies are 1.000054 from J2's pads, and a re-placement of J1/J2 (by hand in KiCad, or snapped to a 0.01 grid, 52.90) puts all six inside the 1 mm limit"
 
 describe("panel 1's clearance tests against the layout data (G331)", () => {
   test("every test passes", () => {
@@ -35,6 +37,12 @@ describe("panel 1's clearance tests against the layout data (G331)", () => {
   })
 
   test("the front pot bodies sit at the 1 mm limit from J2's pads: RV8 / pad 1, RV9 / pads 9-12, RV10 / pad 20", () => {
+    // Each of the six margins is 5.4e-5: the .000054 in J2's y 52.909054, carried from the owner's 9b6bc524 placement
+    // moved by G331. They hold only while J2's y stays at 52.909 or more; a hand re-placement snapped to 52.90 fails all six.
+    for (const m of of("body-pad").filter((x) => /^RV(8|9|10) body to J2 pad/.test(x.what))) {
+      expect({ pair: m.what, holds: m.value >= 0, rule: J2_RULE }).toEqual({ pair: m.what, holds: true, rule: J2_RULE })
+    }
+    expect(SEED_SOCKETS.J2.y).toBeGreaterThanOrEqual(52.909)
     const atLimit = of("body-pad").filter((m) => m.value < 0.001).map((m) => m.what).sort()
     expect(atLimit).toEqual([
       "RV10 body to J2 pad 20, less 1", "RV8 body to J2 pad 1, less 1",
@@ -56,6 +64,13 @@ describe("negative controls: a change that breaks a clearance fails", () => {
     const failing = controlClearances(moved).filter((m) => m.value < 0).map((m) => m.what)
     expect(failing).toContain("RV8 body to J2 pad 1, less 1")
     expect(failing).toContain("RV10 body to J2 pad 20, less 1")
+  })
+
+  test("J1 and J2 snapped to a 0.01 grid (J2 at y 52.90) put all six front-body / J2-pad pairs inside the limit", () => {
+    const snap = (v: number): number => Math.floor(v * 100) / 100
+    const failing = controlClearances({ J1: { ...SEED_SOCKETS.J1, y: snap(SEED_SOCKETS.J1.y) }, J2: { ...SEED_SOCKETS.J2, y: snap(SEED_SOCKETS.J2.y) } })
+      .filter((m) => m.value < 0 && m.kind === "body-pad").map((m) => m.what).sort()
+    expect(failing.length).toBe(6)
   })
 
   test("a button put back to rotation 0 (G331 not applied) brings its pads within 0.25 of the lug slots", () => {

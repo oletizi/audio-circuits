@@ -2387,8 +2387,9 @@ box will not be closed when i plug in the daisy usb"*).
 - **The back plate is not a limit (G321).** The -z cable leaves through the open back; its strain relief ends at
   z -30.77, 10.47 past the back plate's inner face (z -20.3). Reported for information, never as a clash. The walls,
   the main board and the parts in the box body still bind.
-- **What it meets at the owner's pose** (`bun docs/h7-seed-prototype/usb-plug-at-seed/measure.ts` re-derives every
-  figure; drawing `docs/h7-seed-prototype/usb-plug-at-seed/usb-plug-at-seed.png`). Volumes and bodies as axis-aligned
+- **What it meets at the owner's pose** (`bun docs/h7-seed-prototype/usb-plug-at-seed/measure.ts` re-derived every
+  figure at the 10.7 board; since CR-SEED-BOARD-DEPTH it refuses, the hung boards' z being an open owner question, so
+  the figures here are the 10.7 board's record; drawing `docs/h7-seed-prototype/usb-plug-at-seed/usb-plug-at-seed.png`). Volumes and bodies as axis-aligned
   boxes: the parts' F.Fab plan bounds read from the committed board (cross-checked by pcbnew) and their `PART_HEIGHTS`
   depths; the FSW2 hung board as its outline from the main board's underside down to its own underside less the 1.4
   lead trim.
@@ -2431,7 +2432,8 @@ figures that now hold are below.
   and its strain relief (8.6 long, 7.3 square) kept 4.0 in from the head's end, as Newnex places it. Left/right exit
   (-y, +y): the composite's 39.8 to the strain relief's end, 7 thick, 6.425 behind the axis, within the owner's 9.40.
   All three turns -z, -y, +y stay options; +z is still blocked by the board (its strain relief to z 6.033).
-- **What it meets now** (`bun docs/h7-seed-prototype/usb-plug-at-seed/measure.ts`; head x 82.87..92.27 in every turn):
+- **What it met at the 10.7 board** (`bun docs/h7-seed-prototype/usb-plug-at-seed/measure.ts`, which now refuses:
+  CR-SEED-BOARD-DEPTH; head x 82.87..92.27 in every turn):
 
   | turn | right wall (x 112.66) | J3 | other wall | overlaps | which figure the overlap rests on |
   | --- | --- | --- | --- | --- | --- |
@@ -3052,6 +3054,15 @@ plate, MC:136-138) still bind.
   net, so the reference fit (FIG-JACKS-OVER-LIP) is no longer needed for them; the collar allowance on the top face is
   8.4 - 7.09 - 1 = **0.31** in build B and 8.4 - 5.00 - 1 = **2.40** in build A (MC:396's method); the Seed's tallest
   part clears the back plate by 5.546 (4.546 net).
+- **The wall holes move up 2.3, and MC's hole heights do not apply to this prototype.** Every wall part (the five 1/4 in
+  jacks and the DC jack J3 under the board, the rear-wall USB-C and MIDI jacks) is fixed to the board, so its hole
+  stands at the same height above or below the board as before and 2.3 nearer the panel than MC's figures, which are
+  measured from the panel for a board at 10.7. The 1/4 in jack hole's lower tangent is 8.4 + 1.6 + 14.04 = **24.04**
+  below the top panel's inner face (MC:186 FIG-JACK-HOLE-CROSSCHECK's method; MC's 26.34 is the 10.7 board's; the
+  owner's reference pedal measured 26.77, F-5), and the jack's bottom 8.4 + 1.6 + 15.67 = 25.67 (MC:177's 27.97 is the
+  10.7 board's). **Do not drill this prototype's box from MC:177/186 or any other panel-referenced wall-hole figure in
+  `docs/h7-platform/mechanical-and-controls.md`**: take each hole's height from the board (the part's axis above or
+  below the board face) plus 8.4 (top face) or 10.0 (underside). MC is the platform's and is not edited.
 - **THREE CONSEQUENCES ARE OPEN OWNER QUESTIONS, NOT SETTLED HERE AND NOT DEFAULTED**
   (`circuits/h7-seed-prototype/layout/open-at-board-depth.ts`; the small-pot impact survey, section 2):
   1. **The hung footswitch boards' stack and rest gap.** CR-SEED-HUNG-STANDOFF's 6.0 standoff and one shim were chosen
@@ -3098,8 +3109,10 @@ finding's resolution.** In `layout/anchors.ts`:
   **panel 1's clearance tests re-run against the layout data** in
   `tests/circuits/h7-seed-prototype-control-clearances.test.ts` (`layout/control-clearances.ts`): every test the round
   ran (176, plus one pad pair that holding round pads exactly brings inside the round's 3 mm listing filter) passes, the
-  least being the front pot bodies at the 1 mm limit from J2's pads (RV8 / pad 1, RV9 / pads 9-12, RV10 / pad 20, each
-  1.000).
+  least being the front pot bodies at the 1 mm limit from J2's pads (RV8 / pad 1, RV9 / pads 9-12, RV10 / pad 20): each
+  margin is **5.4e-5** (1.000054), exactly the .000054 in J2's y 52.909054, carried from the owner's 9b6bc524 placement.
+  **J2's y must stay at 52.909 or more**: re-placed by hand in KiCad or snapped to a 0.01 grid (52.90), all six fail
+  (the test's negative controls show both).
 - **Cost if wrong:** the front pot bodies sit exactly at the 1 mm part-to-part limit from J2's socket pads; any move of
   the Seed rearward, or of the front row forward, fails that test (the test's negative control moves the Seed 0.01).
 

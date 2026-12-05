@@ -15,7 +15,8 @@ import { SEED, SEED_SEATED, seedPinPosition, seedPlacement, seedToBox, socketPos
 import { ownerSocketPose } from "../../../circuits/h7-seed-prototype/layout/owner-placement.ts"
 import { FIXED_VOLUMES, seedVolumes } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { PART_HEIGHTS, OPEN_HEIGHTS } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
-import { BUILDS, CHOSEN_BUILD, SHIM_WASHER, STANDOFF, STANDOFF_POSITIONS } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"
+import { CHOSEN_BUILD, STANDOFF, STANDOFF_POSITIONS } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"
+import { refuseOpen } from "../../../circuits/h7-seed-prototype/layout/open-at-board-depth.ts"
 import { DESIGNATORS } from "../../../circuits/h7-seed-prototype/designators.ts"
 import { h7SeedPrototype } from "../../../circuits/h7-seed-prototype/board.ts"
 
@@ -37,9 +38,11 @@ const j1 = ownerSocketPose()
 const sockets = socketPoses(j1)
 const anchors = [...ANCHORS, { ref: "J1", ...sockets.J1, source: sockets.source }, { ref: "J2", ...sockets.J2, source: sockets.source }]
   .map((a) => ({ ...a, footprint: byRef.get(a.ref) ?? null }))
-const hung = BUILDS[CHOSEN_BUILD]
+// The hung boards' z came from CR-SEED-HUNG-STANDOFF's stack, chosen for a board 10.7 below the panel. At this
+// prototype's 8.4 (CR-SEED-BOARD-DEPTH) the stack is an open owner question, so the assembly is not dumped at a height
+// nobody chose: it refuses here, before anything is written.
+const hungTopZ: number = refuseOpen("hungStack", "docs/h7-seed-prototype/assembly/dump-layout.ts (the hung boards' z for the 3D assembly)")
 const undersideZ = BOX.z.underside.value
-const hungTopZ = undersideZ - hung.standoff - hung.shims * SHIM_WASHER.thickness
 
 const seedUsbMouth = seedToBox(j1, { x: (SEED.usbC.xMin + SEED.usbC.xMax) / 2, y: SEED.usbC.yMin, z: (SEED.usbC.zMin + SEED.usbC.zMax) / 2 })
 

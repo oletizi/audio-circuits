@@ -192,9 +192,13 @@ def plain_parts(d, a, notes):
     body = U.moved(BRepPrimAPI_MakeBox(gp_Pnt(-13.75, -4.5, 0), gp_Pnt(0.55, 4.5, tall)).Shape(), kicad_model_trsf(an, 0.0))
     a.add("J3 DC jack PJ-057AH (plain box)", body, DARK)
     notes.append(f"PLAIN J3: F.Fab body -13.75..0.55 x -4.5..4.5, {tall} below the underside (heights.ts); no model in the footprint. {fmt(U.bbox_box_frame(body))}")
-    for an in d["anchors"]:
-        if an["footprint"] != "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical":
-            continue
+    pots = [an for an in d["anchors"] if an["ref"] in ("RV5", "RV6", "RV7", "RV8", "RV9", "RV10")]
+    unknown = [f"{an['ref']}: {an['footprint']}" for an in pots if an["footprint"] != "h7_seed_prototype:Potentiometer_Alpha_RV16AF-41_Vertical"]
+    if unknown:
+        raise SystemExit("assemble.py draws the control pots as the RV16AF-41's can only, and the layout carries "
+                         + ", ".join(unknown) + " (the PTV09A-6 since the owner's G329-G331, CR-SEED-POT-PTV09). "
+                         "Not drawn as nothing: add the PTV09A-6's body (10 x 12 on the board, 8.4 tall) here first.")
+    for an in pots:
         face = h[an["footprint"]]["above"]
         x, y = U.place_local(an, 5, -16)
         body = U.cylinder_z(x, y, 16.5 / 2, face - 9.1, face)

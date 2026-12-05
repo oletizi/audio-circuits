@@ -17,7 +17,7 @@
  * and its debug cable connector. Top-face parts stand above the board and are not under the plug.
  */
 import { BOX } from "../../../circuits/h7-seed-prototype/layout/box.ts"
-import { BUILDS, CHOSEN_BUILD, SHIM_WASHER } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"
+import { refuseOpen } from "../../../circuits/h7-seed-prototype/layout/open-at-board-depth.ts"
 import { LEAD_TRIM, PART_HEIGHTS } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
 import { FSW1_OUTLINE, FSW2_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
 import { OWNER_SEED_VOLUMES, ownerSocketPose } from "../../../circuits/h7-seed-prototype/layout/owner-placement.ts"
@@ -55,8 +55,10 @@ const underPart = (ref: string): Obstacle => {
   const h = need(PART_HEIGHTS[fpidOf(ref)], `PART_HEIGHTS for ${ref} (${fpidOf(ref)})`).above
   return { name: ref, box: { ...b, zMin: UNDER - h, zMax: UNDER } }
 }
-const build = BUILDS[CHOSEN_BUILD]
-const HUNG_TOP = UNDER - build.standoff - build.shims * SHIM_WASHER.thickness
+// CR-SEED-HUNG-STANDOFF's stack was chosen for a board 10.7 below the panel; at this prototype's 8.4
+// (CR-SEED-BOARD-DEPTH) the hung boards' z is an open owner question, so this study refuses rather than measure the
+// plug against hung boards at a height nobody chose. Its committed findings are those of the 10.7 board.
+const HUNG_TOP: number = refuseOpen("hungStack", "docs/h7-seed-prototype/usb-plug-at-seed/measure.ts (the hung boards' z)")
 const HUNG_FLOOR = HUNG_TOP - BOX.boardThickness.value - LEAD_TRIM.general.value
 const j1 = ownerSocketPose()
 const seedBoard = (() => {

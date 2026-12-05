@@ -9,7 +9,8 @@
  * - `throughPanel` (controller ruling R43, each on its cited source): the pots, whose body's front face seats on the
  *   top panel (CR-SEED-BOARD-DEPTH), and the buttons, which pass it (EC-BUTTON) - but whose fit at this depth is the
  *   owner's open question (`OPEN_AT_BOARD_DEPTH.buttonStem`), so the check reports them open. The LEDs are NOT here:
- *   no source in the repository puts them through or onto the panel (G-L1; `OPEN_AT_BOARD_DEPTH.leds`).
+ *   no source in the repository puts them through or onto the panel (G-L1). Their fit at this depth is the owner's
+ *   open question, carried in `openFits` (`OPEN_AT_BOARD_DEPTH.leds`) so their `exceeds` finding names it.
  * - `referenceFit` (R43): the five 1/4 in jacks of layout B by reference, the only parts FIG-JACKS-OVER-LIP lets rest
  *   on the owner's reference fit, and only over the lip band; any other NMJ6, or these anywhere else, is judged net.
  * - `bodyBlocks` (review M4): the NMJ6HCD2 as its two blocks, so a lead over it is judged in z.
@@ -58,6 +59,8 @@ export const HEIGHT_CHECK_DATA = {
     },
     { footprint: POT, source: `R43; CR-SEED-BOARD-DEPTH: the board's top face sits ${BOX.topFaceBelowPanel.value} below the panel's inner face, set by the PTV09A-6 pots, whose body's front face seats on the top panel and whose M9 bushing passes it` },
   ],
+  /** The LEDs' fit at this board depth is the owner's open question (OPEN_AT_BOARD_DEPTH.leds): their finding names it. */
+  openFits: [{ footprint: "LED_THT:LED_D5.0mm", open: OPEN_AT_BOARD_DEPTH.leds }],
   referenceFit: [{
     footprint: NMJ6,
     refs: REFERENCE_FIT_JACKS,

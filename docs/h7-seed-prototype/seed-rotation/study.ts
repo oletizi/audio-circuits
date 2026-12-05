@@ -32,7 +32,7 @@ import { ANCHORS, FOOTSWITCH_AXES, type Anchor } from "../../../circuits/h7-seed
 import { BOX, cornerAllowances } from "../../../circuits/h7-seed-prototype/layout/box.ts"
 import { NMJ6_REAR_TAB, straightUsbPlugVolume } from "../../../circuits/h7-seed-prototype/layout/clearances.ts"
 import { readFootprintGeometry } from "../../../circuits/h7-seed-prototype/layout/footprint-geometry.ts"
-import { BUILDS, CHOSEN_BUILD, SHIM_WASHER } from "../../../circuits/h7-seed-prototype/layout/footswitch.ts"
+import { refuseOpen } from "../../../circuits/h7-seed-prototype/layout/open-at-board-depth.ts"
 import { heightOf } from "../../../circuits/h7-seed-prototype/layout/heights.ts"
 import { FSW1_OUTLINE, FSW2_OUTLINE, MAIN_OUTLINE } from "../../../circuits/h7-seed-prototype/layout/outline.ts"
 import { placeLocal, placeRect, type Point, type Rect } from "../../../circuits/h7-seed-prototype/layout/pose.ts"
@@ -120,8 +120,9 @@ export const OBSTACLES: readonly Solid[] = (() => {
       }
     }
   }
-  const hung = BUILDS[CHOSEN_BUILD]
-  const hungBottom = UNDER - hung.standoff - hung.shims * SHIM_WASHER.thickness - BOX.boardThickness.value
+  // The hung boards' z is an open owner question at this prototype's 8.4 (CR-SEED-BOARD-DEPTH): refused, not computed
+  // from the 10.7 stack. The committed study is the record of the 10.7 board.
+  const hungBottom: number = refuseOpen("hungStack", "docs/h7-seed-prototype/seed-rotation/study.ts (the hung boards' z)") - BOX.boardThickness.value
   for (const [ref, o] of [["FSW1 hung board", FSW1_OUTLINE], ["FSW2 hung board", FSW2_OUTLINE]] as const) {
     out.push({ ref, label: ref, kind: "hung", poly: o.slice(0, -1), zMin: hungBottom, zMax: UNDER })
   }

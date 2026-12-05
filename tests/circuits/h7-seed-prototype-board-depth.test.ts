@@ -75,8 +75,9 @@ describe("the three open questions refuse, never default (CR-SEED-BOARD-DEPTH)",
     expect(button).toEqual({ footprint: "Button_Switch_THT:SW_PUSH_6mm", source: expect.stringContaining("EC-BUTTON"), open: OPEN_AT_BOARD_DEPTH.buttonStem })
   })
 
-  test("the LEDs' question names D8, D9 and the 7.4 the panel leaves", () => {
+  test("the LEDs' question names D8, D9 and the 7.4 the panel leaves, and the height data carries it on their footprint", () => {
     expect(OPEN_AT_BOARD_DEPTH.leds).toContain("D8 and D9")
     expect(OPEN_AT_BOARD_DEPTH.leds).toContain("7.4")
+    expect(HEIGHT_CHECK_DATA.openFits).toEqual([{ footprint: "LED_THT:LED_D5.0mm", open: OPEN_AT_BOARD_DEPTH.leds }])
   })
 })

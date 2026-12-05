@@ -67,6 +67,12 @@ describe("the height check", () => {
     expect(led?.status).toBe("exceeds")
     expect(led?.detail).toContain("9.85")
     expect(led?.detail).toContain("7.4")
+    // ...and the finding names the owner's question, so nobody settles it by moving or raising the LEDs by default.
+    for (const ref of ["D8", "D9"]) {
+      expect(of(findings, ref).find((f) => f.region === "top face, to the panel's inner face")?.detail).toContain("OPEN OWNER QUESTION, the LEDs at board depth 8.4")
+    }
+    // A part with no open fit on record says nothing of one (the relay K1 fits; a jack exceeding would not cite the LEDs).
+    expect(of(findings, "K1").some((f) => f.detail.includes("OPEN OWNER QUESTION"))).toBe(false)
     // OPEN (owner): the buttons pass the panel by EC-BUTTON, but their stem at this depth is the owner's question.
     const sw1 = of(findings, "SW1").find((f) => f.region === "top face, to the panel's inner face")
     expect(sw1?.status).toBe("open")

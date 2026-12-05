@@ -14,6 +14,8 @@
  *   plan is a collision (the PTV09A-6, CR-SEED-BOARD-DEPTH);
  * - `throughPanel`: footprints that pass through or seat on the top panel by design, each with its cited source (R39),
  *   or with `open`, the reason the fit is not settled, which the check reports as open (R38);
+ * - `openFits`: footprints whose fit in their room is an open owner question, each with the question: the check still
+ *   judges the part, and a finding that does not fit names the question, so the remedy is not taken by default;
  * - `referenceFit`: the parts (by footprint AND reference) a cited source allows to rest on the owner's reference fit
  *   over the lip band, judged nominally there and net everywhere else (R43);
  * - `bodyBlocks`: for a footprint whose body is not a solid over its whole courtyard, the blocks it is, each a local
@@ -101,6 +103,7 @@ export interface HeightRules {
   readonly leadTrim: { readonly general: Sourced; readonly socketTail: Sourced }
   readonly potBodies: readonly PotBody[]
   readonly throughPanel: readonly { readonly footprint: string; readonly source: string; readonly open?: string }[]
+  readonly openFits: readonly { readonly footprint: string; readonly open: string }[]
   readonly referenceFit: readonly { readonly footprint: string; readonly refs: readonly string[]; readonly source: string }[]
   readonly bodyBlocks: readonly { readonly footprint: string; readonly blocks: readonly BodyBlock[] }[]
   readonly hungBoards: readonly HungBoardFrame[]
@@ -179,6 +182,11 @@ export function heightRules(raw: unknown, where: string): HeightRules {
     const base = { footprint: str(tr["footprint"], `${w}.footprint`), source: str(tr["source"], `${w}.source`) }
     return "open" in tr ? { ...base, open: str(tr["open"], `${w}.open`) } : base
   })
+  const openFits = list(r["openFits"], `${where}.openFits`).map((t, i) => {
+    const w = `${where}.openFits[${i}]`
+    const tr = rec(t, w)
+    return { footprint: str(tr["footprint"], `${w}.footprint`), open: str(tr["open"], `${w}.open`) }
+  })
   const referenceFit = list(r["referenceFit"], `${where}.referenceFit`).map((t, i) => {
     const w = `${where}.referenceFit[${i}]`
     const tr = rec(t, w)
@@ -231,7 +239,7 @@ export function heightRules(raw: unknown, where: string): HeightRules {
   return {
     partHeights, openHeights,
     leadTrim: { general: sourced(trim["general"], `${where}.leadTrim.general`), socketTail: sourced(trim["socketTail"], `${where}.leadTrim.socketTail`) },
-    potBodies, throughPanel, referenceFit, bodyBlocks, hungBoards, seed, leadOverBodyExemptions,
+    potBodies, throughPanel, openFits, referenceFit, bodyBlocks, hungBoards, seed, leadOverBodyExemptions,
   }
 }
 
