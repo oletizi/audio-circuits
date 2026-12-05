@@ -6,75 +6,13 @@ what you want?"* with the controller's six calls listed, the owner: *"yes.
 proceed"*. Revised after review issue 36 and the owner's answers on firmware
 loading and the Seed's USB, then approved again: *"ok, good. design approved"*.
 **Next** an implementation plan.
-**Amended 2026-12-05** by the owner's G333 (a bench board, wired to its
-controls and jacks); see **Amendment: a bench board** below. The amendment is
-awaiting the owner's review.
-
-## Amendment: a bench board (G333)
-
-**The owner, 2026-12-05** (`docs/known-gaps.md` G333): *"the purpose of
-building a more expansive tht prototype is to manufacture a pcb that i can
-populate and test on the bench to ensure the circuit works properly. As such, I
-don't want to be constrained by the enclosure; this version will not be fitted
-to an enclosure. It is purely to test and debug the circuit. Controls and jacks
-will be attached with wire to board junctions."*
-
-Why: an independent packing check found the through-hole board inside the box
-outline cannot hold its parts. A through-hole part's leads come out on the
-other face, so the 185 through-hole parts share the room free on both faces:
-about 4,000 mm² against about 7,600 mm² needed. The board the placement
-criteria were first approved on packed worse.
-
-**What it changes:**
-
-- **The job.** The board tests and debugs the circuit on the bench. The physical
-  layout in the box is no longer under test.
-- **No enclosure.** The 1590BB-size box, layout B, the lid and the back plate
-  no longer constrain the board. Goal 2, anti-goal 1 and the decisions "Not in a
-  box immediately, but fit-ready" and "The 1590BB-size box and layout B" are
-  withdrawn for this prototype. The small-pots decisions G329-G331, which
-  existed to fit the box, go with them.
-- **Controls and jacks are wired.** Each control position, footswitch and jack
-  (audio in and out, expression, MIDI in and out, 9 V) is wired to a group of
-  junction pads on the board, labelled on the silkscreen.
-- **The outline** is sized to the parts and their routing, not to the box.
-- **Height** is no longer limited by a lid or a back plate.
-- **Placement** still follows industry standard practice (G332): parts near the
-  circuit they serve, and each part's face chosen by its physical constraints.
-
-**Controller rulings (the owner may override):**
-
-1. **Junctions.** Each wired item gets its own group of through-hole pads on a
-   0.1 in pitch, holes large enough for 22 AWG stranded wire. A pin header or
-   a bare wire fits. Each group carries the item's name and its pin names on
-   the silkscreen. Groups sit on the board edges, near the circuit they serve.
-2. **A control position** keeps both choices, a pot or a button, through one
-   junction group carrying the pot's three connections. A button uses two of
-   them, as the full design's EC-CONTROL-POSITIONS does.
-3. **Footswitches** are wired like the other controls. The hung footswitch
-   boards and their stack-up are dropped.
-4. **The panel USB-C receptacle stays on the board**, at an edge. USB data
-   carried over loose wires breaks the cable's matched-impedance pair, so a
-   connector mounted on the board is standard practice. The USB data links and
-   their operating rule are unchanged.
-5. **The two status LEDs stay on the board.** They are indicators, not
-   controls, and a bench board shows them where the circuit is.
-6. **All fitted parts on the top face**, the usual practice for a hand-soldered
-   through-hole board: one face to solder from, the other to inspect. The board
-   codec's unfitted surface-mount footprints may go on either face, by room.
-7. **The Seed** stays in its two 1 × 20 sockets. Its position is the layout's,
-   keeping its USB port and its debug connection reachable on the bench.
-8. **The board size.** Use the smallest rectangle on which the placer and the
-   router both succeed at the policy's clearances. Report it, with the bare-board
-   price break at 100 × 100 mm noted.
-
-**What this leaves of the layout work.** Box-derived code and data goes, under
-"supersede means delete": the box, the lid depth, the panel anchors, the hung
-boards, the height limits, the small-pot studies, the G332 packing and the
-criteria amendment drafts. The approved intent, rules and policy files were
-written for the box. New ones are drafted, reviewed independently and put to
-the owner before they bind, as before. The plan gets an amendment saying which
-tasks change.
+**Paused, 2026-12-05** (`docs/known-gaps.md` G333, G334). The owner keeps this
+box-fitted version and all its layout work as it stands, to return to *"when we
+are satisfied that the circuit works as expected, at which time we will use smd
+components which are more likely to fit in the space needed."* The circuit is
+proven first on a separate lab-test version, the bench board:
+`docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md`. Nothing in
+this document is withdrawn by that version.
 
 ## Intent
 
@@ -101,7 +39,7 @@ OWNER-PROTOTYPE-LAYOUT-BEFORE-FREEZE and OWNER-PROTOTYPE-THT-SEED.
 
 1. **Every function on the list below works with a fitted Daisy Seed**, which the
    owner establishes with firmware they write.
-2. **WITHDRAWN by G333 (see the amendment above).** **Every panel-mating part sits at its layout B position**, so the board can be
+2. **Every panel-mating part sits at its layout B position**, so the board can be
    fitted into the 1590BB-size box later without redesign, and the physical
    layout itself can be tried and iterated.
 3. **Hand-buildable by the owner:** every part the owner fits is through-hole.
@@ -134,7 +72,7 @@ true bypass; an expression-pedal jack; MIDI in and out; USB; 9 V power.
 
 ## Anti-goals: what would make this a failure even if it worked
 
-1. **WITHDRAWN by G333.** **A panel part off its layout B position** without that being the owner's
+1. **A panel part off its layout B position** without that being the owner's
    call. The point is to test layout B, and a silently moved jack tests
    something else.
 2. **A pin assignment differing from the contract that nobody named.** Firmware
@@ -373,18 +311,18 @@ a fully specified assembly BOM is not required (G245).
   and the not-fitted parts placed and routed in full. A footprint-substitution
   layer and an assembly BOM stay out. The plan shows, with a test, that the
   routed board keeps every unfitted part's pads, its routing and its space.
-- **Outline:** SUPERSEDED by G333: sized to the parts (amendment, ruling 8). Was: fixed by the box, not by the parts. It is the full design's audio
+- **Outline:** fixed by the box, not by the parts. It is the full design's audio
   board outline in layout B (the room inside the 1590BB-size box, the lid-screw
   bosses' allowances, `mechanical-and-controls.md` §2 and §4.1), plus the two
   hung footswitch boards, which are separate small boards.
-- **Anchors:** SUPERSEDED by G333: controls and jacks are wired to junctions (amendment). Was: every panel-mating part (jacks, pots and buttons, LEDs, J_DC, the
+- **Anchors:** every panel-mating part (jacks, pots and buttons, LEDs, J_DC, the
   footswitch boards) is anchored at its layout B position, and the USB-C and the
   two MIDI jacks on the rear wall between the relays (the owner's, Decisions).
   These are the owner's positions; the placement engine does not move them.
 - **The rest is placed and routed by the engine** inside that outline, with the
   intent, rules and policy files the discipline requires, drafted by the agent,
   reviewed independently and approved by the owner before they bind.
-- **Height:** SUPERSEDED by G333: no lid or back plate limits it. Was: the full design keeps everything tall on the underside and trims
+- **Height:** the full design keeps everything tall on the underside and trims
   leads over the module (EC-LEAD-TRIM). The prototype's tall parts and the Seed
   must be checked against the room under the board (FIG-ROOM-UNDER-BOARD).
 - **Output:** renders for the owner's verdict, then a gerber package for
