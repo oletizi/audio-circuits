@@ -4738,3 +4738,42 @@ that file is untouched and the grade target is left refusing rather than quietly
 repointed. What would settle it: a ruling from him, either that the declared
 envelope now follows his hand layout, or that grading is for agent-produced
 placements only.
+
+### G316 - OWNER DECLINATION, 2026-12-04: the ground pour sitting under all four mounting washers is NOT a question for this board, because it is a prototype
+
+> *"don't worry about washer clearance for this prototype board"*
+
+**What was put to him.** The generated build guide reports, as a measurement,
+that copper comes 1.85 mm from each of the four hole centres against a 3.5 mm
+washer radius - so the B.Cu ground pour lies 1.65 mm inside the washer at all
+four holes. It is under solder mask rather than bare: the mask opening at each
+hole is 3.2 mm against a 3.2 mm drill at `pad_to_mask_clearance 0`, so nothing
+but the hole itself is uncovered. The guide stated the figures and the choice
+they imply - a washer bearing on mask over the ground plane is a
+chassis-to-ground bond waiting to happen if the mask ever wears through, wanted
+if the enclosure is meant to be bonded and not wanted if it is meant to be
+isolated - and gave no verdict, because that is his.
+
+**What the declination covers, and what it does not.** It is scoped to THIS
+board, by the reason he gave: it is a prototype. It is the same reason he gave
+in **G311** for taking the standard M3 hole on this board - *"It doesn't matter
+that much. I have both sizes and this is for prototyping"* - and it is the
+second time that reason has settled a mounting-hardware question here. It is
+NOT a ruling that pour-to-washer clearance never matters, and it is NOT
+permission for a tool to stop measuring it: the measurement is cheap, it is
+already taken on every run, and a board destined for an enclosure is a
+different question he has not been asked.
+
+**What this does to the artifacts.** Nothing is gated on it, so nothing
+unblocks. `tests/pcb/settled-mounting-holes.test.ts` keeps re-measuring the
+four clearances on every run and keeps asserting nothing about whether they are
+acceptable. The build guide keeps printing the figures, and now prints this
+declination beside them, so the next person to read it does not re-raise a
+question he has answered - which is the whole reason an owner declination is
+the one thing still recorded in this file.
+
+**What would REOPEN it** this circuit going into an enclosure, or any board
+whose pour-to-washer geometry he has not been shown. A declination on a
+prototype is not a standing rule, and **CLAUDE.md** is explicit that *"a
+question he declined is not a closed question, but nobody asks him again
+unprompted."*

@@ -359,15 +359,26 @@ function hardwareSection(board: GuideBoard, inputs: GuideInputs): GuideSection {
         rows,
         "How close copper comes to each hole, measured on this board (tools/pcb/washer-clearance.ts).",
       ),
+      // THE FIGURES STAY AND THE QUESTION GOES, which is what an owner
+      // declination does to a document. He was shown these measurements and
+      // ruled, 2026-12-04: "don't worry about washer clearance for this
+      // prototype board" (docs/known-gaps.md G316). So the guide keeps
+      // reporting what it measured - the measurement is what a tool is for -
+      // and stops putting a choice in front of a reader who would otherwise
+      // re-raise a question he has answered.
+      //
+      // It is NOT generalised into "this never matters". The declination is
+      // scoped to this board by the reason he gave, and a board going into an
+      // enclosure is a question nobody has put to him.
       under.length === 0
         ? para("Nothing sits under the washers.")
         : notice(
             `Copper sits under the washer at ${under.length} of the ${measured.length} holes. ${maskSentence} So ` +
               "the copper under a washer is under mask rather than bare, and a washer bears on solder mask over " +
-              "the ground plane. Whether that is wanted depends on the enclosure: it is a chassis-to-ground bond " +
-              "waiting to happen if the mask ever wears through - what you want if the enclosure is meant to be " +
-              "bonded to ground, not what you want if it is meant to be isolated. A nylon or shoulder washer at " +
-              "these holes settles it either way.",
+              "the ground plane. The owner has ruled that this is not a question for this board - it is a " +
+              "prototype - so nothing above is a defect and nothing needs doing about it. On a board going into " +
+              "an enclosure it would be worth settling, because a washer on mask over the ground plane is a " +
+              "chassis-to-ground bond waiting to happen if the mask ever wears through.",
           ),
     ],
   }

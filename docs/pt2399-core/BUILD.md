@@ -159,7 +159,7 @@ Four M3 holes, 3.2 mm drill, one near each corner. The hardware the board was la
 | MH3 | bottom-right | 1.85 mm | pour on B.Cu | inside the washer by 1.65 mm |
 | MH4 | bottom-left | 1.85 mm | pour on B.Cu | inside the washer by 1.65 mm |
 
-> **Note.** Copper sits under the washer at 4 of the 4 holes. The solder-mask opening at each hole is 3.2 mm against a 3.2 mm drill (pad 3.2 mm, pad-to-mask clearance 0 mm), so nothing but the hole is uncovered. So the copper under a washer is under mask rather than bare, and a washer bears on solder mask over the ground plane. Whether that is wanted depends on the enclosure: it is a chassis-to-ground bond waiting to happen if the mask ever wears through - what you want if the enclosure is meant to be bonded to ground, not what you want if it is meant to be isolated. A nylon or shoulder washer at these holes settles it either way.
+> **Note.** Copper sits under the washer at 4 of the 4 holes. The solder-mask opening at each hole is 3.2 mm against a 3.2 mm drill (pad 3.2 mm, pad-to-mask clearance 0 mm), so nothing but the hole is uncovered. So the copper under a washer is under mask rather than bare, and a washer bears on solder mask over the ground plane. The owner has ruled that this is not a question for this board - it is a prototype - so nothing above is a defect and nothing needs doing about it. On a board going into an enclosure it would be worth settling, because a washer on mask over the ground plane is a chassis-to-ground bond waiting to happen if the mask ever wears through.
 
 ## 7. Two things about this board in particular
 
