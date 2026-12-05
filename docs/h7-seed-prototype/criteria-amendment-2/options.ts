@@ -21,7 +21,8 @@ import { C, label, pg } from "./page.ts"
 function fail(what: string): never {
   throw new Error(`criteria-amendment-2 options.ts: ${what}; the drawing does not default it`)
 }
-const PROPOSAL = fs.readFileSync(path.join(import.meta.dir, "proposal.md"), "utf8").split("\n")
+/** Revision 2, which this drawing shows; ./proposal.md is revision 3 since G332 (CR-SEED-G332-PLACEMENT). */
+const PROPOSAL = fs.readFileSync(path.join(import.meta.dir, "proposal-revision-2.md"), "utf8").split("\n")
 /** proposal.md lines a..b joined, refused unless they contain `must`. */
 const quote = (a: number, b: number, must: string): string => {
   const s = PROPOSAL.slice(a - 1, b).map((l) => l.trim()).join(" ").replace(/^## /, "")
