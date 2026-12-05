@@ -5015,3 +5015,23 @@ the preferred pose for the six small control pots is rear row (RV5-RV7) pins
 pointing forward and front row (RV8-RV10) pins pointing rearward, each toward
 the other row. It holds where that pose fits; where it does not, what blocks it
 is shown to the owner before another pose is taken.
+
+### G331 - OWNER DECISION, 2026-12-04: the h7 Seed prototype adopts the small-pots layout of panel 1
+
+**Their words, verbatim:**
+
+> *"panel 1 looks good--does it avoid collissions?"* and, after the answer, *"yes, adopt it"*
+
+The drawing: `docs/h7-seed-prototype/small-pots/small-pots.png`, panel 1
+(commit f6d5e658). The answer given before the adoption: all 176 clearance
+tests of that drawing's generator pass, the least margins being the front pot
+bodies 1.0 from J2's socket pads (the 1 mm part-to-part limit), the knob gap
+4.56 (limit 4) and copper 1.32 (limit 0.25); not yet checked were the 129
+unplaced parts, the height consequences of the board at 8.4 below the lid
+(footswitch stack, button stem, LEDs D8/D9), and the datasheet gaps (axis boss
+hole, feet height, pin order). What it binds: six Bourns PTV09A-6 pots, rear
+row (RV5-RV7) pins forward, front row (RV8-RV10) pins rearward (G330); the
+front row of control positions (pots, buttons SW4-SW6, their panel holes and
+knobs) moves 3.441 toward the rear wall from y 49; the six buttons SW1-SW6 turn
+a quarter turn about their own axes; the Seed module (J1, J2) moves 3.834
+toward the rear wall, clear of the hung footswitch boards.
