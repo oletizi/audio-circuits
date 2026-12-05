@@ -36,7 +36,7 @@ export class AssemblyPlotRefusal extends Error {
   }
 }
 
-export function plotAssembly(boardPath: string, outPath: string): void {
+function runPlot(boardPath: string, outPath: string, format: "pdf" | "svg", extra: readonly string[]): void {
   if (!fs.existsSync(boardPath)) {
     throw new AssemblyPlotRefusal(`no board at ${boardPath}.`)
   }
@@ -51,13 +51,13 @@ export function plotAssembly(boardPath: string, outPath: string): void {
   const result = spawnSync(
     cli,
     [
-      "pcb", "export", "pdf",
+      "pcb", "export", format,
       "--mode-single",
       "--output", outPath,
       "--layers", PLOT_LAYERS,
       "--black-and-white",
       "--drill-shape-opt", "2",
-      "--scale", "1",
+      ...extra,
       boardPath,
     ],
     { encoding: "utf8" },
@@ -71,6 +71,27 @@ export function plotAssembly(boardPath: string, outPath: string): void {
   if (!fs.existsSync(outPath)) {
     throw new AssemblyPlotRefusal(`${cli} exited 0 but wrote no file at ${outPath}.`)
   }
+}
+
+/**
+ * The same plot as SVG, cropped to the board and returned as text so the HTML
+ * guide can inline it.
+ *
+ * **`--page-size-mode 2` IS THE WHOLE REASON THIS IS NOT THE PDF PATH.** A PDF
+ * goes on a sheet because it is printed at 1:1 against the board; an inlined
+ * figure has to be the board's own extent or it arrives as a postage stamp in
+ * the middle of a page of white. The two outputs are therefore the same layers
+ * at two different page settings rather than one converted into the other.
+ */
+export function assemblySvg(boardPath: string, scratchDir: string): string {
+  const out = path.join(scratchDir, "assembly-top.svg")
+  runPlot(boardPath, out, "svg", ["--page-size-mode", "2", "--exclude-drawing-sheet"])
+  return fs.readFileSync(out, "utf8")
+}
+
+/** The printable 1:1 plot, on a sheet. */
+export function plotAssembly(boardPath: string, outPath: string): void {
+  runPlot(boardPath, outPath, "pdf", ["--scale", "1"])
 }
 
 if (import.meta.main) {

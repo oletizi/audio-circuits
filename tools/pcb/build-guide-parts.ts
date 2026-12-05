@@ -109,7 +109,7 @@ const RULES: readonly Rule[] = [
       bandName: "Electrolytic capacitors",
       tally: "electrolytic capacitors",
       what: "radial electrolytic capacitor",
-      mounting: "they stand upright, and they are POLARISED - see the next section",
+      mounting: "they stand upright, and they are POLARISED - every row below says which way",
       keyed: true,
       soldered: true,
     },
