@@ -60,6 +60,7 @@ import {
 } from "./schematic-notice.ts"
 import { standInSection, type StandInGroupBlock, type StandInSection } from "./stand-in-section.ts"
 import { escapeXml } from "./svg.ts"
+import { CHECKBOX, image, plainTable, STYLE, table, tableWithHead } from "./guide-page.ts"
 
 export type { GuideSchematic } from "./schematic-notice.ts"
 
@@ -136,75 +137,6 @@ export interface GuideInput {
   readonly schematicPaper: PageSize | undefined
 }
 
-// THE PAPER IS NAMED ONCE, in `./paper.ts`'s `GUIDE_PAPER`, and reaches both
-// this stylesheet and the printed notice from there. The notice says what
-// paper this document is on; the stylesheet is what makes that true. Two
-// literals would be two places for one fact to be wrong, and the fact is one
-// a reader acts on by loading a tray.
-const STYLE = `
-@page { size: ${GUIDE_PAPER.cssSize}; margin: 0.5in; }
-* { box-sizing: border-box; }
-body { font: 11pt/1.35 "Helvetica Neue", Arial, sans-serif; color: #000; background: #fff; margin: 0 auto; max-width: 7.5in; padding: 0.25in 0; }
-h1 { font-size: 18pt; margin: 0 0 4pt; }
-h2 { font-size: 14pt; margin: 18pt 0 6pt; border-bottom: 1.5pt solid #000; padding-bottom: 2pt; }
-h3 { font-size: 12pt; margin: 14pt 0 4pt; }
-h1, h2, h3 { page-break-after: avoid; break-after: avoid; }
-thead { display: table-header-group; }
-.meta { margin: 0; }
-.meta dt { font-weight: bold; float: left; clear: left; width: 1.1in; }
-.meta dd { margin: 0 0 2pt 1.1in; font-family: Menlo, Consolas, monospace; font-size: 9.5pt; }
-figure.layout { margin: 12pt 0 0; page-break-inside: avoid; break-inside: avoid; }
-figure.layout svg { display: block; width: 100%; height: auto; max-height: 9.2in; }
-figure.layout figcaption { font-weight: bold; margin-bottom: 4pt; }
-.page { page-break-before: always; break-before: page; }
-table { border-collapse: collapse; width: 100%; font-size: 10pt; }
-th, td { border: 0.75pt solid #000; padding: 3pt 5pt; text-align: left; vertical-align: top; }
-th { font-weight: bold; }
-tr { page-break-inside: avoid; break-inside: avoid; }
-td.tick { width: 0.3in; text-align: center; }
-.box { display: inline-block; width: 11pt; height: 11pt; border: 1.25pt solid #000; vertical-align: middle; }
-td.blank { width: 1.3in; }
-.none { font-style: italic; }
-p.note { margin: 0 0 5pt; }
-.conditions { font-style: italic; }
-.notice { border: 2pt solid #000; padding: 7pt 9pt; margin: 12pt 0 0; page-break-inside: avoid; break-inside: avoid; }
-.notice h2 { margin: 0 0 5pt; border-bottom: 0.75pt solid #000; }
-.notice p { margin: 0 0 5pt; }
-.notice p:last-child { margin-bottom: 0; }
-.notice code { font-family: Menlo, Consolas, monospace; font-size: 9.5pt; }
-p.build-line { font-size: 12pt; font-weight: bold; margin: 10pt 0 2pt; }
-p.build-line .write-in { font-weight: normal; }
-.write-in { display: inline-block; min-width: 2in; border-bottom: 1pt solid #000; }
-.write-in.wide { min-width: 4in; }
-ul.states { margin: 0 0 6pt; padding-left: 22pt; }
-ul.states li { margin-bottom: 3pt; }
-p.mark-one { font-style: italic; margin: 0 0 4pt; }
-p.parts { margin: 0 0 5pt; }
-.group { page-break-inside: avoid; break-inside: avoid; margin-bottom: 10pt; }
-pre.notes { font-family: Menlo, Consolas, monospace; font-size: 9.5pt; line-height: 1.4; white-space: pre-wrap; margin: 4pt 0 0; }
-@media print { body { padding: 0; max-width: none; } }
-`
-
-const CHECKBOX = '<td class="tick"><span class="box" aria-label="to do"></span></td>'
-
-function image(title: string, svg: string, pageBreak: boolean): string {
-  const cls = pageBreak ? "layout page" : "layout"
-  return `<figure class="${cls}"><figcaption>${escapeXml(title)}</figcaption>\n${svg.trim()}\n</figure>`
-}
-
-/** A table whose header row repeats on every printed page it spans. */
-function tableWithHead(columns: readonly string[], bodyRows: readonly string[]): string {
-  const head = `<thead><tr><th></th>${columns.map((column) => `<th>${escapeXml(column)}</th>`).join("")}</tr></thead>`
-  return ["<table>", head, "<tbody>", ...bodyRows, "</tbody>", "</table>"].join("\n")
-}
-
-function table(columns: readonly string[], rows: readonly (readonly string[])[], cls: string): string {
-  return tableWithHead(
-    columns,
-    rows.map((row) => `<tr class="${cls}">${CHECKBOX}${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join("")}</tr>`),
-  )
-}
-
 /**
  * One checklist step: its heading, the sentence the section carries when it has
  * one, then the table.
@@ -224,15 +156,6 @@ function checklistSection(section: ChecklistSection, index: number): string {
   }
   const note = section.note === undefined ? [] : [`<p class="note">${escapeXml(section.note)}</p>`]
   return [heading, ...note, table(section.columns, section.rows, "item")].join("\n")
-}
-
-/** A table with no leading checkbox column: nothing in it is an item to tick. */
-function plainTable(columns: readonly string[], rows: readonly (readonly string[])[], cls: string): string {
-  const head = `<thead><tr>${columns.map((column) => `<th>${escapeXml(column)}</th>`).join("")}</tr></thead>`
-  const body = rows.map(
-    (row) => `<tr class="${cls}">${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join("")}</tr>`,
-  )
-  return ["<table>", head, "<tbody>", ...body, "</tbody>", "</table>"].join("\n")
 }
 
 /**
