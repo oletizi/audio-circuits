@@ -1,0 +1,25 @@
+THE BOX PROFILE'S RESULTS BEFORE THE BENCH PROFILE WAS ADDED (h7 Seed bench
+board plan, docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md, Task 6
+step 1). Written by tests/pcb/box-profile-golden.ts from the shared layout
+tooling (tools/pcb/) as it stood at commit 46e7eee3, before any change for the
+bench profile, and committed before that change.
+
+  pt2399.json        pt2399-core's routed fixture under the test layout data
+                     (../layout-checks/pt2399-layout-data.json, TEST FIGURES)
+                     with one test volume over U1; its input set from a board
+                     directory staged from git at 46e7eee3.
+  h7-prototype.json  a scratch copy of the h7 Seed prototype's committed board
+                     under its own layout data, model and geometry; its input
+                     set with the project file from git at the fork point
+                     62f46517 and the model partition regenerated in scratch
+                     (the committed one is stale since the pot swap, so the
+                     committed directory's input set refuses; see the script).
+
+Each holds the height, volume and kept-parts findings and the input set's role,
+status, form and sha256. tests/pcb/mechanical-profile.test.ts ("the box
+profile's results are unchanged") recomputes them through the tooling as it
+now is and requires them equal.
+
+THESE ARE NOT TO BE REGENERATED TO MAKE THAT TEST PASS. A difference is a
+change in the box profile's results: either it is intended, and the change
+that makes it says so and why, or it is a regression.
