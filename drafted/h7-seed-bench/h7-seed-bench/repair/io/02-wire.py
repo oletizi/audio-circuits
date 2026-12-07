@@ -36,21 +36,24 @@ def label(net, at, rot, *pts):
 
 
 # ---- the top band: expression ----
-w.path("EXP_TIP_J", "J16.T", (1700, w.y("J16.T")), (1700, Y_T), "R112.1")
+w.path("EXP_TIP_J", "J35.T", (1700, w.y("J35.T")), (1700, Y_T), "R112.1")
 w.path("EXP_TIP_RC", "R112.2", "C81.1", "R113.1", "R114.1")
 w.path("EXP_IN", "R114.2", "U17.3")
 w.path("EXP_BUF", "U17.1", (5450, w.y("U17.1")), "R115.1")
 w.path("EXP_BUF", (5450, w.y("U17.1")), (5450, 1900), (4600, 1900), (4600, w.y("U17.2")), "U17.2")
 w.path("EXPR_TIP", "R115.2", "C83.1")
 label("EXPR_TIP", (6350, w.y("C83.1")), 0, "C83.1")
-w.path("EXP_RING", "J16.R", "C80.1", "R111.2")
+w.path("EXP_RING", "J35.R", "C80.1", "R111.2")
 w.path("REF_OUT", "R111.1", "D11.1", "D10.1")
 drop("D10.2", Y_VREF, vref, "VREF_A")
-w.path("EXP_RN", "J16.RN", "R116.1")
-w.path("EXPR_DETECT", "R116.2", (2150, w.y("R116.2")), "R117.1")
-label("EXPR_DETECT", (2450, w.y("R116.2")), 0, (2150, w.y("R116.2")))
-w.path("GND", "J16.S", (1650, w.y("J16.S")), (1650, Y_G1))
-g1.append((1650, Y_G1))
+# The ring-normal: from the bottom pad down and west under the junction into R116, onto EXPR_DETECT,
+# R117 hanging from it and the label on a stub rising from it.
+w.path("EXP_RN", "J35.RN", (w.x("J35.RN"), w.y("R116.1")), "R116.1")
+w.path("EXPR_DETECT", "R116.2", "R117.1")
+label("EXPR_DETECT", (w.x("R116.2"), w.y("R116.2") - 200), 90, "R116.2")
+# The sleeve: east and down to the GND row.
+w.path("GND", "J35.S", (1600, w.y("J35.S")), (1600, Y_G1))
+g1.append((1600, Y_G1))
 for pin in ("C80.2", "R117.2", "D11.2", "C81.2", "R113.2", "C83.2"):
     drop(pin, Y_G1, g1)
 # HW_REV, U17's supply and spare units.
@@ -74,8 +77,8 @@ for a, oe in (("U18.5", "U18.4"), ("U18.9", "U18.10"), ("U18.12", "U18.13")):
     drop(oe, Y_VM, vm, "V_MIDI")
 w.path("VREF_A", (1000, Y_VREF), *sorted(set(vref)))
 w.label("VREF_A", (1000, Y_VREF), 180)
-w.path("GND", (1400, Y_G1), *sorted(set(g1) | {(X_GJ12, Y_G1)}))
-w.label("GND", (1400, Y_G1), 180)
+w.path("GND", (800, Y_G1), *sorted(set(g1) | {(X_GJ12, Y_G1)}))
+w.label("GND", (800, Y_G1), 180)
 w.path("GND", (X_GJ12, Y_G1), (X_GJ12, Y_G2))
 
 # ---- the middle band: MIDI out ----
@@ -94,18 +97,18 @@ w.path("MIDI_DRAIN", "Q5.3", (w.x("Q5.3"), w.y("R123.1")), (3800, w.y("R123.1"))
 w.path("MIDI_DRAIN", *[(3800, w.y(f"{r}.1")) for r in ladder])
 for r in ladder[1:]:
     w.path("MIDI_DRAIN", (3800, w.y(f"{r}.1")), f"{r}.1")
-ring = sorted({(4400, w.y(f"{r}.2")) for r in ladder} | {(4400, w.y("J17.R"))}, key=lambda p: p[1])
+ring = sorted({(4400, w.y(f"{r}.2")) for r in ladder} | {(4400, w.y("J36.R"))}, key=lambda p: p[1])
 w.path("MIDI_OUT_RING", *ring)
 for r in ladder:
     w.path("MIDI_OUT_RING", f"{r}.2", (4400, w.y(f"{r}.2")))
-w.path("MIDI_OUT_RING", (4400, w.y("J17.R")), "J17.R")
-w.path("MIDI_OUT_TIP", "J17.T", (4800, w.y("J17.T")), (4800, w.y("R127.1")), "R127.1")
-w.path("GND", "J17.S", (4800, w.y("J17.S")), (4800, Y_G2))
+w.path("MIDI_OUT_RING", (4400, w.y("J36.R")), "J36.R")
+w.path("MIDI_OUT_TIP", "J36.T", (4800, w.y("J36.T")), (4800, w.y("R127.1")), "R127.1")
+w.path("GND", "J36.S", (4800, w.y("J36.S")), (4800, Y_G2))
 g2.append((4800, Y_G2))
 drop("R127.2", Y_G2, g2)
 # MIDI in.
-w.path("MIDI_IN_RING", "J18.R", "D12.1", "U19.1")
-w.path("MIDI_IN_TIP", "J18.T", (6550, w.y("J18.T")), (6550, w.y("R128.1")), "R128.1")
+w.path("MIDI_IN_RING", "J37.R", "D12.1", "U19.1")
+w.path("MIDI_IN_TIP", "J37.T", (6550, w.y("J37.T")), (6550, w.y("R128.1")), "R128.1")
 w.path("MIDI_IN_K", "R128.2", "D12.2", (7200, w.y("D12.2")), (7200, w.y("U19.2")), "U19.2")
 w.path("MIDI_UART_RX", "U19.4", (8300, w.y("U19.4")), "R129.1")
 label("MIDI_UART_RX", (8600, w.y("U19.4")), 0, (8300, w.y("U19.4")))

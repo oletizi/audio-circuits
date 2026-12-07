@@ -3,30 +3,34 @@
 Read by `draughting/pages/place.py` (op-list 01), `02-wire.py` and `draughting/pages/text_edits.py`.
 Nothing here is computed from the draft.
 
-The block (`circuits/h7-seed-bench/blocks/io.ts`): the expression input (J16, R111 to R117, C80,
+The block (`circuits/h7-seed-bench/blocks/io.ts`, the box version's with the expression and MIDI jacks
+moved off the board and wired to junctions; CR-BENCH-OFF-BOARD-PARTS): the expression input (J35, the
+EXP junction: T, R, S, RN; R111 to R117, C80,
 C81, C83, D10, D11, U17 unit A the follower, unit B a spare follower of GND, unit C on VREF_A with
 C82); HW_REV (R118, R119, C84); MIDI out (U18 SN74HC125N gate 1 from MIDI_TX_BUF, R120 from
 MIDI_UART_TX, R121 and R122 pull-ups to V_MIDI, Q5 LP0701 high side, R123 to R126 in parallel to
-J17's ring, R127 on its tip; gates 2-4 with OE on V_MIDI, A on GND, Y open; the supply unit with C85
-and C86); MIDI in (J18, R128, D12, U19 H11L1 with R129); USB (J19 USB-C, R130 and R131 on CC, R133
+J36's R (the MIDI OUT junction: T, R, S), R127 on its T; gates 2-4 with OE on V_MIDI, A on GND, Y open; the supply unit with C85
+and C86); MIDI in (J37, the MIDI IN junction: T, R; R128, D12, U19 H11L1 with R129); USB (J19 USB-C, R130 and R131 on CC, R133
 and R134 with C88 for VBUS sense, C87 and R132 on the shield, the 2 x 2 link header J20); the spare
 header J21.
 
 Three bands read west to east, each with its own GND row along its bottom:
-- Top: the expression input, its jack at the west (mirrored top to bottom, sleeve lowest), the tip
+- Top: the expression input, its junction at the west (mirrored left to right, pads facing east, T,
+  R, S, RN from the top), the tip
   run up onto the T row through R112 (C81 and R113 hanging), R114 into the follower, R115 onto
   EXPR_TIP (C83 hanging) to its label; the ring run through R111 (C80 hanging) onto REF_OUT (D11
   hanging to GND, D10 rising to the VREF_A row, across the T row: one crossing); the ring-normal
-  run through R116 onto EXPR_DETECT (its label on a stub, R117 hanging across the ring run: one
-  crossing). East of it HW_REV (R118 down from VREF_A onto the HW_REV row, R119 and C84 hanging),
+  run from the bottom pad down and west under the junction through R116 onto EXPR_DETECT (its label
+  on a stub rising from the node, R117 hanging to the GND row, whose label moves west of it). The
+  sleeve pad turns east and drops to the GND row, east of the ring-normal run. East of it HW_REV (R118 down from VREF_A onto the HW_REV row, R119 and C84 hanging),
   U17's supply unit and C82 between the VREF_A row and the GND row, U17's spare follower (its +IN's
   run to GND crosses its own loop: one crossing), and J21 at the east edge, each pin west to its
   label. The VREF_A row runs along the top from its label at the west.
 - Middle: MIDI out at the west (MIDI_UART_TX's label, R120 onto MIDI_TX_BUF, R121 rising to V_MIDI,
   the run down and east into gate 1's OE; gate 1's A down to GND, across that run: one crossing;
   its Y onto MIDI_GATE, R122 rising, into Q5's gate; Q5's source up to V_MIDI, its drain onto the
-  ladder of R123 to R126 to the ring run into J17; J17's tip through R127 to GND), gates 2-4 over the
-  V_MIDI row, each A up to the top band's GND row and OE down to V_MIDI; MIDI in at the east (J18,
+  ladder of R123 to R126 to the ring run into J36; J36's T through R127 to GND), gates 2-4 over the
+  V_MIDI row, each A up to the top band's GND row and OE down to V_MIDI; MIDI in at the east (J37,
   R128 and D12 into U19's LED, U19's output onto MIDI_UART_RX with R129 rising, to its label), and
   U18's supply unit, C85 and C86 between the V_MIDI row and the GND row. The V_MIDI row along the
   top of the band, its label at the west; the GND vertical joining the top band's GND row to the
@@ -68,7 +72,7 @@ X_GJ23 = 650       # the vertical joining the middle and bottom bands' GND rows
 
 PARTS = {
     # Expression.
-    "J16": (1300, 2300, 0, "x"),
+    "J35": (1300, 2300, 0, "y"),
     "R112": (2150, Y_T, 90, "none"),
     "C81": (3500, Y_T + 150, 0, "none"),
     "R113": (3800, Y_T + 150, 0, "none"),
@@ -80,8 +84,8 @@ PARTS = {
     "R111": (2250, 2300, 270, "none"),
     "D11": (2600, 2450, 270, "none"),
     "D10": (3300, 2150, 90, "none"),
-    "R116": (1850, 2200, 90, "none"),
-    "R117": (2150, 2650, 0, "none"),
+    "R116": (1150, 2650, 270, "none"),
+    "R117": (1000, 2850, 0, "none"),
     # HW_REV, U17's supply and spare units, J21.
     "U17:3": (7300, 1700, 0, "none"),
     "C82": (7600, 1400, 0, "none"),
@@ -100,13 +104,13 @@ PARTS = {
     "R124": (4100, 4700, 90, "none"),
     "R125": (4100, 4900, 90, "none"),
     "R126": (4100, 5100, 90, "none"),
-    "J17": (5100, 4800, 180, "none"),
+    "J36": (5100, 4700, 0, "none"),
     "R127": (5450, 4550, 0, "none"),
     "U18:2": (3900, 3300, 0, "none"),
     "U18:3": (4600, 3300, 0, "none"),
     "U18:4": (5300, 3300, 0, "none"),
     # MIDI in, U18's supply.
-    "J18": (6300, 4600, 0, "none"),
+    "J37": (6300, 4700, 180, "none"),
     "R128": (6750, 4900, 90, "none"),
     "D12": (7000, 4750, 270, "none"),
     "U19": (7700, 4700, 0, "none"),
@@ -129,10 +133,12 @@ PARTS = {
 H = above(4.445, 2.159)      # a horizontal resistor's fields, above it
 FIELDS = {ref: east(1.778) for ref in PARTS if ref.startswith("R")}
 FIELDS.update({ref: east(2.794) for ref in PARTS if ref.startswith("C")})
-FIELDS.update({ref: H for ref in ("R112", "R114", "R115", "R111", "R116", "R120", "R123", "R124", "R125",
+FIELDS.update({ref: H for ref in ("R112", "R114", "R115", "R111", "R120", "R123", "R124", "R125",
                                   "R126", "R128", "R133")})
 FIELDS.update({
-    "J16": below(10.16, 12.7),
+    "J35": fields((0, -7.62, None), (0, -5.08, None)),
+    "R116": below(2.159, 4.445),
+    "R117": west(1.778),
     "U17:1": fields((0, -10.16, None), (0, -7.62, None)),
     "D11": east(2.54),
     "D10": east(2.54),
@@ -141,11 +147,11 @@ FIELDS.update({
     "J21": fields((0, -10.16, None), (0, -7.62, None)),
     "U18:1": fields((0, -7.62, None), (0, -5.08, None)),
     "Q5": fields((3.81, -1.27, "left"), (3.81, 1.27, "left")),
-    "J17": fields((-2.54, 5.08, None), (-2.54, 7.62, None)),
+    "J36": fields((2.54, 5.08, None), (2.54, 7.62, None)),
     "U18:2": fields((0, -6.35, None), (0, -3.81, None)),
     "U18:3": fields((0, -6.35, None), (0, -3.81, None)),
     "U18:4": fields((0, -6.35, None), (0, -3.81, None)),
-    "J18": below(5.08, 7.62),
+    "J37": below(3.81, 6.35),
     "D12": west(2.54),
     "U19": fields((0, -10.16, None), (0, 10.16, None)),
     "U18:5": fields((2.54, -1.27, "left"), (2.54, 1.27, "left")),
