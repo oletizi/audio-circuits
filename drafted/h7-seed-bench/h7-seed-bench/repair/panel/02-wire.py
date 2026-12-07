@@ -13,11 +13,10 @@ sys.path.insert(0, str(HERE.parents[4] / "draughting" / "pages"))
 sys.path.insert(0, str(HERE.parent / "tools"))
 sys.path.insert(0, str(HERE))
 import page  # noqa: E402
-import positions  # noqa: E402
 import title_block  # noqa: E402
-from layout import (DX_EAST, FSWS, LEDS, POS_E, POS_W, PORTS_E, PORTS_W, TITLE, X_GND_LABEL, X_GW,  # noqa: E402
-                    X_PU_LABEL, X_VLED_LABEL, X_VREF_LABEL, Y_F3V3, Y_FG, Y_FJ, Y_FN, Y_LG, Y_LGND, Y_LR, Y_LV,
-                    Y_VREF_LINK)
+from layout import (D_GND, D_POS_LABEL, FSWS, LEDS, POSITIONS, TITLE, X_FG_RISE, X_GND_E, X_GND_LABEL,  # noqa: E402
+                    X_PU_W, X_VLED_LABEL, X_VREF_LABEL, Y_3V3, Y_F3V3, Y_FG, Y_FN, Y_FTURN, Y_GND, Y_LG, Y_LGND,
+                    Y_LR, Y_LV, Y_NODE, Y_TURN, Y_VREF)
 
 if len(sys.argv) != 5:
     raise SystemExit("usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out>")
@@ -29,60 +28,71 @@ def on_row(pin, y, what):
         raise SystemExit(f"02-wire: {pin} at {w.p(pin)} is not on {what} ({y})")
 
 
-west = positions.wire(w, POS_W, PORTS_W, 0)
-east_ = positions.wire(w, POS_E, PORTS_E, DX_EAST)
+# The positions.
+vref = []
+pu = []
+gnd = []
+for x, j, r_pu, r_btn, r_pos, c_pos, port in POSITIONS:
+    node = f"{port}_NODE"
+    for pin in (f"{r_pu}.2", f"{r_pos}.1", f"{r_pos}.2", f"{c_pos}.1"):
+        on_row(pin, Y_NODE, f"{port}'s node row")
+    # VREF rises to the VREF_A row; NODE to the node row, east past R_PU into R_POS.
+    w.path("VREF_A", f"{j}.VREF", (w.x(f"{j}.VREF"), Y_VREF))
+    vref.append((w.x(f"{j}.VREF"), Y_VREF))
+    w.path(node, f"{j}.NODE", (w.x(f"{j}.NODE"), Y_NODE), f"{r_pu}.2", f"{r_pos}.1")
+    w.path("3V3_PU", f"{r_pu}.1", (w.x(f"{r_pu}.1"), Y_3V3))
+    pu.append((w.x(f"{r_pu}.1"), Y_3V3))
+    # POSn: R_POS east past C_POS to the label; C_POS down to the GND row.
+    label_x = x + D_POS_LABEL
+    w.path(port, f"{r_pos}.2", f"{c_pos}.1", (label_x, Y_NODE))
+    w.label(port, (label_x, Y_NODE), 0)
+    w.path("GND", f"{c_pos}.2", (w.x(f"{c_pos}.2"), Y_GND))
+    gnd.append((w.x(f"{c_pos}.2"), Y_GND))
+    # BTN rises, turns west and drops into R_BTN, which drops to the GND row.
+    xb = w.x(f"{r_btn}.1")
+    w.path(f"{port}_BTN", f"{j}.BTN", (w.x(f"{j}.BTN"), Y_TURN), (xb, Y_TURN), f"{r_btn}.1")
+    w.path("GND", f"{r_btn}.2", (xb, Y_GND))
+    gnd.append((xb, Y_GND))
+    # GND rises, turns east and drops to the GND row.
+    xg = x + D_GND
+    w.path("GND", f"{j}.GND", (w.x(f"{j}.GND"), Y_TURN), (xg, Y_TURN), (xg, Y_GND))
+    gnd.append((xg, Y_GND))
 
-# VREF_A: the row over both stacks joins their buses; the label at its west end.
-(xw, yw), (xe, ye) = west["vref_top"], east_["vref_top"]
-w.path("VREF_A", (X_VREF_LABEL, Y_VREF_LINK), (xw, Y_VREF_LINK), (xe, Y_VREF_LINK), (xe, ye))
-w.path("VREF_A", (xw, Y_VREF_LINK), (xw, yw))
-w.label("VREF_A", (X_VREF_LABEL, Y_VREF_LINK), 180)
-# 3V3_PU: the west bus's top east to the east stack's first stub (across its VREF_A bus); the east bus's
-# top east to the label; the west bus carried down to the footswitches' row.
-(pw, pyw), (pe, pye) = west["pu_top"], east_["pu_top"]
-east_pu1 = POS_E[0]["pu"] + ".1"
-w.path("3V3_PU", (pw, pyw), east_pu1)
-w.path("3V3_PU", (pe, pye), (X_PU_LABEL, pye))
-w.label("3V3_PU", (X_PU_LABEL, pye), 0)
-(bw, byw) = west["pu_bottom"]
-w.path("3V3_PU", (bw, byw), (bw, Y_F3V3))
-# GND: the two stacks' bottom rows joined; the west row carried to the west vertical, down to the
-# footswitches' GND row; the east row's end down to the LEDs' GND row.
-(gw_x, gw_y), (ge_x, ge_y) = west["gnd_west"], west["gnd_east"]
-(gw2_x, _), (ge2_x, ge2_y) = east_["gnd_west"], east_["gnd_east"]
-w.path("GND", (ge_x, ge_y), (gw2_x, ge_y))
-w.path("GND", (gw_x, gw_y), (X_GW, gw_y), (X_GW, Y_FG))
-w.path("GND", (ge2_x, ge2_y), (ge2_x, Y_LGND))
+# VREF_A: the row across the top, its label at the west end.
+w.path("VREF_A", (X_VREF_LABEL, Y_VREF), *vref)
+w.label("VREF_A", (X_VREF_LABEL, Y_VREF), 180)
+# 3V3_PU: the row under it, from the west vertical east past every R_PU to the label at its east end;
+# the west vertical down to the footswitches' 3V3_PU row.
+x_pu_label = pu[-1][0] + 250
+w.path("3V3_PU", (X_PU_W, Y_3V3), *pu, (x_pu_label, Y_3V3))
+w.label("3V3_PU", (x_pu_label, Y_3V3), 0)
+f3v3 = []
+for xf, r_pu, _, _, _, _ in FSWS:
+    f3v3.append((w.x(f"{r_pu}.1"), Y_F3V3))
+w.path("3V3_PU", (X_PU_W, Y_3V3), (X_PU_W, Y_F3V3), *f3v3)
 
 # The footswitches.
-f3v3 = []
 fgnd = []
-for xf, r_pu, c, sw, j_main, j_hung, r_ser, port in FSWS:
-    node = f"{port}_SW"
-    for pin in (f"{r_pu}.2", f"{c}.1", f"{sw}.1", f"{r_ser}.1"):
-        on_row(pin, Y_FN, f"the {node} row")
-    for pin in (f"{j_main}.1", f"{j_main}.2", f"{j_hung}.1", f"{j_hung}.2"):
-        on_row(pin, Y_FJ, f"{port}'s header pins")
-    xm, xh = w.x(f"{j_main}.1"), w.x(f"{j_hung}.1")
-    w.path(node, f"{r_pu}.2", f"{c}.1", f"{sw}.1", (xm, Y_FN), (xh, Y_FN), f"{r_ser}.1")
-    w.path(node, (xm, Y_FN), f"{j_main}.1")
-    w.path(node, (xh, Y_FN), f"{j_hung}.1")
-    w.path(port, f"{r_ser}.2", (w.x(f"{r_ser}.2") + 200, Y_FN))
-    w.label(port, (w.x(f"{r_ser}.2") + 200, Y_FN), 0)
-    w.path("3V3_PU", (w.x(f"{r_pu}.1"), Y_F3V3), f"{r_pu}.1")
-    f3v3.append((w.x(f"{r_pu}.1"), Y_F3V3))
-    for pin in (f"{c}.2", f"{sw}.2"):
-        w.path("GND", pin, (w.x(pin), Y_FG))
-        fgnd.append((w.x(pin), Y_FG))
-    for j in (j_main, j_hung):
-        xg = w.x(f"{j}.2") - 100
-        w.path("GND", f"{j}.2", (xg, Y_FJ), (xg, Y_FG))
-        fgnd.append((xg, Y_FG))
-w.path("3V3_PU", *sorted(f3v3), (bw, Y_F3V3))
-w.path("GND", (X_GND_LABEL, Y_FG), (X_GW, Y_FG), *sorted(fgnd))
+for xf, r_pu, c, j, r_ser, port in FSWS:
+    sw_node = f"{port}_SW"
+    for pin in (f"{r_pu}.2", f"{c}.1", f"{r_ser}.1", f"{r_ser}.2"):
+        on_row(pin, Y_FN, f"the {sw_node} row")
+    on_row(f"{r_pu}.1", Y_F3V3, "the footswitches' 3V3_PU row")
+    xs = w.x(f"{j}.SW")
+    w.path(sw_node, f"{r_pu}.2", f"{c}.1", (xs, Y_FN), f"{r_ser}.1")
+    w.path(sw_node, (xs, Y_FN), f"{j}.SW")
+    label_x = w.x(f"{r_ser}.2") + 200
+    w.path(port, f"{r_ser}.2", (label_x, Y_FN))
+    w.label(port, (label_x, Y_FN), 0)
+    w.path("GND", f"{c}.2", (w.x(f"{c}.2"), Y_FG))
+    fgnd.append((w.x(f"{c}.2"), Y_FG))
+    xg = w.x(f"{j}.GND") - 100
+    w.path("GND", f"{j}.GND", (w.x(f"{j}.GND"), Y_FTURN), (xg, Y_FTURN), (xg, Y_FG))
+    fgnd.append((xg, Y_FG))
+w.path("GND", (X_GND_LABEL, Y_FG), *sorted(fgnd), (X_FG_RISE, Y_FG), (X_FG_RISE, Y_GND))
 w.label("GND", (X_GND_LABEL, Y_FG), 180)
 
-# The LEDs.
+# The LEDs, as the box version's page wires them.
 lv = []
 lg = []
 for x0, r_led, led, q, r_g, r_gpd, port in LEDS:
@@ -104,5 +114,8 @@ for x0, r_led, led, q, r_g, r_gpd, port in LEDS:
         lg.append((w.x(pin), Y_LGND))
 w.path("V_LED", (X_VLED_LABEL, Y_LV), *lv)
 w.label("V_LED", (X_VLED_LABEL, Y_LV), 180)
-w.path("GND", *sorted(lg), (ge2_x, Y_LGND))
+w.path("GND", *sorted(lg), (X_GND_E, Y_LGND), (X_GND_E, Y_GND))
+
+# The positions' GND row, from the westmost drop east to the LEDs' riser, past the footswitches' riser.
+w.path("GND", *sorted(set(gnd) | {(X_FG_RISE, Y_GND), (X_GND_E, Y_GND)}))
 print(w.op_list(sys.argv[3], TITLE, title_block, sys.argv[4]))

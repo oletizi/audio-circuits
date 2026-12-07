@@ -1,0 +1,144 @@
+[
+ {
+  "name": "3V3_PU",
+  "pins": [
+   "R101.1",
+   "R103.1",
+   "R83.1",
+   "R86.1",
+   "R89.1",
+   "R92.1",
+   "R95.1",
+   "R98.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "FSW1",
+  "pins": [
+   "R102.2"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "FSW2",
+  "pins": [
+   "R104.2"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C72.2",
+   "C73.2",
+   "C74.2",
+   "C75.2",
+   "C76.2",
+   "C77.2",
+   "C78.2",
+   "C79.2",
+   "J27.GND",
+   "J28.GND",
+   "J29.GND",
+   "J30.GND",
+   "J31.GND",
+   "J32.GND",
+   "J33.GND",
+   "J34.GND",
+   "Q3.1",
+   "Q4.1",
+   "R107.2",
+   "R110.2",
+   "R84.2",
+   "R87.2",
+   "R90.2",
+   "R93.2",
+   "R96.2",
+   "R99.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "LED1",
+  "pins": [
+   "R106.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "LED2",
+  "pins": [
+   "R109.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "POS1",
+  "pins": [
+   "C72.1",
+   "R85.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "POS2",
+  "pins": [
+   "C73.1",
+   "R88.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "POS3",
+  "pins": [
+   "C74.1",
+   "R91.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "POS4",
+  "pins": [
+   "C75.1",
+   "R94.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "POS5",
+  "pins": [
+   "C76.1",
+   "R97.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "POS6",
+  "pins": [
+   "C77.1",
+   "R100.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VREF_A",
+  "pins": [
+   "J27.VREF",
+   "J28.VREF",
+   "J29.VREF",
+   "J30.VREF",
+   "J31.VREF",
+   "J32.VREF"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "V_LED",
+  "pins": [
+   "R105.1",
+   "R108.1"
+  ],
+  "drafted": true
+ }
+]
