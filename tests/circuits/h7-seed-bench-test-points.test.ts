@@ -53,11 +53,27 @@ describe("rails", () => {
     }
   })
 
-  test("supplyNets finds thirteen of the fourteen rails CR-BENCH-TEST-POINTS expects, 3V3_CODEC among them; VMID_PROTO is the one it does not derive", () => {
+  test("supplyNets derives thirteen rails, 3V3_CODEC among them; VMID_PROTO, the fourteenth, is reached by a stage entry", () => {
     const found = [...supplyNets(fitted(POT, "board-codec"))].map(local).sort()
+    expect(found.length).toBe(13)
     expect(found).toContain("3V3_CODEC")
     expect(EXPECTED_RAILS.filter((r) => !found.includes(r))).toEqual(["VMID_PROTO"])
     expect(found.filter((r) => !EXPECTED_RAILS.includes(r))).toEqual([])
+  })
+
+  test("every one of the fourteen rails CR-BENCH-TEST-POINTS names, VMID_PROTO included, carries exactly one test pad; no net carries two", () => {
+    const n = fitted(POT, "board-codec")
+    expect(EXPECTED_RAILS.length).toBe(14)
+    for (const rail of EXPECTED_RAILS) {
+      const net = rail === "3V3_PROTO" ? "power_3V3_PROTO" : rail
+      expect(`${rail} ${padsOn(n, net).length}`).toBe(`${rail} 1`)
+    }
+    const perNet = new Map<string, number>()
+    for (const c of n.components.filter((x) => isTestPad(x) && x.part?.footprint === TEST_PAD.footprint)) {
+      for (const net of pins(c)) perNet.set(net, (perNet.get(net) ?? 0) + 1)
+    }
+    expect([...perNet].filter(([, count]) => count !== 1)).toEqual([])
+    expect(perNet.size).toBe(14 + 12)
   })
 
   test("supplyNets is the same on the rig as on the board, and the pads do not change it", () => {
@@ -89,8 +105,9 @@ describe("rails", () => {
 })
 
 describe("stage outputs", () => {
-  test("twelve entries, and every stage output carries exactly one test pad", () => {
-    expect(TEST_POINT_STAGES.length).toBe(12)
+  test("thirteen entries, the VMID buffer among them with its reason, and every stage output carries exactly one test pad", () => {
+    expect(TEST_POINT_STAGES.length).toBe(13)
+    expect(TEST_POINT_STAGES.filter((s) => s.reason !== undefined).map((s) => s.component)).toEqual(["power_u_vmid"])
     const n = fitted(POT, "board-codec")
     for (const { component, unit } of TEST_POINT_STAGES) {
       const c = n.components.find((x) => x.id === component)

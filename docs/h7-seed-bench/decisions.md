@@ -155,7 +155,7 @@ on the board changes.
 CR-BENCH-TEST-POINTS
 
 Controller ruling (the owner may override). A bare test pad on every supply net the model has, one on each of twelve audio stage
-outputs, and four ground loops. Parts: `TEST_PAD` (`TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm`) and `GROUND_LOOP`
+outputs (twelve audio stages, and the VMID buffer by ruling), and four ground loops. Parts: `TEST_PAD` (`TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm`) and `GROUND_LOOP`
 (`TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm`), both checked on disk, both through-hole, no MPN. Each pad is a one-pin `connector`
 with its net as the Value; designators TP1 upward in page order (`designators.ts`).
 
@@ -172,13 +172,14 @@ is private to; else the block of the regulator that drives it; else of the 0 ohm
 touches it. The pads are added to the composed board (`withTestPoints`, called by `h7SeedBench`), as members of that block. They
 are in `testPointIds` for the equivalence check's `benchOnly`.
 
-REPORTED, NOT ABSORBED: the rule derives thirteen rails, not the fourteen CR-BENCH-TEST-POINTS names. VMID_PROTO is missing. It is the
-output of a TLC2272 unit (`power_u_vmid`), a bias reference rather than a supply: no op-amp's `v+` or `v-`, no regulator pin, no contract
-power pad and no 0 ohm link is on it. The rule was not widened to take it, as the ruling requires. The test says so
-(`supplyNets finds thirteen of the fourteen ...`) and asserts that VMID_PROTO is the single expected rail not derived and that no derived
-rail is outside the fourteen. VMID_PROTO therefore has no pad. If the owner wants one, the controller chooses the rule (for instance
-"the output of a unit whose `in+` is held at a divider" or "any net a unit's `out` shares with its own `in-` at a rail's midpoint") or
-adds a stage entry for `power_u_vmid` A, and the board gains one pad.
+HOW VMID_PROTO IS REACHED (Controller ruling (the owner may override)): the supply rule derives thirteen rails, not the fourteen named.
+VMID_PROTO is the output of a TLC2272 unit (`power_u_vmid`), a bias rail driven by an op-amp: no op-amp's `v+` or `v-`, no regulator pin,
+no contract power pad and no 0 ohm link is on it. The rule is not widened, in particular not to voltage followers, which would mark audio
+buffer outputs as rails. Instead `power_u_vmid` unit A is a thirteenth entry of `TEST_POINT_STAGES`, carrying its reason: "the VMID
+reference buffer's output, VMID_PROTO; a bias rail driven by an op-amp, so the supply rule does not derive it". The tests hold that
+`supplyNets` derives the thirteen, that all fourteen named rails carry exactly one pad, and that no net carries two. The board has thirty
+pads: 13 rail pads, 13 stage-output pads (12 audio stages and the VMID buffer), and 4 ground loops. Cost if wrong: one part moves between
+the rail list and the stage list.
 
 Three knock-on rulings, each so a pad on a net does not change what a check means:
 - Seed pin 21 (VREF_A) and pin 38 (3V3_D) are probed by a pad each. `pin21Budget` counts a test pad as a zero-current load with role

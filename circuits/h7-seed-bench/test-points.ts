@@ -23,8 +23,15 @@ const GND = "GND"
 /** The number of ground loops. */
 export const GROUND_LOOPS = 4
 
-/** The twelve op-amp unit outputs probed: each dual's component id on the board, and its unit. */
-export const TEST_POINT_STAGES: readonly { readonly component: string; readonly unit: "A" | "B" }[] = [
+/**
+ * The op-amp unit outputs probed: each dual's component id on the board, and its unit. Twelve are audio stage outputs; the
+ * thirteenth is the VMID reference buffer, which carries its `reason`.
+ */
+export const TEST_POINT_STAGES: readonly { readonly component: string; readonly unit: "A" | "B"; readonly reason?: string }[] = [
+  {
+    component: "power_u_vmid", unit: "A",
+    reason: "the VMID reference buffer's output, VMID_PROTO; a bias rail driven by an op-amp, so the supply rule does not derive it",
+  },
   { component: "audio_in_u_in", unit: "A" }, { component: "audio_in_u_in", unit: "B" },
   { component: "audio_in_u_lvl", unit: "A" }, { component: "audio_in_u_lvl", unit: "B" },
   { component: "audio_out_u_olvl", unit: "A" }, { component: "audio_out_u_olvl", unit: "B" },
