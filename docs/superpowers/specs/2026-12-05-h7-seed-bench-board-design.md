@@ -99,9 +99,30 @@ free on both faces: about 4,000 mm², against about 7,600 mm² needed
    - the expression jack;
    - MIDI in and out;
    - 9 V power.
+
+   A group carries every contact its jack uses, switched contacts included. The
+   right input's normalling to the left and the expression jack's detect
+   contact need contacts beyond tip and sleeve, and they are kept (review
+   issue 38). Each group's pin map is stated beside the model and checked
+   against the forked circuit.
 3. **A control position** keeps both choices, a pot or a button, through one
-   three-pad group carrying the pot's three connections. A button uses two of
-   them, as the full design's EC-CONTROL-POSITIONS does.
+   **four-pad** group: GND, POSn_NODE, VREF_A and POSn_BTN (review issue 38,
+   finding 1). The circuit is the prototype's, unchanged
+   (`circuits/h7-platform/pedal-rulings.ts` `controlPositionNets`). A button
+   returns through the always-fitted 1 kΩ R_BTN on the board, which a shared
+   ground pad would bypass. The pin maps:
+
+   | Fit | Wired to the control |
+   | --- | --- |
+   | Pot | GND to the pot's CCW end, POSn_NODE to the wiper, VREF_A to the CW end |
+   | Button | POSn_NODE and POSn_BTN to the button's two contacts |
+
+   The 10.0 kΩ pull-up R_PUn is fitted with a button only, as in the
+   prototype's population manifest. Checks show, for both fits, that the bench
+   board's fitted network equals the forked prototype's, with the control
+   joined to its junction pads. (This ruling first gave three pads and said the
+   full design does the same. It does not: the full design has separate pot and
+   button footprints.)
 4. **The USB-C receptacle stays on the board**, at an edge. USB data on loose
    wires loses the cable's matched-impedance pair, so a board-mounted connector
    is standard practice. The USB data links and their operating rule are as the
@@ -112,7 +133,13 @@ free on both faces: about 4,000 mm², against about 7,600 mm² needed
    through-hole board: one face to solder from, the other to inspect. The board
    codec's unfitted surface-mount footprints may go on either face, by room.
 7. **The Seed** sits in its two 1 × 20 sockets, placed so its own USB port and
-   its debug connection stay reachable on the bench.
+   its debug connection stay reachable on the bench. The two sockets are one
+   **rigid pair**: rows 15.24 mm apart, pin numbers in the Seed's handedness.
+   The layout step chooses the pair's single pose before the engine runs, and
+   enters it as a locked anchor that the engine does not move. The pose is
+   shown to the owner in the first render. Matching pad nets alone do not show
+   the Seed mates, so a check compares the pair's geometry with the Seed's
+   (review issue 38).
 8. **The board size** is the smallest rectangle on which the placer and the
    router both succeed at the policy's clearances. It is reported with the
    bare-board price break at 100 × 100 mm noted.
@@ -127,12 +154,31 @@ free on both faces: about 4,000 mm², against about 7,600 mm² needed
 ## The layout
 
 - **Tooling:** the through-hole place-and-route discipline already on this
-  branch (plan 2's Tasks 1, 2, 8 and 9). It is reused, not copied. Where a tool
-  holds the prototype's box data, the bench board passes its own data.
+  branch (plan 2's Tasks 1, 2, 8 and 9). It is reused, not copied. Passing
+  different data is not enough (review issue 38, finding 2): the layout checks
+  always load a box (`tools/pcb/layout-data.ts`, `layout-check-inputs.ts`), and
+  the height and volume checks judge against the panel, the back plate and the
+  lip. So the shared tooling gets an **enclosure-free mechanical profile**.
+  - **It drops:** the panel, back-plate and lip constraints.
+  - **It keeps:**
+    - part-body and lead interference;
+    - the Seed's seating and mating geometry;
+    - access to its USB plug and debug connection;
+    - the unfitted parts' reserved space;
+    - the placement policy;
+    - model parity and DRC.
+  - **Required tests:**
+    - a bench fixture with no enclosure data passes;
+    - a fixture with a body or access obstruction still fails;
+    - the box profile's results are unchanged.
+  - **Forbidden:** an invented oversized box standing in for "no box", and a
+    check that did not run reported as a pass.
+
+  The paused box version keeps its own constraint data.
 - **Outline:** a rectangle sized to the parts (ruling 8), with four corner
   mounting holes for bench standoffs.
-- **No panel anchors.** The engine places every part except the Seed sockets.
-  Their position is left to the placement, subject to ruling 7.
+- **No panel anchors.** The engine places every part except the Seed socket
+  pair, whose single pose the layout step chooses and locks first (ruling 7).
 - **Criteria:** new intent, rules and policy files for this board, drafted,
   reviewed independently and approved by the owner before they bind. The box
   version's approved files are not touched.
