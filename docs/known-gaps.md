@@ -5115,3 +5115,18 @@ frame's usable depth behind the panel. The figures are to be sourced (Doepfer:
 3U panel height 128.5 mm; usable depth behind the panel varies by case, about
 70-140 mm), not remembered. The bench board is still not fitted to an
 enclosure (G333); this bounds its size.
+
+### G336 - OWNER DECISION, 2026-12-07: the bench board's depth behind the Eurorack panel is not a constraint
+
+**Their words, verbatim:**
+
+> *"Don't worry too much about frame depth. I use a custom built eurorack frame that fits into a 19\" rack that's open in the back. you have at least 16\" of depth to work with"*
+
+Said in answer to *"How deep behind the panel should the bench board be allowed
+to go: A 80, B 100, C 110 or D 140 mm, or another figure?"*, shown with the
+drawing of a board 108 mm tall behind a 3U panel (the 108 mm a controller
+ruling from secondary sources: Elby Designs' mechanical specification, revised
+2023-08-17, "no greater than 110mm"; the SDIY wiki, "from 108mm (4.25\") to
+110mm"; Doepfer states no PCB height). What it binds, with G335: the board's
+side parallel to the panel fits between the rails; its depth behind the panel
+may be up to 16 in (406.4 mm), so depth sets no practical limit.

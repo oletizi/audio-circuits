@@ -143,9 +143,16 @@ free on both faces: about 4,000 mm², against about 7,600 mm² needed
    shown to the owner in the first render. Matching pad nets alone do not show
    the Seed mates, so a check compares the pair's geometry with the Seed's
    (review issue 38).
-8. **The board size** is the smallest rectangle on which the placer and the
-   router both succeed at the policy's clearances. It is reported with the
-   bare-board price break at 100 × 100 mm noted.
+8. **The board size** fits orthogonally behind a Eurorack front panel in a
+   Eurorack frame (owner, G335, G336). The side parallel to the panel is
+   **108 mm**, to fit between the frame's rails. That figure is a controller
+   ruling from secondary sources (Elby Designs' mechanical specification, revised
+   2023-08-17: no greater than 110 mm; the SDIY wiki: 108 to 110 mm); Doepfer
+   publishes none. The depth behind the panel may be up to 16 in, 406.4 mm
+   (G336). Within those bounds the board is the shortest rectangle on which the
+   placer and the router both succeed at the policy's clearances. The size is
+   reported; at 108 mm one side already exceeds the 100 × 100 mm bare-board
+   price break, so the report says so rather than treating it as a target.
 9. **Test points.** Each power rail and each audio stage's output gets a labelled
    test pad, and ground gets a few loops for a scope probe's clip.
 10. **Schematic pages.** The bench board's pages are drawn from its own model,

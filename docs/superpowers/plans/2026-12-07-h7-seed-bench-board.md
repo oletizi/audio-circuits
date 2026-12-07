@@ -97,7 +97,7 @@ Each is recorded in `docs/h7-seed-bench/decisions.md` by the task that implement
 10. **CR-BENCH-FRAME** (Task 7). The bench profile's tolerance is 1.0 mm, carried from the box profile's R39 as the same measurement margin. The board thickness is 1.6 mm (the fab standard's). Cost: a tolerance that is too tight reports a fit that a real part's spread breaks.
 11. **CR-BENCH-SEED-HANDEDNESS** (Task 7). On the top face the Seed's chip side faces up, so seen from above its pins are the chip-side view, the mirror of the prototype's underside case (`owner-placement.ts:14-28`). J2's row is expected a quarter turn **counter-clockwise** from J1's pad 1 to pad 20 direction. The task derives this independently from `seed-measurements.md` and stops if it disagrees. Seating: the Seed's PCB bottom is at z = +8.52 (socket 4.19, bore 3.71, post 8.04, as SEED_SEATED's derivation). Its bottom-side parts reach 1.97 toward the board, to z 6.55.
 12. **CR-BENCH-SEED-POSE** (Task 8). The socket pair's long axis is perpendicular to the right edge, the Seed's USB end toward it, and the Seed's board end flush with Edge.Cuts. The debug header is at the USB end on the chip side (`seed-measurements.md:25, :67`), so it is reached from above. The pose is a function of the outline, computed before the engine runs and locked as an anchor. Cost: if the owner wants it elsewhere, one function changes and the layout re-runs.
-13. **CR-BENCH-OUTLINE-SEARCH** (Task 10). Candidate rectangles keep the aspect ratio the approved intent declares. They step 5 mm on the long side, ascending from a lower bound: the summed top-face courtyard area of the fitted parts. "Succeed" means a run whose verdict is pass on at least one of seeds 1-4. The first size that succeeds is taken, assuming success is monotone in size. Cost: up to 5 mm over the true minimum, or a smaller non-monotone size missed.
+13. **CR-BENCH-OUTLINE-SEARCH** (Task 10). The owner bounds the board to fit orthogonally behind a Eurorack front panel (G335, G336). One side, parallel to the panel, is fixed at `EURORACK_PANEL_SIDE_MM = 108` (spec ruling 8, cited there); the other, the depth behind the panel, may not exceed `EURORACK_MAX_DEPTH_MM = 406.4`. Candidates step 5 mm in depth, ascending from a lower bound: the summed top-face courtyard area of the fitted parts divided by 108, rounded up to the next 5 mm. A candidate past 406.4 mm is refused by name, not searched. "Succeed" means a run whose verdict is pass on at least one of seeds 1-4. The first size that succeeds is taken, assuming success is monotone in size. Cost: up to 5 mm over the true minimum, or a smaller non-monotone size missed.
 14. **CR-BENCH-MOUNTING** (Task 8). Four `MountingHole:MountingHole_3.2mm_M3` (NPTH), centres 5.0 mm in from each edge.
 15. **CR-BENCH-REGISTRIES** (Task 1). A shared registry (see Global Constraints) carries the bench as its own entry; no entry serves both versions.
 16. **CR-BENCH-PROFILE-SHAPE** (Task 6). The profile is told by the layout data's shape: a `box` key is the box profile, a `bench` key the bench profile. Both, or neither, refuses. Nothing is defaulted, and the prototype's `layout/layout-data.ts` stays untouched. Cost: none known.
@@ -412,7 +412,7 @@ The checks assume a box today:
 - **J19** (USB-C) is in an edge zone with its mouth at the edge (spec ruling 4).
 - **Every fitted part** is on the top face. The codec path's blocks declare their side with a reason, by room (spec ruling 6).
 - **Test pads** sit beside the stage they serve; the four ground loops are spread one per quadrant.
-- **The envelope's aspect ratio** is declared in the intent with its reason (CR-BENCH-OUTLINE-SEARCH reads it).
+- **The envelope** is 108 mm on the side parallel to the Eurorack panel and at most 406.4 mm deep (G335, G336), declared in the intent with its reason (CR-BENCH-OUTLINE-SEARCH reads it). The intent says which board edge faces the panel.
 - **The policy** states its own pass/fail predicate, and the fab floor is PCBWay's standard as the prototype's.
 - **Copied flags.** The prototype's `--no-fix-drc-settings` flags (G327) are copied only if the reviewer and owner take them for this board.
 - **Reasons:** every zone, rule and severity carries a one-line reason.
@@ -460,7 +460,7 @@ The criteria files are copied byte-identical and the approval record unchanged, 
     - refuses by name a geometry module without `CANDIDATE_INPUTS_FOR_SIZE`.
   - `preflightLayout(config: PcbBoardConfig, seed: number): Promise<LayoutPreflight>`: approval verification, staging, `prepareSeedInput`, the lock check and the input set. It stops before the placement engine's call. `LayoutPreflight` carries the staged seed input path and the `InputSet`.
   - `candidateIdentity(set: InputSet): string`, the sha256 of the sorted role-to-sha256 map.
-  - `outlineCandidates(lowerBound: number, aspect: number, stepMm: number, count: number): readonly { width: number; height: number }[]`. The long side ascends in `stepMm` steps; `lowerBound` is an area in mm².
+  - `outlineCandidates(lowerBound: number, panelSide: number, maxDepth: number, stepMm: number): readonly { width: number; height: number }[]`. `height` is `panelSide`; `width`, the depth, ascends in `stepMm` steps from `ceil(lowerBound / panelSide)` to the next multiple of `stepMm`, up to and including `maxDepth`; `lowerBound` is an area in mm². It refuses a `lowerBound` whose first depth already exceeds `maxDepth`, naming both figures.
   - `searchOutline(config: PcbBoardConfig, candidates, seeds: readonly number[]): Promise<readonly SizeRecord[]>`. Per candidate it stages under `<board-dir>/size-search/<W>x<H>/` with `stageCandidate`, runs `runLayout`, and stops at the first candidate with a passing run.
     - It resumes only a record whose `identity` equals the candidate's current `candidateIdentity`. A record that exists but does not match is discarded and the candidate re-run, and that is logged. A directory existing is never enough.
   - `interface SizeRecord { width; height; identity: string; seeds: readonly { seed: number; verdict: "pass" | "fail" | "refused"; failing: readonly string[] }[] }`.
@@ -475,7 +475,8 @@ The criteria files are copied byte-identical and the approval record unchanged, 
     - `verifyApproval passes on the staged configuration with the approval record byte-identical`;
     - `a staged criterion changed by one byte is refused by verifyApproval, naming its file`;
   - `size-search.test.ts`:
-    - `candidates ascend on the long side at the declared aspect`;
+    - `candidates are 108 mm on the panel side and ascend in depth in 5 mm steps, none past 406.4 mm`;
+    - `a lower bound needing more than 406.4 mm of depth is refused, naming both figures`;
     - `a geometry module without CANDIDATE_INPUTS_FOR_SIZE is refused`;
     - `the search stops at the first passing size and records every failing size's failing checks`, with the engine half of `runLayout` replaced by a stub taking a size-to-verdict table;
     - `a record whose identity does not match is re-run, not resumed`;
