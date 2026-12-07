@@ -1,7 +1,10 @@
 h7 Seed bench board: a through-hole lab-test version of the Seed prototype
 ==========================================================================
 
-**Status** DRAFT, for the owner's review.
+**Status** APPROVED by the owner, 2026-12-07. Revised after review issue 38 and
+asked *"Does the revised bench board design capture what you want?"*, the
+owner: *"yes, proceed"*.
+**Next** an implementation plan.
 **Parent** `docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`
 (the box-fitted prototype, paused).
 
