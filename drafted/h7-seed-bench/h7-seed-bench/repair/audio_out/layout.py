@@ -136,6 +136,20 @@ for (y, r_bl, c_so, r_olin, r_olf, rv, u_lvl, sel, r_cob, r_ob, c_oin, r_ocb, u_
     FIELDS[c_o] = east(2.794)
     FIELDS[c_dc] = above(5.334, 3.048)
     FIELDS[r_b] = east(1.778)
+# The bench's test pads on the four stage outputs (CR-BENCH-TEST-POINTS), Connector:TestPoint (pin 1 at
+# the origin, its circle 130 mil from it). On each level stage's output, SEL_OUT_SEED_x, the pad lies
+# east (rotation 270) of the riser on a short branch between U6's OUT row and the wiper's run, its
+# fields over and under its circle; on each common stage's output, OUT_OA_x, it hangs (rotation 180)
+# from the run between the OUT tap and R_S, its fields east of the circle.
+D_TP_SO = 50      # the SEL_OUT_SEED_x pad's branch off the riser
+X_TP_SO = X_SO + 150
+X_TP_OA = 7150
+TEST_PADS = {"L": ("TP20", "TP22"), "R": ("TP21", "TP23")}
+for band, (tp_so, tp_oa) in enumerate(TEST_PADS.values()):
+    PARTS[tp_so] = (X_TP_SO, Y_L + band * DY + D_TP_SO, 270, "none")
+    FIELDS[tp_so] = fields((3.302, -2.286, None), (3.302, 2.286, None))
+    PARTS[tp_oa] = (X_TP_OA, Y_L + band * DY + D_COM + 300, 180, "none")
+    FIELDS[tp_oa] = fields((1.524, 2.286, "left"), (1.524, 4.572, "left"))
 # The shared bias divider, on the right band's VBIAS row, and R45 rising from the VA_PROTO row.
 Y_VB_R = Y_L + DY + D_VBIAS
 PARTS["R46"] = (9300, Y_VB_R + 150, 0, "none")

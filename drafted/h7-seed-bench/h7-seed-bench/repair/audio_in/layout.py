@@ -139,6 +139,18 @@ for (y, r_rf, c_rf, r_pd, c_in, c_1, r_1, c_t, r_2, u_in, sel, r_cb, r_lin, r_lf
     FIELDS[r_s] = above(4.445, 2.159)
     FIELDS[c_seed] = above(5.334, 3.048)
     FIELDS[r_bleed] = east(1.778)
+# The bench's test pads on the four stage outputs (CR-BENCH-TEST-POINTS), Connector:TestPoint (pin 1 at
+# the origin, its circle 130 mil from it). On each follower's output, IN_COMMON_x, the pad hangs
+# (rotation 180) from the follower loop's row under U4's body; on each level stage's output,
+# LVL_OUT_x, it rises from the run between U5's OUT and R_S. Fields east of each circle.
+X_TP_IN = 4400
+X_TP_LVL = 7050
+TEST_PADS = {"L": ("TP16", "TP18"), "R": ("TP17", "TP19")}
+for band, (tp_in, tp_lvl) in enumerate(TEST_PADS.values()):
+    PARTS[tp_in] = (X_TP_IN, Y_L + band * DY + D_LOOP + 100, 180, "none")
+    FIELDS[tp_in] = fields((1.524, 2.286, "left"), (1.524, 4.572, "left"))
+    PARTS[tp_lvl] = (X_TP_LVL, Y_L + band * DY + D_LVL - 200, 0, "none")
+    FIELDS[tp_lvl] = fields((1.524, -5.08, "left"), (1.524, -2.794, "left"))
 PARTS["U4:3"] = (6200, Y_VA + 300, 0, "none")
 PARTS["U5:3"] = (7100, Y_VA + 300, 0, "none")
 for ref, x in (("C19", 7900), ("C20", 8300), ("C21", 8700), ("C22", 9100)):

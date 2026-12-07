@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 sys.path.insert(0, str(HERE))
 import page  # noqa: E402
 import title_block  # noqa: E402
-from layout import (D_CODEC, D_COM, D_FB, D_GND, D_OUT, D_R33, D_VBIAS, D_VMID, D_WIPER, DY, TITLE,  # noqa: E402
+from layout import (D_TP_SO, TEST_PADS, X_TP_OA, X_TP_SO, D_CODEC, D_COM, D_FB, D_GND, D_OUT, D_R33, D_VBIAS, D_VMID, D_WIPER, DY, TITLE,  # noqa: E402
                     X_CODEC, X_CODEC_LABEL, X_FX_LABEL, X_G, X_GND_LABEL, X_HDR, X_INV, X_LOOP_W, X_OCOM,
                     X_R33, X_SEED, X_SO, X_TAP, X_VA_LABEL, X_VB, X_VM, X_VMID_IN, X_VMID_LABEL, Y_GND_S, Y_L,
                     Y_VA)
@@ -61,7 +61,10 @@ for (x, y, r_bl, c_so, r_olin, r_olf, rv, a_plus, a_minus, a_out, sel, r_cob, r_
     # SEL_OUT_SEED_x: U6's OUT east past the riser and up into pin 1; the trimmer's far end and wiper
     # onto the riser.
     w.path(f"SEL_OUT_SEED_{x}", a_out, (X_SO, y + D_OUT), (w.x(f"{sel}.1"), y + D_OUT), f"{sel}.1")
-    w.path(f"SEL_OUT_SEED_{x}", f"{rv}.3", (X_SO, y + D_FB), (X_SO, y + D_WIPER), (X_SO, y + D_OUT))
+    tp_so, tp_oa = TEST_PADS[x]
+    w.path(f"SEL_OUT_SEED_{x}", f"{rv}.3", (X_SO, y + D_FB), (X_SO, y + D_WIPER), (X_SO, y + D_TP_SO),
+           (X_SO, y + D_OUT))
+    w.path(f"SEL_OUT_SEED_{x}", (X_SO, y + D_TP_SO), f"{tp_so}.1")
     w.path(f"SEL_OUT_SEED_{x}", f"{rv}.2", (w.x(f"{rv}.2"), y + D_WIPER), (X_SO, y + D_WIPER))
     # CODEC_OUT_x: pin 3 down and east past R32's foot to its label.
     w.path(f"CODEC_OUT_{x}", f"{sel}.3", (w.x(f"{sel}.3"), y + D_CODEC), (X_CODEC, y + D_CODEC),
@@ -74,7 +77,8 @@ for (x, y, r_bl, c_so, r_olin, r_olf, rv, a_plus, a_minus, a_out, sel, r_cob, r_
     # OCOM_IN_x: C24 east past R34's foot into U7's +IN.
     w.path(f"OCOM_IN_{x}", f"{c_oin}.2", f"{r_ocb}.1", b_plus)
     # OUT_OA_x: U7's OUT east past the tap into R35; the loop under the body into -IN.
-    w.path(f"OUT_OA_{x}", b_out, (X_TAP, yc + 100), f"{r_s}.1")
+    w.path(f"OUT_OA_{x}", b_out, (X_TAP, yc + 100), (X_TP_OA, yc + 100), f"{r_s}.1")
+    w.path(f"OUT_OA_{x}", (X_TP_OA, yc + 100), f"{tp_oa}.1")
     w.path(f"OUT_OA_{x}", (X_TAP, yc + 100), (X_TAP, yc + 400), (X_LOOP_W, yc + 400), (X_LOOP_W, w.y(b_minus)),
            b_minus)
     w.path(f"OUT_S_{x}", f"{r_s}.2", f"{c_o}.1", f"{c_dc}.1")

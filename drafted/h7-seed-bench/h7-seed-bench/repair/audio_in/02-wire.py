@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 sys.path.insert(0, str(HERE))
 import page  # noqa: E402
 import title_block  # noqa: E402
-from layout import (D_CODEC, D_COMP, D_FB, D_GND, D_INV, D_LOOP, D_LVL, D_VMID, D_WIPER, TITLE, X_AC,  # noqa: E402
+from layout import (TEST_PADS, X_TP_IN, X_TP_LVL, D_CODEC, D_COMP, D_FB, D_GND, D_INV, D_LOOP, D_LVL, D_VMID, D_WIPER, TITLE, X_AC,  # noqa: E402
                     X_CODEC_LABEL, X_E, X_FX, X_G, X_GND_LABEL, X_INV, X_LOOP_W, X_R15, X_SEED, X_SEED_LABEL,
                     X_SEL, X_SENSE, X_T, X_TAP, X_VA_LABEL, X_VMID_IN, X_VMID_LABEL, Y_GND_S, Y_VA, DY, Y_L)
 
@@ -61,7 +61,9 @@ for (x, y, r_rf, c_rf, r_pd, c_in, c_1, r_1, c_t, r_2, a_plus, a_minus, a_out, s
     w.path(f"IN_T_{x}", f"{c_1}.2", (X_T, y + D_COMP), (X_T, y))
     # The follower: OUT east past the tap into the selector's pin 2; the loop under the body into -IN.
     w.path(f"IN_COMMON_{x}", a_out, (X_TAP, w.y(a_out)), f"{sel}.2")
-    w.path(f"IN_COMMON_{x}", (X_TAP, w.y(a_out)), (X_TAP, y + D_LOOP), (X_LOOP_W, y + D_LOOP),
+    tp_in, tp_lvl = TEST_PADS[x]
+    w.path(f"IN_COMMON_{x}", (X_TP_IN, y + D_LOOP), f"{tp_in}.1")
+    w.path(f"IN_COMMON_{x}", (X_TAP, w.y(a_out)), (X_TAP, y + D_LOOP), (X_TP_IN, y + D_LOOP), (X_LOOP_W, y + D_LOOP),
            (X_LOOP_W, w.y(a_minus)), a_minus)
     # The Seed side: pin 1 west, up and east through R_LIN onto the LVL_INV node into U5's -IN.
     w.path(f"SEL_SEED_{x}", f"{sel}.1", (X_SEL, y), (X_SEL, y + D_INV), f"{r_lin}.1")
@@ -73,7 +75,8 @@ for (x, y, r_rf, c_rf, r_pd, c_in, c_1, r_1, c_t, r_2, a_plus, a_minus, a_out, s
     w.path(f"LVL_SENSE_{x}", f"{rv}.3", (X_SENSE, y + D_FB), (X_SENSE, y + D_WIPER), (X_SENSE, y + D_LVL))
     w.path(f"LVL_SENSE_{x}", f"{rv}.2", (w.x(f"{rv}.2"), y + D_WIPER), (X_SENSE, y + D_WIPER))
     # The output: U5's OUT through R_S onto LVL_SENSE, through C_SEED onto SEED_AUDIO_IN_x to its label.
-    w.path(f"LVL_OUT_{x}", b_out, f"{r_s}.1")
+    w.path(f"LVL_OUT_{x}", b_out, (X_TP_LVL, y + D_LVL), f"{r_s}.1")
+    w.path(f"LVL_OUT_{x}", (X_TP_LVL, y + D_LVL), f"{tp_lvl}.1")
     w.path(f"LVL_SENSE_{x}", f"{r_s}.2", (X_SENSE, y + D_LVL), f"{c_seed}.1")
     w.path(f"SEED_AUDIO_IN_{x}", f"{c_seed}.2", f"{r_bleed}.1", (X_SEED_LABEL, y + D_LVL))
     w.label(f"SEED_AUDIO_IN_{x}", (X_SEED_LABEL, y + D_LVL), 0)
