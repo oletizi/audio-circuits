@@ -13,11 +13,12 @@ import { NOT_CARRIED, benchDifferences, parseCanonical } from "../../circuits/h7
 import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
 import { MANIFEST, withControlFits, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
 import { GROUND_LOOP, TEST_PAD } from "../../circuits/h7-seed-bench/parts.ts"
+import { benchOnlyIds } from "./h7-seed-bench-exemptions.ts"
 import { fittedNetwork, type Configuration } from "../../circuits/h7-seed-bench/population.ts"
 import { REGULATOR_PINS } from "../../circuits/h7-seed-bench/regulator-pins.ts"
 import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
 import {
-  GROUND_LOOPS, TEST_POINT_STAGES, isTestPad, supplyNets, testPads, testPointIds, withTestPoints,
+  GROUND_LOOPS, TEST_POINT_STAGES, blockIndex, isTestPad, supplyNets, testPads, testPointIds, withTestPoints,
 } from "../../circuits/h7-seed-bench/test-points.ts"
 import type { Component, ComponentKind, Network } from "../../lib/model/index.ts"
 
@@ -175,10 +176,10 @@ describe("the rig still equals the fork point, with the pads bench-only", () => 
 
   test("each configuration and fit: no difference once the pads are bench-only", () => {
     for (const config of CONFIGS) {
-      for (const [fit, fits] of [["pot", POT], ["button", BUTTON]] as const) {
+      const choices: readonly (readonly ["pot" | "button", ControlFits])[] = [["pot", POT], ["button", BUTTON]]
+      for (const [fit, fits] of choices) {
         const n = fitted(fits, config)
-        const present = new Set(n.components.map((c) => c.id))
-        const benchOnly = [...JUNCTIONS.map(junctionBoardId), ...testPointIds(BOARD)].filter((id) => present.has(id))
+        const benchOnly = benchOnlyIds(config)
         expect(benchDifferences(n, read(config, fit), { benchOnly, notCarried: NOT_CARRIED.map((x) => x.id) })).toEqual([])
       }
     }
@@ -189,5 +190,67 @@ describe("the rig still equals the fork point, with the pads bench-only", () => 
     const out = benchDifferences(n, read("board-codec", "pot"), { benchOnly: JUNCTIONS.map(junctionBoardId), notCarried: NOT_CARRIED.map((x) => x.id) })
     expect(out.length).toBe(testPointIds(BOARD).length)
     expect(out.every((line) => line.includes("_tp_") && line.includes("bench present"))).toBe(true)
+  })
+})
+
+describe("every op-amp output is probed (independent of TEST_POINT_STAGES)", () => {
+  /** Op-amp unit outputs that carry no pad, each with its reason: not an audio stage and not a rail. */
+  const NOT_PROBED: Readonly<Record<string, string>> = {
+    "power_u_vmid B": "the VMID buffer's spare unit, a follower on its own spare node, driving nothing",
+    "io_u_exp A": "the expression follower: a control voltage, not an audio stage or a rail",
+    "io_u_exp B": "the expression buffer's spare unit, driving nothing",
+  }
+
+  /** Every op-amp unit output in `n` that has neither exactly one pad nor a reasoned exclusion. */
+  function unprobed(n: Network): string[] {
+    return n.components.filter((c) => c.kind === "opamp").flatMap((c) => c.units.map((u) => {
+      const out = u.pins.out
+      const key = `${c.id} ${u.name}`
+      if (out === undefined || out.kind !== "net") return `${key} (no out net)`
+      const count = padsOn(n, out.net).length
+      if (key in NOT_PROBED) return count === 0 ? [] : `${key} (excluded but carries ${count} pads)`
+      return count === 1 ? [] : `${key} (${count} pads)`
+    }).flat())
+  }
+
+  test("every op-amp unit output in the rig carries exactly one pad or is named in the reasoned exclusion list, in both configurations", () => {
+    for (const config of CONFIGS) expect(unprobed(fitted(POT, config))).toEqual([])
+    for (const reason of Object.values(NOT_PROBED)) expect(reason.length).toBeGreaterThan(10)
+  })
+
+  test("an op-amp driven rail is caught: the VMID buffer's output carries a pad, and dropping it is reported", () => {
+    const n = fitted(POT, "board-codec")
+    expect(padsOn(n, "VMID_PROTO").length).toBe(1)
+    expect(unprobed({ ...n, components: n.components.filter((c) => c.id !== "power_tp_u_vmid_a") })).toEqual(["power_u_vmid A (0 pads)"])
+  })
+
+  test("a new op-amp unit with no pad and no exclusion is reported", () => {
+    const n = fitted(POT, "board-codec")
+    const source = n.components.find((c) => c.id === "diff_u_out")
+    if (source === undefined) throw new Error("diff_u_out is not in the rig")
+    const extra: Component = { ...source, id: "diff_u_extra", units: source.units.map((u) => ({ ...u, pins: { ...u.pins, out: { kind: "net", net: `X_${u.name}` } } })) }
+    expect(unprobed({ ...n, components: [...n.components, extra] })).toEqual(["diff_u_extra A (0 pads)", "diff_u_extra B (0 pads)"])
+  })
+})
+
+describe("refusals and typing in test-points.ts", () => {
+  test("an op-amp with no supply net is refused, not skipped", () => {
+    const broken = { ...BOARD, components: BOARD.components.map((c) => (c.id === "audio_in_u_in" ? { ...c, pins: {} } : c)) }
+    expect(() => supplyNets(broken)).toThrow(/audio_in_u_in.*v\+/)
+  })
+
+  test("a block missing from the page order is refused, naming it", () => {
+    expect(() => blockIndex(BOARD, "no_such_block")).toThrow(/no_such_block/)
+    expect(blockIndex(BOARD, "power")).toBe(0)
+  })
+
+  test("no const assertion in the test-point source or its tests", () => {
+    const here = import.meta.dir
+    const files = [
+      path.join(here, "../../circuits/h7-seed-bench/test-points.ts"), path.join(here, "../../circuits/h7-seed-bench/regulator-pins.ts"),
+      path.join(here, "h7-seed-bench-test-points.test.ts"), path.join(here, "h7-seed-bench-equivalence.test.ts"),
+    ]
+    const found = files.filter((f) => /\bas const\b/.test(fs.readFileSync(f, "utf8").split("\n").filter((l) => !l.includes("no const assertion")).join("\n")))
+    expect(found.map((f) => path.basename(f))).toEqual([])
   })
 })

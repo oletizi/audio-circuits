@@ -86,8 +86,11 @@ function regulatorPins(c: Component): readonly { readonly role: "input" | "outpu
   const mpn = c.part?.mpn
   const entry = mpn === undefined ? undefined : REGULATOR_PINS[mpn]
   if (entry === undefined) return []
-  const pins = [...entry.inputs.map((pin) => ({ role: "input" as const, pin })), { role: "output" as const, pin: entry.output }]
-  return pins.map(({ role, pin }) => {
+  const wanted: { role: "input" | "output"; pin: string }[] = [
+    ...entry.inputs.map((pin): { role: "input" | "output"; pin: string } => ({ role: "input", pin })),
+    { role: "output", pin: entry.output },
+  ]
+  return wanted.map(({ role, pin }) => {
     const net = pinNet(c, pin)
     if (net === undefined) throw new Error(`test-points: ${c.id} (${mpn}) has no net on pin ${pin}, which REGULATOR_PINS (${entry.source}) names as its ${role}`)
     return { role, net }
@@ -100,7 +103,15 @@ const isZeroOhmLink = (c: Component): boolean => c.kind === "resistor" && "ohms"
 export function supplyNets(network: Network): ReadonlySet<string> {
   const nets: string[] = []
   for (const c of network.components) {
-    if (c.kind === "opamp") nets.push(...["v+", "v-"].flatMap((pin) => netOf(c.pins[pin]) ?? []))
+    if (c.kind === "opamp") {
+      for (const pin of ["v+", "v-"]) {
+        const net = netOf(c.pins[pin])
+        if (net === undefined) {
+          throw new Error(`test-points: op-amp ${c.id} has no net on its package pin "${pin}", so its supply rail cannot be found; wire the pin (an unwired supply is not skipped, because a skipped rail is a rail with no pad)`)
+        }
+        nets.push(net)
+      }
+    }
     nets.push(...regulatorPins(c).map((p) => p.net))
     if (isZeroOhmLink(c)) nets.push(...componentNets(c))
   }
@@ -125,7 +136,9 @@ export interface TestPad {
 }
 
 function blockOf(network: Network): ReadonlyMap<string, string> {
-  return new Map(network.blocks.flatMap((b) => b.componentIds.map((id) => [id, b.prefix] as const)))
+  const owner = new Map<string, string>()
+  for (const b of network.blocks) for (const id of b.componentIds) owner.set(id, b.prefix)
+  return owner
 }
 
 /** The block that owns a net; see the module comment. */
@@ -160,6 +173,13 @@ function stageNet(network: Network, component: string, unit: string): string {
 /** The block the ground loops sit in: the one that owns the supply entry, where the probe's reference is nearest. */
 export const GROUND_LOOP_BLOCK = "power"
 
+/** A block's place in the page order. */
+export function blockIndex(network: Network, prefix: string): number {
+  const index = network.blocks.findIndex((b) => b.prefix === prefix)
+  if (index < 0) throw new Error(`test-points: block "${prefix}" is not among the board's blocks (${network.blocks.map((b) => b.prefix).join(", ")}), so its pads have no place in the page order`)
+  return index
+}
+
 /** Every pad the board carries, in page order: per block, the rails by name, the stage outputs in table order, then the ground loops. */
 export function testPads(network: Network): readonly TestPad[] {
   const pads: TestPad[] = []
@@ -182,10 +202,9 @@ export function testPads(network: Network): readonly TestPad[] {
   for (let i = 1; i <= GROUND_LOOPS; i++) {
     pads.push({ id: `${GROUND_LOOP_BLOCK}_tp_gnd${i}`, block: GROUND_LOOP_BLOCK, net: GND, value: GND, part: GROUND_LOOP })
   }
-  const order = new Map(network.blocks.map((b, i) => [b.prefix, i] as const))
   return pads
     .map((p, i) => ({ p, i }))
-    .sort((x, y) => (order.get(x.p.block) ?? 0) - (order.get(y.p.block) ?? 0) || x.i - y.i)
+    .sort((x, y) => blockIndex(network, x.p.block) - blockIndex(network, y.p.block) || x.i - y.i)
     .map(({ p }) => p)
 }
 
