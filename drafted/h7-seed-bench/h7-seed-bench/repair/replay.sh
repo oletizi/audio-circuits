@@ -3,20 +3,17 @@
 # sheet, in a work directory, checking every sha256 and every generated op-list on the way. Exits
 # non-zero on any mismatch.
 #
-# Copied from drafted/h7-platform/h7-pedal/repair/replay.sh (its repair_block and root steps), with
-# one step added: a block whose repair/<block>/00-units.txt exists has the units it names put back to
-# rotation 0, unmirrored (tools/unit_transform.py), after its strokes are read and before op-list 01,
-# because copperhead turned them and akcli 0.22.0 cannot turn one unit back by an op-list.
+# Copied from the box version's replay.sh (itself the h7 pedal's repair_block and root steps, plus
+# its unit_transform step for a block with a 00-units.txt), with two changes for the bench: each
+# block's last step writes the model's footprints into its Footprint fields (tools/write-footprints.ts,
+# which the box version ran as a later, separate replay), and the project carries two library tables,
+# the sym-lib-table naming both project symbol libraries (tools/sym-lib-table.sh) and the fp-lib-table
+# naming the junctions' footprint library (tools/fp-lib-table.sh).
 #
 # Fails loudly: the work directory must be new or empty, every command's status is checked through
 # pipes (pipefail), each generated op-list must be byte-identical to the committed one, each
 # `akcli draw` must report APPLIED (its dry run also exits 0 having written nothing - TOOLING.md
 # step 4), and each block sheet must pass hierarchical-labels.ts's post-condition.
-#
-# SINCE PLAN 2's TASK 6c this reaches the APPROVED sheets from the model at commit ac7bf585, and runs from a
-# checkout of that commit: R15 changed J13/J15's part (4ab6cfa5), so `make draw` here drafts panel with their new
-# Value, its intent check refuses, and the committed sheets are now step 5's (footprints/replay.sh). ../REPLAY.md says
-# how.
 #
 # usage: bash replay.sh <new-or-empty-work-dir>
 set -eu
@@ -38,43 +35,43 @@ fail() {
 BLOCKS="power seed bypass audio_in audio_out codec codec_sup sai_iso adc_drv supply diff panel io"
 draft_sha() {
   case "$1" in
-    power) echo 28619ac13b2fb0c9edf2ea256772bc8c22bec2b8c97bd3bf6972ac471b055040 ;;
-    seed) echo 7dab4ebddeb7143188970fae064cb65a6e4d264e73d0c5578ab0adb1fd4c9cdd ;;
-    bypass) echo 7ec07dbea7a210e2e6923dd71ccb1a32e7fe4faea9d1c286515cb38f618f7a53 ;;
-    audio_in) echo 993bb187efcc7630fb8e0476c97c24266ff2b653cdebcb1e9e6b859b81d39c23 ;;
-    audio_out) echo 569af14d177abdd1bd10a26cb811b6d63218c3354ec786f9c45f1a11e20b43e0 ;;
+    power) echo 4a58fc3493222083fc6848c0915f34eda2f036f4ded9e1d525308860623fcac9 ;;
+    seed) echo 4a21723cda42b5182c06c6644f40ea7c7b8cefe6c62c85e4273bc8894c31740d ;;
+    bypass) echo adcd1309e3c9f8627bf1421335a16bbc7ec51ea5bf3df86f1c7501e0e511b761 ;;
+    audio_in) echo 05c75e5d81bf2a182ecc6c067f7e55e1cee2360bf213f518f3b2c34dbd30497c ;;
+    audio_out) echo def20cad90f7d69aec1e11d5f6a0540e1009a52c80855e640e3fb10df398b24e ;;
     codec) echo 9c71ebe3d7e0f0e0aa5dd7478146143c53aa994f9c155af1e790af5efc2235cf ;;
-    codec_sup) echo fb501f12b8bd6d6e3be0f3c935bd8aad8819ff99fa50f156654a6077c993d4aa ;;
+    codec_sup) echo 0b5ae49f8b24b522017257d661ff4799cfd2fe57ebb5331a06658e0b447ef31f ;;
     sai_iso) echo fbae0fd1b4522b6a32d930992619760b10abef928c7479c7627f21b886fe862f ;;
-    adc_drv) echo e75645df8d9293da34cc77c7c593bf3e4202eecc63bd272bd48c518a86a60724 ;;
-    supply) echo 2253728483e393fd3ea82570b4cefd15bcaf2c9215b43cb9544c400f26354cbb ;;
-    diff) echo 11b50b8b531ddc01274e4fba96f79cc17ade4611f096a0d5af7908e5fbe7b7b3 ;;
-    panel) echo 7a0f69600f4c9d5988ac3fe709114c8c0aba17d1dd49d1415f524613e18a10df ;;
-    io) echo c44bb8d72c6a09a2151065c968d32ea19716013b95f88f445734d99ed535d60e ;;
+    adc_drv) echo d1ab73ae00926e038120d75aea31be866d68e0eefe8755e3e0268a0eb550fb9d ;;
+    supply) echo f67d3da9e18b575bc6912cfdf4d05d3b1bdd07f52dbbb35daa4ff6ac40ba86a2 ;;
+    diff) echo 7863c707c3252eccae9a712f9bb9b220d4f2ce94d0aa36d647879fb951f9c6a1 ;;
+    panel) echo 34c2d7cab4141687201f039bee2fd5e29f62272d62005bb7cd3c0e7f22d60cd9 ;;
+    io) echo e05a72befc2127f8ba29ff497bea2f51e90cfbdcc3e0c511b6848293ccf942ea ;;
     *) fail "no draft sha256 recorded for block $1" ;;
   esac
 }
 page_sha() {
   case "$1" in
-    power) echo 04de203124523b6b6910351f38f53ade64f923c5311ca741e01fb8579e9c9f46 ;;
-    seed) echo 1a7d6a6da2e2307c948fe063b3b8d939bc66be804ea7584a5a9730d3b630d0cf ;;
-    bypass) echo 0d626f4227f15685d6b22aaf0d6749ac0f7916040e9e1a98f37f1835fd9dd31a ;;
-    audio_in) echo 2ff51093b32db564efcaa798ec3769137b27ae083ee9cdd4c4ece3f16dcc4c6b ;;
-    audio_out) echo 4328846b574ffe57a858ee7263379965b2d86d55176836fbdd97e78637b8e076 ;;
-    codec) echo be6067528a82c2373156af3b7cddb326a047829b64e820dac344a2b39e9bda01 ;;
-    codec_sup) echo bc7da50b90156c9f434ac35d93929122acec088850912d9a6174e7c161a581d2 ;;
-    sai_iso) echo 30e23d2d0f3865c12fae552718f9ecf28fa50eea93345034ac15e59cede7f9e9 ;;
-    adc_drv) echo 0efb4c7b05348f9152a96dd9f82ce928b2cdf3823b6ec2bd500ef8325b76d50a ;;
-    supply) echo a8cd2ea1abbd39e4d4a41357dea8407305b45c0516579f571040b57db871ae2b ;;
-    diff) echo a4ef8fcc928d2092cfd5c6b743e069f80b8b002c4edbfdee661d3ef940914c33 ;;
-    panel) echo 1c4781b6e411a8b2227d39549ec47789027c3244cc3815662edad4ac37173813 ;;
-    io) echo b174d6744d83f7356938e23b3ec3bbd570a320df556d00aa3de81e507f492a33 ;;
+    power) echo 5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3 ;;
+    seed) echo 95b74408f80253b3587353f22c666153b6a14ede062c5cfa8e2cbe82c8e75580 ;;
+    bypass) echo ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb ;;
+    audio_in) echo 50bbf04eb309d4a84f3015bd2716dc8c329174e5031be6d60a6b4998d0144228 ;;
+    audio_out) echo fd1c0753084fba2e2851907e25fe36ec917328d7a007b64aa17bf3dbc1c315a2 ;;
+    codec) echo 23b521877f5996ab0722037a2d1a967e6ba3d73f14bb9a8a1f0df4a0cb60b12e ;;
+    codec_sup) echo c125a9faf3fd4d2c66614bfd700af027110bb2c55f24009aaec4cd48d02538e4 ;;
+    sai_iso) echo 73b6f59f3185ef09624776f8617969fa2a7c4ab4de5f98b9aae44a1e6e4ed44f ;;
+    adc_drv) echo 5b17a0a4d8f749217b09a1f637cde9963f920e83bb964233d329291037fce2ec ;;
+    supply) echo 941d0129bdcbd209c396ae2f9ece67a7360f4419b8ac2006a697b97ee0fe2e11 ;;
+    diff) echo 4c45f29586114e9d585efcb95aa07ae1b811c8aee1b313ebc6988c6a56474a76 ;;
+    panel) echo f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b ;;
+    io) echo fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0 ;;
     *) fail "no page sha256 recorded for block $1" ;;
   esac
 }
-ROOT_BLANK=75f643cbe73b8ef457da59901ba3ea317b15f077d8edc3258c8777d737bd9a9e
-ROOT=8a1bda55582eb57d9f79ca1443bff4ea77a8ab1305d4820a9559a347a83b5fbc
-ROOT_PRO=3057caf93454dc691779f0b034287d5f72e5748f758c60120cf58a502803f3f9
+ROOT_BLANK=78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac
+ROOT=51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36
+ROOT_PRO=b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a
 
 [ "$#" -eq 1 ] || fail "expected one argument, a new or empty work directory; got $#"
 mkdir -p "$1"
@@ -130,7 +127,17 @@ for b in $BLOCKS; do
 done
 echo "every draft matches its recorded sha256, and every block's intent its committed copy"
 
-# 2. Each block, by the shared tools (draughting/pages/page.py) and its own layout.py and 02-wire.py.
+# 2. The library tables: the sym-lib-table names both project symbol libraries in place (design
+#    change C4), and the fp-lib-table the junctions' footprint library, which step 3's footprints
+#    resolve through. Each must be byte-identical to the committed one.
+sh "$here/tools/sym-lib-table.sh" > "$work/sym-lib-table" || fail "sym-lib-table.sh could not write the sym-lib-table"
+cmp -s "$work/sym-lib-table" "$drafted/sym-lib-table" || fail "the sym-lib-table this replay makes differs from the committed one"
+sh "$here/tools/fp-lib-table.sh" > "$work/fp-lib-table" || fail "fp-lib-table.sh could not write the fp-lib-table"
+cmp -s "$work/fp-lib-table" "$drafted/fp-lib-table" || fail "the fp-lib-table this replay makes differs from the committed one"
+echo "the committed sym-lib-table and fp-lib-table match the ones this replay makes"
+
+# 3. Each block, by the shared tools (draughting/pages/page.py) and its own layout.py and 02-wire.py,
+#    then the model's footprints into its Footprint fields.
 repair_block() {
   b="$1"
   want="$(page_sha "$b")" || exit 1
@@ -161,7 +168,9 @@ repair_block() {
     || fail "block $b fails the hierarchical-label post-condition after its op-list"
   python3 "$pages/text_edits.py" "$here/$b" "$work/$b.kicad_sch" "$work/repair/$b/02-wire.nets.json" \
     "$work/repair/$b/net_strokes.json" || fail "text_edits.py $b failed"
-  check "$b.kicad_sch" "01 to 05" "$want"
+  # The footprints resolve through the committed project's tables (step 2 holds them to this replay's).
+  (cd "$root" && bun "$here/tools/write-footprints.ts" "$drafted" "$work" "$b") || fail "write-footprints.ts $b failed"
+  check "$b.kicad_sch" "01 to 06" "$want"
   cmp -s "$work/$b.kicad_sch" "$drafted/$b.kicad_sch" || fail "the replayed $b.kicad_sch differs from the committed $drafted/$b.kicad_sch"
   echo "the replayed $b.kicad_sch is byte-identical to the committed sheet"
 }
@@ -169,19 +178,10 @@ for b in $BLOCKS; do
   repair_block "$b"
 done
 
-# 3. The committed sym-lib-table names the project symbol library IN PLACE in the repository
-#    (TOOLING.md C4): the h7-platform library, which PROJECT_SYMBOL_LIBRARY names.
-lib_rel="../../../circuits/h7-platform/h7-platform.kicad_sym"
-[ -f "$drafted/$lib_rel" ] || fail "the committed sym-lib-table names $lib_rel, which does not exist from the page's directory"
-printf '(sym_lib_table\n%s(version 7)\n%s(lib (name "h7-platform")(type "KiCad")(uri "${KIPRJMOD}/%s")(options "")(descr "project library, circuits/h7-platform/h7-platform.kicad_sym"))\n)\n' \
-  "$(printf '\t')" "$(printf '\t')" "$lib_rel" > "$work/sym-lib-table" || fail "could not write the sym-lib-table"
-cmp -s "$work/sym-lib-table" "$drafted/sym-lib-table" || fail "the sym-lib-table this replay makes differs from the committed one"
-echo "the committed sym-lib-table matches the one this replay makes"
-
-# 4. The root, as the pedal's: assemble-root.ts's starting text and op-list, the six root-held
-#    PWR_FLAGs (root-flags.ts, pwr-flag-homes.ts), their references renamed #FLG01 to #FLG06, every
-#    sheet pin's name justified into its box, and the .kicad_pro (no ERC exclusion). Every block sheet
-#    must be unchanged by it.
+# 4. The root, as the box version's: assemble-root.ts's starting text and op-list, the six root-held
+#    PWR_FLAGs (root-flags.ts, tools/pwr-flag-homes.ts), their references renamed #FLG01 to #FLG06,
+#    every sheet pin's name justified into its box, and the .kicad_pro (no exclusion). Every block
+#    sheet must be unchanged by it.
 mkdir -p "$work/repair/root"
 (cd "$root" && bun tools/draught/assemble-root.ts blank "$board") > "$work/$board.kicad_sch" || fail "assemble-root.ts blank failed"
 check "$board.kicad_sch" "assemble-root blank" "$ROOT_BLANK"

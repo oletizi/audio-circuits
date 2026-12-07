@@ -2,8 +2,9 @@
 # Build one h7-seed-bench block page from its make-draw draft, WRITING each generated op-list into
 # repair/<block>/ and the page to ../<block>.kicad_sch. This is the authoring run; replay.sh is the
 # check, which regenerates every file here and requires it byte-identical to the committed copy.
-# The steps are replay.sh's repair_block (the h7 pedal's, unchanged): ports, strokes, place, pins,
-# wire, hierarchical labels and their post-condition, text edits.
+# The steps are replay.sh's repair_block (the h7 pedal's, copied through the box version's): ports,
+# strokes, place, pins, wire, hierarchical labels and their post-condition, text edits, and the
+# bench's last step, the model's footprints into the Footprint fields (write-footprints.ts).
 #
 # usage: bash build_block.sh <block>      (after make -C boards/h7-seed-bench draw)
 set -eu
@@ -48,6 +49,7 @@ fi
 apply 04-hierarchical-labels.json
 (cd "$root" && bun tools/draught/hierarchical-labels.ts check "$module" "$b" "$work/$b.kicad_sch") || fail "hierarchical-labels check"
 python3 "$pages/text_edits.py" "$d" "$work/$b.kicad_sch" "$d/02-wire.nets.json" "$d/net_strokes.json" || fail "text_edits.py"
+(cd "$root" && bun "$here/write-footprints.ts" "$drafted" "$work" "$b") || fail "write-footprints.ts"
 cp "$work/$b.kicad_sch" "$drafted/$b.kicad_sch"
 rm -rf "$work"
 shasum -a 256 "$drafted/$b.kicad_sch"

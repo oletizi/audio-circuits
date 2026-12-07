@@ -1,7 +1,7 @@
 /**
- * WHERE EACH h7-seed-bench NET'S SINGLE PWR_FLAG LIVES - the prototype's own declared table,
- * under the controller ruling CR-MODULE-PWR-FLAGS (`docs/h7-platform/decisions.md`), which the
- * prototype's pages carry unchanged from the h7 module and pedal: each net carries at most one
+ * WHERE EACH h7-seed-bench NET'S SINGLE PWR_FLAG LIVES - the bench's own declared table, copied from
+ * the box version's (h7 Seed bench plan, Task 5), under the controller ruling CR-MODULE-PWR-FLAGS
+ * (`docs/h7-platform/decisions.md`), which the bench's pages carry unchanged from the h7 module and pedal: each net carries at most one
  * PWR_FLAG across the whole hierarchy, because two PWR_FLAGs on one net are an ERC `pin_to_pin` error.
  *
  * Keys are the PROTOTYPE's net names (the root nets the blocks' ports bind to, `h7SeedBench()`);
@@ -9,7 +9,8 @@
  *
  * WHICH NETS ARE HERE, AND WHY. A net needs a flag when some pin on it is a KiCad power input and
  * nothing anywhere on the board has a power output on it. Each entry was added when a page's ERC
- * under its one-block root reported `power_pin_not_driven` on it (h7 Seed prototype plan, Task 11);
+ * under its one-block root reported `power_pin_not_driven` on it (the box version's plan, Task 11;
+ * the bench's pages, plan Task 5, report the same six and no other);
  * the entry's line says which pin. Every flag is on the root, as the pedal's are, so no block page
  * draws one.
  *
@@ -19,10 +20,10 @@
 /** The ruling this table is declared under; the shared tools' messages name it. */
 export const RULING = "CR-MODULE-PWR-FLAGS"
 
-/** The prototype's root sheet, as a flag home. */
+/** The bench's root sheet, as a flag home. */
 export const ROOT_SHEET = "root"
 
-/** Prototype net -> the page carrying its single PWR_FLAG: a block prefix, or `ROOT_SHEET`. */
+/** Bench net -> the page carrying its single PWR_FLAG: a block prefix, or `ROOT_SHEET`. */
 export const SHARED_FLAG_HOME: Readonly<Record<string, string>> = {
   // power (U1 GND pin 2, power_in) and every page with a power-input GND pin; no power output on GND.
   GND: ROOT_SHEET,

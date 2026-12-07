@@ -48,6 +48,7 @@ import { DESIGNATORS as H7_MODULE_DESIGNATORS, PIN_NUMBERS as H7_MODULE_PIN_NUMB
 import { DESIGNATORS as H7_PEDAL_DESIGNATORS, PIN_NUMBERS as H7_PEDAL_PIN_NUMBERS, h7Pedal } from "../../circuits/h7-platform/pedal-board.ts"
 import { DESIGNATORS as H7_CARRIER_DESIGNATORS, PIN_NUMBERS as H7_CARRIER_PIN_NUMBERS, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
 import { DESIGNATORS as H7_SEED_DESIGNATORS, PIN_NUMBERS as H7_SEED_PIN_NUMBERS, h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
+import { DESIGNATORS as H7_BENCH_DESIGNATORS, PIN_NUMBERS as H7_BENCH_PIN_NUMBERS, h7SeedBench } from "../../circuits/h7-seed-bench/board.ts"
 
 /**
  * The boards with a page committed under `drafted/`, and the committed netlist fixture each
@@ -108,7 +109,8 @@ for (const { board, circuit, netlist } of BOARDS) {
  * the h7 pedal the second (Task 11b of its pages plan), the h7 carrier the third (the loopback
  * plan's Task 5; until then the carrier was cut one's flat page, a one-page board, and from that plan's
  * Task 4 a named todo here, since that page no longer drew the whole model).
- * The h7 Seed prototype is a later multi-page board (its plan's Task 11).
+ * The h7 Seed prototype is a later multi-page board (its plan's Task 11), and the h7 Seed bench board, its
+ * lab-test fork, has its own entry (CR-BENCH-REGISTRIES; the bench plan's Task 5).
  *
  * Known limitation (H7 module plan, Task 5 review): each entry's `model` rebuilds the ProjectModel here
  * (designators and pin numbers from the board's tables) rather than taking it from the board's own
@@ -158,6 +160,15 @@ const PROJECTS: ReadonlyArray<{ readonly board: string; readonly dir: string; re
     model: () => {
       const network = h7SeedPrototype()
       return { network, designators: new Map(Object.entries(H7_SEED_DESIGNATORS)), pinNumbers: pinNumbersFromTable(network, H7_SEED_PIN_NUMBERS) }
+    },
+  },
+  {
+    board: "h7-seed-bench",
+    dir: path.join(moduleRepoRoot(), "drafted", "h7-seed-bench", "h7-seed-bench"),
+    netlist: "tests/fixtures/h7-seed-bench.net",
+    model: () => {
+      const network = h7SeedBench()
+      return { network, designators: new Map(Object.entries(H7_BENCH_DESIGNATORS)), pinNumbers: pinNumbersFromTable(network, H7_BENCH_PIN_NUMBERS) }
     },
   },
 ]

@@ -1,7 +1,8 @@
 /**
- * THE h7-seed-bench NETS WHOSE DRIVER IS ON ANOTHER PAGE - the prototype's own declared table,
+ * THE h7-seed-bench NETS WHOSE DRIVER IS ON ANOTHER PAGE - the bench's own declared table, copied
+ * from the box version's (h7 Seed bench plan, Task 5),
  * under CR-MODULE-CROSS-PAGE-DRIVERS and CR-PEDAL-CROSS-PAGE-POWER-DRIVERS
- * (`docs/h7-platform/decisions.md`), which the prototype's pages carry unchanged.
+ * (`docs/h7-platform/decisions.md`), which the bench's pages carry unchanged.
  *
  * `verify.sh` runs ERC on a block page under a root holding that block alone. A net whose only
  * driven pin on the page is an input (`pin_not_driven`) or a power input (`power_pin_not_driven`),
@@ -10,7 +11,8 @@
  * `power_out` one).
  *
  * Declared, never derived: each entry is written from the model (`h7SeedBench()`), with its
- * source, and only for a net ERC reported on a page being verified (h7 Seed prototype plan, Task 11;
+ * source, and only for a net ERC reported on a page being verified (the box version's plan, Task 11;
+ * the bench's pages report the same eight;
  * each entry says which page and pin). `checkCrossPageDrivers` holds each entry to the model on every run.
  *
  * - VA_PROTO: audio_in (U4 pin 8), audio_out (U6 pin 8) and diff (U16 pin 8) reported

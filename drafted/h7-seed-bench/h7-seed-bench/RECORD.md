@@ -1,0 +1,127 @@
+# h7-seed-bench: the Seed through-hole bench board, drawn one page per block
+
+The circuit: `circuits/h7-seed-bench/board.ts` (`h7SeedBench()`, `DESIGNATORS`, `PIN_NUMBERS`, `PAGE_GROUPS`,
+`PAGE_NOTES`, `drawingPages()`, `PROJECT_SYMBOL_LIBRARIES`), thirteen `include()`d blocks. Model-authoritative
+(`TOOLING.md` step 0): every page is derived from the model. The board is `boards/h7-seed-bench/perfboard.json`, kind
+`pcb`; its `sch` is the root, `h7-seed-bench.kicad_sch`, and its `netlist` the root's export,
+`tests/fixtures/h7-seed-bench.net`. h7 Seed bench plan, Task 5.
+
+The bench is the lab-test fork of the h7 Seed prototype (the box version, `drafted/h7-seed-prototype/h7-seed-prototype/`,
+whose `RECORD.md` is the worked example this record follows). Its panel parts are off the board and wired to junction pad
+groups J22-J37, and it carries thirty test pads TP1-TP30 (`docs/h7-seed-bench/decisions.md`, CR-BENCH-JUNCTION-IDS,
+CR-BENCH-TEST-POINTS).
+
+The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per block, each block's
+ports drawn as hierarchical labels, and a root sheet joining them. `kicad-cli`'s export of that root is the evidence of
+how the pages connect (`tests/circuits/drafted-kicad-round-trip.test.ts`, the `h7-seed-bench` entry, and
+`sh draughting/pages/verify-root.sh drafted/h7-seed-bench/h7-seed-bench`). Each block page is checked against its own
+block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-bench/h7-seed-bench <block> <sheet>` (all thirteen:
+`sh repair/tools/verify-all.sh <out-dir>`). The board's tables for those tools are in `repair/tools/`:
+`pwr-flag-homes.ts` (six nets flagged on the root), `cross-page-drivers.ts` (eight entries), `erc-allowances.ts`
+(none) and `title_block.py`, each copied from the box version's; the bench's pages report the same flags and drivers.
+
+**Every page here is UNREVIEWED.** A page's status changes only when the owner records a verdict on its sha256
+(`EVALUATING-DRAWINGS.md` §5); `docs/schematic/verdicts.md` is where it is recorded. No verdict is recorded yet.
+
+## Sheets
+
+| sheet | role | sha256 | status |
+| --- | --- | --- | --- |
+| `h7-seed-bench.kicad_sch` | root | `51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36` | UNREVIEWED |
+| `power.kicad_sch` | block power | `5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3` | UNREVIEWED |
+| `seed.kicad_sch` | block seed | `95b74408f80253b3587353f22c666153b6a14ede062c5cfa8e2cbe82c8e75580` | UNREVIEWED |
+| `bypass.kicad_sch` | block bypass | `ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb` | UNREVIEWED |
+| `audio_in.kicad_sch` | block audio_in | `50bbf04eb309d4a84f3015bd2716dc8c329174e5031be6d60a6b4998d0144228` | UNREVIEWED |
+| `audio_out.kicad_sch` | block audio_out | `fd1c0753084fba2e2851907e25fe36ec917328d7a007b64aa17bf3dbc1c315a2` | UNREVIEWED |
+| `codec.kicad_sch` | block codec | `23b521877f5996ab0722037a2d1a967e6ba3d73f14bb9a8a1f0df4a0cb60b12e` | UNREVIEWED |
+| `codec_sup.kicad_sch` | block codec_sup | `c125a9faf3fd4d2c66614bfd700af027110bb2c55f24009aaec4cd48d02538e4` | UNREVIEWED |
+| `sai_iso.kicad_sch` | block sai_iso | `73b6f59f3185ef09624776f8617969fa2a7c4ab4de5f98b9aae44a1e6e4ed44f` | UNREVIEWED |
+| `adc_drv.kicad_sch` | block adc_drv | `5b17a0a4d8f749217b09a1f637cde9963f920e83bb964233d329291037fce2ec` | UNREVIEWED |
+| `supply.kicad_sch` | block supply | `941d0129bdcbd209c396ae2f9ece67a7360f4419b8ac2006a697b97ee0fe2e11` | UNREVIEWED |
+| `diff.kicad_sch` | block diff | `4c45f29586114e9d585efcb95aa07ae1b811c8aee1b313ebc6988c6a56474a76` | UNREVIEWED |
+| `panel.kicad_sch` | block panel | `f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b` | UNREVIEWED |
+| `io.kicad_sch` | block io | `fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0` | UNREVIEWED |
+
+The root's blank text, `assemble-root.ts blank h7-seed-bench`, is sha256
+`78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac`. The root's `.kicad_pro`, `h7-seed-bench.kicad_pro`
+(sha256 `b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a`, no ERC exclusion), is committed beside it
+and is not a sheet. `sym-lib-table` names both project symbol libraries in place (`h7-platform` and `h7_seed_bench`;
+design change C4, which the bench's Task 5 generalised to several libraries), and `fp-lib-table` the junctions'
+footprint library `h7_seed_bench`, which the pages' Footprint fields resolve through.
+
+**The pages carry the model's footprints from the start.** Each block's last repair step writes `part.footprint` into
+the Footprint field of every placed symbol (`repair/tools/write-footprints.ts`, the box version's step 5 less its two
+Value writes), so the board can be populated from these pages (plan Task 7) without a second pass over approved bytes.
+
+Each `<page>.svg` beside a sheet is `kicad-cli sch export svg`'s render of that sheet's committed bytes, and each
+`renders/<page>.png` is that SVG rasterised by `magick` at 600 dpi, 6600 x 5100 px (`repair/tools/render-all.sh`).
+
+## Where each page came from
+
+| page | intent against the box version's | repair |
+| --- | --- | --- |
+| codec, sai_iso | the same intent; make draw writes the box version's draft byte for byte | the box version's `layout.py` and `02-wire.py`, copied unchanged but for the title. The committed page differs from the box version's committed page in the title, the date and nothing else (4 lines of `diff`) |
+| seed, audio_in, audio_out, codec_sup, adc_drv, supply, diff | the box version's parts plus the block's test pads | the box version's scripts, copied, each test pad added on a branch from the net it probes |
+| power | J22 (the 9V junction) for the DC jack, and thirteen test pads | the box version's scripts, copied; J22 mirrored left to right in the jack's place, eight rail pads, TP9 on VMID_PROTO, four ground loops under the GND row |
+| bypass | J23-J26 (the audio junctions) for the four jacks | the relays, suppressors and driver as the box version places them; the four junction ends rearranged (below) |
+| panel | J27-J34 for the pots, buttons and footswitch headers | a new arrangement (below); the LED drivers as the box version places them |
+| io | J35-J37 for the expression and MIDI jacks | the box version's scripts, copied; J36 and J37 in the MIDI jacks' places with the same pin points, J35 in the expression jack's with the ring-normal run moved under it |
+
+**bypass.** J24 (IN R: T, S, TN) is turned 270, its pads facing up, because its pad order puts S between the two tip
+nets: S rises outside them to a GND row over the jacks, T rises to K1's COM 6 row, TN rises and runs west to the
+IN_TIP_L vertical, which runs down past J24 and east into K1's COM 3 from below. J23 (IN L) is turned 90 under it.
+
+**panel.** The six position junctions stand side by side, each turned 270 (pads up: BTN, VREF, NODE, GND from the
+west). VREF rises to a VREF_A row across the top, NODE to the position's node row (R_PU up to a 3V3_PU row, R_POS east
+to POSn's label, C_POS down to the GND row), BTN and GND turn out west and east and drop to the GND row. The 3V3_PU row
+crosses each position's VREF riser: six true crossings on this page, one per position.
+
+## The verification set, before (the make-draw draft) and after (the committed page)
+
+Measured with `repair/tools/measure-draft.sh` (before) and `draughting/pages/verify.sh` (after). "ERC alone" is
+`kicad-cli sch erc --severity-all` on the sheet by itself, where every hierarchical label reports a missing parent;
+"ERC one-block root" is the block under a root holding it alone, with the stand-ins of `cross-page-drivers.ts`. Netlist
+vs model is `block-netcompare.ts`'s four lists (component identity, net membership, pin identity, values). Parenthesis
+depth is 0 on every draft and every page. Symbol and pin counts are unchanged by every repair. No figure here is a
+judgement of a page.
+
+| page | stage | netlist vs model (comp/net/pin/value) | ERC alone (err, warn) | ERC one-block root | true crossings | T-meetings (no dot) | orphan dots / junctions | labels on nets | wires / length mm | symbols / pins | wire strokes | fits US Letter | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| power | before | 0/0/0/0 | 2, 0 | - | 1 | 6 (6) | 0 / 11 | 30 on 14 | 119 / 687.07 | 37 / 65 | 5 | no | `4a58fc3493222083` |
+| power | after | 0/0/0/0 | 11, 9 | 0, 0 | 0 | 0 (0) | 0 / 46 | 9 on 9 | 112 / 1300.48 | 37 / 65 | 5 | yes | `5e14eb3498f4e8df` |
+| seed | before | 0/0/0/0 | 36, 0 | - | 0 | 0 (0) | 0 / 0 | 4 on 3 | 8 / 26.67 | 4 / 42 | 1 | yes | `4a21723cda42b518` |
+| seed | after | 0/0/0/0 | 39, 36 | 0, 0 | 0 | 0 (0) | 0 / 3 | 39 on 39 | 48 / 415.29 | 4 / 42 | 1 | yes | `95b74408f80253b3` |
+| bypass | before | 0/0/0/0 | 5, 0 | - | 1 | 1 (1) | 0 / 1 | 27 on 12 | 47 / 259.08 | 13 / 40 | 6 | yes | `adcd1309e3c9f862` |
+| bypass | after | 0/0/0/0 | 7, 15 | 0, 0 | 0 | 0 (0) | 0 / 13 | 7 on 7 | 57 / 1177.29 | 13 / 40 | 6 | yes | `ff2ea0db53beabca` |
+| audio_in | before | 0/0/0/0 | 4, 0 | - | 3 | 0 (0) | 0 / 17 | 53 on 25 | 163 / 1167.13 | 46 / 96 | 6 | no | `05c75e5d81bf2a18` |
+| audio_in | after | 0/0/0/0 | 11, 8 | 0, 0 | 3 | 0 (0) | 0 / 51 | 9 on 9 | 149 / 1973.58 | 46 / 96 | 6 | yes | `50bbf04eb309d4a8` |
+| audio_out | before | 0/0/0/0 | 2, 0 | - | 1 | 1 (1) | 0 / 15 | 59 on 26 | 150 / 863.60 | 45 / 94 | 8 | no | `def20cad90f7d69a` |
+| audio_out | after | 0/0/0/0 | 11, 6 | 0, 0 | 5 | 0 (0) | 0 / 51 | 9 on 9 | 145 / 2509.52 | 45 / 94 | 8 | yes | `fd1c0753084fba2e` |
+| codec | before | 0/0/0/0 | 19, 0 | - | 10 | 0 (0) | 0 / 11 | 15 on 11 | 74 / 1338.58 | 13 / 52 | 2 | no | `9c71ebe3d7e0f0e0` |
+| codec | after | 0/0/0/0 | 23, 12 | 0, 0 | 4 | 0 (0) | 0 / 21 | 15 on 15 | 72 / 1115.06 | 13 / 52 | 2 | yes | `23b521877f5996ab` |
+| codec_sup | before | 0/0/0/0 | 3, 0 | - | 0 | 0 (0) | 0 / 5 | 17 on 4 | 44 / 245.11 | 12 / 30 | 1 | yes | `0b5ae49f8b24b522` |
+| codec_sup | after | 0/0/0/0 | 7, 4 | 0, 0 | 0 | 0 (0) | 0 / 24 | 5 on 5 | 48 / 604.52 | 12 / 30 | 1 | yes | `c125a9faf3fd4d2c` |
+| sai_iso | before | 0/0/0/0 | 7, 0 | - | 0 | 0 (0) | 0 / 0 | 16 on 10 | 39 / 191.77 | 14 / 31 | 3 | yes | `fbae0fd1b4522b6a` |
+| sai_iso | after | 0/0/0/0 | 14, 9 | 0, 0 | 0 | 0 (0) | 0 / 13 | 11 on 11 | 36 / 675.64 | 14 / 31 | 3 | yes | `73b6f59f3185ef09` |
+| adc_drv | before | 0/0/0/0 | 4, 0 | - | 0 | 0 (0) | 0 / 10 | 25 on 12 | 79 / 577.85 | 25 / 50 | 3 | yes | `d1ab73ae00926e03` |
+| adc_drv | after | 0/0/0/0 | 8, 5 | 0, 0 | 0 | 0 (0) | 0 / 28 | 6 on 6 | 78 / 1295.40 | 25 / 50 | 3 | yes | `5b17a0a4d8f74921` |
+| supply | before | 0/0/0/0 | 2, 0 | - | 6 | 0 (0) | 0 / 8 | 7 on 6 | 44 / 499.11 | 10 / 25 | 3 | yes | `f67d3da9e18b575b` |
+| supply | after | 0/0/0/0 | 6, 1 | 0, 0 | 1 | 0 (0) | 0 / 13 | 4 on 4 | 40 / 435.61 | 10 / 25 | 3 | yes | `941d0129bdcbd209` |
+| diff | before | 0/0/0/0 | 6, 0 | - | 0 | 2 (2) | 0 / 10 | 17 on 13 | 79 / 527.05 | 23 / 46 | 3 | yes | `7863c707c3252ecc` |
+| diff | after | 0/0/0/0 | 11, 7 | 0, 0 | 0 | 0 (0) | 0 / 21 | 9 on 9 | 62 / 756.92 | 23 / 46 | 3 | yes | `4c45f29586114e9d` |
+| panel | before | 0/0/0/0 | 4, 0 | - | 15 | 0 (0) | 0 / 16 | 67 on 30 | 158 / 1083.31 | 48 / 110 | 9 | no | `34c2d7cab4141687` |
+| panel | after | 0/0/0/0 | 14, 20 | 0, 0 | 6 | 0 (0) | 0 / 56 | 14 on 14 | 172 / 2216.15 | 48 / 110 | 9 | yes | `f52ee74bf6f905b6` |
+| io | before | 0/0/0/0 | 13, 0 | - | 5 | 8 (8) | 0 / 20 | 64 on 30 | 203 / 1836.42 | 52 / 140 | 5 | no | `e05a72befc2127f8` |
+| io | after | 0/0/0/0 | 21, 22 | 0, 0 | 3 | 0 (0) | 0 / 65 | 18 on 18 | 189 / 2663.19 | 52 / 140 | 5 | yes | `fca26b4e9478a649` |
+
+Every committed page has one label per port and no duplicate on-page label (labels equal nets in every "after" row).
+
+**The root** (`verify-root.sh` exits 0): the root's export against the whole model, 0/0/0/0; six PWR_FLAGs, one on
+each flagged net at its declared home; every one of the eight cross-page drivers on its net; ERC 0 errors on the root
+and on every sheet, the root sheet 30 warnings (28 `lib_symbol_mismatch`, 2 `isolated_pin_label`), every block sheet 0;
+every sheet symbol on the paper; 0 true crossings, 155 wires.
+
+## Replay
+
+`repair/REPLAY.md` says how the committed bytes are made from a fresh `make draw`, and `repair/replay.sh` reaches every
+sha256 above.
