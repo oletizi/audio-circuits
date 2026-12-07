@@ -51,10 +51,20 @@
 
 Each is recorded in `docs/h7-seed-bench/decisions.md` by the task that implements it, labelled "Controller ruling (the owner may override)".
 
-1. **CR-BENCH-FORK** (Task 1). The model files are copied at the fork point. The copy leaves out `layout/` (box-only), `footprints.pretty` and `footprint-library.ts` (the PTV09A-6 and PJ-057AH become off-board). `circuits/h7-platform/` and `lib/` are upstream of both versions and stay shared imports, as the prototype already has them. Cost: an `h7-platform` change moves both; the Task 3 equivalence test then fails on the bench, so the change surfaces.
-2. **CR-BENCH-FORK-SNAPSHOT** (Task 1). The fork point is pinned as committed JSON: the prototype's fitted network in {seed-default, board-codec} × {all six pot, all six button}, in a canonical form. It keeps id, kind, value, units and pin-to-net, and drops footprint and MPN. One position's fit does not interact with another's, so the two uniform sweeps cover both fits at every position. Cost: a footprint-only difference is not an equivalence finding. Footprints are checked on the board by the model check instead.
+1. **CR-BENCH-FORK** (Task 1). The model files are copied at the fork point, leaving out `layout/` (box-only).
+   - `footprints.pretty` and `footprint-library.ts` are copied too, under the library nickname `h7_seed_bench`. At the fork the pot and DC jack still carry project footprints, and the copied population and footprint tests resolve them.
+   - Task 3 deletes the PTV09A-6 and PJ-057AH footprints and their resolver entries in the same change that moves those parts off-board (supersede means delete). The prototype's mounting-hole and mouse-bite footprints are not copied, because nothing in the bench model uses them.
+   - `circuits/h7-platform/` and `lib/` are upstream of both versions and stay shared imports, as the prototype already has them.
+
+   Cost: an `h7-platform` change moves both versions; the Task 3 equivalence test then fails on the bench, so the change surfaces.
+2. **CR-BENCH-FORK-SNAPSHOT** (Task 1). The fork point is pinned as committed JSON: the prototype's fitted network in {seed-default, board-codec} × {all six pot, all six button}, in a canonical form.
+   - **Kept:** id, kind, value, units, pin-to-net, and the electrically meaningful parameters. These are a switching part's positions and contacts (`switchingPart`, `circuits/h7-platform/pedal/build.ts:83`), normalised with each pair sorted, the pairs sorted and the positions sorted, and a potentiometer's taper and ohms.
+   - **Dropped:** footprint, MPN and provenance.
+   - **Coverage:** one position's fit does not interact with another's, so the two uniform sweeps cover both fits at every position.
+
+   Cost: a footprint-only difference is not an equivalence finding. Footprints are checked on the board by the model check instead.
 3. **CR-BENCH-JUNCTION-IDS** (Task 3). Junctions are new components `jn_<item>` in the block that owned the panel part. Their designators are J22 upward in page order. Kept parts keep their fork designators, and retired designators are never reused: J3-J7, J12-J18, RV5-RV10, SW1-SW8. Cost: none to the circuit; a lookup table if the owner wants the old numbers.
-4. **CR-BENCH-JUNCTION-FOOTPRINTS** (Task 2). Each junction footprint is generated into the bench's own project library `h7_seed_bench`, with pads copied from `Connector_PinHeader_2.54mm:PinHeader_1x0N_P2.54mm_Vertical` on disk. The pad numbers are the pin names. The pin names are on F.SilkS beside each pad. The Value field, the item name, is on F.SilkS above the pads.
+4. **CR-BENCH-JUNCTION-FOOTPRINTS** (Task 2). Each junction footprint is generated into the bench's project library `h7_seed_bench`, the one Task 1 forked, beside the forked footprints until Task 3 deletes them. Pads are copied from `Connector_PinHeader_2.54mm:PinHeader_1x0N_P2.54mm_Vertical` on disk. The pad numbers are the pin names. The pin names are on F.SilkS beside each pad. The Value field, the item name, is on F.SilkS above the pads.
 5. **CR-BENCH-WIRE-HOLE** (Task 2). A junction hole must exceed the 22 AWG stranded conductor's diameter by at least 0.2 mm. The diameter is transcribed from a fetched wire data sheet, cited.
 6. **CR-BENCH-PIN-NAMES** (Task 3). The pin names, in pad order:
 
@@ -73,7 +83,7 @@ Each is recorded in `docs/h7-seed-bench/decisions.md` by the task that implement
 7. **CR-BENCH-NOT-CARRIED** (Task 3). `panel_j_fsw<f>` and `panel_j_fsw<f>_hung` (panel.ts:137, :143) are not carried. They are connectors whose every net another carried part also holds, so leaving them off changes no connectivity, and a check asserts that. The footswitch is wired straight to its junction.
 8. **CR-BENCH-OFF-BOARD-PARTS** (Task 3). An off-board item keeps its fork id, kind, value, MPN and symbol, with no footprint. It is in the rig, not in the board's network.
 9. **CR-BENCH-TEST-POINTS** (Task 4).
-   - **Rails:** a `TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm` pad on each rail: VIN_9V, VIN_MOD, 3V3_PROTO, V_COIL, V_LED, V_MIDI, 3V3_PU, VA_PROTO, VMID_PROTO, VREF_A, 3V3_D, 5V_A, 5V_A_CODEC.
+   - **Rails:** a `TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm` pad on every supply net the model has. The list is derived from the model, not typed (Task 4's `supplyNets`). The fourteen expected: VIN_9V, VIN_MOD, 3V3_PROTO, V_COIL, V_LED, V_MIDI, 3V3_PU, VA_PROTO, VMID_PROTO, VREF_A, 3V3_D, 5V_A, 5V_A_CODEC, and 3V3_CODEC (the codec regulator's output, `circuits/h7-platform/pedal/codec-sup.ts:34`). A derived net outside these, or one of these missing, is reported to the controller, not absorbed by changing the rule.
    - **Stage outputs:** a pad on each audio stage's output, twelve op-amp unit outputs:
      - `audio_in` u_in and u_lvl;
      - `audio_out` u_olvl and u_ocom;
@@ -98,7 +108,9 @@ Each is recorded in `docs/h7-seed-bench/decisions.md` by the task that implement
 ### Task 1: Fork the model at 62f46517
 
 **Files:**
-- Create: `circuits/h7-seed-bench/`, a copy at the fork point of every `.ts` under `circuits/h7-seed-prototype/` and `blocks/`, except `layout/` and `footprint-library.ts`. A copied file that imports `layout/` is listed in FORK.md, and either loses that import or is not copied. Then rename: `h7SeedPrototype` to `h7SeedBench`, module comments to "h7 Seed bench board", and the library nickname references.
+- Create: `circuits/h7-seed-bench/`, a copy at the fork point of every `.ts` under `circuits/h7-seed-prototype/` and `blocks/`, except `layout/`. A copied file that imports `layout/` is listed in FORK.md, and either loses that import or is not copied. Then rename: `h7SeedPrototype` to `h7SeedBench`, and module comments to "h7 Seed bench board".
+- Create: `circuits/h7-seed-bench/footprints.pretty/` with `Potentiometer_Bourns_PTV09A-6_Single_Vertical.kicad_mod` and `BarrelJack_CUI_PJ-057AH_Horizontal.kicad_mod`, copied, and `footprint-library.ts` with the nickname `h7_seed_bench`. Then rename the nickname in `parts.ts`'s fpids (CR-BENCH-FORK).
+- Modify: `tests/kicad/footprint-library.ts:28`, adding the bench's library as its own entry.
 - Create: `tests/fixtures/h7-seed-bench/fork-point/designators.json`, the fork's `DESIGNATORS`, written by the snapshot script.
 - Create: `circuits/h7-seed-bench/FORK.md`: the fork sha, every file copied or not copied with its reason, the snapshot command, and how a later carry-across to the SMD version is made (a diff against `62f46517`).
 - Create: `circuits/h7-seed-bench/equivalence.ts`, `circuits/h7-seed-bench/fork/snapshot.ts`.
@@ -110,7 +122,7 @@ Each is recorded in `docs/h7-seed-bench/decisions.md` by the task that implement
 **Interfaces:**
 - Produces:
   - `h7SeedBench(): Network`, `DESIGNATORS`, `PIN_NUMBERS`, `PAGE_GROUPS` and `drawingPages()` in `circuits/h7-seed-bench/board.ts`, unchanged in behaviour from the fork;
-  - `interface CanonicalComponent { id: string; kind: string; value: string | null; pins: Readonly<Record<string, string>>; units: Readonly<Record<string, Readonly<Record<string, string>>>> }`, where a pin's value is its net or `"NC"`;
+  - `interface CanonicalComponent { id: string; kind: string; value: string | null; pins: Readonly<Record<string, string>>; units: Readonly<Record<string, Readonly<Record<string, string>>>>; switching: Readonly<Record<string, readonly (readonly [string, string])[]>> | null; pot: { taper: string; ohms: number } | null }`. A pin's value is its net or `"NC"`; `switching` is position to contact pairs, normalised (CR-BENCH-FORK-SNAPSHOT);
   - `canonicalNetwork(n: Network): readonly CanonicalComponent[]`, sorted by id, in `equivalence.ts`;
   - `bun circuits/h7-seed-bench/fork/snapshot.ts <circuit-dir> <out-dir>`, which dynamically imports `<circuit-dir>/board.ts`, `manifest.ts` and `population.ts` by the path given (no static import) and writes the four fitted networks through `canonicalNetwork`.
 
@@ -119,20 +131,18 @@ Each is recorded in `docs/h7-seed-bench/decisions.md` by the task that implement
   - `h7-seed-bench-isolation.test.ts`:
     - `no bench source or test imports or reads a prototype path`: scans `circuits/h7-seed-bench/**` and `tests/circuits/h7-seed-bench*` for the three prototype path prefixes in import specifiers and in string literals passed to fs reads;
     - negative control: a fixture string with such an import is caught;
-  - `canonicalNetwork is order-independent and drops footprint and mpn`;
+  - `canonicalNetwork is order-independent, drops footprint and mpn, and keeps switch contacts and pot taper`. Contact pairs given in either order and positions in either order canonicalise alike;
   - `the fork-point snapshots equal canonicalNetwork of the bench's own fitted networks`, for all four, while the bench is still an unmodified copy. This is the proof that the copy is faithful.
 
   Run them and expect FAIL.
-- [ ] **Step 3:** Copy, rename, write `canonicalNetwork` and the snapshot script. Run `bun circuits/h7-seed-bench/fork/snapshot.ts circuits/h7-seed-prototype tests/fixtures/h7-seed-bench/fork-point` and record the command in FORK.md. Run the tests and expect PASS, and the copied circuit tests PASS with the same counts as their originals.
+- [ ] **Step 3:** Copy, rename, write `canonicalNetwork` and the snapshot script. Run `bun circuits/h7-seed-bench/fork/snapshot.ts circuits/h7-seed-prototype tests/fixtures/h7-seed-bench/fork-point` and record the command in FORK.md. Run the tests and expect PASS. The copied circuit tests, the population and footprint tests among them, must PASS against the bench's own library with the same counts as their originals. None is suppressed to meet the task boundary.
 - [ ] **Step 4:** Full checks. Commit "h7 Seed bench board: model forked from the prototype at 62f46517" and push.
 
 ### Task 2: Junction footprints in the bench's own library
 
 **Files:**
 - Create: `circuits/h7-seed-bench/junction-footprints.ts`, the generator.
-- Create: `circuits/h7-seed-bench/footprints.pretty/Junction_*.kicad_mod`, generated and committed.
-- Create: `circuits/h7-seed-bench/footprint-library.ts` (`PROJECT_FOOTPRINT_LIBRARIES = { h7_seed_bench: ... }`).
-- Modify: `tests/kicad/footprint-library.ts:28`, adding the bench's library as its own entry.
+- Create: `circuits/h7-seed-bench/footprints.pretty/Junction_*.kicad_mod`, generated and committed into the library Task 1 forked.
 - Test: `tests/circuits/h7-seed-bench-junction-footprints.test.ts`.
 
 **Interfaces:**
@@ -169,7 +179,8 @@ What this replaces, from the code (in the bench's copies; line numbers are the f
 
 **Files:**
 - Create: `circuits/h7-seed-bench/junctions.ts`, `off-board.ts`, `rig.ts`.
-- Modify: `circuits/h7-seed-bench/blocks/{panel,bypass,io,power}.ts`, `designators.ts`, `manifest.ts`, `parts.ts` (off-board specs; delete CONTROL_POT's and DC_JACK's footprints), `board.ts` (`PIN_NUMBERS.connector` gains each junction pin name as itself).
+- Modify: `circuits/h7-seed-bench/blocks/{panel,bypass,io,power}.ts`, `designators.ts`, `manifest.ts`, `parts.ts` (off-board specs; CONTROL_POT and DC_JACK lose their footprints), `board.ts` (`PIN_NUMBERS.connector` gains each junction pin name as itself).
+- Delete: `circuits/h7-seed-bench/footprints.pretty/Potentiometer_Bourns_PTV09A-6_Single_Vertical.kicad_mod` and `BarrelJack_CUI_PJ-057AH_Horizontal.kicad_mod`, with any resolver or sweep entry naming them, in this same change (CR-BENCH-FORK).
 - Extend: `equivalence.ts` with `benchDifferences`, `NOT_CARRIED` and `NAMED_DIFFERENCES`.
 - Test: `tests/circuits/h7-seed-bench-junctions.test.ts`, `tests/circuits/h7-seed-bench-equivalence.test.ts`. Update the copied population and board tests for the new ids.
 
@@ -193,6 +204,7 @@ What this replaces, from the code (in the bench's copies; line numbers are the f
       - `a button returned to the GND pad is reported` (Review Focus 1);
       - `pot ccw and cw swapped is reported`;
       - `the right input without its TN pad, and the expression jack without RN, are each reported` (Review Focus 2);
+      - three controls that keep every pin and net but change behaviour, each producing a finding: `the right input's T-TN contact removed`, `the expression jack's R-RN contact moved to the plug-in position`, `a pot's taper changed`;
       - `R_PU fitted beside a pot is reported`;
       - `an IN L junction pin on IN_TIP_R is reported`;
       - `a resistor listed as bench-only is refused`;
@@ -203,6 +215,7 @@ What this replaces, from the code (in the bench's copies; line numbers are the f
     - `every jack contact the fork puts on a net has a junction pin, and none it leaves NC does`, derived from the fork-point fixture, not typed;
     - `junction designators are J22-J37 in page order; no retired designator is reused; every kept part keeps its fork designator`, against the fork's `DESIGNATORS` copied as a fixture in Task 1;
     - `no rv_pos, sw_btn, sw_fsw or jack part is on the board`;
+    - `the bench library holds no PTV09A-6 or PJ-057AH footprint, and no model part names one`;
     - the copied population sweep: `all 64 fit combinations in both configurations pass populationFindings`.
 
   Run them and expect FAIL.
@@ -219,13 +232,20 @@ What this replaces, from the code (in the bench's copies; line numbers are the f
 
 **Interfaces:**
 - Produces:
-  - `TEST_POINT_RAILS: readonly string[]`, the thirteen nets of CR-BENCH-TEST-POINTS;
+  - `supplyNets(network: Network): ReadonlySet<string>`, derived from the model, never typed. A supply net is a non-GND net on any of:
+    - an op-amp package's `v+` or `v-`;
+    - a regulator's input or output pin, from `REGULATOR_PINS`, a table keyed by MPN with each pin read from its data sheet and cited;
+    - a Seed socket pad the contract marks as power;
+    - either end of a 0 Ω rail link.
+  - `TEST_POINT_RAILS = supplyNets(benchRig(...))`; CR-BENCH-TEST-POINTS names the fourteen expected;
   - `TEST_POINT_STAGES: readonly { component: string; unit: "A" | "B" }[]`, twelve entries;
   - `GROUND_LOOPS = 4`;
   - the test pad ids `tp_<net lowercased>` and `tp_gnd1`..`tp_gnd4`, added to `benchOnly` in Task 3's exemptions.
 
 - [ ] **Step 1:** Write the failing tests:
-  - `every rail and every stage output carries exactly one test pad` (the stage pads on the op-amp unit's `out` net in the fitted rig);
+  - `every supply net the model has carries exactly one test pad`, over `supplyNets` of the rig in both configurations;
+  - `supplyNets finds the fourteen rails CR-BENCH-TEST-POINTS expects, 3V3_CODEC among them`;
+  - `every stage output carries exactly one test pad` (on the op-amp unit's `out` net in the fitted rig);
   - `four ground loops on GND`;
   - `every test pad is a one-pin connector, through-hole`;
   - `the rig still equals the fork point`, with the pads bench-only;
@@ -330,7 +350,7 @@ The checks assume a box today:
     - the Seed's body and its bottom-side parts;
     - the straight USB Type-C plug in front of the Seed's receptacle (the largest body per the USB Type-C specification, as the prototype's `straightUsbPlugVolume` cites);
     - the 2 × 5 1.27 mm cable connector over the debug header, to the cited body height.
-  - `LAYOUT_DATA_SOURCE: { bench: BenchLayoutData }` with `bench: { thickness: 1.6, tolerance: 1.0, fittedFace: "top", source }`.
+  - `benchLayoutData(j1: SocketPose): BenchLayoutData`, with `bench: { thickness: 1.6, tolerance: 1.0, fittedFace: "top", source }` and the volumes from `benchSeedVolumes(j1)`. It is a function of the pose, so every size-dependent input comes from one place (Task 8 assembles `LAYOUT_DATA_SOURCE` from it).
 
 - [ ] **Step 1:** Write the failing tests:
   - `h7-seed-bench-seed.test.ts`:
@@ -364,11 +384,13 @@ The checks assume a box today:
     - MH1-MH4 per CR-BENCH-MOUNTING, as `boardOnlyFootprints`;
     - anchors J1 and J2 at `seedPose(width, height)` (CR-BENCH-SEED-POSE), checked by `checkBenchSocketPair` before return;
     - no keep-outs other than the holes'; no cut-outs.
-  - `BOARD_GEOMETRY_SOURCE = { bench: benchGeometry(OUTLINE_SIZE.width, OUTLINE_SIZE.height) }`.
-  - `BOARD_GEOMETRY_FOR_SIZE = { bench: benchGeometry }`, which Task 10's search reads.
+  - `candidateInputs(width: number, height: number): { geometry: BoardGeometry; layoutData: BenchLayoutData }`, the one source of every size-dependent input: `benchGeometry(width, height)` and `benchLayoutData(seedPose(width, height))`.
+  - `BOARD_GEOMETRY_SOURCE` and `LAYOUT_DATA_SOURCE`, each `{ bench: ... }` of `candidateInputs(OUTLINE_SIZE.width, OUTLINE_SIZE.height)`.
+  - `CANDIDATE_INPUTS_FOR_SIZE = { bench: candidateInputs }`, which Task 10's search reads.
 
 - [ ] **Step 1:** Write the failing tests:
   - `the Seed's board end is flush with the right edge and its USB end faces it, at three sizes`;
+  - `at each size, the Seed volumes' plan is the Seed at that size's pose`;
   - `the pair passes checkBenchSocketPair at every size`;
   - `the holes sit 5.0 from each edge`;
   - `the outline is a closed rectangle of OUTLINE_SIZE`.
@@ -403,37 +425,66 @@ The checks assume a box today:
 ### Task 10: Size search, place and route, and the owner's verdict
 
 **Files:**
-- Create: `tools/pcb/size-search.ts`, `tools/pcb/size-search-cli.ts` (`<board-dir> --seeds 1,2,3,4`; writes `<board-dir>/size-search.json`).
+- Create: `tools/pcb/candidate.ts`, `tools/pcb/size-search.ts`, `tools/pcb/size-search-cli.ts` (`<board-dir> --seeds 1,2,3,4`; writes `<board-dir>/size-search.json`).
 - Create: `tools/pcb/layout-approval.ts`.
+- Modify: `tools/pcb/run-layout.ts`. Its pre-engine half becomes `preflightLayout`, which `runLayout` calls first, so the test below runs the runner's own code and no copy of it.
 - Modify: `.gitignore` (`size-search/` under a board directory).
 - Modify: `circuits/h7-seed-bench/layout/outline-size.ts` (the found size and its source).
-- Create in `drafted/h7-seed-bench/h7-seed-bench/`: `size-search.json`, `runs/<seed>/` for the shown candidates (renders and `run.json`), `LAYOUT-APPROVAL.md`.
-- Test: `tests/pcb/size-search.test.ts`, `tests/pcb/layout-approval.test.ts`.
+- Create in `drafted/h7-seed-bench/h7-seed-bench/`:
+  - `size-search.json`;
+  - `size-search-records/<W>x<H>/<seed>/run.json`;
+  - `runs/<seed>/` for the shown candidates (renders and `run.json`);
+  - `LAYOUT-APPROVAL.md`.
+- Test: `tests/pcb/size-search.test.ts`, `tests/pcb/size-search-integration.test.ts`, `tests/pcb/layout-approval.test.ts`.
+
+**A candidate is one coherent input bundle.** The committed runner does not apply a board's geometry. Its consumers otherwise resolve the board's own configuration:
+- `verifyApproval` looks rows up by `path.relative(config.dir, file)` (`approval-record.ts:61`);
+- `loadBoardGeometry` reads `BOARD_GEOMETRY_SOURCE` (`geometry-source.ts`);
+- `prepareSeedInput` stages the existing board and checks its locks (`run-stage.ts`).
+
+So every size-dependent input of a candidate comes from one (W, H) through `CANDIDATE_INPUTS_FOR_SIZE` (Task 8):
+- the geometry actually written to the staged board: Edge.Cuts, the mounting holes, and the socket pair relocated and locked;
+- the Seed body, USB and debug volumes, from that candidate's pose;
+- all of it bound in that run's input set.
+
+The criteria files are copied byte-identical and the approval record unchanged, beside the staged board under the same names, so `verifyApproval` matches each row by its approved name and sha256. The approval record is never edited.
 
 **Interfaces:**
-- Consumes: `runLayout(config, seeds)` (`tools/pcb/run-layout.ts`); `BOARD_GEOMETRY_FOR_SIZE` (Task 8).
+- Consumes: `runLayout(config, seeds)` (`tools/pcb/run-layout.ts`); `CANDIDATE_INPUTS_FOR_SIZE` (Task 8).
 - Produces:
+  - `stageCandidate(config: PcbBoardConfig, width: number, height: number, dir: string): Promise<PcbBoardConfig>`. It:
+    - copies the project, rules, sheets, library tables, criteria files and `APPROVAL.md` into `dir`, byte-identical;
+    - writes `candidate-inputs.json` and a `candidate-inputs.ts` exporting `BOARD_GEOMETRY_SOURCE` and `LAYOUT_DATA_SOURCE` from it;
+    - writes the staged `pcb-board.json`, its criteria relative to `dir` and its `geometry` and `layoutData` naming `candidate-inputs.ts`;
+    - writes the candidate's geometry onto the staged board with the `pcb-geometry` writer;
+    - refuses by name a geometry module without `CANDIDATE_INPUTS_FOR_SIZE`.
+  - `preflightLayout(config: PcbBoardConfig, seed: number): Promise<LayoutPreflight>`: approval verification, staging, `prepareSeedInput`, the lock check and the input set. It stops before the placement engine's call. `LayoutPreflight` carries the staged seed input path and the `InputSet`.
+  - `candidateIdentity(set: InputSet): string`, the sha256 of the sorted role-to-sha256 map.
   - `outlineCandidates(lowerBound: number, aspect: number, stepMm: number, count: number): readonly { width: number; height: number }[]`. The long side ascends in `stepMm` steps; `lowerBound` is an area in mm².
-  - `searchOutline(config: PcbBoardConfig, candidates, seeds: readonly number[]): Promise<readonly SizeRecord[]>`. It:
-    - stages the board directory per candidate under `<board-dir>/size-search/<W>x<H>/`, with a `pcb-board.json` whose paths are absolute;
-    - writes that candidate's geometry from `BOARD_GEOMETRY_FOR_SIZE` (refused by name when the module exports none);
-    - runs `runLayout`;
-    - stops at the first candidate with a passing run.
-
-    `interface SizeRecord { width; height; seeds: readonly { seed: number; verdict: "pass" | "fail" | "refused"; failing: readonly string[] }[] }`.
+  - `searchOutline(config: PcbBoardConfig, candidates, seeds: readonly number[]): Promise<readonly SizeRecord[]>`. Per candidate it stages under `<board-dir>/size-search/<W>x<H>/` with `stageCandidate`, runs `runLayout`, and stops at the first candidate with a passing run.
+    - It resumes only a record whose `identity` equals the candidate's current `candidateIdentity`. A record that exists but does not match is discarded and the candidate re-run, and that is logged. A directory existing is never enough.
+  - `interface SizeRecord { width; height; identity: string; seeds: readonly { seed: number; verdict: "pass" | "fail" | "refused"; failing: readonly string[] }[] }`.
   - `readLayoutApproval(file: string): LayoutApproval` and `verifyLayoutApproval(config: PcbBoardConfig, approval: LayoutApproval): readonly string[]`. The latter returns each role whose sha256 differs, `kicad-pcb`, `run.json` and the renders included.
 
+**Why the engine is not in `bun test`.** A pinned-engine run on the prototype board ran for more than 80 minutes without finishing. So the integration test runs the real runner through every step up to the engine's own call: configuration, approval verification, staging, outline and anchor writing, locks, volumes, input-set binding and the pre-engine checks. It asserts that all of them describe the same candidate. Running the engine end to end at two sizes is a one-off nohup step (Step 2), with its records committed.
+
 - [ ] **Step 1:** Write the failing tests:
+  - `size-search-integration.test.ts`, on a scratch copy of the bench board directory at two distinct sizes, through `stageCandidate` and `preflightLayout`:
+    - `the staged board's Edge.Cuts, mounting holes and locked J1/J2 are that size's`, the pair passing `checkBenchSocketPair`;
+    - `the input set's anchors, keep-outs, volumes and bench-frame roles hash that size's candidate inputs, and the two sizes' identities differ`;
+    - `verifyApproval passes on the staged configuration with the approval record byte-identical`;
+    - `a staged criterion changed by one byte is refused by verifyApproval, naming its file`;
   - `size-search.test.ts`:
     - `candidates ascend on the long side at the declared aspect`;
-    - `a module without BOARD_GEOMETRY_FOR_SIZE is refused`;
-    - `the search stops at the first passing size and records every failing size's failing checks`, with `runLayout` replaced by a stub taking a size-to-verdict table;
+    - `a geometry module without CANDIDATE_INPUTS_FOR_SIZE is refused`;
+    - `the search stops at the first passing size and records every failing size's failing checks`, with the engine half of `runLayout` replaced by a stub taking a size-to-verdict table;
+    - `a record whose identity does not match is re-run, not resumed`;
   - `layout-approval.test.ts`:
     - `a candidate edited after approval is refused, naming kicad-pcb`;
     - `a policy edit with the board bytes unchanged is refused, naming policy`.
 
-  Run them and expect FAIL. Implement. Expect PASS. Commit "PCB tooling: outline size search and layout approval records" and push.
-- [ ] **Step 2:** Run the search: `nohup bun tools/pcb/size-search-cli.ts drafted/h7-seed-bench/h7-seed-bench --seeds 1,2,3,4 > size-search.log 2>&1 &`. It is resumable: a size whose records exist is skipped. Commit `size-search.json`, set `OUTLINE_SIZE` from it with its source, and record CR-BENCH-OUTLINE-SEARCH with the figures.
+  Run them and expect FAIL. Implement. Expect PASS. Commit "PCB tooling: coherent size-search candidates, layout preflight and layout approval records" and push.
+- [ ] **Step 2:** Run the search: `nohup bun tools/pcb/size-search-cli.ts drafted/h7-seed-bench/h7-seed-bench --seeds 1,2,3,4 > size-search.log 2>&1 &`. It is resumable by identity. The engine must run end to end at at least two distinct sizes: if the first candidate passes, the next larger is run as well. Commit `size-search.json` and each size's `run.json` under `size-search-records/`. Set `OUTLINE_SIZE` from it with its source, and record CR-BENCH-OUTLINE-SEARCH with the figures.
 - [ ] **Step 3:** At that size: `make -C drafted/h7-seed-bench/h7-seed-bench pcb-geometry`, then `pcb-run SEEDS="1 2 3 4 5 6 7 8"` (nohup). A candidate is shown only when every check passes:
   - DRC errors 0;
   - unconnected 0;
