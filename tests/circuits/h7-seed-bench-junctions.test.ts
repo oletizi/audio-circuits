@@ -9,8 +9,11 @@
  * The 64-combination population sweep is the board test's (tests/circuits/h7-seed-bench.test.ts), run on the new ids.
  */
 import { describe, expect, test } from "bun:test"
+import { spawnSync } from "node:child_process"
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
+import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import { DESIGNATORS, h7SeedBench } from "../../circuits/h7-seed-bench/board.ts"
 import { parseCanonical } from "../../circuits/h7-seed-bench/equivalence.ts"
 import { H7_SEED_BENCH_LIBRARY } from "../../circuits/h7-seed-bench/footprint-library.ts"
@@ -153,6 +156,26 @@ describe("junction symbols (CR-BENCH-JUNCTION-SYMBOLS)", () => {
   test("the committed library is what the generator writes, byte for byte", () => {
     expect(fs.readFileSync(H7_SEED_BENCH_SYMBOL_LIBRARY, "utf8")).toBe(junctionSymbolLibrary())
   })
+
+  test("kicad-cli loads the library and exports each of the eight junction symbols, with no error", () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), "h7-seed-bench-junction-symbols-"))
+    try {
+      const run = spawnSync(KICAD_CLI, ["sym", "export", "svg", "-o", out, H7_SEED_BENCH_SYMBOL_LIBRARY], { encoding: "utf8" })
+      if (run.error !== undefined) throw new Error(`kicad-cli (${KICAD_CLI}) did not run: ${run.error.message}. KiCad is required here, not skipped`)
+      expect(`${run.status} ${run.stderr}`.trim()).toBe("0")
+      const names = Object.values(JUNCTION_SYMBOLS).map((libId) => libId.slice(libId.indexOf(":") + 1))
+      expect(names.length).toBe(8)
+      const svgs = fs.readdirSync(out)
+      for (const name of names) {
+        const file = `${name}_unit1.svg`
+        expect(svgs).toContain(file)
+        expect(fs.statSync(path.join(out, file)).size).toBeGreaterThan(0)
+      }
+      expect(svgs.length).toBe(8)
+    } finally {
+      fs.rmSync(out, { recursive: true, force: true })
+    }
+  }, 60_000)
 
   test("each symbol's pin numbers and names are its pin names, in pad order, so they match the footprint's pads", () => {
     const library = librarySymbols(fs.readFileSync(H7_SEED_BENCH_SYMBOL_LIBRARY, "utf8"))
