@@ -13,6 +13,7 @@ import path from "node:path"
 import { h7SeedBench } from "../../circuits/h7-seed-bench/board.ts"
 import { NOT_CARRIED, benchDifferences, parseCanonical } from "../../circuits/h7-seed-bench/equivalence.ts"
 import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
+import { testPointIds } from "../../circuits/h7-seed-bench/test-points.ts"
 import { MANIFEST, withControlFits, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
 import { OFF_BOARD, type OffBoardItem } from "../../circuits/h7-seed-bench/off-board.ts"
 import { fittedNetwork } from "../../circuits/h7-seed-bench/population.ts"
@@ -135,7 +136,7 @@ describe("junction pad nets and off-board wiring against written-out tables (spe
     // ...and the equivalence check alone passes it, which is the gap this file closes.
     const fork = parseCanonical(fs.readFileSync(path.resolve(import.meta.dir, "../fixtures/h7-seed-bench/fork-point/seed-default-pot.json"), "utf8"))
     const fitted = fittedNetwork(assembleRig(swappedBoard, swappedItems, POTS), withControlFits(MANIFEST, POTS), "seed-default")
-    expect(benchDifferences(fitted, fork, { benchOnly: JUNCTIONS.map(junctionBoardId), notCarried: NOT_CARRIED.map((n) => n.id) })).toEqual([])
+    expect(benchDifferences(fitted, fork, { benchOnly: [...JUNCTIONS.map(junctionBoardId), ...testPointIds(h7SeedBench())].filter((id) => fitted.components.some((c) => c.id === id)), notCarried: NOT_CARRIED.map((n) => n.id) })).toEqual([])
   })
 
   test("negative control: POS1's GND and VREF pads swapped with the pot wired ccw to VREF and cw to GND is caught", () => {

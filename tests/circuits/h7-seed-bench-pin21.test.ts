@@ -27,12 +27,12 @@ describe("the load on Seed pin 21", () => {
     expect(PIN21_NET).toBe("VREF_A")
   })
 
-  test("every load is counted: six pot tops, the ring reference, U_EXP, C_EXP and the HW_REV divider; the six junction pads draw nothing of their own", () => {
+  test("every load is counted: six pot tops, the ring reference, U_EXP, C_EXP and the HW_REV divider; the six junction pads and the VREF_A test pad draw nothing of their own", () => {
     const roles = b.rows.map((r) => r.role).sort()
     expect(roles).toEqual([
       "decoupling", "divider to HW_REV", "expression follower supply", "expression ring reference",
       ...Array<string>(6).fill("junction pad"),
-      "pot top", "pot top", "pot top", "pot top", "pot top", "pot top",
+      "pot top", "pot top", "pot top", "pot top", "pot top", "pot top", "test pad",
     ])
   })
 

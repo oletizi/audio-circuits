@@ -22,6 +22,7 @@ import {
   H7_SEED_BENCH_SYMBOL_LIBRARY, JUNCTION_SYMBOLS, junctionSymbolLibrary,
 } from "../../circuits/h7-seed-bench/junction-symbols.ts"
 import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
+import { testPointIds } from "../../circuits/h7-seed-bench/test-points.ts"
 import { OFF_BOARD } from "../../circuits/h7-seed-bench/off-board.ts"
 import { OFF_BOARD_PARTS, THT_PARTS } from "../../circuits/h7-seed-bench/parts.ts"
 import { flattenedSymbol, librarySymbols, symbolPins } from "../../lib/kicad/symbol-library.ts"
@@ -116,7 +117,7 @@ describe("designators (CR-BENCH-JUNCTION-IDS)", () => {
     const used = new Set(Object.values(DESIGNATORS))
     for (const ref of retired) expect(used.has(ref)).toBe(false)
     for (const [id, ref] of Object.entries(DESIGNATORS)) if (fork[id] !== undefined) expect(`${id} ${ref}`).toBe(`${id} ${fork[id]}`)
-    expect(Object.keys(DESIGNATORS).filter((id) => fork[id] === undefined).sort()).toEqual([...junctionIds].sort())
+    expect(Object.keys(DESIGNATORS).filter((id) => fork[id] === undefined).sort()).toEqual([...junctionIds, ...testPointIds(BOARD)].sort())
   })
 })
 

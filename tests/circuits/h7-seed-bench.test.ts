@@ -108,7 +108,7 @@ describe("the board", () => {
       const ref = DESIGNATORS[c.id] ?? ""
       const prefix = ref.replace(/[0-9]+$/, "")
       const local = c.id.replace(/^(audio_in|audio_out|codec_sup|sai_iso|adc_drv|[a-z]+)_/, "")
-      const want = letter[c.kind] ?? (local.startsWith("k_") ? "K" : local.startsWith("q_") ? "Q" : local.startsWith("u_") ? "U" : local.startsWith("sw_") ? "SW" : "J")
+      const want = local.startsWith("tp_") ? "TP" : letter[c.kind] ?? (local.startsWith("k_") ? "K" : local.startsWith("q_") ? "Q" : local.startsWith("u_") ? "U" : local.startsWith("sw_") ? "SW" : "J")
       expect(`${c.id} ${prefix}`).toBe(`${c.id} ${want}`)
     }
   })

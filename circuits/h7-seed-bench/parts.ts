@@ -225,6 +225,13 @@ export const RESISTOR_10M: PartSpec = { mpn: "VR25000001005JA100", footprint: "R
  */
 export const SHIELD_CAP_2KV: PartSpec = { mpn: "S472M47Z5UP63K7R", footprint: "Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm", symbol: "Device:C" }
 
+// ---- test points (CR-BENCH-TEST-POINTS): bare pads, no MPN ----------------------------------------------------------
+
+/** A rail or stage-output test pad: a bare 2.0 mm through-hole pad with a 1.0 mm drill. Footprint checked on disk. */
+export const TEST_PAD: PartSpec = { footprint: "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm", symbol: "Connector:TestPoint" }
+/** A ground loop for a scope probe's clip: a 2.5 mm wire loop, 1.0 mm drill. Footprint checked on disk. */
+export const GROUND_LOOP: PartSpec = { footprint: "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm", symbol: "Connector:TestPoint" }
+
 /** Footprints for passive families whose part number follows the value, chosen by the block that sets it. */
 export const THT_PASSIVE_FOOTPRINTS = {
   /** Yageo MFR-25FBF52-<value>, 1/4 W 1 % 0207 (docs/parts/sourcing-notes.md, Lessons 2026-09-30). */

@@ -96,4 +96,15 @@ export const DESIGNATORS: Readonly<Record<string, string>> = {
   io_r_rd: "R129", io_c_midiin: "C86", io_j_usb: "J19", io_r_cc1: "R130", io_r_cc2: "R131", io_r_shld: "R132",
   io_c_shld: "C87", io_usb_links: "J20", io_r_vbus_top: "R133", io_r_vbus_bot: "R134", io_c_vbus_sense: "C88",
   io_j_spare: "J21",
+  // test pads (bench plan Task 4, CR-BENCH-TEST-POINTS): TP1 upward in page order, per block the rails, the stage outputs, then the ground loops
+  power_tp_3v3_pu: "TP1", power_tp_va_proto: "TP2", power_tp_vin_9v: "TP3",
+  power_tp_vin_mod: "TP4", power_tp_v_coil: "TP5", power_tp_v_led: "TP6",
+  power_tp_v_midi: "TP7", power_tp_3v3_proto: "TP8", power_tp_gnd1: "TP9",
+  power_tp_gnd2: "TP10", power_tp_gnd3: "TP11", power_tp_gnd4: "TP12",
+  seed_tp_3v3_d: "TP13", seed_tp_vref_a: "TP14", audio_in_tp_u_in_a: "TP15",
+  audio_in_tp_u_in_b: "TP16", audio_in_tp_u_lvl_a: "TP17", audio_in_tp_u_lvl_b: "TP18",
+  audio_out_tp_u_olvl_a: "TP19", audio_out_tp_u_olvl_b: "TP20", audio_out_tp_u_ocom_a: "TP21",
+  audio_out_tp_u_ocom_b: "TP22", codec_sup_tp_3v3_codec: "TP23", adc_drv_tp_u_adc_a: "TP24",
+  adc_drv_tp_u_adc_b: "TP25", supply_tp_5v_a: "TP26", supply_tp_5v_a_codec: "TP27",
+  diff_tp_u_out_a: "TP28", diff_tp_u_out_b: "TP29",
 }

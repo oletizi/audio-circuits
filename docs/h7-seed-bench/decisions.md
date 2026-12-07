@@ -151,3 +151,41 @@ junctions exempt as bench-only and the four lead connectors as not carried; `NAM
 
 Cost if wrong: an off-board part's footprint, if the owner wants one recorded for the wiring notes, is one field per spec; nothing
 on the board changes.
+
+CR-BENCH-TEST-POINTS
+
+Controller ruling (the owner may override). A bare test pad on every supply net the model has, one on each of twelve audio stage
+outputs, and four ground loops. Parts: `TEST_PAD` (`TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm`) and `GROUND_LOOP`
+(`TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm`), both checked on disk, both through-hole, no MPN. Each pad is a one-pin `connector`
+with its net as the Value; designators TP1 upward in page order (`designators.ts`).
+
+How the rails are found (`supplyNets`, `circuits/h7-seed-bench/test-points.ts`), from the model and never typed: a non-GND net on an
+op-amp package's `v+` or `v-`; a regulator's input or output pin, from `REGULATOR_PINS` (`regulator-pins.ts`); a Seed socket pad the
+contract marks `power`; either end of a 0 ohm link. `REGULATOR_PINS` is keyed by MPN and each pin was read from a data sheet fetched
+on 2026-12-07 and cited in the entry with document, revision, page and URL: RECOM R-78E-0.5 REV. 9/2025 p. I-3; TI SNVS769J p. 3
+(LM2940, NDE column); TI SBVS121E p. 4 (TPS7A49, HVSSOP-8: IN 8, OUT 1; the model's pin 5, EN, is tied to IN and is not a supply pin);
+TI SBVS386E p. 3 (TPS7A24, DBV fixed: IN 1, OUT 5). A regulator whose MPN is not in the table is not found, so the test holds that
+the board's four regulators are all in it, and that dropping the codec regulator's entry loses 3V3_CODEC.
+
+Each pad sits in the block that owns its net, and its component id is that block's prefix, then `tp_`. The owner of a net is the block it
+is private to; else the block of the regulator that drives it; else of the 0 ohm link it ends; else the first block in page order that
+touches it. The pads are added to the composed board (`withTestPoints`, called by `h7SeedBench`), as members of that block. They
+are in `testPointIds` for the equivalence check's `benchOnly`.
+
+REPORTED, NOT ABSORBED: the rule derives thirteen rails, not the fourteen CR-BENCH-TEST-POINTS names. VMID_PROTO is missing. It is the
+output of a TLC2272 unit (`power_u_vmid`), a bias reference rather than a supply: no op-amp's `v+` or `v-`, no regulator pin, no contract
+power pad and no 0 ohm link is on it. The rule was not widened to take it, as the ruling requires. The test says so
+(`supplyNets finds thirteen of the fourteen ...`) and asserts that VMID_PROTO is the single expected rail not derived and that no derived
+rail is outside the fourteen. VMID_PROTO therefore has no pad. If the owner wants one, the controller chooses the rule (for instance
+"the output of a unit whose `in+` is held at a divider" or "any net a unit's `out` shares with its own `in-` at a rail's midpoint") or
+adds a stage entry for `power_u_vmid` A, and the board gains one pad.
+
+Three knock-on rulings, each so a pad on a net does not change what a check means:
+- Seed pin 21 (VREF_A) and pin 38 (3V3_D) are probed by a pad each. `pin21Budget` counts a test pad as a zero-current load with role
+  "test pad"; `pin38Findings`' sweep skips a test pad. A bare pad draws no current; the probe's own load is the probe's.
+- A pad in a codec-path block is not fitted in the Seed default (`CODEC_PATH_IDS` includes them), since the parts whose rail or output it
+  probes are not fitted there. So `supplyNets` of the Seed default has fewer rails than the board codec's, and each has exactly one pad.
+- The ground loops sit in the power block, nearest the supply entry; all four are on GND.
+
+Cost if wrong: a rail or stage the owner wants probed, or not, is one added or removed pad; the two knock-on exemptions are one line each
+(`isTestPad`) and a pad on a net nothing else holds in the Seed default would be a clutter, not a fault.

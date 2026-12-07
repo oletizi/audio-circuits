@@ -21,6 +21,7 @@ import type { Component, Network } from "../../lib/model/index.ts"
 import { loadContract } from "../h7-platform/contract.ts"
 import { OFF_BOARD, requireWiredPart } from "./off-board.ts"
 import { LED_KEPT, MIDI_IN_OPTO, MIDI_OUT_BUFFER, PFET_LOGIC, RELAY_DPDT, SEED_SOCKET } from "./parts.ts"
+import { isTestPad } from "./test-points.ts"
 
 function pin38(): string {
   const p = loadContract().pins.find((x) => x.pin === 38)
@@ -107,6 +108,8 @@ export function pin38Findings(network: Network): Pin38Report {
   const findings: string[] = []
   for (const c of network.components) {
     if (isSocket(c)) continue
+    // A test pad (CR-BENCH-TEST-POINTS) is a bare pad that draws no current: pin 38 is probed, not loaded.
+    if (isTestPad(c)) continue
     for (const [pin, net] of pinsOf(c)) if (net === PIN38_NET) findings.push(`${c.id}.${pin} is on ${PIN38_NET}, Seed pin 38 (contract S-2)`)
   }
 

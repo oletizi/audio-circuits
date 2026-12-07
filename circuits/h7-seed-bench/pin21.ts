@@ -30,6 +30,7 @@ import { loadContract } from "../h7-platform/contract.ts"
 import { RAIL_MAX_V } from "../h7-platform/rail-budget.ts"
 import { offBoardItem, requireWiredPart } from "./off-board.ts"
 import { OPAMP_EXPRESSION, SCHOTTKY_SIGNAL, SEED_SOCKET } from "./parts.ts"
+import { isTestPad } from "./test-points.ts"
 
 function pin21(): string {
   const p = loadContract().pins.find((x) => x.pin === 21)
@@ -161,6 +162,8 @@ function opampSupply(network: Network, c: Component, v: number): Pin21Row {
 }
 
 function row(network: Network, c: Component, v: number): Pin21Row {
+  // A test pad (CR-BENCH-TEST-POINTS) is a bare pad: a probe's load is the probe's, not the board's.
+  if (isTestPad(c)) return { component: c.id, role: "test pad", amps: 0, peakExtraA: 0, farads: 0 }
   if (c.kind === "connector" && offBoardItem(c.id) !== undefined) {
     requireWiredPart(network, c.id, "pin21Budget")
     return { component: c.id, role: "junction pad", amps: 0, peakExtraA: 0, farads: 0 }

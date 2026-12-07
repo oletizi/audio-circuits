@@ -17,6 +17,7 @@ import {
   NAMED_DIFFERENCES, NOT_CARRIED, benchDifferences, canonicalNetwork, differenceLine, parseCanonical, type CanonicalComponent,
 } from "../../circuits/h7-seed-bench/equivalence.ts"
 import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
+import { testPointIds } from "../../circuits/h7-seed-bench/test-points.ts"
 import { MANIFEST, withControlFits, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
 import { OFF_BOARD, type OffBoardItem } from "../../circuits/h7-seed-bench/off-board.ts"
 import { fittedNetwork, type Configuration, type PopulationManifest } from "../../circuits/h7-seed-bench/population.ts"
@@ -37,11 +38,16 @@ const POT: ControlFits = ["pot", "pot", "pot", "pot", "pot", "pot"]
 const BUTTON: ControlFits = ["button", "button", "button", "button", "button", "button"]
 const FITS: Readonly<Record<"pot" | "button", ControlFits>> = { pot: POT, button: BUTTON }
 
-const EXEMPT = { benchOnly: JUNCTIONS.map(junctionBoardId), notCarried: NOT_CARRIED.map((n) => n.id) }
+/** The bench-only parts present in `fitted`: a test pad in an unfitted codec block is not in the seed-default rig, and a bench-only id absent from the rig is refused. */
+function exemptIn(fitted: Network) {
+  const present = new Set(fitted.components.map((c) => c.id))
+  return { benchOnly: [...JUNCTIONS.map(junctionBoardId), ...testPointIds(h7SeedBench())].filter((id) => present.has(id)), notCarried: NOT_CARRIED.map((n) => n.id) }
+}
 const NAMED = NAMED_DIFFERENCES.map((d) => differenceLine(d.component, `pin ${d.pin}`, d.fork, d.bench))
 
 function differences(rig: Network, config: Configuration, fit: "pot" | "button", manifest: PopulationManifest = withControlFits(MANIFEST, FITS[fit])): readonly string[] {
-  return benchDifferences(fittedNetwork(rig, manifest, config), fixture(config, fit), EXEMPT)
+  const fitted = fittedNetwork(rig, manifest, config)
+  return benchDifferences(fitted, fixture(config, fit), exemptIn(fitted))
 }
 
 /** OFF_BOARD with one item replaced. */
@@ -158,7 +164,7 @@ describe("negative controls: each is reported, naming the part and the pin", () 
 
   test("a resistor listed as bench-only is refused", () => {
     const fitted = fittedNetwork(benchRig(POT), withControlFits(MANIFEST, POT), "seed-default")
-    expect(() => benchDifferences(fitted, fixture("seed-default", "pot"), { ...EXEMPT, benchOnly: [...EXEMPT.benchOnly, "panel_r_btn1"] }))
+    expect(() => benchDifferences(fitted, fixture("seed-default", "pot"), { ...exemptIn(fitted), benchOnly: [...exemptIn(fitted).benchOnly, "panel_r_btn1"] }))
       .toThrow(/panel_r_btn1.*not a connector/)
   })
 
@@ -168,7 +174,7 @@ describe("negative controls: each is reported, naming the part and the pin", () 
       id: "panel_j_lonely", kind: "connector", value: null, pins: {}, units: { MAIN: { "1": "panel_LONELY", "2": "GND" } }, switching: null, pot: null,
     }
     const fork = [...fixture("seed-default", "pot"), lonely]
-    expect(() => benchDifferences(fitted, fork, { ...EXEMPT, notCarried: [...EXEMPT.notCarried, "panel_j_lonely"] }))
+    expect(() => benchDifferences(fitted, fork, { ...exemptIn(fitted), notCarried: [...exemptIn(fitted).notCarried, "panel_j_lonely"] }))
       .toThrow(/panel_j_lonely.*panel_LONELY/)
   })
 })

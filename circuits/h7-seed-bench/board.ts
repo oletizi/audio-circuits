@@ -32,6 +32,7 @@ import { powerBlock } from "./blocks/power.ts"
 import { seedBlock, SEED_SOCKETS } from "./blocks/seed.ts"
 import { DESIGNATORS } from "./designators.ts"
 import { JUNCTIONS } from "./junctions.ts"
+import { withTestPoints } from "./test-points.ts"
 import type { PinNumbers } from "../../lib/kicad/from-network.ts"
 
 // The project symbol library the reused pedal blocks' symbols draw from (the PCM3060, the OPA1688, the
@@ -110,7 +111,7 @@ export function h7SeedBench(): Network {
   const builder = circuit()
   for (const [prefix, network, bindings] of blocks()) builder.include(prefix, network, bindings)
   for (const net of SOCKET_ONLY_NETS) builder.port(net, net)
-  return builder.done()
+  return withTestPoints(builder.done())
 }
 
 /** The pin 11 note, for the Seed sockets' page and the USB page. */

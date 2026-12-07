@@ -32,9 +32,11 @@
  * difference amplifier (its pin 3); and the oscillator, the clock net's one driver. The test holds the list complete:
  * every op-amp output on a selector pin's net is in it, and each output selector's pins 1 and 3 each carry one.
  */
+import { h7SeedBench } from "./board.ts"
 import { CONTROL_FITS } from "./blocks/panel.ts"
 import { RELAY_CONTACTS } from "./blocks/bypass.ts"
 import { codecPathParts } from "./blocks/codec-path.ts"
+import { testPads } from "./test-points.ts"
 import type { Alternative, AudioPaths, Configuration, PopulationManifest, SelectorSetting, SignalPath, Waypoint } from "./population.ts"
 
 type Channel = "L" | "R"
@@ -43,7 +45,18 @@ type Fit = "pot" | "button"
 const CHANNELS: readonly Channel[] = ["L", "R"]
 
 /** The board's ids for the codec path: each codec-path block's component ids under its prefix. */
-export const CODEC_PATH_IDS: readonly string[] = codecPathParts().flatMap((p) => p.network.components.map((c) => `${p.prefix}_${c.id}`))
+const CODEC_PATH_PREFIXES: readonly string[] = codecPathParts().map((p) => p.prefix)
+
+/**
+ * The test pads that sit in the codec path's blocks (CR-BENCH-TEST-POINTS) are part of it: a probe on a rail or stage output of
+ * parts that are not fitted would hang on a net with nothing on it, so the pad is not fitted either.
+ */
+const CODEC_PATH_TEST_PADS: readonly string[] = testPads(h7SeedBench()).filter((p) => CODEC_PATH_PREFIXES.includes(p.block)).map((p) => p.id)
+
+export const CODEC_PATH_IDS: readonly string[] = [
+  ...codecPathParts().flatMap((p) => p.network.components.map((c) => `${p.prefix}_${c.id}`)),
+  ...CODEC_PATH_TEST_PADS,
+]
 
 /** The four audio selectors, by board id. */
 export const SELECTORS: readonly string[] = ["audio_in_sel_in_l", "audio_in_sel_in_r", "audio_out_sel_out_l", "audio_out_sel_out_r"]
