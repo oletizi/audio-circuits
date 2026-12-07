@@ -446,7 +446,7 @@ The checks assume a box today:
   - the policy.
 
   A failing candidate is reported with its numbers. Copper is never edited.
-- [ ] **Step 4:** Show the owner each passing candidate, one message each: the bench view first, then the other views, then only *"What is your verdict on this layout of the bench board?"* Every passing candidate is shown; none is ranked. Record the owner's words in `LAYOUT-APPROVAL.md` against the full input set, `run.json` and each render's sha256. Changes asked for go back through Task 9's inputs or a re-run. An owner hand-edit is recorded as his and re-checked; the checks report and do not refuse, and any waived requirement is named.
+- [ ] **Step 4:** Show the owner each passing candidate, one message each: the bench view first, then the other views, then only *"What is your verdict on this layout of the bench board?"* Every passing candidate is shown; none is ranked. Record the owner's words in `LAYOUT-APPROVAL.md` against the full input set, `run.json` and each render's sha256. Changes asked for go back through Task 9's inputs or a re-run. An owner hand-edit is recorded as theirs and re-checked; the checks report and do not refuse, and any waived requirement is named.
 - [ ] **Step 5:** Full checks. Commit "h7 Seed bench board: routed candidates and the owner's verdict" and push.
 
 ### Task 11: Gerbers, gated on the recorded approval
