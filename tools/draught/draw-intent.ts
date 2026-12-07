@@ -100,20 +100,65 @@ export async function resolveDrawIntent(opts: {
  * the circuit, so this file holds no path of its own.
  */
 export async function projectSymbolLibrariesFor(declaration: PerfboardDeclaration): Promise<readonly string[]> {
-  const module = await importCircuitModule(declaration)
-  const exported = module["PROJECT_SYMBOL_LIBRARY"]
-  if (exported === undefined) return []
-  const circuit = declaration.circuitPath
+  return projectSymbolLibrariesOf(await importCircuitModule(declaration), declaration.circuitPath)
+}
+
+/** One exported library path, checked: absolute, a `.kicad_sym`, on disk. */
+function checkedLibrary(exported: unknown, circuit: string, name: string): string {
   if (typeof exported !== "string") {
-    throw new Error(`${circuit} exports PROJECT_SYMBOL_LIBRARY as a ${typeof exported}; it must be the absolute path of a .kicad_sym.`)
+    throw new Error(`${circuit} exports ${name} as a ${typeof exported}; it must be the absolute path of a .kicad_sym.`)
   }
   if (!path.isAbsolute(exported) || !exported.endsWith(".kicad_sym")) {
-    throw new Error(`${circuit} exports PROJECT_SYMBOL_LIBRARY "${exported}", which is not an absolute path to a .kicad_sym.`)
+    throw new Error(`${circuit} exports ${name} "${exported}", which is not an absolute path to a .kicad_sym.`)
   }
   if (!fs.existsSync(exported)) {
-    throw new Error(`${circuit} exports PROJECT_SYMBOL_LIBRARY "${exported}", which does not exist; the drawing names symbols in it.`)
+    throw new Error(`${circuit} exports ${name} "${exported}", which does not exist; the drawing names symbols in it.`)
   }
-  return [exported]
+  return exported
+}
+
+/**
+ * The project symbol libraries a loaded circuit module declares (design change C4): its
+ * `PROJECT_SYMBOL_LIBRARY`, one absolute path, or its `PROJECT_SYMBOL_LIBRARIES`, a non-empty list of
+ * them in the order the draft's `sym-lib-table` names them (a circuit drawing from two libraries, as
+ * the h7 Seed bench's reused pedal parts and its own junctions do; CR-BENCH-JUNCTION-SYMBOLS). Both
+ * exported refuses: two declarations of one fact. Two libraries with one file stem refuse, because the
+ * stem is the nickname a lib id names and one would shadow the other. Neither exported is `[]`.
+ *
+ * Shared by `make draw` (`projectSymbolLibrariesFor`) and the page tools (`draughting/pages/board.ts`),
+ * so the two never read a circuit's libraries differently.
+ */
+export function projectSymbolLibrariesOf(module: Readonly<Record<string, unknown>>, circuit: string): readonly string[] {
+  const one = module["PROJECT_SYMBOL_LIBRARY"]
+  const several = module["PROJECT_SYMBOL_LIBRARIES"]
+  if (one !== undefined && several !== undefined) {
+    throw new Error(
+      `${circuit} exports both PROJECT_SYMBOL_LIBRARY and PROJECT_SYMBOL_LIBRARIES; export one: a single library as the first, ` +
+        "or every library as the second. Not resolved by merging, because two declarations of one circuit's libraries are two places for it to be wrong.",
+    )
+  }
+  if (one !== undefined) return [checkedLibrary(one, circuit, "PROJECT_SYMBOL_LIBRARY")]
+  if (several === undefined) return []
+  if (!Array.isArray(several)) {
+    throw new Error(`${circuit} exports PROJECT_SYMBOL_LIBRARIES as a ${typeof several}, not an array of absolute .kicad_sym paths.`)
+  }
+  if (several.length === 0) {
+    throw new Error(`${circuit} exports PROJECT_SYMBOL_LIBRARIES empty; a circuit with no project library exports neither name.`)
+  }
+  const libraries = several.map((entry: unknown, i) => checkedLibrary(entry, circuit, `PROJECT_SYMBOL_LIBRARIES[${i}]`))
+  const seen = new Map<string, string>()
+  for (const library of libraries) {
+    const nickname = path.basename(library, ".kicad_sym")
+    const earlier = seen.get(nickname)
+    if (earlier !== undefined) {
+      throw new Error(
+        `${circuit} exports PROJECT_SYMBOL_LIBRARIES where ${earlier} and ${library} share the nickname "${nickname}"; ` +
+          "a lib id names its library by that nickname, so one would shadow the other.",
+      )
+    }
+    seen.set(nickname, library)
+  }
+  return libraries
 }
 
 /**

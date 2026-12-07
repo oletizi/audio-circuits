@@ -175,14 +175,14 @@ export function symbolPinConnection(board: PageBoard, component: Component, numb
 
 /**
  * The pin with this number on the symbol as the drawing resolves it, or undefined: a stock symbol from
- * the INSTALLED KiCad library (not a vendored copy), a project symbol (its nickname is the board's
- * `PROJECT_SYMBOL_LIBRARY` file stem, `h7-platform` for the module; design change C4) from that
+ * the INSTALLED KiCad library (not a vendored copy), a project symbol (its nickname is the file stem
+ * of one of the board's project libraries, `h7-platform` for the module; design change C4) from that
  * committed project library.
  */
 export function libraryPin(board: PageBoard, libId: string, number: string): SymbolPin | undefined {
   const { library, name } = splitLibId(libId)
-  const project = board.projectSymbolLibrary
-  const file = library === basename(project, ".kicad_sym") ? project : join(defaultSymbolDir(KICAD_CLI), `${library}.kicad_sym`)
+  const project = board.projectSymbolLibraries.find((file) => basename(file, ".kicad_sym") === library)
+  const file = project ?? join(defaultSymbolDir(KICAD_CLI), `${library}.kicad_sym`)
   const block = flattenedSymbol(librarySymbols(readFileSync(file, "utf8")), name)
   // A multi-unit symbol (a dual op-amp) is read unit by unit, since `symbolPins` refuses it; its pin
   // numbers are unique across units, so the number names one pin (Task 10 fix round 1).

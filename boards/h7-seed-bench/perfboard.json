@@ -1,0 +1,5 @@
+{
+  "kind": "pcb",
+  "circuit": "../../circuits/h7-seed-bench/board.ts",
+  "export": "h7SeedBench"
+}

@@ -8,7 +8,7 @@
  * - THE MODEL. The board's name is the directory's basename, and `boards/<name>/perfboard.json` (the
  *   board's existing declaration, which `make draw` reads) names the circuit module and its export.
  *   The module must also export `DESIGNATORS`, `PIN_NUMBERS`, `drawingPages()` and
- *   `PROJECT_SYMBOL_LIBRARY`, as `circuits/h7-platform/module-board.ts` does; each is checked here and
+ *   `PROJECT_SYMBOL_LIBRARY` (or `PROJECT_SYMBOL_LIBRARIES`, several), as `circuits/h7-platform/module-board.ts` does; each is checked here and
  *   refused, naming what is missing, rather than defaulted, because a page compared against a guessed
  *   designator map or pin table would pass or fail on the guess.
  * - THE TABLES, in `<board-dir>/repair/tools/` (`./tables.ts`): the board's own declared data.
@@ -24,6 +24,7 @@ import { isRecord } from "../../lib/guards.ts"
 import type { PinNumbers } from "../../lib/kicad/from-network.ts"
 import type { Network } from "../../lib/model/index.ts"
 import { isNetwork } from "../../tools/draught/akcli-ops.ts"
+import { projectSymbolLibrariesOf } from "../../tools/draught/draw-intent.ts"
 import type { DrawingPage } from "../../tools/draught/drawing-pages.ts"
 import { loadDeclaration } from "../../tools/perfboard/declaration.ts"
 import { importCircuitModule } from "../../tools/perfboard/load.ts"
@@ -47,8 +48,11 @@ export interface PageBoard {
   readonly network: Network
   readonly designators: Readonly<Record<string, string>>
   readonly pinNumbers: PinNumbers
-  /** The circuit's `PROJECT_SYMBOL_LIBRARY`: the committed `.kicad_sym` its project symbols resolve from. */
-  readonly projectSymbolLibrary: string
+  /**
+   * The committed `.kicad_sym` files the circuit's project symbols resolve from: its
+   * `PROJECT_SYMBOL_LIBRARY`, or each of its `PROJECT_SYMBOL_LIBRARIES` (`projectSymbolLibrariesOf`).
+   */
+  readonly projectSymbolLibraries: readonly string[]
   /** The circuit's `drawingPages()`, checked on each call. */
   readonly drawingPages: () => readonly DrawingPage[]
 }
@@ -105,7 +109,7 @@ export async function loadBoard(boardDir: string): Promise<PageBoard> {
     if (value === undefined) {
       throw new Error(
         `draughting/pages: ${circuitRel} exports no ${key}. A board drawn through draughting/pages exports ${declaration.exportName}, ` +
-          "DESIGNATORS, PIN_NUMBERS, drawingPages and PROJECT_SYMBOL_LIBRARY, as circuits/h7-platform/module-board.ts does; none is defaulted.",
+          "DESIGNATORS, PIN_NUMBERS, drawingPages and PROJECT_SYMBOL_LIBRARY (or PROJECT_SYMBOL_LIBRARIES), as circuits/h7-platform/module-board.ts does; none is defaulted.",
       )
     }
     return value
@@ -114,8 +118,8 @@ export async function loadBoard(boardDir: string): Promise<PageBoard> {
   if (typeof builder !== "function") throw new Error(`draughting/pages: ${circuitRel}'s ${declaration.exportName} is not a function`)
   const network: unknown = builder()
   if (!isNetwork(network)) throw new Error(`draughting/pages: ${circuitRel}'s ${declaration.exportName}() did not return a Network with blocks`)
-  const library = need("PROJECT_SYMBOL_LIBRARY")
-  if (typeof library !== "string") throw new Error(`draughting/pages: ${circuitRel}'s PROJECT_SYMBOL_LIBRARY is not a path`)
+  const libraries = projectSymbolLibrariesOf(module, circuitRel)
+  if (libraries.length === 0) need("PROJECT_SYMBOL_LIBRARY")
   const pagesExport = need("drawingPages")
   if (typeof pagesExport !== "function") throw new Error(`draughting/pages: ${circuitRel}'s drawingPages is not a function`)
   const drawingPages = (): readonly DrawingPage[] => {
@@ -135,7 +139,7 @@ export async function loadBoard(boardDir: string): Promise<PageBoard> {
     network,
     designators: stringRecord(need("DESIGNATORS"), `${circuitRel}'s DESIGNATORS`),
     pinNumbers: pinNumberTable(need("PIN_NUMBERS"), `${circuitRel}'s PIN_NUMBERS`),
-    projectSymbolLibrary: library,
+    projectSymbolLibraries: libraries,
     drawingPages,
   }
 }

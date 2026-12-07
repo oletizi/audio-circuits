@@ -1114,7 +1114,8 @@ H7 pedal plan's Task 4, so the next board does not carry a third copy). Each tak
 drafted directory, `drafted/<circuit>/<board>/`, as its first argument - never an environment
 variable - and reaches the board's model through `boards/<board>/perfboard.json`
 (`draughting/pages/board.ts`; the circuit module must export `DESIGNATORS`, `PIN_NUMBERS`,
-`drawingPages` and `PROJECT_SYMBOL_LIBRARY`, as `circuits/h7-platform/module-board.ts` does):
+`drawingPages` and `PROJECT_SYMBOL_LIBRARY` or `PROJECT_SYMBOL_LIBRARIES` (C4), as
+`circuits/h7-platform/module-board.ts` does):
 
 - `sh draughting/pages/verify.sh <board-dir> <block> <sheet>`: one block page - its export against
   its block of the model, each port's label on its port's pins, the PWR_FLAG homes, ERC alone and
@@ -1164,8 +1165,16 @@ A part with no stock KiCad symbol is drawn from a project library: a committed
 `.kicad_sym` beside the circuit (the H7 platform's is
 `circuits/h7-platform/h7-platform.kicad_sym`). The circuit module exports its
 absolute path as `PROJECT_SYMBOL_LIBRARY`; `make draw` reads it
-(`tools/draught/draw-draft.ts` `projectSymbolLibrariesFor`). The nickname is the
+(`tools/draught/draw-intent.ts` `projectSymbolLibrariesFor`). The nickname is the
 file name without `.kicad_sym`.
+
+- **A circuit drawing from several project libraries** exports `PROJECT_SYMBOL_LIBRARIES`
+  instead, a non-empty list of absolute paths in the order the `sym-lib-table` names them
+  (the h7 Seed bench: the h7-platform library and its own junction library, `h7_seed_bench`;
+  CR-BENCH-JUNCTION-SYMBOLS). Both exports, an empty list, or two files with one stem refuse.
+  `make draw` and the page tools (`draughting/pages/board.ts`, whose `libraryPin` picks the
+  library by nickname) read the export through one function, `projectSymbolLibrariesOf`;
+  `tests/draught/project-symbol-libraries.test.ts` holds it.
 
 - **The draft** gets a COPY of the library in its own directory (`build/draw/<board>/`)
   and a `sym-lib-table` row `${KIPRJMOD}/<file>`, so the draft resolves by itself.

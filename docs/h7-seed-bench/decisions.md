@@ -110,9 +110,10 @@ junction therefore gets a symbol in a bench project library, `circuits/h7-seed-b
 installed `Conn_01x0N`, read when the library is written, replacing only the symbol name, the Value and each pin's name and number
 (pin k takes the k-th pin name); a test compares the committed library byte for byte. `kicad-cli sym export svg` loads all eight.
 
-Open for Task 5: `board.ts` still exports one `PROJECT_SYMBOL_LIBRARY`, the h7-platform library, and the draw tooling
-(`tools/draught/draw-intent.ts`) reads that one export. Drawing the bench's pages needs the junction library named beside it; that
-is a tooling change, left to the task that draws.
+Settled in Task 5: a circuit module may export `PROJECT_SYMBOL_LIBRARIES`, a list, in place of the one
+`PROJECT_SYMBOL_LIBRARY` (TOOLING.md C4; `projectSymbolLibrariesOf`, `tools/draught/draw-intent.ts`, read by `make draw` and by
+the page tools). `board.ts` exports the h7-platform library and `h7_seed_bench`, in that order. Every other board still exports
+the single name and reads as before (`tests/draught/project-symbol-libraries.test.ts`).
 
 Cost if wrong: if the owner wants a stock-looking symbol, the junction pads would have to be renumbered 1 to N, which reverses
 CR-BENCH-JUNCTION-FOOTPRINTS; the symbols are one generator either way.

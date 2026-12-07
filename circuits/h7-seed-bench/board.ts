@@ -30,15 +30,22 @@ import { ioBlock, USB_NOTES } from "./blocks/io.ts"
 import { panelBlock } from "./blocks/panel.ts"
 import { powerBlock } from "./blocks/power.ts"
 import { seedBlock, SEED_SOCKETS } from "./blocks/seed.ts"
+import { PROJECT_SYMBOL_LIBRARY } from "../h7-platform/parts.ts"
 import { DESIGNATORS } from "./designators.ts"
+import { H7_SEED_BENCH_SYMBOL_LIBRARY } from "./junction-symbols.ts"
 import { JUNCTIONS } from "./junctions.ts"
 import { withTestPoints } from "./test-points.ts"
 import type { PinNumbers } from "../../lib/kicad/from-network.ts"
 
-// The project symbol library the reused pedal blocks' symbols draw from (the PCM3060, the OPA1688, the
-// SN74LVC parts, the TPS7A4901 and TPS7A2433); `make draw` reads this export (tools/draught/draw-intent.ts).
-export { PROJECT_SYMBOL_LIBRARY } from "../h7-platform/parts.ts"
 export { DESIGNATORS } from "./designators.ts"
+
+/**
+ * The project symbol libraries this board's pages draw from (design change C4; CR-BENCH-JUNCTION-SYMBOLS): the
+ * h7-platform library, which the reused pedal blocks' symbols come from (the PCM3060, the OPA1688, the SN74LVC parts,
+ * the TPS7A4901 and TPS7A2433), and the bench's own junction library, `h7_seed_bench`. `make draw` and the page tools
+ * read this export (`projectSymbolLibrariesOf`, tools/draught/draw-intent.ts).
+ */
+export const PROJECT_SYMBOL_LIBRARIES: readonly string[] = [PROJECT_SYMBOL_LIBRARY, H7_SEED_BENCH_SYMBOL_LIBRARY]
 
 /**
  * Pin numbers by kind: the pedal's (`pedal/build.ts`), since every kind here is one the pedal draws, with each junction
