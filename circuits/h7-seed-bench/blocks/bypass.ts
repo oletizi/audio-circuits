@@ -5,8 +5,10 @@
  *
  * - Four NMJ6HCD2 jacks used as TS (CR-SEED-KEPT; schematic-checklist.md:151, :168), tips on IN_TIP_x and OUT_JACK_x
  *   (bypass-relay.md:90, :94), sleeves on GND; the right input's tip-normal on the left tip net, so a mono source in the
- *   left input reaches both channels (bypass-relay.md:125). **No jack ESD part**: CR-SEED-OPEN-ESD leaves that choice
- *   open, and it is not stood in for here.
+ *   left input reaches both channels (bypass-relay.md:125). **On the bench the jacks are off the board** (bench plan
+ *   Task 3): each is wired to a junction, `jn_in_l`, `jn_in_r`, `jn_out_l`, `jn_out_r` (T, S; the right input's also TN),
+ *   in `../junctions.ts`, and the jacks themselves are in `../off-board.ts`. **No jack ESD part**: CR-SEED-OPEN-ESD leaves
+ *   that choice open, and it is not stood in for here.
  * - K_BYP_IN and K_BYP_OUT, G6K-2P-Y-DC3 (CR-SEED-RELAY), pins as bypass-relay.md:97-101 give the G6K-2F-Y: 1 coil +,
  *   8 coil -, 3 and 6 COM, 2 and 7 NC, 4 and 5 NO. The through-hole part has the same numbering and internal connections
  *   (Omron K106-E1-11 PDF p. 6, G6K-2P-Y "Terminal Arrangement/Internal Connections (BOTTOM VIEW)"). Coils from V_COIL
@@ -19,11 +21,11 @@
  * - Per coil, a 1N4148-TAP, anode on RELAY_DRV, cathode to a 1N5242B's cathode, the Zener's anode on V_COIL
  *   (bypass-relay.md:102; CR-SEED-RELAY-DRIVER).
  */
-import { NC } from "../../../lib/model/index.ts"
 import type { Network } from "../../../lib/model/index.ts"
-import { block, diode, part, resistor, switchingPart } from "../../h7-platform/pedal/build.ts"
+import { block, diode, part, resistor } from "../../h7-platform/pedal/build.ts"
 import { contractNet } from "../../h7-platform/pedal/nets.ts"
-import { AUDIO_JACK_KEPT, DIODE_SIGNAL, NFET_LOGIC, RELAY_DPDT, ZENER_12V, metalFilmResistor } from "../parts.ts"
+import { junctionsOf } from "../junctions.ts"
+import { DIODE_SIGNAL, NFET_LOGIC, RELAY_DPDT, ZENER_12V, metalFilmResistor } from "../parts.ts"
 
 const GND = contractNet("GND")
 const RELAY_EN = contractNet("RELAY_EN")
@@ -54,24 +56,12 @@ export const RELAY_CONTACTS: Readonly<Record<RelayState, ReadonlyArray<readonly 
  */
 export const NFET_PADS = { source: "1", gate: "2", drain: "3" } as const
 
-const JACK_IN = "schematic-checklist.md:151 (AIO-01, input jacks used as TS, R, RN and SN open); CR-SEED-KEPT"
-const JACK_OUT = "schematic-checklist.md:168 (AIO-18, output jacks used as TS, TN, R, RN and SN open); CR-SEED-KEPT"
-const NO_ESD = "no jack ESD part: CR-SEED-OPEN-ESD is open (OWN-03's PESD12VL1BA has no through-hole form)"
 const RELAY = "bypass-relay.md:97 (1 = coil +, 8 = coil -; 3 and 6 = COM; 2 and 7 = NC; 4 and 5 = NO); Omron K106-E1-11 PDF p. 6 (G6K-2P-Y, the same terminals); CR-SEED-RELAY"
 const SUPPRESSOR = "bypass-relay.md:102 (diode anode on RELAY_DRV, its cathode to the Zener's cathode, the Zener's anode on the coil supply); CR-SEED-RELAY-DRIVER"
 
-/** A TS jack: tip on `tip`, sleeve on GND, `tn` on the tip-normal; the no-plug contact only where TN carries a net. */
-function tsJack(id: string, tip: string, tn: string | null, source: string) {
-  const normal: ReadonlyArray<readonly [string, string]> = tn === null ? [] : [["T", "TN"]]
-  return switchingPart(id, { T: tip, R: NC, S: GND, TN: tn ?? NC, RN: NC, SN: NC }, { "no plug": normal, "plug in": [] }, AUDIO_JACK_KEPT, source)
-}
-
 export function bypassBlock(): Network {
   return block([
-    tsJack("j_in_l", "IN_TIP_L", null, `${JACK_IN}; bypass-relay.md:90 (IN_TIP_x); ${NO_ESD}`),
-    tsJack("j_in_r", "IN_TIP_R", "IN_TIP_L", `${JACK_IN}; bypass-relay.md:125 (the right input's tip-normal joins the left tip); ${NO_ESD}`),
-    tsJack("j_out_l", "OUT_JACK_L", null, `${JACK_OUT}; bypass-relay.md:94 (OUT_JACK_x); ${NO_ESD}`),
-    tsJack("j_out_r", "OUT_JACK_R", null, `${JACK_OUT}; bypass-relay.md:94 (OUT_JACK_x); ${NO_ESD}`),
+    ...junctionsOf("bypass"),
     part("k_byp_in", "ic", {
       "1": V_COIL, "2": "BYP_L", "3": "IN_TIP_L", "4": "FX_IN_L", "5": "FX_IN_R", "6": "IN_TIP_R", "7": "BYP_R", "8": DRV,
     }, RELAY_DPDT, `${RELAY}; bypass-relay.md:99 (K_BYP_IN, pole A = L, pole B = R); coil + on V_COIL (${RULING})`),

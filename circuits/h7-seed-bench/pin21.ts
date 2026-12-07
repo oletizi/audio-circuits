@@ -9,9 +9,11 @@
  * `pin21Budget` sums EVERY component with a pin on the VREF_A net, other than the Seed socket that supplies it, and
  * REFUSES one whose role it does not recognise, naming it: a load added to pin 21 without a stated current must not
  * be left out of the sum (the same rule as the full design's `circuits/h7-platform/rail-budget.ts`). Values are read
- * from the network, not copied here. Run it on the composed board: every control position carries its pot there
- * (the population chooses pot or button later), so the sum is the all-pots worst case, and a button fit puts
- * nothing on VREF_A (architecture.md:230).
+ * from the network, not copied here. Run it on the bench's all-pots rig (`benchRig`, `./rig.ts`; bench plan Task 3): the
+ * pots are off the board, wired to each position's junction, so the rig is where every pot is, and the sum is the
+ * all-pots worst case; a button fit puts nothing on VREF_A (architecture.md:230). A junction pad is a row of no current
+ * (what is wired to it is its own row), and a network holding a junction without its wired part refuses
+ * (`requireWiredPart`), so the bare board cannot pass as a board with no pots.
  *
  * The figures follow the full design's FIG-VREF-LOAD (docs/h7-platform/analog.md:256-268) with this board's parts:
  * - a pot top: VREF_A / (R x 0.8), the B10K at -20 %, the contract's own allowance (analog.md:262, R-16);
@@ -26,6 +28,7 @@
 import type { Component, Network } from "../../lib/model/index.ts"
 import { loadContract } from "../h7-platform/contract.ts"
 import { RAIL_MAX_V } from "../h7-platform/rail-budget.ts"
+import { offBoardItem, requireWiredPart } from "./off-board.ts"
 import { OPAMP_EXPRESSION, SCHOTTKY_SIGNAL, SEED_SOCKET } from "./parts.ts"
 
 function pin21(): string {
@@ -158,6 +161,10 @@ function opampSupply(network: Network, c: Component, v: number): Pin21Row {
 }
 
 function row(network: Network, c: Component, v: number): Pin21Row {
+  if (c.kind === "connector" && offBoardItem(c.id) !== undefined) {
+    requireWiredPart(network, c.id, "pin21Budget")
+    return { component: c.id, role: "junction pad", amps: 0, peakExtraA: 0, farads: 0 }
+  }
   if (c.kind === "potentiometer" && netOf(c, "cw") === PIN21_NET) {
     return { component: c.id, role: "pot top", amps: v / (numberParameter(c, "ohms") * POT_LOW), peakExtraA: 0, farads: 0 }
   }

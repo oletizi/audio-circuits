@@ -13,7 +13,12 @@
  * `./blocks/panel.ts`), whose fit is per effect with no default (circuits/h7-platform/pedal-population.ts:13). So
  * `MANIFEST.choices` names none of them, and `populationFindings(MANIFEST)` throws for want of one, by design; a
  * build's manifest is `withControlFits(MANIFEST, fits)`, and the test sweeps all 64 combinations in both
- * configurations (`CONTROL_FIT_COMBINATIONS`).
+ * configurations (`CONTROL_FIT_COMBINATIONS`). On the bench the pot and button are off the board (bench plan Task 3,
+ * `./off-board.ts`), so a position's `pot` option fits no board part and its `button` option fits the pull-up
+ * `panel_r_pu<n>` alone; the off-board part itself is fitted by `./rig.ts`.
+ *
+ * THE AUDIO PATHS START AND END AT THE JACK JUNCTIONS' T PADS (`bypass_jn_in_x`, `bypass_jn_out_x`): on the bench the
+ * jacks are wired to those pads, and a pad is on the net the fork's jack tip was.
  *
  * THE AUDIO PATHS are waypoint chains (Ruling A, `./population.ts`'s header): a waypoint is one pin; consecutive
  * waypoints share a net in the fitted network, or are two pins of one fitted component (one unit), meaning the
@@ -94,7 +99,7 @@ function energised(x: Channel): { readonly com: string; readonly no: string } {
 function inputRelay(x: Channel): Waypoint[] {
   const lc = x.toLowerCase()
   const { com, no } = energised(x)
-  return [w(`bypass_j_in_${lc}`, "T"), w("bypass_k_byp_in", com), w("bypass_k_byp_in", no)]
+  return [w(`bypass_jn_in_${lc}`, "T"), w("bypass_k_byp_in", com), w("bypass_k_byp_in", no)]
 }
 
 /** The common input stage, FX_IN_x to the follower's output (the input selector's centre). */
@@ -119,7 +124,7 @@ function commonOutput(x: Channel): Waypoint[] {
     w("audio_out_u_ocom", "in+", u), w("audio_out_u_ocom", "out", u),
     w(`audio_out_r_s_${lc}`, "a"), w(`audio_out_r_s_${lc}`, "b"),
     w(`audio_out_c_dc_${lc}`, "a"), w(`audio_out_c_dc_${lc}`, "b"),
-    w("bypass_k_byp_out", no), w("bypass_k_byp_out", com), w(`bypass_j_out_${lc}`, "T"),
+    w("bypass_k_byp_out", no), w("bypass_k_byp_out", com), w(`bypass_jn_out_${lc}`, "T"),
   ]
 }
 

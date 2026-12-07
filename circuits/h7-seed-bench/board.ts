@@ -31,7 +31,7 @@ import { panelBlock } from "./blocks/panel.ts"
 import { powerBlock } from "./blocks/power.ts"
 import { seedBlock, SEED_SOCKETS } from "./blocks/seed.ts"
 import { DESIGNATORS } from "./designators.ts"
-import { MIDI_JACK_PIN_NUMBERS } from "./parts.ts"
+import { JUNCTIONS } from "./junctions.ts"
 import type { PinNumbers } from "../../lib/kicad/from-network.ts"
 
 // The project symbol library the reused pedal blocks' symbols draw from (the PCM3060, the OPA1688, the
@@ -40,12 +40,23 @@ export { PROJECT_SYMBOL_LIBRARY } from "../h7-platform/parts.ts"
 export { DESIGNATORS } from "./designators.ts"
 
 /**
- * Pin numbers by kind: the pedal's (`pedal/build.ts`), since every kind here is one the pedal draws, with the MIDI
- * jacks' T, R and S added to `connector` (`MIDI_JACK_PIN_NUMBERS`, CR-SEED-SYMBOLS; plan Task 10b).
+ * Pin numbers by kind: the pedal's (`pedal/build.ts`), since every kind here is one the pedal draws, with each junction
+ * pin name added to `connector` as itself: a junction's footprint numbers its pads by pin name
+ * (CR-BENCH-JUNCTION-FOOTPRINTS) and its symbol its pins (CR-BENCH-JUNCTION-SYMBOLS). The fork's MIDI jacks' T, R and S,
+ * which this map carried, are junction pin names too. A name the pedal's map already numbers otherwise refuses.
  */
+function junctionPinNumbers(): Readonly<Record<string, string>> {
+  const names = [...new Set(JUNCTIONS.flatMap((g) => Object.keys(g.pins)))]
+  const clash = names.filter((name) => PEDAL_PIN_NUMBERS.connector?.[name] !== undefined && PEDAL_PIN_NUMBERS.connector[name] !== name)
+  if (clash.length > 0) {
+    throw new Error(`junction pin names ${clash.join(", ")} are already numbered otherwise in PEDAL_PIN_NUMBERS.connector; a pin's number must be its pad's, so rename the junction pin (CR-BENCH-PIN-NAMES)`)
+  }
+  return Object.fromEntries(names.map((name) => [name, name]))
+}
+
 export const PIN_NUMBERS: PinNumbers = {
   ...PEDAL_PIN_NUMBERS,
-  connector: { ...PEDAL_PIN_NUMBERS.connector, ...MIDI_JACK_PIN_NUMBERS },
+  connector: { ...PEDAL_PIN_NUMBERS.connector, ...junctionPinNumbers() },
 }
 
 /** The Seed sockets as the board names them, for `checkInterface`. */

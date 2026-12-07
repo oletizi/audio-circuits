@@ -19,6 +19,7 @@
  */
 import type { Component, Network } from "../../lib/model/index.ts"
 import { loadContract } from "../h7-platform/contract.ts"
+import { OFF_BOARD, requireWiredPart } from "./off-board.ts"
 import { LED_KEPT, MIDI_IN_OPTO, MIDI_OUT_BUFFER, PFET_LOGIC, RELAY_DPDT, SEED_SOCKET } from "./parts.ts"
 
 function pin38(): string {
@@ -124,6 +125,13 @@ export function pin38Findings(network: Network): Pin38Report {
       return []
     })
 
+  // On the bench the buttons and footswitches are wired to junctions (bench plan Task 3): a pull-up is found by the button
+  // on its net, so a network holding a button's junction without its wired part is refused rather than traced as having
+  // no pull-up there. Run this on the rig (`./rig.ts`), with the buttons fitted, for the pull-ups to be traced.
+  for (const item of OFF_BOARD) {
+    const hasButton = Object.values(item.fits).some((f) => isPushButton(f.component))
+    if (hasButton && network.components.some((c) => c.id === item.junction)) requireWiredPart(network, item.junction, "pin38Findings")
+  }
   const switchNets = new Set<string>()
   for (const c of network.components) if (isPushButton(c)) {
     for (const [, net] of pinsOf(c)) if (net !== "GND") switchNets.add(net)

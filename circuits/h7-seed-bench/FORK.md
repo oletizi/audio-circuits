@@ -23,7 +23,8 @@ Files copied (footprints)
 
 `footprints.pretty/Potentiometer_Bourns_PTV09A-6_Single_Vertical.kicad_mod` and
 `footprints.pretty/BarrelJack_CUI_PJ-057AH_Horizontal.kicad_mod`, byte for byte, under the nickname `h7_seed_bench`
-(`parts.ts` fpids renamed). The copied population and footprint tests resolve them against the bench's own copy.
+(`parts.ts` fpids renamed). The copied population and footprint tests resolved them against the bench's own copy until Task 3
+moved both parts off the board and deleted both files (below).
 
 Files not copied
 
@@ -73,6 +74,20 @@ The snapshot command
 Run from the repository root, with the circuit directory taken by path so the bench's code never imports the box version:
 
     bun circuits/h7-seed-bench/fork/snapshot.ts circuits/h7-seed-prototype tests/fixtures/h7-seed-bench/fork-point
+
+After plan Task 3: the rig, not the bench, equals the fork point
+
+Task 3 moved the controls, footswitches and jacks off the board and wired them to junctions, and deleted the forked PTV09A-6 and
+PJ-057AH footprints (CR-BENCH-JUNCTION-IDS, CR-BENCH-PIN-NAMES, CR-BENCH-NOT-CARRIED, CR-BENCH-OFF-BOARD-PARTS in
+`docs/h7-seed-bench/decisions.md`). From then on the bench's own fitted networks differ from the snapshots on purpose, and the
+Task 1 test that held them equal is gone. What is compared to the snapshots is the rig (`rig.ts`: the board plus each off-board
+part wired to its junction), by `benchDifferences` (`equivalence.ts`) in `tests/circuits/h7-seed-bench-equivalence.test.ts`: it
+must be empty in all four snapshots, with the sixteen junctions exempt as bench-only, the four footswitch-lead connectors as not
+carried (`NOT_CARRIED`), and every other difference named in `NAMED_DIFFERENCES`, which is empty. `designators.json` is held against
+the bench's `DESIGNATORS` (kept parts keep theirs, the retired ones are not reused, the junctions are J22-J37) in
+`tests/circuits/h7-seed-bench-junctions.test.ts`. The copied tests that named an off-board part (`bypass`, `panel-io`, `parts`,
+`pin21`, `power`, `symbols`, `h7-seed-bench`) are changed to the junction ids, and the checks that read a load off an off-board part
+(the pin 21 budget, the pin 38 pull-up trace) run on the rig.
 
 Carrying a change across to the SMD version
 

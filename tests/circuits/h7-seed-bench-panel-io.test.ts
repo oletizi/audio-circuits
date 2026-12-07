@@ -16,7 +16,9 @@ import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-bench/footpr
 import { bypassBlock } from "../../circuits/h7-seed-bench/blocks/bypass.ts"
 import { POWER_NETS, powerBlock } from "../../circuits/h7-seed-bench/blocks/power.ts"
 import { prefixedName } from "../../lib/model/include.ts"
-import { CONTROL_FITS, HUNG_BOARDS, PANEL_PORTS, panelBlock } from "../../circuits/h7-seed-bench/blocks/panel.ts"
+import { CONTROL_FITS, PANEL_PORTS, panelBlock } from "../../circuits/h7-seed-bench/blocks/panel.ts"
+import { JUNCTIONS } from "../../circuits/h7-seed-bench/junctions.ts"
+import { JUNCTION_FOOTPRINTS } from "../../circuits/h7-seed-bench/junction-footprints.ts"
 import {
   HW_REV_PROTOTYPE, IO_PORTS, MIDI_TRS_TYPE_A, USB_LINKS, USB_NOTES, ioBlock,
 } from "../../circuits/h7-seed-bench/blocks/io.ts"
@@ -28,7 +30,9 @@ import {
 import { PIN38_NET, pin38Findings, supplyRoot } from "../../circuits/h7-seed-bench/pin38.ts"
 import { fittedNetwork } from "../../circuits/h7-seed-bench/population.ts"
 import type { PopulationManifest } from "../../circuits/h7-seed-bench/population.ts"
-import { FOOTSWITCH_WIRE_PADS, OPEN_PART_CHOICES } from "../../circuits/h7-seed-bench/parts.ts"
+import { OPEN_PART_CHOICES } from "../../circuits/h7-seed-bench/parts.ts"
+import { OFF_BOARD } from "../../circuits/h7-seed-bench/off-board.ts"
+import { assembleRig } from "../../circuits/h7-seed-bench/rig.ts"
 import { R78E_3V3, rail3v3Budget } from "../../circuits/h7-seed-bench/supplies.ts"
 
 const DIR = defaultFootprintDir(defaultKicadCli())
@@ -86,23 +90,23 @@ describe("the blocks", () => {
   })
 
   /**
-   * The only components with no part number: J13 and J15, the hung boards' ends of the footswitch lead, where the wire
-   * is soldered straight into two pads and no part is fitted (CR-SEED-FSW-WIRE-PADS). Named by id, not by kind or
-   * footprint, so a third part losing its MPN still fails; and each is held to exactly that footprint and no MPN.
+   * The only components with no part number are the bench's junctions (CR-BENCH-JUNCTION-IDS): rows of pads a lab wire is
+   * soldered to, no part fitted. Named by id from `JUNCTIONS`, not by kind or footprint, so another part losing its MPN
+   * still fails; and each is held to its own junction footprint.
    */
-  const NO_PART_FITTED: Readonly<Record<string, string>> = {
-    j_fsw1_hung: "J13: the footswitch lead soldered into the hung board, no part fitted",
-    j_fsw2_hung: "J15: the footswitch lead soldered into the hung board, no part fitted",
-  }
+  const junctionFootprint = (block: string): ReadonlyMap<string, string> =>
+    new Map(JUNCTIONS.filter((g) => g.block === block).map((g) => [g.id, JUNCTION_FOOTPRINTS[Object.keys(g.pins).join("-")] ?? "<no junction footprint>"]))
 
   for (const [name, make] of [["panel", panelBlock], ["io", ioBlock], ["seed", seedBlock]] as const) {
-    test(`${name}: every component is through-hole, carries a part number (or is a named no-part solder pad) and states its source`, () => {
+    test(`${name}: every component is through-hole, carries a part number (or is a named junction) and states its source`, () => {
+      const junctions = junctionFootprint(name)
       for (const c of make().components) {
         const fp = c.part?.footprint
         if (fp === undefined) throw new Error(`${c.id} has no footprint`)
         expect(isThroughHole(fp, DIR, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
-        if (name === "panel" && NO_PART_FITTED[c.id] !== undefined) {
-          expect({ id: c.id, mpn: c.part?.mpn, fp }).toEqual({ id: c.id, mpn: undefined, fp: FOOTSWITCH_WIRE_PADS.footprint ?? "<FOOTSWITCH_WIRE_PADS states no footprint>" })
+        const junction = junctions.get(c.id)
+        if (junction !== undefined) {
+          expect({ id: c.id, mpn: c.part?.mpn, fp }).toEqual({ id: c.id, mpn: undefined, fp: junction })
         } else {
           expect(c.part?.mpn ?? "").not.toBe("")
         }
@@ -111,9 +115,11 @@ describe("the blocks", () => {
     })
   }
 
-  test("panel: the no-part exemption names exactly J13's and J15's parts, both present", () => {
-    const ids = panelBlock().components.filter((c) => c.part?.mpn === undefined).map((c) => c.id).sort()
-    expect(ids).toEqual(Object.keys(NO_PART_FITTED).sort())
+  test("panel and io: the no-part exemption names exactly each block's junctions, all present", () => {
+    for (const [name, make] of [["panel", panelBlock], ["io", ioBlock]] as const) {
+      const ids = make().components.filter((c) => c.part?.mpn === undefined).map((c) => c.id).sort()
+      expect(ids).toEqual([...junctionFootprint(name).keys()].sort())
+    }
   })
 
   // Forked: the test that each cited ruling is a heading in the prototype's decisions.md is not copied, since the bench
@@ -125,7 +131,7 @@ describe("every contract signal the spec's Per function table names reaches its 
   // [contract signal, component id, pin] : the function's first part on that signal.
   const reach: ReadonlyArray<readonly [string, string, string]> = [
     ...[1, 2, 3, 4, 5, 6].flatMap((k) => [[`POS${k}`, `panel_r_pos${k}`, "b"], [`POS${k}`, `panel_c_pos${k}`, "a"]] as const),
-    ...[1, 2, 3, 4, 5, 6].map((k) => ["VREF_A", `panel_rv_pos${k}`, "cw"] as const),
+    ...[1, 2, 3, 4, 5, 6].map((k) => ["VREF_A", `panel_jn_pos${k}`, "VREF"] as const),
     ["FSW1", "panel_r_fsw1", "b"], ["FSW2", "panel_r_fsw2", "b"],
     ["LED1", "panel_r_led1_g", "a"], ["LED2", "panel_r_led2_g", "a"],
     ["EXPR_TIP", "io_r_exp_out", "b"], ["EXPR_DETECT", "io_r_det", "b"], ["HW_REV", "io_r_hwrev_top", "b"],
@@ -159,7 +165,12 @@ describe("every contract signal the spec's Per function table names reaches its 
 })
 
 describe("no relay, LED, MIDI OUT or pull-up current is drawn from Seed pin 38", () => {
-  const n = board()
+  /** The all-buttons rig: the buttons and footswitches are off the board, wired to junctions (bench plan Task 3). */
+  const n = assembleRig(board(), OFF_BOARD, ["button", "button", "button", "button", "button", "button"])
+
+  test("the bare blocks, whose buttons are off the board, are refused naming a junction rather than traced with no pull-ups", () => {
+    expect(() => pin38Findings(board())).toThrow(/panel_jn_pos1.*panel_sw_btn1/)
+  })
 
   test("pin 38's net is the contract's", () => {
     expect(loadContract().pins.find((p) => p.pin === 38)?.signal).toBe(PIN38_NET)
@@ -225,15 +236,15 @@ describe("the USB data links", () => {
 describe("control-position fits", () => {
   const panel = panelBlock()
 
-  test("six alternatives pos<n>_fit, pot [rv_pos<n>] and button [sw_btn<n>, r_pu<n>]", () => {
+  test("six alternatives pos<n>_fit, pot [] and button [r_pu<n>]: the pot and button are off the board (bench plan Task 3)", () => {
     expect(CONTROL_FITS.map((a) => a.id)).toEqual([1, 2, 3, 4, 5, 6].map((k) => `pos${k}_fit`))
     for (const [i, a] of CONTROL_FITS.entries()) {
       const k = i + 1
-      expect(a.options).toEqual({ pot: [`rv_pos${k}`], button: [`sw_btn${k}`, `r_pu${k}`] })
+      expect(a.options).toEqual({ pot: [], button: [`r_pu${k}`] })
     }
   })
 
-  test("in all 64 combinations, no pot shares its wiper node with a pull-up and every button has one", () => {
+  test("in all 64 combinations, the pull-up is on the node only with a button, and the junction's NODE pad always is", () => {
     for (let mask = 0; mask < 64; mask++) {
       const choice = Object.fromEntries(CONTROL_FITS.map((a, i) => [a.id, (mask >> i) & 1 ? "button" : "pot"]))
       const manifest: PopulationManifest = {
@@ -248,23 +259,19 @@ describe("control-position fits", () => {
         const node = members(fitted, `POS${k}_NODE`)
         const isButton = (mask >> (k - 1)) & 1
         expect(node.includes(`r_pu${k}.b`)).toBe(isButton === 1)
-        expect(node.includes(`rv_pos${k}.wiper`)).toBe(isButton === 0)
+        expect(node.includes(`jn_pos${k}.NODE`)).toBe(true)
       }
     }
   })
 })
 
-describe("footswitches and their hung boards", () => {
+describe("footswitches", () => {
   const panel = panelBlock()
 
-  test("each hung board carries its tact switch and the mating header, on FOOTSWITCH_CONNECTION's pins", () => {
+  test("each footswitch node reaches its junction's SW pad, the pad beside it on GND (FOOTSWITCH_CONNECTION's pins)", () => {
     for (const f of [1, 2] as const) {
-      const hung = HUNG_BOARDS[`fsw${f}`]
-      expect(hung).toEqual([`j_fsw${f}_hung`, `sw_fsw${f}`])
-      expect(members(panel, `FSW${f}_SW`)).toEqual(
-        [`c_fsw${f}.a`, `j_fsw${f}.1`, `j_fsw${f}_hung.1`, `r_fsw${f}.a`, `r_fsw_pu${f}.b`, `sw_fsw${f}.1`].sort())
-      expect(pinNet(byId(panel, `j_fsw${f}`), "2")).toBe("GND")
-      expect(pinNet(byId(panel, `j_fsw${f}_hung`), "2")).toBe("GND")
+      expect(members(panel, `FSW${f}_SW`)).toEqual([`c_fsw${f}.a`, `jn_fsw${f}.SW`, `r_fsw${f}.a`, `r_fsw_pu${f}.b`].sort())
+      expect(pinNet(byId(panel, `jn_fsw${f}`), "GND")).toBe("GND")
     }
   })
 
@@ -303,21 +310,22 @@ describe("MIDI on TRS Type A (RP-054)", () => {
   })
 
   test("MIDI OUT: ring through RA from Q_MIDI's drain, tip through RC to GND, sleeve on GND", () => {
-    const out = byId(io, "j_midi_out")
+    const out = byId(io, "jn_midi_out")
     expect(members(io, pinNet(out, "R")).filter((m) => m.startsWith("r_ra")).length).toBe(4)
     expect(members(io, pinNet(out, "T"))).toContain("r_rc.a")
     expect(pinNet(out, "S")).toBe("GND")
   })
 
   test("MIDI IN: ring to the opto's anode, tip through RB 220 ohm to its cathode, the reverse diode across the LED, sleeve with no DC path to GND", () => {
-    const jin = byId(io, "j_midi_in")
+    const jin = byId(io, "jn_midi_in")
     const opto = byId(io, "u_midiin")
     expect(pinNet(opto, "1")).toBe(pinNet(jin, "R"))
-    expect(members(io, pinNet(jin, "T"))).toEqual(["j_midi_in.T", "r_rb.a"])
+    expect(members(io, pinNet(jin, "T"))).toEqual(["jn_midi_in.T", "r_rb.a"])
     expect(pinNet(byId(io, "r_rb"), "b")).toBe(pinNet(opto, "2"))
     expect(pinNet(byId(io, "d_midiin"), "cathode")).toBe(pinNet(opto, "1"))
     expect(pinNet(byId(io, "d_midiin"), "anode")).toBe(pinNet(opto, "2"))
-    expect(pinNet(jin, "S")).toBe("NC")
+    // the sleeve has no pad: the junction is T and R only (CR-BENCH-PIN-NAMES)
+    expect(jin.units.flatMap((u) => Object.keys(u.pins))).toEqual(["T", "R"])
   })
 
   test("the H11L1M turns on from a 3.3 V and a 5 V sender with the data sheet's 10 % guard band, under its 30 mA", () => {

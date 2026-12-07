@@ -5,7 +5,9 @@
  * CR-SEED-DC-JACK, CR-SEED-OPAMP). The figures they are checked against are in `../supplies.ts`.
  *
  * - J_DC, the PJ-057AH: pad 1 the centre pin on GND, pad 2 the sleeve on +V ("centre pin GND, sleeve +V",
- *   schematic-checklist.md:117, PWR-01; layout-carry-forward.md:73), pad 3 the switched contact unused.
+ *   schematic-checklist.md:117, PWR-01; layout-carry-forward.md:73), pad 3 the switched contact unused. **On the bench
+ *   it is off the board** (bench plan Task 3): the junction `jn_9v` (+9V on the jack's +V, VIN_JACK; GND) in
+ *   `../junctions.ts` takes its place, and the jack itself is in `../off-board.ts`.
  * - Two 1N5819s from the jack's +V, one per branch, as the full design has one Schottky per branch
  *   (power.md:26, D_AIN and D_MIN): d_mod to VIN_MOD, the Seed's VIN (contract pin 39, S-1), and d_9v to
  *   VIN_9V, every other supply. Separate diodes keep VIN_9V's capacitors from back-feeding VIN_MOD
@@ -17,12 +19,12 @@
  * - VMID_PROTO: VA_PROTO / 2 from 2 x 100 kOhm with 10 uF at the node, buffered by a TLC2272 unit through
  *   10.0 kOhm, as the full design's U_VMID (schematic-checklist.md:130-132, PWR-09 to PWR-11; analog.md:148-149).
  */
-import { NC } from "../../../lib/model/index.ts"
 import type { Network } from "../../../lib/model/index.ts"
 import { block, capacitor, diode, dualOpamp, part, resistor } from "../../h7-platform/pedal/build.ts"
 import { contractNet } from "../../h7-platform/pedal/nets.ts"
+import { junctionsOf } from "../junctions.ts"
 import {
-  BULK_10U, CERAMIC_100N, DC_JACK, JUMPER_0R, OPAMP_DUAL, REGULATOR_3V3, REGULATOR_VA, SCHOTTKY_POWER,
+  BULK_10U, CERAMIC_100N, JUMPER_0R, OPAMP_DUAL, REGULATOR_3V3, REGULATOR_VA, SCHOTTKY_POWER,
   VA_OUTPUT_CAPACITOR, metalFilmResistor,
 } from "../parts.ts"
 
@@ -55,8 +57,7 @@ const RECOM = "RECOM R-78E-0.5 REV. 9/2025"
 export function powerBlock(): Network {
   const { jack, rail3v3, vmidDivider, vmidBufferIn, vmidSpare } = POWER_NETS
   return block([
-    part("j_dc", "connector", { "1": GND, "2": jack, "3": NC }, DC_JACK,
-      `${ENTRY}; CR-SEED-DC-JACK (pads 1 centre, 2 sleeve, 3 switch); schematic-checklist.md:117 (PWR-01, centre pin GND, sleeve +V)`),
+    ...junctionsOf("power"),
     diode("d_mod", jack, VIN_MOD, SCHOTTKY_POWER,
       `${ENTRY}; CR-SEED-REVERSE-DIODE; spec Decisions ("a series reverse-polarity diode"); power.md:26 (D_MIN, the module branch); contract pin 39 VIN_MOD, S-1`),
     diode("d_9v", jack, VIN_9V, SCHOTTKY_POWER,

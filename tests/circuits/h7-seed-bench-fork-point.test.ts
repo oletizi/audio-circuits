@@ -3,17 +3,14 @@
  *
  * The snapshots in tests/fixtures/h7-seed-bench/fork-point/ are the prototype's fitted networks at 62f46517, written by
  * `bun circuits/h7-seed-bench/fork/snapshot.ts circuits/h7-seed-prototype tests/fixtures/h7-seed-bench/fork-point`. While the
- * bench is an unmodified copy, each must equal `canonicalNetwork` of the bench's own fitted network: that is the proof
- * the copy is faithful. Task 3 moves panel parts off the board, after which the bench's networks differ on purpose and the
- * rig (board plus off-board items) is what is compared to these files instead.
+ * bench was an unmodified copy (plan Task 1), each was held equal to `canonicalNetwork` of the bench's own fitted network.
+ * Plan Task 3 moved the controls and jacks off the board, so the bench's networks differ on purpose: the rig (board plus
+ * off-board items) is compared to these files instead, in tests/circuits/h7-seed-bench-equivalence.test.ts.
  */
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { DESIGNATORS, h7SeedBench } from "../../circuits/h7-seed-bench/board.ts"
-import { MANIFEST, withControlFits, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
-import { fittedNetwork, type Configuration } from "../../circuits/h7-seed-bench/population.ts"
-import { canonicalNetwork, type CanonicalComponent } from "../../circuits/h7-seed-bench/equivalence.ts"
+import { canonicalNetwork, parseCanonical, type CanonicalComponent } from "../../circuits/h7-seed-bench/equivalence.ts"
 import { net, NC } from "../../lib/model/index.ts"
 import type { Component, Network } from "../../lib/model/types.ts"
 
@@ -26,9 +23,6 @@ function readJson(file: string): unknown {
   }
   return JSON.parse(fs.readFileSync(full, "utf8"))
 }
-
-const POT: ControlFits = ["pot", "pot", "pot", "pot", "pot", "pot"]
-const BUTTON: ControlFits = ["button", "button", "button", "button", "button", "button"]
 
 describe("canonicalNetwork", () => {
   const sw = (contacts: Component["parameters"], pinOrder: "ab" | "ba"): Component => ({
@@ -68,20 +62,19 @@ describe("canonicalNetwork", () => {
   })
 })
 
-describe("the fork-point snapshots equal the bench's own fitted networks (an unmodified copy)", () => {
-  const configs: readonly Configuration[] = ["seed-default", "board-codec"]
-  const fits: readonly (readonly [string, ControlFits])[] = [["pot", POT], ["button", BUTTON]]
-  for (const config of configs) {
-    for (const [fitName, fit] of fits) {
-      test(`${config}, every position ${fitName}`, () => {
-        const expected = canonicalNetwork(fittedNetwork(h7SeedBench(), withControlFits(MANIFEST, fit), config))
-        expect(expected.length).toBeGreaterThan(200)
-        expect(readJson(`${config}-${fitName}.json`)).toEqual(JSON.parse(JSON.stringify(expected)))
+// The fork point's pins are no longer compared to the bench's own fitted networks: that premise held while the bench was an
+// unmodified copy, and ended when plan Task 3 moved the controls and jacks off the board. The rig (the board plus the
+// off-board parts wired to their junctions) is compared to these pins instead, by `benchDifferences`, in
+// tests/circuits/h7-seed-bench-equivalence.test.ts; designators.json is held against the bench's DESIGNATORS (the retired
+// ones and J22-J37) in tests/circuits/h7-seed-bench-junctions.test.ts. What stays here: each pin is present and parses.
+describe("the fork-point snapshots", () => {
+  for (const config of ["seed-default", "board-codec"] as const) {
+    for (const fit of ["pot", "button"] as const) {
+      test(`${config}-${fit}.json is present and in canonical form`, () => {
+        const parsed = parseCanonical(JSON.stringify(readJson(`${config}-${fit}.json`)))
+        expect(parsed.length).toBeGreaterThan(200)
+        expect(parsed.map((c) => c.id)).toEqual([...parsed.map((c) => c.id)].sort())
       })
     }
   }
-
-  test("designators.json is the bench's DESIGNATORS", () => {
-    expect(readJson("designators.json")).toEqual(JSON.parse(JSON.stringify(DESIGNATORS)))
-  })
 })

@@ -17,6 +17,9 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import { DESIGNATORS, PIN_NUMBERS, drawingPages, h7SeedBench } from "../../circuits/h7-seed-bench/board.ts"
 import { SEED_PIN_TABLES } from "../../circuits/h7-seed-bench/symbol-pin-tables.ts"
+import { H7_SEED_BENCH_SYMBOL_LIBRARY } from "../../circuits/h7-seed-bench/junction-symbols.ts"
+import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
+import { OFF_BOARD } from "../../circuits/h7-seed-bench/off-board.ts"
 import { PROJECT_SYMBOL_LIBRARY } from "../../circuits/h7-platform/parts.ts"
 import { pinNumberFor } from "../../lib/kicad/from-network.ts"
 import { flattenedSymbol, librarySymbols, splitLibId, symbolUnitPins, type SymbolUnitPins } from "../../lib/kicad/symbol-library.ts"
@@ -25,14 +28,20 @@ import type { Component } from "../../lib/model/types.ts"
 import { installedSymbolUnitPins, symbolExistsOnDisk } from "../kicad/symbol-library-disk.ts"
 
 const BOARD = h7SeedBench()
+/** Board parts and the off-board parts wired to the junctions (bench plan Task 3), which keep their fork symbols. */
+const PARTS: readonly Component[] = [...BOARD.components, ...OFF_BOARD.flatMap((i) => Object.values(i.fits).map((f) => f.component))]
 /** Model diode pin -> the stock symbol's pin name (Device:D_Zener, Diode:1N4148, Diode:1N5819, Diode:BAT43, Device:LED: 1 K, 2 A). */
 const DIODE_PINS: ReadonlyArray<readonly [string, string]> = [["cathode", "K"], ["anode", "A"]]
 const projectLibrary = librarySymbols(fs.readFileSync(PROJECT_SYMBOL_LIBRARY, "utf8"))
+/** The bench's junction symbols (CR-BENCH-JUNCTION-SYMBOLS), library `h7_seed_bench`. */
+const benchLibrary = librarySymbols(fs.readFileSync(H7_SEED_BENCH_SYMBOL_LIBRARY, "utf8"))
+const PROJECT_LIBRARIES: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([["h7-platform", projectLibrary], ["h7_seed_bench", benchLibrary]])
 
-/** The symbol's pins unit by unit, from the installed KiCad or the h7-platform project library. */
+/** The symbol's pins unit by unit, from the installed KiCad or a project library. */
 function units(libId: string): readonly SymbolUnitPins[] {
   const { library, name } = splitLibId(libId)
-  if (library === "h7-platform") return symbolUnitPins(flattenedSymbol(projectLibrary, name))
+  const project = PROJECT_LIBRARIES.get(library)
+  if (project !== undefined) return symbolUnitPins(flattenedSymbol(project, name))
   return installedSymbolUnitPins(libId)
 }
 
@@ -51,12 +60,13 @@ describe("h7 Seed bench board symbols", () => {
   // negative control) are not copied. Their job at the fork point is done by tests/circuits/h7-seed-bench-fork-point.test.ts,
   // which pins the whole fitted network (FORK.md).
 
-  test("every part carries a symbol that resolves on disk", () => {
-    const missing = BOARD.components.filter((c) => c.part?.symbol === undefined).map((c) => c.id)
+  test("every part, on the board or wired to it, carries a symbol that resolves on disk", () => {
+    const missing = PARTS.filter((c) => c.part?.symbol === undefined).map((c) => c.id)
     expect(missing).toEqual([])
-    const unresolved = [...new Set(BOARD.components.map(symbolOf))].filter((libId) => {
+    const unresolved = [...new Set(PARTS.map(symbolOf))].filter((libId) => {
       const { library, name } = splitLibId(libId)
-      return library === "h7-platform" ? !projectLibrary.has(name) : !symbolExistsOnDisk(libId)
+      const project = PROJECT_LIBRARIES.get(library)
+      return project !== undefined ? !project.has(name) : !symbolExistsOnDisk(libId)
     })
     expect(unresolved).toEqual([])
   })
@@ -86,7 +96,7 @@ describe("h7 Seed bench board symbols", () => {
   describe("each non-generic part against its data sheet table", () => {
     for (const [mpn, table] of Object.entries(SEED_PIN_TABLES)) {
       test(`${mpn}: ${table.symbol}`, () => {
-        const parts = BOARD.components.filter((c) => c.part?.mpn === mpn)
+        const parts = PARTS.filter((c) => c.part?.mpn === mpn)
         expect(parts.length).toBeGreaterThan(0)
         const symbolUnits = units(table.symbol)
         for (const c of parts) {
@@ -134,11 +144,16 @@ describe("h7 Seed bench board symbols", () => {
     expect(unplaced).toEqual([])
   })
 
-  test("the MIDI jacks' designators are on the io page with their letter pins", () => {
-    const io = drawingPages().find((p) => p.block === "io")
-    const ref = DESIGNATORS["io_j_midi_out"]
-    expect(ref).toBeDefined()
-    const pins = io?.intent.nets.flatMap((n) => n.pins).filter((p) => p.startsWith(`${ref}.`)).sort()
-    expect(pins).toEqual([`${ref}.R`, `${ref}.S`, `${ref}.T`])
+  // The fork's test that the MIDI jacks' designators are on the io page with their letter pins is replaced: the jacks are
+  // off the board, and their junctions are on the page with every pin name as its pin number (bench plan Task 3).
+  test("each junction's designator is on its block's page, every pin drawn by its own name", () => {
+    const pages = drawingPages()
+    for (const g of JUNCTIONS) {
+      const page = pages.find((p) => p.block === g.block)
+      const ref = DESIGNATORS[junctionBoardId(g)]
+      expect(ref).toBeDefined()
+      const pins = page?.intent.nets.flatMap((n) => n.pins).filter((p) => p.startsWith(`${ref}.`)).sort()
+      expect(pins).toEqual(Object.keys(g.pins).map((pin) => `${ref}.${pin}`).sort())
+    }
   })
 })

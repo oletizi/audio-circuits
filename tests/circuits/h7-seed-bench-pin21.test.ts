@@ -10,8 +10,10 @@ import { capacitor, diode, resistor } from "../../circuits/h7-platform/pedal/bui
 import { h7SeedBench } from "../../circuits/h7-seed-bench/board.ts"
 import { CERAMIC_100N, LED_KEPT } from "../../circuits/h7-seed-bench/parts.ts"
 import { PIN21_BUDGET_V, PIN21_NET, VREF_A_LIMITS, pin21Budget } from "../../circuits/h7-seed-bench/pin21.ts"
+import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
 
-const BOARD = h7SeedBench()
+/** The all-pots rig: the pots are off the bench board, wired to the junctions (bench plan Task 3), so this is where they are. */
+const BOARD = benchRig(["pot", "pot", "pot", "pot", "pot", "pot"])
 const FP = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 
 function withExtra(n: Network, extra: Network["components"][number]): Network {
@@ -25,10 +27,11 @@ describe("the load on Seed pin 21", () => {
     expect(PIN21_NET).toBe("VREF_A")
   })
 
-  test("every load is counted: six pot tops, the ring reference, U_EXP, C_EXP and the HW_REV divider", () => {
+  test("every load is counted: six pot tops, the ring reference, U_EXP, C_EXP and the HW_REV divider; the six junction pads draw nothing of their own", () => {
     const roles = b.rows.map((r) => r.role).sort()
     expect(roles).toEqual([
       "decoupling", "divider to HW_REV", "expression follower supply", "expression ring reference",
+      ...Array<string>(6).fill("junction pad"),
       "pot top", "pot top", "pot top", "pot top", "pot top", "pot top",
     ])
   })
@@ -65,6 +68,10 @@ describe("the load on Seed pin 21", () => {
 })
 
 describe("negative controls", () => {
+  test("the bare board, whose pots are off it, is refused naming a junction rather than budgeted with no pots", () => {
+    expect(() => pin21Budget(h7SeedBench(), PIN21_BUDGET_V)).toThrow(/panel_jn_pos1.*panel_rv_pos1/)
+  })
+
   test("a load with no stated role on pin 21 is refused, naming it", () => {
     const led = diode("stray_led", PIN21_NET, "STRAY", LED_KEPT, "negative control")
     expect(() => pin21Budget(withExtra(BOARD, led), PIN21_BUDGET_V)).toThrow(/stray_led/)

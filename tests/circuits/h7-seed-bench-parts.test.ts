@@ -16,6 +16,7 @@ import {
   CODEC_PATH_BLOCK_FOOTPRINTS,
   CODEC_PATH_FOOTPRINTS,
   CODEC_PATH_PACKAGES,
+  OFF_BOARD_PARTS,
   OPEN_PART_CHOICES,
   THT_PARTS,
   THT_PASSIVE_FOOTPRINTS,
@@ -35,21 +36,11 @@ describe("through-hole parts", () => {
     expect(entries.length).toBeGreaterThan(15)
   })
 
-  /**
-   * The one entry with no MPN: the hung boards' solder-wire pads (J13, J15), where the footswitch lead is soldered in
-   * and no part is fitted (CR-SEED-FSW-WIRE-PADS). Named by key, never by kind, and held to no MPN and its stated value.
-   */
-  const NO_PART_FITTED: Readonly<Record<string, string>> = {
-    FOOTSWITCH_WIRE_PADS: "J13 and J15: the footswitch lead soldered into the hung board, no part fitted",
-  }
-
+  // Forked: the no-MPN exemption for the hung boards' solder-wire pads (J13, J15) is gone with the pads, which the bench
+  // does not carry (CR-BENCH-NOT-CARRIED); every entry now has an MPN.
   for (const [key, entry] of entries) {
-    test(`${key} has an MPN (or is the named no-part entry) and a through-hole footprint`, () => {
-      if (NO_PART_FITTED[key] !== undefined) {
-        expect({ mpn: entry.part.mpn, value: entry.part.value }).toEqual({ mpn: undefined, value: "solder wire 0.25 mm²" })
-      } else {
-        expect(entry.part.mpn ?? "").not.toBe("")
-      }
+    test(`${key} has an MPN and a through-hole footprint`, () => {
+      expect(entry.part.mpn ?? "").not.toBe("")
       const fp = entry.part.footprint
       if (fp === undefined) throw new Error(`${key} has no footprint`)
       expect(isThroughHole(fp, DIR, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
@@ -69,19 +60,27 @@ describe("through-hole parts", () => {
   }
 })
 
-describe("parts on the project footprint library (Task 4b)", () => {
-  test("the PTV09A-6 (G329-G331) and the PJ-057AH are chosen, on h7_seed_bench footprints, and no longer open", () => {
-    expect(THT_PARTS["CONTROL_POT"]?.part.footprint).toBe(["h7_seed_bench", "Potentiometer_Bourns_PTV09A-6_Single_Vertical"].join(":"))
-    expect(THT_PARTS["CONTROL_POT"]?.part.mpn).toBe("PTV09A-6 B10K")
-    expect(THT_PARTS["CONTROL_POT"]?.part.symbol).toBe("Device:R_Potentiometer")
-    expect(THT_PARTS["CONTROL_POT"]?.ruling).toBe("CR-SEED-POT-PTV09")
-    expect(THT_PARTS["CONTROL_POT"]?.replaces).toContain("RV16AF-41")
-    expect(THT_PARTS["DC_JACK"]?.part.footprint).toBe(["h7_seed_bench", "BarrelJack_CUI_PJ-057AH_Horizontal"].join(":"))
-    expect(THT_PARTS["DC_JACK"]?.part.mpn).toBe("PJ-057AH")
-    expect(THT_PARTS["DC_JACK"]?.ruling).toBe("CR-SEED-DC-JACK")
+describe("parts off the bench board (bench plan Task 3, CR-BENCH-OFF-BOARD-PARTS)", () => {
+  test("the PTV09A-6 (G329-G331) and the PJ-057AH are still chosen, wired to junctions, with no footprint, and not open", () => {
+    expect(OFF_BOARD_PARTS["CONTROL_POT"]?.part).toEqual({ mpn: "PTV09A-6 B10K", symbol: "Device:R_Potentiometer" })
+    expect(OFF_BOARD_PARTS["CONTROL_POT"]?.ruling).toBe("CR-SEED-POT-PTV09")
+    expect(OFF_BOARD_PARTS["CONTROL_POT"]?.replaces).toContain("RV16AF-41")
+    expect(OFF_BOARD_PARTS["DC_JACK"]?.part).toEqual({ mpn: "PJ-057AH", symbol: "Connector:Barrel_Jack_Switch" })
+    expect(OFF_BOARD_PARTS["DC_JACK"]?.ruling).toBe("CR-SEED-DC-JACK")
     const openKeys = OPEN_PART_CHOICES.map((o) => o.key)
     expect(openKeys).not.toContain("CONTROL_POT")
     expect(openKeys).not.toContain("DC_JACK")
+  })
+
+  test("every off-board entry has an MPN, a symbol, a ruling and no footprint, and is not also a through-hole board part", () => {
+    expect(Object.keys(OFF_BOARD_PARTS).sort()).toEqual(["AUDIO_JACK_KEPT", "BUTTON_KEPT", "CONTROL_POT", "DC_JACK", "FOOTSWITCH_TACT", "MIDI_JACK"])
+    for (const [key, entry] of Object.entries(OFF_BOARD_PARTS)) {
+      expect(entry.part.mpn ?? "").not.toBe("")
+      expect(entry.part.symbol ?? "").not.toBe("")
+      expect(entry.ruling).not.toBe("")
+      expect(`${key} ${entry.part.footprint ?? "no footprint"}`).toBe(`${key} no footprint`)
+      expect(Object.keys(THT_PARTS)).not.toContain(key)
+    }
   })
 })
 

@@ -8,18 +8,23 @@
  * Written out once and committed, never regenerated: a designator is a fact about the drawn board, and renumbering
  * when a part is added would move every reference after it. tests/circuits/h7-seed-bench.test.ts holds that
  * every component has exactly one, that none repeats, and that each letter matches its part.
+ *
+ * THE BENCH BOARD (bench plan Task 3, CR-BENCH-JUNCTION-IDS): the junctions are J22-J37 in page order, after the fork's
+ * last designator J21. Every part the bench keeps keeps its fork designator, and the designators of the parts that left
+ * the board are retired, never reused: J3-J7, J12-J18, RV5-RV10 and SW1-SW8. tests/circuits/h7-seed-bench-junctions.test.ts
+ * holds this against the fork's map (tests/fixtures/h7-seed-bench/fork-point/designators.json).
  */
 export const DESIGNATORS: Readonly<Record<string, string>> = {
   // seed
   seed_j_seed_a: "J1", seed_j_seed_b: "J2",
   // power
-  power_j_dc: "J3", power_d_mod: "D1", power_d_9v: "D2", power_c_vin: "C1", power_c_vin_hf: "C2", power_u_3v3: "U1",
+  power_jn_9v: "J22", power_d_mod: "D1", power_d_9v: "D2", power_c_vin: "C1", power_c_vin_hf: "C2", power_u_3v3: "U1",
   power_c_3v3_hf: "C3", power_c_3v3_bulk: "C4", power_r_link_coil: "R1", power_r_link_led: "R2",
   power_r_link_midi: "R3", power_r_link_pu: "R4", power_u_va: "U2", power_c_va_out: "C5", power_r_va_load: "R5",
   power_r_vmid_top: "R6", power_r_vmid_bottom: "R7", power_c_vmid: "C6", power_r_vmid_in: "R8", power_u_vmid: "U3",
   power_c_vmid_hf: "C7", power_c_vmid_bulk: "C8",
   // bypass
-  bypass_j_in_l: "J4", bypass_j_in_r: "J5", bypass_j_out_l: "J6", bypass_j_out_r: "J7", bypass_k_byp_in: "K1",
+  bypass_jn_in_l: "J23", bypass_jn_in_r: "J24", bypass_jn_out_l: "J25", bypass_jn_out_r: "J26", bypass_k_byp_in: "K1",
   bypass_k_byp_out: "K2", bypass_q_byp: "Q1", bypass_r_relay_en: "R9", bypass_r_bpd: "R10", bypass_d_bf_in: "D3",
   bypass_d_bz_in: "D4", bypass_d_bf_out: "D5", bypass_d_bz_out: "D6",
   // audio_in
@@ -71,25 +76,24 @@ export const DESIGNATORS: Readonly<Record<string, string>> = {
   diff_r_d1_r: "R79", diff_r_d2_r: "R80", diff_r_fo_r: "R81", diff_c_fo_r: "C68", diff_r_go_r: "R82",
   diff_c_go_r: "C69", diff_u_out: "U16", diff_c_uout_hf: "C70", diff_c_uout_bulk: "C71",
   // panel
-  panel_rv_pos1: "RV5", panel_r_pu1: "R83", panel_sw_btn1: "SW1", panel_r_btn1: "R84", panel_r_pos1: "R85",
-  panel_c_pos1: "C72", panel_rv_pos2: "RV6", panel_r_pu2: "R86", panel_sw_btn2: "SW2", panel_r_btn2: "R87",
-  panel_r_pos2: "R88", panel_c_pos2: "C73", panel_rv_pos3: "RV7", panel_r_pu3: "R89", panel_sw_btn3: "SW3",
-  panel_r_btn3: "R90", panel_r_pos3: "R91", panel_c_pos3: "C74", panel_rv_pos4: "RV8", panel_r_pu4: "R92",
-  panel_sw_btn4: "SW4", panel_r_btn4: "R93", panel_r_pos4: "R94", panel_c_pos4: "C75", panel_rv_pos5: "RV9",
-  panel_r_pu5: "R95", panel_sw_btn5: "SW5", panel_r_btn5: "R96", panel_r_pos5: "R97", panel_c_pos5: "C76",
-  panel_rv_pos6: "RV10", panel_r_pu6: "R98", panel_sw_btn6: "SW6", panel_r_btn6: "R99", panel_r_pos6: "R100",
-  panel_c_pos6: "C77", panel_j_fsw1: "J12", panel_r_fsw_pu1: "R101", panel_c_fsw1: "C78", panel_r_fsw1: "R102",
-  panel_j_fsw1_hung: "J13", panel_sw_fsw1: "SW7", panel_j_fsw2: "J14", panel_r_fsw_pu2: "R103", panel_c_fsw2: "C79",
-  panel_r_fsw2: "R104", panel_j_fsw2_hung: "J15", panel_sw_fsw2: "SW8", panel_led1: "D8", panel_r_led1: "R105",
+  panel_jn_pos1: "J27", panel_jn_pos2: "J28", panel_jn_pos3: "J29", panel_jn_pos4: "J30", panel_jn_pos5: "J31",
+  panel_jn_pos6: "J32", panel_jn_fsw1: "J33", panel_jn_fsw2: "J34", panel_r_pu1: "R83", panel_r_btn1: "R84",
+  panel_r_pos1: "R85", panel_c_pos1: "C72", panel_r_pu2: "R86", panel_r_btn2: "R87", panel_r_pos2: "R88",
+  panel_c_pos2: "C73", panel_r_pu3: "R89", panel_r_btn3: "R90", panel_r_pos3: "R91", panel_c_pos3: "C74",
+  panel_r_pu4: "R92", panel_r_btn4: "R93", panel_r_pos4: "R94", panel_c_pos4: "C75", panel_r_pu5: "R95",
+  panel_r_btn5: "R96", panel_r_pos5: "R97", panel_c_pos5: "C76", panel_r_pu6: "R98", panel_r_btn6: "R99",
+  panel_r_pos6: "R100", panel_c_pos6: "C77", panel_r_fsw_pu1: "R101", panel_c_fsw1: "C78", panel_r_fsw1: "R102",
+  panel_r_fsw_pu2: "R103", panel_c_fsw2: "C79", panel_r_fsw2: "R104", panel_led1: "D8", panel_r_led1: "R105",
   panel_q_led1: "Q3", panel_r_led1_g: "R106", panel_r_led1_pd: "R107", panel_led2: "D9", panel_r_led2: "R108",
   panel_q_led2: "Q4", panel_r_led2_g: "R109", panel_r_led2_pd: "R110",
   // io
-  io_j_exp: "J16", io_d_refblk: "D10", io_d_rclamp: "D11", io_r_ref: "R111", io_c_ring: "C80", io_r_tip: "R112",
-  io_c_tip: "C81", io_r_tip_pd: "R113", io_r_expin: "R114", io_u_exp: "U17", io_c_exp: "C82", io_r_exp_out: "R115",
-  io_c_exp_out: "C83", io_r_det: "R116", io_r_det_pd: "R117", io_r_hwrev_top: "R118", io_r_hwrev_bottom: "R119",
-  io_c_hwrev: "C84", io_u_mididrv: "U18", io_c_mididrv: "C85", io_r_txs: "R120", io_r_txpu: "R121", io_q_midi: "Q5",
-  io_r_mgp: "R122", io_r_ra1: "R123", io_r_ra2: "R124", io_r_ra3: "R125", io_r_ra4: "R126", io_r_rc: "R127",
-  io_j_midi_out: "J17", io_j_midi_in: "J18", io_r_rb: "R128", io_u_midiin: "U19", io_d_midiin: "D12", io_r_rd: "R129",
-  io_c_midiin: "C86", io_j_usb: "J19", io_r_cc1: "R130", io_r_cc2: "R131", io_r_shld: "R132", io_c_shld: "C87",
-  io_usb_links: "J20", io_r_vbus_top: "R133", io_r_vbus_bot: "R134", io_c_vbus_sense: "C88", io_j_spare: "J21",
+  io_jn_exp: "J35", io_jn_midi_out: "J36", io_jn_midi_in: "J37", io_d_refblk: "D10", io_d_rclamp: "D11",
+  io_r_ref: "R111", io_c_ring: "C80", io_r_tip: "R112", io_c_tip: "C81", io_r_tip_pd: "R113", io_r_expin: "R114",
+  io_u_exp: "U17", io_c_exp: "C82", io_r_exp_out: "R115", io_c_exp_out: "C83", io_r_det: "R116", io_r_det_pd: "R117",
+  io_r_hwrev_top: "R118", io_r_hwrev_bottom: "R119", io_c_hwrev: "C84", io_u_mididrv: "U18", io_c_mididrv: "C85",
+  io_r_txs: "R120", io_r_txpu: "R121", io_q_midi: "Q5", io_r_mgp: "R122", io_r_ra1: "R123", io_r_ra2: "R124",
+  io_r_ra3: "R125", io_r_ra4: "R126", io_r_rc: "R127", io_r_rb: "R128", io_u_midiin: "U19", io_d_midiin: "D12",
+  io_r_rd: "R129", io_c_midiin: "C86", io_j_usb: "J19", io_r_cc1: "R130", io_r_cc2: "R131", io_r_shld: "R132",
+  io_c_shld: "C87", io_usb_links: "J20", io_r_vbus_top: "R133", io_r_vbus_bot: "R134", io_c_vbus_sense: "C88",
+  io_j_spare: "J21",
 }

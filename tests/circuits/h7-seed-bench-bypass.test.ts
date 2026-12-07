@@ -13,7 +13,8 @@ import {
   BYPASS_PORTS, NFET_PADS, RELAY_CONTACTS, bypassBlock, coilDrive, flybackPeak,
 } from "../../circuits/h7-seed-bench/blocks/bypass.ts"
 import type { RelayState } from "../../circuits/h7-seed-bench/blocks/bypass.ts"
-import { AUDIO_JACK_KEPT, NFET_LOGIC, OPEN_PART_CHOICES, RELAY_DPDT } from "../../circuits/h7-seed-bench/parts.ts"
+import { NFET_LOGIC, OPEN_PART_CHOICES, RELAY_DPDT } from "../../circuits/h7-seed-bench/parts.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-bench/footprint-library.ts"
 
 const DIR = defaultFootprintDir(defaultKicadCli())
 const CHANNELS = ["L", "R"] as const
@@ -59,15 +60,16 @@ describe("bypassBlock", () => {
     expect([...BYPASS_PORTS].sort()).toEqual(["FX_IN_L", "FX_IN_R", "FX_OUT_L", "FX_OUT_R", "RELAY_EN", "V_COIL", "GND"].sort())
   })
 
-  test("holds the four audio jacks, the full design's NMJ6HCD2", () => {
-    for (const id of ["j_in_l", "j_in_r", "j_out_l", "j_out_r"]) expect(byId(n, id).part?.mpn).toBe(AUDIO_JACK_KEPT.mpn)
+  test("holds the four audio jacks' junctions, the jacks themselves off the board (bench plan Task 3)", () => {
+    for (const id of ["jn_in_l", "jn_in_r", "jn_out_l", "jn_out_r"]) expect(byId(n, id).kind).toBe("connector")
+    expect(n.components.filter((c) => /^j_(in|out)_/.test(c.id)).map((c) => c.id)).toEqual([])
   })
 
   test("every part is through-hole", () => {
     for (const c of n.components) {
       const fp = c.part?.footprint
       if (fp === undefined) throw new Error(`${c.id} has no footprint`)
-      expect([c.id, isThroughHole(fp, DIR)]).toEqual([c.id, true])
+      expect([c.id, isThroughHole(fp, DIR, PROJECT_FOOTPRINT_LIBRARIES)]).toEqual([c.id, true])
     }
   })
 
@@ -83,8 +85,8 @@ describe("bypassBlock", () => {
     }
   })
 
-  test("the right input's tip-normal joins the left tip with no plug in the right input (bypass-relay.md:125)", () => {
-    expect(pinNet(byId(n, "j_in_r"), "TN")).toBe("IN_TIP_L")
+  test("the right input's tip-normal joins the left tip with no plug in the right input (bypass-relay.md:125): its junction's TN pad is on the left tip", () => {
+    expect(pinNet(byId(n, "jn_in_r"), "TN")).toBe("IN_TIP_L")
   })
 })
 
@@ -124,7 +126,7 @@ describe("the bypass", () => {
   test("no jack ESD part is fitted: the choice is open (CR-SEED-OPEN-ESD), not stood in for", () => {
     expect(OPEN_PART_CHOICES.some((o) => o.key === "JACK_ESD")).toBe(true)
     const jackNets = new Set(["IN_TIP_L", "IN_TIP_R", "OUT_JACK_L", "OUT_JACK_R"])
-    const onJack = n.components.filter((c) => !c.id.startsWith("j_") && !c.id.startsWith("k_byp") &&
+    const onJack = n.components.filter((c) => !c.id.startsWith("jn_") && !c.id.startsWith("k_byp") &&
       c.units.some((u) => Object.values(u.pins).some((p) => p.kind === "net" && jackNets.has(p.net))))
     expect(onJack.map((c) => c.id)).toEqual([])
   })

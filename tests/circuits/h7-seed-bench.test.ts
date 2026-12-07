@@ -23,6 +23,7 @@ import {
   AUDIO_PATHS, CODEC_PATH_IDS, CONTROL_FIT_COMBINATIONS, MANIFEST, SELECTORS, withControlFits,
 } from "../../circuits/h7-seed-bench/manifest.ts"
 import { pin38Findings } from "../../circuits/h7-seed-bench/pin38.ts"
+import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
 import { fittedNetwork, populationFindings, type AudioPaths, type PopulationManifest } from "../../circuits/h7-seed-bench/population.ts"
 import { VA_ALLOCATION } from "../../circuits/h7-seed-bench/supplies.ts"
 import { loadDeclaration } from "../../tools/perfboard/declaration.ts"
@@ -147,7 +148,7 @@ describe("the population manifest", () => {
     expect(failing).toEqual([])
   }, 60_000)
 
-  test("the through-hole check reads the project footprint library: without it, the PTV09A-6 and PJ-057AH refuse loudly", () => {
+  test("the through-hole check reads the project footprint library: without it, the junction footprints refuse loudly", () => {
     expect(() => populationFindings(BOARD, ALL_POTS, DIR, AUDIO_PATHS)).toThrow(/h7_seed_bench/)
   })
 })
@@ -269,8 +270,10 @@ describe("per configuration", () => {
   })
 
   test("nothing the Seed default fits is on Seed pin 38; the board codec adds only the module-side SAI buffer and its capacitor", () => {
-    expect(pin38Findings(fittedNetwork(BOARD, ALL_POTS, "seed-default")).findings).toEqual([])
-    const codec = pin38Findings(fittedNetwork(BOARD, ALL_POTS, "board-codec")).findings
+    // On the rig: the controls and footswitches are off the bench board, wired to its junctions (bench plan Task 3).
+    const rig = benchRig(["pot", "pot", "pot", "pot", "pot", "pot"])
+    expect(pin38Findings(fittedNetwork(rig, ALL_POTS, "seed-default")).findings).toEqual([])
+    const codec = pin38Findings(fittedNetwork(rig, ALL_POTS, "board-codec")).findings
     expect(codec.map((f) => f.split(".")[0]).sort()).toEqual(["sai_iso_c_iso_m", "sai_iso_u_iso_m"])
   })
 })

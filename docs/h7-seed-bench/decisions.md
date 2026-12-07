@@ -71,3 +71,83 @@ header's 1.0 mm drill leaves 0.238 mm, so the header's holes are kept and no pad
 falls under the margin. Insulation (.010 in wall, so about 1.3 mm over it) does not pass the hole and is not what is tested.
 
 Cost if wrong: a wire with a thicker conductor than 0.762 mm (a different strand count) may not enter a hole; the constant is one line.
+
+CR-BENCH-JUNCTION-IDS
+
+Controller ruling (the owner may override). Each wired item's junction is a new component `jn_<item>` (the silkscreen name in lower
+case, a space as `_`) in the block that owned the panel part: `power_jn_9v`; `bypass_jn_in_l`, `_in_r`, `_out_l`, `_out_r`;
+`panel_jn_pos1` to `_pos6`, `panel_jn_fsw1`, `_fsw2`; `io_jn_exp`, `io_jn_midi_out`, `io_jn_midi_in` (`circuits/h7-seed-bench/junctions.ts`).
+Their designators are J22 to J37 in page order (power, bypass, panel, io), after the fork's last, J21. Every part the bench keeps
+keeps its fork designator. The designators of the parts that left the board are retired and never reused: J3-J7 (DC jack, audio
+jacks), J12-J18 (footswitch headers and pads, expression and MIDI jacks), RV5-RV10 (pots) and SW1-SW8 (buttons, footswitches).
+`tests/circuits/h7-seed-bench-junctions.test.ts` holds this against the fork's map in
+`tests/fixtures/h7-seed-bench/fork-point/designators.json`. A junction is a connector with no MPN: its Value is the item name.
+
+Cost if wrong: none to the circuit; a lookup table if the owner wants the old numbers on the junctions.
+
+CR-BENCH-PIN-NAMES
+
+Controller ruling (the owner may override). The pin names, in pad order, as the plan gives them: control `POS<n>` GND, NODE, VREF,
+BTN; `IN L`, `OUT L`, `OUT R` T, S; `IN R` T, S, TN; `EXP` T, R, S, RN; `MIDI OUT` T, R, S; `MIDI IN` T, R; `FSW<f>` SW, GND; `9V`
++9V, GND. Each pad is on the net the fork's part had on that contact. Contacts the fork leaves NC carry no pad: the MIDI IN sleeve
+(the fork's io.ts:150), the DC jack's switch pad 3 (power.ts:58), and the audio jacks' R, RN, SN and, but on the right input, TN
+(bypass.ts:63-66). The spec's "every contact its jack uses" is read as every contact on a net. The test that each jack contact on a
+net has a pad, and no NC one does, reads the fork-point snapshot rather than a typed list.
+
+The board's `PIN_NUMBERS.connector` numbers each junction pin as itself, because the junction footprint's pads are numbered by pin
+name (CR-BENCH-JUNCTION-FOOTPRINTS). The fork's MIDI jack entry (T, R, S as themselves) is superseded by it and deleted.
+
+Cost if wrong: a pin name the owner wants otherwise is one entry here, one in `JUNCTION_SPECS`, and a regeneration of the footprint and
+symbol libraries.
+
+CR-BENCH-JUNCTION-SYMBOLS
+
+Controller ruling (the owner may override). Not in the plan; made in Task 3 because the plan's pin numbering needs it. A schematic
+pin's number has to be its footprint pad's number, and the junction pads are numbered by pin name, so no stock symbol fits
+(`Connector_Generic:Conn_01x0N` numbers its pins 1 to N, and the bench's symbol test refuses a drawn pin its symbol lacks). Each
+junction therefore gets a symbol in a bench project library, `circuits/h7-seed-bench/h7_seed_bench.kicad_sym` (nickname
+`h7_seed_bench`, the footprint library's), named as its footprint is. `circuits/h7-seed-bench/junction-symbols.ts` writes it from the
+installed `Conn_01x0N`, read when the library is written, replacing only the symbol name, the Value and each pin's name and number
+(pin k takes the k-th pin name); a test compares the committed library byte for byte. `kicad-cli sym export svg` loads all eight.
+
+Open for Task 5: `board.ts` still exports one `PROJECT_SYMBOL_LIBRARY`, the h7-platform library, and the draw tooling
+(`tools/draught/draw-intent.ts`) reads that one export. Drawing the bench's pages needs the junction library named beside it; that
+is a tooling change, left to the task that draws.
+
+Cost if wrong: if the owner wants a stock-looking symbol, the junction pads would have to be renumbered 1 to N, which reverses
+CR-BENCH-JUNCTION-FOOTPRINTS; the symbols are one generator either way.
+
+CR-BENCH-NOT-CARRIED
+
+Controller ruling (the owner may override). `panel_j_fsw1`, `panel_j_fsw1_hung`, `panel_j_fsw2` and `panel_j_fsw2_hung` (the fork's
+panel.ts:137, :143; J12-J15) are not carried. They were the two ends of each footswitch's two-wire lead, a main-board header and the
+hung board's solder pads. Both are connectors, and every net they held, FSW<f>_SW and GND, is also held by the pull-up, capacitor and
+series resistor that stay, so leaving them out changes no connectivity. `benchDifferences` asserts that for every not-carried part
+and refuses one that is not a connector or that holds a net no carried part holds (`circuits/h7-seed-bench/equivalence.ts`,
+`NOT_CARRIED`, each with its reason). The footswitch, `sw_fsw<f>`, is wired straight to its junction's SW and GND. Their part specs
+`FOOTSWITCH_HEADER` and `FOOTSWITCH_WIRE_PADS`, and the panel's `HUNG_BOARDS`, are deleted with them.
+
+Cost if wrong: if the owner wants the lead's header on the bench board, it is a connector on the same two nets beside the junction.
+
+CR-BENCH-OFF-BOARD-PARTS
+
+Controller ruling (the owner may override). An off-board item (`circuits/h7-seed-bench/off-board.ts`, `OFF_BOARD`) is the fork's part,
+built by the fork's own call under its fork id (the board id, block prefix included), keeping its kind, value, MPN, symbol and
+switching contacts, with no footprint. It is in the rig (`circuits/h7-seed-bench/rig.ts`), not in the board's network. Its `wiring`
+maps each of its pins to a junction pin; the control wiring is spec ruling 3's (pot ccw to GND, wiper to NODE, cw to VREF; button 1
+to NODE, 2 to BTN, never to GND). In the rig a wired pin takes its junction pad's net; a pin the wiring does not name is NC, so a
+dropped pad or wire shows as a difference against the fork rather than being filled in. The specs are `OFF_BOARD_PARTS` in
+`parts.ts` (the NMJ6HCD2 jacks, the TC-6610 button, the PTV09A-6 pot, the PJ-057AH DC jack, the SJ1-3523N MIDI jacks and the
+B3F-1000 footswitch), each without a footprint and out of `THT_PARTS`; the fork's PTV09A-6 and PJ-057AH project footprints are
+deleted (CR-BENCH-FORK).
+
+The population manifest's control fits become `pot: []` and `button: [panel_r_pu<n>]`, and the audio paths start and end at the jack
+junctions' T pads. The checks that read loads off the off-board parts run on the rig: the pin 21 budget on the all-pots rig, the
+pin 38 pull-up trace on the all-buttons rig. Each refuses a network that holds a junction without its wired part
+(`requireWiredPart`), so the bare board cannot pass as a board with no pots or no buttons.
+
+The rig, fitted, equals the fork point's four snapshots with no difference (`tests/circuits/h7-seed-bench-equivalence.test.ts`), the
+junctions exempt as bench-only and the four lead connectors as not carried; `NAMED_DIFFERENCES` is empty.
+
+Cost if wrong: an off-board part's footprint, if the owner wants one recorded for the wiring notes, is one field per spec; nothing
+on the board changes.

@@ -20,13 +20,18 @@
  *   USBLC6; CR-SEED-OPEN-ESD) and its VBUS bypass; the data-link header `usb_links` in series on both lines between
  *   Seed pins 36/37 and the receptacle (spec "What the prototype does instead"; CR-SEED-USB). See `USB_NOTES`.
  * - Spare header: SPARE1-5 and the two I2C pins, bare (spec "Per function"; CR-SEED-IO).
+ *
+ * ON THE BENCH THE EXPRESSION AND MIDI JACKS ARE OFF THE BOARD (bench plan Task 3): each is wired to a junction in
+ * `../junctions.ts`, `jn_exp` (T, R, S, RN), `jn_midi_out` (T, R, S) and `jn_midi_in` (T, R; its sleeve is NC in the fork
+ * and gets no pad), and the jacks themselves are in `../off-board.ts`. The USB-C receptacle stays (spec ruling 4).
  */
 import { NC } from "../../../lib/model/index.ts"
 import type { Network } from "../../../lib/model/index.ts"
-import { block, capacitor, diode, dualOpamp, part, resistor, switchingPart } from "../../h7-platform/pedal/build.ts"
+import { block, capacitor, diode, dualOpamp, part, resistor } from "../../h7-platform/pedal/build.ts"
 import { contractNet } from "../../h7-platform/pedal/nets.ts"
+import { junctionsOf } from "../junctions.ts"
 import {
-  AUDIO_JACK_KEPT, C0G_1N, CERAMIC_100N, DIODE_SIGNAL, MIDI_IN_OPTO, MIDI_JACK, MIDI_OUT_BUFFER, OPAMP_EXPRESSION,
+  C0G_1N, CERAMIC_100N, DIODE_SIGNAL, MIDI_IN_OPTO, MIDI_OUT_BUFFER, OPAMP_EXPRESSION,
   PFET_LOGIC, RESISTOR_10M, SCHOTTKY_SIGNAL, SHIELD_CAP_2KV, SPARE_HEADER, USB_C_THT, USB_LINK_HEADER, metalFilmResistor,
 } from "../parts.ts"
 
@@ -90,8 +95,6 @@ const CHK = "schematic-checklist.md"
 
 function expression() {
   return [
-    switchingPart("j_exp", { T: "EXP_TIP_J", R: "EXP_RING", S: GND, RN: "EXP_RN", TN: NC, SN: NC }, { "no plug": [["R", "RN"]], "plug in": [] }, AUDIO_JACK_KEPT,
-      `${CHK}:197 (CTL-09, ring = reference, tip = wiper, sleeve = GND); analog.md:340 (ring-normal); pins and contacts: ${READINGS}; CR-SEED-KEPT; ${NO_ESD}`),
     diode("d_refblk", VREF_A, "REF_OUT", SCHOTTKY_SIGNAL,
       `analog.md:307 (U_REFBLK from VREF_A to the ring reference, blocking back-feed; R-17, R-19); CR-SEED-EXPRESSION (BAT43 for the LM66100); CR-SEED-IO`),
     diode("d_rclamp", GND, "REF_OUT", SCHOTTKY_SIGNAL, "analog.md:310 (D_RCLAMP cathode at the VOUT node, anode GND); CR-SEED-EXPRESSION (BAT43)"),
@@ -140,15 +143,11 @@ function midiOut() {
     ...[1, 2, 3, 4].map((k) => resistor(`r_ra${k}`, "130", "MIDI_DRAIN", "MIDI_OUT_RING", metalFilmResistor("130R"),
       `${R26}: RA, four 130 ohm in parallel, to MIDI pin 4; ${CA033} p. 5 (four 130 ohm in parallel for 0.5 W); RP-054 (pin 4 on the ring)`)),
     resistor("r_rc", "10", "MIDI_OUT_TIP", GND, metalFilmResistor("10R"), `${R26}: pin 5 through RC 10 ohm to GND; ${CA033} p. 2 Figure 1 (RC 10 ohm at 3.3 V); RP-054 (pin 5 on the tip)`),
-    part("j_midi_out", "connector", { T: "MIDI_OUT_TIP", R: "MIDI_OUT_RING", S: GND }, MIDI_JACK,
-      `spec Decisions (MIDI on 3.5 mm TRS, Type A); RP-054 p. 1 (tip pin 5, ring pin 4, sleeve pin 2); ${CA033} p. 2 (pin 2 tied to ground on the transmitter); CR-SEED-MIDI-JACK (pads T, R, S on disk); ${NO_ESD}`),
   ]
 }
 
 function midiIn() {
   return [
-    part("j_midi_in", "connector", { T: "MIDI_IN_TIP", R: "MIDI_IN_RING", S: NC }, MIDI_JACK,
-      `spec Decisions (TRS Type A); RP-054 p. 1; ${CA033} p. 3 (pin 2 and the shield: no DC path to the receiver's ground; the optional 0.1 uF not fitted); CR-SEED-MIDI-JACK; ${NO_ESD}`),
     resistor("r_rb", "220", "MIDI_IN_TIP", "MIDI_IN_K", metalFilmResistor("220R"), `${CA033} p. 3 Figure 2 (RB 220 ohm in the pin 5 line); CR-SEED-MIDI`),
     part("u_midiin", "ic", { "1": "MIDI_IN_RING", "2": "MIDI_IN_K", "3": NC, "4": RX, "5": GND, "6": V_MIDI }, MIDI_IN_OPTO,
       `${CA033} p. 3 Figure 2 (pin 4 to the opto's anode); CR-SEED-MIDI-IN (H11L1M; onsemi H11L3M/D Rev. 4 p. 1: 1 anode, 2 cathode, 4 VO, 5 GND, 6 VCC; pin 3 not drawn there)`),
@@ -186,5 +185,5 @@ function spares() {
 }
 
 export function ioBlock(): Network {
-  return block([...expression(), ...hwRev(), ...midiOut(), ...midiIn(), ...usb(), ...spares()], IO_PORTS)
+  return block([...junctionsOf("io"), ...expression(), ...hwRev(), ...midiOut(), ...midiIn(), ...usb(), ...spares()], IO_PORTS)
 }

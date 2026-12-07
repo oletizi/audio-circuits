@@ -49,16 +49,17 @@ describe("powerBlock", () => {
     for (const p of PORTS) expect(block.ports[p]).toBe(p)
   })
 
-  test("the reverse-polarity diode sits in series between J_DC and VIN_MOD", () => {
-    const jack = component(block, "j_dc")
-    const sleeve = netOf(jack, "2")
-    expect(netOf(jack, "1")).toBe("GND")
+  test("the reverse-polarity diode sits in series between the 9V junction (J_DC's place) and VIN_MOD", () => {
+    const jack = component(block, "jn_9v")
+    const sleeve = netOf(jack, "+9V")
+    expect(sleeve).toBe(POWER_NETS.jack)
+    expect(netOf(jack, "GND")).toBe("GND")
     const dMod = component(block, "d_mod")
     expect(netOf(dMod, "anode")).toBe(sleeve)
     expect(netOf(dMod, "cathode")).toBe("VIN_MOD")
     // Nothing else reaches VIN_MOD in this block, and nothing on the jack's +V net bypasses a diode.
     expect(members(block, "VIN_MOD")).toEqual(["d_mod.cathode"])
-    expect(members(block, sleeve)).toEqual(["d_9v.anode", "d_mod.anode", "j_dc.2"])
+    expect(members(block, sleeve)).toEqual(["d_9v.anode", "d_mod.anode", "jn_9v.+9V"])
     expect(netOf(component(block, "d_9v"), "cathode")).toBe("VIN_9V")
     expect(component(block, "d_mod").part?.mpn).toBe("1N5819RLG")
   })
@@ -119,12 +120,13 @@ describe("powerBlock", () => {
     expect(top.parameters).toEqual(bottom.parameters)
   })
 
-  test("every component is through-hole, carries a part number and states its source", () => {
+  test("every component is through-hole, carries a part number (or is the 9V junction, holes with no part) and states its source", () => {
     for (const c of block.components) {
       const fp = c.part?.footprint
       if (fp === undefined) throw new Error(`${c.id} has no footprint`)
       expect(isThroughHole(fp, DIR, PROJECT_FOOTPRINT_LIBRARIES)).toBe(true)
-      expect(c.part?.mpn ?? "").not.toBe("")
+      if (c.id === "jn_9v") expect(c.part?.mpn).toBeUndefined()
+      else expect(c.part?.mpn ?? "").not.toBe("")
       expect(c.provenance?.source ?? "").not.toBe("")
     }
   })

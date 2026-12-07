@@ -1,11 +1,9 @@
 /**
- * The h7 Seed bench board's project footprint library (plan Task 4b): footprints for through-hole
- * parts the installed KiCad libraries do not ship, each drawn from its manufacturer's drawing, which
- * its `descr` and `docs/h7-seed-prototype/decisions.md` cite.
+ * The h7 Seed bench board's project footprint library: the junction footprints, `Junction_1x0N_P2.54mm_<pins>`, written
+ * by `./junction-footprints.ts` (bench plan Task 2; CR-BENCH-JUNCTION-FOOTPRINTS in docs/h7-seed-bench/decisions.md).
  *
- * - `Potentiometer_Bourns_PTV09A-6_Single_Vertical`: CR-SEED-POT-PTV09 (written by
- *   docs/h7-seed-prototype/small-pots/footprint.ts).
- * - `BarrelJack_CUI_PJ-057AH_Horizontal`: CR-SEED-DC-JACK.
+ * The fork copied the prototype's PTV09A-6 pot and PJ-057AH DC jack footprints here; bench plan Task 3 moved both parts
+ * off the board and deleted the two footprints (CR-BENCH-FORK; supersede means delete).
  *
  * The nickname is `h7_seed_bench`, so an fpid is `h7_seed_bench:<Name>`. Pass
  * `PROJECT_FOOTPRINT_LIBRARIES` to `footprintPadKinds` / `isThroughHole` (`lib/kicad/footprint-pads.ts`);
