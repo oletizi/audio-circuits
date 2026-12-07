@@ -37,8 +37,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { splitLibId } from "../../lib/kicad/symbol-library.ts"
 import { VENDORED_CHECKOUT_NAMES } from "../../lib/not-source.ts"
-import { installedFootprintLibraries, resolveFootprintOnDisk } from "./footprint-library.ts"
-import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
+import { installedFootprintLibraries, resolveFootprintOnDisk, PROJECT_FOOTPRINT_LIBRARIES } from "./footprint-library.ts"
 import { installedSymbolNames, symbolLibraryFile } from "./symbol-library-disk.ts"
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..", "..")
