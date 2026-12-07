@@ -3,44 +3,38 @@
 Read by `draughting/pages/place.py` (op-list 01), `02-wire.py` and `draughting/pages/text_edits.py`.
 Nothing here is computed from the draft.
 
-The block (`circuits/h7-seed-bench/blocks/bypass.ts`): the input jacks J4 (tip on IN_TIP_L) and
-J5 (tip on IN_TIP_R, its tip-normal TN on IN_TIP_L), the output jacks J6 (tip on OUT_JACK_L) and J7
-(tip on OUT_JACK_R), every sleeve on GND and every other contact open (the intent's no-connects);
-the relays K1 and K2, `Relay:G6K-2`: coil 1 on V_COIL and 8 on RELAY_DRV, COM 3 and 6 on the jack
-nets, NC 2 and 7 on BYP_L and BYP_R (K1 to K2), NO 4 and 5 on FX_IN_L and FX_IN_R (K1) and FX_OUT_L
-and FX_OUT_R (K2); Q1 (TN0702, `Transistor_FET:Q_NMOS_SGD`, 1 S, 2 G, 3 D; CR-SEED-RELAY-DRIVER-PINS)
-drain RELAY_DRV, source GND, gate RELAY_GATE; R9 (3.9 k) from RELAY_EN to the gate, R10 (15 k) from
-the gate to GND; per coil a 1N4148 (D3, D5) from RELAY_DRV to SUP_IN or SUP_OUT and a 1N5242B (D4,
-D6) from V_COIL to the same node, cathode to cathode.
+The block (`circuits/h7-seed-bench/blocks/bypass.ts`, the box version's with the four audio jacks moved
+off the board, CR-BENCH-OFF-BOARD-PARTS): the input junctions J23 (IN L: T on IN_TIP_L, S on GND) and
+J24 (IN R: T on IN_TIP_R, S on GND, TN on IN_TIP_L), the output junctions J25 (OUT L: T on
+OUT_JACK_L) and J26 (OUT R: T on OUT_JACK_R), each S on GND (CR-BENCH-PIN-NAMES); the relays K1 and
+K2, `Relay:G6K-2`: coil 1 on V_COIL and 8 on RELAY_DRV, COM 3 and 6 on the jack nets, NC 2 and 7 on
+BYP_L and BYP_R (K1 to K2), NO 4 and 5 on FX_IN_L and FX_IN_R (K1) and FX_OUT_L and FX_OUT_R (K2); Q1
+(TN0702, `Transistor_FET:Q_NMOS_SGD`, 1 S, 2 G, 3 D; CR-SEED-RELAY-DRIVER-PINS) drain RELAY_DRV,
+source GND, gate RELAY_GATE; R9 (3.9 k) from RELAY_EN to the gate, R10 (15 k) from the gate to GND;
+per coil a 1N4148 (D3, D5) from RELAY_DRV to SUP_IN or SUP_OUT and a 1N5242B (D4, D6) from V_COIL to
+the same node, cathode to cathode.
 
-These are the h7 pedal's jacks_byp parts less its four ESD diodes and its PF_TRIP pull-down
-(Q11), with the coil rail V_COIL for 3V3_P and the driver a TN0702 for the AO3400A (the same pin
-geometry, other numbers); so the page takes that page's placement
-(`drafted/h7-platform/h7-pedal/repair/jacks_byp/layout.py`) for the parts it shares, and reads
-the same way, west to east along the audio path, the right channel above the left as the relays'
-pin order puts it:
+The relays, their suppressors and the driver keep the box version's placement and wiring (itself the
+h7 pedal's jacks_byp page's). What differs is the four jack ends:
 
-- The input jacks at the west, J5 (right) over J4 (left), pins facing east; J4 mirrored top to
-  bottom. J5's T runs straight east to K1's COM 6 (IN_TIP_R); J5's TN and J4's T join on a vertical
-  and run east to K1's COM 3 (IN_TIP_L).
-- K1 turned 90 and mirrored left to right, K2 turned 90 unmirrored, their NC, NO and coil-1 pins
-  facing each other across the gap: FX_IN_R's and FX_OUT_R's labels, BYP_R straight from K1 to K2,
-  FX_IN_L's and FX_OUT_L's labels, BYP_L straight, and the V_COIL row from K1's coil to K2's.
-- Each coil's suppressor hangs from the V_COIL row near its relay: the 1N5242B (anode up), then the
-  1N4148 (anode down) onto the RELAY_DRV row under the relays. V_COIL's label hangs between them.
-- RELAY_DRV: K1's coil 8 west and down, the row east past both suppressors and Q1's drain, and up to
-  K2's coil 8.
-- Under the RELAY_DRV row: Q1 upright, its gate row running west past R10 (down to GND) to R9, whose
-  far end runs west to RELAY_EN's label.
-- The output jacks at the east, J7 (right) over J6 (left), pins facing west: J7 mirrored left to
-  right, J6 turned 180. K2's COM 6 runs straight east to J7's T; K2's COM 3 east and down to J6's T.
-- GND: a row along the bottom, the lower jacks' sleeves dropping to it and R10 and Q1 dropping to it
-  from the driver; each upper jack's sleeve rises to a short row over it, which runs to a vertical
-  down that outer edge of the page to the bottom row; GND's label at the bottom row's west end.
+- The input junctions at the west. J24 (IN R) turned 270, its three pads on top, T east, S in the
+  middle, TN west: T rises to the right channel's tip row and runs straight east to K1's COM 6
+  (IN_TIP_R); S rises past it to a short GND row over the jacks, which runs west to a vertical down
+  the page's west edge to the bottom GND row; TN rises a little and runs west to the IN_TIP_L
+  vertical. J24's pad order (T, S, TN) puts S between the two tip nets, so its sleeve leaves upward,
+  outside them, and IN_TIP_L reaches K1's COM 3 from below: the vertical runs down past J24 to a row
+  under it, which runs east and rises into K1's COM 3. J23 (IN L) turned 90 under that row, its two
+  pads at its foot: T drops, runs west and rises into the IN_TIP_L vertical; S drops to the bottom
+  GND row.
+- The output junctions at the east, pins facing west: J26 (OUT R) mirrored top to bottom so its S is
+  over its T; K2's COM 6 runs straight east to J26's T, and J26's S runs west, up to the short GND
+  row over it, and east to the east vertical. J25 (OUT L) upright: K2's COM 3 east and down to J25's
+  T; its S west to a drop to the bottom GND row.
 
 Symbol geometry (read from the draft's lib_symbols), at rotation 0, unmirrored, sheet coordinates:
-Connector_Audio:NMJ6HCD2 every pin 200 east, S 200 north, SN 100 north, R level, RN 100 south, T 200
-south, TN 300 south; Relay:G6K-2 north side (300 north) 1 at 400 west, 2 at 100 west, 4 at 100 east,
+h7_seed_bench junctions (Connector_Generic:Conn_01x0N's geometry) every pad 200 west, the first level
+with the origin and each next 100 south (turned 270: pads 200 north, the first 100 east for three
+pads; turned 90: pads 200 south, the first at the origin, the next 100 east); Relay:G6K-2 north side (300 north) 1 at 400 west, 2 at 100 west, 4 at 100 east,
 7 at 300 east, 5 at 500 east, south side (300 south) 8 at 400 west, 3 level, 6 at 400 east;
 Transistor_FET:Q_NMOS_SGD 2 G 200 west, 3 D 100 east 200 north, 1 S 100 east 200 south;
 Device:D_Zener and Diode:1N4148 pin 1 (K) 150 west, pin 2 (A) 150 east; Device:R pin 1 150 north,
@@ -61,9 +55,12 @@ Y_DRV = 4400         # the RELAY_DRV row under the relays
 Y_GATE = 4600        # RELAY_GATE, west from Q1's gate
 Y_GND = 5200         # the GND row
 X_GND_W = 1500       # the west GND vertical
+Y_IN_L_LOW = 3600    # IN_TIP_L's row under J24, east to its rise into K1's COM 3
+X_IN_L_RISE = 3600   # where that row rises to K1's COM 3
+Y_TN = 3000          # J24's TN turns west here
+Y_J23_T = 4500       # J23's T turns west here
 X_GND_LABEL = 1300   # GND's label
-X_SLEEVE_W = 2500    # the input jacks' sleeve runs turn here
-X_TIP_L = 2700       # J5's TN and J4's T join on this vertical
+X_TIP_L = 1700       # J24's TN and J23's T join on this vertical
 X_DRV_W = 3800       # K1's coil 8 drops here to the RELAY_DRV row
 X_LABEL_W = 4000     # RELAY_EN's label
 X_FX_IN = 4800       # FX_IN_L's and FX_IN_R's labels
@@ -76,8 +73,8 @@ X_GND_E = 9900       # the east GND vertical
 
 # ref: (x, y, rotation, mirror)
 PARTS = {
-    "J5": (2100, 2700, 0, "none"),
-    "J4": (2100, 3900, 0, "x"),
+    "J24": (2100, 3300, 270, "none"),
+    "J23": (2300, 4100, 90, "none"),
     "K1": (4300, 3300, 90, "y"),
     "D4": (4800, 3850, 90, "none"),
     "D3": (4800, 4250, 270, "none"),
@@ -87,14 +84,14 @@ PARTS = {
     "R9": (4400, Y_GATE, 90, "none"),
     "R10": (5300, 4750, 0, "none"),
     "Q1": (5900, 4600, 0, "none"),
-    "J7": (9300, 2700, 0, "y"),
-    "J6": (9300, 3900, 180, "none"),
+    "J26": (9300, Y_TIP_R, 0, "x"),
+    "J25": (9300, 3900, 0, "none"),
 }
 
 # Offsets in mm, as the pedal's jacks_byp page sets them for the same parts.
 FIELDS = {
-    "J5": below(11.43, 13.97),
-    "J4": below(8.89, 11.43),
+    "J24": fields((3.81, 2.54, "left"), (3.81, 5.08, "left")),
+    "J23": fields((6.35, -1.27, "left"), (6.35, 1.27, "left")),
     "K1": above(20.32, 17.78),
     "D4": east(2.54),
     "D3": east(2.54),
@@ -104,8 +101,8 @@ FIELDS = {
     "R9": fields((0, -2.159, None), (0, 2.159, None)),
     "R10": east(1.778),
     "Q1": fields((6.35, -1.27, "left"), (6.35, 1.27, "left")),
-    "J7": below(11.43, 13.97),
-    "J6": below(8.89, 11.43),
+    "J26": fields((-1.27, 3.81, None), (-1.27, 6.35, None)),
+    "J25": below(5.08, 7.62),
 }
 RECT = (20.32, 50.8, 256.54, 137.16)
 TITLE = "h7-seed-bench: bypass"

@@ -17,8 +17,8 @@ sys.path.insert(0, str(HERE))
 import page  # noqa: E402
 import title_block  # noqa: E402
 from layout import (TITLE, X_COIL_LABEL, X_DRV_E, X_DRV_W, X_FX_IN, X_FX_OUT, X_GND_E, X_GND_LABEL,  # noqa: E402
-                    X_GND_W, X_LABEL_W, X_SLEEVE_E, X_SLEEVE_W, X_TIP_L, X_TIP_L_E, Y_COIL, Y_COIL_LABEL,
-                    Y_DRV, Y_GATE, Y_GND, Y_GND_TOP, Y_TIP_L, Y_TIP_R)
+                    X_GND_W, X_IN_L_RISE, X_LABEL_W, X_SLEEVE_E, X_TIP_L, X_TIP_L_E, Y_COIL, Y_COIL_LABEL,
+                    Y_DRV, Y_GATE, Y_GND, Y_GND_TOP, Y_IN_L_LOW, Y_J23_T, Y_TIP_L, Y_TIP_R, Y_TN)
 
 if len(sys.argv) != 5:
     raise SystemExit("usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out>")
@@ -30,7 +30,7 @@ def on_row(pin, y, what):
         raise SystemExit(f"02-wire: {pin} at {w.p(pin)} is not on {what} ({y})")
 
 
-for pin in ("J5.T", "K1.6", "K2.6", "J7.T"):
+for pin in ("K1.6", "K2.6", "J26.T"):
     on_row(pin, Y_TIP_R, "the right channel's tip row")
 for pin in ("K1.3", "K2.3"):
     on_row(pin, Y_TIP_L, "the left channel's tip row")
@@ -44,17 +44,16 @@ for a, b in (("K1.2", "K2.2"), ("K1.7", "K2.7"), ("K1.4", "K2.4"), ("K1.5", "K2.
     if w.y(a) != w.y(b):
         raise SystemExit(f"02-wire: {a} and {b} are not on one row")
 
-# The right channel: J5's T straight east to K1's COM 6; K2's COM 6 straight east to J7's T.
-w.path("IN_TIP_R", "J5.T", "K1.6")
-w.path("OUT_JACK_R", "K2.6", "J7.T")
+# The right channel: J24's T up to the tip row and east to K1's COM 6; K2's COM 6 straight east to J26's T.
+w.path("IN_TIP_R", "J24.T", (w.x("J24.T"), Y_TIP_R), "K1.6")
+w.path("OUT_JACK_R", "K2.6", "J26.T")
 
-# The left channel: J5's TN and J4's T join on a vertical, which runs east to K1's COM 3; K2's COM 3
-# east, down to J6's T.
-w.path("IN_TIP_L", "J5.TN", (X_TIP_L, w.y("J5.TN")))
-w.path("IN_TIP_L", "J4.T", (X_TIP_L, w.y("J4.T")))
-w.path("IN_TIP_L", (X_TIP_L, w.y("J5.TN")), (X_TIP_L, Y_TIP_L), (X_TIP_L, w.y("J4.T")))
-w.path("IN_TIP_L", (X_TIP_L, Y_TIP_L), "K1.3")
-w.path("OUT_JACK_L", "K2.3", (X_TIP_L_E, Y_TIP_L), (X_TIP_L_E, w.y("J6.T")), "J6.T")
+# The left channel: J24's TN up and west to the IN_TIP_L vertical, J23's T down, west and up into it;
+# the vertical's row under J24 east and up into K1's COM 3. K2's COM 3 east, down to J25's T.
+w.path("IN_TIP_L", "J24.TN", (w.x("J24.TN"), Y_TN), (X_TIP_L, Y_TN), (X_TIP_L, Y_IN_L_LOW), (X_TIP_L, Y_J23_T),
+       (w.x("J23.T"), Y_J23_T), "J23.T")
+w.path("IN_TIP_L", (X_TIP_L, Y_IN_L_LOW), (X_IN_L_RISE, Y_IN_L_LOW), (X_IN_L_RISE, Y_TIP_L), "K1.3")
+w.path("OUT_JACK_L", "K2.3", (X_TIP_L_E, Y_TIP_L), (X_TIP_L_E, w.y("J25.T")), "J25.T")
 
 # Across the gap: BYP_R and BYP_L straight from K1 to K2; the NO pins each to its label.
 w.path("BYP_R", "K1.7", "K2.7")
@@ -87,14 +86,14 @@ w.label("RELAY_EN", (X_LABEL_W, Y_GATE), 180)
 # GND: over each upper jack a short row takes its sleeve and runs to a vertical down the page's outer
 # edge to the bottom row; the bottom row takes the lower jacks' sleeves and the driver. GND's label
 # at the row's west end.
-w.path("GND", "J5.S", (X_SLEEVE_W, w.y("J5.S")), (X_SLEEVE_W, Y_GND_TOP), (X_GND_W, Y_GND_TOP), (X_GND_W, Y_GND))
-w.path("GND", "J7.S", (X_SLEEVE_E, w.y("J7.S")), (X_SLEEVE_E, Y_GND_TOP), (X_GND_E, Y_GND_TOP), (X_GND_E, Y_GND))
-w.path("GND", "J4.S", (X_SLEEVE_W, w.y("J4.S")), (X_SLEEVE_W, Y_GND))
-w.path("GND", "J6.S", (X_SLEEVE_E, w.y("J6.S")), (X_SLEEVE_E, Y_GND))
+w.path("GND", "J24.S", (w.x("J24.S"), Y_GND_TOP), (X_GND_W, Y_GND_TOP), (X_GND_W, Y_GND))
+w.path("GND", "J26.S", (X_SLEEVE_E, w.y("J26.S")), (X_SLEEVE_E, Y_GND_TOP), (X_GND_E, Y_GND_TOP), (X_GND_E, Y_GND))
+w.path("GND", "J23.S", (w.x("J23.S"), Y_GND))
+w.path("GND", "J25.S", (X_SLEEVE_E, w.y("J25.S")), (X_SLEEVE_E, Y_GND))
 drops = ("R10.2", "Q1.1")
 for pin in drops:
     w.path("GND", pin, (w.x(pin), Y_GND))
-row = [(X_GND_LABEL, Y_GND), (X_GND_W, Y_GND), (X_SLEEVE_W, Y_GND)] + [(w.x(p), Y_GND) for p in drops]
+row = [(X_GND_LABEL, Y_GND), (X_GND_W, Y_GND), (w.x("J23.S"), Y_GND)] + [(w.x(p), Y_GND) for p in drops]
 w.path("GND", *row, (X_SLEEVE_E, Y_GND), (X_GND_E, Y_GND))
 w.label("GND", (X_GND_LABEL, Y_GND), 180)
 
