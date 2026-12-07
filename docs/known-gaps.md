@@ -5098,3 +5098,20 @@ to be resumed once the circuit is proven, with surface-mount parts; G333's
 bench board is a separate version, with its own name, files and iteration,
 not an amendment of the box-fitted one. G333 binds the bench version only, so
 G329-G332 are not withdrawn: they stay with the paused box-fitted version.
+
+### G335 - OWNER DECISION, 2026-12-07: the h7 Seed bench board's size fits orthogonally behind a Eurorack front panel in a Eurorack frame
+
+**Their words, verbatim:**
+
+> *"The board size should be constrained to what will fit orthogonally to a eurorack front panel in a eurorack frame"*
+
+Said after the bench-board implementation plan (docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md)
+was revised for its third-party review, whose ruling CR-BENCH-OUTLINE-SEARCH
+took the smallest rectangle the placer and router succeed on, with no upper
+bound. What it binds: the bench board's outline fits a Eurorack frame with the
+board's plane perpendicular to a front panel: one side no longer than the room
+between the frame's rails behind a 3U panel, the other no longer than the
+frame's usable depth behind the panel. The figures are to be sourced (Doepfer:
+3U panel height 128.5 mm; usable depth behind the panel varies by case, about
+70-140 mm), not remembered. The bench board is still not fitted to an
+enclosure (G333); this bounds its size.
