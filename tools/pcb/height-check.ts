@@ -26,13 +26,20 @@
  * keeps the verdict from passing. Two parts in DIFFERENT options of one alternative are never fitted together and are
  * not judged against each other; two parts of one option are (review M1). Board hardware is `hardware`.
  *
+ * UNDER THE BENCH PROFILE (h7 Seed bench board plan, Task 6; G333: a bench board, fitted to no enclosure) there is no
+ * panel, lip or back plate, so NO FACE ROOM IS JUDGED and none is reported; `notJudged` names what was not, and the
+ * run's check detail carries it, so the absence is never read as a pass. Pot bodies, leads over bodies and the Seed's
+ * bottom-side parts are judged as under the box, in the bench board's frame (`./height-pairs.ts`). The enclosure
+ * notions of the heights (`throughPanel`, `openFits`, `referenceFit`, `hungBoards`) must be empty, and the Seed record
+ * must say which face it is on, or the check refuses (`requireProfileHeights`, `./height-rules.ts`).
+ *
  * `bun tools/pcb/height-check.ts <board-dir> [<board.kicad_pcb>] [--json]`
  */
 import path from "node:path"
 import type { GeometryPoint } from "./board-geometry.ts"
 import { readBoardBodies } from "./board-bodies.ts"
 import { loadPcbBoardConfig } from "./board-config.ts"
-import { bodySpan, frameOf, heightFor, toBoxPlan, type BoxRules, type HeightRules, type PartHeight } from "./height-rules.ts"
+import { bodySpan, frameOf, heightFor, requireProfileHeights, toBoxPlan, type BoxProfile, type HeightRules, type MechanicalProfile, type PartHeight } from "./height-rules.ts"
 import {
   clearance, floorUnder, fmt, leadOverBody, otherOption, overHungBoards, potFindings, seedFindings, type Checked, type HeightFinding,
 } from "./height-pairs.ts"
@@ -48,7 +55,13 @@ export interface HeightOptions {
   readonly mainBoard?: readonly GeometryPoint[]
 }
 
-function faceRoom(c: Checked, rules: HeightRules, box: BoxRules): HeightFinding {
+/** The judgements the height check does not make under a profile, as its detail names them. */
+export function notJudged(profile: MechanicalProfile): readonly string[] {
+  return profile.kind === "box" ? [] : ["face rooms (no enclosure, G333)", "the Seed against the back plate (no enclosure, G333)"]
+}
+
+function faceRoom(c: Checked, rules: HeightRules, profile: BoxProfile): HeightFinding {
+  const box = { ...profile.enclosure, ...profile.frame }
   const { body, height, frame } = c
   const span = bodySpan(body.side, height, frame)
   const onHung = frame.board !== "main"
@@ -91,7 +104,8 @@ const near = (a: Checked, b: Checked): boolean => {
 }
 
 /** Every height finding on the board; see the module comment for what each is. */
-export function heightsFit(boardPath: string, rules: HeightRules, box: BoxRules, volumes: readonly LayoutVolume[], options: HeightOptions): HeightFinding[] {
+export function heightsFit(boardPath: string, rules: HeightRules, profile: MechanicalProfile, volumes: readonly LayoutVolume[], options: HeightOptions): HeightFinding[] {
+  requireProfileHeights(rules, profile, "heights")
   const out: HeightFinding[] = []
   const checked: Checked[] = []
   for (const body of readBoardBodies(boardPath)) {
@@ -106,7 +120,7 @@ export function heightsFit(boardPath: string, rules: HeightRules, box: BoxRules,
       out.push({ ref: body.ref, region: "its own height", status: "open", detail: error instanceof Error ? error.message : String(error) })
       continue
     }
-    const frame = frameOf(body, rules, box, options.mainBoard)
+    const frame = frameOf(body, rules, profile, options.mainBoard)
     if (frame === undefined) {
       out.push({ ref: body.ref, region: "off every described board", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), on neither the main board nor a hung board the layout data describes: no z frame to judge it in` })
       continue
@@ -121,18 +135,18 @@ export function heightsFit(boardPath: string, rules: HeightRules, box: BoxRules,
     }
     const c: Checked = { body, height, frame, plan: body.courtyard.map((ring) => ring.map((p) => toBoxPlan(p, frame))) }
     checked.push(c)
-    out.push(faceRoom(c, rules, box))
+    if (profile.kind === "box") out.push(faceRoom(c, rules, profile))
   }
-  for (const pot of checked) out.push(...potFindings(pot, checked.filter((c) => near(c, pot)), rules, box, options.related))
+  for (const pot of checked) out.push(...potFindings(pot, checked.filter((c) => near(c, pot)), rules, profile, options.related))
   for (const lead of checked) {
     for (const body of checked) {
       if (lead.body.side === body.body.side || otherOption(options.related, lead.body.ref, body.body.ref) || !near(lead, body)) continue
-      const finding = leadOverBody(lead, body, rules, box)
+      const finding = leadOverBody(lead, body, rules, profile)
       if (finding !== undefined) out.push(finding)
     }
   }
-  out.push(...seedFindings(checked, rules, box, volumes))
-  out.push(...overHungBoards(checked, rules, box))
+  out.push(...seedFindings(checked, rules, profile, volumes))
+  out.push(...overHungBoards(checked, rules, profile))
   return out
 }
 
@@ -152,10 +166,11 @@ if (import.meta.main) {
   const config = loadPcbBoardConfig(path.resolve(dir))
   const inputs = await layoutCheckInputs(config)
   const board = rest.find((a) => a !== "--json") ?? path.join(config.dir, `${config.basename}.kicad_pcb`)
-  const findings = heightsFit(board, inputs.rules, inputs.box, inputs.data.volumes, { related: inputs.related, ...(inputs.mainBoard !== undefined ? { mainBoard: inputs.mainBoard } : {}) })
+  const findings = heightsFit(board, inputs.rules, inputs.profile, inputs.data.volumes, { related: inputs.related, ...(inputs.mainBoard !== undefined ? { mainBoard: inputs.mainBoard } : {}) })
   if (rest.includes("--json")) console.log(JSON.stringify(findings, null, 2))
   else for (const f of findings.filter((x) => x.status !== "fits")) console.log(`  ${f.status.toUpperCase()} ${f.ref} (${f.region}): ${f.detail}`)
   const verdict = heightVerdict(findings)
-  console.log(`heights: ${verdict} (${findings.length} finding(s); ${findings.filter((f) => f.status === "fits").length} fit)`)
+  const skipped = notJudged(inputs.profile)
+  console.log(`heights: ${verdict} (${findings.length} finding(s); ${findings.filter((f) => f.status === "fits").length} fit)${skipped.length > 0 ? `; not judged: ${skipped.join("; ")}` : ""}`)
   process.exit(verdict === "pass" ? 0 : 1)
 }

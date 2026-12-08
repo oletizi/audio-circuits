@@ -2,11 +2,13 @@
  * THE VIEWS OF A BOARD FOR THE OWNER (plan 2 Task 8), ported from the phase-1 probe's `render.sh`
  * (`docs/superpowers/plans/2026-11-12-agent-pcb-place-and-route-phase-1-execution/task-10-probe/scripts/render.sh`):
  * five views, because a two-layer board with a ground pour cannot be read from one - both coppers, the front copper,
- * the back copper mirrored (where the pour is), and a 3D raytrace of each side - and, for a board in a box, the box
- * view (`./box-view.ts`).
+ * the back copper mirrored (where the pour is), and a 3D raytrace of each side - and the mechanical view
+ * (`./box-view.ts`): for a board in a box the box view (`box-view.svg`), for a board under the bench profile the bench
+ * view (`bench-view.svg`: outline, holes, the Seed's outline, volumes, courtyards; h7 Seed bench board plan, Task 6).
  *
  * The kicad-cli arguments are render.sh's, unchanged. A board whose `pcb-board.json` declares no `layoutData` has no
- * box, and the result says so by name (`boxView` carries the reason) rather than leaving the view out silently.
+ * mechanical frame, and the result says so by name (`boxView` carries the reason) rather than leaving the view out
+ * silently.
  *
  *     bun tools/pcb/render-board.ts <board-dir> <seed> [<seed> ...]
  *
@@ -20,7 +22,7 @@ import path from "node:path"
 import { spawnSync } from "node:child_process"
 import { defaultKicadCli } from "../../lib/kicad/install.ts"
 import { loadPcbBoardConfig, type PcbBoardConfig } from "./board-config.ts"
-import { writeBoxView } from "./box-view.ts"
+import { viewKind, writeBoxView } from "./box-view.ts"
 import { RUNS_DIR } from "./run-layout.ts"
 
 export const VIEWS: readonly { readonly file: string; readonly args: readonly string[] }[] = [
@@ -34,8 +36,8 @@ export const VIEWS: readonly { readonly file: string; readonly args: readonly st
 export interface Rendered {
   readonly board: string
   readonly files: readonly string[]
-  /** The box view's files, or the reason the board has none. */
-  readonly boxView: { readonly files: readonly string[] } | { readonly notDrawn: string }
+  /** The mechanical view's files (the box view, or the bench view for a bench board), or the reason the board has none. */
+  readonly boxView: { readonly kind: "box" | "bench"; readonly files: readonly string[] } | { readonly notDrawn: string }
 }
 
 export async function renderBoard(config: PcbBoardConfig, board: string, dest: string): Promise<Rendered> {
@@ -55,7 +57,8 @@ export async function renderBoard(config: PcbBoardConfig, board: string, dest: s
   if (config.layoutData === undefined) {
     return { board, files, boxView: { notDrawn: `${config.dir}/pcb-board.json declares no "layoutData", so this board has no box to draw it in` } }
   }
-  return { board, files, boxView: { files: await writeBoxView(config, board, path.join(dest, "box-view")) } }
+  const kind = await viewKind(config)
+  return { board, files, boxView: { kind, files: await writeBoxView(config, board, path.join(dest, `${kind}-view`)) } }
 }
 
 if (import.meta.main) {

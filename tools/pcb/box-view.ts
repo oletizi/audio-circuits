@@ -14,6 +14,11 @@
  * The volumes are numbered on the drawing and named, with their z range, in the key beside it: several share one plan
  * (the Seed's body and its underside), so a label on each polygon would sit on top of another.
  *
+ * THE BENCH VIEW (h7 Seed bench board plan, Task 6): a board under the bench profile has no box, so its view is the
+ * board in its own frame, seen from above - the outline, cut-outs and holes, the keep-outs, the outlines of what is
+ * mounted over it (its Seed), every volume and every courtyard - with no box, bosses or corner allowances, since there
+ * are none. The plan is the board outline's extent plus the margin.
+ *
  * This is a drawing for the owner to look at. Nothing here judges it.
  */
 import fs from "node:fs"
@@ -23,7 +28,7 @@ import { defaultKicadPython } from "../../lib/kicad/install.ts"
 import type { PcbBoardConfig } from "./board-config.ts"
 import type { GeometryPoint } from "./board-geometry.ts"
 import { loadBoardGeometry } from "./geometry-source.ts"
-import { loadLayoutData } from "./layout-data.ts"
+import { loadLayoutData, type LayoutBox } from "./layout-data.ts"
 
 const COURTYARDS = path.join(import.meta.dir, "footprint-courtyards.py")
 const SCALE = 9
@@ -61,15 +66,24 @@ function courtyards(board: string): ReadonlyMap<string, Courtyard> {
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 const r2 = (v: number): string => (Math.round(v * 100) / 100).toString()
 
-/** Writes `<stem>.svg` and `<stem>.png`; returns both paths. */
+/** Which mechanical view a board gets: its layout data's profile, `box` or `bench`. */
+export async function viewKind(config: PcbBoardConfig): Promise<"box" | "bench"> {
+  return (await loadLayoutData(config)).bench !== undefined ? "bench" : "box"
+}
+
+/** Writes `<stem>.svg` and `<stem>.png` (the box view, or the bench view for a bench board); returns both paths. */
 export async function writeBoxView(config: PcbBoardConfig, board: string, stem: string): Promise<readonly string[]> {
   const geometry = await loadBoardGeometry(config)
   const data = await loadLayoutData(config)
   const yards = courtyards(board)
-  const { inside } = data.box
+  const box: LayoutBox | undefined = data.box
+  const xs = geometry.outline.map((p) => p.x)
+  const ys = geometry.outline.map((p) => p.y)
+  if (box === undefined && xs.length === 0) throw new Error(`${config.geometry ?? "geometry"}: a bench board's view is framed by its outline, and the outline has no points`)
+  const inside = box !== undefined ? box.inside : { xMin: Math.min(...xs), xMax: Math.max(...xs), yMin: Math.min(...ys), yMax: Math.max(...ys) }
   const x0 = inside.xMin - MARGIN
   const y0 = inside.yMin - MARGIN
-  const extentY = Math.max(inside.yMax, ...geometry.outline.map((p) => p.y)) + MARGIN
+  const extentY = Math.max(inside.yMax, ...ys) + MARGIN
   const width = Math.round((inside.xMax + MARGIN - x0) * SCALE) + KEY_WIDTH
   const height = Math.round((extentY - y0) * SCALE)
   const X = (x: number): string => r2((x - x0) * SCALE)
@@ -87,11 +101,13 @@ export async function writeBoxView(config: PcbBoardConfig, board: string, stem: 
     out.push(`<text x="${r2(x)}" y="${r2(y)}" font-size="${size}" fill="${fill}">${esc(s)}</text>`)
   }
 
-  out.push(`<rect x="${X(inside.xMin)}" y="${Y(inside.yMin)}" width="${r2((inside.xMax - inside.xMin) * SCALE)}" height="${r2((inside.yMax - inside.yMin) * SCALE)}" fill="none" stroke="#1b1b1b" stroke-width="2"/>`)
-  for (const c of data.box.cornerAllowances) {
-    out.push(`<rect x="${X(c.xMin)}" y="${Y(c.yMin)}" width="${r2((c.xMax - c.xMin) * SCALE)}" height="${r2((c.yMax - c.yMin) * SCALE)}" fill="none" stroke="#1b1b1b" stroke-dasharray="4 3"/>`)
+  if (box !== undefined) {
+    out.push(`<rect x="${X(inside.xMin)}" y="${Y(inside.yMin)}" width="${r2((inside.xMax - inside.xMin) * SCALE)}" height="${r2((inside.yMax - inside.yMin) * SCALE)}" fill="none" stroke="#1b1b1b" stroke-width="2"/>`)
+    for (const c of box.cornerAllowances) {
+      out.push(`<rect x="${X(c.xMin)}" y="${Y(c.yMin)}" width="${r2((c.xMax - c.xMin) * SCALE)}" height="${r2((c.yMax - c.yMin) * SCALE)}" fill="none" stroke="#1b1b1b" stroke-dasharray="4 3"/>`)
+    }
+    for (const b of box.bosses) out.push(`<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="${r2(1.5 * SCALE)}" fill="none" stroke="#1b1b1b"/>`)
   }
-  for (const b of data.box.bosses) out.push(`<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="${r2(1.5 * SCALE)}" fill="none" stroke="#1b1b1b"/>`)
 
   out.push(`<polygon points="${pts(geometry.outline)}" fill="#f3efe2" stroke="#6b5b2e" stroke-width="2"/>`)
   for (const c of geometry.cutouts) out.push(`<polygon points="${pts(c.polygon)}" fill="#ffffff" stroke="#6b5b2e" stroke-width="1.5"/>`)
@@ -128,16 +144,22 @@ export async function writeBoxView(config: PcbBoardConfig, board: string, stem: 
     text(kx, ky, s, size, fill)
     ky += size + 7
   }
-  line(`${path.basename(board)} in the box frame, seen from above`, 14)
-  line("box inside plan, bosses and corner allowances: black")
-  line("panel outline and cut-outs: brown; holes: white circles; drilled holes: crosses")
+  if (box !== undefined) {
+    line(`${path.basename(board)} in the box frame, seen from above`, 14)
+    line("box inside plan, bosses and corner allowances: black")
+    line("panel outline and cut-outs: brown; holes: white circles; drilled holes: crosses")
+  } else {
+    line(`${path.basename(board)} in its own frame, seen from above`, 14)
+    line("bench profile: no enclosure, so no box is drawn (G333)")
+    line("board outline and cut-outs: brown; holes: white circles; drilled holes: crosses")
+  }
   line("courtyards: green top face, purple dashed underside")
   line("keep-outs: red; Daisy Seed outline: blue", 13)
-  line("volumes, orange dashed, z from the main board's top face:", 13, "#ef6c00")
+  line(`volumes, orange dashed, z from the ${box !== undefined ? "main " : ""}board's top face:`, 13, "#ef6c00")
   data.volumes.forEach((v, i) => line(`${i + 1}  ${v.name}: z ${v.zMin.toFixed(2)} .. ${v.zMax.toFixed(2)} mm`, 12))
   line("keep-outs:", 11)
   for (const k of geometry.keepouts) line(`  ${k.name}`, 11)
-  line(`the plan is cut off ${MARGIN} mm outside the box; anything further out (parked parts) is not shown`, 11)
+  line(`the plan is cut off ${MARGIN} mm outside the ${box !== undefined ? "box" : "board outline"}; anything further out (parked parts) is not shown`, 11)
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.max(height, ky + 20)}" viewBox="0 0 ${width} ${Math.max(height, ky + 20)}" font-family="Helvetica, Arial, sans-serif">\n${out.join("\n")}\n</svg>\n`
   fs.mkdirSync(path.dirname(stem), { recursive: true })

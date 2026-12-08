@@ -24,12 +24,22 @@
  *   the box's plan to the panel's, its top face's z (or `{ open }`, the reason it is not on record) and its thickness
  *   (R42);
  * - `seed`: the module plugged into the board - the volume that is its body and how far its bottom-side parts reach
- *   toward our board - or `null` on a board that carries none (explicitly null, never absent);
+ *   toward our board - or `null` on a board that carries none (explicitly null, never absent). `side` says which face
+ *   of the board it is on: the bench profile requires it; the box profile knows only the underside, so there it is
+ *   absent or "bottom";
  * - `leadOverBodyExemptions`: owner decisions that a lead of one footprint over the body of another, on the other
  *   face, is not a collision, each with the decision and the owner's words, applied by name (R38).
+ *
+ * THE MECHANICAL PROFILE (`MechanicalProfile`, h7 Seed bench board plan Task 6): what the board's z frame is, and whether
+ * an enclosure is judged. Every profile has a frame (`FrameRules`: the underside's z and the tolerance every room is
+ * net of); the box profile adds the enclosure (`EnclosureRules`: the panel, the lip, the rim, the back plate), read
+ * from the layout data's `box`; the bench profile has none, and its layout data's `bench` gives the frame. Under the
+ * bench profile `throughPanel`, `openFits`, `referenceFit` and `hungBoards` are enclosure notions, so they must be
+ * empty or the heights refuse (`requireProfileHeights`): a bench board that carried one would have a judgement in its
+ * data that no check makes.
  */
 import type { GeometryPoint } from "./board-geometry.ts"
-import type { LayoutBox } from "./layout-data.ts"
+import type { BenchFrame, LayoutBox, LayoutData } from "./layout-data.ts"
 import { onBoundary, strictlyInside, type PlanRect } from "./plan-geometry.ts"
 
 export interface PartHeight {
@@ -107,21 +117,40 @@ export interface HeightRules {
   readonly referenceFit: readonly { readonly footprint: string; readonly refs: readonly string[]; readonly source: string }[]
   readonly bodyBlocks: readonly { readonly footprint: string; readonly blocks: readonly BodyBlock[] }[]
   readonly hungBoards: readonly HungBoardFrame[]
-  readonly seed: { readonly bodyVolume: string; readonly bottomSideDepth: number; readonly source: string } | null
+  readonly seed: SeedRecord | null
   readonly leadOverBodyExemptions: readonly LeadOverBodyExemption[]
 }
 
-/** The box faces the checks measure against, in the z frame of the board's box (z 0 at the top face, up positive). */
-export interface BoxRules {
+export interface SeedRecord {
+  readonly bodyVolume: string
+  readonly bottomSideDepth: number
+  readonly source: string
+  /** The face the Seed is plugged into: required under the bench profile, absent or "bottom" under the box. */
+  readonly side?: "top" | "bottom"
+}
+
+/** The board's own z frame (z 0 at its top face, up positive): where its underside is, and the tolerance every room is net of. */
+export interface FrameRules {
+  readonly undersideZ: number
+  readonly tolerance: number
+}
+
+/** The box faces the checks measure against, in the z frame of the board's box. */
+export interface EnclosureRules {
   readonly inside: PlanRect
   readonly panelZ: number
-  readonly undersideZ: number
   readonly lipTopZ: number
   readonly rimZ: number
   readonly backPlateZ: number
   readonly lipBandWidth: number
-  readonly tolerance: number
 }
+
+export type MechanicalProfile =
+  | { readonly kind: "box"; readonly frame: FrameRules; readonly enclosure: EnclosureRules }
+  | { readonly kind: "bench"; readonly frame: FrameRules; readonly fittedFace: "top" }
+
+export type BoxProfile = Extract<MechanicalProfile, { readonly kind: "box" }>
+export type BenchProfile = Extract<MechanicalProfile, { readonly kind: "bench" }>
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
 
@@ -225,7 +254,11 @@ export function heightRules(raw: unknown, where: string): HeightRules {
   const seedRaw = r["seed"]
   const seed = seedRaw === null ? null : (() => {
     const s = rec(seedRaw, `${where}.seed`)
-    return { bodyVolume: str(s["bodyVolume"], `${where}.seed.bodyVolume`), bottomSideDepth: num(s["bottomSideDepth"], `${where}.seed.bottomSideDepth`), source: str(s["source"], `${where}.seed.source`) }
+    const base = { bodyVolume: str(s["bodyVolume"], `${where}.seed.bodyVolume`), bottomSideDepth: num(s["bottomSideDepth"], `${where}.seed.bottomSideDepth`), source: str(s["source"], `${where}.seed.source`) }
+    if (!("side" in s)) return base
+    const side = s["side"]
+    if (side !== "top" && side !== "bottom") throw new Error(`${where}.seed.side is ${JSON.stringify(side)}; a Seed is on the "top" or "bottom" face of the board`)
+    return { ...base, side }
   })()
   const leadOverBodyExemptions = list(r["leadOverBodyExemptions"], `${where}.leadOverBodyExemptions`).map((e, i): LeadOverBodyExemption => {
     const w = `${where}.leadOverBodyExemptions[${i}]`
@@ -243,8 +276,8 @@ export function heightRules(raw: unknown, where: string): HeightRules {
   }
 }
 
-/** The main board's frame: the box's plan, its top face at z 0 and its underside at the box's. */
-export const mainFrame = (box: BoxRules): PartFrame => ({ board: "main", dx: 0, dy: 0, zTop: 0, zUnderside: box.undersideZ })
+/** The main board's frame: its plan is the profile's (the box's, or the bench board's own), its top face at z 0. */
+export const mainFrame = (profile: { readonly frame: FrameRules }): PartFrame => ({ board: "main", dx: 0, dy: 0, zTop: 0, zUnderside: profile.frame.undersideZ })
 
 /** A frame whose z is not on record: a part in it is refused with `open`, never judged at a guessed height. */
 export interface OpenFrame {
@@ -272,27 +305,66 @@ const within = (p: GeometryPoint, ring: readonly GeometryPoint[]): boolean => st
  * the layout data describes (a parked part): such a part is `unchecked`, never judged in a frame it is not in. A hung
  * board whose z is open gives an `OpenFrame`: its parts are `open`.
  */
-export function frameOf(origin: GeometryPoint, rules: HeightRules, box: BoxRules, mainBoard: readonly GeometryPoint[] | undefined): PartFrame | OpenFrame | undefined {
+export function frameOf(origin: GeometryPoint, rules: HeightRules, profile: { readonly frame: FrameRules }, mainBoard: readonly GeometryPoint[] | undefined): PartFrame | OpenFrame | undefined {
   const hung = rules.hungBoards.find((h) => within(origin, h.outline))
   if (hung !== undefined) return hungFrame(hung)
-  if (mainBoard === undefined || within(origin, mainBoard)) return mainFrame(box)
+  if (mainBoard === undefined || within(origin, mainBoard)) return mainFrame(profile)
   return undefined
 }
 
-/** The box's faces, from the layout data's `box` (its `inside` plan and its `data`, shaped as the box module writes it). */
-export function boxRules(box: LayoutBox, where: string): BoxRules {
+/**
+ * The box profile, from the layout data's `box` (its `inside` plan and its `data`, shaped as the box module writes it).
+ * `box` arrives possibly undefined because `LayoutData["box"]` is undefined on a bench board; that refuses, since a
+ * bench board has no box to read and none is invented for it.
+ */
+export function boxRules(box: LayoutBox | undefined, where: string): BoxProfile {
+  if (box === undefined) throw new Error(`${where}: the layout data carries no box (it is a bench board's, CR-BENCH-PROFILE-SHAPE), so there are no box faces to read; read its profile with profileRules`)
   const data = rec(box.data, `${where}.data`)
   const z = rec(data["z"], `${where}.data.z`)
   const face = (key: string): number => num(rec(z[key], `${where}.data.z.${key}`)["value"], `${where}.data.z.${key}.value`)
   return {
-    inside: box.inside,
-    panelZ: face("panelInnerFace"),
-    undersideZ: face("underside"),
-    lipTopZ: face("lipTop"),
-    rimZ: face("rim"),
-    backPlateZ: face("backPlateCentreFace"),
-    lipBandWidth: num(rec(data["lipBandWidth"], `${where}.data.lipBandWidth`)["value"], `${where}.data.lipBandWidth.value`),
-    tolerance: num(rec(data["tolerance"], `${where}.data.tolerance`)["value"], `${where}.data.tolerance.value`),
+    kind: "box",
+    frame: { undersideZ: face("underside"), tolerance: num(rec(data["tolerance"], `${where}.data.tolerance`)["value"], `${where}.data.tolerance.value`) },
+    enclosure: {
+      inside: box.inside,
+      panelZ: face("panelInnerFace"),
+      lipTopZ: face("lipTop"),
+      rimZ: face("rim"),
+      backPlateZ: face("backPlateCentreFace"),
+      lipBandWidth: num(rec(data["lipBandWidth"], `${where}.data.lipBandWidth`)["value"], `${where}.data.lipBandWidth.value`),
+    },
+  }
+}
+
+/** The bench profile, from the layout data's `bench` frame: the underside one thickness below the top face. */
+export const benchRules = (bench: BenchFrame): BenchProfile => ({ kind: "bench", frame: { undersideZ: -bench.thickness, tolerance: bench.tolerance }, fittedFace: bench.fittedFace })
+
+/** The board's mechanical profile, told by its layout data's shape (CR-BENCH-PROFILE-SHAPE). */
+export function profileRules(data: LayoutData, where: string): MechanicalProfile {
+  return data.bench !== undefined ? benchRules(data.bench) : boxRules(data.box, `${where} box`)
+}
+
+/** The keys of `heights` that are enclosure notions: each must be empty under the bench profile. */
+const ENCLOSURE_KEYS = ["throughPanel", "openFits", "referenceFit", "hungBoards"] as const
+
+/**
+ * Refuses heights the profile cannot judge. Under the bench profile: an enclosure notion that is not empty (it would be
+ * a judgement in the data that no check makes), and a Seed record that does not say which face it is on (the two faces
+ * are judged differently, and neither is assumed). Under the box profile: a Seed on the top face, which the box's checks
+ * do not know how to judge.
+ */
+export function requireProfileHeights(rules: HeightRules, profile: MechanicalProfile, where: string): void {
+  if (profile.kind === "box") {
+    if (rules.seed?.side === "top") throw new Error(`${where}.seed.side is "top": the box profile judges a Seed on the underside only (against the back plate), so a top-side Seed would go unjudged`)
+    return
+  }
+  for (const key of ENCLOSURE_KEYS) {
+    if (rules[key].length > 0) {
+      throw new Error(`${where}.${key} has ${rules[key].length} entr${rules[key].length === 1 ? "y" : "ies"}: ${key} is an enclosure notion under the bench profile, which judges no enclosure (G333), so an entry would be a judgement in the data that no check makes. Remove it, or give the board a box.`)
+    }
+  }
+  if (rules.seed !== null && rules.seed.side === undefined) {
+    throw new Error(`${where}.seed.side is missing: under the bench profile a Seed is on the "top" or "bottom" face, each judged differently, and the face is not defaulted`)
   }
 }
 

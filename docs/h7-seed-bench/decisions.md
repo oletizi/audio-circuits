@@ -191,3 +191,38 @@ Three knock-on rulings, each so a pad on a net does not change what a check mean
 
 Cost if wrong: a rail or stage the owner wants probed, or not, is one added or removed pad; the two knock-on exemptions are one line each
 (`isTestPad`) and a pad on a net nothing else holds in the Seed default would be a clutter, not a fault.
+
+CR-BENCH-PROFILE-SHAPE
+
+Controller ruling (the owner may override). The shared layout tooling (`tools/pcb/`) tells a board's mechanical profile by the
+shape of its layout data: a `box` key is the box profile, a `bench` key the bench profile (`BenchFrame`: thickness, tolerance,
+fitted face "top", source). Both, or neither, refuses by name (`tools/pcb/layout-data.ts`). Nothing is defaulted, no oversized
+box stands in for "no box", and the prototype's `circuits/h7-seed-prototype/layout/layout-data.ts` is untouched.
+
+What the bench profile changes (Task 6), each check's detail naming what it did not judge:
+- heights: no face room is judged (no panel, lip or back plate, G333), and the Seed has no back-plate finding; the detail says
+  "not judged: face rooms (no enclosure, G333); the Seed against the back plate (no enclosure, G333)". Pot bodies, leads over
+  bodies and the Seed's bottom-side parts are judged as before, in the bench frame (top face z 0, underside one thickness
+  below). A top-side Seed is judged against the top-face parts under its plan.
+- `throughPanel`, `openFits`, `referenceFit` and `hungBoards` must be empty under the bench profile, and `heights.seed` must carry
+  `side`, or the heights refuse ("an enclosure notion under the bench profile"). Under the box profile `side` is absent or
+  "bottom"; a top-side Seed in a box refuses, since the box checks judge only an underside Seed.
+- volumes: every volume judged as before. A new `faces` check holds every part fitted in seed-default to the top face
+  (`tools/pcb/face-check.ts`, spec ruling 6). The input set binds `bench-frame` in `box`'s place. The render draws the bench
+  view (outline, holes, the Seed's outline, volumes, courtyards) in place of the box view.
+
+The box profile's results are held unchanged by `tests/pcb/mechanical-profile.test.ts` against the golden written before the
+change (`tests/fixtures/pcb/box-profile-golden/`).
+
+Two readings Task 6's implementer took where the plan is silent. They are not controller rulings; the controller is asked to
+confirm or overrule them:
+- The faces check's parts are "every model part not in `notFitted["seed-default"]` nor in an unchosen option". An alternative
+  for which seed-default chooses no option (the control fits, per effect) is read as leaving none of its options out, so every
+  part of every option is held to the top face: each is fitted in some build. The other reading, every option unchosen, would
+  leave the button pull-ups unjudged.
+- A board whose layout data cannot be read has no profile. `layoutChecks` then returns the box profile's six checks, each
+  layout-dependent one refused with the reason, which is exactly what it returned before the bench profile existed; it does not
+  add a `faces` entry, since it cannot know the board is a bench board. The verdict is not a pass either way.
+
+Cost if wrong: none known for the shape rule. For the readings: the first holds more parts to the top face than the other reading
+would; the second means a bench board with broken layout data lists six layout checks, not seven, all but two refused.

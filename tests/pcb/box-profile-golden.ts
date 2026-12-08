@@ -74,10 +74,9 @@ function gitShow(commit: string, file: string): Buffer {
   return run.stdout
 }
 
-/** Every occurrence of a scratch directory in a value's strings replaced by `<scratch>`. */
-export function scrub<T>(value: T, scratch: string): T {
-  const text = JSON.stringify(value).split(scratch).join("<scratch>")
-  const parsed: T = JSON.parse(text)
+/** The value as JSON data, every occurrence of a scratch directory in its strings replaced by `<scratch>`. */
+export function scrub(value: unknown, scratch: string): unknown {
+  const parsed: unknown = JSON.parse(JSON.stringify(value).split(scratch).join("<scratch>"))
   return parsed
 }
 
@@ -121,7 +120,7 @@ export async function stageH7Config(dir: string): Promise<{ readonly config: Pcb
   return { config: { ...committed, dir }, board }
 }
 
-/** The box profile's results on pt2399-core's routed fixture, through the tooling as it was at `PT_COMMIT`. */
+/** The box profile's results on pt2399-core's routed fixture, through the tooling as it was at `PT_COMMIT`; scrub before writing. */
 export async function ptResults(scratch: string): Promise<GoldenResults> {
   const config = stagePtConfig(path.join(scratch, "pt"))
   const data = await loadLayoutData(config)
@@ -129,13 +128,13 @@ export async function ptResults(scratch: string): Promise<GoldenResults> {
   const box = boxRules(data.box, "golden box")
   const manifest = population(data.population, "golden population")
   const set = await inputSet(config)
-  return scrub({
+  return {
     board: "pt2399-core routed fixture",
     heights: heightsFit(ROUTED_BOARD, rules, box, data.volumes, { related: [] }),
     volumes: volumesClear(ROUTED_BOARD, data.volumes, rules, box, {}),
     keptParts: notFittedKept(ROUTED_BOARD, keptRefs(manifest, DESIGNATORS), ptModel(), manifest),
     inputs: goldenInputs(set.roles),
-  }, scratch)
+  }
 }
 
 /** The box profile's results on a scratch copy of the h7 prototype's committed board, as its run's checks call them. */
@@ -155,13 +154,13 @@ export async function h7Results(scratch: string): Promise<GoldenResults> {
   const rules = heightRules(data.heights, "golden heights")
   const box = boxRules(data.box, "golden box")
   const set = await inputSet(config)
-  return scrub({
+  return {
     board: "h7 Seed prototype committed board (scratch copy)",
     heights: heightsFit(board, rules, box, data.volumes, { related, mainBoard: main }),
     volumes: volumesClear(board, data.volumes, rules, box, { mainBoard: main }),
     keptParts: notFittedKept(board, keptRefs(manifest, model.designators), model, manifest, { boards }),
     inputs: goldenInputs(set.roles),
-  }, scratch)
+  }
 }
 
 export const GOLDEN_FILES = { pt: "pt2399.json", h7: "h7-prototype.json" } as const
@@ -173,7 +172,7 @@ if (import.meta.main) {
     for (const [key, compute] of [["pt", ptResults], ["h7", h7Results]] as const) {
       const results = await compute(scratch)
       const file = path.join(GOLDEN_DIR, GOLDEN_FILES[key])
-      fs.writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`)
+      fs.writeFileSync(file, `${JSON.stringify(scrub(results, scratch), null, 2)}\n`)
       console.log(`wrote ${file}: ${results.heights.length} height, ${results.volumes.length} volume, ${results.keptParts.length} kept-parts finding(s); ${results.inputs.length} input role(s)`)
     }
   } finally {

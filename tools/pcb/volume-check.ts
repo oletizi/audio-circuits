@@ -14,6 +14,10 @@
  * board is `unchecked`. Neither `open` nor `unchecked` is ever a pass. Lead tails are not judged (review M7). Board hardware is skipped:
  * a drilled hole or a tab has no body.
  *
+ * Under the bench profile (h7 Seed bench board plan, Task 6) every volume is judged exactly as under the box, in the
+ * bench board's frame (its top face at z 0, its underside one thickness below); the heights' enclosure notions must be
+ * empty there (`requireProfileHeights`, `./height-rules.ts`), so there is no hung board to judge.
+ *
  * `bun tools/pcb/volume-check.ts <board-dir> [<board.kicad_pcb>]`
  */
 import path from "node:path"
@@ -21,7 +25,7 @@ import type { GeometryPoint } from "./board-geometry.ts"
 import { readBoardBodies } from "./board-bodies.ts"
 import { loadPcbBoardConfig } from "./board-config.ts"
 import { fmt } from "./height-check.ts"
-import { bodySpan, frameOf, heightFor, isOpen, toBoxPlan, type BoxRules, type HeightRules } from "./height-rules.ts"
+import { bodySpan, frameOf, heightFor, isOpen, requireProfileHeights, toBoxPlan, type HeightRules, type MechanicalProfile } from "./height-rules.ts"
 import type { LayoutVolume } from "./layout-data.ts"
 import { layoutCheckInputs } from "./layout-check-inputs.ts"
 import { EPS, ringsOverlap } from "./plan-geometry.ts"
@@ -75,11 +79,12 @@ function hungBoardBodies(volumes: readonly LayoutVolume[], rules: HeightRules): 
 }
 
 /** Every part body that enters a volume it is not permitted in, every open height that meets one, every part unchecked. */
-export function volumesClear(boardPath: string, volumes: readonly LayoutVolume[], rules: HeightRules, box: BoxRules, options: VolumeOptions): VolumeFinding[] {
+export function volumesClear(boardPath: string, volumes: readonly LayoutVolume[], rules: HeightRules, profile: MechanicalProfile, options: VolumeOptions): VolumeFinding[] {
+  requireProfileHeights(rules, profile, "heights")
   const out: VolumeFinding[] = []
   for (const body of readBoardBodies(boardPath)) {
     if (body.boardOnly) continue
-    const frame = frameOf(body, rules, box, options.mainBoard)
+    const frame = frameOf(body, rules, profile, options.mainBoard)
     if (frame === undefined) {
       out.push({ ref: body.ref, volume: "(none: off every described board)", status: "unchecked", detail: `at (${fmt(body.x)}, ${fmt(body.y)}), on neither the main board nor a hung board the layout data describes, so it has no place in the volumes' frame; this check does not judge it` })
       continue
@@ -131,7 +136,7 @@ if (import.meta.main) {
   const config = loadPcbBoardConfig(path.resolve(dir))
   const inputs = await layoutCheckInputs(config)
   const board = boardArg ?? path.join(config.dir, `${config.basename}.kicad_pcb`)
-  const findings = volumesClear(board, inputs.data.volumes, inputs.rules, inputs.box, inputs.mainBoard !== undefined ? { mainBoard: inputs.mainBoard } : {})
+  const findings = volumesClear(board, inputs.data.volumes, inputs.rules, inputs.profile, inputs.mainBoard !== undefined ? { mainBoard: inputs.mainBoard } : {})
   for (const f of findings) console.log(`  ${f.status.toUpperCase()} ${f.ref} / ${f.volume}: ${f.detail}`)
   const verdict = volumeVerdict(findings)
   console.log(`volumes: ${verdict} (${inputs.data.volumes.length} volume(s): ${inputs.data.volumes.map((v) => v.name).join(", ")})`)

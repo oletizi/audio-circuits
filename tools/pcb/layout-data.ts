@@ -9,6 +9,13 @@
  * invalidates an approval; and the box view (`./box-view.ts`) draws the volumes, the outlines and the box. `heights`,
  * `population` and `box.data` are carried as data to be bound, not interpreted here: Task 9's checks interpret them.
  *
+ * TWO MECHANICAL PROFILES (h7 Seed bench board plan, Task 6; controller ruling CR-BENCH-PROFILE-SHAPE in
+ * docs/h7-seed-bench/decisions.md). A board in a box carries `box` (`BoxLayoutData`); a board on the bench, fitted to
+ * no enclosure, carries `bench` (`BenchLayoutData`), its frame: the board's thickness, the measurement tolerance its
+ * rooms are judged net of, and the face its fitted parts are on. The profile is told by which key is present; both, or
+ * neither, refuses, because either way the checks could not tell whether a box judgement was meant to be made. A
+ * bench board is never given an invented oversized box to stand for "no box" (spec "The layout": forbidden).
+ *
  * The module is loaded by path, so its export arrives untyped and is checked field by field; a wrong shape refuses by
  * name.
  */
@@ -45,13 +52,36 @@ export interface LayoutBox {
   readonly data: unknown
 }
 
-export interface LayoutData {
+/** The frame of a board fitted to no enclosure: every z is from its top face, up positive, as in the box frame. */
+export interface BenchFrame {
+  readonly thickness: number
+  /** The measurement margin every room is judged net of. */
+  readonly tolerance: number
+  /** The face every fitted part is on (spec ruling 6). */
+  readonly fittedFace: "top"
+  readonly source: string
+}
+
+interface LayoutCommon {
   readonly volumes: readonly LayoutVolume[]
   readonly outlines: readonly LayoutOutline[]
-  readonly box: LayoutBox
   readonly heights: unknown
   readonly population: unknown
 }
+
+/** A board in a box. `bench` is never present, so a reader of `box` on either kind reads `undefined`, not a guess. */
+export interface BoxLayoutData extends LayoutCommon {
+  readonly box: LayoutBox
+  readonly bench?: undefined
+}
+
+/** A board fitted to no enclosure. `box` is never present. */
+export interface BenchLayoutData extends LayoutCommon {
+  readonly bench: BenchFrame
+  readonly box?: undefined
+}
+
+export type LayoutData = BoxLayoutData | BenchLayoutData
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
 
@@ -83,9 +113,40 @@ function list(v: unknown, what: string): readonly unknown[] {
   return v
 }
 
-/** Checks the untyped export field by field. */
+function benchFrame(v: unknown, where: string): BenchFrame {
+  if (!isRecord(v)) throw new Error(`${where} is not an object`)
+  const thickness = num(v["thickness"], `${where}.thickness`)
+  if (!(thickness > 0)) throw new Error(`${where}.thickness is ${thickness}: a board has a positive thickness`)
+  const tolerance = num(v["tolerance"], `${where}.tolerance`)
+  if (tolerance < 0) throw new Error(`${where}.tolerance is ${tolerance}: a measurement margin is not negative`)
+  if (v["fittedFace"] !== "top") {
+    throw new Error(`${where}.fittedFace is ${JSON.stringify(v["fittedFace"])}; the bench profile knows only "top" (spec ruling 6: every fitted part on the top face), and it is not defaulted`)
+  }
+  return { thickness, tolerance, fittedFace: "top", source: str(v["source"], `${where}.source`) }
+}
+
+function layoutBox(box: unknown, where: string): LayoutBox {
+  if (!isRecord(box)) throw new Error(`${where}.box is not an object`)
+  const bosses = list(box["bosses"], `${where}.box.bosses`).map((b, i) => {
+    if (!isRecord(b)) throw new Error(`${where}.box.bosses[${i}] is not a point`)
+    return { x: num(b["x"], `${where}.box.bosses[${i}].x`), y: num(b["y"], `${where}.box.bosses[${i}].y`) }
+  })
+  const corners = list(box["cornerAllowances"], `${where}.box.cornerAllowances`).map((c, i) => rectOf(c, `${where}.box.cornerAllowances[${i}]`))
+  if (box["data"] === undefined) throw new Error(`${where}.box.data is missing; the box module's record is bound into every run`)
+  return { inside: rectOf(box["inside"], `${where}.box.inside`), bosses, cornerAllowances: corners, data: box["data"] }
+}
+
+/** Checks the untyped export field by field; `box` or `bench`, exactly one, says which profile (CR-BENCH-PROFILE-SHAPE). */
 export function layoutData(raw: unknown, where: string): LayoutData {
   if (!isRecord(raw)) throw new Error(`${where} is not an object`)
+  const hasBox = raw["box"] !== undefined
+  const hasBench = raw["bench"] !== undefined
+  if (hasBox && hasBench) {
+    throw new Error(`${where} carries both a "box" and a "bench": the profile is told by which one is present, so with both the checks cannot tell whether the box is to be judged (CR-BENCH-PROFILE-SHAPE, docs/h7-seed-bench/decisions.md). Remove the one that is not this board's.`)
+  }
+  if (!hasBox && !hasBench) {
+    throw new Error(`${where} carries neither a "box" nor a "bench": a board in a box declares its box, a board on the bench its bench frame, and neither is defaulted (CR-BENCH-PROFILE-SHAPE, docs/h7-seed-bench/decisions.md).`)
+  }
   const volumes = list(raw["volumes"], `${where}.volumes`).map((v, i): LayoutVolume => {
     const w = `${where}.volumes[${i}]`
     if (!isRecord(v)) throw new Error(`${w} is not an object`)
@@ -100,29 +161,18 @@ export function layoutData(raw: unknown, where: string): LayoutData {
     if (!isRecord(o)) throw new Error(`${w} is not an object`)
     return { name: str(o["name"], `${w}.name`), polygon: points(o["polygon"], `${w}.polygon`), source: str(o["source"], `${w}.source`) }
   })
-  const box = raw["box"]
-  if (!isRecord(box)) throw new Error(`${where}.box is not an object`)
-  const bosses = list(box["bosses"], `${where}.box.bosses`).map((b, i) => {
-    if (!isRecord(b)) throw new Error(`${where}.box.bosses[${i}] is not a point`)
-    return { x: num(b["x"], `${where}.box.bosses[${i}].x`), y: num(b["y"], `${where}.box.bosses[${i}].y`) }
-  })
-  const corners = list(box["cornerAllowances"], `${where}.box.cornerAllowances`).map((c, i) => rectOf(c, `${where}.box.cornerAllowances[${i}]`))
   for (const key of ["heights", "population"] as const) {
     if (raw[key] === undefined) throw new Error(`${where}.${key} is missing; it is bound into every layout run's input set and is not defaulted`)
   }
-  if (box["data"] === undefined) throw new Error(`${where}.box.data is missing; the box module's record is bound into every run`)
-  return {
-    volumes, outlines,
-    box: { inside: rectOf(box["inside"], `${where}.box.inside`), bosses, cornerAllowances: corners, data: box["data"] },
-    heights: raw["heights"], population: raw["population"],
-  }
+  const common = { volumes, outlines, heights: raw["heights"], population: raw["population"] }
+  return hasBench ? { ...common, bench: benchFrame(raw["bench"], `${where}.bench`) } : { ...common, box: layoutBox(raw["box"], where) }
 }
 
 /** The board's layout data, from the module its `pcb-board.json` names, under its `geometryBoard`. */
 export async function loadLayoutData(config: PcbBoardConfig): Promise<LayoutData> {
   const file = path.join(config.dir, PCB_BOARD_FILE)
   if (config.layoutData === undefined) {
-    throw new Error(`${file} declares no "layoutData", so there are no volumes, heights, box or population manifest for this board. A board in a box names the circuit module gathering them (see tools/pcb/layout-data.ts).`)
+    throw new Error(`${file} declares no "layoutData", so there are no volumes, heights, box or bench frame, or population manifest for this board. A board names the circuit module gathering them (see tools/pcb/layout-data.ts).`)
   }
   if (config.geometryBoard === undefined) {
     throw new Error(`${file} declares "layoutData" but no "geometryBoard"; the layout data is looked up by the same board name as the fixed geometry, so one without the other names no board.`)

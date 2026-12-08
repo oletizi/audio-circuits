@@ -16,3 +16,20 @@ with R5 as its "pot" option and C5 with R4 as its "button" option (R4 standing
 for the button's pull-up, which belongs to the button option only), and C9 not
 fitted in seed-default. The ids are pt2399-core's model ids
 (circuits/pt2399-core/pt2399-core.ts, DESIGNATORS).
+
+EVERY FIGURE IN bench-layout-data.json IS A TEST FIGURE TOO (h7 Seed bench
+board plan, Task 6: the enclosure-free mechanical profile). It is the same
+board's data under the BENCH profile: a "bench" frame (1.6 thick, 1 mm
+tolerance, every fitted part on the top face) in place of the box, the same
+part heights and population manifest, and two test volumes in the fixture's
+empty right and left regions:
+- "test Seed body", 18 x 51 at x 120..138, y 30..81, z 8.52..17.05, with the
+  heights' "seed" record naming it, seated on the TOP face, its bottom-side
+  parts reaching 1.97 toward the board (to z 6.55). The figures echo the h7
+  Seed's (CR-BENCH-SEED-HANDEDNESS) so the test reads like the real case, but
+  they are not quoted from anything here and are not to be quoted.
+- "test USB access", x 40..60, y 30..50, z 0..30, standing for an access
+  volume a part body may not enter.
+No part of the fixture is under either, which is the positive control; the
+tests move a part under the Seed and into the access volume for the negative
+ones.

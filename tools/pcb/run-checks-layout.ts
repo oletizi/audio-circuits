@@ -14,13 +14,21 @@
  *
  * The height and volume findings are long on a full board, so each run writes them whole to its log directory
  * (`heights.json`, `volumes.json`, `kept-parts.txt`) and the check's detail carries the counts and the first few.
+ *
+ * UNDER THE BENCH PROFILE (h7 Seed bench board plan, Task 6; the board's layout data carries `bench`, not `box`) the
+ * same checks run, and one more after the volumes:
+ * - `faces`: every part fitted in seed-default on the top face (`./face-check.ts`, spec ruling 6);
+ * and each check whose box judgements are not made names them in its detail ("not judged: ..."), so an absent
+ * judgement is never read as a pass (Review Focus 4). A board whose layout data cannot be read has no profile: it gets
+ * the box profile's six checks, each refused as before, which is what it got before the bench profile existed.
  */
 import fs from "node:fs"
 import path from "node:path"
 import { anchorsUnmoved, declaredAnchors } from "./anchors-check.ts"
 import { runDrc, verdictOf as drcVerdictOf } from "./drc.ts"
+import { facesFitted, partsOnFace } from "./face-check.ts"
 import { loadBoardGeometry } from "./geometry-source.ts"
-import { heightsFit, heightVerdict } from "./height-check.ts"
+import { heightsFit, heightVerdict, notJudged } from "./height-check.ts"
 import { keptRefs, notFittedKept } from "./kept-parts-check.ts"
 import { layoutCheckInputs, type LayoutCheckInputs } from "./layout-check-inputs.ts"
 import { loadModelBoardInputs } from "./model-source.ts"
@@ -59,24 +67,41 @@ function keptParts(ctx: CheckContext, inputs: LayoutCheckInputs): CheckResult {
 
 const statusOf = (verdict: "pass" | "fail" | "refused"): CheckStatus => verdict
 
-function heights(ctx: CheckContext, inputs: LayoutCheckInputs): CheckResult {
-  const findings = heightsFit(ctx.final, inputs.rules, inputs.box, inputs.data.volumes, { related: inputs.related, ...(inputs.mainBoard !== undefined ? { mainBoard: inputs.mainBoard } : {}) })
+/** What the height, volume and face checks need of a run: its final board and where to write the findings whole. */
+export type FindingsContext = Pick<CheckContext, "final" | "logDir">
+
+export function heightsResult(ctx: FindingsContext, inputs: LayoutCheckInputs): CheckResult {
+  const findings = heightsFit(ctx.final, inputs.rules, inputs.profile, inputs.data.volumes, { related: inputs.related, ...(inputs.mainBoard !== undefined ? { mainBoard: inputs.mainBoard } : {}) })
   fs.writeFileSync(path.join(ctx.logDir, "heights.json"), `${JSON.stringify(findings, null, 2)}\n`)
   const tally = (s: string): number => findings.filter((f) => f.status === s).length
   const problems = findings.filter((f) => f.status === "exceeds" || f.status === "open" || f.status === "unchecked").map((f) => `${f.status} ${f.ref} (${f.region}): ${f.detail}`)
+  const skipped = notJudged(inputs.profile)
   return {
     name: "heights", status: statusOf(heightVerdict(findings)),
-    detail: `${tally("fits")} fit, ${tally("exceeds")} exceed, ${tally("open")} open, ${tally("unchecked")} unchecked, ${tally("exempt")} exempt by owner decision (heights.json)${problems.length > 0 ? `: ${first(problems)}` : ""}`,
+    detail: `${tally("fits")} fit, ${tally("exceeds")} exceed, ${tally("open")} open, ${tally("unchecked")} unchecked, ${tally("exempt")} exempt by owner decision (heights.json)${problems.length > 0 ? `: ${first(problems)}` : ""}${skipped.length > 0 ? `; not judged: ${skipped.join("; ")}` : ""}`,
   }
 }
 
-function volumes(ctx: CheckContext, inputs: LayoutCheckInputs): CheckResult {
-  const findings = volumesClear(ctx.final, inputs.data.volumes, inputs.rules, inputs.box, inputs.mainBoard !== undefined ? { mainBoard: inputs.mainBoard } : {})
+export function volumesResult(ctx: FindingsContext, inputs: LayoutCheckInputs): CheckResult {
+  const findings = volumesClear(ctx.final, inputs.data.volumes, inputs.rules, inputs.profile, inputs.mainBoard !== undefined ? { mainBoard: inputs.mainBoard } : {})
   fs.writeFileSync(path.join(ctx.logDir, "volumes.json"), `${JSON.stringify(findings, null, 2)}\n`)
+  const bench = inputs.profile.kind === "bench" ? `; bench profile: every volume judged in the board's own frame, and there is no enclosure or hung board to judge (G333)` : ""
   return {
     name: "volumes", status: statusOf(volumeVerdict(findings)),
-    detail: `${inputs.data.volumes.length} volume(s) (${inputs.data.volumes.map((v) => v.name).join(", ")}); ${findings.length} finding(s) (volumes.json)${findings.length > 0 ? `: ${first(findings.map((f) => `${f.status} ${f.ref} / ${f.volume}`))}` : ""}`,
+    detail: `${inputs.data.volumes.length} volume(s) (${inputs.data.volumes.map((v) => v.name).join(", ")}); ${findings.length} finding(s) (volumes.json)${findings.length > 0 ? `: ${first(findings.map((f) => `${f.status} ${f.ref} / ${f.volume}`))}` : ""}${bench}`,
   }
+}
+
+/** Every part fitted in seed-default on the bench profile's fitted face (spec ruling 6). */
+export function facesResult(ctx: FindingsContext, inputs: LayoutCheckInputs): CheckResult {
+  if (inputs.profile.kind !== "bench") throw new Error("the faces check is the bench profile's; a board in a box declares no fitted face")
+  const face = inputs.profile.fittedFace
+  const refs = facesFitted(inputs.population, inputs.model.designators, inputs.model.refs)
+  const findings = partsOnFace(ctx.final, refs, face)
+  fs.writeFileSync(path.join(ctx.logDir, "faces.txt"), `${findings.join("\n")}\n`)
+  return findings.length === 0
+    ? { name: "faces", status: "pass", detail: `${refs.length} part(s) fitted in seed-default, each on the ${face} face` }
+    : { name: "faces", status: "fail", detail: `${findings.length} of ${refs.length} part(s) fitted in seed-default not on the ${face} face (faces.txt): ${first(findings)}` }
 }
 
 async function policy(ctx: CheckContext): Promise<CheckResult> {
@@ -97,15 +122,20 @@ async function modelParityDrc(ctx: CheckContext): Promise<CheckResult> {
   }
 }
 
-/** Task 9's checks on the final board, in `TASK_9_CHECKS`' order. */
+/**
+ * Task 9's checks on the final board: under the box profile, in `TASK_9_CHECKS`' order; under the bench profile, the
+ * same with `faces` after `volumes`.
+ */
 export async function layoutChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
   let inputs: Promise<LayoutCheckInputs> | undefined
   const layout = (): Promise<LayoutCheckInputs> => (inputs ??= layoutCheckInputs(ctx.config))
+  const bench = await layout().then((i) => i.profile.kind === "bench", () => false)
   return [
     await guarded("anchors-unmoved", () => anchors(ctx)),
     await guarded("kept-parts", async () => keptParts(ctx, await layout())),
-    await guarded("heights", async () => heights(ctx, await layout())),
-    await guarded("volumes", async () => volumes(ctx, await layout())),
+    await guarded("heights", async () => heightsResult(ctx, await layout())),
+    await guarded("volumes", async () => volumesResult(ctx, await layout())),
+    ...(bench ? [await guarded("faces", async () => facesResult(ctx, await layout()))] : []),
     await guarded("policy", () => policy(ctx)),
     await guarded("model-parity-drc", () => modelParityDrc(ctx)),
   ]

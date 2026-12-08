@@ -15,7 +15,10 @@
  * - `fab-floor`, `intent`, `rules`, `policy`: the files `pcb-board.json` names.
  * - `anchors`, `keepouts`: from the fixed geometry (`./geometry-source.ts`): the anchors and the owner-placed parts;
  *   the keep-outs.
- * - `volumes`, `heights`, `box`, `population`: from the layout data (`./layout-data.ts`).
+ * - `volumes`, `heights`, `box`, `population`: from the layout data (`./layout-data.ts`). Under the bench profile
+ *   (h7 Seed bench board plan, Task 6) the layout data has no box, and `bench-frame`, its bench frame, is bound in the
+ *   box's place: the roles are then `BENCH_INPUT_ROLES`. A board with no layout data has the box's roles, each of the
+ *   layout data's not declared, as before.
  *   A role taken from a module is hashed as CANONICAL JSON of the loaded value (keys sorted, no whitespace) and its
  *   `path` names the module and the export; a role taken from a file is hashed as the file's bytes.
  *
@@ -38,6 +41,14 @@ export const INPUT_ROLES = [
 
 export type InputRole = (typeof INPUT_ROLES)[number]
 
+/** The roles under the bench profile: the box's, with `bench-frame` in `box`'s place. */
+export const BENCH_INPUT_ROLES = [
+  "model-partition", "kicad-pro", "kicad-dru", "fab-floor", "intent", "rules", "policy",
+  "anchors", "keepouts", "volumes", "heights", "bench-frame", "population",
+] as const
+
+export type BenchInputRole = (typeof BENCH_INPUT_ROLES)[number]
+
 export interface PresentInput {
   readonly role: string
   readonly status: "present"
@@ -56,7 +67,8 @@ export interface UndeclaredInput {
 export type InputEntry = PresentInput | UndeclaredInput
 
 export interface InputSet {
-  readonly roles: Readonly<Record<InputRole, InputEntry>>
+  /** Keyed by `INPUT_ROLES` (the box profile, or no layout data) or `BENCH_INPUT_ROLES` (the bench profile), in that order. */
+  readonly roles: Readonly<Record<string, InputEntry>>
 }
 
 export const sha256Text = (text: string | Buffer): string => createHash("sha256").update(text).digest("hex")
@@ -129,14 +141,14 @@ export async function inputSet(config: PcbBoardConfig): Promise<InputSet> {
   const noLayout = (role: string): UndeclaredInput => undeclared(role, `${file} declares no "layoutData"`)
   let volumes: InputEntry = noLayout("volumes")
   let heights: InputEntry = noLayout("heights")
-  let box: InputEntry = noLayout("box")
+  let frame: { readonly box: InputEntry } | { readonly "bench-frame": InputEntry } = { box: noLayout("box") }
   let population: InputEntry = noLayout("population")
   if (config.layoutData !== undefined) {
     const data = await loadLayoutData(config)
     const where = `${config.layoutData} ${LAYOUT_DATA_EXPORT}.${String(config.geometryBoard)}`
     volumes = jsonInput("volumes", `${where}.volumes`, data.volumes)
     heights = jsonInput("heights", `${where}.heights`, data.heights)
-    box = jsonInput("box", `${where}.box`, data.box)
+    frame = data.bench !== undefined ? { "bench-frame": jsonInput("bench-frame", `${where}.bench`, data.bench) } : { box: jsonInput("box", `${where}.box`, data.box) }
     population = jsonInput("population", `${where}.population`, data.population)
   }
 
@@ -149,7 +161,7 @@ export async function inputSet(config: PcbBoardConfig): Promise<InputSet> {
       intent: criterion("intent"),
       rules: criterion("rules"),
       policy: criterion("policy"),
-      anchors, keepouts, volumes, heights, box, population,
+      anchors, keepouts, volumes, heights, ...frame, population,
     },
   }
 }
