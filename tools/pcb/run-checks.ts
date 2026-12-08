@@ -39,6 +39,9 @@ export type Verdict = "pass" | "fail" | "incomplete"
 /** The checks plan 2 Task 9 added (its interfaces and Review Focus 1, 4, 5, 6 and ruling 2's model-parity DRC). */
 export const TASK_9_CHECKS = ["anchors-unmoved", "kept-parts", "heights", "volumes", "policy", "model-parity-drc"] as const
 
+/** The layout checks under the bench profile (h7 Seed bench board plan, Task 6): the box's, with `faces` after `volumes`. */
+export const BENCH_LAYOUT_CHECKS = ["anchors-unmoved", "kept-parts", "heights", "volumes", "faces", "policy", "model-parity-drc"] as const
+
 /** The three checks one KiCad DRC report answers. */
 const DRC_CHECKS = ["drc-routed", "drc-unrouted", "schematic-parity"] as const
 
@@ -260,9 +263,14 @@ export async function runChecks(ctx: CheckContext): Promise<readonly CheckResult
   return applyParityCap(out, capped)
 }
 
-/** Every check `refused` with the reason the run stopped before the final board existed. */
-export function stoppedChecks(reason: string): readonly CheckResult[] {
-  const names = ["grade", ...DRC_CHECKS, "engine-drc", "isolated-copper", "pour", "model", "fab-floor-not-relaxed", "engine-project-fab-standard", "engine-connected", "routed-survey", ...TASK_9_CHECKS]
+/**
+ * Every check `refused` with the reason the run stopped before the final board existed. `layout` is the board's layout
+ * checks as `layoutCheckNames` (`./run-checks-layout.ts`) lists them for its profile, so a stopped bench run lists
+ * `faces` too (controller ruling R7, docs/h7-seed-bench/decisions.md): a check that never ran is listed as refused,
+ * never left out.
+ */
+export function stoppedChecks(reason: string, layout: readonly string[]): readonly CheckResult[] {
+  const names = ["grade", ...DRC_CHECKS, "engine-drc", "isolated-copper", "pour", "model", "fab-floor-not-relaxed", "engine-project-fab-standard", "engine-connected", "routed-survey", ...layout]
   return names.map((name): CheckResult => ({ name, status: "refused", detail: `not run: ${reason}` }))
 }
 

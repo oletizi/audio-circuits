@@ -49,7 +49,7 @@ function heightsOf(raw: Record<string, unknown>): Record<string, unknown> {
   return heights
 }
 
-const benchInputs = (raw: Record<string, unknown> = readJson(BENCH_DATA)) => layoutCheckInputsFrom(layoutData(raw, BENCH_DATA), ptModel(), BENCH_DATA)
+const benchInputs = (raw: Record<string, unknown> = readJson(BENCH_DATA)) => layoutCheckInputsFrom(layoutData(raw, BENCH_DATA), ptModel(), { layoutData: BENCH_DATA, model: "pt2399-core (ptModel)" })
 
 const readGolden = (key: keyof typeof GOLDEN_FILES): unknown => JSON.parse(fs.readFileSync(path.join(GOLDEN_DIR, GOLDEN_FILES[key]), "utf8"))
 
@@ -109,7 +109,7 @@ describe("the enclosure-free mechanical profile", () => {
 
     const ptConfig = stagePtConfig(path.join(scratch, "pt"))
     const ptData = await loadLayoutData(ptConfig)
-    const pt = layoutCheckInputsFrom(ptData, ptModel(), "golden")
+    const pt = layoutCheckInputsFrom(ptData, ptModel(), { layoutData: "golden", model: "pt2399-core (ptModel)" })
     expect(pt.profile.kind).toBe("box")
     const ptNow: unknown = scrub({
       board: "pt2399-core routed fixture",

@@ -34,17 +34,33 @@ export interface LayoutCheckInputs {
 
 type Boards = readonly { readonly name: string; readonly outline: readonly GeometryPoint[] }[]
 
-/** The inputs from layout data and a model already in hand; `where` names the layout data in a refusal. */
-export function layoutCheckInputsFrom(data: LayoutData, model: ModelBoardInputs, where: string, boards?: Boards): LayoutCheckInputs {
+/** Where each input came from, so a refusal names the file in which its fix belongs. */
+export interface InputSources {
+  /** The layout-data module (or file): the population manifest, the heights and the profile are fixed there. */
+  readonly layoutData: string
+  /** The model module: a designator is fixed there. */
+  readonly model: string
+}
+
+/** A panel's boards, with the geometry module that declares them (a missing "main" board is fixed there). */
+export interface PanelBoards {
+  readonly geometry: string
+  readonly boards: Boards
+}
+
+/** The inputs from layout data and a model already in hand. */
+export function layoutCheckInputsFrom(data: LayoutData, model: ModelBoardInputs, sources: InputSources, panel?: PanelBoards): LayoutCheckInputs {
+  const where = sources.layoutData
+  const boards = panel?.boards
   const manifest = population(data.population, `${where} population`)
   const related = manifest.alternatives.map((a) => Object.values(a.options).map((ids) => ids.map((id) => {
     const ref = model.designators[id]
-    if (ref === undefined) throw new Error(`${where}: the population manifest's alternative ${a.id} names ${id}, which has no designator in the model; a part nobody can find on the board cannot be grouped`)
+    if (ref === undefined) throw new Error(`${where}: the population manifest's alternative ${a.id} names ${id}, which has no designator in the model (${sources.model}); a part nobody can find on the board cannot be grouped`)
     return ref
   })))
   const main = boards?.find((b) => b.name === "main")
-  if (boards !== undefined && main === undefined) {
-    throw new Error(`${where}: a panel whose crossBoard names no board "main" (${boards.map((b) => b.name).join(", ")}); the box's frame is the main board's, so the checks cannot tell which parts it holds`)
+  if (panel !== undefined && main === undefined) {
+    throw new Error(`${panel.geometry}: a panel whose crossBoard names no board "main" (${panel.boards.map((b) => b.name).join(", ")}); the box's frame is the main board's, so the checks cannot tell which parts it holds`)
   }
   const rules = heightRules(data.heights, `${where} heights`)
   const profile = profileRules(data, where)
@@ -61,6 +77,7 @@ export async function layoutCheckInputs(config: PcbBoardConfig): Promise<LayoutC
   const data = await loadLayoutData(config)
   const where = `${config.layoutData ?? "layoutData"}`
   const model = await loadModelBoardInputs(config)
-  const geometry = config.geometry === undefined ? undefined : await loadBoardGeometry(config)
-  return layoutCheckInputsFrom(data, model, where, geometry?.crossBoard?.boards)
+  const boards = config.geometry === undefined ? undefined : (await loadBoardGeometry(config)).crossBoard?.boards
+  const sources = { layoutData: where, model: `${config.model ?? "model"}` }
+  return layoutCheckInputsFrom(data, model, sources, boards === undefined ? undefined : { geometry: `${config.geometry ?? "geometry"}`, boards })
 }

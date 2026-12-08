@@ -33,6 +33,7 @@ import { GRADER_EXITS, grade } from "./grade-cli.ts"
 import { inputSet, seedInputBoard, sha256Text, withBoard, type InputEntry, type InputSet, type PresentInput } from "./input-set.ts"
 import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-flags.ts"
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
+import { layoutCheckNames } from "./run-checks-layout.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard } from "./run-stage.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
@@ -174,7 +175,7 @@ async function runOne(config: PcbBoardConfig, engine: Engine, seed: number, set:
   const seeded = await seedPlacement(config, prepared, seed, dir, engine.repoRoot)
   chain.steps.push(record(seeded.step, { operation: "seeding", label: "seed from the intent, discarding the existing placement" }, seeded.deviation))
   await routeAndCheck(config, engine, seeded.board, dir, chain)
-  const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt)
+  const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt, await layoutCheckNames(config))
   const run: LayoutRun = {
     schema: 1, board: config.dir, seed, dir, engineCommit: engine.commit, kicadCli: defaultKicadCli(), approval, seedInputBoard: seedInput,
     prepared: { ownerPlacedLocked: prepared.ownerPlaced, flippedToBlockSide: prepared.flipped },

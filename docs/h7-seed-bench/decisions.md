@@ -199,30 +199,57 @@ shape of its layout data: a `box` key is the box profile, a `bench` key the benc
 fitted face "top", source). Both, or neither, refuses by name (`tools/pcb/layout-data.ts`). Nothing is defaulted, no oversized
 box stands in for "no box", and the prototype's `circuits/h7-seed-prototype/layout/layout-data.ts` is untouched.
 
-What the bench profile changes (Task 6), each check's detail naming what it did not judge:
-- heights: no face room is judged (no panel, lip or back plate, G333), and the Seed has no back-plate finding; the detail says
-  "not judged: face rooms (no enclosure, G333); the Seed against the back plate (no enclosure, G333)". Pot bodies, leads over
-  bodies and the Seed's bottom-side parts are judged as before, in the bench frame (top face z 0, underside one thickness
-  below). A top-side Seed is judged against the top-face parts under its plan.
+Cost if wrong: none known.
+
+How Task 6 implements it (the plan's interfaces, recorded here so the next task finds them):
+- heights: no face room is judged (no panel, lip or back plate, G333); the detail says "not judged: face rooms (no enclosure,
+  G333)". Pot bodies, leads over bodies and the Seed's bottom-side parts are judged as before, in the bench frame (top face z 0,
+  underside one thickness below). A top-side Seed is judged against the top-face parts under its plan, with no back-plate finding.
 - `throughPanel`, `openFits`, `referenceFit` and `hungBoards` must be empty under the bench profile, and `heights.seed` must carry
-  `side`, or the heights refuse ("an enclosure notion under the bench profile"). Under the box profile `side` is absent or
-  "bottom"; a top-side Seed in a box refuses, since the box checks judge only an underside Seed.
-- volumes: every volume judged as before. A new `faces` check holds every part fitted in seed-default to the top face
-  (`tools/pcb/face-check.ts`, spec ruling 6). The input set binds `bench-frame` in `box`'s place. The render draws the bench
-  view (outline, holes, the Seed's outline, volumes, courtyards) in place of the box view.
+  `side`, or the heights refuse ("an enclosure notion under the bench profile").
+- volumes: every volume judged as before. The `faces` check runs after `volumes` (its parts: R6 below). The input set binds
+  `bench-frame` in `box`'s place. The render draws the bench view (outline, holes, the Seed's outline, volumes, courtyards) in
+  place of the box view.
+- The box profile's results are held unchanged by `tests/pcb/mechanical-profile.test.ts` against the golden written before the
+  change (`tests/fixtures/pcb/box-profile-golden/`).
 
-The box profile's results are held unchanged by `tests/pcb/mechanical-profile.test.ts` against the golden written before the
-change (`tests/fixtures/pcb/box-profile-golden/`).
+Implementer's additions (Task 6), not stated by the plan; the controller may confirm or overrule them:
+- Under the box profile a Seed record with `side: "top"` refuses: the box checks judge only an underside Seed, so a top-side
+  Seed in a box would go unjudged. Cost if wrong: a box board with a top-side Seed needs the box checks extended first.
+- The bench heights detail also names "the Seed against the back plate (no enclosure, G333)" among what was not judged.
+- An alternative for which a configuration chooses no option (the control fits, per effect) leaves none of its options out, so
+  every part of every option counts as fitted in that configuration: each is fitted in some build. Cost if wrong: more parts held
+  to the top face than the other reading would hold.
+- Which checks a run lists (fix round 1, review I-1): the profile is read from the layout data alone. A bench board whose other
+  inputs refuse (model, geometry, heights) still lists `faces`, refused with the reason; a refused input shows as a refused
+  check, never as an absent one. Only a board whose layout data cannot be read at all (none declared, a module that does not
+  load, a shape that refuses, both `box` and `bench`) has no profile: it lists the box profile's six checks, each layout check
+  refused with that reason, which is what it listed before the bench profile existed (`layoutCheckNames`,
+  `tools/pcb/run-checks-layout.ts`). Cost if wrong: such a board lists six checks, not seven; its verdict is not a pass.
+- The bench view has been drawn once, on a scratch board (pt2399-core's routed fixture with a test outline and the bench test
+  data); no test draws it, and no bench board has been drawn in it yet. The first real picture is Task 7's or Task 10's, and
+  should be looked at as the first.
 
-Two readings Task 6's implementer took where the plan is silent. They are not controller rulings; the controller is asked to
-confirm or overrule them:
-- The faces check's parts are "every model part not in `notFitted["seed-default"]` nor in an unchosen option". An alternative
-  for which seed-default chooses no option (the control fits, per effect) is read as leaving none of its options out, so every
-  part of every option is held to the top face: each is fitted in some build. The other reading, every option unchosen, would
-  leave the button pull-ups unjudged.
-- A board whose layout data cannot be read has no profile. `layoutChecks` then returns the box profile's six checks, each
-  layout-dependent one refused with the reason, which is exactly what it returned before the bench profile existed; it does not
-  add a `faces` entry, since it cannot know the board is a bench board. The verdict is not a pass either way.
+CR-BENCH-FACES-ANY-CONFIGURATION (R6)
 
-Cost if wrong: none known for the shape rule. For the readings: the first holds more parts to the top face than the other reading
-would; the second means a bench board with broken layout data lists six layout checks, not seven, all but two refused.
+Controller ruling (the owner may override). The faces check holds every part fitted in ANY configuration of the population
+manifest, not only seed-default: a through-hole part unfitted in seed-default but fitted in board-codec (the codec-path test pads
+are the case on this board) would otherwise escape it. The spec (ruling 6) requires every fitted part on the top face.
+
+How Task 6 applies it, with spec ruling 6's own exception: a part fitted in seed-default is held to the top face whatever its
+mounting; a part fitted only in another configuration is held when it is through-hole and may sit on either face when it is
+surface-mount (spec ruling 6: "the board codec's unfitted surface-mount footprints may go on either face, by room"). Surface-mount
+is read from the board: a footprint none of whose pads passes through the board (`tools/pcb/face-check.ts`). Test:
+`tests/pcb/face-check.test.ts`, "a through-hole part unfitted in seed-default but fitted in board-codec fails on B.Cu (R6)".
+
+Cost if wrong: if R6 means every part fitted anywhere, surface-mount included, the codec's surface-mount parts lose the freedom
+spec ruling 6 gives them, and the exception is one line to remove. A surface-mount footprint with a plated mounting hole reads as
+through-hole and is held to the top face.
+
+CR-BENCH-STOPPED-CHECKS (R7)
+
+Controller ruling (the owner may override). A stopped run lists the board's layout checks as its profile lists them, each
+refused with the reason the run stopped: a stopped bench run lists `faces` (`stoppedChecks`, `tools/pcb/run-checks.ts`, given
+`layoutCheckNames`). The run record a layout approval binds then names every check that did not run. Test:
+`tests/pcb/layout-checks-profile.test.ts`, "a stopped bench run lists faces among its refused checks (R7)". Cost if wrong: none
+to the verdict, which is fail for a stopped run either way.

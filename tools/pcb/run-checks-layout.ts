@@ -17,23 +17,33 @@
  *
  * UNDER THE BENCH PROFILE (h7 Seed bench board plan, Task 6; the board's layout data carries `bench`, not `box`) the
  * same checks run, and one more after the volumes:
- * - `faces`: every part fitted in seed-default on the top face (`./face-check.ts`, spec ruling 6);
+ * - `faces`: every part fitted in any configuration on the top face, a surface-mount part fitted only outside
+ *   seed-default excepted (`./face-check.ts`, spec ruling 6, controller ruling R6);
  * and each check whose box judgements are not made names them in its detail ("not judged: ..."), so an absent
- * judgement is never read as a pass (Review Focus 4). A board whose layout data cannot be read has no profile: it gets
- * the box profile's six checks, each refused as before, which is what it got before the bench profile existed.
+ * judgement is never read as a pass (Review Focus 4).
+ *
+ * WHICH LIST (`layoutCheckNames`, fix round 1 review I-1): the profile is read from the layout data ALONE
+ * (`loadLayoutData`), because that is what tells it. A bench board whose other inputs refuse - its model, its geometry,
+ * its heights - still lists `faces`, refused with the reason: a refused input shows as a refused check, never as an
+ * absent one. Only a board whose layout data cannot be read at all (none declared, a module that does not load, a shape
+ * that refuses, both `box` and `bench`) has no profile; it lists the box profile's six, each layout check refused with
+ * that reason, which is what it listed before the bench profile existed. A stopped run lists the same names
+ * (`stoppedChecks`, `./run-checks.ts`, R7).
  */
 import fs from "node:fs"
 import path from "node:path"
 import { anchorsUnmoved, declaredAnchors } from "./anchors-check.ts"
 import { runDrc, verdictOf as drcVerdictOf } from "./drc.ts"
-import { facesFitted, partsOnFace } from "./face-check.ts"
+import { facesFitted, fittedOnFace } from "./face-check.ts"
 import { loadBoardGeometry } from "./geometry-source.ts"
 import { heightsFit, heightVerdict, notJudged } from "./height-check.ts"
 import { keptRefs, notFittedKept } from "./kept-parts-check.ts"
 import { layoutCheckInputs, type LayoutCheckInputs } from "./layout-check-inputs.ts"
+import { loadLayoutData } from "./layout-data.ts"
 import { loadModelBoardInputs } from "./model-source.ts"
 import { policyHolds } from "./policy-check.ts"
-import type { CheckContext, CheckResult, CheckStatus } from "./run-checks.ts"
+import type { PcbBoardConfig } from "./board-config.ts"
+import { BENCH_LAYOUT_CHECKS, TASK_9_CHECKS, type CheckContext, type CheckResult, type CheckStatus } from "./run-checks.ts"
 import { volumesClear, volumeVerdict } from "./volume-check.ts"
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error))
@@ -92,16 +102,17 @@ export function volumesResult(ctx: FindingsContext, inputs: LayoutCheckInputs): 
   }
 }
 
-/** Every part fitted in seed-default on the bench profile's fitted face (spec ruling 6). */
+/** Every part fitted in any configuration on the bench profile's fitted face (spec ruling 6, R6). */
 export function facesResult(ctx: FindingsContext, inputs: LayoutCheckInputs): CheckResult {
   if (inputs.profile.kind !== "bench") throw new Error("the faces check is the bench profile's; a board in a box declares no fitted face")
   const face = inputs.profile.fittedFace
-  const refs = facesFitted(inputs.population, inputs.model.designators, inputs.model.refs)
-  const findings = partsOnFace(ctx.final, refs, face)
+  const fitted = facesFitted(inputs.population, inputs.model.designators, inputs.model.refs)
+  const findings = fittedOnFace(ctx.final, fitted, face)
   fs.writeFileSync(path.join(ctx.logDir, "faces.txt"), `${findings.join("\n")}\n`)
+  const held = `${fitted.seedDefault.length} part(s) fitted in seed-default and ${fitted.otherConfigurations.length} fitted only in ${fitted.others.join(" or ") || "no other configuration"} (held when through-hole)`
   return findings.length === 0
-    ? { name: "faces", status: "pass", detail: `${refs.length} part(s) fitted in seed-default, each on the ${face} face` }
-    : { name: "faces", status: "fail", detail: `${findings.length} of ${refs.length} part(s) fitted in seed-default not on the ${face} face (faces.txt): ${first(findings)}` }
+    ? { name: "faces", status: "pass", detail: `${held}, each where it belongs on the ${face} face` }
+    : { name: "faces", status: "fail", detail: `${findings.length} finding(s) over ${held} (faces.txt): ${first(findings)}` }
 }
 
 async function policy(ctx: CheckContext): Promise<CheckResult> {
@@ -122,21 +133,37 @@ async function modelParityDrc(ctx: CheckContext): Promise<CheckResult> {
   }
 }
 
+export { BENCH_LAYOUT_CHECKS } from "./run-checks.ts"
+
 /**
- * Task 9's checks on the final board: under the box profile, in `TASK_9_CHECKS`' order; under the bench profile, the
- * same with `faces` after `volumes`.
+ * The board's layout checks by name: `BENCH_LAYOUT_CHECKS` when its layout data reads as the bench profile, else
+ * `TASK_9_CHECKS`. Unreadable layout data has no profile and gets the box's list; the reason it is unreadable is each
+ * layout check's refusal, which `layoutChecks` reports (see the module comment).
  */
+export async function layoutCheckNames(config: PcbBoardConfig): Promise<readonly string[]> {
+  const bench = await loadLayoutData(config).then((d) => d.bench !== undefined, () => false)
+  return bench ? [...BENCH_LAYOUT_CHECKS] : [...TASK_9_CHECKS]
+}
+
+const LAYOUT_CHECKS: Readonly<Record<string, (ctx: CheckContext, layout: () => Promise<LayoutCheckInputs>) => Promise<CheckResult> | CheckResult>> = {
+  "anchors-unmoved": (ctx) => anchors(ctx),
+  "kept-parts": async (ctx, layout) => keptParts(ctx, await layout()),
+  heights: async (ctx, layout) => heightsResult(ctx, await layout()),
+  volumes: async (ctx, layout) => volumesResult(ctx, await layout()),
+  faces: async (ctx, layout) => facesResult(ctx, await layout()),
+  policy: (ctx) => policy(ctx),
+  "model-parity-drc": (ctx) => modelParityDrc(ctx),
+}
+
+/** The layout checks on the final board, in `layoutCheckNames`' order for the board's profile. */
 export async function layoutChecks(ctx: CheckContext): Promise<readonly CheckResult[]> {
   let inputs: Promise<LayoutCheckInputs> | undefined
   const layout = (): Promise<LayoutCheckInputs> => (inputs ??= layoutCheckInputs(ctx.config))
-  const bench = await layout().then((i) => i.profile.kind === "bench", () => false)
-  return [
-    await guarded("anchors-unmoved", () => anchors(ctx)),
-    await guarded("kept-parts", async () => keptParts(ctx, await layout())),
-    await guarded("heights", async () => heightsResult(ctx, await layout())),
-    await guarded("volumes", async () => volumesResult(ctx, await layout())),
-    ...(bench ? [await guarded("faces", async () => facesResult(ctx, await layout()))] : []),
-    await guarded("policy", () => policy(ctx)),
-    await guarded("model-parity-drc", () => modelParityDrc(ctx)),
-  ]
+  const out: CheckResult[] = []
+  for (const name of await layoutCheckNames(ctx.config)) {
+    const run = LAYOUT_CHECKS[name]
+    if (run === undefined) throw new Error(`layoutChecks: no check is registered under "${name}" (tools/pcb/run-checks-layout.ts LAYOUT_CHECKS); a listed check that cannot run would read as absent`)
+    out.push(await guarded(name, () => run(ctx, layout)))
+  }
+  return out
 }
