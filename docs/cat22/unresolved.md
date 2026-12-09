@@ -87,15 +87,19 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
 - **Would close it.** Reading of `src-361-manual-jl11201` p. 75 (a different drawing) and
   p. 91. Failing that, derivation, if its role lets a documented level fix it, or new
   evidence.
-- **Outcome (P1 transcription, Task 3, step (a)).** Read at 300 dpi: no copy of AOC441/3
-  prints a value (LoC sheet D14; `src-361-manual-jl11201` p. 91; `src-360-manual` p. 64).
-  The ADC 441 drawing prints **22K** (`src-361-manual-jl11201` p. 75; also
-  `src-360-manual` p. 49). R502 is recorded as 22K, Documented, with source p. 75
-  (`circuits/cat22/sheet/io-and-filters.ts`). Caveat: ADC 441 differs from AOC441/3 in the
-  same block (R506 2.74K against 1K, R507 12.1K against 6.65K), so the value carries the
-  assumption that R502 itself did not change between the drawings. Role: series base
-  resistor of Q500, with C501 a low-pass at the base; it does not set the stage gain, so no
-  documented level could derive it. Detail: `transcription.md`, "R502 (U6)".
+- **Status after the P1 transcription (Task 3): still open; outcome (c).** Read at 300 dpi:
+  no copy of AOC441/3 prints a value (LoC sheet D14; `src-361-manual-jl11201` p. 91;
+  `src-360-manual` p. 64), so step (a) did not settle it for P1. Only the different drawing
+  ADC 441 prints one, **22K** (`src-361-manual-jl11201` p. 75; also `src-360-manual`
+  p. 49). Per `coverage.md`'s per-revision rule that is not evidence for P1, so R502 is
+  recorded `{ unprinted: true }` (`circuits/cat22/sheet/io-and-filters.ts`), with 22K noted
+  as the basis for any Estimated value supplied later. ADC 441 also differs from AOC441/3
+  in the same block (R506 2.74K against 1K, R507 12.1K against 6.65K). Step (b) cannot
+  settle it: R502 is Q500's series base resistor, and it does not set the stage gain. It
+  does set the input RF pole with C501 and carries Q500's base bias current. Task 6 checks
+  it affects: the input two-pole stage, the band 1/3/4 responses driven at the card input,
+  and the operating point. The band-split residual is not affected. Detail:
+  `transcription.md`, "R502 (U6)".
 
 ### U7. The value of R583 (meter amplifier)
 

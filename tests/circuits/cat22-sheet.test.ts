@@ -66,6 +66,9 @@ test("every printed resistor or capacitor value parses", () => {
     if (p.kind !== "resistor" && p.kind !== "capacitor") continue
     const value = p.value
     if (!("printed" in value)) continue
+    // A bare capacitor number would parse as farads, so every capacitor value carries an
+    // F-unit before it ever reaches parseValue.
+    if (p.kind === "capacitor") expect(value.printed, p.designator).toMatch(/[pnuµ]F$/)
     expect(() => parseValue(value.printed), p.designator).not.toThrow()
   }
 })
@@ -120,7 +123,7 @@ test("every edge pin in a read region is a net in some block", () => {
 
 test("values agree with those already recorded", () => {
   const recorded: Record<string, string> = {
-    R180: "301K", R181: "274K", C180: "0.01", C181: "4700pF", R182: "1K",
+    R180: "301K", R181: "274K", C180: "0.01µF", C181: "4700pF", R182: "1K",
     R280: "2.21K", R287: "10K", R288: "10K", R282: "1.07K", R185: "2.2K", R186: "6.8K", R289: "6.8K",
     C380: "6800pF", C381: "6800pF", R382: "5.62K", R380: "11K", R381: "1K",
     C480: "2200pF", C481: "2200pF", R480: "12K", R481: "1K",
@@ -141,12 +144,22 @@ test("R482 is Estimated and cites the '4 75K' print", () => {
   expect(r482.note ?? "").toContain("4 75K")
 })
 
-test("R502 carries the value printed on the ADC 441 drawing (Task 3 step 4a)", () => {
-  // No copy of AOC441/3 prints a value for R502. The ADC 441 drawing, src-361-manual-jl11201
-  // p. 75, prints 22K; the brief's step 4 (a) makes that Documented, with that source.
+test("R502 is unprinted; ADC 441's 22K is recorded only as the basis for an estimate", () => {
+  // No copy of AOC441/3 prints a value for R502. ADC 441 (src-361-manual-jl11201 p. 75)
+  // prints 22K, but a different drawing is not evidence for P1 (plan Task 3 step 4 (a),
+  // as corrected), so the part stays unprinted, read off the LoC sheet.
   const r502 = part("R502")
-  expect(r502.value).toEqual({ printed: "22K" })
-  expect(r502.evidence).toBe("Documented")
-  expect(r502.source).toContain("src-361-manual-jl11201")
-  expect(r502.source).toContain("p. 75")
+  expect(r502.value).toEqual({ unprinted: true })
+  expect(r502.source).toContain("src-loc-cat22-schematic")
+  expect(r502.note ?? "").toContain("22K")
+  expect(r502.note ?? "").toContain("p. 75")
+  expect(r502.note ?? "").toContain("Estimated")
+})
+
+test("bare capacitor prints carry µF explicitly and keep the print in the note", () => {
+  // Controller ruling: the brief's "C180 0.01" is satisfied by the normalised "0.01µF".
+  expect(printed("C180")).toBe("0.01µF")
+  expect(part("C180").note ?? "").toContain('"0.01"')
+  expect(printed("C500")).toBe("0.047µF")
+  expect(part("C500").note ?? "").toContain('"0.047"')
 })

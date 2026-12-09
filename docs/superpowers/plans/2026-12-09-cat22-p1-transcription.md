@@ -276,8 +276,13 @@ export interface SheetBlock {
   read to `READ_REGIONS`.
 - [ ] **Step 4: Resolve R502 (U6), in this order, stopping at the first that settles it:**
   - (a) **Corroboration.** Read p. 75 and p. 91 of `src-361-manual-jl11201` and the 360
-    manual's copy of the card drawing. A printed value found there is Documented, with
-    that source. Record any difference between the two drawings.
+    manual's copy of the card drawing. A value printed on another copy of **the same
+    drawing (AOC441/3)** is Documented, with that source. A value printed only on a
+    different drawing (for example ADC 441) is not evidence for P1, per `coverage.md`'s
+    per-revision rule. It stays `unprinted`, and is recorded as the basis for an
+    Estimated value supplied later. Record any difference between the two drawings.
+    *(Corrected during execution: the earlier wording let a different revision's value
+    count as Documented.)*
   - (b) **Derivation.** Record R502's role in the input amplifier. If a documented level
     fixes it (for example 300 mV at the reference point for the stated input level,
     pp. 39-41 [ed-360-manual]), derive it, class it Derived, and record the derivation in

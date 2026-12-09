@@ -5,10 +5,12 @@
 // 2x-5x zooms. Grid squares are the skew-corrected squares of inventory.ts.
 //
 // Values are recorded as printed, with the decimal point for the sheet's raised point
-// ("4·75K" -> "4.75K"). Capacitor values printed without a unit ("0.047", "0.01") are left
-// as printed; electrolytics printed "<µF>/<V>" carry the capacitance in `value` and the
-// voltage in `rating`. Tolerances come from the sheet's key (one diamond 1%, two diamonds 2%,
-// open diamond 10%); parts with no mark carry none. Transistor pins are named from the
+// ("4·75K" -> "4.75K"). Capacitor values printed bare ("0.047", "0.01") are microfarads on
+// this sheet and carry the explicit unit ("0.047µF"), the print in `note`; electrolytics
+// printed "<µF>/<V>" carry the capacitance in `value` and the voltage in `rating`.
+// Tolerances come from the sheet's key (one diamond 1%, two diamonds 2%, open diamond 10%);
+// a part with no mark carries no `tolerance`, meaning the key's default (resistors ±5%,
+// capacitors ±20%), not an exact value. Transistor pins are named from the
 // symbol (emitter by its arrow). Reading notes, hard-to-read prints and what was not
 // traced: docs/cat22/transcription.md, "Input stages and band filters".
 //
@@ -33,6 +35,16 @@ function cap(designator: string, role: string, value: string, grid: string, a: s
     evidence: "Documented", source: LOC, ...(tolerance === undefined ? {} : { tolerance }) }
 }
 
+// A capacitor printed as a bare number. On this sheet picofarad values print "pF" and
+// microfarad values print bare (e.g. C802 "0.01", C807 "0.1"), so a bare print is µF; the
+// value carries the explicit unit and the note the print.
+function capMicro(designator: string, role: string, print: string, grid: string, a: string,
+  b: string, tolerance?: string): SheetPart {
+  if (!/^\d*\.?\d+$/.test(print)) throw new Error(`bare capacitor print expected: ${designator} ${print}`)
+  return { ...cap(designator, role, `${print}µF`, grid, a, b, tolerance),
+    note: `printed "${print}" (bare print = µF on this sheet; pF values print "pF")` }
+}
+
 // Electrolytic: pin a is the + plate as drawn.
 function elec(designator: string, role: string, print: string, grid: string, plus: string,
   minus: string): SheetPart {
@@ -55,18 +67,18 @@ export const INPUT_STAGES: SheetBlock = {
   testPoints: ["tp34", "tp35", "tp36"],
   parts: [
     res("R500", "input_stages_input_shunt_r", "2.2M", "C13", "pin_10", "gnd"),
-    cap("C500", "input_stages_input_coupling_c", "0.047", "D14", "pin_10", "input_stages_coupled"),
+    capMicro("C500", "input_stages_input_coupling_c", "0.047", "D14", "pin_10", "input_stages_coupled"),
     res("R501", "input_stages_bias_r", "1M", "D14", "rail_10v", "input_stages_coupled"),
     {
       designator: "R502", role: "input_stages_base_series_r", kind: "resistor",
-      value: { printed: "22K" }, pins: { a: "input_stages_coupled", b: "input_stages_amp_base" },
-      grid: "D14", evidence: "Documented",
-      source: "src-361-manual-jl11201 p. 75 cat22-adc441-i11",
+      value: { unprinted: true }, pins: { a: "input_stages_coupled", b: "input_stages_amp_base" },
+      grid: "D14", evidence: "Documented", source: LOC,
       note: "No value is printed for R502 on any copy of AOC441/3 (LoC sheet D14; " +
-        "src-361-manual-jl11201 p. 91; src-360-manual p. 64). The ADC 441 drawing " +
-        "(serial 15000 upwards) prints 22K on src-361-manual-jl11201 p. 75 and on " +
-        "src-360-manual p. 49. ADC 441 differs from AOC441/3 in this block at R506 and R507 " +
-        "(docs/cat22/transcription.md, R502).",
+        "src-361-manual-jl11201 p. 91; src-360-manual p. 64). A different drawing, ADC 441 " +
+        "(serial 15000 upwards), prints 22K (src-361-manual-jl11201 p. 75; src-360-manual " +
+        "p. 49); that is not evidence for AOC441/3, and is only the basis for an Estimated " +
+        "value supplied later. ADC 441 differs from AOC441/3 in this same block (R506 2.74K " +
+        "against 1K, R507 12.1K against 6.65K). docs/cat22/transcription.md, \"R502 (U6)\".",
     },
     cap("C501", "input_stages_base_shunt_c", "27pF", "D13", "input_stages_amp_base", "gnd"),
     bjt("Q500", "input_stages_amp_input_q", "BC169C", "D14",
@@ -228,7 +240,7 @@ export const BAND1_FILTER: SheetBlock = {
     res("R180", "band1_filter_series_r_input", "301K", "K3", "tp33", "band1_filter_r_junction", "1%"),
     res("R181", "band1_filter_series_r_output", "274K", "K3", "band1_filter_r_junction",
       "band1_filter_shunt_node", "1%"),
-    cap("C180", "band1_filter_feedback_c", "0.01", "L2", "band1_filter_r_junction", "band1_filter_out",
+    capMicro("C180", "band1_filter_feedback_c", "0.01", "L2", "band1_filter_r_junction", "band1_filter_out",
       "2%"),
     cap("C181", "band1_filter_shunt_c", "4700pF", "L2", "band1_filter_shunt_node", "gnd", "2%"),
     res("R182", "band1_filter_gate_r", "1K", "L3", "band1_filter_shunt_node", "band1_filter_follower_gate"),

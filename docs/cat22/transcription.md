@@ -120,15 +120,20 @@ All 87 inventory designators of these regions are carried; none is in `NOT_CARRI
   without a dot is not a connection.
 - Emitter, collector and base come from the symbol (the arrow marks the emitter). Values
   are recorded as printed, the sheet's raised point written as ".". Tolerances come from the
-  sheet's key (one solid diamond 1%, two 2%, open diamond 10%); a part with no mark carries
-  no tolerance in the data (the key's "all other" tolerances are a note, not a print).
+  sheet's key (one solid diamond 1%, two 2%, open diamond 10%). The same key gives the
+  defaults: "all other resistors ±5%", "all other capacitors ±20%". A part with no mark has
+  no `tolerance` field in the data; a missing field means **the sheet default** (±5% for a
+  resistor, ±20% for a capacitor), not an exact value.
 - Grid squares are those of the inventory (skew-corrected).
 
 ### Conventions in the data
 
-- **Capacitor values printed without a unit** (C500 "0.047", C180 "0.01") are recorded as
-  printed. The sheet prints no unit key for them; the usual reading is microfarads. Turning
-  them into farads is for the model-building task, which must state the reading it uses.
+- **Capacitor values printed as a bare number** (C500 "0.047", C180 "0.01") are
+  microfarads, and the data says so: `value` is "0.047µF", "0.01µF", and the print is kept
+  in `note`. Basis: on this sheet picofarad values always print "pF" (C501 "27pF", C181
+  "4700pF") and microfarad values print bare (also C802 "0.01", C807 "0.1" elsewhere on the
+  sheet). The sheet test rejects any capacitor value without an F-unit, so a bare number
+  can never be parsed as farads.
 - **Electrolytics** are printed "<µF>/<V>" (C520 "10/16", C522 "10/25", C280 "10/16",
   C281 "10/25"). The data carries the capacitance in `value` ("10µF"), the voltage in
   `rating` ("16V"), the print in `note`, and the + plate (drawn) as pin `a`.
@@ -217,10 +222,13 @@ agrees with this reading.
 ### Estimated
 
 - R482 4.75K (above).
+- R502 has no value (unprinted). Any value supplied for it later is Estimated, basis ADC
+  441's 22K (below).
 
 ### R502 (U6)
 
-**Outcome (a): corroborated by a printed value on another drawing.** Read at 300 dpi:
+**Step (a) did not settle R502 for AOC441/3; step (b) cannot; outcome (c): R502 stays
+`{ unprinted: true }`.** Read at 300 dpi:
 
 | copy | drawing | R502 |
 | --- | --- | --- |
@@ -230,17 +238,31 @@ agrees with this reading.
 | `src-361-manual-jl11201` p. 75 | ADC 441 Issue 11 (serial 15000 upwards) | **22K** |
 | `src-360-manual` p. 49 (150 dpi source) | ADC 441 | 22K |
 
-R502 is recorded as 22K, Documented, source `src-361-manual-jl11201` p. 75
-(`cat22-adc441-i11`), as step 4 (a) of the plan directs.
+Only a different drawing, ADC 441, prints a value. Under `coverage.md`'s per-revision rule
+a value read off ADC 441 is not evidence for P1 (plan, Task 3 step 4 (a), as corrected), so
+R502 is recorded `{ unprinted: true }`, read off the LoC sheet. ADC 441's **22K** is
+recorded in the part's note as the basis for any Estimated value supplied later; such a
+value is Estimated, never Documented.
 
 Differences between the two drawings in the input amplifier and low-pass block (p. 75
 against the LoC sheet): **R506 2.74K (1%) on ADC 441, 1K (1%) on AOC441/3; R507 12.1K (1%) on
 ADC 441, 6.65K (1%) on AOC441/3.** Everything else in the block agrees (R500-R505, R508-R513,
 C500-C506, Q500-Q503 types). ADC 441 prints no test-point circles. The filter driver and band
 4 filter on p. 75 agree with the LoC sheet part for part. So the drawings differ in the very
-block R502 sits in; taking ADC 441's 22K for AOC441/3 assumes R502 was not also changed.
+block R502 sits in, so even as an estimate 22K assumes R502 was not also changed.
 
-R502's role: a series resistor from the input coupling node (C500, R501) to Q500's base, with
-C501 27pF from the base to ground, i.e. a base stopper / RF low-pass with C501. The stage's
-gain is set by R504 and R505, not by R502, so no documented level could have fixed R502
-(step (b) would not have settled it).
+R502's role (step (b)): a series resistor from the input coupling node (C500, R501) to
+Q500's base, with C501 27pF from the base to ground. The stage's gain is set by R504 and
+R505, not by R502, so no documented level fixes R502. It does set, with C501, the input RF
+pole, 1/(2π·R502·C501) (about 268 kHz if R502 were 22K), and it carries Q500's base bias
+current from R501.
+
+**Task 6 checks R502 affects** (each that it can change runs with a test-only value
+commented as Estimated, basis ADC 441's 22K, and its result is recorded as conditional on it):
+
+| Task 6 check | affected? | why |
+| --- | --- | --- |
+| Input two-pole stage, 34.6 kHz, Q 1.31, 1-40 kHz, driven at the card input | yes | The R502/C501 pole is in the driven path. |
+| Band 1, band 3, band 4 responses, driven at the card input and normalised at one frequency | yes | The same pole is in their path and is frequency-dependent, so normalising does not remove it (small at 20 kHz for values near 22K, but the value is unknown). |
+| Band split complex residual, H(f) relative to the filter-driver output | no | R502 is upstream of the reference, so it cancels in the ratio. The network still needs some value to be built from the card input. |
+| Operating point (all BJT/JFET bias limits) | yes | Q500's base current flows through R502, shifting the input amplifier's DC; tp35, tp34 and tp33 are DC-coupled onward to the filter driver and to bands 1 and 2. |
