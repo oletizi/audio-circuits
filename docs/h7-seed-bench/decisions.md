@@ -315,7 +315,7 @@ Task 7: implementer's notes for the controller (not plan rulings; each may be ov
 - Heights: every THT footprint the bench shares with the fork is copied with its source; the junctions take Samtec's TSW lead style
   -07 header (8.38 above, 0.94 below), from the TSW page re-fetched 2026-12-08; the bare test pads have no body (0, 0). OPEN, with
   what would settle each: the two the fork left open (the 5 mm disc ceramic and the 0207 axial resistor), the ground loop (no part
-  chosen), and the sixteen surface-mount footprints of the codec path (the fork recorded none). The Seed sockets' 0.6 tail bound
+  chosen), and the fifteen surface-mount footprints of the codec path (the fork recorded none). The Seed sockets' 0.6 tail bound
   is copied although on the bench their tails emerge on the underside.
 - The bench's own copies of the pose rule (`layout/pose.ts`), the Seed figures (`layout/seed-model.ts`), the documents registry
   (`layout/sources.ts`) and the Power net list (`layout/net-classes.ts`) are new files beside the plan's, each transcribed with
