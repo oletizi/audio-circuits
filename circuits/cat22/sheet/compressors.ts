@@ -293,13 +293,15 @@ export const COMPRESSORS: readonly [SheetBlock, SheetBlock, SheetBlock, SheetBlo
   COMPRESSOR_BAND1, COMPRESSOR_BAND2, COMPRESSOR_BAND3, COMPRESSOR_BAND4,
 ]
 
-// Every AOT designator carried in a sheet block, in designator order. R583 (meter amplifier)
-// joins when its block is read; R816 (oscillator, printed AOT) is not carried.
+// Every AOT designator carried in a sheet block, in designator order: the 20 compressor parts
+// and R583 (meter amplifier, summation-and-outputs.ts). R816 (oscillator, printed AOT) is
+// not carried.
 export const AOT_DESIGNATORS = [
   "R101", "R102", "R111", "R112", "R117",
   "R201", "R202", "R211", "R212", "R217",
   "R301", "R302", "R311", "R312", "R317",
   "R401", "R402", "R411", "R412", "R417",
+  "R583",
 ] as const
 
 export type AotDesignator = typeof AOT_DESIGNATORS[number]

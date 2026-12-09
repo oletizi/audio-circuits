@@ -19,7 +19,8 @@ export interface SheetPart {
   readonly type?: string // transistors, diodes: type as printed
   readonly tolerance?: string // as printed by the sheet's tolerance key, e.g. "1%"
   // Electrolytic capacitors are printed "<µF>/<V>" (e.g. "10/16"); the value carries the
-  // capacitance ("10µF") and this field the working voltage as printed ("16V").
+  // capacitance ("10µF") and this field the working voltage as printed ("16V"). A resistor
+  // printed with a power rating (R601 "1/2W") carries it here as printed.
   readonly rating?: string
   readonly pins: Readonly<Record<string, string>> // pin -> sheet net name
   readonly grid: string // grid square, e.g. "L14"
@@ -33,4 +34,14 @@ export interface SheetBlock {
   readonly parts: readonly SheetPart[]
   readonly ports: readonly string[] // sheet nets the block exposes
   readonly testPoints: readonly string[] // nets that are test points (may be single-pin)
+}
+
+// How a documented calibration target is measured: what is applied, what is read, and the
+// analysis a simulated check of it needs. Read from the manual that states the target.
+export interface R583Check {
+  readonly stimulus: string // what is applied, where, at what level and frequency
+  readonly measured: string // what is read on pin 2, with what instrument and load
+  readonly quantity: "dc" | "ac-rms" | "ac-peak" | "unknown"
+  readonly stages: readonly string[] // roles of the stages between stimulus and pin 2
+  readonly analysis: "op" | "ac" | "tran" // the analysis the convention needs
 }

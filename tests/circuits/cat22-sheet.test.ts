@@ -4,8 +4,11 @@ import * as path from "node:path"
 import { unitPins } from "../../lib/model/kinds.ts"
 import { parseValue } from "../../lib/model/units.ts"
 import { AOT_DESIGNATORS, COMPRESSORS } from "../../circuits/cat22/sheet/compressors.ts"
-import { NOT_CARRIED, READ_REGIONS, UNREAD } from "../../circuits/cat22/sheet/exclusions.ts"
+import {
+  NOT_CARRIED, PIN_ALIASES, READ_REGIONS, SUPPLIED_DESIGNATORS, UNCARRIED_PINS, UNREAD,
+} from "../../circuits/cat22/sheet/exclusions.ts"
 import { SHEET_CONTINUATIONS, SHEET_INVENTORY } from "../../circuits/cat22/sheet/inventory.ts"
+import { R583_CHECK } from "../../circuits/cat22/sheet/summation-and-outputs.ts"
 import type { SheetBlock, SheetPart } from "../../circuits/cat22/sheet/types.ts"
 
 // The sheet data read from src-loc-cat22-schematic (AOC441/3 Issue 4), checked against the
@@ -114,12 +117,24 @@ test("parts sit in the inventory's grid square", () => {
 })
 
 test("every edge pin in a read region is a net in some block", () => {
+  // A pin drawn on a node that already has a name (PIN_ALIASES) must have that net; a pin
+  // that reaches only parts in NOT_CARRIED (UNCARRIED_PINS) is exempt. Neither list may
+  // name a pin that is itself a net, or a pin the sheet does not draw.
   const nets = new Set(PARTS.flatMap((p) => Object.values(p.pins)))
   const pins = SHEET_CONTINUATIONS
     .filter((c) => READ_REGIONS.includes(c.region) && c.label.startsWith("pin "))
     .map((c) => `pin_${c.label.split(" ")[1].toLowerCase()}`)
   expect(pins.length).toBeGreaterThan(0)
-  for (const pin of pins) expect(nets.has(pin), pin).toBe(true)
+  const uncarried = new Set(UNCARRIED_PINS.map((u) => u.pin))
+  for (const pin of pins) {
+    const alias = PIN_ALIASES.find((a) => a.pin === pin)
+    if (alias !== undefined) expect(nets.has(alias.net), `${pin} -> ${alias.net}`).toBe(true)
+    else if (!uncarried.has(pin)) expect(nets.has(pin), pin).toBe(true)
+  }
+  for (const pin of [...PIN_ALIASES.map((a) => a.pin), ...uncarried]) {
+    expect(pins, pin).toContain(pin)
+    expect(nets.has(pin), pin).toBe(false)
+  }
 })
 
 test("values agree with those already recorded", () => {
@@ -265,4 +280,83 @@ test("AOT_DESIGNATORS is the set of AOT parts across all sheet blocks, in sheet 
   expect(duplicates(listed)).toEqual([])
   const order = (d: string): number => Number(d.replace(/^\D+/, ""))
   expect(listed).toEqual([...listed].sort((a, b) => order(a) - order(b)))
+})
+
+// ---- Summation, outputs, meter amplifier, tone switch, power supply (Task 5) ----
+
+function netsOf(designator: string): string[] {
+  return Object.values(part(designator).pins)
+}
+
+test("the blocks of the summation and outputs are present", () => {
+  const names = BLOCKS.map((b) => b.block)
+  for (const name of ["summation", "tone_switch", "output2_amplifier", "line_amplifier",
+    "meter_amplifier"]) expect(names).toContain(name)
+})
+
+test("summation values agree with those already recorded", () => {
+  // modification.md, "Nets"; manuals.md: C530 1500pF, R537 47K, D531/D532 1N914.
+  expect(printed("C530")).toBe("1500pF")
+  expect(printed("R537")).toBe("47K")
+  expect(part("D531").type).toBe("1N914")
+  expect(part("D532").type).toBe("1N914")
+})
+
+test("R537 runs from the clipper node to Q531's collector (U11)", () => {
+  const q531 = part("Q531")
+  expect(netsOf("R537").sort()).toEqual(["tp58", q531.pins.collector].sort())
+  // tp58 is the clipper node that C531 couples to the summing line.
+  expect(netsOf("C531")).toContain("tp58")
+})
+
+test("R583 is AOT", () => {
+  expect(part("R583").value).toEqual({ aot: true })
+  expect(part("R583").source).toContain("src-loc-cat22-schematic")
+  expect(AOT_DESIGNATORS).toContain("R583")
+})
+
+test("no designator in NOT_CARRIED is in a sheet block", () => {
+  const carried = new Set(PARTS.map((p) => p.designator))
+  expect(NOT_CARRIED.length).toBeGreaterThan(0)
+  for (const e of NOT_CARRIED) {
+    expect(carried.has(e.designator), e.designator).toBe(false)
+    expect(e.reason.length, e.designator).toBeGreaterThan(0)
+  }
+})
+
+test("the inventory check covers every region of the sheet", () => {
+  const regions = [...new Set(SHEET_INVENTORY.map((e) => e.region))].sort()
+  expect([...READ_REGIONS].sort()).toEqual(regions)
+  expect(duplicates([...READ_REGIONS])).toEqual([])
+})
+
+test("the oscillator is not carried, except the tone switch's control line", () => {
+  const tone = BLOCKS.find((b) => b.block === "tone_switch")
+  expect(tone).toBeDefined()
+  expect(tone?.parts.map((p) => p.designator)).toContain("D530")
+  const toneParts = new Set(tone?.parts.map((p) => p.designator))
+  const notCarried = new Set(NOT_CARRIED.map((e) => e.designator))
+  for (const e of SHEET_INVENTORY.filter((i) => i.region === "oscillator")) {
+    expect(toneParts.has(e.designator) || notCarried.has(e.designator), e.designator).toBe(true)
+  }
+  for (const d of ["C802", "C803", "?G4-1"]) expect(notCarried.has(d), d).toBe(true)
+})
+
+test("SUPPLIED_DESIGNATORS is the set of aot and unprinted parts across all blocks", () => {
+  const supplied = PARTS.filter((p) => "aot" in p.value || "unprinted" in p.value).map((p) => p.designator)
+  const listed: string[] = [...SUPPLIED_DESIGNATORS]
+  expect([...listed].sort()).toEqual([...supplied].sort())
+  expect(duplicates(listed)).toEqual([])
+  for (const d of [...AOT_DESIGNATORS, "R502", "R583"]) expect(listed, d).toContain(d)
+})
+
+test("R583_CHECK records the measurement convention and its stages exist", () => {
+  expect(R583_CHECK.stimulus.length).toBeGreaterThan(0)
+  expect(R583_CHECK.measured).toContain("pin 2")
+  expect(["dc", "ac-rms", "ac-peak", "unknown"]).toContain(R583_CHECK.quantity)
+  expect(["op", "ac", "tran"]).toContain(R583_CHECK.analysis)
+  const roles = new Set(PARTS.map((p) => p.role))
+  expect(R583_CHECK.stages.length).toBeGreaterThan(0)
+  for (const role of R583_CHECK.stages) expect(roles.has(role), role).toBe(true)
+  expect(R583_CHECK.stages).toContain(part("R583").role)
 })

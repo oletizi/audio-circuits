@@ -1,9 +1,24 @@
 // Constructors for parts read off the Dolby Cat. 22 card drawing, src-loc-cat22-schematic
 // (AOC441/3, issue log ending at Issue 4). Shared by the sheet modules; the conventions they
 // encode are described in docs/cat22/transcription.md, "Conventions in the data".
+import { SHEET_INVENTORY } from "./inventory.ts"
 import type { SheetPart } from "./types.ts"
 
 export const LOC = "src-loc-cat22-schematic cat22-aoc441-3-i4"
+
+const GRID = new Map(SHEET_INVENTORY.map((e) => [e.designator, e.grid]))
+
+// The inventory's skew-corrected grid square for a designator (inventory.ts).
+export function gridOf(designator: string): string {
+  const grid = GRID.get(designator)
+  if (grid === undefined) throw new Error(`no inventory grid square for ${designator}`)
+  return grid
+}
+
+// The same part with a reading note appended to any note it already carries.
+export function noted(part: SheetPart, note: string): SheetPart {
+  return { ...part, note: part.note === undefined ? note : `${part.note} ${note}` }
+}
 
 export type Pins = Readonly<Record<string, string>>
 
@@ -34,10 +49,11 @@ export function capMicro(designator: string, role: string, print: string, grid: 
     note: `printed "${print}" (bare print = µF on this sheet; pF values print "pF")` }
 }
 
-// Electrolytic printed "<µF>/<V>" (e.g. "10/16", "2.2/16"): pin a is the + plate as drawn.
+// Electrolytic printed "<µF>/<V>" (e.g. "10/16", "2.2/16", "33/6.4"): pin a is the + plate
+// as drawn.
 export function elec(designator: string, role: string, print: string, grid: string, plus: string,
   minus: string): SheetPart {
-  const match = /^(?<uf>\d+(?:\.\d+)?)\/(?<volts>\d+)$/.exec(print)
+  const match = /^(?<uf>\d+(?:\.\d+)?)\/(?<volts>\d+(?:\.\d+)?)$/.exec(print)
   if (match?.groups === undefined) throw new Error(`electrolytic print not "<µF>/<V>": ${designator} ${print}`)
   const { uf, volts } = match.groups
   return { designator, role, kind: "capacitor", value: { printed: `${uf}µF` }, rating: `${volts}V`,
