@@ -145,6 +145,7 @@ export const METER_AMPLIFIER: SheetBlock = {
     R("R584", "meter_amplifier_load_r", "6.8K", "rail_18v", "meter_amplifier_drive"),
     {
       designator: "?M9-1", role: "meter_amplifier_output_q", kind: "bjt", value: { unprinted: true },
+      polarity: "pnp",
       pins: { base: "meter_amplifier_drive", collector: "tp63", emitter: "rail_18v" },
       grid: gridOf("?M9-1"), evidence: "Documented", source: LOC, note: Q581_NOTE,
     },

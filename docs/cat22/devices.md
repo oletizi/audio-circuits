@@ -136,3 +136,31 @@ same rows, including VF max 1.0 V at IF 10 mA for "914 / 916 / 4148". Simulated 
 drop at 10 mA: 0.73 V (`tests/sim/models.test.ts`; the same file asserts the two parameter
 lists are identical). A generic MicroSim-library `D1N914` also circulates. It was not used,
 because it comes from a sample library, not a manufacturer.
+
+## Type mapping (printed type to model)
+
+`buildBlock` (`circuits/cat22/build.ts`) maps the type printed on the sheet to a registered
+model through one explicit table, `TYPE_MODELS`. A printed type with no entry throws; there
+is no default model. Every entry, with its basis:
+
+| Printed type | Card positions so far | Model | Basis |
+|---|---|---|---|
+| BC168 | Q182, Q281-Q283 | BC168 | The printed type's own model (above). |
+| BC169 | Q380, Q480, Q521 | BC169 | The printed type's own model (above). |
+| BC169C | Q500, Q503, Q520 | BC169 | BC169 in the C gain group. The gain group is not modelled. The sheet's key makes every NPN except Q600 and Q704 equivalent to BC414LC, and the BC169 model is the BC414B stand-in for it. |
+| 2N4058 | Q181, Q280, Q381, Q481, Q501, Q522 | 2N4058 | The printed type's own model (above). |
+| BC214 | Q502 (drawn PNP) | 2N4058 | The sheet's key makes every PNP except Q703 equivalent to BC416LC. The 2N4058 model is the BC416A parameter set, the stand-in for BC416LC. No BC214 model of its own is registered. |
+| SPF321 | Q180 | SPF321 | The printed type's own model (above): parameters Estimated. |
+| 1N914 | none in these blocks | 1N914 | The printed type's own model (above). |
+
+The key is the sheet's notes block (grid A-C). The table also records each model's polarity,
+and `tests/circuits/cat22-build.test.ts` checks it against the model's own `.model` line.
+Only the types in the blocks built so far are mapped. The card's other printed types (BC382,
+BC212, BC184, BFR40, BFR80, TIP31, 2N3702, BC167, 1N4148, IS920, SFD108, BZY88 C6V8 and
+C9V1) throw until a task maps them and states the basis. The key does not cover BFR40
+(Q704), BFR80 (Q703) or TIP31 (Q600).
+
+**A transistor with no type printed** (?M9-1, the meter amplifier's PNP) takes a registered
+model name from `SuppliedValues`, and without one the build throws. Its polarity, read off
+its symbol, is carried on the sheet part (`polarity: "pnp"`). `buildBlock` refuses a
+supplied model whose `.model` line declares another polarity.

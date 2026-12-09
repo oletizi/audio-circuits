@@ -17,6 +17,9 @@ export interface SheetPart {
   readonly kind: ComponentKind
   readonly value: SheetValue // resistors, capacitors
   readonly type?: string // transistors, diodes: type as printed
+  // A transistor's polarity as read off its symbol, carried where it has to be checked
+  // against a model supplied later: a transistor with no type printed (?M9-1).
+  readonly polarity?: "npn" | "pnp"
   readonly tolerance?: string // as printed by the sheet's tolerance key, e.g. "1%"
   // Electrolytic capacitors are printed "<µF>/<V>" (e.g. "10/16"); the value carries the
   // capacitance ("10µF") and this field the working voltage as printed ("16V"). A resistor
