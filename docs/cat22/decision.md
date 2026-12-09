@@ -12,6 +12,38 @@ only. Nothing was read afresh from the private copies for this task. Every count
 counted from `coverage.md` on that date. Open technical questions are listed in
 `unresolved.md`; this record names them by id (U1 to U30).
 
+## Operator decisions, as made (2026-12-09)
+
+The operator adopted the controller's recommendations. These rulings supersede "Work
+stops here" below, which is kept as the record of the gate.
+
+1. **Reference pairing: P1**, card AOC441/3 Issue 4 (the LoC sheet) in a Model 360
+   host. The card is the only sheet read at component level. The 360 is the only host
+   whose own manual gives the R583 selection target (1.85 V on pin 2), the FET selection
+   criterion, and the calibration stage's connection to the band paths (`coverage.md`,
+   P1.05 and P1.11). The 361 manuals' text on the same card is used as corroborating
+   notes, not counted evidence. Host differences (changeover, relay switching) lie
+   outside an encoder model.
+2. **Go/no-go: go.** Under the plan's rules the trigger cannot realistically clear (see
+   "What this means for decision 2"), and no unit is available to measure. The release
+   may claim to match published curves, not to be faithful to the CAT22 (design record
+   §5). The reconstruction plan narrows the Estimated set where it can, by reading the
+   Cat. 35 input conditions (U4) and deriving R583 from its target (U7).
+3. **Fitting and held-out curves: option (a), conditional.** If the Cat. 35 input
+   conditions can be read (U4), the compressor AOT values are fitted to the tabulated
+   levels, G1-G3 are used for fitting as shape guides only, and **G4 is held out**. G4
+   is an A301 overall characteristic, not a CAT22 measurement, so it checks static shape,
+   not exact values. If U4 cannot be read, **option (b)** applies: the data is too sparse
+   to hold any out, and the validation report says that no independent check exists
+   (design record §4).
+4. **Studio trick: modelled as the R109/R209 lift's traced circuit change**, labelled
+   "Studio trick (estimated)", with the band 3/4 rise at the shared summing node kept.
+5. **The §5a "off" rule (closes U30): a band is switched off by removing its mixing
+   resistor Rn09 from the common summing node at Q530's base; its compressor still runs.**
+   Class: Estimated. It applies the same way to every non-reference band combination, and
+   the studio trick is this rule applied to bands 1 and 2. A plain mute of the correction
+   signal is not used, because it would drop the summing-node rise.
+
 ## Work stops here
 
 **Work stops here until the operator decides.** Operator decision 2 (go/no-go) is

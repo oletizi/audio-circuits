@@ -375,6 +375,10 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
 
 ### U30. The §5a "off" rule is not defined
 
+**Closed 2026-12-09 by operator decision** (`decision.md`, "Operator decisions, as made",
+item 5). A band is switched off by removing its Rn09 from the common summing node, and the
+rule is classed Estimated. The entry below is kept as the record of the question.
+
 - **Question.** Design record §5a says the rule for switching a band off is defined in the
   research, labelled Estimated, and applied the same way everywhere. No document in
   `docs/cat22/` defines it. Whether it mutes a band's correction signal or removes the
