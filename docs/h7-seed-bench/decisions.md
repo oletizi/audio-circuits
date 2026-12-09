@@ -253,3 +253,72 @@ refused with the reason the run stopped: a stopped bench run lists `faces` (`sto
 `layoutCheckNames`). The run record a layout approval binds then names every check that did not run. Test:
 `tests/pcb/layout-checks-profile.test.ts`, "a stopped bench run lists faces among its refused checks (R7)". Cost if wrong: none
 to the verdict, which is fail for a stopped run either way.
+
+CR-BENCH-FRAME
+
+Controller ruling (the owner may override). The bench profile's frame (`BENCH_FRAME`, `circuits/h7-seed-bench/layout/layout-data.ts`):
+thickness 1.6 mm, the fab standard's board (`docs/standards/pcbway-fab-rules.md`); tolerance 1.0 mm, the box profile's R39
+measurement margin carried over as the same margin; fitted face "top" (spec ruling 6). Every room the shared checks judge on the
+bench board is judged net of the 1.0.
+
+Cost if wrong: a tolerance that is too tight reports a fit that a real part's spread breaks; one too loose refuses fits a builder
+could make. It is one constant.
+
+CR-BENCH-SEED-HANDEDNESS
+
+Controller ruling (the owner may override). On the bench board the Seed plugs CHIP SIDE UP into J1 and J2 on the top face, and J2's
+row is a quarter turn COUNTER-CLOCKWISE, seen from above, from J1's pad 1 to pad 20 direction: the mirror of the box version's
+underside case (its CR-SEED-SEED-HANDEDNESS, clockwise). The plan stated this; Task 7 derived it independently, as follows, and it
+agrees.
+
+The derivation, step by step:
+1. The contract (the bench model's `blocks/seed.ts`, through `circuits/h7-platform/socket-pads.ts`): J1 pad n is contract pin n
+   (1-20), J2 pad n is contract pin n + 20, and contract pin n is the Seed's own pin n.
+2. The Seed's pins in its own model frame (the box version's `docs/h7-seed-prototype/seed-measurements.md`, SM, lines 58-60 and 65,
+   and its STEP solids listing, SOL): x across the board 0..18.00, y along it from the USB end, z up from the board's bottom face
+   with the chips on +z. Pins 1-20 run along +y at x 16.649 from y 1.429; pins 21-40 run back along x 1.409, so pin 40 is at
+   (1.409, 1.429), opposite pin 1.
+3. Which row is pin 1 (SM:89-91): with the chip side up and the USB end on the left, "1" is printed at the bottom-left pin and "40"
+   at the top-left. SOL agrees: the square-pad strip `1X20_NO_SILK_SQR` (SOL:3) is at x 15.379..17.919, the pin-1 row.
+4. Chip side up on the top face means the board is seen from above exactly as the chip-side view of step 3: no flip is involved.
+   In that view the direction pin 1 to pin 20 points right (along the lower row, away from the USB end) and pin 40 is directly
+   above pin 1.
+5. From "right" to "up" is a quarter turn counter-clockwise as seen. So J2's row (pins 21-40) is a quarter turn counter-clockwise
+   from J1's pad 1 to pad 20 direction. On KiCad's screen, y down, a direction (a, b) turned so is (b, -a)
+   (`circuits/h7-seed-bench/layout/seed.ts`, `frame`).
+6. Cross-check in coordinates: the model frame is right-handed; KiCad's (x, y-down, z-up) is left-handed. A chip-side-up placement
+   keeps model z as board z, so it must be a proper rotation in the right-handed copy (x, -y, z), which makes its plan part a
+   reflection on KiCad's screen: model +y to J1's direction, model -x (from pin 1 toward pin 40) to that direction turned
+   counter-clockwise. `benchSeedToBoard` is that map; the test holds pins 1, 20, 21 and 40 on J1 pad 1, J1 pad 20, J2 pad 1 and
+   J2 pad 20 at all four rotations.
+7. The box version's case, for comparison: face down on the underside, the Seed is turned over, so the view from above is step 4's
+   mirror image, and the turn is clockwise (its `layout/seed.ts`, `across = (-along.y, along.x)`). Its pair laid on the top face
+   with every pad where it was is refused by `checkBenchSocketPair` (Review Focus 3; the test uses the owner's own pad positions).
+
+Seating (`circuits/h7-seed-bench/layout/seat.ts`, `BENCH_SEATED`): the socket's insulator 4.19 tall with a 3.71 bore (Mill-Max
+801-43-020-10-012000, catalogue p. 53 FIG. 4); the Seed's pins 8.04 below its PCB with a 2.54 insulator (SM:69), so the exposed
+post is 5.50, longer than the bore: it bottoms and holds the Seed's insulator 1.79 proud, and the Seed's PCB bottom is at
+4.19 + 1.79 + 2.54 = 8.52 above the top face. Its bottom-side parts reach 1.97 toward the board (SM:68; SOL:4 reads 1.969, and the
+deeper is kept), to z 6.55. The "Seed body" volume starts at 8.52, the shared height check's convention for a top-side Seed (its
+bottom-side parts are the body volume's zMin less the heights' `seed.bottomSideDepth`).
+
+Cost if wrong: a Seed plugged in mirrored puts its pins on the wrong contract nets. The check refuses either
+handedness the derivation does not give, so a wrong derivation would refuse every correct pose and be found at the first render.
+
+Task 7: implementer's notes for the controller (not plan rulings; each may be overruled)
+
+- The pour subject in `pcb-board.json` is written by the names the board carries, `/GND`, `Net-(U1-OUT)` (the model's
+  power_3V3_PROTO) and `U1` (the R-78E3.3): the pour measurement reads board net names (tools/pcb/pour-pads.ts), and the plan's
+  "GND, 3V3_PROTO, U1" as literal strings name no net on this board. A test holds the subject to the model's pairing.
+- The three Seed volumes are "Seed body" (the Seed's board and chip side, its bottom-side parts judged through the heights' seed
+  record against it), "USB-C plug (straight)" and "debug cable connector", each permitting J1 and J2 only.
+- Heights: every THT footprint the bench shares with the fork is copied with its source; the junctions take Samtec's TSW lead style
+  -07 header (8.38 above, 0.94 below), from the TSW page re-fetched 2026-12-08; the bare test pads have no body (0, 0). OPEN, with
+  what would settle each: the two the fork left open (the 5 mm disc ceramic and the 0207 axial resistor), the ground loop (no part
+  chosen), and the sixteen surface-mount footprints of the codec path (the fork recorded none). The Seed sockets' 0.6 tail bound
+  is copied although on the bench their tails emerge on the underside.
+- The bench's own copies of the pose rule (`layout/pose.ts`), the Seed figures (`layout/seed-model.ts`), the documents registry
+  (`layout/sources.ts`) and the Power net list (`layout/net-classes.ts`) are new files beside the plan's, each transcribed with
+  its source, because the bench imports nothing of the box version.
+- The project file's board settings are written by `drafted/h7-seed-bench/h7-seed-bench/repair/tools/board-settings.ts`, which
+  `repair/replay.sh` runs after `kicad-pro.ts`; the result is byte-identical to the box version's project but for its filename.

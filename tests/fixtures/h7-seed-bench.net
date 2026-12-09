@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_sch")
-		(date "2026-12-07T15:20:32")
+		(date "2026-12-09T00:00:06")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -8096,7 +8096,7 @@
 				(names "/audio_out/")
 				(tstamps "/58ebf392-c674-5199-aa01-b50c81992bb4/")
 			)
-			(tstamps "9e58e24a-8e79-574e-ad67-52a9a42bfb0f" "b80098de-62a3-588d-95a7-33f7d0cf4b4e"
+			(tstamps "b80098de-62a3-588d-95a7-33f7d0cf4b4e" "9e58e24a-8e79-574e-ad67-52a9a42bfb0f"
 				"47e2d117-25b3-5036-961b-1fb2ccc0abb8"
 			)
 			(units
@@ -10192,8 +10192,8 @@
 				(names "/sai_iso/")
 				(tstamps "/d16eca06-3e17-55cb-ba30-2ebdc34bd242/")
 			)
-			(tstamps "db2a930f-e5e7-5c2e-b286-96a1f48c9ad1" "1593a3b7-98ed-5e51-9aab-a0c8afefb107"
-				"0b10bb05-ef7a-54aa-b07b-b55b89f46129" "03739924-3997-5446-accd-db9ac819972c"
+			(tstamps "db2a930f-e5e7-5c2e-b286-96a1f48c9ad1" "0b10bb05-ef7a-54aa-b07b-b55b89f46129"
+				"1593a3b7-98ed-5e51-9aab-a0c8afefb107" "03739924-3997-5446-accd-db9ac819972c"
 			)
 			(units
 				(unit
@@ -20798,7 +20798,7 @@
 		(net
 			(code "1")
 			(name "/3V3_CODEC")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C38")
 				(pin "1")
@@ -20902,7 +20902,7 @@
 		(net
 			(code "2")
 			(name "/3V3_D")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C46")
 				(pin "1")
@@ -20986,7 +20986,7 @@
 		(net
 			(code "4")
 			(name "/5V_A")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C56")
 				(pin "1")
@@ -21049,7 +21049,7 @@
 		(net
 			(code "5")
 			(name "/5V_A_CODEC")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C36")
 				(pin "1")
@@ -21557,7 +21557,7 @@
 		(net
 			(code "28")
 			(name "/GND")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C1")
 				(pin "2")
@@ -22914,7 +22914,7 @@
 		(net
 			(code "55")
 			(name "/VA_PROTO")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C19")
 				(pin "1")
@@ -23089,7 +23089,7 @@
 		(net
 			(code "58")
 			(name "/VIN_9V")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C1")
 				(pin "1")
@@ -23145,7 +23145,7 @@
 		(net
 			(code "59")
 			(name "/VIN_MOD")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D1")
 				(pin "1")
@@ -23413,7 +23413,7 @@
 		(net
 			(code "66")
 			(name "/V_COIL")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D4")
 				(pin "2")
@@ -23451,7 +23451,7 @@
 		(net
 			(code "67")
 			(name "/V_LED")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "R105")
 				(pin "1")
@@ -23477,7 +23477,7 @@
 		(net
 			(code "68")
 			(name "/V_MIDI")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C85")
 				(pin "1")
@@ -24030,7 +24030,7 @@
 		(net
 			(code "92")
 			(name "Net-(D1-A)")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D1")
 				(pin "2")
@@ -24053,7 +24053,7 @@
 		(net
 			(code "93")
 			(name "Net-(D3-A)")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D3")
 				(pin "2")
@@ -24086,7 +24086,7 @@
 		(net
 			(code "94")
 			(name "Net-(D3-K)")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D3")
 				(pin "1")
@@ -24103,7 +24103,7 @@
 		(net
 			(code "95")
 			(name "Net-(D5-K)")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D5")
 				(pin "1")
@@ -25240,7 +25240,7 @@
 		(net
 			(code "152")
 			(name "Net-(U1-OUT)")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C3")
 				(pin "1")

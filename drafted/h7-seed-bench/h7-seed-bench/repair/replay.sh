@@ -71,7 +71,10 @@ page_sha() {
 }
 ROOT_BLANK=78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac
 ROOT=51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36
-ROOT_PRO=b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a
+# The project file in two stages: kicad-pro.ts's, the pages' own (the owner's 2026-12-08 verdict cites it), then
+# board-settings.ts's, which adds the board's settings (plan Task 7, after that verdict and not covered by it).
+PAGES_PRO=b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a
+ROOT_PRO=974f3f0265465dc85bbfb16284c443600c785caa9133c4d14353f095f60eb8ec
 
 [ "$#" -eq 1 ] || fail "expected one argument, a new or empty work directory; got $#"
 mkdir -p "$1"
@@ -197,8 +200,14 @@ python3 "$root/draughting/repair/root_pin_justify.py" "$work/$board.kicad_sch" "
 check "$board.kicad_sch" "root, blank to step 5" "$ROOT"
 cmp -s "$work/$board.kicad_sch" "$drafted/$board.kicad_sch" || fail "the replayed $board.kicad_sch differs from the committed root"
 echo "the replayed $board.kicad_sch is byte-identical to the committed root"
-(cd "$root" && bun "$pages/kicad-pro.ts" "$drafted" "$work") > "$work/$board.kicad_pro" || fail "kicad-pro.ts failed"
-check "$board.kicad_pro" "kicad-pro.ts" "$ROOT_PRO"
+(cd "$root" && bun "$pages/kicad-pro.ts" "$drafted" "$work") > "$work/$board.pages.kicad_pro" || fail "kicad-pro.ts failed"
+check "$board.pages.kicad_pro" "kicad-pro.ts" "$PAGES_PRO"
+# 5. The board's settings (plan Task 7): the fab standard's rules and severities, the Default and Power net classes,
+#    and the Power patterns by the names the committed root's netlist gives CR-SEED-POWER-NETCLASS's nets. The root
+#    named is the committed one, which the step above holds byte-identical to the replayed root.
+(cd "$root" && bun "$here/tools/board-settings.ts" "$work/$board.pages.kicad_pro" "$drafted/$board.kicad_sch") > "$work/$board.kicad_pro" \
+  || fail "board-settings.ts failed"
+check "$board.kicad_pro" "board-settings.ts" "$ROOT_PRO"
 cmp -s "$work/$board.kicad_pro" "$drafted/$board.kicad_pro" || fail "the replayed $board.kicad_pro differs from the committed one"
 for b in $BLOCKS; do
   cmp -s "$work/$b.kicad_sch" "$drafted/$b.kicad_sch" || fail "after the root, $b.kicad_sch differs from the committed sheet"

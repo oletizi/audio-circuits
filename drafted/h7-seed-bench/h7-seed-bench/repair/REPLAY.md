@@ -9,7 +9,8 @@
 | end of steps 1-3: each block sheet as committed | the thirteen values in `../RECORD.md`, "Sheets", and `page_sha` in `replay.sh` |
 | start: the root's blank text, `assemble-root.ts blank h7-seed-bench` | `78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac` |
 | end: `h7-seed-bench.kicad_sch`, the root | `51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36` |
-| end: `h7-seed-bench.kicad_pro` | `b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a` |
+| the pages' `h7-seed-bench.kicad_pro`, `kicad-pro.ts`'s output (the owner's 2026-12-08 verdict cites it) | `b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a` |
+| end: `h7-seed-bench.kicad_pro` with the board's settings, `tools/board-settings.ts`'s output (plan Task 7, after the verdict) | `974f3f0265465dc85bbfb16284c443600c785caa9133c4d14353f095f60eb8ec` |
 
 ## Replay
 
@@ -38,8 +39,11 @@ bash drafted/h7-seed-bench/h7-seed-bench/repair/replay.sh <work-dir>
 4. The root: `assemble-root.ts blank` (its sha256 checked), `assemble-root.ts ops` (`root/01-assemble.json`),
    `draughting/pages/root-flags.ts` (`root/02-pwr-flags.json`: six flags), `draughting/pages/root_flag_refs.py` (6),
    `draughting/repair/root_pin_justify.py`; the root's sha256 must be its end value and the root byte-identical to
-   `../h7-seed-bench.kicad_sch`. Then `draughting/pages/kicad-pro.ts` writes the `.kicad_pro` (no exclusion), checked
+   `../h7-seed-bench.kicad_sch`. Then `draughting/pages/kicad-pro.ts` writes the pages' `.kicad_pro` (no exclusion), checked
    by sha256, and every block sheet must be unchanged.
+5. The board's settings (plan Task 7): `tools/board-settings.ts` adds to that project file the fab standard's rules and
+   severities, the Default and Power net classes and the Power patterns, named from the committed root's netlist; the result is
+   checked by sha256 and must be byte-identical to `../h7-seed-bench.kicad_pro`.
 
 Toolchain: copperhead 0.12.0 and akcli 0.22.0 under `draughting/` (`make draught-doctor` matched every pinned tool),
 kicad-cli 10.0.5, python3, bun. Replayed on 2026-12-07 into a new directory: it reached every sha256, the thirteen
@@ -68,6 +72,7 @@ sh drafted/h7-seed-bench/h7-seed-bench/repair/tools/render-all.sh [<page> ...]
 | `tools/title_block.py` | the date, revision and first comment the pages' title blocks carry |
 | `tools/write-footprints.ts` | each block's last step: the model's footprints into the pages' Footprint fields |
 | `tools/sym-lib-table.sh`, `tools/fp-lib-table.sh` | print the project's two library tables |
+| `tools/board-settings.ts` | step 5 (plan Task 7): the board's settings added to the pages' `.kicad_pro` |
 | `tools/unit_transform.py` | puts named units of a draft back to rotation 0, unmirrored |
 | `tools/build_block.sh`, `tools/build_root.sh` | the authoring runs of `repair_block` and of the root, writing the generated files here |
 | `tools/measure-draft.sh` | the verification set on a draft (the "before" numbers in `../RECORD.md`) |

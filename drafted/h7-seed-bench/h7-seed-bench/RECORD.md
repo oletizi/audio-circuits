@@ -51,6 +51,36 @@ and is not a sheet. `sym-lib-table` names both project symbol libraries in place
 design change C4, which the bench's Task 5 generalised to several libraries), and `fp-lib-table` the junctions'
 footprint library `h7_seed_bench`, which the pages' Footprint fields resolve through.
 
+**CHANGED AFTER THE OWNER'S VERDICT (board settings only), NOT COVERED BY IT: the `.kicad_pro` is now sha256
+`974f3f0265465dc85bbfb16284c443600c785caa9133c4d14353f095f60eb8ec`** (plan Task 7). The 2026-12-08 verdict in
+`docs/schematic/verdicts.md` cites the pages' project file, `b114d7ad...`, above, and is not edited; it says nothing about
+this change, as the box version's re-approval said nothing about its own (its entry's "Not covered: the project file"). The
+board now lives beside the pages as `h7-seed-bench.kicad_pcb` (KiCad allows one board per project), so the project file gained
+the board's settings: `board.design_settings` (the fab standard's rules and rule severities, `tools/pcb/fab-standard.ts`) and
+`net_settings` (the Default and Power net classes, and the Power class's 16 patterns: the netlist names of the bench's
+`POWER_NETS`, `circuits/h7-seed-bench/layout/net-classes.ts`). Its `erc` and `meta` blocks are unchanged, and no sheet's
+bytes changed (all fourteen sha256s above, measured before and after `make pcb-update`). It is written by
+`repair/tools/board-settings.ts` from `kicad-pro.ts`'s output, and `repair/replay.sh` now reaches both: `b114d7ad...` after
+`kicad-pro.ts`, then this one. The result is byte-identical to the box version's project file but for its `filename`.
+
+**The change reaches the pages' own netlist export**, as it did on the box version: with the Power patterns in the project,
+`kicad-cli sch export netlist` writes `(class "Power,Default")` on those 16 nets in place of `(class "Default")` and lists 2
+multi-unit symbols' tstamps in another order, so the board's committed netlist `tests/fixtures/h7-seed-bench.net` changed with
+it (`make -C boards/h7-seed-bench netlist-agrees`; components, nodes and net names unchanged). If the owner rejects the board
+settings, the fixture reverts with them.
+
+**The board files beside the pages are the PCB's, not the drawing's** (plan Task 7): `h7-seed-bench.kicad_pcb`,
+`pcb-board.json`, `Makefile` and `model-partition.json`. The board was populated by `make pcb-update` from these pages' netlist,
+on an empty board whose bytes are `tests/fixtures/pcb/pt2399-core-empty/pt2399-core.kicad_pcb` (sha256
+`493c8ffff6512d05c3c2ea1232ed542e45b8e9886e6d4a1401962374d766365b`, KiCad 10's empty board: layers and setup, no board-specific
+content; its provenance is pinned by `tests/pcb/empty-board-fixture.test.ts`): 319 components, 821 nodes, 319 footprints, 824
+netted pads. Then `make pcb-model-partition` wrote `model-partition.json`, and `make pcb-model-check` reports no finding. Every
+part sits where the update put it; the outline, the holes and the Seed's locked pose are Task 8's. To re-populate, put the empty
+board back first (`make pcb-update` refuses a board that holds footprints):
+
+    cp tests/fixtures/pcb/pt2399-core-empty/pt2399-core.kicad_pcb drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb
+    make -C drafted/h7-seed-bench/h7-seed-bench pcb-update
+
 **The pages carry the model's footprints from the start.** Each block's last repair step writes `part.footprint` into
 the Footprint field of every placed symbol (`repair/tools/write-footprints.ts`, the box version's step 5 less its two
 Value writes), so the board can be populated from these pages (plan Task 7) without a second pass over approved bytes.
