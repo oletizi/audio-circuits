@@ -5130,3 +5130,40 @@ ruling from secondary sources: Elby Designs' mechanical specification, revised
 110mm"; Doepfer states no PCB height). What it binds, with G335: the board's
 side parallel to the panel fits between the rails; its depth behind the panel
 may be up to 16 in (406.4 mm), so depth sets no practical limit.
+
+### G337 - OWNER DECISION, 2026-12-09: the bench board's USB-C receptacle J19 is fixed in place before the layout program runs
+
+**Their words, verbatim:**
+
+> *"yes to both"*
+
+Said in answer to *"Your design says the layout program places every part except
+the Seed's two sockets. May the board's own USB-C socket (J19) instead be fixed
+at this spot on the back edge before the layout program runs, so the space for
+its cable's plug can be kept clear?"*, shown with
+`drafted/h7-seed-bench/h7-seed-bench/renders/usb-receptacle.png` (sha256
+`bafde89fe97b00def0d740731561f802d6cfb6c98e82277282b554d8441f13c6`): J19 at
+rotation 90, its mouth on the rear edge, 17 mm below the Seed's own USB plug,
+with its plug volume. What it binds: controller ruling R19 and
+CR-BENCH-USB-RECEPTACLE in `docs/h7-seed-bench/decisions.md` stand as the
+owner's; J19 is a locked anchor beside the Seed socket pair, an accepted
+departure from the bench spec's "The layout" sentence that the engine places
+every part except the Seed pair.
+
+### G338 - OWNER DECISION, 2026-12-09: the h7 Seed bench board plan may add routing-program options as the box version's plan did
+
+**Their words, verbatim:**
+
+> *"yes to both"*
+
+Said, in the same reply as G337, in answer to *"For the box version, you let me
+add any routing-program option the plan needed (G327). I used that to stop the
+routing program from quietly loosening the board-maker's minimum spacing rules
+on each board it routes. Without that option, every routed board fails the
+check that it meets the board-maker's minimums. Your permission covered that
+plan only. May the bench board's plan add routing-program options the same
+way?"*. What it binds: G327's permission extends to
+`docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md`; the bench's
+`placement-policy.json` may list routing-program options the plan needs, each
+with its reason (controller ruling R17's proposals are taken). It removes or
+loosens no criterion: the policy's post-conditions and the fab floor stand.
