@@ -704,7 +704,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "0561a6c9-54bf-4085-b632-9aeed5826fc1")
-		(at 130.995 152.825)
+		(at 118.395 152.825)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J27"
@@ -2480,7 +2480,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_T-R"
 		(layer "F.Cu")
 		(uuid "0ed26322-a28f-4373-9910-42092ea099c1")
-		(at 70.595 173.725)
+		(at 61.195 173.725)
 		(descr "Junction: 2 through-hole pads for lab wires, named T R. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J37"
@@ -4785,7 +4785,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "1497d55d-8dab-47e3-b22b-da72e74fc10b")
-		(at 145.875 172.125)
+		(at 136.475 172.125)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R2"
@@ -13989,7 +13989,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "310339c9-e991-43e1-81be-e9cf9de23b67")
-		(at 149.795 152.825)
+		(at 137.195 152.825)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J29"
@@ -24593,7 +24593,7 @@
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "4fd21cce-dd02-461c-b7ac-bb8d127ef14b")
-		(at 78.571 46.351 -90)
+		(at 238.571 46.351 -90)
 		(descr "Through hole straight socket strip, 1x20, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 1x20 2.54mm single row")
 		(property "Reference" "J1"
@@ -25465,7 +25465,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "54947dcd-cb93-47e6-a503-d8ebe1605e28")
-		(at 82.195 151.495)
+		(at 69.595 151.495)
 		(descr "Through hole straight pin header, 2x02, 2.54mm pitch, double rows")
 		(tags "Through hole pin header THT 2x02 2.54mm double row")
 		(property "Reference" "J20"
@@ -27940,7 +27940,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "5f81dba9-bd83-4a4f-bae9-42cd9090ce76")
-		(at 131.475 172.125)
+		(at 122.075 172.125)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R1"
@@ -29164,7 +29164,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "655f20da-22cd-4d3a-b3ec-b831eceb1fce")
-		(at 140.395 152.825)
+		(at 127.795 152.825)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J28"
@@ -29325,7 +29325,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "65f256ea-64a6-494c-806c-526012c55045")
-		(at 11.795 173.725)
+		(at 146.595 152.825)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J30"
@@ -29486,7 +29486,7 @@
 	(footprint "h7_seed_bench:Junction_1x03_P2.54mm_T-R-S"
 		(layer "F.Cu")
 		(uuid "670d5651-e8d9-46ed-baf3-6bbf07bffe34")
-		(at 64.195 173.725)
+		(at 54.795 173.725)
 		(descr "Junction: 3 through-hole pads for lab wires, named T R S. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J36"
@@ -32927,7 +32927,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_SW-GND"
 		(layer "F.Cu")
 		(uuid "713cc7ef-c5f8-432d-a4b2-4b8acf1c7564")
-		(at 39.995 173.725)
+		(at 30.595 173.725)
 		(descr "Junction: 2 through-hole pads for lab wires, named SW GND. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J33"
@@ -34016,7 +34016,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_T-S"
 		(layer "F.Cu")
 		(uuid "76b9192d-d282-4177-a475-005d086aaa99")
-		(at 124.595 152.825)
+		(at 111.995 152.825)
 		(descr "Junction: 2 through-hole pads for lab wires, named T S. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J26"
@@ -37026,7 +37026,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "817eb767-2151-4f52-8ef6-4a7762fcf38e")
-		(at 95.485 173.355)
+		(at 86.085 173.355)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q1"
@@ -39276,7 +39276,7 @@
 	(footprint "h7_seed_bench:Junction_1x03_P2.54mm_T-S-TN"
 		(layer "F.Cu")
 		(uuid "89d0d10d-ba31-4609-b497-7301725ad834")
-		(at 110.795 152.825)
+		(at 98.195 152.825)
 		(descr "Junction: 3 through-hole pads for lab wires, named T S TN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J24"
@@ -40039,7 +40039,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "8d55c1f0-2aa5-416d-b7f8-0b1ef20698ad")
-		(at 90.395 151.505)
+		(at 77.795 151.505)
 		(descr "Through hole straight pin header, 1x07, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x07 2.54mm single row")
 		(property "Reference" "J21"
@@ -42069,7 +42069,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_T-R-S-RN"
 		(layer "F.Cu")
 		(uuid "928f5959-ffc9-46da-a366-23008c52725f")
-		(at 56.795 173.725)
+		(at 47.395 173.725)
 		(descr "Junction: 4 through-hole pads for lab wires, named T R S RN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J35"
@@ -46317,7 +46317,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "a9792644-ca14-4548-9d9f-168017412bd9")
-		(at 21.195 173.725)
+		(at 11.795 173.725)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J31"
@@ -47423,7 +47423,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_SW-GND"
 		(layer "F.Cu")
 		(uuid "ab1d7910-fe8c-458a-b0b1-58f1b57a4f67")
-		(at 48.395 173.725)
+		(at 38.995 173.725)
 		(descr "Junction: 2 through-hole pads for lab wires, named SW GND. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J34"
@@ -48479,7 +48479,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_T-S"
 		(layer "F.Cu")
 		(uuid "af30425a-6cab-4b9c-951c-41574313dc38")
-		(at 118.195 152.825)
+		(at 105.595 152.825)
 		(descr "Junction: 2 through-hole pads for lab wires, named T S. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J25"
@@ -50832,7 +50832,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_9V-GND"
 		(layer "F.Cu")
 		(uuid "b96ace0d-6ced-4fa5-bdf9-dfac3cad196c")
-		(at 95.995 152.825)
+		(at 83.395 152.825)
 		(descr "Junction: 2 through-hole pads for lab wires, named +9V GND. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J22"
@@ -50951,7 +50951,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "b9f0ee4a-eab5-4ed6-ab07-1c8fcd0190c0")
-		(at 124.285 173.355)
+		(at 114.885 173.355)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q5"
@@ -51546,7 +51546,7 @@
 	(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y"
 		(layer "F.Cu")
 		(uuid "bb7f38f7-2cb4-416d-ade6-c13989cb6522")
-		(at 85.76 172.26)
+		(at 76.36 172.26)
 		(descr "Omron G6K-2P-Y relay package http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf")
 		(tags "Omron G6K-2P-Y relay")
 		(property "Reference" "K2"
@@ -53065,13 +53065,14 @@
 		)
 	)
 	(footprint "Connector_USB:USB_C_Receptacle_GCT_USB4085"
+		(locked yes)
 		(layer "F.Cu")
 		(uuid "c0ebd2d4-c83f-4aac-860a-c21b2931091f")
-		(at 70.125 150.785)
+		(at 233.9 73.975 90)
 		(descr "USB 2.0 Type C Receptacle, https://gct.co/Files/Drawings/USB4085.pdf")
 		(tags "USB Type-C Receptacle Through-hole Right angle")
 		(property "Reference" "J19"
-			(at 2.975 -1.8 0)
+			(at 2.975 -1.8 90)
 			(layer "F.SilkS")
 			(uuid "81e1fda0-cf59-475c-9487-26b236bdfbfd")
 			(effects
@@ -53082,7 +53083,7 @@
 			)
 		)
 		(property "Value" "USB4085-GF-A"
-			(at 2.975 9.925 0)
+			(at 2.975 9.925 90)
 			(layer "F.Fab")
 			(uuid "9f57913b-29c9-40c8-b9c2-f475ae82f163")
 			(effects
@@ -53093,7 +53094,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 0)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -53106,7 +53107,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 0)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -53122,6 +53123,26 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
+			(start -1.5 -0.68)
+			(end 7.45 -0.68)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "922c363c-291b-474a-bcfb-b2fdcaaed0a1")
+		)
+		(fp_line
+			(start 7.57 2.4)
+			(end 7.57 3.3)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "2b9f055f-7423-45f1-b1b6-3883c7140a50")
+		)
+		(fp_line
 			(start -1.62 2.4)
 			(end -1.62 3.3)
 			(stroke
@@ -53130,6 +53151,16 @@
 			)
 			(layer "F.SilkS")
 			(uuid "27638560-7e5a-4bf4-ad11-d02860157b6f")
+		)
+		(fp_line
+			(start 7.57 6)
+			(end 7.57 8.73)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "b6255f03-46bd-4325-97aa-667678347faa")
 		)
 		(fp_line
 			(start -1.62 6)
@@ -53152,44 +53183,14 @@
 			(uuid "5b6b8b5e-72d8-4573-a032-dfff5ba98d5e")
 		)
 		(fp_line
-			(start -1.5 -0.68)
-			(end 7.45 -0.68)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "922c363c-291b-474a-bcfb-b2fdcaaed0a1")
-		)
-		(fp_line
-			(start 7.57 2.4)
-			(end 7.57 3.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2b9f055f-7423-45f1-b1b6-3883c7140a50")
-		)
-		(fp_line
-			(start 7.57 6)
-			(end 7.57 8.73)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b6255f03-46bd-4325-97aa-667678347faa")
-		)
-		(fp_line
-			(start -2.3 -1.06)
-			(end -2.3 9.11)
+			(start 8.25 -1.06)
+			(end 8.25 9.11)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "f1f86acc-04c3-413b-a584-eb8a471bfe83")
+			(uuid "4b8f3a9a-fdeb-426c-b50b-803e03755b38")
 		)
 		(fp_line
 			(start -2.3 -1.06)
@@ -53202,6 +53203,16 @@
 			(uuid "6831dd77-d142-4014-842e-6f4df4e3e38a")
 		)
 		(fp_line
+			(start -2.3 -1.06)
+			(end -2.3 9.11)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "f1f86acc-04c3-413b-a584-eb8a471bfe83")
+		)
+		(fp_line
 			(start -2.3 9.11)
 			(end 8.25 9.11)
 			(stroke
@@ -53212,24 +53223,14 @@
 			(uuid "d8cfe32d-3c96-4daf-933f-6f5a9174bb28")
 		)
 		(fp_line
-			(start 8.25 -1.06)
-			(end 8.25 9.11)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "4b8f3a9a-fdeb-426c-b50b-803e03755b38")
-		)
-		(fp_line
-			(start -1.5 -0.56)
-			(end -1.5 8.61)
+			(start 7.45 -0.56)
+			(end 7.45 8.61)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "f971e5b6-b4ae-4d59-9521-0425faaa698a")
+			(uuid "f73c5537-2da7-44d5-bd99-21cbe3dd9ad5")
 		)
 		(fp_line
 			(start -1.5 -0.56)
@@ -53242,14 +53243,14 @@
 			(uuid "70166caf-f49f-4a30-a9be-c345a98dacb9")
 		)
 		(fp_line
-			(start -1.5 8.61)
-			(end 7.45 8.61)
+			(start -1.5 -0.56)
+			(end -1.5 8.61)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "d6a5cc9c-784c-4687-921a-ac62cb7b26c8")
+			(uuid "f971e5b6-b4ae-4d59-9521-0425faaa698a")
 		)
 		(fp_line
 			(start -0.025 6.1)
@@ -53262,17 +53263,17 @@
 			(uuid "8d6125be-430f-4251-9f71-da3c8dcd9286")
 		)
 		(fp_line
-			(start 7.45 -0.56)
+			(start -1.5 8.61)
 			(end 7.45 8.61)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "f73c5537-2da7-44d5-bd99-21cbe3dd9ad5")
+			(uuid "d6a5cc9c-784c-4687-921a-ac62cb7b26c8")
 		)
 		(fp_text user "PCB Edge"
-			(at 2.975 6.1 0)
+			(at 2.975 6.1 90)
 			(layer "Dwgs.User")
 			(uuid "b549829a-f5bd-4da0-bf97-563e89cbfaf1")
 			(effects
@@ -53283,7 +53284,7 @@
 			)
 		)
 		(fp_text user "${REFERENCE}"
-			(at 2.975 4.025 0)
+			(at 2.975 4.025 90)
 			(layer "F.Fab")
 			(uuid "f3f804bd-4562-4128-81ff-1ab9d19c56cb")
 			(effects
@@ -53294,7 +53295,7 @@
 			)
 		)
 		(pad "A1" thru_hole circle
-			(at 0 0)
+			(at 0 0 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53303,7 +53304,7 @@
 			(uuid "2dea4668-cb1c-4113-8e44-7a60faccd121")
 		)
 		(pad "A4" thru_hole circle
-			(at 0.85 0)
+			(at 0.85 0 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53312,7 +53313,7 @@
 			(uuid "e6356ba2-1fb5-4c69-84e4-ef0c99ed3969")
 		)
 		(pad "A5" thru_hole circle
-			(at 1.7 0)
+			(at 1.7 0 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53321,7 +53322,7 @@
 			(uuid "c47ac7fd-3c4c-4668-8ed0-987433a5feac")
 		)
 		(pad "A6" thru_hole circle
-			(at 2.55 0)
+			(at 2.55 0 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53330,7 +53331,7 @@
 			(uuid "8ac403fe-95a5-4445-b6e5-c3e5c58d1aa6")
 		)
 		(pad "A7" thru_hole circle
-			(at 3.4 0)
+			(at 3.4 0 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53339,7 +53340,7 @@
 			(uuid "1a6095c6-0671-4110-a414-fba7935c2042")
 		)
 		(pad "A8" thru_hole circle
-			(at 4.25 0)
+			(at 4.25 0 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53348,7 +53349,7 @@
 			(uuid "c330ec86-7d37-420a-919c-8985e06c9edb")
 		)
 		(pad "A9" thru_hole circle
-			(at 5.1 0)
+			(at 5.1 0 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53357,7 +53358,7 @@
 			(uuid "3fdd89ce-d274-4b8c-b61c-52e618581353")
 		)
 		(pad "A12" thru_hole circle
-			(at 5.95 0)
+			(at 5.95 0 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53366,7 +53367,7 @@
 			(uuid "1b2ca898-23d9-459f-9171-3906f5d6c398")
 		)
 		(pad "B1" thru_hole circle
-			(at 5.95 1.35)
+			(at 5.95 1.35 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53375,7 +53376,7 @@
 			(uuid "50fc1a40-f784-4a36-8836-9b9d797dd617")
 		)
 		(pad "B4" thru_hole circle
-			(at 5.1 1.35)
+			(at 5.1 1.35 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53384,7 +53385,7 @@
 			(uuid "2189bef0-557d-474c-942a-b3226c1c4ebd")
 		)
 		(pad "B5" thru_hole circle
-			(at 4.25 1.35)
+			(at 4.25 1.35 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53393,7 +53394,7 @@
 			(uuid "e6fc24ac-4c47-45c5-9a5e-357eac42dc71")
 		)
 		(pad "B6" thru_hole circle
-			(at 3.4 1.35)
+			(at 3.4 1.35 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53402,7 +53403,7 @@
 			(uuid "606df033-d9f5-4830-b233-a2b926ebc3cf")
 		)
 		(pad "B7" thru_hole circle
-			(at 2.55 1.35)
+			(at 2.55 1.35 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53411,7 +53412,7 @@
 			(uuid "68b40215-b00c-4526-be53-5addc4a85b13")
 		)
 		(pad "B8" thru_hole circle
-			(at 1.7 1.35)
+			(at 1.7 1.35 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53420,7 +53421,7 @@
 			(uuid "2b3dfecb-0f08-44c2-af38-b32186105d43")
 		)
 		(pad "B9" thru_hole circle
-			(at 0.85 1.35)
+			(at 0.85 1.35 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53429,7 +53430,7 @@
 			(uuid "dcb8b87a-e244-461c-a8a6-ad4f8628a773")
 		)
 		(pad "B12" thru_hole circle
-			(at 0 1.35)
+			(at 0 1.35 90)
 			(size 0.7 0.7)
 			(drill 0.4)
 			(layers "*.Cu" "*.Mask")
@@ -53438,7 +53439,7 @@
 			(uuid "c98dc629-4f0e-4900-b234-e6de48b59e44")
 		)
 		(pad "SH" thru_hole oval
-			(at -1.35 0.98)
+			(at -1.35 0.98 90)
 			(size 0.9 2.4)
 			(drill oval 0.6 2.1)
 			(layers "*.Cu" "*.Mask")
@@ -53447,7 +53448,7 @@
 			(uuid "538fb4e4-a332-437e-94b3-a4d37a6af772")
 		)
 		(pad "SH" thru_hole oval
-			(at -1.35 4.36)
+			(at -1.35 4.36 90)
 			(size 0.9 1.7)
 			(drill oval 0.6 1.4)
 			(layers "*.Cu" "*.Mask")
@@ -53456,7 +53457,7 @@
 			(uuid "4a1dc0b6-5f24-4fff-9ad6-a5e197c8fe53")
 		)
 		(pad "SH" thru_hole oval
-			(at 7.3 0.98)
+			(at 7.3 0.98 90)
 			(size 0.9 2.4)
 			(drill oval 0.6 2.1)
 			(layers "*.Cu" "*.Mask")
@@ -53465,7 +53466,7 @@
 			(uuid "82b0b8f9-bbf4-4417-b133-725ea5d3cd0b")
 		)
 		(pad "SH" thru_hole oval
-			(at 7.3 4.36)
+			(at 7.3 4.36 90)
 			(size 0.9 1.7)
 			(drill oval 0.6 1.4)
 			(layers "*.Cu" "*.Mask")
@@ -55134,7 +55135,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "c49cb89d-3476-4f6d-82f5-c25cb1ad5deb")
-		(at 109.085 173.355)
+		(at 99.685 173.355)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q3"
@@ -60869,7 +60870,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_T-S"
 		(layer "F.Cu")
 		(uuid "da80293a-da0f-49a5-aeda-9df9c4d0daa4")
-		(at 104.395 152.825)
+		(at 91.795 152.825)
 		(descr "Junction: 2 through-hole pads for lab wires, named T S. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J23"
@@ -60988,7 +60989,7 @@
 	(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y"
 		(layer "F.Cu")
 		(uuid "db28c008-1e0d-4ec4-8673-2f914c92ba33")
-		(at 76.36 172.26)
+		(at 66.96 172.26)
 		(descr "Omron G6K-2P-Y relay package http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf")
 		(tags "Omron G6K-2P-Y relay")
 		(property "Reference" "K1"
@@ -62516,7 +62517,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "e086e1b7-a153-41ab-823c-ea82c926b5cd")
-		(at 30.595 173.725)
+		(at 21.195 173.725)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J32"
@@ -63972,7 +63973,7 @@
 	(footprint "Package_TO_SOT_SMD:SOT-23"
 		(layer "F.Cu")
 		(uuid "eaa86dbf-abfd-4b46-8c9d-fe260a4641a2")
-		(at 103.555 172.325)
+		(at 94.155 172.325)
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "Q2"
@@ -69861,7 +69862,7 @@
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "f983bb64-a282-494f-95bd-0e9a7dc729c0")
-		(at 30.311 61.591 90)
+		(at 190.311 61.591 90)
 		(descr "Through hole straight socket strip, 1x20, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 1x20 2.54mm single row")
 		(property "Reference" "J2"
@@ -71114,7 +71115,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "fe0cf3ce-a161-416a-9082-6398ab220c3b")
-		(at 116.685 173.355)
+		(at 107.285 173.355)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q4"
@@ -73105,8 +73106,8 @@
 	(gr_poly
 		(pts
 			(xy 0 0)
-			(xy 80 0)
-			(xy 80 108)
+			(xy 240 0)
+			(xy 240 108)
 			(xy 0 108)
 		)
 		(stroke
@@ -73262,38 +73263,38 @@
 		)
 		(polygon
 			(pts
-				(xy 78.5169 5)
-				(xy 78.4494 5.6861)
-				(xy 78.2492 6.3459)
-				(xy 77.9242 6.9539)
-				(xy 77.4868 7.4868)
-				(xy 76.9539 7.9242)
-				(xy 76.3459 8.2492)
-				(xy 75.6861 8.4494)
-				(xy 75 8.5169)
-				(xy 74.3139 8.4494)
-				(xy 73.6541 8.2492)
-				(xy 73.0461 7.9242)
-				(xy 72.5132 7.4868)
-				(xy 72.0758 6.9539)
-				(xy 71.7508 6.3459)
-				(xy 71.5506 5.6861)
-				(xy 71.4831 5)
-				(xy 71.5506 4.3139)
-				(xy 71.7508 3.6541)
-				(xy 72.0758 3.0461)
-				(xy 72.5132 2.5132)
-				(xy 73.0461 2.0758)
-				(xy 73.6541 1.7508)
-				(xy 74.3139 1.5506)
-				(xy 75 1.4831)
-				(xy 75.6861 1.5506)
-				(xy 76.3459 1.7508)
-				(xy 76.9539 2.0758)
-				(xy 77.4868 2.5132)
-				(xy 77.9242 3.0461)
-				(xy 78.2492 3.6541)
-				(xy 78.4494 4.3139)
+				(xy 238.5169 5)
+				(xy 238.4494 5.6861)
+				(xy 238.2492 6.3459)
+				(xy 237.9242 6.9539)
+				(xy 237.4868 7.4868)
+				(xy 236.9539 7.9242)
+				(xy 236.3459 8.2492)
+				(xy 235.6861 8.4494)
+				(xy 235 8.5169)
+				(xy 234.3139 8.4494)
+				(xy 233.6541 8.2492)
+				(xy 233.0461 7.9242)
+				(xy 232.5132 7.4868)
+				(xy 232.0758 6.9539)
+				(xy 231.7508 6.3459)
+				(xy 231.5506 5.6861)
+				(xy 231.4831 5)
+				(xy 231.5506 4.3139)
+				(xy 231.7508 3.6541)
+				(xy 232.0758 3.0461)
+				(xy 232.5132 2.5132)
+				(xy 233.0461 2.0758)
+				(xy 233.6541 1.7508)
+				(xy 234.3139 1.5506)
+				(xy 235 1.4831)
+				(xy 235.6861 1.5506)
+				(xy 236.3459 1.7508)
+				(xy 236.9539 2.0758)
+				(xy 237.4868 2.5132)
+				(xy 237.9242 3.0461)
+				(xy 238.2492 3.6541)
+				(xy 238.4494 4.3139)
 			)
 		)
 	)
@@ -73322,38 +73323,38 @@
 		)
 		(polygon
 			(pts
-				(xy 78.5169 5)
-				(xy 78.4494 5.6861)
-				(xy 78.2492 6.3459)
-				(xy 77.9242 6.9539)
-				(xy 77.4868 7.4868)
-				(xy 76.9539 7.9242)
-				(xy 76.3459 8.2492)
-				(xy 75.6861 8.4494)
-				(xy 75 8.5169)
-				(xy 74.3139 8.4494)
-				(xy 73.6541 8.2492)
-				(xy 73.0461 7.9242)
-				(xy 72.5132 7.4868)
-				(xy 72.0758 6.9539)
-				(xy 71.7508 6.3459)
-				(xy 71.5506 5.6861)
-				(xy 71.4831 5)
-				(xy 71.5506 4.3139)
-				(xy 71.7508 3.6541)
-				(xy 72.0758 3.0461)
-				(xy 72.5132 2.5132)
-				(xy 73.0461 2.0758)
-				(xy 73.6541 1.7508)
-				(xy 74.3139 1.5506)
-				(xy 75 1.4831)
-				(xy 75.6861 1.5506)
-				(xy 76.3459 1.7508)
-				(xy 76.9539 2.0758)
-				(xy 77.4868 2.5132)
-				(xy 77.9242 3.0461)
-				(xy 78.2492 3.6541)
-				(xy 78.4494 4.3139)
+				(xy 238.5169 5)
+				(xy 238.4494 5.6861)
+				(xy 238.2492 6.3459)
+				(xy 237.9242 6.9539)
+				(xy 237.4868 7.4868)
+				(xy 236.9539 7.9242)
+				(xy 236.3459 8.2492)
+				(xy 235.6861 8.4494)
+				(xy 235 8.5169)
+				(xy 234.3139 8.4494)
+				(xy 233.6541 8.2492)
+				(xy 233.0461 7.9242)
+				(xy 232.5132 7.4868)
+				(xy 232.0758 6.9539)
+				(xy 231.7508 6.3459)
+				(xy 231.5506 5.6861)
+				(xy 231.4831 5)
+				(xy 231.5506 4.3139)
+				(xy 231.7508 3.6541)
+				(xy 232.0758 3.0461)
+				(xy 232.5132 2.5132)
+				(xy 233.0461 2.0758)
+				(xy 233.6541 1.7508)
+				(xy 234.3139 1.5506)
+				(xy 235 1.4831)
+				(xy 235.6861 1.5506)
+				(xy 236.3459 1.7508)
+				(xy 236.9539 2.0758)
+				(xy 237.4868 2.5132)
+				(xy 237.9242 3.0461)
+				(xy 238.2492 3.6541)
+				(xy 238.4494 4.3139)
 			)
 		)
 	)
@@ -73382,38 +73383,38 @@
 		)
 		(polygon
 			(pts
-				(xy 78.5169 103)
-				(xy 78.4494 103.6861)
-				(xy 78.2492 104.3459)
-				(xy 77.9242 104.9539)
-				(xy 77.4868 105.4868)
-				(xy 76.9539 105.9242)
-				(xy 76.3459 106.2492)
-				(xy 75.6861 106.4494)
-				(xy 75 106.5169)
-				(xy 74.3139 106.4494)
-				(xy 73.6541 106.2492)
-				(xy 73.0461 105.9242)
-				(xy 72.5132 105.4868)
-				(xy 72.0758 104.9539)
-				(xy 71.7508 104.3459)
-				(xy 71.5506 103.6861)
-				(xy 71.4831 103)
-				(xy 71.5506 102.3139)
-				(xy 71.7508 101.6541)
-				(xy 72.0758 101.0461)
-				(xy 72.5132 100.5132)
-				(xy 73.0461 100.0758)
-				(xy 73.6541 99.7508)
-				(xy 74.3139 99.5506)
-				(xy 75 99.4831)
-				(xy 75.6861 99.5506)
-				(xy 76.3459 99.7508)
-				(xy 76.9539 100.0758)
-				(xy 77.4868 100.5132)
-				(xy 77.9242 101.0461)
-				(xy 78.2492 101.6541)
-				(xy 78.4494 102.3139)
+				(xy 238.5169 103)
+				(xy 238.4494 103.6861)
+				(xy 238.2492 104.3459)
+				(xy 237.9242 104.9539)
+				(xy 237.4868 105.4868)
+				(xy 236.9539 105.9242)
+				(xy 236.3459 106.2492)
+				(xy 235.6861 106.4494)
+				(xy 235 106.5169)
+				(xy 234.3139 106.4494)
+				(xy 233.6541 106.2492)
+				(xy 233.0461 105.9242)
+				(xy 232.5132 105.4868)
+				(xy 232.0758 104.9539)
+				(xy 231.7508 104.3459)
+				(xy 231.5506 103.6861)
+				(xy 231.4831 103)
+				(xy 231.5506 102.3139)
+				(xy 231.7508 101.6541)
+				(xy 232.0758 101.0461)
+				(xy 232.5132 100.5132)
+				(xy 233.0461 100.0758)
+				(xy 233.6541 99.7508)
+				(xy 234.3139 99.5506)
+				(xy 235 99.4831)
+				(xy 235.6861 99.5506)
+				(xy 236.3459 99.7508)
+				(xy 236.9539 100.0758)
+				(xy 237.4868 100.5132)
+				(xy 237.9242 101.0461)
+				(xy 238.2492 101.6541)
+				(xy 238.4494 102.3139)
 			)
 		)
 	)
@@ -73442,38 +73443,38 @@
 		)
 		(polygon
 			(pts
-				(xy 78.5169 103)
-				(xy 78.4494 103.6861)
-				(xy 78.2492 104.3459)
-				(xy 77.9242 104.9539)
-				(xy 77.4868 105.4868)
-				(xy 76.9539 105.9242)
-				(xy 76.3459 106.2492)
-				(xy 75.6861 106.4494)
-				(xy 75 106.5169)
-				(xy 74.3139 106.4494)
-				(xy 73.6541 106.2492)
-				(xy 73.0461 105.9242)
-				(xy 72.5132 105.4868)
-				(xy 72.0758 104.9539)
-				(xy 71.7508 104.3459)
-				(xy 71.5506 103.6861)
-				(xy 71.4831 103)
-				(xy 71.5506 102.3139)
-				(xy 71.7508 101.6541)
-				(xy 72.0758 101.0461)
-				(xy 72.5132 100.5132)
-				(xy 73.0461 100.0758)
-				(xy 73.6541 99.7508)
-				(xy 74.3139 99.5506)
-				(xy 75 99.4831)
-				(xy 75.6861 99.5506)
-				(xy 76.3459 99.7508)
-				(xy 76.9539 100.0758)
-				(xy 77.4868 100.5132)
-				(xy 77.9242 101.0461)
-				(xy 78.2492 101.6541)
-				(xy 78.4494 102.3139)
+				(xy 238.5169 103)
+				(xy 238.4494 103.6861)
+				(xy 238.2492 104.3459)
+				(xy 237.9242 104.9539)
+				(xy 237.4868 105.4868)
+				(xy 236.9539 105.9242)
+				(xy 236.3459 106.2492)
+				(xy 235.6861 106.4494)
+				(xy 235 106.5169)
+				(xy 234.3139 106.4494)
+				(xy 233.6541 106.2492)
+				(xy 233.0461 105.9242)
+				(xy 232.5132 105.4868)
+				(xy 232.0758 104.9539)
+				(xy 231.7508 104.3459)
+				(xy 231.5506 103.6861)
+				(xy 231.4831 103)
+				(xy 231.5506 102.3139)
+				(xy 231.7508 101.6541)
+				(xy 232.0758 101.0461)
+				(xy 232.5132 100.5132)
+				(xy 233.0461 100.0758)
+				(xy 233.6541 99.7508)
+				(xy 234.3139 99.5506)
+				(xy 235 99.4831)
+				(xy 235.6861 99.5506)
+				(xy 236.3459 99.7508)
+				(xy 236.9539 100.0758)
+				(xy 237.4868 100.5132)
+				(xy 237.9242 101.0461)
+				(xy 238.2492 101.6541)
+				(xy 238.4494 102.3139)
 			)
 		)
 	)
@@ -73678,7 +73679,7 @@
 	(footprint "h7_seed_bench:MountingHole_3.2mm_M3"
 		(locked yes)
 		(uuid "36e344dc-16b2-4d7a-8886-d9ccb71558fa")
-		(at 75.000000 5.000000)
+		(at 235.000000 5.000000)
 		(layer "F.Cu")
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
@@ -73756,7 +73757,7 @@
 	(footprint "h7_seed_bench:MountingHole_3.2mm_M3"
 		(locked yes)
 		(uuid "89f22738-106c-432f-8d27-dd7bed8b544d")
-		(at 75.000000 103.000000)
+		(at 235.000000 103.000000)
 		(layer "F.Cu")
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")

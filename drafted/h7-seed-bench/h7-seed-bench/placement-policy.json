@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "placement-policy",
   "board": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb",
-  "status": "DRAFT, not approved. Drafted by the h7 Seed bench board plan, Task 9 step 1, on the box version's approved placement policy as the format, read and not referenced (the bench names no box-version path, CR-BENCH-FORK). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256. The predicate is applied by tools/pcb/policy-check.ts and the flag lists by tools/pcb/policy-flags.ts, both reading this file.",
+  "status": "DRAFT, not approved. Drafted by the h7 Seed bench board plan, Task 9 step 1, revised in fix round 1 (review C-1, I-1, I-2, I-6; ruling R17 keeps the proposals below as proposals), on the box version's approved placement policy as the format, read and not referenced (the bench names no box-version path, CR-BENCH-FORK). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256. The predicate is applied by tools/pcb/policy-check.ts and the flag lists by tools/pcb/policy-flags.ts, both reading this file.",
 
   "principle": "An override is allowed only where this file lists it for that operation. Anything not listed is REFUSED, not defaulted and not passed through: every flag below changes what a run is graded against or what fabrication floor it is built to, so a flag nobody approved is a criterion nobody approved.",
 
@@ -39,7 +39,7 @@
       }
     ],
     "reported_not_rejecting": "Findings at severity `warn`. None is configured; a rule moved to `warn` is an amendment to floorplan-intent.json, approved like it.",
-    "outside_the_grader": "Checks the grader cannot make that bind the same candidate, each in the run's own checks beside this predicate: G315's 2 mm courtyard spacing on KiCad DRC (placement-rules.json separation.part_to_part; it needs the board's .kicad_dru, which does not exist yet), every fitted part on the top face (the faces check), part-body interference and the Seed's volumes (the heights and volumes checks), and the Seed's socket pair at its exact pose (anchors unmoved). One rule has NO check anywhere yet: each junction turned to read from the front edge (placement-rules.json junctions.silkscreen_reads_from_front)."
+    "outside_the_grader": "REQUIRED, each a named check of every run (tools/pcb/run-checks.ts and run-checks-layout.ts) that must pass beside this predicate, because the grader cannot make it: (1) `drc-routed`, KiCad DRC on the routed board with the board's approved .kicad_dru, which carries G315's 2 mm courtyard clearance (courtyards_overlap at error) and G312's no-silkscreen-under-a-washer rule (silk_over_copper at error naming 'no silkscreen under a washer'; placement-rules.json separation.part_to_part and anchors.mounting_holes); (2) `orientations`, every junction J22-J37 at rotation 270 with its silkscreen drawn at 270, and J19 at 90 (placement-rules.json orientations.required); (3) `anchors-unmoved`, the Seed's socket pair and J19 at their exact poses; (4) `faces`, every fitted part on the top face; (5) `heights` and `volumes`, part-body interference and the Seed's and J19's volumes, J19's plug among them. A run that lists any of these as fail or refused is rejected whatever this predicate says. Every rule the criteria state now names a check that can fail it."
   },
 
   "operations": {
@@ -123,7 +123,8 @@
         { "flag": "--no-polish", "reason": "Emits the raw packed seed, for attributing a failure. It cannot loosen a gate." },
         { "flag": "--repair", "reason": "Moves only the parts violating the intent; read the regrade, not the repair line." },
         { "flag": "--max-displacement", "value": "on a refinement run only, whose input graded clean", "reason": "A brake on a refinement." },
-        { "flag": "--dry-run", "reason": "Reports without writing." }
+        { "flag": "--dry-run", "reason": "Reports without writing." },
+        { "flag": "--no-rotate", "value": "on every refinement run by place_optimize.py", "reason": "The junctions' and J19's rotations are criteria (placement-rules.json orientations), set before seeding; a refinement that may rotate parts could turn one away from them. The orientations check catches it either way; this keeps a refinement from producing a candidate that fails it." }
       ],
       "forbidden": [
         { "flag": "--max-displacement", "value": "on the first pass", "reason": "The first pass's input is the parking block; bounding moves from it would make the parking block the floorplan." },
@@ -132,8 +133,8 @@
       ],
       "post_conditions": [
         {
-          "check": "J1 and J2 at their exact poses after the run; every movable part on the face its block declares.",
-          "why": "The seeder does not flip parts between faces, so the codec_path block (side B) needs its parts on the underside before seeding; that is the runner's step, and this file does not perform it."
+          "check": "J1, J2 and J19 at their exact poses after the run; every movable part on the face its block declares; every part placement-rules.json orientations names at its rotation.",
+          "why": "The seeder neither flips parts between faces nor holds a rotation, so the codec_path block (side B) needs its parts on the underside, and the junctions their rotation, before seeding; those are the runner's steps (tools/pcb/run-stage.ts), and this file does not perform them."
         }
       ]
     },
@@ -180,8 +181,8 @@
   },
 
   "custom_design_rules": {
-    "kicad_dru": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_dru, TO BE GENERATED by `bun tools/pcb/courtyard-rule.ts <board> drafted/h7-seed-bench/h7-seed-bench/placement-rules.json` from separation.part_to_part.min_gap_mm. IT DOES NOT EXIST YET.",
-    "why": "It is the second, independent mechanism for G315's 2 mm (a KiCad courtyard_clearance rule, reported as courtyards_overlap) and a graded input like the intent, the rules and this policy. Until it exists, a routed candidate's DRC does not check the spacing, and only the placer's --clearance holds it. Which task writes it is an open question for the controller."
+    "kicad_dru": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_dru, generated from the approved placement-rules.json by `bun circuits/h7-seed-bench/layout/drc-rules.ts --write` and held equal to it byte for byte by tests/circuits/h7-seed-bench-drc-rules.test.ts. Two rules: G315's 2 mm courtyard clearance (exactly tools/pcb/courtyard-rule.ts's text) and G312's no silkscreen under a washer (silk_clearance 1.9 from each mounting hole's NPTH pad).",
+    "why": "It is a graded input like the intent, the rules and this policy: pcb-board.json declares it as customRules, so tools/pcb/approval-record.ts refuses a run unless APPROVAL.md carries its sha256, and every run binds it in its input set (kicad-dru). It is authored here, before approval, so the layout agent never writes an input it is graded by."
   },
 
   "what_this_policy_does_not_do": "It does not enforce itself: tools/pcb/policy-check.ts applies the predicate and tools/pcb/policy-flags.ts the flag lists, in the committed runner. A run that used a flag not listed here is out of policy whether or not anything stopped it."

@@ -25,7 +25,7 @@ import { seedPose } from "../../circuits/h7-seed-bench/layout/seed-pose.ts"
 import { benchSocketPoses, socketPad } from "../../circuits/h7-seed-bench/layout/seed.ts"
 import { benchSeedOutline } from "../../circuits/h7-seed-bench/layout/volumes.ts"
 import { resolveIntentZones, type Bounds } from "../../tools/pcb/resolve-intent-zones.ts"
-import { declaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
+import { declaredSizeBounds, requireDeclaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
 
 const FILE = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench/floorplan-intent.json")
 const RAW: unknown = JSON.parse(fs.readFileSync(FILE, "utf8"))
@@ -51,7 +51,8 @@ const pageOf = (id: string): string => PREFIXES.filter((p) => id.startsWith(`${p
 const refOf = (id: string): string => DESIGNATORS[id] ?? `<no designator: ${id}>`
 const CODEC = new Set(CODEC_PATH_IDS)
 const EXPRESSION = ["io_jn_exp", "io_u_exp", "io_r_ref", "io_r_tip", "io_r_tip_pd", "io_r_expin", "io_r_exp_out", "io_r_det", "io_r_det_pd", "io_c_ring", "io_c_tip", "io_c_exp", "io_c_exp_out", "io_d_refblk", "io_d_rclamp"]
-const CENTRE_OTHERS = ["bypass_q_byp", "bypass_r_relay_en", "bypass_r_bpd", "io_r_hwrev_top", "io_r_hwrev_bottom", "io_c_hwrev", "io_j_spare", "seed_tp_3v3_d", "seed_tp_vref_a"]
+const RELAY_DRIVER = ["bypass_q_byp", "bypass_r_relay_en", "bypass_r_bpd"]
+const SEED_SIDE = ["io_r_hwrev_top", "io_r_hwrev_bottom", "io_c_hwrev", "io_j_spare", "seed_tp_3v3_d", "seed_tp_vref_a"]
 const LOOPS: Readonly<Record<string, string>> = { power_tp_gnd1: "input_path", power_tp_gnd2: "power", power_tp_gnd3: "output_path", power_tp_gnd4: "rear_io" }
 
 /** The block each part belongs to, by the cuts the intent's block notes state. */
@@ -59,8 +60,10 @@ function expectedBlock(id: string): string {
   const page = pageOf(id)
   const loop = LOOPS[id]
   if (loop !== undefined) return loop
-  if (CODEC.has(id)) return /_tp_/.test(id) ? "centre" : "codec_path"
-  if (EXPRESSION.includes(id) || CENTRE_OTHERS.includes(id)) return "centre"
+  if (CODEC.has(id)) return /_tp_/.test(id) ? "codec_pads" : "codec_path"
+  if (EXPRESSION.includes(id) || RELAY_DRIVER.includes(id)) return "centre_west"
+  if (SEED_SIDE.includes(id)) return "seed_side"
+  if (id === "io_j_usb") return "usb_receptacle"
   if (page === "seed") return "seed"
   if (page === "audio_in" || /^bypass_(k_byp_in|d_bf_in|d_bz_in|jn_in_[lr])$/.test(id)) return "input_path"
   if (page === "audio_out" || /^bypass_(k_byp_out|d_bf_out|d_bz_out|jn_out_[lr])$/.test(id)) return "output_path"
@@ -90,13 +93,64 @@ test("the codec path's surface-mount footprints are the only underside block; ev
   expect(BLOCKS.filter((b) => b.side !== "F" && b.side !== "B")).toEqual([])
 })
 
-test("the envelope is the Eurorack bounds the size search steps through, with the panel on the west edge (R2)", () => {
-  expect(declaredSizeBounds(RAW, FILE)).toEqual({ width: { max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
+const BOUNDS = declaredSizeBounds(RAW, FILE)
+const MIN = BOUNDS?.width.min ?? NaN
+
+test("the envelope is the Eurorack bounds the size search steps through, with the panel on the west edge (R2) and the zones' floor", () => {
+  expect(BOUNDS).toEqual({ width: { min: 236.9, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
 })
 
-/** Every depth the size search can stage: 80 (its provisional lower bound) up in 5 mm steps, and the maximum. */
-const DEPTHS: readonly number[] = [...Array.from({ length: Math.floor((EURORACK_MAX_DEPTH_MM - 80) / DEPTH_STEP_MM) + 1 }, (_, i) => 80 + i * DEPTH_STEP_MM), EURORACK_MAX_DEPTH_MM]
+/** Every depth the size search can stage: 80 (its area bound) up in 5 mm steps, and the maximum. */
+const ALL_DEPTHS: readonly number[] = [...Array.from({ length: Math.floor((EURORACK_MAX_DEPTH_MM - 80) / DEPTH_STEP_MM) + 1 }, (_, i) => 80 + i * DEPTH_STEP_MM), EURORACK_MAX_DEPTH_MM]
+/** The depths the intent resolves at: at or above its declared width.min (R13). */
+const DEPTHS: readonly number[] = ALL_DEPTHS.filter((w) => w >= MIN)
 const H = EURORACK_PANEL_SIDE_MM
+
+test("every candidate depth below the zones' floor is refused by name; every one at or above it resolves", () => {
+  for (const w of ALL_DEPTHS) {
+    const bounds = { x0: 0, y0: 0, x1: w, y1: H }
+    if (w < MIN) expect(() => requireDeclaredSizeBounds(RAW, bounds, FILE, "candidate")).toThrow(/width/)
+    else expect(requireDeclaredSizeBounds(RAW, bounds, FILE, "candidate")?.width.min).toBe(MIN)
+  }
+  expect(DEPTHS[0]).toBe(240)
+})
+
+/** A junction footprint's courtyard height (its extent along its pads, local y): the length it takes along an edge at rotation 270. */
+function alongEdge(ref: string): number {
+  const fp = NETWORK.components.find((c) => refOf(c.id) === ref)?.part?.footprint ?? ""
+  const file = path.resolve(import.meta.dir, `../../circuits/h7-seed-bench/footprints.pretty/${fp.replace("h7_seed_bench:", "")}.kicad_mod`)
+  const text = fs.readFileSync(file, "utf8")
+  const m = /\(fp_rect\s*\(start (-?[\d.]+) (-?[\d.]+)\)\s*\(end (-?[\d.]+) (-?[\d.]+)\)[\s\S]*?\(layer "F\.CrtYd"\)/.exec(text)
+  if (m === null) throw new Error(`${file} has no F.CrtYd rectangle`)
+  return Math.abs(Number(m[4]) - Number(m[2]))
+}
+
+test("the width floor is where the controls zones first hold their four junctions along their edge at 2 mm (R13)", () => {
+  const need = (refs: readonly string[]): number => refs.reduce((sum, r) => sum + alongEdge(r), 0) + 2.0 * (refs.length - 1)
+  const north = need(["J27", "J28", "J29", "J33"])
+  const south = need(["J30", "J31", "J32", "J34"])
+  const width = (w: number, name: string): number => { const z = zoneOf(resolvedAt(w), name); return (z[2] ?? 0) - (z[0] ?? 0) }
+  expect(south).toBeCloseTo(50.88, 2)
+  expect(width(MIN, "controls_south")).toBeGreaterThanOrEqual(south - 0.05)
+  expect(width(MIN, "controls_north")).toBeGreaterThanOrEqual(north)
+  expect(width(MIN - 0.2, "controls_south")).toBeLessThan(south)
+})
+
+test("beside means within reach: seed_side within 30 of the Seed, codec_pads wholly over the codec path, the relay driver in the relays' column", () => {
+  for (const w of DEPTHS) {
+    const b = resolvedAt(w)
+    const side = zoneOf(b, "seed_side")
+    const seed = zoneOf(b, "seed")
+    expect(((seed[0] ?? 0) - (side[0] ?? 0))).toBeCloseTo(30, 6)
+    expect(side[2]).toBe(seed[0])
+    const pads = zoneOf(b, "codec_pads")
+    const codec = zoneOf(b, "codec_path")
+    expect([(pads[0] ?? 0) >= (codec[0] ?? 0), (pads[2] ?? 0) <= (codec[2] ?? 0), (pads[1] ?? 0) >= (codec[1] ?? 0), (pads[3] ?? 0) <= (codec[3] ?? 0)]).toEqual([true, true, true, true])
+    const west = zoneOf(b, "centre_west")
+    expect([west[0], west[2]]).toEqual([zoneOf(b, "input_path")[0], zoneOf(b, "input_path")[2]])
+    expect([west[0], west[2]]).toEqual([zoneOf(b, "output_path")[0], zoneOf(b, "output_path")[2]])
+  }
+})
 const resolvedAt = (w: number): readonly Block[] => blocksOf(resolveIntentZones(RAW, { x0: 0, y0: 0, x1: w, y1: H }, FILE))
 const zoneOf = (blocks: readonly Block[], name: string): readonly number[] => {
   const z = blocks.find((b) => b.name === name)?.zone
@@ -108,7 +162,10 @@ const overlap = (a: readonly number[], b: readonly number[]): number =>
 
 test("at every candidate depth every zone resolves inside the outline and no two zones on one face overlap", () => {
   for (const w of DEPTHS) {
-    const blocks = resolvedAt(w)
+    const all = resolvedAt(w)
+    // every block has a zone but J19's anchor block, whose courtyard stands past the outline by design
+    expect(all.filter((b) => b.zone === undefined).map((b) => b.name)).toEqual(["usb_receptacle"])
+    const blocks = all.filter((b) => b.zone !== undefined)
     for (const b of blocks) {
       const z = zoneOf(blocks, b.name)
       const inside = (z[0] ?? -1) >= 0 && (z[2] ?? Infinity) <= w + 1e-9 && (z[1] ?? -1) >= 0 && (z[3] ?? Infinity) <= H + 1e-9
@@ -160,6 +217,7 @@ test("every junction group and J19 is declared on an edge that its block's zone 
   for (const w of DEPTHS) {
     const blocks = resolvedAt(w)
     for (const [ref, edge] of declared) {
+      if (ref === "J19") continue // the anchor in its zone-less block; tests/circuits/h7-seed-bench-usb.test.ts holds its pose
       const block = blocks.find((b) => b.refs.includes(ref))
       const z = zoneOf(blocks, block?.name ?? `<${ref} in no block>`)
       const touches = { west: z[0] === 0, north: z[1] === 0, east: Math.abs((z[2] ?? 0) - w) < 1e-9, south: Math.abs((z[3] ?? 0) - H) < 1e-9 }[edge]

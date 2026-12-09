@@ -14,6 +14,8 @@
  *   LEFT edge (controller ruling R2);
  * - the anchors: the Seed's socket pair J1 and J2 at `seedPose` (CR-BENCH-SEED-POSE, `./seed-pose.ts`), J2 derived
  *   from J1 (`benchSocketPoses`) and the pair checked (`checkBenchSocketPair`) before anything is returned;
+ * - J19, the USB-C receptacle, a locked anchor at rotation 90 with its mouth on the east edge 17.0 below the Seed's
+ *   centre line (CR-BENCH-USB-RECEPTACLE, `./usb-receptacle.ts`; Task 9 fix round 1);
  * - MH1-MH4: four drilled M3 holes for bench standoffs (CR-BENCH-MOUNTING), board-only footprints;
  * - round each hole, the 7.0 mm washer keep-out of owner decision G312 (docs/standards/pcbway-fab-rules.md, "Mounting
  *   holes"): no copper, via or footprint under the washer, on either face. These are the only rule areas;
@@ -28,6 +30,7 @@ import { OUTLINE_SIZE } from "./outline-size.ts"
 import { seedPose } from "./seed-pose.ts"
 import { benchSeedOutline } from "./volumes.ts"
 import { benchSocketPoses, checkBenchSocketPair, SEED } from "./seed.ts"
+import { usbReceptaclePose } from "./usb-receptacle.ts"
 
 /**
  * CR-BENCH-MOUNTING: KiCad's `MountingHole:MountingHole_3.2mm_M3` (NPTH, 3.2 drill, no annulus; courtyard 3.45 in
@@ -93,7 +96,11 @@ export function benchGeometry(width: number, height: number): BoardGeometry {
   return {
     outline: [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height }, { x: 0, y: 0 }],
     cutouts: [],
-    anchors: (["J1", "J2"] as const).map((ref) => ({ ref, x: pair[ref].x, y: pair[ref].y, rotation: pair[ref].rotation, side: pair[ref].side })),
+    anchors: [
+      ...(["J1", "J2"] as const).map((ref) => ({ ref, x: pair[ref].x, y: pair[ref].y, rotation: pair[ref].rotation, side: pair[ref].side })),
+      // CR-BENCH-USB-RECEPTACLE: J19 locked at rotation 90, its mouth on the east edge beside the Seed's USB port.
+      { ref: "J19", ...usbReceptaclePose(j1) },
+    ],
     // Pads are allowed in the area and top-side footprints are left to the hole's courtyard (`aroundHoleOn`): a rule area
     // forbidding pads or footprints rejects the hole it surrounds (tools/pcb/board-geometry.ts KeepoutSpec).
     keepouts: holes.map((m) => ({

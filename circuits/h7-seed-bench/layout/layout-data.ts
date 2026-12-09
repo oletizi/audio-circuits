@@ -12,7 +12,8 @@
  * - `bench`: CR-BENCH-FRAME (docs/h7-seed-bench/decisions.md). The board is 1.6 thick, the fab standard's; every room
  *   is judged net of a 1.0 tolerance, the box profile's R39 measurement margin carried over; every fitted part is on
  *   the top face (spec ruling 6).
- * - `volumes`: the Seed's three (`benchSeedVolumes`, `./volumes.ts`).
+ * - `volumes`: the Seed's three (`benchSeedVolumes`, `./volumes.ts`), and J19's plug in front of its mouth
+ *   (`usbPlugVolume`, `./usb-receptacle.ts`, CR-BENCH-USB-RECEPTACLE).
  * - `outlines`: the Seed's board plan at the pose (`benchSeedOutline`).
  * - `heights`: `BENCH_HEIGHTS` (`./heights.ts`).
  * - `population`: the bench's population manifest (`MANIFEST`, `../manifest.ts`).
@@ -24,6 +25,7 @@ import { checkBenchSocketPair, benchSocketPoses, type SocketPose } from "./seed.
 import { OUTLINE_SIZE } from "./outline-size.ts"
 import { seedPose } from "./seed-pose.ts"
 import { benchSeedOutline, benchSeedVolumes } from "./volumes.ts"
+import { usbPlugVolume } from "./usb-receptacle.ts"
 
 /** CR-BENCH-FRAME. */
 export const BENCH_FRAME: BenchFrame = {
@@ -41,7 +43,7 @@ export function benchLayoutData(j1: SocketPose): BenchLayoutData {
   checkBenchSocketPair(benchSocketPoses(j1), "benchLayoutData")
   return {
     bench: BENCH_FRAME,
-    volumes: benchSeedVolumes(j1),
+    volumes: [...benchSeedVolumes(j1), usbPlugVolume(j1)],
     outlines: [benchSeedOutline(j1)],
     heights: BENCH_HEIGHTS,
     population: MANIFEST,

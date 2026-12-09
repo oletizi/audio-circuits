@@ -187,7 +187,9 @@ Three knock-on rulings, each so a pad on a net does not change what a check mean
   "test pad"; `pin38Findings`' sweep skips a test pad. A bare pad draws no current; the probe's own load is the probe's.
 - A pad in a codec-path block is not fitted in the Seed default (`CODEC_PATH_IDS` includes them), since the parts whose rail or output it
   probes are not fitted there. So `supplyNets` of the Seed default has fewer rails than the board codec's, and each has exactly one pad.
-- The ground loops sit in the power block, nearest the supply entry; all four are on GND.
+- The ground loops sit in the power block, nearest the supply entry; all four are on GND. AMENDED BY R16 (Task 9 fix round 1): the
+  power block is the loops' MODEL membership only. Where they are PLACED is the approved intent's, one per quadrant (R16 below);
+  "nearest the supply entry" no longer describes their placement.
 
 Cost if wrong: a rail or stage the owner wants probed, or not, is one added or removed pad; the two knock-on exemptions are one line each
 (`isTestPad`) and a pad on a net nothing else holds in the Seed default would be a clutter, not a fault.
@@ -435,3 +437,85 @@ test pads count as top-face. On the committed board: 236 top-only parts 8,596.6 
 43.13) -> 80 (it was 90 counting every part as top-face). The figures are re-measured by
 `tests/circuits/h7-seed-bench-geometry.test.ts`. Neither condition is sufficient; the search decides. Cost if wrong: if the
 codec footprints must in fact go on the top face, the bound understates by one or two steps, which costs only search time.
+
+CR-BENCH-CRITERIA-COLUMNS (R13)
+
+Controller ruling (the owner may override), R13, Task 9 fix round 1 (review I-4): the intent's columns are fixed in mm from an edge,
+not fractions of the depth. Fractions made a controls zone 0.25 of the depth, so the 50.9 mm its four junctions need along its edge
+(three 4-pad groups of 12.49 and a 2-pad group of 7.41 at rotation 270, three 2.0 gaps) forced about 204 mm of depth: a floor from
+where the board was split, not from the parts. Now the west column (input, centre_west, output) is 112 mm from the west edge, power 66
+and rear_io 74 mm from the east edge, the Seed 51.5 and seed_side 30 more from the east edge, and the controls zones and codec_pads take
+what the depth leaves, so extra depth widens them and no zone falls below its stated width. Each fixed width holds its block's summed
+courtyard boxes (each grown 1 mm a side for G315's 2 mm) at 65% fill, the drafter's sizing, stated in the intent.
+
+The depth at which the fixed columns first fit is stated: the zones resolve from 193.5 mm, and the controls zones hold their junctions
+from 228.9 mm (north) and 236.9 mm (south). The intent declares envelope.size_bounds_mm.width.min 236.9, so the resolver refuses a
+smaller candidate by name, and OUTLINE_SIZE's provisional depth is 240, the first 5 mm step at or above both the area bound (80) and that
+floor (circuits/h7-seed-bench/layout/outline-size.ts provisionalDepth). The intent test walks every candidate from 80 to 406.4 and holds
+the refusal below 236.9 and every zone property from 240 up.
+
+Cost if wrong: a fixed zone that proves too small for its parts cannot be helped by any depth, so the search would fail at every size;
+the fix is one width in the intent and a re-approval. A width sized too generously raises the floor by that much.
+
+CR-BENCH-LEGALITY-BUDGET (R14)
+
+Controller ruling (the owner may override), R14, Task 9 fix round 1: the legality budget stays at oob_count 3 and oob_amount 5.3, and
+the Seed pose is unchanged. J1 and J2's courtyards reach 0.341 mm past the rear edge at their pin-1 ends (0.841 each in the engine's
+measure, which insets the outline by the 0.5 copper-to-edge clearance), and J19 overhangs 3.41 to 3.61 by its edge_connector band, by
+design. A fourth part off the board makes 4 and fails. The sockets' copper is 0.58 inside the edge. Cost if wrong: moving the pose
+0.841 in would leave J19 alone in the budget; that amends CR-BENCH-SEED-POSE and re-runs the geometry.
+
+CR-BENCH-DECOUPLING (R15)
+
+Controller ruling (the owner may override), R15, Task 9 fix round 1: the decap rule binds a cap with one terminal on GND and the other on
+a Power net class rail, at 10.0 mm from the nearest IC on its rail. C1 and C2 are exempt: the engine counts no in-line regulator as an IC,
+so its only IC on VIN_9V is U15, the codec LDO on the underside, which they do not decouple. C3 and C4 are bound in name and tethered to
+nothing the engine can measure. The criteria say so plainly: the regulators' caps C1-C4 are held only by the power zone. The box
+version's R29 is carried to the bench as this bench ruling: C40 and C41 (U8 VCOM, pin 21) and C60 (U15 noise reduction, pin 6) are bound,
+a reference or noise-reduction pin wanting its bypass at the pin (G332). Cost if wrong: C1-C4 could sit anywhere in the 66 x 44.5 power
+corner; a rule for them needs an IC the engine counts, which an in-line regulator is not.
+
+CR-BENCH-GROUND-LOOPS (R16)
+
+Controller ruling (the owner may override), R16, Task 9 fix round 1: one ground loop per quadrant binds placement. TP10 is placed in
+input_path (north-west), TP11 in power (north-east), TP12 in output_path (south-west), TP13 in rear_io (south-east); each zone lies in its
+quadrant at every depth the intent resolves at, and the intent test holds it. CR-BENCH-TEST-POINTS is amended to separate a loop's model
+block (power) from where it is placed (the intent). Reason: a scope probe's ground clip wants ground near the point probed (spec ruling 9,
+goal 3). Cost if wrong: four loops by the supply entry is one change of their intent blocks.
+
+CR-BENCH-G327-PROPOSALS (R17)
+
+Controller ruling (the owner may override), R17, Task 9 fix round 1: the routing-program flags copied from the box version under G327
+(`--no-fix-drc-settings` on route and zone-refill, `--output` on zone-refill) stay in placement-policy.json as proposals, marked so, until
+the owner answers the separate question the controller puts to him. If he declines, they are struck before APPROVAL.md is recorded.
+
+CR-BENCH-USB-RECEPTACLE
+
+Drafter's reading for the controller (Task 9 fix round 1, review C-1 and I-5): J19, the USB-C receptacle, is a locked anchor written by the
+geometry step, a function of the Seed's pose (circuits/h7-seed-bench/layout/usb-receptacle.ts): rotation 90 (measured with pcbnew: its
+mouth side then runs along +x), its footprint's "PCB Edge" mark on the east edge, its mouth centre 17 mm below the Seed's centre line
+(J2's courtyard edge 9.361 below it, G315's 2.0, J19's courtyard 5.275 above its mouth centre, rounded up). A plug volume can only stand in
+front of a receptacle whose pose is fixed, and the engine holds no rotation, so the anchor is what makes "mouth at the edge" and "room for
+the plug" checkable: must_lock, anchors-unmoved and orientations hold the pose and direction, and the "J19 USB-C plug (straight)" volume
+(12.85 x 7 x 35 in front of the mouth, the USB Type-C specification's figures as the Seed's plug volume uses them, z centred on half the
+GCT drawing's 3.46 body height) permits J19 alone. The two plug volumes stand 17 mm apart, centre to centre, clear of each other. Cost if
+wrong: if the owner wants J19 elsewhere on the rear edge, one constant moves it and the geometry re-runs.
+
+CR-BENCH-JUNCTION-ORIENTATION
+
+Drafter's reading for the controller (Task 9 fix round 1, review I-2): "silkscreen readable from the board's front edge" is held as every
+junction at rotation 270 with its silkscreen DRAWN at 270. Measured with pcbnew on a scratch copy of the bench board: at rotation 270 the
+pin names are drawn at 90, because KiCad keeps footprint text upright by default, which reads from the east edge; with keep-upright
+cleared they are drawn at 270. The runner clears keep-upright on the junctions' silkscreen when it sets their rotation before seeding
+(tools/pcb/orientation.ts), and the `orientations` check reads the drawn angle. The junction library footprints still carry keep-upright
+(CR-BENCH-JUNCTION-FOOTPRINTS); clearing it in the generator (`(unlocked yes)` on each text) would make the committed board say the same,
+and is left to the controller. Cost if wrong: if the owner reads the board from the other side, one angle in placement-rules.json changes.
+
+CR-BENCH-CUSTOM-RULES
+
+Drafter's reading for the controller (Task 9 fix round 1, review I-1 and I-6): the bench's .kicad_dru is generated from the approved
+placement-rules.json by circuits/h7-seed-bench/layout/drc-rules.ts, declared in pcb-board.json as customRules, and so bound by APPROVAL.md
+(tools/pcb/approval-record.ts). It carries G315's 2 mm courtyard clearance and G312's no silkscreen under a washer, as silk_clearance 1.9
+from each NPTH pad (the board's only NPTH pads are MH1-MH4), which KiCad reports as silk_over_copper naming the rule; shown to fire on a
+fixture and to stay silent clear of the washer. Cost if wrong: a silk rule that also fired on a future non-hole NPTH pad would need a
+narrower condition.

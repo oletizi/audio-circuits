@@ -1,8 +1,9 @@
 /**
  * Draws the h7 Seed bench board's draft placement intent as one page for the owner (h7 Seed bench board plan, Task 9):
  * the outline, the four mounting holes with their washer keep-outs, the Seed's locked socket pair with the Seed's plan
- * and its three volumes, and every zone of the intent labelled in plain words, seen from above with the panel (front)
- * edge on the left. Two panels: the board at its committed, provisional size (OUTLINE_SIZE, 80 x 108), and the same
+ * and its volumes, J19 (the locked USB-C socket) with its plug's volume, and every zone of the intent labelled in plain
+ * words, seen from above with the panel (front) edge on the left. Two panels: the board at its committed, provisional size
+ * (OUTLINE_SIZE, 240 x 108, the first depth the intent's zones fit), and the same
  * intent at the largest depth the owner allows (406.4 x 108, G336), because the size search picks the depth and the
  * zones are stated to follow it.
  *
@@ -21,7 +22,9 @@ import path from "node:path"
 import { OUTLINE_SIZE, EURORACK_MAX_DEPTH_MM } from "../../../circuits/h7-seed-bench/layout/outline-size.ts"
 import { seedPose } from "../../../circuits/h7-seed-bench/layout/seed-pose.ts"
 import { benchSocketPoses, socketPad } from "../../../circuits/h7-seed-bench/layout/seed.ts"
-import { benchSeedOutline, benchSeedVolumes } from "../../../circuits/h7-seed-bench/layout/volumes.ts"
+import { benchSeedOutline } from "../../../circuits/h7-seed-bench/layout/volumes.ts"
+import { benchLayoutData } from "../../../circuits/h7-seed-bench/layout/layout-data.ts"
+import { J19_MOUTH, usbReceptaclePose } from "../../../circuits/h7-seed-bench/layout/usb-receptacle.ts"
 import { mountingHoleRule, mountingHoles } from "../../../tools/pcb/mounting-hardware.ts"
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
 
@@ -39,7 +42,9 @@ const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; reado
   controls_south: { lines: ["CONTROLS 4-6, FOOTSWITCH 2, LED 2", "wire pads on the bottom edge"], colour: "#b8860b" },
   power: { lines: ["POWER SUPPLIES", "9V wire pads on the rear edge", "rail test pads"], colour: "#d35400" },
   rear_io: { lines: ["MIDI AND USB", "USB-C socket on the rear edge", "MIDI wire pads on the bottom edge"], colour: "#8e44ad" },
-  centre: { lines: ["EXPRESSION (wire pads EXP on the panel edge),", "relay driver, Seed and codec test pads"], colour: "#16a085" },
+  centre_west: { lines: ["EXPRESSION, wire pads EXP on the panel edge;", "relay driver"], colour: "#16a085" },
+  codec_pads: { lines: ["CODEC TEST PADS", "(over the codec parts underneath)"], colour: "#6d4c9f" },
+  seed_side: { lines: ["SEED TEST PADS,", "HW_REV, spare header"], colour: "#0b6e75" },
   seed: { lines: ["DAISY SEED - nothing else under it"], colour: "#0b6e75" },
   codec_path: { lines: ["UNDERSIDE: board codec parts (surface-mount, not fitted by default)"], colour: "#6d4c9f" },
 }
@@ -49,19 +54,25 @@ function zonesAt(w: number): readonly Zoned[] {
   const resolved = resolveIntentZones(INTENT, { x0: 0, y0: 0, x1: w, y1: H }, "floorplan-intent.json")
   const blocks = resolved["blocks"]
   if (!Array.isArray(blocks)) throw new Error("intent-render: the resolved intent has no blocks")
-  return blocks.map((b: unknown): Zoned => {
-    if (typeof b !== "object" || b === null || !("name" in b) || !("zone" in b) || !("side" in b) || typeof b.name !== "string" || typeof b.side !== "string" || !Array.isArray(b.zone)) {
-      throw new Error("intent-render: every block of this intent carries a name, a side and a zone; one does not")
+  return blocks.flatMap((b: unknown): Zoned[] => {
+    if (typeof b !== "object" || b === null || !("name" in b) || !("side" in b) || typeof b.name !== "string" || typeof b.side !== "string") {
+      throw new Error("intent-render: every block of this intent carries a name and a side; one does not")
     }
+    // J19's anchor block carries no zone (its courtyard stands past the outline); it is drawn as the anchor below
+    if (!("zone" in b)) {
+      if (b.name !== "usb_receptacle") throw new Error(`intent-render: block ${b.name} has no zone, and only usb_receptacle is meant to`)
+      return []
+    }
+    if (!Array.isArray(b.zone)) throw new Error(`intent-render: zone ${b.name} is not a list`)
     const z = b.zone.map(Number)
     const [a, c, d, e] = z
     if (a === undefined || c === undefined || d === undefined || e === undefined) throw new Error(`intent-render: zone ${b.name} is not four numbers`)
-    return { name: b.name, side: b.side, zone: [a, c, d, e] }
+    return [{ name: b.name, side: b.side, zone: [a, c, d, e] }]
   })
 }
 
 /** Pixels per mm: the provisional board drawn larger so its narrow zones' labels fit; the deepest board smaller. */
-const S_PROVISIONAL = 20
+const S_PROVISIONAL = 9
 const S_DEEPEST = 9
 const MARGIN_L = 70
 const MARGIN_R = 60
@@ -103,10 +114,18 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
   }
   const pts = (ring: readonly { x: number; y: number }[]): string => ring.map((p) => `${f(X(p.x))},${f(Y(p.y))}`).join(" ")
   out.push(`<polygon points="${pts(benchSeedOutline(j1).polygon)}" fill="none" stroke="#1565c0" stroke-width="4"/>`)
-  benchSeedVolumes(j1).forEach((v) => {
+  const vols = benchLayoutData(j1).volumes
+  vols.forEach((v) => {
     out.push(`<polygon points="${pts(v.polygon)}" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>`)
   })
-  const vols = benchSeedVolumes(j1)
+  // J19, the USB-C receptacle (a locked anchor at rotation 90): its courtyard, local (x, y) at (ox + y, oy - x)
+  const u = usbReceptaclePose(j1)
+  const c = J19_MOUTH.courtyard
+  out.push(`<rect x="${f(X(u.x + c.yMin))}" y="${f(Y(u.y - c.xMax))}" width="${f((c.yMax - c.yMin) * S)}" height="${f((c.xMax - c.xMin) * S)}" fill="#8e44ad" fill-opacity="0.35" stroke="#8e44ad" stroke-width="2"/>`)
+  text(X(u.x + c.yMin) - 6, Y(u.y - c.xMax) + 16, "USB-C socket J19", 15, { fill: "#8e44ad", weight: 700, anchor: "end" })
+  const j19plug = vols.find((v) => v.name.startsWith("J19"))
+  if (j19plug === undefined) throw new Error("intent-render: J19's plug volume is missing")
+  text(X(w) + 8, Y(Math.max(...j19plug.polygon.map((p) => p.y))) + 20, "J19's USB plug (past the edge)", 16, { fill: "#ef6c00", weight: 700 })
   const plug = vols.find((v) => v.name.startsWith("USB-C plug"))
   const debug = vols.find((v) => v.name.startsWith("debug"))
   if (plug === undefined || debug === undefined) throw new Error("intent-render: the Seed's USB plug or debug volume is missing")
@@ -141,13 +160,14 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
 const BIG = EURORACK_MAX_DEPTH_MM
 const pageW = MARGIN_L + BIG * S_DEEPEST + MARGIN_R + 380
 let y = 120
-panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, "The size search sets the depth later; every zone below is stated so that it follows the depth.")
+panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, "The size search sets the depth later, from 240 mm (the first depth these zones fit) up to 406.4 mm.")
 y += H * S_PROVISIONAL + 240
-panel(BIG, S_DEEPEST, MARGIN_L, y, `The same zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. The Seed and the three rows' heights stay fixed; the columns grow.")
+panel(BIG, S_DEEPEST, MARGIN_L, y, `The same zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. Every column keeps its width; the controls, codec test pad and underside codec zones take the extra depth.")
 y += H * S_DEEPEST + 110
 const legend: readonly (readonly [string, string])[] = [
   ["#0b6e75", "Seed socket strips J1, J2 (locked); blue outline: the Daisy Seed plugged in"],
-  ["#ef6c00", "dashed orange: the Seed's three volumes - its body, the USB plug's space, the debug cable's connector"],
+  ["#ef6c00", "dashed orange: the Seed's three volumes - its body, the USB plug's space, the debug cable's connector - and J19's USB plug's space"],
+  ["#8e44ad", "USB-C socket J19 (locked, mouth facing the rear edge)"],
   ["#c62828", "red: the four mounting holes' washer keep-outs (7.0 mm)"],
   ["#6d4c9f", "long dashes: a zone on the UNDERSIDE; filled areas: zones on the top face, where every fitted part goes"],
   ["#1b1b1b", "Wire pads sit on the edge named in their zone; four ground loops, one in each corner zone (input, power, output, MIDI and USB)"],

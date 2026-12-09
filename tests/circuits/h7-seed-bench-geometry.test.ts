@@ -10,6 +10,7 @@
  * The Seed's position is checked here through `benchSeedToBoard` (Task 7's placement) and the model's own figures,
  * not through `seedPose`'s arithmetic, so a pose that put the Seed anywhere else fails.
  */
+import { usbPlugVolume } from "../../circuits/h7-seed-bench/layout/usb-receptacle.ts"
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
@@ -17,7 +18,7 @@ import {
   BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET, WASHER_KEEPOUT_DIAMETER,
 } from "../../circuits/h7-seed-bench/layout/board-geometry.ts"
 import { LAYOUT_DATA_SOURCE } from "../../circuits/h7-seed-bench/layout/layout-data.ts"
-import { courtyardArea, EURORACK_PANEL_SIDE_MM, lowerBoundAreas, OUTLINE_SIZE, outlineLowerBound } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
+import { courtyardArea, EURORACK_PANEL_SIDE_MM, INTENT_WIDTH_MIN, lowerBoundAreas, OUTLINE_SIZE, outlineLowerBound, provisionalDepth } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
 import { seedPose } from "../../circuits/h7-seed-bench/layout/seed-pose.ts"
 import { benchSeedToBoard, benchSocketPoses, checkBenchSocketPair, SEED, socketPad } from "../../circuits/h7-seed-bench/layout/seed.ts"
 import { benchSeedOutline, benchSeedVolumes } from "../../circuits/h7-seed-bench/layout/volumes.ts"
@@ -79,7 +80,8 @@ describe("CR-BENCH-SEED-POSE", () => {
       const { geometry, layoutData: data } = candidateInputs(w, h)
       const j1 = pose(anchor(geometry, "J1"))
       expect(j1).toEqual(seedPose(w, h))
-      expect(data.volumes).toEqual(benchSeedVolumes(j1))
+      // the Seed's three, then J19's plug in front of its mouth (CR-BENCH-USB-RECEPTACLE, Task 9 fix round 1)
+      expect(data.volumes).toEqual([...benchSeedVolumes(j1), usbPlugVolume(j1)])
       expect(data.outlines).toEqual([benchSeedOutline(j1)])
       const body = data.volumes.find((v) => v.name === "Seed body")
       if (body === undefined) throw new Error("no Seed body volume")
@@ -103,7 +105,8 @@ describe("CR-BENCH-SEED-POSE", () => {
       const pair = { J1: pose(anchor(g, "J1")), J2: pose(anchor(g, "J2")) }
       expect(() => checkBenchSocketPair(pair, `benchGeometry(${w}, ${h})`)).not.toThrow()
       expect(pair.J2).toEqual(benchSocketPoses(pair.J1).J2)
-      expect(g.anchors.map((a) => a.ref)).toEqual(["J1", "J2"])
+      // and J19, the USB-C receptacle, anchored beside them (CR-BENCH-USB-RECEPTACLE, Task 9 fix round 1)
+      expect(g.anchors.map((a) => a.ref)).toEqual(["J1", "J2", "J19"])
     }
   })
 
@@ -192,8 +195,11 @@ describe("the outline and its size", () => {
     expect(areas.topOnly.length).toBe(319 - 83)
     expect(areas.topOnly.filter((r) => r.startsWith("TP")).length).toBeGreaterThan(0)
     expect(areas.topOnlyArea + areas.eitherFaceArea).toBeCloseTo(parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0), 6)
-    expect(OUTLINE_SIZE.width).toBe(outlineLowerBound(areas))
-    expect(OUTLINE_SIZE.width).toBe(80)
+    // The area bound is 80; the approved intent's zones first fit at 236.9 (envelope.size_bounds_mm.width.min, R13), so
+    // the provisional depth is the first 5 mm step at or above both (Task 9 fix round 1).
+    expect(outlineLowerBound(areas)).toBe(80)
+    expect(OUTLINE_SIZE.width).toBe(provisionalDepth(outlineLowerBound(areas), INTENT_WIDTH_MIN))
+    expect(OUTLINE_SIZE.width).toBe(240)
     expect(OUTLINE_SIZE.source).toContain(areas.topOnlyArea.toFixed(1))
     expect(OUTLINE_SIZE.source).toContain((areas.topOnlyArea + areas.eitherFaceArea).toFixed(1))
   }, 60000)
@@ -208,6 +214,10 @@ describe("the outline and its size", () => {
     expect(bound(108 * 80, 108 * 100)).toBe(90)
     expect(courtyardArea([[{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 3 }, { x: 0, y: 3 }]])).toBeCloseTo(6, 9)
     expect(() => bound(108 * 410, 0)).toThrow(/406\.4/)
+    // the provisional depth: the first 5 mm step at or above the area bound and the intent's zone floor
+    expect(provisionalDepth(80, 236.9)).toBe(240)
+    expect(provisionalDepth(250, 236.9)).toBe(250)
+    expect(() => provisionalDepth(80, 410)).toThrow(/406\.4/)
   })
 
   test("a top-face part found on the bottom face is refused with the reason", () => {
