@@ -5,8 +5,10 @@
  * (controller ruling R2), so the side parallel to the panel is the board's HEIGHT, fixed at `EURORACK_PANEL_SIDE_MM`;
  * the depth behind the panel is its WIDTH, which may not exceed `EURORACK_MAX_DEPTH_MM`.
  *
- * Task 10's size search steps the depth up in 5 mm from a lower bound (`outlineLowerBound`). Until that search sets
- * `OUTLINE_SIZE`, the size is that lower bound, for the criteria render only.
+ * Task 10's size search steps the depth up in 5 mm from a lower bound. `outlineLowerBound` below is the courtyard-area
+ * bound; the search starts higher, at the approved intent's first fit (`OUTLINE_SEARCH`, `./board-geometry.ts`;
+ * Task 10 dispatch resolution R-a), which is never below it. Until that search sets `OUTLINE_SIZE`, the size is the
+ * first 5 mm step at or above that first fit, for the criteria render only.
  *
  * THE METHOD (CR-BENCH-OUTLINE-SEARCH's implementation note, docs/h7-seed-bench/decisions.md). The search only steps
  * UP, so a bound that overstates the minimum loses the shortest board without a signal, while one that understates
@@ -28,6 +30,7 @@
  * it moves.
  */
 import type { GeometryPoint } from "../../../tools/pcb/board-geometry.ts"
+import { outlineCandidates } from "../../../tools/pcb/outline-candidates.ts"
 import { DESIGNATORS } from "../designators.ts"
 import { CODEC_PATH_IDS } from "../manifest.ts"
 
@@ -115,24 +118,17 @@ export function lowerBoundAreas(bodies: readonly BoundBody[]): BoundAreas {
   return { topOnly, eitherFace, topOnlyArea, eitherFaceArea }
 }
 
-const r6 = (v: number): number => Math.round(v * 1e6) / 1e6
-
 /**
  * CR-BENCH-OUTLINE-SEARCH's lower bound on the depth: the larger of the top face's bound and the two faces' bound
- * (module comment), rounded up to the next 5 mm; past 406.4 is refused.
+ * (module comment), rounded up to the next 5 mm; past 406.4 is refused. The rounding and the refusal are the size
+ * search's own (`tools/pcb/outline-candidates.ts` `outlineCandidates`, its first candidate), so there is one rounding
+ * (Task 8 review m6); the area passed is the bound's area at the panel side.
  */
 export function outlineLowerBound(areas: BoundAreas): number {
-  const total = areas.topOnlyArea + areas.eitherFaceArea
-  const exact = Math.max(areas.topOnlyArea / EURORACK_PANEL_SIDE_MM, total / (2 * EURORACK_PANEL_SIDE_MM))
-  const depth = Math.ceil(r6(exact) / DEPTH_STEP_MM) * DEPTH_STEP_MM
-  if (depth > EURORACK_MAX_DEPTH_MM) {
-    throw new Error(
-      `circuits/h7-seed-bench/layout/outline-size.ts: the parts' courtyards (top face only ${areas.topOnlyArea.toFixed(1)} mm^2, all ${total.toFixed(1)} mm^2) need ${depth} mm of depth at ` +
-        `${EURORACK_PANEL_SIDE_MM} mm, past the ${EURORACK_MAX_DEPTH_MM} mm the board may reach behind the panel (G336). No size fits; ` +
-        "the envelope is the owner's (CR-BENCH-OUTLINE-SEARCH), and is not widened here.",
-    )
-  }
-  return depth
+  const area = Math.max(areas.topOnlyArea, (areas.topOnlyArea + areas.eitherFaceArea) / 2)
+  const [first] = outlineCandidates(area, EURORACK_PANEL_SIDE_MM, EURORACK_MAX_DEPTH_MM, DEPTH_STEP_MM)
+  if (first === undefined) throw new Error("circuits/h7-seed-bench/layout/outline-size.ts: outlineCandidates returned no size and did not refuse")
+  return first.width
 }
 
 /** The outline's size in mm: width is the depth behind the panel (x), height the side along it (y). */

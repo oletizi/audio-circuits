@@ -17,6 +17,11 @@
  * Every argv starts from `build/krt/invocations.json`'s template for that operation and is held to the approved
  * policy's flag lists (`./policy-flags.ts`); each change to a template is recorded in the manifest with its reason.
  *
+ * TWO HALVES (h7 Seed bench board plan, Task 10). `preflightLayout` is everything before the placement engine's own
+ * call - the approval, the seed's directory, step 1 and the input set - and `engineHalfOf(engine)` is steps 2-7.
+ * `runLayout` runs the one, then the other, then writes `run.json`; `RunOptions.engineHalf` replaces the second, which
+ * is how the size search's tests run this runner's own pre-engine code without the engine.
+ *
  * A seed whose `run.json` exists is refused rather than overwritten; `./run-layout-cli.ts` skips such seeds, which is
  * what makes a batch resumable. A seed directory without one is an interrupted run and is replaced.
  *
@@ -34,7 +39,7 @@ import { inputSet, seedInputBoard, sha256Text, withBoard, type InputEntry, type 
 import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-flags.ts"
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { layoutCheckNames } from "./run-checks-layout.ts"
-import { panelFor, prepareSeedInput, seedPlacement, stageBoard } from "./run-stage.ts"
+import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
 export { TASK_9_CHECKS } from "./run-checks.ts"
@@ -48,6 +53,8 @@ const POUR = { net: "GND", layer: "B.Cu" } as const
 export interface RunOptions {
   /** The repository root the engine and its invocation record are under. Tests point it elsewhere. */
   readonly repoRoot?: string
+  /** Replaces the engine half of `runLayout` (`EngineHalf`); the size search's tests pass a stub. */
+  readonly engineHalf?: EngineHalf
 }
 
 export interface StepRecord {
@@ -165,31 +172,25 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   })
 }
 
-async function runOne(config: PcbBoardConfig, engine: Engine, seed: number, set: InputSet, approval: LayoutRun["approval"]): Promise<LayoutRun> {
-  const dir = path.join(config.dir, RUNS_DIR, String(seed))
-  fs.rmSync(dir, { recursive: true, force: true })
-  fs.mkdirSync(path.join(dir, "logs"), { recursive: true })
-  const seedInput = seedInputBoard(config)
-  const prepared = await prepareSeedInput(config, dir, engine.repoRoot)
-  const chain: Chain = { steps: [], placementGrade: null, stoppedAt: null, checks: [], candidate: null }
-  const seeded = await seedPlacement(config, prepared, seed, dir, engine.repoRoot)
-  chain.steps.push(record(seeded.step, { operation: "seeding", label: "seed from the intent, discarding the existing placement" }, seeded.deviation))
-  await routeAndCheck(config, engine, seeded.board, dir, chain)
-  const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt, await layoutCheckNames(config))
-  const run: LayoutRun = {
-    schema: 1, board: config.dir, seed, dir, engineCommit: engine.commit, kicadCli: defaultKicadCli(), approval, seedInputBoard: seedInput,
-    prepared: { ownerPlacedLocked: prepared.ownerPlaced, flippedToBlockSide: prepared.flipped },
-    inputs: chain.candidate === null ? set.roles : withBoard(set, chain.candidate),
-    steps: chain.steps, placementGrade: chain.placementGrade, stoppedAt: chain.stoppedAt,
-    checks, verdict: verdictOf(checks, chain.stoppedAt !== null), candidate: chain.candidate,
-  }
-  fs.writeFileSync(path.join(dir, MANIFEST_FILE), `${JSON.stringify(run, null, 2)}\n`)
-  return run
+/**
+ * A RUN'S PRE-ENGINE HALF, everything up to the placement engine's own call (h7 Seed bench board plan, Task 10):
+ * the approval verified, the seed's directory made, the committed board staged and prepared (`prepareSeedInput`:
+ * owner-placed parts locked, sides and rotations set, then the lock check), and the input set bound. The size
+ * search's integration test runs this, the runner's own code, at two candidate sizes.
+ */
+export interface LayoutPreflight {
+  readonly seed: number
+  /** `<board-dir>/runs/<seed>`, emptied and made. */
+  readonly dir: string
+  readonly approval: LayoutRun["approval"]
+  readonly seedInputBoard: PresentInput
+  /** The staged, prepared seed input (`seedInput` is `prepared.board`). */
+  readonly prepared: PreparedInput
+  readonly seedInput: string
+  readonly inputs: InputSet
 }
 
-export async function runLayout(config: PcbBoardConfig, seeds: readonly number[], options: RunOptions = {}): Promise<LayoutRun[]> {
-  const engine = loadEngine(options.repoRoot ?? REPO_ROOT)
-  const bound = verifyApproval(config)
+function requireSeedsRunnable(config: PcbBoardConfig, seeds: readonly number[]): void {
   if (seeds.length === 0) throw new Error("no seeds given; a run makes one candidate per seed")
   if (new Set(seeds).size !== seeds.length) throw new Error(`seeds ${seeds.join(" ")} repeat one; each seed is one candidate directory`)
   for (const seed of seeds) {
@@ -197,10 +198,59 @@ export async function runLayout(config: PcbBoardConfig, seeds: readonly number[]
     const manifest = path.join(config.dir, RUNS_DIR, String(seed), MANIFEST_FILE)
     if (fs.existsSync(manifest)) throw new Error(`${manifest} exists; a finished run is not overwritten. Remove ${path.dirname(manifest)} to run seed ${seed} again.`)
   }
-  const set = await inputSet(config)
+}
+
+export async function preflightLayout(config: PcbBoardConfig, seed: number, options: RunOptions = {}): Promise<LayoutPreflight> {
+  const bound = verifyApproval(config)
+  requireSeedsRunnable(config, [seed])
+  const inputs = await inputSet(config)
   const record = path.join(config.dir, APPROVAL_FILE)
   const approval = { record, sha256: sha256Text(fs.readFileSync(record)), bound: Object.fromEntries(bound) }
+  const dir = path.join(config.dir, RUNS_DIR, String(seed))
+  fs.rmSync(dir, { recursive: true, force: true })
+  fs.mkdirSync(path.join(dir, "logs"), { recursive: true })
+  const seedInput = seedInputBoard(config)
+  const prepared = await prepareSeedInput(config, dir, options.repoRoot ?? REPO_ROOT)
+  return { seed, dir, approval, seedInputBoard: seedInput, prepared, seedInput: prepared.board, inputs }
+}
+
+/** A run's engine half: from a preflighted seed input to the run's record. `runLayout` writes the record as `run.json`. */
+export type EngineHalf = (config: PcbBoardConfig, preflight: LayoutPreflight) => Promise<LayoutRun>
+
+/** The pinned engine's half: seed, grade, pour, route, refill and the checks (steps 2-7 of the module comment). */
+export function engineHalfOf(engine: Engine): EngineHalf {
+  return async (config, pre) => {
+    const chain: Chain = { steps: [], placementGrade: null, stoppedAt: null, checks: [], candidate: null }
+    const seeded = await seedPlacement(config, pre.prepared, pre.seed, pre.dir, engine.repoRoot)
+    chain.steps.push(record(seeded.step, { operation: "seeding", label: "seed from the intent, discarding the existing placement" }, seeded.deviation))
+    await routeAndCheck(config, engine, seeded.board, pre.dir, chain)
+    const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt, await layoutCheckNames(config))
+    return {
+      schema: 1, board: config.dir, seed: pre.seed, dir: pre.dir, engineCommit: engine.commit, kicadCli: defaultKicadCli(), approval: pre.approval,
+      seedInputBoard: pre.seedInputBoard,
+      prepared: { ownerPlacedLocked: pre.prepared.ownerPlaced, flippedToBlockSide: pre.prepared.flipped },
+      inputs: chain.candidate === null ? pre.inputs.roles : withBoard(pre.inputs, chain.candidate),
+      steps: chain.steps, placementGrade: chain.placementGrade, stoppedAt: chain.stoppedAt,
+      checks, verdict: verdictOf(checks, chain.stoppedAt !== null), candidate: chain.candidate,
+    }
+  }
+}
+
+/**
+ * One candidate per seed: `preflightLayout`, then the engine half, then `run.json`. The engine is loaded and the
+ * approval and every seed checked before any seed's directory is written. `options.engineHalf` replaces the engine
+ * half (the size search's tests pass a stub; the engine is then not loaded); without it the pinned engine runs.
+ */
+export async function runLayout(config: PcbBoardConfig, seeds: readonly number[], options: RunOptions = {}): Promise<LayoutRun[]> {
+  const half = options.engineHalf ?? engineHalfOf(loadEngine(options.repoRoot ?? REPO_ROOT))
+  verifyApproval(config)
+  requireSeedsRunnable(config, seeds)
   const runs: LayoutRun[] = []
-  for (const seed of seeds) runs.push(await runOne(config, engine, seed, set, approval))
+  for (const seed of seeds) {
+    const pre = await preflightLayout(config, seed, options)
+    const run = await half(config, pre)
+    fs.writeFileSync(path.join(pre.dir, MANIFEST_FILE), `${JSON.stringify(run, null, 2)}\n`)
+    runs.push(run)
+  }
   return runs
 }
