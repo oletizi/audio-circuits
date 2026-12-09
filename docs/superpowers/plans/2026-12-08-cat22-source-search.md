@@ -51,6 +51,12 @@ requirements baseline is the operator's input spec (§5.1–5.4, §6.5) in the s
   statuses in these documents name their date and source.
 - Commit and push after each task: public docs to this branch, copyrighted files to the
   private repo. Do not propose a merge.
+- **Every public push is preceded by the leak check** (Task 1, Step 6):
+  `bash tools/cat22-leak-check.sh`, then a read of the staged diff. The check is a command
+  run on purpose, never a git hook.
+- **If a leak reaches the public remote anyway: stop and tell the operator.** Removing it
+  needs a history rewrite and a force-push to a public repository. That is the operator's
+  call, and no task does it on its own.
 
 ## Review Focus
 
@@ -58,8 +64,8 @@ requirements baseline is the operator's input spec (§5.1–5.4, §6.5) in the s
    and finds the claimed value or figure. Each task's check step spot-checks citations
    against the source.
 2. **A copyrighted page leaking into this public repo** (a pasted manual excerpt, a
-   cropped schematic image). Task 7's final check scans `docs/cat22/` for images and long
-   quotations from non-patent sources.
+   cropped schematic image, a page-faithful redraw as KiCad or SVG). The leak check runs
+   on the staged files before **every** public push, repo-wide, not only at the end.
 3. **Revision mixing.** Values from two CAT22 or host-unit revisions are combined as if
    they were one circuit. Task 4 records the revision for every value, and Task 6 refuses
    mixed-revision rows.
@@ -103,7 +109,24 @@ requirements baseline is the operator's input spec (§5.1–5.4, §6.5) in the s
   - the public/private rule above;
   - the source-id convention;
   - an index of the documents Tasks 2–7 create.
-- [ ] **Step 5: Commit and push both repositories.**
+- [ ] **Step 5: Write `tools/cat22-leak-check.sh`** (explicit, never a hook). It lists the
+  files staged for commit (`git diff --cached --name-only`) and also every file on the
+  branch since it left `main` (`git diff --name-only main...HEAD`). It exits non-zero,
+  naming each offender, for any file anywhere in the repo that:
+  - ends in `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.pdf`, `.svg`, `.kicad_sch` or
+    `.djvu`; and
+  - is not under `docs/cat22/patents/`.
+
+  Otherwise it prints `cat22 leak check: clean` and exits 0.
+- [ ] **Step 6: Verify the check both ways.**
+  - Stage a dummy `docs/cat22/x.png` and run `bash tools/cat22-leak-check.sh`. Expected:
+    non-zero, naming `docs/cat22/x.png`.
+  - Unstage and delete the dummy, then run it again. Expected: `cat22 leak check: clean`.
+
+  From here on, **every public push in every task** is preceded by this check plus a read
+  of `git diff --cached`. The read looks for quotations from non-patent sources longer
+  than one sentence, and for transcribed page layout.
+- [ ] **Step 7: Commit and push both repositories** (leak check first).
 
 ### Task 2: Source inventory
 
@@ -114,9 +137,11 @@ requirements baseline is the operator's input spec (§5.1–5.4, §6.5) in the s
 **Interfaces:**
 - Consumes: the source-id convention (Task 1).
 - Produces: `sources.md`, a table with one row per source and columns `id`, `title`,
-  `revision/date`, `url`, `claims to contain`, `obtained (y/n, date)`,
-  `held (public cite | private path | patent public)`, `copyright (patent | copyrighted |
-  unknown)`.
+  `revision/date`, `url`, `found via (the citation, post or link that led to it)`,
+  `claims to contain`, `obtained (y/n, date)`,
+  `held (public cite | private path | patent public | not held)`,
+  `copyright (patent | copyrighted | unknown)`. Any cell may hold `unknown` or `n/a`
+  explicitly. A blank cell is never allowed.
 
 - [ ] **Step 1: Seed the table with the known candidates:**
   - US 3,665,345 and US 3,631,365 (Google Patents);
@@ -135,7 +160,8 @@ requirements baseline is the operator's input spec (§5.1–5.4, §6.5) in the s
   private repo, with their path recorded in `held`. Patents are recorded as `patent
   public`.
 - [ ] **Step 4: Check.**
-  - Every row has all columns filled (`unknown` is allowed only in `copyright`).
+  - Every row has every column filled, with `unknown`/`n/a` where nothing is known, and
+    every row has a `found via` entry.
   - Every `private path` exists in the private repo.
   - `git -C <this repo> status` shows no PDF or image of a non-patent source.
 - [ ] **Step 5: Commit and push both repositories.**
@@ -181,7 +207,9 @@ requirements baseline is the operator's input spec (§5.1–5.4, §6.5) in the s
     `evidence (source id, page)`, `differences known`.
   - **`published-curves.md`:** one row per published response curve, with `source id`,
     `figure/page`, `quantity (static gain | frequency response | phase | timing)`,
-    `conditions`, `revision`, `digitizable (y/n)`.
+    `conditions`, `revision`, `digitizable (y/n)`, and `same curve as (row ids, or n/a)`.
+    The last column marks the same curve republished in several sources, so a curve can't
+    end up in both the fitting set and the held-out set under two citations.
 
 - [ ] **Step 1: Inspect each manual** (private copies). In `manuals.md`, record by page
   (citation only, no reproduction):
@@ -232,24 +260,35 @@ requirements baseline is the operator's input spec (§5.1–5.4, §6.5) in the s
 
 **Interfaces:**
 - Consumes: Tasks 3–5.
-- Produces: a matrix with one row per block (Task 3 vocabulary) plus one row per
-  modification point (Task 5), and columns:
-  - `best topology evidence`, `best values evidence`, `revision`;
+- Produces: **one matrix per candidate pairing** of CAT22 revision and host unit, taken
+  from `revisions.md`. With one candidate there is one matrix. Each matrix has one row per
+  block (Task 3 vocabulary) plus one row per modification point (Task 5), and columns:
+  - `topology evidence`, `values evidence` (both for **this pairing only**);
   - `§5.3 class achievable`;
   - `outcome (transcribe | synthesize)`;
-  - `trick-relevant (y/n)`.
+  - `trick-relevant (y | n | unknown)`.
 
-- [ ] **Step 1: Fill each row** from the best evidence in Tasks 3–5. Outcome rules:
-  - **`transcribe`** only when both topology and values reach Documented or Derived from a
-    single revision.
+  Each matrix ends with a summary line: `pairing outcome: transcribe | synthesize | mixed`.
+
+- [ ] **Step 1: Fill each pairing's matrix** using only evidence that applies to that
+  pairing. Evidence from another revision may appear only as a note. It never counts
+  towards a `transcribe` outcome. Outcome rules:
+  - **`transcribe`** only when both topology and values reach Documented or Derived for
+    that pairing.
   - **`synthesize`** otherwise.
-- [ ] **Step 2: Mark `trick-relevant` = y** for band 3, band 4, their gain elements and
-  detectors, every row of shared circuitry, and every modification point.
+- [ ] **Step 2: Set `trick-relevant`.**
+  - **`y`** for band 3, band 4, their gain elements and detectors, and every modification
+    point.
+  - **`unknown`** for any block whose connection to the band 3/4 paths or the modification
+    points Task 5 left unknown. That covers lower-band networks, calibration stages and
+    summing nodes, unless the evidence shows they are independent.
+  - **`n`** only when the evidence shows independence.
 - [ ] **Step 3: Check.**
-  - No row mixes revisions.
+  - No matrix row draws on another pairing's evidence.
   - Every cell cites a document in `docs/cat22/`.
-  - The rules in Step 1 hold for every row.
-- [ ] **Step 4: Commit and push.**
+  - The rules in Steps 1–2 hold for every row.
+  - No `trick-relevant` = `n` lacks cited evidence of independence.
+- [ ] **Step 4: Commit and push** (leak check first).
 
 ### Task 7: Decision record and unresolved questions
 
@@ -264,26 +303,37 @@ requirements baseline is the operator's input spec (§5.1–5.4, §6.5) in the s
   synthesis; simulation; acfx research write-up).
 
 - [ ] **Step 1: Write `decision.md`:**
-  - **Overall outcome:** `transcribe`, `synthesize`, or `mixed`, with the per-block outcomes
-    from `coverage.md`.
+  - **Outcome per candidate pairing:** each pairing's summary outcome and per-block
+    outcomes from `coverage.md`. **The overall outcome is the outcome of the pairing the
+    operator selects** (decision 1), never a blend across pairings.
   - **What was found:** each source's authority and its revision.
   - **Studio-trick definition** (design §5a). Either:
     - the variant from `modification.md` that the evidence best supports, with its class
       and the other variants listed; or
     - a plain statement that it can't be verified, which brings in the design's
       "Studio trick (estimated)" default.
-  - **Operator decision 1 — reference revision.** Only when `revisions.md` has more than
-    one candidate: list the candidates and their differences.
-  - **Operator decision 2 — go/no-go.** Only when any trick-relevant row is `synthesize`.
+  - **Operator decision 1 — reference pairing.** Only when there is more than one
+    candidate: list the CAT22 revision and host-unit pairings, with their differences and
+    each one's outcome.
+  - **Operator decision 2 — go/no-go.** Required when, **in the selected pairing** (or in
+    any candidate pairing, while decision 1 is open):
+    - any row with `trick-relevant` = `y` or `unknown` is `synthesize`; or
+    - the pairing outcome is `synthesize` (a wholly reconstructed circuit).
+
     The record must say plainly that **work stops here** until the operator decides.
-  - **Operator decision 3 — held-out curves.** Which `published-curves.md` rows are kept
-    out of fitting, or a plain statement that the data is too sparse to hold any out.
+  - **Operator decision 3 — fitting and held-out curves.** Two explicit sets, each listed
+    by source id and figure, from `published-curves.md`: curves **approved for fitting**
+    and curves **held out**. Republished duplicates (`same curve as`) go in the same set.
+    Or a plain statement that the data is too sparse to hold any out.
+  - **Hand-off requirement for any reconstruction plan:** it must log, per reconstructed
+    value, which curves (source id and figure) informed it. Validation then checks that
+    nothing it used is in the held-out set.
 - [ ] **Step 2: Write `unresolved.md`.** One entry per open technical question, each with
   its blocks and what evidence would close it.
-- [ ] **Step 3: Leak check.**
-  - Run: `git -C <this repo> ls-files docs/cat22 | grep -v '^docs/cat22/patents/' | grep -iE '\.(png|jpe?g|pdf|tiff?)$'`
-    Expected: no output.
-  - Read `docs/cat22/*.md` for any quotation from a non-patent source longer than one
-    sentence. Expected: none.
+- [ ] **Step 3: Final leak check across the whole branch.**
+  - Run: `bash tools/cat22-leak-check.sh`
+    Expected: `cat22 leak check: clean`
+  - Read `git diff main...HEAD` for any quotation from a non-patent source longer than one
+    sentence, or transcribed page layout. Expected: none.
 - [ ] **Step 4: Commit and push.** Then put the operator decisions to the operator,
   linking `decision.md`. This plan ends here.
