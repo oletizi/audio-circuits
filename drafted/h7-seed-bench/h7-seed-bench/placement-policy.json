@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "placement-policy",
   "board": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb",
-  "status": "DRAFT, not approved. Drafted by the h7 Seed bench board plan, Task 9 step 1, revised in fix rounds 1 and 2 (review C-1, I-1, I-2, I-6; ruling R17 keeps the proposals below as proposals), on the box version's approved placement policy as the format, read and not referenced (the bench names no box-version path, CR-BENCH-FORK). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256. The predicate is applied by tools/pcb/policy-check.ts and the flag lists by tools/pcb/policy-flags.ts, both reading this file.",
+  "status": "REVIEWED AND OWNER-APPROVED 2026-12-09 (\"approved. proceed\"); its sha256 is bound in APPROVAL.md beside it. Drafted by the h7 Seed bench board plan, Task 9 step 1, revised in fix rounds 1 and 2 (review C-1, I-1, I-2, I-6; ruling R17 kept the proposals below as proposals until the owner took them), on the box version's approved placement policy as the format, read and not referenced (the bench names no box-version path, CR-BENCH-FORK). A changed file goes back to the owner. The predicate is applied by tools/pcb/policy-check.ts and the flag lists by tools/pcb/policy-flags.ts, both reading this file.",
 
   "principle": "An override is allowed only where this file lists it for that operation. Anything not listed is REFUSED, not defaulted and not passed through: every flag below changes what a run is graded against or what fabrication floor it is built to, so a flag nobody approved is a criterion nobody approved.",
 
@@ -10,7 +10,7 @@
     {
       "what": "`--no-fix-drc-settings` in the `allowed` lists of `route` and `zone-refill`, and `--output` in `zone-refill`'s.",
       "why": "Copied from the box version's policy, where the owner allowed them under G327 (\"yes, yoy may add any option/flag to the routing program you need to complete your plan\"). G327 was asked about the box version's plan only, so it does not reach this board by itself. Without `--no-fix-drc-settings` the router rewrites the .kicad_pro beside its output, loosening the minimums to what it routed, and the fab-standard post-condition below fails on every candidate.",
-      "status": "PROPOSED BY THE DRAFTER. They stay in this file only if the reviewer and the owner take them for this board; if either does not, they are struck from the lists below before the owner's approval is recorded."
+      "status": "ACCEPTED. The reviewer took them (Task 9 re-review 3), and the owner allowed routing-program options for this board's plan, 2026-12-08: docs/known-gaps.md G338 (\"yes to both\"), then approved this file 2026-12-09."
     }
   ],
 

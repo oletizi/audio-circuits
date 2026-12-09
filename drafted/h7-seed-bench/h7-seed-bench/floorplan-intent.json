@@ -130,7 +130,7 @@
     "block_unresolved": "error"
   },
   "context": {
-    "status": "DRAFT, not approved. Drafted by the h7 Seed bench board plan, Task 9 step 1 (docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md), revised in fix rounds 1 and 2 (review C-1, I-1 to I-6, N-1, N-2; rulings R13 to R19). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256.",
+    "status": "REVIEWED AND OWNER-APPROVED. Drafted by the h7 Seed bench board plan, Task 9 step 1 (docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md), revised in fix rounds 1 to 3 (review C-1, I-1 to I-6, N-1 to N-3; rulings R13 to R19), approved by the owner 2026-12-09 (\"approved. proceed\"). It binds only while its sha256 is the one in APPROVAL.md beside it; a changed file goes back to the owner.",
     "where_the_blocks_came_from": "The bench's circuit model, not the board: each part by its designator (circuits/h7-seed-bench/designators.ts) and its page (circuits/h7-seed-bench/board.ts PAGE_GROUPS), cut by the stated rules in each block's note. Every one of the board's 319 parts is in exactly one block. The four mounting holes MH1-MH4 are board-only hardware, in no block.",
     "every_rule_and_severity": {
       "zone_containment, error": "A part outside its zone breaks the requirement the zone states (parts near the circuit they serve, G332; junctions by their circuit; test pads beside their stage; ground loops one per quadrant); none is a preference.",

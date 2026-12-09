@@ -1,8 +1,9 @@
 # route-fab-floor.txt - the standing fabrication floor for the router on the h7 Seed bench board
 # (pcb-board.json "fabFloor").
 #
-# DRAFT, not approved. Drafted by the h7 Seed bench board plan, Task 9 step 1. It binds only after an
-# independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256.
+# REVIEWED AND OWNER-APPROVED. Drafted by the h7 Seed bench board plan, Task 9 step 1, reviewed
+# independently, approved by the owner 2026-12-09 ("approved. proceed"). It binds only while its sha256 is
+# the one in APPROVAL.md beside it; a changed file goes back to the owner.
 #
 # WHAT THIS FILE IS. The routing engine models fabrication limits as a tier ladder taken from a
 # DIFFERENT vendor's capability page, and by default necks tracks and shrinks vias DOWN that ladder
