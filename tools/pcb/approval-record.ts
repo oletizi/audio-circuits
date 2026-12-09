@@ -42,6 +42,8 @@ function criteria(config: PcbBoardConfig): readonly { readonly role: string; rea
     out.push({ role, file })
   }
   out.push({ role: "fabFloor", file: config.fabFloor })
+  // A board that declares its .kicad_dru (pcb-board.json customRules) has it approved like the four.
+  if (config.customRules !== undefined) out.push({ role: "customRules", file: config.customRules })
   return out
 }
 

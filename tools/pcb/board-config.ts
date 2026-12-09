@@ -60,6 +60,11 @@ export interface PcbBoardConfig {
   readonly intent?: string
   readonly rules?: string
   readonly policy?: string
+  /**
+   * The board's custom design rules, `<basename>.kicad_dru` beside it, when it declares them as a criterion (h7 Seed
+   * bench board plan, Task 9 fix round 1): `./approval-record.ts` then binds them like the intent, rules and policy.
+   */
+  readonly customRules?: string
   readonly fabFloor: string
   /** Footprint library nickname to its `.pretty` directory, for footprints this board draws itself. */
   readonly projectLibraries: Readonly<Record<string, string>>
@@ -88,7 +93,7 @@ export interface PcbBoardConfig {
 export type OptionalKey = "intent" | "rules" | "policy"
 
 const REQUIRED_KEYS = ["basename", "fabFloor", "projectLibraries"] as const
-const OPTIONAL_KEYS = ["intent", "rules", "policy", "model", "modelBoard", "geometry", "geometryBoard", "layoutData", "pourSubject"] as const
+const OPTIONAL_KEYS = ["intent", "rules", "policy", "customRules", "model", "modelBoard", "geometry", "geometryBoard", "layoutData", "pourSubject"] as const
 const KEYS: ReadonlySet<string> = new Set<string>([...REQUIRED_KEYS, ...OPTIONAL_KEYS])
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -154,6 +159,14 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
   const intent = resolveOptional("intent")
   const rules = resolveOptional("rules")
   const policy = resolveOptional("policy")
+  const customRulesValue = stringKey(raw, "customRules", file)
+  const customRules = customRulesValue === undefined ? undefined : path.resolve(absoluteDir, customRulesValue)
+  if (customRules !== undefined && customRules !== path.join(absoluteDir, `${basename}.kicad_dru`)) {
+    throw new Error(
+      `${file}: "customRules" is ${customRulesValue}, and KiCad loads a board's custom rules only from ${basename}.kicad_dru beside it. ` +
+        "A declared rules file KiCad never reads would be an approved criterion nothing checks.",
+    )
+  }
   const modelValue = stringKey(raw, "model", file)
   const model = modelValue === undefined ? undefined : path.resolve(absoluteDir, modelValue)
   const modelBoard = stringKey(raw, "modelBoard", file)
@@ -184,6 +197,7 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
     ...(intent !== undefined ? { intent } : {}),
     ...(rules !== undefined ? { rules } : {}),
     ...(policy !== undefined ? { policy } : {}),
+    ...(customRules !== undefined ? { customRules } : {}),
     ...(model !== undefined ? { model } : {}),
     ...(modelBoard !== undefined ? { modelBoard } : {}),
     ...(geometry !== undefined ? { geometry } : {}),
