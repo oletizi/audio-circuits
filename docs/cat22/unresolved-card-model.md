@@ -9,6 +9,13 @@ decision point for a later plan; none is decided here.
 
 ### U31. What the card model needs before a whole-card simulation
 
+**Decided 2026-12-09 by the operator: route (b), plus an SFD108 model.** `cat22Card` gains
+composition options: a block subset, ideal rails in place of the power supply, and the
+record-mode link. The line amplifier and power supply stay unmodelled, because they are
+off the noise-reduction path. The large-signal plan
+(`docs/superpowers/plans/2026-12-09-cat22-large-signal.md`) carries it out. The text below
+is kept as the record of the question.
+
 - **Question.** `cat22Card` (`circuits/cat22/index.ts`) cannot be simulated today. Every call
   includes the line amplifier (Q704 BFR40, Q703 BFR80) and the power supply (D600, D601
   IS920; ZD600 BZY88 C6V8; ZD601 BZY88 C9V1). Those types have no model (`devices.md`,
