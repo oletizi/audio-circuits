@@ -77,7 +77,8 @@ export const FETCHED_DOCUMENTS: Readonly<Record<string, FetchedDocument>> = {
   "kemet-goldmax-2003": { title: "KEMET multilayer ceramic capacitors, axial and radial leaded, Golden Max, CERN's copy (sha256 935cb3bf...2e8fb8ba)", number: "KEMET radial/axial catalogue", revision: "PDF dated 2003-03-03", url: "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/C320%20CERAMIC%20CAPACITOR%20(KEMET).pdf", copy: "fetched" },
   "tdk-fg": { title: "TDK FG series leaded MLCC (halogen free) (sha256 1263a271...6a4f676b)", number: "leadmlcc_halogenfree_fg_en", revision: "20181102", url: "https://extranet.mandieselturbo.com/electronics/datasheets/TDK/FG_Series/Old/leadmlcc_halogenfree_fg_en.pdf", copy: "fetched" },
   "yageo-zor": { title: "YAGEO ZOR series product specification, sic-components copy (sha256 1381b68b...05b29369)", number: "ZOR", revision: "V.0, August 13, 2021", url: "https://datasheet.sic-components.com/YAGEO%2520ZOR_datasheet_2021v0.pdf", copy: "fetched" },
-  "vero-bead-terminal": { title: "Vero Technologies technical data sheet, terminal assemblies product group 20-XXXX, chipdip copy (sha256 377a2fc3...3aabfd42)", number: "Technical Data Sheet", revision: "PDF modified 2008-10-06", url: "https://static.chipdip.ru/lib/769/DOC014769064.pdf", copy: "fetched" },
+  "murata-part-numbering": { title: "Murata chip multilayer ceramic capacitors, part numbering (sha256 7bb33e2c...90c74c22)", number: "SMD-EN_PDF_CERAMICCAPACITORSMD", revision: "PDF created 2026-09-24", url: "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/SMD-EN_PDF_CERAMICCAPACITORSMD", copy: "fetched" },
+  "keystone-k75-p62": { title: "Keystone Electronics catalogue p. 62, (THM) thru hole mount test points, color keyed (sha256 66b67137...4c87f44f)", number: "Catalog page 62 (K75)", revision: "as served 2026-12-09", url: "https://www.keyelco.com/userAssets/file/K75p62.pdf", copy: "fetched" },
 }
 
 const ID = /^[a-z0-9-]+$/

@@ -156,6 +156,10 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
       `${cite("yageo-zor", "p. 3, dimensions", "ZOR-25 (R1-R4): D 2.3 ± 0.3, so 2.6")}; ${cite("yageo-mfr", "p. 3", "MFR-25: Ø2.4 ±0.2, so 2.6")}; ${cite("vishay-vr25", "p. 8", "VR25: Ø2.5 max.")}. Leads 28 ± 2.0 (ZOR-25), trimmed to 1.4`,
   },
   ...SMD_PART_HEIGHTS,
+  "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm": {
+    above: 4.6, below: trimmed(7.6 - 4.6),
+    source: `Keystone 5001, the black miniature THM PC test point (CR-BENCH-GROUND-LOOP as amended by R11): ${cite("keystone-k75-p62", "p. 62, MINIATURE", ".180 [4.6] from the board's face to the loop's top, .300 [7.6] overall, so the leads reach 3.0 below the seating plane (1.4 past a 1.6 board); .100 [2.5] DIA. base, .050 [1.25] I.D. loop; terminal .010 (.25) x .020 (.51) phosphor bronze; Mtg. Hole .040 (1.0) Diameter, the footprint's 1.0 drill")}`,
+  },
   "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm": {
     above: 0, below: 0,
     source: "CR-BENCH-TEST-POINTS: a bare plated pad (TEST_PAD, circuits/h7-seed-bench/parts.ts), no part fitted on it, so no body stands above the face and no lead passes below it; a probe tip touches the copper",
@@ -163,15 +167,12 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
 }
 
 /**
- * Footprints whose height is OPEN: no fetched document gives a fitted part's height. Each says what is missing and
- * what would settle it; none is given a figure (CR-BENCH-HEIGHTS-R8 leaves exactly these two).
+ * Footprints whose height is OPEN: no fetched document gives a fitted part's height. Each would say what is missing and
+ * what would settle it, and none would be given a figure. Since controller rulings R10 and R11 (Task 7 fix round 2,
+ * CR-BENCH-HEIGHTS-R10 and CR-BENCH-GROUND-LOOP) none is open; the record stays, empty, so a footprint that loses its figure
+ * has a place to go that the height check refuses by name.
  */
-export const OPEN_HEIGHTS: Readonly<Record<string, string>> = {
-  "Capacitor_SMD:C_0603_1608Metric":
-    "not fetched: a maximum thickness for Murata GRM188R71H104KA93D (C44, C45). Murata's own data sheet URL returned not-found, the distributor copies found were other parts' sheets, and Murata's part-numbering sheet (SMD-EN_PDF_CERAMICCAPACITORSMD) gives its thickness code 8 as 0.8 mm nominal with no tolerance. The family bound is ready: Samsung's MLCC catalogue (MLCC_2512 p. 7) gives 0603/1608 at most 0.80±0.10, 0.90, and CL10B105KO8NNNC (C42, C43) is its code 8. Settled by fetching a Murata specification for GRM188R71H104KA93D that states T with its tolerance, and recording 0.90 (or the larger) as the footprint's bound",
-  "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm":
-    "part chosen, height not given: CR-BENCH-GROUND-LOOP chooses Vero 20-2137 (black bead terminal assembly for a 1.02 mm hole in a 1.6 mm board; Vero technical data sheet, terminal assemblies product group 20-XXXX), whose wire loop the KiCad footprint draws (\"wire loop as test point ... bead\"). The sheet dimensions the loop only: A 1.1-1.3, B 3.1-3.3 (the loop above the bead), C 2.3-2.5 (the legs below it); it gives no height for the sintered glass bead, so the height above the board is not on record. Settled by a Vero drawing or a measured sample that gives the bead's height",
-}
+export const OPEN_HEIGHTS: Readonly<Record<string, string>> = {}
 
 /**
  * The height data the shared checks read, in the shape tools/pcb/height-rules.ts `heightRules` checks. Under the bench

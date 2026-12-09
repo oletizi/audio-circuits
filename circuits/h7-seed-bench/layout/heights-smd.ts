@@ -13,8 +13,8 @@
  * part chosen later must not exceed it (CR-BENCH-HEIGHTS-R8). The parts that do carry an MPN on those footprints are
  * shown in the source to fall within the bound.
  *
- * The 0603 capacitor footprint is NOT here: one of its parts, Murata GRM188R71H104KA93D, has no fetched document giving
- * its maximum thickness, so the footprint stays open (`OPEN_HEIGHTS`, `./heights.ts`).
+ * The 0603 capacitors take the same family bound by controller ruling R10 (CR-BENCH-HEIGHTS-R10), although one of their
+ * named parts, Murata GRM188R71H104KA93D, has no fetched document giving its own maximum thickness; its entry says so.
  */
 import type { PartHeight } from "./heights.ts"
 import { cite } from "./sources.ts"
@@ -61,6 +61,10 @@ export const SMD_PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
   "Capacitor_SMD:CP_Elec_4x5.8": {
     above: 6.1, below: 0,
     source: `${cite("panasonic-ft", "p. 1 dimensions table and p. 2", "EEEFT1E220AR (C48, C52) is size code B: D 4.0, L 5.8±0.3, so 6.1")}; ${SMD}`,
+  },
+  "Capacitor_SMD:C_0603_1608Metric": {
+    above: 0.9, below: 0,
+    source: `UPPER BOUND, a family maximum (C36, C38, C40, C46, C47, C49, C51, C53, C55, C64, C65, C68, C69 carry no MPN; CR-BENCH-HEIGHTS-R10): ${cite("samsung-mlcc-2512", "p. 7, 7 THICKNESS CODE", "0603/1608: 5 0.50±0.05, 8 0.80±0.10, so at most 0.90")}; CL10B105KO8NNNC (C42, C43) is thickness code 8, 0.90 at most. Murata GRM188R71H104KA93D (C44, C45): ITS OWN MAXIMUM IS UNREAD (no Murata specification for it was fetched); ${cite("murata-part-numbering", "p. 2, 3 Dimension (T)", "thickness code 8 is 0.8mm, nominal, no tolerance printed")}, under the bound. If Murata's sheet, once read, gives a maximum above 0.90, this entry is raised to it. The parts chosen for the unnamed positions must not exceed 0.90; ${SMD}`,
   },
   "Capacitor_SMD:C_0805_2012Metric": {
     above: 1.45, below: 0,

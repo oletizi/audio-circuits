@@ -343,21 +343,43 @@ SG-210 0.9, CP_Elec_4x5.8 6.1, the four bounds above, each surface-mount one wit
 than a printed seating height, and are said so in the sources: the C326's lead kink and the FG16's lead forming each lie outside
 the lead pitch, so each stops on the board. Two footprints stay OPEN, named exactly by `tests/circuits/h7-seed-bench-heights.test.ts`:
 `C_0603_1608Metric` (no fetched Murata document gives GRM188R71H104KA93D's maximum thickness; the Samsung bound, 0.90, is ready
-once it does) and the ground loop (below). 21 bodies remain open: 17 0603 capacitors and 4 loops.
+once it does) and the ground loop (below). 21 bodies remain open: 17 0603 capacitors and 4 loops. Superseded by R10 and R11
+(CR-BENCH-HEIGHTS-R10, CR-BENCH-GROUND-LOOP below): none is open.
 
 Cost if wrong: a bound too low refuses a part that would have fitted, and is one line; a bound too high lets a taller part pass, so
 each is the family's largest. A geometric seating reading that is wrong would put the disc ceramic higher or lower than recorded.
 
 CR-BENCH-GROUND-LOOP
 
-Controller ruling (the owner may override), R8's ground-loop item: the four ground loops (TP10-TP13,
-`TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm`, "wire loop as test point ... bead") are Vero Technologies 20-2137, the black bead
-terminal assembly for a 1.02 mm hole in a 1.6 mm board: a formed phosphor-bronze wire loop through a sintered glass bead, the shape
-the footprint draws, black for ground (Vero technical data sheet, terminal assemblies product group 20-XXXX, fetched 2026-12-09).
-The sheet gives the loop's dimensions only (A 1.1-1.3, B 3.1-3.3 above the bead, C 2.3-2.5 legs below it) and no height for the
-bead, so the footprint's height stays OPEN with that reason. The model's `GROUND_LOOP` part is not edited by this ruling (its
-pages are approved and no sheet byte may change); the choice is recorded here and in the OPEN reason. Cost if wrong: another loop
-terminal with a published height would close the entry; the footprint does not change.
+Controller ruling (the owner may override), R11 (Task 7 fix round 2), superseding R8's choice of Vero 20-2137: the four ground
+loops (TP10-TP13, `TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm`) are Keystone 5001, the black miniature THM PC test point, black
+for ground. Its fetched data sheet, Keystone catalogue p. 62 "(THM) thru hole mount test points - color keyed"
+(https://www.keyelco.com/userAssets/file/K75p62.pdf, 2026-12-09, sha256 66b67137...4c87f44f), MINIATURE: .180 [4.6] from the board's
+face to the loop's top, .300 [7.6] overall, so the leads reach 3.0 below the seating plane, 1.4 past a 1.6 board; base .100 [2.5]
+diameter, the footprint's 2.5 loop diameter; .050 [1.25] I.D. wire-form loop; terminal .010 (.25) x .020 (.51) phosphor bronze,
+whose 0.57 diagonal passes the footprint's 1.0 drill; mounting hole .040 (1.0) diameter, the footprint's drill. Its height is
+recorded (4.6 above, 1.4 below), and the footprint is no longer open.
+
+R8's Vero 20-2137 was a wire loop through a glass bead whose sheet gives no height for the bead; it is not carried.
+
+`GROUND_LOOP` in `circuits/h7-seed-bench/parts.ts` now carries `mpn: "5001"` and its provenance in its comment. This amends
+CR-BENCH-TEST-POINTS for the loops only ("no MPN"; the bare pads still have none). No sheet byte changes: the pages carry no MPN
+field (no `MPN` property on any bench sheet), the drawn intents carry none, and the loops' Value stays GND; `repair/replay.sh`
+reaches every sha256 with the change, and the round-trip and model checks pass. Cost if wrong: if the owner prefers another loop,
+its printed height replaces this entry; the footprint does not change.
+
+CR-BENCH-HEIGHTS-R10
+
+Controller ruling (the owner may override), R10 (Task 7 fix round 2): the 0603 capacitors (`C_0603_1608Metric`, 17 parts) take the
+cited Samsung 0603 family maximum, 0.90 (MLCC_2512 p. 7: thickness code 8, 0.80±0.10), as an UPPER BOUND, the same treatment as
+the other unnamed passives under R8. The entry's source says three things: the named Murata GRM188R71H104KA93D's own maximum is
+unread (no Murata specification for it was fetched: Murata's spec URL returns not-found, and the distributor copies found were
+other parts); its 0.8 nominal (Murata's part-numbering sheet, thickness code 8, cited) is under the bound; and the entry is raised
+if Murata's sheet, once read, gives more. The parts chosen for the 13 unnamed positions must not exceed 0.90. Cost if wrong: if the
+Murata part's maximum exceeds 0.90 (a ±0.15 tolerance would give 0.95), the height check judges C44 and C45 0.05 short until the
+entry is raised.
+
+After R10 and R11 no footprint on the board is OPEN (`tests/circuits/h7-seed-bench-heights.test.ts`).
 
 CR-BENCH-PAIR-REFUSALS (R9)
 

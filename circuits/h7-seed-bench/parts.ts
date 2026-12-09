@@ -229,8 +229,14 @@ export const SHIELD_CAP_2KV: PartSpec = { mpn: "S472M47Z5UP63K7R", footprint: "C
 
 /** A rail or stage-output test pad: a bare 2.0 mm through-hole pad with a 1.0 mm drill. Footprint checked on disk. */
 export const TEST_PAD: PartSpec = { footprint: "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm", symbol: "Connector:TestPoint" }
-/** A ground loop for a scope probe's clip: a 2.5 mm wire loop, 1.0 mm drill. Footprint checked on disk. */
-export const GROUND_LOOP: PartSpec = { footprint: "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm", symbol: "Connector:TestPoint" }
+/**
+ * A ground loop for a scope probe's clip: a 2.5 mm wire loop, 1.0 mm drill. Footprint checked on disk. The part is Keystone
+ * 5001, the black miniature THM PC test point (CR-BENCH-GROUND-LOOP, docs/h7-seed-bench/decisions.md, as amended by
+ * controller ruling R11): Keystone catalogue p. 62 (keyelco.com/userAssets/file/K75p62.pdf, fetched 2026-12-09), a
+ * .100 [2.5] diameter base with a .050 [1.25] I.D. wire-form loop, .180 [4.6] above the board, .300 [7.6] overall, terminal
+ * .010 x .020 (.25 x .51) phosphor bronze, mounting hole .040 (1.0) diameter.
+ */
+export const GROUND_LOOP: PartSpec = { mpn: "5001", footprint: "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm", symbol: "Connector:TestPoint" }
 
 /** Footprints for passive families whose part number follows the value, chosen by the block that sets it. */
 export const THT_PASSIVE_FOOTPRINTS = {
