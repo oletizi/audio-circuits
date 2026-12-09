@@ -1,0 +1,190 @@
+/**
+ * THE h7 SEED BENCH BOARD'S OUTLINE, MOUNTING HOLES AND LOCKED SEED POSE (h7 Seed bench board plan, Task 8).
+ *
+ * - CR-BENCH-SEED-POSE: the socket pair's long axis perpendicular to the right edge, the Seed's USB end toward it, the
+ *   Seed's board end flush with Edge.Cuts; a function of the outline, locked as an anchor before the engine runs. The
+ *   panel faces the LEFT edge (controller ruling R2), so the USB end is at the rear.
+ * - CR-BENCH-MOUNTING: four `MountingHole_3.2mm_M3` (NPTH), centres 5.0 in from each edge.
+ * - CR-BENCH-OUTLINE-SEARCH's lower bound is the provisional size until Task 10's search sets it.
+ *
+ * The Seed's position is checked here through `benchSeedToBoard` (Task 7's placement) and the model's own figures,
+ * not through `seedPose`'s arithmetic, so a pose that put the Seed anywhere else fails.
+ */
+import { describe, expect, test } from "bun:test"
+import fs from "node:fs"
+import path from "node:path"
+import {
+  BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET,
+} from "../../circuits/h7-seed-bench/layout/board-geometry.ts"
+import { LAYOUT_DATA_SOURCE } from "../../circuits/h7-seed-bench/layout/layout-data.ts"
+import { courtyardArea, EURORACK_PANEL_SIDE_MM, OUTLINE_SIZE, outlineLowerBound } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
+import { seedPose } from "../../circuits/h7-seed-bench/layout/seed-pose.ts"
+import { benchSeedToBoard, benchSocketPoses, checkBenchSocketPair, SEED, socketPad } from "../../circuits/h7-seed-bench/layout/seed.ts"
+import { benchSeedOutline, benchSeedVolumes } from "../../circuits/h7-seed-bench/layout/volumes.ts"
+import { H7_SEED_BENCH_LIBRARY } from "../../circuits/h7-seed-bench/footprint-library.ts"
+import { boardGeometry, type AnchorPose, type BoardGeometry } from "../../tools/pcb/board-geometry.ts"
+import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
+import { boardPath, loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
+import { layoutData } from "../../tools/pcb/layout-data.ts"
+import { defaultFootprintDir } from "../../lib/kicad/install.ts"
+import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
+
+const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
+/** Three sizes: the provisional one, a deeper one, and the envelope's full depth. */
+const SIZES: readonly (readonly [number, number])[] = [[OUTLINE_SIZE.width, OUTLINE_SIZE.height], [155, 108], [406.4, 108]]
+const TOL = 1e-6
+/**
+ * KiCad's installed footprint libraries, resolved as tests/kicad/footprint-library.ts resolves them; not imported from
+ * there, because that module's registry imports the box version's library module (the isolation test refuses it).
+ */
+const FOOTPRINT_LIBRARY_ROOT = process.env["KICAD_FOOTPRINTS"] ?? defaultFootprintDir(KICAD_CLI)
+
+function anchor(g: BoardGeometry, ref: "J1" | "J2"): AnchorPose {
+  const a = g.anchors.find((x) => x.ref === ref)
+  if (a === undefined) throw new Error(`the geometry anchors no ${ref}`)
+  return a
+}
+const pose = (a: AnchorPose) => ({ x: a.x, y: a.y, rotation: a.rotation, side: a.side })
+const xs = (pts: readonly { readonly x: number }[]): readonly number[] => pts.map((p) => p.x)
+const ys = (pts: readonly { readonly y: number }[]): readonly number[] => pts.map((p) => p.y)
+
+describe("CR-BENCH-SEED-POSE", () => {
+  test("the Seed's board end is flush with the right edge and its USB end faces it, at three sizes", () => {
+    for (const [w, h] of SIZES) {
+      const g = benchGeometry(w, h)
+      const j1 = pose(anchor(g, "J1"))
+      // The USB end's edge (model y 0) lies on the right edge, x = w, across the whole Seed width.
+      for (const x of [0, SEED.board.width / 2, SEED.board.width]) {
+        expect(benchSeedToBoard(j1, { x, y: 0, z: 0 }).x).toBeCloseTo(w, 6)
+      }
+      // The far end (model y 51.15) is inboard, so the USB end, not the other, faces the right edge.
+      expect(benchSeedToBoard(j1, { x: 0, y: SEED.board.length, z: 0 }).x).toBeCloseTo(w - SEED.board.length, 6)
+      // The receptacle's mouth is 1.301 past the board end: out over the edge, toward the plug.
+      expect(benchSeedToBoard(j1, { x: 9, y: SEED.usbC.yMin, z: 0 }).x).toBeCloseTo(w - SEED.usbC.yMin, 6)
+      // The pair's long axis is perpendicular to the right edge: each row runs along x.
+      const pair = benchSocketPoses(j1)
+      expect(socketPad(pair.J1, 1).y).toBeCloseTo(socketPad(pair.J1, 20).y, 6)
+      expect(socketPad(pair.J2, 1).y).toBeCloseTo(socketPad(pair.J2, 20).y, 6)
+      // Centred on the board's height (the pose's one free coordinate, CR-BENCH-SEED-POSE as recorded).
+      const outline = benchSeedOutline(j1).polygon
+      expect((Math.min(...ys(outline)) + Math.max(...ys(outline))) / 2).toBeCloseTo(h / 2, 4)
+      expect(Math.max(...xs(outline))).toBeCloseTo(w, 4)
+      expect(j1).toEqual(seedPose(w, h))
+      expect(anchor(g, "J1").ref).toBe("J1")
+    }
+  })
+
+  test("at each size, the Seed volumes' plan is the Seed at that size's pose", () => {
+    for (const [w, h] of SIZES) {
+      const { geometry, layoutData: data } = candidateInputs(w, h)
+      const j1 = pose(anchor(geometry, "J1"))
+      expect(j1).toEqual(seedPose(w, h))
+      expect(data.volumes).toEqual(benchSeedVolumes(j1))
+      expect(data.outlines).toEqual([benchSeedOutline(j1)])
+      const body = data.volumes.find((v) => v.name === "Seed body")
+      if (body === undefined) throw new Error("no Seed body volume")
+      // The body's plan: the Seed from w - 51.15 to w, plus the receptacle's 1.301 overhang past the right edge.
+      expect(Math.min(...xs(body.polygon))).toBeCloseTo(w - SEED.board.length, 4)
+      expect(Math.max(...xs(body.polygon))).toBeCloseTo(w - SEED.usbC.yMin, 4)
+      expect(Math.min(...ys(body.polygon))).toBeCloseTo(h / 2 - SEED.board.width / 2, 4)
+      expect(Math.max(...ys(body.polygon))).toBeCloseTo(h / 2 + SEED.board.width / 2, 4)
+      // The plug's volume is out past the right edge, in front of the mouth.
+      const plug = data.volumes.find((v) => v.name === "USB-C plug (straight)")
+      if (plug === undefined) throw new Error("no USB-C plug volume")
+      expect(Math.min(...xs(plug.polygon))).toBeCloseTo(w - SEED.usbC.yMin, 4)
+      expect(() => layoutData(data, `candidateInputs(${w}, ${h}).layoutData`)).not.toThrow()
+      expect(() => boardGeometry(geometry, `candidateInputs(${w}, ${h}).geometry`)).not.toThrow()
+    }
+  })
+
+  test("the pair passes checkBenchSocketPair at every size", () => {
+    for (const [w, h] of SIZES) {
+      const g = benchGeometry(w, h)
+      const pair = { J1: pose(anchor(g, "J1")), J2: pose(anchor(g, "J2")) }
+      expect(() => checkBenchSocketPair(pair, `benchGeometry(${w}, ${h})`)).not.toThrow()
+      expect(pair.J2).toEqual(benchSocketPoses(pair.J1).J2)
+      expect(g.anchors.map((a) => a.ref)).toEqual(["J1", "J2"])
+    }
+  })
+
+  test("a size the Seed does not fit on is refused by name", () => {
+    expect(() => benchGeometry(40, 108)).toThrow(/Seed/)
+    expect(() => benchGeometry(Number.NaN, 108)).toThrow(/width/)
+    expect(() => benchGeometry(90, -1)).toThrow(/height/)
+  })
+})
+
+describe("CR-BENCH-MOUNTING", () => {
+  test("the holes sit 5.0 from each edge", () => {
+    expect(MOUNTING_HOLE_INSET).toBe(5.0)
+    for (const [w, h] of SIZES) {
+      const g = benchGeometry(w, h)
+      expect(g.boardOnlyFootprints.map((m) => [m.ref, m.footprint, m.x, m.y])).toEqual([
+        ["MH1", MOUNTING_HOLE_FOOTPRINT, 5, 5],
+        ["MH2", MOUNTING_HOLE_FOOTPRINT, w - 5, 5],
+        ["MH3", MOUNTING_HOLE_FOOTPRINT, w - 5, h - 5],
+        ["MH4", MOUNTING_HOLE_FOOTPRINT, 5, h - 5],
+      ])
+      for (const m of g.boardOnlyFootprints) expect(m.reason).toContain("CR-BENCH-MOUNTING")
+      expect(g.keepouts).toEqual([])
+      expect(g.holes).toEqual([])
+      expect(g.cutouts).toEqual([])
+    }
+  })
+
+  test("the hole footprint is KiCad's MountingHole_3.2mm_M3, byte for byte: one NPTH, 3.2 drill", () => {
+    expect(MOUNTING_HOLE_FOOTPRINT).toBe("h7_seed_bench:MountingHole_3.2mm_M3")
+    const ours = fs.readFileSync(path.join(H7_SEED_BENCH_LIBRARY, "MountingHole_3.2mm_M3.kicad_mod"), "utf8")
+    const stock = fs.readFileSync(path.join(FOOTPRINT_LIBRARY_ROOT, "MountingHole.pretty", "MountingHole_3.2mm_M3.kicad_mod"), "utf8")
+    expect(ours).toBe(stock)
+    expect(ours.match(/\(pad "" np_thru_hole circle/g)?.length).toBe(1)
+    expect(ours).toMatch(/\(drill 3\.2\)/)
+  })
+})
+
+describe("the outline and its size", () => {
+  test("the outline is a closed rectangle of OUTLINE_SIZE", () => {
+    const { width: w, height: h } = OUTLINE_SIZE
+    expect(h).toBe(EURORACK_PANEL_SIDE_MM)
+    expect(OUTLINE_SIZE.source.startsWith("provisional, for the criteria render")).toBe(true)
+    expect(BOARD_GEOMETRY_SOURCE.bench.outline).toEqual([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }, { x: 0, y: 0 }])
+    expect(BOARD_GEOMETRY_SOURCE.bench).toEqual(candidateInputs(w, h).geometry)
+    expect(LAYOUT_DATA_SOURCE.bench).toEqual(candidateInputs(w, h).layoutData)
+    expect(CANDIDATE_INPUTS_FOR_SIZE.bench).toBe(candidateInputs)
+  })
+
+  test("the provisional depth is CR-BENCH-OUTLINE-SEARCH's lower bound, from the committed board's courtyards", () => {
+    const parts = readBoardBodies(boardPath(loadPcbBoardConfig(DIR))).filter((b) => !b.boardOnly)
+    expect(parts.length).toBeGreaterThan(0)
+    for (const b of parts) {
+      expect({ ref: b.ref, side: b.side }).toEqual({ ref: b.ref, side: "top" })
+      expect({ ref: b.ref, rings: b.courtyard.length }).toEqual({ ref: b.ref, rings: 1 })
+    }
+    const area = parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0)
+    expect(OUTLINE_SIZE.width).toBe(outlineLowerBound(area))
+    expect(OUTLINE_SIZE.source).toContain(area.toFixed(1))
+  }, 60000)
+
+  test("the lower bound rounds up to the next 5 mm and refuses a depth past 406.4", () => {
+    expect(outlineLowerBound(108 * 85)).toBe(85)
+    expect(outlineLowerBound(108 * 85.01)).toBe(90)
+    expect(courtyardArea([[{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 3 }, { x: 0, y: 3 }]])).toBeCloseTo(6, 9)
+    expect(() => outlineLowerBound(108 * 410)).toThrow(/406\.4/)
+  })
+})
+
+describe("the committed board carries the geometry", () => {
+  test("J1 and J2 are locked at the provisional size's pose, and MH1-MH4 are board-only at 5.0 in", () => {
+    const bodies = readBoardBodies(boardPath(loadPcbBoardConfig(DIR)))
+    const g = BOARD_GEOMETRY_SOURCE.bench
+    for (const a of g.anchors) {
+      const b = bodies.find((x) => x.ref === a.ref)
+      if (b === undefined) throw new Error(`${a.ref} is not on the committed board`)
+      expect({ ref: b.ref, locked: b.locked, side: b.side, rotation: b.rotation }).toEqual({ ref: a.ref, locked: true, side: a.side, rotation: a.rotation })
+      expect(Math.abs(b.x - a.x)).toBeLessThan(TOL)
+      expect(Math.abs(b.y - a.y)).toBeLessThan(TOL)
+    }
+    const holes = bodies.filter((b) => b.boardOnly).map((b) => ({ ref: b.ref, x: b.x, y: b.y }))
+    expect(holes.sort((p, q) => p.ref.localeCompare(q.ref))).toEqual(g.boardOnlyFootprints.map((m) => ({ ref: m.ref, x: m.x, y: m.y })))
+  }, 60000)
+})

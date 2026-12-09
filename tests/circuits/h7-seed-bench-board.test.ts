@@ -18,6 +18,7 @@ import { BENCH_HEIGHTS } from "../../circuits/h7-seed-bench/layout/heights.ts"
 import { BOARD_PARTITION, H7_BENCH_MODEL_CONTEXT, MODEL_BOARD_SOURCE } from "../../circuits/h7-seed-bench/layout/model-boards.ts"
 import { POWER_NETS } from "../../circuits/h7-seed-bench/layout/net-classes.ts"
 import { benchSeedToBoard } from "../../circuits/h7-seed-bench/layout/seed.ts"
+import { MOUNTING_HOLE_FOOTPRINT } from "../../circuits/h7-seed-bench/layout/board-geometry.ts"
 import { boardPath, loadPcbBoardConfig, schematicPath } from "../../tools/pcb/board-config.ts"
 import { boardAgainstModel, netCorrespondence, readBoardFootprints } from "../../tools/pcb/board-model-check.ts"
 import { modelParts } from "../../tools/pcb/model-board.ts"
@@ -41,6 +42,8 @@ const BOARD = boardPath(config)
 const PROJECT = path.join(DIR, `${config.basename}.kicad_pro`)
 const network = h7SeedBench()
 const REFS = BOARD_PARTITION.bench
+/** The board-only hardware Task 8's geometry step writes (CR-BENCH-MOUNTING). */
+const BOARD_ONLY = ["MH1", "MH2", "MH3", "MH4"]
 
 let drc: DrcReport | undefined
 /** One real parity DRC run, shared: kicad-cli takes several seconds on the whole board. */
@@ -78,14 +81,19 @@ describe("the board against the model", () => {
     expect(boardAgainstModel(BOARD, network, DESIGNATORS, REFS, H7_BENCH_MODEL_CONTEXT)).toEqual({
       missingParts: [], extraParts: [], footprintMismatches: [], missingPads: [], extraPads: [], padNetMismatches: [], ncConnected: [], exemptPadsNetted: [],
     })
-    // Not vacuous: every model part is on the board and nothing else is (the holes arrive with the outline, Task 8),
-    // and every numbered pad carries a net - a pad the model leaves unconnected carries KiCad's unconnected-(...) net.
+    // Not vacuous: every model part is on the board, and the only other footprints are the four mounting holes, KiCad
+    // board-only hardware with no symbol (CR-BENCH-MOUNTING, Task 8's geometry step); every numbered pad carries a net -
+    // a pad the model leaves unconnected carries KiCad's unconnected-(...) net.
     // The only unnumbered pads are U15's two (Texas_DGN0008D_VSSOP-8-1EP's F.Paste and F.Mask apertures over its
     // exposed pad, on no copper layer in the installed footprint), which no net can be on.
     const footprints = readBoardFootprints(BOARD)
-    expect(footprints.map((f) => f.ref).sort()).toEqual([...REFS].sort())
-    expect(footprints.flatMap((f) => f.pads.filter((p) => p.number !== "" && p.net === "").map((p) => `${f.ref}.${p.number}`))).toEqual([])
-    expect(footprints.flatMap((f) => f.pads.filter((p) => p.number === "").map(() => `${f.ref} ${f.fpid}`))).toEqual([
+    expect(footprints.map((f) => f.ref).sort()).toEqual([...REFS, ...BOARD_ONLY].sort())
+    expect(footprints.filter((f) => f.boardOnly).map((f) => `${f.ref} ${f.fpid}`).sort()).toEqual(BOARD_ONLY.map((ref) => `${ref} ${MOUNTING_HOLE_FOOTPRINT}`))
+    const parts = footprints.filter((f) => !f.boardOnly)
+    expect(parts.flatMap((f) => f.pads.filter((p) => p.number !== "" && p.net === "").map((p) => `${f.ref}.${p.number}`))).toEqual([])
+    // Each hole is one unnumbered NPTH pad on no net, which is what a drilled hole is.
+    expect(footprints.filter((f) => f.boardOnly).map((f) => f.pads)).toEqual(BOARD_ONLY.map(() => [{ number: "", net: "" }]))
+    expect(parts.flatMap((f) => f.pads.filter((p) => p.number === "").map(() => `${f.ref} ${f.fpid}`))).toEqual([
       "U15 Package_SO:Texas_DGN0008D_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x2.94mm_Mask1.57x1.89mm",
       "U15 Package_SO:Texas_DGN0008D_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x2.94mm_Mask1.57x1.89mm",
     ])
@@ -125,7 +133,7 @@ describe("KiCad's DRC with schematic parity", () => {
     // LINE IS EXPECTED TO FAIL once the pinned KiCad reaches 10.0.9, where the false conflicts go: then parity should
     // report none, so replace this block with an assertion that schematicParity is empty.
     expect(r.schematicParity.length).toBe(199)
-    // Unplaced and unrouted (every part where the update put it, no outline until Task 8): the policy's verdict is
+    // Unplaced and unrouted (the outline, holes and Seed pair written by Task 8's geometry step, every other part parked off the board): the policy's verdict is
     // not a pass, and nothing here reads it as one; the parity half is what this test holds.
     expect(verdictOf(r, { routed: false }).pass).toBe(false)
   }, 180000)
@@ -171,8 +179,10 @@ describe("the layout data", () => {
     expect(data.outlines[0]?.polygon[0]?.y).toBeCloseTo(corner.y, 4)
   })
 
-  test("every footprint on the board has a height on record or an open one, and none is listed that the board lacks", () => {
-    const onBoard = [...new Set(readBoardFootprints(BOARD).map((f) => f.fpid))].sort()
+  test("every part footprint on the board has a height on record or an open one, and none is listed that the board lacks", () => {
+    // Board-only hardware (the mounting holes) is not a part with a body: the height check reports it as hardware and
+    // asks no height of it (tools/pcb/height-check.ts), so it is not listed.
+    const onBoard = [...new Set(readBoardFootprints(BOARD).filter((f) => !f.boardOnly).map((f) => f.fpid))].sort()
     const listed = [...Object.keys(BENCH_HEIGHTS.partHeights), ...Object.keys(BENCH_HEIGHTS.openHeights)].sort()
     expect(listed).toEqual(onBoard)
     const rules = heightRules(BENCH_HEIGHTS, "BENCH_HEIGHTS")

@@ -385,3 +385,30 @@ CR-BENCH-PAIR-REFUSALS (R9)
 
 Controller ruling (the owner may override), R9: every refusal of `checkBenchSocketPair` names the four pads' positions, the face
 refusal included (Task 7 review m-2); test "the face refusal names the pads' positions (R9)".
+
+CR-BENCH-SEED-POSE
+
+Controller ruling (the owner may override), the plan's ruling 12 (Task 8): the Seed socket pair's long axis is perpendicular to
+the board's RIGHT edge, the Seed's USB end toward it, and the Seed's board end (its USB-end edge) flush with Edge.Cuts. The panel
+faces the LEFT edge (controller ruling R2), so the USB end is at the rear, reachable through the owner's open-back rack (G336); the
+USB-C receptacle's 1.30 overhang (SM:66) and the straight-plug volume in front of it lie past the edge. The debug header is at the
+USB end on the chip side (SM:25, :67), reached from above. The pose is a function of the outline, `seedPose(width, height)`
+(`circuits/h7-seed-bench/layout/seed-pose.ts`): J1 at (width - 1.429, height / 2 - 7.649), rotation 270, top face; J2 follows
+from it (`benchSocketPoses`) and the pair passes `checkBenchSocketPair` before the geometry is returned. It is written to the board
+as two locked anchors by `make pcb-geometry`, before the engine runs.
+
+The plan's ruling leaves one coordinate free, the pose's position along the right edge. This ruling takes the height's centre: the
+Seed's 18.00 width centred on height / 2. Cost if wrong: if the owner wants the Seed elsewhere along the edge, or elsewhere at all,
+`seedPose` changes and the geometry and layout re-run; the tests check the pose through Task 7's placement (`benchSeedToBoard`), so
+they follow it.
+
+CR-BENCH-MOUNTING
+
+Controller ruling (the owner may override), the plan's ruling 14 (Task 8): four `MountingHole_3.2mm_M3` (NPTH, 3.2 drill, no
+annulus), centres 5.0 in from each edge at the four corners: MH1 top-left, MH2 top-right, MH3 bottom-right, MH4 bottom-left. They
+are board-only footprints (KiCad's "Not in schematic"), so parity and the model check do not count them as parts and the height
+check reports them as hardware. The footprint is KiCad's own `MountingHole:MountingHole_3.2mm_M3` copied byte for byte into the
+bench's project library as `h7_seed_bench:MountingHole_3.2mm_M3`, since the geometry writer takes a board-only footprint from a
+library the board declares; `tests/circuits/h7-seed-bench-geometry.test.ts` holds the copy equal to the installed file. No rule
+area surrounds a hole: its footprint's courtyard (3.45 radius, the M3 screw head) is its keep-out. Cost if wrong: a standoff whose
+head or washer exceeds 6.9 mm, or a copper keep-out under it, needs a different footprint or a rule area, and the layout re-runs.

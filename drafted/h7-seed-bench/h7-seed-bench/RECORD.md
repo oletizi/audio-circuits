@@ -75,12 +75,16 @@ settings, the fixture reverts with them.
 on an empty board whose bytes are `tests/fixtures/pcb/pt2399-core-empty/pt2399-core.kicad_pcb` (sha256
 `493c8ffff6512d05c3c2ea1232ed542e45b8e9886e6d4a1401962374d766365b`, KiCad 10's empty board: layers and setup, no board-specific
 content; its provenance is pinned by `tests/pcb/empty-board-fixture.test.ts`): 319 components, 821 nodes, 319 footprints, 824
-netted pads. Then `make pcb-model-partition` wrote `model-partition.json`, and `make pcb-model-check` reports no finding. Every
-part sits where the update put it; the outline, the holes and the Seed's locked pose are Task 8's. To re-populate, put the empty
-board back first (`make pcb-update` refuses a board that holds footprints):
+netted pads. Then `make pcb-model-partition` wrote `model-partition.json`, and `make pcb-model-check` reports no finding.
+Then (plan Task 8) `make pcb-geometry` wrote the fixed geometry from `circuits/h7-seed-bench/layout/board-geometry.ts`'s
+`BOARD_GEOMETRY_SOURCE.bench`: the rectangular outline at `OUTLINE_SIZE` (provisional, the size search's lower bound, until Task 10
+sets it), J1 and J2 locked at the Seed's pose (CR-BENCH-SEED-POSE), the board-only mounting holes MH1-MH4 (CR-BENCH-MOUNTING), and
+every other part parked off the board for the engine. A second run writes the same bytes. To re-populate, put the empty board back
+first (`make pcb-update` refuses a board that holds footprints):
 
     cp tests/fixtures/pcb/pt2399-core-empty/pt2399-core.kicad_pcb drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb
     make -C drafted/h7-seed-bench/h7-seed-bench pcb-update
+    make -C drafted/h7-seed-bench/h7-seed-bench pcb-geometry
 
 **The pages carry the model's footprints from the start.** Each block's last repair step writes `part.footprint` into
 the Footprint field of every placed symbol (`repair/tools/write-footprints.ts`, the box version's step 5 less its two

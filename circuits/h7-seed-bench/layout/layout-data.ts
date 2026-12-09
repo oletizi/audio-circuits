@@ -3,10 +3,11 @@
  * profile's frame, the Seed's volumes and outline, the part heights and the population manifest.
  *
  * A FUNCTION OF THE SEED'S POSE (`benchLayoutData(j1)`), so every input that depends on where the Seed sits comes from
- * one place: the layout step chooses the pose (CR-BENCH-SEED-POSE) and the outline size, and the plan's Task 8
- * assembles `LAYOUT_DATA_SOURCE` from this function at that pose. `pcb-board.json` names this module (`layoutData`)
- * now so the declaration is complete; until Task 8 adds that export, a reader of `LAYOUT_DATA_SOURCE` refuses by name
- * (tools/pcb/layout-data.ts `loadLayoutData`), which is the state the board is in.
+ * one place: the pose is a function of the outline (`seedPose`, CR-BENCH-SEED-POSE), and `LAYOUT_DATA_SOURCE` is this
+ * function at `seedPose(OUTLINE_SIZE)`. `pcb-board.json` names this module (`layoutData`). The same (width, height)
+ * gives the geometry through `candidateInputs` (`./board-geometry.ts`), which imports this module, so
+ * `LAYOUT_DATA_SOURCE` is assembled here rather than imported from there (that would be an import cycle);
+ * `tests/circuits/h7-seed-bench-geometry.test.ts` holds the two equal.
  *
  * - `bench`: CR-BENCH-FRAME (docs/h7-seed-bench/decisions.md). The board is 1.6 thick, the fab standard's; every room
  *   is judged net of a 1.0 tolerance, the box profile's R39 measurement margin carried over; every fitted part is on
@@ -20,6 +21,8 @@ import type { BenchFrame, BenchLayoutData } from "../../../tools/pcb/layout-data
 import { MANIFEST } from "../manifest.ts"
 import { BENCH_HEIGHTS } from "./heights.ts"
 import { checkBenchSocketPair, benchSocketPoses, type SocketPose } from "./seed.ts"
+import { OUTLINE_SIZE } from "./outline-size.ts"
+import { seedPose } from "./seed-pose.ts"
 import { benchSeedOutline, benchSeedVolumes } from "./volumes.ts"
 
 /** CR-BENCH-FRAME. */
@@ -43,4 +46,9 @@ export function benchLayoutData(j1: SocketPose): BenchLayoutData {
     heights: BENCH_HEIGHTS,
     population: MANIFEST,
   }
+}
+
+/** The bench board's layout data at its outline (`OUTLINE_SIZE`, `./outline-size.ts`), as `tools/pcb/layout-data.ts` loads it. */
+export const LAYOUT_DATA_SOURCE: Readonly<Record<"bench", BenchLayoutData>> = {
+  bench: benchLayoutData(seedPose(OUTLINE_SIZE.width, OUTLINE_SIZE.height)),
 }
