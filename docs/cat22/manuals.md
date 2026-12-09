@@ -27,7 +27,17 @@ identifiers are recorded with their citation; text is paraphrased, not quoted.
   marks.
 - **Evidence classes** are those of `README.md`. A value read off a drawing or a manual is
   **Documented**. A corner frequency or Q computed from drawn values is **Derived**, with
-  its assumptions stated.
+  its assumptions stated, unless a value it rests on is itself inferred (**Estimated**), in
+  which case the result is Estimated too.
+- **Revision of each value** (ids defined in `revisions.md`). A value read off the LoC
+  sheet belongs to `cat22-aoc441-3-i4`; a value read off the serial-15000 sheet on
+  `src-361-manual-jl11201` p. 75 belongs to `cat22-adc441-i11` and says so. A value or
+  statement taken from a manual's text, not from a circuit sheet, carries the manual
+  edition's label in brackets where it is cited: `[ed-360-manual]`, `[ed-361-manual]`,
+  `[ed-361-manual-jl11201]`. Those editions date from no earlier than October 1976 and their
+  Cat. 22 drawings are at `cat22-adc441-i11` / `cat22-aoc441-3-i4`, but their text is not
+  tied to an issue and may be older than the drawings bound with it. A value from a
+  magazine article on the A301 belongs to `host-a301`.
 
 ## The Cat. 22 circuit drawings found
 
@@ -124,8 +134,10 @@ Two dates coincide (Documented, both logs): AOC441/3 Issue 3 and ADC 441 Issue 9
   tolerance marks. It is not an exact copy of ADC 441 at Issue 11.
 - Spot comparison of values the two sheets share (Documented, both sheets): band filters
   R180 301K, R181 274K, C181 4700pF (2%), R380 11K, R382 5.62K, C380 and C381 6800pF, R480
-  12K, C480 and C481 2200pF, R482 4.75K (see below), R280 2.21K, R287 and R288 10K; mixing
-  resistors R109 11.0K, R209 11.3K, R309 8.87K, R409 9.53K. All agree. A full part-by-part
+  12K, C480 and C481 2200pF, R280 2.21K, R287 and R288 10K; mixing resistors R109 11.0K,
+  R209 11.3K, R309 8.87K, R409 9.53K. All agree. R482 reads "4 75K" on both sheets (a gap,
+  no visible point; see the band 4 filter below), so the two agree as read but its value is
+  not established by either. A full part-by-part
   comparison was not made; on p. 75 the compressor sections are faded and many values
   there are not legible.
 
@@ -146,7 +158,7 @@ Blocks and where they sit (Documented, block titles on the sheet):
 | --- | --- | --- | --- |
 | Input amplifier and low-pass filter | C-H, 13-17 | io-stages | yes (R502 value missing) |
 | Filter driver | I-K, 13-17 | io-stages (drives the four filters; the reference point) | yes |
-| Band 4 filter | K-M, 13-17 | band4-filter | yes (R482 label partly obscured, below) |
+| Band 4 filter | K-M, 13-17 | band4-filter | yes, except R482's value, which reads "4 75K" (below) |
 | Band 3 filter | K-M, 10-12 | band3-filter | yes |
 | Band 2 filter | K-M, 4-7 | band2-derivation | yes |
 | Band 1 filter | K-M, 1-4 | band1-filter | yes |
@@ -180,10 +192,16 @@ All Documented from `src-loc-cat22-schematic` unless marked.
   10 V rail as AC ground: corner 2.98 kHz, Q 0.70.
 - **Band 4 filter (L13-M17): a two-pole high-pass of the same form.** C480 and C481 2200pF
   (1%); R480 12K (1%) to 10 V; R481 1K; R482 in the feedback position; Q480 (BC169), Q481
-  (2N4058). R482's label on the LoC sheet reads "475K" with a fold crease running exactly
-  where a decimal point would be; the ADC 441 sheet (`src-361-manual-jl11201` p. 75) reads
-  4.75K with the point visible. Derived with 4.75K: corner 9.58 kHz, Q 0.79. (With 475K the
-  corner would be 0.96 kHz and Q 0.08, which no other source supports.)
+  (2N4058). **R482's value is not read; it is inferred.** Re-read 2026-12-09 at the scans'
+  native 300 dpi on both sheets: the LoC sheet (L14) reads "4 75K", with a fold crease
+  running through the gap between "4" and "75"; the ADC 441 sheet (`src-361-manual-jl11201`
+  p. 75, a bilevel scan that drops decimal points generally) also reads "4 75K", a gap with
+  no visible point. Both 4.75K and 475K are E96 values. 4.75K is **Estimated** (an inference,
+  not a reading), on two grounds: the gap sits where a point would be; and with 4.75K the
+  filter corner falls at the 9 kHz the manual documents for band 4 (`src-360-manual` p. 44) [ed-360-manual],
+  while 475K would put it at 0.96 kHz with Q 0.08. With 4.75K the corner computes to
+  9.58 kHz, Q 0.79; because it rests on an Estimated value, that corner is Estimated too, not
+  Derived.
 - **Band 2 filter (K4-M7): no frequency-setting capacitors.** Its only capacitors are C280
   10µF/16V (supply decoupling) and C281 10µF/25V (coupling). R280 2.21K (1%) takes the
   filter-driver signal; R288 10K (1%) takes the band 1 filter output and R287 10K (1%) the
@@ -195,7 +213,8 @@ All Documented from `src-loc-cat22-schematic` unless marked.
 - **Input low-pass (C-H, 13-17):** passive R506 1K / C503 1500pF (1%) and R507 6.65K (1%) /
   C504 220pF (1%), then a two-pole stage R510 4.75K (1%), R511 4.22K (1%), C505 2700pF (1%),
   C506 390pF (1%). Derived for the two-pole stage alone: 34.6 kHz, Q 1.31. The 360 manual
-  calls it a two-stage active 34 kHz low-pass (`src-360-manual` p. 39, printed 10.5).
+  calls it a two-stage active 34 kHz low-pass (`src-360-manual` p. 39, printed 10.5)
+  [ed-360-manual].
 
 ### Compressors: values that differ between bands
 
@@ -203,12 +222,14 @@ The four compressors are drawn with the same parts in the same places (n = band 
 The AOB 441 block diagram names their stages, in signal order: FET attenuator (Qn01, Qn02),
 amplifier (Qn03, Qn04), emitter follower (Qn05), amplifier (Qn07), phase splitter (Qn08),
 full-wave rectifier, pre-integrator, emitter follower (Qn09), non-linear integrator, with
-"FET compensation" (Qn06) (`src-361-manual-jl11201` p. 62; Documented). On the circuit
+"FET compensation" (Qn06) (`src-361-manual-jl11201` p. 62; Documented)
+[ed-361-manual-jl11201]. On the circuit
 sheet the FET attenuators are SPF321 shunt FETs behind series resistors Rn06 and Rn08; the
 rectifier diodes are Dn02, Dn03; Dn00, Dn01 (1N914), at test point 71 in band 1 and reached
 through Cn04/Cn05, are the limiting diodes the 360 manual names (`src-360-manual` p. 47,
-printed 10.13; the non-linear limiter text on p. 46 is poorly scanned). Stage-by-stage reading of the integrators and the gate network (Rn35-Rn40,
-Dn04-Dn08) was not done.
+printed 10.13; the non-linear limiter text on p. 46 is poorly scanned) [ed-360-manual].
+Stage-by-stage reading of the integrators and the gate network (Rn35-Rn40, Dn04-Dn08) was
+not done.
 
 Where the values differ between bands (Documented, `src-loc-cat22-schematic`; grid squares
 are band 1 / 2 / 3 / 4):
@@ -238,16 +259,17 @@ Documented, `src-loc-cat22-schematic` and `src-360-manual`:
   line (vertical at about column N, rows 1-16) that runs to the base of Q530 in the addition
   stage (J12), with C530 1500pF to ground there. The 360 manual describes the four
   compressor outputs as fed to the addition stage through R109, R209, R309 and R409, with
-  Q530 an emitter follower (`src-360-manual` p. 47, printed 10.13).
+  Q530 an emitter follower (`src-360-manual` p. 47, printed 10.13) [ed-360-manual].
 - D531 and D532 (1N914) in the addition stage clip the combined transient when two or more
   bands' limiting diodes conduct, with Q531 setting their threshold; D530 shorts the noise
-  reduction signal when the Dolby Tone line is earthed (`src-360-manual` p. 47). This is the
+  reduction signal when the Dolby Tone line is earthed (`src-360-manual` p. 47)
+  [ed-360-manual]. This is the
   final non-linear limiter of US 3,903,485 (limiter 111, `patents.md`) in function.
 - The noise reduction signal leaves on pin 8 and returns through an external changeover
   switch to pin 7 (record) or pin 9 (playback). In record it is added at Q540's emitter in the
   Output 2 amplifier; in playback it enters Q520 in the filter driver, which subtracts it
   across R520 (`src-360-manual` pp. 39-40, printed 10.5-10.6). Earthing pin 7 makes the
-  module a linear amplifier (p. 47).
+  module a linear amplifier (p. 47). All of this bullet: [ed-360-manual].
 
 ## Answers to the carried patent questions
 
@@ -259,15 +281,18 @@ kHz / 1.5-5 kHz / 5-20 kHz of US 3,846,719.
 
 - Documented: the 360 manual's filter description gives 9 kHz for the band 4 high-pass, 3 kHz
   for band 3, an 80 Hz low-pass for band 1, and 80 Hz to 3 kHz for band 2
-  (`src-360-manual` p. 44, section 10.9). The same text is in `src-361-manual` pp. 53-54. The
-  AOB 441 block diagram labels the filters 80Hz, 3kHz, 9kHz (`src-361-manual-jl11201` p.
-  62).
-- Derived: the drawn values give 80.8 Hz, 2.98 kHz and 9.58 kHz (above).
+  (`src-360-manual` p. 44, section 10.9) [ed-360-manual]. The same text is in
+  `src-361-manual` pp. 53-54 [ed-361-manual]. The AOB 441 block diagram labels the filters
+  80Hz, 3kHz, 9kHz (`src-361-manual-jl11201` p. 62) [ed-361-manual-jl11201].
+- Derived: the drawn values give 80.8 Hz (band 1) and 2.98 kHz (band 3). Band 4 gives
+  9.58 kHz only with R482 taken as 4.75K, an Estimated value (above), so that corner is
+  Estimated and does not independently confirm the 9 kHz edge.
 - Band 3 is a high-pass, not a 3-9 kHz band-pass: above 9 kHz bands 3 and 4 overlap. Band
-  layout as drawn: two-pole filters, Q about 0.7-0.8 (Derived). For the A301, Dolby wrote that
+  layout as drawn: two-pole filters, Q 0.73 and 0.70 for bands 1 and 3 (Derived), 0.79 for band 4
+  (Estimated, as above). For the A301, Dolby wrote that
   bands 1, 3 and 4 used 12 dB/octave filters with these same edges
-  (`src-audio-1968-dolby`, June 1968, PDF p. 22, magazine p. 20); the A301 is not the
-  Cat. 22.
+  (`src-audio-1968-dolby`, June 1968, PDF p. 22, magazine p. 20) [host-a301]; the A301 is
+  not the Cat. 22.
 
 ### Band 2: subtraction, or its own filter
 
@@ -278,7 +303,7 @@ its own as the Dolby patents draw it.
   outputs from the wideband signal, so that its amplitude and phase response complements
   bands 1 and 3; bands 1 and 3 are summed at Q282 by R287 and R288, inverted by Q281, and
   combined with the wideband signal by R280; Q280 supplies a matching DC current so that no
-  DC flows in R280 (`src-360-manual` pp. 44-45, section 10.9).
+  DC flows in R280 (`src-360-manual` pp. 44-45, section 10.9) [ed-360-manual].
 - Documented on the drawing: the band 2 block has no frequency-setting capacitor, and its
   inputs are the filter-driver line (R280), the band 1 filter output (R288) and the band 3
   filter output (R287) (above).
@@ -287,7 +312,7 @@ its own as the Dolby patents draw it.
   the input term. That is a design-intent estimate from the drawn values, not a measured
   balance.
 - The A301 used the same complementary-band-2 approach (`src-audio-1968-dolby`, June 1968,
-  PDF p. 22).
+  PDF p. 22) [host-a301].
 
 ### Does the patents' "Path n" match the Cat. 22's band n
 
@@ -296,7 +321,8 @@ its own as the Dolby patents draw it.
 - US 3,903,485 numbers Path 1 to Path 4 as 80 Hz low-pass, 80 Hz-3 kHz band-pass, 3 kHz
   high-pass, 9 kHz high-pass (`patents.md`). The Cat. 22 drawing's Band 1 to Band 4 filters
   are the same four, in the same order (Band 1 = 80 Hz low-pass, `src-loc-cat22-schematic`
-  K-M 1-4; Band 4 = 9 kHz high-pass, K-M 13-17; `src-360-manual` p. 44). Documented.
+  K-M 1-4; Band 4 = 9 kHz high-pass per `src-360-manual` p. 44 [ed-360-manual], drawn at K-M
+  13-17). Documented.
 - US 5,907,623 lists (a) below 80 Hz, (b) 80 Hz-3 kHz, (c) above 3 kHz, (d) above 9 kHz, the
   same order.
 - US 3,846,719 also numbers its paths from low to high frequency, but with other edges, so
@@ -319,10 +345,10 @@ its own as the Dolby patents draw it.
 | source | Cat. 22 schematic present (PDF page) | drawing and issue | component values | calibration procedure and reference level | test points | response curves |
 | --- | --- | --- | --- | --- | --- | --- |
 | `src-loc-cat22-schematic` | yes, p. 1 (the whole sheet) | AOC441/3, log to Issue 4 (27/10/76) | yes, all blocks (exceptions above) | none on the sheet; the meter amplifier and Dolby tone oscillator are drawn | yes: the sheet is the test-point drawing | none |
-| `src-360-manual` | yes: p. 49 (ADC/AOC 441, serial 15000 upwards, 150 dpi) and p. 64 (AOC441/3, 150 dpi, cut off at the bottom); per-block extracts with the circuit description, pp. 37-47 | p. 49: log of eleven issues, dates not legible at this resolution; p. 64: same log as the LoC sheet | yes, on both sheets (legibility limited at 150 dpi) | Dolby Level = 185 nWb/m (Ampex Operating Level), which should give 300 mV at the reference point (filter driver output, Output 1); the meter amplifier then gives 1.85 V on pin 2 (3.2 V for 320 nWb/m); its gain is set at manufacture by selecting R583 (p. 41, printed 10.7). Maximum input sensitivity 300 mV for Dolby Level (p. 39). Output 2 raises 300 mV to 500 mV (p. 40). Line amplifier 90 mV in for 600 mV out (p. 41). Unit calibration for 360 Series record and playback (p. 29); Dolby Level and Dolby Tone definitions (p. 16, section 5). AOT parts, a part in the +9 V regulator and the compressor FETs are selected at the factory and not user-repairable (p. 56). | test-point location page p. 59; voltage tables pp. 60-62 (printed 12.7-12.9) with DC values per test point and AC values with the NRM Test Set Cat. No. 35; Cat. 35 checks at each compressor output (Qn05 emitter): Gain 16-18 mV, Law 1 55-65 mV, Law 2 67-77 mV (p. 61; also p. 58) | Fig. 4.3 (a) record, (b) playback, (c) differential component transfer sketches, p. 13 (see `published-curves.md`) |
-| `src-361-manual` | yes: p. 58 (ADC/AOC 441 layout, 150 dpi, title cut off) and p. 88 (AOC441/3, 150 dpi, title cut off); circuit description with per-block extracts pp. 46-57 | as `src-360-manual` | yes, as above | Same reference point and Dolby Level as the 360 manual. Model 361 calibration in three conditions (A standard level and standard Dolby Level; B elevated recording level with standard Dolby Level; C elevated level with user-selected Dolby Level), pp. 16-25 (printed 8.5-8.15); it says the pre-1975 procedures remain usable for condition A (p. 16). Dolby Level for VU meters, peak meters and optical tracks, p. 6 (section 5.3-5.6). | test-point page p. 68; voltage tables pp. 69-70 and p. 86; Cat. 35 checks Gain / Law 1 / Law 2 as in the 360 manual (p. 67) | Fig. 4.3 as in the 360 manual, p. 82 |
+| `src-360-manual` | yes: p. 49 (ADC/AOC 441, serial 15000 upwards, 150 dpi) and p. 64 (AOC441/3, 150 dpi, cut off at the bottom); per-block extracts with the circuit description, pp. 37-47 | p. 49: log of eleven issues, dates not legible at this resolution; p. 64: same log as the LoC sheet | yes, on both sheets (legibility limited at 150 dpi) | All values in this cell: [ed-360-manual]. Dolby Level = 185 nWb/m (Ampex Operating Level), which should give 300 mV at the reference point (filter driver output, Output 1); the meter amplifier then gives 1.85 V on pin 2 (3.2 V for 320 nWb/m); its gain is set at manufacture by selecting R583 (p. 41, printed 10.7). Maximum input sensitivity 300 mV for Dolby Level (p. 39). Output 2 raises 300 mV to 500 mV (p. 40). Line amplifier 90 mV in for 600 mV out (p. 41). Unit calibration for 360 Series record and playback (p. 29); Dolby Level and Dolby Tone definitions (p. 16, section 5). AOT parts, a part in the +9 V regulator and the compressor FETs are selected at the factory and not user-repairable (p. 56). | test-point location page p. 59; voltage tables pp. 60-62 (printed 12.7-12.9) with DC values per test point and AC values with the NRM Test Set Cat. No. 35; all values in this cell [ed-360-manual]; Cat. 35 checks at each compressor output (Qn05 emitter): Gain 16-18 mV, Law 1 55-65 mV, Law 2 67-77 mV (p. 61; also p. 58) | Fig. 4.3 (a) record, (b) playback, (c) differential component transfer sketches, p. 13 (see `published-curves.md`) |
+| `src-361-manual` | yes: p. 58 (ADC/AOC 441 layout, 150 dpi, title cut off) and p. 88 (AOC441/3, 150 dpi, title cut off); circuit description with per-block extracts pp. 46-57 | as `src-360-manual` | yes, as above | All values in this cell: [ed-361-manual]. Same reference point and Dolby Level as the 360 manual. Model 361 calibration in three conditions (A standard level and standard Dolby Level; B elevated recording level with standard Dolby Level; C elevated level with user-selected Dolby Level), pp. 16-25 (printed 8.5-8.15); it says the pre-1975 procedures remain usable for condition A (p. 16). Dolby Level for VU meters, peak meters and optical tracks, p. 6 (section 5.3-5.6). | test-point page p. 68; voltage tables pp. 69-70 and p. 86; Cat. 35 checks Gain / Law 1 / Law 2 as in the 360 manual (p. 67); all values in this cell [ed-361-manual] | Fig. 4.3 as in the 360 manual, p. 82 |
 | `src-361-manual-jl11201` | yes: p. 75 (ADC 441, serial 15000 upwards, 300 dpi, title block and legible log) and p. 91 (AOC441/3, 300 dpi); block diagram AOB 441, p. 62 | p. 75: Issues 1-11 (table above); p. 91: Issues 1-4 | yes; p. 75's compressor sections are faded and partly illegible | not read (image-only scan; same manual layout as `src-361-manual` as far as the drawing pages were compared) | not read | not read |
-| `src-365-manual` | no | n/a; the frame's own drawing change note cites AOC 9105 issues 1 and 2 (recorded in `sources.md`) | no Cat. 22 values | calibration may be done with a Cat. 22 or a Cat. 280 fitted (PDF p. 26) | not read | none found |
+| `src-365-manual` | no | n/a; the frame's own drawing change note cites AOC 9105 issues 1 and 2 (recorded in `sources.md`) | no Cat. 22 values | calibration may be done with a Cat. 22 or a Cat. 280 fitted (PDF p. 26) [`host-365`] | not read | none found |
 | `src-cat280-manual` | no | n/a | no | notes on Cat. 22 alignment relative to the Cat. 280 (PDF p. 18), not read in detail | n/a | none found for the Cat. 22 |
 | `src-363-manual` | no; the 363 takes Cat. 300/350 modules and not the Cat. 22 (PDF p. 7) | n/a | no | n/a | n/a | none |
 | `src-422-manual` | no | n/a | no | n/a | n/a | the reprinted B-type and SR papers (PDF pp. 35-51) carry B-type and SR curves only; none is a Cat. 22 curve |

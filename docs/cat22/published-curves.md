@@ -17,16 +17,16 @@ curve: if one is used for fitting, the others are not independent evidence.
 
 | row id | source id | figure/page | quantity (static gain \| frequency response \| phase \| timing) | conditions | revision | digitizable (y/n) | same curve as (row ids, or n/a) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| pc-01 | src-360-manual | Fig. 4.3 (a) "Record", PDF p. 13 (printed 4.3) | static gain | encoder input/output transfer characteristic; sketch with input and output axes marked only at -40 dB; no frequency stated | not stated (section 4, general principles); manual edition no earlier than Oct 1976 (`revisions.md`) | n (one scale mark per axis) | pc-04, pc-07 |
+| pc-01 | src-360-manual | Fig. 4.3 (a) "Record", PDF p. 13 (printed 4.3) | static gain | encoder input/output transfer characteristic; sketch with input and output axes marked only at -40 dB; no frequency stated | ed-360-manual (section 4, general principles; no Cat. 22 issue stated) | n (one scale mark per axis) | pc-04, pc-07 |
 | pc-02 | src-360-manual | Fig. 4.3 (b) "Playback", PDF p. 13 | static gain | decoder transfer characteristic; same axes as pc-01 | as pc-01 | n | pc-05, pc-08 |
 | pc-03 | src-360-manual | Fig. 4.3 (c) "Differential Component", PDF p. 13 | static gain | output of the side chain against input; same axes as pc-01 | as pc-01 | n | pc-06, pc-09 |
-| pc-04 | src-361-manual | Fig. 4.3 (a), PDF p. 82 (printed 4.3) | static gain | as pc-01 | as pc-01 | n | pc-01, pc-07 |
-| pc-05 | src-361-manual | Fig. 4.3 (b), PDF p. 82 | static gain | as pc-02 | as pc-01 | n | pc-02, pc-08 |
-| pc-06 | src-361-manual | Fig. 4.3 (c), PDF p. 82 | static gain | as pc-03 | as pc-01 | n | pc-03, pc-09 |
-| pc-07 | src-audio-1968-dolby | June 1968 issue, Fig. 3 (a) "Compression", PDF p. 23 (magazine p. 21) | static gain | compressor transfer characteristic; axes marked only at -40 dB | A301 (the article describes the A301) | n | pc-01, pc-04 |
-| pc-08 | src-audio-1968-dolby | June 1968 issue, Fig. 3 (b) "Expansion", PDF p. 23 | static gain | expander transfer characteristic | A301 | n | pc-02, pc-05 |
-| pc-09 | src-audio-1968-dolby | June 1968 issue, Fig. 3 (c) "Differential Component", PDF p. 23 | static gain | side-chain output against input | A301 | n | pc-03, pc-06 |
-| pc-10 | src-ew-1969-eargle | Fig. 3 "Dolby complementary compression-expansion action", PDF p. 32 (magazine p. 34) | static gain | three curves: A compression (record), B expansion (playback), C net (unity); input axis -40 to 0 dB and output axis -10 to -40 dB, ticks every 10 dB; 10 dB offsets marked; no frequency stated | A301 (the article describes the A301) | y (scale ticks every 10 dB on both axes) | n/a |
+| pc-04 | src-361-manual | Fig. 4.3 (a), PDF p. 82 (printed 4.3) | static gain | as pc-01 | ed-361-manual (section 4; no Cat. 22 issue stated) | n | pc-01, pc-07 |
+| pc-05 | src-361-manual | Fig. 4.3 (b), PDF p. 82 | static gain | as pc-02 | ed-361-manual (section 4; no Cat. 22 issue stated) | n | pc-02, pc-08 |
+| pc-06 | src-361-manual | Fig. 4.3 (c), PDF p. 82 | static gain | as pc-03 | ed-361-manual (section 4; no Cat. 22 issue stated) | n | pc-03, pc-09 |
+| pc-07 | src-audio-1968-dolby | June 1968 issue, Fig. 3 (a) "Compression", PDF p. 23 (magazine p. 21) | static gain | compressor transfer characteristic; axes marked only at -40 dB | host-a301 (the article describes the A301) | n | pc-01, pc-04 |
+| pc-08 | src-audio-1968-dolby | June 1968 issue, Fig. 3 (b) "Expansion", PDF p. 23 | static gain | expander transfer characteristic | host-a301 | n | pc-02, pc-05 |
+| pc-09 | src-audio-1968-dolby | June 1968 issue, Fig. 3 (c) "Differential Component", PDF p. 23 | static gain | side-chain output against input | host-a301 | n | pc-03, pc-06 |
+| pc-10 | src-ew-1969-eargle | Fig. 3 "Dolby complementary compression-expansion action", PDF p. 32 (magazine p. 34) | static gain | three curves: A compression (record), B expansion (playback), C net (unity); input axis -40 to 0 dB and output axis -10 to -40 dB, ticks every 10 dB; 10 dB offsets marked; no frequency stated | host-a301 (the article describes the A301) | y (scale ticks every 10 dB on both axes) | n/a |
 
 Count on 2026-12-09, from this table: 10 rows, which are 4 distinct curves (the Fig. 4.3 /
 Fig. 3 triple, three curves reprinted three times; and the Electronics World figure). None
@@ -39,12 +39,13 @@ is a Cat. 22 measurement and none gives a frequency response, phase or timing cu
   15 kHz and then level (`src-audio-1968-dolby`, June 1968, PDF p. 22, magazine p. 20). The
   same article gives how far each band reaches when its neighbour is blocked (about 120 Hz
   for band 1, down to about 1.8 kHz for band 3, down to about 5 kHz for band 4; PDF p. 23).
-  These are statements, not curves. Documented, for the A301.
+  These are statements, not curves. Documented, for the A301 (`host-a301`).
 - **Static gain, tabulated test values, not curves.** The NRM Test Set Cat. No. 35 checks
   give AC levels at each compressor output for three conditions, Gain 16-18 mV, Law 1
   55-65 mV, Law 2 67-77 mV (`src-360-manual` p. 61; `src-361-manual` p. 67). The input
   levels behind Law 1 and Law 2 were not read (the describing page, `src-360-manual` p. 57,
-  is poorly scanned). Revision: the manuals' Cat. 22 section (`cat22-adc441-i11` era).
+  is poorly scanned). Revision: `ed-360-manual` and `ed-361-manual` (manual text, not tied to a
+  drawing issue).
 - **Generic, not A-type.** `src-ew-1969-eargle` Fig. 2 (input-output curves of a fixed-gain
   amplifier, a compressor and an expander, PDF p. 31) and `src-360-manual` Fig. 4.1
   (conventional compandor, PDF p. 12) are illustrations of compandors in general.
