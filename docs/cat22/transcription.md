@@ -100,3 +100,147 @@ differs:
   oscillator input (C2). Both are listed.
 
 Other cited squares agree: R502 D14, R482 L14, C480 K16, C180 L2, C530 J12, R608 E9.
+
+## Input stages and band filters
+
+`circuits/cat22/sheet/io-and-filters.ts` records, part by part, the regions `input_stages`,
+`filter_driver`, `band1_filter`, `band2_derivation`, `band3_filter` and `band4_filter`:
+every value, type, tolerance mark and connection, as `SheetBlock`s
+(`circuits/cat22/sheet/types.ts`). `tests/circuits/cat22-sheet.test.ts` checks them against
+the inventory and against the values already recorded in `manuals.md` and `coverage.md`.
+All 87 inventory designators of these regions are carried; none is in `NOT_CARRIED` or
+`UNREAD` (`circuits/cat22/sheet/exclusions.ts`).
+
+### Method
+
+- The scan was rendered at its native 300 dpi into a private scratch directory (no render or
+  crop is in this repository). Each block was read at 1:1, then every transistor symbol,
+  every junction that decides a connection and every doubtful print was re-read at 2x-5x.
+- Connections were traced line by line. A junction is a drawn dot; a line crossing another
+  without a dot is not a connection.
+- Emitter, collector and base come from the symbol (the arrow marks the emitter). Values
+  are recorded as printed, the sheet's raised point written as ".". Tolerances come from the
+  sheet's key (one solid diamond 1%, two 2%, open diamond 10%); a part with no mark carries
+  no tolerance in the data (the key's "all other" tolerances are a note, not a print).
+- Grid squares are those of the inventory (skew-corrected).
+
+### Conventions in the data
+
+- **Capacitor values printed without a unit** (C500 "0.047", C180 "0.01") are recorded as
+  printed. The sheet prints no unit key for them; the usual reading is microfarads. Turning
+  them into farads is for the model-building task, which must state the reading it uses.
+- **Electrolytics** are printed "<µF>/<V>" (C520 "10/16", C522 "10/25", C280 "10/16",
+  C281 "10/25"). The data carries the capacitance in `value` ("10µF"), the voltage in
+  `rating` ("16V"), the print in `note`, and the + plate (drawn) as pin `a`.
+- **Transistor `value`** repeats the printed type, which is also in `type`.
+
+### Net names
+
+`tp<n>` test points, `pin_<id>` edge pins, `rail_18v` and `rail_10v`, `gnd`, otherwise
+`<block>_<description>`. Test points read: 35 (input amplifier output), 36 (input amplifier
+emitter feedback node), 34 (input low-pass output), 33 (filter-driver output, the reference
+point), 14 (band 4 output), 32 (band 3 output), 51 (band 2 output), 52 (Q281 emitter),
+53 (Q282 emitter), 78 (band 1 output).
+
+### Per block
+
+**Input amplifier and low-pass (C-H, 13-17).** Pin 10 Input; R500 2.2M to ground; C500
+0.047 into the base network: R501 1M to the 10 V rail, R502 to Q500's base, C501 27pF base
+to ground. Q500 (BC169C) and Q501 (2N4058) are a two-transistor feedback amplifier: Q500's
+collector drives Q501's base (R503 22K to 18 V, C502 27pF 10% base to collector); Q501's
+emitter is on 18 V and its collector is the output (tp35); R504 82 feeds back to Q500's
+emitter (tp36), R505 3.3K to ground. Then R506 1K (1%) / C503 1500pF (1%), R507 6.65K (1%) /
+C504 220pF (1%), R508 100 into the emitter follower Q502 (BC214, PNP, collector to ground,
+R509 6.8K emitter load from 18 V), then the two-pole stage R510 4.75K (1%), R511 4.22K (1%),
+C506 390pF (1%) to ground, C505 2700pF (1%) from the R510/R511 junction to the output, R512
+100 into the follower Q503 (BC169C, collector on 18 V, R513 5.6K emitter load). Output tp34.
+
+**Filter driver (I-K, 13-17).** tp34 through R520 4.75K (1%) to the base of Q521 (BC169).
+Q521 and Q522 (2N4058) form a complementary feedback pair: Q521's collector drives Q522's
+base (R525 6.8K from 18 V, C521 27pF 10% base to collector); Q522's emitter is on 18 V, its
+collector and Q521's emitter join at the output tp33, R526 1K to ground. Q520 (BC169C) sinks
+current from Q521's base node: base biased by R521 68K from 10 V and R522 10K to ground, C520
+10/16 from the base, emitter R523 3.40K (1%) to ground. C522 10/25 couples tp33 to pin 6
+(O/P 1), R527 47K to ground. tp33 runs down the sheet to C480 (band 4), C380 (band 3), C580
+(meter amplifier), R280 (band 2), R180 (band 1) and left to the Output 2 amplifier; traced at
+1:1 through every turn and junction dot.
+
+**Band 4 filter (K-M, 13-17).** tp33, C480 2200pF (1%), C481 2200pF (1%) to the node fed by
+R480 12K (1%) from 10 V; R481 1K into the follower Q480 (BC169, collector on 18 V); R482 from
+the capacitor junction to Q480's emitter, R484 6.8K emitter load; R483 2.2K to the base of
+Q481 (2N4058, collector to ground), which is pin S (B4 In); Q481's emitter is the output
+tp14, R485 6.8K from 18 V.
+
+**Band 3 filter (K-M, 10-12).** The same circuit: C380, C381 6800pF (1%), R380 11K (1%) to
+10 V, R381 1K, Q380 (BC169), R382 5.62K (1%) feedback, R384 6.8K, R383 2.2K, Q381 (2N4058)
+base on pin M (B3 In), output tp32 with R385 6.8K from 18 V. tp32 also runs down the left of
+the meter amplifier to R287 in band 2 (traced at 1:1).
+
+**Band 2 (K-M, 4-7).** No frequency-setting parts: it subtracts. R280 2.21K (1%) from tp33
+to a summing node that is Q283's base and pin J (B2 In). Q281 (BC168) pulls current from
+that node through its collector, R282 1.07K (1%) emitter resistor (tp52). Q281's base gets
+the band 1 and band 3 outputs: R288 10K (1%) from tp78 and R287 10K (1%) from tp32 meet at
+the base of the follower Q282 (BC168, emitter tp53, R286 22K), whose emitter is coupled by
+C281 10/25 to Q281's base. Q281's base is biased by R284 330K from above and R285 82K to
+ground; R284's top is the base of Q280 (2N4058), a current source into the summing node (R281 1K
+emitter resistor from 18 V; base on R283 82K from 18 V, decoupled by C280 10/16 to 18 V).
+Q283 (BC168) follows the summing node to tp51, R289 6.8K emitter load.
+
+**Band 1 filter (K-M, 1-4).** tp33, R180 301K (1%), R181 274K (1%); C180 0.01 (2%) from
+their junction to the output; C181 4700pF (2%) to ground; R182 1K into the gate of Q180
+(SPF321, N-channel); Q180's drain has R183 6.8K from 18 V and drives the base of Q181
+(2N4058, emitter on 18 V), whose collector and Q180's source are the output, R184 10K to
+ground. R185 2.2K to the base of Q182 (BC168, collector on 18 V), which is pin F (B1 In);
+Q182's emitter is tp78, R186 6.8K to ground. tp78 also runs up to R288 in band 2.
+
+### Hard to read, and what was inferred
+
+| part | reading | class | why |
+| --- | --- | --- | --- |
+| R482 | 4.75K (1%) | Estimated | Printed "4 75K", a fold crease through the gap, no point visible at 5x. Unchanged from `manuals.md`, "Band filters". |
+| Q180 | drain to R183/Q181 base, source to the output | Documented (connections); the drain/source naming is inferred | The JFET symbol is drawn symmetric; the naming follows the follower's sense. |
+| C520 | - plate to pin 9 | Documented | Its lead crosses the ground line with no dot and meets R524's lower end and the line to pin 9 (Playback mode input). Traced at 1.5x. |
+| R289 | 6.8K, no tolerance | Documented | A speck beside the value at 4x is not a diamond. |
+
+Q280-Q282 types, not recorded before: Q280 2N4058, Q281 BC168, Q282 BC168. Q500 and Q503
+BC169C, Q501 2N4058, Q502 BC214, Q520 BC169C, Q521 BC169, Q522 2N4058.
+
+Every value cross-checked against `manuals.md` and `coverage.md` P1.01-P1.04 and P1.10
+agrees with this reading.
+
+### Not traced here
+
+- Where pin 9 goes beyond the block edge (the mode switches; `mode_switches` region).
+- The Output 2 amplifier and meter-amplifier ends of tp33, and the compressor ends of tp14,
+  tp32, tp51 and tp78 (later reading tasks).
+
+### Estimated
+
+- R482 4.75K (above).
+
+### R502 (U6)
+
+**Outcome (a): corroborated by a printed value on another drawing.** Read at 300 dpi:
+
+| copy | drawing | R502 |
+| --- | --- | --- |
+| `src-loc-cat22-schematic`, D14 | AOC441/3 Issue 4 | no value printed |
+| `src-361-manual-jl11201` p. 91 | AOC441/3 | no value printed |
+| `src-360-manual` p. 64 (150 dpi source) | AOC441/3 | no value printed |
+| `src-361-manual-jl11201` p. 75 | ADC 441 Issue 11 (serial 15000 upwards) | **22K** |
+| `src-360-manual` p. 49 (150 dpi source) | ADC 441 | 22K |
+
+R502 is recorded as 22K, Documented, source `src-361-manual-jl11201` p. 75
+(`cat22-adc441-i11`), as step 4 (a) of the plan directs.
+
+Differences between the two drawings in the input amplifier and low-pass block (p. 75
+against the LoC sheet): **R506 2.74K (1%) on ADC 441, 1K (1%) on AOC441/3; R507 12.1K (1%) on
+ADC 441, 6.65K (1%) on AOC441/3.** Everything else in the block agrees (R500-R505, R508-R513,
+C500-C506, Q500-Q503 types). ADC 441 prints no test-point circles. The filter driver and band
+4 filter on p. 75 agree with the LoC sheet part for part. So the drawings differ in the very
+block R502 sits in; taking ADC 441's 22K for AOC441/3 assumes R502 was not also changed.
+
+R502's role: a series resistor from the input coupling node (C500, R501) to Q500's base, with
+C501 27pF from the base to ground, i.e. a base stopper / RF low-pass with C501. The stage's
+gain is set by R504 and R505, not by R502, so no documented level could have fixed R502
+(step (b) would not have settled it).
