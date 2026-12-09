@@ -51,7 +51,9 @@ and that choice was made before any run.
 
 **Card-input-referred figures (Simulated, recorded, not asserted).** The same comparisons,
 each output taken over the card input (pin 10). This was how the plan first worded the
-checks:
+checks. They were first produced by the checks as committed in 221df2fb (the checks) and
+recorded in 0db576e8; the test "card-input-referred figures (logged, not asserted)" in
+`tests/circuits/cat22-filters.test.ts` now logs them on every run, unasserted:
 
 | Section | Transfer | Worst | At |
 |---|---|---|---|
@@ -132,11 +134,15 @@ simulated transfer over that path is:
 | Frequency | tp33 / card input |
 |---|---|
 | 10 Hz | -0.463 dB |
-| 20 Hz | -0.109 dB |
+| 20 Hz | -0.108 dB |
 | 1 kHz | +0.025 dB |
-| 10 kHz | +0.413 dB |
-| 20 kHz | +1.474 dB |
+| 10 kHz | +0.410 dB |
+| 20 kHz | +1.469 dB |
 | 40 kHz | -1.459 dB |
+
+These are the figures the same test logs, one single-frequency analysis per row. The first
+record (0db576e8) gave -0.109, +0.413 and +1.474 dB at 20 Hz, 10 kHz and 20 kHz; how those
+were computed is not in the repository, and the two differ by at most 0.005 dB.
 
 Both high-pass bands are normalised at 20 kHz, where this path stands at +1.47 dB. That
 pulls their card-input mid-band down by the same amount. Band 1 is normalised at 10 Hz,
@@ -161,3 +167,96 @@ response near 20-30 kHz. ADC 441 changes exactly R506 (to 2.74K) and R507 (to 12
 (`transcription.md`, "R502 (U6)"). On the same arithmetic, that moves the passive pair to
 about 48 kHz. Why the values differ between the drawings is not established here. The plan
 sets no tolerance for the card-input path itself, and this record does not propose one.
+
+## Card model
+
+Every figure in this section is **Simulated** unless it says otherwise.
+
+- **Network:** `cat22Card({ supplied, bandsOff })` (`circuits/cat22/index.ts`) joins every
+  carried block. It has 476 components, one per carried sheet part, each id in
+  `CAT22_DESIGNATORS` and each designator mapped to one id
+  (`tests/circuits/cat22-card.test.ts`). The structural tests build it with a test-only
+  placeholder for every supplied value; no simulation uses that placeholder.
+- **Band-off rule** (`decision.md`, "Operator decisions, as made", item 5): `bandsOff: [1, 2]`
+  removes exactly R109 and R209; `[n]` removes exactly Rn09, for each band. Nothing else
+  changes.
+- **Not simulable yet:** the parts whose printed types have no model (`devices.md`, "Types
+  with no model"): Q703, Q704, Dn07, D600, D601, ZD600, ZD601. No run in this section reaches
+  them.
+- **Test:** `tests/circuits/cat22-card.test.ts` (asserted checks) and
+  `tests/circuits/cat22-summing-node.test.ts` (the full-node figures, logged).
+
+### Lift check (asserted; 5.22 dB ± 0.05 dB, from the plan)
+
+Network: the four Rn09 taken from the sheet data into the common line, loaded by nothing else
+(1e12 ohm). One band's emitter net is driven at 1 V AC; the other three are held at 0 V by
+ideal sources, the derivation's assumption that compressor outputs are ideal voltage sources
+(`modification.md`, lift row). The modified case removes R109 and R209 and their sources.
+These are resistor-only figures, so they are exact up to the solver.
+
+| Band driven | Stock, line / drive | R109, R209 removed | Rise | Result |
+|---|---|---|---|---|
+| 3 | 0.28392 | 0.51793 | 5.221 dB | pass |
+| 4 | 0.26426 | 0.48207 | 5.221 dB | pass |
+
+### R583 check (asserted; 1.85 V ± 2%, from the plan)
+
+By the convention `R583_CHECK` records (`analysis: "ac"`): an AC analysis of the meter
+amplifier alone, 300 mV at 850 Hz on test point 33, the AC voltage read on pin 2.
+
+- R583 = 344 ohm, the Derived design-centre value (`transcription.md`, "R583 (U7)").
+- ?M9-1 supplied as 2N4058, Estimated (the sheet's BC416LC note): the BC416A parameter set,
+  BF 330. Q580 is a BC168, the BC414B set, BF 400. The derivation assumed hFE 250 and 150.
+- Rails: ideal DC sources, 18 V and 10.2 V, the dc voltages `src-360-manual` p. 60 gives for
+  the +18 V line and the +10 V line (test point 15) [ed-360-manual]. Pin 2 is read at
+  1e12 ohm; the card's own R587 (100K) is in the network. R502 is not in this network.
+
+**Result: pin 2 reads 1.859 V, +0.48% from 1.85 V. Pass.**
+
+### Lift at the full summing node (recorded, not asserted)
+
+The same excitation as the lift check, band 3 and then band 4 driven at 1 V, the other
+outputs held by ideal sources, so the inactive paths have zero output impedance, as the
+derivation assumes. The node is now the common line with the addition stage on it: Q530's
+input, C530, C532-C531 to the clipper node (test point 58), D531, D532 and R537 back to Q531's
+collector, Q531, and the output network to pin 8 (left open).
+
+**The compressors' real output impedance is not included.** The compressors are open at their
+outputs in this network; it is the summing node alone.
+
+| Band driven | Frequency | Stock | R109, R209 removed | Rise |
+|---|---|---|---|---|
+| 3 | 1 kHz | 0.25134 | 0.41877 | 4.434 dB |
+| 3 | 9 kHz | 0.24699 | 0.39954 | 4.178 dB |
+| 3 | 20 kHz | 0.23166 | 0.34288 | 3.406 dB |
+| 4 | 1 kHz | 0.23393 | 0.38977 | 4.434 dB |
+| 4 | 9 kHz | 0.22989 | 0.37187 | 4.178 dB |
+| 4 | 20 kHz | 0.21562 | 0.31914 | 3.406 dB |
+
+Assumptions, each stated in the test:
+
+- **DC.** Every compressor output is held at 6.8 V, the dc voltage `src-360-manual` p. 61
+  gives for Q105-Q405 e (pins B, H, L, R) [ed-360-manual]; without it Q530 would be cut off.
+  The driven output gets its AC through a test bias tee (1 F in series, 1e9 ohm from 6.8 V).
+- **Rail.** rail_18v at 18 V. D530 (tone switch) is left out: with the tone off it is
+  reverse-biased.
+- **A DC path the circuit lacks.** C532 and C531 are in series with nothing else on their
+  junction, which makes the operating point singular. The test puts 1e9 ohm from that
+  junction to ground, a stand-in for leakage. A whole-card operating point will meet the same
+  junction, and the compressors' Cn00-Cn01 pairs are drawn the same way.
+- **Models.** Q530, Q531 BC168 (BC414B stand-in); D531, D532 1N914.
+
+**Operating point, against the manual (not asserted).** Common line 6.793 V; tp59 (Q530 e)
+6.174 V, where p. 61 gives 6.6 V; tp60 (Q531 c) 3.806 V, where p. 61 gives 3.0 V. The
+manual's stated tolerance is ±0.5 V (p. 60, note 2), so tp60 lies outside it. Not resolved:
+Q531's bias rests on the BC414B stand-in's gain and Vbe. Recorded, not adjusted.
+
+**Why the full node rises less than 5.22 dB.** A diagnostic run (a scratch script, not in this
+repository) took parts out one at a time. Without R537 the rise is 5.201 dB at 1 kHz,
+4.788 dB at 9 kHz and 3.663 dB at 20 kHz. Without C530 it is 4.438 dB at all three
+frequencies. So R537, which returns the clipper node to Q531's inverted output, loads the
+common line and takes about 0.77 dB off the mid-band rise. C530 makes the rise fall with
+frequency. `modification.md` Derives +5.2 dB from the four Rn09 alone and +4.9 dB with
+R537's far end taken as AC ground (lift row). R537's far end is in fact Q531's collector
+(U11), which carries the inverted signal, so the load it puts on the common line is heavier
+and the simulated rise lower: 4.43 dB.

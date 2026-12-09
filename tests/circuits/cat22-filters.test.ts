@@ -141,6 +141,24 @@ describe("CAT22 filters: each section against its Derived corner (0.5 dB; R502 E
   })
 })
 
+// RECORDED, NOT ASSERTED: the card-input-referred figures of transcription-simulated.md
+// (the plan's first wording of the checks, and the path from the card input to test point
+// 33 that explains the difference). Logged so the record can be regenerated from this file.
+describe("CAT22 filters: card-input-referred figures (logged, not asserted)", () => {
+  test("each section over the card input, and tp33 over the card input", async () => {
+    for (const [check, output] of [[BAND1, N.band1], [BAND3, N.band3], [BAND4, N.band4],
+      [INPUT_TWO_POLE, N.inputOut]] as const) {
+      expect(Number.isFinite(await deviation(check, output, N.input, "the card input"))).toBe(true)
+    }
+    for (const hz of [10, 20, 1000, 10_000, 20_000, 40_000]) {
+      const s = sampleAt(await sweep(NETWORK, hz, hz), hz)
+      const db = 20 * Math.log10(abs(div(s.at(N.driver), s.at(N.input))))
+      console.log(`tp33 / card input at ${hz} Hz: ${db.toFixed(3)} dB`)
+      expect(Number.isFinite(db)).toBe(true)
+    }
+  })
+})
+
 // Band 2 is the wideband signal minus bands 1 and 3 (src-360-manual pp. 44-45), so
 // H = (band1 + band2 + band3) / filter-driver output should be flat in magnitude AND
 // phase. k = H(1 kHz); |H(f) - k| / |k| <= 0.06 from 20 Hz to 20 kHz.

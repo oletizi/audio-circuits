@@ -47,7 +47,7 @@ function summingNode(driven: BandNumber, present: readonly BandNumber[]): Networ
   b.resistor("test_bias_tee_r", "1e9", { a: "test_bias", b: OUTPUT_NET[driven] })
   // C532 and C531 are in series with nothing else on their junction, which then has no DC
   // path and makes the operating point singular. Test-only: 1e9 ohm to ground there, a
-  // stand-in for leakage, about 1e5 times the 10 uF reactance at 1 kHz.
+  // stand-in for leakage, about 6e7 times the 10 uF reactance at 1 kHz.
   b.resistor("test_coupling_mid_dc_path_r", "1e9", { a: "summation_clipper_coupling_mid", b: "gnd" })
   b.port("drive", "test_drive")
   b.port("bias", "test_bias")

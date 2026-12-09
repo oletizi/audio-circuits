@@ -255,15 +255,18 @@ R505, not by R502, so no documented level fixes R502. It does set, with C501, th
 pole, 1/(2π·R502·C501) (about 268 kHz if R502 were 22K), and it carries Q500's base bias
 current from R501.
 
-**Task 6 checks R502 affects** (each that it can change runs with a test-only value
-commented as Estimated, basis ADC 441's 22K, and its result is recorded as conditional on it):
+**Task 6 checks R502 affects**, as the checks stand after the plan's correction (each is
+referred to its section's own input; `transcription-simulated.md`). Each runs with the
+test-only R502 = 22K, Estimated (basis ADC 441's 22K), and its result is recorded as
+conditional on it:
 
-| Task 6 check | affected? | why |
+| Task 6 check | can R502 change it? | why |
 | --- | --- | --- |
-| Input two-pole stage, 34.6 kHz, Q 1.31, 1-40 kHz, driven at the card input | yes | The R502/C501 pole is in the driven path. |
-| Band 1, band 3, band 4 responses, driven at the card input and normalised at one frequency | yes | The same pole is in their path and is frequency-dependent, so normalising does not remove it (small at 20 kHz for values near 22K, but the value is unknown). |
-| Band split complex residual, H(f) relative to the filter-driver output | no | R502 is upstream of the reference, so it cancels in the ratio. The network still needs some value to be built from the card input. |
+| Band 1, band 3, band 4, each over test point 33 | through bias only | R502 is upstream of tp33, so its pole cancels in the ratio. Q500's base current through R502 still sets DC carried onward to the band filters (last row). |
+| Input two-pole stage, tp34 over its own input (Q502 emitter) | through bias only | As the bands: R502 is upstream of Q502's emitter. |
+| Band split, H(f) over test point 33 | no (measured) | Upstream of the reference; with R502 at 11K and 44K it moves by under 4e-6 of \|k\|. |
 | Operating point (all BJT/JFET bias limits) | yes | Q500's base current flows through R502, shifting the input amplifier's DC; tp35, tp34 and tp33 are DC-coupled onward to the filter driver and to bands 1 and 2. |
+| Card-input-referred figures (recorded, not asserted) | yes | The R502/C501 pole is in the path from the card input. |
 
 ### Simulated checks (Task 6)
 
@@ -469,6 +472,15 @@ same resistors (no emitter bypass), so no R583 value meets both the 6.17 AC gain
 10.5 V. Not resolved: the bias divider's supply, Q580's Vbe or the table's rounding would
 each move it. Recorded, not adjusted.
 
+## Card model and its checks (Task 7)
+
+`cat22Card({ supplied, bandsOff })` (`circuits/cat22/index.ts`) carries all 476 sheet parts;
+a band that is off loses its Rn09 and nothing else. Lift check, ideal sources: bands 3 and 4
+rise 5.221 dB (5.22 ± 0.05 dB, pass). R583 check (AC, `R583_CHECK`, R583 344 ohm Derived):
+pin 2 reads 1.859 V (1.85 V ± 2%, pass). **Lift at the full summing node (Simulated, not
+asserted):** 4.43 dB at 1 kHz, 4.18 dB at 9 kHz, 3.41 dB at 20 kHz, for band 3 and for band 4
+alike. Figures, assumptions and what is not included: `transcription-simulated.md`, "Card model".
+
 ## Estimated list
 
 Every part classed Estimated and every designator whose value must be supplied (AOT or
@@ -477,12 +489,12 @@ derives it and says so).
 
 <!-- estimated-list:start -->
 - R482: 4.75K read from "4 75K" (Estimated; "Input stages and band filters").
-- R502: unprinted; basis for a supplied value ADC 441's 22K ("R502 (U6)").
+- R502: unprinted; basis for a supplied value ADC 441's 22K ("R502 (U6)"); every simulated run that needs it takes 22K, test-only.
 - R101, R102, R111, R112, R117: AOT (band 1 compressor).
 - R201, R202, R211, R212, R217: AOT (band 2 compressor).
 - R301, R302, R311, R312, R317: AOT (band 3 compressor).
 - R401, R402, R411, R412, R417: AOT (band 4 compressor).
-- R583: AOT (meter amplifier); Derived design-centre value 344 ohm ("R583 (U7)").
-- ?M9-1: meter amplifier PNP (the manual's Q581), no designator or type printed.
+- R583: AOT (meter amplifier); Derived design-centre value 344 ohm ("R583 (U7)"), the value the R583 check runs with.
+- ?M9-1: meter amplifier PNP (the manual's Q581), no designator or type printed; supplied as 2N4058 (Estimated, basis the sheet's BC416LC note) wherever the meter amplifier is simulated.
 - R612: 15K read through a stroke (Estimated; `transcription-outputs.md`).
 <!-- estimated-list:end -->

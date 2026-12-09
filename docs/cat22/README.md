@@ -53,9 +53,10 @@ document in this directory uses these ids. The private repository files material
 | `modification.md` | 5 | The studio-trick modification |
 | `coverage.md` | 6 | Block coverage matrix |
 | `decision.md` | 7 | Decision record: outcome per candidate pairing, studio-trick definition, the operator decisions |
-| `transcription.md` | P1 plan, 2 | P1 transcription of the LoC sheet, starting with the designator inventory (method, regions, counts, unreadable designators) |
+| `transcription.md` | P1 plan, 2-7 | P1 transcription of the LoC sheet: the designator inventory (method, regions, counts, unreadable designators), the per-region readings, R502 and R583, the card model's checks, and the Estimated list |
 | `transcription-outputs.md` | P1 plan, 5 | P1 transcription, continued: addition stage and clipper, tone switch, Output 2, meter, line amplifier, power supply; what of the oscillator is not carried |
-| `transcription-simulated.md` | P1 plan, 6 | P1 transcription, simulated checks: input stages and band filters against their Derived corners, band split, operating point, and the finding on the card-input reference |
+| `transcription-simulated.md` | P1 plan, 6, 7 | P1 transcription, simulated checks: input stages and band filters against their Derived corners, band split, operating point, the finding on the card-input reference; the card model, the lift check, the R583 check and the lift at the full summing node |
+| `devices.md` | P1 plan, 1, 6, 7 | The card's semiconductor types: identity, the stand-in models and their provenance, the printed-type to model table, and the types with no model yet |
 | `unresolved.md` | 7 | Unresolved questions: one entry per open question, with what it blocks and what would close it |
 
 Index checked against the files in this directory on 2026-12-09. Start with `decision.md`.
