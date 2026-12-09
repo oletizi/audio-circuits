@@ -19,4 +19,8 @@ export const READ_REGIONS: readonly string[] = [
   "band2_derivation",
   "band3_filter",
   "band4_filter",
+  "compressor_band1",
+  "compressor_band2",
+  "compressor_band3",
+  "compressor_band4",
 ]

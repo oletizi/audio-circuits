@@ -16,50 +16,8 @@
 //
 // Net names: tp<n> test point, pin_<id> edge-connector pin, rail_<v> supply, gnd, otherwise
 // <block>_<description>. The filter-driver output, test point 33, feeds all four filters.
-import type { SheetBlock, SheetPart } from "./types.ts"
-
-const LOC = "src-loc-cat22-schematic cat22-aoc441-3-i4"
-
-type Pins = Readonly<Record<string, string>>
-
-// A part read off the LoC sheet as printed (Documented).
-function res(designator: string, role: string, value: string, grid: string, a: string, b: string,
-  tolerance?: string): SheetPart {
-  return { designator, role, kind: "resistor", value: { printed: value }, pins: { a, b }, grid,
-    evidence: "Documented", source: LOC, ...(tolerance === undefined ? {} : { tolerance }) }
-}
-
-function cap(designator: string, role: string, value: string, grid: string, a: string, b: string,
-  tolerance?: string): SheetPart {
-  return { designator, role, kind: "capacitor", value: { printed: value }, pins: { a, b }, grid,
-    evidence: "Documented", source: LOC, ...(tolerance === undefined ? {} : { tolerance }) }
-}
-
-// A capacitor printed as a bare number. On this sheet picofarad values print "pF" and
-// microfarad values print bare (e.g. C802 "0.01", C807 "0.1"), so a bare print is µF; the
-// value carries the explicit unit and the note the print.
-function capMicro(designator: string, role: string, print: string, grid: string, a: string,
-  b: string, tolerance?: string): SheetPart {
-  if (!/^\d*\.?\d+$/.test(print)) throw new Error(`bare capacitor print expected: ${designator} ${print}`)
-  return { ...cap(designator, role, `${print}µF`, grid, a, b, tolerance),
-    note: `printed "${print}" (bare print = µF on this sheet; pF values print "pF")` }
-}
-
-// Electrolytic: pin a is the + plate as drawn.
-function elec(designator: string, role: string, print: string, grid: string, plus: string,
-  minus: string): SheetPart {
-  const match = /^(?<uf>\d+)\/(?<volts>\d+)$/.exec(print)
-  if (match?.groups === undefined) throw new Error(`electrolytic print not "<µF>/<V>": ${designator} ${print}`)
-  const { uf, volts } = match.groups
-  return { designator, role, kind: "capacitor", value: { printed: `${uf}µF` }, rating: `${volts}V`,
-    pins: { a: plus, b: minus }, grid, evidence: "Documented", source: LOC,
-    note: `printed "${print}"; pin a is the + plate as drawn` }
-}
-
-function bjt(designator: string, role: string, type: string, grid: string, pins: Pins): SheetPart {
-  return { designator, role, kind: "bjt", value: { printed: type }, type, pins, grid,
-    evidence: "Documented", source: LOC }
-}
+import { bjt, cap, capMicro, elec, LOC, res } from "./parts.ts"
+import type { SheetBlock } from "./types.ts"
 
 export const INPUT_STAGES: SheetBlock = {
   block: "input_stages",
