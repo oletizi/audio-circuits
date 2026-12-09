@@ -20,27 +20,29 @@ block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-bench/h7-se
 `pwr-flag-homes.ts` (six nets flagged on the root), `cross-page-drivers.ts` (eight entries), `erc-allowances.ts`
 (none) and `title_block.py`, each copied from the box version's; the bench's pages report the same flags and drivers.
 
-**Every page here is UNREVIEWED.** A page's status changes only when the owner records a verdict on its sha256
-(`EVALUATING-DRAWINGS.md` §5); `docs/schematic/verdicts.md` is where it is recorded. No verdict is recorded yet.
+**Every page here carries the owner's verdict, 2026-12-08, verbatim: *"schematics approved"*,** read as covering all
+fourteen sheets shown, bound to the sha256s below. A page's status changes only when the owner records a verdict on its
+sha256 (`EVALUATING-DRAWINGS.md` §5); `docs/schematic/verdicts.md` (the h7-seed-bench entry) is the authority for it. A
+change to any sheet's bytes leaves that sheet without a verdict until the owner gives a new one.
 
 ## Sheets
 
 | sheet | role | sha256 | status |
 | --- | --- | --- | --- |
-| `h7-seed-bench.kicad_sch` | root | `51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36` | UNREVIEWED |
-| `power.kicad_sch` | block power | `5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3` | UNREVIEWED |
-| `seed.kicad_sch` | block seed | `95b74408f80253b3587353f22c666153b6a14ede062c5cfa8e2cbe82c8e75580` | UNREVIEWED |
-| `bypass.kicad_sch` | block bypass | `ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb` | UNREVIEWED |
-| `audio_in.kicad_sch` | block audio_in | `50bbf04eb309d4a84f3015bd2716dc8c329174e5031be6d60a6b4998d0144228` | UNREVIEWED |
-| `audio_out.kicad_sch` | block audio_out | `fd1c0753084fba2e2851907e25fe36ec917328d7a007b64aa17bf3dbc1c315a2` | UNREVIEWED |
-| `codec.kicad_sch` | block codec | `23b521877f5996ab0722037a2d1a967e6ba3d73f14bb9a8a1f0df4a0cb60b12e` | UNREVIEWED |
-| `codec_sup.kicad_sch` | block codec_sup | `c125a9faf3fd4d2c66614bfd700af027110bb2c55f24009aaec4cd48d02538e4` | UNREVIEWED |
-| `sai_iso.kicad_sch` | block sai_iso | `73b6f59f3185ef09624776f8617969fa2a7c4ab4de5f98b9aae44a1e6e4ed44f` | UNREVIEWED |
-| `adc_drv.kicad_sch` | block adc_drv | `5b17a0a4d8f749217b09a1f637cde9963f920e83bb964233d329291037fce2ec` | UNREVIEWED |
-| `supply.kicad_sch` | block supply | `941d0129bdcbd209c396ae2f9ece67a7360f4419b8ac2006a697b97ee0fe2e11` | UNREVIEWED |
-| `diff.kicad_sch` | block diff | `4c45f29586114e9d585efcb95aa07ae1b811c8aee1b313ebc6988c6a56474a76` | UNREVIEWED |
-| `panel.kicad_sch` | block panel | `f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b` | UNREVIEWED |
-| `io.kicad_sch` | block io | `fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0` | UNREVIEWED |
+| `h7-seed-bench.kicad_sch` | root | `51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36` | approved 2026-12-08 (*"schematics approved"*) |
+| `power.kicad_sch` | block power | `5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3` | approved 2026-12-08 (*"schematics approved"*) |
+| `seed.kicad_sch` | block seed | `95b74408f80253b3587353f22c666153b6a14ede062c5cfa8e2cbe82c8e75580` | approved 2026-12-08 (*"schematics approved"*) |
+| `bypass.kicad_sch` | block bypass | `ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb` | approved 2026-12-08 (*"schematics approved"*) |
+| `audio_in.kicad_sch` | block audio_in | `50bbf04eb309d4a84f3015bd2716dc8c329174e5031be6d60a6b4998d0144228` | approved 2026-12-08 (*"schematics approved"*) |
+| `audio_out.kicad_sch` | block audio_out | `fd1c0753084fba2e2851907e25fe36ec917328d7a007b64aa17bf3dbc1c315a2` | approved 2026-12-08 (*"schematics approved"*) |
+| `codec.kicad_sch` | block codec | `23b521877f5996ab0722037a2d1a967e6ba3d73f14bb9a8a1f0df4a0cb60b12e` | approved 2026-12-08 (*"schematics approved"*) |
+| `codec_sup.kicad_sch` | block codec_sup | `c125a9faf3fd4d2c66614bfd700af027110bb2c55f24009aaec4cd48d02538e4` | approved 2026-12-08 (*"schematics approved"*) |
+| `sai_iso.kicad_sch` | block sai_iso | `73b6f59f3185ef09624776f8617969fa2a7c4ab4de5f98b9aae44a1e6e4ed44f` | approved 2026-12-08 (*"schematics approved"*) |
+| `adc_drv.kicad_sch` | block adc_drv | `5b17a0a4d8f749217b09a1f637cde9963f920e83bb964233d329291037fce2ec` | approved 2026-12-08 (*"schematics approved"*) |
+| `supply.kicad_sch` | block supply | `941d0129bdcbd209c396ae2f9ece67a7360f4419b8ac2006a697b97ee0fe2e11` | approved 2026-12-08 (*"schematics approved"*) |
+| `diff.kicad_sch` | block diff | `4c45f29586114e9d585efcb95aa07ae1b811c8aee1b313ebc6988c6a56474a76` | approved 2026-12-08 (*"schematics approved"*) |
+| `panel.kicad_sch` | block panel | `f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b` | approved 2026-12-08 (*"schematics approved"*) |
+| `io.kicad_sch` | block io | `fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0` | approved 2026-12-08 (*"schematics approved"*) |
 
 The root's blank text, `assemble-root.ts blank h7-seed-bench`, is sha256
 `78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac`. The root's `.kicad_pro`, `h7-seed-bench.kicad_pro`

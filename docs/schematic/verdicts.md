@@ -1023,6 +1023,41 @@ no longer the committed bytes. This re-approval binds the bytes now committed.
 
 ---
 
+## h7-seed-bench, all thirteen block pages and the root sheet, copperhead drafts repaired with akcli
+
+- **Sheets** (all under `drafted/h7-seed-bench/h7-seed-bench/`, committed by `46e7eee3`):
+  - `h7-seed-bench.kicad_sch` (root) sha256 `51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36`, with
+    `h7-seed-bench.kicad_pro` sha256 `b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a`
+  - `power.kicad_sch` sha256 `5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3`
+  - `seed.kicad_sch` sha256 `95b74408f80253b3587353f22c666153b6a14ede062c5cfa8e2cbe82c8e75580`
+  - `bypass.kicad_sch` sha256 `ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb`
+  - `audio_in.kicad_sch` sha256 `50bbf04eb309d4a84f3015bd2716dc8c329174e5031be6d60a6b4998d0144228`
+  - `audio_out.kicad_sch` sha256 `fd1c0753084fba2e2851907e25fe36ec917328d7a007b64aa17bf3dbc1c315a2`
+  - `codec.kicad_sch` sha256 `23b521877f5996ab0722037a2d1a967e6ba3d73f14bb9a8a1f0df4a0cb60b12e`
+  - `codec_sup.kicad_sch` sha256 `c125a9faf3fd4d2c66614bfd700af027110bb2c55f24009aaec4cd48d02538e4`
+  - `sai_iso.kicad_sch` sha256 `73b6f59f3185ef09624776f8617969fa2a7c4ab4de5f98b9aae44a1e6e4ed44f`
+  - `adc_drv.kicad_sch` sha256 `5b17a0a4d8f749217b09a1f637cde9963f920e83bb964233d329291037fce2ec`
+  - `supply.kicad_sch` sha256 `941d0129bdcbd209c396ae2f9ece67a7360f4419b8ac2006a697b97ee0fe2e11`
+  - `diff.kicad_sch` sha256 `4c45f29586114e9d585efcb95aa07ae1b811c8aee1b313ebc6988c6a56474a76`
+  - `panel.kicad_sch` sha256 `f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b`
+  - `io.kicad_sch` sha256 `fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0`
+- **Produced by** the h7 Seed bench board plan's Task 5: one copperhead intent per block of
+  `circuits/h7-seed-bench/board.ts`, each draft repaired with akcli op-lists and literal text edits, Footprint fields
+  written from the model; the root by `tools/draught/assemble-root.ts`. The board's `RECORD.md` and `repair/` have the
+  detail, and `repair/replay.sh` reaches every sha256 above (re-run by the task reviewer into a fresh directory).
+- **Shown** 2026-12-07 as the 600 dpi PNG renders under `renders/`, one page per message, each carrying only the
+  question *"What is your verdict on the <page> page of the bench board?"*, in the order root, power, seed, bypass,
+  audio_in, audio_out, codec, codec_sup, sai_iso, adc_drv, supply, diff, panel, io. No sheet changed between showing
+  and verdict (checked by sha256 on 2026-12-08).
+- **Verdict, verbatim** (2026-12-08): *"schematics approved"*, read as covering all fourteen sheets shown.
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** A verdict on the drawings, not a clearance of the bench circuit. It records no owner
+decision on the controller rulings the pages rest on (the CR-BENCH-* entries in `docs/h7-seed-bench/decisions.md`,
+among them the test-pad set that leaves the expression CV without a pad); each stays the controller's, and the owner
+may override it. It closes no bring-up check.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.
