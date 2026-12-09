@@ -15,6 +15,9 @@
  *   writer.py` rewrites only `(at ...)`; `floorplan.py` reads `side` only to grade `zone_side`). So every unlocked
  *   part of a block that declares a side is put on that side BEFORE seeding, by `setSides` (KiCad's flip), from the
  *   intent's own `side` field. A locked part on the wrong side refuses: it is an anchor.
+ * - THE ROTATIONS THE APPROVED RULES REQUIRE (placement-rules.json `orientations.required`, h7 Seed bench board plan
+ *   Task 9 fix round 1): each named unlocked part turned to its rotation by `setOrientations` (`./orientation.ts`),
+ *   its silkscreen keep-upright cleared when the rule states a text angle. A board whose rules declare none is unchanged.
  * - `requireSeedLocks` then refuses the input unless every anchor and every owner-placed part is at its pose and
  *   locked: the condition a run starts from.
  *
@@ -28,6 +31,7 @@ import { fill, loadEngine, runStep, template, type StepResult } from "./engine-i
 import { loadBoardGeometry } from "./geometry-source.ts"
 import { declaredPanelBoard, panelSelection, type PanelSelection } from "./panel-intent.ts"
 import { anchorMismatches, placeAnchors, requireOwnerPlaced, setSides, writtenPoses } from "./place-anchors.ts"
+import { orientationsOf, setOrientations } from "./orientation.ts"
 import { checkArgv, literalRequired, operationPolicy } from "./policy-flags.ts"
 import { resolveToFile } from "./resolved-intent.ts"
 
@@ -107,6 +111,8 @@ export interface PreparedInput {
   readonly ownerPlaced: string[]
   /** The footprints put on their block's side before seeding (R33). */
   readonly flipped: string[]
+  /** The footprints the approved rules give a rotation, set before seeding (`./orientation.ts`); a locked one is only checked. */
+  readonly turned: string[]
 }
 
 export async function prepareSeedInput(config: PcbBoardConfig, workDir: string, repoRoot: string): Promise<PreparedInput> {
@@ -139,8 +145,12 @@ export async function prepareSeedInput(config: PcbBoardConfig, workDir: string, 
     sides.push({ ref: p.ref, side: want })
   }
   setSides(board, sides)
+  // The rotations the approved rules require (placement-rules.json orientations.required; ./orientation.ts), set
+  // before seeding because the engine has no rotation rule and its seeder keeps an input rotation that fits.
+  const orientations = config.rules === undefined ? [] : orientationsOf(config.rules)
+  setOrientations(board, orientations)
   await requireSeedLocks(config, fs.readFileSync(board, "utf8"), board)
-  return { board, ownerPlaced: owner.map((o) => o.ref), flipped: sides.map((s) => s.ref) }
+  return { board, ownerPlaced: owner.map((o) => o.ref), flipped: sides.map((s) => s.ref), turned: orientations.map((o) => o.ref) }
 }
 
 /** The panel board the intent names, selected against `board`, or `undefined` for an intent naming none. */

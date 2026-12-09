@@ -19,6 +19,8 @@
  * same checks run, and one more after the volumes:
  * - `faces`: every part fitted in any configuration on the top face, a surface-mount part fitted only outside
  *   seed-default excepted (`./face-check.ts`, spec ruling 6, controller ruling R6);
+ * - `orientations` (Task 9 fix round 1): every rotation the approved rules require, and every silkscreen text angle
+ *   they state, on the final board (`./orientation.ts`);
  * and each check whose box judgements are not made names them in its detail ("not judged: ..."), so an absent
  * judgement is never read as a pass (Review Focus 4).
  *
@@ -41,6 +43,7 @@ import { keptRefs, notFittedKept } from "./kept-parts-check.ts"
 import { layoutCheckInputs, type LayoutCheckInputs } from "./layout-check-inputs.ts"
 import { loadLayoutData } from "./layout-data.ts"
 import { loadModelBoardInputs } from "./model-source.ts"
+import { orientationFindings, orientationsOf } from "./orientation.ts"
 import { policyHolds } from "./policy-check.ts"
 import type { PcbBoardConfig } from "./board-config.ts"
 import { BENCH_LAYOUT_CHECKS, TASK_9_CHECKS, type CheckContext, type CheckResult, type CheckStatus } from "./run-checks.ts"
@@ -115,6 +118,17 @@ export function facesResult(ctx: FindingsContext, inputs: LayoutCheckInputs): Ch
     : { name: "faces", status: "fail", detail: `${findings.length} finding(s) over ${held} (faces.txt): ${first(findings)}` }
 }
 
+/** Every rotation the approved rules require (placement-rules.json orientations.required) on the final board. */
+function orientations(ctx: CheckContext): CheckResult {
+  if (ctx.config.rules === undefined) return { name: "orientations", status: "refused", detail: `${ctx.config.dir}/pcb-board.json declares no "rules", so no required rotation can be read` }
+  const required = orientationsOf(ctx.config.rules)
+  if (required.length === 0) return { name: "orientations", status: "pass", detail: `${ctx.config.rules} declares no orientations.required: no rotation is a criterion of this board` }
+  const findings = orientationFindings(ctx.final, required)
+  return findings.length === 0
+    ? { name: "orientations", status: "pass", detail: `${required.length} part(s) at their required rotation, every stated silkscreen angle drawn as required` }
+    : { name: "orientations", status: "fail", detail: `${findings.length} finding(s): ${first([...findings])}` }
+}
+
 async function policy(ctx: CheckContext): Promise<CheckResult> {
   const result = await policyHolds(ctx.final, ctx.config, ctx.repoRoot)
   return result.status === "pass"
@@ -151,6 +165,7 @@ const LAYOUT_CHECKS: Readonly<Record<string, (ctx: CheckContext, layout: () => P
   heights: async (ctx, layout) => heightsResult(ctx, await layout()),
   volumes: async (ctx, layout) => volumesResult(ctx, await layout()),
   faces: async (ctx, layout) => facesResult(ctx, await layout()),
+  orientations: (ctx) => orientations(ctx),
   policy: (ctx) => policy(ctx),
   "model-parity-drc": (ctx) => modelParityDrc(ctx),
 }

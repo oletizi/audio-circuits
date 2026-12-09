@@ -62,7 +62,7 @@ describe("the layout checks a run lists", () => {
     const bench = staged("bench", JSON.stringify(benchRaw()))
     const checks = await layoutChecks(context(bench))
     expect(names(checks)).toEqual([...BENCH_LAYOUT_CHECKS])
-    expect(BENCH_LAYOUT_CHECKS).toEqual(["anchors-unmoved", "kept-parts", "heights", "volumes", "faces", "policy", "model-parity-drc"])
+    expect(BENCH_LAYOUT_CHECKS).toEqual(["anchors-unmoved", "kept-parts", "heights", "volumes", "faces", "orientations", "policy", "model-parity-drc"])
     expect(await layoutCheckNames(bench)).toEqual([...BENCH_LAYOUT_CHECKS])
   }, 120_000)
 

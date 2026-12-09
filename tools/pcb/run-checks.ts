@@ -39,8 +39,11 @@ export type Verdict = "pass" | "fail" | "incomplete"
 /** The checks plan 2 Task 9 added (its interfaces and Review Focus 1, 4, 5, 6 and ruling 2's model-parity DRC). */
 export const TASK_9_CHECKS = ["anchors-unmoved", "kept-parts", "heights", "volumes", "policy", "model-parity-drc"] as const
 
-/** The layout checks under the bench profile (h7 Seed bench board plan, Task 6): the box's, with `faces` after `volumes`. */
-export const BENCH_LAYOUT_CHECKS = ["anchors-unmoved", "kept-parts", "heights", "volumes", "faces", "policy", "model-parity-drc"] as const
+/**
+ * The layout checks under the bench profile (h7 Seed bench board plan, Task 6): the box's, with `faces` after `volumes`,
+ * and `orientations` after `faces` (Task 9 fix round 1: the rotations the approved rules require, ./orientation.ts).
+ */
+export const BENCH_LAYOUT_CHECKS = ["anchors-unmoved", "kept-parts", "heights", "volumes", "faces", "orientations", "policy", "model-parity-drc"] as const
 
 /** The three checks one KiCad DRC report answers. */
 const DRC_CHECKS = ["drc-routed", "drc-unrouted", "schematic-parity"] as const
