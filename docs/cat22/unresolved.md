@@ -453,3 +453,9 @@ rule is classed Estimated. The entry below is kept as the record of the question
   the Presence and Air presets.
 - **Would close it.** A later research plan that defines the rule against the traced
   summing node, or an operator call at the go/no-go decision.
+
+## The card model
+
+The entries U31 onward, recorded at the final review of the P1 transcription
+(2026-12-09), are in `unresolved-card-model.md`, to keep this file within its length limit.
+They are numbered in the same series.

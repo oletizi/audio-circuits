@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-Status: draft for operator review.
+Status: approved by the operator; executed.
 
 **Goal:** Carry the CAT22 card of the selected pairing (P1: AOC441/3 Issue 4 in a Model
 360) from the private LoC scan into `circuits/cat22/` as a typed circuit model. Every part

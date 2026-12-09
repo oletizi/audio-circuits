@@ -38,7 +38,7 @@ stops here" below, which is kept as the record of the gate.
    (design record §4).
    **Branch (a) applies**: the conditions were read (850 Hz into pins F/J/M/S at 2, 10 and
    50 mV; `src-360-manual` pp. 57-58), with one open discrepancy carried into the fit: the
-   same manual's p. 68 gives Law 2 as 40 mV and Law 1 as 55-63 mV (`published-curves.md`).
+   same manual's p. 68 gives Law 2 as 40 mV and Law 1 output as 55-63 mV (`published-curves.md`).
 4. **Studio trick: modelled as the R109/R209 lift's traced circuit change**, labelled
    "Studio trick (estimated)", with the band 3/4 rise at the shared summing node kept.
 5. **The §5a "off" rule (closes U30): a band is switched off by removing its mixing
@@ -324,6 +324,10 @@ establish").
   20 kHz** (+4.8 dB at 9 kHz). The overshoot clipper D531/D532 sees the same rise. Q530's
   input and the R537 path are not included; **the exact value is left to Simulated or
   Measured** (`modification.md`, "Per physical change", lift row).
+  *Note added 2026-12-09, after the P1 transcription:* R537's far end is now traced to
+  Q531's collector (`unresolved.md`, U11). The Simulated rise at the full summing node is
+  **4.43 / 4.18 / 3.41 dB at 1 / 9 / 20 kHz** (`transcription-simulated.md`, "Lift at the
+  full summing node"). The text above is kept as written.
 - **The other variants** (`modification.md`, "Per physical change"), each Estimated:
   - lift R109 and R209 and wire them to R186 and R289 (the jumper variant; M5, M6, M8, M14,
     M34, M43). Its effect depends on which end is lifted, which no source states (U14);

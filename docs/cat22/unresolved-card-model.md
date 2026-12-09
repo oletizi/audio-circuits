@@ -1,0 +1,89 @@
+# Unresolved questions: the card model
+
+The continuation of `unresolved.md`, in the same numbered series and format. These entries
+were recorded on 2026-12-09 at the final review of the P1 transcription plan, from the
+card model (`circuits/cat22/`) and its checks (`transcription-simulated.md`). Each records a
+decision point for a later plan; none is decided here.
+
+## Simulating the whole card
+
+### U31. What the card model needs before a whole-card simulation
+
+- **Question.** `cat22Card` (`circuits/cat22/index.ts`) cannot be simulated today. Every call
+  includes the line amplifier (Q704 BFR40, Q703 BFR80) and the power supply (D600, D601
+  IS920; ZD600 BZY88 C6V8; ZD601 BZY88 C9V1). Those types have no model (`devices.md`,
+  "Types with no model"), so netlist emission throws. Every compressor also holds an
+  SFD108 (D107, D207, D307, D407), which has no model either. The function has no option
+  to leave out the blocks off the noise-reduction path, to drive the rails as ideal
+  sources, or to set the record mode: S1's link from pin 8 to pin 7, with the encoder
+  output on pin 4 (`sheet/exclusions.ts`, the mode switches). Which route a large-signal
+  plan takes is open:
+  - (a) model all six unmodelled types, each with its provenance, so the stock card
+    simulates whole, power supply included;
+  - (b) add composition options to `cat22Card`: a block subset, ideal rails in place of the
+    power supply, and the mode link.
+  Under either route SFD108 needs a model, because it sits inside every compressor's
+  rectifier and integrator.
+- **Blocks.** Any simulation of the full card: the encoder response from pin 10 to pin 4,
+  the band 3/4 rise through the compressors, and every large-signal check.
+- **Would close it.** An operator decision between (a) and (b) at the start of the
+  large-signal plan. Then, for SFD108 under either route and for the five other types
+  under (a): a datasheet or measured parameters, each classed and with its basis.
+
+### U32. A per-designator model override
+
+- **Question.** `buildBlock` chooses a part's model by its printed type alone
+  (`circuits/cat22/build.ts`, `TYPE_MODELS` in `type-models.ts`). The compressor FETs
+  Qn01-Qn03 therefore take the same SPF321 mapping as Q180, the band 1 follower biased near
+  pinch-off, and Q708 in the line amplifier (`devices.md`, "Type mapping"). The compressor
+  FET needs its own variable-resistor model, or per-band selected parameters (U5): the
+  card's compressor FETs are factory-selected. That needs a per-designator override: a map
+  from role or designator to model, each entry with its basis, applied before the type
+  table. How to key it (role or designator) and how it records its basis are open.
+- **Blocks.** A compressor gain-law model distinct from the follower's (U5); any
+  compression-behaviour claim, which the SPF321 stand-in's provenance forbids.
+- **Would close it.** A design decision in the plan that brings the compressor FET model,
+  made before that model is registered.
+
+### U33. Nodes with no DC path
+
+- **Question.** Five nodes of the card have no DC path: the junction of C532 and C531 (the
+  addition stage, `summation_clipper_coupling_mid`) and the four junctions of each
+  compressor's series input pair Cn00-Cn01. A whole-card operating point or transient run
+  is singular there. The summing-node test puts 1e9 ohm from the C531/C532 junction to
+  ground (`tests/circuits/cat22-summing-node.test.ts`); that stand-in is test-only and is
+  not part of the card model.
+- **Blocks.** A whole-card `.op` or `.tran` (U31).
+- **Would close it.** A modelling choice with its provenance: for example a leakage
+  resistance from the electrolytics' datasheet class, or an initial condition stated per
+  node. Recorded in the card model, not in a test.
+
+## Discrepancies found by simulation
+
+### U34. Test point 60 (Q531's collector) reads high
+
+- **Question.** In the full-summing-node simulation, test point 60 sits at 3.81 V
+  (Simulated), against 3.0 V ± 0.5 V in the 360 manual (p. 60, note 2, and p. 61)
+  [ed-360-manual]: outside the manual's tolerance (`transcription-simulated.md`, "Lift at
+  the full summing node", the operating-point paragraph). Q531's bias rests on the BC414B
+  stand-in's gain and Vbe. Whether the gap comes from the stand-in, the reading, or the
+  test's DC assumptions (every compressor output held at 6.8 V) is not established.
+- **Blocks.** Confidence in the clipper threshold Q531 sets (D531/D532), and so in any
+  large-signal claim about the summed clipper.
+- **Would close it.** Re-reading the addition stage's bias parts at 300 dpi; a
+  simulation with the compressors in place of the held outputs (U31); or a measured BC168
+  hFE and Vbe.
+
+## Tools
+
+### U35. The drawing and parts tools do not know the jfet kind
+
+- **Question.** The card model uses the component kind `jfet` (SPF321), which the
+  repository's drawing and parts tools do not handle yet. `tools/bom/fit.ts`
+  `TYPE_BINDING_KINDS` lacks it, so a JFET's printed type would not be checked against a
+  catalogue entry. The comment at `tools/bom/needs.ts` above its final throw calls that
+  throw unreachable, which a jfet now reaches. The guide checklist and `SYMBOL_BY_KIND`
+  (`lib/kicad/sheet-agreement.ts`) throw for jfet. Recorded only; no tools code was changed.
+- **Blocks.** A drawn schematic, guide or parts list of the CAT22 card, the drawing plan.
+- **Would close it.** The drawing plan adding jfet to each tool, with a test, and
+  correcting the stale comment.

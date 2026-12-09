@@ -10,7 +10,9 @@
 //   TYPE_MODELS, an explicit table whose every entry states its basis (listed again in
 //   docs/cat22/devices.md, "Type mapping"; the table is type-models.ts). A printed type with
 //   no entry throws. An entry may record that a type has no model yet: the part is built,
-//   and any simulation that reaches it throws.
+//   and any simulation that reaches it throws. The model follows the printed type alone, so
+//   every position of a type takes the same model; a per-designator override is an open
+//   decision (docs/cat22/unresolved-card-model.md, U32).
 import { circuit } from "../../lib/model/builder.ts"
 import { net } from "../../lib/model/types.ts"
 import type { Component, ComponentKind, Network } from "../../lib/model/types.ts"

@@ -181,7 +181,8 @@ Every figure in this section is **Simulated** unless it says otherwise.
   removes exactly R109 and R209; `[n]` removes exactly Rn09, for each band. Nothing else
   changes.
 - **Not simulable yet:** the parts whose printed types have no model (`devices.md`, "Types
-  with no model"): Q703, Q704, Dn07, D600, D601, ZD600, ZD601. No run in this section reaches
+  with no model"): Q703, Q704, Dn07, D600, D601, ZD600, ZD601. The routes to a whole-card
+  simulation are U31 (`unresolved-card-model.md`). No run in this section reaches
   them.
 - **Test:** `tests/circuits/cat22-card.test.ts` (asserted checks) and
   `tests/circuits/cat22-summing-node.test.ts` (the full-node figures, logged).
@@ -243,13 +244,15 @@ Assumptions, each stated in the test:
 - **A DC path the circuit lacks.** C532 and C531 are in series with nothing else on their
   junction, which makes the operating point singular. The test puts 1e9 ohm from that
   junction to ground, a stand-in for leakage. A whole-card operating point will meet the same
-  junction, and the compressors' Cn00-Cn01 pairs are drawn the same way.
+  junction, and the compressors' Cn00-Cn01 pairs are drawn the same way (U33,
+  `unresolved-card-model.md`).
 - **Models.** Q530, Q531 BC168 (BC414B stand-in); D531, D532 1N914.
 
 **Operating point, against the manual (not asserted).** Common line 6.793 V; tp59 (Q530 e)
 6.174 V, where p. 61 gives 6.6 V; tp60 (Q531 c) 3.806 V, where p. 61 gives 3.0 V. The
 manual's stated tolerance is ±0.5 V (p. 60, note 2), so tp60 lies outside it. Not resolved:
-Q531's bias rests on the BC414B stand-in's gain and Vbe. Recorded, not adjusted.
+Q531's bias rests on the BC414B stand-in's gain and Vbe. Recorded, not adjusted (U34,
+`unresolved-card-model.md`).
 
 **Why the full node rises less than 5.22 dB.** A diagnostic run (a scratch script, not in this
 repository) took parts out one at a time. Without R537 the rise is 5.201 dB at 1 kHz,

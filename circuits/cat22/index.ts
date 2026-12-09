@@ -24,6 +24,12 @@
 // build throws for a missing one. Printed semiconductor types map to registered models through
 // circuits/cat22/type-models.ts; types with no model yet (BFR40, BFR80, SFD108, IS920 and the
 // BZY88 zeners) are built but throw if a simulation reaches them (docs/cat22/devices.md).
+//
+// So cat22Card cannot be simulated today: every call carries the line amplifier and the
+// power supply, and every compressor carries an SFD108. There is no option for a block
+// subset, ideal rails or the record-mode link (pin 8 to pin 7). The two routes, and the
+// SFD108 model either needs, are recorded as a decision point, not chosen here:
+// docs/cat22/unresolved-card-model.md, U31.
 import type { Network } from "../../lib/model/types.ts"
 import { compressorBlocks } from "./blocks/compressors.ts"
 import type { BandNumber } from "./blocks/compressors.ts"

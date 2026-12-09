@@ -145,6 +145,10 @@ from `src-loc-cat22-schematic` (`cat22-aoc441-3-i4`) unless marked; it is not a 
   Q530's base it also has C530 1500pF to ground and, through C532 and C531 in series, the
   node of the overshoot clipper D531/D532 (test point 58) with R537 47K (addition stage,
   about I-J 11-12). Where R537's other end goes was not traced.
+  *Note added 2026-12-09, after the P1 transcription:* it is now traced to Q531's collector,
+  test point 60 (`unresolved.md`, U11). The Simulated lift at the full summing node is
+  4.43 / 4.18 / 3.41 dB at 1 / 9 / 20 kHz (`transcription-simulated.md`, "Lift at the full
+  summing node").
 - **R186 6.8K, about M1-M2.** Emitter load of Q182 (BC168), the band 1 filter's output
   buffer; its upper end is Q182's emitter: the band 1 filter output, test point 78, which
   feeds the band 1 compressor (C100) and also, by the vertical line to the band 2 filter,

@@ -58,5 +58,6 @@ document in this directory uses these ids. The private repository files material
 | `transcription-simulated.md` | P1 plan, 6, 7 | P1 transcription, simulated checks: input stages and band filters against their Derived corners, band split, operating point, the finding on the card-input reference; the card model, the lift check, the R583 check and the lift at the full summing node |
 | `devices.md` | P1 plan, 1, 6, 7 | The card's semiconductor types: identity, the stand-in models and their provenance, the printed-type to model table, and the types with no model yet |
 | `unresolved.md` | 7 | Unresolved questions: one entry per open question, with what it blocks and what would close it |
+| `unresolved-card-model.md` | P1 plan, final review | Unresolved questions, continued (U31-U35): what the card model needs before a whole-card simulation, per-designator models, the nodes with no DC path, the tp60 discrepancy, the drawing tools and the jfet kind |
 
 Index checked against the files in this directory on 2026-12-09. Start with `decision.md`.
