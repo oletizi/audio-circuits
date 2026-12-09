@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "placement-policy",
   "board": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb",
-  "status": "DRAFT, not approved. Drafted by the h7 Seed bench board plan, Task 9 step 1, revised in fix round 1 (review C-1, I-1, I-2, I-6; ruling R17 keeps the proposals below as proposals), on the box version's approved placement policy as the format, read and not referenced (the bench names no box-version path, CR-BENCH-FORK). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256. The predicate is applied by tools/pcb/policy-check.ts and the flag lists by tools/pcb/policy-flags.ts, both reading this file.",
+  "status": "DRAFT, not approved. Drafted by the h7 Seed bench board plan, Task 9 step 1, revised in fix rounds 1 and 2 (review C-1, I-1, I-2, I-6; ruling R17 keeps the proposals below as proposals), on the box version's approved placement policy as the format, read and not referenced (the bench names no box-version path, CR-BENCH-FORK). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256. The predicate is applied by tools/pcb/policy-check.ts and the flag lists by tools/pcb/policy-flags.ts, both reading this file.",
 
   "principle": "An override is allowed only where this file lists it for that operation. Anything not listed is REFUSED, not defaulted and not passed through: every flag below changes what a run is graded against or what fabrication floor it is built to, so a flag nobody approved is a criterion nobody approved.",
 

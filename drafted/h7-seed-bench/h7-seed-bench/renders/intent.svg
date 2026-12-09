@@ -1,137 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="4168" height="2658" viewBox="0 0 4168 2658" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="4168" height="3414" viewBox="0 0 4168 3414" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="70" y="68" font-size="30" fill="#1b1b1b" font-weight="700" text-anchor="start">The bench board at its provisional size, 240 x 108 mm, seen from above</text>
-<text x="70" y="100" font-size="20" fill="#444444" font-weight="400" text-anchor="start">The size search sets the depth later, from 240 mm (the first depth these zones fit) up to 406.4 mm.</text>
-<rect x="70" y="120" width="2160" height="972" fill="#f6f1e1" stroke="#6b5b2e" stroke-width="4"/>
-<rect x="1766.5" y="520.5" width="463.5" height="171" fill="#0b6e75" fill-opacity="0.22" stroke="#0b6e75" stroke-width="3"/>
-<rect x="70" y="120" width="1008" height="400.5" fill="#2a6fdb" fill-opacity="0.13" stroke="#2a6fdb" stroke-width="3"/>
-<rect x="70" y="691.5" width="1008" height="400.5" fill="#2c9a4b" fill-opacity="0.13" stroke="#2c9a4b" stroke-width="3"/>
-<rect x="1078" y="120" width="558" height="400.5" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
-<rect x="1078" y="691.5" width="486" height="400.5" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
-<rect x="1636" y="120" width="594" height="400.5" fill="#d35400" fill-opacity="0.13" stroke="#d35400" stroke-width="3"/>
-<rect x="1564" y="691.5" width="666" height="400.5" fill="#8e44ad" fill-opacity="0.13" stroke="#8e44ad" stroke-width="3"/>
-<rect x="70" y="520.5" width="1008" height="171" fill="#16a085" fill-opacity="0.13" stroke="#16a085" stroke-width="3"/>
-<rect x="1078" y="520.5" width="418.5" height="171" fill="#6d4c9f" fill-opacity="0.13" stroke="#6d4c9f" stroke-width="3"/>
-<rect x="1496.5" y="520.5" width="270" height="171" fill="#0b6e75" fill-opacity="0.13" stroke="#0b6e75" stroke-width="3"/>
-<rect x="1078" y="354" width="1152" height="504" fill="none" stroke="#6d4c9f" stroke-width="4" stroke-dasharray="18 10"/>
-<text x="1088" y="846" font-size="17" fill="#6d4c9f" font-weight="700" text-anchor="start">UNDERSIDE: board codec parts (surface-mount, not fitted by default)</text>
-<rect x="1766.87" y="521.23" width="466.2" height="31.86" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
-<rect x="1766.87" y="658.39" width="466.2" height="31.86" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
-<polygon points="2230,687 2230,525 1769.65,525 1769.65,687 2230,687" fill="none" stroke="#1565c0" stroke-width="4"/>
-<polygon points="2230,687 2230,644.93 2241.71,644.93 2241.71,567.08 2230,567.08 2230,525 1769.65,525 1769.65,687 2230,687" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
-<polygon points="2241.71,548.17 2556.71,548.17 2556.71,663.83 2241.71,663.83 2241.71,548.17" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
-<polygon points="2077.49,582.78 2172.35,582.78 2172.35,628.59 2077.49,628.59 2077.49,582.78" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
-<polygon points="2230,701.18 2545,701.18 2545,816.83 2230,816.83 2230,701.18" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
-<rect x="2165.56" y="711.53" width="91.53" height="94.95" fill="#8e44ad" fill-opacity="0.35" stroke="#8e44ad" stroke-width="2"/>
-<text x="2159.56" y="727.53" font-size="15" fill="#8e44ad" font-weight="700" text-anchor="end">USB-C socket J19</text>
-<text x="2238" y="836.83" font-size="16" fill="#ef6c00" font-weight="700" text-anchor="start">J19's USB plug (past the edge)</text>
-<text x="2238" y="538.17" font-size="16" fill="#ef6c00" font-weight="700" text-anchor="start">Seed's USB plug (past the edge)</text>
-<text x="2077.49" y="648.59" font-size="15" fill="#ef6c00" font-weight="700" text-anchor="start">debug cable</text>
-<circle cx="115" cy="165" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
-<circle cx="115" cy="165" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
-<circle cx="2185" cy="165" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
-<circle cx="2185" cy="165" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
-<circle cx="2185" cy="1047" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
-<circle cx="2185" cy="1047" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
-<circle cx="115" cy="1047" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
-<circle cx="115" cy="1047" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
-<text x="1774.5" y="681.5" font-size="23.503151260504197" fill="#08454a" font-weight="700" text-anchor="start">DAISY SEED - nothing else under it</text>
-<text x="78" y="219" font-size="24" fill="#2a6fdb" font-weight="700" text-anchor="start">INPUT STAGES</text>
-<text x="78" y="248" font-size="24" fill="#2a6fdb" font-weight="400" text-anchor="start">and input bypass relay</text>
-<text x="78" y="277" font-size="24" fill="#2a6fdb" font-weight="400" text-anchor="start">wire pads IN L, IN R on the panel edge</text>
-<text x="78" y="721.5" font-size="24" fill="#2c9a4b" font-weight="700" text-anchor="start">OUTPUT STAGES</text>
-<text x="78" y="750.5" font-size="24" fill="#2c9a4b" font-weight="400" text-anchor="start">and output bypass relay</text>
-<text x="78" y="779.5" font-size="24" fill="#2c9a4b" font-weight="400" text-anchor="start">wire pads OUT L, OUT R on the panel edge</text>
-<text x="1086" y="219" font-size="24" fill="#b8860b" font-weight="700" text-anchor="start">CONTROLS 1-3, FOOTSWITCH 1, LED 1</text>
-<text x="1086" y="248" font-size="24" fill="#b8860b" font-weight="400" text-anchor="start">wire pads on the top edge</text>
-<text x="1086" y="721.5" font-size="24" fill="#b8860b" font-weight="700" text-anchor="start">CONTROLS 4-6, FOOTSWITCH 2, LED 2</text>
-<text x="1086" y="750.5" font-size="24" fill="#b8860b" font-weight="400" text-anchor="start">wire pads on the bottom edge</text>
-<text x="1644" y="219" font-size="24" fill="#d35400" font-weight="700" text-anchor="start">POWER SUPPLIES</text>
-<text x="1644" y="248" font-size="24" fill="#d35400" font-weight="400" text-anchor="start">9V wire pads on the rear edge</text>
-<text x="1644" y="277" font-size="24" fill="#d35400" font-weight="400" text-anchor="start">rail test pads</text>
-<text x="1572" y="721.5" font-size="24" fill="#8e44ad" font-weight="700" text-anchor="start">MIDI AND USB</text>
-<text x="1572" y="750.5" font-size="24" fill="#8e44ad" font-weight="400" text-anchor="start">USB-C socket on the rear edge</text>
-<text x="1572" y="779.5" font-size="24" fill="#8e44ad" font-weight="400" text-anchor="start">MIDI wire pads on the bottom edge</text>
-<text x="78" y="550.5" font-size="24" fill="#16a085" font-weight="700" text-anchor="start">EXPRESSION, wire pads EXP on the panel edge;</text>
-<text x="78" y="579.5" font-size="24" fill="#16a085" font-weight="400" text-anchor="start">relay driver</text>
-<text x="1086" y="550.5" font-size="21.78030303030303" fill="#6d4c9f" font-weight="700" text-anchor="start">CODEC TEST PADS</text>
-<text x="1086" y="577.28" font-size="21.78030303030303" fill="#6d4c9f" font-weight="400" text-anchor="start">(over the codec parts underneath)</text>
-<text x="1504.5" y="550.5" font-size="22.678571428571427" fill="#0b6e75" font-weight="700" text-anchor="start">SEED TEST PADS,</text>
-<text x="1504.5" y="578.18" font-size="22.678571428571427" fill="#0b6e75" font-weight="400" text-anchor="start">HW_REV, spare header</text>
-<text x="52" y="606" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="middle" transform="rotate(-90 52 606)">PANEL (FRONT) EDGE</text>
-<text x="2260" y="726" font-size="18" fill="#1b1b1b" font-weight="700" text-anchor="middle" transform="rotate(90 2260 726)">REAR EDGE</text>
-<text x="70" y="1126" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="start">240 mm deep behind the panel x 108 mm along it</text>
-<text x="70" y="1280" font-size="30" fill="#1b1b1b" font-weight="700" text-anchor="start">The same zones on the deepest board allowed, 406.4 x 108 mm (G336)</text>
-<text x="70" y="1312" font-size="20" fill="#444444" font-weight="400" text-anchor="start">Not a prediction of the depth: it shows how the zones stretch. Every column keeps its width; the controls, codec test pad and underside codec zones take the extra depth.</text>
-<rect x="70" y="1332" width="3657.6" height="972" fill="#f6f1e1" stroke="#6b5b2e" stroke-width="4"/>
-<rect x="3264.1" y="1732.5" width="463.5" height="171" fill="#0b6e75" fill-opacity="0.22" stroke="#0b6e75" stroke-width="3"/>
-<rect x="70" y="1332" width="1008" height="400.5" fill="#2a6fdb" fill-opacity="0.13" stroke="#2a6fdb" stroke-width="3"/>
-<rect x="70" y="1903.5" width="1008" height="400.5" fill="#2c9a4b" fill-opacity="0.13" stroke="#2c9a4b" stroke-width="3"/>
-<rect x="1078" y="1332" width="2055.6" height="400.5" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
-<rect x="1078" y="1903.5" width="1983.6" height="400.5" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
-<rect x="3133.6" y="1332" width="594" height="400.5" fill="#d35400" fill-opacity="0.13" stroke="#d35400" stroke-width="3"/>
-<rect x="3061.6" y="1903.5" width="666" height="400.5" fill="#8e44ad" fill-opacity="0.13" stroke="#8e44ad" stroke-width="3"/>
-<rect x="70" y="1732.5" width="1008" height="171" fill="#16a085" fill-opacity="0.13" stroke="#16a085" stroke-width="3"/>
-<rect x="1078" y="1732.5" width="1916.1" height="171" fill="#6d4c9f" fill-opacity="0.13" stroke="#6d4c9f" stroke-width="3"/>
-<rect x="2994.1" y="1732.5" width="270" height="171" fill="#0b6e75" fill-opacity="0.13" stroke="#0b6e75" stroke-width="3"/>
-<rect x="1078" y="1566" width="2649.6" height="504" fill="none" stroke="#6d4c9f" stroke-width="4" stroke-dasharray="18 10"/>
-<text x="1088" y="2058" font-size="17" fill="#6d4c9f" font-weight="700" text-anchor="start">UNDERSIDE: board codec parts (surface-mount, not fitted by default)</text>
-<rect x="3264.47" y="1733.23" width="466.2" height="31.86" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
-<rect x="3264.47" y="1870.39" width="466.2" height="31.86" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
-<polygon points="3727.6,1899 3727.6,1737 3267.25,1737 3267.25,1899 3727.6,1899" fill="none" stroke="#1565c0" stroke-width="4"/>
-<polygon points="3727.6,1899 3727.6,1856.93 3739.31,1856.93 3739.31,1779.08 3727.6,1779.08 3727.6,1737 3267.25,1737 3267.25,1899 3727.6,1899" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
-<polygon points="3739.31,1760.18 4054.31,1760.18 4054.31,1875.82 3739.31,1875.82 3739.31,1760.18" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
-<polygon points="3575.09,1794.78 3669.95,1794.78 3669.95,1840.59 3575.09,1840.59 3575.09,1794.78" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
-<polygon points="3727.6,1913.18 4042.6,1913.18 4042.6,2028.82 3727.6,2028.82 3727.6,1913.18" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
-<rect x="3663.16" y="1923.53" width="91.53" height="94.95" fill="#8e44ad" fill-opacity="0.35" stroke="#8e44ad" stroke-width="2"/>
-<text x="3657.16" y="1939.53" font-size="15" fill="#8e44ad" font-weight="700" text-anchor="end">USB-C socket J19</text>
-<text x="3735.6" y="2048.82" font-size="16" fill="#ef6c00" font-weight="700" text-anchor="start">J19's USB plug (past the edge)</text>
-<text x="3735.6" y="1750.18" font-size="16" fill="#ef6c00" font-weight="700" text-anchor="start">Seed's USB plug (past the edge)</text>
-<text x="3575.09" y="1860.59" font-size="15" fill="#ef6c00" font-weight="700" text-anchor="start">debug cable</text>
-<circle cx="115" cy="1377" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
-<circle cx="115" cy="1377" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
-<circle cx="3682.6" cy="1377" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
-<circle cx="3682.6" cy="1377" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
-<circle cx="3682.6" cy="2259" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
-<circle cx="3682.6" cy="2259" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
-<circle cx="115" cy="2259" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
-<circle cx="115" cy="2259" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
-<text x="3272.1" y="1893.5" font-size="23.503151260504197" fill="#08454a" font-weight="700" text-anchor="start">DAISY SEED - nothing else under it</text>
-<text x="78" y="1431" font-size="24" fill="#2a6fdb" font-weight="700" text-anchor="start">INPUT STAGES</text>
-<text x="78" y="1460" font-size="24" fill="#2a6fdb" font-weight="400" text-anchor="start">and input bypass relay</text>
-<text x="78" y="1489" font-size="24" fill="#2a6fdb" font-weight="400" text-anchor="start">wire pads IN L, IN R on the panel edge</text>
-<text x="78" y="1933.5" font-size="24" fill="#2c9a4b" font-weight="700" text-anchor="start">OUTPUT STAGES</text>
-<text x="78" y="1962.5" font-size="24" fill="#2c9a4b" font-weight="400" text-anchor="start">and output bypass relay</text>
-<text x="78" y="1991.5" font-size="24" fill="#2c9a4b" font-weight="400" text-anchor="start">wire pads OUT L, OUT R on the panel edge</text>
-<text x="1086" y="1431" font-size="24" fill="#b8860b" font-weight="700" text-anchor="start">CONTROLS 1-3, FOOTSWITCH 1, LED 1</text>
-<text x="1086" y="1460" font-size="24" fill="#b8860b" font-weight="400" text-anchor="start">wire pads on the top edge</text>
-<text x="1086" y="1933.5" font-size="24" fill="#b8860b" font-weight="700" text-anchor="start">CONTROLS 4-6, FOOTSWITCH 2, LED 2</text>
-<text x="1086" y="1962.5" font-size="24" fill="#b8860b" font-weight="400" text-anchor="start">wire pads on the bottom edge</text>
-<text x="3141.6" y="1431" font-size="24" fill="#d35400" font-weight="700" text-anchor="start">POWER SUPPLIES</text>
-<text x="3141.6" y="1460" font-size="24" fill="#d35400" font-weight="400" text-anchor="start">9V wire pads on the rear edge</text>
-<text x="3141.6" y="1489" font-size="24" fill="#d35400" font-weight="400" text-anchor="start">rail test pads</text>
-<text x="3069.6" y="1933.5" font-size="24" fill="#8e44ad" font-weight="700" text-anchor="start">MIDI AND USB</text>
-<text x="3069.6" y="1962.5" font-size="24" fill="#8e44ad" font-weight="400" text-anchor="start">USB-C socket on the rear edge</text>
-<text x="3069.6" y="1991.5" font-size="24" fill="#8e44ad" font-weight="400" text-anchor="start">MIDI wire pads on the bottom edge</text>
-<text x="78" y="1762.5" font-size="24" fill="#16a085" font-weight="700" text-anchor="start">EXPRESSION, wire pads EXP on the panel edge;</text>
-<text x="78" y="1791.5" font-size="24" fill="#16a085" font-weight="400" text-anchor="start">relay driver</text>
-<text x="1086" y="1762.5" font-size="24" fill="#6d4c9f" font-weight="700" text-anchor="start">CODEC TEST PADS</text>
-<text x="1086" y="1791.5" font-size="24" fill="#6d4c9f" font-weight="400" text-anchor="start">(over the codec parts underneath)</text>
-<text x="3002.1" y="1762.5" font-size="22.678571428571427" fill="#0b6e75" font-weight="700" text-anchor="start">SEED TEST PADS,</text>
-<text x="3002.1" y="1790.18" font-size="22.678571428571427" fill="#0b6e75" font-weight="400" text-anchor="start">HW_REV, spare header</text>
-<text x="52" y="1818" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="middle" transform="rotate(-90 52 1818)">PANEL (FRONT) EDGE</text>
-<text x="3757.6" y="1938" font-size="18" fill="#1b1b1b" font-weight="700" text-anchor="middle" transform="rotate(90 3757.6 1938)">REAR EDGE</text>
-<text x="70" y="2338" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="start">406.4 mm deep behind the panel x 108 mm along it</text>
-<rect x="70" y="2396" width="26" height="22" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
-<text x="110" y="2414" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">Seed socket strips J1, J2 (locked); blue outline: the Daisy Seed plugged in</text>
-<rect x="70" y="2430" width="26" height="22" fill="#ef6c00" fill-opacity="0.35" stroke="#ef6c00" stroke-width="2"/>
-<text x="110" y="2448" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">dashed orange: the Seed's three volumes - its body, the USB plug's space, the debug cable's connector - and J19's USB plug's space</text>
-<rect x="70" y="2464" width="26" height="22" fill="#8e44ad" fill-opacity="0.35" stroke="#8e44ad" stroke-width="2"/>
-<text x="110" y="2482" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">USB-C socket J19 (locked, mouth facing the rear edge)</text>
-<rect x="70" y="2498" width="26" height="22" fill="#c62828" fill-opacity="0.35" stroke="#c62828" stroke-width="2"/>
-<text x="110" y="2516" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">red: the four mounting holes' washer keep-outs (7.0 mm)</text>
-<rect x="70" y="2532" width="26" height="22" fill="#6d4c9f" fill-opacity="0.35" stroke="#6d4c9f" stroke-width="2"/>
-<text x="110" y="2550" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">long dashes: a zone on the UNDERSIDE; filled areas: zones on the top face, where every fitted part goes</text>
-<rect x="70" y="2566" width="26" height="22" fill="#1b1b1b" fill-opacity="0.35" stroke="#1b1b1b" stroke-width="2"/>
-<text x="110" y="2584" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">Wire pads sit on the edge named in their zone; four ground loops, one in each corner zone (input, power, output, MIDI and USB)</text>
+<text x="70" y="68" font-size="30" fill="#1b1b1b" font-weight="700" text-anchor="start">The bench board at its provisional size, 150 x 108 mm, seen from above</text>
+<text x="70" y="100" font-size="20" fill="#444444" font-weight="400" text-anchor="start">The size search sets the depth later, starting at 148.3 mm, the first depth at which every zone can hold its parts 2 mm apart (computed from the parts), up to 406.4 mm.</text>
+<rect x="70" y="120" width="2400" height="1728" fill="#f6f1e1" stroke="#6b5b2e" stroke-width="4"/>
+<rect x="1646" y="832" width="824" height="304" fill="#0b6e75" fill-opacity="0.22" stroke="#0b6e75" stroke-width="3"/>
+<rect x="70" y="120" width="974.4" height="712" fill="#2a6fdb" fill-opacity="0.13" stroke="#2a6fdb" stroke-width="3"/>
+<rect x="70" y="1136" width="974.4" height="712" fill="#2c9a4b" fill-opacity="0.13" stroke="#2c9a4b" stroke-width="3"/>
+<rect x="1044.4" y="120" width="808.8" height="712" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
+<rect x="1044.4" y="1136" width="808.8" height="712" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
+<rect x="1853.2" y="120" width="616.8" height="712" fill="#d35400" fill-opacity="0.13" stroke="#d35400" stroke-width="3"/>
+<rect x="1853.2" y="1136" width="616.8" height="712" fill="#8e44ad" fill-opacity="0.13" stroke="#8e44ad" stroke-width="3"/>
+<rect x="70" y="832" width="974.4" height="304" fill="#16a085" fill-opacity="0.13" stroke="#16a085" stroke-width="3"/>
+<rect x="1044.4" y="832" width="121.6" height="304" fill="#6d4c9f" fill-opacity="0.13" stroke="#6d4c9f" stroke-width="3"/>
+<rect x="1166" y="832" width="480" height="304" fill="#0b6e75" fill-opacity="0.13" stroke="#0b6e75" stroke-width="3"/>
+<rect x="1044.4" y="536" width="1425.6" height="896" fill="none" stroke="#6d4c9f" stroke-width="4" stroke-dasharray="18 10"/>
+<text x="1054.4" y="1420" font-size="17" fill="#6d4c9f" font-weight="700" text-anchor="start">UNDERSIDE: board codec parts (surface-mount, not fitted by default)</text>
+<rect x="1646.66" y="833.3" width="828.8" height="56.64" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<rect x="1646.66" y="1077.14" width="828.8" height="56.64" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<polygon points="2470,1128 2470,840 1651.6,840 1651.6,1128 2470,1128" fill="none" stroke="#1565c0" stroke-width="4"/>
+<polygon points="2470,1128 2470,1053.2 2490.82,1053.2 2490.82,914.8 2470,914.8 2470,840 1651.6,840 1651.6,1128 2470,1128" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<polygon points="2490.82,881.2 3050.82,881.2 3050.82,1086.8 2490.82,1086.8 2490.82,881.2" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<polygon points="2198.86,942.72 2367.5,942.72 2367.5,1024.16 2198.86,1024.16 2198.86,942.72" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<polygon points="2470,1153.2 3030,1153.2 3030,1358.8 2470,1358.8 2470,1153.2" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<rect x="2355.44" y="1171.6" width="162.72" height="168.8" fill="#8e44ad" fill-opacity="0.35" stroke="#8e44ad" stroke-width="2"/>
+<text x="2349.44" y="1187.6" font-size="15" fill="#8e44ad" font-weight="700" text-anchor="end">USB-C socket J19</text>
+<text x="2478" y="1378.8" font-size="16" fill="#ef6c00" font-weight="700" text-anchor="start">J19's USB plug (past the edge)</text>
+<text x="2478" y="871.2" font-size="16" fill="#ef6c00" font-weight="700" text-anchor="start">Seed's USB plug (past the edge)</text>
+<text x="2198.86" y="1044.16" font-size="15" fill="#ef6c00" font-weight="700" text-anchor="start">debug cable</text>
+<circle cx="150" cy="200" r="56" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="150" cy="200" r="25.6" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="2390" cy="200" r="56" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="2390" cy="200" r="25.6" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="2390" cy="1768" r="56" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="2390" cy="1768" r="25.6" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="150" cy="1768" r="56" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="150" cy="1768" r="25.6" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<text x="1654" y="1126" font-size="24" fill="#08454a" font-weight="700" text-anchor="start">DAISY SEED - nothing else under it</text>
+<text x="78" y="296" font-size="24" fill="#2a6fdb" font-weight="700" text-anchor="start">INPUT STAGES</text>
+<text x="78" y="325" font-size="24" fill="#2a6fdb" font-weight="400" text-anchor="start">and input bypass relay</text>
+<text x="78" y="354" font-size="24" fill="#2a6fdb" font-weight="400" text-anchor="start">wire pads IN L, IN R on the panel edge</text>
+<text x="78" y="1166" font-size="24" fill="#2c9a4b" font-weight="700" text-anchor="start">OUTPUT STAGES</text>
+<text x="78" y="1195" font-size="24" fill="#2c9a4b" font-weight="400" text-anchor="start">and output bypass relay</text>
+<text x="78" y="1224" font-size="24" fill="#2c9a4b" font-weight="400" text-anchor="start">wire pads OUT L, OUT R on the panel edge</text>
+<text x="1052.4" y="296" font-size="24" fill="#b8860b" font-weight="700" text-anchor="start">CONTROLS 1-3, FOOTSWITCH 1, LED 1</text>
+<text x="1052.4" y="325" font-size="24" fill="#b8860b" font-weight="400" text-anchor="start">wire pads on the top edge</text>
+<text x="1052.4" y="1166" font-size="24" fill="#b8860b" font-weight="700" text-anchor="start">CONTROLS 4-6, FOOTSWITCH 2, LED 2</text>
+<text x="1052.4" y="1195" font-size="24" fill="#b8860b" font-weight="400" text-anchor="start">wire pads on the bottom edge</text>
+<text x="1861.2" y="296" font-size="24" fill="#d35400" font-weight="700" text-anchor="start">POWER SUPPLIES</text>
+<text x="1861.2" y="325" font-size="24" fill="#d35400" font-weight="400" text-anchor="start">9V wire pads on the rear edge</text>
+<text x="1861.2" y="354" font-size="24" fill="#d35400" font-weight="400" text-anchor="start">rail test pads</text>
+<text x="1861.2" y="1166" font-size="24" fill="#8e44ad" font-weight="700" text-anchor="start">MIDI AND USB</text>
+<text x="1861.2" y="1195" font-size="24" fill="#8e44ad" font-weight="400" text-anchor="start">USB-C socket on the rear edge</text>
+<text x="1861.2" y="1224" font-size="24" fill="#8e44ad" font-weight="400" text-anchor="start">MIDI wire pads on the bottom edge</text>
+<text x="78" y="862" font-size="24" fill="#16a085" font-weight="700" text-anchor="start">EXPRESSION, wire pads EXP on the panel edge;</text>
+<text x="78" y="891" font-size="24" fill="#16a085" font-weight="400" text-anchor="start">relay driver</text>
+<text x="1052.4" y="862" font-size="11" fill="#6d4c9f" font-weight="700" text-anchor="start">CODEC TEST PADS</text>
+<text x="1052.4" y="878" font-size="11" fill="#6d4c9f" font-weight="400" text-anchor="start">(over the codec parts underneath)</text>
+<text x="1174" y="862" font-size="24" fill="#0b6e75" font-weight="700" text-anchor="start">SEED TEST PADS,</text>
+<text x="1174" y="891" font-size="24" fill="#0b6e75" font-weight="400" text-anchor="start">HW_REV, spare header</text>
+<text x="52" y="984" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="middle" transform="rotate(-90 52 984)">PANEL (FRONT) EDGE</text>
+<text x="2500" y="1104" font-size="18" fill="#1b1b1b" font-weight="700" text-anchor="middle" transform="rotate(90 2500 1104)">REAR EDGE</text>
+<text x="70" y="1882" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="start">150 mm deep behind the panel x 108 mm along it</text>
+<text x="70" y="2036" font-size="30" fill="#1b1b1b" font-weight="700" text-anchor="start">The same zones on the deepest board allowed, 406.4 x 108 mm (G336)</text>
+<text x="70" y="2068" font-size="20" fill="#444444" font-weight="400" text-anchor="start">Not a prediction of the depth: it shows how the zones stretch. The columns grow in proportion; the Seed and the 30 mm beside it stay fixed.</text>
+<rect x="70" y="2088" width="3657.6" height="972" fill="#f6f1e1" stroke="#6b5b2e" stroke-width="4"/>
+<rect x="3264.1" y="2488.5" width="463.5" height="171" fill="#0b6e75" fill-opacity="0.22" stroke="#0b6e75" stroke-width="3"/>
+<rect x="70" y="2088" width="1484.99" height="400.5" fill="#2a6fdb" fill-opacity="0.13" stroke="#2a6fdb" stroke-width="3"/>
+<rect x="70" y="2659.5" width="1484.99" height="400.5" fill="#2c9a4b" fill-opacity="0.13" stroke="#2c9a4b" stroke-width="3"/>
+<rect x="1554.99" y="2088" width="1232.61" height="400.5" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
+<rect x="1554.99" y="2659.5" width="1232.61" height="400.5" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
+<rect x="2787.6" y="2088" width="940" height="400.5" fill="#d35400" fill-opacity="0.13" stroke="#d35400" stroke-width="3"/>
+<rect x="2787.6" y="2659.5" width="940" height="400.5" fill="#8e44ad" fill-opacity="0.13" stroke="#8e44ad" stroke-width="3"/>
+<rect x="70" y="2488.5" width="1484.99" height="171" fill="#16a085" fill-opacity="0.13" stroke="#16a085" stroke-width="3"/>
+<rect x="1554.99" y="2488.5" width="1439.11" height="171" fill="#6d4c9f" fill-opacity="0.13" stroke="#6d4c9f" stroke-width="3"/>
+<rect x="2994.1" y="2488.5" width="270" height="171" fill="#0b6e75" fill-opacity="0.13" stroke="#0b6e75" stroke-width="3"/>
+<rect x="1554.99" y="2322" width="2172.61" height="504" fill="none" stroke="#6d4c9f" stroke-width="4" stroke-dasharray="18 10"/>
+<text x="1564.99" y="2814" font-size="17" fill="#6d4c9f" font-weight="700" text-anchor="start">UNDERSIDE: board codec parts (surface-mount, not fitted by default)</text>
+<rect x="3264.47" y="2489.23" width="466.2" height="31.86" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<rect x="3264.47" y="2626.39" width="466.2" height="31.86" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<polygon points="3727.6,2655 3727.6,2493 3267.25,2493 3267.25,2655 3727.6,2655" fill="none" stroke="#1565c0" stroke-width="4"/>
+<polygon points="3727.6,2655 3727.6,2612.93 3739.31,2612.93 3739.31,2535.07 3727.6,2535.07 3727.6,2493 3267.25,2493 3267.25,2655 3727.6,2655" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<polygon points="3739.31,2516.18 4054.31,2516.18 4054.31,2631.83 3739.31,2631.83 3739.31,2516.18" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<polygon points="3575.09,2550.78 3669.95,2550.78 3669.95,2596.59 3575.09,2596.59 3575.09,2550.78" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<polygon points="3727.6,2669.18 4042.6,2669.18 4042.6,2784.83 3727.6,2784.83 3727.6,2669.18" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<rect x="3663.16" y="2679.53" width="91.53" height="94.95" fill="#8e44ad" fill-opacity="0.35" stroke="#8e44ad" stroke-width="2"/>
+<text x="3657.16" y="2695.53" font-size="15" fill="#8e44ad" font-weight="700" text-anchor="end">USB-C socket J19</text>
+<text x="3735.6" y="2804.83" font-size="16" fill="#ef6c00" font-weight="700" text-anchor="start">J19's USB plug (past the edge)</text>
+<text x="3735.6" y="2506.18" font-size="16" fill="#ef6c00" font-weight="700" text-anchor="start">Seed's USB plug (past the edge)</text>
+<text x="3575.09" y="2616.59" font-size="15" fill="#ef6c00" font-weight="700" text-anchor="start">debug cable</text>
+<circle cx="115" cy="2133" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="115" cy="2133" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="3682.6" cy="2133" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="3682.6" cy="2133" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="3682.6" cy="3015" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="3682.6" cy="3015" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="115" cy="3015" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="115" cy="3015" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<text x="3272.1" y="2649.5" font-size="23.503151260504197" fill="#08454a" font-weight="700" text-anchor="start">DAISY SEED - nothing else under it</text>
+<text x="78" y="2187" font-size="24" fill="#2a6fdb" font-weight="700" text-anchor="start">INPUT STAGES</text>
+<text x="78" y="2216" font-size="24" fill="#2a6fdb" font-weight="400" text-anchor="start">and input bypass relay</text>
+<text x="78" y="2245" font-size="24" fill="#2a6fdb" font-weight="400" text-anchor="start">wire pads IN L, IN R on the panel edge</text>
+<text x="78" y="2689.5" font-size="24" fill="#2c9a4b" font-weight="700" text-anchor="start">OUTPUT STAGES</text>
+<text x="78" y="2718.5" font-size="24" fill="#2c9a4b" font-weight="400" text-anchor="start">and output bypass relay</text>
+<text x="78" y="2747.5" font-size="24" fill="#2c9a4b" font-weight="400" text-anchor="start">wire pads OUT L, OUT R on the panel edge</text>
+<text x="1562.99" y="2187" font-size="24" fill="#b8860b" font-weight="700" text-anchor="start">CONTROLS 1-3, FOOTSWITCH 1, LED 1</text>
+<text x="1562.99" y="2216" font-size="24" fill="#b8860b" font-weight="400" text-anchor="start">wire pads on the top edge</text>
+<text x="1562.99" y="2689.5" font-size="24" fill="#b8860b" font-weight="700" text-anchor="start">CONTROLS 4-6, FOOTSWITCH 2, LED 2</text>
+<text x="1562.99" y="2718.5" font-size="24" fill="#b8860b" font-weight="400" text-anchor="start">wire pads on the bottom edge</text>
+<text x="2795.6" y="2187" font-size="24" fill="#d35400" font-weight="700" text-anchor="start">POWER SUPPLIES</text>
+<text x="2795.6" y="2216" font-size="24" fill="#d35400" font-weight="400" text-anchor="start">9V wire pads on the rear edge</text>
+<text x="2795.6" y="2245" font-size="24" fill="#d35400" font-weight="400" text-anchor="start">rail test pads</text>
+<text x="2795.6" y="2689.5" font-size="24" fill="#8e44ad" font-weight="700" text-anchor="start">MIDI AND USB</text>
+<text x="2795.6" y="2718.5" font-size="24" fill="#8e44ad" font-weight="400" text-anchor="start">USB-C socket on the rear edge</text>
+<text x="2795.6" y="2747.5" font-size="24" fill="#8e44ad" font-weight="400" text-anchor="start">MIDI wire pads on the bottom edge</text>
+<text x="78" y="2518.5" font-size="24" fill="#16a085" font-weight="700" text-anchor="start">EXPRESSION, wire pads EXP on the panel edge;</text>
+<text x="78" y="2547.5" font-size="24" fill="#16a085" font-weight="400" text-anchor="start">relay driver</text>
+<text x="1562.99" y="2518.5" font-size="24" fill="#6d4c9f" font-weight="700" text-anchor="start">CODEC TEST PADS</text>
+<text x="1562.99" y="2547.5" font-size="24" fill="#6d4c9f" font-weight="400" text-anchor="start">(over the codec parts underneath)</text>
+<text x="3002.1" y="2518.5" font-size="22.678571428571427" fill="#0b6e75" font-weight="700" text-anchor="start">SEED TEST PADS,</text>
+<text x="3002.1" y="2546.18" font-size="22.678571428571427" fill="#0b6e75" font-weight="400" text-anchor="start">HW_REV, spare header</text>
+<text x="52" y="2574" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="middle" transform="rotate(-90 52 2574)">PANEL (FRONT) EDGE</text>
+<text x="3757.6" y="2694" font-size="18" fill="#1b1b1b" font-weight="700" text-anchor="middle" transform="rotate(90 3757.6 2694)">REAR EDGE</text>
+<text x="70" y="3094" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="start">406.4 mm deep behind the panel x 108 mm along it</text>
+<rect x="70" y="3152" width="26" height="22" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<text x="110" y="3170" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">Seed socket strips J1, J2 (locked); blue outline: the Daisy Seed plugged in</text>
+<rect x="70" y="3186" width="26" height="22" fill="#ef6c00" fill-opacity="0.35" stroke="#ef6c00" stroke-width="2"/>
+<text x="110" y="3204" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">dashed orange: the Seed's three volumes - its body, the USB plug's space, the debug cable's connector - and J19's USB plug's space</text>
+<rect x="70" y="3220" width="26" height="22" fill="#8e44ad" fill-opacity="0.35" stroke="#8e44ad" stroke-width="2"/>
+<text x="110" y="3238" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">USB-C socket J19 (locked, mouth facing the rear edge)</text>
+<rect x="70" y="3254" width="26" height="22" fill="#c62828" fill-opacity="0.35" stroke="#c62828" stroke-width="2"/>
+<text x="110" y="3272" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">red: the four mounting holes' washer keep-outs (7.0 mm)</text>
+<rect x="70" y="3288" width="26" height="22" fill="#6d4c9f" fill-opacity="0.35" stroke="#6d4c9f" stroke-width="2"/>
+<text x="110" y="3306" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">long dashes: a zone on the UNDERSIDE; filled areas: zones on the top face, where every fitted part goes</text>
+<rect x="70" y="3322" width="26" height="22" fill="#1b1b1b" fill-opacity="0.35" stroke="#1b1b1b" stroke-width="2"/>
+<text x="110" y="3340" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="start">Wire pads sit on the edge named in their zone; four ground loops, one in each corner zone (input, power, output, MIDI and USB)</text>
 </svg>

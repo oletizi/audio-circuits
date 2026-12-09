@@ -33,7 +33,7 @@ test("the only NPTH pads on the board are the four mounting holes, which the sil
   expect(board.split("np_thru_hole").length - 1).toBe(4)
 })
 
-/** DRC on a scratch copy of the board with J27 moved to (x, y): the silk findings that name the washer rule. */
+/** DRC on a scratch copy of the board with J27 moved to (x, y): the silk findings that name the washer rule, each as "<severity>: <description>". */
 function washerFindings(x: number, y: number): readonly string[] {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bench-dru-"))
   try {
@@ -49,13 +49,19 @@ function washerFindings(x: number, y: number): readonly string[] {
     spawnSync(defaultKicadCli(), ["pcb", "drc", "--format", "json", "--severity-all", "--output", out, board], { encoding: "utf8" })
     const report: unknown = JSON.parse(fs.readFileSync(out, "utf8"))
     const violations = typeof report === "object" && report !== null && "violations" in report && Array.isArray(report.violations) ? report.violations : []
-    return violations.flatMap((v: unknown) => (typeof v === "object" && v !== null && "description" in v && typeof v.description === "string" && v.description.includes("no silkscreen under a washer") ? [v.description] : []))
+    return violations.flatMap((v: unknown) =>
+      typeof v === "object" && v !== null && "description" in v && typeof v.description === "string" && v.description.includes("no silkscreen under a washer")
+        ? [`${"severity" in v && typeof v.severity === "string" ? v.severity : "<no severity>"}: ${v.description}`]
+        : [])
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 }
 
 test("silkscreen inside a washer's 3.5 radius fails DRC by the rule's name; clear of it, nothing", () => {
-  expect(washerFindings(9.2, 7.0).length).toBeGreaterThan(0)
+  const fired = washerFindings(9.2, 7.0)
+  expect(fired.length).toBeGreaterThan(0)
+  // at ERROR, so the DRC policy's error count fails on it (review n-1): a warning would let the silk through
+  for (const f of fired) expect(f.startsWith("error: ")).toBe(true)
   expect(washerFindings(12.5, 7.0)).toEqual([])
 }, 240_000)

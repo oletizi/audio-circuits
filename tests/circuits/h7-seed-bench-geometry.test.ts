@@ -18,7 +18,7 @@ import {
   BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET, WASHER_KEEPOUT_DIAMETER,
 } from "../../circuits/h7-seed-bench/layout/board-geometry.ts"
 import { LAYOUT_DATA_SOURCE } from "../../circuits/h7-seed-bench/layout/layout-data.ts"
-import { courtyardArea, EURORACK_PANEL_SIDE_MM, INTENT_WIDTH_MIN, lowerBoundAreas, OUTLINE_SIZE, outlineLowerBound, provisionalDepth } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
+import { courtyardArea, EURORACK_PANEL_SIDE_MM, lowerBoundAreas, OUTLINE_SIZE, outlineLowerBound } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
 import { seedPose } from "../../circuits/h7-seed-bench/layout/seed-pose.ts"
 import { benchSeedToBoard, benchSocketPoses, checkBenchSocketPair, SEED, socketPad } from "../../circuits/h7-seed-bench/layout/seed.ts"
 import { benchSeedOutline, benchSeedVolumes } from "../../circuits/h7-seed-bench/layout/volumes.ts"
@@ -195,11 +195,10 @@ describe("the outline and its size", () => {
     expect(areas.topOnly.length).toBe(319 - 83)
     expect(areas.topOnly.filter((r) => r.startsWith("TP")).length).toBeGreaterThan(0)
     expect(areas.topOnlyArea + areas.eitherFaceArea).toBeCloseTo(parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0), 6)
-    // The area bound is 80; the approved intent's zones first fit at 236.9 (envelope.size_bounds_mm.width.min, R13), so
-    // the provisional depth is the first 5 mm step at or above both (Task 9 fix round 1).
+    // The area bound is 80. The provisional depth is where the approved intent's zones first fit, which
+    // tests/circuits/h7-seed-bench-zone-fit.test.ts derives and holds OUTLINE_SIZE to (R18, Task 9 fix round 2).
     expect(outlineLowerBound(areas)).toBe(80)
-    expect(OUTLINE_SIZE.width).toBe(provisionalDepth(outlineLowerBound(areas), INTENT_WIDTH_MIN))
-    expect(OUTLINE_SIZE.width).toBe(240)
+    expect(OUTLINE_SIZE.width).toBeGreaterThanOrEqual(outlineLowerBound(areas))
     expect(OUTLINE_SIZE.source).toContain(areas.topOnlyArea.toFixed(1))
     expect(OUTLINE_SIZE.source).toContain((areas.topOnlyArea + areas.eitherFaceArea).toFixed(1))
   }, 60000)
@@ -214,10 +213,6 @@ describe("the outline and its size", () => {
     expect(bound(108 * 80, 108 * 100)).toBe(90)
     expect(courtyardArea([[{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 3 }, { x: 0, y: 3 }]])).toBeCloseTo(6, 9)
     expect(() => bound(108 * 410, 0)).toThrow(/406\.4/)
-    // the provisional depth: the first 5 mm step at or above the area bound and the intent's zone floor
-    expect(provisionalDepth(80, 236.9)).toBe(240)
-    expect(provisionalDepth(250, 236.9)).toBe(250)
-    expect(() => provisionalDepth(80, 410)).toThrow(/406\.4/)
   })
 
   test("a top-face part found on the bottom face is refused with the reason", () => {

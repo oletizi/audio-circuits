@@ -3,7 +3,7 @@
  * the outline, the four mounting holes with their washer keep-outs, the Seed's locked socket pair with the Seed's plan
  * and its volumes, J19 (the locked USB-C socket) with its plug's volume, and every zone of the intent labelled in plain
  * words, seen from above with the panel (front) edge on the left. Two panels: the board at its committed, provisional size
- * (OUTLINE_SIZE, 240 x 108, the first depth the intent's zones fit), and the same
+ * (OUTLINE_SIZE, 150 x 108, the first 5 mm step at or above the depth the intent's zones first fit), and the same
  * intent at the largest depth the owner allows (406.4 x 108, G336), because the size search picks the depth and the
  * zones are stated to follow it.
  *
@@ -27,12 +27,16 @@ import { benchLayoutData } from "../../../circuits/h7-seed-bench/layout/layout-d
 import { J19_MOUTH, usbReceptaclePose } from "../../../circuits/h7-seed-bench/layout/usb-receptacle.ts"
 import { mountingHoleRule, mountingHoles } from "../../../tools/pcb/mounting-hardware.ts"
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
+import { readBoardBodies } from "../../../tools/pcb/board-bodies.ts"
+import { firstFitDepth } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
 
 const REPO = path.resolve(import.meta.dir, "../../..")
 const DIR = path.join(REPO, "drafted/h7-seed-bench/h7-seed-bench")
 const INTENT: unknown = JSON.parse(fs.readFileSync(path.join(DIR, "floorplan-intent.json"), "utf8"))
 const RULE = mountingHoleRule(JSON.parse(fs.readFileSync(path.join(DIR, "placement-rules.json"), "utf8")), "placement-rules.json")
 const H = OUTLINE_SIZE.height
+/** The first depth the intent's zones meet their necessary conditions, computed here as the zone-fit test computes it (R18). */
+const FIRST_FIT = firstFitDepth(INTENT, readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb"))).depth
 
 /** Plain-word names for each zone, and the colour it is drawn in. */
 const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; readonly colour: string }>> = {
@@ -72,7 +76,7 @@ function zonesAt(w: number): readonly Zoned[] {
 }
 
 /** Pixels per mm: the provisional board drawn larger so its narrow zones' labels fit; the deepest board smaller. */
-const S_PROVISIONAL = 9
+const S_PROVISIONAL = 16
 const S_DEEPEST = 9
 const MARGIN_L = 70
 const MARGIN_R = 60
@@ -146,7 +150,7 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
     // the font shrinks until the zone's longest line fits its width (Helvetica averages about 0.56 em per character)
     const width = (z.zone[2] - z.zone[0]) * S - 16
     const longest = Math.max(...l.lines.map((s) => s.length))
-    const size = Math.min(24, width / (0.56 * longest))
+    const size = Math.max(11, Math.min(24, width / (0.56 * longest)))
     const top = z.name === "seed" ? Y(z.zone[3]) - 10 - (l.lines.length - 1) * (size + 5) : Y(z.zone[1]) + (z.zone[1] === 0 ? 11 * S : 30)
     l.lines.forEach((line, i) => text(X(z.zone[0]) + 8, top + i * (size + 5), line, size, { fill: z.name === "seed" ? "#08454a" : l.colour, weight: i === 0 ? 700 : 400 }))
   }
@@ -160,9 +164,9 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
 const BIG = EURORACK_MAX_DEPTH_MM
 const pageW = MARGIN_L + BIG * S_DEEPEST + MARGIN_R + 380
 let y = 120
-panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, "The size search sets the depth later, from 240 mm (the first depth these zones fit) up to 406.4 mm.")
+panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, `The size search sets the depth later, starting at ${FIRST_FIT.toFixed(1)} mm, the first depth at which every zone can hold its parts 2 mm apart (computed from the parts), up to 406.4 mm.`)
 y += H * S_PROVISIONAL + 240
-panel(BIG, S_DEEPEST, MARGIN_L, y, `The same zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. Every column keeps its width; the controls, codec test pad and underside codec zones take the extra depth.")
+panel(BIG, S_DEEPEST, MARGIN_L, y, `The same zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. The columns grow in proportion; the Seed and the 30 mm beside it stay fixed.")
 y += H * S_DEEPEST + 110
 const legend: readonly (readonly [string, string])[] = [
   ["#0b6e75", "Seed socket strips J1, J2 (locked); blue outline: the Daisy Seed plugged in"],

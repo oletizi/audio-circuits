@@ -27,10 +27,7 @@
  * it from the committed board's courtyards (KiCad's pcbnew, `tools/pcb/board-bodies.ts`) on every run and fails if
  * it moves.
  */
-import fs from "node:fs"
-import path from "node:path"
 import type { GeometryPoint } from "../../../tools/pcb/board-geometry.ts"
-import { declaredSizeBounds } from "../../../tools/pcb/zone-bounds.ts"
 import { DESIGNATORS } from "../designators.ts"
 import { CODEC_PATH_IDS } from "../manifest.ts"
 
@@ -138,37 +135,16 @@ export function outlineLowerBound(areas: BoundAreas): number {
   return depth
 }
 
-const INTENT = path.resolve(import.meta.dir, "../../../drafted/h7-seed-bench/h7-seed-bench/floorplan-intent.json")
-
-/**
- * The approved intent's zone floor: its envelope.size_bounds_mm.width.min, the depth below which its fixed-width columns
- * cannot hold their parts' junctions (controller ruling R13; the intent's context.outline_derivation.why_these_widths).
- * Read from the intent, never restated here.
- */
-export const INTENT_WIDTH_MIN: number = (() => {
-  const min = declaredSizeBounds(JSON.parse(fs.readFileSync(INTENT, "utf8")), INTENT)?.width.min
-  if (min === undefined) throw new Error(`${INTENT} declares no envelope.size_bounds_mm.width.min; the provisional depth takes the intent's zone floor from it, and it is not defaulted`)
-  return min
-})()
-
-/** The first 5 mm step at or above both the area bound and the intent's zone floor; past 406.4 is refused. */
-export function provisionalDepth(areaDepth: number, intentMin: number): number {
-  const depth = Math.ceil(r6(Math.max(areaDepth, intentMin)) / DEPTH_STEP_MM) * DEPTH_STEP_MM
-  if (depth > EURORACK_MAX_DEPTH_MM) {
-    throw new Error(`circuits/h7-seed-bench/layout/outline-size.ts: the provisional depth ${depth} mm is past the ${EURORACK_MAX_DEPTH_MM} mm the board may reach behind the panel (G336); the envelope is the owner's and is not widened here.`)
-  }
-  return depth
-}
-
 /** The outline's size in mm: width is the depth behind the panel (x), height the side along it (y). */
 export const OUTLINE_SIZE: { readonly width: number; readonly height: number; readonly source: string } = {
-  width: 240,
+  width: 150,
   height: EURORACK_PANEL_SIDE_MM,
   source:
     "provisional, for the criteria render: CR-BENCH-OUTLINE-SEARCH's lower bound, not a searched size. Of the 319 part footprints on the " +
     "committed board (pcbnew, measured at Task 8 fix round 1), 236 are top-face only with 8596.6 mm^2 of courtyard and 83 are the codec's " +
     "either-face surface-mount footprints with 720.0, 9316.7 in all: max(8596.6 / 108 = 79.60, 9316.7 / 216 = 43.13) = 79.60, rounded " +
-    "up to the next 5 mm = 80 deep. The approved intent's fixed-width columns first hold their junctions at 236.9 deep (its " +
-    "envelope.size_bounds_mm.width.min, controller ruling R13), so the provisional depth is the first 5 mm step at or above both, 240 " +
-    "(Task 9 fix round 1). Task 10's size search replaces this with the first size the placer and router both pass at.",
+    "up to the next 5 mm = 80 deep. The approved intent's zones first meet their necessary conditions (each block's courtyards grown " +
+    "1 mm a side for G315, each edge zone's wire-pad run) at 148.3 deep, as tests/circuits/h7-seed-bench-zone-fit.test.ts reports from " +
+    "./zone-fit.ts firstFitDepth (controller ruling R18), so the provisional depth is the first 5 mm step at or above it, 150 (Task 9 fix " +
+    "round 2). Task 10's size search starts there and replaces this with the first size the placer and router both pass at.",
 }

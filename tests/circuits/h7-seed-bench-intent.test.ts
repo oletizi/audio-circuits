@@ -96,13 +96,13 @@ test("the codec path's surface-mount footprints are the only underside block; ev
 const BOUNDS = declaredSizeBounds(RAW, FILE)
 const MIN = BOUNDS?.width.min ?? NaN
 
-test("the envelope is the Eurorack bounds the size search steps through, with the panel on the west edge (R2) and the zones' floor", () => {
-  expect(BOUNDS).toEqual({ width: { min: 236.9, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
+test("the envelope is the Eurorack bounds the size search steps through, with the panel on the west edge (R2) and the parts' floor (R18; h7-seed-bench-zone-fit.test.ts re-derives it)", () => {
+  expect(BOUNDS).toEqual({ width: { min: 143.42, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
 })
 
 /** Every depth the size search can stage: 80 (its area bound) up in 5 mm steps, and the maximum. */
 const ALL_DEPTHS: readonly number[] = [...Array.from({ length: Math.floor((EURORACK_MAX_DEPTH_MM - 80) / DEPTH_STEP_MM) + 1 }, (_, i) => 80 + i * DEPTH_STEP_MM), EURORACK_MAX_DEPTH_MM]
-/** The depths the intent resolves at: at or above its declared width.min (R13). */
+/** The depths the intent resolves at: at or above its declared width.min (R18). */
 const DEPTHS: readonly number[] = ALL_DEPTHS.filter((w) => w >= MIN)
 const H = EURORACK_PANEL_SIDE_MM
 
@@ -112,28 +112,7 @@ test("every candidate depth below the zones' floor is refused by name; every one
     if (w < MIN) expect(() => requireDeclaredSizeBounds(RAW, bounds, FILE, "candidate")).toThrow(/width/)
     else expect(requireDeclaredSizeBounds(RAW, bounds, FILE, "candidate")?.width.min).toBe(MIN)
   }
-  expect(DEPTHS[0]).toBe(240)
-})
-
-/** A junction footprint's courtyard height (its extent along its pads, local y): the length it takes along an edge at rotation 270. */
-function alongEdge(ref: string): number {
-  const fp = NETWORK.components.find((c) => refOf(c.id) === ref)?.part?.footprint ?? ""
-  const file = path.resolve(import.meta.dir, `../../circuits/h7-seed-bench/footprints.pretty/${fp.replace("h7_seed_bench:", "")}.kicad_mod`)
-  const text = fs.readFileSync(file, "utf8")
-  const m = /\(fp_rect\s*\(start (-?[\d.]+) (-?[\d.]+)\)\s*\(end (-?[\d.]+) (-?[\d.]+)\)[\s\S]*?\(layer "F\.CrtYd"\)/.exec(text)
-  if (m === null) throw new Error(`${file} has no F.CrtYd rectangle`)
-  return Math.abs(Number(m[4]) - Number(m[2]))
-}
-
-test("the width floor is where the controls zones first hold their four junctions along their edge at 2 mm (R13)", () => {
-  const need = (refs: readonly string[]): number => refs.reduce((sum, r) => sum + alongEdge(r), 0) + 2.0 * (refs.length - 1)
-  const north = need(["J27", "J28", "J29", "J33"])
-  const south = need(["J30", "J31", "J32", "J34"])
-  const width = (w: number, name: string): number => { const z = zoneOf(resolvedAt(w), name); return (z[2] ?? 0) - (z[0] ?? 0) }
-  expect(south).toBeCloseTo(50.88, 2)
-  expect(width(MIN, "controls_south")).toBeGreaterThanOrEqual(south - 0.05)
-  expect(width(MIN, "controls_north")).toBeGreaterThanOrEqual(north)
-  expect(width(MIN - 0.2, "controls_south")).toBeLessThan(south)
+  expect(DEPTHS[0]).toBe(145)
 })
 
 test("beside means within reach: seed_side within 30 of the Seed, codec_pads wholly over the codec path, the relay driver in the relays' column", () => {

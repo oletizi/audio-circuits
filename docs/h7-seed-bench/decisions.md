@@ -438,24 +438,32 @@ test pads count as top-face. On the committed board: 236 top-only parts 8,596.6 
 `tests/circuits/h7-seed-bench-geometry.test.ts`. Neither condition is sufficient; the search decides. Cost if wrong: if the
 codec footprints must in fact go on the top face, the bound understates by one or two steps, which costs only search time.
 
-CR-BENCH-CRITERIA-COLUMNS (R13)
+CR-BENCH-CRITERIA-COLUMNS (R13, superseded in its mechanism by R18)
 
-Controller ruling (the owner may override), R13, Task 9 fix round 1 (review I-4): the intent's columns are fixed in mm from an edge,
-not fractions of the depth. Fractions made a controls zone 0.25 of the depth, so the 50.9 mm its four junctions need along its edge
-(three 4-pad groups of 12.49 and a 2-pad group of 7.41 at rotation 270, three 2.0 gaps) forced about 204 mm of depth: a floor from
-where the board was split, not from the parts. Now the west column (input, centre_west, output) is 112 mm from the west edge, power 66
-and rear_io 74 mm from the east edge, the Seed 51.5 and seed_side 30 more from the east edge, and the controls zones and codec_pads take
-what the depth leaves, so extra depth widens them and no zone falls below its stated width. Each fixed width holds its block's summed
-courtyard boxes (each grown 1 mm a side for G315's 2 mm) at 65% fill, the drafter's sizing, stated in the intent.
+Controller ruling (the owner may override), R13, Task 9 fix round 1 (review I-4): the search must be able to pass at the smallest
+depth the parts allow, so the intent's columns were not to impose a floor of their own. R13 asked for columns fixed in mm from the
+edges. THE WIDTHS THAT CARRIED IT OUT WERE THE DRAFTER'S, not the ruling's: 112 mm for the west column, 66 for power, 74 for rear_io,
+each the drafter's area sum at an assumed 65% fill. With them the zones first fitted at 236.9 mm, and the re-review found that floor to
+rest on the fill assumption rather than on the parts (its I-4 and N-2). R18 below keeps R13's aim and replaces its mechanism.
 
-The depth at which the fixed columns first fit is stated: the zones resolve from 193.5 mm, and the controls zones hold their junctions
-from 228.9 mm (north) and 236.9 mm (south). The intent declares envelope.size_bounds_mm.width.min 236.9, so the resolver refuses a
-smaller candidate by name, and OUTLINE_SIZE's provisional depth is 240, the first 5 mm step at or above both the area bound (80) and that
-floor (circuits/h7-seed-bench/layout/outline-size.ts provisionalDepth). The intent test walks every candidate from 80 to 406.4 and holds
-the refusal below 236.9 and every zone property from 240 up.
+CR-BENCH-CRITERIA-FRACTIONS (R18)
 
-Cost if wrong: a fixed zone that proves too small for its parts cannot be helped by any depth, so the search would fail at every size;
-the fix is one width in the intent and a re-approval. A width sized too generously raises the floor by that much.
+Controller ruling (the owner may override), R18, Task 9 fix round 2 (re-review I-4, N-2):
+- The area-driven columns are FRACTIONS of the depth, in proportion to each column's need, so every zone grows with the board. Edge
+  distances (mm) are kept only for what is geometric: the Seed (51.5 from the east edge), seed_side (the 30 mm before it) and the row
+  boundaries (44.5 from the north and south edges).
+- The fractions are the drafter's, derived (the intent's context.outline_derivation.why_these_fractions): each column's need is the width
+  at which its most demanding zone meets the necessary conditions circuits/h7-seed-bench/layout/zone-fit.ts tests (courtyards grown 1 mm a
+  side for G315, inside the zone grown by its 0.5 tolerance and that 1 mm; wire pads' run along the edge): west 60.08, controls 49.88,
+  east 38.10 mm, summing to 148.06; the fractions are 0.406, 0.337 and 0.257.
+- envelope.size_bounds_mm.width.min is set only to a bound a test re-derives from footprints and G315: 143.42 mm, the larger of the
+  top-face courtyards grown 1 mm a side over the 108 mm side (143.42) and the south edge's wire-pad run between its corner holes (93.08)
+  (zone-fit.ts widthFloor, tests/circuits/h7-seed-bench-zone-fit.test.ts).
+- The first depth at which the intent's zones meet those necessary conditions is computed and reported by the same test
+  (firstFitDepth): 148.3 mm on the committed board, rear_io's area binding. Task 10's search starts there. The provisional OUTLINE_SIZE
+  and the committed board are the first 5 mm step at or above it, 150 x 108.
+Cost if wrong: fractions bring back the risk that one zone is short at a size where another has room; the first-fit depth is a necessary
+condition and not a packing, so the search may still fail above it until a larger size.
 
 CR-BENCH-LEGALITY-BUDGET (R14)
 
@@ -489,9 +497,19 @@ Controller ruling (the owner may override), R17, Task 9 fix round 1: the routing
 (`--no-fix-drc-settings` on route and zone-refill, `--output` on zone-refill) stay in placement-policy.json as proposals, marked so, until
 the owner answers the separate question the controller puts to him. If he declines, they are struck before APPROVAL.md is recorded.
 
+CR-BENCH-USB-ANCHOR (R19)
+
+Controller ruling (the owner may override), R19, Task 9 fix round 2 (re-review N-1): J19, the USB-C receptacle, stays a locked anchor
+written by the geometry step, because a plug volume can only stand in front of a receptacle whose pose is fixed. THIS DEPARTS FROM THE
+APPROVED SPEC, and the departure awaits the owner: the spec's "The layout" says "the engine places every part except the Seed socket
+pair", and J19 is a second part the layout step places. The controller puts it to the owner in words, separately from the criteria
+render, with renders/usb-receptacle.png. Its POSITION (rotation 90, mouth on the rear edge, 17 mm below the Seed's centre line) is the
+drafter's proposal, CR-BENCH-USB-RECEPTACLE below. Cost if wrong: if the owner holds to the spec, J19 is unlocked and a plug-volume check
+that follows J19's final pose has to be written; if he moves it, one constant changes and the geometry re-runs.
+
 CR-BENCH-USB-RECEPTACLE
 
-Drafter's reading for the controller (Task 9 fix round 1, review C-1 and I-5): J19, the USB-C receptacle, is a locked anchor written by the
+Drafter's proposal, under ruling R19 (Task 9 fix round 1, review C-1 and I-5): J19, the USB-C receptacle, is a locked anchor written by the
 geometry step, a function of the Seed's pose (circuits/h7-seed-bench/layout/usb-receptacle.ts): rotation 90 (measured with pcbnew: its
 mouth side then runs along +x), its footprint's "PCB Edge" mark on the east edge, its mouth centre 17 mm below the Seed's centre line
 (J2's courtyard edge 9.361 below it, G315's 2.0, J19's courtyard 5.275 above its mouth centre, rounded up). A plug volume can only stand in
