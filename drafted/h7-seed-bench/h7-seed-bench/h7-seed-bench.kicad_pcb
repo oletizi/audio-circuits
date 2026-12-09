@@ -86,7 +86,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "00257404-0676-489c-a402-fdfaf5d85b46")
-		(at 239.625 139.425)
+		(at 149.625 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP24"
@@ -186,7 +186,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "006192c8-b8cf-47c7-a46e-313c520a0ab9")
-		(at 188.725 1.525)
+		(at 98.725 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C12"
@@ -355,7 +355,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "008dbcb1-e725-4112-9141-422ee16bf0f8")
-		(at 216.275 88.925)
+		(at 126.275 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R31"
@@ -535,7 +535,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "02fc2411-d173-46cd-8614-ed5502eaca8e")
-		(at 191.325 29.625)
+		(at 101.325 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C76"
@@ -704,7 +704,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "0561a6c9-54bf-4085-b632-9aeed5826fc1")
-		(at 220.995 44.825)
+		(at 130.995 152.825)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J27"
@@ -865,7 +865,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "06890c96-4ded-4f6e-bf6c-a23ab0da0e77")
-		(at 150.525 139.425)
+		(at 60.525 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP7"
@@ -965,7 +965,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "07a1c534-af26-457d-a3d0-0f4297333716")
-		(at 158.675 114.425)
+		(at 68.675 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R100"
@@ -1145,7 +1145,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "07e200b4-268b-4968-9895-c8f3323150f1")
-		(at 181.125 1.525)
+		(at 91.125 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C11"
@@ -1314,7 +1314,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "08a1d02c-7efc-4c8b-80ab-96ff00dc5368")
-		(at 230.675 94.025)
+		(at 140.675 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R42"
@@ -1494,7 +1494,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "08da2145-d429-4ec8-a88f-6cb9e85ec84b")
-		(at 114.125 22.375)
+		(at 24.125 130.375)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C39"
@@ -1641,7 +1641,7 @@
 	(footprint "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "08e08698-3f4c-499c-a346-fdb7451db6e3")
-		(at 166.125 139.725)
+		(at 76.125 247.725)
 		(descr "wire loop as test point, loop diameter 2.5mm, hole diameter 1.0mm")
 		(tags "test point wire loop bead")
 		(property "Reference" "TP10"
@@ -1793,7 +1793,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "0a5681f1-71f8-491d-9aff-81f9cb2a344e")
-		(at 174.405 98.355)
+		(at 84.405 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R50"
@@ -1940,7 +1940,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "0b205965-3525-4cc4-8523-93a121cc1b0d")
-		(at 201.875 88.925)
+		(at 111.875 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R30"
@@ -2120,7 +2120,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "0caf3a82-f920-48ec-969e-4f84ff48942f")
-		(at 129.875 94.025)
+		(at 39.875 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R35"
@@ -2300,7 +2300,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "0e5beba6-0616-4f91-9b37-64690cd17b61")
-		(at 129.875 124.625)
+		(at 39.875 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R118"
@@ -2480,7 +2480,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_T-R"
 		(layer "F.Cu")
 		(uuid "0ed26322-a28f-4373-9910-42092ea099c1")
-		(at 160.595 65.725)
+		(at 70.595 173.725)
 		(descr "Junction: 2 through-hole pads for lab wires, named T R. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J37"
@@ -2599,7 +2599,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "0f14633f-3b52-4024-ba23-c2c537065307")
-		(at 120.005 21.955)
+		(at 30.005 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C40"
@@ -2746,7 +2746,7 @@
 	(footprint "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "0feac74c-3f2e-4330-9a04-cf9e1625e371")
-		(at 238.325 4.275)
+		(at 148.325 112.275)
 		(descr "C, Radial series, Radial, pin pitch=3.50mm, diameter=8mm, height=11.5mm, Non-Polar Electrolytic Capacitor")
 		(tags "C Radial series Radial pin pitch 3.50mm diameter 8mm height 11.5mm Non-Polar Electrolytic Capacitor")
 		(property "Reference" "C18"
@@ -2886,7 +2886,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "1020e605-d5c6-415e-89ae-de7692d34c80")
-		(at 142.795 43.495)
+		(at 52.795 151.495)
 		(descr "Through hole straight pin header, 1x03, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "J9"
@@ -3123,7 +3123,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "104ccafd-5cfb-4807-8870-a6db1be29b89")
-		(at 246.005 98.575)
+		(at 156.005 206.575)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R64"
@@ -3270,7 +3270,7 @@
 	(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 		(layer "F.Cu")
 		(uuid "1092d7cc-ed48-424c-8787-49200c7898a4")
-		(at 127.925 163.26)
+		(at 37.925 271.26)
 		(descr "SOIC, 8 Pin (JEDEC MS-012AA, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_8.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U16"
@@ -3627,7 +3627,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "10971e24-9428-40d7-9c5b-92b2928161bc")
-		(at 211.975 34.475)
+		(at 121.975 142.475)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D6"
@@ -3890,7 +3890,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "11767ac0-e4de-47a0-ac66-99b14667b0f8")
-		(at 165.925 1.525)
+		(at 75.925 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C9"
@@ -4059,7 +4059,7 @@
 	(footprint "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "122398f3-75c6-4f8e-b86b-623af1725ab8")
-		(at 143.725 14.875)
+		(at 53.725 122.875)
 		(descr "C, Radial series, Radial, pin pitch=3.50mm, diameter=8mm, height=11.5mm, Non-Polar Electrolytic Capacitor")
 		(tags "C Radial series Radial pin pitch 3.50mm diameter 8mm height 11.5mm Non-Polar Electrolytic Capacitor")
 		(property "Reference" "C24"
@@ -4199,7 +4199,7 @@
 	(footprint "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT"
 		(layer "F.Cu")
 		(uuid "13a2e283-97a8-4992-b819-9c8413f426d3")
-		(at 129.17 154.375)
+		(at 39.17 262.375)
 		(descr "DCDC-Converter, RECOM, RECOM_R-78E-0.5, SIP-3, pitch 2.54mm, package size 11.6x8.5x10.4mm^3, https://www.recom-power.com/pdf/Innoline/R-78Exx-0.5.pdf")
 		(tags "dc-dc recom buck sip-3 pitch 2.54mm")
 		(property "Reference" "U1"
@@ -4436,7 +4436,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "141aaaa1-5a79-41d0-b363-96ea7bbf02d7")
-		(at 101.075 109.325)
+		(at 11.075 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R86"
@@ -4616,7 +4616,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "144a51c9-c0da-4ce3-828b-1cb07656004f")
-		(at 206.925 1.525)
+		(at 116.925 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C14"
@@ -4785,7 +4785,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "1497d55d-8dab-47e3-b22b-da72e74fc10b")
-		(at 235.875 64.125)
+		(at 145.875 172.125)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R2"
@@ -4965,7 +4965,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "153d0805-b83c-42c0-af81-8463a69a0c6f")
-		(at 173.075 109.325)
+		(at 83.075 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R91"
@@ -5145,7 +5145,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "16b597d1-81ae-4bba-9c57-2a3e6dca7ed9")
-		(at 124.764775 13.375)
+		(at 34.764775 121.375)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C22"
@@ -6496,7 +6496,7 @@
 	(footprint "Package_DIP:DIP-8_W7.62mm"
 		(layer "F.Cu")
 		(uuid "1924a910-2289-4190-ad24-34a0e9968f23")
-		(at 200.685 149.145)
+		(at 110.685 257.145)
 		(descr "8-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U7"
@@ -6692,7 +6692,7 @@
 			)
 		)
 		(point
-			(at 204.495 152.955)
+			(at 114.495 260.955)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "c0200a98-0170-4e43-9925-1a08eb7fbbd8")
@@ -6786,7 +6786,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "1975f7bb-4b52-4e7b-9be0-9da296656401")
-		(at 188.375 34.475)
+		(at 98.375 142.475)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D4"
@@ -7049,7 +7049,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "1acc68ac-3eee-448f-b3c1-0f51180a320f")
-		(at 114.905 28.855)
+		(at 24.905 136.855)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C64"
@@ -7196,7 +7196,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "1aea0638-53ee-4fc3-aa7b-e73fe8cbabce")
-		(at 161.264775 13.375)
+		(at 71.264775 121.375)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C26"
@@ -8547,7 +8547,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "1bbf8bf0-f0d0-4dd3-9efc-afe81bee9457")
-		(at 129.875 88.925)
+		(at 39.875 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R25"
@@ -8727,7 +8727,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "1c4c6a21-3229-44fa-b60c-51fa5b2f65a4")
-		(at 129.875 83.825)
+		(at 39.875 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R15"
@@ -8907,7 +8907,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "1c6a7a45-b032-4dee-80f1-4679b6af8dc5")
-		(at 206.525 29.625)
+		(at 116.525 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C78"
@@ -9076,7 +9076,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "1cce6966-00b1-409a-81e6-4b5e34a9600d")
-		(at 197.764775 13.375)
+		(at 107.764775 121.375)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C30"
@@ -10427,7 +10427,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "1d2bf1c7-3e51-4ecb-8c6e-93c12b6e2a23")
-		(at 138.405 103.455)
+		(at 48.405 211.455)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R72"
@@ -10574,7 +10574,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "1ef3240c-6a66-482b-875f-505a2cb399ac")
-		(at 201.875 114.425)
+		(at 111.875 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R103"
@@ -10754,7 +10754,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "1f77be79-f820-4395-bc9c-38b8227a8f8b")
-		(at 131.805 21.955)
+		(at 41.805 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C42"
@@ -10901,7 +10901,7 @@
 	(footprint "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "20e3aad1-2665-45b2-8a14-0764d4480b48")
-		(at 197.325 4.275)
+		(at 107.325 112.275)
 		(descr "C, Radial series, Radial, pin pitch=3.50mm, diameter=8mm, height=11.5mm, Non-Polar Electrolytic Capacitor")
 		(tags "C Radial series Radial pin pitch 3.50mm diameter 8mm height 11.5mm Non-Polar Electrolytic Capacitor")
 		(property "Reference" "C13"
@@ -11041,7 +11041,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "235c9886-5571-4444-a2c8-b60c2ab5d53e")
-		(at 144.275 94.025)
+		(at 54.275 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R36"
@@ -11221,7 +11221,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "244ee406-0242-43c6-88da-691af29bc13d")
-		(at 125.925 22.375)
+		(at 35.925 130.375)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C41"
@@ -11368,7 +11368,7 @@
 	(footprint "Package_DIP:DIP-14_W7.62mm"
 		(layer "F.Cu")
 		(uuid "260599e8-4c06-49ac-bae5-abb98c870e60")
-		(at 146.585 161.955)
+		(at 56.585 269.955)
 		(descr "14-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U18"
@@ -11564,7 +11564,7 @@
 			)
 		)
 		(point
-			(at 150.395 169.575)
+			(at 60.395 277.575)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "9050f1d7-5529-4372-861d-46fb3a986cf2")
@@ -11712,7 +11712,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "270798c8-89ef-485d-b80b-ece9309f2959")
-		(at 101.525 34.725)
+		(at 11.525 142.725)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C84"
@@ -11881,7 +11881,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "27719645-7fcb-480c-b2b3-b0903e6070e0")
-		(at 122.505 103.675)
+		(at 32.505 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R69"
@@ -12028,7 +12028,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "277fcef1-b876-4372-84ff-c3cb8b724621")
-		(at 202.825 22.375)
+		(at 112.825 130.375)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C54"
@@ -12175,7 +12175,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "2854866a-6b05-49bc-a8eb-c77eecab0618")
-		(at 226.475 104.225)
+		(at 136.475 212.225)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R85"
@@ -12355,7 +12355,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "28b00c64-1cce-4efb-87cf-f3e79132c8a0")
-		(at 158.675 119.525)
+		(at 68.675 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R110"
@@ -12535,7 +12535,7 @@
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "29121dd4-b660-4dd5-bd68-9018bc9aad1d")
-		(at 245.125 22.205)
+		(at 155.125 130.205)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C61"
@@ -12682,7 +12682,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "29154003-0304-42de-859e-ce387585dc5a")
-		(at 129.875 109.325)
+		(at 39.875 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R88"
@@ -12862,7 +12862,7 @@
 	(footprint "Package_DIP:DIP-8_W7.62mm"
 		(layer "F.Cu")
 		(uuid "2916eb51-98eb-467c-bd8f-91196e51bf53")
-		(at 188.885 149.145)
+		(at 98.885 257.145)
 		(descr "8-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U6"
@@ -13058,7 +13058,7 @@
 			)
 		)
 		(point
-			(at 192.695 152.955)
+			(at 102.695 260.955)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "95d512b1-ff32-4628-b780-5359aad9bb1b")
@@ -13152,7 +13152,7 @@
 	(footprint "Oscillator:Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm"
 		(layer "F.Cu")
 		(uuid "29ce4275-2ae5-4a5c-8881-11bfcc9f75c4")
-		(at 229.175 149.125)
+		(at 139.175 257.125)
 		(descr "Seiko Epson SG-210, Crystal Oscillator, 2.5x2.0mm package, SMD, https://support.epson.biz/td/api/doc_check.php?mode=dl&lang=en&Parts=SG-210SED")
 		(property "Reference" "U10"
 			(at 0 -2.2 0)
@@ -13315,7 +13315,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "2a33380e-a50b-4069-8dab-ca3df091df84")
-		(at 205.005 98.355)
+		(at 115.005 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R56"
@@ -13462,7 +13462,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "2a9ef028-17a8-40da-b6cd-6daa04076b96")
-		(at 214.125 139.425)
+		(at 124.125 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP19"
@@ -13562,7 +13562,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "2b4a540c-5eab-44aa-a1c7-1593b1d02e72")
-		(at 128.005 103.675)
+		(at 38.005 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R70"
@@ -13709,7 +13709,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "2f2ea5da-ccce-40f1-a35c-1d107ec9af6c")
-		(at 201.875 129.725)
+		(at 111.875 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R133"
@@ -13889,7 +13889,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "30bb6e5c-01ae-47d3-a0a4-9cccf37202bf")
-		(at 130.125 139.425)
+		(at 40.125 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP3"
@@ -13989,7 +13989,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "310339c9-e991-43e1-81be-e9cf9de23b67")
-		(at 239.795 44.825)
+		(at 149.795 152.825)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J29"
@@ -14150,7 +14150,7 @@
 	(footprint "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm"
 		(layer "F.Cu")
 		(uuid "31dcc917-3d17-467c-b04a-8d628c9a1bc2")
-		(at 241.975 149.39)
+		(at 151.975 257.39)
 		(descr "SSOP-8 2.9 x2.8mm Pitch 0.65mm")
 		(tags "SSOP-8 2.95x2.8mm Pitch 0.65mm")
 		(property "Reference" "U12"
@@ -14409,7 +14409,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "3210b223-e893-4c72-9365-605524197d7e")
-		(at 216.275 119.525)
+		(at 126.275 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R114"
@@ -14589,7 +14589,7 @@
 	(footprint "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "33482e77-0306-4d1f-a881-538ef6087cab")
-		(at 180.225 14.875)
+		(at 90.225 122.875)
 		(descr "C, Radial series, Radial, pin pitch=3.50mm, diameter=8mm, height=11.5mm, Non-Polar Electrolytic Capacitor")
 		(tags "C Radial series Radial pin pitch 3.50mm diameter 8mm height 11.5mm Non-Polar Electrolytic Capacitor")
 		(property "Reference" "C28"
@@ -14729,7 +14729,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "3453a287-7e36-45d7-bfdf-23ec7e42f4e4")
-		(at 137.195 43.495)
+		(at 47.195 151.495)
 		(descr "Through hole straight pin header, 1x03, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "J8"
@@ -14966,7 +14966,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "35a48185-1601-461a-8827-25d57ab0c140")
-		(at 109.225 1.525)
+		(at 19.225 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C2"
@@ -15135,7 +15135,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "35e46853-2eff-499c-8afb-98edf45dd9fe")
-		(at 187.475 88.925)
+		(at 97.475 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R29"
@@ -15315,7 +15315,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "36bb8ffb-85d2-40de-bf70-550936dfc58d")
-		(at 158.675 83.825)
+		(at 68.675 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R17"
@@ -15495,7 +15495,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "37802354-4e00-4671-bba1-ef80ea44e5c4")
-		(at 243.405 11.355)
+		(at 153.405 119.355)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C36"
@@ -15642,7 +15642,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "3963c181-61d9-4c0a-bcbe-2e835176476f")
-		(at 230.505 98.355)
+		(at 140.505 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R61"
@@ -15789,7 +15789,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "3993c81a-626f-492f-b67c-308d8bd1af0b")
-		(at 230.675 78.725)
+		(at 140.675 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R12"
@@ -15969,7 +15969,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "39b97fe0-31a1-4f92-9dcc-a02811ac6f8f")
-		(at 173.075 94.025)
+		(at 83.075 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R38"
@@ -16149,7 +16149,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "3a1e4b03-280b-47c4-bb37-194055876de5")
-		(at 101.075 124.625)
+		(at 11.075 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R116"
@@ -16329,7 +16329,7 @@
 	(footprint "Capacitor_SMD:CP_Elec_4x5.8"
 		(layer "F.Cu")
 		(uuid "3bb4bea0-e815-4dcf-8afe-db3c3f0bde88")
-		(at 189.975 23.625)
+		(at 99.975 131.625)
 		(descr "SMD capacitor, aluminum electrolytic, Panasonic, 4.0x5.8mm")
 		(tags "capacitor electrolytic")
 		(property "Reference" "C52"
@@ -16765,7 +16765,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "3ca4ad50-c498-4c5e-8cb4-4767d5f035b4")
-		(at 219.225 139.425)
+		(at 129.225 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP20"
@@ -16865,7 +16865,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "3cba4156-6fd2-4b70-adbd-cc91423ea8cf")
-		(at 225.405 98.355)
+		(at 135.405 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R60"
@@ -17012,7 +17012,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "3f24f14b-99a7-4659-84be-4e69e04e4b84")
-		(at 229.725 1.525)
+		(at 139.725 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C17"
@@ -17181,7 +17181,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "401db00c-9de8-4d4f-9145-5cb50ecba045")
-		(at 229.325 29.625)
+		(at 139.325 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C81"
@@ -17350,7 +17350,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "403b7ce3-e31b-4feb-8cbc-5709713fb106")
-		(at 184.605 98.355)
+		(at 94.605 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R52"
@@ -17497,7 +17497,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "41336573-3e7a-4326-8a25-319463b1eaf2")
-		(at 212.075 104.225)
+		(at 122.075 212.225)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R84"
@@ -17677,7 +17677,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "41ae02a5-22c1-4f79-88a9-6c9c3d4c7435")
-		(at 173.075 129.725)
+		(at 83.075 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R131"
@@ -17857,7 +17857,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "41dcd19c-c628-41b5-9b16-bf3f24d968b8")
-		(at 158.675 88.925)
+		(at 68.675 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R27"
@@ -18037,7 +18037,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "421ae03c-b996-4039-97b4-1944c39492cc")
-		(at 230.675 114.425)
+		(at 140.675 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R105"
@@ -18217,7 +18217,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "42641b32-1d77-4246-84e8-49da9b472ea5")
-		(at 101.075 42.975)
+		(at 11.075 150.975)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D10"
@@ -18480,7 +18480,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "428760d8-9bde-4f6a-9a32-87722f3227a9")
-		(at 139.425 34.725)
+		(at 49.425 142.725)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C88"
@@ -18649,7 +18649,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "42d1858e-9f2f-479e-b691-ace4253ad6a4")
-		(at 129.875 129.725)
+		(at 39.875 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R128"
@@ -18829,7 +18829,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "439af456-3e31-44e3-a231-3ff314fbd40f")
-		(at 133.319698 4.275)
+		(at 43.319698 112.275)
 		(descr "CP, Radial series, Radial, pin pitch=3.50mm, diameter=8mm, height=12mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 3.50mm diameter 8mm height 12mm Electrolytic Capacitor")
 		(property "Reference" "C5"
@@ -20560,7 +20560,7 @@
 	(footprint "Package_DIP:DIP-8_W7.62mm"
 		(layer "F.Cu")
 		(uuid "46279fb4-bfb0-48d9-9ca4-b2b71bb51632")
-		(at 153.485 149.145)
+		(at 63.485 257.145)
 		(descr "8-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U3"
@@ -20756,7 +20756,7 @@
 			)
 		)
 		(point
-			(at 157.295 152.955)
+			(at 67.295 260.955)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "4396e849-3fef-445c-a6ff-071e40f0f111")
@@ -20850,7 +20850,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "48605b05-9f7e-4ed0-8665-a37326e9faa1")
-		(at 143.505 103.455)
+		(at 53.505 211.455)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R73"
@@ -20997,7 +20997,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "48b4f1e4-db7e-4daa-bc20-3b964f2f71d1")
-		(at 183.725 29.625)
+		(at 93.725 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C75"
@@ -21166,7 +21166,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "497846cd-ad4d-4b14-8d68-3ae238150e9e")
-		(at 133.305 103.455)
+		(at 43.305 211.455)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R71"
@@ -21313,7 +21313,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "4994897f-8c6c-4d5b-b3d1-043af03960fd")
-		(at 187.475 109.325)
+		(at 97.475 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R92"
@@ -21493,7 +21493,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "49c22895-dda7-467f-90fa-45b9de46e5b2")
-		(at 213.064775 13.375)
+		(at 123.064775 121.375)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C32"
@@ -22844,7 +22844,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "49edceee-83eb-402b-be04-314428eb8728")
-		(at 136.905 21.955)
+		(at 46.905 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C43"
@@ -22991,7 +22991,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "4ab14f99-b48e-4ad4-9dc8-c66b5f6fd0ee")
-		(at 183.005 21.955)
+		(at 93.005 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C51"
@@ -23138,7 +23138,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "4ad07fbc-e4d8-4f7f-9e98-173ba41422b6")
-		(at 159.105 98.355)
+		(at 69.105 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R47"
@@ -23285,7 +23285,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "4b5ead09-6b31-4885-a590-9f18a367f477")
-		(at 158.675 78.725)
+		(at 68.675 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R7"
@@ -23465,7 +23465,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "4bef607c-d4a4-4dee-9e17-3a3422041b4e")
-		(at 200.175 34.475)
+		(at 110.175 142.475)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D5"
@@ -23728,7 +23728,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "4cea9d8a-d45d-4ff5-8d6b-36764be5a698")
-		(at 125.025 139.425)
+		(at 35.025 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP2"
@@ -23828,7 +23828,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "4d9d9004-5636-45c8-89cd-c42144206c52")
-		(at 181.805 103.675)
+		(at 91.805 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R80"
@@ -23975,7 +23975,7 @@
 	(footprint "Package_DIP:DIP-8_W7.62mm"
 		(layer "F.Cu")
 		(uuid "4e0cfd76-b9ef-4bda-9d98-985949009ca5")
-		(at 134.785 161.945)
+		(at 44.785 269.945)
 		(descr "8-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U17"
@@ -24171,7 +24171,7 @@
 			)
 		)
 		(point
-			(at 138.595 165.755)
+			(at 48.595 273.755)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "ff534340-ab00-498a-b423-32317c4f4089")
@@ -24265,7 +24265,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "4ea99774-7ebb-4df9-8da6-417a589186d2")
-		(at 115.475 109.325)
+		(at 25.475 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R87"
@@ -24445,7 +24445,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "4f87b5e1-5985-46ea-a8ef-a8a60f953a71")
-		(at 155.025 29.275)
+		(at 65.025 137.275)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C71"
@@ -24593,7 +24593,7 @@
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "4fd21cce-dd02-461c-b7ac-bb8d127ef14b")
-		(at 88.571 46.351 -90)
+		(at 78.571 46.351 -90)
 		(descr "Through hole straight socket strip, 1x20, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 1x20 2.54mm single row")
 		(property "Reference" "J1"
@@ -25012,7 +25012,7 @@
 	(footprint "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical"
 		(layer "F.Cu")
 		(uuid "5083b4ac-85b0-4867-a4c0-ae9b539dbbff")
-		(at 101.055 139.475)
+		(at 11.055 247.475)
 		(descr "Potentiometer, vertical, Trimmer, RM-065 https://components101.com/sites/default/files/component_datasheet/Preset%20Potentiometer%20%28Trimpot%29.pdf")
 		(tags "Potentiometer Trimmer RM-065")
 		(property "Reference" "RV3"
@@ -25465,7 +25465,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "54947dcd-cb93-47e6-a503-d8ebe1605e28")
-		(at 172.195 43.495)
+		(at 82.195 151.495)
 		(descr "Through hole straight pin header, 2x02, 2.54mm pitch, double rows")
 		(tags "Through hole pin header THT 2x02 2.54mm double row")
 		(property "Reference" "J20"
@@ -25731,7 +25731,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "552e7cb3-a6c5-4138-b9d2-08be0572ad98")
-		(at 148.395 43.495)
+		(at 58.395 151.495)
 		(descr "Through hole straight pin header, 1x03, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "J10"
@@ -25968,7 +25968,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "55a18427-064d-44fc-a008-a759dd818d2e")
-		(at 101.705 103.675)
+		(at 11.705 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R65"
@@ -26115,7 +26115,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "5688ce91-98cd-435e-aa59-62ace8ff7749")
-		(at 198.925 29.625)
+		(at 108.925 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C77"
@@ -26284,7 +26284,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "57ba027d-e0e2-491c-934f-b7cbd7734f85")
-		(at 101.075 78.725)
+		(at 11.075 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R3"
@@ -26464,7 +26464,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "580784d2-904b-4113-b270-690f288845a5")
-		(at 220.125 22.375)
+		(at 130.125 130.375)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C57"
@@ -26611,7 +26611,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "58642ef1-7db8-47dd-9652-048bf139a3b6")
-		(at 244.525 29.625)
+		(at 154.525 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C83"
@@ -26780,7 +26780,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "58bbb0e6-8084-449e-a9bf-5311ddacf6f0")
-		(at 170.805 103.675)
+		(at 80.805 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R78"
@@ -26927,7 +26927,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "595352cf-52fb-4ce8-8519-3dc6c6b38499")
-		(at 116.725 34.725)
+		(at 26.725 142.725)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C86"
@@ -27096,7 +27096,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "59a3e02a-97de-4a57-844d-61838923ad7c")
-		(at 187.475 78.725)
+		(at 97.475 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R9"
@@ -27276,7 +27276,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "5c38e6df-9b6c-4af2-9b74-40c1fe0d8ab5")
-		(at 115.475 88.925)
+		(at 25.475 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R24"
@@ -27456,7 +27456,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "5c9c543a-b7a5-4443-b2e3-5a34abdae9f2")
-		(at 111.725 149.125)
+		(at 21.725 257.125)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP28"
@@ -27556,7 +27556,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "5ccd8092-7765-468f-bf50-80bba32006f2")
-		(at 210.105 98.355)
+		(at 120.105 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R57"
@@ -27703,7 +27703,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "5d569723-e2b4-4896-a263-7ff3ebc649f0")
-		(at 153.995 43.495)
+		(at 63.995 151.495)
 		(descr "Through hole straight pin header, 1x03, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "J11"
@@ -27940,7 +27940,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "5f81dba9-bd83-4a4f-bae9-42cd9090ce76")
-		(at 221.475 64.125)
+		(at 131.475 172.125)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R1"
@@ -28120,7 +28120,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "626ff46e-fd57-4959-8879-e9f04809facd")
-		(at 117.205 103.455)
+		(at 27.205 211.455)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R68"
@@ -28267,7 +28267,7 @@
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "62c023c3-f385-436d-b887-e8d18a7c4add")
-		(at 148.925 29.105)
+		(at 58.925 137.105)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C70"
@@ -28414,7 +28414,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "63a52f5d-246f-460b-bbb5-0c128ace4432")
-		(at 201.875 124.625)
+		(at 111.875 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R123"
@@ -28594,7 +28594,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "63d130b8-a4d9-40e2-9f58-c91f298f1603")
-		(at 121.925 149.125)
+		(at 31.925 257.125)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP30"
@@ -28694,7 +28694,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "645a5a8b-729c-4c14-91e5-20ec7756c33f")
-		(at 158.675 109.325)
+		(at 68.675 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R90"
@@ -28874,7 +28874,7 @@
 	(footprint "Package_DIP:DIP-8_W7.62mm"
 		(layer "F.Cu")
 		(uuid "64980869-c1b2-4405-87d9-e329c8849714")
-		(at 177.085 149.145)
+		(at 87.085 257.145)
 		(descr "8-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U5"
@@ -29070,7 +29070,7 @@
 			)
 		)
 		(point
-			(at 180.895 152.955)
+			(at 90.895 260.955)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "e7bb05cb-0ec3-430c-adb9-f6778b9fcc0b")
@@ -29164,7 +29164,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "655f20da-22cd-4d3a-b3ec-b831eceb1fce")
-		(at 230.395 44.825)
+		(at 140.395 152.825)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J28"
@@ -29325,7 +29325,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "65f256ea-64a6-494c-806c-526012c55045")
-		(at 101.795 65.725)
+		(at 11.795 173.725)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J30"
@@ -29486,7 +29486,7 @@
 	(footprint "h7_seed_bench:Junction_1x03_P2.54mm_T-R-S"
 		(layer "F.Cu")
 		(uuid "670d5651-e8d9-46ed-baf3-6bbf07bffe34")
-		(at 154.195 65.725)
+		(at 64.195 173.725)
 		(descr "Junction: 3 through-hole pads for lab wires, named T R S. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J36"
@@ -29626,7 +29626,7 @@
 	(footprint "Package_DIP:DIP-8_W7.62mm"
 		(layer "F.Cu")
 		(uuid "676f1080-3697-4b75-81d3-dfaad9032de7")
-		(at 165.285 149.145)
+		(at 75.285 257.145)
 		(descr "8-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U4"
@@ -29822,7 +29822,7 @@
 			)
 		)
 		(point
-			(at 169.095 152.955)
+			(at 79.095 260.955)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "44689575-2279-447f-9eed-07509015314f")
@@ -29916,7 +29916,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "689407f3-f509-4b9d-87c2-2b6a2336a1c1")
-		(at 228.364775 13.375)
+		(at 138.364775 121.375)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C34"
@@ -31267,7 +31267,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "6a5db852-3581-4241-bae9-a7a12209a74f")
-		(at 160.925 29.625)
+		(at 70.925 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C72"
@@ -31436,7 +31436,7 @@
 	(footprint "Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm"
 		(layer "F.Cu")
 		(uuid "6aa5275a-1a88-4b34-be1c-407ed1716eb7")
-		(at 125.575 35.975)
+		(at 35.575 143.975)
 		(descr "C, Disc series, Radial, pin pitch=7.50mm, diameter*width=12.5*5.0mm^2, Capacitor, http://www.vishay.com/docs/28535/vy2series.pdf")
 		(tags "C Disc series Radial pin pitch 7.50mm diameter 12.5mm width 5.0mm Capacitor")
 		(property "Reference" "C87"
@@ -31605,7 +31605,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "6b261746-413e-491d-b088-130d3a33eb60")
-		(at 176.575 34.475)
+		(at 86.575 142.475)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D3"
@@ -31868,7 +31868,7 @@
 	(footprint "LED_THT:LED_D5.0mm"
 		(layer "F.Cu")
 		(uuid "6b63e343-c575-4663-ab11-e0d03e4daa3d")
-		(at 229.965 36.435)
+		(at 139.965 144.435)
 		(descr "LED, diameter 5.0mm, 2 pins, http://cdn-reichelt.de/documents/datenblatt/A500/LL-504BC2E-009.pdf, generated by kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "D8"
@@ -32028,7 +32028,7 @@
 			)
 		)
 		(point
-			(at 231.235 36.435)
+			(at 141.235 144.435)
 			(size 2)
 			(layer "F.Fab")
 			(uuid "4b4627ad-d5e4-461b-bae4-8d40c96a5685")
@@ -32067,7 +32067,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "6b9ffdc5-8d5f-43fe-b7a2-859e13c18857")
-		(at 101.075 99.125)
+		(at 11.075 207.125)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R43"
@@ -32247,7 +32247,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "6e483146-a886-487e-9f69-fb8fb1769a46")
-		(at 115.475 94.025)
+		(at 25.475 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R34"
@@ -32427,7 +32427,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "706654db-ae03-48d2-842d-48501137ce08")
-		(at 101.075 129.725)
+		(at 11.075 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R126"
@@ -32607,7 +32607,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "70cbc7bf-0e5a-4878-b3bb-0058eb84f50c")
-		(at 115.475 99.125)
+		(at 25.475 207.125)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R44"
@@ -32787,7 +32787,7 @@
 	(footprint "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "710e50f8-57de-4158-9ab2-daf04d578e64")
-		(at 169.625 14.875)
+		(at 79.625 122.875)
 		(descr "C, Radial series, Radial, pin pitch=3.50mm, diameter=8mm, height=11.5mm, Non-Polar Electrolytic Capacitor")
 		(tags "C Radial series Radial pin pitch 3.50mm diameter 8mm height 11.5mm Non-Polar Electrolytic Capacitor")
 		(property "Reference" "C27"
@@ -32927,7 +32927,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_SW-GND"
 		(layer "F.Cu")
 		(uuid "713cc7ef-c5f8-432d-a4b2-4b8acf1c7564")
-		(at 129.995 65.725)
+		(at 39.995 173.725)
 		(descr "Junction: 2 through-hole pads for lab wires, named SW GND. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J33"
@@ -33046,7 +33046,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "720054f0-6757-478d-9211-7c9bc77aa44a")
-		(at 173.075 78.725)
+		(at 83.075 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R8"
@@ -33226,7 +33226,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "7338bef2-1aaa-4815-9534-daad0b27e715")
-		(at 142.005 21.955)
+		(at 52.005 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C44"
@@ -33373,7 +33373,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "73cddf8b-eda8-452e-9db3-b9f2f3859c43")
-		(at 192.805 103.675)
+		(at 102.805 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R82"
@@ -33520,7 +33520,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "75081950-896d-4451-a45e-745922526651")
-		(at 107.005 103.455)
+		(at 17.005 211.455)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R66"
@@ -33667,7 +33667,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "75d9cfff-f026-4a5f-923c-fc0f019b8c72")
-		(at 173.525 1.525)
+		(at 83.525 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C10"
@@ -33836,7 +33836,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "762b98f2-269f-4234-bf25-df9cdd675ddf")
-		(at 187.475 94.025)
+		(at 97.475 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R39"
@@ -34016,7 +34016,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_T-S"
 		(layer "F.Cu")
 		(uuid "76b9192d-d282-4177-a475-005d086aaa99")
-		(at 214.595 44.825)
+		(at 124.595 152.825)
 		(descr "Junction: 2 through-hole pads for lab wires, named T S. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J26"
@@ -34135,7 +34135,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "77017850-4229-492c-8540-9a23c4b9f4b1")
-		(at 119.925 139.425)
+		(at 29.925 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP1"
@@ -34235,7 +34235,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "773f87c4-2b3b-4438-a567-da1061d9890e")
-		(at 177.125 22.375)
+		(at 87.125 130.375)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C50"
@@ -34382,7 +34382,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "79ef7de1-d8de-49ab-81b1-14ec725be94a")
-		(at 222.125 1.525)
+		(at 132.125 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C16"
@@ -34551,7 +34551,7 @@
 	(footprint "Package_TO_SOT_SMD:SOT-23-3"
 		(layer "F.Cu")
 		(uuid "7b2e758b-06eb-4c1a-a0f3-0602978ffc43")
-		(at 235.075 149.325)
+		(at 145.075 257.325)
 		(descr "SOT, 3 Pin (JEDEC MO-178 inferred 3-pin variant https://www.jedec.org/document_search?search_api_views_fulltext=MO-178)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U11"
@@ -34918,7 +34918,7 @@
 	(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 		(layer "F.Cu")
 		(uuid "7cd8ae93-db56-40d7-bc80-a351f417ddcf")
-		(at 109.925 163.26)
+		(at 19.925 271.26)
 		(descr "SOIC, 8 Pin (JEDEC MS-012AA, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_8.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U14"
@@ -35275,7 +35275,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "7d5e3f79-5129-4a48-b4f3-0012b4c7e507")
-		(at 173.075 83.825)
+		(at 83.075 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R18"
@@ -35455,7 +35455,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "7d79d9ab-b7b5-44d7-9590-496acdc3a562")
-		(at 201.875 119.525)
+		(at 111.875 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R113"
@@ -35635,7 +35635,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "7dc46900-20d7-46dd-b159-8c87ee1575f8")
-		(at 101.075 119.525)
+		(at 11.075 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R106"
@@ -35815,7 +35815,7 @@
 	(footprint "Package_TO_SOT_THT:TO-220-3_Vertical"
 		(layer "F.Cu")
 		(uuid "7fa6a9b6-620d-4e4f-9f6b-a2e9f7e305b2")
-		(at 142.535 151.025)
+		(at 52.535 259.025)
 		(descr "TO-220-3, Vertical, RM 2.54mm, see https://www.vishay.com/docs/66542/to-220-1.pdf")
 		(tags "TO-220-3 Vertical RM 2.54mm")
 		(property "Reference" "U2"
@@ -36053,7 +36053,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "7fca348d-ddd2-4123-ae25-39c0801c96d6")
-		(at 244.725 139.425)
+		(at 154.725 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP25"
@@ -36153,7 +36153,7 @@
 	(footprint "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "80cf8ff2-8c74-4503-b81e-97e457b550a9")
-		(at 133.125 14.875)
+		(at 43.125 122.875)
 		(descr "C, Radial series, Radial, pin pitch=3.50mm, diameter=8mm, height=11.5mm, Non-Polar Electrolytic Capacitor")
 		(tags "C Radial series Radial pin pitch 3.50mm diameter 8mm height 11.5mm Non-Polar Electrolytic Capacitor")
 		(property "Reference" "C23"
@@ -36293,7 +36293,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "8104406a-920a-414a-99e4-ddbd9b59ff78")
-		(at 115.475 124.625)
+		(at 25.475 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R117"
@@ -36473,7 +36473,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "8118f138-9f95-42a3-b162-8fd92d60777f")
-		(at 193.725 139.425)
+		(at 103.725 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP15"
@@ -36573,7 +36573,7 @@
 	(footprint "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical"
 		(layer "F.Cu")
 		(uuid "8178fad2-20ad-48aa-a866-6300d0e5ff65")
-		(at 230.655 129.775)
+		(at 140.655 237.775)
 		(descr "Potentiometer, vertical, Trimmer, RM-065 https://components101.com/sites/default/files/component_datasheet/Preset%20Potentiometer%20%28Trimpot%29.pdf")
 		(tags "Potentiometer Trimmer RM-065")
 		(property "Reference" "RV1"
@@ -37026,7 +37026,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "817eb767-2151-4f52-8ef6-4a7762fcf38e")
-		(at 185.485 65.355)
+		(at 95.485 173.355)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q1"
@@ -37238,7 +37238,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "82457f3d-0434-41f3-9298-af6505bd7127")
-		(at 144.275 88.925)
+		(at 54.275 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R26"
@@ -37418,7 +37418,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "827d2d06-f51b-4159-af69-5ec840258d2e")
-		(at 201.875 83.825)
+		(at 111.875 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R20"
@@ -37598,7 +37598,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "8286a4c9-47ae-465a-80f7-270ae9f12bce")
-		(at 208.705 21.955)
+		(at 118.705 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C55"
@@ -37745,7 +37745,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "843aab6c-f569-476b-8eff-5faf783fc18a")
-		(at 143.264775 2.775)
+		(at 53.264775 110.775)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C6"
@@ -39096,7 +39096,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "84a7a61f-401f-4e30-a3eb-b882aa73e5b1")
-		(at 115.475 78.725)
+		(at 25.475 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R4"
@@ -39276,7 +39276,7 @@
 	(footprint "h7_seed_bench:Junction_1x03_P2.54mm_T-S-TN"
 		(layer "F.Cu")
 		(uuid "89d0d10d-ba31-4609-b497-7301725ad834")
-		(at 200.795 44.825)
+		(at 110.795 152.825)
 		(descr "Junction: 3 through-hole pads for lab wires, named T S TN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J24"
@@ -39416,7 +39416,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "8a6d57d1-e953-4a25-8985-ab0cd8345ded")
-		(at 144.275 129.725)
+		(at 54.275 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R129"
@@ -39596,7 +39596,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "8a8facc8-51fc-4fda-88bf-dd19c15874dc")
-		(at 112.875 42.975)
+		(at 22.875 150.975)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D11"
@@ -39859,7 +39859,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "8c0de2c5-f376-4f38-b7c6-05f23c9ad59b")
-		(at 158.675 124.625)
+		(at 68.675 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R120"
@@ -40039,7 +40039,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "8d55c1f0-2aa5-416d-b7f8-0b1ef20698ad")
-		(at 180.395 43.505)
+		(at 90.395 151.505)
 		(descr "Through hole straight pin header, 1x07, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x07 2.54mm single row")
 		(property "Reference" "J21"
@@ -40312,7 +40312,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "8d7d75ed-3dbf-4a1b-a94c-f53af742b0d3")
-		(at 230.675 88.925)
+		(at 140.675 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R32"
@@ -40492,7 +40492,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "8dad8d91-23ab-43f9-817f-d8bfcb4c335d")
-		(at 153.325 12.125)
+		(at 63.325 120.125)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C25"
@@ -40661,7 +40661,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "8db13586-0279-4743-8293-c2d9b785f252")
-		(at 150.625 1.525)
+		(at 60.625 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C7"
@@ -40830,7 +40830,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "8ef0d227-efbf-4de1-a712-9b441fec7d1f")
-		(at 216.275 78.725)
+		(at 126.275 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R11"
@@ -41010,7 +41010,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "8fca4321-9c7b-4f4f-a7f8-53b5a0aca9bf")
-		(at 109.125 34.725)
+		(at 19.125 142.725)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C85"
@@ -41179,7 +41179,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "8fe436f3-7b5c-4306-966a-c3ad476a268f")
-		(at 164.205 98.355)
+		(at 74.205 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R48"
@@ -41326,7 +41326,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "9012bd12-c0e8-4ce8-8673-e4028160f8c0")
-		(at 216.275 109.325)
+		(at 126.275 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R94"
@@ -41506,7 +41506,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "907c20d2-ed68-4a40-bc30-352c5fb33ef7")
-		(at 240.705 98.355)
+		(at 150.705 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R63"
@@ -41653,7 +41653,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "921aeb59-5312-4f6b-a93d-5c9159aab815")
-		(at 194.805 98.355)
+		(at 104.805 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R54"
@@ -41800,7 +41800,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "921dced8-0221-4d8e-9b3a-20955fff7577")
-		(at 145.425 139.425)
+		(at 55.425 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP6"
@@ -41900,7 +41900,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "92458b00-e46b-409b-bdbd-c8ed050d665e")
-		(at 176.125 29.625)
+		(at 86.125 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C74"
@@ -42069,7 +42069,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_T-R-S-RN"
 		(layer "F.Cu")
 		(uuid "928f5959-ffc9-46da-a366-23008c52725f")
-		(at 146.795 65.725)
+		(at 56.795 173.725)
 		(descr "Junction: 4 through-hole pads for lab wires, named T R S RN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J35"
@@ -42230,7 +42230,7 @@
 	(footprint "Diode_SMD:D_SOD-323"
 		(layer "F.Cu")
 		(uuid "92df59fd-95b8-42b4-9d43-942ee6af83a7")
-		(at 224.37 34.175)
+		(at 134.37 142.175)
 		(descr "SOD-323")
 		(tags "SOD-323")
 		(property "Reference" "D7"
@@ -42497,7 +42497,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "971017c1-8339-4e40-bc39-e9d0b5f270b3")
-		(at 203.925 139.425)
+		(at 113.925 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP17"
@@ -42597,7 +42597,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "97243787-342d-403b-8be8-3afcb06b17e2")
-		(at 129.875 114.425)
+		(at 39.875 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R98"
@@ -42777,7 +42777,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "97d1e7ec-093e-4c27-8e4b-77a01dda8601")
-		(at 220.305 98.355)
+		(at 130.305 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R59"
@@ -42924,7 +42924,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "98904dab-8dcc-4c1e-960c-16f3191bbb20")
-		(at 220.425 12.125)
+		(at 130.425 120.125)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C33"
@@ -43093,7 +43093,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "9a42884d-e454-40e6-a50c-70a9cab9b4df")
-		(at 215.205 98.355)
+		(at 125.205 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R58"
@@ -43240,7 +43240,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "9b069869-fef1-4c09-9703-fcb815af6725")
-		(at 173.075 88.925)
+		(at 83.075 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R28"
@@ -43420,7 +43420,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "9b5613f3-d86e-42dc-9618-e9c1bce5111e")
-		(at 173.075 124.625)
+		(at 83.075 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R121"
@@ -43600,7 +43600,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "9cb9b065-737c-473d-84fe-a1d74f898972")
-		(at 189.825 12.125)
+		(at 99.825 120.125)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C29"
@@ -43769,7 +43769,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "9e1ec57e-271c-4b4a-a9de-329f40d266f2")
-		(at 169.305 98.355)
+		(at 79.305 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R49"
@@ -43916,7 +43916,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "9e27b33b-182c-4247-98cd-7c6cd6e407ed")
-		(at 160.725 139.425)
+		(at 70.725 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP9"
@@ -44016,7 +44016,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "9f5bb285-7c2b-4301-ab50-fc3c17df03f4")
-		(at 152.205 21.955)
+		(at 62.205 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C46"
@@ -44163,7 +44163,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "9f7efc2d-4726-419f-b79e-2c6f0f013d41")
-		(at 187.305 103.675)
+		(at 97.305 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R81"
@@ -44310,7 +44310,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "9ff04d19-fb7c-49e5-bc88-5fb42404d3c9")
-		(at 148.805 103.675)
+		(at 58.805 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R74"
@@ -44457,7 +44457,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "a3c8cacb-10f8-487e-986d-718b8c673e1d")
-		(at 159.805 103.675)
+		(at 69.805 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R76"
@@ -44604,7 +44604,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "a3f8e210-8633-43cf-9c40-eca4743dee7d")
-		(at 226.825 22.375)
+		(at 136.825 130.375)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C58"
@@ -44751,7 +44751,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "a4be6984-0316-4fcb-9bf5-58e1533334a7")
-		(at 144.275 119.525)
+		(at 54.275 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R109"
@@ -44931,7 +44931,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "a53fe119-a4da-45f0-a1ee-a7316ce34de3")
-		(at 235.605 98.355)
+		(at 145.605 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R62"
@@ -45078,7 +45078,7 @@
 	(footprint "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "a5a5cb28-d038-425a-8f87-68f0073d36cf")
-		(at 161.875 34.825)
+		(at 71.875 142.825)
 		(descr "Diode, DO-41_SOD81 series, Axial, Horizontal, pin pitch=10.16mm, length*diameter=5.2*2.7mm^2, https://www.diodes.com/assets/Package-Files/DO-41-Plastic.pdf")
 		(tags "Diode DO-41_SOD81 series Axial Horizontal pin pitch 10.16mm  length 5.2mm diameter 2.7mm")
 		(property "Reference" "D2"
@@ -45341,7 +45341,7 @@
 	(footprint "Capacitor_SMD:CP_Elec_4x5.8"
 		(layer "F.Cu")
 		(uuid "a6c8ef2a-e8c3-4748-aa6d-096e5e8f8806")
-		(at 164.275 23.625)
+		(at 74.275 131.625)
 		(descr "SMD capacitor, aluminum electrolytic, Panasonic, 4.0x5.8mm")
 		(tags "capacitor electrolytic")
 		(property "Reference" "C48"
@@ -45777,7 +45777,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "a7a2b6cc-0c84-4f11-8273-bfaae64bd0e8")
-		(at 144.275 124.625)
+		(at 54.275 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R119"
@@ -45957,7 +45957,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "a8921a05-d72a-4bfb-a2bf-2b2512672cd3")
-		(at 187.475 129.725)
+		(at 97.475 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R132"
@@ -46137,7 +46137,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "a8ccb449-647b-4065-ba56-80a67dd9b021")
-		(at 173.075 119.525)
+		(at 83.075 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R111"
@@ -46317,7 +46317,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "a9792644-ca14-4548-9d9f-168017412bd9")
-		(at 111.195 65.725)
+		(at 21.195 173.725)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J31"
@@ -46478,7 +46478,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "a99a22ee-4b4e-4c81-8008-4aa6fa8ef3f6")
-		(at 125.925 29.275)
+		(at 35.925 137.275)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C66"
@@ -46625,7 +46625,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "a9a87372-2421-4651-a4a9-87aaf12e4e73")
-		(at 214.525 1.525)
+		(at 124.525 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C15"
@@ -46794,7 +46794,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "a9e108d9-5a79-4242-a060-388dfe8910c5")
-		(at 106.625 149.125)
+		(at 16.625 257.125)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP27"
@@ -46894,7 +46894,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "aa888dad-0a55-48f2-ab32-0d0975570459")
-		(at 101.525 12.125)
+		(at 11.525 120.125)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C19"
@@ -47063,7 +47063,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "aaa3bbd2-ed8c-4c09-97a1-45a77f63b050")
-		(at 158.675 129.725)
+		(at 68.675 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R130"
@@ -47243,7 +47243,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "aaec23a6-a0b0-4e37-b7e7-8b3ccc3926d8")
-		(at 216.275 129.725)
+		(at 126.275 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R134"
@@ -47423,7 +47423,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_SW-GND"
 		(layer "F.Cu")
 		(uuid "ab1d7910-fe8c-458a-b0b1-58f1b57a4f67")
-		(at 138.395 65.725)
+		(at 48.395 173.725)
 		(descr "Junction: 2 through-hole pads for lab wires, named SW GND. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J34"
@@ -47542,7 +47542,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "ab2deeed-561e-4b90-aca1-87ef3f6b0310")
-		(at 188.625 139.425)
+		(at 98.625 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP14"
@@ -47642,7 +47642,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "ac77b9c8-38ad-4a7f-a040-0aa9e742ad46")
-		(at 116.825 149.125)
+		(at 26.825 257.125)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP29"
@@ -47742,7 +47742,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "acc904e1-a79a-44ae-8dd4-637eb7750686")
-		(at 171.205 21.955)
+		(at 81.205 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C49"
@@ -47889,7 +47889,7 @@
 	(footprint "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "ad2daa11-2dd2-4424-ad52-d13f7f42265a")
-		(at 146.875 34.825)
+		(at 56.875 142.825)
 		(descr "Diode, DO-41_SOD81 series, Axial, Horizontal, pin pitch=10.16mm, length*diameter=5.2*2.7mm^2, https://www.diodes.com/assets/Package-Files/DO-41-Plastic.pdf")
 		(tags "Diode DO-41_SOD81 series Axial Horizontal pin pitch 10.16mm  length 5.2mm diameter 2.7mm")
 		(property "Reference" "D1"
@@ -48152,7 +48152,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "ad436d6d-e0ed-454a-bc0f-9e37f4661788")
-		(at 102.325 29.275)
+		(at 12.325 137.275)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C62"
@@ -48299,7 +48299,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "ad97f81f-f146-4602-90a7-0bc52c3bddbd")
-		(at 129.875 99.125)
+		(at 39.875 207.125)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R45"
@@ -48479,7 +48479,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_T-S"
 		(layer "F.Cu")
 		(uuid "af30425a-6cab-4b9c-951c-41574313dc38")
-		(at 208.195 44.825)
+		(at 118.195 152.825)
 		(descr "Junction: 2 through-hole pads for lab wires, named T S. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J25"
@@ -48598,7 +48598,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "af85502b-46f4-4bcd-97d3-9b2ac84e3fa7")
-		(at 144.275 78.725)
+		(at 54.275 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R6"
@@ -48778,7 +48778,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "b5695263-e7d6-4056-83a2-f8fe7e300f1e")
-		(at 158.675 94.025)
+		(at 68.675 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R37"
@@ -48958,7 +48958,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "b5de321b-96c7-4bf7-ad43-9cc919371829")
-		(at 236.925 29.625)
+		(at 146.925 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C82"
@@ -49127,7 +49127,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "b600971b-ded8-4fa0-8f58-28cd7d31bbcd")
-		(at 197.675 104.225)
+		(at 107.675 212.225)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R83"
@@ -49307,7 +49307,7 @@
 	(footprint "Package_TO_SOT_SMD:SOT-23-5"
 		(layer "F.Cu")
 		(uuid "b63b9ac3-1877-48fe-80eb-4b0f58c7cb7b")
-		(at 102.075 162.3)
+		(at 12.075 270.3)
 		(descr "SOT, 5 Pin (JEDEC MO-178 Var AA https://www.jedec.org/document_search?search_api_views_fulltext=MO-178)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U13"
@@ -49690,7 +49690,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "b6592a66-5134-447b-bd90-3c6c9a024378")
-		(at 109.025 29.275)
+		(at 19.025 137.275)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C63"
@@ -49837,7 +49837,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "b69b97b1-5938-4b8d-80aa-6eb0052330df")
-		(at 129.875 78.725)
+		(at 39.875 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R5"
@@ -50017,7 +50017,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "b7031282-8477-4d2c-b808-a4b339cfb7d4")
-		(at 168.525 29.625)
+		(at 78.525 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C73"
@@ -50186,7 +50186,7 @@
 	(footprint "Package_SO:Texas_DGN0008D_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x2.94mm_Mask1.57x1.89mm"
 		(layer "F.Cu")
 		(uuid "b7bd32d1-674b-485b-8a1d-f4fea65c1456")
-		(at 118.905 162.28)
+		(at 28.905 270.28)
 		(descr "Texas DGN0008D VSSOP, 8 Pin (https://www.ti.com/lit/ds/symlink/tpa711.pdf)")
 		(tags "Texas VSSOP SO")
 		(property "Reference" "U15"
@@ -50585,7 +50585,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "b8de2876-61c9-4dec-8f7f-53a88e654c2e")
-		(at 199.905 98.355)
+		(at 109.905 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R55"
@@ -50732,7 +50732,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "b9668eff-9b36-4b1a-92ea-5c5e02c9b499")
-		(at 155.625 139.425)
+		(at 65.625 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP8"
@@ -50832,7 +50832,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_9V-GND"
 		(layer "F.Cu")
 		(uuid "b96ace0d-6ced-4fa5-bdf9-dfac3cad196c")
-		(at 185.995 44.825)
+		(at 95.995 152.825)
 		(descr "Junction: 2 through-hole pads for lab wires, named +9V GND. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J22"
@@ -50951,7 +50951,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "b9f0ee4a-eab5-4ed6-ab07-1c8fcd0190c0")
-		(at 214.285 65.355)
+		(at 124.285 173.355)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q5"
@@ -51163,7 +51163,7 @@
 	(footprint "Package_TO_SOT_SMD:SOT-23-5"
 		(layer "F.Cu")
 		(uuid "bac401c5-4964-468d-9257-a311157d5c62")
-		(at 223.275 149.5)
+		(at 133.275 257.5)
 		(descr "SOT, 5 Pin (JEDEC MO-178 Var AA https://www.jedec.org/document_search?search_api_views_fulltext=MO-178)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U9"
@@ -51546,7 +51546,7 @@
 	(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y"
 		(layer "F.Cu")
 		(uuid "bb7f38f7-2cb4-416d-ade6-c13989cb6522")
-		(at 175.76 64.26)
+		(at 85.76 172.26)
 		(descr "Omron G6K-2P-Y relay package http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf")
 		(tags "Omron G6K-2P-Y relay")
 		(property "Reference" "K2"
@@ -51929,7 +51929,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "bb85a8ac-0836-40f5-b957-a488b0adba37")
-		(at 102.325 22.375)
+		(at 12.325 130.375)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C37"
@@ -52076,7 +52076,7 @@
 	(footprint "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "bcd9c2cd-c0d5-48d8-b2f4-854dae365d7e")
-		(at 183.225 139.725)
+		(at 93.225 247.725)
 		(descr "wire loop as test point, loop diameter 2.5mm, hole diameter 1.0mm")
 		(tags "test point wire loop bead")
 		(property "Reference" "TP13"
@@ -52228,7 +52228,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "bec5fe60-8575-4e55-ba39-656cab44364e")
-		(at 201.875 109.325)
+		(at 111.875 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R93"
@@ -52408,7 +52408,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "bec920db-e9e3-4516-a5f2-796275ebcfcb")
-		(at 187.475 114.425)
+		(at 97.475 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R102"
@@ -52588,7 +52588,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "bf0f123c-64e0-4115-a29a-6b395331dc43")
-		(at 201.875 78.725)
+		(at 111.875 186.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R10"
@@ -52768,7 +52768,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "bf95fa67-15b7-4940-82b5-115aae8a8821")
-		(at 143.605 28.855)
+		(at 53.605 136.855)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C69"
@@ -52915,7 +52915,7 @@
 	(footprint "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "c0489458-ea91-4754-bc86-c7c64a40ddb1")
-		(at 171.825 139.725)
+		(at 81.825 247.725)
 		(descr "wire loop as test point, loop diameter 2.5mm, hole diameter 1.0mm")
 		(tags "test point wire loop bead")
 		(property "Reference" "TP11"
@@ -53067,7 +53067,7 @@
 	(footprint "Connector_USB:USB_C_Receptacle_GCT_USB4085"
 		(layer "F.Cu")
 		(uuid "c0ebd2d4-c83f-4aac-860a-c21b2931091f")
-		(at 160.125 42.785)
+		(at 70.125 150.785)
 		(descr "USB 2.0 Type C Receptacle, https://gct.co/Files/Drawings/USB4085.pdf")
 		(tags "USB Type-C Receptacle Through-hole Right angle")
 		(property "Reference" "J19"
@@ -53489,7 +53489,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "c282f179-4b85-431c-afbf-3da21e389c0e")
-		(at 101.864775 2.775)
+		(at 11.864775 110.775)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C1"
@@ -54840,7 +54840,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "c2d21393-2638-4947-a6b8-f0ae6c297e7e")
-		(at 179.505 98.355)
+		(at 89.505 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R51"
@@ -54987,7 +54987,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "c35e971b-b86e-443e-8c28-37131255c882")
-		(at 120.005 28.855)
+		(at 30.005 136.855)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C65"
@@ -55134,7 +55134,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "c49cb89d-3476-4f6d-82f5-c25cb1ad5deb")
-		(at 199.085 65.355)
+		(at 109.085 173.355)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q3"
@@ -55346,7 +55346,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "c5d1b8f9-72b4-425b-8f8a-a4491ca3334e")
-		(at 115.475 83.825)
+		(at 25.475 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R14"
@@ -55526,7 +55526,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "c6e8d9a0-1ff6-4a50-acea-ffc5d164fb03")
-		(at 154.305 103.675)
+		(at 64.305 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R75"
@@ -55673,7 +55673,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "c7f84a7d-edde-4089-9000-94d0f847fc66")
-		(at 173.075 114.425)
+		(at 83.075 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R101"
@@ -55853,7 +55853,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "c8824219-97e8-4249-b6e9-33c402afaf31")
-		(at 198.825 139.425)
+		(at 108.825 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP16"
@@ -55953,7 +55953,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "caa9ae31-e854-4d95-8930-4dae7f123515")
-		(at 109.464775 13.375)
+		(at 19.464775 121.375)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C20"
@@ -57304,7 +57304,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "cb4b8aab-7fef-4b18-b7c3-31334fa21641")
-		(at 233.525 22.375)
+		(at 143.525 130.375)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C59"
@@ -57451,7 +57451,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "cc99b051-4163-4d30-a302-3606022afa2a")
-		(at 129.875 119.525)
+		(at 39.875 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R108"
@@ -57631,7 +57631,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "ce3533c5-8d2d-40b6-9c60-e6c49ec6862f")
-		(at 214.125 29.625)
+		(at 124.125 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C79"
@@ -57800,7 +57800,7 @@
 	(footprint "LED_THT:LED_D5.0mm"
 		(layer "F.Cu")
 		(uuid "ce7c86c0-127b-45e9-b6bf-1c9594daf32b")
-		(at 238.465 36.435)
+		(at 148.465 144.435)
 		(descr "LED, diameter 5.0mm, 2 pins, http://cdn-reichelt.de/documents/datenblatt/A500/LL-504BC2E-009.pdf, generated by kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "D9"
@@ -57960,7 +57960,7 @@
 			)
 		)
 		(point
-			(at 239.735 36.435)
+			(at 149.735 144.435)
 			(size 2)
 			(layer "F.Fab")
 			(uuid "520fbf78-e0c4-41da-a8c8-90c909d870bc")
@@ -57999,7 +57999,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "cfa4d945-c1cd-485f-ae82-5ebd36878b0f")
-		(at 101.075 83.825)
+		(at 11.075 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R13"
@@ -58179,7 +58179,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "d054845f-ec76-4177-96a7-2fb1a5140c4d")
-		(at 209.025 139.425)
+		(at 119.025 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP18"
@@ -58279,7 +58279,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "d48950f0-3087-4da3-a178-b962b5b43de5")
-		(at 116.825 12.125)
+		(at 26.825 120.125)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C21"
@@ -58448,7 +58448,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "d4c489cb-9666-4934-bcce-a79717ea8d41")
-		(at 221.725 29.625)
+		(at 131.725 137.625)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C80"
@@ -58617,7 +58617,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "d75e3633-76e5-4434-bd82-54cb426a8674")
-		(at 147.105 21.955)
+		(at 57.105 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C45"
@@ -58764,7 +58764,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "d76c3481-2f92-44c8-8587-45afae6b2c70")
-		(at 124.764775 2.775)
+		(at 34.764775 110.775)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C4"
@@ -60115,7 +60115,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "d8423d0c-b081-45a4-865d-63141176fd3e")
-		(at 165.305 103.675)
+		(at 75.305 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R77"
@@ -60262,7 +60262,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "d9013e56-47ed-4049-bdbf-473267dc172f")
-		(at 140.325 139.425)
+		(at 50.325 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP5"
@@ -60362,7 +60362,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "d905b8d4-9ffd-43c7-97c8-ef379a1bee80")
-		(at 230.675 124.625)
+		(at 140.675 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R125"
@@ -60542,7 +60542,7 @@
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "d9e4132d-1fe3-4d8b-bac5-a0ca26522ffd")
-		(at 239.625 22.205)
+		(at 149.625 130.205)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C60"
@@ -60689,7 +60689,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "da486405-3881-463c-979d-d27f35351b3f")
-		(at 201.875 94.025)
+		(at 111.875 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R40"
@@ -60869,7 +60869,7 @@
 	(footprint "h7_seed_bench:Junction_1x02_P2.54mm_T-S"
 		(layer "F.Cu")
 		(uuid "da80293a-da0f-49a5-aeda-9df9c4d0daa4")
-		(at 194.395 44.825)
+		(at 104.395 152.825)
 		(descr "Junction: 2 through-hole pads for lab wires, named T S. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J23"
@@ -60988,7 +60988,7 @@
 	(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y"
 		(layer "F.Cu")
 		(uuid "db28c008-1e0d-4ec4-8673-2f914c92ba33")
-		(at 166.36 64.26)
+		(at 76.36 172.26)
 		(descr "Omron G6K-2P-Y relay package http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf")
 		(tags "Omron G6K-2P-Y relay")
 		(property "Reference" "K1"
@@ -61371,7 +61371,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "dc4232e9-964c-4ed5-86bd-0a70da157002")
-		(at 216.275 124.625)
+		(at 126.275 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R124"
@@ -61551,7 +61551,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "dc9d9df5-8ea9-44f0-ab06-6bcd36baa8e4")
-		(at 234.525 139.425)
+		(at 144.525 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP23"
@@ -61651,7 +61651,7 @@
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "de60b897-0890-4708-830a-b4f28baee716")
-		(at 214.025 22.205)
+		(at 124.025 130.205)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C56"
@@ -61798,7 +61798,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "de8d2f6f-e7a2-4c0f-b8eb-cfbb70366771")
-		(at 116.825 1.525)
+		(at 26.825 109.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C3"
@@ -61967,7 +61967,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "dea7a010-7726-4ae1-a948-5b7ac11d4619")
-		(at 187.475 119.525)
+		(at 97.475 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R112"
@@ -62147,7 +62147,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "df61de2e-0d0f-4288-984a-44ca6c51bc67")
-		(at 135.225 139.425)
+		(at 45.225 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP4"
@@ -62247,7 +62247,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "dfca8fb8-740a-498f-8fdc-d438db0e20b3")
-		(at 101.525 149.125)
+		(at 11.525 257.125)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP26"
@@ -62347,7 +62347,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "dff4dd7d-a2fe-455d-9ec2-52425914dd6b")
-		(at 205.125 12.125)
+		(at 115.125 120.125)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C31"
@@ -62516,7 +62516,7 @@
 	(footprint "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN"
 		(layer "F.Cu")
 		(uuid "e086e1b7-a153-41ab-823c-ea82c926b5cd")
-		(at 120.595 65.725)
+		(at 30.595 173.725)
 		(descr "Junction: 4 through-hole pads for lab wires, named GND NODE VREF BTN. Pads copied from Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical (1.0 mm drill, over the 22 AWG 7/30 conductor .030 in = 0.762 mm by 0.238 mm; Quabbin 7535 rev 03). CR-BENCH-JUNCTION-FOOTPRINTS.")
 		(tags "junction wire pads THT 2.54mm")
 		(property "Reference" "J32"
@@ -62677,7 +62677,7 @@
 	(footprint "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "e16155b0-41d8-41b6-9f2e-ee62cf211462")
-		(at 177.525 139.725)
+		(at 87.525 247.725)
 		(descr "wire loop as test point, loop diameter 2.5mm, hole diameter 1.0mm")
 		(tags "test point wire loop bead")
 		(property "Reference" "TP12"
@@ -62829,7 +62829,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "e25ec0ea-1b1c-401b-968c-44249c2d6a55")
-		(at 196.905 21.955)
+		(at 106.905 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C53"
@@ -62976,7 +62976,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "e4940d07-008a-4707-8164-6e9ec1b56c33")
-		(at 216.275 94.025)
+		(at 126.275 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R41"
@@ -63156,7 +63156,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "e515770d-9315-4ba0-9eb3-9d936207f42d")
-		(at 229.425 139.425)
+		(at 139.425 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP22"
@@ -63256,7 +63256,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "e63f10db-ed8b-4473-9111-4c471d965bc0")
-		(at 124.675 42.975)
+		(at 34.675 150.975)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D12"
@@ -63519,7 +63519,7 @@
 	(footprint "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical"
 		(layer "F.Cu")
 		(uuid "e9a80ac6-6412-4c77-a481-cdd17bdb501b")
-		(at 239.855 129.775)
+		(at 149.855 237.775)
 		(descr "Potentiometer, vertical, Trimmer, RM-065 https://components101.com/sites/default/files/component_datasheet/Preset%20Potentiometer%20%28Trimpot%29.pdf")
 		(tags "Potentiometer Trimmer RM-065")
 		(property "Reference" "RV2"
@@ -63972,7 +63972,7 @@
 	(footprint "Package_TO_SOT_SMD:SOT-23"
 		(layer "F.Cu")
 		(uuid "eaa86dbf-abfd-4b46-8c9d-fe260a4641a2")
-		(at 193.555 64.325)
+		(at 103.555 172.325)
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "Q2"
@@ -64339,7 +64339,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "eb18e65b-8256-4c14-9f93-3f6ff2982a78")
-		(at 216.275 83.825)
+		(at 126.275 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R21"
@@ -64519,7 +64519,7 @@
 	(footprint "Package_DIP:DIP-6_W7.62mm"
 		(layer "F.Cu")
 		(uuid "eb5cdd43-809e-4a1c-bccf-bbe0730c6657")
-		(at 158.385 161.945)
+		(at 68.385 269.945)
 		(descr "6-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U19"
@@ -64715,7 +64715,7 @@
 			)
 		)
 		(point
-			(at 162.195 164.485)
+			(at 72.195 272.485)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "e5621f6b-0615-4938-a3cc-66c753150301")
@@ -64791,7 +64791,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "ebb8c150-3609-4423-8271-9de3d843ce90")
-		(at 144.275 83.825)
+		(at 54.275 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R16"
@@ -64971,7 +64971,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "ed5114aa-a1eb-4518-83de-baad06254961")
-		(at 101.075 94.025)
+		(at 11.075 202.025)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R33"
@@ -65151,7 +65151,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "ee80750e-e839-4748-a0a2-3202373cb17d")
-		(at 189.705 98.355)
+		(at 99.705 206.355)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R53"
@@ -65298,7 +65298,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "ef707c9c-349f-4030-a91a-37088d538b56")
-		(at 236.064775 13.375)
+		(at 146.064775 121.375)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C35"
@@ -66649,7 +66649,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "ef99044f-b0dc-45b2-ac14-64272d824eb0")
-		(at 112.105 103.455)
+		(at 22.105 211.455)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R67"
@@ -66796,7 +66796,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f05c1953-dc00-4c54-a92e-f55ece5d4ccf")
-		(at 115.475 129.725)
+		(at 25.475 237.725)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R127"
@@ -66976,7 +66976,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f0bc87cc-ef65-47ba-801a-0489be682e0b")
-		(at 144.275 109.325)
+		(at 54.275 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R89"
@@ -67156,7 +67156,7 @@
 	(footprint "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm"
 		(layer "F.Cu")
 		(uuid "f0e60bb7-73b8-41a9-bd28-185ab1d1a76e")
-		(at 215.275 152.82)
+		(at 125.275 260.82)
 		(descr "TSSOP, 28 Pin (JEDEC MO-153 Var AE https://www.jedec.org/document_search?search_api_views_fulltext=MO-153)")
 		(tags "TSSOP SO")
 		(property "Reference" "U8"
@@ -67673,7 +67673,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f1567557-7957-44c0-8ebd-6957b617a85d")
-		(at 115.475 119.525)
+		(at 25.475 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R107"
@@ -67853,7 +67853,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f1dd6b72-b55f-40a1-bc6b-696e2fdf3712")
-		(at 216.275 114.425)
+		(at 126.275 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R104"
@@ -68033,7 +68033,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f2351c7a-0b34-4e77-81ef-ca1461e52516")
-		(at 144.275 114.425)
+		(at 54.275 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R99"
@@ -68213,7 +68213,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f29a161c-283d-4da4-b6da-e0a1bcf1d638")
-		(at 101.075 114.425)
+		(at 11.075 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R96"
@@ -68393,7 +68393,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f35c25d6-0482-44f7-bed9-62f271ae3e17")
-		(at 101.075 88.925)
+		(at 11.075 196.925)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R23"
@@ -68573,7 +68573,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f35ce399-ebef-43fa-9edf-ad06c7522307")
-		(at 144.275 99.125)
+		(at 54.275 207.125)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R46"
@@ -68753,7 +68753,7 @@
 	(footprint "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical"
 		(layer "F.Cu")
 		(uuid "f5aebd3b-9345-49fd-9ce0-3285d7012aa5")
-		(at 110.255 139.475)
+		(at 20.255 247.475)
 		(descr "Potentiometer, vertical, Trimmer, RM-065 https://components101.com/sites/default/files/component_datasheet/Preset%20Potentiometer%20%28Trimpot%29.pdf")
 		(tags "Potentiometer Trimmer RM-065")
 		(property "Reference" "RV4"
@@ -69206,7 +69206,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "f640ba75-bc6e-4104-9f6c-eb808fabd45b")
-		(at 132.625 29.275)
+		(at 42.625 137.275)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C67"
@@ -69353,7 +69353,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f6a93f27-336b-47df-b367-1721996732a1")
-		(at 187.475 83.825)
+		(at 97.475 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R19"
@@ -69533,7 +69533,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "f773043a-4fb8-430f-a5b3-31ed97c34cb0")
-		(at 176.305 103.675)
+		(at 86.305 211.675)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R79"
@@ -69680,7 +69680,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f97a52b9-6726-468e-bbba-52f34715f5cc")
-		(at 230.675 119.525)
+		(at 140.675 227.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R115"
@@ -69861,7 +69861,7 @@
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "f983bb64-a282-494f-95bd-0e9a7dc729c0")
-		(at 40.311 61.591 90)
+		(at 30.311 61.591 90)
 		(descr "Through hole straight socket strip, 1x20, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 1x20 2.54mm single row")
 		(property "Reference" "J2"
@@ -70280,7 +70280,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "fa26d20c-6690-4692-b168-ff0d1d040aed")
-		(at 230.675 109.325)
+		(at 140.675 217.325)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R95"
@@ -70460,7 +70460,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "fa49eb2a-6a36-41c9-92c2-4216ec3303dc")
-		(at 230.675 83.825)
+		(at 140.675 191.825)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R22"
@@ -70640,7 +70640,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "fba02212-2b42-4997-ab05-bd55b3476c6c")
-		(at 108.205 21.955)
+		(at 18.205 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C38"
@@ -70787,7 +70787,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "fd4fef1f-0c2d-4af0-b17d-0fe0dc0a4954")
-		(at 187.475 124.625)
+		(at 97.475 232.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R122"
@@ -70967,7 +70967,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "fdf0508e-cb21-4e9f-ac2b-635e8eff99c8")
-		(at 157.305 21.955)
+		(at 67.305 129.955)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C47"
@@ -71114,7 +71114,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "fe0cf3ce-a161-416a-9082-6398ab220c3b")
-		(at 206.685 65.355)
+		(at 116.685 173.355)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q4"
@@ -71326,7 +71326,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "fe83349c-985b-42a5-acb2-3938659464e4")
-		(at 138.505 28.855)
+		(at 48.505 136.855)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C68"
@@ -71473,7 +71473,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "fed3d89c-9f3d-436f-ae3e-9db64f0c1ce6")
-		(at 224.325 139.425)
+		(at 134.325 247.425)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP21"
@@ -71573,7 +71573,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 		(layer "F.Cu")
 		(uuid "ff11cedd-e2f0-45bf-9e29-a9d099c54802")
-		(at 158.564775 2.775)
+		(at 68.564775 110.775)
 		(descr "CP, Radial series, Radial, pin pitch=2.00mm, diameter=5mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.00mm diameter 5mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "C8"
@@ -72924,7 +72924,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "ff5ec75f-1fd5-49da-af45-67d18cb27543")
-		(at 115.475 114.425)
+		(at 25.475 222.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R97"
@@ -73105,8 +73105,8 @@
 	(gr_poly
 		(pts
 			(xy 0 0)
-			(xy 90 0)
-			(xy 90 108)
+			(xy 80 0)
+			(xy 80 108)
 			(xy 0 108)
 		)
 		(stroke
@@ -73116,6 +73116,486 @@
 		(fill no)
 		(layer "Edge.Cuts")
 		(uuid "e4d6b098-dd03-43c1-83e7-75ce0adb1a8b")
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "F.Cu" "B.Cu")
+		(uuid "e888881d-8796-40d4-8bc9-1a8239d786b4")
+		(name "keepout: MH1 washer keep-out (copper)")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 8.5169 5)
+				(xy 8.4494 5.6861)
+				(xy 8.2492 6.3459)
+				(xy 7.9242 6.9539)
+				(xy 7.4868 7.4868)
+				(xy 6.9539 7.9242)
+				(xy 6.3459 8.2492)
+				(xy 5.6861 8.4494)
+				(xy 5 8.5169)
+				(xy 4.3139 8.4494)
+				(xy 3.6541 8.2492)
+				(xy 3.0461 7.9242)
+				(xy 2.5132 7.4868)
+				(xy 2.0758 6.9539)
+				(xy 1.7508 6.3459)
+				(xy 1.5506 5.6861)
+				(xy 1.4831 5)
+				(xy 1.5506 4.3139)
+				(xy 1.7508 3.6541)
+				(xy 2.0758 3.0461)
+				(xy 2.5132 2.5132)
+				(xy 3.0461 2.0758)
+				(xy 3.6541 1.7508)
+				(xy 4.3139 1.5506)
+				(xy 5 1.4831)
+				(xy 5.6861 1.5506)
+				(xy 6.3459 1.7508)
+				(xy 6.9539 2.0758)
+				(xy 7.4868 2.5132)
+				(xy 7.9242 3.0461)
+				(xy 8.2492 3.6541)
+				(xy 8.4494 4.3139)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "B.Cu")
+		(uuid "3d2ea333-2232-4573-8a4b-97a8c3df4711")
+		(name "keepout: MH1 washer keep-out (footprints)")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour allowed)
+			(footprints not_allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 8.5169 5)
+				(xy 8.4494 5.6861)
+				(xy 8.2492 6.3459)
+				(xy 7.9242 6.9539)
+				(xy 7.4868 7.4868)
+				(xy 6.9539 7.9242)
+				(xy 6.3459 8.2492)
+				(xy 5.6861 8.4494)
+				(xy 5 8.5169)
+				(xy 4.3139 8.4494)
+				(xy 3.6541 8.2492)
+				(xy 3.0461 7.9242)
+				(xy 2.5132 7.4868)
+				(xy 2.0758 6.9539)
+				(xy 1.7508 6.3459)
+				(xy 1.5506 5.6861)
+				(xy 1.4831 5)
+				(xy 1.5506 4.3139)
+				(xy 1.7508 3.6541)
+				(xy 2.0758 3.0461)
+				(xy 2.5132 2.5132)
+				(xy 3.0461 2.0758)
+				(xy 3.6541 1.7508)
+				(xy 4.3139 1.5506)
+				(xy 5 1.4831)
+				(xy 5.6861 1.5506)
+				(xy 6.3459 1.7508)
+				(xy 6.9539 2.0758)
+				(xy 7.4868 2.5132)
+				(xy 7.9242 3.0461)
+				(xy 8.2492 3.6541)
+				(xy 8.4494 4.3139)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "F.Cu" "B.Cu")
+		(uuid "2d9d3f3f-7090-42e6-880a-2276fb1dcc79")
+		(name "keepout: MH2 washer keep-out (copper)")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 78.5169 5)
+				(xy 78.4494 5.6861)
+				(xy 78.2492 6.3459)
+				(xy 77.9242 6.9539)
+				(xy 77.4868 7.4868)
+				(xy 76.9539 7.9242)
+				(xy 76.3459 8.2492)
+				(xy 75.6861 8.4494)
+				(xy 75 8.5169)
+				(xy 74.3139 8.4494)
+				(xy 73.6541 8.2492)
+				(xy 73.0461 7.9242)
+				(xy 72.5132 7.4868)
+				(xy 72.0758 6.9539)
+				(xy 71.7508 6.3459)
+				(xy 71.5506 5.6861)
+				(xy 71.4831 5)
+				(xy 71.5506 4.3139)
+				(xy 71.7508 3.6541)
+				(xy 72.0758 3.0461)
+				(xy 72.5132 2.5132)
+				(xy 73.0461 2.0758)
+				(xy 73.6541 1.7508)
+				(xy 74.3139 1.5506)
+				(xy 75 1.4831)
+				(xy 75.6861 1.5506)
+				(xy 76.3459 1.7508)
+				(xy 76.9539 2.0758)
+				(xy 77.4868 2.5132)
+				(xy 77.9242 3.0461)
+				(xy 78.2492 3.6541)
+				(xy 78.4494 4.3139)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "B.Cu")
+		(uuid "5af82e8b-2316-4b2d-8686-fd095f3a54f9")
+		(name "keepout: MH2 washer keep-out (footprints)")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour allowed)
+			(footprints not_allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 78.5169 5)
+				(xy 78.4494 5.6861)
+				(xy 78.2492 6.3459)
+				(xy 77.9242 6.9539)
+				(xy 77.4868 7.4868)
+				(xy 76.9539 7.9242)
+				(xy 76.3459 8.2492)
+				(xy 75.6861 8.4494)
+				(xy 75 8.5169)
+				(xy 74.3139 8.4494)
+				(xy 73.6541 8.2492)
+				(xy 73.0461 7.9242)
+				(xy 72.5132 7.4868)
+				(xy 72.0758 6.9539)
+				(xy 71.7508 6.3459)
+				(xy 71.5506 5.6861)
+				(xy 71.4831 5)
+				(xy 71.5506 4.3139)
+				(xy 71.7508 3.6541)
+				(xy 72.0758 3.0461)
+				(xy 72.5132 2.5132)
+				(xy 73.0461 2.0758)
+				(xy 73.6541 1.7508)
+				(xy 74.3139 1.5506)
+				(xy 75 1.4831)
+				(xy 75.6861 1.5506)
+				(xy 76.3459 1.7508)
+				(xy 76.9539 2.0758)
+				(xy 77.4868 2.5132)
+				(xy 77.9242 3.0461)
+				(xy 78.2492 3.6541)
+				(xy 78.4494 4.3139)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "F.Cu" "B.Cu")
+		(uuid "7aab3eb8-1061-4853-8bf8-6df0c3a61683")
+		(name "keepout: MH3 washer keep-out (copper)")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 78.5169 103)
+				(xy 78.4494 103.6861)
+				(xy 78.2492 104.3459)
+				(xy 77.9242 104.9539)
+				(xy 77.4868 105.4868)
+				(xy 76.9539 105.9242)
+				(xy 76.3459 106.2492)
+				(xy 75.6861 106.4494)
+				(xy 75 106.5169)
+				(xy 74.3139 106.4494)
+				(xy 73.6541 106.2492)
+				(xy 73.0461 105.9242)
+				(xy 72.5132 105.4868)
+				(xy 72.0758 104.9539)
+				(xy 71.7508 104.3459)
+				(xy 71.5506 103.6861)
+				(xy 71.4831 103)
+				(xy 71.5506 102.3139)
+				(xy 71.7508 101.6541)
+				(xy 72.0758 101.0461)
+				(xy 72.5132 100.5132)
+				(xy 73.0461 100.0758)
+				(xy 73.6541 99.7508)
+				(xy 74.3139 99.5506)
+				(xy 75 99.4831)
+				(xy 75.6861 99.5506)
+				(xy 76.3459 99.7508)
+				(xy 76.9539 100.0758)
+				(xy 77.4868 100.5132)
+				(xy 77.9242 101.0461)
+				(xy 78.2492 101.6541)
+				(xy 78.4494 102.3139)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "B.Cu")
+		(uuid "ecc857c6-10a2-47ed-842b-2f8e1c43bbd6")
+		(name "keepout: MH3 washer keep-out (footprints)")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour allowed)
+			(footprints not_allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 78.5169 103)
+				(xy 78.4494 103.6861)
+				(xy 78.2492 104.3459)
+				(xy 77.9242 104.9539)
+				(xy 77.4868 105.4868)
+				(xy 76.9539 105.9242)
+				(xy 76.3459 106.2492)
+				(xy 75.6861 106.4494)
+				(xy 75 106.5169)
+				(xy 74.3139 106.4494)
+				(xy 73.6541 106.2492)
+				(xy 73.0461 105.9242)
+				(xy 72.5132 105.4868)
+				(xy 72.0758 104.9539)
+				(xy 71.7508 104.3459)
+				(xy 71.5506 103.6861)
+				(xy 71.4831 103)
+				(xy 71.5506 102.3139)
+				(xy 71.7508 101.6541)
+				(xy 72.0758 101.0461)
+				(xy 72.5132 100.5132)
+				(xy 73.0461 100.0758)
+				(xy 73.6541 99.7508)
+				(xy 74.3139 99.5506)
+				(xy 75 99.4831)
+				(xy 75.6861 99.5506)
+				(xy 76.3459 99.7508)
+				(xy 76.9539 100.0758)
+				(xy 77.4868 100.5132)
+				(xy 77.9242 101.0461)
+				(xy 78.2492 101.6541)
+				(xy 78.4494 102.3139)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "F.Cu" "B.Cu")
+		(uuid "d87b194f-285f-4263-893f-4e41b417a4d8")
+		(name "keepout: MH4 washer keep-out (copper)")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 8.5169 103)
+				(xy 8.4494 103.6861)
+				(xy 8.2492 104.3459)
+				(xy 7.9242 104.9539)
+				(xy 7.4868 105.4868)
+				(xy 6.9539 105.9242)
+				(xy 6.3459 106.2492)
+				(xy 5.6861 106.4494)
+				(xy 5 106.5169)
+				(xy 4.3139 106.4494)
+				(xy 3.6541 106.2492)
+				(xy 3.0461 105.9242)
+				(xy 2.5132 105.4868)
+				(xy 2.0758 104.9539)
+				(xy 1.7508 104.3459)
+				(xy 1.5506 103.6861)
+				(xy 1.4831 103)
+				(xy 1.5506 102.3139)
+				(xy 1.7508 101.6541)
+				(xy 2.0758 101.0461)
+				(xy 2.5132 100.5132)
+				(xy 3.0461 100.0758)
+				(xy 3.6541 99.7508)
+				(xy 4.3139 99.5506)
+				(xy 5 99.4831)
+				(xy 5.6861 99.5506)
+				(xy 6.3459 99.7508)
+				(xy 6.9539 100.0758)
+				(xy 7.4868 100.5132)
+				(xy 7.9242 101.0461)
+				(xy 8.2492 101.6541)
+				(xy 8.4494 102.3139)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "B.Cu")
+		(uuid "bbe2d1ab-69de-473c-85be-16ba68a3af06")
+		(name "keepout: MH4 washer keep-out (footprints)")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour allowed)
+			(footprints not_allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(polygon
+			(pts
+				(xy 8.5169 103)
+				(xy 8.4494 103.6861)
+				(xy 8.2492 104.3459)
+				(xy 7.9242 104.9539)
+				(xy 7.4868 105.4868)
+				(xy 6.9539 105.9242)
+				(xy 6.3459 106.2492)
+				(xy 5.6861 106.4494)
+				(xy 5 106.5169)
+				(xy 4.3139 106.4494)
+				(xy 3.6541 106.2492)
+				(xy 3.0461 105.9242)
+				(xy 2.5132 105.4868)
+				(xy 2.0758 104.9539)
+				(xy 1.7508 104.3459)
+				(xy 1.5506 103.6861)
+				(xy 1.4831 103)
+				(xy 1.5506 102.3139)
+				(xy 1.7508 101.6541)
+				(xy 2.0758 101.0461)
+				(xy 2.5132 100.5132)
+				(xy 3.0461 100.0758)
+				(xy 3.6541 99.7508)
+				(xy 4.3139 99.5506)
+				(xy 5 99.4831)
+				(xy 5.6861 99.5506)
+				(xy 6.3459 99.7508)
+				(xy 6.9539 100.0758)
+				(xy 7.4868 100.5132)
+				(xy 7.9242 101.0461)
+				(xy 8.2492 101.6541)
+				(xy 8.4494 102.3139)
+			)
+		)
 	)
 	(footprint "h7_seed_bench:MountingHole_3.2mm_M3"
 		(locked yes)
@@ -73198,7 +73678,7 @@
 	(footprint "h7_seed_bench:MountingHole_3.2mm_M3"
 		(locked yes)
 		(uuid "36e344dc-16b2-4d7a-8886-d9ccb71558fa")
-		(at 85.000000 5.000000)
+		(at 75.000000 5.000000)
 		(layer "F.Cu")
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
@@ -73276,7 +73756,7 @@
 	(footprint "h7_seed_bench:MountingHole_3.2mm_M3"
 		(locked yes)
 		(uuid "89f22738-106c-432f-8d27-dd7bed8b544d")
-		(at 85.000000 103.000000)
+		(at 75.000000 103.000000)
 		(layer "F.Cu")
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")

@@ -14,10 +14,10 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import {
-  BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET,
+  BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET, WASHER_KEEPOUT_DIAMETER,
 } from "../../circuits/h7-seed-bench/layout/board-geometry.ts"
 import { LAYOUT_DATA_SOURCE } from "../../circuits/h7-seed-bench/layout/layout-data.ts"
-import { courtyardArea, EURORACK_PANEL_SIDE_MM, OUTLINE_SIZE, outlineLowerBound } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
+import { courtyardArea, EURORACK_PANEL_SIDE_MM, lowerBoundAreas, OUTLINE_SIZE, outlineLowerBound } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
 import { seedPose } from "../../circuits/h7-seed-bench/layout/seed-pose.ts"
 import { benchSeedToBoard, benchSocketPoses, checkBenchSocketPair, SEED, socketPad } from "../../circuits/h7-seed-bench/layout/seed.ts"
 import { benchSeedOutline, benchSeedVolumes } from "../../circuits/h7-seed-bench/layout/volumes.ts"
@@ -26,6 +26,7 @@ import { boardGeometry, type AnchorPose, type BoardGeometry } from "../../tools/
 import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 import { boardPath, loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
 import { layoutData } from "../../tools/pcb/layout-data.ts"
+import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { defaultFootprintDir } from "../../lib/kicad/install.ts"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 
@@ -65,12 +66,11 @@ describe("CR-BENCH-SEED-POSE", () => {
       const pair = benchSocketPoses(j1)
       expect(socketPad(pair.J1, 1).y).toBeCloseTo(socketPad(pair.J1, 20).y, 6)
       expect(socketPad(pair.J2, 1).y).toBeCloseTo(socketPad(pair.J2, 20).y, 6)
-      // Centred on the board's height (the pose's one free coordinate, CR-BENCH-SEED-POSE as recorded).
+      // Centred on the board's height (the pose's one free coordinate: controller ruling R12, recorded under CR-BENCH-SEED-POSE).
       const outline = benchSeedOutline(j1).polygon
       expect((Math.min(...ys(outline)) + Math.max(...ys(outline))) / 2).toBeCloseTo(h / 2, 4)
       expect(Math.max(...xs(outline))).toBeCloseTo(w, 4)
       expect(j1).toEqual(seedPose(w, h))
-      expect(anchor(g, "J1").ref).toBe("J1")
     }
   })
 
@@ -126,7 +126,6 @@ describe("CR-BENCH-MOUNTING", () => {
         ["MH4", MOUNTING_HOLE_FOOTPRINT, 5, h - 5],
       ])
       for (const m of g.boardOnlyFootprints) expect(m.reason).toContain("CR-BENCH-MOUNTING")
-      expect(g.keepouts).toEqual([])
       expect(g.holes).toEqual([])
       expect(g.cutouts).toEqual([])
     }
@@ -139,6 +138,36 @@ describe("CR-BENCH-MOUNTING", () => {
     expect(ours).toBe(stock)
     expect(ours.match(/\(pad "" np_thru_hole circle/g)?.length).toBe(1)
     expect(ours).toMatch(/\(drill 3\.2\)/)
+  })
+})
+
+describe("G312: the washer keep-out round each hole", () => {
+  test("each hole has a 7.0 mm no-copper, no-via, no-footprint keep-out centred on it, and nothing else is kept out, at three sizes", () => {
+    expect(WASHER_KEEPOUT_DIAMETER).toBe(7.0)
+    for (const [w, h] of SIZES) {
+      const g = benchGeometry(w, h)
+      expect(g.keepouts.map((k) => k.name)).toEqual(["MH1 washer keep-out", "MH2 washer keep-out", "MH3 washer keep-out", "MH4 washer keep-out"])
+      g.keepouts.forEach((k, i) => {
+        const hole = g.boardOnlyFootprints[i]
+        if (hole === undefined) throw new Error(`no hole for ${k.name}`)
+        expect(k.layers).toEqual(["F.Cu", "B.Cu", "F.Courtyard", "B.Courtyard"])
+        expect(k.forbids).toEqual(["copper", "vias", "footprints"])
+        expect(k.aroundHoleOn).toBe("top")
+        const first = k.polygon[0]
+        const last = k.polygon[k.polygon.length - 1]
+        expect(first).toEqual(last)
+        // Every vertex at least 3.5 from the hole's centre (the polygon circumscribes the 7.0 circle), and none far past it.
+        const radii = k.polygon.map((p) => Math.hypot(p.x - hole.x, p.y - hole.y))
+        expect(Math.min(...radii)).toBeGreaterThanOrEqual(3.5 - 1e-4)
+        expect(Math.max(...radii)).toBeLessThan(3.52)
+        // The polygon's centroid of vertices is the hole.
+        const ring = k.polygon.slice(0, -1)
+        expect(ring.reduce((a, p) => a + p.x, 0) / ring.length).toBeCloseTo(hole.x, 4)
+        expect(ring.reduce((a, p) => a + p.y, 0) / ring.length).toBeCloseTo(hole.y, 4)
+        // Inside the outline.
+        for (const p of k.polygon) expect(p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h).toBe(true)
+      })
+    }
   })
 })
 
@@ -155,25 +184,49 @@ describe("the outline and its size", () => {
 
   test("the provisional depth is CR-BENCH-OUTLINE-SEARCH's lower bound, from the committed board's courtyards", () => {
     const parts = readBoardBodies(boardPath(loadPcbBoardConfig(DIR))).filter((b) => !b.boardOnly)
-    expect(parts.length).toBeGreaterThan(0)
-    for (const b of parts) {
-      expect({ ref: b.ref, side: b.side }).toEqual({ ref: b.ref, side: "top" })
-      expect({ ref: b.ref, rings: b.courtyard.length }).toEqual({ ref: b.ref, rings: 1 })
-    }
-    const area = parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0)
-    expect(OUTLINE_SIZE.width).toBe(outlineLowerBound(area))
-    expect(OUTLINE_SIZE.source).toContain(area.toFixed(1))
+    expect(parts.length).toBe(319)
+    const areas = lowerBoundAreas(parts)
+    // The either-face parts are the board codec's unfitted surface-mount footprints (spec ruling 6): the codec path's
+    // parts with no through-hole pad. Its seven through-hole test pads stay top-face parts.
+    expect(areas.eitherFace.length).toBe(83)
+    expect(areas.topOnly.length).toBe(319 - 83)
+    expect(areas.topOnly.filter((r) => r.startsWith("TP")).length).toBeGreaterThan(0)
+    expect(areas.topOnlyArea + areas.eitherFaceArea).toBeCloseTo(parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0), 6)
+    expect(OUTLINE_SIZE.width).toBe(outlineLowerBound(areas))
+    expect(OUTLINE_SIZE.width).toBe(80)
+    expect(OUTLINE_SIZE.source).toContain(areas.topOnlyArea.toFixed(1))
+    expect(OUTLINE_SIZE.source).toContain((areas.topOnlyArea + areas.eitherFaceArea).toFixed(1))
   }, 60000)
 
-  test("the lower bound rounds up to the next 5 mm and refuses a depth past 406.4", () => {
-    expect(outlineLowerBound(108 * 85)).toBe(85)
-    expect(outlineLowerBound(108 * 85.01)).toBe(90)
+  test("the lower bound is the larger of the top face's and the two faces' bounds, rounded up to the next 5 mm, and refuses past 406.4", () => {
+    const bound = (topOnlyArea: number, eitherFaceArea: number): number => outlineLowerBound({ topOnly: [], eitherFace: [], topOnlyArea, eitherFaceArea })
+    expect(bound(108 * 85, 0)).toBe(85)
+    expect(bound(108 * 85.01, 0)).toBe(90)
+    // Either-face area that fits on the bottom face does not raise the bound...
+    expect(bound(108 * 80, 108 * 70)).toBe(80)
+    // ...but the two faces together must hold everything.
+    expect(bound(108 * 80, 108 * 100)).toBe(90)
     expect(courtyardArea([[{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 3 }, { x: 0, y: 3 }]])).toBeCloseTo(6, 9)
-    expect(() => outlineLowerBound(108 * 410)).toThrow(/406\.4/)
+    expect(() => bound(108 * 410, 0)).toThrow(/406\.4/)
+  })
+
+  test("a top-face part found on the bottom face is refused with the reason", () => {
+    const ring = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]
+    expect(() => lowerBoundAreas([{ ref: "R1", side: "bottom", boardOnly: false, courtyard: [ring], pads: [{ through: true }] }])).toThrow(/spec ruling 6/)
   })
 })
 
 describe("the committed board carries the geometry", () => {
+  test("its Edge.Cuts is the outline at OUTLINE_SIZE, and it carries the four washer keep-outs", () => {
+    const board = parseSexpr(fs.readFileSync(boardPath(loadPcbBoardConfig(DIR)), "utf8"))
+    const edges = children(board, "gr_poly").filter((g) => child(g, "layer")?.atoms[0] === "Edge.Cuts")
+    expect(edges.length).toBe(1)
+    const pts = children(edges[0] ?? board, "pts").flatMap((p) => children(p, "xy")).map((xy) => ({ x: Number(xy.atoms[0]), y: Number(xy.atoms[1]) }))
+    expect([...pts, pts[0]]).toEqual([...BOARD_GEOMETRY_SOURCE.bench.outline])
+    const zones = children(board, "zone").map((z) => child(z, "name")?.atoms[0] ?? "")
+    for (const k of BOARD_GEOMETRY_SOURCE.bench.keepouts) expect(zones.some((n) => n.includes(k.name))).toBe(true)
+  })
+
   test("J1 and J2 are locked at the provisional size's pose, and MH1-MH4 are board-only at 5.0 in", () => {
     const bodies = readBoardBodies(boardPath(loadPcbBoardConfig(DIR)))
     const g = BOARD_GEOMETRY_SOURCE.bench

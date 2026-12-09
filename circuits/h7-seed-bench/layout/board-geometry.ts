@@ -15,7 +15,11 @@
  * - the anchors: the Seed's socket pair J1 and J2 at `seedPose` (CR-BENCH-SEED-POSE, `./seed-pose.ts`), J2 derived
  *   from J1 (`benchSocketPoses`) and the pair checked (`checkBenchSocketPair`) before anything is returned;
  * - MH1-MH4: four drilled M3 holes for bench standoffs (CR-BENCH-MOUNTING), board-only footprints;
- * - no rule areas, no routed holes, no cut-outs. The holes' keep-out is their footprint's own courtyard.
+ * - round each hole, the 7.0 mm washer keep-out of owner decision G312 (docs/standards/pcbway-fab-rules.md, "Mounting
+ *   holes"): no copper, via or footprint under the washer, on either face. These are the only rule areas;
+ * - no routed holes, no cut-outs;
+ * - the unanchored parts parked below the board (`parkOrigin` at the bottom-left corner), clear of the USB plug's
+ *   volume past the right edge.
  */
 import type { BoardGeometry } from "../../../tools/pcb/board-geometry.ts"
 import type { BenchLayoutData } from "../../../tools/pcb/layout-data.ts"
@@ -23,7 +27,7 @@ import { benchLayoutData } from "./layout-data.ts"
 import { OUTLINE_SIZE } from "./outline-size.ts"
 import { seedPose } from "./seed-pose.ts"
 import { benchSeedOutline } from "./volumes.ts"
-import { benchSocketPoses, checkBenchSocketPair } from "./seed.ts"
+import { benchSocketPoses, checkBenchSocketPair, SEED } from "./seed.ts"
 
 /**
  * CR-BENCH-MOUNTING: KiCad's `MountingHole:MountingHole_3.2mm_M3` (NPTH, 3.2 drill, no annulus; courtyard 3.45 in
@@ -33,6 +37,24 @@ import { benchSocketPoses, checkBenchSocketPair } from "./seed.ts"
 export const MOUNTING_HOLE_FOOTPRINT = "h7_seed_bench:MountingHole_3.2mm_M3"
 /** CR-BENCH-MOUNTING: each hole's centre this far in from both edges at its corner. */
 export const MOUNTING_HOLE_INSET = 5.0
+
+/** G312: the washer's 7.0 mm outside diameter (DIN 125 A / ISO 7089 for M3), under which nothing may sit. */
+export const WASHER_KEEPOUT_DIAMETER = 7.0
+
+/**
+ * A circle as a 32-gon circumscribing it, so the polygon never cuts inside the circle (the box version's
+ * `circuits/h7-seed-prototype/layout/clearances.ts` writes its standoff keep-outs the same way; read, not imported),
+ * vertices rounded to 0.1 um.
+ */
+function circumscribed(cx: number, cy: number, r: number): readonly { readonly x: number; readonly y: number }[] {
+  const n = 32
+  const R = r / Math.cos(Math.PI / n)
+  const r4 = (v: number): number => Math.round(v * 1e4) / 1e4
+  const ring = Array.from({ length: n }, (_, k) => ({ x: r4(cx + R * Math.cos((2 * Math.PI * k) / n)), y: r4(cy + R * Math.sin((2 * Math.PI * k) / n)) }))
+  const first = ring[0]
+  if (first === undefined) throw new Error(`${WHERE}: a keep-out circle needs vertices`)
+  return [...ring, first]
+}
 
 const MOUNTING_REASON =
   "a drilled M3 hole for a bench standoff (CR-BENCH-MOUNTING, docs/h7-seed-bench/decisions.md): board hardware with no schematic symbol"
@@ -49,7 +71,7 @@ function requireSeedInside(width: number, height: number, outline: readonly { re
     throw new Error(
       `${WHERE}: on a ${width} x ${height} board the Seed's board plan reaches (${off.map((p) => `${p.x}, ${p.y}`).join("; ")}), off the outline. ` +
         "The Seed's pose is fixed by the outline (CR-BENCH-SEED-POSE: USB end flush with the right edge, centred on the height), so the board " +
-        "must be at least the Seed's 51.15 x 18.00. Pass a larger size; the pose is not moved to make a small one fit.",
+        `must be at least the Seed's ${SEED.board.length} x ${SEED.board.width}. Pass a larger size; the pose is not moved to make a small one fit.`,
     )
   }
 }
@@ -67,15 +89,24 @@ export function benchGeometry(width: number, height: number): BoardGeometry {
     ["MH3", width - i, height - i, "bottom-right"],
     ["MH4", i, height - i, "bottom-left"],
   ]
+  const holes = corners.map(([ref, x, y, corner]) => ({ ref, footprint: MOUNTING_HOLE_FOOTPRINT, x, y, reason: `the ${corner} hole: ${MOUNTING_REASON}` }))
   return {
     outline: [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height }, { x: 0, y: 0 }],
     cutouts: [],
     anchors: (["J1", "J2"] as const).map((ref) => ({ ref, x: pair[ref].x, y: pair[ref].y, rotation: pair[ref].rotation, side: pair[ref].side })),
-    keepouts: [],
+    // Pads are allowed in the area and top-side footprints are left to the hole's courtyard (`aroundHoleOn`): a rule area
+    // forbidding pads or footprints rejects the hole it surrounds (tools/pcb/board-geometry.ts KeepoutSpec).
+    keepouts: holes.map((m) => ({
+      name: `${m.ref} washer keep-out`,
+      polygon: circumscribed(m.x, m.y, WASHER_KEEPOUT_DIAMETER / 2),
+      layers: ["F.Cu", "B.Cu", "F.Courtyard", "B.Courtyard"],
+      forbids: ["copper", "vias", "footprints"],
+      aroundHoleOn: "top",
+    })),
     holes: [],
-    boardOnlyFootprints: corners.map(([ref, x, y, corner]) => ({ ref, footprint: MOUNTING_HOLE_FOOTPRINT, x, y, reason: `the ${corner} hole: ${MOUNTING_REASON}` })),
+    boardOnlyFootprints: holes,
     parkFirst: [],
-    parkOrigin: { x: width, y: 0 },
+    parkOrigin: { x: 0, y: height },
   }
 }
 

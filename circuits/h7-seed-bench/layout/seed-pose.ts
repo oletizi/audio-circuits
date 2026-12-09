@@ -8,7 +8,8 @@
  *   R2), so the USB end is at the rear, reached through the owner's open-back rack (G336). The USB-C receptacle's
  *   1.30 overhang (SM:66) is then out past the edge, where the plug comes from.
  * - The pose's one coordinate the plan's ruling leaves free, its position along the right edge, is the board's
- *   height centre: the Seed's 18.00 width centred on height / 2. Recorded with CR-BENCH-SEED-POSE.
+ *   height centre: the Seed's 18.00 width centred on height / 2. Proposed at Task 8, adopted by the controller as ruling
+ *   R12 (recorded with CR-BENCH-SEED-POSE).
  *
  * The arithmetic: at rotation 270 J1's pads run toward -x (KiCad's convention, `./pose.ts`: local (0, 1) turns to
  * (sin 270, cos 270) = (-1, 0)), so the Seed's model y (from the USB end) runs toward -x and, a quarter turn

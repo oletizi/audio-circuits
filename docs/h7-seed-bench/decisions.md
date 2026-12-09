@@ -397,10 +397,11 @@ USB end on the chip side (SM:25, :67), reached from above. The pose is a functio
 from it (`benchSocketPoses`) and the pair passes `checkBenchSocketPair` before the geometry is returned. It is written to the board
 as two locked anchors by `make pcb-geometry`, before the engine runs.
 
-The plan's ruling leaves one coordinate free, the pose's position along the right edge. This ruling takes the height's centre: the
-Seed's 18.00 width centred on height / 2. Cost if wrong: if the owner wants the Seed elsewhere along the edge, or elsewhere at all,
-`seedPose` changes and the geometry and layout re-run; the tests check the pose through Task 7's placement (`benchSeedToBoard`), so
-they follow it.
+The plan's ruling leaves one coordinate free, the pose's position along the right edge. The Task 8 implementer proposed the
+height's centre (the Seed's 18.00 width centred on height / 2); the controller adopted it as ruling R12 (controller ruling, the
+owner may override). Reasons: nothing in the spec prefers another spot, and centring keeps both long edges free for junction rows.
+Cost if wrong: a pose constant in `seedPose` and a re-run of the geometry and layout; the tests check the pose through Task 7's
+placement (`benchSeedToBoard`), so they follow it.
 
 CR-BENCH-MOUNTING
 
@@ -409,6 +410,28 @@ annulus), centres 5.0 in from each edge at the four corners: MH1 top-left, MH2 t
 are board-only footprints (KiCad's "Not in schematic"), so parity and the model check do not count them as parts and the height
 check reports them as hardware. The footprint is KiCad's own `MountingHole:MountingHole_3.2mm_M3` copied byte for byte into the
 bench's project library as `h7_seed_bench:MountingHole_3.2mm_M3`, since the geometry writer takes a board-only footprint from a
-library the board declares; `tests/circuits/h7-seed-bench-geometry.test.ts` holds the copy equal to the installed file. No rule
-area surrounds a hole: its footprint's courtyard (3.45 radius, the M3 screw head) is its keep-out. Cost if wrong: a standoff whose
-head or washer exceeds 6.9 mm, or a copper keep-out under it, needs a different footprint or a rule area, and the layout re-runs.
+library the board declares; `tests/circuits/h7-seed-bench-geometry.test.ts` holds the copy equal to the installed file.
+
+Amended at Task 8 fix round 1 (review I1): round each hole is the 7.0 mm washer keep-out of owner decision G312
+(`docs/standards/pcbway-fab-rules.md`, "Mounting holes": "no copper, part or silkscreen may sit under the washer"), a 32-gon
+circumscribing the 7.0 circle, on F.Cu, B.Cu and both courtyards, forbidding copper, vias and footprints (`benchGeometry`, the
+box version's standoff keep-outs as precedent, read and not imported). It is marked `aroundHoleOn: "top"`: a rule area that forbids
+pads or footprints rejects the hole it surrounds, so pads are allowed in it and top-side footprints are kept out by the hole's own
+courtyard, which for the stock footprint is 3.45 in radius, 0.05 inside the 3.5 keep-out. So on the top face a part's courtyard
+may come 0.05 nearer the hole than G312's envelope; copper and vias are kept out to 3.5 on both faces, and footprints on the
+bottom. Silkscreen is not a rule-area item and is not kept out here. Cost if wrong: closing the 0.05 needs a footprint whose
+courtyard is the 7.0 envelope (as the box version's `MountingHole_3.2mm_M3_Washer7.0mm`), which departs from ruling 14's stock
+footprint; one constant and a re-run.
+
+CR-BENCH-OUTLINE-SEARCH, implementation note (Task 8 fix round 1, review I2)
+
+The ruling's lower bound reads "the summed top-face courtyard area of the fitted parts divided by 108". Spec ruling 6 lets the
+board codec's unfitted surface-mount footprints go on either face, by room, so counting them as top-face area can overstate the
+minimum, which the upward-only search cannot recover. The bound is computed as the larger of two necessary conditions: the
+top-face-only parts' courtyards must fit the top face (area / 108), and all parts' courtyards must fit both faces together
+(area / 216); rounded up to the next 5 mm (`circuits/h7-seed-bench/layout/outline-size.ts`, `lowerBoundAreas`,
+`outlineLowerBound`). Either-face means a codec-path part (`CODEC_PATH_IDS`) with no through-hole pad; its seven through-hole
+test pads count as top-face. On the committed board: 236 top-only parts 8,596.6 mm^2, 83 either-face 720.0 mm^2; max(79.60,
+43.13) -> 80 (it was 90 counting every part as top-face). The figures are re-measured by
+`tests/circuits/h7-seed-bench-geometry.test.ts`. Neither condition is sufficient; the search decides. Cost if wrong: if the
+codec footprints must in fact go on the top face, the bound understates by one or two steps, which costs only search time.
