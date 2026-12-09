@@ -1,0 +1,58 @@
+# CAT22 source search
+
+This directory records the search for the Dolby A CAT22 encoder schematic. It ends in a
+decision record (`decision.md`). Each document here files evidence for that decision.
+
+Design record (acfx), see its section 4:
+https://github.com/audiocontrol-org/acfx/blob/feature/dolby-a-encoder/docs/superpowers/specs/2026-12-08-a-type-encoder-acfx-design.md
+
+## Evidence classes
+
+Quoted verbatim from section 5.3 of the input spec
+(`2026-12-08-dolby-a-encoder-design.md`, "5.3 Evidence classification"):
+
+> Every material DSP design decision must be classified as one of:
+>
+> - **Documented:** Established by original technical documentation.
+> - **Derived:** Mathematically derived from documented circuitry.
+> - **Measured:** Established through physical hardware measurements.
+> - **Simulated:** Established through circuit simulation.
+> - **Estimated:** An engineering approximation pending further evidence.
+>
+> Estimated parameters must be explicitly identified. They must not silently become authoritative reference values.
+
+## Public and private
+
+- Copyrighted material lives only in the private repository `oletizi/cat22-sources`. That
+  means service-manual scans and pages, and anything copying their expression, such as a
+  page-faithful redraw.
+- Public documents here cite those sources (title, revision, page) and never reproduce them.
+- Patent documents are public. They may be cited and quoted, and their figures may be
+  reproduced under `docs/cat22/patents/`.
+- The circuit itself is not subject to copyright. Topology, part values and connections may
+  be recorded here, each with its citation.
+- `tools/cat22-leak-check.sh` is run before every public push. It is a command run on
+  purpose, not a git hook.
+
+## Source ids
+
+Every source has an id of the form `src-<short-name>` (for example `src-361-manual`). Every
+document in this directory uses these ids. The private repository files material under
+`manuals/<model>/<file>`, `scans/<source-id>/` and `transcription/`.
+
+## Index
+
+| Document | Task | Contents |
+| --- | --- | --- |
+| `sources.md` | 2 | Source inventory |
+| `patents.md` | 3 | Patent circuit disclosures |
+| `patents/` | 3 | Extracted patent figures |
+| `manuals.md` | 4 | Manuals |
+| `revisions.md` | 4 | Revisions |
+| `published-curves.md` | 4 | Published curves |
+| `modification.md` | 5 | The studio-trick modification |
+| `coverage.md` | 6 | Block coverage matrix |
+| `decision.md` | 7 | Decision record |
+| `unresolved.md` | 7 | Unresolved questions |
+
+None of these exist yet; each is added by its task.
