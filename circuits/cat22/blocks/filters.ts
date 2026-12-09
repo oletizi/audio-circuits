@@ -11,11 +11,12 @@ import { circuit } from "../../../lib/model/builder.ts"
 import type { Network } from "../../../lib/model/types.ts"
 import { buildBlock, joinBlocks } from "../build.ts"
 import type { SuppliedValues } from "../build.ts"
+import type { SheetBlock } from "../sheet/types.ts"
 import {
   BAND1_FILTER, BAND2_DERIVATION, BAND3_FILTER, BAND4_FILTER, FILTER_DRIVER, INPUT_STAGES,
 } from "../sheet/io-and-filters.ts"
 
-const FILTER_BLOCKS = [INPUT_STAGES, FILTER_DRIVER, BAND1_FILTER, BAND2_DERIVATION, BAND3_FILTER, BAND4_FILTER]
+export const FILTER_BLOCKS: readonly SheetBlock[] = [INPUT_STAGES, FILTER_DRIVER, BAND1_FILTER, BAND2_DERIVATION, BAND3_FILTER, BAND4_FILTER]
 
 // Ports: the card input, the four band outputs, the rails and ground, and three probe
 // points the transcription checks read (the input low-pass output, the filter-driver
