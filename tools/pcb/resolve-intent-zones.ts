@@ -31,6 +31,7 @@ import fs from "node:fs"
 import { parseSexpr, child, type SNode } from "../../lib/kicad/sexpr.ts"
 import { edgeCutsShapes, openRing, sameRing, type EdgePoint } from "./edge-cuts.ts"
 import { declaredPanelBoard } from "./panel-intent.ts"
+import { resolveZone } from "./zone-bounds.ts"
 
 /** The outline's bounding box, in board millimetres. */
 export interface Bounds {
@@ -168,6 +169,16 @@ export function declaredEnvelopeSize(
     )
   }
   const size = spec["size_mm"]
+  // A SEARCHED outline (./zone-bounds.ts): bounds per side instead of one size, which would refuse every other candidate.
+  if (spec["size_bounds_mm"] !== undefined) {
+    if (size !== undefined || spec["polygon"] !== undefined) {
+      throw new Error(
+        `${where}: envelope declares size_bounds_mm beside ${size !== undefined ? "size_mm" : "polygon"}. Bounds are for an outline ` +
+          "that is searched, a size or polygon for one that is fixed; the resolver will not choose between them.",
+      )
+    }
+    return undefined
+  }
   if (size !== undefined && spec["polygon"] !== undefined) {
     throw new Error(
       `${where}: envelope declares both size_mm and polygon. They are two statements of one outline, and the ` +
@@ -345,17 +356,6 @@ function asArray(value: unknown, where: string): readonly unknown[] {
   return value
 }
 
-function fraction(value: unknown, where: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) {
-    throw new Error(
-      `${where}: expected a fraction of the outline between 0 and 1, got ${JSON.stringify(value)}. ` +
-        "Fractions are the whole point of this construct - a millimetre figure here would be a " +
-        "coordinate approved before the outline exists.",
-    )
-  }
-  return value
-}
-
 /**
  * The approved intent plus the rects and the compass edge its
  * `context.outline_derivation` says to compute from this outline.
@@ -386,9 +386,6 @@ export function resolveIntentZones(intent: unknown, bounds: Bounds, where: strin
   const blocks = asArray(root["blocks"], `${where}: blocks`).map((b, i) =>
     asRecord(b, `${where}: blocks[${i}]`),
   )
-  const width = bounds.x1 - bounds.x0
-  const height = bounds.y1 - bounds.y0
-
   const named = new Set<string>()
   const out = blocks.map((block) => {
     const name = block["name"]
@@ -400,34 +397,11 @@ export function resolveIntentZones(intent: unknown, bounds: Bounds, where: strin
           "or that someone hard-coded one. Resolve from the approved file, never from a resolved one.",
       )
     }
-    const frac = zones[name]
-    if (frac === undefined) return block
+    const spec = zones[name]
+    if (spec === undefined) return block
     named.add(name)
-    const four = asArray(frac, `${where}: context.outline_derivation.zones.${name}`)
-    if (four.length !== 4) {
-      throw new Error(
-        `${where}: context.outline_derivation.zones.${name} has ${four.length} entries, expected ` +
-          "four: [x0, y0, x1, y1] as fractions of the outline.",
-      )
-    }
-    const [fx0, fy0, fx1, fy1] = four.map((v, i) =>
-      fraction(v, `${where}: context.outline_derivation.zones.${name}[${i}]`),
-    ) as [number, number, number, number]
-    if (fx0 >= fx1 || fy0 >= fy1) {
-      throw new Error(
-        `${where}: context.outline_derivation.zones.${name} is empty or inverted ` +
-          `([${four.join(", ")}]). A zone with no area admits no part and would fail every seed.`,
-      )
-    }
-    return {
-      ...block,
-      zone: [
-        round4(bounds.x0 + fx0 * width),
-        round4(bounds.y0 + fy0 * height),
-        round4(bounds.x0 + fx1 * width),
-        round4(bounds.y0 + fy1 * height),
-      ],
-    }
+    // Four fractions, or an { x0, y0, x1, y1 } object whose bounds may be edge distances (./zone-bounds.ts).
+    return { ...block, zone: [...resolveZone(spec, bounds, `${where}: context.outline_derivation.zones.${name}`)] }
   })
 
   for (const name of Object.keys(zones)) {
@@ -468,8 +442,4 @@ export function resolveIntentZones(intent: unknown, bounds: Bounds, where: strin
   }
 
   return { ...root, blocks: out, edge_connectors: resolvedConnectors }
-}
-
-function round4(value: number): number {
-  return Math.round(value * 10000) / 10000
 }

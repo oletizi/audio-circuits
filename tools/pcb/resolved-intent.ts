@@ -20,6 +20,7 @@ import {
   type Bounds, type OutlineShape,
 } from "./resolve-intent-zones.ts"
 import { declaredPanelBoard, loadPanelSelection, type PanelSelection } from "./panel-intent.ts"
+import { declaredSizeBounds, requireDeclaredSizeBounds, type SideBound } from "./zone-bounds.ts"
 
 interface Record_ {
   [key: string]: unknown
@@ -261,6 +262,7 @@ export function resolveToFile(
   // from the owner's declared size cannot reach the seeder or the grader.
   const size = requireDeclaredSize(intent, bounds, intentPath, boardPath)
   requireDeclaredPolygon(intent, boardText, intentPath, boardPath)
+  requireDeclaredSizeBounds(intent, bounds, intentPath, boardPath)
   const zoned = resolveIntentZones(intent, bounds, intentPath)
   const resolved = panel === undefined
     ? withHardware(zoned, boardText, boardPath, rulesPath, bounds)
@@ -304,12 +306,16 @@ if (import.meta.main) {
   // that passed.
   const size = declaredEnvelopeSize(intentJson, intent)
   const polygon = declaredEnvelopePolygon(intentJson, intent)
+  const sized = declaredSizeBounds(intentJson, intent)
+  const side = (b: SideBound): string => `${b.min ?? "-"}..${b.max ?? "-"}`
   console.log(
     panel !== undefined
       ? `outline is panel board "${panel.board}" (${panel.outline.length - 1} vertices), selected by name from the panel model; every vertex is on the board's Edge.Cuts to 0.001 mm; ${panel.keepouts.length} keep-out(s) and ${panel.mustLock.length} lock(s) derived from its geometry`
       : polygon !== undefined
         ? `outline matches the declared envelope.polygon (${polygon.length - 1} vertices) to ${POLYGON_TOLERANCE_MM} mm`
-        : size === undefined
+        : sized !== undefined
+          ? `outline is inside the declared envelope.size_bounds_mm: width ${side(sized.width)}, height ${side(sized.height)} mm; panel edge ${sized.panelEdge ?? "not declared"}`
+          : size === undefined
           ? `${intent} declares no envelope.size_mm or envelope.polygon, so THE OUTLINE WAS NOT CHECKED against anything`
           : `outline size matches the declared envelope.size_mm of ${size[0]} x ${size[1]} mm`,
   )
