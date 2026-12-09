@@ -388,7 +388,63 @@ whole render for "AOT" (horizontal and rotated) found, besides these, only R583 
 amplifier) and R816, plus the key's own caption. **R816 is printed "AOT"** (oscillator, F2,
 vertical print, read at 2x): it sits in parallel with R815 680 from the tone multivibrator's
 emitter line to ground. It is in the oscillator region, which is not carried, so it is not in
-`AOT_DESIGNATORS`; R583 joins that list when its block is read.
+`AOT_DESIGNATORS`. R583 joined that list when the meter amplifier was read (next section).
+
+## Summation, outputs, meter amplifier, line amplifier and power supply
+
+The reading of the remaining regions (addition stage and clipper, the Dolby Tone switch,
+the externally mounted mode switches, Output 2 amplifier, meter amplifier, line amplifier,
+power supply stabilizer, and what of the oscillator is not carried) is in
+`transcription-outputs.md`. With it every inventory region is read: `READ_REGIONS` holds
+them all, and every inventory designator is carried once or listed once in `NOT_CARRIED`.
+R537's far end is Q531's collector, test point 60 (U11).
+
+### R583 (U7)
+
+**The convention, as the 360 manual states and tests it** [ed-360-manual]:
+
+- The meter amplifier (Q580, Q581) is an amplifier with a low output impedance for a meter
+  that has its own rectifier diodes; it is driven from the filter driver output (Output 1),
+  the "reference point". Dolby Level (185 nWb/m) should give 300 mV there, and the meter
+  amplifier then gives 1.85 V on pin 2 (3.2 V for 320 nWb/m); its gain is set at
+  manufacture by selecting R583 (`src-360-manual` p. 41).
+- The module's meter output is an AC signal; the 360 interface rectifies it with a voltage
+  doubler working with the meter amplifier's output capacitor (C581) and scales it for the
+  panel meter (p. 33). The rectifier is in the host unit, not on the card.
+- The Cat. 35 test set checks it: the module oscillator's 850 Hz sine (pin A, 290-310 mV
+  a.c.) is fed into the module input (pin 10); Output 1 reads 290-310 mV a.c., and in the
+  METER AMP position pin 2 reads 1.8-1.9 V a.c., 0 V d.c. (pp. 57, 68). The voltage table
+  gives the same 1.8-1.9 V at test point 63, "Q581 c", with tp33 at 290-310 mV (p. 60). The
+  oscillator frequency is 850 Hz (pp. 16, 42).
+- Not stated: the test set's input impedance at pin 2, and whether its meter reads rms,
+  average or peak. The target is a ratio of two readings of one sine on one instrument, so
+  the detector law cancels if the amplifier is linear.
+
+`R583_CHECK` (`summation-and-outputs.ts`) records this: stimulus 300 mV at 850 Hz at tp33;
+measured, the AC voltage on pin 2; `quantity: "unknown"` (AC; detector law not stated);
+stages, the thirteen meter amplifier parts; `analysis: "ac"`. No rectifier or meter
+ballistics sit between tp33 and pin 2, so a small-signal AC analysis checks it and the
+value is not provisional.
+
+**Derivation (Derived).** Target gain 1.85 / 0.300 = 6.167 from tp33 to pin 2 at 850 Hz.
+Q580 and Q581 form a series-feedback pair; with infinite loop gain the gain is
+1 + R585 / (R586 || R583), which gives R583 = 360 ohm. A small-signal solve with the DC
+operating point included (C580, C581, C582 and R587 as drawn; a script in the private
+scratch directory, not in this repository) gives **R583 = 344 ohm** for Q580 hFE 250 and
+Q581 hFE 150, and 333-351 ohm over Q580 hFE 125-500 and Q581 hFE 75-300. A 10K load on
+pin 2 moves it to 343 ohm, a 2K load to 339 ohm. Assumptions: 10 V rail at 10.2 V (p. 60);
+Vbe 0.62 V (Q580) and 0.65 V (Q581); Early voltages 100 V and 50 V; tp33 driven from a low
+impedance; the test set's reading of tp33 and of pin 2 use the same detector law. The
+value of a part selected per unit was whatever met the target on that unit; 344 ohm is the
+design-centre estimate under these assumptions, and nearer E96/E24 values (340, 348, 330,
+360) give 1.86, 1.84, 1.88 and 1.82 V for 300 mV.
+
+**Cross-check that does not agree.** With 344 ohm the same model puts tp63 at about 11.5 V
+DC; the 360 manual's table gives 10.5 V (p. 60), and its stated DC tolerance is ±0.5 V
+(the note on the power-supply table of the same page). The DC and AC gains are set by the
+same resistors (no emitter bypass), so no R583 value meets both the 6.17 AC gain and
+10.5 V. Not resolved: the bias divider's supply, Q580's Vbe or the table's rounding would
+each move it. Recorded, not adjusted.
 
 ## Estimated list
 
@@ -403,4 +459,7 @@ derives it and says so).
 - R201, R202, R211, R212, R217: AOT (band 2 compressor).
 - R301, R302, R311, R312, R317: AOT (band 3 compressor).
 - R401, R402, R411, R412, R417: AOT (band 4 compressor).
+- R583: AOT (meter amplifier); Derived design-centre value 344 ohm ("R583 (U7)").
+- ?M9-1: meter amplifier PNP (the manual's Q581), no designator or type printed.
+- R612: 15K read through a stroke (Estimated; `transcription-outputs.md`).
 <!-- estimated-list:end -->

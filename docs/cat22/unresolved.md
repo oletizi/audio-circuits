@@ -128,6 +128,16 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
 - **Would close it.** Derivation: read the meter amplifier and solve for the documented
   target (P1, P3). For P2 and P4, reading of the 361 manual's equivalent statement first.
   P5 and P6 have no host text that gives a target.
+- **Status after the P1 transcription (Task 5): derived for P1 (Derived, not provisional);
+  one DC cross-check disagrees.** The meter amplifier is read (`transcription-outputs.md`):
+  a linear feedback pair, gain about 1 + R585 / (R586 || R583), no rectifier on the card.
+  The convention is an AC one: the Cat. 35 test set feeds the module oscillator's 850 Hz
+  sine into pin 10, reads 290-310 mV at tp33 and 1.8-1.9 V a.c. on pin 2 (pp. 41, 57, 60,
+  68) [ed-360-manual]; `R583_CHECK` records it with `analysis: "ac"`. Derived design-centre
+  value **344 ohm** (333-351 ohm over the transistor gains assumed; 360 ohm with infinite
+  loop gain); assumptions in `transcription.md`, "R583 (U7)". The same model puts tp63 at
+  about 11.5 V DC against the manual's 10.5 V (p. 60); not resolved. The test set's input
+  impedance and detector law are not stated. Still open for P2-P4 as above.
 
 ### U8. Whether R816 is AOT
 
@@ -157,6 +167,10 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   If every copy has the duplicate, a transcription records it as drawn, with a
   disambiguating suffix and a note, and new evidence (a parts list, a card's silkscreen)
   settles it.
+- **Status after the P1 transcription (Task 5): not needed for P1.** The oscillator is not
+  carried (Dolby Tone modelled as off); R831 and the second print `?G4-1` are both in
+  `NOT_CARRIED` (`circuits/cat22/sheet/exclusions.ts`). Still open if the oscillator is ever
+  modelled.
 
 ### U10. Blocks drawn but not read part by part
 
@@ -169,6 +183,11 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   transcription that finds an unvalued part moves that row to `synthesize`
   (`coverage.md`, "How to read the matrices"); the gain-element model.
 - **Would close it.** Reading: a full per-part transcription of `src-loc-cat22-schematic`.
+- **Status after the P1 transcription (Tasks 3-5): closed for the carried blocks.** Every
+  region is read part by part except the Dolby tone oscillator, which is not carried
+  (`transcription-outputs.md`); the compressor feedback network is read (`transcription.md`,
+  "Compressors"). Unvalued or estimated parts found: R502, R583, `?M9-1` (no type printed)
+  and R612 (Estimated), in the estimated list of `transcription.md`.
 
 ## The summing node and the studio trick
 
@@ -182,6 +201,12 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   Classic Studio Trick preset.
 - **Would close it.** Reading (trace R537), then Simulated (a simulation of the addition
   stage with Q530) or Measured (a card).
+- **Status after the P1 transcription (Task 5): R537 traced; the rise still open.** R537
+  runs from the clipper node (tp58) to Q531's collector (test point 60), the inverting stage
+  that Q530's emitter drives through R531; with D531/D532 across it and C531-C532 back to
+  the common line, it closes a feedback loop around the summing node
+  (`transcription-outputs.md`, "Noise reduction signals addition stage"). The rise now
+  needs a simulation of that loop.
 
 ### U12. Which issue the LoC sheet draws, and what differs between the two drawings
 
