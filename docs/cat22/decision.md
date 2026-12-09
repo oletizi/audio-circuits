@@ -200,9 +200,13 @@ evidence.
   Estimated: none is a service document or a patent (`modification.md`, "Accounts"). For
   the jumper variant, which end of R109 and R209 is lifted is also unknown, so the jumper's
   effect is one of two Derived cases (U14).
-  - *What would move it:* only a Dolby document (or a patent) that settles the change at
-    every point in rows .12-.20. A Dolby document for one variant leaves the other
-    variants' change-point rows Estimated. Tracing a historical modified card would make the
+  - *What would move it:* the change itself moves from Estimated only with a Dolby document
+    (or a patent) that settles the change at every point in rows .12-.20. A Dolby document
+    for one variant leaves the other variants' change-point rows Estimated. Such a document
+    settles the change, not every gap in those rows: R317 (.16) is also a compressor AOT
+    part (cause B), pins M and S (.19, .20) are not traced (U18), and in P3, P4 and P6 the
+    change-point parts and nets were not read or traced on p. 75 (`coverage.md`,
+    P3.12-.20). Tracing a historical modified card would make the
     change Measured for that card, which is better evidence but leaves the rows
     `synthesize`, because the outcome rule needs Documented or Derived. Further reading and
     derivation do not move these rows: the electrical effect of each change is already
@@ -221,15 +225,33 @@ evidence.
 
 ### What this means for decision 2
 
-- **Under the plan's rules the decision 2 trigger is effectively certain.** Only a Dolby
-  document that settles every change point in rows .12-.20 would clear it; a measured card
-  or further reading would not. Rows .12-.20 are `trick-relevant` = `y` and `synthesize` in
-  every pairing because the change itself is Estimated (cause C). R482 (row .04) is also
-  trick-relevant and `synthesize`; it moves by a legible copy or parts list, or by an
-  operator classification as Derived (cause C), not by a measured card.
+- **Under the plan's rules the decision 2 trigger is effectively certain.** It fires on
+  every row that is `trick-relevant` `y` or `unknown` and `synthesize`, and on a
+  `synthesize` pairing outcome. Per `coverage.md` (as of 2026-12-09), clearing it in a
+  pairing would need every one of these, and **a Dolby document alone does not clear it**:
+  - **Rows .12-.20** (`y` in every pairing): a Dolby document (or a patent) settling the
+    change at every change point (cause C). Within those rows, R317 (.16) also needs its
+    AOT value Derived (cause B) and pins M and S (.19, .20) need their nodes traced (U18).
+  - **Row .04** (`y` in every pairing): R482 Documented or Derived (cause C).
+  - **Rows .05-.08** (`y` in every pairing): the compressor AOT values Derived (cause B,
+    U2), or each row shown to hold no AOT part (U3); in P1 and P3, also the FET selection
+    criterion Documented (U5).
+  - **Row .10** (`y` in P1, P2, P5): R502 Documented or Derived (cause A, U6).
+  - **Row .11** (`y` in P1, `unknown` in P2 and P5): R583 Documented or Derived (cause B,
+    U7). In P2 and P5 the row would also stop counting if the calibration stage were shown
+    independent of the band 3/4 paths (`n`); in P1, on the same card, the connection is
+    shown (`coverage.md`, P1.11).
+  - **P3, P4 and P6:** all 20 rows and the pairing outcome are `synthesize` (rows .01, .02
+    and .09-.11 `unknown` in P4 and P6, the rest `y`). On top of the items above, p. 75
+    would need reading block by block (U15), and its compressor sections need a legible
+    copy of ADC 441 (cause D, U13).
+
+  A measured card gives Measured values, which leave rows `synthesize`; further reading and
+  derivation can settle some of the items above but not the change at rows .12-.20.
 - **So, as the rules stand, the go/no-go is effectively a choice** between going ahead with
-  an Estimated studio trick, and waiting for a Dolby document that would also have to
-  settle the other variants' change points.
+  an Estimated studio trick, and waiting for evidence that settles every item above: a
+  Dolby document that would also have to settle the other variants' change points, plus
+  the remaining values and readings.
 - **Further reading and derivation change how much of the stock encoder is transcribed
   rather than reconstructed.** In P1, P2 and P5 that is the compressor rows that hold no AOT
   part, and possibly R583 and the AOT values themselves by derivation. In P3, P4 and P6 it
@@ -237,9 +259,11 @@ evidence.
   plan does anyway (`manuals.md`, "Limits of this reading").
 - **New evidence is what "keep searching" would look for.** The leads the search left are
   listed in `unresolved.md` (U24-U26): sources that need a login or purchase, dead links
-  with no archive copy, and physical cards. Of these, only a Dolby document can clear the
-  trigger. The others can settle R482 or the ADC 441 compressors, or give Measured values,
-  without changing it.
+  with no archive copy, and physical cards. Of these, a Dolby document is the one lead that
+  can settle the change at rows .12-.20, and it does not clear the trigger on its own: the
+  other items listed above must be settled too. The other leads can settle some of those
+  items (R482, the ADC 441 compressors) or give Measured values, but without such a Dolby
+  document the trigger stays.
 
 ## Studio-trick definition
 
@@ -340,9 +364,14 @@ The choices (design record §5):
   classed Derived or Estimated. The release may then claim only that it matches published
   curves, not that it is faithful to the CAT22. The studio-trick default can be changed
   here (above).
-- **Keep searching:** for new evidence. Only a Dolby document that settles every change
-  point in rows .12-.20 would clear the trigger; other new evidence can improve evidence
-  classes without clearing it. The leads are in `unresolved.md`, U24-U26.
+- **Keep searching:** for new evidence. Clearing the trigger would need a Dolby document
+  settling every change point in rows .12-.20, **and** R482 Documented or Derived, the
+  compressor AOT values Derived (and, in P1 and P3, the FET selection criterion
+  Documented), R502 and R583 established, pins M and S traced, and, for P3, P4 and P6,
+  p. 75 read block by block with a legible copy of its compressor sections. A Dolby
+  document alone does not clear it; other new evidence can improve evidence classes or
+  settle some of these items without clearing it. The full list is above, "What this means
+  for decision 2"; the leads are in `unresolved.md`, U24-U26.
 
 What each choice can and cannot change is set out above, "What this means for decision 2".
 
@@ -369,9 +398,13 @@ Two options, on an equal footing; the operator chooses:
 
 What bears on the choice:
 
-- What a reconstruction would have to fit depends on decision 1. In P1, P2 and P5 most of
-  the circuit is transcribed or derivable, so fitting is needed mainly for the compressor
-  AOT values and R482; in P3, P4 and P6 much more is reconstructed.
+- What a reconstruction would have to fit depends on decision 1. In P1, P2 and P5, 4 of
+  the 11 vocabulary blocks are `transcribe` (.01-.03 and .09; `coverage.md`, as of
+  2026-12-09). Whether the other values can be Derived instead has not been tested (U2,
+  U4, U6, U7). Until it is, the values that would need fitting there are: the compressor
+  AOT parts (Rn01, Rn02, Rn11, Rn12, Rn17 in all four bands, R317 included); the selected
+  compressor FETs' parameters (U5); R482; R502; and R583. In P3, P4 and P6 no row is
+  `transcribe`, so much more is reconstructed.
 - The Cat. 35 tabulated levels at each compressor output (`src-360-manual` p. 61,
   `src-361-manual` p. 67) are quantitative data for the AOT values once their input
   conditions are read (U4). They are not curves, so they are not in the table

@@ -70,7 +70,8 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
 - **Question.** The SPF321 compressor FETs are selected at the factory, p. 56
   [ed-360-manual]; the criterion is not recorded. The 361 manual's equivalent page was not
   checked (`manuals.md`, "Per-manual findings"; `coverage.md`, P2.05).
-- **Blocks.** Row P1.05; the gain-element model in any simulation (pinch-off and on
+- **Blocks.** Rows P1.05 and P3.05 (the pairings that count the 360 manual's statement);
+  the gain-element model in any simulation (pinch-off and on
   resistance spread).
 - **Would close it.** Reading of the 361 manual's equivalent page; new evidence: a Dolby
   selection specification (Documented). SPF321 type data or measurement of FETs from cards
@@ -202,11 +203,17 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   boards (marked "A2PM 441") were built to is not established. Sources disagree on what
   the names "Stretch" and "John Lennon" refer to (`modification.md`, "Names that
   disagree").
-- **Blocks.** Rows .12-.20 in every pairing, and with them the decision 2 trigger; whether
-  the Classic Studio Trick can be a hardware-reference preset (design record §5a); preset
-  naming.
-- **Would close it.** Only a Dolby document (or a patent) that settles the change at every
-  point in rows .12-.20 moves those rows, and with them the decision 2 trigger. A Dolby
+- **Blocks.** The change at rows .12-.20 in every pairing; whether the Classic Studio Trick
+  can be a hardware-reference preset (design record §5a); preset naming. It is one of
+  several items behind the decision 2 trigger, not the only one: clearing the trigger would
+  need a Dolby document settling every change point in .12-.20, **and** R482 Documented or
+  Derived (U1), the compressor AOT values Derived (U2; in P1 and P3 also the FET selection
+  criterion, U5), R502 and R583 established (U6, U7), pins M and S traced (U18), and, for
+  P3, P4 and P6, p. 75 read block by block with legible compressor sections (U13, U15). A
+  Dolby document alone does not clear it (`decision.md`, "What this means for decision
+  2").
+- **Would close it.** The change at rows .12-.20 moves from Estimated only with a Dolby
+  document (or a patent) that settles it at every point in those rows. A Dolby
   document for one variant leaves the other variants' change-point rows Estimated. A
   historical modified card traced gives a Measured account for that card, and the
   unobtained accounts in U25 add accounts; neither moves the rows to `transcribe`.

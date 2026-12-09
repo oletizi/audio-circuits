@@ -79,7 +79,7 @@ Handwritten in the left margin, outside the frame, beside rows 1-4. Read from
 
 | entry | date as written | reading confidence |
 | --- | --- | --- |
-| Issue 1 | not legible (one short underlined date) | none |
+| Issue 1 | not reliably legible (one short underlined date); the fragment reads about ".../10/7?" | low |
 | Issue 2 | not reliably legible; possibly "10/8/7?" | low |
 | Issue 3 | 26/6/74 | confirmed |
 | Issue 4 | 27/10/76 | confirmed |
@@ -320,9 +320,12 @@ its own as the Dolby patents draw it.
 
 - US 3,903,485 numbers Path 1 to Path 4 as 80 Hz low-pass, 80 Hz-3 kHz band-pass, 3 kHz
   high-pass, 9 kHz high-pass (`patents.md`). The Cat. 22 drawing's Band 1 to Band 4 filters
-  are the same four, in the same order (Band 1 = 80 Hz low-pass, `src-loc-cat22-schematic`
-  K-M 1-4; Band 4 = 9 kHz high-pass per `src-360-manual` p. 44 [ed-360-manual], drawn at K-M
-  13-17). Documented.
+  are the same four, in the same order (Band 1 = 80 Hz low-pass per `src-360-manual` p. 44
+  [ed-360-manual] and the AOB 441 label "80Hz" [ed-361-manual-jl11201], drawn at
+  `src-loc-cat22-schematic` K-M 1-4, whose values give a Derived 80.8 Hz corner, "Band
+  filters"; Band 4 = 9 kHz high-pass per `src-360-manual` p. 44 [ed-360-manual], drawn at K-M
+  13-17). Documented: the band edges from the manual text and the AOB 441 label, the
+  blocks' positions from the sheet.
 - US 5,907,623 lists (a) below 80 Hz, (b) 80 Hz-3 kHz, (c) above 3 kHz, (d) above 9 kHz, the
   same order.
 - US 3,846,719 also numbers its paths from low to high frequency, but with other edges, so
