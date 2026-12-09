@@ -24,14 +24,13 @@
 // build throws for a missing one. Printed semiconductor types map to registered models through
 // circuits/cat22/type-models.ts; types with no model yet (BFR40, BFR80, SFD108, IS920 and the
 // BZY88 zeners) are built but throw if a simulation reaches them (docs/cat22/devices.md).
-import { circuit } from "../../lib/model/builder.ts"
 import type { Network } from "../../lib/model/types.ts"
 import { compressorBlocks } from "./blocks/compressors.ts"
 import type { BandNumber } from "./blocks/compressors.ts"
 import { FILTER_BLOCKS } from "./blocks/filters.ts"
 import { OUTPUT_BLOCKS } from "./blocks/outputs.ts"
 import { SUMMATION_BLOCKS } from "./blocks/summation.ts"
-import { buildBlock, CARD_BLOCKS, joinBlocks } from "./build.ts"
+import { buildNetwork, CARD_BLOCKS, joinBlocks } from "./build.ts"
 import type { SuppliedValues } from "./build.ts"
 import { PIN_ALIASES } from "./sheet/exclusions.ts"
 import type { SheetBlock } from "./sheet/types.ts"
@@ -66,9 +65,5 @@ function cardPorts(blocks: readonly SheetBlock[]): Readonly<Record<string, strin
 
 export function cat22Card(options: Cat22CardOptions): Network {
   const blocks = cardBlocks(options.bandsOff)
-  const built = buildBlock(joinBlocks("cat22_card", blocks), options.supplied)
-  const b = circuit()
-  for (const component of built.components) b.add(component)
-  for (const [port, n] of Object.entries(cardPorts(blocks))) b.port(port, n)
-  return b.done()
+  return buildNetwork(joinBlocks("cat22_card", blocks), options.supplied, cardPorts(blocks))
 }

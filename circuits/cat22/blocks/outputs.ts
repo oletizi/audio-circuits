@@ -6,9 +6,8 @@
 //
 // The meter amplifier needs R583 (AOT) and ?M9-1 (no type printed) from SuppliedValues;
 // buildBlock throws without them.
-import { circuit } from "../../../lib/model/builder.ts"
 import type { Network } from "../../../lib/model/types.ts"
-import { buildBlock } from "../build.ts"
+import { buildNetwork } from "../build.ts"
 import type { SuppliedValues } from "../build.ts"
 import { LINE_AMPLIFIER, POWER_SUPPLY } from "../sheet/line-and-power.ts"
 import { METER_AMPLIFIER, OUTPUT2_AMPLIFIER } from "../sheet/summation-and-outputs.ts"
@@ -28,9 +27,5 @@ const METER_PORTS: Readonly<Record<string, string>> = {
 }
 
 export function cat22MeterAmplifier(supplied: Partial<SuppliedValues>): Network {
-  const built = buildBlock(METER_AMPLIFIER, supplied)
-  const b = circuit()
-  for (const component of built.components) b.add(component)
-  for (const [port, n] of Object.entries(METER_PORTS)) b.port(port, n)
-  return b.done()
+  return buildNetwork(METER_AMPLIFIER, supplied, METER_PORTS)
 }

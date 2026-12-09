@@ -7,9 +7,8 @@
 //
 // R502 has no value printed on AOC441/3 and must be supplied (docs/cat22/transcription.md,
 // "R502 (U6)"); buildBlock throws without it.
-import { circuit } from "../../../lib/model/builder.ts"
 import type { Network } from "../../../lib/model/types.ts"
-import { buildBlock, joinBlocks } from "../build.ts"
+import { buildNetwork, joinBlocks } from "../build.ts"
 import type { SuppliedValues } from "../build.ts"
 import type { SheetBlock } from "../sheet/types.ts"
 import {
@@ -36,9 +35,5 @@ const PORTS: Readonly<Record<string, string>> = {
 }
 
 export function cat22Filters(supplied: Partial<SuppliedValues>): Network {
-  const built = buildBlock(joinBlocks("filters", FILTER_BLOCKS), supplied)
-  const b = circuit()
-  for (const component of built.components) b.add(component)
-  for (const [port, n] of Object.entries(PORTS)) b.port(port, n)
-  return b.done()
+  return buildNetwork(joinBlocks("filters", FILTER_BLOCKS), supplied, PORTS)
 }

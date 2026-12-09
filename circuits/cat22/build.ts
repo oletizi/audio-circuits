@@ -136,6 +136,16 @@ export function buildBlock(block: SheetBlock, supplied: Partial<SuppliedValues> 
   return b.done()
 }
 
+// A block built by buildBlock, carrying only the ports the caller names (port -> net) in
+// place of the block's own: the one wrapper the filter, output and card networks share.
+export function buildNetwork(block: SheetBlock, supplied: Partial<SuppliedValues>,
+  ports: Readonly<Record<string, string>>): Network {
+  const b = circuit()
+  for (const component of buildBlock(block, supplied).components) b.add(component)
+  for (const [port, n] of Object.entries(ports)) b.port(port, n)
+  return b.done()
+}
+
 function netsOf(block: SheetBlock): ReadonlySet<string> {
   return new Set(block.parts.flatMap((p) => Object.values(p.pins)))
 }
