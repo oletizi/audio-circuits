@@ -16,7 +16,7 @@ import path from "node:path"
 import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 import { declaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
 import { DEPTH_STEP_MM, OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
-import { CORNER_RESERVE_MM, edgeAvailable, firstFitDepth, grownArea, widthFloor, zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { CORNER_RESERVE_MM, edgeAvailable, firstFitDepth, grownArea, projectEdgeClearance, widthFloor, zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
 const INTENT_PATH = path.join(DIR, "floorplan-intent.json")
@@ -38,8 +38,21 @@ test("an edge's room for wire pads leaves a corner hole's courtyard and G315's 2
   expect(edgeAvailable(140, 200, 200)).toBeCloseTo(200 - CORNER_RESERVE_MM - 139.5, 9)
 })
 
+const EDGE = projectEdgeClearance(path.join(DIR, "h7-seed-bench.kicad_pro"), fs.readFileSync(path.join(DIR, "h7-seed-bench.kicad_pro"), "utf8"))
+
+test("the grown shapes share the outline grown by 1 mm less the board's edge clearance; the locked anchors' overhang is credited", () => {
+  expect(EDGE).toBe(0.5)
+  const floor = widthFloor(BODIES, INTENT, EDGE, OUTLINE_SIZE.width)
+  // never above the bound with the room taken as the outline itself (the round-2 figure), and below it by the room term
+  const tight = widthFloor(BODIES, INTENT, 1.0, OUTLINE_SIZE.width)
+  expect(floor.area).toBeLessThan(tight.area)
+  // the declared figure is rounded DOWN, so it never exceeds what the parts need
+  expect(floor.value).toBeLessThanOrEqual(Math.max(floor.area, floor.southEdge, floor.northEdge))
+  expect(Math.max(floor.area, floor.southEdge, floor.northEdge) - floor.value).toBeLessThan(0.01)
+})
+
 test("the declared width floor is the larger of the grown-area and the south-edge run bounds, re-derived", () => {
-  const floor = widthFloor(BODIES, INTENT)
+  const floor = widthFloor(BODIES, INTENT, EDGE, OUTLINE_SIZE.width)
   console.log(`width floor: grown area ${floor.area.toFixed(2)} mm, south edge run ${floor.southEdge.toFixed(2)} mm, north edge run ${floor.northEdge.toFixed(2)} mm`)
   // the review's hand sum from the library rectangles, 72.24 + 2 x 10.45 = 93.14; pcbnew's courtyards give 93.08
   expect(floor.southEdge).toBeCloseTo(93.1, 1)

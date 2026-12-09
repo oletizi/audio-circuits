@@ -7,8 +7,8 @@
  *
  * - `widthFloor`: what any layout of zones needs, so it may stand in the intent as envelope.size_bounds_mm.width.min:
  *   (a) the courtyards grown 1 mm a side (G315's 2 mm between neighbours makes the grown shapes disjoint) fitting the
- *   board - the top-face-only parts on the top face, and all parts on the two faces together, as Task 8's bound but
- *   grown; (b) the south edge's wire pads, at the rotation the criteria require (270), in a row 2 mm apart between the
+ *   room they share, the outline grown by the 1 mm less the board's edge clearance - the top-face-only parts on the top
+ *   face, and all parts on the two faces together, as Task 8's bound but grown; (b) the south edge's wire pads, at the rotation the criteria require (270), in a row 2 mm apart between the
  *   two corner holes' courtyards and G315's 2 mm, and likewise the north edge's.
  * - `firstFitDepth`: the first depth at which THIS intent's zones can each hold their blocks' grown courtyards and each
  *   edge zone its junctions' run. A zone holds its parts only if their grown courtyards fit inside it grown by its 0.5
@@ -129,20 +129,60 @@ function run(bodies: readonly FitBody[], refs: readonly string[], edge: string):
   return refs.reduce((sum, r) => sum + alongEdge(bodyOf(bodies, r), edge), 0) + GAP_MM * Math.max(0, refs.length - 1)
 }
 
-/** The width floor any layout of zones needs (module comment), rounded up to 0.01 mm so it can be written exactly. */
-export function widthFloor(bodies: readonly FitBody[], intent: unknown): { readonly area: number; readonly southEdge: number; readonly northEdge: number; readonly value: number } {
+/**
+ * The board's copper-to-edge clearance as its project file states it (board.design_settings.rules.min_copper_edge_clearance),
+ * the inset the engine's legality grades a courtyard against. Read, never typed: it is the board's constraint.
+ */
+export function projectEdgeClearance(kicadPro: string, text: string): number {
+  const raw: unknown = JSON.parse(text)
+  const board = isRecord(raw) ? raw["board"] : undefined
+  const settings = isRecord(board) ? board["design_settings"] : undefined
+  const rules = isRecord(settings) ? settings["rules"] : undefined
+  const value = isRecord(rules) ? rules["min_copper_edge_clearance"] : undefined
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw new Error(`${WHERE}: ${kicadPro} states no board.design_settings.rules.min_copper_edge_clearance; the width floor's room is read from it and not defaulted`)
+  return value
+}
+
+/**
+ * The width floor any layout of zones needs (module comment), rounded DOWN to 0.01 mm so the written figure never
+ * exceeds the necessary bound. THE ROOM THE GROWN SHAPES SHARE: a courtyard may lie as near the outline as the board's
+ * edge clearance `edge`, so its 1 mm-grown shape may reach (1 - edge) past it; on every side the grown shapes share the
+ * outline grown by (GROWTH - edge), (W + 2g)(H + 2g) with g = 1 - 0.5 = 0.5 here (re-review N-3). THE LOCKED ANCHORS'
+ * OVERHANG: the intent's must_lock parts (J1, J2, J19) are allowed further past the outline by the legality budget, and
+ * they stand at a fixed distance from the edge at every size, so the part of each one's grown bounding box that lies
+ * beyond that shared room, measured on the committed board of width `boardWidth`, is taken off the need. A bounding box
+ * holds its shape, so this takes off at least the shape's own outside area and the bound stays necessary.
+ */
+export function widthFloor(bodies: readonly FitBody[], intent: unknown, edge: number, boardWidth: number): { readonly area: number; readonly southEdge: number; readonly northEdge: number; readonly value: number } {
   const parts = bodies.filter((b) => !b.boardOnly)
   const split = lowerBoundAreas(parts)
-  const grown = (refs: readonly string[]): number => refs.reduce((sum, r) => sum + bodyGrown(bodyOf(parts, r)), 0)
+  const H = EURORACK_PANEL_SIDE_MM
+  const g = GROWTH_MM - edge
+  const anchors = new Set(isRecord(intent) && Array.isArray(intent["must_lock"]) ? intent["must_lock"].map(String) : [])
+  /** The area of a grown anchor's bounding box outside the shared room [-g, W + g] x [-g, H + g]. */
+  const outside = (b: FitBody): number => {
+    const ring = b.courtyard[0] ?? []
+    const x0 = Math.min(...ring.map((p) => p.x)) - GROWTH_MM
+    const x1 = Math.max(...ring.map((p) => p.x)) + GROWTH_MM
+    const y0 = Math.min(...ring.map((p) => p.y)) - GROWTH_MM
+    const y1 = Math.max(...ring.map((p) => p.y)) + GROWTH_MM
+    const inX = Math.max(0, Math.min(x1, boardWidth + g) - Math.max(x0, -g))
+    const inY = Math.max(0, Math.min(y1, H + g) - Math.max(y0, -g))
+    return (x1 - x0) * (y1 - y0) - inX * inY
+  }
+  const grown = (refs: readonly string[]): number =>
+    refs.reduce((sum, r) => {
+      const b = bodyOf(parts, r)
+      return sum + bodyGrown(b) - (anchors.has(r) ? outside(b) : 0)
+    }, 0)
   const top = grown(split.topOnly)
   const either = grown(split.eitherFace)
-  const H = EURORACK_PANEL_SIDE_MM
-  const area = Math.max(top / H, (top + either) / (2 * H))
+  const area = Math.max(top / (H + 2 * g) - 2 * g, (top + either) / (2 * (H + 2 * g)) - 2 * g)
   const { edges } = parse(intent)
   const on = (edge: string): readonly string[] => [...edges].filter(([ref, e]) => e === edge && ref !== "J19").map(([ref]) => ref)
   const southEdge = run(parts, on("south"), "south") + 2 * CORNER_RESERVE_MM
   const northEdge = run(parts, on("north"), "north") + 2 * CORNER_RESERVE_MM
-  return { area, southEdge, northEdge, value: Math.ceil(Math.max(area, southEdge, northEdge) * 100) / 100 }
+  return { area, southEdge, northEdge, value: Math.floor(Math.max(area, southEdge, northEdge) * 100) / 100 }
 }
 
 /** Every way this intent's zones cannot hold their parts at depth `w` (necessary conditions only); empty when they can. */

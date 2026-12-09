@@ -150,7 +150,16 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
     // the font shrinks until the zone's longest line fits its width (Helvetica averages about 0.56 em per character)
     const width = (z.zone[2] - z.zone[0]) * S - 16
     const longest = Math.max(...l.lines.map((s) => s.length))
-    const size = Math.max(11, Math.min(24, width / (0.56 * longest)))
+    const fitted = width / (0.56 * longest)
+    if (fitted < 14) {
+      // too narrow to label across without running into its neighbour: the label turns to run up the zone, inside it
+      const tall = (z.zone[3] - z.zone[1]) * S - 16
+      const rsize = Math.min(18, tall / (0.56 * longest))
+      l.lines.forEach((line, i) =>
+        text(X(z.zone[0]) + 8 + rsize + i * (rsize + 5), Y(z.zone[3]) - 8, line, rsize, { fill: l.colour, weight: i === 0 ? 700 : 400, rotate: -90 }))
+      continue
+    }
+    const size = Math.min(24, fitted)
     const top = z.name === "seed" ? Y(z.zone[3]) - 10 - (l.lines.length - 1) * (size + 5) : Y(z.zone[1]) + (z.zone[1] === 0 ? 11 * S : 30)
     l.lines.forEach((line, i) => text(X(z.zone[0]) + 8, top + i * (size + 5), line, size, { fill: z.name === "seed" ? "#08454a" : l.colour, weight: i === 0 ? 700 : 400 }))
   }
@@ -164,7 +173,7 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
 const BIG = EURORACK_MAX_DEPTH_MM
 const pageW = MARGIN_L + BIG * S_DEEPEST + MARGIN_R + 380
 let y = 120
-panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, `The size search sets the depth later, starting at ${FIRST_FIT.toFixed(1)} mm, the first depth at which every zone can hold its parts 2 mm apart (computed from the parts), up to 406.4 mm.`)
+panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, `The size search sets the depth later, starting at ${FIRST_FIT.toFixed(1)} mm, the first depth at which no zone is too small for the area its parts need 2 mm apart (computed from the parts; necessary, not a guarantee they fit), up to 406.4 mm.`)
 y += H * S_PROVISIONAL + 240
 panel(BIG, S_DEEPEST, MARGIN_L, y, `The same zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. The columns grow in proportion; the Seed and the 30 mm beside it stay fixed.")
 y += H * S_DEEPEST + 110

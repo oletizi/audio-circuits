@@ -456,9 +456,11 @@ Controller ruling (the owner may override), R18, Task 9 fix round 2 (re-review I
   at which its most demanding zone meets the necessary conditions circuits/h7-seed-bench/layout/zone-fit.ts tests (courtyards grown 1 mm a
   side for G315, inside the zone grown by its 0.5 tolerance and that 1 mm; wire pads' run along the edge): west 60.08, controls 49.88,
   east 38.10 mm, summing to 148.06; the fractions are 0.406, 0.337 and 0.257.
-- envelope.size_bounds_mm.width.min is set only to a bound a test re-derives from footprints and G315: 143.42 mm, the larger of the
-  top-face courtyards grown 1 mm a side over the 108 mm side (143.42) and the south edge's wire-pad run between its corner holes (93.08)
-  (zone-fit.ts widthFloor, tests/circuits/h7-seed-bench-zone-fit.test.ts).
+- envelope.size_bounds_mm.width.min is set only to a bound a test re-derives from footprints and G315: 140.61 mm (rounded down), the
+  larger of the top-face courtyards grown 1 mm a side over the room they share - the outline grown by that 1 mm less the board's 0.5 edge
+  clearance, read from its project file, with the locked anchors' allowed overhang credited (140.62; Task 9 fix round 3, re-review N-3,
+  corrected from 143.42, which divided by the outline alone and overstated the bound) - and the south edge's wire-pad run between its
+  corner holes (93.08) (zone-fit.ts widthFloor, tests/circuits/h7-seed-bench-zone-fit.test.ts).
 - The first depth at which the intent's zones meet those necessary conditions is computed and reported by the same test
   (firstFitDepth): 148.3 mm on the committed board, rear_io's area binding. Task 10's search starts there. The provisional OUTLINE_SIZE
   and the committed board are the first 5 mm step at or above it, 150 x 108.

@@ -97,7 +97,7 @@ const BOUNDS = declaredSizeBounds(RAW, FILE)
 const MIN = BOUNDS?.width.min ?? NaN
 
 test("the envelope is the Eurorack bounds the size search steps through, with the panel on the west edge (R2) and the parts' floor (R18; h7-seed-bench-zone-fit.test.ts re-derives it)", () => {
-  expect(BOUNDS).toEqual({ width: { min: 143.42, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
+  expect(BOUNDS).toEqual({ width: { min: 140.61, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
 })
 
 /** Every depth the size search can stage: 80 (its area bound) up in 5 mm steps, and the maximum. */
