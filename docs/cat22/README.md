@@ -53,6 +53,7 @@ document in this directory uses these ids. The private repository files material
 | `modification.md` | 5 | The studio-trick modification |
 | `coverage.md` | 6 | Block coverage matrix |
 | `decision.md` | 7 | Decision record: outcome per candidate pairing, studio-trick definition, the operator decisions |
+| `transcription.md` | P1 plan, 2 | P1 transcription of the LoC sheet, starting with the designator inventory (method, regions, counts, unreadable designators) |
 | `unresolved.md` | 7 | Unresolved questions: one entry per open question, with what it blocks and what would close it |
 
 Index checked against the files in this directory on 2026-12-09. Start with `decision.md`.
