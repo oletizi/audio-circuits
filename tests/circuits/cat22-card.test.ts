@@ -7,6 +7,7 @@ import { buildBlock, CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
 import type { SuppliedValues } from "../../circuits/cat22/build.ts"
 import { cat22Card } from "../../circuits/cat22/index.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
+import { CAT22_WORKING_VALUES, workingValue } from "../../circuits/cat22/supplied-basis.ts"
 import { COMPRESSOR_BAND3, COMPRESSORS } from "../../circuits/cat22/sheet/compressors.ts"
 import { SUPPLIED_DESIGNATORS } from "../../circuits/cat22/sheet/exclusions.ts"
 import {
@@ -30,13 +31,15 @@ import { abs, sampleAt, sweepNets } from "./cat22-ac.ts"
 // STRUCTURAL PLACEHOLDER, test-only: every supplied designator gets "10k" so the card can be
 // built; no simulation in this file uses it. ?M9-1 is a transistor and takes a registered
 // model name, not a resistance ("10k" names no model and the build would refuse it), so it
-// gets "2N4058", the basis of which is the sheet's BC416LC note (docs/cat22/devices.md).
+// gets its working value from CAT22_WORKING_VALUES (circuits/cat22/supplied-basis.ts: 2N4058,
+// Estimated, the sheet's BC416LC note).
 // Spelled out so the type checker proves every supplied designator is present.
 const R = "10k"
+const M9_1 = workingValue("?M9-1")
 const PLACEHOLDER: SuppliedValues = {
   R101: R, R102: R, R111: R, R112: R, R117: R, R201: R, R202: R, R211: R, R212: R, R217: R,
   R301: R, R302: R, R311: R, R312: R, R317: R, R401: R, R402: R, R411: R, R412: R, R417: R,
-  R583: R, R502: R, "?M9-1": "2N4058",
+  R583: R, R502: R, "?M9-1": M9_1,
 }
 
 const CARRIED: readonly SheetBlock[] = [
@@ -169,10 +172,12 @@ describe("lift check: the band 3 and band 4 contributions rise 5.22 dB ± 0.05 d
 // analysis of METER_AMPLIFIER at 850 Hz, 300 mV at the reference point (tp33), reading the
 // AC voltage on pin 2. R583 is the Task 5 Derived value, 344 ohm (transcription.md,
 // "R583 (U7)"). ?M9-1 is supplied as "2N4058", Estimated (basis: the sheet's BC416LC note).
+// Both are read from CAT22_WORKING_VALUES (circuits/cat22/supplied-basis.ts), which records
+// each class and basis.
 // Rails: 18 V and 10.2 V, the 360 manual's dc voltages for the +18 V line and the +10 V line
 // (test point 15) (src-360-manual p. 60). Pin 2 is read at high impedance (1e12 ohm): the
 // test set's input impedance is not stated; the card's own R587 100K is in the network.
-const R583_DERIVED = "344"
+const R583_DERIVED = workingValue("R583")
 const R583_EXPECTED_V = 1.85
 const R583_TOLERANCE = 0.02 // ±2%, proposed by the plan (Task 7)
 
@@ -181,8 +186,13 @@ describe("R583 check (convention: R583_CHECK)", () => {
     expect(R583_CHECK.analysis).toBe("ac")
   })
 
+  test("the working values this check uses carry the classes its title states", () => {
+    expect(CAT22_WORKING_VALUES.R583?.evidence).toBe("Derived")
+    expect(CAT22_WORKING_VALUES["?M9-1"]?.evidence).toBe("Estimated")
+  })
+
   test("pin 2 reads 1.85 V ± 2% for 300 mV at tp33, 850 Hz, with R583 = 344 ohm (Derived)", async () => {
-    const network = cat22MeterAmplifier({ R583: R583_DERIVED, "?M9-1": "2N4058" })
+    const network = cat22MeterAmplifier({ R583: R583_DERIVED, "?M9-1": M9_1 })
     const env: OperatingPointEnvironment = {
       source: { port: "reference_point", amplitude: 0.3, seriesOhms: 0 },
       load: { port: "meter_out", ohms: 1e12 },

@@ -29,7 +29,8 @@ import type { ModelPolarity } from "./type-models.ts"
 
 // Values for the parts the sheet does not give one: a resistance for an AOT or unprinted
 // resistor, a registered model name for the unprinted transistor ?M9-1. Every one is
-// Estimated (or Derived, where the supplier derives it and says so).
+// Estimated (or Derived, where the supplier derives it and says so). The working values the
+// checks use, with their class and basis, are CAT22_WORKING_VALUES (supplied-basis.ts).
 export type SuppliedValues = Readonly<Record<SuppliedDesignator, string>>
 
 export { TYPE_MODELS } from "./type-models.ts"

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { cat22Filters } from "../../circuits/cat22/blocks/filters.ts"
 import { CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
 import type { SuppliedValues } from "../../circuits/cat22/build.ts"
+import { workingValue } from "../../circuits/cat22/supplied-basis.ts"
 import type { Connection, Network } from "../../lib/model/types.ts"
 import type { OperatingPointEnvironment } from "../../lib/sim/netlist.ts"
 import {
@@ -17,13 +18,14 @@ import type { Sample } from "./cat22-ac.ts"
 //
 // R502 (Q500's base series resistor) has no value printed on AOC441/3
 // (docs/cat22/transcription.md, "R502 (U6)"). Every network here needs one to be built
-// from the card input, so the checks run with this TEST-ONLY value:
+// from the card input, so the checks run with the working value of CAT22_WORKING_VALUES
+// (circuits/cat22/supplied-basis.ts), which records its class and basis:
 //   R502 = 22K, ESTIMATED. Basis: drawing ADC 441 (serial 15000 upwards) prints 22K
 //   (src-361-manual-jl11201 p. 75; src-360-manual p. 49). It is not evidence for AOC441/3.
 // Results of the checks R502 can change are recorded in transcription.md as conditional
 // on it. The band-split check is one it cannot change (R502 is upstream of its reference);
 // the last test below measures that rather than assuming it.
-const R502_ESTIMATED = "22K"
+const R502_ESTIMATED = workingValue("R502")
 const SUPPLIED: Partial<SuppliedValues> = { R502: R502_ESTIMATED }
 
 // Modelling choices, each stated:
