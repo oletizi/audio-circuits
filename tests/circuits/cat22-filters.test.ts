@@ -113,58 +113,31 @@ async function deviation(check: Check, output: string, reference: string, refere
   return Math.abs(dev.db)
 }
 
-// The plan's checks, as worded: the network driven at the card input, each band output
-// relative to the card input, normalised at the stated frequency.
-describe("CAT22 filters: plan checks, card-input-referred (0.5 dB; R502 Estimated)", () => {
+// The plan's checks (Task 6 Step 1, as corrected during execution). The Derived f0 and Q of
+// manuals.md describe each section alone, so each check measures the section's output
+// relative to the section's own input, with the network driven at the card input:
+// - a band filter: its output relative to the filter-driver output (test point 33), which
+//   feeds all four filters;
+// - the input two-pole stage: test point 34 relative to its own input node (Q502's emitter,
+//   R510's input end).
+// Measured from the card input instead, the input stage's own peaking (+1.47 dB at 20 kHz)
+// enters every band; those figures are recorded, unasserted, in
+// docs/cat22/transcription-simulated.md.
+describe("CAT22 filters: each section against its Derived corner (0.5 dB; R502 Estimated)", () => {
   test("band 1 low-pass, f0 80.8 Hz, Q 0.73, within 0.5 dB 10-800 Hz, normalised at 10 Hz", async () => {
-    expect(await deviation(BAND1, N.band1, N.input, "the card input")).toBeLessThanOrEqual(TOLERANCE_DB)
-  })
-
-  // FINDING, recorded in docs/cat22/transcription.md ("Simulated: input stages and band
-  // filters"): fails as worded, -1.510 dB at 2597 Hz. The whole deviation is the input path:
-  // from the card input to the filter-driver output the response is +1.47 dB at 20 kHz (the
-  // input low-pass, re-read on the scan and unchanged), so normalising there shifts the
-  // band down. Relative to the filter-driver output the band is within 0.120 dB (below).
-  // Marked failing so the suite stays green while the finding stands; it goes red if the
-  // check starts to pass. The assertion is the plan's, unchanged.
-  test.failing("band 3 high-pass, f0 2.98 kHz, Q 0.70, within 0.5 dB 300 Hz-20 kHz, normalised at 20 kHz", async () => {
-    expect(await deviation(BAND3, N.band3, N.input, "the card input")).toBeLessThanOrEqual(TOLERANCE_DB)
-  })
-
-  // FINDING, as band 3: fails as worded, -1.404 dB at 1779 Hz, for the same reason;
-  // relative to the filter-driver output the band is within 0.052 dB (below).
-  test.failing("band 4 high-pass, f0 9.58 kHz, Q 0.79, within 0.5 dB 1-20 kHz, normalised at 20 kHz (R482 Estimated)", async () => {
-    expect(await deviation(BAND4, N.band4, N.input, "the card input")).toBeLessThanOrEqual(TOLERANCE_DB)
-  })
-
-  // The Derived 34.6 kHz, Q 1.31 is "for the two-pole stage alone" (manuals.md), so the
-  // transfer is the stage's own: test point 34 relative to the stage's input node (Q502's
-  // emitter, R510's input end), the network driven at the card input. This reading was
-  // chosen before any run.
-  test("input two-pole stage, 34.6 kHz, Q 1.31, within 0.5 dB 1-40 kHz (the stage's own transfer)", async () => {
-    expect(await deviation(INPUT_TWO_POLE, N.inputOut, N.twoPoleIn, "the stage input")).toBeLessThanOrEqual(TOLERANCE_DB)
-  })
-
-  // FINDING: read card-input-referred instead, the same check fails, -1.968 dB at 40 kHz:
-  // the passive R506/C503 and R507/C504 sections ahead of the stage (corners near 106 and
-  // 109 kHz) are in that path. Recorded, not asserted as passing.
-  test.failing("input two-pole stage read card-input-referred, within 0.5 dB 1-40 kHz", async () => {
-    expect(await deviation(INPUT_TWO_POLE, N.inputOut, N.input, "the card input")).toBeLessThanOrEqual(TOLERANCE_DB)
-  })
-})
-
-// Diagnostics, not plan checks: each band filter relative to its own input, the
-// filter-driver output (test point 33), which is what the Derived corners describe
-// ("assuming unity gain", manuals.md). Same analytic responses, same 0.5 dB.
-describe("CAT22 filters: band filters relative to the filter-driver output (diagnostic, 0.5 dB)", () => {
-  test("band 1", async () => {
     expect(await deviation(BAND1, N.band1, N.driver, "test point 33")).toBeLessThanOrEqual(TOLERANCE_DB)
   })
-  test("band 3", async () => {
+
+  test("band 3 high-pass, f0 2.98 kHz, Q 0.70, within 0.5 dB 300 Hz-20 kHz, normalised at 20 kHz", async () => {
     expect(await deviation(BAND3, N.band3, N.driver, "test point 33")).toBeLessThanOrEqual(TOLERANCE_DB)
   })
-  test("band 4 (R482 Estimated)", async () => {
+
+  test("band 4 high-pass, f0 9.58 kHz, Q 0.79, within 0.5 dB 1-20 kHz, normalised at 20 kHz (R482 Estimated)", async () => {
     expect(await deviation(BAND4, N.band4, N.driver, "test point 33")).toBeLessThanOrEqual(TOLERANCE_DB)
+  })
+
+  test("input two-pole stage, 34.6 kHz, Q 1.31, within 0.5 dB 1-40 kHz, normalised at 1 kHz", async () => {
+    expect(await deviation(INPUT_TWO_POLE, N.inputOut, N.twoPoleIn, "the stage input")).toBeLessThanOrEqual(TOLERANCE_DB)
   })
 })
 

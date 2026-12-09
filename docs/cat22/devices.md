@@ -78,6 +78,12 @@ The datasheet prints the VGS condition as "iD = 100 mAdc", which is above IDSS m
 values cannot both hold. The IDSS/VGS pair was kept because it sets the bias point.
 Simulated IDSS (VDS near 15 V): 3.15 mA, inside 1.0-5.0 mA (`tests/sim/models.test.ts`).
 
+**Sensitivity: Q180 runs near this model's pinch-off.** In the operating point of
+`cat22Filters()`, Q180 (the band 1 follower) sits at Vgs -2.506 V, against VTO -3.058 V
+(`transcription-simulated.md`). The band 1 follower's bias therefore depends on a parameter
+for which no SPF321 datasheet exists. A real SPF321 with a smaller pinch-off voltage would
+bias differently, and this model cannot say how.
+
 **Restriction (in the model's provenance):** small-signal and bias use only. NO
 COMPRESSION-BEHAVIOUR ASSERTION MAY REST ON IT. The compressor FETs are factory-selected
 (`unresolved.md`), and their gain law depends on the pinch-off and on-resistance this
@@ -157,7 +163,7 @@ The key is the sheet's notes block (grid A-C). The table also records each model
 and `tests/circuits/cat22-build.test.ts` checks it against the model's own `.model` line.
 Only the types in the blocks built so far are mapped. The card's other printed types (BC382,
 BC212, BC184, BFR40, BFR80, TIP31, 2N3702, BC167, 1N4148, IS920, SFD108, BZY88 C6V8 and
-C9V1) throw until a task maps them and states the basis. The key does not cover BFR40
+C9V1) throw until a task maps them and states the basis. They remain for Task 7 to add. The key does not cover BFR40
 (Q704), BFR80 (Q703) or TIP31 (Q600).
 
 **A transistor with no type printed** (?M9-1, the meter amplifier's PNP) takes a registered

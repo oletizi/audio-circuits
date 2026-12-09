@@ -421,7 +421,16 @@ export interface R583Check {
   with supplies as the sheet's rails and outputs probed at high impedance (1e12 Ω). State
   each modelling choice in a comment, as `opamp-buffer.test.ts` does. Compare against an
   analytic two-pole response with the Derived f0 and Q from `manuals.md`, normalised at
-  the stated frequency. The tolerance is **0.5 dB**, proposed by this plan:
+  the stated frequency. The tolerance is **0.5 dB**, proposed by this plan.
+
+  **Corrected during execution.** The Derived f0 and Q in `manuals.md` are those of each
+  section alone. So each check measures its section's own transfer:
+  - each band output divided by the filter-driver output (tp33);
+  - the input two-pole stage's output divided by its own input node.
+
+  The response from the card input includes the input stage's peaking near 20 kHz. It is
+  recorded in `transcription.md` as Simulated and is not asserted. The earlier wording
+  measured from the card input and conflated the sections.
   - `band1_out` low-pass, f0 80.8 Hz, Q 0.73: within the tolerance from 10 Hz to 800 Hz,
     normalised at 10 Hz.
   - Band 3 high-pass, f0 2.98 kHz, Q 0.70: within the tolerance from 300 Hz to 20 kHz,

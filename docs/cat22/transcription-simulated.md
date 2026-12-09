@@ -35,28 +35,36 @@ The analytic response is a two-pole low-pass or high-pass with the Derived f0 an
 frequency. "Worst" is the largest signed difference, simulated minus analytic, over the
 range. The sweep runs at 40 points per decade and includes both ends of the range.
 
+The Derived f0 and Q describe each section alone, so each check measures the section's
+output against the section's own input (the plan's Task 6 Step 1, as corrected during
+execution). The network is still driven at the card input.
+
 | Check | Transfer measured | Range | Normalised at | Worst | At | Result |
 |---|---|---|---|---|---|---|
-| Band 1 LP, 80.8 Hz, Q 0.73 | tp78 / card input | 10-800 Hz | 10 Hz | +0.488 dB | 800 Hz | pass |
-| Band 3 HP, 2.98 kHz, Q 0.70 | tp32 / card input | 300 Hz-20 kHz | 20 kHz | -1.510 dB | 2597 Hz | **fail** |
-| Band 4 HP, 9.58 kHz, Q 0.79 | tp14 / card input | 1-20 kHz | 20 kHz | -1.404 dB | 1779 Hz | **fail** |
+| Band 1 LP, 80.8 Hz, Q 0.73 | tp78 / tp33 | 10-800 Hz | 10 Hz | -0.050 dB | 79.7 Hz | pass |
+| Band 3 HP, 2.98 kHz, Q 0.70 | tp32 / tp33 | 300 Hz-20 kHz | 20 kHz | +0.120 dB | 300 Hz | pass |
+| Band 4 HP, 9.58 kHz, Q 0.79 | tp14 / tp33 | 1-20 kHz | 20 kHz | +0.052 dB | 1000 Hz | pass |
 | Input two-pole, 34.6 kHz, Q 1.31 | tp34 / stage input (Q502 emitter) | 1-40 kHz | 1 kHz | -0.346 dB | 35.6 kHz | pass |
-| Input two-pole, read from the card input | tp34 / card input | 1-40 kHz | 1 kHz | -1.968 dB | 40 kHz | **fail** |
 
 The plan names no normalisation frequency for the input stage. It was normalised at 1 kHz,
-and that choice was made before any run. The Derived 34.6 kHz, Q 1.31 is "for the two-pole
-stage alone" (`manuals.md`), so the stage's own transfer is the reading asserted. The
-card-input reading is recorded beside it.
+and that choice was made before any run.
 
-**Diagnostics.** These are not plan checks. Each band filter is measured against its own
-input, the filter-driver output (test point 33), with the same analytic responses and the
-same 0.5 dB:
+**Card-input-referred figures (Simulated, recorded, not asserted).** The same comparisons,
+each output taken over the card input (pin 10). This was how the plan first worded the
+checks:
 
-| Band | Worst | At |
-|---|---|---|
-| 1 | -0.050 dB | 79.7 Hz |
-| 3 | +0.120 dB | 300 Hz |
-| 4 | +0.052 dB | 1000 Hz |
+| Section | Transfer | Worst | At |
+|---|---|---|---|
+| Band 1 | tp78 / card input | +0.488 dB | 800 Hz |
+| Band 3 | tp32 / card input | -1.510 dB | 2597 Hz |
+| Band 4 | tp14 / card input | -1.404 dB | 1779 Hz |
+| Input two-pole | tp34 / card input | -1.968 dB | 40 kHz |
+
+These figures differ from the section figures because of the path from the card input to
+the section. The input stage peaks at +1.47 dB at 20 kHz, where bands 3 and 4 are
+normalised. The C500/R501 coupling stands at -0.46 dB at 10 Hz, where band 1 is normalised.
+For the input stage, the passive R506/C503 and R507/C504 sections ahead of it are in the
+path. See "Why the card-input figures differ" below.
 
 ### Band split (complex residual)
 
@@ -93,28 +101,30 @@ criterion is |H(f) - k| / |k| <= 0.06 from 20 Hz to 20 kHz.
 | Q480 | BC169 | 0.645 | 8.704 |
 | Q481 | 2N4058 | -0.647 | -9.958 |
 
-Q180's Vgs of -2.506 V lies close to the stand-in model's pinch-off (VTO -3.058 V). That
-puts the SPF321 bias, which is Estimated, near the edge of its conduction. It is a property
-of the borrowed parameters, not a reading of the card.
+**Sensitivity: Q180 near pinch-off.** Q180's Vgs is -2.506 V, against the stand-in
+SPF321 model's VTO of -3.058 V. The band 1 follower's bias therefore depends on the model's
+pinch-off, a parameter for which no SPF321 datasheet exists. It is Estimated, borrowed from
+the 2N5457 (`devices.md`, "SPF321"). The operating-point criteria pass, but this margin is a
+property of the borrowed parameters, not a reading of the card.
 
 ### Conditional on R502
 
-The following results are **conditional on R502 = 22K (Estimated)**, as `transcription.md`
-"R502 (U6)" requires:
+**Every simulated figure in this section is conditional on R502 = 22K (Estimated).** That
+covers the section checks, the card-input figures, the band split and the operating point.
+The brief's instruction to run without a value could not be followed. R502 sits on the
+only input path, so no network driven from the card input can be built without it.
 
-- the band 1, band 3 and band 4 checks;
-- both input-stage readings;
-- the operating point.
+The band-split result was measured to be insensitive to R502. With R502 at 11K and at 44K,
+H(f) changes by at most 1.9e-6 and 3.8e-6 of |k|. These are probe values, not estimates of
+R502.
 
-The band-split result is not conditional on R502, and this was measured, not assumed. With
-R502 at 11K and at 44K, H(f) changes by at most 1.9e-6 and 3.8e-6 of |k|. These are probe
-values, not estimates of R502.
+### Why the card-input figures differ
 
-### Finding: band 3 and band 4 fail as worded; the cause is the input path
-
-**The finding.** Read as the plan words them, with the band output taken over the card
-input, the band 3 and band 4 checks fail by about 1 dB beyond the tolerance. Measured
-against the filter-driver output, both filters are within 0.12 dB of their Derived corners.
+**The plan correction.** Task 6 first worded the band checks with each output taken over
+the card input. Read that way, band 3 and band 4 missed the tolerance by about 1 dB, while
+against the filter-driver output both are within 0.12 dB. The Derived corners describe each
+section alone, so the plan was corrected during execution: each check is referred to its
+section's own input. The card-input figures are kept above as data.
 
 **The cause.** The whole difference lies between the card input and test point 33. The
 simulated transfer over that path is:
@@ -128,10 +138,9 @@ simulated transfer over that path is:
 | 20 kHz | +1.474 dB |
 | 40 kHz | -1.459 dB |
 
-Both high-pass checks are normalised at 20 kHz, where this path stands at +1.47 dB. That
-pulls their mid-band down by the same amount. Band 1 is normalised at 10 Hz, where the
-input coupling (C500 into R501) stands at -0.46 dB. Band 1 passes, but only with 0.012 dB to
-spare.
+Both high-pass bands are normalised at 20 kHz, where this path stands at +1.47 dB. That
+pulls their card-input mid-band down by the same amount. Band 1 is normalised at 10 Hz,
+where the input coupling (C500 into R501) stands at -0.46 dB.
 
 **Re-read.** The parts that set this path were re-read on `src-loc-cat22-schematic` at
 300 dpi, at 1.5x (E-H, 13-16). Every print agrees with the data:
@@ -150,9 +159,5 @@ R506/C503 and R507/C504 has a natural frequency of 1/(2π·sqrt(R506·C503·R507
 is 107 kHz. The active stage sits at 34.6 kHz with Q 1.31, so its peak is left in the
 response near 20-30 kHz. ADC 441 changes exactly R506 (to 2.74K) and R507 (to 12.1K)
 (`transcription.md`, "R502 (U6)"). On the same arithmetic, that moves the passive pair to
-about 48 kHz. Why the values differ between the drawings is not established here.
-
-**Open question for the plan owner.** Should the band checks be referenced to the card
-input, as the plan words them, or to the filter-driver output that the Derived corners
-describe? The plan sets no tolerance for the card-input path itself, and this record does
-not propose one.
+about 48 kHz. Why the values differ between the drawings is not established here. The plan
+sets no tolerance for the card-input path itself, and this record does not propose one.

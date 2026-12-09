@@ -268,15 +268,25 @@ commented as Estimated, basis ADC 441's 22K, and its result is recorded as condi
 ### Simulated checks (Task 6)
 
 The figures, the model provenance and the operating-point table are in
-`transcription-simulated.md` (Simulated). Every run uses R502 = 22K, Estimated, test-only.
-**Conditional on that value:** the band 1, band 3 and band 4 results, both input-stage
-readings and the operating point. The band split is not conditional: it was measured
-unchanged, within 4e-6 of |k|, with R502 at 11K and 44K. The network cannot be built without
-some value, so no check ran with none. **arg(k) = -0.01 degrees** (k = H(1 kHz), the band
-split's reference; recorded, not asserted). **Finding:** referred to the card input, as
-worded, the band 3 check (-1.51 dB) and the band 4 check (-1.40 dB) fail. Referred to test
-point 33 they are within 0.12 dB. The cause is the input low-pass, +1.47 dB at 20 kHz from
-the card input. Its parts were re-read and are unchanged.
+`transcription-simulated.md` (Simulated). Every run uses R502 = 22K, Estimated, test-only,
+with ADC 441's print as its basis.
+
+- **R502.** Every simulated figure is conditional on R502 = 22K (Estimated). The brief's
+  instruction to run without a value could not be followed: R502 sits on the only input
+  path, so no network driven from the card input can be built without it. The band split
+  was measured insensitive to R502: with R502 at 11K and at 44K it changes by less than
+  4e-6 of |k|.
+- **arg(k) = -0.01 degrees.** k = H(1 kHz), the band split's reference. It is recorded,
+  not asserted.
+- **Section checks.** Each check is referred to its section's own input (the plan's
+  correction during execution). All pass: band 1 -0.050 dB, band 3 +0.120 dB, band 4
+  +0.052 dB, and the input stage -0.346 dB.
+- **Card-input figures.** Referred to the card input, bands 3 and 4 read -1.51 and
+  -1.40 dB. These are kept as data. The cause is the input low-pass, which reads +1.47 dB
+  at 20 kHz from the card input. Its parts were re-read and are unchanged.
+- **Q180.** Q180 sits at Vgs -2.506 V, close to the Estimated SPF321 model's VTO of
+  -3.058 V. The band 1 follower's bias therefore depends on a parameter for which no
+  datasheet exists.
 
 ## Compressors
 
