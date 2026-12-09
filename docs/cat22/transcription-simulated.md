@@ -260,3 +260,56 @@ frequency. `modification.md` Derives +5.2 dB from the four Rn09 alone and +4.9 d
 R537's far end taken as AC ground (lift row). R537's far end is in fact Q531's collector
 (U11), which carries the inverted signal, so the load it puts on the common line is heavier
 and the simulated rise lower: 4.43 dB.
+
+## Output 2 amplifier
+
+Every figure in this section is **Simulated**, and conditional on R502 = 22K (Estimated),
+which sets the filter driver's DC level at test point 33.
+
+- **Network:** the input stages, filter driver and band filters (`FILTER_BLOCKS`) joined with
+  `OUTPUT2_AMPLIFIER`, built by `buildNetwork`. The filter driver is included so that test
+  point 33 has its own DC level and source impedance: R541 runs from test point 33 to Q541's
+  base, so the amplifier's bias depends on it. Not included: the compressors and summation
+  (the NR signal reaches pin 7 only through S1, which is off the card), the oscillator's
+  switch Q808 on the summing node (Dolby Tone off), and the power supply.
+- **Rails:** ideal DC sources, 18 V and 10 V, as in Task 6.
+- **Load:** pin 4 at 1e12 ohm; the card's own R549 (47K) is in the network.
+- **Models:** Q540 (BC169C) and Q541 (BC169) on the BC169 model, Q542 on 2N4058
+  (`devices.md`).
+- **Test:** `tests/circuits/cat22-output2.test.ts`.
+
+### Operating point (asserted; the Task 6 bounds)
+
+The bounds, verbatim from Task 6: every BJT has 0.45 V <= |Vbe| <= 0.80 V and |Vce| > 0.3 V.
+All pass.
+
+| Part | Model | Vbe (V) | Vce (V) |
+|---|---|---|---|
+| Q540 | BC169 | 0.577 | 5.736 |
+| Q541 | BC169 | 0.577 | 11.008 |
+| Q542 | 2N4058 | -0.660 | -7.585 |
+
+Node voltages (not asserted): test point 33 7.888 V, test point 61 (Q540 e) 1.174 V, test
+point 62 (Q542 c) 10.415 V, the summing node (Q541 b) 6.910 V. They were not compared with
+the 360 manual's test-point voltages here.
+
+### AC transfers to pin 4 (recorded, not asserted)
+
+- tp33 -> pin 4: the source at the card input (pin 10); the transfer is pin 4 over test point
+  33, so the path to test point 33 drops out. Pin 7 has only the card's R544 and C540 on it
+  (S1 in playback).
+- pin 7 -> pin 4: the source at pin 7, an ideal source standing for S1 in record mode. Test
+  point 33 is held only by the filter driver's output.
+
+| Path | Frequency | abs(H) | Gain | Phase |
+|---|---|---|---|---|
+| tp33 -> pin 4 | 1 kHz | 1.6739 | 4.474 dB | -0.00 deg |
+| tp33 -> pin 4 | 20 kHz | 1.6738 | 4.474 dB | -0.44 deg |
+| pin 7 -> pin 4 | 1 kHz | 2.2908 | 7.200 dB | 0.11 deg |
+| pin 7 -> pin 4 | 20 kHz | 2.2907 | 7.199 dB | -0.68 deg |
+
+The main-path figure sits close to the feedback pair's nominal gain, 1 + R548/R547 = 1.682
+(Derived from the printed values; the comment on `OUTPUT2_AMPLIFIER`). The record path is
+in phase with pin 7: Q540 is common-base, so a rise at its emitter lowers the current it sinks
+from the summing node. No tolerance or expected value is set for either path, and this record
+does not propose one.
