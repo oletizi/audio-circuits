@@ -315,10 +315,51 @@ Task 7: implementer's notes for the controller (not plan rulings; each may be ov
 - Heights: every THT footprint the bench shares with the fork is copied with its source; the junctions take Samtec's TSW lead style
   -07 header (8.38 above, 0.94 below), from the TSW page re-fetched 2026-12-08; the bare test pads have no body (0, 0). OPEN, with
   what would settle each: the two the fork left open (the 5 mm disc ceramic and the 0207 axial resistor), the ground loop (no part
-  chosen), and the fifteen surface-mount footprints of the codec path (the fork recorded none). The Seed sockets' 0.6 tail bound
+  chosen), and the fifteen surface-mount footprints of the codec path (the fork recorded none). Superseded by CR-BENCH-HEIGHTS-R8
+  below, after which two footprints stay open. The Seed sockets' 0.6 tail bound
   is copied although on the bench their tails emerge on the underside.
 - The bench's own copies of the pose rule (`layout/pose.ts`), the Seed figures (`layout/seed-model.ts`), the documents registry
   (`layout/sources.ts`) and the Power net list (`layout/net-classes.ts`) are new files beside the plan's, each transcribed with
   its source, because the bench imports nothing of the box version.
 - The project file's board settings are written by `drafted/h7-seed-bench/h7-seed-bench/repair/tools/board-settings.ts`, which
   `repair/replay.sh` runs after `kicad-pro.ts`; the result is byte-identical to the box version's project but for its filename.
+
+CR-BENCH-HEIGHTS-R8
+
+Controller ruling (the owner may override), R8, made at Task 7's review (finding I-1): the height check refuses while any body on
+the board has an open height, and after Task 7 about 218 of the 319 parts were open, so no layout candidate could pass. So:
+- every surface-mount chip with a part number takes its fetched data sheet's maximum height, document, page and drawing cited;
+- the fork's two open THT footprints are re-fetched from other distributors or mirrors;
+- a passive footprint where the model names no MPN for some of its parts takes a cited manufacturer family's maximum thickness for
+  that case size as an UPPER BOUND, its source saying so. THE PART CHOSEN LATER FOR ANY OF THOSE POSITIONS MUST NOT EXCEED THE
+  BOUND: 0805 capacitors 1.45 and 1206 capacitors 1.80 (Samsung MLCC catalogue MLCC_2512 p. 7, the largest thickness code of the
+  size with its tolerance), 0603 resistors 0.55 and 0805 resistors 0.65 (Uniroyal thick film chip resistors V.3 p. 4);
+- anything still unfetchable stays OPEN with its reason, never a guessed figure.
+
+What Task 7's fix round 1 recorded (`circuits/h7-seed-bench/layout/heights.ts`, `heights-smd.ts`, every document in `sources.ts`
+with its sha256): TSSOP-28 1.20, SOT-23-5 1.45, SOT-23-3 1.12, SOT-23 1.25, SSOP-8 1.3, SOIC-8 1.75, DGN VSSOP-8 1.1, SOD-323 1.1,
+SG-210 0.9, CP_Elec_4x5.8 6.1, the four bounds above, each surface-mount one with nothing below the board; the 5 mm disc ceramic
+15.49 (KEMET C326's kinked leads stand its body highest) and the 0207 axial resistor 2.6. Two readings in those are geometry rather
+than a printed seating height, and are said so in the sources: the C326's lead kink and the FG16's lead forming each lie outside
+the lead pitch, so each stops on the board. Two footprints stay OPEN, named exactly by `tests/circuits/h7-seed-bench-heights.test.ts`:
+`C_0603_1608Metric` (no fetched Murata document gives GRM188R71H104KA93D's maximum thickness; the Samsung bound, 0.90, is ready
+once it does) and the ground loop (below). 21 bodies remain open: 17 0603 capacitors and 4 loops.
+
+Cost if wrong: a bound too low refuses a part that would have fitted, and is one line; a bound too high lets a taller part pass, so
+each is the family's largest. A geometric seating reading that is wrong would put the disc ceramic higher or lower than recorded.
+
+CR-BENCH-GROUND-LOOP
+
+Controller ruling (the owner may override), R8's ground-loop item: the four ground loops (TP10-TP13,
+`TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm`, "wire loop as test point ... bead") are Vero Technologies 20-2137, the black bead
+terminal assembly for a 1.02 mm hole in a 1.6 mm board: a formed phosphor-bronze wire loop through a sintered glass bead, the shape
+the footprint draws, black for ground (Vero technical data sheet, terminal assemblies product group 20-XXXX, fetched 2026-12-09).
+The sheet gives the loop's dimensions only (A 1.1-1.3, B 3.1-3.3 above the bead, C 2.3-2.5 legs below it) and no height for the
+bead, so the footprint's height stays OPEN with that reason. The model's `GROUND_LOOP` part is not edited by this ruling (its
+pages are approved and no sheet byte may change); the choice is recorded here and in the OPEN reason. Cost if wrong: another loop
+terminal with a published height would close the entry; the footprint does not change.
+
+CR-BENCH-PAIR-REFUSALS (R9)
+
+Controller ruling (the owner may override), R9: every refusal of `checkBenchSocketPair` names the four pads' positions, the face
+refusal included (Task 7 review m-2); test "the face refusal names the pads' positions (R9)".

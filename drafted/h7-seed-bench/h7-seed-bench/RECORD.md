@@ -45,9 +45,10 @@ change to any sheet's bytes leaves that sheet without a verdict until the owner 
 | `io.kicad_sch` | block io | `fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0` | approved 2026-12-08 (*"schematics approved"*) |
 
 The root's blank text, `assemble-root.ts blank h7-seed-bench`, is sha256
-`78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac`. The root's `.kicad_pro`, `h7-seed-bench.kicad_pro`
-(sha256 `b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a`, no ERC exclusion), is committed beside it
-and is not a sheet. `sym-lib-table` names both project symbol libraries in place (`h7-platform` and `h7_seed_bench`;
+`78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac`. The pages' `.kicad_pro`, `kicad-pro.ts`'s output
+for `h7-seed-bench` (sha256 `b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a`, no ERC exclusion), is the
+project file the owner's verdict cites; it is not a sheet, and it is no longer the committed file: the committed
+`h7-seed-bench.kicad_pro` is that file with the board's settings added (sha256 `974f3f02...65eb8ec`, below). `sym-lib-table` names both project symbol libraries in place (`h7-platform` and `h7_seed_bench`;
 design change C4, which the bench's Task 5 generalised to several libraries), and `fp-lib-table` the junctions'
 footprint library `h7_seed_bench`, which the pages' Footprint fields resolve through.
 

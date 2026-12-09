@@ -122,17 +122,17 @@ export function benchSeedPinPosition(j1: SocketPose, pin: number): Point {
  */
 export function checkBenchSocketPair(pair: SocketPair, where: string): void {
   const { J1, J2 } = pair
-  if (J1.side !== "top" || J2.side !== "top") {
-    throw new Error(
-      `${where}: J1 is on the ${J1.side} side and J2 on the ${J2.side}. On the bench board the Seed plugs chip side up into sockets on the top face, F.Cu ` +
-        `(spec ruling 6), and CR-BENCH-SEED-HANDEDNESS is derived for that face only. ${HOW}.`,
-    )
-  }
   const p1 = socketPad(J1, 1)
   const p20 = socketPad(J1, 20)
   const q1 = socketPad(J2, 1)
   const q20 = socketPad(J2, 20)
   const pads = `J1 pad 1 ${at(p1)}, pad 20 ${at(p20)}; J2 pad 1 ${at(q1)}, pad 20 ${at(q20)}`
+  if (J1.side !== "top" || J2.side !== "top") {
+    throw new Error(
+      `${where}: J1 is on the ${J1.side} side and J2 on the ${J2.side} (${pads}). On the bench board the Seed plugs chip side up into sockets on ` +
+        `the top face, F.Cu (spec ruling 6), and CR-BENCH-SEED-HANDEDNESS is derived for that face only. ${HOW}.`,
+    )
+  }
   const a = unit(sub(p20, p1))
   const b = unit(sub(q20, q1))
   const span = Math.hypot(p20.x - p1.x, p20.y - p1.y)

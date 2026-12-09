@@ -95,6 +95,14 @@ describe("the socket pair", () => {
     expect(() => benchSocketPoses({ ...at(90), side: "bottom" })).toThrow(/top/)
   })
 
+  test("the face refusal names the pads' positions (R9)", () => {
+    const pair = benchSocketPoses(at(90))
+    const under: SocketPair = { J1: { ...pair.J1, side: "bottom" }, J2: { ...pair.J2, side: "bottom" } }
+    const pads = [socketPad(under.J1, 1), socketPad(under.J1, 20), socketPad(under.J2, 1), socketPad(under.J2, 20)]
+      .map((p) => `\\(${p.x.toFixed(3)}, ${p.y.toFixed(3)}\\)`)
+    expect(() => checkBenchSocketPair(under, "underside")).toThrow(new RegExp(`J1 pad 1 ${pads[0]}, pad 20 ${pads[1]}; J2 pad 1 ${pads[2]}, pad 20 ${pads[3]}`))
+  })
+
   test("rows 15.00 apart are refused", () => {
     const pair = benchSocketPoses({ x: 10, y: 50, rotation: 90, side: "top" })
     const near: SocketPair = { J1: pair.J1, J2: { ...pair.J2, y: pair.J2.y + 0.24 } }

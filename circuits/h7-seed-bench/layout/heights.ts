@@ -13,9 +13,13 @@
  *   from Samtec's TSW page re-fetched by this task (`./sources.ts`, samtec-tsw). A bare wire soldered in instead has
  *   no body; the header is the taller fit, so it is the one recorded.
  * - the bare test pads (CR-BENCH-TEST-POINTS): no part is fitted on them.
+ * - by controller ruling CR-BENCH-HEIGHTS-R8 (Task 7 fix round 1, docs/h7-seed-bench/decisions.md): the codec path's
+ *   surface-mount footprints (`./heights-smd.ts`), and the fork's two open THT footprints, the 5 mm disc ceramic and the
+ *   0207 axial resistor, from documents fetched or re-fetched on 2026-12-09.
  * A footprint for which no fetched document gives a fitted part's height is in `OPEN_HEIGHTS` with what is missing;
  * it is never given a figure from a sibling part or from memory, and the height check reports it open (R38).
  */
+import { SMD_PART_HEIGHTS } from "./heights-smd.ts"
 import { SEED } from "./seed-model.ts"
 import { cite } from "./sources.ts"
 
@@ -136,39 +140,37 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
   "h7_seed_bench:Junction_1x03_P2.54mm_T-S-TN": junction(3),
   "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN": junction(4),
   "h7_seed_bench:Junction_1x04_P2.54mm_T-R-S-RN": junction(4),
+  "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm": {
+    above: 15.49, below: LEAD_TRIM.general.value,
+    source:
+      "The tallest of the eleven parts on it, KEMET C326C161FAG5TA (C12, C17): " +
+      `${cite("kemet-goldmax-2003", "p. 4, C326 outline", "body .350 MAX. over a lead kink .230 ±.030 below it; the kink lies outside the .100 lead spacing, so it stops on the board: .350 + .260 = .610 in, 15.49 above the board")}. ` +
+      `The others: ${cite("kemet-goldmax-2003", "p. 3, dimensions table", "C315 H .210 (5.33) max. and C320 H .260 (6.60) max., over a .060 (1.52) max. coating run-down: C315C101G1G5TA (C9, C14) 6.86, C320C111F3G5TA (C11, C16) 8.13")}; ` +
+      `${cite("tdk-fg", "p. 29, FG16 type", "FG16C0G1H473JNT00 (C10, C15): 6.0 max. from the body's top to the end of the lead forming, below which the leads run straight at the 2.5 pitch; the formed section lies outside that pitch, so it stops on the board, 6.0 above it")}; ` +
+      `${cite("vishay-k-series", "p. 2", "K104K15X7RF53L2, K102J15C0GF53L2, K221J15C0GH5TL2 (size 15, L2): 4.0 + 1.6 = 5.6")}. Leads 7.0 min. (KEMET) and 5.0 min. (TDK), trimmed to 1.4`,
+  },
+  "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": {
+    above: 2.6, below: LEAD_TRIM.general.value,
+    source:
+      "Lying on the board, the largest body diameter of the parts on it: " +
+      `${cite("yageo-zor", "p. 3, dimensions", "ZOR-25 (R1-R4): D 2.3 ± 0.3, so 2.6")}; ${cite("yageo-mfr", "p. 3", "MFR-25: Ø2.4 ±0.2, so 2.6")}; ${cite("vishay-vr25", "p. 8", "VR25: Ø2.5 max.")}. Leads 28 ± 2.0 (ZOR-25), trimmed to 1.4`,
+  },
+  ...SMD_PART_HEIGHTS,
   "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm": {
     above: 0, below: 0,
     source: "CR-BENCH-TEST-POINTS: a bare plated pad (TEST_PAD, circuits/h7-seed-bench/parts.ts), no part fitted on it, so no body stands above the face and no lead passes below it; a probe tip touches the copper",
   },
 }
 
-/** Why the surface-mount footprints are open: the fork's heights recorded none. */
-const SMD_NOT_READ =
-  "not read: a surface-mount footprint of the board codec's path (unfitted in seed-default, fitted in board-codec). The fork's heights " +
-  "(the box version's layout/heights.ts at 62f46517) recorded no surface-mount footprint, so there is nothing to copy, and no data sheet " +
-  "of a part fitted on it has been read for its height. Settled by reading the fitted part's data sheet and moving the entry into PART_HEIGHTS"
-
-const SMD_FOOTPRINTS: readonly string[] = [
-  "Capacitor_SMD:C_0603_1608Metric", "Capacitor_SMD:C_0805_2012Metric", "Capacitor_SMD:C_1206_3216Metric", "Capacitor_SMD:CP_Elec_4x5.8",
-  "Diode_SMD:D_SOD-323", "Oscillator:Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm",
-  "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm",
-  "Package_SO:Texas_DGN0008D_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x2.94mm_Mask1.57x1.89mm", "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm",
-  "Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-3", "Package_TO_SOT_SMD:SOT-23-5",
-  "Resistor_SMD:R_0603_1608Metric", "Resistor_SMD:R_0805_2012Metric",
-]
-
 /**
  * Footprints whose height is OPEN: no fetched document gives a fitted part's height. Each says what is missing and
- * what would settle it; none is given a figure. The first two are copied from the fork's heights as they stand.
+ * what would settle it; none is given a figure (CR-BENCH-HEIGHTS-R8 leaves exactly these two).
  */
 export const OPEN_HEIGHTS: Readonly<Record<string, string>> = {
-  "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm":
-    "not fetched: KEMET's sheets for C320C111F3G5TA and C326C161FAG5TA (content.kemet.com served an expired certificate; only the sibling C315C151J1G5TA's sheet was read), and TDK FG16C0G1H473JNT00's seating height, which its catalogue does not give (body 6.0 max.). Read so far: Vishay K series size 15 L2, 4.0 + 1.6 = 5.6 (document 45171 p. 2). Settled by fetching the two KEMET sheets and a TDK delivery specification that states the seating height",
-  "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal":
-    "not fetched: YAGEO's ZOR data sheet for ZOR-25-R-52-0R (R1-R4), which did not load from Mouser or LCSC. Read so far: MFR-25 Ø2.4 +/-0.2 (YAGEO MFR V.3 p. 3), VR25 Ø2.5 max. (Vishay 28907 p. 8). Settled by fetching the ZOR sheet and reading the ZOR-25 body diameter",
+  "Capacitor_SMD:C_0603_1608Metric":
+    "not fetched: a maximum thickness for Murata GRM188R71H104KA93D (C44, C45). Murata's own data sheet URL returned not-found, the distributor copies found were other parts' sheets, and Murata's part-numbering sheet (SMD-EN_PDF_CERAMICCAPACITORSMD) gives its thickness code 8 as 0.8 mm nominal with no tolerance. The family bound is ready: Samsung's MLCC catalogue (MLCC_2512 p. 7) gives 0603/1608 at most 0.80±0.10, 0.90, and CL10B105KO8NNNC (C42, C43) is its code 8. Settled by fetching a Murata specification for GRM188R71H104KA93D that states T with its tolerance, and recording 0.90 (or the larger) as the footprint's bound",
   "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm":
-    "no part chosen: the ground loop (GROUND_LOOP, circuits/h7-seed-bench/parts.ts, CR-BENCH-TEST-POINTS) carries no MPN, so no wire loop's data sheet gives its height above the board or its lead below. Settled by choosing the loop part and reading its data sheet",
-  ...Object.fromEntries(SMD_FOOTPRINTS.map((fp) => [fp, SMD_NOT_READ])),
+    "part chosen, height not given: CR-BENCH-GROUND-LOOP chooses Vero 20-2137 (black bead terminal assembly for a 1.02 mm hole in a 1.6 mm board; Vero technical data sheet, terminal assemblies product group 20-XXXX), whose wire loop the KiCad footprint draws (\"wire loop as test point ... bead\"). The sheet dimensions the loop only: A 1.1-1.3, B 3.1-3.3 (the loop above the bead), C 2.3-2.5 (the legs below it); it gives no height for the sintered glass bead, so the height above the board is not on record. Settled by a Vero drawing or a measured sample that gives the bead's height",
 }
 
 /**
