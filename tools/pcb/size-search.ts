@@ -8,7 +8,8 @@
  * seed's `run.json` is copied to `<board-dir>/size-search-records/<W>x<H>/<seed>/run.json`; both are committed.
  *
  * RESUMABLE BY IDENTITY, NEVER BY PRESENCE. A size's record is resumed only when its `identity` equals the staged
- * candidate's `candidateIdentity` now - the sha256 of its whole input set, role by role - and then only its JUDGED
+ * candidate's `sizeIdentity` now - its whole input set role by role (`candidateIdentity`), the committed board's
+ * sha256 and the pinned engine commit (ruling R21) - and then only its JUDGED
  * seeds ("pass" or "fail") are skipped; a seed recorded "refused" (the runner threw, so no engine run judged it) is run
  * again. A record that exists and does not match is discarded, with its copied manifests, the candidate is re-run, and
  * the discard is logged. A directory existing is never enough.
@@ -22,13 +23,15 @@
 import fs from "node:fs"
 import path from "node:path"
 import { verifyApproval } from "./approval-record.ts"
-import type { PcbBoardConfig } from "./board-config.ts"
+import { boardPath, type PcbBoardConfig } from "./board-config.ts"
+import { loadEngine } from "./engine-invocations.ts"
 import { stageCandidate } from "./candidate.ts"
 import { canonicalJson, inputSet, sha256Text, type InputSet } from "./input-set.ts"
 import { MANIFEST_FILE, RUNS_DIR, runLayout, type LayoutRun, type RunOptions } from "./run-layout.ts"
 
 export { outlineCandidates } from "./outline-candidates.ts"
 
+const REPO_ROOT = path.resolve(import.meta.dir, "../..")
 export const SIZE_SEARCH_FILE = "size-search.json"
 export const SIZE_SEARCH_DIR = "size-search"
 export const SIZE_SEARCH_RECORDS = "size-search-records"
@@ -57,6 +60,16 @@ export function candidateIdentity(set: InputSet): string {
   const map: Record<string, string> = {}
   for (const [role, entry] of Object.entries(set.roles)) map[role] = entry.status === "present" ? entry.sha256 : "not-declared"
   return sha256Text(canonicalJson(map))
+}
+
+/**
+ * A SIZE RECORD'S IDENTITY (controller ruling R21): the candidate's input set (`candidateIdentity`), the sha256 of the
+ * committed `.kicad_pcb` every candidate is staged from, and the pinned engine's commit. A change to any of the three
+ * between launches discards the record and re-runs the size: a record made from another board or another engine is not
+ * this candidate's.
+ */
+export function sizeIdentity(set: InputSet, seedBoardSha256: string, engineCommit: string): string {
+  return sha256Text(canonicalJson({ inputs: candidateIdentity(set), seedInputBoard: seedBoardSha256, engineCommit }))
 }
 
 export const sizeKey = (c: { readonly width: number; readonly height: number }): string => `${c.width}x${c.height}`
@@ -128,6 +141,11 @@ export async function searchOutline(
     throw new Error(`searchOutline: seeds [${seeds.join(",")}] are empty or repeat one. Pass each seed once (--seeds 1,2,3,4); each seed is one run directory, and none is defaulted.`)
   }
   verifyApproval(config)
+  // The engine is read where the runner loads it (`loadEngine`, which refuses loudly without a stamp: `make krt`).
+  const engineCommit = loadEngine(options.run?.repoRoot ?? REPO_ROOT).commit
+  const seedBoard = boardPath(config)
+  if (!fs.existsSync(seedBoard)) throw new Error(`${seedBoard} does not exist; every candidate is staged from the committed board, and a size record's identity binds its sha256`)
+  const seedBoardSha = sha256Text(fs.readFileSync(seedBoard))
   const file = path.join(config.dir, SIZE_SEARCH_FILE)
   let records = readSizeRecords(file)
   const tried: SizeRecord[] = []
@@ -136,7 +154,7 @@ export async function searchOutline(
     const dir = path.join(config.dir, SIZE_SEARCH_DIR, key)
     const copies = path.join(config.dir, SIZE_SEARCH_RECORDS, key)
     const staged = await stageCandidate(config, candidate.width, candidate.height, dir)
-    const identity = candidateIdentity(await inputSet(staged))
+    const identity = sizeIdentity(await inputSet(staged), seedBoardSha, engineCommit)
     const prior = records.find((r) => r.width === candidate.width && r.height === candidate.height)
     let done: SeedRecord[] = []
     if (prior !== undefined && prior.identity === identity) {

@@ -12,6 +12,8 @@ import fs from "node:fs"
 import path from "node:path"
 import { OUTLINE_SEARCH } from "../../circuits/h7-seed-bench/layout/board-geometry.ts"
 import { loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
+import { builtCommitFile, venvPython } from "../../tools/krt/acquire.ts"
+import { INVOCATIONS_FILE } from "../../tools/pcb/engine-invocations.ts"
 import { stageCandidate } from "../../tools/pcb/candidate.ts"
 import type { CheckResult, Verdict } from "../../tools/pcb/run-checks.ts"
 import type { EngineHalf } from "../../tools/pcb/run-layout.ts"
@@ -159,4 +161,44 @@ describe("the search", () => {
     expect(lines.some((l) => l.startsWith("RESUME 150x108") && l.includes("run again: 2"))).toBe(true)
     expect(records.map((r) => r.seeds.map((s) => s.verdict))).toEqual([["fail", "fail"], ["pass", "pass"]])
   }, 300_000)
+
+  test("R21: a record made against a different committed board or a different engine commit is discarded and re-run, logged", async () => {
+    const root = freshTempScratch("size-search-r21-")
+    const config = loadPcbBoardConfig(copyBenchBoard(path.join(root, "board")))
+    const table = { "150x108": "fail" } as const
+    const only = [{ width: 150, height: 108 }]
+    const calls: string[] = []
+    const [first] = await searchOutline(config, only, [1], { run: { engineHalf: stub(table, calls) }, log: () => undefined })
+    if (first === undefined) throw new Error("the search recorded no size")
+
+    // The committed board the candidates are staged from changes by one byte (its input set does not).
+    fs.appendFileSync(path.join(config.dir, "h7-seed-bench.kicad_pcb"), "\n")
+    const boardLines: string[] = []
+    const [afterBoard] = await searchOutline(config, only, [1], { run: { engineHalf: stub(table, calls) }, log: (l) => boardLines.push(l) })
+    expect(calls).toEqual(["150x108/1", "150x108/1"])
+    expect(boardLines.some((l) => l.startsWith("DISCARD 150x108") && l.includes(first.identity))).toBe(true)
+    expect(afterBoard?.identity).not.toBe(first.identity)
+
+    // Another engine: a repository root whose pinned engine stamp and invocation record name another commit.
+    const other = path.join(root, "other-engine")
+    const commit = "0123456789abcdef0123456789abcdef01234567"
+    fs.mkdirSync(path.dirname(builtCommitFile(other)), { recursive: true })
+    fs.writeFileSync(builtCommitFile(other), `${commit}\n`)
+    fs.mkdirSync(path.dirname(venvPython(other)), { recursive: true })
+    fs.writeFileSync(venvPython(other), "")
+    fs.mkdirSync(path.dirname(path.join(other, INVOCATIONS_FILE)), { recursive: true })
+    fs.writeFileSync(path.join(other, INVOCATIONS_FILE), JSON.stringify({ engineCommit: commit, operations: [] }))
+    const engineLines: string[] = []
+    const [afterEngine] = await searchOutline(config, only, [1], { run: { engineHalf: stub(table, calls), repoRoot: other }, log: (l) => engineLines.push(l) })
+    expect(calls.length).toBe(3)
+    expect(engineLines.some((l) => l.startsWith("DISCARD 150x108") && l.includes(afterBoard?.identity ?? "none"))).toBe(true)
+    expect(afterEngine?.identity).not.toBe(afterBoard?.identity)
+
+    // An engine that cannot be read refuses the search loudly, before anything runs.
+    const none = path.join(root, "no-engine")
+    fs.mkdirSync(none, { recursive: true })
+    await expect(searchOutline(config, only, [1], { run: { engineHalf: stub(table, calls), repoRoot: none }, log: () => undefined })).rejects.toThrow(/make krt/)
+    expect(calls.length).toBe(3)
+  }, 300_000)
 })
+
