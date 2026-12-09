@@ -53,6 +53,10 @@ test("a SPICE primitive's argument order comes from the kind, not from its vocab
   expect(spicePinOrder("bjt")).not.toEqual([...unitPins("bjt")])
   expect(isSpicePrimitive("diode")).toBe(true)
   expect(isSpicePrimitive("resistor")).toBe(true)
+  // A J line is always drain, gate, source.
+  expect(unitPins("jfet")).toEqual(["drain", "gate", "source"])
+  expect(spicePinOrder("jfet")).toEqual(["drain", "gate", "source"])
+  expect(isSpicePrimitive("jfet")).toBe(true)
 })
 
 test("a subcircuit-backed kind has no kind-level pin order and says where to read one", () => {

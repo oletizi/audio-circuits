@@ -50,7 +50,7 @@ import type { Component } from "../../lib/model/types.ts"
 import { installedSymbolPinNumbers, installedSymbolPins, installedSymbolStrokeEndpoints } from "./symbol-library-disk.ts"
 
 test("the whitelist is exactly four kinds, and every lib id in it resolves on disk", () => {
-  expect(ALL_KINDS.length, "a kind list nothing iterates is a check that cannot fail").toBe(11)
+  expect(ALL_KINDS.length, "a kind list nothing iterates is a check that cannot fail").toBe(12)
   const whitelisted = ALL_KINDS.filter((kind) => SYMBOL_BY_KIND[kind] !== undefined)
   expect(whitelisted).toEqual(["resistor", "capacitor", "photoresistor", "diode"])
   // Every entry is RESOLVED, and its pins are printed into the expectation so that all four are

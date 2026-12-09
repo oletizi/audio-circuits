@@ -24,6 +24,7 @@ export type ComponentKind =
   | "photoresistor"
   | "diode"
   | "bjt"
+  | "jfet"
   | "opamp"
   | "ic"
   | "connector"

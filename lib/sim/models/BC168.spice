@@ -1,0 +1,33 @@
+* BC168 - NPN small-signal transistor (CAT22 card: Q182, Q283 and others)
+*
+* EVIDENCE CLASS: the SUBSTITUTION is Documented; the PARAMETERS are a stand-in.
+* No manufacturer or vendor SPICE model for the BC168 was found (searched 2026-12-09;
+* see docs/cat22/devices.md).
+*
+* The substitution rests on the card drawing itself. Its notes block
+* (src-loc-cat22-schematic; grid A-C, rows 2-3 per docs/cat22/manuals.md) reads: all NPN
+* transistors except Q600 and Q704 are equivalent to BC414LC. Q704 is a BFR40 in the line
+* output amplifier, so the exclusion does not reach the BC168s this file models.
+*
+* The parameter set is Zetex's BC414B model, taken unchanged from the KiCad-Spice-Library
+* (github.com/kicad-spice-library/KiCad-Spice-Library, Models/Transistor/BJT/BJT.lib,
+* commit 3d7c89f4979de2548f8503e711e3eea31c55da46, retrieved 2026-12-09), whose header
+* cites the unofficial LTspice wiki standard library (ltwiki.org). The line there carries
+* MFG=ZETEX. The Zetex source file itself was not retrieved: diodes.com, Zetex's
+* successor, refused automated fetching.
+*
+* Limits of this stand-in, stated so nothing is read into it:
+*   - It is the B gain group (BF=400); the drawing names the LC group. CDIL's BC413/BC414
+*     datasheet gives hFE 180-460 for BC414B and 380-800 for BC414C at IC 2 mA, VCE 5 V,
+*     so BF=400 sits inside B and at the bottom edge of C.
+*   - The same Zetex parameter set appears verbatim in that library under BC237B and
+*     BC550B: it is a family template, not a BC414-specific characterisation.
+*   - BC168's own datasheet hFE was not cross-checked: no BC168 datasheet text was
+*     retrieved. Polarity (NPN) and the 20 V VCEO class are from the BC108-family table
+*     (en.wikipedia.org/wiki/BC108_family).
+*
+* Edits: the name was changed from BC414B to BC168, and the LTspice-only annotation fields
+* VCEO, ICRATING and MFG were dropped (ngspice does not accept them; they carry no
+* simulation value). No numeric parameter differs from the source line.
+*
+.model BC168 NPN(IS=1.8E-14 ISE=5.0E-14 ISC=1.72E-13 XTI=3 BF=400 BR=35.5 IKF=0.14 IKR=0.03 XTB=1.5 VAF=80 VAR=12.5 VJE=0.58 VJC=0.54 RE=0.6 RC=0.25 RB=0.56 CJE=13p CJC=4p XCJC=0.75 FC=0.5 NF=0.9955 NR=1.005 NE=1.46 NC=1.27 MJE=0.33 MJC=0.33 TF=0.64n TR=50.72n EG=1.11)

@@ -1,0 +1,39 @@
+* SPF321 - N-channel junction FET (CAT22 card: Q180, the Qn01-Qn03 compressor FETs,
+* Q708 and others)
+*
+* EVIDENCE CLASS: ESTIMATED. No SPF321 datasheet, SPICE model or published electrical
+* cross-reference was found (searched 2026-12-09; see docs/cat22/devices.md). What IS
+* established, and how:
+*   - Polarity N-channel, depletion mode. Read from the card drawing
+*     (src-loc-cat22-schematic, rendered at 300 dpi): every SPF321 symbol has its gate
+*     arrow pointing INTO the channel (Q180 grid L2; Q101, Q102, Q103 grid O-P 2-3).
+*     Q708 (grid D5) has gate tied to source and conducts as a current source, which a
+*     depletion-mode device does and an enhancement device would not. Q180's drain feeds
+*     the base of a PNP (Q181, 2N4058) from a resistor to the positive rail: the usual
+*     N-JFET/PNP compound follower. Radiomuseum's type listing (radiomuseum.org,
+*     "SPF 321") describes it as a silicon N-channel junction FET; that page refused
+*     automated fetching, so only its search-index summary was read.
+*   - IDSS, pinch-off, transconductance: NOT KNOWN for this type.
+*
+* The parameters below are DERIVED FROM THE onsemi 2N5457 DATASHEET (2N5457/D, Rev. 6,
+* February 2010), a named, general-purpose N-channel depletion JFET "designed for audio
+* and switching applications", in production in the card's era. It is a STAND-IN, chosen
+* because its datasheet gives typical figures from which a Shichman-Hodges model can be
+* derived without inventing a number; nothing says the SPF321 resembles it beyond polarity
+* and class. Derivation (ngspice NJF level 1, ID = BETA * (VGS - VTO)^2):
+*   IDSS typ 3.0 mA (VDS 15 V); VGS typ -2.5 V at ID 100 uA (the datasheet prints the
+*   condition as "100 mAdc", which exceeds IDSS max and is read as 100 uA).
+*   (1 - 2.5/Vp)^2 = 0.1/3  ->  Vp = 3.058 V  ->  VTO = -3.058
+*   BETA = IDSS / Vp^2 = 3.0e-3 / 9.352 = 3.207e-4 A/V^2
+*   Check: gm0 = 2 IDSS / Vp = 1.96 mS, inside the datasheet |Yfs| range 1.0-5.0 mS
+*   (typ 3.0 mS; the two typicals are not mutually consistent under this model, and the
+*   IDSS/VGS pair was preferred because it fixes the bias point the card depends on).
+*   LAMBDA = |Yos| typ / IDSS = 10 uS / 3.0 mA = 3.33e-3 /V
+*   CGD = Crss typ = 1.5 pF; CGS = Ciss typ - Crss typ = 4.5 - 1.5 = 3.0 pF
+*
+* RESTRICTION: small-signal and bias use only. NO COMPRESSION-BEHAVIOUR ASSERTION MAY
+* REST ON IT. The CAT22's compressor FETs are factory-selected (docs/cat22/unresolved.md),
+* and their gain-control law depends on exactly the pinch-off and on-resistance figures
+* this file has had to borrow from another type.
+*
+.model SPF321 NJF(VTO=-3.058 BETA=3.207E-4 LAMBDA=3.33E-3 CGS=3p CGD=1.5p)

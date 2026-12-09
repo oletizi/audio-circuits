@@ -1,0 +1,32 @@
+* 2N4058 - PNP low-level, low-noise transistor (CAT22 card: Q181, Q381 and others)
+*
+* EVIDENCE CLASS: the SUBSTITUTION is Documented; the PARAMETERS are a stand-in,
+* cross-checked against the 2N4058 datasheet's DC gain.
+* No manufacturer or vendor SPICE model for the 2N4058 was found (searched 2026-12-09;
+* Central Semiconductor's datasheet lists a SPICE model as a resource but none was
+* retrievable; see docs/cat22/devices.md).
+*
+* The substitution rests on the card drawing itself. Its notes block
+* (src-loc-cat22-schematic; grid A-C, rows 2-3 per docs/cat22/manuals.md) reads: all PNP
+* transistors except Q703 are equivalent to BC416LC. Q703 is a BFR80 in the line output
+* amplifier, so the exclusion does not reach the 2N4058s.
+*
+* The parameter set is Zetex's BC416A model, taken unchanged from the KiCad-Spice-Library
+* (github.com/kicad-spice-library/KiCad-Spice-Library, Models/Transistor/BJT/BJT.lib,
+* commit 3d7c89f4979de2548f8503e711e3eea31c55da46, retrieved 2026-12-09), whose header
+* cites the unofficial LTspice wiki standard library (ltwiki.org). The line there carries
+* MFG=ZETEX. The Zetex source file itself was not retrieved.
+*
+* Cross-check against Central Semiconductor's 2N4058-2N4062 datasheet (R1, 13 March
+* 2014): hFE 100-400 at VCE 5 V, IC 100 uA. tests/sim/models.test.ts simulates this model
+* at that bias and asserts its DC gain lands inside that range.
+*
+* Limits of this stand-in:
+*   - A gain group (BF=330) where the drawing names LC.
+*   - The same parameters appear under BC212A and BC560A: a family template.
+*   - No noise parameters (KF, AF): nothing here supports a noise claim.
+*
+* Edits: renamed from BC416A to 2N4058; LTspice-only fields VCEO, ICRATING and MFG
+* dropped. No numeric parameter differs from the source line.
+*
+.model 2N4058 PNP(IS=1.149E-14 ISE=5E-14 ISC=1.43E-14 XTI=3 BF=330 BR=13 IKF=0.1 IKR=0.012 XTB=1.5 VAF=84.56 VAR=8.15 VJE=0.65 VJC=0.565 RE=0.4 RC=0.95 RB=0.2 CJE=16p CJC=10.5p XCJC=0.75 FC=0.5 NF=0.9872 NR=0.996 NE=1.4 NC=1.1 MJE=0.415 MJC=0.415 TF=0.493n TR=73.55n EG=1.11)
