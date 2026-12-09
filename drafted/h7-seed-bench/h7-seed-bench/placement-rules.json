@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "kind": "placement-rules",
+  "board": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb",
+  "units": "mm",
+  "status": "DRAFT, not approved. Drafted by the h7 Seed bench board plan, Task 9 step 1 (docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md). It binds only after an independent review and the owner's approval are recorded in APPROVAL.md beside it with this file's sha256.",
+  "derived_from": "The spec (docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md, its rulings 2, 4, 6, 7, 8 and 9), the owner's decisions G312, G315, G332, G333, G335 and G336 (docs/known-gaps.md), the bench's rulings (docs/h7-seed-bench/decisions.md), the bench's model and layout data (circuits/h7-seed-bench/), and docs/standards/pcbway-fab-rules.md. Nothing here is read from the box version's board; its criteria files were read as a pattern only.",
+  "reading_the_enforced_by_field": "Each rule names the mechanism that can make it fail. `NOT ENFORCED` means nothing checks it today and it must not be read as checked; each such rule is an open question for the reviewer.",
+
+  "separation": {
+    "part_to_part": {
+      "what": "No two placed parts' courtyards closer than 2.0 mm, on either face.",
+      "min_gap_mm": 2.0,
+      "why": "THE OWNER BUILDS THIS BOARD BY HAND. G315, verbatim: \"remember that I have fingers, so I need enough room between parts to use my fingers. I'm not a pick and place machine\" and \"Use 2mm min spacing\". G315 binds every output class; G326 relaxed it for the box version's board only, and the bench is a separate version (G334), so G315's 2 mm governs here.",
+      "exempt": "J1 and J2 against each other: the rigid socket pair the Seed plugs into, locked at CR-BENCH-SEED-POSE, whose courtyards are 11.7 apart. No other pair is exempt.",
+      "enforced_by": "(1) The placer: `--clearance 2.0`, REQUIRED by placement-policy.json operations.place. The placer's one clearance is both its courtyard gap and its different-net pad clearance, so 2.0 is also a pad clearance, stricter than the board's 0.25 copper clearance and harmless to it. (2) KiCad DRC: a `(constraint courtyard_clearance (min 2mm))` rule in the board's .kicad_dru, generated from this file's min_gap_mm by `bun tools/pcb/courtyard-rule.ts <board> <this file>` and reported as courtyards_overlap (G315's measured behaviour). THE BENCH HAS NO .kicad_dru YET: mechanism (2) does not run until one is generated, which is not one of this task's four files (an open question in the drafting report)."
+    },
+    "input_to_output": {
+      "what": "The input path sits north of the Seed's row and the output path south of it, each against the west edge, with the centre row between.",
+      "why": "Short paths from each junction to its stage and from each stage to the Seed (G332), and the inputs and outputs a row apart.",
+      "min_gap_mm": null,
+      "why_no_number": "Nothing in this repository establishes a crosstalk clearance for these paths, and an agent may not author one.",
+      "enforced_by": "floorplan-intent.json zones input_path and output_path, graded by zone_containment at error severity."
+    }
+  },
+
+  "faces": {
+    "top_face": {
+      "what": "Every part fitted in any configuration is on the top face, except the board codec's surface-mount footprints.",
+      "why": "Spec ruling 6, \"one face to solder from, the other to inspect\"; R6 (CR-BENCH-FACES-ANY-CONFIGURATION) extends it to a through-hole part fitted in any configuration, which takes in the codec path's seven through-hole test pads.",
+      "enforced_by": "floorplan-intent.json side F on every block but codec_path, graded by zone_side at error severity; and the bench profile's faces check (tools/pcb/face-check.ts) in every run's checks."
+    },
+    "codec_underside": {
+      "what": "The board codec's 83 surface-mount footprints go on the underside, in one zone.",
+      "why": "Spec ruling 6 lets them go on either face, by room. The top face carries every fitted part; the underside carries only their leads. On the underside they take no top-face room, and they are not fitted in the Seed default, so a builder who never fits them never solders there.",
+      "enforced_by": "floorplan-intent.json block codec_path, side B, graded by zone_side and zone_containment at error severity. The runner flips its parts to the underside before seeding (the seeder never flips a part)."
+    },
+    "heights": {
+      "what": "No face room is judged: there is no enclosure, panel, lid or back plate (G333). Part-body and lead interference and the Seed's seating are judged.",
+      "why": "Spec, The layout: the enclosure-free mechanical profile drops the panel, back-plate and lip constraints and keeps part-body and lead interference and the Seed's seating and mating geometry.",
+      "enforced_by": "the bench profile's heights and volumes checks (tools/pcb/height-check.ts, tools/pcb/volume-check.ts; circuits/h7-seed-bench/layout/heights.ts, volumes.ts) in every run's checks, outside the grader."
+    }
+  },
+
+  "proximity": {
+    "decoupling": {
+      "what": "Every decoupling cap - one terminal on GND, the other on a supply rail of the Power net class - sits within 10.0 mm of the nearest IC on its rail; so do the three reference-pin bypasses C40 C41 (U8 VCOM) and C60 (U15 noise reduction). C1 and C2 are exempt although they pass the rail test, because the engine would hold them to the codec LDO U15, which they do not decouple; C3 and C4 bind to nothing the engine can measure. Every other cap is exempt (floorplan-intent.json decaps.exempt and context.decap_rule).",
+      "value_mm": 10.0,
+      "measured_as": "cap centroid to the IC's pad bounding box, the engine's decap tether (groups.decap_tethers).",
+      "derivation": "A feasibility bound at G315's 2 mm, the figure the owner approved for pt2399-core at the same spacing. The DIP-8's courtyard (9.82 x 10.75) reaches 0.30 beyond its pad field across the rows and 0.77 along them (Package_DIP.pretty/DIP-8_W7.62mm). A 5 mm disc (courtyard 5.59 x 3.09) laid broadside beside the rows centres 0.30 + 2.0 + 1.55 = 3.85 from the pad field and a second row 3.09 + 2.0 further at 8.94; at the DIP's ends 4.32 and 9.41. So 10.0 admits two rows of the smallest through-hole caps at 2 mm, which every IC here needs (a high-frequency and a bulk cap), and fails a cap parked across the board. NO TEST RE-DERIVES THESE FIGURES.",
+      "least_certain": "The figure here least able to be defended as THE value rather than A value; G315 records that spacing fights this limit first as it rises. Both are the owner's.",
+      "enforced_by": "floorplan-intent.json decaps.max_distance_mm, graded by decap_distance at error severity."
+    },
+    "test_pads": {
+      "what": "Each test pad sits beside the stage it serves: a rail pad with the regulator or link that makes the rail, a stage-output pad with its stage, the Seed's pads beside the Seed, the codec path's pads over the codec path; the four ground loops one per quadrant.",
+      "why": "Spec ruling 9 and goal 3: easy to probe on the bench.",
+      "enforced_by": "floorplan-intent.json: each pad is in its stage's block and graded by zone_containment at error severity; the ground loops are in four blocks whose zones lie in four different quadrants at every depth (context.ground_loops). A zone bounds a pad to its stage's region, NOT to a distance from the stage's output pin: 'beside' is held no closer than the zone."
+    }
+  },
+
+  "junctions": {
+    "edge_zones": {
+      "what": "Each wired item's junction group (J22-J37) sits at a board edge, in the zone of the circuit it serves: IN L, IN R and EXP on the west edge by the input stages and the expression buffer; OUT L and OUT R on the west edge by the output stages; POS1-POS3 and FSW1 on the north edge and POS4-POS6 and FSW2 on the south edge, each by its series parts; MIDI OUT and MIDI IN on the south edge by the MIDI parts; 9V on the east edge by the power entry.",
+      "why": "Spec ruling 2: groups along the board edges, near the circuit they serve; the brief's pairing of each group with its circuit.",
+      "enforced_by": "floorplan-intent.json edge_connectors (edge_receptacle on the named edge; courtyard between 0.5 and 1.5 from that edge, floorplan-intent.json context.edge_connectors) and each junction's block zone, both at error severity."
+    },
+    "silkscreen_reads_from_front": {
+      "what": "Every junction group is turned so its item name and pin names read upright from the board's front edge, the west (panel) edge: rotation 270 in KiCad's convention, the pin names then running north to south with their tops toward the east.",
+      "why": "The brief: silkscreen readable from the board's front edge. The junction footprint's text is horizontal at rotation 0 (CR-BENCH-JUNCTION-FOOTPRINTS); seen from the west edge, rotation 270 makes it upright.",
+      "enforced_by": "NOT ENFORCED. The engine has no rotation rule and the seeder keeps a part's current rotation; nothing in the grade or the run's checks reads a junction's rotation. Open question for the reviewer: a check (or a runner step that sets the rotation before seeding) is needed before this rule can fail."
+    },
+    "wire_holes": {
+      "what": "Each junction pad takes a 22 AWG stranded wire or a pin header (CR-BENCH-WIRE-HOLE).",
+      "enforced_by": "the junction footprints themselves (circuits/h7-seed-bench/junction-footprints.ts and its test); placement cannot change it."
+    }
+  },
+
+  "usb_receptacle": {
+    "what": "J19, the USB-C receptacle, sits on the east (rear) edge with its mouth at the edge, south of the Seed's own USB port.",
+    "why": "Spec ruling 4: a board-mounted receptacle at an edge, so the USB data pair keeps the cable's matched impedance. The east edge is the rear, where a cable reaches it through the owner's open-back rack (G336).",
+    "enforced_by": "floorplan-intent.json edge_connectors J19: edge east, overhang 3.41..3.61 in the engine's measure, which puts the footprint's own 'PCB Edge' mark within 0.1 of the outline (floorplan-intent.json context.edge_connectors). NOT ENFORCED: which way the mouth faces (the overhang band holds the amount, not the direction), and room for J19's plug past the edge (the Seed's plug has a volume; J19 has none)."
+  },
+
+  "seed": {
+    "pose": {
+      "what": "J1 and J2 at CR-BENCH-SEED-POSE: the pair's long axis perpendicular to the east edge, the Seed's USB end flush with it, centred on the height (R12); a locked anchor the engine does not move.",
+      "enforced_by": "the geometry step writes the pair locked and checks it (checkBenchSocketPair); floorplan-intent.json must_lock J1 J2, graded at error severity; and the run's anchors-unmoved check."
+    },
+    "keep_clear": {
+      "what": "No other top-face part in the seated Seed's plan.",
+      "why": "Spec goal 3: a part under the Seed cannot be probed or reworked without pulling the Seed. Physically a low part could fit: the Seed's bottom-side parts reach down to z 6.55 (CR-BENCH-SEED-HANDEDNESS, seating), so this is a choice for access, and the room is the owner's lever.",
+      "enforced_by": "floorplan-intent.json block seed (exclusive, side F), graded by zone_exclusive at error severity."
+    },
+    "access": {
+      "what": "The Seed's USB plug and its debug cable connector stay reachable: nothing in the straight USB-C plug's volume past the east edge or in the debug connector's volume above the Seed.",
+      "why": "Spec ruling 7.",
+      "enforced_by": "the bench profile's volumes check (circuits/h7-seed-bench/layout/volumes.ts, tools/pcb/volume-check.ts), each volume permitting J1 and J2 only, in every run's checks."
+    }
+  },
+
+  "anchors": {
+    "mounting_holes": {
+      "what": "Four mounting holes, one at each corner, each centred 5.0 mm in from both edges of its corner (CR-BENCH-MOUNTING, the plan's ruling 14).",
+      "count": 4,
+      "hole_diameter_mm": 3.2,
+      "plated": false,
+      "envelope_diameter_mm": 7.0,
+      "centre_inset_mm": 5.0,
+      "why": "G312: the standard M3 hole, 3.2 mm, non-plated, with the 7.0 mm washer envelope (DIN 125 A / ISO 7089); docs/standards/pcbway-fab-rules.md: 'no copper, part or silkscreen may sit under the washer'. The holes are written by the geometry step (circuits/h7-seed-bench/layout/board-geometry.ts) as the stock MountingHole_3.2mm_M3; this corner rule lets the resolver derive their keep-outs and locks at every candidate size, and it refuses a hole that is not where the rule puts it.",
+      "enforced_by": "the resolver (tools/pcb/mounting-hardware.ts): a 3.5 mm keep-out circle at each derived centre on both faces, graded by keepout at error severity, and MH1-MH4 in must_lock. The keepout rule tests each part's COURTYARD BOUNDING BOX against the circle, so a top-face courtyard 0.05 inside the 3.5 radius, which the stock footprint's 3.45 courtyard and the board's rule area allow (CR-BENCH-MOUNTING), fails the grade: that open question from Task 8 is answered at the grade, not on the board.",
+      "silkscreen_under_the_washer": "NOT ENFORCED: the grader judges courtyards and a KiCad rule area does not keep silkscreen out, so a part's silkscreen reaching under a washer passes. Open question for the reviewer (Task 8's second)."
+    }
+  }
+}

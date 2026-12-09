@@ -1,5 +1,8 @@
 {
   "basename": "h7-seed-bench",
+  "intent": "floorplan-intent.json",
+  "rules": "placement-rules.json",
+  "policy": "placement-policy.json",
   "fabFloor": "route-fab-floor.txt",
   "projectLibraries": {
     "h7_seed_bench": "../../../circuits/h7-seed-bench/footprints.pretty"

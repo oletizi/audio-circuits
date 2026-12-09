@@ -1,0 +1,167 @@
+/**
+ * Draws the h7 Seed bench board's draft placement intent as one page for the owner (h7 Seed bench board plan, Task 9):
+ * the outline, the four mounting holes with their washer keep-outs, the Seed's locked socket pair with the Seed's plan
+ * and its three volumes, and every zone of the intent labelled in plain words, seen from above with the panel (front)
+ * edge on the left. Two panels: the board at its committed, provisional size (OUTLINE_SIZE, 80 x 108), and the same
+ * intent at the largest depth the owner allows (406.4 x 108, G336), because the size search picks the depth and the
+ * zones are stated to follow it.
+ *
+ *     bun docs/h7-seed-bench/intent-render/intent.ts
+ *
+ * writes drafted/h7-seed-bench/h7-seed-bench/renders/intent.svg and intent.png (rsvg-convert).
+ *
+ * Sources, nothing positional typed in: the zones from resolving the committed floorplan-intent.json against each
+ * outline (tools/pcb/resolve-intent-zones.ts); the holes from placement-rules.json's corner rule
+ * (tools/pcb/mounting-hardware.ts); the Seed, its sockets and volumes from the bench layout (seed-pose.ts, seed.ts,
+ * volumes.ts). The labels are this file's plain-word names for the blocks. A missing figure throws, naming it.
+ */
+import { spawnSync } from "node:child_process"
+import fs from "node:fs"
+import path from "node:path"
+import { OUTLINE_SIZE, EURORACK_MAX_DEPTH_MM } from "../../../circuits/h7-seed-bench/layout/outline-size.ts"
+import { seedPose } from "../../../circuits/h7-seed-bench/layout/seed-pose.ts"
+import { benchSocketPoses, socketPad } from "../../../circuits/h7-seed-bench/layout/seed.ts"
+import { benchSeedOutline, benchSeedVolumes } from "../../../circuits/h7-seed-bench/layout/volumes.ts"
+import { mountingHoleRule, mountingHoles } from "../../../tools/pcb/mounting-hardware.ts"
+import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
+
+const REPO = path.resolve(import.meta.dir, "../../..")
+const DIR = path.join(REPO, "drafted/h7-seed-bench/h7-seed-bench")
+const INTENT: unknown = JSON.parse(fs.readFileSync(path.join(DIR, "floorplan-intent.json"), "utf8"))
+const RULE = mountingHoleRule(JSON.parse(fs.readFileSync(path.join(DIR, "placement-rules.json"), "utf8")), "placement-rules.json")
+const H = OUTLINE_SIZE.height
+
+/** Plain-word names for each zone, and the colour it is drawn in. */
+const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; readonly colour: string }>> = {
+  input_path: { lines: ["INPUT STAGES", "and input bypass relay", "wire pads IN L, IN R on the panel edge"], colour: "#2a6fdb" },
+  output_path: { lines: ["OUTPUT STAGES", "and output bypass relay", "wire pads OUT L, OUT R on the panel edge"], colour: "#2c9a4b" },
+  controls_north: { lines: ["CONTROLS 1-3, FOOTSWITCH 1, LED 1", "wire pads on the top edge"], colour: "#b8860b" },
+  controls_south: { lines: ["CONTROLS 4-6, FOOTSWITCH 2, LED 2", "wire pads on the bottom edge"], colour: "#b8860b" },
+  power: { lines: ["POWER SUPPLIES", "9V wire pads on the rear edge", "rail test pads"], colour: "#d35400" },
+  rear_io: { lines: ["MIDI AND USB", "USB-C socket on the rear edge", "MIDI wire pads on the bottom edge"], colour: "#8e44ad" },
+  centre: { lines: ["EXPRESSION (wire pads EXP on the panel edge),", "relay driver, Seed and codec test pads"], colour: "#16a085" },
+  seed: { lines: ["DAISY SEED - nothing else under it"], colour: "#0b6e75" },
+  codec_path: { lines: ["UNDERSIDE: board codec parts (surface-mount, not fitted by default)"], colour: "#6d4c9f" },
+}
+
+interface Zoned { readonly name: string; readonly side: string; readonly zone: readonly [number, number, number, number] }
+function zonesAt(w: number): readonly Zoned[] {
+  const resolved = resolveIntentZones(INTENT, { x0: 0, y0: 0, x1: w, y1: H }, "floorplan-intent.json")
+  const blocks = resolved["blocks"]
+  if (!Array.isArray(blocks)) throw new Error("intent-render: the resolved intent has no blocks")
+  return blocks.map((b: unknown): Zoned => {
+    if (typeof b !== "object" || b === null || !("name" in b) || !("zone" in b) || !("side" in b) || typeof b.name !== "string" || typeof b.side !== "string" || !Array.isArray(b.zone)) {
+      throw new Error("intent-render: every block of this intent carries a name, a side and a zone; one does not")
+    }
+    const z = b.zone.map(Number)
+    const [a, c, d, e] = z
+    if (a === undefined || c === undefined || d === undefined || e === undefined) throw new Error(`intent-render: zone ${b.name} is not four numbers`)
+    return { name: b.name, side: b.side, zone: [a, c, d, e] }
+  })
+}
+
+/** Pixels per mm: the provisional board drawn larger so its narrow zones' labels fit; the deepest board smaller. */
+const S_PROVISIONAL = 20
+const S_DEEPEST = 9
+const MARGIN_L = 70
+const MARGIN_R = 60
+const out: string[] = []
+const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+const f = (v: number): string => (Math.round(v * 100) / 100).toString()
+const text = (x: number, y: number, s: string, size: number, opts: { fill?: string; weight?: number; anchor?: string; rotate?: number } = {}): void => {
+  const rot = opts.rotate !== undefined ? ` transform="rotate(${opts.rotate} ${f(x)} ${f(y)})"` : ""
+  out.push(`<text x="${f(x)}" y="${f(y)}" font-size="${size}" fill="${opts.fill ?? "#1b1b1b"}" font-weight="${opts.weight ?? 400}" text-anchor="${opts.anchor ?? "start"}"${rot}>${esc(s)}</text>`)
+}
+
+/** One panel: the board `w` deep, its top-left corner at page (ox, oy). Returns the panel's height in px. */
+function panel(w: number, S: number, ox: number, oy: number, title: string, note: string): number {
+  const X = (x: number): number => ox + x * S
+  const Y = (y: number): number => oy + y * S
+  text(ox, oy - 52, title, 30, { weight: 700 })
+  text(ox, oy - 20, note, 20, { fill: "#444444" })
+  out.push(`<rect x="${f(X(0))}" y="${f(Y(0))}" width="${f(w * S)}" height="${f(H * S)}" fill="#f6f1e1" stroke="#6b5b2e" stroke-width="4"/>`)
+  const zones = zonesAt(w)
+  for (const z of zones.filter((q) => q.side === "F")) {
+    const l = LABELS[z.name]
+    if (l === undefined) throw new Error(`intent-render: no plain-word label for zone ${z.name}`)
+    out.push(`<rect x="${f(X(z.zone[0]))}" y="${f(Y(z.zone[1]))}" width="${f((z.zone[2] - z.zone[0]) * S)}" height="${f((z.zone[3] - z.zone[1]) * S)}" fill="${l.colour}" fill-opacity="${z.name === "seed" ? 0.22 : 0.13}" stroke="${l.colour}" stroke-width="3"/>`)
+  }
+  for (const z of zones.filter((q) => q.side === "B")) {
+    const l = LABELS[z.name]
+    if (l === undefined) throw new Error(`intent-render: no plain-word label for zone ${z.name}`)
+    out.push(`<rect x="${f(X(z.zone[0]))}" y="${f(Y(z.zone[1]))}" width="${f((z.zone[2] - z.zone[0]) * S)}" height="${f((z.zone[3] - z.zone[1]) * S)}" fill="none" stroke="${l.colour}" stroke-width="4" stroke-dasharray="18 10"/>`)
+    text(X(z.zone[0]) + 10, Y(z.zone[3]) - 12, l.lines[0] ?? "", 17, { fill: l.colour, weight: 700 })
+  }
+  // the Seed, its sockets' courtyards and its volumes
+  const j1 = seedPose(w, H)
+  const pair = benchSocketPoses(j1)
+  for (const pose of [pair.J1, pair.J2]) {
+    const a = socketPad(pose, 1)
+    const b = socketPad(pose, 20)
+    const [x0, x1, y0, y1] = [Math.min(a.x, b.x) - 1.77, Math.max(a.x, b.x) + 1.77, Math.min(a.y, b.y) - 1.77, Math.max(a.y, b.y) + 1.77]
+    out.push(`<rect x="${f(X(x0))}" y="${f(Y(y0))}" width="${f((x1 - x0) * S)}" height="${f((y1 - y0) * S)}" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>`)
+  }
+  const pts = (ring: readonly { x: number; y: number }[]): string => ring.map((p) => `${f(X(p.x))},${f(Y(p.y))}`).join(" ")
+  out.push(`<polygon points="${pts(benchSeedOutline(j1).polygon)}" fill="none" stroke="#1565c0" stroke-width="4"/>`)
+  benchSeedVolumes(j1).forEach((v) => {
+    out.push(`<polygon points="${pts(v.polygon)}" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>`)
+  })
+  const vols = benchSeedVolumes(j1)
+  const plug = vols.find((v) => v.name.startsWith("USB-C plug"))
+  const debug = vols.find((v) => v.name.startsWith("debug"))
+  if (plug === undefined || debug === undefined) throw new Error("intent-render: the Seed's USB plug or debug volume is missing")
+  const py = Math.min(...plug.polygon.map((p) => p.y))
+  text(X(w) + 8, Y(py) - 10, "Seed's USB plug (past the edge)", 16, { fill: "#ef6c00", weight: 700 })
+  const dx = Math.min(...debug.polygon.map((p) => p.x))
+  const dy = Math.max(...debug.polygon.map((p) => p.y))
+  text(X(dx), Y(dy) + 20, "debug cable", 15, { fill: "#ef6c00", weight: 700 })
+  // holes and washer keep-outs
+  for (const h of mountingHoles({ x0: 0, y0: 0, x1: w, y1: H }, RULE)) {
+    out.push(`<circle cx="${f(X(h.x))}" cy="${f(Y(h.y))}" r="${f((RULE.envelopeDiameterMm / 2) * S)}" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>`)
+    out.push(`<circle cx="${f(X(h.x))}" cy="${f(Y(h.y))}" r="${f((RULE.holeDiameterMm / 2) * S)}" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>`)
+  }
+  // zone labels last, so nothing draws over them
+  for (const z of zones.filter((q) => q.side === "F")) {
+    const l = LABELS[z.name]
+    if (l === undefined) throw new Error(`intent-render: no plain-word label for zone ${z.name}`)
+    // the font shrinks until the zone's longest line fits its width (Helvetica averages about 0.56 em per character)
+    const width = (z.zone[2] - z.zone[0]) * S - 16
+    const longest = Math.max(...l.lines.map((s) => s.length))
+    const size = Math.min(24, width / (0.56 * longest))
+    const top = z.name === "seed" ? Y(z.zone[3]) - 10 - (l.lines.length - 1) * (size + 5) : Y(z.zone[1]) + (z.zone[1] === 0 ? 11 * S : 30)
+    l.lines.forEach((line, i) => text(X(z.zone[0]) + 8, top + i * (size + 5), line, size, { fill: z.name === "seed" ? "#08454a" : l.colour, weight: i === 0 ? 700 : 400 }))
+  }
+  // edges
+  text(X(0) - 18, Y(H / 2), "PANEL (FRONT) EDGE", 20, { anchor: "middle", weight: 700, rotate: -90 })
+  text(X(w) + 30, Y(H / 2) + 120, "REAR EDGE", 18, { anchor: "middle", weight: 700, rotate: 90 })
+  text(X(0), Y(H) + 34, `${w} mm deep behind the panel x ${H} mm along it`, 20, { weight: 700 })
+  return H * S + 120
+}
+
+const BIG = EURORACK_MAX_DEPTH_MM
+const pageW = MARGIN_L + BIG * S_DEEPEST + MARGIN_R + 380
+let y = 120
+panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, "The size search sets the depth later; every zone below is stated so that it follows the depth.")
+y += H * S_PROVISIONAL + 240
+panel(BIG, S_DEEPEST, MARGIN_L, y, `The same zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. The Seed and the three rows' heights stay fixed; the columns grow.")
+y += H * S_DEEPEST + 110
+const legend: readonly (readonly [string, string])[] = [
+  ["#0b6e75", "Seed socket strips J1, J2 (locked); blue outline: the Daisy Seed plugged in"],
+  ["#ef6c00", "dashed orange: the Seed's three volumes - its body, the USB plug's space, the debug cable's connector"],
+  ["#c62828", "red: the four mounting holes' washer keep-outs (7.0 mm)"],
+  ["#6d4c9f", "long dashes: a zone on the UNDERSIDE; filled areas: zones on the top face, where every fitted part goes"],
+  ["#1b1b1b", "Wire pads sit on the edge named in their zone; four ground loops, one in each corner zone (input, power, output, MIDI and USB)"],
+]
+legend.forEach(([c, s], i) => {
+  out.push(`<rect x="${MARGIN_L}" y="${y + i * 34 - 18}" width="26" height="22" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="2"/>`)
+  text(MARGIN_L + 40, y + i * 34, s, 20)
+})
+const pageH = y + legend.length * 34 + 40
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(pageW)}" height="${Math.round(pageH)}" viewBox="0 0 ${Math.round(pageW)} ${Math.round(pageH)}" font-family="Helvetica, Arial, sans-serif">\n<rect width="100%" height="100%" fill="#ffffff"/>\n${out.join("\n")}\n</svg>\n`
+const stem = path.join(DIR, "renders", "intent")
+fs.mkdirSync(path.dirname(stem), { recursive: true })
+fs.writeFileSync(`${stem}.svg`, svg)
+fs.rmSync(`${stem}.png`, { force: true })
+const png = spawnSync("rsvg-convert", ["-o", `${stem}.png`, `${stem}.svg`], { encoding: "utf8" })
+if (png.error !== undefined || png.status !== 0) throw new Error(`rsvg-convert did not render ${stem}.png: ${png.error?.message ?? png.stderr}`)
+console.log(`wrote ${stem}.svg and ${stem}.png (${Math.round(pageW)} x ${Math.round(pageH)} px)`)
