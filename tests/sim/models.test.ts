@@ -95,11 +95,11 @@ test("every subcircuit-backed model's pinOrder aligns positionally with its actu
 // asserted: count alone would survive a registry that swapped an entry for a
 // duplicate; membership alone would survive one that silently grew a fourth
 // entry.
-test("the registry holds exactly its nine expected entries, no more and no fewer", () => {
+test("the registry holds exactly its ten expected entries, no more and no fewer", () => {
   const all = allModels()
-  expect(all.length).toBe(9)
+  expect(all.length).toBe(10)
   expect(all.map(m => m.name).sort()).toEqual([
-    "1N4148", "1N914", "2N3904", "2N4058", "BC168", "BC169", "GENERIC_OPAMP", "IDEAL_OPAMP", "SPF321",
+    "1N4148", "1N914", "2N3904", "2N4058", "BC168", "BC169", "GENERIC_OPAMP", "IDEAL_OPAMP", "SPF321", "TIP31",
   ])
 })
 
@@ -112,6 +112,7 @@ const CAT22_DEVICES: readonly { readonly name: string; readonly type: string }[]
   { name: "BC169", type: "NPN" },
   { name: "2N4058", type: "PNP" },
   { name: "1N914", type: "D" },
+  { name: "TIP31", type: "NPN" },
 ]
 
 for (const { name, type } of CAT22_DEVICES) {

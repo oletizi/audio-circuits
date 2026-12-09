@@ -1,0 +1,25 @@
+* TIP31 - NPN power transistor (CAT22 card: Q600, the power supply's series-pass transistor)
+*
+* EVIDENCE CLASS: a VENDOR parameter set for a sibling voltage grade, used as a stand-in.
+* The card drawing's equivalence note (all NPN except Q600 and Q704 equivalent to BC414LC)
+* excludes Q600, so the TIP31 cannot take the BC414 stand-in; it needs its own model.
+*
+* Source: the TIP31C model of the KiCad-Spice-Library
+* (github.com/kicad-spice-library/KiCad-Spice-Library, Models/Transistor/BJT/BJT.lib,
+* commit 3d7c89f4979de2548f8503e711e3eea31c55da46, retrieved 2026-12-09; the file cites
+* the unofficial LTspice wiki standard library). The line carries MFG=TEXAS. The Texas
+* Instruments original was not retrieved. The same file is the source of the BC168,
+* BC169 and 2N4058 stand-ins (docs/cat22/devices.md).
+*
+* Why TIP31C for a TIP31: the TIP31, TIP31A, TIP31B and TIP31C are one device in four
+* collector-voltage grades (VCEO 40, 60, 80 and 100 V). The C grade's model is the only one
+* in the library. The grade enters this model only through the dropped VCEO field, which
+* ngspice does not read; the card's Q600 sees at most the 24 V rough supply. Nothing here
+* is a TIP31 characterisation, and no datasheet cross-check was run.
+*
+* Limits: no noise parameters; the power supply is not simulated by any check so far.
+*
+* Edits: renamed from TIP31C to TIP31; LTspice-only fields VCEO, ICRATING and MFG dropped.
+* No numeric parameter differs from the source line.
+*
+.model TIP31 NPN(IS=1.62181E-13 ISE=1.75416E-11 ISC=4.36516E-14 XTI=3 BF=83.6 BR=20.607 IKF=6.98433 IKR=0.997156 XTB=1.5301 VAF=110.5 VAR=159.374 VJE=0.636 VJC=0.408 RE=0.56 RC=0.96 RB=164.793 RBM=0.100291 IRB=1.24287E-7 CJE=4.77E-10 CJC=7.29E-11 XCJC=0.589205 FC=0.5 NF=0.9899 NR=0.989511 NE=1.95 NC=1.014 MJE=0.327 MJC=0.339 TF=2.3733E-8 TR=1.0000E-8 ITF=1 VTF=10 XTF=10 EG=1.1605)

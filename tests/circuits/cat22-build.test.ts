@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { buildBlock, CAT22_DESIGNATORS, joinBlocks, TYPE_MODELS } from "../../circuits/cat22/build.ts"
-import { aot, bjt, res } from "../../circuits/cat22/sheet/parts.ts"
+import { aot, bjt, diode, res } from "../../circuits/cat22/sheet/parts.ts"
 import { BAND1_FILTER, INPUT_STAGES } from "../../circuits/cat22/sheet/io-and-filters.ts"
 import { METER_AMPLIFIER } from "../../circuits/cat22/sheet/summation-and-outputs.ts"
 import type { SheetBlock, SheetPart } from "../../circuits/cat22/sheet/types.ts"
@@ -77,12 +77,36 @@ describe("buildBlock: device types", () => {
 
   test("every mapping names a registered model of the right kind and polarity", () => {
     for (const [type, entry] of Object.entries(TYPE_MODELS)) {
+      if ("unmodelled" in entry) continue // the next test
       const spice = deviceModel(entry.model).spice
       const declared = /^\.model\s+\S+\s+(?<p>NPN|PNP|NJF|PJF|D)\b/im.exec(spice)?.groups?.p
       const expected = { npn: "NPN", pnp: "PNP", njf: "NJF", diode: "D" }[entry.polarity]
       expect(declared, type).toBe(expected)
       expect(entry.basis.length, type).toBeGreaterThan(0)
     }
+  })
+})
+
+describe("buildBlock: printed types with no model", () => {
+  test("an unmodelled type names no registered model and states why", () => {
+    const unmodelled = Object.entries(TYPE_MODELS).filter(([, e]) => "unmodelled" in e)
+    expect(unmodelled.map(([t]) => t).sort()).toEqual(["BFR40", "BFR80", "BZY88 C6V8", "BZY88 C9V1", "IS920", "SFD108"])
+    for (const [type, entry] of unmodelled) {
+      expect(() => deviceModel(type), type).toThrow(/Unknown device model/)
+      expect(entry.basis.length, type).toBeGreaterThan(0)
+    }
+  })
+
+  test("a part of an unmodelled type is built under its printed type, so a simulation reaching it throws", () => {
+    const b = block([diode("D1", "test_d", "SFD108", "O1", "a", "gnd"), res("R1", "test_r", "1K", "O1", "a", "gnd")],
+      ["a", "gnd"])
+    expect(component(b, "test_d").units[0].spiceModel).toBe("SFD108")
+  })
+
+  test("an unmodelled diode type on a transistor is refused by kind", () => {
+    const b = block([bjt("Q1", "test_q", "SFD108", "O1", { base: "b", collector: "c", emitter: "gnd" }),
+      res("R1", "test_r", "1K", "O1", "b", "c")], ["c", "gnd"])
+    expect(() => buildBlock(b)).toThrow(/Q1.*bjt cannot take diode/)
   })
 })
 

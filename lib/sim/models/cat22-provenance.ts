@@ -67,3 +67,13 @@ export const PROVENANCE_1N914 =
   "same rows (VF max 1.0 V at 10 mA for 914/916/4148; shared breakdown, leakage and " +
   "recovery rows). Cross-checked by simulation: forward drop at 10 mA under 1.0 V " +
   "(tests/sim/models.test.ts). See lib/sim/models/1N914.spice."
+
+export const PROVENANCE_TIP31 =
+  "Vendor parameter set of a sibling voltage grade, used as a stand-in. The CAT22 card " +
+  "drawing's notes exclude Q600 (a TIP31) from the BC414LC equivalence, so it takes its own " +
+  "model: the TIP31C line (MFG=TEXAS), unchanged, from the KiCad-Spice-Library " +
+  "(Models/Transistor/BJT/BJT.lib, commit 3d7c89f4979de2548f8503e711e3eea31c55da46, " +
+  "retrieved 2026-12-09; the file cites the unofficial LTspice wiki standard library), " +
+  "renamed, LTspice-only VCEO/ICRATING/MFG dropped. TIP31 and TIP31C differ in collector " +
+  "voltage grade (VCEO 40 V against 100 V), which enters only through the dropped VCEO " +
+  "field. No datasheet cross-check was run; no noise parameters. See lib/sim/models/TIP31.spice."

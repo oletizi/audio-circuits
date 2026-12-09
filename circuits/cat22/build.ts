@@ -8,7 +8,9 @@
 //   keyed by designator, or the build throws. Nothing is defaulted.
 // - A transistor, FET or diode type as printed maps to a registered model through
 //   TYPE_MODELS, an explicit table whose every entry states its basis (listed again in
-//   docs/cat22/devices.md, "Type mapping"). A printed type with no entry throws.
+//   docs/cat22/devices.md, "Type mapping"; the table is type-models.ts). A printed type with
+//   no entry throws. An entry may record that a type has no model yet: the part is built,
+//   and any simulation that reaches it throws.
 import { circuit } from "../../lib/model/builder.ts"
 import { net } from "../../lib/model/types.ts"
 import type { Component, ComponentKind, Network } from "../../lib/model/types.ts"
@@ -22,48 +24,16 @@ import {
 import { LINE_AMPLIFIER, POWER_SUPPLY } from "./sheet/line-and-power.ts"
 import { METER_AMPLIFIER, OUTPUT2_AMPLIFIER, SUMMATION, TONE_SWITCH } from "./sheet/summation-and-outputs.ts"
 import type { SheetBlock, SheetPart } from "./sheet/types.ts"
+import { TYPE_MODELS } from "./type-models.ts"
+import type { ModelPolarity } from "./type-models.ts"
 
 // Values for the parts the sheet does not give one: a resistance for an AOT or unprinted
 // resistor, a registered model name for the unprinted transistor ?M9-1. Every one is
 // Estimated (or Derived, where the supplier derives it and says so).
 export type SuppliedValues = Readonly<Record<SuppliedDesignator, string>>
 
-export type ModelPolarity = "npn" | "pnp" | "njf" | "diode"
-
-export interface TypeModel {
-  readonly model: string // registered name in lib/sim/models
-  readonly polarity: ModelPolarity // checked against the model's .model line
-  readonly basis: string
-}
-
-const NPN_KEY = "The sheet's notes block (grid A-C) makes every NPN transistor except Q600 and " +
-  "Q704 equivalent to BC414LC; the registered model is the Zetex BC414B parameter set, the " +
-  "stand-in for BC414LC (docs/cat22/devices.md)."
-const PNP_KEY = "The sheet's notes block (grid A-C) makes every PNP transistor except Q703 " +
-  "equivalent to BC416LC; the registered 2N4058 model is the Zetex BC416A parameter set, the " +
-  "stand-in for BC416LC (docs/cat22/devices.md)."
-
-// Printed type -> registered model. Only the types of the blocks built so far are mapped;
-// any other printed type throws until a task maps it with its basis.
-export const TYPE_MODELS: Readonly<Record<string, TypeModel>> = {
-  BC168: { model: "BC168", polarity: "npn", basis: `The registered model of the printed type. ${NPN_KEY}` },
-  BC169: { model: "BC169", polarity: "npn", basis: `The registered model of the printed type. ${NPN_KEY}` },
-  BC169C: {
-    model: "BC169", polarity: "npn",
-    basis: `BC169 in the C gain group; the gain group is not modelled. ${NPN_KEY}`,
-  },
-  "2N4058": { model: "2N4058", polarity: "pnp", basis: `The registered model of the printed type. ${PNP_KEY}` },
-  BC214: { model: "2N4058", polarity: "pnp", basis: `PNP (Q502, drawn PNP). ${PNP_KEY}` },
-  SPF321: {
-    model: "SPF321", polarity: "njf",
-    basis: "The registered model of the printed type: N-channel by the sheet's symbols, " +
-      "parameters Estimated from the 2N5457 datasheet (docs/cat22/devices.md).",
-  },
-  "1N914": {
-    model: "1N914", polarity: "diode",
-    basis: "The registered model of the printed type, an alias of the NXP 1N4148 parameters (docs/cat22/devices.md).",
-  },
-}
+export { TYPE_MODELS } from "./type-models.ts"
+export type { ModelledType, ModelPolarity, TypeModel, UnmodelledType } from "./type-models.ts"
 
 const SEMICONDUCTOR_POLARITIES: Readonly<Record<string, readonly ModelPolarity[]>> = {
   bjt: ["npn", "pnp"], jfet: ["njf"], diode: ["diode"],
@@ -107,10 +77,17 @@ function modelOf(part: SheetPart, supplied: Partial<SuppliedValues>): string {
     if (entry === undefined) {
       throw new Error(`CAT22 part ${part.designator}: printed type ${part.type} has no model mapping in TYPE_MODELS`)
     }
-    model = entry.model
-    polarity = modelPolarity(model)
-    if (polarity !== entry.polarity) {
-      throw new Error(`TYPE_MODELS ${part.type}: model ${model} is ${polarity}, the table says ${entry.polarity}`)
+    if ("unmodelled" in entry) {
+      // A recorded decision (type-models.ts): built under its printed type, which names no
+      // registered model, so a simulation that reaches it throws at netlist emission.
+      model = part.type
+      polarity = entry.polarity
+    } else {
+      model = entry.model
+      polarity = modelPolarity(model)
+      if (polarity !== entry.polarity) {
+        throw new Error(`TYPE_MODELS ${part.type}: model ${model} is ${polarity}, the table says ${entry.polarity}`)
+      }
     }
   } else {
     model = valueOf(part, supplied)
@@ -188,7 +165,8 @@ export function joinBlocks(name: string, blocks: readonly SheetBlock[]): SheetBl
   }
 }
 
-const CARD_BLOCKS: readonly SheetBlock[] = [
+// Every block carried from the sheet, in the order the card model joins them.
+export const CARD_BLOCKS: readonly SheetBlock[] = [
   INPUT_STAGES, FILTER_DRIVER, BAND1_FILTER, BAND2_DERIVATION, BAND3_FILTER, BAND4_FILTER,
   ...COMPRESSORS, SUMMATION, TONE_SWITCH, OUTPUT2_AMPLIFIER, METER_AMPLIFIER, LINE_AMPLIFIER,
   POWER_SUPPLY,

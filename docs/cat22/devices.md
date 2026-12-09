@@ -17,6 +17,8 @@ Searched 2026-12-09.
 | BC169 (and BC169C) | Q380 | NPN | Zetex BC414B parameters | Substitution Documented; parameters stand-in |
 | 2N4058 | Q181, Q381 | PNP | Zetex BC416A parameters | Substitution Documented; parameters stand-in, hFE cross-checked |
 | 1N914 | Dn00, Dn01, D700 | diode | Alias of the NXP 1N4148 model | Alias supported by the manufacturer datasheet |
+| TIP31 | Q600 | NPN | Texas TIP31C parameters (KiCad-Spice-Library) | Vendor set of a sibling voltage grade; no datasheet cross-check |
+| BFR40, BFR80, SFD108, IS920, BZY88 C6V8, BZY88 C9V1 | Q704, Q703, Dn07, D600-D601, ZD600, ZD601 | NPN, PNP, diodes | none registered | Built, not simulable ("Types with no model") |
 
 ## SPF321
 
@@ -94,9 +96,8 @@ model borrows from another type.
 The drawing's notes block (grid A-C, rows 2-3, as `manuals.md` records) states that all
 NPN transistors except Q600 and Q704 are equivalent to BC414LC, and all PNP transistors
 except Q703 are equivalent to BC416LC. Q704 is a BFR40 and Q703 a BFR80, both in the
-line output amplifier. Q600's type was not read for this task: if a later transcription
-finds Q600 to be a BC168 or BC169, that one transistor is outside the equivalence and
-this model is not supported for it.
+line output amplifier. Q600, read later (`transcription-outputs.md`), is a TIP31, the power
+supply's series-pass transistor; it has its own model ("TIP31" below).
 
 No manufacturer or vendor SPICE model was found for the BC168, BC169 or 2N4058 (searched
 2026-12-09: web searches, Nexperia's and Diodes Inc.'s model libraries, which refused
@@ -157,16 +158,57 @@ is no default model. Every entry, with its basis:
 | 2N4058 | Q181, Q280, Q381, Q481, Q501, Q522 | 2N4058 | The printed type's own model (above). |
 | BC214 | Q502 (drawn PNP) | 2N4058 | The sheet's key makes every PNP except Q703 equivalent to BC416LC. The 2N4058 model is the BC416A parameter set, the stand-in for BC416LC. No BC214 model of its own is registered. |
 | SPF321 | Q180 | SPF321 | The printed type's own model (above): parameters Estimated. |
-| 1N914 | none in these blocks | 1N914 | The printed type's own model (above). |
+| 1N914 | Dn00-Dn06, Dn08, D531, D532, D530, D700 | 1N914 | The printed type's own model (above). |
+| 1N4148 | D701, D702, D602, D603 | 1N4148 | The printed type's own model: NXP's published parameters (`lib/sim/models/1N4148.spice`). |
+| BC382 | Q700 | BC168 | NPN, so the sheet's key makes it equivalent to BC414LC; BC168 is the BC414B parameter set. No BC382 model of its own is registered. |
+| BC184 | Q705, Q707 | BC168 | As BC382. |
+| BC167 | Q602 | BC168 | As BC382. |
+| BC212 | Q701, Q702, Q706 | 2N4058 | PNP, so the sheet's key makes it equivalent to BC416LC; the 2N4058 model is the BC416A parameter set. |
+| 2N3702 | Q601 | 2N4058 | As BC212. The KiCad-Spice-Library carries a 2N3702 line of its own; the key, not that line, governs, as for every other key-covered type. |
+| TIP31 | Q600 | TIP31 | Outside the key (Q600 is excepted). Its own model ("TIP31" below). |
+| BFR40 | Q704 | none | Outside the key (Q704 is excepted). "Types with no model". |
+| BFR80 | Q703 | none | Outside the key (Q703 is excepted). "Types with no model". |
+| SFD108 | D107, D207, D307, D407 | none | The key covers transistors only. "Types with no model". |
+| IS920 | D600, D601 | none | As SFD108. |
+| BZY88 C6V8 | ZD600 | none | As SFD108. |
+| BZY88 C9V1 | ZD601 | none | As SFD108. |
 
-The key is the sheet's notes block (grid A-C). The table also records each model's polarity,
-and `tests/circuits/cat22-build.test.ts` checks it against the model's own `.model` line.
-Only the types in the blocks built so far are mapped. The card's other printed types (BC382,
-BC212, BC184, BFR40, BFR80, TIP31, 2N3702, BC167, 1N4148, IS920, SFD108, BZY88 C6V8 and
-C9V1) throw until a task maps them and states the basis. They remain for Task 7 to add. The key does not cover BFR40
-(Q704), BFR80 (Q703) or TIP31 (Q600).
+The key is the sheet's notes block (grid A-C). The table (`circuits/cat22/type-models.ts`)
+also records each model's polarity, and `tests/circuits/cat22-build.test.ts` checks it
+against the model's own `.model` line. Every printed type on the carried blocks is in the
+table. A printed type with no entry still throws.
 
 **A transistor with no type printed** (?M9-1, the meter amplifier's PNP) takes a registered
 model name from `SuppliedValues`, and without one the build throws. Its polarity, read off
 its symbol, is carried on the sheet part (`polarity: "pnp"`). `buildBlock` refuses a
 supplied model whose `.model` line declares another polarity.
+
+## TIP31
+
+Q600, the power supply's series-pass transistor, is a TIP31, and the sheet's key excepts it.
+The model is the TIP31C line of the same KiCad-Spice-Library file as the BC414B and BC416A
+stand-ins (`Models/Transistor/BJT/BJT.lib`, commit
+`3d7c89f4979de2548f8503e711e3eea31c55da46`, retrieved 2026-12-09 and compared byte for byte
+with the copy the earlier models came from). The line carries `MFG=TEXAS`; the Texas
+Instruments original was not retrieved. It was renamed TIP31 and lost the LTspice-only fields
+VCEO, ICRATING and MFG; no numeric parameter changed. TIP31 and TIP31C are one device in two
+collector-voltage grades (VCEO 40 V and 100 V); the grade enters only through the dropped
+VCEO field. No datasheet cross-check was run, and no simulation so far reaches the power
+supply. Provenance: `lib/sim/models/TIP31.spice`.
+
+## Types with no model
+
+A decision, not a default. Six printed types have no model with provenance: BFR40 (Q704) and
+BFR80 (Q703), the line amplifier's output pair, which the key excepts; SFD108 (Dn07, the
+second integrator diode in each compressor), IS920 (D600, D601), and the zeners BZY88 C6V8
+(ZD600) and BZY88 C9V1 (ZD601), which the key, a note about transistors, does not reach.
+None is in the KiCad-Spice-Library's BJT, diode or zener files at the commit above (a
+BZX79C6V8 line is, but no source here makes the BZY88 and BZX79 equivalent).
+
+Each has an entry in `TYPE_MODELS` marked `unmodelled`, with its polarity and its basis.
+`buildBlock` builds the part under its printed type as its model name, which names no
+registered model. The card's structure is therefore complete, and any simulation that
+reaches one of these parts throws `Unknown device model: <type>` when the netlist is
+emitted. No simulation in the P1 plan reaches them: the line amplifier and the power supply
+are not simulated, and no compressor is simulated. A model with provenance for each is needed
+before a whole-card or compressor simulation.
