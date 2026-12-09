@@ -42,10 +42,34 @@ is a Cat. 22 measurement and none gives a frequency response, phase or timing cu
   These are statements, not curves. Documented, for the A301 (`host-a301`).
 - **Static gain, tabulated test values, not curves.** The NRM Test Set Cat. No. 35 checks
   give AC levels at each compressor output for three conditions, Gain 16-18 mV, Law 1
-  55-65 mV, Law 2 67-77 mV (`src-360-manual` p. 61; `src-361-manual` p. 67). The input
-  levels behind Law 1 and Law 2 were not read (the describing page, `src-360-manual` p. 57,
-  is poorly scanned). Revision: `ed-360-manual` and `ed-361-manual` (manual text, not tied to a
-  drawing issue).
+  55-65 mV, Law 2 67-77 mV (`src-360-manual` p. 61; `src-361-manual` p. 67). Revision:
+  `ed-360-manual` and `ed-361-manual` (manual text, not tied to a drawing issue).
+- **The Cat. 35 compressor test conditions (read at 300 dpi; settles U4).** The image of
+  `src-360-manual` p. 57 is legible at 300 dpi; only its text layer is garbled. Paraphrased,
+  [ed-360-manual]:
+  - Stimulus: the module's own tone oscillator output (pin A), attenuated in the test set
+    (switch S2) and fed into the selected compressor's input pin, F, J, M or S for bands 1-4
+    (p. 57, section 12.4 item 9). On the LoC sheet pins F, M and S are the bases of the
+    band filters' output buffers (Q182, Q381, Q481, each behind 2.2K) and pin J is the band 2
+    subtraction node at Q283's base (`transcription.md`), so the stimulus enters after the
+    band filters.
+  - Levels into the pin: 2 mV for Gain, 10 mV for Law 1, 50 mV for Law 2 (p. 57).
+  - Measured at the compressor output pins B, H, L, R: Gain 16-18 mV, Law 1 55-65 mV, Law 2
+    67-77 mV AC, 6-8 V DC (p. 58, section 12.5, items A-C; the same AC levels in the p. 61
+    table at the Qn05 emitters).
+  - Frequency: the oscillator is an 850 Hz multivibrator with an active filter giving a sine
+    of about 2% distortion (p. 42, section 10.8); its Dolby Tone frequency modulation is
+    disabled when it is used with the test set (p. 43, section 10.9).
+  - DC on the control line (tp75/48/29/11) in the three conditions: 3.1, 3.5, 3.7 V
+    (p. 61, high-impedance voltmeter).
+  - **A second copy disagrees.** The Cat. 35 operating instructions bound into the same
+    manual (p. 68, section 13, page footer "L78/6") give Law 2 as 40 mV in (not 50 mV) and
+    Law 1 as 55-63 mV out (not 55-65 mV); Gain and Law 2 out agree. Both readings were made
+    at full resolution; which is right, or whether they belong to different test-set
+    versions (section 13 mentions a later LED-display model), is not established.
+  - Not stated anywhere read: whether the mV figures are RMS, and the test set's source
+    impedance at the pin (so whether 2/10/50 mV is open-circuit or loaded by the pin's
+    source network).
 - **Generic, not A-type.** `src-ew-1969-eargle` Fig. 2 (input-output curves of a fixed-gain
   amplifier, a compressor and an expander, PDF p. 31) and `src-360-manual` Fig. 4.1
   (conventional compandor, PDF p. 12) are illustrations of compandors in general.

@@ -216,14 +216,12 @@ agrees with this reading.
 ### Not traced here
 
 - Where pin 9 goes beyond the block edge (the mode switches; `mode_switches` region).
-- The Output 2 amplifier and meter-amplifier ends of tp33, and the compressor ends of tp14,
-  tp32, tp51 and tp78 (later reading tasks).
+- The Output 2 amplifier and meter-amplifier ends of tp33 (later reading tasks). The
+  compressor ends of tp14, tp32, tp51 and tp78 are traced in "Compressors" below.
 
 ### Estimated
 
-- R482 4.75K (above).
-- R502 has no value (unprinted). Any value supplied for it later is Estimated, basis ADC
-  441's 22K (below).
+R482 and R502: see "Estimated list" at the end of this document.
 
 ### R502 (U6)
 
@@ -266,3 +264,143 @@ commented as Estimated, basis ADC 441's 22K, and its result is recorded as condi
 | Band 1, band 3, band 4 responses, driven at the card input and normalised at one frequency | yes | The same pole is in their path and is frequency-dependent, so normalising does not remove it (small at 20 kHz for values near 22K, but the value is unknown). |
 | Band split complex residual, H(f) relative to the filter-driver output | no | R502 is upstream of the reference, so it cancels in the ratio. The network still needs some value to be built from the card input. |
 | Operating point (all BJT/JFET bias limits) | yes | Q500's base current flows through R502, shifting the input amplifier's DC; tp35, tp34 and tp33 are DC-coupled onward to the filter driver and to bands 1 and 2. |
+
+## Compressors
+
+`circuits/cat22/sheet/compressors.ts` records the four band compressors (LoC N-W) part by
+part as `COMPRESSORS` (`compressor_band1` ... `compressor_band4`). All 283 inventory
+designators of the four regions are carried (70 in band 1, 71 in each of bands 2-4); none is
+in `NOT_CARRIED` or `UNREAD`.
+
+### Method
+
+Same render and conventions as "Input stages and band filters". Band 1 was read at 2x in
+eight tiles and every transistor, diode, polarity mark and doubtful junction re-read at 3x-6x.
+Bands 2-4 were then read tile by tile at 2x against the band 1 reading, with every value,
+type, tolerance mark, polarity mark and test-point number read in its own band. Because the
+four are drawn alike (one difference, below), the data builds them from one reading plus a
+per-band record of what differs; the per-band values were each read, not copied.
+
+### The circuit, band 1 (designators n00-n40 in band n)
+
+- **Input and attenuator reference.** The band filter output (tp78) feeds C100 10/16 and
+  C101 10/16 in series (both + to the left) to the attenuator input node. Q100 (BC168) is an
+  emitter follower from 18 V whose base (tp77) is fed by R100 15K from 9.1 V and returned to
+  ground by R101 AOT and R102 AOT in parallel; its emitter (tp76, R103 5.6K to ground) is the
+  source reference for both attenuator FETs, and R105 33K returns the attenuator input to it.
+- **Gain element (FET attenuator).** R106 10K, then the shunt FET Q101 (SPF321) through
+  R107 3.3K; then R108 47K to the shunt FET Q102 (SPF321) at tp73. Q101's gate is fed from
+  the control line (tp75) through R104 330K. Q102's gate is fed through R113 330K from tp74,
+  which is R110 2.7M to ground and R111 AOT and R112 AOT in parallel to the control line.
+- **Make-up amplifier and output.** Q103 (SPF321) gate on tp73, drain to R114 15K (18 V) and
+  Q104's base; Q104 (2N4058) emitter on 18 V, collector the amplifier output. R115 18.2K (1%)
+  feeds back to Q103's source; C102 22/16 couples that source to tp72, the gain-setting node:
+  R116 10K (1%) from the output, R117 AOT and R118 681 (1%) to ground. Bands 2-4 also have
+  Cn03 330pF (2%) across Rn15. R120 10K (1%) into the follower Q105 (BC168, collector via R121
+  470 from 18 V); Q105's emitter is the compressor output: test point 57, pin B (B1 Out) and
+  the band end of R109 11.0K (1%), whose other end is the summation common line.
+- **Limiter.** C105 10/16 and C104 10/16 in series (both + up) from Q105's base to tp71, with
+  R119 47.5K (1%) to ground and the clipping diodes D100 (cathode on tp71) and D101 (anode on
+  tp71), both 1N914, to ground.
+- **FET compensation.** R122 39K / R123 2.2K bias Q106 (2N4058) from the output; its emitter
+  (tp70) is fed by R124 5.6K from the output, its collector is grounded.
+- **Detector.** R125 4.3K from the output and R126 10K from the compressor input (tp78; its
+  lower end runs along the bottom line of the block to the input junction) meet at C107
+  22/16; Q107 (BC169) is a shunt-feedback amplifier (R127 6.8K base to ground, R128 39K
+  collector to base, R129 10K load from 18 V, emitter grounded); Q108 (BC168) is the phase
+  splitter, base on Q107's collector with R130 18K to ground, R132 1K collector load (tp69),
+  R131 1K emitter load (tp68).
+- **Rectifier and integrators.** C108 10/25 and C109 10/16 couple collector and emitter to
+  the anodes of D102 and D103 (1N914), each biased by R133 / R134 6.8K from 3.8 V; the
+  cathodes meet at tp67, with R135 560K from 3.2 V. Pre-integrator: R136 20K in parallel with
+  D104-D105 in series to Q109's base (tp66), R137 20K and C110 0.1µF (10%) to ground. Q109
+  (BC169C) follows to tp65 (R138 47K to ground, R139 150K from 9.1 V). Non-linear integrator:
+  R140 47K in parallel with D106 (1N914) and D107 (SFD108) in series from tp65 to the control
+  line tp75, and D108 (1N914) back from tp75 to tp65. The control line's capacitor is C106
+  2.2/16, + on tp75, returned to Q106's emitter (tp70). The control line drives the FET gates
+  (R104, R111, R112). The 360 manual's DC table names this point "C106/R140" (`src-360-manual`
+  p. 61) [ed-360-manual].
+
+### Vocabulary blocks (settles U3)
+
+Every compressor role begins with its block (`compressor_band<n>_<block>_...`), checked by
+the sheet test.
+
+| block | parts (n = band) |
+| --- | --- |
+| gain element | Cn00, Cn01; Rn00, **Rn01 AOT, Rn02 AOT**, Qn00, Rn03, Rn05 (attenuator reference); Rn06, Rn07, Qn01, Rn04, Rn08, Qn02, Rn13, Rn10, **Rn11 AOT, Rn12 AOT** (attenuator and FET gate networks); Qn03, Rn14, Qn04, Rn15, Cn03 (bands 2-4), Cn02, Rn16, **Rn17 AOT**, Rn18, Rn20, Qn05, Rn21 (make-up amplifier and output follower); Rn22, Rn23, Rn24, Qn06 (FET compensation) |
+| detector | Rn25, Rn26, Cn07, Rn27, Rn28, Rn29, Qn07, Rn30, Qn08, Rn31, Rn32 |
+| rectifier | Cn08, Cn09, Rn33, Rn34, Dn02, Dn03, Rn35, Rn36, Dn04, Dn05, Rn37, Cn10, Qn09, Rn38, Rn39, Rn40, Dn06, Dn07, Dn08, Cn06 |
+| limiter | Cn05, Cn04, Rn19, Dn00, Dn01 |
+| summation | Rn09 (mixing resistor into the common line) |
+
+Judgements in this assignment (the vocabulary's meanings are those of `patents.md`):
+the make-up amplifier and output follower carry the attenuated signal and have no block of
+their own, so they are put with the gain element (the patents' linear limiter); Rn11/Rn12
+scale the control voltage onto Qn02's gate and are put with the gain element, not the
+rectifier; Cn06 is the control line's integrating capacitor and is put with the rectifier
+(smoothing network), though it returns to the FET-compensation emitter. **All five AOT parts
+of each band (Rn01, Rn02, Rn11, Rn12, Rn17) sit in the gain element; the detector, rectifier
+and limiter hold none.** Cn06 differs by band (2.2µF / 2.2 / 1.0 / 1.0) and sets the
+integrator's time constant; Cn07 (22 / 22 / 10 / 10µF) is the detector input coupling.
+
+### What differs between bands
+
+| part | band 1 | band 2 | band 3 | band 4 |
+| --- | --- | --- | --- | --- |
+| Rn08 | 47K | 10K | 47K | 47K |
+| Rn09 (1%) | 11.0K | 11.3K | 8.87K | 9.53K |
+| Cn02 | 22/16 | 22/16 | 10/25 | 10/25 |
+| Cn03 | not drawn | 330pF (2%) | 330pF (2%) | 330pF (2%) |
+| Cn06 | 2.2/16 | 2.2/16 | 1.0/16 | 1.0/16 |
+| Cn07 | 22/16 | 22/16 | 10/25 | 10/25 |
+| Rn35 | 560K | 560K | 270K | 270K |
+| Rn36, Rn37 | 20K | 20K | 10K | 10K |
+| Qn09 | BC169C | BC169 | BC169 | BC169 |
+| input | tp78 | tp51 | tp32 | tp14 |
+| output (pin, test point) | B, 57 | H, 56 | L, 54 | R, 55 |
+
+Test points by function, bands 1/2/3/4: Qn00 base 77/50/31/13; Qn00 emitter 76/49/30/12;
+Qn03 gate 73/46/27/9; FET 2 gate divider 74/47/28/10; gain-setting node 72/45/26/8; limiter
+71/44/25/7; Qn06 emitter 70/43/24/6; Qn08 collector 69/42/23/5; Qn08 emitter 68/41/22/4;
+rectifier output 67/40/21/3; Qn09 base 66/39/20/1; Qn09 emitter 65/38/19/2; control line
+75/48/29/11. The DC table of `src-360-manual` p. 61 lists the same numbers for the Qn00,
+Qn06, Qn08 and Qn09 points and the control line [ed-360-manual].
+
+Every value cross-checked against `manuals.md` "Compressors" and `coverage.md` P1.05-P1.08
+agrees with this reading. No value disagrees.
+
+### Hard to read, and what was inferred
+
+| part | reading | class | why |
+| --- | --- | --- | --- |
+| Cn00-Cn01 link | not connected to Qn00's base | Documented | Rn00's line to Qn00's base crosses the link between Cn00 and Cn01 with no junction dot, in all four bands (re-read at 6x in band 1). By the sheet's convention that is no connection, so Cn00 and Cn01 are in series and Qn00 is a pure bias follower. |
+| Qn01-Qn03 | drain/source naming | Documented (connections); naming inferred | Symmetric JFET symbols; named by the circuit's sense, as Q180. |
+| D300 | 1N914 | Documented | The leading "1" is broken (only its top stroke printed), re-read at 8x. |
+| Q400 | no test point at its emitter | Documented | A stray "6" is printed over the emitter junction dot; no test-point circle is drawn. |
+| R124, R223, R231, Q409 | as recorded | Documented | Small specks beside the prints at 2x are not tolerance marks. |
+
+### AOT parts and R816 (U8)
+
+AOT in the compressors (`AOT_DESIGNATORS`): R101, R102, R111, R112, R117, R201, R202, R211,
+R212, R217, R301, R302, R311, R312, R317, R401, R402, R411, R412, R417. An OCR sweep of the
+whole render for "AOT" (horizontal and rotated) found, besides these, only R583 (meter
+amplifier) and R816, plus the key's own caption. **R816 is printed "AOT"** (oscillator, F2,
+vertical print, read at 2x): it sits in parallel with R815 680 from the tone multivibrator's
+emitter line to ground. It is in the oscillator region, which is not carried, so it is not in
+`AOT_DESIGNATORS`; R583 joins that list when its block is read.
+
+## Estimated list
+
+Every part classed Estimated and every designator whose value must be supplied (AOT or
+unprinted). A value supplied for any of them is Estimated (or Derived, where a later task
+derives it and says so).
+
+<!-- estimated-list:start -->
+- R482: 4.75K read from "4 75K" (Estimated; "Input stages and band filters").
+- R502: unprinted; basis for a supplied value ADC 441's 22K ("R502 (U6)").
+- R101, R102, R111, R112, R117: AOT (band 1 compressor).
+- R201, R202, R211, R212, R217: AOT (band 2 compressor).
+- R301, R302, R311, R312, R317: AOT (band 3 compressor).
+- R401, R402, R411, R412, R417: AOT (band 4 compressor).
+<!-- estimated-list:end -->

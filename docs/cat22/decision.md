@@ -36,6 +36,9 @@ stops here" below, which is kept as the record of the gate.
    not exact values. If U4 cannot be read, **option (b)** applies: the data is too sparse
    to hold any out, and the validation report says that no independent check exists
    (design record §4).
+   **Branch (a) applies**: the conditions were read (850 Hz into pins F/J/M/S at 2, 10 and
+   50 mV; `src-360-manual` pp. 57-58), with one open discrepancy carried into the fit: the
+   same manual's p. 68 gives Law 2 as 40 mV and Law 1 as 55-63 mV (`published-curves.md`).
 4. **Studio trick: modelled as the R109/R209 lift's traced circuit change**, labelled
    "Studio trick (estimated)", with the band 3/4 rise at the shared summing node kept.
 5. **The §5a "off" rule (closes U30): a band is switched off by removing its mixing

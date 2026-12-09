@@ -41,6 +41,10 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   design-centre value; any one unit's differed by selection. Otherwise new evidence: a
   Dolby test specification (Documented), or measured cards (one unit's values each;
   Measured, so the rows stay `synthesize`).
+- **Status after the P1 transcription (Task 4): still open; now derivable.** The 20 AOT
+  parts are carried as `{ aot: true }` (`AOT_DESIGNATORS`, `circuits/cat22/sheet/
+  compressors.ts`), topology Documented. The Cat. 35 conditions they would be derived from
+  are now read (U4), with one discrepancy between two copies in the same manual.
 
 ### U3. Which block each compressor AOT part sits in
 
@@ -53,6 +57,13 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   `transcribe`.
 - **Would close it.** Reading: a stage-by-stage reading of the four compressors on
   `src-loc-cat22-schematic` at 300 dpi, checked against the AOB 441 stage names.
+- **Status after the P1 transcription (Task 4): closed by reading.** Every compressor part
+  is assigned a block, in its role (`transcription.md`, "Compressors", "Vocabulary
+  blocks"). All five AOT parts of each band (Rn01, Rn02: the attenuator reference bias;
+  Rn11, Rn12: the second FET's gate divider; Rn17: the make-up amplifier's gain) sit in the
+  gain element; the detector, rectifier and limiter hold none. Cn06 is the control line's
+  integrating capacitor (rectifier); Cn07 is the detector input coupling. Placing the
+  make-up amplifier and Rn11/Rn12 in the gain element is a judgement, recorded there.
 
 ### U4. The input conditions of the Cat. 35 Law 1 and Law 2 tests
 
@@ -64,6 +75,13 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
 - **Would close it.** Reading: the 361 manual's equivalent of 360 p. 57 (its Cat. 35
   levels are on `src-361-manual` p. 67) and `src-361-manual-jl11201`'s text pages. If no
   copy is legible, new evidence: a better scan, or the Cat. 35 test set's documentation.
+- **Status after the P1 transcription (Task 4): read; one discrepancy open.** The image of
+  `src-360-manual` p. 57 is legible at 300 dpi (only its text layer is garbled): an 850 Hz
+  sine from the module oscillator, attenuated to 2, 10 and 50 mV for Gain, Law 1 and Law 2,
+  into pins F, J, M, S; outputs at pins B, H, L, R (pp. 57-58, 42-43) [ed-360-manual]. The
+  Cat. 35 operating instructions in the same manual (p. 68) give Law 2 as 40 mV and Law 1
+  out as 55-63 mV. RMS or not, and the test set's source impedance, are not stated. Detail:
+  `published-curves.md`, "Found but not rows". `decision.md` item 3: branch (a).
 
 ### U5. How the compressor FETs were selected
 
@@ -120,6 +138,12 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
 - **Blocks.** Row .11 (calibration) in P1, P2 and P5, if R816 is in the oscillator or meter
   amplifier; otherwise the block it sits in.
 - **Would close it.** Reading: re-read R816 on `src-loc-cat22-schematic`.
+- **Status after the P1 transcription (Task 4): closed by reading. R816 is printed "AOT"**
+  (LoC sheet F2, vertical print beside R815 680, in parallel with it from the tone
+  multivibrator's emitter line to ground; read at 2x). It is in the Dolby tone oscillator,
+  which the P1 plan does not carry (Dolby Tone modelled as off), so it is not in
+  `AOT_DESIGNATORS`; for row .11 it matters only if the oscillator is ever modelled. An OCR sweep of the whole sheet for "AOT" found no other AOT print
+  besides the 20 compressor parts and R583 (`transcription.md`, "AOT parts and R816").
 
 ### U9. The duplicate designator R831 on the Dolby tone oscillator
 
