@@ -12,3 +12,30 @@ Reviewed the [P1 transcription implementation plan](2026-12-09-cat22-p1-transcri
 4. **Medium — The completeness tests can pass with a part omitted from transcription.** Comparing the built network to the sheet data confirms the builder carried through the recorded parts. A designator omitted from both sheet data and the exclusion list passes every count check. Record an independently checked designator inventory by sheet region and require each designator to be represented exactly once as carried or excluded. Explicitly track unread designators or pin continuations. See plan lines 90–98 and 361–374.
 
 5. **Medium — The AC checks can miss a phase or polarity error in the subtraction path.** Task 5 takes a complex sum but checks only its normalized magnitude. Even a 180-degree inversion of the entire sum would pass that assertion. Use an explicit sign convention and check the relative phase or complex residual of the intended subtraction over the characterized range. Identify these isolated-filter checks as transcription checks and carry the approved direct-to-correction phase acceptance criterion into full-path validation. See plan lines 305–322.
+
+Author response
+---------------
+
+All five findings are accepted; none is pushed back on. Findings 2 and 3 were outright errors in the plan. The plan is revised in place.
+
+1. **R502: accepted.**
+   - `SheetValue` gains `{ unprinted: true }`.
+   - Task 3 Step 4 adds a resolution order. (a) Corroboration, from 361 manual pp. 75 and 91 and the 360 manual's copy of the drawing, which makes the value Documented. (b) Derivation from a documented level, which makes it Derived. (c) Otherwise it stays unprinted, and Task 3 records which checks it affects.
+   - `AotValues` becomes `SuppliedValues`, keyed by every `aot` or `unprinted` designator.
+   - Task 6 defines how checks proceed if R502 stays unresolved. A check R502 cannot change runs without a value. A check it can change runs with a test-only value, commented as Estimated, and its result is recorded as conditional on that value. No check is skipped.
+2. **Lift test: accepted.** With equal in-phase drives the node stays at 1 V, so the test as written could not fail.
+   - The check is now per band: band 3 (then band 4) is driven at 1 V, and the other emitter nets are held at 0 V by ideal sources so they keep their stock loading.
+   - R109 and R209 are removed only in the modified case.
+   - The Simulated full-node figure uses the same excitation and states the zero source impedance assumed for the inactive paths.
+3. **R583: accepted.**
+   - Task 5 now transcribes the measurement convention into a typed `R583_CHECK`: stimulus, what is measured and how, DC or AC, the stages involved, and the analysis needed.
+   - The derivation follows that convention.
+   - Task 7 checks it with whichever analysis the convention names. If it needs `.tran`, the value is marked provisional and the check is carried to the large-signal plan.
+4. **Completeness: accepted.**
+   - A new Task 2, run by a separate agent from the reading tasks, records a designator-only inventory of the whole sheet by region, with its edge-pin and continuation labels.
+   - The sheet test requires every inventory designator in a read region to appear exactly once as carried, `NOT_CARRIED` or `UNREAD`, and every edge pin in a read region to be a net.
+   - Tasks are renumbered: the reading tasks are now 3-5 and the model tasks 6-7.
+5. **Phase: accepted, with one limit stated.**
+   - The band-split check is now a complex residual: |H(f) − H(1 kHz)| / |H(1 kHz)| ≤ 0.06. A band with the wrong sign or phase fails it.
+   - One thing an isolated filter check cannot settle is an inversion of the whole sum. That needs a reference, the direct path, so arg(k) is recorded but not asserted. Polarity is carried to full-path validation under the design §4 phase criterion, and the plan says so.
+   - The filter checks are labelled transcription checks, not §4 or §9.7 acceptance criteria.

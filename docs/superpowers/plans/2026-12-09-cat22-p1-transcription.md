@@ -15,8 +15,11 @@ against the values already derived in `docs/cat22/`.
   class and source.
 - Block builders turn that data into `Network`s with semantic ids. A designator map goes
   with them.
-- The compressors' adjusted-on-test (AOT) parts get no value in this plan. The card
-  builder demands their values as an argument, so no AOT value can appear silently.
+- The compressors' adjusted-on-test (AOT) parts, and any part with no printed value
+  (R502, unless corroborated or derived), get no value in this plan. The card builder
+  demands their values as an argument, so none can appear silently.
+- An independent designator inventory of the sheet checks the reading tasks for
+  completeness.
 - The lib gains a `jfet` component kind and the device models the card needs, each with
   its provenance.
 
@@ -90,18 +93,22 @@ that drawing.
 1. **Misread values and types.** The R482 "4 75K" case shows how a print can read as a
    plausible value. Expected behaviour: every reading-task reviewer re-reads at least 10%
    of that task's parts from the scan independently, and every value already recorded in
-   `manuals.md` or `modification.md` matches (the cross-check tests in Tasks 2-4).
+   `manuals.md` or `modification.md` matches (the cross-check tests in Tasks 3-5).
 2. **A pin on the wrong net.** Expected behaviour: a net touched by only one pin is an
    error unless it is a declared port or test point (`cat22-sheet.test.ts`, single-pin
-   net check). The AC checks in Task 5 catch filter miswiring.
-3. **Parts dropped silently.** Expected behaviour: the built network holds every sheet
-   part except those on an explicit `NOT_CARRIED` list with reasons (Task 6, count test).
-4. **Estimated or AOT values becoming authoritative.** Expected behaviour: AOT values
-   arrive only through `Cat22CardOptions.aot`. Every Estimated part appears in
-   `docs/cat22/transcription.md`'s Estimated list (Task 6 tests).
+   net check). The AC checks in Task 6 catch filter miswiring, and the complex-residual
+   check catches a band whose phase is wrong.
+3. **Parts dropped silently.** A part left out of both the sheet data and the exclusion
+   list would pass any count of the built network against the data. Expected behaviour:
+   every designator in the independent inventory (Task 2) is represented exactly once,
+   as carried, `NOT_CARRIED` or `UNREAD` (`cat22-sheet.test.ts`, inventory check), and
+   the built network holds every carried part (Task 7, count test).
+4. **Estimated, AOT or unprinted values becoming authoritative.** Expected behaviour:
+   these values arrive only through `Cat22CardOptions.supplied`. Every Estimated part
+   appears in `docs/cat22/transcription.md`'s Estimated list (Task 7 tests).
 5. **Transistor polarity or pin order wrong** (BC168/BC169 NPN, 2N4058 PNP, the SPF321's
    channel). Expected behaviour: in the DC operating point of each linear block, every
-   transistor is forward-active (Task 5 operating-point test).
+   transistor is forward-active (Task 6 operating-point test).
 
 ---
 
@@ -143,12 +150,50 @@ that drawing.
 - [ ] **Step 6: Commit** ("sim: jfet kind and the CAT22 device models"), then run the leak
   check and push.
 
-### Task 2: Read the input stages, filter driver and band filters
+### Task 2: Designator inventory of the sheet
+
+This task is independent of the reading tasks. Its agent lists what is on the sheet and
+records no values, so the reading tasks are checked against a list they did not write.
+
+**Files:**
+- Create: `circuits/cat22/sheet/inventory.ts`
+- Modify: `docs/cat22/transcription.md` (create it; add an "Inventory" section with the
+  method and any designator that could not be read)
+
+**Interfaces:**
+- Produces:
+
+```ts
+export interface InventoryEntry {
+  readonly designator: string   // as printed; an unreadable one is "?<grid>-<n>"
+  readonly grid: string         // grid square where its body is drawn
+  readonly region: string       // e.g. "band1_filter", "compressor_band3", "oscillator"
+}
+export const SHEET_INVENTORY: readonly InventoryEntry[]
+export const SHEET_CONTINUATIONS: readonly { readonly label: string; readonly grid: string }[]
+// edge-connector pins and every off-sheet or cross-sheet continuation drawn
+```
+
+- [ ] **Step 1: Write the failing test** in `tests/circuits/cat22-inventory.test.ts`:
+  - designators are unique;
+  - every entry has a grid and a region;
+  - every designator already recorded in `manuals.md`, `modification.md` or
+    `coverage.md` P1 is present. The list is the cross-check designators in Tasks 3-5,
+    plus R109, R209, R309, R409, R117, R317, R502, R583, D530, Q530, Q531, Q540, C802
+    and C803.
+- [ ] **Step 2: Run it and expect FAIL.**
+- [ ] **Step 3: Read the whole sheet region by region**, grid square by grid square, and
+  list every printed designator and every pin or continuation label. Record no values.
+  Record each count per region in `transcription.md`.
+- [ ] **Step 4: Run `bun run check`, commit, run the leak check, and push.**
+
+### Task 3: Read the input stages, filter driver and band filters
 
 **Files:**
 - Create: `circuits/cat22/sheet/types.ts`
 - Create: `circuits/cat22/sheet/io-and-filters.ts`
-- Create: `docs/cat22/transcription.md` (per-block reading notes: what was read, what is
+- Create: `circuits/cat22/sheet/exclusions.ts` (`NOT_CARRIED`, `UNREAD` and `READ_REGIONS`)
+- Modify: `docs/cat22/transcription.md` (per-block reading notes: what was read, what is
   unclear, and the Estimated list)
 - Test: `tests/circuits/cat22-sheet.test.ts`
 
@@ -157,7 +202,10 @@ that drawing.
 
 ```ts
 export type EvidenceClass = "Documented" | "Derived" | "Measured" | "Simulated" | "Estimated"
-export type SheetValue = { readonly printed: string } | { readonly aot: true }
+export type SheetValue =
+  | { readonly printed: string }
+  | { readonly aot: true }        // adjusted on test: no value by design
+  | { readonly unprinted: true }  // drawn, no value printed and none found elsewhere (e.g. R502)
 export interface SheetPart {
   readonly designator: string            // as printed, e.g. "R180"
   readonly role: string                  // semantic snake_case id, unique across the card
@@ -183,6 +231,11 @@ export interface SheetBlock {
     supplies, `gnd`. Other nets are named `<block>_<description>`.
 - Produces, in `sheet/io-and-filters.ts`: `INPUT_STAGES`, `FILTER_DRIVER`, `BAND1_FILTER`,
   `BAND2_DERIVATION`, `BAND3_FILTER` and `BAND4_FILTER`, each a `SheetBlock`.
+- Produces, in `sheet/exclusions.ts`, three lists that Tasks 4 and 5 extend:
+  - `NOT_CARRIED: readonly { designator: string; reason: string }[]`;
+  - `UNREAD: readonly { designator: string; reason: string }[]`, for an inventory
+    designator whose part could not be read;
+  - `READ_REGIONS: readonly string[]`, the inventory regions read so far.
 
 - [ ] **Step 1: Write the failing tests** in `cat22-sheet.test.ts`, covering every
   `SheetBlock` exported from `circuits/cat22/sheet/`:
@@ -191,6 +244,11 @@ export interface SheetBlock {
   - Every part has a non-empty `grid`, `source` and `evidence`.
   - **Single-pin net check:** across all blocks, each net touched by exactly one pin is in
     some block's `ports` or `testPoints`.
+  - **Inventory check:** for every `SHEET_INVENTORY` entry whose region is in
+    `READ_REGIONS`, the designator appears exactly once across the sheet blocks,
+    `NOT_CARRIED` and `UNREAD`. Every designator in those three is in the inventory.
+    Every edge pin in `SHEET_CONTINUATIONS` that lies in a read region is a net in some
+    block.
   - **Cross-check against values already recorded** (from `coverage.md` P1.01-P1.04 and
     P1.10; criteria written by earlier tasks):
     - R180 301K, R181 274K, C180 0.01, C181 4700pF, R182 1K;
@@ -202,7 +260,8 @@ export interface SheetBlock {
     - types Q180 SPF321, Q181 2N4058, Q182 BC168, Q283 BC168, Q380 BC169, Q381 2N4058,
       Q480 BC169, Q481 2N4058.
   - R482 has `evidence: "Estimated"` and a `note` that cites the "4 75K" print.
-  - R502 is a part whose value is Estimated or absent, as Step 3 reads it.
+  - R502 has `value: { unprinted: true }`, unless Step 4 finds a printed value elsewhere.
+    In that case it carries that value, with that source and evidence Documented.
 - [ ] **Step 2: Run `bun test tests/circuits/cat22-sheet.test.ts` and expect FAIL.** The test should fail
   because the module is missing.
 - [ ] **Step 3: Read the sheet** for each block in its grid area:
@@ -213,16 +272,30 @@ export interface SheetBlock {
   Record every part, including transistor types not yet recorded (Q280-Q282), coupling
   capacitors, bias networks and rail connections. Write the data files.
   `transcription.md` records, per block: what was read, every part that is hard to read
-  (with your reading and its evidence class), and anything not traced.
-- [ ] **Step 4: Run `bun run check`.** Expect PASS.
-- [ ] **Step 5: Commit** ("cat22: sheet data for the input stages and band filters"), run
+  (with your reading and its evidence class), and anything not traced. Add the regions
+  read to `READ_REGIONS`.
+- [ ] **Step 4: Resolve R502 (U6), in this order, stopping at the first that settles it:**
+  - (a) **Corroboration.** Read p. 75 and p. 91 of `src-361-manual-jl11201` and the 360
+    manual's copy of the card drawing. A printed value found there is Documented, with
+    that source. Record any difference between the two drawings.
+  - (b) **Derivation.** Record R502's role in the input amplifier. If a documented level
+    fixes it (for example 300 mV at the reference point for the stated input level,
+    pp. 39-41 [ed-360-manual]), derive it, class it Derived, and record the derivation in
+    `transcription.md`.
+  - (c) **Left unprinted.** Otherwise R502 stays `{ unprinted: true }`. Record in
+    `transcription.md` which checks in Task 6 it affects. A value supplied later is
+    Estimated.
+
+  Update U6 with the outcome.
+- [ ] **Step 5: Run `bun run check`.** Expect PASS.
+- [ ] **Step 6: Commit** ("cat22: sheet data for the input stages and band filters"), run
   the leak check, and push.
 
-### Task 3: Read the compressors and the Cat. 35 test conditions
+### Task 4: Read the compressors and the Cat. 35 test conditions
 
 **Files:**
 - Create: `circuits/cat22/sheet/compressors.ts`
-- Modify: `docs/cat22/transcription.md`, `docs/cat22/unresolved.md` (U2, U3, U4, U8),
+- Modify: `circuits/cat22/sheet/exclusions.ts` (`READ_REGIONS`), `docs/cat22/transcription.md`, `docs/cat22/unresolved.md` (U2, U3, U4, U8),
   `docs/cat22/published-curves.md` ("Found but not rows": the Cat. 35 conditions)
 - Test: extend `tests/circuits/cat22-sheet.test.ts`
 
@@ -242,6 +315,8 @@ export interface SheetBlock {
     - Cn04 and Cn05 10µF; Dn00 and Dn01 type 1N914; the gain FETs type SPF321.
   - Every AOT part has `value: { aot: true }`. R317 is among them.
   - `AOT_DESIGNATORS` equals the set of AOT parts across all sheet blocks.
+  - The Task 3 inventory check passes with the compressor regions added to
+    `READ_REGIONS`.
 - [ ] **Step 2: Run the tests and expect FAIL.**
 - [ ] **Step 3: Read the four compressors stage by stage** (LoC N-W). Assign each part,
   each AOT part included, to its vocabulary block (gain element, detector, rectifier,
@@ -255,12 +330,12 @@ export interface SheetBlock {
 - [ ] **Step 4: Run `bun run check`.** Expect PASS.
 - [ ] **Step 5: Commit, run the leak check, and push.**
 
-### Task 4: Read the summation, outputs and meter amplifier; derive R583
+### Task 5: Read the summation, outputs and meter amplifier; derive R583
 
 **Files:**
 - Create: `circuits/cat22/sheet/summation-and-outputs.ts`
-- Modify: `docs/cat22/transcription.md`, `docs/cat22/unresolved.md` (U6, U7, and the R537
-  trace)
+- Modify: `circuits/cat22/sheet/exclusions.ts`; `docs/cat22/transcription.md`;
+  `docs/cat22/unresolved.md` (U7, and the R537 trace)
 - Test: extend `tests/circuits/cat22-sheet.test.ts`
 
 **Interfaces:**
@@ -268,39 +343,74 @@ export interface SheetBlock {
   to its far end, D531/D532, Q531), `OUTPUT2_AMPLIFIER` (record-mode addition at Q540),
   `LINE_AMPLIFIER`, `METER_AMPLIFIER` (R583 AOT) and `TONE_SWITCH` (D530 and its
   control line).
-- Produces `NOT_CARRIED: readonly { designator: string; reason: string }[]`. It holds the
-  oscillator and logic (C-J 1-5) with the reason "not in the audio signal path; Dolby
-  Tone modelled as off". C802, C803 and anything else in that area go on the list by
-  designator. Add the power supply only if it is on the card.
+- Extends `NOT_CARRIED` with the oscillator and logic (C-J 1-5), with the reason "not in
+  the audio signal path; Dolby Tone modelled as off". C802, C803 and every other
+  designator the inventory places in that region go on the list by designator. Add the
+  power supply only if it is on the card. After this task, `READ_REGIONS` holds every
+  inventory region.
+- Produces, in `sheet/exclusions.ts`, `SUPPLIED_DESIGNATORS`: a `const` tuple of every
+  designator whose value is `aot` or `unprinted`.
+  `export type SuppliedDesignator = typeof SUPPLIED_DESIGNATORS[number]`.
+- Produces `R583_CHECK`: the measurement convention of the R583 target, as read in
+  Step 4:
+
+```ts
+export interface R583Check {
+  readonly stimulus: string        // what is applied, where, at what level and frequency
+  readonly measured: string        // what is read on pin 2, with what instrument and load
+  readonly quantity: "dc" | "ac-rms" | "ac-peak" | "unknown"
+  readonly stages: readonly string[]  // roles of the stages between stimulus and pin 2
+  readonly analysis: "op" | "ac" | "tran"  // the analysis the convention needs
+}
+```
 
 - [ ] **Step 1: Write the failing tests:**
   - Cross-check C530 1500pF, R537 47K, and D531/D532 type 1N914.
   - R583 is AOT.
   - Every designator in `NOT_CARRIED` is absent from all `SheetBlock`s.
+  - The inventory check now covers every region of the sheet.
+  - `SUPPLIED_DESIGNATORS` equals the set of `aot` and `unprinted` parts across all
+    blocks.
 - [ ] **Step 2: Run the tests and expect FAIL.**
 - [ ] **Step 3: Read the blocks**: summation and clipper; Output 2, H-J 5-8; line
   amplifier, C-G 5-8; meter amplifier, K-M 7-10; D530.
-- [ ] **Step 4: Derive R583** for the documented target: 300 mV at the reference point
-  gives 1.85 V on pin 2 (p. 41 [ed-360-manual]). Write the derivation and its assumptions
-  in `transcription.md`, classed Derived, and update U7. Task 6 checks it by simulation.
-- [ ] **Step 5: Run `bun run check`, commit, run the leak check, and push.**
+- [ ] **Step 4: Transcribe the R583 measurement convention** from the 360 manual: p. 41
+  and the calibration procedure it belongs to. Fill `R583_CHECK`: the stimulus, what is
+  measured on pin 2 and how, whether it is a DC level (for example a rectified meter
+  drive) or an AC amplitude, and the stages between the reference point and pin 2. Do
+  not assume an AC gain.
+- [ ] **Step 5: Derive R583** under that convention, for the target "300 mV at the
+  reference point gives 1.85 V on pin 2" (p. 41 [ed-360-manual]). Write the derivation
+  and its assumptions in `transcription.md`, classed Derived, and update U7. If the
+  convention needs a rectifier or meter ballistics that only a `.tran` analysis can
+  check (`analysis: "tran"`), mark the value **provisional** in U7 and
+  `transcription.md`. Its simulated check then moves to the large-signal plan.
+- [ ] **Step 6: Run `bun run check`, commit, run the leak check, and push.**
 
-### Task 5: Linear-block models and the AC checks
+### Task 6: Linear-block models and the AC checks
 
 **Files:**
-- Create: `circuits/cat22/build.ts` (`buildBlock(block: SheetBlock, values?: AotValues): Network`
+- Create: `circuits/cat22/build.ts` (`buildBlock(block: SheetBlock, supplied?: Partial<SuppliedValues>): Network`
   and `CAT22_DESIGNATORS`)
-- Create: `circuits/cat22/blocks/filters.ts` (`cat22Filters(): Network`: input stages,
-  filter driver, the four band filter outputs as ports `band1_out` to `band4_out`)
+- Create: `circuits/cat22/blocks/filters.ts` (`cat22Filters(supplied: Partial<SuppliedValues>): Network`:
+  input stages, filter driver, the four band filter outputs as ports `band1_out` to
+  `band4_out`)
 - Test: `tests/circuits/cat22-filters.test.ts`
 
 **Interfaces:**
-- Consumes the Task 2 blocks and the Task 1 models.
+- Consumes the Task 3 blocks, the Task 1 models and the Task 5 `SuppliedDesignator`.
 - Produces `buildBlock` and `CAT22_DESIGNATORS: Readonly<Record<string, string>>` (id to
   designator), plus `cat22Filters()`.
-- `export type AotValues = Readonly<Record<AotDesignator, string>>`.
-- `buildBlock` throws `Error("CAT22 AOT part <designator> has no value: pass it in AotValues")`
-  when it meets an AOT part with no value supplied.
+- `export type SuppliedValues = Readonly<Record<SuppliedDesignator, string>>`.
+- `buildBlock` throws `Error("CAT22 part <designator> has no value (<aot|unprinted>): pass it in SuppliedValues")`
+  when it meets an `aot` or `unprinted` part with no value supplied.
+- **If R502 is still unprinted after Task 3:**
+  - Checks whose result R502 cannot change run with no value for it. Task 3 records
+    which ones those are.
+  - Checks it can change run with a test-only value. The test comments it as Estimated
+    and names its basis, and the result is recorded in `transcription.md` as conditional
+    on it.
+  - None of these checks is skipped.
 
 - [ ] **Step 1: Write the failing tests.** Drive from an ideal source at the card input,
   with supplies as the sheet's rails and outputs probed at high impedance (1e12 Ω). State
@@ -314,9 +424,18 @@ export interface SheetBlock {
   - Band 4 high-pass, f0 9.58 kHz, Q 0.79 (rests on the Estimated R482): within the
     tolerance from 1 kHz to 20 kHz, normalised at 20 kHz.
   - The input two-pole stage, 34.6 kHz, Q 1.31: within the tolerance from 1 kHz to 40 kHz.
-  - **Band split check:** the complex sum of the band 1, band 2 and band 3 outputs,
-    divided by the filter-driver output, stays within ±0.5 dB of its 1 kHz value from
-    20 Hz to 20 kHz. Text, pp. 44-45: band 2 is the wideband signal minus bands 1 and 3.
+  - **Band split check, as a complex residual.** Text, pp. 44-45: band 2 is the wideband
+    signal minus bands 1 and 3.
+    - Let H(f) = (band1_out + band2_out + band3_out) / filter-driver output, as complex
+      values, and let k = H(1 kHz).
+    - Then |H(f) − k| / |k| ≤ 0.06 from 20 Hz to 20 kHz. That is about ±0.5 dB in
+      magnitude and about ±3.4° in phase, so a band with the wrong sign or phase fails.
+    - The test also records arg(k) in `transcription.md`. It is not asserted. The overall
+      polarity of the correction path against the direct path is a full-path question,
+      checked by the phase criterion of design §4 in the fidelity work, not here.
+  - These checks are **transcription checks**, comparing the model with the derivations
+    in `docs/cat22/`. They are not the §4 or §9.7 acceptance criteria, which the operator
+    approves separately.
   - **Operating point:** in `runOperatingPoint` of `cat22Filters()`, every BJT has
     |Vbe| between 0.45 V and 0.80 V and |Vce| > 0.3 V, and every JFET has
     |Vds| > 0.5 V.
@@ -329,7 +448,7 @@ export interface SheetBlock {
 - [ ] **Step 5: Record the simulated corners** in `transcription.md`, classed Simulated,
   with the model provenance. Run `bun run check`, commit, run the leak check, and push.
 
-### Task 6: The card model, band-off and R583 check
+### Task 7: The card model, band-off and R583 check
 
 **Files:**
 - Create: `circuits/cat22/blocks/compressors.ts`, `circuits/cat22/blocks/summation.ts`,
@@ -345,7 +464,7 @@ export interface SheetBlock {
 ```ts
 export type BandNumber = 1 | 2 | 3 | 4
 export interface Cat22CardOptions {
-  readonly aot: AotValues                    // every AOT designator; no defaults
+  readonly supplied: SuppliedValues          // every aot and unprinted designator; no defaults
   readonly bandsOff: readonly BandNumber[]   // [] is the stock card
 }
 export function cat22Card(options: Cat22CardOptions): Network
@@ -358,34 +477,48 @@ export function cat22Card(options: Cat22CardOptions): Network
   the authority and lists what was not carried across (`NOT_CARRIED`, and the R537 far
   end if it is untraced), as CLAUDE.md "Transcription is evidence, not memory" requires.
 
-- [ ] **Step 1: Write the failing tests.** Use a test-only `AotValues` fixture: every AOT
-  designator set to `"10k"`, commented as a structural placeholder that no simulation in
-  this plan uses.
-  - The component count equals the number of sheet parts across all blocks.
-    `NOT_CARRIED` is already excluded from the blocks.
+- [ ] **Step 1: Write the failing tests.** Use a test-only `SuppliedValues` fixture with
+  every supplied designator set to `"10k"`, commented as a structural placeholder that no
+  simulation in this plan uses.
+  - The component count equals the number of carried sheet parts. Completeness against
+    the sheet itself is the Task 3 inventory check.
   - Every component id is in `CAT22_DESIGNATORS`, and every designator maps back to
     exactly one id.
-  - `cat22Card({ aot, bandsOff: [1, 2] })` has the stock card's components minus exactly
-    the ids of R109 and R209. Do the same for each single band.
-  - `buildBlock` of a compressor with one AOT value missing throws the Task 5 message
-    naming that designator.
-  - Every part with `evidence: "Estimated"`, and every AOT designator, appears in the
-    Estimated list in `transcription.md`. The test parses the list between the markers
-    `<!-- estimated-list:start -->` and `<!-- estimated-list:end -->`.
-  - **Lift check on the transcribed values:** with ideal 1 V sources at the four Qn05
-    emitter nets driving only R109-R409 into the common line (one network per case), the
-    band 3 contribution at the common line rises by 5.22 dB ± 0.05 dB when R109 and R209
-    are removed (`modification.md`, lift row, resistive midband).
-  - **R583 check:** with the Task 4 Derived R583, an AC simulation of `METER_AMPLIFIER` at
-    1 kHz gives pin 2 / reference point = 1.85 / 0.300 within ±2%. The ±2% is proposed by
-    this plan.
+  - `cat22Card({ supplied, bandsOff: [1, 2] })` has the stock card's components minus
+    exactly the ids of R109 and R209. Do the same for each single band.
+  - `buildBlock` of a compressor with one supplied value missing throws the Task 6
+    message naming that designator.
+  - Every part with `evidence: "Estimated"`, and every supplied designator, appears in
+    the Estimated list in `transcription.md`. The test parses the list between the
+    markers `<!-- estimated-list:start -->` and `<!-- estimated-list:end -->`.
+  - **Lift check on the transcribed values, per band.**
+    - Build a network of the four Rn09 into the common line, loaded by nothing else.
+    - Drive band 3's Qn05 emitter net with 1 V AC. Hold the other three emitter nets at
+      0 V with ideal sources, so they keep their stock loading on the node. This is the
+      derivation's assumption: compressor outputs are ideal voltage sources
+      (`modification.md`, lift row).
+    - Measure the common line. Repeat with R109 and R209 removed (their ideal sources are
+      then disconnected).
+    - The band 3 contribution rises by 5.22 dB ± 0.05 dB.
+    - Assert the same for band 4.
+  - **R583 check, by the convention Task 5 transcribed.**
+    - When `R583_CHECK.analysis` is `"op"` or `"ac"`: run that analysis of
+      `METER_AMPLIFIER`, with the Task 5 Derived R583 and the stimulus and measured
+      quantity of `R583_CHECK`. The pin 2 reading is 1.85 V ± 2% for the 300 mV
+      reference-point condition. The ±2% is proposed by this plan.
+    - When it is `"tran"`: the test asserts only that R583 is marked provisional in
+      `transcription.md`. The check is carried to the large-signal plan, and the
+      "What this plan leaves" section says so.
 - [ ] **Step 2: Run `bun test tests/circuits/cat22-card.test.ts` and expect FAIL.**
 - [ ] **Step 3: Implement the blocks and `cat22Card`.**
-- [ ] **Step 4: Record the Simulated lift figure** for the full summing node (Q530's
-  input, C530, C531/C532 and R537 included) at 1 kHz, 9 kHz and 20 kHz in
-  `transcription.md`, classed Simulated and not asserted. It can only be simulated
-  without the compressors, which are open at their outputs. Use ideal sources at the
-  Qn05 emitter nets and say so.
+- [ ] **Step 4: Record the Simulated lift figure** for the full summing node at 1 kHz,
+  9 kHz and 20 kHz in `transcription.md`. That node includes Q530's input, C530,
+  C531/C532 and R537. Class the figure Simulated; it is not asserted.
+  - Use the same per-band excitation as the lift check: band 3, then band 4, driven at
+    1 V, with the other emitter nets held at 0 V by ideal sources.
+  - The assumed output impedance of the inactive paths is zero, matching the derivation.
+  - Say that the compressors' real output impedance is not included. They can only be
+    simulated without the compressors, which are open at their outputs.
 - [ ] **Step 5: Run `bun run check`.** Update the README index with `transcription.md` and
   `devices.md`. Commit, run the leak check, and push.
 
@@ -395,5 +528,8 @@ export function cat22Card(options: Cat22CardOptions): Network
 
 - **A whole-card operating point and every large-signal behaviour.** These need AOT values
   (from fitting) and the `.tran` capability (the next plan).
+- **The R583 simulated check, if its convention needs `.tran`** (Task 5).
+- **Full-path phase and polarity** (direct path against correction path). The design §4
+  phase criterion, approved by the operator, applies there.
 - **The transcription drawing for operator approval.** That is its own plan, through
   `TOOLING.md`.
