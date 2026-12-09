@@ -55,6 +55,7 @@ document in this directory uses these ids. The private repository files material
 | `decision.md` | 7 | Decision record: outcome per candidate pairing, studio-trick definition, the operator decisions |
 | `transcription.md` | P1 plan, 2 | P1 transcription of the LoC sheet, starting with the designator inventory (method, regions, counts, unreadable designators) |
 | `transcription-outputs.md` | P1 plan, 5 | P1 transcription, continued: addition stage and clipper, tone switch, Output 2, meter, line amplifier, power supply; what of the oscillator is not carried |
+| `transcription-simulated.md` | P1 plan, 6 | P1 transcription, simulated checks: input stages and band filters against their Derived corners, band split, operating point, and the finding on the card-input reference |
 | `unresolved.md` | 7 | Unresolved questions: one entry per open question, with what it blocks and what would close it |
 
 Index checked against the files in this directory on 2026-12-09. Start with `decision.md`.

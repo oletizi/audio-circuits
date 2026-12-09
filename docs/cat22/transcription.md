@@ -265,6 +265,19 @@ commented as Estimated, basis ADC 441's 22K, and its result is recorded as condi
 | Band split complex residual, H(f) relative to the filter-driver output | no | R502 is upstream of the reference, so it cancels in the ratio. The network still needs some value to be built from the card input. |
 | Operating point (all BJT/JFET bias limits) | yes | Q500's base current flows through R502, shifting the input amplifier's DC; tp35, tp34 and tp33 are DC-coupled onward to the filter driver and to bands 1 and 2. |
 
+### Simulated checks (Task 6)
+
+The figures, the model provenance and the operating-point table are in
+`transcription-simulated.md` (Simulated). Every run uses R502 = 22K, Estimated, test-only.
+**Conditional on that value:** the band 1, band 3 and band 4 results, both input-stage
+readings and the operating point. The band split is not conditional: it was measured
+unchanged, within 4e-6 of |k|, with R502 at 11K and 44K. The network cannot be built without
+some value, so no check ran with none. **arg(k) = -0.01 degrees** (k = H(1 kHz), the band
+split's reference; recorded, not asserted). **Finding:** referred to the card input, as
+worded, the band 3 check (-1.51 dB) and the band 4 check (-1.40 dB) fail. Referred to test
+point 33 they are within 0.12 dB. The cause is the input low-pass, +1.47 dB at 20 kHz from
+the card input. Its parts were re-read and are unchanged.
+
 ## Compressors
 
 `circuits/cat22/sheet/compressors.ts` records the four band compressors (LoC N-W) part by
