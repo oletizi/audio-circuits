@@ -10,7 +10,7 @@
  * - `render:<name>`, each render shown, by its bytes.
  *
  * `verifyLayoutApproval` recomputes every row and returns each role whose sha256 differs, or that is missing on one
- * side, so a candidate edited after approval is caught by `kicad-pcb`, and a criterion edited with the board's bytes
+ * side - a missing `kicad-pcb` or `run.json` row, or no `render:` row at all (named `render:`), is reported too - so a candidate edited after approval is caught by `kicad-pcb`, and a criterion edited with the board's bytes
  * unchanged by its own role. File rows are found by `path`, relative to the board directory.
  *
  * This reads the table and nothing else. It does not decide whether the words above it are an approval: they are the
@@ -24,6 +24,10 @@ import { inputSet, sha256Text } from "./input-set.ts"
 export const LAYOUT_APPROVAL_FILE = "LAYOUT-APPROVAL.md"
 const NOT_DECLARED = "not-declared"
 const ROW = /^\|\s*([^|`]+?)\s*\|\s*([^|]+?)\s*\|\s*`([0-9a-f]{64}|not-declared)`\s*\|\s*$/
+const HEADER = /^\|\s*role\s*\|\s*path\s*\|\s*sha256\s*\|\s*$/
+const SEPARATOR = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/
+/** The rows every verdict binds besides the input set's roles: the board shown and its run. */
+const REQUIRED_FILE_ROLES = ["kicad-pcb", "run.json"] as const
 
 export interface LayoutApprovalRow {
   readonly role: string
@@ -47,9 +51,19 @@ export interface ShownCandidate {
 export function readLayoutApproval(file: string): LayoutApproval {
   if (!fs.existsSync(file)) throw new Error(`${file} does not exist; a layout verdict is recorded there with the table it binds`)
   const rows: LayoutApprovalRow[] = []
-  for (const line of fs.readFileSync(file, "utf8").split("\n")) {
+  const lines = fs.readFileSync(file, "utf8").split("\n")
+  for (const [i, line] of lines.entries()) {
+    if (!line.trimStart().startsWith("|")) continue
+    if (HEADER.test(line) || SEPARATOR.test(line)) continue
     const match = line.match(ROW)
-    if (match === null) continue
+    // A table line that does not parse is refused, never skipped: a skipped kicad-pcb row would let any board verify
+    // (Task 10 review I-2).
+    if (match === null) {
+      throw new Error(
+        `${file}:${i + 1}: a table line that is not | role | path | \`sha256\` | (64 lower-case hex digits in backticks, or \`not-declared\`): ${line.trim()}\n` +
+          "Rewrite it from layoutApprovalRows; a row that does not parse binds nothing, so it is refused rather than skipped.",
+      )
+    }
     const [, role, where, sha] = match
     if (role === undefined || where === undefined || sha === undefined) continue
     if (rows.some((r) => r.role === role)) throw new Error(`${file}: role ${role} has two rows; one role, one bound sha256`)
@@ -94,6 +108,9 @@ export async function verifyLayoutApproval(config: PcbBoardConfig, approval: Lay
     const current = now.has(row.role) ? now.get(row.role) : fileSha(path.resolve(config.dir, row.path))
     if (current !== row.sha256) differs.push(row.role)
   }
-  for (const role of now.keys()) if (!approval.rows.some((r) => r.role === role)) differs.push(role)
+  // A role with no row at all is reported as differing: an approval that binds no board, no run, no render or not every
+  // input role binds less than was shown (Task 10 review I-2).
+  for (const role of [...now.keys(), ...REQUIRED_FILE_ROLES]) if (!approval.rows.some((r) => r.role === role)) differs.push(role)
+  if (!approval.rows.some((r) => r.role.startsWith("render:"))) differs.push("render:")
   return differs
 }

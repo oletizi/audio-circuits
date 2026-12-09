@@ -126,7 +126,16 @@ export function lowerBoundAreas(bodies: readonly BoundBody[]): BoundAreas {
  */
 export function outlineLowerBound(areas: BoundAreas): number {
   const area = Math.max(areas.topOnlyArea, (areas.topOnlyArea + areas.eitherFaceArea) / 2)
-  const [first] = outlineCandidates(area, EURORACK_PANEL_SIDE_MM, EURORACK_MAX_DEPTH_MM, DEPTH_STEP_MM)
+  let first: { readonly width: number } | undefined
+  try {
+    ;[first] = outlineCandidates(area, EURORACK_PANEL_SIDE_MM, EURORACK_MAX_DEPTH_MM, DEPTH_STEP_MM)
+  } catch (error) {
+    throw new Error(
+      `circuits/h7-seed-bench/layout/outline-size.ts: the parts' courtyards (top face only ${areas.topOnlyArea.toFixed(1)} mm^2, all ` +
+        `${(areas.topOnlyArea + areas.eitherFaceArea).toFixed(1)} mm^2) do not fit within the ${EURORACK_MAX_DEPTH_MM} mm the board may reach ` +
+        `behind the panel (G336); the envelope is the owner's (CR-BENCH-OUTLINE-SEARCH) and is not widened here. ${error instanceof Error ? error.message : String(error)}`,
+    )
+  }
   if (first === undefined) throw new Error("circuits/h7-seed-bench/layout/outline-size.ts: outlineCandidates returned no size and did not refuse")
   return first.width
 }

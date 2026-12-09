@@ -66,3 +66,26 @@ test("an edited render and an edited run.json are each named", async () => {
   fs.appendFileSync(top, "\n")
   expect(await verifyLayoutApproval(config, readLayoutApproval(record))).toEqual(["run.json", "render:top.png"])
 })
+
+test("an approval missing the kicad-pcb or run.json row, or a role's row, reports each as differing (review I-2)", async () => {
+  const { config, record } = await approved("missing")
+  const text = fs.readFileSync(record, "utf8")
+  const without = (roles: readonly string[]): string => text.split("\n").filter((l) => !roles.some((r) => l.startsWith(`| ${r} |`))).join("\n")
+  fs.writeFileSync(record, without(["kicad-pcb", "run.json", "policy"]))
+  expect([...(await verifyLayoutApproval(config, readLayoutApproval(record)))].sort()).toEqual(["kicad-pcb", "policy", "run.json"])
+  fs.writeFileSync(record, without(["render:bench.png", "render:top.png"]))
+  expect(await verifyLayoutApproval(config, readLayoutApproval(record))).toEqual(["render:"])
+})
+
+test("a table row that does not parse is refused by readLayoutApproval, not skipped (review I-2)", async () => {
+  const { record } = await approved("malformed")
+  const text = fs.readFileSync(record, "utf8")
+  const row = text.split("\n").find((l) => l.startsWith("| kicad-pcb |"))
+  if (row === undefined) throw new Error("the record has no kicad-pcb row")
+  // One hex digit lost: 63 digits.
+  fs.writeFileSync(record, text.replace(row, row.replace(/`([0-9a-f]{63})[0-9a-f]`/, "`$1`")))
+  expect(() => readLayoutApproval(record)).toThrow(/a table line that is not[\s\S]*kicad-pcb/)
+  // The backticks lost.
+  fs.writeFileSync(record, text.replace(row, row.split("`").join("")))
+  expect(() => readLayoutApproval(record)).toThrow(/a table line that is not[\s\S]*kicad-pcb/)
+})

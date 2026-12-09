@@ -131,7 +131,7 @@ function moduleText(board: string): string {
  * is left alone.
  */
 export async function stageCandidate(config: PcbBoardConfig, width: number, height: number, dir: string): Promise<PcbBoardConfig> {
-  if (!(Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0)) throw new Error(`a candidate of ${width} x ${height} is not a size`)
+  if (!(Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0)) throw new Error(`stageCandidate: ${width} x ${height} mm is not a size (both must be finite and positive). Pass a size from outlineCandidates; none is defaulted, since a guessed size would stage a board nobody asked for.`)
   const target = path.resolve(dir)
   if (target === config.dir) throw new Error(`${target} is the board directory itself; a candidate is staged beside it, never over it`)
   const inputs = await candidateInputsFor(config, width, height)

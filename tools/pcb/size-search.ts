@@ -8,9 +8,13 @@
  * seed's `run.json` is copied to `<board-dir>/size-search-records/<W>x<H>/<seed>/run.json`; both are committed.
  *
  * RESUMABLE BY IDENTITY, NEVER BY PRESENCE. A size's record is resumed only when its `identity` equals the staged
- * candidate's `candidateIdentity` now - the sha256 of its whole input set, role by role - and then only its recorded
- * seeds are skipped. A record that exists and does not match is discarded, with its copied manifests, the candidate is
- * re-run, and the discard is logged. A directory existing is never enough.
+ * candidate's `candidateIdentity` now - the sha256 of its whole input set, role by role - and then only its JUDGED
+ * seeds ("pass" or "fail") are skipped; a seed recorded "refused" (the runner threw, so no engine run judged it) is run
+ * again. A record that exists and does not match is discarded, with its copied manifests, the candidate is re-run, and
+ * the discard is logged. A directory existing is never enough.
+ *
+ * A REFUSAL STOPS THE SEARCH. When no seed at a size passed and any refused, the search throws `SEARCH_STOPPED`, naming
+ * the size and each refusal, instead of moving on: a size nobody judged is not a size that failed (Task 10 review I-1).
  *
  * NOTHING HERE IS A VERDICT ON A LAYOUT: "pass" is the runner's conjunction of checks; whether a board is acceptable
  * is the owner's (EVALUATING-DRAWINGS.md).
@@ -65,7 +69,11 @@ function seedRecord(raw: unknown, where: string): SeedRecord {
   if (typeof seed !== "number" || (verdict !== "pass" && verdict !== "fail" && verdict !== "refused") || !Array.isArray(failing)) {
     throw new Error(`${where} is not { seed, verdict: "pass" | "fail" | "refused", failing: [] }`)
   }
-  return { seed, verdict, failing: failing.map(String) }
+  const texts = failing.map((f: unknown, k: number) => {
+    if (typeof f !== "string") throw new Error(`${where}.failing[${k}] is not a string; the search writes each failing check by name, so this record was edited or corrupted - re-run the size`)
+    return f
+  })
+  return { seed, verdict, failing: texts }
 }
 
 /** The records in `<board-dir>/size-search.json`, or none when it does not exist; a malformed file refuses. */
@@ -83,19 +91,29 @@ export function readSizeRecords(file: string): readonly SizeRecord[] {
   })
 }
 
+/** Written beside and renamed over, so a kill mid-write never leaves a truncated record (review m-4). */
 function writeSizeRecords(file: string, records: readonly SizeRecord[]): void {
   const sorted = [...records].sort((a, b) => a.width - b.width || a.height - b.height)
-  fs.writeFileSync(file, `${JSON.stringify({ schema: 1, records: sorted }, null, 2)}\n`)
+  const temporary = `${file}.writing`
+  fs.writeFileSync(temporary, `${JSON.stringify({ schema: 1, records: sorted }, null, 2)}\n`)
+  fs.renameSync(temporary, file)
 }
 
+/**
+ * A finished run's record. The engine ran, so the size was judged: "pass" only on the runner's pass. A runner verdict
+ * of "incomplete" (the engine ran end to end and some check refused) is recorded "fail" with each refused check named
+ * " (refused)" in `failing`, never "pass". "refused" is kept for a seed no run judged: the runner threw.
+ */
 function fromRun(run: LayoutRun): SeedRecord {
   const failing = [
     ...(run.stoppedAt === null ? [] : [`stopped: ${run.stoppedAt}`]),
     ...run.checks.filter((c) => c.status !== "pass").map((c) => (c.status === "fail" ? c.name : `${c.name} (refused)`)),
   ]
-  const verdict = run.verdict === "pass" ? "pass" : run.verdict === "fail" ? "fail" : "refused"
-  return { seed: run.seed, verdict, failing }
+  return { seed: run.seed, verdict: run.verdict === "pass" ? "pass" : "fail", failing }
 }
+
+/** The first words of the error `searchOutline` throws when a size was not judged; the CLI exits 2 on it. */
+export const SEARCH_STOPPED = "SEARCH STOPPED"
 
 /** The search (module comment). Returns the records of the sizes this call tried, in order. */
 export async function searchOutline(
@@ -105,8 +123,10 @@ export async function searchOutline(
   options: SearchOptions = {},
 ): Promise<readonly SizeRecord[]> {
   const log = options.log ?? ((line: string) => console.log(line))
-  if (candidates.length === 0) throw new Error("searchOutline: no candidate sizes; outlineCandidates gives them")
-  if (seeds.length === 0 || new Set(seeds).size !== seeds.length) throw new Error(`searchOutline: seeds ${seeds.join(",")} are empty or repeat one`)
+  if (candidates.length === 0) throw new Error("searchOutline: no candidate sizes were given. Pass outlineCandidates(...)'s list; an empty search would record nothing and look finished.")
+  if (seeds.length === 0 || new Set(seeds).size !== seeds.length) {
+    throw new Error(`searchOutline: seeds [${seeds.join(",")}] are empty or repeat one. Pass each seed once (--seeds 1,2,3,4); each seed is one run directory, and none is defaulted.`)
+  }
   verifyApproval(config)
   const file = path.join(config.dir, SIZE_SEARCH_FILE)
   let records = readSizeRecords(file)
@@ -120,8 +140,11 @@ export async function searchOutline(
     const prior = records.find((r) => r.width === candidate.width && r.height === candidate.height)
     let done: SeedRecord[] = []
     if (prior !== undefined && prior.identity === identity) {
-      done = prior.seeds.filter((s) => seeds.includes(s.seed))
-      log(`RESUME ${key}: its record's identity ${identity} is the candidate's; seeds done: ${done.map((s) => s.seed).join(",") || "none"}`)
+      // Only an engine's judgement carries over. A refused seed was never judged and is run again (review I-1); a
+      // judged seed outside this call's list is kept, so a narrower --seeds never drops a record (review m-2).
+      done = prior.seeds.filter((s) => s.verdict !== "refused")
+      const again = prior.seeds.filter((s) => s.verdict === "refused").map((s) => s.seed)
+      log(`RESUME ${key}: its record's identity ${identity} is the candidate's; seeds judged: ${done.map((s) => s.seed).join(",") || "none"}${again.length > 0 ? `; refused before, run again: ${again.join(",")}` : ""}`)
     } else if (prior !== undefined) {
       log(`DISCARD ${key}: its record's identity ${prior.identity} is not the candidate's ${identity}; the size is re-run`)
       fs.rmSync(copies, { recursive: true, force: true })
@@ -151,9 +174,20 @@ export async function searchOutline(
       writeSizeRecords(file, records)
     }
     tried.push(current)
-    if (current.seeds.some((s) => s.verdict === "pass")) {
+    const asked = current.seeds.filter((s) => seeds.includes(s.seed))
+    if (asked.some((s) => s.verdict === "pass")) {
       log(`PASS   ${key}: the first size with a passing run`)
       break
+    }
+    // No seed passed and at least one was never judged: this size is not known to fail, so the search does not walk on
+    // past it as if it had been (review I-1). The record keeps the seeds as "refused", never "fail".
+    const refused = asked.filter((s) => s.verdict === "refused")
+    if (refused.length > 0) {
+      throw new Error(
+        `${SEARCH_STOPPED} at ${key}: ${refused.length} of ${asked.length} seed(s) refused and none passed, so no engine run judged this size and ` +
+          "the search does not move to a larger one as if it had failed. Fix the cause and relaunch: the refused seeds are run again.\n  " +
+          refused.map((s) => `seed ${s.seed}: ${s.failing.join("; ")}`).join("\n  "),
+      )
     }
   }
   return tried

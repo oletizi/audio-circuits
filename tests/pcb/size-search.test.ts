@@ -15,21 +15,23 @@ import { loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
 import { stageCandidate } from "../../tools/pcb/candidate.ts"
 import type { CheckResult, Verdict } from "../../tools/pcb/run-checks.ts"
 import type { EngineHalf } from "../../tools/pcb/run-layout.ts"
-import { outlineCandidates, readSizeRecords, searchOutline, SIZE_SEARCH_FILE, SIZE_SEARCH_RECORDS } from "../../tools/pcb/size-search.ts"
+import { outlineCandidates, readSizeRecords, SEARCH_STOPPED, searchOutline, SIZE_SEARCH_FILE, SIZE_SEARCH_RECORDS } from "../../tools/pcb/size-search.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
-import { copyBenchBoard } from "./bench-board-copy.ts"
+import { BENCH, copyBenchBoard } from "./bench-board-copy.ts"
 
 afterAll(cleanUpTempScratch)
 
 const { panelSide, maxDepth, stepMm } = OUTLINE_SEARCH.bench
 
 /** A stub engine half: the verdict for the staged candidate's size (its directory's name), and every call recorded. */
-function stub(table: Readonly<Record<string, Verdict>>, calls: string[]): EngineHalf {
+function stub(table: Readonly<Record<string, Verdict>>, calls: string[], throwsAt: readonly string[] = []): EngineHalf {
   return async (config, pre) => {
     const key = path.basename(config.dir)
     const verdict = table[key]
     if (verdict === undefined) throw new Error(`the stub's table has no verdict for ${key}`)
     calls.push(`${key}/${pre.seed}`)
+    // An environmental failure: the engine half throws, so no run judges this seed.
+    if (throwsAt.includes(`${key}/${pre.seed}`)) throw new Error(`stub engine died at ${key} seed ${pre.seed}`)
     const checks: readonly CheckResult[] = verdict === "pass"
       ? [{ name: "drc", status: "pass", detail: "stub" }, { name: "volumes", status: "pass", detail: "stub" }]
       : [{ name: "drc", status: "fail", detail: "stub" }, { name: "volumes", status: "refused", detail: "stub" }]
@@ -44,8 +46,11 @@ function stub(table: Readonly<Record<string, Verdict>>, calls: string[]): Engine
 describe("the candidate sizes", () => {
   test("candidates are 108 mm on the panel side and ascend in depth in 5 mm steps, none past 406.4 mm", () => {
     expect({ panelSide, maxDepth, stepMm }).toEqual({ panelSide: 108, maxDepth: 406.4, stepMm: 5 })
-    // The approved intent's first fit, 148.3 mm (tests/circuits/h7-seed-bench-zone-fit.test.ts), as an area.
-    const sizes = outlineCandidates(148.3 * panelSide, panelSide, maxDepth, stepMm)
+    // The approved intent's first fit as the CLI computes it (OUTLINE_SEARCH.bench.lowerBound on the committed board
+    // and intent), not a typed figure (review m-7); tests/circuits/h7-seed-bench-zone-fit.test.ts holds it at 148.3.
+    const bound = OUTLINE_SEARCH.bench.lowerBound(path.join(BENCH, "h7-seed-bench.kicad_pcb"), path.join(BENCH, "floorplan-intent.json"))
+    expect(bound.area / panelSide).toBeCloseTo(148.3, 6)
+    const sizes = outlineCandidates(bound.area, panelSide, maxDepth, stepMm)
     expect(sizes[0]).toEqual({ width: 150, height: 108 })
     for (const s of sizes) expect(s.height).toBe(108)
     sizes.forEach((s, i) => {
@@ -55,7 +60,7 @@ describe("the candidate sizes", () => {
     expect(sizes.every((s) => s.width <= 406.4)).toBe(true)
     // An exact multiple is its own first step.
     expect(outlineCandidates(150 * 108, 108, 406.4, 5)[0]?.width).toBe(150)
-  })
+  }, 60_000)
 
   test("a lower bound needing more than 406.4 mm of depth is refused, naming both figures", () => {
     expect(() => outlineCandidates(407 * 108, 108, 406.4, 5)).toThrow(/410 mm[\s\S]*406\.4 mm/)
@@ -85,7 +90,8 @@ describe("the search", () => {
     expect(records.map((r) => `${r.width}x${r.height}`)).toEqual(["150x108", "155x108", "160x108"])
     const failing = ["drc", "volumes (refused)"]
     expect(records[0]?.seeds).toEqual([{ seed: 1, verdict: "fail", failing }, { seed: 2, verdict: "fail", failing }])
-    expect(records[1]?.seeds).toEqual([{ seed: 1, verdict: "refused", failing }, { seed: 2, verdict: "refused", failing }])
+    // An "incomplete" run went through the engine: it is judged, recorded "fail" with its refused check named.
+    expect(records[1]?.seeds).toEqual([{ seed: 1, verdict: "fail", failing }, { seed: 2, verdict: "fail", failing }])
     expect(records[2]?.seeds).toEqual([{ seed: 1, verdict: "pass", failing: [] }, { seed: 2, verdict: "pass", failing: [] }])
     // The committed record is what was returned, and every seed's run.json is copied beside it.
     expect(readSizeRecords(path.join(config.dir, SIZE_SEARCH_FILE))).toEqual(records)
@@ -123,5 +129,34 @@ describe("the search", () => {
     expect(lines.some((l) => l.startsWith("DISCARD 150x108") && l.includes(stale))).toBe(true)
     expect(after?.identity).toBe(ran.identity)
     expect(readSizeRecords(file).map((r) => r.identity)).toEqual([ran.identity])
+  }, 300_000)
+
+  test("a refused seed is never resumed as done, and a size no run judged stops the search loudly", async () => {
+    const config = loadPcbBoardConfig(copyBenchBoard(path.join(freshTempScratch("size-search-refused-"), "board")))
+    const table = { "150x108": "fail", "155x108": "pass" } as const
+    const sizes = [{ width: 150, height: 108 }, { width: 155, height: 108 }]
+    const file = path.join(config.dir, SIZE_SEARCH_FILE)
+
+    // Every seed at 150 throws: the search stops there, naming the size and each refusal, and does not try 155.
+    const dead: string[] = []
+    const stopped = searchOutline(config, sizes, [1, 2], { run: { engineHalf: stub(table, dead, ["150x108/1", "150x108/2"]) }, log: () => undefined })
+    await expect(stopped).rejects.toThrow(new RegExp(`${SEARCH_STOPPED} at 150x108[\\s\\S]*seed 1: the run refused: stub engine died at 150x108 seed 1[\\s\\S]*seed 2: the run refused`))
+    expect(dead).toEqual(["150x108/1", "150x108/2"])
+    // The record never says the size failed: both seeds are "refused".
+    expect(readSizeRecords(file).map((r) => r.seeds.map((s) => s.verdict))).toEqual([["refused", "refused"]])
+
+    // One seed refuses and the other is judged "fail": still not a size anyone can call failed, so it stops again.
+    const partly: string[] = []
+    await expect(searchOutline(config, sizes, [1, 2], { run: { engineHalf: stub(table, partly, ["150x108/2"]) }, log: () => undefined })).rejects.toThrow(/SEARCH STOPPED at 150x108/)
+    expect(partly).toEqual(["150x108/1", "150x108/2"])
+    expect(readSizeRecords(file)[0]?.seeds.map((s) => [s.seed, s.verdict])).toEqual([[1, "fail"], [2, "refused"]])
+
+    // Relaunched with the cause fixed: the judged seed is resumed, the refused one is run again, and the search moves on.
+    const fixed: string[] = []
+    const lines: string[] = []
+    const records = await searchOutline(config, sizes, [1, 2], { run: { engineHalf: stub(table, fixed) }, log: (l) => lines.push(l) })
+    expect(fixed).toEqual(["150x108/2", "155x108/1", "155x108/2"])
+    expect(lines.some((l) => l.startsWith("RESUME 150x108") && l.includes("run again: 2"))).toBe(true)
+    expect(records.map((r) => r.seeds.map((s) => s.verdict))).toEqual([["fail", "fail"], ["pass", "pass"]])
   }, 300_000)
 })

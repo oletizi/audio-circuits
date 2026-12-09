@@ -5,19 +5,25 @@
  * maxDepth, stepMm, lowerBound(board, intent) }`; the lower bound is computed by the module from the committed board and
  * the approved intent on every launch, never typed here. `outlineCandidates` turns it into the sizes.
  *
- * THE ENGINE RUNS END TO END AT AT LEAST TWO SIZES (Task 10 step 2): when the first candidate passes, the next larger
- * is run as well.
+ * THE ENGINE RUNS END TO END AT AT LEAST TWO SIZES (Task 10 step 2): once a size passes, larger sizes are run one at a
+ * time until two sizes have a seed whose run went through every step (not stopped at an engine step).
  *
  * RESUMABLE BY IDENTITY (`./size-search.ts`): relaunching continues. A long search is launched detached:
  * `nohup bun tools/pcb/size-search-cli.ts <board-dir> --seeds 1,2,3,4 > size-search.log 2>&1 &`.
  *
- * Exit 0 when the search ran (whatever it found: a record is not a failure of the tool); 2 on a refusal.
+ * EXIT: 0 when a passing size was found; 3 when every candidate size was judged by the engine and none passed (the
+ * envelope is exhausted); 2 on a refusal, including `SEARCH STOPPED`: a size at which no seed passed and some seed's
+ * run refused, so nobody judged it (Task 10 review I-1). A stopped search resumes on relaunch and re-runs the refused
+ * seeds. Since the search stops at a size it could not judge, every size recorded before a passing one was judged,
+ * which is what the two-sizes rule below counts (review m-3).
  */
 import path from "node:path"
 import { boardPath, loadPcbBoardConfig, PCB_BOARD_FILE } from "./board-config.ts"
-import { outlineCandidates, searchOutline, SIZE_SEARCH_FILE, sizeKey, type SizeRecord } from "./size-search.ts"
+import { outlineCandidates, SEARCH_STOPPED, searchOutline, SIZE_SEARCH_FILE, sizeKey, type SizeRecord } from "./size-search.ts"
 
 export const OUTLINE_SEARCH_EXPORT = "OUTLINE_SEARCH"
+/** The exit when every size was judged and none passed; distinct from 0 (found) and 2 (refused or stopped). */
+const EXHAUSTED = 3
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
 
@@ -61,19 +67,30 @@ try {
   console.log(`seeds: ${seeds.join(",")}`)
 
   const records: SizeRecord[] = [...(await searchOutline(config, candidates, seeds))]
-  const second = candidates[1]
-  if (records.length === 1 && second !== undefined) {
-    console.log(`the first size passed; the next larger, ${sizeKey(second)}, is run as well so the engine runs end to end at two sizes`)
-    records.push(...(await searchOutline(config, [second], seeds)))
+  // A size counts toward "end to end at two sizes" only when some seed's run went through every step: a pass, or a
+  // fail that was not stopped at an engine step (review m-3). Larger sizes are added one at a time until two count.
+  const endToEnd = (r: SizeRecord): boolean => r.seeds.some((s) => s.verdict === "pass" || (s.verdict === "fail" && !s.failing.some((f) => f.startsWith("stopped: "))))
+  let next = candidates.findIndex((c) => sizeKey(c) === sizeKey(records[records.length - 1] ?? c)) + 1
+  while (records.some((r) => r.seeds.some((s) => s.verdict === "pass")) && records.filter(endToEnd).length < 2 && candidates[next] !== undefined) {
+    const size = candidates[next]
+    if (size === undefined) break
+    console.log(`the engine has run end to end at ${records.filter(endToEnd).length} size(s); the next larger, ${sizeKey(size)}, is run as well`)
+    records.push(...(await searchOutline(config, [size], seeds)))
+    next += 1
   }
   for (const r of records) {
     console.log(`${sizeKey(r)}  identity ${r.identity}`)
     for (const s of r.seeds) console.log(`  seed ${s.seed}: ${s.verdict}${s.failing.length > 0 ? ` - ${s.failing.join("; ")}` : ""}`)
   }
   console.log(`records: ${path.join(config.dir, SIZE_SEARCH_FILE)}`)
-  console.log("DONE")
-  process.exit(0)
+  if (records.some((r) => r.seeds.some((s) => s.verdict === "pass"))) {
+    console.log("DONE: a passing size was found")
+    process.exit(0)
+  }
+  console.log("DONE: every candidate size was judged by the engine and none passed; the envelope is exhausted")
+  process.exit(EXHAUSTED)
 } catch (error) {
-  console.error(`REFUSED: ${error instanceof Error ? error.message : String(error)}`)
+  const message = error instanceof Error ? error.message : String(error)
+  console.error(message.startsWith(SEARCH_STOPPED) ? message : `REFUSED: ${message}`)
   process.exit(2)
 }
