@@ -14,7 +14,9 @@ means that row in every pairing.
 "Blocks" names what cannot be settled while the question is open: matrix rows, operator
 decisions, or later work. "Would close it" names the evidence, and its kind: **reading**
 (held evidence, not yet read), **derivation** (from documented conditions), or **new
-evidence** (not held).
+evidence** (not held). A Measured answer (from a card) is better evidence than an
+Estimated one, but it does not move a matrix row to `transcribe`: the outcome rule needs
+Documented or Derived (`coverage.md`, "How to read the matrices").
 
 ## Circuit values
 
@@ -25,8 +27,9 @@ evidence** (not held).
 - **Blocks.** Row .04 in every pairing (`synthesize`); the band 4 corner and Q, which are
   Estimated because they rest on R482; independent confirmation of the 9 kHz band edge.
 - **Would close it.** New evidence: a copy of either drawing in which the point is legible
-  (an unfolded original, another print), a Dolby parts list, or a measured card. Whether
-  the band-edge argument alone can class it Derived is the operator's classification call.
+  (an unfolded original, another print) or a Dolby parts list (Documented). A measured card
+  gives a Measured value, which leaves row .04 `synthesize`. Or an operator classification:
+  whether the band-edge argument alone can class it Derived is the operator's call.
 
 ### U2. The values of the compressor AOT parts
 
@@ -36,7 +39,8 @@ evidence** (not held).
 - **Would close it.** Derivation: values that meet the Cat. 35 test levels at each
   compressor output, once the test conditions are read (U4). Such a value is a
   design-centre value; any one unit's differed by selection. Otherwise new evidence: a
-  Dolby test specification, or measured cards (one unit's values each).
+  Dolby test specification (Documented), or measured cards (one unit's values each;
+  Measured, so the rows stay `synthesize`).
 
 ### U3. Which block each compressor AOT part sits in
 
@@ -58,8 +62,8 @@ evidence** (not held).
   "Found but not rows").
 - **Blocks.** The derivation in U2; use of the Cat. 35 levels as fitting or check data.
 - **Would close it.** Reading: the 361 manual's equivalent of 360 p. 57 (its Cat. 35
-  levels are on `src-361-manual` p. 67) and `src-361-manual-jl11201`'s text pages. If no copy is legible, new evidence: a
-  better scan, or the Cat. 35 test set's documentation.
+  levels are on `src-361-manual` p. 67) and `src-361-manual-jl11201`'s text pages. If no
+  copy is legible, new evidence: a better scan, or the Cat. 35 test set's documentation.
 
 ### U5. How the compressor FETs were selected
 
@@ -69,7 +73,9 @@ evidence** (not held).
 - **Blocks.** Row P1.05; the gain-element model in any simulation (pinch-off and on
   resistance spread).
 - **Would close it.** Reading of the 361 manual's equivalent page; new evidence: a Dolby
-  selection specification or SPF321 data; measurement of FETs from cards.
+  selection specification (Documented). SPF321 type data or measurement of FETs from cards
+  inform a simulation model, but do not say which FETs Dolby kept, and Measured values leave
+  the row `synthesize`.
 
 ### U6. The value of R502 (input amplifier)
 
@@ -94,7 +100,8 @@ evidence** (not held).
 ### U8. Whether R816 is AOT
 
 - **Question.** The plan's Task 4 review reported R816 marked AOT on the LoC sheet; the AOT
-  list in `manuals.md` ("What the sheet draws") omits it. Recorded in the plan's ledger,
+  list in `manuals.md` ("What the sheet draws") omits it. Not re-read from the source for
+  this record (unverified). Recorded in the plan's ledger,
   not in `docs/cat22/`.
 - **Blocks.** Row .11 (calibration) in P1, P2 and P5, if R816 is in the oscillator or meter
   amplifier; otherwise the block it sits in.
@@ -104,7 +111,8 @@ evidence** (not held).
 
 - **Question.** The plan's Task 4 review reported that the LoC sheet's oscillator carries the
   designator R831 twice, with values 2.2K and 33K. Which part is R831, and what the other
-  is, is not established. Recorded in the plan's ledger, not in `docs/cat22/`.
+  is, is not established. Not re-read from the source for this record (unverified).
+  Recorded in the plan's ledger, not in `docs/cat22/`.
 - **Blocks.** A transcription of the calibration block (rows .11 in P1, P2, P5): two parts
   cannot share a reference designator in a KiCad schematic.
 - **Would close it.** Reading: the same area on `src-361-manual-jl11201` p. 91 and on p. 75.
@@ -156,8 +164,8 @@ evidence** (not held).
   150 dpi copies were not used for values (`manuals.md`, "Which issue").
 - **Blocks.** Rows .05-.08 and .16 in P3, P4 and P6.
 - **Would close it.** New evidence: a better copy of ADC 441 (U24 lists the login-gated
-  copies), or a measured card of serial 15000 or above. A legible copy still leaves the
-  AOT parts under U2.
+  copies). A measured card of serial 15000 or above gives Measured values, which leave the
+  rows `synthesize`. A legible copy still leaves the AOT parts under U2.
 
 ### U14. The jumper variant's lifted end
 
@@ -170,7 +178,8 @@ evidence** (not held).
   landing in the photograph is legible but less certain.
 - **Blocks.** Rows .14 and .15 in every pairing; any preset based on the jumper variant.
 - **Would close it.** New evidence: a modified card traced, a clearer photograph, the
-  Flooge photo post (not found), or the foxrun notes file (U25). Eckstein's audio
+  Flooge photo post (not found), or the foxrun notes file (U25). These settle which case
+  applies; the rows stay `synthesize` while the change itself is Estimated (U16). Eckstein's audio
   comparison of the two variants (the foxrun zip, not fetched) would be behavioural
   evidence, not circuit evidence.
 
@@ -196,9 +205,11 @@ evidence** (not held).
 - **Blocks.** Rows .12-.20 in every pairing, and with them the decision 2 trigger; whether
   the Classic Studio Trick can be a hardware-reference preset (design record §5a); preset
   naming.
-- **Would close it.** New evidence only: a Dolby document describing the change, a
-  historical modified card traced (Measured for that card), or the unobtained accounts in
-  U25.
+- **Would close it.** Only a Dolby document (or a patent) that settles the change at every
+  point in rows .12-.20 moves those rows, and with them the decision 2 trigger. A Dolby
+  document for one variant leaves the other variants' change-point rows Estimated. A
+  historical modified card traced gives a Measured account for that card, and the
+  unobtained accounts in U25 add accounts; neither moves the rows to `transcribe`.
 
 ### U17. What the host frames connect to the band pins
 
@@ -240,7 +251,8 @@ evidence** (not held).
   connection from band 3 into band 2; the subtraction text is cited from the 360 manual
   only. The plan's Task 4 review reported that the AOB 441 block diagram
   (`src-361-manual-jl11201` p. 62) labels band 2 with an adder at Q282 and a subtractor at
-  Q280/Q281. That label is recorded in the plan's ledger, not in `docs/cat22/`.
+  Q280/Q281. Not re-read from the source for this record (unverified). That label is
+  recorded in the plan's ledger, not in `docs/cat22/`.
 - **Blocks.** Trick-relevance of P4.02 (and, with the 361 manual's text, of P4.01, .09-.11
   and P2.11).
 - **Would close it.** Reading of the AOB 441 labels and of the 361 manual's band 2 text
@@ -315,9 +327,10 @@ evidence** (not held).
 
 ### U26. No physical card
 
-- **Question.** The operator has no Dolby A unit (design record §3, "Constraints"). Every Measured class in
-  this list depends on one.
-- **Blocks.** Measured closure of U1, U2, U5, U11, U13, U14, U16.
+- **Question.** The operator has no Dolby A unit (design record §3, "Constraints"). Every
+  Measured answer in this list depends on one.
+- **Blocks.** Measured answers to U1, U2, U5, U11, U13, U14, U16. These improve evidence
+  classes; none moves a matrix row to `transcribe`.
 - **Would close it.** Access to a Cat. 22 card, stock or modified.
 
 ### U27. The Library of Congress sheet's provenance
@@ -350,3 +363,20 @@ evidence** (not held).
   those hosts.
 - **Would close it.** Reading of the 361 interface drawing (`src-361-manual` p. 40) and the
   365 frame drawing; see U17.
+
+## The design's "off" rule
+
+### U30. The §5a "off" rule is not defined
+
+- **Question.** Design record §5a says the rule for switching a band off is defined in the
+  research, labelled Estimated, and applied the same way everywhere. No document in
+  `docs/cat22/` defines it. Whether it mutes a band's correction signal or removes the
+  band's mixing resistor Rn09 from the summing node matters: the first would miss the band
+  3/4 rise the lift produces at the shared node (`modification.md`, "Per physical change";
+  `decision.md`, "Studio-trick definition").
+- **Blocks.** The §5a default studio trick (bands 1-2 off with the "off" rule), which the
+  decision record invokes because the modification is not verified; the record's
+  studio-trick recommendation; every non-reference band combination of the 16, including
+  the Presence and Air presets.
+- **Would close it.** A later research plan that defines the rule against the traced
+  summing node, or an operator call at the go/no-go decision.

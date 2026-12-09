@@ -10,7 +10,7 @@ criterion.
 Status as of 2026-12-09, compiled by the Task 7 agent from the documents in `docs/cat22/`
 only. Nothing was read afresh from the private copies for this task. Every count below is
 counted from `coverage.md` on that date. Open technical questions are listed in
-`unresolved.md`; this record names them by id (U1 to U29).
+`unresolved.md`; this record names them by id (U1 to U30).
 
 ## Work stops here
 
@@ -167,10 +167,13 @@ manufacture. A transcription cannot supply a value that the drawing never had.
     manual's equivalent was not checked (U4). A Derived value would be a design-centre
     value meeting the test; any one historical unit's value differed from it by
     selection. P5 has no host text for the conditions (`coverage.md`, P5.05).
-- **The compressor FETs (P1.05).** SPF321 FETs are selected at the factory, and the
-  selection criterion is not recorded (U5). In P2 and P5 this is a note, not counted.
-  - *What would move it:* new evidence (a Dolby selection specification, or SPF321 data)
-    or measurement of FETs from cards.
+- **The compressor FETs (P1.05 and P3.05).** SPF321 FETs are selected at the factory, and
+  the selection criterion is not recorded (U5). These two pairings count the 360 manual's
+  statement of it; in P2, P4, P5 and P6 it is a note, not counted.
+  - *What would move it:* a Dolby selection specification would make the criterion
+    Documented. SPF321 data or measurement of FETs from cards would not: data for the type
+    does not say which FETs Dolby kept, and measured FETs are Measured, which does not move
+    a row to `transcribe`.
 - **R583 (calibration, rows .11).** Selected at manufacture for the meter gain: Dolby Level
   gives 300 mV at the reference point and 1.85 V on pin 2, p. 41 [ed-360-manual] (U7).
   - *What would move it:* derivation, in P1 and P3: read the meter amplifier and solve for
@@ -186,36 +189,47 @@ evidence.
   and no visible point; 4.75K is inferred from where a point would sit and from the
   documented 9 kHz band edge, and is Estimated, as is the 9.58 kHz corner that rests on it
   (`manuals.md`, "Band filters"). U1.
-  - *What would move it:* new evidence: a copy where the point is legible (an unfolded
-    original, another print of either drawing, a parts list), or a measured card. Whether
-    the band-edge argument is enough to class R482 as Derived is a classification question
-    for the operator; this record does not change its class.
+  - *What would move it:* two routes. New evidence: a copy where the point is legible (an
+    unfolded original, another print of either drawing) or a parts list would make it
+    Documented. A measured card would give a Measured value: better evidence than
+    Estimated, but the outcome rule needs Documented or Derived, so the rows would stay
+    `synthesize`. Or an operator classification: whether the band-edge argument is enough
+    to class R482 as Derived is the operator's call; this record does not change its
+    class.
 - **Every modification change point (rows .12-.20 in every pairing).** All 54 accounts are
   Estimated: none is a service document or a patent (`modification.md`, "Accounts"). For
   the jumper variant, which end of R109 and R209 is lifted is also unknown, so the jumper's
   effect is one of two Derived cases (U14).
-  - *What would move it:* new evidence only. A Dolby document describing the
-    modification would make it Documented; tracing a historical modified card would make
-    it Measured for that card. Further reading and derivation do not move these rows: the
-    electrical effect of each change is already Documented or Derived on the AOC441/3
-    sheet once the change is given; what is Estimated is that the change is the one made
-    historically.
+  - *What would move it:* only a Dolby document (or a patent) that settles the change at
+    every point in rows .12-.20. A Dolby document for one variant leaves the other
+    variants' change-point rows Estimated. Tracing a historical modified card would make the
+    change Measured for that card, which is better evidence but leaves the rows
+    `synthesize`, because the outcome rule needs Documented or Derived. Further reading and
+    derivation do not move these rows: the electrical effect of each change is already
+    Documented or Derived on the AOC441/3 sheet once the change is given; what is Estimated
+    is that the change is the one made historically.
 
 ### Cause D: genuinely illegible
 
 - **The compressor sections of p. 75.** They are faded and partly illegible
   (`manuals.md`, "Which issue"). Rows: P3, P4 and P6, .05-.08 and .16. U13.
   - *What would move it:* new evidence: a better copy of ADC 441 (candidates in U24:
-    the login-gated GroupDIY copy of the 361 manual, the M-Series manual), or a measured
-    card of serial 15000 or above. Even a legible copy leaves the AOT parts under cause B.
+    the login-gated GroupDIY copy of the 361 manual, the M-Series manual). A measured card
+    of serial 15000 or above would give Measured values, which leave the rows `synthesize`
+    under the outcome rule. Even a legible copy leaves the AOT parts under cause B.
     The 150 dpi copies held are coarser and do not help.
 
 ### What this means for decision 2
 
-- **No amount of further reading or derivation clears the decision 2 trigger.** Rows
-  .12-.20 are `trick-relevant` = `y` and `synthesize` in every pairing because the change
-  itself is Estimated, and only new evidence moves that (cause C). R482 (row .04) is the
-  same.
+- **Under the plan's rules the decision 2 trigger is effectively certain.** Only a Dolby
+  document that settles every change point in rows .12-.20 would clear it; a measured card
+  or further reading would not. Rows .12-.20 are `trick-relevant` = `y` and `synthesize` in
+  every pairing because the change itself is Estimated (cause C). R482 (row .04) is also
+  trick-relevant and `synthesize`; it moves by a legible copy or parts list, or by an
+  operator classification as Derived (cause C), not by a measured card.
+- **So, as the rules stand, the go/no-go is effectively a choice** between going ahead with
+  an Estimated studio trick, and waiting for a Dolby document that would also have to
+  settle the other variants' change points.
 - **Further reading and derivation change how much of the stock encoder is transcribed
   rather than reconstructed.** In P1, P2 and P5 that is the compressor rows that hold no AOT
   part, and possibly R583 and the AOT values themselves by derivation. In P3, P4 and P6 it
@@ -223,7 +237,9 @@ evidence.
   plan does anyway (`manuals.md`, "Limits of this reading").
 - **New evidence is what "keep searching" would look for.** The leads the search left are
   listed in `unresolved.md` (U24-U26): sources that need a login or purchase, dead links
-  with no archive copy, and physical cards.
+  with no archive copy, and physical cards. Of these, only a Dolby document can clear the
+  trigger. The others can settle R482 or the ADC 441 compressors, or give Measured values,
+  without changing it.
 
 ## Studio-trick definition
 
@@ -256,7 +272,8 @@ establish").
   - switched lift / jump / stock (M9, M16);
   - a pot in series with R317 in band 3 (M11; the poster heard no difference);
   - link edge-connector pin F to pin T, ground (the Dolby Customer Support email as
-    relayed, M27; two accounts report it fails, M29, M30). It acts ahead of the band 1
+    relayed, M27, and M23, which points to it; two accounts report it fails, M29, M30).
+    It acts ahead of the band 1
     compressor and through the band 2 subtraction;
   - a resistor or pot from a band pin to ground (M28);
   - tape over two edge-connector pins (M31, a proposal);
@@ -264,13 +281,15 @@ establish").
   - accounts with no stated change point (`coverage.md`, "Accounts with no change point").
 - **How the design treats it.** The design record §5a models a combination by its actual
   circuit change only when it has a *documented* historical modification. The lift is not
-  documented, so on the evidence held the modification is not verified, and §5a's default
-  applies: bands 1-2 off, realised with the Estimated "off" rule, labelled "Studio trick
-  (estimated)". The operator can change this default at the go/no-go decision. The "off"
-  rule itself is not defined in `docs/cat22/`. If it were defined as muting a band's
-  correction signal, it would miss the summing-node rise above. If it were defined as
-  removing the band's Rn09 from the summing node, the lift is that rule applied to bands 1
-  and 2.
+  documented, so on the evidence held the modification is not verified. §5a's default then
+  applies unless the operator changes it at the go/no-go decision. The default has three
+  parts: bands 1-2 off, realised with the Estimated "off" rule; the label "Studio trick
+  (estimated)", not presented as a hardware-reference preset; and the §7.3 requirement
+  that the trick use reference parameters is not met, and the release says so. The "off"
+  rule itself is not defined in `docs/cat22/`, though §5a says the research defines it
+  (U30). If it were defined as muting a band's correction signal, it would miss the
+  summing-node rise above. If it were defined as removing the band's Rn09 from the summing
+  node, the lift is that rule applied to bands 1 and 2.
 - **Recommendation (the operator decides):** at the go/no-go decision, realise the studio
   trick as the lift's traced circuit change, under the "Studio trick (estimated)" label.
   Reason: it keeps the band 3/4 rise at the shared summing node, which a muting rule would
@@ -321,9 +340,9 @@ The choices (design record §5):
   classed Derived or Estimated. The release may then claim only that it matches published
   curves, not that it is faithful to the CAT22. The studio-trick default can be changed
   here (above).
-- **Keep searching:** for new evidence. Only new evidence moves the modification rows and
-  R482 (cause C) and the illegible ADC 441 compressors (cause D). The leads are in
-  `unresolved.md`, U24-U26.
+- **Keep searching:** for new evidence. Only a Dolby document that settles every change
+  point in rows .12-.20 would clear the trigger; other new evidence can improve evidence
+  classes without clearing it. The leads are in `unresolved.md`, U24-U26.
 
 What each choice can and cannot change is set out above, "What this means for decision 2".
 
@@ -340,18 +359,36 @@ measurement, none a frequency-response, phase or timing curve. Republished dupli
 | G3 | pc-03 `src-360-manual` Fig. 4.3 (c); pc-06 `src-361-manual` Fig. 4.3 (c); pc-09 `src-audio-1968-dolby` June 1968 Fig. 3 (c) | differential component (side-chain output against input) sketch | n | |
 | G4 | pc-10 `src-ew-1969-eargle` Fig. 3 | three curves in one figure: A compression, B expansion, C net; ticks every 10 dB on both axes; A301; no frequency stated | y | |
 
-**For the operator to confirm: the data is too sparse to hold any out.** Only G4 can be
-digitized. G1-G3 have one scale mark per axis, so they constrain shape at best and cannot
-serve as a quantitative check either way. Holding G4 out leaves nothing quantitative to fit
-to; fitting to G4 leaves nothing quantitative to check against. If the operator confirms
-this, the design record §4 applies: the validation report says that no independent check
-exists. If the operator instead names the two sets, the table above is the form to fill.
+Two options, on an equal footing; the operator chooses:
 
-Not in the table, because they are not curves (`published-curves.md`, "Found but not
-rows"): the A301 record-boost figures stated in words (`src-audio-1968-dolby`, June 1968)
-and the Cat. 35 tabulated levels (`src-360-manual` p. 61, `src-361-manual` p. 67). If a
-reconstruction uses either, the hand-off requirement below covers them in the same way.
-The 1967 JAES paper is paywalled and not read; any curves it holds are not here (U24).
+- **(a) Name the two sets.** Fill the last column of the table: each group is approved for
+  fitting or held out. Only G4 can be digitized; G1-G3 have one scale mark per axis, so
+  they constrain shape at best.
+- **(b) State that the data is too sparse to hold any out.** The design record §4 then
+  applies: the validation report says that no independent check exists.
+
+What bears on the choice:
+
+- What a reconstruction would have to fit depends on decision 1. In P1, P2 and P5 most of
+  the circuit is transcribed or derivable, so fitting is needed mainly for the compressor
+  AOT values and R482; in P3, P4 and P6 much more is reconstructed.
+- The Cat. 35 tabulated levels at each compressor output (`src-360-manual` p. 61,
+  `src-361-manual` p. 67) are quantitative data for the AOT values once their input
+  conditions are read (U4). They are not curves, so they are not in the table
+  (`published-curves.md`, "Found but not rows"), but with them as fitting data G4 could be
+  held out under option (a).
+- Without the Cat. 35 route, holding G4 out leaves no digitizable curve to fit to, and
+  fitting to G4 leaves none to check against.
+- The A301 record-boost figures stated in words (`src-audio-1968-dolby`, June 1968) are
+  also not curves. If a reconstruction uses them or the Cat. 35 levels, the hand-off
+  requirement below covers them in the same way.
+- The 1967 JAES paper is paywalled and not read; any curves it holds are not here (U24).
+
+**Recommendation (the operator decides):** option (a), with G4 held out, if the Cat. 35
+input conditions can be read (U4) so the AOT values can be fitted to the tabulated levels;
+otherwise option (b). Reason: G4 is the only curve that can check a reconstruction
+quantitatively, and the Cat. 35 levels bear more directly on the AOT values than a sketch
+of the A301's overall characteristic.
 
 ## Hand-off requirement for any reconstruction plan
 

@@ -23,7 +23,9 @@ page, not from Google Patents' OCR text.
   should correct the reading if it is wrong:
   - `band1-filter` … `band4-filter`: the filter selecting band 1 … band 4. Band *n* is the
     patent's own "Path *n*" or "Filter *n*". That this numbering matches the Cat. 22's band
-    numbering is not established here.
+    numbering was not established here; Task 4 settled it against the Cat. 22 drawing: it
+    matches for US 3,903,485 and US 5,907,623, and for US 3,846,719 in order only
+    (`manuals.md`, "Does the patents' "Path n" match the Cat. 22's band n").
   - `band2-derivation`: how the band 2 signal is obtained (its own filter, or a
     subtraction of other bands).
   - `gain-element`: the variable-resistance element the control voltage acts on (the
@@ -320,7 +322,9 @@ digital decoder's own filters and are **not** a value for the Cat. 22.
 
 This is the only patent read that describes band 2 as a subtraction. The Dolby patents
 above draw band 2 as its own filter (US 3,846,719 Fig. 7, filter 68; US 3,903,485,
-"80 Hz – 3 KHz band-pass", col. 14, l. 65). Which the Cat. 22 does is open.
+"80 Hz – 3 KHz band-pass", col. 14, l. 65). Which the Cat. 22 does was open when this
+document was written; Task 4 settled it from the Cat. 22 drawing and the 360 manual: band
+2 is derived by subtraction (`manuals.md`, "Band 2: subtraction, or its own filter").
 
 ## Not A-type, or not read
 
