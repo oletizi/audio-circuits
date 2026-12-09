@@ -12,7 +12,7 @@ import { abs, operatingPoint, sampleAt, sweepNets } from "./cat22-ac.ts"
 // SIMULATED, NOT ASSERTED (plan Task 7 Step 4): the lift figure for the full summing node, the
 // common line with the addition stage on it (Q530's input, C530, C531/C532 to the clipper node
 // and R537 back to Q531's collector; SUMMATION in sheet/summation-and-outputs.ts). The figures
-// are recorded in docs/cat22/transcription.md, "Lift at the full summing node".
+// are recorded in docs/cat22/transcription-simulated.md, "Lift at the full summing node".
 //
 // Excitation as the lift check (cat22-card.test.ts): one band's emitter net driven at 1 V AC,
 // the other three held by ideal sources, so the inactive paths have zero output impedance, as

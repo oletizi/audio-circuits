@@ -33,16 +33,16 @@ const BC414_SOURCE =
 
 export const PROVENANCE_BC168 =
   "Stand-in, substitution Documented. No vendor SPICE model for the BC168 was found " +
-  "(searched 2026-12-09). The CAT22 card drawing's notes declare all NPN transistors " +
-  "except Q600 and Q704 (a BFR40) equivalent to BC414LC, so the BC168 takes " +
+  "(searched 2026-12-09). The CAT22 card drawing's notes (grid A-C, rows 3-4) declare all " +
+  "NPN transistors except Q600 and Q704 (a BFR40) equivalent to BC414LC, so the BC168 takes " +
   BC414_SOURCE +
   " BC168's own datasheet hFE was not cross-checked (no datasheet text retrieved). " +
   "See lib/sim/models/BC168.spice."
 
 export const PROVENANCE_BC169 =
   "Stand-in, substitution Documented. No vendor SPICE model for the BC169 was found " +
-  "(searched 2026-12-09). The CAT22 card drawing's notes declare all NPN transistors " +
-  "except Q600 and Q704 equivalent to BC414LC, so the BC169 takes the same parameters " +
+  "(searched 2026-12-09). The CAT22 card drawing's notes (grid A-C, rows 3-4) declare all " +
+  "NPN transistors except Q600 and Q704 equivalent to BC414LC, so the BC169 takes the same parameters " +
   "as the BC168: " +
   BC414_SOURCE +
   " Nothing here supports a noise claim, which is what distinguishes a BC169. " +
@@ -50,7 +50,8 @@ export const PROVENANCE_BC169 =
 
 export const PROVENANCE_2N4058 =
   "Stand-in, substitution Documented. No vendor SPICE model for the 2N4058 was found " +
-  "(searched 2026-12-09). The CAT22 card drawing's notes declare all PNP transistors " +
+  "(searched 2026-12-09). The CAT22 card drawing's notes (grid A-C, rows 3-4) declare all " +
+  "PNP transistors " +
   "except Q703 (a BFR80) equivalent to BC416LC, so the 2N4058 takes Zetex's BC416A " +
   "model, unchanged, from the KiCad-Spice-Library (Models/Transistor/BJT/BJT.lib, commit " +
   "3d7c89f4979de2548f8503e711e3eea31c55da46, retrieved 2026-12-09; MFG=ZETEX), renamed, " +

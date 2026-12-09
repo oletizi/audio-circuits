@@ -150,7 +150,8 @@ no value printed; the AOT resistors (R101, R102, R111, R112, R117 and their coun
 bands 2-4; R583 in the meter amplifier) have no value by design. The other blocks were not
 searched part by part for missing values. Transistors carry type numbers (SPF321 FETs, BC168/BC169/BC169C,
 2N4058, others); a note says NPN types other than Q600 and Q704 are equivalent to BC414LC, and
-PNP types other than Q703 to BC416LC (grid A-C, rows 2-3).
+PNP types other than Q703 to BC416LC (grid A-C, rows 3-4; corrected 2026-12-09, the
+rows were first given one too low).
 
 Blocks and where they sit (Documented, block titles on the sheet):
 

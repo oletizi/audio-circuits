@@ -74,8 +74,9 @@ Derivation (ngspice NJF level 1, ID = BETA (VGS - VTO)^2 in saturation):
 | Crss 1.5 pF | **CGD = 1.5 pF** |
 | Ciss 4.5 pF minus Crss | **CGS = 3.0 pF** |
 
-The datasheet prints the VGS condition as "iD = 100 mAdc", which is above IDSS max
-(5.0 mA). It is read as 100 uA. Check: gm0 = 2 IDSS / Vp = 1.96 mS, inside the datasheet's
+The datasheet (onsemi 2N5457/D Rev. 6) prints the VGS condition as iD = 100 µAdc. An
+extracted text layer of the PDF shows an "m" in place of the micro sign; that is an artefact
+of the text layer, not a misprint in the datasheet. Check: gm0 = 2 IDSS / Vp = 1.96 mS, inside the datasheet's
 |Yfs| range of 1.0-5.0 mS but below its 3.0 mS typical. Under this model the two typical
 values cannot both hold. The IDSS/VGS pair was kept because it sets the bias point.
 Simulated IDSS (VDS near 15 V): 3.15 mA, inside 1.0-5.0 mA (`tests/sim/models.test.ts`).
@@ -93,7 +94,7 @@ model borrows from another type.
 
 ## BC168, BC169, 2N4058: the card's own equivalence note
 
-The drawing's notes block (grid A-C, rows 2-3, as `manuals.md` records) states that all
+The drawing's notes block (grid A-C, rows 3-4, as `manuals.md` records) states that all
 NPN transistors except Q600 and Q704 are equivalent to BC414LC, and all PNP transistors
 except Q703 are equivalent to BC416LC. Q704 is a BFR40 and Q703 a BFR80, both in the
 line output amplifier. Q600, read later (`transcription-outputs.md`), is a TIP31, the power
@@ -150,16 +151,21 @@ because it comes from a sample library, not a manufacturer.
 model through one explicit table, `TYPE_MODELS`. A printed type with no entry throws; there
 is no default model. Every entry, with its basis:
 
-| Printed type | Card positions so far | Model | Basis |
+The card positions are every carried part of each printed type, listed from the sheet data
+(`circuits/cat22/sheet/`; regenerated 2026-12-09). The mapping is by printed type only, so
+every position of a type takes the same model: SPF321 covers the band 1 follower Q180, the
+twelve compressor FETs Qn01-Qn03 and Q708 alike (U32 in `unresolved.md`).
+
+| Printed type | Card positions | Model | Basis |
 |---|---|---|---|
-| BC168 | Q182, Q281-Q283 | BC168 | The printed type's own model (above). |
-| BC169 | Q380, Q480, Q521 | BC169 | The printed type's own model (above). |
-| BC169C | Q500, Q503, Q520 | BC169 | BC169 in the C gain group. The gain group is not modelled. The sheet's key makes every NPN except Q600 and Q704 equivalent to BC414LC, and the BC169 model is the BC414B stand-in for it. |
-| 2N4058 | Q181, Q280, Q381, Q481, Q501, Q522 | 2N4058 | The printed type's own model (above). |
+| BC168 | Q100, Q105, Q108, Q182, Q200, Q205, Q208, Q281, Q282, Q283, Q300, Q305, Q308, Q400, Q405, Q408, Q530, Q531, Q580 | BC168 | The printed type's own model (above). |
+| BC169 | Q107, Q207, Q209, Q307, Q309, Q380, Q407, Q409, Q480, Q521, Q541 | BC169 | The printed type's own model (above). |
+| BC169C | Q109, Q500, Q503, Q520, Q540 | BC169 | BC169 in the C gain group. The gain group is not modelled. The sheet's key makes every NPN except Q600 and Q704 equivalent to BC414LC, and the BC169 model is the BC414B stand-in for it. |
+| 2N4058 | Q104, Q106, Q181, Q204, Q206, Q280, Q304, Q306, Q381, Q404, Q406, Q481, Q501, Q522, Q542, Q603 | 2N4058 | The printed type's own model (above). |
 | BC214 | Q502 (drawn PNP) | 2N4058 | The sheet's key makes every PNP except Q703 equivalent to BC416LC. The 2N4058 model is the BC416A parameter set, the stand-in for BC416LC. No BC214 model of its own is registered. |
-| SPF321 | Q180 | SPF321 | The printed type's own model (above): parameters Estimated. |
-| 1N914 | Dn00-Dn06, Dn08, D531, D532, D530, D700 | 1N914 | The printed type's own model (above). |
-| 1N4148 | D701, D702, D602, D603 | 1N4148 | The printed type's own model: NXP's published parameters (`lib/sim/models/1N4148.spice`). |
+| SPF321 | Q101, Q102, Q103, Q180, Q201, Q202, Q203, Q301, Q302, Q303, Q401, Q402, Q403, Q708 | SPF321 | The printed type's own model (above): parameters Estimated. One model for the band 1 follower, the compressor FETs and Q708 (U32). |
+| 1N914 | D100-D106, D108, D200-D206, D208, D300-D306, D308, D400-D406, D408, D530, D531, D532, D700 | 1N914 | The printed type's own model (above). |
+| 1N4148 | D602, D603, D701, D702 | 1N4148 | The printed type's own model: NXP's published parameters (`lib/sim/models/1N4148.spice`). |
 | BC382 | Q700 | BC168 | NPN, so the sheet's key makes it equivalent to BC414LC; BC168 is the BC414B parameter set. No BC382 model of its own is registered. |
 | BC184 | Q705, Q707 | BC168 | As BC382. |
 | BC167 | Q602 | BC168 | As BC382. |
@@ -172,6 +178,10 @@ is no default model. Every entry, with its basis:
 | IS920 | D600, D601 | none | As SFD108. |
 | BZY88 C6V8 | ZD600 | none | As SFD108. |
 | BZY88 C9V1 | ZD601 | none | As SFD108. |
+
+The one carried transistor with no printed type, ?M9-1 (the meter amplifier's PNP), is not in
+the table: its model is supplied, and the working value, 2N4058 (Estimated, the key's
+BC416LC equivalence), is recorded with its basis in `circuits/cat22/supplied-basis.ts`.
 
 The key is the sheet's notes block (grid A-C). The table (`circuits/cat22/type-models.ts`)
 also records each model's polarity, and `tests/circuits/cat22-build.test.ts` checks it

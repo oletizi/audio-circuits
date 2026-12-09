@@ -7,7 +7,7 @@
 * retrievable; see docs/cat22/devices.md).
 *
 * The substitution rests on the card drawing itself. Its notes block
-* (src-loc-cat22-schematic; grid A-C, rows 2-3 per docs/cat22/manuals.md) reads: all PNP
+* (src-loc-cat22-schematic; grid A-C, rows 3-4 per docs/cat22/manuals.md) reads: all PNP
 * transistors except Q703 are equivalent to BC416LC. Q703 is a BFR80 in the line output
 * amplifier, so the exclusion does not reach the 2N4058s.
 *

@@ -6,7 +6,7 @@
 * see docs/cat22/devices.md).
 *
 * The substitution rests on the card drawing itself. Its notes block
-* (src-loc-cat22-schematic; grid A-C, rows 2-3 per docs/cat22/manuals.md) reads: all NPN
+* (src-loc-cat22-schematic; grid A-C, rows 3-4 per docs/cat22/manuals.md) reads: all NPN
 * transistors except Q600 and Q704 are equivalent to BC414LC. The BC169 therefore takes
 * the SAME parameter set as the BC168 (lib/sim/models/BC168.spice): the card declares
 * both equivalent to one type, and nothing found distinguishes them electrically.
