@@ -16,6 +16,7 @@ import path from "node:path"
 import { spawnSync } from "node:child_process"
 import { readPin, engineDir, engineEnv, venvPython, builtCommit, buildIdentity } from "../../tools/krt/acquire.ts"
 import { fixtureBoardText } from "../../tools/krt/preflight-fixture.ts"
+import { isRecord, isRecordOf, parseProbe } from "./probe-json.ts"
 
 const REPO = path.join(import.meta.dir, "..", "..")
 const STRAPS = path.join("tools", "krt", "patches", "route-finalize-strap-floor.patch")
@@ -47,28 +48,8 @@ test("the committed krt.pin names the edge-margin patch after the strap patch, a
   expect(text).not.toMatch(/^[+-].*self\.clearance/m)
 })
 
-test("every committed patch applies, in krt.pin order, to the pinned commit's own files", () => {
-  const pin = readPin(path.join(REPO, "krt.pin"))
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "krt-edge-apply-"))
-  try {
-    const files = ["py_router/route.py", "py_placer/placement/quench.py", "py_router/kicad_oracle.py"]
-    const archive = spawnSync("git", ["-C", engineDir(REPO), "archive", "--format=tar", pin.commit, ...files])
-    if (archive.status !== 0) {
-      throw new Error(`git archive of ${pin.commit} from ${engineDir(REPO)} failed: ${String(archive.stderr)}. Run \`make krt\`.`)
-    }
-    const untar = spawnSync("tar", ["-x", "-C", dir], { input: archive.stdout })
-    expect(untar.status).toBe(0)
-    for (const patch of pin.patches) {
-      const applied = spawnSync("git", ["apply", path.join(REPO, patch)], { cwd: dir, encoding: "utf8" })
-      expect({ patch, status: applied.status, stderr: applied.stderr }).toEqual({ patch, status: 0, stderr: "" })
-    }
-    const quench = fs.readFileSync(path.join(dir, "py_placer", "placement", "quench.py"), "utf8")
-    expect(quench).toContain("        margin = board_edge_clearance\n")
-    expect(quench).not.toContain("margin = max(clearance, board_edge_clearance)")
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true })
-  }
-})
+// Applying every krt.pin patch to the pinned commit is tests/krt/via-floor-patch.test.ts's one apply test (fix
+// round 1, m-4); this file's first test checks this patch's own content.
 
 interface Pose {
   readonly setback_mm: number
@@ -84,26 +65,62 @@ interface ProbeCase {
   readonly seat: { readonly converged: boolean; readonly courtyard_to_edge_mm: number }
 }
 
-function runProbe(): Record<string, ProbeCase> {
+function isPose(x: unknown): x is Pose {
+  return (
+    isRecord(x) &&
+    typeof x["setback_mm"] === "number" &&
+    typeof x["courtyard_to_edge_mm"] === "number" &&
+    typeof x["outside_amount_mm"] === "number" &&
+    typeof x["seat_ok"] === "boolean"
+  )
+}
+
+function isGap(x: unknown): x is { readonly gap_mm: number; readonly valid: boolean } {
+  return isRecord(x) && typeof x["gap_mm"] === "number" && typeof x["valid"] === "boolean"
+}
+
+function isProbeCase(x: unknown): x is ProbeCase {
+  if (!isRecord(x)) return false
+  const poses = x["poses"]
+  const gaps = x["part_gaps"]
+  const seat = x["seat"]
+  return (
+    typeof x["gate_margin_mm"] === "number" &&
+    typeof x["usable_west_inset_mm"] === "number" &&
+    Array.isArray(poses) &&
+    poses.every(isPose) &&
+    Array.isArray(gaps) &&
+    gaps.every(isGap) &&
+    isRecord(seat) &&
+    typeof seat["converged"] === "boolean" &&
+    typeof seat["courtyard_to_edge_mm"] === "number"
+  )
+}
+
+function isProbeOut(x: unknown): x is Readonly<Record<string, ProbeCase>> {
+  return isRecordOf(x, isProbeCase)
+}
+
+function runProbe(): Readonly<Record<string, ProbeCase>> {
   requireBuiltEngine()
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "krt-edge-probe-"))
   try {
     const board = path.join(dir, "fixture.kicad_pcb")
     fs.writeFileSync(board, fixtureBoardText())
-    const r = spawnSync(venvPython(REPO), ["-I", PROBE, board], {
+    // -B: the probe only reads the engine checkout; no bytecode is written into it.
+    const r = spawnSync(venvPython(REPO), ["-B", "-I", PROBE, board], {
       cwd: engineDir(REPO),
       env: { ...engineEnv(process.env) },
       encoding: "utf8",
     })
     if (r.status !== 0) throw new Error(`edge-margin probe exited ${String(r.status)}:\n${r.stderr}`)
-    const parsed: Record<string, ProbeCase> = JSON.parse(r.stdout)
-    return parsed
+    return parseProbe("tests/krt/edge-margin-probe.py", r.stdout, isProbeOut)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 }
 
-function caseOf(probe: Record<string, ProbeCase>, key: string): ProbeCase {
+function caseOf(probe: Readonly<Record<string, ProbeCase>>, key: string): ProbeCase {
   const c = probe[key]
   if (c === undefined) throw new Error(`the probe printed no "${key}" case; it prints clearance_2.0 and clearance_0.25`)
   return c

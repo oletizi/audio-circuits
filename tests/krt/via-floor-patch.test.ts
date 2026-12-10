@@ -7,8 +7,10 @@
  * built by `make krt`) and fail, not skip, when it is absent or built without every krt.pin patch.
  *
  * What the behaviour test measures and what it does not: it asks the engine's own rung gate under each board's
- * approved floor file, parsed by the engine's own --fab-overrides reader, and checks in the engine source that both
- * oracle ladders carrying the 0.45 rung are guarded. It does not drive oracle_reconnect end to end (that needs a
+ * approved floor file, parsed by the engine's own --fab-overrides reader, and checks by AST over the engine source that
+ * each oracle ladder carrying the 0.45 rung tests its own loop variables against the gate and `continue`s past a rung
+ * below the floor (fix round 1, review I-2; measured failing on the review's two mutations, a guard ending in `pass`
+ * and a guard testing the other ladder's names). It does not drive oracle_reconnect end to end (that needs a
  * kicad-cli DRC report with unconnected links); the bench's size search is where a routed board shows it.
  * On the unpatched engine it fails: there is no gate and neither ladder is guarded.
  */
@@ -19,6 +21,7 @@ import path from "node:path"
 import { spawnSync } from "node:child_process"
 import { readPin, engineDir, engineEnv, venvPython, builtCommit, buildIdentity } from "../../tools/krt/acquire.ts"
 import { fixtureBoardText } from "../../tools/krt/preflight-fixture.ts"
+import { isRecord, isRecordOf, parseProbe } from "./probe-json.ts"
 
 const REPO = path.join(import.meta.dir, "..", "..")
 const PATCHES = ["route-finalize-strap-floor.patch", "place-edge-margin.patch", "oracle-via-floor.patch"].map(
@@ -42,7 +45,8 @@ test("the committed krt.pin names the via-floor patch third, and it guards both 
   expect(text).not.toMatch(/^-(?!--)/m)
 })
 
-test("all three committed patches apply, in krt.pin order, to the pinned commit's own files", () => {
+// The one apply test for every krt.pin patch (fix round 1, m-4): a new patch touching another file adds it here.
+test("every committed patch applies, in krt.pin order, to the pinned commit's own files", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "krt-via-apply-"))
   try {
@@ -69,7 +73,25 @@ interface ProbeOut {
   readonly gate_present: boolean
   readonly ladders_with_045_rung: number
   readonly guarded_ladders: number
+  readonly unguarded: readonly number[]
   readonly cases?: Readonly<Record<string, FloorCase>>
+}
+
+function isFloorCase(x: unknown): x is FloorCase {
+  return isRecord(x) && typeof x["rung_045_020_below"] === "boolean" && typeof x["via_080_040_below"] === "boolean"
+}
+
+function isProbeOut(x: unknown): x is ProbeOut {
+  if (!isRecord(x)) return false
+  const unguarded = x["unguarded"]
+  return (
+    typeof x["gate_present"] === "boolean" &&
+    typeof x["ladders_with_045_rung"] === "number" &&
+    typeof x["guarded_ladders"] === "number" &&
+    Array.isArray(unguarded) &&
+    unguarded.every((n) => typeof n === "number") &&
+    (x["cases"] === undefined || isRecordOf(x["cases"], isFloorCase))
+  )
 }
 
 function probe(): ProbeOut {
@@ -85,14 +107,14 @@ function probe(): ProbeOut {
   try {
     const board = path.join(dir, "fixture.kicad_pcb")
     fs.writeFileSync(board, fixtureBoardText())
-    const r = spawnSync(venvPython(REPO), ["-I", PROBE, board, BENCH_FLOOR, BOX_FLOOR], {
+    // -B: the probe only reads the engine checkout; no bytecode is written into it.
+    const r = spawnSync(venvPython(REPO), ["-B", "-I", PROBE, board, BENCH_FLOOR, BOX_FLOOR], {
       cwd: engineDir(REPO),
       env: { ...engineEnv(process.env) },
       encoding: "utf8",
     })
     if (r.status !== 0) throw new Error(`via-floor probe exited ${String(r.status)}:\n${r.stderr}`)
-    const parsed: ProbeOut = JSON.parse(r.stdout)
-    return parsed
+    return parseProbe("tests/krt/via-floor-probe.py", r.stdout, isProbeOut)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
@@ -102,7 +124,9 @@ test("under each board's approved floor the 0.45/0.2 rung is below it and skippe
   const out = probe()
   expect(out.gate_present).toBe(true)
   expect(out.ladders_with_045_rung).toBe(2)
+  // AST, not text (fix round 1, I-2): each ladder's own loop names reach the gate, and the guard ends in `continue`.
   expect(out.guarded_ladders).toBe(2)
+  expect(out.unguarded).toEqual([])
   const below = { rung_045_020_below: true, via_080_040_below: false }
   // The bench's floor, and the box's own approved floor (R32a: the same 0.8 / 0.4 its file states).
   expect(out.cases?.["h7-seed-bench"]).toEqual(below)

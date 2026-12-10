@@ -636,10 +636,26 @@ both ladders skip any rung whose diameter or drill is below fab_tiers.fab_floor_
 layer count) - the floor the CLI installed with set_default_fab_tier from --fab-overrides, the same lookup the strap patch uses - and say
 so in the route log; a board with no copper layers is refused. Nothing is defaulted: with no override file the floor is the tier's deepest
 rung (0.25 / 0.15 on two layers), so the 0.45 rung stays exactly as before. Other places the router path could go below the floor through
-a hard-coded value were read: REPAIR_MIN_TRACK_WIDTH 0.2 is the strap patch's (R29); kicad_oracle.py:778's (max(clearance, 0.2) + 0.1, 0.2,
-0.15) is the clearance of an island flood that picks an anchor and lays no copper; the max(clearance, ...) sites only raise; the fab tier
-tables are replaced by --fab-overrides on both boards. A search for literal via and track values in py_router found no other site; a
-sub-floor value computed elsewhere from a constant would not show in that search.
+a hard-coded value were read: REPAIR_MIN_TRACK_WIDTH 0.2 is the strap patch's (R29); the two island-trace margin ladders, kicad_oracle.py:799
+`(max(clearance, 0.2) + 0.1, 0.2, 0.15)` and :2009 `(max(config.clearance, 0.2) + 0.1, 0.2, 0.15)` (patched line numbers), are the
+margins of an island flood that picks an anchor point and lay no copper; the max(clearance, ...) sites only raise. In the ROUTE step the
+fab tier tables are replaced by --fab-overrides on both boards, and the via rungs of net_rescue, plane_pad_tap and single_ended_routing
+come from fab_floor_ladder, which under the override is the single 0.8 / 0.4 rung. A search for literal via and track values in py_router
+found no other site; a sub-floor value computed elsewhere from a constant would not show in that search.
+
+THE POUR STEP IS NOT COVERED (fix round 1, review I-1; controller ruling R32c). tools/pcb/run-layout.ts:176 runs py_router/route_planes.py
+WITHOUT --fab-overrides (placement-policy.json's zone-refill operation does not list the flag), so its pad taps run on the tier ladder
+built from fab_tiers.py's constants: route_planes.py:4247's --via-size help says a tap "can escalate to the --fab-tier via ... Pass
+--fab-overrides to forbid the escalation" (standard 0.45 / 0.2, then 0.25 / 0.15). Measured on the 160x108 proof run: the pour log says
+"New vias placed: 0" (107 through-hole and 48 B.Cu surface-mount pads needed none), and steps/poured.kicad_pcb holds no via below 0.8; the five 0.45 vias are in the route
+step's board only. routed-survey would refuse a pour via below the floor. R32c: passing the floor to the pour step changes
+placement-policy.json, an approved criteria file, so it is not changed now; it goes to the owner only if a pour ever lays a via below the
+floor, which routed-survey will say. Cost if wrong: one size's runs fail routed-survey on a pour via, which is loud.
+
+NEXT EDIT WHEN THIS PATCH IS NEXT TOUCHED (review m-3, parked by the controller because it changes the patch and so the engine identity
+mid-search): the skip line should name the floor it compared against, e.g. "via rung 0.45/0.2 skipped (below the fab via floor
+0.8/0.4)", so a route log is self-sufficient evidence. (Review m-2, also parked: route.py:3815 catches the no-copper-layers refusal as
+"scoped cap move failed"; unreachable on a board that got that far.)
 
 THE BOX VERSION CHANGES, and that is ruling R32a. Its own approved route-fab-floor.txt sets the same 0.8 / 0.4 via floor, and its
 placement-policy.json says that file "pins the floor to one rung, which also disables escalation". The oracle's 0.45 / 0.2 rung bypasses
@@ -655,7 +671,9 @@ of that behaviour. A re-pin would move hundreds of other engine behaviours under
 
 Tests: tests/krt/via-floor-patch.test.ts runs the real engine: all three patches apply in krt.pin order to the pinned commit's files;
 under each board's approved floor file, read by the engine's own --fab-overrides parser, the engine's rung gate puts 0.45 / 0.2 below the
-floor and 0.8 / 0.4 not, and both oracle ladders carrying the rung are guarded; with no floor file the rung is kept. It fails on the
-unpatched engine (no gate, no guarded ladder). It does not drive the oracle end to end, which needs a kicad-cli report with unconnected
+floor and 0.8 / 0.4 not; with no floor file the rung is kept. An AST check over the engine's kicad_oracle.py (fix round 1, review I-2)
+requires each `for` over a tuple holding (0.45, 0.2) to test its own two loop names against the gate early in its body and `continue`;
+it was measured failing on both of the review's mutations (a guard ending in `pass`; the exact-fill guard testing the main ladder's
+names), on copies of the source outside the engine. It fails on the unpatched engine (no gate, no guarded ladder). It does not drive the oracle end to end, which needs a kicad-cli report with unconnected
 links; the size search's next routed board is where that shows. Cost if wrong: a link that a 0.45 via would have completed is left
 unrouted and reported (engine-connected, kept-parts), instead of being routed illegally and refused by routed-survey.
