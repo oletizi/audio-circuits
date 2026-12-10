@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test"
 import { CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
 import { CAT35_P57, CAT35_PINS } from "../../circuits/cat22/fit/cat35.ts"
 import type { Cat35Condition } from "../../circuits/cat22/fit/cat35.ts"
-import { CAT35_OUTPUT_DC, CAT35_PIN_DC, CAT35_SUMMING_DC } from "../../circuits/cat22/fit/cat35-dc.ts"
 import { CAT35_FITTED_DC } from "../../circuits/cat22/fit/cat35-dc-fitted.ts"
 import { cat35EncoderNetwork, cat35EncoderOperatingPoint } from "../../circuits/cat22/fit/cat35-encoder.ts"
 import type { Cat35EncoderCandidate } from "../../circuits/cat22/fit/cat35-encoder.ts"
@@ -20,7 +19,7 @@ import {
 
 // The fitted card (CAT22_SUPPLIED, CAT22_FITTED_FET) in the whole encoder composition
 // (fitting plan, Task 4). Asserted: the Cat. 35 gate (operator decision 4), the 1% re-check of
-// the R5 DC record at the fitted values, and the deferred U36 routing check (more than 1 dB).
+// the fitted card's DC record (CAT35_FITTED_DC) at the fitted values, and the deferred U36 routing check (more than 1 dB).
 // Logged, not asserted (ruling R4: finite and counted only): the shunt FETs' Vgs, the pin 8 /
 // pin 10 ratio, tp60 (U34) and the compressor output DCs. docs/cat22/fitting.md and
 // docs/cat22/encoder-bias-diagnostic.md record the figures.
@@ -105,24 +104,28 @@ function within1Percent(checks: readonly Recheck[], op: Readonly<Record<string, 
   expect(rows).toEqual(rows.map((r) => ({ ...r, within: true })))
 }
 
-describe("pin DC re-check (R5 record against the fitted operating point, within 1%)", () => {
-  test("CAT35_PIN_DC", async () => {
-    within1Percent(BANDS.map((b) => ({ label: `band ${b} drive`, net: CAT35_PINS[b].drive, recorded: CAT35_PIN_DC[b] })),
+// Controller ruling (Task 4 fix round 1): the re-check targets the fitted card's record
+// (CAT35_FITTED_DC, cat35-dc-fitted.ts). The stage-a record (cat35-dc.ts) is superseded for
+// the fitted card; its drift at the fitted values (outputs 1.23 / 1.59 / 1.65% for bands 1,
+// 3, 4; common line 1.21%) is recorded in docs/cat22/fitting.md, "Task 4", and it stays the
+// basis of Task 2's checks and of the fit.
+describe("pin DC re-check (CAT35_FITTED_DC against the fitted operating point, within 1%)", () => {
+  test("pin DC", async () => {
+    within1Percent(BANDS.map((b) => ({ label: `band ${b} drive`, net: CAT35_PINS[b].drive, recorded: CAT35_FITTED_DC.pin[b] })),
       await fittedDc())
   }, OP_TIMEOUT_MS)
 
-  test("CAT35_OUTPUT_DC", async () => {
-    within1Percent(BANDS.map((b) => ({ label: `band ${b} output`, net: CAT35_PINS[b].output, recorded: CAT35_OUTPUT_DC[b] })),
+  test("output DC", async () => {
+    within1Percent(BANDS.map((b) => ({ label: `band ${b} output`, net: CAT35_PINS[b].output, recorded: CAT35_FITTED_DC.output[b] })),
       await fittedDc())
   }, OP_TIMEOUT_MS)
 
-  test("CAT35_SUMMING_DC", async () => {
-    within1Percent([{ label: "common line", net: "summation_common_line", recorded: CAT35_SUMMING_DC }], await fittedDc())
+  test("summing DC", async () => {
+    within1Percent([{ label: "common line", net: "summation_common_line", recorded: CAT35_FITTED_DC.summing }], await fittedDc())
   }, OP_TIMEOUT_MS)
 })
 
-// Step 3 of the brief: the re-check failed, so the DC record is recomputed from the fitted card
-// (cat35-dc-fitted.ts; tools/cat22-cat35-dc-run.ts --fitted). Its producer is re-run here.
+// The fitted record's producer (tools/cat22-cat35-dc-run.ts --fitted) is re-run here.
 describe("the fitted card's DC record (CAT35_FITTED_DC)", () => {
   test("reproduces the fitted operating point to 1 microvolt", async () => {
     const op = await fittedDc()

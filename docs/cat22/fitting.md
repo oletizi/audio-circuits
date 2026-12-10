@@ -425,13 +425,16 @@ Every figure is Simulated, from models that include Estimated devices.
 `tests/circuits/cat22-encoder-fitted.test.ts` and `-fixture.ts`.
 - **Network.** `cat22Card({ supplied: CAT22_SUPPLIED, composition: "encoder", mode, bandsOff: [] })`;
   mode "none" for the gate, as in Task 2. The fitted FET.
+- **Why mode "none" for the gate.** Cat. 35 drives one band's compressor, and the record
+  link (pin 8 to pin 7) is downstream of its output (controller ruling).
 - **Pin 10** is held by an ideal source at 0 V.
 - **Drive** as in Task 2 (`measureSettled`, `CAT35_RUN`), offset at the fitted card's pin DC.
 
-### Pin DC re-check (1%): fails on the outputs and the common line
+### The stage-a record's drift at the fitted values (a result)
 
 The R5 record (`cat35-dc.ts`, stage-a start values, stand-in FET) against the encoder
-operating point at the fitted values and the fitted FET (`cat35EncoderOperatingPoint`):
+operating point at the fitted values and the fitted FET (`cat35EncoderOperatingPoint`). The
+first run of Task 4's 1% re-check was made against this record:
 
 | Band | Drive pin: R5 / fitted (V), difference | Output: R5 / fitted (V), difference |
 | --- | --- | --- |
@@ -440,13 +443,17 @@ operating point at the fitted values and the fitted FET (`cat35EncoderOperatingP
 | 3 | 9.312882 / 9.312792, 0.0010% | 7.480137 / 7.360993, **1.59%** |
 | 4 | 9.308527 / 9.308435, 0.0010% | 7.480115 / 7.356756, **1.65%** |
 
-The common line is 7.468958 / 7.378603 V, **1.21%**. The `CAT35_OUTPUT_DC` and
-`CAT35_SUMMING_DC` tests are red, and they are left red.
+The common line is 7.468958 / 7.378603 V, **1.21%**. So at the fitted values the stage-a
+record drifts by more than 1% on the outputs of bands 1, 3 and 4 (1.23 / 1.59 / 1.65%) and
+on the summing DC (1.21%). The drive pins stay within 0.001%.
 
 **Step 3, recompute.** The fitted card's record is `CAT35_FITTED_DC`
 (`circuits/cat22/fit/cat35-dc-fitted.ts`). Its producer is
 `bun run tools/cat22-cat35-dc-run.ts --fitted`, and a test re-runs it to 1 µV.
-- The R5 record is unchanged: Task 2's checks and the fit were made with it.
+- **The 1% re-check targets the fitted record** (controller ruling, Task 4 fix round 1). It
+  asserts that `CAT35_FITTED_DC` matches the encoder operating point at the fitted values
+  within 1%, and it passes. No test is left red against the superseded stage-a record.
+- The stage-a (R5) record is unchanged and stays the basis of Task 2's checks and of the fit.
 - The harness now takes its DC record by name:
   - `cat35HarnessFixture` and `measureCat35*` keep `CAT35_R5_DC`;
   - `cat35HarnessFixtureAt` and `measureCat35At` take a record.
@@ -456,7 +463,8 @@ Task 3's gate, re-run at the fitted record: bands 1, 3 and 4 pass, and band 2 fa
 conditions on AC, as at the R5 record. The largest AC move is 0.020 mV (band 4 Law 2, 71.906
 to 71.926 mV). The control DCs did not move at the printed 0.1 mV, and the p. 68 AC figures
 moved by at most 0.002 mV.
-**A refit decision is the controller's.**
+**Controller ruling: no refit.** The recomputed record moves the gate by at most 0.020 mV,
+and no band's pass or fail changes.
 
 ### Cat. 35 gate in the whole encoder
 
