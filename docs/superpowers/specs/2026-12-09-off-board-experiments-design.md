@@ -1,9 +1,11 @@
 # Bench experiment circuits, and the first two: `cmos-chaos-lfo` and `vco-current-drive`
 
 **Status:** design, awaiting owner approval. Nothing is built from this yet.
-**One question is open to the owner**, marked **OWNER** below. The other — which
-resistance floor binds — he answered on 2026-12-10, and the answer changed the
-architecture rather than the value. See "The RANGE control".
+**Two questions are open to the owner**, marked **OWNER** below: how far R9 may
+drop now that a startup hold exists, and whether the first task may be a
+measurement on his fabricated board. A third — which resistance floor binds —
+he answered on 2026-12-10, and the answer changed the architecture rather than
+the value. See "The RANGE control".
 
 ## Revision history
 
@@ -317,6 +319,10 @@ film is a physically large part and that is the price.
 | Q1 | 2N3904 | the sink. Model at `lib/sim/models/2N3904.spice` |
 | C9 | 100nF | decoupling at U2 |
 | C10 | 10µF | bulk |
+| Q2 | 2N7000 | **startup hold** — N-MOSFET, drain on the summing node, source to `gnd` |
+| C11 | 1µF | `vcc` to Q2 gate — couples the power-on step |
+| R13 | 1M | Q2 gate to `gnd` — sets the hold time, τ = 1 s |
+| D1 | 1N4148 | cathode on Q2 gate, anode on `gnd` — clamps and resets C11 |
 
 **Stage A is U2A as a follower** over a passive three-resistor summer:
 V_ctrl = (V_DEPTH + V_CENTRE) × 0.199, so **both wipers at the rail give
@@ -421,6 +427,101 @@ and uncontrolled*. Exploring it deliberately, from a current-limited source, is
 a different experiment, and the present design forbids it rather than
 supporting it.
 
+### The startup hold, and why it is ours rather than ElectroSmash's
+
+The owner, 2026-12-10: *"we should also explore the anti-latch-up circuit
+described in the electrosmash analysis document"*. Transcribed into
+`docs/pt2399-core/DATASHEET.md` under "The anti-latch-up circuit on that same
+page", with its evidence quality recorded there.
+
+**IT IS NEEDED HERE FOR A SPECIFIC REASON, which G341 created.** With RANGE at
+zero the floor is 1170 Ω. That is below ElectroSmash's stated 2 KΩ power-on
+minimum and only 17 % above Princeton's note 5. **A power cycle with the knob
+down is therefore the one setting most likely to be used and the one most
+exposed**, and nothing in the circuit stopped the sink conducting at power-on.
+The hold makes where RANGE is set irrelevant to starting.
+
+**ITS TOPOLOGY IS NOT A TRANSCRIPTION, AND MUST NOT BE READ AS ONE.**
+ElectroSmash's schematic exists only as images that were not retrievable, so
+what carries over is the *requirement* — hold pin 6 above the floor for longer
+than the 400 ms auto-reset, then get out of the way — and not a circuit. The
+part types the page does give (BC337, 1N4001, an RC) are not what is used below,
+and that is deliberate: see the arithmetic.
+
+**Its own example values fail its own requirement**, which is the argument for
+sizing ours independently. The page states R = 100K, C = 1µF with a time
+constant of *"1 s"* and *"more than 1 second of start-up time"*. **100 KΩ × 1 µF
+is 0.1 s.** A single-pole decay from 5 V with that constant holds a switch on
+for 51 ms to 183 ms across any threshold from 0.8 V to 3.0 V — **every one of
+them shorter than the 400 ms it is supposed to outlast.**
+
+**What is used here, and why a MOSFET rather than the page's BJT.** C11 couples
+the power-on rail step onto Q2's gate, which starts near 5 V and decays through
+R13 with τ = 1 s; Q2 shunts the summing node to ground while it conducts, so
+V_ctrl is 0, Q1 is off, and pin 6 sees only R10's 47 KΩ. **A MOSFET gate draws
+no current, so the decay is a pure exponential**; a bipolar base clamps at its
+V_BE and the capacitor then discharges through the junction instead of the
+resistor, which is what makes the page's BJT timing hard to predict and
+beta-dependent. D1 clamps the gate on power-down, when C11 would otherwise drive
+it to −5 V, and in doing so discharges C11 so a fast power cycle still starts
+held — the job the page assigns to its diode.
+
+| Gate threshold | Hold time at τ = 1 s |
+| --- | --- |
+| 0.8 V | 1833 ms |
+| 2.1 V | 868 ms |
+| 3.0 V | 511 ms |
+
+**The 2N7000's threshold is specified over 0.8-3.0 V and every point in that
+range clears 400 ms**, so the hold does not depend on which part is fitted —
+which is the property the page's values lack. The cost is up to ~2 s before the
+delay responds after power-on.
+
+**No new model kind.** `lib/model/kinds.ts` has no `mosfet`, and this design does
+not add one: `circuits/h7-seed-bench/parts.ts` already models TO-92 MOSFETs as
+`kind: "ic"` with an open pin vocabulary, and Q2 follows that precedent.
+
+**It is NOT in the signal path, which rules out the cheaper version.** A
+capacitor on the summing node would hold V_ctrl low at power-on with one part
+and no transistor — and would also low-pass the modulation at about 0.24 Hz,
+destroying the audio-rate FM the LFO exists to produce. Q2 is off and
+contributing only leakage once the hold releases.
+
+### OWNER QUESTION — how far down should R9 go now?
+
+**The hold changes what bounds the floor, and the new bound is Princeton's
+rather than ElectroSmash's.** If the resistance floor is only a start-up
+constraint — which note 5's *"when power on"* supports and ElectroSmash asserts,
+but which Princeton nowhere confirms — then after start-up the binding limit is
+**Icc, which the datasheet does state: 15 mA typical, 30 mA maximum.**
+
+| R9 | Floor | Fast end | Pin 6 draw | Icc total vs. 30 mA max |
+| --- | --- | --- | --- | --- |
+| **1K2 (current)** | 1170 Ω | 46.5 ms | 1.71 mA | 16.7 mA |
+| 470 Ω | 465 Ω | 36.4 ms | 4.28 mA | 19.2 mA |
+| 220 Ω | 219 Ω | 32.9 ms | 9.09 mA | 24.0 mA |
+| 100 Ω | 100 Ω | 31.1 ms | 19.9 mA | **~35 mA, over the maximum** |
+
+**My recommendation is 470 Ω**, for three reasons that are not just "lower is
+more extreme". It lands on 36.4 ms against ElectroSmash's independently stated
+practical minimum of 35 ms, so two sources agree there. Icc stays at 19.2 mA
+against a 30 mA maximum. And it widens the sweep to 15.6:1 from 12.2:1.
+
+**220 Ω is available if he wants the Icc wall**, at 24.0 mA. **Below that the
+part is out of specification on supply current for almost nothing**: the
+ElectroSmash fit's own asymptote is 29.70 ms, so 100 Ω buys 1.8 ms over 220 Ω
+while exceeding the maximum — which is exactly what the page means by *"an
+increase in the current demand without shorting the delay time"*, now with a
+number on it.
+
+**Why this is his and not mine.** Dropping R9 below 1 KΩ rests on reading note
+5 as a start-up constraint. That reading is an inference from an ambiguous
+translated sentence plus an uncited third-party claim, and R9 is the one part
+holding the bound. `CLAUDE.md` forbids the agent producing an artifact from
+authoring its acceptance criteria, and this is one. **The hold goes in either
+way** — it is a strict improvement at any R9 — so a decision to leave R9 at 1K2
+costs nothing already built.
+
 ## What must be transcribed first
 
 **No value above is committed until these are read from a named datasheet
@@ -438,6 +539,18 @@ Every rate figure here is a rule of thumb and is marked as one.
    minimum, and this design runs a 5 V span.
 3. **2N3904 h_FE at 50 µA to 1.2 mA.** Low-current beta sets the base current
    U2B must supply and whether R8 at 47K is right.
+4. **2N7000 V_GS(th), and its Icc-relevant siblings.** The hold-time table above
+   spans 0.8 V to 3.0 V because that is the threshold range this agent carried
+   **from memory**, which is exactly what this section exists to forbid. The
+   conclusion is robust — every point in that span clears 400 ms, and the span
+   is wide enough that a narrower real one cannot break it — but the span itself
+   is unverified and the table must be regenerated from a cited revision.
+5. **Icc, re-read against the R9 decision.** The 15 mA typical and 30 mA maximum
+   figures are already transcribed in `DATASHEET.md` from Princeton V1.6. The
+   R9 table treats them as a budget that pin 6's draw adds to, which is an
+   assumption about how the part's supply current is specified — whether the
+   quoted Icc already includes a pin-6 path at some reference resistance is
+   **NOT STATED**, and if it does, the totals in that table double-count.
 
 ## Tests
 
@@ -462,6 +575,14 @@ Every rate figure here is a rule of thumb and is marked as one.
   fails.
 - **The ring is asserted closed** — each of the three oscillators both drives
   one coupling resistor and is driven by one. A chain fails.
+- **The startup hold outlasts the auto-reset at every gate threshold in the
+  fitted part's range**, not just at its typical value — the test sweeps the
+  threshold span and asserts the shortest hold still exceeds the 400 ms it reads
+  from `DATASHEET.md`. It is written this way because ElectroSmash's published
+  values fail precisely this assertion, at every point in the same span.
+- **Q2 shunts the summing node and nothing else**: the test asserts its drain is
+  on the summing node and not in the pin-6 path, so the hold can never become a
+  second current route into pin 6 — the fault class R8 and R11 exist to bound.
 - Every unused 40106 inverter input is bound to `gnd`; the test names them.
 - The sink's maximum current lands on a delay inside the range Table 1
   tabulates.

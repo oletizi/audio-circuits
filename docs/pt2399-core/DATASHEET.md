@@ -153,6 +153,94 @@ Two further things that page adds, both design inputs:
   Princeton's 1% at 342 ms. Table 1's top row is not the part's limit; it is the
   limit of what Princeton tabulated.
 
+## The anti-latch-up circuit on that same page, and what it reframes
+
+Read 2026-12-10 from the same mirror. **The circuit's schematic is in images
+(`pt2399_latch_up_circuit.png`, `PT2399_power-on.png`) which were not
+retrievable, so its topology is NOT TRANSCRIBED here and must not be inferred
+from the prose.** What the text states is below; what it does not state is
+marked.
+
+**LATCH-UP IS A POWER-ON PHENOMENON ON THAT PAGE, NOT A CONTINUOUS ONE, and
+that is the part that matters.** Verbatim:
+
+> *"if the delay resistance from pin 6 to ground is less than 2kΩ then the
+> PT2399 may latch-up, which will make the chip to crash and stop."*
+
+> *"If a very short delay time is required, ensure that the delay resistance is
+> greater than 2kΩ for the first 400ms after power on."*
+
+> *"After the first 400ms, the pin6 resistance to ground can go as low as
+> needed."*
+
+> *"Once the oscillator has started, there is no need for 2K a minimum resistor
+> (R)"* — the page's own wording, garbled in the mirror.
+
+**Princeton's note 5 reads the same way, and this is a reading rather than a
+quotation.** Note 5 as transcribed above says *"We do not recommend the "R" value
+below 1KΩ when power on"* — **"when power on"**. That phrasing supports a
+start-up constraint rather than a continuous one, and ElectroSmash asserts the
+same thing independently. **But Princeton never says the converse**: nowhere does
+the datasheet state that the floor stops applying once the oscillator is
+running. **So "the floor is a start-up constraint" is an INFERENCE from an
+ambiguous translated note plus an uncited third-party claim. It is not a
+transcribed fact, and it is a decision for the owner rather than an agent.**
+
+**What the page states about the circuit's parts** — types and values only, no
+designators and no connections:
+
+- An RC timer. *"R = 100K"* and *"C = 1uF"* are given as the example values.
+- *"The diode can be any 1N4001 or similar."* Stated role: it protects the
+  transistor during a fast supply drop by discharging the capacitor, so current
+  does not flow through the transistor base.
+- *"The transistor can be any generic BC337 or similar."*
+
+**Stated mechanism:**
+
+> *"The Anti Latch-Up Circuit will ensure that the resistance from pin 6 to
+> ground is higher than 2K during power-on."*
+
+> *"so the system starts with a high impedance on pin 6 and then it is removed
+> after power on so the PT2399 can accomplish shorter delay times."*
+
+The page says the time constant *"is set to be significantly longer than the
+reset time (400ms in the datasheet)"*, attributing the 400 ms to the datasheet
+without quoting the passage. (The 400 ms auto-reset is transcribed from
+Princeton above, so that attribution checks out.)
+
+**THE PAGE'S OWN EXAMPLE VALUES FAIL THE PAGE'S OWN REQUIREMENT, and this is
+why a transcription is worth more than a reading.** It states
+*"Using any values of R=100K and C=1uF of higher will give more than 1 second of
+start-up time"* and gives the time constant as 1 s. **100 KΩ × 1 µF is 0.1 s,
+not 1 s** — off by a factor of ten. A single-pole decay from 5 V with that time
+constant holds a switch on for 51 ms to 183 ms across any plausible threshold
+between 0.8 V and 3.0 V, **all of which are SHORTER than the 400 ms window the
+circuit exists to outlast.** Either the stated values or the stated time
+constant is wrong; the page gives no way to tell which. Any implementation must
+size its own timer rather than copy those values.
+
+**No evidence is cited for the circuit or for the 2 KΩ threshold.** No datasheet
+passage, no measurement, no application note, no test. The page claims one
+variant *"will ensure that the circuit will always start under any condition"*
+with nothing shown. The only citations in the surrounding text are the 400 ms
+reset and a 10K-50K pot range, both attributed to the datasheet.
+
+**One further floor the page gives, and it is a current claim rather than a
+latch-up one:** *"using an R smaller than 100ohms will just cause an increase in
+the current demand without shorting the delay time."* Its stated practical
+delay range is 35 ms to 600 ms.
+
+**AND THAT IS WHERE PRINCETON BINDS AGAIN, WHICH IS THE USEFUL FINDING.** If the
+resistance floor really is only a start-up constraint, the limit on how low pin 6
+may go afterwards is **Icc, which Princeton does state**: 15 mA typical, 30 mA
+maximum. At V₆ = 2.5 V a 470 Ω path draws 5.3 mA, a 220 Ω path 11.4 mA, and a
+100 Ω path 25 mA — so 100 Ω alone would put the part over its maximum supply
+current, and the page's own observation that it buys no delay is corroborated by
+its own fit: the curve's asymptote is 29.70 ms, and 220 Ω already reaches
+32.9 ms. **So the binding limit below 1 KΩ is a datasheet figure and not an
+ElectroSmash assertion**, which is a better bound than either resistance floor.
+
+
 The page does **not** address pins 7 and 8 at all, so CC0 and CC1 remain
 undocumented in both sources.
 
