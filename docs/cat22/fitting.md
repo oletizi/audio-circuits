@@ -326,10 +326,10 @@ with its violation.
 - **Chosen: VTO -3 V, IDSS 1 mA, BETA 1.111e-4,** the only point with three feasible bands.
   No point of the 18-point grid, at 100 evaluations per point, made all four feasible; 67 of
   the 72 searches stopped at that cap unconverged (`fit-convergence.md`).
-- At the five points ranked 2-6, band 2 is feasible alone. The shared FET trades band 2
-  against the other three.
+- At the five points ranked 2-6, only band 2 was found feasible. Within this budget the
+  shared FET appears to trade band 2 against the others; joint feasibility is open, not shown.
 - The chosen point is on the grid's IDSS edge: 1 mA is the 2N5457 datasheet minimum
-  (`select.ts`). Bands 1, 3 and 4 improve as IDSS falls (at VTO -3 V: violation 2.88 / 1.27 /
+  (`select.ts`). The best found for bands 1, 3, 4 improves as IDSS falls (VTO -3 V: 2.88 / 1.27 /
   0 at 5 / 3 / 1 mA for band 1; 2.85 / 1.25 / 0 for band 3; 2.86 / 1.26 / 0 for band 4).
 - Search bounds: at the chosen point no band's best has a value on a bound. At other points
   a value sat on a bound at 4 of 18 points (bands 1, 2, 3) and at 5 of 18 points (band 4).
@@ -354,7 +354,7 @@ the FET rounded to VTO -3 V, BETA 1.11e-4, which is also in `SPF321_SHUNT.spice`
   arbitrary as shipped. R111 7.82M and R411 7.63M are one such split, not a near-bound value.
   These two flat directions plausibly explain band 1 reaching the 300-evaluation cap in
   stages a and c (`fit-convergence.md`). Equivalents from the unrounded `ohms`; the rounded
-  values agree to the figures shown, except band 3's Rn17‖Rn18 (622.1).
+  values agree to the figures shown.
 
 ### Gate (operator decision 4), on the rounded values and FET
 
@@ -408,11 +408,10 @@ p. 68 check (operator decision 1): Law 2 at 40 mV in, and Law 1's output against
 
 ### Shape check (G1, G3)
 
-`tools/cat22-fit/shape.ts`, on each band's stage-c result.
-- G1 asks that the output rise across Gain, Law 1 and Law 2, and that the incremental gain
-  fall with level.
-- G3 asks that the control DC rise with level.
-- G2 is the decoder sketch and does not apply to an encoder fit.
+`tools/cat22-fit/shape.ts`, on each band's stage-c result. G1: the output rises across Gain,
+Law 1 and Law 2, and the incremental gain falls. G3 as run: the control DC rises. That is not
+G3's observable: the sketch is the differential (side-chain) component against input, which is
+the band output AC. G2 is the decoder sketch and does not apply to an encoder fit.
 
 | Band | Output rises | Incremental gain, Gain to Law 1 then Law 1 to Law 2 (V/V) | Control rises | G1 | G3 |
 | --- | --- | --- | --- | --- | --- |
@@ -421,10 +420,11 @@ p. 68 check (operator decision 1): Law 2 at 40 mV in, and Law 1's output against
 | 3 | yes | 5.33 then 0.31 | yes | passes | passes |
 | 4 | yes | 5.31 then 0.31 | yes | passes | passes |
 
-The shape check influenced no fitted value. Every band's best candidate passes it, so it
-chose between no candidates. G1 (pc-01, pc-04, pc-07) and G3 (pc-03, pc-06, pc-09) are
-checked, with no influence, and no `informedBy` names them. Band 2 passes the shape check
-while failing the printed ranges: its law has the right shape but too little compression.
+No fitted value was influenced, and for a feasible candidate none can be: the AC windows are
+ordered and disjoint, so the output rises and the incremental gain falls (at least 4.6, then
+at most 0.55 V/V); G3's output-AC form is implied likewise. Control DC is a Cat. 35 diagnostic
+and soft target, not a G3 comparison. Only the printed ranges acted on selection; G1 (pc-01,
+pc-04, pc-07) and G3 (pc-03, pc-06, pc-09) stay descriptive, and no `informedBy` names them.
 
 ## Task 4: the fitted card in the whole encoder
 

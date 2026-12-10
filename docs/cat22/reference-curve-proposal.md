@@ -28,10 +28,12 @@ BETA 1.11e-4), one shared parameter set for all four bands (operator decision 2)
 - **Band 2 fails them. It compresses too little.** Its AC outputs are 15.81 / 51.98 /
   82.93 mV against 16-18 / 55-65 / 67-77 mV (Gain, Law 1, Law 2), in the harness and in the
   encoder (15.814 / 51.986 / 82.949 mV). Its output DC is in range.
-- The cause recorded in `fitting.md`, "Grid table": the shared FET trades band 2 against the
-  other three. No point of the 18-point grid, at 100 evaluations per point, made all four
-  bands feasible (`fit-convergence.md`). At the five points where band 2 was feasible, the
-  other three were not.
+- What the search found (`fitting.md`, "Grid table"): no point of the 18-point grid, at 100
+  evaluations per point from one stage-a start, made all four bands feasible, and 67 of the 72
+  searches stopped at that cap (`fit-convergence.md`). At the five points where band 2 was
+  found feasible, the other three were not found feasible within that budget. Within it, the
+  shared FET appears to trade band 2 against the others. **Whether a shared FET can place all
+  four bands inside their ranges is open, not shown infeasible.**
 
 What this means for the curve set is in "Band 2 and the curve set" below. A refit is the
 operator's call. This plan proposes it as an option and does not perform it.
@@ -157,8 +159,8 @@ What band 2's fit shows (`fitting.md`, "Band 2"): band 2's R208 is 10K against 4
 1, 3 and 4. R211‖R212 is 171 ohm against R210 2.7M, a gate-divider ratio of 0.99994, the
 most coupling the topology allows; R217 753k beside R218 681 gives 680.4 ohm, so R217 is
 effectively open. Both gain-law knobs are at their effective stops. The chosen FET sits on
-the grid's IDSS edge (1 mA, the datasheet minimum), and bands 1, 3 and 4 improve as IDSS
-falls.
+the grid's IDSS edge (1 mA, the datasheet minimum), and the best found for bands 1, 3 and 4
+improves as IDSS falls (within 100 evaluations per point).
 
 - **(a) Refit before generating.** This means refitting band 2 under a changed rule. Under
   operator decision 2's shared FET, no grid point, at 100 evaluations per point, had four
@@ -172,12 +174,18 @@ falls.
   bounds, the third the plan's grid. This plan performs none of them. Before any of them, re-reading
   R208 on the scan is a cheap records check, since band 2's 10K is what sets it apart.
   - **Diagnostic, offered, not run:** map band 2's violation over Rn01‖Rn02 × Rn17 at the
-    chosen FET, with Rn11‖Rn12 held at its stop. It is about 100 harness evaluations, and
-    it separates "infeasible at this FET" from "search artifact" (band 2's stage-b search
-    stopped at its cap there; `fit-convergence.md`).
+    chosen FET, with Rn11‖Rn12 held at its stop: a 10 × 10 map proposed here, 100 harness
+    evaluations. It separates "infeasible at this FET" from "search artifact" (band 2's
+    stage-b search stopped at its cap there; `fit-convergence.md`).
+  - **Refinement, offered, not run:** refine the near-feasible shared points (VTO -3 V at
+    IDSS 1 and 3 mA, and between them) jointly for all four bands, from several independent
+    starts and with a larger budget than 100 evaluations. Together with the diagnostic, it
+    settles shared-FET feasibility before the model's scope (decision 2) is changed.
 - **(b) Generate as fitted, with band 2's state recorded** in every affected fixture. The
   stock curves in band 2's range then carry an error larger than the proposed ±0.5 dB at
-  band 2's own output.
+  band 2's own output. Before any numerical error is attached to an affected stock fixture,
+  measure how band 2's discrepancy propagates to pin 4 across the affected stock
+  configurations. The fixtures stay Reconstruction agreement.
 - **(c) Generate the unaffected set first** (studio trick, direct path, single bands 1, 3, 4),
   and defer the stock curves to after a refit.
 
@@ -452,13 +460,17 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   - use another print of the figure;
   - find the same characteristic in another source.
   Any figure from these would be new evidence, set before any comparison.
-- **O3. Band 2** (item 1): refit, generate as fitted, or generate the unaffected set first;
-  and whether to run the band 2 diagnostic (option (a)) before deciding.
+- **O3. Band 2's failed gate needs its own explicit ruling** (item 1), separate from
+  approving the tolerances. No fixture is generated before it. It says whether the
+  provisional fit may be used and where (option (a), (b) or (c)), and whether to run the band
+  2 diagnostic and the shared-point refinement (option (a)) first.
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
 
 ## 5. What the following plan does once these are approved
 
+- **Starts only after the operator's explicit ruling on band 2's failed gate (O3).**
+  Approving the tolerances does not clear it.
 - **Generates the approved curves** (the approved subset of C1-C6, at the approved levels,
   frequencies and variants) from the fitted card, or from the refitted card if the operator
   orders a refit first.
