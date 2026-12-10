@@ -17,7 +17,7 @@ import { INVOCATIONS_FILE } from "../../tools/pcb/engine-invocations.ts"
 import { stageCandidate } from "../../tools/pcb/candidate.ts"
 import type { CheckResult, Verdict } from "../../tools/pcb/run-checks.ts"
 import type { EngineHalf } from "../../tools/pcb/run-layout.ts"
-import { fromRun, outlineCandidates, readSizeRecords, SEARCH_STOPPED, searchOutline, SIZE_SEARCH_FILE, SIZE_SEARCH_RECORDS } from "../../tools/pcb/size-search.ts"
+import { fromRun, outlineCandidates, readSizeRecords, seedInProcess, SEARCH_STOPPED, searchOutline, SIZE_SEARCH_FILE, SIZE_SEARCH_RECORDS } from "../../tools/pcb/size-search.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { BENCH, copyBenchBoard } from "./bench-board-copy.ts"
 
@@ -246,3 +246,15 @@ describe("R24: what a finished run records", () => {
   })
 })
 
+describe("a seed in its own process", () => {
+  test("a run-layout-cli process that refuses is a refusal carrying its REFUSED line", async () => {
+    const root = freshTempScratch("size-search-process-")
+    const config = loadPcbBoardConfig(copyBenchBoard(path.join(root, "board")))
+    const staged = await stageCandidate(config, 150, 108, path.join(root, "candidate"))
+    // A staged criterion edited by a byte: the child refuses at its approval check, before any engine step.
+    fs.appendFileSync(path.join(staged.dir, "placement-rules.json"), " ")
+    await expect(seedInProcess(staged, 1)).rejects.toThrow(/^REFUSED: [\s\S]*placement-rules\.json/)
+    expect(fs.readFileSync(path.join(staged.dir, "seed-1.log"), "utf8")).toContain("REFUSED:")
+    expect(fs.existsSync(path.join(staged.dir, "runs", "1"))).toBe(false)
+  }, 120_000)
+})

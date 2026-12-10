@@ -189,15 +189,15 @@ const RUN_LAYOUT_CLI = path.join(import.meta.dir, "run-layout-cli.ts")
  * would run one after the other. The process's output goes to `<dir>/seed-<seed>.log`; its `runs/<seed>/` is its own.
  * A process that exits non-zero refused, and the refusal is its last `REFUSED:` line.
  */
-async function seedInProcess(staged: PcbBoardConfig, seed: number): Promise<RunOutcome> {
+export async function seedInProcess(staged: PcbBoardConfig, seed: number): Promise<RunOutcome> {
   const logFile = path.join(staged.dir, `seed-${seed}.log`)
   const child = Bun.spawn([process.execPath, RUN_LAYOUT_CLI, staged.dir, String(seed)], { stdout: Bun.file(logFile), stderr: "pipe" })
   const stderr = await new Response(child.stderr).text()
   const exit = await child.exited
   fs.appendFileSync(logFile, stderr)
   if (exit !== 0) {
-    const refusal = stderr.split("\n").find((l) => l.startsWith("REFUSED:")) ?? `run-layout-cli exited ${exit} (see ${logFile})`
-    throw new Error(refusal)
+    const at = stderr.indexOf("REFUSED:")
+    throw new Error(at < 0 ? `run-layout-cli exited ${exit} without a REFUSED line (see ${logFile})` : stderr.slice(at).trim())
   }
   return readRunOutcome(path.join(staged.dir, RUNS_DIR, String(seed), MANIFEST_FILE))
 }
@@ -277,7 +277,7 @@ export async function searchOutline(
         fs.mkdirSync(path.join(copies, String(seed)), { recursive: true })
         fs.copyFileSync(path.join(dir, RUNS_DIR, String(seed), MANIFEST_FILE), path.join(copies, String(seed), MANIFEST_FILE))
       } catch (error) {
-        result = { seed, verdict: "refused", failing: [`the run refused: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`] }
+        result = { seed, verdict: "refused", failing: [`the run refused: ${error instanceof Error ? error.message.split("\n").map((l) => l.trim()).filter((l) => l !== "").join(" / ") : String(error)}`] }
       }
       // From here to the write there is no await, so concurrent seeds never interleave a record update.
       log(`       ${key} seed ${seed}: ${result.verdict}${result.failing.length > 0 ? `: ${result.failing.join("; ")}` : ""}`)
