@@ -227,12 +227,19 @@ outputs in this network; it is the summing node alone.
 
 | Band driven | Frequency | Stock | R109, R209 removed | Rise |
 |---|---|---|---|---|
-| 3 | 1 kHz | 0.25134 | 0.41877 | 4.434 dB |
-| 3 | 9 kHz | 0.24699 | 0.39954 | 4.178 dB |
-| 3 | 20 kHz | 0.23166 | 0.34288 | 3.406 dB |
-| 4 | 1 kHz | 0.23393 | 0.38977 | 4.434 dB |
-| 4 | 9 kHz | 0.22989 | 0.37187 | 4.178 dB |
-| 4 | 20 kHz | 0.21562 | 0.31914 | 3.406 dB |
+| 3 | 1 kHz | 0.25133 | 0.41875 | 4.434 dB |
+| 3 | 9 kHz | 0.24699 | 0.39952 | 4.177 dB |
+| 3 | 20 kHz | 0.23166 | 0.34287 | 3.406 dB |
+| 4 | 1 kHz | 0.23393 | 0.38975 | 4.434 dB |
+| 4 | 9 kHz | 0.22988 | 0.37185 | 4.177 dB |
+| 4 | 20 kHz | 0.21561 | 0.31913 | 3.406 dB |
+
+Re-recorded with the card model's leakage resistors across C531 and C532 in place of the
+earlier test-only 1e9 ohm to ground (see "A DC path the circuit lacks" below). The figures
+first recorded with the stand-in were 0.25134, 0.41877, 4.434 dB (band 3, 1 kHz); 0.24699,
+0.39954, 4.178 dB (9 kHz); 0.23166, 0.34288, 3.406 dB (20 kHz); 0.23393, 0.38977, 4.434 dB
+(band 4, 1 kHz); 0.22989, 0.37187, 4.178 dB (9 kHz); 0.21562, 0.31914, 3.406 dB (20 kHz).
+The largest move is 0.001 dB in the rise.
 
 Assumptions, each stated in the test:
 
@@ -242,14 +249,17 @@ Assumptions, each stated in the test:
 - **Rail.** rail_18v at 18 V. D530 (tone switch) is left out: with the tone off it is
   reverse-biased.
 - **A DC path the circuit lacks.** C532 and C531 are in series with nothing else on their
-  junction, which makes the operating point singular. The test puts 1e9 ohm from that
-  junction to ground, a stand-in for leakage. A whole-card operating point will meet the same
-  junction, and the compressors' Cn00-Cn01 pairs are drawn the same way (U33,
-  `unresolved-card-model.md`).
+  junction, which makes the operating point singular. The network takes the card model's
+  leakage resistors across C531 and C532, 5.33 Mohm each, labelled "numerical
+  stabilization", Estimated (`model-additions.md`; U33, `unresolved-card-model.md`). They
+  replace a test-only 1e9 ohm from the junction to ground. The operating point at tp58
+  depends on their value by 3.5% over a hundredfold range ("Model additions: sensitivity",
+  below).
 - **Models.** Q530, Q531 BC168 (BC414B stand-in); D531, D532 1N914.
 
-**Operating point, against the manual (not asserted).** Common line 6.793 V; tp59 (Q530 e)
-6.174 V, where p. 61 gives 6.6 V; tp60 (Q531 c) 3.806 V, where p. 61 gives 3.0 V. The
+**Operating point, against the manual (not asserted).** Common line 6.792 V; tp59 (Q530 e)
+6.173 V, where p. 61 gives 6.6 V; tp60 (Q531 c) 3.807 V, where p. 61 gives 3.0 V; tp58
+3.820 V. (With the earlier 1e9 ohm stand-in: 6.793 V, 6.174 V, 3.806 V, and tp58 3.806 V.) The
 manual's stated tolerance is ±0.5 V (p. 60, note 2), so tp60 lies outside it. Not resolved:
 Q531's bias rests on the BC414B stand-in's gain and Vbe. Recorded, not adjusted (U34,
 `unresolved-card-model.md`).
@@ -316,3 +326,52 @@ The main-path figure sits close to the feedback pair's nominal gain, 1 + R548/R5
 in phase with pin 7: Q540 is common-base, so a rise at its emitter lowers the current it sinks
 from the summing node. No tolerance or expected value is set for either path, and this record
 does not propose one.
+
+## Model additions: sensitivity
+
+Recorded by `tests/circuits/cat22-model-additions.test.ts` (logged, not asserted; the test
+asserts only that each run completes). The model additions are the leakage resistors across
+C531, C532 and each compressor's Cn00 and Cn01, 5.33 Mohm each, "numerical stabilization",
+Estimated (`model-additions.md`; U33). Each figure is taken with every addition multiplied by
+0.1, 1 and 10 (`scaledAdditions`). The change is |value at x10 - value at x0.1| / |value at
+x1|.
+
+### Summation fixture, operating point
+
+The network and its DC assumptions are those of "Lift at the full summing node" above
+(`tests/circuits/cat22-summing-fixture.ts`), band 3 driven, all four Rn09 present. The two
+capacitors' terminals are the common line (C532 +), the junction, and tp58 (C531 -).
+
+| Node | x0.1 (533 kohm) | x1 (5.33 Mohm) | x10 (53.3 Mohm) | Change |
+|---|---|---|---|---|
+| summation_common_line | 6.783867 V | 6.792252 V | 6.793133 V | 0.14% |
+| summation_clipper_coupling_mid (the junction) | 5.362958 V | 5.306212 V | 5.300176 V | 1.18% |
+| tp58 | 3.942049 V | 3.820171 V | 3.807218 V | 3.53% |
+
+tp58 moves most because the leakage current down the C532-C531 chain, from the 6.8 V common
+line, flows on through R537 (47K) to Q531's collector: at 5.33 Mohm per capacitor it lifts
+tp58 by about 13 mV over tp60, at 533 kohm by about 0.13 V.
+
+### Band 3 compressor fixture: not run (singular)
+
+The isolated band 3 compressor (`tests/circuits/cat22-compressor-fixture.ts`) does not reach
+an operating point, with or without the additions, at any scale. ngspice reports:
+"singular matrix: check node compressor_band3_limiter_coupling_mid", then "Dynamic gmin
+stepping failed", "True gmin stepping failed", "source stepping failed". That node is the
+junction of C305 and C304 (10/16 each), the limiter's coupling pair: a third series
+electrolytic pair with no DC path, the same in every band, that U33 did not list and the
+additions do not cover. So neither the compressor operating point nor the detector transient
+(1 kHz, 0.1 V peak burst from 20 ms to 70 ms, test point 29 traced) is recorded. The test
+for each fails and says so; no part was added to make it run.
+
+### Largest change
+
+**3.53%**, at tp58 in the summation fixture, over 1%: the stabilization is material to the
+addition stage's operating point. U33 stays open with this figure
+(`unresolved-card-model.md`).
+
+The band-split residual (`cat22-filters.test.ts`) and the Output 2 AC record
+(`cat22-output2.test.ts`) are built from the filter blocks and the Output 2 amplifier, which
+contain none of the paralleled capacitors. No addition enters either network, so their figures
+at 20 Hz, 1 kHz and 20 kHz are unchanged by construction (0 dB; the test asserts that no
+addition lies in either network).
