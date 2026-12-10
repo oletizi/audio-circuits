@@ -623,3 +623,39 @@ charging edge_weight * (edge_halo - gap)^2 for a part whose courtyard is within 
 is the patched margin), and the edge receptacles are locked during that polish (place_seed.py:431, lock_refs=edge_refs), so it cannot pull
 them back off their seats; the proof run's 0.500 mm figures are after the polish. Cost if wrong: an edge part now seats as close as the board's copper-edge clearance, so a
 part whose body must stand further in needs a band that says so; the patch is local and acquire refuses loudly if it stops applying.
+
+CR-BENCH-ENGINE-VIA-FLOOR
+
+Controller rulings R32, R32a and R32b (Task 10), implemented: the engine never lays a via below the fab floor it was given, the same class
+as R29. The approved route-fab-floor.txt sets the bench's via floor at 0.8 mm on a 0.4 mm drill and reaches the router as --fab-overrides,
+which pins the engine's floor ladder to that one rung. The pinned router's KiCad-oracle recheck, inside route.py's finalize, ignored it:
+py_router/kicad_oracle.py:1864-1865 (the exact-fill tier) and :2137 (the main link ladder) each try a hard-coded (0.45, 0.2) via after
+the configured one. On the 160x108 seed 1 proof run (CR-BENCH-ENGINE-EDGE-MARGIN) that laid five /GND vias at 0.45 / 0.2, and the
+routed-survey check refused the board. The repository carries tools/krt/patches/oracle-via-floor.patch, the third `patch` line in krt.pin:
+both ladders skip any rung whose diameter or drill is below fab_tiers.fab_floor_for_param('via_size' / 'via_drill', the board's copper
+layer count) - the floor the CLI installed with set_default_fab_tier from --fab-overrides, the same lookup the strap patch uses - and say
+so in the route log; a board with no copper layers is refused. Nothing is defaulted: with no override file the floor is the tier's deepest
+rung (0.25 / 0.15 on two layers), so the 0.45 rung stays exactly as before. Other places the router path could go below the floor through
+a hard-coded value were read: REPAIR_MIN_TRACK_WIDTH 0.2 is the strap patch's (R29); kicad_oracle.py:778's (max(clearance, 0.2) + 0.1, 0.2,
+0.15) is the clearance of an island flood that picks an anchor and lays no copper; the max(clearance, ...) sites only raise; the fab tier
+tables are replaced by --fab-overrides on both boards. A search for literal via and track values in py_router found no other site; a
+sub-floor value computed elsewhere from a constant would not show in that search.
+
+THE BOX VERSION CHANGES, and that is ruling R32a. Its own approved route-fab-floor.txt sets the same 0.8 / 0.4 via floor, and its
+placement-policy.json says that file "pins the floor to one rung, which also disables escalation". The oracle's 0.45 / 0.2 rung bypasses
+exactly what the box's approved file states, and routed-survey (tools/pcb/run-checks.ts) would refuse any box run that used it. So the
+change differs for the box only where the box would otherwise break its own approved floor; no box file is edited. Its committed board
+has no 0.45 via; whether a box run ever reached the rung is not known.
+
+NOT RE-PINNED, ruling R32b. Upstream v0.23.0 (#1170) replaced both literals with oracle_via_rungs, whose single descent rung comes from
+fab_tiers.escalation_rungs and so honours --fab-overrides; v0.24.18 and the default branch (713b37c1) carry it. This patch is a backport
+of that behaviour. A re-pin would move hundreds of other engine behaviours under both boards mid-search, and every earlier engine ruling
+(R29, R31) and the box's records would need re-proving. A future re-pin to v0.23.0 or later drops this patch and keeps the other two
+(the strap patch and the edge-margin patch, both still needed at v0.24.18).
+
+Tests: tests/krt/via-floor-patch.test.ts runs the real engine: all three patches apply in krt.pin order to the pinned commit's files;
+under each board's approved floor file, read by the engine's own --fab-overrides parser, the engine's rung gate puts 0.45 / 0.2 below the
+floor and 0.8 / 0.4 not, and both oracle ladders carrying the rung are guarded; with no floor file the rung is kept. It fails on the
+unpatched engine (no gate, no guarded ladder). It does not drive the oracle end to end, which needs a kicad-cli report with unconnected
+links; the size search's next routed board is where that shows. Cost if wrong: a link that a 0.45 via would have completed is left
+unrouted and reported (engine-connected, kept-parts), instead of being routed illegally and refused by routed-survey.
