@@ -29,8 +29,25 @@
 #   upstream on 2026-12-10: v0.24.18 and the default branch (713b37c1) still
 #   take max(). Decision: docs/h7-seed-bench/decisions.md,
 #   CR-BENCH-ENGINE-EDGE-MARGIN.
+#
+# oracle-via-floor.patch - the KiCad-oracle recheck in route.py's finalize
+#   (py_router/kicad_oracle.py, the exact-fill tier and the main link ladder)
+#   tried a hard-coded 0.45/0.2 mm via after the configured one, ignoring the
+#   --fab-overrides floor that pins the ladder to one hard rung (0.8/0.4 on
+#   both h7 Seed boards): five /GND vias at 0.45/0.2 on the bench's 160x108
+#   proof run, refused by routed-survey. The patch skips any via rung below
+#   fab_floor_for_param('via_size'/'via_drill') - the floor the CLI installed.
+#   Without overrides the floor is the tier's deepest (0.25/0.15 on 2 layers),
+#   so the 0.45 rung stays. A BACKPORT: upstream v0.23.0 (#1170) replaced
+#   both literals with oracle_via_rungs, whose one descent rung comes from
+#   fab_tiers.escalation_rungs and so honours --fab-overrides. A re-pin to
+#   >= v0.23.0 drops this patch and keeps the two above (checked at
+#   v0.24.18). Not re-pinned (ruling R32b): a re-pin moves hundreds of other
+#   engine behaviours under both boards. Decision:
+#   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-VIA-FLOOR.
 url    https://github.com/drandyhaas/KiCadRoutingTools.git
 tag     v0.21.3
 commit  749cfa8333765288a807f825064b68015fd10ea9
 patch   tools/krt/patches/route-finalize-strap-floor.patch
 patch   tools/krt/patches/place-edge-margin.patch
+patch   tools/krt/patches/oracle-via-floor.patch

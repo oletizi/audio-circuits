@@ -1,0 +1,55 @@
+diff --git a/py_router/kicad_oracle.py b/py_router/kicad_oracle.py
+index b343e0b5b..78d4e1892 100644
+--- a/py_router/kicad_oracle.py
++++ b/py_router/kicad_oracle.py
+@@ -31,6 +31,27 @@ from typing import List, Optional, Tuple
+ 
+ from kicad_parser import Segment as _Seg, Via as _Via
+ 
++
++def _via_rung_below_fab_floor(pcb_data, via_size, via_drill):
++    """True when a via-ladder rung is smaller than the active fab floor.
++
++    Patch carried by digital-pedal-platform (tools/krt/patches): the oracle's
++    via ladders try a hard-coded 0.45/0.2 rung, which ignores a
++    --fab-overrides floor (0.8/0.4 on its boards) that pins the ladder to one
++    hard rung. The floor is the one the CLI installed with
++    set_default_fab_tier, read the way repair_planes' CLI reads it.
++    """
++    from fab_tiers import fab_floor_for_param
++    n_cu = len(getattr(pcb_data.board_info, 'copper_layers', None) or [])
++    if n_cu == 0:
++        raise RuntimeError(
++            "kicad oracle: the board declares no copper layers, so the fab "
++            "via floor for the via ladder cannot be resolved")
++    floor_d = fab_floor_for_param('via_size', n_cu)
++    floor_h = fab_floor_for_param('via_drill', n_cu)
++    return ((floor_d is not None and via_size < floor_d - 1e-9)
++            or (floor_h is not None and via_drill < floor_h - 1e-9))
++
+ KICAD_CLI_CANDIDATES = [
+     shutil.which('kicad-cli'),
+     '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli',
+@@ -1865,6 +1886,11 @@ def oracle_reconnect(board_file: str, net_names, config,
+                                  (0.45, 0.2)):
+                     if _vs > config.via_size:
+                         continue
++                    if _via_rung_below_fab_floor(pcb_data, _vs, _vd):
++                        print(f"    {net_name}: exact-fill via rung "
++                              f"{_vs}/{_vd} skipped (below the fab via "
++                              f"floor)")
++                        continue
+                     # #658: the tier routes with the same per-net power
+                     # layer discipline as the main ladder (closure over
+                     # _pw_cfg, bound per link before any tier call).
+@@ -2137,6 +2163,10 @@ def oracle_reconnect(board_file: str, net_names, config,
+             for vs, vd in ((config.via_size, config.via_drill), (0.45, 0.2)):
+                 if vs > config.via_size:
+                     continue
++                if _via_rung_below_fab_floor(pcb_data, vs, vd):
++                    print(f"    {net_name}: via rung {vs}/{vd} skipped "
++                          f"(below the fab via floor)")
++                    continue
+                 rung_cfg = _pw_cfg if vs == config.via_size else \
+                     replace(_pw_cfg, via_size=vs, via_drill=vd)
+                 rung_obstacles = base_obstacles

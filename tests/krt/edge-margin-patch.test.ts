@@ -36,7 +36,8 @@ function requireBuiltEngine(): void {
 
 test("the committed krt.pin names the edge-margin patch after the strap patch, and it drops max() for the edge", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
-  expect(pin.patches).toEqual([STRAPS, EDGE])
+  // The strap patch, then this one; tests/krt/via-floor-patch.test.ts covers the one after it.
+  expect(pin.patches.slice(0, 2)).toEqual([STRAPS, EDGE])
   const text = fs.readFileSync(path.join(REPO, EDGE), "utf8")
   expect(text).toContain("+++ b/py_placer/placement/quench.py")
   expect(text).toContain("-        margin = max(clearance, board_edge_clearance)")
@@ -46,11 +47,11 @@ test("the committed krt.pin names the edge-margin patch after the strap patch, a
   expect(text).not.toMatch(/^[+-].*self\.clearance/m)
 })
 
-test("both committed patches apply, in krt.pin order, to the pinned commit's own files", () => {
+test("every committed patch applies, in krt.pin order, to the pinned commit's own files", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "krt-edge-apply-"))
   try {
-    const files = ["py_router/route.py", "py_placer/placement/quench.py"]
+    const files = ["py_router/route.py", "py_placer/placement/quench.py", "py_router/kicad_oracle.py"]
     const archive = spawnSync("git", ["-C", engineDir(REPO), "archive", "--format=tar", pin.commit, ...files])
     if (archive.status !== 0) {
       throw new Error(`git archive of ${pin.commit} from ${engineDir(REPO)} failed: ${String(archive.stderr)}. Run \`make krt\`.`)
