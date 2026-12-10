@@ -1,5 +1,6 @@
-* SPF321 - N-channel junction FET (CAT22 card: Q180, the Qn01-Qn03 compressor FETs,
-* Q708 and others)
+* SPF321 - N-channel junction FET (CAT22 card: Q180, the Qn03 make-up amplifier input
+* FETs, Q708; the compressor shunt FETs Qn01/Qn02 take SPF321_SHUNT by designator
+* override, circuits/cat22/model-overrides.ts)
 *
 * EVIDENCE CLASS: ESTIMATED. No SPF321 datasheet, SPICE model or published electrical
 * cross-reference was found (searched 2026-12-09; see docs/cat22/devices.md). What IS

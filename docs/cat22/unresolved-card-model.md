@@ -45,6 +45,16 @@ BZY88 C9V1), which still have no model, so the stock card still throws at netlis
 
 ### U32. A per-designator model override
 
+**Closed 2026-12-09** (large-signal plan, Task 4). Decided keying: by sheet designator, with
+an evidence class and a basis recorded per entry (`CAT22_MODEL_OVERRIDES`,
+`circuits/cat22/model-overrides.ts`), applied before `TYPE_MODELS` through the same polarity
+check. The override covers Qn01 and Qn02 only (Q101, Q102, Q201, Q202, Q301, Q302, Q401,
+Q402), which take SPF321_SHUNT: by their sheet roles (`gain_element_shunt_fet1/2`) they are
+the shunt-FET attenuator, the variable resistors. Qn03 (`gain_element_amp_input_fet`) is the
+make-up amplifier's input FET, an amplifier use like Q180, and keeps SPF321 with Q180 and
+Q708. SPF321_SHUNT's parameters stay Estimated until fitted (U5). See `devices.md`, "Model
+overrides". The text below is kept as the record of the question.
+
 - **Question.** `buildBlock` chooses a part's model by its printed type alone
   (`circuits/cat22/build.ts`, `TYPE_MODELS` in `type-models.ts`). The compressor FETs
   Qn01-Qn03 therefore take the same SPF321 mapping as Q180, the band 1 follower biased near

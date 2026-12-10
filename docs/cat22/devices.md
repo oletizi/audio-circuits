@@ -12,7 +12,8 @@ Searched 2026-12-09.
 
 | Type | Card positions (examples) | Polarity | Model | Evidence class |
 |---|---|---|---|---|
-| SPF321 | Q180 (band 1 filter), Qn01-Qn03 (compressors), Q708 | N-channel JFET, depletion | Derived from the onsemi 2N5457 datasheet | Polarity Documented; parameters Estimated |
+| SPF321 | Q180 (band 1 filter), Qn03 (compressors' make-up amplifier), Q708 | N-channel JFET, depletion | Derived from the onsemi 2N5457 datasheet | Polarity Documented; parameters Estimated |
+| SPF321 at Qn01, Qn02 (override) | Q101, Q102, Q201, Q202, Q301, Q302, Q401, Q402 (compressors' shunt FETs) | N-channel JFET, depletion | SPF321_SHUNT: the SPF321's 2N5457 basis, pending fitting | Parameters Estimated ("Model overrides") |
 | BC168 | Q182, Q283 | NPN | Zetex BC414B parameters | Substitution Documented; parameters stand-in |
 | BC169 (and BC169C) | Q380 | NPN | Zetex BC414B parameters | Substitution Documented; parameters stand-in |
 | 2N4058 | Q181, Q381 | PNP | Zetex BC416A parameters | Substitution Documented; parameters stand-in, hFE cross-checked |
@@ -153,9 +154,9 @@ model through one explicit table, `TYPE_MODELS`. A printed type with no entry th
 is no default model. Every entry, with its basis:
 
 The card positions are every carried part of each printed type, listed from the sheet data
-(`circuits/cat22/sheet/`; regenerated 2026-12-09). The mapping is by printed type only, so
-every position of a type takes the same model: SPF321 covers the band 1 follower Q180, the
-twelve compressor FETs Qn01-Qn03 and Q708 alike (U32 in `unresolved.md`).
+(`circuits/cat22/sheet/`; regenerated 2026-12-09). The table maps by printed type only. A
+per-designator override, applied first, moves the eight compressor shunt FETs Qn01/Qn02 to
+SPF321_SHUNT ("Model overrides" below; U32 in `unresolved-card-model.md`).
 
 | Printed type | Card positions | Model | Basis |
 |---|---|---|---|
@@ -164,7 +165,7 @@ twelve compressor FETs Qn01-Qn03 and Q708 alike (U32 in `unresolved.md`).
 | BC169C | Q109, Q500, Q503, Q520, Q540 | BC169 | BC169 in the C gain group. The gain group is not modelled. The sheet's key makes every NPN except Q600 and Q704 equivalent to BC414LC, and the BC169 model is the BC414B stand-in for it. |
 | 2N4058 | Q104, Q106, Q181, Q204, Q206, Q280, Q304, Q306, Q381, Q404, Q406, Q481, Q501, Q522, Q542, Q603 | 2N4058 | The printed type's own model (above). |
 | BC214 | Q502 (drawn PNP) | 2N4058 | The sheet's key makes every PNP except Q703 equivalent to BC416LC. The 2N4058 model is the BC416A parameter set, the stand-in for BC416LC. No BC214 model of its own is registered. |
-| SPF321 | Q101, Q102, Q103, Q180, Q201, Q202, Q203, Q301, Q302, Q303, Q401, Q402, Q403, Q708 | SPF321 | The printed type's own model (above): parameters Estimated. One model for the band 1 follower, the compressor FETs and Q708 (U32). |
+| SPF321 | Q101, Q102, Q103, Q180, Q201, Q202, Q203, Q301, Q302, Q303, Q401, Q402, Q403, Q708 | SPF321 | The printed type's own model (above): parameters Estimated. Q101, Q102, Q201, Q202, Q301, Q302, Q401 and Q402 are overridden to SPF321_SHUNT ("Model overrides"); the table's SPF321 applies to Qn03, Q180 and Q708. |
 | 1N914 | D100-D106, D108, D200-D206, D208, D300-D306, D308, D400-D406, D408, D530, D531, D532, D700 | 1N914 | The printed type's own model (above). |
 | 1N4148 | D602, D603, D701, D702 | 1N4148 | The printed type's own model: NXP's published parameters (`lib/sim/models/1N4148.spice`). |
 | BC382 | Q700 | BC168 | NPN, so the sheet's key makes it equivalent to BC414LC; BC168 is the BC414B parameter set. No BC382 model of its own is registered. |
@@ -193,6 +194,46 @@ table. A printed type with no entry still throws.
 model name from `SuppliedValues`, and without one the build throws. Its polarity, read off
 its symbol, is carried on the sheet part (`polarity: "pnp"`). `buildBlock` refuses a
 supplied model whose `.model` line declares another polarity.
+
+## Model overrides (per designator)
+
+`CAT22_MODEL_OVERRIDES` (`circuits/cat22/model-overrides.ts`) maps a sheet designator to a
+registered model, with an evidence class and a basis per entry. `buildBlock` applies it
+before `TYPE_MODELS`. The override's model must be registered and pass the same kind and
+polarity check as a type mapping. An entry naming a designator the card does not carry
+throws, and so does an entry for a part whose model comes from `SuppliedValues`
+(`tests/circuits/cat22-model-overrides.test.ts`). The keying is by designator (U32, closed):
+the override records a fact about a position on the card, not about a printed type.
+
+| Position | Sheet role | Printed type | Model | Evidence | Basis |
+|---|---|---|---|---|---|
+| Q101 | gain_element_shunt_fet1 | SPF321 | SPF321_SHUNT | Estimated | Shunt FET of the compressor attenuator, used as a variable resistor; factory-selected (src-360-manual p. 56 [ed-360-manual]). |
+| Q201 | gain_element_shunt_fet1 | SPF321 | SPF321_SHUNT | Estimated | Shunt FET of the compressor attenuator, used as a variable resistor; factory-selected (src-360-manual p. 56 [ed-360-manual]). |
+| Q301 | gain_element_shunt_fet1 | SPF321 | SPF321_SHUNT | Estimated | Shunt FET of the compressor attenuator, used as a variable resistor; factory-selected (src-360-manual p. 56 [ed-360-manual]). |
+| Q401 | gain_element_shunt_fet1 | SPF321 | SPF321_SHUNT | Estimated | Shunt FET of the compressor attenuator, used as a variable resistor; factory-selected (src-360-manual p. 56 [ed-360-manual]). |
+| Q102 | gain_element_shunt_fet2 | SPF321 | SPF321_SHUNT | Estimated | As Q101. |
+| Q202 | gain_element_shunt_fet2 | SPF321 | SPF321_SHUNT | Estimated | As Q201. |
+| Q302 | gain_element_shunt_fet2 | SPF321 | SPF321_SHUNT | Estimated | As Q301. |
+| Q402 | gain_element_shunt_fet2 | SPF321 | SPF321_SHUNT | Estimated | As Q401. |
+
+**Why Qn01 and Qn02 only.** The split follows each FET's role on the sheet
+(`circuits/cat22/sheet/compressors.ts`). Qn01 and Qn02 (`gain_element_shunt_fet1/2`) are the
+shunt-FET attenuator: they work in the triode region as gate-controlled variable resistors,
+which is the use a gain-law model has to capture. Qn03 (`gain_element_amp_input_fet`) is the
+input FET of the make-up amplifier, an amplifier use like the band 1 follower Q180, so it
+keeps the SPF321 type mapping with Q180 and Q708.
+
+**SPF321_SHUNT** (`lib/sim/models/SPF321_SHUNT.spice`; category behavioural). It starts from
+the same onsemi 2N5457 basis as SPF321 and, for now, carries the same parameters. Its
+provenance states:
+
+- it is the compressor gain-element FET, which Dolby selected at the factory (src-360-manual
+  p. 56 [ed-360-manual]);
+- its parameters are Estimated stand-ins, which the fitting plan replaces with fitted
+  values, together with the AOT values;
+- the level-1 JFET equations cover the triode region, in which the FET is used as a variable
+  resistor;
+- no fidelity claim rests on it before fitting.
 
 ## TIP31
 
