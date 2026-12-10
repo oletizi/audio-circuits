@@ -89,8 +89,10 @@ overrides". The text below is kept as the record of the question.
   at ×1, a node near 0 V), tp58 in the summation fixture 3.53%, and the band 3 limiter
   junction 3.17%, each over the 1% the large-signal plan set (`transcription-simulated.md`,
   "Model additions: sensitivity"). The band 3 detector trace moves at most 0.030%. The
-  summing node's line response moves 0.041 dB between ×0.1 and ×10 (20 Hz and 1 kHz) and
-  the lift 0.023 dB, over the plan's 0.01 dB; that check is asserted and fails.
+  summing node's line response moves 0.041 dB between ×0.1 and ×10 and the lift 0.023 dB
+  (Simulated), through the addition stage's DC bias (tp58) and the loading of D531, D532 and
+  R537. The operator ruled 0.05 dB for that check, and it passes. U33 stays open: there is no
+  measured leakage at working bias, so the additions' value is not established.
 
 ## Discrepancies found by simulation
 
@@ -101,7 +103,10 @@ overrides". The text below is kept as the record of the question.
   [ed-360-manual]: outside the manual's tolerance (`transcription-simulated.md`, "Lift at
   the full summing node", the operating-point paragraph). Q531's bias rests on the BC414B
   stand-in's gain and Vbe. Whether the gap comes from the stand-in, the reading, or the
-  test's DC assumptions (every compressor output held at 6.8 V) is not established.
+  test's DC assumptions (every compressor output held at 6.8 V) is not established. The
+  addition stage's DC also depends on the U33 leakage resistors across C531 and C532: tp58
+  moves 3.5% over ×0.1 to ×10 of their value (`transcription-simulated.md`, "Model additions:
+  sensitivity"), so any comparison of tp58 or tp60 with the manual carries that uncertainty.
 - **Blocks.** Confidence in the clipper threshold Q531 sets (D531/D532), and so in any
   large-signal claim about the summed clipper.
 - **Would close it.** Re-reading the addition stage's bias parts at 300 dpi; a

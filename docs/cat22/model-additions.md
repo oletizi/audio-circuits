@@ -51,4 +51,5 @@ hundredfold range (×0.1 to ×10), the band 3 limiter node tp25 moves 0.145 V (9
 0.016 V at ×1), the summation fixture's tp58 moves 3.53%, and the band 3 limiter junction
 3.17%. The value is material to those operating points, so U33 stays open with those figures.
 The detector trace (test point 29) moves at most 0.030%. The summing node's AC response
-moves up to 0.041 dB, over the plan's 0.01 dB (asserted; the check fails).
+moves up to 0.041 dB, the lift 0.023 dB, inside the 0.05 dB the operator ruled for that
+check (the plan set 0.01 dB).

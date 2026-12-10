@@ -396,13 +396,14 @@ limiter junction. Each is over 1%, so the stabilization is material to those ope
 points, and U33 stays open with these figures (`unresolved-card-model.md`). The detector
 trace moves at most 0.030%.
 
-### Summing-node AC response, x0.1 against x10 (asserted, 0.01 dB; fails)
+### Summing-node AC response, x0.1 against x10 (asserted, 0.05 dB by operator ruling)
 
 The summing-node fixture is where additions sit in a signal path: C531 and C532 couple the
 common line to the clipper node. The band-split and Output 2 networks hold none of the
 paralleled capacitors, so they cannot show an effect and are not the evidence here. The line
 response is the common line with all four Rn09 (one band driven at 1 V); the rise is the
-lift with R109 and R209 removed. The plan's tolerance is 0.01 dB.
+lift with R109 and R209 removed. The plan set 0.01 dB; the operator ruled 0.05 dB for this
+check only, after the figures below.
 
 | Band | Frequency | Line x0.1 | Line x10 | Difference | Rise x0.1 | Rise x10 | Difference |
 |---|---|---|---|---|---|---|---|
@@ -413,9 +414,12 @@ lift with R109 and R209 removed. The plan's tolerance is 0.01 dB.
 | 4 | 1 kHz | 0.232830 | 0.233933 | 0.0411 dB | 4.41092 dB | 4.43432 dB | 0.0234 dB |
 | 4 | 20 kHz | 0.214755 | 0.215619 | 0.0349 dB | 3.39748 dB | 3.40586 dB | 0.0084 dB |
 
-Every line-response difference and the 20 Hz and 1 kHz rise differences exceed 0.01 dB, so
-the check fails and stays failing; the tolerance is not changed. The resistors' own AC
-admittance is small beside the 10 µF capacitors' (16 ohm at 1 kHz against 533 kohm), and the
-difference is nearly flat from 20 Hz to 1 kHz. That points to the change in the addition
-stage's DC operating point (tp58, above) moving the small-signal loading of D531, D532 and
-R537 on the common line. This is a reading of the figures, not a separate run.
+**Leakage-value uncertainty (Simulated).** Across ×0.1 to ×10, the summing node's line
+response is uncertain by 0.041 dB and the lift by 0.023 dB. Both are inside the ruled 0.05 dB
+and over the plan's 0.01 dB.
+
+Mechanism: the addition stage's DC bias moves with the leakage value (tp58 3.5%, above), and
+that changes the small-signal loading of D531, D532 and R537 on the common line. The
+resistors' own AC admittance is small beside the 10 µF capacitors' (16 ohm at 1 kHz against
+533 kohm), and the difference is nearly flat from 20 Hz to 1 kHz, which fits a bias effect.
+This is a reading of the figures, not a separate run.

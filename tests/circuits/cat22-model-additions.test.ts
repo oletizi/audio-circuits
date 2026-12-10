@@ -103,9 +103,14 @@ describe("model additions: structure", () => {
 // The summing-node fixture is where additions sit in a signal path: C531 and C532 couple the
 // common line to the clipper node. Its line response (stock, all four Rn09) and its lift (R109
 // and R209 removed) at 20 Hz, 1 kHz and 20 kHz, with every addition at x0.1 against x10,
-// must agree within 0.01 dB (the plan's tolerance). The band-split and Output 2 networks
+// must agree within SUMMING_NODE_LEAKAGE_TOLERANCE_DB. The band-split and Output 2 networks
 // hold none of the paralleled capacitors, so they cannot show an effect and are not used.
-const AC_TOLERANCE_DB = 0.01
+//
+// Operator ruling (Task 5 fix round 2), for this check only: 0.05 dB. The plan's 0.01 dB was
+// exceeded as measured: the line response moves 0.041 dB and the lift 0.023 dB between x0.1
+// and x10 (docs/cat22/transcription-simulated.md, "Summing-node AC response"). Every other
+// tolerance is unchanged.
+const SUMMING_NODE_LEAKAGE_TOLERANCE_DB = 0.05
 const AC_FREQUENCIES = [20, 1000, 20_000]
 
 async function lineGain(scale: number, driven: BandNumber, present: readonly BandNumber[], hz: number): Promise<number> {
@@ -116,7 +121,7 @@ async function lineGain(scale: number, driven: BandNumber, present: readonly Ban
 
 describe("model additions: the summing-node AC response does not depend on their value", () => {
   for (const band of [3, 4] as const) {
-    test(`band ${band} driven: line response and lift at x0.1 and x10 within ${AC_TOLERANCE_DB} dB`, async () => {
+    test(`band ${band} driven: line response and lift at x0.1 and x10 within ${SUMMING_NODE_LEAKAGE_TOLERANCE_DB} dB`, async () => {
       const deltas: number[] = [] // every figure is logged before any is asserted
       for (const hz of AC_FREQUENCIES) {
         const [stockLo, stockHi] = [await lineGain(0.1, band, [1, 2, 3, 4], hz), await lineGain(10, band, [1, 2, 3, 4], hz)]
@@ -129,7 +134,7 @@ describe("model additions: the summing-node AC response does not depend on their
           `${riseHi.toFixed(5)} dB (${(riseHi - riseLo).toFixed(5)} dB)`)
         deltas.push(responseDb, riseHi - riseLo)
       }
-      for (const d of deltas) expect(Math.abs(d)).toBeLessThanOrEqual(AC_TOLERANCE_DB)
+      for (const d of deltas) expect(Math.abs(d)).toBeLessThanOrEqual(SUMMING_NODE_LEAKAGE_TOLERANCE_DB)
     }, 120_000)
   }
 })
