@@ -14,13 +14,19 @@
 //   measures what leaving them out costs.
 // - The common line, loaded as on the card and not clamped: the summation block and the
 //   tone switch on it (SUMMATION_BLOCKS, as transcribed), and the other three bands' Rn09,
-//   each returned to an ideal DC source at that band's output DC (CAT35_OUTPUT_DC). Only the
+//   each returned to an ideal DC source at that band's output DC from a DC record. Only the
 //   band under test is driven, so the other outputs carry no signal: their output impedance
 //   is the approximation.
+// - The DC record (drive offset and the Rn09 returns) is named by the caller:
+//   - CAT35_R5_DC (cat35-dc.ts: stage-a start values, stand-in FET): Task 2's checks and the
+//     fit (cat35HarnessFixture, measureCat35Settled, measureCat35With, measureCat35);
+//   - CAT35_FITTED_DC (cat35-dc-fitted.ts: the fitted card), for the fitted card's gate
+//     (cat35HarnessFixtureAt, measureCat35At), since Task 4's 1% re-check of the R5 record
+//     failed at the fitted values (docs/cat22/fitting.md, "Task 4").
 // - The model additions (U33) that lie in these parts: Cn00/Cn01, Cn04/Cn05 and C531/C532.
 // - Rails: ideal, at CAT22_ENCODER_RAILS (those the parts use).
-// - Drive and output: cat35-measure.ts (ideal source at the drive pin, offset CAT35_PIN_DC;
-//   output pin at 1e12 ohm).
+// - Drive and output: cat35-measure.ts (ideal source at the drive pin, offset the record's
+//   pin DC; output pin at 1e12 ohm).
 import type { Network } from "../../../lib/model/types.ts"
 import type { SupplyModel } from "../../../lib/sim/netlist.ts"
 import { buildNetwork, joinBlocks } from "../build.ts"
@@ -34,7 +40,8 @@ import { COMPRESSORS } from "../sheet/compressors.ts"
 import type { SheetBlock, SheetPart } from "../sheet/types.ts"
 import { BAND_AOT, CAT35_PINS } from "./cat35.ts"
 import type { Cat35Condition } from "./cat35.ts"
-import { CAT35_OUTPUT_DC, CAT35_PIN_DC } from "./cat35-dc.ts"
+import { CAT35_OUTPUT_DC, CAT35_PIN_DC, CAT35_SUMMING_DC } from "./cat35-dc.ts"
+import type { Cat35DcRecord } from "./cat35-dc-fitted.ts"
 import { CAT35_RUN, measureSettled } from "./cat35-measure.ts"
 import type { Cat35Fixture, Cat35RunOptions, Cat35Settled } from "./cat35-measure.ts"
 import { aotSupplied, checkAotKeys } from "./cat35-supplied.ts"
@@ -42,6 +49,11 @@ import type { FetCandidate } from "./fet-candidate.ts"
 import type { Cat35Measure } from "./objective.ts"
 
 export { CAT35_OUTPUT_DC, CAT35_PIN_DC, CAT35_SUMMING_DC } from "./cat35-dc.ts"
+export { CAT35_FITTED_DC } from "./cat35-dc-fitted.ts"
+export type { Cat35DcRecord } from "./cat35-dc-fitted.ts"
+
+// The R5 record (cat35-dc.ts) as a DC record: what Task 2's checks and the fit used.
+export const CAT35_R5_DC: Cat35DcRecord = { pin: CAT35_PIN_DC, output: CAT35_OUTPUT_DC, summing: CAT35_SUMMING_DC }
 export { CAT35_RUN } from "./cat35-measure.ts"
 export type { Cat35RunOptions } from "./cat35-measure.ts"
 
@@ -110,21 +122,34 @@ export function cat35BandNetwork(band: BandNumber, candidate: Cat35Candidate): N
   return applyModelAdditions(sheet, additionsWithin(CAT22_MODEL_ADDITIONS, block))
 }
 
-function supplies(band: BandNumber): readonly SupplyModel[] {
+function supplies(band: BandNumber, dc: Cat35DcRecord): readonly SupplyModel[] {
   const rails = railsOf(harnessBlock(band)).map((port) => {
     const rail = CAT22_ENCODER_RAILS[port]
     if (rail === undefined) throw new Error(`Cat. 35 harness band ${band}: rail ${port} has no voltage in CAT22_ENCODER_RAILS`)
     return { port, volts: rail.volts }
   })
-  const returns = BAND_NUMBERS.filter((b) => b !== band).map((b) => ({ port: returnPort(b), volts: CAT35_OUTPUT_DC[b] }))
+  const returns = BAND_NUMBERS.filter((b) => b !== band).map((b) => ({ port: returnPort(b), volts: dc.output[b] }))
   return [...rails, ...returns]
 }
 
-export function cat35HarnessFixture(band: BandNumber, candidate: Cat35Candidate): Cat35Fixture {
+// The harness with the drive offset and the Rn09 returns from `dc`.
+export function cat35HarnessFixtureAt(band: BandNumber, candidate: Cat35Candidate, dc: Cat35DcRecord): Cat35Fixture {
   return {
-    band, network: cat35BandNetwork(band, candidate), drivePort: "drive", driveDc: CAT35_PIN_DC[band],
-    outputPort: "output", controlNet: CAT35_PINS[band].control, supplies: supplies(band), fet: candidate.fet,
+    band, network: cat35BandNetwork(band, candidate), drivePort: "drive", driveDc: dc.pin[band],
+    outputPort: "output", controlNet: CAT35_PINS[band].control, supplies: supplies(band, dc), fet: candidate.fet,
   }
+}
+
+// The harness at the R5 record: Task 2's checks and the fit.
+export function cat35HarnessFixture(band: BandNumber, candidate: Cat35Candidate): Cat35Fixture {
+  return cat35HarnessFixtureAt(band, candidate, CAT35_R5_DC)
+}
+
+// One settled measurement at CAT35_RUN with the DC record `dc`: the fitted card's gate uses
+// CAT35_FITTED_DC.
+export async function measureCat35At(band: BandNumber, condition: Cat35Condition, inputRms: number,
+  candidate: Cat35Candidate, dc: Cat35DcRecord): Promise<Cat35Measure> {
+  return (await measureSettled(cat35HarnessFixtureAt(band, candidate, dc), condition, inputRms, CAT35_RUN)).measure
 }
 
 export async function measureCat35Settled(band: BandNumber, condition: Cat35Condition, inputRms: number,

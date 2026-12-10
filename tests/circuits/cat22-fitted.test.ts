@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { BAND_AOT, CAT35_P57, CAT35_P68_CHECK } from "../../circuits/cat22/fit/cat35.ts"
 import type { Cat35Condition } from "../../circuits/cat22/fit/cat35.ts"
-import { measureCat35 } from "../../circuits/cat22/fit/cat35-harness.ts"
+import { CAT35_FITTED_DC, measureCat35At } from "../../circuits/cat22/fit/cat35-harness.ts"
 import { modelFileFet } from "../../circuits/cat22/fit/fet-candidate.ts"
 import { assertInterior, withinPrintedRanges } from "../../circuits/cat22/fit/objective.ts"
 import type { Cat35Measure } from "../../circuits/cat22/fit/objective.ts"
@@ -18,6 +18,9 @@ import { parseValue } from "../../lib/model/units.ts"
 // The fitted card against the Cat. 35 printed ranges (operator decision 4), with the values
 // that ship: CAT22_FITTED_VALUES (3 significant figures) and the rounded fitted FET, which
 // SPF321_SHUNT.spice carries. docs/cat22/fitting.md records the figures these tests log.
+// The harness's drive offset and Rn09 returns are the fitted card's own DC record
+// (CAT35_FITTED_DC), since Task 4's 1% re-check of the R5 record failed at the fitted values;
+// fitting.md, "Task 4", records the gate at both records.
 
 const BANDS: readonly BandNumber[] = [1, 2, 3, 4]
 const CONDITIONS: readonly Cat35Condition[] = ["gain", "law1", "law2"]
@@ -28,7 +31,7 @@ function bandAot(band: BandNumber): Readonly<Record<string, string>> {
 }
 
 const measure = (band: BandNumber, condition: Cat35Condition, inputRms: number): Promise<Cat35Measure> =>
-  measureCat35(band, condition, inputRms, { aot: bandAot(band), fet: CAT22_FITTED_FET })
+  measureCat35At(band, condition, inputRms, { aot: bandAot(band), fet: CAT22_FITTED_FET }, CAT35_FITTED_DC)
 
 const p57 = new Map<string, Promise<Cat35Measure>>()
 function atP57(band: BandNumber, condition: Cat35Condition): Promise<Cat35Measure> {
