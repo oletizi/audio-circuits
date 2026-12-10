@@ -1,5 +1,7 @@
 /**
- * `bun tools/pcb/size-search-cli.ts <board-dir> --seeds 1,2,3,4` - the outline size search (`./size-search.ts`).
+ * `bun tools/pcb/size-search-cli.ts <board-dir> --seeds 1,2,3,4 --jobs <n>` - the outline size search
+ * (`./size-search.ts`). `--jobs` is required (no default): how many of a size's seeds run at once, each in its own
+ * process (controller ruling R25).
  *
  * The board's geometry module (pcb-board.json `geometry`) exports `OUTLINE_SEARCH`, board name to `{ panelSide,
  * maxDepth, stepMm, lowerBound(board, intent) }`; the lower bound is computed by the module from the committed board and
@@ -9,7 +11,7 @@
  * time until two sizes have a seed whose run went through every step (not stopped at an engine step).
  *
  * RESUMABLE BY IDENTITY (`./size-search.ts`): relaunching continues. A long search is launched detached:
- * `nohup bun tools/pcb/size-search-cli.ts <board-dir> --seeds 1,2,3,4 > size-search.log 2>&1 &`.
+ * `nohup bun tools/pcb/size-search-cli.ts <board-dir> --seeds 1,2,3,4 --jobs 4 > size-search.log 2>&1 &`.
  *
  * EXIT: 0 when a passing size was found; 3 when every candidate size was judged by the engine and none passed (the
  * envelope is exhausted); 2 on a refusal, including `SEARCH STOPPED`: a size at which no seed passed and some seed's
@@ -33,11 +35,32 @@ const num = (raw: Readonly<Record<string, unknown>>, key: string, where: string)
   return v
 }
 
-const [dir, flag, seedList, ...extra] = process.argv.slice(2)
-if (dir === undefined || flag !== "--seeds" || seedList === undefined || extra.length > 0) {
-  console.error("usage: bun tools/pcb/size-search-cli.ts <board-dir> --seeds 1,2,3,4")
+const USAGE = "usage: bun tools/pcb/size-search-cli.ts <board-dir> --seeds 1,2,3,4 --jobs <n>"
+const [dir, ...flags] = process.argv.slice(2)
+const flagValues = new Map<string, string>()
+for (let i = 0; i < flags.length; i += 2) {
+  const name = flags[i]
+  const value = flags[i + 1]
+  if ((name !== "--seeds" && name !== "--jobs") || value === undefined || flagValues.has(name)) {
+    console.error(`${USAGE}\n(unexpected or repeated argument ${JSON.stringify(name)})`)
+    process.exit(2)
+  }
+  flagValues.set(name, value)
+}
+const seedList = flagValues.get("--seeds")
+const jobsText = flagValues.get("--jobs")
+if (dir === undefined || seedList === undefined) {
+  console.error(USAGE)
   process.exit(2)
 }
+if (jobsText === undefined || !/^[1-9]\d*$/.test(jobsText)) {
+  console.error(
+    `${USAGE}\n--jobs <n> is required: how many of a size's seeds run at once, each in its own process (controller ruling R25). ` +
+      "It has no default, because it is the load the machine carries; the placer is single-threaded, so up to one per core.",
+  )
+  process.exit(2)
+}
+const jobs = Number(jobsText)
 
 try {
   const seeds = seedList.split(",").map((s) => {
@@ -64,9 +87,9 @@ try {
   const candidates = outlineCandidates(area, num(search, "panelSide", where), num(search, "maxDepth", where), num(search, "stepMm", where))
   console.log(`lower bound: ${area.toFixed(3)} mm^2 - ${bound["source"]}`)
   console.log(`candidates: ${candidates.map(sizeKey).join(" ")}`)
-  console.log(`seeds: ${seeds.join(",")}`)
+  console.log(`seeds: ${seeds.join(",")}; jobs: ${jobs}`)
 
-  const records: SizeRecord[] = [...(await searchOutline(config, candidates, seeds))]
+  const records: SizeRecord[] = [...(await searchOutline(config, candidates, seeds, { jobs }))]
   // A size counts toward "end to end at two sizes" only when some seed's run went through every step: a pass, or a
   // fail that was not stopped at an engine step (review m-3). Larger sizes are added one at a time until two count.
   const endToEnd = (r: SizeRecord): boolean => r.seeds.some((s) => s.verdict === "pass" || (s.verdict === "fail" && !s.failing.some((f) => f.startsWith("stopped: "))))
@@ -75,7 +98,7 @@ try {
     const size = candidates[next]
     if (size === undefined) break
     console.log(`the engine has run end to end at ${records.filter(endToEnd).length} size(s); the next larger, ${sizeKey(size)}, is run as well`)
-    records.push(...(await searchOutline(config, [size], seeds)))
+    records.push(...(await searchOutline(config, [size], seeds, { jobs })))
     next += 1
   }
   for (const r of records) {

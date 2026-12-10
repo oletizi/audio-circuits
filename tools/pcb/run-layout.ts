@@ -47,8 +47,35 @@ export { TASK_9_CHECKS } from "./run-checks.ts"
 const REPO_ROOT = path.resolve(import.meta.dir, "../..")
 export const RUNS_DIR = "runs"
 export const MANIFEST_FILE = "run.json"
-/** The pour the brief names: GND on the back copper. */
-const POUR = { net: "GND", layer: "B.Cu" } as const
+/** The pour the brief names: the board's ground net on the back copper. */
+const POUR_LAYER = "B.Cu"
+
+/**
+ * THE POUR NET FOR A BOARD THAT DECLARES NO `pourSubject`, NAMED BOARD BY BOARD (h7 Seed bench board plan, Task 10
+ * fix round 3). Until then the runner poured a hard-coded "GND" on every board; the bench's ground net is "/GND", so
+ * route_planes.py found no such net, wrote nothing and every check after the pour refused.
+ *
+ * The pour net is now `pourSubject.groundNet` from the board's `pcb-board.json`. The h7 Seed prototype (the box
+ * version) declares no `pourSubject`, and its files may not be edited on this branch (the bench plan's Global
+ * Constraints), so its pour net is stated HERE, as an explicit per-board choice, and is the "GND" it was always given,
+ * so its runner behaviour does not change. NOTE: the box board's ground net is also "/GND", so a box run still finds
+ * no "GND" and stops at the pour, as it did before this change; declaring `pourSubject` in its `pcb-board.json`
+ * (when the box is resumed) supersedes this entry, which should then be deleted. Any other board without a
+ * `pourSubject` is refused by name: no pour net is defaulted.
+ */
+export const POUR_NET_WITHOUT_POUR_SUBJECT: Readonly<Record<string, string>> = { "h7-seed-prototype": "GND" }
+
+/** The net the run pours on B.Cu: the board's declared ground net, or its named entry above; otherwise refused. */
+export function pourNet(config: PcbBoardConfig): string {
+  if (config.pourSubject !== undefined) return config.pourSubject.groundNet
+  const named = POUR_NET_WITHOUT_POUR_SUBJECT[config.basename]
+  if (named !== undefined) return named
+  throw new Error(
+    `${config.dir}/pcb-board.json declares no "pourSubject", so the run has no ground net to pour on ${POUR_LAYER}. Declare ` +
+      '"pourSubject": { "groundNet", "supplyNet", "icReference" } with the net named as the board names it (e.g. "/GND"). ' +
+      "It is not defaulted: a guessed net that is not on the board makes the pour write nothing and every later check refuse.",
+  )
+}
 
 export interface RunOptions {
   /** The repository root the engine and its invocation record are under. Tests point it elsewhere. */
@@ -117,12 +144,15 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   const zonePolicy = operationPolicy(policy, "zone-refill")
   const pourT = template(engine, "zone-refill", "create an unfilled pour on B.Cu")
   const poured = path.join(steps, "poured.kicad_pcb")
-  const pourArgv = fill(engine, pourT, { input: placement, output: poured, net: POUR.net, layer: POUR.layer })
+  const net = pourNet(config)
+  const pourArgv = fill(engine, pourT, { input: placement, output: poured, net, layer: POUR_LAYER })
   checkArgv(zonePolicy, pourArgv.slice(2), policy, false)
   const pour = runStep("pour", pourArgv, path.join(engine.repoRoot, pourT.cwd), logDir)
   chain.steps.push(record(pour, pourT, null))
   if (pour.exit !== 0 || !fs.existsSync(poured)) {
-    chain.stoppedAt = `pour: route_planes.py exited ${String(pour.exit)}`
+    // route_planes.py exits 0 having written nothing when the net is not on the board, so the net is named here.
+    const absent = fs.existsSync(poured) ? "" : `, wrote no board; the pour net "${net}" on ${POUR_LAYER}${pour.output.includes(`Net '${net}' not found`) ? " is not on the board" : ""} (see ${pour.log})`
+    chain.stoppedAt = `pour: route_planes.py exited ${String(pour.exit)}${absent}`
     return
   }
 
@@ -202,6 +232,8 @@ function requireSeedsRunnable(config: PcbBoardConfig, seeds: readonly number[]):
 
 export async function preflightLayout(config: PcbBoardConfig, seed: number, options: RunOptions = {}): Promise<LayoutPreflight> {
   const bound = verifyApproval(config)
+  // Refused here, before hours of seeding, rather than at the pour.
+  pourNet(config)
   requireSeedsRunnable(config, [seed])
   const inputs = await inputSet(config)
   const record = path.join(config.dir, APPROVAL_FILE)

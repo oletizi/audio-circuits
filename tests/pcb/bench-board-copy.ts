@@ -18,7 +18,8 @@ export function copyBenchBoard(dest: string, geometryModule?: string): string {
   fs.mkdirSync(dest, { recursive: true })
   for (const name of fs.readdirSync(BENCH)) {
     const from = path.join(BENCH, name)
-    if (!fs.statSync(from).isFile() || name === PCB_BOARD_FILE || name.endsWith(".svg")) continue
+    // The size search's own records in the committed directory are not the board's files: a copy starts with none.
+    if (!fs.statSync(from).isFile() || name === PCB_BOARD_FILE || name.endsWith(".svg") || name.startsWith("size-search")) continue
     if (name === "fp-lib-table" || name === "sym-lib-table") fs.writeFileSync(path.join(dest, name), fs.readFileSync(from, "utf8").split("${KIPRJMOD}").join(BENCH))
     else fs.copyFileSync(from, path.join(dest, name))
   }

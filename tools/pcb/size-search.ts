@@ -17,6 +17,12 @@
  * A REFUSAL STOPS THE SEARCH. When no seed at a size passed and any refused, the search throws `SEARCH_STOPPED`, naming
  * the size and each refusal, instead of moving on: a size nobody judged is not a size that failed (Task 10 review I-1).
  *
+ * SEEDS AT ONCE (controller ruling R25): a size's seeds run at most `jobs` at a time, each in its own process
+ * (`seedInProcess`) and its own `runs/<seed>/`; each finished seed's record is written whole (written beside, then
+ * renamed) before the next update. The stop and resume rules are the same as for one at a time.
+ *
+ * WHAT A RUN RECORDS (controller ruling R24): `fromRun`.
+ *
  * NOTHING HERE IS A VERDICT ON A LAYOUT: "pass" is the runner's conjunction of checks; whether a board is acceptable
  * is the owner's (EVALUATING-DRAWINGS.md).
  */
@@ -27,7 +33,7 @@ import { boardPath, type PcbBoardConfig } from "./board-config.ts"
 import { loadEngine } from "./engine-invocations.ts"
 import { stageCandidate } from "./candidate.ts"
 import { canonicalJson, inputSet, sha256Text, type InputSet } from "./input-set.ts"
-import { MANIFEST_FILE, RUNS_DIR, runLayout, type LayoutRun, type RunOptions } from "./run-layout.ts"
+import { MANIFEST_FILE, RUNS_DIR, runLayout, type RunOptions } from "./run-layout.ts"
 
 export { outlineCandidates } from "./outline-candidates.ts"
 
@@ -51,6 +57,15 @@ export interface SizeRecord {
 }
 
 export interface SearchOptions {
+  /**
+   * How many of a size's seeds run at once (controller ruling R25). Required, never defaulted: it is a load the
+   * machine must carry, and how much is the caller's choice.
+   */
+  readonly jobs: number
+  /**
+   * In-process run options. With `engineHalf` (the tests' stub) each seed runs in this process through `runLayout`;
+   * without it each seed runs in its own process (`seedInProcess`), the only way seeds run at once.
+   */
   readonly run?: RunOptions
   readonly log?: (line: string) => void
 }
@@ -112,17 +127,88 @@ function writeSizeRecords(file: string, records: readonly SizeRecord[]): void {
   fs.renameSync(temporary, file)
 }
 
+/** What the search reads from a run: `LayoutRun` carries it, and so does a `run.json` read back from a seed's process. */
+export interface RunOutcome {
+  readonly seed: number
+  readonly verdict: string
+  readonly stoppedAt: string | null
+  readonly checks: readonly { readonly name: string; readonly status: string }[]
+  readonly placementGrade: { readonly exit: number | null; readonly meaning: string } | null
+}
+
+/** The grader's exit for "graded successfully, error-severity violations found" (tools/pcb/grade-cli.ts GRADER_EXITS). */
+const GRADE_VIOLATIONS = 4
+
 /**
- * A finished run's record. The engine ran, so the size was judged: "pass" only on the runner's pass. A runner verdict
- * of "incomplete" (the engine ran end to end and some check refused) is recorded "fail" with each refused check named
- * " (refused)" in `failing`, never "pass". "refused" is kept for a seed no run judged: the runner threw.
+ * A finished run's record (controller ruling R24, which supersedes R22). "pass" only on the runner's pass. "fail" only
+ * when something JUDGED the seed failing: a check with status "fail", or the placement grade's exit 4 (graded, with
+ * error-severity violations), which is a judgement on the placement's merits even when every later check refused.
+ * Otherwise - no judgement against it, and some check refused or a step stopped - the seed is "refused", which stops
+ * the search: a run that judged nothing is not a failed size. `failing` names everything that did not pass.
  */
-function fromRun(run: LayoutRun): SeedRecord {
+export function fromRun(run: RunOutcome): SeedRecord {
+  const grade = run.placementGrade
+  const gradeFailed = grade !== null && grade.exit === GRADE_VIOLATIONS
   const failing = [
+    ...(gradeFailed ? [`placement-grade (exit ${GRADE_VIOLATIONS}: ${grade.meaning})`] : []),
     ...(run.stoppedAt === null ? [] : [`stopped: ${run.stoppedAt}`]),
     ...run.checks.filter((c) => c.status !== "pass").map((c) => (c.status === "fail" ? c.name : `${c.name} (refused)`)),
   ]
-  return { seed: run.seed, verdict: run.verdict === "pass" ? "pass" : "fail", failing }
+  if (run.verdict === "pass") return { seed: run.seed, verdict: "pass", failing }
+  const judged = gradeFailed || run.checks.some((c) => c.status === "fail")
+  return { seed: run.seed, verdict: judged ? "fail" : "refused", failing }
+}
+
+/** A `run.json` read back as the search reads it; a malformed one refuses. */
+export function readRunOutcome(file: string): RunOutcome {
+  if (!fs.existsSync(file)) throw new Error(`${file} does not exist: the seed's run wrote no manifest`)
+  const raw: unknown = JSON.parse(fs.readFileSync(file, "utf8"))
+  if (!isRecord(raw) || typeof raw["seed"] !== "number" || typeof raw["verdict"] !== "string" || !Array.isArray(raw["checks"])) {
+    throw new Error(`${file} is not a run manifest (seed, verdict, checks); it is written by tools/pcb/run-layout.ts`)
+  }
+  const stoppedAt = raw["stoppedAt"]
+  if (stoppedAt !== null && typeof stoppedAt !== "string") throw new Error(`${file}: stoppedAt is neither null nor a string`)
+  const checks = raw["checks"].map((c: unknown, i: number) => {
+    if (!isRecord(c) || typeof c["name"] !== "string" || typeof c["status"] !== "string") throw new Error(`${file}: checks[${i}] has no name and status`)
+    return { name: c["name"], status: c["status"] }
+  })
+  const g = raw["placementGrade"]
+  let placementGrade: RunOutcome["placementGrade"] = null
+  if (g !== null) {
+    if (!isRecord(g) || (g["exit"] !== null && typeof g["exit"] !== "number") || typeof g["meaning"] !== "string") throw new Error(`${file}: placementGrade is neither null nor { exit, meaning }`)
+    placementGrade = { exit: typeof g["exit"] === "number" ? g["exit"] : null, meaning: g["meaning"] }
+  }
+  return { seed: raw["seed"], verdict: raw["verdict"], stoppedAt, checks, placementGrade }
+}
+
+const RUN_LAYOUT_CLI = path.join(import.meta.dir, "run-layout-cli.ts")
+
+/**
+ * One seed of a staged candidate in ITS OWN PROCESS (`bun tools/pcb/run-layout-cli.ts <dir> <seed>`), so seeds can
+ * run at once: the runner is synchronous throughout (every engine step is a `spawnSync`), so two seeds in one process
+ * would run one after the other. The process's output goes to `<dir>/seed-<seed>.log`; its `runs/<seed>/` is its own.
+ * A process that exits non-zero refused, and the refusal is its last `REFUSED:` line.
+ */
+async function seedInProcess(staged: PcbBoardConfig, seed: number): Promise<RunOutcome> {
+  const logFile = path.join(staged.dir, `seed-${seed}.log`)
+  const child = Bun.spawn([process.execPath, RUN_LAYOUT_CLI, staged.dir, String(seed)], { stdout: Bun.file(logFile), stderr: "pipe" })
+  const stderr = await new Response(child.stderr).text()
+  const exit = await child.exited
+  fs.appendFileSync(logFile, stderr)
+  if (exit !== 0) {
+    const refusal = stderr.split("\n").find((l) => l.startsWith("REFUSED:")) ?? `run-layout-cli exited ${exit} (see ${logFile})`
+    throw new Error(refusal)
+  }
+  return readRunOutcome(path.join(staged.dir, RUNS_DIR, String(seed), MANIFEST_FILE))
+}
+
+/** Runs `work` over `items`, at most `jobs` at once. */
+async function bounded<T>(items: readonly T[], jobs: number, work: (item: T) => Promise<void>): Promise<void> {
+  let next = 0
+  const worker = async (): Promise<void> => {
+    for (let item = items[next++]; item !== undefined; item = items[next++]) await work(item)
+  }
+  await Promise.all(Array.from({ length: Math.min(jobs, items.length) }, worker))
 }
 
 /** The first words of the error `searchOutline` throws when a size was not judged; the CLI exits 2 on it. */
@@ -133,9 +219,20 @@ export async function searchOutline(
   config: PcbBoardConfig,
   candidates: readonly { readonly width: number; readonly height: number }[],
   seeds: readonly number[],
-  options: SearchOptions = {},
+  options: SearchOptions,
 ): Promise<readonly SizeRecord[]> {
   const log = options.log ?? ((line: string) => console.log(line))
+  if (!Number.isInteger(options.jobs) || options.jobs < 1) {
+    throw new Error(`searchOutline: jobs ${options.jobs} is not a positive integer. Pass how many seeds may run at once (--jobs <n>); it is not defaulted, because it is the load the machine carries.`)
+  }
+  const engineHalf = options.run?.engineHalf
+  const runSeed = engineHalf !== undefined
+    ? async (staged: PcbBoardConfig, seed: number): Promise<RunOutcome> => {
+      const [run] = await runLayout(staged, [seed], options.run)
+      if (run === undefined) throw new Error(`runLayout returned no run for seed ${seed}`)
+      return run
+    }
+    : seedInProcess
   if (candidates.length === 0) throw new Error("searchOutline: no candidate sizes were given. Pass outlineCandidates(...)'s list; an empty search would record nothing and look finished.")
   if (seeds.length === 0 || new Set(seeds).size !== seeds.length) {
     throw new Error(`searchOutline: seeds [${seeds.join(",")}] are empty or repeat one. Pass each seed once (--seeds 1,2,3,4); each seed is one run directory, and none is defaulted.`)
@@ -170,27 +267,26 @@ export async function searchOutline(
     let current: SizeRecord = { ...candidate, identity, seeds: done }
     records = [...records.filter((r) => r !== prior), current]
     writeSizeRecords(file, records)
-    for (const seed of seeds) {
-      if (done.some((s) => s.seed === seed)) continue
+    const pending = seeds.filter((seed) => !done.some((s) => s.seed === seed))
+    await bounded(pending, options.jobs, async (seed) => {
       fs.rmSync(path.join(dir, RUNS_DIR, String(seed)), { recursive: true, force: true })
       log(`RUN    ${key} seed ${seed}`)
       let result: SeedRecord
       try {
-        const [run] = await runLayout(staged, [seed], options.run)
-        if (run === undefined) throw new Error(`runLayout returned no run for seed ${seed}`)
-        result = fromRun(run)
+        result = fromRun(await runSeed(staged, seed))
         fs.mkdirSync(path.join(copies, String(seed)), { recursive: true })
-        fs.copyFileSync(path.join(run.dir, MANIFEST_FILE), path.join(copies, String(seed), MANIFEST_FILE))
+        fs.copyFileSync(path.join(dir, RUNS_DIR, String(seed), MANIFEST_FILE), path.join(copies, String(seed), MANIFEST_FILE))
       } catch (error) {
         result = { seed, verdict: "refused", failing: [`the run refused: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`] }
       }
-      log(`       ${result.verdict}${result.failing.length > 0 ? `: ${result.failing.join("; ")}` : ""}`)
-      done = [...done, result]
+      // From here to the write there is no await, so concurrent seeds never interleave a record update.
+      log(`       ${key} seed ${seed}: ${result.verdict}${result.failing.length > 0 ? `: ${result.failing.join("; ")}` : ""}`)
+      done = [...done.filter((s) => s.seed !== seed), result].sort((a, b) => a.seed - b.seed)
       const next: SizeRecord = { ...candidate, identity, seeds: done }
       records = [...records.filter((r) => r !== current), next]
       current = next
       writeSizeRecords(file, records)
-    }
+    })
     tried.push(current)
     const asked = current.seeds.filter((s) => seeds.includes(s.seed))
     if (asked.some((s) => s.verdict === "pass")) {
