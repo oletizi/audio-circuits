@@ -556,3 +556,28 @@ and size records made on the unpatched engine do not resume. Proof: seed 2's pla
 the patched engine: narrowest /GND track 0.25 mm, track_width DRC 0, routed-survey pass. Cost if wrong: the patch is local, so a re-pin
 must re-make it or drop it once upstream carries the change; acquire refuses loudly rather than building without it. No upstream issue
 was filed: that is outward-facing and has not been put to the owner.
+
+CR-BENCH-ENGINE-EDGE-MARGIN
+
+Controller ruling R31 (Task 10), implemented: G315's 2 mm is a gap between parts, not between a part and the board edge; the board's own
+edge clearance (min_copper_edge_clearance, 0.5 on the bench) governs the edge, and the engine is fixed rather than the criteria. The pinned
+placer's QuenchState (.tools/krt/py_placer/placement/quench.py:424) set its usable area and its outline gate from
+`max(clearance, board_edge_clearance)`. That state is what the seeder (through pose_score.make_state), its polish, place_optimize and the
+seeder's own floorplan grade build, so the bench's required `--clearance 2.0` became a 2.0 mm edge setback: every edge receptacle J22-J37
+seated with its courtyard exactly 2.0 mm in (measured with pcbnew on size-search/155x108 seed 1: 16 of 16 at 2.000 mm), while
+floorplan-intent.json's edge_connectors band, graded at 0.5, accepts 0.5..1.5 mm. The two ranges never meet at any outline size, and the
+same margin took 1.5 mm a side from every zone that touches the outline. Checked upstream read-only on 2026-12-10: v0.24.18 and the default
+branch (713b37c1) still take max() (quench.py:1276 there), so no re-pin fixes it. The repository carries
+tools/krt/patches/place-edge-margin.patch, a second `patch` line in krt.pin applied after the strap patch: the margin is the board edge
+clearance alone (a non-finite or negative one is refused). Part-to-part clearance is untouched; the patch changes one expression. Every
+other place the placer path derives an edge margin was read and left alone, with reasons: placement/fanout_clearance.py:276 (same max(),
+but place_fanout_clearance.py is not an operation this repository runs); legality.py:1799 grade_pad_legality (a pad-copper census printed
+in place_seed's and place_optimize's summaries, gating nothing here, defaulting to --clearance; changing it would move the box version's
+figure from 0.25 to 0.5); lock_advisor (its own --lock-edge-margin); labels.py (already the edge clearance); the router's copper-to-edge
+max() in pcb_modification.py and check_drc.py (copper, at the router's copper clearance, not a courtyard). The box version is unchanged:
+its placer takes --clearance 0.25 and its board edge clearance is 0.5 (placement-policy.json, h7-seed-prototype.kicad_pro), so max() and
+the patched value are both 0.5. Tests: tests/krt/edge-margin-patch.test.ts runs the real engine (fails on the unpatched one: margin 2.0,
+setbacks of 0.5, 1.0, 1.5 refused, seat at 2.0); tests/pcb/settled-geometry.test.ts, which pinned the old coupling as a known false
+positive, now asserts the patched behaviour and keeps its 2.0 mm cross-check through --board-edge-clearance. Proof run: 160x108 seed 1
+on the patched engine, in a scratch directory; NOT YET FINISHED when this entry was written. Cost if wrong: an edge part now seats as close as the board's copper-edge clearance, so a
+part whose body must stand further in needs a band that says so; the patch is local and acquire refuses loudly if it stops applying.
