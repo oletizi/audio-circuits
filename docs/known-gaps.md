@@ -5167,3 +5167,31 @@ way?"*. What it binds: G327's permission extends to
 `placement-policy.json` may list routing-program options the plan needs, each
 with its reason (controller ruling R17's proposals are taken). It removes or
 loosens no criterion: the policy's post-conditions and the fab floor stand.
+
+### G339 - OWNER DECISION, 2026-12-09: the h7 Seed bench board uses standard footprints; the board's rules accept them
+
+**Their words, verbatim:**
+
+> *"You should use standard footprints. Why would you suggest using non-standard footprints?"*
+
+Said in answer to *"Should these five parts stay as they are, with the board's
+rules relaxed so copper inside each one may be as close as the drawings show?
+Or should the four transistors and U15 move to larger footprints, with the
+transistors' legs bent wider and the pages that list them coming back to you,
+and only the USB-C socket, which has no larger footprint, get the relaxed
+rule?"*, shown with the renders in `docs/h7-seed-bench/footprint-question/`
+(`overview.png`, `j19.png`, `transistors-q1-q3-q4-q5.png`, `u15.png`, commit
+`7dc895fe`). The five parts are J19 (`Connector_USB:USB_C_Receptacle_GCT_USB4085`),
+Q1/Q3/Q4/Q5 (`Package_TO_SOT_THT:TO-92_Inline`) and U15
+(`Package_SO:Texas_DGN0008D_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x2.94mm_Mask1.57x1.89mm`),
+each the standard KiCad library footprint for its part. The "larger
+footprints" offered (`TO-92_Inline_Wide`, needing bent legs, and an MSOP
+footprint drawn from another maker's data sheet) are not the standard fit for
+those parts, and the controller was wrong to offer them. What it binds: the
+five keep their footprints; the board's DRC rules are what change, so that
+copper inside one standard footprint is judged by that footprint's own
+geometry (the rule text in `docs/h7-seed-bench/footprint-question/FACTS.md`,
+"The rule option (ii)"), recorded as an amendment in the bench `APPROVAL.md`
+with the new `h7-seed-bench.kicad_dru` sha256. The departure from
+`docs/standards/pcbway-fab-rules.md`'s 0.254 mm component-ring line (J19's and
+the TO-92s' rings are 0.15 mm) is recorded beside that rule.
