@@ -137,10 +137,8 @@ These are wall-clock seconds for one settled measurement, from the termination-c
 | 4 | Law 2 | 0.49 | 1.83 |
 
 - **Means.** Over all twelve band-condition measurements, the harness takes 0.49 s and the
-  encoder composition 1.85 s, a ratio of 3.79.
-- **Other stimuli.** The band 3 Gain measurement at the 10k placeholder took 0.53 s.
-- **Run length.** A measurement that needs a doubled run costs more: the run length doubles
-  each time, up to 4 s.
+  encoder composition 1.85 s, a ratio of 3.79. Band 3 Gain at the 10k placeholder: 0.53 s.
+- **Run length.** A doubled run costs more: the length doubles each time, up to 4 s.
 
 ## Termination check
 
@@ -171,10 +169,9 @@ These are wall-clock seconds for one settled measurement, from the termination-c
 - **Where they differ.** The largest AC differences are in bands 1 and 3. Their drive also
   reaches band 2 through the derivation in the encoder composition, and their followers
   carry R288 or R287 there.
-- **What the check covers.** It is made at the stage-a start values only. Task 4 re-checks
-  the fitted card in the encoder composition.
-- **The FET is the 2N5457 stand-in** (`STAND_IN_FET`). The test still runs with it after the
-  model update, and it reproduces this table.
+- **What the check covers.** The stage-a start values only, with the 2N5457 stand-in
+  (`STAND_IN_FET`), which the test still uses after the model update; it reproduces this
+  table. Task 4 re-checks the fitted card in the encoder composition.
 - **Not a fit result.** At the start values every Law 1 and Law 2 output is below its
   printed range (55-65 and 67-77 mV); fitting the values is Task 3's work.
 
@@ -185,8 +182,7 @@ These are wall-clock seconds for one settled measurement, from the termination-c
 - **The criterion passes.** At the start values the harness agrees with the encoder
   composition within 0.05 dB AC and 10 mV DC.
 - **The encoder composition is not cheap enough to replace it.** It costs 3.79 times the
-  harness per measurement. The brief moves the fit to the encoder composition only when
-  that ratio is below 2.
+  harness per measurement; the brief moves the fit to it only when that ratio is below 2.
 
 ## The fit run (Task 3)
 
@@ -257,18 +253,9 @@ nohup bun tools/cat22-fit/run.ts --stage c --band <n> --log build/cat22-fit/stag
   > build/cat22-fit/stage-c-band<n>.out 2>&1 &
 ```
 
-The later stages, as the driver takes them:
-
-```
-bun tools/cat22-fit/run.ts --stage b --band <n> --log build/cat22-fit/stage-b-band<n>.jsonl \
-  --from build/cat22-fit/stage-a-band<n>.jsonl
-bun tools/cat22-fit/run.ts --stage select --out build/cat22-fit/selection.json \
-  --logs build/cat22-fit/stage-b-band1.jsonl,build/cat22-fit/stage-b-band2.jsonl,build/cat22-fit/stage-b-band3.jsonl,build/cat22-fit/stage-b-band4.jsonl
-bun tools/cat22-fit/run.ts --stage c --band <n> --log build/cat22-fit/stage-c-band<n>.jsonl \
-  --from build/cat22-fit/stage-b-band<n>.jsonl --selection build/cat22-fit/selection.json
-```
-
-A finished band stage prints a last line `{"done":true,...}` with each point's best candidate.
+Run in the foreground, the stages take the same arguments without `nohup` and the redirect.
+A finished band stage prints a last line `{"done":true,...}` with each point's best candidate
+and its Nelder-Mead status (`fit-convergence.md`).
 
 ### Procedure points
 
@@ -294,14 +281,15 @@ against the configuration first.
 
 ### Stage costs
 
-Each band's best by `compareCandidates`. Stage b is given at the chosen grid point.
+Each band's best by `compareCandidates`; stage b at the chosen grid point. "cap": stopped at
+the budget unconverged (300 in a and c, 100 per point in b; all points: `fit-convergence.md`).
 
 | Band | Stage a: cost, violation (evaluations) | Stage b at chosen FET: cost, violation (evaluations there / in all) | Stage c: cost, violation (evaluations) |
 | --- | --- | --- | --- |
-| 1 | 123.26, 1.142 (300) | 1.148, 0 (95 / 1795) | 0.527, 0 (300) |
-| 2 | 1.044, 0 (237) | 173.43, 1.639 (100 / 1768) | 171.91, 1.622 (230) |
-| 3 | 121.41, 1.124 (247) | 1.226, 0 (87 / 1784) | 0.630, 0 (230) |
-| 4 | 121.34, 1.124 (258) | 1.224, 0 (93 / 1793) | 0.629, 0 (215) |
+| 1 | 123.26, 1.142 (300, cap) | 1.148, 0 (95, converged / 1795) | 0.527, 0 (300, cap) |
+| 2 | 1.044, 0 (237, converged) | 173.43, 1.639 (100, cap / 1768) | 171.91, 1.622 (230, converged) |
+| 3 | 121.41, 1.124 (247, converged) | 1.226, 0 (87, converged / 1784) | 0.630, 0 (230, converged) |
+| 4 | 121.34, 1.124 (258, converged) | 1.224, 0 (93, converged / 1793) | 0.629, 0 (215, converged) |
 
 - Candidate failures: 2 in band 1's stage-b log, none elsewhere.
 - Stage a, with the stand-in FET: in bands 1, 3 and 4, Law 1 was above its range (69.4 mV),
@@ -335,10 +323,14 @@ with its violation.
 | 17 | -6 | 3 | 8.333e-5 | 0 | 170.9 | 17402 | x/31.3 x/77.6 x/31.0 x/31.0 |
 | 18 | -6 | 1 | 2.778e-5 | 0 | 406.5 | 41258 | x/99.9 x/106 x/100 x/100 |
 
-- **Chosen: VTO -3 V, IDSS 1 mA, BETA 1.111e-4.** It is the only point with three feasible
-  bands; no point has four.
+- **Chosen: VTO -3 V, IDSS 1 mA, BETA 1.111e-4,** the only point with three feasible bands.
+  No point of the 18-point grid, at 100 evaluations per point, made all four feasible; 67 of
+  the 72 searches stopped at that cap unconverged (`fit-convergence.md`).
 - At the five points ranked 2-6, band 2 is feasible alone. The shared FET trades band 2
   against the other three.
+- The chosen point is on the grid's IDSS edge: 1 mA is the 2N5457 datasheet minimum
+  (`select.ts`). Bands 1, 3 and 4 improve as IDSS falls (at VTO -3 V: violation 2.88 / 1.27 /
+  0 at 5 / 3 / 1 mA for band 1; 2.85 / 1.25 / 0 for band 3; 2.86 / 1.26 / 0 for band 4).
 - Search bounds: at the chosen point no band's best has a value on a bound. At other points
   a value sat on a bound at 4 of 18 points (bands 1, 2, 3) and at 5 of 18 points (band 4).
 
@@ -346,15 +338,23 @@ with its violation.
 
 `fitted-values.ts` carries each band's stage-c result rounded to 3 significant figures, and
 the FET rounded to VTO -3 V, BETA 1.11e-4, which is also in `SPF321_SHUNT.spice`.
-`assertInterior` holds on every value. The largest values are R111 7.82M and R411 7.63M,
-and the smallest is R211 171 ohm.
+`assertInterior` holds on every value.
 
-| Band | Rn01 | Rn02 | Rn11 | Rn12 | Rn17 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 76.8k | 122k | 7.82M | 225k | 8.13k |
-| 2 | 130k | 80.1k | 171 | 2.29M | 753k |
-| 3 | 86.7k | 99.5k | 290k | 814k | 7.2k |
-| 4 | 76.8k | 116k | 7.63M | 225k | 7.18k |
+| Band | Rn01 | Rn02 | Rn11 | Rn12 | Rn17 | Rn01‖Rn02 | Rn11‖Rn12 | Rn17‖Rn18 (681) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 76.8k | 122k | 7.82M | 225k | 8.13k | 47.1k | 219k | 628.4 |
+| 2 | 130k | 80.1k | 171 | 2.29M | 753k | 49.6k | 171 | 680.4 |
+| 3 | 86.7k | 99.5k | 290k | 814k | 7.20k | 46.3k | 214k | 622.2 |
+| 4 | 76.8k | 116k | 7.63M | 225k | 7.18k | 46.2k | 219k | 622.0 |
+
+- **Only the parallel equivalents are determined.** Rn01 and Rn02 both run from the bias base
+  to ground, Rn11 and Rn12 both from the gate divider to the control line, and Rn17 sits
+  beside Rn18 (`sheet/compressors.ts`; `transcription.md`, "The circuit, band 1"). Cat. 35
+  determines Rn01‖Rn02, Rn11‖Rn12 and Rn17 per band; each pair's split is undetermined and
+  arbitrary as shipped. R111 7.82M and R411 7.63M are one such split, not a near-bound value.
+  These two flat directions plausibly explain band 1 reaching the 300-evaluation cap in
+  stages a and c (`fit-convergence.md`). Equivalents from the unrounded `ohms`; the rounded
+  values agree to the figures shown, except band 3's Rn17‖Rn18 (622.1).
 
 ### Gate (operator decision 4), on the rounded values and FET
 
@@ -376,6 +376,13 @@ red for band 2.
 - Its AC residuals (-1 and +1 are the range ends) are -1.20 (Gain), -1.66 (Law 1) and +2.07
   (Law 2): too little compression between 10 and 50 mV in. The output DC is in range.
 - At five other grid points band 2 was feasible, but there the other three bands were not.
+- **Both gain-law knobs are at their effective stops.** Band 2's R208 is 10K against 47K in
+  bands 1, 3 and 4 (`transcription.md`, `manuals.md`, "Compressors"). R211‖R212 171 ohm
+  against R210 2.7M gives a gate-divider ratio of 0.99994, the most coupling the topology
+  allows; R217 753k beside R218 681 gives 680.4 ohm, so R217 is effectively open. Whether
+  band 2 is infeasible at this FET or the search stopped short is not separated (stage b hit
+  its cap here; stage c converged locally). A diagnostic that would separate them is offered,
+  not run (`reference-curve-proposal.md`, option (a)).
 
 ### Records (logged, not asserted)
 
@@ -449,22 +456,21 @@ on the summing DC (1.21%). The drive pins stay within 0.001%.
 
 **Step 3, recompute.** The fitted card's record is `CAT35_FITTED_DC`
 (`circuits/cat22/fit/cat35-dc-fitted.ts`). Its producer is
-`bun run tools/cat22-cat35-dc-run.ts --fitted`, and a test re-runs it to 1 µV.
-- **The 1% re-check targets the fitted record** (controller ruling, Task 4 fix round 1). It
-  asserts that `CAT35_FITTED_DC` matches the encoder operating point at the fitted values
-  within 1%, and it passes. No test is left red against the superseded stage-a record.
+`bun run tools/cat22-cat35-dc-run.ts --fitted`, and a test re-runs it to 1 µV: record
+precision (the record is stored to the µV), not a check of circuit behaviour.
+- **The plan's 1% re-check failed** (table above); per Task 4 Step 3 the record was recomputed
+  and the gate re-run, which moved it by at most 0.020 mV; the discharge of that check by the
+  recompute path is put to the operator for ratification. (A 1% test of `CAT35_FITTED_DC`
+  against the operating point it was produced from was tautological and is removed.)
 - The stage-a (R5) record is unchanged and stays the basis of Task 2's checks and of the fit.
-- The harness now takes its DC record by name:
-  - `cat35HarnessFixture` and `measureCat35*` keep `CAT35_R5_DC`;
-  - `cat35HarnessFixtureAt` and `measureCat35At` take a record.
-- `cat22-fitted.test.ts` (Task 3's gate) now uses `CAT35_FITTED_DC`.
+- The harness takes its DC record by name: `cat35HarnessFixture` and `measureCat35*` keep
+  `CAT35_R5_DC`; `cat35HarnessFixtureAt` and `measureCat35At` take a record.
+  `cat22-fitted.test.ts` (Task 3's gate) uses `CAT35_FITTED_DC`.
 
 Task 3's gate, re-run at the fitted record: bands 1, 3 and 4 pass, and band 2 fails all three
 conditions on AC, as at the R5 record. The largest AC move is 0.020 mV (band 4 Law 2, 71.906
-to 71.926 mV). The control DCs did not move at the printed 0.1 mV, and the p. 68 AC figures
-moved by at most 0.002 mV.
-**Controller ruling: no refit.** The recomputed record moves the gate by at most 0.020 mV,
-and no band's pass or fail changes.
+to 71.926 mV); the control DCs did not move at the printed 0.1 mV, and the p. 68 AC figures
+moved by at most 0.002 mV. **Controller ruling: no refit:** no band's pass or fail changes.
 
 ### Cat. 35 gate in the whole encoder
 

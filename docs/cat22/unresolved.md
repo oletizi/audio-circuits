@@ -54,6 +54,10 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   - Bands 1, 3 and 4 land inside every printed range. Band 2's values are its best
     candidate and miss the AC ranges (Gain and Law 1 low, Law 2 high), so the gate is red for
     band 2 (`fitting.md`, "The fit record").
+  - Only the parallel equivalents are determined. Rn01 and Rn02 are in parallel, and so are
+    Rn11 and Rn12; Cat. 35 fixes Rn01‖Rn02, Rn11‖Rn12 and Rn17 per band, not how each pair
+    splits. The split carried is arbitrary: R111 7.82M and R411 7.63M are one such split, not
+    a value near a bound (`fitting.md`, "Result and the values that ship").
   - Still open: the derivation from the card's own selection, and measured or Documented
     values.
 
@@ -112,9 +116,12 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
     Cat. 35 levels, one set for all four bands (operator decision 2).
   - The set is a grid point (VTO -3 V, IDSS 1 mA) over the 2N5457 basis's bounds
     (`fitting.md`, "Grid table"). Estimated.
-  - The fit says nothing about which FETs Dolby kept. One shared set cannot place band 2
-    inside its ranges together with the other three; a per-band FET spread, as selection
-    would give, is one candidate reason, and it is not tested.
+  - The fit says nothing about which FETs Dolby kept. No point of the 18-point grid, at 100
+    evaluations per point, made all four bands feasible (`fit-convergence.md`); a per-band
+    FET spread, as selection would give, is one candidate reason, and it is not tested.
+  - The chosen point sits on the grid's IDSS edge (1 mA, the 2N5457 datasheet minimum), and
+    bands 1, 3 and 4 improve as IDSS falls. Band 2's two gain-law knobs (R211‖R212, R217)
+    are at their effective stops there (`fitting.md`, "Band 2").
 
 ### U6. The value of R502 (input amplifier)
 

@@ -38,15 +38,40 @@ function fitted(value: string, band: 1 | 2 | 3 | 4, passes: boolean): FittedValu
   return { value, evidence: "Estimated", basis: basis(band, passes), informedBy: INFORMED_BY }
 }
 
+// Rn01 and Rn02 are in parallel (bias base to ground), and so are Rn11 and Rn12 (gate divider
+// to the control line): circuits/cat22/sheet/compressors.ts. Cat. 35 determines only each
+// pair's parallel equivalent (from the unrounded fit, cat35-fit-result.json; fitting.md,
+// "Result and the values that ship"); the split within a pair is undetermined.
+type Pair = "Rn01‖Rn02" | "Rn11‖Rn12"
+const PAIR_EQUIVALENT: Readonly<Record<1 | 2 | 3 | 4, Readonly<Record<Pair, string>>>> = {
+  1: { "Rn01‖Rn02": "47.1k", "Rn11‖Rn12": "219k" },
+  2: { "Rn01‖Rn02": "49.6k", "Rn11‖Rn12": "171" },
+  3: { "Rn01‖Rn02": "46.3k", "Rn11‖Rn12": "214k" },
+  4: { "Rn01‖Rn02": "46.2k", "Rn11‖Rn12": "219k" },
+}
+
+function paired(value: string, band: 1 | 2 | 3 | 4, passes: boolean, pair: Pair): FittedValue {
+  const f = fitted(value, band, passes)
+  return {
+    ...f,
+    basis: f.basis + ` Pair member: Cat. 35 determines only ${pair} (band ${band}: ` +
+      `${PAIR_EQUIVALENT[band][pair]}); the split between the two is undetermined, and this ` +
+      "value is one arbitrary split, not a finding about this part alone.",
+  }
+}
+
+const B: Pair = "Rn01‖Rn02"
+const G: Pair = "Rn11‖Rn12"
+
 export const CAT22_FITTED_VALUES: Readonly<Record<CompressorAotDesignator, FittedValue>> = {
-  R101: fitted("76.8k", 1, true), R102: fitted("122k", 1, true), R111: fitted("7.82M", 1, true),
-  R112: fitted("225k", 1, true), R117: fitted("8.13k", 1, true),
-  R201: fitted("130k", 2, false), R202: fitted("80.1k", 2, false), R211: fitted("171", 2, false),
-  R212: fitted("2.29M", 2, false), R217: fitted("753k", 2, false),
-  R301: fitted("86.7k", 3, true), R302: fitted("99.5k", 3, true), R311: fitted("290k", 3, true),
-  R312: fitted("814k", 3, true), R317: fitted("7.2k", 3, true),
-  R401: fitted("76.8k", 4, true), R402: fitted("116k", 4, true), R411: fitted("7.63M", 4, true),
-  R412: fitted("225k", 4, true), R417: fitted("7.18k", 4, true),
+  R101: paired("76.8k", 1, true, B), R102: paired("122k", 1, true, B), R111: paired("7.82M", 1, true, G),
+  R112: paired("225k", 1, true, G), R117: fitted("8.13k", 1, true),
+  R201: paired("130k", 2, false, B), R202: paired("80.1k", 2, false, B), R211: paired("171", 2, false, G),
+  R212: paired("2.29M", 2, false, G), R217: fitted("753k", 2, false),
+  R301: paired("86.7k", 3, true, B), R302: paired("99.5k", 3, true, B), R311: paired("290k", 3, true, G),
+  R312: paired("814k", 3, true, G), R317: fitted("7.20k", 3, true),
+  R401: paired("76.8k", 4, true, B), R402: paired("116k", 4, true, B), R411: paired("7.63M", 4, true, G),
+  R412: paired("225k", 4, true, G), R417: fitted("7.18k", 4, true),
 }
 
 // The fitted value of one designator, given as a string; throws for a designator that is not
