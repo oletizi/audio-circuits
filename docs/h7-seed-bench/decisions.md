@@ -602,10 +602,24 @@ its placer takes --clearance 0.25 and its board edge clearance is 0.5 (placement
 the patched value are both 0.5. Tests: tests/krt/edge-margin-patch.test.ts runs the real engine (fails on the unpatched one: margin 2.0,
 setbacks of 0.5, 1.0, 1.5 refused, seat at 2.0); tests/pcb/settled-geometry.test.ts, which pinned the old coupling as a known false
 positive, now asserts the patched behaviour and keeps its 2.0 mm cross-check through --board-edge-clearance. Proof run: 160x108 seed 1
-on the patched engine, in a scratch directory (run-layout-cli, about 4h40): J22-J37 all 16 at 0.500 mm courtyard-to-edge (pcbnew,
-centrelines), edge_connector 0 (155x108 seed 1 before: 16 of 16 at 2.000, edge_connector 16); unseated 21 (was 38); grade 86 violations
-{zone_containment 53, decap_distance 28, zone_exclusive 3, legality 2}, oob_count 24 (was 114 and 41). Verdict still fail. One check
-regressed: routed-survey fails on five /GND vias at 0.45/0.2 mm under the 0.8/0.4 floor, laid by the router's KiCad-oracle via ladder
-(py_router/kicad_oracle.py:2137 hard-codes a 0.45/0.2 rung), a router path this placement reached and 155x108 seed 1 did not; it is not
-in the code this patch changes and is not fixed here. Cost if wrong: an edge part now seats as close as the board's copper-edge clearance, so a
+on the patched engine (identity 749cfa83... + route-finalize-strap-floor.patch + place-edge-margin.patch@sha256:73581520...), in a
+scratch directory through run-layout-cli, about 4h40, compared with the unpatched 155x108 seed 1; measured with pcbnew (courtyard and
+Edge.Cuts centrelines) on the run's placement and final boards, and from its grade logs and run.json, by the implementer and the
+controller:
+- J22-J37: all 16 courtyard-to-edge 0.500 mm (unpatched: 2.000); edge_connector findings 0 (was 16). The grade judged all 16 inside the
+  0.5..1.5 band, so the band-edge rounding risk (a seat 0.0005 mm inside the 0.5 margin grading as an overhang) did not occur on this run.
+  That closes review I-1 of the patch (the claim R31 exists for was unmeasured while the proof run was unfinished).
+- legality: still 2 findings; out-of-board parts 24, overhang 1995.417 mm (was 41 / 3221.392); unseated 21 (was 38). Policy errors 86,
+  by rule decap_distance 28, legality 2, zone_containment 53, zone_exclusive 3 (was 114: 30 / 2 / 64 / 2, and edge_connector 16).
+- Checks: pass isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard, anchors-unmoved, faces, orientations;
+  fail grade, drc-routed, drc-unrouted, engine-drc, engine-connected, routed-survey, kept-parts, heights (J22 under the Seed), volumes,
+  policy, model-parity-drc; schematic-parity refused (199 excused). Verdict fail. The remaining failures are not the edge margin.
+  routed-survey, which passed on the baseline, fails on five /GND vias at 0.45 / 0.2 mm under the 0.8 / 0.4 floor; from reading the
+  source (not tested) they come from the router's KiCad-oracle via ladder, py_router/kicad_oracle.py:2137, which tries a hard-coded
+  (0.45, 0.2) rung - a router path this placement reached and the baseline did not, outside the code this patch changes, not fixed here.
+Review m-1, left as is: place_seed.py:438 passes edge_halo=2.0 to the polish's quench(). It is not an edge margin derived from
+--clearance: it is a fixed constant, and quench.py's QuenchState._edge_penalty (quench.py:906-937) uses it as the radius of a SOFT cost,
+charging edge_weight * (edge_halo - gap)^2 for a part whose courtyard is within 2.0 mm of the outline. It forbids no pose (the hard gate
+is the patched margin), and the edge receptacles are locked during that polish (place_seed.py:431, lock_refs=edge_refs), so it cannot pull
+them back off their seats; the proof run's 0.500 mm figures are after the polish. Cost if wrong: an edge part now seats as close as the board's copper-edge clearance, so a
 part whose body must stand further in needs a band that says so; the patch is local and acquire refuses loudly if it stops applying.
