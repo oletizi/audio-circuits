@@ -122,14 +122,16 @@ overrides". The text below is kept as the record of the question.
   simulation with the compressors in place of the held outputs (U31); or a measured BC168
   hFE and Vbe.
 
-### U36. The encoder's record-mode routing: 0.375 dB with placeholder AOT values
+### U36. The encoder's record-mode routing: under 1 dB with placeholder AOT values
 
 - **Question.** Large-signal plan Task 6 asked that pin 10 to pin 4 at 1 kHz differ by more
   than 1 dB between mode `"record"` and mode `"none"`. With the placeholder AOT values (10k
-  each) the difference is 0.375 dB (Simulated; `transcription-simulated.md`, "Encoder
-  composition"). The link itself is there: pin 7 follows pin 8 in record and sits 40.7 dB
-  below it in none. The NR signal is only 0.033 of the input, and every compressor's shunt
-  FETs rest fully on (Vgs about +0.48 V; `encoder-bias-diagnostic.md`).
+  each) the difference was 0.375 dB with the stand-in SPF321_SHUNT, and is 0.715 dB with the
+  fitted one (Simulated; `transcription-simulated.md`, "Encoder composition";
+  `fitted-fet-moves.md`). The link itself is there: pin 7 follows pin 8 in record and sits
+  46.5 dB below it in none (40.7 dB with the stand-in). The NR signal is 0.066 of the input
+  (0.033 with the stand-in), and every compressor's shunt FETs rest fully on (Vgs about
+  +0.48 V; `encoder-bias-diagnostic.md`).
 - **Controller ruling (Task 6 fix round 1): a plan defect.** The 1 dB check assumed a live NR
   signal, which the placeholder values do not give. Task 6 now asserts that record and none
   differ by more than 0.1 dB, and that with mode none pin 7 is at least 20 dB below pin 8.
@@ -138,7 +140,8 @@ overrides". The text below is kept as the record of the question.
 - **Cause of the FET bias: the placeholder cause is supported by a sweep**
   (`encoder-bias-diagnostic.md`, "Placeholder sweep").
   - Rn01 and Rn02 ×10 lift the common source from 1.67 V to 6.32 V (band 3). Every shunt FET
-    then goes to Vgs -3.34 to -3.42 V, past SPF321_SHUNT's VTO of -3.058 V, so all are off.
+    then goes to Vgs -3.34 to -3.42 V, past SPF321_SHUNT's VTO (-3.058 V for the stand-in,
+    -3 V fitted), so all are off.
   - Rn11 and Rn12 alone move Vgs by at most 0.005 V.
   - ×0.1 leaves every FET on.
 

@@ -365,11 +365,15 @@ input), C305 (output base, limiter junction), C304 (limiter junction, tp25).
 | Node | x0.1 | x1 | x10 | Change |
 |---|---|---|---|---|
 | tp32 (held by the source) | 0 V | 0 V | 0 V | 0% |
-| compressor_band3_input_coupling_mid | 0.827124 V | 0.833864 V | 0.834544 V | 0.89% |
-| compressor_band3_attenuator_input | 1.654247 V | 1.667728 V | 1.669088 V | 0.89% |
-| compressor_band3_output_base | 3.531831 V | 3.560770 V | 3.563815 V | 0.90% |
-| compressor_band3_limiter_coupling_mid | 1.839308 V | 1.788217 V | 1.782694 V | 3.17% |
-| tp25 (limiter) | 0.146785 V | 0.015663 V | 0.001574 V | 927% |
+| compressor_band3_input_coupling_mid | 0.827130 V | 0.834115 V | 0.834820 V | 0.92% |
+| compressor_band3_attenuator_input | 1.654260 V | 1.668230 V | 1.669639 V | 0.92% |
+| compressor_band3_output_base | 3.532503 V | 3.561519 V | 3.564572 V | 0.90% |
+| compressor_band3_limiter_coupling_mid | 1.839657 V | 1.788593 V | 1.783073 V | 3.16% |
+| tp25 (limiter) | 0.146812 V | 0.015666 V | 0.001574 V | 927% |
+
+This table, the detector table below and the encoder composition's figures are re-runs
+with the fitted SPF321_SHUNT (VTO -3 V, BETA 1.11e-4). Only the FET's parameters changed;
+`fitted-fet-moves.md` gives the stand-in figures they replace.
 
 tp25 is the limiter node, returned to ground by R319 (47.5K) with D300 and D301 across it.
 The only DC current into it is the leakage down C305-C304 from Qn05's base, so its voltage
@@ -386,17 +390,17 @@ passes `validateTrace`.
 
 | Time | x0.1 | x1 | x10 | Change |
 |---|---|---|---|---|
-| 20 ms | 2.786829 V | 2.786872 V | 2.786877 V | 0.0017% |
-| 30 ms | 2.862387 V | 2.862887 V | 2.862901 V | 0.018% |
-| 70 ms | 2.975860 V | 2.976715 V | 2.976737 V | 0.030% |
+| 20 ms | 2.786858 V | 2.786936 V | 2.786943 V | 0.0031% |
+| 30 ms | 2.874331 V | 2.875053 V | 2.875070 V | 0.026% |
+| 70 ms | 2.995679 V | 2.996845 V | 2.996871 V | 0.040% |
 
 ### Largest change
 
 **927%**, at tp25 (the band 3 limiter node) in the compressor fixture: 0.145 V absolute on a
-node that sits near 0 V. Next, 3.53% at tp58 in the summation fixture and 3.17% at the band 3
+node that sits near 0 V. Next, 3.53% at tp58 in the summation fixture and 3.16% at the band 3
 limiter junction. Each is over 1%, so the stabilization is material to those operating
 points, and U33 stays open with these figures (`unresolved-card-model.md`). The detector
-trace moves at most 0.030%.
+trace moves at most 0.040%.
 
 ### Summing-node AC response, x0.1 against x10 (asserted, 0.05 dB by operator ruling)
 
@@ -449,29 +453,32 @@ figure records how the model behaves with those values, not how the card behaves
 
 | Quantity | Mode record | Mode none |
 |---|---|---|
-| pin 4 | 1.7526 | 1.6786 |
-| pin 8 (NR signal) | 0.03266 | 0.03391 |
-| pin 7 | 0.03266 | 0.000312 |
-| common line | 0.03451 | 0.03450 |
+| pin 4 | 1.8226 | 1.6786 |
+| pin 8 (NR signal) | 0.06325 | 0.06568 |
+| pin 7 | 0.06325 | 0.000312 |
+| common line | 0.06686 | 0.06684 |
 | tp33 (direct path) | 1.0028 | - |
 
-  pin 4 in record differs from none by **0.375 dB**, more than the 0.1 dB asserted. With
-  mode none, pin 7 is **40.72 dB** below pin 8, against the 20 dB asserted, so the open link
+  pin 4 in record differs from none by **0.715 dB**, more than the 0.1 dB asserted. With
+  mode none, pin 7 is **46.46 dB** below pin 8, against the 20 dB asserted, so the open link
   isolates. These two checks replace the brief's "more than 1 dB" by controller ruling
   (Task 6 fix round 1, a plan defect). The 1 dB expectation moves to the fitting plan (U36).
   In record, pin 7 follows pin 8. The NR signal is small, and the band outputs are low at
-  rest (pin B 0.0025, pin H 0.166, pin L 0.0022, pin R 0.0041), with the shunt FETs fully on
+  rest (pin B 0.0051, pin H 0.318, pin L 0.0046, pin R 0.0081), with the shunt FETs fully on
   at the placeholder values. Pin 10 to tp33 is nonzero (asserted).
+
+  With the fitted FET and the placeholder AOT values, the band outputs and the NR signal are
+  about twice the stand-in FET's (`fitted-fet-moves.md`).
 - **Response 20 Hz-20 kHz, pin 4 / pin 10, record (logged, not asserted):**
 
 | Hz | 20 | 43 | 93 | 200 | 431 | 928 | 2000 | 4310 | 9280 | 20000 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| bandsOff [] (dB) | 4.47 | 4.63 | 4.85 | 4.88 | 4.86 | 4.87 | 4.90 | 4.78 | 4.96 | 6.11 |
-| bandsOff [1, 2] (dB) | 4.36 | 4.46 | 4.49 | 4.49 | 4.49 | 4.48 | 4.47 | 4.65 | 5.06 | 6.19 |
+| bandsOff [] (dB) | 4.49 | 4.73 | 5.18 | 5.22 | 5.19 | 5.21 | 5.26 | 4.95 | 5.01 | 6.15 |
+| bandsOff [1, 2] (dB) | 4.36 | 4.46 | 4.49 | 4.49 | 4.49 | 4.47 | 4.46 | 4.68 | 5.14 | 6.28 |
 
   Output 2's direct-path gain alone is 1 + R548/R547 = 4.50 dB (Derived from the printed
-  values, not simulated). The two rows differ by at most 0.40 dB.
+  values, not simulated). The two rows differ by at most 0.80 dB.
 - **Transient smoke run:** 1 kHz sine, 0.1 V peak at pin 10, 20 ms, max step 20 µs. It
   completes, and the pin 4 and tp33 traces pass `validateTrace` (1009 samples each)
-  (asserted). Over 10-20 ms, pin 4 peaks at 0.1752 V about its mean (-0.0002 V), and tp33
+  (asserted). Over 10-20 ms, pin 4 peaks at 0.1822 V about its mean (0.0004 V), and tp33
   at 0.1002 V about 7.888 V (logged, not asserted).

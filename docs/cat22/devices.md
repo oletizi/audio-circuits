@@ -13,7 +13,7 @@ Searched 2026-12-09.
 | Type | Card positions (examples) | Polarity | Model | Evidence class |
 |---|---|---|---|---|
 | SPF321 | Q180 (band 1 filter), Qn03 (compressors' make-up amplifier), Q708 | N-channel JFET, depletion | Derived from the onsemi 2N5457 datasheet | Polarity Documented; parameters Estimated |
-| SPF321 at Qn01, Qn02 (override) | Q101, Q102, Q201, Q202, Q301, Q302, Q401, Q402 (compressors' shunt FETs) | N-channel JFET, depletion | SPF321_SHUNT: the SPF321's 2N5457 basis, pending fitting | Parameters Estimated ("Model overrides") |
+| SPF321 at Qn01, Qn02 (override) | Q101, Q102, Q201, Q202, Q301, Q302, Q401, Q402 (compressors' shunt FETs) | N-channel JFET, depletion | SPF321_SHUNT: VTO and BETA fitted to the Cat. 35 levels, shared across the four bands; LAMBDA, CGS, CGD from the SPF321's 2N5457 basis | Parameters Estimated ("Model overrides", "SPF321_SHUNT: fitted") |
 | BC168 | Q182, Q283 | NPN | Zetex BC414B parameters | Substitution Documented; parameters stand-in |
 | BC169 (and BC169C) | Q380 | NPN | Zetex BC414B parameters | Substitution Documented; parameters stand-in |
 | 2N4058 | Q181, Q381 | PNP | Zetex BC416A parameters | Substitution Documented; parameters stand-in, hFE cross-checked |
@@ -223,17 +223,33 @@ which is the use a gain-law model has to capture. Qn03 (`gain_element_amp_input_
 input FET of the make-up amplifier, an amplifier use like the band 1 follower Q180, so it
 keeps the SPF321 type mapping with Q180 and Q708.
 
-**SPF321_SHUNT** (`lib/sim/models/SPF321_SHUNT.spice`; category behavioural). It starts from
-the same onsemi 2N5457 basis as SPF321 and, for now, carries the same parameters. Its
-provenance states:
+**SPF321_SHUNT** (`lib/sim/models/SPF321_SHUNT.spice`; category behavioural). Its provenance
+states:
 
 - it is the compressor gain-element FET, which Dolby selected at the factory (src-360-manual
-  p. 56 [ed-360-manual]);
-- its parameters are Estimated stand-ins, which the fitting plan replaces with fitted
-  values, together with the AOT values;
+  p. 56 [ed-360-manual]), and the selection criterion is still unknown (U5);
 - the level-1 JFET equations cover the triode region, in which the FET is used as a variable
-  resistor;
-- no fidelity claim rests on it before fitting.
+  resistor.
+
+### SPF321_SHUNT: fitted
+
+VTO and BETA are Estimated, fitted jointly with the 20 compressor AOT values to the Cat. 35
+levels (src-360-manual pp. 42, 57-58, 61 [ed-360-manual]). They are one set shared across the
+four bands (`fitting.md`, "The fit record").
+
+| Parameter | Stand-in (SPF321's 2N5457 basis) | Now | Basis |
+|---|---|---|---|
+| VTO | -3.058 V | **-3 V** | Fitted: the grid point VTO -3 V, IDSS 1 mA, chosen feasibility-first |
+| BETA | 3.207e-4 A/V² | **1.11e-4 A/V²** | IDSS / VTO² at that point, 3 significant figures |
+| LAMBDA, CGS, CGD | 3.33e-3 /V, 3 pF, 1.5 pF | unchanged | The SPF321 derivation (above) |
+
+- The grid spans the 2N5457's datasheet bounds: VGS(off) -0.5 to -6 V and IDSS 1-5 mA
+  (onsemi 2N5457/D Rev. 6).
+- The fit runs through models that include Estimated devices, so the fitted parameters are
+  Estimated.
+- Band 2 does not reach its printed ranges at this set.
+- The figures that the change moved in placeholder-based records are in
+  `fitted-fet-moves.md`.
 
 ## TIP31
 

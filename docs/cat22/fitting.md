@@ -55,7 +55,9 @@ Code: `circuits/cat22/fit/cat35-harness.ts` (the per-band harness),
 - **FET.** `withFetCandidate` rewrites the one `.model SPF321_SHUNT` line of the emitted deck.
   - VTO and BETA are set; LAMBDA, CGS and CGD stay as in `SPF321_SHUNT.spice`.
   - It throws unless the deck has exactly one such line.
-  - `STAND_IN_FET` is read from the model file (VTO -3.058, BETA 3.207e-4).
+  - `STAND_IN_FET` is read from the model file. That was the stand-in (VTO -3.058, BETA
+    3.207e-4) for Task 2 and for the fit, and is the fitted FET (VTO -3, BETA 1.11e-4) since
+    the model update ("The fit record").
 
 ### Encoder composition (controller ruling R2)
 
@@ -168,6 +170,10 @@ These are wall-clock seconds for one settled measurement, from the termination-c
   carry R288 or R287 there.
 - **What the check covers.** It is made at the stage-a start values only. Task 4 re-checks
   the fitted card in the encoder composition.
+- **This table is the Task 2 run, with the stand-in FET.** Since the model update the test
+  runs with the fitted FET. The Law 1 and Law 2 rows moved, by up to 31 mV (band 2 Law 2);
+  the criterion still passes, with the largest AC difference still 0.0213 dB. The figures
+  are in `fitted-fet-moves.md`.
 - **Not a fit result.** At the start values every Law 1 and Law 2 output is below its
   printed range (55-65 and 67-77 mV); fitting the values is Task 3's work.
 
@@ -262,3 +268,150 @@ bun tools/cat22-fit/run.ts --stage c --band <n> --log build/cat22-fit/stage-c-ba
 ```
 
 A finished band stage prints a last line `{"done":true,...}` with each point's best candidate.
+
+### Procedure points
+
+- Each stage was started only after every predecessor's done marker. A replay's read can
+  truncate a cut last line, so a replay must not read a live log.
+- **`run.ts`, `log.ts` and `stage-config.ts` are not hashed into the manifest**, nor are
+  `select.ts`, `shape.ts` and `extract.ts`. A change to them does not throw "manifest
+  mismatch". So a run's logs must not be replayed or resumed across a change to these files:
+  a changed driver could propose different candidates or rank them differently without
+  being detected. Start a new log instead.
+- After the model update (below), `SPF321_SHUNT.spice`, which is hashed, differs from the
+  logs' manifests. The logs of this run therefore no longer replay. The result was extracted
+  before the model was edited.
+
+## The fit record (Task 3)
+
+Every figure here is Simulated, in the per-band harness, from models that include Estimated
+devices.
+
+`tools/cat22-fit/extract.ts` wrote `circuits/cat22/fit/cat35-fit-result.json` from the stage
+logs at commit a3fb18bc, before any hashed file was edited. It checks each log's manifest
+against the configuration first.
+
+### Stage costs
+
+Each band's best by `compareCandidates`. Stage b is given at the chosen grid point.
+
+| Band | Stage a: cost, violation (evaluations) | Stage b at chosen FET: cost, violation (evaluations there / in all) | Stage c: cost, violation (evaluations) |
+| --- | --- | --- | --- |
+| 1 | 123.26, 1.142 (300) | 1.148, 0 (95 / 1795) | 0.527, 0 (300) |
+| 2 | 1.044, 0 (237) | 173.43, 1.639 (100 / 1768) | 171.91, 1.622 (230) |
+| 3 | 121.41, 1.124 (247) | 1.226, 0 (87 / 1784) | 0.630, 0 (230) |
+| 4 | 121.34, 1.124 (258) | 1.224, 0 (93 / 1793) | 0.629, 0 (215) |
+
+- Candidate failures: 2 in band 1's stage-b log, none elsewhere.
+- Stage a, with the stand-in FET: in bands 1, 3 and 4, Law 1 was above its range (69.4 mV),
+  Law 2 below its range (63.8 mV), and Gain just above its range (18.07 mV), so Law 1 sat
+  above Law 2. Band 2 was feasible.
+
+### Grid table (stage b)
+
+Ranked by feasible bands, then the summed violation of the infeasible bands, then the summed
+cost. The last column gives each band's best at that point, F (feasible) or x (infeasible),
+with its violation.
+
+| Rank | VTO (V) | IDSS (mA) | BETA | Feasible bands | Summed violation | Summed cost | Bands 1 / 2 / 3 / 4 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | -3 | 1 | 1.111e-4 | 3 | 1.639 | 177.03 | F/0 x/1.64 F/0 F/0 |
+| 2 | -2 | 1 | 2.500e-4 | 1 | 1.721 | 190.77 | x/0.651 F/0 x/0.594 x/0.477 |
+| 3 | -3 | 3 | 3.333e-4 | 1 | 3.781 | 406.36 | x/1.27 F/0 x/1.25 x/1.26 |
+| 4 | -3 | 5 | 5.556e-4 | 1 | 8.592 | 897.53 | x/2.88 F/0 x/2.85 x/2.86 |
+| 5 | -2 | 3 | 7.500e-4 | 1 | 11.30 | 1167.2 | x/3.80 F/0 x/3.75 x/3.75 |
+| 6 | -2 | 5 | 1.250e-3 | 1 | 14.35 | 1478.2 | x/4.82 F/0 x/4.76 x/4.77 |
+| 7 | -4 | 3 | 1.875e-4 | 0 | 3.165 | 357.51 | x/1.05 x/0.268 x/0.930 x/0.922 |
+| 8 | -1 | 3 | 3.000e-3 | 0 | 6.535 | 692.86 | x/5.58 x/0.267 x/0.293 x/0.397 |
+| 9 | -4 | 5 | 3.125e-4 | 0 | 6.824 | 735.80 | x/2.22 x/0.441 x/2.08 x/2.08 |
+| 10 | -1 | 1 | 1.000e-3 | 0 | 7.297 | 776.71 | x/4.58 x/0.281 x/2.11 x/0.330 |
+| 11 | -1 | 5 | 5.000e-3 | 0 | 11.69 | 1224.8 | x/5.60 x/0.265 x/5.54 x/0.288 |
+| 12 | -4 | 1 | 6.250e-5 | 0 | 15.08 | 1569.3 | x/0.662 x/13.2 x/0.587 x/0.617 |
+| 13 | -5 | 3 | 1.200e-4 | 0 | 52.30 | 5371.8 | x/15.4 x/6.24 x/15.3 x/15.3 |
+| 14 | -5 | 1 | 4.000e-5 | 0 | 78.36 | 8017.9 | x/15.1 x/33.7 x/14.8 x/14.8 |
+| 15 | -5 | 5 | 2.000e-4 | 0 | 83.17 | 8492.1 | x/26.0 x/5.59 x/25.8 x/25.8 |
+| 16 | -6 | 5 | 1.389e-4 | 0 | 123.7 | 12624 | x/20.5 x/62.7 x/20.2 x/20.2 |
+| 17 | -6 | 3 | 8.333e-5 | 0 | 170.9 | 17402 | x/31.3 x/77.6 x/31.0 x/31.0 |
+| 18 | -6 | 1 | 2.778e-5 | 0 | 406.5 | 41258 | x/99.9 x/106 x/100 x/100 |
+
+- **Chosen: VTO -3 V, IDSS 1 mA, BETA 1.111e-4.** It is the only point with three feasible
+  bands; no point has four.
+- At the five points ranked 2-6, band 2 is feasible alone. The shared FET trades band 2
+  against the other three.
+- Search bounds: at the chosen point no band's best has a value on a bound. At other points
+  a value sat on a bound at 4 of 18 points (bands 1, 2, 3) and at 5 of 18 points (band 4).
+
+### Result and the values that ship
+
+`fitted-values.ts` carries each band's stage-c result rounded to 3 significant figures, and
+the FET rounded to VTO -3 V, BETA 1.11e-4, which is also in `SPF321_SHUNT.spice`.
+`assertInterior` holds on every value. The largest values are R111 7.82M and R411 7.63M,
+and the smallest is R211 171 ohm.
+
+| Band | Rn01 | Rn02 | Rn11 | Rn12 | Rn17 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 76.8k | 122k | 7.82M | 225k | 8.13k |
+| 2 | 130k | 80.1k | 171 | 2.29M | 753k |
+| 3 | 86.7k | 99.5k | 290k | 814k | 7.2k |
+| 4 | 76.8k | 116k | 7.63M | 225k | 7.18k |
+
+### Gate (operator decision 4), on the rounded values and FET
+
+`tests/circuits/cat22-fitted.test.ts`. The output must land inside the AC range (Gain 16-18,
+Law 1 55-65, Law 2 67-77 mV) and the output-DC range (6-8 V).
+
+| Band | Gain AC (mV) | Law 1 AC (mV) | Law 2 AC (mV) | Output DC (V) | Gate |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 16.940 | 59.382 | 71.941 | 7.377-7.387 | passes |
+| 2 | 15.813 (low) | 51.980 (low) | 82.931 (high) | 7.446-7.448 | **fails, all three conditions on AC** |
+| 3 | 17.027 | 59.687 | 71.897 | 7.351-7.361 | passes |
+| 4 | 17.034 | 59.508 | 71.906 | 7.347-7.357 | passes |
+
+**Band 2.** Its result is its best candidate by `compareCandidates` (violation 1.622) and is
+committed as it is: bounds, start values, weights, ranges and grid are unchanged. The gate is
+red for band 2.
+- Its AC residuals (-1 and +1 are the range ends) are -1.20 (Gain), -1.66 (Law 1) and +2.07
+  (Law 2): too little compression between 10 and 50 mV in. The output DC is in range.
+- At five other grid points band 2 was feasible, but there the other three bands were not.
+
+### Records (logged, not asserted)
+
+Control DC (V), against the targets 3.1 (Gain), 3.5 (Law 1) and 3.7 (Law 2), which have no
+printed tolerance:
+
+| Band | Gain | Law 1 | Law 2 |
+| --- | --- | --- | --- |
+| 1 | 3.0764 | 3.4481 | 3.7034 |
+| 2 | 3.0644 | 3.3808 | 3.7940 |
+| 3 | 3.0499 | 3.4199 | 3.6697 |
+| 4 | 3.0500 | 3.4185 | 3.6700 |
+
+p. 68 check (operator decision 1): Law 2 at 40 mV in, and Law 1's output against p. 68's
+55-63 mV.
+
+| Band | Law 2 at 40 mV: AC (mV) | Output DC (V) | Control (V) | Law 1 AC (mV) against 55-63 |
+| --- | --- | --- | --- | --- |
+| 1 | 70.490 | 7.377 | 3.654 | 59.382, inside |
+| 2 | 77.676 | 7.446 | 3.711 | 51.980, outside |
+| 3 | 70.306 | 7.351 | 3.620 | 59.687, inside |
+| 4 | 70.330 | 7.347 | 3.620 | 59.508, inside |
+
+### Shape check (G1, G3)
+
+`tools/cat22-fit/shape.ts`, on each band's stage-c result.
+- G1 asks that the output rise across Gain, Law 1 and Law 2, and that the incremental gain
+  fall with level.
+- G3 asks that the control DC rise with level.
+- G2 is the decoder sketch and does not apply to an encoder fit.
+
+| Band | Output rises | Incremental gain, Gain to Law 1 then Law 1 to Law 2 (V/V) | Control rises | G1 | G3 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | yes | 5.29 then 0.31 | yes | passes | passes |
+| 2 | yes | 4.53 then 0.77 | yes | passes | passes |
+| 3 | yes | 5.33 then 0.31 | yes | passes | passes |
+| 4 | yes | 5.31 then 0.31 | yes | passes | passes |
+
+The shape check influenced no fitted value. Every band's best candidate passes it, so it
+chose between no candidates. G1 (pc-01, pc-04, pc-07) and G3 (pc-03, pc-06, pc-09) are
+checked, with no influence, and no `informedBy` names them. Band 2 passes the shape check
+while failing the printed ranges: its law has the right shape but too little compression.

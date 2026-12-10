@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import type { SuppliedValues } from "../../circuits/cat22/build.ts"
 import { CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
 import { cat22Card } from "../../circuits/cat22/index.ts"
+import { modelFileFet } from "../../circuits/cat22/fit/fet-candidate.ts"
 import type { SuppliedDesignator } from "../../circuits/cat22/sheet/exclusions.ts"
 import { parseValue } from "../../lib/model/units.ts"
 import type { Component, Network } from "../../lib/model/types.ts"
@@ -20,9 +21,10 @@ import { ENCODER_ENV, ENCODER_SUPPLIED } from "./cat22-encoder-fixture.ts"
 // value or part is changed. Only that each run gives a finite Vgs is asserted.
 
 const BANDS = [1, 2, 3, 4] as const
-// SPF321_SHUNT's VTO (lib/sim/models/SPF321_SHUNT.spice). A shunt FET is off when its Vgs is
-// below this, not merely when Vgs is negative.
-const SPF321_SHUNT_VTO = -3.058
+// SPF321_SHUNT's VTO, read from lib/sim/models/SPF321_SHUNT.spice (the fitted value since the
+// fitting plan's Task 3), not typed here. A shunt FET is off when its Vgs is below this, not
+// merely when Vgs is negative.
+const SPF321_SHUNT_VTO = modelFileFet().vto
 const SOURCE_PAIR = (n: number): SuppliedDesignator[] => pair(n, "01", "02")
 const GATE_PAIR = (n: number): SuppliedDesignator[] => pair(n, "11", "12")
 

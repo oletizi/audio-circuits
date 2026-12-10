@@ -29,13 +29,17 @@ function onlyModelLine(text: string, where: string): string {
   return lines[0]
 }
 
-function standIn(): FetCandidate {
+// The VTO and BETA SPF321_SHUNT.spice carries, read from the file, not retyped.
+export function modelFileFet(): FetCandidate {
   const line = onlyModelLine(deviceModel("SPF321_SHUNT").spice, "SPF321_SHUNT.spice")
   return { vto: parameter(line, "VTO"), beta: parameter(line, "BETA") }
 }
 
-// The stand-in parameters, read from SPF321_SHUNT.spice (the 2N5457 basis), not retyped.
-export const STAND_IN_FET: FetCandidate = standIn()
+// The model file's parameters. Until Task 3 of the fitting plan these were the 2N5457
+// stand-in's (VTO -3.058, BETA 3.207e-4), and the fit's stage a started from them; the file
+// now carries the fitted values (circuits/cat22/fitted-values.ts, CAT22_FITTED_FET), so this
+// is the fitted FET. The name is kept for the Task 2 and Task 3 code that reads it.
+export const STAND_IN_FET: FetCandidate = modelFileFet()
 
 function checkCandidate(fet: FetCandidate): void {
   if (!Number.isFinite(fet.vto)) throw new Error(`FET candidate VTO must be finite, got ${fet.vto}`)

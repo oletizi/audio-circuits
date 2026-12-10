@@ -48,7 +48,7 @@ Bounds used only to flag, from the previous plan: |Vbe| 0.45-0.80 V and |Vce| > 
 | Q480 | BC169 | 0.645 | 8.704 | - |
 | Q481 | 2N4058 | 0.634 | 9.939 | - |
 | Q100 | BC168 | 0.602 | 16.331 | - |
-| Q104 | 2N4058 | 0.610 | 14.403 | - |
+| Q104 | 2N4058 | 0.610 | 14.402 | - |
 | Q105 | BC168 | 0.526 | 14.926 | - |
 | Q106 | 2N4058 | 0.622 | 0.792 | - |
 | Q107 | BC169 | 0.638 | 4.437 | - |
@@ -56,26 +56,26 @@ Bounds used only to flag, from the previous plan: |Vbe| 0.45-0.80 V and |Vce| > 
 | Q109 | BC169 | 0.542 | 14.973 | - |
 | Q200 | BC168 | 0.602 | 16.331 | - |
 | Q204 | 2N4058 | 0.610 | 14.403 | - |
-| Q205 | BC168 | 0.590 | 14.919 | - |
-| Q206 | 2N4058 | 0.621 | 0.787 | - |
+| Q205 | BC168 | 0.590 | 14.918 | - |
+| Q206 | 2N4058 | 0.622 | 0.787 | - |
 | Q207 | BC169 | 0.638 | 4.437 | - |
 | Q208 | BC168 | 0.672 | 10.482 | - |
 | Q209 | BC169 | 0.542 | 14.973 | - |
 | Q300 | BC168 | 0.602 | 16.331 | - |
-| Q304 | 2N4058 | 0.610 | 14.403 | - |
-| Q305 | BC168 | 0.507 | 14.911 | - |
+| Q304 | 2N4058 | 0.610 | 14.402 | - |
+| Q305 | BC168 | 0.508 | 14.910 | - |
 | Q306 | 2N4058 | 0.622 | 0.793 | - |
 | Q307 | BC169 | 0.638 | 4.437 | - |
 | Q308 | BC168 | 0.672 | 10.482 | - |
 | Q309 | BC169 | 0.542 | 14.999 | - |
 | Q400 | BC168 | 0.602 | 16.331 | - |
-| Q404 | 2N4058 | 0.610 | 14.403 | - |
-| Q405 | BC168 | 0.507 | 14.911 | - |
+| Q404 | 2N4058 | 0.610 | 14.402 | - |
+| Q405 | BC168 | 0.508 | 14.910 | - |
 | Q406 | 2N4058 | 0.622 | 0.793 | - |
 | Q407 | BC169 | 0.638 | 4.437 | - |
 | Q408 | BC168 | 0.672 | 10.482 | - |
 | Q409 | BC169 | 0.542 | 14.999 | - |
-| Q530 | BC168 | 0.590 | 15.529 | - |
+| Q530 | BC168 | 0.590 | 15.528 | - |
 | Q531 | BC168 | 0.658 | 8.900 | - |
 | Q540 | BC169 | 0.577 | 5.736 | - |
 | Q541 | BC169 | 0.577 | 11.008 | - |
@@ -88,18 +88,23 @@ Recorded with their signs, gate and drain against source; no bounds are applied.
 | Designator | Model | Vgs (V) | Vds (V) |
 |---|---|---|---|
 | Q180 | SPF321 | -2.506 | 6.963 |
-| Q101 | SPF321_SHUNT | 0.477 | 0.001 |
-| Q102 | SPF321_SHUNT | 0.476 | 0.000 |
-| Q103 | SPF321 | -2.701 | 13.019 |
-| Q201 | SPF321_SHUNT | 0.477 | 0.001 |
-| Q202 | SPF321_SHUNT | 0.476 | 0.000 |
-| Q203 | SPF321 | -2.701 | 13.019 |
-| Q301 | SPF321_SHUNT | 0.476 | 0.001 |
-| Q302 | SPF321_SHUNT | 0.475 | 0.000 |
-| Q303 | SPF321 | -2.701 | 13.019 |
-| Q401 | SPF321_SHUNT | 0.476 | 0.001 |
-| Q402 | SPF321_SHUNT | 0.475 | 0.000 |
-| Q403 | SPF321 | -2.701 | 13.019 |
+| Q101 | SPF321_SHUNT | 0.477 | 0.002 |
+| Q102 | SPF321_SHUNT | 0.477 | 0.001 |
+| Q103 | SPF321 | -2.701 | 13.018 |
+| Q201 | SPF321_SHUNT | 0.477 | 0.002 |
+| Q202 | SPF321_SHUNT | 0.477 | 0.001 |
+| Q203 | SPF321 | -2.701 | 13.018 |
+| Q301 | SPF321_SHUNT | 0.477 | 0.002 |
+| Q302 | SPF321_SHUNT | 0.476 | 0.001 |
+| Q303 | SPF321 | -2.701 | 13.018 |
+| Q401 | SPF321_SHUNT | 0.477 | 0.002 |
+| Q402 | SPF321_SHUNT | 0.476 | 0.001 |
+| Q403 | SPF321 | -2.701 | 13.018 |
+
+**Re-run with the fitted SPF321_SHUNT** (VTO -3 V, BETA 1.11e-4; the fitting plan's
+Task 3). Only the FET's parameters changed. The two tables above and the sweep below are
+from that run. The figures that moved, with the stand-in's values, are in
+`fitted-fet-moves.md`. The largest move is 1 mV.
 
 ## Readings
 
@@ -132,18 +137,22 @@ source and gate paths are scaled: Rn01 and Rn02 (Qn00's base to ground, which se
 source) and Rn11 and Rn12 (the Qn02 gate divider). They are scaled ×0.1 and ×10 from the
 placeholder 10k, first all four together and then one pair at a time, in all four bands at
 once. Every other value is unchanged, and no part is added or changed. The figures are Vgs in
-volts, gate against source. SPF321_SHUNT's VTO is -3.058 V (`lib/sim/models/SPF321_SHUNT.spice`),
-so a Vgs below that is pinched off.
+volts, gate against source. The off count compares Vgs with SPF321_SHUNT's VTO, read from
+`lib/sim/models/SPF321_SHUNT.spice` (now the fitted -3 V; -3.058 V for the stand-in). A Vgs
+below VTO is pinched off.
 
 | Setting | Q101 | Q102 | Q201 | Q202 | Q301 | Q302 | Q401 | Q402 | band 3 source (V) | Vgs < VTO (off) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| placeholder (×1) | 0.477 | 0.476 | 0.477 | 0.476 | 0.476 | 0.475 | 0.476 | 0.475 | 1.669 | 0 |
-| Rn01, Rn02, Rn11, Rn12 ×0.1 | 0.507 | 0.507 | 0.507 | 0.507 | 0.506 | 0.506 | 0.506 | 0.506 | 0.074 | 0 |
-| Rn01, Rn02 ×0.1 | 0.507 | 0.506 | 0.507 | 0.506 | 0.506 | 0.506 | 0.506 | 0.506 | 0.074 | 0 |
-| Rn11, Rn12 ×0.1 | 0.477 | 0.477 | 0.477 | 0.477 | 0.476 | 0.476 | 0.476 | 0.476 | 1.669 | 0 |
+| placeholder (×1) | 0.477 | 0.477 | 0.477 | 0.477 | 0.477 | 0.476 | 0.477 | 0.476 | 1.669 | 0 |
+| Rn01, Rn02, Rn11, Rn12 ×0.1 | 0.508 | 0.508 | 0.508 | 0.508 | 0.508 | 0.507 | 0.508 | 0.507 | 0.074 | 0 |
+| Rn01, Rn02 ×0.1 | 0.508 | 0.507 | 0.508 | 0.507 | 0.508 | 0.507 | 0.508 | 0.507 | 0.074 | 0 |
+| Rn11, Rn12 ×0.1 | 0.477 | 0.477 | 0.477 | 0.477 | 0.477 | 0.476 | 0.477 | 0.476 | 1.669 | 0 |
 | Rn01, Rn02, Rn11, Rn12 ×10 | -3.337 | -3.391 | -3.337 | -3.391 | -3.364 | -3.417 | -3.364 | -3.417 | 6.319 | 8 |
 | Rn01, Rn02 ×10 | -3.338 | -3.343 | -3.338 | -3.343 | -3.364 | -3.370 | -3.364 | -3.370 | 6.319 | 8 |
-| Rn11, Rn12 ×10 | 0.477 | 0.472 | 0.477 | 0.472 | 0.476 | 0.471 | 0.476 | 0.471 | 1.669 | 0 |
+| Rn11, Rn12 ×10 | 0.478 | 0.472 | 0.478 | 0.472 | 0.477 | 0.471 | 0.477 | 0.471 | 1.669 | 0 |
+
+These are with the fitted FET. The rows that moved did so by at most 2 mV; the stand-in's
+figures are in `fitted-fet-moves.md`. The off counts are the same against either VTO.
 
 **Verdict: the placeholder cause is supported by the sweep.**
 - Raising Rn01 and Rn02 ×10 (100k each) lifts the common source to 6.32 V in band 3. Every

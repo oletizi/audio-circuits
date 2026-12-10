@@ -6,22 +6,29 @@
 *
 * EVIDENCE CLASS: ESTIMATED. These are the card's compressor gain-element FETs, which Dolby
 * selected at the factory (src-360-manual p. 56 [ed-360-manual]: the compressor FETs are
-* factory-selected and not user-repairable). No selection criterion, IDSS, pinch-off or
-* on-resistance figure for the selected parts is known.
+* factory-selected and not user-repairable). The selection criterion is still unknown (U5,
+* docs/cat22/unresolved.md); no IDSS, pinch-off or on-resistance figure for the selected
+* parts is known.
 *
-* The parameters are, for now, the SPF321 stand-in's: DERIVED FROM THE onsemi 2N5457
-* DATASHEET (2N5457/D, Rev. 6, February 2010), the same basis and derivation as
-* lib/sim/models/SPF321.spice (VTO from IDSS typ 3.0 mA and VGS typ -2.5 V at 100 uA; BETA =
-* IDSS / Vp^2; LAMBDA from |Yos| typ; CGS/CGD from Ciss and Crss typ). They are Estimated
-* stand-ins: the fitting plan replaces them with fitted values, together with the AOT
-* values that set each band's gain law.
+* VTO and BETA are FITTED: jointly with the 20 compressor AOT values to the Dolby 360
+* manual's Cat. 35 levels (src-360-manual pp. 42, 57-58, 61 [ed-360-manual]), one parameter
+* set shared across the four bands (docs/cat22/fitting.md). The fit chose the grid point
+* VTO -3 V, IDSS 1 mA (BETA = IDSS / VTO^2 = 1.11E-4, 3 significant figures) from a grid
+* over the bounds of the stand-in's basis, onsemi 2N5457 (2N5457/D, Rev. 6, February 2010:
+* VGS(off) -0.5 to -6 V, IDSS 1-5 mA). The fit runs through models that include Estimated
+* devices (SFD108, the U33 additions), and band 2 does not reach its printed ranges at this
+* parameter set (fitting.md). LAMBDA, CGS and CGD are not fitted: they stay as derived for
+* SPF321 from the 2N5457 datasheet (lib/sim/models/SPF321.spice: LAMBDA from |Yos| typ,
+* CGS/CGD from Ciss and Crss typ).
+*
+* The previous stand-in values were VTO -3.058 V, BETA 3.207E-4 (the SPF321 derivation).
 *
 * The ngspice level-1 (Shichman-Hodges) JFET equations cover the triode (linear) region,
 * VDS < VGS - VTO, where the device acts as a gate-controlled resistor: the region the
-* attenuator works in. The structure is therefore adequate to the use; the numbers are not
-* yet known.
+* attenuator works in.
 *
-* RESTRICTION: NO FIDELITY CLAIM RESTS ON THIS MODEL BEFORE FITTING. In particular no
-* compression-law, threshold or gain-control assertion may rest on these parameters.
+* RESTRICTION: the parameters are fitted to three levels per band (Cat. 35); they are not a
+* characterisation of the selected parts. A compression-law claim beyond the Cat. 35 levels
+* rests on them only as Estimated.
 *
-.model SPF321_SHUNT NJF(VTO=-3.058 BETA=3.207E-4 LAMBDA=3.33E-3 CGS=3p CGD=1.5p)
+.model SPF321_SHUNT NJF(VTO=-3 BETA=1.11E-4 LAMBDA=3.33E-3 CGS=3p CGD=1.5p)

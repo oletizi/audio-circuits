@@ -45,6 +45,17 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   parts are carried as `{ aot: true }` (`AOT_DESIGNATORS`, `circuits/cat22/sheet/
   compressors.ts`), topology Documented. The Cat. 35 conditions they would be derived from
   are now read (U4), with one discrepancy between two copies in the same manual.
+- **Status after the fitting plan (Task 3): values fitted, Estimated, design-centre.**
+  - `circuits/cat22/fitted-values.ts` (`CAT22_FITTED_VALUES`) carries all 20 values,
+    Estimated. They are fitted to the Cat. 35 levels by the p. 57 procedure, jointly with a
+    shared SPF321_SHUNT, through models that include Estimated devices.
+  - They are design-centre values for the simulation, rounded to 3 significant figures, not
+    any card's.
+  - Bands 1, 3 and 4 land inside every printed range. Band 2's values are its best
+    candidate and miss the AC ranges (Gain and Law 1 low, Law 2 high), so the gate is red for
+    band 2 (`fitting.md`, "The fit record").
+  - Still open: the derivation from the card's own selection, and measured or Documented
+    values.
 
 ### U3. Which block each compressor AOT part sits in
 
@@ -95,6 +106,15 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   selection specification (Documented). SPF321 type data or measurement of FETs from cards
   inform a simulation model, but do not say which FETs Dolby kept, and Measured values leave
   the row `synthesize`.
+- **Status after the fitting plan (Task 3): the FET parameters fitted, shared; the selection
+  criterion still unknown.**
+  - SPF321_SHUNT's VTO -3 V and BETA 1.11e-4 are fitted jointly with the AOT values to the
+    Cat. 35 levels, one set for all four bands (operator decision 2).
+  - The set is a grid point (VTO -3 V, IDSS 1 mA) over the 2N5457 basis's bounds
+    (`fitting.md`, "Grid table"). Estimated.
+  - The fit says nothing about which FETs Dolby kept. One shared set cannot place band 2
+    inside its ranges together with the other three; a per-band FET spread, as selection
+    would give, is one candidate reason, and it is not tested.
 
 ### U6. The value of R502 (input amplifier)
 
