@@ -94,6 +94,8 @@ describe("the harness network", () => {
     }
   })
 
+  // The 1 microvolt tolerance is record precision: cat35-dc.ts stores the figures to the
+  // microvolt, so this gates that the stored record reproduces, not how the circuit behaves.
   test("the stored DC figures are the encoder operating point at the stage-a start values (the recorded run)", async () => {
     const nets = [...BANDS.flatMap((b) => [CAT35_PINS[b].drive, CAT35_PINS[b].output]), "summation_common_line"]
     const op = await cat35EncoderOperatingPoint({ aot: STAGE_A_ALL, fet: STAND_IN_FET }, nets)

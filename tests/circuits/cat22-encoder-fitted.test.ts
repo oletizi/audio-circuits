@@ -18,8 +18,9 @@ import {
 } from "./cat22-encoder-fitted-fixture.ts"
 
 // The fitted card (CAT22_SUPPLIED, CAT22_FITTED_FET) in the whole encoder composition
-// (fitting plan, Task 4). Asserted: the Cat. 35 gate (operator decision 4), the 1% re-check of
-// the fitted card's DC record (CAT35_FITTED_DC) at the fitted values, and the deferred U36 routing check (more than 1 dB).
+// (fitting plan, Task 4). Asserted: the Cat. 35 gate (operator decision 4), the fitted card's
+// DC record (CAT35_FITTED_DC) reproduced to its stored precision, and the deferred U36 routing
+// check (more than 1 dB).
 // Logged, not asserted (ruling R4: finite and counted only): the shunt FETs' Vgs, the pin 8 /
 // pin 10 ratio, tp60 (U34) and the compressor output DCs. docs/cat22/fitting.md and
 // docs/cat22/encoder-bias-diagnostic.md record the figures.
@@ -28,7 +29,6 @@ const BANDS: readonly BandNumber[] = [1, 2, 3, 4]
 const CONDITIONS: readonly Cat35Condition[] = ["gain", "law1", "law2"]
 const SIM_TIMEOUT_MS = 120_000 // one whole-encoder transient is about 1.85 s settled (fitting.md)
 const OP_TIMEOUT_MS = 300_000
-const DC_RELATIVE = 0.01 // the brief's 1%
 const ROUTING_DB = 1 // the deferred U36 check
 const HZ = 1000
 
@@ -89,43 +89,16 @@ function fittedDc(): Promise<Readonly<Record<string, number>>> {
   return dcRun
 }
 
-interface Recheck { readonly label: string; readonly net: string; readonly recorded: number }
-
-// Every figure is logged before any is asserted, so a failure reports them all.
-function within1Percent(checks: readonly Recheck[], op: Readonly<Record<string, number>>): void {
-  const rows = checks.map(({ label, net, recorded }) => {
-    const v = op[net]
-    if (v === undefined) throw new Error(`fitted operating point: no ${net}`)
-    const rel = Math.abs(v - recorded) / Math.abs(recorded)
-    console.log(`pin DC re-check ${label} (${net}): recorded ${recorded.toFixed(6)} V, fitted ${v.toFixed(6)} V, ` +
-      `difference ${(rel * 100).toFixed(4)}%`)
-    return { net, rel, within: rel <= DC_RELATIVE }
-  })
-  expect(rows).toEqual(rows.map((r) => ({ ...r, within: true })))
-}
-
-// Controller ruling (Task 4 fix round 1): the re-check targets the fitted card's record
-// (CAT35_FITTED_DC, cat35-dc-fitted.ts). The stage-a record (cat35-dc.ts) is superseded for
-// the fitted card; its drift at the fitted values (outputs 1.23 / 1.59 / 1.65% for bands 1,
-// 3, 4; common line 1.21%) is recorded in docs/cat22/fitting.md, "Task 4", and it stays the
-// basis of Task 2's checks and of the fit.
-describe("pin DC re-check (CAT35_FITTED_DC against the fitted operating point, within 1%)", () => {
-  test("pin DC", async () => {
-    within1Percent(BANDS.map((b) => ({ label: `band ${b} drive`, net: CAT35_PINS[b].drive, recorded: CAT35_FITTED_DC.pin[b] })),
-      await fittedDc())
-  }, OP_TIMEOUT_MS)
-
-  test("output DC", async () => {
-    within1Percent(BANDS.map((b) => ({ label: `band ${b} output`, net: CAT35_PINS[b].output, recorded: CAT35_FITTED_DC.output[b] })),
-      await fittedDc())
-  }, OP_TIMEOUT_MS)
-
-  test("summing DC", async () => {
-    within1Percent([{ label: "common line", net: "summation_common_line", recorded: CAT35_FITTED_DC.summing }], await fittedDc())
-  }, OP_TIMEOUT_MS)
-})
-
-// The fitted record's producer (tools/cat22-cat35-dc-run.ts --fitted) is re-run here.
+// The plan's 1% re-check of the stage-a record (cat35-dc.ts) at the fitted values failed: its
+// drift (outputs 1.23 / 1.59 / 1.65% for bands 1, 3, 4; common line 1.21%) is recorded in
+// docs/cat22/fitting.md, "Task 4". Per Task 4 Step 3 the record was recomputed
+// (CAT35_FITTED_DC) and the gate re-run; that discharge is put to the operator for
+// ratification. A 1% test of CAT35_FITTED_DC against the operating point it was produced from
+// would be tautological, so there is none.
+//
+// The fitted record's producer (tools/cat22-cat35-dc-run.ts --fitted) is re-run here. The
+// 1 microvolt tolerance is record precision: the record is stored to the microvolt, so this
+// gates that the stored record reproduces, not how the circuit behaves.
 describe("the fitted card's DC record (CAT35_FITTED_DC)", () => {
   test("reproduces the fitted operating point to 1 microvolt", async () => {
     const op = await fittedDc()
