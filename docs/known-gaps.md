@@ -5195,3 +5195,28 @@ geometry (the rule text in `docs/h7-seed-bench/footprint-question/FACTS.md`,
 with the new `h7-seed-bench.kicad_dru` sha256. The departure from
 `docs/standards/pcbway-fab-rules.md`'s 0.254 mm component-ring line (J19's and
 the TO-92s' rings are 0.15 mm) is recorded beside that rule.
+
+### G340 - OWNER DECISION, 2026-12-10: the bench board's outline search starts at the largest size, then halves the gap
+
+**Their words, verbatim:**
+
+> *"What if we used a different approach where we start with the largest size to find out if the solution space is even possible, then, if it is, we iteratively try shrinking the board until we reach diminishing returns?"*
+
+and, after the controller's answer, *"good. proceed"*.
+
+The controller's answer, which the go-ahead accepted: run the largest
+candidate depth first (405 mm at the fixed 108 mm side). If it fails, what
+fails there is not for want of room, and the search stops and reports it. If
+it passes, halve the remaining range of candidate depths each time (a pass
+moves the upper end down, a fail moves the lower end up) until two candidates
+5 mm apart bracket the answer, which is about seven sizes for the 52
+candidates between 150 and 405 mm, instead of walking up from the lower
+bound 5 mm at a time. Going on to the nearest 5 mm keeps spec ruling 8 ("the
+shortest rectangle on which the placer and the router both succeed"), so no
+separate "diminishing returns" stop was set. It rests on the same assumption
+the ascending search did, that a size that passes means every larger size
+passes; if that is false, a smaller passing size can be missed. What it binds:
+the search method recorded in CR-BENCH-OUTLINE-SEARCH
+(`docs/h7-seed-bench/decisions.md`), replacing the ascending walk in plan
+`docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md` decision 13. No
+approved criteria file changes.
