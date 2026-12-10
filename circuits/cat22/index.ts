@@ -22,14 +22,14 @@
 // Every part with no value on the sheet (the 21 AOT resistors, R502, and the type of the
 // unlabelled meter transistor ?M9-1) is taken from `supplied`; there are no defaults and the
 // build throws for a missing one. Printed semiconductor types map to registered models through
-// circuits/cat22/type-models.ts; types with no model yet (BFR40, BFR80, SFD108, IS920 and the
-// BZY88 zeners) are built but throw if a simulation reaches them (docs/cat22/devices.md).
+// circuits/cat22/type-models.ts; types with no model yet (BFR40, BFR80, IS920 and the BZY88
+// zeners, all off the noise-reduction path) are built but throw if a simulation reaches them
+// (docs/cat22/devices.md). The compressors' SFD108 (Dn07) has an Estimated model.
 //
 // So cat22Card cannot be simulated today: every call carries the line amplifier and the
-// power supply, and every compressor carries an SFD108. There is no option for a block
-// subset, ideal rails or the record-mode link (pin 8 to pin 7). The two routes, and the
-// SFD108 model either needs, are recorded as a decision point, not chosen here:
-// docs/cat22/unresolved-card-model.md, U31.
+// power supply. There is no option for a block subset, ideal rails or the record-mode link
+// (pin 8 to pin 7). The operator chose route (b), composition options, in
+// docs/cat22/unresolved-card-model.md, U31; the large-signal plan carries it out.
 import type { Network } from "../../lib/model/types.ts"
 import { compressorBlocks } from "./blocks/compressors.ts"
 import type { BandNumber } from "./blocks/compressors.ts"

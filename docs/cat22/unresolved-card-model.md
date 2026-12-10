@@ -16,6 +16,12 @@ off the noise-reduction path. The large-signal plan
 (`docs/superpowers/plans/2026-12-09-cat22-large-signal.md`) carries it out. The text below
 is kept as the record of the question.
 
+**SFD108: modelled 2026-12-09** (large-signal plan, Task 3). Germanium by secondary
+listings; parameters Estimated from the KiCad-Spice-Library OA91 line; no detector-threshold
+claim may rest on it (`devices.md`, "SFD108"). A compressor block now emits a netlist. U31
+stays open for the five types off the noise-reduction path (BFR40, BFR80, IS920, BZY88 C6V8,
+BZY88 C9V1), which still have no model, so the stock card still throws at netlist emission.
+
 - **Question.** `cat22Card` (`circuits/cat22/index.ts`) cannot be simulated today. Every call
   includes the line amplifier (Q704 BFR40, Q703 BFR80) and the power supply (D600, D601
   IS920; ZD600 BZY88 C6V8; ZD601 BZY88 C9V1). Those types have no model (`devices.md`,

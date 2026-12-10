@@ -18,7 +18,8 @@ Searched 2026-12-09.
 | 2N4058 | Q181, Q381 | PNP | Zetex BC416A parameters | Substitution Documented; parameters stand-in, hFE cross-checked |
 | 1N914 | Dn00, Dn01, D700 | diode | Alias of the NXP 1N4148 model | Alias supported by the manufacturer datasheet |
 | TIP31 | Q600 | NPN | Texas TIP31C parameters (KiCad-Spice-Library) | Vendor set of a sibling voltage grade; no datasheet cross-check |
-| BFR40, BFR80, SFD108, IS920, BZY88 C6V8, BZY88 C9V1 | Q704, Q703, Dn07, D600-D601, ZD600, ZD601 | NPN, PNP, diodes | none registered | Built, not simulable ("Types with no model") |
+| SFD108 | Dn07 (D107, D207, D307, D407) | germanium diode | KiCad-Spice-Library OA91 parameters | Class from secondary listings; parameters Estimated |
+| BFR40, BFR80, IS920, BZY88 C6V8, BZY88 C9V1 | Q704, Q703, D600-D601, ZD600, ZD601 | NPN, PNP, diodes | none registered | Built, not simulable ("Types with no model") |
 
 ## SPF321
 
@@ -174,10 +175,10 @@ twelve compressor FETs Qn01-Qn03 and Q708 alike (U32 in `unresolved.md`).
 | TIP31 | Q600 | TIP31 | Outside the key (Q600 is excepted). Its own model ("TIP31" below). |
 | BFR40 | Q704 | none | Outside the key (Q704 is excepted). "Types with no model". |
 | BFR80 | Q703 | none | Outside the key (Q703 is excepted). "Types with no model". |
-| SFD108 | D107, D207, D307, D407 | none | The key covers transistors only. "Types with no model". |
-| IS920 | D600, D601 | none | As SFD108. |
-| BZY88 C6V8 | ZD600 | none | As SFD108. |
-| BZY88 C9V1 | ZD601 | none | As SFD108. |
+| SFD108 | D107, D207, D307, D407 | SFD108 | The printed type's own model ("SFD108" below): germanium by secondary listings, parameters Estimated from the KiCad-Spice-Library OA91 line. No detector-threshold claim may rest on it. |
+| IS920 | D600, D601 | none | The key covers transistors only. "Types with no model". |
+| BZY88 C6V8 | ZD600 | none | As IS920. |
+| BZY88 C9V1 | ZD601 | none | As IS920. |
 
 The one carried transistor with no printed type, ?M9-1 (the meter amplifier's PNP), is not in
 the table: its model is supplied, and the working value, 2N4058 (Estimated, the key's
@@ -206,19 +207,82 @@ collector-voltage grades (VCEO 40 V and 100 V); the grade enters only through th
 VCEO field. No datasheet cross-check was run, and no simulation so far reaches the power
 supply. Provenance: `lib/sim/models/TIP31.spice`.
 
+## SFD108
+
+### Where it sits
+
+Dn07 (D107, D207, D307, D407; `circuits/cat22/sheet/compressors.ts`, role
+`rectifier_integrator_diode_2`) is the second diode of a series pair in each compressor's
+non-linear integrator. The follower Qn09 drives the integrator node (tp65 in band 1). From
+there to the control node (tp75 in band 1), which carries Cn06, run three paths:
+
+- Rn40 (47K), the slow path: the integrator's ordinary charging resistor;
+- Dn06 (1N914) then Dn07 (SFD108) in series, both pointing toward the control node: the fast
+  path, which conducts only when the follower output exceeds the control voltage by the two
+  diodes' forward drops, and then charges Cn06 far faster than Rn40 can;
+- Dn08 (1N914) from the control node back to the integrator node: a fast discharge when the
+  follower output falls more than one drop below the control voltage.
+
+So Dn07 is a threshold element of the dual-time-constant integrator: with Dn06 it sets how
+far the signal must outrun the control voltage before the fast attack opens. It is the only
+compressor diode not printed 1N914. That a germanium diode was chosen to lower that
+threshold below two silicon drops is an inference from the circuit, not a documented fact.
+
+### What was searched, and found
+
+- Web search for "SFD108 diode" and "SFD108 germanium diode Sescosem", 2026-12-09.
+- A distributor's type listing (`littlediode.com/components/SFD108.html`): germanium, DO-7
+  case, maker SGS-Thomson, VRRM 100 V, IF(av) 30 mA, VF max 1.0 V at IF 5.0 mA, IR 250 uA at
+  100 V, surge 0.5 A, 85 C maximum; equivalent SFD108B.
+- Radiomuseum's type listing (`radiomuseum.org/tubes/tube_sfd108.html`): germanium
+  point-contact, DO-7, 30 mA, 100 V, citing Thomson literature. The site refused automated
+  fetching; only the search engine's summary was read.
+- A German diode table (`qsl.net/dl7avf/charts/semi/dioden.html`) lists SFD108A (100 V,
+  50 mA, DO-7) as a gold-bonded switching diode; SFD108 itself is not listed.
+- Radiomuseum attributes the neighbouring SFD107 to COSEM (Saint-Egreve). No source tied the
+  SFD108 to Sescosem by name.
+- No manufacturer datasheet and no SPICE model of the SFD108 was found.
+
+The class, germanium, is consistent across three secondary sources; how it is made
+(point-contact or gold-bonded) is not settled. The only forward figure is the distributor's
+maximum, 1.0 V at 5 mA.
+
+### Parameters: Estimated, the KiCad-Spice-Library OA91 line
+
+The model is the OA91 line of the KiCad-Spice-Library's `Models/Diode/DIODE2.lib` (commit
+`3d7c89f4979de2548f8503e711e3eea31c55da46`, retrieved 2026-12-09; the file cites the
+unofficial LTspice wiki standard library; the line names no maker). The OA91 is a documented
+germanium point-contact general-purpose diode in the same DO-7 case and 100 V class (the line
+has BV=100). It was preferred to the library's 1N34A line (BV=25) for that rating match. The
+line was renamed SFD108; the LTspice-only field `type=germanium` and `Ikf=0` were dropped
+(PSpice reads 0 as no knee, ngspice's default when the field is absent; ngspice warns on 0).
+No numeric parameter changed. `Eg=1.11` is the source line's silicon band gap and affects
+only temperature scaling.
+
+Simulated cross-checks (`tests/sim/models.test.ts`): 0.692 V at 5 mA, under the listing's
+1.0 V maximum; 0.247 V in series with 10k from 5 V (about 0.48 mA), inside the generic
+0.2-0.9 V band, used because no source gives a figure near that current. A parts-database
+entry for Semelab's OA91/05 gives VF max 2.1 V at 30 mA; the line gives 2.45 V there, so it
+is not a faithful OA91 at the top of its range either.
+
+**Restriction.** Nothing about the detector's absolute threshold may rest on this model: the
+fast path's opening voltage is the sum of a 1N914 drop and this borrowed germanium knee.
+Provenance: `lib/sim/models/SFD108.spice`.
+
 ## Types with no model
 
-A decision, not a default. Six printed types have no model with provenance: BFR40 (Q704) and
-BFR80 (Q703), the line amplifier's output pair, which the key excepts; SFD108 (Dn07, the
-second integrator diode in each compressor), IS920 (D600, D601), and the zeners BZY88 C6V8
-(ZD600) and BZY88 C9V1 (ZD601), which the key, a note about transistors, does not reach.
-None is in the KiCad-Spice-Library's BJT, diode or zener files at the commit above (a
-BZX79C6V8 line is, but no source here makes the BZY88 and BZX79 equivalent).
+A decision, not a default. Five printed types have no model with provenance: BFR40 (Q704) and
+BFR80 (Q703), the line amplifier's output pair, which the key excepts; IS920 (D600, D601),
+and the zeners BZY88 C6V8 (ZD600) and BZY88 C9V1 (ZD601), which the key, a note about
+transistors, does not reach. All five are off the noise-reduction path. None is in the
+KiCad-Spice-Library's BJT, diode or zener files at the commit above (a BZX79C6V8 line is, but
+no source here makes the BZY88 and BZX79 equivalent).
 
 Each has an entry in `TYPE_MODELS` marked `unmodelled`, with its polarity and its basis.
 `buildBlock` builds the part under its printed type as its model name, which names no
 registered model. The card's structure is therefore complete, and any simulation that
 reaches one of these parts throws `Unknown device model: <type>` when the netlist is
-emitted. No simulation in the P1 plan reaches them: the line amplifier and the power supply
-are not simulated, and no compressor is simulated. A model with provenance for each is needed
-before a whole-card or compressor simulation.
+emitted. No simulation in the P1 plan or the large-signal plan reaches them: the line
+amplifier and the power supply are not simulated. A model with provenance for each is needed
+before a stock whole-card simulation. The compressors, which held the sixth such type until
+the SFD108 model was registered, now emit a netlist.
