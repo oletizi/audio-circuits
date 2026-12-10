@@ -107,6 +107,55 @@ What the datasheet does **NOT** state, and these matter:
 - **Whether pin 6 is current-programmed or voltage-programmed: NOT STATED.** The
   datasheet only ever describes an external resistance.
 
+## A second source, and what the two of them imply about pin 6
+
+ElectroSmash's PT2399 analysis
+(`https://electrosmash.mas-effects.com/pt2399-analysis.html`, read 2026-12-09;
+the page describes itself as rescued from a 2022 Wayback capture and is hosted
+on an unofficial mirror) states *"The voltage at this pin is always 2.5V"* — but
+it **asserts** that, with no measurement and no datasheet citation. On its own it
+is the same unevidenced figure that circulates everywhere.
+
+What is worth having is a different number on that page. It fits pin-6 **current**
+to delay time:
+
+> `Pin 6 current (mA) = 28.65 / (Delay msecs - 29.70)`
+
+That fit used delay time and never used resistance. Princeton's Table 1 maps
+resistance to delay time and never mentions current. So multiplying one by the
+other yields a voltage that neither source computed, from columns that were never
+fitted to each other — and if pin 6 is a fixed voltage into the external
+resistor, that product is constant and equal to it.
+
+**It is, at 2.5 V.** Across the 23 tabulated rows at or above note 5's 1 KΩ floor
+the implied voltage runs 2.45 V to 2.84 V with a mean of 2.53 V, and across the
+19 rows where Table 1 is finely stepped (R ≥ 2 KΩ) the two agree to within 5%.
+
+`tests/circuits/pt2399-pin6-current.test.ts` re-derives that on every run. It
+reads Table 1 out of **this file** rather than carrying a second copy, so editing
+a value here breaks the test — which is the point, and is checked: mutating one
+delay cell fails three of its six assertions.
+
+**This is still not a measurement, and it cannot become one.** Both inputs are
+publications; a shared error would be agreed with rather than caught. The bench
+reading on the board is what would settle it. Until then, 2.5 V is a working
+figure consistent with two independent sources rather than a remembered one.
+
+Two further things that page adds, both design inputs:
+
+- **It puts the minimum external resistance at 2 KΩ** — *"A minimum resistor (R)
+  of 2K is always needed"* — stricter than Princeton's 1 KΩ, and it carries a
+  section on an anti-latch-up circuit. Where the two disagree, the stricter
+  figure costs nothing to honour.
+- **It puts the practical range beyond Table 1**, at 35 ms to 600 ms, and says
+  the delay *"could be extended up to 1 second at the expense of sound quality"*.
+  It reports measured THD rising **to 3% and beyond** at long delays, against
+  Princeton's 1% at 342 ms. Table 1's top row is not the part's limit; it is the
+  limit of what Princeton tabulated.
+
+The page does **not** address pins 7 and 8 at all, so CC0 and CC1 remain
+undocumented in both sources.
+
 ## Table 1: VCO frequency vs delay time
 
 Transcribed complete from V1.6 page 4. The datasheet prints this as four
