@@ -223,6 +223,15 @@ nohup bun tools/cat22-fit/run.ts --stage a --band <n> --log build/cat22-fit/stag
   > build/cat22-fit/stage-a-band<n>.out 2>&1 &
 ```
 
+Stage a finished for all four bands (each `.out` ends with its done line). Stage b was
+launched after every stage-a done marker, at commit fe56d0e3, with pids 86815, 86816, 86817
+and 86818 for bands 1-4:
+
+```
+nohup bun tools/cat22-fit/run.ts --stage b --band <n> --log build/cat22-fit/stage-b-band<n>.jsonl \
+  --from build/cat22-fit/stage-a-band<n>.jsonl > build/cat22-fit/stage-b-band<n>.out 2>&1 &
+```
+
 The later stages, as the driver takes them:
 
 ```
