@@ -1,0 +1,371 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "supply.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "6693060d-c352-5f57-be8f-8274c08b491a"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "74321ba8-2429-530c-95e4-899934855b45"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "7cf548d5-7cad-58ae-8d2d-76a303b102b5"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "5e4ab724-2634-58bc-ae61-06dbfedba4b3"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "092795ce-0cd3-5a60-ba5a-3327cac75e63"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "0d13e8af-72fc-53eb-922e-9740686095fb"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "2c95490d-512c-57b6-9238-6b2e137ef216"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "28703291-60e4-5acc-9e4f-8e6668c5ccec"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "bca06486-4ad3-5425-bc44-b1d509fac612"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "1fd3fc2b-ac75-548b-adcc-b8b9d56facac"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d29a565c-c302-50f7-a483-83f77343293f"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "f3e3d49f-3295-5fd9-8226-8652151b3bcc"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "378658cd-dc66-5749-94a0-238b62a9c6f8"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "4e3038f9-bac0-5451-92ec-c1abb045204e"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "6023a4d6-9e70-5e8f-80c1-8bfe5a205261"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "1ae4cc00-3021-5dde-a365-5e12f3935598"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "8ecb7bf8-ae8c-5cc4-b13d-ba4fae026369"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "38641b89-1cff-54ac-b312-6f7d25a6a4ef"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d31bee59-7d0d-50b1-8df5-7bb02f9acb9e"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "e40713c8-7011-58da-a68a-a910119cc905"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "2d9fd158-584a-5865-abfb-7d777670a3c0"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "5363d1f4-711f-5ad3-abe8-40af3f9979c6"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "e9e999d6-0705-54fa-8a0c-9336b92112b9"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "141c9977-ad95-5cb7-9d3a-8fc98d679079"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "443b6b33-b5d4-5d51-bb95-9a50f277195b"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "087c3e61-a4b5-517d-85de-e3ce695f3a33"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "fb9d59d8-6781-5bbb-9bfc-60cccb90937e"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "ee8c0867-c316-54ed-8f58-6fd8a3891d44"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d5f837e4-881f-54d4-81a4-a556028934f3"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "92c94c1e-07d0-50b8-8b22-51761a82211d"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "0364e6a8-cf9b-535b-8670-a5b8ad0038e9"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "e6b0ec6f-2c47-5461-a104-f500929e1a2d"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d0debe94-0431-5722-bbad-6c5e5f10861f"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "a9a54b60-e526-5c0d-a389-dbaee68ae654"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "93042c1b-7d81-589d-8dd0-eebedff098c6"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "2c0e55c0-31de-5545-9b93-85b6888c1233"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "fd900715-ac00-5734-bd5c-ffbf98fae23f"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d3ff0f3a-f807-5733-9380-1ed6e085e49e"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "aed48712-26e5-54ff-89c8-28b6429394cb"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "1f8f86d4-f0d2-5c9f-96da-d8ade4ed4000"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "dc3634f3-0e54-5bcd-8a72-61c0d397fac6"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "4d479576-bc99-54b8-822e-2bf64f73a1cd"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "088898d4-e57f-59f7-984c-b042b4f7b517"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "001bd282-f584-5536-a8a2-1f3e59054c19"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "e4ff8f81-5c8f-5734-abc4-1ab0f9f5dcf1"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "7a60b47c-d70e-5050-b0b9-8ae9de645709"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "178dc70c-670a-5a4b-b411-aab2c57b66d3"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "cb63aab2-60d2-5d5b-abfd-ca2690a90291"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "92190913-d306-521d-bb91-8b460b72541b"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d99f6a80-4adf-574c-af1b-2334027ed9a8"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "18ed8d70-ed59-532e-896f-553117e21a3e"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "c9804c81-f3ac-5053-b2fc-2cd969b67b88"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "0d2d79ce-3b14-520b-94b4-27c0e49f5974"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "81799305-2a97-56a0-9cff-b3bd15586360"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "2708835b-ce0f-5d15-8e76-54e7aeeefa01"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "70d9322b-55af-5b8b-8492-5836a00f7a49"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "716fdc45-4b36-583b-b799-6a9840107d85"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "495e9067-dcbb-5100-9230-2c0961e899da"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "8930777b-22ea-50d9-b705-90f3832cd989"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "254727c5-cf4f-5c44-a9d8-4669be697724"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "f879b457-b416-5bdc-a7eb-f80bbdd579ed"
+  },
+  {
+   "op": "move_component",
+   "designator": "C58",
+   "x_mil": 1650,
+   "y_mil": 3450
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "C58",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "U15",
+   "x_mil": 2400,
+   "y_mil": 3000
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "U15",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "C60",
+   "x_mil": 2950,
+   "y_mil": 3150
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "C60",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "R72",
+   "x_mil": 3400,
+   "y_mil": 3200
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "R72",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "R73",
+   "x_mil": 3400,
+   "y_mil": 3800
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "R73",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "C61",
+   "x_mil": 3850,
+   "y_mil": 3200
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "C61",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "C59",
+   "x_mil": 4300,
+   "y_mil": 3500
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "C59",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "R74",
+   "x_mil": 5100,
+   "y_mil": 3200
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "R74",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "TP27",
+   "x_mil": 5300,
+   "y_mil": 2700
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "TP27",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "TP28",
+   "x_mil": 5300,
+   "y_mil": 3700
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "TP28",
+   "rotation": 180,
+   "mirror": "none"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "carrier.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "59765dc7-8261-5829-9405-360d305fb01d"
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    6000,
+    2900
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "57c604cf-ac13-5189-bcd3-e119c5f978c8"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_BCK",
+   "at": [
+    6000,
+    2600
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "ae45f2fd-b4e8-55d1-8489-031f5ff93fd1"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DIN",
+   "at": [
+    6000,
+    2400
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "7b0dd105-108b-5faa-8019-c65d4c289c10"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DOUT",
+   "at": [
+    6000,
+    2300
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "3df9f004-a2fd-5d9c-8e14-ea191161cc93"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_LRCK",
+   "at": [
+    6000,
+    2500
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "11a35bcf-96c7-59ae-855f-61aa66dcba5e"
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    6000,
+    3100
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "e4c4c6fe-81ef-588c-9b8d-d56e4b9f9907"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_IN",
+   "at": [
+    1100,
+    1600
+   ],
+   "scope": "hierarchical",
+   "rotation": 90
+  }
+ ]
+}

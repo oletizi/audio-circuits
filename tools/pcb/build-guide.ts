@@ -362,7 +362,7 @@ function hardwareSection(board: GuideBoard, inputs: GuideInputs): GuideSection {
       // THE FIGURES STAY AND THE QUESTION GOES, which is what an owner
       // declination does to a document. He was shown these measurements and
       // ruled, 2026-12-04: "don't worry about washer clearance for this
-      // prototype board" (docs/known-gaps.md G316). So the guide keeps
+      // prototype board" (docs/known-gaps.md G340). So the guide keeps
       // reporting what it measured - the measurement is what a tool is for -
       // and stops putting a choice in front of a reader who would otherwise
       // re-raise a question he has answered.
@@ -406,7 +406,7 @@ function solderingSection(board: GuideBoard, where: string, boardText: string): 
       para(
         "That is measured off the footprints' courtyards and nothing more. The 2 mm part-to-part spacing rule this " +
           "project applies to agent-placed boards was withdrawn for this board by its owner " +
-          "(`docs/known-gaps.md` G315), so it is a measurement and not a pass.",
+          "(`docs/known-gaps.md` G316), so it is a measurement and not a pass.",
       ),
     ],
   }

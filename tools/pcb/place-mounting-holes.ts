@@ -3,7 +3,7 @@
  * that board's own outline and the approved rule.
  *
  * It decides nothing. The count, the drill, the envelope and the inset come
- * from `circuits/pt2399-core/placement-rules.json` `anchors.mounting_holes`;
+ * from the board's placement rules (`pcb-board.json` `rules`, `anchors.mounting_holes`);
  * the corners come from the board's `Edge.Cuts`; the footprint comes from the
  * project-local library file's own bytes. Run it twice and you get the same
  * bytes, because the uuids are derived from the reference rather than generated.
@@ -36,6 +36,9 @@ import { parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { footprintsOf, verifyFootprintAccounting } from "./footprint-accounting.ts"
 import { outlineBounds } from "./resolve-intent-zones.ts"
 import { describeBounds } from "./board-outline.ts"
+import {
+  PCB_BOARD_FILE, boardPath, loadPcbBoardConfig, requireKey, type PcbBoardConfig,
+} from "./board-config.ts"
 import {
   MOUNTING_FOOTPRINT, PROJECT_LIBRARY, isMountingHoleFootprint, isOurMountingHole,
   mountingHoleRule, mountingHoles,
@@ -93,6 +96,8 @@ export function withMountingHardware(
   boardWhere: string,
   rulesPath: string,
   libraryPath: string,
+  /** The nickname the board's fp-lib-table gives that library; see `PROJECT_LIBRARY`. */
+  libraryNickname: string = PROJECT_LIBRARY,
 ): PlacedHardware {
   const rule = mountingHoleRule(JSON.parse(fs.readFileSync(rulesPath, "utf8")), rulesPath)
   const outline = outlineBounds(boardText, boardWhere)
@@ -161,7 +166,7 @@ export function withMountingHardware(
       library,
       uuid,
       why:
-        library === `${PROJECT_LIBRARY}:${MOUNTING_FOOTPRINT}`
+        library.endsWith(`:${MOUNTING_FOOTPRINT}`)
           ? "project library id"
           : "MH-shaped reference on an all-NPTH footprint",
     })
@@ -179,6 +184,7 @@ export function withMountingHardware(
     const referenceOffsetY = inwardLabelOffsetY(hole, outline, labelOffsetY)
     forms.push(
       mountingFootprintForm(library, libraryPath, {
+        library: libraryNickname,
         reference,
         x: hole.x,
         y: hole.y,
@@ -290,22 +296,44 @@ export function withMountingHardware(
   }
 }
 
-if (import.meta.main) {
-  const [board, rules, mode] = process.argv.slice(2)
-  if (board === undefined || rules === undefined) {
+/**
+ * The one project library of a board that holds the washer-courtyard mounting
+ * hole: its nickname and the `.kicad_mod` file. Refuses when none or more than
+ * one does, because a hole written from a guessed library is a footprint the
+ * board's `fp-lib-table` cannot resolve.
+ */
+export function mountingLibraryOf(config: PcbBoardConfig): { readonly nickname: string; readonly file: string } {
+  const holders = Object.entries(config.projectLibraries)
+    .map(([nickname, dir]) => ({ nickname, file: path.join(dir, `${MOUNTING_FOOTPRINT}.kicad_mod`) }))
+    .filter((candidate) => fs.existsSync(candidate.file))
+  const [only, ...others] = holders
+  if (only === undefined || others.length > 0) {
     throw new Error(
-      "usage: bun tools/pcb/place-mounting-holes.ts <board.kicad_pcb> <placement-rules.json> [--write]\n" +
+      `${path.join(config.dir, PCB_BOARD_FILE)}: exactly one of projectLibraries must hold ` +
+        `${MOUNTING_FOOTPRINT}.kicad_mod, and ${holders.length} do ` +
+        `(${Object.keys(config.projectLibraries).join(", ") || "none declared"}). Derive the washer-courtyard ` +
+        "hole into the board's own library; it is not taken from any other board's.",
+    )
+  }
+  return only
+}
+
+if (import.meta.main) {
+  const [boardDir, mode] = process.argv.slice(2)
+  if (boardDir === undefined) {
+    throw new Error(
+      "usage: bun tools/pcb/place-mounting-holes.ts <board-dir> [--write]\n" +
+        "  The board, its placement rules and its footprint library come from <board-dir>/pcb-board.json.\n" +
         "  Without --write it reports the four derived positions and changes nothing.",
     )
   }
-  const library = path.resolve(
-    import.meta.dir,
-    "../../circuits/pt2399-core/pt2399-core.pretty",
-    `${MOUNTING_FOOTPRINT}.kicad_mod`,
-  )
+  const config = loadPcbBoardConfig(boardDir)
+  const board = boardPath(config)
+  const rules = requireKey(config, "rules", "placing mounting holes")
+  const library = mountingLibraryOf(config)
   const text = fs.readFileSync(board, "utf8")
   console.log(`outline ${describeBounds(outlineBounds(text, board))}`)
-  const result = withMountingHardware(text, board, rules, library)
+  const result = withMountingHardware(text, board, rules, library.file, library.nickname)
   for (const line of result.report) console.log(`  ${line}`)
   if (mode === "--write") {
     fs.writeFileSync(board, result.text)

@@ -48,7 +48,7 @@
  * `requireDeclaredSize`'s own refusal tells the reader not to make. The test
  * asserts the disagreement so that it is visible on every run and so that it
  * goes red the moment either side moves - which is what a ruling from him would
- * do. `docs/known-gaps.md` G315 records the question.
+ * do. `docs/known-gaps.md` G316 records the question.
  */
 import { afterAll, test, expect } from "bun:test"
 import fs from "node:fs"

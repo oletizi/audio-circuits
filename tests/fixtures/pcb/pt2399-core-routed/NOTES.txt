@@ -1,0 +1,23 @@
+The pt2399-core board AS THE COMMITTED LAYOUT RUNNER ROUTED IT: seed 1 of
+tools/pcb/run-layout.ts (plan 2 Task 8) on pt2399-core's placed fixture
+(../pt2399-core-placed/) staged as a board directory by
+tests/pcb/run-layout-fixture.ts, run on 2026-12-04 at commit 04cd4668 with the
+pinned engine at 749cfa8333765288a807f825064b68015fd10ea9. The bytes are that
+run's runs/1/final/pt2399-core.kicad_pcb, copied and not re-saved.
+
+That run's own record: place-seed, pour, route and refill each exited 0; grade,
+drc-routed, drc-unrouted, schematic-parity, engine-drc, isolated-copper, pour,
+engine-connected and routed-survey passed. Every net on it is one copper island
+(tools/pcb/footprint-bodies.py), and tools/pcb/board-model-check.ts finds
+nothing against pt2399-core's model (circuits/pt2399-core/pt2399-core.ts).
+
+WHY IT EXISTS. The plan 2 Task 9 checks need a ROUTED board whose every pad is
+joined by copper, as a positive control: the kept-parts check asks that each
+listed part's netted pads be routed, and the volume check is shown passing with
+copper under a volume it does not look at. The placed fixture next door is
+unrouted. The owner's circuits/pt2399-core/pt2399-core.kicad_pcb is his
+hand-edited file and is not a tooling fixture (../pt2399-core-placed/NOTES.txt
+says why).
+
+Its sha256 is pinned in tests/pcb/layout-checks-fixture.ts, which fails if
+these bytes change. The tests copy it to scratch before moving any part.

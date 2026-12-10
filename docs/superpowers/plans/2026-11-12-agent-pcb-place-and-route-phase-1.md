@@ -1,6 +1,6 @@
 # Agent place-and-route, Phase 1: the probe — Implementation Plan
 
-**Status** APPROVED by the owner, 2026-11-13 (*"phase 1 plan approved"*), after four rounds of third-party review recorded in issue 34. The fourth round is the one to know about: its clean control **refuted the hardware-clearance mechanism this plan had adopted in the third**, and Task 8 Step 4 carries the measured replacement. No open owner questions remain - the socket (**G312**), the pour thresholds (declined, **G313**) and the mounting hardware (**G311**) were all settled the same day.
+**Status** APPROVED by the owner, 2026-11-13 (*"phase 1 plan approved"*), after four rounds of third-party review recorded in issue 34. The fourth round is the one to know about: its clean control **refuted the hardware-clearance mechanism this plan had adopted in the third**, and Task 8 Step 4 carries the measured replacement. No open owner questions remain - the socket (**G313**), the pour thresholds (declined, **G314**) and the mounting hardware (**G312**) were all settled the same day.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -246,7 +246,7 @@ That agent exists for exactly this and writes catalogue entries with evidence fo
 
 - [ ] **Step 2: Decide the socket, and record it**
 
-**Decided: fit a socket.** The owner, 2026-11-13 - *"yes to the dip-16 socket"* - recorded in `docs/known-gaps.md` **G312**.
+**Decided: fit a socket.** The owner, 2026-11-13 - *"yes to the dip-16 socket"* - recorded in `docs/known-gaps.md` **G313**.
 
 A DIP-16 socket shares the IC's land pattern, so this changes the parts list and **not** the layout. Nothing in Tasks 6 through 10 moves because of it: the board still carries one `DIP-16_W7.62mm` footprint, and whether an IC or a socket sits in it is a sourcing fact. What changes is `bom.json`, which gains the socket as an `extras` line beside the PT2399's own `lines` entry.
 
@@ -564,7 +564,7 @@ Blocks from the circuit's own structure, which the model already names: supply d
 
 **The 0.5 mm is NOT the standard's copper-to-edge clearance**, although it shares its value, and the earlier wording here said it was. That was wrong: copper-to-edge governs copper against the board edge and is enforced globally by DRC, while the envelope is a keepout rather than copper, so the two do not stack. A reader must not cite this 0.5 mm as a PCBWay rule - it is a margin this plan chose, and it is the one number in this table that could reasonably be argued down to the floor. Task 8 computes the coordinates from the final outline and the rule. The owner approves a rule that survives the geometry changing; he is not asked to re-approve four numbers that were always going to move.
 
-**The fastener is an M3 screw in the standard 3.2 mm hole**, the owner's instruction of 2026-11-13, recorded verbatim in `docs/known-gaps.md` **G311**. The two diameters that follow from it:
+**The fastener is an M3 screw in the standard 3.2 mm hole**, the owner's instruction of 2026-11-13, recorded verbatim in `docs/known-gaps.md` **G312**. The two diameters that follow from it:
 
 | Quantity | Value | Source |
 | --- | --- | --- |
@@ -672,7 +672,7 @@ A fourth assertion, not a board: `missing_courtyard` is **enabled** in the proje
 
 Numbers only. **Do not write a threshold.**
 
-**The owner declined to set them**, 2026-11-13: *"I don't care about pour thresholds"* (`docs/known-gaps.md` **G313**). That is a declination, and it is **not** a delegation - this repository's standing rule is that an agent may never author the acceptance criteria for the artifact it is producing, and a declination does not lift it. So the measurements are reported beside the render and **gate nothing, indefinitely**, rather than acquiring a pass mark written by the thing being measured.
+**The owner declined to set them**, 2026-11-13: *"I don't care about pour thresholds"* (`docs/known-gaps.md` **G314**). That is a declination, and it is **not** a delegation - this repository's standing rule is that an agent may never author the acceptance criteria for the artifact it is producing, and a declination does not lift it. So the measurements are reported beside the render and **gate nothing, indefinitely**, rather than acquiring a pass mark written by the thing being measured.
 
 **This is safe rather than merely compliant, which is why it needs no escalation.** The gates that decide whether this board is sound are elsewhere and unaffected: schematic parity, DRC at error severity, and unconnected items. A pour bad enough to matter is visible in the render he reviews, and he rules on it then, looking at it - which is how every drawing decision is made here. Nobody raises the thresholds with him again unprompted.
 
@@ -753,8 +753,8 @@ If it routed clean: the finding, and Phase 2 gets its own plan and spec section.
 
 **Open questions carried for the owner: none remain.** All three were settled on 2026-11-13 and each is recorded in `docs/known-gaps.md` with his words.
 
-- **The DIP-16 socket: fit one** (**G312**). Parts list only; no task after 2 changes.
-- **The ground pour's thresholds: declined** (**G313**). The measurements are reported and gate nothing, indefinitely. A declination is not a delegation, so no agent writes the pass mark; a pour bad enough to matter shows in the render he reviews.
-- **The mounting hardware: standard M3** (**G311**). 3.2 mm hole, 7.0 mm envelope.
+- **The DIP-16 socket: fit one** (**G313**). Parts list only; no task after 2 changes.
+- **The ground pour's thresholds: declined** (**G314**). The measurements are reported and gate nothing, indefinitely. A declination is not a delegation, so no agent writes the pass mark; a pour bad enough to matter shows in the render he reviews.
+- **The mounting hardware: standard M3** (**G312**). 3.2 mm hole, 7.0 mm envelope.
 
-**Answered 2026-11-13:** the mounting hardware. The owner settled on the **standard M3 hole** (`docs/known-gaps.md` **G311**) - 3.2 mm non-plated, with a 7.0 mm envelope from the DIN 125 washer. Tasks 3, 7 and 8 carry those two numbers. The assumption the plan had been making silently is now a recorded decision with a source, which is the part that was actually missing.
+**Answered 2026-11-13:** the mounting hardware. The owner settled on the **standard M3 hole** (`docs/known-gaps.md` **G312**) - 3.2 mm non-plated, with a 7.0 mm envelope from the DIN 125 washer. Tasks 3, 7 and 8 carry those two numbers. The assumption the plan had been making silently is now a recorded decision with a source, which is the part that was actually missing.

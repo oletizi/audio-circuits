@@ -70,7 +70,7 @@ test("end to end: the real schematic's 24 components land on the real board, net
   // The project's OWN gate is the authority on whether the board says what the
   // schematic says. It reported 24 "Missing footprint" findings on this board
   // before this tool existed.
-  const report = runDrc(board, { schematicPath: schematic })
+  const report = runDrc(board, { parity: "kicad", schematicPath: schematic })
   expect(report.schematicParity).toEqual([])
   expect(report.netlistComponents).toBe(24)
 

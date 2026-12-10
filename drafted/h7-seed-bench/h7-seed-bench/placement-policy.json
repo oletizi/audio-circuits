@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "kind": "placement-policy",
+  "board": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb",
+  "status": "REVIEWED AND OWNER-APPROVED 2026-12-09 (\"approved. proceed\"); its sha256 is bound in APPROVAL.md beside it. Drafted by the h7 Seed bench board plan, Task 9 step 1, revised in fix rounds 1 and 2 (review C-1, I-1, I-2, I-6; ruling R17 kept the proposals below as proposals until the owner took them), on the box version's approved placement policy as the format, read and not referenced (the bench names no box-version path, CR-BENCH-FORK). A changed file goes back to the owner. The predicate is applied by tools/pcb/policy-check.ts and the flag lists by tools/pcb/policy-flags.ts, both reading this file.",
+
+  "principle": "An override is allowed only where this file lists it for that operation. Anything not listed is REFUSED, not defaulted and not passed through: every flag below changes what a run is graded against or what fabrication floor it is built to, so a flag nobody approved is a criterion nobody approved.",
+
+  "proposals_needing_acceptance": [
+    {
+      "what": "`--no-fix-drc-settings` in the `allowed` lists of `route` and `zone-refill`, and `--output` in `zone-refill`'s.",
+      "why": "Copied from the box version's policy, where the owner allowed them under G327 (\"yes, yoy may add any option/flag to the routing program you need to complete your plan\"). G327 was asked about the box version's plan only, so it does not reach this board by itself. Without `--no-fix-drc-settings` the router rewrites the .kicad_pro beside its output, loosening the minimums to what it routed, and the fab-standard post-condition below fails on every candidate.",
+      "status": "ACCEPTED. The reviewer took them (Task 9 re-review 3), and the owner allowed routing-program options for this board's plan, 2026-12-08: docs/known-gaps.md G338 (\"yes to both\"), then approved this file 2026-12-09."
+    }
+  ],
+
+  "acceptance_predicate": {
+    "what": "THE PASS/FAIL TEST FOR A CANDIDATE, stated here so that it is never the implementer's choice. A candidate is the bench board after a placement (and, for the final verdict, after routing): it is graded by `make -C drafted/h7-seed-bench/h7-seed-bench pcb-grade`, which resolves floorplan-intent.json against the candidate's outline and runs the engine's grader with `--require-rules 1`.",
+    "rejected_if": [
+      {
+        "when": "the grader's exit is anything but 0 or 4",
+        "why": "1 is a crash, 2 an unreadable intent, 3 a board the grader will not work on. A grade that did not run is not a pass, and is not a fail of the placement either: it is a refusal, and the candidate is rejected until it grades."
+      },
+      {
+        "when": "the output carries no `JSON_SUMMARY:` line, or the line does not parse, or a field named below is missing from it",
+        "why": "A missing or malformed report is a failure, never a pass."
+      },
+      {
+        "when": "`rules_run` is less than 8",
+        "why": "The resolved intent runs eight rules: zone_containment, zone_side, zone_exclusive, keepout, edge_connector, decap_distance, must_lock, legality (floorplan-intent.json context.rules_this_intent_runs; the grader reported rules_run 8 on the anchored board). Fewer means a rule stopped applying, and a grade that checks less than the approved intent is not a grade against it."
+      },
+      {
+        "when": "`errors` is greater than 0, that is, any finding at severity `error` from any rule, the intent-level checks (intent_zone_overlap, intent_zone_outside_envelope, block_unresolved) included",
+        "why": "Every rule in floorplan-intent.json is at `error`, each with its reason in that file's context.every_rule_and_severity. An error-severity finding is the intent broken."
+      },
+      {
+        "when": "the resolved intent's `context.resolved_against.board_sha256` is not the sha256 of the candidate board graded",
+        "why": "A resolved intent from another board, or another candidate size, grades the wrong rectangles and can report a pass (tools/pcb/resolved-intent.ts, verifyResolvedIntent); `make pcb-grade` resolves first for that reason."
+      }
+    ],
+    "reported_not_rejecting": "Findings at severity `warn`. None is configured; a rule moved to `warn` is an amendment to floorplan-intent.json, approved like it.",
+    "outside_the_grader": "REQUIRED, each a named check of every run (tools/pcb/run-checks.ts and run-checks-layout.ts) that must pass beside this predicate, because the grader cannot make it: (1) `drc-routed`, KiCad DRC on the routed board with the board's approved .kicad_dru, which carries G315's 2 mm courtyard clearance (courtyards_overlap at error) and G312's no-silkscreen-under-a-washer rule (silk_over_copper at error naming 'no silkscreen under a washer'; placement-rules.json separation.part_to_part and anchors.mounting_holes); (2) `orientations`, every junction J22-J37 at rotation 270 with its silkscreen drawn at 270, and J19 at 90 (placement-rules.json orientations.required); (3) `anchors-unmoved`, the Seed's socket pair and J19 at their exact poses; (4) `faces`, every fitted part on the top face; (5) `heights` and `volumes`, part-body interference and the Seed's and J19's volumes, J19's plug among them. A run that lists any of these as fail or refused is rejected whatever this predicate says. Every rule the criteria state now names a check that can fail it."
+  },
+
+  "operations": {
+    "resolve-intent": {
+      "entry_point": "make -C drafted/h7-seed-bench/h7-seed-bench pcb-resolve (bun tools/pcb/resolved-intent.ts <board> <floorplan-intent.json> <build/pcb/h7-seed-bench/resolved-intent.json> <placement-rules.json>)",
+      "required": [
+        {
+          "flag": "the approved intent as the second argument",
+          "value": "drafted/h7-seed-bench/h7-seed-bench/floorplan-intent.json, never a resolved copy",
+          "reason": "The approved file declares fractions and edge distances and no coordinates; the resolver derives the zones, keep-outs and locks from the candidate's outline and refuses an intent that already carries a zone or a keep-out."
+        },
+        {
+          "flag": "placement-rules.json as the fourth argument",
+          "value": "the approved rules, whose anchors.mounting_holes states the corner rule",
+          "reason": "The washer keep-outs and the holes' locks are derived from that rule at every candidate size; without it there would be none."
+        }
+      ],
+      "allowed": [],
+      "forbidden": [
+        {
+          "flag": "editing the resolved file by hand",
+          "reason": "It is a derived artifact under build/. A hand edit is a coordinate nobody approved, in a file that looks machine-made."
+        }
+      ],
+      "post_conditions": [
+        {
+          "check": "Seeding, refinement and grading in one run read the SAME resolved file, resolved against that candidate's outline, and the grade re-resolves before grading.",
+          "why": "Two resolutions against two boards, or two candidate sizes, are two criteria."
+        }
+      ]
+    },
+
+    "check-intent": {
+      "entry_point": "make -C drafted/h7-seed-bench/h7-seed-bench pcb-grade (tools/pcb/grade-cli.ts, which runs py_tools/check_floorplan.py <board> --intent <resolved> --require-rules 1)",
+      "required": [
+        {
+          "flag": "--require-rules",
+          "value": "1, passed by grade-cli.ts; the predicate above then requires 8",
+          "reason": "The grader's default lets an intent running zero rules exit 0."
+        },
+        {
+          "flag": "--intent",
+          "value": "the run's own resolved-intent.json, resolved from the approved floorplan-intent.json against the candidate",
+          "reason": "The approved intent is the only thing this board is graded against."
+        }
+      ],
+      "allowed": [
+        { "flag": "--json", "reason": "Writes every measurement to a file for the run record. Reporting only." },
+        { "flag": "-q", "reason": "Suppresses the text report and keeps JSON_SUMMARY. Reporting only." },
+        { "flag": "--health", "reason": "Adds advisory routability signals. They gate nothing." }
+      ],
+      "forbidden": [
+        { "flag": "--emit-intent", "reason": "It writes an intent READ OFF the board, which grades clean by construction: the layout would author its own criteria." },
+        { "flag": "--declare-classes", "reason": "A modifier of --emit-intent." },
+        { "flag": "--exit-zero", "reason": "Reports violations and exits 0. A failed check must never look like a passing one." },
+        { "flag": "--clearance", "reason": "Grades legality at a clearance other than the board's own copper clearance. G315's 2 mm is held by the PLACER's clearance and KiCad's courtyard rule, not this one." },
+        { "flag": "--board-edge-clearance", "reason": "The board's own min_copper_edge_clearance (docs/standards/pcbway-fab-rules.md) is the figure to grade at; the edge_connector bands and the legality budget in floorplan-intent.json are stated in its terms." },
+        { "flag": "--group-by", "reason": "Every block is declared by `refs` from the circuit model; a derived group would take membership from the layout." },
+        { "flag": "--allow-unplaced", "reason": "Grades a board the grader judges unplaced. A candidate is placed; an unplaced board's grade is a census, not a verdict." }
+      ]
+    },
+
+    "place": {
+      "entry_point": "py_placer/place_seed.py for the first pass; py_placer/place_optimize.py only to refine a pass that already graded clean. The committed runner (tools/pcb/run-layout.ts) is the only path that calls either, with the argv build/krt/invocations.json records.",
+      "required": [
+        {
+          "flag": "--intent",
+          "value": "the run's own resolved-intent.json",
+          "reason": "The seeder reads the zones, edge seats and keep-outs as constraints only from the resolved copy."
+        },
+        {
+          "flag": "--clearance",
+          "value": "2.0",
+          "reason": "G315, the owner's 2 mm finger spacing for hand assembly (\"Use 2mm min spacing\"; placement-rules.json separation.part_to_part). The placer's one --clearance is both its minimum courtyard gap and its different-net pad clearance; 2.0 is above the board's 0.25 copper clearance, so it loosens nothing. Written explicitly, never left to the placer's default, which is the copper clearance and is how part spacing once inherited a copper rule nobody chose (G315)."
+        }
+      ],
+      "allowed": [
+        { "flag": "--seed", "reason": "Chooses the packing order; the same seed reproduces. It selects a candidate, not a criterion." },
+        { "flag": "--force", "value": "on the first pass only", "reason": "Discards the parking block, which nobody designed and which carries no intent." },
+        { "flag": "--anchors-first", "reason": "Changes which candidate comes out, not what is acceptable." },
+        { "flag": "--no-polish", "reason": "Emits the raw packed seed, for attributing a failure. It cannot loosen a gate." },
+        { "flag": "--repair", "reason": "Moves only the parts violating the intent; read the regrade, not the repair line." },
+        { "flag": "--max-displacement", "value": "on a refinement run only, whose input graded clean", "reason": "A brake on a refinement." },
+        { "flag": "--dry-run", "reason": "Reports without writing." },
+        { "flag": "--no-rotate", "value": "on every refinement run by place_optimize.py", "reason": "The junctions' and J19's rotations are criteria (placement-rules.json orientations), set before seeding; a refinement that may rotate parts could turn one away from them. The orientations check catches it either way; this keeps a refinement from producing a candidate that fails it." }
+      ],
+      "forbidden": [
+        { "flag": "--max-displacement", "value": "on the first pass", "reason": "The first pass's input is the parking block; bounding moves from it would make the parking block the floorplan." },
+        { "flag": "--clearance", "value": "any value but 2.0", "reason": "Below 2.0 breaks G315; above it is a spacing nobody ruled." },
+        { "flag": "--board-edge-clearance", "reason": "The board's own edge clearance is the figure." }
+      ],
+      "post_conditions": [
+        {
+          "check": "J1, J2 and J19 at their exact poses after the run; every movable part on the face its block declares; every part placement-rules.json orientations names at its rotation.",
+          "why": "The seeder neither flips parts between faces nor holds a rotation, so the codec_path block (side B) needs its parts on the underside, and the junctions their rotation, before seeding; those are the runner's steps (tools/pcb/run-stage.ts), and this file does not perform them."
+        }
+      ]
+    },
+
+    "route": {
+      "entry_point": "py_router/route.py",
+      "required": [
+        {
+          "flag": "--fab-overrides",
+          "value": "drafted/h7-seed-bench/h7-seed-bench/route-fab-floor.txt",
+          "reason": "NOT OPTIONAL. The router's own fabrication tiers come from another vendor's page and are looser than this project's standard; the file replaces them with PCBWay's standard as this project adopts it and pins the floor to one rung, which also disables escalation."
+        }
+      ],
+      "allowed": [
+        { "flag": "--nets", "reason": "Selects which nets to route; work, not limits." },
+        { "flag": "--output", "reason": "The run's own output path; the committed board is never a route run's output." },
+        { "flag": "--no-fix-drc-settings", "reason": "PROPOSED, needing the reviewer's and the owner's acceptance for this board (proposals_needing_acceptance; G327 was asked about the box version only). Without it route.py rewrites the .kicad_pro beside its output, loosening the minimum spacing and size rules to what it routed, so the fab-standard post-condition below fails on every candidate. With it the project keeps the board-maker's minimums." }
+      ],
+      "forbidden": [
+        { "flag": "--fab-tier", "value": "advanced", "reason": "Another vendor's tighter tier. The floor reaches the router through --fab-overrides only." }
+      ],
+      "post_conditions": [
+        { "check": "The route log does not report FAB FLOOR RELAXED.", "why": "A relaxed project file would let a later DRC pass against looser constraints than the standard." },
+        { "check": "The .kicad_pro beside the output still satisfies tools/pcb/fab-standard.ts.", "why": "The same hazard, on the artifact rather than the log." }
+      ]
+    },
+
+    "zone-refill": {
+      "entry_point": "py_router/route_planes.py creates the pour; kicad-cli fills it",
+      "required": [
+        { "flag": "--refill-zones --save-board", "value": "both, on the kicad-cli drc invocation", "reason": "The pour is not copper until filled; the saved post-refill board is the one adopted." }
+      ],
+      "allowed": [
+        { "flag": "--plane-layers", "reason": "Which layers carry a pour; recorded in the run." },
+        { "flag": "--nets", "reason": "Which net the pour belongs to." },
+        { "flag": "--no-fix-drc-settings", "reason": "PROPOSED, as on `route` (proposals_needing_acceptance): route_planes.py makes the same .kicad_pro rewrite." },
+        { "flag": "--output", "reason": "PROPOSED, as above: on the kicad-cli refill, the path of the refill's DRC report, which the isolated-copper check reads. It writes a report; it sets no limit." }
+      ],
+      "forbidden": [],
+      "post_conditions": [
+        { "check": "The same two FAB FLOOR RELAXED checks as `route`.", "why": "route_planes.py has the same side effect." }
+      ]
+    }
+  },
+
+  "custom_design_rules": {
+    "kicad_dru": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_dru, generated from the approved placement-rules.json by `bun circuits/h7-seed-bench/layout/drc-rules.ts --write` and held equal to it byte for byte by tests/circuits/h7-seed-bench-drc-rules.test.ts. Two rules: G315's 2 mm courtyard clearance (exactly tools/pcb/courtyard-rule.ts's text) and G312's no silkscreen under a washer (silk_clearance 1.9 from each mounting hole's NPTH pad).",
+    "why": "It is a graded input like the intent, the rules and this policy: pcb-board.json declares it as customRules, so tools/pcb/approval-record.ts refuses a run unless APPROVAL.md carries its sha256, and every run binds it in its input set (kicad-dru). It is authored here, before approval, so the layout agent never writes an input it is graded by."
+  },
+
+  "what_this_policy_does_not_do": "It does not enforce itself: tools/pcb/policy-check.ts applies the predicate and tools/pcb/policy-flags.ts the flag lists, in the committed runner. A run that used a flag not listed here is out of policy whether or not anything stopped it."
+}

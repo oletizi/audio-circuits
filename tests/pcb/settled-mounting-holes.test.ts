@@ -20,7 +20,7 @@
  * them while hand-laying the board he sent to fabrication, in the same pass as
  * the `courtyard_clearance` rule - *"I removed the courtyard rule because I
  * don't need it for hand layout. I can make those judgements myself."*
- * (`docs/known-gaps.md` G315).
+ * (`docs/known-gaps.md` G316).
  *
  * **A RULE AREA IS A MECHANISM AND NOT THE CRITERION, so its absence is
  * reported as a MEASUREMENT rather than as a missing feature.** What the keepout

@@ -40,7 +40,16 @@ import { child, parseSexpr, type SNode } from "../../lib/kicad/sexpr.ts"
 import { footprintInstanceForm } from "./footprint-instance.ts"
 import type { Bounds } from "./resolve-intent-zones.ts"
 
-/** The project-local library that holds the washer-courtyard mounting hole. */
+/**
+ * The nickname of the library that holds the washer-courtyard mounting hole in
+ * the COMMITTED pt2399-core fixtures, which the existing tests pin. It is NOT
+ * what a board is served with: a board's nickname is whichever of its
+ * `pcb-board.json` `projectLibraries` holds the footprint
+ * (`mountingLibraryOf` in `./place-mounting-holes.ts`), and the functions that
+ * write a hole take it as a parameter. This constant remains only as the
+ * default of those parameters, so callers that predate the parameter keep
+ * their behaviour; production callers (the CLI, the fixtures) pass it.
+ */
 export const PROJECT_LIBRARY = "pt2399-core"
 export const MOUNTING_FOOTPRINT = "MountingHole_3.2mm_M3_Washer7.0mm"
 
@@ -258,7 +267,10 @@ const OUR_REFERENCE = /^MH\d+$/
  */
 export function isOurMountingHole(footprint: SNode): boolean {
   const library = footprint.atoms[0] ?? ""
-  if (library === `${PROJECT_LIBRARY}:${MOUNTING_FOOTPRINT}`) return true
+  // The footprint's NAME is the identity, whatever nickname the board's project
+  // library goes by: the name carries the washer envelope, and a board's own
+  // library is named by its `pcb-board.json`, not by this file.
+  if (library.endsWith(`:${MOUNTING_FOOTPRINT}`)) return true
   const reference =
     footprint.nodes.find((n) => n.name === "property" && n.atoms[0] === "Reference")?.atoms[1] ?? ""
   return OUR_REFERENCE.test(reference) && isMountingHoleFootprint(footprint)

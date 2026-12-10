@@ -3,7 +3,7 @@
  *
  * Prints what `./pour.ts` measured about a saved, refilled board's ground pour.
  * **IT PRINTS NUMBERS AND NO VERDICT**, which is the whole contract: the owner
- * was asked to set pour thresholds and declined (`docs/known-gaps.md` G313), a
+ * was asked to set pour thresholds and declined (`docs/known-gaps.md` G314), a
  * declination is not a delegation, and this file is downstream of the thing
  * being measured. There is no exit code here that means "the pour is good" - it
  * exits 0 when it measured, 2 when the board refused measurement.

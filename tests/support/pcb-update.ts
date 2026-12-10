@@ -109,6 +109,8 @@ export interface FakeComponent {
   readonly ref: string
   readonly value: string
   readonly footprint?: string
+  /** KiCad's fabrication flags, each written as `(property (name "<flag>"))` the way `kicad-cli` writes them. */
+  readonly flags?: readonly string[]
 }
 
 export interface FakeNet {
@@ -127,9 +129,11 @@ export function netlistText(components: readonly FakeComponent[], nets: readonly
   const comps = components
     .map((component, index) => {
       const footprint = component.footprint === undefined ? "" : `\n\t\t\t(footprint "${component.footprint}")`
+      const flags = (component.flags ?? []).map((flag) => `\t\t\t(property\n\t\t\t\t(name "${flag}")\n\t\t\t)\n`).join("")
       return (
         `\t\t(comp\n\t\t\t(ref "${component.ref}")\n\t\t\t(value "${component.value}")${footprint}\n` +
         `\t\t\t(fields\n\t\t\t\t(field\n\t\t\t\t\t(name "Description") "a fake component")\n\t\t\t)\n` +
+        flags +
         `\t\t\t(sheetpath\n\t\t\t\t(names "/")\n\t\t\t\t(tstamps "/")\n\t\t\t)\n` +
         `\t\t\t(tstamps "00000000-0000-4000-8000-00000000000${index}")\n\t\t)`
       )

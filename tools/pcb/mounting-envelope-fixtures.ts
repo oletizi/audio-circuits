@@ -51,14 +51,27 @@ import {
 import {
   readMountingFootprint, ruleAreaForm,
 } from "./mounting-hardware-forms.ts"
+import { loadPcbBoardConfig, requireKey } from "./board-config.ts"
+import { mountingLibraryOf } from "./place-mounting-holes.ts"
 import { LIBRARY_ROOT } from "../../lib/kicad/pin-pattern-sources.ts"
 import type { Bounds } from "./resolve-intent-zones.ts"
 
 const REPO = path.resolve(import.meta.dir, "../..")
-const EMPTY_BOARD = path.join(REPO, "tests/fixtures/pcb/pt2399-core-empty/pt2399-core.kicad_pcb")
-const PROJECT = path.join(REPO, "circuits/pt2399-core/pt2399-core.kicad_pro")
-const LIBRARY = path.join(REPO, "circuits/pt2399-core/pt2399-core.pretty", `${MOUNTING_FOOTPRINT}.kicad_mod`)
-const RULES = path.join(REPO, "circuits/pt2399-core/placement-rules.json")
+/**
+ * THE BOARD THESE FIXTURES ARE DERIVED FROM, named once. The fixtures need a real
+ * washer-courtyard footprint, a real `.kicad_pro` and the approved mounting
+ * rule, and pt2399-core is the board that has all three; everything below reads
+ * them through its `pcb-board.json` rather than naming its files. A second board
+ * with its own mounting rule would be a second source here, by editing this line.
+ */
+const SOURCE_BOARD_DIR = path.join(REPO, "circuits/pt2399-core")
+const SOURCE = loadPcbBoardConfig(SOURCE_BOARD_DIR)
+const SOURCE_LIBRARY = mountingLibraryOf(SOURCE)
+const EMPTY_BOARD = path.join(REPO, "tests/fixtures/pcb", `${SOURCE.basename}-empty`, `${SOURCE.basename}.kicad_pcb`)
+const PROJECT = path.join(SOURCE.dir, `${SOURCE.basename}.kicad_pro`)
+const LIBRARY = SOURCE_LIBRARY.file
+const LIBRARY_DIRNAME = path.basename(path.dirname(LIBRARY))
+const RULES = requireKey(SOURCE, "rules", "generating the mounting-envelope fixtures")
 export const FIXTURE_ROOT = path.join(REPO, "tests/fixtures/pcb")
 export const BOARD_BASENAME = "envelope"
 
@@ -126,7 +139,7 @@ function baseBoard(): string {
   const empty = fs.readFileSync(EMPTY_BOARD, "utf8")
   const outlined = withOutlineRect(empty, EMPTY_BOARD, FIXTURE_OUTLINE, UUID.outline)
   const hole = footprintInstanceForm(readMountingFootprint(LIBRARY), LIBRARY, {
-    library: "pt2399-core",
+    library: SOURCE_LIBRARY.nickname,
     name: MOUNTING_FOOTPRINT,
     // REF** is kept deliberately: the plan's own measured output names
     // `NPTH pad of REF**` and `Footprint REF**`, so a renamed fixture would not
@@ -288,7 +301,7 @@ export function fixtures(): readonly { readonly name: string; readonly text: str
 export const FIXTURE_LIB_TABLE = [
   "(fp_lib_table",
   "\t(version 7)",
-  '\t(lib (name "pt2399-core")(type "KiCad")(uri "${KIPRJMOD}/pt2399-core.pretty")(options "")' +
+  `\t(lib (name "${SOURCE_LIBRARY.nickname}")(type "KiCad")(uri "\${KIPRJMOD}/${LIBRARY_DIRNAME}")(options "")` +
     '(descr "A copy of the project library, written by tools/pcb/mounting-envelope-fixtures.ts ' +
     'and checked against the original by tests/pcb/mounting-hardware.test.ts. Without it DRC ' +
     'reports lib_footprint_issues and the clean control is no longer a zero-violation board."))',
@@ -318,10 +331,10 @@ export function fixtureFiles(fixture: { readonly name: string; readonly text: st
     // ./fab-standard.ts is what checks that in the test.
     [
       `${BOARD_BASENAME}.kicad_pro`,
-      project.replace('"filename": "pt2399-core.kicad_pro"', `"filename": "${BOARD_BASENAME}.kicad_pro"`),
+      project.replace(`"filename": "${SOURCE.basename}.kicad_pro"`, `"filename": "${BOARD_BASENAME}.kicad_pro"`),
     ],
     ["fp-lib-table", `${FIXTURE_LIB_TABLE}\n`],
-    [path.join("pt2399-core.pretty", `${MOUNTING_FOOTPRINT}.kicad_mod`), readMountingFootprint(LIBRARY)],
+    [path.join(LIBRARY_DIRNAME, `${MOUNTING_FOOTPRINT}.kicad_mod`), readMountingFootprint(LIBRARY)],
     ["NOTES.txt", `${fixture.notes}\n`],
   ])
 }

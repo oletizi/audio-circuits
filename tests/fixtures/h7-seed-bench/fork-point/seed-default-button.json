@@ -1,0 +1,3220 @@
+[
+  {
+    "id": "audio_in_c_div_top_l",
+    "kind": "capacitor",
+    "value": "1.1e-10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_AC_L",
+        "b": "audio_in_IN_T_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_div_top_r",
+    "kind": "capacitor",
+    "value": "1.1e-10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_AC_R",
+        "b": "audio_in_IN_T_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_in_l",
+    "kind": "capacitor",
+    "value": "4.7e-8",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_RF_L",
+        "b": "audio_in_IN_AC_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_in_r",
+    "kind": "capacitor",
+    "value": "4.7e-8",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_RF_R",
+        "b": "audio_in_IN_AC_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_rf_l",
+    "kind": "capacitor",
+    "value": "1e-10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_RF_L",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_rf_r",
+    "kind": "capacitor",
+    "value": "1e-10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_RF_R",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_seed_l",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_LVL_SENSE_L",
+        "b": "SEED_AUDIO_IN_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_seed_r",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_LVL_SENSE_R",
+        "b": "SEED_AUDIO_IN_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_t_l",
+    "kind": "capacitor",
+    "value": "1.6e-10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_T_L",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_t_r",
+    "kind": "capacitor",
+    "value": "1.6e-10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_T_R",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_uin_bulk",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_uin_hf",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_ulvl_bulk",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_c_ulvl_hf",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_cbias_l",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "CODEC_IN_L",
+        "b": "VMID_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_cbias_r",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "CODEC_IN_R",
+        "b": "VMID_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_div_bot_l",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_T_L",
+        "b": "VMID_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_div_bot_r",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_T_R",
+        "b": "VMID_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_div_top_l",
+    "kind": "resistor",
+    "value": "1500000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_AC_L",
+        "b": "audio_in_IN_T_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_div_top_r",
+    "kind": "resistor",
+    "value": "1500000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_AC_R",
+        "b": "audio_in_IN_T_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_lf_l",
+    "kind": "resistor",
+    "value": "15000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_LVL_INV_L",
+        "b": "audio_in_LVL_FB_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_lf_r",
+    "kind": "resistor",
+    "value": "15000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_LVL_INV_R",
+        "b": "audio_in_LVL_FB_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_lin_l",
+    "kind": "resistor",
+    "value": "22000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_SEL_SEED_L",
+        "b": "audio_in_LVL_INV_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_lin_r",
+    "kind": "resistor",
+    "value": "22000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_SEL_SEED_R",
+        "b": "audio_in_LVL_INV_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_pd_l",
+    "kind": "resistor",
+    "value": "22000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_RF_L",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_pd_r",
+    "kind": "resistor",
+    "value": "22000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_IN_RF_R",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_rf_l",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "FX_IN_L",
+        "b": "audio_in_IN_RF_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_rf_r",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "FX_IN_R",
+        "b": "audio_in_IN_RF_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_s_l",
+    "kind": "resistor",
+    "value": "2200",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_LVL_OUT_L",
+        "b": "audio_in_LVL_SENSE_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_s_r",
+    "kind": "resistor",
+    "value": "2200",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_in_LVL_OUT_R",
+        "b": "audio_in_LVL_SENSE_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_seed_bleed_l",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "SEED_AUDIO_IN_L",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_r_seed_bleed_r",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "SEED_AUDIO_IN_R",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_rv_lvl_l",
+    "kind": "potentiometer",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "ccw": "audio_in_LVL_FB_L",
+        "cw": "audio_in_LVL_SENSE_L",
+        "wiper": "audio_in_LVL_SENSE_L"
+      }
+    },
+    "switching": null,
+    "pot": {
+      "taper": "linear",
+      "ohms": 10000
+    }
+  },
+  {
+    "id": "audio_in_rv_lvl_r",
+    "kind": "potentiometer",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "ccw": "audio_in_LVL_FB_R",
+        "cw": "audio_in_LVL_SENSE_R",
+        "wiper": "audio_in_LVL_SENSE_R"
+      }
+    },
+    "switching": null,
+    "pot": {
+      "taper": "linear",
+      "ohms": 10000
+    }
+  },
+  {
+    "id": "audio_in_sel_in_l",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "audio_in_SEL_SEED_L",
+        "2": "audio_in_SEL_SEED_L",
+        "3": "CODEC_IN_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_sel_in_r",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "audio_in_SEL_SEED_R",
+        "2": "audio_in_SEL_SEED_R",
+        "3": "CODEC_IN_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_u_in",
+    "kind": "opamp",
+    "value": null,
+    "pins": {
+      "v+": "VA_PROTO",
+      "v-": "GND"
+    },
+    "units": {
+      "A": {
+        "in+": "audio_in_IN_T_L",
+        "in-": "audio_in_SEL_SEED_L",
+        "out": "audio_in_SEL_SEED_L"
+      },
+      "B": {
+        "in+": "audio_in_IN_T_R",
+        "in-": "audio_in_SEL_SEED_R",
+        "out": "audio_in_SEL_SEED_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_in_u_lvl",
+    "kind": "opamp",
+    "value": null,
+    "pins": {
+      "v+": "VA_PROTO",
+      "v-": "GND"
+    },
+    "units": {
+      "A": {
+        "in+": "VMID_PROTO",
+        "in-": "audio_in_LVL_INV_L",
+        "out": "audio_in_LVL_OUT_L"
+      },
+      "B": {
+        "in+": "VMID_PROTO",
+        "in-": "audio_in_LVL_INV_R",
+        "out": "audio_in_LVL_OUT_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_dc_l",
+    "kind": "capacitor",
+    "value": "0.000022",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OUT_S_L",
+        "b": "FX_OUT_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_dc_r",
+    "kind": "capacitor",
+    "value": "0.000022",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OUT_S_R",
+        "b": "FX_OUT_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_o_l",
+    "kind": "capacitor",
+    "value": "2.2e-10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OUT_S_L",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_o_r",
+    "kind": "capacitor",
+    "value": "2.2e-10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OUT_S_R",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_oin_l",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_SEL_OUT_SEED_L",
+        "b": "audio_out_OCOM_IN_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_oin_r",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_SEL_OUT_SEED_R",
+        "b": "audio_out_OCOM_IN_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_so_l",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "SEED_AUDIO_OUT_L",
+        "b": "audio_out_OLVL_IN_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_so_r",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "SEED_AUDIO_OUT_R",
+        "b": "audio_out_OLVL_IN_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_uocom_bulk",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_uocom_hf",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_uolvl_bulk",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_uolvl_hf",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_c_vbo",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_VBIAS_OUT",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_b_l",
+    "kind": "resistor",
+    "value": "100000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "FX_OUT_L",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_b_r",
+    "kind": "resistor",
+    "value": "100000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "FX_OUT_R",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_cobias_l",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "CODEC_OUT_L",
+        "b": "VMID_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_cobias_r",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "CODEC_OUT_R",
+        "b": "VMID_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_obias_l",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_SEL_OUT_SEED_L",
+        "b": "VMID_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_obias_r",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_SEL_OUT_SEED_R",
+        "b": "VMID_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_ocbias_l",
+    "kind": "resistor",
+    "value": "100000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OCOM_IN_L",
+        "b": "audio_out_VBIAS_OUT"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_ocbias_r",
+    "kind": "resistor",
+    "value": "100000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OCOM_IN_R",
+        "b": "audio_out_VBIAS_OUT"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_olf_l",
+    "kind": "resistor",
+    "value": "36000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OLVL_INV_L",
+        "b": "audio_out_OLVL_FB_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_olf_r",
+    "kind": "resistor",
+    "value": "36000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OLVL_INV_R",
+        "b": "audio_out_OLVL_FB_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_olin_l",
+    "kind": "resistor",
+    "value": "20000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OLVL_IN_L",
+        "b": "audio_out_OLVL_INV_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_olin_r",
+    "kind": "resistor",
+    "value": "20000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OLVL_IN_R",
+        "b": "audio_out_OLVL_INV_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_s_l",
+    "kind": "resistor",
+    "value": "100",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OUT_OA_L",
+        "b": "audio_out_OUT_S_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_s_r",
+    "kind": "resistor",
+    "value": "100",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_OUT_OA_R",
+        "b": "audio_out_OUT_S_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_so_bleed_l",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "SEED_AUDIO_OUT_L",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_so_bleed_r",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "SEED_AUDIO_OUT_R",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_vbo_bot",
+    "kind": "resistor",
+    "value": "24000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "audio_out_VBIAS_OUT",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_r_vbo_top",
+    "kind": "resistor",
+    "value": "33000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "audio_out_VBIAS_OUT"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_rv_olvl_l",
+    "kind": "potentiometer",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "ccw": "audio_out_OLVL_FB_L",
+        "cw": "audio_out_SEL_OUT_SEED_L",
+        "wiper": "audio_out_SEL_OUT_SEED_L"
+      }
+    },
+    "switching": null,
+    "pot": {
+      "taper": "linear",
+      "ohms": 20000
+    }
+  },
+  {
+    "id": "audio_out_rv_olvl_r",
+    "kind": "potentiometer",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "ccw": "audio_out_OLVL_FB_R",
+        "cw": "audio_out_SEL_OUT_SEED_R",
+        "wiper": "audio_out_SEL_OUT_SEED_R"
+      }
+    },
+    "switching": null,
+    "pot": {
+      "taper": "linear",
+      "ohms": 20000
+    }
+  },
+  {
+    "id": "audio_out_sel_out_l",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "audio_out_SEL_OUT_SEED_L",
+        "2": "audio_out_SEL_OUT_SEED_L",
+        "3": "CODEC_OUT_L"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_sel_out_r",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "audio_out_SEL_OUT_SEED_R",
+        "2": "audio_out_SEL_OUT_SEED_R",
+        "3": "CODEC_OUT_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_u_ocom",
+    "kind": "opamp",
+    "value": null,
+    "pins": {
+      "v+": "VA_PROTO",
+      "v-": "GND"
+    },
+    "units": {
+      "A": {
+        "in+": "audio_out_OCOM_IN_L",
+        "in-": "audio_out_OUT_OA_L",
+        "out": "audio_out_OUT_OA_L"
+      },
+      "B": {
+        "in+": "audio_out_OCOM_IN_R",
+        "in-": "audio_out_OUT_OA_R",
+        "out": "audio_out_OUT_OA_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "audio_out_u_olvl",
+    "kind": "opamp",
+    "value": null,
+    "pins": {
+      "v+": "VA_PROTO",
+      "v-": "GND"
+    },
+    "units": {
+      "A": {
+        "in+": "VMID_PROTO",
+        "in-": "audio_out_OLVL_INV_L",
+        "out": "audio_out_SEL_OUT_SEED_L"
+      },
+      "B": {
+        "in+": "VMID_PROTO",
+        "in-": "audio_out_OLVL_INV_R",
+        "out": "audio_out_SEL_OUT_SEED_R"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_d_bf_in",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "bypass_RELAY_DRV",
+        "cathode": "bypass_SUP_IN"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_d_bf_out",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "bypass_RELAY_DRV",
+        "cathode": "bypass_SUP_OUT"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_d_bz_in",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "V_COIL",
+        "cathode": "bypass_SUP_IN"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_d_bz_out",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "V_COIL",
+        "cathode": "bypass_SUP_OUT"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_j_in_l",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "R": "NC",
+        "RN": "NC",
+        "S": "GND",
+        "SN": "NC",
+        "T": "bypass_IN_TIP_L",
+        "TN": "NC"
+      }
+    },
+    "switching": {
+      "no plug": [],
+      "plug in": []
+    },
+    "pot": null
+  },
+  {
+    "id": "bypass_j_in_r",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "R": "NC",
+        "RN": "NC",
+        "S": "GND",
+        "SN": "NC",
+        "T": "bypass_IN_TIP_R",
+        "TN": "bypass_IN_TIP_L"
+      }
+    },
+    "switching": {
+      "no plug": [
+        [
+          "T",
+          "TN"
+        ]
+      ],
+      "plug in": []
+    },
+    "pot": null
+  },
+  {
+    "id": "bypass_j_out_l",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "R": "NC",
+        "RN": "NC",
+        "S": "GND",
+        "SN": "NC",
+        "T": "bypass_OUT_JACK_L",
+        "TN": "NC"
+      }
+    },
+    "switching": {
+      "no plug": [],
+      "plug in": []
+    },
+    "pot": null
+  },
+  {
+    "id": "bypass_j_out_r",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "R": "NC",
+        "RN": "NC",
+        "S": "GND",
+        "SN": "NC",
+        "T": "bypass_OUT_JACK_R",
+        "TN": "NC"
+      }
+    },
+    "switching": {
+      "no plug": [],
+      "plug in": []
+    },
+    "pot": null
+  },
+  {
+    "id": "bypass_k_byp_in",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "V_COIL",
+        "2": "bypass_BYP_L",
+        "3": "bypass_IN_TIP_L",
+        "4": "FX_IN_L",
+        "5": "FX_IN_R",
+        "6": "bypass_IN_TIP_R",
+        "7": "bypass_BYP_R",
+        "8": "bypass_RELAY_DRV"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_k_byp_out",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "V_COIL",
+        "2": "bypass_BYP_L",
+        "3": "bypass_OUT_JACK_L",
+        "4": "FX_OUT_L",
+        "5": "FX_OUT_R",
+        "6": "bypass_OUT_JACK_R",
+        "7": "bypass_BYP_R",
+        "8": "bypass_RELAY_DRV"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_q_byp",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "GND",
+        "2": "bypass_RELAY_GATE",
+        "3": "bypass_RELAY_DRV"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_r_bpd",
+    "kind": "resistor",
+    "value": "15000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "bypass_RELAY_GATE",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "bypass_r_relay_en",
+    "kind": "resistor",
+    "value": "3900",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "RELAY_EN",
+        "b": "bypass_RELAY_GATE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_exp",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VREF_A",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_exp_out",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "EXPR_TIP",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_hwrev",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "HW_REV",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_mididrv",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "V_MIDI",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_midiin",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "V_MIDI",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_ring",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_EXP_RING",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_shld",
+    "kind": "capacitor",
+    "value": "4.7e-9",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_USB_SHIELD",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_tip",
+    "kind": "capacitor",
+    "value": "1e-9",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_EXP_TIP_RC",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_c_vbus_sense",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "USB_VBUS_SENSE",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_d_midiin",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "io_MIDI_IN_K",
+        "cathode": "io_MIDI_IN_RING"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_d_rclamp",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "GND",
+        "cathode": "io_REF_OUT"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_d_refblk",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "VREF_A",
+        "cathode": "io_REF_OUT"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_j_exp",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "R": "io_EXP_RING",
+        "RN": "io_EXP_RN",
+        "S": "GND",
+        "SN": "NC",
+        "T": "io_EXP_TIP_J",
+        "TN": "NC"
+      }
+    },
+    "switching": {
+      "no plug": [
+        [
+          "R",
+          "RN"
+        ]
+      ],
+      "plug in": []
+    },
+    "pot": null
+  },
+  {
+    "id": "io_j_midi_in",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "R": "io_MIDI_IN_RING",
+        "S": "NC",
+        "T": "io_MIDI_IN_TIP"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_j_midi_out",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "R": "io_MIDI_OUT_RING",
+        "S": "GND",
+        "T": "io_MIDI_OUT_TIP"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_j_spare",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "SPARE1",
+        "2": "SPARE2",
+        "3": "SPARE3",
+        "4": "SPARE4",
+        "5": "SPARE5",
+        "6": "EXP_I2C_SCL",
+        "7": "EXP_I2C_SDA"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_j_usb",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "A1": "GND",
+        "A12": "GND",
+        "A4": "io_VBUS",
+        "A5": "io_USB_CC1",
+        "A6": "io_USB_C_DP",
+        "A7": "io_USB_C_DM",
+        "A8": "NC",
+        "A9": "io_VBUS",
+        "B1": "GND",
+        "B12": "GND",
+        "B4": "io_VBUS",
+        "B5": "io_USB_CC2",
+        "B6": "io_USB_C_DP",
+        "B7": "io_USB_C_DM",
+        "B8": "NC",
+        "B9": "io_VBUS",
+        "SH": "io_USB_SHIELD"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_q_midi",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "V_MIDI",
+        "2": "io_MIDI_GATE",
+        "3": "io_MIDI_DRAIN"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_cc1",
+    "kind": "resistor",
+    "value": "5100",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_USB_CC1",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_cc2",
+    "kind": "resistor",
+    "value": "5100",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_USB_CC2",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_det",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_EXP_RN",
+        "b": "EXPR_DETECT"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_det_pd",
+    "kind": "resistor",
+    "value": "100000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "EXPR_DETECT",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_exp_out",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_EXP_BUF",
+        "b": "EXPR_TIP"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_expin",
+    "kind": "resistor",
+    "value": "2200000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_EXP_TIP_RC",
+        "b": "io_EXP_IN"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_hwrev_bottom",
+    "kind": "resistor",
+    "value": "20000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "HW_REV",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_hwrev_top",
+    "kind": "resistor",
+    "value": "2490",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VREF_A",
+        "b": "HW_REV"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_mgp",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_MIDI_GATE",
+        "b": "V_MIDI"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_ra1",
+    "kind": "resistor",
+    "value": "130",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_MIDI_DRAIN",
+        "b": "io_MIDI_OUT_RING"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_ra2",
+    "kind": "resistor",
+    "value": "130",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_MIDI_DRAIN",
+        "b": "io_MIDI_OUT_RING"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_ra3",
+    "kind": "resistor",
+    "value": "130",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_MIDI_DRAIN",
+        "b": "io_MIDI_OUT_RING"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_ra4",
+    "kind": "resistor",
+    "value": "130",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_MIDI_DRAIN",
+        "b": "io_MIDI_OUT_RING"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_rb",
+    "kind": "resistor",
+    "value": "220",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_MIDI_IN_TIP",
+        "b": "io_MIDI_IN_K"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_rc",
+    "kind": "resistor",
+    "value": "10",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_MIDI_OUT_TIP",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_rd",
+    "kind": "resistor",
+    "value": "270",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "MIDI_UART_RX",
+        "b": "V_MIDI"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_ref",
+    "kind": "resistor",
+    "value": "3300",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_REF_OUT",
+        "b": "io_EXP_RING"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_shld",
+    "kind": "resistor",
+    "value": "1000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_USB_SHIELD",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_tip",
+    "kind": "resistor",
+    "value": "22000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_EXP_TIP_J",
+        "b": "io_EXP_TIP_RC"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_tip_pd",
+    "kind": "resistor",
+    "value": "10000000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_EXP_TIP_RC",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_txpu",
+    "kind": "resistor",
+    "value": "18000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_MIDI_TX_BUF",
+        "b": "V_MIDI"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_txs",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "MIDI_UART_TX",
+        "b": "io_MIDI_TX_BUF"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_vbus_bot",
+    "kind": "resistor",
+    "value": "20000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "USB_VBUS_SENSE",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_r_vbus_top",
+    "kind": "resistor",
+    "value": "12000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "io_VBUS",
+        "b": "USB_VBUS_SENSE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_u_exp",
+    "kind": "opamp",
+    "value": null,
+    "pins": {
+      "v+": "VREF_A",
+      "v-": "GND"
+    },
+    "units": {
+      "A": {
+        "in+": "io_EXP_IN",
+        "in-": "io_EXP_BUF",
+        "out": "io_EXP_BUF"
+      },
+      "B": {
+        "in+": "GND",
+        "in-": "io_EXP_SPARE",
+        "out": "io_EXP_SPARE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_u_mididrv",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "io_MIDI_TX_BUF",
+        "2": "GND",
+        "3": "io_MIDI_GATE",
+        "4": "V_MIDI",
+        "5": "GND",
+        "6": "NC",
+        "7": "GND",
+        "8": "NC",
+        "9": "GND",
+        "10": "V_MIDI",
+        "11": "NC",
+        "12": "GND",
+        "13": "V_MIDI",
+        "14": "V_MIDI"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_u_midiin",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "io_MIDI_IN_RING",
+        "2": "io_MIDI_IN_K",
+        "3": "NC",
+        "4": "MIDI_UART_RX",
+        "5": "GND",
+        "6": "V_MIDI"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "io_usb_links",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "USB_DM",
+        "2": "io_USB_C_DM",
+        "3": "USB_DP",
+        "4": "io_USB_C_DP"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_c_fsw1",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_FSW1_SW",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_c_fsw2",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_FSW2_SW",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_c_pos1",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "POS1",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_c_pos2",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "POS2",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_c_pos3",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "POS3",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_c_pos4",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "POS4",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_c_pos5",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "POS5",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_c_pos6",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "POS6",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_j_fsw1",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_FSW1_SW",
+        "2": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_j_fsw1_hung",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_FSW1_SW",
+        "2": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_j_fsw2",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_FSW2_SW",
+        "2": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_j_fsw2_hung",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_FSW2_SW",
+        "2": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_led1",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "panel_LED1_A",
+        "cathode": "panel_LED1_K"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_led2",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "panel_LED2_A",
+        "cathode": "panel_LED2_K"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_q_led1",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "GND",
+        "2": "panel_LED1_G",
+        "3": "panel_LED1_K"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_q_led2",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "GND",
+        "2": "panel_LED2_G",
+        "3": "panel_LED2_K"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_btn1",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS1_BTN",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_btn2",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS2_BTN",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_btn3",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS3_BTN",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_btn4",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS4_BTN",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_btn5",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS5_BTN",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_btn6",
+    "kind": "resistor",
+    "value": "1000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS6_BTN",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_fsw1",
+    "kind": "resistor",
+    "value": "1200",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_FSW1_SW",
+        "b": "FSW1"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_fsw2",
+    "kind": "resistor",
+    "value": "1200",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_FSW2_SW",
+        "b": "FSW2"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_fsw_pu1",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "3V3_PU",
+        "b": "panel_FSW1_SW"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_fsw_pu2",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "3V3_PU",
+        "b": "panel_FSW2_SW"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_led1",
+    "kind": "resistor",
+    "value": "100",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "V_LED",
+        "b": "panel_LED1_A"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_led1_g",
+    "kind": "resistor",
+    "value": "100",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "LED1",
+        "b": "panel_LED1_G"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_led1_pd",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_LED1_G",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_led2",
+    "kind": "resistor",
+    "value": "100",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "V_LED",
+        "b": "panel_LED2_A"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_led2_g",
+    "kind": "resistor",
+    "value": "100",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "LED2",
+        "b": "panel_LED2_G"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_led2_pd",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_LED2_G",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pos1",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS1_NODE",
+        "b": "POS1"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pos2",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS2_NODE",
+        "b": "POS2"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pos3",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS3_NODE",
+        "b": "POS3"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pos4",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS4_NODE",
+        "b": "POS4"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pos5",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS5_NODE",
+        "b": "POS5"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pos6",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "panel_POS6_NODE",
+        "b": "POS6"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pu1",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "3V3_PU",
+        "b": "panel_POS1_NODE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pu2",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "3V3_PU",
+        "b": "panel_POS2_NODE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pu3",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "3V3_PU",
+        "b": "panel_POS3_NODE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pu4",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "3V3_PU",
+        "b": "panel_POS4_NODE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pu5",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "3V3_PU",
+        "b": "panel_POS5_NODE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_r_pu6",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "3V3_PU",
+        "b": "panel_POS6_NODE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "panel_sw_btn1",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_POS1_NODE",
+        "2": "panel_POS1_BTN"
+      }
+    },
+    "switching": {
+      "pressed": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "released": []
+    },
+    "pot": null
+  },
+  {
+    "id": "panel_sw_btn2",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_POS2_NODE",
+        "2": "panel_POS2_BTN"
+      }
+    },
+    "switching": {
+      "pressed": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "released": []
+    },
+    "pot": null
+  },
+  {
+    "id": "panel_sw_btn3",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_POS3_NODE",
+        "2": "panel_POS3_BTN"
+      }
+    },
+    "switching": {
+      "pressed": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "released": []
+    },
+    "pot": null
+  },
+  {
+    "id": "panel_sw_btn4",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_POS4_NODE",
+        "2": "panel_POS4_BTN"
+      }
+    },
+    "switching": {
+      "pressed": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "released": []
+    },
+    "pot": null
+  },
+  {
+    "id": "panel_sw_btn5",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_POS5_NODE",
+        "2": "panel_POS5_BTN"
+      }
+    },
+    "switching": {
+      "pressed": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "released": []
+    },
+    "pot": null
+  },
+  {
+    "id": "panel_sw_btn6",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_POS6_NODE",
+        "2": "panel_POS6_BTN"
+      }
+    },
+    "switching": {
+      "pressed": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "released": []
+    },
+    "pot": null
+  },
+  {
+    "id": "panel_sw_fsw1",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_FSW1_SW",
+        "2": "GND"
+      }
+    },
+    "switching": {
+      "pressed": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "released": []
+    },
+    "pot": null
+  },
+  {
+    "id": "panel_sw_fsw2",
+    "kind": "switch",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "panel_FSW2_SW",
+        "2": "GND"
+      }
+    },
+    "switching": {
+      "pressed": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "released": []
+    },
+    "pot": null
+  },
+  {
+    "id": "power_c_3v3_bulk",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_3V3_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_c_3v3_hf",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_3V3_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_c_va_out",
+    "kind": "capacitor",
+    "value": "0.0001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_c_vin",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VIN_9V",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_c_vin_hf",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VIN_9V",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_c_vmid",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_VMID_DIV",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_c_vmid_bulk",
+    "kind": "capacitor",
+    "value": "0.00001",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_c_vmid_hf",
+    "kind": "capacitor",
+    "value": "1e-7",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_d_9v",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "power_VIN_JACK",
+        "cathode": "VIN_9V"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_d_mod",
+    "kind": "diode",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "anode": "power_VIN_JACK",
+        "cathode": "VIN_MOD"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_j_dc",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "GND",
+        "2": "power_VIN_JACK",
+        "3": "NC"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_r_link_coil",
+    "kind": "resistor",
+    "value": "0",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_3V3_PROTO",
+        "b": "V_COIL"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_r_link_led",
+    "kind": "resistor",
+    "value": "0",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_3V3_PROTO",
+        "b": "V_LED"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_r_link_midi",
+    "kind": "resistor",
+    "value": "0",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_3V3_PROTO",
+        "b": "V_MIDI"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_r_link_pu",
+    "kind": "resistor",
+    "value": "0",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_3V3_PROTO",
+        "b": "3V3_PU"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_r_va_load",
+    "kind": "resistor",
+    "value": "2200",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_r_vmid_bottom",
+    "kind": "resistor",
+    "value": "100000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_VMID_DIV",
+        "b": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_r_vmid_in",
+    "kind": "resistor",
+    "value": "10000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "power_VMID_DIV",
+        "b": "power_VMID_BUF_IN"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_r_vmid_top",
+    "kind": "resistor",
+    "value": "100000",
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "a": "VA_PROTO",
+        "b": "power_VMID_DIV"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_u_3v3",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "VIN_9V",
+        "2": "GND",
+        "3": "power_3V3_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_u_va",
+    "kind": "ic",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "VIN_9V",
+        "2": "GND",
+        "3": "VA_PROTO"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "power_u_vmid",
+    "kind": "opamp",
+    "value": null,
+    "pins": {
+      "v+": "VA_PROTO",
+      "v-": "GND"
+    },
+    "units": {
+      "A": {
+        "in+": "power_VMID_BUF_IN",
+        "in-": "VMID_PROTO",
+        "out": "VMID_PROTO"
+      },
+      "B": {
+        "in+": "power_VMID_BUF_IN",
+        "in-": "power_VMID_SPARE",
+        "out": "power_VMID_SPARE"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "seed_j_seed_a",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "SPARE1",
+        "2": "SPARE2",
+        "3": "SPARE3",
+        "4": "LED2",
+        "5": "LED1",
+        "6": "FSW1",
+        "7": "SPARE4",
+        "8": "RELAY_EN",
+        "9": "FSW2",
+        "10": "SPARE5",
+        "11": "USB_EN_N",
+        "12": "EXP_I2C_SCL",
+        "13": "EXP_I2C_SDA",
+        "14": "MIDI_UART_TX",
+        "15": "MIDI_UART_RX",
+        "16": "SEED_AUDIO_IN_L",
+        "17": "SEED_AUDIO_IN_R",
+        "18": "SEED_AUDIO_OUT_L",
+        "19": "SEED_AUDIO_OUT_R",
+        "20": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  },
+  {
+    "id": "seed_j_seed_b",
+    "kind": "connector",
+    "value": null,
+    "pins": {},
+    "units": {
+      "MAIN": {
+        "1": "VREF_A",
+        "2": "POS1",
+        "3": "POS2",
+        "4": "POS3",
+        "5": "POS4",
+        "6": "POS5",
+        "7": "POS6",
+        "8": "EXPR_TIP",
+        "9": "HW_REV",
+        "10": "EXPR_DETECT",
+        "11": "USB_VBUS_SENSE",
+        "12": "CODEC_DOUT",
+        "13": "CODEC_DIN",
+        "14": "CODEC_LRCK",
+        "15": "CODEC_BCK",
+        "16": "USB_DM",
+        "17": "USB_DP",
+        "18": "3V3_D",
+        "19": "VIN_MOD",
+        "20": "GND"
+      }
+    },
+    "switching": null,
+    "pot": null
+  }
+]

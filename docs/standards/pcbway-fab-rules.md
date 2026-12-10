@@ -4,6 +4,10 @@ This is the one place the bare-board fabrication rules are written down. The
 KiCad project's Board Setup and the autorouter's floor instruction are both set
 from this document, so neither depends on anyone's memory of a number.
 
+Ported from: [docs/standards/pcbway-fab-rules.md](https://github.com/oletizi/pedals/blob/5b926d0aaf002d3ea111786f6ab9cdb72b8a913e/docs/standards/pcbway-fab-rules.md)
+
+The plated-slot row is carried over from the digital-pedal-platform branch's earlier port of the pedals file. That port gave no capture date for the PCBWay column and its last change before the pin was 2026-10-04, so read the plated-slot figures as of that date and no later; the one dated-by-event supersession inside the row ("A2 Task 8 fix round 1") carries no calendar date and is kept as written. The rest of this document is the three-column standard from the through-hole tooling.
+
 Scope: a 2-layer FR-4 bare board with 1 oz (35 um) outer copper, sent to PCBWay
 for fabrication. Through-hole parts, no assembly.
 
@@ -27,6 +31,7 @@ is whose:
 | Drill, vias and PTH | 0.15 mm minimum; below 0.2 mm or above 6 mm is surcharged, standard tier | >= 0.3 mm | 0.4 mm via drill; 0.8 mm via pad diameter; 0.3 mm minimum hole |
 | Via annular ring | 0.15 mm (6 mil) for pads with vias, standard tier | >= 0.15 mm | 0.2 mm (0.8 mm via pad on a 0.4 mm drill) |
 | Component-hole annular ring | not in the standard tier; advanced normal process >= 10 mil (0.254 mm) | not set by this standard | set by each footprint; must clear 0.254 mm (see below) |
+| Plated slot | not in the standard tier; width >= 0.5 mm, length >= 2 x width (shorter is medium difficulty) | not set by this standard | same. The h7-platform DC jack is the Same Sky PJ-057AH, whose layout's 3.0 x 0.8 mm (3.75:1) slots meet the normal-process ratio. (Superseded: the PJ-102AH footprint's 1.60 x 1.00 mm (1.6:1) slots, accepted as medium difficulty, left the design in A2 Task 8 fix round 1.) |
 | Hole to hole | not in the standard tier; advanced normal process: component hole >= 16 mil (0.406 mm), via (<= 0.45 mm) >= 11 mil | >= 0.4 mm | 0.5 mm |
 | Mounting holes (NPTH) | NPTH finished-hole tolerance +/-0.05 mm, standard tier | non-plated, no annular ring | 3.2 mm hole, 7.0 mm keepout (see below) |
 | Copper to board edge | not in the standard tier; advanced normal process, CNC milling, 0.25 mm | >= 0.25 mm | 0.5 mm |
@@ -80,7 +85,7 @@ The fastener is a standard M3 screw in a 3.2 mm non-plated hole. The 7.0 mm
 keepout envelope is taken from a DIN 125 Type A / ISO 7089 washer (3.2 mm
 inside diameter, 7.0 mm outside diameter): no copper, part or silkscreen may sit
 under the washer. This is an owner decision, recorded verbatim in
-`docs/known-gaps.md` as G311.
+`docs/known-gaps.md` as G312.
 
 ## Why the adopted floors differ from what PCBWay publishes
 
@@ -185,4 +190,4 @@ None of these is checked, so none should be mistaken for checked.
   (figures checked against the page on 2026-11-13, twice; see the caveat on the
   advanced-tier figures above).
 - Mounting-hole washer envelope: DIN 125 Type A / ISO 7089 (3.2 mm ID, 7.0 mm
-  OD), by owner decision G311 in `docs/known-gaps.md`.
+  OD), by owner decision G312 in `docs/known-gaps.md`.

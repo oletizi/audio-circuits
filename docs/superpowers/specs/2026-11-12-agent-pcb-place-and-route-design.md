@@ -413,7 +413,7 @@ public upstream, which is the one citation that is legitimately shared.
 than marked closed.
 
 1. ~~**The ground pour's thresholds.**~~ **DECLINED by the owner, 2026-11-13**
-   (*"I don't care about pour thresholds"*, `docs/known-gaps.md` **G313**).
+   (*"I don't care about pour thresholds"*, `docs/known-gaps.md` **G314**).
    Phase 1 still measures continuity around `U1`, the narrowest bridge between
    pour regions, the spoke count on every through-hole ground pad, and whether
    the supply bypass return rides the pour. Those numbers are **reported beside

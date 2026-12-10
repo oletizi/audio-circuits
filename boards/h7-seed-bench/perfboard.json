@@ -1,0 +1,7 @@
+{
+  "kind": "pcb",
+  "sch": "../../drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_sch",
+  "circuit": "../../circuits/h7-seed-bench/board.ts",
+  "export": "h7SeedBench",
+  "netlist": "../../tests/fixtures/h7-seed-bench.net"
+}

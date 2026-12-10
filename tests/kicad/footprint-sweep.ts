@@ -21,7 +21,10 @@
  *    BOTH footprint names this repository has shipped that nobody can look up
  *    were a real library plus a name that library does not hold, which is
  *    exactly what this arm catches and what a declaration-shaped sweep misses
- *    when the name is passed inline.
+ *    when the name is passed inline. A PROJECT library's nickname
+ *    (`PROJECT_FOOTPRINT_LIBRARIES`, `circuits/h7-seed-prototype/footprint-library.ts`)
+ *    counts as a library here too, so a mistyped project name is caught the same
+ *    way; `resolveFootprintOnDisk` then resolves it from the project directory only.
  *
  * **WHAT IT DOES NOT COVER, SAID PLAINLY.** Markdown under `docs/` is not swept:
  * it discusses footprint names, including deliberately fictional ones held up as
@@ -34,7 +37,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { splitLibId } from "../../lib/kicad/symbol-library.ts"
 import { VENDORED_CHECKOUT_NAMES } from "../../lib/not-source.ts"
-import { installedFootprintLibraries, resolveFootprintOnDisk } from "./footprint-library.ts"
+import { installedFootprintLibraries, resolveFootprintOnDisk, PROJECT_FOOTPRINT_LIBRARIES } from "./footprint-library.ts"
 import { installedSymbolNames, symbolLibraryFile } from "./symbol-library-disk.ts"
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..", "..")
@@ -123,6 +126,16 @@ export const NOT_A_KICAD_FOOTPRINT: ReadonlyMap<string, string> = new Map([
       "against the stock MountingHole:MountingHole_3.2mm_M3 it is derived from, and checks its " +
       "courtyard against the approved envelope and the catalogued washer's outside diameter - a " +
       "stronger check than existence, which is all this sweep performs.",
+  ],
+  // The h7 Seed prototype's mouse-bite tab, authored in its own project library (plan 2 Task 6d,
+  // CR-SEED-PANEL). Swept bare because circuits/h7-seed-prototype/layout/panel.ts declares the name and
+  // board-geometry.ts composes it with the `h7_seed_prototype:` nickname.
+  [
+    "MouseBite_Tab_2x5_NPTH_D0.6mm_P1.15mm_Gap1.6mm",
+    "the project-local mouse-bite tab in circuits/h7-seed-prototype/footprints.pretty/. It is NOT " +
+      "unverified: tests/circuits/h7-seed-prototype-panel.test.ts opens the file and checks its name, " +
+      "its board_only attribute and every hole against PCBWay's panel rules and the fab standard, and " +
+      "tests/circuits/h7-seed-prototype-geometry.test.ts reads the instances KiCad wrote from it.",
   ],
   // TWO ENTRIES WENT WITH THE SCHEMATIC GENERATOR, and they are named here
   // rather than silently absent because the pin in both directions is what
@@ -271,7 +284,8 @@ export function sweptFootprints(): ReadonlyMap<string, readonly string[]> {
       const library = match[1]
       const name = match[0].slice(1, -1)
       if (library === undefined) continue
-      if (!libraries.has(library) && !name.startsWith(SYNTHETIC_PREFIX)) continue
+      const project = Object.hasOwn(PROJECT_FOOTPRINT_LIBRARIES, library)
+      if (!libraries.has(library) && !project && !name.startsWith(SYNTHETIC_PREFIX)) continue
       record(found, name, file)
     }
   }

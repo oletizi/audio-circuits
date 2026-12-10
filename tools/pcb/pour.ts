@@ -21,7 +21,7 @@
  *
  * **THIS IS A MEASUREMENT AND NOT A GATE, AND THERE IS NO THRESHOLD ANYWHERE IN
  * IT.** The owner was asked to set pour thresholds and declined, 2026-11-13: *"I
- * don't care about pour thresholds"* (`docs/known-gaps.md` G313). A declination
+ * don't care about pour thresholds"* (`docs/known-gaps.md` G314). A declination
  * is not a delegation. An agent may never author the acceptance criteria for the
  * artifact it is producing, and his declining to author them does not hand that
  * right to the agent. So these numbers are reported beside the render and gate

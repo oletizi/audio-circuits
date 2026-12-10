@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "U15",
+      "libId": "h7-platform:TPS7A4901DGN",
+      "value": "TPS7A4901DGNR",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "R72",
+      "libId": "Device:R",
+      "value": "32.4K",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "R73",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "C58",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "C59",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "C60",
+      "libId": "Device:C",
+      "value": ".01uF",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "C61",
+      "libId": "Device:C",
+      "value": ".01uF",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "R74",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "TP27",
+      "libId": "Connector:TestPoint",
+      "value": "5V_A",
+      "group": "Codec path 5V_A (board codec build only)"
+    },
+    {
+      "ref": "TP28",
+      "libId": "Connector:TestPoint",
+      "value": "5V_A_CODEC",
+      "group": "Codec path 5V_A (board codec build only)"
+    }
+  ],
+  "nets": [
+    {
+      "name": "5V_A",
+      "kind": "signal",
+      "pins": [
+        "C59.1",
+        "C61.1",
+        "R72.1",
+        "R74.1",
+        "TP27.1",
+        "U15.1"
+      ]
+    },
+    {
+      "name": "5V_A_CODEC",
+      "kind": "signal",
+      "pins": [
+        "R74.2",
+        "TP28.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C58.2",
+        "C59.2",
+        "C60.2",
+        "R73.2",
+        "U15.4",
+        "U15.9"
+      ]
+    },
+    {
+      "name": "LDO_FB",
+      "kind": "signal",
+      "pins": [
+        "C61.2",
+        "R72.2",
+        "R73.1",
+        "U15.2"
+      ]
+    },
+    {
+      "name": "LDO_NR",
+      "kind": "signal",
+      "pins": [
+        "C60.1",
+        "U15.6"
+      ]
+    },
+    {
+      "name": "VIN_9V",
+      "kind": "signal",
+      "pins": [
+        "C58.1",
+        "U15.5",
+        "U15.8"
+      ]
+    }
+  ],
+  "noConnect": [
+    "U15.3",
+    "U15.7"
+  ],
+  "hints": {
+    "groupOrder": [
+      "Codec path 5V_A (board codec build only)"
+    ]
+  }
+}

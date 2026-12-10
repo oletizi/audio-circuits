@@ -1,0 +1,64 @@
+[
+ {
+  "name": "5V_A_CODEC",
+  "pins": [
+   "R46.1",
+   "R50.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C48.2",
+   "C49.2",
+   "R47.2",
+   "R51.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VINL",
+  "pins": [
+   "R44.2",
+   "R45.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VINR",
+  "pins": [
+   "R48.2",
+   "R49.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VOUTL+",
+  "pins": [
+   "R44.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "VOUTL-",
+  "pins": [
+   "TP11.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "VOUTR+",
+  "pins": [
+   "R48.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "VOUTR-",
+  "pins": [
+   "TP12.1"
+  ],
+  "drafted": false
+ }
+]

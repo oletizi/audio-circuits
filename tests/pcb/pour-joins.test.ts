@@ -1,7 +1,7 @@
 /**
  * WHAT JOINS SEPARATE PIECES OF THE POUR, and the figure called a bridge.
  *
- * `docs/known-gaps.md` G313 records the owner being asked about "the narrowest
+ * `docs/known-gaps.md` G314 records the owner being asked about "the narrowest
  * bridge between pour regions". The first version of `narrowestBridgeMm` read
  * the narrowest constriction INSIDE one solid pour - 2.45 mm on a plane with no
  * bridge in it - and read nothing at all when the pour really was in two

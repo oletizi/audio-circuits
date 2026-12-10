@@ -1,0 +1,6103 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "h7-module.kicad_sch",
+ "ops": [
+  {
+   "op": "add_sheet",
+   "name": "mcu",
+   "file": "mcu.kicad_sch",
+   "at": [
+    1650,
+    700
+   ],
+   "size": [
+    1750,
+    4600
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "BOOT0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "CODEC_BCK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "CODEC_DIN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "CODEC_DOUT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "CODEC_LRCK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    },
+    {
+     "name": "DFU_USB_DM",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 700
+    },
+    {
+     "name": "DFU_USB_DP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 800
+    },
+    {
+     "name": "EXPR_DETECT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 900
+    },
+    {
+     "name": "EXPR_TIP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1000
+    },
+    {
+     "name": "EXP_I2C_SCL",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1100
+    },
+    {
+     "name": "EXP_I2C_SDA",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1200
+    },
+    {
+     "name": "FLASH_CLK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1300
+    },
+    {
+     "name": "FLASH_IO0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1400
+    },
+    {
+     "name": "FLASH_IO1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1500
+    },
+    {
+     "name": "FLASH_IO2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1600
+    },
+    {
+     "name": "FLASH_IO3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1700
+    },
+    {
+     "name": "FLASH_NCS",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1800
+    },
+    {
+     "name": "FSW1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1900
+    },
+    {
+     "name": "FSW2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2000
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2100
+    },
+    {
+     "name": "HSE_IN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2200
+    },
+    {
+     "name": "HSE_OUT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2300
+    },
+    {
+     "name": "HW_REV",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2400
+    },
+    {
+     "name": "LED1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2500
+    },
+    {
+     "name": "LED2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2600
+    },
+    {
+     "name": "MIDI_UART_RX",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2700
+    },
+    {
+     "name": "MIDI_UART_TX",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2800
+    },
+    {
+     "name": "MODULE_ID_STRAP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2900
+    },
+    {
+     "name": "NRST",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3000
+    },
+    {
+     "name": "POS1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3100
+    },
+    {
+     "name": "POS2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3200
+    },
+    {
+     "name": "POS3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3300
+    },
+    {
+     "name": "POS4",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3400
+    },
+    {
+     "name": "POS5",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3500
+    },
+    {
+     "name": "POS6",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3600
+    },
+    {
+     "name": "RELAY_EN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3700
+    },
+    {
+     "name": "SDRAM_A0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3800
+    },
+    {
+     "name": "SDRAM_A1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3900
+    },
+    {
+     "name": "SDRAM_A10",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 4000
+    },
+    {
+     "name": "SDRAM_A11",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 4100
+    },
+    {
+     "name": "SDRAM_A12",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 4200
+    },
+    {
+     "name": "SDRAM_A2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 4300
+    },
+    {
+     "name": "SDRAM_A3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 4400
+    },
+    {
+     "name": "SDRAM_A4",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 4500
+    },
+    {
+     "name": "SDRAM_A5",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 100
+    },
+    {
+     "name": "SDRAM_A6",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 200
+    },
+    {
+     "name": "SDRAM_A7",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 300
+    },
+    {
+     "name": "SDRAM_A8",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 400
+    },
+    {
+     "name": "SDRAM_A9",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 500
+    },
+    {
+     "name": "SDRAM_BA0",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 600
+    },
+    {
+     "name": "SDRAM_BA1",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 700
+    },
+    {
+     "name": "SDRAM_CKE",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 800
+    },
+    {
+     "name": "SDRAM_CLK",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 900
+    },
+    {
+     "name": "SDRAM_D0",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1000
+    },
+    {
+     "name": "SDRAM_D1",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1100
+    },
+    {
+     "name": "SDRAM_D10",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1200
+    },
+    {
+     "name": "SDRAM_D11",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1300
+    },
+    {
+     "name": "SDRAM_D12",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1400
+    },
+    {
+     "name": "SDRAM_D13",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1500
+    },
+    {
+     "name": "SDRAM_D14",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1600
+    },
+    {
+     "name": "SDRAM_D15",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1700
+    },
+    {
+     "name": "SDRAM_D2",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1800
+    },
+    {
+     "name": "SDRAM_D3",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 1900
+    },
+    {
+     "name": "SDRAM_D4",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2000
+    },
+    {
+     "name": "SDRAM_D5",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2100
+    },
+    {
+     "name": "SDRAM_D6",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2200
+    },
+    {
+     "name": "SDRAM_D7",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2300
+    },
+    {
+     "name": "SDRAM_D8",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2400
+    },
+    {
+     "name": "SDRAM_D9",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2500
+    },
+    {
+     "name": "SDRAM_NBL0",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2600
+    },
+    {
+     "name": "SDRAM_NBL1",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2700
+    },
+    {
+     "name": "SDRAM_NCAS",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2800
+    },
+    {
+     "name": "SDRAM_NE",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 2900
+    },
+    {
+     "name": "SDRAM_NRAS",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3000
+    },
+    {
+     "name": "SDRAM_NWE",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3100
+    },
+    {
+     "name": "SPARE1",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3200
+    },
+    {
+     "name": "SPARE2",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3300
+    },
+    {
+     "name": "SPARE3",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3400
+    },
+    {
+     "name": "SPARE4",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3500
+    },
+    {
+     "name": "SPARE5",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3600
+    },
+    {
+     "name": "SWCLK",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3700
+    },
+    {
+     "name": "SWDIO",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3800
+    },
+    {
+     "name": "USB_DM",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 3900
+    },
+    {
+     "name": "USB_DP",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 4000
+    },
+    {
+     "name": "USB_EN_N",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 4100
+    },
+    {
+     "name": "USB_VBUS_SENSE",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 4200
+    },
+    {
+     "name": "VCAP",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 4300
+    },
+    {
+     "name": "VREF_A",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 4400
+    },
+    {
+     "name": "VSSA",
+     "type": "input",
+     "side": "right",
+     "offset_mil": 4500
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     800
+    ],
+    [
+     1450,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    1450,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     900
+    ],
+    [
+     1450,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "BOOT0",
+   "at": [
+    1450,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1000
+    ],
+    [
+     1450,
+     1000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_BCK",
+   "at": [
+    1450,
+    1000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1100
+    ],
+    [
+     1450,
+     1100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DIN",
+   "at": [
+    1450,
+    1100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1200
+    ],
+    [
+     1450,
+     1200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DOUT",
+   "at": [
+    1450,
+    1200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1300
+    ],
+    [
+     1450,
+     1300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_LRCK",
+   "at": [
+    1450,
+    1300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1400
+    ],
+    [
+     1450,
+     1400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "DFU_USB_DM",
+   "at": [
+    1450,
+    1400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1500
+    ],
+    [
+     1450,
+     1500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "DFU_USB_DP",
+   "at": [
+    1450,
+    1500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1600
+    ],
+    [
+     1450,
+     1600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXPR_DETECT",
+   "at": [
+    1450,
+    1600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1700
+    ],
+    [
+     1450,
+     1700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXPR_TIP",
+   "at": [
+    1450,
+    1700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1800
+    ],
+    [
+     1450,
+     1800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXP_I2C_SCL",
+   "at": [
+    1450,
+    1800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     1900
+    ],
+    [
+     1450,
+     1900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXP_I2C_SDA",
+   "at": [
+    1450,
+    1900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2000
+    ],
+    [
+     1450,
+     2000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_CLK",
+   "at": [
+    1450,
+    2000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2100
+    ],
+    [
+     1450,
+     2100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_IO0",
+   "at": [
+    1450,
+    2100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2200
+    ],
+    [
+     1450,
+     2200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_IO1",
+   "at": [
+    1450,
+    2200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2300
+    ],
+    [
+     1450,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_IO2",
+   "at": [
+    1450,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2400
+    ],
+    [
+     1450,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_IO3",
+   "at": [
+    1450,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2500
+    ],
+    [
+     1450,
+     2500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_NCS",
+   "at": [
+    1450,
+    2500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2600
+    ],
+    [
+     1450,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW1",
+   "at": [
+    1450,
+    2600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2700
+    ],
+    [
+     1450,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW2",
+   "at": [
+    1450,
+    2700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2800
+    ],
+    [
+     1450,
+     2800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1450,
+    2800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     2900
+    ],
+    [
+     1450,
+     2900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "HSE_IN",
+   "at": [
+    1450,
+    2900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3000
+    ],
+    [
+     1450,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "HSE_OUT",
+   "at": [
+    1450,
+    3000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3100
+    ],
+    [
+     1450,
+     3100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "HW_REV",
+   "at": [
+    1450,
+    3100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3200
+    ],
+    [
+     1450,
+     3200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED1",
+   "at": [
+    1450,
+    3200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3300
+    ],
+    [
+     1450,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED2",
+   "at": [
+    1450,
+    3300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3400
+    ],
+    [
+     1450,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "MIDI_UART_RX",
+   "at": [
+    1450,
+    3400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3500
+    ],
+    [
+     1450,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "MIDI_UART_TX",
+   "at": [
+    1450,
+    3500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3600
+    ],
+    [
+     1450,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "MODULE_ID_STRAP",
+   "at": [
+    1450,
+    3600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3700
+    ],
+    [
+     1450,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "NRST",
+   "at": [
+    1450,
+    3700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3800
+    ],
+    [
+     1450,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS1",
+   "at": [
+    1450,
+    3800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     3900
+    ],
+    [
+     1450,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS2",
+   "at": [
+    1450,
+    3900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4000
+    ],
+    [
+     1450,
+     4000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS3",
+   "at": [
+    1450,
+    4000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4100
+    ],
+    [
+     1450,
+     4100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS4",
+   "at": [
+    1450,
+    4100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4200
+    ],
+    [
+     1450,
+     4200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS5",
+   "at": [
+    1450,
+    4200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4300
+    ],
+    [
+     1450,
+     4300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS6",
+   "at": [
+    1450,
+    4300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4400
+    ],
+    [
+     1450,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "RELAY_EN",
+   "at": [
+    1450,
+    4400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4500
+    ],
+    [
+     1450,
+     4500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A0",
+   "at": [
+    1450,
+    4500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4600
+    ],
+    [
+     1450,
+     4600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A1",
+   "at": [
+    1450,
+    4600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4700
+    ],
+    [
+     1450,
+     4700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A10",
+   "at": [
+    1450,
+    4700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4800
+    ],
+    [
+     1450,
+     4800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A11",
+   "at": [
+    1450,
+    4800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     4900
+    ],
+    [
+     1450,
+     4900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A12",
+   "at": [
+    1450,
+    4900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     5000
+    ],
+    [
+     1450,
+     5000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A2",
+   "at": [
+    1450,
+    5000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     5100
+    ],
+    [
+     1450,
+     5100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A3",
+   "at": [
+    1450,
+    5100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1650,
+     5200
+    ],
+    [
+     1450,
+     5200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A4",
+   "at": [
+    1450,
+    5200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     800
+    ],
+    [
+     3600,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A5",
+   "at": [
+    3600,
+    800
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     900
+    ],
+    [
+     3600,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A6",
+   "at": [
+    3600,
+    900
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1000
+    ],
+    [
+     3600,
+     1000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A7",
+   "at": [
+    3600,
+    1000
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1100
+    ],
+    [
+     3600,
+     1100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A8",
+   "at": [
+    3600,
+    1100
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1200
+    ],
+    [
+     3600,
+     1200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A9",
+   "at": [
+    3600,
+    1200
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1300
+    ],
+    [
+     3600,
+     1300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_BA0",
+   "at": [
+    3600,
+    1300
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1400
+    ],
+    [
+     3600,
+     1400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_BA1",
+   "at": [
+    3600,
+    1400
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1500
+    ],
+    [
+     3600,
+     1500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_CKE",
+   "at": [
+    3600,
+    1500
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1600
+    ],
+    [
+     3600,
+     1600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_CLK",
+   "at": [
+    3600,
+    1600
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1700
+    ],
+    [
+     3600,
+     1700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D0",
+   "at": [
+    3600,
+    1700
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1800
+    ],
+    [
+     3600,
+     1800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D1",
+   "at": [
+    3600,
+    1800
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     1900
+    ],
+    [
+     3600,
+     1900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D10",
+   "at": [
+    3600,
+    1900
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2000
+    ],
+    [
+     3600,
+     2000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D11",
+   "at": [
+    3600,
+    2000
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2100
+    ],
+    [
+     3600,
+     2100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D12",
+   "at": [
+    3600,
+    2100
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2200
+    ],
+    [
+     3600,
+     2200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D13",
+   "at": [
+    3600,
+    2200
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2300
+    ],
+    [
+     3600,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D14",
+   "at": [
+    3600,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2400
+    ],
+    [
+     3600,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D15",
+   "at": [
+    3600,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2500
+    ],
+    [
+     3600,
+     2500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D2",
+   "at": [
+    3600,
+    2500
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2600
+    ],
+    [
+     3600,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D3",
+   "at": [
+    3600,
+    2600
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2700
+    ],
+    [
+     3600,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D4",
+   "at": [
+    3600,
+    2700
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2800
+    ],
+    [
+     3600,
+     2800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D5",
+   "at": [
+    3600,
+    2800
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     2900
+    ],
+    [
+     3600,
+     2900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D6",
+   "at": [
+    3600,
+    2900
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3000
+    ],
+    [
+     3600,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D7",
+   "at": [
+    3600,
+    3000
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3100
+    ],
+    [
+     3600,
+     3100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D8",
+   "at": [
+    3600,
+    3100
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3200
+    ],
+    [
+     3600,
+     3200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D9",
+   "at": [
+    3600,
+    3200
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3300
+    ],
+    [
+     3600,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NBL0",
+   "at": [
+    3600,
+    3300
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3400
+    ],
+    [
+     3600,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NBL1",
+   "at": [
+    3600,
+    3400
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3500
+    ],
+    [
+     3600,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NCAS",
+   "at": [
+    3600,
+    3500
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3600
+    ],
+    [
+     3600,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NE",
+   "at": [
+    3600,
+    3600
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3700
+    ],
+    [
+     3600,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NRAS",
+   "at": [
+    3600,
+    3700
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3800
+    ],
+    [
+     3600,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NWE",
+   "at": [
+    3600,
+    3800
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     3900
+    ],
+    [
+     3600,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE1",
+   "at": [
+    3600,
+    3900
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4000
+    ],
+    [
+     3600,
+     4000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE2",
+   "at": [
+    3600,
+    4000
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4100
+    ],
+    [
+     3600,
+     4100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE3",
+   "at": [
+    3600,
+    4100
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4200
+    ],
+    [
+     3600,
+     4200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE4",
+   "at": [
+    3600,
+    4200
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4300
+    ],
+    [
+     3600,
+     4300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE5",
+   "at": [
+    3600,
+    4300
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4400
+    ],
+    [
+     3600,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SWCLK",
+   "at": [
+    3600,
+    4400
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4500
+    ],
+    [
+     3600,
+     4500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SWDIO",
+   "at": [
+    3600,
+    4500
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4600
+    ],
+    [
+     3600,
+     4600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_DM",
+   "at": [
+    3600,
+    4600
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4700
+    ],
+    [
+     3600,
+     4700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_DP",
+   "at": [
+    3600,
+    4700
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4800
+    ],
+    [
+     3600,
+     4800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_EN_N",
+   "at": [
+    3600,
+    4800
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     4900
+    ],
+    [
+     3600,
+     4900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_VBUS_SENSE",
+   "at": [
+    3600,
+    4900
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     5000
+    ],
+    [
+     3600,
+     5000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VCAP",
+   "at": [
+    3600,
+    5000
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     5100
+    ],
+    [
+     3600,
+     5100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VREF_A",
+   "at": [
+    3600,
+    5100
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3400,
+     5200
+    ],
+    [
+     3600,
+     5200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VSSA",
+   "at": [
+    3600,
+    5200
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_sheet",
+   "name": "decoupling",
+   "file": "decoupling.kicad_sch",
+   "at": [
+    1200,
+    5600
+   ],
+   "size": [
+    1400,
+    600
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "BOOT0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "VCAP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "VREF_A",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1200,
+     5700
+    ],
+    [
+     1000,
+     5700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    1000,
+    5700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1200,
+     5800
+    ],
+    [
+     1000,
+     5800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "BOOT0",
+   "at": [
+    1000,
+    5800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1200,
+     5900
+    ],
+    [
+     1000,
+     5900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1000,
+    5900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1200,
+     6000
+    ],
+    [
+     1000,
+     6000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VCAP",
+   "at": [
+    1000,
+    6000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1200,
+     6100
+    ],
+    [
+     1000,
+     6100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VREF_A",
+   "at": [
+    1000,
+    6100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "vdda",
+   "file": "vdda.kicad_sch",
+   "at": [
+    5100,
+    5200
+   ],
+   "size": [
+    1100,
+    500
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "VREF_A",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "VSSA",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5100,
+     5300
+    ],
+    [
+     4900,
+     5300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    4900,
+    5300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5100,
+     5400
+    ],
+    [
+     4900,
+     5400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    4900,
+    5400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5100,
+     5500
+    ],
+    [
+     4900,
+     5500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VREF_A",
+   "at": [
+    4900,
+    5500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5100,
+     5600
+    ],
+    [
+     4900,
+     5600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VSSA",
+   "at": [
+    4900,
+    5600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "power",
+   "file": "power.kicad_sch",
+   "at": [
+    9150,
+    5500
+   ],
+   "size": [
+    1150,
+    400
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "VIN_MOD",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     9150,
+     5600
+    ],
+    [
+     8950,
+     5600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    8950,
+    5600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     9150,
+     5700
+    ],
+    [
+     8950,
+     5700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    8950,
+    5700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     9150,
+     5800
+    ],
+    [
+     8950,
+     5800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_MOD",
+   "at": [
+    8950,
+    5800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "sdram",
+   "file": "sdram.kicad_sch",
+   "at": [
+    5300,
+    700
+   ],
+   "size": [
+    1150,
+    4200
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "SDRAM_A0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "SDRAM_A1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "SDRAM_A10",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "SDRAM_A11",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    },
+    {
+     "name": "SDRAM_A12",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 700
+    },
+    {
+     "name": "SDRAM_A2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 800
+    },
+    {
+     "name": "SDRAM_A3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 900
+    },
+    {
+     "name": "SDRAM_A4",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1000
+    },
+    {
+     "name": "SDRAM_A5",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1100
+    },
+    {
+     "name": "SDRAM_A6",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1200
+    },
+    {
+     "name": "SDRAM_A7",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1300
+    },
+    {
+     "name": "SDRAM_A8",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1400
+    },
+    {
+     "name": "SDRAM_A9",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1500
+    },
+    {
+     "name": "SDRAM_BA0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1600
+    },
+    {
+     "name": "SDRAM_BA1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1700
+    },
+    {
+     "name": "SDRAM_CKE",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1800
+    },
+    {
+     "name": "SDRAM_CLK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1900
+    },
+    {
+     "name": "SDRAM_D0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2000
+    },
+    {
+     "name": "SDRAM_D1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2100
+    },
+    {
+     "name": "SDRAM_D10",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2200
+    },
+    {
+     "name": "SDRAM_D11",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2300
+    },
+    {
+     "name": "SDRAM_D12",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2400
+    },
+    {
+     "name": "SDRAM_D13",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2500
+    },
+    {
+     "name": "SDRAM_D14",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2600
+    },
+    {
+     "name": "SDRAM_D15",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2700
+    },
+    {
+     "name": "SDRAM_D2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2800
+    },
+    {
+     "name": "SDRAM_D3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2900
+    },
+    {
+     "name": "SDRAM_D4",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3000
+    },
+    {
+     "name": "SDRAM_D5",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3100
+    },
+    {
+     "name": "SDRAM_D6",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3200
+    },
+    {
+     "name": "SDRAM_D7",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3300
+    },
+    {
+     "name": "SDRAM_D8",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3400
+    },
+    {
+     "name": "SDRAM_D9",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3500
+    },
+    {
+     "name": "SDRAM_NBL0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3600
+    },
+    {
+     "name": "SDRAM_NBL1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3700
+    },
+    {
+     "name": "SDRAM_NCAS",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3800
+    },
+    {
+     "name": "SDRAM_NE",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3900
+    },
+    {
+     "name": "SDRAM_NRAS",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 4000
+    },
+    {
+     "name": "SDRAM_NWE",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 4100
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     800
+    ],
+    [
+     5100,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    5100,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     900
+    ],
+    [
+     5100,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    5100,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1000
+    ],
+    [
+     5100,
+     1000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A0",
+   "at": [
+    5100,
+    1000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1100
+    ],
+    [
+     5100,
+     1100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A1",
+   "at": [
+    5100,
+    1100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1200
+    ],
+    [
+     5100,
+     1200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A10",
+   "at": [
+    5100,
+    1200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1300
+    ],
+    [
+     5100,
+     1300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A11",
+   "at": [
+    5100,
+    1300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1400
+    ],
+    [
+     5100,
+     1400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A12",
+   "at": [
+    5100,
+    1400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1500
+    ],
+    [
+     5100,
+     1500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A2",
+   "at": [
+    5100,
+    1500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1600
+    ],
+    [
+     5100,
+     1600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A3",
+   "at": [
+    5100,
+    1600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1700
+    ],
+    [
+     5100,
+     1700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A4",
+   "at": [
+    5100,
+    1700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1800
+    ],
+    [
+     5100,
+     1800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A5",
+   "at": [
+    5100,
+    1800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     1900
+    ],
+    [
+     5100,
+     1900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A6",
+   "at": [
+    5100,
+    1900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2000
+    ],
+    [
+     5100,
+     2000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A7",
+   "at": [
+    5100,
+    2000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2100
+    ],
+    [
+     5100,
+     2100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A8",
+   "at": [
+    5100,
+    2100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2200
+    ],
+    [
+     5100,
+     2200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_A9",
+   "at": [
+    5100,
+    2200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2300
+    ],
+    [
+     5100,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_BA0",
+   "at": [
+    5100,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2400
+    ],
+    [
+     5100,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_BA1",
+   "at": [
+    5100,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2500
+    ],
+    [
+     5100,
+     2500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_CKE",
+   "at": [
+    5100,
+    2500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2600
+    ],
+    [
+     5100,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_CLK",
+   "at": [
+    5100,
+    2600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2700
+    ],
+    [
+     5100,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D0",
+   "at": [
+    5100,
+    2700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2800
+    ],
+    [
+     5100,
+     2800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D1",
+   "at": [
+    5100,
+    2800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     2900
+    ],
+    [
+     5100,
+     2900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D10",
+   "at": [
+    5100,
+    2900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3000
+    ],
+    [
+     5100,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D11",
+   "at": [
+    5100,
+    3000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3100
+    ],
+    [
+     5100,
+     3100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D12",
+   "at": [
+    5100,
+    3100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3200
+    ],
+    [
+     5100,
+     3200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D13",
+   "at": [
+    5100,
+    3200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3300
+    ],
+    [
+     5100,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D14",
+   "at": [
+    5100,
+    3300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3400
+    ],
+    [
+     5100,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D15",
+   "at": [
+    5100,
+    3400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3500
+    ],
+    [
+     5100,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D2",
+   "at": [
+    5100,
+    3500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3600
+    ],
+    [
+     5100,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D3",
+   "at": [
+    5100,
+    3600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3700
+    ],
+    [
+     5100,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D4",
+   "at": [
+    5100,
+    3700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3800
+    ],
+    [
+     5100,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D5",
+   "at": [
+    5100,
+    3800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     3900
+    ],
+    [
+     5100,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D6",
+   "at": [
+    5100,
+    3900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4000
+    ],
+    [
+     5100,
+     4000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D7",
+   "at": [
+    5100,
+    4000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4100
+    ],
+    [
+     5100,
+     4100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D8",
+   "at": [
+    5100,
+    4100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4200
+    ],
+    [
+     5100,
+     4200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_D9",
+   "at": [
+    5100,
+    4200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4300
+    ],
+    [
+     5100,
+     4300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NBL0",
+   "at": [
+    5100,
+    4300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4400
+    ],
+    [
+     5100,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NBL1",
+   "at": [
+    5100,
+    4400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4500
+    ],
+    [
+     5100,
+     4500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NCAS",
+   "at": [
+    5100,
+    4500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4600
+    ],
+    [
+     5100,
+     4600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NE",
+   "at": [
+    5100,
+    4600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4700
+    ],
+    [
+     5100,
+     4700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NRAS",
+   "at": [
+    5100,
+    4700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5300,
+     4800
+    ],
+    [
+     5100,
+     4800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SDRAM_NWE",
+   "at": [
+    5100,
+    4800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "qspi",
+   "file": "qspi.kicad_sch",
+   "at": [
+    7300,
+    4600
+   ],
+   "size": [
+    1100,
+    900
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "FLASH_CLK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "FLASH_IO0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "FLASH_IO1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "FLASH_IO2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "FLASH_IO3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    },
+    {
+     "name": "FLASH_NCS",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 700
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 800
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7300,
+     4700
+    ],
+    [
+     7100,
+     4700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    7100,
+    4700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7300,
+     4800
+    ],
+    [
+     7100,
+     4800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_CLK",
+   "at": [
+    7100,
+    4800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7300,
+     4900
+    ],
+    [
+     7100,
+     4900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_IO0",
+   "at": [
+    7100,
+    4900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7300,
+     5000
+    ],
+    [
+     7100,
+     5000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_IO1",
+   "at": [
+    7100,
+    5000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7300,
+     5100
+    ],
+    [
+     7100,
+     5100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_IO2",
+   "at": [
+    7100,
+    5100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7300,
+     5200
+    ],
+    [
+     7100,
+     5200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_IO3",
+   "at": [
+    7100,
+    5200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7300,
+     5300
+    ],
+    [
+     7100,
+     5300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FLASH_NCS",
+   "at": [
+    7100,
+    5300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7300,
+     5400
+    ],
+    [
+     7100,
+     5400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    7100,
+    5400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "clock",
+   "file": "clock.kicad_sch",
+   "at": [
+    3350,
+    6000
+   ],
+   "size": [
+    1150,
+    400
+   ],
+   "pins": [
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "HSE_IN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "HSE_OUT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3350,
+     6100
+    ],
+    [
+     3150,
+     6100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    3150,
+    6100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3350,
+     6200
+    ],
+    [
+     3150,
+     6200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "HSE_IN",
+   "at": [
+    3150,
+    6200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3350,
+     6300
+    ],
+    [
+     3150,
+     6300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "HSE_OUT",
+   "at": [
+    3150,
+    6300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "reset_boot",
+   "file": "reset_boot.kicad_sch",
+   "at": [
+    6850,
+    5800
+   ],
+   "size": [
+    1400,
+    500
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "BOOT0",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "NRST",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6850,
+     5900
+    ],
+    [
+     6650,
+     5900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    6650,
+    5900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6850,
+     6000
+    ],
+    [
+     6650,
+     6000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "BOOT0",
+   "at": [
+    6650,
+    6000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6850,
+     6100
+    ],
+    [
+     6650,
+     6100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    6650,
+    6100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6850,
+     6200
+    ],
+    [
+     6650,
+     6200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "NRST",
+   "at": [
+    6650,
+    6200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "swd",
+   "file": "swd.kicad_sch",
+   "at": [
+    9050,
+    4600
+   ],
+   "size": [
+    1050,
+    600
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "NRST",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "SWCLK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "SWDIO",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     9050,
+     4700
+    ],
+    [
+     8850,
+     4700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    8850,
+    4700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     9050,
+     4800
+    ],
+    [
+     8850,
+     4800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    8850,
+    4800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     9050,
+     4900
+    ],
+    [
+     8850,
+     4900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "NRST",
+   "at": [
+    8850,
+    4900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     9050,
+     5000
+    ],
+    [
+     8850,
+     5000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SWCLK",
+   "at": [
+    8850,
+    5000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     9050,
+     5100
+    ],
+    [
+     8850,
+     5100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SWDIO",
+   "at": [
+    8850,
+    5100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "usb_dfu",
+   "file": "usb_dfu.kicad_sch",
+   "at": [
+    1400,
+    6700
+   ],
+   "size": [
+    1250,
+    400
+   ],
+   "pins": [
+    {
+     "name": "DFU_USB_DM",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "DFU_USB_DP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1400,
+     6800
+    ],
+    [
+     1200,
+     6800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "DFU_USB_DM",
+   "at": [
+    1200,
+    6800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1400,
+     6900
+    ],
+    [
+     1200,
+     6900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "DFU_USB_DP",
+   "at": [
+    1200,
+    6900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1400,
+     7000
+    ],
+    [
+     1200,
+     7000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1200,
+    7000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "id_strap",
+   "file": "id_strap.kicad_sch",
+   "at": [
+    3800,
+    6700
+   ],
+   "size": [
+    1300,
+    400
+   ],
+   "pins": [
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "MODULE_ID_STRAP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "VREF_A",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     6800
+    ],
+    [
+     3600,
+     6800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    3600,
+    6800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     6900
+    ],
+    [
+     3600,
+     6900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "MODULE_ID_STRAP",
+   "at": [
+    3600,
+    6900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     7000
+    ],
+    [
+     3600,
+     7000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VREF_A",
+   "at": [
+    3600,
+    7000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "interface",
+   "file": "interface.kicad_sch",
+   "at": [
+    7550,
+    700
+   ],
+   "size": [
+    1350,
+    3600
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "CODEC_BCK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "CODEC_DIN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "CODEC_DOUT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "CODEC_LRCK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "EXPR_DETECT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    },
+    {
+     "name": "EXPR_TIP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 700
+    },
+    {
+     "name": "EXP_I2C_SCL",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 800
+    },
+    {
+     "name": "EXP_I2C_SDA",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 900
+    },
+    {
+     "name": "FSW1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1000
+    },
+    {
+     "name": "FSW2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1200
+    },
+    {
+     "name": "HW_REV",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1300
+    },
+    {
+     "name": "LED1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1400
+    },
+    {
+     "name": "LED2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1500
+    },
+    {
+     "name": "MIDI_UART_RX",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1600
+    },
+    {
+     "name": "MIDI_UART_TX",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1700
+    },
+    {
+     "name": "POS1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1800
+    },
+    {
+     "name": "POS2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1900
+    },
+    {
+     "name": "POS3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2000
+    },
+    {
+     "name": "POS4",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2100
+    },
+    {
+     "name": "POS5",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2200
+    },
+    {
+     "name": "POS6",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2300
+    },
+    {
+     "name": "RELAY_EN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2400
+    },
+    {
+     "name": "SPARE1",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2500
+    },
+    {
+     "name": "SPARE2",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2600
+    },
+    {
+     "name": "SPARE3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2700
+    },
+    {
+     "name": "SPARE4",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2800
+    },
+    {
+     "name": "SPARE5",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 2900
+    },
+    {
+     "name": "USB_DM",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3000
+    },
+    {
+     "name": "USB_DP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3100
+    },
+    {
+     "name": "USB_EN_N",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3200
+    },
+    {
+     "name": "USB_VBUS_SENSE",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3300
+    },
+    {
+     "name": "VIN_MOD",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3400
+    },
+    {
+     "name": "VREF_A",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 3500
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     800
+    ],
+    [
+     7350,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    7350,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     900
+    ],
+    [
+     7350,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_BCK",
+   "at": [
+    7350,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1000
+    ],
+    [
+     7350,
+     1000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DIN",
+   "at": [
+    7350,
+    1000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1100
+    ],
+    [
+     7350,
+     1100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DOUT",
+   "at": [
+    7350,
+    1100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1200
+    ],
+    [
+     7350,
+     1200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_LRCK",
+   "at": [
+    7350,
+    1200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1300
+    ],
+    [
+     7350,
+     1300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXPR_DETECT",
+   "at": [
+    7350,
+    1300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1400
+    ],
+    [
+     7350,
+     1400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXPR_TIP",
+   "at": [
+    7350,
+    1400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1500
+    ],
+    [
+     7350,
+     1500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXP_I2C_SCL",
+   "at": [
+    7350,
+    1500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1600
+    ],
+    [
+     7350,
+     1600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXP_I2C_SDA",
+   "at": [
+    7350,
+    1600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1700
+    ],
+    [
+     7350,
+     1700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW1",
+   "at": [
+    7350,
+    1700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1800
+    ],
+    [
+     7350,
+     1800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW2",
+   "at": [
+    7350,
+    1800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     1900
+    ],
+    [
+     7350,
+     1900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    7350,
+    1900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2000
+    ],
+    [
+     7350,
+     2000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "HW_REV",
+   "at": [
+    7350,
+    2000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2100
+    ],
+    [
+     7350,
+     2100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED1",
+   "at": [
+    7350,
+    2100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2200
+    ],
+    [
+     7350,
+     2200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED2",
+   "at": [
+    7350,
+    2200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2300
+    ],
+    [
+     7350,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "MIDI_UART_RX",
+   "at": [
+    7350,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2400
+    ],
+    [
+     7350,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "MIDI_UART_TX",
+   "at": [
+    7350,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2500
+    ],
+    [
+     7350,
+     2500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS1",
+   "at": [
+    7350,
+    2500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2600
+    ],
+    [
+     7350,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS2",
+   "at": [
+    7350,
+    2600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2700
+    ],
+    [
+     7350,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS3",
+   "at": [
+    7350,
+    2700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2800
+    ],
+    [
+     7350,
+     2800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS4",
+   "at": [
+    7350,
+    2800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2900
+    ],
+    [
+     7350,
+     2900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS5",
+   "at": [
+    7350,
+    2900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3000
+    ],
+    [
+     7350,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS6",
+   "at": [
+    7350,
+    3000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3100
+    ],
+    [
+     7350,
+     3100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "RELAY_EN",
+   "at": [
+    7350,
+    3100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3200
+    ],
+    [
+     7350,
+     3200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE1",
+   "at": [
+    7350,
+    3200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3300
+    ],
+    [
+     7350,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE2",
+   "at": [
+    7350,
+    3300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3400
+    ],
+    [
+     7350,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE3",
+   "at": [
+    7350,
+    3400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3500
+    ],
+    [
+     7350,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE4",
+   "at": [
+    7350,
+    3500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3600
+    ],
+    [
+     7350,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE5",
+   "at": [
+    7350,
+    3600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3700
+    ],
+    [
+     7350,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_DM",
+   "at": [
+    7350,
+    3700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3800
+    ],
+    [
+     7350,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_DP",
+   "at": [
+    7350,
+    3800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3900
+    ],
+    [
+     7350,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_EN_N",
+   "at": [
+    7350,
+    3900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     4000
+    ],
+    [
+     7350,
+     4000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_VBUS_SENSE",
+   "at": [
+    7350,
+    4000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     4100
+    ],
+    [
+     7350,
+     4100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_MOD",
+   "at": [
+    7350,
+    4100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     4200
+    ],
+    [
+     7350,
+     4200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VREF_A",
+   "at": [
+    7350,
+    4200
+   ],
+   "scope": "local",
+   "rotation": 180
+  }
+ ]
+}

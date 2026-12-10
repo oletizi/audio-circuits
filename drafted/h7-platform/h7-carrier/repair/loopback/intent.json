@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "R44",
+      "libId": "Device:R",
+      "value": "10.2K",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "R45",
+      "libId": "Device:R",
+      "value": "10.2K",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "R46",
+      "libId": "Device:R",
+      "value": "2K",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "R47",
+      "libId": "Device:R",
+      "value": "2K",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "C48",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "R48",
+      "libId": "Device:R",
+      "value": "10.2K",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "R49",
+      "libId": "Device:R",
+      "value": "10.2K",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "R50",
+      "libId": "Device:R",
+      "value": "2K",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "R51",
+      "libId": "Device:R",
+      "value": "2K",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "C49",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "TP11",
+      "libId": "Connector:TestPoint",
+      "value": "TestPoint",
+      "group": "Codec analog loopback"
+    },
+    {
+      "ref": "TP12",
+      "libId": "Connector:TestPoint",
+      "value": "TestPoint",
+      "group": "Codec analog loopback"
+    }
+  ],
+  "nets": [
+    {
+      "name": "5V_A_CODEC",
+      "kind": "signal",
+      "pins": [
+        "R46.1",
+        "R50.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C48.2",
+        "C49.2",
+        "R47.2",
+        "R51.2"
+      ]
+    },
+    {
+      "name": "VBIAS_L",
+      "kind": "signal",
+      "pins": [
+        "C48.1",
+        "R45.2",
+        "R46.2",
+        "R47.1"
+      ]
+    },
+    {
+      "name": "VBIAS_R",
+      "kind": "signal",
+      "pins": [
+        "C49.1",
+        "R49.2",
+        "R50.2",
+        "R51.1"
+      ]
+    },
+    {
+      "name": "VINL",
+      "kind": "signal",
+      "pins": [
+        "R44.2",
+        "R45.1"
+      ]
+    },
+    {
+      "name": "VINR",
+      "kind": "signal",
+      "pins": [
+        "R48.2",
+        "R49.1"
+      ]
+    }
+  ],
+  "noConnect": [],
+  "hints": {
+    "groupOrder": [
+      "Codec analog loopback"
+    ]
+  }
+}

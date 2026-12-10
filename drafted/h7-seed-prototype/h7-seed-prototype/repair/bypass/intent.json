@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "J4",
+      "libId": "Connector_Audio:NMJ6HCD2",
+      "value": "NMJ6HCD2",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "J5",
+      "libId": "Connector_Audio:NMJ6HCD2",
+      "value": "NMJ6HCD2",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "J6",
+      "libId": "Connector_Audio:NMJ6HCD2",
+      "value": "NMJ6HCD2",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "J7",
+      "libId": "Connector_Audio:NMJ6HCD2",
+      "value": "NMJ6HCD2",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "K1",
+      "libId": "Relay:G6K-2",
+      "value": "G6K-2P-Y-DC3",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "K2",
+      "libId": "Relay:G6K-2",
+      "value": "G6K-2P-Y-DC3",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "Q1",
+      "libId": "Transistor_FET:Q_NMOS_SGD",
+      "value": "TN0702N3-G",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "R9",
+      "libId": "Device:R",
+      "value": "3.9K",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "R10",
+      "libId": "Device:R",
+      "value": "15K",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "D3",
+      "libId": "Diode:1N4148",
+      "value": "1N4148-TAP",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "D4",
+      "libId": "Device:D_Zener",
+      "value": "1N5242B",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "D5",
+      "libId": "Diode:1N4148",
+      "value": "1N4148-TAP",
+      "group": "Jacks and bypass relays"
+    },
+    {
+      "ref": "D6",
+      "libId": "Device:D_Zener",
+      "value": "1N5242B",
+      "group": "Jacks and bypass relays"
+    }
+  ],
+  "nets": [
+    {
+      "name": "BYP_L",
+      "kind": "signal",
+      "pins": [
+        "K1.2",
+        "K2.2"
+      ]
+    },
+    {
+      "name": "BYP_R",
+      "kind": "signal",
+      "pins": [
+        "K1.7",
+        "K2.7"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "J4.S",
+        "J5.S",
+        "J6.S",
+        "J7.S",
+        "Q1.1",
+        "R10.2"
+      ]
+    },
+    {
+      "name": "IN_TIP_L",
+      "kind": "signal",
+      "pins": [
+        "J4.T",
+        "J5.TN",
+        "K1.3"
+      ]
+    },
+    {
+      "name": "IN_TIP_R",
+      "kind": "signal",
+      "pins": [
+        "J5.T",
+        "K1.6"
+      ]
+    },
+    {
+      "name": "OUT_JACK_L",
+      "kind": "signal",
+      "pins": [
+        "J6.T",
+        "K2.3"
+      ]
+    },
+    {
+      "name": "OUT_JACK_R",
+      "kind": "signal",
+      "pins": [
+        "J7.T",
+        "K2.6"
+      ]
+    },
+    {
+      "name": "RELAY_DRV",
+      "kind": "signal",
+      "pins": [
+        "D3.2",
+        "D5.2",
+        "K1.8",
+        "K2.8",
+        "Q1.3"
+      ]
+    },
+    {
+      "name": "RELAY_GATE",
+      "kind": "signal",
+      "pins": [
+        "Q1.2",
+        "R10.1",
+        "R9.2"
+      ]
+    },
+    {
+      "name": "SUP_IN",
+      "kind": "signal",
+      "pins": [
+        "D3.1",
+        "D4.1"
+      ]
+    },
+    {
+      "name": "SUP_OUT",
+      "kind": "signal",
+      "pins": [
+        "D5.1",
+        "D6.1"
+      ]
+    },
+    {
+      "name": "V_COIL",
+      "kind": "signal",
+      "pins": [
+        "D4.2",
+        "D6.2",
+        "K1.1",
+        "K2.1"
+      ]
+    }
+  ],
+  "noConnect": [
+    "J4.R",
+    "J4.RN",
+    "J4.SN",
+    "J4.TN",
+    "J5.R",
+    "J5.RN",
+    "J5.SN",
+    "J6.R",
+    "J6.RN",
+    "J6.SN",
+    "J6.TN",
+    "J7.R",
+    "J7.RN",
+    "J7.SN",
+    "J7.TN"
+  ],
+  "hints": {
+    "groupOrder": [
+      "Jacks and bypass relays"
+    ]
+  }
+}

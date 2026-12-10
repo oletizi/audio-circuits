@@ -32,6 +32,20 @@ test("nets map to sorted designator.pin members", () => {
   expect(n.nets["GND"]).toEqual(["C1.2", "R1.2"])
 })
 
+test("KiCad's fabrication flags arrive as `flags`, and a comp carrying none has no `flags` key", () => {
+  const n = importNetlist(`(export (version "E")
+  (components
+    (comp (ref "J1") (value "x")
+      (property (name "Sheetname") (value "panel"))
+      (property (name "exclude_from_bom"))
+      (property (name "dnp")))
+    (comp (ref "R1") (value "10k")
+      (property (name "Sheetname") (value "panel"))))
+  (nets (net (code "1") (name "A") (node (ref "J1") (pin "1")) (node (ref "R1") (pin "1")))))`)
+  expect(n.components.find((c) => c.designator === "J1")?.flags).toEqual(["dnp", "exclude_from_bom"])
+  expect(n.components.find((c) => c.designator === "R1")).not.toHaveProperty("flags")
+})
+
 test("a netlist with no components section throws", () => {
   expect(() => importNetlist(`(export (version "E") (nets))`))
     .toThrow(/no \(components\) section/i)

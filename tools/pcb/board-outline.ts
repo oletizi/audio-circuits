@@ -46,6 +46,8 @@ import { child, parseSexpr, type SNode } from "../../lib/kicad/sexpr.ts"
 import { assertStillParses, withoutTopLevelForms, withTopLevelForms } from "./board-forms.ts"
 import { RULE_MINIMUMS } from "./fab-standard.ts"
 import { declaredEnvelopeSize } from "./resolve-intent-zones.ts"
+import { outlineFile } from "./board-geometry.ts"
+import { openRing, type EdgePoint } from "./edge-cuts.ts"
 import type { Bounds } from "./resolve-intent-zones.ts"
 
 /** The standard's copper-to-edge floor, read from the one place it is written. */
@@ -180,7 +182,7 @@ export function placedCourtyards(boardText: string, where: string): readonly Pla
   if (out.length === 0) {
     throw new Error(
       `${where} holds no footprints, so there is no placed extent to derive an outline from. ` +
-        "An outline is not invented for an empty board: see make/pcb.mk's update-pt2399-core for " +
+        "An outline is not invented for an empty board: see make/pcb.mk's pcb-update (pt2399-core's alias: update-pt2399-core) for " +
         "how a board gets its footprints.",
     )
   }
@@ -314,6 +316,54 @@ export function withOutlineRect(
   return { text, replaced: stripped.removed }
 }
 
+/** The `(gr_poly ...)` form for a polygon outline on `Edge.Cuts`, its vertices as given and unclosed (KiCad closes it). */
+export function outlinePolyForm(vertices: readonly EdgePoint[], uuid: string): string {
+  const n = (v: number): string => String(Number(v.toFixed(4)))
+  return [
+    "(gr_poly",
+    "\t\t(pts",
+    ...vertices.map((p) => `\t\t\t(xy ${n(p.x)} ${n(p.y)})`),
+    "\t\t)",
+    "\t\t(stroke",
+    "\t\t\t(width 0.05)",
+    "\t\t\t(type solid)",
+    "\t\t)",
+    "\t\t(fill no)",
+    '\t\t(layer "Edge.Cuts")',
+    `\t\t(uuid "${uuid}")`,
+    "\t)",
+  ].join("\n")
+}
+
+/**
+ * `boardText` with its `Edge.Cuts` graphics replaced by one polygon: the closed point list `closed` (its first point
+ * repeated at the end, which is how the layout data states an outline) written as a `gr_poly`.
+ *
+ * A FIXED OUTLINE IS NOBODY'S MEASUREMENT. This is for a board whose outline is decided elsewhere - the h7 Seed
+ * prototype's, from the box (`circuits/h7-seed-prototype/layout/outline.ts`) - so it takes the points and writes them;
+ * it neither derives nor checks them against the parts. It replaces every top-level Edge.Cuts shape, as
+ * `withOutlineRect` does and for the same reason. Footprints' own Edge.Cuts graphics are not top-level and are not
+ * touched here: `./place-anchors.ts`'s `stripFootprintEdgeCuts` is what removes those.
+ */
+export function withOutlinePolygon(
+  boardText: string,
+  where: string,
+  closed: readonly EdgePoint[],
+  uuid: string,
+): { readonly text: string; readonly replaced: number } {
+  const first = closed[0]
+  const last = closed[closed.length - 1]
+  if (first === undefined || last === undefined || first.x !== last.x || first.y !== last.y) {
+    throw new Error(`${where}: the outline polygon is not closed (its first point is not repeated at the end). It is not closed here, because the edge that would close it is a decision.`)
+  }
+  const vertices = openRing(closed, where)
+  if (vertices.length < 3) throw new Error(`${where}: an outline polygon needs at least three vertices; got ${vertices.length}`)
+  const stripped = withoutTopLevelForms(boardText, where, (form, body) => EDGE_SHAPE.test(form.name) && /\(layer\s+"Edge\.Cuts"\)/.test(body))
+  const text = withTopLevelForms(stripped.text, where, [outlinePolyForm(vertices, uuid)])
+  assertStillParses(text, where)
+  return { text, replaced: stripped.removed }
+}
+
 export function describeBounds(bounds: Bounds): string {
   return (
     `${(bounds.x1 - bounds.x0).toFixed(2)} x ${(bounds.y1 - bounds.y0).toFixed(2)} mm at ` +
@@ -331,9 +381,12 @@ const USAGE = [
   "       from the intent and is never a command-line number; the origin is, because",
   "       where the rectangle sits on the sheet is not a criterion and the intent says",
   "       so ('a rect carries an origin, and an origin goes stale').",
+  "  --write-polygon <outline.json>",
+  "       Write the fixed polygon the file gives ({ uuid, points }, points closed) as one gr_poly. For a",
+  "       board whose outline is decided by something other than its parts (a box, a panel).",
   "  --write-derived <uuid>",
   "       Write the placed courtyard extent grown by the standard's copper-to-edge",
-  "       clearance. ONLY for a board whose size nobody has ruled on - on pt2399-core",
+  "       clearance. ONLY for a board whose size nobody has ruled on - on a board whose intent declares one",
   "       this would override the owner with a measurement.",
   "",
   "  The uuid is required and never generated, so re-running produces the same bytes.",
@@ -344,6 +397,15 @@ if (import.meta.main) {
   const board = args[0]
   if (board === undefined) throw new Error(USAGE)
   const text = fs.readFileSync(board, "utf8")
+  if (args[1] === "--write-polygon") {
+    const file = args[2]
+    if (file === undefined) throw new Error(`--write-polygon needs <outline.json>.\n\n${USAGE}`)
+    const spec = outlineFile(JSON.parse(fs.readFileSync(file, "utf8")), file)
+    const written = withOutlinePolygon(text, board, spec.points, spec.uuid)
+    fs.writeFileSync(board, written.text)
+    console.log(`replaced ${written.replaced} Edge.Cuts shape(s) with a ${spec.points.length - 1}-vertex polygon in ${board}`)
+    process.exit(0)
+  }
   const extent = placedExtent(text, board)
   const courtyards = placedCourtyards(text, board)
   console.log(`${courtyards.length} placed footprint(s)`)

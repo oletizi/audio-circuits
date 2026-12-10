@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1070" viewBox="0 0 2200 1070" font-family="Helvetica, Arial, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1b"/></marker><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#ffffff" fill-opacity="0.55"/><line x1="0" y1="0" x2="0" y2="9" stroke="#8a1c1c" stroke-width="2.2"/></pattern></defs><rect width="2200" height="1070" fill="#ffffff"/>
+<text x="40" y="42" font-size="24" font-weight="700" text-anchor="start" fill="#1b1b1b">The Seed's USB-C with the owner's right-angle plug, each way its cable can turn</text>
+<text x="40" y="66" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">The Seed where the owner placed it. To scale. Figures from measure.ts; the box is open whenever the Seed's USB-C is plugged in (G321).</text>
+<text x="40" y="116" font-size="16" font-weight="700" text-anchor="start" fill="#1b1b1b">1. Plan, cable -z: down, out of the open back</text>
+<text x="40" y="135" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">up/down-exit plug; seen from above, rear wall at the top</text>
+<clipPath id="pl1"><rect x="40" y="150" width="268.004" height="489.5"/></clipPath><g clip-path="url(#pl1)">
+<rect x="40" y="154.4" width="232.8" height="403.3" stroke="none" stroke-width="1" fill="#b9b9b9"/>
+<rect x="40" y="164.3" width="222.9" height="383.5" stroke="none" stroke-width="1" fill="#ffffff"/>
+<path d="M-190.65,168.7 L-75.87,168.7 L-75.87,167.16 L-29.45,167.16 L-29.45,168.7 L1.46,168.7 L1.46,166.94 L18.62,166.94 L18.62,168.7 L37.98,168.7 L37.98,166.94 L55.14,166.94 L55.14,168.7 L63.06,168.7 L63.06,166.94 L80.22,166.94 L80.22,168.7 L99.58,168.7 L99.58,166.94 L116.74,166.94 L116.74,168.7 L220.75,168.7 L220.75,206.45 L256.3,206.45 L256.3,505.65 L220.75,505.65 L220.75,541.2 L-190.65,541.2 L-190.65,505.65 L-226.2,505.65 L-226.2,206.45 L-190.65,206.45 L-190.65,168.7 Z" stroke="#3b5775" stroke-width="1" fill="#e9edf2" fill-opacity="0.5"/>
+<path d="M97.9,474.5 L203.5,474.5 L203.5,540.5 L97.9,540.5 L97.9,474.5 Z" stroke="#3b5775" stroke-width="1.2" fill="#c9d6e6" fill-opacity="0.35" stroke-dasharray="6,3"/>
+<rect x="199.98" y="395.3" width="62.92" height="39.6" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="159.37" y="214.02" width="116.73" height="80.08" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="159.37" y="301.14" width="116.73" height="80.08" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="163.9" y="172" width="44" height="28.6" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<path d="M126.09,407.77 L126.09,428.34 L131.81,428.34 L131.81,466.4 L126.09,466.4 L126.09,486.97 L-98.97,486.97 L-98.97,407.77 L126.09,407.77 Z" stroke="#2f7d3a" stroke-width="1.5" fill="#2f7d3a" fill-opacity="0.12" stroke-dasharray="6,3"/>
+<rect x="-98.13" y="475.44" width="223.52" height="11.18" stroke="#555555" stroke-width="0.8" fill="#d8d8d8" fill-opacity="0.8"/>
+<rect x="-98.13" y="408.38" width="223.52" height="11.18" stroke="#555555" stroke-width="0.8" fill="#d8d8d8" fill-opacity="0.8"/>
+<rect x="105.88" y="428.34" width="25.93" height="38.06" stroke="#1b1b1b" stroke-width="1.2" fill="#9a9a9a"/>
+<rect x="131.81" y="419.76" width="41.36" height="55.22" stroke="#8a1c1c" stroke-width="1.6" fill="url(#hatch)"/>
+<rect x="139.51" y="431.31" width="32.12" height="32.12" stroke="#8a1c1c" stroke-width="1.6" fill="url(#hatch)"/>
+<rect x="131.81" y="474.5" width="41.36" height="0.48" stroke="#8a1c1c" stroke-width="1.4" fill="#d62828" fill-opacity="0.5"/>
+</g>
+<text x="75.2" y="152.64" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">rear wall</text>
+<text x="75.2" y="571.78" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">front wall</text>
+<text x="275.44" y="190.7" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">right</text>
+<text x="275.44" y="204.78" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">wall</text>
+<text x="260.26" y="409.38" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="273.46" y="228.1" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="273.46" y="315.22" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="205.26" y="186.08" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="101.6" y="536.1" font-size="11" font-weight="400" text-anchor="start" fill="#3b5775" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">FSW2 hung board</text>
+<text x="48.8" y="451.9" font-size="12" font-weight="700" text-anchor="start" fill="#2f7d3a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<line x1="173.17" y1="458.37" x2="262.9" y2="458.37" stroke="#1b1b1b" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="218.04" y="453.09" font-size="12" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">20.39</text>
+<line x1="44.4" y1="630.7" x2="88.4" y2="630.7" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="94.4" y="634.7" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">10 mm</text>
+<text x="40" y="661.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">right wall: 20.39 room;  front wall: 16.55 room</text>
+<text x="40" y="678.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">main board underside: 6.67 above the plug</text>
+<text x="40" y="695.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">overlaps FSW2 hung board:</text>
+<text x="40" y="712.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">   x 82.87..92.27, y 70.50..70.61, z -11.10..-8.27</text>
+<text x="40" y="729.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">Seed board edge 1.30 clear; J1/J2 2.88 clear</text>
+<text x="40" y="746.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">lowest point z -30.77; back plate face z -20.30</text>
+<text x="40" y="763.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">(the back plate is off when plugged in, G321)</text>
+<text x="470" y="116" font-size="16" font-weight="700" text-anchor="start" fill="#1b1b1b">2. Plan, cable -y: toward the rear wall</text>
+<text x="470" y="135" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">left/right-exit plug; seen from above, rear wall at the top</text>
+<clipPath id="pl2"><rect x="470" y="150" width="268.004" height="489.5"/></clipPath><g clip-path="url(#pl2)">
+<rect x="470" y="154.4" width="232.8" height="403.3" stroke="none" stroke-width="1" fill="#b9b9b9"/>
+<rect x="470" y="164.3" width="222.9" height="383.5" stroke="none" stroke-width="1" fill="#ffffff"/>
+<path d="M239.35,168.7 L354.13,168.7 L354.13,167.16 L400.55,167.16 L400.55,168.7 L431.46,168.7 L431.46,166.94 L448.62,166.94 L448.62,168.7 L467.98,168.7 L467.98,166.94 L485.14,166.94 L485.14,168.7 L493.06,168.7 L493.06,166.94 L510.22,166.94 L510.22,168.7 L529.58,168.7 L529.58,166.94 L546.74,166.94 L546.74,168.7 L650.75,168.7 L650.75,206.45 L686.3,206.45 L686.3,505.65 L650.75,505.65 L650.75,541.2 L239.35,541.2 L239.35,505.65 L203.8,505.65 L203.8,206.45 L239.35,206.45 L239.35,168.7 Z" stroke="#3b5775" stroke-width="1" fill="#e9edf2" fill-opacity="0.5"/>
+<path d="M527.9,474.5 L633.5,474.5 L633.5,540.5 L527.9,540.5 L527.9,474.5 Z" stroke="#3b5775" stroke-width="1.2" fill="#c9d6e6" fill-opacity="0.35" stroke-dasharray="6,3"/>
+<rect x="629.98" y="395.3" width="62.92" height="39.6" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="589.37" y="214.02" width="116.73" height="80.08" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="589.37" y="301.14" width="116.73" height="80.08" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="593.9" y="172" width="44" height="28.6" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<path d="M556.09,407.77 L556.09,428.34 L561.81,428.34 L561.81,466.4 L556.09,466.4 L556.09,486.97 L331.03,486.97 L331.03,407.77 L556.09,407.77 Z" stroke="#2f7d3a" stroke-width="1.5" fill="#2f7d3a" fill-opacity="0.12" stroke-dasharray="6,3"/>
+<rect x="331.87" y="475.44" width="223.52" height="11.18" stroke="#555555" stroke-width="0.8" fill="#d8d8d8" fill-opacity="0.8"/>
+<rect x="331.87" y="408.38" width="223.52" height="11.18" stroke="#555555" stroke-width="0.8" fill="#d8d8d8" fill-opacity="0.8"/>
+<rect x="535.88" y="428.34" width="25.93" height="38.06" stroke="#1b1b1b" stroke-width="1.2" fill="#9a9a9a"/>
+<rect x="561.81" y="272.25" width="41.36" height="203.39" stroke="#8a1c1c" stroke-width="1.6" fill="url(#hatch)"/>
+<rect x="589.37" y="272.25" width="13.8" height="21.85" stroke="#8a1c1c" stroke-width="1.4" fill="#d62828" fill-opacity="0.5"/>
+<rect x="589.37" y="301.14" width="13.8" height="80.08" stroke="#8a1c1c" stroke-width="1.4" fill="#d62828" fill-opacity="0.5"/>
+<rect x="561.81" y="474.5" width="41.36" height="1.14" stroke="#8a1c1c" stroke-width="1.4" fill="#d62828" fill-opacity="0.5"/>
+</g>
+<text x="505.2" y="152.64" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">rear wall</text>
+<text x="505.2" y="571.78" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">front wall</text>
+<text x="705.44" y="190.7" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">right</text>
+<text x="705.44" y="204.78" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">wall</text>
+<text x="690.26" y="409.38" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="703.46" y="228.1" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="703.46" y="315.22" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="635.26" y="186.08" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="531.6" y="536.1" font-size="11" font-weight="400" text-anchor="start" fill="#3b5775" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">FSW2 hung board</text>
+<text x="478.8" y="451.9" font-size="12" font-weight="700" text-anchor="start" fill="#2f7d3a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<line x1="603.17" y1="458.37" x2="692.9" y2="458.37" stroke="#1b1b1b" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="648.04" y="453.09" font-size="12" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">20.39</text>
+<line x1="474.4" y1="630.7" x2="518.4" y2="630.7" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="524.4" y="634.7" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">10 mm</text>
+<text x="470" y="661.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">right wall: 20.39 room;  rear wall: 24.53 room</text>
+<text x="470" y="678.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">main board underside: 7.27 above the plug</text>
+<text x="470" y="695.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">overlaps J4:</text>
+<text x="470" y="712.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">   x 89.13..92.27, y 24.53..29.50, z -15.87..-8.87</text>
+<text x="470" y="729.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">overlaps J5:</text>
+<text x="470" y="746.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">   x 89.13..92.27, y 31.10..49.30, z -15.87..-8.87</text>
+<text x="470" y="763.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">overlaps FSW2 hung board:</text>
+<text x="470" y="780.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">   x 82.87..92.27, y 70.50..70.76, z -11.10..-8.87</text>
+<text x="470" y="797.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">Seed board edge 1.30 clear; J1/J2 3.41 clear</text>
+<text x="470" y="814.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">lowest point z -15.87; back plate face z -20.30</text>
+<text x="470" y="831.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">(the back plate is off when plugged in, G321)</text>
+<text x="900" y="116" font-size="16" font-weight="700" text-anchor="start" fill="#1b1b1b">3. Plan, cable +y: toward the player</text>
+<text x="900" y="135" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">left/right-exit plug; seen from above, rear wall at the top</text>
+<clipPath id="pl3"><rect x="900" y="150" width="268.0039999999999" height="489.5"/></clipPath><g clip-path="url(#pl3)">
+<rect x="900" y="154.4" width="232.8" height="403.3" stroke="none" stroke-width="1" fill="#b9b9b9"/>
+<rect x="900" y="164.3" width="222.9" height="383.5" stroke="none" stroke-width="1" fill="#ffffff"/>
+<path d="M669.35,168.7 L784.13,168.7 L784.13,167.16 L830.55,167.16 L830.55,168.7 L861.46,168.7 L861.46,166.94 L878.62,166.94 L878.62,168.7 L897.98,168.7 L897.98,166.94 L915.14,166.94 L915.14,168.7 L923.06,168.7 L923.06,166.94 L940.22,166.94 L940.22,168.7 L959.58,168.7 L959.58,166.94 L976.74,166.94 L976.74,168.7 L1080.75,168.7 L1080.75,206.45 L1116.3,206.45 L1116.3,505.65 L1080.75,505.65 L1080.75,541.2 L669.35,541.2 L669.35,505.65 L633.8,505.65 L633.8,206.45 L669.35,206.45 L669.35,168.7 Z" stroke="#3b5775" stroke-width="1" fill="#e9edf2" fill-opacity="0.5"/>
+<path d="M957.9,474.5 L1063.5,474.5 L1063.5,540.5 L957.9,540.5 L957.9,474.5 Z" stroke="#3b5775" stroke-width="1.2" fill="#c9d6e6" fill-opacity="0.35" stroke-dasharray="6,3"/>
+<rect x="1059.98" y="395.3" width="62.92" height="39.6" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="1019.37" y="214.02" width="116.73" height="80.08" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="1019.37" y="301.14" width="116.73" height="80.08" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="1023.9" y="172" width="44" height="28.6" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<path d="M986.09,407.77 L986.09,428.34 L991.81,428.34 L991.81,466.4 L986.09,466.4 L986.09,486.97 L761.03,486.97 L761.03,407.77 L986.09,407.77 Z" stroke="#2f7d3a" stroke-width="1.5" fill="#2f7d3a" fill-opacity="0.12" stroke-dasharray="6,3"/>
+<rect x="761.87" y="475.44" width="223.52" height="11.18" stroke="#555555" stroke-width="0.8" fill="#d8d8d8" fill-opacity="0.8"/>
+<rect x="761.87" y="408.38" width="223.52" height="11.18" stroke="#555555" stroke-width="0.8" fill="#d8d8d8" fill-opacity="0.8"/>
+<rect x="965.88" y="428.34" width="25.93" height="38.06" stroke="#1b1b1b" stroke-width="1.2" fill="#9a9a9a"/>
+<rect x="991.81" y="419.1" width="41.36" height="203.39" stroke="#8a1c1c" stroke-width="1.6" fill="url(#hatch)"/>
+<rect x="991.81" y="474.5" width="41.36" height="66" stroke="#8a1c1c" stroke-width="1.4" fill="#d62828" fill-opacity="0.5"/>
+</g>
+<text x="935.2" y="152.64" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">rear wall</text>
+<text x="935.2" y="571.78" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">front wall</text>
+<text x="1135.44" y="190.7" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">right</text>
+<text x="1135.44" y="204.78" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">wall</text>
+<text x="1120.26" y="409.38" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="1133.46" y="228.1" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="1133.46" y="315.22" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="1065.26" y="186.08" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="961.6" y="536.1" font-size="11" font-weight="400" text-anchor="start" fill="#3b5775" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">FSW2 hung board</text>
+<text x="908.8" y="451.9" font-size="12" font-weight="700" text-anchor="start" fill="#2f7d3a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<line x1="1033.17" y1="458.37" x2="1122.9" y2="458.37" stroke="#1b1b1b" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1078.04" y="453.09" font-size="12" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">20.39</text>
+<line x1="1033.17" y1="547.8" x2="1049.01" y2="547.8" stroke="#555555" stroke-width="0.8" fill="none" stroke-dasharray="2,2"/>
+<line x1="1046.37" y1="547.8" x2="1046.37" y2="622.49" stroke="#1b1b1b" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1049.89" y="589.55" font-size="12" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">16.97</text>
+<text x="1049.89" y="603.63" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">past the</text>
+<text x="1049.89" y="616.83" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">front wall</text>
+<line x1="904.4" y1="630.7" x2="948.4" y2="630.7" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="954.4" y="634.7" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">10 mm</text>
+<text x="900" y="661.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">right wall: 20.39 room;  front wall: 16.97 past it</text>
+<text x="900" y="678.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">main board underside: 7.27 above the plug</text>
+<text x="900" y="695.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">overlaps FSW2 hung board:</text>
+<text x="900" y="712.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">   x 82.87..92.27, y 70.50..85.50, z -11.10..-8.87</text>
+<text x="900" y="729.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">Seed board edge 1.30 clear; J1/J2 3.41 clear</text>
+<text x="900" y="746.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">lowest point z -15.87; back plate face z -20.30</text>
+<text x="900" y="763.5" font-size="11.5" font-weight="400" text-anchor="start" fill="#1b1b1b">(the back plate is off when plugged in, G321)</text>
+<text x="1340" y="103" font-size="16" font-weight="700" text-anchor="start" fill="#1b1b1b">4. Elevation, seen from the front wall</text>
+<text x="1340" y="122" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">Looking toward the rear wall; every depth projected onto this picture.</text>
+<text x="1340" y="139" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">Hatched: cable -z (head and strain relief). Purple dashed outline: cable -y and +y, which share this x and z extent.</text>
+<clipPath id="ev"><rect x="1340" y="175" width="561" height="516.45"/></clipPath><g clip-path="url(#ev)">
+<rect x="1340" y="186" width="494.01" height="24.75" stroke="#777777" stroke-width="1" fill="#b9b9b9"/>
+<rect x="1809.26" y="186" width="24.75" height="354.75" stroke="#777777" stroke-width="1" fill="#b9b9b9"/>
+<rect x="1340" y="328.45" width="452.76" height="17.6" stroke="#5c7f52" stroke-width="1" fill="#c8d4a8"/>
+<line x1="1340" y1="551.75" x2="1809.26" y2="551.75" stroke="#1b1b1b" stroke-width="1.4" fill="none" stroke-dasharray="9,5"/>
+<rect x="1396.76" y="346.05" width="264" height="104.5" stroke="#3b5775" stroke-width="1.2" fill="#c9d6e6" fill-opacity="0.35" stroke-dasharray="6,3"/>
+<rect x="1550.43" y="346.05" width="291.83" height="172.37" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="1651.96" y="346.05" width="157.3" height="123.2" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<rect x="906.68" y="346.05" width="558.8" height="46.09" stroke="#555555" stroke-width="1" fill="#d8d8d8" fill-opacity="0.8"/>
+<rect x="906.68" y="346.05" width="558.8" height="46.09" stroke="#555555" stroke-width="1" fill="#d8d8d8" fill-opacity="0.8"/>
+<rect x="904.58" y="439.77" width="562.65" height="76.27" stroke="#2f7d3a" stroke-width="1.3" fill="#2f7d3a" fill-opacity="0.15" stroke-dasharray="6,3"/>
+<rect x="1416.7" y="446.26" width="64.83" height="36.45" stroke="#1b1b1b" stroke-width="1.3" fill="#9a9a9a"/>
+<rect x="1481.54" y="419.39" width="103.4" height="152.9" stroke="#8a1c1c" stroke-width="1.6" fill="url(#hatch)"/>
+<rect x="1500.79" y="572.29" width="80.3" height="94.6" stroke="#8a1c1c" stroke-width="1.6" fill="url(#hatch)"/>
+<rect x="1481.54" y="425.99" width="103.4" height="77" stroke="#5b2a86" stroke-width="2.2" fill="none" stroke-dasharray="7,3"/>
+</g>
+<text x="1344.4" y="181.6" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">top panel</text>
+<text x="1344.4" y="325.15" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">main board</text>
+<text x="1344.4" y="498.95" font-size="11" font-weight="400" text-anchor="start" fill="#2f7d3a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Seed (dashed)</text>
+<line x1="1595.6" y1="584.95" x2="1516" y2="383.45" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1516" cy="383.45" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1599.6" y="597.95" font-size="11" font-weight="400" text-anchor="start" fill="#3b5775" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">FSW2 hung board</text>
+<text x="1655.26" y="363.65" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="1707.4" y="500.05" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J4, J5</text>
+<text x="1707.4" y="514.35" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">(projected)</text>
+<text x="1705.2" y="567.15" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">back plate</text>
+<text x="1705.2" y="581.45" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">(off, G321)</text>
+<text x="1837.31" y="306.45" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b">right wall</text>
+<line x1="1477.14" y1="634.45" x2="1477.14" y2="479.41" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1477.14" cy="479.41" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1344.4" y="647.45" font-size="11" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">the Seed's USB-C receptacle</text>
+<line x1="1710" y1="619.59" x2="1581.09" y2="619.59" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1581.09" cy="619.59" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1714" y="630.95" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">-z strain relief to z -30.77</text>
+<line x1="1584.94" y1="502.99" x2="1584.94" y2="526.09" stroke="#555555" stroke-width="0.8" fill="none" stroke-dasharray="2,2"/>
+<line x1="1809.26" y1="502.99" x2="1809.26" y2="526.09" stroke="#555555" stroke-width="0.8" fill="none" stroke-dasharray="2,2"/>
+<line x1="1584.94" y1="520.59" x2="1809.26" y2="520.59" stroke="#1b1b1b" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1812.56" y="538.19" font-size="11" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">20.39 (-z), 20.39 (-y, +y)</text>
+<line x1="1834.01" y1="346.05" x2="1905" y2="346.05" stroke="#9a9a9a" stroke-width="0.8" fill="none"/>
+<text x="1909" y="350.05" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b">z -1.60  main board underside</text>
+<line x1="1834.01" y1="419.39" x2="1905" y2="419.39" stroke="#9a9a9a" stroke-width="0.8" fill="none"/>
+<text x="1909" y="423.39" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b">z -8.27  top of the -z head</text>
+<line x1="1834.01" y1="425.99" x2="1905" y2="435.39" stroke="#9a9a9a" stroke-width="0.8" fill="none"/>
+<text x="1909" y="439.39" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b">z -8.87  top of the -y/+y envelope</text>
+<line x1="1834.01" y1="469.25" x2="1905" y2="469.25" stroke="#9a9a9a" stroke-width="0.8" fill="none"/>
+<text x="1909" y="473.25" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b">z -12.80  bottom of J3</text>
+<line x1="1834.01" y1="502.99" x2="1905" y2="502.99" stroke="#9a9a9a" stroke-width="0.8" fill="none"/>
+<text x="1909" y="506.99" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b">z -15.87  bottom of the -y/+y envelope</text>
+<line x1="1834.01" y1="551.75" x2="1905" y2="551.75" stroke="#9a9a9a" stroke-width="0.8" fill="none"/>
+<text x="1909" y="555.75" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b">z -20.30  back plate face (off when plugged in)</text>
+<line x1="1834.01" y1="666.89" x2="1905" y2="666.89" stroke="#9a9a9a" stroke-width="0.8" fill="none"/>
+<text x="1909" y="670.89" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b">z -30.77  end of the -z strain relief</text>
+<line x1="1351" y1="674.95" x2="1461" y2="674.95" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="1469" y="678.95" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">10 mm (view 4)</text>
+<text x="40" y="905" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">Cable +z (toward the main board) is not drawn: the "Seed USB-C right-angle plug, cable +z: strain relief" volume reaches z 6.033, 7.633 above the main board's underside (z -1.6) under the board at plan (88.27, 64.33), so a plug turned +z would have to pass through the board.</text>
+<text x="40" y="924" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b" font-style="italic">The owner's plug (measured, G323 and owner-plug-caliper.jpg): 15.40 from its tip to the back of its hood, less the 6.00 it enters the receptacle at least (USB Type-C R2.0 Fig. 3-1, 6.20 +/- 0.20): the head ends 9.40 out of the mouth.</text>
+<text x="40" y="943" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b" font-style="italic">STAND-INS, not the owner's plug. -z: Newnex U4S2C92C92-010 hood 12.55 wide, 13.90 along the cable, axis 4.1 from its back, strain relief 8.6 long and 7.3 square, 4.0 in from the head's end.</text>
+<text x="40" y="962" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b" font-style="italic">-y, +y: 39.8 from the hood's back to the strain relief's end (ShowMeCables SU32CC-MLMRA), 7 thick and 6.425 behind the axis (USB Type-C R2.0 Figure 3-79 bounds, inferred).</text>
+<text x="40" y="981" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b" font-style="italic">Clearances are between axis-aligned boxes; bodies are F.Fab plan bounds and PART_HEIGHTS depths.</text>
+<text x="40" y="1000" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b" font-style="italic">FSW2 hung board stack: its outline from the main board's underside down to the hung board's underside less the 1.4 lead trim. z from the main board's top face, up positive.</text>
+<rect x="40" y="1029" width="30" height="14" stroke="#8a1c1c" stroke-width="1.6" fill="url(#hatch)"/>
+<text x="78" y="1041" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">the plug's space</text>
+<rect x="240" y="1029" width="30" height="14" stroke="#8a1c1c" stroke-width="1.4" fill="#d62828" fill-opacity="0.5"/>
+<text x="278" y="1041" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">where a part or the hung board fills it</text>
+<rect x="580" y="1029" width="30" height="14" stroke="#7a5a1a" stroke-width="1.2" fill="#f4e3b8" fill-opacity="0.85"/>
+<text x="618" y="1041" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">part bodies under the board</text>
+<rect x="840" y="1029" width="30" height="14" stroke="#3b5775" stroke-width="1.2" fill="#c9d6e6" fill-opacity="0.35" stroke-dasharray="6,3"/>
+<text x="878" y="1041" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b">FSW2 hung board stack</text></svg>

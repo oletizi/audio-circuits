@@ -18,7 +18,7 @@
  *     therefore refuses his 45 x 100 board rather than grading it against
  *     fractions of a rectangle it is not. `./settled-geometry.test.ts` pins the
  *     refusal and runs the grader against the committed placement.
- *   - THE `.kicad_dru` IS EMPTY, by his instruction (`docs/known-gaps.md` G315),
+ *   - THE `.kicad_dru` IS EMPTY, by his instruction (`docs/known-gaps.md` G316),
  *     and `./courtyard-rule.test.ts` now asserts that it STAYS empty.
  *
  * What still reads his board through here: no part leaves the outline at its own

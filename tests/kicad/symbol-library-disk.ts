@@ -29,9 +29,10 @@ import path from "node:path"
 import { defaultSymbolDir } from "../../lib/kicad/install.ts"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import {
-  flattenedSymbol, librarySymbols, splitLibId, strokeEndpointsAt, symbolPins,
+  flattenedSymbol, librarySymbols, splitLibId, symbolPins, symbolUnitPins,
 } from "../../lib/kicad/symbol-library.ts"
-import type { SymbolPin } from "../../lib/kicad/symbol-library.ts"
+import type { SymbolPin, SymbolUnitPins } from "../../lib/kicad/symbol-library.ts"
+import { strokeEndpointsAt } from "../../lib/kicad/symbol-strokes.ts"
 
 /**
  * Overridable the way `KICAD_FOOTPRINTS` is, and DERIVED from the same
@@ -132,6 +133,19 @@ export function installedSymbolPins(libId: string): readonly SymbolPin[] {
   return symbolPins(installedFlattenedBlock(libId).block)
 }
 
+/** The installed symbol `libId`'s flattened text, refusing an absent symbol as the readers above do. */
+export function installedFlattenedSymbol(libId: string): string {
+  return installedFlattenedBlock(libId).block
+}
+
+/**
+ * The installed symbol `libId`'s pins UNIT BY UNIT (`symbolUnitPins`), for a multi-unit symbol the
+ * flat `installedSymbolPins` refuses. Refuses an absent symbol the same way.
+ */
+export function installedSymbolUnitPins(libId: string): readonly SymbolUnitPins[] {
+  return symbolUnitPins(installedFlattenedBlock(libId).block)
+}
+
 /** The PIN NUMBERS the installed symbol `libId` has. See `installedSymbolPins` for the full shape. */
 export function installedSymbolPinNumbers(libId: string): readonly string[] {
   return installedSymbolPins(libId).map((p) => p.number)
@@ -140,7 +154,7 @@ export function installedSymbolPinNumbers(libId: string): readonly string[] {
 /**
  * How many of the installed symbol `libId`'s OTHER strokes have an endpoint at pin `pinNumber`'s
  * body-side connection point - zero means no conductor drawn inside the symbol reaches that pin.
- * See `strokeEndpointsAt` in `lib/kicad/symbol-library.ts` for what this is porting and why pin
+ * See `strokeEndpointsAt` in `lib/kicad/symbol-strokes.ts` for what this is porting and why pin
  * TYPE alone (`passive` on both a mount lug and an ordinary terminal) cannot answer the question.
  * Refuses a pin number the symbol does not have, rather than silently reading zero strokes for a
  * typo that could never have been reached.

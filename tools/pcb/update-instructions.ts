@@ -13,7 +13,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { children, parseSexpr } from "../../lib/kicad/sexpr.ts"
-import type { ImportedComponent } from "../../lib/kicad/netlist.ts"
+import type { FabricationFlag, ImportedComponent } from "../../lib/kicad/netlist.ts"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import { defaultFootprintDir } from "../../lib/kicad/install.ts"
 import { resolveFootprintLibraries } from "./fp-lib-table.ts"
@@ -37,6 +37,12 @@ export interface PlacedFootprint {
   readonly value: string
   readonly path: string
   readonly fields: Readonly<Record<string, string>>
+  /**
+   * The symbol's fabrication flags (`ImportedComponent.flags`). `./update-from-schematic.py` sets exactly these on
+   * the footprint and CLEARS the other two, as KiCad's own `BOARD_NETLIST_UPDATER` does, so a flag the LIBRARY
+   * footprint carries and the symbol does not is removed rather than left to disagree with the schematic.
+   */
+  readonly flags: readonly FabricationFlag[]
   readonly xMm: number
   readonly yMm: number
 }
@@ -47,9 +53,22 @@ export interface InstructionNet {
   readonly members: readonly { readonly ref: string; readonly pin: string }[]
 }
 
+/**
+ * What `./update-from-schematic.py` places and nets, without the two board paths it reads from and writes
+ * to: the instruction file is `{ boardIn, boardOut, ...UpdateInstructions }`. Produced from a schematic's
+ * netlist by `./update-from-schematic.ts` (and, for the model check's own fixture boards, from a model by
+ * `tests/support/model-board-fixture.ts`).
+ */
+export interface UpdateInstructions {
+  readonly footprints: readonly PlacedFootprint[]
+  readonly nets: readonly InstructionNet[]
+}
+
 export interface PlacementPlan {
   readonly placed: readonly PlacedFootprint[]
   readonly padNumbers: ReadonlyMap<string, ReadonlySet<string>>
+  /** Designator -> pad number -> how many pads carry it. A number on two pads is netted on both. */
+  readonly padCounts: ReadonlyMap<string, ReadonlyMap<string, number>>
   readonly librariesResolved: number
 }
 
@@ -62,6 +81,39 @@ export function padNumbersOf(modPath: string): ReadonlySet<string> {
     if (number !== undefined) numbers.add(number)
   }
   return numbers
+}
+
+/** Pad number -> how many pads of a `.kicad_mod` carry it; the multiset `padNumbersOf` reduces to a set. */
+export function padCountsOf(modPath: string): ReadonlyMap<string, number> {
+  const footprint = parseSexpr(fs.readFileSync(modPath, "utf8"))
+  const counts = new Map<string, number>()
+  for (const pad of children(footprint, "pad")) {
+    const number = pad.atoms[0]
+    if (number !== undefined) counts.set(number, (counts.get(number) ?? 0) + 1)
+  }
+  return counts
+}
+
+/**
+ * How many pads a correctly written board carries a net on: for each net member, every pad of that number.
+ * `./update-from-schematic.py` nets every pad of a repeated number, so R7 compares against this and not
+ * against the node count, which counts a pad number once however many pads carry it.
+ */
+export function nettedPadCount(
+  nets: readonly InstructionNet[],
+  padCounts: ReadonlyMap<string, ReadonlyMap<string, number>>,
+): number {
+  let total = 0
+  for (const net of nets) {
+    for (const member of net.members) {
+      const count = padCounts.get(member.ref)?.get(member.pin)
+      if (count === undefined) {
+        throw new Error(`net "${net.name}" names ${member.ref} pad "${member.pin}", which has no pad count; planNets should have refused it.`)
+      }
+      total += count
+    }
+  }
+  return total
 }
 
 /** Fields set by their own pcbnew calls, so copying them from the netlist too would be redundant. */
@@ -82,13 +134,19 @@ export function fieldsToCopy(component: ImportedComponent): Readonly<Record<stri
 }
 
 /** R3, R4 and `component-footprint`: every component resolved to a real file on disk, with a position. */
-export function planPlacement(components: readonly ImportedComponent[], boardDir: string): PlacementPlan {
+export function planPlacement(
+  components: readonly ImportedComponent[],
+  boardDir: string,
+  projectLibraries: Readonly<Record<string, string>> = {},
+): PlacementPlan {
   const libraries = resolveFootprintLibraries({
     projectDir: boardDir,
     footprintRoot: defaultFootprintDir(KICAD_CLI),
+    projectLibraries,
   })
   const placed: PlacedFootprint[] = []
   const padNumbers = new Map<string, ReadonlySet<string>>()
+  const padCounts = new Map<string, ReadonlyMap<string, number>>()
   components.forEach((component, index) => {
     const fpid = component.footprint ?? ""
     if (fpid === "") {
@@ -120,6 +178,7 @@ export function planPlacement(components: readonly ImportedComponent[], boardDir
       )
     }
     padNumbers.set(component.designator, padNumbersOf(modPath))
+    padCounts.set(component.designator, padCountsOf(modPath))
     placed.push({
       libraryDir,
       footprintName,
@@ -132,11 +191,13 @@ export function planPlacement(components: readonly ImportedComponent[], boardDir
       value: component.value,
       path: component.uuidPath ?? "",
       fields: fieldsToCopy(component),
+      // Absent means the netlist set none (see ImportedComponent.flags), which is a value, not a gap.
+      flags: component.flags ?? [],
       xMm: PLACEMENT.originMm + (index % PLACEMENT.perRow) * PLACEMENT.pitchMm,
       yMm: PLACEMENT.originMm + Math.floor(index / PLACEMENT.perRow) * PLACEMENT.pitchMm,
     })
   })
-  return { placed, padNumbers, librariesResolved: Object.keys(libraries.directories).length }
+  return { placed, padNumbers, padCounts, librariesResolved: Object.keys(libraries.directories).length }
 }
 
 /**

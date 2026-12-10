@@ -1,0 +1,32 @@
+Neutrik NMJ6HCD2 STEP model, read for plan 2 Task 4 fix round 1 (CR-SEED-NMJ6-REAR-EXTENT)
+==========================================================================================
+
+Model: "3-D NMJ6HCD2" from https://www.neutrik.com/media/15276/download/3-D%20NMJ6HCD2.stp?v=1 (linked from
+https://www.neutrik.com/en/product/nmj6hcd2), fetched 2026-12-02. STEP header FILE_NAME 'D-NMJ6HCD2',
+2012-08-02, Pro/ENGINEER. 111,602 bytes, sha256
+db63ec1a42920f5327b208dd20a4665ef3afc582c40a894b8a43e7eef1c6e54e. Not committed (third-party file).
+
+Model frame (read from the whole-model box): x across the jack -9.10..9.10 (18.20, the drawing's 18.2); y up from
+the board face, -4.00 (terminal tips, the drawing's 4) to 15.67 (the drawing's 15.67); z along the axis, 0 at the
+front face, +3.00 the bushing, -23.53 the rear tab's end (the drawing's 23.53). One solid.
+
+Command (OpenCascade 7.x via OCP; Python run with -I):
+  occ-venv/bin/python -I step_parts.py model.stp
+    whole [-9.1, -4.0, -23.53, 9.1, 15.67, 3.0]
+  occ-venv/bin/python -I step_region.py model.stp <xmin xmax ymin ymax zmin zmax>
+    the material of the model inside that box, as a tight box, or EMPTY
+
+Results:
+  rear tab, everything behind z -20.61:
+    material x -4.350..4.350 y 3.925..12.355 z -23.530..-20.610 vol 164.412
+  rear tab, within 5 of the board face:
+    material x -4.350..4.350 y 3.925..5.000 z -23.530..-20.610 vol 27.198
+  the body just in front of the tab, z -20.61..-19.5:
+    material x -9.100..9.100 y 0.220..15.670 z -20.610..-19.500 vol 233.616
+  below the board face (terminals), anywhere:
+    material x -8.365..8.365 y -4.000..0.000 z -17.250..-3.450 vol 12.810
+  slabs from the tab's end forward to -20.61, lowest material above the board face: 3.925 in every slab
+  (z -23.53, -23.0, -22.5, -22.0, -21.5, -21.0 to -20.61).
+
+Reading: the rear tab (20.61..23.53 behind the front face, 8.70 wide on the axis) stands 3.925 to 12.355 off the
+board face. The body in front of it stands 0.22 off the face. No terminal is behind z -17.25.

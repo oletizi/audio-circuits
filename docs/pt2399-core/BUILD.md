@@ -167,4 +167,4 @@ Four M3 holes, 3.2 mm drill, one near each corner. The hardware the board was la
 
 **No two part outlines overlap**, so nothing has to be fitted in a particular order just to fit.
 
-That is measured off the footprints' courtyards and nothing more. The 2 mm part-to-part spacing rule this project applies to agent-placed boards was withdrawn for this board by its owner (`docs/known-gaps.md` G315), so it is a measurement and not a pass.
+That is measured off the footprints' courtyards and nothing more. The 2 mm part-to-part spacing rule this project applies to agent-placed boards was withdrawn for this board by its owner (`docs/known-gaps.md` G316), so it is a measurement and not a pass.

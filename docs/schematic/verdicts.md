@@ -545,6 +545,519 @@ about, and not as a ruling on that spec's open questions.
 
 ---
 
+## h7-carrier, copperhead draft repaired with akcli, with C4
+
+- **Sheet** `drafted/h7-platform/h7-carrier/h7-carrier.generated-do-not-edit.kicad_sch` (deleted at the h7 carrier loopback plan's Task 5 by its ruling 11, replaced by the hierarchical project; sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`, last held by commit `7b4d26caebec5b15577b2122ce17be6edd694513`),
+  sha256 `c9355a88d72d589edccc457b3648e0141baf9f5cceb231adb94c3af69061d8f8`
+  (commit `6d498a0`)
+- **Produced by** `make -C boards/h7-carrier draw` from the intent
+  `drawingIntent()` generates from `circuits/h7-platform/carrier-board.ts`, as one
+  copperhead group, then two akcli op-lists and literal text edits; every part
+  position and wire is agent-authored. The page's `RECORD.md` and
+  `repair/REPLAY.md` have the detail.
+- **Shown** 2026-11-12, as the 150 dpi PNG and the committed SVG of this sheet,
+  with the question *"What is your verdict on this carrier page?"* An earlier
+  page (sha256 `dc9e93ea4ca6f42249df5faf7004965f83396db9f0c8e366474ca3e3ec5252af`)
+  was shown first and withdrawn unjudged when issue 30 found the sense-node
+  capacitor missing from the model.
+- **Verdict, verbatim:**
+
+  > *"ok, approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** The words came after an exchange about the
+issue 30 follow-up review, in which the settling-time bound was corrected
+(`022e172`, analysis only; the sheet's bytes are unchanged). The page verdict was
+the one request open to the owner, and it is recorded against this sheet on that
+reading; the owner may correct it. It is not a clearance of the circuit:
+VBUS-HOTPLUG stays open and the carrier's USB sense path is not cleared for
+physical bring-up ([decisions.md](../h7-platform/decisions.md) CR-CARRIER-VBUS-SENSE-CAP).
+It covers none of the controller rulings the page rests on, each of which the
+owner may still override.
+
+---
+
+## h7-module power page, copperhead draft repaired with akcli
+
+- **Sheet** `drafted/h7-platform/h7-module/power.kicad_sch`,
+  sha256 `906f454928df01a8c32826a277f041e2a3151fef8ac69a967f14f7abf8b7875f`
+  (commit `7272b8d`)
+- **Produced by** `make -C boards/h7-module draw`, from the intent built off the
+  `power` block of `circuits/h7-platform/module-board.ts` (`module/power.ts`). The
+  draft was repaired with akcli op-lists and literal text edits; every part
+  position and wire is agent-authored. The page's `RECORD.md` and
+  `repair/power/` have the detail.
+- **Shown** 2026-11-12, as the 150 dpi PNG and the committed SVG of this sheet,
+  with the question *"What is your verdict on this module power page?"*
+- **Verdict, verbatim:**
+
+  > *"approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** The word came after an exchange about the
+issue 32 review. That review found one gap, in the verifier rather than the page:
+it did not fail on ERC errors. The gap was fixed in `f3bb79b`, and the sheet's
+bytes did not change. The page verdict was the one request open to the owner, and
+it is recorded against this sheet on that reading; the owner may correct it.
+
+It is not a clearance of the circuit. Three items stay open:
+- MODULE-POWER-PARTS-TO-MODEL, the 26.3 V ratings;
+- MODULE-BUCK-LOOP-STARTUP;
+- MODULE-3V3-BUDGET.
+
+It covers none of the controller rulings the page rests on, each of which the
+owner may still override: CR-MODULE-PAGE-RAILS, CR-MODULE-INDUCTANCE-NOTATION,
+CR-MODULE-SUBOHM-RKM, and [the PWR_FLAG admission](../h7-platform/decisions.md#cr-module-pwr-flags). It covers only this one page
+of the module, not the root or the other eleven blocks.
+
+---
+
+## h7-module interface, clock, reset_boot, swd, usb_dfu and id_strap pages, copperhead drafts repaired with akcli
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-module/interface.kicad_sch` sha256 `0cfb3dac4f7a8c8f63c965390c36897a0f21793d865e379070d6d610cd028296` (commit `b0d3c00`)
+  - `drafted/h7-platform/h7-module/clock.kicad_sch` sha256 `83f751b213f71266095f3826df5283bc5ae53208d95f4757f5d53824a83b55b1` (commit `e7404b4`)
+  - `drafted/h7-platform/h7-module/reset_boot.kicad_sch` sha256 `ca60cfca271a78d79085015c5d5ffa6b7a7812701842b81b00adaec6f4954397` (commit `2b7dde8`)
+  - `drafted/h7-platform/h7-module/swd.kicad_sch` sha256 `486923651c80caf44123005ed47fcb5a756c128674a052a4f99727a96b8cfef8` (commit `056ea0d`)
+  - `drafted/h7-platform/h7-module/usb_dfu.kicad_sch` sha256 `80947ededbb593f37bd87d6e838d232557dfc07c6f6d147ac6257cca5f5a299f` (commit `58267d6`)
+  - `drafted/h7-platform/h7-module/id_strap.kicad_sch` sha256 `7649af4311431f60b159a7d6717c26d136ed3311182f3d5330f11a44eba6cf09` (commit `115b170`)
+- **Produced by** `make -C boards/h7-module draw`, one intent per block of
+  `circuits/h7-platform/module-board.ts`. Each draft was repaired with akcli
+  op-lists and literal text edits, and every part position and wire is
+  agent-authored. The module's `RECORD.md`, one section per page, and
+  `repair/<block>/` have the detail.
+- **Shown** 2026-11-12, as one 150 dpi PNG per sheet, the six together, with the
+  question *"What is your verdict on each of these six module pages: interface,
+  clock, reset and boot, debug header, USB update socket, and ID strap?"* The
+  qspi page, drawn in the same group, was held back and not shown, because its
+  per-block ERC check failed for want of a cross-page driver.
+- **Verdict, verbatim:**
+
+  > *"approved. proceed"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** One word answered a question about six pages,
+and it is recorded against each of the six sheets on that reading; the owner may
+correct it for any one of them. It is not a clearance of any circuit, and it
+covers none of the controller rulings these pages rest on, each of which the
+owner may still override: CR-MODULE-PAGE-RAILS, CR-MODULE-PWR-FLAGS,
+CR-MODULE-HSE-LOAD, CR-MODULE-SUPERVISOR-SYMBOL, CR-MODULE-SWD-HEADER,
+CR-MODULE-USB-ESD, CR-MODULE-USB-C-PINS, CR-MODULE-ID-STRAP-VALUES and
+CR-MODULE-ID-STRAP-PIN. The last of these carries an unchecked condition, the
+PC2_C analog switch, which stays open. The entry covers neither the qspi page nor
+the module's root.
+
+---
+
+## h7-module qspi, vdda, sdram and decoupling pages, copperhead drafts repaired with akcli
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-module/qspi.kicad_sch` sha256 `a9578cf6b8bc881ce1cd57d98c862a80241e772c9e7e687195b897e33ca23ea1` (commit `1a2078f`)
+  - `drafted/h7-platform/h7-module/vdda.kicad_sch` sha256 `7f066a9ab786252b592d14ffaa8886e934876bcc678666b73c1922f06eee2444` (commit `2245ac7`)
+  - `drafted/h7-platform/h7-module/sdram.kicad_sch` sha256 `0812ab0287bdb8e126f8bd3b2d4a09e54251ee6dc0e62e784d871b9947a48bcf` (commit `0f06844`)
+  - `drafted/h7-platform/h7-module/decoupling.kicad_sch` sha256 `8d20ff5196f59330bb77424024d856124808d3d49c5affe89db56f7516c416cb` (commit `03caf6f`)
+- **Produced by** `make -C boards/h7-module draw`, one intent per block of
+  `circuits/h7-platform/module-board.ts`. Each draft was repaired with akcli
+  op-lists and literal text edits; every part position and wire is
+  agent-authored. The module's `RECORD.md`, with one section per page, and
+  `repair/<block>/` have the detail.
+- **Shown** 2026-11-12, as 150 dpi PNGs, with two questions:
+  - qspi alone, once its per-block check passed: *"What is your verdict on this
+    module QSPI flash page?"*;
+  - then the other three together: *"What is your verdict on each of these
+    three module pages: VDDA filter, SDRAM, and MCU decoupling?"*.
+- **Verdict, verbatim:**
+
+  > *"approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** The word came after a message about the mcu
+page's VCAP rule-check error. That message described a controller ruling and
+closed by listing these four pages' verdicts as the open requests to the owner.
+The word is recorded against these four sheets on that reading, and the owner
+may correct it for any one of them.
+
+**It is not recorded as an owner decision on that ruling.** The ruling is
+CR-MODULE-VCAP-ERC, and v1 left its exclusion awaiting an owner sign-off. It
+stays a controller ruling the owner may override. This entry also does not cover
+the mcu page, which has not been shown, or the module's root.
+
+It is not a clearance of any circuit. VDDA-DAMPING-LEG, VDDA-WIDEBAND,
+MODULE-BUCK-LOOP-STARTUP and the bring-up rows stay open.
+
+It covers none of the controller rulings these pages rest on, each of which the
+owner may still override:
+- CR-MODULE-PAGE-RAILS
+- CR-MODULE-PWR-FLAGS
+- CR-MODULE-CROSS-PAGE-DRIVERS
+- CR-MODULE-PORT-LABEL-CHECK
+- CR-MODULE-VDDA-BANK
+- the bead value rule
+- CR-MODULE-SUBOHM-RKM
+
+---
+
+## h7-module mcu page, the changed reset_boot page, and the module's root sheet
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-module/mcu.kicad_sch` sha256
+    `c3d780a2ec08d385c4fe777c288f851f3c8803754cf995c6cb6f1da49539f981` (commit `674a91f`)
+  - `drafted/h7-platform/h7-module/reset_boot.kicad_sch` sha256
+    `00407478a4357332aa46164387305ba433dec173796b8d343d3bad86e09bdd24` (commit `3889312`).
+    This supersedes the approved `ca60cfca…` above. Only U5's symbol changed:
+    it is now the C4 project symbol `h7-platform:TLV803EA30DBZR`, whose pin 2 is
+    open collector, under the amended CR-MODULE-SUPERVISOR-SYMBOL.
+  - `drafted/h7-platform/h7-module/h7-module.kicad_sch`, the root, sha256
+    `3590b959500bd1a3d359915094601450f5437ce071a644dad084aa20e98a99ed` (commit `75c4b6f`),
+    with `h7-module.kicad_pro` sha256
+    `62905f75e8abc6cf0890616b8021b8a31140395b01575e817e372bbd6f09a5a0`
+- **Produced by:** the mcu page and reset_boot as the other block pages were.
+  The root was built by `tools/draught/assemble-root.ts` with its packing
+  arrangement (CR-MODULE-ROOT-FITS-LETTER). The module's `RECORD.md` has the
+  detail.
+- **Shown** 2026-11-12, as 150 dpi PNGs, with two questions:
+  - for mcu alone: *"What is your verdict on this module MCU page?"*
+  - for the other two together: *"What is your verdict on each of these two
+    pages: the changed reset and boot page, and the module's top-level sheet?"*
+- **Verdict, verbatim:**
+
+  > *"approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** One word came after a message listing these
+three verdicts as the ones open to the owner. It is recorded against each of the
+three sheets on that reading, and the owner may correct it for any one of them.
+
+It does not record an owner decision on any controller ruling. These remain the
+controller's, and the owner may override them:
+- CR-MODULE-VCAP-ERC (v1's exclusion awaited an owner sign-off);
+- the amended CR-MODULE-SUPERVISOR-SYMBOL;
+- CR-MODULE-CROSS-PAGE-DRIVERS;
+- CR-MODULE-PWR-FLAGS;
+- CR-MODULE-ROOT-PROJECT-FILE;
+- CR-MODULE-ROOT-FITS-LETTER.
+
+It is not a clearance of the module circuit. These rows stay open:
+- MODULE-POWER-PARTS-TO-MODEL;
+- MODULE-BUCK-LOOP-STARTUP;
+- MODULE-3V3-BUDGET;
+- VDDA-DAMPING-LEG;
+- VDDA-WIDEBAND;
+- the bring-up rows.
+
+---
+
+## h7-pedal interface, entry, pf, modsw, prail, ldo_vmid, usb, midi_i2c and fsw_led pages, copperhead drafts repaired with akcli
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-pedal/interface.kicad_sch` sha256 `963777f3bf9df9c3b5d966ce48c71bf76071f902c716f88a65b07c621b88822a` (commit `25a2f97`)
+  - `drafted/h7-platform/h7-pedal/entry.kicad_sch` sha256 `5352fd5b917c96520681efa8421b8b63d9a0f92345156c776044f48708af0736` (commit `22a0d1d`)
+  - `drafted/h7-platform/h7-pedal/pf.kicad_sch` sha256 `7096a9befaf2e62b42218a2153a34fa317fc9cad0a1ad5e1ae9c0d198a4b2385` (commit `d742a3a`)
+  - `drafted/h7-platform/h7-pedal/modsw.kicad_sch` sha256 `89ed82bcbc60b4e2f075257768f68a4a66370348dc5db4e7c4b9632ca3099dc2` (commit `0eff293`)
+  - `drafted/h7-platform/h7-pedal/prail.kicad_sch` sha256 `f440c0c355718e6e280f955abe1ef8df8f2075cf89d5866f3ef854f90ae15780` (commit `19414c9`)
+  - `drafted/h7-platform/h7-pedal/ldo_vmid.kicad_sch` sha256 `584cdc4ce97d96875c2c2b76a9504e99997eb1a21623668b7feb7202e6f96ecd` (commit `19414c9`)
+  - `drafted/h7-platform/h7-pedal/usb.kicad_sch` sha256 `efe062770501a63ad44dfe33558fcb54f7bd6676b5bab682b25278317aecb653` (commit `37aaf63`)
+  - `drafted/h7-platform/h7-pedal/midi_i2c.kicad_sch` sha256 `fb12cf76ea6924f8cc1a983c9eaed4f85a004e15e399836941852d0e818afc4f` (commit `0185444`)
+  - `drafted/h7-platform/h7-pedal/fsw_led.kicad_sch` sha256 `de6b3e173b854daef218356aa2ade4c1b66cdd5277eed411b969780865fb2021` (commit `33b210c`)
+- **Produced by** one copperhead intent per block of `circuits/h7-platform/pedal-board.ts`,
+  each draft repaired with akcli op-lists and literal text edits; every part position and
+  wire is agent-authored. The pedal's `RECORD.md`, one section per page, and
+  `repair/<block>/` have the detail.
+- **Shown** as 150 dpi PNGs in four messages, each carrying only a question:
+  - *"What is your verdict on each of these two pedal pages: the module socket (interface) and the DC power entry (entry)?"*
+  - *"What is your verdict on each of these two pedal pages: the power-fail circuit (pf) and the module power switch (modsw)?"*
+  - *"What is your verdict on each of these two pedal pages: the rail supply (prail) and the mid-rail reference (ldo_vmid)?"*
+  - *"What is your verdict on each of these three pedal pages: the USB port (usb), MIDI and I²C (midi_i2c), and the footswitches and LEDs (fsw_led)?"*
+- **Verdict, verbatim** (2026-11-13):
+
+  > *"schematics approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** One message answered four questions about nine pages,
+and it is recorded against each of the nine sheets on that reading; the owner may correct
+it for any one of them. It covers no page not yet shown: controls_a, controls_b, expr_ref,
+the codec group, the analog group and the pedal's root. It is not a clearance of the pedal
+circuit, and it records no owner decision on any controller ruling these pages rest on (the
+CR-PEDAL-* entries each page's `RECORD.md` section cites, among them CR-PEDAL-POPULATION,
+CR-PEDAL-MIDI and CR-PEDAL-CROSS-PAGE-POWER-DRIVERS); each stays the controller's, and the
+owner may override it. The open rows those pages name, MIDI-OUT-CONNECTOR,
+I2C-EXPANSION-CONNECTOR and MIDI-IN-RECEIVER-STOCK among them, stay open.
+
+---
+
+## h7-pedal controls_a, controls_b and expr_ref pages, copperhead drafts repaired with akcli
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-pedal/controls_a.kicad_sch` sha256 `0e01516c5059915c4bc1b9b22d711689c7f5311af0c78d22bbc7cda3fbdd5888` (commit `9cd04ce`)
+  - `drafted/h7-platform/h7-pedal/controls_b.kicad_sch` sha256 `cd3f1a0869064b31cd5d9302e188614e4fb6f58e74481c8c2ae342644f0da9db` (commit `56f23df`)
+  - `drafted/h7-platform/h7-pedal/expr_ref.kicad_sch` sha256 `f85af0345995f4a4b162ecbe287849ebbcbbdaa6eea9b06f229dab14b011539c` (commit `f71f61e`)
+- **Produced by** as the nine pedal pages above; the pedal's `RECORD.md` and `repair/<block>/` have the detail.
+- **Shown** 2026-11-13 as 150 dpi PNGs, twice, the second time at the owner's request
+  ("Present the three pages again"), each time with only the question *"What is your verdict on
+  each of these three pedal pages: control positions 1–3 (controls_a), control positions 4–6
+  (controls_b), and the expression-pedal reference (expr_ref)?"* The sheets were unchanged between
+  the two showings.
+- **Verdict, verbatim** (2026-11-13):
+
+  > *"approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** One word answered a question about three pages, and it is
+recorded against each of the three sheets on that reading; the owner may correct it for any one
+of them. expr_ref verifies with one declared ERC allowance, U12's ST against the PWR_FLAG on GND,
+under CR-PEDAL-LM66100-ST-ERC; the verdict records no owner decision on that ruling, on
+CR-PEDAL-POPULATION (both fits of each control position drawn), or on any other controller ruling
+these pages rest on. Each stays the controller's, and the owner may override it. It covers no page
+not yet shown and the pedal's root, and it is not a clearance of the circuit; EXPR-JACK-CONTACT-MAP
+stays open.
+
+---
+
+## h7-pedal jacks_byp, in_fe, adc_drv and out pages, copperhead drafts repaired with akcli
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-pedal/jacks_byp.kicad_sch` sha256 `2ad7be98ed45efb192ccd5dc4a56f892bc009c6b3c98beb4d3d3a0de7565c489` (commit `c0a6f39`)
+  - `drafted/h7-platform/h7-pedal/in_fe.kicad_sch` sha256 `37049f7c8c5bb7894936c2ae6df4e62d10ef8aceaa6d7e939ad224e11bb196d2` (commit `5e0496d`)
+  - `drafted/h7-platform/h7-pedal/adc_drv.kicad_sch` sha256 `7b35259f9717da2d34344fb030f0ba8d46db3c6001b41a04aa9c092a49da5079` (commit `f9e0df6`)
+  - `drafted/h7-platform/h7-pedal/out.kicad_sch` sha256 `3bd4e4a006bdb52f2bd8bf21b81eafdbc85dc964bfc5285d60c14d06efa4da0a` (commit `e8c8f63`)
+- **Produced by** as the other pedal pages; the pedal's `RECORD.md` and `repair/<block>/` have the detail.
+- **Shown** 2026-11-13 as 150 dpi PNGs with only the question *"What is your verdict on each of these four
+  pedal pages: the jacks and bypass relays (jacks_byp), the audio input (in_fe), the codec-input drivers
+  (adc_drv), and the output stage (out)?"*
+- **Verdict, verbatim** (2026-11-13):
+
+  > *"four pages approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** The verdict is recorded against each of the four sheets; the owner
+may correct it for any one of them. It records no owner decision on the controller rulings these pages
+rest on (CR-PEDAL-ANALOG-READINGS, among them the R_O and output-ESD readings; CR-PEDAL-NETS-AMENDED;
+the relays as `ic` packages), each of which stays the controller's and the owner may override. It
+covers neither the codec_sup, sai_iso and codec pages, whose verdicts are still open, nor the pedal's
+root. It is not a clearance of the circuit: PEDAL-ANALOG-PARTS-TO-MODEL, BYPASS-PARTS-TO-MODEL, the
+relay footprint check and the failsafe half of CONTRACT-MODEL-CHECK stay open.
+
+---
+
+## h7-pedal root sheet, assembled by assemble-root.ts
+
+- **Sheet:** `drafted/h7-platform/h7-pedal/h7-pedal.kicad_sch` sha256 `d45839b414cced93c076514fc225cbcb82385e20bf55b7454ad9ebbdf5531d37` (commit `4a45bb8`), with
+  `h7-pedal.kicad_pro` sha256 `f2c88fa30a87d948403e3cfd36d4d4e0a52e85a7fe804fb022280d10e28c194b`.
+- **Produced by** `tools/draught/assemble-root.ts` over the 19 committed pedal pages, with its
+  `.kicad_pro`; the pedal's `RECORD.md` root section has the detail. `verify-root.sh` passes: the root
+  export against `h7Pedal()` with 0 disagreements, every component once, the cross-page drivers found,
+  and root ERC 0 errors with two excluded violations.
+- **Shown** 2026-11-13 as a 150 dpi PNG with only the question *"What is your verdict on the pedal's
+  top-level sheet?"* The fix round after it changed neither the sheet's nor the project file's bytes.
+- **Verdict, verbatim** (2026-11-13):
+
+  > *"top-level sheet approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** It records no owner decision on the controller rulings the root
+rests on (CR-PEDAL-ROOT-FLAG-EDGE-SLOT, CR-PEDAL-ROOT-MIDI-PIN4-ERC, CR-PEDAL-LM66100-ST-ERC and its
+root key, CR-PEDAL-CROSS-PAGE-POWER-DRIVERS), each of which stays the controller's and the owner may
+override. It covers neither the codec_sup, sai_iso and codec pages, whose verdicts are still open,
+nor a frozen contract (CONTRACT-FREEZE stays open), and it is not a clearance of the pedal circuit.
+
+---
+
+## h7-pedal codec_sup page, copperhead draft repaired with akcli
+
+- **Sheet:** `drafted/h7-platform/h7-pedal/codec_sup.kicad_sch` sha256 `9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147` (commit `32e789f`)
+- **Produced by** as the other pedal pages; the pedal's `RECORD.md` and `repair/codec_sup/` have the detail.
+- **Shown** 2026-11-13 as a 150 dpi PNG, first with sai_iso and codec under the question *"What is your
+  verdict on each of these three pedal pages: the codec supply (codec_sup), the audio data-line isolation
+  (sai_iso), and the codec (codec)?"*, then alone at the owner's request ("show me the drawing") with
+  *"What is your verdict on the codec supply page (codec_sup)?"*
+- **Before the verdict** the owner asked to be walked through the page and then: *"I don't have the
+  electrical engineering expertise to decide. Is the design backed by best practices and prior art and
+  has it been reviewed?"* The controller answered that each part follows its manufacturer's example circuit
+  (SBVS386E Figure 8-1, SLVSES2J section 9.2, SLAS533B's sequencing and clock requirements), that D20, D21
+  and D22 are the owner's own approvals, that the S1 analyses and every review in this repository were by
+  agents and checked transcription, not soundness, that no qualified human engineer has reviewed it, that
+  bench-only rows (PCM3060-POR-XO-START, IF-PD-1-MEASURE, LDO-PSRR-SPUR) stay open, and that a verdict here
+  is a verdict on the drawing and not a clearance of the circuit.
+- **Verdict, verbatim** (2026-11-13):
+
+  > *"approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** The owner said they lack the expertise to judge the circuit; the verdict
+is recorded as a verdict on the drawing only. It is not a clearance of the codec domain's design, which no
+qualified engineer has reviewed, and it records no owner decision on the controller rulings this page rests
+on (CR-PEDAL-DIGITAL-READINGS, CR-PEDAL-POPULATION). It does not cover sai_iso or codec, whose verdicts are
+still open.
+
+---
+
+## h7-pedal sai_iso and codec pages, copperhead drafts repaired with akcli
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-pedal/sai_iso.kicad_sch` sha256 `ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8` (commit `d018191`)
+  - `drafted/h7-platform/h7-pedal/codec.kicad_sch` sha256 `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588` (commit `68c26d2`)
+- **Produced by** as the other pedal pages; the pedal's `RECORD.md` and `repair/<block>/` have the detail.
+- **Shown** 2026-11-13 as 150 dpi PNGs, first with codec_sup, then again at the owner's request ("show them to
+  me") with only the question *"What is your verdict on each of these two pedal pages: the audio data-line
+  isolation (sai_iso) and the codec (codec)?"* The sheets were unchanged between the showings.
+- **Verdict, verbatim** (2026-11-13):
+
+  > *"approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** One word answered a question about two pages, and it is recorded against
+each sheet on that reading; the owner may correct it for either. Earlier the same day, on codec_sup, the owner
+said they lack the electrical engineering expertise to judge the circuit and was told no qualified engineer has
+reviewed the codec domain; this verdict is recorded on the same footing, a verdict on the drawing and not a
+clearance of the circuit. It records no owner decision on the controller rulings these pages rest on
+(CR-PEDAL-POPULATION and its CODEC-10 note, CR-PEDAL-PCM3060-VALUES, CR-PEDAL-CODEC-VIN-AWAITING-ERC and its
+amendment), each of which stays the controller's and the owner may override; and it closes none of the open
+rows the codec domain carries.
+
+---
+
+## h7-carrier root sheet and carrier (cut one) page, hierarchical project
+
+- **Sheets:**
+  - `drafted/h7-platform/h7-carrier/h7-carrier.kicad_sch` sha256 `2363b45b044eaaebac19ad9e5d079dfa95dc4d6d078b5d5b005fe02a253980fd` (commit `7b4d26ca`), with
+    `h7-carrier.kicad_pro` sha256 `f8455b60df6f63e4dbe2ee678979d13da30b9198c36dc3239546eb4e2b626aae`.
+  - `drafted/h7-platform/h7-carrier/carrier.kicad_sch` sha256 `ad8e151c0b34fa818802fea7285e2f92dfbe72a21f66033dbcfb4c296b4af695` (commit `73eae345`)
+- **Produced by** the h7 carrier loopback plan's Task 5: the carrier page repaired from the flat page
+  (its earlier verdict stays bound to the flat sha256 `c9355a88...` above), re-repaired under that plan's
+  controller ruling 12 so only shared nets are ports; the root by `tools/draught/assemble-root.ts` over
+  the six carrier pages. The carrier's `RECORD.md` and `repair/` have the detail. `verify-root.sh` passes:
+  the root export against `h7Carrier()` with 0 disagreements, every component once, the cross-page
+  drivers found, and root ERC 0 errors with no allowance.
+- **Shown** 2026-11-30 as SVG renders, the root then the carrier page, with only the question *"The
+  first is the top-level sheet, the second is the redrawn carrier page. What is your verdict on each?"*,
+  and again at the owner's request ("Please show the two pages you want verdicts on") with *"First the
+  top-level sheet, then the redrawn carrier page. What is your verdict on each?"* The sheets were
+  unchanged between the showings; the fix round between them changed no drafted page.
+- **Verdict, verbatim** (2026-11-30):
+
+  > *"good. both approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** It records no owner decision on the controller rulings these pages
+rest on (the loopback plan's rulings 11 and 12, CR-CARRIER-BLOCKS, CR-CARRIER-DESIGNATORS,
+CR-CARRIER-PF-TRIP, CR-CARRIER-DUMMY-LOADS), each of which stays the controller's and the owner may
+override. It does not cover the carrier's codec_5v, codec_sup, codec, sai_iso and loopback pages, whose
+verdicts on this board are still open, and it is a verdict on the drawings, not a clearance of the
+carrier circuit.
+
+---
+
+## h7-seed-prototype, all thirteen block pages and the root sheet, copperhead drafts repaired with akcli
+
+- **Sheets** (all under `drafted/h7-seed-prototype/h7-seed-prototype/`):
+  - `power.kicad_sch` sha256 `04de203124523b6b6910351f38f53ade64f923c5311ca741e01fb8579e9c9f46` (commit `4eff92f9`)
+  - `seed.kicad_sch` sha256 `1a7d6a6da2e2307c948fe063b3b8d939bc66be804ea7584a5a9730d3b630d0cf` (commit `56f5437f`)
+  - `bypass.kicad_sch` sha256 `0d626f4227f15685d6b22aaf0d6749ac0f7916040e9e1a98f37f1835fd9dd31a` (commit `017afb7f`)
+  - `audio_in.kicad_sch` sha256 `2ff51093b32db564efcaa798ec3769137b27ae083ee9cdd4c4ece3f16dcc4c6b` (commit `5f41c320`)
+  - `audio_out.kicad_sch` sha256 `4328846b574ffe57a858ee7263379965b2d86d55176836fbdd97e78637b8e076` (commit `82c731d8`)
+  - `codec.kicad_sch` sha256 `be6067528a82c2373156af3b7cddb326a047829b64e820dac344a2b39e9bda01` (commit `56f5437f`)
+  - `codec_sup.kicad_sch` sha256 `bc7da50b90156c9f434ac35d93929122acec088850912d9a6174e7c161a581d2` (commit `56f5437f`)
+  - `sai_iso.kicad_sch` sha256 `30e23d2d0f3865c12fae552718f9ecf28fa50eea93345034ac15e59cede7f9e9` (commit `56f5437f`)
+  - `adc_drv.kicad_sch` sha256 `0efb4c7b05348f9152a96dd9f82ce928b2cdf3823b6ec2bd500ef8325b76d50a` (commit `56f5437f`)
+  - `supply.kicad_sch` sha256 `a8cd2ea1abbd39e4d4a41357dea8407305b45c0516579f571040b57db871ae2b` (commit `218cf56c`)
+  - `diff.kicad_sch` sha256 `a4ef8fcc928d2092cfd5c6b743e069f80b8b002c4edbfdee661d3ef940914c33` (commit `218cf56c`)
+  - `panel.kicad_sch` sha256 `1c4781b6e411a8b2227d39549ec47789027c3244cc3815662edad4ac37173813` (commit `be6f1ff3`)
+  - `io.kicad_sch` sha256 `b174d6744d83f7356938e23b3ec3bbd570a320df556d00aa3de81e507f492a33` (commit `be6f1ff3`)
+  - `h7-seed-prototype.kicad_sch` (root) sha256 `8a1bda55582eb57d9f79ca1443bff4ea77a8ab1305d4820a9559a347a83b5fbc` (commit `d532f3be`), with
+    `h7-seed-prototype.kicad_pro` sha256 `3057caf93454dc691779f0b034287d5f72e5748f758c60120cf58a502803f3f9`.
+- **Produced by** the h7 Seed prototype schematic plan's Task 11: one copperhead intent per block of
+  `circuits/h7-seed-prototype/board.ts`, each draft repaired with akcli op-lists and literal text edits; every
+  part position and wire is agent-authored; the root by `tools/draught/assemble-root.ts`. The board's
+  `RECORD.md` and `repair/` have the detail, and `repair/replay.sh` reaches every sha256 above.
+  `verify.sh` passes on all thirteen pages and `verify-root.sh` on the root (0 disagreements with the
+  model; ERC 0 errors on every sheet).
+- **Shown** 2026-12-02 as the 300 dpi PNG renders under `renders/`, one page per message, each carrying
+  only the question *"Page N of 13, <page>: what is your verdict on this page?"*, in the order power, seed,
+  bypass, audio_in, audio_out, codec, codec_sup, sai_iso, adc_drv, supply, diff, panel, io; then the root
+  with *"The root sheet, which links the 13 pages: what is your verdict on this page?"* No sheet changed
+  while they were being shown (the one fix round in that time changed no sheet byte).
+- **Verdicts, verbatim** (2026-12-02):
+  - power: *"approved"*
+  - seed: *"approved"*
+  - bypass: *"ok, good. approved"*, after the owner asked *"explain again why we need a relay instead of a
+    simple switch"* and was answered from OWN-01 and `docs/h7-platform/bypass-relay.md`
+  - audio_in: *"approved"*
+  - audio_out: *"approved"*
+  - codec: *"approved"*
+  - codec_sup: *"approved"*
+  - sai_iso: *"approved"*
+  - adc_drv: *"approved"*
+  - supply: *"approved"*
+  - diff: *"approved"*
+  - panel: *"approved"*
+  - io: *"approved"*
+  - root: *"approved"*
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** It is a verdict on the drawings, not a clearance of the prototype
+circuit. It records no owner decision on the controller rulings these pages rest on (the CR-SEED-* entries
+in `docs/h7-seed-prototype/decisions.md`, among them CR-SEED-CODEC-NOTE, under which the codec page carries
+the h7 pedal's CR-PEDAL-POPULATION note, and the h7 module and pedal page conventions the board's
+`RECORD.md` cites); each stays the controller's, and the owner may override it. The owner's
+*"ok, good."* on the bypass page answers the relay explanation; it is not read as a decision on any ruling.
+It closes no open item and no bring-up check.
+
+### Re-approval, 2026-12-03: the thirteen block pages after the Footprint change (plan 2, Task 6c)
+
+The 2026-12-02 verdicts above are kept as history; for the thirteen block pages they bound sha256s that are
+no longer the committed bytes. This re-approval binds the bytes now committed.
+
+- **What changed** (plan 2 amendment 2, the owner 2026-12-02: *"footprints written into the schematic"*): the
+  Footprint field of every placed symbol on the thirteen block pages, plus J13's and J15's Value on panel
+  ("TSW-102-07-G-S" to "solder wire 0.25 mm²", CR-SEED-FSW-WIRE-PADS). Nothing else on any page. The root sheet
+  did not change and keeps its 2026-12-02 verdict.
+- **Sheets** (all under `drafted/h7-seed-prototype/h7-seed-prototype/`):
+  - `power.kicad_sch` sha256 `9f47808b2bafbe0d02d3aec8aa342bcfa5dd3ead016faeedad2515f345ad7028`
+  - `seed.kicad_sch` sha256 `0f5265426d49bf3f94c800349675c0f13ead734ed025ee7219d9d2282457de32`
+  - `bypass.kicad_sch` sha256 `3b7367eb45fddb37aeb02d9fe890ed24e138ee0813e530dcdd7623c560ad93b8`
+  - `audio_in.kicad_sch` sha256 `9b20408336c1114a306b4b5d6bb219fe5e00107b48a84743a2042346555572d4`
+  - `audio_out.kicad_sch` sha256 `13b097df3f82d515460a4766eaf63aed74f65e010e8ff16b9a0276fbaa2801f7`
+  - `codec.kicad_sch` sha256 `f990d81ce87679274b855b8b02ec0ff0563b9ef07cbcc20757482138c0f4e10f`
+  - `codec_sup.kicad_sch` sha256 `5a42c793b890983006f994491161ed6364c8c8946399ebde52901c9281547f30`
+  - `sai_iso.kicad_sch` sha256 `7b6c990f9e7b5afa82be0f4d3558f5fe080984c63d8298f858f09bac3c22b784`
+  - `adc_drv.kicad_sch` sha256 `87a148a3115f6a4d0ac52f4e0f6d62908e44709b8f773eb269cd402984fe123c`
+  - `supply.kicad_sch` sha256 `42114072905b6e0cd914a03f944be5f55197632e2d3b47241de72593bd394a3f`
+  - `diff.kicad_sch` sha256 `d33462c88f7d66077de2aadf5d97ee6323922e59d820817523f8f32f9477382b`
+  - `panel.kicad_sch` sha256 `c5486a76ee2036cf42232d218a41b1a9871d4b6c03caf9c1d5cb1dc7c2698948`
+  - `io.kicad_sch` sha256 `f15fd1b496e923ffbab52d9eff6afac32434c89c6b3eda319636ed4482a941d4`
+- **Shown** as the renders under `renders/`: the panel page's render with the question *"What is your verdict
+  on the panel page?"*, and the other twelve pages' renders with the question *"What is your verdict on these
+  twelve pages?"*
+- **Verdict, verbatim** (2026-12-03): *"pages approved"*, read as covering all thirteen pages shown.
+- **Not covered:** the project file `h7-seed-prototype.kicad_pro`, whose sha256 the root's 2026-12-02 entry
+  cites. If plan 2 Task 6d adds board settings to it, that change is awaiting the owner and is recorded in the
+  board's `RECORD.md`; this re-approval says nothing about it. The same limits as the entry above apply: a
+  verdict on the drawings, not a clearance of the circuit or of any controller ruling.
+
+---
+
+## h7-seed-bench, all thirteen block pages and the root sheet, copperhead drafts repaired with akcli
+
+- **Sheets** (all under `drafted/h7-seed-bench/h7-seed-bench/`, committed by `46e7eee3`):
+  - `h7-seed-bench.kicad_sch` (root) sha256 `51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36`, with
+    `h7-seed-bench.kicad_pro` sha256 `b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a`
+  - `power.kicad_sch` sha256 `5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3`
+  - `seed.kicad_sch` sha256 `95b74408f80253b3587353f22c666153b6a14ede062c5cfa8e2cbe82c8e75580`
+  - `bypass.kicad_sch` sha256 `ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb`
+  - `audio_in.kicad_sch` sha256 `50bbf04eb309d4a84f3015bd2716dc8c329174e5031be6d60a6b4998d0144228`
+  - `audio_out.kicad_sch` sha256 `fd1c0753084fba2e2851907e25fe36ec917328d7a007b64aa17bf3dbc1c315a2`
+  - `codec.kicad_sch` sha256 `23b521877f5996ab0722037a2d1a967e6ba3d73f14bb9a8a1f0df4a0cb60b12e`
+  - `codec_sup.kicad_sch` sha256 `c125a9faf3fd4d2c66614bfd700af027110bb2c55f24009aaec4cd48d02538e4`
+  - `sai_iso.kicad_sch` sha256 `73b6f59f3185ef09624776f8617969fa2a7c4ab4de5f98b9aae44a1e6e4ed44f`
+  - `adc_drv.kicad_sch` sha256 `5b17a0a4d8f749217b09a1f637cde9963f920e83bb964233d329291037fce2ec`
+  - `supply.kicad_sch` sha256 `941d0129bdcbd209c396ae2f9ece67a7360f4419b8ac2006a697b97ee0fe2e11`
+  - `diff.kicad_sch` sha256 `4c45f29586114e9d585efcb95aa07ae1b811c8aee1b313ebc6988c6a56474a76`
+  - `panel.kicad_sch` sha256 `f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b`
+  - `io.kicad_sch` sha256 `fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0`
+- **Produced by** the h7 Seed bench board plan's Task 5: one copperhead intent per block of
+  `circuits/h7-seed-bench/board.ts`, each draft repaired with akcli op-lists and literal text edits, Footprint fields
+  written from the model; the root by `tools/draught/assemble-root.ts`. The board's `RECORD.md` and `repair/` have the
+  detail, and `repair/replay.sh` reaches every sha256 above (re-run by the task reviewer into a fresh directory).
+- **Shown** 2026-12-07 as the 600 dpi PNG renders under `renders/`, one page per message, each carrying only the
+  question *"What is your verdict on the <page> page of the bench board?"*, in the order root, power, seed, bypass,
+  audio_in, audio_out, codec, codec_sup, sai_iso, adc_drv, supply, diff, panel, io. No sheet changed between showing
+  and verdict (checked by sha256 on 2026-12-08).
+- **Verdict, verbatim** (2026-12-08): *"schematics approved"*, read as covering all fourteen sheets shown.
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** A verdict on the drawings, not a clearance of the bench circuit. It records no owner
+decision on the controller rulings the pages rest on (the CR-BENCH-* entries in `docs/h7-seed-bench/decisions.md`,
+among them the test-pad set that leaves the expression CV without a pad); each stays the controller's, and the owner
+may override it. It closes no bring-up check.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.

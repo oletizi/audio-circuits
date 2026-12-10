@@ -51,6 +51,12 @@ NONE OF `EVALUATING-DRAWINGS.md`'s CRITERIA:**
    artifact.
 1. Build or locate the copperhead intent and verify its net partition against
    the model's committed netlist export, as sets of `REF.PIN` sets.
+   A `pcb` board that has never had a schematic declares no netlist, so `make
+   draw` skips this step and prints a `NO INDEPENDENT NETLIST:` block saying the
+   check did not run (`TOOLING.md`, design change C2). Treat that as a check not
+   made, not a check passed: the binding comparison is the committed page's
+   `kicad-cli` export against the model. Never write a model-derived netlist to
+   fill the gap.
 2. Draft with copperhead, and draft more than one group arrangement. **The
    word for when to stop is `TOOLING.md`'s, it is in quotes there, and it is
    undefined** - its §2 says *"Try more than one if the first is unusable"
@@ -86,6 +92,57 @@ EXISTING PAGE."* A page already under `drafted/` that the reviewer has seen
 is not re-drafted in order to follow the loop from the top - steps 3 through
 6 run directly against it. Re-drafting a page he has accepted throws away
 work only he is positioned to have approved.
+
+## Multi-page drawing (design change C3)
+
+Copied from `TOOLING.md`, C3, which is the original; read it there in full. A board too large
+for one page is drawn one page per `include()`d block, assembled into one hierarchical KiCad
+project, and **`kicad-cli`'s export of the assembled root is the evidence of how the pages
+connect.**
+
+- **Multi-page is read from the circuit module**, which exports `drawingPages()`
+  (`tools/draught/drawing-pages.ts`), never guessed. The declaration's `sch` names the ROOT sheet
+  and its `netlist` the root's export; there is no other field.
+- **A private net is labelled by its UNPREFIXED model name** (`a_FB` is `FB` on its page), safe
+  only because its label is LOCAL. A port net is labelled by its PORT name; the root's label names
+  the PARENT net. **Every net on a page is `kind: "signal"`**: a power symbol joins every sheet by
+  name, around the root. A port reaching one pin of its block is not in the intent (copperhead
+  refuses a one-endpoint net); its hierarchical label goes on that pin.
+- **`make draw`** drafts each page into `build/draw/<board>/<block>/<block>.kicad_sch` and
+  re-papers, renders and measures each; the partition check runs per block; with no netlist the
+  `NO INDEPENDENT NETLIST:` block prints once for the board.
+- **The repair adds two op-lists**: per block, `tools/draught/hierarchical-labels.ts` (`ops`, then
+  `check` as the post-condition; deletes go by uuid, because a position match that misses is a
+  silent note in akcli); and the root, `tools/draught/assemble-root.ts` (`blank`, then `ops`).
+- **The root's arrangement is a fixed rule that fits US Letter** (`tools/draught/root-arrangement.ts`;
+  ruling CR-MODULE-ROOT-FITS-LETTER): each block a cell sized from its port count and text lengths,
+  packed tallest first, pins 100 mil apart down the west edge, or both edges when one cannot hold
+  them. A board that cannot fit is refused, naming the block. It is not a layout judged from the circuit.
+- **Every akcli root then needs `draughting/repair/root_pin_justify.py`**: akcli 0.22.0 writes no
+  justify on a sheet pin, and kicad-cli centres a long pin name across the box edge (measured).
+- **On a root, `draughting/measure/root_sheets_fit.py` is the check that every sheet symbol is on
+  the paper**: `paper_fit.py` does not measure a `(sheet ...)` box.
+- **No `.kicad_pro` is written by the C3 tooling**; a board may commit one beside its root carrying
+  only its declared ERC exclusions (the h7 module does; kicad-cli 10.0.5 honours `erc_exclusions`).
+- **Committed form**: `drafted/<circuit>/<board>/` holds `<board>.kicad_sch` (the root),
+  `<block>.kicad_sch` per block, one `RECORD.md` with a sha256 row per sheet, and `repair/` with a
+  directory per block plus `root/` and one `replay.sh` reaching every sha256.
+- **The binding check** is `registerDraftedProjectTests` (`tests/circuits/drafted-project.ts`),
+  and the three negative controls in `tests/circuits/two-block-project.test.ts` - a deleted sheet
+  pin wire, two swapped sheet pin wires, and both blocks' private `FB` drawn as the SAME global
+  label - each must fail the round trip.
+- **A block page shares with a one-page board** everything after the intent: the same draft,
+  re-paper, render and measure sequence (`tools/draught/draw-sheet.ts`), the same repair loop and
+  classes, C4's project libraries, US Letter, and no measurement withholding a page.
+
+## Project symbol libraries (design change C4)
+
+A part with no stock symbol is drawn from a project `.kicad_sym` beside the circuit. The circuit
+module exports its absolute path as `PROJECT_SYMBOL_LIBRARY`, or several as `PROJECT_SYMBOL_LIBRARIES`
+(never both); `make draw` copies each into the draft
+directory with a `${KIPRJMOD}/<file>` row, and the committed page's `sym-lib-table` names it in
+place in the repository (one copy); `repair/replay.sh` makes and checks that table. See
+`TOOLING.md`, C4.
 
 ## Running the mechanics: `make draught-doctor`, then `make draw`
 

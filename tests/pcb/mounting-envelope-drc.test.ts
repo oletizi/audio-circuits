@@ -290,7 +290,7 @@ test("INTEGRATION, real kicad-cli: a mounting hole needs board_only or SCHEMATIC
     })
     fs.writeFileSync(board, withTopLevelForms(fs.readFileSync(board, "utf8"), board, [hole]))
 
-    const report = runDrc(board, { schematicPath: path.join(dir, "pair.kicad_sch") })
+    const report = runDrc(board, { parity: "kicad", schematicPath: path.join(dir, "pair.kicad_sch") })
     measured.set(boardOnly, report.counts.schematicParity)
     console.log(
       `  board_only ${boardOnly ? "yes" : "no "}: ${report.counts.schematicParity} parity finding(s)` +

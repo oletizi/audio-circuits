@@ -2,7 +2,7 @@
  * WHAT JOINS SEPARATE PIECES OF THE POUR: ground tracks and vias, since fill by
  * definition does not.
  *
- * `docs/known-gaps.md` G313 records the owner being asked about "the narrowest
+ * `docs/known-gaps.md` G314 records the owner being asked about "the narrowest
  * bridge between pour regions". Regions are the separate pieces of fill KiCad
  * saved on a layer; what a router uses to stitch two of them together is a track
  * (or a via to another layer), and neither is copper in the fill. So the bridge

@@ -55,6 +55,18 @@ def main():
         for name, value in item["fields"].items():
             footprint.SetField(name, value)
         footprint.SetPath(pcbnew.KIID_PATH(item["path"]))
+        # The symbol's fabrication flags, each SET when the netlist carries it and CLEARED when it does not, as
+        # KiCad's own BOARD_NETLIST_UPDATER does (board_netlist_updater.cpp at 10.0.5). A library footprint can
+        # carry exclude_from_bom of its own (Connector_Wire:SolderWire-*, the SJ1-3523N); left alone, parity
+        # reports "'Exclude from bill of materials' settings differ" against a symbol that is in the BOM.
+        attributes = footprint.GetAttributes()
+        for flag, bit in (
+            ("dnp", pcbnew.FP_DNP),
+            ("exclude_from_bom", pcbnew.FP_EXCLUDE_FROM_BOM),
+            ("exclude_from_pos_files", pcbnew.FP_EXCLUDE_FROM_POS_FILES),
+        ):
+            attributes = attributes | bit if flag in item["flags"] else attributes & ~bit
+        footprint.SetAttributes(attributes)
         footprint.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(item["xMm"]), pcbnew.FromMM(item["yMm"])))
         board.Add(footprint)
 
@@ -65,10 +77,16 @@ def main():
             footprint = board.FindFootprintByReference(member["ref"])
             if footprint is None:
                 raise SystemExit("no footprint on the board for reference %s" % member["ref"])
-            pad = footprint.FindPadByNumber(member["pin"])
-            if pad is None:
+            # EVERY pad of that number, not only the first. FindPadByNumber
+            # returns ONE pad, so a footprint that repeats a number (a 6 mm
+            # push button's 1, 1, 2, 2; a USB-C shell's four SH lugs; an
+            # exposed pad split in two) was left with its other pads on no
+            # net. tests/pcb/board-model-check.test.ts turned red on that.
+            pads = [pad for pad in footprint.Pads() if pad.GetNumber() == member["pin"]]
+            if not pads:
                 raise SystemExit("footprint %s has no pad %s" % (member["ref"], member["pin"]))
-            pad.SetNet(info)
+            for pad in pads:
+                pad.SetNet(info)
 
     pcbnew.SaveBoard(spec["boardOut"], board)
 

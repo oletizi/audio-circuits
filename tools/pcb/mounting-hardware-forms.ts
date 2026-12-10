@@ -113,9 +113,10 @@ export function ruleAreaForm(opts: RuleAreaOptions): string {
  * A board `(footprint ...)` instance of the project-local mounting hole, built
  * from the library file's own bytes by `./footprint-instance.ts`.
  *
- * The library and the name are not parameters: this function exists so that
- * every mounting hole on every board and in every fixture comes from ONE file,
- * whose courtyard is the approved envelope.
+ * The footprint's name is not a parameter: this function exists so that every
+ * mounting hole on a board and in its fixtures comes from ONE file, whose
+ * courtyard is the approved envelope. The library NICKNAME is one, because it is
+ * the board's own (`pcb-board.json` `projectLibraries`).
  */
 export function mountingFootprintForm(
   libraryText: string,
@@ -138,12 +139,15 @@ export function mountingFootprintForm(
      * schematic to be compared against.
      */
     readonly boardOnly: boolean
+    /** The library nickname the board's `fp-lib-table` gives the footprint; see `PROJECT_LIBRARY`. */
+    readonly library?: string
   },
 ): string {
+  const { library = PROJECT_LIBRARY, ...rest } = opts
   return footprintInstanceForm(libraryText, where, {
-    library: PROJECT_LIBRARY,
+    library,
     name: MOUNTING_FOOTPRINT,
-    ...opts,
+    ...rest,
   })
 }
 
