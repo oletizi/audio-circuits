@@ -69,6 +69,22 @@ export const PROVENANCE_1N914 =
   "recovery rows). Cross-checked by simulation: forward drop at 10 mA under 1.0 V " +
   "(tests/sim/models.test.ts). See lib/sim/models/1N914.spice."
 
+export const PROVENANCE_SFD108 =
+  "Estimated. No manufacturer datasheet or SPICE model of the SFD108 was found (searched " +
+  "2026-12-09). Its class, germanium, rests on secondary sources: a distributor listing " +
+  "(littlediode.com: germanium, DO-7, SGS-Thomson, 100 V, 30 mA, VF max 1.0 V at 5 mA) and " +
+  "radiomuseum.org's type listing (germanium point-contact, Thomson literature; search " +
+  "summary only). The parameters are THE OA91 LINE OF THE KiCad-Spice-Library " +
+  "(Models/Diode/DIODE2.lib, commit 3d7c89f4979de2548f8503e711e3eea31c55da46, retrieved " +
+  "2026-12-09; no maker named), a documented germanium point-contact diode of the same " +
+  "case and 100 V class, used as a stand-in: renamed, type=germanium and Ikf=0 dropped, no " +
+  "numeric parameter changed. Cross-checked by simulation: drop at 5 mA under the listing's " +
+  "1.0 V maximum; in series with 10k from 5 V, a drop between 0.2 and 0.9 V, a generic " +
+  "germanium band because no source gives a figure at that current " +
+  "(tests/sim/models.test.ts). NOTHING ABOUT THE DETECTOR'S ABSOLUTE THRESHOLD MAY REST ON " +
+  "IT: with Dn06 it sets where the compressor integrator's fast path opens, and its knee " +
+  "is borrowed from another type. See lib/sim/models/SFD108.spice."
+
 export const PROVENANCE_TIP31 =
   "Vendor parameter set of a sibling voltage grade, used as a stand-in. The CAT22 card " +
   "drawing's notes exclude Q600 (a TIP31) from the BC414LC equivalence, so it takes its own " +

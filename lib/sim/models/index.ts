@@ -5,6 +5,7 @@ import {
   PROVENANCE_2N4058,
   PROVENANCE_BC168,
   PROVENANCE_BC169,
+  PROVENANCE_SFD108,
   PROVENANCE_SPF321,
   PROVENANCE_TIP31,
 } from "./cat22-provenance.ts"
@@ -190,6 +191,7 @@ const models: readonly DeviceModel[] = [
   { name: "2N4058", category: "discrete", spice: loadSpiceText("2N4058.spice"), provenance: PROVENANCE_2N4058 },
   { name: "1N914", category: "discrete", spice: loadSpiceText("1N914.spice"), provenance: PROVENANCE_1N914 },
   { name: "TIP31", category: "discrete", spice: loadSpiceText("TIP31.spice"), provenance: PROVENANCE_TIP31 },
+  { name: "SFD108", category: "behavioural", spice: loadSpiceText("SFD108.spice"), provenance: PROVENANCE_SFD108 },
 ]
 
 const byName = new Map<string, DeviceModel>(models.map(model => [model.name, model]))

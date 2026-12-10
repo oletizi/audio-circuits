@@ -95,11 +95,12 @@ test("every subcircuit-backed model's pinOrder aligns positionally with its actu
 // asserted: count alone would survive a registry that swapped an entry for a
 // duplicate; membership alone would survive one that silently grew a fourth
 // entry.
-test("the registry holds exactly its ten expected entries, no more and no fewer", () => {
+test("the registry holds exactly its eleven expected entries, no more and no fewer", () => {
   const all = allModels()
-  expect(all.length).toBe(10)
+  expect(all.length).toBe(11)
   expect(all.map(m => m.name).sort()).toEqual([
-    "1N4148", "1N914", "2N3904", "2N4058", "BC168", "BC169", "GENERIC_OPAMP", "IDEAL_OPAMP", "SPF321", "TIP31",
+    "1N4148", "1N914", "2N3904", "2N4058", "BC168", "BC169", "GENERIC_OPAMP", "IDEAL_OPAMP", "SFD108", "SPF321",
+    "TIP31",
   ])
 })
 
@@ -113,6 +114,7 @@ const CAT22_DEVICES: readonly { readonly name: string; readonly type: string }[]
   { name: "2N4058", type: "PNP" },
   { name: "1N914", type: "D" },
   { name: "TIP31", type: "NPN" },
+  { name: "SFD108", type: "D" },
 ]
 
 for (const { name, type } of CAT22_DEVICES) {
@@ -177,6 +179,28 @@ test("1N914's forward drop at 10 mA is under its datasheet maximum of 1.0 V", as
   const v = await opOf(["IF 0 a DC 10m", "D1 a 0 1N914", deviceModel("1N914").spice], ["a"])
   expect(v["a"]).toBeGreaterThan(0.5)
   expect(v["a"]).toBeLessThan(1.0)
+})
+
+test("SFD108's provenance is Estimated and forbids a detector-threshold claim", () => {
+  const p = deviceModel("SFD108").provenance
+  expect(p).toMatch(/^Estimated\./)
+  expect(p).toContain("NOTHING ABOUT THE DETECTOR'S ABSOLUTE THRESHOLD MAY REST ON IT")
+  expect(p).toMatch(/OA91/)
+  // No source states a forward figure near 0.5 mA, so the series test below uses the
+  // generic band, and the provenance has to say so.
+  expect(p).toMatch(/between 0\.2 and 0\.9 V, a generic germanium band because no source gives a figure/)
+})
+
+test("SFD108's forward drop at 5 mA is under its listed maximum of 1.0 V", async () => {
+  const v = await opOf(["IF 0 a DC 5m", "D1 a 0 SFD108", deviceModel("SFD108").spice], ["a"])
+  expect(v["a"]).toBeGreaterThan(0)
+  expect(v["a"]).toBeLessThan(1.0)
+})
+
+test("SFD108 in series with 10k from 5 V drops between 0.2 and 0.9 V (no source range at that current)", async () => {
+  const v = await opOf(["V1 in 0 DC 5", "R1 in a 10k", "D1 a 0 SFD108", deviceModel("SFD108").spice], ["a"])
+  expect(v["a"]).toBeGreaterThan(0.2)
+  expect(v["a"]).toBeLessThan(0.9)
 })
 
 test("2N3904 resolves directly to its own registered entry", () => {

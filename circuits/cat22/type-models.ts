@@ -85,8 +85,11 @@ export const TYPE_MODELS: Readonly<Record<string, TypeModel>> = {
     basis: "The registered model of the printed type: NXP's published 1N4148 parameters (lib/sim/models/1N4148.spice).",
   },
   SFD108: {
-    unmodelled: true, polarity: "diode",
-    basis: `Dn07 in each compressor's integrator; the sheet's key covers transistors only. ${NO_MODEL}`,
+    model: "SFD108", polarity: "diode",
+    basis: "The registered model of the printed type (Dn07, the second diode of each compressor " +
+      "integrator's fast path): germanium by distributor and radiomuseum listings, parameters " +
+      "Estimated from the KiCad-Spice-Library OA91 line; no detector-threshold claim may rest on " +
+      "it (docs/cat22/devices.md).",
   },
   IS920: {
     unmodelled: true, polarity: "diode",

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { buildBlock, CAT22_DESIGNATORS, joinBlocks, TYPE_MODELS } from "../../circuits/cat22/build.ts"
 import { aot, bjt, diode, res } from "../../circuits/cat22/sheet/parts.ts"
+import { COMPRESSOR_BAND1, COMPRESSORS } from "../../circuits/cat22/sheet/compressors.ts"
 import { BAND1_FILTER, INPUT_STAGES } from "../../circuits/cat22/sheet/io-and-filters.ts"
 import { METER_AMPLIFIER } from "../../circuits/cat22/sheet/summation-and-outputs.ts"
 import type { SheetBlock, SheetPart } from "../../circuits/cat22/sheet/types.ts"
@@ -17,6 +18,10 @@ function component(block: SheetBlock, role: string, supplied = {}): Component {
   if (found === undefined) throw new Error(`no component ${role}`)
   return found
 }
+
+// STRUCTURAL PLACEHOLDER, test-only: band 1's AOT resistors get "10k" so the block builds; no
+// simulation reads them.
+const COMPRESSOR_BAND1_SUPPLIED = { R101: "10k", R102: "10k", R111: "10k", R112: "10k", R117: "10k" }
 
 function block(parts: readonly SheetPart[], ports: readonly string[]): SheetBlock {
   return { block: "test_block", parts, ports, testPoints: [] }
@@ -61,6 +66,21 @@ describe("buildBlock: device types", () => {
     expect(component(BAND1_FILTER, "band1_filter_buffer_q").units[0].spiceModel).toBe("BC168")
   })
 
+  test("SFD108 maps to its registered model, and each compressor's Dn07 takes it", () => {
+    const entry = TYPE_MODELS.SFD108
+    expect("unmodelled" in entry).toBe(false)
+    if ("unmodelled" in entry) return
+    expect(entry.model).toBe("SFD108")
+    expect(entry.polarity).toBe("diode")
+    for (const [n, sheet] of COMPRESSORS.entries()) {
+      const d07 = sheet.parts.find((p) => p.designator === `D${n + 1}07`)
+      expect(d07?.type, `D${n + 1}07`).toBe("SFD108")
+    }
+    const built = buildBlock(COMPRESSOR_BAND1, COMPRESSOR_BAND1_SUPPLIED).components
+      .find((c) => c.id === "compressor_band1_rectifier_integrator_diode_2")
+    expect(built?.units[0].spiceModel).toBe("SFD108")
+  })
+
   test("pins carry the sheet's nets", () => {
     const q = component(BAND1_FILTER, "band1_filter_buffer_q")
     expect(q.units[0].pins).toEqual({
@@ -90,7 +110,7 @@ describe("buildBlock: device types", () => {
 describe("buildBlock: printed types with no model", () => {
   test("an unmodelled type names no registered model and states why", () => {
     const unmodelled = Object.entries(TYPE_MODELS).filter(([, e]) => "unmodelled" in e)
-    expect(unmodelled.map(([t]) => t).sort()).toEqual(["BFR40", "BFR80", "BZY88 C6V8", "BZY88 C9V1", "IS920", "SFD108"])
+    expect(unmodelled.map(([t]) => t).sort()).toEqual(["BFR40", "BFR80", "BZY88 C6V8", "BZY88 C9V1", "IS920"])
     for (const [type, entry] of unmodelled) {
       expect(() => deviceModel(type), type).toThrow(/Unknown device model/)
       expect(entry.basis.length, type).toBeGreaterThan(0)
@@ -98,13 +118,13 @@ describe("buildBlock: printed types with no model", () => {
   })
 
   test("a part of an unmodelled type is built under its printed type, so a simulation reaching it throws", () => {
-    const b = block([diode("D1", "test_d", "SFD108", "O1", "a", "gnd"), res("R1", "test_r", "1K", "O1", "a", "gnd")],
+    const b = block([diode("D1", "test_d", "IS920", "O1", "a", "gnd"), res("R1", "test_r", "1K", "O1", "a", "gnd")],
       ["a", "gnd"])
-    expect(component(b, "test_d").units[0].spiceModel).toBe("SFD108")
+    expect(component(b, "test_d").units[0].spiceModel).toBe("IS920")
   })
 
   test("an unmodelled diode type on a transistor is refused by kind", () => {
-    const b = block([bjt("Q1", "test_q", "SFD108", "O1", { base: "b", collector: "c", emitter: "gnd" }),
+    const b = block([bjt("Q1", "test_q", "IS920", "O1", { base: "b", collector: "c", emitter: "gnd" }),
       res("R1", "test_r", "1K", "O1", "b", "c")], ["c", "gnd"])
     expect(() => buildBlock(b)).toThrow(/Q1.*bjt cannot take diode/)
   })
