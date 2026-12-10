@@ -39,8 +39,13 @@ describe("nextProbe", () => {
     }
   })
 
+  test("the exact probe sequence for a threshold of 280 mm (index 26) is 405, 275, 340, 305, 290, 280, worked by hand", () => {
+    const widths = (indexes: readonly number[]): number[] => indexes.map((i) => 150 + 5 * i)
+    expect(widths(play(COUNT, 26).probes)).toEqual([405, 275, 340, 305, 290, 280])
+  })
+
   test("a resumed verdict map continues the same sequence", () => {
-    for (const threshold of [0, 1, 17, 30, 51]) {
+    for (let threshold = 0; threshold < COUNT; threshold++) {
       const whole = play(COUNT, threshold).probes
       for (let cut = 0; cut <= whole.length; cut++) {
         const resumed = new Map<number, SizeVerdict>()

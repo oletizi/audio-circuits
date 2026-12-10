@@ -428,8 +428,12 @@ footprint; one constant and a re-run.
 CR-BENCH-OUTLINE-SEARCH (Task 10; the method is the owner's, G340)
 
 The envelope: one side, parallel to the Eurorack panel, is fixed at 108 mm (`EURORACK_PANEL_SIDE_MM`); the depth behind the panel
-is at most 406.4 mm (`EURORACK_MAX_DEPTH_MM`) (plan decision 13, G335, G336). Candidates step 5 mm in depth from a computed lower
-bound (150 mm on the committed board and approved intent; see the implementation note below) to 405 mm, 52 candidates. A candidate
+is at most 406.4 mm (`EURORACK_MAX_DEPTH_MM`) (plan decision 13, G335, G336). Candidates step 5 mm in depth from the lower bound
+the code computes to 405 mm, 52 candidates. THE LOWER BOUND IN FORCE is the approved intent's first fit: `OUTLINE_SEARCH.bench.lowerBound`
+in `circuits/h7-seed-bench/layout/board-geometry.ts`, which is `firstFitDepth` in `zone-fit.ts` (148.3 mm on the committed board and
+intent) times the 108 mm panel side, rounded up to the next 5 mm, so 150 mm (CR-BENCH-CRITERIA-FRACTIONS, R18; Task 10 dispatch
+resolution R-a). Plan decision 13's formula (the summed top-face courtyard area over 108) is NOT what runs, and the courtyard-area
+bound of the implementation note below (80 mm) is a weaker necessary condition the search does not start from. A candidate
 past 406.4 mm is refused by name. A size "succeeds" when a run on at least one of seeds 1-4 has verdict pass.
 
 The search method, owner decision G340 (2026-12-10), REPLACES the plan's ascending walk ("the first size that succeeds is taken").
@@ -445,18 +449,17 @@ answer normally already count. Going on to the nearest 5 mm keeps spec ruling 8,
 Cost if wrong: it assumes a size that passes means every larger size passes, as the ascending walk did, so a smaller passing size
 that is not monotone with the rest can be missed. The search refuses a verdict set that contradicts it rather than searching on.
 
-CR-BENCH-OUTLINE-SEARCH, implementation note (Task 8 fix round 1, review I2)
+CR-BENCH-OUTLINE-SEARCH, courtyard-area bound (Task 8 fix round 1, review I2; cut to what is still true)
 
-The ruling's lower bound reads "the summed top-face courtyard area of the fitted parts divided by 108". Spec ruling 6 lets the
-board codec's unfitted surface-mount footprints go on either face, by room, so counting them as top-face area can overstate the
-minimum, which the upward-only search cannot recover. The bound is computed as the larger of two necessary conditions: the
-top-face-only parts' courtyards must fit the top face (area / 108), and all parts' courtyards must fit both faces together
-(area / 216); rounded up to the next 5 mm (`circuits/h7-seed-bench/layout/outline-size.ts`, `lowerBoundAreas`,
-`outlineLowerBound`). Either-face means a codec-path part (`CODEC_PATH_IDS`) with no through-hole pad; its seven through-hole
-test pads count as top-face. On the committed board: 236 top-only parts 8,596.6 mm^2, 83 either-face 720.0 mm^2; max(79.60,
-43.13) -> 80 (it was 90 counting every part as top-face). The figures are re-measured by
-`tests/circuits/h7-seed-bench-geometry.test.ts`. Neither condition is sufficient; the search decides. Cost if wrong: if the
-codec footprints must in fact go on the top face, the bound understates by one or two steps, which costs only search time.
+`outlineLowerBound` (`circuits/h7-seed-bench/layout/outline-size.ts`, `lowerBoundAreas`) is NOT the search's start; the ruling above
+names the bound in force. It is a weaker necessary condition, kept and re-measured by `tests/circuits/h7-seed-bench-geometry.test.ts`.
+Spec ruling 6 lets the board codec's unfitted surface-mount footprints go on either face, by room, so counting them as top-face
+area could overstate the minimum. The bound is therefore the larger of two necessary conditions: the top-face-only parts'
+courtyards must fit the top face (area / 108), and all parts' courtyards must fit both faces together (area / 216), rounded up to
+the next 5 mm. Either-face means a codec-path part (`CODEC_PATH_IDS`) with no through-hole pad; its seven through-hole test pads
+count as top-face. On the committed board: 236 top-only parts 8,596.6 mm^2, 83 either-face 720.0 mm^2; max(79.60, 43.13) -> 80.
+Neither condition is sufficient; the search decides. The earlier text of this note described the method as an upward-only walk and
+the cost of understating as extra steps; that is cut, because the search now bisects and never probes below its start.
 
 CR-BENCH-CRITERIA-COLUMNS (R13, superseded in its mechanism by R18)
 

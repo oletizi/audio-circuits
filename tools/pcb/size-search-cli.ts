@@ -23,16 +23,16 @@
  * seed passed (the envelope has no solution, and the failing checks are printed); 2 on a refusal, including
  * `SEARCH STOPPED`: a size at which no seed passed and some seed's run refused, so nobody judged it (Task 10 review
  * I-1). A stopped search resumes on relaunch, replays the recorded verdicts without an engine run, and re-runs the
- * refused seeds.
+ * refused seeds. 4 when the smallest passing candidate was found but the two-sizes rule is unmet (`./size-search-exit.ts`
+ * says why it is neither 0 nor 2). The mapping lives there so it is tested.
  */
 import path from "node:path"
 import { boardPath, loadPcbBoardConfig, PCB_BOARD_FILE } from "./board-config.ts"
-import { outlineCandidates, SEARCH_STOPPED, SIZE_SEARCH_FILE, sizeKey, type SizeRecord } from "./size-search.ts"
+import { outlineCandidates, SIZE_SEARCH_FILE, sizeKey, type SizeRecord } from "./size-search.ts"
 import { searchOutlineBisect } from "./size-search-bisect.ts"
+import { closing, listing, refusal } from "./size-search-exit.ts"
 
 export const OUTLINE_SEARCH_EXPORT = "OUTLINE_SEARCH"
-/** The exit when every size was judged and none passed; distinct from 0 (found) and 2 (refused or stopped). */
-const EXHAUSTED = 3
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
 
@@ -98,23 +98,13 @@ try {
 
   const outcome = await searchOutlineBisect(config, candidates, seeds, { jobs })
   const records: readonly SizeRecord[] = outcome.records
-  for (const r of records) {
-    console.log(`${sizeKey(r)}  identity ${r.identity}`)
-    for (const s of r.seeds) console.log(`  seed ${s.seed}: ${s.verdict}${s.failing.length > 0 ? ` - ${s.failing.join("; ")}` : ""}`)
-  }
+  for (const line of listing(records)) console.log(line)
   console.log(`records: ${path.join(config.dir, SIZE_SEARCH_FILE)}`)
-  if (outcome.kind === "found") {
-    const answer = candidates[outcome.answer]
-    console.log(`DONE: the smallest passing candidate is ${answer === undefined ? "?" : sizeKey(answer)}`)
-    process.exit(0)
-  }
-  console.log(
-    `DONE: the largest candidate, ${sizeKey(candidates[candidates.length - 1] ?? { width: 0, height: 0 })}, was judged by the engine and no seed passed, ` +
-      "so what fails is not for want of room; no smaller size was tried (decision G340). The failing checks are listed above.",
-  )
-  process.exit(EXHAUSTED)
+  const end = closing(outcome, candidates)
+  for (const line of end.lines) console.log(line)
+  process.exit(end.code)
 } catch (error) {
-  const message = error instanceof Error ? error.message : String(error)
-  console.error(message.startsWith(SEARCH_STOPPED) ? message : `REFUSED: ${message}`)
-  process.exit(2)
+  const failed = refusal(error)
+  console.error(failed.line)
+  process.exit(failed.code)
 }

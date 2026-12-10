@@ -5,14 +5,14 @@
  * (controller ruling R2), so the side parallel to the panel is the board's HEIGHT, fixed at `EURORACK_PANEL_SIDE_MM`;
  * the depth behind the panel is its WIDTH, which may not exceed `EURORACK_MAX_DEPTH_MM`.
  *
- * Task 10's size search steps the depth up in 5 mm from a lower bound. `outlineLowerBound` below is the courtyard-area
+ * Task 10's size search takes its candidates in 5 mm steps of depth from a lower bound up to the envelope; it never probes below it. `outlineLowerBound` below is the courtyard-area
  * bound; the search starts higher, at the approved intent's first fit (`OUTLINE_SEARCH`, `./board-geometry.ts`;
  * Task 10 dispatch resolution R-a), which is never below it. Until that search sets `OUTLINE_SIZE`, the size is the
  * first 5 mm step at or above that first fit, for the criteria render only.
  *
- * THE METHOD (CR-BENCH-OUTLINE-SEARCH's implementation note, docs/h7-seed-bench/decisions.md). The search only steps
- * UP, so a bound that overstates the minimum loses the shortest board without a signal, while one that understates
- * costs only extra steps. Spec ruling 6 puts every fitted part on the top face but lets the board codec's unfitted
+ * THE METHOD (CR-BENCH-OUTLINE-SEARCH's implementation note, docs/h7-seed-bench/decisions.md). The search never probes
+ * below its lower bound, so a bound that overstates the minimum loses the shortest board without a signal, while one that
+ * understates costs at most about one extra probe. Spec ruling 6 puts every fitted part on the top face but lets the board codec's unfitted
  * surface-mount footprints go on either face, by room, so their area is not necessarily top-face area. The bound is
  * the larger of two, each a necessary condition:
  * - the top-face-only parts' courtyards must fit the top face: `topOnlyArea / 108`;

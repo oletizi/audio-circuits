@@ -44,7 +44,7 @@ describe("searchOutlineBisect", () => {
     const calls: string[] = []
     const lines: string[] = []
     const outcome = await searchOutlineBisect(config, candidates, [1], { jobs: 1, run: { engineHalf: stub(280, calls) }, log: (l) => lines.push(l) })
-    expect(calls[0]).toBe("405x108")
+    expect(calls).toEqual(["405x108", "275x108", "340x108", "305x108", "290x108", "280x108"])
     expect(new Set(calls).size).toBe(calls.length)
     expect(calls.length).toBeLessThanOrEqual(7)
     expect(outcome.kind).toBe("found")
@@ -75,5 +75,25 @@ describe("searchOutlineBisect", () => {
     const calls: string[] = []
     await expect(searchOutlineBisect(config, candidates, [1], { jobs: 1, run: { engineHalf: stub(280, calls, [405]) }, log: () => undefined })).rejects.toThrow(SEARCH_STOPPED)
     expect(calls).toEqual(["405x108"])
+  }, 300_000)
+
+  test("a relaunch after SEARCH STOPPED at a later probe replays the earlier probes without an engine run and re-runs the refused seed", async () => {
+    const config = loadPcbBoardConfig(copyBenchBoard(path.join(freshTempScratch("size-bisect-relaunch-"), "board")))
+    const first: string[] = []
+    await expect(searchOutlineBisect(config, candidates, [1], { jobs: 1, run: { engineHalf: stub(280, first, [305]) }, log: () => undefined })).rejects.toThrow(SEARCH_STOPPED)
+    expect(first).toEqual(["405x108", "275x108", "340x108", "305x108"])
+    const second: string[] = []
+    const outcome = await searchOutlineBisect(config, candidates, [1], { jobs: 1, run: { engineHalf: stub(280, second) }, log: () => undefined })
+    expect(second).toEqual(["305x108", "290x108", "280x108"])
+    expect(outcome.kind === "found" && candidates[outcome.answer]?.width).toBe(280)
+  }, 600_000)
+
+  test("an answer with no larger size left to run, and fewer than two sizes end to end, is found-unmet and says so", async () => {
+    const config = loadPcbBoardConfig(copyBenchBoard(path.join(freshTempScratch("size-bisect-unmet-"), "board")))
+    const lines: string[] = []
+    const only = candidates.slice(-1)
+    const outcome = await searchOutlineBisect(config, only, [1], { jobs: 1, run: { engineHalf: stub(0, []) }, log: (l) => lines.push(l) })
+    expect(outcome).toMatchObject({ kind: "found-unmet", answer: 0, endToEndSizes: 1 })
+    expect(lines.some((l) => l.startsWith("END-TO-END RULE UNMET"))).toBe(true)
   }, 300_000)
 })
