@@ -58,3 +58,15 @@ export const BAND_AOT: Readonly<Record<BandNumber, readonly [string, string, str
   3: ["R301", "R302", "R311", "R312", "R317"],
   4: ["R401", "R402", "R411", "R412", "R417"],
 }
+
+// The stage-a start values (controller ruling R1): Rn01 = Rn02 = 100k, Rn11 = Rn12 = Rn17 =
+// 10k, keyed by each band's designators. A starting point for the fit, not a value of the
+// card: Task 2's termination check and pin DC run use it, Task 3 uses it as x0.
+function stageAStart(band: BandNumber): Readonly<Record<string, string>> {
+  const [r01, r02, r11, r12, r17] = BAND_AOT[band]
+  return { [r01]: "100k", [r02]: "100k", [r11]: "10k", [r12]: "10k", [r17]: "10k" }
+}
+
+export const CAT35_STAGE_A_START: Readonly<Record<BandNumber, Readonly<Record<string, string>>>> = {
+  1: stageAStart(1), 2: stageAStart(2), 3: stageAStart(3), 4: stageAStart(4),
+}
