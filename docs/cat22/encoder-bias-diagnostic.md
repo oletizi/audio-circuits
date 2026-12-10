@@ -106,19 +106,51 @@ Recorded with their signs, gate and drain against source; no bounds are applied.
 These are readings of the figures above, not separate checks.
 
 - **The shunt FETs are fully on at rest.** In every band, Qn01 and Qn02 (SPF321_SHUNT) sit at
-  Vgs about +0.48 V with Vds near 0: each compressor's attenuator is at its lowest
-  resistance with no signal. The FET sources sit on Qn00's emitter (test point 30 in band 3,
-  1.67 V). Qn00's base is set by Rn00 15K from the 9.1 V rail against Rn01 and Rn02, two
-  placeholder AOTs. The gates follow the control line (test point 29 in band 3, 2.79 V)
-  through Rn04, and through the Rn10-Rn13 divider with the placeholder Rn11 and Rn12. Both
-  ends of that Vgs therefore rest on placeholder values. This is what keeps the
-  small-signal NR contribution low (`transcription-simulated.md`, "Encoder composition",
-  routing; U36).
+  Vgs about +0.48 V with Vds near 0, so each compressor's attenuator is at its lowest
+  resistance with no signal. In Dolby A these FETs are expected to be off at rest. The FET
+  sources sit on Qn00's emitter (test point 30 in band 3, 1.67 V). Qn00's base is set by
+  Rn00 15K from the 9.1 V rail against Rn01 and Rn02, two placeholder AOTs. Qn01's gate
+  reaches the control line (test point 29 in band 3, 2.79 V) through Rn04 330K. Qn02's gate
+  reaches it through Rn13 and the Rn10-Rn12 divider, where Rn11 and Rn12 are placeholders.
+  The placeholder sweep below tests whether the placeholder values account for it.
 - **DC levels that differ from the manual's.** The compressor outputs (pins B, H, L, R)
   sit at 3.07-3.09 V and the common line at 3.06 V. The 360 manual gives 6.8 V for Qn05 e
   (p. 61) [ed-360-manual]. Q531's collector (test point 60) sits at 8.90 V against 3.0 V
   ± 0.5 V (p. 60, note 2, and p. 61; see U34). Which part of the model causes each gap is
   not established. The placeholder AOT values are one candidate, because they set the
-  compressors' bias.
+  compressors' bias; the sweep below moves the common source.
 - **Other levels.** tp33 (the reference point) 7.89 V; pin 8 0 V (AC-coupled through C533,
   returned by R534 and, in record, R544).
+
+## Placeholder sweep (Simulated, logged, not asserted)
+
+Recorded by `tests/circuits/cat22-encoder-bias-sweep.test.ts`. It uses the same encoder
+(mode record, bandsOff []) and the same rails, input and load. The AOTs on the shunt FETs'
+source and gate paths are scaled: Rn01 and Rn02 (Qn00's base to ground, which sets the common
+source) and Rn11 and Rn12 (the Qn02 gate divider). They are scaled ×0.1 and ×10 from the
+placeholder 10k, first all four together and then one pair at a time, in all four bands at
+once. Every other value is unchanged, and no part is added or changed. The figures are Vgs in
+volts, gate against source. SPF321_SHUNT's VTO is -3.058 V (`lib/sim/models/SPF321_SHUNT.spice`),
+so a Vgs below that is pinched off.
+
+| Setting | Q101 | Q102 | Q201 | Q202 | Q301 | Q302 | Q401 | Q402 | band 3 source (V) | Vgs < 0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| placeholder (×1) | 0.477 | 0.476 | 0.477 | 0.476 | 0.476 | 0.475 | 0.476 | 0.475 | 1.669 | 0 |
+| Rn01, Rn02, Rn11, Rn12 ×0.1 | 0.507 | 0.507 | 0.507 | 0.507 | 0.506 | 0.506 | 0.506 | 0.506 | 0.074 | 0 |
+| Rn01, Rn02 ×0.1 | 0.507 | 0.506 | 0.507 | 0.506 | 0.506 | 0.506 | 0.506 | 0.506 | 0.074 | 0 |
+| Rn11, Rn12 ×0.1 | 0.477 | 0.477 | 0.477 | 0.477 | 0.476 | 0.476 | 0.476 | 0.476 | 1.669 | 0 |
+| Rn01, Rn02, Rn11, Rn12 ×10 | -3.337 | -3.391 | -3.337 | -3.391 | -3.364 | -3.417 | -3.364 | -3.417 | 6.319 | 8 |
+| Rn01, Rn02 ×10 | -3.338 | -3.343 | -3.338 | -3.343 | -3.364 | -3.370 | -3.364 | -3.370 | 6.319 | 8 |
+| Rn11, Rn12 ×10 | 0.477 | 0.472 | 0.477 | 0.472 | 0.476 | 0.471 | 0.476 | 0.471 | 1.669 | 0 |
+
+**Verdict: the placeholder cause is supported by the sweep.**
+- Raising Rn01 and Rn02 ×10 (100k each) lifts the common source to 6.32 V in band 3. Every
+  shunt FET then goes to Vgs -3.34 to -3.42 V, past VTO, so all of them are off at rest.
+- Rn11 and Rn12 alone move Vgs by at most 0.005 V.
+- At ×0.1 every FET stays on.
+
+So the forward-biased gates at the placeholder values follow from Rn01 and Rn02 being too
+low. They are not evidence of a fault in gate polarity, the SPF321_SHUNT model or the
+control-divider topology. The sweep does not test those three: it shows only that the
+placeholder values are enough to explain the bias. Fitted Rn01/Rn02 values are expected to
+put the FETs off at rest, as ×10 does here.

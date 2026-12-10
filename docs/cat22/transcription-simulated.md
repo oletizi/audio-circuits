@@ -173,8 +173,9 @@ sets no tolerance for the card-input path itself, and this record does not propo
 Every figure in this section is **Simulated** unless it says otherwise.
 
 - **Network:** `cat22Card({ supplied, bandsOff, composition: "stock", mode: "none" })`
-  (`circuits/cat22/index.ts`) joins every carried block. It has 476 components, one per carried sheet part, each id in
-  `CAT22_DESIGNATORS` and each designator mapped to one id
+  (`circuits/cat22/index.ts`) joins every carried block. It has 494 components: the 476
+  transcribed sheet parts, one per carried part, each id in `CAT22_DESIGNATORS` and each
+  designator mapped to one id, plus the 18 model additions (U33; ids prefixed model_)
   (`tests/circuits/cat22-card.test.ts`). The structural tests build it with a test-only
   placeholder for every supplied value; no simulation uses that placeholder.
 - **Band-off rule** (`decision.md`, "Operator decisions, as made", item 5): `bandsOff: [1, 2]`
@@ -441,7 +442,9 @@ figure records how the model behaves with those values, not how the card behaves
   contact. Input pin 10, output pin 4 read at 1e12 ohm.
 - **Operating point:** converges (asserted). 50 BJTs, none outside |Vbe| 0.45-0.80 V or
   |Vce| > 0.3 V (logged, not asserted). The shunt FETs Qn01/Qn02 sit at Vgs about +0.48 V,
-  fully on at rest. The table and readings are in `encoder-bias-diagnostic.md`.
+  fully on at rest. A sweep of the placeholder AOTs supports the placeholder cause: Rn01 and
+  Rn02 ×10 turn every shunt FET off (Vgs -3.34 to -3.42 V), and Rn11 and Rn12 barely move it.
+  The table, the sweep and the readings are in `encoder-bias-diagnostic.md`.
 - **Routing at 1 kHz (small signal), per volt at pin 10:**
 
 | Quantity | Mode record | Mode none |
@@ -452,11 +455,13 @@ figure records how the model behaves with those values, not how the card behaves
 | common line | 0.03451 | 0.03450 |
 | tp33 (direct path) | 1.0028 | - |
 
-  pin 4 in record differs from none by **0.375 dB**. The brief's check asks for more than
-  1 dB, so **this check fails** (U36). The link reaches the output stage: pin 7 follows
-  pin 8 in record and is 40 dB below it in none. The NR signal is small because the
-  compressors rest at full attenuation (band outputs pin B 0.0025, pin H 0.166, pin L
-  0.0022, pin R 0.0041). Pin 10 to tp33 is nonzero (asserted).
+  pin 4 in record differs from none by **0.375 dB**, more than the 0.1 dB asserted. With
+  mode none, pin 7 is **40.72 dB** below pin 8, against the 20 dB asserted, so the open link
+  isolates. These two checks replace the brief's "more than 1 dB" by controller ruling
+  (Task 6 fix round 1, a plan defect). The 1 dB expectation moves to the fitting plan (U36).
+  In record, pin 7 follows pin 8. The NR signal is small, and the band outputs are low at
+  rest (pin B 0.0025, pin H 0.166, pin L 0.0022, pin R 0.0041), with the shunt FETs fully on
+  at the placeholder values. Pin 10 to tp33 is nonzero (asserted).
 - **Response 20 Hz-20 kHz, pin 4 / pin 10, record (logged, not asserted):**
 
 | Hz | 20 | 43 | 93 | 200 | 431 | 928 | 2000 | 4310 | 9280 | 20000 |

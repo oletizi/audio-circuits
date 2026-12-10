@@ -122,22 +122,30 @@ overrides". The text below is kept as the record of the question.
   simulation with the compressors in place of the held outputs (U31); or a measured BC168
   hFE and Vbe.
 
-### U36. The encoder's record-mode routing check: 0.375 dB, not more than 1 dB
+### U36. The encoder's record-mode routing: 0.375 dB with placeholder AOT values
 
-- **Question.** Large-signal plan Task 6 asks that pin 10 to pin 4 at 1 kHz differ by more
-  than 1 dB between mode `"record"` and mode `"none"`, to show the record link reaches the
-  output stage. With the placeholder AOT values (10k each) it differs by 0.375 dB
-  (Simulated; `transcription-simulated.md`, "Encoder composition"). The link itself is
-  there: pin 7 follows pin 8 in record and is 40 dB below it in none. The NR signal is only
-  0.033 of the input, because every compressor's shunt FETs rest fully on (Vgs about +0.48
-  V; `encoder-bias-diagnostic.md`), and both ends of that Vgs are set through placeholder AOT
-  resistors (Rn01, Rn02, Rn11, Rn12). Whether the fitted AOT values bring the difference over
-  1 dB is not established. The check is left failing with its figures; no tolerance or value
-  was changed.
-- **Blocks.** The routing check of Task 6 as written, and with it a clean
-  `bun test tests/circuits/`.
-- **Would close it.** An operator ruling on the check under placeholder values, or the
-  fitting plan's AOT values, then a re-run.
+- **Question.** Large-signal plan Task 6 asked that pin 10 to pin 4 at 1 kHz differ by more
+  than 1 dB between mode `"record"` and mode `"none"`. With the placeholder AOT values (10k
+  each) the difference is 0.375 dB (Simulated; `transcription-simulated.md`, "Encoder
+  composition"). The link itself is there: pin 7 follows pin 8 in record and sits 40.7 dB
+  below it in none. The NR signal is only 0.033 of the input, and every compressor's shunt
+  FETs rest fully on (Vgs about +0.48 V; `encoder-bias-diagnostic.md`).
+- **Controller ruling (Task 6 fix round 1): a plan defect.** The 1 dB check assumed a live NR
+  signal, which the placeholder values do not give. Task 6 now asserts that record and none
+  differ by more than 0.1 dB, and that with mode none pin 7 is at least 20 dB below pin 8.
+  **The 1 dB expectation moves to the fitting plan**, which re-asserts it with fitted AOT
+  values.
+- **Cause of the FET bias: the placeholder cause is supported by a sweep**
+  (`encoder-bias-diagnostic.md`, "Placeholder sweep").
+  - Rn01 and Rn02 ×10 lift the common source from 1.67 V to 6.32 V (band 3). Every shunt FET
+    then goes to Vgs -3.34 to -3.42 V, past SPF321_SHUNT's VTO of -3.058 V, so all are off.
+  - Rn11 and Rn12 alone move Vgs by at most 0.005 V.
+  - ×0.1 leaves every FET on.
+
+  The sweep does not test gate polarity, the SPF321_SHUNT model or the control-divider
+  topology; it shows that the placeholder values suffice to explain the bias.
+- **Blocks.** The 1 dB routing claim and any claim on the NR contribution at low level.
+- **Would close it.** The fitting plan's AOT values, then the 1 dB check re-asserted.
 
 ## Tools
 

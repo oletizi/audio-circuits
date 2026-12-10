@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
 import { CAT22_ENCODER_RAILS, cat22Card } from "../../circuits/cat22/index.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
+import { PIN_ALIASES } from "../../circuits/cat22/sheet/exclusions.ts"
 import { LINE_AMPLIFIER, POWER_SUPPLY } from "../../circuits/cat22/sheet/line-and-power.ts"
 import { METER_AMPLIFIER } from "../../circuits/cat22/sheet/summation-and-outputs.ts"
 import { resolveNetwork } from "../../lib/model/control-state.ts"
@@ -72,6 +73,13 @@ describe("encoder composition: structure", () => {
     }
     expect(record.ports.pin_7).toBe(record.ports.pin_8)
     expect(none.ports.pin_7).not.toBe(none.ports.pin_8)
+  })
+
+  test("the stock composition keeps every PIN_ALIASES port; the encoder drops only pin N (pin_12, line amplifier)", () => {
+    for (const alias of PIN_ALIASES) expect(STOCK.ports[alias.pin], alias.pin).toBe(alias.net)
+    const enc = encoder("none", [])
+    const dropped = PIN_ALIASES.filter((a) => enc.ports[a.pin] === undefined).map((a) => a.pin)
+    expect(dropped).toEqual(["pin_n"])
   })
 
   test("the stock card is unchanged by the options: every carried block, the meter and power supply too", () => {
@@ -159,7 +167,10 @@ async function nrLevels(mode: "record" | "none"): Promise<string> {
 }
 
 describe("encoder composition: routing at 1 kHz (small signal)", () => {
-  test("pin 10 to pin 4 is nonzero in record mode, and differs from mode none by more than 1 dB", async () => {
+  // Controller ruling (Task 6 fix round 1): the brief's "record against none > 1 dB" assumed a
+  // live NR signal on pin 8, which the placeholder AOT values do not give (U36). It is replaced
+  // by these two checks; the 1 dB expectation moves to the fitting plan.
+  test("pin 10 to pin 4 is nonzero in record mode, and differs from mode none by more than 0.1 dB", async () => {
     const record = await gainAt(encoder("record", []), ENCODER_OUTPUT, 1000)
     const none = await gainAt(encoder("none", []), ENCODER_OUTPUT, 1000)
     const db = 20 * Math.log10(record / none)
@@ -167,7 +178,17 @@ describe("encoder composition: routing at 1 kHz (small signal)", () => {
       `difference ${db.toFixed(3)} dB`)
     for (const mode of ["record", "none"] as const) console.log(`routing 1 kHz, ${mode}, per volt at pin_10: ${await nrLevels(mode)}`)
     expect(record).toBeGreaterThan(0)
-    expect(Math.abs(db)).toBeGreaterThan(1)
+    expect(Math.abs(db)).toBeGreaterThan(0.1)
+  }, 600_000)
+
+  test("with mode none, pin 7 is at least 20 dB below pin 8 (the open link isolates)", async () => {
+    const network = encoder("none", [])
+    const s = sampleAt(await sweepNets(network, ENCODER_ENV, { pointsPerDecade: 1, startHz: 1000, stopHz: 1000 },
+      ["pin_7", "pin_8"]), 1000)
+    const isolation = 20 * Math.log10(abs(s.at("pin_8")) / abs(s.at("pin_7")))
+    console.log(`routing 1 kHz, none: pin_8 ${abs(s.at("pin_8")).toExponential(4)}, pin_7 ` +
+      `${abs(s.at("pin_7")).toExponential(4)}, pin_7 ${isolation.toFixed(2)} dB below pin_8`)
+    expect(isolation).toBeGreaterThanOrEqual(20)
   }, 600_000)
 
   test("pin 10 to tp33 (the direct path) is nonzero", async () => {

@@ -38,7 +38,7 @@ import { FILTER_BLOCKS } from "./blocks/filters.ts"
 import { OUTPUT_BLOCKS } from "./blocks/outputs.ts"
 import { SUMMATION_BLOCKS } from "./blocks/summation.ts"
 import { buildNetwork, CARD_BLOCKS, joinBlocks } from "./build.ts"
-import { checkCompositionOptions, compositionBlocks, recordLink } from "./composition.ts"
+import { checkCompositionOptions, compositionBlocks, ENCODER_OMITTED, recordLink } from "./composition.ts"
 import type { Cat22Composition, Cat22Mode } from "./composition.ts"
 import { applyModelAdditions, CAT22_MODEL_ADDITIONS } from "./model-additions.ts"
 import type { SuppliedValues } from "./build.ts"
@@ -68,13 +68,24 @@ if (stockNames !== CARD_BLOCKS.map((b) => b.block).join(",")) {
 
 // The card's ports: every net a carried block declares as a port (edge pins, rails, the
 // chassis earth, the reference point tp33, the common line), under its own name; each edge
-// pin drawn on an already-named node (PIN_ALIASES) under its pin name, where a carried block
-// has that node (the encoder has no pin_12, so no pin N); and the ground port.
-function cardPorts(blocks: readonly SheetBlock[]): Readonly<Record<string, string>> {
+// pin drawn on an already-named node (PIN_ALIASES) under its pin name; and the ground port.
+// An alias is left out only when its node belongs to a block the composition omits (the
+// encoder has no pin_12, so no pin N); an alias whose node no block has throws.
+function partNets(blocks: readonly SheetBlock[]): ReadonlySet<string> {
+  return new Set(blocks.flatMap((b) => b.parts.flatMap((p) => Object.values(p.pins))))
+}
+
+function cardPorts(blocks: readonly SheetBlock[], omitted: readonly SheetBlock[]): Readonly<Record<string, string>> {
   const ports: Record<string, string> = {}
-  const nets = new Set(blocks.flatMap((b) => b.parts.flatMap((p) => Object.values(p.pins))))
+  const nets = partNets(blocks)
+  const omittedNets = partNets(omitted)
   for (const n of blocks.flatMap((b) => b.ports)) ports[n] = n
-  for (const alias of PIN_ALIASES) if (nets.has(alias.net)) ports[alias.pin] = alias.net
+  for (const alias of PIN_ALIASES) {
+    if (nets.has(alias.net)) ports[alias.pin] = alias.net
+    else if (!omittedNets.has(alias.net)) {
+      throw new Error(`cat22Card: PIN_ALIASES ${alias.pin} names ${alias.net}, which no carried or omitted block has`)
+    }
+  }
   ports.ground = "gnd" // the port key resolveNetwork requires (lib/model/net-preference.ts)
   return ports
 }
@@ -88,7 +99,8 @@ function cardPorts(blocks: readonly SheetBlock[]): Readonly<Record<string, strin
 export function cat22Card(options: Cat22CardOptions): Network {
   checkCompositionOptions(options.composition, options.mode)
   const blocks = compositionBlocks(options.composition, cardBlocks(options.bandsOff))
-  const sheet = buildNetwork(joinBlocks("cat22_card", blocks), options.supplied, cardPorts(blocks))
+  const omitted = options.composition === "encoder" ? ENCODER_OMITTED : []
+  const sheet = buildNetwork(joinBlocks("cat22_card", blocks), options.supplied, cardPorts(blocks, omitted))
   const card = applyModelAdditions(sheet, CAT22_MODEL_ADDITIONS)
   return options.mode === "record" ? recordLink(card) : card
 }
