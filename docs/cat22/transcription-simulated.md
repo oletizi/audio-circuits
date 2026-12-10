@@ -446,9 +446,11 @@ figure records how the model behaves with those values, not how the card behaves
   contact. Input pin 10, output pin 4 read at 1e12 ohm.
 - **Operating point:** converges (asserted). 50 BJTs, none outside |Vbe| 0.45-0.80 V or
   |Vce| > 0.3 V (logged, not asserted). The shunt FETs Qn01/Qn02 sit at Vgs about +0.48 V,
-  fully on at rest. A sweep of the placeholder AOTs supports the placeholder cause: Rn01 and
-  Rn02 ×10 turn every shunt FET off (Vgs -3.34 to -3.42 V), and Rn11 and Rn12 barely move it.
-  The table, the sweep and the readings are in `encoder-bias-diagnostic.md`.
+  fully on at rest. The placeholder values are sufficient to explain the bias (sweep); the
+  cause is not established. Rn01 and Rn02 ×10 turn every shunt FET off (Vgs -3.34 to
+  -3.42 V), and Rn11 and Rn12 barely move it. At the fitted values every shunt FET rests off
+  (Vgs -3.23 to -3.46 V). The tables, the sweep and the readings are in
+  `encoder-bias-diagnostic.md`.
 - **Routing at 1 kHz (small signal), per volt at pin 10:**
 
 | Quantity | Mode record | Mode none |
@@ -462,7 +464,8 @@ figure records how the model behaves with those values, not how the card behaves
   pin 4 in record differs from none by **0.715 dB**, more than the 0.1 dB asserted. With
   mode none, pin 7 is **46.46 dB** below pin 8, against the 20 dB asserted, so the open link
   isolates. These two checks replace the brief's "more than 1 dB" by controller ruling
-  (Task 6 fix round 1, a plan defect). The 1 dB expectation moves to the fitting plan (U36).
+  (Task 6 fix round 1, a plan defect). The 1 dB expectation moved to the fitting plan (U36).
+  At the fitted values the difference is 9.460 dB, and U36 is closed.
   In record, pin 7 follows pin 8. The NR signal is small, and the band outputs are low at
   rest (pin B 0.0051, pin H 0.318, pin L 0.0046, pin R 0.0081), with the shunt FETs fully on
   at the placeholder values. Pin 10 to tp33 is nonzero (asserted).

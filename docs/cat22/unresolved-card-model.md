@@ -121,8 +121,26 @@ overrides". The text below is kept as the record of the question.
 - **Would close it.** Re-reading the addition stage's bias parts at 300 dpi; a
   simulation with the compressors in place of the held outputs (U31); or a measured BC168
   hFE and Vbe.
+- **The fitted card (fitting plan, Task 4).** In the whole encoder (mode record, pin 10 at
+  0 V), with the fitted values and the fitted SPF321_SHUNT, tp60 is **2.993 V**, inside
+  3.0 V ± 0.5 V. tp59 is 6.756 V (p. 61: 6.6 V) and tp58 3.012 V (Simulated;
+  `encoder-bias-diagnostic.md`, "Fitted values").
+  - Here the compressors stand in place of the held outputs. Their outputs sit at
+    7.36-7.45 V and the common line at 7.38 V, not 6.8 V.
+  - So the 3.81 V figure comes with the held-output assumption, and the encoder figure with
+    the fitted values. Both rest on the BC414B stand-in.
+  - Which input caused the gap is still not established. U34 stays open for the
+    controller to decide.
 
 ### U36. The encoder's record-mode routing: under 1 dB with placeholder AOT values
+
+**Closed 2026-12-10** (fitting plan, Task 4). With the fitted values (`CAT22_SUPPLIED`) and the
+fitted SPF321_SHUNT, pin 10 to pin 4 at 1 kHz (small signal) is 4.9882 per volt in mode
+record and 1.6786 in mode none: **9.460 dB** apart, more than the 1 dB asserted (Simulated;
+`tests/circuits/cat22-encoder-fitted.test.ts`, `encoder-bias-diagnostic.md`, "Fitted
+values"). The NR signal (pin 8) is 1.445 per volt in record. Every shunt FET rests off (Vgs
+-3.23 to -3.46 V, against VTO -3 V). With mode none, pin 7 is 73.5 dB below pin 8. The text
+below is kept as the record of the question.
 
 - **Question.** Large-signal plan Task 6 asked that pin 10 to pin 4 at 1 kHz differ by more
   than 1 dB between mode `"record"` and mode `"none"`. With the placeholder AOT values (10k
@@ -137,8 +155,8 @@ overrides". The text below is kept as the record of the question.
   differ by more than 0.1 dB, and that with mode none pin 7 is at least 20 dB below pin 8.
   **The 1 dB expectation moves to the fitting plan**, which re-asserts it with fitted AOT
   values.
-- **Cause of the FET bias: the placeholder cause is supported by a sweep**
-  (`encoder-bias-diagnostic.md`, "Placeholder sweep").
+- **Cause of the FET bias: the placeholder values are sufficient to explain the bias
+  (sweep); the cause is not established** (`encoder-bias-diagnostic.md`, "Placeholder sweep").
   - Rn01 and Rn02 ×10 lift the common source from 1.67 V to 6.32 V (band 3). Every shunt FET
     then goes to Vgs -3.34 to -3.42 V, past SPF321_SHUNT's VTO (-3.058 V for the stand-in,
     -3 V fitted), so all are off.
@@ -146,7 +164,9 @@ overrides". The text below is kept as the record of the question.
   - ×0.1 leaves every FET on.
 
   The sweep does not test gate polarity, the SPF321_SHUNT model or the control-divider
-  topology; it shows that the placeholder values suffice to explain the bias.
+  topology; it shows that the placeholder values suffice to explain the bias. The fitted
+  values show every shunt FET off at rest (common source 6.19-6.31 V), consistent with that;
+  they do not test those three either.
 - **Blocks.** The 1 dB routing claim and any claim on the NR contribution at low level.
 - **Would close it.** The fitting plan's AOT values, then the 1 dB check re-asserted.
 

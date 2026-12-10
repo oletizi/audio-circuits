@@ -11,7 +11,8 @@ Rn17) take the test-only STRUCTURAL PLACEHOLDER, 10k each
 22K (Estimated) from `CAT22_WORKING_VALUES`. The devices are stand-ins (`devices.md`):
 BC168/BC169 and 2N4058 Estimated, SPF321 and SPF321_SHUNT Estimated, SFD108 Estimated. So
 these figures show how this model biases with these values; they are not the card's bias,
-and the isolated fixtures of the previous plan stay the bias gate.
+and the isolated fixtures of the previous plan stay the bias gate. The last section, "Fitted
+values", uses the fitting plan's fitted values instead.
 
 ## Conditions
 
@@ -154,7 +155,8 @@ below VTO is pinched off.
 These are with the fitted FET. The rows that moved did so by at most 2 mV; the stand-in's
 figures are in `fitted-fet-moves.md`. The off counts are the same against either VTO.
 
-**Verdict: the placeholder cause is supported by the sweep.**
+**Verdict: the placeholder values are sufficient to explain the bias (sweep); the cause is
+not established.**
 - Raising Rn01 and Rn02 ×10 (100k each) lifts the common source to 6.32 V in band 3. Every
   shunt FET then goes to Vgs -3.34 to -3.42 V, past VTO, so all of them are off at rest.
 - Rn11 and Rn12 alone move Vgs by at most 0.005 V.
@@ -163,5 +165,52 @@ figures are in `fitted-fet-moves.md`. The off counts are the same against either
 So Rn01 and Rn02 at ×10 alone are sufficient to turn every shunt FET off. The forward-biased
 gates at the placeholder values are not evidence of a fault in gate polarity, the SPF321_SHUNT model or the
 control-divider topology. The sweep does not test those three: it shows only that the
-placeholder values are enough to turn the FETs off. It does not show that the card's fitted
-values do so; that remains open until fitting.
+placeholder values are enough to turn the FETs off. It did not show that the card's fitted
+values do so. They do: at the fitted values every shunt FET rests off ("Fitted values",
+below). That is consistent with the placeholder values explaining the bias. It does not test
+gate polarity, the model or the divider either.
+
+## Fitted values
+
+Recorded by `tests/circuits/cat22-encoder-fitted.test.ts`, "diagnostics" (the fitting plan's
+Task 4). Logged, not asserted: each figure is checked to be finite and counted.
+- **Network.** The same encoder (mode record, bandsOff []), the same rails, input and load.
+- **Values.** The fitted AOT values (`CAT22_SUPPLIED`, `circuits/cat22/fitted-values.ts`) in
+  place of the placeholder, and the fitted SPF321_SHUNT (VTO -3 V, BETA 1.11e-4).
+- **Evidence.** Simulated, from models that include Estimated devices. The fitted values are
+  Estimated, and band 2's fail the Cat. 35 printed ranges (`fitting.md`).
+
+**Shunt FETs at rest, against the fitted VTO (-3 V).** Every Qn01 and Qn02 is below VTO, so all
+eight are off at rest. Under the placeholder values all eight were on (Vgs about +0.48 V).
+
+| Band | Qn01 Vgs (V) | Qn02 Vgs (V) | Vds (V) | Common source (V) |
+|---|---|---|---|---|
+| 1 | -3.238 | -3.462 | 0.011 | 6.223 |
+| 2 | -3.324 | -3.324 | 0.002 | 6.305 |
+| 3 | -3.237 | -3.454 | 0.012 | 6.195 |
+| 4 | -3.233 | -3.454 | 0.012 | 6.191 |
+
+**Pin 8 / pin 10 at 1 kHz** (small signal, the NR signal per volt in): 1.4450 (3.20 dB) in
+mode record, 1.4792 (3.40 dB) in mode none. With the placeholder values it was 0.06325 and
+0.06568 (`transcription-simulated.md`).
+
+| Per volt at pin 10, 1 kHz | Mode record | Mode none |
+|---|---|---|
+| pin 4 | 4.9882 | 1.6786 |
+| pin 8 | 1.4450 | 1.4792 |
+| pin 7 | 1.4450 | 0.000312 |
+| common line | 1.4867 | 1.4873 |
+| pins B, H, L, R | 0.0489, 8.734, 0.937, 0.0853 | 0.0489, 8.732, 0.936, 0.0853 |
+
+Pin 4 in record differs from none by 9.460 dB, and the U36 1 dB check passes. With mode none,
+pin 7 is 73.5 dB below pin 8.
+
+**tp60 (Q531's collector, U34): 2.993 V**, against 3.0 V ± 0.5 V (p. 60, note 2, and p. 61)
+[ed-360-manual]: inside the tolerance. tp59 (Q530 e) is 6.756 V, against 6.6 V on p. 61, and
+tp58 is 3.012 V. With the placeholder values tp60 was 8.90 V in this network. The
+full-summing-node fixture, with its outputs held at 6.8 V, gave 3.81 V.
+
+**Compressor output DCs, against 6.8 V (p. 61, Qn05 e)** [ed-360-manual]: pin B 7.387 V,
+pin H 7.447 V, pin L 7.361 V and pin R 7.357 V, with the common line at 7.379 V. All are
+0.56-0.65 V above 6.8 V and inside the Cat. 35 output-DC range of 6-8 V. Under the
+placeholder values they were 3.07-3.09 V.

@@ -43,7 +43,7 @@ Code: `circuits/cat22/fit/cat35-harness.ts` (the per-band harness),
 - **Summing line: loaded as on the card, not clamped.**
   - The summation block and the tone switch on it (`SUMMATION_BLOCKS`), as transcribed.
   - The other three bands' Rn09, each returned to an ideal DC source at that band's output
-    DC (`CAT35_OUTPUT_DC`).
+    DC (`CAT35_OUTPUT_DC`; for the fitted card's gate, `CAT35_FITTED_DC`, "Task 4").
   - Only the band under test is driven, so the other outputs carry no signal. Their output
     impedance is the approximation.
   - No source sits on `summation_common_line`. A test asserts this and that all four Rn09
@@ -111,8 +111,9 @@ Code: `circuits/cat22/fit/cat35-harness.ts` (the per-band harness),
 - `CAT35_SUMMING_DC` (summation_common_line): 7.468958 V. The harness records it but does
   not force it onto the line.
 - The drive pins sit before the coupling capacitors Cn00, so the AOT values do not set them.
-  The output and common-line DCs do depend on the AOT values. Task 4 re-checks all three
-  with the fitted values.
+  The output and common-line DCs do depend on the AOT values. Task 4 re-checked all three
+  with the fitted values: the outputs and the common line moved by more than 1%, so the
+  fitted card has its own record ("Task 4", below).
 - Undriven, each band's follower emitter DC in the harness matches the encoder
   composition's within 0.003%. The test's limit is 2%.
 
@@ -358,7 +359,9 @@ and the smallest is R211 171 ohm.
 ### Gate (operator decision 4), on the rounded values and FET
 
 `tests/circuits/cat22-fitted.test.ts`. The output must land inside the AC range (Gain 16-18,
-Law 1 55-65, Law 2 67-77 mV) and the output-DC range (6-8 V).
+Law 1 55-65, Law 2 67-77 mV) and the output-DC range (6-8 V). The table is at the R5 record
+(the harness as the fit ran it). Since Task 4 the test runs at the fitted card's own DC
+record; the result is the same ("Task 4", below).
 
 | Band | Gain AC (mV) | Law 1 AC (mV) | Law 2 AC (mV) | Output DC (V) | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -415,3 +418,68 @@ The shape check influenced no fitted value. Every band's best candidate passes i
 chose between no candidates. G1 (pc-01, pc-04, pc-07) and G3 (pc-03, pc-06, pc-09) are
 checked, with no influence, and no `informedBy` names them. Band 2 passes the shape check
 while failing the printed ranges: its law has the right shape but too little compression.
+
+## Task 4: the fitted card in the whole encoder
+
+Every figure is Simulated, from models that include Estimated devices.
+`tests/circuits/cat22-encoder-fitted.test.ts` and `-fixture.ts`.
+- **Network.** `cat22Card({ supplied: CAT22_SUPPLIED, composition: "encoder", mode, bandsOff: [] })`;
+  mode "none" for the gate, as in Task 2. The fitted FET.
+- **Pin 10** is held by an ideal source at 0 V.
+- **Drive** as in Task 2 (`measureSettled`, `CAT35_RUN`), offset at the fitted card's pin DC.
+
+### Pin DC re-check (1%): fails on the outputs and the common line
+
+The R5 record (`cat35-dc.ts`, stage-a start values, stand-in FET) against the encoder
+operating point at the fitted values and the fitted FET (`cat35EncoderOperatingPoint`):
+
+| Band | Drive pin: R5 / fitted (V), difference | Output: R5 / fitted (V), difference |
+| --- | --- | --- |
+| 1 | 10.383216 / 10.383172, 0.0004% | 7.478667 / 7.386616, **1.23%** |
+| 2 | 7.630540 / 7.630534, 0.0001% | 7.460649 / 7.447276, 0.18% |
+| 3 | 9.312882 / 9.312792, 0.0010% | 7.480137 / 7.360993, **1.59%** |
+| 4 | 9.308527 / 9.308435, 0.0010% | 7.480115 / 7.356756, **1.65%** |
+
+The common line is 7.468958 / 7.378603 V, **1.21%**. The `CAT35_OUTPUT_DC` and
+`CAT35_SUMMING_DC` tests are red, and they are left red.
+
+**Step 3, recompute.** The fitted card's record is `CAT35_FITTED_DC`
+(`circuits/cat22/fit/cat35-dc-fitted.ts`). Its producer is
+`bun run tools/cat22-cat35-dc-run.ts --fitted`, and a test re-runs it to 1 µV.
+- The R5 record is unchanged: Task 2's checks and the fit were made with it.
+- The harness now takes its DC record by name:
+  - `cat35HarnessFixture` and `measureCat35*` keep `CAT35_R5_DC`;
+  - `cat35HarnessFixtureAt` and `measureCat35At` take a record.
+- `cat22-fitted.test.ts` (Task 3's gate) now uses `CAT35_FITTED_DC`.
+
+Task 3's gate, re-run at the fitted record: bands 1, 3 and 4 pass, and band 2 fails all three
+conditions on AC, as at the R5 record. The largest AC move is 0.020 mV (band 4 Law 2, 71.906
+to 71.926 mV). The control DCs did not move at the printed 0.1 mV, and the p. 68 AC figures
+moved by at most 0.002 mV.
+**A refit decision is the controller's.**
+
+### Cat. 35 gate in the whole encoder
+
+Encoder composition against the harness, both at `CAT35_FITTED_DC`, AC in mV:
+
+| Band | Gain: encoder / harness | Law 1 | Law 2 | Output DC, encoder (V) | Gate |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 16.912 / 16.941 | 59.346 / 59.384 | 71.885 / 71.954 | 7.377-7.387 | passes |
+| 2 | 15.814 / 15.814 (low) | 51.986 / 51.981 (low) | 82.949 / 82.933 (high) | 7.445-7.447 | **fails, all three on AC** |
+| 3 | 16.987 / 17.028 | 59.611 / 59.689 | 71.796 / 71.900 | 7.351-7.361 | passes |
+| 4 | 17.035 / 17.035 | 59.514 / 59.510 | 71.940 / 71.926 | 7.347-7.357 | passes |
+
+- The encoder agrees with the harness within 0.021 dB (band 3, Gain), inside Task 2's
+  termination criterion of 0.05 dB. Output DCs agree within 0.1 mV.
+- Control DC in the encoder: within 0.8 mV of the harness. For example, band 1 gives 3.0762,
+  3.4475 and 3.7030 V.
+- Band 2 is red in the encoder as in the harness. No band that passes in the harness fails in
+  the encoder.
+- Every run settled at 0.5 s, in 2.4-3.4 s of wall-clock time each.
+
+### Routing (U36) and diagnostics
+
+Pin 10 to pin 4 at 1 kHz, small signal: 4.9882 in mode record and 1.6786 in mode none,
+**9.460 dB** apart. That is more than 1 dB, so U36 is closed (`unresolved-card-model.md`).
+The diagnostics (shunt FETs off at rest, pin 8 / pin 10, tp60 2.993 V, compressor output
+DCs) are in `encoder-bias-diagnostic.md`, "Fitted values".
