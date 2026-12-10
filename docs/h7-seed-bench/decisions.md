@@ -602,5 +602,10 @@ its placer takes --clearance 0.25 and its board edge clearance is 0.5 (placement
 the patched value are both 0.5. Tests: tests/krt/edge-margin-patch.test.ts runs the real engine (fails on the unpatched one: margin 2.0,
 setbacks of 0.5, 1.0, 1.5 refused, seat at 2.0); tests/pcb/settled-geometry.test.ts, which pinned the old coupling as a known false
 positive, now asserts the patched behaviour and keeps its 2.0 mm cross-check through --board-edge-clearance. Proof run: 160x108 seed 1
-on the patched engine, in a scratch directory; NOT YET FINISHED when this entry was written. Cost if wrong: an edge part now seats as close as the board's copper-edge clearance, so a
+on the patched engine, in a scratch directory (run-layout-cli, about 4h40): J22-J37 all 16 at 0.500 mm courtyard-to-edge (pcbnew,
+centrelines), edge_connector 0 (155x108 seed 1 before: 16 of 16 at 2.000, edge_connector 16); unseated 21 (was 38); grade 86 violations
+{zone_containment 53, decap_distance 28, zone_exclusive 3, legality 2}, oob_count 24 (was 114 and 41). Verdict still fail. One check
+regressed: routed-survey fails on five /GND vias at 0.45/0.2 mm under the 0.8/0.4 floor, laid by the router's KiCad-oracle via ladder
+(py_router/kicad_oracle.py:2137 hard-codes a 0.45/0.2 rung), a router path this placement reached and 155x108 seed 1 did not; it is not
+in the code this patch changes and is not fixed here. Cost if wrong: an edge part now seats as close as the board's copper-edge clearance, so a
 part whose body must stand further in needs a band that says so; the patch is local and acquire refuses loudly if it stops applying.
