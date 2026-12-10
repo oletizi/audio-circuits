@@ -8,7 +8,8 @@
  *     blocks' parts put on their side (R33) (`./run-stage.ts`);
  *  2. seed: `place_seed.py` against the intent resolved on that input, unlocked parts only;
  *  3. grade the placement: an EARLY REPORT, recorded and deciding nothing (the probe's gate is Task 9's policy check);
- *  4. pour GND on B.Cu (`route_planes.py`); 5. route every net with the fab floor (`route.py`);
+ *  4. pour GND on B.Cu (`route_planes.py`); 5. route with the fab floor (`route.py`): the fine-pitch parts' nets
+ *     first (`./route-order.ts`), then every net;
  *  6. refill (`kicad-cli pcb drc --refill-zones --save-board`) on the routed board staged beside the canonical project;
  *  7. the checks on the final routed board (`./run-checks.ts`), Task 9's listed as not implemented (R31).
  *
@@ -39,6 +40,7 @@ import { inputSet, seedInputBoard, sha256Text, withBoard, type InputEntry, type 
 import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-flags.ts"
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { layoutCheckNames } from "./run-checks-layout.ts"
+import { FINE_PITCH_FLOOR_KEY, literalNetPattern, routeOrder } from "./route-order.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
@@ -191,11 +193,40 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   }
   const routed = path.join(steps, "routed.kicad_pcb")
   const routeKeep = fabKeepingFlags(policy, "route")
-  const routeArgv = [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input: poured, output: routed }), "--nets", "*", "--fab-overrides", config.fabFloor, ...routeKeep]
-  checkArgv(operationPolicy(policy, "route"), routeArgv.slice(2), policy, true)
+  const routeArgvFor = (input: string, output: string, nets: readonly string[]): string[] => {
+    const argv = [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), "--nets", ...nets, "--fab-overrides", config.fabFloor, ...routeKeep]
+    checkArgv(operationPolicy(policy, "route"), argv.slice(2), policy, true)
+    return argv
+  }
+  const keepRoute = keepingNote(routeKeep, "route")
+  // FINE-PITCH NETS FIRST (ruling R33 step 5, ./route-order.ts): the nets on the board's fine-pitch parts, measured
+  // from the placed board, are routed before the rest so their escapes are not walled in. The second pass routes
+  // every net on the first pass's output; route.py skips a net already routed.
+  const order = routeOrder(poured, config.fabFloor, net)
+  let routeInput = poured
+  const routeLogs: { readonly label: string; readonly output: string }[] = []
+  const routeProjects: { readonly label: string; readonly project: string }[] = []
+  if (order.firstNets.length > 0) {
+    const fine = path.join(steps, "routed-fine.kicad_pcb")
+    const fineArgv = routeArgvFor(poured, fine, order.firstNets.map(literalNetPattern))
+    const first = runStep("route-fine-pitch", fineArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
+    const parts = order.fineParts.map((p) => `${p.ref} ${p.pitchMm}`).join(", ")
+    const fineNote = `FIRST PASS: the template's "--nets {net1} {net2}" is the ${order.firstNets.length} net(s) on the board's fine-pitch parts (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm, tools/pcb/route-order.ts: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required`
+    chain.steps.push(record(first, routeT, [fineNote, keepRoute].filter((n) => n !== null).join("; ")))
+    routeLogs.push({ label: "route-fine-pitch", output: first.output })
+    routeProjects.push({ label: "route-fine-pitch", project: path.join(steps, "routed-fine.kicad_pro") })
+    if (first.exit !== 0 || !fs.existsSync(fine)) {
+      chain.stoppedAt = `route-fine-pitch: route.py exited ${String(first.exit)}`
+      return
+    }
+    routeInput = fine
+  }
+  const routeArgv = routeArgvFor(routeInput, routed, ["*"])
   const route = runStep("route", routeArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
-  const routeNote = 'the template\'s "--nets {net1} {net2}" (the preflight fixture\'s two nets) is "--nets *", every net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required'
-  chain.steps.push(record(route, routeT, [routeNote, keepingNote(routeKeep, "route")].filter((n) => n !== null).join("; ")))
+  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${order.firstNets.length > 0 ? ", on the fine-pitch pass's output" : `; no fine-pitch pass, the board has no part with a pad pitch below ${order.thresholdMm} mm and a routable net`}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required`
+  chain.steps.push(record(route, routeT, [routeNote, keepRoute].filter((n) => n !== null).join("; ")))
+  routeLogs.push({ label: "route", output: route.output })
+  routeProjects.push({ label: "route", project: path.join(steps, "routed.kicad_pro") })
   if (route.exit !== 0 || !fs.existsSync(routed)) {
     chain.stoppedAt = `route: route.py exited ${String(route.exit)}`
     return
@@ -226,8 +257,8 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   chain.candidate = final
   chain.checks = await runChecks({
     config, repoRoot: engine.repoRoot, final, placement, panel: await panelFor(config, final), logDir,
-    engineProjects: [{ label: "pour", project: path.join(steps, "poured.kicad_pro") }, { label: "route", project: path.join(steps, "routed.kicad_pro") }],
-    engineLogs: [{ label: "pour", output: pour.output }, { label: "route", output: route.output }],
+    engineProjects: [{ label: "pour", project: path.join(steps, "poured.kicad_pro") }, ...routeProjects],
+    engineLogs: [{ label: "pour", output: pour.output }, ...routeLogs],
     enginePython: engine.python, engineDir: engine.dir,
   })
 }
