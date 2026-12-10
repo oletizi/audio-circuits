@@ -63,5 +63,6 @@ document in this directory uses these ids. The private repository files material
 | `unresolved-card-model.md` | P1 plan, final review | Unresolved questions, continued (U31-U36): what the card model needs before a whole-card simulation, per-designator models, the nodes with no DC path, the tp60 discrepancy (with the fitted card's figure), the drawing tools and the jfet kind, the encoder routing check (closed by the fitting plan) |
 | `fitting.md` | Fitting plan, 2-4 | The Cat. 35 fixtures: the per-band harness and the encoder composition, their settling rule, the pin DC run, the measured cost per measurement, the termination check and the fixture the fit uses; the fit driver, how its stages run, and the launch record; the fit record (stage costs, grid table, fitted values, gate, control-DC and p. 68 records, shape check); the fitted card in the whole encoder (the Cat. 35 gate, the pin DC re-check and the fitted card's DC record, the U36 routing figure) |
 | `fitted-fet-moves.md` | Fitting plan, 3 | Every logged figure the fitted SPF321_SHUNT moved, stand-in against fitted, with the cause |
+| `held-out-g4.md` | Fitting plan, 5 | The held-out G4 comparison: the definitions, the two digitizations of pc-10 curve A (method, tick residuals, metric differences), the proposed G4 tolerance set before the comparison, the comparison and its limits |
 
-Index checked against the files in this directory on 2026-12-09. Start with `decision.md`.
+Index checked against the files in this directory on 2026-12-10. Start with `decision.md`.
