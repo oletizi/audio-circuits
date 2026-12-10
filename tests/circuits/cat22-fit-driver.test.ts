@@ -7,6 +7,8 @@ import type { LogRecord, Manifest } from "../../tools/cat22-fit/log.ts"
 import { isCandidateFailure, runStage } from "../../tools/cat22-fit/run.ts"
 import type { Evaluate, Scored, StageSpec } from "../../tools/cat22-fit/run.ts"
 import { bestRecord, commitAot, FET_GRID, rankGrid } from "../../tools/cat22-fit/select.ts"
+import { shapeCheck } from "../../tools/cat22-fit/shape.ts"
+import type { Cat35Measure } from "../../circuits/cat22/fit/objective.ts"
 import { cat35Evaluator, decodeStageLog, fitManifest, modelFiles, STAGE_OPTIONS, stageAPoint } from "../../tools/cat22-fit/stage-config.ts"
 import { CAT35_FIT_FIXTURE, CAT35_RUN } from "../../circuits/cat22/fit/cat35-harness.ts"
 import { STAND_IN_FET } from "../../circuits/cat22/fit/fet-candidate.ts"
@@ -269,6 +271,28 @@ describe("the real stage configuration", () => {
     expect(Number.isFinite(s.cost)).toBe(true)
     expect(s.cost).toBeGreaterThan(0)
   }, 60_000)
+})
+
+describe("shape check (G1, G3)", () => {
+  const m = (condition: "gain" | "law1" | "law2", inputRms: number, outputAcRms: number, controlDc: number): Cat35Measure =>
+    ({ band: 1, condition, inputRms, outputAcRms, outputDc: 7, controlDc })
+
+  test("a compressing law with a rising control line passes", () => {
+    const s = shapeCheck([m("gain", 0.002, 0.017, 3.1), m("law1", 0.01, 0.06, 3.5), m("law2", 0.05, 0.072, 3.7)])
+    expect(s).toMatchObject({ outputRises: true, incrementalGainFalls: true, controlRises: true, passes: true })
+  })
+
+  test("an output that falls from Law 1 to Law 2 fails G1; a falling control line fails G3", () => {
+    expect(shapeCheck([m("gain", 0.002, 0.018, 3.1), m("law1", 0.01, 0.0694, 3.5), m("law2", 0.05, 0.0638, 3.6)]).g1).toBe(false)
+    expect(shapeCheck([m("gain", 0.002, 0.017, 3.1), m("law1", 0.01, 0.06, 3.5), m("law2", 0.05, 0.072, 3.4)]).g3).toBe(false)
+  })
+
+  test("incremental gain that rises with level fails G1", () => {
+    const s = shapeCheck([m("gain", 0.002, 0.017, 3.1), m("law1", 0.01, 0.02, 3.5), m("law2", 0.05, 0.072, 3.7)])
+    expect(s.outputRises).toBe(true)
+    expect(s.incrementalGainFalls).toBe(false)
+    expect(s.g1).toBe(false)
+  })
 })
 
 describe("candidate-failure classes (ruling R7)", () => {
