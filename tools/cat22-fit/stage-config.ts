@@ -104,6 +104,15 @@ function engineVersion(): string {
   return `eecircuit-engine ${v}`
 }
 
+// The manifest of an evidence-run log (evidence.ts): the same files, fixture, engine and run
+// settings as the fit's, with that run's own options.
+export function evidenceManifest(band: BandNumber, options: JsonValue): Manifest {
+  return {
+    files: hashFiles([...SOURCES, "tools/cat22-fit/evidence.ts", ...modelFiles(band)], REPO_ROOT),
+    fixture: CAT35_FIT_FIXTURE, engine: engineVersion(), run: { ...CAT35_RUN }, options,
+  }
+}
+
 function pointsJson(points: readonly StagePoint[]): JsonValue {
   return points.map((p) => ({ fet: { vto: p.fet.vto, beta: p.fet.beta }, x0: [...p.x0] }))
 }

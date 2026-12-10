@@ -463,7 +463,9 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
 - **O3. Band 2's failed gate needs its own explicit ruling** (item 1), separate from
   approving the tolerances. No fixture is generated before it. It says whether the
   provisional fit may be used and where (option (a), (b) or (c)), and whether to run the band
-  2 diagnostic and the shared-point refinement (option (a)) first.
+  2 diagnostic and the shared-point refinement (option (a)) first. **Ruled: evidence
+  first.** Both searches run, and the ruling on use waits on their results
+  (`band2-evidence.md`).
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
 

@@ -20,6 +20,9 @@ import type { BandNumber } from "../../circuits/cat22/index.ts"
 
 export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [k: string]: JsonValue }
 export type Stage = "a" | "b" | "c"
+// A log's stage: a fit stage, or the band 2 evidence run's refinement ("r") or map ("m")
+// (docs/cat22/band2-evidence.md, evidence.ts).
+export type LogStage = Stage | "r" | "m"
 
 export interface Manifest {
   readonly files: Readonly<Record<string, string>> // repo-relative path -> sha256
@@ -29,7 +32,7 @@ export interface Manifest {
   readonly options: JsonValue
 }
 
-export interface CandidateKey { readonly stage: Stage; readonly band: BandNumber; readonly x: readonly number[]; readonly fet: FetCandidate }
+export interface CandidateKey { readonly stage: LogStage;readonly band: BandNumber; readonly x: readonly number[]; readonly fet: FetCandidate }
 
 export type LogRecord =
   | { readonly kind: "evaluated"; readonly key: CandidateKey; readonly cost: number; readonly violation: number;
@@ -119,9 +122,9 @@ function band(v: unknown): BandNumber {
   throw new Error(`band ${String(v)} is not 1-4`)
 }
 
-function stage(v: unknown): Stage {
-  if (v === "a" || v === "b" || v === "c") return v
-  throw new Error(`stage ${String(v)} is not a, b or c`)
+function stage(v: unknown): LogStage {
+  if (v === "a" || v === "b" || v === "c" || v === "r" || v === "m") return v
+  throw new Error(`stage ${String(v)} is not a, b, c, r or m`)
 }
 
 function condition(v: unknown): Cat35Condition {

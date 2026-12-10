@@ -13,7 +13,7 @@ import type { FetCandidate } from "../../circuits/cat22/fit/fet-candidate.ts"
 import type { Cat35Measure } from "../../circuits/cat22/fit/objective.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import { appendRecord, keyString, openLog, readLog } from "./log.ts"
-import type { CandidateKey, LogRecord, Manifest, Stage } from "./log.ts"
+import type { CandidateKey, LogRecord, LogStage, Manifest, Stage } from "./log.ts"
 import { bestRecord, FET_GRID, rankGrid, sameFet } from "./select.ts"
 import type { GridRow } from "./select.ts"
 import { decodeStageLog, realStageSpec, stageAPoint } from "./stage-config.ts"
@@ -25,7 +25,7 @@ export interface StagePoint { readonly fet: FetCandidate; readonly x0: readonly 
 export interface StageSpec {
   readonly logPath: string
   readonly manifest: Manifest
-  readonly stage: Stage
+  readonly stage: LogStage
   readonly band: BandNumber
   readonly points: readonly StagePoint[] // stage b: one per grid point; a and c: one
   readonly options: NelderMeadOptions
