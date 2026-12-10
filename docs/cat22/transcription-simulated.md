@@ -172,8 +172,8 @@ sets no tolerance for the card-input path itself, and this record does not propo
 
 Every figure in this section is **Simulated** unless it says otherwise.
 
-- **Network:** `cat22Card({ supplied, bandsOff })` (`circuits/cat22/index.ts`) joins every
-  carried block. It has 476 components, one per carried sheet part, each id in
+- **Network:** `cat22Card({ supplied, bandsOff, composition: "stock", mode: "none" })`
+  (`circuits/cat22/index.ts`) joins every carried block. It has 476 components, one per carried sheet part, each id in
   `CAT22_DESIGNATORS` and each designator mapped to one id
   (`tests/circuits/cat22-card.test.ts`). The structural tests build it with a test-only
   placeholder for every supplied value; no simulation uses that placeholder.
@@ -181,9 +181,10 @@ Every figure in this section is **Simulated** unless it says otherwise.
   removes exactly R109 and R209; `[n]` removes exactly Rn09, for each band. Nothing else
   changes.
 - **Not simulable yet:** the parts whose printed types have no model (`devices.md`, "Types
-  with no model"): Q703, Q704, Dn07, D600, D601, ZD600, ZD601. The routes to a whole-card
-  simulation are U31 (`unresolved-card-model.md`). No run in this section reaches
-  them.
+  with no model"): Q703, Q704, D600, D601, ZD600, ZD601 (Dn07, SFD108, now has an Estimated
+  model). The routes to a whole-card simulation are U31 (`unresolved-card-model.md`). No
+  run in this section reaches them; the encoder composition leaves them out ("Encoder
+  composition", below).
 - **Test:** `tests/circuits/cat22-card.test.ts` (asserted checks) and
   `tests/circuits/cat22-summing-node.test.ts` (the full-node figures, logged).
 
@@ -423,3 +424,49 @@ that changes the small-signal loading of D531, D532 and R537 on the common line.
 resistors' own AC admittance is small beside the 10 µF capacitors' (16 ohm at 1 kHz against
 533 kohm), and the difference is nearly flat from 20 Hz to 1 kHz, which fits a bias effect.
 This is a reading of the figures, not a separate run.
+
+## Encoder composition
+
+Every figure in this section is **Simulated**. Recorded by
+`tests/circuits/cat22-encoder.test.ts` and `tests/circuits/cat22-encoder-fixture.ts`. The 20
+compressor AOT resistors take the test-only STRUCTURAL PLACEHOLDER (10k each), so every
+figure records how the model behaves with those values, not how the card behaves.
+
+- **Network:** `cat22Card({ composition: "encoder", mode })` (`circuits/cat22/index.ts`,
+  `composition.ts`): the stock card (494 components) less the line amplifier, the power
+  supply and the meter amplifier (72 parts), 422 components (asserted). The five rails
+  (`rail_18v`, `rail_10v`, `rail_9v1`, `rail_3v8`, `rail_3v2`) are ports, driven at
+  `CAT22_ENCODER_RAILS`, the sheet's labels (Documented; asserted that every rail has an
+  entry). Mode `"record"` merges pin_7 into pin_8, S1's record position as an ideal closed
+  contact. Input pin 10, output pin 4 read at 1e12 ohm.
+- **Operating point:** converges (asserted). 50 BJTs, none outside |Vbe| 0.45-0.80 V or
+  |Vce| > 0.3 V (logged, not asserted). The shunt FETs Qn01/Qn02 sit at Vgs about +0.48 V,
+  fully on at rest. The table and readings are in `encoder-bias-diagnostic.md`.
+- **Routing at 1 kHz (small signal), per volt at pin 10:**
+
+| Quantity | Mode record | Mode none |
+|---|---|---|
+| pin 4 | 1.7526 | 1.6786 |
+| pin 8 (NR signal) | 0.03266 | 0.03391 |
+| pin 7 | 0.03266 | 0.000312 |
+| common line | 0.03451 | 0.03450 |
+| tp33 (direct path) | 1.0028 | - |
+
+  pin 4 in record differs from none by **0.375 dB**. The brief's check asks for more than
+  1 dB, so **this check fails** (U36). The link reaches the output stage: pin 7 follows
+  pin 8 in record and is 40 dB below it in none. The NR signal is small because the
+  compressors rest at full attenuation (band outputs pin B 0.0025, pin H 0.166, pin L
+  0.0022, pin R 0.0041). Pin 10 to tp33 is nonzero (asserted).
+- **Response 20 Hz-20 kHz, pin 4 / pin 10, record (logged, not asserted):**
+
+| Hz | 20 | 43 | 93 | 200 | 431 | 928 | 2000 | 4310 | 9280 | 20000 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| bandsOff [] (dB) | 4.47 | 4.63 | 4.85 | 4.88 | 4.86 | 4.87 | 4.90 | 4.78 | 4.96 | 6.11 |
+| bandsOff [1, 2] (dB) | 4.36 | 4.46 | 4.49 | 4.49 | 4.49 | 4.48 | 4.47 | 4.65 | 5.06 | 6.19 |
+
+  Output 2's direct-path gain alone is 1 + R548/R547 = 4.50 dB. The two rows differ by at
+  most 0.40 dB.
+- **Transient smoke run:** 1 kHz sine, 0.1 V peak at pin 10, 20 ms, max step 20 µs. It
+  completes, and the pin 4 and tp33 traces pass `validateTrace` (1009 samples each)
+  (asserted). Over 10-20 ms, pin 4 peaks at 0.1752 V about its mean (-0.0002 V), and tp33
+  at 0.1002 V about 7.888 V (logged, not asserted).

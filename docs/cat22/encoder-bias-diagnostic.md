@@ -1,0 +1,124 @@
+# CAT22 encoder composition: bias diagnostic
+
+Every figure here is **Simulated** and is diagnostic evidence only: **logged, not asserted**.
+It is recorded by `tests/circuits/cat22-encoder.test.ts` ("operating point"), the first
+operating point of the connected noise-reduction path. Summary and the other encoder
+figures: `transcription-simulated.md`, "Encoder composition".
+
+**Caveat: placeholder AOT values.** The 20 compressor AOT resistors (Rn01, Rn02, Rn11, Rn12,
+Rn17) take the test-only STRUCTURAL PLACEHOLDER, 10k each
+(`tests/circuits/cat22-placeholder.ts`); their values come from the fitting plan. R502 is
+22K (Estimated) from `CAT22_WORKING_VALUES`. The devices are stand-ins (`devices.md`):
+BC168/BC169 and 2N4058 Estimated, SPF321 and SPF321_SHUNT Estimated, SFD108 Estimated. So
+these figures show how this model biases with these values; they are not the card's bias,
+and the isolated fixtures of the previous plan stay the bias gate.
+
+## Conditions
+
+- Network: `cat22Card({ composition: "encoder", mode: "record", bandsOff: [] })`, 422
+  components (the stock card's 494 less the 72 parts of the line amplifier, the power supply
+  and the meter amplifier), with the model additions (U33).
+- Rails: ideal DC sources at `CAT22_ENCODER_RAILS`, the sheet's labels: 18, 10, 9.1, 3.8 and
+  3.2 V.
+- Input pin 10 held at 0 V by an ideal source; pin 4 read at 1e12 ohm.
+- The operating point converged.
+
+## Bipolar transistors
+
+Bounds used only to flag, from the previous plan: |Vbe| 0.45-0.80 V and |Vce| > 0.3 V.
+50 BJTs, **none flagged**.
+
+| Designator | Model | Vbe (V) | Vce (V) | Flag |
+|---|---|---|---|---|
+| Q500 | BC169 | 0.556 | 8.118 | - |
+| Q501 | 2N4058 | 0.670 | 8.563 | - |
+| Q502 | 2N4058 | 0.647 | 10.132 | - |
+| Q503 | BC169 | 0.654 | 8.577 | - |
+| Q520 | BC169 | 0.595 | 7.793 | - |
+| Q521 | BC169 | 0.585 | 9.411 | - |
+| Q522 | 2N4058 | 0.701 | 10.112 | - |
+| Q181 | 2N4058 | 0.642 | 7.605 | - |
+| Q182 | BC168 | 0.654 | 8.273 | - |
+| Q280 | 2N4058 | 0.659 | 8.590 | - |
+| Q281 | BC168 | 0.655 | 5.604 | - |
+| Q282 | BC168 | 0.614 | 8.786 | - |
+| Q283 | BC168 | 0.643 | 11.014 | - |
+| Q380 | BC169 | 0.645 | 8.699 | - |
+| Q381 | 2N4058 | 0.633 | 9.943 | - |
+| Q480 | BC169 | 0.645 | 8.704 | - |
+| Q481 | 2N4058 | 0.634 | 9.939 | - |
+| Q100 | BC168 | 0.602 | 16.331 | - |
+| Q104 | 2N4058 | 0.610 | 14.403 | - |
+| Q105 | BC168 | 0.526 | 14.926 | - |
+| Q106 | 2N4058 | 0.622 | 0.792 | - |
+| Q107 | BC169 | 0.638 | 4.437 | - |
+| Q108 | BC168 | 0.672 | 10.482 | - |
+| Q109 | BC169 | 0.542 | 14.973 | - |
+| Q200 | BC168 | 0.602 | 16.331 | - |
+| Q204 | 2N4058 | 0.610 | 14.403 | - |
+| Q205 | BC168 | 0.590 | 14.919 | - |
+| Q206 | 2N4058 | 0.621 | 0.787 | - |
+| Q207 | BC169 | 0.638 | 4.437 | - |
+| Q208 | BC168 | 0.672 | 10.482 | - |
+| Q209 | BC169 | 0.542 | 14.973 | - |
+| Q300 | BC168 | 0.602 | 16.331 | - |
+| Q304 | 2N4058 | 0.610 | 14.403 | - |
+| Q305 | BC168 | 0.507 | 14.911 | - |
+| Q306 | 2N4058 | 0.622 | 0.793 | - |
+| Q307 | BC169 | 0.638 | 4.437 | - |
+| Q308 | BC168 | 0.672 | 10.482 | - |
+| Q309 | BC169 | 0.542 | 14.999 | - |
+| Q400 | BC168 | 0.602 | 16.331 | - |
+| Q404 | 2N4058 | 0.610 | 14.403 | - |
+| Q405 | BC168 | 0.507 | 14.911 | - |
+| Q406 | 2N4058 | 0.622 | 0.793 | - |
+| Q407 | BC169 | 0.638 | 4.437 | - |
+| Q408 | BC168 | 0.672 | 10.482 | - |
+| Q409 | BC169 | 0.542 | 14.999 | - |
+| Q530 | BC168 | 0.590 | 15.529 | - |
+| Q531 | BC168 | 0.658 | 8.900 | - |
+| Q540 | BC169 | 0.577 | 5.736 | - |
+| Q541 | BC169 | 0.577 | 11.008 | - |
+| Q542 | 2N4058 | 0.660 | 7.585 | - |
+
+## JFETs
+
+Recorded with their signs, gate and drain against source; no bounds are applied.
+
+| Designator | Model | Vgs (V) | Vds (V) |
+|---|---|---|---|
+| Q180 | SPF321 | -2.506 | 6.963 |
+| Q101 | SPF321_SHUNT | 0.477 | 0.001 |
+| Q102 | SPF321_SHUNT | 0.476 | 0.000 |
+| Q103 | SPF321 | -2.701 | 13.019 |
+| Q201 | SPF321_SHUNT | 0.477 | 0.001 |
+| Q202 | SPF321_SHUNT | 0.476 | 0.000 |
+| Q203 | SPF321 | -2.701 | 13.019 |
+| Q301 | SPF321_SHUNT | 0.476 | 0.001 |
+| Q302 | SPF321_SHUNT | 0.475 | 0.000 |
+| Q303 | SPF321 | -2.701 | 13.019 |
+| Q401 | SPF321_SHUNT | 0.476 | 0.001 |
+| Q402 | SPF321_SHUNT | 0.475 | 0.000 |
+| Q403 | SPF321 | -2.701 | 13.019 |
+
+## Readings
+
+These are readings of the figures above, not separate checks.
+
+- **The shunt FETs are fully on at rest.** In every band, Qn01 and Qn02 (SPF321_SHUNT) sit at
+  Vgs about +0.48 V with Vds near 0: each compressor's attenuator is at its lowest
+  resistance with no signal. The FET sources sit on Qn00's emitter (test point 30 in band 3,
+  1.67 V). Qn00's base is set by Rn00 15K from the 9.1 V rail against Rn01 and Rn02, two
+  placeholder AOTs. The gates follow the control line (test point 29 in band 3, 2.79 V)
+  through Rn04, and through the Rn10-Rn13 divider with the placeholder Rn11 and Rn12. Both
+  ends of that Vgs therefore rest on placeholder values. This is what keeps the
+  small-signal NR contribution low (`transcription-simulated.md`, "Encoder composition",
+  routing; U36).
+- **DC levels that differ from the manual's.** The compressor outputs (pins B, H, L, R)
+  sit at 3.07-3.09 V and the common line at 3.06 V. The 360 manual gives 6.8 V for Qn05 e
+  (p. 61) [ed-360-manual]. Q531's collector (test point 60) sits at 8.90 V against 3.0 V
+  ± 0.5 V (p. 60, note 2, and p. 61; see U34). Which part of the model causes each gap is
+  not established. The placeholder AOT values are one candidate, because they set the
+  compressors' bias.
+- **Other levels.** tp33 (the reference point) 7.89 V; pin 8 0 V (AC-coupled through C533,
+  returned by R534 and, in record, R544).

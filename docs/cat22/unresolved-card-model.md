@@ -22,6 +22,15 @@ claim may rest on it (`devices.md`, "SFD108"). A compressor block now emits a ne
 stays open for the five types off the noise-reduction path (BFR40, BFR80, IS920, BZY88 C6V8,
 BZY88 C9V1), which still have no model, so the stock card still throws at netlist emission.
 
+**Encoder composition: implemented** (large-signal plan, Task 6). `cat22Card` takes a
+required `composition` (`"stock"` or `"encoder"`) and `mode` (`"record"` or `"none"`)
+(`circuits/cat22/index.ts`, `composition.ts`). The encoder leaves out the line amplifier,
+the power supply and the meter amplifier; their rails are ports at `CAT22_ENCODER_RAILS`,
+the sheet's labels. Mode `"record"` merges pin 7 into pin 8 (S1 as an ideal closed contact).
+The encoder converges and runs AC and transient (`transcription-simulated.md`, "Encoder
+composition"). U31 stays open for the five unmodelled types, which the encoder deliberately
+leaves out, so the stock composition still throws at netlist emission.
+
 - **Question.** `cat22Card` (`circuits/cat22/index.ts`) cannot be simulated today. Every call
   includes the line amplifier (Q704 BFR40, Q703 BFR80) and the power supply (D600, D601
   IS920; ZD600 BZY88 C6V8; ZD601 BZY88 C9V1). Those types have no model (`devices.md`,
@@ -112,6 +121,23 @@ overrides". The text below is kept as the record of the question.
 - **Would close it.** Re-reading the addition stage's bias parts at 300 dpi; a
   simulation with the compressors in place of the held outputs (U31); or a measured BC168
   hFE and Vbe.
+
+### U36. The encoder's record-mode routing check: 0.375 dB, not more than 1 dB
+
+- **Question.** Large-signal plan Task 6 asks that pin 10 to pin 4 at 1 kHz differ by more
+  than 1 dB between mode `"record"` and mode `"none"`, to show the record link reaches the
+  output stage. With the placeholder AOT values (10k each) it differs by 0.375 dB
+  (Simulated; `transcription-simulated.md`, "Encoder composition"). The link itself is
+  there: pin 7 follows pin 8 in record and is 40 dB below it in none. The NR signal is only
+  0.033 of the input, because every compressor's shunt FETs rest fully on (Vgs about +0.48
+  V; `encoder-bias-diagnostic.md`), and both ends of that Vgs are set through placeholder AOT
+  resistors (Rn01, Rn02, Rn11, Rn12). Whether the fitted AOT values bring the difference over
+  1 dB is not established. The check is left failing with its figures; no tolerance or value
+  was changed.
+- **Blocks.** The routing check of Task 6 as written, and with it a clean
+  `bun test tests/circuits/`.
+- **Would close it.** An operator ruling on the check under placeholder values, or the
+  fitting plan's AOT values, then a re-run.
 
 ## Tools
 
