@@ -45,9 +45,25 @@
 #   v0.24.18). Not re-pinned (ruling R32b): a re-pin moves hundreds of other
 #   engine behaviours under both boards. Decision:
 #   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-VIA-FLOOR.
+# place-seed-decaps.patch - the seeder's stage 2.5 seated ONE cap per supply-pin
+#   cluster of any placed U-prefixed part, after the zone pack had filled the
+#   ring round each IC, and never compared a landing with the intent's
+#   decaps.max_distance_mm: at 405 x 108 the h7 Seed bench failed 31-32 bound
+#   decaps per seed (the second cap of each hf/bulk pair at the board centre,
+#   56-97 mm out; the seated ones 10.8-34.6 mm out; two caps seated for a 3-pad
+#   regulator the grade does not count). The patch plans every bound decap
+#   against a chip by the grade's own definitions (4+ non-collinear pads, the
+#   cap's non-ground rail, pad centroid to pad box + 0.5 mm), gives every cap a
+#   site, seats a chip's caps right after the chip and before the rest of its
+#   zone, inside the limit, names any cap it cannot hold there (DECAP LIMIT,
+#   JSON_SUMMARY decap_misses), and re-seats a planned cap the polish walked
+#   past the limit. Upstream retired this seeder at v0.23.7 (place_simple's
+#   cluster_match is the idea, not the code). Decision:
+#   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-DECAPS.
 url    https://github.com/drandyhaas/KiCadRoutingTools.git
 tag     v0.21.3
 commit  749cfa8333765288a807f825064b68015fd10ea9
 patch   tools/krt/patches/route-finalize-strap-floor.patch
 patch   tools/krt/patches/place-edge-margin.patch
 patch   tools/krt/patches/oracle-via-floor.patch
+patch   tools/krt/patches/place-seed-decaps.patch

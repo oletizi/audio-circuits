@@ -34,7 +34,8 @@ const BOX_FLOOR = path.join(REPO, "drafted", "h7-seed-prototype", "h7-seed-proto
 
 test("the committed krt.pin names the via-floor patch third, and it guards both oracle ladders and nothing else", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
-  expect(pin.patches).toEqual(PATCHES)
+  // The three before the placer patches; tests/krt/placer-patches.test.ts covers the ones after.
+  expect(pin.patches.slice(0, 3)).toEqual(PATCHES)
   const text = fs.readFileSync(path.join(REPO, VIA), "utf8")
   expect(text.match(/^\+\+\+ /gm)?.length).toBe(1)
   expect(text).toContain("+++ b/py_router/kicad_oracle.py")
@@ -50,7 +51,10 @@ test("every committed patch applies, in krt.pin order, to the pinned commit's ow
   const pin = readPin(path.join(REPO, "krt.pin"))
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "krt-via-apply-"))
   try {
-    const files = ["py_router/route.py", "py_placer/placement/quench.py", "py_router/kicad_oracle.py"]
+    const files = [
+      "py_router/route.py", "py_placer/placement/quench.py", "py_router/kicad_oracle.py",
+      "py_placer/placement/seeder.py", "py_placer/place_seed.py",
+    ]
     const archive = spawnSync("git", ["-C", engineDir(REPO), "archive", "--format=tar", pin.commit, ...files])
     if (archive.status !== 0) {
       throw new Error(`git archive of ${pin.commit} from ${engineDir(REPO)} failed: ${String(archive.stderr)}. Run \`make krt\`.`)
