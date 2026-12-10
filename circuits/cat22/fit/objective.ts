@@ -87,12 +87,13 @@ export function compareCandidates(a: RankedCandidate, b: RankedCandidate): numbe
   return 0
 }
 
-// Throws naming any value within 1% (log) of a bound.
+// Throws naming any value not strictly inside (low, high) (NaN, zero, negative and
+// out-of-range included) and any value within 1% (log) of a bound.
 export function assertInterior(values: Readonly<Record<string, number>>, low: number, high: number): void {
   const margin = Math.log(1.01)
-  const near = Object.entries(values).filter(([, v]) =>
-    Math.abs(Math.log(v / low)) < margin || Math.abs(Math.log(v / high)) < margin)
-  if (near.length > 0) {
-    throw new Error(`value(s) within 1% of a bound [${low}, ${high}]: ${near.map(([k, v]) => `${k}=${v}`).join(", ")}`)
+  const bad = Object.entries(values).filter(([, v]) =>
+    !(v > low && v < high) || Math.abs(Math.log(v / low)) < margin || Math.abs(Math.log(v / high)) < margin)
+  if (bad.length > 0) {
+    throw new Error(`value(s) not strictly inside (${low}, ${high}) or within 1% of a bound: ${bad.map(([k, v]) => `${k}=${v}`).join(", ")}`)
   }
 }

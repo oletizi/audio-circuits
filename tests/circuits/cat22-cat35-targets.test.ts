@@ -161,6 +161,11 @@ describe("assertInterior", () => {
   test("throws naming a value within 1% (log) of a bound", () => {
     expect(() => assertInterior({ R301: 100.5 }, 100, 1e7)).toThrow(/R301/)
     expect(() => assertInterior({ R301: 0.995e7 }, 100, 1e7)).toThrow(/R301/)
+    expect(() => assertInterior({ R301: 50 }, 100, 1e7)).toThrow(/R301=50/)
+    expect(() => assertInterior({ R302: 2e7 }, 100, 1e7)).toThrow(/R302=20000000/)
+    expect(() => assertInterior({ R303: NaN }, 100, 1e7)).toThrow(/R303=NaN/)
+    expect(() => assertInterior({ R304: 0 }, 100, 1e7)).toThrow(/R304/)
+    expect(() => assertInterior({ R305: -5 }, 100, 1e7)).toThrow(/R305/)
     expect(() => assertInterior({ R301: 1e4, R302: 2e4 }, 100, 1e7)).not.toThrow()
   })
 })
