@@ -14,9 +14,14 @@ import path from "node:path"
 import { loadPcbBoardConfig } from "./board-config.ts"
 import { MANIFEST_FILE, RUNS_DIR, runLayout } from "./run-layout.ts"
 
-const [dir, ...seedArgs] = process.argv.slice(2)
-if (dir === undefined || seedArgs.length === 0) {
+const [dir, ...rest] = process.argv.slice(2)
+// `--from-placement <board> <seed>`: the steps after seeding on an already placed board (RunOptions.fromPlacement).
+const fromAt = rest.indexOf("--from-placement")
+const fromPlacement = fromAt < 0 ? undefined : rest[fromAt + 1]
+const seedArgs = fromAt < 0 ? rest : rest.filter((_, i) => i !== fromAt && i !== fromAt + 1)
+if (dir === undefined || seedArgs.length === 0 || (fromAt >= 0 && (fromPlacement === undefined || seedArgs.length !== 1))) {
   console.error('usage: bun tools/pcb/run-layout-cli.ts <board-dir> <seed> [<seed> ...]   (make -C <board-dir> pcb-run SEEDS="1 2 3 4")')
+  console.error("       bun tools/pcb/run-layout-cli.ts <board-dir> --from-placement <placed.kicad_pcb> <seed>   (no seeding; one seed)")
   process.exit(2)
 }
 const seeds = seedArgs.map((s) => {
@@ -36,7 +41,7 @@ try {
   })
   for (const seed of todo) {
     console.log(`RUN  seed ${seed}`)
-    const [run] = await runLayout(config, [seed])
+    const [run] = await runLayout(config, [seed], fromPlacement === undefined ? {} : { fromPlacement: path.resolve(fromPlacement) })
     if (run === undefined) throw new Error(`runLayout returned no run for seed ${seed}`)
     console.log(`     verdict ${run.verdict}${run.stoppedAt === null ? "" : `, stopped at ${run.stoppedAt}`}  (${path.join(run.dir, MANIFEST_FILE)})`)
     for (const check of run.checks) console.log(`       ${check.status.padEnd(15)} ${check.name}: ${check.detail.split("\n")[0]}`)

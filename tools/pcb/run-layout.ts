@@ -65,6 +65,26 @@ const POUR_LAYER = "B.Cu"
  */
 export const POUR_NET_WITHOUT_POUR_SUBJECT: Readonly<Record<string, string>> = { "h7-seed-prototype": "GND" }
 
+/**
+ * THE ENGINE FLAGS THAT KEEP THE FAB STANDARD (controller ruling R27). `--no-fix-drc-settings` stops route.py and
+ * route_planes.py (both take it: py_router/fix_kicad_drc_settings.py add_drc_fix_args, a store_true flag) from rewriting
+ * the .kicad_pro beside their output down to what they routed, which relaxes the board's fab floors. The runner passes
+ * such a flag on an engine step ONLY when the board's approved placement-policy.json lists it for that step's operation
+ * (`required` or `allowed`): the policy decides, board by board, and a board whose policy does not list it is run as
+ * before. This names the class of flag, not any board.
+ */
+export const FAB_STANDARD_KEEPING_FLAGS = ["--no-fix-drc-settings"] as const
+
+/** The fab-standard-keeping flags the policy lists for `operation`, in `FAB_STANDARD_KEEPING_FLAGS` order. */
+export function fabKeepingFlags(policy: string, operation: string): readonly string[] {
+  const listed = operationPolicy(policy, operation)
+  const names = new Set([...listed.required, ...listed.allowed].map((f) => f.flag))
+  return FAB_STANDARD_KEEPING_FLAGS.filter((flag) => names.has(flag))
+}
+
+const keepingNote = (flags: readonly string[], operation: string): string | null =>
+  flags.length === 0 ? null : `appended ${flags.join(" ")}: the approved placement-policy.json lists it for ${operation}, and it keeps the engine from relaxing the project's fab floors (ruling R27)`
+
 /** The net the run pours on B.Cu: the board's declared ground net, or its named entry above; otherwise refused. */
 export function pourNet(config: PcbBoardConfig): string {
   if (config.pourSubject !== undefined) return config.pourSubject.groundNet
@@ -82,6 +102,13 @@ export interface RunOptions {
   readonly repoRoot?: string
   /** Replaces the engine half of `runLayout` (`EngineHalf`); the size search's tests pass a stub. */
   readonly engineHalf?: EngineHalf
+  /**
+   * A board already placed (a `placement/` board of an earlier run): the engine half then does not seed, and runs the
+   * grade, pour, route, refill and checks on this board instead (Task 10 fix round 4, for proving the post-placement
+   * steps without hours of seeding). One seed only; the run's record names the board and its sha256 in place of the
+   * seeding step. Not with `engineHalf`.
+   */
+  readonly fromPlacement?: string
 }
 
 export interface StepRecord {
@@ -145,10 +172,11 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   const pourT = template(engine, "zone-refill", "create an unfilled pour on B.Cu")
   const poured = path.join(steps, "poured.kicad_pcb")
   const net = pourNet(config)
-  const pourArgv = fill(engine, pourT, { input: placement, output: poured, net, layer: POUR_LAYER })
+  const pourKeep = fabKeepingFlags(policy, "zone-refill")
+  const pourArgv = [...fill(engine, pourT, { input: placement, output: poured, net, layer: POUR_LAYER }), ...pourKeep]
   checkArgv(zonePolicy, pourArgv.slice(2), policy, false)
   const pour = runStep("pour", pourArgv, path.join(engine.repoRoot, pourT.cwd), logDir)
-  chain.steps.push(record(pour, pourT, null))
+  chain.steps.push(record(pour, pourT, keepingNote(pourKeep, "zone-refill")))
   if (pour.exit !== 0 || !fs.existsSync(poured)) {
     // route_planes.py exits 0 having written nothing when the net is not on the board, so the net is named here.
     const absent = fs.existsSync(poured) ? "" : `, wrote no board; the pour net "${net}" on ${POUR_LAYER}${pour.output.includes(`Net '${net}' not found`) ? " is not on the board" : ""} (see ${pour.log})`
@@ -162,10 +190,12 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     throw new Error(`${routeT.label}: the recorded template no longer ends "--nets {net1} {net2}"; the runner's one change to it is to route every net, and it will not guess another`)
   }
   const routed = path.join(steps, "routed.kicad_pcb")
-  const routeArgv = [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input: poured, output: routed }), "--nets", "*", "--fab-overrides", config.fabFloor]
+  const routeKeep = fabKeepingFlags(policy, "route")
+  const routeArgv = [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input: poured, output: routed }), "--nets", "*", "--fab-overrides", config.fabFloor, ...routeKeep]
   checkArgv(operationPolicy(policy, "route"), routeArgv.slice(2), policy, true)
   const route = runStep("route", routeArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
-  chain.steps.push(record(route, routeT, 'the template\'s "--nets {net1} {net2}" (the preflight fixture\'s two nets) is "--nets *", every net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required'))
+  const routeNote = 'the template\'s "--nets {net1} {net2}" (the preflight fixture\'s two nets) is "--nets *", every net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required'
+  chain.steps.push(record(route, routeT, [routeNote, keepingNote(routeKeep, "route")].filter((n) => n !== null).join("; ")))
   if (route.exit !== 0 || !fs.existsSync(routed)) {
     chain.stoppedAt = `route: route.py exited ${String(route.exit)}`
     return
@@ -250,12 +280,24 @@ export async function preflightLayout(config: PcbBoardConfig, seed: number, opti
 export type EngineHalf = (config: PcbBoardConfig, preflight: LayoutPreflight) => Promise<LayoutRun>
 
 /** The pinned engine's half: seed, grade, pour, route, refill and the checks (steps 2-7 of the module comment). */
-export function engineHalfOf(engine: Engine): EngineHalf {
+export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf {
   return async (config, pre) => {
     const chain: Chain = { steps: [], placementGrade: null, stoppedAt: null, checks: [], candidate: null }
-    const seeded = await seedPlacement(config, pre.prepared, pre.seed, pre.dir, engine.repoRoot)
-    chain.steps.push(record(seeded.step, { operation: "seeding", label: "seed from the intent, discarding the existing placement" }, seeded.deviation))
-    await routeAndCheck(config, engine, seeded.board, pre.dir, chain)
+    let placed: string
+    if (fromPlacement === undefined) {
+      const seeded = await seedPlacement(config, pre.prepared, pre.seed, pre.dir, engine.repoRoot)
+      chain.steps.push(record(seeded.step, { operation: "seeding", label: "seed from the intent, discarding the existing placement" }, seeded.deviation))
+      placed = seeded.board
+    } else {
+      if (!fs.existsSync(fromPlacement)) throw new Error(`fromPlacement ${fromPlacement} does not exist; pass a placed board (an earlier run's placement/<basename>.kicad_pcb)`)
+      const sha = sha256Text(fs.readFileSync(fromPlacement))
+      chain.steps.push({
+        name: "place-seed", argv: [], cwd: pre.dir, exit: null, log: "", template: null,
+        deviation: `NOT RUN: the placement was taken from ${fromPlacement} (sha256 ${sha}), RunOptions.fromPlacement; this run proves the steps after seeding, not a placement`,
+      })
+      placed = fromPlacement
+    }
+    await routeAndCheck(config, engine, placed, pre.dir, chain)
     const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt, await layoutCheckNames(config))
     return {
       schema: 1, board: config.dir, seed: pre.seed, dir: pre.dir, engineCommit: engine.commit, kicadCli: defaultKicadCli(), approval: pre.approval,
@@ -274,7 +316,10 @@ export function engineHalfOf(engine: Engine): EngineHalf {
  * half (the size search's tests pass a stub; the engine is then not loaded); without it the pinned engine runs.
  */
 export async function runLayout(config: PcbBoardConfig, seeds: readonly number[], options: RunOptions = {}): Promise<LayoutRun[]> {
-  const half = options.engineHalf ?? engineHalfOf(loadEngine(options.repoRoot ?? REPO_ROOT))
+  if (options.fromPlacement !== undefined && (options.engineHalf !== undefined || seeds.length !== 1)) {
+    throw new Error("fromPlacement runs the engine's own steps after seeding on one placed board: pass exactly one seed and no engineHalf")
+  }
+  const half = options.engineHalf ?? engineHalfOf(loadEngine(options.repoRoot ?? REPO_ROOT), options.fromPlacement)
   verifyApproval(config)
   requireSeedsRunnable(config, seeds)
   const runs: LayoutRun[] = []

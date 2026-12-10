@@ -175,7 +175,7 @@ test("two ground zones on one layer that declare different thermal gaps are refu
   expect(measure(fixtureBoard({ place: OPEN_PLACE, pour: { "F.Cu": [RECTANGLE] }, extraZones: [same] })).regionsByLayer.get("F.Cu")).toBe(1)
 })
 
-test("an arc in a filled polygon, a pad shape that is not read, a back-side footprint, a repeated pad key and a nameless footprint are each refused", () => {
+test("an arc in a filled polygon, a pad shape that is not read, a footprint on neither face, a repeated pad key and a nameless footprint are each refused", () => {
   const text = fixtureBoard(GOOD)
   const arc = text.replace('(filled_polygon (layer "F.Cu") (pts (xy 0 0)', '(filled_polygon (layer "F.Cu") (pts (arc (start 0 0) (mid 1 1) (end 2 0)) (xy 0 0)')
   expect(arc).not.toBe(text)
@@ -183,9 +183,11 @@ test("an arc in a filled polygon, a pad shape that is not read, a back-side foot
   const trapezoid = refusalOf(() => measure(fixtureBoard({ ...GOOD, padShape: "trapezoid" })))
   expect(trapezoid.guard).toBe("board-shape")
   expect(trapezoid.message).toContain("trapezoid")
-  const back = text.replace('(footprint "SYNTHETIC:FixtureU1" (layer "F.Cu")', '(footprint "SYNTHETIC:FixtureU1" (layer "B.Cu")')
-  expect(back).not.toBe(text)
-  expect(refusalOf(() => measure(back)).message).toContain("not on F.Cu")
+  // A back-side footprint is measured since Task 10 fix round 4 (ruling R28; tests/pcb/pour-read-pads-back.test.ts);
+  // a footprint on neither face is still refused.
+  const neither = text.replace('(footprint "SYNTHETIC:FixtureU1" (layer "F.Cu")', '(footprint "SYNTHETIC:FixtureU1" (layer "In1.Cu")')
+  expect(neither).not.toBe(text)
+  expect(refusalOf(() => measure(neither)).message).toContain("neither F.Cu nor B.Cu")
   const twice = text.replace('(pad "4" thru_hole circle (at 0 6)', '(pad "3" thru_hole circle (at 0 6)')
   expect(twice).not.toBe(text)
   expect(refusalOf(() => measure(twice)).message).toContain("U1-3")

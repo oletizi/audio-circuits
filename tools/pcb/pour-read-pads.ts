@@ -6,6 +6,14 @@
  * A pad's angle in a saved board is ABSOLUTE (it already includes its footprint's
  * - measured on this repository's own board, where a footprint at 270 carries
  * pads at 270), so it is used as written; see `./pour-geometry.ts`.
+ *
+ * A BACK-SIDE (B.Cu) FOOTPRINT NEEDS NO UNMIRRORING HERE (Task 10 fix round 4, ruling R28). KiCad saves a flipped
+ * footprint with its pads' local positions and angles ALREADY MIRRORED, so the same rotate-and-move gives the pad's
+ * board position. This was measured, not assumed: against KiCad's own absolute pad positions and orientations
+ * (`./pad-positions.py`, pcbnew GetPosition / GetOrientationDegrees) on a routed bench board with 229 pads on B.Cu
+ * footprints at rotations 0, 90, 180 and -90, every position agreed to 3e-14 mm and every angle exactly, and
+ * `tests/pcb/pour-read-pads-back.test.ts` holds it on footprints flipped and turned by KiCad. Until then this reader
+ * refused every pad on a B.Cu footprint, so the pour of any board with a back-side part could not be measured.
  */
 import { child, children } from "../../lib/kicad/sexpr.ts"
 import type { SNode } from "../../lib/kicad/sexpr.ts"
@@ -94,12 +102,9 @@ export function readPads(
       if (!wanted(ref, net)) continue
       const number = pad.atoms[0] ?? ""
       const padWhere = `${where}: pad ${ref}-${number}`
-      if ((child(footprint, "layer")?.atoms[0] ?? "") !== "F.Cu") {
-        throw new PourRefusal(
-          "board-shape",
-          `${padWhere} is on a footprint that is not on F.Cu. A back-side footprint is stored mirrored and this ` +
-            "reader does not unmirror it; it is refused rather than measured at the wrong place.",
-        )
+      const side = child(footprint, "layer")?.atoms[0] ?? ""
+      if (side !== "F.Cu" && side !== "B.Cu") {
+        throw new PourRefusal("board-shape", `${padWhere} is on a footprint whose layer is "${side}", neither F.Cu nor B.Cu; its pads are not placed by guessing a side.`)
       }
       out.push({
         ref,
