@@ -54,6 +54,7 @@ const PIN: Pin = {
   url: "https://example.invalid/engine.git",
   tag: "v0",
   commit: "new456",
+  patches: [],
 }
 
 test("a stamp matching the pin skips acquisition", () => {
@@ -127,7 +128,7 @@ test("readPin parses url, tag and commit, and refuses a missing field by name", 
   withTempDir((dir) => {
     const file = path.join(dir, "krt.pin")
     fs.writeFileSync(file, "# c\nurl  u\ntag   t\ncommit  c\n")
-    expect(readPin(file)).toEqual({ url: "u", tag: "t", commit: "c" })
+    expect(readPin(file)).toEqual({ url: "u", tag: "t", commit: "c", patches: [] })
     fs.writeFileSync(file, "url u\ntag t\n")
     expect(() => readPin(file)).toThrow(/"commit"/)
   })
