@@ -53,7 +53,7 @@ test("every committed patch applies, in krt.pin order, to the pinned commit's ow
   try {
     const files = [
       "py_router/route.py", "py_placer/placement/quench.py", "py_router/kicad_oracle.py",
-      "py_placer/placement/seeder.py", "py_placer/place_seed.py",
+      "py_placer/placement/seeder.py", "py_placer/place_seed.py", "py_placer/placement/groups.py",
     ]
     const archive = spawnSync("git", ["-C", engineDir(REPO), "archive", "--format=tar", pin.commit, ...files])
     if (archive.status !== 0) {

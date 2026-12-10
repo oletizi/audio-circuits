@@ -1,8 +1,8 @@
 diff --git a/py_placer/place_seed.py b/py_placer/place_seed.py
-index cbd91e614..8c5873c37 100644
+index 04980e82a..5fcc67411 100644
 --- a/py_placer/place_seed.py
 +++ b/py_placer/place_seed.py
-@@ -466,6 +466,11 @@ Examples:
+@@ -469,6 +469,11 @@ Examples:
          if not args.no_polish:
              broke = sorted({v.ref for v in graded.errors
                              if v.rule == 'zone_containment' and v.ref})
@@ -14,40 +14,40 @@ index cbd91e614..8c5873c37 100644
              # place-seed-decaps.patch: the polish has no decap term either, so
              # a planned decap it walked past the limit is re-seated at its
              # site on its chip's polished pose, within the limit, in its zone.
-@@ -473,7 +478,7 @@ Examples:
-             decap_broke = sorted({v.ref for v in graded.errors
+@@ -479,7 +484,7 @@ Examples:
                                    if v.rule == 'decap_distance'
-                                   and v.ref in _plan})
+                                   and v.ref in _plan
+                                   and v.ref not in _missed})
 -            if broke or decap_broke:
 +            if broke or decap_broke or intruders:
                  import pose_score
                  pcb_cur = parse_kicad_pcb(args.output_file)
                  st = pose_score.make_state(
-@@ -488,16 +493,20 @@ Examples:
+@@ -494,20 +499,10 @@ Examples:
                          continue
                      for r in blocks2.get(z.name, ()):
                          zone_of.setdefault(r, z)
 +                seeder.arm_exclusive_zones(st, intent, blocks2)
                  seeded_pose = {p['reference']: p for p in result['placements']}
-                 fixes = []
+-                fixes = []
 -                for ref in broke:
-+                for ref in sorted(set(broke) | set(intruders)):
-                     z = zone_of.get(ref)
-                     sp = seeded_pose.get(ref)
+-                    z = zone_of.get(ref)
+-                    sp = seeded_pose.get(ref)
 -                    if z is None or sp is None or ref not in st.parts:
-+                    if (z is None and ref not in intruders) or sp is None \
-+                            or ref not in st.parts:
-                         continue
-                     clr = seeder._try_place(
-                         st, ref, sp['new_x'], sp['new_y'], set(),
+-                        continue
+-                    clr = seeder._try_place(
+-                        st, ref, sp['new_x'], sp['new_y'], set(),
 -                        constraint=z.rect, tol=intent.zone_tolerance(z))
-+                        constraint=z.rect if z is not None else None,
-+                        tol=intent.zone_tolerance(z) if z is not None
-+                        else 0.5)
-                     if clr is not None:
-                         p2 = st.parts[ref]
-                         fixes.append({'reference': ref, 'new_x': p2.x,
-@@ -532,7 +541,8 @@ Examples:
+-                    if clr is not None:
+-                        p2 = st.parts[ref]
+-                        fixes.append({'reference': ref, 'new_x': p2.x,
+-                                      'new_y': p2.y, 'new_rotation': p2.rot})
++                fixes = seeder.reseat_zone_violators(
++                    st, broke, intruders, seeded_pose, zone_of, intent)
+                 zone_fixed = [f['reference'] for f in fixes]
+                 from placement import decap_seat
+                 d_fixes, d_notes, d_misses = decap_seat.reseat_walked(
+@@ -522,7 +517,8 @@ Examples:
                      if zone_fixed:
                          print(f"  polish walked "
                                f"{', '.join(zone_fixed)} out "
@@ -58,7 +58,7 @@ index cbd91e614..8c5873c37 100644
                      tmp = args.output_file + '.reseat'
                      write_placed_output(args.output_file, tmp, fixes)
 diff --git a/py_placer/placement/seeder.py b/py_placer/placement/seeder.py
-index 17816af80..bbf1ba0b4 100644
+index 3aed73a41..89a65af48 100644
 --- a/py_placer/placement/seeder.py
 +++ b/py_placer/placement/seeder.py
 @@ -44,6 +44,8 @@ import random
@@ -70,7 +70,7 @@ index 17816af80..bbf1ba0b4 100644
  # Ring-search enumeration: nearest-first out to this radius, then a FINE ring
  # near the target, then a coarse whole-board sweep. The fine pass exists
  # because a packed board's remaining windows can be sub-millimeter -- measured:
-@@ -87,9 +89,40 @@ def pose_ok(state, ref: str, x: float, y: float, rot: float,
+@@ -87,9 +89,78 @@ def pose_ok(state, ref: str, x: float, y: float, rot: float,
      r = part.rect(x, y, rot)
      if state.edge_gate.rect_outside_amount(r) > 1e-9:
          return False
@@ -81,12 +81,50 @@ index 17816af80..bbf1ba0b4 100644
 +    # `floorplan.rule_zone_exclusive` grades it: the courtyard's overlap with
 +    # the reserved rect must be zero. Only a state armed by
 +    # `arm_exclusive_zones` carries the claims; the graders' states do not.
-+    for _name, zr in getattr(state, 'seat_exclusive', {}).get(ref, ()):
-+        if rect_overlap_area(r, zr) > LEGALITY_EPS:
-+            return False
++    if exclusive_blockers(state, ref, r):
++        return False
      return state.candidate_valid(ref, x, y, rot, exclude=exclude)
  
  
++def exclusive_blockers(state, ref: str, rect) -> List[str]:
++    """The exclusive blocks whose rect `ref`'s courtyard `rect` overlaps,
++    by name (place-exclusive-zones.patch): `pose_ok`'s conjunct, the edge
++    seat's, and the unseated verdict's."""
++    return [name for name, zr in
++            getattr(state, 'seat_exclusive', {}).get(ref, ())
++            if rect_overlap_area(rect, zr) > LEGALITY_EPS]
++
++
++def reseat_zone_violators(state, broke: Sequence[str],
++                          intruders: Sequence[str], seeded_pose: Dict,
++                          zone_of: Dict, intent) -> List[Dict]:
++    """place_seed's post-polish re-seat, as one function: each part the
++    grade found outside its zone (`broke`) or inside another block's
++    exclusive zone (`intruders`) is sought nearest its SEEDED pose, inside
++    its own zone when it has one, against `state` (armed by
++    `arm_exclusive_zones` by the caller). Returns the moves made; a part with
++    no pose is left, and the regrade names it. A zoneless part is re-seated
++    only as an intruder (place-exclusive-zones.patch)."""
++    fixes: List[Dict] = []
++    for ref in sorted(set(broke) | set(intruders)):
++        z = zone_of.get(ref)
++        sp = seeded_pose.get(ref)
++        if (z is None and ref not in intruders) or sp is None \
++                or ref not in state.parts:
++            continue
++        # A zone tolerance only with a zone: `_try_place` reads `tol` only
++        # through a constraint.
++        zone_kw = ({'constraint': z.rect, 'tol': intent.zone_tolerance(z)}
++                   if z is not None else {})
++        clr = _try_place(state, ref, sp['new_x'], sp['new_y'], set(),
++                         **zone_kw)
++        if clr is not None:
++            p2 = state.parts[ref]
++            fixes.append({'reference': ref, 'new_x': p2.x, 'new_y': p2.y,
++                          'new_rotation': p2.rot})
++    return fixes
++
++
 +def arm_exclusive_zones(state, intent, blocks) -> None:
 +    """Give a seat state the exclusive-zone keep-outs `pose_ok` enforces.
 +
@@ -111,7 +149,20 @@ index 17816af80..bbf1ba0b4 100644
  # A pose census is a DIAGNOSTIC, not a search: it answers "is there room"
  # and must cost a fraction of the seat attempt that already failed. The cap
  # is what bounds it -- run 19's measured answers were 46 and 32 poses freed,
-@@ -947,6 +980,7 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+@@ -853,7 +924,11 @@ def _seat_edge(state, ref: str, entry: Dict, must_lock: Set[str],
+         return True
+ 
+     def on_board(px, py):
+-        return edge_seat_ok(state, part, px, py, edge, lo, hi_eff)
++        # An edge seat is not a `pose_ok` seat, so the exclusive-zone
++        # keep-out is asked here too (place-exclusive-zones.patch).
++        return (edge_seat_ok(state, part, px, py, edge, lo, hi_eff)
++                and not exclusive_blockers(state, ref,
++                                           part.rect(px, py, part.rot)))
+ 
+     for df in (0.0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15,
+                0.2, -0.2, 0.3, -0.3, 0.4, -0.4):
+@@ -947,6 +1022,7 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
  
      blocks, block_problems = floorplan.resolve_blocks(
          intent, pcb_data, group_sources)
@@ -119,7 +170,27 @@ index 17816af80..bbf1ba0b4 100644
      for v in block_problems:
          notes.append(v.message)
      zones_by_name = {z.name: z for z in intent.blocks if z.rect is not None}
-@@ -1682,6 +1716,8 @@ def repair_placement(pcb_data, pcb_file: str, intent, *,
+@@ -1559,6 +1635,19 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+                              f"{list(baseline)} -> {list(after)}")
+                 break
+ 
++    # place-exclusive-zones.patch: an unseated part barred from another
++    # block's exclusive zone is told so, since the neighbour census above
++    # speaks only of neighbours (upstream #797's zone_exclusive_blocks
++    # verdict, reduced to a note).
++    for ref in sorted(set(unseated)):
++        claims = getattr(state, 'seat_exclusive', {}).get(ref, ())
++        if ref in state.parts and claims:
++            notes.append(f"{ref}: unseated; it is also barred from the "
++                         f"exclusive zone(s) of "
++                         f"{', '.join(sorted({n for n, _r in claims}))} (not "
++                         f"a member), which the neighbour census above does "
++                         f"not count")
++
+     placements = [{'reference': ref,
+                    'new_x': state.parts[ref].x, 'new_y': state.parts[ref].y,
+                    'new_rotation': state.parts[ref].rot}
+@@ -1698,6 +1787,8 @@ def repair_placement(pcb_data, pcb_file: str, intent, *,
  
      blocks, _probs = floorplan.resolve_blocks(intent, pcb_data, group_sources) \
          if intent else ({}, [])

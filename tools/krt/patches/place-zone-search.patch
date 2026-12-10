@@ -1,8 +1,8 @@
 diff --git a/py_placer/placement/seeder.py b/py_placer/placement/seeder.py
-index bbf1ba0b4..50387c6c3 100644
+index 89a65af48..7caf3fae6 100644
 --- a/py_placer/placement/seeder.py
 +++ b/py_placer/placement/seeder.py
-@@ -638,14 +638,14 @@ def _try_place(state, ref: str, tx: float, ty: float, exclude: Set[str],
+@@ -676,14 +676,14 @@ def _try_place(state, ref: str, tx: float, ty: float, exclude: Set[str],
          info['anchor_zone'] = True
  
      full = state.clearance
@@ -19,7 +19,7 @@ index bbf1ba0b4..50387c6c3 100644
                  xfine = max(0.05, getattr(state, 'grid_step', 0.1) or 0.1)
                  for radius, step in ((SEARCH_RADIUS_MM, SEARCH_STEP_MM),
                                       (SEARCH_FINE_RADIUS_MM,
-@@ -690,12 +690,60 @@ def _try_place(state, ref: str, tx: float, ty: float, exclude: Set[str],
+@@ -728,12 +728,60 @@ def _try_place(state, ref: str, tx: float, ty: float, exclude: Set[str],
                      if _ok(x, y, rot):
                          state.apply_move(ref, x, y, rot)
                          return clr

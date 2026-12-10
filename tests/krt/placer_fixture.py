@@ -102,14 +102,16 @@ def intent(blocks, **extra):
 
 
 def case_decaps():
-    """One SOIC-8 chip U2 whose single V3 pin carries an hf/bulk pair C1/C2,
+    """One SOIC-8 chip U2 whose single V3 pin carries a bulk/hf pair C1/C2,
     a 3-pad regulator U1 on the same rail in another zone, and 40 resistors
     packed into U2's zone (the ring a zone pack fills round its chip)."""
     b = Board()
     b.sot23("U1", ["VIN", "V3", "GND"])
     b.soic8("U2", ["S1", "S2", "S3", "GND", "S4", "S5", "S6", "V3"])
-    b.two_pad("C1", "100n", "V3", "GND")
-    b.two_pad("C2", "10u", "V3", "GND")
+    # The bench's value forms: the hf cap written with a leading dot, and
+    # named AFTER its bulk partner so ref order and value order disagree.
+    b.two_pad("C1", "10uF", "V3", "GND")
+    b.two_pad("C2", ".1uF", "V3", "GND")
     rs = []
     for i in range(40):
         ref = f"R{i + 1}"
@@ -190,7 +192,16 @@ def case_wide_zone():
     return b, (200, 30), intent(blocks)
 
 
+def case_decap_bad_value():
+    """The `decaps` board with an hf cap whose Value is no capacitance."""
+    b, size, raw = case_decaps()
+    b.two_pad("C3", "TBD", "V3", "GND")
+    raw["blocks"][0]["refs"].append("C3")
+    return b, size, raw
+
+
 CASES = {"decaps": case_decaps, "decap_miss": case_decap_miss,
+         "decap_bad_value": case_decap_bad_value,
          "edge_zones": case_edge_zones, "exclusive": case_exclusive,
          "wide_zone": case_wide_zone}
 

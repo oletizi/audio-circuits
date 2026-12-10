@@ -1,8 +1,18 @@
 diff --git a/py_placer/place_seed.py b/py_placer/place_seed.py
-index b228a0681..cbd91e614 100644
+index b228a0681..04980e82a 100644
 --- a/py_placer/place_seed.py
 +++ b/py_placer/place_seed.py
-@@ -466,7 +466,14 @@ Examples:
+@@ -454,6 +454,9 @@ Examples:
+                                clearance=args.clearance,
+                                board_edge_clearance=args.board_edge_clearance)
+ 
++    # place-seed-decaps.patch: a planned cap the post-polish re-seat could
++    # not bring back within the limit, reported beside the seed's misses.
++    post_polish_misses = []
+     try:
+         graded = _grade()
+         # The quench has no zone term, so a polish nudge can walk a declared
+@@ -466,7 +469,17 @@ Examples:
          if not args.no_polish:
              broke = sorted({v.ref for v in graded.errors
                              if v.rule == 'zone_containment' and v.ref})
@@ -10,44 +20,31 @@ index b228a0681..cbd91e614 100644
 +            # place-seed-decaps.patch: the polish has no decap term either, so
 +            # a planned decap it walked past the limit is re-seated at its
 +            # site on its chip's polished pose, within the limit, in its zone.
++            # A cap the seed already named as a miss is not re-tried here.
 +            _plan = result.get('decap_plan') or {}
++            _missed = {m['cap'] for m in result.get('decap_misses') or []}
 +            decap_broke = sorted({v.ref for v in graded.errors
 +                                  if v.rule == 'decap_distance'
-+                                  and v.ref in _plan})
++                                  and v.ref in _plan
++                                  and v.ref not in _missed})
 +            if broke or decap_broke:
                  import pose_score
                  pcb_cur = parse_kicad_pcb(args.output_file)
                  st = pose_score.make_state(
-@@ -495,11 +502,38 @@ Examples:
+@@ -495,11 +508,22 @@ Examples:
                          p2 = st.parts[ref]
                          fixes.append({'reference': ref, 'new_x': p2.x,
                                        'new_y': p2.y, 'new_rotation': p2.rot})
 +                zone_fixed = [f['reference'] for f in fixes]
 +                from placement import decap_seat
-+                for ref in decap_broke:
-+                    entry = _plan[ref]
-+                    if ref not in st.parts or entry['chip'] not in st.parts:
-+                        continue
-+                    z = zone_of.get(ref)
-+                    tx, ty = decap_seat.site_target(st, entry)
-+                    clr = seeder._try_place(
-+                        st, ref, tx, ty, set(),
-+                        constraint=z.rect if z is not None else None,
-+                        tol=intent.zone_tolerance(z) if z is not None
-+                        else 0.5,
-+                        max_disp=float(intent.decaps['max_distance_mm']))
-+                    if clr is None:
-+                        print(f"  NOTE: DECAP LIMIT: {ref} is past the limit "
-+                              f"after the polish and has no legal pose "
-+                              f"within it of {entry['chip']}; left where "
-+                              f"the polish put it")
-+                        continue
-+                    p2 = st.parts[ref]
-+                    fixes = [f for f in fixes if f['reference'] != ref]
-+                    fixes.append({'reference': ref, 'new_x': p2.x,
-+                                  'new_y': p2.y, 'new_rotation': p2.rot})
-+                    print(f"  polish walked decap {ref} past the limit; "
-+                          f"re-seated at its site on {entry['chip']}")
++                d_fixes, d_notes, d_misses = decap_seat.reseat_walked(
++                    st, pcb_cur, _plan, decap_broke, zone_of, intent)
++                for note in d_notes:
++                    print(f"  NOTE: {note}")
++                post_polish_misses.extend(d_misses)
++                for f in d_fixes:
++                    fixes = [x for x in fixes
++                             if x['reference'] != f['reference']] + [f]
                  if fixes:
 -                    print(f"  polish walked "
 -                          f"{', '.join(f['reference'] for f in fixes)} out "
@@ -61,22 +58,24 @@ index b228a0681..cbd91e614 100644
                      tmp = args.output_file + '.reseat'
                      write_placed_output(args.output_file, tmp, fixes)
                      os.replace(tmp, args.output_file)
-@@ -526,6 +560,9 @@ Examples:
+@@ -526,6 +550,11 @@ Examples:
                     1 for e in (result.get('evictions') or [])
                     if not e.get('accepted')),
                 'locked': n_locked,
 +               # place-seed-decaps.patch: bound decaps the seed could not
 +               # hold within the limit, each with its chip and reason.
-+               'decap_misses': result.get('decap_misses') or [],
++               'decap_misses': (result.get('decap_misses') or [])
++               + post_polish_misses,
++               'decap_untethered': result.get('decap_untethered') or [],
                 'grade_errors': len(graded.errors),
                 'grade_warnings': len(graded.warnings),
                 'crossings': after.get('crossings'),
 diff --git a/py_placer/placement/decap_seat.py b/py_placer/placement/decap_seat.py
 new file mode 100644
-index 000000000..52f02a8b2
+index 000000000..ca8737cd7
 --- /dev/null
 +++ b/py_placer/placement/decap_seat.py
-@@ -0,0 +1,193 @@
+@@ -0,0 +1,277 @@
 +"""Which chip each decap the intent binds is seated against, and how far the
 +grade will measure it from that chip.
 +
@@ -99,16 +98,18 @@ index 000000000..52f02a8b2
 +* THE RAIL is the grade's own: the cap's non-ground nets (`decap_tethers`'
 +  `power`), and a cap that does not bridge exactly two nets is not tethered by
 +  the grade at all.
-+* THE DISTANCE is the grade's own: the cap's pad centroid to the chip's pad
-+  bounding box grown by `chip_boundary`'s 0.5 mm margin.
++* THE DISTANCE is the grade's own: computed by the grade's own functions
++  (`groups._centroid`, `chip_boundary.build_chip_list`,
++  `groups.decap_bbox_distance`), handed the parts at their current poses.
 +
 +The grade measures a cap against the NEAREST chip carrying its rail, so a cap
 +seated within the limit of any one of them passes; this picks one, preferring
 +a chip in the cap's own block. Every chip site (one cluster of its pads on the
 +cap's rail) takes one cap before any takes two -- the idea of upstream
 +v0.23.7's `simple.py` `cluster_match`, not its code -- and the caps go out in
-+ascending value, so a site's first cap, seated first and nearest, is its
-+smallest (the hf cap of an hf/bulk pair).
++ascending value (`cap_farads`, which refuses a value it cannot read), so a
++site's smallest cap (the hf cap of an hf/bulk pair) is seated first and
++takes the nearest free pose to the site; the next cap seats round it.
 +"""
 +from __future__ import annotations
 +
@@ -119,28 +120,37 @@ index 000000000..52f02a8b2
 +from kicad_parser import local_to_global
 +from placement import groups as groups_mod
 +
-+#: `chip_boundary.build_chip_list` grows a chip's pad bounding box by this
-+#: much on every side, and `decap_tethers` measures to that grown box.
-+CHIP_MARGIN_MM = 0.5
 +#: Same-chip rail pads closer than this share one site, as stage 2.5's pass 2
 +#: clustered them (adjacent supply pins share a cap by design).
 +SITE_COLLAPSE_MM = 1.0
 +
-+_SI = {'p': 1e-12, 'n': 1e-9, 'u': 1e-6, 'µ': 1e-6, 'm': 1e-3, '': 1.0,
-+       'k': 1e3}
++_SI = {'p': 1e-12, 'n': 1e-9, 'u': 1e-6, '\u00b5': 1e-6, 'm': 1e-3, '': 1.0}
++# "100nF", ".1uF", "10 uF", "2200pF", "1F": a decimal (a leading dot
++# allowed), an optional SI prefix, an optional F.
++_PLAIN = re.compile('^([0-9]*\\.?[0-9]+)\\s*([pnum\u00b5]?)F?$')
++# RKM: "4u7", "2n2", "4p7F" -- the prefix letter stands for the point.
++_RKM = re.compile('^([0-9]+)([pnu\u00b5])([0-9]+)F?$')
 +
 +
-+def _value_key(value: str) -> float:
-+    """A cap's value in farads, for ORDER ONLY (which cap a site gets first).
-+
-+    Any order meets the limit; this one seats the smallest cap of a pair
-+    nearest its pin. An unreadable value sorts last, after every readable one,
-+    and is still seated -- it changes which cap is nearest, never whether a
-+    cap is seated within the limit."""
-+    m = re.match(r'\s*([0-9]+(?:\.[0-9]+)?)\s*([pnuµmk]?)', value or '')
-+    if not m:
-+        return math.inf
-+    return float(m.group(1)) * _SI[m.group(2)]
++def cap_farads(ref: str, value: str) -> float:
++    """A cap's Value field in farads. It decides ORDER (which cap a site
++    gets first, and so which is seated nearest), so a value this cannot read
++    is REFUSED by name rather than sorted anywhere: an earlier form sent
++    every ".1uF" cap to the end of its site, silently, and seated the hf cap
++    of each hf/bulk pair last and farthest."""
++    v = (value or '').strip()
++    m = _PLAIN.match(v)
++    if m:
++        return float(m.group(1)) * _SI[m.group(2)]
++    m = _RKM.match(v)
++    if m:
++        return float(f"{m.group(1)}.{m.group(3)}") * _SI[m.group(2)]
++    raise ValueError(
++        f"{ref}: Value {value!r} is not a capacitance this seeder reads "
++        f"(forms: 100nF, .1uF, 10 uF, 2200pF, 4u7). The decap plan orders a "
++        f"site's caps by value, smallest first and nearest, so it does not "
++        f"guess an order: fix the footprint's Value on the board (from the "
++        f"schematic), or extend decap_seat.cap_farads with a test")
 +
 +
 +def grade_chips(pcb_data) -> Set[str]:
@@ -166,25 +176,49 @@ index 000000000..52f02a8b2
 +        or nets
 +
 +
-+def _pads_global(state, pcb_data, ref: str) -> List[Tuple[float, float]]:
-+    """Every pad centre of `ref` at its CURRENT pose in `state` -- all pads,
-+    as the grade reads them, not only the netted ones `_Part` keeps."""
-+    part = state.parts[ref]
-+    return [local_to_global(part.x, part.y, part.rot, p.local_x, p.local_y)
-+            for p in pcb_data.footprints[ref].pads]
++class _PosedPad:
++    """A pad at its CURRENT pose: the two fields the grade's functions read."""
++    __slots__ = ('global_x', 'global_y')
++
++    def __init__(self, x: float, y: float):
++        self.global_x, self.global_y = x, y
++
++
++class _PosedFootprint:
++    __slots__ = ('x', 'y', 'pads')
++
++    def __init__(self, x: float, y: float, pads):
++        self.x, self.y, self.pads = x, y, pads
++
++
++class _Posed:
++    """A footprint's pads at the pose a seat state holds, shaped as the grade's
++    `build_chip_list` and `groups._centroid` read a board: `.footprints`,
++    `.pads`, `global_x/global_y`, `.x/.y`."""
++
++    def __init__(self, state, pcb_data, refs):
++        self.footprints = {}
++        for ref in refs:
++            part = state.parts[ref]
++            self.footprints[ref] = _PosedFootprint(part.x, part.y, [
++                _PosedPad(*local_to_global(part.x, part.y, part.rot,
++                                           p.local_x, p.local_y))
++                for p in pcb_data.footprints[ref].pads])
 +
 +
 +def graded_distance(state, pcb_data, cap: str, chip: str) -> float:
-+    """`decap_tethers`' distance, at the poses in `state`."""
-+    cp = _pads_global(state, pcb_data, cap)
-+    cx = sum(p[0] for p in cp) / len(cp)
-+    cy = sum(p[1] for p in cp) / len(cp)
-+    hp = _pads_global(state, pcb_data, chip)
-+    x0 = min(p[0] for p in hp) - CHIP_MARGIN_MM
-+    x1 = max(p[0] for p in hp) + CHIP_MARGIN_MM
-+    y0 = min(p[1] for p in hp) - CHIP_MARGIN_MM
-+    y1 = max(p[1] for p in hp) + CHIP_MARGIN_MM
-+    return math.hypot(max(x0 - cx, cx - x1, 0.0), max(y0 - cy, cy - y1, 0.0))
++    """`decap_tethers`' distance at the poses in `state`, measured by the
++    grade's OWN functions -- `groups._centroid` for the cap, the grade's
++    `chip_boundary.build_chip_list` for the chip's bounds (its margin
++    included), and `groups.decap_bbox_distance` -- handed the parts at their
++    current poses. Nothing of the grade's arithmetic is copied here."""
++    from chip_boundary import build_chip_list
++    posed = _Posed(state, pcb_data, (cap, chip))
++    cx, cy = groups_mod._centroid(posed.footprints[cap])
++    board = _Posed.__new__(_Posed)
++    board.footprints = {chip: posed.footprints[chip]}
++    bounds = build_chip_list(board, min_pads=1)[0].bounds
++    return groups_mod.decap_bbox_distance(cx, cy, bounds)
 +
 +
 +def site_target(state, entry: Dict) -> Tuple[float, float]:
@@ -215,12 +249,13 @@ index 000000000..52f02a8b2
 +
 +def plan(state, pcb_data, scope: Set[str], block_of: Dict[str, str]
 +         ) -> Tuple[Dict[str, Dict], List[str]]:
-+    """`({cap: {'chip', 'site', 'rail', 'round'}}, notes)` for every cap in
++    """`({cap: {'chip', 'site', 'rail', 'round'}}, notes, untethered)` for every cap in
 +    `scope` (the intent's bound decaps) the grade can tether.
 +
 +    A bound cap NOT in the plan is named in a note with the reason: the grade
 +    cannot tether it either, so no chip distance binds it."""
 +    notes: List[str] = []
++    untethered: List[Dict] = []
 +    chips = sorted(c for c in grade_chips(pcb_data) if c in state.parts)
 +    chip_nets = {c: {p.net_id for p in pcb_data.footprints[c].pads
 +                     if p.net_id > 0} for c in chips}
@@ -231,6 +266,7 @@ index 000000000..52f02a8b2
 +            notes.append(f"{cap}: bound by the intent's decaps but does not "
 +                         f"bridge exactly two nets, so the grade tethers it to "
 +                         f"no chip; seated as an ordinary part")
++            untethered.append({'cap': cap, 'reason': 'not two nets'})
 +            continue
 +        cands = [c for c in chips if c != cap and rail & chip_nets[c]]
 +        if not cands:
@@ -241,6 +277,8 @@ index 000000000..52f02a8b2
 +                         f"non-collinear pads) carries its rail [{names}], so "
 +                         f"the grade tethers it to nothing; seated as an "
 +                         f"ordinary part")
++            untethered.append({'cap': cap, 'reason':
++                               f'no chip carries its rail [{names}]'})
 +            continue
 +        blk = block_of.get(cap)
 +        own = [c for c in cands if blk is not None and block_of.get(c) == blk]
@@ -253,13 +291,13 @@ index 000000000..52f02a8b2
 +        for chip in sorted(use, key=lambda c: (-state.parts[c].pin_count, c)):
 +            for site in _sites(pcb_data, chip, rail):
 +                sites.append((chip, site))
-+        caps = sorted(caps, key=lambda r: (_value_key(
-+            getattr(pcb_data.footprints[r], 'value', '') or ''), r))
++        caps = sorted(caps, key=lambda r: (cap_farads(
++            r, pcb_data.footprints[r].value), r))
 +        for i, cap in enumerate(caps):
 +            chip, site = sites[i % len(sites)]
 +            out[cap] = {'chip': chip, 'site': site, 'rail': rail,
 +                        'round': i // len(sites)}
-+    return out, notes
++    return out, notes, untethered
 +
 +
 +def caps_of(plan_: Dict[str, Dict], chip: str) -> List[str]:
@@ -270,8 +308,83 @@ index 000000000..52f02a8b2
 +
 +def rail_names(pcb_data, rail: Sequence[int]) -> str:
 +    return ', '.join(sorted(groups_mod._net_name(pcb_data, n) for n in rail))
++
++
++def reseat_walked(state, pcb_data, plan_: Dict[str, Dict], refs: Sequence[str],
++                  zone_of: Dict, intent) -> Tuple[List[Dict], List[str],
++                                                  List[Dict]]:
++    """Re-seat planned caps the polish walked past the limit:
++    `(fixes, notes, misses)`. Each is sought at its site on its chip's
++    CURRENT (polished) pose, within `decaps.max_distance_mm`, inside its zone;
++    one with no such pose is a miss, named. Called by place_seed after the
++    polish; the polish itself has no decap term."""
++    from placement import seeder
++    fixes: List[Dict] = []
++    notes: List[str] = []
++    misses: List[Dict] = []
++    for ref in refs:
++        limit = float(intent.decaps['max_distance_mm'])
++        entry = plan_[ref]
++        for r in (ref, entry['chip']):
++            if r not in state.parts:
++                raise ValueError(
++                    f"{r} was in the seed's decap plan and is not on the "
++                    f"polished board; the re-seat has no part to move or "
++                    f"measure against")
++        z = zone_of.get(ref)
++        zone_kw = ({'constraint': z.rect, 'tol': intent.zone_tolerance(z)}
++                   if z is not None else {})
++        tx, ty = site_target(state, entry)
++        clr = seeder._try_place(state, ref, tx, ty, set(), max_disp=limit,
++                                **zone_kw)
++        if clr is None:
++            notes.append(f"DECAP LIMIT: {ref} is past the limit after the "
++                         f"polish and has no legal pose within it of "
++                         f"{entry['chip']}; left where the polish put it")
++            misses.append({'cap': ref, 'chip': entry['chip'],
++                           'rail': rail_names(pcb_data, entry['rail']),
++                           'distance_mm': None,
++                           'reason': 'past the limit after the polish, no '
++                                     'legal pose within it'})
++            continue
++        p2 = state.parts[ref]
++        fixes.append({'reference': ref, 'new_x': p2.x, 'new_y': p2.y,
++                      'new_rotation': p2.rot})
++        notes.append(f"polish walked decap {ref} past the limit; re-seated "
++                     f"at its site on {entry['chip']}")
++    return fixes, notes, misses
+diff --git a/py_placer/placement/groups.py b/py_placer/placement/groups.py
+index 8ca17d3a7..d04771945 100644
+--- a/py_placer/placement/groups.py
++++ b/py_placer/placement/groups.py
+@@ -203,6 +203,15 @@ def _pads_are_collinear(fp, eps: float = 1e-6) -> bool:
+     return len(xs) <= 1 or len(ys) <= 1
+ 
+ 
++def decap_bbox_distance(cx: float, cy: float, bounds) -> float:
++    """A cap centroid's distance to a chip's `build_chip_list` bounds: the
++    number `decap_tethers` (and so `floorplan.rule_decap_distance`) grades.
++    Lifted out unchanged so the seeder's decap seat (placement/decap_seat.py,
++    a digital-pedal-platform patch) measures with this very function."""
++    x0, y0, x1, y1 = bounds
++    return math.hypot(max(x0 - cx, cx - x1, 0.0), max(y0 - cy, cy - y1, 0.0))
++
++
+ def decap_tethers(pcb_data, movable=None,
+                   radius: float = DECAP_RADIUS_MM
+                   ) -> Dict[str, List[Tuple[str, float]]]:
+@@ -266,8 +275,7 @@ def decap_tethers(pcb_data, movable=None,
+             # went ungraded instead of flagged.
+             if not (power & ic_nets.get(c.reference, set())):
+                 continue
+-            x0, y0, x1, y1 = c.bounds
+-            d = math.hypot(max(x0 - cx, cx - x1, 0.0), max(y0 - cy, cy - y1, 0.0))
++            d = decap_bbox_distance(cx, cy, c.bounds)
+             if best_d is None or d < best_d:
+                 best, best_d = c.reference, d
+         if best is None or best_d > radius:
 diff --git a/py_placer/placement/seeder.py b/py_placer/placement/seeder.py
-index 3971cdeb4..19a23b345 100644
+index 3971cdeb4..bce76e86d 100644
 --- a/py_placer/placement/seeder.py
 +++ b/py_placer/placement/seeder.py
 @@ -1113,7 +1113,8 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
@@ -284,7 +397,7 @@ index 3971cdeb4..19a23b345 100644
      # zone is a REGION and the decap rule is a distance to a specific pin --
      # a cap packed anywhere in a 15x9 zone routinely lands >3mm from the pin
      # it exists to serve (measured: the flash decap, zone-packed, graded
-@@ -1126,21 +1127,125 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+@@ -1126,21 +1127,131 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
                         if r[0] == 'C' and state.parts[r].pin_count == 2
                         and not any(fnmatch.fnmatch(r, pat) for pat in exempt)}
  
@@ -309,8 +422,9 @@ index 3971cdeb4..19a23b345 100644
 +    decap_limit = decap_spec.get('max_distance_mm')
 +    decap_plan: Dict[str, Dict] = {}
 +    decap_misses: List[Dict] = []
++    decap_untethered: List[Dict] = []
 +    if decap_scope:
-+        decap_plan, _plan_notes = decap_seat.plan(
++        decap_plan, _plan_notes, decap_untethered = decap_seat.plan(
 +            state, pcb_data, {r for r in decap_scope if r in unplaced},
 +            block_of)
 +        notes.extend(_plan_notes)
@@ -325,28 +439,33 @@ index 3971cdeb4..19a23b345 100644
 +        tx, ty = decap_seat.site_target(state, entry)
 +        z = ref_zone.get(cap)
 +        rect = z.rect if z is not None else None
-+        tol = intent.zone_tolerance(z) if z is not None else 0.5
++        # A zone tolerance only with a zone: `_try_place` reads `tol` only
++        # through a constraint, so a zoneless cap is passed neither.
++        zone_kw = ({'constraint': z.rect, 'tol': intent.zone_tolerance(z)}
++                   if z is not None else {})
 +        rails = decap_seat.rail_names(pcb_data, entry['rail'])
 +        clr = _try_place(state, cap, tx, ty, unplaced - {cap},
-+                         constraint=rect, tol=tol, max_disp=limit)
++                         max_disp=limit, **zone_kw)
 +        within = clr is not None
 +        if not within:
 +            # Nothing legal within the limit of the site (inside the cap's
 +            # zone, at any clearance down to the floor). Seated at the
 +            # nearest legal pose in its zone so the board is still whole,
 +            # and NAMED: the grade's decap_distance rule fails it.
-+            clr = _try_place(state, cap, tx, ty, unplaced - {cap},
-+                             constraint=rect, tol=tol)
++            clr = _try_place(state, cap, tx, ty, unplaced - {cap}, **zone_kw)
 +            if clr is None and z is not None:
 +                # The site can be farther from the zone than the ring
 +                # search reaches; the zone centre is in it.
 +                tx, ty = ((z.rect[0] + z.rect[2]) / 2.0,
 +                          (z.rect[1] + z.rect[3]) / 2.0)
 +                clr = _try_place(state, cap, tx, ty, unplaced - {cap},
-+                                 constraint=rect, tol=tol)
++                                 **zone_kw)
 +        if clr is None:
 +            unseated.append(cap)
-+            unseated_ctx[cap] = (tx, ty, rect, tol)
++            # The eviction rung's context; its tol is read only with a rect,
++            # and a zoneless one carries the engine's default as stage 3's.
++            unseated_ctx[cap] = (tx, ty, rect, zone_kw.get(
++                'tol', floorplan.DEFAULT_ZONE_TOLERANCE_MM))
 +            decap_misses.append({'cap': cap, 'chip': chip, 'rail': rails,
 +                                 'distance_mm': None,
 +                                 'reason': 'no legal pose in its zone'})
@@ -413,7 +532,7 @@ index 3971cdeb4..19a23b345 100644
              jx, jy = (0.0, 0.0) if len(members) == 1 else _jitter()
              rot_before = state.parts[ref].rot
              zinfo: Dict = {}
-@@ -1160,120 +1265,13 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+@@ -1160,120 +1271,13 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
                      notes.append(f"{ref}: placed at reduced courtyard "
                                   f"clearance {clr:g} (none at "
                                   f"{state.clearance:g})")
@@ -536,7 +655,7 @@ index 3971cdeb4..19a23b345 100644
      # ---- 3. the rest: connectivity centroid --------------------------------
      # --anchors-first (run-4 C): the default queue is pin-count descending,
      # which seeds a LARGE low-pin part (a connector shell, a big switch)
-@@ -1296,7 +1294,29 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+@@ -1296,7 +1300,29 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
                       f"{thr:.2f}mm) seed before {len(unplaced) - len(anchors)}"
                       f" small(s): {', '.join(anchors)}")
          queue = anchors + [r for r in queue if r not in set(anchors)]
@@ -567,7 +686,7 @@ index 3971cdeb4..19a23b345 100644
          target = _partner_centroid(state, ref, placed) or center
          jx, jy = _jitter()
          rot_before = state.parts[ref].rot
-@@ -1312,6 +1332,8 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+@@ -1312,6 +1338,8 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
              if clr < state.clearance:
                  notes.append(f"{ref}: placed at reduced courtyard clearance "
                               f"{clr:g} (none at {state.clearance:g})")
@@ -576,7 +695,7 @@ index 3971cdeb4..19a23b345 100644
          else:
              unseated.append(ref)
              # setdefault: a zone member that failed its zone stage keeps THAT
-@@ -1484,7 +1506,14 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+@@ -1484,7 +1512,17 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
              'no_pose_blockers': no_pose_blockers,
              # One record per attempted trade (depth 1 only), accepted or
              # reverted -- see `_evict_trade`.
@@ -588,7 +707,10 @@ index 3971cdeb4..19a23b345 100644
 +            'decap_plan': {c: {'chip': e['chip'], 'site': e['site'],
 +                               'rail': sorted(e['rail'])}
 +                           for c, e in decap_plan.items()},
-+            'decap_misses': decap_misses}
++            'decap_misses': decap_misses,
++            # Bound caps the grade tethers to no chip (no 4+-pad chip
++            # carries their rail, or not two nets): ungraded, named here.
++            'decap_untethered': decap_untethered}
  
  
  def stamp_locked(board_file: str, refs: Sequence[str]) -> int:

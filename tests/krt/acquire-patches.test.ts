@@ -9,7 +9,7 @@ import os from "node:os"
 import path from "node:path"
 import { createHash } from "node:crypto"
 import {
-  readPin, ensureBuilt, builtCommit, builtCommitFile, routerLibraryPath, buildIdentity, engineDir, filesPatchAdds,
+  readPin, ensureBuilt, builtCommit, builtCommitFile, routerLibraryPath, buildIdentity, filesPatchAdds,
 } from "../../tools/krt/acquire.ts"
 import type { Pin, CommandRunner, CommandResult } from "../../tools/krt/acquire.ts"
 
@@ -37,6 +37,8 @@ function runner(root: string, calls: Call[], applyCheckStatus: number): CommandR
   return (command, args): CommandResult => {
     calls.push({ command, args })
     if (command === "git" && args[0] === "clone") fs.mkdirSync(String(args[2]), { recursive: true })
+    // The pinned commit tracks none of the fake patches' paths.
+    if (command === "git" && args[0] === "cat-file") return { status: 1, output: "" }
     if (command === "git" && args[0] === "apply" && args[1] === "--check") {
       return { status: applyCheckStatus, output: applyCheckStatus === 0 ? "" : "error: patch failed: x.py:1" }
     }
@@ -138,27 +140,40 @@ test("the committed krt.pin carries the strap-floor patch, and it gives both fin
   expect(text).toContain("_ffp9('min_track_width', _ncu9)")
 })
 
-test("a file an earlier build's patch created is removed before the patches apply again", () => {
+test("a file an earlier build's patch created is cleaned (untracked only) before the patches apply again", () => {
   const ADDS = "--- /dev/null\n+++ b/pkg/new_module.py\n@@ -0,0 +1 @@\n+x = 1\n"
   expect(filesPatchAdds(ADDS, "adds.patch")).toEqual(["pkg/new_module.py"])
   expect(filesPatchAdds(PATCH_TEXT, "fix.patch")).toEqual([])
   expect(() => filesPatchAdds("--- /dev/null\n+++ b/../escape.py\n", "bad.patch")).toThrow(/outside the engine checkout/)
   withPatchedRoot((root, pin) => {
     fs.writeFileSync(path.join(root, PATCH_REL), ADDS)
-    const created = path.join(engineDir(root), "pkg", "new_module.py")
-    fs.mkdirSync(path.dirname(created), { recursive: true })
-    fs.writeFileSync(created, "x = 1\n")
-    let presentAtApply: boolean | undefined
+    const calls: Call[] = []
+    ensureBuilt(pin, { repoRoot: root, env: {}, run: runner(root, calls, 0) })
+    const at = (pred: (c: Call) => boolean): number => calls.findIndex(pred)
+    const checkout = at((c) => c.args[0] === "checkout")
+    const tracked = at((c) => c.args[0] === "cat-file" && c.args[2] === "abc123:pkg/new_module.py")
+    const clean = at((c) => c.args.join(" ") === "clean -f -- pkg/new_module.py")
+    const check = at((c) => c.args[0] === "apply" && c.args[1] === "--check")
+    expect(checkout).toBeGreaterThanOrEqual(0)
+    expect(checkout).toBeLessThan(tracked)
+    expect(tracked).toBeLessThan(clean)
+    expect(clean).toBeLessThan(check)
+  })
+})
+
+test("a patch that creates a file the pinned commit tracks is refused, the file is left, and nothing is stamped", () => {
+  const ADDS = "--- /dev/null\n+++ b/pkg/upstream.py\n@@ -0,0 +1 @@\n+x = 1\n"
+  withPatchedRoot((root, pin) => {
+    fs.writeFileSync(path.join(root, PATCH_REL), ADDS)
     const calls: Call[] = []
     const base = runner(root, calls, 0)
-    ensureBuilt(pin, {
-      repoRoot: root,
-      env: {},
-      run: (command, args, cwd, env) => {
-        if (command === "git" && args[0] === "apply" && args[1] === "--check") presentAtApply = fs.existsSync(created)
-        return base(command, args, cwd, env)
-      },
-    })
-    expect(presentAtApply).toBe(false)
+    const run: CommandRunner = (command, args, cwd, env) =>
+      command === "git" && args[0] === "cat-file" && args[2] === "abc123:pkg/upstream.py"
+        ? (calls.push({ command, args }), { status: 0, output: "" })
+        : base(command, args, cwd, env)
+    expect(() => ensureBuilt(pin, { repoRoot: root, env: {}, run })).toThrow(/already tracks that file[\s\S]*not built/)
+    expect(calls.some((c) => c.args[0] === "clean")).toBe(false)
+    expect(calls.some((c) => c.args[0] === "apply")).toBe(false)
+    expect(builtCommit(root)).toBeUndefined()
   })
 })

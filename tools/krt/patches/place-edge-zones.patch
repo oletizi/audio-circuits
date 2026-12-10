@@ -1,8 +1,8 @@
 diff --git a/py_placer/placement/seeder.py b/py_placer/placement/seeder.py
-index 19a23b345..17816af80 100644
+index bce76e86d..3aed73a41 100644
 --- a/py_placer/placement/seeder.py
 +++ b/py_placer/placement/seeder.py
-@@ -1008,9 +1008,61 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+@@ -1008,9 +1008,68 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
                               f"to south) -- the centroid stage places it")
                  continue
              by_edge.setdefault(c['edge'], []).append(c)
@@ -57,6 +57,13 @@ index 19a23b345..17816af80 100644
 +                             f"so stage 1 seats them overlapping and the "
 +                             f"later stages must part them")
 +            gap = free / (len(spans) + 1)
++            if 0 <= free and gap < state.clearance:
++                notes.append(f"edge connectors {', '.join(r for r, _a, _b in spans)}"
++                             f": zone {zname!r}'s stretch of the {edge} edge "
++                             f"leaves {gap:.2f}mm between their courtyards, "
++                             f"below the {state.clearance:g}mm part "
++                             f"clearance; stage 1 seats them there and the "
++                             f"later stages must part them")
 +            cursor = z_lo + gap
 +            for r, a, b in spans:
 +                origin[r] = cursor - a
@@ -65,7 +72,7 @@ index 19a23b345..17816af80 100644
              ref = c['ref']
              part = state.parts[ref]
              band = c.get('overhang_mm') or {}
-@@ -1022,7 +1074,11 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+@@ -1022,7 +1081,11 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
              # part at 0.25 hangs off the end. This stage runs no legality
              # gate at all (by design), so nothing downstream would catch it.
              f_lo, f_hi = _edge_frac_bounds(part, bounds, edge)

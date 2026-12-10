@@ -132,7 +132,7 @@ export function readPin(file: string): Pin {
 
 /**
  * The paths (relative to the engine checkout) a unified diff creates: each `+++ b/<path>` whose `---` line is
- * `/dev/null`. A path that is absolute or climbs out of the checkout is refused, since acquire deletes these.
+ * `/dev/null`. A path that is absolute or climbs out of the checkout is refused, since acquire cleans these.
  */
 export function filesPatchAdds(text: string, where: string): readonly string[] {
   const lines = text.split("\n")
@@ -309,13 +309,6 @@ export function acquire(pin: Pin, opts: AcquireOptions): Built {
   // is the pinned commit exactly and each patch applies to clean source.
   // Untracked build outputs (.venv, the router library) are left alone.
   step(run, env, "discard earlier patches", "git", ["reset", "--hard"], dir)
-  // A file a patch CREATES is untracked, so the reset leaves it, and the next build's `git apply` would then refuse
-  // ("already exists in working directory"). Each such file is removed: it is a patch's output, not a build output.
-  for (const patch of pin.patches) {
-    for (const added of filesPatchAdds(fs.readFileSync(patchPath(opts.repoRoot, patch), "utf8"), patch)) {
-      fs.rmSync(path.join(dir, added), { force: true })
-    }
-  }
 
   // A clone made before the pin advanced lacks the new commit: fetch and retry
   // once, so a pin edit is followed without anyone running git in a directory
@@ -334,6 +327,22 @@ export function acquire(pin: Pin, opts: AcquireOptions): Built {
     )
   }
 
+  // A file a patch CREATES is untracked, so the reset leaves it, and the next build's `git apply` would refuse
+  // ("already exists in working directory"). Such a file is removed with `git clean`, which removes untracked files
+  // only. A path the pinned commit TRACKS is refused instead: the patch would replace an upstream file, and deleting
+  // the file so the patch applies would turn the refusal below into a silent overwrite.
+  for (const patch of pin.patches) {
+    for (const added of filesPatchAdds(fs.readFileSync(patchPath(opts.repoRoot, patch), "utf8"), patch)) {
+      if (run("git", ["cat-file", "-e", `${pin.commit}:${added}`], dir, env).status === 0) {
+        throw new Error(
+          `${patch} creates ${added}, and the pinned commit ${pin.commit} already tracks that file; the engine is not built ` +
+            "and is left unstamped. The patch would replace an upstream file rather than add one. Re-make the patch against " +
+            "the pinned commit (or drop it if upstream now carries the change).",
+        )
+      }
+      step(run, env, `remove ${added}, which an earlier build's ${path.basename(patch)} created`, "git", ["clean", "-f", "--", added], dir)
+    }
+  }
   for (const patch of pin.patches) {
     const file = patchPath(opts.repoRoot, patch)
     const check = run("git", ["apply", "--check", file], dir, env)

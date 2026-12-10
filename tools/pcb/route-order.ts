@@ -13,8 +13,9 @@
  * without reaching across the next pad, so every escape from such a row is a track squeezed out between its pads on
  * the main grid - the escape the router fails to find once copper has been laid round the part. The router states the
  * same fact for the bench's codec ("Under-pad: WARNING via 0.80mm is large for 0.65mm pitch"). On the bench the
- * floor's via is 0.8 mm: 0.65 mm-pitch packages and the 0.5 mm USB-C receptacle are fine-pitch, a 1.27 mm SOIC and
- * the 2.54 mm headers are not. The threshold is read from the floor file and is not defaulted: a board with no
+ * floor's via is 0.8 mm: measured on the 405 x 108 seed 1 board, U8, U12 and U15 (0.65 mm) are fine-pitch; the USB-C
+ * receptacle J19 (a through-hole GCT USB4085 at a 0.85 mm minimum pitch), the 1.27 mm SOICs and the 2.54 mm headers
+ * are not. The threshold is read from the floor file and is not defaulted: a board with no
  * via_diameter there is refused by name.
  *
  * THE NETS of the first pass are the nets on those parts' pads, less the board's pour net (the ground plane, which

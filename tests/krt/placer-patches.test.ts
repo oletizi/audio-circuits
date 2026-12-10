@@ -6,6 +6,11 @@
  * throwaway board from tests/krt/placer_fixture.py, through tests/krt/placer-probe.py, and reads the engine's own
  * grade of the result. They fail, not skip, when the engine is absent or built without every krt.pin patch.
  *
+ * The assertions are behavioural (the engine's grade, the poses, the notes): a probe output lacking a key a patch adds
+ * reads as an empty or absent value and fails the assertion, not a guard (fix round 1, review M6). The re-seat tests
+ * call the two functions place_seed's post-polish re-seat calls, on a board the probe walks the parts off, since the
+ * polish cannot be made to walk a part on demand.
+ *
  * Measured on the engine WITHOUT the decap patch (v0.21.3 + the three floor patches): on the `decaps` board, C1 was
  * seated "for U1" (a 3-pad regulator) 50.71 mm from U2 and C2 15.70 mm from U2 behind the packed ring, grade exit 4
  * with two decap_distance errors and a zone_containment error; on `decap_miss` there was no DECAP LIMIT note and no
@@ -14,7 +19,7 @@
  * patch, on `exclusive`, seeds 1 and 2 had 7 and 11 zone_exclusive errors (five unzoned resistors seated at their
  * centroid inside the reserved zone, and members of the neighbouring zone standing up to its 0.5 mm tolerance into
  * it). Without the zone-search patch, on `wide_zone`, 6 parts were seated at reduced courtyard clearance and 2 stood
- * outside the zone.
+ * outside the zone. With the round-1 decap patch's earlier value parser, a ".1uF" cap sorted last at its site.
  */
 import { test, expect } from "bun:test"
 import fs from "node:fs"
@@ -45,38 +50,73 @@ interface DecapMiss {
   readonly cap: string
   readonly chip: string
 }
+interface Tether {
+  readonly cap: string
+  readonly chip: string
+  readonly grade_mm: number
+  readonly seat_mm: number
+}
+interface Measure {
+  readonly exclusive_mm2: number
+  readonly decap_mm?: number
+}
+interface Reseat {
+  readonly moved: readonly string[]
+  readonly notes: readonly string[]
+  readonly before: Readonly<Record<string, Measure>>
+  readonly after: Readonly<Record<string, Measure>>
+}
 interface ProbeOut {
   readonly exit: number
+  readonly stderr: string
   readonly notes: readonly string[]
   readonly violations: readonly Violation[]
   readonly parts: Readonly<Record<string, PartPose>>
+  /** JSON_SUMMARY decap_misses; empty when the summary carries none. */
   readonly decapMisses: readonly DecapMiss[]
+  readonly tethers: readonly Tether[]
+  readonly reseat: Reseat | null
 }
 
+const isStrings = (x: unknown): x is readonly string[] => Array.isArray(x) && x.every((n) => typeof n === "string")
 const isViolation = (x: unknown): x is Violation =>
   isRecord(x) && typeof x["rule"] === "string" && typeof x["ref"] === "string" && typeof x["message"] === "string"
 const isPose = (x: unknown): x is PartPose =>
   isRecord(x) && typeof x["x"] === "number" && typeof x["y"] === "number" && typeof x["rot"] === "number" &&
   Array.isArray(x["rect"]) && x["rect"].every((v) => typeof v === "number")
 const isMiss = (x: unknown): x is DecapMiss => isRecord(x) && typeof x["cap"] === "string" && typeof x["chip"] === "string"
+const isTether = (x: unknown): x is Tether =>
+  isRecord(x) && typeof x["cap"] === "string" && typeof x["chip"] === "string" &&
+  typeof x["grade_mm"] === "number" && typeof x["seat_mm"] === "number"
+const isMeasure = (x: unknown): x is Measure =>
+  isRecord(x) && typeof x["exclusive_mm2"] === "number" && (x["decap_mm"] === undefined || typeof x["decap_mm"] === "number")
+const isReseat = (x: unknown): x is Reseat =>
+  isRecord(x) && isStrings(x["moved"]) && isStrings(x["notes"]) &&
+  isRecordOf(x["before"], isMeasure) && isRecordOf(x["after"], isMeasure)
 
 interface RawOut {
   readonly exit: number
   readonly notes: readonly string[]
   readonly violations: readonly Violation[]
   readonly parts: Readonly<Record<string, PartPose>>
-  readonly summary: Readonly<Record<string, unknown>>
+  readonly summary: Readonly<Record<string, unknown>> | null
+  readonly stderr?: string
+  readonly tethers?: readonly Tether[]
+  readonly reseat?: Reseat
 }
 function isRawOut(x: unknown): x is RawOut {
   if (!isRecord(x)) return false
-  const notes = x["notes"]
   const violations = x["violations"]
+  const tethers = x["tethers"]
   return (
     typeof x["exit"] === "number" &&
-    Array.isArray(notes) && notes.every((n) => typeof n === "string") &&
+    isStrings(x["notes"]) &&
     Array.isArray(violations) && violations.every(isViolation) &&
     isRecordOf(x["parts"], isPose) &&
-    isRecord(x["summary"])
+    (x["summary"] === null || isRecord(x["summary"])) &&
+    (x["stderr"] === undefined || typeof x["stderr"] === "string") &&
+    (tethers === undefined || (Array.isArray(tethers) && tethers.every(isTether))) &&
+    (x["reseat"] === undefined || isReseat(x["reseat"]))
   )
 }
 
@@ -92,30 +132,37 @@ function requireBuiltEngine(): void {
   }
 }
 
-/** One fixture case through the engine's seeding CLI and its grade. */
-function runCase(name: string, seed: number): ProbeOut {
+/** One fixture case through the engine's seeding CLI and its grade; `reseat` also runs the post-polish re-seat. */
+function runCase(name: string, seed: number, reseat = false): ProbeOut {
   requireBuiltEngine()
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `krt-placer-${name}-`))
   try {
     // -B: nothing is written into the engine checkout.
-    const r = spawnSync(venvPython(REPO), ["-B", "-I", PROBE, name, dir, String(seed)], {
+    const r = spawnSync(venvPython(REPO), ["-B", "-I", PROBE, name, dir, String(seed), ...(reseat ? ["reseat"] : [])], {
       cwd: engineDir(REPO),
       env: { ...engineEnv(process.env) },
       encoding: "utf8",
     })
     if (r.status !== 0) throw new Error(`placer probe (${name}, seed ${seed}) exited ${String(r.status)}:\n${r.stderr}`)
     const raw = parseProbe("tests/krt/placer-probe.py", r.stdout, isRawOut)
-    const misses = raw.summary["decap_misses"]
-    if (!Array.isArray(misses) || !misses.every(isMiss)) {
-      throw new Error(`place_seed's JSON_SUMMARY for ${name} carries no decap_misses list: the decap patch is not in this engine`)
+    const misses = raw.summary?.["decap_misses"]
+    return {
+      exit: raw.exit, stderr: raw.stderr ?? "", notes: raw.notes, violations: raw.violations, parts: raw.parts,
+      decapMisses: Array.isArray(misses) ? misses.filter(isMiss) : [],
+      tethers: raw.tethers ?? [], reseat: raw.reseat ?? null,
     }
-    return { exit: raw.exit, notes: raw.notes, violations: raw.violations, parts: raw.parts, decapMisses: misses }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 }
 
 const rulesOf = (out: ProbeOut, rule: string): readonly string[] => out.violations.filter((v) => v.rule === rule).map((v) => v.ref)
+const notesMatching = (out: ProbeOut, re: RegExp): readonly string[] => out.notes.filter((n) => re.test(n))
+const landed = (out: ProbeOut, cap: string): number => {
+  const m = notesMatching(out, new RegExp(`^${cap}: decap for \\S+ .* landed ([0-9.]+)mm`))[0]?.match(/landed ([0-9.]+)mm/)
+  if (m?.[1] === undefined) throw new Error(`no landing note for ${cap}`)
+  return Number(m[1])
+}
 
 test("krt.pin names the placer patches after the three floor patches, in order", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
@@ -127,26 +174,45 @@ for (const seed of [1, 2, 3]) {
     const out = runCase("decaps", seed)
     expect(rulesOf(out, "decap_distance")).toEqual([])
     expect(rulesOf(out, "zone_containment")).toEqual([])
-    expect(out.decapMisses).toEqual([])
+    expect(notesMatching(out, /^DECAP LIMIT/)).toEqual([])
     // Planned against U2, the chip the grade measures them against, and never the 3-pad regulator U1.
     for (const cap of ["C1", "C2"]) {
-      expect(out.notes.some((n) => n.startsWith(`${cap}: decap for U2 `))).toBe(true)
-      expect(out.notes.some((n) => n.startsWith(`${cap}: decap for U1`))).toBe(false)
+      expect(notesMatching(out, new RegExp(`^${cap}: decap for U2 `)).length).toBe(1)
+      expect(notesMatching(out, new RegExp(`^${cap}: decap for U1`))).toEqual([])
     }
+    // ".1uF" (C2) is read and seated before "10uF" (C1), and no farther from the chip (review I1).
+    const order = out.notes.findIndex((n) => n.startsWith("C2: decap for")) < out.notes.findIndex((n) => n.startsWith("C1: decap for"))
+    expect(order).toBe(true)
+    expect(landed(out, "C2")).toBeLessThanOrEqual(landed(out, "C1"))
     expect(out.exit).toBe(0)
   })
 }
 
-test("a bound cap that cannot be held within the limit is named, with its chip and reason, not parked silently", () => {
-  const out = runCase("decap_miss", 1)
-  expect(out.decapMisses.map((m) => [m.cap, m.chip])).toEqual([["C3", "U2"]])
-  expect(out.notes.some((n) => n.startsWith("DECAP LIMIT: C3 (decap for U2 [V3])"))).toBe(true)
-  expect(rulesOf(out, "decap_distance")).toEqual(["C3"])
-  // The pair the fixture can hold is still held.
-  expect(rulesOf(out, "decap_distance")).not.toContain("C1")
+test("the seeder's decap distance is the grade's, cap by cap, on the seeded board (review M1)", () => {
+  const out = runCase("decaps", 1)
+  expect(out.tethers.map((t) => t.cap)).toEqual(["C1", "C2"])
+  for (const t of out.tethers) expect({ cap: t.cap, seat: t.seat_mm }).toEqual({ cap: t.cap, seat: t.grade_mm })
 })
 
-const notesMatching = (out: ProbeOut, re: RegExp): readonly string[] => out.notes.filter((n) => re.test(n))
+test("a cap Value the seeder cannot read is refused by name, never sorted anywhere (review I1)", () => {
+  const out = runCase("decap_bad_value", 1)
+  expect(out.exit).not.toBe(0)
+  expect(out.stderr).toContain("C3: Value 'TBD' is not a capacitance this seeder reads")
+})
+
+test("a bound cap that cannot be held within the limit is named, with its chip and reason, once", () => {
+  const out = runCase("decap_miss", 1)
+  expect(out.decapMisses.map((m) => [m.cap, m.chip])).toEqual([["C3", "U2"]])
+  expect(notesMatching(out, /^DECAP LIMIT: C3 \(decap for U2 \[V3\]\)/).length).toBe(1)
+  expect(rulesOf(out, "decap_distance")).toEqual(["C3"])
+})
+
+test("the post-polish re-seat brings a walked decap back within the limit at its site", () => {
+  const out = runCase("decaps", 1, true)
+  expect(out.reseat?.moved).toEqual(["C2"])
+  expect((out.reseat?.before["C2"]?.decap_mm ?? 0) > 10).toBe(true)
+  expect((out.reseat?.after["C2"]?.decap_mm ?? Infinity) <= 10).toBe(true)
+})
 
 test("edge connectors start in their declared zone's stretch of the edge, apart, and stay on the edge", () => {
   const out = runCase("edge_zones", 1)
@@ -171,6 +237,13 @@ for (const seed of [1, 2]) {
     expect(out.exit).toBe(0)
   })
 }
+
+test("the post-polish re-seat moves a stranger out of another block's exclusive zone", () => {
+  const out = runCase("exclusive", 1, true)
+  expect(out.reseat?.moved).toEqual(["F1"])
+  expect((out.reseat?.before["F1"]?.exclusive_mm2 ?? 0) > 0).toBe(true)
+  expect(out.reseat?.after["F1"]?.exclusive_mm2).toBe(0)
+})
 
 test("a zone wider than the ring search is searched whole at full clearance before the clearance is reduced", () => {
   const out = runCase("wide_zone", 1)

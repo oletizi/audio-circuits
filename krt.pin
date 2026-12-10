@@ -57,8 +57,12 @@
 #   site, seats a chip's caps right after the chip and before the rest of its
 #   zone, inside the limit, names any cap it cannot hold there (DECAP LIMIT,
 #   JSON_SUMMARY decap_misses), and re-seats a planned cap the polish walked
-#   past the limit. Upstream retired this seeder at v0.23.7 (place_simple's
-#   cluster_match is the idea, not the code). Decision:
+#   past the limit. A site's caps go smallest first; a cap Value it cannot
+#   read (".1uF", "4u7" and the rest are read) is refused by name. The
+#   distance is the grade's own: the patch lifts groups.decap_tethers' bbox
+#   distance into groups.decap_bbox_distance, unchanged, and calls it.
+#   Upstream retired this seeder at v0.23.7 (place_simple's cluster_match is
+#   the idea, not the code). Decision:
 #   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-DECAPS.
 #
 # place-edge-zones.patch - stage 1 spread every edge connector of an edge in
@@ -66,7 +70,8 @@
 #   junctions landed 58-116 mm out of their zones and J35 was re-seated into
 #   its zone off its edge. A connector with a zoned block is now laid along
 #   that zone's stretch of its edge, the zone's connectors with equal gaps;
-#   the edge seat and band are unchanged. Upstream retired stage 1 at v0.23.7.
+#   the edge seat and band are unchanged; gaps below the part clearance are
+#   named in a note. Upstream retired stage 1 at v0.23.7.
 #   Decision: docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-EDGE-ZONES.
 #
 # place-exclusive-zones.patch - nothing in v0.21.3's placement knew another
