@@ -9,7 +9,7 @@ import os from "node:os"
 import path from "node:path"
 import { createHash } from "node:crypto"
 import {
-  readPin, ensureBuilt, builtCommit, builtCommitFile, routerLibraryPath, buildIdentity,
+  readPin, ensureBuilt, builtCommit, builtCommitFile, routerLibraryPath, buildIdentity, engineDir, filesPatchAdds,
 } from "../../tools/krt/acquire.ts"
 import type { Pin, CommandRunner, CommandResult } from "../../tools/krt/acquire.ts"
 
@@ -136,4 +136,29 @@ test("the committed krt.pin carries the strap-floor patch, and it gives both fin
   expect(text).toContain("+++ b/py_router/route.py")
   expect(text.match(/^\+\s+min_track_width=_strap_w9,$/gm)?.length).toBe(2)
   expect(text).toContain("_ffp9('min_track_width', _ncu9)")
+})
+
+test("a file an earlier build's patch created is removed before the patches apply again", () => {
+  const ADDS = "--- /dev/null\n+++ b/pkg/new_module.py\n@@ -0,0 +1 @@\n+x = 1\n"
+  expect(filesPatchAdds(ADDS, "adds.patch")).toEqual(["pkg/new_module.py"])
+  expect(filesPatchAdds(PATCH_TEXT, "fix.patch")).toEqual([])
+  expect(() => filesPatchAdds("--- /dev/null\n+++ b/../escape.py\n", "bad.patch")).toThrow(/outside the engine checkout/)
+  withPatchedRoot((root, pin) => {
+    fs.writeFileSync(path.join(root, PATCH_REL), ADDS)
+    const created = path.join(engineDir(root), "pkg", "new_module.py")
+    fs.mkdirSync(path.dirname(created), { recursive: true })
+    fs.writeFileSync(created, "x = 1\n")
+    let presentAtApply: boolean | undefined
+    const calls: Call[] = []
+    const base = runner(root, calls, 0)
+    ensureBuilt(pin, {
+      repoRoot: root,
+      env: {},
+      run: (command, args, cwd, env) => {
+        if (command === "git" && args[0] === "apply" && args[1] === "--check") presentAtApply = fs.existsSync(created)
+        return base(command, args, cwd, env)
+      },
+    })
+    expect(presentAtApply).toBe(false)
+  })
 })

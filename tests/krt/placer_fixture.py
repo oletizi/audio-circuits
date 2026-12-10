@@ -131,7 +131,68 @@ def case_decap_miss():
     return b, size, raw
 
 
-CASES = {"decaps": case_decaps, "decap_miss": case_decap_miss}
+def jack(b, ref, net):
+    """A three-pad edge receptacle, 6 x 8 mm courtyard."""
+    b.part(ref, "ZZ_JACK", (3.0, 4.0),
+           [("1", -1.5, -2.5, 1.2, 1.2, net), ("2", -1.5, 2.5, 1.2, 1.2, "GND"),
+            ("3", 1.5, 0.0, 1.2, 1.2, f"{net}_SW")])
+
+
+def case_edge_zones():
+    """Three receptacles on the west edge, J1 in the northern zone and J2, J3
+    in the southern one: an even split of the edge in ref order puts J1 in
+    the south and J3 in the north."""
+    b = Board()
+    for ref in ("J1", "J2", "J3"):
+        jack(b, ref, f"N{ref}")
+    blocks = [
+        {"name": "north_w", "refs": ["J1"], "zone": [5, 5, 35, 27]},
+        {"name": "south_w", "refs": ["J2", "J3"], "zone": [5, 33, 35, 55]},
+    ]
+    edges = [{"ref": r, "edge": "west", "class": "edge_receptacle",
+              "overhang_mm": {"min": 0, "max": 0}, "max_setback_mm": 1.5}
+             for r in ("J1", "J2", "J3")]
+    return b, (100, 50), intent(blocks, edge_connectors=edges)
+
+
+def case_exclusive():
+    """An exclusive zone `reserved` holding TP1, a packed neighbouring zone
+    `beside` whose members may stand its 0.5 mm tolerance past their own edge,
+    and five unzoned resistors wired to TP1, whose connectivity centroid is
+    inside the reserved zone."""
+    b = Board()
+    b.two_pad("TP1", "ZZ_TP", "T1", "T2")
+    side = []
+    for i in range(40):
+        ref = f"R{i + 1}"
+        b.two_pad(ref, "10k", f"B{i}", f"B{i + 1}")
+        side.append(ref)
+    for i in range(5):
+        b.two_pad(f"F{i + 1}", "1k", "T1" if i % 2 else "T2", f"FX{i}")
+    blocks = [
+        {"name": "reserved", "refs": ["TP1"], "zone": [40, 5, 60, 55], "exclusive": True},
+        {"name": "beside", "refs": side, "zone": [60, 5, 80, 55]},
+    ]
+    return b, (100, 50), intent(blocks)
+
+
+def case_wide_zone():
+    """One zone 194 x 20 mm holding 70 resistors: more than fit at a 2 mm gap
+    in the 60 mm window the seeder's ring search reaches from the zone
+    centre, far fewer than fit in the zone."""
+    b = Board()
+    refs = []
+    for i in range(70):
+        ref = f"R{i + 1}"
+        b.two_pad(ref, "10k", f"W{i}", f"W{i + 1}")
+        refs.append(ref)
+    blocks = [{"name": "wide", "refs": refs, "zone": [8, 10, 202, 30]}]
+    return b, (200, 30), intent(blocks)
+
+
+CASES = {"decaps": case_decaps, "decap_miss": case_decap_miss,
+         "edge_zones": case_edge_zones, "exclusive": case_exclusive,
+         "wide_zone": case_wide_zone}
 
 
 def write(case, out_dir):

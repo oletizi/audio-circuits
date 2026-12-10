@@ -60,6 +60,30 @@
 #   past the limit. Upstream retired this seeder at v0.23.7 (place_simple's
 #   cluster_match is the idea, not the code). Decision:
 #   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-DECAPS.
+#
+# place-edge-zones.patch - stage 1 spread every edge connector of an edge in
+#   ref order over the whole edge, never reading its zone: at 405 x 108 three
+#   junctions landed 58-116 mm out of their zones and J35 was re-seated into
+#   its zone off its edge. A connector with a zoned block is now laid along
+#   that zone's stretch of its edge, the zone's connectors with equal gaps;
+#   the edge seat and band are unchanged. Upstream retired stage 1 at v0.23.7.
+#   Decision: docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-EDGE-ZONES.
+#
+# place-exclusive-zones.patch - nothing in v0.21.3's placement knew another
+#   block's exclusive zone, and the seeder's 0.5 mm zone tolerance let R119
+#   stand 0.4 mm inside the bench's exclusive seed zone. A narrow backport of
+#   upstream #797 (11baa9f8c, v0.21.5): seeder.pose_ok refuses a courtyard
+#   overlapping an exclusive block it is not a member of (no tolerance, the
+#   grade's test), armed at every seat-state site, and place_seed's
+#   post-polish re-seat also re-seats an intruder. Decision:
+#   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-EXCLUSIVE.
+#
+# place-zone-search.patch - a zone-constrained seat searched only 30 mm round
+#   its target before dropping the courtyard clearance (2.0 -> 1.0 -> 0.02):
+#   17-23 bench parts per seed at reduced clearance in zones wider than that
+#   window, the courtyards_overlap DRC errors. Now the whole zone is swept at
+#   each clearance before the next lower one. Decision:
+#   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-SEARCH-WINDOW.
 url    https://github.com/drandyhaas/KiCadRoutingTools.git
 tag     v0.21.3
 commit  749cfa8333765288a807f825064b68015fd10ea9
@@ -67,3 +91,6 @@ patch   tools/krt/patches/route-finalize-strap-floor.patch
 patch   tools/krt/patches/place-edge-margin.patch
 patch   tools/krt/patches/oracle-via-floor.patch
 patch   tools/krt/patches/place-seed-decaps.patch
+patch   tools/krt/patches/place-edge-zones.patch
+patch   tools/krt/patches/place-exclusive-zones.patch
+patch   tools/krt/patches/place-zone-search.patch

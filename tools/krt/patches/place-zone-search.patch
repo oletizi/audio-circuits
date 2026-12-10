@@ -1,0 +1,82 @@
+diff --git a/py_placer/placement/seeder.py b/py_placer/placement/seeder.py
+index bbf1ba0b4..50387c6c3 100644
+--- a/py_placer/placement/seeder.py
++++ b/py_placer/placement/seeder.py
+@@ -638,14 +638,14 @@ def _try_place(state, ref: str, tx: float, ty: float, exclude: Set[str],
+         info['anchor_zone'] = True
+ 
+     full = state.clearance
++    rots = [part.rot] + [(part.rot + d) % 360 for d in (90.0, 180.0, 270.0)]
+     try:
+         for clr in (full, full / 2.0, min(0.02, full)):
+             # candidate_valid reads state.clearance; the incumbent-violation
+             # cache is keyed on it implicitly, so clear it on every change.
+             state.clearance = clr
+             state._inc_violation.clear()
+-            for rot in [part.rot] + [(part.rot + d) % 360
+-                                     for d in (90.0, 180.0, 270.0)]:
++            for rot in rots:
+                 xfine = max(0.05, getattr(state, 'grid_step', 0.1) or 0.1)
+                 for radius, step in ((SEARCH_RADIUS_MM, SEARCH_STEP_MM),
+                                      (SEARCH_FINE_RADIUS_MM,
+@@ -690,12 +690,60 @@ def _try_place(state, ref: str, tx: float, ty: float, exclude: Set[str],
+                     if _ok(x, y, rot):
+                         state.apply_move(ref, x, y, rot)
+                         return clr
++            # The WHOLE ZONE at this clearance before the next, lower one
++            # (patch carried by digital-pedal-platform, tools/krt/patches/
++            # place-zone-search.patch). The rings reach SEARCH_RADIUS_MM from
++            # the target and a zone-constrained part skipped the board sweep,
++            # so a zone wider than that window relaxed the courtyard
++            # clearance while room stood free elsewhere in it (measured at
++            # 405 x 108: 17-23 parts per seed at 1.0 or 0.02 of a 2.0 gap, in
++            # exactly the three zones whose courtyards overfill the 60 mm
++            # window). Reduced clearance stays the last resort, reported by
++            # the caller as before. A capped repair (max_disp) is unchanged.
++            if constraint is not None and max_disp is None:
++                for rot in rots:
++                    for x, y in _zone_sweep(part, constraint, tol,
++                                            anchor_zone, tx, ty, rot):
++                        if _in_zone(x, y, rot) and _ok(x, y, rot):
++                            state.apply_move(ref, x, y, rot)
++                            return clr
+     finally:
+         state.clearance = full
+         state._inc_violation.clear()
+     return None
+ 
+ 
++def _zone_sweep(part, constraint, tol: float, anchor: bool, tx: float,
++                ty: float, rot: float) -> List[Tuple[float, float]]:
++    """Target-aligned SEARCH_STEP_MM lattice over every centre at which
++    `part`, at `rot`, can stand in the zone, nearest the target first, minus
++    the points the 1.0 mm ring already tried (within SEARCH_RADIUS_MM).
++    The centre box is `_feasible_centre_box`'s algebra for one rotation."""
++    x0, y0, x1, y1 = (float(v) for v in constraint)
++    if anchor:
++        lo_x, lo_y, hi_x, hi_y = x0 - tol, y0 - tol, x1 + tol, y1 + tol
++    else:
++        b = part.rect(0.0, 0.0, rot % 360)
++        lo_x, lo_y = x0 - tol - b[0], y0 - tol - b[1]
++        hi_x, hi_y = x1 + tol - b[2], y1 + tol - b[3]
++    if hi_x < lo_x or hi_y < lo_y:
++        return []
++    step = SEARCH_STEP_MM
++    i0 = int(math.ceil((lo_x - tx) / step - 1e-9))
++    i1 = int(math.floor((hi_x - tx) / step + 1e-9))
++    j0 = int(math.ceil((lo_y - ty) / step - 1e-9))
++    j1 = int(math.floor((hi_y - ty) / step + 1e-9))
++    pts = []
++    for i in range(i0, i1 + 1):
++        for j in range(j0, j1 + 1):
++            d2 = (i * step) ** 2 + (j * step) ** 2
++            if d2 <= SEARCH_RADIUS_MM ** 2 + 1e-9:
++                continue
++            pts.append((d2, round(tx + i * step, 3), round(ty + j * step, 3)))
++    pts.sort()
++    return [(x, y) for _d, x, y in pts]
++
++
+ def _edge_pose(part, bounds, edge: str, frac: float, overhang: float
+                ) -> Tuple[float, float]:
+     """Center coordinates that put the part's courtyard `overhang` mm past

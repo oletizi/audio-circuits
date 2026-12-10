@@ -1,0 +1,80 @@
+diff --git a/py_placer/placement/seeder.py b/py_placer/placement/seeder.py
+index 19a23b345..17816af80 100644
+--- a/py_placer/placement/seeder.py
++++ b/py_placer/placement/seeder.py
+@@ -1008,9 +1008,61 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+                              f"to south) -- the centroid stage places it")
+                 continue
+             by_edge.setdefault(c['edge'], []).append(c)
++    # Along-edge position from the connector's DECLARED ZONE (patch carried
++    # by digital-pedal-platform, tools/krt/patches/place-edge-zones.patch):
++    # the connectors one zone holds on an edge are spread over the part of
++    # that edge inside the zone, so a connector starts in its zone rather
++    # than wherever an even split of the whole edge in ref order lands it
++    # (measured at 405 x 108: three junctions 58-116 mm out of their zones,
++    # beyond the post-polish re-seat's reach, and one moved into its zone
++    # but off its edge). A connector with no zone is spread, as before, over
++    # the whole edge with the other zoneless connectors of that edge.
++    edge_zone: Dict[str, Any] = {}
++    for z in intent.blocks:
++        if z.rect is None:
++            continue
++        for r in blocks.get(z.name, ()):
++            edge_zone.setdefault(r, z)
+     for edge in sorted(by_edge):
+         specs = sorted(by_edge[edge], key=lambda c: c['ref'])
+-        for k, c in enumerate(specs):
++        along = 0 if edge in ('north', 'south') else 1
++        e_lo, e_hi = bounds[along], bounds[along + 2]
++        by_zone: Dict[str, List[Dict]] = {}
++        for c in specs:
++            z = edge_zone.get(c['ref'])
++            by_zone.setdefault(z.name if z is not None else '', []).append(c)
++        # Zoneless connectors keep the even split of the whole edge. A zone's
++        # connectors are laid along its stretch of the edge in ref order
++        # with equal gaps between their courtyards and at both ends, so
++        # neighbours in one zone start apart (stage 1 runs no legality gate).
++        slot: Dict[str, Tuple[int, int]] = {}
++        origin: Dict[str, float] = {}
++        for zname, grp in by_zone.items():
++            if not zname:
++                for k, c in enumerate(grp):
++                    slot[c['ref']] = (k, len(grp))
++                continue
++            z = edge_zone[grp[0]['ref']]
++            z_lo = max(z.rect[along], e_lo)
++            z_hi = min(z.rect[along + 2], e_hi)
++            spans = []
++            for c in grp:
++                r0 = state.parts[c['ref']].rect(0.0, 0.0,
++                                                state.parts[c['ref']].rot)
++                spans.append((c['ref'], r0[along], r0[along + 2]))
++            free = (z_hi - z_lo) - sum(b - a for _r, a, b in spans)
++            if free < 0:
++                notes.append(f"edge connectors {', '.join(r for r, _a, _b in spans)}"
++                             f": longer together than zone {zname!r}'s "
++                             f"stretch of the {edge} edge by {-free:.2f}mm, "
++                             f"so stage 1 seats them overlapping and the "
++                             f"later stages must part them")
++            gap = free / (len(spans) + 1)
++            cursor = z_lo + gap
++            for r, a, b in spans:
++                origin[r] = cursor - a
++                cursor += (b - a) + gap
++        for c in specs:
+             ref = c['ref']
+             part = state.parts[ref]
+             band = c.get('overhang_mm') or {}
+@@ -1022,7 +1074,11 @@ def seed_from_intent(pcb_data, pcb_file: str, intent, rng: random.Random, *,
+             # part at 0.25 hangs off the end. This stage runs no legality
+             # gate at all (by design), so nothing downstream would catch it.
+             f_lo, f_hi = _edge_frac_bounds(part, bounds, edge)
+-            frac = (k + 1) / (len(specs) + 1)
++            if ref in origin:
++                frac = (origin[ref] - e_lo) / max(1e-9, e_hi - e_lo)
++            else:
++                k, n = slot[ref]
++                frac = (k + 1) / (n + 1)
+             if f_lo > f_hi:
+                 notes.append(f"edge connector {ref}: wider than the {edge} "
+                              f"edge, so stage 1 leaves it to the later stages")

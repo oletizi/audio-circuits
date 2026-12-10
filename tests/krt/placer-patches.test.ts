@@ -9,7 +9,12 @@
  * Measured on the engine WITHOUT the decap patch (v0.21.3 + the three floor patches): on the `decaps` board, C1 was
  * seated "for U1" (a 3-pad regulator) 50.71 mm from U2 and C2 15.70 mm from U2 behind the packed ring, grade exit 4
  * with two decap_distance errors and a zone_containment error; on `decap_miss` there was no DECAP LIMIT note and no
- * decap_misses key.
+ * decap_misses key. Without the edge-zones patch, on `edge_zones`, J2 (spread by ref order onto the zones' shared
+ * boundary, then re-seated into its zone by nearest pose) graded 8.55 mm off its edge. Without the exclusive-zones
+ * patch, on `exclusive`, seeds 1 and 2 had 7 and 11 zone_exclusive errors (five unzoned resistors seated at their
+ * centroid inside the reserved zone, and members of the neighbouring zone standing up to its 0.5 mm tolerance into
+ * it). Without the zone-search patch, on `wide_zone`, 6 parts were seated at reduced courtyard clearance and 2 stood
+ * outside the zone.
  */
 import { test, expect } from "bun:test"
 import fs from "node:fs"
@@ -21,7 +26,9 @@ import { isRecord, isRecordOf, parseProbe } from "./probe-json.ts"
 
 const REPO = path.join(import.meta.dir, "..", "..")
 const PROBE = path.join(import.meta.dir, "placer-probe.py")
-const PLACER_PATCHES = ["place-seed-decaps.patch"].map((p) => path.join("tools", "krt", "patches", p))
+const PLACER_PATCHES = [
+  "place-seed-decaps.patch", "place-edge-zones.patch", "place-exclusive-zones.patch", "place-zone-search.patch",
+].map((p) => path.join("tools", "krt", "patches", p))
 
 interface Violation {
   readonly rule: string
@@ -138,3 +145,36 @@ test("a bound cap that cannot be held within the limit is named, with its chip a
   // The pair the fixture can hold is still held.
   expect(rulesOf(out, "decap_distance")).not.toContain("C1")
 })
+
+const notesMatching = (out: ProbeOut, re: RegExp): readonly string[] => out.notes.filter((n) => re.test(n))
+
+test("edge connectors start in their declared zone's stretch of the edge, apart, and stay on the edge", () => {
+  const out = runCase("edge_zones", 1)
+  expect(rulesOf(out, "edge_connector")).toEqual([])
+  expect(rulesOf(out, "zone_containment")).toEqual([])
+  const rect = (ref: string): readonly number[] => {
+    const r = out.parts[ref]?.rect
+    if (r === undefined) throw new Error(`the probe reported no pose for ${ref}`)
+    return r
+  }
+  // J1 in north_w (y 5..27); J2, J3 in south_w (y 33..55), at the 2 mm part gap or more.
+  expect((rect("J1")[3] ?? Infinity) <= 27).toBe(true)
+  expect((rect("J2")[1] ?? -Infinity) >= 33 && (rect("J3")[1] ?? -Infinity) >= 33).toBe(true)
+  expect((rect("J3")[1] ?? 0) - (rect("J2")[3] ?? 0)).toBeGreaterThanOrEqual(2)
+  expect(out.exit).toBe(0)
+})
+
+for (const seed of [1, 2]) {
+  test(`exclusive, seed ${seed}: no stranger stands in another block's exclusive zone, tolerance or not`, () => {
+    const out = runCase("exclusive", seed)
+    expect(rulesOf(out, "zone_exclusive")).toEqual([])
+    expect(out.exit).toBe(0)
+  })
+}
+
+test("a zone wider than the ring search is searched whole at full clearance before the clearance is reduced", () => {
+  const out = runCase("wide_zone", 1)
+  expect(notesMatching(out, /placed at reduced courtyard clearance/)).toEqual([])
+  expect(rulesOf(out, "zone_containment")).toEqual([])
+  expect(out.exit).toBe(0)
+}, 120_000)
