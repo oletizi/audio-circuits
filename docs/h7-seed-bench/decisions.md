@@ -425,6 +425,26 @@ bottom. Silkscreen is not a rule-area item and is not kept out here. Cost if wro
 courtyard is the 7.0 envelope (as the box version's `MountingHole_3.2mm_M3_Washer7.0mm`), which departs from ruling 14's stock
 footprint; one constant and a re-run.
 
+CR-BENCH-OUTLINE-SEARCH (Task 10; the method is the owner's, G340)
+
+The envelope: one side, parallel to the Eurorack panel, is fixed at 108 mm (`EURORACK_PANEL_SIDE_MM`); the depth behind the panel
+is at most 406.4 mm (`EURORACK_MAX_DEPTH_MM`) (plan decision 13, G335, G336). Candidates step 5 mm in depth from a computed lower
+bound (150 mm on the committed board and approved intent; see the implementation note below) to 405 mm, 52 candidates. A candidate
+past 406.4 mm is refused by name. A size "succeeds" when a run on at least one of seeds 1-4 has verdict pass.
+
+The search method, owner decision G340 (2026-12-10), REPLACES the plan's ascending walk ("the first size that succeeds is taken").
+The largest candidate (405 x 108) is run first. If no seed passes there, the search stops and reports that what fails is not for
+want of room (exit 3, each seed's failing checks printed). If it passes, the list of candidates is bisected by index: a pass moves
+the upper end down, a fail moves the lower end up, until the upper end is index 0 or two neighbouring candidates bracket the answer,
+the smallest passing candidate. For 52 candidates that is at most 7 sizes, the largest included. A size a seed refused is never
+taken for a pass or a fail: the search stops (`SEARCH STOPPED`) and a relaunch re-runs the refused seeds. The probe order is a pure
+function of the candidate count and the verdicts so far (`tools/pcb/outline-bisect.ts`), so a relaunch replays recorded verdicts
+without an engine run and reaches the same next probe. The engine must still run end to end at two sizes; the largest size and the
+answer normally already count. Going on to the nearest 5 mm keeps spec ruling 8, so no separate diminishing-returns stop was set.
+
+Cost if wrong: it assumes a size that passes means every larger size passes, as the ascending walk did, so a smaller passing size
+that is not monotone with the rest can be missed. The search refuses a verdict set that contradicts it rather than searching on.
+
 CR-BENCH-OUTLINE-SEARCH, implementation note (Task 8 fix round 1, review I2)
 
 The ruling's lower bound reads "the summed top-face courtyard area of the fitted parts divided by 108". Spec ruling 6 lets the

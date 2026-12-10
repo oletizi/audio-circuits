@@ -7,21 +7,28 @@
  * maxDepth, stepMm, lowerBound(board, intent) }`; the lower bound is computed by the module from the committed board and
  * the approved intent on every launch, never typed here. `outlineCandidates` turns it into the sizes.
  *
- * THE ENGINE RUNS END TO END AT AT LEAST TWO SIZES (Task 10 step 2): once a size passes, larger sizes are run one at a
- * time until two sizes have a seed whose run went through every step (not stopped at an engine step).
+ * THE ORDER (owner decision G340, `./outline-bisect.ts`, `./size-search-bisect.ts`): the largest candidate first; if no
+ * seed passes there the search stops (what fails is not for want of room). Otherwise the candidate list is bisected by
+ * index - a pass moves the upper end down, a fail the lower end up - until two neighbours bracket the answer, the
+ * smallest passing candidate. The detached log shows each probe and its bracket.
+ *
+ * THE ENGINE RUNS END TO END AT AT LEAST TWO SIZES (Task 10 step 2): the largest size and the answer normally count
+ * already; if fewer than two sizes have a seed whose run went through every step (not stopped at an engine step), the
+ * next larger sizes are run one at a time until two do.
  *
  * RESUMABLE BY IDENTITY (`./size-search.ts`): relaunching continues. A long search is launched detached:
  * `nohup bun tools/pcb/size-search-cli.ts <board-dir> --seeds 1,2,3,4 --jobs 4 > size-search.log 2>&1 &`.
  *
- * EXIT: 0 when a passing size was found; 3 when every candidate size was judged by the engine and none passed (the
- * envelope is exhausted); 2 on a refusal, including `SEARCH STOPPED`: a size at which no seed passed and some seed's
- * run refused, so nobody judged it (Task 10 review I-1). A stopped search resumes on relaunch and re-runs the refused
- * seeds. Since the search stops at a size it could not judge, every size recorded before a passing one was judged,
- * which is what the two-sizes rule below counts (review m-3).
+ * EXIT: 0 when the smallest passing candidate was found; 3 when the largest candidate was judged by the engine and no
+ * seed passed (the envelope has no solution, and the failing checks are printed); 2 on a refusal, including
+ * `SEARCH STOPPED`: a size at which no seed passed and some seed's run refused, so nobody judged it (Task 10 review
+ * I-1). A stopped search resumes on relaunch, replays the recorded verdicts without an engine run, and re-runs the
+ * refused seeds.
  */
 import path from "node:path"
 import { boardPath, loadPcbBoardConfig, PCB_BOARD_FILE } from "./board-config.ts"
-import { outlineCandidates, SEARCH_STOPPED, searchOutline, SIZE_SEARCH_FILE, sizeKey, type SizeRecord } from "./size-search.ts"
+import { outlineCandidates, SEARCH_STOPPED, SIZE_SEARCH_FILE, sizeKey, type SizeRecord } from "./size-search.ts"
+import { searchOutlineBisect } from "./size-search-bisect.ts"
 
 export const OUTLINE_SEARCH_EXPORT = "OUTLINE_SEARCH"
 /** The exit when every size was judged and none passed; distinct from 0 (found) and 2 (refused or stopped). */
@@ -89,28 +96,22 @@ try {
   console.log(`candidates: ${candidates.map(sizeKey).join(" ")}`)
   console.log(`seeds: ${seeds.join(",")}; jobs: ${jobs}`)
 
-  const records: SizeRecord[] = [...(await searchOutline(config, candidates, seeds, { jobs }))]
-  // A size counts toward "end to end at two sizes" only when some seed's run went through every step: a pass, or a
-  // fail that was not stopped at an engine step (review m-3). Larger sizes are added one at a time until two count.
-  const endToEnd = (r: SizeRecord): boolean => r.seeds.some((s) => s.verdict === "pass" || (s.verdict === "fail" && !s.failing.some((f) => f.startsWith("stopped: "))))
-  let next = candidates.findIndex((c) => sizeKey(c) === sizeKey(records[records.length - 1] ?? c)) + 1
-  while (records.some((r) => r.seeds.some((s) => s.verdict === "pass")) && records.filter(endToEnd).length < 2 && candidates[next] !== undefined) {
-    const size = candidates[next]
-    if (size === undefined) break
-    console.log(`the engine has run end to end at ${records.filter(endToEnd).length} size(s); the next larger, ${sizeKey(size)}, is run as well`)
-    records.push(...(await searchOutline(config, [size], seeds, { jobs })))
-    next += 1
-  }
+  const outcome = await searchOutlineBisect(config, candidates, seeds, { jobs })
+  const records: readonly SizeRecord[] = outcome.records
   for (const r of records) {
     console.log(`${sizeKey(r)}  identity ${r.identity}`)
     for (const s of r.seeds) console.log(`  seed ${s.seed}: ${s.verdict}${s.failing.length > 0 ? ` - ${s.failing.join("; ")}` : ""}`)
   }
   console.log(`records: ${path.join(config.dir, SIZE_SEARCH_FILE)}`)
-  if (records.some((r) => r.seeds.some((s) => s.verdict === "pass"))) {
-    console.log("DONE: a passing size was found")
+  if (outcome.kind === "found") {
+    const answer = candidates[outcome.answer]
+    console.log(`DONE: the smallest passing candidate is ${answer === undefined ? "?" : sizeKey(answer)}`)
     process.exit(0)
   }
-  console.log("DONE: every candidate size was judged by the engine and none passed; the envelope is exhausted")
+  console.log(
+    `DONE: the largest candidate, ${sizeKey(candidates[candidates.length - 1] ?? { width: 0, height: 0 })}, was judged by the engine and no seed passed, ` +
+      "so what fails is not for want of room; no smaller size was tried (decision G340). The failing checks are listed above.",
+  )
   process.exit(EXHAUSTED)
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error)

@@ -1,8 +1,10 @@
 /**
  * THE OUTLINE SIZE SEARCH (h7 Seed bench board plan, Task 10; CR-BENCH-OUTLINE-SEARCH). For each candidate size in
- * ascending order, the candidate is staged as one coherent board directory (`./candidate.ts`) under
+ * in the list it is given, the candidate is staged as one coherent board directory (`./candidate.ts`) under
  * `<board-dir>/size-search/<W>x<H>/` (gitignored), the committed layout runner runs every seed on it
- * (`./run-layout.ts`), and the search stops at the first size with a passing run.
+ * (`./run-layout.ts`), and the call stops at the first size in the list with a passing run. WHICH SIZES to ask about, and
+ * in what order, is not decided here: the driver (`./size-search-bisect.ts`, owner decision G340) asks one size at a time
+ * in the order `./outline-bisect.ts` gives, largest first and then halving.
  *
  * RECORDS. `<board-dir>/size-search.json` holds one `SizeRecord` per size tried, rewritten after every seed, and each
  * seed's `run.json` is copied to `<board-dir>/size-search-records/<W>x<H>/<seed>/run.json`; both are committed.
@@ -290,7 +292,7 @@ export async function searchOutline(
     tried.push(current)
     const asked = current.seeds.filter((s) => seeds.includes(s.seed))
     if (asked.some((s) => s.verdict === "pass")) {
-      log(`PASS   ${key}: the first size with a passing run`)
+      log(`PASS   ${key}: a passing run`)
       break
     }
     // No seed passed and at least one was never judged: this size is not known to fail, so the search does not walk on
@@ -299,7 +301,7 @@ export async function searchOutline(
     if (refused.length > 0) {
       throw new Error(
         `${SEARCH_STOPPED} at ${key}: ${refused.length} of ${asked.length} seed(s) refused and none passed, so no engine run judged this size and ` +
-          "the search does not move to a larger one as if it had failed. Fix the cause and relaunch: the refused seeds are run again.\n  " +
+          "the search does not move on to another size as if it had failed. Fix the cause and relaunch: the refused seeds are run again.\n  " +
           refused.map((s) => `seed ${s.seed}: ${s.failing.join("; ")}`).join("\n  "),
       )
     }
