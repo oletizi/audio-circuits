@@ -61,6 +61,6 @@ document in this directory uses these ids. The private repository files material
 | `devices.md` | P1 plan, 1, 6, 7 | The card's semiconductor types: identity, the stand-in models and their provenance, the printed-type to model table, and the types with no model yet |
 | `unresolved.md` | 7 | Unresolved questions: one entry per open question, with what it blocks and what would close it |
 | `unresolved-card-model.md` | P1 plan, final review | Unresolved questions, continued (U31-U36): what the card model needs before a whole-card simulation, per-designator models, the nodes with no DC path, the tp60 discrepancy, the drawing tools and the jfet kind, the encoder routing check |
-| `fitting.md` | Fitting plan, 2 | The Cat. 35 fixtures: the per-band harness and the encoder composition, their settling rule, the pin DC run, the measured cost per measurement, the termination check and the fixture the fit uses |
+| `fitting.md` | Fitting plan, 2-3 | The Cat. 35 fixtures: the per-band harness and the encoder composition, their settling rule, the pin DC run, the measured cost per measurement, the termination check and the fixture the fit uses; the fit driver, how its stages run, and the launch record |
 
 Index checked against the files in this directory on 2026-12-09. Start with `decision.md`.

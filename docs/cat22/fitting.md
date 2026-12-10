@@ -180,3 +180,58 @@ These are wall-clock seconds for one settled measurement, from the termination-c
 - **The encoder composition is not cheap enough to replace it.** It costs 3.79 times the
   harness per measurement. The brief moves the fit to the encoder composition only when
   that ratio is below 2.
+
+## The fit run (Task 3)
+
+Driver: `tools/cat22-fit/run.ts` (CLI), `log.ts` (the resumable log), `select.ts` (the FET
+grid and its selection), `stage-config.ts` (stage options, start, evaluator, manifest).
+Tests: `tests/circuits/cat22-fit-driver.test.ts`.
+
+### How the stages run (controller ruling R6)
+
+- **Order.** Stage a for the four bands (four processes), then stage b (four processes, each
+  band refitting at every grid point from its own stage-a best), then the selection, then
+  stage c (four processes).
+- **Logs.** One append-only JSONL log per band and stage, under `build/cat22-fit/`
+  (gitignored), with the process's stdout and stderr beside it (`.out`). The committed
+  artifact is `circuits/cat22/fit/cat35-fit-result.json`, not the logs.
+- **Resuming.** Re-running a command with the same arguments resumes it: a logged candidate is
+  not evaluated again. A changed configuration (any hashed file, the fixture, the engine
+  version, CAT35_RUN, the stage options) throws "manifest mismatch" and takes a new log.
+- **Hand-over between stages.** Stage b, the selection and stage c each replay the earlier
+  stage's log with the current configuration before starting. The replay evaluates nothing;
+  it throws if the manifest differs or a candidate is missing, so a stage runs only on a
+  finished, matching predecessor.
+- **Candidate failures (ruling R7).** Only these are logged and cost +Infinity, matched on the
+  messages actually thrown:
+  - ngspice non-convergence, from `runTransient`'s "Simulation error:" message: "Timestep too
+    small", or a "gmin stepping failed", "source stepping failed" or "Transient op failed"
+    operating-point failure;
+  - `cat35-measure.ts`'s "not settled";
+  - a `validateTrace` rejection ("Trace <node>: ...").
+
+  Any other error stops the process unlogged; a restart retries that candidate.
+
+### Commands and processes
+
+Stage a, launched from the repository root at commit 9803df26 (pids 83053, 83054, 83055,
+83056 for bands 1-4):
+
+```
+mkdir -p build/cat22-fit
+nohup bun tools/cat22-fit/run.ts --stage a --band <n> --log build/cat22-fit/stage-a-band<n>.jsonl \
+  > build/cat22-fit/stage-a-band<n>.out 2>&1 &
+```
+
+The later stages, as the driver takes them:
+
+```
+bun tools/cat22-fit/run.ts --stage b --band <n> --log build/cat22-fit/stage-b-band<n>.jsonl \
+  --from build/cat22-fit/stage-a-band<n>.jsonl
+bun tools/cat22-fit/run.ts --stage select --out build/cat22-fit/selection.json \
+  --logs build/cat22-fit/stage-b-band1.jsonl,build/cat22-fit/stage-b-band2.jsonl,build/cat22-fit/stage-b-band3.jsonl,build/cat22-fit/stage-b-band4.jsonl
+bun tools/cat22-fit/run.ts --stage c --band <n> --log build/cat22-fit/stage-c-band<n>.jsonl \
+  --from build/cat22-fit/stage-b-band<n>.jsonl --selection build/cat22-fit/selection.json
+```
+
+A finished band stage prints a last line `{"done":true,...}` with each point's best candidate.
