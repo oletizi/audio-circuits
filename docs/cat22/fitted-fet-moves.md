@@ -8,18 +8,26 @@ The fitting plan's Task 3 replaced SPF321_SHUNT's VTO and BETA with fitted value
 | Stand-in (2N5457 basis) | -3.058 | 3.207e-4 |
 | Fitted | -3 | 1.11e-4 |
 
-LAMBDA, CGS and CGD did not change. Every test that builds a compressor reads the model
-file, so these tests now run with the fitted FET, including the ones with placeholder AOT
-values.
+LAMBDA, CGS and CGD did not change. Every test that builds a compressor from the card model
+reads the model file, so these tests now run with the fitted FET, including the ones with
+placeholder AOT values.
+
+Some checks pass a FET explicitly. Those that record how something was made keep the 2N5457
+stand-in (`STAND_IN_FET`, read from `SPF321.spice`, which carries the same derivation):
+- the R5 DC record, its producer and its re-check;
+- Task 2's termination check and cost run;
+- the fit's stage a.
+
+Their figures do not move.
 
 This page records every logged figure that moved, as the full suite at commit a3fb18bc
 (stand-in) and at the model update (fitted) logged them. The cause of every move is the
 FET's parameters: nothing else changed between the two runs.
 
 Figures that did not move:
-- the DC records (`CAT35_PIN_DC`, `CAT35_OUTPUT_DC`, `CAT35_SUMMING_DC`; their test checks
-  them to 1 µV and still passes);
-- every Gain row of the termination check;
+- the DC records (`CAT35_PIN_DC`, `CAT35_OUTPUT_DC`, `CAT35_SUMMING_DC`), checked to 1 µV
+  with the stand-in;
+- the termination check, also run with the stand-in;
 - every figure without an SPF321_SHUNT in its network.
 
 The wall-clock timings vary from run to run and are not counted as moves.
@@ -86,10 +94,15 @@ Placeholder sweep: the ×1, ×0.1 and Rn11/Rn12 ×10 rows moved by at most 2 mV 
 example, Q101 at Rn01/Rn02 ×0.1: 0.507 then 0.508). The ×10 rows of Rn01/Rn02 did not move,
 and the off counts are the same: 8 at Rn01/Rn02 ×10, 0 elsewhere.
 
-## Termination check (`fitting.md`)
+## Termination check at the fitted FET (not a move; kept for reference)
 
-These use the stage-a start values. The Gain rows did not move. The Law 1 and Law 2
-outputs, harness against encoder composition (mV):
+The termination check (`fitting.md`) runs with the stand-in and reproduces its Task 2
+table.
+
+At commit 5368ea2e it ran with the fitted FET by mistake: `STAND_IN_FET` then read
+`SPF321_SHUNT.spice`. Fix round 1 corrected this. The figures from that run are kept below,
+since they show the fitted FET at the stage-a start values. The Gain rows match the stand-in
+run. The Law 1 and Law 2 outputs, harness against encoder composition (mV):
 
 | Band | Law 1, stand-in | Law 1, fitted | Law 2, stand-in | Law 2, fitted |
 | --- | --- | --- | --- | --- |
@@ -98,7 +111,7 @@ outputs, harness against encoder composition (mV):
 | 3 | 44.2758 / 44.2845 | 53.3723 / 53.3741 | 42.3188 / 42.3128 | 64.8009 / 64.7770 |
 | 4 | 44.2762 / 44.2762 | 53.3737 / 53.3777 | 42.3216 / 42.3280 | 64.8054 / 64.8147 |
 
-The criterion (0.05 dB AC, 10 mV DC) still passes:
-- the largest AC difference is 0.0213 dB (band 3 Gain, unchanged);
+With the fitted FET the criterion (0.05 dB AC, 10 mV DC) also passes:
+- the largest AC difference is 0.0213 dB (band 3 Gain);
 - the largest Law 1 or Law 2 difference is 0.0122 dB (band 1 Law 2);
 - output DCs agree within 0.01 mV.

@@ -1,7 +1,8 @@
 // The run that produces CAT35_PIN_DC, CAT35_OUTPUT_DC and CAT35_SUMMING_DC
 // (circuits/cat22/fit/cat35-dc.ts): the encoder composition's DC operating point, mode "none",
 // at the stage-a start values (CAT35_STAGE_A_START, controller rulings R1 and R5) and the
-// stand-in FET. Prints the figures; cat35-dc.ts stores them as numbers.
+// 2N5457 stand-in FET (STAND_IN_FET, read from SPF321.spice; not the fitted SPF321_SHUNT,
+// which Task 4 re-checks). Prints the figures; cat35-dc.ts stores them as numbers.
 //   bun run tools/cat22-cat35-dc-run.ts
 import { resolveNetwork } from "../lib/model/control-state.ts"
 import { spiceNodeName, toSpiceOperatingPointNetlist } from "../lib/sim/netlist.ts"

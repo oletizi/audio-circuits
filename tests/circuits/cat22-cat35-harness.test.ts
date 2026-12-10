@@ -8,7 +8,7 @@ import {
 import type { Cat35Candidate } from "../../circuits/cat22/fit/cat35-harness.ts"
 import { cat35EncoderOperatingPoint, measureCat35EncoderSettled } from "../../circuits/cat22/fit/cat35-encoder.ts"
 import { cat35Deck } from "../../circuits/cat22/fit/cat35-measure.ts"
-import { STAND_IN_FET, withFetCandidate } from "../../circuits/cat22/fit/fet-candidate.ts"
+import { modelFileFet, STAND_IN_FET, withFetCandidate } from "../../circuits/cat22/fit/fet-candidate.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import { deviceModel } from "../../lib/sim/models/index.ts"
 import { spiceNodeName } from "../../lib/sim/netlist.ts"
@@ -23,6 +23,8 @@ import { PLACEHOLDER } from "./cat22-placeholder.ts"
 const BANDS: readonly BandNumber[] = [1, 2, 3, 4]
 const CONDITIONS: readonly Cat35Condition[] = ["gain", "law1", "law2"]
 const STAGE_A_ALL: Readonly<Record<string, string>> = Object.assign({}, ...BANDS.map((b) => CAT35_STAGE_A_START[b]))
+// Every check here runs with the 2N5457 stand-in FET (STAND_IN_FET, read from SPF321.spice),
+// as the R5 DC record and the termination check were made, not with the fitted SPF321_SHUNT.
 const stageA = (band: BandNumber): Cat35Candidate => ({ aot: CAT35_STAGE_A_START[band], fet: STAND_IN_FET })
 
 // The fixture criterion the operator approved with the plan (task 2 brief): AC within 0.05 dB,
@@ -36,10 +38,17 @@ describe("withFetCandidate", () => {
   const deck = cat35Deck(cat35HarnessFixture(3, stageA(3)), 0.002, SHORT)
   const fet = { vto: -1.75, beta: 1.25e-3 }
 
-  test("STAND_IN_FET is SPF321_SHUNT.spice's VTO and BETA", () => {
-    const file = deviceModel("SPF321_SHUNT").spice
+  test("STAND_IN_FET is SPF321.spice's VTO and BETA (the 2N5457 stand-in)", () => {
+    const file = deviceModel("SPF321").spice
     expect(STAND_IN_FET.vto).toBe(Number(/VTO=(\S+)/.exec(file)?.[1]))
     expect(STAND_IN_FET.beta).toBe(Number(/BETA=(\S+)/.exec(file)?.[1]))
+  })
+
+  test("modelFileFet() is SPF321_SHUNT.spice's VTO and BETA, and differs from the stand-in", () => {
+    const file = deviceModel("SPF321_SHUNT").spice
+    expect(modelFileFet().vto).toBe(Number(/VTO=(\S+)/.exec(file)?.[1]))
+    expect(modelFileFet().beta).toBe(Number(/BETA=(\S+)/.exec(file)?.[1]))
+    expect(modelFileFet()).not.toEqual(STAND_IN_FET)
   })
 
   test("replaces VTO and BETA and leaves the rest of the deck byte-identical", () => {

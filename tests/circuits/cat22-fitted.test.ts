@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { BAND_AOT, CAT35_P57, CAT35_P68_CHECK } from "../../circuits/cat22/fit/cat35.ts"
 import type { Cat35Condition } from "../../circuits/cat22/fit/cat35.ts"
 import { measureCat35 } from "../../circuits/cat22/fit/cat35-harness.ts"
-import { STAND_IN_FET } from "../../circuits/cat22/fit/fet-candidate.ts"
+import { modelFileFet } from "../../circuits/cat22/fit/fet-candidate.ts"
 import { assertInterior, withinPrintedRanges } from "../../circuits/cat22/fit/objective.ts"
 import type { Cat35Measure } from "../../circuits/cat22/fit/objective.ts"
 import { CAT22_FITTED_FET, CAT22_FITTED_VALUES, CAT22_SUPPLIED, fittedValue } from "../../circuits/cat22/fitted-values.ts"
@@ -75,7 +75,7 @@ describe("the fitted values", () => {
   })
 
   test("SPF321_SHUNT.spice carries the fitted FET", () => {
-    expect(STAND_IN_FET).toEqual(CAT22_FITTED_FET)
+    expect(modelFileFet()).toEqual(CAT22_FITTED_FET)
   })
 })
 

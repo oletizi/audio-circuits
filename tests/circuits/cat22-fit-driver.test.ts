@@ -11,7 +11,8 @@ import { shapeCheck } from "../../tools/cat22-fit/shape.ts"
 import type { Cat35Measure } from "../../circuits/cat22/fit/objective.ts"
 import { cat35Evaluator, decodeStageLog, fitManifest, modelFiles, STAGE_OPTIONS, stageAPoint } from "../../tools/cat22-fit/stage-config.ts"
 import { CAT35_FIT_FIXTURE, CAT35_RUN } from "../../circuits/cat22/fit/cat35-harness.ts"
-import { STAND_IN_FET } from "../../circuits/cat22/fit/fet-candidate.ts"
+import { modelFileFet, STAND_IN_FET } from "../../circuits/cat22/fit/fet-candidate.ts"
+import { deviceModel } from "../../lib/sim/models/index.ts"
 import type { FetCandidate } from "../../circuits/cat22/fit/fet-candidate.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import { runTransient, validateTrace } from "../../lib/sim/transient.ts"
@@ -228,9 +229,12 @@ describe("commit step", () => {
 })
 
 describe("the real stage configuration", () => {
-  test("stage a starts at CAT35_STAGE_A_START with the stand-in FET", () => {
+  test("stage a starts at CAT35_STAGE_A_START with the 2N5457 stand-in FET, not the fitted one", () => {
     const p = stageAPoint(2)
+    const spf321 = deviceModel("SPF321").spice
     expect(p.fet).toEqual(STAND_IN_FET)
+    expect(p.fet).toEqual({ vto: Number(/VTO=(\S+)/.exec(spf321)?.[1]), beta: Number(/BETA=(\S+)/.exec(spf321)?.[1]) })
+    expect(p.fet).not.toEqual(modelFileFet())
     expect(p.x0).toEqual([Math.log(1e5), Math.log(1e5), Math.log(1e4), Math.log(1e4), Math.log(1e4)])
     expect(STAGE_OPTIONS.a.maxEvaluations).toBe(300)
     expect(STAGE_OPTIONS.b.maxEvaluations).toBe(100)

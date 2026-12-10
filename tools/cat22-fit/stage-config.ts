@@ -35,7 +35,8 @@ function options(maxEvaluations: number): NelderMeadOptions {
 
 export const STAGE_OPTIONS: Readonly<Record<Stage, NelderMeadOptions>> = { a: options(300), b: options(100), c: options(300) }
 
-// Stage a: x0 is CAT35_STAGE_A_START (ruling R1), with the stand-in FET.
+// Stage a: x0 is CAT35_STAGE_A_START (ruling R1), with the 2N5457 stand-in FET (STAND_IN_FET,
+// read from SPF321.spice), as the recorded stage a ran; not the fitted SPF321_SHUNT.
 export function stageAPoint(band: BandNumber): StagePoint {
   const start = CAT35_STAGE_A_START[band]
   return {

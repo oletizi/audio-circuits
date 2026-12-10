@@ -7,39 +7,42 @@ import { deviceModel } from "../../../lib/sim/models/index.ts"
 
 export interface FetCandidate { readonly vto: number; readonly beta: number } // LAMBDA, CGS, CGD stay as in SPF321_SHUNT.spice
 
-const MODEL_LINE = /^\.model\s+SPF321_SHUNT\s.*$/gim
+const modelLinePattern = (name: string): RegExp => new RegExp(`^\\.model\\s+${name}\\s.*$`, "gim")
 
 function parameter(line: string, name: string): number {
   const m = new RegExp(`\\b${name}=([^\\s)]+)`, "i").exec(line)
-  if (m === null || m[1] === undefined) throw new Error(`SPF321_SHUNT model line has no ${name}: ${line}`)
+  if (m === null || m[1] === undefined) throw new Error(`model line has no ${name}: ${line}`)
   const value = Number(m[1])
-  if (!Number.isFinite(value)) throw new Error(`SPF321_SHUNT model line: ${name}=${m[1]} is not a number`)
+  if (!Number.isFinite(value)) throw new Error(`model line: ${name}=${m[1]} is not a number`)
   return value
 }
 
-function modelLines(text: string): readonly string[] {
-  return [...text.matchAll(MODEL_LINE)].map((m) => m[0])
-}
-
-function onlyModelLine(text: string, where: string): string {
-  const lines = modelLines(text)
-  if (lines.length !== 1) {
-    throw new Error(`${where}: expected exactly one ".model SPF321_SHUNT" line, found ${lines.length}`)
+function onlyModelLine(text: string, model: string, where: string): string {
+  const lines = [...text.matchAll(modelLinePattern(model))].map((m) => m[0])
+  const only = lines[0]
+  if (lines.length !== 1 || only === undefined) {
+    throw new Error(`${where}: expected exactly one ".model ${model}" line, found ${lines.length}`)
   }
-  return lines[0]
+  return only
 }
 
-// The VTO and BETA SPF321_SHUNT.spice carries, read from the file, not retyped.
-export function modelFileFet(): FetCandidate {
-  const line = onlyModelLine(deviceModel("SPF321_SHUNT").spice, "SPF321_SHUNT.spice")
+function fetOf(model: string): FetCandidate {
+  const line = onlyModelLine(deviceModel(model).spice, model, `${model}.spice`)
   return { vto: parameter(line, "VTO"), beta: parameter(line, "BETA") }
 }
 
-// The model file's parameters. Until Task 3 of the fitting plan these were the 2N5457
-// stand-in's (VTO -3.058, BETA 3.207e-4), and the fit's stage a started from them; the file
-// now carries the fitted values (circuits/cat22/fitted-values.ts, CAT22_FITTED_FET), so this
-// is the fitted FET. The name is kept for the Task 2 and Task 3 code that reads it.
-export const STAND_IN_FET: FetCandidate = modelFileFet()
+// The current SPF321_SHUNT parameters: the VTO and BETA lib/sim/models/SPF321_SHUNT.spice
+// carries, read from the file. Since the fitting plan's Task 3 these are the fitted values
+// (circuits/cat22/fitted-values.ts, CAT22_FITTED_FET).
+export function modelFileFet(): FetCandidate {
+  return fetOf("SPF321_SHUNT")
+}
+
+// The 2N5457 stand-in: VTO and BETA read from lib/sim/models/SPF321.spice, not retyped. That
+// file carries the onsemi 2N5457 derivation (VTO -3.058 V, BETA 3.207e-4), which is what
+// SPF321_SHUNT.spice carried before the fit (as at e9861206). The fit's stage a started from
+// it, and the R5 DC record (cat35-dc.ts) and Task 2's termination check were made with it.
+export const STAND_IN_FET: FetCandidate = fetOf("SPF321")
 
 function checkCandidate(fet: FetCandidate): void {
   if (!Number.isFinite(fet.vto)) throw new Error(`FET candidate VTO must be finite, got ${fet.vto}`)
@@ -57,7 +60,7 @@ function replaceParameter(line: string, name: string, value: number): string {
 // of the deck unchanged. Throws unless the deck has exactly one `.model SPF321_SHUNT` line.
 export function withFetCandidate(netlist: string, fet: FetCandidate): string {
   checkCandidate(fet)
-  const line = onlyModelLine(netlist, "withFetCandidate")
+  const line = onlyModelLine(netlist, "SPF321_SHUNT", "withFetCandidate")
   const replaced = replaceParameter(replaceParameter(line, "VTO", fet.vto), "BETA", fet.beta)
   const at = netlist.indexOf(line)
   return netlist.slice(0, at) + replaced + netlist.slice(at + line.length)

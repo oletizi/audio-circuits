@@ -1,6 +1,7 @@
 // DC figures for the Cat. 35 fixtures, from one run (controller ruling R5): the encoder
 // composition's DC operating point, mode "none", at the stage-a start values
-// (CAT35_STAGE_A_START, all four bands) and the stand-in FET (STAND_IN_FET), rails at
+// (CAT35_STAGE_A_START, all four bands) and the 2N5457 stand-in FET (STAND_IN_FET, read
+// from SPF321.spice; not the fitted SPF321_SHUNT, which Task 4 re-checks), rails at
 // CAT22_ENCODER_RAILS, R502/R583/?M9-1 at their working values, pin 10 at DC 0. Produced by
 // `bun run tools/cat22-cat35-dc-run.ts` (ngspice via eecircuit-engine 1.5.8) and stored as
 // numbers, rounded to the microvolt; tests/circuits/cat22-cat35-harness.test.ts re-runs it

@@ -55,9 +55,11 @@ Code: `circuits/cat22/fit/cat35-harness.ts` (the per-band harness),
 - **FET.** `withFetCandidate` rewrites the one `.model SPF321_SHUNT` line of the emitted deck.
   - VTO and BETA are set; LAMBDA, CGS and CGD stay as in `SPF321_SHUNT.spice`.
   - It throws unless the deck has exactly one such line.
-  - `STAND_IN_FET` is read from the model file. That was the stand-in (VTO -3.058, BETA
-    3.207e-4) for Task 2 and for the fit, and is the fitted FET (VTO -3, BETA 1.11e-4) since
-    the model update ("The fit record").
+  - `STAND_IN_FET` is the 2N5457 stand-in, VTO -3.058 and BETA 3.207e-4. It is read from
+    `SPF321.spice`, which carries the same derivation `SPF321_SHUNT.spice` carried before the
+    fit. Task 2's checks, the R5 DC record and the fit's stage a use it.
+  - `modelFileFet()` reads `SPF321_SHUNT.spice`, which carries the fitted FET (VTO -3, BETA
+    1.11e-4) since the model update ("The fit record").
 
 ### Encoder composition (controller ruling R2)
 
@@ -170,10 +172,8 @@ These are wall-clock seconds for one settled measurement, from the termination-c
   carry R288 or R287 there.
 - **What the check covers.** It is made at the stage-a start values only. Task 4 re-checks
   the fitted card in the encoder composition.
-- **This table is the Task 2 run, with the stand-in FET.** Since the model update the test
-  runs with the fitted FET. The Law 1 and Law 2 rows moved, by up to 31 mV (band 2 Law 2);
-  the criterion still passes, with the largest AC difference still 0.0213 dB. The figures
-  are in `fitted-fet-moves.md`.
+- **The FET is the 2N5457 stand-in** (`STAND_IN_FET`). The test still runs with it after the
+  model update, and it reproduces this table.
 - **Not a fit result.** At the start values every Law 1 and Law 2 output is below its
   printed range (55-65 and 67-77 mV); fitting the values is Task 3's work.
 
