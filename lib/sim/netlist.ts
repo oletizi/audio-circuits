@@ -10,6 +10,8 @@
 import type { ResolvedNetwork } from "../model/control-state.ts"
 import { emitUnit, reserveName, sanitize, spiceNodeName } from "./device-lines.ts"
 import type { DeckState } from "./device-lines.ts"
+import { assertTransientSettings, stimulusClause } from "./transient-stimulus.ts"
+import type { TransientSettings, TransientStimulus } from "./transient-stimulus.ts"
 
 /** Re-exported from `device-lines.ts`, where the net-name-to-node rule lives beside
  * the rest of the emitted-name handling. A consumer holding a deck wants it from the
@@ -65,6 +67,30 @@ export interface SimulationEnvironment {
 
 /** Everything an operating-point deck needs: the AC environment without its sweep. */
 export type OperatingPointEnvironment = Omit<SimulationEnvironment, "sweep">
+
+/** Everything a transient deck needs: the AC environment without its sweep, and a source
+ * that carries a stimulus rather than an AC amplitude. */
+export interface TransientEnvironment extends Omit<SimulationEnvironment, "sweep" | "source"> {
+  readonly source: {
+    readonly port: string
+    readonly seriesOhms: number
+    readonly stimulus: TransientStimulus
+  }
+  readonly settings: TransientSettings
+}
+
+/** What drives the deck's source line, which depends on the analysis. */
+type SourceDrive =
+  | { readonly kind: "ac"; readonly amplitude: number }
+  | { readonly kind: "tran"; readonly stimulus: TransientStimulus }
+
+/** The common part of every environment: what `circuitLines` reads besides the source drive. */
+interface CircuitEnvironment {
+  readonly source: { readonly port: string; readonly seriesOhms: number }
+  readonly load: LoadModel
+  readonly supplies: readonly SupplyModel[]
+  readonly groundPort: string
+}
 
 /** Synthetic component/net names the emitter itself introduces. `LOAD_RESISTOR_NAME`,
  * `LOAD_CAPACITOR_NAME`, and `SERIES_RESISTOR_NAME` are component names, checked against
@@ -139,8 +165,9 @@ function registerNode(nodes: Map<string, NodeOrigin>, rawNet: string, groundNet:
  */
 function circuitLines(
   network: ResolvedNetwork,
-  environment: OperatingPointEnvironment,
+  environment: CircuitEnvironment,
   title: string,
+  drive: SourceDrive,
 ): string[] {
   const groundNet = resolvePort(network, environment.groundPort, "Ground")
   const sourceNet = resolvePort(network, environment.source.port, "Source")
@@ -163,7 +190,12 @@ function circuitLines(
   reserveName(names, SOURCE_NAME, "AC source")
   // `DC 0` stated, not left for ngspice to assume (it would print "has no value,
   // DC 0 assumed" on every run): the source contributes nothing at the operating point.
-  lines.push(`${SOURCE_NAME} ${sourceOutputNode} 0 DC 0 AC ${environment.source.amplitude.toExponential(12)}`)
+  // A transient source states its waveform and no AC magnitude; the AC and .op decks keep
+  // `DC 0 AC <amplitude>`.
+  const sourceClause = drive.kind === "ac"
+    ? `DC 0 AC ${drive.amplitude.toExponential(12)}`
+    : stimulusClause(drive.stimulus)
+  lines.push(`${SOURCE_NAME} ${sourceOutputNode} 0 ${sourceClause}`)
   if (seriesOhms !== 0) {
     reserveName(names, SERIES_RESISTOR_NAME, "source series resistor")
     lines.push(`${SERIES_RESISTOR_NAME} ${sourceOutputNode} ${node(sourceNet)} ${seriesOhms.toExponential(12)}`)
@@ -245,7 +277,10 @@ function circuitLines(
  * load models are required inputs and are never defaulted.
  */
 export function toSpiceNetlist(network: ResolvedNetwork, environment: SimulationEnvironment): string {
-  const lines = circuitLines(network, environment, "AC sweep emitted from a resolved circuit network")
+  const lines = circuitLines(network, environment, "AC sweep emitted from a resolved circuit network", {
+    kind: "ac",
+    amplitude: environment.source.amplitude,
+  })
   lines.push(`.ac dec ${environment.sweep.pointsPerDecade} ${environment.sweep.startHz} ${environment.sweep.stopHz}`)
   lines.push(".end")
   return `${lines.join("\n")}\n`
@@ -258,8 +293,29 @@ export function toSpiceOperatingPointNetlist(
   network: ResolvedNetwork,
   environment: OperatingPointEnvironment,
 ): string {
-  const lines = circuitLines(network, environment, "Operating point emitted from a resolved circuit network")
+  const lines = circuitLines(network, environment, "Operating point emitted from a resolved circuit network", {
+    kind: "ac",
+    amplitude: environment.source.amplitude,
+  })
   lines.push(".op")
+  lines.push(".end")
+  return `${lines.join("\n")}\n`
+}
+
+/** The same circuit lines ending in `.tran`, with the source driven by the environment's
+ * stimulus. Every setting is required and checked; none is defaulted.
+ */
+export function toSpiceTransientNetlist(network: ResolvedNetwork, environment: TransientEnvironment): string {
+  const { settings } = environment
+  assertTransientSettings(settings)
+  const lines = circuitLines(network, environment, "Transient emitted from a resolved circuit network", {
+    kind: "tran",
+    stimulus: environment.source.stimulus,
+  })
+  const [step, stop, from, max] = [
+    settings.stepSeconds, settings.stopSeconds, settings.saveFromSeconds, settings.maxStepSeconds,
+  ].map(v => v.toExponential(12))
+  lines.push(`.tran ${step} ${stop} ${from} ${max}`)
   lines.push(".end")
   return `${lines.join("\n")}\n`
 }
