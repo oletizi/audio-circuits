@@ -24,8 +24,11 @@ import { FITTED_ENV } from "./cat22-encoder-fitted-fixture.ts"
 //   logged as |N| / |T| (dB) and arg(N / D);
 // - delta: the phase error in the correction path whose error vector, 2 |N| sin(delta / 2),
 //   could move |T| by the §9.7 provisional frequency-response figure of 0.5 dB at worst
-//   alignment: 2 |N| sin(delta / 2) = (10^(0.5 / 20) - 1) |T|. Above 180 degrees (no phase
-//   error can do it) it is logged as 180. A derived figure for the proposal, not asserted.
+//   alignment, up or down. Aligned against T the error vector moves |T| down, and -0.5 dB
+//   needs the smaller vector (1 - 10^(-0.5/20) = 0.0559 against 10^(0.5/20) - 1 = 0.0593),
+//   so the binding case is 2 |N| sin(delta / 2) = (1 - 10^(-0.5 / 20)) |T|. Above 180
+//   degrees (no phase error can do it) it is logged as 180. A derived figure for the
+//   proposal, not asserted.
 //
 // Frequencies: 20 Hz to 20 kHz at 10 points per decade, the base-ten third-octave series
 // (20 x 10^(k / 10), k = 0..30): 3 points per octave with the octave taken as 10^0.3.
@@ -41,7 +44,9 @@ const POINTS = 31 // 20 Hz to 20 kHz, 10 per decade, both ends included
 const CONFIGS: readonly (readonly BandNumber[])[] = [[], [1, 2]]
 const ALL_OFF: readonly BandNumber[] = [1, 2, 3, 4]
 const SWEEP = { pointsPerDecade: 10, startHz: 20, stopHz: 20_000 }
-const EPS_05_DB = 10 ** (0.5 / 20) - 1 // §9.7 provisional frequency-response figure, as a ratio
+// §9.7 provisional frequency-response figure as an error-vector ratio: the smaller of the
+// upward (10^(0.5/20) - 1) and downward (1 - 10^(-0.5/20)) cases, which is the downward one.
+const EPS_05_DB = Math.min(10 ** (0.5 / 20) - 1, 1 - 10 ** (-0.5 / 20))
 
 function netOf(network: Network, port: string): string {
   const n = network.ports[port]

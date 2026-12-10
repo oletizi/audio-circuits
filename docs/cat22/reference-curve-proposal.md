@@ -251,7 +251,8 @@ Why ±0.5 dB rather than tighter or looser, for the three dB rows:
     - D is pin 4 with `bandsOff: [1, 2, 3, 4]` (the direct path);
     - N = T - D is the correction contribution.
   - **delta** is the phase error in the correction path whose error vector, 2|N| sin(delta/2),
-    could move |T| by 0.5 dB at worst alignment (180 means none can).
+    could move |T| by 0.5 dB at worst alignment, up or down; the downward case binds
+    (180 means none can).
 - **tp33.** Its magnitude is -0.11 dB at 20 Hz, 0.02-0.03 dB from 100 Hz to 1.26 kHz, and
   +1.47 dB at 20 kHz in both variants. It is logged by the test and not repeated here.
 
@@ -259,37 +260,37 @@ Why ±0.5 dB rather than tighter or looser, for the three dB rows:
 
 | Hz | rel (deg) | pin 8 (dB) | pin 4 phase (deg) | pin 4 (dB) | N / T (dB) | arg(N / D) (deg) | delta (deg) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 20.0 | -12.82 | 4.07 | 23.86 | 14.36 | -3.15 | 19.22 | 4.88 |
-| 25.2 | -9.40 | 4.18 | 18.44 | 14.51 | -3.17 | 14.49 | 4.89 |
-| 31.7 | -6.45 | 4.21 | 13.93 | 14.58 | -3.19 | 10.49 | 4.90 |
-| 39.9 | -3.86 | 4.19 | 10.16 | 14.59 | -3.22 | 7.08 | 4.92 |
-| 50.2 | -1.65 | 4.08 | 7.04 | 14.54 | -3.26 | 4.20 | 4.94 |
-| 63.2 | -0.02 | 3.90 | 4.64 | 14.42 | -3.33 | 2.05 | 4.98 |
-| 79.6 | 0.65 | 3.67 | 3.15 | 14.27 | -3.40 | 0.97 | 5.02 |
-| 100 | 0.38 | 3.50 | 2.49 | 14.16 | -3.46 | 0.90 | 5.06 |
-| 126 | -0.17 | 3.45 | 2.16 | 14.13 | -3.47 | 1.19 | 5.07 |
-| 159 | -0.49 | 3.47 | 1.79 | 14.14 | -3.47 | 1.30 | 5.06 |
-| 200 | -0.53 | 3.51 | 1.32 | 14.16 | -3.46 | 1.17 | 5.06 |
-| 252 | -0.41 | 3.53 | 0.78 | 14.18 | -3.45 | 0.91 | 5.05 |
-| 317 | -0.20 | 3.54 | 0.22 | 14.19 | -3.45 | 0.60 | 5.05 |
-| 399 | 0.04 | 3.53 | -0.36 | 14.18 | -3.45 | 0.28 | 5.05 |
-| 502 | 0.27 | 3.50 | -0.95 | 14.16 | -3.46 | -0.02 | 5.06 |
-| 632 | 0.45 | 3.44 | -1.56 | 14.12 | -3.48 | -0.25 | 5.07 |
-| 796 | 0.52 | 3.34 | -2.15 | 14.06 | -3.51 | -0.37 | 5.09 |
-| 1000 | 0.33 | 3.20 | -2.66 | 13.96 | -3.56 | -0.20 | 5.12 |
-| 1260 | -0.43 | 2.99 | -2.93 | 13.82 | -3.63 | 0.53 | 5.16 |
-| 1590 | -2.28 | 2.75 | -2.68 | 13.66 | -3.72 | 2.35 | 5.21 |
-| 2000 | -5.74 | 2.59 | -1.61 | 13.56 | -3.76 | 5.79 | 5.24 |
-| 2520 | -10.38 | 2.75 | -0.01 | 13.64 | -3.69 | 10.42 | 5.19 |
-| 3170 | -14.17 | 3.28 | 0.83 | 13.96 | -3.49 | 14.19 | 5.07 |
-| 3990 | -16.23 | 3.86 | 0.15 | 14.35 | -3.29 | 16.24 | 4.96 |
-| 5020 | -18.65 | 4.37 | -0.87 | 14.68 | -3.12 | 18.64 | 4.86 |
-| 6320 | -23.00 | 5.22 | -1.06 | 15.25 | -2.83 | 22.98 | 4.70 |
-| 7960 | -25.51 | 6.97 | -2.99 | 16.53 | -2.36 | 25.48 | 4.46 |
-| 10000 | -20.39 | 9.10 | -12.10 | 18.28 | -1.97 | 20.34 | 4.26 |
-| 12600 | -8.95 | 10.70 | -28.95 | 19.68 | -1.78 | 8.89 | 4.17 |
-| 15900 | 4.48 | 11.63 | -50.82 | 20.51 | -1.68 | -4.57 | 4.12 |
-| 20000 | 17.96 | 12.13 | -77.48 | 20.95 | -1.62 | -18.09 | 4.09 |
+| 20.0 | -12.82 | 4.07 | 23.86 | 14.36 | -3.15 | 19.22 | 4.61 |
+| 25.2 | -9.40 | 4.18 | 18.44 | 14.51 | -3.17 | 14.49 | 4.62 |
+| 31.7 | -6.45 | 4.21 | 13.93 | 14.58 | -3.19 | 10.49 | 4.63 |
+| 39.9 | -3.86 | 4.19 | 10.16 | 14.59 | -3.22 | 7.08 | 4.64 |
+| 50.2 | -1.65 | 4.08 | 7.04 | 14.54 | -3.26 | 4.20 | 4.67 |
+| 63.2 | -0.02 | 3.90 | 4.64 | 14.42 | -3.33 | 2.05 | 4.70 |
+| 79.6 | 0.65 | 3.67 | 3.15 | 14.27 | -3.40 | 0.97 | 4.74 |
+| 100 | 0.38 | 3.50 | 2.49 | 14.16 | -3.46 | 0.90 | 4.77 |
+| 126 | -0.17 | 3.45 | 2.16 | 14.13 | -3.47 | 1.19 | 4.78 |
+| 159 | -0.49 | 3.47 | 1.79 | 14.14 | -3.47 | 1.30 | 4.78 |
+| 200 | -0.53 | 3.51 | 1.32 | 14.16 | -3.46 | 1.17 | 4.77 |
+| 252 | -0.41 | 3.53 | 0.78 | 14.18 | -3.45 | 0.91 | 4.77 |
+| 317 | -0.20 | 3.54 | 0.22 | 14.19 | -3.45 | 0.60 | 4.77 |
+| 399 | 0.04 | 3.53 | -0.36 | 14.18 | -3.45 | 0.28 | 4.77 |
+| 502 | 0.27 | 3.50 | -0.95 | 14.16 | -3.46 | -0.02 | 4.77 |
+| 632 | 0.45 | 3.44 | -1.56 | 14.12 | -3.48 | -0.25 | 4.79 |
+| 796 | 0.52 | 3.34 | -2.15 | 14.06 | -3.51 | -0.37 | 4.80 |
+| 1000 | 0.33 | 3.20 | -2.66 | 13.96 | -3.56 | -0.20 | 4.83 |
+| 1260 | -0.43 | 2.99 | -2.93 | 13.82 | -3.63 | 0.53 | 4.87 |
+| 1590 | -2.28 | 2.75 | -2.68 | 13.66 | -3.72 | 2.35 | 4.92 |
+| 2000 | -5.74 | 2.59 | -1.61 | 13.56 | -3.76 | 5.79 | 4.94 |
+| 2520 | -10.38 | 2.75 | -0.01 | 13.64 | -3.69 | 10.42 | 4.90 |
+| 3170 | -14.17 | 3.28 | 0.83 | 13.96 | -3.49 | 14.19 | 4.79 |
+| 3990 | -16.23 | 3.86 | 0.15 | 14.35 | -3.29 | 16.24 | 4.68 |
+| 5020 | -18.65 | 4.37 | -0.87 | 14.68 | -3.12 | 18.64 | 4.59 |
+| 6320 | -23.00 | 5.22 | -1.06 | 15.25 | -2.83 | 22.98 | 4.44 |
+| 7960 | -25.51 | 6.97 | -2.99 | 16.53 | -2.36 | 25.48 | 4.21 |
+| 10000 | -20.39 | 9.10 | -12.10 | 18.28 | -1.97 | 20.34 | 4.02 |
+| 12600 | -8.95 | 10.70 | -28.95 | 19.68 | -1.78 | 8.89 | 3.93 |
+| 15900 | 4.48 | 11.63 | -50.82 | 20.51 | -1.68 | -4.57 | 3.89 |
+| 20000 | 17.96 | 12.13 | -77.48 | 20.95 | -1.62 | -18.09 | 3.86 |
 
 **Studio trick (`bandsOff: [1, 2]`):**
 
@@ -306,26 +307,26 @@ Why ±0.5 dB rather than tighter or looser, for the three dB rows:
 | 126 | 173.82 | -41.91 | 1.29 | 4.39 | -39.09 | -172.81 | 180 |
 | 159 | 183.67 | -38.56 | 0.97 | 4.35 | -35.70 | -182.86 | 180 |
 | 200 | 187.91 | -34.97 | 0.71 | 4.28 | -32.04 | -187.26 | 180 |
-| 252 | 190.05 | -31.19 | 0.54 | 4.16 | -28.15 | -189.54 | 98.47 |
-| 317 | 191.77 | -27.30 | 0.52 | 3.98 | -24.08 | -191.36 | 56.56 |
-| 399 | 193.78 | -23.36 | 0.81 | 3.67 | -19.83 | -193.45 | 33.78 |
-| 502 | 196.42 | -19.39 | 1.78 | 3.19 | -15.38 | -196.17 | 20.04 |
-| 632 | 199.95 | -15.42 | 4.32 | 2.40 | -10.62 | -199.75 | 11.55 |
-| 796 | 204.61 | -11.46 | 10.85 | 1.20 | -5.46 | -204.45 | 6.37 |
-| 1000 | 210.74 | -7.52 | 27.52 | -0.17 | -0.15 | -210.61 | 3.45 |
-| 1260 | 218.78 | -3.65 | 58.55 | 0.56 | 2.99 | -218.68 | 2.41 |
-| 1590 | 229.28 | 0.08 | 80.32 | 4.90 | 2.38 | -229.20 | 2.58 |
-| 2000 | 242.75 | 3.53 | 82.72 | 9.70 | 1.02 | -242.68 | 3.02 |
-| 2520 | 259.11 | 6.44 | 73.93 | 13.59 | 0.05 | -259.06 | 3.38 |
-| 3170 | 276.89 | 8.55 | 59.74 | 16.33 | -0.57 | -276.85 | 3.63 |
-| 3990 | 293.35 | 9.85 | 44.52 | 18.00 | -0.95 | -293.32 | 3.79 |
-| 5020 | 306.17 | 10.65 | 31.23 | 19.00 | -1.15 | -306.15 | 3.88 |
-| 6320 | 315.25 | 11.48 | 20.33 | 19.89 | -1.21 | -315.25 | 3.90 |
-| 7960 | 323.88 | 12.76 | 8.87 | 21.13 | -1.17 | -323.89 | 3.89 |
-| 10000 | 336.33 | 14.21 | -7.55 | 22.53 | -1.12 | -336.36 | 3.86 |
-| 12600 | 352.40 | 15.22 | -29.54 | 23.52 | -1.10 | -352.46 | 3.85 |
-| 15900 | 369.29 | 15.66 | -55.33 | 23.95 | -1.09 | -369.39 | 3.85 |
-| 20000 | 385.63 | 15.70 | -85.19 | 23.96 | -1.06 | -385.77 | 3.84 |
+| 252 | 190.05 | -31.19 | 0.54 | 4.16 | -28.15 | -189.54 | 91.29 |
+| 317 | 191.77 | -27.30 | 0.52 | 3.98 | -24.08 | -191.36 | 53.14 |
+| 399 | 193.78 | -23.36 | 0.81 | 3.67 | -19.83 | -193.45 | 31.84 |
+| 502 | 196.42 | -19.39 | 1.78 | 3.19 | -15.38 | -196.17 | 18.91 |
+| 632 | 199.95 | -15.42 | 4.32 | 2.40 | -10.62 | -199.75 | 10.90 |
+| 796 | 204.61 | -11.46 | 10.85 | 1.20 | -5.46 | -204.45 | 6.01 |
+| 1000 | 210.74 | -7.52 | 27.52 | -0.17 | -0.15 | -210.61 | 3.26 |
+| 1260 | 218.78 | -3.65 | 58.55 | 0.56 | 2.99 | -218.68 | 2.27 |
+| 1590 | 229.28 | 0.08 | 80.32 | 4.90 | 2.38 | -229.20 | 2.44 |
+| 2000 | 242.75 | 3.53 | 82.72 | 9.70 | 1.02 | -242.68 | 2.85 |
+| 2520 | 259.11 | 6.44 | 73.93 | 13.59 | 0.05 | -259.06 | 3.19 |
+| 3170 | 276.89 | 8.55 | 59.74 | 16.33 | -0.57 | -276.85 | 3.42 |
+| 3990 | 293.35 | 9.85 | 44.52 | 18.00 | -0.95 | -293.32 | 3.58 |
+| 5020 | 306.17 | 10.65 | 31.23 | 19.00 | -1.15 | -306.15 | 3.66 |
+| 6320 | 315.25 | 11.48 | 20.33 | 19.89 | -1.21 | -315.25 | 3.69 |
+| 7960 | 323.88 | 12.76 | 8.87 | 21.13 | -1.17 | -323.89 | 3.67 |
+| 10000 | 336.33 | 14.21 | -7.55 | 22.53 | -1.12 | -336.36 | 3.65 |
+| 12600 | 352.40 | 15.22 | -29.54 | 23.52 | -1.10 | -352.46 | 3.64 |
+| 15900 | 369.29 | 15.66 | -55.33 | 23.95 | -1.09 | -369.39 | 3.63 |
+| 20000 | 385.63 | 15.70 | -85.19 | 23.96 | -1.06 | -385.77 | 3.62 |
 
 What the record shows:
 
@@ -350,16 +351,21 @@ What the record shows:
 
 **Basis.** A phase error delta in the correction path adds an error vector of magnitude
 2|N| sin(delta/2) to the output. At worst alignment it moves |T| by
-20 log10(1 + 2|N| sin(delta/2) / |T|). Setting that equal to the frequency-response figure
-(±0.5 dB, item 2) gives the delta column. The phase tolerance is then the phase error that,
-by itself, could use up the frequency-response tolerance. That keeps it consistent with
-the dB rows rather than adding an independent figure.
+20 log10(1 + x) upward or 20 log10(1 - x) downward, with x = 2|N| sin(delta/2) / |T|. The
+downward case reaches 0.5 dB first: it needs x = 1 - 10^(-0.5/20) = 0.0559, against
+10^(0.5/20) - 1 = 0.0593 upward. Setting the downward move equal to the frequency-response
+figure (-0.5 dB, item 2) gives the delta column. The phase tolerance is then the phase error
+that, by itself, could use up the frequency-response tolerance in either direction. That
+keeps it consistent with the dB rows rather than adding an independent figure.
 
-- **Stock: ±4 degrees** on the relative phase (rel, and arg(N / D) at pin 4), 20 Hz to
-  20 kHz, at small signal. The smallest delta is 4.09 degrees (20 kHz), rounded down.
+- **Stock: ±3 degrees** on the relative phase (rel, and arg(N / D) at pin 4), 20 Hz to
+  20 kHz, at small signal. The smallest delta is 3.86 degrees (20 kHz), rounded down. At
+  ±3 degrees the worst-case move at 20 kHz is -0.386 / +0.369 dB. ±4 degrees would exceed the
+  rule there (-0.518 dB).
 - **Studio trick: ±2 degrees** on the same quantity, from 250 Hz to 20 kHz. The smallest
-  delta is 2.41 degrees (1.26 kHz), rounded down. Below 250 Hz delta is 180 degrees, since no
-  phase error can move |T| by 0.5 dB, so no tolerance applies there.
+  delta is 2.27 degrees (1.26 kHz), rounded down. At ±2 degrees the worst-case move at
+  1.26 kHz is -0.439 / +0.418 dB. Below 250 Hz delta is 180 degrees, since no phase error can
+  move |T| by 0.5 dB, so no tolerance applies there.
 - **Pin 4's own phase (C1)** is recorded as a reference curve. No tolerance is proposed for
   it: a phase common to both paths does not change the sum, and the design record's
   criterion is the relative phase.
@@ -373,10 +379,12 @@ Limits of this basis:
   the bound should loosen as |N| / |T| falls. That has not been computed. If the operator
   wants the phase checked at level, delta can be read from C4 the same way.
 - **It scales with the frequency-response figure.** If the operator approves another dB
-  figure, delta scales nearly in proportion; for example, ±0.25 dB gives about half.
+  figure, delta scales nearly in proportion. For example, ±0.25 dB gives 1.96 degrees in
+  place of 3.86 (stock, 20 kHz) and 1.15 in place of 2.27 (studio trick, 1.26 kHz), about
+  half.
 - **The reference's own phase uncertainty is not estimated.** U33, the FET and R502 may move
   the phase. A sensitivity run, the phase record repeated at U33 x0.1 and x10 and at the
-  neighbouring FET grid points, would show whether ±2-4 degrees is finer than the reference
+  neighbouring FET grid points, would show whether ±2-3 degrees is finer than the reference
   can support.
 - **Band 2 affects the stock figures** between about 80 Hz and 3 kHz (item 1).
 
