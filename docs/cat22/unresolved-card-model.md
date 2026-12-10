@@ -170,6 +170,45 @@ below is kept as the record of the question.
 - **Blocks.** The 1 dB routing claim and any claim on the NR contribution at low level.
 - **Would close it.** The fitting plan's AOT values, then the 1 dB check re-asserted.
 
+## Reference curves
+
+### U37. The level reference: volts RMS at pin 10 against Dolby Level
+
+Recorded 2026-12-10 (fitting plan, Task 6; `reference-curve-proposal.md`, "The level
+reference").
+
+- **Question.** The proposed reference curves state input level as volts RMS of a sine at
+  pin 10, the card input. What level at pin 10 is Dolby Level (185 nWb/m)?
+- **What the records give.**
+  - Dolby Level should give 300 mV at the reference point, the filter driver output
+    (test point 33, Output 1). Maximum input sensitivity is 300 mV for Dolby Level
+    (`src-360-manual` pp. 39, 41 [ed-360-manual]; `manuals.md`; `transcription.md`,
+    "R583 (U7)").
+  - The Cat. 35 check feeds the module oscillator's 850 Hz sine, 290-310 mV a.c., into pin 10.
+    Output 1 then reads 290-310 mV (pp. 57, 68).
+  - Simulated: tp33 / pin 10 is +0.025 dB at 1 kHz. Over 20 Hz to 20 kHz it runs from
+    -0.11 dB to +1.47 dB (`transcription-simulated.md`, "Why the card-input figures
+    differ"; the phase record in `reference-curve-proposal.md`).
+  - So at 850 Hz, Dolby Level is about 300 mV RMS at pin 10, -10.46 dBV.
+- **Why it stays open.**
+  - The manual's "mV a.c." is not stated as RMS (U4). The RMS reading is the plan's
+    Estimated assumption (`CAT35_MEASUREMENT_ASSUMPTION`). For a sine, the open point is
+    the meter's scale, not the waveform.
+  - The pin 10 to tp33 path includes R502, which has only a working value (Estimated, U6).
+    Its effect on the 850 Hz ratio is not recorded separately.
+  - The ratio depends on frequency, so "Dolby Level at pin 10" holds at 850 Hz, the
+    oscillator frequency, and not across the band.
+  - The host's input stages, which set the line level that reaches pin 10, are outside the
+    card model.
+- **Blocks.** Stating reference curves in dB re Dolby Level, and acfx's reference-level
+  behaviour (§9.3, "Reference-level changes") resting on a documented relation.
+- **Would close it.** Any one of:
+  - the operator approves the working relation above, with its classes stated: Documented
+    at tp33, Simulated from pin 10 to tp33, and Estimated for RMS;
+  - documentation of the Cat. 35 test set's meter law;
+  - a measured unit.
+- **Status: open.**
+
 ## Tools
 
 ### U35. The drawing and parts tools do not know the jfet kind

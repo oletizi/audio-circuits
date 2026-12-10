@@ -1,0 +1,447 @@
+# CAT22 reference curves: the proposals for the operator
+
+The fitting plan (Task 6) ends here. This document proposes, for the operator to approve or
+change before any curve is generated:
+
+1. the set of reference curves the acfx DSP is tested against;
+2. the §9.7 fidelity tolerances;
+3. the phase tolerance the design record's §4 asks for;
+4. the G4 tolerance, carried unchanged from Task 5;
+5. what the following plan does once these are approved.
+
+Design record (acfx), §4 and §5:
+https://github.com/audiocontrol-org/acfx/blob/feature/dolby-a-encoder/docs/superpowers/specs/2026-12-08-a-type-encoder-acfx-design.md.
+§9.7 is in the input spec, `2026-12-08-dolby-a-encoder-design.md`, in the same directory.
+
+**Every figure marked "proposed" in this document is proposed, for operator approval.** No
+test asserts any of them. An agent never authors the acceptance criteria for its own
+artifact; these figures take effect only when the operator approves them.
+
+## The state of the fitted card
+
+The card the curves would come from is the fitted card: `circuits/cat22/fitted-values.ts`
+(`CAT22_SUPPLIED`), with the fitted FET in `lib/sim/models/SPF321_SHUNT.spice` (VTO -3 V,
+BETA 1.11e-4), one shared parameter set for all four bands (operator decision 2).
+
+- **Bands 1, 3 and 4 pass the Cat. 35 printed ranges** (operator decision 4), in the
+  per-band harness and in the whole encoder (`fitting.md`).
+- **Band 2 fails them. It compresses too little.** Its AC outputs are 15.81 / 51.98 /
+  82.93 mV against 16-18 / 55-65 / 67-77 mV (Gain, Law 1, Law 2), in the harness and in the
+  encoder (15.814 / 51.986 / 82.949 mV). Its output DC is in range.
+- The cause recorded in `fitting.md`, "Grid table": the shared FET trades band 2 against the
+  other three. No grid point made all four bands feasible. At the five points where band 2
+  was feasible, the other three were not.
+
+What this means for the curve set is in "Band 2 and the curve set" below. A refit is the
+operator's call. This plan proposes it as an option and does not perform it.
+
+## 1. The curve set
+
+### The level reference
+
+- **Proposed: every level is stated in volts RMS of a sine at pin 10 (the card input),
+  driven by an ideal source (series 0 ohm).** It is also given in dB re 1 V RMS (dBV).
+  These are the same terms the fit (`cat35.ts`, `CAT35_MEASUREMENT_ASSUMPTION`) and the G4
+  sweep (`held-out-g4.md`) used.
+- **The relation to Dolby Level is open: U37** (`unresolved-card-model.md`). The records
+  give Dolby Level as 300 mV at the reference point, test point 33 (`src-360-manual` p. 41).
+  The Cat. 35 check feeds 290-310 mV into pin 10 and reads 290-310 mV at tp33 (pp. 57, 68).
+  The simulated tp33 / pin 10 ratio is +0.025 dB at 1 kHz (`transcription-simulated.md`,
+  "Why the card-input figures differ"; 0.02-0.03 dB in the phase record, below). So at
+  850 Hz, Dolby Level is about 300 mV RMS at pin 10, -10.46 dBV. This does not settle the
+  relation:
+  - the manual does not say its mV figures are RMS (U4);
+  - the pin 10 to tp33 path includes R502, which has only a working value (U6);
+  - the tp33 / pin 10 ratio varies with frequency, from -0.11 dB at 20 Hz to +1.47 dB at
+    20 kHz.
+- Until U37 closes, a curve states pin 10 volts. It does not state dB re Dolby Level.
+
+### Validation class
+
+**Every proposed curve is Reconstruction agreement** (design record §4, "What each fixture
+records", item 4). Material inputs to every curve are Estimated:
+
+- the fitted AOT values and the fitted SPF321_SHUNT (fitted through Estimated devices);
+- SFD108 (Estimated);
+- the U33 leakage additions (Estimated);
+- R502 and ?M9-1 (working values, Estimated).
+
+No curve can be Circuit fidelity while any of these is Estimated. The only Held-out
+published measurement in this work is the G4 comparison (`held-out-g4.md`). It is a
+comparison, not a reference curve, and it stays as Task 5 recorded it.
+
+### Variants
+
+- **Stock:** `bandsOff: []`, mode `"record"`. The all-on encoder is the baseline
+  configuration (design record §5a).
+- **Studio trick:** `bandsOff: [1, 2]`, mode `"record"`. It is decision 4's traced change
+  (R109/R209 lifted), and decision 5's "off" rule applied to bands 1 and 2. Label: "Studio
+  trick (estimated)".
+- **Direct path:** `bandsOff: [1, 2, 3, 4]`, mode `"record"`. It is decision 5's rule on
+  every band, which leaves the direct path. It is the denominator of every boost and the
+  anchor of the phase argument. It is a non-reference combination (§5a), and the label says
+  so.
+- **Single bands:** band n alone (the other three off), for §9.1's individual band
+  responses. These are non-reference combinations under the Estimated "off" rule (§5a). They
+  are validated for internal correctness, not for fidelity, and are kept apart from the
+  stock and studio-trick curves.
+
+### Common settings
+
+- **Network:** `cat22Card({ supplied: CAT22_SUPPLIED, composition: "encoder", mode:
+  "record", bandsOff })`, rails ideal at `CAT22_ENCODER_RAILS`.
+- **Output node:** pin 4, read at 1e12 ohm, unless stated.
+- **Frequencies, where a curve sweeps frequency:** 20 Hz to 20 kHz, the base-ten
+  third-octave series (20 x 10^(k/10), k = 0..30, 31 points). This is the series the phase
+  record used.
+- **Large-signal curves:** settled as in the G4 sweep. The 20-cycle window ends at the stop
+  time and again 20 cycles earlier, and the two AC RMS values must agree within 0.2% (the
+  Cat. 35 rule), or the stop time doubles from 0.5 s up to 4 s. A level that does not settle
+  is recorded as unsettled, not dropped.
+- **Levels, where a curve sweeps level:** proposed 1 dB steps from -60 dBV (1 mV) to +9.5 dBV
+  (3 V) at pin 10. Task 5 used 2.5 dB steps, and its width difference cannot be separated from
+  that sampling at the sharp knee (open item O1, below). The G4 sweep's measured cost was 3.9 to
+  6.9 s per level, settled (`held-out-g4.md`).
+
+### The curves
+
+| Id | Quantity | Stimulus and levels | Frequencies | Variants | Output | Analysis |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1 | Small-signal frequency response: magnitude (dB) and phase (deg) of pin 4 / pin 10 | AC, 1 V at pin 10, rest operating point | 31 third-octave points | stock, studio trick, direct path, single bands | pin 4 | small-signal AC |
+| C2 | Relative phase, direct path against correction: arg(V(tp33) / V(pin 8)); with N = T - D at pin 4, arg(N / D) | as C1 | as C1 | stock, studio trick | tp33, pin 8, pin 4 | small-signal AC |
+| C3 | Static gain curve: pin 4 AC RMS against pin 10 RMS; boost = 20 log10 (on / direct path) | sine; -60 to +9.5 dBV in 1 dB steps | 40, 80, 200, 1000, 3000, 5000, 9000, 15000 Hz | stock, studio trick, direct path | pin 4 | transient, settled |
+| C4 | Frequency response at several levels: pin 4 / pin 10 (dB) | sine at -50, -40, -30, -20, -10 dBV | 31 third-octave points | stock, studio trick, direct path | pin 4 | transient, settled |
+| C5 | Maximum enhancement: boost (dB) at the lowest level, against frequency | read from C1 (stock / direct path) and checked against C3's lowest 10 dB | as C1 | stock, studio trick | pin 4 | derived from C1, C3 |
+| C6 | Detector timing: pin 4 envelope after a level step; time to 90% and to 10% of the change | sine stepped up and down by 10 and 20 dB from -50 dBV, and back | 1000, 5000 Hz | stock, studio trick | pin 4 | transient |
+
+Notes on the curves:
+
+- **C3's frequencies** sit inside each band and at the band edges (§9.1: below, above and
+  around each boundary). The edges are 80 Hz and 3 kHz (band 2's limits) and 9 kHz (band 4's
+  lower edge). 40 Hz is inside band 1, 1 kHz inside band 2, 5 kHz inside band 3, and 15 kHz
+  inside band 4. 1 kHz is also the G4 frequency.
+- **C4's levels** span the region where Task 5's simulated boost falls from B0 to near 0 at
+  1 kHz: the 90% point is -44.1 dBV and the 10% point -23.5 dBV (`held-out-g4.md`).
+- **C6's evidence is the weakest.** The fit is static, so nothing in this plan characterises
+  timing (see §9.7, "Dynamic response timing", below). C6 is proposed so that a timing
+  reference exists. Its step sizes and frequencies are a starting proposal, not derived from
+  evidence.
+- **Every fixture records** the band 2 state ("band 2 outside the Cat. 35 ranges: under-
+  compresses"), the level reference and U37, the fitted-values commit, and its evidence
+  class, as §4 asks.
+
+### Band 2 and the curve set
+
+Band 2 is derived by subtraction (`manuals.md`, "Band 2: subtraction"), and it carries the
+mid band, 80 Hz to 3 kHz. With the card as fitted:
+
+- **Affected: every stock curve at a frequency band 2 carries.** These are C1, C2 and C5
+  (stock) from about 80 Hz to 3 kHz; C3 (stock) at 80, 200, 1000 and 3000 Hz; C4 (stock)
+  over the same span; C6 (stock) at 1000 Hz; and the band 2 single-band curve. The error is
+  present at every level, Gain included: band 2's Gain output is 0.63 dB below the range
+  centre, and its Law 1 and Law 2 outputs are 1.25 dB below and 1.23 dB above it.
+- **How far it reaches pin 4 is not measured.** The figures above are at band 2's own output.
+  Nothing in this plan measures how much of that error reaches pin 4. The G4 comparison's B0
+  is 0.49 dB below G4 at 1 kHz, in the direction under-compression would give, but nothing
+  there separates band 2's share (`held-out-g4.md`, "Limits").
+- **Not expected to be affected: the studio trick and the direct path.** In both, band 2's
+  Rn09 is removed (decision 5), so its compressor no longer feeds the summing node. Its
+  compressor still runs on the filter-driver output. Whether that loading carries any band 2
+  error to pin 4 has not been checked.
+
+Options for the operator:
+
+- **(a) Refit before generating.** This means refitting band 2 under a changed rule. Under
+  operator decision 2's shared FET, the grid shows no point with four feasible bands. Two
+  possibilities:
+  - a per-band FET parameter set for band 2. The 360 manual says the compressor FETs are
+    selected at the factory (p. 56), so the FETs are not identical across bands;
+  - a wider grid or bounds for band 2's five values.
+  Either is a change to an operator decision or to the plan's bounds, so it is the
+  operator's call. This plan does not perform it.
+- **(b) Generate as fitted, with band 2's state recorded** in every affected fixture. The
+  stock curves in band 2's range then carry an error larger than the proposed ±0.5 dB at
+  band 2's own output.
+- **(c) Generate the unaffected set first** (studio trick, direct path, single bands 1, 3, 4),
+  and defer the stock curves to after a refit.
+
+## 2. The §9.7 tolerances
+
+The tolerances apply to the DSP against the approved reference curves. The evidence below
+bears on how well those curves stand for a CAT22. It sets the scale below which a tighter
+tolerance would buy no fidelity.
+
+### The evidence from this plan
+
+**Fit residuals** (Cat. 35, whole encoder, `fitting.md`), in dB from the printed range
+centre (17, 60, 72 mV):
+
+| Band | Gain | Law 1 | Law 2 |
+| --- | --- | --- | --- |
+| 1 | -0.045 | -0.095 | -0.014 |
+| 2 | -0.628 (0.102 below the range) | -1.245 (0.490 below) | +1.230 (0.646 above) |
+| 3 | -0.007 | -0.056 | -0.025 |
+| 4 | +0.018 | -0.071 | -0.007 |
+
+The harness and the encoder agree within 0.021 dB at the fitted values (`fitting.md`, "Cat.
+35 gate in the whole encoder").
+
+**Cat. 35 range widths**, around the centre: Gain -0.53 / +0.50 dB, Law 1 -0.76 / +0.70 dB,
+Law 2 -0.63 / +0.58 dB. These are the band-output spreads Dolby's own test accepted between
+cards. They are the only documented figure for card-to-card variation.
+
+**Leakage uncertainty (U33):** 0.041 dB on the summing node's line response, from x0.1 to
+x10 of the Estimated leakage resistors (`unresolved-card-model.md`). It is Simulated and
+covers one node.
+
+**The p. 68 check:** at 40 mV in, Law 2's output is 70.49 / 70.31 / 70.33 mV for bands 1,
+3 and 4. At 50 mV it is 71.94 / 71.90 / 71.91 mV (harness, `fitting.md`). So the open
+discrepancy between pp. 57 and 68 moves Law 2 by 0.18-0.19 dB. Law 1 is inside p. 68's
+55-63 mV for bands 1, 3 and 4 and outside it for band 2 (51.98 mV).
+
+**G4 differences** (descriptive only; they set no tolerance, see item 4): simulated minus G4
+pass 1 is B0 -0.489, width -0.431, and boost at -20 / -10 / 0 / +10 dB from the 50% point
+-0.353 / -0.047 / -0.245 / +0.038 dB.
+
+### Row by row
+
+| §9.7 row | Provisional | Evidence that bears on it | Proposed, for operator approval |
+| --- | --- | --- | --- |
+| Static gain response | ±0.5 dB | Fit residuals ≤ 0.10 dB (bands 1, 3, 4) and up to 1.25 dB (band 2), at band outputs, at 850 Hz. Range widths ±0.50-0.76 dB. U33 0.041 dB. p. 68 input discrepancy 0.18-0.19 dB at Law 2. G4 differences up to 0.49 dB (descriptive). | **±0.5 dB**, DSP against C3, at every level and frequency of C3. Not to be read as fidelity to hardware (Reconstruction agreement). |
+| Frequency response | ±0.5 dB over the characterised range | Fit residuals are at 850 Hz only. The frequency shape comes from the filters, whose sections are within 0.12 dB of their Derived corners (`transcription-simulated.md`). The input path rises to +1.47 dB at 20 kHz, and that rise is part of the reference. U33 0.041 dB. | **±0.5 dB over 20 Hz-20 kHz**, DSP against C1 and C4. The characterised range is the 31 third-octave points. |
+| Maximum enhancement | ±0.5 dB | B0 at 1 kHz is 9.462 dB (Simulated). It is 0.49 dB below G4, and that difference is descriptive. The Gain range width is ±0.5 dB at band outputs. Band 2's Gain is 0.63 dB below centre. | **±0.5 dB**, DSP against C5. |
+| Dynamic response timing | Within 10% of characterised reference | None. This plan fitted static levels only and characterised no timing. Nothing bounds the reference's own timing uncertainty (detector parts, FET, U33 leakage). | **No figure can be proposed from this plan's evidence.** Keep 10% as provisional, marked as such. To get one: C6 plus a sensitivity run (U33 leakage x0.1 and x10; FET VTO and BETA at the neighbouring grid points), with the spread in timing as the reference's uncertainty; then propose. |
+| Direct-path unity response | Within floating-point precision | This plan does not bear on it. It is the DSP's bypass check (§9.3: all correction off, unity gains). The circuit's direct path is not unity: pin 10 to pin 4 with every band off is 4.489-4.496 dB at 1 kHz (`held-out-g4.md`), and tp33 / pin 10 runs from -0.11 to +1.47 dB over 20 Hz-20 kHz. | **Carry unchanged** as a DSP-internal check. The circuit's direct path is compared as the "direct path" variant of C1 and C3 under the rows above, not under this row. |
+| Block-size dependence | No material difference | This plan does not bear on it (a DSP property). | **No figure from this plan's evidence.** Suggested for the acfx plan: output identical to floating-point precision across block sizes at one sample rate, for stationary parameters. That is a DSP design call, outside this evidence. |
+
+Why ±0.5 dB rather than tighter or looser, for the three dB rows:
+
+- **Tighter would not buy fidelity to hardware.** The documented spread between cards alone
+  is as large: the Cat. 35 ranges accept ±0.5-0.76 dB at band outputs. Band 2 sits 1.25 dB
+  off, and the 50 mV against 40 mV discrepancy alone is 0.18-0.19 dB.
+- **Nothing here argues for looser.** The passing bands land within 0.10 dB of the range
+  centres, so the reference is not what would force a wider figure for them. A DSP error
+  above 0.5 dB would exceed the Gain range Dolby accepted between cards.
+- **This does not bound the DSP's distance from hardware.** Under Reconstruction agreement,
+  ±0.5 dB says how closely the DSP tracks this reconstruction, nothing more.
+- **The proposal does not stack the margins.** The reference's uncertainty and the DSP
+  tolerance are not added into one figure, because no combined uncertainty of the reference
+  has been estimated.
+
+## 3. The phase tolerance
+
+### The phase record (Step 1)
+
+`tests/circuits/cat22-phase-record.test.ts`. Simulated, Reconstruction agreement.
+
+- **Run.** Small-signal AC of the fitted encoder, mode `"record"`, at the rest operating
+  point. Pin 10 carries an ideal source (DC 0 V, AC 1 V, series 0 ohm), as in
+  `cat22-encoder-fitted-fixture.ts`. Pin 4 is read at 1e12 ohm.
+- **Points.** 20 Hz to 20 kHz at 10 points per decade, the base-ten third-octave series (3
+  points per octave, the octave taken as 10^0.3), 31 points.
+- **Phase convention.** Phases are unwrapped along the sweep from the principal value
+  (-180, 180] at 20 Hz. A step of more than 180 degrees between adjacent points counts as a
+  wrap.
+- **Columns:**
+  - **rel** is arg(V(tp33) / V(pin 8)): the direct path against the noise-reduction signal.
+  - **pin 8** is |V(pin 8)| per volt at pin 10.
+  - **pin 4** is the pin 10 to pin 4 phase and magnitude.
+  - **N / T** and **arg(N / D)** are taken at pin 4:
+    - T is pin 4 in the variant;
+    - D is pin 4 with `bandsOff: [1, 2, 3, 4]` (the direct path);
+    - N = T - D is the correction contribution.
+  - **delta** is the phase error in the correction path whose error vector, 2|N| sin(delta/2),
+    could move |T| by 0.5 dB at worst alignment (180 means none can).
+- **tp33.** Its magnitude is -0.11 dB at 20 Hz, 0.02-0.03 dB from 100 Hz to 1.26 kHz, and
+  +1.47 dB at 20 kHz in both variants. It is logged by the test and not repeated here.
+
+**Stock (`bandsOff: []`):**
+
+| Hz | rel (deg) | pin 8 (dB) | pin 4 phase (deg) | pin 4 (dB) | N / T (dB) | arg(N / D) (deg) | delta (deg) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 20.0 | -12.82 | 4.07 | 23.86 | 14.36 | -3.15 | 19.22 | 4.88 |
+| 25.2 | -9.40 | 4.18 | 18.44 | 14.51 | -3.17 | 14.49 | 4.89 |
+| 31.7 | -6.45 | 4.21 | 13.93 | 14.58 | -3.19 | 10.49 | 4.90 |
+| 39.9 | -3.86 | 4.19 | 10.16 | 14.59 | -3.22 | 7.08 | 4.92 |
+| 50.2 | -1.65 | 4.08 | 7.04 | 14.54 | -3.26 | 4.20 | 4.94 |
+| 63.2 | -0.02 | 3.90 | 4.64 | 14.42 | -3.33 | 2.05 | 4.98 |
+| 79.6 | 0.65 | 3.67 | 3.15 | 14.27 | -3.40 | 0.97 | 5.02 |
+| 100 | 0.38 | 3.50 | 2.49 | 14.16 | -3.46 | 0.90 | 5.06 |
+| 126 | -0.17 | 3.45 | 2.16 | 14.13 | -3.47 | 1.19 | 5.07 |
+| 159 | -0.49 | 3.47 | 1.79 | 14.14 | -3.47 | 1.30 | 5.06 |
+| 200 | -0.53 | 3.51 | 1.32 | 14.16 | -3.46 | 1.17 | 5.06 |
+| 252 | -0.41 | 3.53 | 0.78 | 14.18 | -3.45 | 0.91 | 5.05 |
+| 317 | -0.20 | 3.54 | 0.22 | 14.19 | -3.45 | 0.60 | 5.05 |
+| 399 | 0.04 | 3.53 | -0.36 | 14.18 | -3.45 | 0.28 | 5.05 |
+| 502 | 0.27 | 3.50 | -0.95 | 14.16 | -3.46 | -0.02 | 5.06 |
+| 632 | 0.45 | 3.44 | -1.56 | 14.12 | -3.48 | -0.25 | 5.07 |
+| 796 | 0.52 | 3.34 | -2.15 | 14.06 | -3.51 | -0.37 | 5.09 |
+| 1000 | 0.33 | 3.20 | -2.66 | 13.96 | -3.56 | -0.20 | 5.12 |
+| 1260 | -0.43 | 2.99 | -2.93 | 13.82 | -3.63 | 0.53 | 5.16 |
+| 1590 | -2.28 | 2.75 | -2.68 | 13.66 | -3.72 | 2.35 | 5.21 |
+| 2000 | -5.74 | 2.59 | -1.61 | 13.56 | -3.76 | 5.79 | 5.24 |
+| 2520 | -10.38 | 2.75 | -0.01 | 13.64 | -3.69 | 10.42 | 5.19 |
+| 3170 | -14.17 | 3.28 | 0.83 | 13.96 | -3.49 | 14.19 | 5.07 |
+| 3990 | -16.23 | 3.86 | 0.15 | 14.35 | -3.29 | 16.24 | 4.96 |
+| 5020 | -18.65 | 4.37 | -0.87 | 14.68 | -3.12 | 18.64 | 4.86 |
+| 6320 | -23.00 | 5.22 | -1.06 | 15.25 | -2.83 | 22.98 | 4.70 |
+| 7960 | -25.51 | 6.97 | -2.99 | 16.53 | -2.36 | 25.48 | 4.46 |
+| 10000 | -20.39 | 9.10 | -12.10 | 18.28 | -1.97 | 20.34 | 4.26 |
+| 12600 | -8.95 | 10.70 | -28.95 | 19.68 | -1.78 | 8.89 | 4.17 |
+| 15900 | 4.48 | 11.63 | -50.82 | 20.51 | -1.68 | -4.57 | 4.12 |
+| 20000 | 17.96 | 12.13 | -77.48 | 20.95 | -1.62 | -18.09 | 4.09 |
+
+**Studio trick (`bandsOff: [1, 2]`):**
+
+| Hz | rel (deg) | pin 8 (dB) | pin 4 phase (deg) | pin 4 (dB) | N / T (dB) | arg(N / D) (deg) | delta (deg) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 20.0 | -7.69 | -45.14 | 10.72 | 4.43 | -42.44 | 14.20 | 180 |
+| 25.2 | 2.83 | -44.99 | 8.45 | 4.47 | -42.32 | 2.32 | 180 |
+| 31.7 | 14.74 | -45.07 | 6.61 | 4.50 | -42.42 | -10.66 | 180 |
+| 39.9 | 29.44 | -45.43 | 5.10 | 4.51 | -42.78 | -26.24 | 180 |
+| 50.2 | 49.45 | -46.13 | 3.88 | 4.51 | -43.46 | -46.97 | 180 |
+| 63.2 | 78.58 | -46.98 | 2.91 | 4.49 | -44.29 | -76.68 | 180 |
+| 79.6 | 117.40 | -46.93 | 2.18 | 4.46 | -44.19 | -115.93 | 180 |
+| 100 | 152.79 | -44.93 | 1.67 | 4.43 | -42.15 | -151.57 | 180 |
+| 126 | 173.82 | -41.91 | 1.29 | 4.39 | -39.09 | -172.81 | 180 |
+| 159 | 183.67 | -38.56 | 0.97 | 4.35 | -35.70 | -182.86 | 180 |
+| 200 | 187.91 | -34.97 | 0.71 | 4.28 | -32.04 | -187.26 | 180 |
+| 252 | 190.05 | -31.19 | 0.54 | 4.16 | -28.15 | -189.54 | 98.47 |
+| 317 | 191.77 | -27.30 | 0.52 | 3.98 | -24.08 | -191.36 | 56.56 |
+| 399 | 193.78 | -23.36 | 0.81 | 3.67 | -19.83 | -193.45 | 33.78 |
+| 502 | 196.42 | -19.39 | 1.78 | 3.19 | -15.38 | -196.17 | 20.04 |
+| 632 | 199.95 | -15.42 | 4.32 | 2.40 | -10.62 | -199.75 | 11.55 |
+| 796 | 204.61 | -11.46 | 10.85 | 1.20 | -5.46 | -204.45 | 6.37 |
+| 1000 | 210.74 | -7.52 | 27.52 | -0.17 | -0.15 | -210.61 | 3.45 |
+| 1260 | 218.78 | -3.65 | 58.55 | 0.56 | 2.99 | -218.68 | 2.41 |
+| 1590 | 229.28 | 0.08 | 80.32 | 4.90 | 2.38 | -229.20 | 2.58 |
+| 2000 | 242.75 | 3.53 | 82.72 | 9.70 | 1.02 | -242.68 | 3.02 |
+| 2520 | 259.11 | 6.44 | 73.93 | 13.59 | 0.05 | -259.06 | 3.38 |
+| 3170 | 276.89 | 8.55 | 59.74 | 16.33 | -0.57 | -276.85 | 3.63 |
+| 3990 | 293.35 | 9.85 | 44.52 | 18.00 | -0.95 | -293.32 | 3.79 |
+| 5020 | 306.17 | 10.65 | 31.23 | 19.00 | -1.15 | -306.15 | 3.88 |
+| 6320 | 315.25 | 11.48 | 20.33 | 19.89 | -1.21 | -315.25 | 3.90 |
+| 7960 | 323.88 | 12.76 | 8.87 | 21.13 | -1.17 | -323.89 | 3.89 |
+| 10000 | 336.33 | 14.21 | -7.55 | 22.53 | -1.12 | -336.36 | 3.86 |
+| 12600 | 352.40 | 15.22 | -29.54 | 23.52 | -1.10 | -352.46 | 3.85 |
+| 15900 | 369.29 | 15.66 | -55.33 | 23.95 | -1.09 | -369.39 | 3.85 |
+| 20000 | 385.63 | 15.70 | -85.19 | 23.96 | -1.06 | -385.77 | 3.84 |
+
+What the record shows:
+
+- **Stock.** The direct path and the correction signal are within 0.7 degrees of each other
+  from 63 Hz to 1.26 kHz. They part to -12.8 degrees at 20 Hz and to -25.5 degrees at
+  8 kHz, and they reach +18.0 degrees at 20 kHz. At pin 4, arg(N / D) follows -rel within
+  0.4 degrees from 317 Hz up. Below that the two part, by 2.0 degrees at 63 Hz and 6.4
+  degrees at 20 Hz, so the summation adds a phase of its own at low frequencies.
+- **Studio trick, below about 250 Hz.** The correction signal at pin 8 is 35 to 47 dB below
+  pin 10. The relative phase there is the phase of a residue, and the unwrapped value climbs
+  through 180 degrees.
+- **Studio trick, above about 250 Hz.** The unwrapped relative phase runs from 190 to 386
+  degrees. Its principal value is -170 degrees at 252 Hz, -131 degrees at 1.59 kHz, -45 degrees
+  at 6.3 kHz and +26 degrees at 20 kHz. That is consistent with bands 3 and 4, the only
+  bands left, being high-pass sections working below their corners; the record does not
+  separate them.
+- **The studio trick's dip near 1 kHz.** The two paths partly cancel at 1 kHz, where pin 4 is
+  -0.17 dB, about 4.6 dB below the direct path (4.49 dB at 1 kHz, `held-out-g4.md`), and |N|
+  exceeds |T| from 1.26 to 2.52 kHz. This is where the studio trick's magnitude is most sensitive to phase.
+
+### Proposed phase tolerance
+
+**Basis.** A phase error delta in the correction path adds an error vector of magnitude
+2|N| sin(delta/2) to the output. At worst alignment it moves |T| by
+20 log10(1 + 2|N| sin(delta/2) / |T|). Setting that equal to the frequency-response figure
+(±0.5 dB, item 2) gives the delta column. The phase tolerance is then the phase error that,
+by itself, could use up the frequency-response tolerance. That keeps it consistent with
+the dB rows rather than adding an independent figure.
+
+- **Stock: ±4 degrees** on the relative phase (rel, and arg(N / D) at pin 4), 20 Hz to
+  20 kHz, at small signal. The smallest delta is 4.09 degrees (20 kHz), rounded down.
+- **Studio trick: ±2 degrees** on the same quantity, from 250 Hz to 20 kHz. The smallest
+  delta is 2.41 degrees (1.26 kHz), rounded down. Below 250 Hz delta is 180 degrees, since no
+  phase error can move |T| by 0.5 dB, so no tolerance applies there.
+- **Pin 4's own phase (C1)** is recorded as a reference curve. No tolerance is proposed for
+  it: a phase common to both paths does not change the sum, and the design record's
+  criterion is the relative phase.
+
+Both figures, their ranges, and the choice of no tolerance on pin 4's own phase are
+proposed, for operator approval.
+
+Limits of this basis:
+
+- **It covers small signal only.** At higher levels the correction signal is compressed, and
+  the bound should loosen as |N| / |T| falls. That has not been computed. If the operator
+  wants the phase checked at level, delta can be read from C4 the same way.
+- **It scales with the frequency-response figure.** If the operator approves another dB
+  figure, delta scales nearly in proportion; for example, ±0.25 dB gives about half.
+- **The reference's own phase uncertainty is not estimated.** U33, the FET and R502 may move
+  the phase. A sensitivity run, the phase record repeated at U33 x0.1 and x10 and at the
+  neighbouring FET grid points, would show whether ±2-4 degrees is finer than the reference
+  can support.
+- **Band 2 affects the stock figures** between about 80 Hz and 3 kHz (item 1).
+
+## 4. The G4 tolerance
+
+**Carried unchanged from Task 5 Step 3a** (`held-out-g4.md`, "Proposed G4 tolerance";
+committed in 2305bf71, before the sweep script bce90899 and before any simulated figure).
+It is prospective: it was set before the comparison. The observed differences are shown
+beside it, and they were not used to set it.
+
+| Metric | Proposed G4 tolerance (prospective) | Observed, simulated minus G4 pass 1 (descriptive) |
+| --- | --- | --- |
+| B0 | 0.139 dB | -0.489 dB |
+| 50% point | 0.199 dB of input | not compared (no common input reference) |
+| Width, 90% to 10% | 0.182 dB of input | -0.431 dB |
+| Boost at 50% point -20 dB | 0.144 dB | -0.353 dB |
+| Boost at 50% point -10 dB | 0.131 dB | -0.047 dB |
+| Boost at 50% point +0 dB | 0.122 dB | -0.245 dB |
+| Boost at 50% point +10 dB | 0.142 dB | +0.038 dB |
+
+Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/fail
+(operator decision 3).
+
+- **If the operator wants a threshold informed by the observed differences,** it must be
+  labelled **retrospective**. A later pass against it would not count as an independent
+  check, because the threshold was chosen after seeing the result. An independent check
+  then needs new evidence: another held-out published curve, a measured unit, or a fresh
+  digitization procedure (O2, below).
+- The tolerance is the digitization uncertainty only. It does not say how closely a CAT22
+  should track a drawn A301 characteristic (`held-out-g4.md`).
+
+## Open items carried to the operator
+
+- **O1. The G4 width and the sweep's sampling.** The width difference (-0.43 dB) cannot be
+  separated from the 2.5 dB sampling of the simulated sweep at its sharp knee (90% point
+  -44.1 dBV). Proposed: a refined sweep from -50 to -40 dBV, at 0.5 dB steps for example,
+  recorded as a sensitivity figure for the width. It would not revise the tolerance. C3's
+  proposed 1 dB steps reduce the same error in the reference curves.
+- **O2. The G4 tolerance is likely too small.** It rests on one pair of digitizations that
+  share the scan, the threshold and the tracing rules. It measures rendering, calibration
+  and scan direction, not the draftsman's accuracy. So it is likely smaller than the real
+  reading uncertainty. Ways to widen the evidence:
+  - digitize with a different method, or by a different person;
+  - use another print of the figure;
+  - find the same characteristic in another source.
+  Any figure from these would be new evidence, set before any comparison.
+- **O3. Band 2** (item 1): refit, generate as fitted, or generate the unaffected set first.
+- **O4. U37**, the level reference (`unresolved-card-model.md`).
+- **O5. The timing and block-size rows** have no figure from this evidence (item 2).
+
+## 5. What the following plan does once these are approved
+
+- **Generates the approved curves** (the approved subset of C1-C6, at the approved levels,
+  frequencies and variants) from the fitted card, or from the refitted card if the operator
+  orders a refit first.
+- **Writes each as a fixture file in the §4 format.** The format is to be settled in that
+  plan (design record §4 and §11). Each fixture records:
+  - the audio-circuits commit and the schematic source and revision (AOC441/3 Issue 4, the
+    LoC sheet);
+  - the simulation method: analysis, solver settings, stimulus, settling rule;
+  - every material model input with its provenance and evidence class: the fitted values and
+    FET, SFD108, the U33 additions, R502, ?M9-1;
+  - its validation class, Reconstruction agreement;
+  - the band 2 state and the level reference (U37).
+- **Hands the fixtures over to acfx** (`tests/fixtures/a-type-encoder/reference/`). Refreshing
+  them there is an explicit, committed step. The approved tolerances go with them.
+- **Leaves to the operator:** any refit (O3), the sensitivity runs proposed for the timing
+  and phase rows, and O1's refined sweep, unless the operator folds them into that plan.
