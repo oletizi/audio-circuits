@@ -232,7 +232,8 @@ export function measureWindow(time: readonly number[], volts: readonly number[],
     - At 5 V peak, `outputPeak` is between 0.4 and 0.8 V.
     - `gainDb` falls monotonically with level across 0.01, 0.1, 0.5, 1, 2 and 5 V.
   - **Port-referred gain.** The 10k/10k divider driven with `seriesOhms` 10k still gives
-    −6.0206 dB within 0.01 dB. `inputRms` is about half of `generatorPeak/√2`.
+    −6.0206 dB within 0.01 dB. `inputRms` is within 0.5% of (2/3)·`generatorPeak/√2` (the 20k load against the 10k
+    source; corrected at pre-flight).
   - **Settling matters.** A peak detector charges over many cycles: 10k in series, 1N914,
     then 1 µF in parallel with 100k to ground, 5 V peak at 1 kHz, `measureCycles` 1. The
     `outputMean` with `settleCycles` 0 is more than 10% below the value with
