@@ -107,7 +107,9 @@ These are readings of the figures above, not separate checks.
 
 - **The shunt FETs are fully on at rest.** In every band, Qn01 and Qn02 (SPF321_SHUNT) sit at
   Vgs about +0.48 V with Vds near 0, so each compressor's attenuator is at its lowest
-  resistance with no signal. In Dolby A these FETs are expected to be off at rest. The FET
+  resistance with no signal. Whether these FETs should be off at rest in the real card is an
+  open expectation (Estimated, from reading the circuit; no record in this repo establishes it).
+  The FET
   sources sit on Qn00's emitter (test point 30 in band 3, 1.67 V). Qn00's base is set by
   Rn00 15K from the 9.1 V rail against Rn01 and Rn02, two placeholder AOTs. Qn01's gate
   reaches the control line (test point 29 in band 3, 2.79 V) through Rn04 330K. Qn02's gate
@@ -133,7 +135,7 @@ once. Every other value is unchanged, and no part is added or changed. The figur
 volts, gate against source. SPF321_SHUNT's VTO is -3.058 V (`lib/sim/models/SPF321_SHUNT.spice`),
 so a Vgs below that is pinched off.
 
-| Setting | Q101 | Q102 | Q201 | Q202 | Q301 | Q302 | Q401 | Q402 | band 3 source (V) | Vgs < 0 |
+| Setting | Q101 | Q102 | Q201 | Q202 | Q301 | Q302 | Q401 | Q402 | band 3 source (V) | Vgs < VTO (off) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | placeholder (×1) | 0.477 | 0.476 | 0.477 | 0.476 | 0.476 | 0.475 | 0.476 | 0.475 | 1.669 | 0 |
 | Rn01, Rn02, Rn11, Rn12 ×0.1 | 0.507 | 0.507 | 0.507 | 0.507 | 0.506 | 0.506 | 0.506 | 0.506 | 0.074 | 0 |
@@ -149,8 +151,8 @@ so a Vgs below that is pinched off.
 - Rn11 and Rn12 alone move Vgs by at most 0.005 V.
 - At ×0.1 every FET stays on.
 
-So the forward-biased gates at the placeholder values follow from Rn01 and Rn02 being too
-low. They are not evidence of a fault in gate polarity, the SPF321_SHUNT model or the
+So Rn01 and Rn02 at ×10 alone are sufficient to turn every shunt FET off. The forward-biased
+gates at the placeholder values are not evidence of a fault in gate polarity, the SPF321_SHUNT model or the
 control-divider topology. The sweep does not test those three: it shows only that the
-placeholder values are enough to explain the bias. Fitted Rn01/Rn02 values are expected to
-put the FETs off at rest, as ×10 does here.
+placeholder values are enough to turn the FETs off. It does not show that the card's fitted
+values do so; that remains open until fitting.

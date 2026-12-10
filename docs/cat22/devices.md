@@ -282,11 +282,15 @@ threshold below two silicon drops is an inference from the circuit, not a docume
   50 mA, DO-7) as a gold-bonded switching diode; SFD108 itself is not listed.
 - Radiomuseum attributes the neighbouring SFD107 to COSEM (Saint-Egreve). No source tied the
   SFD108 to Sescosem by name.
+- The same radiomuseum search summary gives the SFD108 as replaceable by AA132, OA81 or OA91.
+  This is the basis for borrowing the OA91 parameters below. It is a search summary only, not
+  a page read, so it is an Estimated basis, not a documented equivalence.
 - No manufacturer datasheet and no SPICE model of the SFD108 was found.
 
-The class, germanium, is consistent across three secondary sources; how it is made
-(point-contact or gold-bonded) is not settled. The only forward figure is the distributor's
-maximum, 1.0 V at 5 mA.
+The class, germanium, rests on two listings of the SFD108 itself (the distributor's, and
+radiomuseum's search summary) and one of its sibling SFD108A (the German table, which calls
+it a gold-bonded switching diode). How it is made (point-contact or gold-bonded) is not
+settled. The only forward figure is the distributor's maximum, 1.0 V at 5 mA.
 
 ### Parameters: Estimated, the KiCad-Spice-Library OA91 line
 

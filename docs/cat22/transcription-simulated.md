@@ -469,8 +469,8 @@ figure records how the model behaves with those values, not how the card behaves
 | bandsOff [] (dB) | 4.47 | 4.63 | 4.85 | 4.88 | 4.86 | 4.87 | 4.90 | 4.78 | 4.96 | 6.11 |
 | bandsOff [1, 2] (dB) | 4.36 | 4.46 | 4.49 | 4.49 | 4.49 | 4.48 | 4.47 | 4.65 | 5.06 | 6.19 |
 
-  Output 2's direct-path gain alone is 1 + R548/R547 = 4.50 dB. The two rows differ by at
-  most 0.40 dB.
+  Output 2's direct-path gain alone is 1 + R548/R547 = 4.50 dB (Derived from the printed
+  values, not simulated). The two rows differ by at most 0.40 dB.
 - **Transient smoke run:** 1 kHz sine, 0.1 V peak at pin 10, 20 ms, max step 20 µs. It
   completes, and the pin 4 and tp33 traces pass `validateTrace` (1009 samples each)
   (asserted). Over 10-20 ms, pin 4 peaks at 0.1752 V about its mean (-0.0002 V), and tp33

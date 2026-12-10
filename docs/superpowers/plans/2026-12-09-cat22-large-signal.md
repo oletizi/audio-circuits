@@ -93,13 +93,15 @@ fixtures per design §4.
    `measureWindow` tests).
 3. **The model override leaking to the wrong positions.** Expected behaviour: overriding
    Qn01-Qn03 leaves Q180 and Q708 on SPF321 (Task 4 test).
+   *(Superseded by ruling: Qn01 and Qn02 only; see Task 4.)*
 4. **Composition options dropping a part on the NR path, or keeping a floating rail.**
    Expected behaviour: the encoder composition's part set equals the stock card's set minus
    exactly the omitted blocks. Every rail net those blocks fed is a port driven by the
    environment (Task 6 tests).
 5. **DC-path additions altering signal behaviour or bias.** Expected behaviour: the AC
    responses already checked in the previous plan (band split, Output 2) are unchanged
-   within 0.01 dB with the additions present. The junction bias and a detector transient
+   within 0.01 dB with the additions present. *(Superseded by ruling: the summing-node
+   x0.1 against x10 check at 0.05 dB replaces it; see Task 5.)* The junction bias and a detector transient
    are reported at the stated value and at ×0.1 and ×10 of it, so their sensitivity is
    known before any curve is carried forward (Task 5).
 
@@ -290,6 +292,8 @@ export const CAT22_MODEL_OVERRIDES: Readonly<Record<string /* designator */, Mod
 - `CAT22_MODEL_OVERRIDES` maps Q101, Q102, Q103, Q201, ..., Q403 (the twelve compressor
   FETs Qn01-Qn03) to `SPF321_SHUNT`. The Task 4 reader confirms the exact designators from
   `compressors.ts`.
+  *(Superseded by ruling: the override covers Qn01 and Qn02 only (eight FETs), because Qn03 is
+  the make-up amp input FET and stays on SPF321; see U32.)*
 - **`SPF321_SHUNT`:**
   - It starts from the same 2N5457 basis as SPF321.
   - Its provenance states:
@@ -301,7 +305,7 @@ export const CAT22_MODEL_OVERRIDES: Readonly<Record<string /* designator */, Mod
 
 - [ ] **Step 1: Write the failing tests:**
   - With the overrides, every Qn01-Qn03 component uses `SPF321_SHUNT`, and Q180 and Q708
-    still use `SPF321`.
+    still use `SPF321`. *(Superseded by ruling: Qn01 and Qn02 only; Qn03 stays on SPF321.)*
   - An override naming an unregistered model throws.
   - An override whose model polarity differs from the part's throws.
   - Each override carries a non-empty basis and an evidence class.
@@ -361,6 +365,8 @@ export function scaledAdditions(scale: number): readonly ModelAddition[]
   - No addition's role collides with a sheet role.
   - The band-split residual and the Output 2 AC record (previous plan) are within 0.01 dB
     of their values without the additions, at 20 Hz, 1 kHz and 20 kHz.
+    *(Superseded by ruling: this check was vacuous. It is replaced by the summing-node check,
+    additions at x0.1 against x10, within 0.05 dB by operator ruling; see U33.)*
   - **Sensitivity record, logged and not asserted.** At scale 0.1, 1 and 10
     (`scaledAdditions`), record each of the following to `transcription-simulated.md`:
     - the operating-point voltage at each of the five junctions, and at both terminals of
@@ -429,6 +435,8 @@ export const CAT22_ENCODER_RAILS: Readonly<Record<string /* rail net */, { reado
     - pin_10 → pin_4 is nonzero with `mode` `"record"`;
     - the response with `"record"` differs from the response with `"none"` by more than
       1 dB, showing the link reaches the output stage;
+      *(Superseded by ruling: the check is more than 0.1 dB, plus pin_7 at least 20 dB below
+      pin_8 with mode `"none"`. The 1 dB expectation moves to the fitting plan; see U36.)*
     - pin_10 → tp33 (the direct path) is nonzero.
 
     The full response from 20 Hz to 20 kHz, with `bandsOff` [] and [1, 2], is logged and
