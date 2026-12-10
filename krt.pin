@@ -17,7 +17,20 @@
 #   value repair_planes' own CLI pins --min-track-width to. Checked upstream on
 #   2026-12-09: no release through v0.24.18, nor the default branch, passes it.
 #   Decision: docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-STRAPS.
-url     https://github.com/drandyhaas/KiCadRoutingTools.git
+#
+# place-edge-margin.patch - the placer's QuenchState (the state the seeder,
+#   its polish, place_optimize and the in-seeder grade all build) kept every
+#   courtyard max(--clearance, board edge clearance) off the outline, so a
+#   2.0 mm part-to-part gap (G315, the h7 Seed bench's finger spacing) also
+#   held every edge part 2.0 mm in, while its approved edge bands require
+#   0.5..1.5 mm. The patch uses the board edge clearance alone for the edge
+#   margin; part-to-part clearance is unchanged. Where the edge clearance is
+#   the larger (the h7 Seed box version: 0.25 vs 0.5) nothing changes. Checked
+#   upstream on 2026-12-10: v0.24.18 and the default branch (713b37c1) still
+#   take max(). Decision: docs/h7-seed-bench/decisions.md,
+#   CR-BENCH-ENGINE-EDGE-MARGIN.
+url    https://github.com/drandyhaas/KiCadRoutingTools.git
 tag     v0.21.3
 commit  749cfa8333765288a807f825064b68015fd10ea9
 patch   tools/krt/patches/route-finalize-strap-floor.patch
+patch   tools/krt/patches/place-edge-margin.patch

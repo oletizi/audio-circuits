@@ -130,7 +130,8 @@ test("a patch named in the pin and missing from disk refuses before anything run
 
 test("the committed krt.pin carries the strap-floor patch, and it gives both finalize calls the fab floor", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
-  expect(pin.patches).toEqual([path.join("tools", "krt", "patches", "route-finalize-strap-floor.patch")])
+  // The strap patch is first; tests/krt/edge-margin-patch.test.ts covers the one after it.
+  expect(pin.patches[0]).toBe(path.join("tools", "krt", "patches", "route-finalize-strap-floor.patch"))
   const text = fs.readFileSync(path.join(REPO, pin.patches[0] ?? ""), "utf8")
   expect(text).toContain("+++ b/py_router/route.py")
   expect(text.match(/^\+\s+min_track_width=_strap_w9,$/gm)?.length).toBe(2)
