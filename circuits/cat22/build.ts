@@ -10,9 +10,10 @@
 //   TYPE_MODELS, an explicit table whose every entry states its basis (listed again in
 //   docs/cat22/devices.md, "Type mapping"; the table is type-models.ts). A printed type with
 //   no entry throws. An entry may record that a type has no model yet: the part is built,
-//   and any simulation that reaches it throws. The model follows the printed type alone, so
-//   every position of a type takes the same model; a per-designator override is an open
-//   decision (docs/cat22/unresolved-card-model.md, U32).
+//   and any simulation that reaches it throws.
+// - A per-designator override (CAT22_MODEL_OVERRIDES, model-overrides.ts; U32) is applied
+//   before TYPE_MODELS, through the same polarity check. It gives the compressor's shunt
+//   FETs Qn01/Qn02 their own model; every other position follows its printed type.
 import { circuit } from "../../lib/model/builder.ts"
 import { net } from "../../lib/model/types.ts"
 import type { Component, ComponentKind, Network } from "../../lib/model/types.ts"
@@ -26,6 +27,8 @@ import {
 import { LINE_AMPLIFIER, POWER_SUPPLY } from "./sheet/line-and-power.ts"
 import { METER_AMPLIFIER, OUTPUT2_AMPLIFIER, SUMMATION, TONE_SWITCH } from "./sheet/summation-and-outputs.ts"
 import type { SheetBlock, SheetPart } from "./sheet/types.ts"
+import { CAT22_MODEL_OVERRIDES } from "./model-overrides.ts"
+import type { ModelOverride } from "./model-overrides.ts"
 import { TYPE_MODELS } from "./type-models.ts"
 import type { ModelPolarity } from "./type-models.ts"
 
@@ -35,6 +38,10 @@ import type { ModelPolarity } from "./type-models.ts"
 // checks use, with their class and basis, are CAT22_WORKING_VALUES (supplied-basis.ts).
 export type SuppliedValues = Readonly<Record<SuppliedDesignator, string>>
 
+export type ModelOverrides = Readonly<Record<string, ModelOverride>>
+
+export { CAT22_MODEL_OVERRIDES } from "./model-overrides.ts"
+export type { ModelOverride } from "./model-overrides.ts"
 export { TYPE_MODELS } from "./type-models.ts"
 export type { ModelledType, ModelPolarity, TypeModel, UnmodelledType } from "./type-models.ts"
 
@@ -69,12 +76,21 @@ function valueOf(part: SheetPart, supplied: Partial<SuppliedValues>): string {
   return given
 }
 
-// The registered model for a semiconductor: by TYPE_MODELS for a printed type, by name for
-// a supplied one; either way checked against the part's kind and any polarity it carries.
-function modelOf(part: SheetPart, supplied: Partial<SuppliedValues>): string {
+// The registered model for a semiconductor: by a per-designator override first, then by
+// TYPE_MODELS for a printed type, by name for a supplied one; every way checked against the
+// part's kind and any polarity it carries.
+function modelOf(part: SheetPart, supplied: Partial<SuppliedValues>, overrides: ModelOverrides): string {
   let model: string
   let polarity: ModelPolarity
-  if ("printed" in part.value) {
+  const override = Object.prototype.hasOwnProperty.call(overrides, part.designator)
+    ? overrides[part.designator] : undefined
+  if (override !== undefined) {
+    if (!("printed" in part.value)) {
+      throw new Error(`CAT22 part ${part.designator} takes its model from SuppliedValues; a model override would contradict it`)
+    }
+    model = override.model
+    polarity = modelPolarity(model)
+  } else if ("printed" in part.value) {
     if (part.type === undefined) throw new Error(`CAT22 part ${part.designator} is a ${part.kind} with no type`)
     const entry = TYPE_MODELS[part.type]
     if (entry === undefined) {
@@ -116,7 +132,19 @@ function semiconductor(part: SheetPart, kind: ComponentKind, model: string): Com
   }
 }
 
-export function buildBlock(block: SheetBlock, supplied: Partial<SuppliedValues> = {}): Network {
+// Every override must name a part the card carries, or it would silently apply to nothing.
+function checkOverrides(overrides: ModelOverrides): void {
+  const carried = new Set(Object.values(CAT22_DESIGNATORS))
+  for (const designator of Object.keys(overrides)) {
+    if (!carried.has(designator)) {
+      throw new Error(`model override names ${designator}, which no part of the card carries`)
+    }
+  }
+}
+
+export function buildBlock(block: SheetBlock, supplied: Partial<SuppliedValues> = {},
+  overrides: ModelOverrides = CAT22_MODEL_OVERRIDES): Network {
+  checkOverrides(overrides)
   const b = circuit()
   for (const part of block.parts) {
     switch (part.kind) {
@@ -129,7 +157,7 @@ export function buildBlock(block: SheetBlock, supplied: Partial<SuppliedValues> 
       case "bjt":
       case "jfet":
       case "diode":
-        b.add(semiconductor(part, part.kind, modelOf(part, supplied)))
+        b.add(semiconductor(part, part.kind, modelOf(part, supplied, overrides)))
         break
       default:
         throw new Error(`CAT22 part ${part.designator}: buildBlock has no rule for kind ${part.kind}`)

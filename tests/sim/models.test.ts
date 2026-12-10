@@ -95,12 +95,12 @@ test("every subcircuit-backed model's pinOrder aligns positionally with its actu
 // asserted: count alone would survive a registry that swapped an entry for a
 // duplicate; membership alone would survive one that silently grew a fourth
 // entry.
-test("the registry holds exactly its eleven expected entries, no more and no fewer", () => {
+test("the registry holds exactly its twelve expected entries, no more and no fewer", () => {
   const all = allModels()
-  expect(all.length).toBe(11)
+  expect(all.length).toBe(12)
   expect(all.map(m => m.name).sort()).toEqual([
     "1N4148", "1N914", "2N3904", "2N4058", "BC168", "BC169", "GENERIC_OPAMP", "IDEAL_OPAMP", "SFD108", "SPF321",
-    "TIP31",
+    "SPF321_SHUNT", "TIP31",
   ])
 })
 

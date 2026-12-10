@@ -20,6 +20,18 @@ export const PROVENANCE_SPF321 =
   "factory-selected, and their gain law depends on exactly the pinch-off and on-resistance " +
   "this model borrows. See lib/sim/models/SPF321.spice."
 
+export const PROVENANCE_SPF321_SHUNT =
+  "Estimated. The CAT22 compressor gain-element FET: the shunt FETs Qn01 and Qn02 of each " +
+  "band's attenuator, used as variable resistors and applied by designator " +
+  "(circuits/cat22/model-overrides.ts). Dolby selected these FETs at the factory " +
+  "(src-360-manual p. 56 [ed-360-manual]); no selection criterion or figure for the " +
+  "selected parts is known. The parameters start from the same onsemi 2N5457 datasheet " +
+  "basis as SPF321 (2N5457/D Rev. 6, Feb 2010: VTO -3.058 V, BETA 3.207e-4, LAMBDA 3.33e-3, " +
+  "CGS 3 pF, CGD 1.5 pF) and are Estimated stand-ins, to be replaced by fitted values in the " +
+  "fitting plan, together with the AOT values. The level-1 JFET equations cover the triode " +
+  "region the attenuator uses the FET in, as a gate-controlled resistor. NO FIDELITY CLAIM " +
+  "RESTS ON IT BEFORE FITTING. See lib/sim/models/SPF321_SHUNT.spice."
+
 const BC414_SOURCE =
   "Zetex's BC414B model, unchanged, from the KiCad-Spice-Library " +
   "(github.com/kicad-spice-library/KiCad-Spice-Library, Models/Transistor/BJT/BJT.lib, " +

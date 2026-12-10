@@ -1,0 +1,27 @@
+* SPF321_SHUNT - N-channel junction FET as the CAT22 compressor gain element: the
+* shunt FETs Qn01 and Qn02 of each band's attenuator (Q101, Q102, Q201, Q202, Q301, Q302,
+* Q401, Q402), used as voltage-controlled variable resistors. Applied by designator
+* (circuits/cat22/model-overrides.ts); every other SPF321 position, including Qn03 (the
+* make-up amplifier's input FET), keeps SPF321.
+*
+* EVIDENCE CLASS: ESTIMATED. These are the card's compressor gain-element FETs, which Dolby
+* selected at the factory (src-360-manual p. 56 [ed-360-manual]: the compressor FETs are
+* factory-selected and not user-repairable). No selection criterion, IDSS, pinch-off or
+* on-resistance figure for the selected parts is known.
+*
+* The parameters are, for now, the SPF321 stand-in's: DERIVED FROM THE onsemi 2N5457
+* DATASHEET (2N5457/D, Rev. 6, February 2010), the same basis and derivation as
+* lib/sim/models/SPF321.spice (VTO from IDSS typ 3.0 mA and VGS typ -2.5 V at 100 uA; BETA =
+* IDSS / Vp^2; LAMBDA from |Yos| typ; CGS/CGD from Ciss and Crss typ). They are Estimated
+* stand-ins: the fitting plan replaces them with fitted values, together with the AOT
+* values that set each band's gain law.
+*
+* The ngspice level-1 (Shichman-Hodges) JFET equations cover the triode (linear) region,
+* VDS < VGS - VTO, where the device acts as a gate-controlled resistor: the region the
+* attenuator works in. The structure is therefore adequate to the use; the numbers are not
+* yet known.
+*
+* RESTRICTION: NO FIDELITY CLAIM RESTS ON THIS MODEL BEFORE FITTING. In particular no
+* compression-law, threshold or gain-control assertion may rest on these parameters.
+*
+.model SPF321_SHUNT NJF(VTO=-3.058 BETA=3.207E-4 LAMBDA=3.33E-3 CGS=3p CGD=1.5p)

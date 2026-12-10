@@ -7,6 +7,7 @@ import {
   PROVENANCE_BC169,
   PROVENANCE_SFD108,
   PROVENANCE_SPF321,
+  PROVENANCE_SPF321_SHUNT,
   PROVENANCE_TIP31,
 } from "./cat22-provenance.ts"
 
@@ -186,6 +187,10 @@ const models: readonly DeviceModel[] = [
   },
   // The CAT22 card's devices; identity and evidence in docs/cat22/devices.md.
   { name: "SPF321", category: "behavioural", spice: loadSpiceText("SPF321.spice"), provenance: PROVENANCE_SPF321 },
+  {
+    name: "SPF321_SHUNT", category: "behavioural", spice: loadSpiceText("SPF321_SHUNT.spice"),
+    provenance: PROVENANCE_SPF321_SHUNT,
+  },
   { name: "BC168", category: "discrete", spice: loadSpiceText("BC168.spice"), provenance: PROVENANCE_BC168 },
   { name: "BC169", category: "discrete", spice: loadSpiceText("BC169.spice"), provenance: PROVENANCE_BC169 },
   { name: "2N4058", category: "discrete", spice: loadSpiceText("2N4058.spice"), provenance: PROVENANCE_2N4058 },
