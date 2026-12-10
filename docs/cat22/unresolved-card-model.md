@@ -70,28 +70,25 @@ overrides". The text below is kept as the record of the question.
 
 ### U33. Nodes with no DC path
 
-- **Question.** Five nodes of the card have no DC path: the junction of C532 and C531 (the
-  addition stage, `summation_clipper_coupling_mid`) and the four junctions of each
-  compressor's series input pair Cn00-Cn01. A whole-card operating point or transient run
-  is singular there. The summing-node test puts 1e9 ohm from the C531/C532 junction to
-  ground (`tests/circuits/cat22-summing-node.test.ts`); that stand-in is test-only and is
-  not part of the card model.
+- **Question.** Nine nodes of the card have no DC path: the junction of C532 and C531 (the
+  addition stage, `summation_clipper_coupling_mid`), the four junctions of each
+  compressor's series input pair Cn00-Cn01, and the four junctions of each compressor's
+  limiter coupling pair Cn05-Cn04 (`compressor_band<n>_limiter_coupling_mid`). This entry
+  first listed five; the limiter pairs were found when the isolated compressor would not
+  solve (ngspice: "singular matrix: check node compressor_band3_limiter_coupling_mid"). A
+  whole-card operating point or transient run is singular at each.
 - **Blocks.** A whole-card `.op` or `.tran` (U31).
 - **Would close it.** A modelling choice with its provenance: for example a leakage
   resistance from the electrolytics' datasheet class, or an initial condition stated per
   node. Recorded in the card model, not in a test.
-- **Status: open.** The card model now carries leakage resistors across C531, C532 and each
-  Cn00 and Cn01, 5.33 Mohm, "numerical stabilization", Estimated (`model-additions.md`;
+- **Status: open.** The card model now carries a leakage resistor across each of the
+  eighteen capacitors, 5.33 Mohm, "numerical stabilization", Estimated (`model-additions.md`;
   `circuits/cat22/model-additions.ts`); the summing-node test uses them in place of its
-  1e9 ohm stand-in. Two things keep U33 open:
-  - **The value is material.** Over ×0.1 to ×10, tp58 in the summation fixture moves 3.53%,
-    over the 1% the large-signal plan set (`transcription-simulated.md`, "Model additions:
-    sensitivity").
-  - **Four more nodes float.** Each compressor's limiter coupling pair Cn05-Cn04 (10/16
-    each) leaves `compressor_band<n>_limiter_coupling_mid` with no DC path. They were not in
-    the list above and are not covered, so a whole-card or isolated-compressor `.op` is
-    still singular there (ngspice: "singular matrix: check node
-    compressor_band3_limiter_coupling_mid").
+  1e9 ohm stand-in, and no capacitor-only node remains. It stays open because the value is
+  material: over ×0.1 to ×10, the band 3 limiter node tp25 moves 0.145 V (927% of its value
+  at ×1, a node near 0 V), tp58 in the summation fixture 3.53%, and the band 3 limiter
+  junction 3.17%, each over the 1% the large-signal plan set (`transcription-simulated.md`,
+  "Model additions: sensitivity"). The band 3 detector trace moves at most 0.030%.
 
 ## Discrepancies found by simulation
 

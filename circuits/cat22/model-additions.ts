@@ -48,11 +48,15 @@ export const LEAKAGE_SOURCE = "Panasonic M-A series datasheet (1-Sep-25), Specif
   "(https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf)"
 
 // The series-electrolytic pairs whose junctions have no DC path (U33), one designator per
-// capacitor: C532/C531 on summation_clipper_coupling_mid, and each compressor's Cn00/Cn01
-// on compressor_band<n>_input_coupling_mid.
+// capacitor: C532/C531 on summation_clipper_coupling_mid; each compressor's Cn00/Cn01 on
+// compressor_band<n>_input_coupling_mid; and each compressor's Cn05/Cn04 (the limiter's
+// coupling pair) on compressor_band<n>_limiter_coupling_mid. Nine junctions, eighteen
+// additions: a census of the carried sheet for nets reached only by capacitors finds these
+// nine and no others (tests/circuits/cat22-model-additions.test.ts logs it).
 export const LEAKAGE_ACROSS: readonly string[] = [
   "C531", "C532",
   "C100", "C101", "C200", "C201", "C300", "C301", "C400", "C401",
+  "C104", "C105", "C204", "C205", "C304", "C305", "C404", "C405",
 ]
 
 const CARD_PARTS: ReadonlyMap<string, SheetPart> = new Map(

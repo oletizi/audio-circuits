@@ -331,7 +331,7 @@ does not propose one.
 
 Recorded by `tests/circuits/cat22-model-additions.test.ts` (logged, not asserted; the test
 asserts only that each run completes). The model additions are the leakage resistors across
-C531, C532 and each compressor's Cn00 and Cn01, 5.33 Mohm each, "numerical stabilization",
+C531, C532 and each compressor's Cn00, Cn01, Cn04 and Cn05, 5.33 Mohm each, "numerical stabilization",
 Estimated (`model-additions.md`; U33). Each figure is taken with every addition multiplied by
 0.1, 1 and 10 (`scaledAdditions`). The change is |value at x10 - value at x0.1| / |value at
 x1|.
@@ -352,23 +352,49 @@ tp58 moves most because the leakage current down the C532-C531 chain, from the 6
 line, flows on through R537 (47K) to Q531's collector: at 5.33 Mohm per capacitor it lifts
 tp58 by about 13 mV over tp60, at 533 kohm by about 0.13 V.
 
-### Band 3 compressor fixture: not run (singular)
+### Band 3 compressor fixture, operating point
 
-The isolated band 3 compressor (`tests/circuits/cat22-compressor-fixture.ts`) does not reach
-an operating point, with or without the additions, at any scale. ngspice reports:
-"singular matrix: check node compressor_band3_limiter_coupling_mid", then "Dynamic gmin
-stepping failed", "True gmin stepping failed", "source stepping failed". That node is the
-junction of C305 and C304 (10/16 each), the limiter's coupling pair: a third series
-electrolytic pair with no DC path, the same in every band, that U33 did not list and the
-additions do not cover. So neither the compressor operating point nor the detector transient
-(1 kHz, 0.1 V peak burst from 20 ms to 70 ms, test point 29 traced) is recorded. The test
-for each fails and says so; no part was added to make it run.
+The isolated band 3 compressor (`tests/circuits/cat22-compressor-fixture.ts`): ideal rails,
+tp32 driven at 0 V DC, R309 into a 0 V summing node, the AOT resistors at the test-only 10k
+placeholder. The figures record sensitivity only, not behaviour. The nodes are both terminals
+of each paralleled capacitor: C300 (tp32, input junction), C301 (input junction, attenuator
+input), C305 (output base, limiter junction), C304 (limiter junction, tp25).
+
+| Node | x0.1 | x1 | x10 | Change |
+|---|---|---|---|---|
+| tp32 (held by the source) | 0 V | 0 V | 0 V | 0% |
+| compressor_band3_input_coupling_mid | 0.827124 V | 0.833864 V | 0.834544 V | 0.89% |
+| compressor_band3_attenuator_input | 1.654247 V | 1.667728 V | 1.669088 V | 0.89% |
+| compressor_band3_output_base | 3.531831 V | 3.560770 V | 3.563815 V | 0.90% |
+| compressor_band3_limiter_coupling_mid | 1.839308 V | 1.788217 V | 1.782694 V | 3.17% |
+| tp25 (limiter) | 0.146785 V | 0.015663 V | 0.001574 V | 927% |
+
+tp25 is the limiter node, returned to ground by R319 (47.5K) with D300 and D301 across it.
+The only DC current into it is the leakage down C305-C304 from Qn05's base, so its voltage
+is in proportion to that leakage: 1.6 mV at x10, 15.7 mV at x1, 0.147 V at x0.1. The relative
+figure is large because the node sits near 0 V; in absolute terms it moves 0.145 V. The
+limiter diodes clip at about one diode drop either side of that node, so at the low end of
+the range the leakage offsets the clipping thresholds.
+
+### Band 3 compressor fixture, detector transient
+
+A 1 kHz burst at 0.1 V peak from 20 ms to 70 ms after 20 ms of silence, at tp32; traced at
+test point 29, the control line (C306's + plate). Run to 100 ms, max step 20 µs; every trace
+passes `validateTrace`.
+
+| Time | x0.1 | x1 | x10 | Change |
+|---|---|---|---|---|
+| 20 ms | 2.786829 V | 2.786872 V | 2.786877 V | 0.0017% |
+| 30 ms | 2.862387 V | 2.862887 V | 2.862901 V | 0.018% |
+| 70 ms | 2.975860 V | 2.976715 V | 2.976737 V | 0.030% |
 
 ### Largest change
 
-**3.53%**, at tp58 in the summation fixture, over 1%: the stabilization is material to the
-addition stage's operating point. U33 stays open with this figure
-(`unresolved-card-model.md`).
+**927%**, at tp25 (the band 3 limiter node) in the compressor fixture: 0.145 V absolute on a
+node that sits near 0 V. Next, 3.53% at tp58 in the summation fixture and 3.17% at the band 3
+limiter junction. Each is over 1%, so the stabilization is material to those operating
+points, and U33 stays open with these figures (`unresolved-card-model.md`). The detector
+trace moves at most 0.030%.
 
 The band-split residual (`cat22-filters.test.ts`) and the Output 2 AC record
 (`cat22-output2.test.ts`) are built from the filter blocks and the Output 2 amplifier, which

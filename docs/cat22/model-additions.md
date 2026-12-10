@@ -21,8 +21,12 @@ to ground would add a path the circuit does not have.
 | `model_leakage_summation_clipper_coupling_c2` | C532 | `summation_clipper_coupling_mid` | 5.33 Mohm |
 | `model_leakage_compressor_band<n>_gain_element_input_c1` | Cn00 (n = 1-4) | `compressor_band<n>_input_coupling_mid` | 5.33 Mohm |
 | `model_leakage_compressor_band<n>_gain_element_input_c2` | Cn01 (n = 1-4) | `compressor_band<n>_input_coupling_mid` | 5.33 Mohm |
+| `model_leakage_compressor_band<n>_limiter_coupling_c2` | Cn04 (n = 1-4) | `compressor_band<n>_limiter_coupling_mid` | 5.33 Mohm |
+| `model_leakage_compressor_band<n>_limiter_coupling_c1` | Cn05 (n = 1-4) | `compressor_band<n>_limiter_coupling_mid` | 5.33 Mohm |
 
-Ten additions in all. The pins of each are the two nets of its capacitor as the sheet data
+Eighteen additions in all, one per capacitor across nine junctions. A census of the card for
+nets reached only by capacitors finds these nine and, with the additions, none (the test logs
+it). The pins of each are the two nets of its capacitor as the sheet data
 carries it; the test checks that.
 
 **Value basis.** Every paralleled capacitor is printed "10/16" (10 µF, 16 V). The cited limit
@@ -44,14 +48,7 @@ lower. Each addition is labelled "numerical stabilization" and classed Estimated
 may be read as depending on the exact value.
 
 **Sensitivity.** `transcription-simulated.md`, "Model additions: sensitivity". Over a
-hundredfold range (×0.1 to ×10), the summation fixture's tp58 moves 3.53%: the value is
-material to the addition stage's operating point, so U33 stays open with that figure.
-
-## Not covered: the limiter coupling pairs
-
-Each compressor's Cn05 and Cn04 (10/16 each, the limiter's coupling pair) are a third series
-electrolytic pair whose junction, `compressor_band<n>_limiter_coupling_mid`, has no DC path.
-U33 did not list them and the additions do not cover them, so the card and the isolated
-compressor fixture are still singular there (ngspice: "singular matrix: check node
-compressor_band3_limiter_coupling_mid"). Covering them would be eight more additions on the
-same basis; that is an open decision under U33.
+hundredfold range (×0.1 to ×10), the band 3 limiter node tp25 moves 0.145 V (927% of its
+0.016 V at ×1), the summation fixture's tp58 moves 3.53%, and the band 3 limiter junction
+3.17%. The value is material to those operating points, so U33 stays open with those figures.
+The detector trace (test point 29) moves at most 0.030%.

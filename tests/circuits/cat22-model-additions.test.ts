@@ -87,11 +87,14 @@ describe("model additions: the filter and Output 2 AC records", () => {
   })
 })
 
-// The largest relative change between scale 0.1 and scale 10, against the scale-1 value.
+// The largest relative change between scale 0.1 and scale 10, against the scale-1 value. A
+// node that does not move at all (a node held by an ideal source, at 0 V) has change 0; a
+// node at 0 V at scale 1 that does move has no relative change and throws.
 const changes: number[] = []
 function record(label: string, values: readonly number[]): void {
   const [lo, mid, hi] = values
-  const change = Math.abs(hi - lo) / Math.abs(mid)
+  if (hi !== lo && mid === 0) throw new Error(`sensitivity ${label}: moves but is 0 V at scale 1, no relative change`)
+  const change = hi === lo ? 0 : Math.abs(hi - lo) / Math.abs(mid)
   changes.push(change)
   console.log(`sensitivity ${label}: x0.1 ${lo.toFixed(6)}, x1 ${mid.toFixed(6)}, x10 ${hi.toFixed(6)}, ` +
     `change ${(100 * change).toFixed(4)}%`)
@@ -120,7 +123,11 @@ describe("model additions: sensitivity, Simulated (logged, not asserted)", () =>
   })
 
   test("band 3 compressor fixture operating point at scale 0.1, 1, 10", async () => {
-    const nets = ["tp32", "compressor_band3_input_coupling_mid", "compressor_band3_attenuator_input"]
+    // Both junctions and both terminals of each paralleled capacitor: C300 (tp32, input mid),
+    // C301 (input mid, attenuator input), C305 (output base, limiter mid), C304 (limiter mid,
+    // tp25). tp32 is held at 0 V by the fixture's input source.
+    const nets = ["tp32", "compressor_band3_input_coupling_mid", "compressor_band3_attenuator_input",
+      "compressor_band3_output_base", "compressor_band3_limiter_coupling_mid", "tp25"]
     const runs: ReadonlyMap<string, number>[] = []
     for (const scale of SCALES) runs.push(await operatingPoint(compressorBand3(scaledAdditions(scale)), BAND3_OP_ENV, nets))
     for (const n of nets) {
