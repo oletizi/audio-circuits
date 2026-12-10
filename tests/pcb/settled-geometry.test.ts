@@ -10,7 +10,9 @@
  * the rectangle the placement is graded against.
  *
  * The second half of this file pins the margined-outline false positive that
- * makes `place_seed` exit 4 on a board the grader passes. Both halves are about
+ * made `place_seed` exit 4 on a board the grader passes - and, since the
+ * committed engine patch `tools/krt/patches/place-edge-margin.patch`
+ * (CR-BENCH-ENGINE-EDGE-MARGIN), that the engine no longer produces it. Both halves are about
  * the same thing - the outline and which parts are inside it - which is why
  * they sit together and the mounting hardware and the `.kicad_dru` mechanism
  * are in `./settled-mounting-holes.test.ts` and `./courtyard-rule.test.ts`.
@@ -176,11 +178,17 @@ test("ONLY the mounting holes leave a 2.0 mm margined outline, and the amount is
   // as a clean PASS. The cause is parameter plumbing in the engine, not a
   // property of this board, and it is documented in the engine's own source:
   //
-  //   .tools/krt/py_placer/placement/quench.py:424
+  //   .tools/krt/py_placer/placement/quench.py:424 (UNPATCHED)
   //       `margin = max(clearance, board_edge_clearance)` - so --clearance,
   //       which the owner's 2.0 mm PART SPACING sets, also becomes the
   //       board-EDGE margin. The same expression is at
-  //       placement/fanout_clearance.py:276.
+  //       placement/fanout_clearance.py:276, which no step here runs.
+  //       tools/krt/patches/place-edge-margin.patch (krt.pin) now makes the
+  //       QuenchState margin the board edge clearance alone; the INTEGRATION
+  //       test below asserts the engine's side of that. THIS test is
+  //       TypeScript geometry only and stays true as geometry: it says what
+  //       a 2.0 mm margined outline would leave, which is what the unpatched
+  //       engine reported.
   //   .tools/krt/py_placer/placement/legality.py:1827
   //       the off-board quantity is measured against an outline inflated by
   //       "the GRADING CLEARANCE -- so it moves when --clearance moves".
@@ -250,7 +258,7 @@ test("at the board's OWN copper-to-edge clearance, nothing leaves the outline at
  * the grader's behaviour is a property of the tooling, and the placement is the
  * artifact this intent was written for.
  */
-function graderSummary(clearance: number | undefined): { readonly graded: Record<string, unknown>; readonly output: string; readonly status: number | null } {
+function graderSummary(clearance: number | undefined, edgeClearance?: number): { readonly graded: Record<string, unknown>; readonly output: string; readonly status: number | null } {
   // IT IS THE FIRST TEST HERE TO INVOKE THE PINNED ENGINE, and it REFUSES
   // rather than skipping when the engine is not built, for the reason every
   // kicad-cli test in this directory gives: a green suite on a machine with no
@@ -276,6 +284,7 @@ function graderSummary(clearance: number | undefined): { readonly graded: Record
     [
       "py_tools/check_floorplan.py", board, "--intent", resolved, "--require-rules", "1",
       ...(clearance === undefined ? [] : ["--clearance", String(clearance)]),
+      ...(edgeClearance === undefined ? [] : ["--board-edge-clearance", String(edgeClearance)]),
     ],
     { cwd: engineDir(repoRoot), encoding: "utf8", env: { ...engineEnv(process.env) } },
   )
@@ -316,37 +325,33 @@ test("INTEGRATION, real engine: check_floorplan grades the committed PLACEMENT w
   // plus legality all ran.
   expect(graded["rules_run"]).toBe(6)
 })
-test("INTEGRATION, real engine: at --clearance 2.0 the ENGINE re-derives oob_count 4 and oob_amount 12.0", () => {
+test("INTEGRATION, real engine: at a 2.0 mm EDGE margin the ENGINE re-derives oob_count 4 and oob_amount 12.0", () => {
   // THE CROSS-CHECK THE COMMENT ON `outsideAmount` CLAIMS, actually performed.
-  // The previous version of this file asserted the engine's numbers only at the
-  // board's own 0.5 mm edge clearance, where BOTH implementations are zero - so
-  // the agreement it established was the degenerate one, and the 12.000 mm
-  // figure, the only number the TypeScript reimplementation actually produces,
-  // rested on a run recorded in prose. That is what this repository objects to
-  // on principle, and `check_floorplan.py` takes `--clearance`, so one extra
-  // invocation makes the engine re-derive it on every run.
+  // An earlier version asserted the engine's numbers only at the board's own
+  // 0.5 mm edge clearance, where BOTH implementations are zero - so the
+  // agreement it established was the degenerate one, and the 12.000 mm figure,
+  // the only number the TypeScript reimplementation actually produces, rested
+  // on a run recorded in prose.
   //
-  // NOTHING IS TRANSCRIBED ON EITHER SIDE. The expectation comes from the three
-  // approved numbers, and the engine is asked at the same margin; the test
-  // compares the two.
+  // Until CR-BENCH-ENGINE-EDGE-MARGIN this asked with `--clearance 2.0`, which
+  // the unpatched engine's max() turned into the edge margin; the patch removed
+  // that (next test), so it asks with the knob that means it. NOTHING IS
+  // TRANSCRIBED: the expectation comes from the three approved numbers.
   const rule = mountingHoleRule(rules(), RULES)
   const margin = minPartGapMm(rules(), RULES)
   const perEdge = rule.envelopeDiameterMm / 2 - rule.centreInsetMm + margin
   const expectedCount = perEdge > 0 ? rule.count : 0
   const expectedAmount = perEdge > 0 ? perEdge * 2 * rule.count : 0
 
-  const { graded, output, status } = graderSummary(margin)
+  const { graded, output, status } = graderSummary(undefined, margin)
   console.log(
-    `  at --clearance ${margin}: exit ${String(status)}, oob_count ${String(graded["oob_count"])}, ` +
+    `  at --board-edge-clearance ${margin}: exit ${String(status)}, oob_count ${String(graded["oob_count"])}, ` +
       `oob_amount ${String(graded["oob_amount"])}, oob_area ${String(graded["oob_area"])}`,
   )
   console.log(`  TypeScript derives count ${expectedCount}, amount ${expectedAmount} mm`)
-  // THE CLEARANCE IT ACTUALLY USED, from the summary's own structured field
-  // rather than from the prose line - the prose prints "clearance 2.0 (cli)"
-  // while `String(2)` is "2", so a substring match on it fails for a formatting
-  // reason and would tempt someone to loosen the assertion instead.
-  expect(graded["clearance_used"]).toEqual({ source: "cli", value: margin })
-  expect(graded["edge_clearance_used"]).toEqual({ source: "board constraint", value: EDGE_CLEARANCE_MM })
+  // THE EDGE CLEARANCE IT ACTUALLY USED, from the summary's own structured
+  // field rather than from the prose line.
+  expect(graded["edge_clearance_used"]).toEqual({ source: "cli", value: margin })
 
   // THE ENGINE'S NUMBERS, against the derivation.
   expect(graded["oob_count"]).toBe(expectedCount)
@@ -355,8 +360,7 @@ test("INTEGRATION, real engine: at --clearance 2.0 the ENGINE re-derives oob_cou
   // AND THE TWO IMPLEMENTATIONS AGREE PART BY PART, not just in total - which
   // is what makes this a cross-check of `outsideAmount` rather than of a sum.
   // Both sides read the SAME board, which is the placement the engine was just
-  // asked about and not the owner's: a cross-check across two different boards
-  // would agree by luck or disagree for the wrong reason.
+  // asked about and not the owner's.
   const leaving = partsLeavingOf(
     placedBoardText(),
     PLACED_BOARD,
@@ -365,13 +369,34 @@ test("INTEGRATION, real engine: at --clearance 2.0 the ENGINE re-derives oob_cou
   expect(leaving.length).toBe(Number(graded["oob_count"]))
   expect(leaving.reduce((sum, p) => sum + p.amount, 0)).toBeCloseTo(Number(graded["oob_amount"]), 6)
 
-  // The grade FAILS at this margin, and that failure is the engine defect the
-  // two tests above pin rather than a defect in the board: `legality` is the
-  // only rule that fires, and it fires on the four mounting holes.
+  // The grade FAILS at this margin: `legality` is the only rule that fires,
+  // and it fires on the four mounting holes.
   expect(status).toBe(4)
   expect(output).toContain("parts leaving the board outline")
   const byRule = graded["violations_by_rule"] as Record<string, unknown>
   expect(Object.keys(byRule)).toEqual(["legality"])
+})
+
+test("INTEGRATION, real engine: --clearance 2.0 no longer becomes the edge margin (the patched engine)", () => {
+  // tools/krt/patches/place-edge-margin.patch (CR-BENCH-ENGINE-EDGE-MARGIN).
+  // The part-to-part clearance is 2.0 and the edge is graded at the board's
+  // own 0.5 mm constraint, so the false positive this file used to pin - the
+  // four mounting holes "leaving" a 2.0 mm margined outline - is gone, and the
+  // engine agrees with the TypeScript derivation at 0.5: nothing leaves.
+  const margin = minPartGapMm(rules(), RULES)
+  const { graded, status } = graderSummary(margin)
+  console.log(`  at --clearance ${margin}: exit ${String(status)}, oob_count ${String(graded["oob_count"])}`)
+  expect(graded["clearance_used"]).toEqual({ source: "cli", value: margin })
+  expect(graded["edge_clearance_used"]).toEqual({ source: "board constraint", value: EDGE_CLEARANCE_MM })
+  const leaving = partsLeavingOf(
+    placedBoardText(),
+    PLACED_BOARD,
+    insetBy(outlineBounds(placedBoardText(), PLACED_BOARD), EDGE_CLEARANCE_MM),
+  )
+  expect(leaving).toEqual([])
+  expect(graded["oob_count"]).toBe(0)
+  expect(graded["oob_amount"]).toBe(0)
+  expect(status).toBe(0)
 })
 
 // ---- the resolved intent is bound to the board it came from -----------------

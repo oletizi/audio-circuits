@@ -233,12 +233,13 @@ drc-pt2399-core:
 # outline and the holes, is byte-idempotent against the committed board, and
 # tests/pcb/mounting-hole-placement.test.ts pins that.
 #
-# AND place_seed EXITS 4 on this board while the board is still correct: its
-# internal grade takes
-# `margin = max(clearance, board_edge_clearance)`, so --clearance 2.0 also
-# becomes a 2.0 mm board-edge margin, and the four mounting-hole courtyards sit
-# 0.5 mm from the edge BY THE APPROVED RULE. check_floorplan grades at the
-# board's own 0.25 mm / 0.5 mm and passes. See the Task 8 report.
+# place_seed USED TO EXIT 4 on this board while the board was correct: the
+# unpatched engine took `margin = max(clearance, board_edge_clearance)`, so
+# --clearance 2.0 also became a 2.0 mm board-edge margin, and the four
+# mounting-hole courtyards sit 0.5 mm from the edge BY THE APPROVED RULE. The
+# committed patch tools/krt/patches/place-edge-margin.patch (krt.pin,
+# CR-BENCH-ENGINE-EDGE-MARGIN) makes the edge margin the board's own edge
+# clearance; tests/pcb/settled-geometry.test.ts asserts the engine's side.
 #
 # THERE IS NO GENERIC OUTLINE TARGET, and that is deliberate: writing the outline
 # needs an origin and a uuid, and pcb-board.json declares neither, so the two
