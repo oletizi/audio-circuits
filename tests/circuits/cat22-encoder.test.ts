@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
+import { buildBlock, CARD_BLOCKS, CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
 import { CAT22_ENCODER_RAILS, cat22Card } from "../../circuits/cat22/index.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import { PIN_ALIASES } from "../../circuits/cat22/sheet/exclusions.ts"
@@ -7,6 +7,7 @@ import { LINE_AMPLIFIER, POWER_SUPPLY } from "../../circuits/cat22/sheet/line-an
 import { METER_AMPLIFIER } from "../../circuits/cat22/sheet/summation-and-outputs.ts"
 import { resolveNetwork } from "../../lib/model/control-state.ts"
 import type { Component, Network } from "../../lib/model/types.ts"
+import { measureWindow } from "../../lib/sim/level-sweep.ts"
 import { spiceNodeName } from "../../lib/sim/netlist.ts"
 import { runTransient, toSpiceTransientNetlist, validateTrace } from "../../lib/sim/transient.ts"
 import { NO_CONTROLS } from "../sim/helpers.ts"
@@ -83,7 +84,14 @@ describe("encoder composition: structure", () => {
   })
 
   test("the stock card is unchanged by the options: every carried block, the meter and power supply too", () => {
-    expect(ids(STOCK).filter((id) => !id.startsWith("model_"))).toHaveLength(Object.keys(CAT22_DESIGNATORS).length)
+    // The pre-composition card is the carried blocks plus the model additions, so the expected
+    // set is built independently, block by block with buildBlock, and compared in full: id,
+    // kind, value parameters and model pins, not a count.
+    const expected = CARD_BLOCKS.flatMap((b) => buildBlock(b, PLACEHOLDER).components)
+    const stock = STOCK.components.filter((c) => !c.id.startsWith("model_"))
+    const byId = (x: Component, y: Component): number => x.id.localeCompare(y.id)
+    expect([...stock].sort(byId)).toEqual([...expected].sort(byId))
+    expect(stock.map((c) => c.id).sort()).toEqual(Object.keys(CAT22_DESIGNATORS).sort())
   })
 })
 
@@ -219,9 +227,8 @@ describe("encoder composition: transient smoke run", () => {
     expect(traces).toHaveLength(2)
     for (const t of traces) validateTrace(t, ENCODER_TRAN_SETTINGS) // before anything is computed
     for (const t of traces) {
-      const late = t.volts.filter((_, i) => t.time[i] >= 0.01)
-      const mean = late.reduce((s, x) => s + x, 0) / late.length
-      const peak = Math.max(...late.map((x) => Math.abs(x - mean)))
+      // Time-weighted over 10-20 ms (whole cycles); the solver's timestamps are uneven.
+      const { mean, peakDeviation: peak } = measureWindow(t.time, t.volts, 0.01, 0.02, 2001)
       console.log(`transient ${t.node}: ${t.time.length} samples; 10-20 ms mean ${mean.toFixed(4)} V, ` +
         `peak about the mean ${peak.toFixed(4)} V (input 0.1 V peak at ${ENCODER_INPUT})`)
     }

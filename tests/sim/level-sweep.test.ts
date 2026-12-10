@@ -23,7 +23,7 @@ function clustered(): number[] {
 
 test("measureWindow is insensitive to sampling density", () => {
   const start = 0.00013
-  const stop = start + 1e-3 + 0.0002 * 0 // whole cycle, ends fall between samples
+  const stop = start + 1e-3 // whole cycle; both ends fall between the clustered samples (20 us sparse grid), on the uniform grid's samples
   const mean0 = 0.3
   const dense = clustered()
   const a = measureWindow(dense, dense.map(w), start, stop, 400)

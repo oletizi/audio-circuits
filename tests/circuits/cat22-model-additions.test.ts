@@ -20,7 +20,7 @@ import { summingEnvironment, summingNode } from "./cat22-summing-fixture.ts"
 // The card model's additions (circuits/cat22/model-additions.ts; U33): leakage resistors
 // across the electrolytics of series pairs whose junctions have no DC path, labelled
 // "numerical stabilization", Estimated. Structural checks, the capacitor-only census and the
-// summing-node AC check (x0.1 against x10 within 0.01 dB) are asserted. The sensitivity
+// summing-node AC check (x0.1 against x10 within 0.05 dB, by operator ruling) are asserted. The sensitivity
 // record is LOGGED, NOT ASSERTED (recorded in docs/cat22/transcription-simulated.md, "Model
 // additions: sensitivity"): only that every run completes with valid traces is asserted.
 

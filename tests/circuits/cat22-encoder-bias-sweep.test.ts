@@ -20,6 +20,9 @@ import { ENCODER_ENV, ENCODER_SUPPLIED } from "./cat22-encoder-fixture.ts"
 // value or part is changed. Only that each run gives a finite Vgs is asserted.
 
 const BANDS = [1, 2, 3, 4] as const
+// SPF321_SHUNT's VTO (lib/sim/models/SPF321_SHUNT.spice). A shunt FET is off when its Vgs is
+// below this, not merely when Vgs is negative.
+const SPF321_SHUNT_VTO = -3.058
 const SOURCE_PAIR = (n: number): SuppliedDesignator[] => pair(n, "01", "02")
 const GATE_PAIR = (n: number): SuppliedDesignator[] => pair(n, "11", "12")
 
@@ -82,13 +85,13 @@ describe("encoder shunt-FET bias against the placeholder AOT values (logged, not
         return g - s
       })
       for (const v of vgs) expect(Number.isFinite(v)).toBe(true)
-      const off = vgs.filter((v) => v < 0).length
+      const off = vgs.filter((v) => v < SPF321_SHUNT_VTO).length
       if (off > 0) anyOff = true
       const source = op.get(pinNet(fets[4], "source")) ?? Number.NaN
       rows.push(`| ${setting.label} | ${vgs.map((v) => v.toFixed(3)).join(" | ")} | ${source.toFixed(3)} | ${off} |`)
     }
     console.log("bias sweep: | Setting | " + BANDS.map((n) => `Q${n}01 | Q${n}02`).join(" | ") +
-      " | band 3 source (V) | Vgs < 0 |\n" + rows.join("\n"))
-    console.log(`bias sweep: ${anyOff ? "some setting brings a shunt FET's Vgs negative" : "no setting brings any Vgs negative"}`)
+      " | band 3 source (V) | Vgs < VTO (off) |\n" + rows.join("\n"))
+    console.log(`bias sweep: ${anyOff ? "some setting brings a shunt FET's Vgs below VTO" : "no setting brings any Vgs below VTO"}`)
   }, 600_000)
 })
