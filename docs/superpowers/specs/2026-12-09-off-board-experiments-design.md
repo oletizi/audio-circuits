@@ -1,19 +1,35 @@
 # Bench experiment circuits, and the first two: `cmos-chaos-lfo` and `vco-current-drive`
 
 **Status:** design, awaiting owner approval. Nothing is built from this yet.
+**Two questions are open to the owner** and are marked **OWNER** below.
 
-**Revision, 2026-12-10.** The first draft of this document was committed at
-`f7bac8cd` knowing it needed a pass. Three things have changed, and each is
-recorded in place rather than quietly edited away:
+## Revision history
 
-1. **The supply is one 5 V rail, not ±12 V.** This follows from the owner
-   asking whether we could build our own LFO: once the modulation source is
-   ours, nothing in the circuit needs a bipolar supply, and the core board
-   already has 5 V. This removes two of the three open owner questions.
-2. **This is two circuits, not one.** The LFO is its own circuit feeding the
-   current drive.
-3. **The vocabulary follows `feature/digital-pedal-platform`**, merged at
-   `4ebfa52b`, rather than a parallel one invented here. See "Vocabulary".
+**First draft, `f7bac8cd`.** ±12 V, one circuit, an external Eurorack LFO.
+
+**Revision 2, `742f3c38`.** One 5 V rail and our own LFO, after the owner asked
+whether we could build one. Two circuits. Platform-branch vocabulary.
+
+**Revision 3, this one.** A builder check read revision 2 and found four
+electrical faults. They are recorded here rather than silently repaired,
+because two of them falsify claims revision 2 made in bold, and because the
+first one changes the order of the work.
+
+1. **Q1 left its active region inside the ordinary control range, and past
+   that the base-collector junction forward-biased and pushed current *into*
+   pin 6** — the one direction the datasheet never documents. Fixed by
+   clamping V_ctrl, and bounded a second time by R8.
+2. **The LFO's coupling ratios could not oscillate.** `k = R_c/R_t ≤ 1`
+   admits no threshold pair at all, and one of the two coupling resistors sat
+   at k = 0.99. Fixed by making the coupling pots dividers feeding fixed
+   resistors sized for k ≈ 4.65 worst case.
+3. **"Cross-coupled" was false.** Revision 2 had two one-way resistors — a
+   chain, C → B → A, with nothing returning from A. A third resistor closes
+   the ring.
+4. **The CHAOS control's sense was backwards**, the timing caps' leakage was
+   the same order as their charging current, the default R_sense cleared the
+   2 kΩ floor by less than a 5 % resistor's tolerance, and the SHAPE switch
+   moved depth and centre as well as shape. All fixed below.
 
 ## Intent, and why now
 
@@ -38,27 +54,26 @@ delay-time control.
 
 **And the character is specified.** The owner: *"I am not looking for hifi
 sound. I'm looking for weird and unpredictable."* That is a design input, not a
-tolerance. It is why the oscillator core is three cross-coupled CMOS inverters
-rather than one clean triangle generator: **a single oscillator is periodic, so
-it is predictable by construction**, and no choice of waveform shape changes
-that. Unpredictability has to come from the structure.
+tolerance. It is why the oscillator core is a ring of cross-coupled CMOS
+inverters rather than one clean triangle generator: **a single oscillator is
+periodic, so it is predictable by construction**, and no choice of waveform
+shape changes that. Unpredictability has to come from the structure.
 
 ## Vocabulary
 
 **`off-board` is already taken, and this document does not take it.** On the
 platform branch `circuits/h7-seed-bench/off-board.ts` means *panel hardware on
-flying leads wired to on-board junction pads* — a DC jack, a pot, a footswitch —
-with `OffBoardItem`/`OffBoardFit` types and a `wiring` map. That is not what
-these circuits are. The first draft of this document used "off-board experiment"
-for a plug-in circuit, which would have put two meanings on one word. **The term
-here is "bench experiment".**
+flying leads wired to on-board junction pads* — a DC jack, a pot, a footswitch.
+That is not what these circuits are. The term here is **"bench experiment"**.
 
-**`rig` IS adopted, in that branch's established meaning.**
-`circuits/h7-seed-bench/rig.ts`: *"the board plus each off-board item's fitted
-part, each of its pins on the net of the junction pad it is wired to. It is the
-circuit a person builds on the bench."* Compose, bind, and let a check compare
-the result — the same thing this document needs, so it reuses the word rather
-than coining one.
+**`rig` is adopted as a TERM, and the mechanism is NOT the same.**
+`circuits/h7-seed-bench/rig.ts` composes a board with fitted parts by
+**rewiring pads onto junction nets**, and never calls `done()`. The rigs here
+compose circuits by **binding declared ports through `include()`**, and do call
+`done()`. Revision 2 said this design "adopts that branch's established
+pattern", which overstated it: what carries over is the word and the
+compose-bind-and-check idea, not the implementation. Said plainly so nobody
+reads one for the other.
 
 ## Goals
 
@@ -79,126 +94,107 @@ than coining one.
 
 - **No BOM gate, and no `bomConditions` export.** `CLAUDE.md` records the
   owner's ruling that a fully specified BOM binds where someone else sources and
-  places the parts; it does not bind a hand-built circuit. Parts carry an `mpn`
-  where one is genuinely known and nothing is gated on sourcing.
+  places the parts; it does not bind a hand-built circuit.
 - **No rail-bound resistor wattage check.** `railBoundResistorWatts` assumes the
   worst case is the whole rail across any resistor. That was the wrong
-  instrument on ±12 V and it is still the wrong one on 5 V; nothing here
-  dissipates more than a few tens of milliwatts.
+  instrument on ±12 V and it is still wrong on 5 V; nothing here dissipates more
+  than a few tens of milliwatts.
 - **No stripboard or perfboard layout, and no `boards/` entry.** That is what
   graduation adds.
 - **No PCB.**
 - **No SPICE operating point.** No PT2399 model exists, which `CLAUDE.md`
-  records. Stage A, Stage B and the oscillator core are each made of parts this
-  repository has models for; see "What is left to the builder".
+  records. See "What is left to the builder".
 - **No change to `pt2399-core`**, its model, its board, or its `regen_*`
-  component ids. That naming defect is recorded in
-  `docs/pt2399-core/DATASHEET.md` and renaming it is a separate decision of his.
-- **No external-CV input path, in this revision.** The 5 V decision changed its
-  requirements: a ±5 V Eurorack LFO into a single-supply summing node needs
-  offsetting and clamping that the ±12 V draft did not. `cv_in` is still a
-  declared port so the path is not designed out, but it is **not designed here**.
-  Half-designing it is worse than deferring it.
+  component ids.
+- **No external-CV input path, in this revision.** A ±5 V Eurorack LFO into a
+  single-supply summing node needs offsetting and clamping the ±12 V draft did
+  not. `cv_in` is still a declared port so the path is not designed out, but it
+  is **not designed here**. Half-designing it is worse than deferring it.
 
 ## Anti-goals
-
-These would make the work a failure even if it functioned.
 
 - **A status directory.** `circuits/experiments/<name>/` files a circuit by how
   settled it is, which is the one thing the owner says he cannot know. Every
   graduation would be a move, a rename and a broken link. `CLAUDE.md` records
-  this mistake once already, in the deleted `reference/` directory: a name that
-  described status rather than kind and quietly asserted nobody would change it.
+  this mistake once already, in the deleted `reference/` directory.
 - **A second transcription of the datasheet figures.** The resistance floors and
   the delay-versus-resistance data live in `docs/pt2399-core/DATASHEET.md`, held
   by `tests/circuits/pt2399-pin6-current.test.ts`. Values here are **checked
   against that document**, never restated beside it.
 - **A rate figure asserted from memory.** See "What must be transcribed first".
 - **An agent verdict on the drawing.** `EVALUATING-DRAWINGS.md` §1, §2 and §5
-  bind: a drawing has no quality until a qualified reviewer says so, the agent
-  reports observations and never verdicts, approval is state the reviewer writes.
+  bind.
 - **Values that can drift between the model and the schematic.** Pages are
   drafted from the model, never typed alongside it.
 
 ## Constraints
 
-- **`EVALUATING-DRAWINGS.md` binds before anything here.** Every drawing is
-  shown; only an electrical fault may withhold one; a message carrying a drawing
-  carries a question and nothing else.
-- **`TOOLING.md` is the procedure for producing a page**: `make draught-doctor`
-  first, build the copperhead intent from the repository's own model, draft more
-  than one arrangement, render, look at the render, repair with akcli, re-render,
-  commit the repair, then hand it to the reviewer.
-- **The draughting toolchain is pinned and verified.** `draughting/tools.lock.json`
-  — copperhead 0.12.0, akcli 0.22.0, kicad-cli 10.0.5. `make draught-doctor`
-  passed on the merged tree on 2026-12-10.
+- **`EVALUATING-DRAWINGS.md` binds before anything here.**
+- **`TOOLING.md` is the procedure for producing a page.**
+- **The draughting toolchain is pinned and verified.** copperhead 0.12.0,
+  akcli 0.22.0, kicad-cli 10.0.5. `make draught-doctor` passed on the merged
+  tree on 2026-12-10.
 - **`make draw` cannot be used as-is.** It resolves its context from
-  `$(CURDIR)` and requires a `perfboard.json` board declaration; a bench circuit
-  has none. See "The drawing route".
+  `$(CURDIR)` and requires a `perfboard.json`; a bench circuit has none.
 - **Pin 6's voltage is NOT STATED by the manufacturer.** 2.5 V is a working
   figure supported by two independent published sources and held by a committed
-  test. Every component value below depends on it, and this design must keep
-  saying so rather than quietly promoting it to fact.
+  test. **Revision 3 makes this load-bearing in a new way**: the V_ctrl clamp
+  below is sized from it, so if V₆ is lower than believed the clamp is too
+  high. That is exactly why R8 bounds the fault a second time, by a route that
+  does not depend on the figure.
+- **`include()` refuses a network that itself contains blocks** (verified at
+  `lib/model/include.ts:76`). The rig composes all three circuits **flat**; it
+  cannot nest the LFO inside the drive.
+- **`pt2399-core` declares five ports** — `vcc`, `gnd`, `vco`, `output`,
+  `input`. The rig binds every one; `input` and `output` become pass-through
+  ports on the rig. Revision 2 never mentioned them and would have thrown.
 - `CLAUDE.md` house rules: explicit relative imports with the file extension, no
-  `any` and no casts, files of 300-500 lines, no fallbacks or mock data outside
-  test code.
+  `any` and no casts, files of 300-500 lines, no fallbacks outside test code.
 
 ## Approaches
 
 **For the filing convention**, three were considered and the owner picked B.
 
-- **Rejected before the choice — a status directory.** Dropped for the reason
-  under Anti-goals.
-- **A — flat `circuits/<name>/`, standalone.** The experiment declares its ports
-  and knows nothing about its host. Graduation is purely additive. Trades away
-  any check that the ports mate; a mismatch surfaces at the bench.
-- **B — flat `circuits/<name>/`, plus a committed rig. CHOSEN.** The same
-  directory shape, plus a module that `include()`s the circuits and binds their
-  ports. The binding becomes a construction error at `done()` instead of a bench
-  surprise, and "bench experiment" becomes a modelled relationship rather than a
-  folder name.
+- **Rejected before the choice — a status directory.** See Anti-goals.
+- **A — flat `circuits/<name>/`, standalone.** Graduation is purely additive.
+  Trades away any check that the ports mate.
+- **B — flat `circuits/<name>/`, plus a committed rig. CHOSEN.** The binding
+  becomes a construction error at `done()` instead of a bench surprise.
 
 **For the oscillator**, three were considered and the owner took the
 recommendation.
 
-- **A — op-amp relaxation oscillator on ±12 V.** Comparator plus integrator,
-  clean linear triangle, square output free. Rejected: periodic by construction,
-  and it needs a bipolar supply the rest of the circuit no longer wants.
-- **B — CMOS hex Schmitt inverter (CD40106) oscillator core on 5 V. CHOSEN.**
-  Three cross-coupled oscillators in one 14-pin package for six passives,
-  native to the 5 V rail the core board already has. Aperiodic because the
-  oscillators pull each other's timing nodes. Costs one part number this
-  repository has never used. The triangle on a timing cap is not usable without
-  buffering, so the output is a square, shaped passively.
-- **C — two cross-modulating rail-to-rail op-amp LFOs on 5 V.** Real triangles,
-  quasi-chaotic. Rejected on parts count once the section budget was worked:
-  three DIP-8s and roughly 25 passives, against B's one DIP-14 and six, for
-  *less* aperiodicity. **Kept as the stated fallback if the 40106 is not to
-  hand**, since every part in C is already in this repository.
+- **A — op-amp relaxation oscillator on ±12 V.** Rejected: periodic by
+  construction, and it needs a bipolar supply nothing else wants.
+- **B — CMOS hex Schmitt inverter (CD40106) ring on 5 V. CHOSEN.** Three
+  cross-coupled oscillators in one 14-pin package, native to the 5 V rail the
+  core board already has.
+- **C — two cross-modulating rail-to-rail op-amp LFOs on 5 V.** Rejected on
+  parts count: three DIP-8s and ~25 passives for *less* aperiodicity. **Kept as
+  the stated fallback if the 40106 is not to hand**, since every part in C is
+  already in this repository.
 
-**The recommendation moved between the two messages that produced this
-document**, from C to B, and it moved for the two reasons above rather than on
-taste. Recorded because the first draft recommended C.
+**The recommendation moved from C to B between two messages**, on parts count
+and aperiodicity rather than on taste. Recorded because the first draft
+recommended C.
 
 ## The convention
 
 **A bench experiment is an ordinary circuit.** It lives at `circuits/<name>/`
 like any other, because it is one. What marks it as not-yet-built is the absence
-of a `boards/<name>/` entry, and `boards/` already carries that meaning — "a
-thing that was or will be built". No directory anywhere encodes status.
+of a `boards/<name>/` entry, and `boards/` already carries that meaning. No
+directory anywhere encodes status.
 
 **What it attaches to is declared in the model, not in the path.** An experiment
-carries one rig module per host it attaches to, named for that host, in its own
-directory. An experiment attaching to two hosts carries two rigs; one attaching
-to none carries none.
+carries one rig module per host, named for that host, in its own directory.
 
 ```
 circuits/cmos-chaos-lfo/
-    cmos-chaos-lfo.ts            the oscillator core and its declared ports
+    cmos-chaos-lfo.ts            the oscillator ring and its declared ports
     cmos-chaos-lfo.kicad_sch     the page, once the owner has given a verdict
 circuits/vco-current-drive/
     vco-current-drive.ts         the interface and its declared ports
-    rig-pt2399-core.ts           composes core + drive + lfo, binds every port
+    rig-pt2399-core.ts           composes all three FLAT, binds all five ports
     vco-current-drive.kicad_sch  the page, once the owner has given a verdict
 docs/cmos-chaos-lfo/BENCH.md
 docs/vco-current-drive/BENCH.md
@@ -213,9 +209,9 @@ it.
 
 **Why two circuits and not one breadboard's worth of parts in one model.** The
 LFO is a general modulation source that will be pointed at other things; the
-current drive is specifically a pin-6 interface. They have different lifespans —
-either may be kept while the other is binned. Physically it is still one
-breadboard; **the model does not have to mirror the breadboard.**
+current drive is a pin-6 interface. Either may be kept while the other is
+binned. Physically it is still one breadboard; **the model does not have to
+mirror the breadboard.**
 
 ## The circuits
 
@@ -225,11 +221,16 @@ on V₆ = 2.5 V and on `docs/pt2399-core/DATASHEET.md`.
 **That the op-amp works on this rail is established from this repository's own
 committed transcription**, not from memory:
 `circuits/h7-seed-prototype/supplies.ts` carries TI SLOS190H figures for the
-TLC2272 with page and section citations — `vicrBelowTop` 1.5 V (so inputs are
-good to 3.5 V on a 5 V rail), `vohDrop1mA` 0.75 V (output reaches 4.25 V),
+TLC2272 with page and section citations — `vicrBelowTop` 1.5 V (inputs good to
+3.5 V on a 5 V rail), `vohDrop1mA` 0.75 V (output reaches 4.25 V),
 `volRise500uA` 0.15 V — and states that *"The +/-5 V and 5 V tables state the
-same rail drops."* The stages below need 2.5 V at the inputs and 3.3 V at the
-output, both inside those figures.
+same rail drops."*
+
+**One rail, not two. My call.** The 40106 switches on the same rail the PT2399
+sits on, and the part's PSRR is only −40 dB typical. Separate decoupling at each
+package is specified below. If switching noise proves audible, a 100 Ω + 100 µF
+RC isolation on the 40106's rail is the fix; that is a two-part change and does
+not restructure anything, so it is not designed in pre-emptively.
 
 ### `cmos-chaos-lfo`
 
@@ -238,36 +239,61 @@ output, both inside those figures.
 | Ref | Value | Role |
 | --- | --- | --- |
 | U1 | CD40106BE | hex Schmitt inverter, DIP-14 |
-| RV1 | 1M | RATE A, oscillator A |
+| RV1 | 1M | RATE A |
 | R1 | 10K | stops RV1 short of zero |
-| C1/C2/C3 | 10µF / 100nF / 10nF | timing cap for A, selected by SW1 |
-| RV2 | 1M | RATE B, oscillator B |
+| C1/C2/C3 | 10µF / 100nF / 10nF **film** | timing cap for A, selected by SW1 |
+| RV2 | 1M | RATE B |
 | R2 | 10K | stops RV2 short of zero |
-| C4 | 10µF | timing cap, B |
-| RV3 | 1M | RATE C, oscillator C |
+| C4 | 10µF **film** | timing cap, B |
+| RV3 | 1M | RATE C |
 | R3 | 10K | stops RV3 short of zero |
-| C5 | 10µF | timing cap, C |
-| RV4 | 2M2 | **CHAOS** — B's output into A's timing node |
-| R4 | 1M | C's output into B's timing node |
+| C5 | 10µF **film** | timing cap, C |
+| RV4 | 100K | **CHAOS** — a DIVIDER across B's output, not a rheostat |
+| R12 | 4M7 | RV4's wiper into A's timing node |
+| R4 | 4M7 | C's output into B's timing node |
+| R13 | 4M7 | A's output into C's timing node — closes the ring |
 | SW2 | — | SHAPE: A's output direct, or through R5/C6 |
-| R5 | 100K | smoothing |
-| C6 | 1µF | smoothing |
+| R5 | 10K | smoothing |
+| C6 | 10µF | smoothing |
 | C7 | 100nF | decoupling at U1 |
 
 Each oscillator is one inverter with a resistor from output to input and a cap
 from input to ground. **The three unused inverter inputs are tied to `gnd`** —
-a floating CMOS input is not a don't-care, and this is the kind of thing that
-costs an afternoon on a breadboard.
+a floating CMOS input is not a don't-care, and this costs an afternoon on a
+breadboard when it is missed.
 
-**RV4 is the control that matters.** At zero, A and B are independent and A is
-periodic. Turned up, B drags A's timing node around and A stops repeating on any
-short cycle. Turned far enough, A can latch until B releases it — **that is
-behaviour, not a defect**, and `BENCH.md` says so, because the alternative is
-someone debugging it.
+**WHY THE COUPLING RESISTORS ARE 4M7 AND NOT 1M, which is the part a test
+holds.** For a timing node charged through R_t from its own output and through
+R_c from another oscillator's, with k = R_c/R_t, the node's asymptotes while
+the coupling source sits still are VDD·k/(k+1) and VDD/(k+1). Completing a
+cycle needs V_T+ below the first and V_T− above the second — so **at k = 1 both
+asymptotes are VDD/2 and the condition becomes V_T− > V_T+, which no Schmitt
+trigger satisfies. k ≤ 1 cannot oscillate at any threshold.** Revision 2 put a
+1M coupling resistor against a timing resistance whose maximum is 1.01M, giving
+k = 0.99: oscillator B would have stalled into a flip-flop over the top of its
+rate travel. With R_t max 1.01M and R_c 4M7, k = 4.65 at the worst case and the
+asymptotes are 0.88 V and 4.12 V, clear of any plausible threshold pair.
 
-SW1 spans slow sweep to audio-rate FM on the delay clock, which is where the
-PT2399 stops sounding like vibrato and starts producing sidebands. The rate
-figures are rules of thumb until transcribed; see below.
+**And RV4 is a divider because a rheostat has its sense backwards.** As a
+rheostat, zero ohms is *maximum* coupling — a CMOS output straight across a
+10 µF cap — and the decoupled end is full resistance, where k is already the
+perturbed case. There is no periodic end at all. As a divider feeding a fixed
+4M7, the coupling *ratio* is constant and the pot sets modulation *depth*: at
+zero the wiper sits at ground, A's link to B carries no signal, and **A
+free-runs periodically**, which is what revision 2 claimed and did not deliver.
+Turned up, A joins the ring and stops repeating.
+
+**The ring is closed: B → A, C → B, A → C.** Revision 2 had only the first two,
+which is a chain with nothing returning from A, while calling it "cross-coupled"
+three times. One resistor fixes the netlist to match the prose.
+
+**The timing caps are film, and the reason is leakage.** At RV1 full the node
+charges with about 3 µA. A 10 µF aluminium electrolytic leaks roughly
+`0.01·C·V + 3 µA` ≈ 3.5 µA — the same order — and leakage acts as a resistor
+across the timing cap, pulling the asymptote down exactly as a coupling
+resistor does. With enough of it the node never reaches V_T+ and the oscillator
+does not start. The slow end of all three oscillators sits in that zone. 10 µF
+film is a physically large part and that is the price.
 
 ### `vco-current-drive`
 
@@ -280,74 +306,142 @@ figures are rules of thumb until transcribed; see below.
 | R6 | 100K | DEPTH wiper into the summing node |
 | RV6 | 100K | **CENTRE**, across `vcc` |
 | R7 | 100K | CENTRE wiper into the summing node |
-| R8 | 1K | U2B output to Q1 base |
-| R9 | **2.2K** | **R_sense — sets the current scale AND the floor** |
+| R11 | 33K | **summing node to `gnd` — clamps V_ctrl to 1.99 V** |
+| R8 | 47K | U2B output to Q1 base — **bounds injection into pin 6** |
+| R9 | **2K4** | **R_sense — sets the current scale AND the floor** |
 | R10 | 47K | R_fixed, `vco_drive` to `gnd` — sets the slow end |
 | C8 | 100pF | compensation, U2B out to in− |
 | Q1 | 2N3904 | the sink. Model at `lib/sim/models/2N3904.spice` |
 | C9 | 100nF | decoupling at U2 |
 | C10 | 10µF | bulk |
 
-**Stage A is U2A as a follower** over a passive two-input summer: V_ctrl is the
-average of the DEPTH and CENTRE wipers. CENTRE sets the base delay, DEPTH adds
-the LFO's swing on top. Above 2.5 V the stage is pinned at the floor, which is a
-usable hard stop rather than a fault.
+**Stage A is U2A as a follower** over a passive three-resistor summer:
+V_ctrl = (V_DEPTH + V_CENTRE) × 0.199, so **both wipers at the rail give
+1.99 V**, not 5 V.
+
+**R11 IS THE FIX FOR THE WORST FAULT IN REVISION 2, and it is worth stating
+what it prevents.** Without it V_ctrl reached 5 V. The sink needs
+V_CE ≳ 0.3 V, i.e. V_ctrl ≲ 2.2 V, so **more than half the DEPTH/CENTRE range
+was past the sink's compliance** — an ordinary setting, not a fault case. Past
+it U2B rails up, Q1's base-collector junction forward-biases, and base current
+flows out of the collector **into pin 6** instead of through R9. `DATASHEET.md`
+records that whether pin 6 is current- or voltage-programmed is **NOT STATED**
+and that there is **no maximum current figure for it**, so that is an active
+drive, in the one direction the part has never been documented in, on a pin
+described only as a resistance to ground. If pin 6 is a high-impedance mirror
+input, injection lifts it above 2.5 V and the delay goes *long* again: the
+control is non-monotonic, not hard-stopped. Revision 2 called this "a usable
+hard stop rather than a fault". It was neither.
+
+With R11 at 33K, V_CE never falls below 0.51 V and Q1 stays in its active
+region across the whole of both pots' travel.
+
+**R8 at 47K bounds the same fault by a route that does not depend on V₆.** The
+clamp is sized from 2.5 V, which the manufacturer does not state; if V₆ is
+really lower, the clamp is too high and injection returns. A 47K base resistor
+holds any injection to about 22 µA regardless. The base needs only 8–17 µA at
+these currents, dropping 0.4–0.8 V across it, well inside U2B's 4.25 V reach.
+The cost is a pole inside the feedback loop; **loop stability is a bench
+observation, not a claim made here.**
 
 **Stage B is U2B, Q1 and one resistor, and the reason is the headroom.** The
 ±12 V draft had `R_limit` in the collector *and* `R_sense` in the emitter. On
 5 V that cannot work: pin 6 has only 2.5 V to give, and at 1.1 mA two 2.2K
-resistors want 5 V of it. Putting the sense resistor in the emitter and running
-the collector straight to pin 6 fixes it **by removing a part**. U2B holds the
+resistors want 5 V of it. Putting the sense resistor in the emitter and the
+collector straight on pin 6 fixes it **by removing a part**. U2B holds the
 emitter at V_ctrl, so I_sink = V_ctrl / R9.
 
-**R9 ALONE ENFORCES THE FLOOR, and that is the point of it.** Pin 6 can never
-see less than R9 ∥ R10 whatever the control loop does — and the bound holds if
-Q1 fails collector-to-emitter short, because the resistor is in the current
-path and not in the control path. It is two resistors, not a loop behaving.
+**R9 bounds pin 6 from below, and the bound survives two failures.** Pin 6
+cannot see less than R9 ∥ R10 if Q1 fails collector-to-emitter short, because
+the resistor is in the current path rather than the control path; and it cannot
+be bypassed through the base now that R8 is 47K. **With R11 in place the
+control loop never reaches that bound at all** — it is a safety limit, not an
+operating point, which is the distinction revision 2 collapsed by quoting the
+saturated figure as the circuit's "fast end".
 
-**Which floor binds is the owner's ruling, and it costs one resistor.** The
-test reads the floor out of `DATASHEET.md`, so his decision is a one-line change
-the test accepts or refuses:
+**OWNER QUESTION 1 — which floor binds.** Still his, and now with the
+consequence stated that revision 2 left out. The test reads the floor from
+`DATASHEET.md`, so his ruling is one resistor:
 
-| His ruling | R9 | Pin 6 never below | Fast end |
-| --- | --- | --- | --- |
-| Note 5, 1 kΩ | 1.1K | 1.07 kΩ | ~42 ms |
-| ElectroSmash, 2 kΩ | **2.2K (default)** | 2.10 kΩ | ~54 ms |
-| Recommended conditions, 9.2 kΩ | 12K | 9.56 kΩ | ~140 ms |
+| His ruling | R9 | Floor, nominal | Floor at 5 % worst case | Controlled fast end | Sweep | fck vs the 5 MHz recommendation |
+| --- | --- | --- | --- | --- | --- | --- |
+| Note 5, 1 kΩ | 1K2 | 1170 Ω | 1112 Ω | 46.5 ms | 12:1 | ~2.9× over |
+| ElectroSmash, 2 kΩ | **2K4 (default)** | 2283 Ω | 2169 Ω | 62.2 ms | 9:1 | ~2.2× over |
+| Recommended conditions, 9.2 kΩ | 15K | 11.37 kΩ | 10.80 kΩ | 184 ms | 3:1 | inside |
 
-R10 at 47K puts the sink-off end near 570 ms in all three — deliberately past
-the end of Table 1, where he has said he wants to be.
+R10 at 47K puts the sink-off end at 568 ms in all three — deliberately past the
+end of Table 1, where he has said he wants to be.
+
+**Three things that table says and revision 2 did not.** R9 sets the current
+*scale* as well as the floor, so these are not three floors on one circuit —
+they are **three different modulation mappings**, 12:1 against 3:1. **Only the
+9.2 kΩ ruling stays inside the recommended operating conditions**; choosing the
+default is choosing to run the clock at roughly twice the recommended maximum.
+And the values moved from revision 2's 1K1 / 2K2 / 12K because **2K2 ∥ 47K
+clears 2 kΩ by 5.1 %, which is less than a 5 % resistor's tolerance** — at 5 %
+low it measures 1997 Ω and violates the floor the row exists to honour. The
+test asserts worst case over a declared tolerance, not nominal, so a 5 % part
+cannot sneak under.
 
 ## What must be transcribed first
 
 **No value above is committed until these are read from a named datasheet
 revision with a sha256**, the way `docs/pt2399-core/DATASHEET.md` was done.
-Every rate figure in this document is a rule of thumb and is marked as one.
+Every rate figure here is a rule of thumb and is marked as one.
 
-1. **CD40106B Schmitt thresholds at 5 V.** V_T+ and V_T− set the oscillator
-   period entirely. The `f ≈ 1/(1.2·R·C)` used above is a rule of thumb, the
-   thresholds spread widely part to part, and the spread is itself worth
-   recording because it is part of the unpredictability.
+1. **CD40106B Schmitt thresholds at 5 V.** They set the oscillator period, and
+   — this is what revision 2 missed — **they decide which side of the
+   oscillate/stall boundary each coupling ratio lands on**. The deferral is not
+   neutral. The 4M7 choice leaves k = 4.65 against a boundary near 1.6, so
+   there is margin, but the margin is a claim until the figures are read. The
+   part-to-part spread is itself worth recording: it is part of the
+   unpredictability.
 2. **TLC2272 minimum supply voltage.** `supplies.ts` records `vddMax` but no
-   minimum, and this design runs it at a 5 V span. The figure exists; it is not
-   in this repository yet.
+   minimum, and this design runs a 5 V span.
 3. **2N3904 h_FE at 50 µA to 1.2 mA.** Low-current beta sets the base current
-   U2B must supply and whether R8 at 1K is right.
+   U2B must supply and whether R8 at 47K is right.
 
 ## Tests
 
 - Every declared port resolves to a net the circuit carries, and every component
   sits on declared nets.
-- **The floor is checked against the datasheet document, not against a number
-  written here.** The test reads the floor out of `docs/pt2399-core/DATASHEET.md`
-  and asserts R9 ∥ R10 clears it. Lowering R9 fails, and the failure names the
-  note it breaks.
-- The sink's maximum current, computed from R9 at V₆ = 2.5 V, lands on a delay
-  inside the range Table 1 tabulates.
-- Every unused 40106 inverter input is bound to `gnd` — the test names them, so
-  adding an oscillator without rebinding fails.
-- The rig binds `cv_out` to `cv_in`, and `vco_drive` to the core's `vco`, each
-  on one net, and leaves no port unbound.
+- **The floor is checked against the datasheet document, not a number written
+  here**, and **at worst case over a declared tolerance**. Lowering R9 fails,
+  and the failure names the note it breaks.
+- **V_ctrl's clamp is asserted**: the summer's maximum output keeps V_CE at or
+  above 0.5 V at V₆ = 2.5 V. Removing or raising R11 fails, and the failure says
+  why pin 6 must not be driven.
+- **Every coupling ratio is asserted above the oscillate boundary**: for each
+  coupling resistor, k at the worst case (rate pot at maximum) exceeds the
+  threshold-derived minimum. Lowering a coupling resistor or raising a rate pot
+  fails.
+- **The ring is asserted closed** — each of the three oscillators both drives
+  one coupling resistor and is driven by one. A chain fails.
+- Every unused 40106 inverter input is bound to `gnd`; the test names them.
+- The sink's maximum current lands on a delay inside the range Table 1
+  tabulates.
+- The rig binds `cv_out` to `cv_in`, `vco_drive` to the core's `vco`, each on
+  one net, passes `input` and `output` through, and leaves no port unbound.
+
+## The bench procedure comes FIRST, and that is a change
+
+**OWNER QUESTION 2 — may the first task be a measurement on your board rather
+than a circuit?** Finding 1 turns pin 6's behaviour from a figure into a
+dependency. The clamp, R8, R9, R10 and the pot scaling are all sized from
+V₆ = 2.5 V and from the assumption that pin 6 only ever *sinks*. Both come from
+a transcription that says NOT STATED. So the plan's first task is to measure, on
+the fabricated board:
+
+- V₆ unloaded, and under load at several currents, against the 2.5 V figure.
+- **Pin 6's I–V behaviour in both directions** — what it does when a few
+  hundred µA is forced *into* it, which is the case the fault above would have
+  produced and which nothing documents.
+
+That is a few resistors and a meter on a board he already has. It needs his
+go-ahead because it is his hardware, and it reorders the work: **bench first,
+values second.** If he would rather not probe it, the fallback is to size
+everything from the worst case the datasheet permits and accept a narrower
+sweep, which is a real option and not a refusal.
 
 ## The drawing route
 
@@ -359,15 +453,14 @@ runs had already hand-written five times. Extending it from a single instance
 would be designing against a shape nobody has seen twice.
 
 Instead: run `TOOLING.md`'s loop by hand, commit the repair beside each page per
-§5.5, and record what the run took. Extending `draw` to resolve a circuit
-declaration becomes a follow-on once there is a third experiment to generalise
-from.
+§5.5, and record what the run took. Extending `draw` becomes a follow-on once
+there is a third experiment to generalise from.
 
 **Op-amp pages are not new ground here.** `circuits/h7-platform` and
 `circuits/h7-seed-bench` both carry op-amps, and the owner has given a verdict
-on all fourteen bench pages. The first draft of this document named "no op-amp
-circuit has been through the drawing path" as a risk; that was false on the
-platform branch and the claim is struck.
+on all fourteen bench pages. The first draft named "no op-amp circuit has been
+through the drawing path" as a risk; that was false on the platform branch and
+the claim is struck.
 
 Each page is handed to the owner for a verdict per `EVALUATING-DRAWINGS.md` §3
 and §4, and committed only after he gives one.
@@ -375,17 +468,23 @@ and §4, and committed only after he gives one.
 ## What is left to the builder
 
 - The copperhead intent's shape and the arrangement variants to draft.
-- **My call, flagged so it can be overruled:** the experiments declare ports and
-  carry **no connector component**. The physical interface is jumper wires to
-  the core board's J1, and a header a breadboard does not have would be a false
-  component. A graduated board gets a connector at that point, not before.
+- Pot tapers. Linear for RATE and CHAOS, linear for DEPTH and CENTRE; the model
+  requires a `taper` object on each and `validate.ts` refuses one without.
+- **My call:** the experiments declare ports and carry **no connector
+  component**. The physical interface is jumper wires to the core board's J1,
+  and a header a breadboard does not have would be a false component.
 - **My call:** Stage A is a follower over a passive summer rather than an active
-  summing amplifier. It costs one op-amp section instead of one section plus
-  four resistors, and the two controls interact only through the averaging,
-  which is predictable and documented. An active summer is the change if the
-  interaction turns out to annoy him at the bench.
-- **My call:** C8's 100pF stays. It is cheap insurance on a feedback loop with a
-  transistor inside it.
+  summing amplifier. The two controls interact only through the averaging, which
+  is predictable and documented. Full travel needs both knobs up — that is what
+  a two-input averaging summer does, and it is a documented feel rather than a
+  fault. An active summer is the change if it annoys him at the bench.
+- **My call:** SW2's R5 dropped from 100K to 10K and C6 rose from 1µF to 10µF.
+  At revision 2's values RV5's 100K loaded the smoothed path 2:1, so SHAPE
+  halved depth *and* centre and flipping it jumped the delay — a 6 dB change
+  dressed as a waveform switch. At 10K/10µF the loss is 9 % and the time
+  constant is ~91 ms.
+- **My call:** C8's 100pF stays. Cheap insurance on a feedback loop with a
+  transistor inside it, now with a 47K base resistor also in it.
 - **My call:** SW1 and SW2 are drawn as switches but may be jumper wires on the
   breadboard. The model declares switches because that is what the circuit
   means; how he fits them is his.
