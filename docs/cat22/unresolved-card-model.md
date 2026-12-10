@@ -84,11 +84,13 @@ overrides". The text below is kept as the record of the question.
 - **Status: open.** The card model now carries a leakage resistor across each of the
   eighteen capacitors, 5.33 Mohm, "numerical stabilization", Estimated (`model-additions.md`;
   `circuits/cat22/model-additions.ts`); the summing-node test uses them in place of its
-  1e9 ohm stand-in, and no capacitor-only node remains. It stays open because the value is
-  material: over ×0.1 to ×10, the band 3 limiter node tp25 moves 0.145 V (927% of its value
+  1e9 ohm stand-in, and no capacitor-only node remains (asserted). It stays open because the
+  value is material: over ×0.1 to ×10, the band 3 limiter node tp25 moves 0.145 V (927% of its value
   at ×1, a node near 0 V), tp58 in the summation fixture 3.53%, and the band 3 limiter
   junction 3.17%, each over the 1% the large-signal plan set (`transcription-simulated.md`,
-  "Model additions: sensitivity"). The band 3 detector trace moves at most 0.030%.
+  "Model additions: sensitivity"). The band 3 detector trace moves at most 0.030%. The
+  summing node's line response moves 0.041 dB between ×0.1 and ×10 (20 Hz and 1 kHz) and
+  the lift 0.023 dB, over the plan's 0.01 dB; that check is asserted and fails.
 
 ## Discrepancies found by simulation
 

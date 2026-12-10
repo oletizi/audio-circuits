@@ -396,8 +396,26 @@ limiter junction. Each is over 1%, so the stabilization is material to those ope
 points, and U33 stays open with these figures (`unresolved-card-model.md`). The detector
 trace moves at most 0.030%.
 
-The band-split residual (`cat22-filters.test.ts`) and the Output 2 AC record
-(`cat22-output2.test.ts`) are built from the filter blocks and the Output 2 amplifier, which
-contain none of the paralleled capacitors. No addition enters either network, so their figures
-at 20 Hz, 1 kHz and 20 kHz are unchanged by construction (0 dB; the test asserts that no
-addition lies in either network).
+### Summing-node AC response, x0.1 against x10 (asserted, 0.01 dB; fails)
+
+The summing-node fixture is where additions sit in a signal path: C531 and C532 couple the
+common line to the clipper node. The band-split and Output 2 networks hold none of the
+paralleled capacitors, so they cannot show an effect and are not the evidence here. The line
+response is the common line with all four Rn09 (one band driven at 1 V); the rise is the
+lift with R109 and R209 removed. The plan's tolerance is 0.01 dB.
+
+| Band | Frequency | Line x0.1 | Line x10 | Difference | Rise x0.1 | Rise x10 | Difference |
+|---|---|---|---|---|---|---|---|
+| 3 | 20 Hz | 0.250247 | 0.251426 | 0.0409 dB | 4.41544 dB | 4.43839 dB | 0.0230 dB |
+| 3 | 1 kHz | 0.250155 | 0.251339 | 0.0410 dB | 4.41133 dB | 4.43432 dB | 0.0230 dB |
+| 3 | 20 kHz | 0.230735 | 0.231663 | 0.0348 dB | 3.39775 dB | 3.40586 dB | 0.0081 dB |
+| 4 | 20 Hz | 0.232915 | 0.234014 | 0.0409 dB | 4.41503 dB | 4.43839 dB | 0.0234 dB |
+| 4 | 1 kHz | 0.232830 | 0.233933 | 0.0411 dB | 4.41092 dB | 4.43432 dB | 0.0234 dB |
+| 4 | 20 kHz | 0.214755 | 0.215619 | 0.0349 dB | 3.39748 dB | 3.40586 dB | 0.0084 dB |
+
+Every line-response difference and the 20 Hz and 1 kHz rise differences exceed 0.01 dB, so
+the check fails and stays failing; the tolerance is not changed. The resistors' own AC
+admittance is small beside the 10 µF capacitors' (16 ohm at 1 kHz against 533 kohm), and the
+difference is nearly flat from 20 Hz to 1 kHz. That points to the change in the addition
+stage's DC operating point (tp58, above) moving the small-signal loading of D531, D532 and
+R537 on the common line. This is a reading of the figures, not a separate run.

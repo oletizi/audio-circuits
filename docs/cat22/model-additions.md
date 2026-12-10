@@ -25,8 +25,8 @@ to ground would add a path the circuit does not have.
 | `model_leakage_compressor_band<n>_limiter_coupling_c1` | Cn05 (n = 1-4) | `compressor_band<n>_limiter_coupling_mid` | 5.33 Mohm |
 
 Eighteen additions in all, one per capacitor across nine junctions. A census of the card for
-nets reached only by capacitors finds these nine and, with the additions, none (the test logs
-it). The pins of each are the two nets of its capacitor as the sheet data
+nets reached only by capacitors finds exactly these nine without the additions and none with
+them; the test asserts both, so a new floating pair or a stale entry fails. The pins of each are the two nets of its capacitor as the sheet data
 carries it; the test checks that.
 
 **Value basis.** Every paralleled capacitor is printed "10/16" (10 µF, 16 V). The cited limit
@@ -43,12 +43,12 @@ Arithmetic: 0.01 × 10 µF × 16 V = 1.6 µA, below 3 µA, so the limit is 3 µA
 16 V / 3 µA = 5.33 Mohm. The module computes this from each capacitor's print and rating.
 
 **Label and class.** A leakage limit bounds the current from above and so the resistance from
-below. It does not give the real conductance at the operating bias, which is usually far
-lower. Each addition is labelled "numerical stabilization" and classed Estimated. No result
+below. It does not give the real conductance at the operating bias. Each addition is labelled "numerical stabilization" and classed Estimated. No result
 may be read as depending on the exact value.
 
 **Sensitivity.** `transcription-simulated.md`, "Model additions: sensitivity". Over a
 hundredfold range (×0.1 to ×10), the band 3 limiter node tp25 moves 0.145 V (927% of its
 0.016 V at ×1), the summation fixture's tp58 moves 3.53%, and the band 3 limiter junction
 3.17%. The value is material to those operating points, so U33 stays open with those figures.
-The detector trace (test point 29) moves at most 0.030%.
+The detector trace (test point 29) moves at most 0.030%. The summing node's AC response
+moves up to 0.041 dB, over the plan's 0.01 dB (asserted; the check fails).

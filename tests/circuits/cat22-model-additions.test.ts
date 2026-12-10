@@ -1,16 +1,16 @@
 import { describe, expect, test } from "bun:test"
-import { FILTER_BLOCKS } from "../../circuits/cat22/blocks/filters.ts"
-import { CARD_BLOCKS, CAT22_DESIGNATORS, joinBlocks } from "../../circuits/cat22/build.ts"
+import { CARD_BLOCKS, CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
 import { cat22Card } from "../../circuits/cat22/index.ts"
-import { additionsWithin, CAT22_MODEL_ADDITIONS, scaledAdditions } from "../../circuits/cat22/model-additions.ts"
+import type { BandNumber } from "../../circuits/cat22/index.ts"
+import { CAT22_MODEL_ADDITIONS, LEAKAGE_ACROSS, scaledAdditions } from "../../circuits/cat22/model-additions.ts"
 import type { ModelAddition } from "../../circuits/cat22/model-additions.ts"
-import { OUTPUT2_AMPLIFIER } from "../../circuits/cat22/sheet/summation-and-outputs.ts"
 import { resolveNetwork } from "../../lib/model/control-state.ts"
+import type { Network } from "../../lib/model/types.ts"
 import { spiceNodeName } from "../../lib/sim/netlist.ts"
 import { runTransient, toSpiceTransientNetlist, validateTrace } from "../../lib/sim/transient.ts"
 import type { TransientTrace } from "../../lib/sim/transient.ts"
 import { NO_CONTROLS } from "../sim/helpers.ts"
-import { operatingPoint } from "./cat22-ac.ts"
+import { abs, operatingPoint, sampleAt, sweepNets } from "./cat22-ac.ts"
 import {
   BAND3_DETECTOR, BAND3_OP_ENV, BAND3_TRAN_ENV, BAND3_TRAN_SETTINGS, compressorBand3,
 } from "./cat22-compressor-fixture.ts"
@@ -19,7 +19,8 @@ import { summingEnvironment, summingNode } from "./cat22-summing-fixture.ts"
 
 // The card model's additions (circuits/cat22/model-additions.ts; U33): leakage resistors
 // across the electrolytics of series pairs whose junctions have no DC path, labelled
-// "numerical stabilization", Estimated. Structural checks are asserted. The sensitivity
+// "numerical stabilization", Estimated. Structural checks, the capacitor-only census and the
+// summing-node AC check (x0.1 against x10 within 0.01 dB) are asserted. The sensitivity
 // record is LOGGED, NOT ASSERTED (recorded in docs/cat22/transcription-simulated.md, "Model
 // additions: sensitivity"): only that every run completes with valid traces is asserted.
 
@@ -27,6 +28,27 @@ const SHEET_PARTS = CARD_BLOCKS.flatMap((b) => b.parts)
 const SHEET_PART_COUNT = 476
 const STOCK = cat22Card({ supplied: PLACEHOLDER, bandsOff: [] })
 const SCALES = [0.1, 1, 10] as const
+
+// Nets every one of whose connections is a capacitor pin: no DC path of their own.
+function capacitorOnlyNets(network: Network): string[] {
+  const kinds = new Map<string, Set<string>>()
+  for (const c of network.components) {
+    const nets = c.units.flatMap((u) => Object.values(u.pins)).flatMap((p) => (p.kind === "net" ? [p.net] : []))
+    for (const n of nets) kinds.set(n, new Set([...(kinds.get(n) ?? []), c.kind]))
+  }
+  return [...kinds].filter(([, k]) => k.size === 1 && k.has("capacitor")).map(([n]) => n).sort()
+}
+
+// The junctions of the LEAKAGE_ACROSS pairs: the nets two of its capacitors share.
+function leakageJunctions(): string[] {
+  const count = new Map<string, number>()
+  for (const d of LEAKAGE_ACROSS) {
+    const cap = SHEET_PARTS.find((p) => p.designator === d)
+    if (cap === undefined) throw new Error(`LEAKAGE_ACROSS names ${d}, which the card does not carry`)
+    for (const n of Object.values(cap.pins)) count.set(n, (count.get(n) ?? 0) + 1)
+  }
+  return [...count].filter(([, k]) => k === 2).map(([n]) => n).sort()
+}
 
 describe("model additions: structure", () => {
   test("cat22Card includes every addition: 476 sheet parts plus the additions", () => {
@@ -62,29 +84,54 @@ describe("model additions: structure", () => {
     expect(new Set(CAT22_MODEL_ADDITIONS.map((a) => a.role)).size).toBe(CAT22_MODEL_ADDITIONS.length)
   })
 
-  test("the card's nets reached only by capacitors, with the additions (logged)", () => {
-    const kinds = new Map<string, Set<string>>()
-    for (const c of STOCK.components) {
-      const nets = c.units.flatMap((u) => Object.values(u.pins)).flatMap((p) => (p.kind === "net" ? [p.net] : []))
-      for (const n of nets) kinds.set(n, new Set([...(kinds.get(n) ?? []), c.kind]))
-    }
-    const floating = [...kinds].filter(([, k]) => k.size === 1 && k.has("capacitor")).map(([n]) => n).sort()
+  test("with the additions, no net of the card is reached only by capacitors", () => {
+    const floating = capacitorOnlyNets(STOCK)
     console.log(`card nets reached only by capacitors, with the additions: ${floating.join(", ") || "none"}`)
-    expect(Array.isArray(floating)).toBe(true)
+    expect(floating).toEqual([])
+  })
+
+  test("without them, the nets reached only by capacitors are exactly the LEAKAGE_ACROSS junctions", () => {
+    const sheetOnly: Network = { ...STOCK, components: STOCK.components.filter((c) => !c.id.startsWith("model_")) }
+    expect(sheetOnly.components).toHaveLength(SHEET_PART_COUNT)
+    const floating = capacitorOnlyNets(sheetOnly)
+    console.log(`card nets reached only by capacitors, sheet parts only: ${floating.join(", ")}`)
+    expect(floating).toEqual(leakageJunctions())
+    expect(floating).toHaveLength(9)
   })
 })
 
-// The band-split residual (tests/circuits/cat22-filters.test.ts, cat22Filters) and the Output 2
-// AC record (tests/circuits/cat22-output2.test.ts) are measured on networks built from
-// FILTER_BLOCKS and OUTPUT2_AMPLIFIER. None of the additions' capacitors is in those blocks,
-// so no addition can enter either network: their figures at 20 Hz, 1 kHz and 20 kHz are the
-// same with and without the additions by construction (change 0 dB, within 0.01 dB).
-describe("model additions: the filter and Output 2 AC records", () => {
-  test("no addition lies in the band-split or the Output 2 network", () => {
-    expect(additionsWithin(CAT22_MODEL_ADDITIONS, joinBlocks("filters", FILTER_BLOCKS))).toEqual([])
-    expect(additionsWithin(CAT22_MODEL_ADDITIONS, joinBlocks("output2_check", [...FILTER_BLOCKS, OUTPUT2_AMPLIFIER])))
-      .toEqual([])
-  })
+// The summing-node fixture is where additions sit in a signal path: C531 and C532 couple the
+// common line to the clipper node. Its line response (stock, all four Rn09) and its lift (R109
+// and R209 removed) at 20 Hz, 1 kHz and 20 kHz, with every addition at x0.1 against x10,
+// must agree within 0.01 dB (the plan's tolerance). The band-split and Output 2 networks
+// hold none of the paralleled capacitors, so they cannot show an effect and are not used.
+const AC_TOLERANCE_DB = 0.01
+const AC_FREQUENCIES = [20, 1000, 20_000]
+
+async function lineGain(scale: number, driven: BandNumber, present: readonly BandNumber[], hz: number): Promise<number> {
+  const samples = await sweepNets(summingNode(driven, present, scaledAdditions(scale)),
+    summingEnvironment(driven, present), { pointsPerDecade: 1, startHz: hz, stopHz: hz }, ["summation_common_line"])
+  return abs(sampleAt(samples, hz).at("summation_common_line"))
+}
+
+describe("model additions: the summing-node AC response does not depend on their value", () => {
+  for (const band of [3, 4] as const) {
+    test(`band ${band} driven: line response and lift at x0.1 and x10 within ${AC_TOLERANCE_DB} dB`, async () => {
+      const deltas: number[] = [] // every figure is logged before any is asserted
+      for (const hz of AC_FREQUENCIES) {
+        const [stockLo, stockHi] = [await lineGain(0.1, band, [1, 2, 3, 4], hz), await lineGain(10, band, [1, 2, 3, 4], hz)]
+        const [liftLo, liftHi] = [await lineGain(0.1, band, [3, 4], hz), await lineGain(10, band, [3, 4], hz)]
+        const responseDb = 20 * Math.log10(stockHi / stockLo)
+        const riseLo = 20 * Math.log10(liftLo / stockLo)
+        const riseHi = 20 * Math.log10(liftHi / stockHi)
+        console.log(`summing-node AC band ${band} ${hz} Hz: stock x0.1 ${stockLo.toFixed(6)}, x10 ` +
+          `${stockHi.toFixed(6)} (${responseDb.toFixed(5)} dB); rise x0.1 ${riseLo.toFixed(5)} dB, x10 ` +
+          `${riseHi.toFixed(5)} dB (${(riseHi - riseLo).toFixed(5)} dB)`)
+        deltas.push(responseDb, riseHi - riseLo)
+      }
+      for (const d of deltas) expect(Math.abs(d)).toBeLessThanOrEqual(AC_TOLERANCE_DB)
+    }, 120_000)
+  }
 })
 
 // The largest relative change between scale 0.1 and scale 10, against the scale-1 value. A
