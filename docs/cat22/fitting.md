@@ -232,6 +232,24 @@ nohup bun tools/cat22-fit/run.ts --stage b --band <n> --log build/cat22-fit/stag
   --from build/cat22-fit/stage-a-band<n>.jsonl > build/cat22-fit/stage-b-band<n>.out 2>&1 &
 ```
 
+Stage b finished for all four bands. The selection then ran in the foreground, after every
+stage-b done marker:
+
+```
+bun tools/cat22-fit/run.ts --stage select --out build/cat22-fit/selection.json \
+  --logs build/cat22-fit/stage-b-band1.jsonl,build/cat22-fit/stage-b-band2.jsonl,build/cat22-fit/stage-b-band3.jsonl,build/cat22-fit/stage-b-band4.jsonl
+```
+
+It chose VTO -3 V, IDSS 1 mA (BETA 1.111e-4). The grid table goes into the fit record at
+Step 7. Stage c was launched at that FET, at commit 4436175a, with pids 97558, 97559, 97560
+and 97561 for bands 1-4:
+
+```
+nohup bun tools/cat22-fit/run.ts --stage c --band <n> --log build/cat22-fit/stage-c-band<n>.jsonl \
+  --from build/cat22-fit/stage-b-band<n>.jsonl --selection build/cat22-fit/selection.json \
+  > build/cat22-fit/stage-c-band<n>.out 2>&1 &
+```
+
 The later stages, as the driver takes them:
 
 ```
