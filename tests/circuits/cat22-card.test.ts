@@ -4,7 +4,6 @@ import * as path from "node:path"
 import { mixResistor } from "../../circuits/cat22/blocks/compressors.ts"
 import { cat22MeterAmplifier } from "../../circuits/cat22/blocks/outputs.ts"
 import { buildBlock, CAT22_DESIGNATORS } from "../../circuits/cat22/build.ts"
-import type { SuppliedValues } from "../../circuits/cat22/build.ts"
 import { cat22Card } from "../../circuits/cat22/index.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import { CAT22_WORKING_VALUES, workingValue } from "../../circuits/cat22/supplied-basis.ts"
@@ -22,25 +21,15 @@ import { circuit } from "../../lib/model/builder.ts"
 import type { Network } from "../../lib/model/types.ts"
 import type { OperatingPointEnvironment } from "../../lib/sim/netlist.ts"
 import { abs, sampleAt, sweepNets } from "./cat22-ac.ts"
+import { PLACEHOLDER } from "./cat22-placeholder.ts"
 
 // The whole CAT22 card (src-loc-cat22-schematic, AOC441/3 Issue 4) as one network, the
 // band-off rule (decision.md, "Operator decisions, as made", item 5), the lift check on the
 // transcribed Rn09 values, and the R583 check by the convention of R583_CHECK. Tolerances
 // and expected figures are the plan's (Task 7) and are not to be changed to make a check pass.
 
-// STRUCTURAL PLACEHOLDER, test-only: every supplied designator gets "10k" so the card can be
-// built; no simulation in this file uses it. ?M9-1 is a transistor and takes a registered
-// model name, not a resistance ("10k" names no model and the build would refuse it), so it
-// gets its working value from CAT22_WORKING_VALUES (circuits/cat22/supplied-basis.ts: 2N4058,
-// Estimated, the sheet's BC416LC note).
-// Spelled out so the type checker proves every supplied designator is present.
-const R = "10k"
-const M9_1 = workingValue("?M9-1")
-const PLACEHOLDER: SuppliedValues = {
-  R101: R, R102: R, R111: R, R112: R, R117: R, R201: R, R202: R, R211: R, R212: R, R217: R,
-  R301: R, R302: R, R311: R, R312: R, R317: R, R401: R, R402: R, R411: R, R412: R, R417: R,
-  R583: R, R502: R, "?M9-1": M9_1,
-}
+// STRUCTURAL PLACEHOLDER (tests/circuits/cat22-placeholder.ts): every supplied designator
+// gets "10k" so the card can be built; no simulation in this file uses it.
 
 const CARRIED: readonly SheetBlock[] = [
   INPUT_STAGES, FILTER_DRIVER, BAND1_FILTER, BAND2_DERIVATION, BAND3_FILTER, BAND4_FILTER,
@@ -48,20 +37,23 @@ const CARRIED: readonly SheetBlock[] = [
 ]
 const CARRIED_PARTS = CARRIED.flatMap((b) => [...b.parts])
 
+// The card's sheet parts: every component but the model additions (ids prefixed model_,
+// circuits/cat22/model-additions.ts), which tests/circuits/cat22-model-additions.test.ts checks.
 function ids(network: Network): string[] {
-  return network.components.map((c) => c.id).sort()
+  return network.components.map((c) => c.id).filter((id) => !id.startsWith("model_")).sort()
 }
 
 const STOCK = cat22Card({ supplied: PLACEHOLDER, bandsOff: [] })
 
 describe("cat22Card: the network", () => {
-  test("its component count is the number of carried sheet parts", () => {
-    console.log(`cat22Card: ${STOCK.components.length} components, ${CARRIED_PARTS.length} carried sheet parts`)
-    expect(STOCK.components).toHaveLength(CARRIED_PARTS.length)
+  test("its sheet-part count is the number of carried sheet parts", () => {
+    console.log(`cat22Card: ${STOCK.components.length} components, ${ids(STOCK).length} sheet parts, ` +
+      `${CARRIED_PARTS.length} carried sheet parts`)
+    expect(ids(STOCK)).toHaveLength(CARRIED_PARTS.length)
   })
 
-  test("every component id is in CAT22_DESIGNATORS, and every designator maps back to exactly one id", () => {
-    for (const c of STOCK.components) expect(CAT22_DESIGNATORS[c.id], c.id).toBeDefined()
+  test("every sheet-part id is in CAT22_DESIGNATORS, and every designator maps back to exactly one id", () => {
+    for (const id of ids(STOCK)) expect(CAT22_DESIGNATORS[id], id).toBeDefined()
     const byDesignator = new Map<string, string[]>()
     for (const id of ids(STOCK)) {
       const d = CAT22_DESIGNATORS[id]
@@ -178,6 +170,7 @@ describe("lift check: the band 3 and band 4 contributions rise 5.22 dB ± 0.05 d
 // (test point 15) (src-360-manual p. 60). Pin 2 is read at high impedance (1e12 ohm): the
 // test set's input impedance is not stated; the card's own R587 100K is in the network.
 const R583_DERIVED = workingValue("R583")
+const M9_1 = workingValue("?M9-1")
 const R583_EXPECTED_V = 1.85
 const R583_TOLERANCE = 0.02 // ±2%, proposed by the plan (Task 7)
 

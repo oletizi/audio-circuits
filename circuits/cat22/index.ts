@@ -37,6 +37,7 @@ import { FILTER_BLOCKS } from "./blocks/filters.ts"
 import { OUTPUT_BLOCKS } from "./blocks/outputs.ts"
 import { SUMMATION_BLOCKS } from "./blocks/summation.ts"
 import { buildNetwork, CARD_BLOCKS, joinBlocks } from "./build.ts"
+import { applyModelAdditions, CAT22_MODEL_ADDITIONS } from "./model-additions.ts"
 import type { SuppliedValues } from "./build.ts"
 import { PIN_ALIASES } from "./sheet/exclusions.ts"
 import type { SheetBlock } from "./sheet/types.ts"
@@ -69,7 +70,12 @@ function cardPorts(blocks: readonly SheetBlock[]): Readonly<Record<string, strin
   return ports
 }
 
+// The card network with the model additions (CAT22_MODEL_ADDITIONS, model-additions.ts;
+// U33): a leakage resistor across each electrolytic of the series pairs whose junctions have
+// no DC path, labelled "numerical stabilization". They are not sheet parts; their ids are
+// prefixed model_.
 export function cat22Card(options: Cat22CardOptions): Network {
   const blocks = cardBlocks(options.bandsOff)
-  return buildNetwork(joinBlocks("cat22_card", blocks), options.supplied, cardPorts(blocks))
+  const sheet = buildNetwork(joinBlocks("cat22_card", blocks), options.supplied, cardPorts(blocks))
+  return applyModelAdditions(sheet, CAT22_MODEL_ADDITIONS)
 }
