@@ -539,3 +539,20 @@ placement-rules.json by circuits/h7-seed-bench/layout/drc-rules.ts, declared in 
 from each NPTH pad (the board's only NPTH pads are MH1-MH4), which KiCad reports as silk_over_copper naming the rule; shown to fire on a
 fixture and to stay silent clear of the washer. Cost if wrong: a silk rule that also fired on a future non-hole NPTH pad would need a
 narrower condition.
+
+CR-BENCH-ENGINE-STRAPS
+
+Controller ruling R29 (Task 10), implemented: the engine as this repository runs it never lays copper below the board's fab track floor,
+ground straps included. The pinned KiCadRoutingTools (v0.21.3, 749cfa83) has route.py's in-run plane finalize call repair_planes with no
+min_track_width, so region-join straps fell to routing_defaults.REPAIR_MIN_TRACK_WIDTH (0.2 mm) beneath route-fab-floor.txt's 0.25 mm;
+on seed 2's proof run that was 174 /GND segments failing KiCad's track_width check and the routed survey. Checked upstream read-only on
+2026-12-09: no tag through v0.24.18, nor the default branch, passes min_track_width at either finalize call, so no re-pin fixes it.
+The repository therefore carries tools/krt/patches/route-finalize-strap-floor.patch, named by a `patch` line in krt.pin: both calls pass
+max(REPAIR_MIN_TRACK_WIDTH, the fab track floor), the same value repair_planes' own CLI pins --min-track-width to (fab_tiers
+fab_floor_for_param), so a board with no --fab-overrides routes exactly as before. tools/krt/acquire.ts resets the clone, checks out the
+commit, runs `git apply --check` and refuses if the patch no longer applies, and stamps the commit plus the patch's sha256; that identity
+is what run records, the preflight record and the size search's identity carry, so a build without the patch is never taken for this one
+and size records made on the unpatched engine do not resume. Proof: seed 2's placed board through `run-layout-cli --from-placement` on
+the patched engine: narrowest /GND track 0.25 mm, track_width DRC 0, routed-survey pass. Cost if wrong: the patch is local, so a re-pin
+must re-make it or drop it once upstream carries the change; acquire refuses loudly rather than building without it. No upstream issue
+was filed: that is outward-facing and has not been put to the owner.
