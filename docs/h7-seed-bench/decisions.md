@@ -433,7 +433,7 @@ the code computes to 405 mm, 52 candidates. THE LOWER BOUND IN FORCE is the appr
 in `circuits/h7-seed-bench/layout/board-geometry.ts`, which is `firstFitDepth` in `zone-fit.ts` (148.3 mm on the committed board and
 intent) times the 108 mm panel side, rounded up to the next 5 mm, so 150 mm (CR-BENCH-CRITERIA-FRACTIONS, R18; Task 10 dispatch
 resolution R-a). Plan decision 13's formula (the summed top-face courtyard area over 108) is NOT what runs, and the courtyard-area
-bound of the implementation note below (80 mm) is a weaker necessary condition the search does not start from. A candidate
+bound of the section "CR-BENCH-OUTLINE-SEARCH, courtyard-area bound" below (80 mm) is a weaker necessary condition the search does not start from. A candidate
 past 406.4 mm is refused by name. A size "succeeds" when a run on at least one of seeds 1-4 has verdict pass.
 
 The search method, owner decision G340 (2026-12-10), REPLACES the plan's ascending walk ("the first size that succeeds is taken").

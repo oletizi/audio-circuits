@@ -10,7 +10,7 @@
  * Task 10 dispatch resolution R-a), which is never below it. Until that search sets `OUTLINE_SIZE`, the size is the
  * first 5 mm step at or above that first fit, for the criteria render only.
  *
- * THE METHOD (CR-BENCH-OUTLINE-SEARCH's implementation note, docs/h7-seed-bench/decisions.md). The search never probes
+ * THE METHOD (the section "CR-BENCH-OUTLINE-SEARCH, courtyard-area bound", docs/h7-seed-bench/decisions.md). The search never probes
  * below its lower bound, so a bound that overstates the minimum loses the shortest board without a signal, while one that
  * understates costs at most about one extra probe. Spec ruling 6 puts every fitted part on the top face but lets the board codec's unfitted
  * surface-mount footprints go on either face, by room, so their area is not necessarily top-face area. The bound is
