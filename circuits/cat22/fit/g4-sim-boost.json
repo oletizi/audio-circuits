@@ -1,0 +1,1052 @@
+{
+ "what": "Simulated static boost of the fitted CAT22 card (encoder, mode record), pin 10 at 1 kHz; boost = 20 log10(pin 4 RMS bandsOff [] / bandsOff [1,2,3,4]); inputDb = 20 log10(pin 10 RMS / 1 V)",
+ "source": "tools/cat22-fit/g4-sweep.ts",
+ "records": [
+  {
+   "config": "on",
+   "level": 0,
+   "inputRmsTarget": 0.001,
+   "point": {
+    "generatorPeak": 0.0014142135623730952,
+    "inputRms": 0.000999197085067696,
+    "outputPeak": 0.007052950486524503,
+    "outputMean": 7.486636822117773e-9,
+    "outputRms": 0.004983860623535087,
+    "gainDb": 13.958294602397546
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.791155717375984e-9,
+   "wallSeconds": 3.94
+  },
+  {
+   "config": "on",
+   "level": 1,
+   "inputRmsTarget": 0.001333521432163324,
+   "point": {
+    "generatorPeak": 0.0018858840950805662,
+    "inputRms": 0.0013324507278932897,
+    "outputPeak": 0.009405364073741998,
+    "outputMean": 3.989595720906738e-9,
+    "outputRms": 0.006646020268857956,
+    "gainDb": 13.958210060656516
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 3.4346413852089267e-9,
+   "wallSeconds": 3.882
+  },
+  {
+   "config": "on",
+   "level": 2,
+   "inputRmsTarget": 0.0017782794100389228,
+   "point": {
+    "generatorPeak": 0.0025148668593658707,
+    "inputRms": 0.0017768516029470045,
+    "outputPeak": 0.01254238054821642,
+    "outputMean": -4.226487705023589e-9,
+    "outputRms": 0.008862456483749582,
+    "gainDb": 13.958059146417504
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 6.8966253732551135e-9,
+   "wallSeconds": 3.911
+  },
+  {
+   "config": "on",
+   "level": 3,
+   "inputRmsTarget": 0.002371373705661655,
+   "point": {
+    "generatorPeak": 0.0033536288560016567,
+    "inputRms": 0.002369469694303709,
+    "outputPeak": 0.016725594724696508,
+    "outputMean": -2.2270172878563096e-8,
+    "outputRms": 0.011817907211484553,
+    "gainDb": 13.957788347484152
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 7.840260415305387e-9,
+   "wallSeconds": 3.917
+  },
+  {
+   "config": "on",
+   "level": 4,
+   "inputRmsTarget": 0.0031622776601683794,
+   "point": {
+    "generatorPeak": 0.00447213595499958,
+    "inputRms": 0.003159738620215445,
+    "outputPeak": 0.02230367858559092,
+    "outputMean": -5.6697173359564586e-8,
+    "outputRms": 0.015758544816186618,
+    "gainDb": 13.957299054888734
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.082211293293276e-8,
+   "wallSeconds": 3.926
+  },
+  {
+   "config": "on",
+   "level": 5,
+   "inputRmsTarget": 0.004216965034285822,
+   "point": {
+    "generatorPeak": 0.005963689143540134,
+    "inputRms": 0.00421357917009098,
+    "outputPeak": 0.02974106321108043,
+    "outputMean": -1.1939138395292692e-7,
+    "outputRms": 0.021012192059239758,
+    "gainDb": 13.956404067008183
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.5541022791189773e-8,
+   "wallSeconds": 3.932
+  },
+  {
+   "config": "on",
+   "level": 6,
+   "inputRmsTarget": 0.005623413251903491,
+   "point": {
+    "generatorPeak": 0.007952707287670507,
+    "inputRms": 0.005618898129433752,
+    "outputPeak": 0.03765659007584324,
+    "outputMean": 0.00003722184429280442,
+    "outputRms": 0.026609524237863377,
+    "gainDb": 13.50771902574903
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000035245929812815833,
+   "wallSeconds": 3.934
+  },
+  {
+   "config": "on",
+   "level": 7,
+   "inputRmsTarget": 0.007498942093324559,
+   "point": {
+    "generatorPeak": 0.01060510561183008,
+    "inputRms": 0.007492920832416084,
+    "outputPeak": 0.042918637489840365,
+    "outputMean": 0.00004330706690222526,
+    "outputRms": 0.030325555484872452,
+    "gainDb": 12.143152414641925
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 5.869822393641742e-7,
+   "wallSeconds": 3.901
+  },
+  {
+   "config": "on",
+   "level": 8,
+   "inputRmsTarget": 0.01,
+   "point": {
+    "generatorPeak": 0.014142135623730952,
+    "inputRms": 0.009991972317136924,
+    "outputPeak": 0.04948366639352059,
+    "outputMean": 0.000032439108648447876,
+    "outputRms": 0.03497967585858991,
+    "gainDb": 10.883291171865128
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000016823377442381078,
+   "wallSeconds": 3.952
+  },
+  {
+   "config": "on",
+   "level": 9,
+   "inputRmsTarget": 0.01333521432163324,
+   "point": {
+    "generatorPeak": 0.01885884095080566,
+    "inputRms": 0.013324508554589335,
+    "outputPeak": 0.05776823227035838,
+    "outputMean": 0.000027448430813048642,
+    "outputRms": 0.04082474948043198,
+    "gainDb": 9.725446567894636
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000018116453610210844,
+   "wallSeconds": 3.926
+  },
+  {
+   "config": "on",
+   "level": 10,
+   "inputRmsTarget": 0.01778279410038923,
+   "point": {
+    "generatorPeak": 0.02514866859365871,
+    "inputRms": 0.017768519564453123,
+    "outputPeak": 0.068177746437661,
+    "outputMean": 0.000025098026743753143,
+    "outputRms": 0.04819881068997538,
+    "gainDb": 8.667701546045906
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.000001708621512729714,
+   "wallSeconds": 3.923
+  },
+  {
+   "config": "on",
+   "level": 11,
+   "inputRmsTarget": 0.02371373705661655,
+   "point": {
+    "generatorPeak": 0.033536288560016565,
+    "inputRms": 0.023694694465794426,
+    "outputPeak": 0.08144824214020722,
+    "outputMean": 0.00002385266526197205,
+    "outputRms": 0.057547721177381314,
+    "gainDb": 7.707540354891429
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000015503692929996228,
+   "wallSeconds": 3.963
+  },
+  {
+   "config": "on",
+   "level": 12,
+   "inputRmsTarget": 0.03162277660168379,
+   "point": {
+    "generatorPeak": 0.044721359549995794,
+    "inputRms": 0.031597388578471455,
+    "outputPeak": 0.09828362815605275,
+    "outputMean": 0.000022885326659208033,
+    "outputRms": 0.06946499561800297,
+    "gainDb": 6.842296431600885
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000013576591800391927,
+   "wallSeconds": 3.986
+  },
+  {
+   "config": "on",
+   "level": 13,
+   "inputRmsTarget": 0.042169650342858224,
+   "point": {
+    "generatorPeak": 0.059636891435401344,
+    "inputRms": 0.0421357901454074,
+    "outputPeak": 0.12099956477751624,
+    "outputMean": 0.00009659279400210583,
+    "outputRms": 0.08553376867505218,
+    "gainDb": 6.149729307538793
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.000002632009344610259,
+   "wallSeconds": 4.02
+  },
+  {
+   "config": "on",
+   "level": 14,
+   "inputRmsTarget": 0.05623413251903491,
+   "point": {
+    "generatorPeak": 0.07952707287670507,
+    "inputRms": 0.05618898302160476,
+    "outputPeak": 0.15274695914053427,
+    "outputMean": 0.00018891414565921946,
+    "outputRms": 0.10799335582503658,
+    "gainDb": 5.674917300926259
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000014976365061080138,
+   "wallSeconds": 4.103
+  },
+  {
+   "config": "on",
+   "level": 15,
+   "inputRmsTarget": 0.07498942093324558,
+   "point": {
+    "generatorPeak": 0.10605105611830079,
+    "inputRms": 0.07492921966167665,
+    "outputPeak": 0.19452342478026427,
+    "outputMean": 0.00021601940367544872,
+    "outputRms": 0.13755622361958258,
+    "gainDb": 5.2765806947939575
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 5.764179696726467e-7,
+   "wallSeconds": 4.085
+  },
+  {
+   "config": "on",
+   "level": 16,
+   "inputRmsTarget": 0.1,
+   "point": {
+    "generatorPeak": 0.14142135623730953,
+    "inputRms": 0.09991972327256421,
+    "outputPeak": 0.25020848482265917,
+    "outputMean": 0.0002248566418248622,
+    "outputRms": 0.17687056884090233,
+    "gainDb": 4.9600869996774914
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 9.66925719554167e-8,
+   "wallSeconds": 4.093
+  },
+  {
+   "config": "on",
+   "level": 17,
+   "inputRmsTarget": 0.1333521432163324,
+   "point": {
+    "generatorPeak": 0.1885884095080566,
+    "inputRms": 0.13324509272637866,
+    "outputPeak": 0.3299233263160462,
+    "outputMean": 0.00022841031854187592,
+    "outputRms": 0.23344815543435457,
+    "gainDb": 4.870784467100663
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.0345372713869825e-7,
+   "wallSeconds": 4.113
+  },
+  {
+   "config": "on",
+   "level": 18,
+   "inputRmsTarget": 0.1778279410038923,
+   "point": {
+    "generatorPeak": 0.25148668593658713,
+    "inputRms": 0.17768514696737275,
+    "outputPeak": 0.4354636247264201,
+    "outputMean": 0.0002294767303110201,
+    "outputRms": 0.30811050264010176,
+    "gainDb": 4.781107532740801
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 3.007672525714945e-7,
+   "wallSeconds": 4.211
+  },
+  {
+   "config": "on",
+   "level": 19,
+   "inputRmsTarget": 0.23713737056616552,
+   "point": {
+    "generatorPeak": 0.3353628856001657,
+    "inputRms": 0.2369470046862942,
+    "outputPeak": 0.5754633886462965,
+    "outputMean": 0.00022636271656513923,
+    "outputRms": 0.4068110153458547,
+    "gainDb": 4.694829618050084
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 3.7096916639787256e-8,
+   "wallSeconds": 4.239
+  },
+  {
+   "config": "on",
+   "level": 20,
+   "inputRmsTarget": 0.31622776601683794,
+   "point": {
+    "generatorPeak": 0.447213595499958,
+    "inputRms": 0.3159739151810671,
+    "outputPeak": 0.7604876757031415,
+    "outputMean": 0.00021761237161363621,
+    "outputRms": 0.5376743707204098,
+    "gainDb": 4.617362080278945
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.8389491893481514e-7,
+   "wallSeconds": 4.349
+  },
+  {
+   "config": "on",
+   "level": 21,
+   "inputRmsTarget": 0.4216965034285823,
+   "point": {
+    "generatorPeak": 0.5963689143540135,
+    "inputRms": 0.4213578821429303,
+    "outputPeak": 1.0107603413834825,
+    "outputMean": 0.00026671434539196225,
+    "outputRms": 0.7148609808061304,
+    "gainDb": 4.591409403611917
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000011925164746318113,
+   "wallSeconds": 4.785
+  },
+  {
+   "config": "on",
+   "level": 22,
+   "inputRmsTarget": 0.5623413251903491,
+   "point": {
+    "generatorPeak": 0.7952707287670507,
+    "inputRms": 0.5618898129153199,
+    "outputPeak": 1.3484078904373387,
+    "outputMean": 0.00017128812957602124,
+    "outputRms": 0.9537035499534479,
+    "gainDb": 4.595244816278011
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.8867777495239497e-7,
+   "wallSeconds": 5.291
+  },
+  {
+   "config": "on",
+   "level": 23,
+   "inputRmsTarget": 0.7498942093324559,
+   "point": {
+    "generatorPeak": 1.060510561183008,
+    "inputRms": 0.7492345880204888,
+    "outputPeak": 1.8018629802220254,
+    "outputMean": 0.00021900043027874214,
+    "outputRms": 1.274867730283478,
+    "gainDb": 4.616946203333926
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0001109027844200944,
+   "wallSeconds": 6.088
+  },
+  {
+   "config": "on",
+   "level": 24,
+   "inputRmsTarget": 1,
+   "point": {
+    "generatorPeak": 1.4142135623730951,
+    "inputRms": 0.9991995347473533,
+    "outputPeak": 2.4078128284931934,
+    "outputMean": 0.00034149415630756446,
+    "outputRms": 1.7073462567488866,
+    "gainDb": 4.653387671653851
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.000020936839178725405,
+   "wallSeconds": 6.088
+  },
+  {
+   "config": "on",
+   "level": 25,
+   "inputRmsTarget": 1.3335214321633242,
+   "point": {
+    "generatorPeak": 1.8858840950805664,
+    "inputRms": 1.3324507112791681,
+    "outputPeak": 3.210987156588271,
+    "outputMean": 0.00035029687938962367,
+    "outputRms": 2.2814660371649325,
+    "gainDb": 4.6712571015033
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000013198259032281874,
+   "wallSeconds": 6.572
+  },
+  {
+   "config": "on",
+   "level": 26,
+   "inputRmsTarget": 1.778279410038923,
+   "point": {
+    "generatorPeak": 2.5148668593658714,
+    "inputRms": 1.7768476480683755,
+    "outputPeak": 4.271190196376008,
+    "outputMean": 0.00008681983381666641,
+    "outputRms": 3.0380175211456177,
+    "gainDb": 4.658801649430845
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.0000011538551024122525,
+   "wallSeconds": 6.643
+  },
+  {
+   "config": "on",
+   "level": 27,
+   "inputRmsTarget": 2.371373705661655,
+   "point": {
+    "generatorPeak": 3.3536288560016567,
+    "inputRms": 2.369468103572253,
+    "outputPeak": 5.68810818537254,
+    "outputMean": -0.000027265753982258075,
+    "outputRms": 4.041136317948507,
+    "gainDb": 4.637052674245171
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.000002750752860268046,
+   "wallSeconds": 6.37
+  },
+  {
+   "config": "on",
+   "level": 28,
+   "inputRmsTarget": 3,
+   "point": {
+    "generatorPeak": 4.242640687119286,
+    "inputRms": 2.997966002666823,
+    "outputPeak": 7.1860053901967,
+    "outputMean": -0.00040370561387007345,
+    "outputRms": 5.097545972313257,
+    "gainDb": 4.610688951554143
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.00012587923091894666,
+   "wallSeconds": 6.861
+  },
+  {
+   "config": "off",
+   "level": 0,
+   "inputRmsTarget": 0.001,
+   "point": {
+    "generatorPeak": 0.0014142135623730952,
+    "inputRms": 0.000999197085067696,
+    "outputPeak": 0.0023726197766411306,
+    "outputMean": 3.129619346869873e-8,
+    "outputRms": 0.0016766170622273377,
+    "gainDb": 4.495654461319726
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.7953611627679609e-9,
+   "wallSeconds": 3.877
+  },
+  {
+   "config": "off",
+   "level": 1,
+   "inputRmsTarget": 0.001333521432163324,
+   "point": {
+    "generatorPeak": 0.0018858840950805662,
+    "inputRms": 0.0013324507278932897,
+    "outputPeak": 0.0031639394860735167,
+    "outputMean": 4.0802532907623406e-8,
+    "outputRms": 0.002235804797100821,
+    "gainDb": 4.4956545044005685
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.2140316867432961e-9,
+   "wallSeconds": 3.9
+  },
+  {
+   "config": "off",
+   "level": 2,
+   "inputRmsTarget": 0.0017782794100389228,
+   "point": {
+    "generatorPeak": 0.0025148668593658707,
+    "inputRms": 0.0017768516029470045,
+    "outputPeak": 0.004219180864333166,
+    "outputMean": 5.4120018555237757e-8,
+    "outputRms": 0.0029814935803413986,
+    "gainDb": 4.49565440323564
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 4.290829574529072e-9,
+   "wallSeconds": 3.895
+  },
+  {
+   "config": "off",
+   "level": 3,
+   "inputRmsTarget": 0.002371373705661655,
+   "point": {
+    "generatorPeak": 0.0033536288560016567,
+    "inputRms": 0.002369469694303709,
+    "outputPeak": 0.005626368040020283,
+    "outputMean": 7.132247512952748e-8,
+    "outputRms": 0.003975885615915962,
+    "gainDb": 4.49565446150692
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 3.395192790700825e-10,
+   "wallSeconds": 3.884
+  },
+  {
+   "config": "off",
+   "level": 4,
+   "inputRmsTarget": 0.0031622776601683794,
+   "point": {
+    "generatorPeak": 0.00447213595499958,
+    "inputRms": 0.003159738620215445,
+    "outputPeak": 0.007502882455799769,
+    "outputMean": 9.507450598993952e-8,
+    "outputRms": 0.0053019286452952495,
+    "gainDb": 4.495654403580804
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.8593859356140956e-10,
+   "wallSeconds": 3.906
+  },
+  {
+   "config": "off",
+   "level": 5,
+   "inputRmsTarget": 0.004216965034285822,
+   "point": {
+    "generatorPeak": 0.005963689143540134,
+    "inputRms": 0.00421357917009098,
+    "outputPeak": 0.010005255133396635,
+    "outputMean": 1.2608441811450187e-7,
+    "outputRms": 0.0070702354415319,
+    "gainDb": 4.495654355952315
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 8.094859241654334e-10,
+   "wallSeconds": 3.901
+  },
+  {
+   "config": "off",
+   "level": 6,
+   "inputRmsTarget": 0.005623413251903491,
+   "point": {
+    "generatorPeak": 0.007952707287670507,
+    "inputRms": 0.005618898129433752,
+    "outputPeak": 0.013342221976911813,
+    "outputMean": 1.666407145449696e-7,
+    "outputRms": 0.009428310315500807,
+    "gainDb": 4.495654193605313
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 3.3902608242996736e-10,
+   "wallSeconds": 3.883
+  },
+  {
+   "config": "off",
+   "level": 7,
+   "inputRmsTarget": 0.007498942093324559,
+   "point": {
+    "generatorPeak": 0.01060510561183008,
+    "inputRms": 0.007492922112513226,
+    "outputPeak": 0.01778359333048186,
+    "outputMean": 2.175046411569298e-7,
+    "outputRms": 0.01257285513256547,
+    "gainDb": 4.495653866479238
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.1098307260651136e-9,
+   "wallSeconds": 3.903
+  },
+  {
+   "config": "off",
+   "level": 8,
+   "inputRmsTarget": 0.01,
+   "point": {
+    "generatorPeak": 0.014142135623730952,
+    "inputRms": 0.009991969902652387,
+    "outputPeak": 0.023717080216437182,
+    "outputMean": 2.9935968884740816e-7,
+    "outputRms": 0.016766166678347644,
+    "gainDb": 4.495653242233014
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 5.262171236584502e-10,
+   "wallSeconds": 3.895
+  },
+  {
+   "config": "off",
+   "level": 9,
+   "inputRmsTarget": 0.01333521432163324,
+   "point": {
+    "generatorPeak": 0.01885884095080566,
+    "inputRms": 0.013324509153653411,
+    "outputPeak": 0.031638649845629065,
+    "outputMean": 4.1457771214856615e-7,
+    "outputRms": 0.02235804672521496,
+    "gainDb": 4.495652798341652
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.4629574191548296e-10,
+   "wallSeconds": 3.926
+  },
+  {
+   "config": "off",
+   "level": 10,
+   "inputRmsTarget": 0.01778279410038923,
+   "point": {
+    "generatorPeak": 0.02514866859365871,
+    "inputRms": 0.017768516713215814,
+    "outputPeak": 0.04219691554553584,
+    "outputMean": 5.394138950425708e-7,
+    "outputRms": 0.02981493013819325,
+    "gainDb": 4.495652418565378
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 4.972206814602636e-12,
+   "wallSeconds": 3.905
+  },
+  {
+   "config": "off",
+   "level": 11,
+   "inputRmsTarget": 0.02371373705661655,
+   "point": {
+    "generatorPeak": 0.033536288560016565,
+    "inputRms": 0.023694694584804745,
+    "outputPeak": 0.056246308873131375,
+    "outputMean": 6.888624908741636e-7,
+    "outputRms": 0.0397588414128528,
+    "gainDb": 4.495652104434785
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 6.647011819019947e-11,
+   "wallSeconds": 3.915
+  },
+  {
+   "config": "off",
+   "level": 12,
+   "inputRmsTarget": 0.03162277660168379,
+   "point": {
+    "generatorPeak": 0.044721359549995794,
+    "inputRms": 0.031597382862036096,
+    "outputPeak": 0.07501635499877789,
+    "outputMean": 8.904410521522919e-7,
+    "outputRms": 0.05301926420087624,
+    "gainDb": 4.495651676305611
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 9.552314423469517e-11,
+   "wallSeconds": 3.994
+  },
+  {
+   "config": "off",
+   "level": 13,
+   "inputRmsTarget": 0.042169650342858224,
+   "point": {
+    "generatorPeak": 0.059636891435401344,
+    "inputRms": 0.04213579987150938,
+    "outputPeak": 0.09995224827437194,
+    "outputMean": 0.0000010933817079456666,
+    "outputRms": 0.07070234032465406,
+    "gainDb": 4.495650940602313
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.7515209167692147e-10,
+   "wallSeconds": 4.016
+  },
+  {
+   "config": "off",
+   "level": 14,
+   "inputRmsTarget": 0.05623413251903491,
+   "point": {
+    "generatorPeak": 0.07952707287670507,
+    "inputRms": 0.05618897569990892,
+    "outputPeak": 0.1333269472199164,
+    "outputMean": 0.0000014860907188813078,
+    "outputRms": 0.09428304540694234,
+    "gainDb": 4.49564973833356
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.4885463204534208e-11,
+   "wallSeconds": 4.018
+  },
+  {
+   "config": "off",
+   "level": 15,
+   "inputRmsTarget": 0.07498942093324558,
+   "point": {
+    "generatorPeak": 0.10605105611830079,
+    "inputRms": 0.07492920288865919,
+    "outputPeak": 0.1778787409758377,
+    "outputMean": 0.0000018469054436651519,
+    "outputRms": 0.12572843393615052,
+    "gainDb": 4.495647870679594
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.2697677256190845e-10,
+   "wallSeconds": 4.061
+  },
+  {
+   "config": "off",
+   "level": 16,
+   "inputRmsTarget": 0.1,
+   "point": {
+    "generatorPeak": 0.14142135623730953,
+    "inputRms": 0.09991971090175013,
+    "outputPeak": 0.23726331711327905,
+    "outputMean": 0.0000021439406142057757,
+    "outputRms": 0.1676615275097507,
+    "gainDb": 4.495644994709701
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 8.590625000601316e-11,
+   "wallSeconds": 4.121
+  },
+  {
+   "config": "off",
+   "level": 17,
+   "inputRmsTarget": 0.1333521432163324,
+   "point": {
+    "generatorPeak": 0.1885884095080566,
+    "inputRms": 0.13324509932101844,
+    "outputPeak": 0.316112234170602,
+    "outputMean": 0.0000028170647699523468,
+    "outputRms": 0.22358014550497723,
+    "gainDb": 4.495639791309786
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.3051852933327004e-10,
+   "wallSeconds": 4.172
+  },
+  {
+   "config": "off",
+   "level": 18,
+   "inputRmsTarget": 0.1778279410038923,
+   "point": {
+    "generatorPeak": 0.25148668593658713,
+    "inputRms": 0.17768519409427774,
+    "outputPeak": 0.4219432971633744,
+    "outputMean": 0.0000025663730627928436,
+    "outputRms": 0.29814861156482925,
+    "gainDb": 4.4956310043126315
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.894144627608873e-10,
+   "wallSeconds": 4.199
+  },
+  {
+   "config": "off",
+   "level": 19,
+   "inputRmsTarget": 0.23713737056616552,
+   "point": {
+    "generatorPeak": 0.3353628856001657,
+    "inputRms": 0.23694694439387567,
+    "outputPeak": 0.5620549314108473,
+    "outputMean": 0.0000026003145216720897,
+    "outputRms": 0.39758673314863063,
+    "gainDb": 4.4956154342446215
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.3812286119246034e-10,
+   "wallSeconds": 4.224
+  },
+  {
+   "config": "off",
+   "level": 20,
+   "inputRmsTarget": 0.31622776601683794,
+   "point": {
+    "generatorPeak": 0.447213595499958,
+    "inputRms": 0.3159739178548503,
+    "outputPeak": 0.7503632409588444,
+    "outputMean": 0.000001777088487583471,
+    "outputRms": 0.5301889027074805,
+    "gainDb": 4.495587963934565
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.910819863053771e-10,
+   "wallSeconds": 4.368
+  },
+  {
+   "config": "off",
+   "level": 21,
+   "inputRmsTarget": 0.4216965034285823,
+   "point": {
+    "generatorPeak": 0.5963689143540135,
+    "inputRms": 0.421357967132443,
+    "outputPeak": 1.0006032629615222,
+    "outputMean": -0.000001515260681822196,
+    "outputRms": 0.7070142283852819,
+    "gainDb": 4.4955388763562
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 4.1304176257697024e-10,
+   "wallSeconds": 4.733
+  },
+  {
+   "config": "off",
+   "level": 22,
+   "inputRmsTarget": 0.5623413251903491,
+   "point": {
+    "generatorPeak": 0.7952707287670507,
+    "inputRms": 0.5618899238797038,
+    "outputPeak": 1.334390457434041,
+    "outputMean": -0.000010487573753719097,
+    "outputRms": 0.9428092344046909,
+    "gainDb": 4.495451668831222
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 1.1134903851018415e-9,
+   "wallSeconds": 5.28
+  },
+  {
+   "config": "off",
+   "level": 23,
+   "inputRmsTarget": 0.7498942093324559,
+   "point": {
+    "generatorPeak": 1.060510561183008,
+    "inputRms": 0.749292030654644,
+    "outputPeak": 1.7780233021229757,
+    "outputMean": -0.000026515731351499482,
+    "outputRms": 1.2572333134054414,
+    "gainDb": 4.495295332616676
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 4.8289313853248525e-9,
+   "wallSeconds": 5.912
+  },
+  {
+   "config": "off",
+   "level": 24,
+   "inputRmsTarget": 1,
+   "point": {
+    "generatorPeak": 1.4142135623730951,
+    "inputRms": 0.9992252779001366,
+    "outputPeak": 2.3726682376880532,
+    "outputMean": -0.0000656506898548787,
+    "outputRms": 1.676541165326337,
+    "gainDb": 4.495016187455436
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.000093659871176107,
+   "wallSeconds": 5.823
+  },
+  {
+   "config": "off",
+   "level": 25,
+   "inputRmsTarget": 1.3335214321633242,
+   "point": {
+    "generatorPeak": 1.8858840950805664,
+    "inputRms": 1.332450587074231,
+    "outputPeak": 3.163767407282444,
+    "outputMean": -0.00011455734861275789,
+    "outputRms": 2.2355077174331677,
+    "gainDb": 4.494501219339269
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 0.000056683301186495516,
+   "wallSeconds": 5.981
+  },
+  {
+   "config": "off",
+   "level": 26,
+   "inputRmsTarget": 1.778279410038923,
+   "point": {
+    "generatorPeak": 2.5148668593658714,
+    "inputRms": 1.776851899607735,
+    "outputPeak": 4.214222785953391,
+    "outputMean": -0.00022115184711105952,
+    "outputRms": 2.9807703034721693,
+    "gainDb": 4.49354559812144
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.627334547741228e-9,
+   "wallSeconds": 6.101
+  },
+  {
+   "config": "off",
+   "level": 27,
+   "inputRmsTarget": 2.371373705661655,
+   "point": {
+    "generatorPeak": 3.3536288560016567,
+    "inputRms": 2.369470151711906,
+    "outputPeak": 5.623627966166647,
+    "outputMean": -0.0003868789772299768,
+    "outputRms": 3.9740702353523827,
+    "gainDb": 4.4916859210973
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 2.7460689532673732e-9,
+   "wallSeconds": 6.463
+  },
+  {
+   "config": "off",
+   "level": 28,
+   "inputRmsTarget": 3,
+   "point": {
+    "generatorPeak": 4.242640687119286,
+    "inputRms": 2.9975909752589778,
+    "outputPeak": 7.110702317684405,
+    "outputMean": -0.0005799443444777616,
+    "outputRms": 5.025799142976377,
+    "gainDb": 4.488655107373778
+   },
+   "stopSeconds": 0.5,
+   "relativeChange": 3.3494311019786245e-8,
+   "wallSeconds": 6.85
+  }
+ ],
+ "points": [
+  {
+   "inputDb": -60.00697683176692,
+   "boostDb": 9.46264014107782
+  },
+  {
+   "inputDb": -57.50697683176433,
+   "boostDb": 9.462555556255946
+  },
+  {
+   "inputDb": -55.00697683176589,
+   "boostDb": 9.462404743181864
+  },
+  {
+   "inputDb": -52.506976831765435,
+   "boostDb": 9.462133885977233
+  },
+  {
+   "inputDb": -50.00697683176553,
+   "boostDb": 9.461644651307932
+  },
+  {
+   "inputDb": -47.50697683176653,
+   "boostDb": 9.460749711055868
+  },
+  {
+   "inputDb": -45.00697683176578,
+   "boostDb": 9.012064832143716
+  },
+  {
+   "inputDb": -42.50697711962872,
+   "boostDb": 7.647497064257838
+  },
+  {
+   "inputDb": -40.006975556992536,
+   "boostDb": 6.387640028511904
+  },
+  {
+   "inputDb": -37.50697600019808,
+   "boostDb": 5.229793379039192
+  },
+  {
+   "inputDb": -35.0069751037392,
+   "boostDb": 4.172050521267698
+  },
+  {
+   "inputDb": -32.506977739861355,
+   "boostDb": 3.211888206830402
+  },
+  {
+   "inputDb": -30.00697617853344,
+   "boostDb": 2.3466463267014355
+  },
+  {
+   "inputDb": -27.506977152418443,
+   "boostDb": 1.6540763619939267
+  },
+  {
+   "inputDb": -25.006976564758766,
+   "boostDb": 1.1792686944061386
+  },
+  {
+   "inputDb": -22.5069758053695,
+   "boostDb": 0.7809347684639188
+  },
+  {
+   "inputDb": -20.00697554819579,
+   "boostDb": 0.4644430803463944
+  },
+  {
+   "inputDb": -17.50697553212152,
+   "boostDb": 0.3751442459040371
+  },
+  {
+   "inputDb": -15.006977483253616,
+   "boostDb": 0.2854742246957042
+  },
+  {
+   "inputDb": -12.506975539370618,
+   "boostDb": 0.19921639397630173
+  },
+  {
+   "inputDb": -10.006975370449373,
+   "boostDb": 0.12177404284405398
+  },
+  {
+   "inputDb": -7.506977550499187,
+   "boostDb": 0.09586877527839621
+  },
+  {
+   "inputDb": -5.006976832199474,
+   "boostDb": 0.09979143212062518
+  },
+  {
+   "inputDb": -2.5076436371558204,
+   "boostDb": 0.12098496278499571
+  },
+  {
+   "inputDb": -0.006955537047997189,
+   "boostDb": 0.1581477057679134
+  },
+  {
+   "inputDb": 2.4930230599326615,
+   "boostDb": 0.17675669182281817
+  },
+  {
+   "inputDb": 4.993003835343583,
+   "boostDb": 0.16523526823465612
+  },
+  {
+   "inputDb": 7.4930173370046695,
+   "boostDb": 0.14535924517286508
+  },
+  {
+   "inputDb": 9.536534071660054,
+   "boostDb": 0.12312046438664109
+  }
+ ]
+}

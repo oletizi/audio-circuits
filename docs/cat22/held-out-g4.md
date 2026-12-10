@@ -145,3 +145,79 @@ inputs read through the same linear map; the residual is counted once.
 This tolerance is the digitization uncertainty only. It says how far apart two readings of
 the same drawing come; it does not say how closely a CAT22 should track a drawn A301
 characteristic. It is not revised after the comparison.
+
+The tolerance was committed in 2305bf71. The sweep script (bce90899) and every simulated
+figure below come after it.
+
+## The simulated sweep
+
+Code: `tools/cat22-fit/g4-sweep.ts`. Record: `circuits/cat22/fit/g4-sim-boost.json` (every
+level's on and off figures, and the boost curve). Validation class: **Held-out published
+measurement** (the figures are Simulated, from models that include Estimated devices).
+
+- **Network.** `cat22Card({ supplied: CAT22_SUPPLIED, composition: "encoder", mode: "record",
+  bandsOff })`, with bandsOff `[]` and `[1, 2, 3, 4]`; the fitted FET from
+  `SPF321_SHUNT.spice`.
+- **Drive.** Pin 10, an ideal source (series 0 ohm, offset 0 V), as the fitted encoder
+  fixture holds pin 10; a 1 kHz sine. Pin 4 read at 1e12 ohm; rails ideal at
+  CAT22_ENCODER_RAILS.
+- **Levels.** 1 mV RMS times 10^(2.5k/20) for k = 0 to 27 (up to 2.371 V), then 3 V RMS: 29
+  levels per configuration, 58 in all. The simulated input axis is dB re 1 V RMS at pin 10.
+- **Settled windows.** Each level runs through `runLevelSweep` twice, with the 20-cycle
+  window ending at the stop time and 20 cycles before it, 64 points per cycle. It is settled
+  when the pin 4 AC RMS of the two windows differs by less than 0.2% (the Cat. 35 rule);
+  otherwise the stop time doubles from 0.5 s up to 4 s. Every level settled at 0.5 s; the
+  largest change between the windows was 1.26e-4 (0.0126%). Wall-clock: 3.9 to 6.9 s per
+  level, 264 s in all.
+
+What the sweep shows, beside the metrics:
+
+- With every band off, the gain from pin 10 to pin 4 is 4.489 to 4.496 dB over the whole
+  sweep (a spread of 0.007 dB, the lowest at 3 V RMS).
+- The boost at the lowest levels is 9.46 dB (B0 9.462 dB).
+- Above about -10 dB re 1 V the simulated boost does not reach 0. It stays between 0.096 and
+  0.177 dB up to 3 V RMS, and is not monotonic there: it rises from 0.096 dB (-7.5 dB re 1 V)
+  to 0.177 dB (+2.5 dB re 1 V) and falls again.
+
+## Comparison
+
+G4 is digitization pass 1 (`pc-10-curve-a.json`); pass 2 is shown beside it. Differences are
+simulated minus G4. G4's input axis has an unknown reference, so the 50% point's difference
+is the offset between the two input axes, not a difference in shape; it is reported because
+the boosts at the offsets are read from it.
+
+| Metric | Simulated | G4 pass 1 | G4 pass 2 | Sim - pass 1 | Sim - pass 2 | Proposed tolerance |
+| --- | --- | --- | --- | --- | --- | --- |
+| B0 (dB) | 9.462 | 9.952 | 9.987 | -0.489 | -0.525 | 0.139 |
+| 50% point (dB of input, own axis) | -36.329 | -16.102 | -16.208 | -20.227 | -20.120 | 0.199 |
+| Width, 90% to 10% (dB of input) | 20.554 | 20.985 | 20.895 | -0.431 | -0.341 | 0.182 |
+| Boost at 50% point -20 dB (dB) | 9.462 | 9.815 | 9.855 | -0.353 | -0.393 | 0.144 |
+| Boost at 50% point -10 dB (dB) | 9.249 | 9.296 | 9.269 | -0.047 | -0.020 | 0.131 |
+| Boost at 50% point +0 dB (dB) | 4.731 | 4.976 | 4.994 | -0.245 | -0.262 | 0.122 |
+| Boost at 50% point +10 dB (dB) | 1.430 | 1.393 | 1.354 | 0.038 | 0.076 | 0.142 |
+
+Both curves cover all four offsets. The 90% and 10% points: simulated -44.098 and -23.544 dB
+re 1 V; G4 pass 1 -24.991 and -4.006 dB on its own axis.
+
+Against the proposed tolerance:
+
+- B0, the width, and the boosts at -20 dB and at the 50% point itself differ by more than it.
+  The simulated card boosts about 0.5 dB less at low level than G4 draws, and its transition
+  is about 0.3 to 0.4 dB narrower. The difference at the 50% point is half the B0 difference
+  by construction (both boosts there are B0/2).
+- The boosts at -10 dB and +10 dB from the 50% point differ by less than it.
+- Not compared: the 50% point (no common reference).
+
+## Limits
+
+- G4 is an A301, not a CAT22; the figure states no frequency. It checks static shape, not
+  exact values (`decision.md`, item 3). The 1 kHz choice is the plan's, inside the A301's
+  stated uniform 10 dB region.
+- G4 is a drawn figure. The draftsman's accuracy is not known and is not in the tolerance.
+- The card compared has band 2 outside the Cat. 35 ranges (it compresses too little). Band 2
+  carries 1 kHz, so this comparison includes that band's error; no figure here separates it.
+- The simulated curve is sampled every 2.5 dB (the plan's steps), and its 50%, 90% and 10%
+  points are linear interpolations between those samples. That interpolation error is not
+  estimated, and it is not in the tolerance, which covers the digitization only.
+- G4's high-level end is the corner where the three curves meet; above about -4 dB of input
+  its points come from the merged region's edge, and the 10% point sits at that boundary.
