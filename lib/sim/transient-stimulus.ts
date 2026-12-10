@@ -78,8 +78,12 @@ function burstPwl(stimulus: Extract<TransientStimulus, { kind: "burst" }>): stri
   }
   const points: Array<readonly [number, number]> = []
   if (startSeconds > 0) points.push([0, 0])
+  // Loop samples stop short of stopSeconds, which is appended explicitly below; a sample
+  // that lands on it within rounding error would duplicate its time and ngspice rejects that.
+  const lastLoopTime = stopSeconds - dt * 1e-6
   for (let i = 0; i < count; i++) {
     const t = startSeconds + i * dt
+    if (t >= lastLoopTime) break
     points.push([t, amplitude * Math.sin(2 * Math.PI * frequencyHz * (t - startSeconds))])
   }
   points.push([stopSeconds, amplitude * Math.sin(2 * Math.PI * frequencyHz * (stopSeconds - startSeconds))])

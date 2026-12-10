@@ -3,6 +3,7 @@ import type { ResolvedNetwork } from "../../lib/model/control-state.ts"
 import { toSpiceTransientNetlist } from "../../lib/sim/netlist.ts"
 import type { TransientEnvironment } from "../../lib/sim/netlist.ts"
 import { runTransient, validateTrace } from "../../lib/sim/transient.ts"
+import { stimulusClause } from "../../lib/sim/transient-stimulus.ts"
 import type { TransientSettings, TransientTrace } from "../../lib/sim/transient.ts"
 
 const rc: ResolvedNetwork = {
@@ -163,4 +164,49 @@ test("a node absent from the output throws, naming it", async () => {
   await expect(runTransient({
     netlist: toSpiceTransientNetlist(rc, rcEnvironment), nodes: ["nowhere"], settings: rcSettings,
   })).rejects.toThrow(/nowhere/)
+})
+
+function pwlTimes(clause: string): number[] {
+  const body = clause.slice(clause.indexOf("(") + 1, clause.lastIndexOf(")")).trim().split(/\s+/).map(Number)
+  const times: number[] = []
+  for (let i = 0; i < body.length; i += 2) times.push(body[i])
+  return times
+}
+
+test("burst PWL times are strictly increasing for every round-millisecond start and length", () => {
+  for (let startMs = 0; startMs <= 10; startMs++) {
+    for (let lengthMs = 1; lengthMs <= 10; lengthMs++) {
+      const clause = stimulusClause({
+        kind: "burst", amplitude: 1, frequencyHz: 1000,
+        startSeconds: startMs * 1e-3, stopSeconds: (startMs + lengthMs) * 1e-3,
+      })
+      const times = pwlTimes(clause)
+      for (let i = 1; i < times.length; i++) {
+        if (!(times[i] > times[i - 1])) {
+          throw new Error(`start ${startMs} ms length ${lengthMs} ms: time ${times[i - 1]} then ${times[i]}`)
+        }
+      }
+    }
+  }
+})
+
+test("a 1 kHz burst from 30 to 40 ms runs to completion", async () => {
+  const settings: TransientSettings = { stepSeconds: 1e-6, stopSeconds: 50e-3, saveFromSeconds: 0, maxStepSeconds: 20e-6 }
+  const env: TransientEnvironment = {
+    source: { port: "input", seriesOhms: 0,
+      stimulus: { kind: "burst", amplitude: 1, frequencyHz: 1000, startSeconds: 30e-3, stopSeconds: 40e-3 } },
+    load: { port: "output", ohms: 1e12 }, supplies: [], groundPort: "ground", settings,
+  }
+  const wire: ResolvedNetwork = { ports: { input: "in", output: "in", ground: "0" }, components: [] }
+  const [trace] = await runTransient({ netlist: toSpiceTransientNetlist(wire, env), nodes: ["in"], settings })
+  expect(Math.abs(at(trace, 35.25e-3) - 1)).toBeLessThan(0.01)
+})
+
+test("validateTrace rejects bad settings instead of comparing against NaN", () => {
+  const trace = good()
+  expect(() => validateTrace(trace, { ...vs, maxStepSeconds: Number.NaN })).toThrow(/maxStepSeconds/)
+  expect(() => validateTrace(trace, { ...vs, stopSeconds: Number.NaN })).toThrow(/stopSeconds/)
+  expect(() => validateTrace(trace, { ...vs, maxStepSeconds: 0 })).toThrow(/maxStepSeconds/)
+  expect(() => validateTrace(trace, { ...vs, saveFromSeconds: Number.NaN })).toThrow(/saveFromSeconds/)
+  expect(() => validateTrace(trace, { ...vs, saveFromSeconds: 2e-3 })).toThrow(/saveFromSeconds/)
 })

@@ -1,5 +1,6 @@
 import { Simulation } from "eecircuit-engine"
 import { genuineErrors } from "./ac.ts"
+import { assertTransientSettings } from "./transient-stimulus.ts"
 import type { TransientSettings } from "./transient-stimulus.ts"
 
 export type { TransientSettings, TransientStimulus } from "./transient-stimulus.ts"
@@ -32,6 +33,7 @@ const GAP_RELATIVE_TOLERANCE = 1e-6
  */
 export function validateTrace(trace: TransientTrace, settings: TransientSettings): void {
   const { node, time, volts } = trace
+  assertTransientSettings(settings)
   if (time.length !== volts.length) {
     throw new Error(`Trace ${node}: time has ${time.length} samples but volts has ${volts.length}`)
   }
