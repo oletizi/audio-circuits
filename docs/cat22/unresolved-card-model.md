@@ -130,7 +130,7 @@ overrides". The text below is kept as the record of the question.
   - So the 3.81 V figure comes with the held-output assumption, and the encoder figure with
     the fitted values. Both rest on the BC414B stand-in.
   - Which input caused the gap is still not established. U34 stays open for the
-    controller to decide.
+    operator to decide.
 
 ### U36. The encoder's record-mode routing: under 1 dB with placeholder AOT values
 

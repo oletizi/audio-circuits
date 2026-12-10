@@ -29,8 +29,9 @@ BETA 1.11e-4), one shared parameter set for all four bands (operator decision 2)
   82.93 mV against 16-18 / 55-65 / 67-77 mV (Gain, Law 1, Law 2), in the harness and in the
   encoder (15.814 / 51.986 / 82.949 mV). Its output DC is in range.
 - The cause recorded in `fitting.md`, "Grid table": the shared FET trades band 2 against the
-  other three. No grid point made all four bands feasible. At the five points where band 2
-  was feasible, the other three were not.
+  other three. No point of the 18-point grid, at 100 evaluations per point, made all four
+  bands feasible (`fit-convergence.md`). At the five points where band 2 was feasible, the
+  other three were not.
 
 What this means for the curve set is in "Band 2 and the curve set" below. A refit is the
 operator's call. This plan proposes it as an option and does not perform it.
@@ -105,14 +106,14 @@ comparison, not a reference curve, and it stays as Task 5 recorded it.
 
 ### The curves
 
-| Id | Quantity | Stimulus and levels | Frequencies | Variants | Output | Analysis |
-| --- | --- | --- | --- | --- | --- | --- |
-| C1 | Small-signal frequency response: magnitude (dB) and phase (deg) of pin 4 / pin 10 | AC, 1 V at pin 10, rest operating point | 31 third-octave points | stock, studio trick, direct path, single bands | pin 4 | small-signal AC |
-| C2 | Relative phase, direct path against correction: arg(V(tp33) / V(pin 8)); with N = T - D at pin 4, arg(N / D) | as C1 | as C1 | stock, studio trick | tp33, pin 8, pin 4 | small-signal AC |
-| C3 | Static gain curve: pin 4 AC RMS against pin 10 RMS; boost = 20 log10 (on / direct path) | sine; -60 to +9.5 dBV in 1 dB steps | 40, 80, 200, 1000, 3000, 5000, 9000, 15000 Hz | stock, studio trick, direct path | pin 4 | transient, settled |
-| C4 | Frequency response at several levels: pin 4 / pin 10 (dB) | sine at -50, -40, -30, -20, -10 dBV | 31 third-octave points | stock, studio trick, direct path | pin 4 | transient, settled |
-| C5 | Maximum enhancement: boost (dB) at the lowest level, against frequency | read from C1 (stock / direct path) and checked against C3's lowest 10 dB | as C1 | stock, studio trick | pin 4 | derived from C1, C3 |
-| C6 | Detector timing: pin 4 envelope after a level step; time to 90% and to 10% of the change | sine stepped up and down by 10 and 20 dB from -50 dBV, and back | 1000, 5000 Hz | stock, studio trick | pin 4 | transient |
+| Id | Quantity | Stimulus and levels | Frequencies | Variants | Output | Analysis | §4 class |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C1 | Small-signal frequency response: magnitude (dB) and phase (deg) of pin 4 / pin 10 | AC, 1 V at pin 10, rest operating point | 31 third-octave points | stock, studio trick, direct path, single bands | pin 4 | small-signal AC | Reconstruction agreement; direct path and single bands are also non-reference combinations (§5a), for internal correctness |
+| C2 | Relative phase, direct path against correction: arg(V(tp33) / V(pin 8)); with N = T - D at pin 4, arg(N / D) | as C1 | as C1 | stock, studio trick | tp33, pin 8, pin 4 | small-signal AC | Reconstruction agreement |
+| C3 | Static gain curve: pin 4 AC RMS against pin 10 RMS; boost = 20 log10 (on / direct path) | sine; -60 to +9.5 dBV in 1 dB steps | 40, 80, 200, 1000, 3000, 5000, 9000, 15000 Hz | stock, studio trick, direct path | pin 4 | transient, settled | Reconstruction agreement; direct path also non-reference (§5a) |
+| C4 | Frequency response at several levels: pin 4 / pin 10 (dB) | sine at -50, -40, -30, -20, -10 dBV | 31 third-octave points | stock, studio trick, direct path | pin 4 | transient, settled | Reconstruction agreement; direct path also non-reference (§5a) |
+| C5 | Maximum enhancement: boost (dB) at the lowest level, against frequency | read from C1 (stock / direct path) and checked against C3's lowest 10 dB | as C1 | stock, studio trick | pin 4 | derived from C1, C3 | Reconstruction agreement |
+| C6 | Detector timing: pin 4 envelope after a level step; time to 90% and to 10% of the change | sine stepped up and down by 10 and 20 dB from -50 dBV, and back | 1000, 5000 Hz | stock, studio trick | pin 4 | transient | Reconstruction agreement |
 
 Notes on the curves:
 
@@ -142,8 +143,9 @@ mid band, 80 Hz to 3 kHz. With the card as fitted:
   centre, and its Law 1 and Law 2 outputs are 1.25 dB below and 1.23 dB above it.
 - **How far it reaches pin 4 is not measured.** The figures above are at band 2's own output.
   Nothing in this plan measures how much of that error reaches pin 4. The G4 comparison's B0
-  is 0.49 dB below G4 at 1 kHz, in the direction under-compression would give, but nothing
-  there separates band 2's share (`held-out-g4.md`, "Limits").
+  is 0.49 dB below G4 at 1 kHz. B0 is read at the lowest levels, where band 2's relevant
+  error is its low Gain output (-0.63 dB from centre), not its under-compression at Law 1
+  and Law 2; nothing there separates band 2's share (`held-out-g4.md`, "Limits").
 - **Not expected to be affected: the studio trick and the direct path.** In both, band 2's
   Rn09 is removed (decision 5), so its compressor no longer feeds the summing node. Its
   compressor still runs on the filter-driver output. Whether that loading carries any band 2
@@ -151,14 +153,28 @@ mid band, 80 Hz to 3 kHz. With the card as fitted:
 
 Options for the operator:
 
+What band 2's fit shows (`fitting.md`, "Band 2"): band 2's R208 is 10K against 47K in bands
+1, 3 and 4. R211‖R212 is 171 ohm against R210 2.7M, a gate-divider ratio of 0.99994, the
+most coupling the topology allows; R217 753k beside R218 681 gives 680.4 ohm, so R217 is
+effectively open. Both gain-law knobs are at their effective stops. The chosen FET sits on
+the grid's IDSS edge (1 mA, the datasheet minimum), and bands 1, 3 and 4 improve as IDSS
+falls.
+
 - **(a) Refit before generating.** This means refitting band 2 under a changed rule. Under
-  operator decision 2's shared FET, the grid shows no point with four feasible bands. Two
-  possibilities:
+  operator decision 2's shared FET, no grid point, at 100 evaluations per point, had four
+  feasible bands. Possibilities:
   - a per-band FET parameter set for band 2. The 360 manual says the compressor FETs are
     selected at the factory (p. 56), so the FETs are not identical across bands;
-  - a wider grid or bounds for band 2's five values.
-  Either is a change to an operator decision or to the plan's bounds, so it is the
-  operator's call. This plan does not perform it.
+  - a wider grid or bounds for band 2's five values;
+  - under decision 2 as it stands, a finer grid between IDSS 1 and 3 mA, where band 2 turns
+    from infeasible (1 mA) to feasible (3 mA) at VTO -3 V.
+  Each is the operator's call: the first two change an operator decision or the plan's
+  bounds, the third the plan's grid. This plan performs none of them. Before any of them, re-reading
+  R208 on the scan is a cheap records check, since band 2's 10K is what sets it apart.
+  - **Diagnostic, offered, not run:** map band 2's violation over Rn01‖Rn02 × Rn17 at the
+    chosen FET, with Rn11‖Rn12 held at its stop. It is about 100 harness evaluations, and
+    it separates "infeasible at this FET" from "search artifact" (band 2's stage-b search
+    stopped at its cap there; `fit-convergence.md`).
 - **(b) Generate as fitted, with band 2's state recorded** in every affected fixture. The
   stock curves in band 2's range then carry an error larger than the proposed ±0.5 dB at
   band 2's own output.
@@ -356,16 +372,21 @@ downward case reaches 0.5 dB first: it needs x = 1 - 10^(-0.5/20) = 0.0559, agai
 10^(0.5/20) - 1 = 0.0593 upward. Setting the downward move equal to the frequency-response
 figure (-0.5 dB, item 2) gives the delta column. The phase tolerance is then the phase error
 that, by itself, could use up the frequency-response tolerance in either direction. That
-keeps it consistent with the dB rows rather than adding an independent figure.
+keeps it consistent with the dB rows rather than adding an independent figure. The
+worst-alignment rule is this proposal's own construction, offered for approval; it is
+conservative, because for a pure phase rotation the error vector's direction relative to T
+is fixed by arg(N / T), so the actual move is at most the worst-alignment one.
 
 - **Stock: ±3 degrees** on the relative phase (rel, and arg(N / D) at pin 4), 20 Hz to
   20 kHz, at small signal. The smallest delta is 3.86 degrees (20 kHz), rounded down. At
   ±3 degrees the worst-case move at 20 kHz is -0.386 / +0.369 dB. ±4 degrees would exceed the
   rule there (-0.518 dB).
-- **Studio trick: ±2 degrees** on the same quantity, from 250 Hz to 20 kHz. The smallest
+- **Studio trick: ±2 degrees** on the same quantity, from 252 Hz to 20 kHz. The smallest
   delta is 2.27 degrees (1.26 kHz), rounded down. At ±2 degrees the worst-case move at
-  1.26 kHz is -0.439 / +0.418 dB. Below 250 Hz delta is 180 degrees, since no phase error can
-  move |T| by 0.5 dB, so no tolerance applies there.
+  1.26 kHz is -0.439 / +0.418 dB. At and below 200 Hz, the last sampled point with delta
+  180 degrees, no phase error can move |T| by 0.5 dB, so no tolerance applies there. The
+  lower limit is set by the grid: the onset lies between 200 and 252 Hz, and the limit runs
+  from 252 Hz, the first point with a finite delta (91.29 degrees).
 - **Pin 4's own phase (C1)** is recorded as a reference curve. No tolerance is proposed for
   it: a phase common to both paths does not change the sum, and the design record's
   criterion is the relative phase.
@@ -431,7 +452,8 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   - use another print of the figure;
   - find the same characteristic in another source.
   Any figure from these would be new evidence, set before any comparison.
-- **O3. Band 2** (item 1): refit, generate as fitted, or generate the unaffected set first.
+- **O3. Band 2** (item 1): refit, generate as fitted, or generate the unaffected set first;
+  and whether to run the band 2 diagnostic (option (a)) before deciding.
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
 
