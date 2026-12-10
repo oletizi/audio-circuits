@@ -79,6 +79,15 @@ each footprint's own pad and drill geometry. This is a through-hole board, so
 every part pad is a component hole; the via rule does not cover them. The figure
 those footprints must clear is 0.254 mm.
 
+**Departure, the h7 Seed bench board (owner, 2026-12-09, `docs/known-gaps.md`
+G339: *"You should use standard footprints."*).** Two standard KiCad library
+footprints on that board have 0.15 mm component rings:
+`Connector_USB:USB_C_Receptacle_GCT_USB4085` (J19) and
+`Package_TO_SOT_THT:TO-92_Inline` (Q1, Q3, Q4, Q5). They are kept as they are,
+and the board's `h7-seed-bench.kicad_dru` accepts their rings. Those rings are
+below the 0.254 mm figure above. PCBWay's page, as recorded here, does not say
+what happens to an order below it.
+
 ### Mounting holes
 
 The fastener is a standard M3 screw in a 3.2 mm non-plated hole. The 7.0 mm

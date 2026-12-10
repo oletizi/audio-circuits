@@ -11,3 +11,18 @@
 	(condition "B.Pad_Type == 'NPTH, mechanical'")
 	(severity error)
 )
+
+(rule "pads inside one standard footprint are judged by its own geometry (G339)"
+	(constraint clearance (min 0.15mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent")
+)
+
+(rule "component-hole rings of the USB-C receptacle and the TO-92 transistors (G339)"
+	(constraint annular_width (min 0.15mm))
+	(condition "A.Type == 'Pad' && (A.memberOfFootprint('J19') || A.memberOfFootprint('Q1') || A.memberOfFootprint('Q3') || A.memberOfFootprint('Q4') || A.memberOfFootprint('Q5'))")
+)
+
+(rule "holes inside the USB-C receptacle (G339)"
+	(constraint hole_to_hole (min 0.45mm))
+	(condition "A.Parent == B.Parent && A.memberOfFootprint('J19')")
+)

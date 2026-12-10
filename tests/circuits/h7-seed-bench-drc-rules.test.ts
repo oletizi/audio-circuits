@@ -65,3 +65,37 @@ test("silkscreen inside a washer's 3.5 radius fails DRC by the rule's name; clea
   for (const f of fired) expect(f.startsWith("error: ")).toBe(true)
   expect(washerFindings(12.5, 7.0)).toEqual([])
 }, 240_000)
+
+/** KiCad DRC on a scratch copy of the committed board with the given .kicad_dru text: the count of each violation type. */
+function violationTypes(druText: string): ReadonlyMap<string, number> {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bench-dru-g339-"))
+  try {
+    for (const f of ["h7-seed-bench.kicad_pcb", "h7-seed-bench.kicad_pro"]) fs.copyFileSync(path.join(DIR, f), path.join(dir, f))
+    fs.writeFileSync(path.join(dir, "h7-seed-bench.kicad_dru"), druText)
+    fs.writeFileSync(path.join(dir, "fp-lib-table"), fs.readFileSync(path.join(DIR, "fp-lib-table"), "utf8").split("${KIPRJMOD}").join(DIR))
+    const out = path.join(dir, "drc.json")
+    const board = path.join(dir, "h7-seed-bench.kicad_pcb")
+    spawnSync(defaultKicadCli(), ["pcb", "drc", "--format", "json", "--severity-all", "--output", out, board], { encoding: "utf8" })
+    const report: unknown = JSON.parse(fs.readFileSync(out, "utf8"))
+    if (typeof report !== "object" || report === null || !("violations" in report) || !Array.isArray(report.violations)) throw new Error(`${out}: no violations array in the DRC report`)
+    const counts = new Map<string, number>()
+    for (const v of report.violations) {
+      const type = typeof v === "object" && v !== null && "type" in v && typeof v.type === "string" ? v.type : "<no type>"
+      counts.set(type, (counts.get(type) ?? 0) + 1)
+    }
+    return counts
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+const IN_PART = ["clearance", "annular_width", "hole_to_hole"] as const
+
+test("G339: copper inside one standard footprint passes DRC under the committed rules, and fails without the G339 rules", () => {
+  const committed = violationTypes(fs.readFileSync(DRU, "utf8"))
+  for (const t of IN_PART) expect(committed.get(t) ?? 0).toBe(0)
+  const withoutG339 = fs.readFileSync(DRU, "utf8").split("\n(rule \"pads inside one standard footprint")[0]
+  expect(withoutG339).not.toContain("G339")
+  const before = violationTypes(withoutG339)
+  for (const t of IN_PART) expect(before.get(t) ?? 0).toBeGreaterThan(0)
+}, 240_000)

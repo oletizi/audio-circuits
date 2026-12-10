@@ -12,6 +12,14 @@
  *    NPTH pads are the four mounting holes (tests/circuits/h7-seed-bench-drc-rules.test.ts holds that, and shows the
  *    rule firing on a fixture and silent clear of the washer).
  *
+ * 3. G339, the owner's "You should use standard footprints": copper inside ONE standard footprint is judged by that
+ *    footprint's own geometry, not by the board's 0.25 mm clearance, 0.2 mm ring and 0.5 mm hole-to-hole. Pads of one
+ *    part may sit 0.15 mm apart (J19 USB4085, U15 DGN0008D); the component-hole rings of J19 and the TO-92_Inline
+ *    transistors Q1, Q3, Q4, Q5 may be 0.15 mm; J19's own holes may be 0.45 mm apart. The rule text and its checks
+ *    (A.Parent == B.Parent means "both pads belong to one part", shown both ways) are in
+ *    docs/h7-seed-bench/footprint-question/FACTS.md, "The rule option (ii)". The 0.15 mm rings depart from
+ *    docs/standards/pcbway-fab-rules.md's 0.254 mm component-ring line, recorded there.
+ *
  *     bun circuits/h7-seed-bench/layout/drc-rules.ts --write    writes the file; without --write, verifies it
  */
 import fs from "node:fs"
@@ -21,7 +29,35 @@ import { mountingHoleRule } from "../../../tools/pcb/mounting-hardware.ts"
 
 export const WASHER_SILK_RULE = "no silkscreen under a washer"
 
+/** G339: the parts whose standard footprints carry 0.15 mm component-hole rings (FACTS.md, "The rule option (ii)"). */
+export const THIN_RING_PARTS = ["J19", "Q1", "Q3", "Q4", "Q5"] as const
+
+/** G339: the part whose standard footprint puts its holes 0.45 mm apart. */
+export const CLOSE_HOLE_PART = "J19"
+
 const mm = (v: number): string => `${Number(v.toFixed(4))}mm`
+
+/** G339's three rules, blank-line separated: copper inside one standard footprint judged by its own geometry. */
+function standardFootprintRules(): readonly string[] {
+  const rings = THIN_RING_PARTS.map((ref) => `A.memberOfFootprint('${ref}')`).join(" || ")
+  return [
+    '(rule "pads inside one standard footprint are judged by its own geometry (G339)"',
+    "\t(constraint clearance (min 0.15mm))",
+    "\t(condition \"A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent\")",
+    ")",
+    "",
+    '(rule "component-hole rings of the USB-C receptacle and the TO-92 transistors (G339)"',
+    "\t(constraint annular_width (min 0.15mm))",
+    `\t(condition "A.Type == 'Pad' && (${rings})")`,
+    ")",
+    "",
+    '(rule "holes inside the USB-C receptacle (G339)"',
+    "\t(constraint hole_to_hole (min 0.45mm))",
+    `\t(condition "A.Parent == B.Parent && A.memberOfFootprint('${CLOSE_HOLE_PART}')")`,
+    ")",
+    "",
+  ]
+}
 
 /** The whole .kicad_dru for the bench board, from the approved rules. */
 export function benchDruText(rules: unknown, where: string): string {
@@ -35,6 +71,7 @@ export function benchDruText(rules: unknown, where: string): string {
     "\t(severity error)",
     ")",
     "",
+    ...standardFootprintRules(),
   ].join("\n")
 }
 

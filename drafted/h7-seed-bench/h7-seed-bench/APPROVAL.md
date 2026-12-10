@@ -29,7 +29,7 @@ for that file, and it goes back to the owner.
 | placement-rules.json | `b360ea17b55efb4d45619f9ae984fda8d08b688323e7baf400d356570ebf918e` |
 | placement-policy.json | `1176a9a7ccfa755641400b58726fabfe74da9b287affabe6b38a16cc7a1ba60e` |
 | route-fab-floor.txt | `637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007` |
-| h7-seed-bench.kicad_dru | `4bb0d6ec03b24a5ff74990dea1afa77f6c762ffe9f153449cdbc50f64704cca6` |
+| h7-seed-bench.kicad_dru | `306069fab0bf0a127b9eb8ede2cac5592a5cd5b9040df42a260952bc7e6739d4` |
 
 The first four hashes are of the files after one edit made on recording the approval: each file's
 "DRAFT, not approved" status text was replaced by text saying it is reviewed and owner-approved; in
@@ -37,3 +37,25 @@ placement-policy.json the routing-flag proposal's status became "ACCEPTED" under
 placement-rules.json J19's spec departure now cites G337 instead of awaiting the owner. No zone,
 rule, severity, predicate, flag or figure changed in that edit; `git diff 79444c78` on the four
 files shows the status text alone. The .kicad_dru is unchanged from 79444c78.
+
+## Amendment, 2026-12-09: the DRC rules accept the standard footprints (G339)
+
+KiCad DRC on the committed board found 50 clearance, 32 annular-width and 14 hole-to-hole reports, every
+one inside a single footprint: J19 (`Connector_USB:USB_C_Receptacle_GCT_USB4085`), Q1, Q3, Q4, Q5
+(`Package_TO_SOT_THT:TO-92_Inline`) and U15 (the TI DGN0008D VSSOP). The owner was shown
+`docs/h7-seed-bench/footprint-question/` and asked whether to keep these parts and relax the rules, or
+move four of them to other footprints. Their words, verbatim (docs/known-gaps.md G339):
+
+> You should use standard footprints. Why would you suggest using non-standard footprints?
+
+So the five footprints stay, and three rules were appended to `h7-seed-bench.kicad_dru`, the text from
+`docs/h7-seed-bench/footprint-question/FACTS.md`, "The rule option (ii)": pads inside one footprint may
+sit 0.15 mm apart; component-hole rings of J19, Q1, Q3, Q4 and Q5 may be 0.15 mm; J19's own holes may be
+0.45 mm apart. The two earlier rules (hand-assembly courtyard 2 mm, no silkscreen under a washer) are
+unchanged, and no other criteria file changed. The table above carries the new file's sha256
+(previously `4bb0d6ec03b24a5ff74990dea1afa77f6c762ffe9f153449cdbc50f64704cca6`). With the new file, DRC
+on the committed board reports 4 violations (3 silkscreen-at-edge warnings, 1 courtyard overlap C17 / MH3)
+where it reported 100.
+
+The 0.15 mm component rings are below PCBWay's published 0.254 mm component-ring figure; that departure is
+recorded in `docs/standards/pcbway-fab-rules.md`.
