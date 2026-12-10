@@ -677,3 +677,156 @@ it was measured failing on both of the review's mutations (a guard ending in `pa
 names), on copies of the source outside the engine. It fails on the unpatched engine (no gate, no guarded ladder). It does not drive the oracle end to end, which needs a kicad-cli report with unconnected
 links; the size search's next routed board is where that shows. Cost if wrong: a link that a 0.45 via would have completed is left
 unrouted and reported (engine-connected, kept-parts), instead of being routed illegally and refused by routed-survey.
+
+CR-BENCH-ENGINE-DECAPS
+
+Controller ruling R33 (Task 10), implemented: stay on the pinned v0.21.3 and fix the placer with committed local patches, after
+the 405 x 108 outline (owner decision G340) failed all four seeds for reasons more room does not fix (the diagnosis:
+.superpowers/sdd/2026-12-07-h7-seed-bench-board/task-10-405-report.md, options D1-D4). Upstream retired this seeder at v0.23.7
+(place_simple.py); a re-pin would change the approved placement-policy.json on both boards, lose G315's 2 mm --clearance path
+and need a new authored --groups input, so it is the owner's and is not done. The repository carries
+tools/krt/patches/place-seed-decaps.patch, the fourth `patch` line in krt.pin, applied after the three floor patches. What it
+changes (py_placer/placement/seeder.py, py_placer/place_seed.py, a new py_placer/placement/decap_seat.py):
+- THE CHIP A CAP IS SEATED AGAINST IS THE GRADE'S (D4). The grade's decap_distance rule (floorplan.py:947-973) measures through
+  groups.decap_tethers (groups.py:206-278): the chips are build_chip_list(min_pads=DECAP_MIN_IC_PADS=4) (chip_boundary.py:27-67)
+  less parts whose pads are collinear (groups.py:177); a cap's rail is its non-ground nets and it is tethered only when it bridges
+  exactly two nets; the distance is the cap's pad centroid to the chip's pad bounding box grown by 0.5 mm; and the cap is
+  measured against the NEAREST such chip carrying its rail. decap_seat.py states the same four things, by calling the grade's own
+  build_chip_list and _pads_are_collinear and measuring every pad (not only the netted ones the placer state keeps). The old
+  stage 2.5 took pin owners from any placed 'U' part (seeder.py:1193), so a 3-pad regulator (U1, U2 on the bench) owned C5 or C7
+  in every seed and the grade then measured them against U3.
+- EVERY BOUND CAP GETS A SITE (D1, D2). A chip's site is a cluster of its pads on the cap's rail (within 1.0 mm, as the old pass
+  2 clustered them). A cap is planned against the chips of its own block that carry its rail, or every chip carrying it when its
+  block has none; the caps of one rail and chip set go to their sites in ascending value, every site taking one before any takes
+  two (upstream v0.23.7 simple.py:897-921's idea, not its code), so a dual op-amp's single supply pin takes both its hf and bulk
+  cap, the hf one seated first and nearest. No planned cap reaches the generic centroid stage or the board centre.
+- SEATED BEFORE THE ZONE PACK FILLS ROUND THE IC (D3). A zone's planned chips are packed first, and each chip's caps are seated
+  as soon as it is, before the zone's other members; chips placed elsewhere (file-locked, must_lock, the centroid stage) have
+  their caps seated right after them too. Each cap is sought within decaps.max_distance_mm of its site, inside its zone, at the
+  2.0 mm clearance first and then the seeder's reduced ladder (reported as before).
+- A MISS IS NAMED, NOT PARKED (R33 item 1). A cap with no legal pose within the limit is seated at the nearest legal pose in its
+  zone and named in a "DECAP LIMIT:" note (cap, chip, rail, distance, reason) and in place_seed's JSON_SUMMARY decap_misses; a cap
+  the grade cannot tether (no chip carries its rail, or not two nets) is named in a note and seated as an ordinary part.
+- THE POLISH (place_seed's quench) has no decap term; a planned cap the post-polish grade finds past the limit is re-seated at its
+  site on its chip's polished pose, within the limit, beside the existing zone re-seat, or named when it cannot be.
+Not done: D5 (a decap term in the polish; the engine's own rules gate a new objective term on A/B evidence) and D6/D7.
+
+What changes for the box (R33a): its floorplan-intent.json also binds decaps at 10 mm (search radius 150) under the same grade,
+so its seeding changes the same way, toward its own criterion. A measured box comparison was started, not finished, when this was written: the box's committed board staged unprepared (its runner refuses today at the known R30 failure, so no box layout run can start), place_seed.py at the box's --clearance 0.25, seed 1, on the engine without and with the four placer patches, each graded by check_floorplan against the box's resolved intent; the Task 10 placer report carries its result. By reading, no box criterion this changes is one the change moves away from.
+
+Tests: tests/krt/placer-patches.test.ts runs the real place_seed.py CLI on throwaway boards (tests/krt/placer_fixture.py through
+tests/krt/placer-probe.py) and the engine's own grade: on `decaps` (a SOIC chip whose one V3 pin carries an hf/bulk pair, a 3-pad
+regulator on the same rail in another zone, and 40 resistors packed round the chip) both caps are planned against U2, never U1,
+and graded within the limit, seeds 1-3; on `decap_miss` a cap whose own zone is far from every chip is named in decap_misses and
+a DECAP LIMIT note. Measured on the engine without the patch: C1 seated "for U1" 50.71 mm from U2 and C2 15.70 mm from U2
+behind the packed ring, exit 4. Proof run after this patch alone: 405 x 108 seed 1 on the engine with this patch
+  and the three floor patches only (identity ...+place-seed-decaps.patch@sha256:616ae112...), staged as the size search stages a
+  candidate, in a scratch directory, through run-layout-cli, against size-search/405x108/runs/1 as baseline: decap_distance 32 -> 0
+  (all 32 planned caps landed 3.50-8.68 mm from their chip, none at reduced clearance, decap_misses empty; C3 and C4 named as
+  untethered: their rail Net-(U1-OUT) is on no 4+-pad chip); placement and final grade errors 41 -> 4 (zone_containment 8 -> 3:
+  J27, J30, J31, the stage-1 junctions; edge_connector 1 -> 1, J35); zone_exclusive 0 -> 0; reduced-clearance seats 21 -> 25;
+  drc-routed courtyards_overlap 48 -> 68 errors, unconnected items 25 -> 22; kept-parts 94 -> 91 findings; the other checks as the
+  baseline (pass engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard, routed-survey,
+  anchors-unmoved, heights, volumes, faces, orientations; fail grade, drc-routed, drc-unrouted, engine-connected, kept-parts, policy,
+  model-parity-drc; schematic-parity refused, 199 excused). Verdict fail. The courtyard rise is the search window (below), not the
+  caps: no cap sat at reduced clearance, and the extra reduced seats are zone members packed after them.
+Cost if wrong: a cap is held to the chip the grade measures rather than the one its schematic names when a rail is shared, which
+the grade accepts and an electrical review might not; and a part packed after the caps may land farther from its zone centre.
+
+CR-BENCH-ENGINE-EDGE-ZONES
+
+Ruling R33 item 2 (the diagnosis's Z1), implemented as tools/krt/patches/place-edge-zones.patch, the fifth krt.pin patch line.
+Stage 1 of the seeder (seeder.py ~1012-1060) spread every edge connector of one edge in ref order at (k+1)/(n+1) of the whole
+edge, never consulting the part's zone, and runs no legality gate; at 405 x 108 that put J27, J30 and J31 58-116 mm west of their
+controls zones (beyond the post-polish re-seat's 30 mm window, so they stayed out) and J35 in output_path's rows, from where the
+re-seat moved it into centre_west by nearest pose and off the west edge (11.50 mm setback, edge_connector). Now a connector that
+belongs to a block with a zone is laid along that zone's stretch of its declared edge: the zone's connectors on that edge, in
+ref order, with equal gaps between their courtyards and at both ends of the stretch (a set longer than the stretch is named in a
+note and seated overlapping for the later stages to part). The edge seat itself (_edge_pose, _edge_correct, edge_seat_ok and
+the band, with the 0.5 mm courtyard-to-edge seat of R31) is unchanged, and a connector with no zone is spread as before over the
+whole edge with the edge's other zoneless connectors. Not done: Z2 (a --repair pass) and Z3 (an edge-aware post-polish re-seat):
+a junction now starts in its zone, so the re-seat should not need to move one.
+What changes for the box (R33a): nothing. Its floorplan-intent.json declares no edge_connectors, so stage 1 seats nothing.
+Tests: tests/krt/placer-patches.test.ts `edge_zones`: J1 in the northern zone, J2 and J3 in the southern one, all on the west
+edge with no edge_connector or zone_containment finding and J2-J3 at least 2 mm apart. Without the patch J2 graded 8.55 mm off
+its edge. Cost if wrong: connectors of one zone are spaced by the zone's length, not by the panel's mechanical layout, which is
+the zone author's to state; a zone shorter than its connectors is named, not fixed.
+
+CR-BENCH-ENGINE-EXCLUSIVE
+
+Ruling R33 item 3 (the diagnosis's E1), implemented as tools/krt/patches/place-exclusive-zones.patch, the sixth krt.pin patch
+line: a narrow backport of upstream #797 (commit 11baa9f8c, first in v0.21.5). At v0.21.3 "exclusive" appears nowhere in the
+seeder, the polish or pose_score, so nothing in placement kept a part out of another block's exclusive zone; the grade's
+zone_exclusive (floorplan.py:806-828) has no tolerance at all, while the seeder's zone gate lets a courtyard stand its zone's
+tolerance (DEFAULT_ZONE_TOLERANCE_MM 0.5) past its own zone (seeder.py:133-140). R119 (seed_side) stood about 0.4 mm into the
+exclusive seed zone in seed 3. The patch adds one conjunct to seeder.pose_ok, the one seat predicate every seat search uses: a
+part's courtyard may not overlap (area above legality.EPS) the rect of an exclusive block it is not a member of, where that block
+declares no side or the part is on its side - exactly rule_zone_exclusive's test. The claims are put on a seat state by
+seeder.arm_exclusive_zones, called at every seat-state site: seed_from_intent (and so reseat_scope, which seeds through it),
+repair_placement, and place_seed's post-polish re-seat, which now also re-seats a part the polish walked into another block's
+exclusive zone (the v0.21.3 polish has no zone term; upstream's #702 quench gate is not backported, nor #797's census verdicts,
+measurement scripts or documentation). The graders' states are not armed, so the grade measures independently.
+THE 0.5 MM TOLERANCE, asked by R33: before the patch it did let a part stand inside an exclusive zone (R119). After it, the
+tolerance still applies to a part's containment in its OWN zone, but the new conjunct has no tolerance, so a part may not stand
+in another block's exclusive zone by any amount. That closes it for exclusive zones only; containment tolerance is unchanged.
+What changes for the box (R33a): its seed block is exclusive on the underside (J1, J2; R23 and G325), so an underside part that is
+not J1 or J2 can no longer be seated or re-seated into the Seed's plan, which is the box's own zone_exclusive criterion. See CR-BENCH-ENGINE-DECAPS for the box comparison.
+Tests: `exclusive` (an exclusive zone, a packed neighbouring zone, five unzoned resistors wired into the reserved zone), seeds 1
+and 2: no zone_exclusive finding. Without the patch: 7 and 12 findings. Cost if wrong: a part that the intent lets nowhere else
+than across a reserved zone's edge goes unseated and is named, instead of being seated into the zone.
+
+CR-BENCH-ENGINE-SEARCH-WINDOW
+
+Ruling R33 item 4 (the diagnosis's C1), implemented as tools/krt/patches/place-zone-search.patch, the seventh krt.pin patch line.
+seeder._try_place searches rings of up to SEARCH_RADIUS_MM (30 mm) round its target, and a zone-constrained part skipped the
+whole-board sweep (seeder.py:642), so in a zone wider than the 60 mm window it dropped the courtyard clearance 2.0 -> 1.0 -> 0.02
+(seeder.py:609) while room stood free elsewhere in the zone: 17-23 parts per seed at reduced clearance at 405 x 108, every one in
+input_path, output_path or centre_west, the three zones whose grown courtyards overfill the window (1.07-1.22), and they are the
+48 / 41 courtyards_overlap DRC errors of runs 1 and 3. Now, at each clearance level, after the rings at every rotation fail, a
+zone-constrained search (no max_disp) sweeps every centre at which the part can stand in its zone, on a 1.0 mm lattice aligned to
+the target, nearest first, skipping the points the rings already tried, at every rotation, before the next lower clearance. A
+capped repair (max_disp), an unconstrained part and the reduced-clearance ladder itself are unchanged; a part seated reduced is
+still noted. Decaps are sought within their limit (max_disp), so this does not move them.
+What changes for the box (R33a): its zone-packed parts that fell to reduced clearance at its --clearance 0.25 are now searched
+over their whole zone at 0.25 first, which is its own courtyard criterion (R25, G326: courtyards may touch, not overlap). See CR-BENCH-ENGINE-DECAPS for the box comparison.
+Tests: `wide_zone` (70 resistors in one 194 x 20 mm zone): no part seated at reduced clearance and none outside the zone; without
+the patch 6 at reduced clearance and 2 outside. Cost if wrong: a part can land up to a zone's length from its zone centre where
+before it sat near it at a smaller gap; the seeding of a full zone costs more time.
+
+CR-BENCH-ROUTE-ORDER
+
+Ruling R33 item 5 (the diagnosis's R1), tooling only, no engine patch. tools/pcb/run-layout.ts now routes in two route.py passes:
+the nets of the board's fine-pitch parts first (tools/pcb/route-order.ts), then "--nets *" on that output (route.py skips a net
+already routed). A part is fine-pitch when the smallest centre-to-centre distance between two of its copper pads is below the
+board's approved fab floor's via_diameter (0.8 mm on the bench): a via of the floor's size cannot stand beside a row at a smaller
+pitch, so each escape is a track squeezed out on the main grid, the escape the router loses once the board is routed round the
+part (its own log: "via 0.80mm is large for 0.65mm pitch"). The threshold is read from the floor file and refused by name if
+absent; no reference is typed anywhere. The first pass's nets are those parts' pad nets less the pour net (/GND, joined by the
+second pass's plane finalize) and nets with one pad; names are escaped for route.py's fnmatch. On the 405 x 108 seed 1 poured board
+it selects U8, U12 and U15 (0.65 mm) and 29 nets. The policy check: placement-policy.json route.allowed lists --nets ("Selects
+which nets to route; work, not limits"), route.required --fab-overrides, which both passes carry, and --no-fix-drc-settings as
+before; each argv is held to the policy by checkArgv before it runs. Both passes' logs and projects reach the fab-floor-not-relaxed
+and engine-project-fab-standard checks. R2 (--grid-step) is not done: it changes an approved file.
+What changes for the box (R33a): the same runner routes the box, whose codec has the same 0.65 mm parts and whose floor states the
+same 0.8 mm via, so a box run would route those nets first. A box run is refused before seeding today (the known R30 failure,
+tests/pcb/run-layout "seed input locks J1 and J2"), so no box route has run either way. Tests: tests/pcb/route-order.test.ts.
+Cost if wrong: the first pass's copper can wall in a later net instead (measured in scratch, routing these nets first left 3 of
+18 pad pairs open); the second pass may rip only what route.py's own rules let it.
+
+PROOF RUN AFTER ALL FIVE (R33): 405 x 108 seed 1 on the engine with all seven krt.pin patches (identity ...+place-seed-decaps
+@616ae112+place-edge-zones@1b29a67c+place-exclusive-zones@c9987b34+place-zone-search@85f68b4d) and the two-pass routing, staged as
+the size search stages a candidate, in a scratch directory, through run-layout-cli, against size-search/405x108/runs/1:
+- grade: errors 41 -> 0, placement and final (decap_distance 32 -> 0, zone_containment 8 -> 0, edge_connector 1 -> 0,
+  zone_exclusive 0 -> 0, legality passing with oob 3 / 5.192 as before); the grade, policy and acceptance predicate PASS.
+- seeding: 0 unseated, 0 parts at reduced courtyard clearance (baseline 21), decap_misses empty; the post-polish re-seat moved C3, J21, R10,
+  R63 back into their zones.
+- drc-routed: courtyards_overlap 48 -> 0; errors 48 -> 1, a router copper clearance (a Net-(U8-MC/SCL/FMT) via 0.228 mm from a
+  /CODEC_RST_N track at U8, 0.25 required), which engine-drc also fails on (it passed on the baseline); unconnected items 25 -> 16.
+- routing: the fine-pitch pass (U8, U12, U15; 29 nets) left 7 pad pairs open; after the second pass 10 pad pairs on 10 nets stay
+  open (baseline 18), all at the codec (U8, U15) plus /GND; engine-connected and kept-parts still fail (kept-parts 94 -> 96
+  findings, its count is per pad on a kept part).
+- every other check as the baseline: pass isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard,
+  routed-survey, anchors-unmoved, heights, volumes, faces, orientations; fail drc-routed, drc-unrouted, model-parity-drc;
+  schematic-parity refused (199 excused, R44 on model-parity-drc). Verdict fail.
+What is left is routing at the codec, which R2 (--grid-step, an approved-file change) and the router's own clearance are the
+owner's and the next task's to weigh; the placement now meets every rule of the approved intent at this size and seed.
