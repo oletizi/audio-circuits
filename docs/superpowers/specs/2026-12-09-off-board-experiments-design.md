@@ -1,7 +1,9 @@
 # Bench experiment circuits, and the first two: `cmos-chaos-lfo` and `vco-current-drive`
 
 **Status:** design, awaiting owner approval. Nothing is built from this yet.
-**Two questions are open to the owner** and are marked **OWNER** below.
+**One question is open to the owner**, marked **OWNER** below. The other — which
+resistance floor binds — he answered on 2026-12-10, and the answer changed the
+architecture rather than the value. See "The RANGE control".
 
 ## Revision history
 
@@ -308,7 +310,8 @@ film is a physically large part and that is the price.
 | R7 | 100K | CENTRE wiper into the summing node |
 | R11 | 33K | **summing node to `gnd` — clamps V_ctrl to 1.99 V** |
 | R8 | 47K | U2B output to Q1 base — **bounds injection into pin 6** |
-| R9 | **2K4** | **R_sense — sets the current scale AND the floor** |
+| R9 | **1K2, 1 %** | **R_sense floor — the one part enforcing note 5's 1 kΩ** |
+| RV7 | 20K | **RANGE** — in series with R9; sets how far past spec the sweep reaches |
 | R10 | 47K | R_fixed, `vco_drive` to `gnd` — sets the slow end |
 | C8 | 100pF | compensation, U2B out to in− |
 | Q1 | 2N3904 | the sink. Model at `lib/sim/models/2N3904.spice` |
@@ -359,29 +362,64 @@ control loop never reaches that bound at all** — it is a safety limit, not an
 operating point, which is the distinction revision 2 collapsed by quoting the
 saturated figure as the circuit's "fast end".
 
-**OWNER QUESTION 1 — which floor binds.** Still his, and now with the
-consequence stated that revision 2 left out. The test reads the floor from
-`DATASHEET.md`, so his ruling is one resistor:
+### The RANGE control, and why the floor stopped being a value
 
-| His ruling | R9 | Floor, nominal | Floor at 5 % worst case | Controlled fast end | Sweep | fck vs the 5 MHz recommendation |
-| --- | --- | --- | --- | --- | --- | --- |
-| Note 5, 1 kΩ | 1K2 | 1170 Ω | 1112 Ω | 46.5 ms | 12:1 | ~2.9× over |
-| ElectroSmash, 2 kΩ | **2K4 (default)** | 2283 Ω | 2169 Ω | 62.2 ms | 9:1 | ~2.2× over |
-| Recommended conditions, 9.2 kΩ | 15K | 11.37 kΩ | 10.80 kΩ | 184 ms | 3:1 | inside |
+Revisions 2 and 3 put the resistance floor to the owner as a choice between
+three resistors. He answered on 2026-12-10:
 
-R10 at 47K puts the sink-off end at 568 ms in all three — deliberately past the
-end of Table 1, where he has said he wants to be.
+> *"I want to be able to push the chip to its limits in breadboard testing...
+> that's part of the experiment"*
 
-**Three things that table says and revision 2 did not.** R9 sets the current
-*scale* as well as the floor, so these are not three floors on one circuit —
-they are **three different modulation mappings**, 12:1 against 3:1. **Only the
-9.2 kΩ ruling stays inside the recommended operating conditions**; choosing the
-default is choosing to run the clock at roughly twice the recommended maximum.
-And the values moved from revision 2's 1K1 / 2K2 / 12K because **2K2 ∥ 47K
-clears 2 kΩ by 5.1 %, which is less than a 5 % resistor's tolerance** — at 5 %
-low it measures 1997 Ω and violates the floor the row exists to honour. The
-test asserts worst case over a declared tolerance, not nominal, so a 5 % part
-cannot sneak under.
+**That makes picking any one floor the wrong shape**, so R_sense became a fixed
+resistor in series with a pot instead of a chosen value. `docs/known-gaps.md`
+**G341** records the decision.
+
+**The two bounds are different in kind, and only one of them is a limit worth
+respecting.** `DATASHEET.md` carries both: 9.2 kΩ comes from the recommended
+operating conditions and the 5 MHz clock ceiling, so going under it means out
+of spec — rising THD, rising noise, a part behaving oddly, which is the
+territory he is asking for. 1 kΩ comes from note 5 and is about **latch-up at
+power-on**: not degraded performance but a chip that may not start. **So the
+design enforces note 5 in copper and turns the recommended-conditions boundary
+into a knob.**
+
+- **R9, 1K2 at 1 %, fixed.** The only part enforcing the hazard boundary, which
+  is why it gets the tight tolerance. Worst case it holds pin 6 at 1158 Ω, 16 %
+  clear of note 5's 1 kΩ; even a 10 % part would clear it at 1053 Ω.
+- **RV7, 20K, in series.** The frontier, as a control he can turn while
+  listening.
+
+| RV7 | R_sense | Floor | Controlled fast end | Sweep | Clock vs. the 5 MHz ceiling |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 1200 Ω | 1170 Ω | 46.5 ms | 12.2:1 | **2.95× over** |
+| 1K | 2200 Ω | 2102 Ω | 59.6 ms | 9.5:1 | 2.30× over |
+| 3K | 4200 Ω | 3855 Ω | 84.1 ms | 6.8:1 | 1.63× over |
+| 6K | 7200 Ω | 6244 Ω | 116.7 ms | 4.9:1 | 1.17× over |
+| 13K8 | 15.0 kΩ | 11.37 kΩ | 184.0 ms | 3.1:1 | inside |
+| 20K | 21.2 kΩ | 14.61 kΩ | 224.6 ms | 2.5:1 | inside |
+
+R10 at 47K puts the sink-off end at 568 ms at every setting — deliberately past
+the end of Table 1.
+
+**The clamp survives the whole sweep, which is what makes this safe to hand
+him.** V_CE = V₆ − V_ctrl and V_ctrl is capped at 1.988 V by R11, so **V_CE is
+0.512 V at every RANGE setting** — independent of R_sense. Turning RANGE to
+zero cannot reintroduce the injection fault that revision 3 fixed. And if Q1
+fails collector-to-emitter short at RV7 = 0, pin 6 still sees 1170 Ω.
+
+**What this costs: R_sense sets the current scale as well as the floor**, so
+DEPTH and CENTRE recalibrate as RANGE turns, and the modulation ratio moves
+from 12.2:1 to 2.5:1 across its travel. That is inherent to a one-resistor
+sink and is documented in `BENCH.md` rather than engineered away.
+
+**Two more limits he may want, neither of them designed in.** Supply voltage is
+one: `DATASHEET.md` gives Vcc 4.5 / 5 / 5.5 V, and because pin 2's REF is
+VCC/2, moving Vcc moves V₆ and rescales every current in the table — another
+reason the measurement below comes first. Driving current *into* pin 6 is the
+other: revision 3 bounded that to ~22 µA because it was happening *by accident
+and uncontrolled*. Exploring it deliberately, from a current-limited source, is
+a different experiment, and the present design forbids it rather than
+supporting it.
 
 ## What must be transcribed first
 
@@ -406,11 +444,18 @@ Every rate figure here is a rule of thumb and is marked as one.
 - Every declared port resolves to a net the circuit carries, and every component
   sits on declared nets.
 - **The floor is checked against the datasheet document, not a number written
-  here**, and **at worst case over a declared tolerance**. Lowering R9 fails,
-  and the failure names the note it breaks.
+  here**, at **worst case over R9's declared tolerance with RV7 at zero** —
+  the pot can only raise R_sense, so its minimum is the only case that can
+  violate. The assertion is against **note 5's 1 kΩ specifically and not the
+  recommended-conditions figure**, because the owner's RANGE decision put the
+  latter under his hand and left only the latch-up bound to the copper.
+  Lowering R9 fails, and the failure names the note it breaks and says why that
+  bound is not the knob's business.
 - **V_ctrl's clamp is asserted**: the summer's maximum output keeps V_CE at or
   above 0.5 V at V₆ = 2.5 V. Removing or raising R11 fails, and the failure says
-  why pin 6 must not be driven.
+  why pin 6 must not be driven. **It is asserted at both ends of RV7's travel**,
+  because the clamp not depending on R_sense is the property that makes RANGE
+  safe to hand him.
 - **Every coupling ratio is asserted above the oscillate boundary**: for each
   coupling resistor, k at the worst case (rate pot at maximum) exceeds the
   threshold-derived minimum. Lowering a coupling resistor or raising a rate pot

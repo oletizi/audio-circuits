@@ -5234,3 +5234,48 @@ whose pour-to-washer geometry he has not been shown. A declination on a
 prototype is not a standing rule, and **CLAUDE.md** is explicit that *"a
 question he declined is not a closed question, but nobody asks him again
 unprompted."*
+
+### G341 - OWNER DECISION, 2026-12-10: pushing the PT2399 past its recommended operating conditions is part of the experiment, so the resistance floor is a control and not a chosen value
+
+Asked which of the three pin-6 resistance floors should bind the bench
+experiment that drives pin 6 - 9.2 kOhm from the recommended operating
+conditions, 2 kOhm from the ElectroSmash analysis, or 1 kOhm from the
+datasheet's note 5 - he declined the premise of the question:
+
+> *"I want to be able to push the chip to its limits in breadboard testing...
+> that's part of the experiment"*
+
+**WHAT IT DECIDES.** Not a value. It rules that the design must not pick a
+floor at all, because the frontier is the thing being explored. R_sense in
+`circuits/vco-current-drive/` is therefore a fixed 1K2 at 1 percent in series
+with a 20K pot (RANGE), spanning a controlled fast end of 46.5 ms to 224.6 ms -
+from 2.95 times the datasheet's 5 MHz clock ceiling down to inside it.
+
+**AND IT SEPARATES TWO BOUNDS THE QUESTION HAD CONFLATED, which is the part
+worth keeping.** `docs/pt2399-core/DATASHEET.md` carries both figures but they
+are not the same kind of limit. 9.2 kOhm follows from the recommended operating
+conditions and the clock ceiling: under it the part is out of spec, with rising
+THD and noise, which is the territory he is asking for. 1 kOhm is note 5 and is
+about **latch-up at power-on** - not degraded performance but a part that may
+not start. So his ruling turns the first into a knob and leaves the second
+enforced in copper. The 1 percent tolerance on the fixed resistor is there
+because it is the only part holding that bound: worst case it keeps pin 6 at
+1158 Ohm, 16 percent clear.
+
+**WHAT IT DOES NOT LICENSE.** Driving current *into* pin 6. A builder check on
+2026-12-10 found that the design's previous revision did that by accident over
+half of its control range, through a forward-biased base-collector junction,
+and `DATASHEET.md` records that pin 6's direction of programming is NOT STATED
+and that it has no maximum current figure. That fault is bounded to about 22 uA
+by a 47K base resistor and a V_ctrl clamp, and the clamp holds at every RANGE
+setting. **Exploring that direction deliberately, from a current-limited
+source, is a separate experiment he has not asked for and the design forbids.**
+
+**WHAT WOULD SETTLE THE REST.** Two further limits are undesigned, and the
+first bears on every value: Vcc is specified 4.5 / 5 / 5.5 V, and because pin
+2's REF is VCC/2, moving Vcc moves pin 6's voltage and rescales every current
+in the RANGE table. The design is sized from a 2.5 V figure the manufacturer
+does not state. A measurement on the fabricated board - pin 6 loaded and
+unloaded, and its I-V behaviour in both directions - is the open owner question
+that remains, recorded in
+`docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`.
