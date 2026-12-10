@@ -2,7 +2,9 @@
 // Step 5): per band, the stage-c result (best by compareCandidates, then the shape check),
 // its cost, evaluations and residuals; each stage's best; the chosen FET; the grid table.
 // Every log's manifest is checked against the current configuration first, so the result is
-// read only from logs that match the code as it stands.
+// read only from logs that match the code as it stands. The result's "convergence" field is
+// not written here: the logs do not carry the Nelder-Mead status, which only the stages' .out
+// done lines record. Run tools/cat22-fit/convergence.ts after this to add it.
 //   bun tools/cat22-fit/extract.ts --dir build/cat22-fit --out circuits/cat22/fit/cat35-fit-result.json
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"

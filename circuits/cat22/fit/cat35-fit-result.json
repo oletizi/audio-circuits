@@ -1601,5 +1601,920 @@
         }
       }
     }
-  ]
+  ],
+  "convergence": {
+    "note": "Nelder-Mead status per stage, band and point, from the done line of each band stage's stdout (build/cat22-fit/stage-<s>-band<n>.out), added by tools/cat22-fit/convergence.ts. extract.ts reads the .jsonl logs, which do not carry it. Budgets: 300 evaluations (a, c), 100 per grid point (b); tolerance 1e-3 (stage-config.ts).",
+    "stages": {
+      "a": {
+        "1": [
+          {
+            "vto": -3.058,
+            "beta": 0.0003207,
+            "idss": 0.0029989824347999997,
+            "converged": false,
+            "performed": 300,
+            "replayed": 0,
+            "nmEvaluations": 300,
+            "feasible": false,
+            "violation": 1.14241067014295
+          }
+        ],
+        "2": [
+          {
+            "vto": -3.058,
+            "beta": 0.0003207,
+            "idss": 0.0029989824347999997,
+            "converged": true,
+            "performed": 237,
+            "replayed": 0,
+            "nmEvaluations": 237,
+            "feasible": true,
+            "violation": 0
+          }
+        ],
+        "3": [
+          {
+            "vto": -3.058,
+            "beta": 0.0003207,
+            "idss": 0.0029989824347999997,
+            "converged": true,
+            "performed": 247,
+            "replayed": 0,
+            "nmEvaluations": 247,
+            "feasible": false,
+            "violation": 1.1242768925479645
+          }
+        ],
+        "4": [
+          {
+            "vto": -3.058,
+            "beta": 0.0003207,
+            "idss": 0.0029989824347999997,
+            "converged": true,
+            "performed": 258,
+            "replayed": 0,
+            "nmEvaluations": 258,
+            "feasible": false,
+            "violation": 1.1235517446878238
+          }
+        ]
+      },
+      "b": {
+        "1": [
+          {
+            "vto": -1,
+            "beta": 0.001,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 4.578419884470706
+          },
+          {
+            "vto": -1,
+            "beta": 0.003,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 5.578536412924358
+          },
+          {
+            "vto": -1,
+            "beta": 0.005,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 5.6028954309256935
+          },
+          {
+            "vto": -2,
+            "beta": 0.00025,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.650952322989597
+          },
+          {
+            "vto": -2,
+            "beta": 0.00075,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 3.8015357021383958
+          },
+          {
+            "vto": -2,
+            "beta": 0.00125,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 4.820394026776765
+          },
+          {
+            "vto": -3,
+            "beta": 0.00011111111111111112,
+            "idss": 0.001,
+            "converged": true,
+            "performed": 95,
+            "replayed": 0,
+            "nmEvaluations": 95,
+            "feasible": true,
+            "violation": 0
+          },
+          {
+            "vto": -3,
+            "beta": 0.0003333333333333333,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 1.2670825390733718
+          },
+          {
+            "vto": -3,
+            "beta": 0.0005555555555555556,
+            "idss": 0.004999999999999999,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 2.88311536523185
+          },
+          {
+            "vto": -4,
+            "beta": 0.0000625,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.6619556217745544
+          },
+          {
+            "vto": -4,
+            "beta": 0.0001875,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 1.04527344277266
+          },
+          {
+            "vto": -4,
+            "beta": 0.0003125,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 2.217524321473284
+          },
+          {
+            "vto": -5,
+            "beta": 0.00004,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 15.053581374466543
+          },
+          {
+            "vto": -5,
+            "beta": 0.00012,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 15.442131330065807
+          },
+          {
+            "vto": -5,
+            "beta": 0.0002,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 26.0462379337672
+          },
+          {
+            "vto": -6,
+            "beta": 0.00002777777777777778,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 99.94574841442014
+          },
+          {
+            "vto": -6,
+            "beta": 0.00008333333333333333,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 31.300137128105348
+          },
+          {
+            "vto": -6,
+            "beta": 0.0001388888888888889,
+            "idss": 0.004999999999999999,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 20.515073016591057
+          }
+        ],
+        "2": [
+          {
+            "vto": -1,
+            "beta": 0.001,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.2810040921492576
+          },
+          {
+            "vto": -1,
+            "beta": 0.003,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.2673007265452494
+          },
+          {
+            "vto": -1,
+            "beta": 0.005,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.26516235065715654
+          },
+          {
+            "vto": -2,
+            "beta": 0.00025,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": true,
+            "violation": 0
+          },
+          {
+            "vto": -2,
+            "beta": 0.00075,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": true,
+            "violation": 0
+          },
+          {
+            "vto": -2,
+            "beta": 0.00125,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": true,
+            "violation": 0
+          },
+          {
+            "vto": -3,
+            "beta": 0.00011111111111111112,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 1.6386546521273067
+          },
+          {
+            "vto": -3,
+            "beta": 0.0003333333333333333,
+            "idss": 0.003,
+            "converged": true,
+            "performed": 79,
+            "replayed": 0,
+            "nmEvaluations": 79,
+            "feasible": true,
+            "violation": 0
+          },
+          {
+            "vto": -3,
+            "beta": 0.0005555555555555556,
+            "idss": 0.004999999999999999,
+            "converged": true,
+            "performed": 89,
+            "replayed": 0,
+            "nmEvaluations": 89,
+            "feasible": true,
+            "violation": 0
+          },
+          {
+            "vto": -4,
+            "beta": 0.0000625,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 13.214963249791642
+          },
+          {
+            "vto": -4,
+            "beta": 0.0001875,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.26783202259956895
+          },
+          {
+            "vto": -4,
+            "beta": 0.0003125,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.4407519520620317
+          },
+          {
+            "vto": -5,
+            "beta": 0.00004,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 33.68682676639174
+          },
+          {
+            "vto": -5,
+            "beta": 0.00012,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 6.241912006691555
+          },
+          {
+            "vto": -5,
+            "beta": 0.0002,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 5.585565104992955
+          },
+          {
+            "vto": -6,
+            "beta": 0.00002777777777777778,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 106.1108205829326
+          },
+          {
+            "vto": -6,
+            "beta": 0.00008333333333333333,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 77.55258066552376
+          },
+          {
+            "vto": -6,
+            "beta": 0.0001388888888888889,
+            "idss": 0.004999999999999999,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 62.74750176675475
+          }
+        ],
+        "3": [
+          {
+            "vto": -1,
+            "beta": 0.001,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 99,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 2.107668132840484
+          },
+          {
+            "vto": -1,
+            "beta": 0.003,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 99,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.29272673869168553
+          },
+          {
+            "vto": -1,
+            "beta": 0.005,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 99,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 5.5380011633979995
+          },
+          {
+            "vto": -2,
+            "beta": 0.00025,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.593756474693374
+          },
+          {
+            "vto": -2,
+            "beta": 0.00075,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 3.7498978124588263
+          },
+          {
+            "vto": -2,
+            "beta": 0.00125,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 4.7642445681582135
+          },
+          {
+            "vto": -3,
+            "beta": 0.00011111111111111112,
+            "idss": 0.001,
+            "converged": true,
+            "performed": 87,
+            "replayed": 0,
+            "nmEvaluations": 87,
+            "feasible": true,
+            "violation": 0
+          },
+          {
+            "vto": -3,
+            "beta": 0.0003333333333333333,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 1.2525124000199765
+          },
+          {
+            "vto": -3,
+            "beta": 0.0005555555555555556,
+            "idss": 0.004999999999999999,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 2.8523299938049327
+          },
+          {
+            "vto": -4,
+            "beta": 0.0000625,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.5865664501762938
+          },
+          {
+            "vto": -4,
+            "beta": 0.0001875,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.9302083808906255
+          },
+          {
+            "vto": -4,
+            "beta": 0.0003125,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 2.0815651987407815
+          },
+          {
+            "vto": -5,
+            "beta": 0.00004,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 14.807362774322325
+          },
+          {
+            "vto": -5,
+            "beta": 0.00012,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 15.307845237110602
+          },
+          {
+            "vto": -5,
+            "beta": 0.0002,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 25.77284087754406
+          },
+          {
+            "vto": -6,
+            "beta": 0.00002777777777777778,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 100.22445953772255
+          },
+          {
+            "vto": -6,
+            "beta": 0.00008333333333333333,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 31.021036296931232
+          },
+          {
+            "vto": -6,
+            "beta": 0.0001388888888888889,
+            "idss": 0.004999999999999999,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 20.242021808098567
+          }
+        ],
+        "4": [
+          {
+            "vto": -1,
+            "beta": 0.001,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.3303197658321246
+          },
+          {
+            "vto": -1,
+            "beta": 0.003,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.39665987415291215
+          },
+          {
+            "vto": -1,
+            "beta": 0.005,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.2878704606727095
+          },
+          {
+            "vto": -2,
+            "beta": 0.00025,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.476533453230342
+          },
+          {
+            "vto": -2,
+            "beta": 0.00075,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 3.747634984857899
+          },
+          {
+            "vto": -2,
+            "beta": 0.00125,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 4.766285930042346
+          },
+          {
+            "vto": -3,
+            "beta": 0.00011111111111111112,
+            "idss": 0.001,
+            "converged": true,
+            "performed": 93,
+            "replayed": 0,
+            "nmEvaluations": 93,
+            "feasible": true,
+            "violation": 0
+          },
+          {
+            "vto": -3,
+            "beta": 0.0003333333333333333,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 1.2614966614178074
+          },
+          {
+            "vto": -3,
+            "beta": 0.0005555555555555556,
+            "idss": 0.004999999999999999,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 2.8568197754675717
+          },
+          {
+            "vto": -4,
+            "beta": 0.0000625,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.61652280569563
+          },
+          {
+            "vto": -4,
+            "beta": 0.0001875,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 0.9220305965210567
+          },
+          {
+            "vto": -4,
+            "beta": 0.0003125,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 2.084199400461265
+          },
+          {
+            "vto": -5,
+            "beta": 0.00004,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 14.809199236657282
+          },
+          {
+            "vto": -5,
+            "beta": 0.00012,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 15.3081789424817
+          },
+          {
+            "vto": -5,
+            "beta": 0.0002,
+            "idss": 0.005,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 25.766277220703422
+          },
+          {
+            "vto": -6,
+            "beta": 0.00002777777777777778,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 100.2327856600099
+          },
+          {
+            "vto": -6,
+            "beta": 0.00008333333333333333,
+            "idss": 0.003,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 31.031423269455967
+          },
+          {
+            "vto": -6,
+            "beta": 0.0001388888888888889,
+            "idss": 0.004999999999999999,
+            "converged": false,
+            "performed": 100,
+            "replayed": 0,
+            "nmEvaluations": 100,
+            "feasible": false,
+            "violation": 20.242345099309198
+          }
+        ]
+      },
+      "c": {
+        "1": [
+          {
+            "vto": -3,
+            "beta": 0.00011111111111111112,
+            "idss": 0.001,
+            "converged": false,
+            "performed": 300,
+            "replayed": 0,
+            "nmEvaluations": 300,
+            "feasible": true,
+            "violation": 0
+          }
+        ],
+        "2": [
+          {
+            "vto": -3,
+            "beta": 0.00011111111111111112,
+            "idss": 0.001,
+            "converged": true,
+            "performed": 230,
+            "replayed": 0,
+            "nmEvaluations": 230,
+            "feasible": false,
+            "violation": 1.6221806786535753
+          }
+        ],
+        "3": [
+          {
+            "vto": -3,
+            "beta": 0.00011111111111111112,
+            "idss": 0.001,
+            "converged": true,
+            "performed": 230,
+            "replayed": 0,
+            "nmEvaluations": 230,
+            "feasible": true,
+            "violation": 0
+          }
+        ],
+        "4": [
+          {
+            "vto": -3,
+            "beta": 0.00011111111111111112,
+            "idss": 0.001,
+            "converged": true,
+            "performed": 215,
+            "replayed": 0,
+            "nmEvaluations": 215,
+            "feasible": true,
+            "violation": 0
+          }
+        ]
+      }
+    }
+  }
 }
