@@ -43,7 +43,7 @@ function ids(network: Network): string[] {
   return network.components.map((c) => c.id).filter((id) => !id.startsWith("model_")).sort()
 }
 
-const STOCK = cat22Card({ supplied: PLACEHOLDER, bandsOff: [] })
+const STOCK = cat22Card({ supplied: PLACEHOLDER, bandsOff: [], composition: "stock", mode: "none" })
 
 describe("cat22Card: the network", () => {
   test("its sheet-part count is the number of carried sheet parts", () => {
@@ -77,14 +77,14 @@ describe("cat22Card: a band that is off loses its Rn09 and nothing else", () => 
   }
 
   test("bandsOff [1, 2], the studio trick, removes exactly R109 and R209", () => {
-    const off = cat22Card({ supplied: PLACEHOLDER, bandsOff: [1, 2] })
+    const off = cat22Card({ supplied: PLACEHOLDER, bandsOff: [1, 2], composition: "stock", mode: "none" })
     expect(ids(off)).toEqual(without([1, 2]))
     expect(STOCK.components.length - off.components.length).toBe(2)
   })
 
   for (const n of [1, 2, 3, 4] as const) {
     test(`bandsOff [${n}] removes exactly R${n}09`, () => {
-      const off = cat22Card({ supplied: PLACEHOLDER, bandsOff: [n] })
+      const off = cat22Card({ supplied: PLACEHOLDER, bandsOff: [n], composition: "stock", mode: "none" })
       expect(ids(off)).toEqual(without([n]))
       expect(ids(STOCK).filter((id) => !ids(off).includes(id)).map((id) => CAT22_DESIGNATORS[id])).toEqual([`R${n}09`])
     })

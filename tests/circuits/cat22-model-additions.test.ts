@@ -26,7 +26,7 @@ import { summingEnvironment, summingNode } from "./cat22-summing-fixture.ts"
 
 const SHEET_PARTS = CARD_BLOCKS.flatMap((b) => b.parts)
 const SHEET_PART_COUNT = 476
-const STOCK = cat22Card({ supplied: PLACEHOLDER, bandsOff: [] })
+const STOCK = cat22Card({ supplied: PLACEHOLDER, bandsOff: [], composition: "stock", mode: "none" })
 const SCALES = [0.1, 1, 10] as const
 
 // Nets every one of whose connections is a capacitor pin: no DC path of their own.

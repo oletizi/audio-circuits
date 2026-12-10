@@ -26,10 +26,11 @@
 // zeners, all off the noise-reduction path) are built but throw if a simulation reaches them
 // (docs/cat22/devices.md). The compressors' SFD108 (Dn07) has an Estimated model.
 //
-// So cat22Card cannot be simulated today: every call carries the line amplifier and the
-// power supply. There is no option for a block subset, ideal rails or the record-mode link
-// (pin 8 to pin 7). The operator chose route (b), composition options, in
-// docs/cat22/unresolved-card-model.md, U31; the large-signal plan carries it out.
+// So the stock composition cannot be simulated: it carries the line amplifier and the power
+// supply. The operator chose route (b), composition options, in
+// docs/cat22/unresolved-card-model.md, U31: the "encoder" composition (composition.ts) leaves
+// out the line amplifier, the power supply and the meter amplifier, takes its rails as ports
+// (CAT22_ENCODER_RAILS), and with mode "record" carries the S1 link from pin 8 to pin 7.
 import type { Network } from "../../lib/model/types.ts"
 import { compressorBlocks } from "./blocks/compressors.ts"
 import type { BandNumber } from "./blocks/compressors.ts"
@@ -37,16 +38,22 @@ import { FILTER_BLOCKS } from "./blocks/filters.ts"
 import { OUTPUT_BLOCKS } from "./blocks/outputs.ts"
 import { SUMMATION_BLOCKS } from "./blocks/summation.ts"
 import { buildNetwork, CARD_BLOCKS, joinBlocks } from "./build.ts"
+import { checkCompositionOptions, compositionBlocks, recordLink } from "./composition.ts"
+import type { Cat22Composition, Cat22Mode } from "./composition.ts"
 import { applyModelAdditions, CAT22_MODEL_ADDITIONS } from "./model-additions.ts"
 import type { SuppliedValues } from "./build.ts"
 import { PIN_ALIASES } from "./sheet/exclusions.ts"
 import type { SheetBlock } from "./sheet/types.ts"
 
 export type { BandNumber } from "./blocks/compressors.ts"
+export { CAT22_ENCODER_RAILS, ENCODER_OMITTED } from "./composition.ts"
+export type { Cat22Composition, Cat22Mode, EncoderRail } from "./composition.ts"
 
 export interface Cat22CardOptions {
   readonly supplied: SuppliedValues // every aot and unprinted designator; no defaults
   readonly bandsOff: readonly BandNumber[] // [] is the stock card
+  readonly composition: Cat22Composition // required; no default
+  readonly mode: Cat22Mode | "none" // "record" adds the S1 link from pin_8 to pin_7
 }
 
 function cardBlocks(bandsOff: readonly BandNumber[]): readonly SheetBlock[] {
@@ -61,11 +68,13 @@ if (stockNames !== CARD_BLOCKS.map((b) => b.block).join(",")) {
 
 // The card's ports: every net a carried block declares as a port (edge pins, rails, the
 // chassis earth, the reference point tp33, the common line), under its own name; each edge
-// pin drawn on an already-named node (PIN_ALIASES) under its pin name; and the ground port.
+// pin drawn on an already-named node (PIN_ALIASES) under its pin name, where a carried block
+// has that node (the encoder has no pin_12, so no pin N); and the ground port.
 function cardPorts(blocks: readonly SheetBlock[]): Readonly<Record<string, string>> {
   const ports: Record<string, string> = {}
+  const nets = new Set(blocks.flatMap((b) => b.parts.flatMap((p) => Object.values(p.pins))))
   for (const n of blocks.flatMap((b) => b.ports)) ports[n] = n
-  for (const alias of PIN_ALIASES) ports[alias.pin] = alias.net
+  for (const alias of PIN_ALIASES) if (nets.has(alias.net)) ports[alias.pin] = alias.net
   ports.ground = "gnd" // the port key resolveNetwork requires (lib/model/net-preference.ts)
   return ports
 }
@@ -74,8 +83,12 @@ function cardPorts(blocks: readonly SheetBlock[]): Readonly<Record<string, strin
 // U33): a leakage resistor across each electrolytic of the series pairs whose junctions have
 // no DC path, labelled "numerical stabilization". They are not sheet parts; their ids are
 // prefixed model_.
+// The composition and mode are checked at run time too, for a caller the type checker does
+// not see.
 export function cat22Card(options: Cat22CardOptions): Network {
-  const blocks = cardBlocks(options.bandsOff)
+  checkCompositionOptions(options.composition, options.mode)
+  const blocks = compositionBlocks(options.composition, cardBlocks(options.bandsOff))
   const sheet = buildNetwork(joinBlocks("cat22_card", blocks), options.supplied, cardPorts(blocks))
-  return applyModelAdditions(sheet, CAT22_MODEL_ADDITIONS)
+  const card = applyModelAdditions(sheet, CAT22_MODEL_ADDITIONS)
+  return options.mode === "record" ? recordLink(card) : card
 }
