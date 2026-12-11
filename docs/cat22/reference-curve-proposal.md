@@ -480,7 +480,9 @@ Deferred items (U37, SPF321 real parameters) and their reopening conditions are 
   (`band2-evidence.md`). The refit regressed the p. 68 check for bands 1, 3, 4 and moved the
   G4 width away from G4 (item 2). **Ruling 7** is discharged (`refit.md`).
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
-- **O5. The timing and block-size rows** have no figure from this evidence (item 2).
+- **O5. The timing and block-size rows.** Timing is resolved: ±10%, approved by the operator on
+  2026-12-11 as a model-agreement figure (`reference-curves.md`, "Timing sensitivity and the C6
+  tolerance"). The block-size row has no figure from this evidence (item 2).
   **Status: timing resolved by operator decision (2026-12-11). afterDrive is C6's timing basis
   (raw is kept as a reference measurement; it times the drive step). C6's tolerance is ±10%,
   approved, a model-agreement figure on the valid afterDrive t10/t90 times of stock and studio

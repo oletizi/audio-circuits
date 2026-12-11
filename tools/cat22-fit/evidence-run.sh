@@ -24,6 +24,7 @@ for idss in 1 1.5 2 2.5 3; do
 done
 
 run_job() {
+  set -euo pipefail
   # The status of the job command decides the line; never rely on set -e here, which bash
   # ignores inside a function called on the left of ||.
   local kind=$1
