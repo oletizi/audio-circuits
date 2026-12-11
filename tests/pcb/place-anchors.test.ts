@@ -81,6 +81,18 @@ test("every anchor lands exactly, locked, with every pad where the layout data's
   })
 }, 60000)
 
+// pcbnew.FromMM is int(mm * 1e6), a truncation: 263.9 * 1e6 is 263899999.99999997 in binary floating point, and the
+// bench board's J19 anchor at 270 x 108 landed at 263.899999 (h7 Seed bench Task 10, CR-BENCH-ANCHOR-NANOMETRE). A
+// millimetre figure is written as its NEAREST nanometre, KiCad's board unit, and read back exactly.
+test("a millimetre figure whose product with 1e6 falls just short of its nanometre count lands on that count", () => {
+  expect(263.9 * 1e6).toBeLessThan(263900000)
+  onCopy((board) => {
+    const anchors = ANCHORS.map((a) => (a.ref === "SW7" ? { ...a, x: 263.9 } : a))
+    placeAnchors(board, anchors)
+    expect(anchorMismatches(fs.readFileSync(board, "utf8"), board, anchors)).toEqual([])
+  })
+}, 60000)
+
 test("placing is idempotent, and a changed anchor moves only that part", () => {
   onCopy((board) => {
     placeAnchors(board, ANCHORS)

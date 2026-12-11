@@ -1990,3 +1990,35 @@ Two tests that failed after G343 for reasons outside the bench's behaviour: test
 five codec footprints off the bench board, so it now reads them from a fixture (tests/fixtures/pcb/back-side-pads/, made
 from the board at 79604731 by make.py there); tests/pcb/size-search.test.ts held a typed first fit of 139.7, now 137.3
 and tied to OUTLINE_SIZE.
+
+CR-BENCH-ANCHOR-NANOMETRE (Task 10; the size search refused staging 270 x 108)
+
+WHAT. The size search passed 405 x 108 and then refused to stage 270 x 108: tools/pcb/place-anchors.ts read back J19 at
+(263.899999, 73.975) where its anchor is (263.9, 73.975). The anchor is right (270 - 6.10, the receptacle's "PCB Edge"
+mark on the east edge, usb-receptacle.ts). The writer was wrong: tools/pcb/footprint-poses.py converted millimetres with
+pcbnew.FromMM, which in KiCad 10 is int(float(mm) * float(pcbIUScale.IU_PER_MM)), a TRUNCATION (read from the bindings
+with inspect.getsource, this machine's KiCad). 263.9 * 1e6 is 263899999.99999997 in binary floating point, so KiCad
+stored 263899999 nm. Walking every candidate the search derives (140..405 x 108) through the real writer found four
+sizes that would refuse: 265 (J19 at 258.899999), 270 (J19 at 263.899999), 310 and 315 (J2 at 260.310999 and
+265.310999). Sizes it never reached would have refused the same way.
+
+FIX. tools/pcb/kicad_nm.py: nm(mm) is the NEAREST integer nanometre, round(mm * IU_PER_MM). footprint-poses.py uses it for
+anchors and for parking. The read-back check is unchanged and still exact: a board coordinate is an integer nanometre
+count (pcbIUScale.IU_PER_MM = 1e6), the file states it in millimetres with six decimals, and a millimetre figure names
+exactly one count, the nearest. A figure that is not a whole count still lands on the nearest one and is refused at
+read-back. Tests that failed before the fix: tests/pcb/place-anchors.test.ts (an anchor at x 263.9 on the fixture)
+and tests/circuits/h7-seed-bench-anchor-poses.test.ts (every candidate the search derives, from the committed board and
+intent, written and read back exactly).
+
+NOT CHANGED, AND WHY. tools/pcb/update-from-schematic.py uses pcbnew.FromMM for the populate grid, so it has the same
+truncation. That grid is where footprints start before they are moved, and nothing reads it back exactly. Changing it
+would change the bytes of re-populated committed boards, and with them every size-search identity bound to those boards.
+There is a comment at that call.
+
+RESUME. A size record's identity is the input-set roles, the committed seed board's sha256 and the engine commit
+(tools/pcb/size-search.ts sizeIdentity). The writer's source is not part of it, so 405 x 108's record resumes. Its
+staged anchors held exactly under the old writer: 398.9 * 1e6 is exact.
+
+COST IF WRONG. If KiCad ever reads a six-decimal millimetre figure to some count other than the nearest one, the
+read-back refuses loudly at the anchor; it does not pass quietly. If another tool here converts with FromMM and is read
+back exactly, it will refuse the same way, and the fix is the same: use nm.
