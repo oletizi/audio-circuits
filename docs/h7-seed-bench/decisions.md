@@ -1380,3 +1380,41 @@ fine-pitch pass left Net-(U15-NR/SS) open, which it connected before. engine-drc
 drill hole clearance at (291.00, 58.90)-(291.00, 58.25). Run time: ties 15 s, fine-pitch 231 s, whole-board 1033 s,
 closing 476 s, about 29 minutes of routing against about 15. Seeds 2-4 not run: seed 1 did not clear. No tooling change
 committed.
+
+RULING R35a (controller): seed 3's courtyards_overlap is a PLACER DEFECT, recorded for its own fix later and NOT fixed
+here. On size-search 405x108 runs/3, J21 (340.09, 46.72) and TP15 (344.2, 47.3) sit 0.8456 mm apart, against G315's
+2.0 mm ("hand assembly courtyard clearance"), and drc-routed and drc-unrouted fail on it. place-seed.log line 66 records
+that the polish walked J21 out of its zone and that it was "re-seated in-zone against the polished board". A re-seat
+below the 2.0 mm clearance is an engine defect (R35a). INFERRED, not measured: the post-polish re-seat
+(seeder.reseat_zone_violators -> _try_place) seats at the full clearance first, then falls back to half and to 0.02 mm
+when the zone offers nothing; the log does not print which clearance J21 got. Settled by a patch that refuses or names a
+re-seat below the run's --clearance, with a test that fails unpatched.
+
+OPTIONS MEASURED (seed 1, scratch only; scratchpad routing-fix/). No approved file in the repository was edited. Each
+option's staged scratch copy had its own files edited and its APPROVAL.md rows re-hashed there only, so the runner would
+run it; the scratch APPROVAL.md says so. Baseline: size-search 405x108 runs/1, 4 unconnected (/GND 3, Net-(C67-Pad2) 1).
+B. VIA FLOOR 0.45/0.2 FOR THE WHOLE BOARD (opt-b, routing only from seed 1's size-search placement).
+- The scratch route-fab-floor.txt was set to via 0.45, drill 0.2, annular 0.125. The scratch h7-seed-bench.kicad_dru
+  gained a via rule (diameter 0.45, annular 0.125, hole 0.2).
+- The DRU edit was NEEDED, measured on a one-via board: the project's board-setup minimums (0.8 diameter, 0.2 annular,
+  0.3 hole) flag a 0.45/0.2 via as three errors, and a custom rule overrides them.
+- 0.45/0.2 leaves a 0.125 mm ring, below the 0.15 mm via ring PCBWay publishes for its standard tier.
+- AS THE RUNNER RUNS IT, a confound. The runner takes its fine-pitch threshold from the floor's via diameter
+  (tools/pcb/route-order.ts), so at 0.45 no part is fine-pitch, and the ties and fine-pitch passes did not run.
+  - Result: 11 unconnected (/3V3_CODEC 2, and one each on /DOUT_CODEC, /GND, /VOUTR+, /VOUTR-, /XO_OUT,
+    Net-(U15-NR/SS), Net-(U8-DOUT), Net-(U8-LRCK1), Net-(U8-MODE)).
+  - 0 DRC errors. kept-parts 85.
+  - Fail: drc-routed, engine-connected, kept-parts, model-parity-drc. schematic-parity refused. All else passes.
+  - Run time: 1392 s from pour to closing (848 s whole board, 544 s closing).
+  - 110 vias below 0.8/0.4: 108 at 0.45/0.2 and 2 at 0.6/0.35. 90 inside the codec block's extent (part centres
+    +2 mm) and 20 elsewhere.
+- B2, by hand, to separate the via floor from the threshold (opt-b2, scratchpad scripts/exp-passes.ts): the same four
+  passes as the runner, ordered by the approved 0.8 threshold, routed with the 0.45/0.2 floor, from opt-b's poured board.
+  - KiCad DRC after refill (scratch dru): 4 unconnected (/GND 1, /3V3_CODEC 1, Net-(U15-FB) 1, Net-(U16B--IN_B) 1),
+    0 errors.
+  - /GND went from 3 islands to 1, and three signal nets opened instead.
+  - Time: ties 10 s, fine-pitch 126 s, whole board 516 s, closing 325 s.
+  - 87 vias at 0.45/0.2: 38 inside the codec block's extent, 49 elsewhere (44 on /SEED_AUDIO_OUT_L and
+    /SEED_AUDIO_OUT_R). A codec-area-only exception would not have covered where the router used them.
+  - The runner's checks were not run on B2.
+- NEITHER CLEARS SEED 1. Seeds 2-4 not run for B.
