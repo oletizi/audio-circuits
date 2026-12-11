@@ -50,6 +50,8 @@ export interface SpreadEntry {
   readonly perturbedTotal: number
   // relativeSpread over the valid perturbed times: max |perturbed - nominal| / nominal.
   readonly spread: number | null
+  // The perturbation whose time sets `spread`; null where the spread is undefined.
+  readonly spreadPerturbation: string | null
   // (largest - smallest) / nominal over the nominal and the valid perturbed times.
   readonly range: number | null
   readonly reason: string | null
@@ -69,9 +71,6 @@ export interface MeasureSummary {
   readonly spreadsUndefined: number
   readonly largestSpread: { readonly value: number; readonly at: string } | null
   readonly largestRange: { readonly value: number; readonly at: string } | null
-  // raw only: ceil(100 x largest spread); null when no spread could be computed, and always
-  // null for afterDrive, a diagnostic.
-  readonly proposedPercent: number | null
 }
 
 export interface TimingSensitivity {
@@ -81,8 +80,8 @@ export interface TimingSensitivity {
 }
 
 const MEASURE_LABELS: Readonly<Record<MeasureName, string>> = {
-  raw: "raw (the approved timing)",
-  afterDrive: "afterDrive (a diagnostic, not the approved timing)",
+  raw: "raw (reference measurement: times the drive step)",
+  afterDrive: "afterDrive (C6's timing basis, by operator decision)",
 }
 
 function groupKey(j: Pick<TimingJob, "variant" | "frequencyHz">): string {
@@ -94,7 +93,7 @@ function stepKey(r: Pick<C6Record, "sequence" | "step">): string {
 }
 
 // The reason with its "<measure> <threshold>" label taken off, to tally by cause.
-function cause(reason: string, measure: MeasureName, threshold: Threshold): string {
+export function cause(reason: string, measure: MeasureName, threshold: Threshold): string {
   const label = `${measure} ${threshold}`
   const rest = reason.startsWith(label) ? reason.slice(label.length) : reason
   return rest.replace(/^(: | is )/, "")
@@ -126,17 +125,19 @@ function timeEntries(jobs: readonly TimingJob[]): TimeEntry[] {
   return out
 }
 
-function spreadEntry(nominal: TimingJob, perturbed: readonly TimingJob[], key: string, measure: MeasureName,
+// One spread: the nominal against `perturbed` (nominal excluded) at one step, measure and
+// threshold, over the valid times only.
+export function spreadEntry(nominal: TimingJob, perturbed: readonly TimingJob[], key: string, measure: MeasureName,
   threshold: Threshold): SpreadEntry {
   const hz = nominal.frequencyHz
   const n = recordFor(nominal, key)
   const nv = writerValidTime(n, measure, threshold, hz)
   const excluded: Exclusion[] = []
-  const valid: C6Record[] = []
+  const valid: { readonly perturbation: string; readonly record: C6Record; readonly seconds: number }[] = []
   for (const p of perturbed) {
     const r = recordFor(p, key)
     const v = writerValidTime(r, measure, threshold, hz)
-    if (v.valid) valid.push(r)
+    if (v.valid) valid.push({ perturbation: p.perturbation, record: r, seconds: v.seconds })
     else excluded.push({ perturbation: p.perturbation, reason: v.reason })
   }
   if (!nv.valid) excluded.unshift({ perturbation: NOMINAL_ID, reason: nv.reason })
@@ -144,17 +145,15 @@ function spreadEntry(nominal: TimingJob, perturbed: readonly TimingJob[], key: s
     variant: nominal.variant, frequencyHz: nominal.frequencyHz, sequence: n.sequence, step: n.step, measure, threshold,
     nominalSeconds: nv.valid ? nv.seconds : null, perturbedValid: valid.length, perturbedTotal: perturbed.length, excluded,
   }
-  if (!nv.valid) return { ...base, spread: null, range: null, reason: `nominal ${nv.reason}` }
-  if (valid.length === 0) return { ...base, spread: null, range: null, reason: "no valid perturbed time" }
-  const s = relativeSpread(n, valid, measure, threshold)
-  if (s.value === null) return { ...base, spread: null, range: null, reason: s.reason }
-  const seconds = [nv.seconds, ...valid.map((r) => {
-    const v = writerValidTime(r, measure, threshold, hz)
-    if (!v.valid) throw new Error("timing sensitivity: a filtered time became invalid")
-    return v.seconds
-  })]
+  const none = { spread: null, spreadPerturbation: null, range: null }
+  if (!nv.valid) return { ...base, ...none, reason: `nominal ${nv.reason}` }
+  if (valid.length === 0) return { ...base, ...none, reason: "no valid perturbed time" }
+  const s = relativeSpread(n, valid.map((v) => v.record), measure, threshold)
+  if (s.value === null) return { ...base, ...none, reason: s.reason }
+  const top = valid.reduce((a, b) => (Math.abs(b.seconds - nv.seconds) > Math.abs(a.seconds - nv.seconds) ? b : a))
+  const seconds = [nv.seconds, ...valid.map((v) => v.seconds)]
   const range = (Math.max(...seconds) - Math.min(...seconds)) / nv.seconds
-  return { ...base, spread: s.value, range, reason: null }
+  return { ...base, spread: s.value, spreadPerturbation: top.perturbation, range, reason: null }
 }
 
 function largest(spreads: readonly SpreadEntry[], pick: (s: SpreadEntry) => number | null): MeasureSummary["largestSpread"] {
@@ -188,14 +187,19 @@ function summarize(measure: MeasureName, times: readonly TimeEntry[], spreads: r
     excluded: mine.filter((t) => t.exclusion !== null).length, exclusionsByReason: byReason,
     spreadsComputed: computed.length, spreadsUndefined: ms.length - computed.length,
     largestSpread: top, largestRange: largest(ms, (s) => s.range),
-    // afterDrive is a diagnostic: it carries no proposal.
-    proposedPercent: measure !== "raw" || top === null ? null : Math.ceil(top.value * 100 - 1e-9),
   }
 }
 
 // `perturbationIds` is every perturbation expected for each (variant, frequency), nominal
 // included; a missing or unexpected one throws.
-export function timingSensitivity(jobs: readonly TimingJob[], perturbationIds: readonly string[]): TimingSensitivity {
+export interface TimingGroup {
+  readonly nominal: TimingJob
+  readonly perturbed: readonly TimingJob[] // nominal excluded
+}
+
+// The jobs by (variant, frequency). `perturbationIds` is every perturbation expected for each,
+// nominal included; a missing or unexpected one throws.
+export function groupTimingJobs(jobs: readonly TimingJob[], perturbationIds: readonly string[]): readonly TimingGroup[] {
   if (!perturbationIds.includes(NOMINAL_ID)) throw new Error("timing sensitivity: the perturbations must include nominal")
   const groups = new Map<string, TimingJob[]>()
   for (const j of jobs) {
@@ -204,19 +208,28 @@ export function timingSensitivity(jobs: readonly TimingJob[], perturbationIds: r
     groups.set(groupKey(j), list)
   }
   if (groups.size === 0) throw new Error("timing sensitivity: no jobs")
-  const spreads: SpreadEntry[] = []
-  for (const [key, list] of groups) {
+  const want = [...perturbationIds].sort()
+  return [...groups].map(([key, list]) => {
     const ids = list.map((j) => j.perturbation).sort()
-    const want = [...perturbationIds].sort()
     if (ids.length !== want.length || ids.some((id, i) => id !== want[i])) {
       throw new Error(`timing sensitivity: ${key} has perturbations [${ids.join(", ")}], expected [${want.join(", ")}]`)
     }
     const nominal = list.find((j) => j.perturbation === NOMINAL_ID)
     if (nominal === undefined) throw new Error(`timing sensitivity: ${key} has no nominal job`)
-    const perturbed = list.filter((j) => j.perturbation !== NOMINAL_ID)
-    for (const r of nominal.records) {
+    return { nominal, perturbed: list.filter((j) => j.perturbation !== NOMINAL_ID) }
+  })
+}
+
+export function stepKeys(group: TimingGroup): readonly string[] {
+  return group.nominal.records.map(stepKey)
+}
+
+export function timingSensitivity(jobs: readonly TimingJob[], perturbationIds: readonly string[]): TimingSensitivity {
+  const spreads: SpreadEntry[] = []
+  for (const g of groupTimingJobs(jobs, perturbationIds)) {
+    for (const key of stepKeys(g)) {
       for (const measure of MEASURES) {
-        for (const threshold of THRESHOLDS) spreads.push(spreadEntry(nominal, perturbed, stepKey(r), measure, threshold))
+        for (const threshold of THRESHOLDS) spreads.push(spreadEntry(g.nominal, g.perturbed, key, measure, threshold))
       }
     }
   }

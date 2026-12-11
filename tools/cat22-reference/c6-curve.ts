@@ -141,21 +141,26 @@ export function c6Series(variant: VariantId, frequencyHz: number, records: reado
   }
 }
 
+export const C6_SECTION = "\"Timing sensitivity and the proposed C6 tolerance\""
+
 export const C6_TOLERANCE: Tolerance = {
-  quantity: "Detector timing: t10 and t90 of the raw pin 4 envelope after a level step", plusMinus: 10, unit: "percent",
-  appliesTo: "raw t10 and t90 where valid; 1000 and 5000 Hz; stock and studio trick", status: "provisional",
-  note: "The §9.7 figure (within 10% of the characterised reference), kept provisional: this evidence gives no "
-    + "figure. No timing figure is proposed; the open operator question is in docs/cat22/reference-curves.md, section \"Timing sensitivity: a proposal for the operator\".",
+  quantity: "Detector timing: afterDrive t10 and t90, the detector's own response after the drive change",
+  plusMinus: 10, unit: "percent",
+  appliesTo: "afterDrive t10 and t90 where valid; 1000 and 5000 Hz; stock and studio trick", status: "provisional",
+  note: "The §9.7 figure (within 10% of the characterised reference), kept provisional until the operator approves "
+    + "a figure. afterDrive is C6's timing basis by operator decision (2026-12-11). Two figures are proposed, for "
+    + `operator approval, in docs/cat22/reference-curves.md, section ${C6_SECTION}.`,
 }
 
 const C6_STIMULUS = "Sine at pin 10 (ideal source, 0 ohm, 0 V offset) at 1000 and 5000 Hz, its level stepped at 2 s; "
   + "stop 6 s; pin 4 read at 1e12 ohm. Four sequences from -50 dBV: up 10 dB, up 20 dB, down 10 dB, down 20 dB, "
   + "each with a step away and a step back to -50 dBV. Each step is its own run, from its starting level held "
   + "from 0 s to 2 s, so a back step starts from a settled away level, not from the away run's last state. "
-  + "Times are counted from the step. raw (the approved timing): 10% and 90% of the whole change of the "
-  + "per-cycle AC RMS envelope, from the mean of the 20 cycles before the step to the mean of the last 20 cycles. "
-  + "afterDrive (a diagnostic, not the approved timing): the same thresholds over the change from the first "
-  + "whole cycle after the step to the final value."
+  + "Times are counted from the step, from the per-cycle AC RMS envelope; the final value is the mean of the last "
+  + "20 cycles. afterDrive (C6's timing basis, by operator decision): 10% and 90% of the change from the first "
+  + "whole cycle after the step to the final value, the detector's own response after the drive change. raw "
+  + "(reference measurement: times the drive step): 10% and 90% of the whole change from the mean of the 20 "
+  + "cycles before the step."
 
 const C6_SETTLING = "The approved settling rule on the trace: the AC RMS of two whole 20-cycle windows agree within "
   + "0.2%. preSettled: the two windows ending at the step; settled: the two ending at the stop. Unsettled records "
@@ -172,8 +177,11 @@ const C6_NOTES: readonly string[] = [
   + "or when one crossing is not resolved (so the span cannot be checked) and the other lies under 3 cycles "
   + "after the step. The envelope has one value per cycle, so such a time is an interpolation between the first "
   + "cycle values, not a resolved motion.",
-  "afterDrive is a diagnostic, not the approved timing: it times the detector's motion after the first-cycle "
-  + "drive change. Whether it may stand in for raw is the operator's decision.",
+  "afterDrive is the primary timing measure: by operator decision (2026-12-11) it is C6's timing basis, the "
+  + "detector's own response after the drive change, and the tolerance applies to it. raw is a reference "
+  + "measurement (it times the drive step): the direct path carries the step to pin 4 within the first cycle, so "
+  + "raw times the input step at any resolution. The column order is unchanged (raw columns first); read the "
+  + "afterDrive columns as the measurement.",
   "peakProgress is the largest raw progress after the step (0 at the pre-step level, 1 at the final level); "
   + "above 1 the envelope overshoots its final level.",
 ]
@@ -184,7 +192,8 @@ export function buildC6Fixture(dir: string, manifest: JobManifest, makeProvenanc
   const commit = sharedLaunchCommit(loaded)
   return {
     format: "cat22-reference-curve", curve: "C6",
-    quantity: "Detector timing: seconds from a level step to 10% and 90% of the pin 4 envelope's change",
+    quantity: "Detector timing: seconds from a level step to 10% and 90% of the pin 4 envelope's change after the "
+      + "drive change (afterDrive, the basis); raw kept as a reference",
     provenance: makeProvenance("transient, level step", C6_STIMULUS, C6_SETTLING, commit),
     tolerances: [C6_TOLERANCE],
     series: loaded.map((l) => c6Series(l.job.variant, l.job.frequencyHz, l.records)),

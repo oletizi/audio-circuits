@@ -13,6 +13,9 @@ import { c2Series } from "./ac-curves.ts"
 import { loadC6Jobs, sharedLaunchCommit } from "./c6-curve.ts"
 import { measurementManifest } from "./job-log.ts"
 import { phaseSensitivity, timingSensitivity } from "./sensitivity.ts"
+import { afterDriveProposal } from "./timing-proposal.ts"
+
+const VTO_4 = "vto-4"
 
 const ROOT = path.resolve(import.meta.dir, "../..")
 const OUT = path.join(ROOT, "docs/cat22/data/sensitivity.json")
@@ -37,10 +40,15 @@ async function main(): Promise<void> {
   const dir = logsDir(process.argv.slice(2))
   const loaded = loadC6Jobs(dir, measurementManifest(), () => true)
   const launch = sharedLaunchCommit(loaded)
-  const timing = timingSensitivity(
-    loaded.map((l) => ({ variant: l.job.variant, frequencyHz: l.job.frequencyHz, perturbation: l.job.perturbation, records: l.records })),
-    PERTURBATIONS.map((p) => p.id),
-  )
+  const jobs = loaded.map((l) => ({ variant: l.job.variant, frequencyHz: l.job.frequencyHz, perturbation: l.job.perturbation, records: l.records }))
+  const ids = PERTURBATIONS.map((p) => p.id)
+  const timing = timingSensitivity(jobs, ids)
+  if (!ids.includes(VTO_4)) throw new Error(`write-sensitivity: no ${VTO_4} perturbation to leave out of proposal A`)
+  const perturbed = ids.filter((id) => id !== NOMINAL.id)
+  const proposals = [
+    afterDriveProposal("A", jobs, ids, perturbed.filter((id) => id !== VTO_4)),
+    afterDriveProposal("B", jobs, ids, perturbed),
+  ]
 
   const phase = []
   for (const band of PHASE_BANDS) {
@@ -61,7 +69,10 @@ async function main(): Promise<void> {
       + "x0.1 and x10, FET VTO -2 and -4 V, IDSS 1 and 2 mA). (a) C6 timing: every time, valid or not, and the "
       + "spread per (variant, frequency, step, measure, threshold) over the valid times only, with each "
       + "exclusion and its reason. spread = max |perturbed - nominal| / nominal (relativeSpread, timing.ts); "
-      + "range = (largest - smallest) / nominal. raw is the approved timing; afterDrive is a diagnostic. "
+      + "range = (largest - smallest) / nominal. By operator decision (2026-12-11) afterDrive is C6's timing "
+      + "basis; raw is kept as a reference measurement (it times the drive step) and carries no proposal. "
+      + "timingProposals: the proposed C6 tolerance over the valid afterDrive times, the largest relativeSpread "
+      + "rounded up to a whole percent: A over the perturbations without VTO -4 V, B over all six. "
       + "(b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), "
       + "and the change of deltaDeg's minimum. Any proposal from these figures is proposed, for operator "
       + "approval; no approved figure is changed. The C2 phase sweeps ran at the writer "
@@ -72,12 +83,13 @@ async function main(): Promise<void> {
       null, launch),
     perturbations: PERTURBATIONS.map((p) => p.id),
     timing,
+    timingProposals: proposals,
     phase,
   }
   fs.mkdirSync(path.dirname(OUT), { recursive: true })
   fs.writeFileSync(OUT, `${JSON.stringify(record, null, 1)}\n`)
   console.log(`wrote ${OUT}`)
-  console.log(JSON.stringify({ summary: timing.summary, phase }, null, 1))
+  console.log(JSON.stringify({ summary: timing.summary, proposals, phase }, null, 1))
 }
 
 await main()

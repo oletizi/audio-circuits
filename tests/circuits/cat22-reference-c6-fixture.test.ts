@@ -145,7 +145,12 @@ describe("C6 fixture", () => {
     expect(fixture.provenance.method.analysis).toBe("transient, level step")
     expect(fixture.provenance.method.stimulus).toMatch(/its own run/)
     expect(fixture.provenance.method.stimulus).toMatch(/settled away level/)
-    expect(fixture.notes.join(" ")).toMatch(/diagnostic/)
+    expect(fixture.notes.join(" ")).toMatch(/afterDrive is the primary timing measure/)
+    expect(fixture.notes.join(" ")).toMatch(/raw is a reference measurement/)
+    expect(fixture.tolerances[0]?.appliesTo).toMatch(/^afterDrive t10 and t90/)
+    expect(fixture.tolerances[0]?.note).toMatch(/Two figures are proposed, for operator approval/)
+    expect(fixture.tolerances[0]?.note).toContain("Timing sensitivity and the proposed C6 tolerance")
+    expect(fixture.provenance.method.stimulus).toMatch(/afterDrive \(C6's timing basis/)
     expect(fixture.provenance.measurementCommit).toBe("commitA")
   })
 
