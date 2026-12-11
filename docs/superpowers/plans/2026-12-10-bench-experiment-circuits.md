@@ -190,7 +190,7 @@ already exists inside `pt2399-pin6-current.test.ts` moves out rather than being 
 - Create: `tests/circuits/pt2399-datasheet.test.ts`
 - Modify: `tests/circuits/pt2399-pin6-current.test.ts` — delete its local `Row`, `quantity`,
   `tableOne`, `impliedVolts`, `ES_SCALE`, `ES_ASYMPTOTE` and `FLOOR_OHMS` and import them.
-  Its seven `test(...)` blocks keep their assertions unchanged.
+  Its six `test(...)` blocks keep their assertions unchanged.
 
 **Interfaces:**
 - Consumes: nothing.
@@ -213,8 +213,10 @@ Each parser throws when its anchor is gone, naming the anchor and the file, the 
 existing `tableOne` does. `noteFiveFloorOhms` reads the ohms out of the note's quoted
 sentence (`We do not recommend the “R” value below 1KΩ when power on.`) rather than carrying
 `1000`; `resetMilliseconds` reads the `Reset Time = 400 ms` line; `iccMaxMilliamps` reads the
-maximum cell of the recommended-conditions `Supply current | Icc` row; `vccRecommended` reads
-that table's `Vcc` row.
+maximum cell of the AC-characteristics `Supply current | Icc` row — **the
+recommended-conditions table has no Icc row**, it carries only `Vcc` and `fck`, and the one
+other Icc row in the document is the absolute maximum, 100 mA, which is a different claim;
+`vccRecommended` reads the recommended-conditions `Vcc` row.
 
 - [ ] **Step 1: Write the failing test** at `tests/circuits/pt2399-datasheet.test.ts`
 
