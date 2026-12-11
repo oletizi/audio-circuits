@@ -3,7 +3,7 @@ import { CAT22_SUPPLIED } from "../../circuits/cat22/fitted-values.ts"
 import { cat22Card, cat22CardWith } from "../../circuits/cat22/index.ts"
 import { CAT22_MODEL_ADDITIONS } from "../../circuits/cat22/model-additions.ts"
 import { abs } from "../../circuits/cat22/reference/ac.ts"
-import { acSamples, NOMINAL, PERTURBATIONS, referenceNetwork, VARIANTS, withPerturbation } from "../../circuits/cat22/reference/network.ts"
+import { acSamples, FIXTURE_SWEEP, NOMINAL, referenceDeck, PERTURBATIONS, referenceNetwork, VARIANTS, withPerturbation } from "../../circuits/cat22/reference/network.ts"
 import { VARIANT_IDS } from "../../circuits/cat22/reference/format.ts"
 
 const options = { supplied: CAT22_SUPPLIED, composition: "encoder", mode: "record", bandsOff: [] } as const
@@ -24,6 +24,14 @@ describe("variants", () => {
     expect(VARIANTS["band-3"].bandsOff).toEqual([1, 2, 4])
     expect(VARIANTS["band-3"].internalCorrectnessOnly).toBe(true)
     expect(VARIANTS.stock.internalCorrectnessOnly).toBe(false)
+    expect(VARIANTS["studio-trick"].internalCorrectnessOnly).toBe(false)
+    for (const id of ["direct-path", "band-1", "band-2", "band-3", "band-4"] as const) {
+      expect(VARIANTS[id].internalCorrectnessOnly).toBe(true)
+    }
+    expect(VARIANTS["direct-path"].label).toBe("Direct path (non-reference combination)")
+    for (const n of [1, 2, 3, 4] as const) {
+      expect(VARIANTS[`band-${n}`].label).toBe(`Band ${n} only (non-reference combination, internal correctness)`)
+    }
   })
 
   test("band-3 drops R109, R209 and R409 only, and keeps every compressor's FETs and rectifier diodes", () => {
@@ -77,6 +85,33 @@ describe("perturbations", () => {
     expect(out).toContain("VTO=-4.000000000000e+0")
     expect(out).toContain("LAMBDA=0")
     expect(() => withPerturbation("* none\n.end\n", NOMINAL)).toThrow(/SPF321_SHUNT/)
+  })
+})
+
+describe("referenceDeck", () => {
+  const find = (id: string) => {
+    const p = PERTURBATIONS.find((q) => q.id === id)
+    if (p === undefined) throw new Error(id)
+    return p
+  }
+  const fetLine = (deck: string): string => {
+    const line = deck.split("\n").find((l) => /^\.model\s+SPF321_SHUNT\s/i.test(l))
+    if (line === undefined) throw new Error("no SPF321_SHUNT line")
+    return line
+  }
+
+  test("idss-1 changes BETA on the model line", () => {
+    const a = referenceDeck("stock", NOMINAL, FIXTURE_SWEEP)
+    const b = referenceDeck("stock", find("idss-1"), FIXTURE_SWEEP)
+    expect(fetLine(b)).not.toEqual(fetLine(a))
+    expect(fetLine(b).toLowerCase()).toContain(`beta=${(0.001 / 9).toExponential(12)}`)
+  })
+
+  test("leakage-x10 leaves the model line alone but changes the deck", () => {
+    const a = referenceDeck("stock", NOMINAL, FIXTURE_SWEEP)
+    const b = referenceDeck("stock", find("leakage-x10"), FIXTURE_SWEEP)
+    expect(fetLine(b)).toEqual(fetLine(a))
+    expect(b).not.toEqual(a)
   })
 })
 

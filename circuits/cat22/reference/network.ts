@@ -9,7 +9,8 @@
 import { resolveNetwork } from "../../../lib/model/control-state.ts"
 import type { ResolvedNetwork } from "../../../lib/model/control-state.ts"
 import type { Network } from "../../../lib/model/types.ts"
-import type { OperatingPointEnvironment } from "../../../lib/sim/netlist.ts"
+import { toSpiceNetlist } from "../../../lib/sim/netlist.ts"
+import type { OperatingPointEnvironment, SweepModel } from "../../../lib/sim/netlist.ts"
 import { CAT22_SUPPLIED } from "../fitted-values.ts"
 import { OUTPUT_LOAD_OHMS } from "../fit/cat35-measure.ts"
 import { withFetCandidate, modelFileFet } from "../fit/fet-candidate.ts"
@@ -18,7 +19,7 @@ import { CAT22_ENCODER_RAILS, cat22CardWith } from "../index.ts"
 import type { BandNumber } from "../index.ts"
 import { REFINE_IDSS_MA } from "../../../tools/cat22-fit/evidence.ts"
 import { scaledAdditions } from "../model-additions.ts"
-import { sweepNets } from "./ac.ts"
+import { sweepDeck } from "./ac.ts"
 import type { Sample } from "./ac.ts"
 import type { VariantId } from "./format.ts"
 
@@ -31,11 +32,11 @@ export interface Variant {
 export const VARIANTS: Readonly<Record<VariantId, Variant>> = {
   stock: { bandsOff: [], label: "Stock", internalCorrectnessOnly: false },
   "studio-trick": { bandsOff: [1, 2], label: "Studio trick (estimated)", internalCorrectnessOnly: false },
-  "direct-path": { bandsOff: [1, 2, 3, 4], label: "Direct path", internalCorrectnessOnly: false },
-  "band-1": { bandsOff: [2, 3, 4], label: "Band 1 only", internalCorrectnessOnly: true },
-  "band-2": { bandsOff: [1, 3, 4], label: "Band 2 only", internalCorrectnessOnly: true },
-  "band-3": { bandsOff: [1, 2, 4], label: "Band 3 only", internalCorrectnessOnly: true },
-  "band-4": { bandsOff: [1, 2, 3], label: "Band 4 only", internalCorrectnessOnly: true },
+  "direct-path": { bandsOff: [1, 2, 3, 4], label: "Direct path (non-reference combination)", internalCorrectnessOnly: true },
+  "band-1": { bandsOff: [2, 3, 4], label: "Band 1 only (non-reference combination, internal correctness)", internalCorrectnessOnly: true },
+  "band-2": { bandsOff: [1, 3, 4], label: "Band 2 only (non-reference combination, internal correctness)", internalCorrectnessOnly: true },
+  "band-3": { bandsOff: [1, 2, 4], label: "Band 3 only (non-reference combination, internal correctness)", internalCorrectnessOnly: true },
+  "band-4": { bandsOff: [1, 2, 3], label: "Band 4 only (non-reference combination, internal correctness)", internalCorrectnessOnly: true },
 }
 
 export interface Perturbation {
@@ -75,8 +76,8 @@ function card(variant: VariantId, perturbation: Perturbation): Network {
   )
 }
 
-// The reference card in `variant`, with the perturbation's leakage scale applied. The FET
-// part of a perturbation is applied to the emitted deck (withPerturbation).
+// The reference card in `variant`, with the perturbation's leakage scale applied. It does NOT
+// carry the perturbation's FET (a deck property): use referenceDeck to emit a deck.
 export function referenceNetwork(variant: VariantId, perturbation: Perturbation): ResolvedNetwork {
   return resolveNetwork(card(variant, perturbation), { potPositions: {}, switchPositions: {} })
 }
@@ -98,15 +99,22 @@ const ENVIRONMENT: OperatingPointEnvironment = {
 // 1002.37 Hz, which the records label "1000").
 export const FIXTURE_SWEEP = { pointsPerDecade: 10, startHz: 20, stopHz: 20_000 }
 
+// The AC deck of the reference network with the perturbation fully applied: leakage scale in
+// the network, FET on the SPF321_SHUNT model line. Any caller that needs a deck must use
+// this, not referenceNetwork + toSpiceNetlist, which would carry the nominal FET.
+export function referenceDeck(variant: VariantId, perturbation: Perturbation, sweep: SweepModel): string {
+  const resolved = referenceNetwork(variant, perturbation)
+  return withPerturbation(toSpiceNetlist(resolved, { ...ENVIRONMENT, sweep }), perturbation)
+}
+
 // Complex voltages at `nets`: on the fixture grid, or at exactly `frequenciesHz`.
 export async function acSamples(variant: VariantId, perturbation: Perturbation, nets: readonly string[],
   frequenciesHz?: readonly number[]): Promise<readonly Sample[]> {
-  const network = card(variant, perturbation)
-  const rewrite = (deck: string): string => withPerturbation(deck, perturbation)
-  if (frequenciesHz === undefined) return sweepNets(network, ENVIRONMENT, FIXTURE_SWEEP, nets, rewrite)
+  if (frequenciesHz === undefined) return sweepDeck(referenceDeck(variant, perturbation, FIXTURE_SWEEP), nets)
   const out: Sample[] = []
   for (const hz of frequenciesHz) {
-    const one = await sweepNets(network, ENVIRONMENT, { pointsPerDecade: 1, startHz: hz, stopHz: hz }, nets, rewrite)
+    const one = await sweepDeck(
+      referenceDeck(variant, perturbation, { pointsPerDecade: 1, startHz: hz, stopHz: hz }), nets)
     if (one.length !== 1) throw new Error(`expected one sweep point at ${hz} Hz, got ${one.length}`)
     out.push(...one)
   }
