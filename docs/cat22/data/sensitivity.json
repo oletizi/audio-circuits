@@ -3,7 +3,7 @@
  "source": "tools/cat22-reference/write-sensitivity.ts",
  "provenance": {
   "measurementCommit": "98fa6eba2085f4224e50449ffa2fef5b3e5276f0",
-  "writerCommit": "f7f4adb5683732a980a8ad0808d7abe461a2b717",
+  "writerCommit": "b9b1d81849765952c83eb71ee1409648fade46fc",
   "runtime": {
    "engine": "1.5.8",
    "bun": "1.3.8"
@@ -3274,8 +3274,8 @@
     "threshold": "t10",
     "status": "resolved",
     "crossingSeconds": 0.00010170153416654399,
-    "validSeconds": 0.00010170153416654399,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -3430,8 +3430,8 @@
     "threshold": "t10",
     "status": "resolved",
     "crossingSeconds": 0.0001217932694391542,
-    "validSeconds": 0.0001217932694391542,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -4106,8 +4106,8 @@
     "threshold": "t10",
     "status": "resolved",
     "crossingSeconds": 0.00010203498857449652,
-    "validSeconds": 0.00010203498857449652,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -4366,8 +4366,8 @@
     "threshold": "t10",
     "status": "resolved",
     "crossingSeconds": 0.0002879142539380881,
-    "validSeconds": 0.0002879142539380881,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -4522,8 +4522,8 @@
     "threshold": "t10",
     "status": "resolved",
     "crossingSeconds": 0.00010170155400561892,
-    "validSeconds": 0.00010170155400561892,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -5042,8 +5042,8 @@
     "threshold": "t10",
     "status": "resolved",
     "crossingSeconds": 0.00012172613986045238,
-    "validSeconds": 0.00012172613986045238,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -5354,8 +5354,8 @@
     "threshold": "t10",
     "status": "resolved",
     "crossingSeconds": 0.00010170158668444366,
-    "validSeconds": 0.00010170158668444366,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -5770,8 +5770,8 @@
     "threshold": "t10",
     "status": "resolved",
     "crossingSeconds": 0.00010170156183392835,
-    "validSeconds": 0.00010170156183392835,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -6069,8 +6069,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0011811539637426559,
-    "validSeconds": 0.0011811539637426559,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -6225,8 +6225,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0011760241131238698,
-    "validSeconds": 0.0011760241131238698,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -6485,8 +6485,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0009787019981936551,
-    "validSeconds": 0.0009787019981936551,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -6641,8 +6641,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0009324777908002561,
-    "validSeconds": 0.0009324777908002561,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -6901,8 +6901,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.001178166711711753,
-    "validSeconds": 0.001178166711711753,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -7057,8 +7057,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0011763393730280958,
-    "validSeconds": 0.0011763393730280958,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -7317,8 +7317,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.001174056864723109,
-    "validSeconds": 0.001174056864723109,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -7473,8 +7473,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0011760240297048648,
-    "validSeconds": 0.0011760240297048648,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -8149,8 +8149,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0011803287885632473,
-    "validSeconds": 0.0011803287885632473,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -8305,8 +8305,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0011760239588889105,
-    "validSeconds": 0.0011760239588889105,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -8565,8 +8565,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00117592548908879,
-    "validSeconds": 0.00117592548908879,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -8721,8 +8721,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0011760240730487646,
-    "validSeconds": 0.0011760240730487646,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -8877,8 +8877,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00015875119159203518,
-    "validSeconds": 0.00015875119159203518,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -8981,8 +8981,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00010668080325479043,
-    "validSeconds": 0.00010668080325479043,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9033,8 +9033,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00021866806346042123,
-    "validSeconds": 0.00021866806346042123,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9085,8 +9085,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0001959893572295537,
-    "validSeconds": 0.0001959893572295537,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9137,8 +9137,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0002277759554959353,
-    "validSeconds": 0.0002277759554959353,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9189,8 +9189,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019174148267101778,
-    "validSeconds": 0.00019174148267101778,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9241,8 +9241,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0001574842421146785,
-    "validSeconds": 0.0001574842421146785,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9293,8 +9293,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019522675661751864,
-    "validSeconds": 0.00019522675661751864,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9449,8 +9449,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00021136286657946833,
-    "validSeconds": 0.00021136286657946833,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9501,8 +9501,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0001888080980298671,
-    "validSeconds": 0.0001888080980298671,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9553,8 +9553,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00022171783625752226,
-    "validSeconds": 0.00022171783625752226,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9605,8 +9605,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00018450214747533974,
-    "validSeconds": 0.00018450214747533974,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9709,8 +9709,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00015751207211716638,
-    "validSeconds": 0.00015751207211716638,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9813,8 +9813,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00010682452841368783,
-    "validSeconds": 0.00010682452841368783,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9865,8 +9865,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00021872028788272275,
-    "validSeconds": 0.00021872028788272275,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9917,8 +9917,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019607069621941465,
-    "validSeconds": 0.00019607069621941465,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -9969,8 +9969,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00022781256046611209,
-    "validSeconds": 0.00022781256046611209,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10021,8 +10021,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0001918173688818291,
-    "validSeconds": 0.0001918173688818291,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10073,8 +10073,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019536121245549738,
-    "validSeconds": 0.00019536121245549738,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10125,8 +10125,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0002184595061074718,
-    "validSeconds": 0.0002184595061074718,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10229,8 +10229,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0002040409588637962,
-    "validSeconds": 0.0002040409588637962,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10281,8 +10281,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00021866806674885936,
-    "validSeconds": 0.00021866806674885936,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10333,8 +10333,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019598935766072155,
-    "validSeconds": 0.00019598935766072155,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10385,8 +10385,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00022777595742756382,
-    "validSeconds": 0.00022777595742756382,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10437,8 +10437,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019174148267490343,
-    "validSeconds": 0.00019174148267490343,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10801,8 +10801,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00010571765460880379,
-    "validSeconds": 0.00010571765460880379,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -10957,8 +10957,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00016121975167139395,
-    "validSeconds": 0.00016121975167139395,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11061,8 +11061,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00011320211022633925,
-    "validSeconds": 0.00011320211022633925,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11113,8 +11113,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00021866806582078728,
-    "validSeconds": 0.00021866806582078728,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11165,8 +11165,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0001959893641722958,
-    "validSeconds": 0.0001959893641722958,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11217,8 +11217,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00022777595517620207,
-    "validSeconds": 0.00022777595517620207,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11269,8 +11269,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019174148242743572,
-    "validSeconds": 0.00019174148242743572,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11373,8 +11373,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00015778641821510698,
-    "validSeconds": 0.00015778641821510698,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11529,8 +11529,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00021866806590531583,
-    "validSeconds": 0.00021866806590531583,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11581,8 +11581,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019598936106854289,
-    "validSeconds": 0.00019598936106854289,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11633,8 +11633,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.0002277759544514983,
-    "validSeconds": 0.0002277759544514983,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -11685,8 +11685,8 @@
     "threshold": "t90",
     "status": "resolved",
     "crossingSeconds": 0.00019174148541452655,
-    "validSeconds": 0.00019174148541452655,
-    "exclusion": null
+    "validSeconds": null,
+    "exclusion": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -12968,16 +12968,20 @@
     "measure": "afterDrive",
     "threshold": "t10",
     "nominalSeconds": 0.0399846179072716,
-    "perturbedValid": 5,
+    "perturbedValid": 4,
     "perturbedTotal": 6,
     "excluded": [
+     {
+      "perturbation": "leakage-x0.1",
+      "reason": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
      {
       "perturbation": "vto-2",
       "reason": "afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
      }
     ],
-    "spread": 0.9969539969164741,
-    "range": 1.0076826116548678,
+    "spread": 0.9965957330585464,
+    "range": 1.00732434779694,
     "reason": null
    },
    {
@@ -13244,12 +13248,16 @@
     "measure": "afterDrive",
     "threshold": "t10",
     "nominalSeconds": 0.0005514611137968962,
-    "perturbedValid": 5,
+    "perturbedValid": 4,
     "perturbedTotal": 6,
     "excluded": [
      {
       "perturbation": "leakage-x0.1",
       "reason": "afterDrive t10 is multiple (crossed more than once: overshoot or ringing)"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      }
     ],
     "spread": 0.7058566400234385,
@@ -13675,18 +13683,38 @@
     "step": "back",
     "measure": "afterDrive",
     "threshold": "t10",
-    "nominalSeconds": 0.00010170153416654399,
-    "perturbedValid": 5,
+    "nominalSeconds": null,
+    "perturbedValid": 1,
     "perturbedTotal": 6,
     "excluded": [
      {
+      "perturbation": "nominal",
+      "reason": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "leakage-x0.1",
       "reason": "afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-1",
+      "reason": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-2",
+      "reason": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      }
     ],
-    "spread": 0.20211567257458093,
-    "range": 0.20211567257458093,
-    "reason": null
+    "spread": null,
+    "range": null,
+    "reason": "nominal afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "stock",
@@ -14000,7 +14028,7 @@
     "measure": "afterDrive",
     "threshold": "t10",
     "nominalSeconds": null,
-    "perturbedValid": 1,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
@@ -14018,6 +14046,10 @@
      {
       "perturbation": "vto-2",
       "reason": "afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
+     },
+     {
+      "perturbation": "vto-4",
+      "reason": "afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      },
      {
       "perturbation": "idss-1",
@@ -14655,18 +14687,42 @@
     "step": "back",
     "measure": "raw",
     "threshold": "t90",
-    "nominalSeconds": 0.0011811539637426559,
-    "perturbedValid": 5,
+    "nominalSeconds": null,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
+      "perturbation": "nominal",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x0.1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "vto-4",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
+     },
+     {
+      "perturbation": "idss-1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      }
     ],
-    "spread": 0.17140184240461137,
-    "range": 0.17140184240461137,
-    "reason": null
+    "spread": null,
+    "range": null,
+    "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -15159,18 +15215,42 @@
     "step": "away",
     "measure": "raw",
     "threshold": "t90",
-    "nominalSeconds": 0.0011760241131238698,
-    "perturbedValid": 5,
+    "nominalSeconds": null,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
+      "perturbation": "nominal",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x0.1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "vto-4",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
+     },
+     {
+      "perturbation": "idss-1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      }
     ],
-    "spread": 0.20709296655209064,
-    "range": 0.20736103920528534,
-    "reason": null
+    "spread": null,
+    "range": null,
+    "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -15488,7 +15568,7 @@
     "measure": "raw",
     "threshold": "t90",
     "nominalSeconds": null,
-    "perturbedValid": 2,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
@@ -15496,8 +15576,16 @@
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
      },
      {
+      "perturbation": "leakage-x0.1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "leakage-x10",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      },
      {
       "perturbation": "vto-4",
@@ -15635,18 +15723,42 @@
     "step": "back",
     "measure": "raw",
     "threshold": "t90",
-    "nominalSeconds": 0.00015875119159203518,
-    "perturbedValid": 5,
+    "nominalSeconds": null,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
+      "perturbation": "nominal",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x0.1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "vto-4",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
+     },
+     {
+      "perturbation": "idss-1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      }
     ],
-    "spread": 0.37611254389118104,
-    "range": 0.3839179623100432,
-    "reason": null
+    "spread": null,
+    "range": null,
+    "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -15919,26 +16031,42 @@
     "step": "back",
     "measure": "raw",
     "threshold": "t90",
-    "nominalSeconds": 0.00010668080325479043,
-    "perturbedValid": 3,
+    "nominalSeconds": null,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
+      "perturbation": "nominal",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "leakage-x0.1",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      },
      {
       "perturbation": "vto-4",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
      },
      {
+      "perturbation": "idss-1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "idss-2",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
      }
     ],
-    "spread": 0.9126305074444955,
-    "range": 0.9126305074444955,
-    "reason": null
+    "spread": null,
+    "range": null,
+    "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -16079,18 +16207,42 @@
     "step": "away",
     "measure": "raw",
     "threshold": "t90",
-    "nominalSeconds": 0.00021866806346042123,
-    "perturbedValid": 5,
+    "nominalSeconds": null,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
+      "perturbation": "nominal",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x0.1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "vto-4",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
+     },
+     {
+      "perturbation": "idss-1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      }
     ],
-    "spread": 0.03340769916442389,
-    "range": 0.033646528838383,
-    "reason": null
+    "spread": null,
+    "range": null,
+    "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -16231,18 +16383,42 @@
     "step": "back",
     "measure": "raw",
     "threshold": "t90",
-    "nominalSeconds": 0.0001959893572295537,
-    "perturbedValid": 5,
+    "nominalSeconds": null,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
+      "perturbation": "nominal",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x0.1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "vto-4",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
+     },
+     {
+      "perturbation": "idss-1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      }
     ],
-    "spread": 0.03664106715384299,
-    "range": 0.03705608453545357,
-    "reason": null
+    "spread": null,
+    "range": null,
+    "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -16383,13 +16559,42 @@
     "step": "away",
     "measure": "raw",
     "threshold": "t90",
-    "nominalSeconds": 0.0002277759554959353,
-    "perturbedValid": 6,
+    "nominalSeconds": null,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
-    "excluded": [],
-    "spread": 0.535869998312046,
-    "range": 0.5360307043448539,
-    "reason": null
+    "excluded": [
+     {
+      "perturbation": "nominal",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x0.1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-4",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     }
+    ],
+    "spread": null,
+    "range": null,
+    "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -16530,18 +16735,42 @@
     "step": "back",
     "measure": "raw",
     "threshold": "t90",
-    "nominalSeconds": 0.00019174148267101778,
-    "perturbedValid": 5,
+    "nominalSeconds": null,
+    "perturbedValid": 0,
     "perturbedTotal": 6,
     "excluded": [
      {
+      "perturbation": "nominal",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x0.1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "leakage-x10",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "vto-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
       "perturbation": "vto-4",
       "reason": "raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
+     },
+     {
+      "perturbation": "idss-1",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+     },
+     {
+      "perturbation": "idss-2",
+      "reason": "raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
      }
     ],
-    "spread": 0.03775570677159623,
-    "range": 0.03815148034001868,
-    "reason": null
+    "spread": null,
+    "range": null,
+    "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
    {
     "variant": "studio-trick",
@@ -16637,43 +16866,36 @@
     "measure": "raw",
     "label": "raw (the approved timing)",
     "times": 448,
-    "valid": 49,
-    "validCyclesAfterStep": {
-     "min": 0.5285882730440189,
-     "max": 1.1811539637426558
-    },
-    "excluded": 399,
+    "valid": 0,
+    "validCyclesAfterStep": null,
+    "excluded": 448,
     "exclusionsByReason": {
-     "instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)": 399
+     "instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)": 399,
+     "resolution-limited: partner crossing not resolved and time under 3 cycles after the step": 49
     },
-    "spreadsComputed": 8,
-    "spreadsUndefined": 56,
-    "largestSpread": {
-     "value": 0.9126305074444955,
-     "at": "studio-trick 5000 Hz up20/back t90"
-    },
-    "largestRange": {
-     "value": 0.9126305074444955,
-     "at": "studio-trick 5000 Hz up20/back t90"
-    },
-    "proposedPercent": 92
+    "spreadsComputed": 0,
+    "spreadsUndefined": 64,
+    "largestSpread": null,
+    "largestRange": null,
+    "proposedPercent": null
    },
    {
     "measure": "afterDrive",
     "label": "afterDrive (a diagnostic, not the approved timing)",
     "times": 448,
-    "valid": 129,
+    "valid": 121,
     "validCyclesAfterStep": {
-     "min": 0.50850767083272,
+     "min": 0.6112850407324087,
      "max": 741.6721711658645
     },
-    "excluded": 319,
+    "excluded": 327,
     "exclusionsByReason": {
      "resolution-limited (t90 - t10 under 3 cycles)": 302,
-     "multiple (crossed more than once: overshoot or ringing)": 17
+     "multiple (crossed more than once: overshoot or ringing)": 17,
+     "resolution-limited: partner crossing not resolved and time under 3 cycles after the step": 8
     },
-    "spreadsComputed": 19,
-    "spreadsUndefined": 45,
+    "spreadsComputed": 18,
+    "spreadsUndefined": 46,
     "largestSpread": {
      "value": 65.7126906341022,
      "at": "studio-trick 5000 Hz up20/away t10"
@@ -16682,7 +16904,7 @@
      "value": 65.73549383969818,
      "at": "studio-trick 5000 Hz up20/away t10"
     },
-    "proposedPercent": 6572
+    "proposedPercent": null
    }
   ]
  },
