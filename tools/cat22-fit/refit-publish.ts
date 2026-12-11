@@ -54,6 +54,7 @@ export function publishRefit(selectionPath: string, previousPath: string, outPat
     }
     refit[band] = {
       chosenStart: s.chosen.start, chosenKey: s.chosen.keyString, skipped: s.skipped,
+      ...(s.tried === undefined ? {} : { tried: s.tried }),
       starts: Object.fromEntries(Object.entries(s.starts).map(([start, m]) => [start, { converged: m.converged, evaluations: m.evaluations, bestViolation: m.bestViolation }])),
     }
   }
@@ -64,7 +65,8 @@ export function publishRefit(selectionPath: string, previousPath: string, outPat
     bands,
     refit: {
       basis: BASIS, ...(selection.rule === undefined ? {} : { rule: selection.rule }),
-      ...(selection.previousCommit === undefined ? {} : { previousCommit: selection.previousCommit }), bands: refit,
+      ...(selection.previousCommit === undefined ? {} : { previousCommit: selection.previousCommit }),
+      ...(selection.digestCommit === undefined ? {} : { digestCommit: selection.digestCommit }), bands: refit,
     },
     originalFit: Object.fromEntries(ORIGINAL_FIELDS.map((name) => [name, previous[name]])),
   }

@@ -17,7 +17,9 @@ import { keyString, manifestDifferences, readLogStrict } from "./log.ts"
 import type { JsonValue, LogRecord, Manifest } from "./log.ts"
 import { acMarginMv } from "./refit-margin.ts"
 import { BANDS, boolAt, member, numberAt, numbersAt, readSelection, REFIT_IDSS_MA, startAt } from "./refit-artifact.ts"
-import type { RefitRule, RefitSelection, SelectionBand, StartMeta } from "./refit-artifact.ts"
+import type { RefitRule, RefitSelection, SelectionBand, StartMeta, TriedCandidate } from "./refit-artifact.ts"
+import { selectAllPass } from "./refit-pass.ts"
+import { shippedMeasures } from "./refit-shipped.ts"
 import { publishRefit } from "./refit-publish.ts"
 import { bestRecord, commitAot, sameFet } from "./select.ts"
 import { evidenceManifest, STAGE_OPTIONS } from "./stage-config.ts"
@@ -36,11 +38,19 @@ export interface RefitPick {
 // the largest worst-case AC margin (refit-margin.ts), ties by compareCandidates. A record with
 // a value within 1% of a bound is skipped, naming its start; the next in the ranking is taken.
 // Throws when no record is interior (margin: no feasible record is interior).
-export function selectRefit(byStart: Readonly<Record<RefineStart, readonly LogRecord[]>>, band: BandNumber, rule: RefitRule = "cost"): RefitPick {
+export interface Ranked { readonly start: RefineStart; readonly record: LogRecord }
+
+// The ranking of rules "cost" and "margin" (and "margin-pass", which walks the margin ranking).
+export function rankCandidates(byStart: Readonly<Record<RefineStart, readonly LogRecord[]>>, rule: RefitRule): readonly Ranked[] {
   const all = REFINE_STARTS.flatMap((start) => byStart[start].map((record) => ({ start, record })))
-  const candidates = rule === "margin" ? all.filter((c) => c.record.feasible) : all
-  const margin = (r: LogRecord): number => (rule === "margin" ? acMarginMv(r.measures) : 0)
-  const ranked = [...candidates].sort((a, b) => margin(b.record) - margin(a.record) || compareCandidates(a.record, b.record))
+  const byMargin = rule !== "cost"
+  const candidates = byMargin ? all.filter((c) => c.record.feasible) : all
+  const margin = (r: LogRecord): number => (byMargin ? acMarginMv(r.measures) : 0)
+  return [...candidates].sort((a, b) => margin(b.record) - margin(a.record) || compareCandidates(a.record, b.record))
+}
+
+export function selectRefit(byStart: Readonly<Record<RefineStart, readonly LogRecord[]>>, band: BandNumber, rule: RefitRule = "cost"): RefitPick {
+  const ranked = rankCandidates(byStart, rule)
   const skipped: { start: RefineStart; reason: string }[] = []
   for (const { start, record } of ranked) {
     try {
@@ -176,11 +186,14 @@ function finiteMeasures(chosen: LogRecord): LogRecord["measures"] {
 }
 
 export function selectionBand(pool: BandPool, band: BandNumber, rule: RefitRule = "cost"): SelectionBand {
-  const pick = selectRefit(pool.byStart, band, rule)
+  return bandFromPick(pool, selectRefit(pool.byStart, band, rule))
+}
+
+export function bandFromPick(pool: BandPool, pick: RefitPick, tried?: readonly TriedCandidate[]): SelectionBand {
   const c = pick.chosen
   return {
     chosen: { keyString: keyString(c.key), start: pick.start, x: [...c.key.x], cost: c.cost, violation: c.violation, feasible: c.feasible, marginMv: acMarginMv(finiteMeasures(c)), measures: [...finiteMeasures(c)] },
-    skipped: pick.skipped, starts: pool.meta,
+    skipped: pick.skipped, ...(tried === undefined ? {} : { tried }), starts: pool.meta,
   }
 }
 
@@ -189,22 +202,29 @@ export function selectionBand(pool: BandPool, band: BandNumber, rule: RefitRule 
 // anchorCommit.
 export interface SelectOptions { readonly rule: RefitRule; readonly anchor?: RefitSelection; readonly anchorCommit?: string }
 
+// The header fields of a selection artifact.
+export function selectionHeader(rule: RefitRule, how: string, extra: { readonly previousCommit?: string; readonly digestCommit?: string }): Omit<RefitSelection, "bands"> {
+  const fet = refineFet(REFIT_IDSS_MA)
+  return {
+    note: `Selected from the band 2 evidence run's refinement logs at VTO -3 V, IDSS 1.5 mA (tools/cat22-fit/refit.ts --select; ${how}). Not read by any card code.`,
+    rule, ...(extra.previousCommit === undefined ? {} : { previousCommit: extra.previousCommit }),
+    ...(extra.digestCommit === undefined ? {} : { digestCommit: extra.digestCommit }),
+    fet: { vto: fet.vto, idss: REFIT_IDSS_MA / 1000, beta: fet.beta },
+  }
+}
+
 export function selectAll(dir: string, options: SelectOptions = { rule: "cost" }): RefitSelection {
   const { rule, anchor, anchorCommit } = options
+  if (rule === "margin-pass") throw new Error("refit: rule margin-pass is asynchronous (selectAllPass, refit-pass.ts)")
   if (rule === "margin" && (anchor === undefined || anchorCommit === undefined)) {
     throw new Error("refit: rule margin needs the previous artifact (--previous-selection) and its commit (--previous-commit)")
   }
-  const fet = refineFet(REFIT_IDSS_MA)
   const bands: Record<string, SelectionBand> = {}
   for (const band of BANDS) bands[String(band)] = selectionBand(loadRefitBand(dir, band, rule === "margin" ? anchor : undefined), band, rule)
   const how = rule === "margin"
     ? `rule margin: among the feasible records whose 3 s.f. values are interior, the largest worst-case AC margin; log digests checked against the artifact at ${anchorCommit}`
     : "rule cost: the best record by compareCandidates"
-  return {
-    note: `Selected from the band 2 evidence run's refinement logs at VTO -3 V, IDSS 1.5 mA (tools/cat22-fit/refit.ts --select; ${how}). Not read by any card code.`,
-    rule, ...(anchorCommit === undefined ? {} : { previousCommit: anchorCommit }),
-    fet: { vto: fet.vto, idss: REFIT_IDSS_MA / 1000, beta: fet.beta }, bands,
-  }
+  return { ...selectionHeader(rule, how, anchorCommit === undefined ? {} : { previousCommit: anchorCommit }), bands }
 }
 
 const argv = process.argv.slice(2)
@@ -216,16 +236,20 @@ const at = (name: string): string => {
 }
 
 function ruleArg(v: string): RefitRule {
-  if (v === "cost" || v === "margin") return v
-  throw new Error(`refit.ts: --rule ${v} is not cost or margin`)
+  if (v === "cost" || v === "margin" || v === "margin-pass") return v
+  throw new Error(`refit.ts: --rule ${v} is not cost, margin or margin-pass`)
 }
 
-function main(): void {
+async function main(): Promise<void> {
   if (argv.includes("--select")) {
     const rule = argv.includes("--rule") ? ruleArg(at("rule")) : "cost"
-    const selection = selectAll(at("dir"), rule === "margin"
-      ? { rule, anchor: readSelection(at("previous-selection")), anchorCommit: at("previous-commit") }
-      : { rule })
+    const selection = rule === "margin-pass"
+      ? await selectAllPass(at("dir"), {
+        anchor: readSelection(at("previous-selection")), digestCommit: at("digest-commit"), previousCommit: at("previous-commit"),
+      }, shippedMeasures)
+      : selectAll(at("dir"), rule === "margin"
+        ? { rule, anchor: readSelection(at("previous-selection")), anchorCommit: at("previous-commit") }
+        : { rule })
     writeFileSync(at("out"), JSON.stringify(selection, null, 2) + "\n")
     for (const [b, s] of Object.entries(selection.bands)) {
       console.log(`band ${b}: ${s.chosen.start} cost ${s.chosen.cost} margin ${s.chosen.marginMv} mV violation ${s.chosen.violation} feasible ${s.chosen.feasible}; skipped ${s.skipped.length}`)
@@ -235,8 +259,8 @@ function main(): void {
     publishRefit(at("selection"), at("previous"), at("out"))
     console.log(`wrote ${at("out")}`)
   } else {
-    throw new Error("usage: refit.ts --select --dir <dir> --out <file> [--rule margin --previous-selection <file> --previous-commit <sha>] | --publish --selection <file> --previous <file> --out <file>")
+    throw new Error("usage: refit.ts --select --dir <dir> --out <file> [--rule margin --previous-selection <file> --previous-commit <sha>] [--rule margin-pass --previous-selection <digest anchor> --digest-commit <sha> --previous-commit <sha>] | --publish --selection <file> --previous <file> --out <file>")
   }
 }
 
-if (import.meta.main) main()
+if (import.meta.main) await main()

@@ -13,6 +13,8 @@ import type { RefineStart } from "../../tools/cat22-fit/evidence.ts"
 import { appendRecord, keyString } from "../../tools/cat22-fit/log.ts"
 import type { LogRecord, Manifest } from "../../tools/cat22-fit/log.ts"
 import { logName, loadRefitPool, REFIT_IDSS_MA, selectAll, selectRefit } from "../../tools/cat22-fit/refit.ts"
+import { selectAllPass, selectRefitPass } from "../../tools/cat22-fit/refit-pass.ts"
+import type { ShippedEvaluator } from "../../tools/cat22-fit/refit-pass.ts"
 import { acMarginMv } from "../../tools/cat22-fit/refit-margin.ts"
 import type { RefitSelection } from "../../tools/cat22-fit/refit-artifact.ts"
 import { publishRefit } from "../../tools/cat22-fit/refit-publish.ts"
@@ -172,6 +174,70 @@ describe("the margin rule", () => {
 
   test("throws when no feasible candidate is interior", () => {
     expect(() => selectRefit({ S1: [marginRecord(interior(5), 1, [0, 0, 0], false)], S2: [], S3: [] }, BAND, "margin")).toThrow(/no feasible record/)
+  })
+})
+
+// An injected evaluator of the shipped form: AC and DC at the three conditions, by a lookup on
+// the first rounded value (interior(a) puts exp(a) there), so no simulation runs.
+function evaluator(passFirstValues: readonly number[], calls: number[] = []): ShippedEvaluator {
+  return async (band, values) => {
+    const first = Object.values(values)[0] ?? NaN
+    calls.push(first)
+    const ok = passFirstValues.includes(first)
+    return [["gain", 0.017], ["law1", 0.06], ["law2", ok ? 0.072 : 0.0775]].map(([condition, ac]): Cat35Measure => ({
+      band, condition: condition === "gain" || condition === "law1" || condition === "law2" ? condition : "gain",
+      inputRms: 0.01, outputAcRms: Number(ac), outputDc: 7.5, controlDc: 3,
+    }))
+  }
+}
+const firstValue = (a: number): number => Number(Math.exp(a).toPrecision(3))
+
+describe("the margin-pass rule", () => {
+  const pool = {
+    S1: [marginRecord(interior(5), 1, [0, 0, 0])], // rank 1
+    S2: [marginRecord(interior(6), 1, [0.0004, 0, 0])], // rank 2
+    S3: [marginRecord(interior(7), 1, [0.0008, 0, 0]), marginRecord(nearLow(), 1, [0.0001, 0, 0])], // rank 3, and an edge value
+  }
+
+  test("returns the first candidate in margin order whose shipped form passes, recording each one tried", async () => {
+    const calls: number[] = []
+    const { pick, tried } = await selectRefitPass(pool, BAND, evaluator([firstValue(7)], calls))
+    expect(pick.start).toBe("S3")
+    expect(calls).toEqual([firstValue(5), firstValue(6), firstValue(7)])
+    expect(tried.map((t) => [t.rank, t.start, t.pass])).toEqual([[1, "S1", false], [2, "S2", false], [3, "S3", true]])
+    expect(tried[0]?.marginMv).toBeCloseTo(1, 9)
+    expect(tried[0]?.conditions.map((c) => [c.condition, c.pass])).toEqual([["gain", true], ["law1", true], ["law2", false]])
+    expect(tried[2]?.conditions[2]?.outputAcRms).toBeCloseTo(0.072, 9)
+    expect(pick.skipped.map((k) => k.start)).toEqual(["S3"]) // the edge value, skipped by assertInterior
+  })
+
+  test("a candidate at rank 1 that passes is chosen without trying the rest, and an interior skip is recorded", async () => {
+    const calls: number[] = []
+    const edgeFirst = { S1: [marginRecord(nearLow(), 1, [0, 0, 0])], S2: [marginRecord(interior(6), 1, [0.0004, 0, 0])], S3: [] }
+    const { pick, tried } = await selectRefitPass(edgeFirst, BAND, evaluator([firstValue(6)], calls))
+    expect(pick.start).toBe("S2")
+    expect(pick.skipped[0]?.start).toBe("S1")
+    expect(tried).toHaveLength(1)
+    expect(calls).toEqual([firstValue(6)])
+  })
+
+  test("throws, naming the band, when no candidate passes when rounded", async () => {
+    const attempt = selectRefitPass(pool, BAND, evaluator([]))
+    await expect(attempt).rejects.toThrow(/band 2: no candidate passes when rounded/)
+  })
+
+  test("selectAllPass records the rule, both commits and the tried list per band, and keeps the digest anchor", async () => {
+    const dir = fresh()
+    for (const band of ALL_BANDS) writeAll(dir, { S1: pool.S1, S2: pool.S2, S3: [pool.S3[0] ?? marginRecord(interior(7), 1, [0, 0, 0])] }, band)
+    const anchor = selectAll(dir)
+    const sel = await selectAllPass(dir, { anchor, digestCommit: "8c6729ce", previousCommit: "3dc17cdb" }, evaluator([firstValue(6)]))
+    expect(sel.rule).toBe("margin-pass")
+    expect(sel.previousCommit).toBe("3dc17cdb")
+    expect(sel.digestCommit).toBe("8c6729ce")
+    expect(sel.bands["3"]?.tried?.map((t) => t.pass)).toEqual([false, true])
+    expect(sel.bands["3"]?.chosen.start).toBe("S2")
+    writeStart(dir, "S3", [marginRecord(interior(7), 1, [0.0006, 0, 0])])
+    await expect(selectAllPass(dir, { anchor, digestCommit: "8c6729ce", previousCommit: "3dc17cdb" }, evaluator([firstValue(5)]))).rejects.toThrow(/log digest mismatch/)
   })
 })
 
