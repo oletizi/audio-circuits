@@ -494,9 +494,9 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
 **Status: C1-C6 generated** (`circuits/cat22/reference/fixtures/`, `reference-curves.md`); the
 timing and phase sensitivity runs and O1's refined sweep are recorded
 (`docs/cat22/data/sensitivity.json`, `docs/cat22/data/g4-sim-boost-refined.json`). The fixtures
-are vendored in acfx at commit 0dbacbc702052c4d149a481b0a3868de2bfa05c7
-(`tests/fixtures/a-type-encoder/reference/`). That copy predates the C6 basis change (O5) and
-will be refreshed once the operator approves a C6 figure.
+are vendored in acfx at commit d31f378cf886799280d5dcfa4cb3b93cce6f862e
+(`tests/fixtures/a-type-encoder/reference/`), from audio-circuits 3c6bf874, with C6 at ±10%
+approved as model agreement (O5).
 
 - **Starts only when the readiness rule holds** (`refit.md`): both twelve-test gates pass
   (they do), and the operator has disposed of ruling 7 (discharged). The rule holds. O3 is

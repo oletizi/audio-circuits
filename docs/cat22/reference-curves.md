@@ -176,6 +176,6 @@ The g4-refined logs are written as `docs/cat22/data/g4-sim-boost-refined.json` b
 
 ## Vendored copy
 
-The fixtures C1-C6 and their README, taken from audio-circuits commit c4f03090eeaf7b641624a871d2ec0e168112db2e, are vendored in acfx at commit 0dbacbc702052c4d149a481b0a3868de2bfa05c7 (branch feature/dolby-a-encoder), under `tests/fixtures/a-type-encoder/reference/`. The copies are byte for byte; `VENDORED.md` there records the source commit, the sha256 of each file, and the tolerances. Refreshing them is an explicit, committed step in acfx.
+The fixtures C1-C6 and their README, taken from audio-circuits commit 3c6bf874968224c89cb9554f710bed9095d9fd0d, are vendored in acfx at commit d31f378cf886799280d5dcfa4cb3b93cce6f862e (branch feature/dolby-a-encoder), under `tests/fixtures/a-type-encoder/reference/`. The copies are byte for byte; `VENDORED.md` there records the source commit, the sha256 of each file, and the tolerances, with C6 at ±10% approved (model agreement on the valid afterDrive times). Refreshing them is an explicit, committed step in acfx.
 
-**The acfx copy predates the C6 basis change.** Its C6 carries the earlier tolerance text (raw as the timing), and it is not refreshed here. It will be refreshed once the operator approves a C6 figure. The C6 data rows and C1-C5 are unchanged by the basis change; only commit fields and C6's descriptive fields differ.
+This copy replaces the earlier one (acfx 0dbacbc7, from c4f03090), which predated the C6 basis change and the approval. Every data row and column of C1-C6 is identical between the two copies; only commit fields and C6's descriptive fields differ.
