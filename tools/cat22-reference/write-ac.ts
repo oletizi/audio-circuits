@@ -1,13 +1,13 @@
 // Writes the small-signal reference fixtures C1, C2 and C5 to circuits/cat22/reference/fixtures/.
 //   bun tools/cat22-reference/write-ac.ts [--c5-check <path to C3.json>]
-// Commit the code first: fixtureProvenance refuses a dirty tree. Without --c5-check, C5
+// Commit the code first: fixtureProvenance (via writerProvenance) refuses a dirty tree. Without --c5-check, C5
 // carries the note "C3 check pending"; with it, the written C3 fixture is compared.
 import * as fs from "node:fs"
 import * as path from "node:path"
 import type { CurveId, Fixture, FixtureSeries } from "../../circuits/cat22/reference/format.ts"
 import { VARIANT_IDS, writeFixture } from "../../circuits/cat22/reference/format.ts"
 import { NOMINAL } from "../../circuits/cat22/reference/network.ts"
-import { fixtureProvenance } from "../../circuits/cat22/reference/provenance.ts"
+import { writerProvenance } from "./writer-provenance.ts"
 import type { Analysis } from "../../circuits/cat22/reference/format.ts"
 import {
   C1_TOLERANCES, C2_TOLERANCES, C5_TOLERANCES, c1Series, c2Series, c5CheckNote, c5Series,
@@ -30,7 +30,7 @@ function fixture(curve: CurveId, quantity: string, analysis: Analysis, commit: s
   tolerances: Fixture["tolerances"], series: readonly FixtureSeries[], notes: readonly string[]): Fixture {
   return {
     format: "cat22-reference-curve", curve, quantity,
-    provenance: fixtureProvenance(analysis, STIMULUS, null, commit),
+    provenance: writerProvenance(analysis, STIMULUS, null, commit),
     tolerances, series, notes,
   }
 }

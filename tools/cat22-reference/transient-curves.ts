@@ -38,7 +38,7 @@ const STATIC_GAIN: Tolerance = {
 
 const FREQUENCY_RESPONSE: Tolerance = {
   quantity: "Frequency response at level, pin 4 / pin 10 magnitude", plusMinus: 0.5, unit: "dB",
-  appliesTo: "20 Hz-20 kHz; stock and studio trick", status: "approved",
+  appliesTo: "all grid points, 20 Hz to the 20 kHz grid point inclusive; stock and studio trick", status: "approved",
   note: "Reconstruction agreement; not fidelity to hardware.",
 }
 

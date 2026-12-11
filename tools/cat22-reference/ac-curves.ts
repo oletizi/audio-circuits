@@ -119,7 +119,7 @@ export async function c5Series(variant: VariantId): Promise<FixtureSeries> {
 // The approved tolerances (plan Global Constraints; reference-curve-proposal.md section 2).
 const FREQ_RESPONSE: Tolerance = {
   quantity: "Frequency response, pin 4 / pin 10 magnitude", plusMinus: 0.5, unit: "dB",
-  appliesTo: "20 Hz-20 kHz; stock, studio trick, and the direct-path variant", status: "approved",
+  appliesTo: "all grid points, 20 Hz to the 20 kHz grid point inclusive; stock, studio trick, and the direct-path variant", status: "approved",
   note: "Reconstruction agreement; not fidelity to hardware.",
 }
 
@@ -135,11 +135,11 @@ export const C1_TOLERANCES: readonly Tolerance[] = [
 export const C2_TOLERANCES: readonly Tolerance[] = [
   {
     quantity: "Relative phase (rel, and arg(N / D) at pin 4)", plusMinus: 3, unit: "deg",
-    appliesTo: "stock; 20 Hz-20 kHz", status: "approved", note: "Small signal.",
+    appliesTo: "stock; all grid points, 20 Hz to the 20 kHz grid point inclusive", status: "approved", note: "Small signal.",
   },
   {
     quantity: "Relative phase (rel, and arg(N / D) at pin 4)", plusMinus: 2, unit: "deg",
-    appliesTo: "studio trick; 252 Hz-20 kHz", status: "approved",
+    appliesTo: "studio trick; grid points from 251.785 Hz (labelled 252 Hz) to the 20 kHz grid point inclusive", status: "approved",
     note: "None at or below 200 Hz, where no phase error can move |T| by 0.5 dB. Small signal.",
   },
 ]

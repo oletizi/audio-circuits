@@ -145,7 +145,7 @@ export const C6_TOLERANCE: Tolerance = {
   quantity: "Detector timing: t10 and t90 of the raw pin 4 envelope after a level step", plusMinus: 10, unit: "percent",
   appliesTo: "raw t10 and t90 where valid; 1000 and 5000 Hz; stock and studio trick", status: "provisional",
   note: "The §9.7 figure (within 10% of the characterised reference), kept provisional: this evidence gives no "
-    + "figure. A sensitivity-based proposal for the operator is in docs/cat22/reference-curves.md.",
+    + "figure. No timing figure is proposed; the open operator question is in docs/cat22/reference-curves.md, section \"Timing sensitivity: a proposal for the operator\".",
 }
 
 const C6_STIMULUS = "Sine at pin 10 (ideal source, 0 ohm, 0 V offset) at 1000 and 5000 Hz, its level stepped at 2 s; "

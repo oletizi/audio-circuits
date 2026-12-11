@@ -3,10 +3,10 @@
 //       and the spread per (variant, frequency, step, measure, threshold);
 //   (b) the C2 phase changes at the seven perturbations (AC, run here).
 //   bun tools/cat22-reference/write-sensitivity.ts [--logs <dir>]
-// Commit the code first: fixtureProvenance refuses a dirty tree. Prints a summary.
+// Commit the code first: fixtureProvenance (via writerProvenance) refuses a dirty tree. Prints a summary.
 import * as fs from "node:fs"
 import * as path from "node:path"
-import { fixtureProvenance } from "../../circuits/cat22/reference/provenance.ts"
+import { writerProvenance } from "./writer-provenance.ts"
 import { NOMINAL, PERTURBATIONS } from "../../circuits/cat22/reference/network.ts"
 import type { FixtureSeries } from "../../circuits/cat22/reference/format.ts"
 import { c2Series } from "./ac-curves.ts"
@@ -64,9 +64,10 @@ async function main(): Promise<void> {
       + "range = (largest - smallest) / nominal. raw is the approved timing; afterDrive is a diagnostic. "
       + "(b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), "
       + "and the change of deltaDeg's minimum. Any proposal from these figures is proposed, for operator "
-      + "approval; no approved figure is changed.",
+      + "approval; no approved figure is changed. The C2 phase sweeps ran at the writer "
+      + "commit (provenance.writerCommit), whose frozen measurement files are identical to the launch commit's.",
     source: "tools/cat22-reference/write-sensitivity.ts",
-    provenance: fixtureProvenance("derived",
+    provenance: writerProvenance("derived",
       "C6 logs (transient, level step) at the seven perturbations; C2 small-signal AC sweeps at the seven perturbations",
       null, launch),
     perturbations: PERTURBATIONS.map((p) => p.id),

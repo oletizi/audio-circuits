@@ -22,6 +22,31 @@ describe("written fixtures", () => {
 
   test("C4's approved tolerance names stock and studio trick only", () => {
     const fixture = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, "C4.json"), "utf8")))
-    expect(fixture.tolerances.map((t) => t.appliesTo)).toEqual(["20 Hz-20 kHz; stock and studio trick"])
+    expect(fixture.tolerances.map((t) => t.appliesTo)).toEqual(["all grid points, 20 Hz to the 20 kHz grid point inclusive; stock and studio trick"])
+  })
+
+  test("provenance level reference and card state carry the corrected text", () => {
+    for (const curve of CURVE_IDS) {
+      const { provenance } = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, `${curve}.json`), "utf8")))
+      expect(provenance.levelReference).toContain("dBV")
+      expect(provenance.levelReference).toContain("Dolby Level")
+      expect(provenance.levelReference).not.toContain("U37 output")
+      expect(provenance.cardState).toContain("All four bands are inside the Cat. 35 ranges")
+    }
+  })
+
+  test("written tolerance values match the approved literals", () => {
+    const tolerances = (curve: string) =>
+      validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, `${curve}.json`), "utf8"))).tolerances
+    const approved = (curve: string) => tolerances(curve).filter((t) => t.plusMinus !== null)
+    expect(approved("C1").map((t) => [t.plusMinus, t.unit, t.status])).toEqual([[0.5, "dB", "approved"]])
+    const c2 = approved("C2")
+    expect(c2.map((t) => [t.plusMinus, t.unit, t.status])).toEqual([[3, "deg", "approved"], [2, "deg", "approved"]])
+    expect(c2[0]?.appliesTo.startsWith("stock")).toBe(true)
+    expect(c2[1]?.appliesTo.startsWith("studio trick")).toBe(true)
+    for (const curve of ["C3", "C4", "C5"]) {
+      expect(approved(curve).map((t) => [t.plusMinus, t.unit, t.status])).toEqual([[0.5, "dB", "approved"]])
+    }
+    expect(approved("C6").map((t) => [t.plusMinus, t.unit, t.status])).toEqual([[10, "percent", "provisional"]])
   })
 })
