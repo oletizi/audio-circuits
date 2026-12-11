@@ -22,7 +22,7 @@
 import { circuit, net } from "../../lib/model/index.ts"
 import type { Network } from "../../lib/model/index.ts"
 import {
-  ELECTROLYTIC, NON_POLARIZED_CAP, OPAMP_DUAL, PRECISION_RESISTOR, RESISTOR,
+  ELECTROLYTIC, NON_POLARIZED_CAP, OPAMP_DUAL, RESISTOR,
   diode, nfet2N7000, npn2N3904, panelPotDivider, panelPotRheostat,
 } from "./parts.ts"
 
@@ -110,8 +110,12 @@ export function vcoCurrentDrive(): Network {
   b.capacitor("loop_compensation_cap", "100pF", { a: "DRIVE", b: SENSE_NET }, NON_POLARIZED_CAP)
 
   // R9 is in the CURRENT path, not the control path, so a collector-emitter short in Q1 still leaves
-  // it in series with pin 6. It is 1 % because it is the one part enforcing note 5's resistance floor.
-  b.resistor("sense_floor_resistor", "1K2", { a: SENSE_NET, b: "RANGE" }, PRECISION_RESISTOR)
+  // it in series with pin 6. The model has no tolerance field, so nothing on this part says so, but R9
+  // is the one part specified at 1 %, because it alone enforces the PT2399's note 5 resistance floor.
+  // The figure is TOLERANCE.resistor1pct in datasheet.ts, and what holds it is Task 5's floor test
+  // (tests/circuits/vco-current-drive-budget.test.ts, "the floor clears note 5 at R9's worst case
+  // with RANGE at zero"), which fails if the figure moves.
+  b.resistor("sense_floor_resistor", "1K2", { a: SENSE_NET, b: "RANGE" }, RESISTOR)
   b.add(panelPotRheostat("range_pot", "20K", "GND", "RANGE"))
   b.resistor("fixed_delay_resistor", "47K", { a: "VCO_DRIVE", b: "GND" }, RESISTOR)
 

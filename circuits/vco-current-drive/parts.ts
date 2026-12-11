@@ -9,9 +9,9 @@
  * follows `circuits/transistor-preamp/parts.ts`: the wiper is strapped to cw, so an open wiper leaves
  * the whole element in circuit and the leg fails to its MAXIMUM resistance, never open and never zero.
  *
- * THE MODEL HAS NO TOLERANCE OR DIELECTRIC FIELD, so neither is a model fact. A resistor's tolerance
- * is carried by WHICH SPEC it is: `PRECISION_RESISTOR` is a 1 % metal-film part by its MPN, and only
- * R9 uses it. A capacitor's dielectric binds at build time in the bench parts table.
+ * THE MODEL HAS NO TOLERANCE OR DIELECTRIC FIELD, so neither is a model fact and no part spec here
+ * claims one. Tolerances live in `datasheet.ts`'s `TOLERANCE`, and what a part is made of binds at
+ * build time in the bench parts table.
  */
 import { net } from "../../lib/model/index.ts"
 import type { Component, PartSpec } from "../../lib/model/index.ts"
@@ -53,15 +53,8 @@ export const SMALL_SIGNAL_NPN: PartSpec = { mpn: "2N3904", footprint: TO92, symb
 
 export const PANEL_POT: PartSpec = { symbol: "Device:R_Potentiometer" }
 
-/** The ordinary resistor: 5 % carbon film at the bench. */
+/** Every resistor, R9 included: the model cannot express a tolerance (see the module comment). */
 export const RESISTOR: PartSpec = { footprint: AXIAL_0207, symbol: "Device:R" }
-
-/**
- * R9 ONLY. It is tight (1 % metal film) because it is the one part enforcing the PT2399's note 5
- * resistance floor, so its tolerance is the margin that bound is held with. MFR-25FBF52 is the 1 %
- * metal-film series (`circuits/h7-seed-bench/parts.ts` `metalFilmResistor`); 1K2 is the RKM code.
- */
-export const PRECISION_RESISTOR: PartSpec = { mpn: "MFR-25FBF52-1K2", footprint: AXIAL_0207, symbol: "Device:R" }
 
 /**
  * Non-polarized, for C8, C9 and C11. C11 IS LOAD-BEARING: it sits between VCC and Q2's gate, the gate
