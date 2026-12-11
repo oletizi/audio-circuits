@@ -421,9 +421,9 @@ the band output AC. G2 is the decoder sketch and does not apply to an encoder fi
 | 3 | yes | 5.33 then 0.31 | yes | passes | passes |
 | 4 | yes | 5.31 then 0.31 | yes | passes | passes |
 
-No fitted value was influenced, and for a feasible candidate none can be: the AC windows are
-ordered and disjoint, so the output rises and the incremental gain falls (at least 4.6, then
-at most 0.55 V/V); G3's output-AC form is implied likewise. Control DC is a Cat. 35 diagnostic
+The shape check influenced no fitted value, and for a feasible candidate it cannot: the AC
+windows are ordered and disjoint, so the output rises and the incremental gain falls (at
+least 4.6, then at most 0.55 V/V); G3's output-AC form is implied likewise. Control DC is a Cat. 35 diagnostic
 and soft target, not a G3 comparison. Only the printed ranges acted on selection; G1 (pc-01,
 pc-04, pc-07) and G3 (pc-03, pc-06, pc-09) stay descriptive, and no `informedBy` names them.
 
