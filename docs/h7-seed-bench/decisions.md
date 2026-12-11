@@ -880,4 +880,11 @@ seats at reduced clearance, decap_misses empty, decap_untethered C3 and C4; ever
 its site and nearest (U3: C7 5.75, C8 6.52, C5 7.25 mm; U4: C19 5.55, C20 6.00); all 32 planned caps 3.50-7.25 mm from their
 chip. Schematic pairing: 9 of 32 held to another chip than designators.ts names (13 before the value fix): C5 (forced, U2 is no
 chip), C37, C39, C43, C44, C45, C47, C56, C86.
+FIX ROUND 1 PROOF RUN, ROUTED HALF: final grade 0 errors (grade and policy PASS); drc-routed 0 errors (courtyards_overlap 0, no
+copper clearance: the run-final via-to-track error at U8 did not recur) and 28 unconnected items (run-final 16, baseline 25);
+engine-drc PASS; drc-unrouted PASS; routed pad pairs left open: 6 after the fine-pitch pass, 7 after the second (/3V3_CODEC,
+/5V_A_CODEC, /CODEC_DOUT, /VOUTL+, /VOUTR+, Net-(U15-FB), Net-(U8-MD/SDA/DEMP)); kept-parts 41 findings (run-final 96,
+baseline 94); engine-connected FAIL; model-parity-drc FAIL (the 28 unconnected); schematic-parity refused (199 excused, R44).
+PASS also: isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard, routed-survey, anchors-unmoved,
+heights, volumes, faces, orientations. Verdict fail, on routing at the codec only.
 
