@@ -80,6 +80,11 @@ export function impliedVolts(row: Row): number {
   return milliamps * 1e-3 * row.ohms
 }
 
+/** `1`, `K` -> 1000: the one reading of a value-and-multiplier pair, shared by the sentence readers. */
+function scaled(digits: string, multiplier: string): number {
+  return Number(digits) * (multiplier === "K" ? 1e3 : multiplier === "M" ? 1e6 : 1)
+}
+
 /** The ohms in note 5's own sentence, `We do not recommend the "R" value below
  * 1KΩ when power on.` Below this the datasheet declines to recommend. */
 export function noteFiveFloorOhms(file: string = DATASHEET): number {
@@ -87,8 +92,7 @@ export function noteFiveFloorOhms(file: string = DATASHEET): number {
   const anchor = "We do not recommend the “R” value below"
   const match = /We do not recommend the “R” value below\s+([0-9.]+)\s*([KM]?)Ω/.exec(doc)
   if (match === null) throw new Error(`${file} no longer contains note 5's sentence "${anchor} <value>Ω"`)
-  const multiplier = match[2] === "K" ? 1e3 : match[2] === "M" ? 1e6 : 1
-  return Number(match[1]) * multiplier
+  return scaled(match[1], match[2])
 }
 
 /** The MINIMUM pin-6 resistance that stays inside the recommended operating conditions, from the
@@ -101,8 +105,7 @@ export function recommendedMinOhms(file: string = DATASHEET): number {
   if (match === null) {
     throw new Error(`${file} no longer contains the sentence "<value> if you stay inside recommended conditions"`)
   }
-  const multiplier = match[2] === "K" ? 1e3 : match[2] === "M" ? 1e6 : 1
-  return Number(match[1]) * multiplier
+  return scaled(match[1], match[2])
 }
 
 /** Pin 6's working voltage: the mean implied voltage over Table 1's rows at

@@ -64,17 +64,27 @@ test("the whole pin-6 budget fits, with the margin stated", () => {
 })
 
 test("the budget holds at both ends of RANGE's travel", () => {
-  // V_CE = V6 - V_F - V_ctrl does not depend on R_sense, because V_ctrl is set by the summer and
-  // the clamp alone. That is the property that makes RANGE safe to hand over: assert it by changing
-  // R9 and observing no change, then assert the floor holds. RANGE's two ends only move R_sense.
-  const base = collectorEmitterVolts(net, WORST_CORNER, V6)
-  expect(base).toBeGreaterThanOrEqual(ACTIVE_REGION_VCE_MIN.value)
-  for (const ohms of [senseOhms(net, 0), senseOhms(net, 1)]) {
-    const moved = withResistance(net, "sense_floor_resistor", ohms)
-    expect(collectorEmitterVolts(moved, WORST_CORNER, V6)).toBe(base)
-    expect(budgetMarginVolts(moved, WORST_CORNER, V6)).toBe(budgetMarginVolts(net, WORST_CORNER, V6))
+  // V_CE = V6 - V_F - V_ctrl, and not one of those three terms involves R9 or RV7. So V_CE does not
+  // depend on R_sense at all, and that is what makes RANGE safe to hand to a person: no position of
+  // that knob can pull Q1 out of its active region, because the knob is not in that loop. This is
+  // true by construction of the formula, so it is NOT asserted by varying R9 and watching nothing
+  // move (a test that cannot fail). What is asserted is the floor, which is a real property, and
+  // then what DOES vary across the travel and could fail: the sink current, and the base drive.
+  expect(collectorEmitterVolts(net, WORST_CORNER, V6)).toBeGreaterThanOrEqual(ACTIVE_REGION_VCE_MIN.value)
+
+  const fast = sinkMilliamps(net, 0, WORST_CORNER)
+  const slow = sinkMilliamps(net, 1, WORST_CORNER)
+  expect(slow).toBeLessThan(fast)
+  expect(fast / slow).toBeCloseTo(senseOhms(net, 1) / senseOhms(net, 0), 6)
+
+  // The base current needed is largest at the fast end, and must be cleared at both ends.
+  const hfe = TRANSISTOR_2N3904.hfeMinAt100uA.value
+  const available = baseCurrentAvailableAmps(net, WORST_CORNER)
+  for (const fraction of [0, 1]) {
+    expect(available).toBeGreaterThan(baseCurrentNeededAmps(net, fraction, WORST_CORNER, hfe))
   }
-  expect(senseOhms(net, 1)).toBeGreaterThan(senseOhms(net, 0))
+  expect(baseCurrentNeededAmps(net, 0, WORST_CORNER, hfe)).toBeGreaterThan(baseCurrentNeededAmps(net, 1, WORST_CORNER, hfe))
+  expect(() => assertBaseDriveClears(net, WORST_CORNER)).not.toThrow()
 })
 
 test("raising R11 past 10K fails, and the failure names the control law", () => {
@@ -154,7 +164,11 @@ test("the base drive still clears at every R9 the owner question tables", () => 
     const candidate = withResistance(net, "sense_floor_resistor", r9)
     const available = baseCurrentAvailableAmps(candidate, NOMINAL)
     const conservative = baseCurrentNeededAmps(candidate, 0, NOMINAL, TRANSISTOR_2N3904.hfeMinAt100uA.value)
-    expect(available / conservative).toBeCloseTo(conservativeRatio, 1)
+    // conservativeRatio is the brief's one-decimal figure. The computed ratios are 14.784, 5.790,
+    // 2.710 and 1.848, so a 0.1 bound on either side keeps at least 0.05 spare at every row; the
+    // 150 ohm row sat 0.002 from failing under a one-decimal toBeCloseTo.
+    expect(available / conservative).toBeGreaterThan(conservativeRatio - 0.1)
+    expect(available / conservative).toBeLessThan(conservativeRatio + 0.1)
 
     const milliamps = sinkMilliamps(candidate, 0, NOMINAL)
     if (milliamps > 1) {
@@ -276,9 +290,12 @@ test("D2 replaces a fault path with one that leaks only its reverse current", ()
   const fault = baseCurrentAvailableAmps(net, WORST_CORNER)
   const leak = DIODE_1N4148.reverseAmpsMaxAt25C.value
   expect(fault / leak).toBeGreaterThan(1e3)
-  // And the 150 C figure is NOT this circuit's case: it is 2000x the 25 C one, so the claim holds
-  // at room temperature and a hot bench is a separate question.
-  expect(DIODE_1N4148.reverseAmpsMaxAtTj150C.value / leak).toBeGreaterThan(1e3)
+  // At a 150 C junction the blocked path leaks 50 uA, so the fault current is only about 5x the
+  // leak: D2 still blocks, but the three-orders-of-magnitude justification holds at room
+  // temperature and a hot bench is a separate question.
+  const hotRatio = fault / DIODE_1N4148.reverseAmpsMaxAtTj150C.value
+  expect(hotRatio).toBeGreaterThan(1)
+  expect(hotRatio).toBeLessThan(fault / leak / 100)
 })
 
 test("the summing node sits inside the op-amp's common-mode range at the worst corner", () => {

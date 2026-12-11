@@ -131,7 +131,7 @@ export function assertBudgetHolds(network: Network, corner: Corner, pin6Volts: n
     + `against ${pin6Volts.toFixed(4)} V available (margin ${margin.toFixed(4)} V). Q1 would leave its `
     + "active region, and that breaks the control law I = V_ctrl / R_sense: the current would no longer "
     + "follow the control voltage. V_ctrl is set by the summer and the clamp, so look first at "
-    + "control_clamp_resistor (R11, 10K) being too large, or depth_summing_resistor / "
+    + `control_clamp_resistor (R11, now ${ohmsOf(network, "control_clamp_resistor")} ohm) being too large, or depth_summing_resistor / `
     + "centre_summing_resistor being too small, in circuits/vco-current-drive/vco-current-drive.ts. "
     + "Not defaulted: the budget is the circuit's reason to exist and there is no value to fall back to.",
   )
@@ -147,6 +147,7 @@ export function assertFloorClears(network: Network, noteFiveFloorOhms: number): 
   throw new Error(
     `assertFloorClears: sense_floor_resistor (R9) reaches ${floor.toFixed(0)} ohm at its tolerance low, `
     + `at or under the ${noteFiveFloorOhms} ohm below which the PT2399's note 5 does not recommend the `
+    + "(this check refuses AT the floor as well as under it, deliberately, where note 5's own sentence says 'below'; refusing at equality is the conservative choice) "
     + "pin-6 resistance at power-on. Note 5 is a latch-up boundary, and it is not the RANGE knob's "
     + "business: RANGE can only raise R_sense, so R9 alone sets the minimum, and moving it is a decision "
     + "to run the chip outside its recommended conditions, which the knob's travel must not make by "
