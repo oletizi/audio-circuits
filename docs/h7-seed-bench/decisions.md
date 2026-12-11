@@ -1595,3 +1595,138 @@ READING, one seed only: with the codec on the top face, the pour on B.Cu is not 
 more ground is cut off than on the underside, and more signal nets are open: every codec ground pad must now reach the
 pour through a via, at the 0.8/0.4 via floor, among the 0.65 mm pin rows. Not measured beyond this seed and this
 carving of the top face.
+
+CR-BENCH-ROUTE-CLOSING-SCOPE (controller ruling R36; amends CR-BENCH-ROUTE-CLOSING)
+
+NOTE ON THE NUMBER: "R36" here is the controller's label for this ruling. The same label already names the volumes
+ruling in tools/pcb/volume-check.ts ("R36: no module outline"). They are two rulings, not one.
+
+THE DEFECT. route.py caps every name list in JSON_SUMMARY_MIN at 20 and adds "+N more" (py_router/route_summary.py
+summary_min, name_cap 20). The closing pass read its open nets from that line and refused a capped list (route-summary.ts
+refuseCapped). So on every candidate with more than 20 open nets the closing pass was REFUSED and never ran. That
+includes g341-seed1 and opt-d-seed1, the two runs where it was most needed.
+
+THE FIX (commits c84bb4f7, a9262074; tools/pcb/closing-scope.ts, run-closing.ts, run-layout.ts):
+- The closing pass's scope is now the nets in KiCad DRC's unconnected_items. The DRC is
+  `kicad-cli pcb drc --refill-zones` on the whole-board pass's board, staged beside the canonical project the way the
+  final board is (run-stage.ts stageBoard). Its report is written to runs/<seed>/closing-scope/closing-scope-drc.json.
+- That list has no cap. It is also the key drc-routed grades, so a net KiCad finds open is in scope whether or not
+  route.py's own summary named it.
+- The summary-based reader (route-closing.ts openNetsOf) is deleted. The first-pass verdict still reads
+  JSON_SUMMARY_MIN (at most 30 fine-pitch nets).
+- It still refuses by name. Each case records route-closing as REFUSED, the run carries on, and its verdict is "fail".
+  The cases:
+  - the DRC exits non-zero or writes no report;
+  - the report is not complete (drc-report.ts parseReport);
+  - the report comes from a KiCad other than the pinned 10.0.5;
+  - an item names no item;
+  - an item end names no board net, or more than one;
+  - an item joins two nets.
+  The list is never narrowed to the nets that can be read.
+- FOUND WHILE PROBING, and fixed in a9262074: the board file and route.py write "Net-(U15-NR{slash}SS)", but KiCad
+  DRC prints "[Net-(U15-NR/SS)]". The first version matched the raw name, so it would have refused on g341-seed1,
+  where that net is open. The first r36-closing launch was stopped for this before its closing step.
+  - Now {slash} is translated (closing-scope.ts asDrcPrints). It is the only escape measured.
+  - Any other escape still matches nothing and is refused by name.
+  - --nets carries the board's form of the name.
+- WHY NOT ROUTE.PY'S UNCAPPED OUTPUT: route.py's --json-out has no cap. It is not in placement-policy.json
+  route.allowed, and listing it is a policy edit, which is not this task's to make. No engine patch was made, so the
+  engine identity and build/krt/invocations.json are unchanged.
+- TESTS:
+  - tests/pcb/closing-scope.test.ts: 25 nets named in full; zones, tracks, vias and bracketed names; {slash}; every
+    refusal.
+  - tests/pcb/run-closing.test.ts: a 27-net scope runs through the runner's closing step. It failed before the fix.
+  - Probed against real KiCad on g341-seed1's whole-board board: 21 nets, the same 21 drc-routed reports there, in 5 s.
+
+MEASURED, 405 x 108, seed 1, ROUTING ONLY. The placement is held constant: g341-seed1/runs/1's placed board, sha256
+e13b48ad..., run through --from-placement and staged as size-search.ts stages a candidate. This is the engine with the
+ten krt.pin patches; the criteria are at HEAD (G341 in force, G342 declines). Peak memory is resident KiB from ps every
+2 s (scripts/rss-per-step.py). The baseline is g341-seed1: 36 unconnected, closing REFUSED (capped summary).
+
+NEITHER RUN REACHES ZERO. Both fail.
+
+(a) routing-fix/r36-closing: the committed chain with the fixed closing pass. FAILS, 36 unconnected, the same as the
+baseline.
+- The scope DRC found the same 36 items on the whole-board board, over 21 nets. The closing pass RAN with those 21
+  nets in scope and the other 180 nets "!"-excluded.
+- route.py's IMPROVEMENT GATE REJECTED the closing pass's output and reverted it to its input, so the final board is the
+  whole-board board. Its reason (route-closing.log, line 10997): "this run broke 0 previously-connected net(s) and
+  connected 2 -- REJECTED"; it connected /SEED_AUDIO_OUT_R and /VMID_PROTO, while disconnected pads went 49 -> 52.
+  - Its own reconciliation ran three laps, each recovering 1 with 18 still failed.
+  - It ripped open in-scope nets to make room (ripped_open: /CODEC_DIN, Net-(U14A-+IN_A), Net-(U15-NR{slash}SS),
+    Net-(U16A--IN_A), Net-(U16B--IN_B)).
+  - The gate never let the 2 gains reach the board, because the pad count rose.
+- Unconnected by net: /3V3_CODEC 5, /GND 4, Net-(U14A-OUT_A) 3, Net-(U14B--IN_B) 3, /CODEC_OUT_R 2, /V_COIL 2,
+  Net-(U16A--IN_A) 2, Net-(U16B--IN_B) 2. The following have 1 each: /CODEC_DIN, /CODEC_DOUT, /CODEC_OUT_L, /DIN_CODEC,
+  /SEED_AUDIO_OUT_R, /VMID_PROTO, Net-(U14A-+IN_A), Net-(U14A--IN_A), Net-(U14B-+IN_B), Net-(U14B-OUT_B),
+  Net-(U15-NR/SS), Net-(U16A-+IN_A), Net-(U16B-+IN_B). DRC errors: 0. Warnings: 359.
+- kept-parts: 127 findings. By net: /GND 48, /3V3_CODEC 18, Net-(U14A-OUT_A) 5, Net-(U14B-OUT_B) 5, and 4 each on the
+  U14/U16 input nets, /CODEC_OUT_L, /CODEC_OUT_R and /VMID_PROTO. Then /DIN_CODEC 2, /CODEC_DIN 2,
+  Net-(U15-NR{slash}SS) 2, /CODEC_DOUT 1.
+- /GND islands: {U8.8, C38.2, U10.2, C46.2}, and R53.2, R55.2 and R73.2 each alone. This is the baseline's four.
+- Checks:
+  - fail: drc-routed, engine-connected, kept-parts, model-parity-drc.
+  - refused: schematic-parity (199 excused, R44).
+  - pass: grade, drc-unrouted, engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed,
+    engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes, faces, orientations, policy.
+  - Verdict: fail.
+- Time: 2964 s end to end. By step: ties 7 s, fine-pitch 273 s, whole board 857 s, scope DRC about 5 s, closing pass
+  1774 s, then the refill and the checks.
+- Peak memory: fine-pitch 4.67 GiB, whole board 4.34 GiB, closing 5.19 GiB (5,438,528 KiB), kicad-cli DRC 1.2-1.7 GiB.
+
+(b) routing-fix/r36-wholegrid: the same chain with the whole-board pass at --grid-step 0.05 too, then the fixed closing
+pass. It used a scratch copy of run-layout.ts whose only change is gridArgs on the whole-board argv
+(scripts/make-wholegrid-runner.py). FAILS, 33 unconnected.
+- The whole-board pass at 0.05 left 33 items over 18 nets (gate: disconnected pads 397 -> 45; at 0.1 it was 49).
+- The closing pass RAN on those 18 nets. Its gate ACCEPTED, with nothing gained and nothing lost (45 -> 45), so the
+  final board carries the whole-board pass's 33.
+- Unconnected by net: /3V3_CODEC 4, /GND 3, Net-(U14A--IN_A) 3, Net-(U14B-+IN_B) 3, /CODEC_OUT_R 2, Net-(U14A-OUT_A) 2,
+  Net-(U14B--IN_B) 2, Net-(U14B-OUT_B) 2, Net-(U16A--IN_A) 2, Net-(U16B--IN_B) 2. The following have 1 each:
+  /CODEC_OUT_L, /DIN_CODEC, Net-(C48-Pad2), Net-(C62-Pad2), Net-(C67-Pad2), Net-(U14A-+IN_A), Net-(U15-NR/SS),
+  Net-(U7B-+). DRC errors: 0. Warnings: 379.
+  - Against (a), these are connected: /V_COIL, /VMID_PROTO, /SEED_AUDIO_OUT_R, /CODEC_DIN, /CODEC_DOUT,
+    Net-(U16A-+IN_A), Net-(U16B-+IN_B).
+  - These are newly open: Net-(C48-Pad2), Net-(C62-Pad2), Net-(C67-Pad2), Net-(U7B-+). Net-(U7B-+) is outside the
+    codec block.
+- kept-parts: 118 findings. By net: /GND 48, /3V3_CODEC 18, Net-(U14A-OUT_A) 5, Net-(U14B-OUT_B) 5, and 4 each on the
+  U14/U16 input nets, /CODEC_OUT_L and /CODEC_OUT_R. Then 2 each on /DIN_CODEC, Net-(C48-Pad2), Net-(U15-NR{slash}SS),
+  Net-(C62-Pad2) and Net-(C67-Pad2).
+- /GND: DRC counts 3 items. kept-parts shows {U8.8, C38.2, U10.2, C46.2} and C70.2 alone. The third is U7 pad 4,
+  outside the codec block; kept-parts names it among the main ground's missing pads but does not list it as a kept
+  part.
+  - R53.2, R55.2 and R73.2 are joined.
+  - The U8.8 island is unchanged.
+- Checks: the same pass, fail and refused set as (a). Verdict: fail.
+- Time: 3249 s end to end. By step: ties 7 s, fine-pitch 274 s, whole board 2172 s, scope DRC about 5 s, closing pass
+  745 s.
+- Peak memory: whole board 6.44 GiB (6,747,648 KiB), closing 5.34 GiB, fine-pitch 5.60 GiB.
+
+READING (one seed, one placement, inferred beyond what is stated):
+- The fix does what it is for. The closing pass now runs with every open net in scope. On this placement it did not
+  change the result: in (a) route.py's own gate threw its work away, and in (b) it added nothing.
+- The whole-board grid moves the residue rather than clearing it, as exp-wholegrid found at 2 mm spacing. (b) is 3
+  items fewer than (a) and one /GND island fewer. It costs about 22 more minutes of whole-board routing and 2.1 GiB more
+  peak memory per candidate, and it opens four nets the 0.1 pass connected.
+- What is left is the U8 pad 8 ground island and the U14/U16 op-amp nets in the 39.7 x 38.3 mm codec block. Neither
+  grid reaches them.
+
+PROPOSAL, NOT MADE: (b) is not proposed as the chain to take. It is 33 against 36, not a clearance, and doubles the
+whole-board time. If the controller takes it regardless, two edits are needed, both under G338:
+- Widen the placement-policy.json route.allowed --grid-step reason to name the whole-board pass. That adds no option
+  and loosens no criterion: the flag and its 0.05 value are already allowed on route.
+- Re-bind APPROVAL.md in the same commit.
+Neither file was edited here. The runner change for (b) is one argument (run-layout.ts, the whole-board routeArgvFor
+call); none was committed.
+
+WHAT IT CHANGES FOR THE BOX (R33a, R34h): nothing. The box policy states no --grid-step, so its closing step is NOT RUN
+before the scope is read. No KiCad DRC is added to a box run, and no box file was touched.
+
+COST IF WRONG:
+- The scope DRC adds about 5 s per candidate.
+- When the closing pass runs on a large scope, it costs about 12-30 minutes and about 5.2-5.3 GiB peak per candidate.
+  In (a) that bought nothing, because the gate reverted it.
+- If KiCad's unconnected list ever misses a net route.py knows is open, that net is left out of the closing pass and
+  ships open. drc-routed still fails on any such net KiCad sees, and a net KiCad does not see is not one the board is
+  graded on.
+- If a board net carries a KiCad escape other than {slash}, the closing pass is refused by name until that escape is
+  measured and added to asDrcPrints.
