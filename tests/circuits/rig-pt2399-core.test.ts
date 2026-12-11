@@ -131,8 +131,11 @@ test("one rail and one ground reach all three blocks", () => {
   const nets = allNets(rig)
   // A scan replaced a hand-listed set of absent names. Block-private nets are prefixed legitimately
   // (lfo_OSC_A_OUT), so the scan is over each source circuit's declared ports: the prefixed form of
-  // every one of them must not exist in the rig. A port added to a block later and left unbound
-  // would leak exactly such a net, which no list written today could name.
+  // every one of them must not exist in the rig. This catches a binding that did not take effect:
+  // the port was bound, yet the block's internal net is still present under its prefixed name, a
+  // silent fault no list written today could name for a port added later. An UNBOUND port is a
+  // different case and is loud: include() refuses it (see the control test above), so the rig is
+  // never built and this scan never runs.
   for (const [prefix, source] of [
     [LFO_PREFIX, cmosChaosLfo()], [DRIVE_PREFIX, vcoCurrentDrive()], [CORE_PREFIX, pt2399Core()],
   ] as const) {
