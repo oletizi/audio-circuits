@@ -154,26 +154,28 @@ index 1aecd193c..12eecc5f1 100644
                                   if nn.name == _bn), None)
                      if _bid is None or _bid in _zone_ids103:
 diff --git a/py_router/routing_diagnostics.py b/py_router/routing_diagnostics.py
-index d03e117a0..f99d2108a 100644
+index d03e117a0..a5517e1fb 100644
 --- a/py_router/routing_diagnostics.py
 +++ b/py_router/routing_diagnostics.py
-@@ -528,10 +528,23 @@ def preexisting_blocker_hint(blocked_cells, config, pcb_data, net_id,
+@@ -528,10 +528,25 @@ def preexisting_blocker_hint(blocked_cells, config, pcb_data, net_id,
      if not names:
          return _ret(prot_txt.lstrip("\n") if prot_txt else "", [])
      quoted = " ".join(f"'{n}'" for n in names)
 +    # route-hands-off.patch (digital-pedal-platform): a wall of hands-off
 +    # copper -- nets the step's --nets excludes, never ripped this run -- is
-+    # named as such, with the net it leaves open, rather than only offered
++    # named as such, with the net it blocks, rather than only offered
 +    # as a --rip-existing-nets retry the run will not take.
 +    _ho = sorted(set(names)
 +                 & set(getattr(pcb_data, '_hands_off_names', None) or ()))
 +    _ho_txt = ""
 +    if _ho:
 +        _own = getattr(pcb_data.nets.get(net_id), 'name', net_id)
-+        _ho_txt = (f"HANDS-OFF: {_own} is walled in by hands-off net(s) "
++        # Worded for what a mid-run hint can know: the route is blocked HERE.
++        # Whether the net ends open is decided later (a rescue or reconcile
++        # can still close it), so the line does not say (fix round 4, M2-2).
++        _ho_txt = (f"HANDS-OFF: {_own} is blocked here by hands-off net(s) "
 +                   f"{', '.join(_ho)} (the step's --nets excludes them; "
-+                   f"they are never ripped), and stays open where they "
-+                   f"block it.\n")
++                   f"they are never ripped).\n")
      # The net list appears ONCE, in the retry command -- naming them in the
      # prose as well doubled a hint that already runs to several hundred
      # characters, and the command is the half the reader acts on.

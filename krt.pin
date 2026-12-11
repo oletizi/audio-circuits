@@ -96,7 +96,7 @@
 #   second pass excluded (/VIN_9V, /XO_OUT, Net-(U8-BCK1)). The patch resolves
 #   the hands-off set once (the negations, plus any handed down), stashes it
 #   on the board and forwards it to every sub-run; no pass rips a hands-off
-#   net, and a net left open behind one is named (HANDS-OFF). A narrow
+#   net, and a pad or route one blocks is named (HANDS-OFF). A narrow
 #   backport of upstream #1621 (b2466d57d, first in v0.23.9; v0.24.18 and
 #   the default branch carry hands_off_nets). Decision:
 #   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-HANDS-OFF.

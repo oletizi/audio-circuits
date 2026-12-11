@@ -30,7 +30,7 @@
  * second pass is now "--nets * !<net> ...": every net the first pass FULLY connected is excluded by name, and route.py
  * treats a "!"-negated net as hands-off - it is neither routed nor a rip candidate (route.py, "'!'-negated in the
  * caller's --nets = an explicit hands-off"). Which nets the first pass connected is read from its OWN
- * JSON_SUMMARY_MIN (its failed_single, open_single and pad_pairs_open lists), never typed. A fine-pitch net the first
+ * JSON_SUMMARY_MIN (its failed_single, open_single, pad_pairs_open and terminal_restores_broken lists), never typed. A fine-pitch net the first
  * pass left open or partly routed is NOT excluded: the second pass routes it, with authority over its partial copper,
  * because excluding it would freeze an unfinished net as an obstacle.
  */
@@ -133,20 +133,52 @@ function summaryOf(routeLog: string, where: string): Readonly<Record<string, unk
   return Object.fromEntries(Object.entries(parsed))
 }
 
-/** Which first-pass nets the first pass connected and which it left open, from its own log (module comment, R33c). */
+/** A name list route.py capped ("+N more", route_summary._names): it no longer names every net. */
+const CAPPED = /^\+\d+ more$/
+
+/**
+ * Which first-pass nets the first pass connected and which it left open, from its own log (module comment, R33c). A
+ * net is open when the summary names it in failed_single, open_single, pad_pairs_open.nets or terminal_restores_broken
+ * (a victim restored as a stub or still open, which the engine says "ships broken"; fix round 4, M2-1). The verdict is
+ * refused, never guessed, when a list is missing or capped, or when the pass reports failures but no pad_pairs_open.
+ */
 export function firstPassVerdict(firstNets: readonly string[], routeLog: string, where: string): FirstPassVerdict {
   const summary = summaryOf(routeLog, where)
   const failed = summary["failed_single"]
   const openSingle = summary["open_single"]
-  const pairs = summary["pad_pairs_open"]
-  const pairNets = typeof pairs === "object" && pairs !== null && !Array.isArray(pairs) ? Object.fromEntries(Object.entries(pairs))["nets"] : undefined
-  if (!isStringList(failed) || !isStringList(openSingle) || !isStringList(pairNets)) {
+  const broken = summary["terminal_restores_broken"]
+  if (!isStringList(failed) || !isStringList(openSingle) || !isStringList(broken)) {
     throw new Error(
-      `${where}: the first pass's JSON_SUMMARY_MIN lacks failed_single, open_single or pad_pairs_open.nets as name lists; ` +
-        "the second pass's exclusions are read from them and are not defaulted (R33c).",
+      `${where}: the first pass's JSON_SUMMARY_MIN lacks failed_single, open_single or terminal_restores_broken as name ` +
+        "lists; the second pass's exclusions are read from them and are not defaulted (R33c).",
     )
   }
-  const open = new Set([...failed, ...openSingle, ...pairNets])
+  const pairs = summary["pad_pairs_open"]
+  const pairNets = typeof pairs === "object" && pairs !== null && !Array.isArray(pairs) ? Object.fromEntries(Object.entries(pairs))["nets"] : undefined
+  let pairList: readonly string[] = []
+  if (isStringList(pairNets)) {
+    pairList = pairNets
+  } else {
+    const reportsFailure =
+      failed.length > 0 || openSingle.length > 0 || broken.length > 0 ||
+      (typeof summary["failed"] === "number" && summary["failed"] > 0) ||
+      (typeof summary["multipoint_deficit"] === "number" && summary["multipoint_deficit"] > 0)
+    if (reportsFailure) {
+      throw new Error(
+        `${where}: the first pass reports failures but its JSON_SUMMARY_MIN carries no pad_pairs_open.nets list (route.py ` +
+          "builds it in a block that can fail silently), so which of its nets are still open is unknown; the second pass is " +
+          "not run on a guess (R33c, fix round 4 M2-1).",
+      )
+    }
+  }
+  const lists = [failed, openSingle, broken, pairList]
+  if (lists.some((l) => l.some((n) => CAPPED.test(n)))) {
+    throw new Error(
+      `${where}: a name list in the first pass's JSON_SUMMARY_MIN is capped ("+N more"), so it does not name every open ` +
+        "net; excluding the unnamed ones would freeze them open (R33c).",
+    )
+  }
+  const open = new Set(lists.flat())
   return { connected: firstNets.filter((n) => !open.has(n)), open: firstNets.filter((n) => open.has(n)) }
 }
 

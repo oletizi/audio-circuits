@@ -72,7 +72,8 @@ test("net names reach route.py's fnmatch literally", () => {
 const FIRST_PASS_LOG = [
   "Routing 29 nets...",
   'JSON_SUMMARY_MIN: {"failed": 2, "failed_single": ["/VOUTL+", "Net-(U8-MD{slash}SDA{slash}DEMP)"], "open_single": [], ' +
-    '"pad_pairs_open": {"count": 3, "nets": ["/VOUTL+", "/VOUTR-", "Net-(U8-MD{slash}SDA{slash}DEMP)"]}, "routed": 0}',
+    '"pad_pairs_open": {"count": 3, "nets": ["/VOUTL+", "/VOUTR-", "Net-(U8-MD{slash}SDA{slash}DEMP)"]}, ' +
+    '"terminal_restores_broken": [], "routed": 0}',
   "EXIT=0",
 ].join("\n")
 const FIRST_NETS = ["/3V3_CODEC", "/VINL", "/VOUTL+", "/VOUTR-", "Net-(U15-FB)", "Net-(U8-MD{slash}SDA{slash}DEMP)"]
@@ -96,6 +97,26 @@ test("the second pass's --nets is every net less each connected first-pass net, 
 test("a first pass that printed no summary refuses the second pass, never guesses", () => {
   expect(() => firstPassVerdict(FIRST_NETS, "Routing...\nEXIT=1\n", "route-fine-pitch.log")).toThrow(/printed no JSON_SUMMARY_MIN/)
   expect(() => firstPassVerdict(FIRST_NETS, 'JSON_SUMMARY_MIN: {"failed": 0}', "route-fine-pitch.log")).toThrow(/lacks failed_single/)
+})
+
+const summaryLine = (body: string): string => `JSON_SUMMARY_MIN: {${body}}`
+
+test("a net the first pass restored broken (a stub, or open) is not connected, so the second pass may finish it (M2-1)", () => {
+  const log = summaryLine('"failed": 0, "failed_single": [], "open_single": [], "pad_pairs_open": {"count": 0, "nets": []}, ' +
+    '"terminal_restores_broken": ["/VINL"]')
+  expect(firstPassVerdict(["/VINL", "/3V3_CODEC"], log, "route-fine-pitch.log")).toEqual({ connected: ["/3V3_CODEC"], open: ["/VINL"] })
+})
+
+test("failures with no pad_pairs_open, or a capped name list, refuse the second pass by name (M2-1)", () => {
+  const noPairs = summaryLine('"failed": 1, "failed_single": ["/VINL"], "open_single": [], "terminal_restores_broken": []')
+  expect(() => firstPassVerdict(["/VINL"], noPairs, "route-fine-pitch.log")).toThrow(/reports failures but its JSON_SUMMARY_MIN carries no pad_pairs_open/)
+  const clean = summaryLine('"failed": 0, "failed_single": [], "open_single": [], "terminal_restores_broken": []')
+  expect(firstPassVerdict(["/VINL"], clean, "route-fine-pitch.log")).toEqual({ connected: ["/VINL"], open: [] })
+  const capped = summaryLine('"failed": 2, "failed_single": ["/A", "+12 more"], "open_single": [], ' +
+    '"pad_pairs_open": {"count": 2, "nets": ["/A"]}, "terminal_restores_broken": []')
+  expect(() => firstPassVerdict(["/A", "/B"], capped, "route-fine-pitch.log")).toThrow(/is capped/)
+  const noBroken = summaryLine('"failed": 0, "failed_single": [], "open_single": [], "pad_pairs_open": {"count": 0, "nets": []}')
+  expect(() => firstPassVerdict(["/VINL"], noBroken, "route-fine-pitch.log")).toThrow(/terminal_restores_broken/)
 })
 
 test("the seeder's named refusal is read off its output; anything else is not a refusal", () => {

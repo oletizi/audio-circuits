@@ -953,7 +953,9 @@ the eighth krt.pin line, a narrow backport: batch_route resolves the hands-off s
 reads) and forwards it to the reconcile sub-runs (a new batch_route parameter, hands_off_nets); no pre-existing candidacy,
 --rip-existing-nets match or reconcile self-grant takes a hands-off net; repair_planes takes hands_off_nets, joins them to its
 never-rip set, and names a pad it then leaves untapped ("HANDS-OFF: pad ... left untapped; hands-off net(s) within ...mm were not
-ripped: ..."); and a route blocked by hands-off copper says so ("HANDS-OFF: <net> is walled in by hands-off net(s) ..."). Tests:
+ripped: ..."); and a route blocked by hands-off copper says so ("HANDS-OFF: <net> is blocked here by hands-off net(s) ...",
+worded in fix round 4 (M2-2) for what a mid-run hint can know: it first read "... is walled in by ... and stays open where they
+block it", an outcome the line cannot know - 12 of the 20 nets it named on run-fix3 ended connected). Tests:
 tests/krt/route-hands-off-patch.test.ts runs the real route_planes.py and route.py on a throwaway board (a ground pad ringed by an
 already-routed net XRING, routed `--nets * !XRING`): XRING keeps all 7 segments and the HANDS-OFF line names it; measured on the
 engine without the patch, the join sub-run ripped XRING and the output kept 5 of its 7 segments.
@@ -961,7 +963,10 @@ What changes for the box (R33a): nothing unless a run passes a "!" pattern; the 
 bench, and there it keeps the plane finalize off the nets the first pass connected - the R33c intent. No box criterion is a
 routing rule this loosens. A box run is refused before seeding today (R30), so none has routed either way.
 Cost if wrong: a ground pad whose only tap route crosses a hands-off net stays untapped and named, where before the net would have
-been ripped and (usually) re-routed; the pour may then leave that pad open, which the DRC's unconnected items and kept-parts show.
+been ripped and (usually) re-routed; the pour may then leave that pad open, which the DRC's unconnected items and kept-parts show. Not covered (re-review 2, M2-4,
+parked by the controller): the board stash pcb_data._hands_off_names is unioned and never cleared (v0.21.3 has no RUN_LEDGERS, where
+upstream registers it), so on a PCBData that outlives one run - the GUI's case - one run's exclusions would carry into the next.
+It cannot be reached from this repository's CLI: every route step parses a fresh board.
 
 CR-BENCH-ENGINE-BRIDGE-FLOOR
 
@@ -992,13 +997,34 @@ FIX ROUND 3 PROOF (routing only, run-fix1's placed board through --from-placemen
 against the R33c proof run-fix2): the route log's improvement gate broke NOTHING (JSON_IMPROVEMENT_GATE "lost": [], so it printed
 no "broke N previously-connected net(s)" line; run-fix2 broke 3, run-fix1 4, run-final 6); no pre-existing rip anywhere in the
 run. drc-routed still FAILS, on 11 unconnected items (13) and 0 errors (1: the 0.127 mm bridge is gone); routed-survey PASS
-(FAIL); engine-drc PASS; kept-parts 69 findings (70), of which 48 are one /GND island - U8.8, C44.2 and C71.2, reported from the 45
-other kept ground pads - and 21 on 8 nets (/CODEC_OUT_L 4, Net-(U16A-+IN_A) 4, Net-(U8-LRCK1) 3, Net-(U8-DOUT) 2,
+(FAIL); engine-drc PASS; kept-parts 69 findings (70), of which 48 are /GND [CORRECTED in fix round 4, re-review 2 R2-1: NOT one
+island. U8 pad 8, C44 pad 2 and C71 pad 2 are THREE separately floating ground pads - each "not joined by copper to 159 of the
+net's 159 other pad(s)", three separate /GND unconnected items in the DRC, and all three "STILL FLOATING" at the end of the plane
+repair (route.log ~5689-5691); the 45 other kept ground pads each report the three] - and 21 on 8 nets (/CODEC_OUT_L 4, Net-(U16A-+IN_A) 4, Net-(U8-LRCK1) 3, Net-(U8-DOUT) 2,
 Net-(U8-MD/SDA/DEMP) 2, /VOUTL+ 2, /VOUTR+ 2, /VOUTR- 2). Unconnected by net: /GND 3, and one each on /CODEC_OUT_L,
 Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-, Net-(U8-LRCK1). The plane repair named U8 pad 8
-("HANDS-OFF: pad U8.8 (/GND) left untapped; hands-off net(s) within 10mm were not ripped: ..."), and 27 HANDS-OFF route lines name
-the nets the 23 excluded nets now wall in (e.g. /CODEC_OUT_L, /EXPR_TIP, /POS1). Grade, policy, isolated-copper, pour, model,
+("HANDS-OFF: pad U8.8 (/GND) left untapped; hands-off net(s) within 10mm were not ripped: ..."); C44.2 and C71.2 had vias placed
+by the repair and still ended floating, with no HANDS-OFF line, and whether hands-off copper caused those two is not shown either
+way. [CORRECTED in fix round 4, R2-1: the 27 HANDS-OFF route lines are mid-run hints, NOT the nets left open. They name 20 nets;
+measured against the final DRC, 12 of those 20 ENDED CONNECTED (/CODEC_DIN, /CODEC_DOUT, /EXPR_DETECT, /EXPR_TIP, /LED2, /POS1,
+/RELAY_EN, /SEED_AUDIO_IN_R, /SEED_AUDIO_OUT_L, /SEED_AUDIO_OUT_R, Net-(U14A-+IN_A), Net-(U16B-+IN_B); re-review 2 and the
+controller give 13), and Net-(U16A-+IN_A) ended open with NO HANDS-OFF line. The earlier examples /EXPR_TIP and /POS1 ended
+connected and are withdrawn. THE NETS THAT ENDED OPEN, from the run's drc.json: /GND (the three pads above), /CODEC_OUT_L,
+Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-LRCK1), Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-.] Grade, policy, isolated-copper, pour, model,
 fab-floor-not-relaxed, engine-project-fab-standard, anchors-unmoved, heights, volumes, faces, orientations PASS; engine-connected,
-model-parity-drc FAIL; schematic-parity refused. Verdict fail. The cost recorded for R33c and R33d is visible here: protecting the
-23 first-pass nets leaves some second-pass nets and the U8.8 ground tap open behind them, named.
+model-parity-drc FAIL; schematic-parity refused. Verdict fail. The cost of R33c and R33d on this run: the nine nets above end open,
+and three ground pads float - U8 pad 8 (the codec's ground) and the ground terminals of two DECOUPLING CAPS, C44 (U10's 3.3 V
+decap) and C71 (U16's bulk decap). Only U8.8 is named as hands-off-blocked; the run does not show what kept C44.2 and C71.2
+floating. The run-fix2 statement above (one 2-pad /GND island, Q2.1 and Q2.2) stands; re-review 2 confirmed it.
+
+FIX ROUND 4 (re-review 2: R2-1, M2-1, M2-2, M2-3; M2-4 parked): R2-1 is corrected in the FIX ROUND 3 PROOF paragraph above. M2-1:
+tools/pcb/route-order.ts firstPassVerdict also treats a net in the first pass's terminal_restores_broken as NOT connected (a
+victim restored as a stub or still open, which the engine says "ships broken"), refuses by name when the first pass reports
+failures but no pad_pairs_open.nets list (route.py builds that list in a block that can fail silently), and refuses when a name
+list is capped ("+N more", route_summary._names) - an incomplete list would freeze the unnamed nets open. M2-2: the route wall
+line now reads "HANDS-OFF: <net> is blocked here by hands-off net(s) ... (the step's --nets excludes them; they are never
+ripped)". M2-3: via-pad-bridge-floor.patch raises by name when the active tier resolves no track_width floor, beside the
+no-copper-layers raise, instead of reading it as 0. No routing behaviour changes on the bench (the proof runs' first passes carried
+every list, uncapped, and an empty terminal_restores_broken; the raise is unreachable with today's tiers; the line is text), so no
+proof run was made, as the controller ruled.
 

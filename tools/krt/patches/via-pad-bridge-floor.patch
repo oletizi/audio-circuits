@@ -1,8 +1,8 @@
 diff --git a/py_router/pcb_modification.py b/py_router/pcb_modification.py
-index 4e644b1cd..09268fabe 100644
+index 4e644b1cd..c17bc686b 100644
 --- a/py_router/pcb_modification.py
 +++ b/py_router/pcb_modification.py
-@@ -571,8 +571,26 @@ def close_soft_joints(results, pcb_data: PCBData, scope_net_ids, config,
+@@ -571,8 +571,32 @@ def close_soft_joints(results, pcb_data: PCBData, scope_net_ids, config,
      # healthy dogbone) are skipped.
      via_pad_conns = []
      # Some plane-flow callers pass a minimal namespace config with no
@@ -25,13 +25,19 @@ index 4e644b1cd..09268fabe 100644
 +        raise RuntimeError(
 +            "via->pad graze bridge: the board declares no copper layers, so "
 +            "the fab track floor for the bridge width cannot be resolved")
-+    _vp_floor = _ffp_vp('track_width', _ncu_vp) or 0.0
++    _vp_floor = _ffp_vp('track_width', _ncu_vp)
++    if _vp_floor is None:
++        raise RuntimeError(
++            "via->pad graze bridge: the active fab tier resolves no "
++            "track_width floor, so the below-floor guard for the bridge "
++            "cannot be applied (fab_tiers._PARAM_FLOOR_KEY / the tier's "
++            "floor dict); it is not read as 0")
 +    _vp_tw = (getattr(config, 'track_width', 0)
 +              or _ff_vp(_ncu_vp)['track_width'])
      for vp_net, vlist in via_by_net.items():
          if scope_net_ids is not None and vp_net not in scope_net_ids:
              continue
-@@ -615,6 +633,13 @@ def close_soft_joints(results, pcb_data: PCBData, scope_net_ids, config,
+@@ -615,6 +639,13 @@ def close_soft_joints(results, pcb_data: PCBData, scope_net_ids, config,
                  if served:
                      continue
                  w2 = min(_vp_tw, p.size_x, p.size_y, 2 * vr)

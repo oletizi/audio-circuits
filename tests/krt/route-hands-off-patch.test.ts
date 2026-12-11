@@ -76,12 +76,12 @@ test("krt.pin names the two router patches after the four placer patches", () =>
   expect(readPin(path.join(REPO, "krt.pin")).patches.slice(7)).toEqual(ROUTER_PATCHES)
 })
 
-test("a net the route step's --nets excludes is never ripped, by the plane finalize either, and its wall is named", () => {
+test("a net the route step's --nets excludes is never ripped, by the plane finalize either, and a route it blocks is named", () => {
   const out = runProbe("hands-off-probe.py", isHandsOff)
   expect([out.pour_exit, out.route_exit]).toEqual([0, 0])
   expect(out.xring_ripped).toBe(false)
   expect(out.xring_after).toBe(out.xring_before)
-  expect(out.hands_off_lines.some((l) => l.startsWith("HANDS-OFF: /GND is walled in by hands-off net(s) XRING"))).toBe(true)
+  expect(out.hands_off_lines.some((l) => l.startsWith("HANDS-OFF: /GND is blocked here by hands-off net(s) XRING"))).toBe(true)
 }, 300_000)
 
 test("the via->pad bridge is never narrower than the fab floor; one the pad cannot carry is not laid, and is named", () => {
