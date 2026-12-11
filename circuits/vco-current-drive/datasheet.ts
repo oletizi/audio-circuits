@@ -40,10 +40,10 @@ export const TLC2272 = {
    * VDD+/VDD- of +/-2.2 V minimum is a single-supply 4.4 V. At the PT2399's own 4.5 V minimum that
    * leaves 100 mV, so walking the delay chip's rail downward walks the op-amp to the edge of its own.
    */
-  vddMinSingleSupply: fig(4.4, `${SLOS190H}, 6.3 Recommended Operating Conditions p. 5, VDD+/- +/-2.2 V min doubled to a single supply`),
-  vddMaxSingleSupply: fig(16, `${SLOS190H}, 6.3 Recommended Operating Conditions p. 5, VDD+/- +/-8 V max doubled to a single supply`),
-  vohDrop1mA: fig(0.75, `${SLOS190H}, 6.6 Electrical Characteristics VDD+/- = +/-5 V p. 8, VOM+ min 4.25 V at IO = -1 mA, full range: 5 V less 4.25 V`),
-  volRise500uA: fig(0.15, `${SLOS190H}, 6.6 Electrical Characteristics VDD+/- = +/-5 V p. 8, VOM- max -4.85 V at IO = 500 uA, full range: 0.15 V above the negative rail`),
+  vddMinSingleSupply: fig(4.4, `${SLOS190H}, 6.3 Recommended Operating Conditions p. 5, VDD+/- +/-2.2 V min (all four level-part rows read the same cell), doubled to a single supply: 2 x 2.2 V = 4.4 V; section 6.5 p. 7 agrees, giving its supply-voltage rejection test at VDD = 4.4 V to 16 V`),
+  vddMaxSingleSupply: fig(16, `${SLOS190H}, 6.3 Recommended Operating Conditions p. 5, VDD+/- +/-8 V max (all four level-part rows read the same cell), doubled to a single supply: 2 x 8 V = 16 V`),
+  vohDrop1mA: fig(0.75, `${SLOS190H}, 6.5 Electrical Characteristics VDD = 5 V p. 7 (the single-supply table this circuit runs on), VOH at IOH = -1 mA: MIN 4.25 V at TA = 25 C (TYP 4.65 V) and MIN 4.25 V over Full Range; 5 V less 4.25 V. Section 6.6's split-supply table (VOM+ at +/-5 V, p. 8) gives the same 4.25 V at this current, so a reader who finds it has not found a contradiction`),
+  volRise500uA: fig(0.15, `${SLOS190H}, 6.5 Electrical Characteristics VDD = 5 V p. 7 (the single-supply table this circuit runs on), VOL at IOL = 500 uA, VIC = 2.5 V: TYP 0.09 V and MAX 0.15 V at TA = 25 C, MAX 0.15 V over Full Range. Section 6.6's split-supply table (VOM- at +/-5 V, p. 8) gives the same 0.15 V above the negative rail at this current, so a reader who finds it has not found a contradiction`),
   vicrBelowTop: fig(1.5, `${SLOS190H}, 6.3 Recommended Operating Conditions p. 5, VI from VDD- to VDD+ - 1.5 V`),
 } as const
 
