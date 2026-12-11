@@ -479,10 +479,11 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   G4 width away from G4 (item 2). **Ruling 7** is discharged (`refit.md`).
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
-  **Status: timing sensitivity run; no raw time is valid at the run's per-cycle resolution, so
-  no timing figure is proposed.** The operator's question is whether afterDrive, or a finer
-  re-analysis of the stored envelopes, may stand in for raw (`reference-curves.md`, "Timing
-  sensitivity: a proposal for the operator"). C6's 10% stays provisional.
+  **Status: by operator decision (2026-12-11) afterDrive is C6's timing basis; raw is kept as
+  a reference measurement (it times the drive step). Two figures are proposed, for operator
+  approval: A 875% (without VTO -4 V) and B 6572% (all six perturbations); Simulated**
+  (`reference-curves.md`, "Timing sensitivity and the proposed C6 tolerance"). The choice
+  turns on whether VTO -4 V lies within the real SPF321 range. C6's 10% stays provisional.
 
 ## 5. What the following plan does once these are approved
 
@@ -490,7 +491,8 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
 timing and phase sensitivity runs and O1's refined sweep are recorded
 (`docs/cat22/data/sensitivity.json`, `docs/cat22/data/g4-sim-boost-refined.json`). The fixtures
 are vendored in acfx at commit 0dbacbc702052c4d149a481b0a3868de2bfa05c7
-(`tests/fixtures/a-type-encoder/reference/`).
+(`tests/fixtures/a-type-encoder/reference/`). That copy predates the C6 basis change (O5) and
+will be refreshed once the operator approves a C6 figure.
 
 - **Starts only when the readiness rule holds** (`refit.md`): both twelve-test gates pass
   (they do), and the operator has disposed of ruling 7 (discharged). The rule holds. O3 is
