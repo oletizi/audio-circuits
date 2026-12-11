@@ -20,6 +20,8 @@ interface StartResult {
   readonly evaluations: number
   readonly bestViolation: number
   readonly feasible: boolean
+  readonly bestCost: number
+  readonly bestOhms: readonly number[]
 }
 
 function doneField(path: string): boolean | undefined {
@@ -38,6 +40,7 @@ function startResult(dir: string, band: BandNumber, idss: number, start: RefineS
   return {
     start, finished: converged !== undefined, converged, evaluations: records.length,
     bestViolation: best === undefined ? Infinity : sig(best.violation), feasible: best?.feasible ?? false,
+    bestCost: best === undefined ? Infinity : sig(best.cost), bestOhms: best === undefined ? [] : best.key.x.map((v) => sig(Math.exp(v))),
   }
 }
 

@@ -57,4 +57,53 @@ feasibility test is the existing gate: `bandFeasible` against the printed Cat. 3
 
 ## Results
 
-Not yet run.
+- **Run:** 2026-12-10 23:40 to 2026-12-11 02:48 UTC, at commit 6ac32ba6. All 61 jobs
+  finished.
+- **Summary:** `band2-evidence-summary.json`, written by `evidence-report.ts` from the
+  gitignored logs in `build/cat22-fit/evidence/`. Every figure below is read from it.
+
+### The shared-point refinement
+
+**A shared FET places all four bands inside their printed ranges: VTO -3 V, IDSS 1.5 mA.**
+Every band is feasible there from all three starts, and all twelve searches converged. Shared-FET
+feasibility, open after the fit, is shown by example.
+
+Best violation per band (0 = feasible; F = feasible from all three starts):
+
+| IDSS (mA) | Band 1 | Band 2 | Band 3 | Band 4 | Jointly feasible |
+| --- | --- | --- | --- | --- | --- |
+| 1 (the fit's chosen point) | F | 1.621 | F | F | no |
+| **1.5** | **F** | **F** | **F** | **F** | **yes** |
+| 2 | 0.204 | F | 0.198 | 0.198 | no |
+| 2.5 | 0.724 | F | 0.705 | 0.711 | no |
+| 3 | 1.265 | F | 1.245 | 1.245 | no |
+
+- **Band 2 at the chosen point.** The three independent starts end at violations 1.622,
+  1.625 and 1.621. All three drive R217 above 750k (effectively open) and pull R211‖R212
+  toward the 100-ohm bound. This agrees with the fit's stage-c result. It is consistent
+  with band 2 being infeasible at IDSS 1 mA, but it does not prove it.
+- **The feasible values at IDSS 1.5 mA are not unique.** Each start reached a different
+  feasible set; for example, band 1's R111‖R112 is 1.46k, 1.89k and 8.39k across S1-S3. As
+  `fitting.md` records, only the parallel equivalents and Rn17 are determined, and here
+  even those vary within the feasible region. Choosing among them needs a selection rule.
+  The fit's own rule is `compareCandidates`: feasible first, then violation, then cost.
+- **Off-grid.** IDSS 1.5 mA is not a stage-b grid point. The fit's grid ran 1, 3 and 5 mA,
+  which is why the fit did not find it.
+
+### The diagnostic map (band 2, VTO -3 V, IDSS 1 mA)
+
+- No cell of the 100 is feasible.
+- The lowest violation is 65.3, at R201‖R202 30k and R217 100 ohm. The output there is
+  13.7 / 48.3 / 129.7 mV at Gain / Law 1 / Law 2.
+- The map is coarser than the searches: its best is far worse than the stage-c result
+  (1.622). So the map adds little beyond the three refinement starts.
+- Cells with R201‖R202 at 5k or below have violations near 24,700: the output DC is far out
+  of range.
+
+### What this means for O3
+
+- The provisional fit's failure is a choice of FET point, not a limit of the shared-FET
+  model. A refit at VTO -3 V, IDSS 1.5 mA would give a card whose four bands all pass the
+  gate. The refinement logs already hold feasible candidates there.
+- Any refit, and the rule that picks its values, is the operator's to order. This run
+  changes no fitted value.

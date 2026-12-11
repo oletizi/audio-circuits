@@ -327,7 +327,8 @@ with its violation.
   No point of the 18-point grid, at 100 evaluations per point, made all four feasible; 67 of
   the 72 searches stopped at that cap unconverged (`fit-convergence.md`).
 - At the five points ranked 2-6, only band 2 was found feasible. Within this budget the
-  shared FET appears to trade band 2 against the others; joint feasibility is open, not shown.
+  shared FET appears to trade band 2 against the others. Off-grid, IDSS 1.5 mA is jointly
+  feasible (`band2-evidence.md`).
 - The chosen point is on the grid's IDSS edge: 1 mA is the 2N5457 datasheet minimum
   (`select.ts`). The best found for bands 1, 3, 4 improves as IDSS falls (VTO -3 V: 2.88 / 1.27 /
   0 at 5 / 3 / 1 mA for band 1; 2.85 / 1.25 / 0 for band 3; 2.86 / 1.26 / 0 for band 4).

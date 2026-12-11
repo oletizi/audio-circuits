@@ -119,7 +119,8 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   - The fit says nothing about which FETs Dolby kept. No point of the 18-point grid, at 100
     evaluations per point, made all four bands feasible (`fit-convergence.md`); a per-band
     FET spread, as selection would give, is one candidate reason, and it is not tested.
-  - Shared-FET feasibility is open: 67 of the 72 stage-b searches stopped at the cap.
+  - Shared-FET feasibility is shown off the fit's grid: at VTO -3 V, IDSS 1.5 mA, all four
+    bands are feasible (`band2-evidence.md`). No fitted value has changed.
   - The chosen point sits on the grid's IDSS edge (1 mA, the 2N5457 datasheet minimum), and
     the best found for bands 1, 3 and 4 improves as IDSS falls (within 100 evaluations per
     point). Band 2's two gain-law knobs (R211‖R212, R217)

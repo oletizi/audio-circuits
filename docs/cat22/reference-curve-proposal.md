@@ -32,8 +32,8 @@ BETA 1.11e-4), one shared parameter set for all four bands (operator decision 2)
   evaluations per point from one stage-a start, made all four bands feasible, and 67 of the 72
   searches stopped at that cap (`fit-convergence.md`). At the five points where band 2 was
   found feasible, the other three were not found feasible within that budget. Within it, the
-  shared FET appears to trade band 2 against the others. **Whether a shared FET can place all
-  four bands inside their ranges is open, not shown infeasible.**
+  shared FET appears to trade band 2 against the others. **The evidence run has since shown
+  that a shared FET can place all four bands: VTO -3 V, IDSS 1.5 mA (`band2-evidence.md`).**
 
 What this means for the curve set is in "Band 2 and the curve set" below. A refit is the
 operator's call. This plan proposes it as an option and does not perform it.

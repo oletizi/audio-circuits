@@ -1,0 +1,1321 @@
+{
+  "map": {
+    "cells": 100,
+    "feasibleCells": 0,
+    "best": {
+      "violation": 65.32,
+      "feasible": false,
+      "r201r202EquivalentOhms": 29970,
+      "r217Ohms": 100,
+      "measures": [
+        {
+          "band": 2,
+          "condition": "gain",
+          "inputRms": 0.002,
+          "outputAcRms": 0.013736394416800256,
+          "outputDc": 6.566213247137844,
+          "controlDc": 3.0502755488692133
+        },
+        {
+          "band": 2,
+          "condition": "law1",
+          "inputRms": 0.01,
+          "outputAcRms": 0.04826605021707986,
+          "outputDc": 6.5661307328634235,
+          "controlDc": 3.3492884410464123
+        },
+        {
+          "band": 2,
+          "condition": "law2",
+          "inputRms": 0.05,
+          "outputAcRms": 0.12968348555264522,
+          "outputDc": 6.566057852258457,
+          "controlDc": 4.203615043687418
+        }
+      ]
+    },
+    "equivalentOhms": [
+      50,
+      179.7,
+      645.8,
+      2321,
+      8341,
+      29970,
+      107700,
+      387100,
+      1391000,
+      5000000
+    ],
+    "r217Ohms": [
+      100,
+      359.4,
+      1292,
+      4642,
+      16680,
+      59950,
+      215400,
+      774300,
+      2783000,
+      10000000
+    ],
+    "violationGrid": [
+      [
+        24650,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670
+      ],
+      [
+        24650,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670
+      ],
+      [
+        24650,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670
+      ],
+      [
+        24730,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720
+      ],
+      [
+        1201,
+        2588,
+        4018,
+        4789,
+        5067,
+        5150,
+        5174,
+        5181,
+        5183,
+        5183
+      ],
+      [
+        65.32,
+        285,
+        753.3,
+        1063,
+        1182,
+        1219,
+        1229,
+        1232,
+        1233,
+        1233
+      ],
+      [
+        1135,
+        479.1,
+        199.1,
+        135.5,
+        124.1,
+        121.2,
+        120.2,
+        120.1,
+        120,
+        120
+      ],
+      [
+        1388,
+        675,
+        346.2,
+        285.2,
+        274.2,
+        271.5,
+        270.8,
+        271.1,
+        270.6,
+        270.6
+      ],
+      [
+        1477,
+        724,
+        397.5,
+        336.9,
+        326.5,
+        324.3,
+        323.2,
+        323,
+        322.9,
+        323.5
+      ],
+      [
+        1504,
+        738.9,
+        412.7,
+        352.5,
+        342.5,
+        339.6,
+        339.2,
+        338.6,
+        338.6,
+        338.6
+      ]
+    ]
+  },
+  "refinement": [
+    {
+      "idssMa": 1,
+      "jointlyFeasible": false,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 0.527,
+              "bestOhms": [
+                76790,
+                121600,
+                7815000,
+                225300,
+                8129
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 94,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.145,
+              "bestOhms": [
+                83540,
+                148400,
+                5741,
+                2637,
+                7557
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 91,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.127,
+              "bestOhms": [
+                107000,
+                106100,
+                14490,
+                15870,
+                7629
+              ]
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": false,
+          "bestViolation": 1.621,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 230,
+              "bestViolation": 1.622,
+              "feasible": false,
+              "bestCost": 171.9,
+              "bestOhms": [
+                130400,
+                80050,
+                170.6,
+                2286000,
+                752700
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.625,
+              "feasible": false,
+              "bestCost": 172.2,
+              "bestOhms": [
+                130600,
+                79890,
+                100,
+                1755000,
+                776800
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.621,
+              "feasible": false,
+              "bestCost": 171.8,
+              "bestOhms": [
+                97730,
+                100700,
+                50850,
+                100.4,
+                1632000
+              ]
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 230,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 0.6298,
+              "bestOhms": [
+                86700,
+                99500,
+                290100,
+                813900,
+                7203
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 88,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.223,
+              "bestOhms": [
+                93710,
+                118600,
+                39110,
+                6106,
+                7194
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 90,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.215,
+              "bestOhms": [
+                106100,
+                102900,
+                14790,
+                15670,
+                7349
+              ]
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 215,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 0.6288,
+              "bestOhms": [
+                76810,
+                116100,
+                7628000,
+                225300,
+                7184
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 83,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.224,
+              "bestOhms": [
+                96610,
+                114300,
+                22770,
+                6167,
+                7284
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 87,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.215,
+              "bestOhms": [
+                106200,
+                102700,
+                15610,
+                14730,
+                7269
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idssMa": 1.5,
+      "jointlyFeasible": true,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 84,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.053,
+              "bestOhms": [
+                83250,
+                162700,
+                1903,
+                6352,
+                6856
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 90,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.052,
+              "bestOhms": [
+                86350,
+                151900,
+                6215,
+                2714,
+                6961
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 146,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.037,
+              "bestOhms": [
+                111900,
+                107500,
+                16980,
+                16580,
+                6946
+              ]
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 127,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 2.818,
+              "bestOhms": [
+                132800,
+                83780,
+                1549,
+                9857000,
+                10070
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 155,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.013,
+              "bestOhms": [
+                89380,
+                112100,
+                67560,
+                1234000,
+                15380
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 99,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 2.835,
+              "bestOhms": [
+                101900,
+                102800,
+                19220,
+                14420,
+                10160
+              ]
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 220,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.007,
+              "bestOhms": [
+                96340,
+                114600,
+                82220,
+                132800,
+                6311
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 88,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.077,
+              "bestOhms": [
+                98240,
+                119100,
+                47180,
+                6398,
+                6723
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 106,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.072,
+              "bestOhms": [
+                108300,
+                106800,
+                14470,
+                16460,
+                6840
+              ]
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 177,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.024,
+              "bestOhms": [
+                82020,
+                149200,
+                55200,
+                67180,
+                6487
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 80,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.076,
+              "bestOhms": [
+                100900,
+                115500,
+                27680,
+                7269,
+                6823
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 114,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 3.073,
+              "bestOhms": [
+                108600,
+                106600,
+                14410,
+                14920,
+                6917
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idssMa": 2,
+      "jointlyFeasible": false,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": false,
+          "bestViolation": 0.2041,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 125,
+              "bestViolation": 0.205,
+              "feasible": false,
+              "bestCost": 26.37,
+              "bestOhms": [
+                83390,
+                169600,
+                2852,
+                7516,
+                4156
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 233,
+              "bestViolation": 0.2041,
+              "feasible": false,
+              "bestCost": 26.27,
+              "bestOhms": [
+                82280,
+                175000,
+                100,
+                83100,
+                4164
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 134,
+              "bestViolation": 0.2094,
+              "feasible": false,
+              "bestCost": 26.8,
+              "bestOhms": [
+                112000,
+                110500,
+                21870,
+                16370,
+                4150
+              ]
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 110,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.126,
+              "bestOhms": [
+                150100,
+                81290,
+                3203,
+                5544000,
+                8081
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 128,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 0.9999,
+              "bestOhms": [
+                91170,
+                111800,
+                94240,
+                1323000,
+                8117
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 88,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.117,
+              "bestOhms": [
+                105400,
+                104900,
+                16360,
+                17690,
+                8172
+              ]
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": false,
+          "bestViolation": 0.1977,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 217,
+              "bestViolation": 0.1977,
+              "feasible": false,
+              "bestCost": 25.68,
+              "bestOhms": [
+                84600,
+                155600,
+                12690,
+                106,
+                4051
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 191,
+              "bestViolation": 0.1977,
+              "feasible": false,
+              "bestCost": 25.67,
+              "bestOhms": [
+                96100,
+                127600,
+                115600,
+                105.2,
+                4060
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0.2021,
+              "feasible": false,
+              "bestCost": 26.09,
+              "bestOhms": [
+                106000,
+                112200,
+                24060,
+                13620,
+                4061
+              ]
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": false,
+          "bestViolation": 0.1977,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0.1977,
+              "feasible": false,
+              "bestCost": 25.67,
+              "bestOhms": [
+                77700,
+                186000,
+                158.3,
+                162.9,
+                4067
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 226,
+              "bestViolation": 0.1977,
+              "feasible": false,
+              "bestCost": 25.67,
+              "bestOhms": [
+                103500,
+                116400,
+                543600,
+                149.3,
+                4055
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0.2021,
+              "feasible": false,
+              "bestCost": 26.1,
+              "bestOhms": [
+                105700,
+                112500,
+                22760,
+                14360,
+                4062
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idssMa": 2.5,
+      "jointlyFeasible": false,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": false,
+          "bestViolation": 0.724,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 181,
+              "bestViolation": 0.7268,
+              "feasible": false,
+              "bestCost": 80.36,
+              "bestOhms": [
+                86020,
+                165500,
+                3657,
+                5249,
+                4095
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 179,
+              "bestViolation": 0.724,
+              "feasible": false,
+              "bestCost": 80.08,
+              "bestOhms": [
+                88790,
+                156700,
+                107.7,
+                26720,
+                4099
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 222,
+              "bestViolation": 0.9131,
+              "feasible": false,
+              "bestCost": 98.47,
+              "bestOhms": [
+                113800,
+                112700,
+                11600,
+                13090,
+                10860
+              ]
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 109,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.132,
+              "bestOhms": [
+                150900,
+                83290,
+                2727,
+                9770000,
+                7503
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 83,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 0.8297,
+              "bestOhms": [
+                90210,
+                118400,
+                97550,
+                1396000,
+                7592
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 90,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.119,
+              "bestOhms": [
+                107900,
+                106200,
+                13230,
+                11570,
+                7572
+              ]
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": false,
+          "bestViolation": 0.705,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 279,
+              "bestViolation": 0.7122,
+              "feasible": false,
+              "bestCost": 78.86,
+              "bestOhms": [
+                88250,
+                146800,
+                30530,
+                12810,
+                4026
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0.705,
+              "feasible": false,
+              "bestCost": 78.21,
+              "bestOhms": [
+                102500,
+                119700,
+                48010,
+                4646,
+                3953
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 228,
+              "bestViolation": 0.7113,
+              "feasible": false,
+              "bestCost": 78.77,
+              "bestOhms": [
+                111700,
+                108500,
+                17890,
+                22900,
+                4025
+              ]
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": false,
+          "bestViolation": 0.711,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 200,
+              "bestViolation": 0.711,
+              "feasible": false,
+              "bestCost": 78.78,
+              "bestOhms": [
+                85690,
+                153800,
+                24890,
+                16500,
+                3984
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 195,
+              "bestViolation": 0.7129,
+              "feasible": false,
+              "bestCost": 78.91,
+              "bestOhms": [
+                104000,
+                117500,
+                31010,
+                10340,
+                4062
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 203,
+              "bestViolation": 0.7112,
+              "feasible": false,
+              "bestCost": 78.79,
+              "bestOhms": [
+                111600,
+                108500,
+                16520,
+                24580,
+                3997
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idssMa": 3,
+      "jointlyFeasible": false,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": false,
+          "bestViolation": 1.265,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 257,
+              "bestViolation": 1.397,
+              "feasible": false,
+              "bestCost": 148.1,
+              "bestOhms": [
+                83830,
+                180200,
+                1908,
+                6688,
+                6727
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 111,
+              "bestViolation": 1.265,
+              "feasible": false,
+              "bestCost": 135.6,
+              "bestOhms": [
+                89050,
+                159300,
+                8968,
+                100,
+                4082
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 199,
+              "bestViolation": 1.466,
+              "feasible": false,
+              "bestCost": 155.1,
+              "bestOhms": [
+                115000,
+                114100,
+                8028,
+                8524,
+                9982
+              ]
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 148,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.757,
+              "bestOhms": [
+                490200,
+                61250,
+                100,
+                8126000,
+                7270
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 67,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 0.8734,
+              "bestOhms": [
+                94340,
+                114400,
+                130000,
+                1135000,
+                7516
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 95,
+              "bestViolation": 0,
+              "feasible": true,
+              "bestCost": 1.708,
+              "bestOhms": [
+                105000,
+                111700,
+                16900,
+                17530,
+                7258
+              ]
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": false,
+          "bestViolation": 1.245,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 256,
+              "bestViolation": 1.262,
+              "feasible": false,
+              "bestCost": 135.2,
+              "bestOhms": [
+                88360,
+                150700,
+                32940,
+                9853,
+                4064
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.245,
+              "feasible": false,
+              "bestCost": 133.6,
+              "bestOhms": [
+                102900,
+                121700,
+                91320,
+                2748,
+                3957
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.246,
+              "feasible": false,
+              "bestCost": 133.8,
+              "bestOhms": [
+                104900,
+                118900,
+                7719,
+                5804,
+                3944
+              ]
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": false,
+          "bestViolation": 1.245,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 216,
+              "bestViolation": 1.253,
+              "feasible": false,
+              "bestCost": 134.4,
+              "bestOhms": [
+                83650,
+                165900,
+                30900,
+                8432,
+                3963
+              ]
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.245,
+              "feasible": false,
+              "bestCost": 133.6,
+              "bestOhms": [
+                105000,
+                119000,
+                2989,
+                11400,
+                3991
+              ]
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.257,
+              "feasible": false,
+              "bestCost": 134.7,
+              "bestOhms": [
+                107000,
+                116600,
+                9238,
+                11340,
+                4075
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
