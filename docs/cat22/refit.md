@@ -191,9 +191,16 @@ producer and checks the record to 1 microvolt. That test shows only that the rec
 reproduces. It is not a comparison against an independent reference and cannot stand in for
 the original 1% re-check.
 
-**Ruling 7 is still open:** does recomputing the record discharge the original failed 1%
-re-check? That is the operator's call. This document adds the evidence below and settles
-nothing.
+**Ruling 7, disposed of by the operator: discharged.** Recomputing the record discharges the
+failed 1% re-check, for the original fit and for the refit. The basis:
+- The whole-encoder gate computes its own operating point, uses no stored record, and passes
+  12 of 12 (see "The gate").
+- Recomputing the record moved the gate by at most 0.020 mV at the original fit. At the refit
+  the gate passes at the regenerated record, with the narrowest margin 0.145 mV.
+
+Accepted with it: the fit chose its values at a bias up to 1.94% from the card's own (the
+drift table below), and no independent 1% bias check remains. The bias rests on the
+whole-encoder gate.
 
 ### The stage-a record's drift at the refit (logged, not asserted)
 
@@ -355,7 +362,8 @@ against 3.86 and 2.27 at the original fit.
 
 ## Readiness for fixture generation
 
-Of the plan's three conditions, the harness gate (12 of 12) and the whole-encoder gate (12 of
-12) hold. Decision 5 changed what condition 1 tests (see "The gate"); this goes to the
-operator with ruling 7. The third, the operator's disposition of ruling 7 with the drift table above, is
-open.
+All three of the plan's conditions hold: the harness gate (12 of 12), the whole-encoder gate
+(12 of 12), and the operator's disposition of ruling 7 (discharged; see "The fitted-DC record
+and ruling 7"). Decision 5 changed what condition 1 tests (see "The gate"). The operator kept
+the rule as written, with the whole-encoder gate as the check that is independent of the
+selection. Fixture generation may start from the refitted card.

@@ -36,7 +36,7 @@ BETA 1.67E-4, IDSS 1.5 mA), one shared parameter set for all four bands (operato
   (15.814 / 51.986 / 82.949 mV in the encoder); 67 of its 72 grid searches stopped at their
   cap (`fitting.md`, "Grid table"; `fit-convergence.md`). The evidence run then showed that a
   shared FET at VTO -3 V, IDSS 1.5 mA places all four bands (`band2-evidence.md`).
-- **Ruling 7 is open;** the readiness rule for fixture generation waits on it (`refit.md`).
+- **Ruling 7 is discharged** by the operator; the readiness rule holds (`refit.md`).
 
 The approved figures below (fit residuals, p. 68 check, phase record, G4 differences) are the
 original fit's figures, unchanged, with some wording updated; the refit's figure is reported
@@ -474,15 +474,15 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
 - **O3. Band 2's failed gate (item 1): resolved by the refit.** Band 2 passes its printed
   ranges (`refit.md`; Simulated), option (a) taken. **Ruled: evidence first**
   (`band2-evidence.md`). The refit regressed the p. 68 check for bands 1, 3, 4 and moved the
-  G4 width away from G4 (item 2). The fixture start still waits on **ruling 7**, open.
+  G4 width away from G4 (item 2). **Ruling 7** is discharged (`refit.md`).
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
 
 ## 5. What the following plan does once these are approved
 
 - **Starts only when the readiness rule holds** (`refit.md`): both twelve-test gates pass
-  (they do), and the operator has disposed of ruling 7 (open). O3 is resolved. Approving the
-  tolerances does not clear ruling 7.
+  (they do), and the operator has disposed of ruling 7 (discharged). The rule holds. O3 is
+  resolved.
 - **Generates the approved curves** (the approved subset of C1-C6, at the approved levels,
   frequencies and variants) from the refitted card.
 - **Writes each as a fixture file in the §4 format.** The format is to be settled in that
@@ -496,5 +496,5 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   - the band 2 state and the level reference (U37).
 - **Hands the fixtures over to acfx** (`tests/fixtures/a-type-encoder/reference/`). Refreshing
   them there is an explicit, committed step. The approved tolerances go with them.
-- **Leaves to the operator:** ruling 7, the sensitivity runs proposed for the timing
+- **Leaves to the operator:** the sensitivity runs proposed for the timing
   and phase rows, and O1's refined sweep, unless the operator folds them into that plan.

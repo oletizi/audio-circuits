@@ -459,8 +459,8 @@ on the summing DC (1.21%). The drive pins stay within 0.001%.
 `bun run tools/cat22-cat35-dc-run.ts --fitted`, and a test re-runs it to 1 µV: record
 precision (the record is stored to the µV), not a check of circuit behaviour.
 - **The plan's 1% re-check failed** (table above); per Task 4 Step 3 the record was recomputed
-  and the gate re-run, which moved it by at most 0.020 mV; the discharge of that check by the
-  recompute path is put to the operator for ratification. (A 1% test of `CAT35_FITTED_DC`
+  and the gate re-run, which moved it by at most 0.020 mV; the operator ratified the
+  recompute path as discharging that check (ruling 7; `refit.md`). (A 1% test of `CAT35_FITTED_DC`
   against the operating point it was produced from was tautological and is removed.)
 - The stage-a (R5) record is unchanged and stays the basis of Task 2's checks and of the fit.
 - The harness takes its DC record by name: `cat35HarnessFixture` and `measureCat35*` keep

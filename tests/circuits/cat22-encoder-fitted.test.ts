@@ -92,8 +92,8 @@ function fittedDc(): Promise<Readonly<Record<string, number>>> {
 // The plan's 1% re-check of the stage-a record (cat35-dc.ts) at the fitted values failed: its
 // drift (outputs 1.23 / 1.59 / 1.65% for bands 1, 3, 4; common line 1.21%) is recorded in
 // docs/cat22/fitting.md, "Task 4". Per Task 4 Step 3 the record was recomputed
-// (CAT35_FITTED_DC) and the gate re-run; that discharge is put to the operator for
-// ratification. A 1% test of CAT35_FITTED_DC against the operating point it was produced from
+// (CAT35_FITTED_DC) and the gate re-run; the operator ratified that discharge (ruling 7,
+// docs/cat22/refit.md). A 1% test of CAT35_FITTED_DC against the operating point it was produced from
 // would be tautological, so there is none.
 //
 // The fitted record's producer (tools/cat22-cat35-dc-run.ts --fitted) is re-run here. The

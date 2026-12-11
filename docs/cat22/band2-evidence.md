@@ -111,7 +111,7 @@ Best violation per band (0 = feasible; F = feasible from all three starts):
   regressed: Law 1 for bands 1, 3 and 4 is outside p. 68's 55-63 mV (64.673 / 64.553 /
   64.846 mV; the original fit was inside). The refit's G4 width moved away from G4: -3.993 dB
   of input against the original's -0.431 dB (`held-out-g4.md`, "The refitted card").
-- The readiness rule still waits on ruling 7, the operator's disposition of the stage-a
-  record's drift (`refit.md`).
+- The operator discharged ruling 7 (the stage-a record's drift), so the readiness rule
+  holds (`refit.md`).
 - This evidence run itself changed no fitted value; the refit was ordered afterwards by the
   operator.
