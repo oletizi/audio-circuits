@@ -5246,3 +5246,22 @@ recorded in `docs/h7-seed-bench/decisions.md`. This decision does not by itself
 choose a fix for the ground islands; that question stays open until measured
 under the new spacing. Scope: this board, as asked. G315 is not deleted, because
 it still governs other boards.
+
+### G342 - OWNER DECLINATION, 2026-12-11: no smaller vias and no four-layer board for the h7 Seed bench board
+
+**Their words, verbatim:**
+
+> *"smaller vias and 4 layer boards are out of the question"*
+
+Asked while the 405 x 108 outline still left /GND pour islands round the codec
+block, after G341. The options before them were smaller vias (0.45 mm pad on a
+0.2 mm drill was measured in scratch; the controller had just corrected itself
+that its 0.125 mm ring is below what PCBWay publishes, and offered a 0.5 / 0.2
+via, unmeasured), a four-layer board, and the codec block on the top face. They
+had first asked *"are you asking for vias too small to be manufactured?"*.
+
+What it binds: the bench board's via floor stays route-fab-floor.txt's 0.8 mm pad
+on a 0.4 mm drill, and the board stays two-layer, as docs/standards/pcbway-fab-rules.md
+sets. A fix for the codec ground islands is not to be sought in either. Of the
+options put to them, the codec block on the top face remains, unmeasured and not
+yet chosen.
