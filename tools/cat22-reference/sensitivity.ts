@@ -59,6 +59,8 @@ export interface MeasureSummary {
   readonly label: string
   readonly times: number
   readonly valid: number
+  // The valid times in cycles of the step's frequency after the step; null when none is valid.
+  readonly validCyclesAfterStep: { readonly min: number; readonly max: number } | null
   readonly excluded: number
   readonly exclusionsByReason: Readonly<Record<string, number>>
   readonly spreadsComputed: number
@@ -174,9 +176,11 @@ function summarize(measure: MeasureName, times: readonly TimeEntry[], spreads: r
   const ms = spreads.filter((s) => s.measure === measure)
   const computed = ms.filter((s) => s.spread !== null)
   const top = largest(ms, (s) => s.spread)
+  const cycles = mine.flatMap((t) => (t.validSeconds === null ? [] : [t.validSeconds * t.frequencyHz]))
   return {
     measure, label: MEASURE_LABELS[measure], times: mine.length,
-    valid: mine.filter((t) => t.validSeconds !== null).length,
+    valid: cycles.length,
+    validCyclesAfterStep: cycles.length === 0 ? null : { min: Math.min(...cycles), max: Math.max(...cycles) },
     excluded: mine.filter((t) => t.exclusion !== null).length, exclusionsByReason: byReason,
     spreadsComputed: computed.length, spreadsUndefined: ms.length - computed.length,
     largestSpread: top, largestRange: largest(ms, (s) => s.range),
@@ -229,6 +233,7 @@ export interface PhaseVariantSensitivity {
   readonly toleranceDeg: number
   readonly relDeg: PhaseChange // largest |perturbed - nominal|, wrapped to (-180, 180]
   readonly argNOverDDeg: PhaseChange
+  readonly perPerturbation: readonly { readonly perturbation: string; readonly relDeg: PhaseChange; readonly argNOverDDeg: PhaseChange }[]
   readonly deltaDegMinimum: {
     readonly nominal: number
     readonly perPerturbation: readonly { readonly perturbation: string; readonly minimum: number; readonly change: number }[]
@@ -297,8 +302,15 @@ export function phaseSensitivity(nominal: FixtureSeries, perturbed: ReadonlyMap<
     return { perturbation, minimum: m, change: m - nominalMin }
   })
   const top = per.reduce((a, b) => (Math.abs(b.change) > Math.abs(a.change) ? b : a))
+  const perPerturbation = [...perturbed].map(([perturbation, s]) => {
+    const one = new Map([[perturbation, s]])
+    return {
+      perturbation, relDeg: largestChange(nominal, one, "relDeg", fromHz),
+      argNOverDDeg: largestChange(nominal, one, "argNOverDDeg", fromHz),
+    }
+  })
   return {
-    variant: nominal.variant, fromHz, toleranceDeg, relDeg, argNOverDDeg,
+    variant: nominal.variant, fromHz, toleranceDeg, relDeg, argNOverDDeg, perPerturbation,
     deltaDegMinimum: { nominal: nominalMin, perPerturbation: per, largestChange: { value: top.change, perturbation: top.perturbation } },
     exceedsTolerance: relDeg.value > toleranceDeg || argNOverDDeg.value > toleranceDeg,
   }

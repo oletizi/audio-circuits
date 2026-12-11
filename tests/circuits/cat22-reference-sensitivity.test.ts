@@ -54,6 +54,9 @@ describe("timing sensitivity", () => {
     const ad = t.summary.find((x) => x.measure === "afterDrive")
     expect(ad?.largestSpread?.value).toBeCloseTo(0.1, 12)
     expect(ad?.proposedPercent).toBe(10)
+    expect(ad?.validCyclesAfterStep?.min).toBeCloseTo(0.95, 9)
+    expect(ad?.validCyclesAfterStep?.max).toBeCloseTo(22, 9)
+    expect(t.summary.find((x) => x.measure === "raw")?.validCyclesAfterStep).toBeNull()
     expect(ad?.label).toMatch(/diagnostic/)
   })
 
@@ -110,6 +113,7 @@ describe("phase sensitivity", () => {
     const all = phaseSensitivity(nominal, perturbed, 20, 2)
     expect(all.relDeg).toEqual({ value: 30, perturbation: "vto-2", hz: 20 })
     expect(all.argNOverDDeg.value).toBe(5)
+    expect(all.perPerturbation.map((p) => [p.perturbation, p.relDeg.value])).toEqual([["vto-2", 30], ["vto-4", 2.5]])
     expect(all.exceedsTolerance).toBe(true)
     expect(all.deltaDegMinimum.nominal).toBe(20)
     expect(all.deltaDegMinimum.largestChange).toEqual({ value: -2, perturbation: "vto-2" })
