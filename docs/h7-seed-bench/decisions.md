@@ -1007,8 +1007,7 @@ Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-
 by the repair and still ended floating, with no HANDS-OFF line, and whether hands-off copper caused those two is not shown either
 way. [CORRECTED in fix round 4, R2-1: the 27 HANDS-OFF route lines are mid-run hints, NOT the nets left open. They name 20 nets;
 measured against the final DRC, 12 of those 20 ENDED CONNECTED (/CODEC_DIN, /CODEC_DOUT, /EXPR_DETECT, /EXPR_TIP, /LED2, /POS1,
-/RELAY_EN, /SEED_AUDIO_IN_R, /SEED_AUDIO_OUT_L, /SEED_AUDIO_OUT_R, Net-(U14A-+IN_A), Net-(U16B-+IN_B); re-review 2 and the
-controller give 13), and Net-(U16A-+IN_A) ended open with NO HANDS-OFF line. The earlier examples /EXPR_TIP and /POS1 ended
+/RELAY_EN, /SEED_AUDIO_IN_R, /SEED_AUDIO_OUT_L, /SEED_AUDIO_OUT_R, Net-(U14A-+IN_A), Net-(U16B-+IN_B)), and Net-(U16A-+IN_A) ended open with NO HANDS-OFF line. The earlier examples /EXPR_TIP and /POS1 ended
 connected and are withdrawn. THE NETS THAT ENDED OPEN, from the run's drc.json: /GND (the three pads above), /CODEC_OUT_L,
 Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-LRCK1), Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-.] Grade, policy, isolated-copper, pour, model,
 fab-floor-not-relaxed, engine-project-fab-standard, anchors-unmoved, heights, volumes, faces, orientations PASS; engine-connected,
@@ -1020,11 +1019,15 @@ floating. The run-fix2 statement above (one 2-pad /GND island, Q2.1 and Q2.2) st
 FIX ROUND 4 (re-review 2: R2-1, M2-1, M2-2, M2-3; M2-4 parked): R2-1 is corrected in the FIX ROUND 3 PROOF paragraph above. M2-1:
 tools/pcb/route-order.ts firstPassVerdict also treats a net in the first pass's terminal_restores_broken as NOT connected (a
 victim restored as a stub or still open, which the engine says "ships broken"), refuses by name when the first pass reports
-failures but no pad_pairs_open.nets list (route.py builds that list in a block that can fail silently), and refuses when a name
-list is capped ("+N more", route_summary._names) - an incomplete list would freeze the unnamed nets open. M2-2: the route wall
+failures but no pad_pairs_open.nets list, and refuses when a name list is capped ("+N more", route_summary._names) - an incomplete list would freeze the unnamed nets open. M2-2: the route wall
 line now reads "HANDS-OFF: <net> is blocked here by hands-off net(s) ... (the step's --nets excludes them; they are never
 ripped)". M2-3: via-pad-bridge-floor.patch raises by name when the active tier resolves no track_width floor, beside the
 no-copper-layers raise, instead of reading it as 0. No routing behaviour changes on the bench (the proof runs' first passes carried
 every list, uncapped, and an empty terminal_restores_broken; the raise is unreachable with today's tiers; the line is text), so no
 proof run was made, as the controller ruled.
+RESIDUE (re-review 3, M3-1): the "failures but no pad_pairs_open" refusal covers only a summary that LACKS the key. route.py builds
+pad_pairs_open in a block that catches its own exceptions and then reports an EMPTY list, which the summary still carries; a
+first pass whose pad-pairs block failed that way looks exactly like one with no open pad pairs, and this guard does not catch it.
+A first-pass net left open only there would be read as connected and excluded from the second pass. No code covers this; the
+final DRC would still show the net open.
 
