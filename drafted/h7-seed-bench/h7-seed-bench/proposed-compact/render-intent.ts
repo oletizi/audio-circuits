@@ -190,8 +190,12 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
   for (const z of zones.filter((q) => q.side === "F")) {
     const l = LABELS[z.name]
     if (l === undefined) throw new Error(`intent-render: no plain-word label for zone ${z.name}`)
+    // a zone holding west wire pad groups starts its label east of them and their ref text, so no group sits on a label
+    const held = WEST_GROUPS.find(([n]) => n === z.name)
+    const indent = held === undefined ? 0 : (WEST_SETBACK_MM + Math.max(...held[1].map((r) => westGroup(r).w))) * S + 4 + 3 * 0.6 * Math.max(12, S) + 12
+    const lx = X(z.zone[0]) + 8 + indent
     // the font shrinks until the zone's longest line fits its width (Helvetica averages about 0.56 em per character)
-    const width = (z.zone[2] - z.zone[0]) * S - 16
+    const width = (z.zone[2] - z.zone[0]) * S - 16 - indent
     const longest = Math.max(...l.lines.map((s) => s.length))
     const fitted = width / (0.56 * longest)
     if (fitted < 14) {
@@ -199,12 +203,12 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
       const tall = (z.zone[3] - z.zone[1]) * S - 16
       const rsize = Math.min(18, tall / (0.56 * longest))
       l.lines.forEach((line, i) =>
-        text(X(z.zone[0]) + 8 + rsize + i * (rsize + 5), Y(z.zone[3]) - 8, line, rsize, { fill: l.colour, weight: i === 0 ? 700 : 400, rotate: -90 }))
+        text(lx + rsize + i * (rsize + 5), Y(z.zone[3]) - 8, line, rsize, { fill: l.colour, weight: i === 0 ? 700 : 400, rotate: -90 }))
       continue
     }
     const size = Math.min(24, fitted)
     const top = z.name === "seed" ? Y(z.zone[3]) - 10 - (l.lines.length - 1) * (size + 5) : Y(z.zone[1]) + (z.zone[1] === 0 ? 11 * S : 30)
-    l.lines.forEach((line, i) => text(X(z.zone[0]) + 8, top + i * (size + 5), line, size, { fill: z.name === "seed" ? "#08454a" : l.colour, weight: i === 0 ? 700 : 400 }))
+    l.lines.forEach((line, i) => text(lx, top + i * (size + 5), line, size, { fill: z.name === "seed" ? "#08454a" : l.colour, weight: i === 0 ? 700 : 400 }))
   }
   // edges
   text(X(0) - 18, Y(H / 2), "PANEL (FRONT) EDGE", 20, { anchor: "middle", weight: 700, rotate: -90 })
