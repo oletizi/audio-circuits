@@ -988,3 +988,17 @@ unconnected item). The other 22 are 7 nets (Net-(U16A-+IN_A) 4, Net-(U8-LRCK1) 3
 /VOUTR- 2, /VOUTR+ 2, /VOUTL+ 2) against run-fix1's 41 on 8 nets (/3V3_CODEC 18, /5V_A_CODEC 9, Net-(U15-FB) 4, /VINL 3, ...).
 So the rise is a counting unit, not 29 more open connections: one 2-pad ground island seen from every kept ground pad.
 
+FIX ROUND 3 PROOF (routing only, run-fix1's placed board through --from-placement, on the engine with all nine krt.pin patches;
+against the R33c proof run-fix2): the route log's improvement gate broke NOTHING (JSON_IMPROVEMENT_GATE "lost": [], so it printed
+no "broke N previously-connected net(s)" line; run-fix2 broke 3, run-fix1 4, run-final 6); no pre-existing rip anywhere in the
+run. drc-routed still FAILS, on 11 unconnected items (13) and 0 errors (1: the 0.127 mm bridge is gone); routed-survey PASS
+(FAIL); engine-drc PASS; kept-parts 69 findings (70), of which 48 are one /GND island - U8.8, C44.2 and C71.2, reported from the 45
+other kept ground pads - and 21 on 6 nets (/CODEC_OUT_L 4, Net-(U16A-+IN_A) 4, Net-(U8-LRCK1) 3, Net-(U8-DOUT) 2,
+Net-(U8-MD/SDA/DEMP) 2, /VOUTL+ 2, /VOUTR+ 2, /VOUTR- 2). Unconnected by net: /GND 3, and one each on /CODEC_OUT_L,
+Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-, Net-(U8-LRCK1). The plane repair named U8 pad 8
+("HANDS-OFF: pad U8.8 (/GND) left untapped; hands-off net(s) within 10mm were not ripped: ..."), and 27 HANDS-OFF route lines name
+the nets the 23 excluded nets now wall in (e.g. /CODEC_OUT_L, /EXPR_TIP, /POS1). Grade, policy, isolated-copper, pour, model,
+fab-floor-not-relaxed, engine-project-fab-standard, anchors-unmoved, heights, volumes, faces, orientations PASS; engine-connected,
+model-parity-drc FAIL; schematic-parity refused. Verdict fail. The cost recorded for R33c and R33d is visible here: protecting the
+23 first-pass nets leaves some second-pass nets and the U8.8 ground tap open behind them, named.
+
