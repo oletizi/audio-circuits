@@ -1765,3 +1765,107 @@ FIX ROUND 1 (review task-10-r36-review.md)
   - It is absent when no grid is stated.
 - m-4, PARKED by the coordinator: there is still no real-kicad-cli test of the description format. The g341-seed1
   probe remains the evidence for it.
+
+G343 MEASURED (Task 10; SCRATCH ONLY, nothing in the repository was changed to make it)
+
+WHAT WAS RUN. The owner's G343 (docs/known-gaps.md) leaves the board codec's path off the bench board: the 90 parts of
+circuits/h7-seed-bench/manifest.ts CODEC_PATH_IDS (83 surface-mount parts, U8-U16, Q2, D7, C36-C71, R47-R82, and the
+seven through-hole test pads TP24-TP30). Before changing the model, the pages and the approved criteria, the layout was
+run without those parts in a scratch copy, to measure whether routing passes. 405 x 108, staged as
+tools/pcb/size-search.ts stages a candidate (scratchpad routing-fix/g343-seed1), criteria at HEAD f82353ee (G341 in
+force, G342 declines), the engine with the ten krt.pin patches. Full layout, placement included, seeds 1 to 4, one at
+a time.
+
+THE SCRATCH EDITS, all of them, and nothing else:
+- h7-seed-bench.kicad_pcb (the staged copy): the 90 footprints deleted (323 footprints to 233). Their nets were left
+  declared; a net with no pad left, or one pad (the Seed's SAI pins J2 12-15), has nothing to route.
+- floorplan-intent.json (the staged copy): the blocks codec_path and codec_pads and their two zones deleted (the
+  resolver refuses a zone that names no block), and the 17 removed capacitors deleted from decaps.exempt. The centre of
+  the Seed's row, where codec_pads was, is left with no top-face zone. No other zone, fraction, rule or budget changed.
+- APPROVAL.md (the staged copy): the floorplan-intent.json row re-hashed to that scratch file, with a note at the top
+  that it is a scratch copy and that the owner approved no such file. The other four rows are unchanged and match.
+- Not edited: placement-rules.json, placement-policy.json, route-fab-floor.txt, h7-seed-bench.kicad_dru,
+  candidate-inputs.json (its population still lists the 90 as seed-default's not-fitted parts), the schematic pages and
+  the model.
+
+RESULT: ROUTING PASSES ON SEEDS 1, 2 AND 3, AND FAILS ON SEED 4 BY ONE /GND ITEM. Seeds 1 to 3: 0 unconnected items, 0
+DRC errors. Seed 4: 1 unconnected item, 0 DRC errors (below). EVERY SEED'S VERDICT IS "fail". On seeds 1 to 3 every
+failing check fails only because the scratch board no longer matches the model and the schematic, which still hold
+the 90 parts. That is expected of a scratch removal and is not a layout finding; those checks pass only once the
+model, the pages and the board all drop the parts together. Seed 4 also fails two checks for reasons of its own.
+
+| seed | placement grade | unconnected | DRC errors | DRC warnings | pour regions (B.Cu) | vias | end to end | route | peak route RSS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | clean (8 rules, 0 violations, overlap 0, oob 3 / 5.192), hpwl 12527.8 | 0 | 0 | 233 | 4 | 648 | 261 s | 179 s | 3.09 GiB |
+| 2 | clean (same figures), hpwl 12732.9 | 0 | 0 | 242 | 1 | 707 | 267 s | 185 s | 2.93 GiB |
+| 3 | clean (same figures), hpwl 12675.2 | 0 | 0 | 234 | 2 | 631 | 398 s | 318 s | 3.72 GiB |
+| 4 | clean (same figures), hpwl 12544.4 | 1 (/GND) | 0 | 229 | 2 | 654 | 322 s | 171 s, then closing 41 s | 3.13 GiB; closing 5.18 GiB |
+
+SEED 4, THE FAILURE. The whole-board pass left /GND open (its JSON_SUMMARY_MIN: failed_single /GND, pad_pairs_open 1).
+KiCad DRC reports it as one unconnected item between two parts of the B.Cu ground zone. The cut-off part is ONE PAD:
+U6 pad 4 at (82.2, 93.02), the GND pin of audio_out_u_olvl (the Seed-side output level op-amp), in the output path's
+south-west zone. Not the codec block, which is gone. It was named by running the kept-parts copper-join test over every
+part on the final board (scratchpad routing-fix/scripts/g343-gnd-island.ts, read only): 111 /GND pads joined, U6.4
+alone. The closing pass RAN on /GND
+(scope DRC: 1 net) and recovered nothing: route.py's own log says "no rippable blockers found", boxed_in_static,
+rescue and terminal escalation failed; its gate accepted 1 -> 1, and its output board is byte-identical to its input.
+Not diagnosed further.
+
+SEED 4, A SECOND FAILURE FOUND ON THE WAY, IN THE RUNNER, NOT DIAGNOSED: engine-project-fab-standard FAILS because the
+closing pass left no routed-closing.kicad_pro beside its output ("[project-config] no project file at
+.../steps/routed-closing.kicad_pro"). On r36-closing and r36-wholegrid, where the closing pass changed or reverted the
+board, the project file was there and the check passed. Here the pass gained nothing and wrote the same board back.
+Whether route.py skips the project file when it changes nothing, and what the check should then read, is open. It is
+not caused by the scratch removal.
+
+- Warnings by type, seed 1: silk_overlap 199, silk_over_copper 25, silk_edge_clearance 9. Seed 2: 199, 37, 6. Seed 3:
+  199, 31, 3, and 1 track_dangling. Seed 4: 199, 26, 4. No via_dangling on any seed (g341-seed1 had 35).
+- The route chain: no fine-pitch pass ran. No part left has a pad pitch below the fab floor's 0.8 mm via (U8, U12 and
+  U15 were the only ones), so tools/pcb/route-order.ts gave the whole-board pass every net. On seeds 1 to 3 it left
+  nothing failed or open (JSON_SUMMARY_MIN: 140 routed), the closing-scope DRC found 0 open nets, and the closing pass
+  was NOT RUN, as R36 provides. On seed 4 it ran, as above.
+- The placements differ by seed (distinct placed boards, hpwl above). oob 3 / 5.192 is the three locked anchors' allowed
+  overhang (legality budget 3 / 5.3), the same on every seed.
+- Peak memory is resident KiB from ps every 2 s (scripts/rss-per-step.py), which samples route.py and kicad-cli only;
+  the placer is not sampled. kicad-cli DRC peaked at 1.5-1.8 GiB.
+- Time: placement about 45-50 s per seed (g341-seed1: about 120 s), whole-board routing 171 to 318 s, the whole run
+  4.4 to 6.6 minutes. Against g341-seed1 with the parts: about 22 minutes, 36 unconnected.
+
+CHECKS:
+- pass on every seed: grade, engine-drc, isolated-copper, pour, fab-floor-not-relaxed, routed-survey, anchors-unmoved,
+  heights, volumes, orientations, policy.
+- pass on seeds 1 to 3, FAIL on seed 4 for its own reasons (above): engine-connected (U6.4; it failed with the parts on
+  g341-seed1 too) and engine-project-fab-standard (no routed-closing.kicad_pro).
+- FAIL, ONLY BECAUSE THE SCRATCH BOARD NO LONGER MATCHES THE MODEL OR THE SCHEMATIC (expected of a scratch removal):
+  - drc-routed and drc-unrouted: 0 errors (and 0 unconnected on seeds 1 to 3), but 90 schematic parity findings, each a
+    missing_footprint for one of the 90 removed parts. The other 199 parity findings are the net_conflict class already
+    excused by model parity on every earlier run (KiCad's per-type cap).
+  - schematic-parity: those 90 missing_footprint findings standing, 199 excused.
+  - model: missingParts 90.
+  - kept-parts: 90 findings, every one "<ref>: in the model, not on the board" for a removed part. NO OTHER FINDING: the
+    panel alternatives' kept parts are all joined. With the parts, g341-seed1 had 127 findings, /GND 48 and /3V3_CODEC
+    18 among them.
+  - faces: 90 findings, every one "a fitted part that is not on the board" for a removed part (the candidate's
+    population still says they are fitted in board-codec). No part is on the wrong face.
+  - model-parity-drc: the same 90 schematic parity findings.
+- refused: none.
+
+THE WIDTH FLOOR WITHOUT THE PARTS. Asked for if the seeds pass; three of four did, so it is given here with that
+stated (computed, not run; scratchpad/routing-fix/scripts/g343-floor.ts, which calls
+circuits/h7-seed-bench/layout/zone-fit.ts widthFloor and firstFitDepth on the committed board's courtyards less the 90,
+against the scratch intent). It first reproduces HEAD's figures: 80.94 and a first fit of 139.7, binding codec_pads.
+Without the parts:
+- width floor 80.48 (area 80.48; south edge 79.08; north 61.74). The top-face courtyards are 8547.5 mm2 over 229 parts
+  (8596.6 over 236 with the seven test pads). Nothing is left on either face.
+- first fit 130.1, binding below it controls_north (its four wire pad groups need 44.84 mm along the north edge and the
+  zone has 44.81). So the provisional size would be 135 x 108, not 140. The size search was NOT started.
+
+WHAT THIS DOES NOT SHOW:
+- One board size, 405 x 108, and four seeds. Whether smaller sizes route is the size search's question; seed 4 says a
+  single seed's pass is not a guarantee at this size either.
+- The intent run is a scratch one. The real change decides what the centre of the Seed's row holds (it was codec_pads),
+  and may change the decoupling exemptions, so its placements will differ.
+- Nothing about the board codec's path itself. G343's stated cost stands: that path is tested only on the SMD version.
+
+The change map that follows from G343 (model, pages, criteria, board, checks, tests, spec) was written for review
+before that work starts; no file it names was edited here. Its open design questions are not decided by this entry.
