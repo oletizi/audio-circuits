@@ -20,6 +20,7 @@ import type { EngineHalf } from "../../tools/pcb/run-layout.ts"
 import { fromRun, outlineCandidates, readSizeRecords, seedInProcess, SEARCH_STOPPED, searchOutline, SIZE_SEARCH_FILE, SIZE_SEARCH_RECORDS } from "../../tools/pcb/size-search.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { BENCH, copyBenchBoard } from "./bench-board-copy.ts"
+import { OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
 
 afterAll(cleanUpTempScratch)
 
@@ -49,11 +50,15 @@ describe("the candidate sizes", () => {
   test("candidates are 108 mm on the panel side and ascend in depth in 5 mm steps, none past 406.4 mm", () => {
     expect({ panelSide, maxDepth, stepMm }).toEqual({ panelSide: 108, maxDepth: 406.4, stepMm: 5 })
     // The approved intent's first fit as the CLI computes it (OUTLINE_SEARCH.bench.lowerBound on the committed board
-    // and intent), not a typed figure (review m-7); tests/circuits/h7-seed-bench-zone-fit.test.ts holds it at 139.7 (148.3 at G315's 2 mm, before G341).
+    // and intent), not a typed figure (review m-7); tests/circuits/h7-seed-bench-zone-fit.test.ts holds it, and holds
+    // OUTLINE_SIZE to its first 5 mm step. 137.3 since G343 (the zones' overlap below 137.2; 139.7 before, binding
+    // codec_pads; 148.3 at G315's 2 mm, before G341).
     const bound = OUTLINE_SEARCH.bench.lowerBound(path.join(BENCH, "h7-seed-bench.kicad_pcb"), path.join(BENCH, "floorplan-intent.json"))
-    expect(bound.area / panelSide).toBeCloseTo(139.7, 6)
+    expect(bound.area / panelSide).toBeCloseTo(137.3, 6)
+    expect(bound.source).toContain("intent_zone_overlap")
     const sizes = outlineCandidates(bound.area, panelSide, maxDepth, stepMm)
-    expect(sizes[0]).toEqual({ width: 140, height: 108 })
+    expect(sizes[0]).toEqual({ width: OUTLINE_SIZE.width, height: 108 })
+    expect(OUTLINE_SIZE.width).toBe(140)
     for (const s of sizes) expect(s.height).toBe(108)
     sizes.forEach((s, i) => {
       if (i > 0) expect(s.width - (sizes[i - 1]?.width ?? NaN)).toBeCloseTo(5, 9)

@@ -197,6 +197,18 @@ export function widthFloor(bodies: readonly FitBody[], intent: unknown, edge: nu
   return { area, southEdge, northEdge, value: Math.floor(Math.max(area, southEdge, northEdge) * 100) / 100 }
 }
 
+/**
+ * A resolved zone as its four bounds (x0, y0, x1, y1). Refuses anything but four finite numbers, naming the zone: a bound
+ * read as 0 for want of one would report or hide an overlap or a shortfall without saying so.
+ */
+export function zoneRect(name: string, z: readonly number[]): readonly [number, number, number, number] {
+  const [x0, y0, x1, y1] = z
+  if (z.length !== 4 || x0 === undefined || y0 === undefined || x1 === undefined || y1 === undefined || !z.every(Number.isFinite)) {
+    throw new Error(`${WHERE}: the resolver gave zone ${name} as [${z.join(", ")}], not four numbers (x0, y0, x1, y1); a zone's bounds are not defaulted, so fix the resolver or the intent`)
+  }
+  return [x0, y0, x1, y1]
+}
+
 /** Every way this intent's zones cannot hold their parts at depth `w` (necessary conditions only); empty when they can. */
 export function zoneFindings(intent: unknown, bodies: readonly FitBody[], w: number, gap: number): readonly string[] {
   const H = EURORACK_PANEL_SIDE_MM
@@ -207,35 +219,30 @@ export function zoneFindings(intent: unknown, bodies: readonly FitBody[], w: num
   } catch (error) {
     return [`at ${w.toFixed(1)} the zones do not resolve: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`]
   }
-  const zones = new Map<string, readonly number[]>()
-  const sides = new Map<string, string>()
+  const zones = new Map<string, { readonly rect: readonly [number, number, number, number]; readonly side: string | undefined }>()
   for (const b of Array.isArray(resolved["blocks"]) ? resolved["blocks"] : []) {
     if (isRecord(b) && typeof b["name"] === "string" && Array.isArray(b["zone"])) {
-      zones.set(b["name"], b["zone"].map(Number))
-      sides.set(b["name"], typeof b["side"] === "string" ? b["side"] : "")
+      // a block with no side is on no one face, so it is held against every other zone, as the engine holds it
+      zones.set(b["name"], { rect: zoneRect(b["name"], b["zone"].map(Number)), side: typeof b["side"] === "string" ? b["side"] : undefined })
     }
   }
   const { blocks, edges } = parse(intent)
   const out: string[] = []
   // Two zones on one face that overlap: the engine grades it intent_zone_overlap, an intent no placement can satisfy
   // (krt py_placer/placement/floorplan.py), so no depth at which it happens is a fit. The resolver does not refuse it.
-  const named = [...zones.keys()]
-  named.forEach((a, i) => {
-    for (const b of named.slice(i + 1)) {
-      const sa = sides.get(a) ?? ""
-      const sb = sides.get(b) ?? ""
-      if (sa !== "" && sb !== "" && sa !== sb) continue
-      const za = zones.get(a) ?? []
-      const zb = zones.get(b) ?? []
-      const dx = Math.min(za[2] ?? 0, zb[2] ?? 0) - Math.max(za[0] ?? 0, zb[0] ?? 0)
-      const dy = Math.min(za[3] ?? 0, zb[3] ?? 0) - Math.max(za[1] ?? 0, zb[1] ?? 0)
+  const named = [...zones.entries()]
+  named.forEach(([a, za], i) => {
+    for (const [b, zb] of named.slice(i + 1)) {
+      if (za.side !== undefined && zb.side !== undefined && za.side !== zb.side) continue
+      const dx = Math.min(za.rect[2], zb.rect[2]) - Math.max(za.rect[0], zb.rect[0])
+      const dy = Math.min(za.rect[3], zb.rect[3]) - Math.max(za.rect[1], zb.rect[1])
       if (dx > 1e-9 && dy > 1e-9) out.push(`${a} and ${b} overlap by ${(dx * dy).toFixed(2)} mm2 on one face (intent_zone_overlap)`)
     }
   })
   for (const block of blocks) {
     const z = zones.get(block.name)
     if (z === undefined) continue
-    const [x0, y0, x1, y1] = [z[0] ?? 0, z[1] ?? 0, z[2] ?? 0, z[3] ?? 0]
+    const [x0, y0, x1, y1] = z.rect
     const need = block.refs.reduce((sum, r) => sum + bodyGrown(bodyOf(bodies, r), growth), 0)
     const room = (x1 - x0 + 2 * (ZONE_TOLERANCE_MM + growth)) * (y1 - y0 + 2 * (ZONE_TOLERANCE_MM + growth))
     if (need > room) out.push(`${block.name}: its grown courtyards need ${need.toFixed(1)} mm2 and the zone holds ${room.toFixed(1)}`)

@@ -1968,3 +1968,25 @@ rule: it now feeds only its test pad); cross-page-drivers.ts keeps VA_PROTO alon
 OWNER ARTIFACTS NOW AWAITING THE OWNER: the root, seed, audio_in and audio_out pages; floorplan-intent.json,
 placement-rules.json, placement-policy.json and route-fab-floor.txt (APPROVAL.md, the G343 amendment); renders/intent.png;
 the spec amendment. power, bypass, panel and io keep their verdict, their bytes unchanged.
+
+CR-BENCH-G343, FIX ROUND 1 (review task-10-g343-review.md, spec PASS, five minors)
+
+R37g, THE MEASURED OUTCOME (review M3). One full layout was made, from the committed state at 3046c2a0: 405 x 108, seed 1,
+staged as tools/pcb/size-search.ts stages a candidate (scratchpad routing-fix/g343-proof). Verdict PASS, every check
+passing. The final grade ran 8 rules with 0 violations (overlap 0, oob 3 / 5.192, hpwl 12531.86), so the decap rule
+raised nothing for C1 and C2, now bound with no IC on VIN_9V the engine counts. The route left 0 failed and 0 open (691
+vias); the closing-scope DRC found 0 open nets, so the closing pass was not run; drc-routed 0 errors, 0 unconnected, 230
+warnings, schematic parity 0 standing (199 excused by model parity). 307 s end to end; route peak RSS 3.03 GiB. One
+seed at one size: the size search is not started, and the criteria it would run under still await the owner.
+
+R37l (controller ruling, review M2): 3V3_D is out of the Power net class. Since G343 it reaches only the Seed's pin 38
+pad and its test pad TP14 and carries no supply current, which is the class's own rule (net-classes.ts). Accepted by the
+controller. It routes at the Default 0.3 mm.
+
+OTHER FIXES. zone-fit.ts refuses a resolved zone that is not four finite numbers (zoneRect), where it read a missing bound
+as 0 (M1). blocks/audio-in.ts and audio-out.ts no longer point at the deleted codec-path.ts (M4). run-closing.ts joins the
+R37k note without a leading separator and stops by name when the whole-board pass's project is missing too (M5).
+Two tests that failed after G343 for reasons outside the bench's behaviour: tests/pcb/pour-read-pads-back.test.ts read
+five codec footprints off the bench board, so it now reads them from a fixture (tests/fixtures/pcb/back-side-pads/, made
+from the board at 79604731 by make.py there); tests/pcb/size-search.test.ts held a typed first fit of 139.7, now 137.3
+and tied to OUTLINE_SIZE.

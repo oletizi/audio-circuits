@@ -152,10 +152,11 @@ export function closingStep(inputs: ClosingInputs, deps: ClosingDeps): ClosingOu
       return { board: inputs.routed, step, scopeStep, ran, refused: null, stoppedAt: `${CLOSING_STEP}: route.py wrote no project beside a changed board (${out}), so the fab standard of its copper cannot be checked` }
     }
     const kept = inputs.routed.replace(/\.kicad_pcb$/, ".kicad_pro")
-    const carried: ClosingRecord = {
-      ...step,
-      deviation: `${step.deviation}; GAINED NOTHING (R37k): route.py's output is byte-identical to its input and it wrote no project beside it, so the run carries the whole-board pass's board and its project (${kept})`,
+    if (!fs.existsSync(kept)) {
+      return { board: inputs.routed, step, scopeStep, ran, refused: null, stoppedAt: `${CLOSING_STEP}: route.py wrote no project beside its unchanged output, and there is no project beside the whole-board pass's board either (${kept}), so no project can be checked against the fab standard` }
     }
+    const gained = `GAINED NOTHING (R37k): route.py's output is byte-identical to its input and it wrote no project beside it, so the run carries the whole-board pass's board and its project (${kept})`
+    const carried: ClosingRecord = { ...step, deviation: [step.deviation, gained].filter((d) => d !== "").join("; ") }
     return { board: inputs.routed, step: carried, scopeStep, ran: { output: result.output, project: kept }, refused: null, stoppedAt: null }
   }
   return { board: out, step, scopeStep, ran, refused: null, stoppedAt: null }

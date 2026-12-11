@@ -179,3 +179,10 @@ test("R37k: a closing pass that changes the board but writes no project stops th
   expect(out.board).toBe(inputs.routed)
   expect(out.stoppedAt ?? "").toMatch(/wrote no project beside a changed board/)
 })
+
+test("R37k: a closing pass that gains nothing, with no project beside the whole-board pass's board either, stops by name (review M5)", () => {
+  const { inputs, deps } = setUp(fixed(["/GND"]), "0.05", 0, { changed: false, project: false })
+  const out = closingStep(inputs, deps)
+  expect(out.board).toBe(inputs.routed)
+  expect(out.stoppedAt ?? "").toMatch(/no project beside the whole-board pass's board either/)
+})

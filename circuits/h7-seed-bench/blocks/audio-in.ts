@@ -12,11 +12,12 @@
  *   (CR-SEED-VA-PROTO's one mid-rail). The divider is kept because the TLC2272's input stops 1.5 V under its
  *   supply: the follower then sees 3.05 Vp-p at full scale, not 7.63 (CR-SEED-VA-PROTO, the input headroom).
  * - THE SELECTOR, sel_in_x, a 1 x 3 header: pin 1 the Seed side (the level stage's input), pin 2 the centre (the
- *   follower's output), pin 3 the codec side, CODEC_IN_x, which is the + side of the full design's C_AC in the ADC
- *   driver (`codec-path.ts`). All three sit at VMID_PROTO DC: the centre as the follower of a node biased to it,
- *   pin 1 through the level stage's input resistor to its virtual node at VMID_PROTO, pin 3 through r_cbias_x
- *   1 MOhm to VMID_PROTO, which holds it there when the shunt is on the Seed side and the codec path not fitted.
- *   VMID_PROTO is above VBIAS_x (5V_A / 2), so C_AC's polarity holds.
+ *   follower's output), pin 3 the codec side, CODEC_IN_x, which in the full design is the + side of C_AC in the ADC
+ *   driver. All three sit at VMID_PROTO DC: the centre as the follower of a node biased to it, pin 1 through the
+ *   level stage's input resistor to its virtual node at VMID_PROTO, pin 3 through r_cbias_x 1 MOhm to VMID_PROTO.
+ *   VMID_PROTO is above VBIAS_x (5V_A / 2), so C_AC's polarity holds where the ADC driver is fitted.
+ *   SINCE THE OWNER'S G343 the board codec's path (the bench's former blocks/codec-path.ts) is not on this board, so pin 3
+ *   reaches only r_cbias_x, and CODEC_IN_x is this block's own net on the board (ruling R37e; CR-BENCH-G343).
  * - THE SEED LEVEL STAGE, a TLC2272 unit inverting about VMID_PROTO: R_LIN 22.0 kOhm in, feedback R_LF 15.0 kOhm
  *   plus a 10 kOhm trimmer wired as a rheostat, gain -(15 k + trim x 10 k) / 22 k = -0.682 to -1.136 over the
  *   travel. R_S 2.2 kOhm in series, INSIDE the loop (the feedback is taken at LVL_SENSE_x, after R_S), so it does not

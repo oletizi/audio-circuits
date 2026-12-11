@@ -18,7 +18,7 @@ import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { declaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
 import { DEPTH_STEP_MM, OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
-import { cornerReserveMm, edgeAvailable, firstFitDepth, grownArea, projectEdgeClearance, widthFloor, zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { cornerReserveMm, edgeAvailable, firstFitDepth, grownArea, projectEdgeClearance, widthFloor, zoneFindings, zoneRect } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
 import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
@@ -102,3 +102,9 @@ test("two zones on one face that overlap at a depth are a finding there, as the 
   expect(zoneFindings(INTENT, BODIES, 135, GAP).some((f) => /centre_west and seed_side overlap/.test(f))).toBe(true)
   expect(zoneFindings(INTENT, BODIES, 140, GAP).filter((f) => /overlap/.test(f))).toEqual([])
 }, 60000)
+
+test("a resolved zone that is not four finite numbers is refused by name, never read as 0 (review M1)", () => {
+  expect(zoneRect("seed", [1, 2, 3, 4])).toEqual([1, 2, 3, 4])
+  expect(() => zoneRect("seed", [1, 2, 3])).toThrow(/zone seed .*four numbers/)
+  expect(() => zoneRect("seed", [1, 2, Number.NaN, 4])).toThrow(/zone seed .*four numbers/)
+})
