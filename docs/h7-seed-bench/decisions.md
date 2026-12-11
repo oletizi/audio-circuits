@@ -1542,3 +1542,56 @@ FIX ROUND 1 (review of the G341 change):
   fix-round-1 amendment).
 - partGapMm moved to circuits/h7-seed-bench/layout/part-gap.ts. The size search's lower bound now finds the rules
   file through pcb-board.json's "rules" key rather than by its file name.
+
+Option D measured (seed 1, scratch only)
+
+WHAT WAS RUN. The codec_path block on the TOP face (spec ruling 6, "by room"), the one option G342 left. 405 x 108,
+seed 1, one full layout (placement included), staged as tools/pcb/size-search.ts stages a candidate, in scratch
+(routing-fix/opt-d-seed1). Criteria at commit f5ecad0e: G341 in force (placer --clearance 0.25), via floor 0.8/0.4, two
+layers (G342). Compared with g341-seed1 (the same seed and size with codec_path on the underside).
+
+EDITS, ALL IN THE SCRATCH COPY; no file under drafted/h7-seed-bench/h7-seed-bench/ was edited:
+- floorplan-intent.json: codec_path "side" B -> F.
+- The same file's zones, because two zones on one face may not overlap (intent_zone_overlap, error) and the top-face
+  zones tile the board. The codec_path zone keeps its x0 (0.406) and its y bounds (26 from north, 26 from south), and
+  its x1 goes from 1.0 to 0.743 so it does not enter power, rear_io, seed or seed_side. controls_north's y1 and
+  controls_south's y0 go from 44.5 to 26.0 from their edges, so those zones end where the codec zone starts.
+  codec_pads' x0 goes from 0.406 to 0.743, so the codec test pads sit east of the codec zone, between it and
+  seed_side. These choices are the measurer's, not derived and not approved; another carving of the top face is
+  another option D.
+- APPROVAL.md: the floorplan-intent.json row re-hashed in the scratch copy alone (71f850b8... -> df54795b...), with a
+  note saying so and that it is not an approval.
+- NOT EDITED, CHECKED: the faces check exempts a surface-mount part fitted only outside seed-default, so it accepts the
+  codec parts on either face (tools/pcb/face-check.ts); it passed. The GND pour stays on B.Cu (a runner constant,
+  tools/pcb/run-layout.ts POUR_LAYER). placement-rules.json's codec_underside entry is prose that no tool reads (grep
+  of tools, lib, circuits, tests); in the scratch copy it no longer describes the intent, and was left.
+
+RESULT. DOES NOT CLEAR SEED 1. Seeds 2 to 4 were not run.
+- Placement: graded clean (8 rules, 0 violations, overlap_area 0, oob_count 3, oob_amount 5.192); 0 unseated. All 83
+  codec_path parts on the top face. place_seed took about 90 s.
+- Codec part centres span 36.9 x 39.0 mm (x 214.7 to 251.6, y 33.7 to 72.7), against 39.7 x 38.3 on the underside.
+- Routing: drc-routed FAILS on 43 unconnected items (g341-seed1: 36), 0 DRC errors, 358 warnings (199 silk_overlap,
+  104 silk_over_copper, 25 via_dangling, 20 lib_footprint_issues, 7 silk_edge_clearance, 3 track_dangling). By net:
+  /GND 8; 3 each on Net-(U16B-+IN_B), Net-(U16B--IN_B), Net-(U14B-OUT_B), Net-(U14B--IN_B), Net-(U14A-OUT_A); 2 each on
+  Net-(U16A-+IN_A), /CODEC_OUT_R, /CODEC_DIN; 1 each on /3V3_CODEC, Net-(U14A-+IN_A), /CODEC_OUT_L, Net-(U16A--IN_A),
+  /VMID_PROTO, Net-(U15-FB), /5V_A_CODEC, Net-(J11-Pin_1), /XO_OUT, Net-(U12A-1Y), /SEED_AUDIO_OUT_R,
+  Net-(U14A--IN_A), Net-(C48-Pad2), Net-(U15-NR/SS).
+- /GND islands (kept-parts.txt, kept parts only; DRC adds U7 pad 4 at (83.3, 94.3), outside the codec block):
+  - one island of 22 codec pads cut off from the rest of the net, x 217 to 240, y 41 to 68 (C39, R49, C42, C43, U10,
+    C44, U11, C45, Q2 twice, U12, R55, U13, R61, C46, C51, U14, C56, U15 twice, C58, C60);
+  - two two-pad islands: U8 pads 22 and 23; C57.2 with U16.4;
+  - four single pads: U8.8, U8.16, C38.2, C59.2.
+  On the underside (g341-seed1) the ground cut off was one four-pad island and three single pads.
+- The closing pass was REFUSED by the runner (R34f): the whole-board pass's JSON_SUMMARY_MIN capped its open-net list.
+- Checks: fail drc-routed, engine-connected, kept-parts (140 findings over 96 parts; /GND 48, /3V3_CODEC 18,
+  /5V_A_CODEC 9), model-parity-drc; refused schematic-parity; every other check passes, including grade, policy,
+  anchors-unmoved, faces, orientations, heights, volumes, engine-drc, isolated-copper, routed-survey. Verdict fail.
+- Time: place_seed about 90 s, ties about 6 s, fine-pitch 184 s, whole board 901 s; the whole layout 1232 s, about
+  21 minutes.
+- A render of the codec area of the final board, every cut-off ground pad circled, was made in scratch
+  (routing-fix/opt-d-render/opt-d-seed1-codec-islands.png, sha256 ee9b47ad...). It has had no verdict.
+
+READING, one seed only: with the codec on the top face, the pour on B.Cu is not broken by the codec's own pads, yet
+more ground is cut off than on the underside, and more signal nets are open: every codec ground pad must now reach the
+pour through a via, at the 0.8/0.4 via floor, among the 0.65 mm pin rows. Not measured beyond this seed and this
+carving of the top face.
