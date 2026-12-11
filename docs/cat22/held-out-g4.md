@@ -221,3 +221,67 @@ Against the proposed tolerance:
   estimated, and it is not in the tolerance, which covers the digitization only.
 - G4's high-level end is the corner where the three curves meet; above about -4 dB of input
   its points come from the merged region's edge, and the 10% point sits at that boundary.
+
+## The refitted card
+
+The card was refitted after the comparison above (`refit.md`): VTO -3 V, IDSS 1.5 mA, BETA
+1.67E-4 (`circuits/cat22/fitted-values.ts`, with `SPF321_SHUNT.spice`). This section repeats
+the sweep and the comparison on it. Nothing else changed: the definitions, the digitization,
+the metric code and the proposed tolerance are those above, and the tolerance is quoted
+unchanged.
+
+**This is the second comparison against the same digitization.** The refit was chosen from
+Cat. 35 alone, through the evidence run and decisions 1 to 5; the evidence run read no G4
+figure, so G4 informed no fitted value. But the G4 curve had already been compared once, with
+the original fit, so this is not a fresh held-out check. It reports where the refitted card
+stands against a curve that was seen before. No pass/fail is given and the tolerance is not
+revised.
+
+The simulated sweep, as above: `tools/cat22-fit/g4-sweep.ts`, the same 58 levels. Record:
+`circuits/cat22/fit/g4-sim-boost-refit.json` (written with `--curve`; the original's record,
+`g4-sim-boost.json`, is unchanged). Validation class: **Held-out published measurement** (the
+figures are Simulated, from models that include Estimated devices).
+
+- **Settled windows.** Every level settled at 0.5 s; the largest change between the windows
+  was 1.48e-4 (0.0148%). Wall-clock: 4.6 to 7.9 s per level, 307 s in all.
+- **All-off gain.** With every band off, the gain from pin 10 to pin 4 is 4.489 to 4.496 dB
+  over the whole sweep (a spread of 0.007 dB, the lowest at 3 V RMS).
+- **B0.** 9.707 dB (the original 9.462 dB).
+- **Above -10 dB re 1 V.** The simulated boost does not stay above 0. From -12.5 dB re 1 V it
+  is slightly negative, down to -0.074 dB at -7.5 dB re 1 V, crosses 0 near 0 dB re 1 V, and
+  reaches 0.135 dB at +5 dB re 1 V (0.118 dB at 3 V RMS). The original stayed between 0.096
+  and 0.177 dB there.
+
+Differences are simulated minus G4, G4 being digitization pass 1 (`pc-10-curve-a.json`) and
+pass 2 (`pc-10-curve-a-pass2.json`). The 50% point is the offset between two input axes, as
+above, and is not compared.
+
+| Metric | Refit | G4 pass 1 | G4 pass 2 | Refit - pass 1 | Refit - pass 2 | Original - pass 1 | Original - pass 2 | Proposed tolerance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 (dB) | 9.707 | 9.952 | 9.987 | -0.245 | -0.280 | -0.489 | -0.525 | 0.139 |
+| 50% point (dB of input, own axis) | -36.435 | -16.102 | -16.208 | -20.334 | -20.227 | -20.227 | -20.120 | 0.199 |
+| Width, 90% to 10% (dB of input) | 16.993 | 20.985 | 20.895 | -3.993 | -3.902 | -0.431 | -0.341 | 0.182 |
+| Boost at 50% point -20 dB (dB) | 9.707 | 9.815 | 9.855 | -0.108 | -0.148 | -0.353 | -0.393 | 0.144 |
+| Boost at 50% point -10 dB (dB) | 9.705 | 9.296 | 9.269 | 0.409 | 0.436 | -0.047 | -0.020 | 0.131 |
+| Boost at 50% point +0 dB (dB) | 4.854 | 4.976 | 4.994 | -0.122 | -0.140 | -0.245 | -0.262 | 0.122 |
+| Boost at 50% point +10 dB (dB) | 0.978 | 1.393 | 1.354 | -0.415 | -0.377 | 0.038 | 0.076 | 0.142 |
+
+The refit's 90% and 10% points: -43.404 and -26.411 dB re 1 V (the original -44.098 and
+-23.544); G4 pass 1 -24.991 and -4.006 dB on its own axis. Both curves cover all four
+offsets.
+
+What the table shows, without a verdict:
+
+- The low-level boost is closer to G4 (B0 off by 0.245 dB, the original 0.489 dB), and so are
+  the boosts at the 50% point and at -20 dB from it.
+- The transition is narrower: the width is 3.99 dB of input short of G4's (the original
+  0.43 dB). The refit's boost is flat near B0 up to about -42 dB re 1 V and then falls to
+  about 0.2 dB by -22.5 dB re 1 V.
+- Because of the narrower transition, the boosts at -10 dB and +10 dB from the 50% point,
+  which the original matched within the tolerance, now differ from G4 by 0.41 and 0.42 dB.
+- The tolerance covers the digitization only, as above; it does not say how closely a CAT22
+  should track a drawn A301.
+
+The limits above apply unchanged, including the 2.5 dB sampling of the simulated curve, whose
+interpolated 50%, 90% and 10% points carry an error that is not estimated. The first limit's
+statement about band 2 describes the original fit; it is not restated for the refit.
