@@ -234,15 +234,18 @@ describe("R24: what a finished run records", () => {
   const refused = (name: string) => ({ name, status: "refused" })
   test("fail only when something judged the seed failing; a run that judged nothing is refused", () => {
     // The 150x108 seed-1 shape: the placement grade failed on its merits (exit 4), the pour stopped, every check refused.
-    const graded = { seed: 1, verdict: "fail", stoppedAt: "pour: ...", checks: [refused("drc-routed"), refused("policy")], placementGrade: { exit: 4, meaning: "graded successfully, error-severity violations found" } }
+    const graded = { seed: 1, verdict: "fail", stoppedAt: "pour: ...", checks: [refused("drc-routed"), refused("policy")], placementGrade: { exit: 4, meaning: "graded successfully, error-severity violations found" }, refusedSteps: [] }
     expect(fromRun(graded)).toEqual({ seed: 1, verdict: "fail", failing: ["placement-grade (exit 4: graded successfully, error-severity violations found)", "stopped: pour: ...", "drc-routed (refused)", "policy (refused)"] })
     // The same run with a clean grade judged nothing: refused, which stops the search.
     expect(fromRun({ ...graded, placementGrade: { exit: 0, meaning: "graded, no error-severity violations" } }).verdict).toBe("refused")
     // An incomplete run (no failing check, one refused) is refused; with one failing check it is fail.
-    const incomplete = { seed: 2, verdict: "incomplete", stoppedAt: null, checks: [{ name: "drc-routed", status: "pass" }, refused("policy")], placementGrade: { exit: 0, meaning: "ok" } }
+    const incomplete = { seed: 2, verdict: "incomplete", stoppedAt: null, checks: [{ name: "drc-routed", status: "pass" }, refused("policy")], placementGrade: { exit: 0, meaning: "ok" }, refusedSteps: [] }
     expect(fromRun(incomplete)).toEqual({ seed: 2, verdict: "refused", failing: ["policy (refused)"] })
     expect(fromRun({ ...incomplete, verdict: "fail", checks: [{ name: "drc-routed", status: "fail" }, refused("policy")] }).verdict).toBe("fail")
     expect(fromRun({ ...incomplete, verdict: "pass", checks: [{ name: "drc-routed", status: "pass" }] })).toEqual({ seed: 2, verdict: "pass", failing: [] })
+    // n-2: a step refused by name is named in `failing`; with no check failing, the seed is "refused", as R24 rules.
+    const closingRefused = { ...incomplete, verdict: "fail", checks: [{ name: "drc-routed", status: "pass" }], refusedSteps: ["route-closing: capped"] }
+    expect(fromRun(closingRefused)).toEqual({ seed: 2, verdict: "refused", failing: ["refused step: route-closing: capped"] })
   })
 })
 

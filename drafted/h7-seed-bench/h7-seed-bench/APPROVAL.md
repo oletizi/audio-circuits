@@ -27,7 +27,7 @@ for that file, and it goes back to the owner.
 | --- | --- |
 | floorplan-intent.json | `377ab216fb32d3c42ec8bc0fa3920a2964cb366b7b7078ac3c904f54970e1800` |
 | placement-rules.json | `b360ea17b55efb4d45619f9ae984fda8d08b688323e7baf400d356570ebf918e` |
-| placement-policy.json | `8515315245ddd4b61d8b206e6d9834a974c49a5031251a81816241c130614be6` |
+| placement-policy.json | `ebf42a2c6ba29515abfe643a3f8c9acba40f6fde15c0cdcafe42167dad8c1d74` |
 | route-fab-floor.txt | `637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007` |
 | h7-seed-bench.kicad_dru | `306069fab0bf0a127b9eb8ede2cac5592a5cd5b9040df42a260952bc7e6739d4` |
 
@@ -80,3 +80,14 @@ reason, not a criterion. The entry's flag and value (`0.05`) are unchanged, and 
 fab floor, predicate and post-condition. G338 is the owner's permission for routing-program options with their reasons
 (their words, *"yes to both"*). The table above carries the new sha256 (previously
 `8cf42dbdc7d520c4e8583c4ad0e7d242c71c7ecf143c8fe8da7335c5f017da2e`). The other four files are unchanged.
+
+## Amendment, 2026-12-10: the --grid-step reason states the closing pass's measured result (G338, review m-8)
+
+The `--grid-step` entry's reason text in `operations.route.allowed` now also states what the closing pass measured on
+405 x 108 seed 1: it joined one of four ground islands to another and left three, and one other net open, 4 unconnected
+items against 5 without it (docs/h7-seed-bench/decisions.md CR-BENCH-ROUTE-CLOSING). The text was made after the size
+search finished, because a policy edit during the search would have changed every later size's identity. The entry's
+flag and value (`0.05`) are unchanged, and so is every clearance, width, via size, fab floor, predicate and
+post-condition. G338 is the owner's permission for routing-program options with their reasons (their words, *"yes to
+both"*). The table above carries the new sha256 (previously
+`8515315245ddd4b61d8b206e6d9834a974c49a5031251a81816241c130614be6`). The other four files are unchanged.

@@ -136,6 +136,19 @@ export interface RunOutcome {
   readonly stoppedAt: string | null
   readonly checks: readonly { readonly name: string; readonly status: string }[]
   readonly placementGrade: { readonly exit: number | null; readonly meaning: string } | null
+  /**
+   * Each step the run REFUSED by name and carried on past (its deviation starts "REFUSED: "; the closing pass, review
+   * I-1 and n-2), as "<step>: <reason>". The run's verdict is already "fail" for it; this names it in `failing`.
+   */
+  readonly refusedSteps: readonly string[]
+}
+
+/** How a run.json step that was refused by name and carried past begins its deviation (tools/pcb/run-closing.ts). */
+const REFUSED = "REFUSED: "
+
+/** The steps a run refused by name and carried past, as "<step>: <reason>" (RunOutcome.refusedSteps). */
+export function refusedStepsOf(steps: readonly { readonly name: string; readonly deviation: string | null }[]): readonly string[] {
+  return steps.flatMap((st) => (st.deviation !== null && st.deviation.startsWith(REFUSED) ? [`${st.name}: ${st.deviation.slice(REFUSED.length)}`] : []))
 }
 
 /** The grader's exit for "graded successfully, error-severity violations found" (tools/pcb/grade-cli.ts GRADER_EXITS). */
@@ -154,6 +167,7 @@ export function fromRun(run: RunOutcome): SeedRecord {
   const failing = [
     ...(gradeFailed ? [`placement-grade (exit ${GRADE_VIOLATIONS}: ${grade.meaning})`] : []),
     ...(run.stoppedAt === null ? [] : [`stopped: ${run.stoppedAt}`]),
+    ...run.refusedSteps.map((r) => `refused step: ${r}`),
     ...run.checks.filter((c) => c.status !== "pass").map((c) => (c.status === "fail" ? c.name : `${c.name} (refused)`)),
   ]
   if (run.verdict === "pass") return { seed: run.seed, verdict: "pass", failing }
@@ -180,7 +194,14 @@ export function readRunOutcome(file: string): RunOutcome {
     if (!isRecord(g) || (g["exit"] !== null && typeof g["exit"] !== "number") || typeof g["meaning"] !== "string") throw new Error(`${file}: placementGrade is neither null nor { exit, meaning }`)
     placementGrade = { exit: typeof g["exit"] === "number" ? g["exit"] : null, meaning: g["meaning"] }
   }
-  return { seed: raw["seed"], verdict: raw["verdict"], stoppedAt, checks, placementGrade }
+  const steps = raw["steps"]
+  if (!Array.isArray(steps)) throw new Error(`${file}: steps is not a list; every run manifest records its steps (tools/pcb/run-layout.ts)`)
+  const refusedSteps = refusedStepsOf(steps.flatMap((st: unknown) => {
+    if (!isRecord(st) || typeof st["name"] !== "string") return []
+    const d = st["deviation"]
+    return [{ name: st["name"], deviation: typeof d === "string" ? d : null }]
+  }))
+  return { seed: raw["seed"], verdict: raw["verdict"], stoppedAt, checks, placementGrade, refusedSteps }
 }
 
 const RUN_LAYOUT_CLI = path.join(import.meta.dir, "run-layout-cli.ts")
@@ -232,7 +253,7 @@ export async function searchOutline(
     ? async (staged: PcbBoardConfig, seed: number): Promise<RunOutcome> => {
       const [run] = await runLayout(staged, [seed], options.run)
       if (run === undefined) throw new Error(`runLayout returned no run for seed ${seed}`)
-      return run
+      return { ...run, refusedSteps: refusedStepsOf(run.steps) }
     }
     : seedInProcess
   if (candidates.length === 0) throw new Error("searchOutline: no candidate sizes were given. Pass outlineCandidates(...)'s list; an empty search would record nothing and look finished.")

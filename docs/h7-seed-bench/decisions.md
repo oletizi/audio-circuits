@@ -722,12 +722,13 @@ changes (py_placer/placement/seeder.py, py_placer/place_seed.py, a new py_placer
 Not done: D5 (a decap term in the polish; the engine's own rules gate a new objective term on A/B evidence) and D6/D7.
 
 What changes for the box (R33a): its floorplan-intent.json also binds decaps at 10 mm (search radius 150) under the same grade,
-so its seeding changes the same way, toward its own criterion. R33a IS NOT YET MEASURED, and this record says so rather than point elsewhere (fix round 1, review I3). A box comparison is
-running: the box's committed board staged unprepared (its runner refuses today at the known R30 failure, so no box layout run
+so its seeding changes the same way, toward its own criterion. R33a IS NOT YET MEASURED, and this record says so rather than point elsewhere (fix round 1, review I3). [STRUCK, re-review n-1:
+"A box comparison is running". R33g stopped it; neither run got past "Loading", and no per-rule result will be written
+here. See CR-BENCH-ENGINE-BOX-COMPARISON: R33a is MEASURED-ABSENT.] The comparison that was started: the box's committed board staged unprepared (its runner refuses today at the known R30 failure, so no box layout run
 can start), place_seed.py at the box's --clearance 0.25, seed 1, on the engine without the four placer patches and with them as
 first committed (before fix round 1), each then graded by check_floorplan against the box's resolved intent. Neither had
-finished after more than two and a half hours on a machine shared with other work. Until its per-rule result is written HERE,
-the R33a STOP condition (a box criterion met before and failed after) is unchecked; by reading only, each patch moves the box
+finished after more than two and a half hours on a machine shared with other work. [STRUCK, n-1: "Until its per-rule result
+is written HERE,"] the R33a STOP condition (a box criterion met before and failed after) is unchecked; by reading only, each patch moves the box
 toward its own criteria (decaps at 10 mm, the exclusive seed zone, the zone search at its own 0.25 clearance; no edge
 connectors, so edge-zones is inert).
 
@@ -787,7 +788,7 @@ THE 0.5 MM TOLERANCE, asked by R33: before the patch it did let a part stand ins
 tolerance still applies to a part's containment in its OWN zone, but the new conjunct has no tolerance, so a part may not stand
 in another block's exclusive zone by any amount. That closes it for exclusive zones only; containment tolerance is unchanged.
 What changes for the box (R33a): its seed block is exclusive on the underside (J1, J2; R23 and G325), so an underside part that is
-not J1 or J2 can no longer be seated or re-seated into the Seed's plan, which is the box's own zone_exclusive criterion. See CR-BENCH-ENGINE-DECAPS for the box comparison.
+not J1 or J2 can no longer be seated or re-seated into the Seed's plan, which is the box's own zone_exclusive criterion. See CR-BENCH-ENGINE-BOX-COMPARISON for the box comparison: it was not measured (R33g).
 Tests: `exclusive` (an exclusive zone, a packed neighbouring zone, five unzoned resistors wired into the reserved zone), seeds 1
 and 2: no zone_exclusive finding. Without the patch: 7 and 12 findings. Cost if wrong: a part that the intent lets nowhere else
 than across a reserved zone's edge goes unseated and is named, instead of being seated into the zone.
@@ -805,7 +806,7 @@ the target, nearest first, skipping the points the rings already tried, at every
 capped repair (max_disp), an unconstrained part and the reduced-clearance ladder itself are unchanged; a part seated reduced is
 still noted. Decaps are sought within their limit (max_disp), so this does not move them.
 What changes for the box (R33a): its zone-packed parts that fell to reduced clearance at its --clearance 0.25 are now searched
-over their whole zone at 0.25 first, which is its own courtyard criterion (R25, G326: courtyards may touch, not overlap). See CR-BENCH-ENGINE-DECAPS for the box comparison.
+over their whole zone at 0.25 first, which is its own courtyard criterion (R25, G326: courtyards may touch, not overlap). See CR-BENCH-ENGINE-BOX-COMPARISON for the box comparison: it was not measured (R33g).
 Tests: `wide_zone` (70 resistors in one 194 x 20 mm zone): no part seated at reduced clearance and none outside the zone; without
 the patch 6 at reduced clearance and 2 outside. Cost if wrong: a part can land up to a zone's length from its zone centre where
 before it sat near it at a smaller gap; the seeding of a full zone costs more time.
@@ -1318,7 +1319,9 @@ REVIEW FIX ROUND (task-10-routing-review.md; code commit 5728aee5)
   The capped path cannot be: it needs the engine to print a capped summary, and no layout run of mine may start while the
   size search runs (R34g).
 - SEEDS BEFORE AND AFTER 5728aee5 GRADE THE SAME, unless a whole-board summary is capped, missing or not JSON. Such a
-  seed threw before and is graded "fail" after. The other edits change refusal wording, comments and run.json notes only.
+  seed threw before; after, its run.json verdict is "fail", and the size search records it "fail" only when a check also
+  fails (R24), else "refused" with "refused step: route-closing: <reason>" in `failing` [narrowed, re-review n-2; the
+  naming lands in the ground-round commit]. The other edits change refusal wording, comments and run.json notes only.
   No criteria file and no engine file changed, so a size's identity (input set, seed board, engine commit) is the same
   on both sides of the commit.
 - I-2, FIXED: CR-BENCH-ENGINE-MEASURED-RECONCILE above (the behaviour test and its unpatched measurement).

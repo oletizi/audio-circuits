@@ -79,6 +79,16 @@ test("a capped, missing or truncated summary REFUSES the closing pass by name; t
   }
 })
 
+test("a closing scope that cannot be built (an open net not on the board) is REFUSED the same way, never thrown (n-3)", () => {
+  const elsewhere = summary({ failed_single: ["/NOT_ON_BOARD"], open_single: [], terminal_restores_broken: [], pad_pairs_open: { count: 1, nets: [] } })
+  const { inputs, deps, calls } = setUp(elsewhere, "0.05")
+  const out = closingStep(inputs, deps)
+  expect(out.step.deviation).toStartWith("REFUSED: ")
+  expect(out.refused ?? "").toMatch(/not on the board it routed/)
+  expect([out.stoppedAt, out.board]).toEqual([null, inputs.routed])
+  expect(calls).toEqual([])
+})
+
 test("nothing open: NOT RUN, with the whole-board board carried on", () => {
   const { inputs, deps, calls } = setUp(CLEAN, "0.05")
   const out = closingStep(inputs, deps)

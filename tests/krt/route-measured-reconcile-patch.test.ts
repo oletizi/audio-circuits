@@ -1,7 +1,7 @@
 /**
  * route-measured-reconcile.patch (krt.pin; docs/h7-seed-bench/decisions.md CR-BENCH-ENGINE-MEASURED-RECONCILE; controller
- * ruling R34c): route.py's final reconciliation also retries every in-scope, pour-less, multi-pad net the board shows
- * open with copper on it, so a net the in-run plane finalize broke is no longer shipped open and left out of the run's
+ * ruling R34c): route.py's final reconciliation also retries every net THIS RUN ROUTED (pour-less, two or more pads)
+ * that the board shows open with copper on it (review m-1, n-4), so a net the in-run plane finalize broke is no longer shipped open and left out of the run's
  * summary.
  *
  * Runs the REAL engine (`.tools/krt`, built by `make krt`) and fails, not skips, when it is absent or built without

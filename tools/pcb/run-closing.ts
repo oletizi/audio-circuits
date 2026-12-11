@@ -4,8 +4,9 @@
  *
  *  1. NO GRID (R34h): the approved policy states no --grid-step, so a closing pass would repeat the whole-board pass's
  *     own grid. Recorded NOT RUN, and the whole-board pass's summary is NOT READ (the box version's case).
- *  2. REFUSED (review I-1): the whole-board pass's summary cannot say which nets are open - no JSON_SUMMARY_MIN line, a
- *     line that is not JSON, a missing name list, or a list route.py capped at 20 names. The closing pass is refused by
+ *  2. REFUSED (review I-1, n-3): the whole-board pass's summary cannot say which nets are open - no JSON_SUMMARY_MIN
+ *     line, a line that is not JSON, a missing name list, or a list route.py capped at 20 names - or the closing scope
+ *     cannot be built (an open net not on the board, a "!"-led name, a board that does not parse). The closing pass is refused by
  *     name, the run carries on to refill and every check on the whole-board pass's board, and the run's verdict is
  *     "fail" (./run-layout.ts passes `refused` to verdictOf). It does not throw: a thrown refusal lost the routed board
  *     and its grade, and the size search then recorded the seed as refused rather than failed.
@@ -78,15 +79,19 @@ export function closingStep(inputs: ClosingInputs, deps: ClosingDeps): ClosingOu
     return skip(`placement-policy.json route.allowed states no ${GRID_STEP_FLAG}, so a closing pass would repeat the whole-board pass's grid; the whole-board pass's summary was not read (R34h)`)
   }
   let open: readonly string[]
+  let nets: readonly string[] = []
   try {
     open = openNetsOf(inputs.routeOutput, inputs.routeLog)
+    // Inside the refusal path too (review n-3): the scope builder refuses a "!"-led name or an open net not on the
+    // board, and the board reader refuses a board it cannot parse; none of these may end the run.
+    if (open.length > 0) nets = closingPassNets(open, boardNets(inputs.routed))
   } catch (e) {
     const why = `${e instanceof Error ? e.message : String(e)} The run goes on to refill and the checks on the whole-board pass's board, and its verdict is "fail" (review I-1)`
     return skip(why, why)
   }
   if (open.length === 0) return skip("the whole-board pass left no net open (its JSON_SUMMARY_MIN) (R34f)")
   const out = path.join(inputs.steps, "routed-closing.kicad_pcb")
-  const argv = deps.argvFor(inputs.routed, out, closingPassNets(open, boardNets(inputs.routed)), [GRID_STEP_FLAG, inputs.gridStep])
+  const argv = deps.argvFor(inputs.routed, out, nets, [GRID_STEP_FLAG, inputs.gridStep])
   const result = deps.run(CLOSING_STEP, argv, inputs.cwd, inputs.logDir)
   const note = `CLOSING PASS (R34f, tools/pcb/run-closing.ts): the template's "--nets {net1} {net2}" is the ${open.length} net(s) the whole-board pass left open (${open.join(", ")}, from its JSON_SUMMARY_MIN), and every other net on the board as a "!" pattern route.py never rips; "${GRID_STEP_FLAG} ${inputs.gridStep}" and "--fab-overrides <fab floor>" are appended, placement-policy.json route.allowed and route.required`
   const step: ClosingRecord = {
