@@ -11,7 +11,7 @@
  * Split out of `optical-compressor.test.ts` when that file reached this
  * repository's 500-line ceiling. Nothing here is compressor-specific.
  */
-import type { Component, Network } from "../../lib/model/types.ts"
+import type { Component, Connection, Network } from "../../lib/model/types.ts"
 import { componentNets } from "../../lib/model/topology.ts"
 
 export function componentById(network: Network, id: string): Component {
@@ -42,6 +42,18 @@ export function netOfPin(network: Network, id: string, unitName: string, pin: st
     throw new Error(`component "${id}" unit "${unitName}" pin "${pin}" is not on a net`)
   }
   return connection.net
+}
+
+/** A unit pin's raw `Connection`, for a test that must tell an intentional
+ * no-connect from a net: `netOfPin` throws on `nc`, this returns it. */
+export function unitPin(network: Network, id: string, unitName: string, pin: string): Connection {
+  const unit = componentById(network, id).units.find(u => u.name === unitName)
+  if (!unit) throw new Error(`component "${id}" has no unit "${unitName}"`)
+  const connection = unit.pins[pin]
+  if (connection === undefined) {
+    throw new Error(`component "${id}" unit "${unitName}" has no pin "${pin}"`)
+  }
+  return connection
 }
 
 /** The net a PACKAGE pin sits on - the pins shared across a multi-section
