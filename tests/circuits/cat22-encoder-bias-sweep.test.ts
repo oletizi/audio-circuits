@@ -6,7 +6,7 @@ import { modelFileFet } from "../../circuits/cat22/fit/fet-candidate.ts"
 import type { SuppliedDesignator } from "../../circuits/cat22/sheet/exclusions.ts"
 import { parseValue } from "../../lib/model/units.ts"
 import type { Component, Network } from "../../lib/model/types.ts"
-import { operatingPoint } from "./cat22-ac.ts"
+import { operatingPoint } from "../../circuits/cat22/reference/ac.ts"
 import { ENCODER_ENV, ENCODER_SUPPLIED } from "./cat22-encoder-fixture.ts"
 
 // DIAGNOSTIC, LOGGED, NOT ASSERTED (Task 6 fix round 1; docs/cat22/encoder-bias-diagnostic.md,

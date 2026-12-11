@@ -11,7 +11,7 @@ import { measureWindow } from "../../lib/sim/level-sweep.ts"
 import { spiceNodeName } from "../../lib/sim/netlist.ts"
 import { runTransient, toSpiceTransientNetlist, validateTrace } from "../../lib/sim/transient.ts"
 import { NO_CONTROLS } from "../sim/helpers.ts"
-import { abs, operatingPoint, sampleAt, sweepNets } from "./cat22-ac.ts"
+import { abs, operatingPoint, sampleAt, sweepNets } from "../../circuits/cat22/reference/ac.ts"
 import {
   encoder, ENCODER_ENV, ENCODER_INPUT, ENCODER_OUTPUT, ENCODER_SUPPLIED, ENCODER_TRAN_ENV,
   ENCODER_TRAN_SETTINGS, REFERENCE_POINT,

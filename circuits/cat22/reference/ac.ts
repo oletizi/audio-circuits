@@ -1,16 +1,18 @@
-// Test-side measurement helpers for the CAT22 transcription checks
+// Measurement helpers for the CAT22 transcription checks
 // (tests/circuits/cat22-filters.test.ts): multi-node AC sweeps of one network, complex
 // ratios between nodes, the analytic two-pole responses the checks compare against, and
 // the worst-case deviation over a frequency range. Nothing here chooses a source, load,
 // supply or tolerance: each caller states its own.
-import { resolveNetwork } from "../../lib/model/control-state.ts"
-import type { Network } from "../../lib/model/types.ts"
-import { runAcSweep } from "../../lib/sim/ac.ts"
-import type { AcPoint } from "../../lib/sim/ac.ts"
-import { spiceNodeName, toSpiceNetlist, toSpiceOperatingPointNetlist } from "../../lib/sim/netlist.ts"
-import type { OperatingPointEnvironment, SweepModel } from "../../lib/sim/netlist.ts"
-import { runOperatingPoint } from "../../lib/sim/operating-point.ts"
-import { NO_CONTROLS } from "../sim/helpers.ts"
+import { resolveNetwork } from "../../../lib/model/control-state.ts"
+import type { ControlState } from "../../../lib/model/control-state.ts"
+import type { Network } from "../../../lib/model/types.ts"
+import { runAcSweep } from "../../../lib/sim/ac.ts"
+import type { AcPoint } from "../../../lib/sim/ac.ts"
+import { spiceNodeName, toSpiceNetlist, toSpiceOperatingPointNetlist } from "../../../lib/sim/netlist.ts"
+import type { OperatingPointEnvironment, SweepModel } from "../../../lib/sim/netlist.ts"
+import { runOperatingPoint } from "../../../lib/sim/operating-point.ts"
+// No pot or switch is set: this network carries no controls.
+const NO_CONTROLS: ControlState = { potPositions: {}, switchPositions: {} }
 
 export interface Complex {
   readonly re: number

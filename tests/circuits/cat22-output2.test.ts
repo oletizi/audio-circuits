@@ -5,7 +5,7 @@ import { OUTPUT2_AMPLIFIER } from "../../circuits/cat22/sheet/summation-and-outp
 import { workingValues } from "../../circuits/cat22/supplied-basis.ts"
 import type { Connection, Network } from "../../lib/model/types.ts"
 import type { OperatingPointEnvironment } from "../../lib/sim/netlist.ts"
-import { abs, argDeg, div, operatingPoint, sampleAt, sweepNets } from "./cat22-ac.ts"
+import { abs, argDeg, div, operatingPoint, sampleAt, sweepNets } from "../../circuits/cat22/reference/ac.ts"
 
 // Checks of the CAT22 Output 2 amplifier (OUTPUT2_AMPLIFIER, circuits/cat22/sheet/
 // summation-and-outputs.ts; src-loc-cat22-schematic, AOC441/3 Issue 4, H-J 5-8): the

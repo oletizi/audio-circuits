@@ -20,7 +20,7 @@ import type { SheetBlock } from "../../circuits/cat22/sheet/types.ts"
 import { circuit } from "../../lib/model/builder.ts"
 import type { Network } from "../../lib/model/types.ts"
 import type { OperatingPointEnvironment } from "../../lib/sim/netlist.ts"
-import { abs, sampleAt, sweepNets } from "./cat22-ac.ts"
+import { abs, sampleAt, sweepNets } from "../../circuits/cat22/reference/ac.ts"
 import { PLACEHOLDER } from "./cat22-placeholder.ts"
 
 // The whole CAT22 card (src-loc-cat22-schematic, AOC441/3 Issue 4) as one network, the

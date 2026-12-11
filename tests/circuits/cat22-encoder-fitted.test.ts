@@ -11,8 +11,8 @@ import { withinPrintedRanges } from "../../circuits/cat22/fit/objective.ts"
 import { CAT22_FITTED_FET, CAT22_FITTED_VALUES } from "../../circuits/cat22/fitted-values.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import type { Component, Network } from "../../lib/model/types.ts"
-import { abs, operatingPoint, sampleAt, sweepNets } from "./cat22-ac.ts"
-import type { Sample } from "./cat22-ac.ts"
+import { abs, operatingPoint, sampleAt, sweepNets } from "../../circuits/cat22/reference/ac.ts"
+import type { Sample } from "../../circuits/cat22/reference/ac.ts"
 import {
   ENCODER_OUTPUT, FITTED_ENV, fittedCat35Fixture, fittedEncoder, measureFittedEncoder, PIN_10_HELD,
 } from "./cat22-encoder-fitted-fixture.ts"

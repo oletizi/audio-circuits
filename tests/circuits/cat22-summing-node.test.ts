@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import { CAT22_MODEL_ADDITIONS } from "../../circuits/cat22/model-additions.ts"
-import { abs, operatingPoint, sampleAt, sweepNets } from "./cat22-ac.ts"
+import { abs, operatingPoint, sampleAt, sweepNets } from "../../circuits/cat22/reference/ac.ts"
 import { summingEnvironment, summingNode } from "./cat22-summing-fixture.ts"
 
 // SIMULATED, NOT ASSERTED (plan Task 7 Step 4): the lift figure for the full summing node, the

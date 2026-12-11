@@ -3,8 +3,8 @@ import { CAT22_SUPPLIED } from "../../circuits/cat22/fitted-values.ts"
 import { cat22Card } from "../../circuits/cat22/index.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import type { Network } from "../../lib/model/types.ts"
-import { abs, argDeg, div, sub, sweepNets } from "./cat22-ac.ts"
-import type { Complex, Sample } from "./cat22-ac.ts"
+import { abs, argDeg, div, sub, sweepNets } from "../../circuits/cat22/reference/ac.ts"
+import type { Complex, Sample } from "../../circuits/cat22/reference/ac.ts"
 import { FITTED_ENV } from "./cat22-encoder-fitted-fixture.ts"
 
 // The phase record (fitting plan, Task 6 Step 1): a small-signal AC run of the fitted encoder,

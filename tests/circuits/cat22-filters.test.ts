@@ -7,8 +7,8 @@ import type { Connection, Network } from "../../lib/model/types.ts"
 import type { OperatingPointEnvironment } from "../../lib/sim/netlist.ts"
 import {
   abs, add, argDeg, div, operatingPoint, sampleAt, sub, sweepNets, twoPole, worstDeviation,
-} from "./cat22-ac.ts"
-import type { Sample } from "./cat22-ac.ts"
+} from "../../circuits/cat22/reference/ac.ts"
+import type { Sample } from "../../circuits/cat22/reference/ac.ts"
 
 // Transcription checks of the CAT22 input stages, filter driver and band filters
 // (src-loc-cat22-schematic, AOC441/3 Issue 4; data in circuits/cat22/sheet/io-and-filters.ts)

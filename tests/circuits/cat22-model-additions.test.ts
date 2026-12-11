@@ -10,7 +10,7 @@ import { spiceNodeName } from "../../lib/sim/netlist.ts"
 import { runTransient, toSpiceTransientNetlist, validateTrace } from "../../lib/sim/transient.ts"
 import type { TransientTrace } from "../../lib/sim/transient.ts"
 import { NO_CONTROLS } from "../sim/helpers.ts"
-import { abs, operatingPoint, sampleAt, sweepNets } from "./cat22-ac.ts"
+import { abs, operatingPoint, sampleAt, sweepNets } from "../../circuits/cat22/reference/ac.ts"
 import {
   BAND3_DETECTOR, BAND3_OP_ENV, BAND3_TRAN_ENV, BAND3_TRAN_SETTINGS, compressorBand3,
 } from "./cat22-compressor-fixture.ts"
