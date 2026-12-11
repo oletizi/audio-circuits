@@ -68,7 +68,7 @@
   - the U33 additions;
   - R502 and ?M9-1.
 - **Provenance in every fixture (§4).** Each fixture records:
-  - the audio-circuits commit (clean tree);
+  - two audio-circuits commits (review finding 6): the measurement commit, at which the simulations ran (the launch commit recorded in every log, or HEAD for curves simulated by the writer itself), and the writer commit, at which the file was written (clean tree);
   - the schematic source and revision, AOC441/3 Issue 4 (`src-loc-cat22-schematic`);
   - the simulation method: analysis, solver (`eecircuit-engine 1.5.8`), stimulus, settling rule;
   - every material model input with provenance and evidence class;
@@ -98,6 +98,7 @@
 3. **An unsettled or missing point reaching a fixture silently.** The writer must carry `settled: false` points with their relative change, and refuse a log that lacks any planned point (Tasks 4-6).
 4. **A fixture that claims a commit it was not made from.** Writers refuse a dirty tree under `circuits/`, `lib/` or `tools/cat22-reference/`, and refuse logs whose manifest differs from the current `measurementManifest()` (Tasks 1, 3, 5).
 5. **Phase unwrapping in the studio trick**, where the relative phase climbs through 180 degrees. The C2 writer must reproduce the phase record's unwrapped values (Task 4).
+6. **A derived figure that looks valid while an operand is not** (review findings 2 and 3). A boost whose denominator did not settle, or a C6 time taken from the instantaneous drive change, must be marked invalid in the fixture, never presented as a plain number. Comparisons and sensitivity spreads skip such rows and report how many they skipped (Tasks 5-7).
 
 ---
 
@@ -111,12 +112,18 @@
 - Produces:
   - `type CurveId = "C1" | "C2" | "C3" | "C4" | "C5" | "C6"`.
   - `type VariantId = "stock" | "studio-trick" | "direct-path" | "band-1" | "band-2" | "band-3" | "band-4"`.
-  - `interface FixtureSeries { readonly variant: VariantId; readonly label: string; readonly internalCorrectnessOnly: boolean; readonly columns: readonly string[]; readonly rows: readonly (readonly (number | boolean | null)[])[] }`.
+  - `interface FixtureSeries { readonly variant: VariantId; readonly coordinates: Readonly<Record<string, number>>; readonly label: string; readonly internalCorrectnessOnly: boolean; readonly columns: readonly string[]; readonly rows: readonly (readonly (number | boolean | string | null)[])[] }`. `coordinates` holds the series' fixed coordinates as typed numbers (review finding 1), so a reader finds a row without parsing `label`:
+    - C1, C2, C5: `{}`;
+    - C3: `{ frequencyHz }`;
+    - C4: `{ inputDbv }`;
+    - C6: `{ frequencyHz }`.
+  - `CURVE_COORDINATES: Readonly<Record<CurveId, readonly string[]>>`, the coordinate keys above. The validator requires exactly these keys for the fixture's curve.
   - `interface Tolerance { readonly quantity: string; readonly plusMinus: number | null; readonly unit: "dB" | "deg" | "percent"; readonly appliesTo: string; readonly status: "approved" | "provisional"; readonly note: string }`.
-  - `interface Provenance { readonly audioCircuitsCommit: string; readonly schematic: { readonly sourceId: string; readonly title: string; readonly revision: string }; readonly method: { readonly analysis: "small-signal AC" | "transient, settled" | "transient, level step" | "derived"; readonly solver: string; readonly stimulus: string; readonly settling: string | null }; readonly modelInputs: readonly { readonly name: string; readonly evidenceClass: "Documented" | "Derived" | "Estimated"; readonly provenance: string }[]; readonly validationClass: "Reconstruction agreement"; readonly cardState: string; readonly levelReference: string }`.
+  - `interface Provenance { readonly measurementCommit: string; readonly writerCommit: string; readonly runtime: { readonly engine: string; readonly bun: string }; readonly schematic: { readonly sourceId: string; readonly title: string; readonly revision: string }; readonly method: { readonly analysis: "small-signal AC" | "transient, settled" | "transient, level step" | "derived"; readonly solver: string; readonly stimulus: string; readonly settling: string | null }; readonly modelInputs: readonly { readonly name: string; readonly evidenceClass: "Documented" | "Derived" | "Estimated"; readonly provenance: string }[]; readonly validationClass: "Reconstruction agreement"; readonly cardState: string; readonly levelReference: string }`.
   - `interface Fixture { readonly format: "cat22-reference-curve"; readonly curve: CurveId; readonly quantity: string; readonly provenance: Provenance; readonly tolerances: readonly Tolerance[]; readonly series: readonly FixtureSeries[]; readonly notes: readonly string[] }`.
   - `validateFixture(value: unknown): Fixture`. It throws, naming the path to the defect.
-  - `fixtureProvenance(analysis: Provenance["method"]["analysis"], stimulus: string, settling: string | null): Provenance`. It reads HEAD and throws on a dirty tree.
+  - `fixtureProvenance(analysis: Provenance["method"]["analysis"], stimulus: string, settling: string | null, measurementCommit: string): Provenance`. `writerCommit` is HEAD; it throws on a dirty tree. AC writers pass HEAD as `measurementCommit`; transient writers pass the launch commit their logs share (Task 5).
+  - `runtimeIdentity(): { engine: string; bun: string }`: the installed eecircuit-engine version, read from its `package.json` under `node_modules`, and `Bun.version`. It throws if the package file is missing.
   - `writeFixture(path: string, fixture: Fixture): void`. It validates, then writes pretty JSON with a trailing newline.
 
 - [ ] **Step 1: Write the failing tests** in `cat22-reference-format.test.ts`:
@@ -126,10 +133,20 @@
     - an unknown `curve`;
     - a row whose length differs from `columns.length` (`series[0].rows[1]`);
     - a NaN or Infinity cell;
-    - a missing `provenance.audioCircuitsCommit`;
+    - a missing `provenance.measurementCommit` or `provenance.writerCommit`;
     - a `validationClass` other than "Reconstruction agreement";
     - an empty `series`;
-    - a duplicate variant within one fixture.
+    - two series with the same variant and the same coordinates;
+    - coordinate keys that differ from `CURVE_COORDINATES` for the curve (a C3 series without `frequencyHz`, a C1 series with one).
+  - **The complete layout of every curve validates** (review finding 1). Build a skeleton fixture per curve with the planned series set and one row each:
+    - C1: 7 variants;
+    - C2: 2 variants;
+    - C3: 3 variants × 8 frequencies, 24 series;
+    - C4: 3 variants × 5 levels, 15 series;
+    - C5: 2 variants (stock, studio trick);
+    - C6: 2 variants × 2 frequencies, 4 series.
+
+    Each validates. A helper `findSeries(fixture, variant, coordinates)` returns the one matching series, and throws on none.
   - **The model inputs list.** `fixtureProvenance(...).modelInputs` names exactly:
     - "fitted AOT values";
     - "SPF321_SHUNT (fitted FET)";
@@ -144,8 +161,9 @@
 - [ ] **Step 2:** Run `bun test tests/circuits/cat22-reference-format.test.ts`. Expect FAIL (module not found).
 - [ ] **Step 3: Implement** `format.ts` (types, `validateFixture`, `writeFixture`) and `provenance.ts` (`fixtureProvenance`).
   - The dirty check runs `git status --porcelain -- circuits lib tools/cat22-reference ':!circuits/cat22/reference/fixtures'`. The fixtures directory is excluded so that writing one fixture does not block the next.
-  - The commit is `git rev-parse HEAD`.
-  - The solver string is `"ngspice (eecircuit-engine 1.5.8)"`.
+  - `writerCommit` is `git rev-parse HEAD`.
+  - The solver string is `"ngspice (eecircuit-engine <runtimeIdentity().engine>)"`.
+  - `findSeries` lives in `format.ts`, so the writers and the tests share it.
   - Each model input's provenance text cites its record:
     - `fitted-values.ts` / `refit.md`;
     - `SPF321_SHUNT.spice` / `cat22-provenance.ts`;
@@ -177,16 +195,21 @@
     - `idss-1` and `idss-2`: VTO -3 V at IDSS 1 / 2 mA, the refinement grid's neighbours (`REFINE_IDSS_MA`).
   - `referenceNetwork(variant: VariantId, perturbation: Perturbation): ResolvedNetwork`.
   - `withPerturbation(netlist: string, perturbation: Perturbation): string`. It applies `withFetCandidate`; the additions are already in the network.
-  - `acSamples(variant, perturbation, nets: readonly string[]): Promise<readonly Sample[]>`, over the 31-point sweep.
+  - `acSamples(variant, perturbation, nets: readonly string[], frequenciesHz?: readonly number[]): Promise<readonly Sample[]>`. Without `frequenciesHz`, it uses the 31-point sweep, the fixtures' grid. With it, it probes exactly those frequencies, for benchmarks that need an exact frequency (review finding 5). The fixture grid is unchanged.
+  - Grid labels. The grid point the records label "1000" is 20 × 10^1.7 ≈ 1002.37 Hz (index 17). The phase record's tables use that grid with rounded labels.
   - `TransientStimulus` gains `{ kind: "steppedSine"; amplitudeBefore: number; amplitudeAfter: number; frequencyHz: number; atSeconds: number }`. It is emitted as an ngspice behavioural source, `V = (time < at ? a0 : a1) * sin(2*pi*f*time)`, so the phase is continuous across the step and the deck stays one line.
 
 - [ ] **Step 1: Write the failing tests:**
   - **Network tests:**
     - `cat22CardWith(options, CAT22_MODEL_ADDITIONS)` deep-equals `cat22Card(options)` for the stock card.
-    - `referenceNetwork("band-3", NOMINAL)` has `bandsOff [1, 2, 4]`. Assert through the returned network's absence of band 1's compressor parts.
+    - `referenceNetwork("band-3", NOMINAL)` has `bandsOff [1, 2, 4]`, under decision 5's off rule (review finding 4). Assert that:
+      - the mixing resistors R109, R209 and R409 are absent;
+      - R309 is present;
+      - the compressor components of bands 1, 2 and 4 are still present (check at least each band's FET and its rectifier diodes).
     - `PERTURBATIONS` ids are exactly the seven above. `vto-4`'s BETA is 0.0015 / 16.
     - `withPerturbation` on a deck with one SPF321_SHUNT model line replaces VTO and BETA. It throws when there is no such line.
-    - `acSamples("stock", NOMINAL, [pin 4 net])` at 1 kHz reproduces the phase record's stock pin 4 magnitude at the refit within 0.01 dB. Take the figure from `refit.md`'s refit phase table at 1000 Hz.
+    - `acSamples("stock", NOMINAL, [pin 4 net])` at grid index 17 (≈1002.37 Hz, labelled "1000" in the record) reproduces the phase record's stock pin 4 magnitude at the refit within 0.01 dB. Take the figure from `refit.md`'s refit phase table, row "1000". The record and the test sample the same grid point.
+    - `acSamples("stock", NOMINAL, [pin 4 net], [1000])` returns one sample at exactly 1000 Hz.
   - **Stepped-sine tests:**
     - `stimulusClause` for a stepped sine contains `time <` and both amplitudes.
     - `assertTransientSettings`-style validation throws on a non-positive frequency or amplitude, naming the field.
@@ -226,10 +249,17 @@
     - g4-refined: 2 configs (stock, direct path) × 1 frequency.
   - `jobLevels(job: Job): readonly number[]`, in dBV.
   - `logPath(job: Job): string`, under `build/cat22-reference/`.
-  - `MEASUREMENT_FILES: readonly string[]`: every file the measurement depends on. That is every file under `circuits/cat22/` except `circuits/cat22/reference/fixtures/`, every file under `lib/sim/` and `lib/model/`, and `tools/cat22-reference/{settled,job-log,jobs,run-job,timing}.ts`. The writers (`ac-curves.ts`, `write-*.ts`) are deliberately outside it, so Tasks 4, 5 and 7 can change them without invalidating a running log.
-  - `measurementManifest(): Readonly<Record<string, string>>`: sha256 per `MEASUREMENT_FILES` entry.
-  - `runJob(job: Job): Promise<void>`. It is resumable. The first line is `{ manifest: measurementManifest(), job }`. Existing records are skipped. A different manifest throws "manifest mismatch", naming the first differing file. A `.done` marker is written at the end.
-  - `readJobLog(path: string): { manifest, records }`. It reads strictly: a malformed line throws, naming the line.
+  - `MEASUREMENT_FILES: readonly string[]`: every file the measurement depends on. That is:
+    - every file under `circuits/cat22/` except `circuits/cat22/reference/fixtures/`;
+    - every file under `lib/sim/` and `lib/model/`;
+    - `tools/cat22-reference/{settled,job-log,jobs,run-job,timing}.ts`;
+    - `package.json` and `bun.lock` (review finding 6).
+
+    The writers (`ac-curves.ts`, `write-*.ts`) are deliberately outside it, so Tasks 4, 5 and 7 can change them without invalidating a running log.
+  - `measurementManifest(): { readonly files: Readonly<Record<string, string>>; readonly runtime: { engine: string; bun: string } }`: sha256 per `MEASUREMENT_FILES` entry, plus `runtimeIdentity()` (Task 1).
+  - `launchCommit(): string`: HEAD, read by `run-all.sh` once at launch and passed to every job as `--launch-commit`. It throws if `git status --porcelain` shows any change to a `MEASUREMENT_FILES` path, so the commit really holds the code that ran.
+  - `runJob(job: Job, launchCommit: string): Promise<void>`. It is resumable. The first line is `{ launchCommit, manifest: measurementManifest(), job }`. Existing records are skipped. A different manifest, files or runtime, throws "manifest mismatch", naming the first differing file or runtime field. A resume keeps the header's launch commit when the manifest matches. A `.done` marker is written at the end.
+  - `readJobLog(path: string): { launchCommit, manifest, records }`. It reads strictly: a malformed line throws, naming the line.
 - Job levels:
   - C3: the 71 levels;
   - C4: the 5 levels;
@@ -240,12 +270,13 @@
   - `stopSequence(1000)` is [0.5, 1, 2, 4]. `stopSequence(40)` is [1, 2, 4]. `stopSequence(20)` is [2, 4]. `stopSequence(5)` throws.
   - **Plan counts.** `planJobs()` holds 24 C3, 93 C4, 28 C6 and 2 g4-refined jobs, with no duplicates.
   - **Levels.** C3's `jobLevels` has 71 entries, from -60 to +9.5, with the last step 0.5. g4-refined's has 21 entries.
-  - **Manifest.** A log whose manifest names a different hash for one file throws "manifest mismatch" and the file name. Use a temp log and a hand-written manifest.
+  - **Manifest.** A log whose manifest names a different hash for one file throws "manifest mismatch" and the file name. A log whose runtime names a different engine version throws "manifest mismatch" and "engine". Use a temp log and a hand-written manifest.
+  - **Launch commit.** `measurementManifest().files` includes `bun.lock`. A resumed log keeps its header's `launchCommit`.
   - **Resume.** `runJob` on a C3 job with every level but one already logged runs exactly one `settledLevel`. Inject the measure function; this is the one place a test substitute is used, and it lives in test code.
   - **Agreement with G4.** `settledLevel("stock", NOMINAL, 1000, 10^(-45/20))`'s `outputRms` agrees within 0.05 dB with the committed refit G4 record (`g4-sim-boost-refit.json`), config "on", level index 6 (-45 dBV exactly). Timeout 120 s.
 - [ ] **Step 2:** Run the test. Expect FAIL.
 - [ ] **Step 3: Implement.**
-  - `run-job.ts` takes `--kind --variant --perturbation --hz`.
+  - `run-job.ts` takes `--kind --variant --perturbation --hz --launch-commit`.
   - `run-all.sh` follows `tools/cat22-fit/evidence-run.sh`:
     - it writes a jobs file of every unfinished job;
     - it runs them with `xargs -P 8`;
@@ -274,11 +305,11 @@
 - [ ] **Step 1: Write the failing tests:**
   - **Row counts.** `c1Series` has 31 rows per variant, for all seven variants.
   - **C2 against the phase record.** `c2Series("stock", NOMINAL)` and `c2Series("studio-trick", NOMINAL)` reproduce `refit.md`'s refit phase tables within 0.01 deg (rel, arg(N / D)) and 0.01 dB. That covers the studio trick's unwrapped values through 180 degrees (Review Focus 5).
-  - **C5 against the G4 B0.** `c5Series("stock")` at 1 kHz equals 20 log10 of pin 4 stock over direct path. It is within 0.05 dB of the refit's G4 B0 (9.707 dB, `held-out-g4.md`).
+  - **C5 against the G4 B0.** An exact-frequency probe (`acSamples(..., [1000])`, review finding 5), the stock over direct-path pin 4 ratio at exactly 1000 Hz, in dB, is within 0.05 dB of the refit's G4 B0 (9.707 dB, `held-out-g4.md`). `c5Series("stock")` at grid index 17 equals 20 log10 of pin 4 stock over direct path at that grid point. The fixture keeps the 31-point grid.
   - **A written fixture validates.** `C1.json` passes `validateFixture`, and its tolerances are exactly the approved rows for C1.
 - [ ] **Step 2:** Run the test. Expect FAIL.
 - [ ] **Step 3: Implement.**
-  - **The C5 check against C3.** `write-ac.ts --c5-check <C3 logs dir>` adds a note to C5. The note gives the largest difference between C5 and C3's boost over C3's lowest 10 dB (-60 to -50 dBV) at the 8 C3 frequencies. C5 is interpolated in log frequency. This needs Task 5's C3 logs. Before they exist, `write-ac.ts` writes C5 with the note "C3 check pending"; Task 7 rewrites it with the check.
+  - **The C5 check against C3.** `write-ac.ts --c5-check <C3 logs dir>` adds a note to C5. The note gives the largest difference between C5 and C3's boost over C3's lowest 10 dB (-60 to -50 dBV) at the 8 C3 frequencies. C5 is interpolated in log frequency. Only C3 rows with `boostValid: true` are compared; the note states how many rows were skipped as invalid and lists them (review finding 3). This needs Task 5's C3 logs. Before they exist, `write-ac.ts` writes C5 with the note "C3 check pending"; Task 7 rewrites it with the check.
   - **The phase-record test** keeps its logs and imports `unwrapDeg` from `ac-curves.ts`.
 - [ ] **Step 4:** Run the test, the phase-record test and the typecheck. Then run `bun tools/cat22-reference/write-ac.ts`.
 - [ ] **Step 5:** Commit the fixtures and code, leak check, push.
@@ -292,14 +323,22 @@
 **Interfaces:**
 - Consumes: Task 3's logs (`readJobLog(path): { manifest, records }`, exported from `job-log.ts`); Task 1.
 - Produces:
-  - **C3**, one series per (variant, frequency), label `"<variant label>, <hz> Hz"`. Columns: `inputDbv`, `inputRms`, `outputRms`, `gainDb`, `boostDb`, `settled`, `relativeChange`. `boostDb` is null for the direct path.
-  - **C4**, one series per (variant, level). Columns: `hz`, `gainDb`, `settled`, `relativeChange`.
-  - Settling text in provenance: the approved rule, plus Task 3's stop-sequence statement for low frequencies.
+  - **C3**, one series per (variant, frequency), coordinates `{ frequencyHz }`, label `"<variant label>, <hz> Hz"`. Columns: `inputDbv`, `inputRms`, `outputRms`, `gainDb`, `settled`, `relativeChange`, `boostDb`, `directSettled`, `boostValid`.
+    - `settled` and `relativeChange` belong to this variant's own output.
+    - `directSettled` is the direct-path operand's flag at the same frequency and level (review finding 3).
+    - `boostValid` is `settled && directSettled`.
+    - `boostDb` keeps its computed value even when invalid, as a diagnostic.
+    - For the direct path itself, `boostDb`, `directSettled` and `boostValid` are null.
+  - **C4**, one series per (variant, level), coordinates `{ inputDbv }`. Columns: `hz`, `gainDb`, `settled`, `relativeChange`.
+  - Settling text in provenance: the approved rule, plus Task 3's stop-sequence statement for low frequencies. C3's notes say that a boost is a valid reference only where `boostValid` is true.
+  - `measurementCommit` is the `launchCommit` every input log shares. Logs with differing launch commits are refused, naming both (review finding 6).
 
 - [ ] **Step 1: Write the failing tests**, using small hand-built logs in a temp directory:
   - **A missing level.** A log missing one planned level is refused, naming the job and the level.
   - **An unsettled point** is written with `settled: false` and its relative change (Review Focus 3).
   - **Boost.** `boostDb` equals 20 log10 of stock over direct-path output at the same level.
+  - **Settled numerator, unsettled denominator.** A stock point that settled over a direct-path point that did not is written with `settled: true`, `directSettled: false`, `boostValid: false`, and its numeric `boostDb` kept.
+  - **Launch commits.** Two logs with different `launchCommit` values are refused, naming both.
   - **Mismatched manifests.** A log whose manifest differs from `measurementManifest()` at write time is refused, naming the file. So every log of a fixture comes from the code state the fixture's commit records (Review Focus 4).
 - [ ] **Step 2:** Run the test. Expect FAIL.
 - [ ] **Step 3: Implement.**
@@ -316,8 +355,18 @@
 - **Produces:**
   - `C6_SEQUENCES`. Four sequences, each from -50 dBV: up 10 dB, up 20 dB, down 10 dB, down 20 dB, and back to -50 dBV. Each sequence gives two steps: the step away and the step back.
   - `envelope(trace, frequencyHz): { t: number[]; rms: number[] }`. It is the per-cycle AC RMS at pin 4, one value per whole cycle.
-  - `stepTimes(envelope, atSeconds): { t10: number; t90: number; settled: boolean }`. These are the times after the step at which the envelope has covered 10% and 90% of its change. The final value is the mean of the last 20 cycles. `settled` follows the 0.2% rule on the last two 20-cycle windows. The times are interpolated linearly between cycle values.
-  - A C6 record per (sequence, step): `{ sequence, step: "away" | "back", fromDbv, toDbv, t10, t90, preSettled, settled, finalRms }`.
+  - `type Crossing = { readonly status: "resolved" | "instantaneous" | "multiple" | "none"; readonly seconds: number | null }`. One per threshold (review finding 2):
+    - `instantaneous`: the threshold is already crossed in the first whole cycle after the step. That is the direct-path drive change, not detector motion. `seconds` is null.
+    - `multiple`: the envelope crosses the threshold more than once (overshoot or ringing). `seconds` is the first crossing.
+    - `none`: the threshold is never crossed before the stop. `seconds` is null.
+    - `resolved`: exactly one crossing, after the first cycle. `seconds` is interpolated linearly between cycle values.
+  - `stepTimes(envelope, atSeconds, frequencyHz): { raw: { t10: Crossing; t90: Crossing }; afterDrive: { t10: Crossing; t90: Crossing }; settled: boolean; resolutionLimited: boolean }`.
+    - `raw` is the approved measurement: the raw pin 4 envelope, 10% and 90% of its whole change from the pre-step value. The final value is the mean of the last 20 cycles.
+    - `afterDrive` is a separately labelled diagnostic: the same thresholds over the change from the first whole cycle after the step to the final value. It shows the detector's evolution after the drive step.
+    - `settled` follows the 0.2% rule on the last two 20-cycle windows.
+    - `resolutionLimited` is true when a resolved `t90 - t10` spans fewer than 3 cycles.
+  - A C6 record per (sequence, step): `{ sequence, step: "away" | "back", fromDbv, toDbv, raw, afterDrive, preSettled, settled, resolutionLimited, finalRms }`.
+  - **Timing validity.** A time is valid for a tolerance proposal only if its crossing is `resolved`, the record is `preSettled` and `settled`, and it is not `resolutionLimited`. Relative spread divides by the nominal time, and is undefined (recorded as null, with the reason) when the nominal time is invalid or zero.
 - **Run shape: one transient per step.**
   - Each step (away or back) is its own run: a `steppedSine` from the step's starting level to its end level, with `atSeconds` = 2 s and a stop time of 6 s.
   - The pre-step level is checked for settling with the approved rule, on the two 20-cycle windows ending at 2 s. If it fails, the record carries `preSettled: false` and is kept.
@@ -325,11 +374,16 @@
   - So a sequence's "back" step starts from a settled away level, not from the away run's last state. This is stated in the fixture's method text.
 
 - [ ] **Step 1: Write the failing tests:**
-  - **`stepTimes` on a synthetic exponential envelope** with tau 10 ms gives t10 = tau·ln(1/0.9) and t90 = tau·ln(10), each within one cycle at 1 kHz.
+  - **`stepTimes` on a synthetic exponential envelope** with tau 10 ms gives `raw` t10 = tau·ln(1/0.9) and t90 = tau·ln(10), each `resolved` and within one cycle at 1 kHz.
+  - **Direct feedthrough.** An envelope that jumps 80% of its change in the first cycle, then decays exponentially to the final value, gives `raw.t10` `instantaneous` with null seconds. `afterDrive.t10` and `afterDrive.t90` are `resolved` and match the exponential's.
+  - **Overshoot.** An envelope that passes the final value and returns gives `raw.t90` status `multiple`, with the first crossing.
+  - **Unsettled.** An envelope still moving at the stop gives `settled: false`, and a threshold it never reaches gives `none`.
+  - **Resolution.** A step whose t10-t90 span is 2 cycles is `resolutionLimited`.
+  - **Validity.** The relative-spread function returns null with a reason when the nominal time is `instantaneous`, `none`, or zero.
   - **A step with no change** (equal levels) throws "no change to time".
   - **`planJobs`** holds 28 C6 jobs, and each C6 log plans 8 records.
 - [ ] **Step 2:** Run the test. Expect FAIL.
-- [ ] **Step 3: Implement.** Write the fixture in Task 7: one series per (variant, frequency), with nominal perturbation only.
+- [ ] **Step 3: Implement.** Write the fixture in Task 7: one series per (variant, frequency), coordinates `{ frequencyHz }`, with nominal perturbation only. Each row carries the record's flags and both crossings' statuses, so a reader never mistakes an invalid time for a measurement. Export the relative-spread function from `timing.ts`; Task 7 uses it.
 - [ ] **Step 4:** Run the test and the typecheck. Commit, leak check, push.
 - [ ] **Step 5: Launch the full run**, detached: `nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1 &`.
   - Create `docs/cat22/reference-curves.md` with a "Run" section recording the launch commit and the job counts.
@@ -353,8 +407,8 @@
 - [ ] **Step 2: Write C3, C4, C6, and C5 with its C3 check.** Run `bun tools/cat22-reference/write-transient.ts` and `write-ac.ts --c5-check build/cat22-reference`. Every unsettled point is listed in `reference-curves.md`, with its relative change.
 - [ ] **Step 3: Timing sensitivity, (a).**
   - `sensitivity.json` records each C6 time at the seven perturbations.
-  - Per (variant, frequency, step), it records the spread: the largest minus smallest, relative to nominal.
-  - `reference-curves.md` gets a section "Timing sensitivity: a proposal for the operator". It proposes a timing tolerance no tighter than the largest relative spread, rounded up to a whole percent, labelled **proposed, for operator approval**.
+  - Per (variant, frequency, step), it records the spread: the largest minus smallest, relative to nominal, from Task 6's relative-spread function. Only valid times count (Task 6, "Timing validity"); the record lists every excluded time with its reason.
+  - `reference-curves.md` gets a section "Timing sensitivity: a proposal for the operator". It proposes a timing tolerance no tighter than the largest relative spread among valid times, rounded up to a whole percent, labelled **proposed, for operator approval**. It states how many times were excluded and why, and shows the `afterDrive` diagnostic separately, labelled as such.
   - C6's tolerance stays 10% provisional until the operator approves.
 - [ ] **Step 4: Phase sensitivity, (b).**
   - Run `c2Series` at the seven perturbations, for stock and studio trick. It is AC and runs in this step.
@@ -373,7 +427,7 @@
 - Create: `tests/fixtures/a-type-encoder/reference/` holding the six fixtures and the README, copied byte-for-byte, plus `tests/fixtures/a-type-encoder/reference/VENDORED.md`.
 
 **VENDORED.md records:**
-- the audio-circuits commit the files came from;
+- the audio-circuits commit the files came from (each fixture also carries its own measurement and writer commits);
 - the sha256 of each file;
 - the statement that refreshing them is an explicit, committed step and the build never fetches them (§4);
 - that every curve is Reconstruction agreement;
@@ -390,3 +444,14 @@
 - Any response to the phase-sensitivity and refined-G4 records (Task 7 Steps 4-5). They are descriptive and change no approved figure.
 - U37 (the level reference) stays open. Fixtures state pin 10 volts.
 - acfx's own plan for reading the fixtures (a JSON reader in its test code) and for the validation report.
+
+## Review dispositions
+
+The plan was reviewed at 7f771a2a: `2026-12-10-cat22-reference-curves-review.md`, 81b15a8f. Every finding was checked against the code and records and accepted.
+
+1. **Validator rejects C3, C4, C6 (High): accepted.** Series carry typed `coordinates`; uniqueness is variant plus coordinates; `CURVE_COORDINATES` fixes the keys per curve. The complete layout of all six curves is tested, and `findSeries` finds rows without labels (Task 1).
+2. **C6 can time the drive change (High): accepted.** The raw pin 4 measurement is kept, with each crossing labelled `resolved`, `instantaneous`, `multiple` or `none`. An `afterDrive` diagnostic is recorded separately. `resolutionLimited` marks spans under 3 cycles. Only valid times enter the tolerance proposal, and relative spread is null with a reason where the nominal time is invalid or zero. Tests cover direct feedthrough, overshoot, unsettled and resolution-limited cases (Tasks 6, 7).
+3. **Unsettled operands in boost (High): accepted.** C3 rows carry `directSettled` and `boostValid`, keeping the diagnostic value. The C5 check compares only valid rows and reports what it skipped. Test added for a settled numerator over an unsettled denominator (Tasks 4, 5). Review Focus 6 added.
+4. **Band-off assertion (Medium): accepted.** The test asserts R109, R209 and R409 absent, R309 present, and the other bands' compressors present, per decision 5 (Task 2).
+5. **No exact 1 kHz grid point (Medium): accepted in part.** The C5 benchmark against the G4 B0 uses an exact 1000 Hz probe through `acSamples`' new `frequenciesHz`. The phase-record magnitude check stays on the grid: `refit.md`'s row "1000" is the same grid point (≈1002.37 Hz, rounded label), so the comparison is like for like. The plan now says so. The fixture grid is unchanged (Tasks 2, 4).
+6. **Recorded commit (Medium): accepted.** Logs record the launch commit, which must hold every measurement file unchanged. The manifest adds `package.json`, `bun.lock` and the runtime identity (engine version, Bun version). Fixtures carry `measurementCommit` and `writerCommit` separately, and a writer refuses logs with differing launch commits (Tasks 1, 3, 5).
