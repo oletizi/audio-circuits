@@ -153,7 +153,13 @@ Consequences outside these files: the intent's first fit falls from 148.3 to 139
   recorded on 2026-12-09. Every amendment since then has replaced hashes in that table, and each one records the hashes
   it replaced. Read that passage as history of the first entry, not as a description of the current table.
 
-## Amendment, 2026-12-11: the board codec's footprints taken off the board (G343) - AWAITING THE OWNER
+## Amendment, 2026-12-11: the board codec's footprints taken off the board (G343) - APPROVED BY THE OWNER 2026-12-11
+
+**Owner approval, 2026-12-11, verbatim: *"yes"*,** to the question *"Do you approve these changes?"*, asked after a
+plain-words list of the four files' changes below and of the spec's struck line on the board codec's footprints (no
+figure changed in placement-rules.json; text only in placement-policy.json and route-fab-floor.txt). It binds the four
+files at the sha256s in the table above and the spec amendment as committed. The paragraph that follows is kept as
+written before the approval.
 
 The owner's decision for this board, docs/known-gaps.md G343, their words verbatim:
 
