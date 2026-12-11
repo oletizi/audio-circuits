@@ -39,7 +39,8 @@ BETA 1.67E-4, IDSS 1.5 mA), one shared parameter set for all four bands (operato
 - **Ruling 7 is open;** the readiness rule for fixture generation waits on it (`refit.md`).
 
 The approved figures below (fit residuals, p. 68 check, phase record, G4 differences) are the
-original fit's, unchanged; the refit's figure is reported beside each it bears on.
+original fit's figures, unchanged, with some wording updated; the refit's figure is reported
+beside each it bears on.
 
 ## 1. The curve set
 
@@ -146,12 +147,10 @@ was taken, at the shared-FET point the evidence run found (VTO -3 V, IDSS 1.5 mA
 
 At the original fit, band 2's AC outputs were 15.81 / 51.98 / 82.93 mV, 0.63 dB below the
 range centre at Gain and 1.25 dB below and 1.23 dB above it at Law 1 and Law 2. How far that
-error reached pin 4 was never measured; with band 2 inside its ranges, the question is not
-asked of the refit.
+error reached pin 4 was never measured; band 2 is now inside its ranges.
 
-Options before the refit (history): **(a)** refit before generating, taken, by the
-finer-IDSS route under decision 2's shared FET (`refit.md`); **(b)** generate as fitted with
-band 2's state recorded, not taken; **(c)** generate the unaffected set first, not taken.
+Options before the refit (history): (a) refit first, taken (`refit.md`); (b) generate as
+fitted with band 2's state recorded; (c) generate the unaffected set first. (b), (c) not taken.
 
 ## 2. The §9.7 tolerances
 
@@ -209,9 +208,10 @@ band 2 (55.678 mV). **Crossing:** the approved statement is reversed.
 **G4 differences** (descriptive only; they set no tolerance, see item 4): simulated minus G4
 pass 1 is B0 -0.489, width -0.431, and boost at -20 / -10 / 0 / +10 dB from the 50% point
 -0.353 / -0.047 / -0.245 / +0.038 dB. **At the refit** (`held-out-g4.md`, "The refitted
-card"): B0 -0.245, width -3.993, and -0.108 / +0.409 / -0.122 / -0.415 dB. **Crossing:** the
-width and the boosts at -10 and +10 dB from the 50% point now exceed the item 4 tolerance
-(0.182 / 0.131 / 0.142), where the original's were within it. Descriptive; no pass/fail is given.
+card"): B0 -0.245, width -3.993, and -0.108 / +0.409 / -0.122 / -0.415 dB. **Crossing:**
+the width is -3.993 dB against a 0.182 dB tolerance; the original's -0.431 was already outside
+it (as were B0, and the boosts at -20 and 0 dB). The boosts at -10 and +10 dB (tolerances
+0.131 / 0.142) were inside it originally and are now outside. Descriptive; no pass/fail is given.
 
 ### Row by row
 
@@ -472,7 +472,7 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   - find the same characteristic in another source.
   Any figure from these would be new evidence, set before any comparison.
 - **O3. Band 2's failed gate (item 1): resolved by the refit.** Band 2 passes its printed
-  ranges (`refit.md`; Simulated), option (a) taken after the evidence run
+  ranges (`refit.md`; Simulated), option (a) taken. **Ruled: evidence first**
   (`band2-evidence.md`). The refit regressed the p. 68 check for bands 1, 3, 4 and moved the
   G4 width away from G4 (item 2). The fixture start still waits on **ruling 7**, open.
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
