@@ -233,23 +233,29 @@ states:
 
 ### SPF321_SHUNT: fitted
 
-VTO and BETA are Estimated, fitted jointly with the 20 compressor AOT values to the Cat. 35
-levels (src-360-manual pp. 42, 57-58, 61 [ed-360-manual]). They are one set shared across the
-four bands (`fitting.md`, "The fit record").
+VTO and BETA are Estimated, set by the refit (`refit.md`) with the 20 compressor AOT values,
+against the Cat. 35 levels (src-360-manual pp. 42, 57-58, 61 [ed-360-manual]). They are one
+set shared across the four bands.
 
-| Parameter | Stand-in (SPF321's 2N5457 basis) | Now | Basis |
-|---|---|---|---|
-| VTO | -3.058 V | **-3 V** | Fitted: the grid point VTO -3 V, IDSS 1 mA, chosen feasibility-first |
-| BETA | 3.207e-4 A/V² | **1.11e-4 A/V²** | IDSS / VTO² at that point, 3 significant figures |
-| LAMBDA, CGS, CGD | 3.33e-3 /V, 3 pF, 1.5 pF | unchanged | The SPF321 derivation (above) |
+| Parameter | Stand-in (SPF321's 2N5457 basis) | Now (refit) | Original fit (history) | Basis |
+|---|---|---|---|---|
+| VTO | -3.058 V | **-3 V** | -3 V | Refit point VTO -3 V, IDSS 1.5 mA (operator decision 1 of the refit) |
+| BETA | 3.207e-4 A/V² | **1.67e-4 A/V²** | 1.11e-4 A/V² (IDSS 1.0 mA) | IDSS / VTO², 3 significant figures |
+| LAMBDA, CGS, CGD | 3.33e-3 /V, 3 pF, 1.5 pF | unchanged | unchanged | The SPF321 derivation (above) |
 
-- The grid spans the 2N5457's datasheet bounds: VGS(off) -0.5 to -6 V and IDSS 1-5 mA
-  (onsemi 2N5457/D Rev. 6).
-- The fit runs through models that include Estimated devices, so the fitted parameters are
-  Estimated.
-- Band 2 does not reach its printed ranges at this set.
-- The figures that the change moved in placeholder-based records are in
-  `fitted-fet-moves.md`.
+- **Provenance.** The point came from the band 2 evidence run (`band2-evidence.md`), where
+  twelve refinement searches at IDSS 1.5 mA all converged; the values were selected from
+  their logs by the margin-pass rule (`refit.md`, "Selection history"). The original fit
+  chose a grid point at IDSS 1.0 mA, feasibility-first (`fitting.md`, "Grid table"); its
+  result is kept in `circuits/cat22/fit/cat35-fit-result.json` under `originalFit`.
+- The original grid spanned the 2N5457's datasheet bounds: VGS(off) -0.5 to -6 V and IDSS
+  1-5 mA (onsemi 2N5457/D Rev. 6). IDSS 1.5 mA is inside them and off the grid.
+- The fit runs through models that include Estimated devices, so the parameters are
+  Estimated, and the selection criterion for the card's FETs is still unknown (U5).
+- At this set all four bands reach their printed ranges, including band 2, which missed them
+  at the original fit's point (Simulated).
+- The figures that the original change moved in placeholder-based records are in
+  `fitted-fet-moves.md`, which records the move to IDSS 1.0 mA; it has not been redone for the refit.
 
 ## TIP31
 

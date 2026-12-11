@@ -45,19 +45,18 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   parts are carried as `{ aot: true }` (`AOT_DESIGNATORS`, `circuits/cat22/sheet/
   compressors.ts`), topology Documented. The Cat. 35 conditions they would be derived from
   are now read (U4), with one discrepancy between two copies in the same manual.
-- **Status after the fitting plan (Task 3): values fitted, Estimated, design-centre.**
+- **Status after the refit: values refitted, Estimated, design-centre.**
   - `circuits/cat22/fitted-values.ts` (`CAT22_FITTED_VALUES`) carries all 20 values,
-    Estimated. They are fitted to the Cat. 35 levels by the p. 57 procedure, jointly with a
-    shared SPF321_SHUNT, through models that include Estimated devices.
-  - They are design-centre values for the simulation, rounded to 3 significant figures, not
-    any card's.
-  - Bands 1, 3 and 4 land inside every printed range. Band 2's values are its best
-    candidate and miss the AC ranges (Gain and Law 1 low, Law 2 high), so the gate is red for
-    band 2 (`fitting.md`, "The fit record").
+    Estimated, from the refit at VTO -3 V, IDSS 1.5 mA (`refit.md`, "The values that ship").
+    They replace the original fit's values (`fitting.md`; kept in `cat35-fit-result.json`
+    under `originalFit`). They are rounded to 3 significant figures, design-centre values for
+    the simulation, not any card's.
+  - All four bands land inside every printed range, in the harness and in the whole encoder
+    (12 of 12 each; Simulated). Band 2 now passes. The cost: Law 1 for bands 1, 3 and 4 sits
+    at 64.55-64.85 mV, outside p. 68's 55-63 mV (`refit.md`, "The p. 68 check").
   - Only the parallel equivalents are determined. Rn01 and Rn02 are in parallel, and so are
     Rn11 and Rn12; Cat. 35 fixes Rn01‖Rn02, Rn11‖Rn12 and Rn17 per band, not how each pair
-    splits. The split carried is arbitrary: R111 7.82M and R411 7.63M are one such split, not
-    a value near a bound (`fitting.md`, "Result and the values that ship").
+    splits. The split carried is arbitrary. Band 2's R212 is 8.16M, inside its 10M bound.
   - Still open: the derivation from the card's own selection, and measured or Documented
     values.
 
@@ -110,21 +109,14 @@ Documented or Derived (`coverage.md`, "How to read the matrices").
   selection specification (Documented). SPF321 type data or measurement of FETs from cards
   inform a simulation model, but do not say which FETs Dolby kept, and Measured values leave
   the row `synthesize`.
-- **Status after the fitting plan (Task 3): the FET parameters fitted, shared; the selection
-  criterion still unknown.**
-  - SPF321_SHUNT's VTO -3 V and BETA 1.11e-4 are fitted jointly with the AOT values to the
-    Cat. 35 levels, one set for all four bands (operator decision 2).
-  - The set is a grid point (VTO -3 V, IDSS 1 mA) over the 2N5457 basis's bounds
-    (`fitting.md`, "Grid table"). Estimated.
-  - The fit says nothing about which FETs Dolby kept. No point of the 18-point grid, at 100
-    evaluations per point, made all four bands feasible (`fit-convergence.md`); a per-band
-    FET spread, as selection would give, is one candidate reason, and it is not tested.
-  - Shared-FET feasibility is shown off the fit's grid: at VTO -3 V, IDSS 1.5 mA, all four
-    bands are feasible (`band2-evidence.md`). No fitted value has changed.
-  - The chosen point sits on the grid's IDSS edge (1 mA, the 2N5457 datasheet minimum), and
-    the best found for bands 1, 3 and 4 improves as IDSS falls (within 100 evaluations per
-    point). Band 2's two gain-law knobs (R211‖R212, R217)
-    are at their effective stops there (`fitting.md`, "Band 2").
+- **Status after the refit: the shared FET is at IDSS 1.5 mA; the selection criterion is still
+  unknown.**
+  - SPF321_SHUNT is VTO -3 V, IDSS 1.5 mA (BETA 1.67E-4), one set for all four bands
+    (operator decision 1 of the refit; `refit.md`, `devices.md`). Estimated. It is a point
+    off the original fit's grid, whose chosen point was IDSS 1 mA (`fitting.md`).
+  - The refit says nothing about which FETs Dolby kept. A shared FET at this point places
+    all four bands (`band2-evidence.md`); a per-band FET spread, as selection would give, is
+    not tested.
 
 ### U6. The value of R502 (input amplifier)
 

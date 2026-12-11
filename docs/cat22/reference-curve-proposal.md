@@ -19,24 +19,27 @@ artifact; these figures take effect only when the operator approves them.
 
 ## The state of the fitted card
 
-The card the curves would come from is the fitted card: `circuits/cat22/fitted-values.ts`
+The card the curves would come from is the refitted card: `circuits/cat22/fitted-values.ts`
 (`CAT22_SUPPLIED`), with the fitted FET in `lib/sim/models/SPF321_SHUNT.spice` (VTO -3 V,
-BETA 1.11e-4), one shared parameter set for all four bands (operator decision 2).
+BETA 1.67E-4, IDSS 1.5 mA), one shared parameter set for all four bands (operator decision 2).
+`refit.md` records it. Every figure below is Simulated.
 
-- **Bands 1, 3 and 4 pass the Cat. 35 printed ranges** (operator decision 4), in the
-  per-band harness and in the whole encoder (`fitting.md`).
-- **Band 2 fails them. It compresses too little.** Its AC outputs are 15.81 / 51.98 /
-  82.93 mV against 16-18 / 55-65 / 67-77 mV (Gain, Law 1, Law 2), in the harness and in the
-  encoder (15.814 / 51.986 / 82.949 mV). Its output DC is in range.
-- What the search found (`fitting.md`, "Grid table"): no point of the 18-point grid, at 100
-  evaluations per point from one stage-a start, made all four bands feasible, and 67 of the 72
-  searches stopped at that cap (`fit-convergence.md`). At the five points where band 2 was
-  found feasible, the other three were not found feasible within that budget. Within it, the
-  shared FET appears to trade band 2 against the others. **The evidence run has since shown
-  that a shared FET can place all four bands: VTO -3 V, IDSS 1.5 mA (`band2-evidence.md`).**
+- **All four bands pass the Cat. 35 printed ranges** (operator decision 4), in the per-band
+  harness and in the whole encoder, 12 of 12 conditions each. **Band 2 now passes**: its AC
+  outputs are 16.421 / 55.686 / 76.632 mV (encoder) against 16-18 / 55-65 / 67-77 mV.
+- **What it cost.** Law 1 for bands 1, 3 and 4 is 64.710 / 64.565 / 64.855 mV (encoder), at
+  the 65 mV edge and outside p. 68's 55-63 mV; the original fit had them inside (59.4-59.7
+  mV). The refit's G4 width moved away from G4 (-3.993 dB of input, the original -0.431
+  dB), and the boosts at -10 and +10 dB from the 50% point now differ by +0.409 and -0.415
+  dB, where the original fit was within tolerance (`held-out-g4.md`, "The refitted card").
+- **The original fit's state, kept as history.** Band 2 failed all three ranges
+  (15.814 / 51.986 / 82.949 mV in the encoder); 67 of its 72 grid searches stopped at their
+  cap (`fitting.md`, "Grid table"; `fit-convergence.md`). The evidence run then showed that a
+  shared FET at VTO -3 V, IDSS 1.5 mA places all four bands (`band2-evidence.md`).
+- **Ruling 7 is open;** the readiness rule for fixture generation waits on it (`refit.md`).
 
-What this means for the curve set is in "Band 2 and the curve set" below. A refit is the
-operator's call. This plan proposes it as an option and does not perform it.
+The approved figures below (fit residuals, p. 68 check, phase record, G4 differences) are the
+original fit's, unchanged; the refit's figure is reported beside each it bears on.
 
 ## 1. The curve set
 
@@ -129,65 +132,26 @@ Notes on the curves:
   timing (see §9.7, "Dynamic response timing", below). C6 is proposed so that a timing
   reference exists. Its step sizes and frequencies are a starting proposal, not derived from
   evidence.
-- **Every fixture records** the band 2 state ("band 2 outside the Cat. 35 ranges: under-
-  compresses"), the level reference and U37, the fitted-values commit, and its evidence
-  class, as §4 asks.
+- **Every fixture records** the card state (the refit: all four bands inside the Cat. 35
+  ranges, Law 1 near the 65 mV edge for bands 1, 3, 4), the level reference and U37, the
+  fitted-values commit, and its evidence class, as §4 asks.
 
 ### Band 2 and the curve set
 
 Band 2 is derived by subtraction (`manuals.md`, "Band 2: subtraction"), and it carries the
-mid band, 80 Hz to 3 kHz. With the card as fitted:
+mid band, 80 Hz to 3 kHz. **Resolved by the refit: band 2 passes its printed ranges**
+(`band2-evidence.md`, "What this means for O3"), so the stock curves in its range carry no
+failed-gate state. The options below were the operator's choices before the refit; option (a)
+was taken, at the shared-FET point the evidence run found (VTO -3 V, IDSS 1.5 mA).
 
-- **Affected: every stock curve at a frequency band 2 carries.** These are C1, C2 and C5
-  (stock) from about 80 Hz to 3 kHz; C3 (stock) at 80, 200, 1000 and 3000 Hz; C4 (stock)
-  over the same span; C6 (stock) at 1000 Hz; and the band 2 single-band curve. The error is
-  present at every level, Gain included: band 2's Gain output is 0.63 dB below the range
-  centre, and its Law 1 and Law 2 outputs are 1.25 dB below and 1.23 dB above it.
-- **How far it reaches pin 4 is not measured.** The figures above are at band 2's own output.
-  Nothing in this plan measures how much of that error reaches pin 4. The G4 comparison's B0
-  is 0.49 dB below G4 at 1 kHz. B0 is read at the lowest levels, where band 2's relevant
-  error is its low Gain output (-0.63 dB from centre), not its under-compression at Law 1
-  and Law 2; nothing there separates band 2's share (`held-out-g4.md`, "Limits").
-- **Not expected to be affected: the studio trick and the direct path.** In both, band 2's
-  Rn09 is removed (decision 5), so its compressor no longer feeds the summing node. Its
-  compressor still runs on the filter-driver output. Whether that loading carries any band 2
-  error to pin 4 has not been checked.
+At the original fit, band 2's AC outputs were 15.81 / 51.98 / 82.93 mV, 0.63 dB below the
+range centre at Gain and 1.25 dB below and 1.23 dB above it at Law 1 and Law 2. How far that
+error reached pin 4 was never measured; with band 2 inside its ranges, the question is not
+asked of the refit.
 
-Options for the operator:
-
-What band 2's fit shows (`fitting.md`, "Band 2"): band 2's R208 is 10K against 47K in bands
-1, 3 and 4. R211‖R212 is 171 ohm against R210 2.7M, a gate-divider ratio of 0.99994, the
-most coupling the topology allows; R217 753k beside R218 681 gives 680.4 ohm, so R217 is
-effectively open. Both gain-law knobs are at their effective stops. The chosen FET sits on
-the grid's IDSS edge (1 mA, the datasheet minimum), and the best found for bands 1, 3 and 4
-improves as IDSS falls (within 100 evaluations per point).
-
-- **(a) Refit before generating.** This means refitting band 2 under a changed rule. Under
-  operator decision 2's shared FET, no grid point, at 100 evaluations per point, had four
-  feasible bands. Possibilities:
-  - a per-band FET parameter set for band 2. The 360 manual says the compressor FETs are
-    selected at the factory (p. 56), so the FETs are not identical across bands;
-  - a wider grid or bounds for band 2's five values;
-  - under decision 2 as it stands, a finer grid between IDSS 1 and 3 mA, where band 2 turns
-    from infeasible (1 mA) to feasible (3 mA) at VTO -3 V.
-  Each is the operator's call: the first two change an operator decision or the plan's
-  bounds, the third the plan's grid. This plan performs none of them. Before any of them, re-reading
-  R208 on the scan is a cheap records check, since band 2's 10K is what sets it apart.
-  - **Diagnostic, offered, not run:** map band 2's violation over Rn01‖Rn02 × Rn17 at the
-    chosen FET, with Rn11‖Rn12 held at its stop: a 10 × 10 map proposed here, 100 harness
-    evaluations. It separates "infeasible at this FET" from "search artifact" (band 2's
-    stage-b search stopped at its cap there; `fit-convergence.md`).
-  - **Refinement, offered, not run:** refine the near-feasible shared points (VTO -3 V at
-    IDSS 1 and 3 mA, and between them) jointly for all four bands, from several independent
-    starts and with a larger budget than 100 evaluations. Together with the diagnostic, it
-    settles shared-FET feasibility before the model's scope (decision 2) is changed.
-- **(b) Generate as fitted, with band 2's state recorded** in every affected fixture. The
-  stock curves in band 2's range then carry an error larger than the proposed ±0.5 dB at
-  band 2's own output. Before any numerical error is attached to an affected stock fixture,
-  measure how band 2's discrepancy propagates to pin 4 across the affected stock
-  configurations. The fixtures stay Reconstruction agreement.
-- **(c) Generate the unaffected set first** (studio trick, direct path, single bands 1, 3, 4),
-  and defer the stock curves to after a refit.
+Options before the refit (history): **(a)** refit before generating, taken, by the
+finer-IDSS route under decision 2's shared FET (`refit.md`); **(b)** generate as fitted with
+band 2's state recorded, not taken; **(c)** generate the unaffected set first, not taken.
 
 ## 2. The §9.7 tolerances
 
@@ -210,6 +174,21 @@ centre (17, 60, 72 mV):
 The harness and the encoder agree within 0.021 dB at the fitted values (`fitting.md`, "Cat.
 35 gate in the whole encoder").
 
+**Beside it, the refit** (whole encoder, `refit.md`; Simulated), same centres:
+
+| Band | Gain | Law 1 | Law 2 |
+| --- | --- | --- | --- |
+| 1 | +0.130 | +0.656 | -0.592 |
+| 2 | -0.301 | -0.648 | +0.542 |
+| 3 | +0.082 | +0.637 | -0.604 |
+| 4 | +0.087 | +0.676 | -0.571 |
+
+All twelve are inside their ranges. **Crossing:** the approved text says the passing bands
+land within 0.10 dB of the range centres. At the refit the residuals reach 0.676 dB (Law 1,
+band 4) and 0.604 dB (Law 2, band 3), and band 2's 1.245 dB is gone (largest 0.648 dB). The
+refit's harness and encoder agree within 0.05 dB on every AC figure, against 0.021 dB at the
+original fit.
+
 **Cat. 35 range widths**, around the centre: Gain -0.53 / +0.50 dB, Law 1 -0.76 / +0.70 dB,
 Law 2 -0.63 / +0.58 dB. These are the band-output spreads Dolby's own test accepted between
 cards. They are the only documented figure for card-to-card variation.
@@ -222,18 +201,25 @@ covers one node.
 3 and 4. At 50 mV it is 71.94 / 71.90 / 71.91 mV (harness, `fitting.md`). So the open
 discrepancy between pp. 57 and 68 moves Law 2 by 0.18-0.19 dB. Law 1 is inside p. 68's
 55-63 mV for bands 1, 3 and 4 and outside it for band 2 (51.98 mV).
+**At the refit:** Law 2 at 40 mV in is 67.087 / 72.957 / 67.007 / 67.249 mV (bands 1-4); the
+50 mV run was not repeated, so the 0.18-0.19 dB figure has no refit counterpart. Law 1 is
+outside 55-63 mV for bands 1, 3 and 4 (64.673 / 64.553 / 64.846 mV, harness) and inside it for
+band 2 (55.678 mV). **Crossing:** the approved statement is reversed.
 
 **G4 differences** (descriptive only; they set no tolerance, see item 4): simulated minus G4
 pass 1 is B0 -0.489, width -0.431, and boost at -20 / -10 / 0 / +10 dB from the 50% point
--0.353 / -0.047 / -0.245 / +0.038 dB.
+-0.353 / -0.047 / -0.245 / +0.038 dB. **At the refit** (`held-out-g4.md`, "The refitted
+card"): B0 -0.245, width -3.993, and -0.108 / +0.409 / -0.122 / -0.415 dB. **Crossing:** the
+width and the boosts at -10 and +10 dB from the 50% point now exceed the item 4 tolerance
+(0.182 / 0.131 / 0.142), where the original's were within it. Descriptive; no pass/fail is given.
 
 ### Row by row
 
 | §9.7 row | Provisional | Evidence that bears on it | Proposed, for operator approval |
 | --- | --- | --- | --- |
-| Static gain response | ±0.5 dB | Fit residuals ≤ 0.10 dB (bands 1, 3, 4) and up to 1.25 dB (band 2), at band outputs, at 850 Hz. Range widths ±0.50-0.76 dB. U33 0.041 dB. p. 68 input discrepancy 0.18-0.19 dB at Law 2. G4 differences up to 0.49 dB (descriptive). | **±0.5 dB**, DSP against C3, at every level and frequency of C3. Not to be read as fidelity to hardware (Reconstruction agreement). |
+| Static gain response | ±0.5 dB | Fit residuals ≤ 0.10 dB (bands 1, 3, 4) and up to 1.25 dB (band 2), at band outputs, at 850 Hz. Range widths ±0.50-0.76 dB. U33 0.041 dB. p. 68 input discrepancy 0.18-0.19 dB at Law 2. G4 differences up to 0.49 dB (descriptive). At the refit: bands 1-4 residuals up to 0.68 dB, band 2 included; G4 B0 difference 0.245 dB. | **±0.5 dB**, DSP against C3, at every level and frequency of C3. Not to be read as fidelity to hardware (Reconstruction agreement). |
 | Frequency response | ±0.5 dB over the characterised range | Fit residuals are at 850 Hz only. The frequency shape comes from the filters, whose sections are within 0.12 dB of their Derived corners (`transcription-simulated.md`). The input path rises to +1.47 dB at 20 kHz, and that rise is part of the reference. U33 0.041 dB. | **±0.5 dB over 20 Hz-20 kHz**, DSP against C1 and C4. The characterised range is the 31 third-octave points. |
-| Maximum enhancement | ±0.5 dB | B0 at 1 kHz is 9.462 dB (Simulated). It is 0.49 dB below G4, and that difference is descriptive. The Gain range width is ±0.5 dB at band outputs. Band 2's Gain is 0.63 dB below centre. | **±0.5 dB**, DSP against C5. |
+| Maximum enhancement | ±0.5 dB | B0 at 1 kHz is 9.462 dB (Simulated). It is 0.49 dB below G4, and that difference is descriptive. The Gain range width is ±0.5 dB at band outputs. Band 2's Gain is 0.63 dB below centre. At the refit B0 is 9.707 dB (0.245 dB below G4) and band 2's Gain is 0.30 dB below centre. | **±0.5 dB**, DSP against C5. |
 | Dynamic response timing | Within 10% of characterised reference | None. This plan fitted static levels only and characterised no timing. Nothing bounds the reference's own timing uncertainty (detector parts, FET, U33 leakage). | **No figure can be proposed from this plan's evidence.** Keep 10% as provisional, marked as such. To get one: C6 plus a sensitivity run (U33 leakage x0.1 and x10; FET VTO and BETA at the neighbouring grid points), with the spread in timing as the reference's uncertainty; then propose. |
 | Direct-path unity response | Within floating-point precision | This plan does not bear on it. It is the DSP's bypass check (§9.3: all correction off, unity gains). The circuit's direct path is not unity: pin 10 to pin 4 with every band off is 4.489-4.496 dB at 1 kHz (`held-out-g4.md`), and tp33 / pin 10 runs from -0.11 to +1.47 dB over 20 Hz-20 kHz. | **Carry unchanged** as a DSP-internal check. The circuit's direct path is compared as the "direct path" variant of C1 and C3 under the rows above, not under this row. |
 | Block-size dependence | No material difference | This plan does not bear on it (a DSP property). | **No figure from this plan's evidence.** Suggested for the acfx plan: output identical to floating-point precision across block sizes at one sample rate, for stationary parameters. That is a DSP design call, outside this evidence. |
@@ -241,10 +227,11 @@ pass 1 is B0 -0.489, width -0.431, and boost at -20 / -10 / 0 / +10 dB from the 
 Why ±0.5 dB rather than tighter or looser, for the three dB rows:
 
 - **Tighter would not buy fidelity to hardware.** The documented spread between cards alone
-  is as large: the Cat. 35 ranges accept ±0.5-0.76 dB at band outputs. Band 2 sits 1.25 dB
-  off, and the 50 mV against 40 mV discrepancy alone is 0.18-0.19 dB.
-- **Nothing here argues for looser.** The passing bands land within 0.10 dB of the range
-  centres, so the reference is not what would force a wider figure for them. A DSP error
+  is as large: the Cat. 35 ranges accept ±0.5-0.76 dB at band outputs. Band 2 sat 1.25 dB
+  off at the original fit (0.65 dB at the refit), and the 50 mV against 40 mV discrepancy alone is 0.18-0.19 dB.
+- **Nothing here argues for looser.** The passing bands landed within 0.10 dB of the range
+  centres at the original fit, so the reference was not what would force a wider figure for
+  them; at the refit they sit up to 0.68 dB off (Law 1), within the ranges' own widths. A DSP error
   above 0.5 dB would exceed the Gain range Dolby accepted between cards.
 - **This does not bound the DSP's distance from hardware.** Under Reconstruction agreement,
   ±0.5 dB says how closely the DSP tracks this reconstruction, nothing more.
@@ -352,7 +339,28 @@ Why ±0.5 dB rather than tighter or looser, for the three dB rows:
 | 15900 | 369.29 | 15.66 | -55.33 | 23.95 | -1.09 | -369.39 | 3.63 |
 | 20000 | 385.63 | 15.70 | -85.19 | 23.96 | -1.06 | -385.77 | 3.62 |
 
-What the record shows:
+**The refit's phase record** (same test and settings; full tables in `refit.md`, "The phase
+record at the refit"; Simulated). The tables above are the original fit's and are unchanged.
+The largest change at any of the 31 points, refit minus original:
+
+| Column | Stock | Studio trick |
+| --- | --- | --- |
+| rel (deg) | +1.67 at 3.17 kHz | +0.32 at 79.6 Hz |
+| pin 8 (dB) | +0.40 at 2.00 kHz | +0.09 at 796 Hz |
+| pin 4 phase (deg) | -1.04 at 3.17 kHz | +0.82 at 1.26 kHz |
+| pin 4 (dB) | +0.27 at 1.59 kHz | +0.09 at 1.59 kHz |
+| N / T (dB) | +0.14 at 1.59 kHz | +0.13 at 1 kHz |
+| arg(N / D) (deg) | -1.67 at 3.17 kHz | -0.32 at 79.6 Hz |
+| delta (deg) | -0.08 at 1.59 kHz | -1.20 at 252 Hz (finite values only) |
+
+**The largest phase change is 1.67 degrees (stock rel and arg(N / D), 3.17 kHz).** The
+smallest delta is 3.86 degrees (stock, 20 kHz) and 2.26 degrees (studio trick, 1.26 kHz),
+against 3.86 and 2.27: the proposed ±3 and ±2 degrees stand. **Crossings of the text below:**
+stock rel is within 0.74 degrees from 79.6 Hz to 1.26 kHz and 0.98 at 63 Hz (approved: 0.7 from
+63 Hz); it reaches -13.36 degrees at 20 Hz, -24.89 at 8 kHz and +18.12 at 20 kHz (approved:
+-12.8, -25.5, +18.0).
+
+What the record shows (the original fit's):
 
 - **Stock.** The direct path and the correction signal are within 0.7 degrees of each other
   from 63 Hz to 1.26 kHz. They part to -12.8 degrees at 20 Hz and to -25.5 degrees at
@@ -415,7 +423,8 @@ Limits of this basis:
   the phase. A sensitivity run, the phase record repeated at U33 x0.1 and x10 and at the
   neighbouring FET grid points, would show whether ±2-3 degrees is finer than the reference
   can support.
-- **Band 2 affects the stock figures** between about 80 Hz and 3 kHz (item 1).
+- **Band 2 affected the stock figures** between about 80 Hz and 3 kHz at the original fit
+  (item 1); at the refit it is inside its ranges.
 
 ## 4. The G4 tolerance
 
@@ -424,15 +433,15 @@ committed in 2305bf71, before the sweep script bce90899 and before any simulated
 It is prospective: it was set before the comparison. The observed differences are shown
 beside it, and they were not used to set it.
 
-| Metric | Proposed G4 tolerance (prospective) | Observed, simulated minus G4 pass 1 (descriptive) |
-| --- | --- | --- |
-| B0 | 0.139 dB | -0.489 dB |
-| 50% point | 0.199 dB of input | not compared (no common input reference) |
-| Width, 90% to 10% | 0.182 dB of input | -0.431 dB |
-| Boost at 50% point -20 dB | 0.144 dB | -0.353 dB |
-| Boost at 50% point -10 dB | 0.131 dB | -0.047 dB |
-| Boost at 50% point +0 dB | 0.122 dB | -0.245 dB |
-| Boost at 50% point +10 dB | 0.142 dB | +0.038 dB |
+| Metric | Proposed G4 tolerance (prospective) | Observed, simulated minus G4 pass 1 (descriptive) | At the refit |
+| --- | --- | --- | --- |
+| B0 | 0.139 dB | -0.489 dB | -0.245 dB |
+| 50% point | 0.199 dB of input | not compared (no common input reference) | not compared |
+| Width, 90% to 10% | 0.182 dB of input | -0.431 dB | -3.993 dB |
+| Boost at 50% point -20 dB | 0.144 dB | -0.353 dB | -0.108 dB |
+| Boost at 50% point -10 dB | 0.131 dB | -0.047 dB | +0.409 dB |
+| Boost at 50% point +0 dB | 0.122 dB | -0.245 dB | -0.122 dB |
+| Boost at 50% point +10 dB | 0.142 dB | +0.038 dB | -0.415 dB |
 
 Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/fail
 (operator decision 3).
@@ -450,7 +459,9 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
 - **O1. The G4 width and the sweep's sampling.** The width difference (-0.43 dB) cannot be
   separated from the 2.5 dB sampling of the simulated sweep at its sharp knee (90% point
   -44.1 dBV). Proposed: a refined sweep from -50 to -40 dBV, at 0.5 dB steps for example,
-  recorded as a sensitivity figure for the width. It would not revise the tolerance. C3's
+  recorded as a sensitivity figure for the width (at the refit the width difference is -3.99
+  dB; its separation from the sampling is untested). It would not
+  revise the tolerance. C3's
   proposed 1 dB steps reduce the same error in the reference curves.
 - **O2. The G4 tolerance is likely too small.** It rests on one pair of digitizations that
   share the scan, the threshold and the tracing rules. It measures rendering, calibration
@@ -460,22 +471,20 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   - use another print of the figure;
   - find the same characteristic in another source.
   Any figure from these would be new evidence, set before any comparison.
-- **O3. Band 2's failed gate needs its own explicit ruling** (item 1), separate from
-  approving the tolerances. No fixture is generated before it. It says whether the
-  provisional fit may be used and where (option (a), (b) or (c)), and whether to run the band
-  2 diagnostic and the shared-point refinement (option (a)) first. **Ruled: evidence
-  first.** Both searches run, and the ruling on use waits on their results
-  (`band2-evidence.md`).
+- **O3. Band 2's failed gate (item 1): resolved by the refit.** Band 2 passes its printed
+  ranges (`refit.md`; Simulated), option (a) taken after the evidence run
+  (`band2-evidence.md`). The refit regressed the p. 68 check for bands 1, 3, 4 and moved the
+  G4 width away from G4 (item 2). The fixture start still waits on **ruling 7**, open.
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
 
 ## 5. What the following plan does once these are approved
 
-- **Starts only after the operator's explicit ruling on band 2's failed gate (O3).**
-  Approving the tolerances does not clear it.
+- **Starts only when the readiness rule holds** (`refit.md`): both twelve-test gates pass
+  (they do), and the operator has disposed of ruling 7 (open). O3 is resolved. Approving the
+  tolerances does not clear ruling 7.
 - **Generates the approved curves** (the approved subset of C1-C6, at the approved levels,
-  frequencies and variants) from the fitted card, or from the refitted card if the operator
-  orders a refit first.
+  frequencies and variants) from the refitted card.
 - **Writes each as a fixture file in the §4 format.** The format is to be settled in that
   plan (design record §4 and §11). Each fixture records:
   - the audio-circuits commit and the schematic source and revision (AOC441/3 Issue 4, the
@@ -487,5 +496,5 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   - the band 2 state and the level reference (U37).
 - **Hands the fixtures over to acfx** (`tests/fixtures/a-type-encoder/reference/`). Refreshing
   them there is an explicit, committed step. The approved tolerances go with them.
-- **Leaves to the operator:** any refit (O3), the sensitivity runs proposed for the timing
+- **Leaves to the operator:** ruling 7, the sensitivity runs proposed for the timing
   and phase rows, and O1's refined sweep, unless the operator folds them into that plan.

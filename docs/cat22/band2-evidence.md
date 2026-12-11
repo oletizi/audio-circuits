@@ -102,8 +102,16 @@ Best violation per band (0 = feasible; F = feasible from all three starts):
 
 ### What this means for O3
 
-- The provisional fit's failure is a choice of FET point, not a limit of the shared-FET
-  model. A refit at VTO -3 V, IDSS 1.5 mA would give a card whose four bands all pass the
-  gate. The refinement logs already hold feasible candidates there.
-- Any refit, and the rule that picks its values, is the operator's to order. This run
-  changes no fitted value.
+- **Outcome: O3 is resolved by the refit.** The provisional fit's failure was a choice of FET
+  point, not a limit of the shared-FET model. The refit at VTO -3 V, IDSS 1.5 mA
+  (`refit.md`) gives a card whose four bands all pass the gate, in the harness and in the
+  whole encoder, 12 of 12 each (Simulated). **Band 2 passes** (Gain 16.421, Law 1 55.678,
+  Law 2 76.617 mV in the harness).
+- The refit also moved things the other way, and they are recorded plainly. The p. 68 check
+  regressed: Law 1 for bands 1, 3 and 4 is outside p. 68's 55-63 mV (64.673 / 64.553 /
+  64.846 mV; the original fit was inside). The refit's G4 width moved away from G4: -3.993 dB
+  of input against the original's -0.431 dB (`held-out-g4.md`, "The refitted card").
+- The readiness rule still waits on ruling 7, the operator's disposition of the stage-a
+  record's drift (`refit.md`).
+- This evidence run itself changed no fitted value; the refit was ordered afterwards by the
+  operator.
