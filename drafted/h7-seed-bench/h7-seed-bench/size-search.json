@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "records": [
+    {
+      "width": 405,
+      "height": 108,
+      "identity": "f0efed2294497b7561845b9601fcbe26fab587156cf86e80e5939dfdb20573a0",
+      "seeds": [
+        {
+          "seed": 1,
+          "verdict": "fail",
+          "failing": [
+            "drc-routed",
+            "schematic-parity (refused)",
+            "engine-connected",
+            "kept-parts",
+            "model-parity-drc"
+          ]
+        },
+        {
+          "seed": 2,
+          "verdict": "fail",
+          "failing": [
+            "drc-routed",
+            "schematic-parity (refused)",
+            "engine-connected",
+            "kept-parts",
+            "model-parity-drc"
+          ]
+        },
+        {
+          "seed": 3,
+          "verdict": "fail",
+          "failing": [
+            "drc-routed",
+            "drc-unrouted",
+            "schematic-parity (refused)",
+            "engine-connected",
+            "kept-parts",
+            "model-parity-drc"
+          ]
+        },
+        {
+          "seed": 4,
+          "verdict": "fail",
+          "failing": [
+            "drc-routed",
+            "schematic-parity (refused)",
+            "engine-connected",
+            "kept-parts",
+            "model-parity-drc"
+          ]
+        }
+      ]
+    }
+  ]
+}
