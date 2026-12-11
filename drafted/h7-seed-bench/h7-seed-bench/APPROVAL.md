@@ -209,3 +209,8 @@ Consequences outside these files:
   NOT approved; neither the 150 page's approval nor anything else transfers to it. It supersedes the G341 redraw
   (`1111283d...`), which also had not been shown. It goes to the owner with a question only, and their verdict is
   recorded here when given.
+  - **Verdict, 2026-12-11.** Shown as `renders/intent.png` at sha256 `e0085d991a7022ec5a9928ad01789164ec2f20aaafeb085ff5cd624e1ea7414e`
+    (checked on disk just before it was sent), in a message carrying only the question *"This is the redrawn
+    board-plan picture for the bench board, at 140 mm with the board-codec area removed. Do you approve it?"*. Their
+    answer, verbatim: *"yes"*. This approves the page at that sha256; it is not yet the owner's approval of the four
+    criteria files above, which is asked separately.
