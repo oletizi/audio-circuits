@@ -26,7 +26,7 @@ for that file, and it goes back to the owner.
 | file | sha256 |
 | --- | --- |
 | floorplan-intent.json | `71f850b875151457cd97e954d602b607446c22a4e237e0ed0c78faec51f7b7cf` |
-| placement-rules.json | `ed87a54f9b3ec86e21b26699b970cbc45383fb61fef6ebb6bdc741ecff6ce0ea` |
+| placement-rules.json | `b294d8c0eb7906f78d002caef4b438d622b82df151ba6c4bd8cd38c832d759c7` |
 | placement-policy.json | `b49e22dedd0f3c1249385893a3495ab8336b2f737ae1dd0a1d4d4d0279ead737` |
 | route-fab-floor.txt | `637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007` |
 | h7-seed-bench.kicad_dru | `39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097` |
@@ -106,7 +106,9 @@ What changed, and nothing else:
 
 - `placement-rules.json`: `separation.part_to_part` min_gap_mm 2.0 to 0.0, with its what, why, source and enforcement
   rewritten to cite G341, and a note that G315 no longer binds this board; `derived_from` names G341; the decoupling
-  bound's derivation notes it was made at 2 mm and stays feasible (the 10.0 figure is unchanged).
+  bound's derivation notes it was made at 2 mm and stays feasible (the 10.0 figure is unchanged). It cites the box
+  version's ruling R25 by name and through docs/h7-seed-bench/decisions.md, not by a box-version path, which the bench's
+  isolation test refuses in a criteria file.
 - `placement-policy.json`: the placer's required `--clearance` 2.0 to 0.25 (the board's copper clearance; the placer's
   one clearance is both courtyard gap and pad clearance), its forbidden entry to "any value but 0.25", and the texts
   that named G315's 2 mm now name G341. The `kicad_dru` description, which said "Two rules" though G339 had made it

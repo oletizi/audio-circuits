@@ -35,7 +35,12 @@ test("the only NPTH pads on the board are the four mounting holes, which the sil
   expect(board.split("np_thru_hole").length - 1).toBe(4)
 })
 
-/** DRC on a scratch copy of the board with J27 moved to (x, y): the silk findings that name the washer rule, each as "<severity>: <description>". */
+/**
+ * DRC on a scratch copy of the board with J27 moved to (x, y): J27's silk findings that name the washer rule, each as
+ * "<severity>: <description>". Only J27's: the committed board's PARKED parts are not placed, and since the outline went
+ * from 150 to 140 deep (G341, OUTLINE_SIZE) the parking rows put C16's reference 1.83 from MH3's hole, which the rule
+ * reports too; that is the parking block, not a candidate, and not what this test moves.
+ */
 function washerFindings(x: number, y: number): readonly string[] {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bench-dru-"))
   try {
@@ -52,7 +57,8 @@ function washerFindings(x: number, y: number): readonly string[] {
     const report: unknown = JSON.parse(fs.readFileSync(out, "utf8"))
     const violations = typeof report === "object" && report !== null && "violations" in report && Array.isArray(report.violations) ? report.violations : []
     return violations.flatMap((v: unknown) =>
-      typeof v === "object" && v !== null && "description" in v && typeof v.description === "string" && v.description.includes("no silkscreen under a washer")
+      typeof v === "object" && v !== null && "description" in v && typeof v.description === "string" && v.description.includes("no silkscreen under a washer") &&
+      "items" in v && Array.isArray(v.items) && v.items.some((i: unknown) => typeof i === "object" && i !== null && "description" in i && typeof i.description === "string" && / of J27( |$)/.test(i.description))
         ? [`${"severity" in v && typeof v.severity === "string" ? v.severity : "<no severity>"}: ${v.description}`]
         : [])
   } finally {
