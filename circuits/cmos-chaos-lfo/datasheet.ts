@@ -35,15 +35,15 @@ export const CD40106B = {
   hysteresisTyp: fig(0.9, `${STATIC_5V}, VH typ`),
   hysteresisMax: fig(1.6, `${STATIC_5V}, VH max`),
   /** Amperes. The characteristics table's bound, which is the one the design is sized against. */
-  inputCurrentMax: fig(0.1e-6, `${SCHS097F}, Electrical Characteristics: Static, IIN max +/-0.1 uA at VIN = 0 or 18 V, VDD = 18 V, T_A = 25 C`),
+  inputCurrentMax: fig(0.1e-6, `${SCHS097F}, Electrical Characteristics: Static p. 5-6, IIN max +/-0.1 uA at VIN = 0 or 18 V, VDD = 18 V, T_A = 25 C`),
   /**
    * Amperes. NOT the characteristics table: the FEATURE LIST's claim of 1 uA max at 18 V over the
    * full package temperature range. It is 10x the table's bound and it is carried separately
    * because the design clears one and fails the other (see the oscillation test).
    */
   inputCurrentFeatureListMax: fig(1e-6, `${SCHS097F}, FEATURES list (not the characteristics table): 1 uA max at 18 V over the full package temperature range`),
-  vohMinAt5V: fig(4.95, `${SCHS097F}, Electrical Characteristics: Static, VOH min at VDD = 5 V`),
-  volMaxAt5V: fig(0.05, `${SCHS097F}, Electrical Characteristics: Static, VOL max at VDD = 5 V`),
+  vohMinAt5V: fig(4.95, `${SCHS097F}, Electrical Characteristics: Static p. 5-6, VOH min at VDD = 5 V`),
+  volMaxAt5V: fig(0.05, `${SCHS097F}, Electrical Characteristics: Static p. 5-6, VOL max at VDD = 5 V`),
 } as const
 
 /** The rail the LFO runs on. An allocation, not a data-sheet value. */
@@ -54,7 +54,6 @@ export const SUPPLY = {
 
 /** Fractional tolerances. Allocations this design assumes, not data-sheet values. */
 export const TOLERANCE = {
-  pot: fig(0.2, "design spec, worst-case table: 'R_t = 1.2 x pot'; a carbon panel pot, 20 %"),
-  resistor: fig(0.05, "design spec, worst-case table: '1.05 x stop' and the coupling resistor at -5 %; 5 % carbon film"),
-  filmCap: fig(0.05, "plan WORST_CORNER (5.25, 0.20, 0.05, 0.05, 0.1e-6): 5 % film; an allocation, not a data-sheet value"),
+  pot: fig(0.2, "design spec, worst-case table: 'R_t = 1.2 × pot + 1.05 × stop'; a carbon panel pot, 20 %"),
+  resistor: fig(0.05, "design spec, worst-case table: '1.05 × stop' and the coupling resistor at -5 %; 5 % carbon film"),
 } as const

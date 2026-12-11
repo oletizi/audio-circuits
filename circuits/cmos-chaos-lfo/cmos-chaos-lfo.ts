@@ -21,7 +21,7 @@
 import { circuit, NC, net } from "../../lib/model/index.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
 import {
-  CERAMIC_CAP, FILM_CAP, HEX_SCHMITT, RESISTOR, panelPotDivider, panelPotRheostat, selector,
+  HEX_SCHMITT, NON_POLARIZED_CAP, RESISTOR, panelPotDivider, panelPotRheostat, selector,
 } from "./parts.ts"
 
 type Key = "a" | "b" | "c"
@@ -170,9 +170,9 @@ export function cmosChaosLfo(): Network {
   // Oscillator A: rate pot, stop resistor, and three timing caps picked by SW1.
   b.add(panelPotRheostat("rate_a_pot", "500K", "RATE_A", "OSC_A_T"))
   b.resistor("rate_a_stop", "10K", { a: "OSC_A_OUT", b: "RATE_A" }, RESISTOR)
-  b.capacitor("timing_cap_a_slow", "10uF", { a: "OSC_A_C1", b: "GND" }, FILM_CAP)
-  b.capacitor("timing_cap_a_mid", "100nF", { a: "OSC_A_C2", b: "GND" }, FILM_CAP)
-  b.capacitor("timing_cap_a_fast", "10nF", { a: "OSC_A_C3", b: "GND" }, FILM_CAP)
+  b.capacitor("timing_cap_a_slow", "10uF", { a: "OSC_A_C1", b: "GND" }, NON_POLARIZED_CAP)
+  b.capacitor("timing_cap_a_mid", "100nF", { a: "OSC_A_C2", b: "GND" }, NON_POLARIZED_CAP)
+  b.capacitor("timing_cap_a_fast", "10nF", { a: "OSC_A_C3", b: "GND" }, NON_POLARIZED_CAP)
   b.add(selector(
     "timing_cap_select", "10u / 100n / 10n", ["10u", "100n", "10n"],
     { "1": "OSC_A_C1", "2": "OSC_A_C2", "3": "OSC_A_T", "4": "OSC_A_C3" },
@@ -182,11 +182,11 @@ export function cmosChaosLfo(): Network {
 
   b.add(panelPotRheostat("rate_b_pot", "500K", "RATE_B", "OSC_B_T"))
   b.resistor("rate_b_stop", "10K", { a: "OSC_B_OUT", b: "RATE_B" }, RESISTOR)
-  b.capacitor("timing_cap_b", "10uF", { a: "OSC_B_T", b: "GND" }, FILM_CAP)
+  b.capacitor("timing_cap_b", "10uF", { a: "OSC_B_T", b: "GND" }, NON_POLARIZED_CAP)
 
   b.add(panelPotRheostat("rate_c_pot", "500K", "RATE_C", "OSC_C_T"))
   b.resistor("rate_c_stop", "10K", { a: "OSC_C_OUT", b: "RATE_C" }, RESISTOR)
-  b.capacitor("timing_cap_c", "10uF", { a: "OSC_C_T", b: "GND" }, FILM_CAP)
+  b.capacitor("timing_cap_c", "10uF", { a: "OSC_C_T", b: "GND" }, NON_POLARIZED_CAP)
 
   // CHAOS is a divider, not a rheostat: it scales how much of B reaches A, down to none.
   b.add(panelPotDivider("chaos_depth_pot", "100K", "GND", "CHAOS_W", "OSC_B_OUT"))
@@ -201,9 +201,9 @@ export function cmosChaosLfo(): Network {
     "Switch:SW_SPDT",
   ))
   b.resistor("shape_smoothing_resistor", "10K", { a: "OSC_A_OUT", b: "CV_SMOOTH" }, RESISTOR)
-  b.capacitor("shape_smoothing_cap", "10uF", { a: "CV_SMOOTH", b: "GND" }, CERAMIC_CAP)
+  b.capacitor("shape_smoothing_cap", "10uF", { a: "CV_SMOOTH", b: "GND" }, NON_POLARIZED_CAP)
 
-  b.capacitor("supply_bypass", "100nF", { a: "VCC", b: "GND" }, CERAMIC_CAP)
+  b.capacitor("supply_bypass", "100nF", { a: "VCC", b: "GND" }, NON_POLARIZED_CAP)
 
   b.port("cv_out", "CV_OUT").port("vcc", "VCC").port("gnd", "GND")
 

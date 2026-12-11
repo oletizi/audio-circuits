@@ -50,14 +50,16 @@ export const RESISTOR: PartSpec = {
 }
 
 /**
- * The timing capacitors. Film, and the reason is leakage: at RATE maximum the timing node sits
- * behind a megohm-scale resistance, and an electrolytic's leakage there moves the threshold
- * crossing. The symbol is the non-polarized `Device:C`.
+ * Every capacitor here is on the non-polarized symbol: a polarized part on a timing node or on
+ * CV_SMOOTH would be a wiring fault.
+ *
+ * THE DIELECTRIC IS NOT A MODEL FACT, AND THIS SPEC DOES NOT CLAIM IT IS. C1-C5 must be FILM: a
+ * leaky dielectric on a multi-megohm timing node shifts the asymptote the oscillator starts from.
+ * The model cannot express that - `part.value` is refused on a capacitor (its value is derived from
+ * farads) and `PartSpec` has no dielectric field - so the requirement binds at build time, in the
+ * bench parts table, and nothing in this network enforces it.
  */
-export const FILM_CAP: PartSpec = { symbol: "Device:C" }
-
-/** The bypass and smoothing capacitors: not timing parts, so leakage is not what chooses them. */
-export const CERAMIC_CAP: PartSpec = { symbol: "Device:C" }
+export const NON_POLARIZED_CAP: PartSpec = { symbol: "Device:C" }
 
 /** Canonical pin -> KiCad symbol pin number, by kind. No `ic` entry: U1 reaches its numbers through `symbolPins`. */
 export const PIN_NUMBERS: Readonly<Record<string, Readonly<Record<string, string>>>> = {

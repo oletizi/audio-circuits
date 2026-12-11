@@ -19,7 +19,6 @@ import { test, expect } from "bun:test"
 import {
   DESIGNATORS, OSCILLATORS, UNUSED_INVERTERS, assertRingClosed, cmosChaosLfo,
 } from "../../circuits/cmos-chaos-lfo/cmos-chaos-lfo.ts"
-import { CERAMIC_CAP, FILM_CAP } from "../../circuits/cmos-chaos-lfo/parts.ts"
 import {
   componentById, netOfPin, netsTouched, parameterOf, unitPin,
 } from "./network-probes.ts"
@@ -199,18 +198,17 @@ test("SW2 selects the square output or the smoothed one", () => {
   expect(end("shape_smoothing_cap", "a")).toBe("CV_SMOOTH")
 })
 
-test("the three A caps and both 10 uF timing caps are film", () => {
-  // C1..C5 carry the non-polarized symbol. Leakage is why: at RATE maximum the timing node sits
-  // behind a megohm-scale resistance, and an electrolytic's leakage there moves the threshold
-  // crossing. C6 and C7 are the smoothing and bypass parts and are not timing parts.
-  const film = ["timing_cap_a_slow", "timing_cap_a_mid", "timing_cap_a_fast", "timing_cap_b", "timing_cap_c"]
-  for (const id of film) {
-    const part = componentById(net, id).part
-    expect(part).toEqual(FILM_CAP)
-    expect(part?.symbol).toBe("Device:C")
-  }
-  for (const id of ["shape_smoothing_cap", "supply_bypass"]) {
-    expect(componentById(net, id).part).toEqual(CERAMIC_CAP)
+test("every capacitor is on the non-polarized symbol", () => {
+  // This is all the model can state about the capacitors: a polarized part on a timing node or on
+  // CV_SMOOTH would be a wiring fault. It does NOT establish that C1..C5 are film. The model has
+  // no dielectric field, so that requirement binds at build time (see NON_POLARIZED_CAP).
+  const caps = net.components.filter(c => c.kind === "capacitor")
+  expect(caps.map(c => c.id).sort()).toEqual([
+    "shape_smoothing_cap", "supply_bypass", "timing_cap_a_fast", "timing_cap_a_mid",
+    "timing_cap_a_slow", "timing_cap_b", "timing_cap_c",
+  ])
+  for (const cap of caps) {
+    expect(cap.part?.symbol, `${cap.id} symbol`).toBe("Device:C")
   }
 })
 
