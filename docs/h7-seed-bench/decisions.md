@@ -1908,3 +1908,63 @@ WHAT THIS ENDS FOR THE BENCH (earlier entries are not rewritten; they stand as h
 R10 family bound (the codec's surface-mount heights), R15's VCOM / NR bypasses (C40, C41, C60), R6's test-pad clause
 (TP24-TP30), and CR-BENCH-ROUTE-ORDER / -TIES / -GRID as applied to this board (no part below the 0.8 mm via pitch
 remains, so no fine-pitch pass runs; the tooling stays, the box uses it).
+
+CR-BENCH-G343, WHAT WAS DONE (Task 10; commits 0b381fc3, 293925f6, 501647c5, 14a27cf1, 7c18b875 and the one carrying
+this paragraph)
+
+THE MODEL. The six codec-path blocks are no longer included (229 parts); blocks/codec-path.ts, codec-footprints.ts,
+codec-supplies.ts and layout/heights-smd.ts are deleted, with their tests; the board-codec configuration, its paths,
+drivers, analyses, CODEC_PATHS.board, its supply budget, its regulator pins (TPS7A4901, TPS7A2433), its oscillator
+open choice and its four stage test pads go (R37a). The selectors and bias resistors stay (R37b). The SAI nets are
+socket-only ports (R37c). The 90 designators are retired, gaps kept (R37d). The fork's board-codec snapshots stay; the
+equivalence check compares seed-default and is told of the pruned nets' renames (equivalence.ts Exemptions.renamed,
+refused unless one-to-one and non-merging).
+
+R37e AS APPLIED, AND THE ONE DEPARTURE. circuits/h7-seed-bench/uncrossed-ports.ts prunes a block port whose net is on
+one block's parts only and is not a board port, after the test pads are added (the seed block's 3V3_D reaches only the
+Seed's pad until its test pad joins it, so the board is composed without the builder's early validation and validated
+once at the end). Pruned: seed 3V3_D, audio_in CODEC_IN_L/R, audio_out CODEC_OUT_L/R; each net is renamed
+<block>_<port>. Two consequences of 3V3_D's rename, each answered by a check rather than an exemption: checkInterface
+is run on the board with the renames reversed (prunedNetNames), and pin38.ts now reads Seed pin 38's net from the
+socket pad, since a guard keyed on the name 3V3_D would find nothing on the renamed net and pass. Keeping 3V3_D's port
+instead was measured and failed root ERC: kicad-cli 10.0.5 reports label_dangling, an error, on a root label whose net
+has two pins and nothing else on the root.
+DEPARTURE: VIN_9V KEEPS ITS PORT (board.ts KEPT_UNCROSSED_PORTS). Pruned, its PWR_FLAG had to move onto the power page's
+unlabelled net, and KiCad 10.0.5's DRC schematic parity then named that net "unconnected-(#PWR01-Pad1)" where the
+netlist export, from which the board is populated, names it Net-(D2-K): six parity findings, on every pad of the net
+(renaming the flag #FLG04 changed only the name in the message). Without the flag, U1's and U2's IN pins fail ERC
+(power_pin_not_driven); with the flag on the power page and the port kept, the root's label fails ERC
+(label_dangling). Kept with its root flag, the power page is byte-identical to the approved one. To seat VIN_9V's root
+flag, draughting/pages/root-flags.ts rule 2 now takes nets fewest candidate edges first; every other board's root flag
+op-list regenerates byte-identical (module, pedal, carrier, box version). Cost if wrong: the root keeps a VIN_9V sheet
+pin joined only to its flag; reversing needs a parity-consistent name for a private net.
+
+R37f, THE DERIVATION. Written out in floorplan-intent.json context.outline_derivation.why_these_fractions, "AFTER G343":
+run again at G315's 2 mm (as the fractions were derived and approved), the column needs are 60.08, 49.84 and 38.10,
+fractions 0.406, 0.337 and 0.257 unchanged; at G341's 0 mm they would be 35.72, 43.84 and 25.29 (0.341, 0.418, 0.241),
+reported for the owner and not applied. The area codec_pads held is in no column's need and is left unzoned.
+FOUND ON THE WAY: that area has no width below 81.5 / 0.594 = 137.2 mm, where centre_west runs into seed_side (and at 85
+into the seed zone); codec_pads had made those depths unresolvable. zone-fit.ts now counts two overlapping zones on one
+face (the engine's intent_zone_overlap) among the first fit's necessary conditions, so the first fit is 137.3, not the
+change map's 130.1 (the zones' needs alone).
+
+R37g. C1 and C2 are bound; the rail test binds 17 caps and exempts 35. With U15 gone the engine counts no IC on VIN_9V;
+what the decap rule does with them is reported from the proof run (task report), not answered by an exemption.
+
+R37h. OUTLINE_SIZE follows the first fit, as the ruling's principle states: 137.3, so 140 (the change map's 135 was
+computed without the overlap condition). The size search's lower bound is computed from the intent on every call and
+needed no file change; size-search.json and its records were not touched.
+
+R37i, R37j: tests/fixtures/pcb/layout-checks/NOTES.txt labels the fixtures as not this board; FORK.md records the
+difference and the SMD resume step.
+
+R37k. tools/pcb/run-closing.ts: when route.py's closing pass exits 0 with an output byte-identical to its input and no
+project beside it, the run carries the whole-board pass's board and project (deviation "GAINED NOTHING (R37k)"); a
+changed board without a project stops the run by name. Tests in tests/pcb/run-closing.test.ts, failing first.
+
+OTHER CHANGES THE REMOVAL FORCED: net classes lose 5V_A, 5V_A_CODEC, 3V3_CODEC and 3V3_D (3V3_D by the class's own
+rule: it now feeds only its test pad); cross-page-drivers.ts keeps VA_PROTO alone; the root holds four PWR_FLAGs.
+
+OWNER ARTIFACTS NOW AWAITING THE OWNER: the root, seed, audio_in and audio_out pages; floorplan-intent.json,
+placement-rules.json, placement-policy.json and route-fab-floor.txt (APPROVAL.md, the G343 amendment); renders/intent.png;
+the spec amendment. power, bypass, panel and io keep their verdict, their bytes unchanged.
