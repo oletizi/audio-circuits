@@ -1,9 +1,9 @@
 // Stage b's shared-FET grid and its feasibility-first selection (task 3 brief, "Fit stages";
 // controller ruling R6), the best-candidate rule every stage uses, and the commit step's
 // rounding and interior check.
-import { BAND_AOT } from "../../circuits/cat22/fit/cat35.ts"
+import { BAND_AOT, CAT35_P57 } from "../../circuits/cat22/fit/cat35.ts"
 import type { FetCandidate } from "../../circuits/cat22/fit/fet-candidate.ts"
-import { assertInterior, compareCandidates } from "../../circuits/cat22/fit/objective.ts"
+import { acResidual, assertInterior, compareCandidates, dcResidual } from "../../circuits/cat22/fit/objective.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
 import type { LogRecord } from "./log.ts"
 
@@ -81,4 +81,17 @@ export function commitAot(band: BandNumber, x: readonly number[]): Readonly<Reco
   const values = Object.fromEntries(designators.map((d, i) => [d, threeFigures(Math.exp(x[i]))]))
   assertInterior(values, AOT_LOW_OHMS, AOT_HIGH_OHMS)
   return values
+}
+
+// A record's per-condition residuals against CAT35_P57 (the result file's "residuals").
+export function residuals(r: { readonly measures: LogRecord["measures"] }): readonly object[] {
+  return r.measures.map((m) => {
+    const t = CAT35_P57[m.condition]
+    return {
+      condition: m.condition, inputRms: m.inputRms,
+      outputAcRms: m.outputAcRms, outputAcRange: t.outputAcRms, acResidual: acResidual(m.outputAcRms, t.outputAcRms),
+      outputDc: m.outputDc, outputDcRange: t.outputDc, dcResidual: dcResidual(m.outputDc, t.outputDc),
+      controlDc: m.controlDc, controlDcTarget: t.controlDc, controlDcError: m.controlDc - t.controlDc,
+    }
+  })
 }

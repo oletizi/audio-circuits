@@ -215,30 +215,13 @@ export function manifestDifferences(logged: Manifest, current: Manifest): readon
 
 // ---- reading and appending
 
-export function readLog(path: string, warn: (message: string) => void): LoadedLog {
-  if (!existsSync(path)) return { manifest: undefined, records: [] }
-  const text = readFileSync(path, "utf-8")
-  if (text.length === 0) return { manifest: undefined, records: [] }
-  const parts = text.split("\n")
-  const lines = text.endsWith("\n") ? parts.slice(0, -1) : parts
+function decodeLines(path: string, lines: readonly string[]): LoadedLog {
   let manifest: Manifest | undefined
   const records: LogRecord[] = []
   const seen = new Set<string>()
-  let offset = 0
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i] ?? ""
-    const isLast = i === lines.length - 1
-    let parsed: unknown
     try {
-      parsed = JSON.parse(line)
-    } catch (e) {
-      if (!isLast) throw new Error(`${path}: malformed line ${i + 1}: ${e instanceof Error ? e.message : String(e)}`)
-      warn(`${path}: last line ${i + 1} does not parse (a cut record); discarded, its candidate will be evaluated again`)
-      truncateSync(path, Buffer.byteLength(text.slice(0, offset)))
-      break
-    }
-    try {
-      const o = obj(parsed, "line")
+      const o = obj(JSON.parse(lines[i] ?? ""), "line")
       if (i === 0) {
         if (field(o, "kind") !== "manifest") throw new Error("the first line is not the manifest")
         manifest = decodeManifest(o)
@@ -252,10 +235,43 @@ export function readLog(path: string, warn: (message: string) => void): LoadedLo
     } catch (e) {
       throw new Error(`${path}: malformed line ${i + 1}: ${e instanceof Error ? e.message : String(e)}`)
     }
-    offset += line.length + 1
-    if (isLast && !text.endsWith("\n")) appendFileSync(path, "\n") // a whole record that lost only its newline
   }
   return { manifest, records }
+}
+
+const logLines = (text: string): readonly string[] => {
+  const parts = text.split("\n")
+  return text.endsWith("\n") ? parts.slice(0, -1) : parts
+}
+
+export function readLog(path: string, warn: (message: string) => void): LoadedLog {
+  if (!existsSync(path)) return { manifest: undefined, records: [] }
+  const text = readFileSync(path, "utf-8")
+  if (text.length === 0) return { manifest: undefined, records: [] }
+  const lines = logLines(text)
+  const last = lines[lines.length - 1] ?? ""
+  let lastParses = true
+  try { JSON.parse(last) } catch { lastParses = false }
+  if (lastParses) {
+    const loaded = decodeLines(path, lines)
+    if (!text.endsWith("\n")) appendFileSync(path, "\n") // a whole record that lost only its newline
+    return loaded
+  }
+  const loaded = decodeLines(path, lines.slice(0, -1)) // an earlier malformed line throws
+  warn(`${path}: last line ${lines.length} does not parse (a cut record); discarded, its candidate will be evaluated again`)
+  truncateSync(path, Buffer.byteLength(lines.slice(0, -1).map((l) => l + "\n").join("")))
+  return loaded
+}
+
+// Reads a finished log without repairing it: a missing or empty file, a malformed line (the
+// last included) or a missing manifest throws, and the file is never written.
+export function readLogStrict(path: string): LoadedLog {
+  if (!existsSync(path)) throw new Error(`${path}: no such log`)
+  const text = readFileSync(path, "utf-8")
+  if (text.length === 0) throw new Error(`${path}: empty log`)
+  const loaded = decodeLines(path, logLines(text))
+  if (loaded.manifest === undefined) throw new Error(`${path}: no manifest`)
+  return loaded
 }
 
 // Opens `path` for `manifest`: writes the manifest to a new or empty log, or checks it against

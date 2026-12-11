@@ -1,0 +1,149 @@
+// The refit selection artifact (circuits/cat22/fit/refit-selection.json) written by refit.ts
+// --select and read, checked shape by shape, by --publish. It is not read by any card code.
+import { existsSync, readFileSync } from "node:fs"
+import type { Cat35Condition } from "../../circuits/cat22/fit/cat35.ts"
+import type { Cat35Measure } from "../../circuits/cat22/fit/objective.ts"
+import type { BandNumber } from "../../circuits/cat22/index.ts"
+import type { RefineStart } from "./evidence.ts"
+import { REFINE_STARTS } from "./evidence.ts"
+
+export const REFIT_IDSS_MA = 1.5
+export const BANDS: readonly BandNumber[] = [1, 2, 3, 4]
+
+export interface StartMeta {
+  readonly file: string
+  readonly sha256: string
+  readonly converged: boolean
+  readonly evaluations: number
+  readonly bestViolation: number
+  readonly x0: readonly number[] // options.x0 as the log's manifest recorded it
+}
+
+export interface SelectionBand {
+  readonly chosen: {
+    readonly keyString: string
+    readonly start: RefineStart
+    readonly x: readonly number[]
+    readonly cost: number
+    readonly violation: number
+    readonly feasible: boolean
+    readonly measures: readonly Cat35Measure[]
+  }
+  readonly skipped: readonly { readonly start: RefineStart; readonly reason: string }[]
+  readonly starts: Readonly<Record<RefineStart, StartMeta>>
+}
+
+export interface RefitSelection {
+  readonly note: string
+  readonly fet: { readonly vto: number; readonly idss: number; readonly beta: number }
+  readonly bands: Readonly<Record<string, SelectionBand>>
+}
+
+type Obj = { readonly [k: string]: unknown }
+export const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v)
+
+export function member(o: unknown, name: string, where: string): unknown {
+  if (!isObj(o) || !(name in o)) throw new Error(`${where}: missing ${name}`)
+  return o[name]
+}
+
+export function numberAt(o: unknown, name: string, where: string): number {
+  const v = member(o, name, where)
+  if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`${where}: ${name} is not a finite number`)
+  return v
+}
+
+export function boolAt(o: unknown, name: string, where: string): boolean {
+  const v = member(o, name, where)
+  if (typeof v !== "boolean") throw new Error(`${where}: ${name} is not a boolean`)
+  return v
+}
+
+export function stringAt(o: unknown, name: string, where: string): string {
+  const v = member(o, name, where)
+  if (typeof v !== "string") throw new Error(`${where}: ${name} is not a string`)
+  return v
+}
+
+export function numbersAt(o: unknown, name: string, where: string): readonly number[] {
+  const v = member(o, name, where)
+  if (!Array.isArray(v)) throw new Error(`${where}: ${name} is not an array`)
+  return v.map((e: unknown, i: number) => {
+    if (typeof e !== "number" || !Number.isFinite(e)) throw new Error(`${where}: ${name}[${i}] is not a finite number`)
+    return e
+  })
+}
+
+export function startAt(v: unknown, where: string): RefineStart {
+  for (const s of REFINE_STARTS) if (v === s) return s
+  throw new Error(`${where}: start ${String(v)} is not S1, S2 or S3`)
+}
+
+function conditionAt(v: unknown, where: string): Cat35Condition {
+  if (v === "gain" || v === "law1" || v === "law2") return v
+  throw new Error(`${where}: condition ${String(v)} is not gain, law1 or law2`)
+}
+
+function bandOf(v: string): BandNumber {
+  for (const b of BANDS) if (String(b) === v) return b
+  throw new Error(`selection: band ${v} is not 1-4`)
+}
+
+function measureAt(v: unknown, where: string): Cat35Measure {
+  return {
+    band: bandOf(String(numberAt(v, "band", where))), condition: conditionAt(member(v, "condition", where), where),
+    inputRms: numberAt(v, "inputRms", where), outputAcRms: numberAt(v, "outputAcRms", where),
+    outputDc: numberAt(v, "outputDc", where), controlDc: numberAt(v, "controlDc", where),
+  }
+}
+
+function startMeta(v: unknown, where: string): StartMeta {
+  return {
+    file: stringAt(v, "file", where), sha256: stringAt(v, "sha256", where), converged: boolAt(v, "converged", where),
+    evaluations: numberAt(v, "evaluations", where), bestViolation: numberAt(v, "bestViolation", where), x0: numbersAt(v, "x0", where),
+  }
+}
+
+function selectionBand(v: unknown, where: string): SelectionBand {
+  const c = member(v, "chosen", where)
+  const measures = member(c, "measures", `${where}.chosen`)
+  const skipped = member(v, "skipped", where)
+  if (!Array.isArray(measures) || !Array.isArray(skipped)) throw new Error(`${where}: measures and skipped must be arrays`)
+  const starts = member(v, "starts", where)
+  return {
+    chosen: {
+      keyString: stringAt(c, "keyString", `${where}.chosen`), start: startAt(member(c, "start", `${where}.chosen`), `${where}.chosen`),
+      x: numbersAt(c, "x", `${where}.chosen`), cost: numberAt(c, "cost", `${where}.chosen`),
+      violation: numberAt(c, "violation", `${where}.chosen`), feasible: boolAt(c, "feasible", `${where}.chosen`),
+      measures: measures.map((m: unknown, i: number) => measureAt(m, `${where}.chosen.measures[${i}]`)),
+    },
+    skipped: skipped.map((s: unknown, i: number) => ({
+      start: startAt(member(s, "start", `${where}.skipped[${i}]`), `${where}.skipped[${i}]`), reason: stringAt(s, "reason", `${where}.skipped[${i}]`),
+    })),
+    starts: {
+      S1: startMeta(member(starts, "S1", `${where}.starts`), `${where}.starts.S1`),
+      S2: startMeta(member(starts, "S2", `${where}.starts`), `${where}.starts.S2`),
+      S3: startMeta(member(starts, "S3", `${where}.starts`), `${where}.starts.S3`),
+    },
+  }
+}
+
+export function readSelection(path: string): RefitSelection {
+  const raw: unknown = JSON.parse(readFileSync(path, "utf-8"))
+  const bands = member(raw, "bands", path)
+  if (!isObj(bands)) throw new Error(`${path}: bands is not an object`)
+  const fet = member(raw, "fet", path)
+  return {
+    note: stringAt(raw, "note", path),
+    fet: { vto: numberAt(fet, "vto", `${path}.fet`), idss: numberAt(fet, "idss", `${path}.fet`), beta: numberAt(fet, "beta", `${path}.fet`) },
+    bands: Object.fromEntries(Object.entries(bands).map(([k, v]) => [k, selectionBand(v, `${path}.bands.${k}`)])),
+  }
+}
+
+// extract.ts and convergence.ts rewrite the committed result from the original fit's logs; they
+// must not overwrite a refit result.
+export function assertNotRefit(path: string): void {
+  if (!existsSync(path)) return
+  const raw: unknown = JSON.parse(readFileSync(path, "utf-8"))
+  if (isObj(raw) && "refit" in raw) throw new Error(`${path}: the committed result is the refit; it is not rewritten from the original fit's logs`)
+}

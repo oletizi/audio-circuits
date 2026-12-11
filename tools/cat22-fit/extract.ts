@@ -8,13 +8,13 @@
 //   bun tools/cat22-fit/extract.ts --dir build/cat22-fit --out circuits/cat22/fit/cat35-fit-result.json
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { BAND_AOT, CAT35_P57 } from "../../circuits/cat22/fit/cat35.ts"
+import { BAND_AOT } from "../../circuits/cat22/fit/cat35.ts"
 import { CAT35_FIT_FIXTURE, CAT35_RUN } from "../../circuits/cat22/fit/cat35-harness.ts"
-import { acResidual, dcResidual } from "../../circuits/cat22/fit/objective.ts"
 import type { BandNumber } from "../../circuits/cat22/index.ts"
+import { assertNotRefit } from "./refit-artifact.ts"
 import { manifestDifferences, readLog } from "./log.ts"
 import type { LogRecord, Stage } from "./log.ts"
-import { bestRecord, commitAot, FET_GRID, rankGrid, sameFet } from "./select.ts"
+import { bestRecord, commitAot, FET_GRID, rankGrid, residuals, sameFet } from "./select.ts"
 import { shapeCheck } from "./shape.ts"
 import { decodeStageLog, fitManifest } from "./stage-config.ts"
 
@@ -37,18 +37,6 @@ function summary(r: LogRecord): { cost: number | string; violation: number | str
   return { cost: n(r.cost), violation: n(r.violation), feasible: r.feasible }
 }
 
-function residuals(r: LogRecord): readonly object[] {
-  return r.measures.map((m) => {
-    const t = CAT35_P57[m.condition]
-    return {
-      condition: m.condition, inputRms: m.inputRms,
-      outputAcRms: m.outputAcRms, outputAcRange: t.outputAcRms, acResidual: acResidual(m.outputAcRms, t.outputAcRms),
-      outputDc: m.outputDc, outputDcRange: t.outputDc, dcResidual: dcResidual(m.outputDc, t.outputDc),
-      controlDc: m.controlDc, controlDcTarget: t.controlDc, controlDcError: m.controlDc - t.controlDc,
-    }
-  })
-}
-
 // The band's result: best by compareCandidates over its stage-c log; if that candidate is
 // feasible and fails the shape check while another feasible candidate passes, the best
 // passing one is taken and recorded as a G1/G3 influence.
@@ -61,6 +49,7 @@ function bandResult(records: readonly LogRecord[], band: BandNumber): { readonly
 }
 
 function main(dir: string, out: string): void {
+  assertNotRefit(out)
   const byBandB = { 1: stageRecords(dir, "b", 1), 2: stageRecords(dir, "b", 2), 3: stageRecords(dir, "b", 3), 4: stageRecords(dir, "b", 4) }
   const grid = rankGrid(byBandB, FET_GRID)
   const top = grid[0]

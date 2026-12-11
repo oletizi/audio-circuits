@@ -7,6 +7,7 @@
 //   bun tools/cat22-fit/convergence.ts --dir build/cat22-fit --result circuits/cat22/fit/cat35-fit-result.json
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { assertNotRefit } from "./refit-artifact.ts"
 
 type StageName = "a" | "b" | "c"
 
@@ -64,6 +65,7 @@ function doneLine(path: string, stage: StageName, band: number): readonly PointS
 }
 
 function main(dir: string, resultPath: string): void {
+  assertNotRefit(resultPath)
   const status: Record<string, Record<string, readonly PointStatus[]>> = { a: {}, b: {}, c: {} }
   for (const stage of STAGES) {
     for (const band of BANDS) {
