@@ -5265,3 +5265,33 @@ on a 0.4 mm drill, and the board stays two-layer, as docs/standards/pcbway-fab-r
 sets. A fix for the codec ground islands is not to be sought in either. Of the
 options put to them, the codec block on the top face remains, unmeasured and not
 yet chosen.
+
+### G343 - OWNER DECISION, 2026-12-11: the h7 Seed bench board leaves the board codec's unfitted surface-mount footprints off
+
+**Their words, verbatim:**
+
+> *"let's go with your recommendation"*
+
+after asking *"your recommendation"*. The question, sent with a render of the
+405 x 108 seed 1 codec area (bottom face, G341 spacing) with its cut-off ground
+circled, asked what the board should do with the board codec's footprints,
+which the spec leaves unfitted: (1) keep them and let the checks accept their
+unjoined connections, (2) leave them off this board, which changes the spec, or
+(3) keep them with 2 mm spacing within that group only, which needs a new
+setting in the layout program. Every routing failure measured at 405 x 108 was
+among those footprints (seed 1: 4 unconnected at 2 mm, 36 under G341, 43 with
+the block on the top face, 33-36 with the closing pass fixed).
+
+The controller recommended (2): the parts are surface-mount on a board built by
+hand from through-hole parts, so the owner never fits them here; kept with
+unjoined ground they would not work if fitted; and every failed connection is
+in that group. Stated costs: this board then tests only the Seed's own codec
+path (the seed-default fit); the board-codec path is tested only on the SMD
+version, whose layout work G334 keeps; and it changes the spec's line "The
+board codec's path stays as unfitted surface-mount footprints." Stated as not
+measured: that routing passes and the board shortens without them.
+
+What it binds: the h7 Seed bench board carries no board-codec path footprints
+(the parts of circuits/h7-seed-bench/manifest.ts CODEC_PATH_IDS). The spec
+docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md is amended to
+say so, citing this entry. The SMD (box) version is unaffected.
