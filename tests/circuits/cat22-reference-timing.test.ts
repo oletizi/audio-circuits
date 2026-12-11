@@ -1,16 +1,11 @@
 import { describe, expect, test } from "bun:test"
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
-import * as path from "node:path"
 import { NOMINAL } from "../../circuits/cat22/reference/network.ts"
-import { measurementManifest, readLog } from "../../tools/cat22-reference/job-log.ts"
-import { jobRecordKeys, planJobs, runJob } from "../../tools/cat22-reference/jobs.ts"
-import type { Job, RunDeps } from "../../tools/cat22-reference/jobs.ts"
-import type { SettledPoint } from "../../tools/cat22-reference/settled.ts"
 import {
-  C6_RECORD_SCHEMA, C6_SEQUENCES, c6RecordKey, c6Steps, classifyCrossing, envelope, measureStep, relativeSpread, stepTimes, validTime, withSavedNodes,
+  C6_SEQUENCES, c6Steps, classifyCrossing, envelope, measureStep, relativeSpread, stepRecord, stepTimes, validTime,
+  windowMean, withSavedNodes,
 } from "../../tools/cat22-reference/timing.ts"
-import type { C6Record, C6Step, Crossing, Envelope } from "../../tools/cat22-reference/timing.ts"
+import type { C6Step, Crossing, Envelope } from "../../tools/cat22-reference/timing.ts"
+import { crossing, fakeRecord, measureOf } from "./cat22-c6-records.ts"
 
 const HZ = 1000
 const T = 1 / HZ
@@ -18,6 +13,8 @@ const AT = 0.1
 const STOP = 0.5
 const PRE = 0.01
 const FINAL = 0.03
+const TAU = 0.01
+const UP: C6Step = { sequence: "up10", step: "away", fromDbv: -50, toDbv: -40 }
 
 // A synthetic envelope: one value per whole cycle, at the cycle midpoint, from 40 cycles
 // before the step to the stop.
@@ -34,12 +31,27 @@ function synthetic(rms: (t: number) => number, stop = STOP): Envelope {
   return { t, rms: values }
 }
 
+// A synthetic pin 4 trace, 64 samples per cycle, from 41 cycles before the step to the stop:
+// a sine of RMS rms(t) riding on dc(t).
+function trace(rms: (t: number) => number, dc: (t: number) => number = () => 0) {
+  const time: number[] = []
+  const volts: number[] = []
+  const first = Math.round((AT - 41 * T) * HZ * 64)
+  const last = Math.round(STOP * HZ * 64)
+  for (let i = first; i <= last; i++) {
+    const t = i * (T / 64)
+    time.push(t)
+    volts.push(dc(t) + rms(t) * Math.SQRT2 * Math.sin(2 * Math.PI * HZ * t))
+  }
+  return { node: "pin_4", time, volts }
+}
+
+const exponential = (t: number) => (t < AT ? PRE : FINAL + (PRE - FINAL) * Math.exp(-(t - AT) / TAU))
+
 function seconds(c: Crossing): number {
   if (c.seconds === null) throw new Error(`crossing ${c.status} has no seconds`)
   return c.seconds
 }
-
-const TAU = 0.01
 
 describe("C6_SEQUENCES and the steps", () => {
   test("four sequences from -50 dBV, each with an away and a back step", () => {
@@ -47,8 +59,7 @@ describe("C6_SEQUENCES and the steps", () => {
     expect(C6_SEQUENCES.every((s) => s.fromDbv === -50)).toBe(true)
     const steps = c6Steps()
     expect(steps.length).toBe(8)
-    const up20 = steps.filter((s) => s.sequence === "up20")
-    expect(up20).toEqual([
+    expect(steps.filter((s) => s.sequence === "up20")).toEqual([
       { sequence: "up20", step: "away", fromDbv: -50, toDbv: -30 },
       { sequence: "up20", step: "back", fromDbv: -30, toDbv: -50 },
     ])
@@ -76,14 +87,13 @@ describe("envelope", () => {
 
 describe("stepTimes", () => {
   test("an exponential with tau 10 ms gives tau ln(1/0.9) and tau ln 10, resolved, within one cycle", () => {
-    const env = synthetic((t) => (t < AT ? PRE : FINAL + (PRE - FINAL) * Math.exp(-(t - AT) / TAU)))
-    const r = stepTimes(env, AT, HZ)
+    const r = stepTimes(synthetic(exponential), AT, HZ)
     expect(r.raw.t10.status).toBe("resolved")
     expect(r.raw.t90.status).toBe("resolved")
     expect(Math.abs(seconds(r.raw.t10) - TAU * Math.log(1 / 0.9))).toBeLessThan(T)
     expect(Math.abs(seconds(r.raw.t90) - TAU * Math.log(10))).toBeLessThan(T)
-    expect(r.settled).toBe(true)
-    expect(r.resolutionLimited).toBe(false)
+    expect(r.raw.resolutionLimited).toBe(false)
+    expect(r.peakProgress).toBeLessThanOrEqual(1 + 1e-9)
   })
 
   test("a downward exponential is timed the same way", () => {
@@ -96,8 +106,7 @@ describe("stepTimes", () => {
   test("direct feedthrough: raw t10 is instantaneous, afterDrive resolves the exponential", () => {
     const t0 = AT + 0.5 * T // the first whole cycle after the step
     const delta = FINAL - PRE
-    const env = synthetic((t) => (t < AT ? PRE : FINAL - 0.2 * delta * Math.exp(-(t - t0) / TAU)))
-    const r = stepTimes(env, AT, HZ)
+    const r = stepTimes(synthetic((t) => (t < AT ? PRE : FINAL - 0.2 * delta * Math.exp(-(t - t0) / TAU))), AT, HZ)
     expect(r.raw.t10).toEqual({ status: "instantaneous", seconds: null })
     expect(r.raw.t90.status).toBe("resolved")
     expect(Math.abs(seconds(r.raw.t90) - (0.5 * T + TAU * Math.log(2)))).toBeLessThan(0.1 * T)
@@ -105,14 +114,15 @@ describe("stepTimes", () => {
     expect(r.afterDrive.t90.status).toBe("resolved")
     expect(Math.abs(seconds(r.afterDrive.t10) - (0.5 * T + TAU * Math.log(1 / 0.9)))).toBeLessThan(0.1 * T)
     expect(Math.abs(seconds(r.afterDrive.t90) - (0.5 * T + TAU * Math.log(10)))).toBeLessThan(0.1 * T)
+    expect(r.raw.resolutionLimited).toBe(false)
+    expect(r.afterDrive.resolutionLimited).toBe(false)
   })
 
-  test("overshoot: an envelope that passes the final value and comes back through 90% gives multiple, first crossing", () => {
+  test("ringing: an envelope that passes the final value and comes back through 90% gives multiple, first crossing", () => {
     const tau = 0.02
     const w = (2 * Math.PI) / 0.04
     const p = (x: number) => 1 - Math.exp(-x / tau) * Math.cos(w * x)
-    const env = synthetic((t) => (t < AT ? PRE : PRE + (FINAL - PRE) * p(t - AT)))
-    const r = stepTimes(env, AT, HZ)
+    const r = stepTimes(synthetic((t) => (t < AT ? PRE : PRE + (FINAL - PRE) * p(t - AT))), AT, HZ)
     expect(r.raw.t90.status).toBe("multiple")
     let first = 0
     while (p(first) < 0.9) first += 1e-6
@@ -120,10 +130,11 @@ describe("stepTimes", () => {
     expect(r.raw.t10.status).toBe("resolved")
   })
 
-  test("unsettled: an envelope still moving at the stop gives settled false", () => {
-    const env = synthetic((t) => (t < AT ? PRE : FINAL + (PRE - FINAL) * Math.exp(-(t - AT) / 1)))
-    const r = stepTimes(env, AT, HZ)
-    expect(r.settled).toBe(false)
+  test("plain overshoot: past 100% and never back below 90% is resolved, with peakProgress over 1", () => {
+    const p = (x: number) => 1 - Math.exp(-x / TAU) + 0.5 * (1 - Math.exp(-x / TAU)) * Math.exp(-x / (5 * TAU))
+    const r = stepTimes(synthetic((t) => (t < AT ? PRE : PRE + (FINAL - PRE) * p(t - AT))), AT, HZ)
+    expect(r.raw.t90.status).toBe("resolved")
+    expect(r.peakProgress).toBeGreaterThan(1.1)
   })
 
   test("a threshold the envelope never reaches gives none", () => {
@@ -135,7 +146,7 @@ describe("stepTimes", () => {
     expect(classifyCrossing([0.2, 0.5], [0, 1], 0.1)).toEqual({ status: "instantaneous", seconds: null })
   })
 
-  test("resolution: a t10-t90 span of 2 cycles is resolutionLimited, 3.3 cycles is not", () => {
+  test("resolution: a t10-t90 span of 2 cycles is resolutionLimited in each measure, 3.3 cycles is not", () => {
     // A linear ramp whose 10% point falls on a cycle value (x = 0, the fourth cycle after the
     // step), so the clamped ends do not bend the interpolated crossings.
     const ramp = (perCycle: number) => (t: number) => {
@@ -146,14 +157,64 @@ describe("stepTimes", () => {
     expect(short.raw.t10.status).toBe("resolved")
     expect(short.raw.t90.status).toBe("resolved")
     expect(seconds(short.raw.t90) - seconds(short.raw.t10)).toBeCloseTo(2 * T, 9)
-    expect(short.resolutionLimited).toBe(true)
-    expect(stepTimes(synthetic(ramp(0.25)), AT, HZ).resolutionLimited).toBe(false)
+    expect(short.raw.resolutionLimited).toBe(true)
+    expect(short.afterDrive.resolutionLimited).toBe(true)
+    const long = stepTimes(synthetic(ramp(0.25)), AT, HZ)
+    expect(long.raw.resolutionLimited).toBe(false)
+    expect(long.afterDrive.resolutionLimited).toBe(false)
   })
 
   test("a step with no change throws", () => {
     expect(() => stepTimes(synthetic(() => PRE), AT, HZ)).toThrow(/no change to time/)
   })
+})
 
+describe("stepRecord on a trace", () => {
+  const timing = { atSeconds: AT, stopSeconds: STOP }
+
+  test("a settled exponential: settled both sides, times resolved, the envelope stored", () => {
+    const r = stepRecord(UP, trace(exponential), HZ, timing, 1)
+    expect(r.preSettled).toBe(true)
+    expect(r.settled).toBe(true)
+    expect(r.raw.t10.status).toBe("resolved")
+    expect(Math.abs(seconds(r.raw.t90) - TAU * Math.log(10))).toBeLessThan(T)
+    expect(r.envelope.rms.length).toBe(40 + 400)
+    expect(r.envelope.firstSeconds).toBeCloseTo(AT - 39.5 * T, 12)
+    expect(r.envelope.periodSeconds).toBe(T)
+    expect(r.envelope.rms[0]).toBeCloseTo(PRE, 4)
+    expect(r.finalRms).toBeCloseTo(FINAL, 4)
+    expect(r.wallSeconds).toBe(1)
+  })
+
+  test("an envelope still moving at the stop gives settled false", () => {
+    const slow = (t: number) => (t < AT ? PRE : FINAL + (PRE - FINAL) * Math.exp(-(t - AT) / 1))
+    const r = stepRecord(UP, trace(slow), HZ, timing, 0)
+    expect(r.preSettled).toBe(true)
+    expect(r.settled).toBe(false)
+    expect(r.relativeChange).toBeGreaterThan(0.002)
+  })
+
+  test("DC drift after the step is not settled, though the per-cycle envelope means agree", () => {
+    const drift = (t: number) => (t < AT ? 0 : 4 * (t - AT) ** 2)
+    const r = stepRecord(UP, trace(exponential, drift), HZ, timing, 0)
+    expect(r.settled).toBe(false)
+    expect(r.relativeChange).toBeGreaterThan(0.002)
+    // The statistic the rule does not use: the mean of per-cycle AC RMS, last two windows.
+    const env: Envelope = { t: r.envelope.rms.map((_, k) => r.envelope.firstSeconds + k * T), rms: r.envelope.rms }
+    const later = windowMean(env, STOP, HZ)
+    const earlier = windowMean(env, STOP - 20 * T, HZ)
+    expect(Math.abs(later - earlier) / later).toBeLessThan(0.002)
+  })
+
+  test("a pre-step level still moving at the step gives preSettled false, and the record is kept", () => {
+    const rising = (t: number) => (t < AT ? PRE * (1 + 0.5 * t) : exponential(t))
+    const r = stepRecord(UP, trace(rising), HZ, timing, 0)
+    expect(r.preSettled).toBe(false)
+    expect(r.preRelativeChange).toBeGreaterThan(0.002)
+  })
+})
+
+describe("the deck and the run", () => {
   test("the deck saves only the read node, before its .tran line", () => {
     const deck = "* title\nR1 a b 1k\n.tran 1e-6 1 0 1e-6\n.end"
     expect(withSavedNodes(deck, ["pin_4"])).toBe("* title\nR1 a b 1k\n.save v(pin_4)\n.tran 1e-6 1 0 1e-6\n.end")
@@ -168,153 +229,44 @@ describe("stepTimes", () => {
   })
 })
 
-function crossing(status: Crossing["status"], s: number | null): Crossing {
-  return { status, seconds: s }
-}
-
-function rec(t90: Crossing, over: Partial<C6Record> = {}): C6Record {
-  return {
-    sequence: "up10", step: "away", fromDbv: -50, toDbv: -40,
-    raw: { t10: crossing("resolved", 0.001), t90 },
-    afterDrive: { t10: crossing("resolved", 0.001), t90 },
-    preSettled: true, preRelativeChange: 0, settled: true, relativeChange: 0, resolutionLimited: false,
-    finalRms: 0.03, wallSeconds: 0, ...over,
-  }
-}
-
 describe("validity and relative spread", () => {
-  test("a valid time is resolved, pre-settled, settled and not resolution-limited", () => {
-    expect(validTime(rec(crossing("resolved", 0.02)), "t90")).toEqual({ valid: true, seconds: 0.02 })
-    expect(validTime(rec(crossing("multiple", 0.02)), "t90").valid).toBe(false)
-    expect(validTime(rec(crossing("resolved", 0.02), { preSettled: false }), "t90").valid).toBe(false)
-    expect(validTime(rec(crossing("resolved", 0.02), { settled: false }), "t90").valid).toBe(false)
-    expect(validTime(rec(crossing("resolved", 0.02), { resolutionLimited: true }), "t90").valid).toBe(false)
+  const ok = crossing("resolved", 0.02)
+
+  test("a valid time is resolved, pre-settled, settled and not resolution-limited, per measure", () => {
+    expect(validTime(fakeRecord(ok), "raw", "t90")).toEqual({ valid: true, seconds: 0.02 })
+    expect(validTime(fakeRecord(crossing("multiple", 0.02)), "raw", "t90").valid).toBe(false)
+    expect(validTime(fakeRecord(ok, { preSettled: false }), "raw", "t90").valid).toBe(false)
+    expect(validTime(fakeRecord(ok, { settled: false }), "raw", "t90").valid).toBe(false)
+    expect(validTime(fakeRecord(ok, { raw: measureOf(ok, true) }), "raw", "t90").valid).toBe(false)
+    const feedthrough = fakeRecord(ok, { raw: measureOf(crossing("instantaneous", null)), afterDrive: measureOf(ok) })
+    expect(validTime(feedthrough, "raw", "t90").valid).toBe(false)
+    expect(validTime(feedthrough, "afterDrive", "t90")).toEqual({ valid: true, seconds: 0.02 })
+    expect(validTime(fakeRecord(ok, { afterDrive: measureOf(ok, true) }), "afterDrive", "t90").valid).toBe(false)
+    expect(validTime(fakeRecord(ok, { afterDrive: measureOf(ok, true) }), "raw", "t90").valid).toBe(true)
   })
 
   test("relative spread is the largest deviation over the nominal time", () => {
-    const s = relativeSpread(rec(crossing("resolved", 0.02)), [rec(crossing("resolved", 0.022)), rec(crossing("resolved", 0.019))], "t90")
+    const s = relativeSpread(fakeRecord(ok), [fakeRecord(crossing("resolved", 0.022)), fakeRecord(crossing("resolved", 0.019))], "raw", "t90")
     expect(s.reason).toBeNull()
     expect(s.value).toBeCloseTo(0.1, 12)
   })
 
   test("relative spread is null with a reason when the nominal time is instantaneous, none or zero", () => {
-    const others = [rec(crossing("resolved", 0.02))]
-    const inst = relativeSpread(rec(crossing("instantaneous", null)), others, "t90")
+    const others = [fakeRecord(ok)]
+    const inst = relativeSpread(fakeRecord(crossing("instantaneous", null)), others, "raw", "t90")
     expect(inst.value).toBeNull()
     expect(inst.reason).toMatch(/nominal.*instantaneous/)
-    const none = relativeSpread(rec(crossing("none", null)), others, "t90")
+    const none = relativeSpread(fakeRecord(crossing("none", null)), others, "raw", "t90")
     expect(none.value).toBeNull()
     expect(none.reason).toMatch(/nominal.*none/)
-    const zero = relativeSpread(rec(crossing("resolved", 0)), others, "t90")
+    const zero = relativeSpread(fakeRecord(crossing("resolved", 0)), others, "afterDrive", "t90")
     expect(zero.value).toBeNull()
-    expect(zero.reason).toMatch(/nominal.*zero/)
+    expect(zero.reason).toMatch(/nominal afterDrive t90 is zero/)
   })
 
   test("relative spread is null with a reason when a perturbed time is invalid", () => {
-    const s = relativeSpread(rec(crossing("resolved", 0.02)), [rec(crossing("multiple", 0.03))], "t90")
+    const s = relativeSpread(fakeRecord(ok), [fakeRecord(crossing("multiple", 0.03))], "raw", "t90")
     expect(s.value).toBeNull()
     expect(s.reason).toMatch(/multiple/)
-  })
-})
-
-// The C6 routing through the resumable job runner.
-
-const C6_JOB: Job = { kind: "c6", variant: "stock", perturbation: "nominal", frequencyHz: 1000 }
-
-const POINT: SettledPoint = {
-  inputRms: 1, outputRms: 2, outputMean: 0, settled: true, relativeChange: 0, stopSeconds: 0.5, wallSeconds: 0,
-}
-
-function recordFor(step: C6Step): C6Record {
-  return rec(crossing("resolved", 0.02), { sequence: step.sequence, step: step.step, fromDbv: step.fromDbv, toDbv: step.toDbv })
-}
-
-function tempLog(): string {
-  return path.join(mkdtempSync(path.join(tmpdir(), "cat22-c6-")), "job.jsonl")
-}
-
-function header(job: Job): string {
-  return `${JSON.stringify({ launchCommit: "abc", manifest: measurementManifest(), job })}\n`
-}
-
-function line(step: C6Step): string {
-  return `${JSON.stringify(recordFor(step))}\n`
-}
-
-interface Calls { readonly steps: string[]; readonly events: string[] }
-
-function deps(log: string, calls: Calls): RunDeps {
-  return {
-    measure: async () => { throw new Error("a C6 job must not take a level measurement") },
-    measureStep: async (_v, _p, _hz, step) => {
-      calls.steps.push(c6RecordKey(step))
-      calls.events.push("measure")
-      return recordFor(step)
-    },
-    path: log,
-    manifest: measurementManifest,
-    assertSource: () => { calls.events.push("assert") },
-  }
-}
-
-describe("C6 jobs in the runner", () => {
-  test("planJobs holds 28 C6 jobs, and each C6 log plans 8 records", () => {
-    const c6 = planJobs().filter((j) => j.kind === "c6")
-    expect(c6.length).toBe(28)
-    for (const job of c6) {
-      const keys = jobRecordKeys(job)
-      expect(keys.length).toBe(8)
-      expect(new Set(keys).size).toBe(8)
-    }
-  })
-
-  test("a fresh C6 job writes the header, 8 step records and .done, asserting the source before each write", async () => {
-    const log = tempLog()
-    const calls: Calls = { steps: [], events: [] }
-    await runJob(C6_JOB, "def", deps(log, calls))
-    expect(calls.steps).toEqual(c6Steps().map(c6RecordKey))
-    expect(calls.events).toEqual(["assert", ...Array.from({ length: 8 }, () => ["assert", "measure"]).flat()])
-    const read = readLog(log, C6_RECORD_SCHEMA)
-    expect(read.launchCommit).toBe("def")
-    expect(read.records.length).toBe(8)
-    expect(read.job).toEqual({ ...C6_JOB })
-    expect(existsSync(`${log}.done`)).toBe(true)
-  })
-
-  test("a resumed C6 log runs only the missing step and keeps the header's commit", async () => {
-    const log = tempLog()
-    const steps = c6Steps()
-    writeFileSync(log, header(C6_JOB) + steps.slice(0, 7).map(line).join(""))
-    const calls: Calls = { steps: [], events: [] }
-    await runJob(C6_JOB, "def", deps(log, calls))
-    expect(calls.steps).toEqual([c6RecordKey(steps[7])])
-    expect(readLog(log, C6_RECORD_SCHEMA).launchCommit).toBe("abc")
-    expect(readFileSync(log, "utf8").split("\n").filter((l) => l !== "").length).toBe(9)
-  })
-
-  test("a C6 log with a duplicate or a foreign step, or an unterminated line, is refused", async () => {
-    const steps = c6Steps()
-    const dup = tempLog()
-    writeFileSync(dup, header(C6_JOB) + line(steps[0]) + line(steps[0]))
-    await expect(runJob(C6_JOB, "def", deps(dup, { steps: [], events: [] }))).rejects.toThrow(/duplicate step up10\/away/)
-    const foreign = tempLog()
-    writeFileSync(foreign, header(C6_JOB) + line({ ...steps[0], sequence: "up30" }))
-    await expect(runJob(C6_JOB, "def", deps(foreign, { steps: [], events: [] }))).rejects.toThrow(/step up30\/away is not a step of this job/)
-    const level = tempLog()
-    writeFileSync(level, header(C6_JOB) + `${JSON.stringify({ level: -50, point: POINT })}\n`)
-    await expect(runJob(C6_JOB, "def", deps(level, { steps: [], events: [] }))).rejects.toThrow(/line 2: not a step record/)
-    const cut = tempLog()
-    writeFileSync(cut, header(C6_JOB) + line(steps[0]) + '{"sequence":"up10"')
-    await expect(runJob(C6_JOB, "def", deps(cut, { steps: [], events: [] }))).rejects.toThrow(/unterminated.*truncate/s)
-  })
-
-  test("a C6 job refuses, before writing a header, when the source differs from the launch commit", async () => {
-    const log = tempLog()
-    const refusing: RunDeps = {
-      ...deps(log, { steps: [], events: [] }),
-      assertSource: (commit) => { throw new Error(`measurement files differ from launch commit ${commit}: bun.lock`) },
-    }
-    await expect(runJob(C6_JOB, "def", refusing)).rejects.toThrow(/differ from launch commit def/)
-    expect(existsSync(log)).toBe(false)
   })
 })

@@ -12,6 +12,7 @@ import type { VariantId } from "../../circuits/cat22/reference/format.ts"
 import { referenceTransientDeck } from "../../circuits/cat22/reference/network.ts"
 import type { Perturbation } from "../../circuits/cat22/reference/network.ts"
 import { measureWindow } from "../../lib/sim/level-sweep.ts"
+import type { WindowMeasure } from "../../lib/sim/level-sweep.ts"
 import { runTransient } from "../../lib/sim/transient.ts"
 import type { TransientSettings } from "../../lib/sim/transient-stimulus.ts"
 
@@ -30,6 +31,31 @@ export function windowRelativeChange(earlier: number, later: number): number {
 
 export function isSettled(relativeChange: number): boolean {
   return relativeChange < SETTLED_RELATIVE
+}
+
+export interface WindowPair {
+  readonly earlier: WindowMeasure
+  readonly later: WindowMeasure
+  readonly relativeChange: number
+  readonly settled: boolean
+}
+
+// The approved settling measurement on one trace: the AC RMS of the whole 20-cycle window
+// ending at cycle endCycles and of the one 20 cycles earlier, 64 points per cycle.
+export function windowPair(time: readonly number[], volts: readonly number[], endCycles: number,
+  frequencyHz: number): WindowPair {
+  if (!Number.isInteger(endCycles) || endCycles < 2 * WINDOW_CYCLES) {
+    throw new Error(`windowPair: endCycles must be an integer of at least ${2 * WINDOW_CYCLES}, got ${endCycles}`)
+  }
+  const period = 1 / frequencyHz
+  const earlierStart = (endCycles - 2 * WINDOW_CYCLES) * period
+  const laterStart = (endCycles - WINDOW_CYCLES) * period
+  const laterStop = endCycles * period
+  const points = POINTS_PER_CYCLE * WINDOW_CYCLES
+  const earlier = measureWindow(time, volts, earlierStart, laterStart, points)
+  const later = measureWindow(time, volts, laterStart, laterStop, points)
+  const relativeChange = windowRelativeChange(earlier.acRms, later.acRms)
+  return { earlier, later, relativeChange, settled: isSettled(relativeChange) }
 }
 
 export interface SettledPoint {
@@ -75,15 +101,13 @@ async function measureStop(variant: VariantId, perturbation: Perturbation, frequ
   const deck = referenceTransientDeck(variant, perturbation,
     { kind: "sine", amplitude: rmsVolts * Math.SQRT2, frequencyHz, offset: 0 }, settings)
   const [input, output] = await runTransient({ netlist: deck.netlist, nodes: [deck.inputNode, deck.outputNode], settings })
-  const points = POINTS_PER_CYCLE * WINDOW_CYCLES
-  const inLater = measureWindow(input.time, input.volts, laterStart, laterStop, points)
-  const outEarlier = measureWindow(output.time, output.volts, earlierStart, laterStart, points)
-  const outLater = measureWindow(output.time, output.volts, laterStart, laterStop, points)
+  const inLater = measureWindow(input.time, input.volts, laterStart, laterStop, POINTS_PER_CYCLE * WINDOW_CYCLES)
+  const out = windowPair(output.time, output.volts, stopCycles, frequencyHz)
   return {
     inputRms: inLater.acRms,
-    outputRms: outLater.acRms,
-    outputMean: outLater.mean,
-    relativeChange: windowRelativeChange(outEarlier.acRms, outLater.acRms),
+    outputRms: out.later.acRms,
+    outputMean: out.later.mean,
+    relativeChange: out.relativeChange,
   }
 }
 

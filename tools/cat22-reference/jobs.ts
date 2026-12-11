@@ -10,7 +10,7 @@ import { assertMeasurementMatchesCommit, levelKey, levelSchema, manifestDifferen
 import type { JobManifest, RecordSchema } from "./job-log.ts"
 import { settledLevel } from "./settled.ts"
 import type { SettledPoint } from "./settled.ts"
-import { C6_RECORD_SCHEMA, c6RecordKey, c6Steps, measureStep } from "./timing.ts"
+import { c6RecordKey, c6RecordSchema, c6Steps, measureStep } from "./timing.ts"
 import type { C6Record, C6Step } from "./timing.ts"
 
 export type JobKind = "c3" | "c4" | "c6" | "g4-refined"
@@ -92,7 +92,7 @@ export function jobDeps(job: Job): RunDeps {
 
 // The keys of the records a job's log holds when the job is done, in run order.
 export function jobRecordKeys(job: Job): readonly string[] {
-  return job.kind === "c6" ? C6_RECORD_SCHEMA.keys : jobLevels(job).map(levelKey)
+  return job.kind === "c6" ? c6Steps().map(c6RecordKey) : jobLevels(job).map(levelKey)
 }
 
 function perturbationOf(job: Job): Perturbation {
@@ -125,7 +125,7 @@ function levelPlan(job: Job, perturbation: Perturbation, measure: MeasureFn): Re
 
 function c6Plan(job: Job, perturbation: Perturbation, measure: StepMeasureFn): RecordPlan<C6Record> {
   return {
-    schema: C6_RECORD_SCHEMA,
+    schema: c6RecordSchema(job.frequencyHz),
     entries: c6Steps().map((step) => ({
       key: c6RecordKey(step),
       measure: () => measure(job.variant, perturbation, job.frequencyHz, step),
