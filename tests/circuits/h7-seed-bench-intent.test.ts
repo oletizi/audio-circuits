@@ -221,7 +221,13 @@ test("at every candidate depth the four ground loops are in four different quadr
 test("every junction group and J19 is declared on an edge that its block's zone touches, at every candidate depth", () => {
   const connectors = isRecord(RAW) && Array.isArray(RAW["edge_connectors"]) ? RAW["edge_connectors"] : []
   const declared = new Map(connectors.map((c: unknown): [string, string] => (isRecord(c) ? [String(c["ref"]), String(c["edge"])] : ["", ""])))
-  const junctions = NETWORK.components.filter((c) => (c.part?.footprint ?? "").startsWith("h7_seed_bench:Junction_")).map((c) => refOf(c.id))
+  // The library and name halves are compared apart: a `<Library>:<Name>` literal of a part prefix would be read as a
+  // footprint name by tests/kicad/footprint-names.test.ts's sweep, and a prefix resolves to no footprint.
+  const isJunction = (footprint: string): boolean => {
+    const [library, name] = footprint.split(":")
+    return library === "h7_seed_bench" && (name ?? "").startsWith("Junction_")
+  }
+  const junctions = NETWORK.components.filter((c) => isJunction(c.part?.footprint ?? "")).map((c) => refOf(c.id))
   expect([...declared.keys()].sort()).toEqual([...junctions, "J19"].sort())
   for (const w of DEPTHS) {
     const blocks = resolvedAt(w)
