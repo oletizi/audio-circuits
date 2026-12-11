@@ -72,6 +72,9 @@ function parallel(a: number, b: number): number {
 
 /**
  * The asymptotes of one oscillator's timing node at a corner, read off the network's own values.
+ * Oscillator A's coupling source is treated as a full-swing output, which is true only at full
+ * CHAOS depth (RV4's wiper on its cw end): that is the case that couples, and intermediate depths
+ * are neither modelled nor tested.
  * A VDD = 5 V figure: see the module comment's RAIL paragraph for why no rail field exists here.
  */
 export function asymptotesFor(network: Network, which: Key, corner: Corner): Asymptotes {

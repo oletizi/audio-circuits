@@ -13,9 +13,9 @@
  */
 import type { Component, Connection, Network } from "../../lib/model/types.ts"
 import { componentById } from "../../lib/model/read.ts"
+import { componentNets } from "../../lib/model/topology.ts"
 
 export { componentById, faradsOf, ohmsOf } from "../../lib/model/read.ts"
-import { componentNets } from "../../lib/model/topology.ts"
 
 export function parameterOf(network: Network, id: string, field: string): unknown {
   return Reflect.get(componentById(network, id).parameters, field)

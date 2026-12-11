@@ -61,9 +61,10 @@ made by this circuit; `cv_out` is the circuit's own output.
 
 If one output sits at a rail, fit 250K rate pots in place of the 500K ones and repeat.
 
-Temperature boundary: the part's input current is 0.1 uA at 25 C and 1 uA at 85 C and above, one
-specification over temperature. A 500K pot clears the guaranteed threshold only on the
-room-temperature row. Record the ambient temperature of the bench.
+Temperature boundary: the part's guaranteed input current rises with temperature. That is one
+datasheet row, not two sources. The figures and the corner that uses them are in
+`circuits/cmos-chaos-lfo/datasheet.ts` and `tests/circuits/cmos-chaos-lfo-oscillation.test.ts`.
+Record the ambient temperature of the bench.
 
 | Item | Reading |
 | --- | --- |

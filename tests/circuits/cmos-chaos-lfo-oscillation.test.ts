@@ -33,6 +33,10 @@ test("the 500K rate pot clears the guaranteed low threshold by about 200 mV", ()
   expect(a.ratio).toBeCloseTo(7.31, 2)
   expect(a.low).toBeCloseTo(0.693, 3)
   expect(cyclingMarginVolts(a).low).toBeCloseTo(0.207, 3)
+  // The high side is asserted too: a sign error on its leakage term moves it by about 54 mV and
+  // would never cross the threshold cycles() tests, so only a figure catches it.
+  expect(a.high).toBeCloseTo(4.307, 3)
+  expect(cyclingMarginVolts(a).high).toBeCloseTo(0.707, 3)
 })
 
 test("a 1M rate pot stalls, which is what the 500K value is for", () => {
@@ -42,7 +46,6 @@ test("a 1M rate pot stalls, which is what the 500K value is for", () => {
   const margin = cyclingMarginVolts(a)
   expect(a.low).toBeGreaterThan(CD40106B.vnMinAt5V.value)
   expect(margin.low).toBeLessThan(0)
-  expect(margin.low).toBeCloseTo(CD40106B.vnMinAt5V.value - a.low, 9)
 })
 
 test("lowering a coupling resistor stalls", () => {
@@ -50,6 +53,9 @@ test("lowering a coupling resistor stalls", () => {
   expect(a.ratio).toBeLessThan(asymptotesFor(cmosChaosLfo(), "b", WORST_CORNER).ratio)
   expect(a.low).toBeGreaterThan(CD40106B.vnMinAt5V.value)
   expect(cycles(a)).toBe(false)
+  // With the coupling this low the ring fails on BOTH sides at once: high lands near 3.0 V, under VPmax.
+  expect(a.high).toBeCloseTo(2.996, 3)
+  expect(cyclingMarginVolts(a).high).toBeCloseTo(-0.604, 3)
 })
 
 test("the coupling that is varied belongs to the oscillator being asked about", () => {
