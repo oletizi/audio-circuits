@@ -208,23 +208,9 @@ Against the proposed tolerance:
 - The boosts at -10 dB and +10 dB from the 50% point differ by less than it.
 - Not compared: the 50% point (no common reference).
 
-## Limits
-
-- G4 is an A301, not a CAT22; the figure states no frequency. It checks static shape, not
-  exact values (`decision.md`, item 3). The 1 kHz choice is the plan's, inside the A301's
-  stated uniform 10 dB region.
-- G4 is a drawn figure. The draftsman's accuracy is not known and is not in the tolerance.
-- The card compared has band 2 outside the Cat. 35 ranges (it compresses too little). Band 2
-  carries 1 kHz, so this comparison includes that band's error; no figure here separates it.
-- The simulated curve is sampled every 2.5 dB (the plan's steps), and its 50%, 90% and 10%
-  points are linear interpolations between those samples. That interpolation error is not
-  estimated, and it is not in the tolerance, which covers the digitization only.
-- G4's high-level end is the corner where the three curves meet; above about -4 dB of input
-  its points come from the merged region's edge, and the 10% point sits at that boundary.
-
 ## The refitted card
 
-The card was refitted after the comparison above (`refit.md`): VTO -3 V, IDSS 1.5 mA, BETA
+The card was refitted (`refit.md`): VTO -3 V, IDSS 1.5 mA, BETA
 1.67E-4 (`circuits/cat22/fitted-values.ts`, with `SPF321_SHUNT.spice`). This section repeats
 the sweep and the comparison on it. Nothing else changed: the definitions, the digitization,
 the metric code and the proposed tolerance are those above, and the tolerance is quoted
@@ -247,7 +233,7 @@ figures are Simulated, from models that include Estimated devices).
 - **All-off gain.** With every band off, the gain from pin 10 to pin 4 is 4.489 to 4.496 dB
   over the whole sweep (a spread of 0.007 dB, the lowest at 3 V RMS).
 - **B0.** 9.707 dB (the original 9.462 dB).
-- **Above -10 dB re 1 V.** The simulated boost does not stay above 0. From -12.5 dB re 1 V it
+- **High-level boost.** The simulated boost does not stay above 0. From -12.5 dB re 1 V it
   is slightly negative, down to -0.074 dB at -7.5 dB re 1 V, crosses 0 near 0 dB re 1 V, and
   reaches 0.135 dB at +5 dB re 1 V (0.118 dB at 3 V RMS). The original stayed between 0.096
   and 0.177 dB there.
@@ -275,13 +261,27 @@ What the table shows, without a verdict:
 - The low-level boost is closer to G4 (B0 off by 0.245 dB, the original 0.489 dB), and so are
   the boosts at the 50% point and at -20 dB from it.
 - The transition is narrower: the width is 3.99 dB of input short of G4's (the original
-  0.43 dB). The refit's boost is flat near B0 up to about -42 dB re 1 V and then falls to
+  0.43 dB). The refit's boost is flat near B0 up to about -45 dB re 1 V and then falls to
   about 0.2 dB by -22.5 dB re 1 V.
 - Because of the narrower transition, the boosts at -10 dB and +10 dB from the 50% point,
   which the original matched within the tolerance, now differ from G4 by 0.41 and 0.42 dB.
 - The tolerance covers the digitization only, as above; it does not say how closely a CAT22
   should track a drawn A301.
 
-The limits above apply unchanged, including the 2.5 dB sampling of the simulated curve, whose
-interpolated 50%, 90% and 10% points carry an error that is not estimated. The first limit's
+The limits in the "Limits" section below apply unchanged, including the 2.5 dB sampling of the simulated curve, whose
+interpolated 50%, 90% and 10% points carry an error that is not estimated. The "Limits" section's
 statement about band 2 describes the original fit; it is not restated for the refit.
+
+## Limits
+
+- G4 is an A301, not a CAT22; the figure states no frequency. It checks static shape, not
+  exact values (`decision.md`, item 3). The 1 kHz choice is the plan's, inside the A301's
+  stated uniform 10 dB region.
+- G4 is a drawn figure. The draftsman's accuracy is not known and is not in the tolerance.
+- The card compared has band 2 outside the Cat. 35 ranges (it compresses too little). Band 2
+  carries 1 kHz, so this comparison includes that band's error; no figure here separates it.
+- The simulated curve is sampled every 2.5 dB (the plan's steps), and its 50%, 90% and 10%
+  points are linear interpolations between those samples. That interpolation error is not
+  estimated, and it is not in the tolerance, which covers the digitization only.
+- G4's high-level end is the corner where the three curves meet; above about -4 dB of input
+  its points come from the merged region's edge, and the 10% point sits at that boundary.
