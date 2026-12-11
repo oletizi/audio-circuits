@@ -33,7 +33,7 @@ nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1
 
 ### C6 record contents (rulings during implementation)
 
-- The approved timing is the raw pin 4 envelope, 10% and 90% of the whole change. Each crossing is labelled resolved, instantaneous, multiple or none.
+- The approved timing was the raw pin 4 envelope, 10% and 90% of the whole change. For C6's basis this is superseded by the operator decision of 2026-12-11: afterDrive is the basis, and raw is kept as a reference ("Timing sensitivity and the proposed C6 tolerance", below). Each crossing is labelled resolved, instantaneous, multiple or none.
 - In the smoke step (1 kHz, up 20 dB, stock), the raw times were both instantaneous. In the first cycle pin 4 overshoots its final level by 133% of the change (`peakProgress` 2.33), and the detector then pulls it down. An `afterDrive` diagnostic, timed from the first cycle after the step, resolved: t10 0.74 ms, t90 16.4 ms.
 - Each C6 record therefore stores its per-cycle envelope (the 40 cycles before the step and every cycle after it) and `peakProgress`. A later change to the timing definition is then a re-analysis of the logs, not a new run.
 - Settling before and after the step uses the approved rule: the AC RMS of two whole 20-cycle windows of the trace.
@@ -109,8 +109,15 @@ Both maxima come from up-step t10 times.
 - **B.** VTO -4 V sets 13 of B's 18 spreads, including the four largest (6571.3%, 2775.6%, 2235.1% and 901.6%).
 - **Few spreads.** Both figures rest on 18 spreads, all from up steps or from the steps back after an up step. Every down step is resolution-limited at nominal (see below). Some spreads rest on 3 valid perturbed times.
 - **A's maximum sits on a short nominal time.** The nominal t10 there is 0.74 cycles after the step. It is valid because its t90 resolves 15.7 cycles later, but a time under one cycle makes the relative spread large for a small absolute change.
+- **Counting.** `exclusionsByReason` counts every excluded time in every entry, including the perturbed exclusions of entries whose nominal is already invalid. So the exclusion counts are larger than the number of undefined spreads. Where two spreads tie for the maximum, the first one found is kept.
+
+**Neither figure is usable as it stands.** A (875%) is about 87 times the §9.7 10%, and B (6572%) about 657 times. Leaving out VTO -4 V does not close the gap. VTO -2 V and U33 leakage ×0.1 also move afterDrive times several-fold: VTO -2 V takes A's maximum from 0.74 to 7.24 cycles, and leakage ×0.1 takes stock 5000 Hz up20/back t90 from 96 to 594 cycles. At either figure, the C6 check would bound timing only loosely.
 
 **The VTO -4 V question.** The choice between A and B turns on whether VTO -4 V lies within the real SPF321's range. The same perturbation drives the 38.1 deg stock phase change ("Phase sensitivity", below). One answer settles both.
+
+**Open rule question for the operator.** The partner rule excludes a time under 3 cycles after the step only when its partner crossing is not resolved. When both crossings resolve and lie 3 or more cycles apart, a time under 3 cycles after the step still counts. That is what sets A's maximum: a nominal t10 at 0.74 cycles, with its t90 at 16.4 cycles. Whether such a time should count is left to the operator.
+
+**VTO -2 V acts at large signal only.** It changes small-signal phase by under 1e-8 deg ("Phase sensitivity", below), yet it moves afterDrive times about 10-fold (A's maximum: 0.74 to 7.24 cycles).
 
 C6's tolerance stays 10%, provisional, until the operator approves a figure.
 

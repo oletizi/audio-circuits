@@ -483,7 +483,10 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   a reference measurement (it times the drive step). Two figures are proposed, for operator
   approval: A 875% (without VTO -4 V) and B 6572% (all six perturbations); Simulated**
   (`reference-curves.md`, "Timing sensitivity and the proposed C6 tolerance"). The choice
-  turns on whether VTO -4 V lies within the real SPF321 range. C6's 10% stays provisional.
+  turns on whether VTO -4 V lies within the real SPF321 range. Neither figure is usable as it
+  stands: A is about 87 times the §9.7 10% and B about 657 times. Leaving out VTO -4 V does not
+  close the gap, because VTO -2 V and U33 leakage x0.1 also move afterDrive times several-fold.
+  At either figure the C6 check would bound timing only loosely. C6's 10% stays provisional.
 
 ## 5. What the following plan does once these are approved
 
