@@ -35,7 +35,7 @@ const CASES: readonly Case[] = [
   { name: "vco-current-drive", network: vcoCurrentDrive(), designators: DRIVE_DESIGNATORS, pinNumbers: DRIVE_PIN_NUMBERS, intent: driveDrawingIntent(), inputs: DRIVE_DRAWING },
 ]
 
-/** One pin's number, read straight from the part's symbolPins or the PIN_NUMBERS table. */
+/** Duplicated on purpose from the platform's `pinNumberFor`: importing it would couple this test to the code under test. One pin's number, read straight from the part's symbolPins or the PIN_NUMBERS table. */
 function pinNumber(component: Component, unit: string | undefined, pin: string, pinNumbers: PinNumbers): string {
   const symbolPins = component.part?.symbolPins
   // A part with symbolPins numbers every pin through it; otherwise the kind's table, and a switch's
@@ -119,6 +119,13 @@ test("every no-connect in the intent is a pin the model declares NC", () => {
   const drive = CASES[1]
   if (lfo === undefined || drive === undefined) throw new Error("test: cases missing")
   expect(lfo.intent.noConnect.length).toBe(3)
+  // The literal numbers, read from the KiCad symbol on disk and NOT from PIN_NUMBERS or
+  // part.symbolPins, so a wrong entry in those tables is caught for these three pins. Source:
+  // kicad-symbols 9.0.3 4xxx.kicad_sym, symbol "40106": the output pins of units 4, 5 and 6 (the
+  // unused inverters D, E, F) are numbered 8, 10 and 12.
+  const hex = lfo.designators["hex_schmitt"]
+  if (hex === undefined) throw new Error("test: hex_schmitt has no designator")
+  expect([...lfo.intent.noConnect].sort()).toEqual([`${hex}.10`, `${hex}.12`, `${hex}.8`])
   expect(drive.intent.noConnect).toEqual([])
 })
 
@@ -136,8 +143,9 @@ test("the declared net kinds exist in each circuit", () => {
 
 test("the rig has no drawing inputs, deliberately", () => {
   // No rig page: the two circuit pages plus the core's existing page are what he wires from, and
-  // a third page of the same parts would be a fourth place for values to drift. Scanned across
-  // every circuit directory, so a rig drawing file under any name fails.
+  // a third page of the same parts would be a fourth place for values to drift. The scan asserts
+  // that the two circuit directories hold exactly these two drawing files; a drawing file in some
+  // other circuit's directory is not looked for.
   const circuitsDir = new URL("../../circuits/", import.meta.url)
   const found = readdirSync(circuitsDir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
