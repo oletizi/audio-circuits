@@ -1503,3 +1503,26 @@ R35a (seed 3's J21 / TP15 re-seat, not this entry's to rule): its PREMISE CHANGE
 violation of 2.0 only; under G341 it meets both the 0 rule and the placer's 0.25, so that pair would not fail DRC.
 The defect R35a names, a re-seat that can fall back below the run's --clearance, is not touched by G341: at 0.25 a
 fall-back to half (0.125) or 0.02 would pass the courtyard rule and could only be caught by copper clearance.
+
+MEASURED UNDER G341: 405 x 108, seed 1, one full layout (placement included), staged as tools/pcb/size-search.ts stages a
+candidate, in scratch (routing-fix/g341-seed1). Criteria at commit 420940b5 (the follow-up 9ad6208d changed placement-rules
+text only). Against seed 1 at 2.0 (size-search 405x108 runs/1: 4 unconnected, /GND 3 and Net-(C67-Pad2) 1).
+- Placement: place_seed ran with --clearance 0.25 and graded clean (8 rules, 0 violations, overlap_area 0, oob_count 3,
+  oob_amount 5.192). It took about 120 s, against 2304 s at 3.0 in option A.
+- The codec_path parts' centres span 39.7 x 38.3 mm, against 51.7 x 52.8 at 2.0. The block packs tighter, not looser.
+- Routing: drc-routed FAILS on 36 unconnected items, 0 DRC errors (359 warnings: 199 silk_overlap, 116 silk_over_copper,
+  35 via_dangling, 6 silk_edge_clearance, 3 track_dangling). By net: /3V3_CODEC 5, /GND 4, Net-(U14A-OUT_A) 3,
+  Net-(U14B--IN_B) 3, /V_COIL 2, /CODEC_OUT_R 2, Net-(U16A--IN_A) 2, Net-(U16B--IN_B) 2, and 1 each on /VMID_PROTO,
+  /SEED_AUDIO_OUT_R, /CODEC_OUT_L, Net-(U14B-OUT_B), /CODEC_DOUT, /CODEC_DIN, Net-(U14A-+IN_A), Net-(U16A-+IN_A),
+  Net-(U16B-+IN_B), Net-(U14B-+IN_B), Net-(U14A--IN_A), /DIN_CODEC, Net-(U15-NR/SS).
+- /GND islands (kept-parts.txt): U8 pad 8 with C38.2, U10.2 and C46.2 (x 274 to 281, y 52 to 56), cut off from the
+  other 156 pads; and three single pads, R53.2 at (304.3, 44.0), R55.2 at (282.5, 69.0), R73.2 at (295.8, 48.5).
+- The closing pass was REFUSED by the runner (R34f): the whole-board pass's JSON_SUMMARY_MIN capped its open-net list,
+  so the runner would not guess which nets to close. The whole-board pass lost nothing to its gate.
+- Checks: fail drc-routed, engine-connected, kept-parts (127 findings over 96 parts; /GND 48, /3V3_CODEC 18),
+  model-parity-drc; refused schematic-parity; every other check passes, including grade, policy, anchors-unmoved,
+  faces, orientations, heights, volumes, engine-drc, isolated-copper, routed-survey. Verdict fail.
+- Routing time: ties 9 s, fine-pitch 308 s, whole board 857 s; the whole layout about 22 minutes.
+- READING, not measured beyond this one seed: at 0.25 the placer packs the codec block a third tighter on each side,
+  and the router does worse there, not better. G341 does not by itself clear the ground islands; seeds 2 to 4 were not
+  run.
