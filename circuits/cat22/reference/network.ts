@@ -1,0 +1,114 @@
+// The reference network of the CAT22 reference curves (C1-C6): the refitted card in the
+// encoder composition, mode "record", in each variant, under the nominal model and the
+// sensitivity perturbations; and the small-signal AC sampling every curve builds on.
+//
+// Fixture conventions: FET from lib/sim/models/SPF321_SHUNT.spice (VTO -3 V, IDSS 1.5 mA);
+// rails ideal at CAT22_ENCODER_RAILS; pin 10 driven by an ideal source (0 ohm, 0 V offset,
+// AC 1 V); pin 4 read at 1e12 ohm. Band-off rule: decision 5 (the band's mixing resistor
+// Rn09 removed, its compressor still running).
+import { resolveNetwork } from "../../../lib/model/control-state.ts"
+import type { ResolvedNetwork } from "../../../lib/model/control-state.ts"
+import type { Network } from "../../../lib/model/types.ts"
+import type { OperatingPointEnvironment } from "../../../lib/sim/netlist.ts"
+import { CAT22_SUPPLIED } from "../fitted-values.ts"
+import { OUTPUT_LOAD_OHMS } from "../fit/cat35-measure.ts"
+import { withFetCandidate, modelFileFet } from "../fit/fet-candidate.ts"
+import type { FetCandidate } from "../fit/fet-candidate.ts"
+import { CAT22_ENCODER_RAILS, cat22CardWith } from "../index.ts"
+import type { BandNumber } from "../index.ts"
+import { REFINE_IDSS_MA } from "../../../tools/cat22-fit/evidence.ts"
+import { scaledAdditions } from "../model-additions.ts"
+import { sweepNets } from "./ac.ts"
+import type { Sample } from "./ac.ts"
+import type { VariantId } from "./format.ts"
+
+export interface Variant {
+  readonly bandsOff: readonly BandNumber[]
+  readonly label: string
+  readonly internalCorrectnessOnly: boolean
+}
+
+export const VARIANTS: Readonly<Record<VariantId, Variant>> = {
+  stock: { bandsOff: [], label: "Stock", internalCorrectnessOnly: false },
+  "studio-trick": { bandsOff: [1, 2], label: "Studio trick (estimated)", internalCorrectnessOnly: false },
+  "direct-path": { bandsOff: [1, 2, 3, 4], label: "Direct path", internalCorrectnessOnly: false },
+  "band-1": { bandsOff: [2, 3, 4], label: "Band 1 only", internalCorrectnessOnly: true },
+  "band-2": { bandsOff: [1, 3, 4], label: "Band 2 only", internalCorrectnessOnly: true },
+  "band-3": { bandsOff: [1, 2, 4], label: "Band 3 only", internalCorrectnessOnly: true },
+  "band-4": { bandsOff: [1, 2, 3], label: "Band 4 only", internalCorrectnessOnly: true },
+}
+
+export interface Perturbation {
+  readonly id: string
+  readonly fet: FetCandidate
+  readonly additionsScale: number // the leakage additions' resistances are multiplied by this
+}
+
+export const NOMINAL: Perturbation = { id: "nominal", fet: modelFileFet(), additionsScale: 1 }
+
+const REFIT_IDSS_AMPS = 0.0015
+const REFIT_VTO = -3
+
+function fetAt(vto: number, idssAmps: number): FetCandidate {
+  return { vto, beta: idssAmps / (vto * vto) } // BETA = IDSS / VTO^2
+}
+
+function idssNeighbour(milliamps: number): Perturbation {
+  if (!REFINE_IDSS_MA.includes(milliamps)) throw new Error(`IDSS ${milliamps} mA is not on the refinement grid`)
+  return { id: `idss-${milliamps}`, fet: fetAt(REFIT_VTO, milliamps / 1000), additionsScale: 1 }
+}
+
+export const PERTURBATIONS: readonly Perturbation[] = [
+  NOMINAL,
+  { id: "leakage-x0.1", fet: NOMINAL.fet, additionsScale: 0.1 },
+  { id: "leakage-x10", fet: NOMINAL.fet, additionsScale: 10 },
+  { id: "vto-2", fet: fetAt(-2, REFIT_IDSS_AMPS), additionsScale: 1 },
+  { id: "vto-4", fet: fetAt(-4, REFIT_IDSS_AMPS), additionsScale: 1 },
+  idssNeighbour(1),
+  idssNeighbour(2),
+]
+
+function card(variant: VariantId, perturbation: Perturbation): Network {
+  return cat22CardWith(
+    { supplied: CAT22_SUPPLIED, composition: "encoder", mode: "record", bandsOff: VARIANTS[variant].bandsOff },
+    scaledAdditions(perturbation.additionsScale),
+  )
+}
+
+// The reference card in `variant`, with the perturbation's leakage scale applied. The FET
+// part of a perturbation is applied to the emitted deck (withPerturbation).
+export function referenceNetwork(variant: VariantId, perturbation: Perturbation): ResolvedNetwork {
+  return resolveNetwork(card(variant, perturbation), { potPositions: {}, switchPositions: {} })
+}
+
+// `netlist` with the perturbation's FET on the SPF321_SHUNT model line. The additions are
+// already in the network.
+export function withPerturbation(netlist: string, perturbation: Perturbation): string {
+  return withFetCandidate(netlist, perturbation.fet)
+}
+
+const ENVIRONMENT: OperatingPointEnvironment = {
+  source: { port: "pin_10", amplitude: 1, seriesOhms: 0 },
+  load: { port: "pin_4", ohms: OUTPUT_LOAD_OHMS },
+  supplies: Object.entries(CAT22_ENCODER_RAILS).map(([port, rail]) => ({ port, volts: rail.volts })),
+  groundPort: "ground",
+}
+
+// The fixtures' grid: 20 x 10^(k/10) Hz, k = 0..30 (31 points; index 17 is 20 x 10^1.7 =
+// 1002.37 Hz, which the records label "1000").
+export const FIXTURE_SWEEP = { pointsPerDecade: 10, startHz: 20, stopHz: 20_000 }
+
+// Complex voltages at `nets`: on the fixture grid, or at exactly `frequenciesHz`.
+export async function acSamples(variant: VariantId, perturbation: Perturbation, nets: readonly string[],
+  frequenciesHz?: readonly number[]): Promise<readonly Sample[]> {
+  const network = card(variant, perturbation)
+  const rewrite = (deck: string): string => withPerturbation(deck, perturbation)
+  if (frequenciesHz === undefined) return sweepNets(network, ENVIRONMENT, FIXTURE_SWEEP, nets, rewrite)
+  const out: Sample[] = []
+  for (const hz of frequenciesHz) {
+    const one = await sweepNets(network, ENVIRONMENT, { pointsPerDecade: 1, startHz: hz, stopHz: hz }, nets, rewrite)
+    if (one.length !== 1) throw new Error(`expected one sweep point at ${hz} Hz, got ${one.length}`)
+    out.push(...one)
+  }
+  return out
+}

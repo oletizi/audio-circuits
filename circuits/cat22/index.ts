@@ -41,6 +41,7 @@ import { buildNetwork, CARD_BLOCKS, joinBlocks } from "./build.ts"
 import { checkCompositionOptions, compositionBlocks, ENCODER_OMITTED, recordLink } from "./composition.ts"
 import type { Cat22Composition, Cat22Mode } from "./composition.ts"
 import { applyModelAdditions, CAT22_MODEL_ADDITIONS } from "./model-additions.ts"
+import type { ModelAddition } from "./model-additions.ts"
 import type { SuppliedValues } from "./build.ts"
 import { PIN_ALIASES } from "./sheet/exclusions.ts"
 import type { SheetBlock } from "./sheet/types.ts"
@@ -97,10 +98,17 @@ function cardPorts(blocks: readonly SheetBlock[], omitted: readonly SheetBlock[]
 // The composition and mode are checked at run time too, for a caller the type checker does
 // not see.
 export function cat22Card(options: Cat22CardOptions): Network {
+  return cat22CardWith(options, CAT22_MODEL_ADDITIONS)
+}
+
+// The card with `additions` in place of the standard ones: the sensitivity hook (the leakage
+// resistances scaled by scaledAdditions, model-additions.ts). cat22Card passes
+// CAT22_MODEL_ADDITIONS.
+export function cat22CardWith(options: Cat22CardOptions, additions: readonly ModelAddition[]): Network {
   checkCompositionOptions(options.composition, options.mode)
   const blocks = compositionBlocks(options.composition, cardBlocks(options.bandsOff))
   const omitted = options.composition === "encoder" ? ENCODER_OMITTED : []
   const sheet = buildNetwork(joinBlocks("cat22_card", blocks), options.supplied, cardPorts(blocks, omitted))
-  const card = applyModelAdditions(sheet, CAT22_MODEL_ADDITIONS)
+  const card = applyModelAdditions(sheet, additions)
   return options.mode === "record" ? recordLink(card) : card
 }

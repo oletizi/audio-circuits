@@ -48,13 +48,15 @@ export interface Sample {
 }
 
 // Runs one AC sweep of `network` and returns, per sweep point, the complex voltage of
-// every net in `nets`. The SPICE node for a net is taken from the emitter's own rule
+// every net in `nets`. `rewriteDeck`, when given, edits the emitted deck before it runs (a
+// sensitivity perturbation such as withPerturbation). The SPICE node for a net is taken from the emitter's own rule
 // (spiceNodeName), so a net is named here exactly as the network names it.
 export async function sweepNets(network: Network, environment: OperatingPointEnvironment,
-  sweep: SweepModel, nets: readonly string[]): Promise<readonly Sample[]> {
+  sweep: SweepModel, nets: readonly string[],
+  rewriteDeck: (deck: string) => string = (deck) => deck): Promise<readonly Sample[]> {
   const resolved = resolveNetwork(network, NO_CONTROLS)
   const nodes = nets.map(spiceNodeName)
-  const sweeps = await runAcSweep({ netlist: toSpiceNetlist(resolved, { ...environment, sweep }), nodes })
+  const sweeps = await runAcSweep({ netlist: rewriteDeck(toSpiceNetlist(resolved, { ...environment, sweep })), nodes })
   const byNet = new Map<string, readonly AcPoint[]>(nets.map((n, i) => [n, sweeps[i].points]))
   const first = sweeps[0].points
   return first.map((point, index) => ({

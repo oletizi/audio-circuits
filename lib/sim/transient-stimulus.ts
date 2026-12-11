@@ -7,6 +7,7 @@
 export type TransientStimulus =
   | { readonly kind: "sine"; readonly amplitude: number; readonly frequencyHz: number; readonly offset: number }
   | { readonly kind: "step"; readonly from: number; readonly to: number; readonly atSeconds: number; readonly riseSeconds: number }
+  | { readonly kind: "steppedSine"; readonly amplitudeBefore: number; readonly amplitudeAfter: number; readonly frequencyHz: number; readonly atSeconds: number }
   | { readonly kind: "burst"; readonly amplitude: number; readonly frequencyHz: number; readonly startSeconds: number; readonly stopSeconds: number }
 
 export interface TransientSettings {
@@ -100,7 +101,25 @@ function stepPwl(stimulus: Extract<TransientStimulus, { kind: "step" }>): string
   return `PWL(0 ${num(from)} ${num(atSeconds)} ${num(from)} ${num(atSeconds + riseSeconds)} ${num(to)})`
 }
 
-/** The waveform clause of a V line: `SIN(...)` or `PWL(...)`. */
+/** A sine whose amplitude changes at `atSeconds`, as an ngspice behavioural source
+ * (`B1 ... V = expr`): the phase is that of one continuous sine across the step, and the
+ * deck stays one line. The clause is the whole `V = ...` expression, for a B element. */
+function steppedSineExpression(stimulus: Extract<TransientStimulus, { kind: "steppedSine" }>): string {
+  const { amplitudeBefore, amplitudeAfter, frequencyHz, atSeconds } = stimulus
+  positiveFinite(amplitudeBefore, "steppedSine amplitudeBefore")
+  positiveFinite(amplitudeAfter, "steppedSine amplitudeAfter")
+  positiveFinite(frequencyHz, "steppedSine frequencyHz")
+  positiveFinite(atSeconds, "steppedSine atSeconds")
+  return `V = (time < ${num(atSeconds)} ? ${num(amplitudeBefore)} : ${num(amplitudeAfter)}) * sin(2*pi*${num(frequencyHz)}*time)`
+}
+
+/** True for a stimulus emitted as a behavioural (B) source rather than a V line's waveform. */
+export function isBehavioural(stimulus: TransientStimulus): boolean {
+  return stimulus.kind === "steppedSine"
+}
+
+/** The waveform clause of a V line (`SIN(...)` or `PWL(...)`), or for a behavioural
+ * stimulus (`isBehavioural`) the `V = ...` clause of a B line. */
 export function stimulusClause(stimulus: TransientStimulus): string {
   switch (stimulus.kind) {
     case "sine":
@@ -110,6 +129,8 @@ export function stimulusClause(stimulus: TransientStimulus): string {
       return `SIN(${num(stimulus.offset)} ${num(stimulus.amplitude)} ${num(stimulus.frequencyHz)} 0 0 0)`
     case "step":
       return stepPwl(stimulus)
+    case "steppedSine":
+      return steppedSineExpression(stimulus)
     case "burst":
       return burstPwl(stimulus)
   }

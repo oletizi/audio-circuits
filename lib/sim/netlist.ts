@@ -10,7 +10,7 @@
 import type { ResolvedNetwork } from "../model/control-state.ts"
 import { emitUnit, reserveName, sanitize, spiceNodeName } from "./device-lines.ts"
 import type { DeckState } from "./device-lines.ts"
-import { assertTransientSettings, stimulusClause } from "./transient-stimulus.ts"
+import { assertTransientSettings, isBehavioural, stimulusClause } from "./transient-stimulus.ts"
 import type { TransientSettings, TransientStimulus } from "./transient-stimulus.ts"
 
 /** Re-exported from `device-lines.ts`, where the net-name-to-node rule lives beside
@@ -101,6 +101,8 @@ interface CircuitEnvironment {
  * other node collision.
  */
 const SOURCE_NAME = "V1"
+/** The element name of a behavioural (B) source, for a stimulus no V line can express. */
+const BEHAVIOURAL_SOURCE_NAME = "B1"
 const LOAD_RESISTOR_NAME = "RLOAD"
 const LOAD_CAPACITOR_NAME = "CLOAD"
 const SERIES_RESISTOR_NAME = "RSRC"
@@ -187,7 +189,8 @@ function circuitLines(
   // also `V` lines named from their port, so "V1" has to be taken rather than
   // merely conventional, or a supply on a port named "1" would silently
   // duplicate the source line.
-  reserveName(names, SOURCE_NAME, "AC source")
+  const sourceName = drive.kind === "tran" && isBehavioural(drive.stimulus) ? BEHAVIOURAL_SOURCE_NAME : SOURCE_NAME
+  reserveName(names, sourceName, "AC source")
   // `DC 0` stated, not left for ngspice to assume (it would print "has no value,
   // DC 0 assumed" on every run): the source contributes nothing at the operating point.
   // A transient source states its waveform and no AC magnitude; the AC and .op decks keep
@@ -195,7 +198,7 @@ function circuitLines(
   const sourceClause = drive.kind === "ac"
     ? `DC 0 AC ${drive.amplitude.toExponential(12)}`
     : stimulusClause(drive.stimulus)
-  lines.push(`${SOURCE_NAME} ${sourceOutputNode} 0 ${sourceClause}`)
+  lines.push(`${sourceName} ${sourceOutputNode} 0 ${sourceClause}`)
   if (seriesOhms !== 0) {
     reserveName(names, SERIES_RESISTOR_NAME, "source series resistor")
     lines.push(`${SERIES_RESISTOR_NAME} ${sourceOutputNode} ${node(sourceNet)} ${seriesOhms.toExponential(12)}`)
