@@ -110,13 +110,16 @@ test("G339: copper inside one standard footprint passes DRC under the committed 
 
 /**
  * DRC on a scratch copy of the committed board with R11 and R12 (axial resistors, rectangular courtyards) set side by
- * side so their courtyards' facing edges are `gap` apart (negative overlaps): the courtyards_overlap findings naming
- * both, each as "<severity>: <description>".
+ * side, R12 shifted `offset` from where pcbnew's courtyard bounding boxes would meet, under the .kicad_dru text
+ * `druText`: the courtyards_overlap findings naming both, each as "<severity>: <description>". THE OFFSET IS NOT KiCad
+ * DRC'S GAP: measured, DRC reports an actual gap 0.1 larger than the offset (0.35 at 0.25, 0.05 at -0.05) and 0.0 at -0.1
+ * and below, so the tests read DRC's own figure rather than trust the offset.
  */
-function courtyardFindings(gap: number): readonly string[] {
+function courtyardFindings(offset: number, druText: string): readonly string[] {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bench-dru-g341-"))
   try {
-    for (const f of ["h7-seed-bench.kicad_pcb", "h7-seed-bench.kicad_pro", "h7-seed-bench.kicad_dru"]) fs.copyFileSync(path.join(DIR, f), path.join(dir, f))
+    for (const f of ["h7-seed-bench.kicad_pcb", "h7-seed-bench.kicad_pro"]) fs.copyFileSync(path.join(DIR, f), path.join(dir, f))
+    fs.writeFileSync(path.join(dir, "h7-seed-bench.kicad_dru"), druText)
     fs.writeFileSync(path.join(dir, "fp-lib-table"), fs.readFileSync(path.join(DIR, "fp-lib-table"), "utf8").split("${KIPRJMOD}").join(DIR))
     const script = path.join(dir, "pair.py")
     fs.writeFileSync(script, [
@@ -135,7 +138,7 @@ function courtyardFindings(gap: number): readonly string[] {
       "",
     ].join("\n"))
     const board = path.join(dir, "h7-seed-bench.kicad_pcb")
-    const move = spawnSync(defaultKicadPython(), ["-I", script, board, String(gap)], { encoding: "utf8" })
+    const move = spawnSync(defaultKicadPython(), ["-I", script, board, String(offset)], { encoding: "utf8" })
     if (move.status !== 0) throw new Error(`setting R11 and R12 side by side failed: ${move.stderr}`)
     const out = path.join(dir, "drc.json")
     spawnSync(defaultKicadCli(), ["pcb", "drc", "--format", "json", "--severity-all", "--output", out, board], { encoding: "utf8" })
@@ -155,10 +158,29 @@ function courtyardFindings(gap: number): readonly string[] {
   }
 }
 
-test("G341: two courtyards overlapping by 0.1 fail DRC at error; touching, or 0.25 apart as the placer sets them, nothing", () => {
-  const overlapping = courtyardFindings(-0.1)
-  expect(overlapping.length).toBeGreaterThan(0)
-  for (const f of overlapping) expect(f.startsWith("error: ")).toBe(true)
-  expect(courtyardFindings(0)).toEqual([])
-  expect(courtyardFindings(0.25)).toEqual([])
-}, 360_000)
+/**
+ * WHAT THE TWO TESTS BELOW SHOW (review M-1). At min 0 the custom rule asks what KiCad's built-in courtyards_overlap
+ * check asks (error in the board's .kicad_pro), and KiCad words a 0 mm finding as a plain "Courtyards overlap" without the
+ * rule's name, so the committed-file test shows the board's DRC, not the rule alone. The first test shows the rule is the
+ * one KiCad applies: raised to 1 mm in a scratch copy, every finding names it and quotes DRC's measured gap.
+ *
+ * MEASURED, AND NOT WHAT "MAY TOUCH" SAYS: KiCad 10 reports courtyards that touch (its actual 0.0000 mm) as overlapping
+ * at min 0. A 0.05 mm gap passes. So DRC enforces "a positive gap", a hair stricter than G341's "may touch"; the placer's
+ * 0.25 sits well clear of both.
+ */
+const OFFSETS: readonly (readonly [number, string])[] = [[-0.2, "0.0000"], [-0.1, "0.0000"], [-0.05, "0.0500"], [0.25, "0.3500"]]
+
+test("the committed courtyard rule is the one KiCad applies: raised to 1 mm, each pair fails naming it, at DRC's own measured gap", () => {
+  const raised = fs.readFileSync(DRU, "utf8").replace("\t\t(min 0mm))", "\t\t(min 1mm))")
+  expect(raised).not.toBe(fs.readFileSync(DRU, "utf8"))
+  for (const [offset, actual] of OFFSETS) {
+    const fired = courtyardFindings(offset, raised)
+    expect({ offset, fired }).toEqual({ offset, fired: [`error: Courtyards overlap (rule '${COURTYARD_RULE}' clearance 1.0000 mm; actual ${actual} mm)`] })
+  }
+}, 480_000)
+
+test("G341 at min 0: overlapping or touching courtyards (DRC's gap 0.0) fail the board's DRC at error; a 0.05 gap and the placer's 0.25 (0.35 by DRC) pass", () => {
+  const committed = fs.readFileSync(DRU, "utf8")
+  for (const offset of [-0.2, -0.1]) expect({ offset, fired: courtyardFindings(offset, committed) }).toEqual({ offset, fired: ["error: Courtyards overlap"] })
+  for (const offset of [-0.05, 0.25]) expect({ offset, fired: courtyardFindings(offset, committed) }).toEqual({ offset, fired: [] })
+}, 480_000)

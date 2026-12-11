@@ -21,7 +21,7 @@ import { OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.t
 import { seedPose } from "../../circuits/h7-seed-bench/layout/seed-pose.ts"
 import { benchSocketPoses, socketPad } from "../../circuits/h7-seed-bench/layout/seed.ts"
 import { J19_MOUTH, usbMouth, usbReceptaclePose } from "../../circuits/h7-seed-bench/layout/usb-receptacle.ts"
-import { partGapMm } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const H = 108
 const SIZES = [80, 200, 406.4]

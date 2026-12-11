@@ -29,7 +29,8 @@ import { J19_MOUTH, usbReceptaclePose } from "../../../circuits/h7-seed-bench/la
 import { mountingHoleRule, mountingHoles } from "../../../tools/pcb/mounting-hardware.ts"
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
 import { readBoardBodies } from "../../../tools/pcb/board-bodies.ts"
-import { firstFitDepth, partGapMm } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { firstFitDepth } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { partGapMm } from "../../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const REPO = path.resolve(import.meta.dir, "../../..")
 const DIR = path.join(REPO, "drafted/h7-seed-bench/h7-seed-bench")
@@ -38,7 +39,9 @@ const RULES: unknown = JSON.parse(fs.readFileSync(path.join(DIR, "placement-rule
 const RULE = mountingHoleRule(RULES, "placement-rules.json")
 const H = OUTLINE_SIZE.height
 /** The first depth the intent's zones meet their necessary conditions, computed here as the zone-fit test computes it (R18). */
-const FIRST_FIT = firstFitDepth(INTENT, readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb")), partGapMm(RULES, "placement-rules.json")).depth
+/** The approved part gap (placement-rules.json separation.part_to_part; 0 under G341). */
+const GAP = partGapMm(RULES, "placement-rules.json")
+const FIRST_FIT = firstFitDepth(INTENT, readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb")), GAP).depth
 
 /** Plain-word names for each zone, and the colour it is drawn in. */
 const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; readonly colour: string }>> = {
@@ -175,7 +178,7 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
 const BIG = EURORACK_MAX_DEPTH_MM
 const pageW = MARGIN_L + BIG * S_DEEPEST + MARGIN_R + 380
 let y = 120
-panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, `The size search sets the depth later, starting at ${FIRST_FIT.toFixed(1)} mm, the first depth at which no zone is too small for the area its parts need 2 mm apart (computed from the parts; necessary, not a guarantee they fit), up to 406.4 mm.`)
+panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, `The size search sets the depth later, starting at ${FIRST_FIT.toFixed(1)} mm, the first depth at which no zone is too small for the area its parts' courtyards need at the approved part gap, ${GAP} mm (placement-rules.json; G341: courtyards may touch) (computed from the parts; necessary, not a guarantee they fit), up to 406.4 mm.`)
 y += H * S_PROVISIONAL + 240
 panel(BIG, S_DEEPEST, MARGIN_L, y, `The same zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. The columns grow in proportion; the Seed and the 30 mm beside it stay fixed.")
 y += H * S_DEEPEST + 110

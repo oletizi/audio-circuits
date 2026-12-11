@@ -27,10 +27,12 @@ import fs from "node:fs"
 import path from "node:path"
 import type { BoardGeometry } from "../../../tools/pcb/board-geometry.ts"
 import { readBoardBodies } from "../../../tools/pcb/board-bodies.ts"
+import { loadPcbBoardConfig, requireKey } from "../../../tools/pcb/board-config.ts"
 import type { BenchLayoutData } from "../../../tools/pcb/layout-data.ts"
 import { benchLayoutData } from "./layout-data.ts"
 import { DEPTH_STEP_MM, EURORACK_MAX_DEPTH_MM, EURORACK_PANEL_SIDE_MM, OUTLINE_SIZE } from "./outline-size.ts"
-import { firstFitDepth, partGapMm } from "./zone-fit.ts"
+import { firstFitDepth } from "./zone-fit.ts"
+import { partGapMm } from "./part-gap.ts"
 import { seedPose } from "./seed-pose.ts"
 import { benchSeedOutline } from "./volumes.ts"
 import { benchSocketPoses, checkBenchSocketPair, SEED } from "./seed.ts"
@@ -141,7 +143,8 @@ export const OUTLINE_SEARCH = {
     maxDepth: EURORACK_MAX_DEPTH_MM,
     stepMm: DEPTH_STEP_MM,
     lowerBound(board: string, intent: string): { readonly area: number; readonly source: string } {
-      const rules = path.join(path.dirname(intent), "placement-rules.json")
+      // the rules file pcb-board.json declares beside the board (its "rules" key), not a second statement of its name
+      const rules = requireKey(loadPcbBoardConfig(path.dirname(board)), "rules", "the bench size search's lower bound (the part gap)")
       const gap = partGapMm(JSON.parse(fs.readFileSync(rules, "utf8")), rules)
       const fit = firstFitDepth(JSON.parse(fs.readFileSync(intent, "utf8")), readBoardBodies(board), gap)
       return {

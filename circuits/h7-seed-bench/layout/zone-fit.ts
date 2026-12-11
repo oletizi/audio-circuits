@@ -5,7 +5,7 @@
  * Two kinds of figure, both NECESSARY CONDITIONS computed from the committed board's courtyards (pcbnew, through
  * tools/pcb/board-bodies.ts), never a packing and never a fill assumption:
  *
- * THE PART-TO-PART GAP IS READ, NOT TYPED: `partGapMm` takes placement-rules.json separation.part_to_part.min_gap_mm,
+ * THE PART-TO-PART GAP IS READ, NOT TYPED: callers pass `partGapMm` (./part-gap.ts), placement-rules.json separation.part_to_part.min_gap_mm,
  * and every figure below takes it as `gap`, grown half a side so the grown shapes are disjoint exactly when the
  * courtyards keep the gap. It was G315's 2 mm until the owner's G341 replaced that on this board with the courtyard
  * itself (courtyards may touch, never overlap; docs/h7-seed-bench/decisions.md CR-BENCH-PART-SPACING-COURTYARD), so the
@@ -45,21 +45,6 @@ export interface FitBody extends BoundBody {
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
 
-/**
- * The approved minimum courtyard-to-courtyard gap, placement-rules.json separation.part_to_part.min_gap_mm (0 under
- * G341: courtyards may touch). Read, never defaulted: a typed figure here is how this module carried G315's 2 mm
- * after nothing else did. Zero is accepted, unlike tools/pcb/courtyard-rule.ts's minPartGapMm, because touching is
- * this board's rule.
- */
-export function partGapMm(rules: unknown, where: string): number {
-  const separation = isRecord(rules) ? rules["separation"] : undefined
-  const partToPart = isRecord(separation) ? separation["part_to_part"] : undefined
-  const value = isRecord(partToPart) ? partToPart["min_gap_mm"] : undefined
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
-    throw new Error(`${where}: no non-negative separation.part_to_part.min_gap_mm. The zone-fit bounds grow each courtyard by half of it and read it from the approved rules rather than default it, because a defaulted gap is a spacing nobody ruled.`)
-  }
-  return value
-}
 
 /** A board corner's reserve along an edge: the corner hole's courtyard reach and the part gap past it. */
 export function cornerReserveMm(gap: number): number {

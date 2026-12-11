@@ -18,7 +18,8 @@ import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { declaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
 import { DEPTH_STEP_MM, OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
-import { cornerReserveMm, edgeAvailable, firstFitDepth, grownArea, partGapMm, projectEdgeClearance, widthFloor, zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { cornerReserveMm, edgeAvailable, firstFitDepth, grownArea, projectEdgeClearance, widthFloor, zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
 const INTENT_PATH = path.join(DIR, "floorplan-intent.json")
@@ -50,7 +51,7 @@ test("a convex courtyard grown 1 mm a side is its area, plus its perimeter, plus
 
 test("the part gap is the approved rules' figure: 0 under G341, so the courtyards are not grown", () => {
   expect(GAP).toBe(0)
-  expect(() => partGapMm({ separation: { part_to_part: {} } }, "x")).toThrow(/never|not default|rather than default/)
+  expect(() => partGapMm({ separation: { part_to_part: {} } }, "x")).toThrow(/rather than default it, because a defaulted gap is a spacing nobody ruled/)
   expect(() => partGapMm({ separation: { part_to_part: { min_gap_mm: -0.1 } } }, "x")).toThrow(/non-negative/)
 })
 

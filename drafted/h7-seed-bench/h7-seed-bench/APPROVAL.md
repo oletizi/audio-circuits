@@ -26,12 +26,12 @@ for that file, and it goes back to the owner.
 | file | sha256 |
 | --- | --- |
 | floorplan-intent.json | `71f850b875151457cd97e954d602b607446c22a4e237e0ed0c78faec51f7b7cf` |
-| placement-rules.json | `b294d8c0eb7906f78d002caef4b438d622b82df151ba6c4bd8cd38c832d759c7` |
+| placement-rules.json | `2b37f454ebd432175b8a68054013ca317d3ac2aa69d5d7d46ab4bd05eeec1bda` |
 | placement-policy.json | `b49e22dedd0f3c1249385893a3495ab8336b2f737ae1dd0a1d4d4d0279ead737` |
 | route-fab-floor.txt | `637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007` |
 | h7-seed-bench.kicad_dru | `39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097` |
 
-The first four hashes are of the files after one edit made on recording the approval: each file's
+(History: as first recorded on 2026-12-09; later amendments below replace hashes in the table, see the fix-round-1 amendment.) The first four hashes are of the files after one edit made on recording the approval: each file's
 "DRAFT, not approved" status text was replaced by text saying it is reviewed and owner-approved; in
 placement-policy.json the routing-flag proposal's status became "ACCEPTED" under G338; and in
 placement-rules.json J19's spec departure now cites G337 instead of awaiting the owner. No zone,
@@ -130,3 +130,25 @@ What changed, and nothing else:
 Consequences outside these files: the intent's first fit falls from 148.3 to 139.7, so the provisional outline
 (`OUTLINE_SIZE`) and the size search's lower bound are 140 x 108, and the committed board's geometry was rewritten at
 140. `renders/intent.png`, the page the owner approved, was drawn at 150 and is not redrawn.
+
+## Amendment, 2026-12-11: G341 fix round 1 (review of the G341 change)
+
+- `placement-rules.json`: the courtyard rule's `enforced_by` text was corrected. The DRC test now reads KiCad's own
+  measured gap. At min 0, KiCad 10 fails courtyards it measures as 0.0000 apart (touching or overlapping) and passes a
+  0.05 gap, so DRC holds a positive gap, slightly stricter than "may touch". A second test raises the rule in a scratch
+  copy to show that KiCad applies it by name. Only the text changed: the figure, the rule and the enforcement are the
+  same. The table above carries the new sha256 (previously
+  `b294d8c0eb7906f78d002caef4b438d622b82df151ba6c4bd8cd38c832d759c7`).
+- **THE PAGE THE OWNER APPROVED NO LONGER DESCRIBES THE COMMITTED STATE, AND THE REDRAWN ONE AWAITS THEIR VERDICT.**
+  - "What was shown" above records `renders/intent.png` at sha256
+    `551308d0076a2448c44f0fb5376c9240a470128fe29379254ec10d42085a4639`. That is the page drawn at 150 x 108, with a
+    first fit of 148.3 and a caption about parts "2 mm apart".
+  - Under G341 the committed state is 140 x 108 with a first fit of 139.7, so the page was redrawn with
+    `bun docs/h7-seed-bench/intent-render/intent.ts`. The caption now states the gap the rules file gives.
+  - The redrawn `renders/intent.png` has sha256 `1111283dc548fee0bdf6231f8b31807ff5cd90f49db8455582ccda150042b527`.
+  - It has NOT been shown to the owner and is NOT approved. The 150 page's approval does not transfer to it. It goes to
+    the owner, with a question only, and their verdict is recorded here when given.
+  - The zones are fractions and did not change, so the five files the table binds are unaffected by the redraw.
+- **The "first four hashes" passage under "The files this approval binds" is stale.** It describes the table as first
+  recorded on 2026-12-09. Every amendment since then has replaced hashes in that table, and each one records the hashes
+  it replaced. Read that passage as history of the first entry, not as a description of the current table.
