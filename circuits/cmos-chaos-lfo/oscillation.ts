@@ -17,19 +17,21 @@
  * columns the ratio it shipped stalls. Asserting against the typical column is the mistake this
  * module exists to make impossible.
  *
- * RAIL. `Corner.railVolts` is carried so a consumer can say what rail a corner stands for; the
- * asymptotes use the datasheet's VOH min and VOL max, which are stated at VDD = 5 V, unscaled. They
- * are not extrapolated to a different rail because the datasheet does not state them there.
+ * RAIL. This is a VDD = 5 V analysis and cannot honestly be anything else. The asymptotes use VOH
+ * min and VOL max and the thresholds the VP/VN MIN and MAX columns, all stated by the datasheet at
+ * VDD = 5, 10 and 15 V only; a 5.25 V corner would mean extrapolating both between columns, which
+ * this project refuses to do. `SUPPLY.max` therefore does not enter here, and the cycling margin is
+ * a 5 V figure, not a 5.25 V one. The one place the rail enters is `periodCoefficient`, where
+ * `SUPPLY.nominal` is the charging target.
  */
+import { ohmsOf } from "../../lib/model/index.ts"
 import type { Network } from "../../lib/model/index.ts"
-import { ohmsOf } from "../../tests/circuits/network-probes.ts"
 import { OSCILLATORS } from "./cmos-chaos-lfo.ts"
 import { CD40106B, SUPPLY, TOLERANCE } from "./datasheet.ts"
 
 type Key = "a" | "b" | "c"
 
 export interface Corner {
-  readonly railVolts: number
   /** Fraction added to the rate pot. */
   readonly potExcess: number
   /** Fraction added to the series stop. */
@@ -39,9 +41,8 @@ export interface Corner {
   readonly inputLeakageAmps: number
 }
 
-/** Every allocation against the ring: 5 V + 5 %, pot +20 %, stop +5 %, coupling -5 %, 25 C leakage. */
+/** Every allocation against the ring: pot +20 %, stop +5 %, coupling -5 %, 25 C leakage. */
 export const WORST_CORNER: Corner = {
-  railVolts: SUPPLY.max.value,
   potExcess: TOLERANCE.pot.value,
   stopExcess: TOLERANCE.resistor.value,
   couplingDeficit: TOLERANCE.resistor.value,
@@ -69,7 +70,10 @@ function parallel(a: number, b: number): number {
   return (a * b) / (a + b)
 }
 
-/** The asymptotes of one oscillator's timing node at a corner, read off the network's own values. */
+/**
+ * The asymptotes of one oscillator's timing node at a corner, read off the network's own values.
+ * A VDD = 5 V figure: see the module comment's RAIL paragraph for why no rail field exists here.
+ */
 export function asymptotesFor(network: Network, which: Key, corner: Corner): Asymptotes {
   const o = OSCILLATORS[which]
   const timingOhms =

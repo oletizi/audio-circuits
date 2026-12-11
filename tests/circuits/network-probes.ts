@@ -12,26 +12,13 @@
  * repository's 500-line ceiling. Nothing here is compressor-specific.
  */
 import type { Component, Connection, Network } from "../../lib/model/types.ts"
-import { componentNets } from "../../lib/model/topology.ts"
+import { componentById } from "../../lib/model/read.ts"
 
-export function componentById(network: Network, id: string): Component {
-  const found = network.components.find(c => c.id === id)
-  if (!found) throw new Error(`no component "${id}"`)
-  return found
-}
+export { componentById, faradsOf, ohmsOf } from "../../lib/model/read.ts"
+import { componentNets } from "../../lib/model/topology.ts"
 
 export function parameterOf(network: Network, id: string, field: string): unknown {
   return Reflect.get(componentById(network, id).parameters, field)
-}
-
-/** A component's numeric `ohms`, for a test that needs to compute with it
- * rather than compare it. */
-export function ohmsOf(network: Network, id: string): number {
-  const value = parameterOf(network, id, "ohms")
-  if (typeof value !== "number") {
-    throw new Error(`component "${id}" carries no numeric "ohms" parameter`)
-  }
-  return value
 }
 
 export function netOfPin(network: Network, id: string, unitName: string, pin: string): string {
