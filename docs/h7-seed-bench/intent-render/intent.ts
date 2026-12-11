@@ -3,7 +3,8 @@
  * the outline, the four mounting holes with their washer keep-outs, the Seed's locked socket pair with the Seed's plan
  * and its volumes, J19 (the locked USB-C socket) with its plug's volume, and every zone of the intent labelled in plain
  * words, seen from above with the panel (front) edge on the left. Two panels: the board at its committed, provisional size
- * (OUTLINE_SIZE, 150 x 108, the first 5 mm step at or above the depth the intent's zones first fit), and the same
+ * (OUTLINE_SIZE, the first 5 mm step at or above the depth the intent's zones first fit: 150 x 108 when the owner approved
+ * the render, 140 x 108 since G341 removed G315's 2 mm on this board; the committed render was not redrawn), and the same
  * intent at the largest depth the owner allows (406.4 x 108, G336), because the size search picks the depth and the
  * zones are stated to follow it.
  *
@@ -28,15 +29,16 @@ import { J19_MOUTH, usbReceptaclePose } from "../../../circuits/h7-seed-bench/la
 import { mountingHoleRule, mountingHoles } from "../../../tools/pcb/mounting-hardware.ts"
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
 import { readBoardBodies } from "../../../tools/pcb/board-bodies.ts"
-import { firstFitDepth } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { firstFitDepth, partGapMm } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
 
 const REPO = path.resolve(import.meta.dir, "../../..")
 const DIR = path.join(REPO, "drafted/h7-seed-bench/h7-seed-bench")
 const INTENT: unknown = JSON.parse(fs.readFileSync(path.join(DIR, "floorplan-intent.json"), "utf8"))
-const RULE = mountingHoleRule(JSON.parse(fs.readFileSync(path.join(DIR, "placement-rules.json"), "utf8")), "placement-rules.json")
+const RULES: unknown = JSON.parse(fs.readFileSync(path.join(DIR, "placement-rules.json"), "utf8"))
+const RULE = mountingHoleRule(RULES, "placement-rules.json")
 const H = OUTLINE_SIZE.height
 /** The first depth the intent's zones meet their necessary conditions, computed here as the zone-fit test computes it (R18). */
-const FIRST_FIT = firstFitDepth(INTENT, readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb"))).depth
+const FIRST_FIT = firstFitDepth(INTENT, readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb")), partGapMm(RULES, "placement-rules.json")).depth
 
 /** Plain-word names for each zone, and the colour it is drawn in. */
 const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; readonly colour: string }>> = {

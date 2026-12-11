@@ -126,6 +126,8 @@ function caseOf(probe: Readonly<Record<string, ProbeCase>>, key: string): ProbeC
   return c
 }
 
+// The bench board placed at --clearance 2.0 until G341 (2026-12-11) set it to 0.25 (placement-policy.json); this case is
+// kept as the engine's regression for a part clearance above the edge clearance, which is what the patch fixed.
 test("at --clearance 2.0 and edge clearance 0.5 the engine's edge gate is 0.5 and accepts a 0.5..1.5 mm setback", () => {
   const bench = caseOf(runProbe(), "clearance_2.0")
   expect(bench.gate_margin_mm).toBe(0.5)

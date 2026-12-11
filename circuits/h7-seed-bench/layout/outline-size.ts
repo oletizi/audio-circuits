@@ -142,14 +142,16 @@ export function outlineLowerBound(areas: BoundAreas): number {
 
 /** The outline's size in mm: width is the depth behind the panel (x), height the side along it (y). */
 export const OUTLINE_SIZE: { readonly width: number; readonly height: number; readonly source: string } = {
-  width: 150,
+  width: 140,
   height: EURORACK_PANEL_SIDE_MM,
   source:
     "provisional, for the criteria render: CR-BENCH-OUTLINE-SEARCH's lower bound, not a searched size. Of the 319 part footprints on the " +
     "committed board (pcbnew, measured at Task 8 fix round 1), 236 are top-face only with 8596.6 mm^2 of courtyard and 83 are the codec's " +
     "either-face surface-mount footprints with 720.0, 9316.7 in all: max(8596.6 / 108 = 79.60, 9316.7 / 216 = 43.13) = 79.60, rounded " +
     "up to the next 5 mm = 80 deep. The approved intent's zones first meet their necessary conditions (each block's courtyards grown " +
-    "1 mm a side for G315, each edge zone's wire-pad run) at 148.3 deep, as tests/circuits/h7-seed-bench-zone-fit.test.ts reports from " +
-    "./zone-fit.ts firstFitDepth (controller ruling R18), so the provisional depth is the first 5 mm step at or above it, 150 (Task 9 fix " +
-    "round 2). Task 10's size search starts there and replaces this with the first size the placer and router both pass at.",
+    "by half the approved part gap a side, each edge zone's wire-pad run) at 139.7 deep, as tests/circuits/h7-seed-bench-zone-fit.test.ts " +
+    "reports from ./zone-fit.ts firstFitDepth (controller ruling R18), so the provisional depth is the first 5 mm step at or above it, 140. " +
+    "It was 148.3 and 150 at G315's 2 mm (Task 9 fix round 2) until the owner's G341 made the gap 0 on this board (courtyards may touch; " +
+    "docs/h7-seed-bench/decisions.md CR-BENCH-PART-SPACING-COURTYARD). Task 10's size search starts there and replaces this with the first " +
+    "size the placer and router both pass at.",
 }

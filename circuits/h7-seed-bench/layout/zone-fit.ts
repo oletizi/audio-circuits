@@ -5,15 +5,22 @@
  * Two kinds of figure, both NECESSARY CONDITIONS computed from the committed board's courtyards (pcbnew, through
  * tools/pcb/board-bodies.ts), never a packing and never a fill assumption:
  *
+ * THE PART-TO-PART GAP IS READ, NOT TYPED: `partGapMm` takes placement-rules.json separation.part_to_part.min_gap_mm,
+ * and every figure below takes it as `gap`, grown half a side so the grown shapes are disjoint exactly when the
+ * courtyards keep the gap. It was G315's 2 mm until the owner's G341 replaced that on this board with the courtyard
+ * itself (courtyards may touch, never overlap; docs/h7-seed-bench/decisions.md CR-BENCH-PART-SPACING-COURTYARD), so the
+ * gap is now 0 and the courtyards are not grown. The bound stays necessary at 0: no layout the rule allows packs
+ * tighter, and the placer's own 0.25 (placement-policy.json) only adds room.
+ *
  * - `widthFloor`: what any layout of zones needs, so it may stand in the intent as envelope.size_bounds_mm.width.min:
- *   (a) the courtyards grown 1 mm a side (G315's 2 mm between neighbours makes the grown shapes disjoint) fitting the
- *   room they share, the outline grown by the 1 mm less the board's edge clearance - the top-face-only parts on the top
- *   face, and all parts on the two faces together, as Task 8's bound but grown; (b) the south edge's wire pads, at the rotation the criteria require (270), in a row 2 mm apart between the
- *   two corner holes' courtyards and G315's 2 mm, and likewise the north edge's.
+ *   (a) the courtyards grown gap/2 a side fitting the room they share, the outline grown by gap/2 less the board's
+ *   edge clearance - the top-face-only parts on the top face, and all parts on the two faces together, as Task 8's
+ *   bound but grown; (b) the south edge's wire pads, at the rotation the criteria require (270), in a row `gap` apart
+ *   between the two corner holes' courtyards and the gap, and likewise the north edge's.
  * - `firstFitDepth`: the first depth at which THIS intent's zones can each hold their blocks' grown courtyards and each
  *   edge zone its junctions' run. A zone holds its parts only if their grown courtyards fit inside it grown by its 0.5
- *   tolerance and the 1 mm growth, so the test is `need <= (w + 3)(h + 3)`. It is where the size search starts (Task 10);
- *   above it, the search decides.
+ *   tolerance and the gap/2 growth, so the test is `need <= (w + 1 + gap)(h + 1 + gap)`. It is where the size search
+ *   starts (Task 10); above it, the search decides.
  *
  * A grown courtyard's area is its area plus its perimeter times the growth plus a circle of the growth's radius - exact
  * for a convex courtyard. For a non-convex one (the stepped courtyards of some surface-mount packages) that formula can
@@ -25,13 +32,10 @@ import type { GeometryPoint } from "../../../tools/pcb/board-geometry.ts"
 import { EURORACK_MAX_DEPTH_MM, EURORACK_PANEL_SIDE_MM, lowerBoundAreas, type BoundBody } from "./outline-size.ts"
 
 const WHERE = "circuits/h7-seed-bench/layout/zone-fit.ts"
-/** G315's spacing, and the growth that makes it a disjointness test: half of it a side. */
-const GAP_MM = 2.0
-const GROWTH_MM = GAP_MM / 2
 /** The engine's default zone tolerance (the intent declares none). */
 const ZONE_TOLERANCE_MM = 0.5
-/** CR-BENCH-MOUNTING's hole centre inset, the stock MountingHole_3.2mm_M3 courtyard radius, and G315's gap. */
-export const CORNER_RESERVE_MM = 5.0 + 3.45 + GAP_MM
+/** CR-BENCH-MOUNTING's hole centre inset and the stock MountingHole_3.2mm_M3 courtyard radius; the part gap is added to it. */
+const CORNER_HOLE_REACH_MM = 5.0 + 3.45
 /** The rotation every junction carries (placement-rules.json orientations.required). */
 const JUNCTION_ROTATION = 270
 
@@ -40,6 +44,27 @@ export interface FitBody extends BoundBody {
 }
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
+
+/**
+ * The approved minimum courtyard-to-courtyard gap, placement-rules.json separation.part_to_part.min_gap_mm (0 under
+ * G341: courtyards may touch). Read, never defaulted: a typed figure here is how this module carried G315's 2 mm
+ * after nothing else did. Zero is accepted, unlike tools/pcb/courtyard-rule.ts's minPartGapMm, because touching is
+ * this board's rule.
+ */
+export function partGapMm(rules: unknown, where: string): number {
+  const separation = isRecord(rules) ? rules["separation"] : undefined
+  const partToPart = isRecord(separation) ? separation["part_to_part"] : undefined
+  const value = isRecord(partToPart) ? partToPart["min_gap_mm"] : undefined
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    throw new Error(`${where}: no non-negative separation.part_to_part.min_gap_mm. The zone-fit bounds grow each courtyard by half of it and read it from the approved rules rather than default it, because a defaulted gap is a spacing nobody ruled.`)
+  }
+  return value
+}
+
+/** A board corner's reserve along an edge: the corner hole's courtyard reach and the part gap past it. */
+export function cornerReserveMm(gap: number): number {
+  return CORNER_HOLE_REACH_MM + gap
+}
 
 function openRing(ring: readonly GeometryPoint[]): readonly GeometryPoint[] {
   const first = ring[0]
@@ -71,10 +96,10 @@ export function grownArea(ring: readonly GeometryPoint[], r: number): number {
   return convex ? area + perimeter * r + Math.PI * r * r : (Math.sqrt(area) + r * Math.sqrt(Math.PI)) ** 2
 }
 
-function bodyGrown(b: BoundBody): number {
+function bodyGrown(b: BoundBody, growth: number): number {
   const ring = b.courtyard[0]
   if (ring === undefined || b.courtyard.length !== 1) throw new Error(`${WHERE}: ${b.ref} has ${b.courtyard.length} courtyard rings, not one`)
-  return grownArea(ring, GROWTH_MM)
+  return grownArea(ring, growth)
 }
 
 /** A junction's length along a north or south edge at rotation 270: its courtyard's extent along its pads (local y). */
@@ -118,15 +143,16 @@ const bodyOf = (bodies: readonly FitBody[], ref: string): FitBody => {
 }
 
 /** The room along an edge for a zone spanning [a0, a1] of an edge `length` long: its tolerance either side, a corner hole's reserve at a board corner. */
-export function edgeAvailable(a0: number, a1: number, length: number): number {
-  const start = a0 <= 1e-9 ? CORNER_RESERVE_MM : a0 - ZONE_TOLERANCE_MM
-  const end = a1 >= length - 1e-9 ? length - CORNER_RESERVE_MM : a1 + ZONE_TOLERANCE_MM
+export function edgeAvailable(a0: number, a1: number, length: number, gap: number): number {
+  const reserve = cornerReserveMm(gap)
+  const start = a0 <= 1e-9 ? reserve : a0 - ZONE_TOLERANCE_MM
+  const end = a1 >= length - 1e-9 ? length - reserve : a1 + ZONE_TOLERANCE_MM
   return end - start
 }
 
-/** The run of wire pads `refs` along `edge`: each junction's length there and G315's gap between neighbours. */
-function run(bodies: readonly FitBody[], refs: readonly string[], edge: string): number {
-  return refs.reduce((sum, r) => sum + alongEdge(bodyOf(bodies, r), edge), 0) + GAP_MM * Math.max(0, refs.length - 1)
+/** The run of wire pads `refs` along `edge`: each junction's length there and the part gap between neighbours. */
+function run(bodies: readonly FitBody[], refs: readonly string[], edge: string, gap: number): number {
+  return refs.reduce((sum, r) => sum + alongEdge(bodyOf(bodies, r), edge), 0) + gap * Math.max(0, refs.length - 1)
 }
 
 /**
@@ -146,26 +172,28 @@ export function projectEdgeClearance(kicadPro: string, text: string): number {
 /**
  * The width floor any layout of zones needs (module comment), rounded DOWN to 0.01 mm so the written figure never
  * exceeds the necessary bound. THE ROOM THE GROWN SHAPES SHARE: a courtyard may lie as near the outline as the board's
- * edge clearance `edge`, so its 1 mm-grown shape may reach (1 - edge) past it; on every side the grown shapes share the
- * outline grown by (GROWTH - edge), (W + 2g)(H + 2g) with g = 1 - 0.5 = 0.5 here (re-review N-3). THE LOCKED ANCHORS'
+ * edge clearance `edge`, so its gap/2-grown shape may reach (gap/2 - edge) past it; on every side the grown shapes share
+ * the outline grown by (gap/2 - edge), (W + 2g)(H + 2g); g = 0 - 0.5 = -0.5 under G341 (1 - 0.5 = 0.5 at G315's 2 mm,
+ * re-review N-3). THE LOCKED ANCHORS'
  * OVERHANG: the intent's must_lock parts (J1, J2, J19) are allowed further past the outline by the legality budget, and
  * they stand at a fixed distance from the edge at every size, so the part of each one's grown bounding box that lies
  * beyond that shared room, measured on the committed board of width `boardWidth`, is taken off the need. A bounding box
  * holds its shape, so this takes off at least the shape's own outside area and the bound stays necessary.
  */
-export function widthFloor(bodies: readonly FitBody[], intent: unknown, edge: number, boardWidth: number): { readonly area: number; readonly southEdge: number; readonly northEdge: number; readonly value: number } {
+export function widthFloor(bodies: readonly FitBody[], intent: unknown, edge: number, boardWidth: number, gap: number): { readonly area: number; readonly southEdge: number; readonly northEdge: number; readonly value: number } {
   const parts = bodies.filter((b) => !b.boardOnly)
   const split = lowerBoundAreas(parts)
   const H = EURORACK_PANEL_SIDE_MM
-  const g = GROWTH_MM - edge
+  const growth = gap / 2
+  const g = growth - edge
   const anchors = new Set(isRecord(intent) && Array.isArray(intent["must_lock"]) ? intent["must_lock"].map(String) : [])
   /** The area of a grown anchor's bounding box outside the shared room [-g, W + g] x [-g, H + g]. */
   const outside = (b: FitBody): number => {
     const ring = b.courtyard[0] ?? []
-    const x0 = Math.min(...ring.map((p) => p.x)) - GROWTH_MM
-    const x1 = Math.max(...ring.map((p) => p.x)) + GROWTH_MM
-    const y0 = Math.min(...ring.map((p) => p.y)) - GROWTH_MM
-    const y1 = Math.max(...ring.map((p) => p.y)) + GROWTH_MM
+    const x0 = Math.min(...ring.map((p) => p.x)) - growth
+    const x1 = Math.max(...ring.map((p) => p.x)) + growth
+    const y0 = Math.min(...ring.map((p) => p.y)) - growth
+    const y1 = Math.max(...ring.map((p) => p.y)) + growth
     const inX = Math.max(0, Math.min(x1, boardWidth + g) - Math.max(x0, -g))
     const inY = Math.max(0, Math.min(y1, H + g) - Math.max(y0, -g))
     return (x1 - x0) * (y1 - y0) - inX * inY
@@ -173,21 +201,22 @@ export function widthFloor(bodies: readonly FitBody[], intent: unknown, edge: nu
   const grown = (refs: readonly string[]): number =>
     refs.reduce((sum, r) => {
       const b = bodyOf(parts, r)
-      return sum + bodyGrown(b) - (anchors.has(r) ? outside(b) : 0)
+      return sum + bodyGrown(b, growth) - (anchors.has(r) ? outside(b) : 0)
     }, 0)
   const top = grown(split.topOnly)
   const either = grown(split.eitherFace)
   const area = Math.max(top / (H + 2 * g) - 2 * g, (top + either) / (2 * (H + 2 * g)) - 2 * g)
   const { edges } = parse(intent)
   const on = (edge: string): readonly string[] => [...edges].filter(([ref, e]) => e === edge && ref !== "J19").map(([ref]) => ref)
-  const southEdge = run(parts, on("south"), "south") + 2 * CORNER_RESERVE_MM
-  const northEdge = run(parts, on("north"), "north") + 2 * CORNER_RESERVE_MM
+  const southEdge = run(parts, on("south"), "south", gap) + 2 * cornerReserveMm(gap)
+  const northEdge = run(parts, on("north"), "north", gap) + 2 * cornerReserveMm(gap)
   return { area, southEdge, northEdge, value: Math.floor(Math.max(area, southEdge, northEdge) * 100) / 100 }
 }
 
 /** Every way this intent's zones cannot hold their parts at depth `w` (necessary conditions only); empty when they can. */
-export function zoneFindings(intent: unknown, bodies: readonly FitBody[], w: number): readonly string[] {
+export function zoneFindings(intent: unknown, bodies: readonly FitBody[], w: number, gap: number): readonly string[] {
   const H = EURORACK_PANEL_SIDE_MM
+  const growth = gap / 2
   let resolved: Readonly<Record<string, unknown>>
   try {
     resolved = resolveIntentZones(intent, { x0: 0, y0: 0, x1: w, y1: H }, "floorplan-intent.json")
@@ -204,14 +233,14 @@ export function zoneFindings(intent: unknown, bodies: readonly FitBody[], w: num
     const z = zones.get(block.name)
     if (z === undefined) continue
     const [x0, y0, x1, y1] = [z[0] ?? 0, z[1] ?? 0, z[2] ?? 0, z[3] ?? 0]
-    const need = block.refs.reduce((sum, r) => sum + bodyGrown(bodyOf(bodies, r)), 0)
-    const room = (x1 - x0 + 2 * (ZONE_TOLERANCE_MM + GROWTH_MM)) * (y1 - y0 + 2 * (ZONE_TOLERANCE_MM + GROWTH_MM))
+    const need = block.refs.reduce((sum, r) => sum + bodyGrown(bodyOf(bodies, r), growth), 0)
+    const room = (x1 - x0 + 2 * (ZONE_TOLERANCE_MM + growth)) * (y1 - y0 + 2 * (ZONE_TOLERANCE_MM + growth))
     if (need > room) out.push(`${block.name}: its grown courtyards need ${need.toFixed(1)} mm2 and the zone holds ${room.toFixed(1)}`)
     for (const edge of ["north", "south", "east", "west"]) {
       const refs = block.refs.filter((r) => edges.get(r) === edge)
       if (refs.length === 0) continue
-      const span = edge === "north" || edge === "south" ? edgeAvailable(x0, x1, w) : edgeAvailable(y0, y1, H)
-      const needRun = run(bodies, refs, edge)
+      const span = edge === "north" || edge === "south" ? edgeAvailable(x0, x1, w, gap) : edgeAvailable(y0, y1, H, gap)
+      const needRun = run(bodies, refs, edge, gap)
       if (needRun > span) out.push(`${block.name}: its ${refs.length} wire pad group(s) need ${needRun.toFixed(2)} mm along the ${edge} edge and the zone has ${span.toFixed(2)}`)
     }
   }
@@ -219,11 +248,11 @@ export function zoneFindings(intent: unknown, bodies: readonly FitBody[], w: num
 }
 
 /** The first depth, on a 0.1 mm grid from 80 to 406.4, at which the intent's zones meet every necessary condition. */
-export function firstFitDepth(intent: unknown, bodies: readonly FitBody[]): { readonly depth: number; readonly binding: string } {
+export function firstFitDepth(intent: unknown, bodies: readonly FitBody[], gap: number): { readonly depth: number; readonly binding: string } {
   let last: readonly string[] = []
   for (let tenth = 800; tenth <= EURORACK_MAX_DEPTH_MM * 10 + 1e-6; tenth++) {
     const w = tenth / 10
-    const findings = zoneFindings(intent, bodies, w)
+    const findings = zoneFindings(intent, bodies, w, gap)
     if (findings.length === 0) return { depth: w, binding: last[0] ?? "none: the intent fits from 80 mm" }
     last = findings
   }

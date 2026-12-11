@@ -2,9 +2,13 @@
  * THE h7 SEED BENCH BOARD'S CUSTOM DESIGN RULES, drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_dru, generated
  * from the approved placement-rules.json (h7 Seed bench board plan, Task 9 fix round 1, review I-1 and I-6).
  *
- * 1. G315's hand-assembly spacing: KiCad's courtyard_clearance at separation.part_to_part.min_gap_mm, exactly the rule
- *    text tools/pcb/courtyard-rule.ts writes (reported as courtyards_overlap), so the 2 mm is held by DRC as well as by
- *    the placer's --clearance.
+ * 1. The part spacing, owner decision G341 (docs/h7-seed-bench/decisions.md CR-BENCH-PART-SPACING-COURTYARD): KiCad's
+ *    courtyard_clearance at separation.part_to_part.min_gap_mm, 0 on this board, so courtyards may touch and never
+ *    overlap (reported as courtyards_overlap at error). Until G341 this was G315's 2 mm, written with
+ *    tools/pcb/courtyard-rule.ts's text; that writer refuses a zero gap because for pt2399-core a zero there would be a
+ *    spacing nobody ruled, so the bench writes its own rule, under its own name, from the same field. KiCad's built-in
+ *    courtyards_overlap check would also catch an overlap without it; the rule is written anyway so the approved figure
+ *    is stated in the file the run binds, and the test shows it firing on an overlap and silent on a touch.
  * 2. G312's "no copper, part or silkscreen may sit under the washer" (docs/standards/pcbway-fab-rules.md), for the
  *    silkscreen, which the washer rule areas do not cover: silkscreen at least (envelope - hole) / 2 from each mounting
  *    hole's NPTH pad, (7.0 - 3.2) / 2 = 1.9 from anchors.mounting_holes, so none reaches inside the 3.5 washer radius.
@@ -24,10 +28,13 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import { courtyardRuleText } from "../../../tools/pcb/courtyard-rule.ts"
 import { mountingHoleRule } from "../../../tools/pcb/mounting-hardware.ts"
+import { partGapMm } from "./zone-fit.ts"
 
 export const WASHER_SILK_RULE = "no silkscreen under a washer"
+
+/** G341's rule name, which KiCad quotes back in every courtyards_overlap it reports. */
+export const COURTYARD_RULE = "courtyards touch, never overlap (G341)"
 
 /** G339: the parts whose standard footprints carry 0.15 mm component-hole rings (FACTS.md, "The rule option (ii)"). */
 export const THIN_RING_PARTS = ["J19", "Q1", "Q3", "Q4", "Q5"] as const
@@ -59,12 +66,26 @@ function standardFootprintRules(): readonly string[] {
   ]
 }
 
+/** The version line and G341's courtyard rule, at the approved separation.part_to_part.min_gap_mm. */
+export function benchCourtyardRuleText(rules: unknown, where: string): string {
+  return [
+    "(version 1)",
+    "",
+    `(rule "${COURTYARD_RULE}"`,
+    "\t(constraint courtyard_clearance",
+    `\t\t(min ${mm(partGapMm(rules, where))}))`,
+    "\t(severity error)",
+    ")",
+    "",
+  ].join("\n")
+}
+
 /** The whole .kicad_dru for the bench board, from the approved rules. */
 export function benchDruText(rules: unknown, where: string): string {
   const hole = mountingHoleRule(rules, where)
   const clearance = (hole.envelopeDiameterMm - hole.holeDiameterMm) / 2
   return [
-    courtyardRuleText(rules, where),
+    benchCourtyardRuleText(rules, where),
     `(rule "${WASHER_SILK_RULE}"`,
     `\t(constraint silk_clearance (min ${mm(clearance)}))`,
     "\t(condition \"B.Pad_Type == 'NPTH, mechanical'\")",

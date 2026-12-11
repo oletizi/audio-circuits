@@ -7,8 +7,8 @@
  * and the model or the geometry drift apart:
  *  - the blocks: every model part in exactly one block, each block by the cut its note states;
  *  - the envelope: the Eurorack bounds of outline-size.ts and the west panel edge (R2);
- *  - at every candidate depth the size search can stage (80 to 406.4 in 5 mm steps, and the maximum): every zone
- *    resolves, no two zones on one face overlap, the seed zone holds the Seed's plan and its sockets' courtyards at
+ *  - at every candidate depth the size search can stage (80 to 406.4 in 5 mm steps, and the maximum) at which the zones
+ *    have area (140 up since G341; below it the resolver refuses by name): every zone resolves, no two zones on one face overlap, the seed zone holds the Seed's plan and its sockets' courtyards at
  *    that size's pose, and the four ground loops are in four different quadrants;
  *  - every junction group and J19 is declared on an edge its zone touches;
  *  - the decap rule: the bound caps are the rail-test caps plus R29's three, less C1 and C2 (the intent's stated cut).
@@ -97,14 +97,28 @@ const BOUNDS = declaredSizeBounds(RAW, FILE)
 const MIN = BOUNDS?.width.min ?? NaN
 
 test("the envelope is the Eurorack bounds the size search steps through, with the panel on the west edge (R2) and the parts' floor (R18; h7-seed-bench-zone-fit.test.ts re-derives it)", () => {
-  expect(BOUNDS).toEqual({ width: { min: 140.61, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
+  expect(BOUNDS).toEqual({ width: { min: 80.94, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
 })
 
 /** Every depth the size search can stage: 80 (its area bound) up in 5 mm steps, and the maximum. */
 const ALL_DEPTHS: readonly number[] = [...Array.from({ length: Math.floor((EURORACK_MAX_DEPTH_MM - 80) / DEPTH_STEP_MM) + 1 }, (_, i) => 80 + i * DEPTH_STEP_MM), EURORACK_MAX_DEPTH_MM]
-/** The depths the intent resolves at: at or above its declared width.min (R18). */
-const DEPTHS: readonly number[] = ALL_DEPTHS.filter((w) => w >= MIN)
 const H = EURORACK_PANEL_SIDE_MM
+/**
+ * Whether the intent's zones resolve at depth `w`: undefined when they do, the resolver's refusal when they do not.
+ * At G315's 2 mm the declared width.min (the parts' floor, R18) was above the depth the zones first resolve at, so every
+ * depth at or above it resolved. G341 lowered the parts' floor to 80.94, below the zones' own: the codec_pads zone is
+ * empty or inverted below 137.3, so those depths are refused by the resolver, by name, rather than by the bound.
+ */
+function refusal(w: number): string | undefined {
+  try {
+    resolveIntentZones(RAW, { x0: 0, y0: 0, x1: w, y1: H }, FILE)
+    return undefined
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error)
+  }
+}
+/** The depths the intent resolves at: at or above its declared width.min (R18) and where its zones have area. */
+const DEPTHS: readonly number[] = ALL_DEPTHS.filter((w) => w >= MIN && refusal(w) === undefined)
 
 test("every candidate depth below the zones' floor is refused by name; every one at or above it resolves", () => {
   for (const w of ALL_DEPTHS) {
@@ -112,7 +126,17 @@ test("every candidate depth below the zones' floor is refused by name; every one
     if (w < MIN) expect(() => requireDeclaredSizeBounds(RAW, bounds, FILE, "candidate")).toThrow(/width/)
     else expect(requireDeclaredSizeBounds(RAW, bounds, FILE, "candidate")?.width.min).toBe(MIN)
   }
-  expect(DEPTHS[0]).toBe(145)
+  expect(DEPTHS[0]).toBe(140)
+})
+
+test("between the parts' floor and the zones' own, every candidate depth is refused by the resolver naming the codec_pads zone; from the first that resolves, all do", () => {
+  const above = ALL_DEPTHS.filter((w) => w >= MIN)
+  const first = DEPTHS[0] ?? NaN
+  for (const w of above) {
+    if (w < first) expect(refusal(w)).toMatch(/codec_pads is empty or inverted/)
+    else expect(refusal(w)).toBeUndefined()
+  }
+  expect(above[0]).toBe(85)
 })
 
 test("beside means within reach: seed_side within 30 of the Seed, codec_pads wholly over the codec path, the relay driver in the relays' column", () => {

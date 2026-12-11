@@ -2,9 +2,10 @@
  * WHERE THE BENCH BOARD'S INTENT FIRST FITS, FROM THE PARTS (h7 Seed bench board plan, Task 9 fix round 2, ruling R18).
  *
  * Every figure here is re-derived on each run from the committed board's courtyards (pcbnew), the junction footprints'
- * courtyards and G315's 2 mm, never transcribed:
+ * courtyards and the approved part gap (placement-rules.json separation.part_to_part: 0 under G341, which replaced G315's
+ * 2 mm on this board), never transcribed:
  * - the width floor the intent declares (envelope.size_bounds_mm.width.min): the larger of two conditions any layout of
- *   zones must meet, the top-face courtyards grown 1 mm a side fitting the board, and the south edge's wire-pad run
+ *   zones must meet, the top-face courtyards grown half the gap a side fitting the board, and the south edge's wire-pad run
  *   fitting between its corner holes;
  * - the first depth at which every zone of the approved intent can hold its parts' grown courtyards and every edge
  *   zone its junctions' run. This is a NECESSARY condition, not a packing: it is where the size search should start
@@ -17,12 +18,15 @@ import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { declaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
 import { DEPTH_STEP_MM, OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
-import { CORNER_RESERVE_MM, edgeAvailable, firstFitDepth, grownArea, projectEdgeClearance, widthFloor, zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { cornerReserveMm, edgeAvailable, firstFitDepth, grownArea, partGapMm, projectEdgeClearance, widthFloor, zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
 const INTENT_PATH = path.join(DIR, "floorplan-intent.json")
 const INTENT: unknown = JSON.parse(fs.readFileSync(INTENT_PATH, "utf8"))
 const BODIES = readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb"))
+const RULES_PATH = path.join(DIR, "placement-rules.json")
+/** The approved part gap, read: 0 under G341 (courtyards may touch). */
+const GAP = partGapMm(JSON.parse(fs.readFileSync(RULES_PATH, "utf8")), RULES_PATH)
 /**
  * The committed board's width from its own Edge.Cuts, not from OUTLINE_SIZE (Task 9 criteria review n-8; Task 10
  * resolution R-c): widthFloor credits the locked anchors' overhang against the board the bodies were read from, so its
@@ -44,20 +48,27 @@ test("a convex courtyard grown 1 mm a side is its area, plus its perimeter, plus
   expect(grownArea(notch, 1)).toBeCloseTo((Math.sqrt(area) + Math.sqrt(Math.PI)) ** 2, 9)
 })
 
-test("an edge's room for wire pads leaves a corner hole's courtyard and G315's 2 mm clear at a board corner", () => {
-  expect(CORNER_RESERVE_MM).toBeCloseTo(5.0 + 3.45 + 2.0, 9)
-  expect(edgeAvailable(0, 60, 200)).toBeCloseTo(60.5 - CORNER_RESERVE_MM, 9)
-  expect(edgeAvailable(60, 140, 200)).toBeCloseTo(81, 9)
-  expect(edgeAvailable(140, 200, 200)).toBeCloseTo(200 - CORNER_RESERVE_MM - 139.5, 9)
+test("the part gap is the approved rules' figure: 0 under G341, so the courtyards are not grown", () => {
+  expect(GAP).toBe(0)
+  expect(() => partGapMm({ separation: { part_to_part: {} } }, "x")).toThrow(/never|not default|rather than default/)
+  expect(() => partGapMm({ separation: { part_to_part: { min_gap_mm: -0.1 } } }, "x")).toThrow(/non-negative/)
+})
+
+test("an edge's room for wire pads leaves a corner hole's courtyard and the part gap clear at a board corner", () => {
+  expect(cornerReserveMm(GAP)).toBeCloseTo(5.0 + 3.45 + GAP, 9)
+  expect(cornerReserveMm(2.0)).toBeCloseTo(10.45, 9)
+  expect(edgeAvailable(0, 60, 200, GAP)).toBeCloseTo(60.5 - cornerReserveMm(GAP), 9)
+  expect(edgeAvailable(60, 140, 200, GAP)).toBeCloseTo(81, 9)
+  expect(edgeAvailable(140, 200, 200, GAP)).toBeCloseTo(200 - cornerReserveMm(GAP) - 139.5, 9)
 })
 
 const EDGE = projectEdgeClearance(path.join(DIR, "h7-seed-bench.kicad_pro"), fs.readFileSync(path.join(DIR, "h7-seed-bench.kicad_pro"), "utf8"))
 
-test("the grown shapes share the outline grown by 1 mm less the board's edge clearance; the locked anchors' overhang is credited", () => {
+test("the grown shapes share the outline grown by half the gap less the board's edge clearance; the locked anchors' overhang is credited", () => {
   expect(EDGE).toBe(0.5)
-  const floor = widthFloor(BODIES, INTENT, EDGE, BOARD_WIDTH)
-  // never above the bound with the room taken as the outline itself (the round-2 figure), and below it by the room term
-  const tight = widthFloor(BODIES, INTENT, 1.0, BOARD_WIDTH)
+  const floor = widthFloor(BODIES, INTENT, EDGE, BOARD_WIDTH, GAP)
+  // never above the bound with a tighter room (a larger edge clearance), and below it by the room term
+  const tight = widthFloor(BODIES, INTENT, EDGE + 0.5, BOARD_WIDTH, GAP)
   expect(floor.area).toBeLessThan(tight.area)
   // the declared figure is rounded DOWN, so it never exceeds what the parts need
   expect(floor.value).toBeLessThanOrEqual(Math.max(floor.area, floor.southEdge, floor.northEdge))
@@ -65,18 +76,20 @@ test("the grown shapes share the outline grown by 1 mm less the board's edge cle
 })
 
 test("the declared width floor is the larger of the grown-area and the south-edge run bounds, re-derived", () => {
-  const floor = widthFloor(BODIES, INTENT, EDGE, BOARD_WIDTH)
+  const floor = widthFloor(BODIES, INTENT, EDGE, BOARD_WIDTH, GAP)
   console.log(`width floor: grown area ${floor.area.toFixed(2)} mm, south edge run ${floor.southEdge.toFixed(2)} mm, north edge run ${floor.northEdge.toFixed(2)} mm`)
-  // the review's hand sum from the library rectangles, 72.24 + 2 x 10.45 = 93.14; pcbnew's courtyards give 93.08
-  expect(floor.southEdge).toBeCloseTo(93.1, 1)
+  // at G315's 2 mm the review's hand sum from the library rectangles was 72.24 + 2 x 10.45 = 93.14 and pcbnew's courtyards
+  // gave 93.08; with G341's 0 the junctions' runs lose the 2 mm between neighbours and at each corner
+  expect(widthFloor(BODIES, INTENT, EDGE, BOARD_WIDTH, 2.0).southEdge).toBeCloseTo(93.1, 1)
+  expect(floor.southEdge).toBeCloseTo(79.1, 1)
   expect(floor.value).toBeGreaterThanOrEqual(floor.southEdge)
   expect(declaredSizeBounds(INTENT, INTENT_PATH)?.width.min).toBe(floor.value)
 })
 
 test("the intent first fits at the depth reported here; the provisional outline is the first 5 mm step at or above it", () => {
-  const fit = firstFitDepth(INTENT, BODIES)
+  const fit = firstFitDepth(INTENT, BODIES, GAP)
   console.log(`first fit: ${fit.depth.toFixed(1)} mm deep (binding: ${fit.binding})`)
-  expect(zoneFindings(INTENT, BODIES, fit.depth)).toEqual([])
-  expect(zoneFindings(INTENT, BODIES, fit.depth - 0.1).length).toBeGreaterThan(0)
+  expect(zoneFindings(INTENT, BODIES, fit.depth, GAP)).toEqual([])
+  expect(zoneFindings(INTENT, BODIES, fit.depth - 0.1, GAP).length).toBeGreaterThan(0)
   expect(OUTLINE_SIZE.width).toBe(Math.ceil(fit.depth / DEPTH_STEP_MM) * DEPTH_STEP_MM)
 }, 60000)

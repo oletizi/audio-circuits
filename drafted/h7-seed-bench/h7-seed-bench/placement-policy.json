@@ -39,7 +39,7 @@
       }
     ],
     "reported_not_rejecting": "Findings at severity `warn`. None is configured; a rule moved to `warn` is an amendment to floorplan-intent.json, approved like it.",
-    "outside_the_grader": "REQUIRED, each a named check of every run (tools/pcb/run-checks.ts and run-checks-layout.ts) that must pass beside this predicate, because the grader cannot make it: (1) `drc-routed`, KiCad DRC on the routed board with the board's approved .kicad_dru, which carries G315's 2 mm courtyard clearance (courtyards_overlap at error) and G312's no-silkscreen-under-a-washer rule (silk_over_copper at error naming 'no silkscreen under a washer'; placement-rules.json separation.part_to_part and anchors.mounting_holes); (2) `orientations`, every junction J22-J37 at rotation 270 with its silkscreen drawn at 270, and J19 at 90 (placement-rules.json orientations.required); (3) `anchors-unmoved`, the Seed's socket pair and J19 at their exact poses; (4) `faces`, every fitted part on the top face; (5) `heights` and `volumes`, part-body interference and the Seed's and J19's volumes, J19's plug among them. A run that lists any of these as fail or refused is rejected whatever this predicate says. Every rule the criteria state now names a check that can fail it."
+    "outside_the_grader": "REQUIRED, each a named check of every run (tools/pcb/run-checks.ts and run-checks-layout.ts) that must pass beside this predicate, because the grader cannot make it: (1) `drc-routed`, KiCad DRC on the routed board with the board's approved .kicad_dru, which carries G341's courtyard rule, courtyards may touch but never overlap (courtyard_clearance min 0, courtyards_overlap at error) and G312's no-silkscreen-under-a-washer rule (silk_over_copper at error naming 'no silkscreen under a washer'; placement-rules.json separation.part_to_part and anchors.mounting_holes); (2) `orientations`, every junction J22-J37 at rotation 270 with its silkscreen drawn at 270, and J19 at 90 (placement-rules.json orientations.required); (3) `anchors-unmoved`, the Seed's socket pair and J19 at their exact poses; (4) `faces`, every fitted part on the top face; (5) `heights` and `volumes`, part-body interference and the Seed's and J19's volumes, J19's plug among them. A run that lists any of these as fail or refused is rejected whatever this predicate says. Every rule the criteria state now names a check that can fail it."
   },
 
   "operations": {
@@ -95,7 +95,7 @@
         { "flag": "--emit-intent", "reason": "It writes an intent READ OFF the board, which grades clean by construction: the layout would author its own criteria." },
         { "flag": "--declare-classes", "reason": "A modifier of --emit-intent." },
         { "flag": "--exit-zero", "reason": "Reports violations and exits 0. A failed check must never look like a passing one." },
-        { "flag": "--clearance", "reason": "Grades legality at a clearance other than the board's own copper clearance. G315's 2 mm is held by the PLACER's clearance and KiCad's courtyard rule, not this one." },
+        { "flag": "--clearance", "reason": "Grades legality at a clearance other than the board's own copper clearance. G341's courtyard spacing (courtyards may touch, never overlap) is held by the PLACER's clearance and KiCad's courtyard rule, not this one." },
         { "flag": "--board-edge-clearance", "reason": "The board's own min_copper_edge_clearance (docs/standards/pcbway-fab-rules.md) is the figure to grade at; the edge_connector bands and the legality budget in floorplan-intent.json are stated in its terms." },
         { "flag": "--group-by", "reason": "Every block is declared by `refs` from the circuit model; a derived group would take membership from the layout." },
         { "flag": "--allow-unplaced", "reason": "Grades a board the grader judges unplaced. A candidate is placed; an unplaced board's grade is a census, not a verdict." }
@@ -112,8 +112,8 @@
         },
         {
           "flag": "--clearance",
-          "value": "2.0",
-          "reason": "G315, the owner's 2 mm finger spacing for hand assembly (\"Use 2mm min spacing\"; placement-rules.json separation.part_to_part). The placer's one --clearance is both its minimum courtyard gap and its different-net pad clearance; 2.0 is above the board's 0.25 copper clearance, so it loosens nothing. Written explicitly, never left to the placer's default, which is the copper clearance and is how part spacing once inherited a copper rule nobody chose (G315)."
+          "value": "0.25",
+          "reason": "G341, the owner's decision for this board (\"remove my 2 mm rule in favor of industry best practices\"; placement-rules.json separation.part_to_part; docs/h7-seed-bench/decisions.md CR-BENCH-PART-SPACING-COURTYARD): courtyards may touch but not overlap. The placer's one --clearance is both its minimum courtyard gap and its different-net pad clearance (.tools/krt/py_placer/placement/legality.py), so it is set to the board's copper clearance, 0.25 (docs/standards/pcbway-fab-rules.md), and courtyards then sit at least 0.25 apart - 0.25 stricter than the rule, stated rather than hidden. Written explicitly, never left to the placer's default, because a default that happens to equal the copper clearance is how part spacing once inherited a copper rule nobody chose (G315). G315's 2 mm no longer applies to this board (G341) and still governs other boards."
         }
       ],
       "allowed": [
@@ -128,7 +128,7 @@
       ],
       "forbidden": [
         { "flag": "--max-displacement", "value": "on the first pass", "reason": "The first pass's input is the parking block; bounding moves from it would make the parking block the floorplan." },
-        { "flag": "--clearance", "value": "any value but 2.0", "reason": "Below 2.0 breaks G315; above it is a spacing nobody ruled." },
+        { "flag": "--clearance", "value": "any value but 0.25", "reason": "Below the board's copper clearance lets different-net pads touch; above it is a spacing nobody ruled (G341)." },
         { "flag": "--board-edge-clearance", "reason": "The board's own edge clearance is the figure." }
       ],
       "post_conditions": [
@@ -182,7 +182,7 @@
   },
 
   "custom_design_rules": {
-    "kicad_dru": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_dru, generated from the approved placement-rules.json by `bun circuits/h7-seed-bench/layout/drc-rules.ts --write` and held equal to it byte for byte by tests/circuits/h7-seed-bench-drc-rules.test.ts. Two rules: G315's 2 mm courtyard clearance (exactly tools/pcb/courtyard-rule.ts's text) and G312's no silkscreen under a washer (silk_clearance 1.9 from each mounting hole's NPTH pad).",
+    "kicad_dru": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_dru, generated from the approved placement-rules.json by `bun circuits/h7-seed-bench/layout/drc-rules.ts --write` and held equal to it byte for byte by tests/circuits/h7-seed-bench-drc-rules.test.ts. Its rules: G341's courtyard rule, courtyards may touch but never overlap (courtyard_clearance min 0, from placement-rules.json separation.part_to_part); G312's no silkscreen under a washer (silk_clearance 1.9 from each mounting hole's NPTH pad); and G339's three rules for copper inside one standard footprint.",
     "why": "It is a graded input like the intent, the rules and this policy: pcb-board.json declares it as customRules, so tools/pcb/approval-record.ts refuses a run unless APPROVAL.md carries its sha256, and every run binds it in its input set (kicad-dru). It is authored here, before approval, so the layout agent never writes an input it is graded by."
   },
 

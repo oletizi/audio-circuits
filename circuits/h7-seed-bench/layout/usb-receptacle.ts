@@ -16,6 +16,9 @@
  *   1.77 round them), G315's 2.0 spacing follows, and J19's courtyard reaches 5.275 above its mouth centre (local x
  *   8.25 less 2.975): 9.361 + 2.0 + 5.275 = 16.636, rounded up to 17.0. The two plug sections (12.85 across, the USB
  *   Type-C specification's recommended receptacle-centre spacing) then stand 17.0 apart, clear of each other.
+ *   G341 later removed G315's 2.0 on this board (courtyards may touch, placement-rules.json separation.part_to_part);
+ *   the pose is the owner-accepted anchor (G337) and is NOT re-derived from the smaller gap: 17.0 leaves J19's courtyard
+ *   2.364 from J2's, which meets G341 with room, and its other reason, the two plug sections clear, is unchanged.
  */
 import type { AnchorPose } from "../../../tools/pcb/board-geometry.ts"
 import type { LayoutVolume } from "../../../tools/pcb/layout-data.ts"

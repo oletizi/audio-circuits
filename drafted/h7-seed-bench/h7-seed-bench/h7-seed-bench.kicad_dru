@@ -1,8 +1,8 @@
 (version 1)
 
-(rule "hand assembly courtyard clearance"
+(rule "courtyards touch, never overlap (G341)"
 	(constraint courtyard_clearance
-		(min 2mm))
+		(min 0mm))
 	(severity error)
 )
 
