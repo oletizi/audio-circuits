@@ -15,12 +15,22 @@ import { measureWindow } from "../../lib/sim/level-sweep.ts"
 import { runTransient } from "../../lib/sim/transient.ts"
 import type { TransientSettings } from "../../lib/sim/transient-stimulus.ts"
 
-const WINDOW_CYCLES = 20
-const POINTS_PER_CYCLE = 64
+export const WINDOW_CYCLES = 20
+export const POINTS_PER_CYCLE = 64
 const MIN_STOP_CYCLES = 2 * WINDOW_CYCLES
 const STOP_CANDIDATES_SECONDS: readonly number[] = [0.5, 1, 2, 4]
 // ngspice's first saved sample lands up to one step after tstart, so saving starts early.
-const SAVE_MARGIN_STEPS = 2
+export const SAVE_MARGIN_STEPS = 2
+
+// The approved settling rule, shared with the C6 timing measurement: the change of the AC RMS
+// between the earlier and the later 20-cycle window, relative to the later one.
+export function windowRelativeChange(earlier: number, later: number): number {
+  return Math.abs(later - earlier) / later
+}
+
+export function isSettled(relativeChange: number): boolean {
+  return relativeChange < SETTLED_RELATIVE
+}
 
 export interface SettledPoint {
   readonly inputRms: number
@@ -73,7 +83,7 @@ async function measureStop(variant: VariantId, perturbation: Perturbation, frequ
     inputRms: inLater.acRms,
     outputRms: outLater.acRms,
     outputMean: outLater.mean,
-    relativeChange: Math.abs(outLater.acRms - outEarlier.acRms) / outLater.acRms,
+    relativeChange: windowRelativeChange(outEarlier.acRms, outLater.acRms),
   }
 }
 
@@ -89,13 +99,13 @@ export async function settledLevel(variant: VariantId, perturbation: Perturbatio
         + `${perturbation.id}, ${frequencyHz} Hz, ${rmsVolts} V RMS input, stop ${stop} s`)
     }
     last = { stop, measure }
-    if (measure.relativeChange < SETTLED_RELATIVE) break
+    if (isSettled(measure.relativeChange)) break
   }
   if (last === undefined) throw new Error("settledLevel: no stop was run")
   const { stop, measure } = last
   return {
     inputRms: measure.inputRms, outputRms: measure.outputRms, outputMean: measure.outputMean,
-    settled: measure.relativeChange < SETTLED_RELATIVE, relativeChange: measure.relativeChange,
+    settled: isSettled(measure.relativeChange), relativeChange: measure.relativeChange,
     stopSeconds: stop, wallSeconds: (Date.now() - started) / 1000,
   }
 }

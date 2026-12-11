@@ -14,6 +14,11 @@ const POINT: SettledPoint = {
   inputRms: 1, outputRms: 2, outputMean: 0, settled: true, relativeChange: 0, stopSeconds: 0.5, wallSeconds: 0,
 }
 
+// A level job must never take a C6 step measurement.
+async function noStep(): Promise<never> {
+  throw new Error("a level job must not take a step measurement")
+}
+
 function tempLog(): string {
   return path.join(mkdtempSync(path.join(tmpdir(), "cat22-jobs-")), "job.jsonl")
 }
@@ -81,7 +86,7 @@ describe("measurement manifest and the log", () => {
     const changed = { ...m, files: { ...m.files, "bun.lock": "0".repeat(64) } }
     const log = tempLog()
     writeFileSync(log, headerLine("abc", changed, C3_JOB))
-    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest, assertSource: () => {} }
+    const deps = { measure: async () => POINT, measureStep: noStep, path: log, manifest: measurementManifest, assertSource: () => {} }
     await expect(runJob(C3_JOB, "def", deps)).rejects.toThrow(/manifest mismatch.*bun\.lock/)
   })
 
@@ -90,7 +95,7 @@ describe("measurement manifest and the log", () => {
     const changed = { ...m, runtime: { ...m.runtime, engine: "0.0.0-other" } }
     const log = tempLog()
     writeFileSync(log, headerLine("abc", changed, C3_JOB))
-    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest, assertSource: () => {} }
+    const deps = { measure: async () => POINT, measureStep: noStep, path: log, manifest: measurementManifest, assertSource: () => {} }
     await expect(runJob(C3_JOB, "def", deps)).rejects.toThrow(/manifest mismatch.*engine/)
   })
 
@@ -112,7 +117,7 @@ describe("measurement manifest and the log", () => {
   test("runJob refuses, before writing a header, when the source differs from the launch commit", async () => {
     const log = tempLog()
     const deps = {
-      measure: async () => POINT, path: log, manifest: measurementManifest,
+      measure: async () => POINT, measureStep: noStep, path: log, manifest: measurementManifest,
       assertSource: (commit: string) => { throw new Error(`measurement files differ from launch commit ${commit}: bun.lock`) },
     }
     await expect(runJob(C3_JOB, "def", deps)).rejects.toThrow(/measurement files differ from launch commit def: bun\.lock/)
@@ -136,6 +141,7 @@ describe("runJob", () => {
     const calls: number[] = []
     const deps = {
       measure: async (_v: string, _p: unknown, _hz: number, rms: number) => { calls.push(rms); return POINT },
+      measureStep: noStep,
       path: log,
       manifest: measurementManifest,
       assertSource: () => {},
@@ -153,7 +159,7 @@ describe("runJob", () => {
   test("a fresh job writes the header with the launch commit", async () => {
     const log = tempLog()
     const job: Job = { kind: "c4", variant: "stock", perturbation: "nominal", frequencyHz: 20 }
-    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest, assertSource: () => {} }
+    const deps = { measure: async () => POINT, measureStep: noStep, path: log, manifest: measurementManifest, assertSource: () => {} }
     await runJob(job, "def", deps)
     const read = readJobLog(log, jobLevels(C3_JOB))
     expect(read.launchCommit).toBe("def")

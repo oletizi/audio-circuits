@@ -105,14 +105,25 @@ export interface JobRecord {
   readonly point: SettledPoint
 }
 
-export interface JobLog {
+export interface Log<R> {
   readonly launchCommit: string
   readonly manifest: JobManifest
   readonly job: Record<string, unknown>
-  readonly records: readonly JobRecord[]
+  readonly records: readonly R[]
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+export type JobLog = Log<JobRecord>
+
+// How one job kind's records are recognised and keyed: `keys` are the records the job plans,
+// `noun` names a key in errors ("level", "step").
+export interface RecordSchema<R> {
+  readonly noun: string
+  readonly keys: readonly string[]
+  readonly is: (value: unknown) => value is R
+  readonly keyOf: (record: R) => string
+}
+
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
@@ -124,14 +135,24 @@ function isManifest(value: unknown): value is JobManifest {
 
 const POINT_NUMBERS = ["inputRms", "outputRms", "outputMean", "relativeChange", "stopSeconds", "wallSeconds"] as const
 
-function isRecord(value: unknown): value is JobRecord {
+function isLevelRecord(value: unknown): value is JobRecord {
   if (!isObject(value) || typeof value.level !== "number" || !isObject(value.point)) return false
   const point = value.point
   return typeof point.settled === "boolean" && POINT_NUMBERS.every((k) => typeof point[k] === "number")
 }
 
-// Strict: a malformed line throws, naming the line.
-export function readJobLog(file: string, allowedLevels: readonly number[]): JobLog {
+export function levelKey(level: number): string {
+  return String(level)
+}
+
+// The records of a level-keyed job (C3, C4, g4-refined): one per level.
+export function levelSchema(levels: readonly number[]): RecordSchema<JobRecord> {
+  return { noun: "level", keys: levels.map(levelKey), is: isLevelRecord, keyOf: (r) => levelKey(r.level) }
+}
+
+// Strict: a malformed line, a record of another kind, a key the job does not plan and a
+// duplicate key all throw, naming the line.
+export function readLog<R>(file: string, schema: RecordSchema<R>): Log<R> {
   const text = readFileSync(file, "utf8")
   if (text.length > 0 && !text.endsWith("\n")) {
     throw new Error(`${file}: the final line is unterminated (a killed process left a partial record). `
@@ -151,14 +172,21 @@ export function readJobLog(file: string, allowedLevels: readonly number[]): JobL
   if (!isObject(header) || typeof header.launchCommit !== "string" || !isManifest(header.manifest) || !isObject(header.job)) {
     throw new Error(`${file} line 1: not a log header`)
   }
-  const records: JobRecord[] = []
-  const seen = new Set<number>()
+  const { noun } = schema
+  const records: R[] = []
+  const seen = new Set<string>()
   parsed.slice(1).forEach((value, i) => {
-    if (!isRecord(value)) throw new Error(`${file} line ${i + 2}: not a job record`)
-    if (!allowedLevels.includes(value.level)) throw new Error(`${file} line ${i + 2}: level ${value.level} is not a level of this job`)
-    if (seen.has(value.level)) throw new Error(`${file} line ${i + 2}: duplicate level ${value.level}`)
-    seen.add(value.level)
+    if (!schema.is(value)) throw new Error(`${file} line ${i + 2}: not a ${noun} record`)
+    const key = schema.keyOf(value)
+    if (!schema.keys.includes(key)) throw new Error(`${file} line ${i + 2}: ${noun} ${key} is not a ${noun} of this job`)
+    if (seen.has(key)) throw new Error(`${file} line ${i + 2}: duplicate ${noun} ${key}`)
+    seen.add(key)
     records.push(value)
   })
   return { launchCommit: header.launchCommit, manifest: header.manifest, job: header.job, records }
+}
+
+// A level-keyed log.
+export function readJobLog(file: string, allowedLevels: readonly number[]): JobLog {
+  return readLog(file, levelSchema(allowedLevels))
 }

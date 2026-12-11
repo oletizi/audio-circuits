@@ -1,14 +1,17 @@
 // The job plan of the reference curves' transient measurements, and the resumable job runner.
-// One job is one (kind, variant, perturbation, frequency); its log holds one record per level.
+// One job is one (kind, variant, perturbation, frequency); its log holds one record per level
+// (C3, C4, g4-refined) or one per C6 (sequence, step).
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import type { VariantId } from "../../circuits/cat22/reference/format.ts"
 import { NOMINAL, PERTURBATIONS } from "../../circuits/cat22/reference/network.ts"
 import type { Perturbation } from "../../circuits/cat22/reference/network.ts"
-import { assertMeasurementMatchesCommit, manifestDifference, measurementManifest, readJobLog } from "./job-log.ts"
-import type { JobManifest } from "./job-log.ts"
+import { assertMeasurementMatchesCommit, levelKey, levelSchema, manifestDifference, measurementManifest, readLog } from "./job-log.ts"
+import type { JobManifest, RecordSchema } from "./job-log.ts"
 import { settledLevel } from "./settled.ts"
 import type { SettledPoint } from "./settled.ts"
+import { C6_RECORD_SCHEMA, c6RecordKey, c6Steps, measureStep } from "./timing.ts"
+import type { C6Record, C6Step } from "./timing.ts"
 
 export type JobKind = "c3" | "c4" | "c6" | "g4-refined"
 
@@ -69,9 +72,11 @@ export function logPath(job: Job): string {
 }
 
 export type MeasureFn = (variant: VariantId, perturbation: Perturbation, frequencyHz: number, rmsVolts: number) => Promise<SettledPoint>
+export type StepMeasureFn = (variant: VariantId, perturbation: Perturbation, frequencyHz: number, step: C6Step) => Promise<C6Record>
 
 export interface RunDeps {
   readonly measure: MeasureFn
+  readonly measureStep: StepMeasureFn
   readonly path: string
   readonly manifest: () => JobManifest
   // Throws unless the measurement files equal those of the given launch commit.
@@ -79,7 +84,15 @@ export interface RunDeps {
 }
 
 export function jobDeps(job: Job): RunDeps {
-  return { measure: settledLevel, path: logPath(job), manifest: measurementManifest, assertSource: assertMeasurementMatchesCommit }
+  return {
+    measure: settledLevel, measureStep, path: logPath(job), manifest: measurementManifest,
+    assertSource: assertMeasurementMatchesCommit,
+  }
+}
+
+// The keys of the records a job's log holds when the job is done, in run order.
+export function jobRecordKeys(job: Job): readonly string[] {
+  return job.kind === "c6" ? C6_RECORD_SCHEMA.keys : jobLevels(job).map(levelKey)
 }
 
 function perturbationOf(job: Job): Perturbation {
@@ -93,29 +106,60 @@ function sameJob(logged: Record<string, unknown>, job: Job): boolean {
     && logged.perturbation === job.perturbation && logged.frequencyHz === job.frequencyHz
 }
 
-export async function runJob(job: Job, launchCommit: string, deps: RunDeps): Promise<void> {
+// A job's records: how its log is read, and one measurement per planned key, in run order.
+interface RecordPlan<R> {
+  readonly schema: RecordSchema<R>
+  readonly entries: readonly { readonly key: string; readonly measure: () => Promise<R> }[]
+}
+
+function levelPlan(job: Job, perturbation: Perturbation, measure: MeasureFn): RecordPlan<{ level: number; point: SettledPoint }> {
   const levels = jobLevels(job)
-  const perturbation = perturbationOf(job)
+  return {
+    schema: levelSchema(levels),
+    entries: levels.map((level) => ({
+      key: levelKey(level),
+      measure: async () => ({ level, point: await measure(job.variant, perturbation, job.frequencyHz, 10 ** (level / 20)) }),
+    })),
+  }
+}
+
+function c6Plan(job: Job, perturbation: Perturbation, measure: StepMeasureFn): RecordPlan<C6Record> {
+  return {
+    schema: C6_RECORD_SCHEMA,
+    entries: c6Steps().map((step) => ({
+      key: c6RecordKey(step),
+      measure: () => measure(job.variant, perturbation, job.frequencyHz, step),
+    })),
+  }
+}
+
+async function runPlan<R>(job: Job, launchCommit: string, deps: RunDeps, plan: RecordPlan<R>): Promise<void> {
   const manifest = deps.manifest()
-  const done = new Set<number>()
+  const done = new Set<string>()
   let sourceCommit = launchCommit
   if (existsSync(deps.path)) {
-    const log = readJobLog(deps.path, levels)
+    const log = readLog(deps.path, plan.schema)
     sourceCommit = log.launchCommit
     if (!sameJob(log.job, job)) throw new Error(`${deps.path}: job mismatch, the log is for ${JSON.stringify(log.job)}`)
     const difference = manifestDifference(log.manifest, manifest)
     if (difference !== null) throw new Error(`manifest mismatch in ${deps.path}: ${difference}`)
-    for (const r of log.records) done.add(r.level)
+    for (const r of log.records) done.add(plan.schema.keyOf(r))
   } else {
     deps.assertSource(sourceCommit)
     mkdirSync(path.dirname(deps.path), { recursive: true })
     writeFileSync(deps.path, `${JSON.stringify({ launchCommit, manifest, job })}\n`)
   }
-  for (const level of levels) {
-    if (done.has(level)) continue
+  for (const entry of plan.entries) {
+    if (done.has(entry.key)) continue
     deps.assertSource(sourceCommit)
-    const point = await deps.measure(job.variant, perturbation, job.frequencyHz, 10 ** (level / 20))
-    appendFileSync(deps.path, `${JSON.stringify({ level, point })}\n`)
+    const record = await entry.measure()
+    appendFileSync(deps.path, `${JSON.stringify(record)}\n`)
   }
   writeFileSync(`${deps.path}.done`, `${new Date().toISOString()}\n`)
+}
+
+export async function runJob(job: Job, launchCommit: string, deps: RunDeps): Promise<void> {
+  const perturbation = perturbationOf(job)
+  if (job.kind === "c6") return runPlan(job, launchCommit, deps, c6Plan(job, perturbation, deps.measureStep))
+  return runPlan(job, launchCommit, deps, levelPlan(job, perturbation, deps.measure))
 }
