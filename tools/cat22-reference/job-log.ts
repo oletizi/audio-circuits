@@ -26,9 +26,22 @@ function walk(dir: string, out: string[]): void {
   }
 }
 
+function git(args: readonly string[]): string {
+  const run = Bun.spawnSync(["git", ...args], { cwd: ROOT })
+  if (run.exitCode !== 0) throw new Error(`git ${args.join(" ")} failed: ${run.stderr.toString().trim()}`)
+  return run.stdout.toString()
+}
+
+function isExcluded(rel: string): boolean {
+  return EXCLUDED_DIRS.some((d) => rel.startsWith(`${d}/`))
+}
+
 function measurementFiles(): readonly string[] {
-  const tree: string[] = []
-  for (const dir of TREE_ROOTS) walk(dir, tree)
+  const onDisk: string[] = []
+  for (const dir of TREE_ROOTS) walk(dir, onDisk)
+  // Files tracked at HEAD count too, so one deleted from the working tree is still named.
+  const tracked = git(["ls-files", "--", ...TREE_ROOTS]).split("\n").filter((f) => f !== "" && !isExcluded(f))
+  const tree = [...new Set([...onDisk, ...tracked])].sort()
   const explicit = [...TOOL_FILES.filter((f) => existsSync(path.join(ROOT, f))), ...ROOT_FILES]
   for (const f of ROOT_FILES) {
     if (!existsSync(path.join(ROOT, f))) throw new Error(`measurement file ${f} is missing`)
@@ -51,19 +64,25 @@ export function measurementManifest(): JobManifest {
   return { files, runtime: runtimeIdentity() }
 }
 
-function git(args: readonly string[]): string {
-  const run = Bun.spawnSync(["git", ...args], { cwd: ROOT })
-  if (run.exitCode !== 0) throw new Error(`git ${args.join(" ")} failed: ${run.stderr.toString().trim()}`)
-  return run.stdout.toString()
-}
-
-// HEAD, provided that no measurement file differs from it.
+// HEAD, provided that no measurement file (including one deleted from the working tree)
+// differs from it.
 export function launchCommit(): string {
   const dirty = git(["status", "--porcelain", "--", ...MEASUREMENT_FILES]).trim()
   if (dirty.length > 0) {
     throw new Error(`launchCommit: measurement files changed since HEAD; commit them first:\n${dirty}`)
   }
   return git(["rev-parse", "HEAD"]).trim()
+}
+
+// Throws "measurement files differ from launch commit", naming a file, when any measurement
+// file in the working tree (modified, deleted, or an untracked file in a measured root)
+// differs from `commit`.
+export function assertMeasurementMatchesCommit(commit: string): void {
+  const changed = git(["diff", "--name-only", commit, "--", ...MEASUREMENT_FILES]).split("\n").filter((f) => f !== "")
+  const untracked = git(["ls-files", "--others", "--exclude-standard", "--", ...TREE_ROOTS, ...TOOL_FILES, ...ROOT_FILES])
+    .split("\n").filter((f) => f !== "" && !isExcluded(f))
+  const first = changed[0] ?? untracked[0]
+  if (first !== undefined) throw new Error(`measurement files differ from launch commit ${commit}: ${first}`)
 }
 
 // The first difference between a logged manifest and the current one, or null.
@@ -112,8 +131,13 @@ function isRecord(value: unknown): value is JobRecord {
 }
 
 // Strict: a malformed line throws, naming the line.
-export function readJobLog(file: string): JobLog {
-  const lines = readFileSync(file, "utf8").split("\n").filter((l) => l.trim() !== "")
+export function readJobLog(file: string, allowedLevels: readonly number[]): JobLog {
+  const text = readFileSync(file, "utf8")
+  if (text.length > 0 && !text.endsWith("\n")) {
+    throw new Error(`${file}: the final line is unterminated (a killed process left a partial record). `
+      + "Recovery: truncate the file to its last complete line, then relaunch")
+  }
+  const lines = text.split("\n").filter((l) => l.trim() !== "")
   if (lines.length === 0) throw new Error(`${file}: empty log, no header`)
   const parsed = lines.map((line, i) => {
     try {
@@ -128,8 +152,12 @@ export function readJobLog(file: string): JobLog {
     throw new Error(`${file} line 1: not a log header`)
   }
   const records: JobRecord[] = []
+  const seen = new Set<number>()
   parsed.slice(1).forEach((value, i) => {
     if (!isRecord(value)) throw new Error(`${file} line ${i + 2}: not a job record`)
+    if (!allowedLevels.includes(value.level)) throw new Error(`${file} line ${i + 2}: level ${value.level} is not a level of this job`)
+    if (seen.has(value.level)) throw new Error(`${file} line ${i + 2}: duplicate level ${value.level}`)
+    seen.add(value.level)
     records.push(value)
   })
   return { launchCommit: header.launchCommit, manifest: header.manifest, job: header.job, records }

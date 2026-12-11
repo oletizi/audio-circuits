@@ -81,7 +81,7 @@ describe("measurement manifest and the log", () => {
     const changed = { ...m, files: { ...m.files, "bun.lock": "0".repeat(64) } }
     const log = tempLog()
     writeFileSync(log, headerLine("abc", changed, C3_JOB))
-    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest }
+    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest, assertSource: () => {} }
     await expect(runJob(C3_JOB, "def", deps)).rejects.toThrow(/manifest mismatch.*bun\.lock/)
   })
 
@@ -90,14 +90,39 @@ describe("measurement manifest and the log", () => {
     const changed = { ...m, runtime: { ...m.runtime, engine: "0.0.0-other" } }
     const log = tempLog()
     writeFileSync(log, headerLine("abc", changed, C3_JOB))
-    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest }
+    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest, assertSource: () => {} }
     await expect(runJob(C3_JOB, "def", deps)).rejects.toThrow(/manifest mismatch.*engine/)
+  })
+
+  test("an unterminated final line throws, naming the log and the recovery", () => {
+    const log = tempLog()
+    writeFileSync(log, headerLine("abc", measurementManifest(), C3_JOB) + recordLine(-60) + '{"level":-59')
+    expect(() => readJobLog(log, jobLevels(C3_JOB))).toThrow(/unterminated.*truncate/s)
+  })
+
+  test("readJobLog rejects a duplicate level and a level outside the job", () => {
+    const dup = tempLog()
+    writeFileSync(dup, headerLine("abc", measurementManifest(), C3_JOB) + recordLine(-60) + recordLine(-60))
+    expect(() => readJobLog(dup, jobLevels(C3_JOB))).toThrow(/duplicate level -60/)
+    const foreign = tempLog()
+    writeFileSync(foreign, headerLine("abc", measurementManifest(), C3_JOB) + recordLine(-59.5))
+    expect(() => readJobLog(foreign, jobLevels(C3_JOB))).toThrow(/level -59\.5 is not a level/)
+  })
+
+  test("runJob refuses, before writing a header, when the source differs from the launch commit", async () => {
+    const log = tempLog()
+    const deps = {
+      measure: async () => POINT, path: log, manifest: measurementManifest,
+      assertSource: (commit: string) => { throw new Error(`measurement files differ from launch commit ${commit}: bun.lock`) },
+    }
+    await expect(runJob(C3_JOB, "def", deps)).rejects.toThrow(/measurement files differ from launch commit def: bun\.lock/)
+    expect(existsSync(log)).toBe(false)
   })
 
   test("readJobLog throws naming a malformed line", () => {
     const log = tempLog()
     writeFileSync(log, headerLine("abc", measurementManifest(), C3_JOB) + recordLine(-60) + "{not json\n")
-    expect(() => readJobLog(log)).toThrow(/line 3/)
+    expect(() => readJobLog(log, jobLevels(C3_JOB))).toThrow(/line 3/)
   })
 })
 
@@ -113,11 +138,12 @@ describe("runJob", () => {
       measure: async (_v: string, _p: unknown, _hz: number, rms: number) => { calls.push(rms); return POINT },
       path: log,
       manifest: measurementManifest,
+      assertSource: () => {},
     }
     await runJob(C3_JOB, "def", deps)
     expect(calls.length).toBe(1)
     expect(calls[0]).toBeCloseTo(10 ** (9.5 / 20), 12)
-    const read = readJobLog(log)
+    const read = readJobLog(log, jobLevels(C3_JOB))
     expect(read.launchCommit).toBe("abc")
     expect(read.records.length).toBe(71)
     expect(existsSync(`${log}.done`)).toBe(true)
@@ -127,9 +153,9 @@ describe("runJob", () => {
   test("a fresh job writes the header with the launch commit", async () => {
     const log = tempLog()
     const job: Job = { kind: "c4", variant: "stock", perturbation: "nominal", frequencyHz: 20 }
-    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest }
+    const deps = { measure: async () => POINT, path: log, manifest: measurementManifest, assertSource: () => {} }
     await runJob(job, "def", deps)
-    const read = readJobLog(log)
+    const read = readJobLog(log, jobLevels(C3_JOB))
     expect(read.launchCommit).toBe("def")
     expect(read.records.length).toBe(5)
   })

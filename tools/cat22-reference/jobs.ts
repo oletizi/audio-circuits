@@ -5,7 +5,7 @@ import * as path from "node:path"
 import type { VariantId } from "../../circuits/cat22/reference/format.ts"
 import { NOMINAL, PERTURBATIONS } from "../../circuits/cat22/reference/network.ts"
 import type { Perturbation } from "../../circuits/cat22/reference/network.ts"
-import { manifestDifference, measurementManifest, readJobLog } from "./job-log.ts"
+import { assertMeasurementMatchesCommit, manifestDifference, measurementManifest, readJobLog } from "./job-log.ts"
 import type { JobManifest } from "./job-log.ts"
 import { settledLevel } from "./settled.ts"
 import type { SettledPoint } from "./settled.ts"
@@ -74,10 +74,12 @@ export interface RunDeps {
   readonly measure: MeasureFn
   readonly path: string
   readonly manifest: () => JobManifest
+  // Throws unless the measurement files equal those of the given launch commit.
+  readonly assertSource: (launchCommit: string) => void
 }
 
 export function jobDeps(job: Job): RunDeps {
-  return { measure: settledLevel, path: logPath(job), manifest: measurementManifest }
+  return { measure: settledLevel, path: logPath(job), manifest: measurementManifest, assertSource: assertMeasurementMatchesCommit }
 }
 
 function perturbationOf(job: Job): Perturbation {
@@ -96,18 +98,22 @@ export async function runJob(job: Job, launchCommit: string, deps: RunDeps): Pro
   const perturbation = perturbationOf(job)
   const manifest = deps.manifest()
   const done = new Set<number>()
+  let sourceCommit = launchCommit
   if (existsSync(deps.path)) {
-    const log = readJobLog(deps.path)
+    const log = readJobLog(deps.path, levels)
+    sourceCommit = log.launchCommit
     if (!sameJob(log.job, job)) throw new Error(`${deps.path}: job mismatch, the log is for ${JSON.stringify(log.job)}`)
     const difference = manifestDifference(log.manifest, manifest)
     if (difference !== null) throw new Error(`manifest mismatch in ${deps.path}: ${difference}`)
     for (const r of log.records) done.add(r.level)
   } else {
+    deps.assertSource(sourceCommit)
     mkdirSync(path.dirname(deps.path), { recursive: true })
     writeFileSync(deps.path, `${JSON.stringify({ launchCommit, manifest, job })}\n`)
   }
   for (const level of levels) {
     if (done.has(level)) continue
+    deps.assertSource(sourceCommit)
     const point = await deps.measure(job.variant, perturbation, job.frequencyHz, 10 ** (level / 20))
     appendFileSync(deps.path, `${JSON.stringify({ level, point })}\n`)
   }

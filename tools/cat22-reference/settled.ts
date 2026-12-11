@@ -84,6 +84,10 @@ export async function settledLevel(variant: VariantId, perturbation: Perturbatio
   let last: { stop: number; measure: StopMeasure } | undefined
   for (const stop of stops) {
     const measure = await measureStop(variant, perturbation, frequencyHz, rmsVolts, stop)
+    if (!Number.isFinite(measure.relativeChange)) {
+      throw new Error(`settledLevel: non-finite relative change (output RMS ${measure.outputRms} V) for ${variant}, `
+        + `${perturbation.id}, ${frequencyHz} Hz, ${rmsVolts} V RMS input, stop ${stop} s`)
+    }
     last = { stop, measure }
     if (measure.relativeChange < SETTLED_RELATIVE) break
   }
