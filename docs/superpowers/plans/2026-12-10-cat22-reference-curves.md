@@ -58,7 +58,7 @@
   | C2 | ±3 deg (stock) | 20 Hz-20 kHz |
   | C2 | ±2 deg (studio trick) | 252 Hz-20 kHz; none at or below 200 Hz |
   | C1 pin 4 own phase | no tolerance | |
-  | C6 | 10%, **provisional** (approved 2026-12-11 as ±10% model agreement; Task 7 Step 3) | valid afterDrive t10/t90 times, stock and studio trick |
+  | C6 | **±10%, approved** (operator, 2026-12-11) as model agreement; this row was "10%, provisional" until then (Task 7 Step 3) | valid afterDrive t10/t90 times (non-null cells), stock and studio trick. Raw times are a reference measurement, not validated |
 
   - Single-band and direct-path variants carry `internalCorrectnessOnly: true`.
   - Fidelity tolerances apply to stock and studio trick only. The direct path is the C1/C3 denominator, and the direct-path rows of C1/C3 carry ±0.5 dB as stated in the proposal row "Direct-path unity response".
@@ -361,8 +361,8 @@
     - `none`: the threshold is never crossed before the stop. `seconds` is null.
     - `resolved`: exactly one crossing, after the first cycle. `seconds` is interpolated linearly between cycle values.
   - `stepTimes(envelope, atSeconds, frequencyHz): { raw: Measure; afterDrive: Measure; peakProgress: number }`, with `Measure = { t10: Crossing; t90: Crossing; resolutionLimited: boolean }`. (As ruled during implementation; `docs/cat22/reference-curves.md`, "C6 record contents", has the details and supersedes the earlier text here.)
-    - `raw` is the approved measurement: the raw pin 4 envelope, 10% and 90% of its whole change from the pre-step value. The final value is the mean of the last 20 cycles.
-    - `afterDrive` is a separately labelled diagnostic: the same thresholds over the change from the first whole cycle after the step to the final value. It shows the detector's evolution after the drive step.
+    - *Historical (superseded 2026-12-11: C6 is validated on `afterDrive`, and `raw` is a reference measurement only; see the C6 row of the tolerance table and Task 7 Step 3).* `raw` is the approved measurement: the raw pin 4 envelope, 10% and 90% of its whole change from the pre-step value. The final value is the mean of the last 20 cycles.
+    - *Historical (superseded 2026-12-11: `afterDrive` is the validated C6 measurement).* `afterDrive` is a separately labelled diagnostic: the same thresholds over the change from the first whole cycle after the step to the final value. It shows the detector's evolution after the drive step.
     - `resolutionLimited`, per measure, is true when a resolved `t90 - t10` spans fewer than 3 cycles.
     - Settling is judged on the trace, not the envelope: the 0.2% rule on two whole 20-cycle windows.
   - A C6 record per (sequence, step): `{ sequence, step: "away" | "back", fromDbv, toDbv, raw, afterDrive, peakProgress, preSettled, preRelativeChange, settled, relativeChange, finalRms, envelope, wallSeconds }`. `envelope` is the stored per-cycle envelope (40 cycles before the step, every cycle after it), so a change to the timing definition is a re-analysis of the logs.
@@ -383,7 +383,7 @@
   - **A step with no change** (equal levels) throws "no change to time".
   - **`planJobs`** holds 28 C6 jobs, and each C6 log plans 8 records.
 - [ ] **Step 2:** Run the test. Expect FAIL.
-- [ ] **Step 3: Implement.** Write the fixture in Task 7: one series per (variant, frequency), coordinates `{ frequencyHz }`, with nominal perturbation only. Each row is one step: sequence, step, fromDbv, toDbv; for raw and afterDrive, the t10 and t90 seconds (null where invalid) with their statuses and `resolutionLimited`; preSettled and settled. So a reader never mistakes an invalid time for a measurement. The tolerance is 10%, provisional; the notes and method text label `afterDrive` a diagnostic. Export the relative-spread function from `timing.ts`; Task 7 uses it.
+- [ ] **Step 3: Implement.** Write the fixture in Task 7: one series per (variant, frequency), coordinates `{ frequencyHz }`, with nominal perturbation only. Each row is one step: sequence, step, fromDbv, toDbv; for raw and afterDrive, the t10 and t90 seconds (null where invalid) with their statuses and `resolutionLimited`; preSettled and settled. So a reader never mistakes an invalid time for a measurement. *Historical, superseded 2026-12-11:* the tolerance was written as 10%, provisional, with `afterDrive` labelled a diagnostic. **Now:** ±10% approved on the valid afterDrive times (non-null cells), and `raw` is a reference measurement; the shipped fixtures and README carry this (Task 7 Step 3). Export the relative-spread function from `timing.ts`; Task 7 uses it.
 - [ ] **Step 4:** Run the test and the typecheck. Commit, leak check, push.
 - [ ] **Step 5: Launch the full run**, detached: `nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1 &`.
   - Create `docs/cat22/reference-curves.md` with a "Run" section recording the launch commit and the job counts.
@@ -411,7 +411,7 @@
   - `sensitivity.json` records each C6 time at the seven perturbations.
   - Per (variant, frequency, step, measure, threshold), it records the spread: Task 6's `relativeSpread`, max |perturbed - nominal| / nominal over the valid perturbed times, with `range` ((largest - smallest) / nominal) recorded beside it. Only valid times count: Task 6, "Timing validity", plus a writer-level rule (`writerValidTime`, `tools/cat22-reference/c6-curve.ts`) applying the same 3-cycle resolution rule. Where the partner crossing in the same measure is not resolved, a time under 3 cycles after the step is resolution-limited. The C6 fixture uses the same rule. The record lists every excluded time with its reason.
   - `reference-curves.md` gets a section "Timing sensitivity: a proposal for the operator". From raw only, it proposes a timing tolerance no tighter than the largest relative spread among valid times, rounded up to a whole percent, labelled **proposed, for operator approval**; if no raw time is valid it proposes none and says so. It states how many times were excluded and why. It shows the `afterDrive` diagnostic separately, labelled as such and carrying no proposal; whether afterDrive may stand in for raw is left to the operator. See `docs/cat22/reference-curves.md` for the details.
-  - C6's tolerance stays 10% provisional until the operator approves.
+  - *Historical:* C6's tolerance stays 10% provisional until the operator approves. (Approved 2026-12-11; see the last bullet of this step.)
   - **Superseded in part by an operator decision (2026-12-11).** C6's timing basis is `afterDrive`; raw is kept as a reference measurement (it times the drive step). The section is now "Timing sensitivity and the proposed C6 tolerance". It proposes two afterDrive figures: A without VTO -4 V, and B over all six perturbations. See `docs/cat22/reference-curves.md`.
   - **Resolved by operator decision (2026-12-11):** C6's tolerance is ±10%, approved, as model agreement on the valid afterDrive times; A and B are not approved and are kept as evidence of hardware uncertainty. The section is now "Timing sensitivity and the C6 tolerance" (`docs/cat22/reference-curves.md`).
 - [ ] **Step 4: Phase sensitivity, (b).**
@@ -435,7 +435,7 @@
 - the sha256 of each file;
 - the statement that refreshing them is an explicit, committed step and the build never fetches them (§4);
 - that every curve is Reconstruction agreement;
-- the approved tolerances, and C6's provisional status (C6 since approved at ±10% model agreement, 2026-12-11).
+- the approved tolerances, including C6: ±10% model agreement on the valid afterDrive t10/t90 times (non-null cells), stock and studio trick (approved 2026-12-11; before that this line read "C6's provisional status").
 
 - [ ] **Step 1:** Copy the files. Compute the sha256 sums and write `VENDORED.md`.
 - [ ] **Step 2:** Verify that each copied file's sha256 equals the audio-circuits file at the recorded commit (`git -C <audio-circuits> show <commit>:<path> | shasum -a 256`).
