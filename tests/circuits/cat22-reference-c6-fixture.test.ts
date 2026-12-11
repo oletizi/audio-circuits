@@ -132,7 +132,7 @@ describe("writer timing validity", () => {
 })
 
 describe("C6 fixture", () => {
-  test("one series per variant and frequency at nominal, eight rows each, provisional 10%", () => {
+  test("one series per variant and frequency at nominal, eight rows each, approved 10% model agreement", () => {
     const fixture = buildC6Fixture(writeLogs(), MANIFEST, provenance)
     expect(validateFixture(JSON.parse(JSON.stringify(fixture))).curve).toBe("C6")
     expect(fixture.series.length).toBe(4)
@@ -141,15 +141,17 @@ describe("C6 fixture", () => {
     expect(s.rows.length).toBe(8)
     expect(s.rows.map((r) => `${r[0]}/${r[1]}`)).toEqual(c6Steps().map((x) => `${x.sequence}/${x.step}`))
     expect(fixture.tolerances).toHaveLength(1)
-    expect(fixture.tolerances[0]).toMatchObject({ plusMinus: 10, unit: "percent", status: "provisional" })
+    expect(fixture.tolerances[0]).toMatchObject({ plusMinus: 10, unit: "percent", status: "approved" })
     expect(fixture.provenance.method.analysis).toBe("transient, level step")
     expect(fixture.provenance.method.stimulus).toMatch(/its own run/)
     expect(fixture.provenance.method.stimulus).toMatch(/settled away level/)
     expect(fixture.notes.join(" ")).toMatch(/afterDrive is the primary timing measure/)
     expect(fixture.notes.join(" ")).toMatch(/raw is a reference measurement/)
-    expect(fixture.tolerances[0]?.appliesTo).toMatch(/^afterDrive t10 and t90/)
-    expect(fixture.tolerances[0]?.note).toMatch(/Two figures are proposed, for operator approval/)
-    expect(fixture.tolerances[0]?.note).toContain("Timing sensitivity and the proposed C6 tolerance")
+    expect(fixture.tolerances[0]?.appliesTo).toBe("valid afterDrive t10/t90 times (non-null cells), stock and studio trick")
+    expect(fixture.tolerances[0]?.note).toMatch(/^Model agreement against the nominal model, approved by the operator on 2026-12-11/)
+    expect(fixture.tolerances[0]?.note).toContain("Timing sensitivity and the C6 tolerance")
+    expect(fixture.notes.join(" ")).toMatch(/a C6 pass means the timing matches the nominal model, not a real CAT22/)
+    expect(JSON.stringify({ t: fixture.tolerances, n: fixture.notes, m: fixture.provenance.method })).not.toMatch(/provisional|for operator approval/)
     expect(fixture.provenance.method.stimulus).toMatch(/afterDrive \(C6's timing basis/)
     expect(fixture.provenance.measurementCommit).toBe("commitA")
   })

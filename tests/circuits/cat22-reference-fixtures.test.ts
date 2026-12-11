@@ -47,6 +47,8 @@ describe("written fixtures", () => {
     for (const curve of ["C3", "C4", "C5"]) {
       expect(approved(curve).map((t) => [t.plusMinus, t.unit, t.status])).toEqual([[0.5, "dB", "approved"]])
     }
-    expect(approved("C6").map((t) => [t.plusMinus, t.unit, t.status])).toEqual([[10, "percent", "provisional"]])
+    expect(approved("C6").map((t) => [t.plusMinus, t.unit, t.status, t.appliesTo])).toEqual([
+      [10, "percent", "approved", "valid afterDrive t10/t90 times (non-null cells), stock and studio trick"],
+    ])
   })
 })

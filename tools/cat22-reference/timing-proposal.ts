@@ -1,13 +1,15 @@
-// The proposed C6 timing tolerance (operator decision 2026-12-11: afterDrive is C6's timing
-// basis). Over one set of perturbations, the figure is the largest relativeSpread among the
-// valid afterDrive times (writerValidTime), rounded up to a whole percent. Pure. Simulated.
-// Every figure is proposed, for operator approval.
+// Sensitivity-based C6 timing figures (afterDrive is C6's timing basis, operator decision
+// 2026-12-11). Over one set of perturbations, the figure is the largest relativeSpread among
+// the valid afterDrive times (writerValidTime), rounded up to a whole percent. Pure. Simulated.
+// The operator approved neither figure: C6's tolerance is a 10% model-agreement figure. These
+// are kept as evidence of hardware uncertainty.
 import { cause, groupTimingJobs, NOMINAL_ID, spreadEntry, stepKeys } from "./sensitivity.ts"
 import type { SpreadEntry, TimingJob } from "./sensitivity.ts"
 import type { Threshold } from "./timing.ts"
 
 const THRESHOLDS: readonly Threshold[] = ["t10", "t90"]
-export const PROPOSAL_STATUS = "proposed, for operator approval"
+export const PROPOSAL_STATUS = "not approved (operator decision 2026-12-11: C6's tolerance is a 10% model-agreement "
+  + "figure); kept as evidence of hardware uncertainty"
 
 export interface ProposalSpread {
   readonly at: string // "<variant> <frequency> Hz <sequence>/<step> <threshold>"

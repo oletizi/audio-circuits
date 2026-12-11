@@ -141,15 +141,16 @@ export function c6Series(variant: VariantId, frequencyHz: number, records: reado
   }
 }
 
-export const C6_SECTION = "\"Timing sensitivity and the proposed C6 tolerance\""
+export const C6_SECTION = "\"Timing sensitivity and the C6 tolerance\""
 
 export const C6_TOLERANCE: Tolerance = {
   quantity: "Detector timing: afterDrive t10 and t90, the detector's own response after the drive change",
   plusMinus: 10, unit: "percent",
-  appliesTo: "afterDrive t10 and t90 where valid; 1000 and 5000 Hz; stock and studio trick", status: "provisional",
-  note: "The §9.7 figure (within 10% of the characterised reference), kept provisional until the operator approves "
-    + "a figure. afterDrive is C6's timing basis by operator decision (2026-12-11). Two figures are proposed, for "
-    + `operator approval, in docs/cat22/reference-curves.md, section ${C6_SECTION}.`,
+  appliesTo: "valid afterDrive t10/t90 times (non-null cells), stock and studio trick", status: "approved",
+  note: "Model agreement against the nominal model, approved by the operator on 2026-12-11; like C1-C5, "
+    + "Reconstruction agreement, not fidelity to hardware. afterDrive is C6's timing basis (operator decision, "
+    + "2026-12-11). The sensitivity record shows the hardware uncertainty separately (docs/cat22/reference-curves.md, "
+    + `section ${C6_SECTION}).`,
 }
 
 const C6_STIMULUS = "Sine at pin 10 (ideal source, 0 ohm, 0 V offset) at 1000 and 5000 Hz, its level stepped at 2 s; "
@@ -182,6 +183,9 @@ const C6_NOTES: readonly string[] = [
   + "measurement (it times the drive step): the direct path carries the step to pin 4 within the first cycle, so "
   + "raw times the input step at any resolution. The column order is unchanged (raw columns first); read the "
   + "afterDrive columns as the measurement.",
+  "The ±10% tolerance is model agreement: a C6 pass means the timing matches the nominal model, not a real CAT22. "
+  + "C6 timing depends strongly on FET values that are Estimated (SPF321_SHUNT); the perturbed runs in "
+  + "docs/cat22/data/sensitivity.json show that hardware uncertainty, and it is not part of the tolerance.",
   "peakProgress is the largest raw progress after the step (0 at the pre-step level, 1 at the final level); "
   + "above 1 the envelope overshoots its final level.",
 ]

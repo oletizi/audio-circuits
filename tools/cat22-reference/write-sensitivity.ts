@@ -71,11 +71,13 @@ async function main(): Promise<void> {
       + "exclusion and its reason. spread = max |perturbed - nominal| / nominal (relativeSpread, timing.ts); "
       + "range = (largest - smallest) / nominal. By operator decision (2026-12-11) afterDrive is C6's timing "
       + "basis; raw is kept as a reference measurement (it times the drive step) and carries no proposal. "
-      + "timingProposals: the proposed C6 tolerance over the valid afterDrive times, the largest relativeSpread "
-      + "rounded up to a whole percent: A over the perturbations without VTO -4 V, B over all six. "
+      + "timingProposals: sensitivity-based figures over the valid afterDrive times, the largest relativeSpread "
+      + "rounded up to a whole percent: A over the perturbations without VTO -4 V, B over all six. The operator "
+      + "approved neither (2026-12-11) and chose a 10% model-agreement tolerance for C6; A and B are kept as "
+      + "evidence of hardware uncertainty (C6 timing depends strongly on Estimated FET values). "
       + "(b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), "
-      + "and the change of deltaDeg's minimum. Any proposal from these figures is proposed, for operator "
-      + "approval; no approved figure is changed. The C2 phase sweeps ran at the writer "
+      + "and the change of deltaDeg's minimum: evidence of hardware uncertainty; no approved figure is changed. "
+      + "The C2 phase sweeps ran at the writer "
       + "commit (provenance.writerCommit), whose frozen measurement files are identical to the launch commit's.",
     source: "tools/cat22-reference/write-sensitivity.ts",
     provenance: writerProvenance("derived",
