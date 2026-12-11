@@ -7,10 +7,11 @@
  * quote a figure (762.7 ms, 461.6 ms) quote what `hold.ts` computes, and each has a neighbouring
  * assertion that would fail if the figure moved for the wrong reason.
  */
-import { test, expect } from "bun:test"
-import { writeFileSync, mkdtempSync, rmSync } from "node:fs"
+import { test, expect, afterAll } from "bun:test"
+import { writeFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { vcoCurrentDrive } from "../../circuits/vco-current-drive/vco-current-drive.ts"
 import {
   LONGEST, NOMINAL, SHORTEST, holdSeconds, holdSecondsWithRise, peakGateVolts, permittedRiseSeconds,
@@ -22,6 +23,8 @@ import { NOMINAL as BUDGET_NOMINAL, sinkMilliamps } from "../../circuits/vco-cur
 import { ohmsOf } from "../../lib/model/read.ts"
 import { netOfPin, withCapacitance, withResistance } from "./network-probes.ts"
 import { pin6Volts, resetMilliseconds } from "./pt2399-datasheet.ts"
+
+afterAll(cleanUpTempScratch)
 
 const net = vcoCurrentDrive()
 
@@ -165,7 +168,7 @@ test("permittedRiseSeconds resolves the document from the module, whatever the w
 })
 
 test("permittedRiseSeconds refuses naming the sentinel line when it is gone or reshaped", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "hold-bench-"))
+  const dir = freshTempScratch("hold-bench-")
   try {
     const gone = path.join(dir, "gone.md")
     writeFileSync(gone, "# bench\n\nno sentinel here\n")

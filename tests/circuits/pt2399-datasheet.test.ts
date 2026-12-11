@@ -4,10 +4,10 @@
  * tests pin each figure to the document and pin the refusal when its anchor
  * is gone.
  */
-import { test, expect } from "bun:test"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { test, expect, afterAll } from "bun:test"
+import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import {
   DATASHEET,
   delayMillisecondsFor,
@@ -43,13 +43,15 @@ test("the delay law inverts the current law the fit states", () => {
   expect(delayMillisecondsFor(28.65 / (68.02 - 29.7))).toBeCloseTo(68.02, 1)
 })
 
+afterAll(cleanUpTempScratch)
+
 /** A copy of the real document with every line containing `needle` removed. */
 function copyWithout(needle: string): string {
   const kept = readFileSync(DATASHEET, "utf8")
     .split("\n")
     .filter((line) => !line.includes(needle))
     .join("\n")
-  const file = path.join(mkdtempSync(path.join(tmpdir(), "pt2399-datasheet-")), "DATASHEET.md")
+  const file = path.join(freshTempScratch("pt2399-datasheet-"), "DATASHEET.md")
   writeFileSync(file, kept)
   return file
 }

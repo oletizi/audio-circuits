@@ -74,8 +74,9 @@ test("vco_drive and the core's vco land on one net", () => {
   const pin6 = rig.components.find(c => c.id === u1)?.units[0]?.pins["6"]
   expect(pin6?.kind).toBe("net")
   if (pin6?.kind !== "net") return
-  // Three pins, one net. The core's header J1 pin 3 also carries VCO on the core board, so it is
-  // listed: the rig does not remove what the core already had.
+  // Three pins bind the drive to the core (D2's anode, R10's a, U1 pin 6), and a fourth belongs on
+  // the net by the core's own design: J1 pin 3, the header that brings pin 6 out to the drive. The
+  // rig does not remove what the core already had, so the exact set is these four.
   const j1 = prefixedName(CORE_PREFIX, "power_signal_header")
   expect(pinsOnNet(rig, pin6.net)).toEqual(
     [`${d2}:MAIN:anode`, `${r10}:MAIN:a`, `${u1}:MAIN:6`, `${j1}:MAIN:3`].sort(),
