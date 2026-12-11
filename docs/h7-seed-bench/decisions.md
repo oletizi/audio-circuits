@@ -810,6 +810,23 @@ Tests: `wide_zone` (70 resistors in one 194 x 20 mm zone): no part seated at red
 the patch 6 at reduced clearance and 2 outside. Cost if wrong: a part can land up to a zone's length from its zone centre where
 before it sat near it at a smaller gap; the seeding of a full zone costs more time.
 
+CR-BENCH-ENGINE-BOX-COMPARISON (controller ruling R33g)
+
+R33a ASKED FOR A MEASURED BOX COMPARISON OF THE R33 PLACER PATCHES. IT WAS NOT MEASURED. The two place_seed runs were
+on the unprepared box board, scratchpad placer-fix/box-base (the engine without the R33 placer patches) and
+placer-fix/box-new (the engine with them). Both were stopped, at 8h23m and 5h24m elapsed at 100% CPU (the controller's
+figures). Neither log got past its "Loading <board>" line:
+- box-new/place-seed.log has 4 lines (CMD, ENV KNOBS, the legality line, Loading).
+- box-base/place-seed.log has the same 4, then "place_seed exit 143", the stop.
+- box-base/grade.log is a usage error from check_floorplan.py; the run never graded.
+The bench placer seeds a candidate in under an hour.
+So R33a is MEASURED-ABSENT. Every "What changes for the box (R33a)" paragraph in the R33 placer entries above
+(CR-BENCH-ENGINE-EDGE-MARGIN, -DECAPS, -EDGE-ZONES, -EXCLUSIVE, -SEARCH-WINDOW) is ANALYSIS ONLY: reasoned from the code and
+the box's criteria, not checked on a box layout. The box was not checked. A box run through the committed runner cannot
+happen today either: it is refused before seeding (R30, tests/pcb/run-layout "seed input locks J1 and J2").
+PARKED: a measured box comparison once the box runner runs, or a diagnosis of the stall at "Loading" (not attempted).
+Cost if wrong: a box regression from the R33 patches stays unmeasured until the box is next laid out.
+
 CR-BENCH-ROUTE-ORDER
 
 Ruling R33 item 5 (the diagnosis's R1), tooling only, no engine patch. tools/pcb/run-layout.ts now routes in two route.py passes:
@@ -1049,18 +1066,32 @@ MEASUREMENT, not bookkeeping" - which enrols only nets with NO copper, so a part
 checked by `git show` only: v0.24.18 and the default branch (61dd9fb76, 2026-12-10) carry the same #293 print-only
 warning and the same zero-copper-only backstop. Not re-pinned (R33's reasoning). The repository carries
 tools/krt/patches/route-measured-reconcile.patch, the tenth krt.pin line: route.measured_open_nets names every
-in-scope net with two or more pads, some copper and no pour of its own that check_net_connectivity (the function #293
+net THIS RUN ROUTED (corrected, review m-1: the call site's net_ids has already had route.py's filter_already_routed
+applied, so a net in --nets that was connected when the run started and was skipped is not in it) with two or more pads, some copper and no pour of its own that check_net_connectivity (the function #293
 uses) finds open, and the final reconciliation enrols those not already in a bucket ("Measured-open backstop: ...
 enrolling"). Scope is the run's expanded --nets, so a "!"-negated net is never enrolled (R33d stands; R34a). Tests:
 tests/krt/route-measured-reconcile-patch.test.ts runs the engine on a throwaway board (an open net with copper is named;
 a joined net, a copperless one, a pour-owning one, a one-pad one and an out-of-scope one are not); measured on the engine
-with the patch reversed, the probe fails with "ImportError: cannot import name 'measured_open_nets'". Engine identity
+with the patch reversed, the probe fails with "ImportError: cannot import name 'measured_open_nets'". [REVIEW FIX ROUND,
+I-2: that alone tested a missing symbol, not the behaviour. tests/krt/reconcile-probe.py now runs route.py's own
+__main__ on a throwaway board whose plane finalize is wrapped to break, after it has run, a net the main pass connected
+(XNET, copper left on the board) and, in a second mode, the "!"-excluded YNET too. Patched: "Measured-open backstop ...
+enrolling: XNET", the final reconciliation retries "/GND, XNET", XNET ships connected, and YNET is never enrolled.
+Measured on a copy of the engine with the patch reversed (scratchpad routing-fix/engine-unpatched): no backstop, the
+reconciliation retries "/GND" alone, the run's JSON_SUMMARY_MIN names only /GND open, and XNET ships open - the C79 case;
+with YNET broken too, the unpatched run's gate rejects the run for the lost YNET. Why a wrapped finalize and not a real
+break: a finalize that breaks a net needs a congested board like the bench's; on a throwaway board its effect is
+reproduced, and the gate, the enrolment, the call site's scope, the reconcile sub-run and the summary are the engine's own.] Engine identity
 changed: build/krt/invocations.json re-recorded (`make krt-preflight`, all 5 operations held).
 What changes for the box (R33a): its runs use the same engine, so a box route whose finalize breaks a signal net would
 now retry it in the reconciliation instead of shipping it silently. It loosens no box criterion; a box run is refused
 before seeding today (R30).
-Cost if wrong: every route step's reconciliation measures each in-scope net once more (one connectivity check per net),
-and a net the model calls open where KiCad's exact fill connects it is retried needlessly.
+Cost if wrong: every route step's reconciliation measures each routed net once more (one connectivity check per net;
+measured 0.15 s over the 201 nets of run-r4's whole-board board, review m-7), an enrolled net costs its own retry in the
+reconcile sub-run, and a net the model calls open where KiCad's exact fill connects it is retried needlessly. Not covered
+(m-1): a net connected before the run, skipped, then broken by the finalize is not enrolled; on this board R33c's "!"
+exclusions and the closing pass make every such net hands-off, so none can be broken. Noted here and in krt.pin rather
+than in the patch's docstring: editing the patch changes the engine identity mid size search (R34g).
 
 CR-BENCH-ROUTE-DIAGNOSIS (Task 10, routing at the codec; what was open on run-fix3 and why)
 
@@ -1108,7 +1139,8 @@ grid ... --grid-step 0.05 scoped to just the failing nets"). INFERRED, not measu
 0.05 divides and 0.1 does not. The grid is where the router searches, not what it may lay: clearance, track width, via
 size and the fab floor are unchanged, and every post-condition grades the copper as before (min_clearance_used 0.25 in
 every pass of the proof below; routed-survey, fab-floor-not-relaxed and engine-project-fab-standard pass).
-COST, measured (/usr/bin/time -l, the 29-net pass alone): peak memory 2.9 GB at 0.1, 4.1 GB at 0.05; 105 s against 186 s.
+COST, measured (/usr/bin/time -l, the 29-net pass alone): peak memory 2,889,383,936 B (2.69 GiB) at 0.1 and
+4,146,626,560 B (3.86 GiB) at 0.05; 105 s against 186 s.
 The grid is board-global, so a smaller candidate costs less. 0.025 was not tried: route.py puts it at ~70M cells a layer
 on this outline.
 What changes for the box (R33a): nothing. The box's approved policy lists no --grid-step, so its fine-pitch passes run at
@@ -1146,7 +1178,9 @@ box run would route its ties first too; a box run is refused before seeding toda
 No box criterion is a routing rule this loosens.
 Cost if wrong: the ties' copper is laid before every other net and the whole-board pass may not rip it, so a tie routed
 badly walls in a later net; and a pad pair that only looks enclosed (a pad on the line, room either side) costs nothing
-but its place in the order.
+but its place in the order. Run time (review m-7): the ties pass is one more route.py call per candidate, 10-11 s on
+run-r2, r3 and r4 (pour log to ties log mtimes), beside about 82 s for the fine-pitch pass and about 470 s for the
+whole-board pass.
 
 ROUTING PROOF, SEED 1 (routing-fix/run-r2: run-fix1's placed board, sha256 4fa81d64..., through --from-placement, staged
 as the size search stages 405 x 108, on the engine with the nine krt.pin patches; against run-fix3). FAILED, and stated so:
@@ -1200,8 +1234,8 @@ strap unroutable". Three candidates measured, each from run-r3's own fine-pitch 
 (iii) THE WHOLE-BOARD PASS AT THE POLICY'S 0.05 GRID as well (routing-fix/exp-wholegrid; the policy allows --grid-step
   at 0.05 on route, though its reason names the fine-pitch passes): every /GND island joined (the finalize's joins all
   "OK" bar one it routed another way; gate lost []), and FIVE SIGNAL NETS ended open instead - /CODEC_OUT_L,
-  Net-(U14A-OUT_A), /CODEC_DOUT, Net-(U16A-+IN_A), Net-(U16B-+IN_B) - 6 unconnected items. Cost: 1545 s and 5.8 GB peak
-  for that pass (`/usr/bin/time -l`), against about 8 minutes at 0.1. Not taken: 6 is not fewer than 5, and the time
+  Net-(U14A-OUT_A), /CODEC_DOUT, Net-(U16A-+IN_A), Net-(U16B-+IN_B) - 6 unconnected items. Cost: 1545 s and 5,783,552,000 B
+  (5.39 GiB) peak for that pass (`/usr/bin/time -l`), against about 8 minutes at 0.1. Not taken: 6 is not fewer than 5, and the time
   multiplies across every candidate of the search.
 STOPPED HERE (R34d). No remedy measured reaches zero within R33d and the approved criteria. Option (iii) suggests
 (INFERRED from one run) that the islands are a grid-resolution limit of the whole-board pass's straps round the
@@ -1229,8 +1263,9 @@ MEASURED, routing-fix/run-r4 (the same placed board and method as run-r3, all te
   156 of 159"), so /GND went from four islands to three: that one, C47 pad 2 alone and U13 pad 3 alone.
 - gate lost lists: route-fine-pitch [], route ["/GND"], route-closing [] (nothing it touched was broken). The closing
   pass's scope was /GND and Net-(C67-Pad2), and 199 nets were "!"-excluded ("Exclusion '...' matched" lines).
-- closing pass cost: 282 s (from the whole-board log's write to the closing log's) and 5.33 GB peak resident (sampled
-  every 2 s). A size search pays this per seed per size, on top of the about 8 minute whole-board pass.
+- closing pass cost: 282 s (from the whole-board log's write to the closing log's) and 5,328,720 KiB (5.08 GiB) peak
+  resident, sampled every 2 s from ps (KiB). [Corrected, review m-3: first written as "5.33 GB", the KiB figure read as
+  decimal kB.] A size search pays this per seed per size, on top of the about 8 minute whole-board pass.
 - kept-parts 50 findings; engine-connected, kept-parts, model-parity-drc FAIL; schematic-parity refused (199 excused,
   R44); grade, drc-unrouted, engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed,
   engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes, faces, orientations, policy PASS.
@@ -1241,10 +1276,11 @@ PER-ITEM CAUSE, measured from route-closing.log:
   "/VA_PROTO(1 pad), /5V_A_CODEC(1 track)"), and "HANDS-OFF: /GND is blocked here by hands-off net(s) /VOUTR+, /VOUTR-,
   Net-(U16A--IN_A), Net-(U8-LRCK1), Net-(U8-V_{COM})"; C71 pad 2 "left untapped; hands-off net(s) within 10mm were not
   ripped".
-- /GND, C47 pad 2 (266.1, 51.375): straps (264.00, 50.11)-(263.20, 49.99) and (267.62, 53.28)-(267.03, 54.43) "exact-fill
-  strap unroutable".
-- /GND, U13 pad 3 (297.05, 54.74): "HANDS-OFF: pad U13.3 (/GND) left untapped"; straps (298.86, 55.66)-(299.58, 54.66)
-  and (297.46, 54.13)-(299.23, 53.84) unroutable, endpoint cells at C55 pad 2 and C45 pad 2 blocked; a join attempt
+- /GND, C47 pad 2 (266.1, 51.375): one link, "(267.62, 53.28)<->(267.03, 54.43) FAILED (exact-fill strap unroutable)"
+  (route-closing.log 1743), after its "strapping nearest approach (264.00, 50.11)<->(263.20, 49.99)" attempt (1741).
+  [Corrected, review m-4: first written as two straps.]
+- /GND, U13 pad 3 (297.05, 54.74): "HANDS-OFF: pad U13.3 (/GND) left untapped"; one link, "(297.46, 54.13)<->(299.23,
+  53.84) FAILED" (1806), after its nearest-approach attempt (298.86, 55.66)<->(299.58, 54.66) (1795) [corrected, m-4], endpoint cells at C55 pad 2 and C45 pad 2 blocked; a join attempt
   boxed by "Net-(U15-FB)(1 pad)".
 - For all three, the oracle's smaller via rung was "skipped (below the fab via floor)": the only via it had that would fit
   is 0.45/0.2, under the approved 0.8/0.4 floor. That is a criterion, not an option, and is not proposed.
@@ -1253,9 +1289,54 @@ PER-ITEM CAUSE, measured from route-closing.log:
   Net-(U14B-OUT_B), Net-(U16B--IN_B)" - every corridor is copper that is connected and may not be ripped.
 What changes for the box (R33a): its policy states no --grid-step, so its closing pass is recorded NOT RUN and a box
 route is unchanged. No box criterion is touched.
-Cost if wrong: about 5 minutes and 5.3 GB per candidate seed; and because the closing pass may not rip, an open net
+Cost if wrong: about 5 minutes and 5.08 GiB peak per candidate seed; and because the closing pass may not rip, an open net
 whose only corridor is held by connected copper stays open, as Net-(C67-Pad2) does.
 STOPPED (R34f). Seed 1 does not route clean; seed 2 not run. What remains - three ground islands among the codec
 cluster's decoupling and op-amp ground pins, and one 52 mm net across it - is a placement and criteria question for the
 owner, with the measurements above as its evidence.
 
+RULING R34h (controller, review fix round): the closing pass is NOT RUN when the approved policy states no --grid-step
+(review m-6). That is the box's case: its policy has no grid entry, so a closing pass there would repeat the
+whole-board pass's own grid. Implemented as the FIRST decision of tools/pcb/run-closing.ts closingStep, so a box run never
+reads the whole-board summary at all.
+
+REVIEW FIX ROUND (task-10-routing-review.md; code commit 5728aee5)
+- I-1, FIXED. As 8366e443 built it, the runner read the whole-board pass's summary before testing the grid, and a
+  capped or unreadable summary threw out of the run: no run.json, and the size search recorded the seed as "refused"
+  instead of "fail". route.py caps every JSON_SUMMARY_MIN name list at 20, so a candidate with more than 20 open nets hit
+  it, the box included. Now tools/pcb/run-closing.ts closingStep decides in order:
+  1. no grid: NOT RUN, summary unread (R34h);
+  2. a summary that is missing, not JSON, lacks a list or caps one: route-closing is recorded REFUSED with the named
+     reason, and the run carries on to refill and every check on the whole-board pass's board, with verdict "fail"
+     (run-layout.ts Chain.refused into verdictOf);
+  3. nothing open: NOT RUN;
+  4. else the closing pass runs.
+  tests/pcb/run-closing.test.ts drives the step the runner runs, with the engine step and the policy-held argv builder
+  passed in: no grid with a truncated summary (not read), capped, missing, truncated, nothing open, the pass running (its
+  argv nets are the open nets then every other board net as "!", with --grid-step 0.05; review m-6), and route.py
+  failing. Through the full runner, only the no-grid path is driven (tests/pcb/run-layout-from-placement on pt2399-core).
+  The capped path cannot be: it needs the engine to print a capped summary, and no layout run of mine may start while the
+  size search runs (R34g).
+- SEEDS BEFORE AND AFTER 5728aee5 GRADE THE SAME, unless a whole-board summary is capped, missing or not JSON. Such a
+  seed threw before and is graded "fail" after. The other edits change refusal wording, comments and run.json notes only.
+  No criteria file and no engine file changed, so a size's identity (input set, seed board, engine commit) is the same
+  on both sides of the commit.
+- I-2, FIXED: CR-BENCH-ENGINE-MEASURED-RECONCILE above (the behaviour test and its unpatched measurement).
+- m-1: the patch's scope is the nets this run routed, not every net in --nets. Corrected in that entry and in krt.pin's
+  comment. The patch docstring is unchanged, because editing the patch changes the engine identity mid search.
+- m-2: the grid-step doc (route-order.ts), the fine-pitch run.json note and run-layout's step list now name the closing
+  pass.
+- m-3: memory figures restated with their units. 5,328,720 KiB (5.08 GiB) for the closing pass, from ps. Byte figures
+  from /usr/bin/time -l are given in GiB beside them. The closing pass was first written as "5.33 GB".
+- m-4: the C47.2 and U13.3 straps are one failed link each, after a nearest-approach attempt; corrected in place.
+- m-5: tools/pcb/route-summary.ts is the one JSON_SUMMARY_MIN reader for the first-pass verdict and the closing scope.
+  A line that is not JSON is refused by name. The M3-1 residue (an empty pad_pairs_open after route.py's own exception)
+  applies to both readers, and is noted in that module.
+- m-7: run times added to CR-BENCH-ROUTE-TIES (10-11 s per candidate) and CR-BENCH-ENGINE-MEASURED-RECONCILE (0.15 s of
+  measurement over 201 nets, plus each enrolled net's own retry).
+- m-8, NOT APPLIED. The coordinator allowed restating the grid reason with the run-r4 result under G338, with a re-bind.
+  I made the edit and reverted it before committing. A changed placement-policy.json changes every later size's
+  identity in the running size search (tools/pcb/size-search.ts sizeIdentity binds the candidate's input set), so a
+  resume would DISCARD and re-run every size judged under the current hash. The reason text stays as approved
+  (8515315b...), and the run-r4 result stands in CR-BENCH-ROUTE-CLOSING. Restating it is the coordinator's to schedule
+  for after the search.
