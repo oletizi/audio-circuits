@@ -40,72 +40,13 @@
  */
 import { test, expect } from "bun:test"
 import { readFileSync } from "node:fs"
-import path from "node:path"
-
-const REPO_ROOT = path.resolve(import.meta.dir, "..", "..")
-const DATASHEET = path.join(REPO_ROOT, "docs/pt2399-core/DATASHEET.md")
-
-/** ElectroSmash's fitted current law, `I(mA) = SCALE / (td_ms - ASYMPTOTE)`. */
-const ES_SCALE = 28.65
-const ES_ASYMPTOTE = 29.7
-
-/** Princeton note 5's floor: below this the datasheet declines to recommend. */
-const FLOOR_OHMS = 1000
-
-interface Row {
-  readonly ohms: number
-  readonly hertz: number
-  readonly milliseconds: number
-  readonly thdPercent: number
-}
-
-/** `27.6K` -> 27600, `894` -> 894, `0.5` -> 0.5. Refuses anything else rather
- * than coercing, because a cell this parser silently reads as 0 would sail
- * through every assertion below. */
-function quantity(cell: string, suffix: string): number {
-  const text = cell.replace(/\*/g, "").trim()
-  const body = suffix === "" ? text : text.slice(0, -suffix.length)
-  if (suffix !== "" && !text.endsWith(suffix)) {
-    throw new Error(`Table 1 cell "${cell}" does not end in "${suffix}"`)
-  }
-  const multiplier = body.endsWith("K") ? 1e3 : body.endsWith("M") ? 1e6 : 1
-  const digits = multiplier === 1 ? body : body.slice(0, -1)
-  const value = Number(digits)
-  if (!Number.isFinite(value)) throw new Error(`Table 1 cell "${cell}" is not a number`)
-  return value * multiplier
-}
-
-/** Read Table 1 out of the committed transcription. One copy, in the document
- * that names its source; this test derives from it and never restates it. */
-function tableOne(): readonly Row[] {
-  const doc = readFileSync(DATASHEET, "utf8")
-  const heading = "## Table 1: VCO frequency vs delay time"
-  const start = doc.indexOf(heading)
-  if (start < 0) throw new Error(`${DATASHEET} no longer contains "${heading}"`)
-  const end = doc.indexOf("Notes, verbatim:", start)
-  if (end < 0) throw new Error(`${DATASHEET} no longer contains Table 1's notes`)
-
-  const rows: Row[] = []
-  for (const line of doc.slice(start, end).split("\n")) {
-    if (!line.trimStart().startsWith("|")) continue
-    const cells = line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim())
-    if (cells.length !== 4) continue
-    if (cells[0] === "R" || cells[0].startsWith("---")) continue
-    rows.push({
-      ohms: quantity(cells[0], ""),
-      hertz: quantity(cells[1], ""),
-      milliseconds: quantity(cells[2], "ms"),
-      thdPercent: quantity(cells[3], "%"),
-    })
-  }
-  return rows
-}
-
-/** The voltage pin 6 would have to sit at for the two sources to agree. */
-function impliedVolts(row: Row): number {
-  const milliamps = ES_SCALE / (row.milliseconds - ES_ASYMPTOTE)
-  return milliamps * 1e-3 * row.ohms
-}
+import {
+  DATASHEET,
+  ES_ASYMPTOTE,
+  impliedVolts,
+  noteFiveFloorOhms,
+  tableOne,
+} from "./pt2399-datasheet.ts"
 
 const ROWS = tableOne()
 
@@ -126,7 +67,7 @@ test("every tabulated delay is longer than the fitted law's asymptote", () => {
 })
 
 test("above note 5's floor the two sources imply a pin-6 voltage near 2.5 V", () => {
-  const above = ROWS.filter((r) => r.ohms >= FLOOR_OHMS)
+  const above = ROWS.filter((r) => r.ohms >= noteFiveFloorOhms())
   expect(above).toHaveLength(23)
   const volts = above.map(impliedVolts)
   const mean = volts.reduce((a, b) => a + b, 0) / volts.length
