@@ -14,6 +14,7 @@ import {
   iccMaxMilliamps,
   noteFiveFloorOhms,
   pin6Volts,
+  recommendedMinOhms,
   resetMilliseconds,
   tableOne,
   vccRecommended,
@@ -21,6 +22,9 @@ import {
 
 test("note 5's floor is read from the note and not written down", () => {
   expect(noteFiveFloorOhms()).toBe(1000)
+})
+test("the recommended-conditions minimum resistance is read from the bounds sentence", () => {
+  expect(recommendedMinOhms()).toBe(9200)
 })
 test("the auto-reset window is read from the datasheet section", () => {
   expect(resetMilliseconds()).toBe(400)
@@ -53,6 +57,7 @@ function copyWithout(needle: string): string {
 test("every reader throws by name when its anchor is gone", () => {
   const cases: ReadonlyArray<readonly [string, (doc: string) => unknown, string]> = [
     ["We do not recommend", noteFiveFloorOhms, "We do not recommend"],
+    ["if you stay inside recommended conditions", recommendedMinOhms, "if you stay inside recommended conditions"],
     ["Reset Time", resetMilliseconds, "Reset Time"],
     ["| Supply current | Icc | - |", iccMaxMilliamps, "Supply current | Icc"],
     ["| Supply voltage | Vcc | 4.5 | 5 |", vccRecommended, "Supply voltage | Vcc"],

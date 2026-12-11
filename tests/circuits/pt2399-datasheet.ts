@@ -91,6 +91,20 @@ export function noteFiveFloorOhms(file: string = DATASHEET): number {
   return Number(match[1]) * multiplier
 }
 
+/** The MINIMUM pin-6 resistance that stays inside the recommended operating conditions, from the
+ * sentence `9.2K if you stay inside recommended conditions, 1K if you are willing to leave them.`
+ * Lower resistance means a faster clock, so R below this runs the chip past its recommended fck cap
+ * and R at or above it is inside the conditions. */
+export function recommendedMinOhms(file: string = DATASHEET): number {
+  const doc = readFileSync(file, "utf8")
+  const match = /([0-9.]+)\s*([KM]?)\s+if you stay inside recommended conditions/.exec(doc)
+  if (match === null) {
+    throw new Error(`${file} no longer contains the sentence "<value> if you stay inside recommended conditions"`)
+  }
+  const multiplier = match[2] === "K" ? 1e3 : match[2] === "M" ? 1e6 : 1
+  return Number(match[1]) * multiplier
+}
+
 /** Pin 6's working voltage: the mean implied voltage over Table 1's rows at
  * 2 KΩ and above. The table steps coarsely below that and the implied voltage
  * drifts upward, so the fine span is the one that states the figure. */

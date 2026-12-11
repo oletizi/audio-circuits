@@ -19,7 +19,7 @@ import {
 } from "../../circuits/vco-current-drive/budget.ts"
 import { ohmsOf, withResistance } from "./network-probes.ts"
 import {
-  delayMillisecondsFor, iccMaxMilliamps, noteFiveFloorOhms, pin6Volts, tableOne, vccRecommended,
+  delayMillisecondsFor, iccMaxMilliamps, noteFiveFloorOhms, pin6Volts, recommendedMinOhms, tableOne, vccRecommended,
 } from "./pt2399-datasheet.ts"
 import type { Network } from "../../lib/model/types.ts"
 
@@ -210,13 +210,17 @@ test("RANGE's travel reaches the figures the design tabulates", () => {
   expect(delayMillisecondsFor(sinkOff)).toBeCloseTo(570.05, 1)
 })
 
-test("the equivalent resistance crosses the recommended-conditions boundary inside the travel", () => {
-  // The recommended-conditions boundary is 9.2 kOhm. It is crossed near rangeFraction 0.13, not
-  // near the top, so only the span above it is reachable beyond the clock ceiling. The brief also
-  // quoted "about 2.0x and not 2.95x"; the 2.95x reproduces as top / boundary (2.93 here) but the
-  // 2.0x could not be reproduced from the model and is NOT asserted. Everything is read from the
-  // network, so a changed R10 or R9 moves the assertion.
-  const boundaryOhms = 9200
+test("the bottom of RANGE's travel runs the chip past its recommended clock, and the rest is inside", () => {
+  // recommendedMinOhms() is a MINIMUM resistance: lower resistance is a faster clock, so R at or
+  // above 9.2K is INSIDE the recommended conditions and R below it is outside. Equivalent
+  // resistance rises with RANGE, so the bottom eighth or so of the knob's rotation runs the
+  // PT2399 faster than its recommended conditions allow and the rest of the travel is inside them.
+  // The brief also quoted "about 2.0x and not 2.95x"; the 2.95x reproduces as top / minimum (2.93
+  // here) but the 2.0x could not be reproduced from the model and is NOT asserted. Everything is
+  // read from the network, so a changed R10 or R9 moves the assertion.
+  const boundaryOhms = recommendedMinOhms()
+  expect(equivalentOhms(net, 0, NOMINAL, V6)).toBeLessThan(boundaryOhms)
+  expect(equivalentOhms(net, 1, NOMINAL, V6)).toBeGreaterThan(boundaryOhms)
   let crossed: number | undefined
   for (let step = 0; step <= 1000; step++) {
     if (equivalentOhms(net, step / 1000, NOMINAL, V6) >= boundaryOhms) {
