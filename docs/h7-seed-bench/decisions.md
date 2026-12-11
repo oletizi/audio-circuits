@@ -691,28 +691,45 @@ changes (py_placer/placement/seeder.py, py_placer/place_seed.py, a new py_placer
   groups.decap_tethers (groups.py:206-278): the chips are build_chip_list(min_pads=DECAP_MIN_IC_PADS=4) (chip_boundary.py:27-67)
   less parts whose pads are collinear (groups.py:177); a cap's rail is its non-ground nets and it is tethered only when it bridges
   exactly two nets; the distance is the cap's pad centroid to the chip's pad bounding box grown by 0.5 mm; and the cap is
-  measured against the NEAREST such chip carrying its rail. decap_seat.py states the same four things, by calling the grade's own
-  build_chip_list and _pads_are_collinear and measuring every pad (not only the netted ones the placer state keeps). The old
+  measured against the NEAREST such chip carrying its rail. decap_seat.py states the same four things by calling the grade's own
+  functions: build_chip_list and _pads_are_collinear for the chips, and, for the distance (fix round 1, review M1),
+  groups._centroid and build_chip_list on the parts at their current poses, then groups.decap_bbox_distance - the expression the
+  patch lifts, unchanged, out of decap_tethers so both call one function. tests/krt/placer-patches.test.ts holds the seeder's and
+  the grade's distance equal cap by cap on a seeded board. The old
   stage 2.5 took pin owners from any placed 'U' part (seeder.py:1193), so a 3-pad regulator (U1, U2 on the bench) owned C5 or C7
   in every seed and the grade then measured them against U3.
 - EVERY BOUND CAP GETS A SITE (D1, D2). A chip's site is a cluster of its pads on the cap's rail (within 1.0 mm, as the old pass
   2 clustered them). A cap is planned against the chips of its own block that carry its rail, or every chip carrying it when its
   block has none; the caps of one rail and chip set go to their sites in ascending value, every site taking one before any takes
   two (upstream v0.23.7 simple.py:897-921's idea, not its code), so a dual op-amp's single supply pin takes both its hf and bulk
-  cap, the hf one seated first and nearest. No planned cap reaches the generic centroid stage or the board centre.
+  cap, and the smaller (hf) cap is seated first and so takes the nearest free pose. No planned cap reaches the generic centroid
+  stage or the board centre. CORRECTED in fix round 1 (review I1): as first committed, the value reader needed a leading digit,
+  so every ".1uF" cap on the bench (C7, C19, C21, C36, C38, C40, C44, C45, C47, C56, C85, C86) sorted LAST, silently, and the
+  hf cap of each pair was seated after its bulk partner and farther (run-final: U3's C8 5.50, C5 7.50, C7 8.68 mm); the
+  statement above was false for that run. decap_seat.cap_farads now reads every cap Value on the bench and box boards
+  (".1uF", ".047uF", ".01uF", "10uF", "100uF", "2200pF", RKM "4u7") and REFUSES an unreadable value by name rather than sort it.
 - SEATED BEFORE THE ZONE PACK FILLS ROUND THE IC (D3). A zone's planned chips are packed first, and each chip's caps are seated
   as soon as it is, before the zone's other members; chips placed elsewhere (file-locked, must_lock, the centroid stage) have
   their caps seated right after them too. Each cap is sought within decaps.max_distance_mm of its site, inside its zone, at the
   2.0 mm clearance first and then the seeder's reduced ladder (reported as before).
 - A MISS IS NAMED, NOT PARKED (R33 item 1). A cap with no legal pose within the limit is seated at the nearest legal pose in its
-  zone and named in a "DECAP LIMIT:" note (cap, chip, rail, distance, reason) and in place_seed's JSON_SUMMARY decap_misses; a cap
-  the grade cannot tether (no chip carries its rail, or not two nets) is named in a note and seated as an ordinary part.
+  zone and named in a "DECAP LIMIT:" note (cap, chip, rail, distance, reason) and in place_seed's JSON_SUMMARY decap_misses,
+  which since fix round 1 (review M2) also carries, once each, a planned cap the post-polish re-seat could not bring back; a cap
+  the grade cannot tether (no chip carries its rail, or not two nets) is named in a note and in JSON_SUMMARY decap_untethered
+  (C3, C4 on the bench) and seated as an ordinary part.
 - THE POLISH (place_seed's quench) has no decap term; a planned cap the post-polish grade finds past the limit is re-seated at its
   site on its chip's polished pose, within the limit, beside the existing zone re-seat, or named when it cannot be.
 Not done: D5 (a decap term in the polish; the engine's own rules gate a new objective term on A/B evidence) and D6/D7.
 
 What changes for the box (R33a): its floorplan-intent.json also binds decaps at 10 mm (search radius 150) under the same grade,
-so its seeding changes the same way, toward its own criterion. A measured box comparison was started, not finished, when this was written: the box's committed board staged unprepared (its runner refuses today at the known R30 failure, so no box layout run can start), place_seed.py at the box's --clearance 0.25, seed 1, on the engine without and with the four placer patches, each graded by check_floorplan against the box's resolved intent; the Task 10 placer report carries its result. By reading, no box criterion this changes is one the change moves away from.
+so its seeding changes the same way, toward its own criterion. R33a IS NOT YET MEASURED, and this record says so rather than point elsewhere (fix round 1, review I3). A box comparison is
+running: the box's committed board staged unprepared (its runner refuses today at the known R30 failure, so no box layout run
+can start), place_seed.py at the box's --clearance 0.25, seed 1, on the engine without the four placer patches and with them as
+first committed (before fix round 1), each then graded by check_floorplan against the box's resolved intent. Neither had
+finished after more than two and a half hours on a machine shared with other work. Until its per-rule result is written HERE,
+the R33a STOP condition (a box criterion met before and failed after) is unchecked; by reading only, each patch moves the box
+toward its own criteria (decaps at 10 mm, the exclusive seed zone, the zone search at its own 0.25 clearance; no edge
+connectors, so edge-zones is inert).
 
 Tests: tests/krt/placer-patches.test.ts runs the real place_seed.py CLI on throwaway boards (tests/krt/placer_fixture.py through
 tests/krt/placer-probe.py) and the engine's own grade: on `decaps` (a SOIC chip whose one V3 pin carries an hf/bulk pair, a 3-pad
@@ -830,3 +847,31 @@ the size search stages a candidate, in a scratch directory, through run-layout-c
   schematic-parity refused (199 excused, R44 on model-parity-drc). Verdict fail.
 What is left is routing at the codec, which R2 (--grid-step, an approved-file change) and the router's own clearance are the
 owner's and the next task's to weigh; the placement now meets every rule of the approved intent at this size and seed.
+
+FIX ROUND 1 (review of the R33 placer work: I1-I3, M1-M7), in the same patch files, re-proved:
+- I1, the value reader: corrected in CR-BENCH-ENGINE-DECAPS above. The fixture's hf cap is now ".1uF", named after its bulk
+  partner so ref order and value order disagree; a test holds it seated first and no farther; an unreadable Value is refused.
+- I2, tools/krt/acquire.ts: a file a patch creates is removed with `git clean -f -- <path>` (untracked files only), and a patch
+  that creates a path the pinned commit already tracks is REFUSED by name before anything applies, so a re-pin to a commit that
+  carries such a file can never turn the patch's loud refusal into a silent overwrite. Tests: the clean happens after the
+  checkout and before the apply check; the tracked case refuses, cleans nothing, applies nothing and stamps nothing.
+- M1, the distance: the grade's own functions (CR-BENCH-ENGINE-DECAPS); the decap patch now also touches
+  py_placer/placement/groups.py, only to lift that one expression into decap_bbox_distance.
+- M2: decap_misses complete, decap_untethered added (CR-BENCH-ENGINE-DECAPS).
+- M3: tools/pcb/route-order.ts named the bench's USB-C receptacle fine-pitch; it is not (J19, a through-hole GCT USB4085, 0.85 mm
+  minimum pitch). Corrected to what the 405 x 108 board measures: U8, U12, U15.
+- M4, edge zones: a zone's connectors whose equal gap falls below the seeder's part clearance (2.0 on the bench) are named in a
+  note, as an overlap already was; stage 1 still seats them there, for the later stages to part.
+- M5, exclusive zones: the edge seat (_seat_edge, the repair path for declared edge parts, which does not use pose_ok) now asks
+  the same keep-out, through one helper (exclusive_blockers) that pose_ok uses too; an unseated part that is a stranger to an
+  exclusive zone gets a note saying so, since the neighbour census does not count the zone (upstream #797's verdict, reduced to
+  a note; the census and its verdict strings are not backported).
+- M6: the placer tests no longer stop on a missing JSON_SUMMARY key; they fail on behaviour. The post-polish decap and
+  exclusive-intruder re-seats are now functions (decap_seat.reseat_walked, seeder.reseat_zone_violators) that place_seed calls,
+  and the probe tests them on a seeded board it walks the parts off.
+- M7: no zone tolerance is passed without a zone; a zoneless eviction context carries floorplan.DEFAULT_ZONE_TOLERANCE_MM, named.
+SCHEMATIC PAIRING (review, concern 5), counted against circuits/h7-seed-bench/designators.ts (the IC each cap's key names): in
+run-final, 13 of the 32 planned caps were held to another chip than the schematic's (C5 at U3 is forced, U2 being a 3-pad
+regulator the grade does not count as a chip). The approved decap rule binds by distance to the nearest rail chip (R15), so
+this meets it; whether pairing should be graded is the criterion's question, not this patch's.
+
