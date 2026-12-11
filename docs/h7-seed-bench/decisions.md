@@ -1613,7 +1613,11 @@ THE FIX (commits c84bb4f7, a9262074; tools/pcb/closing-scope.ts, run-closing.ts,
 - That list has no cap. It is also the key drc-routed grades, so a net KiCad finds open is in scope whether or not
   route.py's own summary named it.
 - The summary-based reader (route-closing.ts openNetsOf) is deleted. The first-pass verdict still reads
-  JSON_SUMMARY_MIN (at most 30 fine-pitch nets).
+  JSON_SUMMARY_MIN, and it CAN STILL BE REFUSED by the same 20-name cap: the fine-pitch pass routes up to 30 nets on
+  this board, so a fine-pitch pass that leaves more than 20 of them open makes route-order.ts firstPassVerdict refuse
+  (refuseCapped). That is the defect class R36 fixed for the closing pass, left in place on the first pass. [Corrected
+  in fix round 1, review m-5: first written "(at most 30 fine-pitch nets)", which read as if the cap could not bite
+  there.]
 - It still refuses by name. Each case records route-closing as REFUSED, the run carries on, and its verdict is "fail".
   The cases:
   - the DRC exits non-zero or writes no report;
@@ -1730,3 +1734,34 @@ COST IF WRONG:
   graded on.
 - If a board net carries a KiCad escape other than {slash}, the closing pass is refused by name until that escape is
   measured and added to asDrcPrints.
+
+FIX ROUND 1 (review task-10-r36-review.md)
+- I-1, FIXED. A project that sets unconnected_items to "ignore" makes KiCad write an EMPTY unconnected_items list and
+  name the key under ignored_checks. Before this fix, the closing scope read that list as "nothing open" and recorded
+  the closing pass NOT RUN, and drc-routed, drc-unrouted and model-parity-drc graded it as a count of zero.
+  - Now drc-policy.ts unconnectedIgnored names the case, and verdictOf carries it as `refused`.
+  - checkStatusOf grades all three checks "refused".
+  - drcOpenNets throws DrcRefusal "ignored-checks", so route-closing is REFUSED.
+  - Tests that failed before the fix: tests/pcb/unconnected-ignored.test.ts and closing-scope.test.ts.
+  - Latent on this board: its .kicad_pro sets no severity for unconnected_items, so KiCad's error applies (reviewer's
+    measurement).
+  - It is not added to drc-report.ts REQUIRED_ACTIVE_CHECKS, because fab-standard.ts would then demand the key at
+    error in every board project.
+- m-1, FIXED: closing-scope.ts checks the KiCad version itself. Its reason is the item-description format the scope
+  reads ("Pad n [net] of REF", "Zone [net] on ...", {slash} printed as "/"), not the parity wording drc.ts pins it for.
+  drc.ts requirePinnedVersion is private again.
+- m-2, FIXED: the "names no item" refusal says that nothing here writes that list, and to inspect the item in the
+  report and drc-report.ts itemRefs, which drops a ref that has no description.
+- m-3, FIXED: route-summary.ts names its one caller.
+- m-5, FIXED: corrected in place above. The first-pass cap is NOT changed.
+- m-6, FIXED, a test only:
+  - "/C" and "/C[1]", and "/N1" and "/N10", are each matched to the one net they name.
+  - Board nets "/X{slash}Y" and "/X/Y" both print as "/X/Y". That is the one collision asDrcPrints makes, and it is
+    refused as "more than one board net".
+- m-7, FIXED: the scope DRC is a step of its own in run.json, "closing-scope", recorded before route-closing.
+  - When it ran, the step carries its kicad-cli argv, exit, report path (log), net count and seconds.
+  - When it could not name every open net, the step carries the reason. That reason does not start "REFUSED: ", so
+    the size search counts the refusal once, on route-closing.
+  - It is absent when no grid is stated.
+- m-4, PARKED by the coordinator: there is still no real-kicad-cli test of the description format. The g341-seed1
+  probe remains the evidence for it.

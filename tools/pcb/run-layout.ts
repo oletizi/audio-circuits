@@ -262,6 +262,7 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     { routed, gridStep, steps, cwd: path.join(engine.repoRoot, routeT.cwd), logDir, template: { operation: routeT.operation, label: routeT.label }, keepNote: keepRoute },
     { argvFor: routeArgvFor, run: runStep, openNets: (board, all) => drcOpenNets(stageBoard(config, board, path.join(dir, "closing-scope")), all) },
   )
+  if (closing.scopeStep !== null) chain.steps.push(closing.scopeStep)
   chain.steps.push(closing.step)
   if (closing.ran !== null) {
     routeLogs.push({ label: CLOSING_STEP, output: closing.ran.output })

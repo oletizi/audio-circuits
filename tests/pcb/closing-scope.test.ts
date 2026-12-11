@@ -22,9 +22,9 @@ const pad = (n: string, net: string, ref: string): { description: string; pos: {
   ({ description: `Pad ${n} [${net}] of ${ref} on B.Cu`, pos: { x: 1, y: 2 } })
 const item = (ends: readonly { description: string }[]): Readonly<Record<string, unknown>> =>
   ({ description: "Missing connection between items", severity: "error", type: "unconnected_items", items: ends })
-const report = (unconnected: readonly Readonly<Record<string, unknown>>[], version = "10.0.5"): string => JSON.stringify({
+const report = (unconnected: readonly Readonly<Record<string, unknown>>[], version = "10.0.5", ignored: readonly string[] = []): string => JSON.stringify({
   kicad_version: version, schematic_parity: [], violations: [], unconnected_items: unconnected,
-  included_severities: ["error", "warning", "exclusion"], ignored_checks: [],
+  included_severities: ["error", "warning", "exclusion"], ignored_checks: ignored.map((key) => ({ key, description: key })),
 })
 const parsed = (unconnected: readonly Readonly<Record<string, unknown>>[]) => parseReport(report(unconnected), "drc.json")
 
@@ -59,8 +59,27 @@ test("an item whose net cannot be read is REFUSED, never skipped: the list would
   expect(() => openNetsOfReport(parsed([item([])]), ALL, "drc.json")).toThrow(/names no item/)
   expect(() => openNetsOfReport(parsed([item([pad("1", "/ELSEWHERE", "R1"), pad("2", "/ELSEWHERE", "R2")])]), ALL, "drc.json")).toThrow(/names no net on the board/)
   expect(() => openNetsOfReport(parsed([item([pad("1", "/A", "R1"), pad("2", "/GND", "R2")])]), ALL, "drc.json")).toThrow(/two different nets/)
-  // "/A" inside "[/A]" and "/C[1]" inside "[/C[1]]" are distinct; a description that matches two board nets is refused.
+  // A description that matches two board nets is refused.
   expect(() => openNetsOfReport(parsed([item([{ description: "Pad 1 [/A] of R1 [/GND]" }])]), ALL, "drc.json")).toThrow(/more than one board net/)
+})
+
+test("names that contain one another are kept apart by their brackets (review m-6)", () => {
+  // "/C" is a prefix of "/C[1]", and "/N1" of "/N10" .. "/N19": each end still matches exactly one board net.
+  const all = [...ALL, "/C"]
+  expect(openNetsOfReport(parsed([item([{ description: "Track [/C[1]] on B.Cu, length 1 mm" }, pad("1", "/C[1]", "R1")])]), all, "drc.json")).toEqual(["/C[1]"])
+  expect(openNetsOfReport(parsed([item([pad("1", "/C", "R1"), pad("2", "/C", "R2")])]), all, "drc.json")).toEqual(["/C"])
+  expect(openNetsOfReport(parsed([item([pad("1", "/N1", "R1"), pad("2", "/N1", "R2")]), item([pad("1", "/N10", "R3"), pad("2", "/N10", "R4")])]), ALL, "drc.json"))
+    .toEqual(["/N1", "/N10"])
+})
+
+test("THE ONE COLLISION {slash} TRANSLATION MAKES: '/X{slash}Y' and '/X/Y' both print as '/X/Y', and are REFUSED, not guessed (m-6)", () => {
+  const all = [...ALL, "/X{slash}Y", "/X/Y"]
+  expect(() => openNetsOfReport(parsed([item([pad("1", "/X/Y", "R1"), pad("2", "/X/Y", "R2")])]), all, "drc.json"))
+    .toThrow(/more than one board net \(\/X\{slash\}Y, \/X\/Y\)|more than one board net \(\/X\/Y, \/X\{slash\}Y\)/)
+})
+
+test("an item with no ends is refused with where to look: the report, and drc-report.ts itemRefs (review m-2)", () => {
+  expect(() => openNetsOfReport(parsed([item([])]), ALL, "drc.json")).toThrow(/itemRefs/)
 })
 
 function invoker(text: string | null, status = 0): { invoke: KicadInvoker; calls: (readonly string[])[] } {
@@ -92,5 +111,25 @@ test("a DRC that fails, writes nothing, or comes from another KiCad is REFUSED b
   expect(() => drcOpenNets(board, ALL, invoker(report([]), 3).invoke)).toThrow(/exited 3/)
   expect(() => drcOpenNets(board, ALL, invoker(null).invoke)).toThrow(/wrote no report/)
   expect(() => drcOpenNets(board, ALL, invoker(report([], "9.0.1")).invoke)).toThrow(/kicad-version/)
+  // Review m-1: the version is pinned HERE for the item-description format the scope reads, not for parity wording.
+  expect(() => drcOpenNets(board, ALL, invoker(report([], "9.0.1")).invoke)).toThrow(/item descriptions/)
   expect(() => drcOpenNets(path.join(dir, "absent.kicad_pcb"), ALL, invoker(report([])).invoke)).toThrow(/no board/)
+})
+
+test("A PROJECT THAT IGNORES unconnected_items makes an empty list that is not a complete one: REFUSED, never read as nothing open (review I-1)", () => {
+  const dir = freshTempScratch("closing-scope-")
+  const board = path.join(dir, "b.kicad_pcb")
+  fs.writeFileSync(board, "(kicad_pcb)")
+  expect(() => drcOpenNets(board, ALL, invoker(report([], "10.0.5", ["unconnected_items"])).invoke)).toThrow(/ignored-checks.*unconnected_items/s)
+  // Another ignored check that is not one the scope reads does not refuse it.
+  expect(drcOpenNets(board, ALL, invoker(report([], "10.0.5", ["silk_overlap"])).invoke).nets).toEqual([])
+})
+
+test("the scope DRC's invocation is returned for the run's record: its argv and exit (review m-7)", () => {
+  const dir = freshTempScratch("closing-scope-")
+  const board = path.join(dir, "b.kicad_pcb")
+  fs.writeFileSync(board, "(kicad_pcb)")
+  const scope = drcOpenNets(board, ALL, invoker(report([])).invoke)
+  expect(scope.argv).toEqual(["pcb", "drc", "--format", "json", "--severity-all", "--refill-zones", "-o", scope.reportPath, board])
+  expect(scope.exit).toBe(0)
 })

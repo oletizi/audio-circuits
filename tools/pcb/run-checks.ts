@@ -14,6 +14,7 @@ import path from "node:path"
 import type { PcbBoardConfig } from "./board-config.ts"
 import { boardAgainstModel } from "./board-model-check.ts"
 import { runDrc, verdictOf as drcVerdictOf, DrcRefusal, type DrcReport } from "./drc.ts"
+import { checkStatusOf } from "./drc-policy.ts"
 import { verifyFabStandard } from "./fab-standard.ts"
 import { loadBoardGeometry } from "./geometry-source.ts"
 import { GRADER_EXITS, grade } from "./grade-cli.ts"
@@ -120,8 +121,8 @@ async function drcChecks(ctx: CheckContext): Promise<{ readonly checks: readonly
   const unrouted = drcVerdictOf(standing, { routed: false, ...(crossBoard !== undefined ? { crossBoard } : {}) })
   const excusedNote = `${judged.excused.length} parity finding(s) excused by model parity, each in parity-excused.txt`
   const checks: readonly CheckResult[] = [
-    { name: "drc-routed", status: verdict.pass ? "pass" : "fail", detail: `${counts}${verdict.failures.length > 0 ? `; ${verdict.failures.join("; ")}` : ""}; ${excusedNote} (report ${report.reportPath})` },
-    { name: "drc-unrouted", status: unrouted.pass ? "pass" : "fail", detail: `the same report under the unrouted policy: ${JSON.stringify(unrouted.counts)}${unrouted.failures.length > 0 ? `; ${unrouted.failures.join("; ")}` : ""}` },
+    { name: "drc-routed", status: checkStatusOf(verdict), detail: `${counts}${verdict.failures.length > 0 ? `; ${verdict.failures.join("; ")}` : ""}; ${excusedNote} (report ${report.reportPath})` },
+    { name: "drc-unrouted", status: checkStatusOf(unrouted), detail: `the same report under the unrouted policy: ${JSON.stringify(unrouted.counts)}${unrouted.failures.length > 0 ? `; ${unrouted.failures.join("; ")}` : ""}` },
     {
       name: "schematic-parity", status: judged.unexcused.length === 0 ? "pass" : "fail",
       detail: `${report.counts.schematicParity} parity finding(s) against ${report.netlistComponents} schematic components: ${excusedNote}; ${judged.unexcused.length} standing${judged.unexcused.length > 0 ? `: ${judged.unexcused.slice(0, 4).map((i) => `${i.type} ${i.items?.[0]?.description ?? i.description}`).join("; ")}` : ""}`,

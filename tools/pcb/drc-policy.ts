@@ -83,6 +83,36 @@ export interface Verdict {
   readonly leftUnrouted: number | undefined
   /** The unconnected items the cross-board allowance expected, each as "<net>: <board> to <board> (<reason>)". */
   readonly expectedCrossBoard: readonly string[]
+  /**
+   * Set when the report cannot grade connectivity at all (`unconnectedIgnored`): the verdict is then not a pass or a
+   * fail but REFUSED, and `checkStatusOf` says so. Null otherwise.
+   */
+  readonly refused: string | null
+}
+
+/** KiCad's key for the connectivity check, as `ignored_checks` and `unconnected_items` name it. */
+export const UNCONNECTED_CHECK = "unconnected_items"
+
+/**
+ * THE REFUSAL FOR A REPORT WHOSE CONNECTIVITY CHECK WAS IGNORED (review I-1 of controller ruling R36, h7 Seed bench
+ * plan Task 10). A project that sets `unconnected_items` to "ignore" in its .kicad_pro rule_severities makes KiCad write
+ * an EMPTY unconnected_items list and name the key under ignored_checks. Read as zero, that list passes a routed board
+ * with every net open, and reads an unrouted one as having nothing left undone. It is refused here rather than in
+ * `./drc-report.ts` parseReport, which is shared by checks that do not grade connectivity (and by `./fab-standard.ts`'s
+ * required-at-error list, which binds board projects this does not need to change).
+ */
+export function unconnectedIgnored(report: Pick<ParsedReport, "ignoredChecks">): string | null {
+  if (!report.ignoredChecks.includes(UNCONNECTED_CHECK)) return null
+  return `the report lists "${UNCONNECTED_CHECK}" under ignored_checks, so its empty unconnected_items list is not a ` +
+    "count of zero: KiCad did not check connectivity. Set it to \"error\" in the board .kicad_pro's " +
+    "board.design_settings.rule_severities (or remove the \"ignore\" there). It is not read as zero, because that " +
+    "would pass a board whose nets are open."
+}
+
+/** The check status a DRC verdict grades to: refused when the report cannot grade connectivity, else pass or fail. */
+export function checkStatusOf(verdict: Verdict): "pass" | "fail" | "refused" {
+  if (verdict.refused !== null) return "refused"
+  return verdict.pass ? "pass" : "fail"
 }
 
 export function verdictOf(report: ParsedReport, policy: DrcPolicy): Verdict {
@@ -100,6 +130,8 @@ export function verdictOf(report: ParsedReport, policy: DrcPolicy): Verdict {
   }
 
   const failures: string[] = []
+  const refused = unconnectedIgnored(report)
+  if (refused !== null) failures.push(refused)
   if (counts.schematicParity > 0) {
     failures.push(`${counts.schematicParity} schematic parity finding(s): the board disagrees with its schematic`)
   }
@@ -133,5 +165,6 @@ export function verdictOf(report: ParsedReport, policy: DrcPolicy): Verdict {
     counts,
     leftUnrouted: policy.routed ? undefined : counts.unconnectedItems,
     expectedCrossBoard: cross.expected,
+    refused,
   }
 }

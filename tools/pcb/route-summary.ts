@@ -10,7 +10,7 @@
  *
  * NOT COVERED (decisions.md, fix round 4 RESIDUE, M3-1): route.py builds pad_pairs_open in a block that catches its own
  * exceptions and then reports an EMPTY list. Such a summary still carries the key and reads as "no open pad pairs", here
- * as in both callers; the final KiCad DRC still shows any net left open that way.
+ * as in its one caller, the first-pass verdict; the final KiCad DRC still shows any net left open that way.
  */
 
 const PREFIX = "JSON_SUMMARY_MIN: "

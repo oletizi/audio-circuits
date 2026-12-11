@@ -12,13 +12,15 @@
  * in scope whether or not route.py's own summary named it.
  *
  * REFUSED BY NAME, never narrowed to a partial list: a DRC that exits non-zero, writes no report, writes one that is
- * not a complete report (./drc-report.ts parseReport), or comes from another KiCad; an unconnected item that names no
- * item; an item end whose description names no board net, or more than one; and an item whose two ends are on two
+ * not a complete report (./drc-report.ts parseReport), comes from another KiCad (the item-description format below was
+ * measured on the pinned one, review m-1), or ignored the unconnected_items check (./drc-policy.ts unconnectedIgnored,
+ * review I-1: its empty list is not a count of zero); an unconnected item that names no item; an item end whose description names no board net, or more than one; and an item whose two ends are on two
  * nets. Each would leave an open net unnamed, and a closing pass that leaves one out ships it open.
  */
 import fs from "node:fs"
 import path from "node:path"
-import { requirePinnedVersion, runKicadCli, type KicadInvoker } from "./drc.ts"
+import { PINNED_KICAD_VERSION, runKicadCli, type KicadInvoker } from "./drc.ts"
+import { unconnectedIgnored } from "./drc-policy.ts"
 import { DrcRefusal } from "./drc-refusal.ts"
 import { parseReport, type ParsedReport } from "./drc-report.ts"
 
@@ -56,7 +58,13 @@ export function openNetsOfReport(report: ParsedReport, allNets: readonly string[
   const open = new Set<string>()
   report.unconnectedItems.forEach((item, index) => {
     const ends = item.items ?? []
-    if (ends.length === 0) throw new Error(`${where}: unconnected_items[${index}] names no item, so its net is unknown. ${WHY}`)
+    if (ends.length === 0) {
+      throw new Error(
+        `${where}: unconnected_items[${index}] names no item, so its net is unknown. Nothing in this repository writes ` +
+          "that list: inspect the item in the report, and tools/pcb/drc-report.ts itemRefs, which drops an item ref " +
+          `that carries no string description. ${WHY}`,
+      )
+    }
     const nets = new Set(ends.map((e) => netOf(e.description, allNets, `${where} unconnected_items[${index}]`)))
     if (nets.size !== 1) {
       throw new Error(`${where}: unconnected_items[${index}] joins two different nets (${[...nets].join(", ")}), which KiCad does not report as unconnected; the report is not read as a scope. ${WHY}`)
@@ -70,6 +78,9 @@ export interface ClosingScope {
   /** Every net KiCad DRC finds unconnected, sorted. */
   readonly nets: readonly string[]
   readonly reportPath: string
+  /** The kicad-cli arguments and exit, for the run's record of the scope DRC as a step (review m-7). */
+  readonly argv: readonly string[]
+  readonly exit: number | null
 }
 
 /**
@@ -80,12 +91,22 @@ export function drcOpenNets(board: string, allNets: readonly string[], invoke: K
   if (!fs.existsSync(board)) throw new DrcRefusal("invocation", `no board at ${board} to read the closing pass's scope from. ${WHY}`)
   const reportPath = path.join(path.dirname(board), SCOPE_REPORT)
   fs.rmSync(reportPath, { force: true })
-  const result = invoke(["pcb", "drc", "--format", "json", "--severity-all", "--refill-zones", "-o", reportPath, board])
+  const argv = ["pcb", "drc", "--format", "json", "--severity-all", "--refill-zones", "-o", reportPath, board]
+  const result = invoke(argv)
   if (result.status !== 0) {
     throw new DrcRefusal("process-exit", `kicad-cli pcb drc exited ${String(result.status)} on ${board}; any report at ${reportPath} is not read. ${WHY}\n${result.stderr.trim()}`)
   }
   if (!fs.existsSync(reportPath)) throw new DrcRefusal("report-unreadable", `kicad-cli exited 0 but wrote no report at ${reportPath}. ${WHY}`)
   const parsed = parseReport(fs.readFileSync(reportPath, "utf8"), reportPath)
-  requirePinnedVersion(parsed)
-  return { nets: openNetsOfReport(parsed, allNets, reportPath), reportPath }
+  if (parsed.kicadVersion !== PINNED_KICAD_VERSION) {
+    throw new DrcRefusal(
+      "kicad-version",
+      `${reportPath} was written by KiCad ${parsed.kicadVersion}, not the pinned ${PINNED_KICAD_VERSION} on which the ` +
+        "closing scope's reading of item descriptions was measured (\"Pad 6 [<net>] of U15\", \"Zone [<net>] on B.Cu\", " +
+        `the {slash} escape printed as "/"). Re-measure that format on the new KiCad, then update PINNED_KICAD_VERSION in tools/pcb/drc.ts. ${WHY}`,
+    )
+  }
+  const ignored = unconnectedIgnored(parsed)
+  if (ignored !== null) throw new DrcRefusal("ignored-checks", `${reportPath}: ${ignored} ${WHY}`)
+  return { nets: openNetsOfReport(parsed, allNets, reportPath), reportPath, argv, exit: result.status }
 }

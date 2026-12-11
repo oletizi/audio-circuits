@@ -11,7 +11,8 @@ import { afterAll, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import type { StepResult } from "../../tools/pcb/engine-invocations.ts"
-import { closingStep, type ClosingDeps, type ClosingInputs } from "../../tools/pcb/run-closing.ts"
+import type { ClosingScope } from "../../tools/pcb/closing-scope.ts"
+import { closingStep, SCOPE_STEP, type ClosingDeps, type ClosingInputs } from "../../tools/pcb/run-closing.ts"
 import { verdictOf } from "../../tools/pcb/run-checks.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 
@@ -29,7 +30,7 @@ function board(dir: string): string {
   return file
 }
 
-type Source = (routed: string, allNets: readonly string[]) => { readonly nets: readonly string[]; readonly reportPath: string }
+type Source = (routed: string, allNets: readonly string[]) => ClosingScope
 
 function setUp(source: Source, gridStep: string | null, exit = 0): {
   inputs: ClosingInputs; deps: ClosingDeps; calls: { name: string; argv: readonly string[] }[]; built: { nets: readonly string[]; extra: readonly string[] }[]; asked: string[]
@@ -61,7 +62,8 @@ function setUp(source: Source, gridStep: string | null, exit = 0): {
   return { inputs, deps, calls, built, asked }
 }
 
-const fixed = (nets: readonly string[]): Source => () => ({ nets, reportPath: "/scratch/closing-scope-drc.json" })
+const SCOPE_ARGV = ["pcb", "drc", "--format", "json", "--severity-all", "--refill-zones", "-o", "/scratch/closing-scope-drc.json", "/scratch/b.kicad_pcb"]
+const fixed = (nets: readonly string[]): Source => () => ({ nets, reportPath: "/scratch/closing-scope-drc.json", argv: SCOPE_ARGV, exit: 0 })
 const refusing = (why: string): Source => () => {
   throw new Error(why)
 }
@@ -132,4 +134,22 @@ test("a closing pass route.py fails stops the run there, as every other route st
   const out = closingStep(inputs, deps)
   expect(out.stoppedAt).toBe("route-closing: route.py exited 1")
   expect(out.board).toBe(inputs.routed)
+})
+
+test("THE SCOPE DRC IS A STEP OF ITS OWN in the run's record: its argv, exit and report; refused or not asked as it was (review m-7)", () => {
+  const ran = setUp(fixed(["/B"]), "0.05")
+  const scope = closingStep(ran.inputs, ran.deps).scopeStep
+  expect(scope?.name).toBe(SCOPE_STEP)
+  expect(scope?.argv).toEqual(SCOPE_ARGV)
+  expect(scope?.exit).toBe(0)
+  expect(scope?.log).toBe("/scratch/closing-scope-drc.json")
+  expect(scope?.deviation ?? "").toMatch(/1 open net\(s\)/)
+  const refused = setUp(refusing("kicad-cli pcb drc exited 3"), "0.05")
+  const r = closingStep(refused.inputs, refused.deps).scopeStep
+  expect(r?.name).toBe(SCOPE_STEP)
+  expect(r?.deviation ?? "").toMatch(/^COULD NOT NAME EVERY OPEN NET.*kicad-cli pcb drc exited 3/)
+  // Counted once by the size search, on route-closing: the scope step does not also start "REFUSED: ".
+  expect(r?.deviation.startsWith("REFUSED: ")).toBe(false)
+  const none = setUp(fixed(["/B"]), null)
+  expect(closingStep(none.inputs, none.deps).scopeStep).toBeNull()
 })
