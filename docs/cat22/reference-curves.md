@@ -43,6 +43,8 @@ nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1
 
 `bun tools/cat22-reference/write-transient.ts` wrote C3, C4 and C6 from the logs, first at writer commit a2e04006 (fixtures commit 4728bcb2). It wrote them again at b9b1d818 (fixtures commit e481782a), after the writer-level resolution rule (below, "Timing sensitivity") was added. C3 and C4 changed only in their writer commit. Every log carried the launch commit and the current measurement manifest; the writer refuses any other.
 
+All six fixtures and the sensitivity record were written once more at writer commit e68f27db, which moved the provenance statements into `tools/cat22-reference/writer-provenance.ts`: the level reference now states volts RMS and dBV at pin 10 and that the relation to Dolby Level is open (U37), and the card state names the Cat. 35 ranges. Tolerance edges are stated as grid points (the first in-band studio-trick row is 251.785 Hz; the AC grid ends at the 20 kHz grid point). Series rows are unchanged; only provenance, tolerance text, notes and commit fields differ.
+
 - **C4's tolerance.** The approved ±0.5 dB names stock and studio trick only. The direct path is written, for internal correctness, but carries no C4 tolerance. C3's tolerance text is unchanged.
 - **C6.** One series per (variant, frequency) at the nominal perturbation; one row per step. A time is written only where it is valid (resolved, preSettled, settled, not resolutionLimited, with the writer-level partner rule); otherwise it is null, with the crossing status and the flags beside it. No raw time cell holds a number. Nine cells became null under the partner rule: the eight nominal studio-trick raw t90 cells and stock 5000 Hz down10/back afterDrive t10. Their `resolutionLimited` column reads true. `afterDrive` is in the fixture as a diagnostic. The tolerance is the §9.7 10%, provisional. The method text states that each step is its own run, so a back step starts from a settled away level.
 
@@ -61,7 +63,7 @@ In C3, every boost row is valid (`boostValid` true): no variant point and no dir
 
 ## Timing sensitivity: a proposal for the operator
 
-Record: `docs/cat22/data/sensitivity.json` (written by `bun tools/cat22-reference/write-sensitivity.ts` at b9b1d818). It holds every C6 time at the seven perturbations (nominal, U33 leakage ×0.1 and ×10, FET VTO -2 and -4 V, IDSS 1 and 2 mA), valid or not, with each exclusion's reason.
+Record: `docs/cat22/data/sensitivity.json` (written by `bun tools/cat22-reference/write-sensitivity.ts` at e68f27db). It holds every C6 time at the seven perturbations (nominal, U33 leakage ×0.1 and ×10, FET VTO -2 and -4 V, IDSS 1 and 2 mA), valid or not, with each exclusion's reason.
 
 **Validity.** A time counts only if Task 6's rule holds (resolved, preSettled, settled, not resolutionLimited), plus one writer-level rule (`writerValidTime`, `tools/cat22-reference/c6-curve.ts`), which applies the plan's existing 3-cycle resolution rule. When the partner crossing in the same measure (t10 for t90, t90 for t10) is not resolved, the 3-cycle span cannot be checked. A time under 3 cycles after the step is then resolution-limited. The envelope has one value per cycle, so such a time is an interpolation between the first cycle values, not a resolved motion. The C6 fixture uses the same rule.
 

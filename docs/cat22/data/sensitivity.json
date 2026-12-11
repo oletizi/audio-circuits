@@ -1,9 +1,9 @@
 {
- "what": "Simulated sensitivity of the CAT22 reference curves to the seven perturbations (nominal, U33 leakage x0.1 and x10, FET VTO -2 and -4 V, IDSS 1 and 2 mA). (a) C6 timing: every time, valid or not, and the spread per (variant, frequency, step, measure, threshold) over the valid times only, with each exclusion and its reason. spread = max |perturbed - nominal| / nominal (relativeSpread, timing.ts); range = (largest - smallest) / nominal. raw is the approved timing; afterDrive is a diagnostic. (b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), and the change of deltaDeg's minimum. Any proposal from these figures is proposed, for operator approval; no approved figure is changed.",
+ "what": "Simulated sensitivity of the CAT22 reference curves to the seven perturbations (nominal, U33 leakage x0.1 and x10, FET VTO -2 and -4 V, IDSS 1 and 2 mA). (a) C6 timing: every time, valid or not, and the spread per (variant, frequency, step, measure, threshold) over the valid times only, with each exclusion and its reason. spread = max |perturbed - nominal| / nominal (relativeSpread, timing.ts); range = (largest - smallest) / nominal. raw is the approved timing; afterDrive is a diagnostic. (b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), and the change of deltaDeg's minimum. Any proposal from these figures is proposed, for operator approval; no approved figure is changed. The C2 phase sweeps ran at the writer commit (provenance.writerCommit), whose frozen measurement files are identical to the launch commit's.",
  "source": "tools/cat22-reference/write-sensitivity.ts",
  "provenance": {
   "measurementCommit": "98fa6eba2085f4224e50449ffa2fef5b3e5276f0",
-  "writerCommit": "b9b1d81849765952c83eb71ee1409648fade46fc",
+  "writerCommit": "e68f27db6e417988b16824f732639ae9a555f772",
   "runtime": {
    "engine": "1.5.8",
    "bun": "1.3.8"
@@ -52,8 +52,8 @@
    }
   ],
   "validationClass": "Reconstruction agreement",
-  "cardState": "Refitted card, encoder composition, record mode: Law 1 for bands 1, 3 and 4 sits near the 65 mV edge, outside p. 68's 55-63 mV (docs/cat22/refit.md).",
-  "levelReference": "0 dB reference level at pin 10 (ideal source, 0 ohm) with pin 4 read at 1e12 ohm; level read at the U37 output."
+  "cardState": "All four bands are inside the Cat. 35 ranges. Refitted card, encoder composition, record mode: Law 1 for bands 1, 3 and 4 sits near the 65 mV edge, outside p. 68's 55-63 mV (docs/cat22/refit.md).",
+  "levelReference": "Levels are volts RMS of a sine at pin 10 (the card input), driven by an ideal source (series 0 ohm), also given in dBV (dB re 1 V RMS). Pin 4 is read at 1e12 ohm. The relation to Dolby Level is open (U37, docs/cat22/unresolved-card-model.md); no level here is dB re Dolby Level."
  },
  "perturbations": [
   "nominal",
