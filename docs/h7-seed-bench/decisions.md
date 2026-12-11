@@ -1176,3 +1176,37 @@ copper by R33d, which is the controller's ruling to weigh; a GND tap order that 
 the fine-pitch copper is laid (variant 2 above did not reach U8 pad 8); and the Net-(C79-Pad1) restore, whose log says
 restored where KiCad says open, wants a look against the engine's own contract before it is called a defect.
 
+ROUTING ROUND 2 (controller rulings R34a-e). R34a: R33d stands; letting the finalize's straps rip hands-off copper is
+rejected. R34b: recorded in CR-BENCH-ROUTE-TIES. R34c: CR-BENCH-ENGINE-MEASURED-RECONCILE above.
+ROUTING PROOF AFTER R34c (routing-fix/run-r3: the same placed board, staged and run the same way, on the engine with all
+ten krt.pin patches; against run-r2). drc-routed STILL FAILS, on 5 unconnected items (7) and 0 error violations (0):
+/GND 4 (the same four pour islands: C44 pad 2, C47 pad 2 and U13 pad 3 each alone; C71 pad 2, U14 pad 4 and U16 pad 4
+together) and Net-(C67-Pad2) 1. Net-(C79-Pad1) is connected: route.log 5334 "Measured-open backstop: 1 net(s) with
+copper, open on the board, yet absent from every failure bucket -- enrolling: Net-(C79-Pad1)", and the final
+reconciliation retried it with Net-(C67-Pad2), /GND and Net-(C52-Pad2). Both fine-pitch passes left nothing open;
+whole-board gate lost ["/GND"]; kept-parts 50 findings; engine-connected, kept-parts and model-parity-drc FAIL;
+schematic-parity refused (199 excused, R44); every other check passes. Verdict fail.
+R34d, THE /GND ISLANDS: WHAT CUTS THEM, measured on run-r3's routed board (B.Cu copper within about 2.5 mm of each
+island): C44 pad 2 (U10's 3.3 V decap) is ringed by /3V3_CODEC (11 pieces), a fine-pitch net, plus /CODEC_OUT_R; C47 pad 2
+by /3V3_CODEC and the U14/U16 input nets; U13 pad 3 by /3V3_CODEC, /CODEC_DIN, /DIN_CODEC, /VINR and Net-(U16B-+IN_B);
+the C71/U14/U16 island by /5V_A_CODEC, /3V3_CODEC, Net-(U8-BCK1), Net-(U8-MC/SCL/FMT) (fine-pitch, hands-off) and the
+U14/U16 signal nets (whole-board). The finalize's joins for them end "retry-full budget-x5 FAILED" and "exact-fill
+strap unroutable". Three candidates measured, each from run-r3's own fine-pitch output, KiCad DRC after refill:
+(i)/(ii) THE POUR NET IN THE SECOND FINE-PITCH PASS'S SCOPE, so that pass's plane finalize has rip authority over the
+  fine-pitch copper while it is still rippable, and the pour net never excluded from the whole-board pass
+  (routing-fix/exp-gndfine): the fine-pitch pass connected all 30, and the board ended with the SAME 5 unconnected items
+  (/GND 4, Net-(C67-Pad2) 1); whole-board gate lost ["/GND"]. The islands do not exist when that finalize runs - the pour
+  is whole until the whole-board pass cuts it - so it has nothing to strap. Not taken.
+(iii) THE WHOLE-BOARD PASS AT THE POLICY'S 0.05 GRID as well (routing-fix/exp-wholegrid; the policy allows --grid-step
+  at 0.05 on route, though its reason names the fine-pitch passes): every /GND island joined (the finalize's joins all
+  "OK" bar one it routed another way; gate lost []), and FIVE SIGNAL NETS ended open instead - /CODEC_OUT_L,
+  Net-(U14A-OUT_A), /CODEC_DOUT, Net-(U16A-+IN_A), Net-(U16B-+IN_B) - 6 unconnected items. Cost: 1545 s and 5.8 GB peak
+  for that pass (`/usr/bin/time -l`), against about 8 minutes at 0.1. Not taken: 6 is not fewer than 5, and the time
+  multiplies across every candidate of the search.
+STOPPED HERE (R34d). No remedy measured reaches zero within R33d and the approved criteria. Option (iii) suggests
+(INFERRED from one run) that the islands are a grid-resolution limit of the whole-board pass's straps round the
+0.05-grid fine-pitch copper, not a topological one, but the same grid then leaves signal nets open in the dense U14/U16 area, so the residue moves rather than
+clears. What is left untried is the controller's and the owner's: the whole-board pass's routing order or grid split by
+region (no route.py option takes a region), or a placement with more room round U8/U10/U13/U14/U16 (criteria not
+mine). SEED 2 NOT RUN: seed 1 does not route clean.
+
