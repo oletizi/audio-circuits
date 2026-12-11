@@ -78,6 +78,23 @@ export function withResistance(network: Network, id: string, ohms: number): Netw
   }
 }
 
+/** A copy of `network` with one capacitor's value replaced - a deliberately DIFFERENT circuit,
+ * built in memory so nothing on disk is touched. Throws if the id is absent or is not a capacitor,
+ * for the same reason `withResistance` does. */
+export function withCapacitance(network: Network, id: string, farads: number): Network {
+  const target = componentById(network, id)
+  if (target.kind !== "capacitor") {
+    throw new Error(`component "${id}" is a ${target.kind}, not a capacitor`)
+  }
+  return {
+    blocks: [],
+    ports: network.ports,
+    components: network.components.map(component =>
+      component.id === id ? { ...component, parameters: { ...component.parameters, farads } } : component,
+    ),
+  }
+}
+
 /** One element line of an emitted deck, found by its element name. */
 export function elementLine(netlist: string, name: string): string {
   const line = netlist.split("\n").find(l => l.startsWith(`${name} `))
