@@ -1210,3 +1210,52 @@ clears. What is left untried is the controller's and the owner's: the whole-boar
 region (no route.py option takes a region), or a placement with more room round U8/U10/U13/U14/U16 (criteria not
 mine). SEED 2 NOT RUN: seed 1 does not route clean.
 
+CR-BENCH-ROUTE-CLOSING
+
+Controller ruling R34f (Task 10 routing round 3), implemented. WHAT: after the whole-board pass, a CLOSING pass
+(tools/pcb/route-closing.ts, tools/pcb/run-layout.ts step route-closing) routes only the nets the whole-board pass left
+open, read from that pass's own JSON_SUMMARY_MIN (failed_single, open_single, pad_pairs_open.nets,
+terminal_restores_broken; a missing or capped list refuses), with every other net on the board as a "!" pattern, so by
+R33d it cannot rip or re-route a connected net and can only add copper. It runs at the policy's --grid-step (0.05). It is
+recorded as NOT RUN when nothing is open, or when the policy states no grid step (the box). placement-policy.json: the
+--grid-step entry's REASON text now names the closing pass beside the fine-pitch passes, under G338 - where an allowed
+option is used is a stated reason, not a criterion; the flag, its value and every clearance, width, via, floor and
+post-condition are unchanged; APPROVAL.md re-bound (8515315b...) with an amendment.
+WHY: routing-fix/exp-wholegrid (CR above, R34d (iii)) joined every /GND island at 0.05 but opened five signal nets
+because every net was in its scope at the finer grid; the closing pass keeps the grid for what is open only.
+MEASURED, routing-fix/run-r4 (the same placed board and method as run-r3, all ten krt.pin patches; against run-r3):
+- drc-routed FAILS on 4 unconnected items (5), 0 error violations (0): /GND 3, Net-(C67-Pad2) 1. The closing pass joined
+  C44 pad 2's island to the C71 pad 2 / U14 pad 4 / U16 pad 4 island (kept-parts: each of the four now "not joined to
+  156 of 159"), so /GND went from four islands to three: that one, C47 pad 2 alone and U13 pad 3 alone.
+- gate lost lists: route-fine-pitch [], route ["/GND"], route-closing [] (nothing it touched was broken). The closing
+  pass's scope was /GND and Net-(C67-Pad2), and 199 nets were "!"-excluded ("Exclusion '...' matched" lines).
+- closing pass cost: 282 s (from the whole-board log's write to the closing log's) and 5.33 GB peak resident (sampled
+  every 2 s). A size search pays this per seed per size, on top of the about 8 minute whole-board pass.
+- kept-parts 50 findings; engine-connected, kept-parts, model-parity-drc FAIL; schematic-parity refused (199 excused,
+  R44); grade, drc-unrouted, engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed,
+  engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes, faces, orientations, policy PASS.
+  Verdict fail.
+PER-ITEM CAUSE, measured from route-closing.log:
+- /GND, the C44/C71/U14/U16 island: the oracle strap (284.57, 67.70)-(284.58, 68.70), a 1.0 mm gap on B.Cu, "FAILED
+  (exact-fill strap unroutable)"; its forced link is boxed in at both ends ("Blocking obstacles: /5V_A_CODEC(1 track)",
+  "/VA_PROTO(1 pad), /5V_A_CODEC(1 track)"), and "HANDS-OFF: /GND is blocked here by hands-off net(s) /VOUTR+, /VOUTR-,
+  Net-(U16A--IN_A), Net-(U8-LRCK1), Net-(U8-V_{COM})"; C71 pad 2 "left untapped; hands-off net(s) within 10mm were not
+  ripped".
+- /GND, C47 pad 2 (266.1, 51.375): straps (264.00, 50.11)-(263.20, 49.99) and (267.62, 53.28)-(267.03, 54.43) "exact-fill
+  strap unroutable".
+- /GND, U13 pad 3 (297.05, 54.74): "HANDS-OFF: pad U13.3 (/GND) left untapped"; straps (298.86, 55.66)-(299.58, 54.66)
+  and (297.46, 54.13)-(299.23, 53.84) unroutable, endpoint cells at C55 pad 2 and C45 pad 2 blocked; a join attempt
+  boxed by "Net-(U15-FB)(1 pad)".
+- For all three, the oracle's smaller via rung was "skipped (below the fab via floor)": the only via it had that would fit
+  is 0.45/0.2, under the approved 0.8/0.4 floor. That is a criterion, not an option, and is not proposed.
+- Net-(C67-Pad2): C67 pad 2 (264.325, 28.400) to R80 pad 1 (290.988, 73.000), a 52 mm diagonal across the codec cluster;
+  "HANDS-OFF: Net-(C67-Pad2) is blocked here by hands-off net(s) /3V3_CODEC, /FSW1, /LED2, Net-(C52-Pad2),
+  Net-(U14B-OUT_B), Net-(U16B--IN_B)" - every corridor is copper that is connected and may not be ripped.
+What changes for the box (R33a): its policy states no --grid-step, so its closing pass is recorded NOT RUN and a box
+route is unchanged. No box criterion is touched.
+Cost if wrong: about 5 minutes and 5.3 GB per candidate seed; and because the closing pass may not rip, an open net
+whose only corridor is held by connected copper stays open, as Net-(C67-Pad2) does.
+STOPPED (R34f). Seed 1 does not route clean; seed 2 not run. What remains - three ground islands among the codec
+cluster's decoupling and op-amp ground pins, and one 52 mm net across it - is a placement and criteria question for the
+owner, with the measurements above as its evidence.
+
