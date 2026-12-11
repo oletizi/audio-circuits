@@ -1031,3 +1031,114 @@ first pass whose pad-pairs block failed that way looks exactly like one with no 
 A first-pass net left open only there would be read as connected and excluded from the second pass. No code covers this; the
 final DRC would still show the net open.
 
+CR-BENCH-ROUTE-DIAGNOSIS (Task 10, routing at the codec; what was open on run-fix3 and why)
+
+Measured on run-fix3 (run-fix1's placed board, --from-placement, all nine krt.pin patches), its logs and its KiCad drc.json.
+The eleven unconnected items: /GND 3, and one each on /CODEC_OUT_L, Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-LRCK1),
+Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-.
+- SIX U8 PIN NETS, LAID BY NO PASS. Net-(U8-MD/SDA/DEMP) (pin 2), Net-(U8-DOUT) (3), Net-(U8-LRCK1) (4/11), /VOUTR- (17),
+  /VOUTR+ (18), /VOUTL+ (20) all failed in the FINE-PITCH pass: route-fine-pitch.log lines 67-75, 125-144, 196-205, 248-265
+  and 369-390, each "No route found after 50xx iterations", "ROUTE FAILED - no rippable blockers found", the blocking
+  obstacles the neighbouring U8 pads (e.g. Net-(U8-DOUT): "Net-(U8-MD/SDA/DEMP)(1 pad), Net-(U8-LRCK1)(1 pad)"), and the
+  summary's boxed_in verdict "boxed_in_static" at "grid_step 0.1, clearance 0.25, track 0.3". The pass's scoped 0.025 mm
+  rescue tried all six and left all six open (its summary: one "unchanged", five "improved" and still open; /VOUTR+ "No
+  route found after 6408631 iterations"). Open after the fine-pitch pass, they were routed again in the whole-board pass,
+  where its JSON_SUMMARY blockers name first-pass copper the pass may not rip (Net-(U8-DOUT): /VIN_9V, Net-(U8-LRCK1),
+  /3V3_CODEC, Net-(U12A-1Y), "preexisting"). Cause: the router's 0.1 mm grid at U8's 0.65 mm pitch (MEASURED: the same
+  pass at 0.05 connected all six, CR-BENCH-ROUTE-GRID). Not a hands-off exclusion: they were open before any existed.
+- /CODEC_OUT_L and Net-(U16A-+IN_A), U16 pins 1 and 3 (280.625, 65.605 / 63.065), whole-board-pass nets. route.log 2875:
+  "HANDS-OFF: /CODEC_OUT_L is walled in by hands-off net(s) /5V_A, /VINR, Net-(U8-BCK1), Net-(U8-MC/SCL/FMT)"; for
+  Net-(U16A-+IN_A) no HANDS-OFF line, its phase-3 blockers Net-(U14A--IN_A), Net-(U16B--IN_B) (route.log JSON_SUMMARY).
+  Walled in by first-pass copper routed round the codec.
+- /GND at U8 pad 8 (281.3375, 52.775): route.log 5504-5508, "needs rip - deferred to phase 2", then "HANDS-OFF: pad U8.8
+  (/GND) left untapped" naming sixteen hands-off nets within 10 mm. INFERRED from the board the 0.05 grid pass laid (the
+  same pin pairs, routing-fix/exp-g05): U8 pins 5/10 (Net-(U8-BCK1)) and 6/9 (/XO_OUT) are the same net on one pad row,
+  so each net's copper closes a loop round the pins between, and pin 8 sits inside both loops - Net-(U8-BCK1) ran west
+  round pins 6-9 at x 279.1-279.25. C44 pad 2 and C71 pad 2: route.log 5482-5503, "reaches only a pinched fill island",
+  the repair placed vias at (292.10, 60.80) and (290.00, 64.50) and both ended "STILL FLOATING" (5689-5690). What
+  pinched those islands is not shown and was not diagnosed further.
+Grid resolution: yes, for the six (above). Via room: the router's own "Under-pad: WARNING via 0.80mm is large for 0.65mm
+pitch" stands; no via change is in scope (the floor's 0.8/0.4 is approved), and none was tried.
+
+CR-BENCH-ROUTE-GRID
+
+Option R2 of the 405 x 108 diagnosis, under owner decision G338 (docs/known-gaps.md: the bench's policy may list
+routing-program options the plan needs, each with its reason; it removes or loosens no criterion). THE EDIT IS UNDER G338
+AND ADDS AN OPTION ONLY: placement-policy.json operations.route.allowed gains one entry, `--grid-step` at `0.05`, with its
+reason; nothing else in the file changes, and APPROVAL.md is re-bound to the new sha256 with an amendment naming G338.
+The runner passes it on the fine-pitch passes only: tools/pcb/route-order.ts finePassGridStep reads the number from the
+policy (none listed: none passed; listed without exactly one literal number: refused by name), and
+tools/pcb/policy-flags.ts now holds an ALLOWED flag stated at a literal number to that number, so a run cannot pass
+--grid-step at any other value. The whole-board pass keeps route.py's own 0.1 mm grid.
+WHY, measured in scratch on run-fix3's poured board, the fine-pitch pass alone (routing-fix/exp-base, exp-g05): at 0.1 it
+reproduced run-fix3 exactly (the same six open); at 0.05 it connected those six and left two others open, /XO_OUT and
+Net-(U8-BCK1) (CR-BENCH-ROUTE-TIES). route.py's own hint for the six names the option ("For fine-pitch parts try a finer
+grid ... --grid-step 0.05 scoped to just the failing nets"). INFERRED, not measured: U8's pads sit at 0.65 mm pitch, which
+0.05 divides and 0.1 does not. The grid is where the router searches, not what it may lay: clearance, track width, via
+size and the fab floor are unchanged, and every post-condition grades the copper as before (min_clearance_used 0.25 in
+every pass of the proof below; routed-survey, fab-floor-not-relaxed and engine-project-fab-standard pass).
+COST, measured (/usr/bin/time -l, the 29-net pass alone): peak memory 2.9 GB at 0.1, 4.1 GB at 0.05; 105 s against 186 s.
+The grid is board-global, so a smaller candidate costs less. 0.025 was not tried: route.py puts it at ~70M cells a layer
+on this outline.
+What changes for the box (R33a): nothing. The box's approved policy lists no --grid-step, so its fine-pitch passes run at
+0.1 as before (tests/pcb/route-grid.test.ts holds both policies). No box criterion is a routing rule this touches.
+Cost if wrong: the one number is used for every fine-pitch part on the board; a part whose pitch 0.05 does not divide may
+gain nothing from it, and every candidate's fine-pitch passes pay the memory above.
+
+CR-BENCH-ROUTE-TIES
+
+Tooling only (no policy, engine or placement change). tools/pcb/route-order.ts finds the TIES on each fine-pitch part: a
+net with two pads on the part and another of the part's pads between them (that pad's centre within half the part's
+pitch of the line joining the two, strictly between). The runner routes the ties alone first (step
+route-fine-pitch-ties), then EVERY fine-pitch net, the ties included (route-fine-pitch), then the whole board
+(tools/pcb/route-order.ts finePasses; tools/pcb/run-layout.ts). WHY THE SECOND PASS INCLUDES THE TIES: its summary is
+the one the whole-board pass's exclusions are read from (R33c), so every fine-pitch net must be in its scope; a tie it
+does not need to touch it skips ("Skipping 4 already-routed net(s): Already fully connected"), and a tie it rips and
+cannot restore is reported open by that same summary and routed again, never excluded as connected on the ties pass's
+word. On the 405 x 108 seed 1 board the ties are /VIN_9V (U15 pins 5/8), /XO_OUT (U8 6/9), Net-(U8-BCK1) (U8 5/10) and
+Net-(U8-LRCK1) (U8 4/11). No net, reference or pin is typed.
+WHY, measured: with the 0.05 grid alone the fine-pitch pass left /XO_OUT and Net-(U8-BCK1) open ("Blocking obstacles:
+Net-(U8-BCK1)(2 track, 1 pad)"), and on the board it laid the pin-7 /3V3_CODEC escape ran east under the body (282.2,
+53.4) where the 6/9 tie needs to go. Routed first and alone, all four ties connected (/XO_OUT through a via under the body
+at 282.6, 52.1).
+TWO VARIANTS MEASURED AND NOT TAKEN: (1) ties first, then the other 25 fine-pitch nets with the ties hands-off ("!"):
+the second fine-pitch pass left /3V3_CODEC, /5V_A_CODEC and Net-(U15-FB) open ("HANDS-OFF: /VINL is blocked here by
+hands-off net(s) /VIN_9V, Net-(U8-BCK1), Net-(U8-LRCK1)"), and the run ended with 12 unconnected items (routing-fix/run-r1,
+a runner run). (2) The pour net added to the 0.05 fine-pitch pass, so U8's ground pins are tapped while the codec is
+routed: that pass still left /XO_OUT and U8 pad 8 open ("Pad U8.8 ... blocked by /XO_OUT - ripping ... FAILED"), and the
+whole board ended with 11 disconnected pads in route.py's own count (routing-fix/exp-g05-gnd, by hand).
+What changes for the box (R33a): the same runner routes the box, whose codec is the same part with the same pinout, so a
+box run would route its ties first too; a box run is refused before seeding today (R30), so none has routed either way.
+No box criterion is a routing rule this loosens.
+Cost if wrong: the ties' copper is laid before every other net and the whole-board pass may not rip it, so a tie routed
+badly walls in a later net; and a pad pair that only looks enclosed (a pad on the line, room either side) costs nothing
+but its place in the order.
+
+ROUTING PROOF, SEED 1 (routing-fix/run-r2: run-fix1's placed board, sha256 4fa81d64..., through --from-placement, staged
+as the size search stages 405 x 108, on the engine with the nine krt.pin patches; against run-fix3). FAILED, and stated so:
+- the fine-pitch passes left NOTHING open: the ties pass 4 of 4, the fine-pitch pass 29 of 29 (run-fix3: 6 open).
+- drc-routed FAILS on 7 unconnected items (run-fix3 11), 0 error violations (0): /GND 4 - four B.Cu pour islands cut
+  off from the rest of the ground, carrying six ground pads between them (kept-parts.txt: C44 pad 2, C47 pad 2 and U13
+  pad 3 each alone, "not joined ... to 159 of the net's 159 other pad(s)"; C71 pad 2, U14 pad 4 and U16 pad 4 together,
+  "157 of 159"), which the plane finalize could not strap (route.log 5246-5248 "STILL FLOATING" for C44.2, U13.3, C47.2;
+  5277-5328 "exact-fill strap unroutable" near (264.00, 51.36), (285.05, 61.24) and (295.74, 54.22); 5387 "HANDS-OFF: /GND
+  is blocked here by hands-off net(s) /VOUTR+, /VOUTR-, Net-(U8-LRCK1), Net-(U8-V_{COM})"); Net-(C79-Pad1) 2 (J34 pad SW and C79 pad 1, far from the codec: the plane finalize's re-route of
+  Net-(C62-Pad2) ripped it as earlier copper, "rerouted PARTIAL", then logged "original copper restored", and KiCad finds
+  it open; not diagnosed further); Net-(C67-Pad2) 1 (R80 pad 1 to C67 pad 2, "HANDS-OFF: Net-(C67-Pad2) is blocked here by
+  hands-off net(s) /3V3_CODEC, /5V_A, Net-(U8-MC/SCL/FMT)").
+- every signal net run-fix3 left open is connected: /CODEC_OUT_L, Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-LRCK1),
+  Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-. On /GND, U8 pad 8 is now on the main ground (kept-parts: joined to all
+  but the six pads above); C44 pad 2 and C71 pad 2 are still cut off, now in pour islands rather than as bare pads.
+- the whole-board pass's IMPROVEMENT GATE lost ["/GND"] (run-fix3: []): its gate counts /GND as connected on the input it
+  was given and not on its output; the four islands above are that loss.
+- kept-parts FAIL, 50 findings (69); engine-connected FAIL; model-parity-drc FAIL (the same 7); schematic-parity refused
+  (199 excused, R44). PASS: grade, drc-unrouted, engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed,
+  engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes, faces, orientations, policy. Verdict fail.
+SEED 2 NOT RUN. The dispatch runs the full 405 x 108 seed 2 layout once the routing is fixed for seed 1; it is not, so
+the size search stays blocked at 405 x 108 and no seed 2 placement was spent. What is left is not at U8's pins: it is
+ground-pour islands cut off round the codec cluster (U8, U13, U16) by copper the whole-board pass may not rip, and two
+nets, one of them away from the codec. The candidates, none taken here: the plane finalize's straps may not rip hands-off
+copper by R33d, which is the controller's ruling to weigh; a GND tap order that taps the codec's ground pads before
+the fine-pitch copper is laid (variant 2 above did not reach U8 pad 8); and the Net-(C79-Pad1) restore, whose log says
+restored where KiCad says open, wants a look against the engine's own contract before it is called a defect.
+

@@ -36,6 +36,7 @@
  */
 import fs from "node:fs"
 import { parseSexpr } from "../../lib/kicad/sexpr.ts"
+import { operationPolicy } from "./policy-flags.ts"
 import { copperLayersOf } from "./pour-read.ts"
 import { readPads } from "./pour-read-pads.ts"
 import { readFabFloor } from "./routed-survey.ts"
@@ -54,6 +55,46 @@ export interface RouteOrder {
   readonly fineParts: readonly FinePitchPart[]
   /** The first pass's nets, by name, sorted; empty when the board has no fine-pitch part with a routable net. */
   readonly firstNets: readonly string[]
+  /** The first-pass nets that TIE pads of one fine-pitch part round another net's pad (`tiesOf`), sorted. */
+  readonly tieNets: readonly string[]
+}
+
+type BoardPad = ReturnType<typeof readPads>[number]
+
+/**
+ * THE TIES ON ONE FINE-PITCH PART (CR-BENCH-ROUTE-TIES): the nets with two pads on the part and another pad of the part
+ * between them - a pad whose centre lies within half the part's pitch of the straight line joining the two, strictly
+ * between them. Such a net closes a loop round that pad, and the loop has room only before the enclosed pads' own
+ * escapes are laid: measured on the 405 x 108 seed 1 placement, U8's pin pairs 5/10 (Net-(U8-BCK1)) and 6/9
+ * (/XO_OUT) were the two nets the fine-pitch pass left open, the 3.3 V escape of pin 7 having taken the room under
+ * the body that the 6/9 tie needed; routed in a pass of their own first, all four ties and then all 25 other
+ * fine-pitch nets connected. The pour net and nets with fewer than two pads on the board are excluded as in the first
+ * pass. Geometry only: no reference, pin number or net name is typed.
+ */
+function tiesOf(own: readonly BoardPad[], pitchMm: number, pourNet: string, routable: (net: string) => boolean): Set<string> {
+  const ties = new Set<string>()
+  for (let i = 0; i < own.length; i += 1) {
+    for (let j = i + 1; j < own.length; j += 1) {
+      const p = own[i]
+      const q = own[j]
+      if (p === undefined || q === undefined || p.net === null || p.net !== q.net || p.net === pourNet || !routable(p.net)) continue
+      const [px, py] = p.outline.centre
+      const dx = q.outline.centre[0] - px
+      const dy = q.outline.centre[1] - py
+      const length = Math.hypot(dx, dy)
+      if (!(length > 1e-6)) continue
+      const between = own.some((r) => {
+        if (r.net === p.net) return false
+        const rx = r.outline.centre[0] - px
+        const ry = r.outline.centre[1] - py
+        const along = (rx * dx + ry * dy) / length
+        const across = Math.abs(rx * dy - ry * dx) / length
+        return along > 1e-6 && along < length - 1e-6 && across < pitchMm / 2
+      })
+      if (between) ties.add(p.net)
+    }
+  }
+  return ties
 }
 
 /** The fine-pitch threshold from the board's approved fab floor file. */
@@ -88,6 +129,8 @@ export function routeOrder(board: string, fabFloor: string, pourNet: string): Ro
   }
   const fineParts: FinePitchPart[] = []
   const nets = new Set<string>()
+  const ties = new Set<string>()
+  const routable = (net: string): boolean => (padsOnNet.get(net) ?? 0) >= 2
   for (const [ref, own] of [...byRef].sort(([a], [b]) => a.localeCompare(b))) {
     let pitch = Infinity
     for (let i = 0; i < own.length; i += 1) {
@@ -103,10 +146,31 @@ export function routeOrder(board: string, fabFloor: string, pourNet: string): Ro
     if (!(pitch < thresholdMm)) continue
     fineParts.push({ ref, pitchMm: Math.round(pitch * 1e4) / 1e4 })
     for (const pad of own) {
-      if (pad.net !== null && pad.net !== pourNet && (padsOnNet.get(pad.net) ?? 0) >= 2) nets.add(pad.net)
+      if (pad.net !== null && pad.net !== pourNet && routable(pad.net)) nets.add(pad.net)
     }
+    for (const net of tiesOf(own, pitch, pourNet, routable)) ties.add(net)
   }
-  return { thresholdMm, fineParts, firstNets: [...nets].sort() }
+  return { thresholdMm, fineParts, firstNets: [...nets].sort(), tieNets: [...ties].sort() }
+}
+
+/** One route.py pass before the whole-board pass: its step name and the nets it routes. */
+export interface FinePass {
+  readonly name: string
+  readonly nets: readonly string[]
+}
+
+/**
+ * The passes before the whole-board pass, in order (CR-BENCH-ROUTE-TIES): the ties alone, then EVERY first-pass net,
+ * the ties included. The second pass is the one whose summary decides the whole-board pass's exclusions, so it must
+ * have every fine-pitch net in its scope: a tie it rips and cannot restore is then reported open by that summary and
+ * routed again, never excluded as connected on the ties pass's word (R33c). A pass with no nets is left out, so a board
+ * with no tie runs the one fine-pitch pass it always did.
+ */
+export function finePasses(order: RouteOrder): readonly FinePass[] {
+  return [
+    { name: "route-fine-pitch-ties", nets: order.tieNets },
+    { name: "route-fine-pitch", nets: order.firstNets },
+  ].filter((p) => p.nets.length > 0)
 }
 
 /** The first pass's own verdict, from the JSON_SUMMARY_MIN line route.py prints. */
@@ -180,6 +244,37 @@ export function firstPassVerdict(firstNets: readonly string[], routeLog: string,
   }
   const open = new Set(lists.flat())
   return { connected: firstNets.filter((n) => !open.has(n)), open: firstNets.filter((n) => open.has(n)) }
+}
+
+/** The route.py flag that sets the router's grid step. */
+export const GRID_STEP_FLAG = "--grid-step"
+
+/**
+ * THE FINE-PITCH PASS'S GRID STEP (h7 Seed bench board plan, Task 10, CR-BENCH-ROUTE-GRID; the 405 x 108 diagnosis's
+ * option R2, under owner decision G338). Measured on the 405 x 108 seed 1 placement: the fine-pitch pass at route.py's
+ * own 0.1 mm grid left six of U8's pin nets boxed in by the neighbouring pads ("boxed_in_static"), and the same pass at
+ * 0.05 mm left two. A finer grid is not a criterion: the clearance, track width, via and fab floor are unchanged, and
+ * every check after routing grades the copper the same way.
+ *
+ * The step is the approved policy's: route.allowed's `--grid-step` entry, whose `value` is the number, read here and
+ * passed on the FIRST pass only. A board whose policy lists no `--grid-step` gets none (its first pass runs at the
+ * router's own grid, as before). One listed without a single literal number is refused: the runner does not choose a
+ * grid the policy did not state. The second pass keeps the router's own grid: it routes the whole board, where a
+ * board-global finer grid costs memory in proportion to the outline's area (measured: 2.9 GB peak at 0.1, 4.1 GB at
+ * 0.05 for the 29-net pass on the 405 x 108 board) for nets the coarse grid already routes.
+ */
+export function finePassGridStep(policyPath: string): string | null {
+  const entries = operationPolicy(policyPath, "route").allowed.filter((f) => f.flag === GRID_STEP_FLAG)
+  if (entries.length === 0) return null
+  const [only] = entries
+  if (entries.length !== 1 || only === undefined || only.value === undefined || !/^\d+(\.\d+)?$/.test(only.value) || !(Number(only.value) > 0)) {
+    throw new Error(
+      `${policyPath} operations.route.allowed lists ${GRID_STEP_FLAG} without exactly one positive literal "value". The runner ` +
+        "passes the fine-pitch pass's grid step as the policy states it (tools/pcb/route-order.ts finePassGridStep) and does " +
+        "not default it: a grid nobody approved is a routing option nobody approved (G338).",
+    )
+  }
+  return only.value
 }
 
 /** The second pass's --nets: every net, less each fully connected first-pass net by a literal "!" pattern. */

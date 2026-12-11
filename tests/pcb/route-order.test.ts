@@ -50,7 +50,7 @@ test("a part whose pad pitch is below the floor's via diameter is fine-pitch, an
 
 test("the threshold moves with the floor file: a 0.6 mm via makes no part on this board fine-pitch", () => {
   withFiles("via_diameter = 0.6\n", (board, floor) => {
-    expect(routeOrder(board, floor, "/GND")).toEqual({ thresholdMm: 0.6, fineParts: [], firstNets: [] })
+    expect(routeOrder(board, floor, "/GND")).toEqual({ thresholdMm: 0.6, fineParts: [], firstNets: [], tieNets: [] })
   })
 })
 

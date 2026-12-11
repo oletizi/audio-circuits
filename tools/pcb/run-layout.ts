@@ -8,8 +8,8 @@
  *     blocks' parts put on their side (R33) (`./run-stage.ts`);
  *  2. seed: `place_seed.py` against the intent resolved on that input, unlocked parts only;
  *  3. grade the placement: an EARLY REPORT, recorded and deciding nothing (the probe's gate is Task 9's policy check);
- *  4. pour GND on B.Cu (`route_planes.py`); 5. route with the fab floor (`route.py`): the fine-pitch parts' nets
- *     first (`./route-order.ts`), then every net;
+ *  4. pour GND on B.Cu (`route_planes.py`); 5. route with the fab floor (`route.py`): the fine-pitch parts' ties,
+ *     then their other nets (`./route-order.ts`), then every net;
  *  6. refill (`kicad-cli pcb drc --refill-zones --save-board`) on the routed board staged beside the canonical project;
  *  7. the checks on the final routed board (`./run-checks.ts`), Task 9's listed as not implemented (R31).
  *
@@ -40,7 +40,7 @@ import { inputSet, seedInputBoard, sha256Text, withBoard, type InputEntry, type 
 import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-flags.ts"
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { layoutCheckNames } from "./run-checks-layout.ts"
-import { FINE_PITCH_FLOOR_KEY, firstPassVerdict, literalNetPattern, routeOrder, secondPassNets } from "./route-order.ts"
+import { FINE_PITCH_FLOOR_KEY, finePassGridStep, finePasses, firstPassVerdict, GRID_STEP_FLAG, literalNetPattern, routeOrder, secondPassNets } from "./route-order.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
@@ -193,41 +193,52 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   }
   const routed = path.join(steps, "routed.kicad_pcb")
   const routeKeep = fabKeepingFlags(policy, "route")
-  const routeArgvFor = (input: string, output: string, nets: readonly string[]): string[] => {
-    const argv = [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), "--nets", ...nets, "--fab-overrides", config.fabFloor, ...routeKeep]
+  const routeArgvFor = (input: string, output: string, nets: readonly string[], extra: readonly string[]): string[] => {
+    const argv = [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), "--nets", ...nets, "--fab-overrides", config.fabFloor, ...routeKeep, ...extra]
     checkArgv(operationPolicy(policy, "route"), argv.slice(2), policy, true)
     return argv
   }
   const keepRoute = keepingNote(routeKeep, "route")
   // FINE-PITCH NETS FIRST (ruling R33 step 5, ./route-order.ts): the nets on the board's fine-pitch parts, measured
-  // from the placed board, are routed before the rest so their escapes are not walled in. The second pass routes
-  // every OTHER net on the first pass's output: each net the first pass fully connected is excluded by a "!" pattern,
-  // which route.py treats as hands-off (ruling R33c, ./route-order.ts firstPassVerdict / secondPassNets).
+  // from the placed board, are routed before the rest so their escapes are not walled in. The whole-board pass routes
+  // every OTHER net on their output: each net a fine-pitch pass fully connected is excluded by a "!" pattern, which
+  // route.py treats as hands-off (ruling R33c, ./route-order.ts firstPassVerdict / secondPassNets).
+  // TIES FIRST (CR-BENCH-ROUTE-TIES): a fine-pitch net that ties two of a part's pads round another pad is routed in a
+  // pass of its own, and then the fine-pitch pass routes ALL the fine-pitch nets, the ties among them: a tie already
+  // connected is in that pass's scope, so its summary accounts for it whether the pass left it alone or ripped and
+  // re-routed it, and that summary alone decides what the whole-board pass excludes. The fine-pitch passes carry the
+  // approved policy's grid step when it lists one (CR-BENCH-ROUTE-GRID, G338).
   const order = routeOrder(poured, config.fabFloor, net)
+  const gridStep = finePassGridStep(policy)
+  const gridArgs = gridStep === null ? [] : [GRID_STEP_FLAG, gridStep]
+  const parts = order.fineParts.map((p) => `${p.ref} ${p.pitchMm}`).join(", ")
   let routeInput = poured
   let secondNets: readonly string[] = ["*"]
   let secondNote = `; no fine-pitch pass, the board has no part with a pad pitch below ${order.thresholdMm} mm and a routable net`
   const routeLogs: { readonly label: string; readonly output: string }[] = []
   const routeProjects: { readonly label: string; readonly project: string }[] = []
-  if (order.firstNets.length > 0) {
-    const fine = path.join(steps, "routed-fine.kicad_pcb")
-    const fineArgv = routeArgvFor(poured, fine, order.firstNets.map(literalNetPattern))
-    const first = runStep("route-fine-pitch", fineArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
-    const parts = order.fineParts.map((p) => `${p.ref} ${p.pitchMm}`).join(", ")
-    const fineNote = `FIRST PASS: the template's "--nets {net1} {net2}" is the ${order.firstNets.length} net(s) on the board's fine-pitch parts (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm, tools/pcb/route-order.ts: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required`
-    chain.steps.push(record(first, routeT, [fineNote, keepRoute].filter((n) => n !== null).join("; ")))
-    routeLogs.push({ label: "route-fine-pitch", output: first.output })
-    routeProjects.push({ label: "route-fine-pitch", project: path.join(steps, "routed-fine.kicad_pro") })
-    if (first.exit !== 0 || !fs.existsSync(fine)) {
-      chain.stoppedAt = `route-fine-pitch: route.py exited ${String(first.exit)}`
+  for (const pass of finePasses(order)) {
+    const out = path.join(steps, `routed-${pass.name.replace(/^route-/, "")}.kicad_pcb`)
+    const argv = routeArgvFor(routeInput, out, pass.nets.map(literalNetPattern), gridArgs)
+    const result = runStep(pass.name, argv, path.join(engine.repoRoot, routeT.cwd), logDir)
+    const which = pass.name === "route-fine-pitch-ties"
+      ? `the ${pass.nets.length} fine-pitch net(s) that tie two pads of one part round another of its pads (tools/pcb/route-order.ts tiesOf, CR-BENCH-ROUTE-TIES)`
+      : `the ${pass.nets.length} net(s) on the board's fine-pitch parts${order.tieNets.length > 0 ? ", the ties included" : ""}`
+    const passNote = `FINE-PITCH PASS: the template's "--nets {net1} {net2}" is ${which} (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${gridStep === null ? "" : `; "${GRID_STEP_FLAG} ${gridStep}" is appended on the fine-pitch passes only, placement-policy.json route.allowed`}`
+    chain.steps.push(record(result, routeT, [passNote, keepRoute].filter((n) => n !== null).join("; ")))
+    routeLogs.push({ label: pass.name, output: result.output })
+    routeProjects.push({ label: pass.name, project: out.replace(/\.kicad_pcb$/, ".kicad_pro") })
+    if (result.exit !== 0 || !fs.existsSync(out)) {
+      chain.stoppedAt = `${pass.name}: route.py exited ${String(result.exit)}`
       return
     }
-    routeInput = fine
-    const verdict = firstPassVerdict(order.firstNets, first.output, first.log)
+    routeInput = out
+    // The last fine-pitch pass routes every fine-pitch net, so its own summary is the verdict the exclusions come from.
+    const verdict = firstPassVerdict(pass.nets, result.output, result.log)
     secondNets = secondPassNets(verdict.connected)
-    secondNote = `, on the fine-pitch pass's output, less the ${verdict.connected.length} net(s) that pass fully connected (from its JSON_SUMMARY_MIN), each a "!" pattern route.py leaves untouched (R33c); the ${verdict.open.length} it left open are routed here${verdict.open.length > 0 ? ` (${verdict.open.join(", ")})` : ""}`
+    secondNote = `, on the fine-pitch passes' output, less the ${verdict.connected.length} net(s) the last of them fully connected (from its JSON_SUMMARY_MIN), each a "!" pattern route.py leaves untouched (R33c); the ${verdict.open.length} it left open are routed here${verdict.open.length > 0 ? ` (${verdict.open.join(", ")})` : ""}`
   }
-  const routeArgv = routeArgvFor(routeInput, routed, secondNets)
+  const routeArgv = routeArgvFor(routeInput, routed, secondNets, [])
   const route = runStep("route", routeArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
   const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${secondNote}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required`
   chain.steps.push(record(route, routeT, [routeNote, keepRoute].filter((n) => n !== null).join("; ")))

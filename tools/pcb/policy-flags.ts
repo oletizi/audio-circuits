@@ -10,7 +10,8 @@
  *   intent path, the fab floor file) is one the runner supplies itself and is only checked for presence.
  *
  * A flag listed as both required and forbidden (h7's `--clearance`: required at 0.25, forbidden at any other value)
- * is allowed at the required value and refused at any other.
+ * is allowed at the required value and refused at any other. An ALLOWED flag whose entries all state a literal number
+ * (the bench's `--grid-step 0.05` on `route`) is likewise allowed at that number only.
  *
  * It does not interpret a qualifier written as prose ("on the first pass only"); those are the reviewer's to hold a
  * run to, and the runner's single first pass is what they describe.
@@ -93,6 +94,15 @@ export function argvProblems(policy: OperationPolicy, argv: readonly string[], r
     }
     if (policy.forbidden.some((f) => tokens(f).includes(token) && f.value === undefined)) problems.push(`${token} is forbidden`)
     else if (!allowed.has(token)) problems.push(`${token} ${UNLISTED}`)
+    else {
+      // An allowed flag whose every entry states a literal number is allowed at those numbers only (the bench's
+      // `--grid-step 0.05` on `route`, G338): the number is what was approved, not the flag at any value.
+      const entries = policy.allowed.filter((f) => tokens(f).includes(token))
+      const literals = entries.flatMap((f) => (f.value !== undefined && LITERAL.test(f.value) ? [f.value] : []))
+      if (literals.length > 0 && literals.length === entries.length && (next === undefined || !literals.includes(next))) {
+        problems.push(`${token} ${String(next)}: the policy allows ${token} only at ${literals.join(" or ")}`)
+      }
+    }
   })
   if (requireAll) for (const flag of required) if (!argv.includes(flag)) problems.push(`${flag} is required and missing`)
   return problems
