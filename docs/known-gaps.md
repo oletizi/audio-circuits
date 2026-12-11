@@ -5220,3 +5220,29 @@ the search method recorded in CR-BENCH-OUTLINE-SEARCH
 (`docs/h7-seed-bench/decisions.md`), replacing the ascending walk in plan
 `docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md` decision 13. No
 approved criteria file changes.
+
+### G341 - OWNER DECISION, 2026-12-11: the h7 Seed bench board's 2 mm part spacing is removed in favor of industry practice
+
+**Their words, verbatim:**
+
+> *"remove my 2 mm rule in favor of industry best practices"*
+
+Asked after the 405 x 108 outline failed on every seed with /GND pour islands
+round the codec block, with a render of seed 1's codec area sent first. The
+controller had asked them to choose among smaller vias, more space between the
+codec parts, four copper layers, or the codec parts on the top face. They then
+asked *"what rules would need to change?"*; the answer said the more-space
+option changes G315's 2 mm rule, which allows 2.0 only, and the spacing is a
+single whole-board setting. This decision is the answer that followed.
+
+What it binds: on the h7 Seed bench board (`drafted/h7-seed-bench/h7-seed-bench/`),
+G315's 2 mm part-to-part spacing is replaced by industry practice, the same
+reading G326 gave the box board: the footprint courtyard is the spacing, and
+courtyards may touch but never overlap (KiCad Library Convention F5.3, citing
+IPC-7351C; source and what was not verified in `docs/h7-seed-prototype/decisions.md`
+CR-SEED-PART-SPACING-COURTYARD). The edits to placement-rules.json,
+placement-policy.json, the board's .kicad_dru and APPROVAL.md that follow are
+recorded in `docs/h7-seed-bench/decisions.md`. This decision does not by itself
+choose a fix for the ground islands; that question stays open until measured
+under the new spacing. Scope: this board, as asked. G315 is not deleted, because
+it still governs other boards.
