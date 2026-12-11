@@ -75,7 +75,7 @@ reaches Q2's threshold: the hold does not happen at all. `tests/circuits/vco-cur
 shows the arithmetic, including that a larger C11 moves the limit rather than removing it.
 
 **When the rail cannot be switched, turn RANGE fully up before powering on.** That puts R_sense at
-its largest (R9 plus all of RV7, `senseOhms` in `budget.ts`), which keeps the current the sink can
+its largest: R9 plus all of RV7, 21.2K (`senseOhms(net, 1)` in `budget.ts`), which keeps the current the sink can
 demand clear of every floor in play while the chip is in its reset window, with no help from the
 hold.
 
@@ -93,7 +93,9 @@ from outside, and the circuit's own Q1 pulls current out of it through D2.
 2. **V6 under load, resistors to ground only.** Step a resistor from pin 6 to ground down through
    47K, 33K, 22K, 15K, 10K, 6K8, 4K7, 3K3, 2K2, 1K5 and 1K2, and record at each step the load
    resistance, V6, the resulting current (V6 over the load), the chip's supply current, and the
-   clock. These rows are what settle whether the quoted supply current already includes a pin-6
+   clock. Where and with what you measure the clock is your choice, and the same
+   point and instrument for every row is what matters; write them in the two rows at the top of the
+   first table below, then record the figure beside the others at each step. These rows are what settle whether the quoted supply current already includes a pin-6
    path. No source is connected: the pin is only loaded, never driven.
 3. **D2's forward drop at about 1 mA.** Measure the fitted part, not a typical one. The figure
    lets R11 move from 10K to a larger value the real parts allow, which `budget.ts` models.
@@ -109,6 +111,8 @@ from outside, and the circuit's own Q1 pulls current out of it through D2.
 | Ambient temperature | |
 | V6 unloaded | |
 | Chip supply current, unloaded | |
+| Clock measured at (pin or point) | |
+| Clock instrument | |
 
 | Load to ground | V6 | Current (V6 / load) | Chip supply current | Clock |
 | --- | --- | --- | --- | --- |

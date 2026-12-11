@@ -4,11 +4,11 @@
  * transcribed figures: not a measurement of a circuit.
  *
  * The reset window is read through `pt2399-datasheet.ts` and restated nowhere here. The tests that
- * quote a figure (762.7 ms, 463 ms) quote what `hold.ts` computes, and each has a neighbouring
+ * quote a figure (762.7 ms, 461.6 ms) quote what `hold.ts` computes, and each has a neighbouring
  * assertion that would fail if the figure moved for the wrong reason.
  */
 import { test, expect } from "bun:test"
-import { writeFileSync, mkdtempSync } from "node:fs"
+import { writeFileSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { vcoCurrentDrive } from "../../circuits/vco-current-drive/vco-current-drive.ts"
@@ -57,7 +57,8 @@ test("the corners are built from the declared allocations and pair the threshold
   expect(SHORTEST.resistorExcess).toBeCloseTo(-TOLERANCE.resistor5pct.value, 12)
   expect(LONGEST.railVolts).toBeCloseTo(SUPPLY.nominal.value * (1 + SUPPLY.tolerance.value), 12)
   expect(LONGEST.capExcess).toBeCloseTo(TOLERANCE.filmCap.value, 12)
-  // Swapping the thresholds would reorder the corners: the ordering is what makes them corners.
+  // The field assertions above pin the corners to their sources, not to behaviour; the ordering
+  // below is the behavioural check. Swapping the thresholds would reorder the corners: the ordering is what makes them corners.
   expect(holdSeconds(net, SHORTEST)).toBeLessThan(holdSeconds(net, NOMINAL))
   expect(holdSeconds(net, NOMINAL)).toBeLessThan(holdSeconds(net, LONGEST))
 })
@@ -149,9 +150,8 @@ test("the cheaper version is ruled out by a number", () => {
   expect(nodeOhms).toBeCloseTo(8333, -1)
   const farads = (resetMilliseconds() / 1000) / nodeOhms
   expect(farads * 1e6).toBeCloseTo(48, 0)
-  const cornerHz = 1 / (2 * Math.PI * nodeOhms * farads)
-  expect(cornerHz).toBeCloseTo(0.4, 1)
-  expect(cornerHz).toBeLessThan(20)
+  // The corner of 8333 ohms against that 48 uF is about 0.4 Hz, but the node resistance cancels
+  // out of that (it is 1 / (2 pi t_reset)), so it is not asserted as a claim about the circuit.
 })
 
 test("permittedRiseSeconds resolves the document from the module, whatever the working directory", () => {
@@ -166,16 +166,32 @@ test("permittedRiseSeconds resolves the document from the module, whatever the w
 
 test("permittedRiseSeconds refuses naming the sentinel line when it is gone or reshaped", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "hold-bench-"))
-  const gone = path.join(dir, "gone.md")
-  writeFileSync(gone, "# bench\n\nno sentinel here\n")
-  const message = refusal(() => permittedRiseSeconds(gone))
-  expect(message).toContain("- **PERMITTED RAIL RISE TIME: 1.0 s maximum.**")
-  expect(message).toContain("docs/vco-current-drive/BENCH.md")
-  const reshaped = path.join(dir, "reshaped.md")
-  writeFileSync(reshaped, "- PERMITTED RAIL RISE TIME: 1.0 s maximum.\n")
-  expect(refusal(() => permittedRiseSeconds(reshaped))).toContain("PERMITTED RAIL RISE TIME")
-  const missing = path.join(dir, "absent.md")
-  expect(refusal(() => permittedRiseSeconds(missing))).toContain("absent.md")
+  try {
+    const gone = path.join(dir, "gone.md")
+    writeFileSync(gone, "# bench\n\nno sentinel here\n")
+    const message = refusal(() => permittedRiseSeconds(gone))
+    expect(message).toContain("- **PERMITTED RAIL RISE TIME: 1.0 s maximum.**")
+    expect(message).toContain("docs/vco-current-drive/BENCH.md")
+    // A reshaped line (no bold markers) must be REFUSED, naming the file it was read from: a regex
+    // that accepted it would return 1 instead of throwing, and refusal() fails on a return.
+    const reshaped = path.join(dir, "reshaped.md")
+    writeFileSync(reshaped, "- PERMITTED RAIL RISE TIME: 1.0 s maximum.\n")
+    expect(refusal(() => permittedRiseSeconds(reshaped))).toContain(reshaped)
+    const missing = path.join(dir, "absent.md")
+    expect(refusal(() => permittedRiseSeconds(missing))).toContain(missing)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("Q2 must sink the summer's short-circuit current, V/R6 + V/R7, which is 100 uA at 5 V", () => {
+  const r6 = ohmsOf(net, "depth_summing_resistor")
+  const r7 = ohmsOf(net, "centre_summing_resistor")
+  const microamps = (SUPPLY.nominal.value / r6 + SUPPLY.nominal.value / r7) * 1e6
+  expect(microamps).toBeCloseTo(100, 6)
+  // It moves with the resistors, which is what makes it a computed figure rather than a quoted one.
+  const halved = ohmsOf(withResistance(net, "depth_summing_resistor", r6 / 2), "depth_summing_resistor")
+  expect((SUPPLY.nominal.value / halved + SUPPLY.nominal.value / r7) * 1e6).toBeCloseTo(150, 6)
 })
 
 test("the hold models refuse what they cannot compute rather than returning a number", () => {
