@@ -76,6 +76,9 @@ cost a bench afternoon. Each has a test in the task that owns the code.
 ## File Structure
 
 ```
+lib/model/read.ts                               componentById / ohmsOf / faradsOf, so a circuit
+                                                module never imports from tests/ (Task 3)
+
 tests/circuits/pt2399-datasheet.ts              the ONE reader of docs/pt2399-core/DATASHEET.md
 tests/circuits/pt2399-datasheet.test.ts         what it reads, asserted
 
@@ -171,16 +174,24 @@ Five things I am raising rather than deciding, because each changes what the des
    conclusion, by a slightly wider margin. The test computes rather than quotes, so the
    discrepancy changes nothing; it is recorded because a figure in prose is a transcription
    with a date on it.
-4. **The part-to-part rate spread is three times wider than the spec states.** The spec puts
-   it at 3.5:1 at one knob position, from 6.66 Hz and 23.3 Hz. The period coefficient
-   `ln[((V − V_T−)/(V − V_T+))·(V_T+/V_T−)]` is 0.8123 at the typical pair and 2.4608 at the
-   widest the datasheet permits, which is **3.03:1**, not 3.5:1 — and the *narrowest*
-   consistent pair inside the same envelope (V_T+ 2.650 V, V_T− 2.350 V, at the VH minimum
-   of 0.3 V) gives 0.2403, so the full legitimate spread is **10.24:1**. Both the spec's
-   number and its direction understate it. Nothing breaks — the spec calls the spread a
-   feature and this makes it more of one — but the three RATE knobs will not track each
-   other and may not overlap, which is a thing to know before turning them. Task 3 computes
-   the envelope rather than quoting any of these figures.
+4. **The part-to-part rate spread is wider than the spec states — and my first figure for it
+   was wrong in the same way the spec's was.** The spec puts the spread at 3.5:1 at one knob
+   position, from 6.66 Hz and 23.3 Hz. The period coefficient
+   `ln[((V − V_T−)/(V − V_T+))·(V_T+/V_T−)]` is 0.8123 at the typical pair, and I first
+   reported 2.4608 as the widest the datasheet permits, at V_T+ 3.6 V with V_T− 0.9 V. **That
+   pair cannot exist**: its hysteresis is 2.7 V against a stated VH maximum of 1.6 V. I had
+   applied the hysteresis constraint only to the narrow end of the envelope, which is the end
+   it was introduced to constrain, and left the wide end unconstrained. Task 3's implementer
+   searched the envelope with the constraint enforced on both ends and caught it.
+   **The figures, recomputed over a 1 mV grid and confirmed twice:** the slowest consistent
+   pair is V_T+ 2.500 V with V_T− 0.900 V at **1.5163** (hysteresis exactly at the 1.6 V
+   maximum), the fastest is V_T+ 2.650 V with V_T− 2.350 V at **0.2403** (hysteresis exactly
+   at the 0.3 V minimum, and not at a corner of the threshold table), so the full legitimate
+   spread is **6.31:1** — widest-against-typical 1.87:1 and typical-against-fastest 3.38:1.
+   The spec's 3.5:1 still understates it by most of a factor of two, so the item stands and
+   only its numbers move: the three RATE knobs will not track each other and may not overlap,
+   which is a thing to know before turning them. Task 3 computes the envelope and quotes none
+   of these figures; `BENCH.md` states the consequence without a ratio.
 5. **Both circuits have an R13.** The spec's parts tables give R13 = 4M7 in the LFO and
    R13 = 1M in the drive. They are separate pages and separate `DESIGNATORS` maps, so nothing
    in the model collides — but they are one breadboard. The plan keeps the spec's letters
@@ -471,17 +482,22 @@ git commit -F <message file>
 
 **Interfaces:**
 - Consumes: `OSCILLATORS`, `cmosChaosLfo` from Task 2; `CD40106B`, `SUPPLY`, `TOLERANCE`
-  from Task 2's `datasheet.ts`; `ohmsOf`, `parameterOf` from the probes.
+  from Task 2's `datasheet.ts`; `ohmsOf` from **`lib/model/read.ts`**, which this task creates.
+  **A module under `circuits/` may not import from `tests/`** — nothing in the repository does,
+  and this plan's first draft of this line told it to. `lib/model/read.ts` holds
+  `componentById`, `ohmsOf` and `faradsOf`, reading a component's parameters off a `Network` and
+  throwing by name when one is absent or not numeric; `tests/circuits/network-probes.ts`
+  re-exports them instead of defining its own, so there is one implementation. Tasks 5 and 6
+  use the same module.
 - Produces:
   ```ts
   export interface Corner {
-    readonly railVolts: number
     readonly potExcess: number        // fraction added to the rate pot, e.g. 0.20
     readonly stopExcess: number       // fraction added to the series stop, e.g. 0.05
     readonly couplingDeficit: number  // fraction removed from the coupling resistor, e.g. 0.05
     readonly inputLeakageAmps: number
   }
-  export const WORST_CORNER: Corner           // 5.25, 0.20, 0.05, 0.05, 0.1e-6
+  export const WORST_CORNER: Corner           // 0.20, 0.05, 0.05, 0.1e-6
   export const HOT_CORNER: Corner             // the same, with 1.0e-6: the part at 85 C and above
   export interface Asymptotes {
     readonly timingOhms: number; readonly couplingOhms: number; readonly ratio: number
@@ -520,7 +536,8 @@ The model, written once in `oscillation.ts` and re-run by the test:
   column is not used anywhere in this module**, and a comment says that asserting against it
   is what let revision 3 ship a ratio that stalls.
 - `periodSeconds = R·C·ln[((V − V_T−)/(V − V_T+)) · (V_T+/V_T−)]`, which is 0.812·R·C at the
-  typical pair and 2.461·R·C at the widest pair the datasheet permits.
+  typical pair and 1.516·R·C at the widest pair the datasheet permits — the widest pair
+  CONSISTENT with the hysteresis limits, which is not the widest pair in the threshold table.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -559,21 +576,28 @@ test("the ring stalls at the part's 85 C input current, which is why this is a b
 })
 test("the period coefficient comes out of the transcribed thresholds", () => {
   expect(periodCoefficient(2.9, 1.9)).toBeCloseTo(0.8123, 4)
-  expect(periodCoefficient(3.6, 0.9)).toBeCloseTo(2.4608, 4)
+  expect(periodCoefficient(2.5, 0.9)).toBeCloseTo(1.5163, 4)
+  // NOT (3.6, 0.9), which gives 2.4608 and is the pair this plan first reported: its
+  // hysteresis is 2.7 V against a stated VH maximum of 1.6 V, so the part cannot have it.
 })
 test("the legitimate part-to-part spread is wider than the spec stated", () => {
-  // SEARCHED over the datasheet envelope, not quoted: the spec says 3.5:1 at one knob
-  // position, the widest-against-typical ratio is 3.03:1, and the real envelope is
-  // 10.24:1, with the fastest pair at the VH minimum rather than at a table corner.
+  // SEARCHED over the datasheet envelope with the hysteresis constraint enforced at BOTH
+  // ends, not quoted: the spec says 3.5:1 at one knob position and the real envelope is
+  // 6.31:1, with BOTH extreme pairs sitting on a hysteresis limit rather than at a corner
+  // of the threshold table - the slowest at VH max and the fastest at VH min.
   const s = periodSpread()
-  expect(s.slowest.coefficient).toBeCloseTo(2.4608, 4)
+  expect(s.slowest.coefficient).toBeCloseTo(1.5163, 4)
   expect(s.fastest.coefficient).toBeCloseTo(0.2403, 4)
+  expect(s.slowest.vPlus - s.slowest.vMinus).toBeCloseTo(CD40106B.hysteresisMax.value, 3)
   expect(s.fastest.vPlus - s.fastest.vMinus).toBeCloseTo(CD40106B.hysteresisMin.value, 3)
-  expect(s.ratio).toBeGreaterThan(10)
+  expect(s.ratio).toBeGreaterThan(6)
   // The three RATE knobs therefore will not track each other and may not overlap.
 })
-test("each cap covers about 64:1 of rate range", () => {
-  expect(rateRangeRatio(cmosChaosLfo(), "b")).toBeCloseTo(64, 0)
+test("each cap covers the rate range the fitted parts give", () => {
+  // 51:1 at nominal values, from the 500K pot against the 10K series stop. The spec's
+  // 64:1 implies an 8K stop, which is not the resistor either document's parts table
+  // mandates, so the computation wins and the ratio is asserted at nominal.
+  expect(rateRangeRatio(cmosChaosLfo(), "b")).toBeCloseTo(51, 0)
 })
 ```
 
@@ -778,8 +802,12 @@ git commit -F <message file>
 - Create: `tests/circuits/vco-current-drive-budget.test.ts`
 
 **Interfaces:**
-- Consumes: Task 4's network and figures; Task 1's `pin6Volts`, `noteFiveFloorOhms`,
-  `iccMaxMilliamps`, `vccRecommended`, `delayMillisecondsFor`, `tableOne`.
+- Consumes: Task 4's network and figures; `ohmsOf` from `lib/model/read.ts` (Task 3), **never
+  from `tests/`**; and, in the TEST rather than in `budget.ts`, Task 1's `pin6Volts`,
+  `noteFiveFloorOhms`, `iccMaxMilliamps`, `vccRecommended`, `delayMillisecondsFor` and
+  `tableOne`. `delayMilliseconds` is therefore NOT a function of `budget.ts`: the test
+  composes `pinSixMilliamps` with `delayMillisecondsFor`, because the reader lives under
+  `tests/` and a module under `circuits/` may not import from there.
 - Produces:
   ```ts
   export interface Corner {
@@ -800,7 +828,6 @@ git commit -F <message file>
   export function sinkMilliamps(network: Network, rangeFraction: number, corner: Corner): number
   export function pinSixMilliamps(network: Network, rangeFraction: number, corner: Corner, pin6Volts: number): number
   export function equivalentOhms(network: Network, rangeFraction: number, corner: Corner, pin6Volts: number): number
-  export function delayMilliseconds(network: Network, rangeFraction: number, corner: Corner, pin6Volts: number): number
   ```
 
 The model:
@@ -809,7 +836,8 @@ The model:
 `pinSixDemandVolts` = `controlVolts + DIODE_1N4148.forwardVoltsMaxAt10mA + ACTIVE_REGION_VCE_MIN`.
 `baseCurrentAvailableAmps` = `(rail − TLC2272.vohDrop1mA − TRANSISTOR_2N3904.vbeSatMax − controlVolts) / R8`.
 `sinkMilliamps` = `controlVolts / senseOhms`. `pinSixMilliamps` adds `pin6Volts / R10`.
-`equivalentOhms` = `pin6Volts / pinSixAmps`. `delayMilliseconds` = `delayMillisecondsFor(pinSixMilliamps)`.
+`equivalentOhms` = `pin6Volts / pinSixAmps`. A delay figure is
+`delayMillisecondsFor(pinSixMilliamps(...))`, composed **in the test**, not a function here.
 `floorOhmsWorstCase` = R9 at its declared tolerance low, RV7 at zero — the pot can only
 raise R_sense, so its minimum is the only case that can violate.
 
@@ -872,7 +900,7 @@ test("the equivalent resistance crosses the recommended-conditions boundary insi
 })
 test("every delay the sink can reach lands inside the span Table 1 tabulates", () => {
   const rows = tableOne()
-  const fastest = delayMilliseconds(net, 0, NOMINAL, pin6Volts())
+  const fastest = delayMillisecondsFor(pinSixMilliamps(net, 0, NOMINAL, pin6Volts()))
   expect(fastest).toBeGreaterThan(rows[rows.length - 1].milliseconds)
   expect(fastest).toBeLessThan(rows[0].milliseconds)
 })
@@ -912,8 +940,9 @@ git commit -F <message file>
 - Create: `tests/circuits/vco-current-drive-hold.test.ts`
 
 **Interfaces:**
-- Consumes: Task 4's network and `MOSFET_2N7000`; Task 1's `resetMilliseconds`,
-  `vccRecommended`.
+- Consumes: Task 4's network and `MOSFET_2N7000`; `ohmsOf` and `faradsOf` from
+  `lib/model/read.ts` (Task 3), **never from `tests/`**; and Task 1's `resetMilliseconds` and
+  `vccRecommended` **in the test**, for the same reason.
 - Produces:
   ```ts
   export interface HoldCorner {
