@@ -1321,7 +1321,7 @@ REVIEW FIX ROUND (task-10-routing-review.md; code commit 5728aee5)
 - SEEDS BEFORE AND AFTER 5728aee5 GRADE THE SAME, unless a whole-board summary is capped, missing or not JSON. Such a
   seed threw before; after, its run.json verdict is "fail", and the size search records it "fail" only when a check also
   fails (R24), else "refused" with "refused step: route-closing: <reason>" in `failing` [narrowed, re-review n-2; the
-  naming lands in the ground-round commit]. The other edits change refusal wording, comments and run.json notes only.
+  naming landed in 994b5bc7]. The other edits change refusal wording, comments and run.json notes only.
   No criteria file and no engine file changed, so a size's identity (input set, seed board, engine commit) is the same
   on both sides of the commit.
 - I-2, FIXED: CR-BENCH-ENGINE-MEASURED-RECONCILE above (the behaviour test and its unpatched measurement).
@@ -1343,3 +1343,40 @@ REVIEW FIX ROUND (task-10-routing-review.md; code commit 5728aee5)
   resume would DISCARD and re-run every size judged under the current hash. The reason text stays as approved
   (8515315b...), and the run-r4 result stands in CR-BENCH-ROUTE-CLOSING. Restating it is the coordinator's to schedule
   for after the search.
+
+GROUND ROUND (size search 3f58eb19: 405 x 108 fails on all 4 seeds; diagnosis and one measurement, no tooling change)
+Read from drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/1-4 (each run's KiCad drc.json, kept-parts.txt,
+route logs and step boards; scratchpad routing-fix/scripts/islands.py).
+UNCONNECTED BY SEED (KiCad DRC):
+- seed 1: 4 - /GND 3, Net-(C67-Pad2) 1. The same items as routing-fix/run-r4.
+- seed 2: 4 - /GND 1, /CODEC_OUT_L 1, /CODEC_OUT_R 1, Net-(U16B--IN_B) 1.
+- seed 3: 4 - /GND 1, /CODEC_DIN 1, Net-(U14A-OUT_A) 1, Net-(U16A-+IN_A) 1; plus 1 DRC error.
+- seed 4: 12 - /GND 6, Net-(U16A--IN_A) 2, Net-(U16B-+IN_B) 2, Net-(U14A--IN_A) 1, Net-(U14A-OUT_A) 1.
+THE /GND ISLANDS (kept-parts groups; copper within 2.5 mm on B.Cu, tagged by the pass that laid it):
+- seed 1: {C44.2, U14.4, U16.4, C71.2} together; U13.3 alone; C47.2 alone. Around them: fine-pitch-pass /3V3_CODEC,
+  /5V_A_CODEC, /3V3_D, /VINR, Net-(U8-BCK1) and whole-board /CODEC_OUT_R, /CODEC_DIN and the U14/U16 op-amp nets.
+- seeds 2 and 3: U8 pad 8 alone, ringed ONLY by fine-pitch-pass copper (Net-(U8-BCK1), /XO_OUT, /3V3_CODEC,
+  Net-(U8-LRCK1), /DIN_CODEC, and in seed 3 Net-(U8-V_{COM})). The ties pass (CR-BENCH-ROUTE-TIES) freed U8.8 on seed 1's
+  placement and does not on these two, so that remedy is placement-sensitive.
+- seed 4: U8.16, U11.1, U12.4, C46.2, R73.2 and U16.4, each alone, ringed by fine-pitch-pass /LRCK_CODEC, /CODEC_RST_N,
+  /VOUT*, Net-(U12*) and whole-board U14/U16 nets.
+- In every seed the plane finalize names each blocked ground pad "left untapped; hands-off net(s) within 10mm were not
+  ripped" (route-closing.log), and on seed 1 every strap's 0.45/0.2 via rung is "skipped (below the fab via floor)".
+SEED 3's DRC ERROR (also why drc-unrouted fails there, the same report): courtyards_overlap, "hand assembly courtyard
+clearance 2.0000 mm; actual 0.8456 mm", J21 (340.09, 46.72) and TP15 (344.2, 47.3), both in the seed_side block. A
+placement fault, not a routing one: place-seed.log line 66, "polish walked C48, C50, J21, R118, R121, R32 out of a
+declared zone ...; re-seated in-zone against the polished board". INFERRED: the post-polish re-seat
+(seeder.reseat_zone_violators -> _try_place) seats at the full clearance first and then falls back to half and to 0.02 mm
+when its zone offers nothing; the log does not print the clearance J21 got.
+THE POUR LAYER: B.Cu only is a TOOLING CHOICE. It is set in tools/pcb/run-layout.ts (POUR_LAYER = "B.Cu", "the pour the
+brief names"), carried from the phase-1 probe. Not in the spec (2026-12-05-h7-seed-bench-board-design.md names no pour or
+layer), not in floorplan-intent.json, placement-rules.json or pcb-board.json (pourSubject names the net only), and no owner
+decision in docs/known-gaps.md sets it (G314 declines pour thresholds only). placement-policy.json lists --plane-layers
+for zone-refill.
+MEASURED, a ground pour on BOTH layers (route_planes.py --nets /GND /GND --plane-layers F.Cu B.Cu; an uncommitted edit,
+reverted), seed 1's size-search placement, routing only (routing-fix/run-g1): drc-routed FAILS on 10 unconnected items
+(4 with B.Cu only): /GND 4, /CODEC_OUT_L 2, /CODEC_OUT_R 1, /SEED_AUDIO_OUT_L 1, /SEED_AUDIO_OUT_R 1, Net-(U15-NR/SS) 1. The
+fine-pitch pass left Net-(U15-NR/SS) open, which it connected before. engine-drc now also FAILS: a /3V3_CODEC via-to-via
+drill hole clearance at (291.00, 58.90)-(291.00, 58.25). Run time: ties 15 s, fine-pitch 231 s, whole-board 1033 s,
+closing 476 s, about 29 minutes of routing against about 15. Seeds 2-4 not run: seed 1 did not clear. No tooling change
+committed.
