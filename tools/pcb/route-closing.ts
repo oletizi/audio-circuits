@@ -18,36 +18,29 @@ import { parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { copperLayersOf } from "./pour-read.ts"
 import { readPads } from "./pour-read-pads.ts"
 import { literalNetPattern } from "./route-order.ts"
+import { isStringList, padPairNets, refuseCapped, summaryMinOf } from "./route-summary.ts"
 
-const isStringList = (x: unknown): x is readonly string[] => Array.isArray(x) && x.every((v) => typeof v === "string")
-const CAPPED = /^\+\d+ more$/
+const CLOSING_WHY =
+  "Which nets the whole-board pass left open is then unknown, and the closing pass is not run on a guess (R34f): " +
+  "including a connected net could re-route it, leaving out an open one would ship it open."
 
-/** The nets a route pass left open, from the last JSON_SUMMARY_MIN line of its log (module comment). */
+/**
+ * The nets a route pass left open, from the last JSON_SUMMARY_MIN line of its log (module comment; parsing shared with
+ * the first-pass verdict, ./route-summary.ts). Refused by name - the caller (./run-closing.ts) records the refusal and
+ * the run carries on - when the line is missing or not JSON, a list is missing, or a list is capped.
+ */
 export function openNetsOf(routeLog: string, where: string): readonly string[] {
-  const line = routeLog.split("\n").filter((l) => l.startsWith("JSON_SUMMARY_MIN: ")).at(-1)
-  if (line === undefined) {
-    throw new Error(
-      `${where}: the whole-board pass printed no JSON_SUMMARY_MIN line, so which nets it left open is unknown; the closing ` +
-        "pass is not run on a guess (R34f): including a connected net could re-route it, leaving out an open one ships it open.",
-    )
-  }
-  const parsed: unknown = JSON.parse(line.slice("JSON_SUMMARY_MIN: ".length))
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error(`${where}: JSON_SUMMARY_MIN is not an object`)
-  const summary = Object.fromEntries(Object.entries(parsed))
-  const pairs = summary["pad_pairs_open"]
-  const pairNets = typeof pairs === "object" && pairs !== null && !Array.isArray(pairs) ? Object.fromEntries(Object.entries(pairs))["nets"] : undefined
-  const lists = [summary["failed_single"], summary["open_single"], summary["terminal_restores_broken"], pairNets]
-  if (!lists.every(isStringList)) {
+  const summary = summaryMinOf(routeLog, where, CLOSING_WHY)
+  const lists = [summary["failed_single"], summary["open_single"], summary["terminal_restores_broken"], padPairNets(summary)]
+  const named = lists.filter(isStringList)
+  if (named.length !== lists.length) {
     throw new Error(
       `${where}: the whole-board pass's JSON_SUMMARY_MIN lacks failed_single, open_single, terminal_restores_broken or ` +
-        "pad_pairs_open.nets as name lists; the closing pass's scope is read from them and is not defaulted (R34f).",
+        `pad_pairs_open.nets as name lists. ${CLOSING_WHY}`,
     )
   }
-  const names = lists.filter(isStringList).flat()
-  if (names.some((n) => CAPPED.test(n))) {
-    throw new Error(`${where}: a name list in the whole-board pass's JSON_SUMMARY_MIN is capped ("+N more"), so it does not name every open net (R34f).`)
-  }
-  return [...new Set(names)].sort()
+  refuseCapped(named, where, CLOSING_WHY)
+  return [...new Set(named.flat())].sort()
 }
 
 /** Every net with a pad on `board`, sorted. */

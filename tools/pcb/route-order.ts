@@ -40,6 +40,7 @@ import { operationPolicy } from "./policy-flags.ts"
 import { copperLayersOf } from "./pour-read.ts"
 import { readPads } from "./pour-read-pads.ts"
 import { readFabFloor } from "./routed-survey.ts"
+import { isStringList, padPairNets, refuseCapped, summaryMinOf } from "./route-summary.ts"
 
 /** The fab floor key whose value is the fine-pitch threshold (module comment). */
 export const FINE_PITCH_FLOOR_KEY = "via_diameter"
@@ -181,24 +182,9 @@ export interface FirstPassVerdict {
   readonly open: readonly string[]
 }
 
-const isStringList = (x: unknown): x is readonly string[] => Array.isArray(x) && x.every((v) => typeof v === "string")
-
-function summaryOf(routeLog: string, where: string): Readonly<Record<string, unknown>> {
-  const line = routeLog.split("\n").filter((l) => l.startsWith("JSON_SUMMARY_MIN: ")).at(-1)
-  if (line === undefined) {
-    throw new Error(
-      `${where}: the first route pass printed no JSON_SUMMARY_MIN line, so which of its nets it connected is unknown. ` +
-        "The second pass is not run on a guess: excluding a net it did not connect would leave it open, routing over one it " +
-        "did connect could break it (R33c).",
-    )
-  }
-  const parsed: unknown = JSON.parse(line.slice("JSON_SUMMARY_MIN: ".length))
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error(`${where}: JSON_SUMMARY_MIN is not an object`)
-  return Object.fromEntries(Object.entries(parsed))
-}
-
-/** A name list route.py capped ("+N more", route_summary._names): it no longer names every net. */
-const CAPPED = /^\+\d+ more$/
+const FIRST_PASS_WHY =
+  "Which of its nets the first pass connected is then unknown, and the second pass is not run on a guess: excluding a net " +
+  "it did not connect would leave it open, routing over one it did connect could break it (R33c)."
 
 /**
  * Which first-pass nets the first pass connected and which it left open, from its own log (module comment, R33c). A
@@ -207,7 +193,7 @@ const CAPPED = /^\+\d+ more$/
  * refused, never guessed, when a list is missing or capped, or when the pass reports failures but no pad_pairs_open.
  */
 export function firstPassVerdict(firstNets: readonly string[], routeLog: string, where: string): FirstPassVerdict {
-  const summary = summaryOf(routeLog, where)
+  const summary = summaryMinOf(routeLog, where, FIRST_PASS_WHY)
   const failed = summary["failed_single"]
   const openSingle = summary["open_single"]
   const broken = summary["terminal_restores_broken"]
@@ -217,10 +203,9 @@ export function firstPassVerdict(firstNets: readonly string[], routeLog: string,
         "lists; the second pass's exclusions are read from them and are not defaulted (R33c).",
     )
   }
-  const pairs = summary["pad_pairs_open"]
-  const pairNets = typeof pairs === "object" && pairs !== null && !Array.isArray(pairs) ? Object.fromEntries(Object.entries(pairs))["nets"] : undefined
+  const pairNets = padPairNets(summary)
   let pairList: readonly string[] = []
-  if (isStringList(pairNets)) {
+  if (pairNets !== undefined) {
     pairList = pairNets
   } else {
     const reportsFailure =
@@ -236,12 +221,7 @@ export function firstPassVerdict(firstNets: readonly string[], routeLog: string,
     }
   }
   const lists = [failed, openSingle, broken, pairList]
-  if (lists.some((l) => l.some((n) => CAPPED.test(n)))) {
-    throw new Error(
-      `${where}: a name list in the first pass's JSON_SUMMARY_MIN is capped ("+N more"), so it does not name every open ` +
-        "net; excluding the unnamed ones would freeze them open (R33c).",
-    )
-  }
+  refuseCapped(lists, where, "Excluding the unnamed ones from the second pass would freeze them open (R33c).")
   const open = new Set(lists.flat())
   return { connected: firstNets.filter((n) => !open.has(n)), open: firstNets.filter((n) => open.has(n)) }
 }
@@ -250,18 +230,19 @@ export function firstPassVerdict(firstNets: readonly string[], routeLog: string,
 export const GRID_STEP_FLAG = "--grid-step"
 
 /**
- * THE FINE-PITCH PASS'S GRID STEP (h7 Seed bench board plan, Task 10, CR-BENCH-ROUTE-GRID; the 405 x 108 diagnosis's
- * option R2, under owner decision G338). Measured on the 405 x 108 seed 1 placement: the fine-pitch pass at route.py's
- * own 0.1 mm grid left six of U8's pin nets boxed in by the neighbouring pads ("boxed_in_static"), and the same pass at
- * 0.05 mm left two. A finer grid is not a criterion: the clearance, track width, via and fab floor are unchanged, and
- * every check after routing grades the copper the same way.
+ * THE ROUTER'S GRID STEP ON THE FINE-PITCH AND CLOSING PASSES (h7 Seed bench board plan, Task 10, CR-BENCH-ROUTE-GRID
+ * and CR-BENCH-ROUTE-CLOSING; the 405 x 108 diagnosis's option R2, under owner decision G338). Measured on the 405 x 108
+ * seed 1 placement: the fine-pitch pass at route.py's own 0.1 mm grid left six of U8's pin nets boxed in by the
+ * neighbouring pads ("boxed_in_static"), and the same pass at 0.05 mm left two. A finer grid is not a criterion: the
+ * clearance, track width, via and fab floor are unchanged, and every check after routing grades the copper the same way.
  *
- * The step is the approved policy's: route.allowed's `--grid-step` entry, whose `value` is the number, read here and
- * passed on the FIRST pass only. A board whose policy lists no `--grid-step` gets none (its first pass runs at the
- * router's own grid, as before). One listed without a single literal number is refused: the runner does not choose a
- * grid the policy did not state. The second pass keeps the router's own grid: it routes the whole board, where a
- * board-global finer grid costs memory in proportion to the outline's area (measured: 2.9 GB peak at 0.1, 4.1 GB at
- * 0.05 for the 29-net pass on the 405 x 108 board) for nets the coarse grid already routes.
+ * The step is the approved policy's: route.allowed's `--grid-step` entry, whose `value` is the number, read here. The
+ * runner passes it on the ties pass, the fine-pitch pass and the closing pass (./route-closing.ts, R34f), and NOT on the
+ * whole-board pass, which keeps the router's own grid: a board-global finer grid costs memory and time in proportion to
+ * the outline's area for nets the coarse grid already routes (measured with /usr/bin/time -l: 2.69 GiB peak at 0.1 and
+ * 3.86 GiB at 0.05 for the 29-net fine-pitch pass on the 405 x 108 board; the whole-board pass at 0.05 took 1545 s and
+ * 5.39 GiB). A board whose policy lists no `--grid-step` gets none, and its closing pass is not run (R34h). One listed
+ * without a single literal number is refused: the runner does not choose a grid the policy did not state.
  */
 export function finePassGridStep(policyPath: string): string | null {
   const entries = operationPolicy(policyPath, "route").allowed.filter((f) => f.flag === GRID_STEP_FLAG)

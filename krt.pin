@@ -118,9 +118,11 @@
 #   nothing re-routed it: the net was in no failure bucket, so the final
 #   reconciliation skipped it and the run's summary omitted it while
 #   check_connected found it open (Net-(C79-Pad1), h7 Seed bench 405 x 108
-#   seed 1). The patch enrols every in-scope, pour-less, multi-pad net the
-#   board shows open with copper in the final reconciliation, as #655 already
-#   does for one with no copper; a '!'-negated net is never in scope. Not
+#   seed 1). The patch enrols every net THIS RUN ROUTED (pour-less, two or
+#   more pads) the board shows open with copper in the final reconciliation,
+#   as #655 already does for one with no copper; a '!'-negated net is never in
+#   scope. Not covered: a net connected before the run and skipped by
+#   filter_already_routed, then broken by the finalize (review m-1). Not
 #   fixed upstream: v0.24.18 and the default branch (61dd9fb76) still only
 #   print the #293 warning and enrol zero-copper nets alone. Decision:
 #   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-MEASURED-RECONCILE.

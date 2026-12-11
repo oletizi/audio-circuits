@@ -9,7 +9,8 @@
  *  2. seed: `place_seed.py` against the intent resolved on that input, unlocked parts only;
  *  3. grade the placement: an EARLY REPORT, recorded and deciding nothing (the probe's gate is Task 9's policy check);
  *  4. pour GND on B.Cu (`route_planes.py`); 5. route with the fab floor (`route.py`): the fine-pitch parts' ties,
- *     then their other nets (`./route-order.ts`), then every net;
+ *     then their other nets (`./route-order.ts`), then every net, then a closing pass over only the nets still open
+ *     (`./run-closing.ts`, R34f);
  *  6. refill (`kicad-cli pcb drc --refill-zones --save-board`) on the routed board staged beside the canonical project;
  *  7. the checks on the final routed board (`./run-checks.ts`), Task 9's listed as not implemented (R31).
  *
@@ -41,7 +42,7 @@ import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-fla
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { layoutCheckNames } from "./run-checks-layout.ts"
 import { FINE_PITCH_FLOOR_KEY, finePassGridStep, finePasses, firstPassVerdict, GRID_STEP_FLAG, literalNetPattern, routeOrder, secondPassNets } from "./route-order.ts"
-import { boardNets, closingPassNets, openNetsOf } from "./route-closing.ts"
+import { closingStep, CLOSING_STEP } from "./run-closing.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
@@ -152,6 +153,8 @@ interface Chain {
   readonly steps: StepRecord[]
   placementGrade: LayoutRun["placementGrade"]
   stoppedAt: string | null
+  /** A step refused by name while the run carried on (the closing pass, review I-1): the verdict is "fail". */
+  refused: string | null
   checks: readonly CheckResult[]
   candidate: string | null
 }
@@ -225,7 +228,7 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     const which = pass.name === "route-fine-pitch-ties"
       ? `the ${pass.nets.length} fine-pitch net(s) that tie two pads of one part round another of its pads (tools/pcb/route-order.ts tiesOf, CR-BENCH-ROUTE-TIES)`
       : `the ${pass.nets.length} net(s) on the board's fine-pitch parts${order.tieNets.length > 0 ? ", the ties included" : ""}`
-    const passNote = `FINE-PITCH PASS: the template's "--nets {net1} {net2}" is ${which} (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${gridStep === null ? "" : `; "${GRID_STEP_FLAG} ${gridStep}" is appended on the fine-pitch passes only, placement-policy.json route.allowed`}`
+    const passNote = `FINE-PITCH PASS: the template's "--nets {net1} {net2}" is ${which} (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${gridStep === null ? "" : `; "${GRID_STEP_FLAG} ${gridStep}" is appended here, as on every fine-pitch pass and the closing pass (never the whole-board pass), placement-policy.json route.allowed`}`
     chain.steps.push(record(result, routeT, [passNote, keepRoute].filter((n) => n !== null).join("; ")))
     routeLogs.push({ label: pass.name, output: result.output })
     routeProjects.push({ label: pass.name, project: out.replace(/\.kicad_pcb$/, ".kicad_pro") })
@@ -250,27 +253,24 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     return
   }
 
-  // THE CLOSING PASS (R34f, ./route-closing.ts): only the nets the whole-board pass left open, at the policy's grid,
-  // every other net hands-off. Not run, and recorded as not run, when nothing is open or the policy states no grid.
-  let closed = routed
-  const open = openNetsOf(route.output, route.log)
-  const closingT = { operation: routeT.operation, label: routeT.label }
-  if (open.length === 0 || gridStep === null) {
-    const why = open.length === 0 ? "the whole-board pass left no net open (its JSON_SUMMARY_MIN)" : `placement-policy.json route.allowed states no ${GRID_STEP_FLAG}, so a closing pass would repeat the whole-board pass's grid`
-    chain.steps.push({ name: "route-closing", argv: [], cwd: dir, exit: null, log: "", template: closingT, deviation: `NOT RUN: ${why} (R34f)` })
-  } else {
-    closed = path.join(steps, "routed-closing.kicad_pcb")
-    const closingArgv = routeArgvFor(routed, closed, closingPassNets(open, boardNets(routed)), gridArgs)
-    const closing = runStep("route-closing", closingArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
-    const closingNote = `CLOSING PASS (R34f, tools/pcb/route-closing.ts): the template's "--nets {net1} {net2}" is the ${open.length} net(s) the whole-board pass left open (${open.join(", ")}, from its JSON_SUMMARY_MIN), and every other net on the board as a "!" pattern route.py never rips; "${GRID_STEP_FLAG} ${gridStep}" and "--fab-overrides <fab floor>" are appended, placement-policy.json route.allowed and route.required`
-    chain.steps.push(record(closing, routeT, [closingNote, keepRoute].filter((n) => n !== null).join("; ")))
-    routeLogs.push({ label: "route-closing", output: closing.output })
-    routeProjects.push({ label: "route-closing", project: path.join(steps, "routed-closing.kicad_pro") })
-    if (closing.exit !== 0 || !fs.existsSync(closed)) {
-      chain.stoppedAt = `route-closing: route.py exited ${String(closing.exit)}`
-      return
-    }
+  // THE CLOSING PASS (R34f, R34h, ./run-closing.ts): no grid - not run, summary unread; an unreadable or capped summary -
+  // refused by name, and the run carries on to the checks with verdict "fail"; nothing open - not run; else only the
+  // open nets, at the policy's grid, every other net hands-off.
+  const closing = closingStep(
+    { routed, routeOutput: route.output, routeLog: route.log, gridStep, steps, cwd: path.join(engine.repoRoot, routeT.cwd), logDir, template: { operation: routeT.operation, label: routeT.label }, keepNote: keepRoute },
+    { argvFor: routeArgvFor, run: runStep },
+  )
+  chain.steps.push(closing.step)
+  if (closing.ran !== null) {
+    routeLogs.push({ label: CLOSING_STEP, output: closing.ran.output })
+    routeProjects.push({ label: CLOSING_STEP, project: closing.ran.project })
   }
+  chain.refused = closing.refused
+  if (closing.stoppedAt !== null) {
+    chain.stoppedAt = closing.stoppedAt
+    return
+  }
+  const closed = closing.board
 
   const final = stageBoard(config, closed, path.join(dir, "final"))
   const refillT = template(engine, "zone-refill", "refill zones and save the board (kicad-cli, not the engine)")
@@ -353,7 +353,7 @@ export type EngineHalf = (config: PcbBoardConfig, preflight: LayoutPreflight) =>
 /** The pinned engine's half: seed, grade, pour, route, refill and the checks (steps 2-7 of the module comment). */
 export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf {
   return async (config, pre) => {
-    const chain: Chain = { steps: [], placementGrade: null, stoppedAt: null, checks: [], candidate: null }
+    const chain: Chain = { steps: [], placementGrade: null, stoppedAt: null, refused: null, checks: [], candidate: null }
     let placed: string | null
     if (fromPlacement === undefined) {
       const seeded = await seedPlacement(config, pre.prepared, pre.seed, pre.dir, engine.repoRoot)
@@ -384,7 +384,7 @@ export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf
       prepared: { ownerPlacedLocked: pre.prepared.ownerPlaced, flippedToBlockSide: pre.prepared.flipped },
       inputs: chain.candidate === null ? pre.inputs.roles : withBoard(pre.inputs, chain.candidate),
       steps: chain.steps, placementGrade: chain.placementGrade, stoppedAt: chain.stoppedAt,
-      checks, verdict: verdictOf(checks, chain.stoppedAt !== null), candidate: chain.candidate,
+      checks, verdict: verdictOf(checks, chain.stoppedAt !== null || chain.refused !== null), candidate: chain.candidate,
     }
   }
 }
