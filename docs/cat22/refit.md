@@ -74,7 +74,7 @@ selection artifact). Bands 1, 2 and 3 pass at their rank 1, so no walk was neede
 
 ### How the selection can be checked
 
-The refinement logs (`build/cat22-fit/evidence`) hash the model files and the tools that wrote
+The refinement logs (`circuits/cat22/fit/evidence/`) hash the model files and the tools that wrote
 them. Two of those changed after the runs: `evidence.ts` was edited so that `heldBand2Gate`
 reads `originalFit`, and `SPF321_SHUNT.spice` carries the refit FET. So the logs' code-hash
 manifests no longer match HEAD, by design, and the evidence-run tools reproduce only at their
@@ -83,15 +83,19 @@ own code state. Selection integrity rests on the per-log sha256 in
 log's manifest at that state, read each strictly (a malformed line anywhere throws, and the
 file is never repaired), and cross-checked its `.done.json` against its best record.
 
-The 12 logs and their `.done.json` files are gitignored and exist only in the working tree
-that ran the evidence (`build/cat22-fit/evidence/`). Without that tree the card can be
-rebuilt from the artifact's chosen records, but "complete pool" and "first passing in rank
-order" cannot be checked. What reproduces, from the repository root:
+The evidence run wrote its logs to the gitignored `build/cat22-fit/evidence/`. On the
+operator's ruling, the whole directory (all 60 refinement logs with their `.done.json` and
+`.out` files, the band 2 map, `jobs.txt`, `run.log` and `summary.json`) is archived unchanged
+in `circuits/cat22/fit/evidence/`. It is Simulated output with no source-document content.
+The 12 IDSS 1.5 mA logs there hash to the sha256 values in `refit-selection.json`, and the
+margin rule below, run on that directory, gives 3dc17cdb's picks. So "complete pool" and
+"first passing in rank order" can be checked from the repository. What reproduces, from the
+repository root:
 
 ```
-bun tools/cat22-fit/refit.ts --select --dir build/cat22-fit/evidence --out <out.json>
-bun tools/cat22-fit/refit.ts --select --dir build/cat22-fit/evidence --rule margin --previous-selection <8c6729ce artifact> --previous-commit 8c6729ce --out <out.json>
-bun tools/cat22-fit/refit.ts --select --dir build/cat22-fit/evidence --rule margin-pass --previous-selection <8c6729ce artifact> --digest-commit 8c6729ce --previous-commit 3dc17cdb --dc-record-commit 84dbffbf --out <out.json>
+bun tools/cat22-fit/refit.ts --select --dir circuits/cat22/fit/evidence --out <out.json>
+bun tools/cat22-fit/refit.ts --select --dir circuits/cat22/fit/evidence --rule margin --previous-selection <8c6729ce artifact> --previous-commit 8c6729ce --out <out.json>
+bun tools/cat22-fit/refit.ts --select --dir circuits/cat22/fit/evidence --rule margin-pass --previous-selection <8c6729ce artifact> --digest-commit 8c6729ce --previous-commit 3dc17cdb --dc-record-commit 84dbffbf --out <out.json>
 ```
 
 - The cost rule (first command, no anchor) reproduces only at 8c6729ce: the manifest check

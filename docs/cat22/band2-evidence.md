@@ -60,7 +60,8 @@ feasibility test is the existing gate: `bandFeasible` against the printed Cat. 3
 - **Run:** 2026-12-10 23:40 to 2026-12-11 02:48 UTC, at commit 6ac32ba6. All 61 jobs
   finished.
 - **Summary:** `band2-evidence-summary.json`, written by `evidence-report.ts` from the
-  gitignored logs in `build/cat22-fit/evidence/`. Every figure below is read from it.
+  logs, written to the gitignored `build/cat22-fit/evidence/` and archived unchanged in
+  `circuits/cat22/fit/evidence/`. Every figure below is read from it.
 
 ### The shared-point refinement
 
@@ -102,7 +103,9 @@ Best violation per band (0 = feasible; F = feasible from all three starts):
 
 ### What this means for O3
 
-- **Outcome: O3 is resolved by the refit.** The provisional fit's failure was a choice of FET
+- **Outcome: O3 is resolved by the refit, and the operator confirmed it closed.** The
+  p. 68 regression and the G4 width are recorded as consequences of the 1.5 mA point, not
+  as band 2 items. The provisional fit's failure was a choice of FET
   point, not a limit of the shared-FET model. The refit at VTO -3 V, IDSS 1.5 mA
   (`refit.md`) gives a card whose four bands all pass the gate, in the harness and in the
   whole encoder, 12 of 12 each (Simulated). **Band 2 passes** (Gain 16.421, Law 1 55.678,

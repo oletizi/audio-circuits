@@ -471,7 +471,7 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   - use another print of the figure;
   - find the same characteristic in another source.
   Any figure from these would be new evidence, set before any comparison.
-- **O3. Band 2's failed gate (item 1): resolved by the refit.** Band 2 passes its printed
+- **O3. Band 2's failed gate (item 1): resolved by the refit; closed by the operator.** Band 2 passes its printed
   ranges (`refit.md`; Simulated), option (a) taken. **Ruled: evidence first**
   (`band2-evidence.md`). The refit regressed the p. 68 check for bands 1, 3, 4 and moved the
   G4 width away from G4 (item 2). **Ruling 7** is discharged (`refit.md`).
