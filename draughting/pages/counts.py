@@ -17,9 +17,27 @@ sheet = kicad_sheet.read(sys.argv[1])
 symbols = sheet.symbols()
 # By lib_id, not by reference prefix: akcli names a PWR_FLAG `#PWR0n`, so a prefix test counted
 # the h7-module power page's two flags as power symbols (Task 7a review, M4).
-flags = [s for s in symbols if s.lib_id == "power:PWR_FLAG"]
-power = [s for s in symbols if s.lib_id.startswith("power:") and s.lib_id != "power:PWR_FLAG"]
-parts = [s for s in symbols if not s.lib_id.startswith("power:")]
+#
+# TWO LIBRARY NAMES, because copperhead synthesises its power symbols into a library of its OWN,
+# `copperhead_power:`, and not into KiCad's `power:`. Until 2026-12-11 only `power:` was matched,
+# so EVERY COPPERHEAD-DRAFTED PAGE reported "0 power, 0 flags" while counting those symbols among
+# its PARTS - the six committed Pultec pages, the staged preamp page and the h7 carrier draft all
+# carry `copperhead_power:` lib ids. The failure is the silent kind this repository keeps a
+# catalogue of: a count that is wrong rather than a check that refuses, and it reads as a page
+# with no power symbols on it at all. Found while measuring the CMOS chaos LFO page, whose five
+# kept power symbols appeared nowhere in the counts. A page drawn with KiCad's own `power:`
+# library is unaffected; the test is now a suffix match on the library name, so a third drafter
+# with a third prefix would still be missed, and that is the remaining hole.
+POWER_LIBS = ("power", "copperhead_power")
+
+
+def _power_lib(lib_id):
+    return lib_id.split(":", 1)[0] in POWER_LIBS
+
+
+flags = [s for s in symbols if _power_lib(s.lib_id) and s.lib_id.endswith(":PWR_FLAG")]
+power = [s for s in symbols if _power_lib(s.lib_id) and not s.lib_id.endswith(":PWR_FLAG")]
+parts = [s for s in symbols if not _power_lib(s.lib_id)]
 pins = sheet.pin_points_by_ref()
 part_pins = [p for p in pins if not p[2].startswith("#")]
 wires = sheet.wires()
