@@ -360,12 +360,12 @@
     - `multiple`: the envelope crosses the threshold more than once (overshoot or ringing). `seconds` is the first crossing.
     - `none`: the threshold is never crossed before the stop. `seconds` is null.
     - `resolved`: exactly one crossing, after the first cycle. `seconds` is interpolated linearly between cycle values.
-  - `stepTimes(envelope, atSeconds, frequencyHz): { raw: { t10: Crossing; t90: Crossing }; afterDrive: { t10: Crossing; t90: Crossing }; settled: boolean; resolutionLimited: boolean }`.
+  - `stepTimes(envelope, atSeconds, frequencyHz): { raw: Measure; afterDrive: Measure; peakProgress: number }`, with `Measure = { t10: Crossing; t90: Crossing; resolutionLimited: boolean }`. (As ruled during implementation; `docs/cat22/reference-curves.md`, "C6 record contents", has the details and supersedes the earlier text here.)
     - `raw` is the approved measurement: the raw pin 4 envelope, 10% and 90% of its whole change from the pre-step value. The final value is the mean of the last 20 cycles.
     - `afterDrive` is a separately labelled diagnostic: the same thresholds over the change from the first whole cycle after the step to the final value. It shows the detector's evolution after the drive step.
-    - `settled` follows the 0.2% rule on the last two 20-cycle windows.
-    - `resolutionLimited` is true when a resolved `t90 - t10` spans fewer than 3 cycles.
-  - A C6 record per (sequence, step): `{ sequence, step: "away" | "back", fromDbv, toDbv, raw, afterDrive, preSettled, settled, resolutionLimited, finalRms }`.
+    - `resolutionLimited`, per measure, is true when a resolved `t90 - t10` spans fewer than 3 cycles.
+    - Settling is judged on the trace, not the envelope: the 0.2% rule on two whole 20-cycle windows.
+  - A C6 record per (sequence, step): `{ sequence, step: "away" | "back", fromDbv, toDbv, raw, afterDrive, peakProgress, preSettled, preRelativeChange, settled, relativeChange, finalRms, envelope, wallSeconds }`. `envelope` is the stored per-cycle envelope (40 cycles before the step, every cycle after it), so a change to the timing definition is a re-analysis of the logs.
   - **Timing validity.** A time is valid for a tolerance proposal only if its crossing is `resolved`, the record is `preSettled` and `settled`, and it is not `resolutionLimited`. Relative spread divides by the nominal time, and is undefined (recorded as null, with the reason) when the nominal time is invalid or zero.
 - **Run shape: one transient per step.**
   - Each step (away or back) is its own run: a `steppedSine` from the step's starting level to its end level, with `atSeconds` = 2 s and a stop time of 6 s.
@@ -383,7 +383,7 @@
   - **A step with no change** (equal levels) throws "no change to time".
   - **`planJobs`** holds 28 C6 jobs, and each C6 log plans 8 records.
 - [ ] **Step 2:** Run the test. Expect FAIL.
-- [ ] **Step 3: Implement.** Write the fixture in Task 7: one series per (variant, frequency), coordinates `{ frequencyHz }`, with nominal perturbation only. Each row carries the record's flags and both crossings' statuses, so a reader never mistakes an invalid time for a measurement. Export the relative-spread function from `timing.ts`; Task 7 uses it.
+- [ ] **Step 3: Implement.** Write the fixture in Task 7: one series per (variant, frequency), coordinates `{ frequencyHz }`, with nominal perturbation only. Each row is one step: sequence, step, fromDbv, toDbv; for raw and afterDrive, the t10 and t90 seconds (null where invalid) with their statuses and `resolutionLimited`; preSettled and settled. So a reader never mistakes an invalid time for a measurement. The tolerance is 10%, provisional; the notes and method text label `afterDrive` a diagnostic. Export the relative-spread function from `timing.ts`; Task 7 uses it.
 - [ ] **Step 4:** Run the test and the typecheck. Commit, leak check, push.
 - [ ] **Step 5: Launch the full run**, detached: `nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1 &`.
   - Create `docs/cat22/reference-curves.md` with a "Run" section recording the launch commit and the job counts.
@@ -395,8 +395,10 @@
 - Create:
   - `circuits/cat22/reference/fixtures/C3.json`, `C4.json`, `C6.json`; rewrite `C5.json` with the C3 check
   - `circuits/cat22/reference/fixtures/README.md`
-  - `circuits/cat22/fit/g4-sim-boost-refined.json`
-  - `circuits/cat22/reference/sensitivity.json`
+  - `docs/cat22/data/g4-sim-boost-refined.json`
+  - `docs/cat22/data/sensitivity.json`
+  - (Both under `docs/cat22/data/`, not `circuits/cat22/`: a new file under `circuits/cat22/` would change the measurement manifest, and the log readers would refuse the run's logs.)
+  - Writers: `tools/cat22-reference/c6-curve.ts` (C6, called by `write-transient.ts`), `sensitivity.ts` and `write-sensitivity.ts`, `g4-refined.ts` and `write-g4-refined.ts`
 - Modify:
   - `docs/cat22/reference-curves.md`
   - `docs/cat22/held-out-g4.md`: a section "Refined sweep (O1)"
@@ -404,7 +406,7 @@
 - Test: re-run the Task 4-6 tests. `bun test tests/circuits/cat22-reference-*.test.ts` must pass with the real fixtures present: each fixture validates.
 
 - [ ] **Step 1: Wait for the run.** `build/cat22-reference/run.log` must show every job `finished:` and none `FAILED:`. A failed job is re-run once. A second failure is reported to the operator, and that job's curve is not written.
-- [ ] **Step 2: Write C3, C4, C6, and C5 with its C3 check.** Run `bun tools/cat22-reference/write-transient.ts` and `write-ac.ts --c5-check build/cat22-reference`. Every unsettled point is listed in `reference-curves.md`, with its relative change.
+- [ ] **Step 2: Write C3, C4, C6, and C5 with its C3 check.** Run `bun tools/cat22-reference/write-transient.ts` first (it writes C3, C4 and C6), then `bun tools/cat22-reference/write-ac.ts --c5-check circuits/cat22/reference/fixtures/C3.json` (it rewrites C1, C2 and C5, replacing "C3 check pending"). Every unsettled point is listed in `reference-curves.md`, with its relative change. C4's approved tolerance names stock and studio trick only: the direct path's ±0.5 dB is granted on C1 and C3 rows only.
 - [ ] **Step 3: Timing sensitivity, (a).**
   - `sensitivity.json` records each C6 time at the seven perturbations.
   - Per (variant, frequency, step), it records the spread: the largest minus smallest, relative to nominal, from Task 6's relative-spread function. Only valid times count (Task 6, "Timing validity"); the record lists every excluded time with its reason.

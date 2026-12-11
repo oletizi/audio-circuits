@@ -273,6 +273,38 @@ The limits in the "Limits" section below apply unchanged, including the 2.5 dB s
 interpolated 50%, 90% and 10% points carry an error that is not estimated. The "Limits" section's
 statement about band 2 describes the original fit; it is not restated for the refit.
 
+## Refined sweep (O1)
+
+The refitted card, swept again around its 90% point in 0.5 dB steps, to measure how much the
+2.5 dB sampling moves the interpolated metrics. This is a sensitivity figure, Simulated. The
+tolerance is not revised, and no verdict is given.
+
+- **Sweep.** Stock (`bandsOff: []`) and the direct path (`bandsOff: [1, 2, 3, 4]`), 1 kHz,
+  -50 to -40 dBV at pin 10 in 0.5 dB steps (21 levels each). Same card, drive, load and rails
+  as above; measured by the reference-curve run (`tools/cat22-reference/settled.ts`, the same
+  0.2% two-window rule, launch commit 98fa6eba). Every point settled.
+- **Record.** `docs/cat22/data/g4-sim-boost-refined.json` (`what`, `source`, `records`,
+  `points`, as `g4-sim-boost-refit.json`; the records are the reference run's settled points),
+  written by `bun tools/cat22-reference/write-g4-refined.ts --merged build/g4-merged.json`.
+- **Merge.** The refit sweep's points from -50 to -40 dB re 1 V are replaced by the 21
+  refined points: 45 points in all. At the five levels both sweeps hold (-50, -47.5, -45,
+  -42.5 and -40 dBV) the two boosts agree to under 0.0001 dB.
+- **Metrics.** `tools/cat22-fit/g4-metrics-cli.ts`, on the merged curve and on the refit
+  curve, against digitization passes 1 and 2 in the private sources repository. Only metrics
+  are written here.
+
+| Metric | Refit, 2.5 dB | Merged, 0.5 dB near the 90% point | Merged - refit |
+| --- | --- | --- | --- |
+| 90% point (dB re 1 V) | -43.404 | -43.369 | 0.035 |
+| 10% point (dB re 1 V) | -26.411 | -26.411 | 0.000 |
+| Width, 90% to 10% (dB of input) | 16.993 | 16.958 | -0.035 |
+| B0, 50% point, boosts at the offsets | as in the table above | unchanged | 0.000 |
+
+Against G4, the width difference becomes -4.027 dB (pass 1) and -3.937 dB (pass 2), against
+-3.993 and -3.902 dB at 2.5 dB sampling. The refined span covers the 90% point only. The 10%
+point (-26.4 dB re 1 V) and the 50% point (-36.4 dB re 1 V) lie outside it, so their
+interpolation error at 2.5 dB is still not measured.
+
 ## Limits
 
 - G4 is an A301, not a CAT22; the figure states no frequency. It checks static shape, not

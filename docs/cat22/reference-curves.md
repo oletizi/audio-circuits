@@ -2,9 +2,16 @@
 
 This records how the approved reference curves (C1-C6, `reference-curve-proposal.md`) were generated from the refitted card. The plan is `docs/superpowers/plans/2026-12-10-cat22-reference-curves.md`. Every figure here is Simulated, from models that include Estimated devices; every curve is Reconstruction agreement.
 
+The fixtures and their regeneration commands are listed in `circuits/cat22/reference/fixtures/README.md`.
+
 ## Small-signal curves
 
-C1, C2 and C5 are written directly by `tools/cat22-reference/write-ac.ts`. They are in `circuits/cat22/reference/fixtures/` (commit 42883433). C5 carries the note "C3 check pending" until C3 exists.
+C1, C2 and C5 are written directly by `tools/cat22-reference/write-ac.ts`. They are in `circuits/cat22/reference/fixtures/` (first written at commit 42883433).
+
+Once C3 existed they were rewritten by `bun tools/cat22-reference/write-ac.ts --c5-check circuits/cat22/reference/fixtures/C3.json`, at writer commit a2e04006 (fixtures commit 4728bcb2). The C1 and C2 values are unchanged; only their commits moved. C5's "C3 check pending" note is replaced by the check (Simulated):
+
+- **Stock.** The largest difference between C5 and C3's boost over C3's lowest 10 dB (-60 to -50 dBV, 8 frequencies, 88 rows) is 0.058 dB, at 15000 Hz and -60 dBV. No row was skipped as invalid.
+- **Studio trick.** 0.114 dB, at 3000 Hz and -60 dBV; 88 rows, none skipped.
 
 ## Run
 
@@ -22,6 +29,7 @@ nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1
   - C6: 28 (2 variants × 2 frequencies × 7 perturbations, 8 steps each).
   - Refined G4 sweep: 2 (stock and direct path, 1 kHz, 21 levels).
 - No measurement file may change while the run is live. If a fix forces one, the affected logs are moved aside, the run is relaunched, and this section says so.
+- Outcome: all 147 jobs finished; none failed, none was re-run, and no log was moved aside.
 
 ### C6 record contents (rulings during implementation)
 
@@ -30,3 +38,98 @@ nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1
 - Each C6 record therefore stores its per-cycle envelope (the 40 cycles before the step and every cycle after it) and `peakProgress`. A later change to the timing definition is then a re-analysis of the logs, not a new run.
 - Settling before and after the step uses the approved rule: the AC RMS of two whole 20-cycle windows of the trace.
 - These rulings supersede the plan's Task 6 text for `stepTimes` and the record shape.
+
+## Transient fixtures
+
+`bun tools/cat22-reference/write-transient.ts` wrote C3, C4 and C6 from the logs at writer commit a2e04006 (fixtures commit 4728bcb2). Every log carried the launch commit and the current measurement manifest; the writer refuses any other.
+
+- **C4's tolerance.** The approved ±0.5 dB names stock and studio trick only. The direct path is written, for internal correctness, but carries no C4 tolerance. C3's tolerance text is unchanged.
+- **C6.** One series per (variant, frequency) at the nominal perturbation; one row per step. A time is written only where it is valid (resolved, preSettled, settled, not resolutionLimited); otherwise it is null, with the crossing status and the flags beside it. `afterDrive` is in the fixture as a diagnostic. The tolerance is the §9.7 10%, provisional. The method text states that each step is its own run, so a back step starts from a settled away level.
+
+### Unsettled points
+
+None. Every point settled under the 0.2% rule (Simulated):
+
+| Curve | Points | Unsettled | Largest relative change |
+| --- | --- | --- | --- |
+| C3 | 1704 (24 series × 71 levels) | 0 | 0.192% |
+| C4 | 465 (15 series × 31 frequencies) | 0 | 0.124% |
+| C6 (nominal), before the step | 32 steps | 0 | 0.0217% |
+| C6 (nominal), after the step | 32 steps | 0 | 2.8e-5% |
+
+In C3, every boost row is valid (`boostValid` true): no variant point and no direct-path point is unsettled. The perturbed C6 runs, in the sensitivity record, also settled before and after every step (224 steps in all; largest relative change 0.0217% before the step, 3.0e-4% after it). No timing exclusion below is for settling.
+
+## Timing sensitivity: a proposal for the operator
+
+Record: `docs/cat22/data/sensitivity.json` (written by `bun tools/cat22-reference/write-sensitivity.ts` at f7f4adb5). It holds every C6 time at the seven perturbations (nominal, U33 leakage ×0.1 and ×10, FET VTO -2 and -4 V, IDSS 1 and 2 mA), valid or not, with each exclusion's reason. Per (variant, frequency, step, measure, threshold) it holds the spread over the valid times only:
+
+- `spread`: Task 6's `relativeSpread`, the largest |perturbed - nominal| / nominal over the valid perturbed times.
+- `range`: (largest - smallest) / nominal, over the nominal and the valid perturbed times.
+
+A spread is undefined, with its reason, where the nominal time is invalid or no perturbed time is valid. There are 448 times per measure: 2 variants × 2 frequencies × 7 perturbations × 8 steps × 2 thresholds. There are 64 spreads per measure.
+
+### raw (the approved timing)
+
+| | Count |
+| --- | --- |
+| Times | 448 |
+| Valid | 49: all t90, all studio trick (12 at 1 kHz, 37 at 5 kHz) |
+| Excluded | 399, all **instantaneous**: crossed in the first cycle after the step |
+| Spreads computed | 8 |
+| Spreads undefined | 56: the nominal t10 is instantaneous (32), the nominal t90 is instantaneous (24) |
+
+Every raw t10 is instantaneous: the direct path carries most of the change in the first cycle. The raw spreads that could be computed (Simulated):
+
+| Variant, frequency, step, threshold | Nominal (cycles after the step) | Valid perturbed | spread | range |
+| --- | --- | --- | --- | --- |
+| Studio trick, 1000 Hz, up20/back, t90 | 1.18 | 5 of 6 | 17.1% | 17.1% |
+| Studio trick, 1000 Hz, down20/away, t90 | 1.18 | 5 of 6 | 20.7% | 20.7% |
+| Studio trick, 5000 Hz, up10/back, t90 | 0.79 | 5 of 6 | 37.6% | 38.4% |
+| Studio trick, 5000 Hz, up20/back, t90 | 0.53 | 3 of 6 | 91.3% | 91.3% |
+| Studio trick, 5000 Hz, down10/away, t90 | 1.09 | 5 of 6 | 3.3% | 3.4% |
+| Studio trick, 5000 Hz, down10/back, t90 | 0.98 | 5 of 6 | 3.7% | 3.7% |
+| Studio trick, 5000 Hz, down20/away, t90 | 1.14 | 6 of 6 | 53.6% | 53.6% |
+| Studio trick, 5000 Hz, down20/back, t90 | 0.96 | 5 of 6 | 3.8% | 3.8% |
+
+**Every valid raw time lies 0.53 to 1.18 cycles after the step.** The envelope has one value per cycle, at its midpoint, so each of these is a linear interpolation between the first and second cycle values. That is the drive change at the envelope's resolution, not detector motion. They pass Task 6's validity rule because its resolution test (t90 - t10 under 3 cycles) applies only when both crossings are resolved, and here t10 is instantaneous. The largest spread (91.3%) comes from such a time: the nominal at 0.53 cycles, VTO -2 V at 1.02 cycles.
+
+**Proposed, for operator approval.** Applying the rule as written (no tighter than the largest relative spread among valid raw times, rounded up to a whole percent): **92%**. The operator must decide whether these sub-two-cycle t90 times count as valid. If they do not, no raw time is valid and nothing can be proposed from raw.
+
+C6's tolerance stays 10%, provisional, until the operator decides.
+
+### afterDrive (a diagnostic, not the approved timing)
+
+Shown separately; it is not proposed as a tolerance. Whether `afterDrive` may stand in for raw is the operator's decision.
+
+| | Count |
+| --- | --- |
+| Times | 448 |
+| Valid | 129 (0.51 to 742 cycles after the step) |
+| Excluded | 319: resolution-limited (302), multiple (17) |
+| Spreads computed | 19 |
+| Spreads undefined | 45: the nominal is resolution-limited (42) or multiple (3) |
+
+The largest afterDrive spread is 6571% (studio trick, 5000 Hz, up20/away, t10: nominal 4.2 cycles, VTO -4 V 282 cycles). Eight of the 19 computed spreads exceed 500%. In seven of those eight the largest deviation is at VTO -4 V, and in the other at VTO -2 V. U33 leakage ×0.1 also moves some times by large factors (stock, 5000 Hz, up10/away, t10: nominal 200 cycles, leakage ×0.1 0.6 cycles). The only computed spreads under 25% are stock, 5000 Hz, down10/back, t10 (20.2%), and studio trick, 5000 Hz, up10/away, t10 (4.9%, 3 of 6 perturbed valid). In 15 of the 16 nominal down steps, afterDrive is resolution-limited; the other has a multiple t90.
+
+## Phase sensitivity
+
+The C2 sweep at the seven perturbations, for stock and studio trick (AC, run by `write-sensitivity.ts`), against nominal. Changes are |perturbed - nominal|, wrapped to ±180 degrees. Simulated. The approved figures are not changed.
+
+| Variant (band) | Largest relDeg change | Largest argNOverDDeg change | Approved | Exceeds it |
+| --- | --- | --- | --- | --- |
+| Stock (20 Hz-20 kHz) | 38.13 deg (VTO -4 V, 5024 Hz) | 38.14 deg (VTO -4 V, 5024 Hz) | ±3 deg | yes |
+| Studio trick (252 Hz-20 kHz) | 1.13 deg (leakage ×0.1, 20 kHz) | 1.14 deg (leakage ×0.1, 20 kHz) | ±2 deg | no |
+| Studio trick (20 Hz-20 kHz, for reference) | 3.31 deg (VTO -4 V, 20 Hz) | 4.45 deg (VTO -4 V, 20 Hz) | none below 252 Hz | not applicable |
+
+By perturbation:
+
+- **Stock.** VTO -4 V alone exceeds ±3 deg (38.1 deg). Leakage ×0.1 changes it by 1.11 deg (at 20 Hz), leakage ×10 by 0.03 deg. VTO -2 V and IDSS 1 and 2 mA change both by under 1e-8 deg.
+- **Studio trick, 252 Hz-20 kHz.** Leakage ×0.1: 1.13 deg; VTO -4 V: 0.47 deg; leakage ×10: 0.03 deg; the others under 1e-8 deg (under 1e-6 deg over 20 Hz-20 kHz).
+
+The VTO -2 V and IDSS results match nominal at small signal. This is consistent with the shunt FET being pinched off at rest at VTO -3 V and -2 V, and not at -4 V. This is an inference from the figures, not checked separately.
+
+The minimum of `deltaDeg` (the phase error that moves |T| by 0.5 dB at worst alignment) at nominal is 3.86 deg for stock and 2.26 deg for studio trick (252 Hz up). The largest change is +6.02 deg for stock and +5.29 deg for studio trick, both at VTO -4 V. Leakage ×0.1 raises it by 0.18 and 0.32 deg. Every other change is under 0.001 deg.
+
+## Refined G4 sweep (O1)
+
+The g4-refined logs are written as `docs/cat22/data/g4-sim-boost-refined.json` by `bun tools/cat22-reference/write-g4-refined.ts --merged build/g4-merged.json`. The metrics are in `held-out-g4.md`, "Refined sweep (O1)".

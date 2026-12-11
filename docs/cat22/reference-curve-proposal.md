@@ -463,6 +463,8 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   dB; its separation from the sampling is untested). It would not
   revise the tolerance. C3's
   proposed 1 dB steps reduce the same error in the reference curves.
+  **Status: refined sweep run.** The width moves by -0.035 dB of input (16.993 to 16.958 dB);
+  Simulated (`held-out-g4.md`, "Refined sweep (O1)"). The tolerance is not revised.
 - **O2. The G4 tolerance is likely too small.** It rests on one pair of digitizations that
   share the scan, the threshold and the tracing rules. It measures rendering, calibration
   and scan direction, not the draftsman's accuracy. So it is likely smaller than the real
@@ -477,8 +479,15 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   G4 width away from G4 (item 2). **Ruling 7** is discharged (`refit.md`).
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
+  **Status: timing sensitivity run; a proposal awaits the operator** (`reference-curves.md`,
+  "Timing sensitivity: a proposal for the operator"). C6's 10% stays provisional until then.
 
 ## 5. What the following plan does once these are approved
+
+**Status: C1-C6 generated** (`circuits/cat22/reference/fixtures/`, `reference-curves.md`); the
+timing and phase sensitivity runs and O1's refined sweep are recorded
+(`docs/cat22/data/sensitivity.json`, `docs/cat22/data/g4-sim-boost-refined.json`). Vendoring
+into acfx is open (plan Task 8).
 
 - **Starts only when the readiness rule holds** (`refit.md`): both twelve-test gates pass
   (they do), and the operator has disposed of ruling 7 (discharged). The rule holds. O3 is
