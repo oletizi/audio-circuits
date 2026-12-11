@@ -62,12 +62,11 @@ export const TRANSISTOR_2N3904 = {
 
 /** Q2, the startup hold. */
 export const MOSFET_2N7000 = {
-  /**
-   * Q2 is asked for about 100 uA, which it passes well below threshold, so the hold figures built on
-   * these two are conservative in the safe direction.
-   */
+  /** Why the hold figures built on the two thresholds err in the safe direction: see `hold.ts`. */
   vgsThresholdMin: fig(0.8, `${ONSEMI_2N7000}, Electrical Characteristics PDF p. 3, VGS(th) min at VDS = VGS, ID = 1.0 mA`),
   vgsThresholdMax: fig(3.0, `${ONSEMI_2N7000}, Electrical Characteristics PDF p. 3, VGS(th) max at VDS = VGS, ID = 1.0 mA`),
+  /** Amps. The drain current both thresholds above are DEFINED at: the condition of the same row, as a number. */
+  thresholdTestCurrentAmps: fig(1e-3, `${ONSEMI_2N7000}, Electrical Characteristics PDF p. 3, the ID = 1.0 mA at which VGS(th) min and max are specified, at VDS = VGS`),
 } as const
 
 /** D1 and D2. */

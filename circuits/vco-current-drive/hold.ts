@@ -19,11 +19,14 @@
  *                     peak = (V / T_r) * tau * (1 - exp(-T_r / tau))      at t = T_r
  *                     then it decays from the peak with the same tau.
  *
- * What it does not model: how hard Q2 conducts. The gate thresholds in datasheet.ts say when Q2 is
- * on and off and nothing about its on-state current, and no on-state drain-current row is
- * transcribed there, so no claim is made about how well it holds the node down. The current it must
- * sink is the summer's short-circuit current with both wipers at the rail, V/R6 + V/R7 (100 uA at
- * 5 V with R6 = R7 = 100K); the hold test computes it from the network. Also not modelled: the
+ * WHY THE RELEASE POINT ERRS TOWARD A LONGER HOLD, AND WHERE THAT ARGUMENT STOPS. The model releases
+ * the node when the gate falls to the threshold. The threshold is DEFINED at a drain current of 1.0 mA
+ * (MOSFET_2N7000.thresholdTestCurrentAmps, the condition of the same datasheet row, at VDS = VGS), so
+ * at that instant the part passes 1.0 mA under the test condition. What Q2 must sink is the summer's
+ * short-circuit current with both wipers at the rail, V/R6 + V/R7 (100 uA at 5 V with R6 = R7 =
+ * 100K): a tenth of the test current. The hold test computes both and asserts the ratio. The
+ * argument is limited to the test condition: the datasheet gives no drain current at Q2's own, much
+ * smaller, VDS, so the margin there is not established by this figure. Also not modelled: the
  * summing node's own recovery after release, and D1's forward knee.
  */
 import type { Network } from "../../lib/model/index.ts"
