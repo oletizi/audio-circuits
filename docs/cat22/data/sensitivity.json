@@ -1,9 +1,9 @@
 {
- "what": "Simulated sensitivity of the CAT22 reference curves to the seven perturbations (nominal, U33 leakage x0.1 and x10, FET VTO -2 and -4 V, IDSS 1 and 2 mA). (a) C6 timing: every time, valid or not, and the spread per (variant, frequency, step, measure, threshold) over the valid times only, with each exclusion and its reason. spread = max |perturbed - nominal| / nominal (relativeSpread, timing.ts); range = (largest - smallest) / nominal. raw is the approved timing; afterDrive is a diagnostic. (b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), and the change of deltaDeg's minimum. Any proposal from these figures is proposed, for operator approval; no approved figure is changed. The C2 phase sweeps ran at the writer commit (provenance.writerCommit), whose frozen measurement files are identical to the launch commit's.",
+ "what": "Simulated sensitivity of the CAT22 reference curves to the seven perturbations (nominal, U33 leakage x0.1 and x10, FET VTO -2 and -4 V, IDSS 1 and 2 mA). (a) C6 timing: every time, valid or not, and the spread per (variant, frequency, step, measure, threshold) over the valid times only, with each exclusion and its reason. spread = max |perturbed - nominal| / nominal (relativeSpread, timing.ts); range = (largest - smallest) / nominal. By operator decision (2026-12-11) afterDrive is C6's timing basis; raw is kept as a reference measurement (it times the drive step) and carries no proposal. timingProposals: the proposed C6 tolerance over the valid afterDrive times, the largest relativeSpread rounded up to a whole percent: A over the perturbations without VTO -4 V, B over all six. (b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), and the change of deltaDeg's minimum. Any proposal from these figures is proposed, for operator approval; no approved figure is changed. The C2 phase sweeps ran at the writer commit (provenance.writerCommit), whose frozen measurement files are identical to the launch commit's.",
  "source": "tools/cat22-reference/write-sensitivity.ts",
  "provenance": {
   "measurementCommit": "98fa6eba2085f4224e50449ffa2fef5b3e5276f0",
-  "writerCommit": "e68f27db6e417988b16824f732639ae9a555f772",
+  "writerCommit": "f66d7d53d7284c09c1aa662a3dcf4483d1ad476a",
   "runtime": {
    "engine": "1.5.8",
    "bun": "1.3.8"
@@ -11757,6 +11757,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -11801,6 +11802,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -11821,6 +11823,7 @@
      }
     ],
     "spread": 1.7158525497149115,
+    "spreadPerturbation": "leakage-x0.1",
     "range": 2.142279526500064,
     "reason": null
    },
@@ -11841,6 +11844,7 @@
      }
     ],
     "spread": 3.6737712523758996,
+    "spreadPerturbation": "vto-4",
     "range": 3.7952365156495054,
     "reason": null
    },
@@ -11885,6 +11889,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -11929,6 +11934,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -11949,6 +11955,7 @@
      }
     ],
     "spread": 2.016290071402173,
+    "spreadPerturbation": "vto-4",
     "range": 2.3196385375023967,
     "reason": null
    },
@@ -11969,6 +11976,7 @@
      }
     ],
     "spread": 6.892811307148718,
+    "spreadPerturbation": "vto-4",
     "range": 7.0255412085893525,
     "reason": null
    },
@@ -12013,6 +12021,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12057,6 +12066,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12072,6 +12082,7 @@
     "perturbedTotal": 6,
     "excluded": [],
     "spread": 8.744763359685441,
+    "spreadPerturbation": "vto-2",
     "range": 8.757979968208502,
     "reason": null
    },
@@ -12087,6 +12098,7 @@
     "perturbedTotal": 6,
     "excluded": [],
     "spread": 6.5157423714125775,
+    "spreadPerturbation": "vto-4",
     "range": 6.919395412022163,
     "reason": null
    },
@@ -12131,6 +12143,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12175,6 +12188,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12190,6 +12204,7 @@
     "perturbedTotal": 6,
     "excluded": [],
     "spread": 0.886085759211683,
+    "spreadPerturbation": "vto-2",
     "range": 0.8861139277752164,
     "reason": null
    },
@@ -12205,6 +12220,7 @@
     "perturbedTotal": 6,
     "excluded": [],
     "spread": 2.8355760630107025,
+    "spreadPerturbation": "vto-4",
     "range": 3.6634300643615894,
     "reason": null
    },
@@ -12249,6 +12265,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12293,6 +12310,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12333,6 +12351,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -12373,6 +12392,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -12417,6 +12437,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12461,6 +12482,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12497,6 +12519,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -12533,6 +12556,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -12577,6 +12601,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12621,6 +12646,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12661,6 +12687,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -12701,6 +12728,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -12745,6 +12773,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12789,6 +12818,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12829,6 +12859,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -12869,6 +12900,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -12913,6 +12945,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12957,6 +12990,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -12981,6 +13015,7 @@
      }
     ],
     "spread": 0.9965957330585464,
+    "spreadPerturbation": "vto-4",
     "range": 1.00732434779694,
     "reason": null
    },
@@ -13021,6 +13056,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90 is multiple (crossed more than once: overshoot or ringing)"
    },
@@ -13065,6 +13101,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13109,6 +13146,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13129,6 +13167,7 @@
      }
     ],
     "spread": 0.9556283633812763,
+    "spreadPerturbation": "vto-4",
     "range": 1.1497794504515375,
     "reason": null
    },
@@ -13149,6 +13188,7 @@
      }
     ],
     "spread": 9.015589027973855,
+    "spreadPerturbation": "vto-4",
     "range": 9.88996676408193,
     "reason": null
    },
@@ -13193,6 +13233,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13237,6 +13278,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13261,6 +13303,7 @@
      }
     ],
     "spread": 0.7058566400234385,
+    "spreadPerturbation": "vto-4",
     "range": 0.7165690395781116,
     "reason": null
    },
@@ -13281,6 +13324,7 @@
      }
     ],
     "spread": 22.350892234169937,
+    "spreadPerturbation": "vto-4",
     "range": 23.053958318337845,
     "reason": null
    },
@@ -13325,6 +13369,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13369,6 +13414,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13389,6 +13435,7 @@
      }
     ],
     "spread": 1.7016809790587086,
+    "spreadPerturbation": "leakage-x0.1",
     "range": 2.6935409568414923,
     "reason": null
    },
@@ -13409,6 +13456,7 @@
      }
     ],
     "spread": 6.494308068030176,
+    "spreadPerturbation": "vto-4",
     "range": 6.609808520063409,
     "reason": null
    },
@@ -13453,6 +13501,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13497,6 +13546,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13541,6 +13591,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -13585,6 +13636,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -13629,6 +13681,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13673,6 +13726,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13713,6 +13767,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -13753,6 +13808,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90 is multiple (crossed more than once: overshoot or ringing)"
    },
@@ -13797,6 +13853,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13841,6 +13898,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -13885,6 +13943,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -13929,6 +13988,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -13973,6 +14033,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14017,6 +14078,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14061,6 +14123,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14105,6 +14168,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14149,6 +14213,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14193,6 +14258,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14237,6 +14303,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14281,6 +14348,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14325,6 +14393,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14369,6 +14438,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14413,6 +14483,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14457,6 +14528,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14501,6 +14573,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14545,6 +14618,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14589,6 +14663,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14633,6 +14708,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14677,6 +14753,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14721,6 +14798,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -14765,6 +14843,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14809,6 +14888,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14853,6 +14933,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14897,6 +14978,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -14941,6 +15023,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -14985,6 +15068,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15029,6 +15113,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15073,6 +15158,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15117,6 +15203,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15161,6 +15248,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15205,6 +15293,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15249,6 +15338,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -15293,6 +15383,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15337,6 +15428,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15381,6 +15473,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15425,6 +15518,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15469,6 +15563,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15513,6 +15608,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15557,6 +15653,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15601,6 +15698,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15629,6 +15727,7 @@
      }
     ],
     "spread": 0.0493257746211297,
+    "spreadPerturbation": "idss-1",
     "range": 0.0926306098875813,
     "reason": null
    },
@@ -15669,6 +15768,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90 is multiple (crossed more than once: overshoot or ringing)"
    },
@@ -15713,6 +15813,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15757,6 +15858,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -15801,6 +15903,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15845,6 +15948,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -15889,6 +15993,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15933,6 +16038,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -15953,6 +16059,7 @@
      }
     ],
     "spread": 65.7126906341022,
+    "spreadPerturbation": "vto-4",
     "range": 65.73549383969818,
     "reason": null
    },
@@ -15977,6 +16084,7 @@
      }
     ],
     "spread": 27.756472126942402,
+    "spreadPerturbation": "vto-4",
     "range": 27.88959224656042,
     "reason": null
    },
@@ -16021,6 +16129,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -16065,6 +16174,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -16109,6 +16219,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16153,6 +16264,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16197,6 +16309,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -16241,6 +16354,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -16285,6 +16399,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16329,6 +16444,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16373,6 +16489,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -16417,6 +16534,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -16461,6 +16579,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16505,6 +16624,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16549,6 +16669,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -16593,6 +16714,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -16637,6 +16759,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16681,6 +16804,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16725,6 +16849,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t10 is instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)"
    },
@@ -16769,6 +16894,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal raw t90: resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
    },
@@ -16813,6 +16939,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t10: resolution-limited (t90 - t10 under 3 cycles)"
    },
@@ -16857,6 +16984,7 @@
      }
     ],
     "spread": null,
+    "spreadPerturbation": null,
     "range": null,
     "reason": "nominal afterDrive t90: resolution-limited (t90 - t10 under 3 cycles)"
    }
@@ -16864,7 +16992,7 @@
   "summary": [
    {
     "measure": "raw",
-    "label": "raw (the approved timing)",
+    "label": "raw (reference measurement: times the drive step)",
     "times": 448,
     "valid": 0,
     "validCyclesAfterStep": null,
@@ -16876,12 +17004,11 @@
     "spreadsComputed": 0,
     "spreadsUndefined": 64,
     "largestSpread": null,
-    "largestRange": null,
-    "proposedPercent": null
+    "largestRange": null
    },
    {
     "measure": "afterDrive",
-    "label": "afterDrive (a diagnostic, not the approved timing)",
+    "label": "afterDrive (C6's timing basis, by operator decision)",
     "times": 448,
     "valid": 121,
     "validCyclesAfterStep": {
@@ -16903,11 +17030,329 @@
     "largestRange": {
      "value": 65.73549383969818,
      "at": "studio-trick 5000 Hz up20/away t10"
-    },
-    "proposedPercent": null
+    }
    }
   ]
  },
+ "timingProposals": [
+  {
+   "id": "A",
+   "status": "proposed, for operator approval",
+   "measure": "afterDrive",
+   "perturbations": [
+    "leakage-x0.1",
+    "leakage-x10",
+    "vto-2",
+    "idss-1",
+    "idss-2"
+   ],
+   "validNominalTimes": 18,
+   "nominalTimes": 64,
+   "spreadsComputed": 18,
+   "spreadsUndefined": 46,
+   "spreads": [
+    {
+     "at": "stock 1000 Hz up10/away t10",
+     "spread": 1.7158525497149115,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 1000 Hz up10/away t90",
+     "spread": 1.243714261844786,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 1000 Hz up10/back t10",
+     "spread": 0.3033484661002234,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 1000 Hz up10/back t90",
+     "spread": 0.6429382581411797,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 1000 Hz up20/away t10",
+     "spread": 8.744763359685441,
+     "perturbation": "vto-2",
+     "perturbedValid": 5,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 1000 Hz up20/away t90",
+     "spread": 0.40365304060958507,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 5,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 1000 Hz up20/back t10",
+     "spread": 0.886085759211683,
+     "perturbation": "vto-2",
+     "perturbedValid": 5,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 1000 Hz up20/back t90",
+     "spread": 0.8278540013508868,
+     "perturbation": "vto-2",
+     "perturbedValid": 5,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 5000 Hz up10/away t10",
+     "spread": 0.017437400481083318,
+     "perturbation": "leakage-x10",
+     "perturbedValid": 3,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 5000 Hz up10/back t10",
+     "spread": 0.953247801339117,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 5000 Hz up10/back t90",
+     "spread": 0.8743777361080739,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 5000 Hz up20/away t10",
+     "spread": 0.011539401437464862,
+     "perturbation": "leakage-x10",
+     "perturbedValid": 3,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 5000 Hz up20/away t90",
+     "spread": 0.7030660841679071,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 5000 Hz up20/back t10",
+     "spread": 1.7016809790587086,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "stock 5000 Hz up20/back t90",
+     "spread": 5.192864703066163,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "studio-trick 5000 Hz up10/away t10",
+     "spread": 0.0493257746211297,
+     "perturbation": "idss-1",
+     "perturbedValid": 3,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "studio-trick 5000 Hz up20/away t10",
+     "spread": 8.219145102535252,
+     "perturbation": "vto-2",
+     "perturbedValid": 4,
+     "perturbedTotal": 5
+    },
+    {
+     "at": "studio-trick 5000 Hz up20/away t90",
+     "spread": 0.610906265595568,
+     "perturbation": "leakage-x10",
+     "perturbedValid": 3,
+     "perturbedTotal": 5
+    }
+   ],
+   "exclusionsByReason": {
+    "resolution-limited (t90 - t10 under 3 cycles)": 268,
+    "resolution-limited: partner crossing not resolved and time under 3 cycles after the step": 7,
+    "multiple (crossed more than once: overshoot or ringing)": 16
+   },
+   "maximum": {
+    "at": "stock 1000 Hz up20/away t10",
+    "spread": 8.744763359685441,
+    "perturbation": "vto-2",
+    "perturbedValid": 5,
+    "perturbedTotal": 5
+   },
+   "proposedPercent": 875,
+   "reason": null
+  },
+  {
+   "id": "B",
+   "status": "proposed, for operator approval",
+   "measure": "afterDrive",
+   "perturbations": [
+    "leakage-x0.1",
+    "leakage-x10",
+    "vto-2",
+    "vto-4",
+    "idss-1",
+    "idss-2"
+   ],
+   "validNominalTimes": 18,
+   "nominalTimes": 64,
+   "spreadsComputed": 18,
+   "spreadsUndefined": 46,
+   "spreads": [
+    {
+     "at": "stock 1000 Hz up10/away t10",
+     "spread": 1.7158525497149115,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 1000 Hz up10/away t90",
+     "spread": 3.6737712523758996,
+     "perturbation": "vto-4",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 1000 Hz up10/back t10",
+     "spread": 2.016290071402173,
+     "perturbation": "vto-4",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 1000 Hz up10/back t90",
+     "spread": 6.892811307148718,
+     "perturbation": "vto-4",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 1000 Hz up20/away t10",
+     "spread": 8.744763359685441,
+     "perturbation": "vto-2",
+     "perturbedValid": 6,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 1000 Hz up20/away t90",
+     "spread": 6.5157423714125775,
+     "perturbation": "vto-4",
+     "perturbedValid": 6,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 1000 Hz up20/back t10",
+     "spread": 0.886085759211683,
+     "perturbation": "vto-2",
+     "perturbedValid": 6,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 1000 Hz up20/back t90",
+     "spread": 2.8355760630107025,
+     "perturbation": "vto-4",
+     "perturbedValid": 6,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 5000 Hz up10/away t10",
+     "spread": 0.9965957330585464,
+     "perturbation": "vto-4",
+     "perturbedValid": 4,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 5000 Hz up10/back t10",
+     "spread": 0.9556283633812763,
+     "perturbation": "vto-4",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 5000 Hz up10/back t90",
+     "spread": 9.015589027973855,
+     "perturbation": "vto-4",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 5000 Hz up20/away t10",
+     "spread": 0.7058566400234385,
+     "perturbation": "vto-4",
+     "perturbedValid": 4,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 5000 Hz up20/away t90",
+     "spread": 22.350892234169937,
+     "perturbation": "vto-4",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 5000 Hz up20/back t10",
+     "spread": 1.7016809790587086,
+     "perturbation": "leakage-x0.1",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "stock 5000 Hz up20/back t90",
+     "spread": 6.494308068030176,
+     "perturbation": "vto-4",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "studio-trick 5000 Hz up10/away t10",
+     "spread": 0.0493257746211297,
+     "perturbation": "idss-1",
+     "perturbedValid": 3,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "studio-trick 5000 Hz up20/away t10",
+     "spread": 65.7126906341022,
+     "perturbation": "vto-4",
+     "perturbedValid": 5,
+     "perturbedTotal": 6
+    },
+    {
+     "at": "studio-trick 5000 Hz up20/away t90",
+     "spread": 27.756472126942402,
+     "perturbation": "vto-4",
+     "perturbedValid": 4,
+     "perturbedTotal": 6
+    }
+   ],
+   "exclusionsByReason": {
+    "resolution-limited (t90 - t10 under 3 cycles)": 302,
+    "resolution-limited: partner crossing not resolved and time under 3 cycles after the step": 8,
+    "multiple (crossed more than once: overshoot or ringing)": 17
+   },
+   "maximum": {
+    "at": "studio-trick 5000 Hz up20/away t10",
+    "spread": 65.7126906341022,
+    "perturbation": "vto-4",
+    "perturbedValid": 5,
+    "perturbedTotal": 6
+   },
+   "proposedPercent": 6572,
+   "reason": null
+  }
+ ],
  "phase": [
   {
    "inBand": {
