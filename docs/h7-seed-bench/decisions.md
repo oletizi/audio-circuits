@@ -1031,6 +1031,37 @@ first pass whose pad-pairs block failed that way looks exactly like one with no 
 A first-pass net left open only there would be read as connected and excluded from the second pass. No code covers this; the
 final DRC would still show the net open.
 
+CR-BENCH-ENGINE-MEASURED-RECONCILE
+
+Controller ruling R34c (Task 10 routing round 2), implemented: a net the in-run plane finalize breaks is retried, not
+shipped open and left out of the run's summary. MEASURED on routing-fix/run-r2 (route.log): the finalize's join sub-run
+ripped Net-(C79-Pad1), a net the whole-board pass had connected, as pre-existing copper while re-routing Net-(C62-Pad2)
+("PRE-EXISTING rip: 'Net-(C79-Pad1)'"), its cascade re-route landed "rerouted PARTIAL (pads still disconnected; original
+corridor taken -- reconciliation retries it)", and repair_planes printed "WARNING: this repair pass DISCONNECTED 2
+previously-connected signal net(s) (issue #293) - re-route them before shipping: Net-(C79-Pad1) ... Net-(C52-Pad2)". The
+final reconciliation then retried "Net-(C67-Pad2), /GND, Net-(C52-Pad2)" - not Net-(C79-Pad1) - and the run's
+JSON_SUMMARY_MIN pad_pairs_open named /GND and Net-(C67-Pad2) only, while check_connected.py on the route step's own
+output reports Net-(C79-Pad1) in 3 components and KiCad 2 unconnected items. (A later sub-run's "'Net-(C79-Pad1)':
+original copper restored" line reads `is_existing_route` from the shared rip registry and is no connectivity claim.) THE
+CONTRACT IT BREAKS is the engine's own: repair_planes' #293 comment ("surface it loudly so the pipeline reconnects it
+instead of shipping it silently"), route.py's "No silent casualties", and the #655 backstop's rule "catch it by
+MEASUREMENT, not bookkeeping" - which enrols only nets with NO copper, so a partial casualty was nobody's. UPSTREAM,
+checked by `git show` only: v0.24.18 and the default branch (61dd9fb76, 2026-12-10) carry the same #293 print-only
+warning and the same zero-copper-only backstop. Not re-pinned (R33's reasoning). The repository carries
+tools/krt/patches/route-measured-reconcile.patch, the tenth krt.pin line: route.measured_open_nets names every
+in-scope net with two or more pads, some copper and no pour of its own that check_net_connectivity (the function #293
+uses) finds open, and the final reconciliation enrols those not already in a bucket ("Measured-open backstop: ...
+enrolling"). Scope is the run's expanded --nets, so a "!"-negated net is never enrolled (R33d stands; R34a). Tests:
+tests/krt/route-measured-reconcile-patch.test.ts runs the engine on a throwaway board (an open net with copper is named;
+a joined net, a copperless one, a pour-owning one, a one-pad one and an out-of-scope one are not); measured on the engine
+with the patch reversed, the probe fails with "ImportError: cannot import name 'measured_open_nets'". Engine identity
+changed: build/krt/invocations.json re-recorded (`make krt-preflight`, all 5 operations held).
+What changes for the box (R33a): its runs use the same engine, so a box route whose finalize breaks a signal net would
+now retry it in the reconciliation instead of shipping it silently. It loosens no box criterion; a box run is refused
+before seeding today (R30).
+Cost if wrong: every route step's reconciliation measures each in-scope net once more (one connectivity check per net),
+and a net the model calls open where KiCad's exact fill connects it is retried needlessly.
+
 CR-BENCH-ROUTE-DIAGNOSIS (Task 10, routing at the codec; what was open on run-fix3 and why)
 
 Measured on run-fix3 (run-fix1's placed board, --from-placement, all nine krt.pin patches), its logs and its KiCad drc.json.

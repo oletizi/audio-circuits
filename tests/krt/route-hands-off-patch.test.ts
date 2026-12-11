@@ -73,7 +73,7 @@ const isBridgeCase = (x: unknown): x is BridgeCase =>
 const isBridges = (x: unknown): x is Readonly<Record<string, BridgeCase>> => isRecordOf(x, isBridgeCase)
 
 test("krt.pin names the two router patches after the four placer patches", () => {
-  expect(readPin(path.join(REPO, "krt.pin")).patches.slice(7)).toEqual(ROUTER_PATCHES)
+  expect(readPin(path.join(REPO, "krt.pin")).patches.slice(7, 9)).toEqual(ROUTER_PATCHES)
 })
 
 test("a net the route step's --nets excludes is never ripped, by the plane finalize either, and a route it blocks is named", () => {

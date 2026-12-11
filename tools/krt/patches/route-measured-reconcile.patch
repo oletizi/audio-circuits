@@ -1,0 +1,88 @@
+diff --git a/py_router/route.py b/py_router/route.py
+--- a/py_router/route.py
++++ b/py_router/route.py
+@@ -295,6 +295,48 @@
+     return _PLANE_FINALIZE_DEPTH > 0
+ 
+ 
++def measured_open_nets(pcb_data, scope_ids) -> List[str]:
++    """In-scope signal nets the board itself shows OPEN: two or more pads,
++    some copper, no pour of their own, and not connected by the same
++    check_net_connectivity the plane repair's #293 re-verify uses.
++
++    Patch carried by digital-pedal-platform
++    (tools/krt/patches/route-measured-reconcile.patch). The in-run plane
++    finalize can break a signal net it did not own: its join sub-run rips a
++    main-pass net as pre-existing copper, the cascade re-route lands
++    PARTIAL, and repair_planes prints "DISCONNECTED ... previously-connected
++    signal net(s) (issue #293) - re-route them before shipping". Nothing
++    then re-routed it: the net sat in no failure bucket (the main pass had
++    connected it), so the final reconciliation never retried it and the
++    run's summary omitted it while check_connected found it open
++    (Net-(C79-Pad1) on the h7 Seed bench, 405 x 108 seed 1). This is the
++    #655 zero-copper backstop's rule -- catch it by MEASUREMENT, not
++    bookkeeping -- applied to a net that kept some copper. Pour-owning nets
++    are left to the finalize's custody, and a net outside the run's --nets
++    scope (a '!'-negated one included) is never named."""
++    from check_connected import check_net_connectivity
++    zone_ids = {z.net_id for z in (pcb_data.zones or [])}
++    segs: Dict[int, list] = {}
++    for s in pcb_data.segments:
++        segs.setdefault(s.net_id, []).append(s)
++    vias: Dict[int, list] = {}
++    for v in pcb_data.vias:
++        vias.setdefault(v.net_id, []).append(v)
++    open_names = []
++    for nid in sorted(scope_ids):
++        net = pcb_data.nets.get(nid)
++        pads = pcb_data.pads_by_net.get(nid, [])
++        if net is None or nid in zone_ids or len(pads) < 2:
++            continue
++        if not segs.get(nid) and not vias.get(nid):
++            continue  # zero copper: the #655 backstop's
++        r = check_net_connectivity(nid, segs.get(nid, []), vias.get(nid, []),
++                                   pads, [])
++        if not r.get('connected'):
++            open_names.append(net.name)
++    return open_names
++
++
+ def _emit_summary_min(gate_report: Optional[dict] = None,
+                       status: Optional[str] = None) -> None:
+     """Print the ONE compact verdict line for an outermost run.
+@@ -4651,10 +4693,19 @@
+             net.name for nid, net in pcb_data.nets.items()
+             if nid in _scope_pre9 and nid not in _copper_pre9
+             and nid not in _zone_pre9 and len(net.pads) >= 2)
++    # Measured-open backstop (patch carried by digital-pedal-platform,
++    # tools/krt/patches/route-measured-reconcile.patch; measured_open_nets
++    # above): an in-scope net the finalize left open with copper on the
++    # board is enrolled like a zero-copper one.
++    _open_pre9 = []
++    if final_reconcile and not skip_routing and not _ckpt_stop:
++        _open_pre9 = measured_open_nets(pcb_data,
++                                        {nid for _n, nid in net_ids})
+     if (final_reconcile and not skip_routing and not _ckpt_stop
+             and (output_file or return_results)
+             and (failed_single or failed_multipoint or _custody_nets9
+-                 or _victim_retry_names or open_single or _zero_pre9)):
++                 or _victim_retry_names or open_single or _zero_pre9
++                 or _open_pre9)):
+         # #562 order swap: stubborn-oracle-link plane nets (custody) merge
+         # into THIS sub-run instead of a second self-invocation -- one
+         # parse/base-build serves both, and signal retries now run against
+@@ -4688,6 +4739,14 @@
+                   f"with NO copper yet absent from every failure bucket "
+                   f"-- enrolling: {', '.join(_zero9)}")
+             _rec_names.extend(_zero9)
++        _known9 = set(_rec_names)
++        _open9 = [n for n in _open_pre9
++                  if n not in _known9 and n not in _zone_complete9]
++        if _open9:
++            print(f"  Measured-open backstop: {len(_open9)} net(s) with "
++                  f"copper, open on the board, yet absent from every "
++                  f"failure bucket -- enrolling: {', '.join(_open9)}")
++            _rec_names.extend(_open9)
+         print(f"\nFinal reconciliation: retrying {len(_rec_names)} "
+               f"incomplete/custody net(s) against the finished board: "
+               f"{', '.join(_rec_names)}")
