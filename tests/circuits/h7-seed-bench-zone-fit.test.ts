@@ -9,7 +9,7 @@
  *   fitting between its corner holes;
  * - the first depth at which every zone of the approved intent can hold its parts' grown courtyards and every edge
  *   zone its junctions' run. This is a NECESSARY condition, not a packing: it is where the size search should start
- *   (Task 10), and the provisional OUTLINE_SIZE is the first 5 mm step at or above it.
+ *   (Task 10), at the first 5 mm step at or above it; the searched OUTLINE_SIZE is one of the search's candidates.
  */
 import { expect, test } from "bun:test"
 import fs from "node:fs"
@@ -87,12 +87,18 @@ test("the declared width floor is the larger of the grown-area and the south-edg
   expect(declaredSizeBounds(INTENT, INTENT_PATH)?.width.min).toBe(floor.value)
 })
 
-test("the intent first fits at the depth reported here; the provisional outline is the first 5 mm step at or above it", () => {
+test("the intent first fits at the depth reported here; the searched outline is at or above its first 5 mm step", () => {
   const fit = firstFitDepth(INTENT, BODIES, GAP)
   console.log(`first fit: ${fit.depth.toFixed(1)} mm deep (binding: ${fit.binding})`)
   expect(zoneFindings(INTENT, BODIES, fit.depth, GAP)).toEqual([])
   expect(zoneFindings(INTENT, BODIES, fit.depth - 0.1, GAP).length).toBeGreaterThan(0)
-  expect(OUTLINE_SIZE.width).toBe(Math.ceil(fit.depth / DEPTH_STEP_MM) * DEPTH_STEP_MM)
+  // The size search starts at the first 5 mm step at or above the first fit (tests/pcb/size-search.test.ts holds its first
+  // candidate there) and its answer (OUTLINE_SIZE, held to size-search.json by tests/circuits/h7-seed-bench-geometry.test.ts)
+  // is one of its candidates, so at or above that step and a whole number of steps from it.
+  const start = Math.ceil(fit.depth / DEPTH_STEP_MM) * DEPTH_STEP_MM
+  expect(OUTLINE_SIZE.width).toBeGreaterThanOrEqual(start)
+  expect((OUTLINE_SIZE.width - start) % DEPTH_STEP_MM).toBe(0)
+  expect(zoneFindings(INTENT, BODIES, OUTLINE_SIZE.width, GAP)).toEqual([])
 }, 60000)
 
 test("two zones on one face that overlap at a depth are a finding there, as the engine's intent_zone_overlap is (G343)", () => {

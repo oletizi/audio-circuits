@@ -2022,3 +2022,39 @@ staged anchors held exactly under the old writer: 398.9 * 1e6 is exact.
 COST IF WRONG. If KiCad ever reads a six-decimal millimetre figure to some count other than the nearest one, the
 read-back refuses loudly at the anchor; it does not pass quietly. If another tool here converts with FromMM and is read
 back exactly, it will refuse the same way, and the fix is the same: use nm.
+
+CR-BENCH-OUTLINE-SEARCH, RESULT (Task 10, Step 2)
+
+The size search has run, and OUTLINE_SIZE is now 180 x 108 (circuits/h7-seed-bench/layout/outline-size.ts). That is the
+shortest candidate with a passing run on any of seeds 1-4. The record is drafted/h7-seed-bench/h7-seed-bench/size-search.json,
+with each size's run.json under size-search-records/<W>x<H>/<seed>/. Both were committed at 094c8be4. Each size's
+identity, the sha256 its record is bound to, is in size-search.json.
+
+The candidates ran from 140 mm (the first 5 mm step at or above the approved intent's first fit, 137.3 mm) to 405 mm in
+5 mm steps, 54 in all. The bisection ruled above ran seven sizes. Every size was at the 108 mm panel side:
+- 405: passes on seeds 1, 2 and 3. Seed 4 fails on routing (drc-routed, engine-connected, model-parity-drc, and
+  schematic-parity refused).
+- 270: passes on seeds 1, 2 and 4. Seed 3 fails on routing.
+- 200: passes on seeds 1 and 3. Seeds 2 and 4 fail on routing.
+- 180: passes on seeds 1, 3 and 4. Seed 2 fails on routing (drc-routed, drc-unrouted, engine-connected,
+  model-parity-drc, and schematic-parity refused).
+- 175: fails on every seed. Every seed fails the placement grade and the policy, and seed 3 also fails on routing.
+- 170: fails on every seed, on the placement grade and the policy.
+- 165: fails on every seed, on the placement grade, the policy and routing.
+
+The step bracket is 175 fails and 180 passes. Below 180 the failures are placement failures (grade and policy). From
+180 up, every failing seed fails on routing alone.
+
+tests/circuits/h7-seed-bench-geometry.test.ts reads size-search.json on every run. It holds OUTLINE_SIZE to the shortest
+passing record, checks that the next step down was run and failed, and checks that OUTLINE_SIZE.source quotes the
+record's passing seeds and the bracket. The committed board was rewritten at 180 x 108 with make pcb-geometry. J1, J2
+and J19 are locked at the 180 x 108 candidate's poses (CANDIDATE_INPUTS_FOR_SIZE).
+
+The caveat: success is assumed monotone in depth, as the spec and plan word it ("the first size that succeeds"), and as
+the bisection's cost-if-wrong above states. The search never ran 140 to 160. A size in that range that passes, while
+165 to 175 fail, would not be found. The seven records are monotone in themselves. The cost of being wrong is bounded by
+the 5 mm step at the bracket, and by whatever shorter non-monotone size the search skipped below 165.
+
+Each size's identity includes the sha256 of the committed .kicad_pcb its candidates were staged from (sizeIdentity).
+Rewriting the board at 180 x 108 changes that sha256. So a relaunch of the search would discard these records and re-run
+every size. The committed records stay the evidence for this result.
