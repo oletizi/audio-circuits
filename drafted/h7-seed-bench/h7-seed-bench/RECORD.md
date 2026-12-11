@@ -23,7 +23,8 @@ the box version's.
 
 **Every page here carried the owner's verdict, 2026-12-08, verbatim: *"schematics approved"*,** read as covering all
 fourteen sheets shown, bound to their sha256s. **Since G343 (below) power, bypass, panel and io still carry it, at the
-sha256s below (unchanged bytes); the root, seed, audio_in and audio_out are redrawn and await the owner, and the six
+sha256s below (unchanged bytes); the root, seed, audio_in and audio_out were redrawn and carry the owner's verdict of
+2026-12-11, *"yes"* on each (`docs/schematic/verdicts.md`, the h7-seed-bench entry, "After G343"), and the six
 codec-path pages are gone.** A page's status changes only when the owner records a verdict on its
 sha256 (`EVALUATING-DRAWINGS.md` §5); `docs/schematic/verdicts.md` (the h7-seed-bench entry) is the authority for it. A
 change to any sheet's bytes leaves that sheet without a verdict until the owner gives a new one.
@@ -55,8 +56,9 @@ The owner's decision G343 (`docs/known-gaps.md`, 2026-12-11) leaves the board co
   Net-(D2-K), failing parity on all six of its pads. Kept, the power page is byte-identical to the approved one.
 - power, bypass, panel and io are unchanged, byte for byte, and keep their verdict.
 
-**Each changed sheet's previous owner verdict does not carry over: the root, seed, audio_in and audio_out await the
-owner.** `docs/schematic/verdicts.md` is not edited; a new verdict is recorded there when the owner gives one.
+**Each changed sheet's previous owner verdict did not carry over.** The owner was shown the root, seed, audio_in and
+audio_out one page per message on 2026-12-11 and answered *"yes"* to each; the verdict is recorded in
+`docs/schematic/verdicts.md` (the h7-seed-bench entry, "After G343") against the sha256s in the table below.
 
 The pages' `.kicad_pro` from `kicad-pro.ts` is unchanged (`b114d7ad...`). The committed `.kicad_pro` with the board's settings
 is regenerated (`63d5fe4a...`): its Power patterns lose `/3V3_D`, `/5V_A`, `/5V_A_CODEC` and `/3V3_CODEC`
@@ -67,12 +69,12 @@ is regenerated (`63d5fe4a...`): its Power patterns lose `/3V3_D`, `/5V_A`, `/5V_
 
 | sheet | role | sha256 | status |
 | --- | --- | --- | --- |
-| `h7-seed-bench.kicad_sch` | root | `96bed0c8a80afd7679784ca6d26b0c3b33ca0d68ebf1d50d4b42b6a160d14934` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `51e9023df2180a5f...`) |
+| `h7-seed-bench.kicad_sch` | root | `96bed0c8a80afd7679784ca6d26b0c3b33ca0d68ebf1d50d4b42b6a160d14934` | drawn after G343; approved 2026-12-11 (*"yes"*) (the 2026-12-08 sha256 was `51e9023df2180a5f...`) |
 | `power.kicad_sch` | block power | `5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3` | approved 2026-12-08 (*"schematics approved"*); unchanged by G343 |
-| `seed.kicad_sch` | block seed | `b11ef0787ae1cb1f8a74439c2112a809a7c4c103436bb25467f756218bcc36d0` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `95b74408f80253b3...`) |
+| `seed.kicad_sch` | block seed | `b11ef0787ae1cb1f8a74439c2112a809a7c4c103436bb25467f756218bcc36d0` | drawn after G343; approved 2026-12-11 (*"yes"*) (the 2026-12-08 sha256 was `95b74408f80253b3...`) |
 | `bypass.kicad_sch` | block bypass | `ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb` | approved 2026-12-08 (*"schematics approved"*) |
-| `audio_in.kicad_sch` | block audio_in | `719ad34828050959fd102ff5dcb9254230d5c9a5d905541e45de17d0ceb101fb` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `50bbf04eb309d4a8...`) |
-| `audio_out.kicad_sch` | block audio_out | `389e7a42c6127bc4277bf13dfd6b74e9692643f6c10d9248e340509fadf0683a` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `fd1c0753084fba2e...`) |
+| `audio_in.kicad_sch` | block audio_in | `719ad34828050959fd102ff5dcb9254230d5c9a5d905541e45de17d0ceb101fb` | drawn after G343; approved 2026-12-11 (*"yes"*) (the 2026-12-08 sha256 was `50bbf04eb309d4a8...`) |
+| `audio_out.kicad_sch` | block audio_out | `389e7a42c6127bc4277bf13dfd6b74e9692643f6c10d9248e340509fadf0683a` | drawn after G343; approved 2026-12-11 (*"yes"*) (the 2026-12-08 sha256 was `fd1c0753084fba2e...`) |
 | `panel.kicad_sch` | block panel | `f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b` | approved 2026-12-08 (*"schematics approved"*) |
 | `io.kicad_sch` | block io | `fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0` | approved 2026-12-08 (*"schematics approved"*) |
 

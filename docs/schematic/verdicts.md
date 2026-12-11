@@ -1056,6 +1056,27 @@ decision on the controller rulings the pages rest on (the CR-BENCH-* entries in 
 among them the test-pad set that leaves the expression CV without a pad); each stays the controller's, and the owner
 may override it. It closes no bring-up check.
 
+### After G343 (2026-12-11): four redrawn sheets, six sheets gone
+
+The owner's decision G343 (`docs/known-gaps.md`) took the board codec's path off the bench board. The six codec-path
+sheets above (codec, codec_sup, sai_iso, adc_drv, supply, diff) left the project; power, bypass, panel and io are
+byte-identical and keep the 2026-12-08 verdict. Four sheets were redrawn (`drafted/h7-seed-bench/h7-seed-bench/RECORD.md`,
+"G343"), and the 2026-12-08 verdict did not carry over to them:
+
+- `h7-seed-bench.kicad_sch` (root) sha256 `96bed0c8a80afd7679784ca6d26b0c3b33ca0d68ebf1d50d4b42b6a160d14934`
+- `seed.kicad_sch` sha256 `b11ef0787ae1cb1f8a74439c2112a809a7c4c103436bb25467f756218bcc36d0`
+- `audio_in.kicad_sch` sha256 `719ad34828050959fd102ff5dcb9254230d5c9a5d905541e45de17d0ceb101fb`
+- `audio_out.kicad_sch` sha256 `389e7a42c6127bc4277bf13dfd6b74e9692643f6c10d9248e340509fadf0683a`
+
+- **Shown** 2026-12-11 as the PNG renders under `renders/` (`h7-seed-bench.png`, `seed.png`, `audio_in.png`,
+  `audio_out.png`), one page per message, in that order, each carrying only the question *"This is the bench board's
+  redrawn <page> page[...]. Do you approve it?"* (the root's question added *"now without the six board-codec pages"*).
+  The sha256s above were checked against the files on disk before the second page was shown.
+- **Verdict, verbatim**, on each of the four: *"yes"*.
+
+The same limits as the entry above apply: a verdict on these drawings, not a clearance of the circuit or of the
+controller rulings R37a-R37l (`docs/h7-seed-bench/decisions.md` CR-BENCH-G343) they rest on.
+
 ---
 
 ## Microsoft SchGen's attempts at the five approved Pultec boards
