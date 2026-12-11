@@ -9,7 +9,8 @@
 import { resolveNetwork } from "../../../lib/model/control-state.ts"
 import type { ResolvedNetwork } from "../../../lib/model/control-state.ts"
 import type { Network } from "../../../lib/model/types.ts"
-import { toSpiceNetlist } from "../../../lib/sim/netlist.ts"
+import { toSpiceNetlist, toSpiceTransientNetlist } from "../../../lib/sim/netlist.ts"
+import type { TransientSettings, TransientStimulus } from "../../../lib/sim/transient-stimulus.ts"
 import type { OperatingPointEnvironment, SweepModel } from "../../../lib/sim/netlist.ts"
 import { CAT22_SUPPLIED } from "../fitted-values.ts"
 import { OUTPUT_LOAD_OHMS } from "../fit/cat35-measure.ts"
@@ -105,6 +106,31 @@ export const FIXTURE_SWEEP = { pointsPerDecade: 10, startHz: 20, stopHz: 20_000 
 export function referenceDeck(variant: VariantId, perturbation: Perturbation, sweep: SweepModel): string {
   const resolved = referenceNetwork(variant, perturbation)
   return withPerturbation(toSpiceNetlist(resolved, { ...ENVIRONMENT, sweep }), perturbation)
+}
+
+// A transient deck of the reference network with the perturbation fully applied (as
+// referenceDeck, for transients), and the nodes to read: pin 10 (the source side) and pin 4.
+export interface ReferenceTransientDeck {
+  readonly netlist: string
+  readonly inputNode: string
+  readonly outputNode: string
+}
+
+export function referenceTransientDeck(variant: VariantId, perturbation: Perturbation,
+  stimulus: TransientStimulus, settings: TransientSettings): ReferenceTransientDeck {
+  const resolved = referenceNetwork(variant, perturbation)
+  const inputNode = resolved.ports[ENVIRONMENT.source.port]
+  const outputNode = resolved.ports[ENVIRONMENT.load.port]
+  if (inputNode === undefined) throw new Error(`reference network has no port ${ENVIRONMENT.source.port}`)
+  if (outputNode === undefined) throw new Error(`reference network has no port ${ENVIRONMENT.load.port}`)
+  const netlist = toSpiceTransientNetlist(resolved, {
+    source: { port: ENVIRONMENT.source.port, seriesOhms: ENVIRONMENT.source.seriesOhms, stimulus },
+    load: ENVIRONMENT.load,
+    supplies: ENVIRONMENT.supplies,
+    groundPort: ENVIRONMENT.groundPort,
+    settings,
+  })
+  return { netlist: withPerturbation(netlist, perturbation), inputNode, outputNode }
 }
 
 // Complex voltages at `nets`: on the fixture grid, or at exactly `frequenciesHz`.

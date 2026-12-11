@@ -1,0 +1,115 @@
+// The job plan of the reference curves' transient measurements, and the resumable job runner.
+// One job is one (kind, variant, perturbation, frequency); its log holds one record per level.
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
+import * as path from "node:path"
+import type { VariantId } from "../../circuits/cat22/reference/format.ts"
+import { NOMINAL, PERTURBATIONS } from "../../circuits/cat22/reference/network.ts"
+import type { Perturbation } from "../../circuits/cat22/reference/network.ts"
+import { manifestDifference, measurementManifest, readJobLog } from "./job-log.ts"
+import type { JobManifest } from "./job-log.ts"
+import { settledLevel } from "./settled.ts"
+import type { SettledPoint } from "./settled.ts"
+
+export type JobKind = "c3" | "c4" | "c6" | "g4-refined"
+
+export interface Job {
+  readonly kind: JobKind
+  readonly variant: VariantId
+  readonly perturbation: string
+  readonly frequencyHz: number
+}
+
+const OUT_DIR = path.resolve(import.meta.dir, "../../build/cat22-reference")
+
+const C3_VARIANTS: readonly VariantId[] = ["stock", "studio-trick", "direct-path"]
+const C3_FREQUENCIES_HZ: readonly number[] = [40, 80, 200, 1000, 3000, 5000, 9000, 15000]
+const C4_FREQUENCIES_HZ: readonly number[] = Array.from({ length: 31 }, (_, k) => 20 * 10 ** (k / 10))
+const C4_LEVELS_DBV: readonly number[] = [-50, -40, -30, -20, -10]
+const C6_VARIANTS: readonly VariantId[] = ["stock", "studio-trick"]
+const C6_FREQUENCIES_HZ: readonly number[] = [1000, 5000]
+const G4_VARIANTS: readonly VariantId[] = ["stock", "direct-path"]
+const G4_FREQUENCY_HZ = 1000
+
+const C3_LEVELS_DBV: readonly number[] = [
+  ...Array.from({ length: 70 }, (_, k) => -60 + k), // -60 .. +9 in 1 dB steps
+  9.5,
+]
+const G4_LEVELS_DBV: readonly number[] = Array.from({ length: 21 }, (_, k) => -50 + 0.5 * k)
+
+export function planJobs(): readonly Job[] {
+  const jobs: Job[] = []
+  for (const variant of C3_VARIANTS) {
+    for (const frequencyHz of C3_FREQUENCIES_HZ) jobs.push({ kind: "c3", variant, perturbation: NOMINAL.id, frequencyHz })
+  }
+  for (const variant of C3_VARIANTS) {
+    for (const frequencyHz of C4_FREQUENCIES_HZ) jobs.push({ kind: "c4", variant, perturbation: NOMINAL.id, frequencyHz })
+  }
+  for (const variant of C6_VARIANTS) {
+    for (const frequencyHz of C6_FREQUENCIES_HZ) {
+      for (const p of PERTURBATIONS) jobs.push({ kind: "c6", variant, perturbation: p.id, frequencyHz })
+    }
+  }
+  for (const variant of G4_VARIANTS) {
+    jobs.push({ kind: "g4-refined", variant, perturbation: NOMINAL.id, frequencyHz: G4_FREQUENCY_HZ })
+  }
+  return jobs
+}
+
+export function jobLevels(job: Job): readonly number[] {
+  switch (job.kind) {
+    case "c3": return C3_LEVELS_DBV
+    case "c4": return C4_LEVELS_DBV
+    case "g4-refined": return G4_LEVELS_DBV
+    case "c6": throw new Error("jobLevels: C6 jobs have no level list; their records are defined by the timing measurement")
+  }
+}
+
+export function logPath(job: Job): string {
+  return path.join(OUT_DIR, `${job.kind}-${job.variant}-${job.perturbation}-${job.frequencyHz}.jsonl`)
+}
+
+export type MeasureFn = (variant: VariantId, perturbation: Perturbation, frequencyHz: number, rmsVolts: number) => Promise<SettledPoint>
+
+export interface RunDeps {
+  readonly measure: MeasureFn
+  readonly path: string
+  readonly manifest: () => JobManifest
+}
+
+export function jobDeps(job: Job): RunDeps {
+  return { measure: settledLevel, path: logPath(job), manifest: measurementManifest }
+}
+
+function perturbationOf(job: Job): Perturbation {
+  const found = PERTURBATIONS.find((p) => p.id === job.perturbation)
+  if (found === undefined) throw new Error(`unknown perturbation ${job.perturbation}`)
+  return found
+}
+
+function sameJob(logged: Record<string, unknown>, job: Job): boolean {
+  return logged.kind === job.kind && logged.variant === job.variant
+    && logged.perturbation === job.perturbation && logged.frequencyHz === job.frequencyHz
+}
+
+export async function runJob(job: Job, launchCommit: string, deps: RunDeps): Promise<void> {
+  const levels = jobLevels(job)
+  const perturbation = perturbationOf(job)
+  const manifest = deps.manifest()
+  const done = new Set<number>()
+  if (existsSync(deps.path)) {
+    const log = readJobLog(deps.path)
+    if (!sameJob(log.job, job)) throw new Error(`${deps.path}: job mismatch, the log is for ${JSON.stringify(log.job)}`)
+    const difference = manifestDifference(log.manifest, manifest)
+    if (difference !== null) throw new Error(`manifest mismatch in ${deps.path}: ${difference}`)
+    for (const r of log.records) done.add(r.level)
+  } else {
+    mkdirSync(path.dirname(deps.path), { recursive: true })
+    writeFileSync(deps.path, `${JSON.stringify({ launchCommit, manifest, job })}\n`)
+  }
+  for (const level of levels) {
+    if (done.has(level)) continue
+    const point = await deps.measure(job.variant, perturbation, job.frequencyHz, 10 ** (level / 20))
+    appendFileSync(deps.path, `${JSON.stringify({ level, point })}\n`)
+  }
+  writeFileSync(`${deps.path}.done`, `${new Date().toISOString()}\n`)
+}
