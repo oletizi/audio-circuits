@@ -67,36 +67,45 @@ const MODEL_INPUTS: readonly ModelInput[] = [
   },
 ]
 
-// Writing a fixture must come from committed code: the tree outside the fixtures directory is clean.
-function assertCleanTree(): void {
-  const dirty = git([
-    "status", "--porcelain", "--", "circuits", "lib", "tools/cat22-reference",
-    ":!circuits/cat22/reference/fixtures",
-  ]).trim()
+// The pathspec of the dirty check; the fixtures directory is excluded so that writing one
+// fixture does not block the next.
+export const DIRTY_CHECK_PATHSPEC: readonly string[] = [
+  "circuits", "lib", "tools/cat22-reference", ":!circuits/cat22/reference/fixtures",
+]
+
+// Pure rule over `git status --porcelain` output: any line means uncommitted code.
+export function assertCleanTree(porcelain: string): void {
+  const dirty = porcelain.trim()
   if (dirty.length > 0) {
     throw new Error(`fixtureProvenance: dirty tree; commit or stash before writing a fixture:\n${dirty}`)
   }
 }
 
-export function fixtureProvenance(
-  analysis: Analysis, stimulus: string, settling: string | null, measurementCommit: string,
-): Provenance {
-  assertCleanTree()
-  const runtime = runtimeIdentity()
+export interface ProvenanceInputs {
+  readonly analysis: Analysis
+  readonly stimulus: string
+  readonly settling: string | null
+  readonly measurementCommit: string
+  readonly writerCommit: string
+  readonly runtime: { engine: string; bun: string }
+}
+
+// Pure construction of the provenance record.
+export function buildProvenance(i: ProvenanceInputs): Provenance {
   return {
-    measurementCommit,
-    writerCommit: git(["rev-parse", "HEAD"]).trim(),
-    runtime,
+    measurementCommit: i.measurementCommit,
+    writerCommit: i.writerCommit,
+    runtime: i.runtime,
     schematic: {
       sourceId: "src-loc-cat22-schematic",
       title: "Dolby CAT22 schematic",
       revision: "AOC441/3 Issue 4",
     },
     method: {
-      analysis,
-      solver: `ngspice (eecircuit-engine ${runtime.engine})`,
-      stimulus,
-      settling,
+      analysis: i.analysis,
+      solver: `ngspice (eecircuit-engine ${i.runtime.engine})`,
+      stimulus: i.stimulus,
+      settling: i.settling,
     },
     modelInputs: MODEL_INPUTS.map((m) => ({ ...m })),
     validationClass: "Reconstruction agreement",
@@ -105,4 +114,15 @@ export function fixtureProvenance(
     levelReference: "0 dB reference level at pin 10 (ideal source, 0 ohm) with pin 4 read "
       + "at 1e12 ohm; level read at the U37 output.",
   }
+}
+
+export function fixtureProvenance(
+  analysis: Analysis, stimulus: string, settling: string | null, measurementCommit: string,
+): Provenance {
+  assertCleanTree(git(["status", "--porcelain", "--", ...DIRTY_CHECK_PATHSPEC]))
+  return buildProvenance({
+    analysis, stimulus, settling, measurementCommit,
+    writerCommit: git(["rev-parse", "HEAD"]).trim(),
+    runtime: runtimeIdentity(),
+  })
 }

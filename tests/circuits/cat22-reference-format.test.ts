@@ -1,16 +1,13 @@
 import { describe, expect, test } from "bun:test"
-import * as fs from "node:fs"
-import * as path from "node:path"
 import {
   CURVE_COORDINATES, CURVE_IDS, findSeries, validateFixture,
 } from "../../circuits/cat22/reference/format.ts"
 import type {
   CurveId, FixtureSeries, VariantId,
 } from "../../circuits/cat22/reference/format.ts"
-import { fixtureProvenance } from "../../circuits/cat22/reference/provenance.ts"
-
-const ROOT = path.resolve(import.meta.dir, "../..")
-const REFERENCE_DIR = path.join(ROOT, "circuits/cat22/reference")
+import {
+  assertCleanTree, buildProvenance, DIRTY_CHECK_PATHSPEC, runtimeIdentity,
+} from "../../circuits/cat22/reference/provenance.ts"
 
 const PROVENANCE = {
   measurementCommit: "abc1234",
@@ -61,54 +58,54 @@ describe("validateFixture", () => {
   })
 
   test("rejects a wrong format", () => {
-    expect(() => validateFixture({ ...minimal(), format: "x" })).toThrow("format")
+    expect(() => validateFixture({ ...minimal(), format: "x" })).toThrow('fixture invalid at format: expected "cat22-reference-curve", got "x"')
   })
 
   test("rejects an unknown curve", () => {
-    expect(() => validateFixture({ ...minimal(), curve: "C9" })).toThrow("curve")
+    expect(() => validateFixture({ ...minimal(), curve: "C9" })).toThrow("fixture invalid at curve:")
   })
 
   test("rejects a row of the wrong length", () => {
     const bad = { ...minimal(), series: [{ ...series("stock", {}), rows: [[20, 1], [40]] }] }
-    expect(() => validateFixture(bad)).toThrow("series[0].rows[1]")
+    expect(() => validateFixture(bad)).toThrow("fixture invalid at series[0].rows[1]:")
   })
 
   test("rejects NaN and Infinity cells", () => {
     for (const cell of [NaN, Infinity]) {
       const bad = { ...minimal(), series: [{ ...series("stock", {}), rows: [[20, cell]] }] }
-      expect(() => validateFixture(bad)).toThrow("series[0].rows[0][1]")
+      expect(() => validateFixture(bad)).toThrow("fixture invalid at series[0].rows[0][1]:")
     }
   })
 
   test("rejects a missing measurementCommit or writerCommit", () => {
     for (const key of ["measurementCommit", "writerCommit"]) {
       const bad = minimal()
-      const prov = structuredClone(PROVENANCE) as Record<string, unknown>
+      const prov: Record<string, unknown> = { ...PROVENANCE }
       delete prov[key]
       bad.provenance = prov
-      expect(() => validateFixture(bad)).toThrow(`provenance.${key}`)
+      expect(() => validateFixture(bad)).toThrow(`fixture invalid at provenance.${key}:`)
     }
   })
 
   test("rejects another validationClass", () => {
     const bad = minimal()
     bad.provenance = { ...PROVENANCE, validationClass: "Measured" }
-    expect(() => validateFixture(bad)).toThrow("provenance.validationClass")
+    expect(() => validateFixture(bad)).toThrow("fixture invalid at provenance.validationClass:")
   })
 
   test("rejects empty series", () => {
-    expect(() => validateFixture({ ...minimal(), series: [] })).toThrow("series")
+    expect(() => validateFixture({ ...minimal(), series: [] })).toThrow("fixture invalid at series:")
   })
 
   test("rejects duplicate variant and coordinates", () => {
     const bad = skeleton("C1", [series("stock", {}), series("stock", {})])
-    expect(() => validateFixture(bad)).toThrow("series[1]")
+    expect(() => validateFixture(bad)).toThrow("fixture invalid at series[1]:")
   })
 
   test("rejects coordinate keys that differ from the curve", () => {
-    expect(() => validateFixture(skeleton("C3", [series("stock", {})]))).toThrow("series[0].coordinates")
+    expect(() => validateFixture(skeleton("C3", [series("stock", {})]))).toThrow("fixture invalid at series[0].coordinates:")
     expect(() => validateFixture(skeleton("C1", [series("stock", { frequencyHz: 40 })])))
-      .toThrow("series[0].coordinates")
+      .toThrow("fixture invalid at series[0].coordinates:")
   })
 })
 
@@ -150,19 +147,29 @@ describe("complete layouts", () => {
   })
 })
 
-describe("fixtureProvenance", () => {
+const INPUTS = {
+  analysis: "derived",
+  stimulus: "none",
+  settling: null,
+  measurementCommit: "abc",
+  writerCommit: "def",
+  runtime: { engine: "1.2.3", bun: "1.0.0" },
+} as const
+
+describe("buildProvenance", () => {
   test("lists the model inputs", () => {
-    const p = fixtureProvenance("small-signal AC", "1 mV", null, "abc")
+    const p = buildProvenance(INPUTS)
     expect(p.modelInputs.map((m) => m.name)).toEqual([
       "fitted AOT values", "SPF321_SHUNT (fitted FET)", "SFD108", "U33 leakage additions", "R502", "?M9-1",
     ])
     for (const m of p.modelInputs) expect(m.evidenceClass).toBe("Estimated")
     expect(p.measurementCommit).toBe("abc")
-    expect(p.method.solver).toMatch(/^ngspice \(eecircuit-engine \d/)
+    expect(p.writerCommit).toBe("def")
+    expect(p.method.solver).toBe("ngspice (eecircuit-engine 1.2.3)")
   })
 
   test("carries the schematic, card state and level reference", () => {
-    const p = fixtureProvenance("derived", "none", null, "abc")
+    const p = buildProvenance(INPUTS)
     expect(p.schematic).toEqual({
       sourceId: "src-loc-cat22-schematic", title: "Dolby CAT22 schematic", revision: "AOC441/3 Issue 4",
     })
@@ -172,23 +179,24 @@ describe("fixtureProvenance", () => {
     expect(p.levelReference).toContain("U37")
     expect(p.validationClass).toBe("Reconstruction agreement")
   })
+})
 
-  test("refuses a dirty tree, ignoring the fixtures directory", () => {
-    const dirty = path.join(REFERENCE_DIR, "zz-dirty-test.tmp")
-    const fixturesDir = path.join(REFERENCE_DIR, "fixtures")
-    const ok = path.join(fixturesDir, "zz-dirty-test.tmp")
-    const madeDir = !fs.existsSync(fixturesDir)
-    try {
-      fs.writeFileSync(dirty, "x")
-      expect(() => fixtureProvenance("derived", "none", null, "abc")).toThrow("dirty tree")
-      fs.rmSync(dirty)
-      fs.mkdirSync(fixturesDir, { recursive: true })
-      fs.writeFileSync(ok, "x")
-      expect(() => fixtureProvenance("derived", "none", null, "abc")).not.toThrow()
-    } finally {
-      fs.rmSync(dirty, { force: true })
-      fs.rmSync(ok, { force: true })
-      if (madeDir) fs.rmSync(fixturesDir, { recursive: true, force: true })
-    }
+describe("dirty-tree rule", () => {
+  test("a porcelain line under circuits/cat22/reference/ throws", () => {
+    expect(() => assertCleanTree("?? circuits/cat22/reference/x.ts\n")).toThrow("dirty tree")
+  })
+
+  test("empty porcelain output passes", () => {
+    expect(() => assertCleanTree("")).not.toThrow()
+  })
+
+  test("the wrapper pathspec excludes the fixtures directory", () => {
+    expect(DIRTY_CHECK_PATHSPEC).toContain(":!circuits/cat22/reference/fixtures")
+  })
+})
+
+describe("runtimeIdentity", () => {
+  test("reads the installed engine version", () => {
+    expect(runtimeIdentity().engine).toMatch(/^\d/)
   })
 })
