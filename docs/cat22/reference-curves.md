@@ -126,6 +126,8 @@ Both maxima come from up-step t10 times.
 
 **Partner rule note.** The partner rule excludes a time under 3 cycles after the step only when its partner crossing is not resolved. When both crossings resolve and lie 3 or more cycles apart, a time under 3 cycles after the step still counts. That is what sets A's maximum: a nominal t10 at 0.74 cycles, with its t90 at 16.4 cycles. The approved tolerance applies to the cells as written: such a time is a non-null cell, so it is checked at ±10%.
 
+**Per-cycle envelope note.** C6 times are crossings of a per-cycle envelope: one AC RMS value per whole cycle of the test frequency (cycles start at multiples of the period, so the step falls on a cycle boundary), each placed at its cycle midpoint, with crossings interpolated linearly between adjacent cycle values (`tools/cat22-reference/timing.ts`). Times are counted from the step. The afterDrive reference point is the first whole cycle after the step (progress 0), and the final value is the mean of the last 20 cycles (progress 1). A reader must compute times the same way for the ±10% check to be meaningful. Some valid times lie under one cycle after the step: stock 1000 Hz up20/away t10 is 0.74 cycles, where ±10% is about 0.07 cycles, finer than one envelope sample. This is disclosed, not changed. The cells stay unless an implementation's tests show them fragile, and treating that as a reason to change them is an operator decision.
+
 **VTO -2 V acts at large signal only.** It changes small-signal phase by under 1e-8 deg ("Phase sensitivity", below), yet it moves afterDrive times about 10-fold (A's maximum: 0.74 to 7.24 cycles).
 
 ### afterDrive counts (all six perturbations)
@@ -179,3 +181,8 @@ The g4-refined logs are written as `docs/cat22/data/g4-sim-boost-refined.json` b
 The fixtures C1-C6 and their README, taken from audio-circuits commit 3c6bf874968224c89cb9554f710bed9095d9fd0d, are vendored in acfx at commit d31f378cf886799280d5dcfa4cb3b93cce6f862e (branch feature/dolby-a-encoder), under `tests/fixtures/a-type-encoder/reference/`. The copies are byte for byte; `VENDORED.md` there records the source commit, the sha256 of each file, and the tolerances, with C6 at ±10% approved (model agreement on the valid afterDrive times). Refreshing them is an explicit, committed step in acfx.
 
 This copy replaces the earlier one (acfx 0dbacbc7, from c4f03090), which predated the C6 basis change and the approval. Every data row and column of C1-C6 is identical between the two copies; only commit fields and C6's descriptive fields differ.
+
+## Open items
+
+- **U37, the relation to Dolby Level** (`unresolved-card-model.md`). Deferred. The fixtures state pin-10 volts. Reopen when acfx needs levels in dB re Dolby Level. Closing it needs evidence the desk record does not hold: the RMS convention, the R502 value and the tp33 relation.
+- **SPF321 real parameters.** Deferred. The C6 and stock phase hardware-uncertainty notes stand until a measured part, or a datasheet range, bounds VTO, IDSS and leakage. Reopen when such data exists.
