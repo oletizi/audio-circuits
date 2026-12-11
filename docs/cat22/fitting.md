@@ -11,6 +11,9 @@ SFD108, the U33 additions). The measurement assumption is `CAT35_MEASUREMENT_ASS
 (`cat35.ts`): the mV figures are the RMS of an 850 Hz sine at the drive pin and at the
 output pin.
 
+**The card has since been refitted (VTO -3 V, IDSS 1.5 mA): see `refit.md`.** This document
+records the original fit (IDSS 1.0 mA, BETA 1.11e-4); its figures are that fit's.
+
 ## The fixtures
 
 Code: `circuits/cat22/fit/cat35-harness.ts` (the per-band harness),
@@ -35,19 +38,16 @@ Code: `circuits/cat22/fit/cat35-harness.ts` (the per-band harness),
     | 3 | M | Q381 (2N4058) | R385 |
     | 4 | S | Q481 (2N4058) | R485 |
 
-  - Not carried on the follower's emitter: R288 (band 1, tp78) and R287 (band 3, tp32).
-    These are the band 2 derivation's summing resistors, which belong to another block. The
-    termination check measures what leaving them out costs.
+  - Not carried on the follower's emitter: R288 (band 1, tp78) and R287 (band 3, tp32), the
+    band 2 derivation's summing resistors. The termination check measures what that costs.
   - The model additions (U33) that lie in these parts: Cn00/Cn01 and Cn04/Cn05 of the band,
     and C531/C532.
 - **Summing line: loaded as on the card, not clamped.**
   - The summation block and the tone switch on it (`SUMMATION_BLOCKS`), as transcribed.
   - The other three bands' Rn09, each returned to an ideal DC source at that band's output
     DC (`CAT35_OUTPUT_DC`; for the fitted card's gate, `CAT35_FITTED_DC`, "Task 4").
-  - Only the band under test is driven, so the other outputs carry no signal. Their output
-    impedance is the approximation.
-  - No source sits on `summation_common_line`. A test asserts this and that all four Rn09
-    are present.
+  - Only the band under test is driven, so the other outputs carry no signal; their output
+    impedance is the approximation. No source sits on `summation_common_line` (tested).
 - **Rails.** Ideal, at `CAT22_ENCODER_RAILS`: those the parts use (18 V, 9.1 V, 3.8 V, 3.2 V).
 - **Drive.** An ideal source (series 0 ohm) at the drive pin. Sine at 850 Hz, offset
   `CAT35_PIN_DC[band]`, amplitude inputRms x sqrt(2).
@@ -55,9 +55,8 @@ Code: `circuits/cat22/fit/cat35-harness.ts` (the per-band harness),
 - **FET.** `withFetCandidate` rewrites the one `.model SPF321_SHUNT` line of the emitted deck.
   - VTO and BETA are set; LAMBDA, CGS and CGD stay as in `SPF321_SHUNT.spice`.
   - It throws unless the deck has exactly one such line.
-  - `STAND_IN_FET` is the 2N5457 stand-in, VTO -3.058 and BETA 3.207e-4. It is read from
-    `SPF321.spice`, which carries the same derivation `SPF321_SHUNT.spice` carried before the
-    fit. Task 2's checks, the R5 DC record and the fit's stage a use it.
+  - `STAND_IN_FET` is the 2N5457 stand-in, VTO -3.058 and BETA 3.207e-4, read from
+    `SPF321.spice`. Task 2's checks, the R5 DC record and the fit's stage a use it.
   - `modelFileFet()` reads `SPF321_SHUNT.spice`, which carries the fitted FET (VTO -3, BETA
     1.11e-4) since the model update ("The fit record").
 

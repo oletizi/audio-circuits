@@ -172,6 +172,43 @@ gate polarity, the model or the divider either.
 
 ## Fitted values
 
+Two fits are recorded here. The first, under "Original fit", is the card as first fitted
+(VTO -3 V, BETA 1.11e-4). The second, "Refit card", is the card that ships now (VTO -3 V,
+BETA 1.67e-4, IDSS 1.5 mA; `refit.md`). The refit's figures are the current ones.
+
+### Refit card
+
+Recorded by `tests/circuits/cat22-encoder-fitted.test.ts`, "diagnostics". Logged, not
+asserted. Same network, rails, input and load as below; the AOT values and FET are the
+refit's (`circuits/cat22/fitted-values.ts`). Simulated, from models that include Estimated
+devices; the fitted values are Estimated.
+
+**Shunt FETs at rest, against VTO -3 V.** All eight Qn01 and Qn02 are below VTO, so all are
+off.
+
+| Band | Qn01 Vgs (V) | Qn02 Vgs (V) | Vds (V) | Common source (V) |
+|---|---|---|---|---|
+| 1 | -3.489 | -3.490 | 0.010 | 6.470 |
+| 2 | -3.384 | -3.385 | 0.002 | 6.365 |
+| 3 | -3.477 | -3.485 | 0.011 | 6.431 |
+| 4 | -3.477 | -3.488 | 0.011 | 6.431 |
+
+**Pin 8 / pin 10 at 1 kHz** (per volt in): 1.5073 (3.56 dB) in mode record, 1.5426 (3.76 dB)
+in mode none. Pin 4 per volt: 5.1308 in record, 1.6786 in none, 9.705 dB apart (the U36 1 dB
+check passes). Pin 7 is 1.5073 in record and 3.1204e-4 in none.
+
+**tp60: 2.725 V**, against 3.0 V +/- 0.5 V (p. 61) [ed-360-manual]: inside. tp59 is 6.948 V
+(p. 61: 6.6 V) and tp58 is 2.746 V.
+
+**Compressor output DCs, against 6.8 V (p. 61):** pin B 7.624 V, pin H 7.505 V, pin L
+7.588 V, pin R 7.588 V, with the common line at 7.571 V: 0.70-0.82 V above 6.8 V and inside
+the Cat. 35 output-DC range of 6-8 V.
+
+### Original fit
+
+The figures in this subsection are the original fit's (VTO -3 V, BETA 1.11e-4). They are kept
+as the record of that fit and are superseded by the refit card's above.
+
 Recorded by `tests/circuits/cat22-encoder-fitted.test.ts`, "diagnostics" (the fitting plan's
 Task 4). Logged, not asserted: each figure is checked to be finite and counted.
 - **Network.** The same encoder (mode record, bandsOff []), the same rails, input and load.

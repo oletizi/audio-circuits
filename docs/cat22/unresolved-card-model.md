@@ -121,26 +121,35 @@ overrides". The text below is kept as the record of the question.
 - **Would close it.** Re-reading the addition stage's bias parts at 300 dpi; a
   simulation with the compressors in place of the held outputs (U31); or a measured BC168
   hFE and Vbe.
-- **The fitted card (fitting plan, Task 4).** In the whole encoder (mode record, pin 10 at
-  0 V), with the fitted values and the fitted SPF321_SHUNT, tp60 is **2.993 V**, inside
-  3.0 V ± 0.5 V. tp59 is 6.756 V (p. 61: 6.6 V) and tp58 3.012 V (Simulated;
-  `encoder-bias-diagnostic.md`, "Fitted values").
+- **The refit card (refit plan, Task 3).** In the whole encoder (mode record, pin 10 at
+  0 V), with the refit values and SPF321_SHUNT (VTO -3 V, IDSS 1.5 mA), tp60 is **2.725 V**,
+  inside 3.0 V ± 0.5 V. tp59 is 6.948 V (p. 61: 6.6 V) and tp58 2.746 V (Simulated;
+  `encoder-bias-diagnostic.md`, "Fitted values"; `refit.md`).
   - Here the compressors stand in place of the held outputs. Their outputs sit at
-    7.36-7.45 V and the common line at 7.38 V, not 6.8 V.
-  - So the 3.81 V figure comes with the held-output assumption, and the encoder figure with
-    the fitted values. Both rest on the BC414B stand-in.
+    7.51-7.62 V and the common line at 7.57 V, not 6.8 V.
+- **The original fit (fitting plan, Task 4), superseded by the refit above.** With the
+  original fitted values (BETA 1.11e-4), tp60 was 2.993 V, tp59 6.756 V and tp58 3.012 V, with
+  outputs at 7.36-7.45 V and the common line at 7.38 V.
+- **Common to both fits.**
+  - The 3.81 V figure comes with the held-output assumption, and each encoder figure with its
+    fitted values. All rest on the BC414B stand-in.
   - Which input caused the gap is still not established. U34 stays open for the
     operator to decide.
 
 ### U36. The encoder's record-mode routing: under 1 dB with placeholder AOT values
 
-**Closed 2026-12-10** (fitting plan, Task 4). With the fitted values (`CAT22_SUPPLIED`) and the
-fitted SPF321_SHUNT, pin 10 to pin 4 at 1 kHz (small signal) is 4.9882 per volt in mode
-record and 1.6786 in mode none: **9.460 dB** apart, more than the 1 dB asserted (Simulated;
+**Closed 2026-12-10** (fitting plan, Task 4), and still closed at the refit card (refit plan,
+Task 3). With the refit values (`CAT22_SUPPLIED`) and SPF321_SHUNT (VTO -3 V, IDSS 1.5 mA),
+pin 10 to pin 4 at 1 kHz (small signal) is 5.1308 per volt in mode record and 1.6786 in mode
+none: **9.705 dB** apart, more than the 1 dB asserted (Simulated;
 `tests/circuits/cat22-encoder-fitted.test.ts`, `encoder-bias-diagnostic.md`, "Fitted
-values"). The NR signal (pin 8) is 1.445 per volt in record. Every shunt FET rests off (Vgs
--3.23 to -3.46 V, against VTO -3 V). With mode none, pin 7 is 73.5 dB below pin 8. The text
-below is kept as the record of the question.
+values"; `refit.md`). The NR signal (pin 8) is 1.5073 per volt in record. Every shunt FET
+rests off (Vgs -3.38 to -3.49 V, against VTO -3 V). With mode none, pin 7 is 73.7 dB below
+pin 8.
+- **Original fit's figures** (BETA 1.11e-4, superseded): 4.9882 and 1.6786, **9.460 dB**; pin 8
+  1.445 per volt in record; Vgs -3.23 to -3.46 V; pin 7 73.5 dB below pin 8.
+
+The text below is kept as the record of the question.
 
 - **Question.** Large-signal plan Task 6 asked that pin 10 to pin 4 at 1 kHz differ by more
   than 1 dB between mode `"record"` and mode `"none"`. With the placeholder AOT values (10k
