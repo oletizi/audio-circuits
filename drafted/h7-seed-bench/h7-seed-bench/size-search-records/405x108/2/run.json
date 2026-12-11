@@ -7,158 +7,74 @@
   "kicadCli": "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
   "approval": {
     "record": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/APPROVAL.md",
-    "sha256": "9903e97b4b77e1662fa249f5ace540415dac6faa4e76ea44057b3b2b2f7cc605",
+    "sha256": "3b49f0c9095f53b1c768a5a4e7503950d68da38a9f5e8c08cabb369bd96e4018",
     "bound": {
-      "floorplan-intent.json": "377ab216fb32d3c42ec8bc0fa3920a2964cb366b7b7078ac3c904f54970e1800",
-      "placement-rules.json": "b360ea17b55efb4d45619f9ae984fda8d08b688323e7baf400d356570ebf918e",
-      "placement-policy.json": "8515315245ddd4b61d8b206e6d9834a974c49a5031251a81816241c130614be6",
-      "route-fab-floor.txt": "637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007",
-      "h7-seed-bench.kicad_dru": "306069fab0bf0a127b9eb8ede2cac5592a5cd5b9040df42a260952bc7e6739d4"
+      "floorplan-intent.json": "4c0335bb85be649c1e3f0fe551d2c48ff6e27f085e3924e77798a226e921194f",
+      "placement-rules.json": "83b2e017ba3c449be9f3e81f6e791ca9e5e5c96fb1a2cf10e3e55efabfb2b4e1",
+      "placement-policy.json": "16e8d0c800bc2e2d762125a9480ecf3c6c04f7fab30c99dfc3f413565fdd1076",
+      "route-fab-floor.txt": "fa92d3ebba40f71f934b006dbb9dbfeb8ec8814c4091e8f9de6d922b2f1eb0b0",
+      "h7-seed-bench.kicad_dru": "39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097"
     }
   },
   "seedInputBoard": {
     "role": "seed-input-board",
     "status": "present",
     "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/h7-seed-bench.kicad_pcb",
-    "sha256": "cfb2204ca7f6b5179061bdbf125f784c68dd38a266b9bb5263957e2f5637be26",
+    "sha256": "cc7497dea6553de9cd9d8e7639a699d4e7af5e7cf0cc9803610e347c90ccc81e",
     "form": "file"
   },
   "prepared": {
     "ownerPlacedLocked": [],
-    "flippedToBlockSide": [
-      "C39",
-      "R50",
-      "C40",
-      "R64",
-      "U16",
-      "C64",
-      "R72",
-      "C42",
-      "C41",
-      "R69",
-      "C54",
-      "C61",
-      "U10",
-      "R56",
-      "R70",
-      "U12",
-      "C36",
-      "R61",
-      "C52",
-      "R60",
-      "R52",
-      "R73",
-      "R71",
-      "C43",
-      "C51",
-      "R47",
-      "R80",
-      "C71",
-      "R65",
-      "C57",
-      "R78",
-      "R57",
-      "R68",
-      "C70",
-      "C44",
-      "R82",
-      "R66",
-      "C50",
-      "U11",
-      "U14",
-      "C55",
-      "R48",
-      "R63",
-      "R54",
-      "D7",
-      "R59",
-      "R58",
-      "R49",
-      "C46",
-      "R81",
-      "R74",
-      "R76",
-      "C58",
-      "R62",
-      "C48",
-      "C66",
-      "C49",
-      "C62",
-      "U13",
-      "C63",
-      "U15",
-      "R55",
-      "U9",
-      "C37",
-      "C69",
-      "R51",
-      "C65",
-      "R75",
-      "C59",
-      "C45",
-      "R77",
-      "C60",
-      "C56",
-      "C53",
-      "Q2",
-      "R53",
-      "R67",
-      "U8",
-      "C67",
-      "R79",
-      "C38",
-      "C47",
-      "C68"
-    ]
+    "flippedToBlockSide": []
   },
   "inputs": {
     "model-partition": {
       "role": "model-partition",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/model-partition.json",
-      "sha256": "adbd50ab0e694aa6a78af071d42c69b0ed02a2851bb2085cb8d06649bf508352",
+      "sha256": "b5126746e3703f7874333a931b5b6537ab97ea011e61b04f603935e1ca03e1ba",
       "form": "canonical-text"
     },
     "kicad-pro": {
       "role": "kicad-pro",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/h7-seed-bench.kicad_pro",
-      "sha256": "974f3f0265465dc85bbfb16284c443600c785caa9133c4d14353f095f60eb8ec",
+      "sha256": "63d5fe4a6fa00b4d91ae504b6895ff826330f2eb4c7856e9dd611b6dd96d03b5",
       "form": "file"
     },
     "kicad-dru": {
       "role": "kicad-dru",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/h7-seed-bench.kicad_dru",
-      "sha256": "306069fab0bf0a127b9eb8ede2cac5592a5cd5b9040df42a260952bc7e6739d4",
+      "sha256": "39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097",
       "form": "file"
     },
     "fab-floor": {
       "role": "fab-floor",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/route-fab-floor.txt",
-      "sha256": "637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007",
+      "sha256": "fa92d3ebba40f71f934b006dbb9dbfeb8ec8814c4091e8f9de6d922b2f1eb0b0",
       "form": "file"
     },
     "intent": {
       "role": "intent",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/floorplan-intent.json",
-      "sha256": "377ab216fb32d3c42ec8bc0fa3920a2964cb366b7b7078ac3c904f54970e1800",
+      "sha256": "4c0335bb85be649c1e3f0fe551d2c48ff6e27f085e3924e77798a226e921194f",
       "form": "file"
     },
     "rules": {
       "role": "rules",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/placement-rules.json",
-      "sha256": "b360ea17b55efb4d45619f9ae984fda8d08b688323e7baf400d356570ebf918e",
+      "sha256": "83b2e017ba3c449be9f3e81f6e791ca9e5e5c96fb1a2cf10e3e55efabfb2b4e1",
       "form": "file"
     },
     "policy": {
       "role": "policy",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/placement-policy.json",
-      "sha256": "8515315245ddd4b61d8b206e6d9834a974c49a5031251a81816241c130614be6",
+      "sha256": "16e8d0c800bc2e2d762125a9480ecf3c6c04f7fab30c99dfc3f413565fdd1076",
       "form": "file"
     },
     "anchors": {
@@ -186,7 +102,7 @@
       "role": "heights",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/candidate-inputs.ts LAYOUT_DATA_SOURCE.bench.heights",
-      "sha256": "f4c47c6e5b843818a532c179633e7711f0c765006b8d9f985419200341fed306",
+      "sha256": "ac8884ccf8a33b49b51dabcae1c924f44680f0ab481808e2a9f94e6979d5677b",
       "form": "canonical-json"
     },
     "bench-frame": {
@@ -200,14 +116,14 @@
       "role": "population",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/candidate-inputs.ts LAYOUT_DATA_SOURCE.bench.population",
-      "sha256": "883e77fd2f18a4f8b452e7bc32c7ce4cb7e7a743c08103abab17157cb156db48",
+      "sha256": "8118b503b2087131689f500ca135d5d10699cb163f682a0e9e056f5c3c5a21ed",
       "form": "canonical-json"
     },
     "kicad-pcb": {
       "role": "kicad-pcb",
       "status": "present",
       "path": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/final/h7-seed-bench.kicad_pcb",
-      "sha256": "0b29f6cd51121ceaab974ebc9862506cb1f297a22e4e70d86e05e21bfbdfe0fb",
+      "sha256": "c948735f12854f870ff3ced1bf4136b623ad579144ac44c29ca44b709f991106",
       "form": "file"
     }
   },
@@ -225,7 +141,7 @@
         "--seed",
         "2",
         "--clearance",
-        "2.0"
+        "0.25"
       ],
       "cwd": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt",
       "exit": 0,
@@ -234,7 +150,7 @@
         "operation": "seeding",
         "label": "seed from the intent, discarding the existing placement"
       },
-      "deviation": "appended --seed 2 --clearance 2.0: --seed selects the candidate (policy place.allowed); --clearance 2.0 is placement-policy.json place.required"
+      "deviation": "appended --seed 2 --clearance 0.25: --seed selects the candidate (policy place.allowed); --clearance 0.25 is placement-policy.json place.required"
     },
     {
       "name": "pour",
@@ -259,125 +175,15 @@
       "deviation": "appended --no-fix-drc-settings: the approved placement-policy.json lists it for zone-refill, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
     },
     {
-      "name": "route-fine-pitch-ties",
+      "name": "route",
       "argv": [
         "/Users/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt/.venv/bin/python",
         "py_router/route.py",
         "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/steps/poured.kicad_pcb",
         "--output",
-        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/steps/routed-fine-pitch-ties.kicad_pcb",
-        "--nets",
-        "/VIN_9V",
-        "/XO_OUT",
-        "Net-(U8-BCK1)",
-        "Net-(U8-LRCK1)",
-        "--fab-overrides",
-        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/route-fab-floor.txt",
-        "--no-fix-drc-settings",
-        "--grid-step",
-        "0.05"
-      ],
-      "cwd": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt",
-      "exit": 0,
-      "log": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/logs/route-fine-pitch-ties.log",
-      "template": {
-        "operation": "routing",
-        "label": "route the fixture nets"
-      },
-      "deviation": "FINE-PITCH PASS: the template's \"--nets {net1} {net2}\" is the 4 fine-pitch net(s) that tie two pads of one part round another of its pads (tools/pcb/route-order.ts tiesOf, CR-BENCH-ROUTE-TIES) (pad pitch below the fab floor's via_diameter 0.8 mm: U12 0.65, U15 0.65, U8 0.65), less the pour net; \"--fab-overrides <fab floor>\" is appended, placement-policy.json route.required; \"--grid-step 0.05\" is appended on the fine-pitch passes only, placement-policy.json route.allowed; appended --no-fix-drc-settings: the approved placement-policy.json lists it for route, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
-    },
-    {
-      "name": "route-fine-pitch",
-      "argv": [
-        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt/.venv/bin/python",
-        "py_router/route.py",
-        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/steps/routed-fine-pitch-ties.kicad_pcb",
-        "--output",
-        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/steps/routed-fine-pitch.kicad_pcb",
-        "--nets",
-        "/3V3_CODEC",
-        "/3V3_D",
-        "/5V_A",
-        "/5V_A_CODEC",
-        "/BCK_CODEC",
-        "/CODEC_RST_N",
-        "/DIN_CODEC",
-        "/DOUT_CODEC",
-        "/LRCK_CODEC",
-        "/VINL",
-        "/VINR",
-        "/VIN_9V",
-        "/VOUTL+",
-        "/VOUTL-",
-        "/VOUTR+",
-        "/VOUTR-",
-        "/XO_OUT",
-        "Net-(U12A-1Y)",
-        "Net-(U12B-3Y)",
-        "Net-(U12C-2Y)",
-        "Net-(U15-FB)",
-        "Net-(U15-NR{slash}SS)",
-        "Net-(U8-BCK1)",
-        "Net-(U8-DOUT)",
-        "Net-(U8-LRCK1)",
-        "Net-(U8-MC{slash}SCL{slash}FMT)",
-        "Net-(U8-MD{slash}SDA{slash}DEMP)",
-        "Net-(U8-MODE)",
-        "Net-(U8-V_{COM})",
-        "--fab-overrides",
-        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/route-fab-floor.txt",
-        "--no-fix-drc-settings",
-        "--grid-step",
-        "0.05"
-      ],
-      "cwd": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt",
-      "exit": 0,
-      "log": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/logs/route-fine-pitch.log",
-      "template": {
-        "operation": "routing",
-        "label": "route the fixture nets"
-      },
-      "deviation": "FINE-PITCH PASS: the template's \"--nets {net1} {net2}\" is the 29 net(s) on the board's fine-pitch parts, the ties included (pad pitch below the fab floor's via_diameter 0.8 mm: U12 0.65, U15 0.65, U8 0.65), less the pour net; \"--fab-overrides <fab floor>\" is appended, placement-policy.json route.required; \"--grid-step 0.05\" is appended on the fine-pitch passes only, placement-policy.json route.allowed; appended --no-fix-drc-settings: the approved placement-policy.json lists it for route, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
-    },
-    {
-      "name": "route",
-      "argv": [
-        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt/.venv/bin/python",
-        "py_router/route.py",
-        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/steps/routed-fine-pitch.kicad_pcb",
-        "--output",
         "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/steps/routed.kicad_pcb",
         "--nets",
         "*",
-        "!/3V3_CODEC",
-        "!/3V3_D",
-        "!/5V_A",
-        "!/5V_A_CODEC",
-        "!/BCK_CODEC",
-        "!/CODEC_RST_N",
-        "!/DIN_CODEC",
-        "!/DOUT_CODEC",
-        "!/LRCK_CODEC",
-        "!/VINL",
-        "!/VINR",
-        "!/VIN_9V",
-        "!/VOUTL+",
-        "!/VOUTL-",
-        "!/VOUTR+",
-        "!/VOUTR-",
-        "!/XO_OUT",
-        "!Net-(U12A-1Y)",
-        "!Net-(U12B-3Y)",
-        "!Net-(U12C-2Y)",
-        "!Net-(U15-FB)",
-        "!Net-(U15-NR{slash}SS)",
-        "!Net-(U8-BCK1)",
-        "!Net-(U8-DOUT)",
-        "!Net-(U8-LRCK1)",
-        "!Net-(U8-MC{slash}SCL{slash}FMT)",
-        "!Net-(U8-MD{slash}SDA{slash}DEMP)",
-        "!Net-(U8-MODE)",
-        "!Net-(U8-V_{COM})",
         "--fab-overrides",
         "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/route-fab-floor.txt",
         "--no-fix-drc-settings"
@@ -389,7 +195,26 @@
         "operation": "routing",
         "label": "route the fixture nets"
       },
-      "deviation": "the template's \"--nets {net1} {net2}\" (the preflight fixture's two nets) is \"--nets *\", every net, on the fine-pitch passes' output, less the 29 net(s) the last of them fully connected (from its JSON_SUMMARY_MIN), each a \"!\" pattern route.py leaves untouched (R33c); the 0 it left open are routed here; \"--fab-overrides <fab floor>\" is appended, placement-policy.json route.required; appended --no-fix-drc-settings: the approved placement-policy.json lists it for route, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
+      "deviation": "the template's \"--nets {net1} {net2}\" (the preflight fixture's two nets) is \"--nets *\", every net; no fine-pitch pass, the board has no part with a pad pitch below 0.8 mm and a routable net; \"--fab-overrides <fab floor>\" is appended, placement-policy.json route.required; appended --no-fix-drc-settings: the approved placement-policy.json lists it for route, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
+    },
+    {
+      "name": "closing-scope",
+      "argv": [
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--severity-all",
+        "--refill-zones",
+        "-o",
+        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/closing-scope/closing-scope-drc.json",
+        "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/closing-scope/h7-seed-bench.kicad_pcb"
+      ],
+      "cwd": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/closing-scope",
+      "exit": 0,
+      "log": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/closing-scope/closing-scope-drc.json",
+      "template": null,
+      "deviation": "SCOPE DRC (R36, tools/pcb/closing-scope.ts): kicad-cli on the whole-board pass's board staged beside its project, not an engine template; 1 open net(s) in 3.5 s, read from its unconnected_items (log is the report)"
     },
     {
       "name": "route-closing",
@@ -400,25 +225,12 @@
         "--output",
         "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/steps/routed-closing.kicad_pcb",
         "--nets",
-        "/CODEC_OUT_L",
-        "/CODEC_OUT_R",
         "/GND",
-        "Net-(U16B--IN_B)",
-        "!/3V3_CODEC",
-        "!/3V3_D",
         "!/3V3_PU",
-        "!/5V_A",
-        "!/5V_A_CODEC",
-        "!/BCK_CODEC",
         "!/CODEC_BCK",
         "!/CODEC_DIN",
         "!/CODEC_DOUT",
-        "!/CODEC_IN_L",
-        "!/CODEC_IN_R",
         "!/CODEC_LRCK",
-        "!/CODEC_RST_N",
-        "!/DIN_CODEC",
-        "!/DOUT_CODEC",
         "!/EXPR_DETECT",
         "!/EXPR_TIP",
         "!/EXP_I2C_SCL",
@@ -432,7 +244,6 @@
         "!/HW_REV",
         "!/LED1",
         "!/LED2",
-        "!/LRCK_CODEC",
         "!/MIDI_UART_RX",
         "!/MIDI_UART_TX",
         "!/POS1",
@@ -456,20 +267,13 @@
         "!/USB_EN_N",
         "!/USB_VBUS_SENSE",
         "!/VA_PROTO",
-        "!/VINL",
-        "!/VINR",
         "!/VIN_9V",
         "!/VIN_MOD",
         "!/VMID_PROTO",
-        "!/VOUTL+",
-        "!/VOUTL-",
-        "!/VOUTR+",
-        "!/VOUTR-",
         "!/VREF_A",
         "!/V_COIL",
         "!/V_LED",
         "!/V_MIDI",
-        "!/XO_OUT",
         "!Net-(C10-Pad1)",
         "!Net-(C10-Pad2)",
         "!Net-(C13-Pad1)",
@@ -481,13 +285,7 @@
         "!Net-(C27-Pad2)",
         "!Net-(C29-Pad1)",
         "!Net-(C35-Pad1)",
-        "!Net-(C48-Pad2)",
-        "!Net-(C52-Pad2)",
         "!Net-(C6-Pad1)",
-        "!Net-(C62-Pad2)",
-        "!Net-(C63-Pad2)",
-        "!Net-(C66-Pad2)",
-        "!Net-(C67-Pad2)",
         "!Net-(C78-Pad1)",
         "!Net-(C79-Pad1)",
         "!Net-(C80-Pad1)",
@@ -505,12 +303,15 @@
         "!Net-(D9-K)",
         "!Net-(J10-Pin_1)",
         "!Net-(J10-Pin_2)",
+        "!Net-(J10-Pin_3)",
         "!Net-(J11-Pin_1)",
         "!Net-(J11-Pin_2)",
+        "!Net-(J11-Pin_3)",
         "!Net-(J19-CC1)",
         "!Net-(J19-CC2)",
         "!Net-(J19-SHIELD)",
         "!Net-(J19-VBUS-PadA4)",
+        "!Net-(J2-Pin_18)",
         "!Net-(J20-Pin_2)",
         "!Net-(J20-Pin_4)",
         "!Net-(J23-PadT)",
@@ -536,8 +337,10 @@
         "!Net-(J37-PadT)",
         "!Net-(J8-Pin_1)",
         "!Net-(J8-Pin_2)",
+        "!Net-(J8-Pin_3)",
         "!Net-(J9-Pin_1)",
         "!Net-(J9-Pin_2)",
+        "!Net-(J9-Pin_3)",
         "!Net-(K1-Pad2)",
         "!Net-(K1-Pad7)",
         "!Net-(Q1-G)",
@@ -553,20 +356,6 @@
         "!Net-(R31-Pad2)",
         "!Net-(R39-Pad2)",
         "!Net-(U1-OUT)",
-        "!Net-(U12A-1Y)",
-        "!Net-(U12B-3Y)",
-        "!Net-(U12C-2Y)",
-        "!Net-(U14A-+IN_A)",
-        "!Net-(U14A--IN_A)",
-        "!Net-(U14A-OUT_A)",
-        "!Net-(U14B-+IN_B)",
-        "!Net-(U14B--IN_B)",
-        "!Net-(U14B-OUT_B)",
-        "!Net-(U15-FB)",
-        "!Net-(U15-NR{slash}SS)",
-        "!Net-(U16A-+IN_A)",
-        "!Net-(U16A--IN_A)",
-        "!Net-(U16B-+IN_B)",
         "!Net-(U17A-+)",
         "!Net-(U17A--)",
         "!Net-(U17B--)",
@@ -582,25 +371,12 @@
         "!Net-(U7A--)",
         "!Net-(U7B-+)",
         "!Net-(U7B--)",
-        "!Net-(U8-BCK1)",
-        "!Net-(U8-DOUT)",
-        "!Net-(U8-LRCK1)",
-        "!Net-(U8-MC{slash}SCL{slash}FMT)",
-        "!Net-(U8-MD{slash}SDA{slash}DEMP)",
-        "!Net-(U8-MODE)",
-        "!Net-(U8-V_{COM})",
         "!unconnected-(J19-SBU1-PadA8)",
         "!unconnected-(J19-SBU2-PadB8)",
-        "!unconnected-(U13-NC-Pad1)",
-        "!unconnected-(U15-DNC-Pad7)",
-        "!unconnected-(U15-NC-Pad3)",
         "!unconnected-(U18-Pad11)",
         "!unconnected-(U18-Pad6)",
         "!unconnected-(U18-Pad8)",
         "!unconnected-(U19-Pad3)",
-        "!unconnected-(U8-ZEROL-Pad14)",
-        "!unconnected-(U8-ZEROR-Pad13)",
-        "!unconnected-(U9-NC-Pad4)",
         "--fab-overrides",
         "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/route-fab-floor.txt",
         "--no-fix-drc-settings",
@@ -614,7 +390,7 @@
         "operation": "routing",
         "label": "route the fixture nets"
       },
-      "deviation": "CLOSING PASS (R34f, tools/pcb/route-closing.ts): the template's \"--nets {net1} {net2}\" is the 4 net(s) the whole-board pass left open (/CODEC_OUT_L, /CODEC_OUT_R, /GND, Net-(U16B--IN_B), from its JSON_SUMMARY_MIN), and every other net on the board as a \"!\" pattern route.py never rips; \"--grid-step 0.05\" and \"--fab-overrides <fab floor>\" are appended, placement-policy.json route.allowed and route.required; appended --no-fix-drc-settings: the approved placement-policy.json lists it for route, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
+      "deviation": "CLOSING PASS (R34f, tools/pcb/run-closing.ts): the template's \"--nets {net1} {net2}\" is the 1 net(s) KiCad DRC finds unconnected (/GND) on the whole-board pass's board after a refill (/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/closing-scope/closing-scope-drc.json, tools/pcb/closing-scope.ts, R36), and every other net on the board as a \"!\" pattern route.py never rips; \"--grid-step 0.05\" and \"--fab-overrides <fab floor>\" are appended, placement-policy.json route.allowed and route.required; appended --no-fix-drc-settings: the approved placement-policy.json lists it for route, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
     },
     {
       "name": "refill",
@@ -652,18 +428,18 @@
     },
     {
       "name": "drc-routed",
-      "status": "fail",
-      "detail": "{\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":164,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":4}; 4 unconnected item(s) on a board declared routed; 199 parity finding(s) excused by model parity, each in parity-excused.txt (report /var/folders/sk/jzwspmzn1g17x97x7s7l_dch0000gn/T/pcb-drc-XSSZWB/drc.json)"
+      "status": "pass",
+      "detail": "{\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":240,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":0}; 199 parity finding(s) excused by model parity, each in parity-excused.txt (report /var/folders/sk/jzwspmzn1g17x97x7s7l_dch0000gn/T/pcb-drc-FESp2i/drc.json)"
     },
     {
       "name": "drc-unrouted",
       "status": "pass",
-      "detail": "the same report under the unrouted policy: {\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":164,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":4}"
+      "detail": "the same report under the unrouted policy: {\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":240,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":0}"
     },
     {
       "name": "schematic-parity",
-      "status": "refused",
-      "detail": "199 parity finding(s) against 319 schematic components: 199 parity finding(s) excused by model parity, each in parity-excused.txt; 0 standing; KiCad reported 199, its per-type cap; the rest are judged by model-parity-drc (net_conflict), and model-parity-drc is fail, so the findings past the cap are judged by nothing (R44)"
+      "status": "pass",
+      "detail": "199 parity finding(s) against 229 schematic components: 199 parity finding(s) excused by model parity, each in parity-excused.txt; 0 standing; KiCad reported 199, its per-type cap; the rest are judged by model-parity-drc (net_conflict)"
     },
     {
       "name": "engine-drc",
@@ -678,17 +454,17 @@
     {
       "name": "pour",
       "status": "pass",
-      "detail": "measured (figures only, no threshold - G314): regions by layer {\"B.Cu\":10}"
+      "detail": "measured (figures only, no threshold - G314): regions by layer {\"B.Cu\":2}"
     },
     {
       "name": "model",
       "status": "pass",
-      "detail": "no finding against 319 model part(s)"
+      "detail": "no finding against 229 model part(s)"
     },
     {
       "name": "fab-floor-not-relaxed",
       "status": "pass",
-      "detail": "no FAB FLOOR RELAXED in the pour and route-fine-pitch-ties and route-fine-pitch and route and route-closing logs"
+      "detail": "no FAB FLOOR RELAXED in the pour and route and route-closing logs"
     },
     {
       "name": "engine-project-fab-standard",
@@ -697,8 +473,8 @@
     },
     {
       "name": "engine-connected",
-      "status": "fail",
-      "detail": "check_connected.py exit 1 (log engine-check-connected.log)"
+      "status": "pass",
+      "detail": "check_connected.py exit 0 (log engine-check-connected.log)"
     },
     {
       "name": "routed-survey",
@@ -712,8 +488,8 @@
     },
     {
       "name": "kept-parts",
-      "status": "fail",
-      "detail": "60 finding(s) over 96 kept part(s) (kept-parts.txt): U8 pad 8 at (280.4875, 54.128) (net /GND): not joined by copper to 159 of the net's 159 other pad(s) on its board (C12.2, C76.2, J27.GND, TP10.1, ...); U8 pad 16 at (286.2125, 50.878) (net /GND): not joined by copper to 1 of the net's 159 other pad(s) on its board (U8.8); U8 pad 22 at (286.2125, 54.778) (net /GND): not joined by copper to 1 of the net's 159 other pad(s) on its board (U8.8); U8 pad 23 at (286.2125, 55.428) (net /GND): not joined by copper to 1 of the net's 159 other pad(s) on its board (U8.8); C36 pad 2 at (290.425, 56.1) (net /GND): not joined by copper to 1 of the net's 159 other pad(s) on its board (U8.8); C37 pad 2 at (299.975, 43.8) (net /GND): not joined by copper to 1 of the net's 159 other pad(s) on its board (U8.8); and 54 more"
+      "status": "pass",
+      "detail": "6 kept part(s) keep their footprints, nets and reserved space"
     },
     {
       "name": "heights",
@@ -728,7 +504,7 @@
     {
       "name": "faces",
       "status": "pass",
-      "detail": "229 part(s) fitted in seed-default and 90 fitted only in board-codec (held when through-hole), each where it belongs on the top face"
+      "detail": "229 part(s) fitted in seed-default and 0 fitted only in no other configuration (held when through-hole), each where it belongs on the top face"
     },
     {
       "name": "orientations",
@@ -742,10 +518,10 @@
     },
     {
       "name": "model-parity-drc",
-      "status": "fail",
-      "detail": "{\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":164,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":4} against 319 model part(s), KiCad parity not run (report /var/folders/sk/jzwspmzn1g17x97x7s7l_dch0000gn/T/pcb-drc-MJbyxv/drc.json); 4 unconnected item(s) on a board declared routed"
+      "status": "pass",
+      "detail": "{\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":240,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":0} against 229 model part(s), KiCad parity not run (report /var/folders/sk/jzwspmzn1g17x97x7s7l_dch0000gn/T/pcb-drc-R4oc5X/drc.json)"
     }
   ],
-  "verdict": "fail",
+  "verdict": "pass",
   "candidate": "/Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/2/final/h7-seed-bench.kicad_pcb"
 }
