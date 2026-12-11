@@ -40,7 +40,11 @@ describe("RunOptions.fromPlacement", () => {
     expect(first?.name).toBe("place-seed")
     expect(first?.exit).toBeNull()
     expect(first?.deviation ?? "").toContain(`NOT RUN: the placement was taken from ${PLACED_BOARD} (sha256 ${sha256Text(fs.readFileSync(PLACED_BOARD))})`)
-    expect(rest.map((s) => s.name)).toEqual(["pour", "route", "refill"])
+    // R34f: the closing pass is recorded as not run - pt2399-core's policy states no --grid-step, or nothing is open.
+    expect(rest.map((s) => s.name)).toEqual(["pour", "route", "route-closing", "refill"])
+    const closing = rest.find((s) => s.name === "route-closing")
+    expect(closing?.exit).toBeNull()
+    expect(closing?.deviation ?? "").toStartWith("NOT RUN: ")
     for (const s of rest) expect({ step: s.name, flag: s.argv.includes("--no-fix-drc-settings") }).toEqual({ step: s.name, flag: false })
     expect(run.placementGrade).not.toBeNull()
     expect(run.checks.length).toBeGreaterThan(0)

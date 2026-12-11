@@ -27,7 +27,7 @@ for that file, and it goes back to the owner.
 | --- | --- |
 | floorplan-intent.json | `377ab216fb32d3c42ec8bc0fa3920a2964cb366b7b7078ac3c904f54970e1800` |
 | placement-rules.json | `b360ea17b55efb4d45619f9ae984fda8d08b688323e7baf400d356570ebf918e` |
-| placement-policy.json | `8cf42dbdc7d520c4e8583c4ad0e7d242c71c7ecf143c8fe8da7335c5f017da2e` |
+| placement-policy.json | `8515315245ddd4b61d8b206e6d9834a974c49a5031251a81816241c130614be6` |
 | route-fab-floor.txt | `637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007` |
 | h7-seed-bench.kicad_dru | `306069fab0bf0a127b9eb8ede2cac5592a5cd5b9040df42a260952bc7e6739d4` |
 
@@ -70,3 +70,13 @@ with its reason, and it removes or loosens no criterion - the policy's post-cond
 clearance, track width, via size, fab floor, predicate, post-condition or other entry changed; `git diff` on the file
 shows the one added entry and the comma it needs after the entry before it. The table above carries the new sha256 (previously
 `1176a9a7ccfa755641400b58726fabfe74da9b287affabe6b38a16cc7a1ba60e`). The other four files are unchanged.
+
+## Amendment, 2026-12-10: the --grid-step reason widened to the closing pass (G338, ruling R34f)
+
+The `--grid-step` entry's reason text in `operations.route.allowed` now says where the runner uses the option: on the
+fine-pitch passes and on the closing pass, which routes only the nets the whole-board pass left open with every other
+net excluded (docs/h7-seed-bench/decisions.md CR-BENCH-ROUTE-CLOSING). Where an allowed option is used is a stated
+reason, not a criterion. The entry's flag and value (`0.05`) are unchanged, and so is every clearance, width, via size,
+fab floor, predicate and post-condition. G338 is the owner's permission for routing-program options with their reasons
+(their words, *"yes to both"*). The table above carries the new sha256 (previously
+`8cf42dbdc7d520c4e8583c4ad0e7d242c71c7ecf143c8fe8da7335c5f017da2e`). The other four files are unchanged.

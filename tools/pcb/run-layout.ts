@@ -41,6 +41,7 @@ import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-fla
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { layoutCheckNames } from "./run-checks-layout.ts"
 import { FINE_PITCH_FLOOR_KEY, finePassGridStep, finePasses, firstPassVerdict, GRID_STEP_FLAG, literalNetPattern, routeOrder, secondPassNets } from "./route-order.ts"
+import { boardNets, closingPassNets, openNetsOf } from "./route-closing.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
@@ -249,7 +250,29 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     return
   }
 
-  const final = stageBoard(config, routed, path.join(dir, "final"))
+  // THE CLOSING PASS (R34f, ./route-closing.ts): only the nets the whole-board pass left open, at the policy's grid,
+  // every other net hands-off. Not run, and recorded as not run, when nothing is open or the policy states no grid.
+  let closed = routed
+  const open = openNetsOf(route.output, route.log)
+  const closingT = { operation: routeT.operation, label: routeT.label }
+  if (open.length === 0 || gridStep === null) {
+    const why = open.length === 0 ? "the whole-board pass left no net open (its JSON_SUMMARY_MIN)" : `placement-policy.json route.allowed states no ${GRID_STEP_FLAG}, so a closing pass would repeat the whole-board pass's grid`
+    chain.steps.push({ name: "route-closing", argv: [], cwd: dir, exit: null, log: "", template: closingT, deviation: `NOT RUN: ${why} (R34f)` })
+  } else {
+    closed = path.join(steps, "routed-closing.kicad_pcb")
+    const closingArgv = routeArgvFor(routed, closed, closingPassNets(open, boardNets(routed)), gridArgs)
+    const closing = runStep("route-closing", closingArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
+    const closingNote = `CLOSING PASS (R34f, tools/pcb/route-closing.ts): the template's "--nets {net1} {net2}" is the ${open.length} net(s) the whole-board pass left open (${open.join(", ")}, from its JSON_SUMMARY_MIN), and every other net on the board as a "!" pattern route.py never rips; "${GRID_STEP_FLAG} ${gridStep}" and "--fab-overrides <fab floor>" are appended, placement-policy.json route.allowed and route.required`
+    chain.steps.push(record(closing, routeT, [closingNote, keepRoute].filter((n) => n !== null).join("; ")))
+    routeLogs.push({ label: "route-closing", output: closing.output })
+    routeProjects.push({ label: "route-closing", project: path.join(steps, "routed-closing.kicad_pro") })
+    if (closing.exit !== 0 || !fs.existsSync(closed)) {
+      chain.stoppedAt = `route-closing: route.py exited ${String(closing.exit)}`
+      return
+    }
+  }
+
+  const final = stageBoard(config, closed, path.join(dir, "final"))
   const refillT = template(engine, "zone-refill", "refill zones and save the board (kicad-cli, not the engine)")
   const refillArgv = [...fill(engine, refillT, { report: path.join(dir, "final", "refill-drc.rpt"), board: final })]
   const cli = defaultKicadCli()
