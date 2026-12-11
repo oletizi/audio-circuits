@@ -135,3 +135,7 @@ The minimum of `deltaDeg` (the phase error that moves |T| by 0.5 dB at worst ali
 ## Refined G4 sweep (O1)
 
 The g4-refined logs are written as `docs/cat22/data/g4-sim-boost-refined.json` by `bun tools/cat22-reference/write-g4-refined.ts --merged build/g4-merged.json`. The metrics are in `held-out-g4.md`, "Refined sweep (O1)".
+
+## Vendored copy
+
+The fixtures C1-C6 and their README, taken from audio-circuits commit 013aa723d4822280d19488b9ca3a3b2006c5424b, are vendored in acfx at commit dbb1715c6779a7c04c116a530a169162446118eb (branch feature/dolby-a-encoder), under `tests/fixtures/a-type-encoder/reference/`. The copies are byte for byte; `VENDORED.md` there records the source commit, the sha256 of each file, and the tolerances. Refreshing them is an explicit, committed step in acfx.

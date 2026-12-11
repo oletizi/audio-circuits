@@ -488,8 +488,9 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
 
 **Status: C1-C6 generated** (`circuits/cat22/reference/fixtures/`, `reference-curves.md`); the
 timing and phase sensitivity runs and O1's refined sweep are recorded
-(`docs/cat22/data/sensitivity.json`, `docs/cat22/data/g4-sim-boost-refined.json`). Vendoring
-into acfx is open (plan Task 8).
+(`docs/cat22/data/sensitivity.json`, `docs/cat22/data/g4-sim-boost-refined.json`). The fixtures
+are vendored in acfx at commit dbb1715c6779a7c04c116a530a169162446118eb
+(`tests/fixtures/a-type-encoder/reference/`).
 
 - **Starts only when the readiness rule holds** (`refit.md`): both twelve-test gates pass
   (they do), and the operator has disposed of ruling 7 (discharged). The rule holds. O3 is
