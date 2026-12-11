@@ -7,8 +7,8 @@
  *   renders/ and never over an approved file;
  * - the first panel is drawn at the first 5 mm step at or above the proposal's first fit (zone-fit.ts firstFitDepth),
  *   not at OUTLINE_SIZE (180, the approved fallback, which this proposal does not change);
- * - the labels and legend say what the proposal changes: no area in no zone, and the five west-edge wire pad groups
- *   turned to run along the panel edge.
+ * - the labels and legend say what the proposal changes, and the five west-edge wire pad groups are drawn at the
+ *   proposed rotation 0, running along the panel edge (WEST_GROUPS).
  *
  *     bun drafted/h7-seed-bench/h7-seed-bench/proposed-compact/render-intent.ts
  *
@@ -43,7 +43,29 @@ const H = EURORACK_PANEL_SIDE_MM
 /** The approved part gap (placement-rules.json separation.part_to_part; 0 under G341), which the proposal keeps. */
 const GAP = partGapMm(RULES, "proposed-compact/placement-rules.json")
 /** The first depth the proposal's zones meet their necessary conditions, computed as the zone-fit test computes it (R18). */
-const FIRST_FIT = firstFitDepth(INTENT, readBoardBodies(path.join(BOARD_DIR, "h7-seed-bench.kicad_pcb")), GAP).depth
+const BODIES = readBoardBodies(path.join(BOARD_DIR, "h7-seed-bench.kicad_pcb"))
+const FIRST_FIT = firstFitDepth(INTENT, BODIES, GAP).depth
+
+/**
+ * The five west-edge wire pad groups at the proposed rotation 0, each as its courtyard and its pads, read from the
+ * committed board, where they stand unplaced at rotation 0 (refused otherwise, since the offsets below are taken as they
+ * stand). Their positions along the edge are the placer's; the page sets each zone's groups end to end (the 0 mm part
+ * gap), centred on the zone's span of the west edge, at the 0.5 mm setback, and says so in its legend.
+ */
+interface WestGroup { readonly ref: string; readonly w: number; readonly h: number; readonly pads: readonly { readonly x: number; readonly y: number }[] }
+const WEST_GROUPS: readonly (readonly [string, readonly string[]])[] = [["input_path", ["J23", "J24"]], ["centre_west", ["J35"]], ["output_path", ["J25", "J26"]]]
+function westGroup(ref: string): WestGroup {
+  const b = BODIES.find((q) => q.ref === ref)
+  if (b === undefined) throw new Error(`render-intent: ${ref} is not on the committed board`)
+  if (b.rotation !== 0) throw new Error(`render-intent: ${ref} is at rotation ${b.rotation} on the committed board; its pads are drawn from rotation 0, so it is refused rather than turned here`)
+  const ring = b.courtyard[0]
+  if (ring === undefined) throw new Error(`render-intent: ${ref} has no courtyard`)
+  const x0 = Math.min(...ring.map((p) => p.x))
+  const y0 = Math.min(...ring.map((p) => p.y))
+  return { ref, w: Math.max(...ring.map((p) => p.x)) - x0, h: Math.max(...ring.map((p) => p.y)) - y0, pads: b.pads.map((p) => ({ x: p.x - x0, y: p.y - y0 })) }
+}
+/** The setback the page draws the groups at: edge_connectors' overhang 0 keeps a courtyard at least the board's 0.5 edge clearance in. */
+const WEST_SETBACK_MM = 0.5
 /** The size search's first candidate on this proposal: the first 5 mm step at or above the first fit. */
 const FIRST_STEP = Math.ceil(FIRST_FIT / DEPTH_STEP_MM) * DEPTH_STEP_MM
 
@@ -145,6 +167,20 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
   const dx = Math.min(...debug.polygon.map((p) => p.x))
   const dy = Math.max(...debug.polygon.map((p) => p.y))
   text(X(dx), Y(dy) + 20, "debug cable", 15, { fill: "#ef6c00", weight: 700 })
+  // the five west-edge wire pad groups at rotation 0 (WEST_GROUPS): courtyard, pads, ref
+  for (const [zoneName, refs] of WEST_GROUPS) {
+    const z = zones.find((q) => q.name === zoneName)
+    if (z === undefined) throw new Error(`render-intent: zone ${zoneName} is missing`)
+    const groups = refs.map(westGroup)
+    const run = groups.reduce((s, g) => s + g.h, 0)
+    let gy = (z.zone[1] + z.zone[3]) / 2 - run / 2
+    for (const g of groups) {
+      out.push(`<rect x="${f(X(WEST_SETBACK_MM))}" y="${f(Y(gy))}" width="${f(g.w * S)}" height="${f(g.h * S)}" fill="#1b1b1b" fill-opacity="0.15" stroke="#1b1b1b" stroke-width="2"/>`)
+      for (const p of g.pads) out.push(`<circle cx="${f(X(WEST_SETBACK_MM + p.x))}" cy="${f(Y(gy + p.y))}" r="${f(0.85 * S)}" fill="#b08d2e" stroke="#1b1b1b" stroke-width="1"/>`)
+      text(X(WEST_SETBACK_MM + g.w) + 4, Y(gy + g.h / 2) + 5, g.ref, Math.max(12, S), { weight: 700 })
+      gy += g.h
+    }
+  }
   // holes and washer keep-outs
   for (const h of mountingHoles({ x0: 0, y0: 0, x1: w, y1: H }, RULE)) {
     out.push(`<circle cx="${f(X(h.x))}" cy="${f(Y(h.y))}" r="${f((RULE.envelopeDiameterMm / 2) * S)}" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>`)
@@ -182,15 +218,16 @@ const pageW = MARGIN_L + BIG * S_DEEPEST + MARGIN_R + 380
 let y = 120
 panel(FIRST_STEP, S_PROVISIONAL, MARGIN_L, y, `PROPOSED compact revision (G344): the bench board at ${FIRST_STEP} x ${H} mm, seen from above`, `${FIRST_STEP} is the first 5 mm step at or above ${FIRST_FIT.toFixed(1)} mm, the first depth at which every zone meets its necessary conditions at the approved part gap, ${GAP} mm (computed from the parts; necessary, not a guarantee they fit). The approved 180 x 108 layout stays as the fallback.`)
 y += H * S_PROVISIONAL + 240
-panel(BIG, S_DEEPEST, MARGIN_L, y, `The same proposed zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. The columns grow in proportion; the Seed and the 30 mm beside it stay fixed, and the expression zone takes the rest of the Seed's row.")
+panel(BIG, S_DEEPEST, MARGIN_L, y, `The same proposed zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. The columns grow in proportion; the Seed and the 30 mm beside it stay fixed.")
 y += H * S_DEEPEST + 110
 const legend: readonly (readonly [string, string])[] = [
   ["#0b6e75", "Seed socket strips J1, J2 (locked); blue outline: the Daisy Seed plugged in"],
   ["#ef6c00", "dashed orange: the Seed's three volumes - its body, the USB plug's space, the debug cable's connector - and J19's USB plug's space"],
   ["#8e44ad", "USB-C socket J19 (locked, mouth facing the rear edge)"],
   ["#c62828", "red: the four mounting holes' washer keep-outs (7.0 mm)"],
-  ["#f6f1e1", "filled areas: zones, all on the top face, where every part goes; every part of the board is in one zone"],
-  ["#1b1b1b", "Wire pads sit on the edge named in their zone, each group's row of pads running along that edge; four ground loops, one in each corner zone"],
+  ["#f6f1e1", "filled areas: zones, all on the top face, where every part goes; the plain area in the Seed's row, west of the Seed's test pads, is in no zone"],
+  ["#1b1b1b", "grey with gold pads: the five panel-edge wire pad groups J23 J24 J35 J25 J26 at the proposed rotation 0, courtyard and pads, 0.5 mm in from the edge; where along the edge is the placer's, drawn here centred in each zone"],
+  ["#ffffff", "Wire pads sit on the edge named in their zone, each group's row of pads running along that edge; four ground loops, one in each corner zone"],
 ]
 legend.forEach(([c, s], i) => {
   out.push(`<rect x="${MARGIN_L}" y="${y + i * 34 - 18}" width="26" height="22" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="2"/>`)

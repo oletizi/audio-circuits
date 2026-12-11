@@ -78,7 +78,32 @@ function report(label: string, intent: unknown, rules: unknown, rulesPath: strin
 }
 
 report("APPROVED intent", read(path.join(APPROVED_DIR, "floorplan-intent.json")), read(path.join(APPROVED_DIR, "placement-rules.json")), path.join(APPROVED_DIR, "placement-rules.json"))
-report("PROPOSED intent", read(path.join(HERE, "floorplan-intent.json")), read(path.join(HERE, "placement-rules.json")), path.join(HERE, "placement-rules.json"))
+const PROPOSED: unknown = read(path.join(HERE, "floorplan-intent.json"))
+report("PROPOSED intent", PROPOSED, read(path.join(HERE, "placement-rules.json")), path.join(HERE, "placement-rules.json"))
+
+/**
+ * R18's own method at G341's 0 mm, for comparison only (CHANGES.md "Two derivations"): the approved intent's text gives
+ * the fractions it yields, 0.341 / 0.418 / 0.241 (column bounds 0.341 and 0.759), "for the owner, not applied". Here the
+ * approved intent is copied with those bounds put on the column zones, centre_west kept in the west column; nothing
+ * else changes, and nothing is written.
+ */
+const R18_WEST = 0.341
+const R18_EAST = 0.759
+function withColumns(intent: unknown, west: number, east: number): unknown {
+  const copy: unknown = JSON.parse(JSON.stringify(intent))
+  const zones = isRecord(copy) && isRecord(copy["context"]) && isRecord(copy["context"]["outline_derivation"]) ? copy["context"]["outline_derivation"]["zones"] : undefined
+  if (!isRecord(zones)) throw new Error("the approved intent has no context.outline_derivation.zones")
+  const set = (name: string, key: string, value: number): void => {
+    const z = zones[name]
+    if (!isRecord(z)) throw new Error(`zone ${name} is missing`)
+    Object.assign(z, { [key]: value })
+  }
+  for (const n of ["input_path", "centre_west", "output_path"]) set(n, "x1", west)
+  for (const n of ["controls_north", "controls_south"]) { set(n, "x0", west); set(n, "x1", east) }
+  for (const n of ["power", "rear_io"]) set(n, "x0", east)
+  return copy
+}
+report(`R18 at 0 mm (columns ${R18_WEST} / ${R18_EAST}, centre_west in the west column)`, withColumns(read(path.join(APPROVED_DIR, "floorplan-intent.json")), R18_WEST, R18_EAST), read(path.join(APPROVED_DIR, "placement-rules.json")), path.join(APPROVED_DIR, "placement-rules.json"))
 
 console.log("== west junctions: courtyard depth (across the west edge) and length (along it)")
 const groups: readonly (readonly [string, readonly string[], number, number])[] = [
