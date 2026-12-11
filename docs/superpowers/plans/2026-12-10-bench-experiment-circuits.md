@@ -853,8 +853,24 @@ test("the whole pin-6 budget fits, with the margin stated", () => {
   expect(budgetMarginVolts(net, WORST_CORNER, pin6Volts())).toBeCloseTo(0.0416, 3)
 })
 test("the budget holds at both ends of RANGE's travel", () => {
-  // V_CE = V6 - V_F - V_ctrl does not depend on R_sense: assert it is >= 0.5 V at
-  // rangeFraction 0 and 1, which is the property that makes RANGE safe to hand over.
+  // THIS INSTRUCTION ASKED FOR A TEST THAT CANNOT FAIL, and is corrected rather than
+  // deleted because the trap is easy to walk back into. It read: "V_CE = V6 - V_F - V_ctrl
+  // does not depend on R_sense: assert it is >= 0.5 V at rangeFraction 0 and 1, which is the
+  // property that makes RANGE safe to hand over." The first clause is TRUE and is the whole
+  // point - not one of V6, V_F or V_ctrl involves R9 or RV7. Which is exactly why evaluating
+  // V_CE at two range fractions asserts nothing: the function does not read that argument,
+  // so the two calls are the same call, and the test would pass with the sink disconnected.
+  //
+  // The independence is a fact to STATE, in a comment, and it is a stronger statement than
+  // the inequality: no position of the RANGE knob can pull Q1 out of its active region,
+  // because the knob is not in that loop. That is what makes it safe to hand to a person.
+  // Then assert the quantities that DO vary across the travel and could fail - that
+  // sinkMilliamps moves in the direction it should, and that the base drive still clears at
+  // both ends - plus V_CE against the floor as its own property, not as a test of RANGE.
+  //
+  // Third instance in this plan of a test that could not fail: two capacitor part specs that
+  // were field-for-field identical, a resistor spec distinguished only by an MPN, and this.
+  // The first two were caught in review; this one the plan itself prescribed.
 })
 test("raising R11 past 10K fails, and the failure names the control law", () => {
   // withResistance(net, "control_clamp_resistor", 12000): demand 2.6007 V, margin -0.1087.
