@@ -64,7 +64,7 @@ recorded in `docs/standards/pcbway-fab-rules.md`.
 
 `placement-policy.json` gained one entry, in `operations.route.allowed` and nowhere else: `--grid-step`, allowed at
 `0.05` only, with its reason (the router's search grid on the fine-pitch passes; docs/h7-seed-bench/decisions.md
-CR-BENCH-ROUTE-GRID). G338 is the owner's permission for exactly this (his words, *"yes to both"*); the entry in
+CR-BENCH-ROUTE-GRID). G338 is the owner's permission for exactly this (their words, *"yes to both"*); the entry in
 docs/known-gaps.md records what it binds: the bench's policy may list routing-program options the plan needs, each
 with its reason, and it removes or loosens no criterion - the policy's post-conditions and the fab floor stand. No
 clearance, track width, via size, fab floor, predicate, post-condition or other entry changed; `git diff` on the file

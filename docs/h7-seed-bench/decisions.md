@@ -1097,6 +1097,9 @@ does not need to touch it skips ("Skipping 4 already-routed net(s): Already full
 cannot restore is reported open by that same summary and routed again, never excluded as connected on the ties pass's
 word. On the 405 x 108 seed 1 board the ties are /VIN_9V (U15 pins 5/8), /XO_OUT (U8 6/9), Net-(U8-BCK1) (U8 5/10) and
 Net-(U8-LRCK1) (U8 4/11). No net, reference or pin is typed.
+RULING R34b (controller, routing round 2): accepted as a stated pass order. The second fine-pitch pass owns the ties in
+its own scope and may rip and re-route one, because its own summary accounts for every tie; the whole-board pass never
+rips a tie (or any fine-pitch net the second fine-pitch pass fully connected), by R33c's "!" exclusions and R33d.
 WHY, measured: with the 0.05 grid alone the fine-pitch pass left /XO_OUT and Net-(U8-BCK1) open ("Blocking obstacles:
 Net-(U8-BCK1)(2 track, 1 pad)"), and on the board it laid the pin-7 /3V3_CODEC escape ran east under the body (282.2,
 53.4) where the 6/9 tie needs to go. Routed first and alone, all four ties connected (/XO_OUT through a via under the body
