@@ -39,8 +39,8 @@ shasum -a 256 "$work/$board.kicad_sch"
 apply root/01-assemble.json
 (cd "$root" && bun "$pages/root-flags.ts" "$drafted") > "$rep/root/02-pwr-flags.json" || fail "root-flags.ts"
 apply root/02-pwr-flags.json
-# Three flags: one per SHARED_FLAG_HOME entry of tools/pwr-flag-homes.ts, every one homed on the root (six until G343).
-python3 "$pages/root_flag_refs.py" "$work/$board.kicad_sch" 3 || fail "root_flag_refs.py"
+# Four flags: one per SHARED_FLAG_HOME entry of tools/pwr-flag-homes.ts, every one homed on the root (six until G343).
+python3 "$pages/root_flag_refs.py" "$work/$board.kicad_sch" 4 || fail "root_flag_refs.py"
 python3 "$root/draughting/repair/root_pin_justify.py" "$work/$board.kicad_sch" "$rep/root/01-assemble.json" || fail "root_pin_justify.py"
 cp "$work/$board.kicad_sch" "$drafted/$board.kicad_sch"
 (cd "$root" && bun "$pages/kicad-pro.ts" "$drafted" "$drafted") > "$work/$board.kicad_pro" || fail "kicad-pro.ts"

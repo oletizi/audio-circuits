@@ -8,9 +8,9 @@
 | start: each block's draft, `build/draw/h7-seed-bench/<block>/<block>.kicad_sch` as `make draw` writes it (re-papered to US Letter) | the seven `draft_sha` values in `replay.sh` |
 | end of steps 1-3: each block sheet as committed | the seven values in `../RECORD.md`, "Sheets", and `page_sha` in `replay.sh` |
 | start: the root's blank text, `assemble-root.ts blank h7-seed-bench` | `78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac` |
-| end: `h7-seed-bench.kicad_sch`, the root | `c2b37ccfdb405cbb224f340709a1fbde3ff47630953894bbd8dc6f76c97258b3` |
+| end: `h7-seed-bench.kicad_sch`, the root | `96bed0c8a80afd7679784ca6d26b0c3b33ca0d68ebf1d50d4b42b6a160d14934` |
 | the pages' `h7-seed-bench.kicad_pro`, `kicad-pro.ts`'s output (the owner's 2026-12-08 verdict cites it) | `b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a` |
-| end: `h7-seed-bench.kicad_pro` with the board's settings, `tools/board-settings.ts`'s output (plan Task 7, after the verdict) | `588ac26091fe50c27e50817b7e79983657dc6b44c187176aff27b759421c2ce9` |
+| end: `h7-seed-bench.kicad_pro` with the board's settings, `tools/board-settings.ts`'s output (plan Task 7, after the verdict) | `63d5fe4a6fa00b4d91ae504b6895ff826330f2eb4c7856e9dd611b6dd96d03b5` |
 
 ## Replay
 
@@ -37,7 +37,7 @@ bash drafted/h7-seed-bench/h7-seed-bench/repair/replay.sh <work-dir>
    `check`, `draughting/pages/text_edits.py`, and `tools/write-footprints.ts` (the model's footprints into the
    Footprint fields). Then the sheet's sha256 must be its end value and the sheet byte-identical to `../<block>.kicad_sch`.
 4. The root: `assemble-root.ts blank` (its sha256 checked), `assemble-root.ts ops` (`root/01-assemble.json`),
-   `draughting/pages/root-flags.ts` (`root/02-pwr-flags.json`: three flags), `draughting/pages/root_flag_refs.py` (3),
+   `draughting/pages/root-flags.ts` (`root/02-pwr-flags.json`: four flags), `draughting/pages/root_flag_refs.py` (4),
    `draughting/repair/root_pin_justify.py`; the root's sha256 must be its end value and the root byte-identical to
    `../h7-seed-bench.kicad_sch`. Then `draughting/pages/kicad-pro.ts` writes the pages' `.kicad_pro` (no exclusion), checked
    by sha256, and every block sheet must be unchanged.
@@ -48,7 +48,7 @@ bash drafted/h7-seed-bench/h7-seed-bench/repair/replay.sh <work-dir>
 Toolchain: copperhead 0.12.0 and akcli 0.22.0 under `draughting/` (`make draught-doctor` matched every pinned tool),
 kicad-cli 10.0.5, python3, bun. Replayed on 2026-12-07 into a new directory: it reached every sha256, the thirteen
 drafts, the thirteen block sheets, the root and the `.kicad_pro`. After the owner's G343 (plan Task 10; `../RECORD.md`,
-"G343"), the six codec-path blocks are gone and power, seed, audio_in, audio_out and the root are rebuilt; replayed on
+"G343"), the six codec-path blocks are gone and seed, audio_in, audio_out and the root are rebuilt; replayed on
 2026-12-11 into a new directory: it reached every sha256, the seven drafts (each the same bytes as before G343), the seven
 block sheets, the root and both `.kicad_pro` stages. The power page's VIN_9V PWR_FLAG is in its op-list 02
 (`power/02-wire.py`), so the steps are unchanged.

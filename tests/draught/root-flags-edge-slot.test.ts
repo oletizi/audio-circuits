@@ -60,3 +60,12 @@ test("control: when every edge carrying a mid-edge net is taken, the rule refuse
     "no stub label of VIN_A is the top or bottom pin of its sheet edge, and every edge carrying VIN_A already has a flag",
   )
 })
+
+test("rule 2 seats a net with fewer candidate edges first: the bench's VIN_9V on the power sheet's slot, GND on seed's (G343)", async () => {
+  const bench = await loadBoard(path.join(REPO_ROOT, "drafted", "h7-seed-bench", "h7-seed-bench"))
+  const byNet = new Map(rootFlagPlacements(bench.network, bench.name, await flagHomes(bench)).map((p) => [p.net, p]))
+  // power's west edge: box at (7650, 700) mil; seed's at (1700, 700). VIN_9V reaches the power sheet alone.
+  expect(byNet.get("VIN_9V")).toEqual({ net: "VIN_9V", at: [7450, 700], rotation: 0, labelRotation: 180 })
+  expect(byNet.get("GND")).toEqual({ net: "GND", at: [1500, 700], rotation: 0, labelRotation: 180 })
+  // and the pedal, whose two rule-2 nets were placed in name order, places them where it did (the first test above)
+})

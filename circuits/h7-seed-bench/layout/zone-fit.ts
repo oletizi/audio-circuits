@@ -18,7 +18,8 @@
  *   grown; (b) the south edge's wire pads, at the rotation the criteria require (270), in a row `gap` apart
  *   between the two corner holes' courtyards and the gap, and likewise the north edge's.
  * - `firstFitDepth`: the first depth at which THIS intent's zones can each hold their blocks' grown courtyards and each
- *   edge zone its junctions' run. A zone holds its parts only if their grown courtyards fit inside it grown by its 0.5
+ *   edge zone its junctions' run, and no two zones on one face overlap (the engine's intent_zone_overlap; added under
+ *   G343, when the codec_pads zone that had made those depths unresolvable went). A zone holds its parts only if their grown courtyards fit inside it grown by its 0.5
  *   tolerance and the gap/2 growth, so the test is `need <= (w + 1 + gap)(h + 1 + gap)`. It is where the size search
  *   starts (Task 10); above it, the search decides.
  *
@@ -207,11 +208,30 @@ export function zoneFindings(intent: unknown, bodies: readonly FitBody[], w: num
     return [`at ${w.toFixed(1)} the zones do not resolve: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`]
   }
   const zones = new Map<string, readonly number[]>()
+  const sides = new Map<string, string>()
   for (const b of Array.isArray(resolved["blocks"]) ? resolved["blocks"] : []) {
-    if (isRecord(b) && typeof b["name"] === "string" && Array.isArray(b["zone"])) zones.set(b["name"], b["zone"].map(Number))
+    if (isRecord(b) && typeof b["name"] === "string" && Array.isArray(b["zone"])) {
+      zones.set(b["name"], b["zone"].map(Number))
+      sides.set(b["name"], typeof b["side"] === "string" ? b["side"] : "")
+    }
   }
   const { blocks, edges } = parse(intent)
   const out: string[] = []
+  // Two zones on one face that overlap: the engine grades it intent_zone_overlap, an intent no placement can satisfy
+  // (krt py_placer/placement/floorplan.py), so no depth at which it happens is a fit. The resolver does not refuse it.
+  const named = [...zones.keys()]
+  named.forEach((a, i) => {
+    for (const b of named.slice(i + 1)) {
+      const sa = sides.get(a) ?? ""
+      const sb = sides.get(b) ?? ""
+      if (sa !== "" && sb !== "" && sa !== sb) continue
+      const za = zones.get(a) ?? []
+      const zb = zones.get(b) ?? []
+      const dx = Math.min(za[2] ?? 0, zb[2] ?? 0) - Math.max(za[0] ?? 0, zb[0] ?? 0)
+      const dy = Math.min(za[3] ?? 0, zb[3] ?? 0) - Math.max(za[1] ?? 0, zb[1] ?? 0)
+      if (dx > 1e-9 && dy > 1e-9) out.push(`${a} and ${b} overlap by ${(dx * dy).toFixed(2)} mm2 on one face (intent_zone_overlap)`)
+    }
+  })
   for (const block of blocks) {
     const z = zones.get(block.name)
     if (z === undefined) continue

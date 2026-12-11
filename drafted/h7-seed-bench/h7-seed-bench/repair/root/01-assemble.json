@@ -13,7 +13,7 @@
    ],
    "size": [
     1150,
-    900
+    1000
    ],
    "pins": [
     {
@@ -35,34 +35,40 @@
      "offset_mil": 300
     },
     {
-     "name": "VIN_MOD",
+     "name": "VIN_9V",
      "type": "input",
      "side": "left",
      "offset_mil": 400
     },
     {
-     "name": "VMID_PROTO",
+     "name": "VIN_MOD",
      "type": "input",
      "side": "left",
      "offset_mil": 500
     },
     {
-     "name": "V_COIL",
+     "name": "VMID_PROTO",
      "type": "input",
      "side": "left",
      "offset_mil": 600
     },
     {
-     "name": "V_LED",
+     "name": "V_COIL",
      "type": "input",
      "side": "left",
      "offset_mil": 700
     },
     {
-     "name": "V_MIDI",
+     "name": "V_LED",
      "type": "input",
      "side": "left",
      "offset_mil": 800
+    },
+    {
+     "name": "V_MIDI",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 900
     }
    ]
   },
@@ -150,7 +156,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "VIN_MOD",
+   "name": "VIN_9V",
    "at": [
     7450,
     1100
@@ -173,7 +179,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "VMID_PROTO",
+   "name": "VIN_MOD",
    "at": [
     7450,
     1200
@@ -196,7 +202,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "V_COIL",
+   "name": "VMID_PROTO",
    "at": [
     7450,
     1300
@@ -219,7 +225,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "V_LED",
+   "name": "V_COIL",
    "at": [
     7450,
     1400
@@ -242,10 +248,33 @@
   },
   {
    "op": "add_net_label",
-   "name": "V_MIDI",
+   "name": "V_LED",
    "at": [
     7450,
     1500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7650,
+     1600
+    ],
+    [
+     7450,
+     1600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_MIDI",
+   "at": [
+    7450,
+    1600
    ],
    "scope": "local",
    "rotation": 180
@@ -1373,7 +1402,7 @@
    "file": "bypass.kicad_sch",
    "at": [
     7550,
-    1900
+    2000
    ],
    "size": [
     1200,
@@ -1429,40 +1458,17 @@
    "vertices": [
     [
      7550,
-     2000
+     2100
     ],
     [
      7350,
-     2000
+     2100
     ]
    ]
   },
   {
    "op": "add_net_label",
    "name": "FX_IN_L",
-   "at": [
-    7350,
-    2000
-   ],
-   "scope": "local",
-   "rotation": 180
-  },
-  {
-   "op": "add_wire",
-   "vertices": [
-    [
-     7550,
-     2100
-    ],
-    [
-     7350,
-     2100
-    ]
-   ]
-  },
-  {
-   "op": "add_net_label",
-   "name": "FX_IN_R",
    "at": [
     7350,
     2100
@@ -1485,7 +1491,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "FX_OUT_L",
+   "name": "FX_IN_R",
    "at": [
     7350,
     2200
@@ -1508,7 +1514,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "FX_OUT_R",
+   "name": "FX_OUT_L",
    "at": [
     7350,
     2300
@@ -1531,7 +1537,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "GND",
+   "name": "FX_OUT_R",
    "at": [
     7350,
     2400
@@ -1554,7 +1560,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "RELAY_EN",
+   "name": "GND",
    "at": [
     7350,
     2500
@@ -1577,10 +1583,33 @@
   },
   {
    "op": "add_net_label",
-   "name": "V_COIL",
+   "name": "RELAY_EN",
    "at": [
     7350,
     2600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     2700
+    ],
+    [
+     7350,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_COIL",
+   "at": [
+    7350,
+    2700
    ],
    "scope": "local",
    "rotation": 180
@@ -1809,7 +1838,7 @@
    "file": "audio_out.kicad_sch",
    "at": [
     6450,
-    3000
+    3100
    ],
    "size": [
     1350,
@@ -1865,40 +1894,17 @@
    "vertices": [
     [
      6450,
-     3100
+     3200
     ],
     [
      6250,
-     3100
+     3200
     ]
    ]
   },
   {
    "op": "add_net_label",
    "name": "FX_OUT_L",
-   "at": [
-    6250,
-    3100
-   ],
-   "scope": "local",
-   "rotation": 180
-  },
-  {
-   "op": "add_wire",
-   "vertices": [
-    [
-     6450,
-     3200
-    ],
-    [
-     6250,
-     3200
-    ]
-   ]
-  },
-  {
-   "op": "add_net_label",
-   "name": "FX_OUT_R",
    "at": [
     6250,
     3200
@@ -1921,7 +1927,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "GND",
+   "name": "FX_OUT_R",
    "at": [
     6250,
     3300
@@ -1944,7 +1950,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "SEED_AUDIO_OUT_L",
+   "name": "GND",
    "at": [
     6250,
     3400
@@ -1967,7 +1973,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "SEED_AUDIO_OUT_R",
+   "name": "SEED_AUDIO_OUT_L",
    "at": [
     6250,
     3500
@@ -1990,7 +1996,7 @@
   },
   {
    "op": "add_net_label",
-   "name": "VA_PROTO",
+   "name": "SEED_AUDIO_OUT_R",
    "at": [
     6250,
     3600
@@ -2013,10 +2019,33 @@
   },
   {
    "op": "add_net_label",
-   "name": "VMID_PROTO",
+   "name": "VA_PROTO",
    "at": [
     6250,
     3700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6450,
+     3800
+    ],
+    [
+     6250,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VMID_PROTO",
+   "at": [
+    6250,
+    3800
    ],
    "scope": "local",
    "rotation": 180

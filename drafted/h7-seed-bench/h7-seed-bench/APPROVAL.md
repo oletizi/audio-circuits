@@ -25,10 +25,10 @@ for that file, and it goes back to the owner.
 
 | file | sha256 |
 | --- | --- |
-| floorplan-intent.json | `71f850b875151457cd97e954d602b607446c22a4e237e0ed0c78faec51f7b7cf` |
-| placement-rules.json | `2b37f454ebd432175b8a68054013ca317d3ac2aa69d5d7d46ab4bd05eeec1bda` |
-| placement-policy.json | `b49e22dedd0f3c1249385893a3495ab8336b2f737ae1dd0a1d4d4d0279ead737` |
-| route-fab-floor.txt | `637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007` |
+| floorplan-intent.json | `4c0335bb85be649c1e3f0fe551d2c48ff6e27f085e3924e77798a226e921194f` |
+| placement-rules.json | `83b2e017ba3c449be9f3e81f6e791ca9e5e5c96fb1a2cf10e3e55efabfb2b4e1` |
+| placement-policy.json | `16e8d0c800bc2e2d762125a9480ecf3c6c04f7fab30c99dfc3f413565fdd1076` |
+| route-fab-floor.txt | `fa92d3ebba40f71f934b006dbb9dbfeb8ec8814c4091e8f9de6d922b2f1eb0b0` |
 | h7-seed-bench.kicad_dru | `39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097` |
 
 (History: as first recorded on 2026-12-09; later amendments below replace hashes in the table, see the fix-round-1 amendment.) The first four hashes are of the files after one edit made on recording the approval: each file's
@@ -152,3 +152,60 @@ Consequences outside these files: the intent's first fit falls from 148.3 to 139
 - **The "first four hashes" passage under "The files this approval binds" is stale.** It describes the table as first
   recorded on 2026-12-09. Every amendment since then has replaced hashes in that table, and each one records the hashes
   it replaced. Read that passage as history of the first entry, not as a description of the current table.
+
+## Amendment, 2026-12-11: the board codec's footprints taken off the board (G343) - AWAITING THE OWNER
+
+The owner's decision for this board, docs/known-gaps.md G343, their words verbatim:
+
+> let's go with your recommendation
+
+which was to leave the board codec's unfitted surface-mount footprints off the bench board. The spec is amended citing
+G343, and the controller's rulings R37a-R37k carry it into the model, the pages and these criteria; all are recorded in
+docs/h7-seed-bench/decisions.md CR-BENCH-G343, with the change map at docs/h7-seed-bench/g343-change-map.md.
+
+**THE FOUR CHANGED FILES BELOW ARE NOT APPROVED. They await the owner's approval; the 2026-12-09 approval and its
+amendments do not transfer to them.** The table above carries their new sha256s so the record binds the bytes that go to
+the owner.
+
+What changed, and nothing else:
+
+- `floorplan-intent.json`: the blocks `codec_path` (83 surface-mount parts, side B) and `codec_pads` (TP24-TP30) and their
+  zones deleted (the resolver refuses a zone with no block); `decaps.exempt` loses the 17 codec caps (C48-C55, C61-C69)
+  and C1 and C2 (ruling R37g: the exemption's reason, U15, went with the codec path); `envelope.size_bounds_mm.width.min`
+  80.94 to 80.48, the parts' floor re-derived by circuits/h7-seed-bench/layout/zone-fit.ts widthFloor on the board without
+  the parts; and the texts that named them (the envelope's why, where the blocks came from, the zones' description, the
+  decap rule, the status). THE ZONE FRACTIONS ARE RE-DERIVED, NOT CHANGED (ruling R37f): the intent's own stated
+  derivation, run again by this task's drafting step, which is not the layout producer, gives 0.406, 0.337 and 0.257
+  again, since no column held a codec part. The area codec_pads held is in no column's need and is left in no zone. The
+  derivation, the figures at G341's 0 mm for the owner (not applied), and the overlap below 137.2 mm are written out in
+  `context.outline_derivation.why_these_fractions`, "AFTER G343". No other zone, block, edge connector, budget or
+  tolerance changed.
+- `placement-rules.json`: `faces.codec_underside` deleted; `faces.top_face` (no exception), `proximity.decoupling` (17
+  rail-test caps, none exempt; R15's three reference-pin bypasses gone) and `proximity.test_pads` (no codec pads)
+  rewritten; the status. No figure changed, so `h7-seed-bench.kicad_dru`, generated from this file, is byte-identical
+  (`bun circuits/h7-seed-bench/layout/drc-rules.ts` reports it matches).
+- `placement-policy.json`: text only: `operations.place.post_conditions[0].why` (no side-B flip) and
+  `operations.route.allowed[3].reason` (no fine-pitch pass runs on this board since G343); the status. No key, flag or
+  value changed.
+- `route-fab-floor.txt`: comment only: the "WHAT IS NOT HERE" paragraph (no surface-mount part is left) and an amendment
+  note. No key and no value changed.
+- `h7-seed-bench.kicad_dru`: unchanged.
+
+Previously: floorplan-intent.json `71f850b875151457cd97e954d602b607446c22a4e237e0ed0c78faec51f7b7cf`, placement-rules.json
+`2b37f454ebd432175b8a68054013ca317d3ac2aa69d5d7d46ab4bd05eeec1bda`, placement-policy.json
+`b49e22dedd0f3c1249385893a3495ab8336b2f737ae1dd0a1d4d4d0279ead737`, route-fab-floor.txt
+`637984b8d1dc8a2ff60248a1249ef77d936d3a43735e655557a4881264b85007`.
+
+Consequences outside these files:
+
+- The intent's first fit is 137.3 (it was 139.7, binding codec_pads). Below 137.2 the top-face zones centre_west and
+  seed_side overlap, which the engine grades as intent_zone_overlap; codec_pads had made those depths unresolvable, and
+  zone-fit.ts now counts the overlap among the first fit's necessary conditions. The zones' needs alone first fit at
+  130.1. So `OUTLINE_SIZE` and the size search's lower bound stay 140 x 108 (ruling R37h says the provisional size
+  follows the first fit; the change map's 135 was computed without the overlap), and the committed board was
+  repopulated without the 90 parts and its geometry written at 140.
+- **`renders/intent.png` is redrawn** by `bun docs/h7-seed-bench/intent-render/intent.ts` without the codec zones:
+  sha256 `e0085d991a7022ec5a9928ad01789164ec2f20aaafeb085ff5cd624e1ea7414e`. It has NOT been shown to the owner and is
+  NOT approved; neither the 150 page's approval nor anything else transfers to it. It supersedes the G341 redraw
+  (`1111283d...`), which also had not been shown. It goes to the owner with a question only, and their verdict is
+  recorded here when given.

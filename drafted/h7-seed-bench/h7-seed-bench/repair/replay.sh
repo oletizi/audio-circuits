@@ -47,7 +47,7 @@ draft_sha() {
 }
 page_sha() {
   case "$1" in
-    power) echo 757b384fad032c933d1a7b08eda395bea57b9716d27ca1221bbce40a0b632d51 ;;
+    power) echo 5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3 ;;
     seed) echo b11ef0787ae1cb1f8a74439c2112a809a7c4c103436bb25467f756218bcc36d0 ;;
     bypass) echo ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb ;;
     audio_in) echo 719ad34828050959fd102ff5dcb9254230d5c9a5d905541e45de17d0ceb101fb ;;
@@ -58,11 +58,11 @@ page_sha() {
   esac
 }
 ROOT_BLANK=78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac
-ROOT=c2b37ccfdb405cbb224f340709a1fbde3ff47630953894bbd8dc6f76c97258b3
+ROOT=96bed0c8a80afd7679784ca6d26b0c3b33ca0d68ebf1d50d4b42b6a160d14934
 # The project file in two stages: kicad-pro.ts's, the pages' own (the owner's 2026-12-08 verdict cites it), then
 # board-settings.ts's, which adds the board's settings (plan Task 7, after that verdict and not covered by it).
 PAGES_PRO=b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a
-ROOT_PRO=588ac26091fe50c27e50817b7e79983657dc6b44c187176aff27b759421c2ce9
+ROOT_PRO=63d5fe4a6fa00b4d91ae504b6895ff826330f2eb4c7856e9dd611b6dd96d03b5
 
 [ "$#" -eq 1 ] || fail "expected one argument, a new or empty work directory; got $#"
 mkdir -p "$1"
@@ -169,8 +169,8 @@ for b in $BLOCKS; do
   repair_block "$b"
 done
 
-# 4. The root, as the box version's: assemble-root.ts's starting text and op-list, the three root-held
-#    PWR_FLAGs (root-flags.ts, tools/pwr-flag-homes.ts; six until G343), their references renamed #FLG01 to #FLG03,
+# 4. The root, as the box version's: assemble-root.ts's starting text and op-list, the four root-held
+#    PWR_FLAGs (root-flags.ts, tools/pwr-flag-homes.ts; six until G343), their references renamed #FLG01 to #FLG04,
 #    every sheet pin's name justified into its box, and the .kicad_pro (no exclusion). Every block
 #    sheet must be unchanged by it.
 mkdir -p "$work/repair/root"
@@ -183,7 +183,7 @@ apply "$board.kicad_sch" root/01-assemble.json
 (cd "$root" && bun "$pages/root-flags.ts" "$drafted") > "$work/repair/root/02-pwr-flags.json" || fail "root-flags.ts failed"
 same root/02-pwr-flags.json
 apply "$board.kicad_sch" root/02-pwr-flags.json
-python3 "$pages/root_flag_refs.py" "$work/$board.kicad_sch" 3 || fail "root_flag_refs.py failed"
+python3 "$pages/root_flag_refs.py" "$work/$board.kicad_sch" 4 || fail "root_flag_refs.py failed"
 python3 "$root/draughting/repair/root_pin_justify.py" "$work/$board.kicad_sch" "$work/repair/root/01-assemble.json" || fail "root_pin_justify.py failed"
 check "$board.kicad_sch" "root, blank to step 5" "$ROOT"
 cmp -s "$work/$board.kicad_sch" "$drafted/$board.kicad_sch" || fail "the replayed $board.kicad_sch differs from the committed root"

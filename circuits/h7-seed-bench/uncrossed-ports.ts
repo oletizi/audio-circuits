@@ -6,7 +6,7 @@
  * power's VIN_9V (the codec LDO is gone), seed's 3V3_D (the SAI isolator is gone; the Seed's pad and its test pad are
  * both the seed block's), and audio_in's CODEC_IN_x and audio_out's CODEC_OUT_x (each now reaches only its selector's
  * codec position and the bias resistor beside it). A port kept on such a net draws a hierarchical label on its page
- * and a sheet pin on the root with nothing on its other end.
+ * and a sheet pin on the root with nothing on its other end. Five are pruned; VIN_9V is kept (board.ts KEPT_UNCROSSED_PORTS).
  *
  * WHY HERE AND NOT IN EACH BLOCK. A block cannot see the board's test pads (`./test-points.ts` adds them to the composed
  * board), and the seed block's 3V3_D reaches only the Seed's pad until its test pad joins it: dropped from the block's
@@ -25,6 +25,9 @@
  * two pins and nothing else on the root, and kicad-cli 10.0.5 reports `label_dangling` ("Label not connected"), an ERC
  * error and so a ground to withhold the page (EVALUATING-DRAWINGS.md section 3). USB_EN_N's label on its stub is only
  * `isolated_pin_label`, a warning, because its net has one pin.
+ *
+ * A PORT NAMED IN `kept` IS NOT PRUNED, each for a reason its caller states (board.ts KEPT_UNCROSSED_PORTS). On this
+ * board that is VIN_9V alone; see there.
  */
 import type { Component, Connection, Network, Unit } from "../../lib/model/index.ts"
 
@@ -54,7 +57,7 @@ function blocksOnNets(network: Network): ReadonlyMap<string, ReadonlySet<string>
 }
 
 /** The parent nets to rename, each to the block-local name `include()` would have given it. */
-export function uncrossedPorts(network: Network): ReadonlyMap<string, string> {
+export function uncrossedPorts(network: Network, kept: ReadonlySet<string>): ReadonlyMap<string, string> {
   const on = blocksOnNets(network)
   const boardPorts = new Set(Object.values(network.ports))
   const renames = new Map<string, string>()
@@ -64,7 +67,7 @@ export function uncrossedPorts(network: Network): ReadonlyMap<string, string> {
       if (blocks === undefined) {
         throw new Error(`uncrossed-ports: block "${b.prefix}" port "${port}" is bound to "${parent}", which no component pin sits on; a port must reach a pin`)
       }
-      if (boardPorts.has(parent) || blocks.size !== 1 || !blocks.has(b.prefix)) continue
+      if (boardPorts.has(parent) || kept.has(parent) || blocks.size !== 1 || !blocks.has(b.prefix)) continue
       renames.set(parent, `${b.prefix}_${port}`)
     }
   }
@@ -97,8 +100,8 @@ export function withNetsRenamed(network: Network, renames: ReadonlyMap<string, s
 }
 
 /** `network` with every uncrossed block port pruned and its net renamed; see the module comment. */
-export function withUncrossedPortsPruned(network: Network): Network {
-  const renames = uncrossedPorts(network)
+export function withUncrossedPortsPruned(network: Network, kept: ReadonlySet<string>): Network {
+  const renames = uncrossedPorts(network, kept)
   if (renames.size === 0) return network
   const renamed = withNetsRenamed(network, renames)
   return {

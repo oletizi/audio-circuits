@@ -1793,6 +1793,16 @@
   },
   {
    "op": "add_net_label",
+   "name": "VIN_9V",
+   "at": [
+    3100,
+    2200
+   ],
+   "scope": "local",
+   "rotation": 90
+  },
+  {
+   "op": "add_net_label",
    "name": "V_COIL",
    "at": [
     5600,
@@ -1867,14 +1877,6 @@
    "date": "2026-12-07",
    "rev": "A",
    "comment1": "generated - do not edit"
-  },
-  {
-   "op": "place_pwr_flag",
-   "at": [
-    3100,
-    2200
-   ],
-   "rotation": 0
   }
  ]
 }

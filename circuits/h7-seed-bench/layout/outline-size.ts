@@ -119,13 +119,15 @@ export const OUTLINE_SIZE: { readonly width: number; readonly height: number; re
   width: 140,
   height: EURORACK_PANEL_SIDE_MM,
   source:
-    "provisional, for the criteria render: CR-BENCH-OUTLINE-SEARCH's lower bound, not a searched size. Of the 319 part footprints on the " +
-    "committed board (pcbnew, measured at Task 8 fix round 1), 236 are top-face only with 8596.6 mm^2 of courtyard and 83 are the codec's " +
-    "either-face surface-mount footprints with 720.0, 9316.7 in all: max(8596.6 / 108 = 79.60, 9316.7 / 216 = 43.13) = 79.60, rounded " +
-    "up to the next 5 mm = 80 deep. The approved intent's zones first meet their necessary conditions (each block's courtyards grown " +
-    "by half the approved part gap a side, each edge zone's wire-pad run) at 139.7 deep, as tests/circuits/h7-seed-bench-zone-fit.test.ts " +
-    "reports from ./zone-fit.ts firstFitDepth (controller ruling R18), so the provisional depth is the first 5 mm step at or above it, 140. " +
-    "It was 148.3 and 150 at G315's 2 mm (Task 9 fix round 2) until the owner's G341 made the gap 0 on this board (courtyards may touch; " +
-    "docs/h7-seed-bench/decisions.md CR-BENCH-PART-SPACING-COURTYARD). Task 10's size search starts there and replaces this with the first " +
-    "size the placer and router both pass at.",
+    "provisional, for the criteria render: CR-BENCH-OUTLINE-SEARCH's lower bound, not a searched size. Since the owner's G343 took " +
+    "the board codec's 90 parts off the board, all 229 part footprints are top-face parts, with 8547.5 mm^2 of courtyard " +
+    "(pcbnew, measured on the board repopulated at h7 Seed bench plan Task 10): 8547.5 / 108 = 79.14, rounded up to the next 5 mm = " +
+    "80 deep. The approved intent's zones first meet their necessary conditions (each block's courtyards grown by half the approved " +
+    "part gap a side, each edge zone's wire-pad run, and no two zones on one face overlapping) at 137.3 deep, as " +
+    "tests/circuits/h7-seed-bench-zone-fit.test.ts reports from ./zone-fit.ts firstFitDepth (controller ruling R18), so the " +
+    "provisional depth is the first 5 mm step at or above it, 140. Below 137.3 the west column's centre_west (to 0.406 of the " +
+    "depth) runs into seed_side (from 81.5 mm off the east edge); until G343 the codec_pads zone between them made those depths " +
+    "unresolvable, and the first fit was 139.7, binding codec_pads. Without the overlap condition the zones' needs alone first fit " +
+    "at 130.1 (controls_north's wire pads). It was 148.3 and 150 at G315's 2 mm (Task 9 fix round 2) until the owner's G341 made " +
+    "the gap 0 on this board. Task 10's size search starts there and replaces this with the first size the placer and router both pass at.",
 }

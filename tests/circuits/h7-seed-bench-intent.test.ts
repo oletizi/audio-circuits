@@ -18,7 +18,6 @@ import fs from "node:fs"
 import path from "node:path"
 import { h7SeedBench, PAGE_GROUPS } from "../../circuits/h7-seed-bench/board.ts"
 import { DESIGNATORS } from "../../circuits/h7-seed-bench/designators.ts"
-import { CODEC_PATH_IDS } from "../../circuits/h7-seed-bench/manifest.ts"
 import { POWER_NETS } from "../../circuits/h7-seed-bench/layout/net-classes.ts"
 import { DEPTH_STEP_MM, EURORACK_MAX_DEPTH_MM, EURORACK_PANEL_SIDE_MM } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
 import { seedPose } from "../../circuits/h7-seed-bench/layout/seed-pose.ts"
@@ -26,6 +25,9 @@ import { benchSocketPoses, socketPad } from "../../circuits/h7-seed-bench/layout
 import { benchSeedOutline } from "../../circuits/h7-seed-bench/layout/volumes.ts"
 import { resolveIntentZones, type Bounds } from "../../tools/pcb/resolve-intent-zones.ts"
 import { declaredSizeBounds, requireDeclaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
+import { zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
+import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const FILE = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench/floorplan-intent.json")
 const RAW: unknown = JSON.parse(fs.readFileSync(FILE, "utf8"))
@@ -49,7 +51,6 @@ const NETWORK = h7SeedBench()
 const PREFIXES = Object.keys(PAGE_GROUPS)
 const pageOf = (id: string): string => PREFIXES.filter((p) => id.startsWith(`${p}_`)).sort((a, b) => b.length - a.length)[0] ?? `<no page: ${id}>`
 const refOf = (id: string): string => DESIGNATORS[id] ?? `<no designator: ${id}>`
-const CODEC = new Set(CODEC_PATH_IDS)
 const EXPRESSION = ["io_jn_exp", "io_u_exp", "io_r_ref", "io_r_tip", "io_r_tip_pd", "io_r_expin", "io_r_exp_out", "io_r_det", "io_r_det_pd", "io_c_ring", "io_c_tip", "io_c_exp", "io_c_exp_out", "io_d_refblk", "io_d_rclamp"]
 const RELAY_DRIVER = ["bypass_q_byp", "bypass_r_relay_en", "bypass_r_bpd"]
 const SEED_SIDE = ["io_r_hwrev_top", "io_r_hwrev_bottom", "io_c_hwrev", "io_j_spare", "seed_tp_3v3_d", "seed_tp_vref_a"]
@@ -60,7 +61,6 @@ function expectedBlock(id: string): string {
   const page = pageOf(id)
   const loop = LOOPS[id]
   if (loop !== undefined) return loop
-  if (CODEC.has(id)) return /_tp_/.test(id) ? "codec_pads" : "codec_path"
   if (EXPRESSION.includes(id) || RELAY_DRIVER.includes(id)) return "centre_west"
   if (SEED_SIDE.includes(id)) return "seed_side"
   if (id === "io_j_usb") return "usb_receptacle"
@@ -84,20 +84,20 @@ test("every model part is in exactly one block, the block its note's cut gives",
     placed.set(r, b.name)
   }
   const expected = new Map(NETWORK.components.map((c) => [refOf(c.id), expectedBlock(c.id)]))
-  expect(placed.size).toBe(319)
+  expect(placed.size).toBe(229)
   expect(Object.fromEntries([...placed].sort())).toEqual(Object.fromEntries([...expected].sort()))
 })
 
-test("the codec path's surface-mount footprints are the only underside block; every other block is on the top face", () => {
-  expect(BLOCKS.filter((b) => b.side === "B").map((b) => b.name)).toEqual(["codec_path"])
-  expect(BLOCKS.filter((b) => b.side !== "F" && b.side !== "B")).toEqual([])
+test("every block is on the top face: the codec path's underside block went with G343, and its test pads' block too", () => {
+  expect(BLOCKS.filter((b) => b.side !== "F").map((b) => b.name)).toEqual([])
+  expect(BLOCKS.map((b) => b.name).filter((n) => n.startsWith("codec"))).toEqual([])
 })
 
 const BOUNDS = declaredSizeBounds(RAW, FILE)
 const MIN = BOUNDS?.width.min ?? NaN
 
 test("the envelope is the Eurorack bounds the size search steps through, with the panel on the west edge (R2) and the parts' floor (R18; h7-seed-bench-zone-fit.test.ts re-derives it)", () => {
-  expect(BOUNDS).toEqual({ width: { min: 80.94, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
+  expect(BOUNDS).toEqual({ width: { min: 80.48, max: EURORACK_MAX_DEPTH_MM }, height: { min: EURORACK_PANEL_SIDE_MM, max: EURORACK_PANEL_SIDE_MM }, panelEdge: "west" })
 })
 
 /** Every depth the size search can stage: 80 (its area bound) up in 5 mm steps, and the maximum. */
@@ -106,8 +106,10 @@ const H = EURORACK_PANEL_SIDE_MM
 /**
  * Whether the intent's zones resolve at depth `w`: undefined when they do, the resolver's refusal when they do not.
  * At G315's 2 mm the declared width.min (the parts' floor, R18) was above the depth the zones first resolve at, so every
- * depth at or above it resolved. G341 lowered the parts' floor to 80.94, below the zones' own: the codec_pads zone is
- * empty or inverted below 137.3, so those depths are refused by the resolver, by name, rather than by the bound.
+ * depth at or above it resolved. G341 lowered the parts' floor to 80.94, below the zones' own: the codec_pads zone was
+ * empty or inverted below 137.3, so those depths were refused by the resolver, by name. G343 took codec_pads away (and
+ * the floor to 80.48): every depth at or above the floor now resolves, and below 137.2 centre_west and seed_side overlap,
+ * which zone-fit.ts's zoneFindings reports (the engine's intent_zone_overlap) rather than the resolver.
  */
 function refusal(w: number): string | undefined {
   try {
@@ -126,29 +128,33 @@ test("every candidate depth below the zones' floor is refused by name; every one
     if (w < MIN) expect(() => requireDeclaredSizeBounds(RAW, bounds, FILE, "candidate")).toThrow(/width/)
     else expect(requireDeclaredSizeBounds(RAW, bounds, FILE, "candidate")?.width.min).toBe(MIN)
   }
-  expect(DEPTHS[0]).toBe(140)
+  expect(DEPTHS[0]).toBe(85)
 })
 
-test("between the parts' floor and the zones' own, every candidate depth is refused by the resolver naming the codec_pads zone; from the first that resolves, all do", () => {
-  const above = ALL_DEPTHS.filter((w) => w >= MIN)
-  const first = DEPTHS[0] ?? NaN
-  for (const w of above) {
-    if (w < first) expect(refusal(w)).toMatch(/codec_pads is empty or inverted/)
-    else expect(refusal(w)).toBeUndefined()
+const BODIES = readBoardBodies(path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb"))
+const RULES_PATH = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench/placement-rules.json")
+const GAP = partGapMm(JSON.parse(fs.readFileSync(RULES_PATH, "utf8")), RULES_PATH)
+const overlapsAt = (w: number): readonly string[] => zoneFindings(RAW, BODIES, w, GAP).filter((f) => f.includes("intent_zone_overlap"))
+/** The candidate depths at which no two zones on one face overlap (the engine grades an overlap intent_zone_overlap). */
+const CLEAR_DEPTHS: readonly number[] = DEPTHS.filter((w) => overlapsAt(w).length === 0)
+
+test("below 137.2 every overlap is centre_west's, into seed_side (and at 85 the seed zone), the area codec_pads held having no width; from 140 there is none", () => {
+  for (const w of DEPTHS) {
+    const found = overlapsAt(w)
+    // at 85 centre_west reaches the seed zone too (0.406 x 85 = 34.5 > 85 - 51.5 = 33.5)
+    if (w < 81.5 / (1 - 0.406)) expect([w, found.some((f) => f.startsWith("centre_west and seed_side overlap")), found.every((f) => f.includes("centre_west"))]).toEqual([w, true, true])
+    else expect([w, found]).toEqual([w, []])
   }
-  expect(above[0]).toBe(85)
-})
+  expect(CLEAR_DEPTHS[0]).toBe(140)
+}, 60000)
 
-test("beside means within reach: seed_side within 30 of the Seed, codec_pads wholly over the codec path, the relay driver in the relays' column", () => {
+test("beside means within reach: seed_side within 30 of the Seed, the relay driver in the relays' column", () => {
   for (const w of DEPTHS) {
     const b = resolvedAt(w)
     const side = zoneOf(b, "seed_side")
     const seed = zoneOf(b, "seed")
     expect(((seed[0] ?? 0) - (side[0] ?? 0))).toBeCloseTo(30, 6)
     expect(side[2]).toBe(seed[0])
-    const pads = zoneOf(b, "codec_pads")
-    const codec = zoneOf(b, "codec_path")
-    expect([(pads[0] ?? 0) >= (codec[0] ?? 0), (pads[2] ?? 0) <= (codec[2] ?? 0), (pads[1] ?? 0) >= (codec[1] ?? 0), (pads[3] ?? 0) <= (codec[3] ?? 0)]).toEqual([true, true, true, true])
     const west = zoneOf(b, "centre_west")
     expect([west[0], west[2]]).toEqual([zoneOf(b, "input_path")[0], zoneOf(b, "input_path")[2]])
     expect([west[0], west[2]]).toEqual([zoneOf(b, "output_path")[0], zoneOf(b, "output_path")[2]])
@@ -163,7 +169,7 @@ const zoneOf = (blocks: readonly Block[], name: string): readonly number[] => {
 const overlap = (a: readonly number[], b: readonly number[]): number =>
   Math.max(0, Math.min(a[2] ?? 0, b[2] ?? 0) - Math.max(a[0] ?? 0, b[0] ?? 0)) * Math.max(0, Math.min(a[3] ?? 0, b[3] ?? 0) - Math.max(a[1] ?? 0, b[1] ?? 0))
 
-test("at every candidate depth every zone resolves inside the outline and no two zones on one face overlap", () => {
+test("at every candidate depth every zone resolves inside the outline, and from 140 no two zones on one face overlap", () => {
   for (const w of DEPTHS) {
     const all = resolvedAt(w)
     // every block has a zone but J19's anchor block, whose courtyard stands past the outline by design
@@ -175,7 +181,7 @@ test("at every candidate depth every zone resolves inside the outline and no two
       expect([w, b.name, inside]).toEqual([w, b.name, true])
     }
     for (const [i, a] of blocks.entries()) for (const b of blocks.slice(i + 1)) {
-      if (a.side !== b.side) continue
+      if (a.side !== b.side || !CLEAR_DEPTHS.includes(w)) continue
       expect([w, a.name, b.name, overlap(zoneOf(blocks, a.name), zoneOf(blocks, b.name))]).toEqual([w, a.name, b.name, 0])
     }
   }
@@ -229,16 +235,16 @@ test("every junction group and J19 is declared on an edge that its block's zone 
   }
 })
 
-test("the decap rule binds the rail-test caps and R29's three reference bypasses, less the stated C1 and C2", () => {
+test("the decap rule binds every rail-test cap and exempts every other: C1 and C2 bound since G343 (R37g), R29's bypasses gone with the codec", () => {
   const decaps = isRecord(RAW) ? RAW["decaps"] : undefined
   const exempt = isRecord(decaps) && Array.isArray(decaps["exempt"]) ? decaps["exempt"].map(String) : []
   const rails = new Set(POWER_NETS.filter((n) => n !== "GND"))
-  const R29 = ["C40", "C41", "C60"]
   const caps = NETWORK.components.filter((c) => c.kind === "capacitor")
   const bound = caps.filter((c) => {
     const nets = c.units.flatMap((u) => Object.values(u.pins)).map((p) => (p.kind === "net" ? p.net : "NC"))
     return nets.includes("GND") && nets.some((n) => rails.has(n))
   }).map((c) => refOf(c.id))
-  const expectedExempt = caps.map((c) => refOf(c.id)).filter((r) => !bound.includes(r) && !R29.includes(r))
-  expect([...exempt].sort()).toEqual([...expectedExempt, "C1", "C2"].sort())
+  const expectedExempt = caps.map((c) => refOf(c.id)).filter((r) => !bound.includes(r))
+  expect([...exempt].sort()).toEqual([...expectedExempt].sort())
+  expect([...bound].sort()).toEqual(["C1", "C19", "C2", "C20", "C21", "C22", "C3", "C31", "C32", "C33", "C34", "C4", "C5", "C7", "C8", "C85", "C86"])
 })

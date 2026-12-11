@@ -17,14 +17,14 @@ how the pages connect (`tests/circuits/drafted-kicad-round-trip.test.ts`, the `h
 `sh draughting/pages/verify-root.sh drafted/h7-seed-bench/h7-seed-bench`). Each block page is checked against its own
 block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-bench/h7-seed-bench <block> <sheet>` (all seven:
 `sh repair/tools/verify-all.sh <out-dir>`). The board's tables for those tools are in `repair/tools/`:
-`pwr-flag-homes.ts` (three nets flagged on the root and one, VIN_9V, on the power page; six on the root until G343),
+`pwr-flag-homes.ts` (four nets flagged on the root; six until G343),
 `cross-page-drivers.ts` (one entry; eight until G343), `erc-allowances.ts` (none) and `title_block.py`, each copied from
 the box version's.
 
 **Every page here carried the owner's verdict, 2026-12-08, verbatim: *"schematics approved"*,** read as covering all
-fourteen sheets shown, bound to their sha256s. **Since G343 (below) only bypass, panel and io still carry it, at the
-sha256s below; the root, power, seed, audio_in and audio_out are redrawn and await the owner, and the six codec-path
-pages are gone.** A page's status changes only when the owner records a verdict on its
+fourteen sheets shown, bound to their sha256s. **Since G343 (below) power, bypass, panel and io still carry it, at the
+sha256s below (unchanged bytes); the root, seed, audio_in and audio_out are redrawn and await the owner, and the six
+codec-path pages are gone.** A page's status changes only when the owner records a verdict on its
 sha256 (`EVALUATING-DRAWINGS.md` §5); `docs/schematic/verdicts.md` (the h7-seed-bench entry) is the authority for it. A
 change to any sheet's bytes leaves that sheet without a verdict until the owner gives a new one.
 
@@ -36,26 +36,30 @@ The owner's decision G343 (`docs/known-gaps.md`, 2026-12-11) leaves the board co
 - **Six pages left the project**: codec, codec_sup, sai_iso, adc_drv, supply and diff, each with its `.svg`, its
   `renders/<page>.png` and its `repair/<page>/`. Each carried the 2026-12-08 verdict; deleting a page is not a new drawing,
   but the owner is told the set shrank, with the new root.
-- **The root is redrawn** by the same fixed rule (`assemble-root.ts`), with seven sheet symbols, and three root-held
-  PWR_FLAGs (GND, VREF_A, V_MIDI) where it had six.
-- **Four block pages change** because six of their ports no longer cross a block boundary and were pruned (ruling R37e,
-  `circuits/h7-seed-bench/uncrossed-ports.ts`): power (VIN_9V), seed (3V3_D), audio_in (CODEC_IN_L, CODEC_IN_R) and
-  audio_out (CODEC_OUT_L, CODEC_OUT_R). Each such net is now its page's own, drawn as wire with no label:
+- **The root is redrawn** by the same fixed rule (`assemble-root.ts`), with seven sheet symbols, and four root-held
+  PWR_FLAGs (GND, VIN_9V, VREF_A, V_MIDI) where it had six. VIN_9V now reaches the power sheet alone, whose slot GND's
+  flag took under rule 2 of `draughting/pages/root-flags.ts`; that rule now seats a net with fewer candidate edges first
+  (VIN_9V on the power sheet's slot, GND on the seed sheet's), which leaves every other board's root flags unchanged
+  (checked: the module, pedal, carrier and box version regenerate byte-identical op-lists).
+- **Three block pages change** because five of their ports no longer cross a block boundary and were pruned (ruling R37e,
+  `circuits/h7-seed-bench/uncrossed-ports.ts`): seed (3V3_D), audio_in (CODEC_IN_L, CODEC_IN_R) and audio_out
+  (CODEC_OUT_L, CODEC_OUT_R). Each such net is now its page's own, drawn as wire with no label:
   - audio_in, audio_out: each selector's pin 3 runs to its bias resistor and ends there (R15, R24; R32, R40); the run on to a
     label is gone.
   - seed: J2.18's stub runs west to TP14's column and turns up into TP14; the run on to a label is gone.
-  - power: the stub that carried VIN_9V's label carries VIN_9V's PWR_FLAG (it moved from the root, since the root no longer
-    has the net; `repair/power/02-wire.py`, `VIN_9V_FLAG`, and `PRIVATE_FLAGS` in `repair/tools/pwr-flag-homes.ts`).
   The make-draw drafts and intents of every remaining page are byte-identical to the ones recorded before G343; only the
   repair differs.
-- bypass, panel and io are unchanged, byte for byte, and keep their verdict.
+- **VIN_9V keeps its port** (a departure from R37e, `circuits/h7-seed-bench/board.ts` KEPT_UNCROSSED_PORTS): pruned, its
+  PWR_FLAG had to move onto the power page's own unlabelled net, and KiCad 10.0.5's DRC schematic parity then named that
+  net after the flag ("unconnected-(#PWR01-Pad1)") where the netlist export the board is populated from names it
+  Net-(D2-K), failing parity on all six of its pads. Kept, the power page is byte-identical to the approved one.
+- power, bypass, panel and io are unchanged, byte for byte, and keep their verdict.
 
-**Each changed sheet's previous owner verdict does not carry over: the root, power, seed, audio_in and audio_out await the
+**Each changed sheet's previous owner verdict does not carry over: the root, seed, audio_in and audio_out await the
 owner.** `docs/schematic/verdicts.md` is not edited; a new verdict is recorded there when the owner gives one.
 
 The pages' `.kicad_pro` from `kicad-pro.ts` is unchanged (`b114d7ad...`). The committed `.kicad_pro` with the board's settings
-is regenerated (`588ac260...`): its Power patterns lose `/3V3_D`, `/5V_A`, `/5V_A_CODEC` and `/3V3_CODEC`, and VIN_9V's is
-now `Net-(D2-K)`, the name KiCad gives the power page's own unlabelled net
+is regenerated (`63d5fe4a...`): its Power patterns lose `/3V3_D`, `/5V_A`, `/5V_A_CODEC` and `/3V3_CODEC`
 (`circuits/h7-seed-bench/layout/net-classes.ts`). The board's netlist `tests/fixtures/h7-seed-bench.net` is regenerated
 (`make -C boards/h7-seed-bench netlist-agrees`).
 
@@ -63,8 +67,8 @@ now `Net-(D2-K)`, the name KiCad gives the power page's own unlabelled net
 
 | sheet | role | sha256 | status |
 | --- | --- | --- | --- |
-| `h7-seed-bench.kicad_sch` | root | `c2b37ccfdb405cbb224f340709a1fbde3ff47630953894bbd8dc6f76c97258b3` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `51e9023df2180a5f...`) |
-| `power.kicad_sch` | block power | `757b384fad032c933d1a7b08eda395bea57b9716d27ca1221bbce40a0b632d51` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `5e14eb3498f4e8df...`) |
+| `h7-seed-bench.kicad_sch` | root | `96bed0c8a80afd7679784ca6d26b0c3b33ca0d68ebf1d50d4b42b6a160d14934` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `51e9023df2180a5f...`) |
+| `power.kicad_sch` | block power | `5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3` | approved 2026-12-08 (*"schematics approved"*); unchanged by G343 |
 | `seed.kicad_sch` | block seed | `b11ef0787ae1cb1f8a74439c2112a809a7c4c103436bb25467f756218bcc36d0` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `95b74408f80253b3...`) |
 | `bypass.kicad_sch` | block bypass | `ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb` | approved 2026-12-08 (*"schematics approved"*) |
 | `audio_in.kicad_sch` | block audio_in | `719ad34828050959fd102ff5dcb9254230d5c9a5d905541e45de17d0ceb101fb` | **drawn after G343: the 2026-12-08 verdict does not carry over; awaits the owner** (the 2026-12-08 sha256 was `50bbf04eb309d4a8...`) |
@@ -114,6 +118,11 @@ first (`make pcb-update` refuses a board that holds footprints):
     cp tests/fixtures/pcb/pt2399-core-empty/pt2399-core.kicad_pcb drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb
     make -C drafted/h7-seed-bench/h7-seed-bench pcb-update
     make -C drafted/h7-seed-bench/h7-seed-bench pcb-geometry
+
+**After G343 (plan Task 10) the board was repopulated the same way** from the redrawn pages' netlist (229 components,
+587 nodes, 229 footprints, 590 netted pads), `make pcb-model-partition` rewrote `model-partition.json`, `make pcb-model-check`
+reports no finding, and `make pcb-geometry` wrote the geometry at `OUTLINE_SIZE`, still 140 x 108 (the intent's first fit,
+137.3; `docs/h7-seed-bench/decisions.md` CR-BENCH-G343).
 
 **The pages carry the model's footprints from the start.** Each block's last repair step writes `part.footprint` into
 the Footprint field of every placed symbol (`repair/tools/write-footprints.ts`, the box version's step 5 less its two
@@ -192,12 +201,12 @@ committed bytes; no figure here is a judgement of a page:
 
 | page | netlist vs model | ERC alone (err, warn) | ERC one-block root, the block's sheet | true crossings | T-meetings (no dot) | orphan dots / junctions | labels on nets | wires / length mm | symbols | fits US Letter | sha256 (first 16) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| power | 0/0/0/0 | 9, 9 | 0, 0 | 0 | 0 (0) | 0 / 46 | 8 on 8 | 112 / 1300.48 | 38 (37 parts, 1 PWR_FLAG) | yes | `757b384fad032c93` |
 | seed | 0/0/0/0 | 38, 36 | 0, 0 | 0 | 0 (0) | 0 / 2 | 38 on 38 | 47 / 410.21 | 4 | yes | `b11ef0787ae1cb1f` |
 | audio_in | 0/0/0/0 | 9, 8 | 0, 0 | 3 | 0 (0) | 0 / 49 | 7 on 7 | 147 / 1955.80 | 46 | yes | `719ad34828050959` |
 | audio_out | 0/0/0/0 | 9, 6 | 0, 0 | 3 | 0 (0) | 0 / 49 | 7 on 7 | 143 / 2473.96 | 45 | yes | `389e7a42c6127bc4` |
 
-The root after G343: the root's export against the whole model, 0/0/0/0; three root PWR_FLAGs (#FLG01-#FLG03); the one
+The root after G343: the root's export against the whole model, 0/0/0/0; four root PWR_FLAGs (#FLG01-#FLG04), one on each
+flagged net at its declared home; the one
 cross-page driver (VA_PROTO, U2.3) on its net; ERC 0 errors on the root and on every sheet, the root sheet 37 warnings (27
 `lib_symbol_mismatch`, 10 `isolated_pin_label`: USB_EN_N and the four SAI nets, each a label and a hierarchical label on a
 one-pin net), every block sheet 0; 0 true crossings. `verify-root.sh` exits 1 on one check, `kicad-pro`: the committed

@@ -4,7 +4,8 @@
  * and its volumes, J19 (the locked USB-C socket) with its plug's volume, and every zone of the intent labelled in plain
  * words, seen from above with the panel (front) edge on the left. Two panels: the board at its committed, provisional size
  * (OUTLINE_SIZE, the first 5 mm step at or above the depth the intent's zones first fit: 150 x 108 when the owner approved
- * the render, 140 x 108 since G341 removed G315's 2 mm on this board; the committed render was not redrawn), and the same
+ * the render, 140 x 108 since G341 removed G315's 2 mm on this board, 135 x 108 since G343 took the board codec's
+ * footprints off it, with their zones codec_path and codec_pads), and the same
  * intent at the largest depth the owner allows (406.4 x 108, G336), because the size search picks the depth and the
  * zones are stated to follow it.
  *
@@ -52,10 +53,8 @@ const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; reado
   power: { lines: ["POWER SUPPLIES", "9V wire pads on the rear edge", "rail test pads"], colour: "#d35400" },
   rear_io: { lines: ["MIDI AND USB", "USB-C socket on the rear edge", "MIDI wire pads on the bottom edge"], colour: "#8e44ad" },
   centre_west: { lines: ["EXPRESSION, wire pads EXP on the panel edge;", "relay driver"], colour: "#16a085" },
-  codec_pads: { lines: ["CODEC TEST PADS", "(over the codec parts underneath)"], colour: "#6d4c9f" },
   seed_side: { lines: ["SEED TEST PADS,", "HW_REV, spare header"], colour: "#0b6e75" },
   seed: { lines: ["DAISY SEED - nothing else under it"], colour: "#0b6e75" },
-  codec_path: { lines: ["UNDERSIDE: board codec parts (surface-mount, not fitted by default)"], colour: "#6d4c9f" },
 }
 
 interface Zoned { readonly name: string; readonly side: string; readonly zone: readonly [number, number, number, number] }
@@ -187,7 +186,7 @@ const legend: readonly (readonly [string, string])[] = [
   ["#ef6c00", "dashed orange: the Seed's three volumes - its body, the USB plug's space, the debug cable's connector - and J19's USB plug's space"],
   ["#8e44ad", "USB-C socket J19 (locked, mouth facing the rear edge)"],
   ["#c62828", "red: the four mounting holes' washer keep-outs (7.0 mm)"],
-  ["#6d4c9f", "long dashes: a zone on the UNDERSIDE; filled areas: zones on the top face, where every fitted part goes"],
+  ["#f6f1e1", "filled areas: zones, all on the top face, where every part goes; the plain area in the Seed's row, west of the Seed's test pads, is in no zone"],
   ["#1b1b1b", "Wire pads sit on the edge named in their zone; four ground loops, one in each corner zone (input, power, output, MIDI and USB)"],
 ]
 legend.forEach(([c, s], i) => {

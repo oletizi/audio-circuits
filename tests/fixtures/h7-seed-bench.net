@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_sch")
-		(date "2026-12-11T09:54:08")
+		(date "2026-12-11T10:10:00")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -16301,6 +16301,45 @@
 		)
 		(net
 			(code "43")
+			(name "/VIN_9V")
+			(class "Power,Default")
+			(node
+				(ref "C1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D2")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP3")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U2")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "44")
 			(name "/VIN_MOD")
 			(class "Power,Default")
 			(node
@@ -16323,7 +16362,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "45")
 			(name "/VMID_PROTO")
 			(class "Default")
 			(node
@@ -16409,7 +16448,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "46")
 			(name "/VREF_A")
 			(class "Default")
 			(node
@@ -16484,7 +16523,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "47")
 			(name "/V_COIL")
 			(class "Power,Default")
 			(node
@@ -16522,7 +16561,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "48")
 			(name "/V_LED")
 			(class "Power,Default")
 			(node
@@ -16548,7 +16587,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "49")
 			(name "/V_MIDI")
 			(class "Power,Default")
 			(node
@@ -16621,7 +16660,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "50")
 			(name "Net-(C6-Pad1)")
 			(class "Default")
 			(node
@@ -16646,7 +16685,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "51")
 			(name "Net-(C10-Pad1)")
 			(class "Default")
 			(node
@@ -16671,7 +16710,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "52")
 			(name "Net-(C10-Pad2)")
 			(class "Default")
 			(node
@@ -16691,7 +16730,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "53")
 			(name "Net-(C13-Pad1)")
 			(class "Default")
 			(node
@@ -16718,7 +16757,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "54")
 			(name "Net-(C14-Pad1)")
 			(class "Default")
 			(node
@@ -16743,7 +16782,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "55")
 			(name "Net-(C15-Pad2)")
 			(class "Default")
 			(node
@@ -16763,7 +16802,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "56")
 			(name "Net-(C18-Pad1)")
 			(class "Default")
 			(node
@@ -16790,7 +16829,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "57")
 			(name "Net-(C23-Pad2)")
 			(class "Default")
 			(node
@@ -16805,7 +16844,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "58")
 			(name "Net-(C25-Pad1)")
 			(class "Default")
 			(node
@@ -16825,7 +16864,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "Net-(C27-Pad2)")
 			(class "Default")
 			(node
@@ -16840,7 +16879,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "Net-(C29-Pad1)")
 			(class "Default")
 			(node
@@ -16860,7 +16899,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "61")
 			(name "Net-(C35-Pad1)")
 			(class "Default")
 			(node
@@ -16890,7 +16929,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "62")
 			(name "Net-(C78-Pad1)")
 			(class "Default")
 			(node
@@ -16916,7 +16955,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "63")
 			(name "Net-(C79-Pad1)")
 			(class "Default")
 			(node
@@ -16942,7 +16981,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
 			(name "Net-(C80-Pad1)")
 			(class "Default")
 			(node
@@ -16963,7 +17002,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "65")
 			(name "Net-(C81-Pad1)")
 			(class "Default")
 			(node
@@ -16988,7 +17027,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "66")
 			(name "Net-(D1-A)")
 			(class "Power,Default")
 			(node
@@ -17008,45 +17047,6 @@
 				(pin "+9V")
 				(pinfunction "+9V_+9V")
 				(pintype "passive")
-			)
-		)
-		(net
-			(code "66")
-			(name "Net-(D2-K)")
-			(class "Power,Default")
-			(node
-				(ref "C1")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C2")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D2")
-				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "TP3")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U1")
-				(pin "1")
-				(pinfunction "IN_1")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U2")
-				(pin "1")
-				(pinfunction "IN_1")
-				(pintype "power_in")
 			)
 		)
 		(net

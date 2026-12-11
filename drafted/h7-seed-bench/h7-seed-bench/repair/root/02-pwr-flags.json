@@ -7,6 +7,24 @@
    "op": "add_net_label",
    "name": "GND",
    "at": [
+    1500,
+    700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "place_pwr_flag",
+   "at": [
+    1500,
+    700
+   ],
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_9V",
+   "at": [
     7450,
     700
    ],
@@ -33,7 +51,7 @@
    "op": "place_pwr_flag",
    "at": [
     7450,
-    1500
+    1600
    ],
    "rotation": 180
   }

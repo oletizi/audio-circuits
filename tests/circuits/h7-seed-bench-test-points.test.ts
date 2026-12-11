@@ -36,8 +36,8 @@ const BOARD = h7SeedBench()
 const EXPECTED_RAILS = [
   "VIN_9V", "VIN_MOD", "3V3_PROTO", "V_COIL", "V_LED", "V_MIDI", "3V3_PU", "VA_PROTO", "VMID_PROTO", "VREF_A", "3V3_D",
 ]
-/** The model's name for a rail: 3V3_PROTO is the power block's own net, and VIN_9V and 3V3_D too since G343 pruned their ports (R37e). */
-const BLOCK_RAILS: Readonly<Record<string, string>> = { VIN_9V: "power_VIN_9V", "3V3_PROTO": "power_3V3_PROTO", "3V3_D": "seed_3V3_D" }
+/** The model's name for a rail: 3V3_PROTO is the power block's own net, and 3V3_D the seed block's since G343 pruned its port (R37e). */
+const BLOCK_RAILS: Readonly<Record<string, string>> = { "3V3_PROTO": "power_3V3_PROTO", "3V3_D": "seed_3V3_D" }
 
 function fitted(fits: ControlFits, config: Configuration): Network {
   return fittedNetwork(benchRig(fits), withControlFits(MANIFEST, fits), config)
@@ -90,9 +90,9 @@ describe("rails", () => {
       components: BOARD.components.map((c) => (mpns.includes(c.part?.mpn ?? "") ? { ...c, part: { ...c.part, mpn: "UNLISTED" } } : c)),
     })
     // VIN_9V is the input of both regulators and of nothing else that supplyNets reads, so it is lost only when both are unlisted.
-    expect(supplyNets(BOARD).has("power_VIN_9V")).toBe(true)
-    expect(supplyNets(unlisting(["LM2940CT-12/NOPB"])).has("power_VIN_9V")).toBe(true)
-    expect(supplyNets(unlisting(["LM2940CT-12/NOPB", "R-78E3.3-0.5"])).has("power_VIN_9V")).toBe(false)
+    expect(supplyNets(BOARD).has("VIN_9V")).toBe(true)
+    expect(supplyNets(unlisting(["LM2940CT-12/NOPB"])).has("VIN_9V")).toBe(true)
+    expect(supplyNets(unlisting(["LM2940CT-12/NOPB", "R-78E3.3-0.5"])).has("VIN_9V")).toBe(false)
   })
 
   test("every REGULATOR_PINS entry cites its data sheet's document, revision and URL", () => {
@@ -169,8 +169,8 @@ describe("the pads", () => {
       expect(p.id.startsWith(`${p.block}_tp_`)).toBe(true)
     }
     // TP1 upward with no gap, and a block's pads all numbered before the next block's. Within a block the pads were
-    // numbered by net name when they were drawn; the pruning G343 brought renamed VIN_9V to power_VIN_9V since (R37e), so
-    // the order inside the power block is held as numbered, not re-derived from today's names.
+    // numbered by net name when they were drawn; the pruning G343 brought renamed 3V3_D to seed_3V3_D since (R37e), so
+    // the order inside the seed block is held as numbered, not re-derived from today's names.
     const numbers = ordered.map((p) => Number((DESIGNATORS[p.id] ?? "").replace(/^TP/, "")))
     expect([...numbers].sort((a, b) => a - b)).toEqual(ordered.map((_, i) => i + 1))
     const byBlock = [...numbers.keys()].sort((i, j) => (numbers[i] ?? 0) - (numbers[j] ?? 0)).map((i) => blockIndex(BOARD, ordered[i]?.block ?? ""))

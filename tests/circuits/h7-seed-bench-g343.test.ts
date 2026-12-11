@@ -2,7 +2,7 @@
 // board, the SAI nets are socket-only ports, and no block port is left that crosses no block boundary.
 import { describe, expect, test } from "bun:test"
 import type { Network } from "../../lib/model/index.ts"
-import { h7SeedBench, PAGE_GROUPS, SOCKET_ONLY_NETS, prunedNetNames } from "../../circuits/h7-seed-bench/board.ts"
+import { KEPT_UNCROSSED_PORTS, h7SeedBench, PAGE_GROUPS, SOCKET_ONLY_NETS, prunedNetNames } from "../../circuits/h7-seed-bench/board.ts"
 import { pin38Findings, pin38NetOf } from "../../circuits/h7-seed-bench/pin38.ts"
 import { DESIGNATORS } from "../../circuits/h7-seed-bench/designators.ts"
 import { MANIFEST, withControlFits, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
@@ -79,21 +79,24 @@ describe("block ports cross a block boundary (R37e)", () => {
     expect(pin38Findings(loaded).findings).toContain("panel_r_pu1.a is on seed_3V3_D, Seed pin 38 (contract S-2)")
   })
 
-  test("every block port's net is on parts of two or more blocks, or is a port of the board", () => {
-    expect([...uncrossedPorts(board)]).toEqual([])
+  test("every block port's net is on parts of two or more blocks, is a port of the board, or is a kept port with its reason", () => {
+    expect([...uncrossedPorts(board, KEPT_UNCROSSED_PORTS)]).toEqual([])
+    // the one kept: VIN_9V, which without the exemption would be pruned
+    expect([...KEPT_UNCROSSED_PORTS]).toEqual(["VIN_9V"])
+    expect([...uncrossedPorts(board, new Set())]).toEqual([["VIN_9V", "power_VIN_9V"]])
   })
 
-  test("the six ports G343 left uncrossed are pruned and their nets are the block's own, named back for the fork", () => {
+  test("five of the six ports G343 left uncrossed are pruned and their nets are the block's own, named back for the fork; VIN_9V is kept", () => {
     expect(ports("seed")).not.toContain("3V3_D")
     expect(pinsOn(board, "seed_3V3_D").sort()).toEqual(["seed_j_seed_b.18", "seed_tp_3v3_d.1"])
     expect([...prunedNetNames()].sort()).toEqual([
       ["audio_in_CODEC_IN_L", "CODEC_IN_L"], ["audio_in_CODEC_IN_R", "CODEC_IN_R"], ["audio_out_CODEC_OUT_L", "CODEC_OUT_L"],
-      ["audio_out_CODEC_OUT_R", "CODEC_OUT_R"], ["power_VIN_9V", "VIN_9V"], ["seed_3V3_D", "3V3_D"],
+      ["audio_out_CODEC_OUT_R", "CODEC_OUT_R"], ["seed_3V3_D", "3V3_D"],
     ])
-    expect(ports("power")).not.toContain("VIN_9V")
+    expect(ports("power")).toContain("VIN_9V")
     expect(ports("audio_in").filter((p) => p.startsWith("CODEC_IN_"))).toEqual([])
     expect(ports("audio_out").filter((p) => p.startsWith("CODEC_OUT_"))).toEqual([])
-    expect(netsOf(board, "power_u_va")).toContain("power_VIN_9V")
+    expect(netsOf(board, "power_u_va")).toContain("VIN_9V")
   })
 
   const tiny: Network = {
@@ -110,8 +113,9 @@ describe("block ports cross a block boundary (R37e)", () => {
   }
 
   test("a port on one block's parts only is pruned and renamed; a crossing port and a board port are kept", () => {
-    const pruned = withUncrossedPortsPruned(tiny)
+    const pruned = withUncrossedPortsPruned(tiny, new Set())
     expect(pruned.blocks.map((b) => Object.keys(b.ports))).toEqual([["Y"], ["Y", "Z"]])
+    expect(withUncrossedPortsPruned(tiny, new Set(["X"])).blocks.map((b) => Object.keys(b.ports))).toEqual([["X", "Y"], ["Y", "Z"]])
     expect(netsOf(pruned, "a_r1")).toEqual(["a_X", "Y"])
   })
 
@@ -124,6 +128,6 @@ describe("block ports cross a block boundary (R37e)", () => {
       ],
       blocks: tiny.blocks.map((blk) => (blk.prefix === "a" ? { ...blk, componentIds: [...blk.componentIds, "a_r3"] } : blk)),
     }
-    expect(() => uncrossedPorts(clash)).toThrow(/would rename it "a_X", which is already a net/)
+    expect(() => uncrossedPorts(clash, new Set())).toThrow(/would rename it "a_X", which is already a net/)
   })
 })

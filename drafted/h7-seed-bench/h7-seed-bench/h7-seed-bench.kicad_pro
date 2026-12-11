@@ -75,7 +75,7 @@
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(D2-K)"
+        "pattern": "/VIN_9V"
       },
       {
         "netclass": "Power",

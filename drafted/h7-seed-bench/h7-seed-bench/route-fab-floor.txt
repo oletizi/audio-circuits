@@ -21,10 +21,14 @@
 # at are the net classes in the project file - Default 0.3 signal, Power 0.5
 # (circuits/h7-seed-bench/layout/net-classes.ts) - a separate mechanism with a separate check.
 #
-# WHAT IS NOT HERE. The board codec's surface-mount footprints (unfitted) would need surface-mount
-# rows (solder-mask web, pad to pad) from PCBWay's published capabilities. docs/standards/pcbway-fab-rules.md
-# does not carry them, and the router takes no key for them (.tools/krt/fab_overrides.example.txt lists
-# its keys), so none is written here; they bind at DRC, through the standard, once it carries them.
+# WHAT IS NOT HERE. No surface-mount row (solder-mask web, pad to pad): every part on this board is
+# through-hole since the owner's G343 took the board codec's surface-mount footprints off it, so no such
+# row applies. (Before G343 those footprints would have needed them; docs/standards/pcbway-fab-rules.md
+# does not carry them and the router takes no key for them, .tools/krt/fab_overrides.example.txt listing
+# its keys.)
+#
+# AMENDED UNDER G343 (h7 Seed bench plan Task 10; APPROVAL.md, the G343 amendment): this comment only. No
+# key and no value changes. The amended file awaits the owner's approval.
 #
 # Units are millimetres. Key names are the engine's; the comment on each line names the standard's row.
 

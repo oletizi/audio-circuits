@@ -115,6 +115,19 @@ function composedWithTestPads(): Network {
 }
 
 /**
+ * Block ports kept although they cross no block boundary, each with its reason (a departure from ruling R37e, recorded in
+ * docs/h7-seed-bench/decisions.md CR-BENCH-G343).
+ *
+ * VIN_9V: U1's and U2's IN pins are KiCad power inputs that nothing on the board drives, so the net needs a PWR_FLAG. With
+ * the port pruned the flag must sit on the power page's own net, which has no label; KiCad 10.0.5's schematic parity then
+ * names that net after the flag, "unconnected-(#PWR01-Pad1)", while its netlist export, which the board is populated
+ * from, names it Net-(D2-K), so DRC's schematic parity fails on all six of its pads (measured, Task 10; renaming the flag
+ * #FLG04 changes only the name in the message). Kept as a port, the net keeps its label and its flag on the root, as
+ * before G343, and the root's label joins the power sheet's pin to that flag.
+ */
+export const KEPT_UNCROSSED_PORTS: ReadonlySet<string> = new Set(["VIN_9V"])
+
+/**
  * The board: every block included, each port bound to the root net of its own name; then the test pads, then the pruning;
  * then the whole board validated once. It is composed as the builder's `include()` composes (`includeNetwork` and one
  * block record per block) but not validated until its test pads are on, because since G343 a test pad can be a net's
@@ -122,7 +135,7 @@ function composedWithTestPads(): Network {
  * is not a port.
  */
 export function h7SeedBench(): Network {
-  const board = withUncrossedPortsPruned(composedWithTestPads())
+  const board = withUncrossedPortsPruned(composedWithTestPads(), KEPT_UNCROSSED_PORTS)
   validateNetwork(board)
   return board
 }
@@ -133,7 +146,7 @@ export function h7SeedBench(): Network {
  * report (R37e).
  */
 export function prunedNetNames(): ReadonlyMap<string, string> {
-  return new Map([...uncrossedPorts(composedWithTestPads())].map(([fork, board]) => [board, fork]))
+  return new Map([...uncrossedPorts(composedWithTestPads(), KEPT_UNCROSSED_PORTS)].map(([fork, board]) => [board, fork]))
 }
 
 /** The pin 11 note, for the Seed sockets' page and the USB page. */

@@ -148,10 +148,14 @@ export function rootFlagPlacements(network: Network, board: string, homes: FlagH
   const placements: RootFlagPlacement[] = []
   for (const net of nets) {
     const chosen = edgeFlag.get(net)
-    if (chosen !== undefined) {
-      placements.push({ net, at: [chosen.at.x, chosen.at.y], rotation: chosen.rotation })
-      continue
-    }
+    if (chosen !== undefined) placements.push({ net, at: [chosen.at.x, chosen.at.y], rotation: chosen.rotation })
+  }
+  // Rule 2 takes its nets fewest candidate edges first, then by name: a net with one edge is seated before a net that could
+  // stand on another (h7 Seed bench Task 10: the bench's VIN_9V, after G343, is on the power sheet alone, whose slot GND,
+  // on seven sheets, would otherwise take first). The order of the op-list stays net-name order.
+  const candidates = (net: string): number => new Set(stubs.filter((s) => s.parent === net && !toppedEdges.has(s.edge)).map((s) => s.edge)).size
+  const ruleTwo = nets.filter((net) => !edgeFlag.has(net)).sort((a, b) => candidates(a) - candidates(b) || (a < b ? -1 : a > b ? 1 : 0))
+  for (const net of ruleTwo) {
     const slot = stubs.find((s) => s.parent === net && !toppedEdges.has(s.edge) && !takenSlots.has(s.edge))
     if (slot === undefined) {
       throw new Error(
@@ -174,7 +178,7 @@ export function rootFlagPlacements(network: Network, board: string, homes: FlagH
     takenSlots.add(slot.edge)
     placements.push({ net, at, rotation: 0, labelRotation: slot.side === "left" ? 180 : 0 })
   }
-  return placements
+  return [...placements].sort((p, q) => (p.net < q.net ? -1 : p.net > q.net ? 1 : 0))
 }
 
 /** The root's flag op-list, from `rootFlagPlacements`: a rule-2 flag's own label first, then the flag. */

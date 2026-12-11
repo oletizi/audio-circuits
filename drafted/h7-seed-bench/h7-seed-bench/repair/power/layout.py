@@ -46,7 +46,7 @@ from page import above, below, east, fields  # noqa: E402
 
 Y_MOD = 2000         # D1 east to VIN_MOD's label
 Y_VIN = 2400         # the VIN_JACK and VIN_9V row
-Y_VIN_LABEL = 2200   # the top of the stub rising from VIN_9V's row: its PWR_FLAG (G343: its label until then)
+Y_VIN_LABEL = 2200   # VIN_9V's label, on a stub rising from the row
 Y_REG = 3000         # the 3V3_PROTO and VA_PROTO rows, the regulators' IN and OUT
 Y_VA_LABEL = 2700    # VA_PROTO's label, on a stub rising from its row
 Y_LINK = (3000, 3400, 3800, 4200)  # R1 to R4, each link's row
@@ -58,7 +58,7 @@ Y_GND = 4900         # the GND row
 X_GND_LABEL = 1100   # GND's label
 X_JNODE = 1700       # VIN_JACK's node, up to D1
 X_MOD_LABEL = 2400   # VIN_MOD's label
-X_VIN_LABEL = 3100   # VIN_9V's stub, which carries its PWR_FLAG
+X_VIN_LABEL = 3100   # VIN_9V's label stub
 X_U1_DROP = 3300     # VIN_9V's drop into U1's IN
 X_BUS = 4900         # the 3V3_PROTO bus down the links' rows
 X_LINK_LABEL = 5600  # the rails' labels
@@ -168,7 +168,7 @@ FIELDS = {
 # The box version's rectangle, its south edge 7.62 mm lower for the ground loops.
 RECT = (22.86, 38.1, 265.43, 139.7)
 TITLE = "h7-seed-bench: power"
-PWR_FLAGS = 1  # VIN_9V's, since G343 (02-wire.py, VIN_9V_FLAG)
+PWR_FLAGS = 0
 # On the box version's page six ports reached one pin each (VIN_MOD and the four links' far ends) and
 # took strokes named here. On the bench each also reaches a test pad, so copperhead drafts it and the
 # draft gives its stroke: none is named.

@@ -94,3 +94,11 @@ test("the intent first fits at the depth reported here; the provisional outline 
   expect(zoneFindings(INTENT, BODIES, fit.depth - 0.1, GAP).length).toBeGreaterThan(0)
   expect(OUTLINE_SIZE.width).toBe(Math.ceil(fit.depth / DEPTH_STEP_MM) * DEPTH_STEP_MM)
 }, 60000)
+
+test("two zones on one face that overlap at a depth are a finding there, as the engine's intent_zone_overlap is (G343)", () => {
+  // Since G343 took codec_pads away, nothing refuses the depths at which centre_west (to 0.406 of the depth) runs into
+  // seed_side (from 81.5 mm off the east edge): below 81.5 / 0.594 = 137.2 mm they overlap, and the engine grades that as
+  // an intent no placement can satisfy. So the first fit is a depth where they do not.
+  expect(zoneFindings(INTENT, BODIES, 135, GAP).some((f) => /centre_west and seed_side overlap/.test(f))).toBe(true)
+  expect(zoneFindings(INTENT, BODIES, 140, GAP).filter((f) => /overlap/.test(f))).toEqual([])
+}, 60000)
