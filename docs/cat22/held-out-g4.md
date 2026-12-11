@@ -225,8 +225,9 @@ revised.
 
 The simulated sweep, as above: `tools/cat22-fit/g4-sweep.ts`, the same 58 levels. Record:
 `circuits/cat22/fit/g4-sim-boost-refit.json` (written with `--curve`; the original's record,
-`g4-sim-boost.json`, is unchanged). Validation class: **Held-out published measurement** (the
-figures are Simulated, from models that include Estimated devices).
+`g4-sim-boost.json`, is unchanged). Validation class: **Held-out published measurement
+(second comparison; not a fresh held-out check)** (the figures are Simulated, from models that
+include Estimated devices).
 
 - **Settled windows.** Every level settled at 0.5 s; the largest change between the windows
   was 1.48e-4 (0.0148%). Wall-clock: 4.6 to 7.9 s per level, 307 s in all.

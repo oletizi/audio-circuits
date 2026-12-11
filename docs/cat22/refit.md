@@ -83,6 +83,27 @@ own code state. Selection integrity rests on the per-log sha256 in
 log's manifest at that state, read each strictly (a malformed line anywhere throws, and the
 file is never repaired), and cross-checked its `.done.json` against its best record.
 
+The 12 logs and their `.done.json` files are gitignored and exist only in the working tree
+that ran the evidence (`build/cat22-fit/evidence/`). Without that tree the card can be
+rebuilt from the artifact's chosen records, but "complete pool" and "first passing in rank
+order" cannot be checked. What reproduces, from the repository root:
+
+```
+bun tools/cat22-fit/refit.ts --select --dir build/cat22-fit/evidence --out <out.json>
+bun tools/cat22-fit/refit.ts --select --dir build/cat22-fit/evidence --rule margin --previous-selection <8c6729ce artifact> --previous-commit 8c6729ce --out <out.json>
+bun tools/cat22-fit/refit.ts --select --dir build/cat22-fit/evidence --rule margin-pass --previous-selection <8c6729ce artifact> --digest-commit 8c6729ce --previous-commit 3dc17cdb --dc-record-commit 84dbffbf --out <out.json>
+```
+
+- The cost rule (first command, no anchor) reproduces only at 8c6729ce: the manifest check
+  refuses at any later commit because `evidence.ts` and `SPF321_SHUNT.spice` changed.
+- The margin rule (second) reproduces at HEAD through the sha256 anchor of the 8c6729ce
+  artifact (`git show 8c6729ce:circuits/cat22/fit/refit-selection.json`). It gives 3dc17cdb's
+  picks.
+- The margin-pass rule (third) also runs at HEAD through that anchor, but it measures at the
+  regenerated DC record, committed at 84dbffbf. Its `tried` figures therefore differ slightly
+  from the committed ones, which were measured at 3dc17cdb's record. `--reproduce` (see
+  `reproducedAtRegeneratedRecord`) covers that difference.
+
 ## The values that ship
 
 AOT values rounded to 3 significant figures. FET: VTO -3 V, BETA 1.67E-4 (IDSS 1.5 mA).
@@ -105,7 +126,8 @@ shipped value.
 Operator decision 4 of the fitting plan, unchanged: AC 16-18 / 55-65 / 67-77 mV and output DC
 6-8 V, at Gain / Law 1 / Law 2 (`CAT35_P57`), at `CAT35_FITTED_DC`, on the rounded values and
 rounded FET. AC in mV; the harness is `cat22-fitted.test.ts`, the encoder is
-`cat22-encoder-fitted.test.ts`. Both ran 20 of 20 passing in this record's run.
+`cat22-encoder-fitted.test.ts`. Each file ran 20 of 20 tests passing in this record's run,
+including the 12 gate conditions.
 
 | Band | Gain: harness / encoder | Law 1: harness / encoder | Law 2: harness / encoder | Output DC, harness (V) | Output DC, encoder (V) |
 | --- | --- | --- | --- | --- | --- |
@@ -117,8 +139,17 @@ rounded FET. AC in mV; the harness is `cat22-fitted.test.ts`, the encoder is
 All twelve conditions pass in the harness and in the whole encoder. The narrowest distances
 to a range end are band 4 Law 1 in the encoder (64.855 mV, 0.145 mV below its upper end) and
 band 3 Law 2 in the encoder (67.163 mV, 0.163 mV above its lower end). The encoder agrees with
-the harness within 0.05 mV on every AC figure, and no condition that passes in the harness
+the harness within 0.041 mV (0.021 dB, band 3 Gain) on every AC figure, and no condition that passes in the harness
 fails in the encoder. Every whole-encoder run settled at 0.5 s.
+
+**What this gate tests under decision 5.** Decision 5 picks the first margin-ranked candidate
+whose shipped form passes the gate at 3dc17cdb's DC record. At that record the harness gate
+therefore passes by construction: it is part of the selection, not an independent test of it.
+The independent checks are the re-run at the regenerated DC record (84dbffbf), which moved
+output DCs by about 0.2 V, and the whole-encoder gate. The encoder tracks the harness within
+0.021 dB, so it is close to a restatement. The narrowest margins are 0.145 mV (band 4 Law 1,
+encoder) and 0.163 mV (band 3 Law 2, encoder). Band 4's pick is rank 3: under decision 4 it
+failed.
 
 ## The records
 
@@ -144,8 +175,13 @@ output against p. 68's 55-63 mV; logged, not asserted):
 
 The gate selects for the 55-65 mV range of Cat. 35 (p. 57), and the refit places Law 1 near
 that range's upper end. So bands 1, 3 and 4 sit outside p. 68's narrower 55-63 mV range. The
-original fit had them inside (59.4-59.7 mV). That is a cost of the margin rules, reported
-here and not repaired.
+original fit had them inside (59.4-59.7 mV). This comes with the refit point (IDSS 1.5 mA),
+not with the selection rule. Decision 2's cost-first picks (the 8c6729ce artifact) were
+already outside, at Law 1 64.531 / 64.989 / 64.538 mV in bands 1 / 3 / 4. No feasible
+candidate in those bands' pools has Law 1 at or below 63 mV: the minima are 64.456 / 64.367 /
+64.303 mV over 93 / 192 / 177 feasible records (band 2: 64 of 64 are inside, minimum 55.023
+mV). No selection rule over these pools could have avoided it. Reverting decisions 4 and 5
+would not restore p. 68. Reported here and not repaired.
 
 ## The fitted-DC record and ruling 7
 
@@ -177,7 +213,7 @@ The common line is 7.468958 / 7.571314 V, **1.37%**. At the refit the stage-a re
 more than 1% on the outputs of bands 1, 3 and 4 (1.94 / 1.45 / 1.44%) and on the summing DC
 (1.37%), as it did at the original fit (1.23 / 1.59 / 1.65% and 1.21%). The drive pins stay
 within 0.001%. The largest drift is band 1's output, 1.94%. The 1% re-check, repeated on the
-new card, would fail again on the same four figures.
+new card, exceeds 1% on the same four figures.
 
 ## Routing (U36) and the diagnostics
 
@@ -320,5 +356,6 @@ against 3.86 and 2.27 at the original fit.
 ## Readiness for fixture generation
 
 Of the plan's three conditions, the harness gate (12 of 12) and the whole-encoder gate (12 of
-12) hold. The third, the operator's disposition of ruling 7 with the drift table above, is
+12) hold. Decision 5 changed what condition 1 tests (see "The gate"); this goes to the
+operator with ruling 7. The third, the operator's disposition of ruling 7 with the drift table above, is
 open.

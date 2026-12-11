@@ -184,9 +184,8 @@ The harness and the encoder agree within 0.021 dB at the fitted values (`fitting
 
 All twelve are inside their ranges. **Crossing:** the approved text says the passing bands
 land within 0.10 dB of the range centres. At the refit the residuals reach 0.676 dB (Law 1,
-band 4) and 0.604 dB (Law 2, band 3), and band 2's 1.245 dB is gone (largest 0.648 dB). The
-refit's harness and encoder agree within 0.05 dB on every AC figure, against 0.021 dB at the
-original fit.
+band 4) and 0.604 dB (Law 2, band 3); band 2's largest is 0.648 dB. Harness and encoder
+agree within 0.021 dB (0.041 mV), as at the original fit.
 
 **Cat. 35 range widths**, around the centre: Gain -0.53 / +0.50 dB, Law 1 -0.76 / +0.70 dB,
 Law 2 -0.63 / +0.58 dB. These are the band-output spreads Dolby's own test accepted between
@@ -229,10 +228,11 @@ Why ±0.5 dB rather than tighter or looser, for the three dB rows:
 - **Tighter would not buy fidelity to hardware.** The documented spread between cards alone
   is as large: the Cat. 35 ranges accept ±0.5-0.76 dB at band outputs. Band 2 sat 1.25 dB
   off at the original fit (0.65 dB at the refit), and the 50 mV against 40 mV discrepancy alone is 0.18-0.19 dB.
-- **Nothing here argues for looser.** The passing bands landed within 0.10 dB of the range
-  centres at the original fit, so the reference was not what would force a wider figure for
-  them; at the refit they sit up to 0.68 dB off (Law 1), within the ranges' own widths. A DSP error
+- **Nothing here argues for looser.** The passing bands land within 0.10 dB of the range
+  centres, so the reference is not what would force a wider figure for them. A DSP error
   above 0.5 dB would exceed the Gain range Dolby accepted between cards.
+  **Crossing:** at the refit the bands sit up to 0.68 dB from the range centres (Law 1), above
+  the proposed ±0.5 dB. Whether this bears on the tolerance is the operator's call.
 - **This does not bound the DSP's distance from hardware.** Under Reconstruction agreement,
   ±0.5 dB says how closely the DSP tracks this reconstruction, nothing more.
 - **The proposal does not stack the margins.** The reference's uncertainty and the DSP

@@ -1,10 +1,17 @@
 // Selects the refitted card's values from the band 2 evidence run's refinement logs
 // (docs/cat22/band2-evidence.md; the refit plan docs/superpowers/plans/2026-12-10-cat22-refit.md).
 // Per band, the three starts' logs at VTO -3 V, IDSS 1.5 mA are read strictly (no repair), checked
-// against the run's manifest and done record, and the best record that is not within 1% of a
-// bound is chosen.
+// against the run's manifest and done record, and one record is chosen by the rule given:
+//   cost (default): the best record by compareCandidates (decision 2). Reproduces only at 8c6729ce.
+//   margin: the feasible record with the largest worst-case AC margin (decision 4). Needs --previous-selection
+//     (the digest anchor) and --previous-commit.
+//   margin-pass: walk the margin ranking and take the first whose shipped form passes the gate (decision 5).
+//     Needs --previous-selection, --digest-commit, --previous-commit and --dc-record-commit; --reproduce re-measures
+//     a margin-pass artifact's tried candidates.
 //   bun tools/cat22-fit/refit.ts --select --dir build/cat22-fit/evidence --out circuits/cat22/fit/refit-selection.json
-//   ... --select --rule margin --previous-selection <selection.json> --previous-commit <sha> (amended rule; see selectAll)
+//   ... --select --rule margin --previous-selection <selection.json> --previous-commit <sha> (see selectAll)
+//   ... --select --rule margin-pass --previous-selection <anchor.json> --digest-commit <sha> --previous-commit <sha> --dc-record-commit <sha>
+//   bun tools/cat22-fit/refit.ts --reproduce --selection <selection.json> --out <file>
 //   bun tools/cat22-fit/refit.ts --publish --selection <selection.json> --previous <result.json> --out <result.json>
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
@@ -93,10 +100,13 @@ function checkOptions(options: JsonValue, band: BandNumber, start: RefineStart, 
     if (JSON.stringify(optionField(options, name, where)) !== JSON.stringify(want)) throw new Error(`${where}: manifest mismatch in options.${name}`)
   }
   const x0 = optionField(options, "x0", where)
-  if (!Array.isArray(x0) || x0.length !== c.initialStep.length || !x0.every((v) => typeof v === "number" && Number.isFinite(v))) {
-    throw new Error(`${where}: manifest mismatch in options.x0`)
+  if (!Array.isArray(x0) || x0.length !== c.initialStep.length) throw new Error(`${where}: manifest mismatch in options.x0`)
+  const numbers: number[] = []
+  for (const v of x0) {
+    if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`${where}: manifest mismatch in options.x0`)
+    numbers.push(v)
   }
-  return x0.map((v) => (typeof v === "number" ? v : NaN))
+  return numbers
 }
 
 // anchored: the code-hash comparison of the manifest's files is dropped (the code has changed
@@ -111,7 +121,12 @@ interface DoneRecord { readonly converged: boolean; readonly evaluations: number
 
 function checkDone(path: string, band: BandNumber, start: RefineStart, records: readonly LogRecord[]): DoneRecord {
   const donePath = `${path}.done.json`
-  const done: unknown = JSON.parse(readFileSync(donePath, "utf-8"))
+  let done: unknown
+  try {
+    done = JSON.parse(readFileSync(donePath, "utf-8"))
+  } catch (e) {
+    throw new Error(`${donePath}: cannot read the done record (${e instanceof Error ? e.message : String(e)})`)
+  }
   const best = bestRecord(records)
   if (best === undefined) throw new Error(`${path}: no records`)
   const disagree = (what: string): Error => new Error(`${donePath}: done record disagrees with the log (${what})`)
