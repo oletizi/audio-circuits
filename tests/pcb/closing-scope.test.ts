@@ -47,6 +47,14 @@ test("each net once, sorted; zones, tracks and vias name their net as pads do; b
   expect(openNetsOfReport(parsed([]), ALL, "drc.json")).toEqual([])
 })
 
+test("a board net written with KiCad's {slash} escape is matched to the '/' KiCad DRC prints, and returned as the board names it", () => {
+  // MEASURED on the 405 x 108 runs: the board file and route.py say "Net-(U15-NR{slash}SS)", KiCad DRC's item
+  // descriptions say "Pad 6 [Net-(U15-NR/SS)] of U15"; the closing pass's --nets must carry the board's form.
+  const all = [...ALL, "Net-(U15-NR{slash}SS)"]
+  expect(openNetsOfReport(parsed([item([pad("6", "Net-(U15-NR/SS)", "U15"), pad("1", "Net-(U15-NR/SS)", "C48")])]), all, "drc.json"))
+    .toEqual(["Net-(U15-NR{slash}SS)"])
+})
+
 test("an item whose net cannot be read is REFUSED, never skipped: the list would not name every open net", () => {
   expect(() => openNetsOfReport(parsed([item([])]), ALL, "drc.json")).toThrow(/names no item/)
   expect(() => openNetsOfReport(parsed([item([pad("1", "/ELSEWHERE", "R1"), pad("2", "/ELSEWHERE", "R2")])]), ALL, "drc.json")).toThrow(/names no net on the board/)

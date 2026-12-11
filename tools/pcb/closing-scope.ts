@@ -29,12 +29,24 @@ const WHY =
   "The closing pass's scope must name every open net (R36): one left out is shipped open, and the list is not " +
   "narrowed to the nets that can be read."
 
-/** The one board net whose "[<net>]" appears in `description`; refused when none does or more than one does. */
+/**
+ * A board net as KiCad DRC prints it in an item description. MEASURED on the 405 x 108 runs: the board file (and so
+ * route.py and `boardNets`) writes "Net-(U15-NR{slash}SS)", and DRC prints "[Net-(U15-NR/SS)]". Only {slash} is
+ * translated, because it is the only escape measured; a net carrying another KiCad escape matches nothing here and is
+ * refused by name below rather than guessed at.
+ */
+export const asDrcPrints = (net: string): string => net.split("{slash}").join("/")
+
+/** The one board net whose "[<net>]" appears in `description`, as the board names it; refused when none or several do. */
 function netOf(description: string, allNets: readonly string[], where: string): string {
-  const hits = allNets.filter((n) => description.includes(`[${n}]`))
+  const hits = allNets.filter((n) => description.includes(`[${asDrcPrints(n)}]`))
   if (hits.length === 1 && hits[0] !== undefined) return hits[0]
   if (hits.length === 0) {
-    throw new Error(`${where}: an unconnected item end "${description}" names no net on the board the DRC ran on. ${WHY}`)
+    throw new Error(
+      `${where}: an unconnected item end "${description}" names no net on the board the DRC ran on, as KiCad prints it ` +
+        `(tools/pcb/closing-scope.ts asDrcPrints translates the {slash} escape only; a net carrying another KiCad escape ` +
+        `is read here once that escape is measured and added there). ${WHY}`,
+    )
   }
   throw new Error(`${where}: an unconnected item end "${description}" names more than one board net (${hits.join(", ")}). ${WHY}`)
 }
