@@ -1869,3 +1869,42 @@ WHAT THIS DOES NOT SHOW:
 
 The change map that follows from G343 (model, pages, criteria, board, checks, tests, spec) was written for review
 before that work starts; no file it names was edited here. Its open design questions are not decided by this entry.
+
+CR-BENCH-G343 (Task 10; the owner's G343 carried into the bench board; controller rulings R37a-R37k)
+
+WHAT G343 BINDS. docs/known-gaps.md G343: the bench board carries no board-codec path footprints, the 90 parts of
+circuits/h7-seed-bench/manifest.ts CODEC_PATH_IDS as it stood at 79604731 (83 surface-mount parts and the seven test
+pads TP24-TP30). The spec is amended citing it (goals 1 and 2, ruling 6, Decisions table). The change map written
+before the work is committed at docs/h7-seed-bench/g343-change-map.md; its questions Q1-Q10 are decided below.
+
+PRINCIPLE (controller): G343 removes the board-codec footprints and nothing else; no circuit difference it did not
+name.
+
+THE RULINGS, each with what it would cost if wrong:
+- R37a (Q1): the board-codec configuration is deleted from the bench manifest and population types; the parts it fits
+  are gone. Cost if wrong: re-adding a variant type.
+- R37b (Q2): J8-J11 and R15, R24, R32, R40 stay as they are: fitted through-hole parts, the prototype's circuit on the
+  fitted side. A fixed link would be a circuit change G343 did not name. Cost: four selectors with an unused position.
+- R37c (Q3): the Seed's SAI pins 32-35 become socket-only ports, as USB_EN_N is. No new header (a new part is a
+  circuit change not named). Cost: an off-board codec needs wiring to the socket.
+- R37d (Q4): designators keep their gaps (U8-U16, Q2, D7, C36-C71, R47-R82, TP24-TP30 unused); renumbering changes
+  approved pages for no function.
+- R37e (Q5): ports that cross no block boundary are pruned (CLAUDE.md, composition: a net crossing a boundary is a
+  port; one that does not is not). The seed, audio_in, audio_out and power pages change and go to the owner with the
+  rest.
+- R37f (Q6): the old codec_pads area's zone fractions are re-derived by a drafting step that is not the layout
+  producer, under the intent's own stated derivation, and go to the owner with the redrawn intent.png. Criteria are
+  never authored by the producer.
+- R37g (Q7): C1 and C2's decoupling exemption is dropped: its stated reason (U15) is gone, and a rule kept without a
+  reason should not exist. If the decap rule then refuses, that is reported, not answered by re-adding an exemption.
+- R37h (Q8): OUTLINE_SIZE follows the new first fit (135), as the tests hold it to the first fit.
+- R37i (Q9): tests/fixtures/pcb/layout-checks/bench-layout-data.json is kept as a generic tool fixture for the
+  multi-configuration path, labelled as not this board.
+- R37j (Q10): FORK.md records the difference and "re-add the codec path" for the SMD resume; the box is untouched.
+- R37k: the closing pass that gains nothing leaving no routed-closing.kicad_pro (engine-project-fab-standard fails;
+  seed 4 of the G343 measurement) is a tooling defect, fixed in this task with a test.
+
+WHAT THIS ENDS FOR THE BENCH (earlier entries are not rewritten; they stand as history): CR-BENCH-HEIGHTS-R8 and its
+R10 family bound (the codec's surface-mount heights), R15's VCOM / NR bypasses (C40, C41, C60), R6's test-pad clause
+(TP24-TP30), and CR-BENCH-ROUTE-ORDER / -TIES / -GRID as applied to this board (no part below the 0.8 mm via pitch
+remains, so no fine-pitch pass runs; the tooling stays, the box uses it).

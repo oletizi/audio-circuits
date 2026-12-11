@@ -89,6 +89,31 @@ the bench's `DESIGNATORS` (kept parts keep theirs, the retired ones are not reus
 `pin21`, `power`, `symbols`, `h7-seed-bench`) are changed to the junction ids, and the checks that read a load off an off-board part
 (the pin 21 budget, the pin 38 pull-up trace) run on the rig.
 
+The board codec's path is not carried (G343)
+
+The owner's decision G343 (docs/known-gaps.md, 2026-12-11) leaves the board codec's path off the bench board: the 90 parts
+the bench's manifest named CODEC_PATH_IDS at commit `79604731` (the six blocks codec, codec_sup, sai_iso, adc_drv, supply and
+diff: U8-U16, Q2, D7, C36-C71, R47-R82, and the test pads TP24-TP30), and the board-codec configuration that fitted them.
+That is a NAMED circuit difference from the fork point (spec anti-goal 2), recorded here and in `docs/h7-seed-bench/decisions.md`
+CR-BENCH-G343:
+
+- `blocks/codec-path.ts` is deleted, and `board.ts` no longer includes the six blocks. The shared blocks in
+  `circuits/h7-platform/` are unchanged; the box version still includes them.
+- The board-codec configuration is gone from `manifest.ts` and `population.ts` (ruling R37a). The bench is tested in
+  seed-default only.
+- The four audio selectors J8-J11 and the bias resistors R15, R24, R32 and R40 stay, as the prototype has them (R37b). Each
+  selector's codec position now reaches only its bias resistor.
+- The Seed's SAI pins 32-35 (J2 pads 12-15) are socket-only nets, as USB_EN_N is (R37c). No header was added.
+- Designators keep their gaps (R37d). Block ports that no longer cross a block boundary are pruned (R37e).
+- The fork point's `board-codec-*.json` snapshots stay under `tests/fixtures/h7-seed-bench/fork-point/` as the fork
+  point's record and are never edited; the equivalence test compares seed-default only and says why.
+
+WHEN THE SMD VERSION RESUMES: RE-ADD THE CODEC PATH. The box version (`circuits/h7-seed-prototype/`) still carries it and
+is untouched by G343. A carry-across from the bench to the SMD version must NOT carry this removal: the board codec's path
+is tested only on the SMD version (G343's stated cost), so the six blocks, the board-codec configuration and the codec's
+footprints stay in the SMD version as the box version has them. A diff of the bench against the fork point shows the
+removal; it is the one difference here that goes the other way (R37j).
+
 Carrying a change across to the SMD version
 
 The SMD version is the prototype's own direction (`circuits/h7-seed-prototype/`), and nothing here shares code with it. A
