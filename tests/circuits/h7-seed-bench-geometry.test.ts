@@ -187,32 +187,24 @@ describe("the outline and its size", () => {
 
   test("the provisional depth is CR-BENCH-OUTLINE-SEARCH's lower bound, from the committed board's courtyards", () => {
     const parts = readBoardBodies(boardPath(loadPcbBoardConfig(DIR))).filter((b) => !b.boardOnly)
-    expect(parts.length).toBe(319)
+    expect(parts.length).toBe(229)
     const areas = lowerBoundAreas(parts)
-    // The either-face parts are the board codec's unfitted surface-mount footprints (spec ruling 6): the codec path's
-    // parts with no through-hole pad. Its seven through-hole test pads stay top-face parts.
-    expect(areas.eitherFace.length).toBe(83)
-    expect(areas.topOnly.length).toBe(319 - 83)
-    expect(areas.topOnly.filter((r) => r.startsWith("TP")).length).toBeGreaterThan(0)
-    expect(areas.topOnlyArea + areas.eitherFaceArea).toBeCloseTo(parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0), 6)
+    // Every part is a top-face part (spec ruling 6); the board codec's either-face footprints left with G343.
+    expect(areas.top.length).toBe(229)
+    expect(areas.topArea).toBeCloseTo(parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0), 6)
     // The area bound is 80. The provisional depth is where the approved intent's zones first fit, which
     // tests/circuits/h7-seed-bench-zone-fit.test.ts derives and holds OUTLINE_SIZE to (R18, Task 9 fix round 2).
     expect(outlineLowerBound(areas)).toBe(80)
     expect(OUTLINE_SIZE.width).toBeGreaterThanOrEqual(outlineLowerBound(areas))
-    expect(OUTLINE_SIZE.source).toContain(areas.topOnlyArea.toFixed(1))
-    expect(OUTLINE_SIZE.source).toContain((areas.topOnlyArea + areas.eitherFaceArea).toFixed(1))
+    expect(OUTLINE_SIZE.source).toContain(areas.topArea.toFixed(1))
   }, 60000)
 
-  test("the lower bound is the larger of the top face's and the two faces' bounds, rounded up to the next 5 mm, and refuses past 406.4", () => {
-    const bound = (topOnlyArea: number, eitherFaceArea: number): number => outlineLowerBound({ topOnly: [], eitherFace: [], topOnlyArea, eitherFaceArea })
-    expect(bound(108 * 85, 0)).toBe(85)
-    expect(bound(108 * 85.01, 0)).toBe(90)
-    // Either-face area that fits on the bottom face does not raise the bound...
-    expect(bound(108 * 80, 108 * 70)).toBe(80)
-    // ...but the two faces together must hold everything.
-    expect(bound(108 * 80, 108 * 100)).toBe(90)
+  test("the lower bound is the top face's bound, rounded up to the next 5 mm, and refuses past 406.4", () => {
+    const bound = (topArea: number): number => outlineLowerBound({ top: [], topArea })
+    expect(bound(108 * 85)).toBe(85)
+    expect(bound(108 * 85.01)).toBe(90)
     expect(courtyardArea([[{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 3 }, { x: 0, y: 3 }]])).toBeCloseTo(6, 9)
-    expect(() => bound(108 * 410, 0)).toThrow(/406\.4/)
+    expect(() => bound(108 * 410)).toThrow(/406\.4/)
   })
 
   test("a top-face part found on the bottom face is refused with the reason", () => {

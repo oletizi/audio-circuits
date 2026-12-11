@@ -20,7 +20,8 @@
  *
  * 3. G339, the owner's "You should use standard footprints": copper inside ONE standard footprint is judged by that
  *    footprint's own geometry, not by the board's 0.25 mm clearance, 0.2 mm ring and 0.5 mm hole-to-hole. Pads of one
- *    part may sit 0.15 mm apart (J19 USB4085, U15 DGN0008D); the component-hole rings of J19 and the TO-92_Inline
+ *    part may sit 0.15 mm apart (J19 USB4085; U15 DGN0008D too, until G343 took the codec path off the board); the
+ *    rule is generic and the rule file's bytes do not change with it. The component-hole rings of J19 and the TO-92_Inline
  *    transistors Q1, Q3, Q4, Q5 may be 0.15 mm; J19's own holes may be 0.45 mm apart. The rule text and its checks
  *    (A.Parent == B.Parent means "both pads belong to one part", shown both ways) are in
  *    docs/h7-seed-bench/footprint-question/FACTS.md, "The rule option (ii)". The 0.15 mm rings depart from

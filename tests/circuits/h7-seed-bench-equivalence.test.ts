@@ -4,8 +4,13 @@
  *
  * The rig is the board plus each off-board item (a pot or button, a jack, a footswitch) with every pin on the net of the
  * junction pad it is wired to (`circuits/h7-seed-bench/rig.ts`). Fitted, it must equal the prototype's fitted network at the
- * fork point, pinned in tests/fixtures/h7-seed-bench/fork-point/, in each of the four snapshots. The junctions are the only
+ * fork point, pinned in tests/fixtures/h7-seed-bench/fork-point/, in the seed-default snapshots. The junctions are the only
  * parts the bench adds, and the footswitch's two connectors the only parts it leaves out.
+ *
+ * THE BOARD-CODEC SNAPSHOTS ARE NOT COMPARED. The owner's G343 took the board codec's path off the bench, and its
+ * board-codec configuration with it (CR-BENCH-G343, ruling R37a), so the bench has no network to hold against them. They
+ * stay committed as the fork point's record (FORK.md). In seed-default those parts were never fitted, so removing them
+ * leaves the seed-default comparison unchanged: that comparison is what shows G343 removed nothing else.
  *
  * Each negative control changes one thing the review focus names and must be reported, naming the part and the pin.
  */
@@ -17,7 +22,7 @@ import {
   NAMED_DIFFERENCES, NOT_CARRIED, benchDifferences, canonicalNetwork, differenceLine, parseCanonical, type CanonicalComponent,
 } from "../../circuits/h7-seed-bench/equivalence.ts"
 import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
-import { benchOnlyIds } from "./h7-seed-bench-exemptions.ts"
+import { RENAMED, benchOnlyIds } from "./h7-seed-bench-exemptions.ts"
 import { MANIFEST, withControlFits, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
 import { OFF_BOARD, type OffBoardItem } from "../../circuits/h7-seed-bench/off-board.ts"
 import { fittedNetwork, type Configuration, type PopulationManifest } from "../../circuits/h7-seed-bench/population.ts"
@@ -40,7 +45,7 @@ const FITS: Readonly<Record<"pot" | "button", ControlFits>> = { pot: POT, button
 
 /** The exemptions for a fitted rig in a configuration: junctions unfiltered, test pads less the configuration's unfitted ones. */
 function exemptIn(config: Configuration) {
-  return { benchOnly: benchOnlyIds(config), notCarried: NOT_CARRIED.map((n) => n.id) }
+  return { benchOnly: benchOnlyIds(config), notCarried: NOT_CARRIED.map((n) => n.id), renamed: RENAMED }
 }
 const NAMED = NAMED_DIFFERENCES.map((d) => differenceLine(d.component, `pin ${d.pin}`, d.fork, d.bench))
 
@@ -77,7 +82,7 @@ function withoutKey<T>(record: Readonly<Record<string, T>>, key: string): Record
 }
 
 describe("the rig equals the fork point", () => {
-  const configs: readonly Configuration[] = ["seed-default", "board-codec"]
+  const configs: readonly Configuration[] = ["seed-default"]
   const fitChoices: readonly ("pot" | "button")[] = ["pot", "button"]
   for (const config of configs) {
     for (const fit of fitChoices) {
@@ -196,5 +201,21 @@ describe("NOT_CARRIED (CR-BENCH-NOT-CARRIED)", () => {
     const ids = new Set(canonicalNetwork(benchRig(POT)).map((c) => c.id))
     for (const n of NOT_CARRIED) expect(ids.has(n.id)).toBe(false)
     for (const j of JUNCTIONS) expect(ids.has(junctionBoardId(j))).toBe(true)
+  })
+})
+
+describe("the pruned nets' renames (G343, ruling R37e)", () => {
+  const fitted = fittedNetwork(benchRig(POT), withControlFits(MANIFEST, POT), "seed-default")
+
+  test("are the five nets of the pruned ports, by the fork's names, and without them each renamed pin is reported", () => {
+    expect([...RENAMED.values()].sort()).toEqual(["CODEC_IN_L", "CODEC_IN_R", "CODEC_OUT_L", "CODEC_OUT_R", "VIN_9V"])
+    const out = benchDifferences(fitted, fixture("seed-default", "pot"), { ...exemptIn("seed-default"), renamed: new Map() })
+    expect(out.length).toBeGreaterThan(0)
+    expect(out.every((line) => [...RENAMED.keys()].some((n) => line.endsWith(`bench ${n}`)))).toBe(true)
+  })
+
+  test("a rename onto a net the bench still has is refused: it would hide two nets merged", () => {
+    expect(() => benchDifferences(fitted, fixture("seed-default", "pot"), { ...exemptIn("seed-default"), renamed: new Map([["power_VIN_9V", "GND"]]) }))
+      .toThrow(/would merge two nets/)
   })
 })

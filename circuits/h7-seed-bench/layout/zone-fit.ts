@@ -14,8 +14,8 @@
  *
  * - `widthFloor`: what any layout of zones needs, so it may stand in the intent as envelope.size_bounds_mm.width.min:
  *   (a) the courtyards grown gap/2 a side fitting the room they share, the outline grown by gap/2 less the board's
- *   edge clearance - the top-face-only parts on the top face, and all parts on the two faces together, as Task 8's
- *   bound but grown; (b) the south edge's wire pads, at the rotation the criteria require (270), in a row `gap` apart
+ *   edge clearance - every part on the top face (since G343 no part may go on either face), as Task 8's bound but
+ *   grown; (b) the south edge's wire pads, at the rotation the criteria require (270), in a row `gap` apart
  *   between the two corner holes' courtyards and the gap, and likewise the north edge's.
  * - `firstFitDepth`: the first depth at which THIS intent's zones can each hold their blocks' grown courtyards and each
  *   edge zone its junctions' run. A zone holds its parts only if their grown courtyards fit inside it grown by its 0.5
@@ -188,9 +188,7 @@ export function widthFloor(bodies: readonly FitBody[], intent: unknown, edge: nu
       const b = bodyOf(parts, r)
       return sum + bodyGrown(b, growth) - (anchors.has(r) ? outside(b) : 0)
     }, 0)
-  const top = grown(split.topOnly)
-  const either = grown(split.eitherFace)
-  const area = Math.max(top / (H + 2 * g) - 2 * g, (top + either) / (2 * (H + 2 * g)) - 2 * g)
+  const area = grown(split.top) / (H + 2 * g) - 2 * g
   const { edges } = parse(intent)
   const on = (edge: string): readonly string[] => [...edges].filter(([ref, e]) => e === edge && ref !== "J19").map(([ref]) => ref)
   const southEdge = run(parts, on("south"), "south", gap) + 2 * cornerReserveMm(gap)

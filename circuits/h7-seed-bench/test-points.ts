@@ -4,7 +4,7 @@
  * - A pad on every supply net the model has. The list is DERIVED, by `supplyNets`, never typed: a supply net is a non-GND net
  *   on an op-amp package's `v+` or `v-`, a regulator's input or output pin (`./regulator-pins.ts`, each pin from its data
  *   sheet), a Seed socket pad the contract marks as power, or either end of a 0 ohm rail link.
- * - A pad on each audio stage's output: the twelve op-amp unit outputs of `TEST_POINT_STAGES`.
+ * - A pad on each audio stage's output: the op-amp unit outputs of `TEST_POINT_STAGES`.
  * - `GROUND_LOOPS` loops on GND for a scope probe's clip.
  *
  * Each pad sits in the block that owns its net (`ownerBlock`): a net private to a block is that block's; otherwise the block of
@@ -24,8 +24,9 @@ const GND = "GND"
 export const GROUND_LOOPS = 4
 
 /**
- * The op-amp unit outputs probed: each dual's component id on the board, and its unit. Twelve are audio stage outputs; the
- * thirteenth is the VMID reference buffer, which carries its `reason`.
+ * The op-amp unit outputs probed: each dual's component id on the board, and its unit. Eight are audio stage outputs; the
+ * ninth is the VMID reference buffer, which carries its `reason`. The board codec's ADC drivers and difference amplifiers
+ * (adc_drv_u_adc, diff_u_out) went with its path (the owner's G343; CR-BENCH-G343), and their four pads with them.
  */
 export const TEST_POINT_STAGES: readonly { readonly component: string; readonly unit: "A" | "B"; readonly reason?: string }[] = [
   {
@@ -36,8 +37,6 @@ export const TEST_POINT_STAGES: readonly { readonly component: string; readonly 
   { component: "audio_in_u_lvl", unit: "A" }, { component: "audio_in_u_lvl", unit: "B" },
   { component: "audio_out_u_olvl", unit: "A" }, { component: "audio_out_u_olvl", unit: "B" },
   { component: "audio_out_u_ocom", unit: "A" }, { component: "audio_out_u_ocom", unit: "B" },
-  { component: "adc_drv_u_adc", unit: "A" }, { component: "adc_drv_u_adc", unit: "B" },
-  { component: "diff_u_out", unit: "A" }, { component: "diff_u_out", unit: "B" },
 ]
 
 const netOf = (c: Connection | undefined): string | undefined => (c !== undefined && c.kind === "net" ? c.net : undefined)

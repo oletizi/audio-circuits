@@ -4,10 +4,10 @@
  *
  * Held here: the board composes every block once and validates; its Seed sockets meet the contract
  * (`checkInterface`, "prototype"); every component has one designator and a footprint; the population manifest
- * passes `populationFindings` for all 64 control-fit combinations in both configurations, with negative controls
- * that must fail it; the driver list is complete; the paths run through the energised relay contacts only; the
- * USB data links are off; VA_PROTO's op-amp count per configuration; nothing of the Seed default on pin 38; the
- * page notes; and the pages.
+ * passes `populationFindings` for all 64 control-fit combinations, with negative controls that must fail it; the
+ * driver list is complete; the paths run through the energised relay contacts only; the USB data links are off;
+ * VA_PROTO's op-amp count; nothing of the Seed default on pin 38; the page notes; and the pages. The board codec's
+ * path, its board-codec configuration and the checks on them went with the owner's G343 (CR-BENCH-G343).
  */
 import { describe, expect, test } from "bun:test"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
@@ -20,7 +20,7 @@ import { RELAY_CONTACTS } from "../../circuits/h7-seed-bench/blocks/bypass.ts"
 import { USB_LINKS } from "../../circuits/h7-seed-bench/blocks/io.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-bench/footprint-library.ts"
 import {
-  AUDIO_PATHS, CODEC_PATH_IDS, CONTROL_FIT_COMBINATIONS, MANIFEST, SELECTORS, withControlFits,
+  AUDIO_PATHS, CONTROL_FIT_COMBINATIONS, MANIFEST, SELECTORS, withControlFits,
 } from "../../circuits/h7-seed-bench/manifest.ts"
 import { pin38Findings } from "../../circuits/h7-seed-bench/pin38.ts"
 import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
@@ -33,7 +33,7 @@ import path from "node:path"
 const DIR = defaultFootprintDir(defaultKicadCli())
 const BOARD = h7SeedBench()
 const ALL_POTS = withControlFits(MANIFEST, ["pot", "pot", "pot", "pot", "pot", "pot"])
-const BLOCK_ORDER = ["power", "seed", "bypass", "audio_in", "audio_out", "codec", "codec_sup", "sai_iso", "adc_drv", "supply", "diff", "panel", "io"]
+const BLOCK_ORDER = ["power", "seed", "bypass", "audio_in", "audio_out", "panel", "io"]
 
 const findings = (m: PopulationManifest, network: Network = BOARD, paths: AudioPaths = AUDIO_PATHS): string[] =>
   populationFindings(network, m, DIR, paths, PROJECT_FOOTPRINT_LIBRARIES)
@@ -71,16 +71,10 @@ describe("the board", () => {
     expect([...inBlocks].sort()).toEqual(BOARD.components.map((c) => c.id).sort())
   })
 
-  test("each port is bound to the root net of its own name, but the ADC drivers' inputs, which are the input selectors' codec side", () => {
+  test("each port is bound to the root net of its own name", () => {
     const rebound: string[] = []
     for (const b of BOARD.blocks) for (const [port, net] of Object.entries(b.ports)) if (port !== net) rebound.push(`${b.prefix}.${port}=${net}`)
-    expect(rebound.sort()).toEqual(["adc_drv.IN_FOLLOW_L=CODEC_IN_L", "adc_drv.IN_FOLLOW_R=CODEC_IN_R"])
-  })
-
-  test("CR-SEED-PF-TRIP: Q_PFR's gate is on GND, and codec_sup has no PF_TRIP port", () => {
-    expect(pinNet(only(BOARD, "codec_sup_q_pfr"), "1")).toBe("GND")
-    expect(BOARD.blocks.find((b) => b.prefix === "codec_sup")?.ports.PF_TRIP).toBeUndefined()
-    expect(members(BOARD, "PF_TRIP")).toEqual([])
+    expect(rebound).toEqual([])
   })
 
   test("checkInterface(prototype): every contract pin as the contract maps it, pins 16-19 on the Seed audio nets", () => {
@@ -88,9 +82,15 @@ describe("the board", () => {
   })
 
   test("the socket-only nets are root ports reached by one socket pad and nothing else", () => {
+    // USB_EN_N, contract pin 11; the SAI nets, contract pins 32-35 (socket B pads 12-15), since G343 (R37c).
+    const pad: Readonly<Record<string, string>> = {
+      USB_EN_N: `${BOARD_SOCKETS.J_MOD_A}.MAIN.11`, CODEC_DOUT: `${BOARD_SOCKETS.J_MOD_B}.MAIN.12`, CODEC_DIN: `${BOARD_SOCKETS.J_MOD_B}.MAIN.13`,
+      CODEC_LRCK: `${BOARD_SOCKETS.J_MOD_B}.MAIN.14`, CODEC_BCK: `${BOARD_SOCKETS.J_MOD_B}.MAIN.15`,
+    }
+    expect([...SOCKET_ONLY_NETS].sort()).toEqual(Object.keys(pad).sort())
     for (const net of SOCKET_ONLY_NETS) {
       expect(BOARD.ports[net]).toBe(net)
-      expect(members(BOARD, net)).toEqual([`${BOARD_SOCKETS.J_MOD_A}.MAIN.11`])
+      expect(members(BOARD, net)).toEqual([pad[net]])
     }
   })
 
@@ -107,7 +107,7 @@ describe("the board", () => {
     for (const c of BOARD.components) {
       const ref = DESIGNATORS[c.id] ?? ""
       const prefix = ref.replace(/[0-9]+$/, "")
-      const local = c.id.replace(/^(audio_in|audio_out|codec_sup|sai_iso|adc_drv|[a-z]+)_/, "")
+      const local = c.id.replace(/^(audio_in|audio_out|[a-z]+)_/, "")
       const want = local.startsWith("tp_") ? "TP" : letter[c.kind] ?? (local.startsWith("k_") ? "K" : local.startsWith("q_") ? "Q" : local.startsWith("u_") ? "U" : local.startsWith("sw_") ? "SW" : "J")
       expect(`${c.id} ${prefix}`).toBe(`${c.id} ${want}`)
     }
@@ -119,29 +119,23 @@ describe("the population manifest", () => {
     expect(() => findings(MANIFEST)).toThrow(/pos1_fit/)
   })
 
-  test("the Seed default leaves the whole codec path off, the board codec fits all of it, and no oscillator alternative exists", () => {
-    const codecBlocks = ["codec", "codec_sup", "sai_iso", "adc_drv", "supply", "diff"]
-    const want = BOARD.blocks.filter((b) => codecBlocks.includes(b.prefix)).flatMap((b) => b.componentIds).sort()
-    expect([...CODEC_PATH_IDS].sort()).toEqual(want)
-    expect(MANIFEST.notFitted["seed-default"]).toEqual(CODEC_PATH_IDS)
-    expect(MANIFEST.notFitted["board-codec"]).toEqual([])
+  test("the Seed default fits every part on the board (the codec path is off it, G343), and the only alternatives are the control fits", () => {
+    expect(MANIFEST.notFitted["seed-default"]).toEqual([])
     expect(MANIFEST.alternatives.map((a) => a.id)).toEqual(["pos1_fit", "pos2_fit", "pos3_fit", "pos4_fit", "pos5_fit", "pos6_fit"])
   })
 
-  test("every selector is on the Seed side in the Seed default and on the codec side in the board codec", () => {
+  test("every selector is on the Seed side", () => {
     expect(MANIFEST.selectors["seed-default"]).toEqual(SELECTORS.map((header) => ({ header, side: "seed" })))
-    expect(MANIFEST.selectors["board-codec"]).toEqual(SELECTORS.map((header) => ({ header, side: "codec" })))
   })
 
   test("Seed default leaves the USB data links off", () => {
     expect(MANIFEST.usbLinks["seed-default"]).toBe("off")
-    expect(MANIFEST.usbLinks["board-codec"]).toBe("off")
     const links = only(fittedNetwork(BOARD, ALL_POTS, "seed-default"), `io_${USB_LINKS.id}`)
     const nets = [...USB_LINKS.dm, ...USB_LINKS.dp].map((pin) => pinNet(links, pin))
     expect(new Set(nets).size).toBe(4)
   })
 
-  test("populationFindings is empty for every one of the 64 control-fit combinations, in both configurations", () => {
+  test("populationFindings is empty for every one of the 64 control-fit combinations", () => {
     expect(CONTROL_FIT_COMBINATIONS.length).toBe(64)
     expect(new Set(CONTROL_FIT_COMBINATIONS.map((f) => f.join())).size).toBe(64)
     const failing = CONTROL_FIT_COMBINATIONS.flatMap((fits) => findings(withControlFits(MANIFEST, fits)).map((f) => `${fits.join()}: ${f}`))
@@ -160,29 +154,20 @@ describe("negative controls: each must be reported", () => {
     expect(out.some((f) => f.includes("pos1_fit") && f.includes("panel_r_pu1"))).toBe(true)
   })
 
-  test("in the board codec, the SG-210STF marked not fitted breaks the clock path", () => {
-    const m = { ...ALL_POTS, notFitted: { ...ALL_POTS.notFitted, "board-codec": ["codec_sup_u_xo"] } }
-    const out = findings(m)
-    expect(out.some((f) => f.includes("clock") && f.includes("codec_sup_u_xo") && f.includes("not fitted in board-codec"))).toBe(true)
-  })
-
-  test("the Seed default fitting a surface-mount codec-path part", () => {
-    const m = { ...ALL_POTS, notFitted: { ...ALL_POTS.notFitted, "seed-default": CODEC_PATH_IDS.filter((id) => id !== "codec_r_dout") } }
-    expect(findings(m).some((f) => f.includes("codec_r_dout") && f.includes("not through-hole"))).toBe(true)
-  })
-
-  test("a codec footprint wired to the wrong net (VINL moved off the ADC driver's output)", () => {
+  test("the Seed default fitting a surface-mount part", () => {
     const network: Network = {
       ...BOARD,
-      components: BOARD.components.map((c) => c.id !== "codec_u_codec" ? c : { ...c, units: c.units.map((u) => ({ ...u, pins: { ...u.pins, "25": { kind: "net", net: "VINR" } } })) }),
+      components: BOARD.components.map((c) => c.id !== "audio_in_r_s_l" ? c : { ...c, part: { ...c.part, footprint: "Resistor_SMD:R_0603_1608Metric" } }),
     }
-    expect(findings(ALL_POTS, network).some((f) => f.includes("codec in L") && f.includes("codec_u_codec.25"))).toBe(true)
+    expect(findings(ALL_POTS, network).some((f) => f.includes("audio_in_r_s_l") && f.includes("not through-hole"))).toBe(true)
   })
 
-  test("an output selector joined to both sides at once", () => {
-    const both = [...ALL_POTS.selectors["board-codec"], { header: "audio_out_sel_out_l", side: "seed" as const }]
-    const out = findings({ ...ALL_POTS, selectors: { ...ALL_POTS.selectors, "board-codec": both } })
-    expect(out.some((f) => f.includes("two outputs on one net") && f.includes("audio_out_u_olvl.A.out") && f.includes("diff_u_out.A.out"))).toBe(true)
+  test("a Seed path part wired to the wrong net breaks its path, by name", () => {
+    const network: Network = {
+      ...BOARD,
+      components: BOARD.components.map((c) => c.id !== "audio_in_r_s_l" ? c : { ...c, units: c.units.map((u) => ({ ...u, pins: { ...u.pins, b: { kind: "net", net: "WRONG" } } })) }),
+    }
+    expect(findings(ALL_POTS, network).some((f) => f.includes("seed in L") && f.includes("audio_in_r_s_l"))).toBe(true)
   })
 })
 
@@ -201,23 +186,20 @@ describe("the drivers", () => {
     }
   })
 
-  test("each output selector's pin 1 and pin 3 nets carry a listed driver, and each input selector's centre does", () => {
+  test("each output selector's pin 1 net carries a listed driver, each input selector's centre does, and no codec side does", () => {
     const driverNets = new Set(AUDIO_PATHS.drivers.map((d) => pinNet(only(BOARD, d.component), d.pin, d.unit)))
     for (const id of SELECTORS) {
       const nets = selectorNets(id)
-      if (id.startsWith("audio_out_")) {
-        expect(driverNets.has(nets.seed)).toBe(true)
-        expect(driverNets.has(nets.codec)).toBe(true)
-      } else {
-        expect(driverNets.has(nets.centre)).toBe(true)
-      }
+      expect(driverNets.has(id.startsWith("audio_out_") ? nets.seed : nets.centre)).toBe(true)
+      // The codec side reaches only its bias resistor since G343 (R37b): no driver.
+      expect(driverNets.has(nets.codec)).toBe(false)
     }
   })
 
-  test("control: with the difference amplifiers left off the list, the completeness check finds the gap", () => {
-    const partial = AUDIO_PATHS.drivers.filter((d) => d.component !== "diff_u_out")
+  test("control: with the output level amplifiers left off the list, the completeness check finds the gap", () => {
+    const partial = AUDIO_PATHS.drivers.filter((d) => d.component !== "audio_out_u_olvl")
     const nets = new Set(partial.map((d) => pinNet(only(BOARD, d.component), d.pin, d.unit)))
-    expect(nets.has(selectorNets("audio_out_sel_out_l").codec)).toBe(false)
+    expect(nets.has(selectorNets("audio_out_sel_out_l").seed)).toBe(false)
   })
 })
 
@@ -225,7 +207,7 @@ describe("the drivers", () => {
 function offContacts(paths: AudioPaths): string[] {
   const on = RELAY_CONTACTS["coils on"].map(([a, b]) => [a, b].sort().join("-"))
   const out: string[] = []
-  for (const p of [...paths.seed, ...paths.codec]) {
+  for (const p of paths.seed) {
     for (let k = 0; k + 1 < p.waypoints.length; k += 1) {
       const here = p.waypoints[k]
       const next = p.waypoints[k + 1]
@@ -239,7 +221,7 @@ function offContacts(paths: AudioPaths): string[] {
 describe("the audio paths", () => {
   test("run through the relays in the effect position only: every relay step is an energised COM-NO pair", () => {
     expect(offContacts(AUDIO_PATHS)).toEqual([])
-    const relaySteps = [...AUDIO_PATHS.seed, ...AUDIO_PATHS.codec].map((p) => p.waypoints.filter((w) => w.component.startsWith("bypass_k_")).length)
+    const relaySteps = AUDIO_PATHS.seed.map((p) => p.waypoints.filter((w) => w.component.startsWith("bypass_k_")).length)
     expect(relaySteps.every((n) => n === 2)).toBe(true)
   })
 
@@ -250,31 +232,24 @@ describe("the audio paths", () => {
     expect(offContacts({ ...AUDIO_PATHS, seed: [viaNc] })).toEqual([`${first.name}: bypass_k_byp_in 3-2`])
   })
 
-  test("the Seed paths end at socket pins 16-19 and the SAI paths at 32-35", () => {
+  test("the Seed paths end at socket pins 16-19", () => {
     const ends = AUDIO_PATHS.seed.map((p) => [p.waypoints[0], p.waypoints[p.waypoints.length - 1]].find((w) => w?.component === BOARD_SOCKETS.J_MOD_A)?.pin)
     expect(ends.sort()).toEqual(["16", "17", "18", "19"])
-    const sai = AUDIO_PATHS.digital.flatMap((p) => p.waypoints.filter((w) => w.component === BOARD_SOCKETS.J_MOD_B).map((w) => Number(w.pin) + 20))
-    expect(sai.sort()).toEqual([32, 33, 34, 35])
   })
 })
 
-describe("per configuration", () => {
+describe("the Seed default", () => {
   /** Op-amp packages supplied from VA_PROTO in a fitted network. */
   const vaPackages = (n: Network) => n.components.filter((c) => c.kind === "opamp" && c.pins["v+"]?.kind === "net" && c.pins["v+"].net === "VA_PROTO").map((c) => c.id).sort()
 
-  test("VA_PROTO carries VA_ALLOCATION's five TLC2272s in the Seed default, and U_OUT as a sixth in the board codec", () => {
-    const seed = vaPackages(fittedNetwork(BOARD, ALL_POTS, "seed-default"))
-    expect(seed.length).toBe(VA_ALLOCATION.opampPackages.value)
-    const codec = vaPackages(fittedNetwork(BOARD, ALL_POTS, "board-codec"))
-    expect(codec.filter((id) => !seed.includes(id))).toEqual(["diff_u_out"])
+  test("VA_PROTO carries VA_ALLOCATION's five TLC2272s", () => {
+    expect(vaPackages(fittedNetwork(BOARD, ALL_POTS, "seed-default")).length).toBe(VA_ALLOCATION.opampPackages.value)
   })
 
-  test("nothing the Seed default fits is on Seed pin 38; the board codec adds only the module-side SAI buffer and its capacitor", () => {
+  test("nothing the Seed default fits is on Seed pin 38", () => {
     // On the rig: the controls and footswitches are off the bench board, wired to its junctions (bench plan Task 3).
     const rig = benchRig(["pot", "pot", "pot", "pot", "pot", "pot"])
     expect(pin38Findings(fittedNetwork(rig, ALL_POTS, "seed-default")).findings).toEqual([])
-    const codec = pin38Findings(fittedNetwork(rig, ALL_POTS, "board-codec")).findings
-    expect(codec.map((f) => f.split(".")[0]).sort()).toEqual(["sai_iso_c_iso_m", "sai_iso_u_iso_m"])
   })
 })
 
@@ -290,7 +265,7 @@ describe("the pages", () => {
     expect((PAGE_NOTES.seed ?? []).some((n) => n.includes("pin 11 USB_EN_N drives nothing"))).toBe(true)
     for (const block of Object.keys(PAGE_NOTES)) expect(BLOCK_ORDER).toContain(block)
     expect(new Set(NOTES).size).toBe(NOTES.length)
-    expect(NOTES.length).toBe(io.length + (PAGE_NOTES.codec ?? []).length)
+    expect(NOTES.length).toBe(io.length)
   })
 
   // Forked: the test that boards/h7-seed-prototype declares this module is not copied; the bench's own board directory

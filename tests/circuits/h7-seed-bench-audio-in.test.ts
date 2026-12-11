@@ -25,7 +25,7 @@ import { OPAMP_DUAL } from "../../circuits/h7-seed-bench/parts.ts"
 import { VA_ALLOCATION, stageHeadroom, vaProtoMax, vaProtoMin } from "../../circuits/h7-seed-bench/supplies.ts"
 
 const DIR = defaultFootprintDir(defaultKicadCli())
-const CODECS: readonly CodecPathKey[] = ["seed-rev5", "seed-rev7", "board"]
+const CODECS: readonly CodecPathKey[] = ["seed-rev5", "seed-rev7"]
 const SWEEP = trimSweep(101)
 const ADAPTER_9V = 9
 
@@ -78,11 +78,11 @@ describe("audioInBlock", () => {
 
 describe("DC levels at the selectors", () => {
   for (const va of [vaProtoMin(ADAPTER_9V), vaProtoMax()]) {
-    const fixed = { GND: 0, VA_PROTO: va, VMID_PROTO: va / 2, "5V_A": 5.024 }
-    for (const config of ["seed-default", "board-codec"] as const) {
-      test(`selector outer pins sit at one DC level (${config}, VA_PROTO ${va.toFixed(3)} V)`, () => {
+    const fixed = { GND: 0, VA_PROTO: va, VMID_PROTO: va / 2 }
+    {
+      test(`selector outer pins sit at one DC level (VA_PROTO ${va.toFixed(3)} V)`, () => {
         for (const trim of [0, 1]) for (const x of INPUT_CHANNELS) {
-          const v = solveDc(inputAnalysis(config, "seed-rev5"), fixed, { trim })
+          const v = solveDc(inputAnalysis("seed-rev5"), fixed, { trim })
           const nets = audioInNets(x)
           // fittedNetwork names the joined centre after the side it joins (commonNet), so each pin has one name.
           const seedSide = v.get(nets.seedSide)
@@ -93,15 +93,6 @@ describe("DC levels at the selectors", () => {
         }
       })
     }
-    test(`CODEC_IN_x is the + side of C_AC: above VBIAS (VA_PROTO ${va.toFixed(3)} V)`, () => {
-      const v = solveDc(inputAnalysis("board-codec", "seed-rev5"), fixed, { trim: 0.5 })
-      for (const x of INPUT_CHANNELS) {
-        const plus = v.get(commonNet("board-codec", x))
-        const minus = v.get(`adc_ADC_AC_${x}`)
-        if (plus === undefined || minus === undefined) throw new Error("C_AC nets missing")
-        expect(plus - minus).toBeGreaterThan(1)
-      }
-    })
   }
 })
 
@@ -122,7 +113,7 @@ function expectNotFail(r: CheckResult): void {
 
 describe("level reach and pin safety", () => {
   for (const x of INPUT_CHANNELS) {
-    for (const codec of ["seed-rev5", "board"] as const) {
+    for (const codec of ["seed-rev5"] as const) {
       test(`levelReach is pass for ${codec} (${x})`, () => {
         expect(levelReach(inputPath(codec, x), SWEEP)).toEqual({ status: "pass" })
       })
@@ -161,8 +152,8 @@ describe("level reach and pin safety", () => {
 })
 
 describe("CODEC_PATHS figures", () => {
-  test("Rev5 and the board are verified; nothing for Rev7 is", () => {
-    for (const codec of ["seed-rev5", "board"] as const) {
+  test("Rev5 is verified; nothing for Rev7 is", () => {
+    for (const codec of ["seed-rev5"] as const) {
       const f = CODEC_PATHS[codec]
       for (const fig of [f.inFullScaleVpp, f.outFullScaleVpp, f.headerToCodecGain, f.pinBiasV]) expect(fig.status).toBe("verified")
     }
@@ -174,10 +165,6 @@ describe("CODEC_PATHS figures", () => {
         expect(fig.settledBy.length).toBeGreaterThan(0)
       }
     }
-  })
-  test("the board's header-to-codec gain is 1: no Seed between", () => {
-    const g = CODEC_PATHS.board.headerToCodecGain
-    expect(g.status === "verified" ? g.value : NaN).toBe(1)
   })
   test("every path's bias sits inside its pin's absolute-maximum range", () => {
     for (const codec of CODECS) {
@@ -241,8 +228,7 @@ function inversions(p: LevelPath, trim: number): number {
 
 describe("polarity", () => {
   for (const x of INPUT_CHANNELS) {
-    test(`jack to codec, each path inverts once (${x}): the board path in U_ADC, the Seed path in its level stage`, () => {
-      expect(inversions(inputPath("board", x), 0)).toBe(1)
+    test(`jack to codec, the Seed path inverts once (${x}), in its level stage`, () => {
       for (const t of [0, 0.5, 1]) expect(inversions(inputPath("seed-rev5", x), t)).toBe(1)
     })
   }
@@ -252,10 +238,10 @@ const LOADS: readonly SeedLoad[] = ["seed-rev5", "seed-rev7-low", "seed-rev7-hig
 
 describe("C_SEED: the Seed pin is AC-coupled (CR-SEED-SEED-COUPLING)", () => {
   for (const load of LOADS) {
-    test(`none of our DC reaches the Seed pin (${load} load, both configurations, trim 0 and 1, VA_PROTO at both limits)`, () => {
+    test(`none of our DC reaches the Seed pin (${load} load, trim 0 and 1, VA_PROTO at both limits)`, () => {
       for (const va of [vaProtoMin(ADAPTER_9V), vaProtoMax()]) {
-        for (const config of ["seed-default", "board-codec"] as const) for (const trim of [0, 1]) {
-          const v = solveDc(inputAnalysis(config, load), { GND: 0, VA_PROTO: va, VMID_PROTO: va / 2, "5V_A": 5.024 }, { trim })
+        for (const trim of [0, 1]) {
+          const v = solveDc(inputAnalysis(load), { GND: 0, VA_PROTO: va, VMID_PROTO: va / 2 }, { trim })
           for (const x of INPUT_CHANNELS) {
             expect(Math.abs(v.get(audioInNets(x).header) ?? NaN)).toBeLessThan(1e-9)
             expect(v.get(audioInNets(x).sense) ?? NaN).toBeCloseTo(va / 2, 9)
@@ -264,7 +250,7 @@ describe("C_SEED: the Seed pin is AC-coupled (CR-SEED-SEED-COUPLING)", () => {
       }
     })
     test(`C_SEED's corner into the Seed's input is below 20 Hz (${load})`, () => {
-      const n = inputAnalysis("seed-default", load)
+      const n = inputAnalysis(load)
       for (const x of INPUT_CHANNELS) {
         // Driven from the jack; C_SEED and the Seed's input are the ratio of the pin's voltage to LVL_SENSE's.
         const v = solveAc(n, `FX_IN_${x}`, 1, { hz: 20, trim: 0.5 })
@@ -298,12 +284,12 @@ describe("overdrive into the Seed's codec pin (CR-SEED-SEED-OVERDRIVE)", () => {
 describe("op-amp load and swing", () => {
   const peak = JACK_FULL_SCALE_VPP.value / 2
   for (const seedLoad of ["seed-rev5", "seed-rev7-low"] as const) {
-    for (const config of ["seed-default", "board-codec"] as const) {
-      test(`every Task 7 op-amp output carries at most VA_ALLOCATION's 1 mA at full scale (${config}, ${seedLoad} load, trim 1)`, () => {
-        const n = inputAnalysis(config, seedLoad)
+    {
+      test(`every Task 7 op-amp output carries at most VA_ALLOCATION's 1 mA at full scale (${seedLoad} load, trim 1)`, () => {
+        const n = inputAnalysis(seedLoad)
         for (const x of INPUT_CHANNELS) {
           const v = solveAc(n, `FX_IN_${x}`, peak, { hz: 1000, trim: 1 })
-          for (const out of [commonNet(config, x), audioInNets(x).levelOut]) {
+          for (const out of [commonNet(x), audioInNets(x).levelOut]) {
             const i = nodeOutflow(n, out, v, { hz: 1000, trim: 1 })
             expect([out, Math.hypot(i.re, i.im) <= VA_ALLOCATION.channelOutputA.value]).toEqual([out, true])
           }
@@ -313,8 +299,8 @@ describe("op-amp load and swing", () => {
   }
   test("at a 9 V adapter the follower and the level stage at full trim swing inside the TLC2272's guaranteed rows", () => {
     const room = stageHeadroom(vaProtoMin(ADAPTER_9V))
-    const n = inputAnalysis("seed-default", "seed-rev5")
-    const follower = JACK_FULL_SCALE_VPP.value * stageGain(n, "FX_IN_L", commonNet("seed-default", "L"), 1)
+    const n = inputAnalysis("seed-rev5")
+    const follower = JACK_FULL_SCALE_VPP.value * stageGain(n, "FX_IN_L", commonNet("L"), 1)
     const level = JACK_FULL_SCALE_VPP.value * stageGain(n, "FX_IN_L", audioInNets("L").levelOut, 1)
     expect(follower).toBeLessThan(room.followerVpp)
     expect(level).toBeLessThan(room.outputVpp)

@@ -13,22 +13,20 @@
  * - Rev7: unpublished (contract S-11). The path drives the header itself, and the level there is a provisional figure:
  *   the PCM3060's single-ended full scale (`CODEC_PATHS["seed-rev7"]`) times Rev5's codec-to-header gain +/-1 dB, as
  *   CR-SEED-REV7-PROVISIONAL bounds the input side.
- * - The board codec (board-codec configuration): the full design's difference amplifiers (`diffBlock`, as Task 6 built
- *   them), their VOUTx+ legs driven and each VOUTx- leg driven in antiphase by an analysis inverter (two 10 kOhm and an
- *   ideal op-amp), so the DAC's differential output, SLAS533B p. 4's 1.6 VCC, is half on each leg.
+ * - The board codec's path (its difference amplifiers driving the selectors' codec side) is not on this board (the
+ *   owner's G343; CR-BENCH-G343), so there is no board-codec output path; the analysis has the Seed side only.
  */
 import { circuit } from "../../lib/model/index.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
-import { capacitor, resistor, singleOpamp } from "../h7-platform/pedal/build.ts"
+import { capacitor, resistor } from "../h7-platform/pedal/build.ts"
 import { AUDIO_OUT_PORTS, VBIAS_OUT_DIVIDER, audioOutBlock, audioOutNets } from "./blocks/audio-out.ts"
-import { diffBlock } from "./blocks/codec-path.ts"
 import type { Channel } from "./input-paths.ts"
 import { CODEC_PATHS } from "./levels.ts"
 import type { CodecPathKey, Figure, LevelPath } from "./levels.ts"
 import { stageGain } from "./nodal.ts"
 import { PCM3060_INPUT_CURRENT_MAX_A } from "./overdrive.ts"
 import { fittedNetwork } from "./population.ts"
-import type { Configuration, PopulationManifest } from "./population.ts"
+import type { PopulationManifest } from "./population.ts"
 import { TLC2272, VA_RESISTORS, vaProtoMax } from "./supplies.ts"
 
 const CHANNELS: readonly Channel[] = ["L", "R"]
@@ -50,14 +48,11 @@ export function seedCodecOutPin(x: Channel): string {
 }
 
 const MANIFEST: PopulationManifest = {
-  notFitted: { "seed-default": [], "board-codec": [] },
+  notFitted: { "seed-default": [] },
   alternatives: [],
-  choices: { "seed-default": {}, "board-codec": {} },
-  selectors: {
-    "seed-default": [{ header: "sel_out_l", side: "seed" }, { header: "sel_out_r", side: "seed" }],
-    "board-codec": [{ header: "sel_out_l", side: "codec" }, { header: "sel_out_r", side: "codec" }],
-  },
-  usbLinks: { "seed-default": "off", "board-codec": "off" },
+  choices: { "seed-default": {} },
+  selectors: { "seed-default": [{ header: "sel_out_l", side: "seed" }, { header: "sel_out_r", side: "seed" }] },
+  usbLinks: { "seed-default": "off" },
 }
 
 const ANALYSIS = "analysis part, not a board part (output-paths.ts header)"
@@ -74,19 +69,8 @@ function rev5Network(x: Channel): Component[] {
   ]
 }
 
-/** A unity inverter driving VOUTx- in antiphase to VOUTx+: the DAC's differential output, half on each leg. */
-function dacInverter(x: Channel): Component[] {
-  const lc = x.toLowerCase()
-  const mid = `DAC_INV_${x}`
-  return [
-    resistor(`dac_ri_${lc}`, "10k", `VOUT${x}+`, mid, {}, `${ANALYSIS}: the DAC's antiphase leg`),
-    resistor(`dac_rf_${lc}`, "10k", mid, `VOUT${x}-`, {}, `${ANALYSIS}: the DAC's antiphase leg`),
-    singleOpamp(`dac_inv_${lc}`, { "in+": "GND", "in-": mid, out: `VOUT${x}-` }, { "v+": "VA_PROTO", "v-": "GND" }, {}, `${ANALYSIS}: the DAC's antiphase leg`),
-  ]
-}
-
-/** The analysis network for one configuration: the output block, its shunts set, the codec side and the jack loads. */
-export function outputAnalysis(config: Configuration, load: OutputSeedLoad): Network {
+/** The analysis network: the output block, its shunts on the Seed side, the Seed side's load and the jack loads. */
+export function outputAnalysis(load: OutputSeedLoad): Network {
   const b = circuit()
   for (const c of audioOutBlock().components) b.add(c)
   const ports = new Set(AUDIO_OUT_PORTS)
@@ -98,18 +82,13 @@ export function outputAnalysis(config: Configuration, load: OutputSeedLoad): Net
       ports.add(seedCodecOutPin(x))
     }
   }
-  if (config === "board-codec") {
-    const diff = diffBlock()
-    b.include("diff", diff, Object.fromEntries(Object.keys(diff.ports).map((p) => [p, p])))
-    for (const x of CHANNELS) for (const c of dacInverter(x)) b.add(c)
-  }
   for (const p of ports) b.port(p, p)
-  return fittedNetwork(b.done(), MANIFEST, config)
+  return fittedNetwork(b.done(), MANIFEST, "seed-default")
 }
 
 /** Rev5's gain from the WM8731's line output to the header at 1 kHz, into this board's level stage. */
 export function rev5CodecToHeaderGain(): number {
-  return stageGain(outputAnalysis("seed-default", "seed-rev5"), seedCodecOutPin("L"), audioOutNets("L").header, 0.5)
+  return stageGain(outputAnalysis("seed-rev5"), seedCodecOutPin("L"), audioOutNets("L").header, 0.5)
 }
 
 const REV7_GAIN_MARGIN_DB = 1
@@ -139,22 +118,13 @@ export function outputPath(codec: CodecPathKey, x: Channel): LevelPath {
   const fx = audioOutNets(x).fx
   if (codec === "seed-rev5") {
     return {
-      name: `output ${codec} ${x}`, network: outputAnalysis("seed-default", "seed-rev5"), from: seedCodecOutPin(x), to: fx,
+      name: `output ${codec} ${x}`, network: outputAnalysis("seed-rev5"), from: seedCodecOutPin(x), to: fx,
       sourceVpp: CODEC_PATHS["seed-rev5"].outFullScaleVpp, beyondGain: UNITY, targetVpp: JACK_OUTPUT_VPP,
     }
   }
-  if (codec === "seed-rev7") {
-    return {
-      name: `output ${codec} ${x}`, network: outputAnalysis("seed-default", "none"), from: audioOutNets(x).header, to: fx,
-      sourceVpp: rev7SourceVpp(), beyondGain: UNITY, targetVpp: JACK_OUTPUT_VPP,
-    }
-  }
-  const diff = CODEC_PATHS.board.outFullScaleVpp
-  if (diff.status !== "verified") throw new Error("output-paths: the board codec's output full scale is expected to be verified (levels.ts)")
   return {
-    name: `output ${codec} ${x}`, network: outputAnalysis("board-codec", "none"), from: `VOUT${x}+`, to: fx,
-    sourceVpp: { status: "verified", value: diff.value / 2, source: `${diff.source}; half on each leg, the analysis inverter driving VOUT${x}- in antiphase` },
-    beyondGain: UNITY, targetVpp: JACK_OUTPUT_VPP,
+    name: `output ${codec} ${x}`, network: outputAnalysis("none"), from: audioOutNets(x).header, to: fx,
+    sourceVpp: rev7SourceVpp(), beyondGain: UNITY, targetVpp: JACK_OUTPUT_VPP,
   }
 }
 

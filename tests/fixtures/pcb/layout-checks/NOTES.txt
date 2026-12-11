@@ -33,3 +33,11 @@ empty right and left regions:
 No part of the fixture is under either, which is the positive control; the
 tests move a part under the Seed and into the access volume for the negative
 ones.
+
+NOT THE h7 SEED BENCH BOARD'S DATA (ruling R37i, h7 Seed bench plan Task 10,
+docs/h7-seed-bench/decisions.md CR-BENCH-G343). Both population manifests here
+carry a second configuration, "board-codec", named after the h7 boards'. They
+are kept as generic tool fixtures for the multi-configuration path of the face
+and kept-parts checks (tools/pcb/face-check.ts, kept-parts-check.ts). Since the
+owner's G343 the h7 Seed bench board itself has one configuration, seed-default,
+and no board codec; nothing here describes it.

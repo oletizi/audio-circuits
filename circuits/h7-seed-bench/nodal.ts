@@ -28,8 +28,11 @@ export interface Complex {
   readonly im: number
 }
 
-/** The prototype's supply and reference nets, all held at AC ground: each is a supply or a buffered reference. */
-export const AC_GROUND_NETS: readonly string[] = ["GND", "VA_PROTO", "VMID_PROTO", "5V_A", "5V_A_CODEC", "VIN_9V"]
+/**
+ * The prototype's supply and reference nets, all held at AC ground: each is a supply or a buffered reference. The board
+ * codec's 5V_A and 5V_A_CODEC went with its path (the owner's G343; CR-BENCH-G343).
+ */
+export const AC_GROUND_NETS: readonly string[] = ["GND", "VA_PROTO", "VMID_PROTO", "VIN_9V"]
 
 export interface AcOptions {
   /** Frequency in hertz; the level checks use 1 kHz. */

@@ -248,11 +248,11 @@ describe("control-position fits", () => {
     for (let mask = 0; mask < 64; mask++) {
       const choice = Object.fromEntries(CONTROL_FITS.map((a, i) => [a.id, (mask >> i) & 1 ? "button" : "pot"]))
       const manifest: PopulationManifest = {
-        notFitted: { "seed-default": [], "board-codec": [] },
+        notFitted: { "seed-default": [] },
         alternatives: CONTROL_FITS,
-        choices: { "seed-default": choice, "board-codec": choice },
-        selectors: { "seed-default": [], "board-codec": [] },
-        usbLinks: { "seed-default": "off", "board-codec": "off" },
+        choices: { "seed-default": choice },
+        selectors: { "seed-default": [] },
+        usbLinks: { "seed-default": "off" },
       }
       const fitted = fittedNetwork(panel, manifest, "seed-default")
       for (let k = 1; k <= 6; k++) {

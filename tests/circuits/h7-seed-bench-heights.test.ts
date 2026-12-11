@@ -25,7 +25,7 @@ const BOARD = boardPath(loadPcbBoardConfig(DIR))
  */
 const STILL_OPEN: readonly string[] = []
 
-describe("the heights after R8, R10 and R11", () => {
+describe("the heights after R8, R10, R11 and G343", () => {
   test("the only open footprints the populated board carries are the ones named here", () => {
     const onBoard = new Set(readBoardFootprints(BOARD).map((f) => f.fpid))
     expect(Object.keys(OPEN_HEIGHTS).filter((fp) => onBoard.has(fp)).sort()).toEqual([...STILL_OPEN].sort())
@@ -43,42 +43,14 @@ describe("the heights after R8, R10 and R11", () => {
     }
   })
 
-  test("a surface-mount footprint has no lead below the board, and a family bound says it is one", () => {
-    const smd = Object.entries(PART_HEIGHTS).filter(([fp]) => /_SMD:|^Package_SO:|^Oscillator:/.test(fp))
-    expect(smd.length).toBe(15)
-    for (const [fp, h] of smd) expect({ fp, below: h.below }).toEqual({ fp, below: 0 })
-    for (const fp of ["Capacitor_SMD:C_0603_1608Metric", "Capacitor_SMD:C_0805_2012Metric", "Capacitor_SMD:C_1206_3216Metric", "Resistor_SMD:R_0603_1608Metric", "Resistor_SMD:R_0805_2012Metric"]) {
-      expect(PART_HEIGHTS[fp]?.source).toContain("UPPER BOUND")
-    }
+  test("no surface-mount footprint has a height: the board codec's 15 (R8, R10) went with its path (G343)", () => {
+    expect(Object.keys(PART_HEIGHTS).filter((fp) => /_SMD:|^Package_SO:|^Oscillator:/.test(fp))).toEqual([])
   })
 
-  test("the figures R8 adds, each the maximum its cited document gives", () => {
+  test("the THT figures R8 adds, each the maximum its cited document gives", () => {
     const above = (fp: string): number | undefined => PART_HEIGHTS[fp]?.above
-    expect(above("Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm")).toBe(1.2)
-    expect(above("Package_TO_SOT_SMD:SOT-23-5")).toBe(1.45)
-    expect(above("Package_TO_SOT_SMD:SOT-23-3")).toBe(1.12)
-    expect(above("Package_TO_SOT_SMD:SOT-23")).toBe(1.25)
-    expect(above("Package_SO:SSOP-8_2.95x2.8mm_P0.65mm")).toBe(1.3)
-    expect(above("Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")).toBe(1.75)
-    expect(above("Package_SO:Texas_DGN0008D_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x2.94mm_Mask1.57x1.89mm")).toBe(1.1)
-    expect(above("Diode_SMD:D_SOD-323")).toBe(1.1)
-    expect(above("Oscillator:Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm")).toBe(0.9)
-    expect(above("Capacitor_SMD:CP_Elec_4x5.8")).toBe(6.1)
-    expect(above("Capacitor_SMD:C_0603_1608Metric")).toBe(0.9)
-    expect(above("Capacitor_SMD:C_0805_2012Metric")).toBe(1.45)
-    expect(above("Capacitor_SMD:C_1206_3216Metric")).toBe(1.8)
-    expect(above("Resistor_SMD:R_0603_1608Metric")).toBe(0.55)
-    expect(above("Resistor_SMD:R_0805_2012Metric")).toBe(0.65)
     expect(above("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")).toBe(15.49)
     expect(above("Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")).toBe(2.6)
-  })
-
-  test("R10: the 0603 bound says the Murata part's own maximum is unread, its nominal is under it, and it is raised if more", () => {
-    const source = PART_HEIGHTS["Capacitor_SMD:C_0603_1608Metric"]?.source ?? ""
-    expect(source).toContain("GRM188R71H104KA93D")
-    expect(source).toContain("OWN MAXIMUM IS UNREAD")
-    expect(source).toContain("[doc:murata-part-numbering")
-    expect(source).toContain("is raised")
   })
 
   test("R11: the ground loop is Keystone 5001, its printed height and lead, and its hole the footprint's drill", () => {

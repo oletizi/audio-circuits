@@ -4,28 +4,31 @@
  * page. Model-authoritative: the drawing is derived from this file (TOOLING.md step 0), as the h7-pedal's is
  * (`circuits/h7-platform/pedal-board.ts`, whose pattern this follows).
  *
- * THE MODEL IS THE WHOLE PHYSICAL BOARD (spec "The board"): the board codec's path is in it, surface-mount
- * and not fitted in the Seed default. Which parts each configuration fits is `./manifest.ts`, checked by
+ * THE MODEL IS THE WHOLE PHYSICAL BOARD (spec "The board"). Which parts are fitted is `./manifest.ts`, checked by
  * `./population.ts` (tests/circuits/h7-seed-bench.test.ts).
  *
- * THE CODEC PATH IS SIX PAGES, NOT ONE. include() refuses a network that itself holds blocks (nested
- * composition is not drawn), so `blocks/codec-path.ts` hands the board its six blocks (`codecPathParts`) and
- * the board includes each directly, under the prefix `codecPathBlock()` gives it, so the ids match Task 6's.
+ * THE BOARD CODEC'S PATH IS NOT ON THIS BOARD (the owner's G343, docs/known-gaps.md; CR-BENCH-G343 in
+ * docs/h7-seed-bench/decisions.md). Its six blocks (codec, codec_sup, sai_iso, adc_drv, supply, diff) were included
+ * here, surface-mount and not fitted in the Seed default; they are no longer included, and the shared blocks in
+ * circuits/h7-platform/ are unchanged (the box version still includes them). FORK.md names the difference.
+ *
+ * PORTS THAT CROSS NO BLOCK BOUNDARY ARE PRUNED (ruling R37e; CLAUDE.md, composition): `./uncrossed-ports.ts`, after
+ * the test pads are added, since a test pad can be the only other pin on a block's net. A Seed contract net keeps its
+ * name and its port (contract rule 7): 3V3_D, whose port no longer crosses a boundary, is the one case.
  *
  * PAGE NOTES. A page's notes are text the repair pass writes on the committed sheet, as the h7-pedal's codec
  * page carries its population note (tests/circuits/h7-pedal-codec-note.test.ts binds that sheet to the
  * model's constants). `PAGE_NOTES` names, per block, the lines its page must carry; `NOTES` is all of them,
  * for the bring-up notes (Task 12) to cite.
  */
-import { circuit } from "../../lib/model/index.ts"
-import type { Network } from "../../lib/model/index.ts"
+import { includeNetwork, validateNetwork } from "../../lib/model/index.ts"
+import type { Component, Network } from "../../lib/model/index.ts"
+import type { BlockRecord } from "../../lib/model/types.ts"
 import { drawingPagesFromNetwork, type DrawingPage } from "../../tools/draught/drawing-pages.ts"
 import { PEDAL_PIN_NUMBERS } from "../h7-platform/pedal/build.ts"
-import { CODEC10_SHEET_NOTE, NOT_FITTED_PARTS } from "../h7-platform/pedal-population.ts"
 import { audioInBlock } from "./blocks/audio-in.ts"
 import { audioOutBlock } from "./blocks/audio-out.ts"
 import { bypassBlock } from "./blocks/bypass.ts"
-import { codecPathParts } from "./blocks/codec-path.ts"
 import { ioBlock, USB_NOTES } from "./blocks/io.ts"
 import { panelBlock } from "./blocks/panel.ts"
 import { powerBlock } from "./blocks/power.ts"
@@ -35,6 +38,8 @@ import { DESIGNATORS } from "./designators.ts"
 import { H7_SEED_BENCH_SYMBOL_LIBRARY } from "./junction-symbols.ts"
 import { JUNCTIONS } from "./junctions.ts"
 import { withTestPoints } from "./test-points.ts"
+import { uncrossedPorts, withUncrossedPortsPruned } from "./uncrossed-ports.ts"
+import { loadContract } from "../h7-platform/contract.ts"
 import type { PinNumbers } from "../../lib/kicad/from-network.ts"
 
 export { DESIGNATORS } from "./designators.ts"
@@ -70,34 +75,16 @@ export const PIN_NUMBERS: PinNumbers = {
 /** The Seed sockets as the board names them, for `checkInterface`. */
 export const BOARD_SOCKETS = { J_MOD_A: `seed_${SEED_SOCKETS.a}`, J_MOD_B: `seed_${SEED_SOCKETS.b}` } as const
 
-const NOT_FITTED = "board codec build only"
-
 /** Block prefix -> its network and the caption copperhead draws around its page. */
 function blocks(): ReadonlyArray<readonly [string, Network, Readonly<Record<string, string>>, string]> {
   const identity = (n: Network): Record<string, string> => Object.fromEntries(Object.keys(n.ports).map((p) => [p, p]))
   const own = (prefix: string, n: Network, caption: string) => [prefix, n, identity(n), caption] as const
-  const codecCaptions: Readonly<Record<string, string>> = {
-    codec: `Codec PCM3060 (${NOT_FITTED})`,
-    codec_sup: `Codec supply, clock and reset (${NOT_FITTED})`,
-    sai_iso: `SAI domain isolation (${NOT_FITTED})`,
-    adc_drv: `ADC drivers (${NOT_FITTED})`,
-    supply: `Codec path 5V_A (${NOT_FITTED})`,
-    diff: `Difference amplifiers (${NOT_FITTED})`,
-  }
-  const codec = codecPathParts().map((p) => {
-    const caption = codecCaptions[p.prefix]
-    if (caption === undefined) {
-      throw new Error(`board.ts has no page caption for codec-path block "${p.prefix}"; add one to codecCaptions. Not defaulted: a page needs its caption`)
-    }
-    return [p.prefix, p.network, p.bindings, caption] as const
-  })
   return [
     own("power", powerBlock(), "Power entry and supplies"),
     own("seed", seedBlock(), "Seed sockets"),
     own("bypass", bypassBlock(), "Jacks and bypass relays"),
     own("audio_in", audioInBlock(), "Input stages and selectors"),
     own("audio_out", audioOutBlock(), "Output stages and selectors"),
-    ...codec,
     own("panel", panelBlock(), "Control positions, footswitches and LEDs"),
     own("io", ioBlock(), "Expression, HW_REV, MIDI, USB and spares"),
   ]
@@ -109,16 +96,47 @@ export const PAGE_GROUPS: Readonly<Record<string, string>> = Object.fromEntries(
 /**
  * Contract nets nothing on this board loads, so on the board each reaches only its socket pad, made ports of the
  * board so validation accepts the one-pin net (the pedal's SOCKET_ONLY_NETS). USB_EN_N, pin 11: the isolation
- * switch it enables in the full design is not carried (spec "Per function", USB; CR-SEED-USB).
+ * switch it enables in the full design is not carried (spec "Per function", USB; CR-SEED-USB). The four SAI nets,
+ * contract pins 32-35 (socket B pads 12-15): the board codec's path they ran to is not on this board (G343), so each
+ * reaches only its socket pad; made socket-only ports as USB_EN_N is, with no header added (ruling R37c).
  */
-export const SOCKET_ONLY_NETS: readonly string[] = ["USB_EN_N"]
+export const SOCKET_ONLY_NETS: readonly string[] = ["USB_EN_N", "CODEC_DOUT", "CODEC_DIN", "CODEC_LRCK", "CODEC_BCK"]
 
-/** The board: every block included, each port bound to the root net of its own name (the codec path's as Task 6 binds them). */
+/** The Seed contract's signal names, which the socket pads' nets must carry (contract rule 7): never renamed by the pruning. */
+export const CONTRACT_SIGNALS: ReadonlySet<string> = new Set(loadContract().pins.flatMap((p) => (p.signal === null ? [] : [p.signal])))
+
+/** Every block included, each port bound to the root net of its own name, the test pads added; not yet pruned or validated. */
+function composedWithTestPads(): Network {
+  const components: Component[] = []
+  const records: BlockRecord[] = []
+  for (const [prefix, network, bindings] of blocks()) {
+    const included = includeNetwork(prefix, network, bindings)
+    components.push(...included)
+    records.push({ prefix, componentIds: included.map((c) => c.id), ports: { ...bindings } })
+  }
+  const ports = Object.fromEntries(SOCKET_ONLY_NETS.map((net) => [net, net]))
+  return withTestPoints({ components, ports, blocks: records })
+}
+
+/**
+ * The board: every block included, each port bound to the root net of its own name; then the test pads, then the pruning;
+ * then the whole board validated once. It is composed as the builder's `include()` composes (`includeNetwork` and one
+ * block record per block) but not validated until its test pads are on, because since G343 a test pad can be a net's
+ * only pin besides one Seed socket pad (3V3_D, Seed pin 38, and its pad TP14), and the board refuses a one-pin net that
+ * is not a port.
+ */
 export function h7SeedBench(): Network {
-  const builder = circuit()
-  for (const [prefix, network, bindings] of blocks()) builder.include(prefix, network, bindings)
-  for (const net of SOCKET_ONLY_NETS) builder.port(net, net)
-  return withTestPoints(builder.done())
+  const board = withUncrossedPortsPruned(composedWithTestPads(), CONTRACT_SIGNALS)
+  validateNetwork(board)
+  return board
+}
+
+/**
+ * The nets the pruning renamed, the board's name -> the name the fork point gives the same net (`uncrossedPorts`): a
+ * change of name and not of connectivity, which the equivalence check is told of rather than left to report (R37e).
+ */
+export function prunedNetNames(): ReadonlyMap<string, string> {
+  return new Map([...uncrossedPorts(composedWithTestPads(), CONTRACT_SIGNALS)].map(([fork, board]) => [board, fork]))
 }
 
 /** The pin 11 note, for the Seed sockets' page and the USB page. */
@@ -127,23 +145,10 @@ if (PIN11_NOTE === undefined) {
   throw new Error("blocks/io.ts USB_NOTES no longer carries the pin 11 USB_EN_N note; board.ts puts it on the Seed sockets' page, so restore it there")
 }
 
-/**
- * The codec page's population note: the h7 pedal's, carried unchanged because the codec blocks are the pedal's
- * (CR-SEED-CODEC-NOTE; CR-PEDAL-POPULATION, class 1). One line per not-fitted part from `NOT_FITTED_PARTS`, then
- * CODEC-10's sheet note, as `repair/codec/layout.py` writes them.
- */
-const CODEC_POPULATION_NOTE: readonly string[] = [
-  "Not fitted, not modelled and not drawn (CR-PEDAL-POPULATION, class 1):",
-  ...NOT_FITTED_PARTS.map((p) => `- ${p.id}: ${p.what}`),
-  "CODEC-10's sheet note:",
-  CODEC10_SHEET_NOTE,
-]
-
 /** Per block, the lines its page carries (written by the repair pass; see the module comment). */
 export const PAGE_NOTES: Readonly<Record<string, readonly string[]>> = {
   io: USB_NOTES,
   seed: [PIN11_NOTE],
-  codec: CODEC_POPULATION_NOTE,
 }
 
 /** Every builder-visible note, once each, for the bring-up notes (Task 12). */

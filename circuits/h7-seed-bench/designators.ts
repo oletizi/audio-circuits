@@ -13,6 +13,9 @@
  * last designator J21. Every part the bench keeps keeps its fork designator, and the designators of the parts that left
  * the board are retired, never reused: J3-J7, J12-J18, RV5-RV10 and SW1-SW8. tests/circuits/h7-seed-bench-junctions.test.ts
  * holds this against the fork's map (tests/fixtures/h7-seed-bench/fork-point/designators.json).
+ *
+ * THE BOARD CODEC'S PATH (the owner's G343; CR-BENCH-G343, ruling R37d): its 90 parts left the board, and their designators are
+ * retired the same way, the gaps kept: U8-U16, Q2, D7, C36-C71, R47-R82 and TP24-TP30.
  */
 export const DESIGNATORS: Readonly<Record<string, string>> = {
   // seed
@@ -49,32 +52,6 @@ export const DESIGNATORS: Readonly<Record<string, string>> = {
   audio_out_u_olvl: "U6", audio_out_c_uolvl_hf: "C31", audio_out_c_uolvl_bulk: "C32", audio_out_u_ocom: "U7",
   audio_out_c_uocom_hf: "C33", audio_out_c_uocom_bulk: "C34", audio_out_r_vbo_top: "R45", audio_out_r_vbo_bot: "R46",
   audio_out_c_vbo: "C35",
-  // codec
-  codec_u_codec: "U8", codec_c_vcc_hf: "C36", codec_c_vcc_bulk: "C37", codec_c_vdd_hf: "C38", codec_c_vdd_bulk: "C39",
-  codec_c_vcom_hf: "C40", codec_c_vcom_bulk: "C41", codec_r_mode: "R47", codec_r_fmt: "R48", codec_r_demp: "R49",
-  codec_r_bck: "R50", codec_r_lrck: "R51", codec_r_dout: "R52",
-  // codec_sup
-  codec_sup_u_cvdd: "U9", codec_sup_c_cvddin: "C42", codec_sup_c_cvddout: "C43", codec_sup_d_cvcl: "D7",
-  codec_sup_r_cbld: "R53", codec_sup_u_xo: "U10", codec_sup_c_xo: "C44", codec_sup_u_crst: "U11",
-  codec_sup_c_crst: "C45", codec_sup_r_crst: "R54", codec_sup_q_pfr: "Q2",
-  // sai_iso
-  sai_iso_u_iso_m: "U12", sai_iso_r_bias_dout: "R55", sai_iso_r_bias_lrck: "R56", sai_iso_r_bias_bck: "R57",
-  sai_iso_r_iso_dout: "R58", sai_iso_r_iso_lrck: "R59", sai_iso_r_iso_bck: "R60", sai_iso_u_iso_c: "U13",
-  sai_iso_r_bias_din: "R61", sai_iso_c_iso_m: "C46", sai_iso_c_iso_c: "C47",
-  // adc_drv
-  adc_drv_c_ac_l: "C48", adc_drv_r_in_l: "R62", adc_drv_r_fa_l: "R63", adc_drv_c_fa_l: "C49",
-  adc_drv_r_vbias_top_l: "R64", adc_drv_r_vbias_bot_l: "R65", adc_drv_c_vbias_l: "C50", adc_drv_r_o_l: "R66",
-  adc_drv_c_vin_l: "C51", adc_drv_c_ac_r: "C52", adc_drv_r_in_r: "R67", adc_drv_r_fa_r: "R68", adc_drv_c_fa_r: "C53",
-  adc_drv_r_vbias_top_r: "R69", adc_drv_r_vbias_bot_r: "R70", adc_drv_c_vbias_r: "C54", adc_drv_r_o_r: "R71",
-  adc_drv_c_vin_r: "C55", adc_drv_u_adc: "U14", adc_drv_c_uadc_hf: "C56", adc_drv_c_uadc_bulk: "C57",
-  // supply
-  supply_u_ldo: "U15", supply_r_ldot: "R72", supply_r_ldob: "R73", supply_c_lin: "C58", supply_c_lout: "C59",
-  supply_c_nr: "C60", supply_c_ff: "C61", supply_r_5va: "R74",
-  // diff
-  diff_c_ap_l: "C62", diff_c_am_l: "C63", diff_r_d1_l: "R75", diff_r_d2_l: "R76", diff_r_fo_l: "R77",
-  diff_c_fo_l: "C64", diff_r_go_l: "R78", diff_c_go_l: "C65", diff_c_ap_r: "C66", diff_c_am_r: "C67",
-  diff_r_d1_r: "R79", diff_r_d2_r: "R80", diff_r_fo_r: "R81", diff_c_fo_r: "C68", diff_r_go_r: "R82",
-  diff_c_go_r: "C69", diff_u_out: "U16", diff_c_uout_hf: "C70", diff_c_uout_bulk: "C71",
   // panel
   panel_jn_pos1: "J27", panel_jn_pos2: "J28", panel_jn_pos3: "J29", panel_jn_pos4: "J30", panel_jn_pos5: "J31",
   panel_jn_pos6: "J32", panel_jn_fsw1: "J33", panel_jn_fsw2: "J34", panel_r_pu1: "R83", panel_r_btn1: "R84",
@@ -104,7 +81,5 @@ export const DESIGNATORS: Readonly<Record<string, string>> = {
   power_tp_gnd4: "TP13", seed_tp_3v3_d: "TP14", seed_tp_vref_a: "TP15",
   audio_in_tp_u_in_a: "TP16", audio_in_tp_u_in_b: "TP17", audio_in_tp_u_lvl_a: "TP18",
   audio_in_tp_u_lvl_b: "TP19", audio_out_tp_u_olvl_a: "TP20", audio_out_tp_u_olvl_b: "TP21",
-  audio_out_tp_u_ocom_a: "TP22", audio_out_tp_u_ocom_b: "TP23", codec_sup_tp_3v3_codec: "TP24",
-  adc_drv_tp_u_adc_a: "TP25", adc_drv_tp_u_adc_b: "TP26", supply_tp_5v_a: "TP27",
-  supply_tp_5v_a_codec: "TP28", diff_tp_u_out_a: "TP29", diff_tp_u_out_b: "TP30",
+  audio_out_tp_u_ocom_a: "TP22", audio_out_tp_u_ocom_b: "TP23",
 }

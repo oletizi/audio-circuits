@@ -13,13 +13,13 @@
  *   from Samtec's TSW page re-fetched by this task (`./sources.ts`, samtec-tsw). A bare wire soldered in instead has
  *   no body; the header is the taller fit, so it is the one recorded.
  * - the bare test pads (CR-BENCH-TEST-POINTS): no part is fitted on them.
- * - by controller ruling CR-BENCH-HEIGHTS-R8 (Task 7 fix round 1, docs/h7-seed-bench/decisions.md): the codec path's
- *   surface-mount footprints (`./heights-smd.ts`), and the fork's two open THT footprints, the 5 mm disc ceramic and the
- *   0207 axial resistor, from documents fetched or re-fetched on 2026-12-09.
+ * - by controller ruling CR-BENCH-HEIGHTS-R8 (Task 7 fix round 1, docs/h7-seed-bench/decisions.md): the fork's two open
+ *   THT footprints, the 5 mm disc ceramic and the 0207 axial resistor, from documents fetched or re-fetched on
+ *   2026-12-09. The same ruling gave the codec path's surface-mount footprints their heights (`./heights-smd.ts`, with
+ *   CR-BENCH-HEIGHTS-R10's family bound); that file went with the board codec's path (the owner's G343; CR-BENCH-G343).
  * A footprint for which no fetched document gives a fitted part's height is in `OPEN_HEIGHTS` with what is missing;
  * it is never given a figure from a sibling part or from memory, and the height check reports it open (R38).
  */
-import { SMD_PART_HEIGHTS } from "./heights-smd.ts"
 import { SEED } from "./seed-model.ts"
 import { cite } from "./sources.ts"
 
@@ -155,7 +155,6 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
       "Lying on the board, the largest body diameter of the parts on it: " +
       `${cite("yageo-zor", "p. 3, dimensions", "ZOR-25 (R1-R4): D 2.3 ± 0.3, so 2.6")}; ${cite("yageo-mfr", "p. 3", "MFR-25: Ø2.4 ±0.2, so 2.6")}; ${cite("vishay-vr25", "p. 8", "VR25: Ø2.5 max.")}. Leads 28 ± 2.0 (ZOR-25), trimmed to 1.4`,
   },
-  ...SMD_PART_HEIGHTS,
   "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm": {
     above: 4.6, below: trimmed(7.6 - 4.6),
     source: `Keystone 5001, the black miniature THM PC test point (CR-BENCH-GROUND-LOOP as amended by R11): ${cite("keystone-k75-p62", "p. 62, MINIATURE", ".180 [4.6] from the board's face to the loop's top, .300 [7.6] overall, so the leads reach 3.0 below the seating plane (1.4 past a 1.6 board); .100 [2.5] DIA. base, .050 [1.25] I.D. loop; terminal .010 (.25) x .020 (.51) phosphor bronze; Mtg. Hole .040 (1.0) Diameter, the footprint's 1.0 drill")}`,

@@ -6,8 +6,8 @@
  *
  * The shape is the box version's `layout/model-boards.ts` (lines 21-37 at the fork point 62f46517), written for the
  * bench rather than imported. The bench is ONE board holding every part of `h7SeedBench()`, not-fitted parts and every
- * alternative's options included with their full nets: the codec path is unfitted in seed-default, and its footprints
- * are there so it can be fitted later (`../manifest.ts`).
+ * alternative's options included with their full nets (`../manifest.ts`). The board codec's path, unfitted in
+ * seed-default, was on it until the owner's G343 took it off (CR-BENCH-G343).
  *
  * `boardOnlyFootprints` names the board hardware the model holds no part for: the four M3 holes for bench standoffs
  * (CR-BENCH-MOUNTING, which Task 8 places), so the model check does not count them as extra parts.

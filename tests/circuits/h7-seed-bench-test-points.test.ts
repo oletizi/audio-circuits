@@ -13,7 +13,7 @@ import { NOT_CARRIED, benchDifferences, parseCanonical } from "../../circuits/h7
 import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
 import { MANIFEST, withControlFits, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
 import { GROUND_LOOP, TEST_PAD } from "../../circuits/h7-seed-bench/parts.ts"
-import { benchOnlyIds } from "./h7-seed-bench-exemptions.ts"
+import { RENAMED, benchOnlyIds } from "./h7-seed-bench-exemptions.ts"
 import { fittedNetwork, type Configuration } from "../../circuits/h7-seed-bench/population.ts"
 import { REGULATOR_PINS } from "../../circuits/h7-seed-bench/regulator-pins.ts"
 import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
@@ -26,14 +26,18 @@ const KICAD_FOOTPRINTS = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/f
 const FORK = path.resolve(import.meta.dir, "../fixtures/h7-seed-bench/fork-point")
 const POT: ControlFits = ["pot", "pot", "pot", "pot", "pot", "pot"]
 const BUTTON: ControlFits = ["button", "button", "button", "button", "button", "button"]
-const CONFIGS: readonly Configuration[] = ["seed-default", "board-codec"]
+const CONFIGS: readonly Configuration[] = ["seed-default"]
 const BOARD = h7SeedBench()
 
-/** The fourteen CR-BENCH-TEST-POINTS expects, by the net's name inside its block. */
+/**
+ * The eleven rails CR-BENCH-TEST-POINTS expects, by the net's name inside its block. It named fourteen; the board codec's
+ * 5V_A, 5V_A_CODEC and 3V3_CODEC went with its path (the owner's G343; CR-BENCH-G343), and their pads TP24, TP27 and TP28.
+ */
 const EXPECTED_RAILS = [
-  "VIN_9V", "VIN_MOD", "3V3_PROTO", "V_COIL", "V_LED", "V_MIDI", "3V3_PU", "VA_PROTO", "VMID_PROTO", "VREF_A", "3V3_D", "5V_A",
-  "5V_A_CODEC", "3V3_CODEC",
+  "VIN_9V", "VIN_MOD", "3V3_PROTO", "V_COIL", "V_LED", "V_MIDI", "3V3_PU", "VA_PROTO", "VMID_PROTO", "VREF_A", "3V3_D",
 ]
+/** The model's name for a rail: 3V3_PROTO is the power block's own net, and VIN_9V too since G343 pruned its port (R37e). */
+const BLOCK_RAILS: Readonly<Record<string, string>> = { VIN_9V: "power_VIN_9V", "3V3_PROTO": "power_3V3_PROTO" }
 
 function fitted(fits: ControlFits, config: Configuration): Network {
   return fittedNetwork(benchRig(fits), withControlFits(MANIFEST, fits), config)
@@ -45,7 +49,7 @@ const pins = (c: Component): string[] => [...Object.values(c.pins), ...c.units.f
 const padsOn = (n: Network, net: string): Component[] => n.components.filter((c) => isTestPad(c) && c.part?.footprint === TEST_PAD.footprint && pins(c).includes(net))
 
 describe("rails", () => {
-  test("every supply net the model has carries exactly one test pad, in both configurations", () => {
+  test("every supply net the model has carries exactly one test pad", () => {
     for (const config of CONFIGS) {
       const n = fitted(POT, config)
       const rails = [...supplyNets(n)]
@@ -54,19 +58,18 @@ describe("rails", () => {
     }
   })
 
-  test("supplyNets derives thirteen rails, 3V3_CODEC among them; VMID_PROTO, the fourteenth, is reached by a stage entry", () => {
-    const found = [...supplyNets(fitted(POT, "board-codec"))].map(local).sort()
-    expect(found.length).toBe(13)
-    expect(found).toContain("3V3_CODEC")
+  test("supplyNets derives ten rails; VMID_PROTO, the eleventh, is reached by a stage entry", () => {
+    const found = [...supplyNets(fitted(POT, "seed-default"))].map(local).sort()
+    expect(found.length).toBe(10)
     expect(EXPECTED_RAILS.filter((r) => !found.includes(r))).toEqual(["VMID_PROTO"])
     expect(found.filter((r) => !EXPECTED_RAILS.includes(r))).toEqual([])
   })
 
-  test("every one of the fourteen rails CR-BENCH-TEST-POINTS names, VMID_PROTO included, carries exactly one test pad; no net carries two", () => {
-    const n = fitted(POT, "board-codec")
-    expect(EXPECTED_RAILS.length).toBe(14)
+  test("every one of the eleven rails, VMID_PROTO included, carries exactly one test pad; no net carries two", () => {
+    const n = fitted(POT, "seed-default")
+    expect(EXPECTED_RAILS.length).toBe(11)
     for (const rail of EXPECTED_RAILS) {
-      const net = rail === "3V3_PROTO" ? "power_3V3_PROTO" : rail
+      const net = BLOCK_RAILS[rail] ?? rail
       expect(`${rail} ${padsOn(n, net).length}`).toBe(`${rail} 1`)
     }
     const perNet = new Map<string, number>()
@@ -74,20 +77,22 @@ describe("rails", () => {
       for (const net of pins(c)) perNet.set(net, (perNet.get(net) ?? 0) + 1)
     }
     expect([...perNet].filter(([, count]) => count !== 1)).toEqual([])
-    expect(perNet.size).toBe(14 + 12)
+    expect(perNet.size).toBe(11 + 8)
   })
 
   test("supplyNets is the same on the rig as on the board, and the pads do not change it", () => {
     expect([...supplyNets(benchRig(POT))].sort()).toEqual([...supplyNets(BOARD)].sort())
   })
 
-  test("a regulator missing from REGULATOR_PINS loses its output rail: the table is what finds 3V3_CODEC", () => {
-    const withoutCodecRegulator = {
+  test("a regulator missing from REGULATOR_PINS loses the rails only it finds: the table is what finds VIN_9V", () => {
+    const unlisting = (mpns: readonly string[]) => ({
       ...BOARD,
-      components: BOARD.components.map((c) => (c.part?.mpn === "TPS7A2433DBVR" ? { ...c, part: { ...c.part, mpn: "TPS7A2433-UNLISTED" } } : c)),
-    }
-    expect(supplyNets(BOARD).has("3V3_CODEC")).toBe(true)
-    expect(supplyNets(withoutCodecRegulator).has("3V3_CODEC")).toBe(false)
+      components: BOARD.components.map((c) => (mpns.includes(c.part?.mpn ?? "") ? { ...c, part: { ...c.part, mpn: "UNLISTED" } } : c)),
+    })
+    // VIN_9V is the input of both regulators and of nothing else that supplyNets reads, so it is lost only when both are unlisted.
+    expect(supplyNets(BOARD).has("power_VIN_9V")).toBe(true)
+    expect(supplyNets(unlisting(["LM2940CT-12/NOPB"])).has("power_VIN_9V")).toBe(true)
+    expect(supplyNets(unlisting(["LM2940CT-12/NOPB", "R-78E3.3-0.5"])).has("power_VIN_9V")).toBe(false)
   })
 
   test("every REGULATOR_PINS entry cites its data sheet's document, revision and URL", () => {
@@ -99,17 +104,17 @@ describe("rails", () => {
   })
 
   test("every regulator on the board is in REGULATOR_PINS", () => {
-    const regulators = BOARD.components.filter((c) => c.id.match(/_u_(3v3|va|cvdd|ldo)$/) !== null).map((c) => c.part?.mpn ?? c.id)
-    expect(regulators.length).toBe(4)
+    const regulators = BOARD.components.filter((c) => c.id.match(/_u_(3v3|va)$/) !== null).map((c) => c.part?.mpn ?? c.id)
+    expect(regulators.length).toBe(2)
     for (const mpn of regulators) expect(`${mpn} ${REGULATOR_PINS[mpn] !== undefined}`).toBe(`${mpn} true`)
   })
 })
 
 describe("stage outputs", () => {
-  test("thirteen entries, the VMID buffer among them with its reason, and every stage output carries exactly one test pad", () => {
-    expect(TEST_POINT_STAGES.length).toBe(13)
+  test("nine entries, the VMID buffer among them with its reason, and every stage output carries exactly one test pad", () => {
+    expect(TEST_POINT_STAGES.length).toBe(9)
     expect(TEST_POINT_STAGES.filter((s) => s.reason !== undefined).map((s) => s.component)).toEqual(["power_u_vmid"])
-    const n = fitted(POT, "board-codec")
+    const n = fitted(POT, "seed-default")
     for (const { component, unit } of TEST_POINT_STAGES) {
       const c = n.components.find((x) => x.id === component)
       const out = c?.units.find((u) => u.name === unit)?.pins.out
@@ -121,7 +126,7 @@ describe("stage outputs", () => {
 
   test("a stage naming a component that is not an op-amp is refused", () => {
     const resistor: ComponentKind = "resistor"
-    const broken = { ...BOARD, components: BOARD.components.map((c) => (c.id === "diff_u_out" ? { ...c, kind: resistor } : c)) }
+    const broken = { ...BOARD, components: BOARD.components.map((c) => (c.id === "audio_out_u_ocom" ? { ...c, kind: resistor } : c)) }
     expect(() => testPads(broken)).toThrow(/not an op-amp/)
   })
 })
@@ -163,7 +168,13 @@ describe("the pads", () => {
       expect(`${p.id} ${BOARD.blocks.find((b) => b.prefix === p.block)?.componentIds.includes(p.id)}`).toBe(`${p.id} true`)
       expect(p.id.startsWith(`${p.block}_tp_`)).toBe(true)
     }
-    expect(ordered.map((p) => DESIGNATORS[p.id])).toEqual(ordered.map((_, i) => `TP${i + 1}`))
+    // TP1 upward with no gap, and a block's pads all numbered before the next block's. Within a block the pads were
+    // numbered by net name when they were drawn; the pruning G343 brought renamed VIN_9V to power_VIN_9V since (R37e), so
+    // the order inside the power block is held as numbered, not re-derived from today's names.
+    const numbers = ordered.map((p) => Number((DESIGNATORS[p.id] ?? "").replace(/^TP/, "")))
+    expect([...numbers].sort((a, b) => a - b)).toEqual(ordered.map((_, i) => i + 1))
+    const byBlock = [...numbers.keys()].sort((i, j) => (numbers[i] ?? 0) - (numbers[j] ?? 0)).map((i) => blockIndex(BOARD, ordered[i]?.block ?? ""))
+    expect(byBlock).toEqual([...byBlock].sort((a, b) => a - b))
   })
 
   test("pads are added once: a board that already has them is refused", () => {
@@ -180,14 +191,14 @@ describe("the rig still equals the fork point, with the pads bench-only", () => 
       for (const [fit, fits] of choices) {
         const n = fitted(fits, config)
         const benchOnly = benchOnlyIds(config)
-        expect(benchDifferences(n, read(config, fit), { benchOnly, notCarried: NOT_CARRIED.map((x) => x.id) })).toEqual([])
+        expect(benchDifferences(n, read(config, fit), { benchOnly, notCarried: NOT_CARRIED.map((x) => x.id), renamed: RENAMED })).toEqual([])
       }
     }
   })
 
   test("negative control: without the pads exempted, each is reported as present on the bench only", () => {
-    const n = fitted(POT, "board-codec")
-    const out = benchDifferences(n, read("board-codec", "pot"), { benchOnly: JUNCTIONS.map(junctionBoardId), notCarried: NOT_CARRIED.map((x) => x.id) })
+    const n = fitted(POT, "seed-default")
+    const out = benchDifferences(n, read("seed-default", "pot"), { benchOnly: JUNCTIONS.map(junctionBoardId), notCarried: NOT_CARRIED.map((x) => x.id), renamed: RENAMED })
     expect(out.length).toBe(testPointIds(BOARD).length)
     expect(out.every((line) => line.includes("_tp_") && line.includes("bench present"))).toBe(true)
   })
@@ -213,23 +224,23 @@ describe("every op-amp output is probed (independent of TEST_POINT_STAGES)", () 
     }).flat())
   }
 
-  test("every op-amp unit output in the rig carries exactly one pad or is named in the reasoned exclusion list, in both configurations", () => {
+  test("every op-amp unit output in the rig carries exactly one pad or is named in the reasoned exclusion list", () => {
     for (const config of CONFIGS) expect(unprobed(fitted(POT, config))).toEqual([])
     for (const reason of Object.values(NOT_PROBED)) expect(reason.length).toBeGreaterThan(10)
   })
 
   test("an op-amp driven rail is caught: the VMID buffer's output carries a pad, and dropping it is reported", () => {
-    const n = fitted(POT, "board-codec")
+    const n = fitted(POT, "seed-default")
     expect(padsOn(n, "VMID_PROTO").length).toBe(1)
     expect(unprobed({ ...n, components: n.components.filter((c) => c.id !== "power_tp_u_vmid_a") })).toEqual(["power_u_vmid A (0 pads)"])
   })
 
   test("a new op-amp unit with no pad and no exclusion is reported", () => {
-    const n = fitted(POT, "board-codec")
-    const source = n.components.find((c) => c.id === "diff_u_out")
-    if (source === undefined) throw new Error("diff_u_out is not in the rig")
-    const extra: Component = { ...source, id: "diff_u_extra", units: source.units.map((u) => ({ ...u, pins: { ...u.pins, out: { kind: "net", net: `X_${u.name}` } } })) }
-    expect(unprobed({ ...n, components: [...n.components, extra] })).toEqual(["diff_u_extra A (0 pads)", "diff_u_extra B (0 pads)"])
+    const n = fitted(POT, "seed-default")
+    const source = n.components.find((c) => c.id === "audio_out_u_ocom")
+    if (source === undefined) throw new Error("audio_out_u_ocom is not in the rig")
+    const extra: Component = { ...source, id: "audio_out_u_extra", units: source.units.map((u) => ({ ...u, pins: { ...u.pins, out: { kind: "net", net: `X_${u.name}` } } })) }
+    expect(unprobed({ ...n, components: [...n.components, extra] })).toEqual(["audio_out_u_extra A (0 pads)", "audio_out_u_extra B (0 pads)"])
   })
 })
 

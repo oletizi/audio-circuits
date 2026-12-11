@@ -208,6 +208,12 @@ export interface Exemptions {
   readonly benchOnly: readonly string[]
   /** Fork parts the rig leaves out. Each must be a connector whose every net a carried fork part also holds. */
   readonly notCarried: readonly string[]
+  /**
+   * Bench net name -> the fork's name for the same net: the nets of the block ports the bench pruned after G343 (ruling
+   * R37e, `./uncrossed-ports.ts`), a change of name and not of connectivity. Refused unless one-to-one and unless the
+   * fork's name is not also a bench net, so a rename can never hide two nets merged.
+   */
+  readonly renamed: ReadonlyMap<string, string>
 }
 
 const pinLines = (c: CanonicalComponent): ReadonlyMap<string, string> => new Map([
@@ -238,6 +244,23 @@ function refuseExemptions(rig: ReadonlyMap<string, CanonicalComponent>, fork: Re
   }
 }
 
+function refuseRenames(bench: ReadonlyMap<string, CanonicalComponent>, renamed: ReadonlyMap<string, string>): void {
+  const benchNets = new Set([...bench.values()].flatMap(nets))
+  const targets = [...renamed.values()]
+  if (new Set(targets).size !== targets.length) throw new Error(`benchDifferences: two bench nets are renamed to one fork net (${targets.join(", ")}); a rename is one-to-one`)
+  for (const [from, to] of renamed) {
+    if (!benchNets.has(from)) throw new Error(`benchDifferences: renamed bench net "${from}" is on no part of the rig; exempt only a rename the bench made`)
+    if (benchNets.has(to)) throw new Error(`benchDifferences: renamed "${from}" maps to "${to}", which is also a bench net, so the rename would merge two nets`)
+  }
+}
+
+/** A canonical component with its pins' nets renamed. */
+function withRenames(c: CanonicalComponent, renamed: ReadonlyMap<string, string>): CanonicalComponent {
+  const map = (n: string): string => renamed.get(n) ?? n
+  const mapPins = (pins: Readonly<Record<string, string>>): Record<string, string> => Object.fromEntries(Object.entries(pins).map(([p, n]) => [p, map(n)]))
+  return { ...c, pins: mapPins(c.pins), units: Object.fromEntries(Object.entries(c.units).map(([u, pins]) => [u, mapPins(pins)])) }
+}
+
 function partDifferences(f: CanonicalComponent, b: CanonicalComponent): string[] {
   const out: string[] = []
   const line = (what: string, fork: string, bench: string) => { if (fork !== bench) out.push(differenceLine(f.id, what, fork, bench)) }
@@ -258,7 +281,9 @@ function partDifferences(f: CanonicalComponent, b: CanonicalComponent): string[]
  * exemptions are refused unless they are connectors that change no connectivity (see `Exemptions`).
  */
 export function benchDifferences(rig: Network, forkPoint: readonly CanonicalComponent[], exempt: Exemptions): readonly string[] {
-  const bench = new Map(canonicalNetwork(rig).map((c) => [c.id, c]))
+  const raw = new Map(canonicalNetwork(rig).map((c) => [c.id, c]))
+  refuseRenames(raw, exempt.renamed)
+  const bench = new Map([...raw].map(([id, c]) => [id, withRenames(c, exempt.renamed)]))
   const fork = new Map(forkPoint.map((c) => [c.id, c]))
   refuseExemptions(bench, fork, exempt)
   const skip = new Set([...exempt.benchOnly, ...exempt.notCarried])

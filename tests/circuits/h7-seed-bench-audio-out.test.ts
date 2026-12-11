@@ -1,8 +1,8 @@
 /**
  * The h7 Seed bench board's audio output (h7 Seed prototype plan, Task 8): the Seed-side output level stages, the
  * output selectors and the common output stage (`blocks/audio-out.ts`), checked on the analysis networks
- * `output-paths.ts` builds from the block, the Seed Rev5's output network as its schematic draws it, the full
- * design's difference amplifiers and a 10 kOhm jack load. Rulings CR-SEED-AUDIO-OUT, CR-SEED-SEED-OUT-COUPLING
+ * `output-paths.ts` builds from the block, the Seed Rev5's output network as its schematic draws it and a 10 kOhm
+ * jack load. The board codec's difference amplifiers and their path went with the owner's G343 (CR-BENCH-G343). Rulings CR-SEED-AUDIO-OUT, CR-SEED-SEED-OUT-COUPLING
  * and CR-SEED-AUDIO-OUT-PARTS in docs/h7-seed-prototype/decisions.md; the polarity it counts is stated in
  * docs/h7-seed-prototype/firmware-notes.md. The bypass relays are `h7-seed-bench-bypass.test.ts`.
  */
@@ -26,7 +26,6 @@ import { ADAPTER, OPAMP_SWING_NEEDED, VA_ALLOCATION, VA_RESISTORS, railVaBudget,
 
 const DIR = defaultFootprintDir(defaultKicadCli())
 const SWEEP = trimSweep(101)
-const CONFIGS = ["seed-default", "board-codec"] as const
 
 function byId(n: Network, id: string): Component {
   const c = n.components.find((x) => x.id === id)
@@ -125,22 +124,17 @@ describe("VA_PROTO's op-amp allocation, counted over the composed audio blocks",
 })
 
 const VA_LIMITS = [vaProtoMin(ADAPTER.minV.value), vaProtoMax()]
-const DAC_LEG_DC = 0.48 * 5.024
-
 function dcFixed(va: number): Record<string, number> {
-  // Rev5's codec output sits at the WM8731's VMID, AVDD/2 (Rev 4.0 p. 7); the board DAC's legs at 0.48 VCC (analog.md:196).
-  return {
-    GND: 0, VA_PROTO: va, VMID_PROTO: va / 2,
-    [seedCodecOutPin("L")]: 1.65, [seedCodecOutPin("R")]: 1.65, "VOUTL+": DAC_LEG_DC, "VOUTR+": DAC_LEG_DC,
-  }
+  // Rev5's codec output sits at the WM8731's VMID, AVDD/2 (Rev 4.0 p. 7).
+  return { GND: 0, VA_PROTO: va, VMID_PROTO: va / 2, [seedCodecOutPin("L")]: 1.65, [seedCodecOutPin("R")]: 1.65 }
 }
 
 describe("DC levels", () => {
   for (const va of VA_LIMITS) {
-    for (const config of CONFIGS) {
-      test(`selector outer pins sit at one DC level (${config}, VA_PROTO ${va.toFixed(3)} V)`, () => {
+    {
+      test(`selector outer pins sit at one DC level (VA_PROTO ${va.toFixed(3)} V)`, () => {
         for (const trim of [0, 1]) {
-          const v = solveDc(outputAnalysis(config, config === "seed-default" ? "seed-rev5" : "none"), dcFixed(va), { trim })
+          const v = solveDc(outputAnalysis("seed-rev5"), dcFixed(va), { trim })
           for (const x of INPUT_CHANNELS) {
             const nets = audioOutNets(x)
             const seedSide = v.get(nets.seedSide)
@@ -153,8 +147,8 @@ describe("DC levels", () => {
       })
     }
     test(`the follower sits at VBIAS_OUT, C_DC's + side above its - side, the jack at 0 V (VA_PROTO ${va.toFixed(3)} V)`, () => {
-      for (const config of CONFIGS) {
-        const v = solveDc(outputAnalysis(config, "none"), dcFixed(va), { trim: 0.5 })
+      {
+        const v = solveDc(outputAnalysis("none"), dcFixed(va), { trim: 0.5 })
         for (const x of INPUT_CHANNELS) {
           const nets = audioOutNets(x)
           expect(v.get(nets.oa) ?? NaN).toBeCloseTo((va * 24) / 57, 9)
@@ -165,7 +159,7 @@ describe("DC levels", () => {
     })
     test(`none of our DC reaches the Seed's output pin (VA_PROTO ${va.toFixed(3)} V, Rev5 network and no Seed)`, () => {
       for (const load of ["seed-rev5", "none"] as const) for (const trim of [0, 1]) {
-        const v = solveDc(outputAnalysis("seed-default", load), dcFixed(va), { trim })
+        const v = solveDc(outputAnalysis(load), dcFixed(va), { trim })
         for (const x of INPUT_CHANNELS) expect(Math.abs(v.get(audioOutNets(x).header) ?? NaN)).toBeLessThan(1e-9)
       }
     })
@@ -176,8 +170,8 @@ describe("the Seed's output coupling (CR-SEED-SEED-OUT-COUPLING)", () => {
   for (const x of INPUT_CHANNELS) {
     test(`the corner from the Seed's codec to the level stage is below 20 Hz (${x}, Rev5 network, and the header driven directly for Rev7)`, () => {
       const cases: ReadonlyArray<readonly [Network, string]> = [
-        [outputAnalysis("seed-default", "seed-rev5"), seedCodecOutPin(x)],
-        [outputAnalysis("seed-default", "none"), audioOutNets(x).header],
+        [outputAnalysis("seed-rev5"), seedCodecOutPin(x)],
+        [outputAnalysis("none"), audioOutNets(x).header],
       ]
       for (const [n, from] of cases) {
         const lo = stageGain(n, from, audioOutNets(x).seedSide, 0.5, { hz: 20 })
@@ -186,7 +180,7 @@ describe("the Seed's output coupling (CR-SEED-SEED-OUT-COUPLING)", () => {
       }
     })
     test(`the WM8731's line output sees at least its 10 kOhm rated load (${x}, 20 Hz to 20 kHz)`, () => {
-      const n = outputAnalysis("seed-default", "seed-rev5")
+      const n = outputAnalysis("seed-rev5")
       for (const hz of [20, 1000, 20000]) {
         const v = solveAc(n, seedCodecOutPin(x), 1, { hz, trim: 0.5 })
         const i = nodeOutflow(n, seedCodecOutPin(x), v, { hz, trim: 0.5 })
@@ -221,7 +215,7 @@ describe("level reach on the output side", () => {
       const gains = SWEEP.map((t) => stageGain(p.network, p.from, p.to, t))
       for (let k = 1; k < gains.length; k++) expect(gains[k] ?? 0).toBeGreaterThan(gains[k - 1] ?? Infinity)
     })
-    for (const codec of ["seed-rev5", "board"] as const) {
+    for (const codec of ["seed-rev5"] as const) {
       test(`levelReach is pass for ${codec} (${x})`, () => {
         expect(levelReach(outputPath(codec, x), SWEEP)).toEqual({ status: "pass" })
       })
@@ -238,7 +232,7 @@ describe("level reach on the output side", () => {
     })
   }
   test("each path from its codec pin to the jack is within 0.5 dB of 1 kHz at 20 Hz and 20 kHz (analog.md:80), the codec's own response not counted", () => {
-    for (const codec of ["seed-rev5", "seed-rev7", "board"] as const) for (const x of INPUT_CHANNELS) {
+    for (const codec of ["seed-rev5", "seed-rev7"] as const) for (const x of INPUT_CHANNELS) {
       const p = outputPath(codec, x)
       const mid = stageGain(p.network, p.from, p.to, 0.5)
       for (const hz of [20, 20000]) {
@@ -272,14 +266,14 @@ describe("loads and swing on the output stages", () => {
       }
     })
   }
-  for (const codec of ["seed-rev5", "board"] as const) {
+  for (const codec of ["seed-rev5"] as const) {
     test(`at full level each output-side op-amp sources at most VA_ALLOCATION's 500 uA sink figure (${codec}, 1 kHz and 20 kHz, trim 1)`, () => {
       for (const x of INPUT_CHANNELS) {
         const p = outputPath(codec, x)
         const src = p.sourceVpp.status === "verified" ? p.sourceVpp.value : NaN
         for (const hz of [1000, 20000]) {
           const v = solveAc(p.network, p.from, src / 2, { hz, trim: 1 })
-          const outs = codec === "board" ? [audioOutNets(x).oa] : [audioOutNets(x).seedSide, audioOutNets(x).oa]
+          const outs = [audioOutNets(x).seedSide, audioOutNets(x).oa]
           for (const out of outs) {
             const i = nodeOutflow(p.network, out, v, { hz, trim: 1 })
             expect([out, hz, Math.hypot(i.re, i.im) <= VA_ALLOCATION.outputSinkA.value]).toEqual([out, hz, true])

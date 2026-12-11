@@ -12,18 +12,14 @@
  *
  * THE METHOD (the section "CR-BENCH-OUTLINE-SEARCH, courtyard-area bound", docs/h7-seed-bench/decisions.md). The search never probes
  * below its lower bound, so a bound that overstates the minimum loses the shortest board without a signal, while one that
- * understates costs at most about one extra probe. Spec ruling 6 puts every fitted part on the top face but lets the board codec's unfitted
- * surface-mount footprints go on either face, by room, so their area is not necessarily top-face area. The bound is
- * the larger of two, each a necessary condition:
- * - the top-face-only parts' courtyards must fit the top face: `topOnlyArea / 108`;
- * - every part's courtyards must fit the two faces together: `(topOnlyArea + eitherFaceArea) / (2 x 108)`;
- * rounded up to the next 5 mm.
+ * understates costs at most about one extra probe. Spec ruling 6 puts every fitted part on the top face, so the bound is
+ * one necessary condition: the parts' courtyards must fit the top face, `topArea / 108`, rounded up to the next 5 mm.
  *
- * WHICH PARTS ARE EITHER-FACE (`lowerBoundAreas`): a part of the codec path (`CODEC_PATH_IDS`, not fitted in the
- * `seed-default` variant, `../manifest.ts`) with no through-hole pad. The codec path's through-hole test pads stay
- * top-face parts. Every other part is top-face only; one found on the bottom face is refused. Board-only hardware
- * (the mounting holes) is not a part. The Seed's plan beyond its two sockets' courtyards is not counted: the rule
- * names courtyards, and that omission understates, the safe direction.
+ * Until the owner's G343 the board codec's unfitted surface-mount footprints could go on either face, by room (spec ruling
+ * 6's second sentence, struck by G343), and the bound was the larger of this and every part's courtyards over the two faces
+ * together. Those footprints are not on the board any more, so every part is a top-face part (`lowerBoundAreas`); one
+ * found on the bottom face is refused. Board-only hardware (the mounting holes) is not a part. The Seed's plan beyond its
+ * two sockets' courtyards is not counted: the rule names courtyards, and that omission understates, the safe direction.
  *
  * The figure in `OUTLINE_SIZE.source` is a transcription; `tests/circuits/h7-seed-bench-geometry.test.ts` re-measures
  * it from the committed board's courtyards (KiCad's pcbnew, `tools/pcb/board-bodies.ts`) on every run and fails if
@@ -31,8 +27,6 @@
  */
 import type { GeometryPoint } from "../../../tools/pcb/board-geometry.ts"
 import { outlineCandidates } from "../../../tools/pcb/outline-candidates.ts"
-import { DESIGNATORS } from "../designators.ts"
-import { CODEC_PATH_IDS } from "../manifest.ts"
 
 /** The side parallel to the panel, between a Eurorack frame's rails (spec ruling 8, a controller ruling from secondary sources). */
 export const EURORACK_PANEL_SIDE_MM = 108
@@ -76,63 +70,43 @@ export interface BoundBody {
 }
 
 export interface BoundAreas {
-  readonly topOnly: readonly string[]
-  readonly eitherFace: readonly string[]
-  readonly topOnlyArea: number
-  readonly eitherFaceArea: number
+  readonly top: readonly string[]
+  readonly topArea: number
 }
 
-const CODEC_PATH_REFS: ReadonlySet<string> = new Set(
-  CODEC_PATH_IDS.map((id) => {
-    const ref = DESIGNATORS[id]
-    if (ref === undefined) throw new Error(`circuits/h7-seed-bench/layout/outline-size.ts: codec-path part ${id} has no designator (circuits/h7-seed-bench/designators.ts); every model part has one`)
-    return ref
-  }),
-)
-
-/** The board's parts split into top-face-only and either-face (spec ruling 6), with their summed courtyard areas. */
+/** The board's parts, every one a top-face part (spec ruling 6), with their summed courtyard area. */
 export function lowerBoundAreas(bodies: readonly BoundBody[]): BoundAreas {
-  const topOnly: string[] = []
-  const eitherFace: string[] = []
-  let topOnlyArea = 0
-  let eitherFaceArea = 0
+  const top: string[] = []
+  let topArea = 0
   for (const b of bodies) {
     if (b.boardOnly) continue
-    const either = CODEC_PATH_REFS.has(b.ref) && !b.pads.some((p) => p.through)
-    if (!either && b.side !== "top") {
+    if (b.side !== "top") {
       throw new Error(
-        `circuits/h7-seed-bench/layout/outline-size.ts: ${b.ref} is on the bottom face, but only the board codec's unfitted surface-mount ` +
-          "footprints may go there (spec ruling 6: every fitted part on the top face, one face to solder from). Move it to the top face; the " +
-          "lower bound does not count a top-face part's area against the bottom.",
+        `circuits/h7-seed-bench/layout/outline-size.ts: ${b.ref} is on the bottom face, but every part of this board goes on the top face ` +
+          "(spec ruling 6: one face to solder from; the board codec's surface-mount footprints that could go on either face are not on the " +
+          "board, G343). Move it to the top face; the lower bound does not count a top-face part's area against the bottom.",
       )
     }
-    const area = courtyardArea(b.courtyard)
-    if (either) {
-      eitherFace.push(b.ref)
-      eitherFaceArea += area
-    } else {
-      topOnly.push(b.ref)
-      topOnlyArea += area
-    }
+    top.push(b.ref)
+    topArea += courtyardArea(b.courtyard)
   }
-  return { topOnly, eitherFace, topOnlyArea, eitherFaceArea }
+  return { top, topArea }
 }
 
 /**
- * CR-BENCH-OUTLINE-SEARCH's lower bound on the depth: the larger of the top face's bound and the two faces' bound
- * (module comment), rounded up to the next 5 mm; past 406.4 is refused. The rounding and the refusal are the size
+ * CR-BENCH-OUTLINE-SEARCH's lower bound on the depth: the top face's bound (module comment), rounded up to the next
+ * 5 mm; past 406.4 is refused. The rounding and the refusal are the size
  * search's own (`tools/pcb/outline-candidates.ts` `outlineCandidates`, its first candidate), so there is one rounding
  * (Task 8 review m6); the area passed is the bound's area at the panel side.
  */
 export function outlineLowerBound(areas: BoundAreas): number {
-  const area = Math.max(areas.topOnlyArea, (areas.topOnlyArea + areas.eitherFaceArea) / 2)
+  const area = areas.topArea
   let first: { readonly width: number } | undefined
   try {
     ;[first] = outlineCandidates(area, EURORACK_PANEL_SIDE_MM, EURORACK_MAX_DEPTH_MM, DEPTH_STEP_MM)
   } catch (error) {
     throw new Error(
-      `circuits/h7-seed-bench/layout/outline-size.ts: the parts' courtyards (top face only ${areas.topOnlyArea.toFixed(1)} mm^2, all ` +
-        `${(areas.topOnlyArea + areas.eitherFaceArea).toFixed(1)} mm^2) do not fit within the ${EURORACK_MAX_DEPTH_MM} mm the board may reach ` +
+      `circuits/h7-seed-bench/layout/outline-size.ts: the parts' courtyards (${areas.topArea.toFixed(1)} mm^2, all on the top face) do not fit within the ${EURORACK_MAX_DEPTH_MM} mm the board may reach ` +
         `behind the panel (G336); the envelope is the owner's (CR-BENCH-OUTLINE-SEARCH) and is not widened here. ${error instanceof Error ? error.message : String(error)}`,
     )
   }

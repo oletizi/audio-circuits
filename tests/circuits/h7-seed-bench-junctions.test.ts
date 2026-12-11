@@ -113,7 +113,10 @@ describe("designators (CR-BENCH-JUNCTION-IDS)", () => {
 
     const retired = Object.entries(fork).filter(([id]) => DESIGNATORS[id] === undefined).map(([, ref]) => ref)
     const range = (letter: string, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, k) => `${letter}${from + k}`)
-    expect([...retired].sort()).toEqual([...range("J", 3, 7), ...range("J", 12, 18), ...range("RV", 5, 10), ...range("SW", 1, 8)].sort())
+    // Task 3's off-board parts, then the board codec's 83 surface-mount parts, which G343 took off the board (R37d: gaps kept).
+    const codecPath = [...range("U", 8, 16), "Q2", "D7", ...range("C", 36, 71), ...range("R", 47, 82)]
+    expect(codecPath.length).toBe(83)
+    expect([...retired].sort()).toEqual([...range("J", 3, 7), ...range("J", 12, 18), ...range("RV", 5, 10), ...range("SW", 1, 8), ...codecPath].sort())
     const used = new Set(Object.values(DESIGNATORS))
     for (const ref of retired) expect(used.has(ref)).toBe(false)
     for (const [id, ref] of Object.entries(DESIGNATORS)) if (fork[id] !== undefined) expect(`${id} ${ref}`).toBe(`${id} ${fork[id]}`)
