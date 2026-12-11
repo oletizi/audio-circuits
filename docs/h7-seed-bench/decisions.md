@@ -874,4 +874,10 @@ SCHEMATIC PAIRING (review, concern 5), counted against circuits/h7-seed-bench/de
 run-final, 13 of the 32 planned caps were held to another chip than the schematic's (C5 at U3 is forced, U2 being a 3-pad
 regulator the grade does not count as a chip). The approved decap rule binds by distance to the nearest rail chip (R15), so
 this meets it; whether pairing should be graded is the criterion's question, not this patch's.
+FIX ROUND 1 PROOF RUN (405 x 108 seed 1, the fixed engine, same scratch method), its placement half as measured when this was
+written (routing still running on a machine shared with other work): placement grade 0 errors (rules all passing); 0 unseated, 0
+seats at reduced clearance, decap_misses empty, decap_untethered C3 and C4; every planned cap's hf ".1uF" cap now seated first at
+its site and nearest (U3: C7 5.75, C8 6.52, C5 7.25 mm; U4: C19 5.55, C20 6.00); all 32 planned caps 3.50-7.25 mm from their
+chip. Schematic pairing: 9 of 32 held to another chip than designators.ts names (13 before the value fix): C5 (forced, U2 is no
+chip), C37, C39, C43, C44, C45, C47, C56, C86.
 
