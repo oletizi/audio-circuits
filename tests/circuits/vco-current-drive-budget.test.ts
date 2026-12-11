@@ -72,12 +72,21 @@ test("the budget holds at both ends of RANGE's travel", () => {
   // then what DOES vary across the travel and could fail: the sink current, and the base drive.
   expect(collectorEmitterVolts(net, WORST_CORNER, V6)).toBeGreaterThanOrEqual(ACTIVE_REGION_VCE_MIN.value)
 
-  const fast = sinkMilliamps(net, 0, WORST_CORNER)
-  const slow = sinkMilliamps(net, 1, WORST_CORNER)
+  // The two absolute sink currents at the nominal corner, V_ctrl / R_sense: 0.83333 V over 1200 ohm
+  // and over 21200 ohm. Pinned as figures rather than as their ratio, because in a ratio V_ctrl
+  // cancels and the assertion could not fail. Four decimals of a milliamp is 0.1 uA, far below the
+  // tens of uA that a 5 percent change in R9 or in the summer moves them, so a change to R6, R7,
+  // R11, R9 or RV7 breaks this. slow < fast also fails if RV7 is miswired or missing.
+  const fast = sinkMilliamps(net, 0, NOMINAL)
+  const slow = sinkMilliamps(net, 1, NOMINAL)
+  expect(fast).toBeCloseTo(0.6944, 4)
+  expect(slow).toBeCloseTo(0.0393, 4)
   expect(slow).toBeLessThan(fast)
-  expect(fast / slow).toBeCloseTo(senseOhms(net, 1) / senseOhms(net, 0), 6)
 
-  // The base current needed is largest at the fast end, and must be cleared at both ends.
+  // The base current needed is largest at the fast end (that follows from the sink falling, and is
+  // not independent evidence), and must be cleared at both ends. The slow end is far from binding:
+  // its sink draws about 39 uA, so Q1 needs about 1 uA of base current against about 270 uA available.
+  // assertBaseDriveClears below exercises the refusal path at the worst corner, not the sums above.
   const hfe = TRANSISTOR_2N3904.hfeMinAt100uA.value
   const available = baseCurrentAvailableAmps(net, WORST_CORNER)
   for (const fraction of [0, 1]) {
@@ -87,7 +96,7 @@ test("the budget holds at both ends of RANGE's travel", () => {
   expect(() => assertBaseDriveClears(net, WORST_CORNER)).not.toThrow()
 })
 
-test("raising R11 past 10K fails, and the failure names the control law", () => {
+test("raising R11 until the budget no longer closes fails, and the failure names the control law", () => {
   const raised = withResistance(net, "control_clamp_resistor", 12000)
   expect(pinSixDemandVolts(raised, WORST_CORNER)).toBeCloseTo(2.6007, 4)
   expect(budgetMarginVolts(raised, WORST_CORNER, V6)).toBeCloseTo(-0.1087, 3)
@@ -292,10 +301,11 @@ test("D2 replaces a fault path with one that leaks only its reverse current", ()
   expect(fault / leak).toBeGreaterThan(1e3)
   // At a 150 C junction the blocked path leaks 50 uA, so the fault current is only about 5x the
   // leak: D2 still blocks, but the three-orders-of-magnitude justification holds at room
-  // temperature and a hot bench is a separate question.
+  // temperature and a hot bench is a separate question. fault is computed from the network and the
+  // hot leak is transcribed, so a change to R8, the summer or the rail moves this ratio.
   const hotRatio = fault / DIODE_1N4148.reverseAmpsMaxAtTj150C.value
   expect(hotRatio).toBeGreaterThan(1)
-  expect(hotRatio).toBeLessThan(fault / leak / 100)
+  expect(hotRatio).toBeCloseTo(5.4, 1)
 })
 
 test("the summing node sits inside the op-amp's common-mode range at the worst corner", () => {

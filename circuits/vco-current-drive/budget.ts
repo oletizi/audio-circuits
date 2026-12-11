@@ -146,9 +146,10 @@ export function assertFloorClears(network: Network, noteFiveFloorOhms: number): 
   if (floor > noteFiveFloorOhms) return
   throw new Error(
     `assertFloorClears: sense_floor_resistor (R9) reaches ${floor.toFixed(0)} ohm at its tolerance low, `
-    + `at or under the ${noteFiveFloorOhms} ohm below which the PT2399's note 5 does not recommend the `
-    + "(this check refuses AT the floor as well as under it, deliberately, where note 5's own sentence says 'below'; refusing at equality is the conservative choice) "
-    + "pin-6 resistance at power-on. Note 5 is a latch-up boundary, and it is not the RANGE knob's "
+    + `not above the ${noteFiveFloorOhms} ohm below which the PT2399's note 5 does not recommend the `
+    + "pin-6 resistance at power-on. This check refuses AT the floor as well as under it, deliberately, "
+    + "where note 5's own sentence says 'below': refusing at equality is the conservative choice. "
+    + "Note 5 is a latch-up boundary, and it is not the RANGE knob's "
     + "business: RANGE can only raise R_sense, so R9 alone sets the minimum, and moving it is a decision "
     + "to run the chip outside its recommended conditions, which the knob's travel must not make by "
     + "accident. Before anyone lowers R9, measure on a bench PT2399 with staged loads: pin voltage, sink "
