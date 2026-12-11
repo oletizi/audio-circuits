@@ -5,12 +5,14 @@ import * as path from "node:path"
 import { findSeries, validateFixture } from "../../circuits/cat22/reference/format.ts"
 import type { Analysis, Cell, FixtureSeries } from "../../circuits/cat22/reference/format.ts"
 import { buildProvenance } from "../../circuits/cat22/reference/provenance.ts"
-import { buildC6Fixture, C6_COLUMNS, c6Row } from "../../tools/cat22-reference/c6-curve.ts"
+import {
+  buildC6Fixture, C6_COLUMNS, c6Row, PARTNER_UNRESOLVED_REASON, RESOLUTION_CYCLES, writerValidTime,
+} from "../../tools/cat22-reference/c6-curve.ts"
 import { measurementManifest } from "../../tools/cat22-reference/job-log.ts"
 import type { JobManifest } from "../../tools/cat22-reference/job-log.ts"
 import { logPath, planJobs } from "../../tools/cat22-reference/jobs.ts"
 import type { Job } from "../../tools/cat22-reference/jobs.ts"
-import { C6_STEP_AT_SECONDS, C6_STOP_SECONDS, c6Steps } from "../../tools/cat22-reference/timing.ts"
+import { C6_STEP_AT_SECONDS, C6_STOP_SECONDS, c6Steps, validTime } from "../../tools/cat22-reference/timing.ts"
 import type { C6Record, C6Step, Crossing, Measure } from "../../tools/cat22-reference/timing.ts"
 
 const MANIFEST = measurementManifest()
@@ -70,7 +72,7 @@ function writeLogs(opts: LogOptions = {}): string {
 describe("C6 row", () => {
   const step = c6Steps()[0]
   test("an instantaneous raw time is null with its status; a valid afterDrive time is written", () => {
-    const row = c6Row(c6Record(step, 1000))
+    const row = c6Row(c6Record(step, 1000), 1000)
     const s: FixtureSeries = { variant: "stock", coordinates: { frequencyHz: 1000 }, label: "x", internalCorrectnessOnly: false, columns: C6_COLUMNS, rows: [row] }
     expect(row.length).toBe(C6_COLUMNS.length)
     expect(cell(s, row, "rawT10Seconds")).toBeNull()
@@ -82,17 +84,50 @@ describe("C6 row", () => {
   })
 
   test("a resolved time is null where the record did not settle, or the measure is resolution-limited", () => {
-    const unsettled = c6Row(c6Record(step, 1000, { raw: measure(resolved(0.001), resolved(0.01)), settled: false }))
+    const unsettled = c6Row(c6Record(step, 1000, { raw: measure(resolved(0.001), resolved(0.01)), settled: false }), 1000)
     const i10 = C6_COLUMNS.indexOf("rawT10Seconds")
     expect(unsettled[i10]).toBeNull()
     expect(unsettled[C6_COLUMNS.indexOf("rawT10Status")]).toBe("resolved")
     expect(unsettled[C6_COLUMNS.indexOf("settled")]).toBe(false)
-    const limited = c6Row(c6Record(step, 1000, { afterDrive: measure(resolved(0.0006), resolved(0.0014), true) }))
+    const limited = c6Row(c6Record(step, 1000, { afterDrive: measure(resolved(0.0006), resolved(0.0014), true) }), 1000)
     expect(limited[C6_COLUMNS.indexOf("afterDriveT10Seconds")]).toBeNull()
     expect(limited[C6_COLUMNS.indexOf("afterDriveResolutionLimited")]).toBe(true)
-    const multiple = c6Row(c6Record(step, 1000, { afterDrive: measure(resolved(0.001), { status: "multiple", seconds: 0.01 }) }))
+    const multiple = c6Row(c6Record(step, 1000, { afterDrive: measure(resolved(0.001), { status: "multiple", seconds: 0.01 }) }), 1000)
     expect(multiple[C6_COLUMNS.indexOf("afterDriveT90Seconds")]).toBeNull()
     expect(multiple[C6_COLUMNS.indexOf("afterDriveT90Status")]).toBe("multiple")
+  })
+
+  test("a raw t90 under 3 cycles with an instantaneous t10 is null and flagged resolution-limited", () => {
+    const row = c6Row(c6Record(step, 5000, { raw: measure(instantaneous, resolved(0.0002)) }), 5000)
+    expect(row[C6_COLUMNS.indexOf("rawT90Seconds")]).toBeNull()
+    expect(row[C6_COLUMNS.indexOf("rawT90Status")]).toBe("resolved")
+    expect(row[C6_COLUMNS.indexOf("rawResolutionLimited")]).toBe(true)
+    const late = c6Row(c6Record(step, 1000, { raw: measure(instantaneous, resolved(0.004)) }), 1000)
+    expect(late[C6_COLUMNS.indexOf("rawT90Seconds")]).toBe(0.004)
+    expect(late[C6_COLUMNS.indexOf("rawResolutionLimited")]).toBe(false)
+  })
+})
+
+describe("writer timing validity", () => {
+  const step = c6Steps()[0]
+  test("t10 instantaneous, t90 at 1 cycle: invalid, partner not resolved", () => {
+    const r = c6Record(step, 1000, { raw: measure(instantaneous, resolved(0.001)) })
+    expect(writerValidTime(r, "raw", "t90", 1000)).toEqual({ valid: false, reason: `raw t90: ${PARTNER_UNRESOLVED_REASON}` })
+    expect(PARTNER_UNRESOLVED_REASON).toBe("resolution-limited: partner crossing not resolved and time under 3 cycles after the step")
+    expect(RESOLUTION_CYCLES).toBe(3)
+  })
+
+  test("t10 instantaneous, t90 at 4 cycles: valid", () => {
+    const r = c6Record(step, 1000, { raw: measure(instantaneous, resolved(0.004)) })
+    expect(writerValidTime(r, "raw", "t90", 1000)).toEqual({ valid: true, seconds: 0.004 })
+  })
+
+  test("both resolved: as timing.ts's validTime", () => {
+    const ok = c6Record(step, 1000, { afterDrive: measure(resolved(0.001), resolved(0.02)) })
+    expect(writerValidTime(ok, "afterDrive", "t10", 1000)).toEqual(validTime(ok, "afterDrive", "t10"))
+    expect(writerValidTime(ok, "afterDrive", "t10", 1000)).toEqual({ valid: true, seconds: 0.001 })
+    const limited = c6Record(step, 1000, { afterDrive: measure(resolved(0.0006), resolved(0.0014), true) })
+    expect(writerValidTime(limited, "afterDrive", "t90", 1000)).toEqual(validTime(limited, "afterDrive", "t90"))
   })
 })
 

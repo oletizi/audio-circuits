@@ -53,7 +53,7 @@ describe("timing sensitivity", () => {
     expect(s?.perturbedValid).toBe(6)
     const ad = t.summary.find((x) => x.measure === "afterDrive")
     expect(ad?.largestSpread?.value).toBeCloseTo(0.1, 12)
-    expect(ad?.proposedPercent).toBe(10)
+    expect(ad?.proposedPercent).toBeNull()
     expect(ad?.validCyclesAfterStep?.min).toBeCloseTo(0.95, 9)
     expect(ad?.validCyclesAfterStep?.max).toBeCloseTo(22, 9)
     expect(t.summary.find((x) => x.measure === "raw")?.validCyclesAfterStep).toBeNull()
@@ -68,7 +68,7 @@ describe("timing sensitivity", () => {
     expect(s?.spread).toBeCloseTo(0.05, 12)
     const ad = t.summary.find((x) => x.measure === "afterDrive")
     expect(ad?.exclusionsByReason).toEqual({ "the post-step level did not settle": 16 })
-    expect(ad?.proposedPercent).toBe(5)
+    expect(ad?.largestSpread?.value).toBeCloseTo(0.05, 12)
   })
 
   test("a resolution-limited nominal leaves the spread undefined with the reason", () => {
@@ -82,9 +82,32 @@ describe("timing sensitivity", () => {
     expect(() => timingSensitivity(jobs().filter((j) => j.perturbation !== "idss-1"), IDS)).toThrow(/stock 1000 Hz/)
   })
 
-  test("a proposal is rounded up to a whole percent", () => {
-    const t = timingSensitivity(jobs().map((j) => (j.perturbation === "vto-2" ? { ...j, records: records(1.0731) } : j)), IDS)
-    expect(t.summary.find((x) => x.measure === "afterDrive")?.proposedPercent).toBe(8)
+  test("a raw proposal is rounded up to a whole percent", () => {
+    const scale = (id: string): number => (id === "vto-2" ? 1.0731 : 1)
+    const t = timingSensitivity(jobs((id) => ({ raw: m(resolved(0.004 * scale(id)), resolved(0.04 * scale(id))) })), IDS)
+    const raw = t.summary.find((x) => x.measure === "raw")
+    expect(raw?.largestSpread?.value).toBeCloseTo(0.0731, 9)
+    expect(raw?.proposedPercent).toBe(8)
+  })
+
+  test("afterDrive, a diagnostic, carries no proposal", () => {
+    const t = timingSensitivity(jobs(), IDS)
+    const ad = t.summary.find((x) => x.measure === "afterDrive")
+    expect(ad?.largestSpread).not.toBeNull()
+    expect(ad?.proposedPercent).toBeNull()
+  })
+
+  test("a raw t90 under 3 cycles with an instantaneous t10 is excluded by the partner rule", () => {
+    const t = timingSensitivity(jobs(() => ({ raw: m(instantaneous, resolved(0.0012)) })), IDS)
+    const raw = t.summary.find((x) => x.measure === "raw")
+    expect(raw?.valid).toBe(0)
+    expect(raw?.exclusionsByReason).toEqual({
+      "instantaneous (crossed in the first cycle: the direct-path drive change, not detector motion)": 56,
+      "resolution-limited: partner crossing not resolved and time under 3 cycles after the step": 56,
+    })
+    expect(raw?.proposedPercent).toBeNull()
+    const late = timingSensitivity(jobs(() => ({ raw: m(instantaneous, resolved(0.004)) })), IDS)
+    expect(late.summary.find((x) => x.measure === "raw")?.valid).toBe(56)
   })
 })
 

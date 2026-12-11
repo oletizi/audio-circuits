@@ -1,9 +1,11 @@
 // The sensitivity records of the reference curves (plan Task 7): (a) C6 timing at the seven
 // perturbations, (b) C2 phase at the seven perturbations. Pure: the callers load the logs and
-// run the sweeps. Only valid times count toward a timing spread (timing.ts, "Timing
-// validity"); every excluded time is listed with its reason. Simulated.
+// run the sweeps. Only valid times count toward a timing spread (writerValidTime in
+// c6-curve.ts: timing.ts's "Timing validity" plus the partner rule); every excluded time is
+// listed with its reason. Simulated.
 import type { Cell, FixtureSeries, VariantId } from "../../circuits/cat22/reference/format.ts"
-import { relativeSpread, validTime } from "./timing.ts"
+import { writerValidTime } from "./c6-curve.ts"
+import { relativeSpread } from "./timing.ts"
 import type { C6Record, CrossingStatus, MeasureName, Threshold } from "./timing.ts"
 
 export const NOMINAL_ID = "nominal"
@@ -67,7 +69,8 @@ export interface MeasureSummary {
   readonly spreadsUndefined: number
   readonly largestSpread: { readonly value: number; readonly at: string } | null
   readonly largestRange: { readonly value: number; readonly at: string } | null
-  // ceil(100 x largest spread); null when no spread could be computed.
+  // raw only: ceil(100 x largest spread); null when no spread could be computed, and always
+  // null for afterDrive, a diagnostic.
   readonly proposedPercent: number | null
 }
 
@@ -109,7 +112,7 @@ function timeEntries(jobs: readonly TimingJob[]): TimeEntry[] {
     for (const r of job.records) {
       for (const measure of MEASURES) {
         for (const threshold of THRESHOLDS) {
-          const v = validTime(r, measure, threshold)
+          const v = writerValidTime(r, measure, threshold, job.frequencyHz)
           const crossing = r[measure][threshold]
           out.push({
             variant: job.variant, frequencyHz: job.frequencyHz, sequence: r.sequence, step: r.step,
@@ -125,13 +128,14 @@ function timeEntries(jobs: readonly TimingJob[]): TimeEntry[] {
 
 function spreadEntry(nominal: TimingJob, perturbed: readonly TimingJob[], key: string, measure: MeasureName,
   threshold: Threshold): SpreadEntry {
+  const hz = nominal.frequencyHz
   const n = recordFor(nominal, key)
-  const nv = validTime(n, measure, threshold)
+  const nv = writerValidTime(n, measure, threshold, hz)
   const excluded: Exclusion[] = []
   const valid: C6Record[] = []
   for (const p of perturbed) {
     const r = recordFor(p, key)
-    const v = validTime(r, measure, threshold)
+    const v = writerValidTime(r, measure, threshold, hz)
     if (v.valid) valid.push(r)
     else excluded.push({ perturbation: p.perturbation, reason: v.reason })
   }
@@ -145,7 +149,7 @@ function spreadEntry(nominal: TimingJob, perturbed: readonly TimingJob[], key: s
   const s = relativeSpread(n, valid, measure, threshold)
   if (s.value === null) return { ...base, spread: null, range: null, reason: s.reason }
   const seconds = [nv.seconds, ...valid.map((r) => {
-    const v = validTime(r, measure, threshold)
+    const v = writerValidTime(r, measure, threshold, hz)
     if (!v.valid) throw new Error("timing sensitivity: a filtered time became invalid")
     return v.seconds
   })]
@@ -184,7 +188,8 @@ function summarize(measure: MeasureName, times: readonly TimeEntry[], spreads: r
     excluded: mine.filter((t) => t.exclusion !== null).length, exclusionsByReason: byReason,
     spreadsComputed: computed.length, spreadsUndefined: ms.length - computed.length,
     largestSpread: top, largestRange: largest(ms, (s) => s.range),
-    proposedPercent: top === null ? null : Math.ceil(top.value * 100 - 1e-9),
+    // afterDrive is a diagnostic: it carries no proposal.
+    proposedPercent: measure !== "raw" || top === null ? null : Math.ceil(top.value * 100 - 1e-9),
   }
 }
 

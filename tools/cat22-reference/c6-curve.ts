@@ -12,8 +12,45 @@ import type { JobManifest } from "./job-log.ts"
 import { logPath, planJobs } from "./jobs.ts"
 import type { Job } from "./jobs.ts"
 import { c6RecordKey, c6RecordSchema, c6Steps, validTime } from "./timing.ts"
-import type { C6Record, MeasureName, Threshold } from "./timing.ts"
+import type { C6Record, MeasureName, Threshold, TimedRecord, TimeValidity } from "./timing.ts"
 import type { ProvenanceFactory } from "./transient-curves.ts"
+
+// The plan's existing 3-cycle resolution rule (Task 6: a resolved t90 - t10 under 3 cycles is
+// resolution-limited), applied here also where the span cannot be checked.
+export const RESOLUTION_CYCLES = 3
+
+export const PARTNER_UNRESOLVED_REASON =
+  "resolution-limited: partner crossing not resolved and time under 3 cycles after the step"
+
+const PARTNER: Readonly<Record<Threshold, Threshold>> = { t10: "t90", t90: "t10" }
+
+// The writers' timing validity: timing.ts's validTime, plus one rule. When the partner
+// crossing of the same measure (t10 for t90, t90 for t10) is not resolved, the 3-cycle span
+// cannot be checked; the time is then resolution-limited if it lies under RESOLUTION_CYCLES
+// cycles after the step. The envelope has one value per cycle, so such a time is an
+// interpolation between the first few cycle values, not a resolved motion.
+export function writerValidTime(record: TimedRecord, which: MeasureName, threshold: Threshold, frequencyHz: number): TimeValidity {
+  if (!Number.isFinite(frequencyHz) || frequencyHz <= 0) {
+    throw new Error(`writerValidTime: frequencyHz must be finite and greater than zero, got ${frequencyHz}`)
+  }
+  const base = validTime(record, which, threshold)
+  if (!base.valid) return base
+  const partner = record[which][PARTNER[threshold]]
+  if (partner.status !== "resolved" && base.seconds * frequencyHz < RESOLUTION_CYCLES) {
+    return { valid: false, reason: `${which} ${threshold}: ${PARTNER_UNRESOLVED_REASON}` }
+  }
+  return base
+}
+
+// A measure is resolution-limited for the writers when timing.ts says so, or when either of
+// its times is excluded by the partner rule above.
+export function writerResolutionLimited(record: TimedRecord, which: MeasureName, frequencyHz: number): boolean {
+  if (record[which].resolutionLimited) return true
+  return (["t10", "t90"] as const).some((t) => {
+    const v = writerValidTime(record, which, t, frequencyHz)
+    return !v.valid && v.reason.endsWith(PARTNER_UNRESOLVED_REASON)
+  })
+}
 
 export interface LoadedC6Job {
   readonly job: Job
@@ -75,22 +112,23 @@ export const C6_COLUMNS: readonly string[] = [
   "preSettled", "preRelativeChange", "settled", "relativeChange", "peakProgress",
 ]
 
-function timeCell(record: C6Record, which: MeasureName, threshold: Threshold): Cell {
-  const v = validTime(record, which, threshold)
+function timeCell(record: C6Record, which: MeasureName, threshold: Threshold, frequencyHz: number): Cell {
+  const v = writerValidTime(record, which, threshold, frequencyHz)
   return v.valid ? v.seconds : null
 }
 
-function measureCells(record: C6Record, which: MeasureName): Cell[] {
+function measureCells(record: C6Record, which: MeasureName, frequencyHz: number): Cell[] {
   const m = record[which]
   return [
-    timeCell(record, which, "t10"), m.t10.status, timeCell(record, which, "t90"), m.t90.status, m.resolutionLimited,
+    timeCell(record, which, "t10", frequencyHz), m.t10.status, timeCell(record, which, "t90", frequencyHz), m.t90.status,
+    writerResolutionLimited(record, which, frequencyHz),
   ]
 }
 
-export function c6Row(record: C6Record): readonly Cell[] {
+export function c6Row(record: C6Record, frequencyHz: number): readonly Cell[] {
   return [
     record.sequence, record.step, record.fromDbv, record.toDbv,
-    ...measureCells(record, "raw"), ...measureCells(record, "afterDrive"),
+    ...measureCells(record, "raw", frequencyHz), ...measureCells(record, "afterDrive", frequencyHz),
     record.preSettled, record.preRelativeChange, record.settled, record.relativeChange, record.peakProgress,
   ]
 }
@@ -99,7 +137,7 @@ export function c6Series(variant: VariantId, frequencyHz: number, records: reado
   return {
     variant, coordinates: { frequencyHz }, label: `${VARIANTS[variant].label}, ${frequencyHz} Hz`,
     internalCorrectnessOnly: VARIANTS[variant].internalCorrectnessOnly, columns: C6_COLUMNS,
-    rows: records.map(c6Row),
+    rows: records.map((r) => c6Row(r, frequencyHz)),
   }
 }
 
@@ -127,9 +165,13 @@ const C6_NOTES: readonly string[] = [
   "Simulated. Nominal perturbation only; the perturbed runs are in the timing sensitivity record "
   + "(docs/cat22/data/sensitivity.json).",
   "A time column holds seconds only where the time is valid: its crossing is resolved, the record is "
-  + "preSettled and settled, and the measure is not resolutionLimited (t90 - t10 under 3 cycles). Otherwise it "
-  + "is null; the status column gives the crossing (resolved, instantaneous: crossed in the first cycle after "
-  + "the step, multiple, none) and the flags give the rest.",
+  + "preSettled and settled, and the measure is not resolutionLimited. Otherwise it is null; the status column "
+  + "gives the crossing (resolved, instantaneous: crossed in the first cycle after the step, multiple, none) and "
+  + "the flags give the rest.",
+  "resolutionLimited applies the 3-cycle resolution rule: true when a resolved t90 - t10 spans under 3 cycles, "
+  + "or when one crossing is not resolved (so the span cannot be checked) and the other lies under 3 cycles "
+  + "after the step. The envelope has one value per cycle, so such a time is an interpolation between the first "
+  + "cycle values, not a resolved motion.",
   "afterDrive is a diagnostic, not the approved timing: it times the detector's motion after the first-cycle "
   + "drive change. Whether it may stand in for raw is the operator's decision.",
   "peakProgress is the largest raw progress after the step (0 at the pre-step level, 1 at the final level); "
