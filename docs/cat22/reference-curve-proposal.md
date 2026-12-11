@@ -219,7 +219,7 @@ it (as were B0, and the boosts at -20 and 0 dB). The boosts at -10 and +10 dB (t
 | Static gain response | ±0.5 dB | Fit residuals ≤ 0.10 dB (bands 1, 3, 4) and up to 1.25 dB (band 2), at band outputs, at 850 Hz. Range widths ±0.50-0.76 dB. U33 0.041 dB. p. 68 input discrepancy 0.18-0.19 dB at Law 2. G4 differences up to 0.49 dB (descriptive). At the refit: bands 1-4 residuals up to 0.68 dB, band 2 included; G4 B0 difference 0.245 dB. | **±0.5 dB**, DSP against C3, at every level and frequency of C3. Not to be read as fidelity to hardware (Reconstruction agreement). |
 | Frequency response | ±0.5 dB over the characterised range | Fit residuals are at 850 Hz only. The frequency shape comes from the filters, whose sections are within 0.12 dB of their Derived corners (`transcription-simulated.md`). The input path rises to +1.47 dB at 20 kHz, and that rise is part of the reference. U33 0.041 dB. | **±0.5 dB over 20 Hz-20 kHz**, DSP against C1 and C4. The characterised range is the 31 third-octave points. |
 | Maximum enhancement | ±0.5 dB | B0 at 1 kHz is 9.462 dB (Simulated). It is 0.49 dB below G4, and that difference is descriptive. The Gain range width is ±0.5 dB at band outputs. Band 2's Gain is 0.63 dB below centre. At the refit B0 is 9.707 dB (0.245 dB below G4) and band 2's Gain is 0.30 dB below centre. | **±0.5 dB**, DSP against C5. |
-| Dynamic response timing | Within 10% of characterised reference | None. This plan fitted static levels only and characterised no timing. Nothing bounds the reference's own timing uncertainty (detector parts, FET, U33 leakage). | **No figure can be proposed from this plan's evidence.** Keep 10% as provisional, marked as such. To get one: C6 plus a sensitivity run (U33 leakage x0.1 and x10; FET VTO and BETA at the neighbouring grid points), with the spread in timing as the reference's uncertainty; then propose. |
+| Dynamic response timing | Within 10% of characterised reference | None. This plan fitted static levels only and characterised no timing. Nothing bounds the reference's own timing uncertainty (detector parts, FET, U33 leakage). | **No figure can be proposed from this plan's evidence.** Keep 10% as provisional, marked as such. To get one: C6 plus a sensitivity run (U33 leakage x0.1 and x10; FET VTO and BETA at the neighbouring grid points), with the spread in timing as the reference's uncertainty; then propose. **Status: resolved (O5): ±10%, approved by the operator (2026-12-11) as model agreement on the valid afterDrive times; the sensitivity spreads are kept as evidence of hardware uncertainty.** |
 | Direct-path unity response | Within floating-point precision | This plan does not bear on it. It is the DSP's bypass check (§9.3: all correction off, unity gains). The circuit's direct path is not unity: pin 10 to pin 4 with every band off is 4.489-4.496 dB at 1 kHz (`held-out-g4.md`), and tp33 / pin 10 runs from -0.11 to +1.47 dB over 20 Hz-20 kHz. | **Carry unchanged** as a DSP-internal check. The circuit's direct path is compared as the "direct path" variant of C1 and C3 under the rows above, not under this row. |
 | Block-size dependence | No material difference | This plan does not bear on it (a DSP property). | **No figure from this plan's evidence.** Suggested for the acfx plan: output identical to floating-point precision across block sizes at one sample rate, for stationary parameters. That is a DSP design call, outside this evidence. |
 
@@ -479,14 +479,15 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   G4 width away from G4 (item 2). **Ruling 7** is discharged (`refit.md`).
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
-  **Status: by operator decision (2026-12-11) afterDrive is C6's timing basis; raw is kept as
-  a reference measurement (it times the drive step). Two figures are proposed, for operator
-  approval: A 875% (without VTO -4 V) and B 6572% (all six perturbations); Simulated**
-  (`reference-curves.md`, "Timing sensitivity and the proposed C6 tolerance"). The choice
-  turns on whether VTO -4 V lies within the real SPF321 range. Neither figure is usable as it
-  stands: A is about 87 times the §9.7 10% and B about 657 times. Leaving out VTO -4 V does not
-  close the gap, because VTO -2 V and U33 leakage x0.1 also move afterDrive times several-fold.
-  At either figure the C6 check would bound timing only loosely. C6's 10% stays provisional.
+  **Status: timing resolved by operator decision (2026-12-11). afterDrive is C6's timing basis
+  (raw is kept as a reference measurement; it times the drive step). C6's tolerance is ±10%,
+  approved, a model-agreement figure on the valid afterDrive t10/t90 times of stock and studio
+  trick, like C1-C5's ±0.5 dB (Reconstruction agreement).** The sensitivity figures A 875%
+  (without VTO -4 V) and B 6572% (all six perturbations; Simulated) are not approved; they are
+  kept as evidence of hardware uncertainty (`reference-curves.md`, "Timing sensitivity and the
+  C6 tolerance"). A C6 pass means the timing matches the nominal model, not a real CAT22, until
+  the SPF321's real values are known; the 38.1 deg stock phase change at VTO -4 V carries the
+  same note. The block-size row is unchanged: it is a DSP property.
 
 ## 5. What the following plan does once these are approved
 

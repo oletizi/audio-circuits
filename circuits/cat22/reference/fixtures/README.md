@@ -17,17 +17,17 @@ For C3, C4 and C6, `measurementCommit` is the launch commit of the large-signal 
 
 | Fixture | Curve | Analysis | Series | Tolerance | Status | measurementCommit | writerCommit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `C1.json` | Pin 4 / pin 10 magnitude and phase | small-signal AC | 7 (every variant) | ±0.5 dB magnitude, all grid points 20 Hz to the 20 kHz grid point inclusive; stock, studio trick and the direct path. No tolerance on pin 4's own phase | approved | f66d7d53 | f66d7d53 |
-| `C2.json` | Relative phase | small-signal AC | 2 (stock, studio trick) | ±3 deg stock, all grid points 20 Hz to the 20 kHz grid point inclusive; ±2 deg studio trick, grid points from 251.785 Hz (labelled 252 Hz) to the 20 kHz grid point inclusive | approved | f66d7d53 | f66d7d53 |
-| `C3.json` | Static gain and boost against level | transient, settled | 24 (3 variants × 8 frequencies) | ±0.5 dB, every level and frequency; stock, studio trick and the direct path | approved | 98fa6eba | f66d7d53 |
-| `C4.json` | Frequency response at level | transient, settled | 15 (3 variants × 5 levels) | ±0.5 dB, all grid points 20 Hz to the 20 kHz grid point inclusive; stock and studio trick | approved | 98fa6eba | f66d7d53 |
-| `C5.json` | Maximum enhancement (boost against frequency), with its C3 check | derived from C1 | 2 (stock, studio trick) | ±0.5 dB; stock and studio trick | approved | f66d7d53 | f66d7d53 |
-| `C6.json` | Detector timing after a level step (afterDrive basis) | transient, level step | 4 (2 variants × 2 frequencies) | 10%, afterDrive t10 and t90 where valid; stock and studio trick | **provisional** | 98fa6eba | f66d7d53 |
+| `C1.json` | Pin 4 / pin 10 magnitude and phase | small-signal AC | 7 (every variant) | ±0.5 dB magnitude, all grid points 20 Hz to the 20 kHz grid point inclusive; stock, studio trick and the direct path. No tolerance on pin 4's own phase | approved | 9b8b2865 | 9b8b2865 |
+| `C2.json` | Relative phase | small-signal AC | 2 (stock, studio trick) | ±3 deg stock, all grid points 20 Hz to the 20 kHz grid point inclusive; ±2 deg studio trick, grid points from 251.785 Hz (labelled 252 Hz) to the 20 kHz grid point inclusive | approved | 9b8b2865 | 9b8b2865 |
+| `C3.json` | Static gain and boost against level | transient, settled | 24 (3 variants × 8 frequencies) | ±0.5 dB, every level and frequency; stock, studio trick and the direct path | approved | 98fa6eba | 9b8b2865 |
+| `C4.json` | Frequency response at level | transient, settled | 15 (3 variants × 5 levels) | ±0.5 dB, all grid points 20 Hz to the 20 kHz grid point inclusive; stock and studio trick | approved | 98fa6eba | 9b8b2865 |
+| `C5.json` | Maximum enhancement (boost against frequency), with its C3 check | derived from C1 | 2 (stock, studio trick) | ±0.5 dB; stock and studio trick | approved | 9b8b2865 | 9b8b2865 |
+| `C6.json` | Detector timing after a level step (afterDrive basis) | transient, level step | 4 (2 variants × 2 frequencies) | ±10% model agreement, valid afterDrive t10/t90 times (non-null cells); stock and studio trick | approved | 98fa6eba | 9b8b2865 |
 
-The full commits: f66d7d53d7284c09c1aa662a3dcf4483d1ad476a (writer for every fixture, and the
+The full commits: 9b8b286566ce41052b718b1725ff3f7fbf88e7e9 (writer for every fixture, and the
 measurement commit of C1, C2 and C5) and 98fa6eba2085f4224e50449ffa2fef5b3e5276f0 (launch commit
-of the large-signal run). The data rows are the same as at the earlier writer commit e68f27db;
-only commit fields and C6's descriptive fields changed.
+of the large-signal run). The data rows are the same as at the earlier writer commits e68f27db
+and f66d7d53; only commit fields and C6's descriptive fields changed.
 
 Notes on reading them:
 
@@ -42,11 +42,12 @@ Notes on reading them:
   status and flag columns say why. `resolutionLimited` applies the 3-cycle rule, including
   where one crossing is not resolved and the other lies under 3 cycles after the step. Every
   raw time cell is null.
-- C6's 10% stays provisional. Two figures, A (without VTO -4 V) and B (all six perturbations),
-  are proposed for operator approval in `docs/cat22/reference-curves.md`, "Timing sensitivity
-  and the proposed C6 tolerance".
-- The acfx copy (vendored from c4f03090) predates the C6 basis change. It will be refreshed
-  once the operator approves a C6 figure.
+- C6's ±10% is approved by the operator (2026-12-11) as a model-agreement figure, like C1-C5's
+  ±0.5 dB: a C6 pass means the timing matches the nominal model, not a real CAT22. C6 timing
+  depends strongly on FET values that are Estimated; the sensitivity figures A (875%) and
+  B (6572%) were not approved and are kept as evidence of that hardware uncertainty
+  (`docs/cat22/reference-curves.md`, "Timing sensitivity and the C6 tolerance").
+- acfx vendors these fixtures and this README; its `VENDORED.md` records the source commit.
 
 ## Unsettled points
 

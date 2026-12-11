@@ -58,7 +58,7 @@
   | C2 | ±3 deg (stock) | 20 Hz-20 kHz |
   | C2 | ±2 deg (studio trick) | 252 Hz-20 kHz; none at or below 200 Hz |
   | C1 pin 4 own phase | no tolerance | |
-  | C6 | 10%, **provisional** | |
+  | C6 | 10%, **provisional** (approved 2026-12-11 as ±10% model agreement; Task 7 Step 3) | valid afterDrive t10/t90 times, stock and studio trick |
 
   - Single-band and direct-path variants carry `internalCorrectnessOnly: true`.
   - Fidelity tolerances apply to stock and studio trick only. The direct path is the C1/C3 denominator, and the direct-path rows of C1/C3 carry ±0.5 dB as stated in the proposal row "Direct-path unity response".
@@ -413,6 +413,7 @@
   - `reference-curves.md` gets a section "Timing sensitivity: a proposal for the operator". From raw only, it proposes a timing tolerance no tighter than the largest relative spread among valid times, rounded up to a whole percent, labelled **proposed, for operator approval**; if no raw time is valid it proposes none and says so. It states how many times were excluded and why. It shows the `afterDrive` diagnostic separately, labelled as such and carrying no proposal; whether afterDrive may stand in for raw is left to the operator. See `docs/cat22/reference-curves.md` for the details.
   - C6's tolerance stays 10% provisional until the operator approves.
   - **Superseded in part by an operator decision (2026-12-11).** C6's timing basis is `afterDrive`; raw is kept as a reference measurement (it times the drive step). The section is now "Timing sensitivity and the proposed C6 tolerance". It proposes two afterDrive figures: A without VTO -4 V, and B over all six perturbations. See `docs/cat22/reference-curves.md`.
+  - **Resolved by operator decision (2026-12-11):** C6's tolerance is ±10%, approved, as model agreement on the valid afterDrive times; A and B are not approved and are kept as evidence of hardware uncertainty. The section is now "Timing sensitivity and the C6 tolerance" (`docs/cat22/reference-curves.md`).
 - [ ] **Step 4: Phase sensitivity, (b).**
   - Run `c2Series` at the seven perturbations, for stock and studio trick. It is AC and runs in this step.
   - `sensitivity.json` records the largest change in `relDeg` and `argNOverDDeg` per variant, against nominal. Do the same for `deltaDeg`'s minimum.
@@ -434,7 +435,7 @@
 - the sha256 of each file;
 - the statement that refreshing them is an explicit, committed step and the build never fetches them (§4);
 - that every curve is Reconstruction agreement;
-- the approved tolerances, and C6's provisional status.
+- the approved tolerances, and C6's provisional status (C6 since approved at ±10% model agreement, 2026-12-11).
 
 - [ ] **Step 1:** Copy the files. Compute the sha256 sums and write `VENDORED.md`.
 - [ ] **Step 2:** Verify that each copied file's sha256 equals the audio-circuits file at the recorded commit (`git -C <audio-circuits> show <commit>:<path> | shasum -a 256`).
@@ -443,7 +444,7 @@
 
 ## What this plan leaves to the operator
 
-- Approval of the timing tolerance proposed in Task 7 Step 3. C6 stays at 10% provisional until then.
+- Approval of the timing tolerance proposed in Task 7 Step 3. **Resolved (2026-12-11):** the operator approved C6 at ±10% as model agreement; see Task 7 Step 3 and `docs/cat22/reference-curves.md`.
 - Any response to the phase-sensitivity and refined-G4 records (Task 7 Steps 4-5). They are descriptive and change no approved figure.
 - U37 (the level reference) stays open. Fixtures state pin 10 volts.
 - acfx's own plan for reading the fixtures (a JSON reader in its test code) and for the validation report.

@@ -33,7 +33,7 @@ nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1
 
 ### C6 record contents (rulings during implementation)
 
-- The approved timing was the raw pin 4 envelope, 10% and 90% of the whole change. For C6's basis this is superseded by the operator decision of 2026-12-11: afterDrive is the basis, and raw is kept as a reference ("Timing sensitivity and the proposed C6 tolerance", below). Each crossing is labelled resolved, instantaneous, multiple or none.
+- The approved timing was the raw pin 4 envelope, 10% and 90% of the whole change. For C6's basis this is superseded by the operator decision of 2026-12-11: afterDrive is the basis, and raw is kept as a reference ("Timing sensitivity and the C6 tolerance", below). Each crossing is labelled resolved, instantaneous, multiple or none.
 - In the smoke step (1 kHz, up 20 dB, stock), the raw times were both instantaneous. In the first cycle pin 4 overshoots its final level by 133% of the change (`peakProgress` 2.33), and the detector then pulls it down. An `afterDrive` diagnostic, timed from the first cycle after the step, resolved: t10 0.74 ms, t90 16.4 ms.
 - Each C6 record therefore stores its per-cycle envelope (the 40 cycles before the step and every cycle after it) and `peakProgress`. A later change to the timing definition is then a re-analysis of the logs, not a new run.
 - Settling before and after the step uses the approved rule: the AC RMS of two whole 20-cycle windows of the trace.
@@ -41,14 +41,16 @@ nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1
 
 ## Transient fixtures
 
-`bun tools/cat22-reference/write-transient.ts` wrote C3, C4 and C6 from the logs, first at writer commit a2e04006 (fixtures commit 4728bcb2). It wrote them again at b9b1d818 (fixtures commit e481782a), after the writer-level resolution rule (below, "Timing sensitivity and the proposed C6 tolerance") was added. C3 and C4 changed only in their writer commit. Every log carried the launch commit and the current measurement manifest; the writer refuses any other.
+`bun tools/cat22-reference/write-transient.ts` wrote C3, C4 and C6 from the logs, first at writer commit a2e04006 (fixtures commit 4728bcb2). It wrote them again at b9b1d818 (fixtures commit e481782a), after the writer-level resolution rule (below, "Timing sensitivity and the C6 tolerance") was added. C3 and C4 changed only in their writer commit. Every log carried the launch commit and the current measurement manifest; the writer refuses any other.
 
 All six fixtures and the sensitivity record were written once more at writer commit e68f27db, which moved the provenance statements into `tools/cat22-reference/writer-provenance.ts`: the level reference now states volts RMS and dBV at pin 10 and that the relation to Dolby Level is open (U37), and the card state names the Cat. 35 ranges. Tolerance edges are stated as grid points (the first in-band studio-trick row is 251.785 Hz; the AC grid ends at the 20 kHz grid point). Series rows are unchanged; only provenance, tolerance text, notes and commit fields differ.
 
-All six were written again at writer commit f66d7d53 (fixtures commit 6c66b68f), after the operator's decision to make `afterDrive` C6's timing basis ("Timing sensitivity and the proposed C6 tolerance", below). A row comparison against the previous files shows every data row of C1-C6 identical. C6's quantity, tolerance, method text and notes changed. C1-C5 changed only in their commit fields.
+All six were written again at writer commit f66d7d53 (fixtures commit 6c66b68f), after the operator's decision to make `afterDrive` C6's timing basis ("Timing sensitivity and the C6 tolerance", below). A row comparison against the previous files shows every data row of C1-C6 identical. C6's quantity, tolerance, method text and notes changed. C1-C5 changed only in their commit fields.
+
+All six and the sensitivity record were written again at writer commit 9b8b2865 (data commit ac972e76), after the operator approved C6's ±10% model-agreement tolerance. A row comparison against the previous files shows every data row and series header of C1-C6 identical. C6 changed only in its tolerance (status approved, appliesTo, note) and notes; C1-C5 only in their commit fields. In the sensitivity record, only the `what` text and the proposals' `status` field changed.
 
 - **C4's tolerance.** The approved ±0.5 dB names stock and studio trick only. The direct path is written, for internal correctness, but carries no C4 tolerance. C3's tolerance text is unchanged.
-- **C6.** One series per (variant, frequency) at the nominal perturbation; one row per step. A time is written only where it is valid (resolved, preSettled, settled, not resolutionLimited, with the writer-level partner rule); otherwise it is null, with the crossing status and the flags beside it. No raw time cell holds a number. Nine cells became null under the partner rule: the eight nominal studio-trick raw t90 cells and stock 5000 Hz down10/back afterDrive t10. Their `resolutionLimited` column reads true. By operator decision, `afterDrive` is the timing basis, and raw is a reference measurement (it times the drive step). The tolerance is the §9.7 10%, provisional, on the afterDrive t10 and t90 times; two figures are proposed in "Timing sensitivity and the proposed C6 tolerance", below. The method text states that each step is its own run, so a back step starts from a settled away level.
+- **C6.** One series per (variant, frequency) at the nominal perturbation; one row per step. A time is written only where it is valid (resolved, preSettled, settled, not resolutionLimited, with the writer-level partner rule); otherwise it is null, with the crossing status and the flags beside it. No raw time cell holds a number. Nine cells became null under the partner rule: the eight nominal studio-trick raw t90 cells and stock 5000 Hz down10/back afterDrive t10. Their `resolutionLimited` column reads true. By operator decision, `afterDrive` is the timing basis, and raw is a reference measurement (it times the drive step). The tolerance is ±10%, approved by the operator (2026-12-11) as a model-agreement figure on the valid afterDrive t10 and t90 times (non-null cells); see "Timing sensitivity and the C6 tolerance", below. The method text states that each step is its own run, so a back step starts from a settled away level.
 
 ### Unsettled points
 
@@ -63,9 +65,9 @@ None. Every point settled under the 0.2% rule (Simulated):
 
 In C3, every boost row is valid (`boostValid` true): no variant point and no direct-path point is unsettled. The perturbed C6 runs, in the sensitivity record, also settled before and after every step (224 steps in all; largest relative change 0.0217% before the step, 3.0e-4% after it). No timing exclusion below is for settling.
 
-## Timing sensitivity and the proposed C6 tolerance
+## Timing sensitivity and the C6 tolerance
 
-Record: `docs/cat22/data/sensitivity.json`, written by `bun tools/cat22-reference/write-sensitivity.ts` at f66d7d53. It holds every C6 time at the seven perturbations (nominal, U33 leakage ×0.1 and ×10, FET VTO -2 and -4 V, IDSS 1 and 2 mA), valid or not, with each exclusion's reason. Simulated.
+Record: `docs/cat22/data/sensitivity.json`, written by `bun tools/cat22-reference/write-sensitivity.ts` at 9b8b2865. It holds every C6 time at the seven perturbations (nominal, U33 leakage ×0.1 and ×10, FET VTO -2 and -4 V, IDSS 1 and 2 mA), valid or not, with each exclusion's reason. Simulated.
 
 ### Operator decision: afterDrive is C6's timing basis
 
@@ -73,7 +75,14 @@ Record: `docs/cat22/data/sensitivity.json`, written by `bun tools/cat22-referenc
 
 - **Why raw cannot serve.** The direct path carries the level step to pin 4 within the first cycle. So raw (10% and 90% of the whole change from the pre-step level) times the input step itself, at any resolution, not the detector.
 - **raw stays in C6** as a reference measurement, labelled "reference (times the drive step)". It carries no proposal.
-- **The tolerance.** C6's tolerance (10%, provisional) applies to the afterDrive t10 and t90 times. It stays provisional until the operator approves a figure. The two figures proposed below are for that approval.
+
+### Operator decision: C6's tolerance is ±10% model agreement
+
+**Operator decision (2026-12-11).** C6's tolerance is ±10%, status approved. It is a model-agreement figure: it applies to the valid afterDrive t10 and t90 times of stock and studio trick (cells that are non-null, that is, that pass `writerValidTime`). It works as C1-C5's ±0.5 dB does: every curve is Reconstruction agreement, so acfx is tested against the nominal model, not against hardware.
+
+Proposals A (875%) and B (6572%), below, are **not approved**. They are kept in the record as evidence of hardware uncertainty: C6 timing depends strongly on FET values that are Estimated.
+
+**What a C6 pass means.** A C6 pass means the timing matches the nominal model, not that it matches a real CAT22. That holds until the SPF321's real values are known. The perturbed runs below show how far the timing could move with those values. The same holds for the 38.1 deg stock phase change at VTO -4 V ("Phase sensitivity", below): a C2 pass at ±3 deg means agreement with the nominal model, and the phase of a real unit could differ by more if its FET lies near VTO -4 V.
 
 The C6 column order is unchanged (raw columns, then afterDrive). Readers select columns by name, and the acfx copy uses the same order. The fixture's notes and tolerance state which measure is primary.
 
@@ -88,14 +97,14 @@ The C6 column order is unchanged (raw columns, then afterDrive). Readers select 
 
 There are 448 times per measure (2 variants × 2 frequencies × 7 perturbations × 8 steps × 2 thresholds) and 64 spreads per measure.
 
-### The proposed C6 tolerance: A and B
+### Sensitivity figures A and B (not approved; evidence of hardware uncertainty)
 
-**Proposed, for operator approval.** Each figure is the largest afterDrive `relativeSpread` among valid times over its perturbation set, rounded up to a whole percent (`tools/cat22-reference/timing-proposal.ts`; `timingProposals` in the record). Simulated.
+**Not approved; evidence of hardware uncertainty.** These figures were proposed for C6's tolerance; the operator approved neither and chose the ±10% model-agreement figure above. Each figure is the largest afterDrive `relativeSpread` among valid times over its perturbation set, rounded up to a whole percent (`tools/cat22-reference/timing-proposal.ts`; `timingProposals` in the record). Simulated.
 
 | | A: without VTO -4 V | B: all six perturbations |
 | --- | --- | --- |
 | Perturbations | leakage ×0.1, leakage ×10, VTO -2 V, IDSS 1 mA, IDSS 2 mA | the same, plus VTO -4 V |
-| **Proposed figure** | **875%** | **6572%** |
+| Figure (not approved) | 875% | 6572% |
 | Largest spread | 874.5% | 6571.3% |
 | Set by | stock, 1000 Hz, up20/away, t10: nominal 0.74 cycles, VTO -2 V 7.24 cycles | studio trick, 5000 Hz, up20/away, t10: nominal 4.2 cycles, VTO -4 V 282 cycles |
 | Valid nominal times | 18 of 64 | 18 of 64 |
@@ -111,15 +120,13 @@ Both maxima come from up-step t10 times.
 - **A's maximum sits on a short nominal time.** The nominal t10 there is 0.74 cycles after the step. It is valid because its t90 resolves 15.7 cycles later, but a time under one cycle makes the relative spread large for a small absolute change.
 - **Counting.** `exclusionsByReason` counts every excluded time in every entry, including the perturbed exclusions of entries whose nominal is already invalid. So the exclusion counts are larger than the number of undefined spreads. Where two spreads tie for the maximum, the first one found is kept.
 
-**Neither figure is usable as it stands.** A (875%) is about 87 times the §9.7 10%, and B (6572%) about 657 times. Leaving out VTO -4 V does not close the gap. VTO -2 V and U33 leakage ×0.1 also move afterDrive times several-fold: VTO -2 V takes A's maximum from 0.74 to 7.24 cycles, and leakage ×0.1 takes stock 5000 Hz up20/back t90 from 96 to 594 cycles. At either figure, the C6 check would bound timing only loosely.
+**Why neither could serve as a tolerance.** A (875%) is about 87 times the §9.7 10%, and B (6572%) about 657 times. Leaving out VTO -4 V does not close the gap. VTO -2 V and U33 leakage ×0.1 also move afterDrive times several-fold: VTO -2 V takes A's maximum from 0.74 to 7.24 cycles, and leakage ×0.1 takes stock 5000 Hz up20/back t90 from 96 to 594 cycles. At either figure, the C6 check would bound timing only loosely. That is the hardware uncertainty the approved model-agreement figure leaves out.
 
-**The VTO -4 V question.** The choice between A and B turns on whether VTO -4 V lies within the real SPF321's range. The same perturbation drives the 38.1 deg stock phase change ("Phase sensitivity", below). One answer settles both.
+**The VTO -4 V question.** Whether VTO -4 V lies within the real SPF321's range no longer chooses a tolerance. It still bounds how far a real unit's timing, and its stock phase (the 38.1 deg change, "Phase sensitivity", below), could lie from the nominal model. One answer settles both.
 
-**Open rule question for the operator.** The partner rule excludes a time under 3 cycles after the step only when its partner crossing is not resolved. When both crossings resolve and lie 3 or more cycles apart, a time under 3 cycles after the step still counts. That is what sets A's maximum: a nominal t10 at 0.74 cycles, with its t90 at 16.4 cycles. Whether such a time should count is left to the operator.
+**Partner rule note.** The partner rule excludes a time under 3 cycles after the step only when its partner crossing is not resolved. When both crossings resolve and lie 3 or more cycles apart, a time under 3 cycles after the step still counts. That is what sets A's maximum: a nominal t10 at 0.74 cycles, with its t90 at 16.4 cycles. The approved tolerance applies to the cells as written: such a time is a non-null cell, so it is checked at ±10%.
 
 **VTO -2 V acts at large signal only.** It changes small-signal phase by under 1e-8 deg ("Phase sensitivity", below), yet it moves afterDrive times about 10-fold (A's maximum: 0.74 to 7.24 cycles).
-
-C6's tolerance stays 10%, provisional, until the operator approves a figure.
 
 ### afterDrive counts (all six perturbations)
 
@@ -146,7 +153,7 @@ Every raw t10 is instantaneous. The 49 raw t90 times that resolve are all studio
 
 ## Phase sensitivity
 
-The C2 sweep at the seven perturbations, for stock and studio trick (AC, run by `write-sensitivity.ts`), against nominal. Changes are |perturbed - nominal|, wrapped to ±180 degrees. Simulated. The approved figures are not changed.
+The C2 sweep at the seven perturbations, for stock and studio trick (AC, run by `write-sensitivity.ts`), against nominal. Changes are |perturbed - nominal|, wrapped to ±180 degrees. Simulated. The approved figures are not changed: like C6's timing, these changes are evidence of hardware uncertainty, and a C2 pass means agreement with the nominal model ("What a C6 pass means", above).
 
 | Variant (band) | Largest relDeg change | Largest argNOverDDeg change | Approved | Exceeds it |
 | --- | --- | --- | --- | --- |
