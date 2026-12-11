@@ -56,7 +56,8 @@ function skeleton(curve: CurveId, list: readonly FixtureSeries[]): Record<string
 describe("validateFixture", () => {
   test("accepts a minimal valid fixture and returns it deep-equal", () => {
     const input = minimal()
-    expect(validateFixture(input)).toEqual(input)
+    const result: unknown = validateFixture(input)
+    expect(result).toEqual(input)
   })
 
   test("rejects a wrong format", () => {
