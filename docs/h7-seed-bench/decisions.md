@@ -1418,3 +1418,31 @@ B. VIA FLOOR 0.45/0.2 FOR THE WHOLE BOARD (opt-b, routing only from seed 1's siz
     /SEED_AUDIO_OUT_R). A codec-area-only exception would not have covered where the router used them.
   - The runner's checks were not run on B2.
 - NEITHER CLEARS SEED 1. Seeds 2-4 not run for B.
+A. MORE SPACING. NO BLOCK-SCOPED SPACING EXISTS.
+- floorplan-intent.json blocks carry name, refs, side, exclusive, zone, group, tolerance_mm and note, and nothing for
+  spacing. The placer reads those keys and nothing else (py_placer/placement/floorplan.py).
+- The placer has ONE --clearance, required at 2.0 by placement-policy.json and enforced by the h7-seed-bench.kicad_dru
+  courtyard rule.
+- So this was measured WHOLE-BOARD, labelled so: the scratch placement-policy.json (opt-a3) requires --clearance 3.0.
+  Full layout, seed 1.
+- Placement:
+  - Graded with 0 errors over 8 rules, 0 unseated, decap_misses empty.
+  - The codec_path parts' centres span 66 x 55 mm, against 52 x 53 mm at 2.0 (size-search runs/1). The packing
+    changed, so 4.0 was not tried.
+  - place_seed took 2304 s.
+- Routing: drc-routed FAILS on 5 unconnected items, 0 errors.
+  - /GND 2: U8 pad 8 alone, and U9 pad 2 alone at (270.14, 49.70). Both are ringed by fine-pitch-pass /XO_OUT,
+    Net-(U8-BCK1), Net-(U8-LRCK1), /3V3_CODEC, /5V_A_CODEC and Net-(U15-FB) copper.
+  - Also open: /CODEC_OUT_L 1, Net-(U16A-+IN_A) 1, Net-(U16A--IN_A) 1.
+  - Whole-board gate lost []; fine-pitch gate lost ["/GND"]. kept-parts 60.
+  - Fail: drc-routed, engine-connected, kept-parts, model-parity-drc. schematic-parity refused. All else passes,
+    including the grade and the policy (the scratch policy).
+  - Routing time: 1374 s (fine-pitch 184 s, whole board 917 s, closing 250 s).
+  - The whole layout took about 61 minutes.
+- DOES NOT CLEAR SEED 1. Seeds 2-4 not run for A.
+NEITHER OPTION CLEARS SEED 1. Cheapest-first, the measured counts on seed 1 are:
+- 4 as built;
+- 11 with the B floor through the runner, 4 with B2 by hand;
+- 5 with A at 3.0 mm.
+Every result still leaves ground pads cut off round the codec. Option C (four layers) and D (the codec block on the top
+face) were not measured.
