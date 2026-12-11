@@ -75,9 +75,12 @@ reaches Q2's threshold: the hold does not happen at all. `tests/circuits/vco-cur
 shows the arithmetic, including that a larger C11 moves the limit rather than removing it.
 
 **When the rail cannot be switched, turn RANGE fully up before powering on.** That puts R_sense at
-its largest: R9 plus all of RV7, 21.2K (`senseOhms(net, 1)` in `budget.ts`), which keeps the current the sink can
-demand clear of every floor in play while the chip is in its reset window, with no help from the
-hold.
+its largest: R9 plus all of RV7, 21.2K (`senseOhms(net, 1)` in `budget.ts`), which holds back the current the sink can
+demand while the chip is in its reset window, with no help from the hold. The resistances to
+compare 21.2K with are the datasheet note 5's floor (`noteFiveFloorOhms()`) and the recommended
+minimum (`recommendedMinOhms()`), both in `tests/circuits/pt2399-datasheet.ts`. For the other
+end of RANGE's travel, R9 alone at its worst case is `floorOhmsWorstCase(net)` in `budget.ts`,
+which is 1188 ohms.
 
 Record the rail's rise time every time you power on, beside whatever you measure at the summing node.
 

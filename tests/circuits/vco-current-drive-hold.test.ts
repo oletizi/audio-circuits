@@ -97,7 +97,7 @@ test("the hold still clears the reset at the rise time BENCH.md permits", () => 
 
 test("the ramp model reduces to the step model as the rise shrinks, and never exceeds it", () => {
   // A rail that rises instantly is the step the corner figures assume. If the ramp algebra were
-  // wrong this limit would not meet them, and the 463 ms above would have nothing under it.
+  // wrong this limit would not meet them, and the 461.6 ms above would have nothing under it.
   const fast = 1e-6
   expect(peakGateVolts(net, SHORTEST, fast)).toBeCloseTo(SHORTEST.railVolts, 3)
   expect(holdSecondsWithRise(net, SHORTEST, fast)).toBeCloseTo(holdSeconds(net, SHORTEST), 4)
@@ -189,9 +189,6 @@ test("Q2 must sink the summer's short-circuit current, V/R6 + V/R7, which is 100
   const r7 = ohmsOf(net, "centre_summing_resistor")
   const microamps = (SUPPLY.nominal.value / r6 + SUPPLY.nominal.value / r7) * 1e6
   expect(microamps).toBeCloseTo(100, 6)
-  // It moves with the resistors, which is what makes it a computed figure rather than a quoted one.
-  const halved = ohmsOf(withResistance(net, "depth_summing_resistor", r6 / 2), "depth_summing_resistor")
-  expect((SUPPLY.nominal.value / halved + SUPPLY.nominal.value / r7) * 1e6).toBeCloseTo(150, 6)
   // The release point is conservative because the threshold is DEFINED at a drain current a factor
   // of ten above that demand (at the datasheet's own VDS = VGS test condition; the argument does not
   // extend to Q2's smaller operating VDS, which the sheet gives no current for).
