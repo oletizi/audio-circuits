@@ -915,4 +915,24 @@ writing nothing (place-seed-decaps.patch); tools/pcb/run-stage.ts seedPlacement 
 to write a board still throws), and run-layout.ts records it as the run's stoppedAt, "place-seed: REFUSED: ...", and runs
 nothing after seeding. It is a stop, not a fallback: no board is made or graded. M-c: the probe's duplicate stderr write is gone.
 M-b is parked by the controller (refusing on an unreadable value is "refuse rather than guess").
+R33c PROOF AND STOP (fix round 2). Routing-only proof: run-fix1's placed board (--from-placement), the R33c runner, the same
+scratch method. The second pass's --nets was "*" less 23 "!" exclusions, every first-pass net the first pass connected (it left
+6 open, all kept in the second pass). Against run-fix1: drc-routed FAIL, 1 error and 13 unconnected items (28); per net /VIN_9V 2,
+/XO_OUT 2, Net-(U8-BCK1) 2, Net-(U8-LRCK1) 2, and one each on /GND, Net-(U16A-+IN_A), /VOUTL+, /VOUTR+, /VOUTR-; kept-parts 70
+findings (41); engine-drc PASS; routed-survey FAIL (it passed on run-fix1); final grade and policy PASS; engine-connected,
+drc-unrouted and model-parity-drc FAIL; schematic-parity refused. The route log's IMPROVEMENT GATE: "broke 3 previously-connected
+net(s) ... /VIN_9V, /XO_OUT, Net-(U8-BCK1)" - all three among the excluded nets.
+WHAT BROKE THEM IS NOT THE SECOND PASS'S ROUTING. route.py honoured every exclusion ("Exclusion '!/VIN_9V' matched 1 net(s)", and
+the routing passes name excluded copper as blockers "this run is not allowed to rip"). The in-run /GND plane finalize did: its pad
+repair, phase 2, for U8 pad 8 (route.log ~5486) "blocked by /XO_OUT - ripping... blocked by /5V_A_CODEC - ripping... blocked by
+/3V3_CODEC - ripping... (restored 1/3 ripped net(s)) FAILED". That repair rips blockers on its own authority and does not read the
+--nets exclusions. The tooling cannot reach it: route.allowed lists --nets, --output and --no-fix-drc-settings only, and dropping
+/GND from the second pass would exclude the pour from the finalize altogether (route.py excludes a plane net not in --nets), leaving
+every surface-mount ground pad untapped. Per R33c ("if the policy does not permit what you need, STOP and report"), this is
+STOPPED here; it needs an engine patch (the plane repair to honour "!" exclusions) or a routing flag the policy does not list -
+the controller's and the owner's.
+A SECOND ENGINE FINDING, SAME RUN: routed-survey and KiCad's track_width both refuse a /GND track 0.127 mm wide on B.Cu (282.6,
+52.675 to 281.3375, 52.775, at U8 pad 8) under the 0.25 mm floor - copper the finalize's ground-pad repair laid below the
+--fab-overrides floor, the R29 / R32 class (CR-BENCH-ENGINE-STRAPS covers the region-join straps, not this path). Not diagnosed
+further and not patched.
 
