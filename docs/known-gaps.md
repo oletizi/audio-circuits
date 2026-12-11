@@ -5295,3 +5295,24 @@ What it binds: the h7 Seed bench board carries no board-codec path footprints
 (the parts of circuits/h7-seed-bench/manifest.ts CODEC_PATH_IDS). The spec
 docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md is amended to
 say so, citing this entry. The SMD (box) version is unaffected.
+
+### G344 - OWNER DECISION, 2026-12-11: the 180 x 108 bench layout (attempt 1) is kept as the fallback while a more compact revision is tried
+
+**Their words, verbatim:**
+
+> *"It looks fine. There's definitely room to reduce the size. the headers on the left of the board can be rotated 90
+> degrees to take up less room. there's also a fairly large vertical gap in the middle of the board that can probably
+> be collapsed. We should keep this layout in our back pocket while we try to make a more compact revision"*
+
+This answered *"What is your verdict on this layout of the bench board?"*, sent after the six views of the h7 Seed
+bench board's layout attempt 1 at 180 x 108 mm, the size search's shortest passing size (CR-BENCH-OUTLINE-SEARCH).
+Attempts 1, 3, 4, 5 and 8 passed every check; only attempt 1 had been shown.
+
+What it binds:
+
+- drafted/h7-seed-bench/h7-seed-bench/LAYOUT-APPROVAL.md records this verdict against attempt 1's inputs, board, run
+  manifest and renders. That layout is the fallback, not yet the layout for fabrication.
+- A more compact revision is to be tried first. The owner named two changes: rotate the wire-pad headers on the board's
+  left edge by 90 degrees, and close the vertical gap in the middle of the board. Both change the approved criteria
+  (floorplan-intent.json and what follows from it), so they go through the criteria path (drafted, reviewed
+  independently, approved by the owner) before any layout is run on them.
