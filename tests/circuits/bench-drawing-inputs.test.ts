@@ -8,7 +8,7 @@
  * `PIN_NUMBERS` directly. Routing the expectation through the code under test would compare a
  * value with itself.
  */
-import { existsSync } from "node:fs"
+import { readdirSync } from "node:fs"
 import { expect, test } from "bun:test"
 import type { Component, Network } from "../../lib/model/types.ts"
 import { drawingIntent as lfoDrawingIntent, LFO_DRAWING } from "../../circuits/cmos-chaos-lfo/cmos-chaos-lfo.drawing.ts"
@@ -89,6 +89,14 @@ test("every component of both circuits has a symbol and a designator", () => {
   }
 })
 
+// WHAT THIS DOES NOT CATCH: both sides derive pin numbers from the same tables (`part.symbolPins`
+// and `PIN_NUMBERS`), so a WRONG number moves a pin identically on both and cancels. What catches
+// that is the netlist comparison against a committed drawn page, which for these two circuits
+// cannot exist until their pages are drafted and committed - until then their pin numbers are
+// unverified against a real symbol. `tests/circuits/drafted-kicad-round-trip.test.ts` is the live
+// example, and `tests/circuits/sheet-pin-numbers.ts:23-27` states the principle: a wrong number
+// moves a pin to a net the drawing does not put it on, and `compareSheetToModel`'s
+// `netMembership` reports the pair.
 test("each intent's net partition is identical to the model's, as sets of REF.PIN sets", () => {
   for (const c of CASES) {
     const expected = new Set([...modelPartition(c).nets.values()].map((m) => [...m].sort().join(" ")))
@@ -128,7 +136,13 @@ test("the declared net kinds exist in each circuit", () => {
 
 test("the rig has no drawing inputs, deliberately", () => {
   // No rig page: the two circuit pages plus the core's existing page are what he wires from, and
-  // a third page of the same parts would be a fourth place for values to drift.
-  expect(existsSync(new URL("../../circuits/vco-current-drive/rig-pt2399-core.drawing.ts", import.meta.url))).toBe(false)
+  // a third page of the same parts would be a fourth place for values to drift. Scanned across
+  // every circuit directory, so a rig drawing file under any name fails.
+  const circuitsDir = new URL("../../circuits/", import.meta.url)
+  const found = readdirSync(circuitsDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .flatMap((e) => readdirSync(new URL(`${e.name}/`, circuitsDir)).filter((f) => f.endsWith(".drawing.ts")).map((f) => `${e.name}/${f}`))
+  const own = ["cmos-chaos-lfo/cmos-chaos-lfo.drawing.ts", "vco-current-drive/vco-current-drive.drawing.ts"]
+  expect(found.filter((f) => f.startsWith("cmos-chaos-lfo/") || f.startsWith("vco-current-drive/")).sort()).toEqual(own)
   expect(Object.keys(rig).filter((k) => k === "drawingIntent" || k.endsWith("_DRAWING"))).toEqual([])
 })
