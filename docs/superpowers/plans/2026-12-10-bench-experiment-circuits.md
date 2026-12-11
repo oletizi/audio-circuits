@@ -149,13 +149,22 @@ Five things I am raising rather than deciding, because each changes what the des
    two derivations of V₆ (it clears by 33 mV against the 23-row mean). So the design holds on
    a 5 V rail at ±5 % and is undecidable at 5.5 V. Task 5 asserts 5.25 V and records 5.5 V as
    not demonstrable; `BENCH.md` states the rail is the core board's 5 V, not a supply wound up.
-2. **No coupling ratio survives the 40106's feature-list input current.** The design is
-   sized against SCHS097F's Electrical Characteristics figure, IINmax ±0.1 µA, where 500K/4M7
-   clears VNmin by 207 mV. Against the feature list's *1 µA at 18 V over the full package
-   temperature range*, 500K/4M7 misses by 277 mV, 500K/10M misses by 20 mV, and **nothing in
-   the design's option space passes** — 250K rate pots would (+241 mV). Task 3 asserts the
-   0.1 µA case and records the 1 µA case as a failing property; `BENCH.md` carries the
-   observation that settles it and names 250K as the fix.
+2. **The 1 µA input current is a TEMPERATURE, not a contradiction — and this item is
+   withdrawn.** It is recorded rather than deleted because the reasoning that raised it is the
+   reasoning a later reader would repeat. I had read the design as sized against one figure
+   (SCHS097F's Electrical Characteristics, IINmax ±0.1 µA, where 500K/4M7 clears VNmin by
+   207 mV) while a second, looser figure sat in the feature list (*1 µA at 18 V over the full
+   package temperature range*), against which 500K/4M7 misses by 277 mV, 500K/10M misses by
+   20 mV, and nothing in the design's option space passes. **Read in the document, there is no
+   second figure.** SCHS097F p. 8's `IINmax` row states ±0.1 µA at T_A = −55, −40 and 25 °C
+   and **±1 µA at 85 and 125 °C**; the feature list is that row's hottest cell, and carries its
+   own sub-bullet *"– 100 nA at 18 V and 25°C"*. One specification over temperature, both
+   documents agreeing. So the design's sizing is the correct room-temperature sizing, and the
+   stall case is an 85 °C case a breadboard on a bench does not sit in. Task 3 still asserts
+   both corners — the hot one is a real property of the part — but as a temperature boundary
+   rather than as an unresolved question, and nothing here is the owner's to settle.
+   **What was wrong with the original item: it compared a headline to a table row without
+   reading the sub-bullet under the headline.**
 3. **The spec's own low-asymptote figures do not reproduce from its stated inputs.** It gives
    0.645 V for 500K/4M7 and 0.729 V with leakage; from the same tolerances and the transcribed
    output levels (VOH min 4.95 V, VOL max 0.05 V) I get **0.639 V and 0.693 V** — the same
@@ -293,7 +302,7 @@ git commit -F <message file>
     readonly vpMinAt5V: Figure; readonly vpTypAt5V: Figure; readonly vpMaxAt5V: Figure
     readonly vnMinAt5V: Figure; readonly vnTypAt5V: Figure; readonly vnMaxAt5V: Figure
     readonly hysteresisMin: Figure; readonly hysteresisTyp: Figure; readonly hysteresisMax: Figure
-    readonly inputCurrentMax: Figure; readonly inputCurrentFeatureListMax: Figure
+    readonly inputCurrentMax: Figure; readonly inputCurrentMaxHot: Figure
     readonly vohMinAt5V: Figure; readonly volMaxAt5V: Figure
   }
   export const SUPPLY: { readonly nominal: Figure; readonly max: Figure }
@@ -426,11 +435,12 @@ Expected: FAIL — no module.
 The figures, with their source strings (one shared const
 `"TI SCHS097F (CD40106B, Nov 1998, rev. Mar 2017), sha256 353407f2…"`):
 VPmin 2.2 / 2.9 / —, VPmax — / 2.9 / 3.6, VNmin 0.9 / 1.9 / —, VNmax — / 1.9 / 2.8,
-VH 0.3 / 0.9 / 1.6, all at VDD = 5 V over the operating free-air range, p. 5–6;
-IINmax ±0.1 µA at VIN = 0 or 18 V, VDD = 18 V, T_A = 25 °C; the feature list's 1 µA at
-18 V over the full package temperature range, as a separate field with its own source
-string saying it is the feature list and not the characteristics table; VOH min 4.95 V and
-VOL max 0.05 V at 5 V.
+VH 0.3 / 0.9 / 1.6, all at VDD = 5 V over the operating free-air range — **each figure cites
+its own page: VPmin p. 5, VPmax and both VN figures p. 6, both VH figures p. 7, and the
+output levels and input current p. 8**; IINmax ±0.1 µA at VIN = 0 or 18 V, VDD = 18 V, at
+T_A = −55, −40 and 25 °C, with `inputCurrentMaxHot` carrying **the same row's ±1 µA at 85 and
+125 °C** — one specification over temperature, which is raised item 2's withdrawal and the
+comment at the declaration says so; VOH min 4.95 V and VOL max 0.05 V at 5 V.
 
 - [ ] **Step 4: Run the test and the typechecker**
 
@@ -472,7 +482,7 @@ git commit -F <message file>
     readonly inputLeakageAmps: number
   }
   export const WORST_CORNER: Corner           // 5.25, 0.20, 0.05, 0.05, 0.1e-6
-  export const FEATURE_LIST_LEAKAGE: Corner   // the same, with 1.0e-6
+  export const HOT_CORNER: Corner             // the same, with 1.0e-6: the part at 85 C and above
   export interface Asymptotes {
     readonly timingOhms: number; readonly couplingOhms: number; readonly ratio: number
     readonly low: number; readonly high: number
@@ -535,13 +545,16 @@ test("a 1M rate pot stalls, which is what the 500K value is for", () => {
 test("lowering a coupling resistor stalls", () => {
   // coupling_c_to_b to 1M: ratio falls, low asymptote rises past VNmin, cycles() false.
 })
-test("NO configuration in the design's option space survives the feature list's 1 uA", () => {
-  // RECORDED AS A PROPERTY, not hidden: at FEATURE_LIST_LEAKAGE, 500K/4M7 misses by
-  // about 277 mV and 500K/10M by about 20 mV, and a 250K rate pot clears by about
-  // 241 mV. docs/cmos-chaos-lfo/BENCH.md carries the observation that settles which
-  // figure applies and names 250K as the fix.
-  expect(cycles(asymptotesFor(cmosChaosLfo(), "b", FEATURE_LIST_LEAKAGE))).toBe(false)
-  expect(cyclingMarginVolts(asymptotesFor(cmosChaosLfo(), "b", FEATURE_LIST_LEAKAGE)).low)
+test("the ring stalls at the part's 85 C input current, which is why this is a bench circuit", () => {
+  // A TEMPERATURE BOUNDARY, recorded as a property rather than hidden: SCHS097F p. 8's
+  // IINmax row is 0.1 uA at 25 C and 1 uA at 85 C and above, one specification over
+  // temperature. At HOT_CORNER 500K/4M7 misses by about 277 mV and 500K/10M by about
+  // 20 mV, and a 250K rate pot would clear by about 241 mV - so no value in the design's
+  // option space survives 85 C, and nothing needs to, on a breadboard at room
+  // temperature. BENCH.md states the boundary and names 250K as the fix if an output is
+  // ever found sitting at a rail.
+  expect(cycles(asymptotesFor(cmosChaosLfo(), "b", HOT_CORNER))).toBe(false)
+  expect(cyclingMarginVolts(asymptotesFor(cmosChaosLfo(), "b", HOT_CORNER)).low)
     .toBeCloseTo(-0.277, 2)
 })
 test("the period coefficient comes out of the transcribed thresholds", () => {
@@ -582,10 +595,15 @@ the spec already differ from the computed ones by 6 mV for exactly this reason.
 
 What it carries, and nothing it can restate from the model:
 the parts list with the designator collision noted (this circuit's R13 is 4M7; the drive's
-is 1M); wiring to the core board's J1 for `vcc`/`gnd` only; **the start-up observation** —
-with the rail up and RATE at maximum on all three, confirm U1 pins 2, 4 and 6 are each
-switching, because that is the measurement that settles which of the datasheet's two
-input-current figures applies, and **if one output sits at a rail, fit 250K rate pots**; a
+is 1M); wiring to the core board's J1 for `vcc`/`gnd` only; **which capacitors must be film and
+why** — C1 to C5, because a leaky dielectric on a multi-megohm timing node moves the
+asymptote the oscillator starts from, which the model has no field to express (Task 2's
+review established that, and `BENCH.md` is where a dielectric reaches the person with the
+parts bin); **the start-up observation** — with the rail up and RATE at maximum on all
+three, confirm U1 pins 2, 4 and 6 are each switching, and **if one output sits at a rail,
+fit 250K rate pots**, with the temperature boundary stated beside it: the part's input
+current is 0.1 µA at 25 °C and 1 µA at 85 °C and above, one specification over temperature,
+and 500K clears the guaranteed threshold only on the room-temperature row; a
 recording of `cv_out` across representative RATE and CHAOS settings, kept with the run,
 because whether three coupled relaxation oscillators wander or lock is a bench outcome and
 not a property any test here asserts; **the warning that the three RATE knobs will not
