@@ -9,8 +9,8 @@
  *  2. seed: `place_seed.py` against the intent resolved on that input, unlocked parts only;
  *  3. grade the placement: an EARLY REPORT, recorded and deciding nothing (the probe's gate is Task 9's policy check);
  *  4. pour GND on B.Cu (`route_planes.py`); 5. route with the fab floor (`route.py`): the fine-pitch parts' ties,
- *     then their other nets (`./route-order.ts`), then every net, then a closing pass over only the nets still open
- *     (`./run-closing.ts`, R34f);
+ *     then their other nets (`./route-order.ts`), then every net, then a closing pass over only the nets still open,
+ *     as KiCad DRC finds them on the whole-board pass's board (`./run-closing.ts`, `./closing-scope.ts`, R34f, R36);
  *  6. refill (`kicad-cli pcb drc --refill-zones --save-board`) on the routed board staged beside the canonical project;
  *  7. the checks on the final routed board (`./run-checks.ts`), Task 9's listed as not implemented (R31).
  *
@@ -42,6 +42,7 @@ import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-fla
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { layoutCheckNames } from "./run-checks-layout.ts"
 import { FINE_PITCH_FLOOR_KEY, finePassGridStep, finePasses, firstPassVerdict, GRID_STEP_FLAG, literalNetPattern, routeOrder, secondPassNets } from "./route-order.ts"
+import { drcOpenNets } from "./closing-scope.ts"
 import { closingStep, CLOSING_STEP } from "./run-closing.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 
@@ -253,12 +254,13 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     return
   }
 
-  // THE CLOSING PASS (R34f, R34h, ./run-closing.ts): no grid - not run, summary unread; an unreadable or capped summary -
-  // refused by name, and the run carries on to the checks with verdict "fail"; nothing open - not run; else only the
-  // open nets, at the policy's grid, every other net hands-off.
+  // THE CLOSING PASS (R34f, R34h, R36, ./run-closing.ts): no grid - not run, open nets unread; open nets that cannot all
+  // be named - refused by name, and the run carries on to the checks with verdict "fail"; nothing open - not run; else
+  // only the open nets, at the policy's grid, every other net hands-off. The open nets are KiCad DRC's on the
+  // whole-board pass's board, staged beside the canonical project as the final board is (./closing-scope.ts).
   const closing = closingStep(
-    { routed, routeOutput: route.output, routeLog: route.log, gridStep, steps, cwd: path.join(engine.repoRoot, routeT.cwd), logDir, template: { operation: routeT.operation, label: routeT.label }, keepNote: keepRoute },
-    { argvFor: routeArgvFor, run: runStep },
+    { routed, gridStep, steps, cwd: path.join(engine.repoRoot, routeT.cwd), logDir, template: { operation: routeT.operation, label: routeT.label }, keepNote: keepRoute },
+    { argvFor: routeArgvFor, run: runStep, openNets: (board, all) => drcOpenNets(stageBoard(config, board, path.join(dir, "closing-scope")), all) },
   )
   chain.steps.push(closing.step)
   if (closing.ran !== null) {

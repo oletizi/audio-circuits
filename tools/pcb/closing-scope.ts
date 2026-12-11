@@ -1,0 +1,79 @@
+/**
+ * THE CLOSING PASS'S SCOPE: WHICH NETS ARE OPEN, FROM KICAD DRC (h7 Seed bench board plan, Task 10, controller ruling
+ * R36; docs/h7-seed-bench/decisions.md CR-BENCH-ROUTE-CLOSING-SCOPE). The closing pass (./run-closing.ts, R34f) routes
+ * only the nets the whole-board pass left open. Until R36 it read them from that pass's JSON_SUMMARY_MIN, whose name
+ * lists route.py caps at 20 ("+N more", py_router/route_summary.py summary_min name_cap); a capped list was refused, so
+ * on every candidate with more than 20 open nets - the G341 runs, 36 unconnected items - the pass that should
+ * reconnect them never ran. route.py's uncapped summary (--json-out) is not in placement-policy.json route.allowed.
+ *
+ * NOW: `kicad-cli pcb drc --refill-zones` on the whole-board pass's board, staged beside the canonical project as the
+ * final board is (./run-stage.ts stageBoard), and the nets of its `unconnected_items`. That list has no cap, and it is
+ * the authority the run is graded by (drc-routed reads the same key on the final board), so a net KiCad finds open is
+ * in scope whether or not route.py's own summary named it.
+ *
+ * REFUSED BY NAME, never narrowed to a partial list: a DRC that exits non-zero, writes no report, writes one that is
+ * not a complete report (./drc-report.ts parseReport), or comes from another KiCad; an unconnected item that names no
+ * item; an item end whose description names no board net, or more than one; and an item whose two ends are on two
+ * nets. Each would leave an open net unnamed, and a closing pass that leaves one out ships it open.
+ */
+import fs from "node:fs"
+import path from "node:path"
+import { requirePinnedVersion, runKicadCli, type KicadInvoker } from "./drc.ts"
+import { DrcRefusal } from "./drc-refusal.ts"
+import { parseReport, type ParsedReport } from "./drc-report.ts"
+
+/** The report the scope DRC writes, beside the staged board it was run on. */
+export const SCOPE_REPORT = "closing-scope-drc.json"
+
+const WHY =
+  "The closing pass's scope must name every open net (R36): one left out is shipped open, and the list is not " +
+  "narrowed to the nets that can be read."
+
+/** The one board net whose "[<net>]" appears in `description`; refused when none does or more than one does. */
+function netOf(description: string, allNets: readonly string[], where: string): string {
+  const hits = allNets.filter((n) => description.includes(`[${n}]`))
+  if (hits.length === 1 && hits[0] !== undefined) return hits[0]
+  if (hits.length === 0) {
+    throw new Error(`${where}: an unconnected item end "${description}" names no net on the board the DRC ran on. ${WHY}`)
+  }
+  throw new Error(`${where}: an unconnected item end "${description}" names more than one board net (${hits.join(", ")}). ${WHY}`)
+}
+
+/** The nets of a parsed report's unconnected items, each once, sorted; refused where an item's net cannot be read. */
+export function openNetsOfReport(report: ParsedReport, allNets: readonly string[], where: string): readonly string[] {
+  const open = new Set<string>()
+  report.unconnectedItems.forEach((item, index) => {
+    const ends = item.items ?? []
+    if (ends.length === 0) throw new Error(`${where}: unconnected_items[${index}] names no item, so its net is unknown. ${WHY}`)
+    const nets = new Set(ends.map((e) => netOf(e.description, allNets, `${where} unconnected_items[${index}]`)))
+    if (nets.size !== 1) {
+      throw new Error(`${where}: unconnected_items[${index}] joins two different nets (${[...nets].join(", ")}), which KiCad does not report as unconnected; the report is not read as a scope. ${WHY}`)
+    }
+    for (const n of nets) open.add(n)
+  })
+  return [...open].sort()
+}
+
+export interface ClosingScope {
+  /** Every net KiCad DRC finds unconnected, sorted. */
+  readonly nets: readonly string[]
+  readonly reportPath: string
+}
+
+/**
+ * Runs KiCad DRC with a refill on `board` (staged beside its project by the caller) and returns the nets of its
+ * unconnected items. `allNets` are the board's nets (./route-closing.ts boardNets), which an item's net must be one of.
+ */
+export function drcOpenNets(board: string, allNets: readonly string[], invoke: KicadInvoker = runKicadCli): ClosingScope {
+  if (!fs.existsSync(board)) throw new DrcRefusal("invocation", `no board at ${board} to read the closing pass's scope from. ${WHY}`)
+  const reportPath = path.join(path.dirname(board), SCOPE_REPORT)
+  fs.rmSync(reportPath, { force: true })
+  const result = invoke(["pcb", "drc", "--format", "json", "--severity-all", "--refill-zones", "-o", reportPath, board])
+  if (result.status !== 0) {
+    throw new DrcRefusal("process-exit", `kicad-cli pcb drc exited ${String(result.status)} on ${board}; any report at ${reportPath} is not read. ${WHY}\n${result.stderr.trim()}`)
+  }
+  if (!fs.existsSync(reportPath)) throw new DrcRefusal("report-unreadable", `kicad-cli exited 0 but wrote no report at ${reportPath}. ${WHY}`)
+  const parsed = parseReport(fs.readFileSync(reportPath, "utf8"), reportPath)
+  requirePinnedVersion(parsed)
+  return { nets: openNetsOfReport(parsed, allNets, reportPath), reportPath }
+}

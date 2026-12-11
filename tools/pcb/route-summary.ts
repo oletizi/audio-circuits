@@ -1,7 +1,8 @@
 /**
  * READING A ROUTE PASS'S OWN VERDICT: the last JSON_SUMMARY_MIN line route.py prints, and the name lists in it that say
- * which nets the pass left open. Shared by the first-pass verdict (./route-order.ts firstPassVerdict, R33c) and the
- * closing pass's scope (./route-closing.ts openNetsOf, R34f), so the two cannot drift (review m-5).
+ * which nets the pass left open. Read by the first-pass verdict (./route-order.ts firstPassVerdict, R33c). The closing
+ * pass's scope read it too until ruling R36; it now reads KiCad DRC (./closing-scope.ts), because route.py's cap below
+ * refused that pass on every candidate with more than 20 open nets.
  *
  * Every way the line can fail to say what it must is refused by name, never guessed: no line, a line that is not JSON
  * (a truncated log), a line that is not an object, a list that is missing, and a list route.py capped ("+N more",

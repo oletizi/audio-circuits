@@ -220,7 +220,8 @@ function runModelParity(boardPath: string, opts: ModelParityOptions): ModelParit
   }
 }
 
-function requirePinnedVersion(parsed: ParsedReport): void {
+/** Refuses a report from any KiCad but the pinned one; also read by the closing pass's scope (./closing-scope.ts). */
+export function requirePinnedVersion(parsed: ParsedReport): void {
   if (parsed.kicadVersion !== PINNED_KICAD_VERSION) {
     throw new DrcRefusal(
       "kicad-version",
