@@ -813,8 +813,9 @@ before it sat near it at a smaller gap; the seeding of a full zone costs more ti
 CR-BENCH-ROUTE-ORDER
 
 Ruling R33 item 5 (the diagnosis's R1), tooling only, no engine patch. tools/pcb/run-layout.ts now routes in two route.py passes:
-the nets of the board's fine-pitch parts first (tools/pcb/route-order.ts), then "--nets *" on that output (route.py skips a net
-already routed). A part is fine-pitch when the smallest centre-to-centre distance between two of its copper pads is below the
+the nets of the board's fine-pitch parts first (tools/pcb/route-order.ts), then the rest on that output. [STRUCK, fix round 2:
+"then '--nets *' on that output (route.py skips a net already routed)". That was not what route.py did: the second pass ripped
+and re-routed nets the first had connected; see R33c below.] A part is fine-pitch when the smallest centre-to-centre distance between two of its copper pads is below the
 board's approved fab floor's via_diameter (0.8 mm on the bench): a via of the floor's size cannot stand beside a row at a smaller
 pitch, so each escape is a track squeezed out on the main grid, the escape the router loses once the board is routed round the
 part (its own log: "via 0.80mm is large for 0.65mm pitch"). The threshold is read from the floor file and refused by name if
@@ -828,7 +829,23 @@ What changes for the box (R33a): the same runner routes the box, whose codec has
 same 0.8 mm via, so a box run would route those nets first. A box run is refused before seeding today (the known R30 failure,
 tests/pcb/run-layout "seed input locks J1 and J2"), so no box route has run either way. Tests: tests/pcb/route-order.test.ts.
 Cost if wrong: the first pass's copper can wall in a later net instead (measured in scratch, routing these nets first left 3 of
-18 pad pairs open); the second pass may rip only what route.py's own rules let it.
+18 pad pairs open); the second pass may rip only what route.py's own rules let it - and, as built, those rules let it break the
+first pass's nets (R33c).
+R33c (fix round 2, controller ruling): AS FIRST BUILT THE ORDER WAS A DEFECT. The second pass ("--nets *") re-routed and ripped
+nets the first pass had connected, and route.py's IMPROVEMENT GATE shipped the result because it connected more than it broke:
+on run-final it reports "broke 6 previously-connected net(s)" (/3V3_CODEC, /5V_A_CODEC, /DOUT_CODEC, /LRCK_CODEC, Net-(U8-BCK1),
+Net-(U8-MODE); route.log:8544-8545), on run-fix1 "broke 4" (/3V3_CODEC, /5V_A_CODEC, /VINL, Net-(U15-FB); route.log:8255-8256).
+FIX (tooling only, no engine patch, no policy edit): the second pass is "--nets * !<net> ...", excluding every first-pass net the
+first pass FULLY connected. Which those are is read from the first pass's own JSON_SUMMARY_MIN (a first-pass net not named in its
+failed_single, open_single or pad_pairs_open.nets), never typed; a first pass that printed none refuses the second pass. route.py
+treats a "!"-negated --nets name as hands-off: it is neither routed nor a rip candidate (py_router/route.py, pre-existing rip
+candidacy, "'!'-negated in the caller's --nets = an explicit hands-off"). WHY ONLY THE CONNECTED ONES: a fine-pitch net the first
+pass left open or partly routed stays in the second pass, which routes it with authority over its own partial copper; excluding
+it would freeze an unfinished net as an obstacle and guarantee it stays open. --nets with "!" patterns is within
+placement-policy.json route.allowed ("--nets"). Tests: tests/pcb/route-order.test.ts (the verdict from a first-pass summary; the
+second pass's --nets excludes exactly the connected nets and none left open; a missing summary refuses). Cost if wrong: a
+first-pass net that is connected but routed badly can no longer be improved by the second pass, and its copper may wall in a
+later net that the second pass then leaves open; the route log's IMPROVEMENT GATE line and the open nets will show it.
 
 PROOF RUN AFTER ALL FIVE (R33): 405 x 108 seed 1 on the engine with all seven krt.pin patches (identity ...+place-seed-decaps
 @616ae112+place-edge-zones@1b29a67c+place-exclusive-zones@c9987b34+place-zone-search@85f68b4d) and the two-pass routing, staged as
@@ -880,11 +897,22 @@ seats at reduced clearance, decap_misses empty, decap_untethered C3 and C4; ever
 its site and nearest (U3: C7 5.75, C8 6.52, C5 7.25 mm; U4: C19 5.55, C20 6.00); all 32 planned caps 3.50-7.25 mm from their
 chip. Schematic pairing: 9 of 32 held to another chip than designators.ts names (13 before the value fix): C5 (forced, U2 is no
 chip), C37, C39, C43, C44, C45, C47, C56, C86.
-FIX ROUND 1 PROOF RUN, ROUTED HALF: final grade 0 errors (grade and policy PASS); drc-routed 0 errors (courtyards_overlap 0, no
-copper clearance: the run-final via-to-track error at U8 did not recur) and 28 unconnected items (run-final 16, baseline 25);
-engine-drc PASS; drc-unrouted PASS; routed pad pairs left open: 6 after the fine-pitch pass, 7 after the second (/3V3_CODEC,
-/5V_A_CODEC, /CODEC_DOUT, /VOUTL+, /VOUTR+, Net-(U15-FB), Net-(U8-MD/SDA/DEMP)); kept-parts 41 findings (run-final 96,
-baseline 94); engine-connected FAIL; model-parity-drc FAIL (the 28 unconnected); schematic-parity refused (199 excused, R44).
-PASS also: isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard, routed-survey, anchors-unmoved,
-heights, volumes, faces, orientations. Verdict fail, on routing at the codec only.
+FIX ROUND 1 PROOF RUN, ROUTED HALF (corrected in fix round 2, re-review R1): drc-routed FAILED, on 28 unconnected items (0 error
+violations; run-final 16, baseline 25). The final grade has 0 errors (grade and policy PASS); courtyards_overlap 0; the run-final
+via-to-track clearance at U8 did not recur; engine-drc and drc-unrouted PASS. WHY 16 BECAME 28: 16 of the 28 are on /3V3_CODEC
+(run-final: 2), whose pads on U8-U11, U13 and their caps are joined almost nowhere - the codec's 3.3 V rail is effectively
+unrouted - and the rest are /5V_A_CODEC 5, Net-(U15-FB) 2, and one each on /CODEC_DOUT, /VINL, /VOUTL+, /VOUTR+ and
+Net-(U8-MD/SDA/DEMP) (counted from the run's KiCad drc.json). The fine-pitch first pass had connected /3V3_CODEC, /5V_A_CODEC,
+/VINL and Net-(U15-FB); the second pass broke all four (its IMPROVEMENT GATE, above, R33c). Open nets after routing: /3V3_CODEC,
+/5V_A_CODEC, /CODEC_DOUT, /VINL, /VOUTL+, /VOUTR+, Net-(U15-FB), Net-(U8-MD/SDA/DEMP). kept-parts 41 findings (run-final 96,
+baseline 94); engine-connected FAIL; model-parity-drc FAIL (the same 28); schematic-parity refused (199 excused, R44). PASS also:
+isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes,
+faces, orientations. Verdict fail. The fewer open pad pairs (7 against 10) did not mean better codec routing: the DRC measure rose.
+FIX ROUND 2 (re-review R1, M-a, M-c; ruling R33c): R33c and the corrected routed-half text are above, in CR-BENCH-ROUTE-ORDER
+and the FIX ROUND 1 PROOF RUN paragraph. M-a: an unreadable cap Value reaches run.json as a named refusal. place_seed catches the
+decap plan's UnreadableCapValue and prints one line, "place_seed: REFUSED: <cap>: Value ... is not a capacitance ...", exit 2,
+writing nothing (place-seed-decaps.patch); tools/pcb/run-stage.ts seedPlacement returns that line as a refusal (any other failure
+to write a board still throws), and run-layout.ts records it as the run's stoppedAt, "place-seed: REFUSED: ...", and runs
+nothing after seeding. It is a stop, not a fallback: no board is made or graded. M-c: the probe's duplicate stderr write is gone.
+M-b is parked by the controller (refusing on an unreadable value is "refuse rather than guess").
 
