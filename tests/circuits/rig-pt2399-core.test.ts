@@ -56,7 +56,7 @@ test("cv_out and cv_in land on one net", () => {
   const rig = rigPt2399Core()
   const lfoSwitch = prefixedName(LFO_PREFIX, "shape_select")
   const depthPot = prefixedName(DRIVE_PREFIX, "depth_pot")
-  // SW2's common is pin "2" and RV5's cw is the end the control voltage drives.
+  // SW2 (shape_select)'s common is pin "2" and RV5 (depth_pot)'s cw is the end the control voltage drives.
   const cv = rig.components.find(c => c.id === lfoSwitch)?.units[0]?.pins["2"]
   expect(cv?.kind).toBe("net")
   if (cv?.kind !== "net") return
@@ -84,16 +84,33 @@ test("vco_drive and the core's vco land on one net", () => {
 })
 
 test("every port of all five is bound, and input and output pass through", () => {
-  expect(Object.keys(rigPt2399Core().ports).sort()).toEqual(["gnd", "input", "output", "vcc"])
+  const rig = rigPt2399Core()
+  expect(Object.keys(rig.ports).sort()).toEqual(["gnd", "input", "output", "vcc"])
+  // Which end is which: each port is tied to the core's own pins, never to a string constant. The
+  // outer pin (b) of the core's input coupling cap and of its output coupling cap, and J1 pins 5 and
+  // 4 (the header's input and output), are read from the rig's components. A port declared on the
+  // wrong net, or a core binding that moved, fails here.
+  const pinNet = (id: string, pin: string): string => {
+    const found = rig.components.find(c => c.id === prefixedName(CORE_PREFIX, id))?.units[0]?.pins[pin]
+    if (found?.kind !== "net") throw new Error(`core component "${id}" pin "${pin}" is not on a net`)
+    return found.net
+  }
+  expect(rig.ports.input).toBe(pinNet("input_coupling_cap", "b"))
+  expect(rig.ports.input).toBe(pinNet("power_signal_header", "5"))
+  expect(rig.ports.output).toBe(pinNet("output_coupling_cap", "b"))
+  expect(rig.ports.output).toBe(pinNet("power_signal_header", "4"))
+  expect(rig.ports.input).not.toBe(rig.ports.output)
 })
 
 test("leaving a core port unbound fails by name", () => {
+  // A control over include()'s own refusal, which the rig depends on: it covers the platform, not the rig.
   expect(() =>
     circuit().include("core", pt2399Core(), { vcc: "+5V", gnd: "GND", vco: "VCO", output: "OUTPUT" }),
   ).toThrow('port "input" of the included network is not bound')
 })
 
 test("nesting the LFO inside the drive is refused", () => {
+  // A control over include()'s own refusal, which is why the rig includes flat: it covers the platform, not the rig.
   const nested = circuit()
     .include("lfo", cmosChaosLfo(), { cv_out: "CV_IN", vcc: "VCC", gnd: "GND" })
     .port("cv_in", "CV_IN")
@@ -112,11 +129,16 @@ test("nesting the LFO inside the drive is refused", () => {
 test("one rail and one ground reach all three blocks", () => {
   const rig = rigPt2399Core()
   const nets = allNets(rig)
-  for (const absent of [
-    "lfo_GND", "lfo_VCC", "lfo_CV_OUT", "drive_GND", "drive_VCC", "drive_CV_IN", "drive_VCO_DRIVE",
-    "core_GND", "core_+5V", "core_VCO", "core_INPUT", "core_OUTPUT",
-  ]) {
-    expect(nets.has(absent)).toBe(false)
+  // A scan replaced a hand-listed set of absent names. Block-private nets are prefixed legitimately
+  // (lfo_OSC_A_OUT), so the scan is over each source circuit's declared ports: the prefixed form of
+  // every one of them must not exist in the rig. A port added to a block later and left unbound
+  // would leak exactly such a net, which no list written today could name.
+  for (const [prefix, source] of [
+    [LFO_PREFIX, cmosChaosLfo()], [DRIVE_PREFIX, vcoCurrentDrive()], [CORE_PREFIX, pt2399Core()],
+  ] as const) {
+    const portNets = Object.values(source.ports)
+    expect(portNets.length).toBeGreaterThan(0)
+    expect(portNets.map(n => prefixedName(prefix, n)).filter(n => nets.has(n))).toEqual([])
   }
   for (const shared of ["+5V", "GND"]) {
     const owners = new Set(
