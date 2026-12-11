@@ -8,6 +8,8 @@ import type { RefineStart } from "./evidence.ts"
 import { REFINE_STARTS } from "./evidence.ts"
 
 export const REFIT_IDSS_MA = 1.5
+export type RefitRule = "cost" | "margin"
+
 export const BANDS: readonly BandNumber[] = [1, 2, 3, 4]
 
 export interface StartMeta {
@@ -27,6 +29,7 @@ export interface SelectionBand {
     readonly cost: number
     readonly violation: number
     readonly feasible: boolean
+    readonly marginMv?: number // the worst-case AC margin (refit-margin.ts); absent from the first artifact
     readonly measures: readonly Cat35Measure[]
   }
   readonly skipped: readonly { readonly start: RefineStart; readonly reason: string }[]
@@ -35,6 +38,8 @@ export interface SelectionBand {
 
 export interface RefitSelection {
   readonly note: string
+  readonly rule?: RefitRule // absent from the first artifact (8c6729ce), which picked by cost
+  readonly previousCommit?: string // the commit of the artifact whose log digests anchored a re-selection
   readonly fet: { readonly vto: number; readonly idss: number; readonly beta: number }
   readonly bands: Readonly<Record<string, SelectionBand>>
 }
@@ -79,6 +84,11 @@ export function startAt(v: unknown, where: string): RefineStart {
   throw new Error(`${where}: start ${String(v)} is not S1, S2 or S3`)
 }
 
+function ruleAt(v: unknown, where: string): RefitRule {
+  if (v === "cost" || v === "margin") return v
+  throw new Error(`${where}: rule ${String(v)} is not cost or margin`)
+}
+
 function conditionAt(v: unknown, where: string): Cat35Condition {
   if (v === "gain" || v === "law1" || v === "law2") return v
   throw new Error(`${where}: condition ${String(v)} is not gain, law1 or law2`)
@@ -115,6 +125,7 @@ function selectionBand(v: unknown, where: string): SelectionBand {
       keyString: stringAt(c, "keyString", `${where}.chosen`), start: startAt(member(c, "start", `${where}.chosen`), `${where}.chosen`),
       x: numbersAt(c, "x", `${where}.chosen`), cost: numberAt(c, "cost", `${where}.chosen`),
       violation: numberAt(c, "violation", `${where}.chosen`), feasible: boolAt(c, "feasible", `${where}.chosen`),
+      ...(isObj(c) && "marginMv" in c ? { marginMv: numberAt(c, "marginMv", `${where}.chosen`) } : {}),
       measures: measures.map((m: unknown, i: number) => measureAt(m, `${where}.chosen.measures[${i}]`)),
     },
     skipped: skipped.map((s: unknown, i: number) => ({
@@ -133,8 +144,11 @@ export function readSelection(path: string): RefitSelection {
   const bands = member(raw, "bands", path)
   if (!isObj(bands)) throw new Error(`${path}: bands is not an object`)
   const fet = member(raw, "fet", path)
+  const rule = isObj(raw) && "rule" in raw ? ruleAt(raw.rule, path) : undefined
   return {
     note: stringAt(raw, "note", path),
+    ...(rule === undefined ? {} : { rule }),
+    ...(isObj(raw) && "previousCommit" in raw ? { previousCommit: stringAt(raw, "previousCommit", path) } : {}),
     fet: { vto: numberAt(fet, "vto", `${path}.fet`), idss: numberAt(fet, "idss", `${path}.fet`), beta: numberAt(fet, "beta", `${path}.fet`) },
     bands: Object.fromEntries(Object.entries(bands).map(([k, v]) => [k, selectionBand(v, `${path}.bands.${k}`)])),
   }

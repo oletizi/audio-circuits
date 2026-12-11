@@ -5,10 +5,14 @@
 // record is docs/cat22/fitting.md. They are design-centre values for the simulation, not
 // readings of a card: AOT ("adjust on test") parts were set per card at the factory.
 //
-// The unrounded values of every band are feasible (cat35-fit-result.json), but at the values
-// rounded to 3 significant figures each band has one condition just outside its printed AC
-// range (band 1 law2, band 2 law2, band 3 law1, band 4 law2: tests/circuits/cat22-fitted.test.ts,
-// gate). Every band's `basis` therefore says it is outside the printed ranges.
+// Selection rule (refit plan, operator decision 4): per band, among the feasible candidates of
+// the refinement logs whose rounded values are interior, the largest worst-case AC margin, the
+// minimum over Gain, Law 1 and Law 2 of the distance from the logged AC output to the nearer
+// end of its printed range; ties by compareCandidates. Values are rounded to 3 significant
+// figures. At the rounded values bands 1, 2 and 3 are inside every printed range (the gate,
+// tests/circuits/cat22-fitted.test.ts and cat22-encoder-fitted.test.ts); band 4 Law 1 is
+// 0.251 mV above its AC range (harness; 0.260 mV in the whole encoder), so band 4's `basis`
+// says it is outside the printed ranges.
 import type { FetCandidate } from "./fit/fet-candidate.ts"
 import { encoderSupplied } from "./fit/cat35-supplied.ts"
 import type { SuppliedValues } from "./build.ts"
@@ -46,10 +50,10 @@ function fitted(value: string, band: 1 | 2 | 3 | 4, passes: boolean): FittedValu
 // "Result and the values that ship"); the split within a pair is undetermined.
 type Pair = "Rn01‖Rn02" | "Rn11‖Rn12"
 const PAIR_EQUIVALENT: Readonly<Record<1 | 2 | 3 | 4, Readonly<Record<Pair, string>>>> = {
-  1: { "Rn01‖Rn02": "54.8k", "Rn11‖Rn12": "8.39k" },
-  2: { "Rn01‖Rn02": "51.4k", "Rn11‖Rn12": "1.55k" },
-  3: { "Rn01‖Rn02": "52.3k", "Rn11‖Rn12": "50.8k" },
-  4: { "Rn01‖Rn02": "52.9k", "Rn11‖Rn12": "30.3k" },
+  1: { "Rn01‖Rn02": "55.2k", "Rn11‖Rn12": "1.49k" },
+  2: { "Rn01‖Rn02": "51.4k", "Rn11‖Rn12": "1.27k" },
+  3: { "Rn01‖Rn02": "53.8k", "Rn11‖Rn12": "7.62k" },
+  4: { "Rn01‖Rn02": "53.8k", "Rn11‖Rn12": "7.07k" },
 }
 
 function paired(value: string, band: 1 | 2 | 3 | 4, passes: boolean, pair: Pair): FittedValue {
@@ -66,14 +70,14 @@ const B: Pair = "Rn01‖Rn02"
 const G: Pair = "Rn11‖Rn12"
 
 export const CAT22_FITTED_VALUES: Readonly<Record<CompressorAotDesignator, FittedValue>> = {
-  R101: paired("112k", 1, false, B), R102: paired("107k", 1, false, B), R111: paired("17.0k", 1, false, G),
-  R112: paired("16.6k", 1, false, G), R117: fitted("6.95k", 1, false),
-  R201: paired("133k", 2, false, B), R202: paired("83.8k", 2, false, B), R211: paired("1.55k", 2, false, G),
-  R212: paired("9.86M", 2, false, G), R217: fitted("10.1k", 2, false),
-  R301: paired("96.3k", 3, false, B), R302: paired("115k", 3, false, B), R311: paired("82.2k", 3, false, G),
-  R312: paired("133k", 3, false, G), R317: fitted("6.31k", 3, false),
-  R401: paired("82.0k", 4, false, B), R402: paired("149k", 4, false, B), R411: paired("55.2k", 4, false, G),
-  R412: paired("67.2k", 4, false, G), R417: fitted("6.49k", 4, false),
+  R101: paired("83.3k", 1, true, B), R102: paired("163k", 1, true, B), R111: paired("1.91k", 1, true, G),
+  R112: paired("6.72k", 1, true, G), R117: fitted("6.30k", 1, true),
+  R201: paired("134k", 2, true, B), R202: paired("83.6k", 2, true, B), R211: paired("1.27k", 2, true, G),
+  R212: paired("8.16M", 2, true, G), R217: fitted("14.9k", 2, true),
+  R301: paired("108k", 3, true, B), R302: paired("107k", 3, true, B), R311: paired("13.4k", 3, true, G),
+  R312: paired("17.7k", 3, true, G), R317: fitted("6.42k", 3, true),
+  R401: paired("109k", 4, false, B), R402: paired("107k", 4, false, B), R411: paired("13.4k", 4, false, G),
+  R412: paired("14.9k", 4, false, G), R417: fitted("6.32k", 4, false),
 }
 
 // The fitted value of one designator, given as a string; throws for a designator that is not

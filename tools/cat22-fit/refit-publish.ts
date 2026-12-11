@@ -48,6 +48,7 @@ export function publishRefit(selectionPath: string, previousPath: string, outPat
     bands[band] = {
       designators: BAND_AOT[band], x, ohms: x.map(Math.exp), values: commitAot(band, x),
       cost: s.chosen.cost, violation: s.chosen.violation, feasible: s.chosen.feasible,
+      ...(s.chosen.marginMv === undefined ? {} : { acMarginMv: s.chosen.marginMv }),
       evaluations: s.starts[s.chosen.start].evaluations, residuals: residuals(s.chosen),
       shape: shapeCheck(s.chosen.measures), shapeInfluence: false,
     }
@@ -57,11 +58,14 @@ export function publishRefit(selectionPath: string, previousPath: string, outPat
     }
   }
   const result = {
-    note: "Simulated: the Cat. 35 fit refit at VTO -3 V, IDSS 1.5 mA (docs/cat22/band2-evidence.md). Optimizer doubles; values are rounded to 3 significant figures.",
+    note: `Simulated: the Cat. 35 fit refit at VTO -3 V, IDSS 1.5 mA (docs/cat22/band2-evidence.md); selection rule ${selection.rule ?? "cost"}. Optimizer doubles; values are rounded to 3 significant figures.`,
     fixture: CAT35_FIT_FIXTURE, run: CAT35_RUN,
     fet: { chosen: selection.fet, rounded: { vto: threeFigures(selection.fet.vto), beta: threeFigures(selection.fet.beta) } },
     bands,
-    refit: { basis: BASIS, bands: refit },
+    refit: {
+      basis: BASIS, ...(selection.rule === undefined ? {} : { rule: selection.rule }),
+      ...(selection.previousCommit === undefined ? {} : { previousCommit: selection.previousCommit }), bands: refit,
+    },
     originalFit: Object.fromEntries(ORIGINAL_FIELDS.map((name) => [name, previous[name]])),
   }
   writeFileSync(outPath, JSON.stringify(result, null, 2) + "\n")

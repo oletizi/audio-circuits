@@ -13,6 +13,8 @@ import type { RefineStart } from "../../tools/cat22-fit/evidence.ts"
 import { appendRecord, keyString } from "../../tools/cat22-fit/log.ts"
 import type { LogRecord, Manifest } from "../../tools/cat22-fit/log.ts"
 import { logName, loadRefitPool, REFIT_IDSS_MA, selectAll, selectRefit } from "../../tools/cat22-fit/refit.ts"
+import { acMarginMv } from "../../tools/cat22-fit/refit-margin.ts"
+import type { RefitSelection } from "../../tools/cat22-fit/refit-artifact.ts"
 import { publishRefit } from "../../tools/cat22-fit/refit-publish.ts"
 import { STAGE_OPTIONS, evidenceManifest } from "../../tools/cat22-fit/stage-config.ts"
 
@@ -120,6 +122,56 @@ describe("selectRefit", () => {
 
   test("throws when every record is at a bound", () => {
     expect(() => selectRefit({ S1: [record(nearLow(), 1, true)], S2: [], S3: [] }, BAND)).toThrow(/no record is strictly inside/)
+  })
+})
+
+// Measures at the printed ranges' centres, each moved by an offset in V (negative: toward the low end).
+function marginRecord(x: readonly number[], cost: number, offsets: readonly [number, number, number], feasible = true): LogRecord {
+  const centres = [0.017, 0.06, 0.072] as const
+  const conditions = ["gain", "law1", "law2"] as const
+  const measures = conditions.map((condition, i): Cat35Measure => ({ band: BAND, condition, inputRms: 0.01, outputAcRms: (centres[i] ?? 0) + (offsets[i] ?? 0), outputDc: 0, controlDc: 3 }))
+  return { kind: "evaluated", key: { stage: "r", band: BAND, x, fet: FET }, cost, violation: feasible ? 0 : 1, feasible, measures }
+}
+
+describe("the margin rule", () => {
+  test("acMarginMv is the smallest distance to a range end over the three conditions, in mV", () => {
+    expect(acMarginMv(marginRecord(interior(5), 1, [0, 0, 0]).measures)).toBeCloseTo(1, 9) // gain is 1 mV from either end
+    expect(acMarginMv(marginRecord(interior(5), 1, [0.0004, 0, 0]).measures)).toBeCloseTo(0.6, 9)
+    expect(acMarginMv(marginRecord(interior(5), 1, [0, 0, 0.0052]).measures)).toBeCloseTo(-0.2, 9) // law2 0.2 mV above its high end
+  })
+
+  test("a feasible candidate with a larger margin beats a lower-cost one", () => {
+    const wide = marginRecord(interior(5), 9, [0, 0, 0])
+    const narrow = marginRecord(interior(6), 1, [0.0008, 0, 0])
+    const pick = selectRefit({ S1: [narrow], S2: [wide], S3: [] }, BAND, "margin")
+    expect(pick.chosen).toBe(wide)
+    expect(pick.start).toBe("S2")
+    expect(selectRefit({ S1: [narrow], S2: [wide], S3: [] }, BAND).chosen).toBe(narrow)
+  })
+
+  test("a candidate that is not feasible is not considered, however large its margin", () => {
+    const infeasible = marginRecord(interior(5), 1, [0, 0, 0], false)
+    const narrow = marginRecord(interior(6), 9, [0.0008, 0, 0])
+    expect(selectRefit({ S1: [infeasible], S2: [narrow], S3: [] }, BAND, "margin").chosen).toBe(narrow)
+  })
+
+  test("a candidate whose rounded values fail assertInterior is skipped, naming its start", () => {
+    const edge = marginRecord(nearLow(), 1, [0, 0, 0])
+    const ok = marginRecord(interior(6), 9, [0.0008, 0, 0])
+    const pick = selectRefit({ S1: [edge], S2: [ok], S3: [] }, BAND, "margin")
+    expect(pick.chosen).toBe(ok)
+    expect(pick.skipped[0]?.start).toBe("S1")
+    expect(pick.skipped[0]?.reason).toContain("within 1% of a bound")
+  })
+
+  test("equal margins are broken by compareCandidates (lower cost)", () => {
+    const dear = marginRecord(interior(5), 5, [0, 0, 0])
+    const cheap = marginRecord(interior(6), 2, [0, 0, 0])
+    expect(selectRefit({ S1: [dear], S2: [cheap], S3: [] }, BAND, "margin").chosen).toBe(cheap)
+  })
+
+  test("throws when no feasible candidate is interior", () => {
+    expect(() => selectRefit({ S1: [marginRecord(interior(5), 1, [0, 0, 0], false)], S2: [], S3: [] }, BAND, "margin")).toThrow(/no feasible record/)
   })
 })
 
@@ -244,6 +296,77 @@ describe("the selection artifact and --publish", () => {
     const written: unknown = JSON.parse(readFileSync(out, "utf-8"))
     expect(written).toMatchObject({ fet: { chosen: { vto: -3, idss: 0.0015 } }, originalFit: previousResult, refit: { bands: { "2": { chosenStart: "S2" } } } })
     expect(() => publishRefit(selPath, out, join(dir, "again.json"))).toThrow(/already carries a refit field/)
+  })
+})
+
+describe("re-selection against the previous artifact (rule margin)", () => {
+  const MARGIN_GOOD: Readonly<Record<RefineStart, readonly LogRecord[]>> = {
+    S1: [marginRecord(interior(5), 1, [0.0008, 0, 0])],
+    S2: [marginRecord(interior(6), 9, [0, 0, 0])],
+    S3: [marginRecord(interior(7), 4, [0.0004, 0, 0])],
+  }
+
+  function anchored(dir: string): RefitSelection {
+    for (const band of ALL_BANDS) writeAll(dir, MARGIN_GOOD, band)
+    return selectAll(dir)
+  }
+
+  const bandAt = (k: string): BandNumber => {
+    const b = ALL_BANDS.find((n) => String(n) === k)
+    if (b === undefined) throw new Error(`band ${k}`)
+    return b
+  }
+
+  function withDigests(previous: RefitSelection, dir: string): RefitSelection {
+    const bands = Object.fromEntries(Object.entries(previous.bands).map(([k, b]) => [k, {
+      ...b, starts: {
+        S1: { ...b.starts.S1, sha256: sha(join(dir, logName(bandAt(k), "S1"))) },
+        S2: { ...b.starts.S2, sha256: sha(join(dir, logName(bandAt(k), "S2"))) },
+        S3: { ...b.starts.S3, sha256: sha(join(dir, logName(bandAt(k), "S3"))) },
+      },
+    }]))
+    return { ...previous, bands }
+  }
+
+  test("picks by margin, records the rule, the previous artifact's commit and the margin", () => {
+    const dir = fresh()
+    const previous = anchored(dir)
+    const next = selectAll(dir, { rule: "margin", anchor: previous, anchorCommit: "8c6729ce" })
+    expect(next.rule).toBe("margin")
+    expect(next.previousCommit).toBe("8c6729ce")
+    expect(previous.rule).toBe("cost")
+    expect(previous.bands["2"]?.chosen.start).toBe("S1")
+    expect(next.bands["2"]?.chosen.start).toBe("S2")
+    expect(next.bands["2"]?.chosen.marginMv).toBeCloseTo(1, 9)
+  })
+
+  test("a log whose sha256 differs from the previous artifact's throws log digest mismatch, naming the log", () => {
+    const dir = fresh()
+    const previous = anchored(dir)
+    writeStart(dir, "S3", [marginRecord(interior(7), 4, [0.0006, 0, 0])])
+    const attempt = (): unknown => selectAll(dir, { rule: "margin", anchor: previous, anchorCommit: "8c6729ce" })
+    expect(attempt).toThrow(/log digest mismatch/)
+    expect(attempt).toThrow(logName(BAND, "S3"))
+  })
+
+  test("a differing code-hash in the manifest files is accepted, but another manifest field is not", () => {
+    const dir = fresh()
+    const previous = anchored(dir)
+    const [file] = Object.keys(manifestFor(BAND).files)
+    if (file === undefined) throw new Error("no manifest files")
+    const changed = { ...manifestFor(BAND), files: { ...manifestFor(BAND).files, [file]: "0".repeat(64) } }
+    const rewrite = (m: Manifest): RefitSelection => {
+      for (const s of REFINE_STARTS) writeStart(dir, s, MARGIN_GOOD[s], { manifest: m })
+      return withDigests(previous, dir)
+    }
+    const again = rewrite(changed)
+    expect(selectAll(dir, { rule: "margin", anchor: again, anchorCommit: "x" }).bands["2"]?.chosen.start).toBe("S2")
+    const other = rewrite({ ...manifestFor(BAND), run: { ...manifestFor(BAND).run, extra: 1 } })
+    expect(() => selectAll(dir, { rule: "margin", anchor: other, anchorCommit: "x" })).toThrow(/manifest mismatch in run\.extra/)
+  })
+
+  test("the margin rule needs a previous artifact", () => {
+    expect(() => selectAll(fresh(), { rule: "margin" })).toThrow(/previous artifact/)
   })
 })
 
