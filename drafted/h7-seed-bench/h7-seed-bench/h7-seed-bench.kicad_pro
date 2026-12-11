@@ -75,7 +75,7 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/VIN_9V"
+        "pattern": "Net-(D2-K)"
       },
       {
         "netclass": "Power",
@@ -96,22 +96,6 @@
       {
         "netclass": "Power",
         "pattern": "/VA_PROTO"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/3V3_D"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/5V_A"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/5V_A_CODEC"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/3V3_CODEC"
       },
       {
         "netclass": "Power",

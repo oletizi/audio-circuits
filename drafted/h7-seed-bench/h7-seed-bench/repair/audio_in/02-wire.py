@@ -15,7 +15,7 @@ sys.path.insert(0, str(HERE))
 import page  # noqa: E402
 import title_block  # noqa: E402
 from layout import (TEST_PADS, X_TP_IN, X_TP_LVL, D_CODEC, D_COMP, D_FB, D_GND, D_INV, D_LOOP, D_LVL, D_VMID, D_WIPER, TITLE, X_AC,  # noqa: E402
-                    X_CODEC_LABEL, X_E, X_FX, X_G, X_GND_LABEL, X_INV, X_LOOP_W, X_R15, X_SEED, X_SEED_LABEL,
+                    X_E, X_FX, X_G, X_GND_LABEL, X_INV, X_LOOP_W, X_R15, X_SEED, X_SEED_LABEL,
                     X_SEL, X_SENSE, X_T, X_TAP, X_VA_LABEL, X_VMID_IN, X_VMID_LABEL, Y_GND_S, Y_VA, DY, Y_L)
 
 if len(sys.argv) != 5:
@@ -80,11 +80,9 @@ for (x, y, r_rf, c_rf, r_pd, c_in, c_1, r_1, c_t, r_2, a_plus, a_minus, a_out, s
     w.path(f"LVL_SENSE_{x}", f"{r_s}.2", (X_SENSE, y + D_LVL), f"{c_seed}.1")
     w.path(f"SEED_AUDIO_IN_{x}", f"{c_seed}.2", f"{r_bleed}.1", (X_SEED_LABEL, y + D_LVL))
     w.label(f"SEED_AUDIO_IN_{x}", (X_SEED_LABEL, y + D_LVL), 0)
-    # The codec side: pin 3 west, down and east past R_CBIAS's foot to CODEC_IN_x's label.
-    w.path(f"CODEC_IN_{x}", f"{sel}.3", (X_SEL, w.y(f"{sel}.3")), (X_SEL, y + D_CODEC), (X_R15, y + D_CODEC),
-           (X_CODEC_LABEL, y + D_CODEC))
-    w.path(f"CODEC_IN_{x}", (X_R15, y + D_CODEC), f"{r_cb}.1")
-    w.label(f"CODEC_IN_{x}", (X_CODEC_LABEL, y + D_CODEC), 0)
+    # The codec side: pin 3 west, down and east to R_CBIAS's foot. Since G343 CODEC_IN_x is the block's own net (its
+    # port was pruned, ruling R37e), so it carries no label: the wire ends at R_CBIAS.
+    w.path(f"CODEC_IN_{x}", f"{sel}.3", (X_SEL, w.y(f"{sel}.3")), (X_SEL, y + D_CODEC), (X_R15, y + D_CODEC), f"{r_cb}.1")
     # VMID: R2 rises and R_CBIAS rises to the VMID row, which runs east past the drop into U5's +IN to X_E.
     w.path("VMID_PROTO", f"{r_2}.2", (w.x(f"{r_2}.2"), yv))
     w.path("VMID_PROTO", f"{r_cb}.2", (X_R15, yv))

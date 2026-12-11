@@ -207,8 +207,8 @@ describe("NOT_CARRIED (CR-BENCH-NOT-CARRIED)", () => {
 describe("the pruned nets' renames (G343, ruling R37e)", () => {
   const fitted = fittedNetwork(benchRig(POT), withControlFits(MANIFEST, POT), "seed-default")
 
-  test("are the five nets of the pruned ports, by the fork's names, and without them each renamed pin is reported", () => {
-    expect([...RENAMED.values()].sort()).toEqual(["CODEC_IN_L", "CODEC_IN_R", "CODEC_OUT_L", "CODEC_OUT_R", "VIN_9V"])
+  test("are the six nets of the pruned ports, by the fork's names, and without them each renamed pin is reported", () => {
+    expect([...RENAMED.values()].sort()).toEqual(["3V3_D", "CODEC_IN_L", "CODEC_IN_R", "CODEC_OUT_L", "CODEC_OUT_R", "VIN_9V"])
     const out = benchDifferences(fitted, fixture("seed-default", "pot"), { ...exemptIn("seed-default"), renamed: new Map() })
     expect(out.length).toBeGreaterThan(0)
     expect(out.every((line) => [...RENAMED.keys()].some((n) => line.endsWith(`bench ${n}`)))).toBe(true)

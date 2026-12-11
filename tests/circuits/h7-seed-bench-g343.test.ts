@@ -2,12 +2,15 @@
 // board, the SAI nets are socket-only ports, and no block port is left that crosses no block boundary.
 import { describe, expect, test } from "bun:test"
 import type { Network } from "../../lib/model/index.ts"
-import { CONTRACT_SIGNALS, h7SeedBench, PAGE_GROUPS, SOCKET_ONLY_NETS } from "../../circuits/h7-seed-bench/board.ts"
+import { h7SeedBench, PAGE_GROUPS, SOCKET_ONLY_NETS, prunedNetNames } from "../../circuits/h7-seed-bench/board.ts"
+import { pin38Findings, pin38NetOf } from "../../circuits/h7-seed-bench/pin38.ts"
 import { DESIGNATORS } from "../../circuits/h7-seed-bench/designators.ts"
-import { MANIFEST } from "../../circuits/h7-seed-bench/manifest.ts"
-import { CONFIGURATIONS } from "../../circuits/h7-seed-bench/population.ts"
+import { MANIFEST, withControlFits, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
+import { CONFIGURATIONS, fittedNetwork } from "../../circuits/h7-seed-bench/population.ts"
+import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
 import { uncrossedPorts, withUncrossedPortsPruned } from "../../circuits/h7-seed-bench/uncrossed-ports.ts"
 
+const BUTTONS: ControlFits = ["button", "button", "button", "button", "button", "button"]
 const CODEC_BLOCKS = ["codec", "codec_sup", "sai_iso", "adc_drv", "supply", "diff"]
 
 function netsOf(network: Network, id: string): string[] {
@@ -62,20 +65,31 @@ describe("G343: the board codec's path is not on the bench board", () => {
 
 describe("block ports cross a block boundary (R37e)", () => {
   const board = h7SeedBench()
+  const ports = (prefix: string): string[] => Object.keys(board.blocks.find((b) => b.prefix === prefix)?.ports ?? {})
 
-  test("every block port's net is on parts of two or more blocks, is a port of the board, or is a Seed contract net", () => {
-    expect([...uncrossedPorts(board, CONTRACT_SIGNALS)]).toEqual([])
+  test("the pin 38 guard reads Seed pin 38's net from its pad, so the rename cannot blind it", () => {
+    // On the rig, the buttons fitted, as the guard requires (pin38.ts); the rig keeps the board's net names.
+    const rig = fittedNetwork(benchRig(BUTTONS), withControlFits(MANIFEST, BUTTONS), "seed-default")
+    expect(pin38NetOf(rig)).toBe("seed_3V3_D")
+    expect(pin38Findings(rig).findings).toEqual([])
+    const loaded: Network = {
+      ...rig,
+      components: rig.components.map((c) => c.id !== "panel_r_pu1" ? c : { ...c, units: c.units.map((u) => ({ ...u, pins: { ...u.pins, a: { kind: "net", net: "seed_3V3_D" } } })) }),
+    }
+    expect(pin38Findings(loaded).findings).toContain("panel_r_pu1.a is on seed_3V3_D, Seed pin 38 (contract S-2)")
   })
 
-  test("3V3_D keeps its contract name and its seed port: on the Seed's pin 38 pad and its test pad only", () => {
-    expect(Object.keys(board.blocks.find((b) => b.prefix === "seed")?.ports ?? {})).toContain("3V3_D")
-    expect(pinsOn(board, "3V3_D").sort()).toEqual(["seed_j_seed_b.18", "seed_tp_3v3_d.1"])
-    // Without the contract's names held fixed, the rule would rename it, which checkInterface refuses (contract rule 7).
-    expect(uncrossedPorts(board, new Set()).get("3V3_D")).toBe("seed_3V3_D")
+  test("every block port's net is on parts of two or more blocks, or is a port of the board", () => {
+    expect([...uncrossedPorts(board)]).toEqual([])
   })
 
-  test("the four other ports G343 left uncrossed are pruned and their nets are the block's own", () => {
-    const ports = (prefix: string): string[] => Object.keys(board.blocks.find((b) => b.prefix === prefix)?.ports ?? {})
+  test("the six ports G343 left uncrossed are pruned and their nets are the block's own, named back for the fork", () => {
+    expect(ports("seed")).not.toContain("3V3_D")
+    expect(pinsOn(board, "seed_3V3_D").sort()).toEqual(["seed_j_seed_b.18", "seed_tp_3v3_d.1"])
+    expect([...prunedNetNames()].sort()).toEqual([
+      ["audio_in_CODEC_IN_L", "CODEC_IN_L"], ["audio_in_CODEC_IN_R", "CODEC_IN_R"], ["audio_out_CODEC_OUT_L", "CODEC_OUT_L"],
+      ["audio_out_CODEC_OUT_R", "CODEC_OUT_R"], ["power_VIN_9V", "VIN_9V"], ["seed_3V3_D", "3V3_D"],
+    ])
     expect(ports("power")).not.toContain("VIN_9V")
     expect(ports("audio_in").filter((p) => p.startsWith("CODEC_IN_"))).toEqual([])
     expect(ports("audio_out").filter((p) => p.startsWith("CODEC_OUT_"))).toEqual([])
@@ -95,11 +109,10 @@ describe("block ports cross a block boundary (R37e)", () => {
     ],
   }
 
-  test("a port on one block's parts only is pruned and renamed; a crossing port, a board port and a fixed name are kept", () => {
-    const pruned = withUncrossedPortsPruned(tiny, new Set())
+  test("a port on one block's parts only is pruned and renamed; a crossing port and a board port are kept", () => {
+    const pruned = withUncrossedPortsPruned(tiny)
     expect(pruned.blocks.map((b) => Object.keys(b.ports))).toEqual([["Y"], ["Y", "Z"]])
     expect(netsOf(pruned, "a_r1")).toEqual(["a_X", "Y"])
-    expect(withUncrossedPortsPruned(tiny, new Set(["X"])).blocks.map((b) => Object.keys(b.ports))).toEqual([["X", "Y"], ["Y", "Z"]])
   })
 
   test("a rename that would merge two nets is refused", () => {
@@ -111,6 +124,6 @@ describe("block ports cross a block boundary (R37e)", () => {
       ],
       blocks: tiny.blocks.map((blk) => (blk.prefix === "a" ? { ...blk, componentIds: [...blk.componentIds, "a_r3"] } : blk)),
     }
-    expect(() => uncrossedPorts(clash, new Set())).toThrow(/would rename it "a_X", which is already a net/)
+    expect(() => uncrossedPorts(clash)).toThrow(/would rename it "a_X", which is already a net/)
   })
 })

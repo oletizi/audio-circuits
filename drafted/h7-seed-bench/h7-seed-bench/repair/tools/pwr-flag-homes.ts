@@ -10,9 +10,13 @@
  * WHICH NETS ARE HERE, AND WHY. A net needs a flag when some pin on it is a KiCad power input and
  * nothing anywhere on the board has a power output on it. Each entry was added when a page's ERC
  * under its one-block root reported `power_pin_not_driven` on it (the box version's plan, Task 11;
- * the bench's pages, plan Task 5, report the same six and no other);
- * the entry's line says which pin. Every flag is on the root, as the pedal's are, so no block page
- * draws one.
+ * the bench's pages, plan Task 5, reported the same six and no other);
+ * the entry's line says which pin. Every shared flag is on the root, as the pedal's are.
+ *
+ * AFTER THE OWNER'S G343 (CR-BENCH-G343): 5V_A_CODEC and 3V3_D needed a flag only for the board codec's
+ * path (U9, U8 and U12), which is gone, so they are gone from the table; and VIN_9V is the power page's
+ * own net since its port was pruned (ruling R37e), so its flag moves from the root to that page
+ * (PRIVATE_FLAGS; repair/power/03-pwr-flags.py), as the h7 module's power page flags its VIN_BUCK.
  *
  * DATA ONLY. The tools that read it are in `draughting/pages/` (`flag-homes.ts` loads and checks it).
  */
@@ -27,20 +31,15 @@ export const ROOT_SHEET = "root"
 export const SHARED_FLAG_HOME: Readonly<Record<string, string>> = {
   // power (U1 GND pin 2, power_in) and every page with a power-input GND pin; no power output on GND.
   GND: ROOT_SHEET,
-  // power (U1 IN pin 1; U2 and supply's U15 IN are power_in too); VIN_9V's other pins are passive
-  // (D2's cathode, C1, C2, C58).
-  VIN_9V: ROOT_SHEET,
   // io (U17 V+ pin 8, power_in); VREF_A reaches the Seed through J2 pin 1 (passive); no power output.
   VREF_A: ROOT_SHEET,
   // io (U18 VCC pin 14, U19 VCC pin 6, power_in); V_MIDI is fed from 3V3_PROTO through the 0 ohm R3
   // (passive), so no power output is on V_MIDI itself.
   V_MIDI: ROOT_SHEET,
-  // codec_sup (U9 IN pin 1) and codec (U8 VCC pin 24), power_in; fed from 5V_A through supply's 0 ohm
-  // R74 (passive).
-  "5V_A_CODEC": ROOT_SHEET,
-  // sai_iso (U12 VCC pin 8, power_in); 3V3_D reaches the Seed through J2 pin 18 (passive).
-  "3V3_D": ROOT_SHEET,
 }
 
-/** Block -> the private nets its own page flags. Empty: no page flags a net. */
-export const PRIVATE_FLAGS: Readonly<Record<string, readonly string[]>> = {}
+/**
+ * Block -> the private nets its own page flags. power: VIN_9V (U1 IN pin 1 and U2 IN pin 1, power_in; its other
+ * pins are passive: D2's cathode, C1, C2, TP3), its own net since G343.
+ */
+export const PRIVATE_FLAGS: Readonly<Record<string, readonly string[]>> = { power: ["VIN_9V"] }

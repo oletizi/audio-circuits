@@ -46,18 +46,6 @@
   "drafted": true
  },
  {
-  "name": "VIN_9V",
-  "pins": [
-   "C1.1",
-   "C2.1",
-   "D2.1",
-   "TP3.1",
-   "U1.1",
-   "U2.1"
-  ],
-  "drafted": true
- },
- {
   "name": "VIN_MOD",
   "pins": [
    "D1.1",

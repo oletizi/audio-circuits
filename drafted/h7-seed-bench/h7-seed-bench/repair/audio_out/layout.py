@@ -76,7 +76,6 @@ X_SO = 4350      # the SEL_OUT_SEED_x riser
 X_HDR = 5000     # the selector's origin, and pin 2's drop
 X_CODEC = 5500   # R32's column on the CODEC_OUT_x row
 X_R33 = 5800     # R33's far end rises here to the VMID row
-X_CODEC_LABEL = 6200  # CODEC_OUT_x's label
 X_OCOM = 6000    # the OCOM_IN_x node, R34
 X_LOOP_W = 6200  # U7's follower loop rises here into -IN
 X_TAP = 7050     # the OUT_OA_x tap

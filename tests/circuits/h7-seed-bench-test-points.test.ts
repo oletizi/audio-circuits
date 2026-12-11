@@ -36,14 +36,14 @@ const BOARD = h7SeedBench()
 const EXPECTED_RAILS = [
   "VIN_9V", "VIN_MOD", "3V3_PROTO", "V_COIL", "V_LED", "V_MIDI", "3V3_PU", "VA_PROTO", "VMID_PROTO", "VREF_A", "3V3_D",
 ]
-/** The model's name for a rail: 3V3_PROTO is the power block's own net, and VIN_9V too since G343 pruned its port (R37e). */
-const BLOCK_RAILS: Readonly<Record<string, string>> = { VIN_9V: "power_VIN_9V", "3V3_PROTO": "power_3V3_PROTO" }
+/** The model's name for a rail: 3V3_PROTO is the power block's own net, and VIN_9V and 3V3_D too since G343 pruned their ports (R37e). */
+const BLOCK_RAILS: Readonly<Record<string, string>> = { VIN_9V: "power_VIN_9V", "3V3_PROTO": "power_3V3_PROTO", "3V3_D": "seed_3V3_D" }
 
 function fitted(fits: ControlFits, config: Configuration): Network {
   return fittedNetwork(benchRig(fits), withControlFits(MANIFEST, fits), config)
 }
 
-const local = (net: string): string => net.replace(/^power_/, "")
+const local = (net: string): string => net.replace(/^(power|seed)_/, "")
 const pins = (c: Component): string[] => [...Object.values(c.pins), ...c.units.flatMap((u) => Object.values(u.pins))].flatMap((x) => (x.kind === "net" ? [x.net] : []))
 /** The rail and stage pads (not the loops) on a net, in a network. */
 const padsOn = (n: Network, net: string): Component[] => n.components.filter((c) => isTestPad(c) && c.part?.footprint === TEST_PAD.footprint && pins(c).includes(net))

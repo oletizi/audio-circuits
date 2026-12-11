@@ -13,8 +13,8 @@
  * circuits/h7-platform/ are unchanged (the box version still includes them). FORK.md names the difference.
  *
  * PORTS THAT CROSS NO BLOCK BOUNDARY ARE PRUNED (ruling R37e; CLAUDE.md, composition): `./uncrossed-ports.ts`, after
- * the test pads are added, since a test pad can be the only other pin on a block's net. A Seed contract net keeps its
- * name and its port (contract rule 7): 3V3_D, whose port no longer crosses a boundary, is the one case.
+ * the test pads are added, since a test pad can be the only other pin on a block's net. 3V3_D, a Seed contract net, is
+ * one of them; `prunedNetNames` tells the contract check of its new name (see that module).
  *
  * PAGE NOTES. A page's notes are text the repair pass writes on the committed sheet, as the h7-pedal's codec
  * page carries its population note (tests/circuits/h7-pedal-codec-note.test.ts binds that sheet to the
@@ -39,7 +39,6 @@ import { H7_SEED_BENCH_SYMBOL_LIBRARY } from "./junction-symbols.ts"
 import { JUNCTIONS } from "./junctions.ts"
 import { withTestPoints } from "./test-points.ts"
 import { uncrossedPorts, withUncrossedPortsPruned } from "./uncrossed-ports.ts"
-import { loadContract } from "../h7-platform/contract.ts"
 import type { PinNumbers } from "../../lib/kicad/from-network.ts"
 
 export { DESIGNATORS } from "./designators.ts"
@@ -102,9 +101,6 @@ export const PAGE_GROUPS: Readonly<Record<string, string>> = Object.fromEntries(
  */
 export const SOCKET_ONLY_NETS: readonly string[] = ["USB_EN_N", "CODEC_DOUT", "CODEC_DIN", "CODEC_LRCK", "CODEC_BCK"]
 
-/** The Seed contract's signal names, which the socket pads' nets must carry (contract rule 7): never renamed by the pruning. */
-export const CONTRACT_SIGNALS: ReadonlySet<string> = new Set(loadContract().pins.flatMap((p) => (p.signal === null ? [] : [p.signal])))
-
 /** Every block included, each port bound to the root net of its own name, the test pads added; not yet pruned or validated. */
 function composedWithTestPads(): Network {
   const components: Component[] = []
@@ -126,17 +122,18 @@ function composedWithTestPads(): Network {
  * is not a port.
  */
 export function h7SeedBench(): Network {
-  const board = withUncrossedPortsPruned(composedWithTestPads(), CONTRACT_SIGNALS)
+  const board = withUncrossedPortsPruned(composedWithTestPads())
   validateNetwork(board)
   return board
 }
 
 /**
  * The nets the pruning renamed, the board's name -> the name the fork point gives the same net (`uncrossedPorts`): a
- * change of name and not of connectivity, which the equivalence check is told of rather than left to report (R37e).
+ * change of name and not of connectivity, which the equivalence and contract checks are told of rather than left to
+ * report (R37e).
  */
 export function prunedNetNames(): ReadonlyMap<string, string> {
-  return new Map([...uncrossedPorts(composedWithTestPads(), CONTRACT_SIGNALS)].map(([fork, board]) => [board, fork]))
+  return new Map([...uncrossedPorts(composedWithTestPads())].map(([fork, board]) => [board, fork]))
 }
 
 /** The pin 11 note, for the Seed sockets' page and the USB page. */

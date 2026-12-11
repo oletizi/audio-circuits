@@ -15,7 +15,7 @@ sys.path.insert(0, str(HERE))
 import page  # noqa: E402
 import title_block  # noqa: E402
 from layout import (D_TP_SO, TEST_PADS, X_TP_OA, X_TP_SO, D_CODEC, D_COM, D_FB, D_GND, D_OUT, D_R33, D_VBIAS, D_VMID, D_WIPER, DY, TITLE,  # noqa: E402
-                    X_CODEC, X_CODEC_LABEL, X_FX_LABEL, X_G, X_GND_LABEL, X_HDR, X_INV, X_LOOP_W, X_OCOM,
+                    X_CODEC, X_FX_LABEL, X_G, X_GND_LABEL, X_HDR, X_INV, X_LOOP_W, X_OCOM,
                     X_R33, X_SEED, X_SO, X_TAP, X_VA_LABEL, X_VB, X_VM, X_VMID_IN, X_VMID_LABEL, Y_GND_S, Y_L,
                     Y_VA)
 
@@ -66,11 +66,9 @@ for (x, y, r_bl, c_so, r_olin, r_olf, rv, a_plus, a_minus, a_out, sel, r_cob, r_
            (X_SO, y + D_OUT))
     w.path(f"SEL_OUT_SEED_{x}", (X_SO, y + D_TP_SO), f"{tp_so}.1")
     w.path(f"SEL_OUT_SEED_{x}", f"{rv}.2", (w.x(f"{rv}.2"), y + D_WIPER), (X_SO, y + D_WIPER))
-    # CODEC_OUT_x: pin 3 down and east past R32's foot to its label.
-    w.path(f"CODEC_OUT_{x}", f"{sel}.3", (w.x(f"{sel}.3"), y + D_CODEC), (X_CODEC, y + D_CODEC),
-           (X_CODEC_LABEL, y + D_CODEC))
-    w.path(f"CODEC_OUT_{x}", (X_CODEC, y + D_CODEC), f"{r_cob}.1")
-    w.label(f"CODEC_OUT_{x}", (X_CODEC_LABEL, y + D_CODEC), 0)
+    # CODEC_OUT_x: pin 3 down and east to R32's foot. Since G343 CODEC_OUT_x is the block's own net (its port was
+    # pruned, ruling R37e), so it carries no label: the wire ends at R_COBIAS.
+    w.path(f"CODEC_OUT_{x}", f"{sel}.3", (w.x(f"{sel}.3"), y + D_CODEC), (X_CODEC, y + D_CODEC), f"{r_cob}.1")
     # OUT_COMMON_x: pin 2 straight down past R33's tap to the common row, east into C24.
     w.path(f"OUT_COMMON_{x}", f"{sel}.2", (X_HDR, y + D_R33), (X_HDR, yc), f"{c_oin}.1")
     w.path(f"OUT_COMMON_{x}", (X_HDR, y + D_R33), f"{r_ob}.1")

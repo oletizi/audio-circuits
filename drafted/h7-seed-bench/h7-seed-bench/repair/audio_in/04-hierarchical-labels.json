@@ -5,34 +5,6 @@
  "ops": [
   {
    "op": "delete_object",
-   "uuid": "7cdabbc4-d4b8-58ef-af08-264eef9c0c14"
-  },
-  {
-   "op": "add_net_label",
-   "name": "CODEC_IN_L",
-   "at": [
-    6300,
-    3200
-   ],
-   "scope": "hierarchical",
-   "rotation": 0
-  },
-  {
-   "op": "delete_object",
-   "uuid": "d2a879ef-1cb4-5b0d-9bc2-e68bb43c1807"
-  },
-  {
-   "op": "add_net_label",
-   "name": "CODEC_IN_R",
-   "at": [
-    6300,
-    5400
-   ],
-   "scope": "hierarchical",
-   "rotation": 0
-  },
-  {
-   "op": "delete_object",
    "uuid": "25bbce17-914d-58f7-8d2e-777004b32d8a"
   },
   {

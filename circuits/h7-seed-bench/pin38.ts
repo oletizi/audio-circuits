@@ -18,7 +18,8 @@
  * the H11L1M's pin 6.
  */
 import type { Component, Network } from "../../lib/model/index.ts"
-import { loadContract } from "../h7-platform/contract.ts"
+import { loadContract, socketPadFor } from "../h7-platform/contract.ts"
+import { SEED_SOCKETS } from "./blocks/seed.ts"
 import { OFF_BOARD, requireWiredPart } from "./off-board.ts"
 import { LED_KEPT, MIDI_IN_OPTO, MIDI_OUT_BUFFER, PFET_LOGIC, RELAY_DPDT, SEED_SOCKET } from "./parts.ts"
 import { isTestPad } from "./test-points.ts"
@@ -33,6 +34,24 @@ function pin38(): string {
 
 /** Seed pin 38's net, read from the contract. */
 export const PIN38_NET = pin38()
+
+/**
+ * Pin 38's net in `network`, read from the Seed socket's pad (contract pin 38 is socket B pad 18): the contract's name,
+ * PIN38_NET, unless the board renamed it. Since the owner's G343 the bench board prunes 3V3_D's seed port and the net is
+ * seed_3V3_D (ruling R37e, circuits/h7-seed-bench/uncrossed-ports.ts), so the guard reads the pad, never the name: a
+ * check keyed on a name the board no longer uses would find nothing and pass. Refuses a network with no such socket.
+ */
+export function pin38NetOf(network: Network): string {
+  const { part, pad } = socketPadFor(38)
+  const id = `seed_${part === "J_MOD_A" ? SEED_SOCKETS.a : SEED_SOCKETS.b}`
+  const socket = network.components.find((c) => c.id === id)
+  if (socket === undefined) {
+    throw new Error(`pin38: the network holds no Seed socket "${id}", so pin 38's net (its pad ${pad}) cannot be read; run the check on a composed board (blocks/seed.ts SEED_SOCKETS)`)
+  }
+  const net = netOf(socket, String(pad))
+  if (net === undefined) throw new Error(`pin38: ${id} pad ${pad}, Seed pin 38, is on no net`)
+  return net
+}
 
 const CONTRACT_SIGNALS: ReadonlySet<string> = new Set(
   loadContract().pins.flatMap((p) => (p.signal === null ? [] : [p.signal])),
@@ -106,18 +125,19 @@ function isPushButton(c: Component): boolean {
 
 export function pin38Findings(network: Network): Pin38Report {
   const findings: string[] = []
+  const pin38Net = pin38NetOf(network)
   for (const c of network.components) {
     if (isSocket(c)) continue
     // A test pad (CR-BENCH-TEST-POINTS) is a bare pad that draws no current: pin 38 is probed, not loaded.
     if (isTestPad(c)) continue
-    for (const [pin, net] of pinsOf(c)) if (net === PIN38_NET) findings.push(`${c.id}.${pin} is on ${PIN38_NET}, Seed pin 38 (contract S-2)`)
+    for (const [pin, net] of pinsOf(c)) if (net === pin38Net) findings.push(`${c.id}.${pin} is on ${pin38Net}, Seed pin 38 (contract S-2)`)
   }
 
   const traced: TracedLoad[] = []
   const trace = (role: string, c: Component, net: string): void => {
     const root = supplyRoot(network, net)
     traced.push({ role, component: c.id, net, root })
-    if (root === PIN38_NET) findings.push(`${role} ${c.id} is fed from ${PIN38_NET}, Seed pin 38 (contract S-2)`)
+    if (root === pin38Net) findings.push(`${role} ${c.id} is fed from ${pin38Net}, Seed pin 38 (contract S-2)`)
   }
   const resistorsOn = (net: string): Array<{ readonly c: Component; readonly far: string }> =>
     network.components.flatMap((c) => {
@@ -168,7 +188,7 @@ export function pin38Findings(network: Network): Pin38Report {
       const input = netOf(c, "1")
       if (input !== undefined) {
         for (const r of resistorsOn(input)) {
-          if (r.far === "GND" || (CONTRACT_SIGNALS.has(r.far) && r.far !== PIN38_NET)) continue
+          if (r.far === "GND" || (CONTRACT_SIGNALS.has(r.far) && r.far !== pin38Net)) continue
           trace("MIDI TX pull-up", r.c, r.far)
         }
       }
@@ -180,7 +200,7 @@ export function pin38Findings(network: Network): Pin38Report {
   }
   for (const net of switchNets) {
     for (const r of resistorsOn(net)) {
-      if (r.far === "GND" || (CONTRACT_SIGNALS.has(r.far) && r.far !== PIN38_NET) || switchNets.has(r.far)) continue
+      if (r.far === "GND" || (CONTRACT_SIGNALS.has(r.far) && r.far !== pin38Net) || switchNets.has(r.far)) continue
       trace("switch pull-up", r.c, r.far)
     }
   }

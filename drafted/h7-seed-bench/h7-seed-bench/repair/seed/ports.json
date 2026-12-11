@@ -1,13 +1,5 @@
 [
  {
-  "name": "3V3_D",
-  "pins": [
-   "J2.18",
-   "TP14.1"
-  ],
-  "drafted": true
- },
- {
   "name": "CODEC_BCK",
   "pins": [
    "J2.15"

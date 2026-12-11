@@ -2,8 +2,9 @@
 
 Every pad runs west by one stub to a LOCAL label of its port's name, which op-list 04
 (`tools/draught/hierarchical-labels.ts`) turns into the block's hierarchical label at the same
-place. The two test pads stand on branches: TP15 rises from the middle of VREF_A's stub, and 3V3_D's
-stub runs on west to its label with TP14 rising from that run (layout.py). GND is the other net with two pins: its label is on J1.20's stub, and J2.20 drops to a row
+place. TP15 stands on a branch rising from the middle of VREF_A's stub. 3V3_D is the block's own net since the
+owner's G343 (its port pruned, ruling R37e), so it has no label: J2.18's stub runs west to TP14's column and turns up
+into TP14 (until G343 it ran on to a label, with TP14 on a branch). GND is the other net with two pins: its label is on J1.20's stub, and J2.20 drops to a row
 under both sockets and comes up to meet that stub west of J1.20. The pin 11 note is layout.NOTES.
 
 usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out> > 02-wire.json
@@ -17,7 +18,7 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 sys.path.insert(0, str(HERE))
 import page  # noqa: E402
 import title_block  # noqa: E402
-from layout import NOTES, STUB, TEE, TITLE, X_3V3D_LABEL, X_3V3D_TAP, Y_GND_BELOW  # noqa: E402
+from layout import NOTES, STUB, TEE, TITLE, X_3V3D_TAP, Y_GND_BELOW  # noqa: E402
 
 if len(sys.argv) != 5:
     raise SystemExit("usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out>")
@@ -36,11 +37,9 @@ vx, vy = w.p("J2.1")
 w.path("VREF_A", "J2.1", (vx - TEE, vy), (vx - STUB, vy))
 w.label("VREF_A", (vx - STUB, vy), 180)
 w.path("VREF_A", (vx - TEE, vy), "TP15.1")
-# 3V3_D: J2.18's stub on west past the label column to its label, TP14 rising from the run.
+# 3V3_D: J2.18's stub west to TP14's column, then up into TP14 (no label since G343).
 dx, dy = w.p("J2.18")
-w.path("3V3_D", "J2.18", (X_3V3D_TAP, dy), (X_3V3D_LABEL, dy))
-w.label("3V3_D", (X_3V3D_LABEL, dy), 180)
-w.path("3V3_D", (X_3V3D_TAP, dy), "TP14.1")
+w.path("3V3_D", "J2.18", (X_3V3D_TAP, dy), "TP14.1")
 
 x1, y1 = w.p("J1.20")
 x2, y2 = w.p("J2.20")

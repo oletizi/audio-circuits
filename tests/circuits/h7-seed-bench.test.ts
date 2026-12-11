@@ -14,8 +14,9 @@ import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts
 import type { Component, Network } from "../../lib/model/index.ts"
 import { checkInterface } from "../../circuits/h7-platform/interface-check.ts"
 import {
-  BOARD_SOCKETS, DESIGNATORS, NOTES, PAGE_GROUPS, PAGE_NOTES, SOCKET_ONLY_NETS, drawingPages, h7SeedBench,
+  BOARD_SOCKETS, DESIGNATORS, NOTES, PAGE_GROUPS, PAGE_NOTES, SOCKET_ONLY_NETS, drawingPages, h7SeedBench, prunedNetNames,
 } from "../../circuits/h7-seed-bench/board.ts"
+import { withNetsRenamed } from "../../circuits/h7-seed-bench/uncrossed-ports.ts"
 import { RELAY_CONTACTS } from "../../circuits/h7-seed-bench/blocks/bypass.ts"
 import { USB_LINKS } from "../../circuits/h7-seed-bench/blocks/io.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-bench/footprint-library.ts"
@@ -78,7 +79,9 @@ describe("the board", () => {
   })
 
   test("checkInterface(prototype): every contract pin as the contract maps it, pins 16-19 on the Seed audio nets", () => {
-    expect(checkInterface(BOARD, "prototype", BOARD_SOCKETS).mismatches).toEqual([])
+    // Pin 38's net is seed_3V3_D since G343 pruned its port (R37e); the check is told of that rename, and of nothing else.
+    expect(checkInterface(withNetsRenamed(BOARD, prunedNetNames()), "prototype", BOARD_SOCKETS).mismatches).toEqual([])
+    expect(checkInterface(BOARD, "prototype", BOARD_SOCKETS).mismatches).toEqual(['contract pin 38 (J_MOD_B pad 18): expected net "3V3_D", found "seed_3V3_D"'])
   })
 
   test("the socket-only nets are root ports reached by one socket pad and nothing else", () => {

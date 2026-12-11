@@ -47,20 +47,6 @@
   },
   {
    "op": "delete_object",
-   "uuid": "e26277e8-7101-5abf-b3ae-8dfe48591259"
-  },
-  {
-   "op": "add_net_label",
-   "name": "VIN_9V",
-   "at": [
-    3100,
-    2200
-   ],
-   "scope": "hierarchical",
-   "rotation": 90
-  },
-  {
-   "op": "delete_object",
    "uuid": "22a99950-cf7f-520c-81d9-f75b420f9092"
   },
   {

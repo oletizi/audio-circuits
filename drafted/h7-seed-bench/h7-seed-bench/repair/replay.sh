@@ -32,7 +32,7 @@ fail() {
 }
 
 # The drafts make draw writes, one per block, in Network.blocks order.
-BLOCKS="power seed bypass audio_in audio_out codec codec_sup sai_iso adc_drv supply diff panel io"
+BLOCKS="power seed bypass audio_in audio_out panel io"
 draft_sha() {
   case "$1" in
     power) echo 4a58fc3493222083fc6848c0915f34eda2f036f4ded9e1d525308860623fcac9 ;;
@@ -40,12 +40,6 @@ draft_sha() {
     bypass) echo adcd1309e3c9f8627bf1421335a16bbc7ec51ea5bf3df86f1c7501e0e511b761 ;;
     audio_in) echo 05c75e5d81bf2a182ecc6c067f7e55e1cee2360bf213f518f3b2c34dbd30497c ;;
     audio_out) echo def20cad90f7d69aec1e11d5f6a0540e1009a52c80855e640e3fb10df398b24e ;;
-    codec) echo 9c71ebe3d7e0f0e0aa5dd7478146143c53aa994f9c155af1e790af5efc2235cf ;;
-    codec_sup) echo 0b5ae49f8b24b522017257d661ff4799cfd2fe57ebb5331a06658e0b447ef31f ;;
-    sai_iso) echo fbae0fd1b4522b6a32d930992619760b10abef928c7479c7627f21b886fe862f ;;
-    adc_drv) echo d1ab73ae00926e038120d75aea31be866d68e0eefe8755e3e0268a0eb550fb9d ;;
-    supply) echo f67d3da9e18b575bc6912cfdf4d05d3b1bdd07f52dbbb35daa4ff6ac40ba86a2 ;;
-    diff) echo 7863c707c3252eccae9a712f9bb9b220d4f2ce94d0aa36d647879fb951f9c6a1 ;;
     panel) echo 34c2d7cab4141687201f039bee2fd5e29f62272d62005bb7cd3c0e7f22d60cd9 ;;
     io) echo e05a72befc2127f8ba29ff497bea2f51e90cfbdcc3e0c511b6848293ccf942ea ;;
     *) fail "no draft sha256 recorded for block $1" ;;
@@ -53,28 +47,22 @@ draft_sha() {
 }
 page_sha() {
   case "$1" in
-    power) echo 5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3 ;;
-    seed) echo 95b74408f80253b3587353f22c666153b6a14ede062c5cfa8e2cbe82c8e75580 ;;
+    power) echo 757b384fad032c933d1a7b08eda395bea57b9716d27ca1221bbce40a0b632d51 ;;
+    seed) echo b11ef0787ae1cb1f8a74439c2112a809a7c4c103436bb25467f756218bcc36d0 ;;
     bypass) echo ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb ;;
-    audio_in) echo 50bbf04eb309d4a84f3015bd2716dc8c329174e5031be6d60a6b4998d0144228 ;;
-    audio_out) echo fd1c0753084fba2e2851907e25fe36ec917328d7a007b64aa17bf3dbc1c315a2 ;;
-    codec) echo 23b521877f5996ab0722037a2d1a967e6ba3d73f14bb9a8a1f0df4a0cb60b12e ;;
-    codec_sup) echo c125a9faf3fd4d2c66614bfd700af027110bb2c55f24009aaec4cd48d02538e4 ;;
-    sai_iso) echo 73b6f59f3185ef09624776f8617969fa2a7c4ab4de5f98b9aae44a1e6e4ed44f ;;
-    adc_drv) echo 5b17a0a4d8f749217b09a1f637cde9963f920e83bb964233d329291037fce2ec ;;
-    supply) echo 941d0129bdcbd209c396ae2f9ece67a7360f4419b8ac2006a697b97ee0fe2e11 ;;
-    diff) echo 4c45f29586114e9d585efcb95aa07ae1b811c8aee1b313ebc6988c6a56474a76 ;;
+    audio_in) echo 719ad34828050959fd102ff5dcb9254230d5c9a5d905541e45de17d0ceb101fb ;;
+    audio_out) echo 389e7a42c6127bc4277bf13dfd6b74e9692643f6c10d9248e340509fadf0683a ;;
     panel) echo f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b ;;
     io) echo fca26b4e9478a64946b4dcfdf41edabb931c1deaddba9ac8646f6e0c5830f8d0 ;;
     *) fail "no page sha256 recorded for block $1" ;;
   esac
 }
 ROOT_BLANK=78afd36225d2776f8ed638552b1a74ed89ecfd0b4f802d149da37e456b4c59ac
-ROOT=51e9023df2180a5f7c157a6c311dc5dab5dce6dd7a9304521cbb81213dd6bc36
+ROOT=c2b37ccfdb405cbb224f340709a1fbde3ff47630953894bbd8dc6f76c97258b3
 # The project file in two stages: kicad-pro.ts's, the pages' own (the owner's 2026-12-08 verdict cites it), then
 # board-settings.ts's, which adds the board's settings (plan Task 7, after that verdict and not covered by it).
 PAGES_PRO=b114d7ad32fc7e41be5eeda3fd7c8ae07e81335dbc094f587dbe4aa7a9de300a
-ROOT_PRO=974f3f0265465dc85bbfb16284c443600c785caa9133c4d14353f095f60eb8ec
+ROOT_PRO=588ac26091fe50c27e50817b7e79983657dc6b44c187176aff27b759421c2ce9
 
 [ "$#" -eq 1 ] || fail "expected one argument, a new or empty work directory; got $#"
 mkdir -p "$1"
@@ -181,8 +169,8 @@ for b in $BLOCKS; do
   repair_block "$b"
 done
 
-# 4. The root, as the box version's: assemble-root.ts's starting text and op-list, the six root-held
-#    PWR_FLAGs (root-flags.ts, tools/pwr-flag-homes.ts), their references renamed #FLG01 to #FLG06,
+# 4. The root, as the box version's: assemble-root.ts's starting text and op-list, the three root-held
+#    PWR_FLAGs (root-flags.ts, tools/pwr-flag-homes.ts; six until G343), their references renamed #FLG01 to #FLG03,
 #    every sheet pin's name justified into its box, and the .kicad_pro (no exclusion). Every block
 #    sheet must be unchanged by it.
 mkdir -p "$work/repair/root"
@@ -195,7 +183,7 @@ apply "$board.kicad_sch" root/01-assemble.json
 (cd "$root" && bun "$pages/root-flags.ts" "$drafted") > "$work/repair/root/02-pwr-flags.json" || fail "root-flags.ts failed"
 same root/02-pwr-flags.json
 apply "$board.kicad_sch" root/02-pwr-flags.json
-python3 "$pages/root_flag_refs.py" "$work/$board.kicad_sch" 6 || fail "root_flag_refs.py failed"
+python3 "$pages/root_flag_refs.py" "$work/$board.kicad_sch" 3 || fail "root_flag_refs.py failed"
 python3 "$root/draughting/repair/root_pin_justify.py" "$work/$board.kicad_sch" "$work/repair/root/01-assemble.json" || fail "root_pin_justify.py failed"
 check "$board.kicad_sch" "root, blank to step 5" "$ROOT"
 cmp -s "$work/$board.kicad_sch" "$drafted/$board.kicad_sch" || fail "the replayed $board.kicad_sch differs from the committed root"

@@ -4,37 +4,11 @@
  "target_file": "h7-seed-bench.kicad_sch",
  "ops": [
   {
-   "op": "place_pwr_flag",
-   "at": [
-    1500,
-    800
-   ],
-   "rotation": 0
-  },
-  {
-   "op": "add_net_label",
-   "name": "5V_A_CODEC",
-   "at": [
-    5650,
-    700
-   ],
-   "scope": "local",
-   "rotation": 180
-  },
-  {
-   "op": "place_pwr_flag",
-   "at": [
-    5650,
-    700
-   ],
-   "rotation": 0
-  },
-  {
    "op": "add_net_label",
    "name": "GND",
    "at": [
-    5600,
-    2600
+    7450,
+    700
    ],
    "scope": "local",
    "rotation": 180
@@ -42,32 +16,24 @@
   {
    "op": "place_pwr_flag",
    "at": [
-    5600,
-    2600
+    7450,
+    700
    ],
    "rotation": 0
   },
   {
    "op": "place_pwr_flag",
    "at": [
-    3500,
-    3300
-   ],
-   "rotation": 180
-  },
-  {
-   "op": "place_pwr_flag",
-   "at": [
     1500,
-    4600
+    4500
    ],
    "rotation": 180
   },
   {
    "op": "place_pwr_flag",
    "at": [
-    5600,
-    3500
+    7450,
+    1500
    ],
    "rotation": 180
   }

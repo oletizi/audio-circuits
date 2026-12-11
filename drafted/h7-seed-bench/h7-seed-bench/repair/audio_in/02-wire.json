@@ -596,19 +596,6 @@
      3200
     ],
     [
-     6300,
-     3200
-    ]
-   ]
-  },
-  {
-   "op": "add_wire",
-   "vertices": [
-    [
-     5950,
-     3200
-    ],
-    [
      5950,
      3100
     ]
@@ -1363,19 +1350,6 @@
      5400
     ],
     [
-     6300,
-     5400
-    ]
-   ]
-  },
-  {
-   "op": "add_wire",
-   "vertices": [
-    [
-     5950,
-     5400
-    ],
-    [
      5950,
      5300
     ]
@@ -2105,21 +2079,7 @@
    "op": "add_junction",
    "at": [
     5950,
-    3200
-   ]
-  },
-  {
-   "op": "add_junction",
-   "at": [
-    5950,
     3700
-   ]
-  },
-  {
-   "op": "add_junction",
-   "at": [
-    5950,
-    5400
    ]
   },
   {
@@ -2319,16 +2279,6 @@
   },
   {
    "op": "add_net_label",
-   "name": "CODEC_IN_L",
-   "at": [
-    6300,
-    3200
-   ],
-   "scope": "local",
-   "rotation": 0
-  },
-  {
-   "op": "add_net_label",
    "name": "VMID_PROTO",
    "at": [
     3400,
@@ -2353,16 +2303,6 @@
    "at": [
     8550,
     4200
-   ],
-   "scope": "local",
-   "rotation": 0
-  },
-  {
-   "op": "add_net_label",
-   "name": "CODEC_IN_R",
-   "at": [
-    6300,
-    5400
    ],
    "scope": "local",
    "rotation": 0

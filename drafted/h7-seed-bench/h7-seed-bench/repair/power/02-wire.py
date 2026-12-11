@@ -6,6 +6,7 @@ refused.
 
 usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out> > 02-wire.json
 """
+import json
 import pathlib
 import sys
 
@@ -49,14 +50,15 @@ w.path("VIN_MOD", "D1.1", (X_TP_MOD, Y_MOD), (X_MOD_LABEL, Y_MOD))
 w.path("VIN_MOD", (X_TP_MOD, Y_MOD), "TP4.1")
 w.label("VIN_MOD", (X_MOD_LABEL, Y_MOD), 0)
 
-# VIN_9V: D2's cathode east past C1, C2, the label stub and U1's drop to U2's drop.
+# VIN_9V: D2's cathode east past C1, C2, the flag stub and U1's drop to U2's drop. Since G343 VIN_9V is the block's
+# own net (its port was pruned, ruling R37e): the stub that carried its label carries its PWR_FLAG, appended to this
+# op-list below (`VIN_9V_FLAG`).
 w.path("VIN_9V", "D2.1", (w.x("C1.1"), Y_VIN), (w.x("C2.1"), Y_VIN), (X_VIN_LABEL, Y_VIN), (X_U1_DROP, Y_VIN),
        (X_TP_VIN, Y_VIN), (X_U2_DROP, Y_VIN))
 w.path("VIN_9V", (X_TP_VIN, Y_VIN), "TP3.1")
 for pin in ("C1.1", "C2.1"):
     w.path("VIN_9V", (w.x(pin), Y_VIN), pin)
 w.path("VIN_9V", (X_VIN_LABEL, Y_VIN), (X_VIN_LABEL, Y_VIN_LABEL))
-w.label("VIN_9V", (X_VIN_LABEL, Y_VIN_LABEL), 90)
 w.path("VIN_9V", (X_U1_DROP, Y_VIN), (X_U1_DROP, Y_REG), "U1.1")
 w.path("VIN_9V", (X_U2_DROP, Y_VIN), (X_U2_DROP, Y_REG), "U2.1")
 
@@ -103,4 +105,13 @@ for pin in loops:
     w.path("GND", (w.x(pin), Y_GND), pin)
 w.path("GND", (X_GND_LABEL, Y_GND), *sorted({(w.x(p), Y_GND) for p in drops + loops}))
 w.label("GND", (X_GND_LABEL, Y_GND), 180)
-print(w.op_list(sys.argv[3], TITLE, title_block, sys.argv[4]))
+# VIN_9V's single PWR_FLAG (G343). U1's and U2's IN pins (pin 1 of each) are KiCad power inputs and nothing on the board
+# has a power output on VIN_9V (D2's cathode, C1, C2 and TP3 are passive). Until G343 VIN_9V was this block's port and its
+# flag was on the root (../tools/pwr-flag-homes.ts); its port pruned (ruling R37e), VIN_9V is this page's own net, so the
+# flag comes here (PRIVATE_FLAGS), as the h7 module's power page flags its VIN_BUCK (ruling CR-MODULE-PWR-FLAGS). It sits
+# on the top of the stub that carried VIN_9V's label, pointing up. It is in this op-list, not an op-list 03 of its own,
+# because akcli refuses a wire end nothing joins, and the stub's top is joined only by the flag.
+VIN_9V_FLAG = {"op": "place_pwr_flag", "at": [X_VIN_LABEL, Y_VIN_LABEL], "rotation": 0}
+listing = json.loads(w.op_list(sys.argv[3], TITLE, title_block, sys.argv[4]))
+listing["ops"].append(VIN_9V_FLAG)
+print(json.dumps(listing, indent=1))
