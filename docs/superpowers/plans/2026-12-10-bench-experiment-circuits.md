@@ -895,8 +895,25 @@ test("RANGE's travel reaches the figures the design tabulates", () => {
   // 3800 -> 134.8 ms, 9175 ohm; 21200 -> 339.4 ms, 27027 ohm. Sink off -> 568.3 ms.
 })
 test("the equivalent resistance crosses the recommended-conditions boundary inside the travel", () => {
-  // 9.2 kOhm is crossed near rangeFraction 0.13, not near the top: the reach past the
-  // clock ceiling is about 2.0x and not 2.95x, which is the cost D2 imposes.
+  // 9.2 kOhm is crossed near rangeFraction 0.131, which Task 5 reproduced. The figure is
+  // read through tests/circuits/pt2399-datasheet.ts, not written here: DATASHEET.md:384
+  // states it in the same sentence as the 1K that noteFiveFloorOhms() already reads.
+  //
+  // THE DIRECTION, because this plan stated it backwards and the inversion matters: lower
+  // resistance means a faster clock, so R >= 9.2K is INSIDE recommended conditions and
+  // R < 9.2K is outside them (DATASHEET.md:377-379). Equivalent resistance RISES with
+  // rangeFraction, so it is the BOTTOM eighth of RANGE's travel that runs the chip past its
+  // recommended clock ceiling, and the rest of the rotation that stays inside.
+  //
+  // AND THE "about 2.0x and not 2.95x" THIS LINE USED TO CARRY IS STRUCK, not corrected,
+  // because no reading of the model produces it. Task 5 found that top / boundary is 2.93
+  // to 2.94 - so the 2.95x the clause was DENYING is the figure that reproduces, and the
+  // 2.0x it asserted instead cannot be derived from any quantity here. A figure in prose is
+  // a transcription with a date on it, and this one was wrong on the day it was written.
+  // What belongs here is a comparison between two computed quantities rather than a quoted
+  // ratio: assert top / boundary, and assert that the sweep's reach in equivalent resistance
+  // is strictly less than R_sense's own ratio - 8.1x against 17.7x - which is what D2 and
+  // R10 actually cost and cannot go stale.
 })
 test("every delay the sink can reach lands inside the span Table 1 tabulates", () => {
   const rows = tableOne()
