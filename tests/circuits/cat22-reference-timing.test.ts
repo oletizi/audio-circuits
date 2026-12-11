@@ -8,7 +8,7 @@ import { jobRecordKeys, planJobs, runJob } from "../../tools/cat22-reference/job
 import type { Job, RunDeps } from "../../tools/cat22-reference/jobs.ts"
 import type { SettledPoint } from "../../tools/cat22-reference/settled.ts"
 import {
-  C6_RECORD_SCHEMA, C6_SEQUENCES, c6RecordKey, c6Steps, classifyCrossing, envelope, measureStep, relativeSpread, stepTimes, validTime,
+  C6_RECORD_SCHEMA, C6_SEQUENCES, c6RecordKey, c6Steps, classifyCrossing, envelope, measureStep, relativeSpread, stepTimes, validTime, withSavedNodes,
 } from "../../tools/cat22-reference/timing.ts"
 import type { C6Record, C6Step, Crossing, Envelope } from "../../tools/cat22-reference/timing.ts"
 
@@ -152,6 +152,14 @@ describe("stepTimes", () => {
 
   test("a step with no change throws", () => {
     expect(() => stepTimes(synthetic(() => PRE), AT, HZ)).toThrow(/no change to time/)
+  })
+
+  test("the deck saves only the read node, before its .tran line", () => {
+    const deck = "* title\nR1 a b 1k\n.tran 1e-6 1 0 1e-6\n.end"
+    expect(withSavedNodes(deck, ["pin_4"])).toBe("* title\nR1 a b 1k\n.save v(pin_4)\n.tran 1e-6 1 0 1e-6\n.end")
+    expect(() => withSavedNodes("* title\n.end", ["pin_4"])).toThrow(/one \.tran line/)
+    expect(() => withSavedNodes(".tran 1 2\n.tran 1 2\n.end", ["pin_4"])).toThrow(/one \.tran line/)
+    expect(() => withSavedNodes(".save v(x)\n.tran 1 2\n.end", ["pin_4"])).toThrow(/already/)
   })
 
   test("a step between equal levels throws before simulating", async () => {

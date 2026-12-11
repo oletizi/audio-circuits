@@ -304,6 +304,22 @@ function wholeCycles(seconds: number, frequencyHz: number, label: string): void 
   }
 }
 
+// The deck with a `.save` of only `nodes`, before its `.tran` line. Without it the engine
+// keeps every vector of the deck (about 300) over the 4 s saved span: measured, 4.6 GB at
+// 1 kHz, and a heap allocation failure at 5 kHz. With it, 0.6 and 0.75 GB, same values.
+export function withSavedNodes(netlist: string, nodes: readonly string[]): string {
+  const lines = netlist.split("\n")
+  if (lines.some((l) => l.trim().toLowerCase().startsWith(".save"))) {
+    throw new Error("withSavedNodes: the deck already has a .save line")
+  }
+  const tran = lines.flatMap((l, i) => (l.trim().toLowerCase().startsWith(".tran ") ? [i] : []))
+  const at = tran[0]
+  if (at === undefined || tran.length !== 1) {
+    throw new Error(`withSavedNodes: the deck must hold exactly one .tran line, found ${tran.length}`)
+  }
+  return [...lines.slice(0, at), `.save ${nodes.map((n) => `v(${n})`).join(" ")}`, ...lines.slice(at)].join("\n")
+}
+
 // One C6 record: one transient from the step's starting level to its end level.
 export async function measureStep(variant: VariantId, perturbation: Perturbation, frequencyHz: number,
   step: C6Step): Promise<C6Record> {
@@ -323,7 +339,8 @@ export async function measureStep(variant: VariantId, perturbation: Perturbation
     kind: "steppedSine", amplitudeBefore: peak(step.fromDbv), amplitudeAfter: peak(step.toDbv),
     frequencyHz, atSeconds: C6_STEP_AT_SECONDS,
   }, settings)
-  const [output] = await runTransient({ netlist: deck.netlist, nodes: [deck.outputNode], settings })
+  const nodes = [deck.outputNode]
+  const [output] = await runTransient({ netlist: withSavedNodes(deck.netlist, nodes), nodes, settings })
   if (output === undefined) throw new Error("measureStep: the transient returned no pin 4 trace")
   const env = envelope(output, frequencyHz)
   const pre = windowSettling(env, C6_STEP_AT_SECONDS, frequencyHz)
