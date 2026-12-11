@@ -89,6 +89,27 @@
 #   window, the courtyards_overlap DRC errors. Now the whole zone is swept at
 #   each clearance before the next lower one. Decision:
 #   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-SEARCH-WINDOW.
+# route-hands-off.patch - route.py honours a "!"-negated --nets name in its
+#   own routing (never routed, never a rip candidate), but the in-run plane
+#   finalize's pad-tap rip-up, its join sub-run and the reconcile sub-runs did
+#   not: on the 405 x 108 R33c proof the /GND repair ripped three nets the
+#   second pass excluded (/VIN_9V, /XO_OUT, Net-(U8-BCK1)). The patch resolves
+#   the hands-off set once (the negations, plus any handed down), stashes it
+#   on the board and forwards it to every sub-run; no pass rips a hands-off
+#   net, and a net left open behind one is named (HANDS-OFF). A narrow
+#   backport of upstream #1621 (b2466d57d, first in v0.23.9; v0.24.18 and
+#   the default branch carry hands_off_nets). Decision:
+#   docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-HANDS-OFF.
+#
+# via-pad-bridge-floor.patch - close_soft_joints' via->pad graze bridge took
+#   a literal 0.127 mm when its caller's config carried no track width, under
+#   a 0.25 mm --fab-overrides floor: a /GND bridge at 0.127 at U8 pad 8 on the
+#   R33c proof, refused by routed-survey and KiCad's track_width. The width is
+#   now the config's, else the active tier's nominal track (0.127 only where
+#   no overrides apply, as before), and a bridge narrower than the fab floor
+#   is not laid and is named. Not fixed upstream: v0.24.18 and the default
+#   branch still read `or 0.127`. Decision: docs/h7-seed-bench/decisions.md,
+#   CR-BENCH-ENGINE-BRIDGE-FLOOR.
 url    https://github.com/drandyhaas/KiCadRoutingTools.git
 tag     v0.21.3
 commit  749cfa8333765288a807f825064b68015fd10ea9
@@ -99,3 +120,5 @@ patch   tools/krt/patches/place-seed-decaps.patch
 patch   tools/krt/patches/place-edge-zones.patch
 patch   tools/krt/patches/place-exclusive-zones.patch
 patch   tools/krt/patches/place-zone-search.patch
+patch   tools/krt/patches/route-hands-off.patch
+patch   tools/krt/patches/via-pad-bridge-floor.patch

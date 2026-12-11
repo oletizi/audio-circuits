@@ -166,7 +166,8 @@ const landed = (out: ProbeOut, cap: string): number => {
 
 test("krt.pin names the placer patches after the three floor patches, in order", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
-  expect(pin.patches.slice(3)).toEqual(PLACER_PATCHES)
+  // The two router patches after them are tests/krt/route-hands-off-patch.test.ts's.
+  expect(pin.patches.slice(3, 7)).toEqual(PLACER_PATCHES)
 })
 
 for (const seed of [1, 2, 3]) {

@@ -1,0 +1,47 @@
+diff --git a/py_router/pcb_modification.py b/py_router/pcb_modification.py
+index 4e644b1cd..09268fabe 100644
+--- a/py_router/pcb_modification.py
++++ b/py_router/pcb_modification.py
+@@ -571,8 +571,26 @@ def close_soft_joints(results, pcb_data: PCBData, scope_net_ids, config,
+     # healthy dogbone) are skipped.
+     via_pad_conns = []
+     # Some plane-flow callers pass a minimal namespace config with no
+-    # track_width (only clearance); fall back to the stock default.
+-    _vp_tw = getattr(config, 'track_width', 0) or 0.127
++    # track_width (only clearance). Patch carried by digital-pedal-platform
++    # (tools/krt/patches/via-pad-bridge-floor.patch): that used to fall back
++    # to a literal 0.127 -- the 2-layer 'standard' tier's track -- under a
++    # --fab-overrides floor of 0.25, laying sub-floor copper (a /GND bridge
++    # at 0.127 mm on the h7 Seed bench). The bridge width is now the
++    # configured width when there is one, else the active tier's NOMINAL
++    # track (fab_floors: 0.127 on a 2-layer 'standard' board with no
++    # overrides, exactly as before; the override file's track under
++    # --fab-overrides); and a bridge the pad or via cannot
++    # carry at the fab floor (fab_floor_for_param, the deepest the active
++    # tier may make) is not laid, and is named.
++    from fab_tiers import fab_floors as _ff_vp, fab_floor_for_param as _ffp_vp
++    _ncu_vp = len(getattr(pcb_data.board_info, 'copper_layers', None) or [])
++    if _ncu_vp == 0:
++        raise RuntimeError(
++            "via->pad graze bridge: the board declares no copper layers, so "
++            "the fab track floor for the bridge width cannot be resolved")
++    _vp_floor = _ffp_vp('track_width', _ncu_vp) or 0.0
++    _vp_tw = (getattr(config, 'track_width', 0)
++              or _ff_vp(_ncu_vp)['track_width'])
+     for vp_net, vlist in via_by_net.items():
+         if scope_net_ids is not None and vp_net not in scope_net_ids:
+             continue
+@@ -615,6 +633,13 @@ def close_soft_joints(results, pcb_data: PCBData, scope_net_ids, config,
+                 if served:
+                     continue
+                 w2 = min(_vp_tw, p.size_x, p.size_y, 2 * vr)
++                if w2 < _vp_floor - 1e-9:
++                    _vpn = getattr(pcb_data.nets.get(vp_net), 'name', vp_net)
++                    print(f"  Via->pad bridge NOT laid: {_vpn} via at "
++                          f"({vx:.3f}, {vy:.3f}) to pad {p.component_ref}."
++                          f"{p.pad_number} would be {w2:.3f} mm, below the "
++                          f"fab track floor {_vp_floor:g} mm")
++                    continue
+                 if not clears(vp_net, vx, vy, p.global_x, p.global_y,
+                               vp_layer, w2):
+                     continue  # bridge would graze foreign copper: leave for DRC

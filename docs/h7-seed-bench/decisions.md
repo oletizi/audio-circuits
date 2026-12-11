@@ -936,3 +936,55 @@ A SECOND ENGINE FINDING, SAME RUN: routed-survey and KiCad's track_width both re
 --fab-overrides floor, the R29 / R32 class (CR-BENCH-ENGINE-STRAPS covers the region-join straps, not this path). Not diagnosed
 further and not patched.
 
+CR-BENCH-ENGINE-HANDS-OFF
+
+Controller ruling R33d (fix round 3), implemented: a net the route step's --nets excludes is hands-off in EVERY pass of that
+route.py call. route.py's own routing already honoured "!" (not routed, not a pre-existing rip candidate), but the in-run /GND
+plane finalize did not: on the R33c proof its pad repair ripped /XO_OUT, /5V_A_CODEC and /3V3_CODEC for U8 pad 8 and its
+improvement gate shipped /VIN_9V, /XO_OUT and Net-(U8-BCK1) broken, all excluded. Two more doors were found while building the
+test: the finalize's guaranteed-join sub-run (a batch_route call that sees none of the caller's patterns) registered the
+excluded net as a pre-existing rip candidate and ripped it, and the end-of-run reconcile sub-run filtered its self-granted
+--rip-existing-nets authority against the EXPANDED net list, in which no "!" survives. UPSTREAM, checked by `git show` only:
+upstream fixed the class in #1620/#1621, commit b2466d57d ("the plane finalize never rips a poured net or a net --nets
+negates"), first in v0.23.9; v0.24.18 and the default branch (edefed320) carry repair_planes(hands_off_nets=...) and
+protected_nets.stash_hands_off. Not re-pinned (R33's reasoning). The repository carries tools/krt/patches/route-hands-off.patch,
+the eighth krt.pin line, a narrow backport: batch_route resolves the hands-off set once against the board (every "!"-negated
+--nets name, plus any handed down), stashes it on the board (pcb_data._hands_off_names, the channel a sub-run sharing the board
+reads) and forwards it to the reconcile sub-runs (a new batch_route parameter, hands_off_nets); no pre-existing candidacy,
+--rip-existing-nets match or reconcile self-grant takes a hands-off net; repair_planes takes hands_off_nets, joins them to its
+never-rip set, and names a pad it then leaves untapped ("HANDS-OFF: pad ... left untapped; hands-off net(s) within ...mm were not
+ripped: ..."); and a route blocked by hands-off copper says so ("HANDS-OFF: <net> is walled in by hands-off net(s) ..."). Tests:
+tests/krt/route-hands-off-patch.test.ts runs the real route_planes.py and route.py on a throwaway board (a ground pad ringed by an
+already-routed net XRING, routed `--nets * !XRING`): XRING keeps all 7 segments and the HANDS-OFF line names it; measured on the
+engine without the patch, the join sub-run ripped XRING and the output kept 5 of its 7 segments.
+What changes for the box (R33a): nothing unless a run passes a "!" pattern; the runner's second pass does, on the box as on the
+bench, and there it keeps the plane finalize off the nets the first pass connected - the R33c intent. No box criterion is a
+routing rule this loosens. A box run is refused before seeding today (R30), so none has routed either way.
+Cost if wrong: a ground pad whose only tap route crosses a hands-off net stays untapped and named, where before the net would have
+been ripped and (usually) re-routed; the pour may then leave that pad open, which the DRC's unconnected items and kept-parts show.
+
+CR-BENCH-ENGINE-BRIDGE-FLOOR
+
+Controller ruling R33e (fix round 3), implemented: the engine never lays copper below the fab floor (R29, R32). The R33c proof's
+/GND track 0.127 mm wide at U8 pad 8 (via at 282.6, 52.675 to the pad centre) came from pcb_modification.close_soft_joints, the
+via->pad graze bridge (#470 class 1): its width was `getattr(config, 'track_width', 0) or 0.127`, and the plane flow calls it
+with a minimal config carrying no track width, so it fell back to the literal 0.127 - the 2-layer 'standard' tier's track - under
+the 0.25 mm --fab-overrides floor. UPSTREAM, checked by `git show` only: v0.24.18 and the default branch (edefed320) still read
+`or 0.127` (pcb_modification.py:791). The repository carries tools/krt/patches/via-pad-bridge-floor.patch, the ninth krt.pin
+line: the width is the config's when it has one, else the active tier's nominal track from fab_floors (the installed
+--fab-overrides value, 0.25 on both h7 boards; 0.127 on a 2-layer board with no overrides, exactly as before), and a bridge the
+pad or via cannot carry at the fab floor (fab_floor_for_param('track_width'), the floor the CLI installed) is not laid and is
+named ("Via->pad bridge NOT laid: ..."). No width is typed. Tests: tests/krt/route-hands-off-patch.test.ts calls the engine's own
+close_soft_joints under a 0.25 mm floor: a 1.0 mm pad gets a 0.25 mm bridge, a 0.2 mm pad gets none and a named line; measured
+on the engine without the patch, both got 0.127.
+What changes for the box (R33a): its approved route-fab-floor.txt sets the same 0.25 mm track, so a box run's bridges are held to
+its own floor instead of 0.127; its routed-survey check would refuse the 0.127 copper. No box criterion is loosened.
+Cost if wrong: a grazing via that only a sub-floor bridge could join stays joined only through other copper, or open and named.
+
+KEPT-PARTS 41 -> 70 ON THE R33c PROOF, counted from kept-parts.txt (per pad on a kept part, the check's unit): 48 of the 70 are
+/GND, and they are ONE island: Q2.1 and Q2.2 unjoined from the rest of /GND, reported once on each of the 46 kept /GND pads
+("not joined ... to 2 of the net's 159 other pad(s) (Q2.1, Q2.2)") and on Q2.1, Q2.2 themselves (KiCad counts it as one
+unconnected item). The other 22 are 7 nets (Net-(U16A-+IN_A) 4, Net-(U8-LRCK1) 3, Net-(U8-BCK1) 3, /XO_OUT 3, /VIN_9V 3,
+/VOUTR- 2, /VOUTR+ 2, /VOUTL+ 2) against run-fix1's 41 on 8 nets (/3V3_CODEC 18, /5V_A_CODEC 9, Net-(U15-FB) 4, /VINL 3, ...).
+So the rise is a counting unit, not 29 more open connections: one 2-pad ground island seen from every kept ground pad.
+

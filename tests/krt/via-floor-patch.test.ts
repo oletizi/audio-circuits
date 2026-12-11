@@ -54,8 +54,10 @@ test("every committed patch applies, in krt.pin order, to the pinned commit's ow
     const files = [
       "py_router/route.py", "py_placer/placement/quench.py", "py_router/kicad_oracle.py",
       "py_placer/placement/seeder.py", "py_placer/place_seed.py", "py_placer/placement/groups.py",
+      "py_router/repair_planes.py", "py_router/routing_diagnostics.py", "py_router/pcb_modification.py",
     ]
-    const archive = spawnSync("git", ["-C", engineDir(REPO), "archive", "--format=tar", pin.commit, ...files])
+    // The tar of these files passes Node's default 1 MB spawnSync buffer; a larger one is given, not a truncated read.
+    const archive = spawnSync("git", ["-C", engineDir(REPO), "archive", "--format=tar", pin.commit, ...files], { maxBuffer: 64 * 1024 * 1024 })
     if (archive.status !== 0) {
       throw new Error(`git archive of ${pin.commit} from ${engineDir(REPO)} failed: ${String(archive.stderr)}. Run \`make krt\`.`)
     }

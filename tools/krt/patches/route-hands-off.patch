@@ -1,0 +1,184 @@
+diff --git a/py_router/repair_planes.py b/py_router/repair_planes.py
+index 5463ebde5..4f3cedbf8 100644
+--- a/py_router/repair_planes.py
++++ b/py_router/repair_planes.py
+@@ -763,6 +763,11 @@ def repair_planes(
+     # clearance. None (default) auto-reads the persisted .kicad_pro record;
+     # explicit values win (the #562 finalize forwards its resolved value).
+     same_net_pad_clearance: Optional[float] = None,
++    # Patch carried by digital-pedal-platform (route-hands-off.patch, after
++    # upstream #1621): the calling route step's hands-off nets (its --nets
++    # negations). Never ripped as a tap blocker; a pad that cannot be tapped
++    # without one is reported by name.
++    hands_off_nets: Optional[List[str]] = None,
+ ) -> Tuple[int, int]:
+     """
+     Route between disconnected regions in power plane zones.
+@@ -1151,6 +1156,19 @@ def repair_planes(
+     # Plane nets are never ripped to clear a blocker (--rip-blocker-nets); only
+     # signal nets are, and they are left unrouted for a subsequent route.py pass.
+     plane_net_ids = set(unique_nets.keys())
++    # route-hands-off.patch: the caller's hands-off nets join the never-rip set.
++    _off_names = (set(hands_off_nets or ())
++                  | set(getattr(pcb_data, '_hands_off_names', None) or ()))
++    if _off_names:
++        pcb_data._hands_off_names = set(_off_names)
++    _off_ids = ({nid for nid, n in pcb_data.nets.items()
++                 if n.name in _off_names} - plane_net_ids)
++    if _off_ids and rip_blocker_nets:
++        _ex = sorted(pcb_data.nets[i].name for i in _off_ids)[:4]
++        print(f"  {len(_off_ids)} net(s) the step's --nets excludes kept out "
++              f"of blocker rip-up ({', '.join(_ex)}"
++              f"{'...' if len(_off_ids) > 4 else ''})")
++    plane_net_ids |= _off_ids
+     # #521: nets protected in the sibling .kicad_pro (length-matched groups,
+     # routed diff pairs) and nets with KiCad-LOCKED copper join the never-rip
+     # set -- a blocker rip here strips the net for a later generic route.py
+@@ -1534,6 +1552,26 @@ def repair_planes(
+                     else:
+                         failed_repair_pads.append(f"{pad.component_ref}.{pad.pad_number} ({net_name})")
+                         print(f"{RED}FAILED{RESET}")
++                        # route-hands-off.patch: name the hands-off nets that
++                        # hold copper within the tap's search reach of this
++                        # pad -- the ones this repair would otherwise have
++                        # been free to rip.
++                        if _off_ids and rip_blocker_nets:
++                            _near = sorted({
++                                pcb_data.nets[o.net_id].name
++                                for o in list(pcb_data.segments) + list(pcb_data.vias)
++                                if o.net_id in _off_ids and min(
++                                    math.hypot(getattr(o, 'x', getattr(o, 'start_x', 0.0)) - pad.global_x,
++                                               getattr(o, 'y', getattr(o, 'start_y', 0.0)) - pad.global_y),
++                                    math.hypot(getattr(o, 'end_x', getattr(o, 'x', 0.0)) - pad.global_x,
++                                               getattr(o, 'end_y', getattr(o, 'y', 0.0)) - pad.global_y))
++                                <= max_search_radius})
++                            if _near:
++                                print(f"    HANDS-OFF: pad {pad.component_ref}."
++                                      f"{pad.pad_number} ({net_name}) left "
++                                      f"untapped; hands-off net(s) within "
++                                      f"{max_search_radius:g}mm were not "
++                                      f"ripped: {', '.join(_near)}")
+                     if (_phase2_immediate and _allow_rip
+                             and len(ripped_net_ids) > _rips_before
+                             and (return_results or not dry_run)):
+diff --git a/py_router/route.py b/py_router/route.py
+index 1aecd193c..12eecc5f1 100644
+--- a/py_router/route.py
++++ b/py_router/route.py
+@@ -444,6 +444,13 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+                 # glob hit without this. None (the GUI, tests) = net_names ARE
+                 # the operator's literal selection (per-net checkboxes).
+                 net_name_patterns: Optional[List[str]] = None,
++                # Patch carried by digital-pedal-platform (tools/krt/patches/
++                # route-hands-off.patch; a narrow backport of upstream #1621,
++                # b2466d57d, v0.23.9): net names this run must leave alone --
++                # the nets the caller's --nets negates ('!/X'). Resolved and
++                # forwarded to the reconcile sub-runs, which do not see the
++                # raw patterns.
++                hands_off_nets: Optional[List[str]] = None,
+                 # #540 item 2: corridor ghosts of nets ripped by an OUTER pass
+                 # (the plane repair) and still awaiting reconnect --
+                 # {net_id: {'new_segments': [...], 'new_vias': [...]}}. Seeded
+@@ -1500,6 +1507,28 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+     # restore machinery applies. Without this, tracks committed by a previous
+     # run are unrippable and every rechained retry dies with
+     # 'no rippable blockers found'.
++    # route-hands-off.patch: the hands-off set, resolved ONCE against this
++    # board -- every '!'-negated --nets name, plus any handed down by an
++    # outer run -- and forwarded to the reconcile sub-runs. A hands-off net
++    # is never a rip candidate in this run: not by pre-existing candidacy,
++    # not by --rip-existing-nets or the reconcile's self-granted authority,
++    # and not by the in-run plane finalize's blocker rip-up.
++    from net_queries import (split_net_patterns as _snp_ho,
++                             net_pattern_matches as _npm_ho)
++    _all_names_ho = {n.name for n in pcb_data.nets.values() if n.name}
++    _, _neg_ho = _snp_ho(list(net_name_patterns or []), _all_names_ho)
++    # Stashed on the board too (upstream #1621's channel): a nested run that
++    # shares this pcb_data -- the plane finalize's join sub-run -- reads it
++    # back here, so it never rips a net the caller's --nets excluded.
++    _hands_off = (set(hands_off_nets or ())
++                  | set(getattr(pcb_data, '_hands_off_names', None) or ())
++                  | {_n for _n in _all_names_ho
++                     if any(_npm_ho(_n, _p) for _p in _neg_ho)})
++    pcb_data._hands_off_names = set(_hands_off)
++    _reconcile_kwargs['hands_off_nets'] = sorted(_hands_off)
++    if _hands_off:
++        print(f"Hands-off (--nets excludes): {len(_hands_off)} net(s) are "
++              f"never ripped this run")
+     existing_rippable: List[int] = []
+     if rip_existing_nets:
+         from net_queries import matches_net_filter
+@@ -1515,6 +1544,10 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+             if not net or not net.name:
+                 continue
+             if matches_net_filter(net.name, rip_existing_nets):
++                if net.name in _hands_off:
++                    print(f"  --rip-existing-nets: {net.name} is hands-off "
++                          f"(--nets excludes it); not ripped")
++                    continue
+                 existing_rippable.append(nid)
+         # #521: protected nets (length-matched groups, routed diff pairs --
+         # recorded in the sibling .kicad_pro by the step that made them) are
+@@ -1676,6 +1709,8 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+                 continue
+             if _pe_seg_count[_nid] > 30 or _pe_via_count.get(_nid, 0) > 6:
+                 continue
++            if _pe_net.name in _hands_off:
++                continue    # route-hands-off.patch
+             # '!'-negated in the caller's --nets = an explicit hands-off
+             # (split_net_patterns keeps active-low literals like '!RESET'
+             # selectable by name, so those don't read as negations here).
+@@ -4131,6 +4166,7 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+                         # custody-restores casualties; KICAD_FINALIZE_RIP=0
+                         # reverts for A/B.
+                         rip_blocker_nets=_finalize_rip9,
++                        hands_off_nets=sorted(_hands_off),
+                         power_nets=power_nets,
+                         power_nets_widths=power_nets_widths,
+                         # #658: the chain's layer economics reach the
+@@ -4211,6 +4247,7 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+                             if config.same_net_pad_clearance > 0 else None),
+                         # Same rip-authority restoration as the GUI leg above.
+                         rip_blocker_nets=_finalize_rip9,
++                        hands_off_nets=sorted(_hands_off),
+                         power_nets=power_nets,
+                         power_nets_widths=power_nets_widths,
+                         # #658: same layer economics as the GUI leg above.
+@@ -4756,6 +4793,8 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+                         continue
+                     if any(_npm103(_bn, _p) for _p in _neg103):
+                         continue                       # negated BY PLAN
++                    if _bn in _hands_off:
++                        continue                       # hands-off (patch)
+                     _bid = next((i for i, nn in pcb_data.nets.items()
+                                  if nn.name == _bn), None)
+                     if _bid is None or _bid in _zone_ids103:
+diff --git a/py_router/routing_diagnostics.py b/py_router/routing_diagnostics.py
+index d03e117a0..f99d2108a 100644
+--- a/py_router/routing_diagnostics.py
++++ b/py_router/routing_diagnostics.py
+@@ -528,10 +528,23 @@ def preexisting_blocker_hint(blocked_cells, config, pcb_data, net_id,
+     if not names:
+         return _ret(prot_txt.lstrip("\n") if prot_txt else "", [])
+     quoted = " ".join(f"'{n}'" for n in names)
++    # route-hands-off.patch (digital-pedal-platform): a wall of hands-off
++    # copper -- nets the step's --nets excludes, never ripped this run -- is
++    # named as such, with the net it leaves open, rather than only offered
++    # as a --rip-existing-nets retry the run will not take.
++    _ho = sorted(set(names)
++                 & set(getattr(pcb_data, '_hands_off_names', None) or ()))
++    _ho_txt = ""
++    if _ho:
++        _own = getattr(pcb_data.nets.get(net_id), 'name', net_id)
++        _ho_txt = (f"HANDS-OFF: {_own} is walled in by hands-off net(s) "
++                   f"{', '.join(_ho)} (the step's --nets excludes them; "
++                   f"they are never ripped), and stays open where they "
++                   f"block it.\n")
+     # The net list appears ONCE, in the retry command -- naming them in the
+     # prose as well doubled a hint that already runs to several hundred
+     # characters, and the command is the half the reader acts on.
+-    return _ret(f"Hint: the blocking copper belongs to {len(names)} pre-existing "
++    return _ret(_ho_txt + f"Hint: the blocking copper belongs to {len(names)} pre-existing "
+             f"net(s) committed by an earlier run/step, which this run is not "
+             f"allowed to rip. Retry with --rip-existing-nets {quoted} to rip "
+             f"and re-route them in this run (issue #103) -- the decisive "
