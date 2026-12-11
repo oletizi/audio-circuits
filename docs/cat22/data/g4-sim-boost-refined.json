@@ -1,0 +1,639 @@
+{
+ "what": "Simulated static boost of the refitted CAT22 card (encoder, mode record), pin 10 at 1 kHz, -50 to -40 dBV in 0.5 dB steps (plan item O1, the refined sweep); boost = 20 log10(pin 4 RMS bandsOff [] / bandsOff [1,2,3,4]); inputDb = 20 log10(pin 10 RMS / 1 V). Records: the settled-level measurement of the reference curves (tools/cat22-reference/settled.ts), one per configuration and level.",
+ "source": "tools/cat22-reference/write-g4-refined.ts",
+ "launchCommit": "98fa6eba2085f4224e50449ffa2fef5b3e5276f0",
+ "records": [
+  {
+   "config": "on",
+   "levelDbv": -50,
+   "point": {
+    "inputRms": 0.003159738620215445,
+    "outputRms": 0.01620886132830233,
+    "outputMean": -6.34883561367245e-8,
+    "settled": true,
+    "relativeChange": 1.8105551895205202e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.07
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -50,
+   "point": {
+    "inputRms": 0.003159738620215445,
+    "outputRms": 0.005301928697416066,
+    "outputMean": 9.393575531356887e-8,
+    "settled": true,
+    "relativeChange": 1.743031677251687e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.074
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -49.5,
+   "point": {
+    "inputRms": 0.003346964904049732,
+    "outputRms": 0.017168996463020336,
+    "outputMean": -7.405499878933892e-8,
+    "settled": true,
+    "relativeChange": 1.6717487609607812e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.161
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -49.5,
+   "point": {
+    "inputRms": 0.003346964904049732,
+    "outputRms": 0.00561608776225314,
+    "outputMean": 9.930892444464463e-8,
+    "settled": true,
+    "relativeChange": 7.724256047253701e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.085
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -49,
+   "point": {
+    "inputRms": 0.0035452850426521214,
+    "outputRms": 0.018185964243260893,
+    "outputMean": -8.55933596888857e-8,
+    "settled": true,
+    "relativeChange": 2.025865338947413e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.133
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -49,
+   "point": {
+    "inputRms": 0.0035452850426521214,
+    "outputRms": 0.005948861857659966,
+    "outputMean": 1.0543146984707482e-7,
+    "settled": true,
+    "relativeChange": 1.3888587474391246e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.393
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -48.5,
+   "point": {
+    "inputRms": 0.0037553563882443547,
+    "outputRms": 0.019263120365166968,
+    "outputMean": -9.864526939536298e-8,
+    "settled": true,
+    "relativeChange": 2.3603414543136054e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.089
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -48.5,
+   "point": {
+    "inputRms": 0.0037553563882443547,
+    "outputRms": 0.006301354085501985,
+    "outputMean": 1.1180142962501378e-7,
+    "settled": true,
+    "relativeChange": 4.4444347276039457e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.853
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -48,
+   "point": {
+    "inputRms": 0.003977875243616048,
+    "outputRms": 0.02040401676646308,
+    "outputMean": -1.1324664699279086e-7,
+    "settled": true,
+    "relativeChange": 2.626726178100761e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.129
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -48,
+   "point": {
+    "inputRms": 0.003977875243616048,
+    "outputRms": 0.006674732762399529,
+    "outputMean": 1.1839189165360589e-7,
+    "settled": true,
+    "relativeChange": 2.0905308670272772e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.691
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -47.5,
+   "point": {
+    "inputRms": 0.00421357917009098,
+    "outputRms": 0.021612412776064002,
+    "outputMean": -1.2974160277157227e-7,
+    "settled": true,
+    "relativeChange": 3.107418589895025e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.243
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -47.5,
+   "point": {
+    "inputRms": 0.00421357917009098,
+    "outputRms": 0.007070235512581445,
+    "outputMean": 1.249312117583241e-7,
+    "settled": true,
+    "relativeChange": 2.4711294200044357e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.138
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -47,
+   "point": {
+    "inputRms": 0.004463249432248231,
+    "outputRms": 0.022892286708254855,
+    "outputMean": -1.474073843287615e-7,
+    "settled": true,
+    "relativeChange": 3.2043140652672856e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.088
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -47,
+   "point": {
+    "inputRms": 0.004463249432248231,
+    "outputRms": 0.007489173330609321,
+    "outputMean": 1.3249853112308952e-7,
+    "settled": true,
+    "relativeChange": 2.4677694423145206e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.173
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -46.5,
+   "point": {
+    "inputRms": 0.004727713587504325,
+    "outputRms": 0.024247848131685668,
+    "outputMean": -1.6741303171534836e-7,
+    "settled": true,
+    "relativeChange": 3.884827654507118e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.173
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -46.5,
+   "point": {
+    "inputRms": 0.004727713587504325,
+    "outputRms": 0.00793293474339074,
+    "outputMean": 1.3963284139166906e-7,
+    "settled": true,
+    "relativeChange": 2.1919615217353522e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.057
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -46,
+   "point": {
+    "inputRms": 0.005007848229135172,
+    "outputRms": 0.025683549778790317,
+    "outputMean": -1.8842219818587762e-7,
+    "settled": true,
+    "relativeChange": 4.2185324185285474e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.212
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -46,
+   "point": {
+    "inputRms": 0.005007848229135172,
+    "outputRms": 0.008402990668860586,
+    "outputMean": 1.4792142730366388e-7,
+    "settled": true,
+    "relativeChange": 1.0129206752242378e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.132
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -45.5,
+   "point": {
+    "inputRms": 0.00530458189183447,
+    "outputRms": 0.027204101565794857,
+    "outputMean": -2.1123099995839318e-7,
+    "settled": true,
+    "relativeChange": 4.98314899632119e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.184
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -45.5,
+   "point": {
+    "inputRms": 0.00530458189183447,
+    "outputRms": 0.008900899162294343,
+    "outputMean": 1.567143296901856e-7,
+    "settled": true,
+    "relativeChange": 1.860683024025713e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.169
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -45,
+   "point": {
+    "inputRms": 0.005618898129433752,
+    "outputRms": 0.02881448303862154,
+    "outputMean": -2.3579078242955042e-7,
+    "settled": true,
+    "relativeChange": 5.6140170826416244e-8,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.133
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -45,
+   "point": {
+    "inputRms": 0.005618898129433752,
+    "outputRms": 0.009428310617449632,
+    "outputMean": 1.6562474783919957e-7,
+    "settled": true,
+    "relativeChange": 1.357737021649134e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.14
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -44.5,
+   "point": {
+    "inputRms": 0.005951838774994341,
+    "outputRms": 0.0297237816218887,
+    "outputMean": 0.000022629718792446736,
+    "settled": true,
+    "relativeChange": 0.0000030233169734945287,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.158
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -44.5,
+   "point": {
+    "inputRms": 0.005951838774994341,
+    "outputRms": 0.009986973014260919,
+    "outputMean": 1.7556881403091839e-7,
+    "settled": true,
+    "relativeChange": 2.0523927241004984e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.15
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -44,
+   "point": {
+    "inputRms": 0.006304507394067041,
+    "outputRms": 0.030321660832807823,
+    "outputMean": 0.00003624353493134461,
+    "settled": true,
+    "relativeChange": 0.000002371381668811183,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.17
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -44,
+   "point": {
+    "inputRms": 0.006304507394067041,
+    "outputRms": 0.010578738247853894,
+    "outputMean": 1.857071834271932e-7,
+    "settled": true,
+    "relativeChange": 8.496995360554462e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.102
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -43.5,
+   "point": {
+    "inputRms": 0.006678072541139968,
+    "outputRms": 0.030948464909265273,
+    "outputMean": 0.00004044306651096124,
+    "settled": true,
+    "relativeChange": 0.0000012429756393652972,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.134
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -43.5,
+   "point": {
+    "inputRms": 0.006678072245286959,
+    "outputRms": 0.011205566637777825,
+    "outputMean": 2.019853355896325e-7,
+    "settled": true,
+    "relativeChange": 1.1564724469201934e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.244
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -43,
+   "point": {
+    "inputRms": 0.007073773353961727,
+    "outputRms": 0.03160775582143289,
+    "outputMean": 0.000040754606657214545,
+    "settled": true,
+    "relativeChange": 3.008835170654468e-7,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.124
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -43,
+   "point": {
+    "inputRms": 0.007073774021167464,
+    "outputRms": 0.011869540077654664,
+    "outputMean": 2.2116184854168446e-7,
+    "settled": true,
+    "relativeChange": 9.079855028181004e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.55
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -42.5,
+   "point": {
+    "inputRms": 0.0074929209092827785,
+    "outputRms": 0.03230094773844141,
+    "outputMean": 0.00003916328247507652,
+    "settled": true,
+    "relativeChange": 4.041503178159217e-7,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.152
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -42.5,
+   "point": {
+    "inputRms": 0.007492920289832124,
+    "outputRms": 0.012572852228391006,
+    "outputMean": 2.2715404966085337e-7,
+    "settled": true,
+    "relativeChange": 1.2952698999357562e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.182
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -42,
+   "point": {
+    "inputRms": 0.00793690522409874,
+    "outputRms": 0.033029603103335435,
+    "outputMean": 0.000036813067513811193,
+    "settled": true,
+    "relativeChange": 9.042394334068372e-7,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.238
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -42,
+   "point": {
+    "inputRms": 0.007936903987201198,
+    "outputRms": 0.013317840649292544,
+    "outputMean": 2.362778677317885e-7,
+    "settled": true,
+    "relativeChange": 5.115544256228451e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.073
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -41.5,
+   "point": {
+    "inputRms": 0.008407194873976833,
+    "outputRms": 0.03379539827790387,
+    "outputMean": 0.00003432781786838123,
+    "settled": true,
+    "relativeChange": 0.0000012471067075944934,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.114
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -41.5,
+   "point": {
+    "inputRms": 0.008407196738045086,
+    "outputRms": 0.014106975152302526,
+    "outputMean": 2.6436392674333506e-7,
+    "settled": true,
+    "relativeChange": 2.0921070042488906e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.102
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -41,
+   "point": {
+    "inputRms": 0.00890535256727995,
+    "outputRms": 0.03460016542786035,
+    "outputMean": 0.000032022868021603786,
+    "settled": true,
+    "relativeChange": 0.0000014701703011617669,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.166
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -41,
+   "point": {
+    "inputRms": 0.008905355132399333,
+    "outputRms": 0.014942866784646257,
+    "outputMean": 2.553998841725033e-7,
+    "settled": true,
+    "relativeChange": 1.326604543268575e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.152
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -40.5,
+   "point": {
+    "inputRms": 0.00943302789531675,
+    "outputRms": 0.03544584047251211,
+    "outputMean": 0.000030038306287875124,
+    "settled": true,
+    "relativeChange": 0.0000016174046585240054,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.229
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -40.5,
+   "point": {
+    "inputRms": 0.009433030412711124,
+    "outputRms": 0.015828286850430164,
+    "outputMean": 2.7019443694739747e-7,
+    "settled": true,
+    "relativeChange": 1.3121165423209847e-9,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.102
+   }
+  },
+  {
+   "config": "on",
+   "levelDbv": -40,
+   "point": {
+    "inputRms": 0.009991971084195432,
+    "outputRms": 0.0363344964652315,
+    "outputMean": 0.000028365607446982726,
+    "settled": true,
+    "relativeChange": 0.0000017085449002084947,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.148
+   }
+  },
+  {
+   "config": "off",
+   "levelDbv": -40,
+   "point": {
+    "inputRms": 0.009991971498828241,
+    "outputRms": 0.01676616950840107,
+    "outputMean": 2.8921868720538547e-7,
+    "settled": true,
+    "relativeChange": 2.9929067987835894e-10,
+    "stopSeconds": 0.5,
+    "wallSeconds": 3.308
+   }
+  }
+ ],
+ "points": [
+  {
+   "inputDb": -50.00697683176553,
+   "boostDb": 9.706372477887038
+  },
+  {
+   "inputDb": -49.506976831765584,
+   "boostDb": 9.706220505832665
+  },
+  {
+   "inputDb": -49.00697683176609,
+   "boostDb": 9.706048976864484
+  },
+  {
+   "inputDb": -48.506976831766615,
+   "boostDb": 9.705855083206291
+  },
+  {
+   "inputDb": -48.00697683176686,
+   "boostDb": 9.705635785580617
+  },
+  {
+   "inputDb": -47.50697683176653,
+   "boostDb": 9.705387459500432
+  },
+  {
+   "inputDb": -47.006976831766664,
+   "boostDb": 9.705105887827623
+  },
+  {
+   "inputDb": -46.50697683176672,
+   "boostDb": 9.704786430613302
+  },
+  {
+   "inputDb": -46.006976831766835,
+   "boostDb": 9.70442334085561
+  },
+  {
+   "inputDb": -45.50697683176594,
+   "boostDb": 9.704010132672302
+  },
+  {
+   "inputDb": -45.00697683176578,
+   "boostDb": 9.703539005965089
+  },
+  {
+   "inputDb": -44.50697683176587,
+   "boostDb": 9.473403710937916
+  },
+  {
+   "inputDb": -44.00697683176635,
+   "boostDb": 9.146382283148855
+  },
+  {
+   "inputDb": -43.50697735389385,
+   "boostDb": 8.82410579205164
+  },
+  {
+   "inputDb": -43.00697718474435,
+   "boostDb": 8.507195409120204
+  },
+  {
+   "inputDb": -42.50697703052388,
+   "boostDb": 8.19562907764118
+  },
+  {
+   "inputDb": -42.00697611291636,
+   "boostDb": 7.889390818105956
+  },
+  {
+   "inputDb": -41.50697771536096,
+   "boostDb": 7.588473351427388
+  },
+  {
+   "inputDb": -41.006977638572565,
+   "boostDb": 7.292885009458704
+  },
+  {
+   "inputDb": -40.50697762530544,
+   "boostDb": 7.002627326694757
+  },
+  {
+   "inputDb": -40.006976628772364,
+   "boostDb": 6.717705867156174
+  }
+ ]
+}
