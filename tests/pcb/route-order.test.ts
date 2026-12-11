@@ -7,7 +7,8 @@ import { test, expect } from "bun:test"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { finePitchThresholdMm, literalNetPattern, routeOrder } from "../../tools/pcb/route-order.ts"
+import { finePitchThresholdMm, firstPassVerdict, literalNetPattern, routeOrder, secondPassNets } from "../../tools/pcb/route-order.ts"
+import { seedRefusalOf } from "../../tools/pcb/run-stage.ts"
 
 function footprint(ref: string, at: readonly [number, number], pads: readonly (readonly [string, number, number, string])[]): string {
   const padText = pads
@@ -65,4 +66,39 @@ test("net names reach route.py's fnmatch literally", () => {
   expect(literalNetPattern("Net-(U8-V_{COM})")).toBe("Net-(U8-V_{COM})")
   expect(literalNetPattern("/A*?")).toBe("/A[*][?]")
   expect(literalNetPattern("!RESET")).toBe("\\!RESET")
+})
+
+// R33c: a first-pass log in the shape route.py prints (run-fix1's JSON_SUMMARY_MIN keys), with nets chosen for the test.
+const FIRST_PASS_LOG = [
+  "Routing 29 nets...",
+  'JSON_SUMMARY_MIN: {"failed": 2, "failed_single": ["/VOUTL+", "Net-(U8-MD{slash}SDA{slash}DEMP)"], "open_single": [], ' +
+    '"pad_pairs_open": {"count": 3, "nets": ["/VOUTL+", "/VOUTR-", "Net-(U8-MD{slash}SDA{slash}DEMP)"]}, "routed": 0}',
+  "EXIT=0",
+].join("\n")
+const FIRST_NETS = ["/3V3_CODEC", "/VINL", "/VOUTL+", "/VOUTR-", "Net-(U15-FB)", "Net-(U8-MD{slash}SDA{slash}DEMP)"]
+
+test("the first pass's own summary decides which of its nets it connected; open ones go to the second pass", () => {
+  expect(firstPassVerdict(FIRST_NETS, FIRST_PASS_LOG, "route-fine-pitch.log")).toEqual({
+    connected: ["/3V3_CODEC", "/VINL", "Net-(U15-FB)"],
+    open: ["/VOUTL+", "/VOUTR-", "Net-(U8-MD{slash}SDA{slash}DEMP)"],
+  })
+})
+
+test("the second pass's --nets is every net less each connected first-pass net, as a literal '!' pattern", () => {
+  const nets = secondPassNets(["/3V3_CODEC", "/C[1]", "Net-(U15-FB)"])
+  expect(nets).toEqual(["*", "!/3V3_CODEC", "!/C[[]1]", "!Net-(U15-FB)"])
+  // Nothing the first pass left open is excluded.
+  const verdict = firstPassVerdict(FIRST_NETS, FIRST_PASS_LOG, "route-fine-pitch.log")
+  for (const open of verdict.open) expect(secondPassNets(verdict.connected)).not.toContain(`!${literalNetPattern(open)}`)
+  expect(() => secondPassNets(["!RESET"])).toThrow(/starts with "!"/)
+})
+
+test("a first pass that printed no summary refuses the second pass, never guesses", () => {
+  expect(() => firstPassVerdict(FIRST_NETS, "Routing...\nEXIT=1\n", "route-fine-pitch.log")).toThrow(/printed no JSON_SUMMARY_MIN/)
+  expect(() => firstPassVerdict(FIRST_NETS, 'JSON_SUMMARY_MIN: {"failed": 0}', "route-fine-pitch.log")).toThrow(/lacks failed_single/)
+})
+
+test("the seeder's named refusal is read off its output; anything else is not a refusal", () => {
+  expect(seedRefusalOf("Loading x...\nplace_seed: REFUSED: C3: Value 'TBD' is not a capacitance\n")).toBe("C3: Value 'TBD' is not a capacitance")
+  expect(seedRefusalOf("Traceback (most recent call last):\nValueError: boom\n")).toBeNull()
 })

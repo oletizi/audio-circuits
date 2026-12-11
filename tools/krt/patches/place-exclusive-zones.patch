@@ -1,8 +1,8 @@
 diff --git a/py_placer/place_seed.py b/py_placer/place_seed.py
-index 04980e82a..5fcc67411 100644
+index 86304ddc7..dfecd0f40 100644
 --- a/py_placer/place_seed.py
 +++ b/py_placer/place_seed.py
-@@ -469,6 +469,11 @@ Examples:
+@@ -476,6 +476,11 @@ Examples:
          if not args.no_polish:
              broke = sorted({v.ref for v in graded.errors
                              if v.rule == 'zone_containment' and v.ref})
@@ -14,7 +14,7 @@ index 04980e82a..5fcc67411 100644
              # place-seed-decaps.patch: the polish has no decap term either, so
              # a planned decap it walked past the limit is re-seated at its
              # site on its chip's polished pose, within the limit, in its zone.
-@@ -479,7 +484,7 @@ Examples:
+@@ -486,7 +491,7 @@ Examples:
                                    if v.rule == 'decap_distance'
                                    and v.ref in _plan
                                    and v.ref not in _missed})
@@ -23,7 +23,7 @@ index 04980e82a..5fcc67411 100644
                  import pose_score
                  pcb_cur = parse_kicad_pcb(args.output_file)
                  st = pose_score.make_state(
-@@ -494,20 +499,10 @@ Examples:
+@@ -501,20 +506,10 @@ Examples:
                          continue
                      for r in blocks2.get(z.name, ()):
                          zone_of.setdefault(r, z)
@@ -47,7 +47,7 @@ index 04980e82a..5fcc67411 100644
                  zone_fixed = [f['reference'] for f in fixes]
                  from placement import decap_seat
                  d_fixes, d_notes, d_misses = decap_seat.reseat_walked(
-@@ -522,7 +517,8 @@ Examples:
+@@ -529,7 +524,8 @@ Examples:
                      if zone_fixed:
                          print(f"  polish walked "
                                f"{', '.join(zone_fixed)} out "

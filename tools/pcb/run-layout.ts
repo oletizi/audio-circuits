@@ -40,7 +40,7 @@ import { inputSet, seedInputBoard, sha256Text, withBoard, type InputEntry, type 
 import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-flags.ts"
 import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { layoutCheckNames } from "./run-checks-layout.ts"
-import { FINE_PITCH_FLOOR_KEY, literalNetPattern, routeOrder } from "./route-order.ts"
+import { FINE_PITCH_FLOOR_KEY, firstPassVerdict, literalNetPattern, routeOrder, secondPassNets } from "./route-order.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
@@ -201,9 +201,12 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   const keepRoute = keepingNote(routeKeep, "route")
   // FINE-PITCH NETS FIRST (ruling R33 step 5, ./route-order.ts): the nets on the board's fine-pitch parts, measured
   // from the placed board, are routed before the rest so their escapes are not walled in. The second pass routes
-  // every net on the first pass's output; route.py skips a net already routed.
+  // every OTHER net on the first pass's output: each net the first pass fully connected is excluded by a "!" pattern,
+  // which route.py treats as hands-off (ruling R33c, ./route-order.ts firstPassVerdict / secondPassNets).
   const order = routeOrder(poured, config.fabFloor, net)
   let routeInput = poured
+  let secondNets: readonly string[] = ["*"]
+  let secondNote = `; no fine-pitch pass, the board has no part with a pad pitch below ${order.thresholdMm} mm and a routable net`
   const routeLogs: { readonly label: string; readonly output: string }[] = []
   const routeProjects: { readonly label: string; readonly project: string }[] = []
   if (order.firstNets.length > 0) {
@@ -220,10 +223,13 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
       return
     }
     routeInput = fine
+    const verdict = firstPassVerdict(order.firstNets, first.output, first.log)
+    secondNets = secondPassNets(verdict.connected)
+    secondNote = `, on the fine-pitch pass's output, less the ${verdict.connected.length} net(s) that pass fully connected (from its JSON_SUMMARY_MIN), each a "!" pattern route.py leaves untouched (R33c); the ${verdict.open.length} it left open are routed here${verdict.open.length > 0 ? ` (${verdict.open.join(", ")})` : ""}`
   }
-  const routeArgv = routeArgvFor(routeInput, routed, ["*"])
+  const routeArgv = routeArgvFor(routeInput, routed, secondNets)
   const route = runStep("route", routeArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
-  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${order.firstNets.length > 0 ? ", on the fine-pitch pass's output" : `; no fine-pitch pass, the board has no part with a pad pitch below ${order.thresholdMm} mm and a routable net`}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required`
+  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${secondNote}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required`
   chain.steps.push(record(route, routeT, [routeNote, keepRoute].filter((n) => n !== null).join("; ")))
   routeLogs.push({ label: "route", output: route.output })
   routeProjects.push({ label: "route", project: path.join(steps, "routed.kicad_pro") })
@@ -314,11 +320,19 @@ export type EngineHalf = (config: PcbBoardConfig, preflight: LayoutPreflight) =>
 export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf {
   return async (config, pre) => {
     const chain: Chain = { steps: [], placementGrade: null, stoppedAt: null, checks: [], candidate: null }
-    let placed: string
+    let placed: string | null
     if (fromPlacement === undefined) {
       const seeded = await seedPlacement(config, pre.prepared, pre.seed, pre.dir, engine.repoRoot)
-      chain.steps.push(record(seeded.step, { operation: "seeding", label: "seed from the intent, discarding the existing placement" }, seeded.deviation))
-      placed = seeded.board
+      const seedingT = { operation: "seeding", label: "seed from the intent, discarding the existing placement" }
+      if ("refused" in seeded) {
+        // The seeder's own named refusal, carried to run.json (fix round 2, M-a); nothing after seeding runs.
+        chain.steps.push(record(seeded.step, seedingT, null))
+        chain.stoppedAt = `place-seed: REFUSED: ${seeded.refused}`
+        placed = null
+      } else {
+        chain.steps.push(record(seeded.step, seedingT, seeded.deviation))
+        placed = seeded.board
+      }
     } else {
       if (!fs.existsSync(fromPlacement)) throw new Error(`fromPlacement ${fromPlacement} does not exist; pass a placed board (an earlier run's placement/<basename>.kicad_pcb)`)
       const sha = sha256Text(fs.readFileSync(fromPlacement))
@@ -328,7 +342,7 @@ export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf
       })
       placed = fromPlacement
     }
-    await routeAndCheck(config, engine, placed, pre.dir, chain)
+    if (placed !== null) await routeAndCheck(config, engine, placed, pre.dir, chain)
     const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt, await layoutCheckNames(config))
     return {
       schema: 1, board: config.dir, seed: pre.seed, dir: pre.dir, engineCommit: engine.commit, kicadCli: defaultKicadCli(), approval: pre.approval,

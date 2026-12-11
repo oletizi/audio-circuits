@@ -1,8 +1,38 @@
 diff --git a/py_placer/place_seed.py b/py_placer/place_seed.py
-index b228a0681..04980e82a 100644
+index b228a0681..86304ddc7 100644
 --- a/py_placer/place_seed.py
 +++ b/py_placer/place_seed.py
-@@ -454,6 +454,9 @@ Examples:
+@@ -398,14 +398,21 @@ Examples:
+             return UNPLACED_EXIT
+ 
+     rng = random.Random(f"{args.seed}")
+-    result = seeder.seed_from_intent(
+-        pcb, args.input_file, intent, rng, group_sources=sources,
+-        clearance=args.clearance,
+-        board_edge_clearance=args.board_edge_clearance,
+-        grid_step=args.grid_step, seed_refs=seed_refs,
+-        anchors_first=args.anchors_first,
+-        anchor_rounds=args.anchor_rounds,
+-        evict_depth=args.evict_depth)
++    from placement.decap_seat import UnreadableCapValue
++    try:
++        result = seeder.seed_from_intent(
++            pcb, args.input_file, intent, rng, group_sources=sources,
++            clearance=args.clearance,
++            board_edge_clearance=args.board_edge_clearance,
++            grid_step=args.grid_step, seed_refs=seed_refs,
++            anchors_first=args.anchors_first,
++            anchor_rounds=args.anchor_rounds,
++            evict_depth=args.evict_depth)
++    except UnreadableCapValue as exc:
++        # place-seed-decaps.patch: a named refusal on one line a runner can
++        # carry, not a traceback. Nothing is written.
++        print(f"place_seed: REFUSED: {exc}", file=sys.stderr)
++        return 2
+     for note in result['notes']:
+         print(f"  NOTE: {note}")
+     print(f"Seeded {len(result['placements'])} part(s); "
+@@ -454,6 +461,9 @@ Examples:
                                 clearance=args.clearance,
                                 board_edge_clearance=args.board_edge_clearance)
  
@@ -12,7 +42,7 @@ index b228a0681..04980e82a 100644
      try:
          graded = _grade()
          # The quench has no zone term, so a polish nudge can walk a declared
-@@ -466,7 +469,17 @@ Examples:
+@@ -466,7 +476,17 @@ Examples:
          if not args.no_polish:
              broke = sorted({v.ref for v in graded.errors
                              if v.rule == 'zone_containment' and v.ref})
@@ -31,7 +61,7 @@ index b228a0681..04980e82a 100644
                  import pose_score
                  pcb_cur = parse_kicad_pcb(args.output_file)
                  st = pose_score.make_state(
-@@ -495,11 +508,22 @@ Examples:
+@@ -495,11 +515,22 @@ Examples:
                          p2 = st.parts[ref]
                          fixes.append({'reference': ref, 'new_x': p2.x,
                                        'new_y': p2.y, 'new_rotation': p2.rot})
@@ -58,7 +88,7 @@ index b228a0681..04980e82a 100644
                      tmp = args.output_file + '.reseat'
                      write_placed_output(args.output_file, tmp, fixes)
                      os.replace(tmp, args.output_file)
-@@ -526,6 +550,11 @@ Examples:
+@@ -526,6 +557,11 @@ Examples:
                     1 for e in (result.get('evictions') or [])
                     if not e.get('accepted')),
                 'locked': n_locked,
@@ -72,10 +102,10 @@ index b228a0681..04980e82a 100644
                 'crossings': after.get('crossings'),
 diff --git a/py_placer/placement/decap_seat.py b/py_placer/placement/decap_seat.py
 new file mode 100644
-index 000000000..ca8737cd7
+index 000000000..b5b13a0c5
 --- /dev/null
 +++ b/py_placer/placement/decap_seat.py
-@@ -0,0 +1,277 @@
+@@ -0,0 +1,282 @@
 +"""Which chip each decap the intent binds is seated against, and how far the
 +grade will measure it from that chip.
 +
@@ -132,6 +162,11 @@ index 000000000..ca8737cd7
 +_RKM = re.compile('^([0-9]+)([pnu\u00b5])([0-9]+)F?$')
 +
 +
++class UnreadableCapValue(ValueError):
++    """A bound cap's Value this module cannot read; place_seed reports it as a
++    named refusal ("place_seed: REFUSED: ...", exit 2), not a traceback."""
++
++
 +def cap_farads(ref: str, value: str) -> float:
 +    """A cap's Value field in farads. It decides ORDER (which cap a site
 +    gets first, and so which is seated nearest), so a value this cannot read
@@ -145,7 +180,7 @@ index 000000000..ca8737cd7
 +    m = _RKM.match(v)
 +    if m:
 +        return float(f"{m.group(1)}.{m.group(3)}") * _SI[m.group(2)]
-+    raise ValueError(
++    raise UnreadableCapValue(
 +        f"{ref}: Value {value!r} is not a capacitance this seeder reads "
 +        f"(forms: 100nF, .1uF, 10 uF, 2200pF, 4u7). The decap plan orders a "
 +        f"site's caps by value, smallest first and nearest, so it does not "

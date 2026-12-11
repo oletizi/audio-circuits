@@ -194,10 +194,11 @@ test("the seeder's decap distance is the grade's, cap by cap, on the seeded boar
   for (const t of out.tethers) expect({ cap: t.cap, seat: t.seat_mm }).toEqual({ cap: t.cap, seat: t.grade_mm })
 })
 
-test("a cap Value the seeder cannot read is refused by name, never sorted anywhere (review I1)", () => {
+test("a cap Value the seeder cannot read is refused by name on one line, never sorted anywhere (review I1, M-a)", () => {
   const out = runCase("decap_bad_value", 1)
-  expect(out.exit).not.toBe(0)
-  expect(out.stderr).toContain("C3: Value 'TBD' is not a capacitance this seeder reads")
+  expect(out.exit).toBe(2)
+  expect(out.stderr).toContain("place_seed: REFUSED: C3: Value 'TBD' is not a capacitance this seeder reads")
+  expect(out.stderr).not.toContain("Traceback")
 })
 
 test("a bound cap that cannot be held within the limit is named, with its chip and reason, once", () => {

@@ -22,6 +22,17 @@
  * the second pass's in-run plane finalize joins and which reaches every part on the board) and less any net with
  * fewer than two pads on the board (nothing to route). Names are passed escaped so the router's fnmatch reads each
  * one literally.
+ *
+ * THE SECOND PASS MAY NOT UNDO THE FIRST (controller ruling R33c, Task 10 fix round 2). As first built, the second pass
+ * routed "--nets *" over the first pass's output and was free to rip and re-route the nets the first pass had just
+ * connected; route.py's improvement gate shipped the result because it connected more than it broke (measured, the
+ * route log's IMPROVEMENT GATE: 6 nets broken on the 405 x 108 run-final, 4 on run-fix1, /3V3_CODEC among them). The
+ * second pass is now "--nets * !<net> ...": every net the first pass FULLY connected is excluded by name, and route.py
+ * treats a "!"-negated net as hands-off - it is neither routed nor a rip candidate (route.py, "'!'-negated in the
+ * caller's --nets = an explicit hands-off"). Which nets the first pass connected is read from its OWN
+ * JSON_SUMMARY_MIN (its failed_single, open_single and pad_pairs_open lists), never typed. A fine-pitch net the first
+ * pass left open or partly routed is NOT excluded: the second pass routes it, with authority over its partial copper,
+ * because excluding it would freeze an unfinished net as an obstacle.
  */
 import fs from "node:fs"
 import { parseSexpr } from "../../lib/kicad/sexpr.ts"
@@ -96,4 +107,58 @@ export function routeOrder(board: string, fabFloor: string, pourNet: string): Ro
     }
   }
   return { thresholdMm, fineParts, firstNets: [...nets].sort() }
+}
+
+/** The first pass's own verdict, from the JSON_SUMMARY_MIN line route.py prints. */
+export interface FirstPassVerdict {
+  /** First-pass nets the first pass fully connected: the second pass excludes them. */
+  readonly connected: readonly string[]
+  /** First-pass nets it left failed or open: the second pass routes them. */
+  readonly open: readonly string[]
+}
+
+const isStringList = (x: unknown): x is readonly string[] => Array.isArray(x) && x.every((v) => typeof v === "string")
+
+function summaryOf(routeLog: string, where: string): Readonly<Record<string, unknown>> {
+  const line = routeLog.split("\n").filter((l) => l.startsWith("JSON_SUMMARY_MIN: ")).at(-1)
+  if (line === undefined) {
+    throw new Error(
+      `${where}: the first route pass printed no JSON_SUMMARY_MIN line, so which of its nets it connected is unknown. ` +
+        "The second pass is not run on a guess: excluding a net it did not connect would leave it open, routing over one it " +
+        "did connect could break it (R33c).",
+    )
+  }
+  const parsed: unknown = JSON.parse(line.slice("JSON_SUMMARY_MIN: ".length))
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error(`${where}: JSON_SUMMARY_MIN is not an object`)
+  return Object.fromEntries(Object.entries(parsed))
+}
+
+/** Which first-pass nets the first pass connected and which it left open, from its own log (module comment, R33c). */
+export function firstPassVerdict(firstNets: readonly string[], routeLog: string, where: string): FirstPassVerdict {
+  const summary = summaryOf(routeLog, where)
+  const failed = summary["failed_single"]
+  const openSingle = summary["open_single"]
+  const pairs = summary["pad_pairs_open"]
+  const pairNets = typeof pairs === "object" && pairs !== null && !Array.isArray(pairs) ? Object.fromEntries(Object.entries(pairs))["nets"] : undefined
+  if (!isStringList(failed) || !isStringList(openSingle) || !isStringList(pairNets)) {
+    throw new Error(
+      `${where}: the first pass's JSON_SUMMARY_MIN lacks failed_single, open_single or pad_pairs_open.nets as name lists; ` +
+        "the second pass's exclusions are read from them and are not defaulted (R33c).",
+    )
+  }
+  const open = new Set([...failed, ...openSingle, ...pairNets])
+  return { connected: firstNets.filter((n) => !open.has(n)), open: firstNets.filter((n) => open.has(n)) }
+}
+
+/** The second pass's --nets: every net, less each fully connected first-pass net by a literal "!" pattern. */
+export function secondPassNets(connected: readonly string[]): readonly string[] {
+  return ["*", ...connected.map((name) => {
+    if (name.startsWith("!")) {
+      throw new Error(
+        `net "${name}" starts with "!", which route.py reads as a literal active-low name only when it is prefixed again; ` +
+          "the runner does not build an exclusion for it rather than risk naming the wrong net (R33c)",
+      )
+    }
+    return `!${literalNetPattern(name)}`
+  })]
 }

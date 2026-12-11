@@ -63,7 +63,6 @@ for line in run.stdout.splitlines():
         out['summary'] = json.loads(line[len('JSON_SUMMARY: '):])
 if not os.path.exists(seeded):
     out['stderr'] = run.stderr[-4000:]
-    out['stderr'] = run.stderr[-4000:] or out.get('stderr', '')
     print(json.dumps(out, sort_keys=True))
     sys.exit(0)
 intent = floorplan.load_intent(intent_path)

@@ -144,6 +144,7 @@ describe("controller ruling R33: a part in an underside block is on B.Cu after s
     const prepared = await prepareSeedInput(config, work, REPO)
     expect(prepared.flipped.sort()).toEqual(["C13", "C14"])
     const seeded = await seedPlacement(config, prepared, 1, work, REPO)
+    if ("refused" in seeded) throw new Error(`place_seed refused: ${seeded.refused}`)
     const poses = writtenPoses(fs.readFileSync(seeded.board, "utf8"), seeded.board)
     for (const ref of ["C13", "C14"]) expect(poses.find((p) => p.ref === ref)?.side).toBe("bottom")
   }, 300_000)

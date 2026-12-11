@@ -170,7 +170,25 @@ export interface Seeded {
   readonly deviation: string
 }
 
-export async function seedPlacement(config: PcbBoardConfig, prepared: PreparedInput, seed: number, workDir: string, repoRoot: string): Promise<Seeded> {
+/**
+ * The seeder REFUSED and wrote nothing: its one-line named refusal ("place_seed: REFUSED: ...", e.g. a cap Value the
+ * decap plan cannot read, Task 10 fix round 2 M-a). The runner records it as the run's `stoppedAt`, so it reaches
+ * run.json; any other failure to write a board is still thrown, unnamed failures being no refusal.
+ */
+export interface SeedRefused {
+  readonly refused: string
+  readonly step: StepResult
+}
+
+export const SEED_REFUSAL_MARK = "place_seed: REFUSED: "
+
+/** The seeder's named refusal in its output, or null when it printed none. */
+export function seedRefusalOf(output: string): string | null {
+  const line = output.split("\n").find((l) => l.startsWith(SEED_REFUSAL_MARK))
+  return line === undefined ? null : line.slice(SEED_REFUSAL_MARK.length).trim()
+}
+
+export async function seedPlacement(config: PcbBoardConfig, prepared: PreparedInput, seed: number, workDir: string, repoRoot: string): Promise<Seeded | SeedRefused> {
   if (!Number.isInteger(seed) || seed < 0) throw new Error(`seed ${seed} is not a non-negative integer`)
   if (config.intent === undefined || config.rules === undefined || config.policy === undefined) {
     throw new Error(`${config.dir}/pcb-board.json must declare "intent", "rules" and "policy" to seed`)
@@ -184,6 +202,10 @@ export async function seedPlacement(config: PcbBoardConfig, prepared: PreparedIn
   const argv = [...fill(engine, t, { input: prepared.board, output: out, intent: resolved }), ...extra]
   checkArgv(policy, argv.slice(2), config.policy, true)
   const step = runStep("place-seed", argv, path.join(repoRoot, t.cwd), path.join(workDir, "logs"))
-  if (!fs.existsSync(out)) throw new Error(`place_seed.py wrote no board (exit ${String(step.exit)}); see ${step.log}`)
+  if (!fs.existsSync(out)) {
+    const refused = seedRefusalOf(step.output)
+    if (refused !== null) return { refused, step }
+    throw new Error(`place_seed.py wrote no board (exit ${String(step.exit)}); see ${step.log}`)
+  }
   return { board: out, resolved, step, deviation: `appended ${extra.join(" ")}: --seed selects the candidate (policy place.allowed); ${literalRequired(policy).length > 0 ? `${literalRequired(policy).join(" ")} is placement-policy.json place.required` : "the policy requires no literal flag"}` }
 }
