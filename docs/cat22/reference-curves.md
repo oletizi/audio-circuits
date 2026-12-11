@@ -41,10 +41,10 @@ nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1
 
 ## Transient fixtures
 
-`bun tools/cat22-reference/write-transient.ts` wrote C3, C4 and C6 from the logs at writer commit a2e04006 (fixtures commit 4728bcb2). Every log carried the launch commit and the current measurement manifest; the writer refuses any other.
+`bun tools/cat22-reference/write-transient.ts` wrote C3, C4 and C6 from the logs, first at writer commit a2e04006 (fixtures commit 4728bcb2). It wrote them again at b9b1d818 (fixtures commit e481782a), after the writer-level resolution rule (below, "Timing sensitivity") was added. C3 and C4 changed only in their writer commit. Every log carried the launch commit and the current measurement manifest; the writer refuses any other.
 
 - **C4's tolerance.** The approved ±0.5 dB names stock and studio trick only. The direct path is written, for internal correctness, but carries no C4 tolerance. C3's tolerance text is unchanged.
-- **C6.** One series per (variant, frequency) at the nominal perturbation; one row per step. A time is written only where it is valid (resolved, preSettled, settled, not resolutionLimited); otherwise it is null, with the crossing status and the flags beside it. `afterDrive` is in the fixture as a diagnostic. The tolerance is the §9.7 10%, provisional. The method text states that each step is its own run, so a back step starts from a settled away level.
+- **C6.** One series per (variant, frequency) at the nominal perturbation; one row per step. A time is written only where it is valid (resolved, preSettled, settled, not resolutionLimited, with the writer-level partner rule); otherwise it is null, with the crossing status and the flags beside it. No raw time cell holds a number. Nine cells became null under the partner rule: the eight nominal studio-trick raw t90 cells and stock 5000 Hz down10/back afterDrive t10. Their `resolutionLimited` column reads true. `afterDrive` is in the fixture as a diagnostic. The tolerance is the §9.7 10%, provisional. The method text states that each step is its own run, so a back step starts from a settled away level.
 
 ### Unsettled points
 
@@ -61,7 +61,11 @@ In C3, every boost row is valid (`boostValid` true): no variant point and no dir
 
 ## Timing sensitivity: a proposal for the operator
 
-Record: `docs/cat22/data/sensitivity.json` (written by `bun tools/cat22-reference/write-sensitivity.ts` at f7f4adb5). It holds every C6 time at the seven perturbations (nominal, U33 leakage ×0.1 and ×10, FET VTO -2 and -4 V, IDSS 1 and 2 mA), valid or not, with each exclusion's reason. Per (variant, frequency, step, measure, threshold) it holds the spread over the valid times only:
+Record: `docs/cat22/data/sensitivity.json` (written by `bun tools/cat22-reference/write-sensitivity.ts` at b9b1d818). It holds every C6 time at the seven perturbations (nominal, U33 leakage ×0.1 and ×10, FET VTO -2 and -4 V, IDSS 1 and 2 mA), valid or not, with each exclusion's reason.
+
+**Validity.** A time counts only if Task 6's rule holds (resolved, preSettled, settled, not resolutionLimited), plus one writer-level rule (`writerValidTime`, `tools/cat22-reference/c6-curve.ts`), which applies the plan's existing 3-cycle resolution rule. When the partner crossing in the same measure (t10 for t90, t90 for t10) is not resolved, the 3-cycle span cannot be checked. A time under 3 cycles after the step is then resolution-limited. The envelope has one value per cycle, so such a time is an interpolation between the first cycle values, not a resolved motion. The C6 fixture uses the same rule.
+
+Per (variant, frequency, step, measure, threshold) the record holds the spread over the valid times only:
 
 - `spread`: Task 6's `relativeSpread`, the largest |perturbed - nominal| / nominal over the valid perturbed times.
 - `range`: (largest - smallest) / nominal, over the nominal and the valid perturbed times.
@@ -73,43 +77,41 @@ A spread is undefined, with its reason, where the nominal time is invalid or no 
 | | Count |
 | --- | --- |
 | Times | 448 |
-| Valid | 49: all t90, all studio trick (12 at 1 kHz, 37 at 5 kHz) |
-| Excluded | 399, all **instantaneous**: crossed in the first cycle after the step |
-| Spreads computed | 8 |
-| Spreads undefined | 56: the nominal t10 is instantaneous (32), the nominal t90 is instantaneous (24) |
+| Valid | **0** |
+| Excluded | 448: instantaneous, crossed in the first cycle after the step (399); resolution-limited, partner crossing not resolved and time under 3 cycles after the step (49) |
+| Spreads computed | 0 |
+| Spreads undefined | 64: the nominal t10 is instantaneous (32), the nominal t90 is instantaneous (24), the nominal t90 is resolution-limited by the partner rule (8) |
 
-Every raw t10 is instantaneous: the direct path carries most of the change in the first cycle. The raw spreads that could be computed (Simulated):
+**No raw time is valid at the run's per-cycle resolution.**
 
-| Variant, frequency, step, threshold | Nominal (cycles after the step) | Valid perturbed | spread | range |
-| --- | --- | --- | --- | --- |
-| Studio trick, 1000 Hz, up20/back, t90 | 1.18 | 5 of 6 | 17.1% | 17.1% |
-| Studio trick, 1000 Hz, down20/away, t90 | 1.18 | 5 of 6 | 20.7% | 20.7% |
-| Studio trick, 5000 Hz, up10/back, t90 | 0.79 | 5 of 6 | 37.6% | 38.4% |
-| Studio trick, 5000 Hz, up20/back, t90 | 0.53 | 3 of 6 | 91.3% | 91.3% |
-| Studio trick, 5000 Hz, down10/away, t90 | 1.09 | 5 of 6 | 3.3% | 3.4% |
-| Studio trick, 5000 Hz, down10/back, t90 | 0.98 | 5 of 6 | 3.7% | 3.7% |
-| Studio trick, 5000 Hz, down20/away, t90 | 1.14 | 6 of 6 | 53.6% | 53.6% |
-| Studio trick, 5000 Hz, down20/back, t90 | 0.96 | 5 of 6 | 3.8% | 3.8% |
+- Every raw t10 is instantaneous: the direct path carries most of the change in the first cycle.
+- The 49 raw t90 times that resolve are all studio trick (12 at 1 kHz, 37 at 5 kHz). All lie 0.53 to 1.18 cycles after the step, with t10 instantaneous, so the partner rule excludes them.
+- **No raw timing tolerance is proposed.** The rule (no tighter than the largest relative spread among valid raw times) has no valid time to apply to.
 
-**Every valid raw time lies 0.53 to 1.18 cycles after the step.** The envelope has one value per cycle, at its midpoint, so each of these is a linear interpolation between the first and second cycle values. That is the drive change at the envelope's resolution, not detector motion. They pass Task 6's validity rule because its resolution test (t90 - t10 under 3 cycles) applies only when both crossings are resolved, and here t10 is instantaneous. The largest spread (91.3%) comes from such a time: the nominal at 0.53 cycles, VTO -2 V at 1.02 cycles.
+**Open question for the operator.** Should one of these stand in for raw?
 
-**Proposed, for operator approval.** Applying the rule as written (no tighter than the largest relative spread among valid raw times, rounded up to a whole percent): **92%**. The operator must decide whether these sub-two-cycle t90 times count as valid. If they do not, no raw time is valid and nothing can be proposed from raw.
+- the `afterDrive` diagnostic below, or
+- a finer-resolution re-analysis of the envelopes stored in the C6 logs (a re-analysis, not a new run).
 
 C6's tolerance stays 10%, provisional, until the operator decides.
 
 ### afterDrive (a diagnostic, not the approved timing)
 
-Shown separately; it is not proposed as a tolerance. Whether `afterDrive` may stand in for raw is the operator's decision.
+Shown separately and labelled as a diagnostic. It carries no proposal (`proposedPercent` is null in the record). Whether it may stand in for raw is the operator's decision.
 
 | | Count |
 | --- | --- |
 | Times | 448 |
-| Valid | 129 (0.51 to 742 cycles after the step) |
-| Excluded | 319: resolution-limited (302), multiple (17) |
-| Spreads computed | 19 |
-| Spreads undefined | 45: the nominal is resolution-limited (42) or multiple (3) |
+| Valid | 121 (0.61 to 742 cycles after the step) |
+| Excluded | 327: resolution-limited, t90 - t10 under 3 cycles (302); multiple (17); resolution-limited by the partner rule (8) |
+| Spreads computed | 18 |
+| Spreads undefined | 46: the nominal is resolution-limited (42 by the span, 1 by the partner rule) or multiple (3) |
 
-The largest afterDrive spread is 6571% (studio trick, 5000 Hz, up20/away, t10: nominal 4.2 cycles, VTO -4 V 282 cycles). Eight of the 19 computed spreads exceed 500%. In seven of those eight the largest deviation is at VTO -4 V, and in the other at VTO -2 V. U33 leakage ×0.1 also moves some times by large factors (stock, 5000 Hz, up10/away, t10: nominal 200 cycles, leakage ×0.1 0.6 cycles). The only computed spreads under 25% are stock, 5000 Hz, down10/back, t10 (20.2%), and studio trick, 5000 Hz, up10/away, t10 (4.9%, 3 of 6 perturbed valid). In 15 of the 16 nominal down steps, afterDrive is resolution-limited; the other has a multiple t90.
+- **Largest spread.** 6571% (studio trick, 5000 Hz, up20/away, t10): nominal 4.2 cycles, VTO -4 V 282 cycles.
+- **Above 500%.** Eight of the 18 computed spreads exceed 500%. In seven of those eight the largest deviation is at VTO -4 V; in the other it is at VTO -2 V.
+- **U33 leakage ×0.1** also moves some times by large factors. In stock, 5000 Hz, up20/back, t90, the nominal is 96 cycles and leakage ×0.1 is 594.
+- **Under 25%.** The only computed spread below 25% is studio trick, 5000 Hz, up10/away, t10: 4.9%, with 3 of 6 perturbed runs valid.
+- **Down steps.** In all 16 nominal down steps, afterDrive is resolution-limited. In one of them (stock, 5000 Hz, down10/back) this comes from the partner rule: t90 is multiple and t10 lies at 0.51 cycles.
 
 ## Phase sensitivity
 

@@ -479,8 +479,10 @@ Proposed, for operator approval, as Task 5 set it. G4 is reported without pass/f
   G4 width away from G4 (item 2). **Ruling 7** is discharged (`refit.md`).
 - **O4. U37**, the level reference (`unresolved-card-model.md`).
 - **O5. The timing and block-size rows** have no figure from this evidence (item 2).
-  **Status: timing sensitivity run; a proposal awaits the operator** (`reference-curves.md`,
-  "Timing sensitivity: a proposal for the operator"). C6's 10% stays provisional until then.
+  **Status: timing sensitivity run; no raw time is valid at the run's per-cycle resolution, so
+  no timing figure is proposed.** The operator's question is whether afterDrive, or a finer
+  re-analysis of the stored envelopes, may stand in for raw (`reference-curves.md`, "Timing
+  sensitivity: a proposal for the operator"). C6's 10% stays provisional.
 
 ## 5. What the following plan does once these are approved
 

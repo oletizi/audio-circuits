@@ -19,13 +19,13 @@ For C3, C4 and C6, `measurementCommit` is the launch commit of the large-signal 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `C1.json` | Pin 4 / pin 10 magnitude and phase | small-signal AC | 7 (every variant) | ±0.5 dB magnitude, 20 Hz-20 kHz; stock, studio trick and the direct path. No tolerance on pin 4's own phase | approved | a2e04006 | a2e04006 |
 | `C2.json` | Relative phase | small-signal AC | 2 (stock, studio trick) | ±3 deg stock, 20 Hz-20 kHz; ±2 deg studio trick, 252 Hz-20 kHz | approved | a2e04006 | a2e04006 |
-| `C3.json` | Static gain and boost against level | transient, settled | 24 (3 variants × 8 frequencies) | ±0.5 dB, every level and frequency; stock, studio trick and the direct path | approved | 98fa6eba | a2e04006 |
-| `C4.json` | Frequency response at level | transient, settled | 15 (3 variants × 5 levels) | ±0.5 dB, 20 Hz-20 kHz; stock and studio trick | approved | 98fa6eba | a2e04006 |
+| `C3.json` | Static gain and boost against level | transient, settled | 24 (3 variants × 8 frequencies) | ±0.5 dB, every level and frequency; stock, studio trick and the direct path | approved | 98fa6eba | b9b1d818 |
+| `C4.json` | Frequency response at level | transient, settled | 15 (3 variants × 5 levels) | ±0.5 dB, 20 Hz-20 kHz; stock and studio trick | approved | 98fa6eba | b9b1d818 |
 | `C5.json` | Maximum enhancement (boost against frequency), with its C3 check | derived from C1 | 2 (stock, studio trick) | ±0.5 dB; stock and studio trick | approved | a2e04006 | a2e04006 |
-| `C6.json` | Detector timing after a level step | transient, level step | 4 (2 variants × 2 frequencies) | 10%, raw t10 and t90 where valid; stock and studio trick | **provisional** | 98fa6eba | a2e04006 |
+| `C6.json` | Detector timing after a level step | transient, level step | 4 (2 variants × 2 frequencies) | 10%, raw t10 and t90 where valid; stock and studio trick | **provisional** | 98fa6eba | b9b1d818 |
 
-The full commits: a2e04006ea593a87865943fb4562368b6d312706 and
-98fa6eba2085f4224e50449ffa2fef5b3e5276f0.
+The full commits: a2e04006ea593a87865943fb4562368b6d312706,
+b9b1d81849765952c83eb71ee1409648fade46fc and 98fa6eba2085f4224e50449ffa2fef5b3e5276f0.
 
 Notes on reading them:
 
@@ -33,9 +33,13 @@ Notes on reading them:
   correctness only (`internalCorrectnessOnly: true`).
 - C3: a boost is a reference only where `boostValid` is true.
 - C6: a time column holds seconds only where the time is valid; otherwise it is null, and the
-  status and flag columns say why. `afterDrive` is a diagnostic, not the approved timing. A
-  sensitivity-based timing proposal awaits the operator (`docs/cat22/reference-curves.md`,
-  "Timing sensitivity: a proposal for the operator"); until then the 10% stays provisional.
+  status and flag columns say why. `resolutionLimited` applies the 3-cycle rule, including
+  where one crossing is not resolved and the other lies under 3 cycles after the step. No raw
+  time is valid at the run's per-cycle resolution, so every raw time cell is null.
+  `afterDrive` is a diagnostic, not the approved timing. No timing tolerance is proposed from
+  raw. Whether afterDrive, or a finer re-analysis of the stored envelopes, may stand in is the
+  operator's question (`docs/cat22/reference-curves.md`, "Timing sensitivity: a proposal for
+  the operator"). The 10% stays provisional.
 
 ## Unsettled points
 
