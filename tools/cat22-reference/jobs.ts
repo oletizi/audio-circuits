@@ -152,8 +152,15 @@ async function runPlan<R>(job: Job, launchCommit: string, deps: RunDeps, plan: R
   for (const entry of plan.entries) {
     if (done.has(entry.key)) continue
     deps.assertSource(sourceCommit)
-    const record = await entry.measure()
-    appendFileSync(deps.path, `${JSON.stringify(record)}\n`)
+    const line = JSON.stringify(await entry.measure())
+    // Checked as the reader will see it: a non-finite number is written as null, so the
+    // round-tripped line is what the schema must accept.
+    const written: unknown = JSON.parse(line)
+    if (!plan.schema.is(written) || plan.schema.keyOf(written) !== entry.key) {
+      throw new Error(`${deps.path}: the record for ${plan.schema.noun} ${entry.key} is one the log reader would refuse `
+        + `(a non-finite or missing value, or the wrong key); not appended: ${line.slice(0, 500)}`)
+    }
+    appendFileSync(deps.path, `${line}\n`)
   }
   writeFileSync(`${deps.path}.done`, `${new Date().toISOString()}\n`)
 }

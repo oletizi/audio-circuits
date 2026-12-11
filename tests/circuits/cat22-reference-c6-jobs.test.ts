@@ -107,6 +107,17 @@ describe("C6 jobs in the runner", () => {
     await expect(runJob(C6_JOB, "def", refusing)).rejects.toThrow(/differ from launch commit def/)
     expect(existsSync(log)).toBe(false)
   })
+
+  test("a C6 record the reader would refuse (a non-finite value) throws, naming the log and step, and is not appended", async () => {
+    const log = tempLog()
+    const broken: RunDeps = {
+      ...deps(log, { steps: [], events: [] }),
+      measureStep: async (_v, _p, _hz, step) => ({ ...recordFor(step), relativeChange: Number.NaN }),
+    }
+    await expect(runJob(C6_JOB, "def", broken)).rejects.toThrow(/job\.jsonl.*step up10\/away.*refuse/)
+    expect(readFileSync(log, "utf8").split("\n").filter((l) => l !== "").length).toBe(1)
+    expect(existsSync(`${log}.done`)).toBe(false)
+  })
 })
 
 describe("the C6 record schema", () => {

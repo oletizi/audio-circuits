@@ -165,6 +165,18 @@ describe("runJob", () => {
     expect(read.launchCommit).toBe("def")
     expect(read.records.length).toBe(5)
   })
+
+  test("a level record the reader would refuse (a non-finite value) throws, naming the log and level, and is not appended", async () => {
+    const log = tempLog()
+    const job: Job = { kind: "c4", variant: "stock", perturbation: "nominal", frequencyHz: 20 }
+    const deps = {
+      measure: async () => ({ ...POINT, outputRms: Number.POSITIVE_INFINITY }), measureStep: noStep,
+      path: log, manifest: measurementManifest, assertSource: () => {},
+    }
+    await expect(runJob(job, "def", deps)).rejects.toThrow(/job\.jsonl.*level -50.*refuse/)
+    expect(readFileSync(log, "utf8").split("\n").filter((l) => l !== "").length).toBe(1)
+    expect(existsSync(`${log}.done`)).toBe(false)
+  })
 })
 
 describe("settledLevel against the refit G4 record", () => {
