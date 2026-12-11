@@ -140,7 +140,23 @@ export function closingStep(inputs: ClosingInputs, deps: ClosingDeps): ClosingOu
     name: result.name, argv: result.argv, cwd: result.cwd, exit: result.exit, log: result.log, template: inputs.template,
     deviation: [note, inputs.keepNote].filter((n) => n !== null).join("; "),
   }
-  const ran = { output: result.output, project: out.replace(/\.kicad_pcb$/, ".kicad_pro") }
+  const project = out.replace(/\.kicad_pcb$/, ".kicad_pro")
+  const ran = { output: result.output, project }
   if (result.exit !== 0 || !fs.existsSync(out)) return { board: inputs.routed, step, scopeStep, ran, refused: null, stoppedAt: `${CLOSING_STEP}: route.py exited ${String(result.exit)}` }
+  if (!fs.existsSync(project)) {
+    // R37k (G343 measurement, seed 4): route.py that gains nothing writes its output board byte-identical to its input and
+    // no project beside it. The board is then the whole-board pass's, so the run carries that board and its project, which
+    // the fab-standard check reads instead of a file that is not there. A CHANGED board with no project is a different
+    // case: its copper's settings cannot be checked, so the run stops there by name rather than guess a project for it.
+    if (!fs.readFileSync(out).equals(fs.readFileSync(inputs.routed))) {
+      return { board: inputs.routed, step, scopeStep, ran, refused: null, stoppedAt: `${CLOSING_STEP}: route.py wrote no project beside a changed board (${out}), so the fab standard of its copper cannot be checked` }
+    }
+    const kept = inputs.routed.replace(/\.kicad_pcb$/, ".kicad_pro")
+    const carried: ClosingRecord = {
+      ...step,
+      deviation: `${step.deviation}; GAINED NOTHING (R37k): route.py's output is byte-identical to its input and it wrote no project beside it, so the run carries the whole-board pass's board and its project (${kept})`,
+    }
+    return { board: inputs.routed, step: carried, scopeStep, ran: { output: result.output, project: kept }, refused: null, stoppedAt: null }
+  }
   return { board: out, step, scopeStep, ran, refused: null, stoppedAt: null }
 }

@@ -32,7 +32,11 @@ function board(dir: string): string {
 
 type Source = (routed: string, allNets: readonly string[]) => ClosingScope
 
-function setUp(source: Source, gridStep: string | null, exit = 0): {
+/** What the fake route.py writes: its output board (a copy of its input, or a changed one) and, as route.py does, its project. */
+interface Writes { readonly changed: boolean; readonly project: boolean }
+const NORMAL: Writes = { changed: false, project: true }
+
+function setUp(source: Source, gridStep: string | null, exit = 0, writes: Writes = NORMAL): {
   inputs: ClosingInputs; deps: ClosingDeps; calls: { name: string; argv: readonly string[] }[]; built: { nets: readonly string[]; extra: readonly string[] }[]; asked: string[]
 } {
   const dir = freshTempScratch("run-closing-")
@@ -48,7 +52,11 @@ function setUp(source: Source, gridStep: string | null, exit = 0): {
     run: (name, argv, cwd, logDir): StepResult => {
       calls.push({ name, argv })
       const out = argv[argv.indexOf("--output") + 1]
-      if (exit === 0 && out !== undefined) fs.copyFileSync(routed, out)
+      if (exit === 0 && out !== undefined) {
+        fs.copyFileSync(routed, out)
+        if (writes.changed) fs.appendFileSync(out, "\n")
+        if (writes.project) fs.writeFileSync(out.replace(/\.kicad_pcb$/, ".kicad_pro"), "{}\n")
+      }
       return { name, argv, cwd, log: path.join(logDir, `${name}.log`), exit, output: "" }
     },
     openNets: (b, all) => {
@@ -152,4 +160,22 @@ test("THE SCOPE DRC IS A STEP OF ITS OWN in the run's record: its argv, exit and
   expect(r?.deviation.startsWith("REFUSED: ")).toBe(false)
   const none = setUp(fixed(["/B"]), null)
   expect(closingStep(none.inputs, none.deps).scopeStep).toBeNull()
+})
+
+test("R37k: a closing pass that gains nothing and writes no project carries the whole-board pass's board and project", () => {
+  // Seed 4 of the G343 measurement: route.py recovered nothing, wrote its output byte-identical to its input and no
+  // routed-closing.kicad_pro, so engine-project-fab-standard read a project that was not there and failed.
+  const { inputs, deps } = setUp(fixed(["/GND"]), "0.05", 0, { changed: false, project: false })
+  const project = inputs.routed.replace(/\.kicad_pcb$/, ".kicad_pro")
+  fs.writeFileSync(project, "{}\n")
+  const out = closingStep(inputs, deps)
+  expect([out.board, out.ran?.project, out.stoppedAt, out.refused]).toEqual([inputs.routed, project, null, null])
+  expect(out.step.deviation).toContain("byte-identical to its input")
+})
+
+test("R37k: a closing pass that changes the board but writes no project stops the run by name", () => {
+  const { inputs, deps } = setUp(fixed(["/GND"]), "0.05", 0, { changed: true, project: false })
+  const out = closingStep(inputs, deps)
+  expect(out.board).toBe(inputs.routed)
+  expect(out.stoppedAt ?? "").toMatch(/wrote no project beside a changed board/)
 })
