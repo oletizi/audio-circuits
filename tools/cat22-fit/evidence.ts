@@ -40,16 +40,18 @@ export const MAP_EQUIVALENT_OHMS = logSpace(50, 5e6, 10) // R201‖R202, with R2
 export const MAP_R217_OHMS = logSpace(100, 1e7, 10)
 export const MAP_FET = refineFet(1) // the chosen point
 
-// Band 2's stage-c R211 and R212 (ln ohms) from the committed fit result.
+// Band 2's stage-c R211 and R212 (ln ohms) from the committed fit result's originalFit: the result
+// the evidence run held them at, which the refit's published bands no longer carry.
 export function heldBand2Gate(resultPath: string): readonly [number, number] {
-  const parsed: unknown = JSON.parse(readFileSync(resultPath, "utf-8"))
+  const root: unknown = JSON.parse(readFileSync(resultPath, "utf-8"))
+  const parsed = typeof root === "object" && root !== null && "originalFit" in root ? root.originalFit : undefined
   const bands = typeof parsed === "object" && parsed !== null && "bands" in parsed ? parsed.bands : undefined
   const b2 = typeof bands === "object" && bands !== null && "2" in bands ? bands["2"] : undefined
   const x = typeof b2 === "object" && b2 !== null && "x" in b2 ? b2.x : undefined
-  if (!Array.isArray(x)) throw new Error(`${resultPath}: no bands.2.x`)
+  if (!Array.isArray(x)) throw new Error(`${resultPath}: no originalFit.bands.2.x`)
   const r211: unknown = x[2]
   const r212: unknown = x[3]
-  if (typeof r211 !== "number" || typeof r212 !== "number") throw new Error(`${resultPath}: bands.2.x[2..3] are not numbers`)
+  if (typeof r211 !== "number" || typeof r212 !== "number") throw new Error(`${resultPath}: originalFit.bands.2.x[2..3] are not numbers`)
   return [r211, r212]
 }
 

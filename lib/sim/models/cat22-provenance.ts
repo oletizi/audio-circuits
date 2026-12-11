@@ -25,12 +25,14 @@ export const PROVENANCE_SPF321_SHUNT =
   "band's attenuator, used as variable resistors and applied by designator " +
   "(circuits/cat22/model-overrides.ts). Dolby selected these FETs at the factory " +
   "(src-360-manual p. 56 [ed-360-manual]); the selection criterion is still unknown (U5), " +
-  "and no figure for the selected parts is known. VTO -3 V and BETA 1.11e-4 are fitted " +
+  "and no figure for the selected parts is known. VTO -3 V and BETA 1.67e-4 are fitted " +
   "jointly with the 20 compressor AOT values to the Cat. 35 levels (src-360-manual pp. 42, " +
-  "57-58, 61 [ed-360-manual]), one set shared across the four bands: the grid point VTO -3 V, " +
-  "IDSS 1 mA, from a grid over the bounds of the 2N5457 basis (onsemi 2N5457/D Rev. 6, Feb " +
-  "2010). The fit runs through models that include Estimated devices, and band 2 does not " +
-  "reach its printed ranges (docs/cat22/fitting.md). LAMBDA 3.33e-3, CGS 3 pF and CGD 1.5 pF " +
+  "57-58, 61 [ed-360-manual]), one set shared across the four bands: the point VTO -3 V, " +
+  "IDSS 1.5 mA (BETA = IDSS / VTO^2), off the fit's stage-b grid over the bounds of the " +
+  "2N5457 basis (onsemi 2N5457/D Rev. 6, Feb 2010). The evidence run's refinement found it " +
+  "and the operator approved it (band2-evidence.md). The previous fitted values were VTO " +
+  "-3 V, BETA 1.11e-4. The fit runs through models that include Estimated devices " +
+  "(docs/cat22/fitting.md). LAMBDA 3.33e-3, CGS 3 pF and CGD 1.5 pF " +
   "stay as derived for SPF321 from the 2N5457 datasheet. The level-1 JFET equations cover " +
   "the triode region the attenuator uses the FET in, as a gate-controlled resistor. See " +
   "lib/sim/models/SPF321_SHUNT.spice."

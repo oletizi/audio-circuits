@@ -5,8 +5,10 @@
 // record is docs/cat22/fitting.md. They are design-centre values for the simulation, not
 // readings of a card: AOT ("adjust on test") parts were set per card at the factory.
 //
-// Band 2's values are its best candidate and do not pass the printed ranges (operator
-// decision 4): fitting.md, "Band 2".
+// The unrounded values of every band are feasible (cat35-fit-result.json), but at the values
+// rounded to 3 significant figures each band has one condition just outside its printed AC
+// range (band 1 law2, band 2 law2, band 3 law1, band 4 law2: tests/circuits/cat22-fitted.test.ts,
+// gate). Every band's `basis` therefore says it is outside the printed ranges.
 import type { FetCandidate } from "./fit/fet-candidate.ts"
 import { encoderSupplied } from "./fit/cat35-supplied.ts"
 import type { SuppliedValues } from "./build.ts"
@@ -29,7 +31,7 @@ function basis(band: 1 | 2 | 3 | 4, passes: boolean): string {
     `devices (SPF321_SHUNT fitted, SFD108 Estimated, the U33 additions Estimated). ` +
     (passes
       ? "Band result inside every printed range at the rounded values. "
-      : "Band result outside the printed ranges: the best candidate found, kept as it is. ") +
+      : "Band result outside the printed ranges at the rounded values: kept as it is. ") +
     "Design-centre value for the simulation, rounded to 3 significant figures " +
     "(circuits/cat22/fit/cat35-fit-result.json; docs/cat22/fitting.md)."
 }
@@ -44,10 +46,10 @@ function fitted(value: string, band: 1 | 2 | 3 | 4, passes: boolean): FittedValu
 // "Result and the values that ship"); the split within a pair is undetermined.
 type Pair = "Rn01‖Rn02" | "Rn11‖Rn12"
 const PAIR_EQUIVALENT: Readonly<Record<1 | 2 | 3 | 4, Readonly<Record<Pair, string>>>> = {
-  1: { "Rn01‖Rn02": "47.1k", "Rn11‖Rn12": "219k" },
-  2: { "Rn01‖Rn02": "49.6k", "Rn11‖Rn12": "171" },
-  3: { "Rn01‖Rn02": "46.3k", "Rn11‖Rn12": "214k" },
-  4: { "Rn01‖Rn02": "46.2k", "Rn11‖Rn12": "219k" },
+  1: { "Rn01‖Rn02": "54.8k", "Rn11‖Rn12": "8.39k" },
+  2: { "Rn01‖Rn02": "51.4k", "Rn11‖Rn12": "1.55k" },
+  3: { "Rn01‖Rn02": "52.3k", "Rn11‖Rn12": "50.8k" },
+  4: { "Rn01‖Rn02": "52.9k", "Rn11‖Rn12": "30.3k" },
 }
 
 function paired(value: string, band: 1 | 2 | 3 | 4, passes: boolean, pair: Pair): FittedValue {
@@ -64,14 +66,14 @@ const B: Pair = "Rn01‖Rn02"
 const G: Pair = "Rn11‖Rn12"
 
 export const CAT22_FITTED_VALUES: Readonly<Record<CompressorAotDesignator, FittedValue>> = {
-  R101: paired("76.8k", 1, true, B), R102: paired("122k", 1, true, B), R111: paired("7.82M", 1, true, G),
-  R112: paired("225k", 1, true, G), R117: fitted("8.13k", 1, true),
-  R201: paired("130k", 2, false, B), R202: paired("80.1k", 2, false, B), R211: paired("171", 2, false, G),
-  R212: paired("2.29M", 2, false, G), R217: fitted("753k", 2, false),
-  R301: paired("86.7k", 3, true, B), R302: paired("99.5k", 3, true, B), R311: paired("290k", 3, true, G),
-  R312: paired("814k", 3, true, G), R317: fitted("7.20k", 3, true),
-  R401: paired("76.8k", 4, true, B), R402: paired("116k", 4, true, B), R411: paired("7.63M", 4, true, G),
-  R412: paired("225k", 4, true, G), R417: fitted("7.18k", 4, true),
+  R101: paired("112k", 1, false, B), R102: paired("107k", 1, false, B), R111: paired("17.0k", 1, false, G),
+  R112: paired("16.6k", 1, false, G), R117: fitted("6.95k", 1, false),
+  R201: paired("133k", 2, false, B), R202: paired("83.8k", 2, false, B), R211: paired("1.55k", 2, false, G),
+  R212: paired("9.86M", 2, false, G), R217: fitted("10.1k", 2, false),
+  R301: paired("96.3k", 3, false, B), R302: paired("115k", 3, false, B), R311: paired("82.2k", 3, false, G),
+  R312: paired("133k", 3, false, G), R317: fitted("6.31k", 3, false),
+  R401: paired("82.0k", 4, false, B), R402: paired("149k", 4, false, B), R411: paired("55.2k", 4, false, G),
+  R412: paired("67.2k", 4, false, G), R417: fitted("6.49k", 4, false),
 }
 
 // The fitted value of one designator, given as a string; throws for a designator that is not
@@ -82,9 +84,9 @@ export function fittedValue(designator: string): FittedValue {
   return found[1]
 }
 
-// The shared SPF321_SHUNT parameters (grid point VTO -3 V, IDSS 1 mA; BETA = IDSS / VTO^2,
+// The shared SPF321_SHUNT parameters (VTO -3 V, IDSS 1.5 mA; BETA = IDSS / VTO^2 = 0.0015 / 9,
 // rounded to 3 significant figures). lib/sim/models/SPF321_SHUNT.spice carries them.
-export const CAT22_FITTED_FET: FetCandidate = { vto: -3, beta: 1.11e-4 }
+export const CAT22_FITTED_FET: FetCandidate = { vto: -3, beta: 1.67e-4 }
 
 // The card's supplied values: the fitted AOT values and the working values of R502, R583 and
 // ?M9-1 (supplied-basis.ts). No placeholder.
