@@ -54,7 +54,7 @@ export async function selectRefitPass(
 
 // Each log's sha256 must equal the digest anchor's (made under the full manifest check at
 // digestCommit); the artifact records previousCommit, the artifact being replaced.
-export interface PassOptions { readonly anchor: RefitSelection; readonly digestCommit: string; readonly previousCommit: string }
+export interface PassOptions { readonly anchor: RefitSelection; readonly digestCommit: string; readonly previousCommit: string; readonly dcRecordCommit: string }
 
 export async function selectAllPass(dir: string, options: PassOptions, evaluate: ShippedEvaluator): Promise<RefitSelection> {
   const bands: Record<string, SelectionBand> = {}
@@ -63,7 +63,29 @@ export async function selectAllPass(dir: string, options: PassOptions, evaluate:
     const walk = await selectRefitPass(pool.byStart, band, evaluate)
     bands[String(band)] = bandFromPick(pool, walk.pick, walk.tried)
   }
-  const how = "rule margin-pass: the first candidate in margin order whose 3 s.f. values and fitted FET pass the gate at every condition at the committed fitted DC record; " +
-    `log digests checked against the artifact at ${options.digestCommit}`
-  return { ...selectionHeader("margin-pass", how, { previousCommit: options.previousCommit, digestCommit: options.digestCommit }), bands }
+  const how = "rule margin-pass: the first candidate in margin order whose 3 s.f. values and fitted FET pass the gate at every condition at the fitted DC record; " +
+    `shipped forms measured at the CAT35_FITTED_DC of ${options.dcRecordCommit}; log digests checked against the artifact at ${options.digestCommit}`
+  return { ...selectionHeader("margin-pass", how, { previousCommit: options.previousCommit, digestCommit: options.digestCommit, dcRecordCommit: options.dcRecordCommit }), bands }
+}
+
+// Measures again, with the evaluator (under the DC record the card now ships), every candidate
+// that sat ahead of each band's pick, and records the figures. The pick is not changed: a
+// candidate ahead that now passes is reported (stillFailing false) for the operator.
+export async function reproduceAhead(selection: RefitSelection, evaluate: ShippedEvaluator): Promise<RefitSelection> {
+  const bands: Record<string, SelectionBand> = {}
+  for (const [key, band] of Object.entries(selection.bands)) {
+    const tried = band.tried
+    if (tried === undefined) throw new Error(`band ${key}: the selection has no tried list (rule margin-pass)`)
+    const ahead: TriedCandidate[] = []
+    for (const t of tried.filter((c) => !c.pass)) {
+      const bandNumber = BANDS.find((b) => String(b) === key)
+      if (bandNumber === undefined) throw new Error(`selection: band ${key} is not 1-4`)
+      const conditions = (await evaluate(bandNumber, t.values)).map((m) => ({
+        condition: m.condition, outputAcRms: m.outputAcRms, outputDc: m.outputDc, pass: withinPrintedRanges(m, CAT35_P57[m.condition]),
+      }))
+      ahead.push({ ...t, conditions, pass: conditions.length === 3 && conditions.every((c) => c.pass) })
+    }
+    bands[key] = { ...band, reproducedAtRegeneratedRecord: { ahead, stillFailing: ahead.every((t) => !t.pass) } }
+  }
+  return { ...selection, bands }
 }

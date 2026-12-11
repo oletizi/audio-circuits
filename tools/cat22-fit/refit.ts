@@ -18,7 +18,7 @@ import type { JsonValue, LogRecord, Manifest } from "./log.ts"
 import { acMarginMv } from "./refit-margin.ts"
 import { BANDS, boolAt, member, numberAt, numbersAt, readSelection, REFIT_IDSS_MA, startAt } from "./refit-artifact.ts"
 import type { RefitRule, RefitSelection, SelectionBand, StartMeta, TriedCandidate } from "./refit-artifact.ts"
-import { selectAllPass } from "./refit-pass.ts"
+import { reproduceAhead, selectAllPass } from "./refit-pass.ts"
 import { shippedMeasures } from "./refit-shipped.ts"
 import { publishRefit } from "./refit-publish.ts"
 import { bestRecord, commitAot, sameFet } from "./select.ts"
@@ -203,12 +203,13 @@ export function bandFromPick(pool: BandPool, pick: RefitPick, tried?: readonly T
 export interface SelectOptions { readonly rule: RefitRule; readonly anchor?: RefitSelection; readonly anchorCommit?: string }
 
 // The header fields of a selection artifact.
-export function selectionHeader(rule: RefitRule, how: string, extra: { readonly previousCommit?: string; readonly digestCommit?: string }): Omit<RefitSelection, "bands"> {
+export function selectionHeader(rule: RefitRule, how: string, extra: { readonly previousCommit?: string; readonly digestCommit?: string; readonly dcRecordCommit?: string }): Omit<RefitSelection, "bands"> {
   const fet = refineFet(REFIT_IDSS_MA)
   return {
     note: `Selected from the band 2 evidence run's refinement logs at VTO -3 V, IDSS 1.5 mA (tools/cat22-fit/refit.ts --select; ${how}). Not read by any card code.`,
     rule, ...(extra.previousCommit === undefined ? {} : { previousCommit: extra.previousCommit }),
     ...(extra.digestCommit === undefined ? {} : { digestCommit: extra.digestCommit }),
+    ...(extra.dcRecordCommit === undefined ? {} : { dcRecordCommit: extra.dcRecordCommit }),
     fet: { vto: fet.vto, idss: REFIT_IDSS_MA / 1000, beta: fet.beta },
   }
 }
@@ -246,6 +247,7 @@ async function main(): Promise<void> {
     const selection = rule === "margin-pass"
       ? await selectAllPass(at("dir"), {
         anchor: readSelection(at("previous-selection")), digestCommit: at("digest-commit"), previousCommit: at("previous-commit"),
+        dcRecordCommit: at("dc-record-commit"),
       }, shippedMeasures)
       : selectAll(at("dir"), rule === "margin"
         ? { rule, anchor: readSelection(at("previous-selection")), anchorCommit: at("previous-commit") }
@@ -255,11 +257,20 @@ async function main(): Promise<void> {
       console.log(`band ${b}: ${s.chosen.start} cost ${s.chosen.cost} margin ${s.chosen.marginMv} mV violation ${s.chosen.violation} feasible ${s.chosen.feasible}; skipped ${s.skipped.length}`)
     }
     console.log(`wrote ${at("out")}`)
+  } else if (argv.includes("--reproduce")) {
+    const out = await reproduceAhead(readSelection(at("selection")), shippedMeasures)
+    writeFileSync(at("out"), JSON.stringify(out, null, 2) + "\n")
+    for (const [b, s] of Object.entries(out.bands)) {
+      const r = s.reproducedAtRegeneratedRecord
+      console.log(`band ${b}: ${r?.ahead.length ?? 0} ahead of the pick, still failing ${r?.stillFailing}`)
+      for (const t of r?.ahead ?? []) console.log(`  rank ${t.rank}: ${t.conditions.map((c) => `${c.condition} ${(c.outputAcRms * 1000).toFixed(3)} mV DC ${c.outputDc.toFixed(4)} V ${c.pass ? "pass" : "FAIL"}`).join(", ")}`)
+    }
+    console.log(`wrote ${at("out")}`)
   } else if (argv.includes("--publish")) {
     publishRefit(at("selection"), at("previous"), at("out"))
     console.log(`wrote ${at("out")}`)
   } else {
-    throw new Error("usage: refit.ts --select --dir <dir> --out <file> [--rule margin --previous-selection <file> --previous-commit <sha>] [--rule margin-pass --previous-selection <digest anchor> --digest-commit <sha> --previous-commit <sha>] | --publish --selection <file> --previous <file> --out <file>")
+    throw new Error("usage: refit.ts --select --dir <dir> --out <file> [--rule margin --previous-selection <file> --previous-commit <sha>] [--rule margin-pass --previous-selection <digest anchor> --digest-commit <sha> --previous-commit <sha> --dc-record-commit <sha>] | --reproduce --selection <file> --out <file> | --publish --selection <file> --previous <file> --out <file>")
   }
 }
 

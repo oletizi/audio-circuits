@@ -1,7 +1,8 @@
 {
-  "note": "Selected from the band 2 evidence run's refinement logs at VTO -3 V, IDSS 1.5 mA (tools/cat22-fit/refit.ts --select; rule margin-pass: the first candidate in margin order whose 3 s.f. values and fitted FET pass the gate at every condition at the committed fitted DC record; log digests checked against the artifact at 8c6729ce). Not read by any card code.",
+  "note": "Selected from the band 2 evidence run's refinement logs at VTO -3 V, IDSS 1.5 mA (tools/cat22-fit/refit.ts --select; rule margin-pass: the first candidate in margin order whose 3 s.f. values and fitted FET pass the gate at every condition at the fitted DC record; shipped forms measured at the CAT35_FITTED_DC of 3dc17cdb; log digests checked against the artifact at 8c6729ce). Not read by any card code.",
   "rule": "margin-pass",
   "previousCommit": "3dc17cdb",
+  "dcRecordCommit": "3dc17cdb",
   "digestCommit": "8c6729ce",
   "fet": {
     "vto": -3,
@@ -51,13 +52,13 @@
           }
         ]
       },
-      "skipped": [],
       "tried": [
         {
           "rank": 1,
           "start": "S1",
           "keyString": "[\"r\",1,[11.330186680476995,12.002802397802562,7.554826086592997,8.813200160189407,8.748386548838756],-3,0.00016666666666666666]",
           "marginMv": 0.25510059835093246,
+          "pass": true,
           "values": {
             "R101": 83300,
             "R102": 163000,
@@ -84,10 +85,10 @@
               "outputDc": 7.614738539060812,
               "pass": true
             }
-          ],
-          "pass": true
+          ]
         }
       ],
+      "skipped": [],
       "starts": {
         "S1": {
           "file": "refine-band1-idss1.5-S1.jsonl",
@@ -131,6 +132,10 @@
             9.210340371976184
           ]
         }
+      },
+      "reproducedAtRegeneratedRecord": {
+        "ahead": [],
+        "stillFailing": true
       }
     },
     "2": {
@@ -175,13 +180,13 @@
           }
         ]
       },
-      "skipped": [],
       "tried": [
         {
           "rank": 1,
           "start": "S1",
           "keyString": "[\"r\",2,[11.803705285655479,11.333757127795,7.148842636107043,15.914348511142126,9.607828671747832],-3,0.00016666666666666666]",
           "marginMv": 0.4206063034524754,
+          "pass": true,
           "values": {
             "R201": 134000,
             "R202": 83600,
@@ -208,10 +213,10 @@
               "outputDc": 7.5037321045666205,
               "pass": true
             }
-          ],
-          "pass": true
+          ]
         }
       ],
+      "skipped": [],
       "starts": {
         "S1": {
           "file": "refine-band2-idss1.5-S1.jsonl",
@@ -255,6 +260,10 @@
             9.210340371976184
           ]
         }
+      },
+      "reproducedAtRegeneratedRecord": {
+        "ahead": [],
+        "stillFailing": true
       }
     },
     "3": {
@@ -299,13 +308,13 @@
           }
         ]
       },
-      "skipped": [],
       "tried": [
         {
           "rank": 1,
           "start": "S3",
           "keyString": "[\"r\",3,[11.590154261759032,11.581773392935256,9.50195253699285,9.779447121330449,8.767943345724532],-3,0.00016666666666666666]",
           "marginMv": 0.32347297777213235,
+          "pass": true,
           "values": {
             "R301": 108000,
             "R302": 107000,
@@ -332,10 +341,10 @@
               "outputDc": 7.578916755315181,
               "pass": true
             }
-          ],
-          "pass": true
+          ]
         }
       ],
+      "skipped": [],
       "starts": {
         "S1": {
           "file": "refine-band3-idss1.5-S1.jsonl",
@@ -379,6 +388,10 @@
             9.210340371976184
           ]
         }
+      },
+      "reproducedAtRegeneratedRecord": {
+        "ahead": [],
+        "stillFailing": true
       }
     },
     "4": {
@@ -423,13 +436,13 @@
           }
         ]
       },
-      "skipped": [],
       "tried": [
         {
           "rank": 1,
           "start": "S3",
           "keyString": "[\"r\",4,[11.596097033825624,11.576618878310658,9.505876987280306,9.60894142673231,8.751894542485276],-3,0.00016666666666666666]",
           "marginMv": 0.31897122629900854,
+          "pass": false,
           "values": {
             "R401": 109000,
             "R402": 107000,
@@ -456,14 +469,14 @@
               "outputDc": 7.585611219003996,
               "pass": true
             }
-          ],
-          "pass": false
+          ]
         },
         {
           "rank": 2,
           "start": "S2",
           "keyString": "[\"r\",4,[11.515057036789415,11.6649714363033,10.240617976115324,8.923725184687616,8.783503905905452],-3,0.00016666666666666666]",
           "marginMv": 0.3117310103154386,
+          "pass": false,
           "values": {
             "R401": 100000,
             "R402": 116000,
@@ -490,14 +503,14 @@
               "outputDc": 7.577670391677867,
               "pass": false
             }
-          ],
-          "pass": false
+          ]
         },
         {
           "rank": 3,
           "start": "S1",
           "keyString": "[\"r\",4,[11.346540107462154,11.8962834821251,10.350036904908725,9.690144963221304,8.791601676240719],-3,0.00016666666666666666]",
           "marginMv": 0.30271909566838284,
+          "pass": true,
           "values": {
             "R401": 84700,
             "R402": 147000,
@@ -524,10 +537,10 @@
               "outputDc": 7.578591981145273,
               "pass": true
             }
-          ],
-          "pass": true
+          ]
         }
       ],
+      "skipped": [],
       "starts": {
         "S1": {
           "file": "refine-band4-idss1.5-S1.jsonl",
@@ -571,6 +584,79 @@
             9.210340371976184
           ]
         }
+      },
+      "reproducedAtRegeneratedRecord": {
+        "ahead": [
+          {
+            "rank": 1,
+            "start": "S3",
+            "keyString": "[\"r\",4,[11.596097033825624,11.576618878310658,9.505876987280306,9.60894142673231,8.751894542485276],-3,0.00016666666666666666]",
+            "marginMv": 0.31897122629900854,
+            "pass": false,
+            "values": {
+              "R401": 109000,
+              "R402": 107000,
+              "R411": 13400,
+              "R412": 14900,
+              "R417": 6320
+            },
+            "conditions": [
+              {
+                "condition": "gain",
+                "outputAcRms": 0.017229674737438402,
+                "outputDc": 7.595095730943163,
+                "pass": true
+              },
+              {
+                "condition": "law1",
+                "outputAcRms": 0.06525121551249362,
+                "outputDc": 7.590782769978857,
+                "pass": false
+              },
+              {
+                "condition": "law2",
+                "outputAcRms": 0.06780438200328932,
+                "outputDc": 7.585611160802255,
+                "pass": true
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "start": "S2",
+            "keyString": "[\"r\",4,[11.515057036789415,11.6649714363033,10.240617976115324,8.923725184687616,8.783503905905452],-3,0.00016666666666666666]",
+            "marginMv": 0.3117310103154386,
+            "pass": false,
+            "values": {
+              "R401": 100000,
+              "R402": 116000,
+              "R411": 28000,
+              "R412": 7510,
+              "R417": 6530
+            },
+            "conditions": [
+              {
+                "condition": "gain",
+                "outputAcRms": 0.01718247187121103,
+                "outputDc": 7.587186936207681,
+                "pass": true
+              },
+              {
+                "condition": "law1",
+                "outputAcRms": 0.06421971019030558,
+                "outputDc": 7.582780442317499,
+                "pass": true
+              },
+              {
+                "condition": "law2",
+                "outputAcRms": 0.06691272546518609,
+                "outputDc": 7.5776703334562905,
+                "pass": false
+              }
+            ]
+          }
+        ],
+        "stillFailing": true
       }
     }
   }

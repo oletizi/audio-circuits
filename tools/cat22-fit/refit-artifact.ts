@@ -33,6 +33,13 @@ export interface TriedCandidate {
   readonly pass: boolean
 }
 
+// The candidates that sat ahead of a margin-pass pick, measured again in shipped form under
+// the DC record the card now ships (refit-pass.ts reproduceAhead).
+export interface Reproduction {
+  readonly ahead: readonly TriedCandidate[] // the same candidates, the figures measured again; empty when the pick is rank 1
+  readonly stillFailing: boolean // true when every candidate ahead still fails (vacuously true for none)
+}
+
 export interface SelectionBand {
   readonly chosen: {
     readonly keyString: string
@@ -46,6 +53,7 @@ export interface SelectionBand {
   }
   readonly skipped: readonly { readonly start: RefineStart; readonly reason: string }[]
   readonly tried?: readonly TriedCandidate[] // rule margin-pass only
+  readonly reproducedAtRegeneratedRecord?: Reproduction // rule margin-pass, after --reproduce
   readonly starts: Readonly<Record<RefineStart, StartMeta>>
 }
 
@@ -53,6 +61,7 @@ export interface RefitSelection {
   readonly note: string
   readonly rule?: RefitRule // absent from the first artifact (8c6729ce), which picked by cost
   readonly previousCommit?: string // the commit of the artifact whose log digests anchored a re-selection
+  readonly dcRecordCommit?: string // rule margin-pass: the commit whose CAT35_FITTED_DC the shipped forms in `tried` were measured at
   readonly digestCommit?: string // rule margin-pass: the commit of the artifact whose log digests anchored the run
   readonly fet: { readonly vto: number; readonly idss: number; readonly beta: number }
   readonly bands: Readonly<Record<string, SelectionBand>>
@@ -147,6 +156,10 @@ function triedAt(v: unknown, where: string): readonly TriedCandidate[] {
   })
 }
 
+function reproductionAt(v: unknown, where: string): Reproduction {
+  return { ahead: triedAt(member(v, "ahead", where), `${where}.ahead`), stillFailing: boolAt(v, "stillFailing", where) }
+}
+
 function selectionBand(v: unknown, where: string): SelectionBand {
   const c = member(v, "chosen", where)
   const measures = member(c, "measures", `${where}.chosen`)
@@ -162,6 +175,7 @@ function selectionBand(v: unknown, where: string): SelectionBand {
       measures: measures.map((m: unknown, i: number) => measureAt(m, `${where}.chosen.measures[${i}]`)),
     },
     ...(isObj(v) && "tried" in v ? { tried: triedAt(v.tried, `${where}.tried`) } : {}),
+    ...(isObj(v) && "reproducedAtRegeneratedRecord" in v ? { reproducedAtRegeneratedRecord: reproductionAt(v.reproducedAtRegeneratedRecord, `${where}.reproducedAtRegeneratedRecord`) } : {}),
     skipped: skipped.map((s: unknown, i: number) => ({
       start: startAt(member(s, "start", `${where}.skipped[${i}]`), `${where}.skipped[${i}]`), reason: stringAt(s, "reason", `${where}.skipped[${i}]`),
     })),
@@ -183,6 +197,7 @@ export function readSelection(path: string): RefitSelection {
     note: stringAt(raw, "note", path),
     ...(rule === undefined ? {} : { rule }),
     ...(isObj(raw) && "previousCommit" in raw ? { previousCommit: stringAt(raw, "previousCommit", path) } : {}),
+    ...(isObj(raw) && "dcRecordCommit" in raw ? { dcRecordCommit: stringAt(raw, "dcRecordCommit", path) } : {}),
     ...(isObj(raw) && "digestCommit" in raw ? { digestCommit: stringAt(raw, "digestCommit", path) } : {}),
     fet: { vto: numberAt(fet, "vto", `${path}.fet`), idss: numberAt(fet, "idss", `${path}.fet`), beta: numberAt(fet, "beta", `${path}.fet`) },
     bands: Object.fromEntries(Object.entries(bands).map(([k, v]) => [k, selectionBand(v, `${path}.bands.${k}`)])),

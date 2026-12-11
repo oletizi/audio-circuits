@@ -13,7 +13,7 @@ import type { RefineStart } from "../../tools/cat22-fit/evidence.ts"
 import { appendRecord, keyString } from "../../tools/cat22-fit/log.ts"
 import type { LogRecord, Manifest } from "../../tools/cat22-fit/log.ts"
 import { logName, loadRefitPool, REFIT_IDSS_MA, selectAll, selectRefit } from "../../tools/cat22-fit/refit.ts"
-import { selectAllPass, selectRefitPass } from "../../tools/cat22-fit/refit-pass.ts"
+import { reproduceAhead, selectAllPass, selectRefitPass } from "../../tools/cat22-fit/refit-pass.ts"
 import type { ShippedEvaluator } from "../../tools/cat22-fit/refit-pass.ts"
 import { acMarginMv } from "../../tools/cat22-fit/refit-margin.ts"
 import type { RefitSelection } from "../../tools/cat22-fit/refit-artifact.ts"
@@ -230,14 +230,23 @@ describe("the margin-pass rule", () => {
     const dir = fresh()
     for (const band of ALL_BANDS) writeAll(dir, { S1: pool.S1, S2: pool.S2, S3: [pool.S3[0] ?? marginRecord(interior(7), 1, [0, 0, 0])] }, band)
     const anchor = selectAll(dir)
-    const sel = await selectAllPass(dir, { anchor, digestCommit: "8c6729ce", previousCommit: "3dc17cdb" }, evaluator([firstValue(6)]))
+    const sel = await selectAllPass(dir, { anchor, digestCommit: "8c6729ce", previousCommit: "3dc17cdb", dcRecordCommit: "3dc17cdb" }, evaluator([firstValue(6)]))
     expect(sel.rule).toBe("margin-pass")
     expect(sel.previousCommit).toBe("3dc17cdb")
     expect(sel.digestCommit).toBe("8c6729ce")
+    expect(sel.dcRecordCommit).toBe("3dc17cdb")
+    expect(sel.note).toContain("CAT35_FITTED_DC of 3dc17cdb")
     expect(sel.bands["3"]?.tried?.map((t) => t.pass)).toEqual([false, true])
     expect(sel.bands["3"]?.chosen.start).toBe("S2")
+    // under a regenerated record the ranks ahead are measured again; the pick is not changed
+    const again = await reproduceAhead(sel, evaluator([firstValue(5), firstValue(6)]))
+    expect(again.bands["3"]?.chosen.start).toBe("S2")
+    expect(again.bands["3"]?.reproducedAtRegeneratedRecord?.ahead.map((t) => [t.rank, t.pass])).toEqual([[1, true]])
+    expect(again.bands["3"]?.reproducedAtRegeneratedRecord?.stillFailing).toBe(false)
+    const same = await reproduceAhead(sel, evaluator([firstValue(6)]))
+    expect(same.bands["3"]?.reproducedAtRegeneratedRecord?.stillFailing).toBe(true)
     writeStart(dir, "S3", [marginRecord(interior(7), 1, [0.0006, 0, 0])])
-    await expect(selectAllPass(dir, { anchor, digestCommit: "8c6729ce", previousCommit: "3dc17cdb" }, evaluator([firstValue(5)]))).rejects.toThrow(/log digest mismatch/)
+    await expect(selectAllPass(dir, { anchor, digestCommit: "8c6729ce", previousCommit: "3dc17cdb", dcRecordCommit: "3dc17cdb" }, evaluator([firstValue(5)]))).rejects.toThrow(/log digest mismatch/)
   })
 })
 
