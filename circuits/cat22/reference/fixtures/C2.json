@@ -3,8 +3,8 @@
   "curve": "C2",
   "quantity": "Relative phase: relDeg = arg(V(tp33) / V(pin 8)); argNOverDDeg = arg(N / D) at pin 4 with N = T - D, D = pin 4 with every band off; nOverTDb = 20 log10(|N| / |T|); deltaDeg = the correction-path phase error that moves |T| by 0.5 dB at worst alignment (180 where none can)",
   "provenance": {
-    "measurementCommit": "e45f3909efdae92834b7144841e262bc38671c7d",
-    "writerCommit": "e45f3909efdae92834b7144841e262bc38671c7d",
+    "measurementCommit": "a2e04006ea593a87865943fb4562368b6d312706",
+    "writerCommit": "a2e04006ea593a87865943fb4562368b6d312706",
     "runtime": {
       "engine": "1.5.8",
       "bun": "1.3.8"
