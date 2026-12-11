@@ -1,9 +1,9 @@
 {
- "what": "Simulated sensitivity of the CAT22 reference curves to the seven perturbations (nominal, U33 leakage x0.1 and x10, FET VTO -2 and -4 V, IDSS 1 and 2 mA). (a) C6 timing: every time, valid or not, and the spread per (variant, frequency, step, measure, threshold) over the valid times only, with each exclusion and its reason. spread = max |perturbed - nominal| / nominal (relativeSpread, timing.ts); range = (largest - smallest) / nominal. By operator decision (2026-12-11) afterDrive is C6's timing basis; raw is kept as a reference measurement (it times the drive step) and carries no proposal. timingProposals: the proposed C6 tolerance over the valid afterDrive times, the largest relativeSpread rounded up to a whole percent: A over the perturbations without VTO -4 V, B over all six. (b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), and the change of deltaDeg's minimum. Any proposal from these figures is proposed, for operator approval; no approved figure is changed. The C2 phase sweeps ran at the writer commit (provenance.writerCommit), whose frozen measurement files are identical to the launch commit's.",
+ "what": "Simulated sensitivity of the CAT22 reference curves to the seven perturbations (nominal, U33 leakage x0.1 and x10, FET VTO -2 and -4 V, IDSS 1 and 2 mA). (a) C6 timing: every time, valid or not, and the spread per (variant, frequency, step, measure, threshold) over the valid times only, with each exclusion and its reason. spread = max |perturbed - nominal| / nominal (relativeSpread, timing.ts); range = (largest - smallest) / nominal. By operator decision (2026-12-11) afterDrive is C6's timing basis; raw is kept as a reference measurement (it times the drive step) and carries no proposal. timingProposals: sensitivity-based figures over the valid afterDrive times, the largest relativeSpread rounded up to a whole percent: A over the perturbations without VTO -4 V, B over all six. The operator approved neither (2026-12-11) and chose a 10% model-agreement tolerance for C6; A and B are kept as evidence of hardware uncertainty (C6 timing depends strongly on Estimated FET values). (b) C2 phase: the largest change of relDeg and argNOverDDeg against nominal (wrapped to +-180 deg), and the change of deltaDeg's minimum: evidence of hardware uncertainty; no approved figure is changed. The C2 phase sweeps ran at the writer commit (provenance.writerCommit), whose frozen measurement files are identical to the launch commit's.",
  "source": "tools/cat22-reference/write-sensitivity.ts",
  "provenance": {
   "measurementCommit": "98fa6eba2085f4224e50449ffa2fef5b3e5276f0",
-  "writerCommit": "f66d7d53d7284c09c1aa662a3dcf4483d1ad476a",
+  "writerCommit": "9b8b286566ce41052b718b1725ff3f7fbf88e7e9",
   "runtime": {
    "engine": "1.5.8",
    "bun": "1.3.8"
@@ -17037,7 +17037,7 @@
  "timingProposals": [
   {
    "id": "A",
-   "status": "proposed, for operator approval",
+   "status": "not approved (operator decision 2026-12-11: C6's tolerance is a 10% model-agreement figure); kept as evidence of hardware uncertainty",
    "measure": "afterDrive",
    "perturbations": [
     "leakage-x0.1",
@@ -17195,7 +17195,7 @@
   },
   {
    "id": "B",
-   "status": "proposed, for operator approval",
+   "status": "not approved (operator decision 2026-12-11: C6's tolerance is a 10% model-agreement figure); kept as evidence of hardware uncertainty",
    "measure": "afterDrive",
    "perturbations": [
     "leakage-x0.1",
