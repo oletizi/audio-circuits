@@ -140,4 +140,4 @@ The g4-refined logs are written as `docs/cat22/data/g4-sim-boost-refined.json` b
 
 ## Vendored copy
 
-The fixtures C1-C6 and their README, taken from audio-circuits commit 013aa723d4822280d19488b9ca3a3b2006c5424b, are vendored in acfx at commit dbb1715c6779a7c04c116a530a169162446118eb (branch feature/dolby-a-encoder), under `tests/fixtures/a-type-encoder/reference/`. The copies are byte for byte; `VENDORED.md` there records the source commit, the sha256 of each file, and the tolerances. Refreshing them is an explicit, committed step in acfx.
+The fixtures C1-C6 and their README, taken from audio-circuits commit c4f03090eeaf7b641624a871d2ec0e168112db2e, are vendored in acfx at commit 0dbacbc702052c4d149a481b0a3868de2bfa05c7 (branch feature/dolby-a-encoder), under `tests/fixtures/a-type-encoder/reference/`. The copies are byte for byte; `VENDORED.md` there records the source commit, the sha256 of each file, and the tolerances. Refreshing them is an explicit, committed step in acfx.
