@@ -5,6 +5,7 @@ import type { BandNumber } from "../../circuits/cat22/index.ts"
 import type { Network } from "../../lib/model/types.ts"
 import { abs, argDeg, div, sub, sweepNets } from "../../circuits/cat22/reference/ac.ts"
 import type { Complex, Sample } from "../../circuits/cat22/reference/ac.ts"
+import { unwrapDeg } from "../../tools/cat22-reference/ac-curves.ts"
 import { FITTED_ENV } from "./cat22-encoder-fitted-fixture.ts"
 
 // The phase record (fitting plan, Task 6 Step 1): a small-signal AC run of the fitted encoder,
@@ -52,16 +53,6 @@ function netOf(network: Network, port: string): string {
   const n = network.ports[port]
   if (n === undefined) throw new Error(`fitted encoder has no port ${port}`)
   return n
-}
-
-function unwrapDeg(wrapped: readonly number[]): readonly number[] {
-  const out: number[] = []
-  for (const w of wrapped) {
-    const prev = out[out.length - 1]
-    if (prev === undefined) { out.push(w); continue }
-    out.push(w - 360 * Math.round((w - prev) / 360))
-  }
-  return out
 }
 
 interface Swept {
