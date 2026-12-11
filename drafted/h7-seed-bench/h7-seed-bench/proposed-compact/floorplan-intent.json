@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "kind": "floorplan-intent",
+  "board": "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb",
+  "units": "mm",
+  "envelope": {
+    "size_bounds_mm": {
+      "width": { "min": 80.48, "max": 406.4 },
+      "height": { "min": 108, "max": 108 }
+    },
+    "panel_edge": "west",
+    "why": "The board fits orthogonally behind a Eurorack front panel in a Eurorack frame (owner, G335; spec ruling 8). HEIGHT (y) is the side parallel to the panel, 108 mm exactly: spec ruling 8, a controller ruling from secondary sources (Elby Designs' mechanical specification, revised 2023-08-17, 'no greater than 110mm'; the SDIY wiki, 108 to 110 mm), so it fits between the frame's rails. WIDTH (x) is the depth behind the panel, at most 406.4 mm, 16 in (owner, G336: 'you have at least 16\" of depth to work with'). WIDTH MIN 80.48: a bound no layout of zones can beat, re-derived from the parts on every test run (controller ruling R18; circuits/h7-seed-bench/layout/zone-fit.ts widthFloor, tests/circuits/h7-seed-bench-zone-fit.test.ts), rounded down: the larger of (a) the top-face courtyards grown by half the approved part gap a side (placement-rules.json separation.part_to_part, 0 under the owner's G341, so not grown: courtyards may touch) fitting the room they share, the outline grown by that half-gap less the board's 0.5 edge clearance (read from its project file) on every side, with the locked anchors' allowed overhang past it credited, 80.48; and (b) the south edge's wire pads in a row between its corner holes, 79.08. It was 140.61 at G315's 2 mm, which G341 removed on this board, and 80.94 with the board codec's footprints, which G343 took off it (since G343 every part is a top-face part, so no either-face area enters (a)). A smaller candidate cannot hold its parts, so the resolver refuses it by name. It is a property of the parts, not a size the owner set and not this intent's zones. PANEL EDGE west: the Eurorack panel faces the board's LEFT edge (controller ruling R2), so 'the board's front edge' throughout these criteria is the west edge, x = 0, and the Seed's USB end is at the east (rear) edge (CR-BENCH-SEED-POSE). The resolver (tools/pcb/zone-bounds.ts) refuses any candidate outline outside these bounds, and they equal EURORACK_PANEL_SIDE_MM and EURORACK_MAX_DEPTH_MM in outline-size.ts, which CR-BENCH-OUTLINE-SEARCH steps through; a size_mm is NOT declared because one fixed size would refuse every other candidate the search stages."
+  },
+  "blocks": [
+    {
+      "name": "seed",
+      "refs": ["J1", "J2"],
+      "side": "F",
+      "exclusive": true,
+      "note": "The Daisy Seed's two socket rows, the rigid pair locked at CR-BENCH-SEED-POSE (USB end flush with the east edge, centred on the height, R12). EXCLUSIVE ON THE TOP FACE: no other top-face part sits under the seated Seed, so every part stays probeable and reworkable without pulling the Seed (spec goal 3) and the debug connector and USB plug are reached from above and from the rear. Zone: context.outline_derivation.zones.seed."
+    },
+    {
+      "name": "input_path",
+      "refs": ["C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19", "C20", "C21", "C22", "D3", "D4", "J8", "J9", "J23", "J24", "K1", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27", "R28", "RV1", "RV2", "TP10", "TP16", "TP17", "TP18", "TP19", "U4", "U5"],
+      "side": "F",
+      "note": "The input path: the input stages and selectors (the audio_in page, its stage-output test pads TP16-TP19 included), the input bypass relay K1 with its coil diodes D3 D4, and the IN L and IN R junctions J23 J24, which feed K1. One ground loop, TP10, for the north-west quadrant. Top face (spec ruling 6). Zone: context.outline_derivation.zones.input_path."
+    },
+    {
+      "name": "output_path",
+      "refs": ["C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33", "C34", "C35", "D5", "D6", "J10", "J11", "J25", "J26", "K2", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40", "R41", "R42", "R43", "R44", "R45", "R46", "RV3", "RV4", "TP12", "TP20", "TP21", "TP22", "TP23", "U6", "U7"],
+      "side": "F",
+      "note": "The output path: the output stages and selectors (the audio_out page, TP20-TP23 included), the output bypass relay K2 with D5 D6, and the OUT L and OUT R junctions J25 J26, which K2 feeds. Ground loop TP12, south-west quadrant. Top face. Zone: context.outline_derivation.zones.output_path."
+    },
+    {
+      "name": "controls_north",
+      "refs": ["C72", "C73", "C74", "C78", "D8", "J27", "J28", "J29", "J33", "Q3", "R83", "R84", "R85", "R86", "R87", "R88", "R89", "R90", "R91", "R101", "R102", "R105", "R106", "R107"],
+      "side": "F",
+      "note": "Control positions 1-3 and footswitch 1, each junction (J27 J28 J29, J33) with its series parts (pull-up, button return, series resistor, filter cap), and status LED 1 with its driver Q3 (the panel page, its parts whose id ends in 1, 2 or 3, and the FSW1 and LED1 parts). Top face. Zone: context.outline_derivation.zones.controls_north."
+    },
+    {
+      "name": "controls_south",
+      "refs": ["C75", "C76", "C77", "C79", "D9", "J30", "J31", "J32", "J34", "Q4", "R92", "R93", "R94", "R95", "R96", "R97", "R98", "R99", "R100", "R103", "R104", "R108", "R109", "R110"],
+      "side": "F",
+      "note": "Control positions 4-6 and footswitch 2 with their series parts, and status LED 2 with Q4 (the rest of the panel page). Top face. Zone: context.outline_derivation.zones.controls_south."
+    },
+    {
+      "name": "power",
+      "refs": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "D1", "D2", "J22", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8", "TP9", "TP11", "U1", "U2", "U3"],
+      "side": "F",
+      "note": "Power entry and supplies (the power page): the 9V junction J22, which is the power entry, the two input diodes, the regulators U1 U2, the VMID buffer U3, the link resistors and the rail test pads TP1-TP9 beside the regulators and links that make the rails. Ground loop TP11, north-east quadrant; the other three power-page loops are moved to the other quadrants' blocks (context.ground_loops). Top face. Zone: context.outline_derivation.zones.power."
+    },
+    {
+      "name": "rear_io",
+      "refs": ["C85", "C86", "C87", "C88", "D12", "J20", "J36", "J37", "Q5", "R120", "R121", "R122", "R123", "R124", "R125", "R126", "R127", "R128", "R129", "R130", "R131", "R132", "R133", "R134", "TP13", "U18", "U19"],
+      "side": "F",
+      "note": "MIDI and USB (io page parts): the MIDI OUT and MIDI IN junctions J36 J37 with the MIDI driver U18, Q5, the opto-isolator U19 and their resistors, capacitors and diode; the USB-C receptacle J19's CC, shield and VBUS-sense parts and the USB link header J20, which the builder sets by hand beside the receptacle it links (J19 itself is the anchor in block usb_receptacle, whose courtyard stands past the edge this zone ends at). Ground loop TP13, south-east quadrant. Top face. Zone: context.outline_derivation.zones.rear_io."
+    },
+    {
+      "name": "usb_receptacle",
+      "refs": ["J19"],
+      "side": "F",
+      "note": "J19, the USB-C receptacle, a locked anchor at rotation 90 with its mouth on the east edge 17 mm below the Seed's centre line (controller ruling R19, a departure from the spec awaiting the owner; position CR-BENCH-USB-RECEPTACLE): held by must_lock, the anchors-unmoved and orientations checks and its edge_connector band. NO ZONE: its courtyard stands 3.01 past the outline by design, which no zone (bounded by the outline) can contain."
+    },
+    {
+      "name": "centre_west",
+      "refs": ["C80", "C81", "C82", "C83", "D10", "D11", "J35", "Q1", "R9", "R10", "R111", "R112", "R113", "R114", "R115", "R116", "R117", "U17"],
+      "side": "F",
+      "note": "The Seed's row from the west edge to seed_side (PROPOSED, G344: it was the west column alone, 0.406 of the depth, and the rest of the row up to seed_side was in no zone): the expression input (junction J35 EXP on the west edge, buffer U17 and its resistors, capacitors and clamp diodes), directly south of the input junctions; and the relay driver Q1 R9 R10, between K1 to its north and K2 to its south. The zone now runs east past the west column (0.441 of the depth) wherever the depth leaves room before seed_side, so it no longer holds the relay driver to the relays' column; it still contains that column at every depth from 145.8 mm (81.5 / (1 - 0.441)). Top face. Zone: context.outline_derivation.zones.centre_west."
+    },
+    {
+      "name": "seed_side",
+      "refs": ["C84", "J21", "R118", "R119", "TP14", "TP15"],
+      "side": "F",
+      "note": "Against the Seed's west end, at most 30 mm from it: the Seed's own rail test pads TP14 (3V3_D) and TP15 (VREF_A), and the parts that run only to Seed pins, the HW_REV divider R118 R119 C84 and the spare header J21. Top face. Zone: context.outline_derivation.zones.seed_side."
+    }
+  ],
+  "keepouts": [],
+  "edge_connectors": [
+    { "ref": "J23", "edge": "west", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J24", "edge": "west", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J35", "edge": "west", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J25", "edge": "west", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J26", "edge": "west", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J27", "edge": "north", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J28", "edge": "north", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J29", "edge": "north", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J33", "edge": "north", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J30", "edge": "south", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J31", "edge": "south", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J32", "edge": "south", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J34", "edge": "south", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J36", "edge": "south", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J37", "edge": "south", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J22", "edge": "east", "class": "edge_receptacle", "overhang_mm": { "min": 0.0, "max": 0.0 }, "max_setback_mm": 1.5 },
+    { "ref": "J19", "edge": "east", "class": "edge_receptacle", "overhang_mm": { "min": 3.41, "max": 3.61 } }
+  ],
+  "decaps": {
+    "max_distance_mm": 10.0,
+    "search_radius_mm": 450.0,
+    "exempt": ["C6", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C35", "C72", "C73", "C74", "C75", "C76", "C77", "C78", "C79", "C80", "C81", "C82", "C83", "C84", "C87", "C88"]
+  },
+  "must_lock": ["J1", "J2", "J19"],
+  "legality_budget": {
+    "oob_count": 3,
+    "oob_amount": 5.3
+  },
+  "severity": {
+    "zone_containment": "error",
+    "zone_side": "error",
+    "zone_exclusive": "error",
+    "keepout": "error",
+    "edge_connector": "error",
+    "decap_distance": "error",
+    "must_lock": "error",
+    "legality": "error",
+    "intent_zone_overlap": "error",
+    "intent_zone_outside_envelope": "error",
+    "block_unresolved": "error"
+  },
+  "context": {
+    "status": "PROPOSAL, NOT APPROVED, AND NOT THE FILE ANY RUN READS. The compact revision the owner asked for in G344 (docs/known-gaps.md: rotate the west-edge headers 90 degrees, collapse the gap in the middle of the board, keep the 180 x 108 layout as the fallback), drafted by the h7 Seed bench plan Task 10 compact-revision step, which is not the layout producer. It is the approved drafted/h7-seed-bench/h7-seed-bench/floorplan-intent.json (bound by APPROVAL.md and LAYOUT-APPROVAL.md, which this file does not touch) with the changes listed field by field in CHANGES.md beside it; everything CHANGES.md does not list is the approved text, including the history below. It goes to the owner with its picture (intent.png beside it) and binds nothing until approved.",
+    "where_the_blocks_came_from": "The bench's circuit model, not the board: each part by its designator (circuits/h7-seed-bench/designators.ts) and its page (circuits/h7-seed-bench/board.ts PAGE_GROUPS), cut by the stated rules in each block's note. Every one of the board's 229 parts is in exactly one block (319 until the owner's G343 took the board codec's 90 parts off the board, with their blocks codec_path and codec_pads). The four mounting holes MH1-MH4 are board-only hardware, in no block.",
+    "every_rule_and_severity": {
+      "zone_containment, error": "A part outside its zone breaks the requirement the zone states (parts near the circuit they serve, G332; junctions by their circuit; test pads beside their stage; ground loops one per quadrant); none is a preference.",
+      "zone_side, error": "Spec ruling 6: every fitted part on the top face, one face to solder from; R6 holds a through-hole part fitted in any configuration there too. A top-face part on the underside cannot be hand-soldered from the top.",
+      "zone_exclusive, error": "Nothing on the top face under the seated Seed: a part there cannot be probed or reworked without pulling the Seed (spec goal 3).",
+      "keepout, error": "The derived keep-outs are the four mounting holes' 7.0 mm washers (G312, CR-BENCH-MOUNTING); a part there is under a washer.",
+      "edge_connector, error": "A junction group not at its edge, or the USB-C receptacle's mouth not at the board edge, breaks spec rulings 2 and 4: the wire or the plug cannot reach it.",
+      "zone_tolerance, the engine's default 0.5": "Not declared, so the engine's default applies: a courtyard may reach 0.5 past its zone. It lets J1 and J2's courtyards end 0.34 past the seed zone's east bound, which is the outline; it is not a margin any other rule relies on.",
+      "decap_distance, error": "A decoupling cap beyond its reach does not decouple; the limit is placement-rules.json proximity.decoupling.",
+      "must_lock, error": "The Seed's socket pair (CR-BENCH-SEED-POSE) and J19 (CR-BENCH-USB-RECEPTACLE) are locked anchors and the holes are fixed by the outline; an unlocked one can be moved, or J19 turned, by the placer.",
+      "legality, error": "A part off the board is not on the board; the budget admits exactly the three parts that must reach past the usable area (context.legality_budget_reasoning) and nothing else.",
+      "intent_zone_overlap and intent_zone_outside_envelope, error": "A self-contradictory intent cannot be satisfied by any placement; it is the intent's fault and is reported as one.",
+      "block_unresolved, error": "A block naming a part the board does not carry means the intent and the board have drifted apart."
+    },
+    "outline_derivation": {
+      "what": "Each zone as { x0, y0, x1, y1 }, each bound either a FRACTION of the outline's extent on its axis (0 at the west or north edge, 1 at the east or south) or { from: <edge>, mm: <distance in from that edge> }, resolved against every candidate outline by tools/pcb/resolve-intent-zones.ts with tools/pcb/zone-bounds.ts. Under controller ruling R18 (docs/h7-seed-bench/decisions.md), the AREA-DRIVEN COLUMNS ARE FRACTIONS of the depth, in proportion to each column's need, so every zone grows with the board and the search can find the smallest board the parts allow: the west column (input, output) ends at 0.441, the controls zones run from 0.441 to 0.713, power and rear_io from 0.713 to the east edge (PROPOSED, G344; approved 0.406 and 0.743). EDGE DISTANCES hold only what is geometric: the Seed (51.5 from the east edge), seed_side (the 30 mm before it) and the row boundaries (44.5 from the north and south edges, the Seed's own y extent on a height fixed at 108). A zone on one face may overlap a zone on the other; two zones on one face may not (intent_zone_overlap). THE TOP-FACE ZONES TILE THE BOARD WITH NOTHING LEFT OVER, at every depth over 81.5 mm (PROPOSED, G344): north row, the Seed's row, south row, and in the Seed's row centre_west runs from the west edge to seed_side (81.5 from the east edge), so the area that held codec_pads until G343 and no block after it (the gap in the middle of the board the owner pointed at in G344) is centre_west's. centre_west and seed_side meet at one bound, so they cannot overlap, and the approved intent's overlap below 137.2 mm is gone.",
+      "zones": {
+        "seed": { "x0": { "from": "east", "mm": 51.5 }, "y0": { "from": "north", "mm": 44.5 }, "x1": 1.0, "y1": { "from": "south", "mm": 44.5 } },
+        "input_path": { "x0": 0.0, "y0": 0.0, "x1": 0.441, "y1": { "from": "north", "mm": 44.5 } },
+        "controls_north": { "x0": 0.441, "y0": 0.0, "x1": 0.713, "y1": { "from": "north", "mm": 44.5 } },
+        "power": { "x0": 0.713, "y0": 0.0, "x1": 1.0, "y1": { "from": "north", "mm": 44.5 } },
+        "centre_west": { "x0": 0.0, "y0": { "from": "north", "mm": 44.5 }, "x1": { "from": "east", "mm": 81.5 }, "y1": { "from": "south", "mm": 44.5 } },
+        "seed_side": { "x0": { "from": "east", "mm": 81.5 }, "y0": { "from": "north", "mm": 44.5 }, "x1": { "from": "east", "mm": 51.5 }, "y1": { "from": "south", "mm": 44.5 } },
+        "output_path": { "x0": 0.0, "y0": { "from": "south", "mm": 44.5 }, "x1": 0.441, "y1": 1.0 },
+        "controls_south": { "x0": 0.441, "y0": { "from": "south", "mm": 44.5 }, "x1": 0.713, "y1": 1.0 },
+        "rear_io": { "x0": 0.713, "y0": { "from": "south", "mm": 44.5 }, "x1": 1.0, "y1": 1.0 }
+      },
+      "why_each_zone": {
+        "seed": "DERIVED, NOT CHOSEN: the plan of the Seed's board at its pose (x from 51.15 in from the east edge to the edge, y 45.00..63.00, circuits/h7-seed-bench/layout/volumes.ts benchSeedOutline at seedPose) and its sockets' courtyards (PinSocket_1x20_P2.54mm_Vertical, 1.77 round the pins: x to 51.46 in, y 44.58..63.36), rounded outward to 51.5 and 44.5 from the north and south edges. It is the same at every depth, because the pose is (CR-BENCH-SEED-POSE, R12). J1's courtyard reaches 0.34 past the east edge (its pin-1 end; the Seed's USB end is flush with the edge), inside the 0.5 zone tolerance. The USB plug volume past the east edge and the debug connector volume above the Seed are the volume check's, not a zone's (placement-rules.json seed_access).",
+        "input_path": "North-west: the west 0.441 of the depth (PROPOSED, G344; approved 0.406), north of the Seed's row. The input junctions J23 J24 sit on the west edge (edge_connectors), the panel side where the jacks' wires come from, beside the stages they feed.",
+        "controls_north": "North, from 0.441 to 0.713 of the depth (PROPOSED, G344; approved 0.406 to 0.743), between the west column and power: positions 1-3 and footswitch 1, their junctions on the north edge (edge_connectors), next to their series parts. Its share is set by its wire pads' run along the edge.",
+        "power": "North-east: east of 0.713 of the depth (PROPOSED, G344; approved 0.743). The 9V junction J22 is on the east (rear) edge: in the owner's open-back rack (G336) the supply lead comes in from the rear, as a Eurorack module's power does.",
+        "centre_west": "The Seed's row from the west edge to seed_side (PROPOSED, G344; approved: the west column alone, with the rest of the row in no zone): expression next to the input path (J35 on the west edge, directly south of J23 J24), and the relay driver between K1 to its north and K2 to its south. It takes the area that was in no zone because that area is in the Seed's row, which only centre_west, seed_side and the Seed share, and seed_side is held within 30 mm of the Seed.",
+        "seed_side": "The 30 mm of the Seed's row against the Seed's west end (from 81.5 to 51.5 mm in from the east edge): the Seed's own test pads and its pin-only parts, held within 30 mm of the Seed rather than anywhere in the row.",
+        "output_path": "South-west: the mirror of input_path, the west 0.441 of the depth (PROPOSED, G344; approved 0.406). J25 J26 on the west edge.",
+        "controls_south": "South, from 0.441 to 0.713 of the depth (PROPOSED, G344; approved 0.406 to 0.743), between the west column and rear_io: positions 4-6 and footswitch 2, junctions on the south edge; its share set by its wire pads' run, like controls_north's.",
+        "rear_io": "South-east: east of 0.713 of the depth (PROPOSED, G344; approved 0.743). J19 is anchored on the east (rear) edge south of the Seed's own USB port (CR-BENCH-USB-RECEPTACLE); the MIDI junctions J36 J37 sit on the south edge, beside the MIDI parts."
+      },
+      "why_these_fractions": "PROPOSED (G344), the drafter's, put to the owner as such. The approved derivation (0.406 and 0.743, from each column's necessary-condition need at G315's 2 mm, and its history through G343) is in the approved drafted/h7-seed-bench/h7-seed-bench/floorplan-intent.json and is not repeated here. WHY A DIFFERENT MEASURE: the size search (CR-BENCH-OUTLINE-SEARCH) placed the approved intent at 165, 170, 175 and 180 mm on four seeds each (size-search-records/<size>/<seed>/run.json placementGrade). Every placement-grade failure from 165 to 175 was zone_containment, with a J37 keep-out besides at 165, and the failures fell in the most loaded zones, not where the necessary conditions bind (those first fit at 137.3 mm on the approved intent): at 175 all four seeds failed on rear_io; at 170 three on rear_io and one on output_path; at 165 on rear_io and power. At 180 all four seeds passed the placement grade. (Which part crossed which bound is in each run's logs/placement-grade.log under the gitignored size-search/ directory; the committed run.json carries the exit code only.) So this proposal sizes the west and east columns by the narrowest width at which each held its parts on all four seeds, and the controls column, which never failed, by its necessary condition: WEST 71.05 mm, where input_path, output_path and centre_west held on all four seeds (175 x 0.406; at 170, 69.02, output_path failed one); EAST 46.26 mm, where power and rear_io held on all four (180 x 0.257; at 175, 44.97, rear_io failed all four); CONTROLS 43.84 mm, controls_north's four wire pad groups' 44.84 mm run along the north edge less the zone's two 0.5 tolerances (circuits/h7-seed-bench/layout/zone-fit.ts at G341's 0 mm). They sum to 161.15 mm; the fractions are each column over that sum, rounded to three places: 0.441, and 0.441 + 0.272 = 0.713. THE CONTROLS FIGURE IS THE LEAST SUPPORTED: it is a necessary condition, not a width any placement has held, and the narrowest controls zone any run placed was 55.61 mm (the approved fractions at 165). MEASURED FIRST FIT (zone-fit.ts firstFitDepth, run by proposed-compact/measure-first-fit.ts): 161.2 mm, bound just below it by controls_north's wire pads (44.84 needed, 44.82 available at 161.1), so a size search on this proposal starts at 165. NECESSARY, NOT SUFFICIENT: the widths the search held are evidence about the placer on the approved intent, not on this one, whose centre_west zone is wider, whose controls zones are narrower and whose west junctions are turned (placement-rules.json orientations); none of those effects is measured until the placer runs it. The quadrant condition of the ground loops holds at every depth: the west column ends at 0.441 and the east column starts at 0.713, either side of 0.50."
+    },
+    "ground_loops": "Spec ruling 9 and the brief, as controller ruling R16 binds it (docs/h7-seed-bench/decisions.md): the four ground loops TP10-TP13 are placed one per quadrant, TP10 in input_path (north-west), TP11 in power (north-east), TP12 in output_path (south-west), TP13 in rear_io (south-east). Each of those zones lies inside its quadrant at every depth the intent resolves at: input_path and output_path end at 0.441 of the depth and power and rear_io start at 0.713 (PROPOSED, G344; approved 0.406 and 0.743), either side of 0.50; the north row ends at 44.5 and the south row starts at 63.5, either side of 54. The model keeps all four in the power block (CR-BENCH-TEST-POINTS, as amended by R16: model membership, not placement).",
+    "keepouts_and_must_lock_are_derived": "keepouts is EMPTY here and filled by the resolver from placement-rules.json anchors.mounting_holes (tools/pcb/mounting-hardware.ts): four 7.0 mm washer circles at the four corner holes, each allowing the hole it surrounds, at every candidate size. must_lock names J1 and J2, the Seed's locked socket pair, and J19, the locked USB-C receptacle; the resolver adds the four holes MH1-MH4.",
+    "edge_connectors": "Every junction group and the USB-C receptacle J19 is declared an edge_receptacle on a named edge, and the seeder seats each unlocked one on that edge first. HOW THE ENGINE MEASURES, which every figure here follows (measured with the engine's own edge gate on the anchored board): an 'overhang' is the courtyard's distance past the USABLE area, the outline inset by the board's copper-to-edge clearance, 0.5 (docs/standards/pcbway-fab-rules.md); the setback is the courtyard's distance to the outline itself. JUNCTIONS: overhang 0 (min and max), so each courtyard stays at least 0.5 inside the outline, and max_setback_mm 1.5, so it is at most 1.5 from its edge: the 0.5 to 1.5 band is where a wire reaches it from that edge. A junction nearer another edge, further in than 1.5, or past the usable area fails. Each junction is also turned before seeding and checked there (placement-rules.json orientations): PROPOSED (G344), the five west-edge junctions J23 J24 J35 J25 J26 at rotation 0, so each one's row of wire pads runs along the west edge (north to south) as the north- and south-edge junctions' rows already run along theirs, and every other junction at 270 as approved. The edge measure above is the courtyard's distance to the edge, which does not depend on the rotation, so the overhang 0 and max_setback_mm 1.5 stand unchanged; at rotation 0 every pad of a west junction has its centre 1.77 mm from its courtyard's west side (the footprint's courtyard runs from local x -1.77 to 2.55 (two pads) or 3.55 (three or four) about the pad row at local x 0, circuits/h7-seed-bench/footprints.pretty), where at 270 the pads ran into the board one behind another. edge_receptacle (a part whose mating face belongs at the boundary, which the engine seats on its edge first and holds there) describes them at least as well turned as not. J19: a locked anchor (CR-BENCH-USB-RECEPTACLE) at rotation 90, so its mouth faces east, with the footprint's own 'PCB Edge' mark (Dwgs.User at local y 6.10; its courtyard reaches local y 9.11, 3.01 past the mark) on the outline (spec ruling 4). That is an overhang of 3.01 + 0.5 = 3.51 in the engine's measure; the band 3.41..3.61 holds the mark within 0.1 of the outline. The band holds the amount; must_lock, the anchors-unmoved check and the orientations check hold the pose and the direction.",
+    "legality_budget_reasoning": "oob_count 3 and oob_amount 5.3, NOT 0, as controller ruling R14 keeps them (docs/h7-seed-bench/decisions.md), and each unit is named: the engine counts a part off the board when its courtyard leaves the usable area (the outline less 0.5), and three parts must. J1 and J2, the locked Seed sockets, each reach 0.341 past the east outline at their pin-1 ends (CR-BENCH-SEED-POSE puts the Seed's USB-end edge on the outline, and the socket courtyards run 1.77 past the end pins), 0.841 each in the engine's measure, at every size; R14 keeps the Seed pose. J19 overhangs 3.41 to 3.61 by its edge_connector band, by design. So a correct placement reads 3 parts and at most 0.841 + 0.841 + 3.61 = 5.292; a fourth part off the board makes 4 and fails. The sockets' copper stays 0.58 inside the edge, which meets the 0.5 copper-to-edge rule. overlap_area is NOT budgeted: G341's part spacing (courtyards may touch, never overlap; it replaced G315's 2 mm on this board) is the placer's --clearance and KiCad's courtyard rule in the board's .kicad_dru (placement-rules.json separation.part_to_part), not this.",
+    "decap_rule": "Controller ruling R15 (docs/h7-seed-bench/decisions.md). Bound by one stated test, because the bench's circuit is the fork's: A CAP IS BOUND WHEN ONE TERMINAL IS ON GND AND THE OTHER ON A SUPPLY RAIL, the rails being the Power net class's non-ground nets (circuits/h7-seed-bench/layout/net-classes.ts). AFTER THE OWNER'S G343 (the board codec's path off the board; CR-BENCH-G343): the test passes 17: C1 C2 (VIN_9V, the power page's own net power_VIN_9V since its port was pruned), C3 C4 (power_3V3_PROTO), C5 C7 C8 C19 C20 C21 C22 C31 C32 C33 C34 (VA_PROTO), C85 C86 (V_MIDI). All 17 are bound and none is exempt. Gone with the codec path: the 16 codec caps the test passed (C36 C37 C42 on 5V_A_CODEC, C38 C39 C43 C44 C45 C47 on 3V3_CODEC, C46 on 3V3_D, C56 C57 C59 on 5V_A, C58 on VIN_9V, C70 C71 on VA_PROTO), the three reference-pin bypasses R15 bound (C40 C41, U8's VCOM; C60, U15's noise reduction), and the 17 codec caps that were exempt (C48-C55, C61-C69). C1 AND C2 ARE NO LONGER EXEMPT (controller ruling R37g): they were exempt only because the engine, which counts as an IC only a part with four or more pads not in one line, would have held them to U15, the codec's LDO and the only 'IC' on VIN_9V; U15 is gone, so that reason is gone, and a rule kept without a reason should not exist. With U15 gone NOTHING ON VIN_9V IS AN IC TO THE ENGINE (U1 is the R-78E's three in-line pins, U2 a TO-220), so what the decap rule does with C1 and C2 is the engine's, measured on the first layout run and reported, not answered by re-adding an exemption. IN PLAIN WORDS FOR THE OWNER: the caps of the two regulators, C1 to C4, are still not held next to their regulator by any rule the engine can measure; only the power zone keeps them in the same corner as U1 and U2. Which IC a cap tethers to is the engine's to compute on each candidate (the nearest IC sharing the rail), so on the unplaced board some pairings are far (C19 -> U3); a placed candidate is graded on its own. Every exempt cap fails the rail test on its nets; the 35 that fail it are the box version's exempt caps on the same nets less the codec's (checked against the bench model). search_radius_mm 450 is not a limit: it exceeds the largest candidate's diagonal (406.4 x 108, about 420.5), so no tether is dropped.",
+    "rules_this_intent_runs": "Resolved, eight rules run (measured: the grader on the anchored, unplaced board reports rules_run 8): zone_containment, zone_side, zone_exclusive, keepout, edge_connector, decap_distance, must_lock, legality. envelope reports as skipped (no envelope.rect: the outline is read from the board, and size_bounds_mm is checked by the resolver before the grader runs). placement-policy.json's predicate requires all eight."
+  }
+}
