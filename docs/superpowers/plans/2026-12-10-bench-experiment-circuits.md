@@ -1033,16 +1033,37 @@ test("ElectroSmash's own published values fail it across the whole threshold spa
 test("the hold still clears the reset at the rise time BENCH.md permits", () => {
   const rise = permittedRiseSeconds()
   expect(rise).toBeCloseTo(1.0, 3)
-  expect(peakGateVolts(net, SHORTEST, rise)).toBeCloseTo(3.493, 2)
-  expect(holdSecondsWithRise(net, SHORTEST, rise) * 1000).toBeCloseTo(463, 0)
+  // THESE TWO FIGURES WERE WRONG AND ARE CORRECTED TO 3.4904 V AND 461.64 ms. The closed
+  // form gives a peak of 3.490378 V and a hold of 461.638 ms, both confirmed by the
+  // controller.
+  //
+  // THE 463 IS WORTH KEEPING ON THE RECORD, because it was not bad arithmetic: it is
+  // EXACTLY what a forward-Euler integration of the same model yields at a 1 ms step
+  // (463.000 ms). At 0.1 ms it gives 461.900, at 10 us 461.670, and at 1 us 461.638 - it
+  // converges on the closed form. So the plan's figure was a discretisation artifact
+  // reported to four significant figures, which is the shape of error that looks most like
+  // a measurement. A figure needs its method stated, not just its value.
+  expect(peakGateVolts(net, SHORTEST, rise)).toBeCloseTo(3.4904, 3)
+  expect(holdSecondsWithRise(net, SHORTEST, rise) * 1000).toBeCloseTo(461.6, 1)
   expect(holdSecondsWithRise(net, SHORTEST, rise) * 1000).toBeGreaterThan(resetMilliseconds())
 })
-test("a rail advanced over two seconds never holds, and no value fixes that", () => {
+test("a rail advanced over two seconds never holds, at the values this circuit fits", () => {
   expect(peakGateVolts(net, SHORTEST, 2.0)).toBeLessThan(SHORTEST.thresholdVolts)
   expect(holdSecondsWithRise(net, SHORTEST, 2.0)).toBe(0)
   // THIS IS NOT A FAILING DESIGN, IT IS A CONDITION: no assertion over component values
   // can constrain how the operator switches on, so the condition lives in BENCH.md and
   // the release is measured at the summing node.
+  //
+  // THE TITLE SAID "and no value fixes that" UNTIL TASK 6 REFUTED IT, and the claim is
+  // struck rather than softened because it was false, not imprecise. C11 at 4.7 uF gives
+  // tau = 4.0185 s at the shortest corner and a peak of 3.545 V against the 3.0 V
+  // threshold, so it DOES hold through a 2 s ramp. Confirmed by the controller.
+  //
+  // What is true, and is what the test and BENCH.md now say: for any FIXED set of values a
+  // slow enough rise defeats the hold, because the peak goes as V*tau/T_r for T_r >> tau
+  // and therefore to zero. Raising C11 buys rise-time tolerance and pays for it in hold
+  // length - the delay stays shunted longer after power-on - so it is a trade to put to
+  // the owner, not a fix to apply. The condition in BENCH.md is the cheaper answer.
 })
 test("C11 is non-polarized and D1 clamps the gate", () => {
   // C11's symbol is the non-polarized one: the gate side goes below ground on power-down,
@@ -1087,7 +1108,19 @@ It carries, and nothing a test can re-derive:
   current-limited source, a stated limit, its own approval and a circuit that is not this
   one, since D2 blocks that direction deliberately.
 - That R_sense sets the current scale as well as the floor, so DEPTH and CENTRE recalibrate
-  as RANGE turns and the modulation ratio moves from 8.4:1 to 1.7:1 across its travel.
+  as RANGE turns and the modulation ratio moves across its travel. **The ratio's low end
+  read 8.4:1 here and is corrected to about 14:1** - Task 6 computed 14.098:1 with RANGE
+  down and 1.7414:1 with RANGE up, and the controller reproduced both. The definition is
+  the one the document must state, because the figure means nothing without it: total pin-6
+  current at the controls' maximum over the current with the sink off, which is
+  `(sinkMilliamps + pin6Volts/R10) / (pin6Volts/R10)` on nominal parts at the nominal rail.
+  The 1.7:1 end was right all along.
+
+  **PROBABLE ORIGIN OF THE 8.4, recorded as inference and not as fact:** that figure comes
+  out at about 8.5:1 if R10 is 27K rather than the 47K the parts table fits, and an exact
+  8.4 needs 26.6K. So it most likely predates R10's value changing and was carried forward
+  unrecomputed. Not confirmed - no earlier revision was consulted - but worth the next
+  reader knowing that a stale denominator is the suspect.
 
 - [ ] **Step 5: Run the test**
 
