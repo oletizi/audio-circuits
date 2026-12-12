@@ -47,7 +47,7 @@ function quoteFor(verdictsMd: string, label: string): Quoted {
   if (hits.length === 0) {
     throw new Error(
       `the "${label}" line is absent from the bench entry in ${WHERE}: expected a line beginning ` +
-      `"- **${label}** (YYYY-MM-DD): *\\"...\\"*". It is not defaulted or searched for elsewhere; ` +
+      `"- **${label}** (YYYY-MM-DD): *"..."*". It is not defaulted or searched for elsewhere; ` +
       `without his recorded words the cover has nothing to print.`)
   }
   if (hits.length > 1) {
@@ -59,7 +59,7 @@ function quoteFor(verdictsMd: string, label: string): Quoted {
   if (m === null) {
     throw new Error(
       `the "${label}" line in the bench entry in ${WHERE} does not read ` +
-      `"- **${label}** (YYYY-MM-DD): *\\"words\\"*": ${hits[0]}`)
+      `"- **${label}** (YYYY-MM-DD): *"words"*": ${hits[0]}`)
   }
   return { words: m[2], date: m[1] }
 }
@@ -90,6 +90,12 @@ export function boundFiles(verdictsMd: string): readonly BoundFile[] {
   let dir = ""
   for (const m of block.matchAll(/`([^`]+)`\s+sha256\s+`([0-9a-f]{64})`/g)) {
     const given = m[1]
+    if (!given.includes("/") && dir === "") {
+      throw new Error(
+        `the Sheets block in the bench entry of ${WHERE} names "${given}" with no directory before any sheet: ` +
+        `a bare .kicad_pro name is resolved against the sheet it follows, so it must come after the sheet ` +
+        `whose directory it belongs to. The path is not guessed.`)
+    }
     const path = given.includes("/") ? given : `${dir}/${given}`
     if (given.includes("/")) dir = given.slice(0, given.lastIndexOf("/"))
     out.push({ path, sha256: m[2] })

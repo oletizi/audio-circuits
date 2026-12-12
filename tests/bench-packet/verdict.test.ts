@@ -108,3 +108,28 @@ test("refuses when the Sheets block does not hold exactly four path and hash pai
   const doctored = VERDICTS.replace(FOUR[3][1], "not-a-hash")
   expect(() => boundFiles(doctored)).toThrow(/four|4/)
 })
+
+test("refuses a fifth path and hash pair rather than silently subsetting", () => {
+  const fifth = `${FOUR[3][1]}\`\n  - \`drafted/third/third/third.kicad_sch\` sha256 \`${"a".repeat(64)}`
+  const doctored = VERDICTS.replace(FOUR[3][1], fifth)
+  expect(() => boundFiles(doctored)).toThrow(/yields 5.*four/)
+})
+
+test("refuses a bare .kicad_pro name that precedes any sheet", () => {
+  const doctored = VERDICTS.replace("`" + FOUR[0][0] + "`", "`cmos-chaos-lfo.kicad_pro`")
+  expect(() => boundFiles(doctored)).toThrow(/cmos-chaos-lfo\.kicad_pro.*no directory/)
+})
+
+// A level-three heading inside the entry does not end it; only a level-two one does.
+test("a ### line inside the entry does not end the slice", () => {
+  const doctored = VERDICTS.replace(HEADING, `${HEADING}\n\n### x`)
+  expect(verdictQuote(doctored)).toEqual({ words: "looks good", date: "2026-12-11" })
+  expect(approvalQuote(doctored)).toEqual({ words: "looks good means approved", date: "2026-12-12" })
+  expect(boundFiles(doctored).length).toBe(4)
+})
+
+test("a ### line placed before the labelled lines would cut a #-prefix boundary", () => {
+  const verdict = benchLine("Verdict, verbatim")
+  const doctored = VERDICTS.replace(verdict, `### x\n${verdict}`)
+  expect(verdictQuote(doctored).words).toBe("looks good")
+})
