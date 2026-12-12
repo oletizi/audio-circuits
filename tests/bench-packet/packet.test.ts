@@ -85,6 +85,8 @@ test("the cover derives no status of its own", () => {
 
 test("the cover names the packet's two sources rather than claiming they agree", () => {
   expect(frontHtml(FACTS)).toMatch(/two sources/i)
+  // The heading alone says "Two sources"; the statement is the sentence under it.
+  expect(frontHtml(FACTS)).toMatch(/two sources, and nothing in this packet compares one with the other/)
 })
 
 test("the cover names the kicad-cli version that exported the pages in this run", () => {
@@ -271,7 +273,9 @@ test("a converter that exits 0 without writing refuses, even with an old part in
   const dir = freshDir()
   mkdirSync(dir, { recursive: true })
   const old = readFileSync(PRINTED.parts[0]?.path ?? "")
-  for (const name of ["front.pdf", "front-0.pdf", `${CIRCUITS[0]?.name}.pdf`, PACKET_NAME]) writeFileSync(join(dir, name), old)
+  // Every path an unfresh run would print to: a converter that wrote nothing would then "succeed".
+  const names = ["front.pdf", "front-0.pdf", "front-1.pdf", "front-2.pdf", PACKET_NAME, ...CIRCUITS.flatMap((c) => [`${c.name}.pdf`, `${c.name}-sheet.pdf`])]
+  for (const name of names) writeFileSync(join(dir, name), old)
   expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow(/wrote no PDF/)
 })
 
