@@ -20,8 +20,9 @@ The plan is [`../2026-12-07-h7-seed-bench-board.md`](../2026-12-07-h7-seed-bench
 `plan-path`). The spec is
 [`../../specs/2026-12-05-h7-seed-bench-board-design.md`](../../specs/2026-12-05-h7-seed-bench-board-design.md).
 
-**The final whole-branch review is still to come.** This record was copied at Task 12, before that review, and is
-refreshed after it, so that the review and anything it changes are held here too (ledger ruling at Task 12).
+**The final whole-branch review is here.** This record was copied at Task 12 and refreshed after the final review
+(ledger ruling at Task 12): `final-review.md` is that review (d4009d15..52b47901), `final-fix-brief.md` is what the
+fixer was asked to do and the controller's scope rulings, and `final-fix-report.md` is what the fixer says it did.
 
 ## Why it is committed
 
@@ -47,7 +48,8 @@ for this reason.
 
 ## What is not here, and why
 
-- The `review-<base>..<head>.diff` packages each review read: they regenerate from `git diff <base>..<head>`.
+- The `review-<base>..<head>.diff` packages each review read, and the final review's `final-review-source.diff`: they
+  regenerate from `git diff <base>..<head>`.
 - The `.log` files of the size searches and layout runs: they are large and regenerate by rerunning the run.
 - The workspace's search directories (old or killed size-search runs, about 340 MB): run outputs, not decisions; the
   runs that bind are under `drafted/h7-seed-bench/h7-seed-bench/runs/` and `size-search/`.
@@ -72,5 +74,6 @@ Commit ranges are `base..head` as the ledger names them; `git log base..head` sh
 | 10 | Size search, place and route, and the owner's verdict (attempt 17 at 165 x 108, G346) | several sub-changes; see `progress.md` |
 | 11 | Gerbers, gated on the recorded approval | `363f63de..8d183e8d` |
 | 12 | Bench wiring and bring-up notes, and the execution record | the commit that adds this file |
+| Final | Whole-branch review and its fix wave | review of `d4009d15..52b47901`; fixes from `52b47901` on |
 
 The full suite's baseline is 16 known failures; `progress.md` names them and records each task's run against them.

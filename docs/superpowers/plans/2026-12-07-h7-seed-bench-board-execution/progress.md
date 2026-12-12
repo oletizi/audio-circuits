@@ -341,3 +341,9 @@ CR-BENCH-ANCHOR-NANOMETRE (a4bc227d6bfd08e24, 95293c3a): pcbnew.FromMM truncates
 - Task 12: implementer DONE_WITH_CONCERNS bce8bced; verified guard, bring-up test 5/5, secret scan of record clean (controller grep). Review dispatched.
 - Task 12 review: spec OK, 0C 3I 6m. Fix round 1 sent: I-1 board path from record, I-2 three silent defaults, I-3 four-leg switch continuity step, m-1, m-5, m-6. PTV09A-6 lug order: nothing in repo settles it (CR-SEED-POT-PTV09) - direction wording stays.
 - Task 12: minor (deferred): m-2 terminal-words tables tested only against the generator; m-3 untested board facts in prose; m-4 hand-typed figures (10.0k, 1.00k, 165 mm).
+- Task 12: fix round 1/5 (52b47901); bring-up test verified; secret scan clean.
+- Task 12: complete (commits 8d183e8d..52b47901, re-review all addressed). minor (deferred): bring-up.md section 6 says page notes match steps "word for word"; they do not.
+- Final whole-branch review dispatched (opus): base d4009d15, head 52b47901, source package final-review-source.diff (full diff 27MB not read).
+- Final review: With fixes, 0C 1I 10m, 5 deferred fix-now. Fix wave BASE 52b47901.
+- Ruling: m-2 (absolute paths in LAYOUT-APPROVAL rows), m-4 page text, m-10 (box pour-net table in shared runner) left as recorded - m-2 needs owner agreement to re-record rows, m-4 needs a new page verdict, m-10 needs box files edited - if wrong, small follow-ups.
+- Ruling: I-1 (engine patches reach every board incl. box, pt2399-core) fixed by documentation and a departure entry, not by reverting patches - the approved layout depends on them and the box effect is unmeasurable while its runner refuses - if wrong, the box version may route differently when it resumes; the owner is told.
