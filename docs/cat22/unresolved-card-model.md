@@ -183,6 +183,14 @@ The text below is kept as the record of the question.
 
 ### U37. The level reference: volts RMS at pin 10 against Dolby Level
 
+**Closed 2026-12-11 by operator decision** (acfx `docs/a-type-encoder/research/README.md`,
+"Operator decisions"; the operator approved the working relation with its classes as stated).
+
+- Relation: Dolby Level = 300 mV RMS at pin 10 at 850 Hz, -10.46 dBV.
+- Classes: Documented at tp33, Simulated from pin 10 to tp33, Estimated for the RMS reading.
+
+The text below is kept as the record of the question.
+
 Recorded 2026-12-10 (fitting plan, Task 6; `reference-curve-proposal.md`, "The level
 reference").
 
@@ -216,7 +224,7 @@ reference").
     at tp33, Simulated from pin 10 to tp33, and Estimated for RMS;
   - documentation of the Cat. 35 test set's meter law;
   - a measured unit.
-- **Status: open.**
+- **Status: closed by operator decision (2026-12-11).**
 
 ## Tools
 
