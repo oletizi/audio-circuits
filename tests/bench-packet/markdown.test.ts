@@ -55,3 +55,56 @@ test("a refusal beyond line 3 names that line, and a slice keeps preamble out", 
   expect(renderSlice(src, "t.md", ["A"])).not.toContain("pre")
   expect(renderExcept(src, "t.md", ["A"])).toContain("pre")
 })
+
+test("structure hidden by indentation or continuation is refused, not flattened", () => {
+  // [body after "# T\n\n", the line it must name, the construct it must name]
+  const rows: readonly (readonly [string, number, RegExp])[] = [
+    ["para\n  - sub", 4, /bullet/],
+    ["- a\n  - sub", 4, /bullet/],
+    ["1. a\n  1. sub", 4, /ordered list item/],
+    ["para\n  | x |", 4, /table row/],
+    ["  - x", 3, /bullet/],
+    ["para\n---", 4, /horizontal rule/],
+    ["---", 3, /horizontal rule/],
+    ["    indented", 3, /indented code block/],
+    ["+ x", 3, /list marker/],
+    ["1) x", 3, /list marker/],
+    ["para\n```", 4, /fenced code block/],
+    ["- a\n```", 4, /fenced code block/],
+    ["para\n> q", 4, /blockquote/],
+  ]
+  for (const [body, line, construct] of rows) {
+    const source = `# T\n\n${body}\n`
+    expect(() => renderMarkdown(source, "t.md")).toThrow(new RegExp(`t\\.md:${line}:`))
+    expect(() => renderMarkdown(source, "t.md")).toThrow(construct)
+  }
+})
+
+test("a second h1 is refused so no block is filed under the wrong section", () => {
+  const source = "# T\n\n## A\n\nx\n\n# U\n"
+  expect(() => renderMarkdown(source, "t.md")).toThrow(/t\.md:7:/)
+  expect(() => renderSlice(source, "t.md", ["A"])).toThrow(/second h1/)
+})
+
+test("each remaining refusal names its line and construct", () => {
+  const rows: readonly (readonly [string, number, RegExp])[] = [
+    ["## A\n\nx\n\n## A\n", 7, /duplicate section heading/],
+    ["a `b\n", 3, /unmatched backtick/],
+    ["a **b\n", 3, /unmatched bold marker/],
+    ["### X\n", 3, /heading level 3/],
+    ["| A |\n| :-- |\n", 4, /separator other than plain dashes/],
+    ["| A | B |\n| --- | --- |\n| x |\n", 5, /different cell count/],
+    ["| A | B\n| --- | --- |\n", 3, /without both outer pipes/],
+  ]
+  for (const [body, line, construct] of rows) {
+    const source = `# T\n\n${body}`
+    expect(() => renderMarkdown(source, "t.md")).toThrow(new RegExp(`t\\.md:${line}:`))
+    expect(() => renderMarkdown(source, "t.md")).toThrow(construct)
+  }
+})
+
+test("a whitespace-only table cell trims to empty and is writable", () => {
+  const html = renderMarkdown("# T\n\n| A | B |\n| --- | --- |\n| x |    |\n", "t.md")
+  expect(html).toContain('<td class="writable"></td>')
+  expect(html).not.toContain("<td></td>")
+})

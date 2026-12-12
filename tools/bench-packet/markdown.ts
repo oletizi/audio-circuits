@@ -70,6 +70,32 @@ function opensBlock(line: string): boolean {
   return isHeading(line) || isTableRow(line) || isBullet(line) || isOrdered(line)
 }
 
+const FOREIGN_OPENERS: readonly (readonly [RegExp, string])[] = [
+  [/^```/, "fenced code block"],
+  [/^>/, "blockquote"],
+  [/^#+( |$)/, "heading"],
+  [/^\|/, "table row"],
+  [/^- /, "bullet"],
+  [/^\d+\. /, "ordered list item"],
+  [/^(\*{3,}|-{3,}|_{3,})\s*$/, "horizontal rule or setext underline"],
+  [/^[+*] /, "list marker other than '- '"],
+  [/^\d+\) /, "list marker other than 'N. '"],
+]
+
+/**
+ * A continuation line (or an indented line) whose trimmed form would open a
+ * block. Joining it into the parent as text would reshape a procedure step
+ * silently, so it refuses.
+ */
+function refuseHiddenOpener(line: string, path: string, lineNo: number): void {
+  const trimmed = line.trim()
+  for (const [pattern, construct] of FOREIGN_OPENERS) {
+    if (pattern.test(trimmed)) {
+      refuse(path, lineNo, `${construct} inside a paragraph or list item, or indented`, `Found: ${line}`)
+    }
+  }
+}
+
 function splitRow(line: string, path: string, lineNo: number): string[] {
   const trimmed = line.trim()
   if (!trimmed.startsWith("|") || !trimmed.endsWith("|") || trimmed.length < 2) {
@@ -117,6 +143,7 @@ function renderList(
     const parts = [lines[index].replace(marker, "")]
     index++
     while (index < lines.length && !isBlank(lines[index]) && !opensBlock(lines[index])) {
+      refuseHiddenOpener(lines[index], path, index + 1)
       parts.push(lines[index].trim())
       index++
     }
@@ -134,6 +161,7 @@ function parseBlocks(source: string, path: string): Block[] {
   const blocks: Block[] = []
   let section: string | null = null
   let index = 0
+  let sawTitle = false
   const push = (html: string): void => {
     blocks.push({ section, html })
   }
@@ -151,6 +179,12 @@ function parseBlocks(source: string, path: string): Block[] {
       const text = line.slice(level).trim()
       if (level > 2) refuse(path, lineNo, `heading level ${level}`, `Found: ${line}`)
       if (text === "") refuse(path, lineNo, "empty heading", `Found: ${line}`)
+      if (level === 1) {
+        if (sawTitle) {
+          refuse(path, lineNo, "second h1", `A bench procedure has exactly one title; a second "# " would be filed under the preceding section and a slice would carry or omit it silently. Found: ${line}`)
+        }
+        sawTitle = true
+      }
       if (level === 2) {
         section = text
         if (blocks.some((block) => block.section === text)) {
@@ -169,11 +203,12 @@ function parseBlocks(source: string, path: string): Block[] {
       index = result.next
     } else {
       const startLine = lineNo
+      if (/^(\t| {4})/.test(line)) refuse(path, lineNo, "indented code block", `Found: ${line}`)
+      refuseHiddenOpener(line, path, lineNo)
       const parts = [line.trim()]
       index++
       while (index < lines.length && !isBlank(lines[index]) && !opensBlock(lines[index])) {
-        if (lines[index].startsWith("```")) refuse(path, index + 1, "fenced code block", `Found: ${lines[index]}`)
-        if (lines[index].startsWith(">")) refuse(path, index + 1, "blockquote", `Found: ${lines[index]}`)
+        refuseHiddenOpener(lines[index], path, index + 1)
         parts.push(lines[index].trim())
         index++
       }
