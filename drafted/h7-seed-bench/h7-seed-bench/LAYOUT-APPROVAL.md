@@ -46,3 +46,13 @@ the run manifest and each render shown, as they were when the owner saw them.
 | render:back-copper-pour.svg | runs/1/render/back-copper-pour.svg | `97412c28dcb02ecab68b0ff08a956fb63c080c5cb22228686ca30a13e47df744` |
 | render:3d-top.png | runs/1/render/3d-top.png | `79fa8443a39bd702e5a8dedb1116bfd0dd25b51b9cc126e5d5fae8d8fde17645` |
 | render:3d-bottom.png | runs/1/render/3d-bottom.png | `19931e4d2ae430de5d0d3d1786db5b57b0eb22e8d093373708d4329557ea9d94` |
+
+**The inputs this layout was run on are no longer the files on disk (2026-12-11).** The owner's compact criteria (G345)
+were promoted into `floorplan-intent.json` and `placement-rules.json` (commit dc4fb4b3; APPROVAL.md, the "Promoted"
+paragraph), and `OUTLINE_SIZE` became the provisional 165 x 108 with the committed board rewritten at that size (commit
+634bfa61; decisions.md R37h). The intent and rules this layout was run on are at git commit 1b50009c, and so is the
+outline every size-dependent row above was computed at (180 x 108). `verifyLayoutApproval` on the current tree therefore
+names five rows as differing: `intent` and `rules` (the promotion), and `anchors`, `keepouts` and `volumes` (each is
+computed at `OUTLINE_SIZE`; the anchors and keep-outs move with the outline, and the volumes with the Seed's pose).
+`kicad-dru` did not change, nor did any other row; run on e121d403, before both changes, it named none. The table and the
+owner's words above are unchanged: they record what was shown at 180 x 108, which stays the fallback (G344).

@@ -2058,3 +2058,54 @@ the 5 mm step at the bracket, and by whatever shorter non-monotone size the sear
 Each size's identity includes the sha256 of the committed .kicad_pcb its candidates were staged from (sizeIdentity).
 Rewriting the board at 180 x 108 changes that sha256. So a relaunch of the search would discard these records and re-run
 every size. The committed records stay the evidence for this result.
+
+CR-BENCH-COMPACT (G344, G345)
+
+WHAT WAS PROMOTED. The owner kept the 180 x 108 layout as the fallback and asked for a more compact revision (G344);
+the compact revision's criteria in drafted/h7-seed-bench/h7-seed-bench/proposed-compact/ were approved as committed at
+e934a398 (G345; APPROVAL.md lists the approved bytes). After the reviewed tool change that lets them run (6a2454b6: the
+runner sets a required silkscreen text angle; e121d403: zone-fit.ts reads each junction's rotation from the rules),
+proposed-compact/floorplan-intent.json and placement-rules.json were copied over the board directory's own, and their
+sha256s checked against the approval (f3433b6a..., ed449abe...), in commit dc4fb4b3. The change is the west column
+to 0.441 of the depth (from 0.406) with the east bound at 0.713 (from 0.743), and the five west-edge junctions J23 J24
+J35 J25 J26 at rotation 0 with silkscreen text kept at 270. h7-seed-bench.kicad_dru, regenerated from the rules, is
+unchanged; placement-policy.json and route-fab-floor.txt were not in the proposal and are unchanged. APPROVAL.md's
+binding table carries the two new hashes and its G345 amendment a "Promoted" paragraph. The criteria replaced, the
+ones the 180 x 108 fallback was run on, are at git commit 1b50009c; LAYOUT-APPROVAL.md says so beside its table.
+
+THE FIRST FIT. zone-fit.ts firstFitDepth on the promoted intent and rules, at the approved 0 mm part gap, is 161.2 deep,
+binding controls_north's north-edge wire-pad run (44.84 mm needed, 44.82 available just below it). The west column's
+centre_west now meets seed_side below 81.5 / (1 - 0.441) = 145.8, under the first fit. Following R37h (the provisional
+size follows the first fit), OUTLINE_SIZE is the provisional 165 x 108, and the committed board was rewritten at 165 with
+make pcb-geometry (commit 634bfa61), as 1749e2be did at 180. The geometry test holds OUTLINE_SIZE to the first 5 mm step
+at or above the first fit, computed the way the size search computes its lower bound.
+
+WHAT FOLLOWS: THE SIZE SEARCH ON THE COMPACT CRITERIA, PREPARED AND NOT RUN. The method is CR-BENCH-OUTLINE-SEARCH's
+(G340) unchanged. Its lower bound is computed from the committed intent and rules on every launch
+(board-geometry.ts OUTLINE_SEARCH.bench.lowerBound), so it now starts at 165 with no code change: 49 candidates, 165 to
+405 in 5 mm steps, the largest (405) first, then bisected (the second probe is 280 if 405 passes). From the repository
+root, with KiCad's kicad-cli directory on PATH and the engine stamped (make krt), detached because it runs for hours:
+
+    nohup bun tools/pcb/size-search-cli.ts drafted/h7-seed-bench/h7-seed-bench --seeds 1,2,3,4 --jobs 4 > build/size-search-compact.log 2>&1 &
+
+`--jobs` has no default and is the machine's load (controller ruling R25); 4 runs a size's four seeds at once.
+
+What it overwrites, all committed: size-search.json (rewritten after every seed), and size-search-records/<W>x<H>/ for
+each size it probes. Every size recorded now has another identity (the intent, the rules, the size-dependent anchors,
+keep-outs and volumes, and the committed board's sha256 all changed), so each probed size's old record and its copied
+run.json files are discarded and re-run, and the discard is logged. The staged candidates go under size-search/, which
+is gitignored; runs/ is not touched.
+
+What it does NOT do: it does not remove the records of sizes it never probes. size-search.json is read whole and only a
+probed size's record is replaced, so after the new search it would hold the new search's records beside the old
+search's for sizes the new probe order skips (the old search probed 405, 270, 200, 180, 175, 170 and 165; the new one
+probes 405, then 280 if that passes). tests/circuits/h7-seed-bench-geometry.test.ts checks every record in that file as
+one search (monotone, bracketed), so a mixed file can fail it, or pass it while mixing two searches' verdicts. Whether
+to start the search from a size-search.json without the old records is a decision for the controller before launch;
+the old search's records stay recoverable whatever is done, committed at 094c8be4 (with this section's
+CR-BENCH-OUTLINE-SEARCH, RESULT as their reading).
+
+After it: OUTLINE_SIZE is set from the new record with its source (as 1749e2be did), the geometry test goes back to
+holding OUTLINE_SIZE equal to the record's answer, and the board is rewritten at that size. Not measured before the
+search, and recorded in G345 as open: whether the narrowed controls zones place, the J37 keep-out failure seen at 165
+on the old criteria, and silkscreen-to-pad clearance for the five junctions at rotation 0.

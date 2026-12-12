@@ -254,3 +254,17 @@ and was not asked to choose a method separately.
 fallback (G344). The compact criteria take their place only after a reviewed tool change lets the runner set a
 silkscreen text angle and lets zone-fit.ts read each junction's rotation from placement-rules.json; until then the
 proposal cannot pass the orientations check. The 180 layout's inputs stay recoverable at 2dfa51ca.
+
+**Promoted, 2026-12-11 (commit dc4fb4b3).** The tool change the paragraph above waits for is in (6a2454b6, e121d403; its
+review found no critical or important issue). `floorplan-intent.json` and `placement-rules.json` in this directory are
+now byte copies of `proposed-compact/floorplan-intent.json` (`f3433b6a510695cfb8c97adb179250b6fd7b0aa6870b19c6670ed2cdd38b2cec`)
+and `proposed-compact/placement-rules.json` (`ed449abe369e7e7bc1a9db2fd7bad101b8e7f20478d0423d42cbcfb8a9be3ebc`), the
+sha256s checked after the copy against the table above. `h7-seed-bench.kicad_dru`, regenerated from the rules with
+`bun circuits/h7-seed-bench/layout/drc-rules.ts`, did not change (`39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097`).
+`placement-policy.json` and `route-fab-floor.txt` are not in the proposal and did not change. The "files this approval
+binds" table at the top carries the two new hashes. The files replaced are at git commit 1b50009c (the same bytes as at
+2dfa51ca), where LAYOUT-APPROVAL.md's 180 x 108 fallback was run on them. One sentence of the approved
+`proposed-compact/CHANGES.md` is no longer true and the file is not edited, since its bytes are what the owner approved:
+its line 106 says zone-fit.ts holds every junction at 270 (`JUNCTION_ROTATION`); since e121d403 zone-fit.ts reads each
+junction's rotation from placement-rules.json (`withRequiredRotations`), so the first fit models the five west-edge
+junctions at 0. Measured with that change, the compact criteria first fit at 161.2 deep, the figure the proposal gave.
