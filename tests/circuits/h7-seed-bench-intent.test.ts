@@ -25,7 +25,7 @@ import { benchSocketPoses, socketPad } from "../../circuits/h7-seed-bench/layout
 import { benchSeedOutline } from "../../circuits/h7-seed-bench/layout/volumes.ts"
 import { resolveIntentZones, type Bounds } from "../../tools/pcb/resolve-intent-zones.ts"
 import { declaredSizeBounds, requireDeclaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
-import { zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { withRequiredRotations, zoneFindings } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
 import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
 
@@ -131,8 +131,8 @@ test("every candidate depth below the zones' floor is refused by name; every one
   expect(DEPTHS[0]).toBe(85)
 })
 
-const BODIES = readBoardBodies(path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb"))
 const RULES_PATH = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench/placement-rules.json")
+const BODIES = withRequiredRotations(readBoardBodies(path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb")), JSON.parse(fs.readFileSync(RULES_PATH, "utf8")), RULES_PATH)
 const GAP = partGapMm(JSON.parse(fs.readFileSync(RULES_PATH, "utf8")), RULES_PATH)
 const overlapsAt = (w: number): readonly string[] => zoneFindings(RAW, BODIES, w, GAP).filter((f) => f.includes("intent_zone_overlap"))
 /** The candidate depths at which no two zones on one face overlap (the engine grades an overlap intent_zone_overlap). */

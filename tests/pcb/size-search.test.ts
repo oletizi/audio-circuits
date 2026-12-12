@@ -21,7 +21,7 @@ import { fromRun, outlineCandidates, readSizeRecords, seedInProcess, SEARCH_STOP
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { BENCH, copyBenchBoard } from "./bench-board-copy.ts"
 import { OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
-import { firstFitDepth } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { firstFitDepth, withRequiredRotations } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
 import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
 import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 
@@ -60,7 +60,7 @@ describe("the candidate sizes", () => {
     const rules = path.join(BENCH, "placement-rules.json")
     const fit = firstFitDepth(
       JSON.parse(fs.readFileSync(path.join(BENCH, "floorplan-intent.json"), "utf8")),
-      readBoardBodies(path.join(BENCH, "h7-seed-bench.kicad_pcb")),
+      withRequiredRotations(readBoardBodies(path.join(BENCH, "h7-seed-bench.kicad_pcb")), JSON.parse(fs.readFileSync(rules, "utf8")), rules),
       partGapMm(JSON.parse(fs.readFileSync(rules, "utf8")), rules),
     )
     expect(bound.area / panelSide).toBeCloseTo(fit.depth, 6)

@@ -15,7 +15,7 @@
  * - `widthFloor`: what any layout of zones needs, so it may stand in the intent as envelope.size_bounds_mm.width.min:
  *   (a) the courtyards grown gap/2 a side fitting the room they share, the outline grown by gap/2 less the board's
  *   edge clearance - every part on the top face (since G343 no part may go on either face), as Task 8's bound but
- *   grown; (b) the south edge's wire pads, at the rotation the criteria require (270), in a row `gap` apart
+ *   grown; (b) the south edge's wire pads, at the rotation the criteria require of each, in a row `gap` apart
  *   between the two corner holes' courtyards and the gap, and likewise the north edge's.
  * - `firstFitDepth`: the first depth at which THIS intent's zones can each hold their blocks' grown courtyards and each
  *   edge zone its junctions' run, and no two zones on one face overlap (the engine's intent_zone_overlap; added under
@@ -30,6 +30,7 @@
  */
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
 import type { GeometryPoint } from "../../../tools/pcb/board-geometry.ts"
+import { declaredOrientations } from "../../../tools/pcb/orientation.ts"
 import { EURORACK_MAX_DEPTH_MM, EURORACK_PANEL_SIDE_MM, lowerBoundAreas, type BoundBody } from "./outline-size.ts"
 
 const WHERE = "circuits/h7-seed-bench/layout/zone-fit.ts"
@@ -37,15 +38,33 @@ const WHERE = "circuits/h7-seed-bench/layout/zone-fit.ts"
 const ZONE_TOLERANCE_MM = 0.5
 /** CR-BENCH-MOUNTING's hole centre inset and the stock MountingHole_3.2mm_M3 courtyard radius; the part gap is added to it. */
 const CORNER_HOLE_REACH_MM = 5.0 + 3.45
-/** The rotation every junction carries (placement-rules.json orientations.required). */
-const JUNCTION_ROTATION = 270
 
 export interface FitBody extends BoundBody {
+  /** The rotation the part has on the board its courtyard was read from. */
   readonly rotation: number
+  /**
+   * The rotation placement-rules.json orientations.required gives the part (`withRequiredRotations`); absent for a part no
+   * rule turns. A wire pad group's run along its edge is measured at it, and one without it is refused, not defaulted.
+   */
+  readonly requiredRotation?: number
 }
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
 
+
+/**
+ * `bodies`, each part the rules' orientations.required names carrying that rotation as `requiredRotation` (G345). Every
+ * junction was held at a fixed 270 until the compact proposal put five west-edge junctions at 0, so the rotation is read
+ * from the rules the run reads. A rule naming a part not on the board is refused: its rotation would measure nothing.
+ */
+export function withRequiredRotations<B extends FitBody>(bodies: readonly B[], rules: unknown, rulesPath: string): readonly (B & { readonly requiredRotation?: number })[] {
+  const required = declaredOrientations(rules, rulesPath)
+  for (const o of required) if (!bodies.some((b) => b.ref === o.ref)) throw new Error(`${WHERE}: ${rulesPath} orientations.required names ${o.ref}, and ${o.ref} is not on the board the courtyards were read from`)
+  return bodies.map((b) => {
+    const o = required.find((r) => r.ref === b.ref)
+    return o === undefined ? b : { ...b, requiredRotation: o.rotation }
+  })
+}
 
 /** A board corner's reserve along an edge: the corner hole's courtyard reach and the part gap past it. */
 export function cornerReserveMm(gap: number): number {
@@ -88,8 +107,12 @@ function bodyGrown(b: BoundBody, growth: number): number {
   return grownArea(ring, growth)
 }
 
-/** A junction's length along a north or south edge at rotation 270: its courtyard's extent along its pads (local y). */
+/** A junction's length along its edge at the rotation the rules require of it: its courtyard's extent along that edge. */
 function alongEdge(b: FitBody, edge: string): number {
+  const required = b.requiredRotation
+  if (required === undefined) {
+    throw new Error(`${WHERE}: ${b.ref} runs along the ${edge} edge and has no required rotation; its run is measured at the rotation placement-rules.json orientations.required gives it, and is not defaulted (G345: the junctions are not all at one rotation). Pass the bodies through withRequiredRotations, and give ${b.ref} a rotation in the rules.`)
+  }
   const ring = b.courtyard[0] ?? []
   const xs = ring.map((p) => p.x)
   const ys = ring.map((p) => p.y)
@@ -97,7 +120,8 @@ function alongEdge(b: FitBody, edge: string): number {
   const quarter = ((Math.round(b.rotation) % 360) + 360) % 360
   if (quarter % 90 !== 0) throw new Error(`${WHERE}: ${b.ref} is at rotation ${b.rotation}, not a quarter turn`)
   const [localX, localY] = quarter % 180 === 0 ? [w, h] : [h, w]
-  const turned = JUNCTION_ROTATION % 180 === 0 ? [localX, localY] : [localY, localX]
+  if (required % 90 !== 0) throw new Error(`${WHERE}: ${b.ref} is required at rotation ${required}, not a quarter turn`)
+  const turned = required % 180 === 0 ? [localX, localY] : [localY, localX]
   return edge === "north" || edge === "south" ? (turned[0] ?? 0) : (turned[1] ?? 0)
 }
 

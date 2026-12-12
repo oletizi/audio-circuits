@@ -18,16 +18,19 @@ import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { declaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
 import { DEPTH_STEP_MM, OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
-import { cornerReserveMm, edgeAvailable, firstFitDepth, grownArea, projectEdgeClearance, widthFloor, zoneFindings, zoneRect } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { cornerReserveMm, edgeAvailable, firstFitDepth, grownArea, projectEdgeClearance, widthFloor, withRequiredRotations, zoneFindings, zoneRect } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
 import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
 const INTENT_PATH = path.join(DIR, "floorplan-intent.json")
 const INTENT: unknown = JSON.parse(fs.readFileSync(INTENT_PATH, "utf8"))
-const BODIES = readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb"))
 const RULES_PATH = path.join(DIR, "placement-rules.json")
+const RULES: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8"))
+const RAW_BODIES = readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb"))
+/** The committed board's bodies, each carrying the rotation the approved rules require of it (G345). */
+const BODIES = withRequiredRotations(RAW_BODIES, RULES, RULES_PATH)
 /** The approved part gap, read: 0 under G341 (courtyards may touch). */
-const GAP = partGapMm(JSON.parse(fs.readFileSync(RULES_PATH, "utf8")), RULES_PATH)
+const GAP = partGapMm(RULES, RULES_PATH)
 /**
  * The committed board's width from its own Edge.Cuts, not from OUTLINE_SIZE (Task 9 criteria review n-8; Task 10
  * resolution R-c): widthFloor credits the locked anchors' overhang against the board the bodies were read from, so its
@@ -114,3 +117,27 @@ test("a resolved zone that is not four finite numbers is refused by name, never 
   expect(() => zoneRect("seed", [1, 2, 3])).toThrow(/zone seed .*four numbers/)
   expect(() => zoneRect("seed", [1, 2, Number.NaN, 4])).toThrow(/zone seed .*four numbers/)
 })
+
+test("a junction's run is measured at the rotation the rules give it, and one with no required rotation is refused (G345)", () => {
+  // Before G345 every junction was held at a fixed 270; the compact proposal puts five at 0, so the rotation is read.
+  expect(BODIES.find((b) => b.ref === "J23")?.requiredRotation).toBe(270)
+  expect(BODIES.find((b) => b.ref === "J19")?.requiredRotation).toBe(90)
+  expect(() => firstFitDepth(INTENT, RAW_BODIES, GAP)).toThrow(/J\d+ runs along the \w+ edge and has no required rotation/)
+  // J27 (north edge) at rotation 0: its pad row runs north-south, so its courtyard's short side lies along the edge
+  const turned = withRequiredRotations(RAW_BODIES, { orientations: { required: [{ refs: ["J27"], rotation: 0, silkscreen_text_angle: 270, why: "test" }, ...orientationEntries(RULES).map((e) => ({ ...e, refs: e.refs.filter((r) => r !== "J27") }))] } }, "test rules")
+  expect(widthFloor(turned, INTENT, EDGE, BOARD_WIDTH, GAP).northEdge).toBeLessThan(widthFloor(BODIES, INTENT, EDGE, BOARD_WIDTH, GAP).northEdge)
+  expect(() => withRequiredRotations(RAW_BODIES, { orientations: { required: [{ refs: ["J99"], rotation: 0, why: "test" }] } }, "test rules")).toThrow(/J99 is not on the board/)
+})
+
+/** The approved rules' orientations.required entries, read for the test above. */
+function orientationEntries(rules: unknown): readonly { readonly refs: readonly string[]; readonly rotation: number; readonly why: string }[] {
+  const block = typeof rules === "object" && rules !== null && "orientations" in rules ? rules.orientations : undefined
+  const required = typeof block === "object" && block !== null && "required" in block ? block.required : undefined
+  if (!Array.isArray(required)) throw new Error(`${RULES_PATH} has no orientations.required list`)
+  return required.map((e: unknown) => {
+    if (typeof e !== "object" || e === null || !("refs" in e) || !("rotation" in e) || !("why" in e)) throw new Error(`${RULES_PATH}: an orientations.required entry lacks refs, rotation or why`)
+    const { refs, rotation, why } = e
+    if (!Array.isArray(refs) || typeof rotation !== "number" || typeof why !== "string") throw new Error(`${RULES_PATH}: an orientations.required entry is malformed`)
+    return { refs: refs.map(String), rotation, why }
+  })
+}

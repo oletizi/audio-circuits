@@ -30,7 +30,7 @@ import { J19_MOUTH, usbReceptaclePose } from "../../../circuits/h7-seed-bench/la
 import { mountingHoleRule, mountingHoles } from "../../../tools/pcb/mounting-hardware.ts"
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
 import { readBoardBodies } from "../../../tools/pcb/board-bodies.ts"
-import { firstFitDepth } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { firstFitDepth, withRequiredRotations } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
 import { partGapMm } from "../../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const REPO = path.resolve(import.meta.dir, "../../..")
@@ -42,7 +42,7 @@ const H = OUTLINE_SIZE.height
 /** The first depth the intent's zones meet their necessary conditions, computed here as the zone-fit test computes it (R18). */
 /** The approved part gap (placement-rules.json separation.part_to_part; 0 under G341). */
 const GAP = partGapMm(RULES, "placement-rules.json")
-const FIRST_FIT = firstFitDepth(INTENT, readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb")), GAP).depth
+const FIRST_FIT = firstFitDepth(INTENT, withRequiredRotations(readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb")), RULES, "placement-rules.json"), GAP).depth
 
 /** Plain-word names for each zone, and the colour it is drawn in. */
 const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; readonly colour: string }>> = {
