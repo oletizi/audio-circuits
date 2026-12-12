@@ -23,6 +23,9 @@
 
 1. **Card, nodes and contract.** As the request states: the stock refitted card, read at pin 4 at 1e12 ohm; other bands unforced, with no signal.
    - **Forced node:** band n's control line, tp75/tp48/tp29/tp11, by an ideal DC source.
+     - **Amended by controller ruling P4 (Task 3 review).** An ideal source on the line holds its AC at 0. That strips the card's Qn06 → Cn06 bootstrap, through which the FET gates carry part of the drain AC. So the line is forced by replacing Cn06 with an ideal DC source between the control line and the compensation node: the integrator capacitor is held at a fixed charge. That source's value is solved so the line's DC equals the requested control voltage within 1 mV.
+     - The integrator feed into the line (Rn40, Dn07, Dn08) is disconnected, which opens the loop.
+     - The intent is unchanged: the loop is open, the DC is forced, and every other bias and load is the card's own, including the gates' AC feed.
    - **Stimulus node:** tp78/tp51/tp32/tp14, by an ideal sine.
    - **Measured node:** the compressor output net pin_b/pin_h/pin_l/pin_r (test point 57/56/54/55).
    - **Refinements to the request** (they resolve its review minors):
