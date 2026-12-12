@@ -77,8 +77,8 @@ shows the arithmetic, including that a larger C11 moves the limit rather than re
 **When the rail cannot be switched, turn RANGE fully up before powering on.** That puts R_sense at
 its largest: R9 plus all of RV7, 21.2K (`senseOhms(net, 1)` in `budget.ts`), which holds back the current the sink can
 demand while the chip is in its reset window, with no help from the hold. The resistances to
-compare 21.2K with are the datasheet note 5's floor (`noteFiveFloorOhms()`) and the recommended
-minimum (`recommendedMinOhms()`), both in `tests/circuits/pt2399-datasheet.ts`. For the other
+compare 21.2K with are the datasheet note 5's floor (`noteFiveFloorOhms()`, 1000 ohms) and the recommended
+minimum (`recommendedMinOhms()`, 9200 ohms), both in `tests/circuits/pt2399-datasheet.ts`. For the other
 end of RANGE's travel, R9 alone at its worst case is `floorOhmsWorstCase(net)` in `budget.ts`,
 which is 1188 ohms.
 
@@ -100,9 +100,13 @@ from outside, and the circuit's own Q1 pulls current out of it through D2.
    point and instrument for every row is what matters; write them in the two rows at the top of the
    first table below, then record the figure beside the others at each step. These rows are what settle whether the quoted supply current already includes a pin-6
    path. No source is connected: the pin is only loaded, never driven.
-3. **D2's forward drop at about 1 mA.** Measure the fitted part, not a typical one. The figure
+3. **Hand pin 6 to the drive.** Remove the measurement load from pin 6, the resistor to ground
+   from step 2, so that nothing but the circuit is on the pin. Then attach the drive's `vco_drive`
+   to J1 pin 3, on the core board's external header. From here the circuit's own Q1 is what pulls
+   current out of pin 6, through D2.
+4. **D2's forward drop at about 1 mA.** Measure the fitted part, not a typical one. The figure
    lets R11 move from 10K to a larger value the real parts allow, which `budget.ts` models.
-4. **The hold's release, at the summing node.** Probe SUM (U2 pin 3, Q2's drain). Switch the rail on
+5. **The hold's release, at the summing node.** Probe SUM (U2 pin 3, Q2's drain). Switch the rail on
    and record how long SUM stays held at ground before it is released, with the rail's rise time
    beside it. The model's nominal figure is `holdSeconds(net, NOMINAL)` in `hold.ts` (1123.8 ms,
    asserted in the hold test, which also carries the shortest and longest corners). That is a
