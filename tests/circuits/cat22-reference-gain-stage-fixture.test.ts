@@ -143,6 +143,27 @@ describe("written gain-stage fixtures", () => {
     }
   })
 
+  test("the level reference places levels at the stimulus node and claims no pin-10 conversion", () => {
+    for (const name of ["gain-stage.json", "gain-stage-range.json"]) {
+      const { levelReference } = readFixture(name).provenance
+      expect(levelReference).toContain("stimulus node")
+      expect(levelReference).toContain("do not record the transfer from pin 10")
+      expect(levelReference).not.toContain("Dolby Level is")
+      expect(levelReference).not.toContain("for converting")
+    }
+  })
+
+  test("the notes are self-contained: no ruling labels, the leakage DC in every band, compression below the flag", () => {
+    for (const name of ["gain-stage.json", "gain-stage-range.json"]) {
+      const f = readFixture(name)
+      const text = [...f.notes, f.provenance.method.stimulus, f.provenance.levelReference].join("\n")
+      expect(text).not.toMatch(/ruling P\d/)
+    }
+    const notes = readFixture("gain-stage.json").notes.join("\n")
+    expect(notes).toContain("about 36 mV in every band")
+    expect(notes).toContain("Compression starts below the limiter flag")
+  })
+
   test("both fixtures are fitting data with variant stock and the launch commit", () => {
     for (const name of ["gain-stage.json", "gain-stage-range.json"]) {
       const f = readFixture(name)

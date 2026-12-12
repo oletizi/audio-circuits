@@ -5,7 +5,7 @@
 // - a missing range file, log or `.done` marker, or a log for another job;
 // - two launch commits anywhere across the four range files and every log;
 // - a range file or log whose manifest differs from the current measurement manifest, so the
-//   writer's own AC solves (ruling P9) run the run's model;
+//   writer's own AC solves (the baseline small-signal gain) run the run's model;
 // - a range file whose limiter knee differs from the current one;
 // - a log whose levels are not the planned walk: -60 dBV upward in 5 dB steps with no gap, ending
 //   at the first limiter-active level or at -10 dBV (operator decision 3).

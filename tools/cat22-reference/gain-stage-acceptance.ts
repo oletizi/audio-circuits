@@ -38,6 +38,13 @@ function flags(series: FixtureSeries, name: string): readonly boolean[] {
   })
 }
 
+// values[i], or a throw naming `what` when there is no such element.
+function at<T>(values: readonly T[], i: number, what: string): T {
+  const v = values[i]
+  if (v === undefined) throw new Error(`${what}: no element ${i}`)
+  return v
+}
+
 function coordinate(series: FixtureSeries, name: string): number {
   const v = series.coordinates[name]
   if (v === undefined) throw new Error(`${series.label}: no coordinate ${name}`)
@@ -67,13 +74,13 @@ export function consistency(sweep: Fixture, range: Fixture): readonly Consistenc
     const [baselineVolts] = numbers(rangeFor(range, band), "controlVolts")
     const cv = numbers(s, "controlVolts")
     const level = numbers(s, "inputDbv")
-    const rows = cv.flatMap((v, i) => (v === baselineVolts && level[i] === CONSISTENCY_LEVEL_DBV ? [i] : []))
+    const rows = cv.flatMap((v, i) => (v === baselineVolts && at(level, i, `${s.label} inputDbv`) === CONSISTENCY_LEVEL_DBV ? [i] : []))
     const [i] = rows
     if (rows.length !== 1 || i === undefined || baselineVolts === undefined) {
       throw new Error(`${s.label}: expected one row at the baseline and ${CONSISTENCY_LEVEL_DBV} dBV, found ${rows.length}`)
     }
-    const transientGainDb = numbers(s, "gainDb")[i] ?? Number.NaN
-    const acGainDb = numbers(s, "baselineSmallSignalGainDb")[i] ?? Number.NaN
+    const transientGainDb = at(numbers(s, "gainDb"), i, `${s.label} gainDb`)
+    const acGainDb = at(numbers(s, "baselineSmallSignalGainDb"), i, `${s.label} baselineSmallSignalGainDb`)
     const differenceDb = transientGainDb - acGainDb
     return {
       band, frequencyHz: coordinate(s, "frequencyHz"), controlVolts: baselineVolts, transientGainDb, acGainDb, differenceDb,
@@ -101,7 +108,7 @@ function walkOk(levels: readonly number[], active: readonly boolean[]): boolean 
   const planned = GAIN_STAGE_LEVELS_DBV.slice(0, levels.length)
   if (levels.length === 0 || levels.some((l, k) => l !== planned[k])) return false
   if (active.slice(0, -1).some((a) => a)) return false
-  return active[active.length - 1] === true || levels.length === GAIN_STAGE_LEVELS_DBV.length
+  return at(active, active.length - 1, "walkOk limiterActive") || levels.length === GAIN_STAGE_LEVELS_DBV.length
 }
 
 export function coverage(sweep: Fixture, range: Fixture): readonly CoverageRow[] {
@@ -119,12 +126,12 @@ export function coverage(sweep: Fixture, range: Fixture): readonly CoverageRow[]
     let fullWalks = 0
     for (const v of planned) {
       const rows = cv.flatMap((c, i) => (c === v ? [i] : []))
-      const lv = rows.map((i) => level[i] ?? Number.NaN)
-      const ac = rows.map((i) => active[i] === true)
+      const lv = rows.map((i) => at(level, i, `${s.label} inputDbv`))
+      const ac = rows.map((i) => at(active, i, `${s.label} limiterActive`))
       if (!walkOk(lv, ac)) walkComplete = false
-      if (ac[ac.length - 1] === false) fullWalks++
+      if (ac.length > 0 && !at(ac, ac.length - 1, `${s.label} limiterActive at ${v} V`)) fullWalks++
     }
-    const unsettledChanges = change.filter((_, i) => settled[i] === false)
+    const unsettledChanges = change.filter((_, i) => !at(settled, i, `${s.label} settled`))
     return {
       band, frequencyHz: coordinate(s, "frequencyHz"), plannedJobs: planned.length, recordedJobs: recorded.length,
       points: s.rows.length, walkComplete,
@@ -132,7 +139,7 @@ export function coverage(sweep: Fixture, range: Fixture): readonly CoverageRow[]
       largestUnsettledChange: unsettledChanges.length === 0 ? null : Math.max(...unsettledChanges),
       limiterActive: active.filter((a) => a).length,
       limiterAbsoluteActive: absolute.filter((a) => a).length,
-      absoluteOnly: absolute.filter((a, i) => a && active[i] === false).length,
+      absoluteOnly: absolute.filter((a, i) => a && !at(active, i, `${s.label} limiterActive`)).length,
       fullWalks,
     }
   })
@@ -156,7 +163,8 @@ export function rangeResults(range: Fixture): readonly RangeRow[] {
     if (typeof stop !== "string") throw new Error(`${s.label}: the last row has no stop reason`)
     const maxAttenuationDb = Math.max(...attenuation)
     return {
-      band: coordinate(s, "band"), points: s.rows.length, firstVolts: cv[0] ?? Number.NaN, lastVolts: cv[cv.length - 1] ?? Number.NaN,
+      band: coordinate(s, "band"), points: s.rows.length, firstVolts: at(cv, 0, `${s.label} controlVolts`),
+      lastVolts: at(cv, cv.length - 1, `${s.label} controlVolts`),
       stopReason: stop, maxAttenuationDb, reachedTarget: maxAttenuationDb >= TARGET_ATTENUATION_DB,
     }
   })
@@ -179,7 +187,7 @@ interface Decrease { readonly dropDb: number; readonly fromDb: number }
 
 function decreasesOf(values: readonly number[]): readonly Decrease[] {
   return values.slice(1).flatMap((v, k) => {
-    const prev = values[k] ?? Number.NaN
+    const prev = at(values, k, "attenuationDb")
     return v < prev ? [{ dropDb: prev - v, fromDb: prev }] : []
   })
 }
@@ -208,14 +216,15 @@ export function monotonicity(sweep: Fixture, range: Fixture): readonly Monotonic
       // At one level, attenuation in control-voltage order, compared only between adjacent
       // control voltages that both recorded the level.
       const order = [...new Set(cv)]
-      const at = order.map((v) => {
-        const i = cv.findIndex((c, k) => c === v && level[k] === l)
-        return i < 0 ? null : attenuation[i] ?? null
+      // null marks a control voltage whose walk stopped below this level.
+      const byVolts = order.map((v) => {
+        const i = cv.findIndex((c, k) => c === v && at(level, k, `${s.label} inputDbv`) === l)
+        return i < 0 ? null : at(attenuation, i, `${s.label} attenuationDb`)
       })
-      for (let k = 1; k < at.length; k++) {
-        const a = at[k - 1]
-        const b = at[k]
-        if (a === null || a === undefined || b === null || b === undefined) continue
+      for (let k = 1; k < byVolts.length; k++) {
+        const a = at(byVolts, k - 1, `${s.label} attenuation at ${l} dBV`)
+        const b = at(byVolts, k, `${s.label} attenuation at ${l} dBV`)
+        if (a === null || b === null) continue
         pairs++
         if (b < a) {
           all.push({ dropDb: a - b, fromDb: a })

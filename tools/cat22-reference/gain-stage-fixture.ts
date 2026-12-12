@@ -1,5 +1,6 @@
 // The gain-stage fitting-data fixtures, built from the finished gain-stage run (plan
-// docs/superpowers/plans/2026-12-11-cat22-gain-stage-sweep.md, Task 7; rulings P1, P7-P10).
+// docs/superpowers/plans/2026-12-11-cat22-gain-stage-sweep.md, Task 7; the departures from the
+// approved decisions are listed in docs/cat22/gain-stage-sweep.md).
 //
 // - gain-stage.json (buildGainStageFixture): one sweep series per band and frequency, one row per
 //   (control voltage, level) the run recorded.
@@ -10,7 +11,7 @@
 //   without breaking the run's manifest.
 //
 // attenuationDb in a sweep row is the baseline's small-signal AC gain at that band and frequency
-// minus the row's gainDb (ruling P8). The writer computes that AC gain (ruling P9) only after
+// minus the row's gainDb. The writer computes that AC gain (the logs carry none) only after
 // loadGainStageRun has refused any log or range file at another manifest, and records it in the
 // column baselineSmallSignalGainDb.
 import { abs, div, sampleAt, sweepDeck } from "../../circuits/cat22/reference/ac.ts"
@@ -23,9 +24,10 @@ import type { BandRange } from "./gain-stage-range.ts"
 import { loadGainStageRun } from "./gain-stage-run.ts"
 import type { GainStageRun } from "./gain-stage-run.ts"
 import {
-  baselineNotes, kneeNote, levelReference, RANGE_NOTES, RANGE_QUANTITY, rangeStimulus, SETTLING, SWEEP_NOTES,
-  SWEEP_QUANTITY, sweepStimulus,
+  baselineNotes, compressionNote, kneeNote, levelReference, RANGE_NOTES, RANGE_QUANTITY, rangeStimulus, SETTLING,
+  SWEEP_NOTES, SWEEP_QUANTITY, sweepStimulus,
 } from "./gain-stage-notes.ts"
+import type { BaselineCompression } from "./gain-stage-notes.ts"
 import type { ProvenanceFactory } from "./transient-curves.ts"
 
 export const SWEEP_COLUMNS: readonly string[] = [
@@ -99,10 +101,33 @@ function rangeOf(run: GainStageRun, band: number): BandRange {
   return range
 }
 
+// The levels at which the compression note reads the baseline job of every sweep series.
+const COMPRESSION_LEVELS_DBV: readonly number[] = [-40, -35, -30]
+
+interface SeriesGain { readonly range: BandRange; readonly frequencyHz: number; readonly acGainDb: number }
+
+// attenuationDb and limiterActive at the baseline control voltage, per COMPRESSION_LEVELS_DBV,
+// across the sweep series. Throws if a baseline job did not record one of those levels.
+function baselineCompression(run: GainStageRun, gains: readonly SeriesGain[]): readonly BaselineCompression[] {
+  return COMPRESSION_LEVELS_DBV.map((level) => {
+    const points = gains.map(({ range, frequencyHz, acGainDb }) => {
+      const job = run.jobs.find((j) => j.job.band === range.band && j.job.frequencyHz === frequencyHz
+        && j.job.controlVolts === range.baseline.controlVolts)
+      const record = job?.records.find((r) => r.level === level)
+      if (record === undefined) {
+        throw new Error(`band ${range.band}, ${frequencyHz} Hz: the baseline job recorded no ${level} dBV level`)
+      }
+      return { attenuationDb: acGainDb - record.point.gainDb, flagged: record.point.limiterActive }
+    })
+    return { level, attenuationDb: points.map((p) => p.attenuationDb), flagged: points.map((p) => p.flagged) }
+  })
+}
+
 // The sweep fixture (gain-stage.json) from the run in `dir`.
 export async function buildGainStageFixture(dir: string, makeProvenance: ProvenanceFactory): Promise<Fixture> {
   const run = loadGainStageRun(dir)
   const series: FixtureSeries[] = []
+  const gains: SeriesGain[] = []
   for (const range of run.ranges) {
     const reproduced = await baselineSmallSignalGainDb(range, RANGE_FREQUENCY_HZ)
     const first = range.points[0]
@@ -114,6 +139,7 @@ export async function buildGainStageFixture(dir: string, makeProvenance: Provena
     for (const frequencyHz of [...GAIN_STAGE_FREQUENCIES_HZ[range.band]].sort((a, b) => a - b)) {
       const acGainDb = frequencyHz === RANGE_FREQUENCY_HZ ? reproduced : await baselineSmallSignalGainDb(range, frequencyHz)
       series.push(sweepSeries(run, rangeOf(run, range.band), frequencyHz, acGainDb))
+      gains.push({ range, frequencyHz, acGainDb })
     }
   }
   return {
@@ -121,7 +147,9 @@ export async function buildGainStageFixture(dir: string, makeProvenance: Provena
     provenance: fittingProvenance(makeProvenance("transient, settled", sweepStimulus(), SETTLING, run.launchCommit)),
     tolerances: [],
     series,
-    notes: [...SWEEP_NOTES, ...baselineNotes(run.ranges), kneeNote(run.kneeVolts)],
+    notes: [
+      ...SWEEP_NOTES, compressionNote(baselineCompression(run, gains)), ...baselineNotes(run.ranges), kneeNote(run.kneeVolts),
+    ],
   }
 }
 
