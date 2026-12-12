@@ -258,7 +258,10 @@ test("the bottom of RANGE's travel runs the chip past its recommended clock, and
   expect(top / boundaryOhms).toBeCloseTo(2.94, 1)
   const reach = top / equivalentOhms(net, 0, NOMINAL, V6)
   // What D2 and R10 cost: the sweep reaches 8.1x from its fast end, against R_sense's own 17.7x.
-  expect(reach).toBeLessThan(senseOhms(net, 1) / senseOhms(net, 0))
+  // The absolute figure is the check. "reach < R_sense's own ratio" is NOT: it is an identity of
+  // the formula's shape (adding a fixed parallel current can only compress the ratio), and it held
+  // with R10 at 100x its fitted value, so it could not see the cost it names.
+  expect(reach).toBeCloseTo(8.0956, 3)
 })
 
 test("every delay the sink can reach lands inside the span Table 1 tabulates", () => {

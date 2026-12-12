@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import type { Network } from "../../lib/model/index.ts"
-import { cmosChaosLfo } from "../../circuits/cmos-chaos-lfo/cmos-chaos-lfo.ts"
-import { CD40106B } from "../../circuits/cmos-chaos-lfo/datasheet.ts"
+import { OSCILLATORS, cmosChaosLfo } from "../../circuits/cmos-chaos-lfo/cmos-chaos-lfo.ts"
+import { CD40106B, TOLERANCE } from "../../circuits/cmos-chaos-lfo/datasheet.ts"
 import {
   HOT_CORNER, WORST_CORNER, asymptotesFor, cycles, cyclingMarginVolts, periodCoefficient,
   periodSeconds, periodSpread, rateRangeRatio,
@@ -84,9 +84,11 @@ test("the ring stalls at the part's 85 C input current, which is why this is a b
 })
 
 test("the period coefficient comes out of the transcribed thresholds", () => {
-  expect(periodCoefficient(2.9, 1.9)).toBeCloseTo(0.8123, 4)
-  expect(periodCoefficient(3.6, 0.9)).toBeCloseTo(2.4608, 4)
-  expect(periodSeconds(1e6, 1e-6, 2.9, 1.9)).toBeCloseTo(0.8123, 4)
+  const vp = CD40106B.vpTypAt5V.value
+  const vn = CD40106B.vnTypAt5V.value
+  expect(periodCoefficient(vp, vn)).toBeCloseTo(0.8123, 4)
+  expect(periodCoefficient(CD40106B.vpMaxAt5V.value, CD40106B.vnMinAt5V.value)).toBeCloseTo(2.4608, 4)
+  expect(periodSeconds(1e6, 1e-6, vp, vn)).toBeCloseTo(0.8123, 4)
 })
 
 test("the legitimate part-to-part spread is searched over the datasheet envelope", () => {
@@ -106,8 +108,36 @@ test("the legitimate part-to-part spread is searched over the datasheet envelope
 })
 
 test("each cap covers about 51:1 of rate range at nominal values", () => {
-  // The spec's 64:1 implies an 8K stop; the parts table both documents mandate is 500K with 10K.
+  // CORRECTION OF RECORD. An earlier version of this comment said the spec's 64:1 "implies an 8K
+  // stop". That was WRONG: the spec is internally consistent. rateRangeRatio is the NOMINAL ratio,
+  // (500K + 10K) / 10K = 51.00, and the spec's 64:1 is the WORST-CASE ratio over the same two
+  // components, asserted in the next test. Two quantities, both right. Commit 2e20fee0's message
+  // carries the same wrong cause and cannot be rewritten because it is pushed, so this comment is
+  // the correction of record.
   for (const which of ["a", "b", "c"] as const) {
     expect(rateRangeRatio(cmosChaosLfo(), which)).toBeCloseTo(51, 6)
   }
+})
+
+test("the spec's 64:1 and 127:1 are the worst-case ratios over the mandated components", () => {
+  // The spec's own formula (design spec, worst-case table): R_t = 1.2 x pot + 1.05 x stop at the
+  // slow end, over 0.95 x stop at the fast end. Computed here from the tolerances and the
+  // network's own component values rather than read back from rateRangeRatio, so it is a second
+  // computation: an edit to either component or either tolerance moves it.
+  const worstCase = (network: Network, which: "a" | "b" | "c"): number => {
+    const o = OSCILLATORS[which]
+    const pot = ohmsOf(network, o.ratePotId)
+    const stop = ohmsOf(network, o.stopResistorId)
+    const potTol = TOLERANCE.pot.value
+    const resTol = TOLERANCE.resistor.value
+    return ((1 + potTol) * pot + (1 + resTol) * stop) / ((1 - resTol) * stop)
+  }
+  for (const which of ["a", "b", "c"] as const) {
+    expect(worstCase(cmosChaosLfo(), which)).toBeCloseTo(64.26, 2)
+    // The nominal ratio is a different number and must stay one.
+    expect(worstCase(cmosChaosLfo(), which)).not.toBeCloseTo(rateRangeRatio(cmosChaosLfo(), which), 0)
+  }
+  // The 1M pot the 500K value gives up: the spec's 127:1.
+  const oneMeg = withPotOhms(cmosChaosLfo(), "rate_b_pot", 1e6)
+  expect(worstCase(oneMeg, "b")).toBeCloseTo(127.42, 2)
 })

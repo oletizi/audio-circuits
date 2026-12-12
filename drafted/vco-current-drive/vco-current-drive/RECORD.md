@@ -229,6 +229,11 @@ rather than a decision. The two registries that would otherwise cover it are key
   real `kicad-cli` and compares it against the board model.
 - `tests/circuits/drafted-render-binding.test.ts:29` — binds each committed render to its sheet.
 
+**The failure is silent, which is the sharp form of the gap.** A one-line edit to this circuit's
+model can leave the committed page saying a circuit the model no longer says, a page the owner's
+verdict is bound to, while `bun test` and `make check` both stay green: no check reads the page
+against the model, so nothing turns red. Only the two commands below, run by hand, can show it.
+
 This circuit is deliberately not a board (see the deviation above), so neither enumerates it, and
 nothing invokes `repair/verify.sh` or `repair/replay.sh` automatically. **Until that closes, a
 change anywhere near this page or its model needs both run by hand:**

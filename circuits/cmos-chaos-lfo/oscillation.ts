@@ -20,8 +20,8 @@
  * RAIL. This is a VDD = 5 V analysis and cannot honestly be anything else. The asymptotes use VOH
  * min and VOL max and the thresholds the VP/VN MIN and MAX columns, all stated by the datasheet at
  * VDD = 5, 10 and 15 V only; a 5.25 V corner would mean extrapolating both between columns, which
- * this project refuses to do. `SUPPLY.max` therefore does not enter here, and the cycling margin is
- * a 5 V figure, not a 5.25 V one. The one place the rail enters is `periodCoefficient`, where
+ * this project refuses to do. No 5.25 V figure is carried at all, and the cycling margin is a 5 V
+ * figure. The one place the rail enters is `periodCoefficient`, where
  * `SUPPLY.nominal` is the charging target.
  */
 import { ohmsOf } from "../../lib/model/index.ts"

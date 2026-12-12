@@ -33,7 +33,6 @@ export const CD40106B = {
   vnTypAt5V: fig(1.9, `${STATIC} p. 6, ${AT_5V}, VN typ`),
   vnMaxAt5V: fig(2.8, `${STATIC} p. 6, ${AT_5V}, VN max`),
   hysteresisMin: fig(0.3, `${STATIC} p. 7, ${AT_5V}, VH min`),
-  hysteresisTyp: fig(0.9, `${STATIC} p. 7, ${AT_5V}, VH typ`),
   hysteresisMax: fig(1.6, `${STATIC} p. 7, ${AT_5V}, VH max`),
   /*
    * INPUT CURRENT IS ONE SPECIFICATION OVER TEMPERATURE, NOT TWO COMPETING CLAIMS. The IIN max row
@@ -55,7 +54,6 @@ export const CD40106B = {
 /** The rail the LFO runs on. An allocation, not a data-sheet value. */
 export const SUPPLY = {
   nominal: fig(5, "the core board's 5 V rail, taken through J1 (design spec, The circuits: 'one +5 V rail')"),
-  max: fig(5.25, "5 V +5 %: an allocation this design holds, not a data-sheet value; the PT2399's recommended 5.5 V is not demonstrable (plan, raised item 1)"),
 } as const
 
 /** Fractional tolerances. Allocations this design assumes, not data-sheet values. */
