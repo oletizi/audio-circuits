@@ -32,6 +32,7 @@
      - The sine's offset is that node's own baseline DC voltage, so the band-filter output stage and the detector pick-off Rn26 keep their bias. Rn26 stays connected; with the control line forced, the detector's output only loads the ideal source.
      - Gain is V_rms(output net) / V_rms(stimulus node), both measured, in dB.
      - Attenuation at a point is the gain at the baseline control voltage, at the same level and frequency, minus the gain at that point. So the baseline is 0 dB attenuation by definition.
+     - **Amended by controller ruling P8 (Task 5 review).** The baseline job is the first to reach the limiter cap, so above that level it has no gain to subtract. Attenuation is therefore the baseline's small-signal AC gain at that band and frequency minus the gain at the point. Wherever the baseline is uncompressed this equals the definition above, to 0.00013 dB in the smoke test. gainDb is recorded beside it.
 2. **Control-voltage grid.**
    - It runs from the baseline control-line voltage in +0.05 V steps, and stops at the first of:
      - (a) small-signal attenuation at 1 kHz reaching 30 dB (that point is kept);
@@ -41,7 +42,8 @@
 3. **Level grid, capped below the limiter.**
    - Levels are -60 to -10 dBV in 5 dB steps, at the stimulus node.
    - At each band, frequency and control voltage, the levels run upward. They stop after the first level at which the limiter is active; that level is kept and flagged.
-   - **Limiter active:** the peak |V| at the band's limiter test point (71/44/25/7) reaches the knee. The knee is the voltage at which the anti-parallel 1N914 pair's incremental conductance equals 1/Rn19, computed from the 1N914 model file.
+   - **Amended by controller ruling P7 (Task 5 review).** Band 1's limiter node carries a DC offset of about 36 mV that comes only from the Estimated U33 leakage resistors, and no result may depend on their exact value. So the stop flag uses the peak swing about the window mean. The absolute peak |V| is recorded beside it, with its own flag, so the fit can exclude those points too.
+   - **Limiter active (as first approved):** the peak |V| at the band's limiter test point (71/44/25/7) reaches the knee. The knee is the voltage at which the anti-parallel 1N914 pair's incremental conductance equals 1/Rn19, computed from the 1N914 model file.
 4. **Frequencies.** Band 1 at 100 Hz and 1 kHz; band 2 at 1 kHz; band 3 at 5 kHz and 1 kHz; band 4 at 15 kHz and 1 kHz.
 5. **Settling.** C3's approved rule, unchanged:
    - 20-cycle windows; settled when the AC RMS of the window ending at the stop and of the window 20 cycles earlier agree within 0.2%;
