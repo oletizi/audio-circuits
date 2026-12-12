@@ -338,3 +338,6 @@ CR-BENCH-ANCHOR-NANOMETRE (a4bc227d6bfd08e24, 95293c3a): pcbnew.FromMM truncates
 - Task 11: fix round 2/5 (no-fallback run.json checks; 8d183e8d); tests 13/13 verified. Ruling: keep the extra empty-checks refusal - a pass over no checks judges nothing.
 - Task 12: BASE 8d183e8d, brief task-12-brief.md. Ruling: execution record copied now and refreshed after the final review - the review adds files the record must hold.
 - Task 11: complete (commits 363f63de..8d183e8d, review clean after 2 fix rounds). minor (deferred): JSON.parse failure on run.json does not name the file.
+- Task 12: implementer DONE_WITH_CONCERNS bce8bced; verified guard, bring-up test 5/5, secret scan of record clean (controller grep). Review dispatched.
+- Task 12 review: spec OK, 0C 3I 6m. Fix round 1 sent: I-1 board path from record, I-2 three silent defaults, I-3 four-leg switch continuity step, m-1, m-5, m-6. PTV09A-6 lug order: nothing in repo settles it (CR-SEED-POT-PTV09) - direction wording stays.
+- Task 12: minor (deferred): m-2 terminal-words tables tested only against the generator; m-3 untested board facts in prose; m-4 hand-typed figures (10.0k, 1.00k, 165 mm).

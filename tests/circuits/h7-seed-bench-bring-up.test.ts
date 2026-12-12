@@ -4,21 +4,34 @@
  * Held here: the wiring tables equal OFF_BOARD and JUNCTIONS, re-derived row by row in this file rather than through the
  * generator; every generated region of the notes equals what circuits/h7-seed-bench/bring-up.ts writes now (so a model or
  * fab-package change that is not carried into the notes fails); and the two facts about the approved board the notes state
- * in prose, read off runs/17/final/h7-seed-bench.kicad_pcb: each junction's square pad is its first pin with the rest in
+ * in prose, read off the approved board (LAYOUT-APPROVAL.md's kicad-pcb row, refused if absent): each junction's square pad is its first pin with the rest in
  * table order along the row, and the Seed's pin 1 (its USB end) is at the right edge.
  */
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { BRING_UP_PATH, NOT_WIRED, REGIONS, fabManifestLine, regionText } from "../../circuits/h7-seed-bench/bring-up.ts"
+import { BRING_UP_PATH, NOT_WIRED, REGIONS, fabManifestLine, regionText, terminalWords } from "../../circuits/h7-seed-bench/bring-up.ts"
 import { DESIGNATORS } from "../../circuits/h7-seed-bench/designators.ts"
 import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
 import { OFF_BOARD } from "../../circuits/h7-seed-bench/off-board.ts"
 import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import type { SNode } from "../../lib/kicad/sexpr.ts"
+import { LAYOUT_APPROVAL_FILE, readLayoutApproval } from "../../tools/pcb/layout-approval.ts"
 
 const DOC = fs.readFileSync(BRING_UP_PATH, "utf8")
-const APPROVED_PCB = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench/runs/17/final/h7-seed-bench.kicad_pcb")
+const BOARD_DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
+
+/** The approved board: LAYOUT-APPROVAL.md's kicad-pcb row, resolved as exportFab resolves it (tools/pcb/fab-export.ts). */
+function approvedBoardRow(): string {
+  const record = path.join(BOARD_DIR, LAYOUT_APPROVAL_FILE)
+  const row = readLayoutApproval(record).rows.find((r) => r.role === "kicad-pcb")
+  if (row === undefined) {
+    throw new Error(`${record} has no kicad-pcb row, so it names no approved board; the notes' board facts are checked only on the board the owner's verdict binds`)
+  }
+  return row.path
+}
+const APPROVED_ROW = approvedBoardRow()
+const APPROVED_PCB = path.resolve(BOARD_DIR, APPROVED_ROW)
 
 /** The table rows (pad, net, wire-to cell) under each `### <designator>: <item>` heading, per table in order. */
 function parsedTables(): ReadonlyMap<string, readonly (readonly (readonly [string, string, string])[])[]> {
@@ -79,12 +92,23 @@ describe("h7 Seed bench bring-up notes", () => {
     for (const [name, make] of Object.entries(REGIONS)) expect({ name, text: regionText(DOC, name) }).toEqual({ name, text: make() })
   })
 
+  test("terminal words are refused, not borrowed, for an unknown junction, fit or terminal", () => {
+    expect(() => terminalWords("io_jn_new_jack", "always", "T")).toThrow(/JUNCTION_KIND/)
+    expect(() => terminalWords("panel_jn_pos1", "slider", "1")).toThrow(/"slider" fit/)
+    expect(() => terminalWords("bypass_jn_in_l", "always", "SN")).toThrow(/terminal "SN"/)
+    expect(terminalWords("panel_jn_pos1", "pot", "wiper")).toContain("wiper")
+  })
+
+  test("the fab package was exported from the approved board, so its size is that board's", () => {
+    expect(fabManifestLine("board: ").startsWith(`board: ${APPROVED_ROW} `)).toBe(true)
+  })
+
   test("the size and price-break lines are the fab manifest's own", () => {
     expect(regionText(DOC, "size")).toContain(fabManifestLine("size: "))
     expect(regionText(DOC, "size")).toContain(fabManifestLine("100 x 100 mm price break: "))
   })
 
-  describe("the approved board (runs/17/final) agrees with the prose", () => {
+  describe("the approved board (LAYOUT-APPROVAL.md's kicad-pcb row) agrees with the prose", () => {
     const root = parseSexpr(fs.readFileSync(APPROVED_PCB, "utf8"))
     const footprints = new Map<string, SNode>()
     for (const fp of children(root, "footprint")) {

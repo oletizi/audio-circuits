@@ -52,9 +52,9 @@ go down into the sockets.
   (CR-BENCH-SEED-POSE).
 - Its debug connection, for an ST-Link programmer, is at the same USB end on the chip side, so it is reached from above.
 
-This was checked against the approved board, not only the plan: on `runs/17/final/h7-seed-bench.kicad_pcb`, `J1` pad 1
-is 1.4 mm from the right edge and pad 20 about 48 mm to its left, and both sockets are on the top face.
-`tests/circuits/h7-seed-bench-bring-up.test.ts` re-reads that file on every run. The plan's wording ("chip side up, USB end at the right edge") and the board agree.
+On the approved board (`runs/17/final/h7-seed-bench.kicad_pcb`, the board `LAYOUT-APPROVAL.md` names), `J1` pad 1 is
+1.4 mm from the right edge and pad 20 about 48 mm to its left, and both sockets are on the top face.
+`tests/circuits/h7-seed-bench-bring-up.test.ts` re-reads the approved board on every run.
 
 The board's own USB-C socket, `J19`, is also on the right edge, just below the Seed. It is a second, separate USB port,
 joined to the Seed through the USB data links (section 6).
@@ -70,25 +70,46 @@ never both.
 approved board). Where the junctions are:
 
 - **Left edge**, top to bottom: `J23` IN L, `J24` IN R, `J35` EXP, `J25` OUT L, `J26` OUT R. The square pad is the top one
-  and the rest run downward. **On these five the printed pad names overlap their own pads in places** (each row is at
-  rotation 0 and its printed text at 270, G345), so read the pad by its place and its name in the table: for example on `J35` the pads from the top are `T`, `R`, `S`, `RN`,
-  and on `J24` they are `T`, `S`, `TN`. This overlap was measured and no check refuses it.
+  and the rest run downward. **On these five the printed pad names overlap their own pads in places**: each row is at
+  rotation 0 and its printed text at 270 (G345), and `docs/known-gaps.md` G346 records, from the measurement taken when
+  the text angle was changed, that some pin names touch pads and that no check refuses it. So read each pad by its
+  place and its name in the table: on `J35` the pads from the top are `T`, `R`, `S`, `RN`, and on `J24` they are `T`,
+  `S`, `TN`.
 - **Top edge**, left to right: `J27` POS1, `J28` POS2, `J29` POS3, `J33` FSW1. The square pad is at the right-hand end
   of each row and the rest run to the left: on a control position, from the right, `GND`, `NODE`, `VREF`, `BTN`.
 - **Bottom edge**, left to right: `J30` POS4, `J31` POS5, `J32` POS6, `J34` FSW2, `J36` MIDI OUT, `J37` MIDI IN. As on the
   top edge, the square pad is at the right-hand end.
-- **`J22`, 9 V in**, near the top right corner, a few millimetres in from the right edge and about 21 mm
-  down from the top: the square pad, `+9V`, on the right,
-  `GND` to its left.
+- **`J22`, 9 V in**, near the top right corner, a few millimetres in from the right edge and about 21 mm down from the
+  top: the square pad, `+9V`, on the right, `GND` to its left.
 
 Some words in the tables: a jack's **tip**, **ring** and **sleeve** are the contacts that touch the tip, the ring and the
 long shank of the plug; a **switched contact** (tip-normal, ring-normal) is a spring contact inside the jack that touches
-the tip or ring contact while no plug is in and lifts away when one goes in. A pot's **wiper** is its moving contact. A
-push button's two contacts are interchangeable.
+the tip or ring contact while no plug is in and lifts away when one goes in. A pot's **wiper** is its moving contact.
+
+**A continuity check** is the meter test used below: set a multimeter to its continuity setting (usually marked with a
+sound-wave or diode symbol), and touch its two probes to two metal points. It beeps when the two points are joined and
+stays silent when they are not. Do these checks on the part before you solder any wire to it.
+
+**Buttons and footswitches have four legs, not two.** Both the control-position button (TC-6610-17-100G) and the
+footswitch's tact switch (B3F-1000) have four legs, joined inside the part in two pairs; pressing the button joins one
+pair to the other. Wire one leg from each pair. Wiring both wires to the same pair would read as a button held down all
+the time. To find the pairs, with the button **not** pressed, do a continuity check between legs: two legs that beep are
+the same pair. Then hold the button down and check one leg from each pair: it should beep only while pressed. In the
+tables, "a leg on one side" and "a leg on the other side" mean one leg from each pair, either way round.
+
+**Finding a pot's ends and its wiper.** Look at the pot from the shaft end, the end the knob goes on: "clockwise" and
+"anticlockwise" below are as seen from there. Set the meter to resistance. The two end lugs read the pot's full marked
+value between them, whatever the shaft's position; the third lug is the wiper. Turn the shaft fully
+anticlockwise: the end lug that now reads close to zero against the wiper is the anticlockwise end (`ccw`); the other
+end lug is the clockwise end (`cw`).
+
+**Lugs that are not in a table stay unconnected.** The audio and expression jacks have more lugs than the tables use
+(their unused ring and switched contacts), and the DC jack has a third, switch lug: leave every lug that no table row
+names without a wire. The MIDI IN jack's sleeve is one of them: the MIDI standard keeps the receiver's ground off it
+(MMA/AMEI CA-033), which is why `J37` has no `S` pad.
 
 The DC jack is wired centre pin to `GND` and sleeve to `+9V` (centre negative, the usual pedal convention;
-CR-SEED-DC-JACK). The MIDI IN jack's sleeve is not wired at all: the MIDI standard keeps the receiver's ground off it
-(MMA/AMEI CA-033), which is why `J37` has no `S` pad.
+CR-SEED-DC-JACK).
 
 <!-- generated:wiring begin -->
 ### J22: 9V
@@ -143,9 +164,9 @@ If a pot is fitted (panel_rv_pos1, PTV09A-6 B10K):
 
 | Pad | Net | Wire it to |
 | --- | --- | --- |
-| GND | GND | `ccw`: the end the wiper reaches when turned fully anticlockwise |
+| GND | GND | `ccw`: the end lug the wiper reaches with the shaft turned fully anticlockwise, seen from the shaft end |
 | NODE | POS1_NODE | `wiper`: the wiper (the moving contact) |
-| VREF | VREF_A | `cw`: the end the wiper reaches when turned fully clockwise |
+| VREF | VREF_A | `cw`: the end lug the wiper reaches with the shaft turned fully clockwise, seen from the shaft end |
 | BTN | POS1_BTN | not wired in this fit |
 
 If a button is fitted (panel_sw_btn1, TC-6610-17-100G):
@@ -153,9 +174,9 @@ If a button is fitted (panel_sw_btn1, TC-6610-17-100G):
 | Pad | Net | Wire it to |
 | --- | --- | --- |
 | GND | GND | not wired in this fit |
-| NODE | POS1_NODE | `1`: one contact |
+| NODE | POS1_NODE | `1`: a leg on one side |
 | VREF | VREF_A | not wired in this fit |
-| BTN | POS1_BTN | `2`: the other contact |
+| BTN | POS1_BTN | `2`: a leg on the other side |
 
 ### J28: POS2
 
@@ -163,9 +184,9 @@ If a pot is fitted (panel_rv_pos2, PTV09A-6 B10K):
 
 | Pad | Net | Wire it to |
 | --- | --- | --- |
-| GND | GND | `ccw`: the end the wiper reaches when turned fully anticlockwise |
+| GND | GND | `ccw`: the end lug the wiper reaches with the shaft turned fully anticlockwise, seen from the shaft end |
 | NODE | POS2_NODE | `wiper`: the wiper (the moving contact) |
-| VREF | VREF_A | `cw`: the end the wiper reaches when turned fully clockwise |
+| VREF | VREF_A | `cw`: the end lug the wiper reaches with the shaft turned fully clockwise, seen from the shaft end |
 | BTN | POS2_BTN | not wired in this fit |
 
 If a button is fitted (panel_sw_btn2, TC-6610-17-100G):
@@ -173,9 +194,9 @@ If a button is fitted (panel_sw_btn2, TC-6610-17-100G):
 | Pad | Net | Wire it to |
 | --- | --- | --- |
 | GND | GND | not wired in this fit |
-| NODE | POS2_NODE | `1`: one contact |
+| NODE | POS2_NODE | `1`: a leg on one side |
 | VREF | VREF_A | not wired in this fit |
-| BTN | POS2_BTN | `2`: the other contact |
+| BTN | POS2_BTN | `2`: a leg on the other side |
 
 ### J29: POS3
 
@@ -183,9 +204,9 @@ If a pot is fitted (panel_rv_pos3, PTV09A-6 B10K):
 
 | Pad | Net | Wire it to |
 | --- | --- | --- |
-| GND | GND | `ccw`: the end the wiper reaches when turned fully anticlockwise |
+| GND | GND | `ccw`: the end lug the wiper reaches with the shaft turned fully anticlockwise, seen from the shaft end |
 | NODE | POS3_NODE | `wiper`: the wiper (the moving contact) |
-| VREF | VREF_A | `cw`: the end the wiper reaches when turned fully clockwise |
+| VREF | VREF_A | `cw`: the end lug the wiper reaches with the shaft turned fully clockwise, seen from the shaft end |
 | BTN | POS3_BTN | not wired in this fit |
 
 If a button is fitted (panel_sw_btn3, TC-6610-17-100G):
@@ -193,9 +214,9 @@ If a button is fitted (panel_sw_btn3, TC-6610-17-100G):
 | Pad | Net | Wire it to |
 | --- | --- | --- |
 | GND | GND | not wired in this fit |
-| NODE | POS3_NODE | `1`: one contact |
+| NODE | POS3_NODE | `1`: a leg on one side |
 | VREF | VREF_A | not wired in this fit |
-| BTN | POS3_BTN | `2`: the other contact |
+| BTN | POS3_BTN | `2`: a leg on the other side |
 
 ### J30: POS4
 
@@ -203,9 +224,9 @@ If a pot is fitted (panel_rv_pos4, PTV09A-6 B10K):
 
 | Pad | Net | Wire it to |
 | --- | --- | --- |
-| GND | GND | `ccw`: the end the wiper reaches when turned fully anticlockwise |
+| GND | GND | `ccw`: the end lug the wiper reaches with the shaft turned fully anticlockwise, seen from the shaft end |
 | NODE | POS4_NODE | `wiper`: the wiper (the moving contact) |
-| VREF | VREF_A | `cw`: the end the wiper reaches when turned fully clockwise |
+| VREF | VREF_A | `cw`: the end lug the wiper reaches with the shaft turned fully clockwise, seen from the shaft end |
 | BTN | POS4_BTN | not wired in this fit |
 
 If a button is fitted (panel_sw_btn4, TC-6610-17-100G):
@@ -213,9 +234,9 @@ If a button is fitted (panel_sw_btn4, TC-6610-17-100G):
 | Pad | Net | Wire it to |
 | --- | --- | --- |
 | GND | GND | not wired in this fit |
-| NODE | POS4_NODE | `1`: one contact |
+| NODE | POS4_NODE | `1`: a leg on one side |
 | VREF | VREF_A | not wired in this fit |
-| BTN | POS4_BTN | `2`: the other contact |
+| BTN | POS4_BTN | `2`: a leg on the other side |
 
 ### J31: POS5
 
@@ -223,9 +244,9 @@ If a pot is fitted (panel_rv_pos5, PTV09A-6 B10K):
 
 | Pad | Net | Wire it to |
 | --- | --- | --- |
-| GND | GND | `ccw`: the end the wiper reaches when turned fully anticlockwise |
+| GND | GND | `ccw`: the end lug the wiper reaches with the shaft turned fully anticlockwise, seen from the shaft end |
 | NODE | POS5_NODE | `wiper`: the wiper (the moving contact) |
-| VREF | VREF_A | `cw`: the end the wiper reaches when turned fully clockwise |
+| VREF | VREF_A | `cw`: the end lug the wiper reaches with the shaft turned fully clockwise, seen from the shaft end |
 | BTN | POS5_BTN | not wired in this fit |
 
 If a button is fitted (panel_sw_btn5, TC-6610-17-100G):
@@ -233,9 +254,9 @@ If a button is fitted (panel_sw_btn5, TC-6610-17-100G):
 | Pad | Net | Wire it to |
 | --- | --- | --- |
 | GND | GND | not wired in this fit |
-| NODE | POS5_NODE | `1`: one contact |
+| NODE | POS5_NODE | `1`: a leg on one side |
 | VREF | VREF_A | not wired in this fit |
-| BTN | POS5_BTN | `2`: the other contact |
+| BTN | POS5_BTN | `2`: a leg on the other side |
 
 ### J32: POS6
 
@@ -243,9 +264,9 @@ If a pot is fitted (panel_rv_pos6, PTV09A-6 B10K):
 
 | Pad | Net | Wire it to |
 | --- | --- | --- |
-| GND | GND | `ccw`: the end the wiper reaches when turned fully anticlockwise |
+| GND | GND | `ccw`: the end lug the wiper reaches with the shaft turned fully anticlockwise, seen from the shaft end |
 | NODE | POS6_NODE | `wiper`: the wiper (the moving contact) |
-| VREF | VREF_A | `cw`: the end the wiper reaches when turned fully clockwise |
+| VREF | VREF_A | `cw`: the end lug the wiper reaches with the shaft turned fully clockwise, seen from the shaft end |
 | BTN | POS6_BTN | not wired in this fit |
 
 If a button is fitted (panel_sw_btn6, TC-6610-17-100G):
@@ -253,9 +274,9 @@ If a button is fitted (panel_sw_btn6, TC-6610-17-100G):
 | Pad | Net | Wire it to |
 | --- | --- | --- |
 | GND | GND | not wired in this fit |
-| NODE | POS6_NODE | `1`: one contact |
+| NODE | POS6_NODE | `1`: a leg on one side |
 | VREF | VREF_A | not wired in this fit |
-| BTN | POS6_BTN | `2`: the other contact |
+| BTN | POS6_BTN | `2`: a leg on the other side |
 
 ### J33: FSW1
 
@@ -263,8 +284,8 @@ The part: panel_sw_fsw1, B3F-1000.
 
 | Pad | Net | Wire it to |
 | --- | --- | --- |
-| SW | FSW1_SW | `1`: one contact |
-| GND | GND | `2`: the other contact |
+| SW | FSW1_SW | `1`: a leg on one side |
+| GND | GND | `2`: a leg on the other side |
 
 ### J34: FSW2
 
@@ -272,8 +293,8 @@ The part: panel_sw_fsw2, B3F-1000.
 
 | Pad | Net | Wire it to |
 | --- | --- | --- |
-| SW | FSW2_SW | `1`: one contact |
-| GND | GND | `2`: the other contact |
+| SW | FSW2_SW | `1`: a leg on one side |
+| GND | GND | `2`: a leg on the other side |
 
 ### J35: EXP
 
@@ -359,14 +380,19 @@ pads 3 and 4 below them. A shunt across top-to-bottom would join the two data li
 
 This rule is carried from the parent spec ("What the prototype does instead",
 [`2026-12-01-h7-seed-tht-prototype-design.md`](../superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md)). The notes
-the drawn pages carry say the same, word for word:
+the drawn pages carry for this rule say the same, word for word:
 
-<!-- generated:usb begin -->
-- Contract pin 11 USB_EN_N drives nothing on this board: the TS3USB221 isolation switch it enables in the full design (R-14) is leadless and not carried; its Seed socket pad is the only thing on the net.
+<!-- generated:usb-rule begin -->
 - The USB data links are off by default. Fit the two shunts only once the owner's application firmware is running and has set pins 36/37 up as the USB device; open them, or unplug the panel USB cable, before any reset or bootloader entry and while the ROM or Daisy bootloader runs (AN2606 Rev 70 Table 135: PB14 is USART1_TX in the ROM bootloader).
 - Each shunt goes along a row of the 2 x 2 header (pads 1-2 and 3-4). A shunt across the rows (1-3 or 2-4) would join D- to D+.
+<!-- generated:usb-rule end -->
+
+The drawn pages carry these other notes for the builder, also word for word:
+
+<!-- generated:page-notes begin -->
+- Contract pin 11 USB_EN_N drives nothing on this board: the TS3USB221 isolation switch it enables in the full design (R-14) is leadless and not carried; its Seed socket pad is the only thing on the net.
 - No USB ESD part is fitted: the full design's USBLC6-2SC6 has no through-hole form, and CR-SEED-OPEN-ESD (OWN-03) is open for this board's jacks.
-<!-- generated:usb end -->
+<!-- generated:page-notes end -->
 
 ## 7. Test pads
 
