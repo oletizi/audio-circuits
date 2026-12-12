@@ -183,6 +183,7 @@ class Wiring:
                 "without it, the name in layout.py is checked against nothing. Run repair/draft.ts, or "
                 "replay.sh which runs it, to write it, and re-run this.")
         full = {net["name"]: list(net["pins"]) for net in json.loads(path.read_text())["nets"]}
+        self._check_full_intent_fresh(draft_intent, full, withheld, path)
         for name in withheld:
             if name not in full:
                 raise SystemExit(
@@ -199,6 +200,38 @@ class Wiring:
                     f"model reaches {sorted(pins)}; EXTRA_PINS labels {labelled}. If the net has grown a "
                     "second endpoint, copperhead can draft it: drop it from draft.ts's WITHHELD_PORT_NETS "
                     "and from LABEL_NETS, and let a wire replace the label.")
+
+    @staticmethod
+    def _check_full_intent_fresh(draft_intent, full, withheld, path):
+        """Refuse a STALE full intent, which is cheap here only because of how the two files relate.
+
+        `draft.ts`'s `draftIntentOf` returns the full intent with the withheld nets FILTERED OUT and
+        nothing else changed, so the two files agree exactly on every other net - by name and by pin
+        list, in order. `replay.sh` compares the committed `intent.json` against the draft intent
+        freshly derived from the model, which pins down the draft side; this pins the full side to
+        it. A full intent left over from an older model therefore refuses here instead of quietly
+        supplying an old name for the withheld net to be checked against.
+
+        ITS LIMIT, stated because an absent file refusing loudly made it tempting to call the guard
+        complete: THIS COMPARES NETS ONLY. A full intent whose nets are unchanged but whose
+        components, values or pin numbers have moved is not detected here, and nothing else in this
+        repair detects it either - the draft the repair edits comes from the same run, so the case
+        only arises when `repair.py` is run by hand against a leftover `build/draw/` file.
+        """
+        expected = {net["name"]: list(net["pins"]) for net in draft_intent["nets"]}
+        kept = {name: pins for name, pins in full.items() if name not in withheld}
+        if kept != expected:
+            only_full = sorted(set(kept) - set(expected))
+            only_draft = sorted(set(expected) - set(kept))
+            moved = sorted(n for n in set(kept) & set(expected) if kept[n] != expected[n])
+            raise SystemExit(
+                f"wire: {path} is STALE. Its nets, less the withheld {sorted(withheld)}, do not match the "
+                f"draft intent this repair was given. Only in the full intent: {only_full}. Only in the "
+                f"draft intent: {only_draft}. Same name, different pins: {moved}. One run of draft.ts writes "
+                "both files and draftIntentOf only FILTERS the withheld nets out, so the two must agree on "
+                "every other net - a difference means the full intent is left over from an older model, and "
+                "it is what the withheld net's name is checked against. Re-run repair/draft.ts, or "
+                "replay.sh which runs it.")
 
     def p(self, ref_pin):
         ref, pin = ref_pin.split(".")

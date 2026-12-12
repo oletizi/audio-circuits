@@ -44,7 +44,25 @@ describe("the one-page repair op-list writer", () => {
   test("is committed in more than one place, which is what makes the identity check necessary", () => {
     // If this ever drops to one copy the file was promoted or a page was removed; the identity
     // assertion below would then pass vacuously, so say so here rather than letting it go quiet.
-    expect(copies.length).toBeGreaterThan(0)
+    //
+    // THIS ASSERTION READ `toBeGreaterThan(0)` UNTIL 2026-12-11, WHICH CANNOT FAIL IN THE CASE THE
+    // COMMENT ABOVE DESCRIBES: with one copy, `1 > 0` passes, and a Set of one digest has size 1 so
+    // the identity test passes too - both green in exactly the situation this test was written to
+    // catch. It is the shape the round that added this file had just named - a guard named for what
+    // it is FOR ("more than one place") rather than for what it COMPARES (zero) - committed inside
+    // the file added to close that class of defect.
+    if (copies.length < 2) {
+      throw new Error(
+        `this test exists because the op-list writer is committed in more than one place, and the ` +
+          `glob now finds ${copies.length}: ${copies.join(", ") || "(none)"}. With fewer than two ` +
+          "copies the identity assertion below cannot fail, so it would pass vacuously and go quiet. " +
+          "If the file was promoted into draughting/pages/, or a one-page repair was removed, delete " +
+          "this test file in that change rather than leaving a check that compares nothing. If the " +
+          "glob is simply not finding the copies, fix opgenCopies() - a search that finds nothing is " +
+          "not a repository with nothing in it.",
+      )
+    }
+    expect(copies.length).toBeGreaterThan(1)
   })
 
   test("is byte-identical in every copy", () => {
