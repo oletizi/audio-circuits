@@ -6,8 +6,9 @@
  *   panel faces the LEFT edge (controller ruling R2), so the USB end is at the rear.
  * - CR-BENCH-MOUNTING: four `MountingHole_3.2mm_M3` (NPTH), centres 5.0 in from each edge.
  * - CR-BENCH-OUTLINE-SEARCH: the outline is provisional, the first 5 mm step at or above the approved intent's first fit
- *   (R37h), until the size search runs on the criteria the owner approved under G345; the committed size-search.json is
- *   checked as a whole search, and the outline is at or above the courtyard-area lower bound re-measured from the
+ *   (R37h), while no size-search.json exists (it was emptied before the search on the criteria the owner approved under
+ *   G345, because a search replaces only the sizes it probes); once one exists, it must be one whole bracketed search and
+ *   the outline its answer. Either way the outline is at or above the courtyard-area lower bound re-measured from the
  *   committed board.
  *
  * The Seed's position is checked here through `benchSeedToBoard` (Task 7's placement) and the model's own figures,
@@ -188,40 +189,64 @@ describe("the outline and its size", () => {
     expect(CANDIDATE_INPUTS_FOR_SIZE.bench).toBe(candidateInputs)
   })
 
-  test("OUTLINE_SIZE is provisional: the first 5 mm step at or above the approved intent's first fit, as the size search derives it (R37h, G345)", () => {
-    // The owner's G345 replaced the criteria the last search ran on, so until the search runs on the promoted ones the size
-    // follows the first fit (decisions.md R37h), computed here the way tools/pcb/size-search-cli.ts computes its lower bound.
-    expect(OUTLINE_SIZE.source.startsWith("provisional, for the size search on the compact criteria")).toBe(true)
+  /**
+   * The size search's first candidate: the first 5 mm step at or above the approved intent's first fit, computed the way
+   * tools/pcb/size-search-cli.ts computes its lower bound (OUTLINE_SEARCH.bench.lowerBound).
+   */
+  const searchStart = (): { readonly depth: number; readonly step: number } => {
     const config = loadPcbBoardConfig(DIR)
-    if (config.intent === undefined) throw new Error(`${DIR}/pcb-board.json declares no intent; the provisional size is the intent's first fit`)
+    if (config.intent === undefined) throw new Error(`${DIR}/pcb-board.json declares no intent; the search starts at the intent's first fit`)
     const depth = OUTLINE_SEARCH.bench.lowerBound(boardPath(config), config.intent).area / EURORACK_PANEL_SIDE_MM
-    expect(OUTLINE_SIZE.width).toBe(Math.ceil(depth / DEPTH_STEP_MM) * DEPTH_STEP_MM)
+    return { depth, step: Math.ceil(depth / DEPTH_STEP_MM) * DEPTH_STEP_MM }
+  }
+  const RECORD = path.join(DIR, SIZE_SEARCH_FILE)
+
+  test("with no size-search.json (no search has run on these criteria), OUTLINE_SIZE is provisional at the search's first step (R37h, G345)", () => {
+    // The record was emptied before the search on the criteria promoted under G345 (the old search's records are at
+    // 094c8be4): a search replaces only the sizes it probes, so it starts from no file. Until one exists the size follows
+    // the first fit (decisions.md R37h). Once one exists, the test below holds OUTLINE_SIZE to it instead.
+    if (fs.existsSync(RECORD)) {
+      expect(OUTLINE_SIZE.source.startsWith("provisional")).toBe(false)
+      return
+    }
+    const { depth, step } = searchStart()
+    expect(OUTLINE_SIZE.source.startsWith("provisional, for the size search on the compact criteria")).toBe(true)
+    expect(OUTLINE_SIZE.width).toBe(step)
     expect(OUTLINE_SIZE.source).toContain(`at ${depth.toFixed(1)} deep`)
   }, 60000)
 
-  test("the committed size-search.json is a whole search with its step bracket, and OUTLINE_SIZE.source quotes its answer", () => {
-    // It holds the search on the criteria approved before G345 (committed at 094c8be4) until the search runs again; these
-    // checks are on the record itself and hold for whichever search it records.
-    const records = readSizeRecords(path.join(DIR, SIZE_SEARCH_FILE))
-    expect(records.length).toBeGreaterThan(0)
+  test("a size-search.json present is one whole search on these criteria, bracketed, and OUTLINE_SIZE is its answer", () => {
+    // Nothing to check while no search has run (the test above holds that state). A file present must be consistent:
+    // a partial, stopped, mixed or stale record fails here by name rather than being read as an answer.
+    if (!fs.existsSync(RECORD)) return
+    const { step } = searchStart()
+    const records = readSizeRecords(RECORD)
+    if (records.length === 0) throw new Error(`${RECORD} exists and records no size; remove it until a search has run, or finish the search`)
     const passes = (r: SizeRecord): boolean => r.seeds.some((s) => s.verdict === "pass")
     for (const r of records) {
-      // every size was judged on seeds 1-4, none refused, all at the panel side
+      // every size was judged on seeds 1-4, none refused, all at the panel side, none below the search's first candidate
+      // (a record below it was made on other criteria)
       expect(r.height).toBe(EURORACK_PANEL_SIDE_MM)
       expect(r.seeds.map((s) => s.seed)).toEqual([1, 2, 3, 4])
       expect(r.seeds.every((s) => s.verdict !== "refused")).toBe(true)
+      expect({ size: r.width, belowFirstCandidate: r.width < step }).toEqual({ size: r.width, belowFirstCandidate: false })
     }
     const passing = records.filter(passes).sort((a, b) => a.width - b.width)
     const answer = passing[0]
-    if (answer === undefined) throw new Error(`${SIZE_SEARCH_FILE} records no passing size; it has no answer to quote`)
+    if (answer === undefined) throw new Error(`${RECORD} records no passing size; OUTLINE_SIZE has no searched answer to be`)
     // Success is assumed monotone in depth: every recorded size below the answer fails on every seed, every one above passes on one.
-    for (const r of records) expect(passes(r)).toBe(r.width >= answer.width)
-    // The bracket: the next 5 mm step down was run and failed.
-    const below = records.find((r) => r.width === answer.width - DEPTH_STEP_MM && r.height === answer.height)
-    if (below === undefined) throw new Error(`${SIZE_SEARCH_FILE} has no record at ${answer.width - DEPTH_STEP_MM}, so ${answer.width} is not bracketed`)
-    expect(passes(below)).toBe(false)
-    expect(OUTLINE_SIZE.source).toContain(`answered ${answer.width}`)
-  })
+    for (const r of records) expect({ size: r.width, passes: passes(r) }).toEqual({ size: r.width, passes: r.width >= answer.width })
+    // The bracket: the next 5 mm step down was run and failed, or the answer is the search's first candidate, which the
+    // first fit brackets (outline-bisect.ts ends at index 0; no smaller size is a candidate, review m-3).
+    if (answer.width !== step) {
+      const below = records.find((r) => r.width === answer.width - DEPTH_STEP_MM && r.height === answer.height)
+      if (below === undefined) throw new Error(`${RECORD} has no record at ${answer.width - DEPTH_STEP_MM}, so ${answer.width} is not bracketed`)
+      expect(passes(below)).toBe(false)
+    }
+    expect({ width: OUTLINE_SIZE.width, height: OUTLINE_SIZE.height }).toEqual({ width: answer.width, height: answer.height })
+    expect(OUTLINE_SIZE.source.startsWith("provisional")).toBe(false)
+    expect(OUTLINE_SIZE.source).toContain(`${answer.width}`)
+  }, 60000)
 
   test("OUTLINE_SIZE's depth is at or above CR-BENCH-OUTLINE-SEARCH's courtyard-area bound, from the committed board's courtyards", () => {
     const parts = readBoardBodies(boardPath(loadPcbBoardConfig(DIR))).filter((b) => !b.boardOnly)

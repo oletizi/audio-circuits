@@ -268,3 +268,22 @@ binds" table at the top carries the two new hashes. The files replaced are at gi
 its line 106 says zone-fit.ts holds every junction at 270 (`JUNCTION_ROTATION`); since e121d403 zone-fit.ts reads each
 junction's rotation from placement-rules.json (`withRequiredRotations`), so the first fit models the five west-edge
 junctions at 0. Measured with that change, the compact criteria first fit at 161.2 deep, the figure the proposal gave.
+
+**The promoted files' own status texts are stale, and their bytes are kept (fix round 1, review I-1).** The two files
+now in place are the files every run and size search reads and binds by hash, and they still describe themselves as
+the unapproved proposal:
+- `floorplan-intent.json` line 121, `context.status`: *"PROPOSAL, NOT APPROVED, AND NOT THE FILE ANY RUN READS. ..."*
+- `placement-rules.json` line 6, `status`: *"PROPOSAL, NOT APPROVED, AND NOT THE FILE ANY RUN READS. ..."*
+- `placement-rules.json` line 63 (`junctions.silkscreen_reads_from_front`): *"... at rotation 0 with their text still
+  drawn at 270, which the current runner cannot produce, so a tool change is required before any run ..."*
+- `placement-rules.json` line 84 (`orientations.required[1].why`): *"WITH THE CURRENT RUNNER NO RUN CAN START: the runner
+  only turns the footprint and clears keep-upright ..."*
+- Both files also carry texts marked "PROPOSED (G344)".
+
+None of this is true since the promotion and e121d403. The files are approved and in place, and the runner sets the text
+angle. The bytes are kept because they are the bytes the owner approved (controller ruling, fix round 1). Rewording them
+would change their sha256s, and on the 2026-12-09 approval reworded status text went back to the owner to bind the new
+bytes (the "first four hashes" passage above). Whether to restamp these texts is a question for the owner, and is not
+settled here. No tool or test reads these texts. A search of tools/, tests/, circuits/ and lib/ for the phrases and for
+any read of a `status` field found nothing that reads either file's `status` or `context.status`. The resolver, the
+placement rules readers and the approval check read figures and hashes, not this prose.

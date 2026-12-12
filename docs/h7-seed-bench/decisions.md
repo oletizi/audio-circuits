@@ -2072,6 +2072,10 @@ J35 J25 J26 at rotation 0 with silkscreen text kept at 270. h7-seed-bench.kicad_
 unchanged; placement-policy.json and route-fab-floor.txt were not in the proposal and are unchanged. APPROVAL.md's
 binding table carries the two new hashes and its G345 amendment a "Promoted" paragraph. The criteria replaced, the
 ones the 180 x 108 fallback was run on, are at git commit 1b50009c; LAYOUT-APPROVAL.md says so beside its table.
+The promoted files' own status texts still call them an unapproved proposal that no run reads, and placement-rules.json
+says the runner cannot set the text angle. Since the promotion and e121d403, none of that is true. The bytes are kept,
+being the owner-approved ones (controller ruling, fix round 1, review I-1). APPROVAL.md's "Promoted" paragraph quotes
+each text with file and line. Restamping them is an owner question. No tool or test reads them.
 
 THE FIRST FIT. zone-fit.ts firstFitDepth on the promoted intent and rules, at the approved 0 mm part gap, is 161.2 deep,
 binding controls_north's north-edge wire-pad run (44.84 mm needed, 44.82 available just below it). The west column's
@@ -2100,10 +2104,13 @@ What it does NOT do: it does not remove the records of sizes it never probes. si
 probed size's record is replaced, so after the new search it would hold the new search's records beside the old
 search's for sizes the new probe order skips (the old search probed 405, 270, 200, 180, 175, 170 and 165; the new one
 probes 405, then 280 if that passes). tests/circuits/h7-seed-bench-geometry.test.ts checks every record in that file as
-one search (monotone, bracketed), so a mixed file can fail it, or pass it while mixing two searches' verdicts. Whether
-to start the search from a size-search.json without the old records is a decision for the controller before launch;
-the old search's records stay recoverable whatever is done, committed at 094c8be4 (with this section's
-CR-BENCH-OUTLINE-SEARCH, RESULT as their reading).
+one search (monotone, bracketed), so a mixed file can fail it, or pass it while mixing two searches' verdicts.
+SETTLED BEFORE LAUNCH (controller ruling, fix round 1, review I-2): size-search.json and size-search-records/ were
+removed in commit e88863bb, so the search starts from no record. The old search's records are at 094c8be4, read through
+CR-BENCH-OUTLINE-SEARCH, RESULT above. The geometry test now holds two states. With no size-search.json, OUTLINE_SIZE
+is the provisional first step. With one, the file must be one whole bracketed search with no size below the first
+candidate, and OUTLINE_SIZE must be its answer. An answer at the first candidate (165) counts as bracketed by the first
+fit, since no smaller size is a candidate (review m-3).
 
 After it: OUTLINE_SIZE is set from the new record with its source (as 1749e2be did), the geometry test goes back to
 holding OUTLINE_SIZE equal to the record's answer, and the board is rewritten at that size. Not measured before the

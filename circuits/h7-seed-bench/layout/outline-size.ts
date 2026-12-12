@@ -128,8 +128,9 @@ export const OUTLINE_SIZE: { readonly width: number; readonly height: number; re
     "necessary conditions at 161.2 deep, binding controls_north's north-edge wire-pad run, as " +
     "tests/circuits/h7-seed-bench-zone-fit.test.ts reports from ./zone-fit.ts firstFitDepth (controller ruling R18), so the " +
     "provisional depth is 165. The size search on the criteria approved before (CR-BENCH-OUTLINE-SEARCH, RESULT; its record " +
-    "committed at 094c8be4 and still in size-search.json until the search is run again) answered 180, the fallback layout's size " +
+    "committed at 094c8be4) answered 180, the fallback layout's size " +
     "(G344). The weaker courtyard-area bound: all 229 part footprints are top-face parts (G343), with 8547.5 mm^2 of courtyard " +
-    "(pcbnew): 8547.5 / 108 = 79.14, rounded up to the next 5 mm = 80 deep. The size search on the compact criteria starts at 165 " +
-    "and replaces this with the shortest size the placer and router both pass at.",
+    "(pcbnew): 8547.5 / 108 = 79.14, rounded up to the next 5 mm = 80 deep. A search replaces only the records of the sizes " +
+    "it probes, so size-search.json and size-search-records/ were emptied before the search on the compact criteria; the old " +
+    "records stay at 094c8be4. That search starts at 165 and replaces this with the shortest size the placer and router both pass at.",
 }

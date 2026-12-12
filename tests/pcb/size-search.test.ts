@@ -65,7 +65,8 @@ describe("the candidate sizes", () => {
     )
     expect(bound.area / panelSide).toBeCloseTo(fit.depth, 6)
     const sizes = outlineCandidates(bound.area, panelSide, maxDepth, stepMm)
-    // the search starts at the first 5 mm step at or above the first fit, and its answer (OUTLINE_SIZE) is one of its candidates
+    // the search starts at the first 5 mm step at or above the first fit, and OUTLINE_SIZE (that step while no search has run
+    // on these criteria, the search's answer once one has) is one of its candidates
     expect(sizes[0]).toEqual({ width: Math.ceil(fit.depth / stepMm) * stepMm, height: 108 })
     expect(sizes).toContainEqual({ width: OUTLINE_SIZE.width, height: OUTLINE_SIZE.height })
     for (const s of sizes) expect(s.height).toBe(108)
