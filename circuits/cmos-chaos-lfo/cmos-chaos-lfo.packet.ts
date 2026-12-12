@@ -33,7 +33,7 @@ export const BUILD_STAGES: readonly BuildStage[] = [
   {
     title: "Coupling resistors",
     refs: ["R12", "R4", "R13"],
-    note: "R12, R4 and R13 are all 4M7 here. The drive circuit also has an R13, at 1M: label the parts physically.",
+    note: "The drive circuit also has an R13, with a different value: check each part against the parts table, and label the parts physically.",
   },
   {
     title: "Chaos depth, shape select and CV smoothing",

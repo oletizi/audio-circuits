@@ -27,7 +27,7 @@ export const BUILD_STAGES: readonly BuildStage[] = [
   {
     title: "Startup hold",
     refs: ["Q2", "C11", "R13", "D1"],
-    note: "C11 is non-polarized and a polarized part there is a fault. R13 is 1M here; the LFO also has an R13, at 4M7, so label the parts physically. Q2 is a MOSFET: handle it as static-sensitive.",
+    note: "C11 is non-polarized and a polarized part there is a fault. The LFO also has an R13, with a different value: check each part against the parts table, and label the parts physically. Q2 is a MOSFET: handle it as static-sensitive.",
   },
 ]
 
