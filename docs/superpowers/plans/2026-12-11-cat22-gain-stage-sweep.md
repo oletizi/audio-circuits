@@ -164,9 +164,15 @@
   - `bandNodes(band: GainStageBand): BandNodes`, which reads the nets from the sheet and throws if any is missing;
   - `interface Baseline { band: GainStageBand; controlVolts: number; stimulusDcVolts: number; vgs: readonly [number, number] }`;
   - `gainStageBaseline(band): Promise<Baseline>`: the `.op` of the stock card with pin 10 at 0 V and nothing forced (`operatingPoint` in `circuits/cat22/reference/ac.ts`);
-  - `forcedNetwork(band, controlVolts): { network: ResolvedNetwork; environment: ... }`. It adds a port for the control net, holds pin 10 at 0 V and puts the source on the stimulus node. The environment type is whatever `toSpiceTransientNetlist` and the AC deck take; name it there.
-  - `forcedTransientDeck(band, baseline, controlVolts, rmsVolts, frequencyHz, settings: TransientSettings): string`, with the sine at `offset = baseline.stimulusDcVolts`;
-  - `forcedAcDeck(band, baseline, controlVolts, frequencyHz): string`.
+  - **As built after ruling P4** (commit 0a12f693):
+    - `forcedNetwork(band): ForcedNetwork { network; environment: OperatingPointEnvironment; nodes: BandNodes }`. It removes Cn06, Rn40, Dn07 and Dn08 (plus Dn06, whose net is then floating), holds pin 10 at 0 V and puts the source on the stimulus node.
+    - `interface HeldControl { band; controlVolts; holdVolts; achievedVolts; iterations }`.
+    - `solveHold(band, baseline, controlVolts): Promise<HeldControl>` solves the `VGAIN_STAGE_HOLD` source that replaces Cn06, between the control net and the compensation net, to within 1 mV.
+    - `forcedTransientDeck(band, baseline, controlVolts, rmsVolts, frequencyHz, settings: TransientSettings): Promise<string>`, with the sine at `offset = baseline.stimulusDcVolts`;
+    - `forcedAcDeck(band, baseline, controlVolts, frequencyHz): Promise<string>`;
+    - `forcedOperatingPointDeck(band, baseline, held): string`;
+    - `unforcedAcDeck(band, baseline, frequencyHz): string`.
+    - The control voltage recorded for any point is the requested one, achieved at the forced deck's `.op` (`HeldControl.achievedVolts`). The held source fixes V(control) − V(compensation), so at high levels the line's mean follows any DC shift at the compensation node, and the fixture's notes say so.
   - Both decks go through `withPerturbation(…, NOMINAL)`.
 
 - [ ] **Step 1: Write the failing tests:**
