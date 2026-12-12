@@ -37,6 +37,6 @@ export const CROSS_PAGE_DRIVERS: readonly CrossPageDriver[] = [
     designator: "U2",
     pin: "3",
     pinName: "OUT",
-    source: "circuits/h7-seed-bench/blocks/power.ts:77 (u_va pin 3 = VA_PROTO; CR-SEED-VA-PROTO); Regulator_Linear:L7812 (CR-SEED-SYMBOLS) types pin 3 power_out, so its stand-in is a PWR_FLAG (CR-PEDAL-CROSS-PAGE-POWER-DRIVERS)",
+    source: "circuits/h7-seed-bench/blocks/power.ts:78 (u_va pin 3 = VA_PROTO; CR-SEED-VA-PROTO); Regulator_Linear:L7812 (CR-SEED-SYMBOLS) types pin 3 power_out, so its stand-in is a PWR_FLAG (CR-PEDAL-CROSS-PAGE-POWER-DRIVERS)",
   },
 ]

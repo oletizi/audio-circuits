@@ -4,7 +4,8 @@
  * (`docs/h7-platform/decisions.md`), which the bench's pages carry unchanged from the h7 module and pedal: each net carries at most one
  * PWR_FLAG across the whole hierarchy, because two PWR_FLAGs on one net are an ERC `pin_to_pin` error.
  *
- * Keys are the PROTOTYPE's net names (the root nets the blocks' ports bind to, `h7SeedBench()`);
+ * Keys are the BENCH's root net names (the root nets the blocks' ports bind to in the bench's own model, `h7SeedBench()`;
+ * the fork kept the prototype's spellings, but nothing here reads the prototype);
  * the value is the block page that carries the flag, or `ROOT_SHEET` for the root sheet.
  *
  * WHICH NETS ARE HERE, AND WHY. A net needs a flag when some pin on it is a KiCad power input and
