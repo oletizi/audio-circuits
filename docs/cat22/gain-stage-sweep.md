@@ -4,6 +4,9 @@ The gain-stage sweep of the refitted CAT22 card, as fitting data for the acfx en
 `docs/superpowers/plans/2026-12-11-cat22-gain-stage-sweep.md` (operator decisions 1-8, approved
 2026-12-11). Everything here is Simulated, from models that include Estimated devices.
 
+**Operator approval (2026-12-12).** The operator approved both fixtures, this report's acceptance
+results and the departures listed below, at commit 98d5423a, for use as fitting data in acfx.
+
 ## The fixtures
 
 | File | Content | Series | Rows |
