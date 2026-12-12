@@ -70,7 +70,9 @@ export const PERTURBATIONS: readonly Perturbation[] = [
   idssNeighbour(2),
 ]
 
-function card(variant: VariantId, perturbation: Perturbation): Network {
+// The reference card in `variant` as an unresolved Network, with the perturbation's leakage
+// scale applied (for callers such as operatingPoint, which resolve it themselves).
+export function referenceCard(variant: VariantId, perturbation: Perturbation): Network {
   return cat22CardWith(
     { supplied: CAT22_SUPPLIED, composition: "encoder", mode: "record", bandsOff: VARIANTS[variant].bandsOff },
     scaledAdditions(perturbation.additionsScale),
@@ -80,7 +82,7 @@ function card(variant: VariantId, perturbation: Perturbation): Network {
 // The reference card in `variant`, with the perturbation's leakage scale applied. It does NOT
 // carry the perturbation's FET (a deck property): use referenceDeck to emit a deck.
 export function referenceNetwork(variant: VariantId, perturbation: Perturbation): ResolvedNetwork {
-  return resolveNetwork(card(variant, perturbation), { potPositions: {}, switchPositions: {} })
+  return resolveNetwork(referenceCard(variant, perturbation),{ potPositions: {}, switchPositions: {} })
 }
 
 // `netlist` with the perturbation's FET on the SPF321_SHUNT model line. The additions are
@@ -89,7 +91,9 @@ export function withPerturbation(netlist: string, perturbation: Perturbation): s
   return withFetCandidate(netlist, perturbation.fet)
 }
 
-const ENVIRONMENT: OperatingPointEnvironment = {
+// Pin 10 held at 0 V by the deck's source (DC 0, AC 1 V), pin 4 read at OUTPUT_LOAD_OHMS,
+// the rails ideal at CAT22_ENCODER_RAILS.
+export const REFERENCE_ENVIRONMENT: OperatingPointEnvironment = {
   source: { port: "pin_10", amplitude: 1, seriesOhms: 0 },
   load: { port: "pin_4", ohms: OUTPUT_LOAD_OHMS },
   supplies: Object.entries(CAT22_ENCODER_RAILS).map(([port, rail]) => ({ port, volts: rail.volts })),
@@ -105,7 +109,7 @@ export const FIXTURE_SWEEP = { pointsPerDecade: 10, startHz: 20, stopHz: 20_000 
 // this, not referenceNetwork + toSpiceNetlist, which would carry the nominal FET.
 export function referenceDeck(variant: VariantId, perturbation: Perturbation, sweep: SweepModel): string {
   const resolved = referenceNetwork(variant, perturbation)
-  return withPerturbation(toSpiceNetlist(resolved, { ...ENVIRONMENT, sweep }), perturbation)
+  return withPerturbation(toSpiceNetlist(resolved, { ...REFERENCE_ENVIRONMENT, sweep }), perturbation)
 }
 
 // A transient deck of the reference network with the perturbation fully applied (as
@@ -119,15 +123,15 @@ export interface ReferenceTransientDeck {
 export function referenceTransientDeck(variant: VariantId, perturbation: Perturbation,
   stimulus: TransientStimulus, settings: TransientSettings): ReferenceTransientDeck {
   const resolved = referenceNetwork(variant, perturbation)
-  const inputNode = resolved.ports[ENVIRONMENT.source.port]
-  const outputNode = resolved.ports[ENVIRONMENT.load.port]
-  if (inputNode === undefined) throw new Error(`reference network has no port ${ENVIRONMENT.source.port}`)
-  if (outputNode === undefined) throw new Error(`reference network has no port ${ENVIRONMENT.load.port}`)
+  const inputNode = resolved.ports[REFERENCE_ENVIRONMENT.source.port]
+  const outputNode = resolved.ports[REFERENCE_ENVIRONMENT.load.port]
+  if (inputNode === undefined) throw new Error(`reference network has no port ${REFERENCE_ENVIRONMENT.source.port}`)
+  if (outputNode === undefined) throw new Error(`reference network has no port ${REFERENCE_ENVIRONMENT.load.port}`)
   const netlist = toSpiceTransientNetlist(resolved, {
-    source: { port: ENVIRONMENT.source.port, seriesOhms: ENVIRONMENT.source.seriesOhms, stimulus },
-    load: ENVIRONMENT.load,
-    supplies: ENVIRONMENT.supplies,
-    groundPort: ENVIRONMENT.groundPort,
+    source: { port: REFERENCE_ENVIRONMENT.source.port, seriesOhms: REFERENCE_ENVIRONMENT.source.seriesOhms, stimulus },
+    load: REFERENCE_ENVIRONMENT.load,
+    supplies: REFERENCE_ENVIRONMENT.supplies,
+    groundPort: REFERENCE_ENVIRONMENT.groundPort,
     settings,
   })
   return { netlist: withPerturbation(netlist, perturbation), inputNode, outputNode }
