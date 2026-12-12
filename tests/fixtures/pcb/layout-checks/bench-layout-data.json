@@ -1,0 +1,59 @@
+{
+  "bench": { "thickness": 1.6, "tolerance": 1, "fittedFace": "top", "source": "test figure" },
+  "volumes": [
+    {
+      "name": "test Seed body",
+      "polygon": [{ "x": 120, "y": 30 }, { "x": 138, "y": 30 }, { "x": 138, "y": 81 }, { "x": 120, "y": 81 }, { "x": 120, "y": 30 }],
+      "zMin": 8.52,
+      "zMax": 17.05,
+      "permits": [],
+      "source": "test figure"
+    },
+    {
+      "name": "test USB access",
+      "polygon": [{ "x": 40, "y": 30 }, { "x": 60, "y": 30 }, { "x": 60, "y": 50 }, { "x": 40, "y": 50 }, { "x": 40, "y": 30 }],
+      "zMin": 0,
+      "zMax": 30,
+      "permits": [],
+      "source": "test figure"
+    }
+  ],
+  "outlines": [
+    {
+      "name": "test Seed",
+      "polygon": [{ "x": 120, "y": 30 }, { "x": 138, "y": 30 }, { "x": 138, "y": 81 }, { "x": 120, "y": 81 }, { "x": 120, "y": 30 }],
+      "source": "test figure"
+    }
+  ],
+  "heights": {
+    "partHeights": {
+      "Package_DIP:DIP-16_W7.62mm": { "above": 5.08, "below": 1.4, "source": "test figure" },
+      "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm": { "above": 7.0, "below": 1.4, "source": "test figure" },
+      "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm": { "above": 7.0, "below": 1.4, "source": "test figure" },
+      "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm": { "above": 8.0, "below": 1.4, "source": "test figure" },
+      "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm": { "above": 4.0, "below": 1.4, "source": "test figure" },
+      "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": { "above": 2.5, "below": 1.4, "source": "test figure" },
+      "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical": { "above": 8.38, "below": 0.94, "source": "test figure" }
+    },
+    "openHeights": {},
+    "leadTrim": {
+      "general": { "value": 1.4, "source": "test figure" },
+      "socketTail": { "value": 0.6, "source": "test figure" }
+    },
+    "potBodies": [],
+    "openFits": [],
+    "throughPanel": [],
+    "referenceFit": [],
+    "bodyBlocks": [],
+    "hungBoards": [],
+    "seed": { "bodyVolume": "test Seed body", "bottomSideDepth": 1.97, "side": "top", "source": "test figure" },
+    "leadOverBodyExemptions": []
+  },
+  "population": {
+    "notFitted": { "seed-default": ["output_node_filter_cap"], "board-codec": [] },
+    "alternatives": [
+      { "id": "pos_fit", "options": { "pot": ["output_mix_resistor"], "button": ["oscillator_cc0_bypass", "input_bias_resistor"] } }
+    ],
+    "choices": { "seed-default": {}, "board-codec": {} }
+  }
+}

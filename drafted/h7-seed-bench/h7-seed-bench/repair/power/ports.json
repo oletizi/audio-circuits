@@ -1,0 +1,101 @@
+[
+ {
+  "name": "3V3_PU",
+  "pins": [
+   "R4.2",
+   "TP1.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C1.2",
+   "C2.2",
+   "C3.2",
+   "C4.2",
+   "C5.2",
+   "C6.2",
+   "C7.2",
+   "C8.2",
+   "J22.GND",
+   "R5.2",
+   "R7.2",
+   "TP10.1",
+   "TP11.1",
+   "TP12.1",
+   "TP13.1",
+   "U1.2",
+   "U2.2",
+   "U3.4"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VA_PROTO",
+  "pins": [
+   "C5.1",
+   "C7.1",
+   "C8.1",
+   "R5.1",
+   "R6.1",
+   "TP2.1",
+   "U2.3",
+   "U3.8"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VIN_9V",
+  "pins": [
+   "C1.1",
+   "C2.1",
+   "D2.1",
+   "TP3.1",
+   "U1.1",
+   "U2.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VIN_MOD",
+  "pins": [
+   "D1.1",
+   "TP4.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VMID_PROTO",
+  "pins": [
+   "TP9.1",
+   "U3.1",
+   "U3.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "V_COIL",
+  "pins": [
+   "R1.2",
+   "TP5.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "V_LED",
+  "pins": [
+   "R2.2",
+   "TP6.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "V_MIDI",
+  "pins": [
+   "R3.2",
+   "TP7.1"
+  ],
+  "drafted": true
+ }
+]

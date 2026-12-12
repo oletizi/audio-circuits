@@ -1,0 +1,516 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="4540" viewBox="0 0 2560 4540" font-family="Helvetica, Arial, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1b"/></marker><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#ffffff" fill-opacity="0.55"/><line x1="0" y1="0" x2="0" y2="9" stroke="#8a1c1c" stroke-width="2.2"/></pattern></defs><rect width="2560" height="4540" fill="#ffffff"/>
+<text x="40" y="44" font-size="25" font-weight="700" text-anchor="start" fill="#1b1b1b">The proposed amendment to the placement criteria after the pot swap (G329-G331): what each change does on the main board</text>
+<text x="40" y="74" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b">The proposal is ./proposal.md (revision 2), beside this drawing. Nothing in it is applied: floorplan-intent.json, placement-rules.json and APPROVAL.md are unedited. Item numbers (R-2, I-4 ...) are the proposal's.</text>
+<text x="40" y="94" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b">Old is faint grey and dashed; new is solid. To scale; mm. Box frame: x from the left wall's inner face, y from the rear wall's inner face toward the player.</text>
+<text x="40" y="114" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b">Open under all of it (proposal.md:53-54): the pot's axis boss. If the Ø2 boss is real and has no hole, the pot body stands 3.5 off the board, and the 8.4 depth moves with it.</text>
+<text x="40" y="134" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b">Nothing in this drawing has been reviewed.</text>
+<text x="40" y="184" font-size="18" font-weight="700" text-anchor="start" fill="#1b1b1b">1. The main board from above: the new pots and buttons (G331), the Seed's new place, and three underside zones at old and new bounds (I-4, I-5)</text>
+<text x="40" y="206" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">The Seed and the two underside zones are under the board, drawn through it. Zone figures: the proposal's fractions of the main outline's bounding box, x 1.5..111.16, y 0.6..85.66 (floorplan-intent.json:116-118).</text>
+<rect x="614.13" y="228.13" width="1347.34" height="1054.09" stroke="none" stroke-width="1" fill="#b9b9b9"/>
+<rect x="640" y="254" width="1295.59" height="1002.34" stroke="#777777" stroke-width="1" fill="#ffffff"/>
+<text x="1287.8" y="247.1" font-size="12" font-weight="700" text-anchor="middle" fill="#1b1b1b">rear wall</text>
+<text x="1287.8" y="1277.04" font-size="12" font-weight="700" text-anchor="middle" fill="#1b1b1b">front wall (player side)</text>
+<text x="640" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">0</text>
+<text x="755" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">10</text>
+<text x="870" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">20</text>
+<text x="985" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">30</text>
+<text x="1100" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">40</text>
+<text x="1215" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">50</text>
+<text x="1330" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">60</text>
+<text x="1445" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">70</text>
+<text x="1560" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">80</text>
+<text x="1675" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">90</text>
+<text x="1790" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">100</text>
+<text x="1905" y="222.13" font-size="11" font-weight="400" text-anchor="middle" fill="#1b1b1b">110</text>
+<text x="608.13" y="258" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">0</text>
+<text x="608.13" y="373" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">10</text>
+<text x="608.13" y="488" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">20</text>
+<text x="608.13" y="603" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">30</text>
+<text x="608.13" y="718" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">40</text>
+<text x="608.13" y="833" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">50</text>
+<text x="608.13" y="948" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">60</text>
+<text x="608.13" y="1063" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">70</text>
+<text x="608.13" y="1178" font-size="11" font-weight="400" text-anchor="end" fill="#1b1b1b">80</text>
+<path d="M750.17,265.5 L1050.15,265.5 L1050.15,261.48 L1171.47,261.48 L1171.47,265.5 L1252.26,265.5 L1252.26,260.9 L1297.11,260.9 L1297.11,265.5 L1347.71,265.5 L1347.71,260.9 L1392.56,260.9 L1392.56,265.5 L1413.26,265.5 L1413.26,260.9 L1458.11,260.9 L1458.11,265.5 L1508.71,265.5 L1508.71,260.9 L1553.56,260.9 L1553.56,265.5 L1825.42,265.5 L1825.42,364.17 L1918.34,364.17 L1918.34,1146.17 L1825.42,1146.17 L1825.42,1239.09 L750.17,1239.09 L750.17,1146.17 L657.25,1146.17 L657.25,364.17 L750.17,364.17 L750.17,265.5 Z" stroke="#555555" stroke-width="1.2" fill="none" stroke-dasharray="3,3"/>
+<line x1="1698" y1="1220" x2="1813" y2="1220" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<line x1="1698" y1="1215" x2="1698" y2="1225" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<line x1="1813" y1="1215" x2="1813" y2="1225" stroke="#1b1b1b" stroke-width="2" fill="none"/>
+<text x="1821" y="1224" font-size="11" font-weight="400" text-anchor="start" fill="#1b1b1b">10 mm</text>
+<rect x="917.16" y="300.03" width="366.85" height="577.13" stroke="#c25a00" stroke-width="1.4" fill="none" stroke-dasharray="7,5"/>
+<rect x="917.16" y="300.03" width="366.85" height="533.11" stroke="#c25a00" stroke-width="2.4" fill="#c25a00" fill-opacity="0.07"/>
+<rect x="1284.01" y="300.03" width="374.54" height="577.13" stroke="#1f6f8b" stroke-width="1.4" fill="none" stroke-dasharray="7,5"/>
+<rect x="1284.01" y="300.03" width="374.54" height="533.11" stroke="#1f6f8b" stroke-width="2.4" fill="#1f6f8b" fill-opacity="0.07"/>
+<rect x="985.64" y="885.67" width="607.34" height="217.06" stroke="#2f7d3a" stroke-width="1.4" fill="none" stroke-dasharray="7,5"/>
+<rect x="985.64" y="841.55" width="607.34" height="217.16" stroke="#2f7d3a" stroke-width="2.4" fill="#2f7d3a" fill-opacity="0.07"/>
+<path d="M795.25,1064.75 L1071.25,1064.75 L1071.25,1237.25 L795.25,1237.25 L795.25,1064.75 Z" stroke="#3b5775" stroke-width="1.2" fill="none" stroke-dasharray="2,3"/>
+<path d="M1504.34,1064.75 L1780.34,1064.75 L1780.34,1237.25 L1504.34,1237.25 L1504.34,1064.75 Z" stroke="#3b5775" stroke-width="1.2" fill="none" stroke-dasharray="2,3"/>
+<path d="M1578.01,890.34 L1578.01,944.1 L1592.97,944.1 L1592.97,1043.58 L1578.01,1043.58 L1578.01,1097.34 L989.78,1097.34 L989.78,890.34 L1578.01,890.34 Z" stroke="#a6a6a6" stroke-width="1.2" fill="none" stroke-dasharray="6,4"/>
+<circle cx="1561.58" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1532.37" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1503.16" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1473.95" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1444.74" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1415.53" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1386.32" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1357.11" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1327.9" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1298.69" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1269.48" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1240.27" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1211.06" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1181.85" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1152.64" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1123.43" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1094.22" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1065.01" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1035.8" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1006.59" cy="1081.81" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1006.59" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1035.8" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1065.01" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1094.22" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1123.43" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1152.64" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1181.85" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1211.06" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1240.27" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1269.48" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1298.69" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1327.9" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1357.11" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1386.32" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1415.53" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1444.74" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1473.95" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1503.16" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1532.37" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<circle cx="1561.58" cy="906.55" r="8.63" stroke="#a6a6a6" stroke-width="0.8" fill="none"/>
+<path d="M1578.01,846.25 L1578.01,900.01 L1592.97,900.01 L1592.97,999.49 L1578.01,999.49 L1578.01,1053.25 L989.78,1053.25 L989.78,846.25 L1578.01,846.25 Z" stroke="#2f7d3a" stroke-width="2" fill="#2f7d3a" fill-opacity="0.16"/>
+<circle cx="1561.58" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1532.37" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1503.16" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1473.95" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1444.74" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1415.53" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1386.32" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1357.11" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1327.9" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1298.69" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1269.48" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1240.27" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1211.06" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1181.85" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1152.64" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1123.43" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1094.22" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1065.01" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1035.8" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1006.59" cy="1037.71" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1006.59" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1035.8" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1065.01" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1094.22" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1123.43" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1152.64" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1181.85" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1211.06" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1240.27" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1269.48" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1298.69" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1327.9" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1357.11" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1386.32" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1415.53" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1444.74" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1473.95" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1503.16" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1532.37" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="1561.58" cy="862.45" r="8.63" stroke="#1b1b1b" stroke-width="0.6" fill="#cfcfcf"/>
+<circle cx="967.75" cy="507" r="94.88" stroke="#a6a6a6" stroke-width="1.2" fill="none" stroke-dasharray="5,4"/>
+<line x1="961.75" y1="507" x2="973.75" y2="507" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<line x1="967.75" y1="501" x2="967.75" y2="513" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="930.38" cy="481.13" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1005.13" cy="481.13" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="930.38" cy="532.88" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1005.13" cy="532.88" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="967.75" cy="817.5" r="94.88" stroke="#a6a6a6" stroke-width="1.2" fill="none" stroke-dasharray="5,4"/>
+<line x1="961.75" y1="817.5" x2="973.75" y2="817.5" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<line x1="967.75" y1="811.5" x2="967.75" y2="823.5" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="930.38" cy="791.63" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1005.13" cy="791.63" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="930.38" cy="843.38" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1005.13" cy="843.38" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1287.8" cy="507" r="94.88" stroke="#a6a6a6" stroke-width="1.2" fill="none" stroke-dasharray="5,4"/>
+<line x1="1281.8" y1="507" x2="1293.8" y2="507" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<line x1="1287.8" y1="501" x2="1287.8" y2="513" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="1250.42" cy="481.13" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1325.17" cy="481.13" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1250.42" cy="532.88" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1325.17" cy="532.88" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1287.8" cy="817.5" r="94.88" stroke="#a6a6a6" stroke-width="1.2" fill="none" stroke-dasharray="5,4"/>
+<line x1="1281.8" y1="817.5" x2="1293.8" y2="817.5" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<line x1="1287.8" y1="811.5" x2="1287.8" y2="823.5" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="1250.42" cy="791.63" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1325.17" cy="791.63" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1250.42" cy="843.38" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1325.17" cy="843.38" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1607.84" cy="507" r="94.88" stroke="#a6a6a6" stroke-width="1.2" fill="none" stroke-dasharray="5,4"/>
+<line x1="1601.84" y1="507" x2="1613.84" y2="507" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<line x1="1607.84" y1="501" x2="1607.84" y2="513" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="1570.47" cy="481.13" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1645.22" cy="481.13" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1570.47" cy="532.88" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1645.22" cy="532.88" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1607.84" cy="817.5" r="94.88" stroke="#a6a6a6" stroke-width="1.2" fill="none" stroke-dasharray="5,4"/>
+<line x1="1601.84" y1="817.5" x2="1613.84" y2="817.5" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<line x1="1607.84" y1="811.5" x2="1607.84" y2="823.5" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="1570.47" cy="791.63" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1645.22" cy="791.63" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1570.47" cy="843.38" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<circle cx="1645.22" cy="843.38" r="11.5" stroke="#a6a6a6" stroke-width="1" fill="none" stroke-dasharray="2,2"/>
+<rect x="910.25" y="443.75" width="115" height="138" stroke="#6a3d9a" stroke-width="1.8" fill="#6a3d9a" fill-opacity="0.12"/>
+<circle cx="967.75" cy="507" r="51.75" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="967.75" cy="507" r="2.5" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<circle cx="996.5" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="967.75" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="939" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="917.15" cy="507" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1018.35" cy="507" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<text x="1039.05" y="454.1" font-size="12" font-weight="700" text-anchor="start" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">RV5</text>
+<rect x="1230.3" y="443.75" width="115" height="138" stroke="#6a3d9a" stroke-width="1.8" fill="#6a3d9a" fill-opacity="0.12"/>
+<circle cx="1287.8" cy="507" r="51.75" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="1287.8" cy="507" r="2.5" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<circle cx="1316.55" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1287.8" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1259.05" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1237.2" cy="507" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1338.4" cy="507" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<text x="1359.1" y="454.1" font-size="12" font-weight="700" text-anchor="start" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">RV6</text>
+<rect x="1550.34" y="443.75" width="115" height="138" stroke="#6a3d9a" stroke-width="1.8" fill="#6a3d9a" fill-opacity="0.12"/>
+<circle cx="1607.84" cy="507" r="51.75" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="1607.84" cy="507" r="2.5" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<circle cx="1636.59" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1607.84" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1579.09" cy="587.5" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1557.24" cy="507" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1658.44" cy="507" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<text x="1679.14" y="454.1" font-size="12" font-weight="700" text-anchor="start" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">RV7</text>
+<rect x="910.25" y="703.18" width="115" height="138" stroke="#6a3d9a" stroke-width="1.8" fill="#6a3d9a" fill-opacity="0.12"/>
+<circle cx="967.75" cy="777.93" r="51.75" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="967.75" cy="777.93" r="2.5" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<circle cx="939" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="967.75" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="996.5" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1018.35" cy="777.93" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="917.15" cy="777.93" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<text x="1039.05" y="725.03" font-size="12" font-weight="700" text-anchor="start" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">RV8</text>
+<rect x="1230.3" y="703.18" width="115" height="138" stroke="#6a3d9a" stroke-width="1.8" fill="#6a3d9a" fill-opacity="0.12"/>
+<circle cx="1287.8" cy="777.93" r="51.75" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="1287.8" cy="777.93" r="2.5" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<circle cx="1259.05" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1287.8" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1316.55" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1338.4" cy="777.93" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1237.2" cy="777.93" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<text x="1359.1" y="725.03" font-size="12" font-weight="700" text-anchor="start" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">RV9</text>
+<rect x="1550.34" y="703.18" width="115" height="138" stroke="#6a3d9a" stroke-width="1.8" fill="#6a3d9a" fill-opacity="0.12"/>
+<circle cx="1607.84" cy="777.93" r="51.75" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="1607.84" cy="777.93" r="2.5" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<circle cx="1579.09" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1607.84" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1636.59" cy="697.43" r="8.68" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1658.44" cy="777.93" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<circle cx="1557.24" cy="777.93" r="13.28" stroke="#1b1b1b" stroke-width="0.6" fill="#b07a1a"/>
+<text x="1679.14" y="725.03" font-size="12" font-weight="700" text-anchor="start" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">RV10</text>
+<circle cx="941.88" cy="544.38" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="941.88" cy="469.63" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="993.63" cy="544.38" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="993.63" cy="469.63" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1261.92" cy="544.38" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1261.92" cy="469.63" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1313.67" cy="544.38" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1313.67" cy="469.63" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1581.97" cy="544.38" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1581.97" cy="469.63" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1633.72" cy="544.38" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1633.72" cy="469.63" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="941.88" cy="815.3" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="941.88" cy="740.55" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="993.63" cy="815.3" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="993.63" cy="740.55" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1261.92" cy="815.3" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1261.92" cy="740.55" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1313.67" cy="815.3" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1313.67" cy="740.55" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1581.97" cy="815.3" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1581.97" cy="740.55" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1633.72" cy="815.3" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<circle cx="1633.72" cy="740.55" r="11.5" stroke="#1b1b1b" stroke-width="0.6" fill="#a8772a"/>
+<line x1="565.13" y1="419" x2="910.25" y2="507" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="910.25" cy="507" r="2.4" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<text x="562.13" y="415" font-size="12.5" font-weight="400" text-anchor="end" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">rear row stays at y 22; pins of each row face the other row (G330, G331)</text>
+<line x1="565.13" y1="654.5" x2="917.16" y2="599" stroke="#c25a00" stroke-width="1" fill="none"/>
+<circle cx="917.16" cy="599" r="2.4" stroke="none" stroke-width="1" fill="#c25a00"/>
+<text x="562.13" y="668" font-size="12.5" font-weight="700" text-anchor="end" fill="#c25a00" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">underside_tall zone (underside, tall parts): front edge y 54.19 -> 50.36 (I-5)</text>
+<line x1="565.13" y1="833" x2="963.16" y2="833.14" stroke="#c25a00" stroke-width="1" fill="none"/>
+<circle cx="963.16" cy="833.14" r="2.4" stroke="none" stroke-width="1" fill="#c25a00"/>
+<text x="562.13" y="829" font-size="12.5" font-weight="400" text-anchor="end" fill="#c25a00" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">new front edge, kept clear of the moved seed zone (I-5)</text>
+<line x1="565.13" y1="884.5" x2="940.16" y2="877.16" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="940.16" cy="877.16" r="2.4" stroke="none" stroke-width="1" fill="#a6a6a6"/>
+<text x="562.13" y="898" font-size="12.5" font-weight="400" text-anchor="end" fill="#777777" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">old front edge, faint dashed (floorplan-intent.json:117)</text>
+<line x1="565.13" y1="953.5" x2="985.64" y2="944" stroke="#2f7d3a" stroke-width="1" fill="none"/>
+<circle cx="985.64" cy="944" r="2.4" stroke="none" stroke-width="1" fill="#2f7d3a"/>
+<text x="562.13" y="967" font-size="12.5" font-weight="700" text-anchor="end" fill="#2f7d3a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">seed zone y 54.93..73.80 -> 51.09..69.97 (I-4)</text>
+<line x1="565.13" y1="1022.5" x2="997.14" y2="1013" stroke="#2f7d3a" stroke-width="1" fill="none"/>
+<circle cx="997.14" cy="1013" r="2.4" stroke="none" stroke-width="1" fill="#2f7d3a"/>
+<text x="562.13" y="1036" font-size="12.5" font-weight="400" text-anchor="end" fill="#2f7d3a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">the Seed (underside) moved 3.834 toward the rear wall (G331): solid green</text>
+<line x1="565.13" y1="1114.5" x2="1008.64" y2="1087.75" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="1008.64" cy="1087.75" r="2.4" stroke="none" stroke-width="1" fill="#a6a6a6"/>
+<text x="562.13" y="1128" font-size="12.5" font-weight="400" text-anchor="end" fill="#777777" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">the Seed where the owner first placed it: faint grey dashed</text>
+<line x1="565.13" y1="1206.5" x2="870" y2="1174" stroke="#3b5775" stroke-width="1" fill="none"/>
+<circle cx="870" cy="1174" r="2.4" stroke="none" stroke-width="1" fill="#3b5775"/>
+<text x="562.13" y="1220" font-size="12.5" font-weight="400" text-anchor="end" fill="#3b5775" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">hung footswitch boards (blue dotted), unchanged</text>
+<line x1="2010.47" y1="327" x2="1674.93" y2="439.91" stroke="#a6a6a6" stroke-width="1" fill="none"/>
+<circle cx="1674.93" cy="439.91" r="2.4" stroke="none" stroke-width="1" fill="#a6a6a6"/>
+<text x="2013.47" y="323" font-size="12.5" font-weight="400" text-anchor="start" fill="#777777" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">old 16 mm pot can, Ø16.5 (RV16AF-41; placement-rules.json:40): faint dashed</text>
+<line x1="2010.47" y1="488" x2="1671.09" y2="507" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="1671.09" cy="507" r="2.4" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<text x="2013.47" y="484" font-size="12.5" font-weight="700" text-anchor="start" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">new pot PTV09A-6: body 10 x 12 sits on the board (G329)</text>
+<line x1="2010.47" y1="580" x2="1658.56" y2="599" stroke="#1f6f8b" stroke-width="1" fill="none"/>
+<circle cx="1658.56" cy="599" r="2.4" stroke="none" stroke-width="1" fill="#1f6f8b"/>
+<text x="2013.47" y="576" font-size="12.5" font-weight="700" text-anchor="start" fill="#1f6f8b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">codec_path zone (underside, codec parts): front edge y 54.19 -> 50.36 (I-5)</text>
+<line x1="2010.47" y1="741" x2="1671.09" y2="777.93" stroke="#6a3d9a" stroke-width="1" fill="none"/>
+<circle cx="1671.09" cy="777.93" r="2.4" stroke="none" stroke-width="1" fill="#6a3d9a"/>
+<text x="2013.47" y="737" font-size="12.5" font-weight="700" text-anchor="start" fill="#6a3d9a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">front row y 49 -> 45.559, 3.441 toward the rear wall (G331)</text>
+<line x1="2010.47" y1="838.5" x2="1633.72" y2="740.55" stroke="#a8772a" stroke-width="1" fill="none"/>
+<circle cx="1633.72" cy="740.55" r="2.4" stroke="none" stroke-width="1" fill="#a8772a"/>
+<text x="2013.47" y="852" font-size="12.5" font-weight="400" text-anchor="start" fill="#a8772a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">buttons turned a quarter turn (G331): brown pads; old pads grey dashed</text>
+<line x1="2010.47" y1="967" x2="1918.34" y2="967" stroke="#555555" stroke-width="1" fill="none"/>
+<circle cx="1918.34" cy="967" r="2.4" stroke="none" stroke-width="1" fill="#555555"/>
+<text x="2013.47" y="967" font-size="12.5" font-weight="400" text-anchor="start" fill="#555555" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">main board outline (grey dashed), unchanged</text>
+<text x="40" y="1342.22" font-size="18" font-weight="700" text-anchor="start" fill="#1b1b1b">2. The parts that must leave the top face: the board is now 8.4 below the lid instead of 10.7, so the top-face limit drops from 9.7 to 7.4 (R-2)</text>
+<line x1="150" y1="1669.42" x2="2520" y2="1669.42" stroke="#7fae7f" stroke-width="4" fill="none"/>
+<text x="40" y="1673.42" font-size="12" font-weight="400" text-anchor="start" fill="#3d6b3d" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">board top face</text>
+<line x1="40" y1="1456.02" x2="2520" y2="1456.02" stroke="#a6a6a6" stroke-width="1.4" fill="none" stroke-dasharray="8,5"/>
+<text x="40" y="1450.02" font-size="12.5" font-weight="400" text-anchor="start" fill="#777777">old top-face limit 9.7 (placement-rules.json:32): faint dashed</text>
+<line x1="40" y1="1506.62" x2="2520" y2="1506.62" stroke="#c62828" stroke-width="2" fill="none"/>
+<text x="40" y="1522.62" font-size="12.5" font-weight="700" text-anchor="start" fill="#c62828">new top-face limit 7.4 (R-2): solid red</text>
+<rect x="424.01" y="1613.54" width="167.64" height="55.88" stroke="#1b1b1b" stroke-width="1.2" fill="#3a3a3a" fill-opacity="0.85"/>
+<line x1="451.95" y1="1613.54" x2="451.95" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="507.83" y1="1613.54" x2="507.83" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="563.71" y1="1613.54" x2="563.71" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<rect x="426.21" y="1479.34" width="107.36" height="134.2" stroke="#1b1b1b" stroke-width="1.2" fill="#2b4d8c" fill-opacity="0.55"/>
+<rect x="420.01" y="1479.34" width="175.64" height="27.28" stroke="#c62828" stroke-width="2" fill="#c62828" fill-opacity="0.25"/>
+<text x="507.83" y="1469.34" font-size="12.5" font-weight="700" text-anchor="middle" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">8.64 tall: 1.24 over 7.4</text>
+<text x="507.83" y="1695.42" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J8  input selector, left</text>
+<text x="507.83" y="1715.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1x03 header with shunt (heights.ts:78)</text>
+<text x="507.83" y="1733.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">page audio_in</text>
+<text x="507.83" y="1751.42" font-size="12" font-weight="400" text-anchor="middle" fill="#8a1c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">today: NOT PLACED on the board</text>
+<rect x="699.68" y="1613.54" width="167.64" height="55.88" stroke="#1b1b1b" stroke-width="1.2" fill="#3a3a3a" fill-opacity="0.85"/>
+<line x1="727.62" y1="1613.54" x2="727.62" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="783.5" y1="1613.54" x2="783.5" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="839.38" y1="1613.54" x2="839.38" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<rect x="701.88" y="1479.34" width="107.36" height="134.2" stroke="#1b1b1b" stroke-width="1.2" fill="#2b4d8c" fill-opacity="0.55"/>
+<rect x="695.68" y="1479.34" width="175.64" height="27.28" stroke="#c62828" stroke-width="2" fill="#c62828" fill-opacity="0.25"/>
+<text x="783.5" y="1469.34" font-size="12.5" font-weight="700" text-anchor="middle" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">8.64 tall: 1.24 over 7.4</text>
+<text x="783.5" y="1695.42" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J9  input selector, right</text>
+<text x="783.5" y="1715.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1x03 header with shunt (heights.ts:78)</text>
+<text x="783.5" y="1733.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">page audio_in</text>
+<text x="783.5" y="1751.42" font-size="12" font-weight="400" text-anchor="middle" fill="#8a1c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">today: NOT PLACED on the board</text>
+<rect x="975.35" y="1613.54" width="167.64" height="55.88" stroke="#1b1b1b" stroke-width="1.2" fill="#3a3a3a" fill-opacity="0.85"/>
+<line x1="1003.29" y1="1613.54" x2="1003.29" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="1059.17" y1="1613.54" x2="1059.17" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="1115.05" y1="1613.54" x2="1115.05" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<rect x="977.55" y="1479.34" width="107.36" height="134.2" stroke="#1b1b1b" stroke-width="1.2" fill="#2b4d8c" fill-opacity="0.55"/>
+<rect x="971.35" y="1479.34" width="175.64" height="27.28" stroke="#c62828" stroke-width="2" fill="#c62828" fill-opacity="0.25"/>
+<text x="1059.17" y="1469.34" font-size="12.5" font-weight="700" text-anchor="middle" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">8.64 tall: 1.24 over 7.4</text>
+<text x="1059.17" y="1695.42" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J10  output selector, left</text>
+<text x="1059.17" y="1715.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1x03 header with shunt (heights.ts:78)</text>
+<text x="1059.17" y="1733.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">page audio_out</text>
+<text x="1059.17" y="1751.42" font-size="12" font-weight="400" text-anchor="middle" fill="#8a1c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">today: NOT PLACED on the board</text>
+<rect x="1251.01" y="1613.54" width="167.64" height="55.88" stroke="#1b1b1b" stroke-width="1.2" fill="#3a3a3a" fill-opacity="0.85"/>
+<line x1="1278.95" y1="1613.54" x2="1278.95" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="1334.83" y1="1613.54" x2="1334.83" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="1390.71" y1="1613.54" x2="1390.71" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<rect x="1253.21" y="1479.34" width="107.36" height="134.2" stroke="#1b1b1b" stroke-width="1.2" fill="#2b4d8c" fill-opacity="0.55"/>
+<rect x="1247.01" y="1479.34" width="175.64" height="27.28" stroke="#c62828" stroke-width="2" fill="#c62828" fill-opacity="0.25"/>
+<text x="1334.83" y="1469.34" font-size="12.5" font-weight="700" text-anchor="middle" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">8.64 tall: 1.24 over 7.4</text>
+<text x="1334.83" y="1695.42" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J11  output selector, right</text>
+<text x="1334.83" y="1715.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1x03 header with shunt (heights.ts:78)</text>
+<text x="1334.83" y="1733.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">page audio_out</text>
+<text x="1334.83" y="1751.42" font-size="12" font-weight="400" text-anchor="middle" fill="#8a1c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">today: NOT PLACED on the board</text>
+<rect x="1554.62" y="1613.54" width="111.76" height="55.88" stroke="#1b1b1b" stroke-width="1.2" fill="#3a3a3a" fill-opacity="0.85"/>
+<line x1="1582.56" y1="1613.54" x2="1582.56" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="1638.44" y1="1613.54" x2="1638.44" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<rect x="1550.62" y="1485.05" width="119.76" height="21.56" stroke="#c62828" stroke-width="2" fill="#c62828" fill-opacity="0.25"/>
+<text x="1610.5" y="1475.05" font-size="12.5" font-weight="700" text-anchor="middle" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">8.38 tall: 0.98 over 7.4</text>
+<text x="1610.5" y="1695.42" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J12  footswitch 1 lead</text>
+<text x="1610.5" y="1715.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1x02 lead header (heights.ts:70)</text>
+<text x="1610.5" y="1733.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">page panel</text>
+<text x="1610.5" y="1751.42" font-size="12" font-weight="400" text-anchor="middle" fill="#8a1c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">today: NOT PLACED on the board</text>
+<rect x="1830.29" y="1613.54" width="111.76" height="55.88" stroke="#1b1b1b" stroke-width="1.2" fill="#3a3a3a" fill-opacity="0.85"/>
+<line x1="1858.23" y1="1613.54" x2="1858.23" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<line x1="1914.11" y1="1613.54" x2="1914.11" y2="1485.06" stroke="#b08a2a" stroke-width="3" fill="none"/>
+<rect x="1826.29" y="1485.05" width="119.76" height="21.56" stroke="#c62828" stroke-width="2" fill="#c62828" fill-opacity="0.25"/>
+<text x="1886.17" y="1475.05" font-size="12.5" font-weight="700" text-anchor="middle" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">8.38 tall: 0.98 over 7.4</text>
+<text x="1886.17" y="1695.42" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J14  footswitch 2 lead</text>
+<text x="1886.17" y="1715.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1x02 lead header (heights.ts:70)</text>
+<text x="1886.17" y="1733.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">page panel</text>
+<text x="1886.17" y="1751.42" font-size="12" font-weight="400" text-anchor="middle" fill="#8a1c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">today: NOT PLACED on the board</text>
+<rect x="2217" y="1427.42" width="110" height="242" stroke="#1b1b1b" stroke-width="1.4" fill="#4a5f7a" fill-opacity="0.45" stroke-dasharray="6,3"/>
+<rect x="2213" y="1427.42" width="118" height="79.2" stroke="#c62828" stroke-width="2" fill="#c62828" fill-opacity="0.25" stroke-dasharray="5,3"/>
+<text x="2272" y="1417.42" font-size="12.5" font-weight="700" text-anchor="middle" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">height NOT ON RECORD; nominal 11.0: 3.60 over 7.4</text>
+<text x="2272" y="1695.42" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">eleven 5 x 11 electrolytics</text>
+<text x="2272" y="1715.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">power: C1 C4 C6 C8</text>
+<text x="2272" y="1733.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">audio_in: C20 C22</text>
+<text x="2272" y="1751.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">audio_out: C26 C30 C32 C34 C35</text>
+<text x="2272" y="1769.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">case 5 x 11 nominal (parts/electrolytic-10uf-... and -22uf-...json:37);</text>
+<text x="2272" y="1787.42" font-size="12" font-weight="400" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">seated height OPEN (heights.ts:157); drawn dashed at 11.0</text>
+<text x="2272" y="1805.42" font-size="12" font-weight="400" text-anchor="middle" fill="#8a1c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">today: NONE PLACED by the committed board</text>
+<text x="40" y="1849.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">Where each is today: the committed board (drafted/.../h7-seed-prototype.kicad_pcb) does not place 17 of these 17; each is parked outside the box (inside x 0..112.66, y 0..87.16), at KiCad x, y:</text>
+<text x="40" y="1868.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">   J8 (199.09, 54.20), J9 (204.69, 54.20), J10 (210.29, 54.20), J11 (215.90, 54.20), J12 (221.50, 54.20), J14 (236.59, 54.20), C1 (176.96, 3.38), C4 (199.86, 3.38), C6 (218.36, 3.38),</text>
+<text x="40" y="1887.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">   C8 (233.66, 3.38), C20 (182.26, 24.27), C22 (197.56, 24.27), C26 (234.06, 24.27), C30 (123.02, 34.88), C32 (138.26, 34.88), C34 (153.56, 34.88), C35 (161.26, 34.88).</text>
+<text x="40" y="1906.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">All seventeen must leave the top face whichever option below is chosen (proposal.md:311-313); the choice is only where on the underside they go.</text>
+<text x="40" y="1925.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">J20 (8.64) and J21 (8.38) are over 7.4 too; they are already on the underside in the underside_jumpers block (R28), and stay there (proposal.md:71).</text>
+<text x="40" y="1944.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">Not on record and drawn as a convention: a post's section (a line), a shunt's length (across two posts), an electrolytic's seated height (its nominal 11.0, dashed).</text>
+<text x="40" y="2013.42" font-size="18" font-weight="700" text-anchor="start" fill="#1b1b1b">3. For the owner to choose: where on the underside those seventeen parts go (proposal.md:308-365). The two options are drawn alike; neither is marked.</text>
+<text x="40" y="2035.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">Both plans: the board from above, through it; the underside zones at their new bounds; the audio_in and audio_out zones (top face, unchanged) grey dotted.</text>
+<text x="40" y="2069.42" font-size="15" font-weight="700" text-anchor="start" fill="#1b1b1b">Option 1: all into the central underside_tall zone (x 24.10..56.00, y 4.00..50.36, 1,479 mm2)</text>
+<text x="40" y="2089.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">In plain words: every part that no longer fits on top goes into the one underside rectangle in the middle of the board, with the TO-220 regulator and the 8 mm cans.</text>
+<rect x="40" y="2170.92" width="1171.6" height="916.6" stroke="none" stroke-width="1" fill="#b9b9b9"/>
+<rect x="62.5" y="2193.42" width="1126.6" height="871.6" stroke="#777777" stroke-width="1" fill="#ffffff"/>
+<path d="M158.3,2203.42 L419.15,2203.42 L419.15,2199.92 L524.65,2199.92 L524.65,2203.42 L594.9,2203.42 L594.9,2199.42 L633.9,2199.42 L633.9,2203.42 L677.9,2203.42 L677.9,2199.42 L716.9,2199.42 L716.9,2203.42 L734.9,2203.42 L734.9,2199.42 L773.9,2199.42 L773.9,2203.42 L817.9,2203.42 L817.9,2199.42 L856.9,2199.42 L856.9,2203.42 L1093.3,2203.42 L1093.3,2289.22 L1174.1,2289.22 L1174.1,2969.22 L1093.3,2969.22 L1093.3,3050.02 L158.3,3050.02 L158.3,2969.22 L77.5,2969.22 L77.5,2289.22 L158.3,2289.22 L158.3,2203.42 Z" stroke="#555555" stroke-width="1.2" fill="none" stroke-dasharray="3,3"/>
+<rect x="303.51" y="2233.44" width="319" height="463.58" stroke="#c25a00" stroke-width="2" fill="#c25a00" fill-opacity="0.05"/>
+<rect x="622.51" y="2233.44" width="325.69" height="463.58" stroke="#1f6f8b" stroke-width="2" fill="#1f6f8b" fill-opacity="0.05"/>
+<rect x="363.05" y="2704.33" width="528.12" height="188.83" stroke="#2f7d3a" stroke-width="2" fill="#2f7d3a" fill-opacity="0.08"/>
+<rect x="812.22" y="2199.42" width="361.88" height="552.89" stroke="#666666" stroke-width="1.2" fill="none" stroke-dasharray="2,3"/>
+<rect x="77.5" y="2199.42" width="350.91" height="552.89" stroke="#666666" stroke-width="1.2" fill="none" stroke-dasharray="2,3"/>
+<text x="625.8" y="2187.42" font-size="11" font-weight="700" text-anchor="middle" fill="#1b1b1b">rear wall</text>
+<text x="625.8" y="3084.02" font-size="11" font-weight="700" text-anchor="middle" fill="#1b1b1b">front wall (player side)</text>
+<text x="313.51" y="2685.02" font-size="11" font-weight="700" text-anchor="start" fill="#c25a00" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">underside_tall</text>
+<text x="632.51" y="2685.02" font-size="11" font-weight="700" text-anchor="start" fill="#1f6f8b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">codec_path</text>
+<text x="373.05" y="2881.16" font-size="11" font-weight="700" text-anchor="start" fill="#2f7d3a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">seed zone</text>
+<text x="1164.1" y="2778.31" font-size="11" font-weight="400" text-anchor="end" fill="#555555" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">audio_in zone (top face)</text>
+<text x="87.5" y="2778.31" font-size="11" font-weight="400" text-anchor="start" fill="#555555" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">audio_out zone (top face)</text>
+<rect x="303.51" y="2233.44" width="319" height="463.58" stroke="#e0a800" stroke-width="3" fill="#e0a800" fill-opacity="0.35"/>
+<text x="314.5" y="2493.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">all 17 parts here,</text>
+<text x="314.5" y="2513.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">beside the 10 parts</text>
+<text x="314.5" y="2533.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">already in it</text>
+<text x="40" y="3121.52" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b">Filled amber: where the parts go in this option, the underside_tall zone.</text>
+<text x="40" y="3141.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">- Zone fill, bare courtyards: 754 + 165.2 + 332.75 = 1,251.95 of 1,479 mm2, 85 %.</text>
+<text x="40" y="3159.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">- J8 J9 C20 C22 leave the input side (audio_in runs from x 74.97) and share one zone with the output parts: that breaks the approved inputs-right / outputs-left rule</text>
+<text x="40" y="3177.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">(proposal.md:322-324).</text>
+<text x="40" y="3195.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">- Whether a finger reaches a shunt 8.64 tall among the 13.0 cans and the 17.01 TO-220 is not on record.</text>
+<text x="1301.6" y="2069.42" font-size="15" font-weight="700" text-anchor="start" fill="#1b1b1b">Option 2: on the underside, near their own circuits, unzoned (as R28 did for J20 and J21)</text>
+<text x="1301.6" y="2089.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">In plain words: each part flips to the underside and is meant to stay near its own circuit - the input parts under the input side, the output parts under the output side.</text>
+<text x="1301.6" y="2107.42" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">No rectangle is drawn for them.</text>
+<rect x="1301.6" y="2170.92" width="1171.6" height="916.6" stroke="none" stroke-width="1" fill="#b9b9b9"/>
+<rect x="1324.1" y="2193.42" width="1126.6" height="871.6" stroke="#777777" stroke-width="1" fill="#ffffff"/>
+<path d="M1419.9,2203.42 L1680.75,2203.42 L1680.75,2199.92 L1786.25,2199.92 L1786.25,2203.42 L1856.5,2203.42 L1856.5,2199.42 L1895.5,2199.42 L1895.5,2203.42 L1939.5,2203.42 L1939.5,2199.42 L1978.5,2199.42 L1978.5,2203.42 L1996.5,2203.42 L1996.5,2199.42 L2035.5,2199.42 L2035.5,2203.42 L2079.5,2203.42 L2079.5,2199.42 L2118.5,2199.42 L2118.5,2203.42 L2354.9,2203.42 L2354.9,2289.22 L2435.7,2289.22 L2435.7,2969.22 L2354.9,2969.22 L2354.9,3050.02 L1419.9,3050.02 L1419.9,2969.22 L1339.1,2969.22 L1339.1,2289.22 L1419.9,2289.22 L1419.9,2203.42 Z" stroke="#555555" stroke-width="1.2" fill="none" stroke-dasharray="3,3"/>
+<rect x="1565.11" y="2233.44" width="319" height="463.58" stroke="#c25a00" stroke-width="2" fill="#c25a00" fill-opacity="0.05"/>
+<rect x="1884.11" y="2233.44" width="325.69" height="463.58" stroke="#1f6f8b" stroke-width="2" fill="#1f6f8b" fill-opacity="0.05"/>
+<rect x="1624.65" y="2704.33" width="528.12" height="188.83" stroke="#2f7d3a" stroke-width="2" fill="#2f7d3a" fill-opacity="0.08"/>
+<rect x="2073.82" y="2199.42" width="361.88" height="552.89" stroke="#666666" stroke-width="1.2" fill="none" stroke-dasharray="2,3"/>
+<rect x="1339.1" y="2199.42" width="350.91" height="552.89" stroke="#666666" stroke-width="1.2" fill="none" stroke-dasharray="2,3"/>
+<text x="1887.4" y="2187.42" font-size="11" font-weight="700" text-anchor="middle" fill="#1b1b1b">rear wall</text>
+<text x="1887.4" y="3084.02" font-size="11" font-weight="700" text-anchor="middle" fill="#1b1b1b">front wall (player side)</text>
+<text x="1575.11" y="2685.02" font-size="11" font-weight="700" text-anchor="start" fill="#c25a00" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">underside_tall</text>
+<text x="1894.11" y="2685.02" font-size="11" font-weight="700" text-anchor="start" fill="#1f6f8b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">codec_path</text>
+<text x="1634.65" y="2881.16" font-size="11" font-weight="700" text-anchor="start" fill="#2f7d3a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">seed zone</text>
+<text x="2425.7" y="2778.31" font-size="11" font-weight="400" text-anchor="end" fill="#555555" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">audio_in zone (top face)</text>
+<text x="1349.1" y="2778.31" font-size="11" font-weight="400" text-anchor="start" fill="#555555" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">audio_out zone (top face)</text>
+<rect x="2073.82" y="2199.42" width="361.88" height="552.89" stroke="#e0a800" stroke-width="3" fill="#e0a800" fill-opacity="0.35"/>
+<rect x="1339.1" y="2199.42" width="350.91" height="552.89" stroke="#e0a800" stroke-width="3" fill="#e0a800" fill-opacity="0.35"/>
+<text x="2218.82" y="2493.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">under audio_in:</text>
+<text x="2218.82" y="2513.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">889 mm2 room,</text>
+<text x="2218.82" y="2533.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">220 outside</text>
+<text x="2218.82" y="2553.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">every zone;</text>
+<text x="2218.82" y="2573.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">need 121.5</text>
+<text x="1350.1" y="2493.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">under audio_out:</text>
+<text x="1350.1" y="2513.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">756 mm2 room,</text>
+<text x="1350.1" y="2533.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">145 outside</text>
+<text x="1350.1" y="2553.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">every zone;</text>
+<text x="1350.1" y="2573.42" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">need 212.25</text>
+<text x="1301.6" y="3121.52" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b">Filled amber: the areas the proposal measured, under the audio_in and audio_out zones; no zone holds the parts there.</text>
+<text x="1301.6" y="3141.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">- Under audio_in: 889 mm2, 220 outside every underside zone; need 121.5 (J8 J9 C20 C22) (proposal.md:356-358).</text>
+<text x="1301.6" y="3159.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">- Under audio_out: 756 mm2, 145 outside every underside zone; need 212.25 (J10 J11 C26 C30 C32 C34 C35), more than the 145 (proposal.md:359-361).</text>
+<text x="1301.6" y="3177.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">- Nothing confines them: the inputs-right / outputs-left separation is expected from the placer, not enforced (proposal.md:350-352).</text>
+<text x="1301.6" y="3195.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">- Power caps C1 C4 C6 C8 (121.0) and J12 J14 (43.2) near their nets: room not measured (proposal.md:362).</text>
+<text x="40" y="3273.52" font-size="18" font-weight="700" text-anchor="start" fill="#1b1b1b">4. Side section: the board's depth under the lid, the top-face limit, and the room under the board, old and new (R-2, R-5), with J8 to scale</text>
+<rect x="370" y="3333.52" width="1565" height="45" stroke="#1b1b1b" stroke-width="1" fill="#b9b9b9"/>
+<rect x="1890" y="3378.52" width="45" height="650" stroke="#1b1b1b" stroke-width="1" fill="#b9b9b9"/>
+<rect x="370" y="3998.52" width="1440" height="24" stroke="#1b1b1b" stroke-width="1" fill="#cfcfcf"/>
+<rect x="1810" y="3938.52" width="80" height="84" stroke="#1b1b1b" stroke-width="1" fill="#cfcfcf"/>
+<rect x="370" y="3378.52" width="1520" height="20" stroke="none" stroke-width="1" fill="#f3c9c9" fill-opacity="0.6"/>
+<text x="390" y="3361.02" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b">lid (top panel) 2.25: its inner face is depth 0</text>
+<text x="1870" y="3393.52" font-size="12" font-weight="400" text-anchor="end" fill="#8a1c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">the 1 mm tolerance under the lid (MC:285), the same before and after</text>
+<rect x="370" y="3592.52" width="1520" height="32" stroke="#a6a6a6" stroke-width="1.4" fill="#efefef" stroke-dasharray="6,4"/>
+<rect x="370" y="3546.52" width="1520" height="32" stroke="#1b1b1b" stroke-width="1.4" fill="#7fae7f" fill-opacity="0.75"/>
+<rect x="530" y="3495.71" width="152.4" height="50.8" stroke="#1b1b1b" stroke-width="1.2" fill="#3a3a3a" fill-opacity="0.85"/>
+<rect x="532" y="3373.71" width="97.6" height="122" stroke="#1b1b1b" stroke-width="1.2" fill="#2b4d8c" fill-opacity="0.595"/>
+<rect x="522" y="3373.71" width="168.4" height="24.8" stroke="#c62828" stroke-width="2" fill="#c62828" fill-opacity="0.3"/>
+<rect x="1090" y="3578.52" width="152.4" height="50.8" stroke="#1b1b1b" stroke-width="1.2" fill="#3a3a3a" fill-opacity="0.85"/>
+<rect x="1092" y="3629.31" width="97.6" height="122" stroke="#1b1b1b" stroke-width="1.2" fill="#2b4d8c" fill-opacity="0.595"/>
+<line x1="410" y1="3378.52" x2="410" y2="3546.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="404" y1="3378.52" x2="416" y2="3378.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="404" y1="3546.52" x2="416" y2="3546.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="460" y1="3378.52" x2="460" y2="3592.52" stroke="#a6a6a6" stroke-width="1.6" fill="none" stroke-dasharray="5,3"/>
+<line x1="454" y1="3378.52" x2="466" y2="3378.52" stroke="#a6a6a6" stroke-width="1.6" fill="none"/>
+<line x1="454" y1="3592.52" x2="466" y2="3592.52" stroke="#a6a6a6" stroke-width="1.6" fill="none"/>
+<text x="400" y="3542.52" font-size="12.5" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">board now 8.4 below the lid</text>
+<text x="400" y="3606.52" font-size="12.5" font-weight="400" text-anchor="end" fill="#777777" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">was 10.7 (faint)</text>
+<line x1="500" y1="3398.52" x2="500" y2="3546.52" stroke="#c62828" stroke-width="1.6" fill="none"/>
+<line x1="494" y1="3398.52" x2="506" y2="3398.52" stroke="#c62828" stroke-width="1.6" fill="none"/>
+<line x1="494" y1="3546.52" x2="506" y2="3546.52" stroke="#c62828" stroke-width="1.6" fill="none"/>
+<line x1="518" y1="3398.52" x2="518" y2="3592.52" stroke="#a6a6a6" stroke-width="1.6" fill="none" stroke-dasharray="5,3"/>
+<line x1="512" y1="3398.52" x2="524" y2="3398.52" stroke="#a6a6a6" stroke-width="1.6" fill="none"/>
+<line x1="512" y1="3592.52" x2="524" y2="3592.52" stroke="#a6a6a6" stroke-width="1.6" fill="none"/>
+<text x="700.4" y="3446.52" font-size="12.5" font-weight="700" text-anchor="start" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">top-face limit now 7.4 (R-2)</text>
+<text x="700.4" y="3476.52" font-size="12" font-weight="400" text-anchor="start" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J8 on the top face: 8.64 tall, 1.24 over the limit,</text>
+<text x="700.4" y="3502.52" font-size="12" font-weight="400" text-anchor="start" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">its top 0.24 past the lid's inner face</text>
+<text x="774" y="3426.52" font-size="12" font-weight="400" text-anchor="start" fill="#777777" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">top-face limit was 9.7, from the old board (faint dashed); J8 fit under it</text>
+<text x="1250.4" y="3668.92" font-size="12" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">J8 on the underside (both options): 8.64 of the room</text>
+<line x1="1570" y1="3624.52" x2="1570" y2="3998.52" stroke="#a6a6a6" stroke-width="1.6" fill="none" stroke-dasharray="5,3"/>
+<line x1="1564" y1="3624.52" x2="1576" y2="3624.52" stroke="#a6a6a6" stroke-width="1.6" fill="none"/>
+<line x1="1564" y1="3998.52" x2="1576" y2="3998.52" stroke="#a6a6a6" stroke-width="1.6" fill="none"/>
+<line x1="1630" y1="3578.52" x2="1630" y2="3998.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="1624" y1="3578.52" x2="1636" y2="3578.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="1624" y1="3998.52" x2="1636" y2="3998.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="1550" y1="3978.52" x2="1810" y2="3978.52" stroke="#c62828" stroke-width="1.2" fill="none" stroke-dasharray="3,3"/>
+<text x="1558" y="3858.52" font-size="12.5" font-weight="400" text-anchor="end" fill="#777777" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">was 18.7</text>
+<text x="1642" y="3758.52" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">centre room now 21.0</text>
+<text x="1642" y="3790.52" font-size="12" font-weight="400" text-anchor="start" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">20.0 net of the 1 mm (R-5)</text>
+<line x1="1832" y1="3624.52" x2="1832" y2="3938.52" stroke="#a6a6a6" stroke-width="1.6" fill="none" stroke-dasharray="5,3"/>
+<line x1="1826" y1="3624.52" x2="1838" y2="3624.52" stroke="#a6a6a6" stroke-width="1.6" fill="none"/>
+<line x1="1826" y1="3938.52" x2="1838" y2="3938.52" stroke="#a6a6a6" stroke-width="1.6" fill="none"/>
+<line x1="1868" y1="3578.52" x2="1868" y2="3938.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="1862" y1="3578.52" x2="1874" y2="3578.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="1862" y1="3938.52" x2="1874" y2="3938.52" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+<line x1="1810" y1="3918.52" x2="1890" y2="3918.52" stroke="#c62828" stroke-width="1.2" fill="none" stroke-dasharray="3,3"/>
+<text x="1949" y="3818.52" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">within 4 of a wall (over the lip):</text>
+<text x="1949" y="3846.52" font-size="12.5" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">room now 18.0, 17.0 net (R-5)</text>
+<text x="1949" y="3874.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#777777" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">was 15.7 (faint dashed)</text>
+<text x="1949" y="3943.52" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">lip top 28.0 below the lid (MC:137)</text>
+<text x="1949" y="4003.52" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">back plate 31.0 below the lid (MC:138)</text>
+<text x="1949" y="3960.52" font-size="12" font-weight="400" text-anchor="start" fill="#c62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">red dotted: 1 mm short of each face (net)</text>
+<text x="1949" y="3567.52" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">board 1.6 thick (MC:50)</text>
+<text x="370" y="4052.52" font-size="12.5" font-weight="400" text-anchor="start" fill="#1b1b1b">Depth down from the lid's inner face, to scale (20 px per mm). Old faint grey and dashed, new solid. Not a cut through a particular place on the board.</text>
+<text x="40" y="4110.51" font-size="18" font-weight="700" text-anchor="start" fill="#1b1b1b">5. Which proposal item each drawn change is</text>
+<text x="40" y="4136.51" font-size="14" font-weight="700" text-anchor="start" fill="#1b1b1b">Drawn:</text>
+<text x="60" y="4156.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">R-2: the top-face height limit, 9.7 -> 7.4 (panels 2 and 4).</text>
+<text x="60" y="4175.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">R-5: the room under the board, 18.7 / 15.7 -> 21.0 / 18.0, judged as 20.0 / 17.0 net of the 1 mm tolerance (panel 4).</text>
+<text x="60" y="4194.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">I-2, M2, M3, M7 and "For the owner to choose": the six headers and eleven 5 x 11 electrolytics leave the top face; where they go is option 1 or option 2 (panels 2 and 3).</text>
+<text x="60" y="4213.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">I-4: the seed zone moves with the Seed, y 54.93..73.80 -> 51.09..69.98 (panel 1).</text>
+<text x="60" y="4232.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">I-5: the underside_tall and codec_path zones' front edge, y 54.19 -> 50.36, clear of the moved seed zone (panels 1 and 3).</text>
+<text x="60" y="4251.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">Already decided by the owner, not a proposal item: the pots, the buttons and the Seed where G329-G331 put them (panel 1).</text>
+<text x="40" y="4278.51" font-size="14" font-weight="700" text-anchor="start" fill="#1b1b1b">Text-only changes, nothing to draw:</text>
+<text x="60" y="4298.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">R-1: the list of owner-placed part pairs allowed to overlap names G331 instead of G324, drops "J2 under the front pots", and names the four pot-tab-over-jack-tab pairs.</text>
+<text x="60" y="4317.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">R-3: no part may sit under a pot body any more, because the new pot's body rests on the board (open: the axis boss).</text>
+<text x="60" y="4336.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">R-6: the source line for the fixed enclosure parts cites the owner's G330 and G331 pot and button positions.</text>
+<text x="60" y="4355.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">I-1: the Seed block's note says the Seed moved 3.834 toward the rear wall.</text>
+<text x="60" y="4374.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">I-3: the fixed-parts block's note cites G330 and G331.</text>
+<text x="60" y="4393.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">I-7: the same overlap list change as R-1.</text>
+<text x="40" y="4420.51" font-size="14" font-weight="700" text-anchor="start" fill="#1b1b1b">Other items, not drawn here:</text>
+<text x="60" y="4440.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">R-4: a part under a footswitch collar, 2.61 -> 0.31 tall (contingent on the open hung-board question).</text>
+<text x="60" y="4459.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">R-7, I-8, M4: the area and fill figures are re-measured after the board is regenerated; the new figures are not on record yet.</text>
+<text x="60" y="4478.51" font-size="13" font-weight="400" text-anchor="start" fill="#1b1b1b">M1: the sentence on anchor pairs the overlap check reports. I-6: the sentence on parts with no zone, 9.7 -> 7.4 and 15.7 -> 17.0 net.</text></svg>

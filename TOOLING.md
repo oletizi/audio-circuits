@@ -931,6 +931,317 @@ decide something this file does not answer:
 
 ---
 
+Board kinds: `perfboard` and `pcb` (design change C1)
+-------------------------------------------------------
+
+Every `boards/<board>/perfboard.json` declares a REQUIRED `"kind"`, with no
+default: a declaration that omitted it would be guessed into one kind or the
+other, and the two run different checks. `tools/perfboard/declaration.ts` refuses
+a missing or unknown kind naming the field.
+
+- **`"perfboard"`** is a hand-built stripboard with a VeroRoute layout. It
+  requires `"vrt"`, and its `make check` is unchanged: `veroroute`,
+  `netlist-agrees`, `wiring`, `scaffold-membership`, then
+  `tools/cli/perfboard.ts check`.
+- **`"pcb"`** is a board whose artifact is a KiCad design with no VeroRoute
+  layout. It must NOT declare `"vrt"` (a layout field on a board with no layout is
+  a contradiction, so it refuses). Its `make check` runs `netlist-agrees` (the
+  usual notice when no schematic is declared) and then `bun test
+  tests/circuits/<board>.test.ts`. **That test file is required for a `pcb` board
+  whether or not `sch` is declared**, and `make check` fails naming it when it
+  is absent. A `pcb` board never runs `veroroute`, `wiring`,
+  `scaffold-membership` or `tools/cli/perfboard.ts check`; each of the verbs
+  that act on a layout (`cuts`, `import`, `update`, `stripboard`, `edit`,
+  `guide`, `place`, `adopt`, `scaffold-membership`, `check`) refuses on a
+  `pcb` board, naming the verb and the kind.
+
+`make/board.mk` reads the kind through the declaration loader
+(`bun tools/cli/perfboard.ts board-info --field kind`), never by grepping JSON.
+The routing is tested by `tests/perfboard/board-kind-make.test.ts`.
+
+---
+
+Drawing a board that has never had a schematic (design change C2)
+------------------------------------------------------------------
+
+`make draw` verifies the intent's net partition against the board's committed
+netlist export before it drafts. A `pcb` board whose schematic is the thing being
+drafted has no such export, so for a `pcb` board that declares no `"netlist"` the
+verb SKIPS that step, continues to draft and render, and prints a block starting
+`NO INDEPENDENT NETLIST:` saying the pre-draft partition check did not run, that
+there is no schematic to export one from, and that the binding check is the
+drafted page's own `kicad-cli` export compared with the model
+(`tests/circuits/drafted-kicad-round-trip.test.ts`) once the page is committed.
+It does NOT write a netlist derived from the model to stand in: a check that
+compares the model with a copy of itself cannot fail. A perfboard board with no
+`netlist` still refuses, and a `pcb` board that declares one still runs the check.
+The step lives in `tools/draught/draw-partition.ts`; the tests are
+`tests/draught/draw-board-kind.test.ts`.
+
+**When the model has legitimately changed (a `pcb` board with a bound page).**
+Once a `pcb` board declares `"sch"`/`"netlist"` as the previous drafted page and
+that page's `kicad-cli` export, the netlist is no longer independent of the
+page: it is an export of the previous page. The next `make draw` after a model
+change then refuses, because the new intent no longer matches that export. The
+refusal states both causes: the model moved on and the page is stale, or the model
+is wrong. To tell them apart, compare the model change against its source (the
+spec or datasheet). If the model change is the intended one, draft again with the
+declaration's `netlist` pointed at nothing to compare (remove `sch`/`netlist` for
+that draft, so the NO INDEPENDENT NETLIST block prints), repair and commit the
+new page, then re-declare `sch`/`netlist` as an export of the new page. The
+registered page tests (`tests/circuits/drafted-kicad-round-trip.test.ts`) are off
+while the declaration is removed, so run them by hand before committing.
+
+Two notices follow from the same rule, that a skipped check must never look like a
+passing one. `make/board.mk`'s `netlist-agrees` passes `--kind` to
+`schematic-notice`, and for a `pcb` board the notice says no layout check exists
+and that the board's own `tests/circuits/<board>.test.ts` is what runs, instead of
+the perfboard wording ("the check below still ran, against the layout"). And the
+repo-root `perfboard.ts check` walk prints a `SKIP <board>: kind "pcb" has no
+VeroRoute layout; its check is make -C boards/<board> check` line for each `pcb`
+board; that line is not an `ok` and does not change the exit status.
+
+---
+
+Multi-page drawing (design change C3)
+-------------------------------------
+
+A board too large for one page is drawn **one page per functional block**, each block an
+`include()`d sub-network of the model (`Network.blocks`), assembled into ONE hierarchical KiCad
+project: a root sheet holding one sheet per block, each block's ports drawn as hierarchical
+labels on its own page, joined on the root. **`kicad-cli`'s export of the assembled root is the
+evidence of how the pages connect.** It was built and checked on a two-block test board,
+`tests/fixtures/two-block-board/`, which is test data and never sent for review.
+
+**Whether a board is multi-page is read from its circuit module, never guessed.** The module
+exports `drawingPages()`, built by `tools/draught/drawing-pages.ts`'s `drawingPagesFromNetwork`
+from the `Network`, the board-wide `DESIGNATORS` and `PIN_NUMBERS`, and one caption per block. A
+module exporting it beside `drawingIntent()`, or a board also named in `COMMITTED_INTENT`,
+refuses. The declaration (`tools/perfboard/declaration.ts`) says nothing new: a `pcb` board's
+`sch` names the ROOT `.kicad_sch` and its `netlist` is the root's export, exactly as a one-page
+board's name its one sheet and that sheet's export. There is no field saying "root".
+
+**What a page's intent carries, and the two choices it makes:**
+
+- **A private net is labelled by its UNPREFIXED model name.** `include()` names block `a`'s
+  private `FB` net `a_FB` in the model; its page labels it `FB`. Two blocks therefore carry the
+  same text for two different nets, which is safe **only because a private net's label is LOCAL
+  to its sheet**. `tests/draught/drawing-pages.test.ts` tests the choice, and the fixture's
+  negative control 3 is written against it.
+- **A port net is labelled by its PORT name** - the name the block uses for it, which is also the
+  root sheet pin's name. The root's label names the PARENT net the port is bound to; the two
+  differ whenever an `include()` renames.
+- **Every net on a page is `kind: "signal"`, so copperhead draws no power symbol on a block
+  page.** copperhead infers ground and power from a net's NAME (its report says
+  `GND=ground~ (~=inferred from the net name)`), and a KiCad power symbol joins every sheet of a
+  hierarchy by name - a block's `GND` drawn as a symbol would reach the other pages without going
+  through the root, so the root's wiring for it could be deleted and the round trip would not
+  notice. `signal` is copperhead's documented override. The cost: ground and rails on a block page
+  are labelled wires, not symbols.
+- **A port reaching ONE pin of its block is left out of the intent**, because copperhead refuses a
+  net with one endpoint; its hierarchical label goes on that pin. Each page's `ports` lists every
+  port with its parent net, its pins and whether copperhead drafts it.
+
+**`make draw` on such a board** drafts each page into `build/draw/<board>/<block>/<block>.kicad_sch`,
+its intent beside that directory at `build/draw/<board>/<block>.intent.json`, and re-papers,
+renders and measures each one (`tools/draught/draw-pages.ts`). The pre-draft partition check
+runs **per block**, against the model's committed netlist restricted to that block's parts
+(`verifyPageAgainstModel`, `tools/draught/draw-draft.ts`); with no netlist declared, the C2
+`NO INDEPENDENT NETLIST:` block prints **once for the board**. It stops where `make draw` always
+stops: each page is a copperhead draft with copperhead's labels.
+
+**The repair adds two op-lists that a one-page board does not have**, committed and replayed like
+any other (step 5.5):
+
+- **per block, `tools/draught/hierarchical-labels.ts`**: on each port net, every copperhead label
+  of the port's text is deleted and ONE hierarchical label added at the first one's place (or on
+  the port's pin when copperhead drew none); further labels on that net become LOCAL labels of the
+  same text, which join the hierarchical one on the sheet (measured with `kicad-cli`). Every
+  GLOBAL label on a private net becomes local - copperhead marks a stubbed net global, and a global
+  label joins every sheet by name. **Deletes go by the label's uuid**, never by position: akcli's
+  `delete_object` on a point that misses is a "replay-safe note", not an error, so a missed match
+  would leave the global label silently. `hierarchical-labels.ts check` is the post-condition (one
+  hierarchical label per port, no global label), and the replay runs it.
+- **the root, `tools/draught/assemble-root.ts`**: its starting text (`blank`; the uuid is seeded
+  by the board's name because `akcli new` mints a random one, and the paper is US Letter from the
+  start), then an op-list (`ops`) with one `add_sheet` per block, one sheet pin per port, each pin
+  wired to a short stub ending in a LOCAL label that names the parent net. The arrangement is a
+  fixed rule that puts every sheet symbol inside US Letter's inner frame, clear of the title block
+  (`tools/draught/root-arrangement.ts`; ruling CR-MODULE-ROOT-FITS-LETTER). Each block is a cell
+  sized from its port count and the lengths of its texts. Cells are packed tallest first (ties in
+  `Network.blocks` order), each at the first free point, smallest y then x. Pins are 100 mil apart
+  in name order, down the west edge, or down both edges when one edge cannot hold them within the
+  frame (the h7 module's mcu, 90 ports). A board that cannot fit is refused, naming the block,
+  rather than drawn off the paper. It is not a layout judged from the circuit. akcli 0.22.0 writes
+  no justify on a sheet pin, and kicad-cli then centres a long pin name across the box edge
+  (measured), so the h7 module's repair justifies every root sheet pin into its box
+  (`draughting/repair/root_pin_justify.py`). The two-block fixture's root
+  is not justified: it is test data and is never sent for review.
+  `draughting/measure/paper_fit.py` does not measure a `(sheet ...)` box, so on a root,
+  `draughting/measure/root_sheets_fit.py` is the check that every sheet
+  symbol is on the paper.
+
+**The committed form** is `drafted/<circuit>/<board>/`: `<board>.kicad_sch` (the root),
+`<block>.kicad_sch` per block, one `RECORD.md` with a table row per sheet - the file name in backticks, its role
+(`root`, or `block <name>`), and its sha256 in backticks - and `repair/` with one directory per block plus
+`root/` and one `replay.sh` that reaches every sha256. The test fixture keeps the same form under
+`tests/fixtures/two-block-board/drafted/`.
+
+**The binding check** is `registerDraftedProjectTests` (`tests/circuits/drafted-project.ts`,
+re-exported from `drafted-sheet.ts`): it exports the ROOT with `kicad-cli` and runs
+`compareSheetToModel` on the whole board model, asserts every model component is drawn exactly
+once across the sheets under its designator and on its own block's sheet, and checks every
+sheet's sha256 against `RECORD.md`. `drafted-kicad-round-trip.test.ts`'s `PROJECTS` list asserts
+the committed root export says what a fresh one says. **The three negative controls**
+(`tests/circuits/two-block-project.test.ts`) edit a copy of the assembled fixture and each must
+fail the round trip: deleting one sheet pin's wire at the root; swapping two sheet pins' wires;
+and drawing both blocks' private `FB` as a GLOBAL label of the same text `FB`, which merges
+`a_FB` and `b_FB`. The positive controls: the unedited copy passes, and the two LOCAL `FB` labels
+stay two nets.
+
+**What a block page shares with a one-page board** is everything after the intent: the same
+draft, re-paper, render and measurement sequence (`tools/draught/draw-sheet.ts`, moved out of
+`tools/cli/draw.ts` unchanged - `tests/draught/draw-pages.test.ts` holds a one-page draft, the
+transistor-preamp staged board's since the h7 carrier became block-composed, to its measured
+sha256), the same
+repair loop and repair classes, the same project symbol libraries (C4), US Letter, and the same
+rule that no measurement withholds a page. **What is new** is the per-block intent, the
+per-block partition check, the two op-lists above, the root sheet, and the project-level check.
+
+**The page tools a multi-page board is repaired and checked with are in `draughting/pages/`**,
+shared by every such board (moved there from `drafted/h7-platform/h7-module/repair/tools/` by the
+H7 pedal plan's Task 4, so the next board does not carry a third copy). Each takes the board's
+drafted directory, `drafted/<circuit>/<board>/`, as its first argument - never an environment
+variable - and reaches the board's model through `boards/<board>/perfboard.json`
+(`draughting/pages/board.ts`; the circuit module must export `DESIGNATORS`, `PIN_NUMBERS`,
+`drawingPages` and `PROJECT_SYMBOL_LIBRARY` or `PROJECT_SYMBOL_LIBRARIES` (C4), as
+`circuits/h7-platform/module-board.ts` does):
+
+- `sh draughting/pages/verify.sh <board-dir> <block> <sheet>`: one block page - its export against
+  its block of the model, each port's label on its port's pins, the PWR_FLAG homes, ERC alone and
+  under a one-block root, the `draughting/measure/` suite and the counts.
+- `sh draughting/pages/verify-root.sh <board-dir> [project-dir]`: the assembled project - the
+  root's export against the whole model, one PWR_FLAG per flagged net, each cross-page driver
+  cleared by its real driver, the root's ERC against the `.kicad_pro`'s exclusions, and the paper.
+- `sh draughting/pages/render.sh <sheet> <out-dir> [<page> | root]`, and
+  `sh draughting/pages/render-control.sh <board-dir> <block>`, its controls.
+- the repair steps a board's `replay.sh` runs: `ports.ts`, `net_strokes.py`, `place.py`, `pins.py`,
+  `text_edits.py` and `page.py` (`Wiring`, which takes the title block's date, revision and comment from the board), and,
+  for the root, `root-flags.ts`, `root_flag_refs.py` and `kicad-pro.ts`.
+
+**What stays with the board** is its data, in `<board-dir>/repair/tools/`: three declared tables,
+each under the ruling it names - `pwr-flag-homes.ts` (where each shared net's single PWR_FLAG
+lives), `cross-page-drivers.ts` (each net whose driver is on another page: a signal driver, or a
+`power_out` pin whose one-block stand-in is a PWR_FLAG) and
+`erc-allowances.ts` (each ERC error a page's check excuses) - and `title_block.py` (the date, revision and comment its
+pages' title blocks carry). The shared tools hold every table to the model on every run. **A
+missing table is refused**, naming the file and why it is not defaulted: an empty table would be
+a claim about the board that nobody made. Also with the board are its CONTROLS, which name its
+own pages, nets and pins (the h7 module's `erc-control.sh`, `root-control.sh` and
+`port-label-control.sh`), run through the shared tools.
+
+**What C3 does not cover:**
+
+- **One level only.** `include()` refuses a network that itself includes blocks, so there is no
+  nested hierarchy to draw.
+- **No `.kicad_pro` is written beside a project** by the C3 tooling. KiCad's defaults apply, the
+  sheet instances name the project `noname`, and ERC on the fixture's root ran with KiCad's default
+  severities (0 errors, 0 warnings). A board may commit one beside its root: the h7 module does,
+  carrying only its declared ERC exclusion (`docs/h7-platform/decisions.md`,
+  CR-MODULE-ROOT-PROJECT-FILE), and kicad-cli 10.0.5 honours a `.kicad_pro`'s `erc_exclusions`
+  (measured; `draughting/pages/kicad-pro.ts`, which writes it from the board's `erc-allowances.ts`).
+- **A sheet pin's type and a hierarchical label's shape are both `input`**, because that is the
+  shape akcli 0.22.0 writes a hierarchical label in; KiCad's connectivity ignores both.
+- **Ground and rails as labelled wires on a block page** is a consequence of refusing power
+  symbols, not a reviewed drawing choice. Whether a block page may draw a power symbol for a net
+  bound to a root net of the same name is open.
+
+---
+
+Project symbol libraries (design change C4)
+-------------------------------------------
+
+A part with no stock KiCad symbol is drawn from a project library: a committed
+`.kicad_sym` beside the circuit (the H7 platform's is
+`circuits/h7-platform/h7-platform.kicad_sym`). The circuit module exports its
+absolute path as `PROJECT_SYMBOL_LIBRARY`; `make draw` reads it
+(`tools/draught/draw-intent.ts` `projectSymbolLibrariesFor`). The nickname is the
+file name without `.kicad_sym`.
+
+- **A circuit drawing from several project libraries** exports `PROJECT_SYMBOL_LIBRARIES`
+  instead, a non-empty list of absolute paths in the order the `sym-lib-table` names them
+  (the h7 Seed bench: the h7-platform library and its own junction library, `h7_seed_bench`;
+  CR-BENCH-JUNCTION-SYMBOLS). Both exports, an empty list, or two files with one stem refuse.
+  `make draw` and the page tools (`draughting/pages/board.ts`, whose `libraryPin` picks the
+  library by nickname) read the export through one function, `projectSymbolLibrariesOf`;
+  `tests/draught/project-symbol-libraries.test.ts` holds it.
+
+- **The draft** gets a COPY of the library in its own directory (`build/draw/<board>/`)
+  and a `sym-lib-table` row `${KIPRJMOD}/<file>`, so the draft resolves by itself.
+- **The committed page** (`drafted/<circuit>/<board>/sym-lib-table`) references the
+  library IN PLACE in the repository, by a relative `${KIPRJMOD}/../../../circuits/...`
+  path, so there is one copy of each symbol. The repair's `replay.sh` makes that
+  table and requires it byte-identical to the committed one.
+- Every symbol is also embedded in the sheet. Proved end to end by
+  `tests/circuits/h7-project-symbol.test.ts`.
+
+---
+
+Packages with more than one unit (design change C6)
+---------------------------------------------------
+
+A package with more than one unit - a dual op-amp, a gate pack - is lowered to KiCad pin numbers
+from its OWN part, unit by unit: `part.symbolPins[<unit name>][<pin>]` for a unit's pin and
+`part.symbolPins.package[<pin>]` for a pin the package shares (a supply). A per-kind
+`PIN_NUMBERS[kind][pin]` cannot do it, because every section names its pins alike: both sections
+of a dual landed on section A's pins (issue 28, finding 1, both inputs on `U1.3`). **A single-unit
+part is unchanged** and keeps the per-kind path, even when it declares `symbolPins`.
+
+- **The lookup** is `lib/kicad/unit-pins.ts`'s `symbolPinTable`. It refuses a multi-unit component
+  with no `symbolPins`, naming the component and its units; a unit or package pin with no number; a
+  number for a pin the model lacks; a key that is neither a unit nor `package`; and one number given
+  to two pins.
+- **Wherever a component's pins are listed by one string, a unit pin of a multi-unit part is keyed
+  `<unit>/<pin>`** (`pinKey`): `everyPin`, `pinNumbersFromTable`, and the pin-number map
+  `compareSheetToModel` takes. Package pins and single-unit pins keep their own names, so every
+  existing map is unchanged.
+- **copperhead needs nothing new.** The intent names `REF.<number>`, and copperhead places each unit
+  of a multi-unit symbol as its own instance from the pin numbers.
+- **Reading a symbol unit by unit** is `symbolUnitPins` (`lib/kicad/symbol-library.ts`),
+  `{ unit, pins }[]` in unit order. The flat `symbolPins` and `symbolStrokeSegments` (the latter in
+  `lib/kicad/symbol-strokes.ts` since the h7 pedal final review's M2) still refuse a
+  multi-unit symbol: the first would merge the units' pins, and nothing on the drawing path needs
+  the second.
+- **The fixture** is `tests/fixtures/dual-opamp-board/`: one `Amplifier_Operational:TL072` with both
+  sections as buffers and its supplies, drafted by `make draw`'s program and committed with its
+  replay (no repair was needed). Test data, never sent for review. `tests/kicad/multi-unit.test.ts`
+  exports it fresh with `kicad-cli` and compares it with the model; its controls swap A's and B's
+  mappings, and duplicate A's onto B, and each fails.
+
+**Where the spec's citations point, measured.** The spec cited
+`tools/draught/intent-from-network.ts:100-102`, `lib/kicad/from-network.ts:69-72` and
+`lib/kicad/sheet-agreement.ts:267`. At the commit this change started from (`04ce50e`) the code
+was at:
+
+| what | before (`04ce50e`) | after this change |
+| --- | --- | --- |
+| intent: the pin walk and its lookup | `tools/draught/intent-from-network.ts:109-111` | `:112-114`, through `pinKey` |
+| `pinNumberFor`, the per-kind lookup | `lib/kicad/from-network.ts:69-70` | `:75`, the multi-unit branch at `:76` |
+| `everyPin` | `lib/kicad/from-network.ts:85` | `:104` |
+| `pinNumbersFromTable` | `lib/kicad/from-network.ts:97` | `:116` |
+| `toImportedNetlist`'s pin walk | `lib/kicad/from-network.ts:205` | `:224-228` |
+| `resolvePins`, the unit-pin lookup | `lib/kicad/sheet-agreement.ts:263`, `:299` | `:268`, `:304` |
+| the multi-unit symbol refusal | `lib/kicad/symbol-library.ts:242`, `:257` (`supportedUnitSymbols`) | `unitSubSymbols` `:232`, `singleUnitSubSymbols` `:259`, `symbolUnitPins` `:339` |
+| the Pultec pin builder's `symbolPins` refusal | `tests/circuits/sheet-pin-numbers.ts:149` | multi-unit routed to `symbolPinTable` at `:151` |
+
+Those line numbers are a transcription of the day this was written; the code is the authority.
+
+**What C6 does not cover:** a multi-unit part that is OFF-BOARD on a perfboard
+(`tools/guide/off-board.ts` numbers its pins by canonical name and would refuse one), and a symbol
+that repeats a pin number across units (refused by `symbolUnitPins` and by copperhead alike).
+
+---
+
 The failure mode this document exists inside
 --------------------------------------------
 

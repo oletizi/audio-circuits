@@ -21,7 +21,10 @@
  *    BOTH footprint names this repository has shipped that nobody can look up
  *    were a real library plus a name that library does not hold, which is
  *    exactly what this arm catches and what a declaration-shaped sweep misses
- *    when the name is passed inline.
+ *    when the name is passed inline. A PROJECT library's nickname
+ *    (`PROJECT_FOOTPRINT_LIBRARIES`, `circuits/h7-seed-prototype/footprint-library.ts`)
+ *    counts as a library here too, so a mistyped project name is caught the same
+ *    way; `resolveFootprintOnDisk` then resolves it from the project directory only.
  *
  * **WHAT IT DOES NOT COVER, SAID PLAINLY.** Markdown under `docs/` is not swept:
  * it discusses footprint names, including deliberately fictional ones held up as
@@ -34,7 +37,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { splitLibId } from "../../lib/kicad/symbol-library.ts"
 import { VENDORED_CHECKOUT_NAMES } from "../../lib/not-source.ts"
-import { installedFootprintLibraries, resolveFootprintOnDisk } from "./footprint-library.ts"
+import { installedFootprintLibraries, resolveFootprintOnDisk, PROJECT_FOOTPRINT_LIBRARIES } from "./footprint-library.ts"
 import { installedSymbolNames, symbolLibraryFile } from "./symbol-library-disk.ts"
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..", "..")
@@ -109,6 +112,31 @@ export const NOT_A_KICAD_FOOTPRINT: ReadonlyMap<string, string> = new Map([
     "C_Disc_D3.0mm",
     "a bare family name in the same targets fixture, read only for the field's presence",
   ],
+  // A PROJECT-LOCAL footprint, which is a real file on disk and NOT in any
+  // installed library - so the resolution arm above could only ever answer
+  // `no-such-library` for it, which is no check at all. It is swept as a bare
+  // name because tools/pcb/mounting-hardware.ts declares the library nickname
+  // and the footprint name separately and composes them, so no `Library:Name`
+  // literal exists to sweep.
+  [
+    "MountingHole_3.2mm_M3_Washer7.0mm",
+    "the project-local M3 mounting hole in circuits/pt2399-core/pt2399-core.pretty/, resolved " +
+      "through that directory's own fp-lib-table rather than an installed library. It is NOT " +
+      "unverified: tests/pcb/mounting-hardware.test.ts opens the file, compares it form by form " +
+      "against the stock MountingHole:MountingHole_3.2mm_M3 it is derived from, and checks its " +
+      "courtyard against the approved envelope and the catalogued washer's outside diameter - a " +
+      "stronger check than existence, which is all this sweep performs.",
+  ],
+  // The h7 Seed prototype's mouse-bite tab, authored in its own project library (plan 2 Task 6d,
+  // CR-SEED-PANEL). Swept bare because circuits/h7-seed-prototype/layout/panel.ts declares the name and
+  // board-geometry.ts composes it with the `h7_seed_prototype:` nickname.
+  [
+    "MouseBite_Tab_2x5_NPTH_D0.6mm_P1.15mm_Gap1.6mm",
+    "the project-local mouse-bite tab in circuits/h7-seed-prototype/footprints.pretty/. It is NOT " +
+      "unverified: tests/circuits/h7-seed-prototype-panel.test.ts opens the file and checks its name, " +
+      "its board_only attribute and every hole against PCBWay's panel rules and the fab standard, and " +
+      "tests/circuits/h7-seed-prototype-geometry.test.ts reads the instances KiCad wrote from it.",
+  ],
   // TWO ENTRIES WENT WITH THE SCHEMATIC GENERATOR, and they are named here
   // rather than silently absent because the pin in both directions is what
   // keeps this list honest: `"F"`, a one-letter placeholder footprint in the
@@ -173,6 +201,19 @@ export const CONSTRUCTED_FOR_A_REFUSAL: ReadonlyMap<string, string> = new Map([
       "that is an exact multiple of 2.54mm above two steps. The only installed block at 7.62mm " +
       "is Wuerth_691311400102_P7.62mm, which has no _1x field and therefore refuses on the pin " +
       "count first; no installed block carries _1x at 7.62, 10.16, 12.70 or 15.24mm.",
+  ],
+  [
+    "Capacitor_THT:NoSuchFootprintName",
+    "the footprint-not-in-library refusal in tools/pcb/update-from-schematic.ts needs a name whose " +
+      "LIBRARY resolves in fp-lib-table and whose .kicad_mod is absent from that directory. Every " +
+      "installed footprint is by definition present in its own library, so no real name can drive " +
+      "it; Capacitor_THT is the real library, and the name half is the fictional part.",
+  ],
+  [
+    "Package_DIP:DIP-16_Wwide",
+    "the DIP row-spacing refusal in tools/bom/footprints.ts needs a W field that is not a number. " +
+      "Package_DIP.pretty only ships numeric widths (DIP-16_W7.62mm and the like), so no installed " +
+      "footprint can drive the malformed-width path and a name must be constructed.",
   ],
 ])
 
@@ -243,7 +284,8 @@ export function sweptFootprints(): ReadonlyMap<string, readonly string[]> {
       const library = match[1]
       const name = match[0].slice(1, -1)
       if (library === undefined) continue
-      if (!libraries.has(library) && !name.startsWith(SYNTHETIC_PREFIX)) continue
+      const project = Object.hasOwn(PROJECT_FOOTPRINT_LIBRARIES, library)
+      if (!libraries.has(library) && !project && !name.startsWith(SYNTHETIC_PREFIX)) continue
       record(found, name, file)
     }
   }

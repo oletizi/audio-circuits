@@ -1,0 +1,553 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "seed.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "3349fc77-3d71-5701-a9fb-5ecfaf0f4677"
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    6800,
+    5000
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "826f8cf5-915b-5029-bf68-4e79b83c5c2a"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_BCK",
+   "at": [
+    6800,
+    4700
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "c69b58b6-c99f-5205-835f-33a2af20e8ae"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DIN",
+   "at": [
+    6800,
+    4500
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "dc4a4fc1-35e6-5e89-8254-70314763bbcc"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DOUT",
+   "at": [
+    6800,
+    4400
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "58c6a339-650f-546d-931f-e83534f675fa"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_LRCK",
+   "at": [
+    6800,
+    4600
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "dbb39505-63b0-512f-a774-b66fd134234f"
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXPR_DETECT",
+   "at": [
+    6800,
+    4200
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "094e9ec4-4160-50a6-8818-44a910b6c75b"
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXPR_TIP",
+   "at": [
+    6800,
+    4000
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "9448bcfe-489e-59af-bfe7-2d1b08171f7b"
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXP_I2C_SCL",
+   "at": [
+    4200,
+    4400
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "4ac42a08-739f-5863-997b-3102ff26a501"
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXP_I2C_SDA",
+   "at": [
+    4200,
+    4500
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "1d74840c-5def-5e27-9b91-ec2c615f123e"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW1",
+   "at": [
+    4200,
+    3800
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "577c8241-39fe-587b-b987-2a7ce0234a25"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW2",
+   "at": [
+    4200,
+    4100
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "477fb571-26de-598d-b2db-22dc1c1f4005"
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    4200,
+    5200
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "df43855d-2141-52d9-bb91-39d1ddc4697f"
+  },
+  {
+   "op": "add_net_label",
+   "name": "HW_REV",
+   "at": [
+    6800,
+    4100
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "ee684769-d03f-5787-960c-37e96f76083d"
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED1",
+   "at": [
+    4200,
+    3700
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "7d7b81be-cf9f-58c7-a553-5f84de1b2910"
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED2",
+   "at": [
+    4200,
+    3600
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "1f5664d9-fc57-55e9-b1a2-5ba7282d9b47"
+  },
+  {
+   "op": "add_net_label",
+   "name": "MIDI_UART_RX",
+   "at": [
+    4200,
+    4700
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "e7b3b7a4-c4a2-513c-8740-aa738235341a"
+  },
+  {
+   "op": "add_net_label",
+   "name": "MIDI_UART_TX",
+   "at": [
+    4200,
+    4600
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "70e3f4cb-1a51-5693-8b4d-548c0ea87655"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS1",
+   "at": [
+    6800,
+    3400
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b24734b9-0217-5aab-a93e-b0bbc75d34b0"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS2",
+   "at": [
+    6800,
+    3500
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "8574fe20-ab12-5d02-aa6b-b7834525cbcc"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS3",
+   "at": [
+    6800,
+    3600
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "9ca7aba3-e0ae-5f2f-806d-93f1f2f94615"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS4",
+   "at": [
+    6800,
+    3700
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "2a3f9829-d99f-511e-bf24-6eb9cc75ffc0"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS5",
+   "at": [
+    6800,
+    3800
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "28a012b8-ffb3-5aef-817d-916267bbd623"
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS6",
+   "at": [
+    6800,
+    3900
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "ba72d9a5-9eb3-52cd-9b8c-05a42000b27f"
+  },
+  {
+   "op": "add_net_label",
+   "name": "RELAY_EN",
+   "at": [
+    4200,
+    4000
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "757ff0c5-ceaf-5265-ae6b-7421727f0d92"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_IN_L",
+   "at": [
+    4200,
+    4800
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b5db5e7f-c3b1-51fe-8ea1-ff04a69b88a8"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_IN_R",
+   "at": [
+    4200,
+    4900
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "f73d53a1-5f6f-5124-8bad-7cf65d51b6bd"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_OUT_L",
+   "at": [
+    4200,
+    5000
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "2ae4fa0f-7737-5eb7-93a7-feec0177ca56"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_OUT_R",
+   "at": [
+    4200,
+    5100
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b563baec-59eb-58cc-9418-2a43f60f39fb"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE1",
+   "at": [
+    4200,
+    3300
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b6ee45f0-224e-5a34-97df-9032915f76ee"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE2",
+   "at": [
+    4200,
+    3400
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b8aeca14-0d1e-5bd6-9daa-a694d089de73"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE3",
+   "at": [
+    4200,
+    3500
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "51c6cd48-0cdf-5c7f-a739-22639e7a0170"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE4",
+   "at": [
+    4200,
+    3900
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "1a4e6d9a-a171-52c2-8e28-17d80406f967"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE5",
+   "at": [
+    4200,
+    4200
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "96312460-0a88-5e47-8752-2e8e12106979"
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_DM",
+   "at": [
+    6800,
+    4800
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "9f81bbc3-b17b-5586-b1b6-8b6eac052096"
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_DP",
+   "at": [
+    6800,
+    4900
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d233d32e-d028-5d4d-b72e-f37a4a2e2d46"
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_EN_N",
+   "at": [
+    4200,
+    4300
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "bb8e2c78-3320-5915-b586-e9a3f61d9336"
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_VBUS_SENSE",
+   "at": [
+    6800,
+    4300
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "109245c3-c1fb-5457-968a-d0d383cc12e0"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_MOD",
+   "at": [
+    6800,
+    5100
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "f2144f26-3752-5994-bb32-58bda5bfb3ab"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VREF_A",
+   "at": [
+    6800,
+    3300
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  }
+ ]
+}

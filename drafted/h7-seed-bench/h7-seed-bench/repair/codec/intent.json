@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "U8",
+      "libId": "h7-platform:PCM3060PW",
+      "value": "PCM3060PWR",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "C36",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "C37",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "C38",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "C39",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "C40",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "C41",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "R47",
+      "libId": "Device:R",
+      "value": "220K",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "R48",
+      "libId": "Device:R",
+      "value": "4.7K",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "R49",
+      "libId": "Device:R",
+      "value": "4.7K",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "R50",
+      "libId": "Device:R",
+      "value": "33R",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "R51",
+      "libId": "Device:R",
+      "value": "33R",
+      "group": "Codec PCM3060 (board codec build only)"
+    },
+    {
+      "ref": "R52",
+      "libId": "Device:R",
+      "value": "33R",
+      "group": "Codec PCM3060 (board codec build only)"
+    }
+  ],
+  "nets": [
+    {
+      "name": "3V3_CODEC",
+      "kind": "signal",
+      "pins": [
+        "C38.1",
+        "C39.1",
+        "R48.2",
+        "U8.27",
+        "U8.7"
+      ]
+    },
+    {
+      "name": "5V_A_CODEC",
+      "kind": "signal",
+      "pins": [
+        "C36.1",
+        "C37.1",
+        "U8.24"
+      ]
+    },
+    {
+      "name": "BCK_PIN",
+      "kind": "signal",
+      "pins": [
+        "R50.1",
+        "U8.10",
+        "U8.5"
+      ]
+    },
+    {
+      "name": "CODEC_DEMP",
+      "kind": "signal",
+      "pins": [
+        "R49.1",
+        "U8.2"
+      ]
+    },
+    {
+      "name": "CODEC_FMT",
+      "kind": "signal",
+      "pins": [
+        "R48.1",
+        "U8.1"
+      ]
+    },
+    {
+      "name": "CODEC_MODE",
+      "kind": "signal",
+      "pins": [
+        "R47.1",
+        "U8.28"
+      ]
+    },
+    {
+      "name": "CODEC_VCOM",
+      "kind": "signal",
+      "pins": [
+        "C40.1",
+        "C41.1",
+        "U8.21"
+      ]
+    },
+    {
+      "name": "DOUT_PIN",
+      "kind": "signal",
+      "pins": [
+        "R52.1",
+        "U8.3"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C36.2",
+        "C37.2",
+        "C38.2",
+        "C39.2",
+        "C40.2",
+        "C41.2",
+        "R47.2",
+        "R49.2",
+        "U8.16",
+        "U8.22",
+        "U8.23",
+        "U8.8"
+      ]
+    },
+    {
+      "name": "LRCK_PIN",
+      "kind": "signal",
+      "pins": [
+        "R51.1",
+        "U8.11",
+        "U8.4"
+      ]
+    },
+    {
+      "name": "XO_OUT",
+      "kind": "signal",
+      "pins": [
+        "U8.6",
+        "U8.9"
+      ]
+    }
+  ],
+  "noConnect": [
+    "U8.13",
+    "U8.14"
+  ],
+  "hints": {
+    "groupOrder": [
+      "Codec PCM3060 (board codec build only)"
+    ]
+  }
+}

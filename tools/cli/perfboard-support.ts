@@ -8,8 +8,10 @@
 import fs from "node:fs"
 import path from "node:path"
 import {
-  discoverDeclarations, loadDeclaration, type PerfboardDeclaration,
+  discoverDeclarations, loadDeclaration, requirePerfboard,
+  type PerfboardBoardDeclaration, type PerfboardDeclaration,
 } from "../perfboard/declaration.ts"
+import { loadCircuit } from "../perfboard/load.ts"
 
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -83,6 +85,27 @@ export function boardHere(
     return loadDeclaration(here)
   } catch (caught) {
     error(`FAIL ${here}`)
+    for (const line of reportLines(errorMessage(caught))) error(line)
+    return null
+  }
+}
+
+/**
+ * `boardHere`, narrowed to a perfboard, for the verbs whose whole job is a
+ * VeroRoute layout. A `pcb` board has none, so it refuses naming the verb
+ * rather than answering with an empty layout path.
+ */
+export function perfboardHere(
+  cwd: string,
+  verb: string,
+  error: (line: string) => void,
+): PerfboardBoardDeclaration | null {
+  const declaration = boardHere(cwd, verb, error)
+  if (declaration === null) return null
+  try {
+    return requirePerfboard(declaration, verb)
+  } catch (caught) {
+    error(`FAIL ${declaration.file}`)
     for (const line of reportLines(errorMessage(caught))) error(line)
     return null
   }
@@ -215,4 +238,26 @@ export function resolveDirectoryFlag(
     return null
   }
   return { cwd: resolved, rest }
+}
+
+/**
+ * `board-info --validate`: build the circuit the declaration names. `make check` of a `pcb`
+ * board calls it, because that board's other checks never load the model: a declaration naming
+ * a module or export that does not exist would otherwise pass. `loadCircuit` refuses naming the
+ * declaration file, the module and the export, and `done()` validates the network it returns.
+ */
+export async function validateDeclaredCircuit(
+  declaration: PerfboardDeclaration,
+  log: (line: string) => void,
+  error: (line: string) => void,
+): Promise<number> {
+  try {
+    const network = await loadCircuit(declaration)
+    log(`ok: ${declaration.circuitPath} (${declaration.exportName}) built and validated, ${network.components.length} components`)
+    return 0
+  } catch (caught) {
+    error(`FAIL ${declaration.file}: the declared circuit ${declaration.circuitPath} (export ${declaration.exportName}) could not be built`)
+    for (const line of reportLines(errorMessage(caught))) error(line)
+    return 1
+  }
 }

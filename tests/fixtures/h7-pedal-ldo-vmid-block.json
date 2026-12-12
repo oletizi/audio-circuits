@@ -1,0 +1,577 @@
+{
+  "components": [
+    {
+      "id": "u_ldo",
+      "kind": "ic",
+      "parameters": {},
+      "part": {
+        "mpn": "TPS7A4901DGNR",
+        "symbol": "h7-platform:TPS7A4901DGN"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "1": {
+              "kind": "net",
+              "net": "5V_A"
+            },
+            "2": {
+              "kind": "net",
+              "net": "LDO_FB"
+            },
+            "3": {
+              "kind": "nc"
+            },
+            "4": {
+              "kind": "net",
+              "net": "GND"
+            },
+            "5": {
+              "kind": "net",
+              "net": "VIN_A"
+            },
+            "6": {
+              "kind": "net",
+              "net": "LDO_NR"
+            },
+            "7": {
+              "kind": "nc"
+            },
+            "8": {
+              "kind": "net",
+              "net": "VIN_A"
+            },
+            "9": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "power.md:474 (U_LDO; D3); schematic-checklist.md:129 (PWR-08): IN (8), EN (5) tied to IN, OUT (1) = 5V_A, pin 7 DNC no-connect, NC (3) open (CR-PEDAL-POWER-READINGS), GND (4) and PowerPAD; parts.md:86"
+      }
+    },
+    {
+      "id": "r_ldot",
+      "kind": "resistor",
+      "parameters": {
+        "ohms": 32400
+      },
+      "part": {
+        "symbol": "Device:R"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "5V_A"
+            },
+            "b": {
+              "kind": "net",
+              "net": "LDO_FB"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "power.md:474 (U_LDO; D3): feedback 32.4 kOhm over 10.0 kOhm; schematic-checklist.md:129 (PWR-08) (R_LDOT)"
+      }
+    },
+    {
+      "id": "r_ldob",
+      "kind": "resistor",
+      "parameters": {
+        "ohms": 10000
+      },
+      "part": {
+        "symbol": "Device:R"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "LDO_FB"
+            },
+            "b": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "power.md:474 (U_LDO; D3): feedback 32.4 kOhm over 10.0 kOhm; schematic-checklist.md:129 (PWR-08) (R_LDOB)"
+      }
+    },
+    {
+      "id": "c_lin",
+      "kind": "capacitor",
+      "parameters": {
+        "farads": 0.00001
+      },
+      "part": {
+        "symbol": "Device:C",
+        "mpn": "CL31B106KBHNNNE"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "VIN_A"
+            },
+            "b": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "power.md:474 (U_LDO; D3): CIN 10 uF 50 V; parts.md:57 (C_LIN)"
+      }
+    },
+    {
+      "id": "c_lout",
+      "kind": "capacitor",
+      "parameters": {
+        "farads": 0.00001
+      },
+      "part": {
+        "symbol": "Device:C",
+        "mpn": "CL31B106KOHNNNE"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "5V_A"
+            },
+            "b": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "power.md:474 (U_LDO; D3): COUT 10 uF; parts.md:83 (C_LOUT)"
+      }
+    },
+    {
+      "id": "c_nr",
+      "kind": "capacitor",
+      "parameters": {
+        "farads": 1e-8
+      },
+      "part": {
+        "symbol": "Device:C",
+        "mpn": "CL21B103KBANNNC"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "LDO_NR"
+            },
+            "b": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "power.md:474 (U_LDO; D3): CNR/SS 10 nF; parts.md:84 (C_NR); to GND: CR-PEDAL-POWER-DATASHEET-ENDS: TI SBVS121E (rev. May 2015) p. 4 Pin Functions, NR/SS"
+      }
+    },
+    {
+      "id": "c_ff",
+      "kind": "capacitor",
+      "parameters": {
+        "farads": 1e-8
+      },
+      "part": {
+        "symbol": "Device:C",
+        "mpn": "CL21B103KBANNNC"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "5V_A"
+            },
+            "b": {
+              "kind": "net",
+              "net": "LDO_FB"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "power.md:474 (U_LDO; D3): CFF 10 nF; parts.md:84 (C_FF); FB to OUT: CR-PEDAL-POWER-DATASHEET-ENDS: TI SBVS121E (rev. May 2015) p. 6 note 4"
+      }
+    },
+    {
+      "id": "r_5va",
+      "kind": "resistor",
+      "parameters": {
+        "ohms": 0
+      },
+      "part": {
+        "symbol": "Device:R"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "5V_A"
+            },
+            "b": {
+              "kind": "net",
+              "net": "5V_A_CODEC"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "power.md:489 (R_5VA, 0805 0 ohm fitted between the LDO output and the codec VCC decoupling; 5V_A_CODEC); schematic-checklist.md:138 (PWR-15)"
+      }
+    },
+    {
+      "id": "r_vmid_top",
+      "kind": "resistor",
+      "parameters": {
+        "ohms": 100000
+      },
+      "part": {
+        "symbol": "Device:R"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "VIN_A"
+            },
+            "b": {
+              "kind": "net",
+              "net": "VMID"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "schematic-checklist.md:130 (PWR-09, 2 x 100 kOhm 0.1 % 25 ppm/C from VIN_A to GND); power.md:488"
+      }
+    },
+    {
+      "id": "r_vmid_bottom",
+      "kind": "resistor",
+      "parameters": {
+        "ohms": 100000
+      },
+      "part": {
+        "symbol": "Device:R"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "VMID"
+            },
+            "b": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "schematic-checklist.md:130 (PWR-09, 2 x 100 kOhm 0.1 % 25 ppm/C from VIN_A to GND); power.md:488"
+      }
+    },
+    {
+      "id": "c_vmid",
+      "kind": "capacitor",
+      "parameters": {
+        "farads": 0.00001
+      },
+      "part": {
+        "symbol": "Device:C",
+        "mpn": "CL31B106KBHNNNE"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "VMID"
+            },
+            "b": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "analog.md:148 (10 uF 50 V X7R CL31B106KBHNNNE at the node); schematic-checklist.md:130"
+      }
+    },
+    {
+      "id": "r_vmid_in_l",
+      "kind": "resistor",
+      "parameters": {
+        "ohms": 10000
+      },
+      "part": {
+        "symbol": "Device:R"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "VMID"
+            },
+            "b": {
+              "kind": "net",
+              "net": "VMID_IN_L"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "schematic-checklist.md:131 (PWR-10, each input fed from the divider through 10.0 kOhm 1 %); analog.md:149"
+      }
+    },
+    {
+      "id": "r_vmid_in_r",
+      "kind": "resistor",
+      "parameters": {
+        "ohms": 10000
+      },
+      "part": {
+        "symbol": "Device:R"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "VMID"
+            },
+            "b": {
+              "kind": "net",
+              "net": "VMID_IN_R"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "schematic-checklist.md:131 (PWR-10, each input fed from the divider through 10.0 kOhm 1 %); analog.md:149"
+      }
+    },
+    {
+      "id": "u_vmid",
+      "kind": "opamp",
+      "parameters": {},
+      "part": {
+        "mpn": "OPA1688IDR",
+        "symbol": "h7-platform:OPA1688xD",
+        "symbolPins": {
+          "A": {
+            "out": "1",
+            "in-": "2",
+            "in+": "3"
+          },
+          "B": {
+            "in+": "5",
+            "in-": "6",
+            "out": "7"
+          },
+          "package": {
+            "v-": "4",
+            "v+": "8"
+          }
+        }
+      },
+      "pins": {
+        "v+": {
+          "kind": "net",
+          "net": "VIN_A"
+        },
+        "v-": {
+          "kind": "net",
+          "net": "GND"
+        }
+      },
+      "units": [
+        {
+          "name": "A",
+          "pins": {
+            "in+": {
+              "kind": "net",
+              "net": "VMID_IN_L"
+            },
+            "in-": {
+              "kind": "net",
+              "net": "VMID_L"
+            },
+            "out": {
+              "kind": "net",
+              "net": "VMID_L"
+            }
+          }
+        },
+        {
+          "name": "B",
+          "pins": {
+            "in+": {
+              "kind": "net",
+              "net": "VMID_IN_R"
+            },
+            "in-": {
+              "kind": "net",
+              "net": "VMID_R"
+            },
+            "out": {
+              "kind": "net",
+              "net": "VMID_R"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "schematic-checklist.md:131 (PWR-10, channel A to VMID_L and B to VMID_R, unity-gain followers); power.md:33 (U_VMID on VIN_A); schematic-checklist.md:132 (V- on GND); parts.md:105"
+      }
+    },
+    {
+      "id": "c_vmid_hf",
+      "kind": "capacitor",
+      "parameters": {
+        "farads": 1e-7
+      },
+      "part": {
+        "symbol": "Device:C"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "VIN_A"
+            },
+            "b": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "schematic-checklist.md:132 (PWR-11, V+ with 100 nF + 10 uF 50 V to GND)"
+      }
+    },
+    {
+      "id": "c_vmid_bulk",
+      "kind": "capacitor",
+      "parameters": {
+        "farads": 0.00001
+      },
+      "part": {
+        "symbol": "Device:C",
+        "mpn": "CL31B106KBHNNNE"
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "a": {
+              "kind": "net",
+              "net": "VIN_A"
+            },
+            "b": {
+              "kind": "net",
+              "net": "GND"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "schematic-checklist.md:132 (PWR-11, V+ with 100 nF + 10 uF 50 V to GND); parts.md:57 (op-amp decoupling)"
+      }
+    },
+    {
+      "id": "tp_5v_a",
+      "kind": "connector",
+      "parameters": {},
+      "part": {
+        "symbol": "Connector:TestPoint",
+        "electricallyInert": true
+      },
+      "pins": {},
+      "units": [
+        {
+          "name": "MAIN",
+          "pins": {
+            "1": {
+              "kind": "net",
+              "net": "5V_A"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "source": "CR-PEDAL-TEST-PADS (5V_A)"
+      }
+    }
+  ],
+  "ports": {
+    "VIN_A": "VIN_A",
+    "5V_A": "5V_A",
+    "5V_A_CODEC": "5V_A_CODEC",
+    "VMID_L": "VMID_L",
+    "VMID_R": "VMID_R",
+    "GND": "GND"
+  },
+  "blocks": []
+}

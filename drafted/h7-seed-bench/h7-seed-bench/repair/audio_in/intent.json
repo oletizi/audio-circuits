@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "R11",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C9",
+      "libId": "Device:C",
+      "value": "100pF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R12",
+      "libId": "Device:R",
+      "value": "22M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C10",
+      "libId": "Device:C",
+      "value": ".047uF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R13",
+      "libId": "Device:R",
+      "value": "1.5M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C11",
+      "libId": "Device:C",
+      "value": "110pF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R14",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C12",
+      "libId": "Device:C",
+      "value": "160pF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "J8",
+      "libId": "Connector_Generic:Conn_01x03",
+      "value": "TSW-103-07-G-S",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R15",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R16",
+      "libId": "Device:R",
+      "value": "22K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R17",
+      "libId": "Device:R",
+      "value": "15K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "RV1",
+      "libId": "Device:R_Potentiometer_Trim",
+      "value": "10K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R18",
+      "libId": "Device:R",
+      "value": "2.2K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C13",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R19",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R20",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C14",
+      "libId": "Device:C",
+      "value": "100pF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R21",
+      "libId": "Device:R",
+      "value": "22M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C15",
+      "libId": "Device:C",
+      "value": ".047uF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R22",
+      "libId": "Device:R",
+      "value": "1.5M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C16",
+      "libId": "Device:C",
+      "value": "110pF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R23",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C17",
+      "libId": "Device:C",
+      "value": "160pF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "J9",
+      "libId": "Connector_Generic:Conn_01x03",
+      "value": "TSW-103-07-G-S",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R24",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R25",
+      "libId": "Device:R",
+      "value": "22K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R26",
+      "libId": "Device:R",
+      "value": "15K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "RV2",
+      "libId": "Device:R_Potentiometer_Trim",
+      "value": "10K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R27",
+      "libId": "Device:R",
+      "value": "2.2K",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C18",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "R28",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "U4",
+      "libId": "Amplifier_Operational:TLC272",
+      "value": "TLC2272ACP",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C19",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C20",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "U5",
+      "libId": "Amplifier_Operational:TLC272",
+      "value": "TLC2272ACP",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C21",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "C22",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "TP16",
+      "libId": "Connector:TestPoint",
+      "value": "U_IN A",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "TP17",
+      "libId": "Connector:TestPoint",
+      "value": "U_IN B",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "TP18",
+      "libId": "Connector:TestPoint",
+      "value": "U_LVL A",
+      "group": "Input stages and selectors"
+    },
+    {
+      "ref": "TP19",
+      "libId": "Connector:TestPoint",
+      "value": "U_LVL B",
+      "group": "Input stages and selectors"
+    }
+  ],
+  "nets": [
+    {
+      "name": "CODEC_IN_L",
+      "kind": "signal",
+      "pins": [
+        "J8.3",
+        "R15.1"
+      ]
+    },
+    {
+      "name": "CODEC_IN_R",
+      "kind": "signal",
+      "pins": [
+        "J9.3",
+        "R24.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C12.2",
+        "C14.2",
+        "C17.2",
+        "C19.2",
+        "C20.2",
+        "C21.2",
+        "C22.2",
+        "C9.2",
+        "R12.2",
+        "R19.2",
+        "R21.2",
+        "R28.2",
+        "U4.4",
+        "U5.4"
+      ]
+    },
+    {
+      "name": "IN_AC_L",
+      "kind": "signal",
+      "pins": [
+        "C10.2",
+        "C11.1",
+        "R13.1"
+      ]
+    },
+    {
+      "name": "IN_AC_R",
+      "kind": "signal",
+      "pins": [
+        "C15.2",
+        "C16.1",
+        "R22.1"
+      ]
+    },
+    {
+      "name": "IN_COMMON_L",
+      "kind": "signal",
+      "pins": [
+        "J8.2",
+        "TP16.1",
+        "U4.1",
+        "U4.2"
+      ]
+    },
+    {
+      "name": "IN_COMMON_R",
+      "kind": "signal",
+      "pins": [
+        "J9.2",
+        "TP17.1",
+        "U4.6",
+        "U4.7"
+      ]
+    },
+    {
+      "name": "IN_RF_L",
+      "kind": "signal",
+      "pins": [
+        "C10.1",
+        "C9.1",
+        "R11.2",
+        "R12.1"
+      ]
+    },
+    {
+      "name": "IN_RF_R",
+      "kind": "signal",
+      "pins": [
+        "C14.1",
+        "C15.1",
+        "R20.2",
+        "R21.1"
+      ]
+    },
+    {
+      "name": "IN_T_L",
+      "kind": "signal",
+      "pins": [
+        "C11.2",
+        "C12.1",
+        "R13.2",
+        "R14.1",
+        "U4.3"
+      ]
+    },
+    {
+      "name": "IN_T_R",
+      "kind": "signal",
+      "pins": [
+        "C16.2",
+        "C17.1",
+        "R22.2",
+        "R23.1",
+        "U4.5"
+      ]
+    },
+    {
+      "name": "LVL_FB_L",
+      "kind": "signal",
+      "pins": [
+        "R17.2",
+        "RV1.1"
+      ]
+    },
+    {
+      "name": "LVL_FB_R",
+      "kind": "signal",
+      "pins": [
+        "R26.2",
+        "RV2.1"
+      ]
+    },
+    {
+      "name": "LVL_INV_L",
+      "kind": "signal",
+      "pins": [
+        "R16.2",
+        "R17.1",
+        "U5.2"
+      ]
+    },
+    {
+      "name": "LVL_INV_R",
+      "kind": "signal",
+      "pins": [
+        "R25.2",
+        "R26.1",
+        "U5.6"
+      ]
+    },
+    {
+      "name": "LVL_OUT_L",
+      "kind": "signal",
+      "pins": [
+        "R18.1",
+        "TP18.1",
+        "U5.1"
+      ]
+    },
+    {
+      "name": "LVL_OUT_R",
+      "kind": "signal",
+      "pins": [
+        "R27.1",
+        "TP19.1",
+        "U5.7"
+      ]
+    },
+    {
+      "name": "LVL_SENSE_L",
+      "kind": "signal",
+      "pins": [
+        "C13.1",
+        "R18.2",
+        "RV1.2",
+        "RV1.3"
+      ]
+    },
+    {
+      "name": "LVL_SENSE_R",
+      "kind": "signal",
+      "pins": [
+        "C18.1",
+        "R27.2",
+        "RV2.2",
+        "RV2.3"
+      ]
+    },
+    {
+      "name": "SEED_AUDIO_IN_L",
+      "kind": "signal",
+      "pins": [
+        "C13.2",
+        "R19.1"
+      ]
+    },
+    {
+      "name": "SEED_AUDIO_IN_R",
+      "kind": "signal",
+      "pins": [
+        "C18.2",
+        "R28.1"
+      ]
+    },
+    {
+      "name": "SEL_SEED_L",
+      "kind": "signal",
+      "pins": [
+        "J8.1",
+        "R16.1"
+      ]
+    },
+    {
+      "name": "SEL_SEED_R",
+      "kind": "signal",
+      "pins": [
+        "J9.1",
+        "R25.1"
+      ]
+    },
+    {
+      "name": "VA_PROTO",
+      "kind": "signal",
+      "pins": [
+        "C19.1",
+        "C20.1",
+        "C21.1",
+        "C22.1",
+        "U4.8",
+        "U5.8"
+      ]
+    },
+    {
+      "name": "VMID_PROTO",
+      "kind": "signal",
+      "pins": [
+        "R14.2",
+        "R15.2",
+        "R23.2",
+        "R24.2",
+        "U5.3",
+        "U5.5"
+      ]
+    }
+  ],
+  "noConnect": [],
+  "hints": {
+    "groupOrder": [
+      "Input stages and selectors"
+    ]
+  }
+}

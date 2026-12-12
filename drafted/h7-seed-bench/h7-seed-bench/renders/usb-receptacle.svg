@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3140" height="3700" viewBox="0 0 3140 3700" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<clipPath id="v"><rect x="0" y="130" width="3140" height="3480"/></clipPath>
+<g clip-path="url(#v)">
+<rect x="40" y="250" width="1800" height="3240" fill="#f6f1e1"/>
+<line x1="40" y1="250" x2="1840" y2="250" stroke="#6b5b2e" stroke-width="5"/>
+<line x1="40" y1="3490" x2="1840" y2="3490" stroke="#6b5b2e" stroke-width="5"/>
+<line x1="1840" y1="130" x2="1840" y2="3610" stroke="#6b5b2e" stroke-width="6"/>
+<text x="1850" y="310" font-size="26" fill="#6b5b2e" font-weight="700" text-anchor="start">REAR EDGE OF THE BOARD</text>
+<text x="50" y="310" font-size="22" fill="#6b5b2e" font-weight="400" text-anchor="start">the board continues to the left, to its front (panel) edge</text>
+<rect x="296.23" y="1587.43" width="1554" height="106.2" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<rect x="296.23" y="2044.63" width="1554" height="106.2" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<polygon points="1840,2140 1840,1600 305.5,1600 305.5,2140 1840,2140" fill="none" stroke="#1565c0" stroke-width="5"/>
+<polygon points="1840,2140 1840,1999.75 1879.03,1999.75 1879.03,1740.25 1840,1740.25 1840,1600 305.5,1600 305.5,2140 1840,2140" fill="#ef6c00" fill-opacity="0.10" stroke="#ef6c00" stroke-width="3" stroke-dasharray="14 8"/>
+<polygon points="1879.03,1677.25 2929.03,1677.25 2929.03,2062.75 1879.03,2062.75 1879.03,1677.25" fill="#ef6c00" fill-opacity="0.10" stroke="#ef6c00" stroke-width="3" stroke-dasharray="14 8"/>
+<polygon points="1331.62,1792.6 1647.82,1792.6 1647.82,1945.3 1331.62,1945.3 1331.62,1792.6" fill="#ef6c00" fill-opacity="0.10" stroke="#ef6c00" stroke-width="3" stroke-dasharray="14 8"/>
+<polygon points="1840,2187.25 2890,2187.25 2890,2572.75 1840,2572.75 1840,2187.25" fill="#ef6c00" fill-opacity="0.10" stroke="#ef6c00" stroke-width="3" stroke-dasharray="14 8"/>
+<text x="321.5" y="1862" font-size="24" fill="#1565c0" font-weight="700" text-anchor="start">DAISY SEED, plugged into its two socket strips</text>
+<text x="321.5" y="1892" font-size="20" fill="#1565c0" font-weight="400" text-anchor="start">(its own USB socket is at its rear end, at the board edge)</text>
+<text x="1331.62" y="1971.3" font-size="20" fill="#ef6c00" font-weight="700" text-anchor="start">space for the Seed's debug cable plug</text>
+<text x="1891.03" y="1709.25" font-size="22" fill="#ef6c00" font-weight="700" text-anchor="start">space for a USB-C plug</text>
+<text x="1891.03" y="1737.25" font-size="22" fill="#ef6c00" font-weight="400" text-anchor="start">in the Seed's own socket</text>
+<rect x="1625.2" y="2221.75" width="305.1" height="316.5" fill="#8e44ad" fill-opacity="0.40" stroke="#8e44ad" stroke-width="3"/>
+<line x1="1840" y1="2221.75" x2="1840" y2="2538.25" stroke="#4a148c" stroke-width="4"/>
+<text x="1613.2" y="2372" font-size="24" fill="#6a1b9a" font-weight="700" text-anchor="end">J19: THE BOARD'S OWN USB-C SOCKET</text>
+<text x="1613.2" y="2402" font-size="20" fill="#6a1b9a" font-weight="400" text-anchor="end">fixed in place, its opening at the rear edge, facing out</text>
+<text x="2020" y="2532.75" font-size="22" fill="#ef6c00" font-weight="700" text-anchor="start">space for a USB-C plug</text>
+<text x="2020" y="2560.75" font-size="22" fill="#ef6c00" font-weight="400" text-anchor="start">in J19</text>
+<line x1="2980" y1="1870" x2="2980" y2="2380" stroke="#1b1b1b" stroke-width="2"/>
+<line x1="2950" y1="1870" x2="3010" y2="1870" stroke="#1b1b1b" stroke-width="2"/>
+<line x1="2950" y1="2380" x2="3010" y2="2380" stroke="#1b1b1b" stroke-width="2"/>
+<text x="2970" y="2133" font-size="20" fill="#1b1b1b" font-weight="700" text-anchor="end">17.0 mm between the two plugs' centres</text>
+<circle cx="1690" cy="400" r="105" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="1690" cy="400" r="48" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<text x="1575" y="408" font-size="20" fill="#c62828" font-weight="700" text-anchor="end">mounting hole and its washer</text>
+<circle cx="1690" cy="3340" r="105" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="1690" cy="3340" r="48" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<text x="1575" y="3348" font-size="20" fill="#c62828" font-weight="700" text-anchor="end">mounting hole and its washer</text>
+</g>
+<text x="40" y="50" font-size="34" fill="#1b1b1b" font-weight="700" text-anchor="start">The rear edge of the bench board (150 x 108 mm), seen from above</text>
+<text x="40" y="92" font-size="22" fill="#444444" font-weight="400" text-anchor="start">Filled purple: J19's outline. Dashed orange: room kept clear for plugs and cables. Blue: the Daisy Seed. Teal: its socket strips.</text>
+<text x="40" y="3660" font-size="22" fill="#444444" font-weight="400" text-anchor="start">The dashed plug spaces are the largest straight USB-C plug the USB Type-C specification allows; nothing else may stand in them.</text>
+</svg>

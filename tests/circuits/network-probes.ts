@@ -11,27 +11,14 @@
  * Split out of `optical-compressor.test.ts` when that file reached this
  * repository's 500-line ceiling. Nothing here is compressor-specific.
  */
-import type { Component, Network } from "../../lib/model/types.ts"
+import type { Component, Connection, Network } from "../../lib/model/types.ts"
+import { componentById } from "../../lib/model/read.ts"
 import { componentNets } from "../../lib/model/topology.ts"
 
-export function componentById(network: Network, id: string): Component {
-  const found = network.components.find(c => c.id === id)
-  if (!found) throw new Error(`no component "${id}"`)
-  return found
-}
+export { componentById, faradsOf, ohmsOf } from "../../lib/model/read.ts"
 
 export function parameterOf(network: Network, id: string, field: string): unknown {
   return Reflect.get(componentById(network, id).parameters, field)
-}
-
-/** A component's numeric `ohms`, for a test that needs to compute with it
- * rather than compare it. */
-export function ohmsOf(network: Network, id: string): number {
-  const value = parameterOf(network, id, "ohms")
-  if (typeof value !== "number") {
-    throw new Error(`component "${id}" carries no numeric "ohms" parameter`)
-  }
-  return value
 }
 
 export function netOfPin(network: Network, id: string, unitName: string, pin: string): string {
@@ -42,6 +29,18 @@ export function netOfPin(network: Network, id: string, unitName: string, pin: st
     throw new Error(`component "${id}" unit "${unitName}" pin "${pin}" is not on a net`)
   }
   return connection.net
+}
+
+/** A unit pin's raw `Connection`, for a test that must tell an intentional
+ * no-connect from a net: `netOfPin` throws on `nc`, this returns it. */
+export function unitPin(network: Network, id: string, unitName: string, pin: string): Connection {
+  const unit = componentById(network, id).units.find(u => u.name === unitName)
+  if (!unit) throw new Error(`component "${id}" has no unit "${unitName}"`)
+  const connection = unit.pins[pin]
+  if (connection === undefined) {
+    throw new Error(`component "${id}" unit "${unitName}" has no pin "${pin}"`)
+  }
+  return connection
 }
 
 /** The net a PACKAGE pin sits on - the pins shared across a multi-section
@@ -71,9 +70,27 @@ export function withResistance(network: Network, id: string, ohms: number): Netw
     throw new Error(`component "${id}" is a ${target.kind}, not a resistor`)
   }
   return {
+    blocks: [],
     ports: network.ports,
     components: network.components.map(component =>
       component.id === id ? { ...component, parameters: { ohms } } : component,
+    ),
+  }
+}
+
+/** A copy of `network` with one capacitor's value replaced - a deliberately DIFFERENT circuit,
+ * built in memory so nothing on disk is touched. Throws if the id is absent or is not a capacitor,
+ * for the same reason `withResistance` does. */
+export function withCapacitance(network: Network, id: string, farads: number): Network {
+  const target = componentById(network, id)
+  if (target.kind !== "capacitor") {
+    throw new Error(`component "${id}" is a ${target.kind}, not a capacitor`)
+  }
+  return {
+    blocks: [],
+    ports: network.ports,
+    components: network.components.map(component =>
+      component.id === id ? { ...component, parameters: { ...component.parameters, farads } } : component,
     ),
   }
 }

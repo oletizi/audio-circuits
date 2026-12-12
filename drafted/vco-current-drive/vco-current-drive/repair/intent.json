@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "U2",
+      "libId": "Amplifier_Operational:TLC272",
+      "value": "TLC2272ACP",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "RV5",
+      "libId": "Device:R_Potentiometer",
+      "value": "100K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "R6",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "RV6",
+      "libId": "Device:R_Potentiometer",
+      "value": "100K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "R7",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "R11",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "R8",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "Q1",
+      "libId": "Transistor_BJT:2N3904",
+      "value": "2N3904",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "D2",
+      "libId": "Diode:1N4148",
+      "value": "1N4148",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "C8",
+      "libId": "Device:C",
+      "value": "100pF",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "R9",
+      "libId": "Device:R",
+      "value": "1.2K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "RV7",
+      "libId": "Device:R_Potentiometer",
+      "value": "20K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "R10",
+      "libId": "Device:R",
+      "value": "47K",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "C9",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "C10",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "Q2",
+      "libId": "Transistor_FET:2N7000",
+      "value": "2N7000",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "C11",
+      "libId": "Device:C",
+      "value": "2.2uF",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "R13",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "VCO current drive"
+    },
+    {
+      "ref": "D1",
+      "libId": "Diode:1N4148",
+      "value": "1N4148",
+      "group": "VCO current drive"
+    }
+  ],
+  "nets": [
+    {
+      "name": "CENTRE_W",
+      "pins": [
+        "R7.1",
+        "RV6.2"
+      ]
+    },
+    {
+      "name": "CTRL",
+      "pins": [
+        "U2.1",
+        "U2.2",
+        "U2.5"
+      ]
+    },
+    {
+      "name": "DEPTH_W",
+      "pins": [
+        "R6.1",
+        "RV5.2"
+      ]
+    },
+    {
+      "name": "DRIVE",
+      "pins": [
+        "C8.1",
+        "R8.1",
+        "U2.7"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "pins": [
+        "C10.2",
+        "C9.2",
+        "D1.2",
+        "Q2.1",
+        "R10.2",
+        "R11.2",
+        "R13.2",
+        "RV5.1",
+        "RV6.1",
+        "RV7.1",
+        "U2.4"
+      ]
+    },
+    {
+      "name": "HOLD_GATE",
+      "pins": [
+        "C11.2",
+        "D1.1",
+        "Q2.2",
+        "R13.1"
+      ]
+    },
+    {
+      "name": "Q1_BASE",
+      "pins": [
+        "Q1.2",
+        "R8.2"
+      ]
+    },
+    {
+      "name": "Q1_COLLECTOR",
+      "pins": [
+        "D2.1",
+        "Q1.3"
+      ]
+    },
+    {
+      "name": "RANGE",
+      "pins": [
+        "R9.2",
+        "RV7.2",
+        "RV7.3"
+      ]
+    },
+    {
+      "name": "SENSE",
+      "pins": [
+        "C8.2",
+        "Q1.1",
+        "R9.1",
+        "U2.6"
+      ]
+    },
+    {
+      "name": "SUM",
+      "pins": [
+        "Q2.3",
+        "R11.1",
+        "R6.2",
+        "R7.2",
+        "U2.3"
+      ]
+    },
+    {
+      "name": "VCC",
+      "kind": "power",
+      "pins": [
+        "C10.1",
+        "C11.1",
+        "C9.1",
+        "RV6.3",
+        "U2.8"
+      ]
+    },
+    {
+      "name": "VCO_DRIVE",
+      "pins": [
+        "D2.2",
+        "R10.1"
+      ]
+    }
+  ],
+  "noConnect": [],
+  "hints": {
+    "groupOrder": [
+      "VCO current drive"
+    ]
+  }
+}

@@ -37,8 +37,10 @@
  * and drawn leg length, and `installedSymbolStrokeEndpoints` answers how many of a symbol's OTHER
  * strokes end at a given pin's body-side connection point - the geometric fact that tells a
  * mounting lug from an electrical pin typed `passive` just like it. Both are built on
- * `lib/kicad/symbol-library.ts`'s own `symbolPins`/`symbolStrokeSegments`/`strokeEndpointsAt`,
- * widened in place rather than re-parsed: see that module's header for why the stroke geometry
+ * `lib/kicad/symbol-library.ts`'s own `symbolPins` and `lib/kicad/symbol-strokes.ts`'s
+ * `symbolStrokeSegments`/`strokeEndpointsAt`, widened in place rather than re-parsed (the stroke
+ * half was split out of symbol-library.ts at the h7 pedal final review's M2): see
+ * `symbolStrokeSegments`' own comment for why the stroke geometry
  * stays scoped to endpoints only and never grows into a second copy of
  * `lib/schgen/render/lib-graphics.ts`.
  */

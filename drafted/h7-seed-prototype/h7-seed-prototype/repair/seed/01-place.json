@@ -1,0 +1,47 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "seed.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "cc70824f-e9ee-56f7-95d1-e797e86ac55c"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "deb80742-5896-5b7d-9b11-6d4aee3e3737"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "e9107868-2613-5929-bc63-df7f8839f1e9"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "395f0f77-88b7-5a2d-8b2a-c00a3a707692"
+  },
+  {
+   "op": "move_component",
+   "designator": "J1",
+   "x_mil": 4700,
+   "y_mil": 4200
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "J1",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "J2",
+   "x_mil": 7300,
+   "y_mil": 4200
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "J2",
+   "rotation": 0,
+   "mirror": "none"
+  }
+ ]
+}
