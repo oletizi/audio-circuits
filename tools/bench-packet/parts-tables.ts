@@ -16,14 +16,16 @@
  * Grouped rows. Counting commas cannot tell `| SW1, SW2 | SP3T, SPDT |` (a list) from
  * `| RV5, RV6 | 100K linear, wired as dividers |` (one phrase): both are two designators against
  * two comma-items and neither side parses as a value. So the parser holds no kind-specific
- * knowledge and asks the caller, who has the model: `isConsistent(designator, value)` says whether
- * that value is a possible reading for that designator. For a row of several designators:
+ * knowledge and asks the caller, who has the model: a `PartsModel`. It says which designators exist and whether
+ * a value is a possible reading for one of them. For a row of several designators:
  *   - one comma-item: shared. It is the only reading, and the later comparison checks it.
  *   - otherwise the candidates are the positional reading (only when the item count equals the
  *     designator count) and the shared reading (the cell verbatim). A candidate stands when
  *     every one of its pairings is consistent.
  *   - no candidate stands: refuse, naming the line.
  *   - both stand and disagree about any pairing: refuse, naming the line.
+ * Every designator of a row is resolved against the model BEFORE any value is judged: a designator
+ * on no model component is not a parse question, and an inconsistent value must not shadow it.
  * A single-designator row is the cell verbatim and is not consulted.
  */
 export interface PartsRow {
@@ -39,27 +41,26 @@ function cellsOf(line: string): readonly string[] {
   return inner.split("|").map((cell) => cell.trim())
 }
 
-/**
- * Whether `value` is a possible reading for `designator`. Supplied by the caller from the model.
- * It returns false for an inconsistent value and THROWS for a designator it cannot judge, so the
- * refusal names the real cause; the parser prefixes the line.
- */
-export type IsConsistent = (designator: string, value: string) => boolean
+/** What the caller knows from the circuit model. The parser holds no kind-specific knowledge. */
+export interface PartsModel {
+  /** Whether the designator is on a model component. */
+  readonly hasDesignator: (designator: string) => boolean
+  /** Whether `value` is a possible reading for `designator`. Only asked of designators that exist. */
+  readonly isConsistent: (designator: string, value: string) => boolean
+}
 
-function expandRow(designators: readonly string[], valueCell: string, isConsistent: IsConsistent, where: string): readonly PartsRow[] {
+function expandRow(designators: readonly string[], valueCell: string, model: PartsModel, where: string): readonly PartsRow[] {
   const shared = designators.map((designator) => ({ designator, value: valueCell }))
   const items = valueCell.split(",").map((item) => item.trim())
   if (designators.length === 1 || items.length === 1) return shared
-  // The predicate may throw to say WHY a pairing cannot be judged (a designator on no model
-  // component, say), which is a different fault from an inconsistent value. The line is added here.
-  const consult = (designator: string, value: string): boolean => {
-    try {
-      return isConsistent(designator, value)
-    } catch (error) {
-      throw new Error(`${where}: ${error instanceof Error ? error.message : String(error)}`)
-    }
+  const unknown = designators.filter((designator) => !model.hasDesignator(designator))
+  if (unknown.length > 0) {
+    throw new Error(
+      `${where}: ${unknown.join(", ")} ${unknown.length === 1 ? "is" : "are"} on no model component. Fix the designator in the BENCH.md, or add the part to the model. ` +
+      "This is not read as an inconsistent value or as an ambiguous list.",
+    )
   }
-  const stands = (rows: readonly PartsRow[]) => rows.every((r) => consult(r.designator, r.value))
+  const stands = (rows: readonly PartsRow[]) => rows.every((r) => model.isConsistent(r.designator, r.value))
   const positional = items.length === designators.length
     ? designators.map((designator, i) => ({ designator, value: items[i] }))
     : undefined
@@ -81,7 +82,7 @@ function expandRow(designators: readonly string[], valueCell: string, isConsiste
 }
 
 /** One row per designator, in source order. Throws, naming `path:line`, on a row it cannot read. */
-export function parsePartsTable(source: string, path: string, isConsistent: IsConsistent): readonly PartsRow[] {
+export function parsePartsTable(source: string, path: string, model: PartsModel): readonly PartsRow[] {
   const lines = source.split("\n")
   const headerAt = lines.findIndex((line) => HEADER.test(line))
   const first = headerAt === -1 ? 0 : headerAt + 1
@@ -99,7 +100,7 @@ export function parsePartsTable(source: string, path: string, isConsistent: IsCo
     const designators = cells[0].split(",").map((d) => d.trim())
     if (designators.some((d) => d === "")) throw new Error(`${where}: empty designator in "${cells[0]}"`)
     if (cells[1] === "") throw new Error(`${where}: no value for ${designators.join(", ")}. A part with no value is not printed as blank.`)
-    rows.push(...expandRow(designators, cells[1], isConsistent, where))
+    rows.push(...expandRow(designators, cells[1], model, where))
   }
   if (rows.length === 0) throw new Error(`${path}: no parts-table rows found. Expected a table headed "| Designator |".`)
   return rows

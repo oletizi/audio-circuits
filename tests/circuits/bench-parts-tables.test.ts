@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs"
 import { expect, test } from "bun:test"
 import type { CapacitorComponent, Component, Network, PotentiometerComponent, ResistorComponent, SwitchComponent } from "../../lib/model/types.ts"
 import { parseValue } from "../../lib/model/units.ts"
-import { parsePartsTable, type PartsRow } from "../../tools/bench-packet/parts-tables.ts"
+import { parsePartsTable, type PartsModel, type PartsRow } from "../../tools/bench-packet/parts-tables.ts"
 import { DESIGNATORS as LFO_DESIGNATORS, cmosChaosLfo } from "../../circuits/cmos-chaos-lfo/cmos-chaos-lfo.ts"
 import { DESIGNATORS as DRIVE_DESIGNATORS, vcoCurrentDrive } from "../../circuits/vco-current-drive/vco-current-drive.ts"
 
@@ -34,13 +34,13 @@ test.each([
    [["RV1", "500K linear, wired as rheostats"], ["RV2", "500K linear, wired as rheostats"],
     ["RV3", "500K linear, wired as rheostats"]]],
 ])("expands %s", (row, pairs) => {
-  expect(parsePartsTable(row, "t.md", lfoConsistent).map((r) => [r.designator, r.value])).toEqual(pairs)
+  expect(parsePartsTable(row, "t.md", LFO_MODEL).map((r) => [r.designator, r.value])).toEqual(pairs)
 })
 
 // The live case that broke the count rule: two designators against two comma-items, neither a
 // list. Read against the drive model, the positional reading is rejected and the shared one stands.
 test("expands | RV5, RV6 | 100K linear, wired as dividers | as one shared phrase", () => {
-  expect(parsePartsTable("| RV5, RV6 | 100K linear, wired as dividers |", "t.md", driveConsistent))
+  expect(parsePartsTable("| RV5, RV6 | 100K linear, wired as dividers |", "t.md", DRIVE_MODEL))
     .toEqual([
       { designator: "RV5", value: "100K linear, wired as dividers" },
       { designator: "RV6", value: "100K linear, wired as dividers" },
@@ -50,18 +50,18 @@ test("expands | RV5, RV6 | 100K linear, wired as dividers | as one shared phrase
 // Three designators against two values: no positional reading, and the shared reading is not
 // consistent with any resistor value in the model. Neither reading stands.
 test("a row neither reading of which the model accepts refuses, naming the line", () => {
-  expect(() => parsePartsTable("| R1, R2, R3 | 10K, 22K |", "t.md", lfoConsistent)).toThrow(/t\.md:1.*neither as a list.*nor as one shared/)
+  expect(() => parsePartsTable("| R1, R2, R3 | 10K, 22K |", "t.md", LFO_MODEL)).toThrow(/t\.md:1.*neither as a list.*nor as one shared/)
 })
 
 // Both readings stand and disagree. I could not build this from the real model: its rules accept
 // a shared cell only when it is one value, so no real row is accepted both ways. The predicate
 // here is SYNTHETIC (accepts everything), which exercises the parser's branch and nothing more.
 test("a row both readings of which the predicate accepts refuses, naming the line", () => {
-  expect(() => parsePartsTable("| R1, R2 | 10K, 22K |", "t.md", () => true)).toThrow(/t\.md:1.*AND as one shared value/)
+  expect(() => parsePartsTable("| R1, R2 | 10K, 22K |", "t.md", ACCEPT_ALL)).toThrow(/t\.md:1.*AND as one shared value/)
 })
 
 test("a phrase with a mismatched comma count is shared when the predicate accepts it", () => {
-  expect(parsePartsTable("| A1, A2, A3 | 500K linear, wired as rheostats |", "t.md", () => true))
+  expect(parsePartsTable("| A1, A2, A3 | 500K linear, wired as rheostats |", "t.md", ACCEPT_ALL))
     .toEqual([
       { designator: "A1", value: "500K linear, wired as rheostats" },
       { designator: "A2", value: "500K linear, wired as rheostats" },
@@ -70,14 +70,14 @@ test("a phrase with a mismatched comma count is shared when the predicate accept
 })
 
 test("a third column is ignored, including its commas", () => {
-  expect(parsePartsTable("| R1, R2 | 10K | series stops, both |", "t.md", lfoConsistent))
+  expect(parsePartsTable("| R1, R2 | 10K | series stops, both |", "t.md", LFO_MODEL))
     .toEqual([{ designator: "R1", value: "10K" }, { designator: "R2", value: "10K" }])
 })
 
 test("only the Designator table of a file is read, and a row names its own line", () => {
   const source = ["| Cap | Value |", "| --- | --- |", "| C1 | |", "", "| Designator | Part | Notes |", "| --- | --- | --- |", "| R1 | 10K | a |", "", "| Item | Reading |", "| X | y |"].join("\n")
-  expect(parsePartsTable(source, "f.md", () => true)).toEqual([{ designator: "R1", value: "10K" }])
-  expect(() => parsePartsTable(["| Designator | Part |", "| --- | --- |", "| R1 | |"].join("\n"), "f.md", () => true)).toThrow(/f\.md:3/)
+  expect(parsePartsTable(source, "f.md", ACCEPT_ALL)).toEqual([{ designator: "R1", value: "10K" }])
+  expect(() => parsePartsTable(["| Designator | Part |", "| --- | --- |", "| R1 | |"].join("\n"), "f.md", ACCEPT_ALL)).toThrow(/f\.md:3/)
 })
 
 // ---- the model comparison --------------------------------------------------------------------
@@ -231,7 +231,7 @@ function compareTableToModel(c: Circuit, bench: string): Comparison {
   const byDesignator = new Map(c.network.components.map((comp) => [c.designators[comp.id], comp]))
   const counts: Record<RuleName, number> = { "passive-value": 0, "pot-ohms-and-taper": 0, "switch-poles-and-throws": 0, "part-identity": 0 }
   const problems: string[] = []
-  for (const row of parsePartsTable(bench, c.path, (d, v) => consistentWith(c, d, v))) {
+  for (const row of parsePartsTable(bench, c.path, modelOf(c))) {
     const component = byDesignator.get(row.designator)
     if (component === undefined) {
       problems.push(`${row.designator}: in the table, on no model component`)
@@ -269,17 +269,23 @@ function consistentWith(c: Circuit, designator: string, value: string): boolean 
   return RULES[ruleFor(component, designator)]({ designator, value }, component) === undefined
 }
 
-function lfoConsistent(designator: string, value: string): boolean {
-  return consistentWith(circuitNamed("cmos-chaos-lfo"), designator, value)
+/** The parser's view of one circuit, built from the same rules that assert the comparison. */
+function modelOf(c: Circuit): PartsModel {
+  return {
+    hasDesignator: (designator) => Object.values(c.designators).includes(designator),
+    isConsistent: (designator, value) => consistentWith(c, designator, value),
+  }
 }
 
-function driveConsistent(designator: string, value: string): boolean {
-  return consistentWith(circuitNamed("vco-current-drive"), designator, value)
-}
+const LFO_MODEL = modelOf(circuitNamed("cmos-chaos-lfo"))
+const DRIVE_MODEL = modelOf(circuitNamed("vco-current-drive"))
+
+/** Synthetic: a predicate that accepts everything, for exercising the parser alone. */
+const ACCEPT_ALL: PartsModel = { hasDesignator: () => true, isConsistent: () => true }
 
 /** Model -> table: the designators the model has and the table does not. */
 function missingFromTable(c: Circuit, bench: string): readonly string[] {
-  const inTable = new Set(parsePartsTable(bench, c.path, (d, v) => consistentWith(c, d, v)).map((r) => r.designator))
+  const inTable = new Set(parsePartsTable(bench, c.path, modelOf(c)).map((r) => r.designator))
   return Object.values(c.designators).filter((d) => !inTable.has(d)).sort()
 }
 
@@ -294,7 +300,7 @@ test.each(CIRCUITS)("$name: every model component is compared under a rule, none
 })
 
 test.each(CIRCUITS)("$name: every DESIGNATORS entry appears in the table", (c) => {
-  const inTable = new Set(parsePartsTable(c.bench, c.path, (d, v) => consistentWith(c, d, v)).map((r) => r.designator))
+  const inTable = new Set(parsePartsTable(c.bench, c.path, modelOf(c)).map((r) => r.designator))
   const onModel = new Set(Object.values(c.designators))
   expect({
     onModelAndNotInTable: missingFromTable(c, c.bench),
@@ -303,7 +309,7 @@ test.each(CIRCUITS)("$name: every DESIGNATORS entry appears in the table", (c) =
 })
 
 test.each(CIRCUITS)("$name: no designator appears twice", (c) => {
-  const seen = parsePartsTable(c.bench, c.path, (d, v) => consistentWith(c, d, v)).map((r) => r.designator)
+  const seen = parsePartsTable(c.bench, c.path, modelOf(c)).map((r) => r.designator)
   expect(seen.filter((d, i) => seen.indexOf(d) !== i)).toEqual([])
 })
 
@@ -325,9 +331,15 @@ test("a kind no rule covers refuses by name", () => {
 })
 
 test("an unknown designator in a grouped row is refused as that, not as an ambiguity", () => {
-  const refusal = () => parsePartsTable("| R1, R99 | 10K, 22K |", "t.md", lfoConsistent)
+  const refusal = () => parsePartsTable("| R1, R99 | 10K, 22K |", "t.md", LFO_MODEL)
   expect(refusal).toThrow(/t\.md:1.*R99 is on no model component/)
   expect(refusal).not.toThrow(/neither as a list/)
+})
+
+// R1 is on the model and its value is inconsistent; R99 is on no model component. The unknown
+// designator is settled first, so the value never gets the chance to shadow it.
+test("an unknown designator behind an inconsistent one is still refused as unknown", () => {
+  expect(() => parsePartsTable("| R1, R99 | 22K, 33K |", "t.md", LFO_MODEL)).toThrow(/t\.md:1.*R99 is on no model component/)
 })
 
 test.each(NOT_COMPARED)("not compared: $what", (entry) => {
