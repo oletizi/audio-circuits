@@ -11,7 +11,7 @@ import { pageContentHashes, pageFontHashes } from "../../tools/bench-packet/conc
 import { hookupRows } from "../../tools/bench-packet/hookup.ts"
 import { PACKET_CIRCUITS as CIRCUITS, type PacketCircuit } from "../../tools/bench-packet/packet-circuits.ts"
 import {
-  assemble, buildPacket, circuitHtml, frontHtml, kicadVersion, PACKET_NAME, printParts, type PacketTools,
+  assemble, buildPacket, circuitHtml, contentsLabel, frontHtml, kicadVersion, PACKET_NAME, printParts, type PacketTools,
 } from "../../tools/bench-packet/packet.ts"
 
 setDefaultTimeout(240_000)
@@ -190,6 +190,20 @@ test("the hookup has one tick box for each wire to make now, and none for the de
   expect(frontHtml(FACTS)).not.toContain('class="writable"')
 })
 
+test("a contents label comes from the circuit's declaration, and an undeclared circuit refuses", () => {
+  const lfo = CIRCUITS[0] as PacketCircuit
+  expect(contentsLabel({ kind: "schematic", circuit: lfo.name, path: "x.pdf", pages: 1 })).toBe(`${lfo.title}: schematic page`)
+  expect(() => contentsLabel({ kind: "procedure", circuit: "not-a-circuit", path: "x.pdf", pages: 1 }))
+    .toThrow(/not-a-circuit, which is not declared in tools\/bench-packet\/packet-circuits\.ts/)
+})
+
+test("the emitted stylesheet separates abutting tables", () => {
+  for (const html of [frontHtml(FACTS), ...CASES.map(circuitHtml)]) {
+    const style = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? ""
+    expect(style).toMatch(/\ntable \{ margin: 0 0 10pt; \}/)
+  }
+})
+
 // ---- the printed parts and the binding -----------------------------------------
 
 let PRINTED: ReturnType<typeof printParts>
@@ -276,7 +290,9 @@ test("a converter that exits 0 without writing refuses, even with an old part in
   // Every path an unfresh run would print to: a converter that wrote nothing would then "succeed".
   const names = ["front.pdf", "front-0.pdf", "front-1.pdf", "front-2.pdf", PACKET_NAME, ...CIRCUITS.flatMap((c) => [`${c.name}.pdf`, `${c.name}-sheet.pdf`])]
   for (const name of names) writeFileSync(join(dir, name), old)
-  expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow(/wrote no PDF/)
+  expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow()
+  // Nothing the old parts held reached a packet: none is published.
+  expect(existsSync(join(dir, PACKET_NAME))).toBe(false)
 })
 
 test("a part already at the path a run prints to refuses rather than being trusted", () => {

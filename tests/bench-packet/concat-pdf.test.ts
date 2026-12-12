@@ -5,6 +5,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { defaultKicadCli } from "../../lib/kicad/install.ts"
 import { defaultPdfMerge } from "../../tools/guide/pdf-merge-install.ts"
+import { defaultHtmlToPdf } from "../../tools/guide/browser-install.ts"
+import { defaultPrintGuidePdf } from "../../tools/guide/print-pdf.ts"
 import { defaultPdfPageCount, defaultPdfPageSizes } from "../../tools/guide/merge-pdf.ts"
 import { concatPdfs, exportSheetPdf, pageContentHashes, pageFontHashes } from "../../tools/bench-packet/concat-pdf.ts"
 
@@ -243,3 +245,59 @@ test("a missing kicad-cli is refused by name", () => {
 // task's checks establish that the merge preserved what it was handed, and
 // nothing about whether it was handed the right thing. The slot binding lives
 // at the assembly boundary, in Task 8, where the names are.
+
+// ---- the font arms added for browser-printed pages -----------------------------------------
+// A font that is neither Type3 nor a Type0 with exactly one readable embedded program must refuse:
+// an unhashed font is an unchecked glyph set. Each fixture is a copy doctored in the scratch directory.
+
+function doctoredCopy(source: string, name: string, edit: (text: string) => string): string {
+  const qdf = join(WORK, `${name}-qdf.pdf`)
+  const run = spawnSync(PDF_MERGE, ["--qdf", "--object-streams=disable", source, qdf])
+  if (run.status !== 0) throw new Error(`test fixture: qpdf --qdf exited ${String(run.status)}`)
+  const before = readFileSync(qdf).toString("latin1")
+  const after = edit(before)
+  if (after === before) throw new Error(`test fixture ${name}: the edit changed nothing`)
+  writeFileSync(qdf, Buffer.from(after, "latin1"))
+  const out = tmp(name)
+  const fix = spawnSync(PDF_MERGE, [qdf, out])
+  if (fix.status !== 0) throw new Error(`test fixture ${name}: qpdf rewrite exited ${String(fix.status)}`)
+  return out
+}
+
+function browserPdf(): string {
+  const html = join(WORK, "browser.html")
+  const pdf = tmp("browser")
+  writeFileSync(html, "<!DOCTYPE html><html><body><p>Fit: R1 and C2</p></body></html>")
+  defaultPrintGuidePdf(process.env["HTML_TO_PDF"] ?? defaultHtmlToPdf(), html, pdf)
+  return pdf
+}
+
+test("a browser-printed page is hashed, one hash per font", () => {
+  const fonts = pageFontHashes(PDF_MERGE, browserPdf())[0] ?? {}
+  expect(Object.keys(fonts).length).toBeGreaterThan(0)
+  for (const hash of Object.values(fonts)) expect(hash).toMatch(/^[0-9a-f]{64}$/)
+})
+
+test("a font that is neither Type3 nor Type0 refuses, naming its subtype", () => {
+  const doctored = doctoredCopy(LFO_PDF, "type3-no-procs", (t) => t.replaceAll("/CharProcs", "/CharProcz"))
+  expect(() => pageFontHashes(PDF_MERGE, doctored)).toThrow(/has no \/CharProcs and is not a Type0 font with an embedded program \(its \/Subtype is "\/Type3"\)/)
+})
+
+test("a Type0 font with no embedded program refuses on the count", () => {
+  const doctored = doctoredCopy(browserPdf(), "type0-no-program", (t) => t.replaceAll("/FontFile2", "/FontFilX2"))
+  expect(() => pageFontHashes(PDF_MERGE, doctored)).toThrow(/has 0 embedded programs .*exactly one is expected/)
+})
+
+test("a Type0 font whose one program is not an indirect reference refuses, and does not blame the count", () => {
+  const doctored = doctoredCopy(browserPdf(), "type0-bad-ref", (t) =>
+    t.replace(/\/FontFile2 (\d+) 0 R/, (_m, n: string) => `/FontFile2 /${"A".repeat(`${n} 0 R`.length - 1)}`),
+  )
+  let message = ""
+  try {
+    pageFontHashes(PDF_MERGE, doctored)
+  } catch (caught) {
+    message = caught instanceof Error ? caught.message : String(caught)
+  }
+  expect(message).toMatch(/has exactly one embedded program, \/FontFile2, but its value "\/A+" is not an indirect reference/)
+  expect(message).not.toMatch(/exactly one is expected/)
+})

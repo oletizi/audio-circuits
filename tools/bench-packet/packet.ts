@@ -128,20 +128,25 @@ function assertPdf(pdfMerge: string, pdfPath: string, producer: string): number 
   return pages
 }
 
+/** The contents label of a printed part, from its circuit's declaration. */
+export function contentsLabel(p: PrintedPart): string {
+  const c = PACKET_CIRCUITS.find((x) => x.name === p.circuit)
+  if (c === undefined) {
+    throw new Error(`the printed part ${p.path} names circuit ${String(p.circuit)}, which is not declared in tools/bench-packet/packet-circuits.ts; the contents label comes from the declaration and is not made up from the internal name.`)
+  }
+  return `${c.title}: ${p.kind === "schematic" ? "schematic page" : "parts, build and bench procedure"}`
+}
+
 /** Print the cover until the page count it assumed in its own contents is the count it has. */
 function printFront(
   tools: PacketTools, runDir: string, version: string, others: readonly PrintedPart[],
 ): { part: PrintedPart; html: string } {
-  const labelOf = (p: PrintedPart): string => {
-    const c = PACKET_CIRCUITS.find((x) => x.name === p.circuit)
-    return `${c?.title ?? String(p.circuit)}: ${p.kind === "schematic" ? "schematic page" : "parts, build and bench procedure"}`
-  }
   let assumed = 1
   for (let attempt = 0; attempt < 3; attempt++) {
     let next = assumed + 1
     const contents: ContentsEntry[] = [{ label: "Cover and hookup", firstPage: 1, pages: assumed }]
     for (const p of others) {
-      contents.push({ label: labelOf(p), firstPage: next, pages: p.pages })
+      contents.push({ label: contentsLabel(p), firstPage: next, pages: p.pages })
       next += p.pages
     }
     const html = frontHtml({ kicadVersion: version, contents })

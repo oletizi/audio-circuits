@@ -162,7 +162,7 @@ function embeddedProgramHash(
   refuse: (why: string) => never,
 ): string {
   if (!isRecord(font) || font["/Subtype"] !== "/Type0") {
-    return refuse(`${at} has no /CharProcs and is not a Type0 font with an embedded program`)
+    return refuse(`${at} has no /CharProcs and is not a Type0 font with an embedded program (its /Subtype is ${JSON.stringify(isRecord(font) ? font["/Subtype"] : undefined)})`)
   }
   const descendants = font["/DescendantFonts"]
   const cid = deref(objects, Array.isArray(descendants) ? descendants[0] : undefined)
@@ -171,10 +171,16 @@ function embeddedProgramHash(
     const target = isRecord(descriptor) ? descriptor[key] : undefined
     return typeof target === "string" ? [[key, target] as const] : []
   })
+  if (found.length !== 1) {
+    return refuse(`${at} is a Type0 font whose descriptor has ${String(found.length)} embedded programs (${PROGRAM_KEYS.join(", ")}); exactly one is expected`)
+  }
   const [key, target] = found[0] ?? []
   const match = typeof target === "string" ? /^(\d+) 0 R$/.exec(target) : null
-  if (found.length !== 1 || key === undefined || match?.[1] === undefined) {
-    return refuse(`${at} is a Type0 font whose descriptor has ${String(found.length)} embedded programs; exactly one is expected`)
+  if (key === undefined || match?.[1] === undefined) {
+    return refuse(
+      `${at} has exactly one embedded program, ${String(key)}, but its value ${JSON.stringify(target)} is not an indirect ` +
+        'reference of the form "<n> 0 R", so the stream cannot be read by object number to hash it; it is not skipped, because an unhashed font is an unchecked glyph set',
+    )
   }
   const data = runBuffer(pdfMerge, [`--show-object=${match[1]}`, "--filtered-stream-data", pdf], `reading the ${key} program of ${at}`)
   if (data.length === 0) return refuse(`${at} embeds a zero-byte ${key} program`)

@@ -32,7 +32,10 @@ if (!CHECKBOX.includes(INLINE_BOX)) {
   )
 }
 
+// `table` margin: border-collapse only collapses within one table, so abutting tables share a doubled
+// rule and, with different column counts, nothing separates one table's rows from the next's.
 const PACKET_RULES = `
+table { margin: 0 0 10pt; }
 td.writable { height: ${WRITABLE_HEIGHT_IN}in; min-width: 0.55in; }
 td.tick { height: 0.3in; }
 code { font-family: Menlo, Consolas, monospace; font-size: 9pt; }
