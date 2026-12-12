@@ -683,3 +683,23 @@ answer already.
   that drives the packet.** Today it is hand-authored prose with attributed
   figures, and rendering it is what keeps one copy. If the two ever disagree in
   structure, that is the moment to revisit.
+- **`docs/vco-current-drive/BENCH.md:64` and the hookup table on the printed
+  page name different attach points.** Line 64 reads: *"`vco_drive` goes to the
+  PT2399's pin 6 and `cv_in` takes the control voltage."* The packet's hookup row
+  and the step 3 at line 105 both say `J1 pin 3, on the core board's external
+  header`, and `tools/bench-packet/hookup.ts:6` records why: naming the IC pin
+  would instruct a solder joint on a DIP leg. In page order the builder reads
+  line 64 roughly three pages before the instruction that corrects it. The two
+  agree electrically (J1 pin 3 is on the VCO net) and differ as instructions. The
+  available fix is a one-line amendment to line 64 in the style of the sanctioned
+  Task 7 edit. It changes his prose, so it is his to decide.
+- **`docs/vco-current-drive/BENCH.md:89-90` and step 3.** The lead-in reads:
+  *"Nothing is forced into pin 6 at any step. Only the resistors-to-ground load
+  below ever touches it from outside, and the circuit's own Q1 pulls current out
+  of it through D2."* Step 3 now attaches `vco_drive` to pin 6. There are two
+  readings. Clause two already names the drive's own Q1, so the sentence holds if
+  "from outside" means outside the drive. If "from outside" means outside the
+  core board, step 3 contradicts "only". The sentence was written when no step
+  attached the drive, and step 1 still says *"with the circuit disconnected from
+  pin 6"*. Resolving it means rewording his sentence or restructuring his
+  section, and neither is derivable from the file. It is his to decide.
