@@ -1364,3 +1364,120 @@ Plan edited for R1–R8 so each task's extracted brief carries its ruling.
       moved. Correct characterisation and I am not upgrading it.
 - Task 8: complete (commits 1ff6ebd6..bb0abf27, review clean, 2 fix rounds)
 - ALL EIGHT TASKS COMPLETE. Next: the whole-branch final review on the most capable model.
+
+### Final whole-branch review (most capable model, 23 commits, 28 files)
+- SPEC COMPLIANCE PASSED. Every spec goal and every row of its checks table implemented, with two
+  rows honestly weaker than the spec's wording and documented as such in the code. The reviewer
+  ran its own evidence: typecheck clean, 165 pass / 0 fail / 486 expect() in 26.78 s matching the
+  reported figures exactly, assemble() into a scratch dir giving 15 pages (front 2, LFO procedure
+  5, LFO sheet 1, drive procedure 6, drive sheet 1), 13 pages US Letter portrait and pages 8 and
+  15 landscape, the cover's contents table reading 1-2 / 3-7 / 8 / 9-14 / 15 and matching the
+  measured layout, and the protected-path filter over the range returning EMPTY.
+- IT CONFIRMED THE RECORDING WALK INDEPENDENTLY rather than restating the task review's: every
+  item both procedures ask to be written down has a destination, the new step 3 is an action with
+  a tick box (verified in the emitted HTML), and the renumbering is safe because the only
+  intra-document step reference is the new step's own "from step 2".
+- THE FINDING FOUR PASSES MISSED, INCLUDING MINE. `docs/vco-current-drive/BENCH.md:64` reads
+  "`vco_drive` goes to the PT2399's pin 6 and `cv_in` takes the control voltage" - and the
+  packet's hookup row AND the new step 3 at line 105 both say `J1 pin 3, on the core board's
+  external header` instead. `tools/bench-packet/hookup.ts:6` records WHY: naming the IC pin would
+  instruct a solder joint on a DIP leg. I verified both lines myself by reading them. They agree
+  electrically (J1 pin 3 is on the VCO net) and DIFFER AS INSTRUCTIONS, and in page order the
+  builder reads line 64 roughly three pages BEFORE the instruction that corrects it. This is the
+  exact defect the spec's own revision 3 identifies. Task 7's implementer, its reviewer, the Task
+  8 reviewer and I all read that section and none of us saw it.
+  NOT FIXED BY ME: it is his authored prose and no plan sanctioned this edit. Recorded in the
+  committed spec and put to him as the item that gates printing.
+- AND IT CAUGHT THAT MY OWN OWNER QUESTION WAS UNRECORDED. The BENCH.md:89-90 lead-in question I
+  ruled HIS CALL existed ONLY in this gitignored ledger - not in the spec, not in the plan, not in
+  known-gaps.md. CLAUDE.md records a prior incident where exactly this lost an open owner
+  question, and I reproduced it in the same session that cites the rule. Both questions now go in
+  the committed spec.
+- THREE MORE CONTROLS THAT CANNOT FAIL, none previously named, bringing the plan's total to ten:
+  (1) `assertHookup` IS INERT AT ITS PRODUCTION CALL SITE - packet-html.ts:110 passes
+      `hookupRows()` and assertHookup builds its expectation from `hookupRowsFrom(rigPt2399Core())`,
+      the same generator with the same argument, so in production it compares a function's output
+      with itself. The ledger had noted the shared generator in the TEST; nobody noticed the
+      production guard is therefore a no-op. The real binding is the hard-coded EXPECTED sets.
+  (2) `packet.test.ts:280-282` "supplying one circuit's sheet twice refuses" fires on the
+      NAME-MATCH guard at packet.ts:88, and the duplicate branch at packet.ts:95 IS UNREACHABLE -
+      dead code with a test that appears to cover it.
+  (3) `assertSheets` is inert too: packet-cli.ts:32 builds exactly the map it checks against.
+- Plus it found `packet.test.ts:286-296`'s seeded-stale premise UNREACHABLE (the seeds go in
+  `dir`, the run prints into a mkdtemp subdirectory, so no seeded path is ever a print target),
+  and three weak regexes that would admit an unrelated failure: `/lfo/`, `/four|4/`,
+  `/remove .*load/i`.
+- It also CLOSED one deferred item by checking it rather than repeating it: task 1's column-0
+  `opensBlock` residual - there are exactly two continuation loops, markdown.ts:145 and :210, and
+  both call refuseHiddenOpener, so no unguarded path exists.
+- Triaged all 21 distinct deferred findings: 18 legitimately left (with reasoning, and two
+  verified closed), 3 to fix before integration.
+- THE CENTRAL INVARIANT HELD: nothing in the diff authors the acceptance criteria for its own
+  output. The cover prints only his two dated quotations plus "This packet adds nothing to those
+  two lines", and explicitly declines what it cannot establish: "these are two sources, and
+  nothing in this packet compares one with the other". Criteria reach the code through
+  DESIGNATORS, the drawing intents, rigPt2399Core() and verdicts.md's sha256 values - none
+  authored by the producing agent.
+- ONE FIX WAVE dispatched (there is no second), seven items plus six minors: record BOTH owner
+  questions in the committed spec; commit the execution record per CLAUDE.md; bind or drop four
+  transcribed component values in two stage notes; box counts to SET assertions; pin the two bare
+  .toThrow() to assertPdf's OWN message rather than tools/guide/'s; delete the unreachable
+  packet.ts:95 branch under "supersede means delete"; and the six small ones.
+- FINAL FIX WAVE: DONE_WITH_CONCERNS, four commits 9bf15307 / c2c87931 / 2de04678 / efdbbc57.
+  166 pass 0 fail, typecheck clean, 15-page PDF still built. Execution record verified by me: 20
+  files, 264K, ZERO .diff files committed (the 68 MB whole-branch diff correctly excluded).
+- MY MECHANISM WAS WRONG A THIRD TIME, and the reason is itself a finding. I told it to pin the
+  two bare .toThrow() calls to `assertPdf`'s OWN message rather than tools/guide's. It reports
+  THAT CANNOT BE DONE: `assertPdf`'s three throws are DEAD CODE, because earlier guards in
+  tools/guide plus exportSheetPdf and defaultPdfPageCount all fire first - including on a
+  hand-built zero-page PDF. So the only reachable guard IS in the protected file, and it pinned
+  to `/wrote no PDF at .*cmos-chaos-lfo\.pdf/` and said so rather than pretending otherwise.
+  The criterion I set (do not depend on a protected file's wording) IS UNMEETABLE as the code
+  stands; my mechanism assumed a reachable message that does not exist. Recorded as the deviation
+  the project's rule asks for. Third instance this plan of a wrong mechanism over a sound
+  criterion - Task 3 FINDING 2, the make `export`, and now this.
+- AND A FUNCTION NAMED `assertPdf` WHOSE CHECKS CANNOT FIRE is itself the false-green shape: the
+  next maintainer will read it and believe the check happens there. Sent to the re-review to rule
+  on deleting it versus commenting what actually guards. It left the throws in place.
+- ONE ASSERTION IS UNVERIFIED BY MUTATION, and the handling is the point: the drive-procedure
+  regex was tightened to his exact sentence, but mutating it needs a temporary edit to his
+  BENCH.md and THE PERMISSION CLASSIFIER REFUSED. It reported that rather than asking me to do it
+  for it. I DID NOT ROUTE AROUND THE DENIAL - doing the blocked edit myself on a subagent's
+  behalf is permission laundering, and the refusal also agrees with my own instruction that
+  BENCH.md is off limits. Left unverified and surfaced. Noted for the re-review that a
+  copy-to-temp would have verified it without touching his file, which is the mechanism the next
+  such test should use.
+- One scoped re-review dispatched (the only one; there is no second wave), with item 5 named as
+  the one to weigh hardest and with the instruction NOT to attempt the refused edit.
+- LAST ROUND (d7de321d), and I verified all three claims myself by reading rather than taking the
+  report: `assertPdf` and its false sentence are GONE (grep for both returns nothing); the spec
+  record now cites step 3 at line 103 and BENCH.md:103 really is "3. **Hand pin 6 to the
+  drive.**"; and the load-bearing claim in record (a) STANDS - pt2399-core.ts has `"6": "VCO"` on
+  the IC and `"3": "VCO"` on J1, so J1 pin 3 and the chip's pin 6 are the same net.
+  It chose DELETION over a kept backstop and gave the right reason: a retained dead guard needs a
+  comment about dead code, which is the thing that misled in the first place. The two call sites
+  now name what actually guards (defaultPrintGuidePdf's assertPrinted and defaultPdfPageCount;
+  exportSheetPdf and defaultPdfPageCount).
+- Final state verified by me: typecheck clean, 166 pass / 0 fail / 618 expect() across 11 files,
+  `make bench-packet` writing a 15-page PDF. Branch pushed: bb0abf27..d7de321d.
+- THE PROJECT GATE `make check` IS RED, AND IT IS NOT THIS PLAN'S DOING - PROVEN, NOT ASSUMED.
+  It fails on boards/pt2399-core/pt2399-core.perfboard.vrt with a REFUSAL TO GRADE: no lead span
+  is recorded for footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm". Evidence that it
+  predates this work: neither lib/kicad/lead-span.ts nor boards/ nor lib/kicad is among this
+  plan's 28 changed files, and the commit that last touched that footprint's UNSOURCED entry is
+  81922edf, 2026-10-10, which `git merge-base --is-ancestor` confirms is an ancestor of this
+  plan's base b22c3eeb.
+  AND IT IS WORKING AS DESIGNED. Its own message: the footprint "is listed in UNSOURCED in
+  lib/kicad/lead-span.ts precisely so that it refuses here rather than being given a plausible
+  figure", and "This is a REFUSAL TO GRADE and not a verdict that the board is buildable: the
+  four constraints have no answer about this layout, which is why the board is reported as
+  failing rather than as passing. A constraint whose check silently passes is worse than no
+  constraint, because the verdict claims it held." That is this repository's loud-fallback
+  principle behaving correctly, not a regression. Settling it needs a sourced lead-span figure
+  for that capacitor family - an owner-facing parts question, outside this plan.
+- STILL OPEN AFTER EVERYTHING, the complete list: the two recorded owner questions on the drive's
+  BENCH.md (line 64 versus step 3, and lines 89-90 versus step 3); the drive-procedure regex
+  tightened to his exact sentence but NOT mutation-tested, because the permission classifier
+  refused the temporary edit to his file and I declined to route around it; the cover's
+  agent-authored prose and the verdict-caveat question; the paper read, which is his and cannot
+  be done here; and the pre-existing print-pdf.ts hole, recorded in the committed plan.
