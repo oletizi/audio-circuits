@@ -5342,3 +5342,24 @@ What it binds:
   before seeding, and circuits/h7-seed-bench/layout/zone-fit.ts fixes every junction at 270. Both need a reviewed tool
   change before the size search runs on the compact criteria. Whether the narrowed controls zone places, the J37
   keep-out failure seen at 165, and text-to-pad clearance at rotation 0 are not measured.
+
+### G346 - OWNER DECISION, 2026-12-11: the compact 165 x 108 bench layout (attempt 17) is approved
+
+**Their words, verbatim:**
+
+> *"looks good to me"*
+
+This answered *"What is your verdict on this layout of the compact bench board?"*, sent alone after the six views of
+the h7 Seed bench board's layout attempt 17 at 165 x 108 mm: the compact criteria the owner approved in G345, at the
+size search's result (decisions.md CR-BENCH-COMPACT, RESULT). Of attempts 11-18, only 17 passed every check, and it was
+the one shown.
+
+What it binds:
+
+- drafted/h7-seed-bench/h7-seed-bench/LAYOUT-APPROVAL.md records this verdict against attempt 17's inputs, board, run
+  manifest and renders by sha256. It is the record the plan's fabrication step reads.
+- The 180 x 108 fallback's record, which G344 names as LAYOUT-APPROVAL.md, now sits in LAYOUT-APPROVAL-180-FALLBACK.md
+  with its table unchanged.
+- Known, and in the shown layout: with the five west-edge junctions at rotation 0 and text at 270, their reference text
+  extends past the north side of the courtyard, and some pin names touch pads. No check refuses silkscreen over pads:
+  the DRC policy reports it as a warning.

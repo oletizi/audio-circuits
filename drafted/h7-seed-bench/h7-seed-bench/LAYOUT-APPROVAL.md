@@ -3,25 +3,23 @@
 This file is CR-BENCH-LAYOUT-APPROVAL's record (h7 Seed bench board plan, Task 10 step 4). It is separate from
 `APPROVAL.md`, which approves the criteria. `tools/pcb/layout-approval.ts` `verifyLayoutApproval` recomputes every
 row of the table below and names each one whose sha256 has changed. No check advances or infers the words above the
-table (EVALUATING-DRAWINGS.md §5).
+table (EVALUATING-DRAWINGS.md §5). The 180 x 108 fallback's verdict (G344) is in `LAYOUT-APPROVAL-180-FALLBACK.md`.
 
-## Layout attempt 1 at 180 x 108 mm - kept as the fallback (2026-12-11)
+## Layout attempt 17 at 165 x 108 mm - the compact revision (2026-12-11)
 
-**Shown:** `runs/1/`, the size search's result (180 x 108, CR-BENCH-OUTLINE-SEARCH), from `make pcb-run SEEDS="1 2 3 4 5 6 7 8"`.
-Attempts 1, 3, 4, 5 and 8 passed every check; 2, 6 and 7 did not. The bench view went out first, then both coppers,
-the front copper, the back copper (mirrored), and the 3D top and bottom views. The message carrying them held only
-the question *"What is your verdict on this layout of the bench board?"* Attempt 1 was the only one shown; attempts 3,
-4, 5 and 8 were not shown before the owner answered.
+**Shown:** `runs/17/`, from `make pcb-run SEEDS="11 12 13 14 15 16 17 18"` on the owner-approved compact criteria (G345,
+decisions.md CR-BENCH-COMPACT) at the size search's result, 165 x 108. Seeds 11-18 were used because `runs/1`-`runs/8`
+hold the 180 x 108 attempts. Attempt 17 passed every check; attempts 11, 12, 13, 14, 15, 16 and 18 did not (each run.json
+names its failing checks). Attempt 17 was the only passing attempt, so it was the only one shown. The bench view went out
+first, then both coppers, the front copper, the back copper (mirrored), and the 3D top and bottom views. The message
+carrying the question held only *"What is your verdict on this layout of the compact bench board?"*
 
 **The owner's words, verbatim:**
 
-> *"It looks fine. There's definitely room to reduce the size. the headers on the left of the board can be rotated 90
-> degrees to take up less room. there's also a fairly large vertical gap in the middle of the board that can probably
-> be collapsed. We should keep this layout in our back pocket while we try to make a more compact revision"*
+> *"looks good to me"*
 
-**What it binds:** this layout is the fallback (docs/known-gaps.md G344). It is not yet the layout that goes to
-fabrication: the owner asked for a more compact revision to be tried first. The table binds the inputs, the board,
-the run manifest and each render shown, as they were when the owner saw them.
+**What it binds:** docs/known-gaps.md G346. The table binds the inputs, the board, the run manifest and each render
+shown, as they were when the owner saw them (checked by sha256 against the record taken before sending).
 
 | role | path | sha256 |
 | --- | --- | --- |
@@ -29,30 +27,20 @@ the run manifest and each render shown, as they were when the owner saw them.
 | kicad-pro | h7-seed-bench.kicad_pro | `63d5fe4a6fa00b4d91ae504b6895ff826330f2eb4c7856e9dd611b6dd96d03b5` |
 | kicad-dru | h7-seed-bench.kicad_dru | `39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097` |
 | fab-floor | route-fab-floor.txt | `fa92d3ebba40f71f934b006dbb9dbfeb8ec8814c4091e8f9de6d922b2f1eb0b0` |
-| intent | floorplan-intent.json | `4c0335bb85be649c1e3f0fe551d2c48ff6e27f085e3924e77798a226e921194f` |
-| rules | placement-rules.json | `83b2e017ba3c449be9f3e81f6e791ca9e5e5c96fb1a2cf10e3e55efabfb2b4e1` |
+| intent | floorplan-intent.json | `f3433b6a510695cfb8c97adb179250b6fd7b0aa6870b19c6670ed2cdd38b2cec` |
+| rules | placement-rules.json | `ed449abe369e7e7bc1a9db2fd7bad101b8e7f20478d0423d42cbcfb8a9be3ebc` |
 | policy | placement-policy.json | `16e8d0c800bc2e2d762125a9480ecf3c6c04f7fab30c99dfc3f413565fdd1076` |
-| anchors | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/board-geometry.ts BOARD_GEOMETRY_SOURCE.bench.anchors+ownerPlaced | `1a841a428cac6a21c037da2726032eb83aa6051457ebdd872a35a5138b538c3c` |
-| keepouts | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/board-geometry.ts BOARD_GEOMETRY_SOURCE.bench.keepouts | `e71a65887c98842b44275492f868a5942f3c5112c1a1349406e872655b52af74` |
-| volumes | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.volumes | `a42e24406acd69caafe545851f90f64e6ad6b16dc173dbf347a7382e91e53880` |
+| anchors | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/board-geometry.ts BOARD_GEOMETRY_SOURCE.bench.anchors+ownerPlaced | `5ffeb0a80b6657fcdeaf0e76cc951595f4090dea43f1395dd5b7398a689b5ffd` |
+| keepouts | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/board-geometry.ts BOARD_GEOMETRY_SOURCE.bench.keepouts | `6654de2d544c64441d8611f4efec772f4f56ecac8a2a82a385b906649e74db19` |
+| volumes | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.volumes | `bba854e6efe40f98226a0922994a60b7024d8d4cd46798f44f1987c523de5899` |
 | heights | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.heights | `ac8884ccf8a33b49b51dabcae1c924f44680f0ab481808e2a9f94e6979d5677b` |
 | bench-frame | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.bench | `f58f2eebbdb0f84606ceca6a7c2c82b6b69f61d91d923c70d26633e4aa61c436` |
 | population | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.population | `8118b503b2087131689f500ca135d5d10699cb163f682a0e9e056f5c3c5a21ed` |
-| kicad-pcb | runs/1/final/h7-seed-bench.kicad_pcb | `2c73e2f9a54442e0f788981546e3fe0ff5ca046f213f83a5e97baac750ef7776` |
-| run.json | runs/1/run.json | `3a14f4c9a8a2843e931e07ff5f04a090b128f2e6afabb2c52a05f87e00e115c1` |
-| render:bench-view.png | runs/1/render/bench-view.png | `9de0748d3aacaf42f7bc15a5802a04a0c5d8cdd25e7543284cdb8b5db6ad5169` |
-| render:both-coppers.svg | runs/1/render/both-coppers.svg | `623fc0f627987a97e2e7dc48ee36dfefe57ccdf8f8ed256e3d7a7c4b2ea4688c` |
-| render:front-copper.svg | runs/1/render/front-copper.svg | `523c79cee785e7cbaa603db713fe859ee822740f723d14ceafb941bfa7fe40e4` |
-| render:back-copper-pour.svg | runs/1/render/back-copper-pour.svg | `97412c28dcb02ecab68b0ff08a956fb63c080c5cb22228686ca30a13e47df744` |
-| render:3d-top.png | runs/1/render/3d-top.png | `79fa8443a39bd702e5a8dedb1116bfd0dd25b51b9cc126e5d5fae8d8fde17645` |
-| render:3d-bottom.png | runs/1/render/3d-bottom.png | `19931e4d2ae430de5d0d3d1786db5b57b0eb22e8d093373708d4329557ea9d94` |
-
-**The inputs this layout was run on are no longer the files on disk (2026-12-11).** The owner's compact criteria (G345)
-were promoted into `floorplan-intent.json` and `placement-rules.json` (commit dc4fb4b3; APPROVAL.md, the "Promoted"
-paragraph), and `OUTLINE_SIZE` became the provisional 165 x 108 with the committed board rewritten at that size (commit
-634bfa61; decisions.md R37h). The intent and rules this layout was run on are at git commit 1b50009c, and so is the
-outline every size-dependent row above was computed at (180 x 108). `verifyLayoutApproval` on the current tree therefore
-names five rows as differing: `intent` and `rules` (the promotion), and `anchors`, `keepouts` and `volumes` (each is
-computed at `OUTLINE_SIZE`; the anchors and keep-outs move with the outline, and the volumes with the Seed's pose).
-`kicad-dru` did not change, nor did any other row; run on e121d403, before both changes, it named none. The table and the
-owner's words above are unchanged: they record what was shown at 180 x 108, which stays the fallback (G344).
+| kicad-pcb | runs/17/final/h7-seed-bench.kicad_pcb | `3942d13a91936f9fbeff6fcbe2887884806e76975c899210cc27b0cbb65f0134` |
+| run.json | runs/17/run.json | `27231539e4ee626ae518efddf79debb8ea796cd9f924061f96313f77b2974bef` |
+| render:bench-view.png | runs/17/render/bench-view.png | `18f4bae2966953aa54bbd641cac8585d14636ca8ddc3db7e16e05225c7ef9950` |
+| render:both-coppers.svg | runs/17/render/both-coppers.svg | `3d07527394e0fefcc01c040603ecb68ffa8f0f24bac4929f0869e08fa3acd662` |
+| render:front-copper.svg | runs/17/render/front-copper.svg | `5d2fdf144a81ddfbd68fda96658190afc92738f3eddd7f91874fb74f711f13d8` |
+| render:back-copper-pour.svg | runs/17/render/back-copper-pour.svg | `adf41ffc4d5a4941173e34d3ede98e44ec0ac11fd8841c67317417c208506c2b` |
+| render:3d-top.png | runs/17/render/3d-top.png | `24dd281a1a7628076b0d9aca4dcbb1980c42aafbc4a0b7e8a7a2851c5ad82bf7` |
+| render:3d-bottom.png | runs/17/render/3d-bottom.png | `ae97039d2411b6acea1a7a16515c116133258126330ef46a15c0ffd717233f43` |
