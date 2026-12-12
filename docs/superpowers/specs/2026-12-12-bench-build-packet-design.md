@@ -1,8 +1,13 @@
 # The bench build packet: one printable document for the two off-board experiment circuits
 
-**Status:** design, awaiting owner approval. Nothing is built from this yet.
-**One question is open to the owner** and is marked **OWNER** below: whether
-*"looks good"* is sanction to print these pages and build from them.
+**Status:** approved by the owner 2026-12-12, at revision 3 — *"ok, proceed"*.
+The plan is `docs/superpowers/plans/2026-12-12-bench-build-packet.md`.
+**One question is still open to the owner** and is marked **OWNER** below:
+whether *"looks good"* is sanction to print these pages and build from them.
+Nothing in the packet depends on the answer — it quotes his words and claims
+nothing beyond them — so the approval above did not settle it and it was not
+treated as settling it. What depends on it is whether he should build from the
+printed pages before answering.
 **Nothing here is a verdict on a drawing.** The two pages this packet carries
 are bound to the owner's recorded verdict in `docs/schematic/verdicts.md`; this
 document does not restate, re-scope or re-derive it, and
