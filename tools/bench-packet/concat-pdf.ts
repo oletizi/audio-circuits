@@ -184,8 +184,18 @@ export function pageFontHashes(pdfMerge: string, pdf: string): readonly FontHash
         const target = procs[glyph]
         const match = typeof target === "string" ? /^(\d+) 0 R$/.exec(target) : null
         if (match?.[1] === undefined) return refuse(`${at} font ${name} glyph ${glyph} is not a reference`)
-        hash.update(glyph)
-        hash.update(runBuffer(pdfMerge, [`--show-object=${match[1]}`, "--filtered-stream-data", pdf], `reading glyph ${glyph} of ${name}`))
+        const data = runBuffer(pdfMerge, [`--show-object=${match[1]}`, "--filtered-stream-data", pdf], `reading glyph ${glyph} of ${name}`)
+        // Length-prefixed, not delimited: a separator byte can occur in glyph
+        // data, so name "g1" + data "2..." would equal "g12" + "...". A length
+        // prefix cannot be forged by either component.
+        const nameBytes = Buffer.from(glyph, "utf8")
+        const lengths = Buffer.alloc(8)
+        lengths.writeUInt32BE(nameBytes.length, 0)
+        lengths.writeUInt32BE(data.length, 4)
+        hash.update(lengths.subarray(0, 4))
+        hash.update(nameBytes)
+        hash.update(lengths.subarray(4, 8))
+        hash.update(data)
       }
       result[name] = hash.digest("hex")
     }
