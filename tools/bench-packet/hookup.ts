@@ -195,11 +195,16 @@ const CIRCUITS: readonly { prefix: string; designators: Readonly<Record<string, 
   { prefix: CORE_PREFIX, designators: CORE_DESIGNATORS, pinNumbers: CORE_PIN_NUMBERS },
 ]
 
+/** Which board a prefix names, in the words the page uses: derived from the rig prefix, never typed. */
+const onBoard = (prefix: string): string => `on the ${prefix} board`
+
 /**
- * A component endpoint as the board and the parts list name it: the circuit's designator and the
- * KiCad pin number, with the model's pin name in parentheses where it differs from the number
- * (`RV5 pin 3 (cw)`). A component id that resolves to no designator refuses, naming the id, and is
- * never printed raw: an internal id is not a word anyone has at the bench.
+ * A component endpoint as the board and the parts list name it: the circuit's designator, the
+ * KiCad pin number, the model's pin name in parentheses where it differs from the number
+ * (`RV5 pin 3 (cw)`), and the board it is on. THE BOARD IS ALWAYS PRINTED: the three boards share
+ * designators, so a bare one is ambiguous. A component id that resolves to no designator, or a pin
+ * that resolves to no number, refuses and is never printed raw: an internal id or a pin name is
+ * not a pin number, and nothing here substitutes one for the other.
  */
 function boardName(rig: Network, e: HookupEndpoint): string {
   const circuit = CIRCUITS.find((c) => e.ref.startsWith(`${c.prefix}_`))
@@ -213,42 +218,61 @@ function boardName(rig: Network, e: HookupEndpoint): string {
         "not fall back to the internal id; add the designator to the circuit's DESIGNATORS.",
     )
   }
-  const number = circuit.pinNumbers[component.kind]?.[e.pin]
-  if (number === undefined || number === e.pin) return `${designator} pin ${e.pin}`
-  return `${designator} pin ${number} (${e.pin})`
+  const where = onBoard(circuit.prefix)
+  const mapped = circuit.pinNumbers[component.kind]
+  if (mapped === undefined) {
+    // A kind with no mapping (ic, connector, switch) names its pins by number already.
+    if (!/^\d+$/.test(e.pin)) {
+      throw new Error(
+        `${e.ref} (${designator}) pin "${e.pin}" is not a pin number and its kind ${component.kind} has no ` +
+          "PIN_NUMBERS entry to translate it. Add the mapping to the circuit's PIN_NUMBERS; a pin name is not printed where a number belongs.",
+      )
+    }
+    return `${designator} pin ${e.pin} ${where}`
+  }
+  const number = mapped[e.pin]
+  if (number === undefined) {
+    throw new Error(
+      `${e.ref} (${designator}) has no PIN_NUMBERS entry for pin "${e.pin}" of kind ${component.kind}. ` +
+        "Add it to the circuit's PIN_NUMBERS; a pin name is not printed where a number belongs.",
+    )
+  }
+  return number === e.pin ? `${designator} pin ${number} ${where}` : `${designator} pin ${number} (${e.pin}) ${where}`
 }
 
 const isBlock = (e: HookupEndpoint): boolean => (BLOCKS as readonly string[]).includes(e.ref)
 
-/** A rail's block endpoint is a net name, not a component, so it prints as its key. */
-function instruction(rig: Network, e: HookupEndpoint): string {
-  if (e.ref === HEADER_ID) return `${boardName(rig, e)} \`${keyOf(e)}\``
-  if (isBlock(e)) return `\`${keyOf(e)}\``
-  return boardName(rig, e)
+/** A rail's block endpoint is a net name on a block, not a component. */
+function named(rig: Network, e: HookupEndpoint): string {
+  return isBlock(e) ? `${e.pin} ${onBoard(e.ref)}` : boardName(rig, e)
 }
 
-/** An endpoint named in a note: never in backticks, so it cannot be read as an instruction. */
-function inNote(rig: Network, e: HookupEndpoint): string {
-  return isBlock(e) ? `${e.ref} ${e.pin}` : boardName(rig, e)
+/**
+ * The endpoints a row INSTRUCTS, as data. A deferred row instructs only the header's pin: the rest
+ * of its net is named in the note. Every other row instructs all of its endpoints.
+ */
+export function instructedEndpoints(row: HookupRow): readonly HookupEndpoint[] {
+  return row.deferred ? row.endpoints.filter((e) => e.ref === HEADER_ID) : row.endpoints
 }
 
 function rowCells(rig: Network, row: HookupRow): [string, string, string, string] {
+  const instructed = instructedEndpoints(row)
+  const connect = instructed.map((e) => named(rig, e)).join("; ")
   if (row.deferred) {
-    const header = row.endpoints.filter((e) => e.ref === HEADER_ID)
-    const others = row.endpoints.filter((e) => e.ref !== HEADER_ID)
+    const others = row.endpoints.filter((e) => !instructed.includes(e))
     return [
       row.net,
-      header.map((e) => instruction(rig, e)).join("; "),
+      connect,
       "Made last, after the drive procedure. The same net also reaches " +
-        `${others.map((e) => inNote(rig, e)).join(", ")}; those are named here and not instructed, because ` +
-        `${header.map((e) => inNote(rig, e)).join(", ")} is the core board's external point for it.`,
+        `${others.map((e) => named(rig, e)).join(", ")}; those are named here and not instructed, because ` +
+        `${connect} is the external header point for it.`,
       "waits for the drive procedure",
     ]
   }
   const isRail = row.endpoints.some((e) => e.ref === HEADER_ID)
   return [
     row.net,
-    row.endpoints.map((e) => instruction(rig, e)).join("; "),
+    connect,
     isRail
       ? "Source on the header; each block's own net named, with no pin inside a block chosen."
       : "Both ends are on the one net.",
@@ -256,8 +280,8 @@ function rowCells(rig: Network, row: HookupRow): [string, string, string, string
   ]
 }
 
-/** Markdown in the bench packet's closed set: a bold paragraph and one pipe table. */
-export function renderHookup(rows: readonly HookupRow[]): string {
+/** Markdown in the bench packet's closed set: a bold paragraph and one pipe table. `rig` is the rig the rows came from. */
+export function renderHookup(rows: readonly HookupRow[], rig: Network): string {
   const out = [
     "**Hookup**",
     "",
@@ -267,7 +291,6 @@ export function renderHookup(rows: readonly HookupRow[]): string {
     HEADER_COLUMNS,
     "| --- | --- | --- | --- |",
   ]
-  const rig = rigPt2399Core()
   for (const row of rows) out.push(`| ${rowCells(rig, row).join(" | ")} |`)
   out.push("")
   return out.join("\n")
