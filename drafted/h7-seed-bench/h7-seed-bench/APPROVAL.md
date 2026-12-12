@@ -220,3 +220,29 @@ Consequences outside these files:
     board-plan picture for the bench board, at 140 mm with the board-codec area removed. Do you approve it?"*. Their
     answer, verbatim: *"yes"*. This approves the page at that sha256; it is not yet the owner's approval of the four
     criteria files above, which is asked separately.
+
+## Amendment, 2026-12-11: the compact revision's criteria (G344, G345) - APPROVED BY THE OWNER 2026-12-11
+
+**Owner approval, 2026-12-11, verbatim: *"approved"*,** to the question *"What is your verdict on this revised board
+plan?"*, sent alone after `proposed-compact/intent.png` at sha256
+`00e80cb84b57a167146cb58c8426a7a897faad7aab3f92ba3b27f6638bdce780`. Recorded in docs/known-gaps.md G345.
+
+The approval binds the proposal as committed at e934a398, these bytes:
+
+| file | sha256 |
+| --- | --- |
+| proposed-compact/floorplan-intent.json | `f3433b6a510695cfb8c97adb179250b6fd7b0aa6870b19c6670ed2cdd38b2cec` |
+| proposed-compact/placement-rules.json | `ed449abe369e7e7bc1a9db2fd7bad101b8e7f20478d0423d42cbcfb8a9be3ebc` |
+| proposed-compact/CHANGES.md | `dda7cc98fba84ea6b56f3e3a3d8787f101d388083e734e73f25d4aa480d11427` |
+| proposed-compact/intent.png | `00e80cb84b57a167146cb58c8426a7a897faad7aab3f92ba3b27f6638bdce780` |
+| proposed-compact/intent.svg | `e5be05598fd24676ea6e3a290d8bef662497af0a338ea76980287fb824134e3e` |
+
+The changes are listed in proposed-compact/CHANGES.md: column fractions 0.406 / 0.743 become 0.441 / 0.713, and the
+five west-edge junctions J23 J24 J35 J25 J26 go to rotation 0 with silkscreen text kept at 270. Their columns are sized
+from the size search's placement results (CHANGES.md "Two derivations"); the owner approved the proposal as drafted
+and was not asked to choose a method separately.
+
+**The approved files in this directory are not yet replaced.** LAYOUT-APPROVAL.md binds them for the 180 x 108
+fallback (G344). The compact criteria take their place only after a reviewed tool change lets the runner set a
+silkscreen text angle and lets zone-fit.ts read each junction's rotation from placement-rules.json; until then the
+proposal cannot pass the orientations check. The 180 layout's inputs stay recoverable at 2dfa51ca.

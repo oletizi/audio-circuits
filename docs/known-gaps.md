@@ -5316,3 +5316,29 @@ What it binds:
   left edge by 90 degrees, and close the vertical gap in the middle of the board. Both change the approved criteria
   (floorplan-intent.json and what follows from it), so they go through the criteria path (drafted, reviewed
   independently, approved by the owner) before any layout is run on them.
+
+### G345 - OWNER DECISION, 2026-12-11: the compact board plan for the h7 Seed bench board is approved
+
+**Their words, verbatim:**
+
+> *"approved"*
+
+This answered *"What is your verdict on this revised board plan?"*, sent alone after
+drafted/h7-seed-bench/h7-seed-bench/proposed-compact/intent.png (sha256
+`00e80cb84b57a167146cb58c8426a7a897faad7aab3f92ba3b27f6638bdce780`), the board-plan picture of the compact revision
+G344 asked for, drawn at 165 x 108 mm and 406.4 x 108 mm.
+
+What it binds:
+
+- The proposal in drafted/h7-seed-bench/h7-seed-bench/proposed-compact/ as committed at e934a398, at the sha256s
+  recorded in drafted/h7-seed-bench/h7-seed-bench/APPROVAL.md (amendment of 2026-12-11, G345): the column fractions
+  0.441 / 0.713, and the five west-edge junctions J23 J24 J35 J25 J26 at rotation 0 with their silkscreen text at 270.
+  It replaces the approved criteria for the compact attempt; the 180 x 108 fallback (G344, LAYOUT-APPROVAL.md) stays
+  bound to the files it was run on.
+- The proposal sizes its columns from the zone widths at which earlier size-search placements held, not by the R18
+  necessary-condition method; CHANGES.md "Two derivations" sets out both. The owner approved the proposal as drafted
+  and was not asked to choose between the two methods separately.
+- Not yet runnable: the runner sets no silkscreen text angle, so a rotation-0 junction with text at 270 is refused
+  before seeding, and circuits/h7-seed-bench/layout/zone-fit.ts fixes every junction at 270. Both need a reviewed tool
+  change before the size search runs on the compact criteria. Whether the narrowed controls zone places, the J37
+  keep-out failure seen at 165, and text-to-pad clearance at rotation 0 are not measured.
