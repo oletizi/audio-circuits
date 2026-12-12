@@ -1,11 +1,12 @@
-import { test, expect, beforeAll } from "bun:test"
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { test, expect, beforeAll, afterAll } from "bun:test"
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { defaultKicadCli } from "../../lib/kicad/install.ts"
 import { defaultPdfMerge } from "../../tools/guide/pdf-merge-install.ts"
 import { defaultPdfPageCount, defaultPdfPageSizes } from "../../tools/guide/merge-pdf.ts"
-import { concatPdfs, exportSheetPdf, pageContentHashes } from "../../tools/bench-packet/concat-pdf.ts"
+import { concatPdfs, exportSheetPdf, pageContentHashes, pageFontHashes } from "../../tools/bench-packet/concat-pdf.ts"
 
 // Resolved the way the repository resolves them: an explicit environment
 // variable wins, otherwise the per-platform install default. A tool that is
@@ -25,6 +26,10 @@ const CIRCUITS = [
 const WORK = mkdtempSync(join(tmpdir(), "concat-pdf-test-"))
 const tmp = (name: string): string => join(WORK, `${name}.pdf`)
 
+afterAll(() => {
+  rmSync(WORK, { recursive: true, force: true })
+})
+
 beforeAll(() => {
   for (const [what, path] of [["kicad-cli (set KICAD_CLI)", KICAD_CLI], ["qpdf (set PDF_MERGE)", PDF_MERGE]] as const) {
     if (!existsSync(path)) {
@@ -40,17 +45,83 @@ test("the exported pages match the committed pages by content stream", () => {
     exportSheetPdf(KICAD_CLI, c.sch, tmp(c.name))
     expect(pageContentHashes(PDF_MERGE, tmp(c.name)))
       .toEqual(pageContentHashes(PDF_MERGE, c.committedPdf))
+    // A content stream names glyphs; the glyph shapes are compared too.
+    expect(pageFontHashes(PDF_MERGE, tmp(c.name)))
+      .toEqual(pageFontHashes(PDF_MERGE, c.committedPdf))
   }
 })
 
-test("two exports of one sheet differ in bytes and agree in content stream", () => {
-  // The /CreationDate trap, proven rather than assumed: one byte per second.
-  // A whole-file hash comparison would be green most of the time.
+test("two exports a second apart differ only in the CreationDate, and agree in content stream and glyphs", () => {
+  // The /CreationDate trap, pinned: the bytes DO differ, and only there, so a
+  // whole-file hash is not a stable identity while the content hash is.
   exportSheetPdf(KICAD_CLI, LFO_SCH, tmp("a"))
+  Bun.sleepSync(1100)
   exportSheetPdf(KICAD_CLI, LFO_SCH, tmp("b"))
+  const a = readFileSync(tmp("a"))
+  const b = readFileSync(tmp("b"))
+  expect(b.length).toBe(a.length)
+  const differing: number[] = []
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) differing.push(i)
+  expect(differing.length).toBeGreaterThan(0)
+  const text = a.toString("latin1")
+  const start = text.indexOf("/CreationDate (")
+  const end = text.indexOf(")", start)
+  expect(start).toBeGreaterThan(-1)
+  for (const offset of differing) {
+    expect(offset > start && offset < end).toBe(true)
+  }
   expect(pageContentHashes(PDF_MERGE, tmp("a"))).toEqual(pageContentHashes(PDF_MERGE, tmp("b")))
-  // bytes may or may not differ depending on the second boundary, so this
-  // asserts the direction that is always true: content streams agree.
+  expect(pageFontHashes(PDF_MERGE, tmp("a"))).toEqual(pageFontHashes(PDF_MERGE, tmp("b")))
+})
+
+/**
+ * A copy of the committed LFO page with ONE digit changed inside one glyph
+ * stream of its first font - same length, same content stream, different
+ * glyph shape - written to the scratch directory only.
+ */
+function withAlteredGlyph(name: string): string {
+  const qdf = join(WORK, `${name}-qdf.pdf`)
+  const run = spawnSync(PDF_MERGE, ["--qdf", "--normalize-content=n", "--object-streams=disable", LFO_PDF, qdf])
+  if (run.status !== 0) throw new Error(`test fixture: qpdf --qdf exited ${String(run.status)}`)
+  const text = readFileSync(qdf).toString("latin1")
+  const procs = /\/CharProcs (\d+) 0 R/.exec(text)
+  if (procs?.[1] === undefined) throw new Error("test fixture: no /CharProcs in the committed page")
+  const dict = text.slice(text.indexOf(`\n${procs[1]} 0 obj`))
+  const glyph = /\/g\d+ (\d+) 0 R/.exec(dict)
+  if (glyph?.[1] === undefined) throw new Error("test fixture: no glyph in the first /CharProcs")
+  const objStart = text.indexOf(`\n${glyph[1]} 0 obj`)
+  const streamStart = text.indexOf("stream\n", objStart) + "stream\n".length
+  const streamEnd = text.indexOf("endstream", streamStart)
+  const body = text.slice(streamStart, streamEnd)
+  const digit = /[0-9]/.exec(body)
+  if (digit === null) throw new Error("test fixture: the glyph stream holds no digit to alter")
+  const at = streamStart + digit.index
+  const swapped = String((Number(digit[0]) + 1) % 10)
+  const out = tmp(name)
+  writeFileSync(qdf, Buffer.from(text.slice(0, at) + swapped + text.slice(at + 1), "latin1"))
+  const fix = spawnSync(PDF_MERGE, [qdf, out])
+  if (fix.status !== 0) throw new Error(`test fixture: qpdf rewrite exited ${String(fix.status)}`)
+  return out
+}
+
+test("an altered glyph keeps the content hash and changes the font hash, naming page and font", () => {
+  const altered = withAlteredGlyph("altered")
+  expect(pageContentHashes(PDF_MERGE, altered)).toEqual(pageContentHashes(PDF_MERGE, LFO_PDF))
+  const was = pageFontHashes(PDF_MERGE, LFO_PDF)[0] ?? {}
+  const now = pageFontHashes(PDF_MERGE, altered)[0] ?? {}
+  const changed = Object.keys(was).filter((k) => was[k] !== now[k])
+  expect(changed).toEqual(["/KiCadStroke0"])
+})
+
+test("a merge that carries altered glyphs is refused, naming the page and the font", () => {
+  const altered = withAlteredGlyph("altered2")
+  const tool = stubMerge(
+    "glyph-merge",
+    `${PDF_MERGE} --empty --pages ${altered} 1 ${DRIVE_PDF} 1 -- "$out"\nexit 0`,
+  )
+  expect(() => concatPdfs(tool, [LFO_PDF, DRIVE_PDF], tmp("glyphs"))).toThrow(
+    /page 1 of the merged.*does not carry the glyphs of page 1 of .*cmos-chaos-lfo\.pdf: font \/KiCadStroke0/s,
+  )
 })
 
 test("the two circuits' pages have equal size and different content", () => {
@@ -133,6 +204,20 @@ test("any nonzero qpdf status refuses, with the diagnostic attached", () => {
   expect(() => concatPdfs(tool, [LFO_PDF, DRIVE_PDF], tmp("warned"))).toThrow(
     /exited 3[\s\S]*WARNING: stand-in repaired a page/,
   )
+})
+
+test("exit 3 with a usable merged PDF is refused all the same", () => {
+  // Success-with-warnings: the output is a valid, correct PDF and the status
+  // is 3. The rule is exit 0 only, so this is refused, with the diagnostic.
+  const tool = stubMerge(
+    "warning-with-output",
+    `${PDF_MERGE} --empty --pages ${LFO_PDF} 1-z ${DRIVE_PDF} 1-z -- "$out"\necho "WARNING: stand-in repaired a page" >&2\nexit 3`,
+  )
+  const out = tmp("warned-output")
+  expect(() => concatPdfs(tool, [LFO_PDF, DRIVE_PDF], out)).toThrow(
+    /exited 3[\s\S]*WARNING: stand-in repaired a page/,
+  )
+  expect(existsSync(out)).toBe(true) // it was a usable file, and was still refused
 })
 
 test("a merge that writes nothing is refused, and a stale file at the path is not mistaken for output", () => {

@@ -15,8 +15,10 @@
  * `/CreationDate`, so a whole-file hash changes from one second to the next.
  * `pageContentHashes` hashes each page's decoded content stream, which
  * carries neither. It reads that through qpdf rather than a second PDF parser.
- * What it does NOT cover: resources a stream refers to (fonts, images). The
- * checks bind the drawing operators, which is what differs between pages.
+ * A content stream names glyphs and does not define them, so `pageFontHashes`
+ * also hashes every page font's `/CharProcs`; without it a change to KiCad's
+ * stroke-font data would leave the content hash equal and change the text.
+ * Images and other resources are not hashed (these pages carry none).
  *
  * **`concatPdfs` CHECKS THAT THE MERGE PRESERVED WHAT IT WAS HANDED**: page
  * count, every page's size, every page's content hash, in order. It derives
@@ -135,10 +137,67 @@ export function pageContentHashes(pdfMerge: string, pdf: string): readonly strin
   })
 }
 
+type FontHashes = Readonly<Record<string, string>>
+
+function deref(objects: Readonly<Record<string, unknown>>, value: unknown): unknown {
+  if (typeof value !== "string") return value
+  const entry = objects[`obj:${value}`]
+  return isRecord(entry) ? entry["value"] : undefined
+}
+
+/**
+ * Per page, a sha256 of every Type3 font's glyph definitions (`/CharProcs`),
+ * keyed by the font's resource name. A content stream names glyphs and does
+ * not define them, so identical content streams with different glyph shapes
+ * - what a change to KiCad's stroke-font data would produce - print different
+ * text under the same content hash. Refuses a font with no `/CharProcs`
+ * rather than skipping it: an unhashed font is an unchecked glyph set.
+ */
+export function pageFontHashes(pdfMerge: string, pdf: string): readonly FontHashes[] {
+  const args = ["--json=latest", "--json-key=pages", "--json-key=qpdf", pdf]
+  const refuse = (why: string): never => {
+    throw new Error(`could not read the fonts of ${pdf} from ${pdfMerge}: ${why}.\nIt was invoked as: ${args.join(" ")}`)
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(runBuffer(pdfMerge, args, `reading the fonts of ${pdf}`).toString("utf8"))
+  } catch (caught) {
+    return refuse(`its output is not JSON (${caught instanceof Error ? caught.message : String(caught)})`)
+  }
+  const pages = isRecord(parsed) ? parsed["pages"] : undefined
+  const container = isRecord(parsed) ? parsed["qpdf"] : undefined
+  const objects = Array.isArray(container) ? container[1] : undefined
+  if (!Array.isArray(pages) || !isRecord(objects)) return refuse('it has no "pages" array or "qpdf" object table')
+  return pages.map((page, index) => {
+    const at = `page ${String(index + 1)}`
+    const pageObject = isRecord(page) ? deref(objects, page["object"]) : undefined
+    const resources = deref(objects, isRecord(pageObject) ? pageObject["/Resources"] : undefined)
+    const fonts = deref(objects, isRecord(resources) ? resources["/Font"] : undefined)
+    if (!isRecord(fonts)) return refuse(`${at} has no /Font resources of its own`)
+    const result: Record<string, string> = {}
+    for (const [name, ref] of Object.entries(fonts).sort(([x], [y]) => x.localeCompare(y))) {
+      const font = deref(objects, ref)
+      const procs = deref(objects, isRecord(font) ? font["/CharProcs"] : undefined)
+      if (!isRecord(procs)) return refuse(`${at} font ${name} has no /CharProcs`)
+      const hash = createHash("sha256")
+      for (const glyph of Object.keys(procs).sort()) {
+        const target = procs[glyph]
+        const match = typeof target === "string" ? /^(\d+) 0 R$/.exec(target) : null
+        if (match?.[1] === undefined) return refuse(`${at} font ${name} glyph ${glyph} is not a reference`)
+        hash.update(glyph)
+        hash.update(runBuffer(pdfMerge, [`--show-object=${match[1]}`, "--filtered-stream-data", pdf], `reading glyph ${glyph} of ${name}`))
+      }
+      result[name] = hash.digest("hex")
+    }
+    return result
+  })
+}
+
 interface ExpectedPage {
   readonly source: string
   readonly size: PageSize
   readonly hash: string
+  readonly fonts: FontHashes
 }
 
 /** Concatenate `inputs` in order into `outPath`, refusing unless every page survived unchanged. */
@@ -150,13 +209,16 @@ export function concatPdfs(pdfMerge: string, inputs: readonly string[], outPath:
     const count = defaultPdfPageCount(pdfMerge, input)
     const sizes = defaultPdfPageSizes(pdfMerge, input)
     const hashes = pageContentHashes(pdfMerge, input)
-    if (sizes.length !== count || hashes.length !== count) {
+    const fontSets = pageFontHashes(pdfMerge, input)
+    if (sizes.length !== count || hashes.length !== count || fontSets.length !== count) {
       throw new Error(`${input}: ${String(count)} pages by --show-npages, ${String(sizes.length)} by size and ${String(hashes.length)} by content; the readings disagree, so no merge can be checked.`)
     }
     sizes.forEach((size, i) => {
       const hash = hashes[i]
       if (hash === undefined) throw new Error(`${input}: no content hash for page ${String(i + 1)}`)
-      expected.push({ source: `page ${String(i + 1)} of ${input}`, size, hash })
+      const fonts = fontSets[i]
+      if (fonts === undefined) throw new Error(`${input}: no font hashes for page ${String(i + 1)}`)
+      expected.push({ source: `page ${String(i + 1)} of ${input}`, size, hash, fonts })
     })
   }
   // Cleared so that a file left by an earlier run is never what gets verified.
@@ -176,6 +238,7 @@ export function concatPdfs(pdfMerge: string, inputs: readonly string[], outPath:
   }
   const sizes = defaultPdfPageSizes(pdfMerge, outPath)
   const hashes = pageContentHashes(pdfMerge, outPath)
+  const mergedFonts = pageFontHashes(pdfMerge, outPath)
   for (const [index, want] of expected.entries()) {
     const got = sizes[index]
     const at = `page ${String(index + 1)} of the merged PDF ${outPath}`
@@ -194,6 +257,15 @@ export function concatPdfs(pdfMerge: string, inputs: readonly string[], outPath:
         `${at} does not carry the content of ${want.source}: content stream sha256 ` +
           `${String(hashes[index])}, expected ${want.hash}.`,
       )
+    }
+    const gotFonts = mergedFonts[index] ?? {}
+    for (const name of new Set([...Object.keys(want.fonts), ...Object.keys(gotFonts)])) {
+      if (gotFonts[name] !== want.fonts[name]) {
+        throw new Error(
+          `${at} does not carry the glyphs of ${want.source}: font ${name} glyph hash ` +
+            `${String(gotFonts[name])}, expected ${String(want.fonts[name])}.`,
+        )
+      }
     }
   }
 }
