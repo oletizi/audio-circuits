@@ -2116,3 +2116,33 @@ After it: OUTLINE_SIZE is set from the new record with its source (as 1749e2be d
 holding OUTLINE_SIZE equal to the record's answer, and the board is rewritten at that size. Not measured before the
 search, and recorded in G345 as open: whether the narrowed controls zones place, the J37 keep-out failure seen at 165
 on the old criteria, and silkscreen-to-pad clearance for the five junctions at rotation 0.
+
+CR-BENCH-COMPACT, RESULT (Task 10, the size search on the compact criteria)
+
+The search has run, and OUTLINE_SIZE is 165 x 108 (circuits/h7-seed-bench/layout/outline-size.ts), no longer provisional.
+That is the shortest candidate with a passing run, and it is the search's first candidate. The record is
+drafted/h7-seed-bench/h7-seed-bench/size-search.json with each size's run.json under size-search-records/<W>x<H>/<seed>/,
+committed at 613335fa. The committed board was already written at 165 (634bfa61), so it is not rewritten.
+
+The search probed six sizes at the 108 mm panel side, on seeds 1-4 (405, then 280, 220, 190, 175, 165):
+
+| size | seed 1 | seed 2 | seed 3 | seed 4 |
+| --- | --- | --- | --- | --- |
+| 405 | pass | fail | pass | fail |
+| 280 | pass | pass | pass | pass |
+| 220 | pass | pass | pass | pass |
+| 190 | pass | pass | pass | pass |
+| 175 | pass | pass | pass | pass |
+| 165 | pass | pass | pass | pass |
+
+The answer is bracketed by the approved intent's first fit, 161.2 deep (binding controls_north's north-edge wire-pad
+run), and not by a failing size below it: 165 is the first candidate, and no smaller size is a candidate. The
+search never ran below 165, so nothing here says whether 160 or 161.2 would pass; the first fit is a necessary condition
+the zones must meet, and the placer is not asked below it.
+
+405, seeds 2 and 4, fail on the same four checks each: drc-routed; schematic-parity (refused); engine-connected;
+model-parity-drc. The records name the checks and nothing more. Why those two seeds fail at the largest size while every
+smaller size passes is not diagnosed here: a routing failure is the checks' evidence, and no cause (router, seed, board
+span) has been established. The search assumes success is monotone in depth, which the 405 result is a counter-example to
+in the other direction (a larger size failing where smaller ones pass); the answer takes the shortest passing size and does
+not depend on 405.
