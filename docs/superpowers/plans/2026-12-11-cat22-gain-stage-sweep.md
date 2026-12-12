@@ -5,10 +5,10 @@
 **Goal:** Simulate each band's FET gain stage inside the refitted CAT22 card with its control line forced open-loop, and write the result as a provenance-carrying fitting-data fixture (`gain-stage.json`) for acfx to fit its gain law to. Also record the operator's approval of the U37 working relation.
 
 **Architecture:**
-- A forced deck takes the stock refitted card (C1-C6's card). It holds pin 10 at 0 V, forces band n's control line with an ideal DC source, and drives band n's compressor input with an ideal sine riding on that node's own DC operating point.
+- A forced deck takes the stock refitted card (C1-C6's card). It holds pin 10 at 0 V, forces band n's control line by holding the integrator capacitor's charge (Cn06 replaced by an ideal DC source between the control line and the compensation node, solved so the line's DC is the requested voltage; decision 1 as amended by P4), and drives band n's compressor input with an ideal sine riding on that node's own DC operating point.
 - A fast small-signal AC pass finds each band's control-voltage range.
 - The large-signal grid then runs as resumable JSONL jobs (the C3/C4 pattern), one job per band, frequency and control voltage.
-- A writer turns the finished logs and range files into one fixture, in a format extended for fitting data.
+- A writer turns the finished logs and range files into two fixtures, in a format extended for fitting data: `gain-stage.json` (the sweep) and `gain-stage-range.json` (the range; decision 7 as amended by P11).
 
 **Tech Stack:** TypeScript on Bun, ngspice WASM through `lib/sim` (eecircuit-engine 1.5.8), `bun test`.
 
@@ -39,10 +39,11 @@
      - (b) either shunt FET's DC gate-source voltage reaching 0 V, the onset of gate-channel forward bias (that point is not run);
      - (c) the control voltage exceeding the 18 V rail.
    - The range finder throws if the first step does not raise attenuation, so a wrong direction cannot pass silently.
+   - **Amended by controller ruling P5 (Task 4 brief).** At the baseline both shunt FETs are pinched off (Vgs about -3.4 V against VTO -3 V), so the first +0.05 V step changes attenuation by about 0 dB, and the check above would throw on a correct direction. The direction check is instead: the first step must raise both FETs' Vgs toward 0 V, else the finder throws; and the finished range must contain a point of at least 1 dB attenuation, else it throws. The intent is unchanged: a wrong direction cannot pass silently. In the data, every band's range reached 30 dB.
 3. **Level grid, capped below the limiter.**
    - Levels are -60 to -10 dBV in 5 dB steps, at the stimulus node.
    - At each band, frequency and control voltage, the levels run upward. They stop after the first level at which the limiter is active; that level is kept and flagged.
-   - **Amended by controller ruling P7 (Task 5 review).** Band 1's limiter node carries a DC offset of about 36 mV that comes only from the Estimated U33 leakage resistors, and no result may depend on their exact value. So the stop flag uses the peak swing about the window mean. The absolute peak |V| is recorded beside it, with its own flag, so the fit can exclude those points too.
+   - **Amended by controller ruling P7 (Task 5 review).** Every band's limiter node carries a DC offset of about 36 mV that comes only from the Estimated U33 leakage resistors, and no result may depend on their exact value. So the stop flag uses the peak swing about the window mean. The absolute peak |V| is recorded beside it, with its own flag, so the fit can exclude those points too.
    - **Limiter active (as first approved):** the peak |V| at the band's limiter test point (71/44/25/7) reaches the knee. The knee is the voltage at which the anti-parallel 1N914 pair's incremental conductance equals 1/Rn19, computed from the 1N914 model file.
 4. **Frequencies.** Band 1 at 100 Hz and 1 kHz; band 2 at 1 kHz; band 3 at 5 kHz and 1 kHz; band 4 at 15 kHz and 1 kHz.
 5. **Settling.** C3's approved rule, unchanged:
@@ -59,6 +60,7 @@
 7. **Format.**
    - A new curve id, `gain-stage`, with validation class "fitting data (not an acceptance curve)" and no tolerances.
    - It is stored at `circuits/cat22/reference/fixtures/gain-stage.json`.
+   - **Amended by controller ruling P11 (Task 7).** The range series are stored in `circuits/cat22/reference/fixtures/gain-stage-range.json`. A range series and its band's 1 kHz sweep series carry the same variant and coordinates, which one fixture may not hold twice, and any other variant or coordinate would misstate the data. acfx vendors both files.
    - acfx vendors it to `tests/fixtures/a-type-encoder/gain-stage/` under its own plan.
 8. **U37 closed by operator decision.** The working relation is approved as the U37 entry states it: Dolby Level = 300 mV RMS at pin 10 at 850 Hz, -10.46 dBV. Its classes are Documented at tp33, Simulated from pin 10 to tp33, and Estimated for the RMS reading. The operator decided this in acfx on 2026-12-11. Existing fixtures are not rewritten; they record U37 as it stood when they were written.
 

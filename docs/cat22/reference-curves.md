@@ -184,5 +184,5 @@ This copy replaces the earlier one (acfx 0dbacbc7, from c4f03090), which predate
 
 ## Open items
 
-- **U37, the relation to Dolby Level** (`unresolved-card-model.md`). Deferred. The fixtures state pin-10 volts. Reopen when acfx needs levels in dB re Dolby Level. Closing it needs evidence the desk record does not hold: the RMS convention, the R502 value and the tp33 relation.
+- **U37, the relation to Dolby Level** (`unresolved-card-model.md`). Closed 2026-12-11 by operator decision: Dolby Level = 300 mV RMS at pin 10 at 850 Hz, -10.46 dBV (Documented at tp33, Simulated from pin 10 to tp33, Estimated for the RMS reading). The C1-C6 fixtures state pin-10 volts and were not rewritten; they record U37 as it stood when they were written.
 - **SPF321 real parameters.** Deferred. The C6 and stock phase hardware-uncertainty notes stand until a measured part, or a datasheet range, bounds VTO, IDSS and leakage. Reopen when such data exists.

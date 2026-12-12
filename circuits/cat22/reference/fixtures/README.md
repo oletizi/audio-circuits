@@ -27,8 +27,8 @@ For C3, C4 and C6, `measurementCommit` is the launch commit of the large-signal 
 | `C4.json` | Frequency response at level | transient, settled | 15 (3 variants × 5 levels) | ±0.5 dB, all grid points 20 Hz to the 20 kHz grid point inclusive; stock and studio trick | approved | 98fa6eba | 9b8b2865 |
 | `C5.json` | Maximum enhancement (boost against frequency), with its C3 check | derived from C1 | 2 (stock, studio trick) | ±0.5 dB; stock and studio trick | approved | 9b8b2865 | 9b8b2865 |
 | `C6.json` | Detector timing after a level step (afterDrive basis) | transient, level step | 4 (2 variants × 2 frequencies) | ±10% model agreement, valid afterDrive t10/t90 times (non-null cells); stock and studio trick | approved | 98fa6eba | 9b8b2865 |
-| `gain-stage.json` | Gain-stage sweep: gain from each band's stimulus node to its compressor output net against forced control voltage and level | transient, settled | 7 (band and frequency: 1 at 100 and 1000 Hz, 2 at 1000 Hz, 3 at 1000 and 5000 Hz, 4 at 1000 and 15000 Hz) | fitting data; no tolerance | fitting data | 61ef8ee1 | c8ecb26d |
-| `gain-stage-range.json` | Gain-stage control-voltage range: small-signal gain at 1 kHz and FET Vgs against forced control voltage | small-signal AC | 4 (one per band) | fitting data; no tolerance | fitting data | 61ef8ee1 | c8ecb26d |
+| `gain-stage.json` | Gain-stage sweep: gain from each band's stimulus node to its compressor output net against forced control voltage and level | transient, settled | 7 (band and frequency: 1 at 100 and 1000 Hz, 2 at 1000 Hz, 3 at 1000 and 5000 Hz, 4 at 1000 and 15000 Hz) | fitting data; no tolerance | fitting data | 61ef8ee1 | e5d33dda |
+| `gain-stage-range.json` | Gain-stage control-voltage range: small-signal gain at 1 kHz and FET Vgs against forced control voltage | small-signal AC | 4 (one per band) | fitting data; no tolerance | fitting data | 61ef8ee1 | e5d33dda |
 
 The full commits: 9b8b286566ce41052b718b1725ff3f7fbf88e7e9 (writer for every fixture, and the
 measurement commit of C1, C2 and C5) and 98fa6eba2085f4224e50449ffa2fef5b3e5276f0 (launch commit
@@ -36,8 +36,9 @@ of the large-signal run). The data rows are the same as at the earlier writer co
 and f66d7d53; only commit fields and C6's descriptive fields changed.
 
 The gain-stage fixtures: 61ef8ee1819a8a384836a1e56e82a6062b0f84d9 (launch commit of the
-gain-stage run, and the commit of every range file) and c8ecb26d015eede1ed49c38c76d4f9eeb335876f
-(writer). The range series are in their own file because a range series and its band's 1 kHz
+gain-stage run, and the commit of every range file) and e5d33ddaf3f8ce540356a0dd0f65937464b88081
+(writer). The data rows are the same as at the first writer commit c8ecb26d; only writerCommit,
+levelReference, method.stimulus and the notes changed. The range series are in their own file because a range series and its band's 1 kHz
 sweep series carry the same variant and coordinates, which one fixture may not hold twice.
 
 Notes on reading them:
