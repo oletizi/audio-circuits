@@ -19,7 +19,7 @@
 
 ## Operator decisions for this plan
 
-Approving this plan approves these decisions. Each was a recommendation from the controller; the operator may override any of them.
+**Approved by the operator, 2026-12-11** ("yes to both": decisions 1-8 as written, and subagent-driven execution). Each was a recommendation from the controller.
 
 1. **Card, nodes and contract.** As the request states: the stock refitted card, read at pin 4 at 1e12 ohm; other bands unforced, with no signal.
    - **Forced node:** band n's control line, tp75/tp48/tp29/tp11, by an ideal DC source.
