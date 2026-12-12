@@ -54,7 +54,9 @@ python3 "$root/draughting/pages/erc_counts.py" "$out/erc.json" || fail "erc_coun
 echo "== selftest"; python3 "$m/selftest.py" | tail -1
 echo "== crossings"; python3 "$m/crossings.py" "$sch" | tail -4
 echo "== junction audit"; python3 "$m/junction_audit.py" "$sch" | tail -7
-echo "== label survey"; python3 "$m/label_survey.py" "$sch" | tail -4
+# NOT `| tail`: this survey is the DUPLICATE-LABEL check, and a tail hides the groups that
+# sort early. It did exactly that here - it cut `CV_IN` off a two-label page and reported one.
+echo "== label survey"; python3 "$m/label_survey.py" "$sch"
 echo "== paper fit"; python3 "$m/paper_fit.py" "$sch" | tail -3
 echo "== counts"; python3 "$root/draughting/pages/counts.py" "$sch"
 echo "verify.sh: every step ran"

@@ -1598,7 +1598,7 @@
 	)
 	(symbol
 		(lib_id "copperhead_power:PWR_FLAG")
-		(at 193.04 93.98 0)
+		(at 193.04 93.98 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)

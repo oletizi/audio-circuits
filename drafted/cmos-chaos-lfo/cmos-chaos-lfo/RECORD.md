@@ -4,7 +4,7 @@
 | --- | --- |
 | **status** | **unreviewed** |
 | sheet | `cmos-chaos-lfo.kicad_sch` |
-| sha256 | `f86330c442b3c563b96342fc05dfbbd3ecaab6dfa7721466775977b023bdc983` |
+| sha256 | `f04f6f23290be4fe0aff7bdd85f718f55ca610f5bdaf66780955587f14b2b808` |
 | model | `circuits/cmos-chaos-lfo/cmos-chaos-lfo.ts`, authoritative |
 | drawing inputs | `circuits/cmos-chaos-lfo/cmos-chaos-lfo.drawing.ts` |
 | drafted | 2026-12-11 |
@@ -133,7 +133,7 @@ stacking the cells, or placing them on a triangle — was not drafted, so there 
 it would have cost; it would make at least one coupling link non-straight and the three cells
 non-identical.** That is a statement about structure, not a claim that it would be worse.
 
-### One revision was made after looking at the render
+### Two revisions were made after looking at the render
 
 The first repair ran a second ground rail under the south-west block. The bypass capacitor's ground
 leg was then 39 mm to reach it, and the 40106's VSS pin 22 mm. `EVALUATING-DRAWINGS.md` P1 says a
@@ -141,6 +141,13 @@ long run needs a reason and a repeated ground symbol earns its place by shorteni
 reason for a decoupling capacitor's return to cross the block. Three ground symbols replaced the
 rail. **Measured: 80 → 76 wires, 1066.80 → 969.01 mm total length, 28 → 26 junctions, 2 → 4 ground
 symbols on the page; true crossings, T-meetings and orphan dots stayed at 0 throughout.**
+
+The second changes no connectivity and no number in the table above. `copperhead_power:PWR_FLAG`
+draws its diamond ABOVE its pin, so the ground flag — reached by a wire coming down from the rail —
+had the diamond sitting on top of its own stub and read as a dangling tail. It is placed at
+rotation 180, so the diamond points away from the wire as the supply flag's already did. **Nothing
+in the verification set sees this.** It was found by looking at a crop, which is the whole reason
+`EVALUATING-DRAWINGS.md` puts a measurement second.
 
 ## The deviation from the brief
 

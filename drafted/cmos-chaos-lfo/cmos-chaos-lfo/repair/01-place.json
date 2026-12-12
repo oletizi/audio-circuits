@@ -869,7 +869,7 @@
   {
    "op": "set_component_transform",
    "designator": "#FLG01",
-   "rotation": 0,
+   "rotation": 180,
    "mirror": "none"
   },
   {

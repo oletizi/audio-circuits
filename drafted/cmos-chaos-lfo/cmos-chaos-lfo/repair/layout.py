@@ -87,7 +87,11 @@ PARTS = {
     "#PWR01": _p(95.25, 93.98),
     "#PWR02": _p(60.96, 138.43), "#PWR03": _p(76.2, 120.65), "#PWR04": _p(105.41, 149.86),
     "#PWR11": _p(68.58, 100.33),
-    "#FLG01": _p(193.04, 93.98), "#FLG02": _p(83.82, 100.33),
+        # The GROUND flag is at rot 180. `copperhead_power:PWR_FLAG` draws its diamond ABOVE its
+    # pin, so a flag reached by a wire coming DOWN has the diamond sitting on top of its own
+    # stub. Turned over, the diamond points away from the wire, as the supply flag's already
+    # does. Seen on the render; nothing measures it.
+    "#FLG01": _p(193.04, 93.98, 180), "#FLG02": _p(83.82, 100.33),
 }
 
 

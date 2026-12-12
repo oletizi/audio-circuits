@@ -274,12 +274,14 @@ def restroke(src, segs, strokes):
     return src, done[0]
 
 
-def set_fields(src, layout):
-    """Every instance's Reference and Value as literals from `layout.FIELDS` (offsets in mm from
-    the symbol's origin, and a justification), never copied from the draft, and every field
-    horizontal: field angle = symbol rotation mod 180 (TOOLING.md repair class 5 - a field renders
-    horizontal when symbol rotation + field angle is a multiple of 180). A hidden field stays
-    hidden. Refuses a part not at `layout.PARTS`'s place."""
+def _instance_blocks(src):
+    """Every symbol instance as (start, end, x_mm, y_mm, rot), read in copperhead's block form.
+
+    REFUSES IF THE COUNT DISAGREES WITH THE `(lib_id` TOKENS. A sheet holds symbols in TWO textual
+    forms - copperhead's indented block and akcli's one-liner - and a parser written against one
+    silently drops the other (SKILL.md, the trap index). Every caller here edits instances, so a
+    silent drop is an edit that did not happen while the tool reported success.
+    """
     blocks = []
     for m in _SYM_RE.finditer(src):
         start = m.start() + 1
@@ -298,6 +300,65 @@ def set_fields(src, layout):
         raise SystemExit(f"text: read {len(blocks)} symbol instances in copperhead's block form, and the "
                          f"sheet has {src.count('(lib_id ')} '(lib_id' tokens - a second textual form is "
                          "present and this edit would silently skip it (SKILL.md, the trap index)")
+    return blocks
+
+
+def unmirror_units(src, keys):
+    """Remove the `(mirror ...)` node from the named `REF:UNIT` instances, before anything else runs.
+
+    WHY THIS IS A TEXT EDIT AND NOT AN OP. akcli 0.22.0's `set_component_transform` takes a
+    DESIGNATOR and cannot reach one unit of a multi-unit part, so there is no operation that
+    un-mirrors a single unit; `place_ops` refuses such a unit rather than silently placing it at a
+    transform it cannot control. copperhead mirrors a unit when its own placement wants the inputs
+    the other way up - it drafted this circuit's `U2` with unit 2 mirrored in x - and a repair that
+    re-places everything has no use for that choice.
+
+    It runs FIRST, before `place_ops`, so every later step sees the sheet in the one transform it
+    can reason about: rotation 0, unmirrored.
+
+    Refuses a key that is not mirrored, so the list cannot outlive the draft that needed it.
+    """
+    out, last, seen = [], 0, set()
+    blocks = _instance_blocks(src)
+    units_of = {}
+    for start, end, _, _, _ in blocks:
+        r = _REF_RE.search(src[start:end]).group(1)
+        units_of[r] = units_of.get(r, 0) + 1
+    for start, end, _, _, _ in blocks:
+        text = src[start:end]
+        reference = _REF_RE.search(text).group(1)
+        unit = _UNIT_RE.search(text)
+        key = instance_key(reference, int(unit.group(1)) if unit else 1, units_of[reference])
+        if key not in keys:
+            continue
+        m = _MIRROR_RE.search(text)
+        if m is None:
+            raise SystemExit(f"unmirror: {key}'s placement line is not in the expected form")
+        if not (m.group(1) or m.group(2)):
+            raise SystemExit(f"unmirror: {key} is named in layout.UNMIRROR_UNITS and the draft does "
+                             "not mirror it. Drop the entry rather than carrying it: a draft that "
+                             "stopped mirroring it is the thing you want to notice.")
+        seen.add(key)
+        # Rebuild the placement line without its mirror node, keeping everything else byte for byte.
+        line = m.group(0)
+        at_end = line.index(")") + 1
+        out.append(src[last:start + m.start()])
+        out.append(line[:at_end] + "\n")
+        last = start + m.end()
+    missing = sorted(set(keys) - seen)
+    if missing:
+        raise SystemExit(f"unmirror: layout.UNMIRROR_UNITS names instances this sheet has not got: {missing}")
+    out.append(src[last:])
+    return "".join(out), len(seen)
+
+
+def set_fields(src, layout):
+    """Every instance's Reference and Value as literals from `layout.FIELDS` (offsets in mm from
+    the symbol's origin, and a justification), never copied from the draft, and every field
+    horizontal: field angle = symbol rotation mod 180 (TOOLING.md repair class 5 - a field renders
+    horizontal when symbol rotation + field angle is a multiple of 180). A hidden field stays
+    hidden. Refuses a part not at `layout.PARTS`'s place."""
+    blocks = _instance_blocks(src)
 
     units_of = {}
     for start, end, _, _, _ in blocks:
