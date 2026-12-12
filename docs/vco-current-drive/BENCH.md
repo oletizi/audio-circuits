@@ -102,8 +102,10 @@ from outside, and the circuit's own Q1 pulls current out of it through D2.
    path. No source is connected: the pin is only loaded, never driven.
 3. **Hand pin 6 to the drive.** Remove the measurement load from pin 6, the resistor to ground
    from step 2, so that nothing but the circuit is on the pin. Then attach the drive's `vco_drive`
-   to J1 pin 3, on the core board's external header. From here the circuit's own Q1 is what pulls
-   current out of pin 6, through D2.
+   to J1 pin 3, on the core board's external header. Set RANGE fully up before you attach, as in
+   the power-on section: that puts R_sense at its largest, which holds back the current the sink
+   can demand the moment the wire lands. From here the circuit's own Q1 is what pulls current out
+   of pin 6, through D2.
 4. **D2's forward drop at about 1 mA.** Measure the fitted part, not a typical one. The figure
    lets R11 move from 10K to a larger value the real parts allow, which `budget.ts` models.
 5. **The hold's release, at the summing node.** Probe SUM (U2 pin 3, Q2's drain). Switch the rail on
