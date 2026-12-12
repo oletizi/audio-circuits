@@ -52,8 +52,24 @@ concatenation and page measurement. All three resolve through
   `tools/guide/merge-pdf.ts` states the reason: *"a second PDF parser written
   for one step is a second thing that can be wrong, and this repository has
   already produced one false reading that way."*
-- **`qpdf` exits 3 on success with warnings**, and **Chrome exits 0 when it
-  prints nothing.** Neither exit code is evidence on its own.
+- **`qpdf` MUST EXIT 0. THE REFUSAL ON EXIT 3 IS INHERITED, NOT RELAXED.** The
+  design is explicit: *"`qpdf` exits 3 on success with warnings, and
+  `tools/guide/merge-pdf.ts` refuses that, on the reasoning that a warning means
+  a malformed input. That refusal is inherited, not relaxed."* **This plan said
+  "accepts exit 0 or 3" until the external review caught it, and that was wrong
+  twice over**: it contradicted the approved design, and it was incoherent with
+  itself, because `concatPdfs` reads its own output back through
+  `defaultPdfPageCount`, whose `run()` refuses every nonzero status — so a run
+  that "accepted" 3 would have failed anyway, with a misleading message. The
+  measured fact (qpdf exits 3 on success with warnings) is the criterion; *"so
+  accept 3"* was my mechanism, and this repository had already tested that
+  mechanism and rejected it for these inputs: the inputs are its own printed
+  parts and the export of a committed sheet, so there is no legitimate warning.
+- **Chrome exits 0 when it prints nothing**, and **existence plus `%PDF` does
+  not establish freshness.** `tools/guide/print-pdf.ts`'s `assertPrinted` checks
+  `fs.existsSync` and the magic bytes, neither of which can tell this run's
+  output from last run's file at the same path. Print into a fresh per-run
+  directory and publish only after verification.
 - **No parts list is generated.** Both `BENCH.md` files carry one. No MPNs, no
   suppliers, no `bom.json`, no `parts/` catalog — `docs/known-gaps.md` **G245**.
 - **No breadboard layout and no wiring topology.** A net prints as one row
@@ -88,19 +104,22 @@ line's test is added to the task that owns the code.
    clock.** One byte of `/CreationDate` moves per second. Task 6 pins it with a
    control that two exports of one sheet differ in whole-file bytes and agree in
    content stream — so the trap is proven real rather than assumed.
-2. **Chrome exits 0 having printed nothing, and an empty PDF is indistinguishable
-   from a good one by exit code.** Task 7 asserts the printed part begins with
-   `PDF_MAGIC` and has a page count of at least one, per part.
-3. **`qpdf` exits 3 on success with warnings, so treating non-zero as failure
-   refuses a good run.** Task 6 asserts a status of 0 or 3 is accepted and
-   anything else refuses, naming the invocation.
+2. **Chrome exits 0 having printed nothing — and at a fixed output path that
+   publishes the PREVIOUS run's file.** Existence and `%PDF` both pass on a
+   stale part. Task 8 prints into a fresh per-run directory, publishes only
+   after every check, and has a control that pre-seeds an old part and makes the
+   converter exit zero without writing.
+3. **A nonzero `qpdf` status must refuse, including 3.** The hazard here is the
+   opposite of what it looks like: knowing that qpdf exits 3 on success invites
+   accepting it, and **this plan did accept it until the external review caught
+   it.** Task 6 requires status 0 and asserts the diagnostic is attached.
 4. **A later edit to a `BENCH.md` introduces a construct the renderer does not
    handle, or retitles a slice heading.** Either must stop the build naming the
    line or the heading — never drop a procedure step or relocate a caution
    silently. Task 1 renders both committed files on every run and asserts no
    refusal, plus a refusal per unsupported construct and per absent heading.
 5. **A blank recording cell collapses to nothing when printed, so there is
-   nowhere to write.** Their whole purpose is to be filled in with a pen. Task 7
+   nowhere to write.** Their whole purpose is to be filled in with a pen. Task 8
    asserts every blank-cell row carries the min-height class, and the packet is
    printed and read on paper before it is offered as finished — no automated
    check can see a column clipped at a page edge.
@@ -122,6 +141,7 @@ line's test is added to the task that owns the code.
 | `tools/bench-packet/packet-cli.ts` | the `make bench-packet` entry point |
 | `make/bench-packet.mk` | the root-level target, included from `Makefile` |
 | `tests/circuits/bench-parts-tables.test.ts` | pin the hand-typed parts tables to the model |
+| `docs/vco-current-drive/BENCH.md` | **modified**: the two off-page figures inline, and the step the deferred VCO row defers to |
 
 `build/packet/` is the output and is already git-ignored by `build/*`.
 
@@ -351,6 +371,16 @@ const EXPECTED = {
   ]),
 }
 
+// What each RAIL row instructs. MY CALL, and the reason is the design's own
+// non-goal: a rail row that named all 10 or all 34 pins would either restate
+// the stage rows that already cover the pins inside each block - "a second copy
+// of anything the BENCH.md files already carry" - or choose daisy chain, star
+// or rail between them, which is placement and his. So a rail row instructs the
+// SOURCE pin on J1 and names each block's own rail net as the destination,
+// choosing no pin inside a block.
+const RAIL_PLUS5V = new Set(["core_power_signal_header:1", "lfo:+5V", "drive:+5V"])
+const RAIL_GND = new Set(["core_power_signal_header:2", "lfo:GND", "drive:GND"])
+
 test("each rig net's endpoint group equals its measured pin set exactly", () => {
   const rows = hookupRows()
   for (const [net, pins] of Object.entries(EXPECTED)) {
@@ -358,19 +388,29 @@ test("each rig net's endpoint group equals its measured pin set exactly", () => 
   }
 })
 
-test("+5V has 10 pins and GND has 34, including J1 pins 1 and 2", () => {
-  expect(endpointKeys(hookupRows(), "+5V").size).toBe(10)
-  expect(endpointKeys(hookupRows(), "GND").size).toBe(34)
-  expect(endpointKeys(hookupRows(), "+5V")).toContain("core_power_signal_header:1")
-  expect(endpointKeys(hookupRows(), "GND")).toContain("core_power_signal_header:2")
+// THE RAILS ARE ASSERTED AS EXACT SETS, NOT COUNTS. Revision 1 of this plan
+// checked only cardinality (10 and 34) plus the presence of J1.1 and J1.2, and
+// the external review is right that exchanging two endpoints between +5V and
+// GND preserves every one of those assertions.
+test("each rendered rail row instructs exactly its expected endpoint set", () => {
+  expect(instructedEndpoints(renderHookup(hookupRows()), "+5V")).toEqual(RAIL_PLUS5V)
+  expect(instructedEndpoints(renderHookup(hookupRows()), "GND")).toEqual(RAIL_GND)
 })
 
-test("the external rows name J1 and its pin numbers, not the PT2399's pin", () => {
+test("exchanging J1 pin 1 and J1 pin 2 between the two rail rows fails", () => {
+  expect(() => assertHookup(swapAcrossRows(hookupRows(), "+5V", "GND"))).toThrow()
+})
+
+// WHAT THE RIG CONTAINS AND WHAT THE PAPER INSTRUCTS ARE TWO SETS, and the
+// review's sharpest point is that proving the first does not prove the second:
+// the VCO rig net legitimately contains core_delay_ic:6, and the paper must
+// never instruct it.
+test("the external rows instruct J1 pins; U1 pin 6 appears only as a note", () => {
   const html = renderHookup(hookupRows())
-  expect(html).toContain("J1 pin 3")
-  // U1 pin 6 may appear only as a note that it is the same net, never as the
-  // instruction. The design's correction is this exact distinction.
+  expect(instructedEndpoints(html, "VCO")).toEqual(new Set(["core_power_signal_header:3"]))
   expect(instructionCells(html).join(" ")).not.toMatch(/U1 pin 6/)
+  expect(html).toContain("J1 pin 3")
+  expect(noteCells(html).join(" ")).toMatch(/U1 pin 6/)
 })
 
 test("the VCO row is deferred and the rails are not", () => {
@@ -599,15 +639,23 @@ test("the two circuits' pages have equal size and different content", () => {
 
 test("concatenation preserves page count, page sizes and page identity in order", () => { /* assert */ })
 
-test("exchanging the two schematic inputs fails", () => { /* assert throw */ })
-test("inserting one schematic twice fails", () => { /* assert throw */ })
 test("a resized page is refused, naming the input page", () => { /* assert throw */ })
 
-test("a qpdf exit of 3 with warnings is accepted and 2 is not", () => {
-  // qpdf exits 3 on success with warnings - measured, and merge-pdf.ts
-  // already refuses that. Accept 0 and 3; refuse anything else naming the
-  // invocation.
+test("any nonzero qpdf status refuses, with the diagnostic attached", () => {
+  // 0 only. Exit 3 is success-with-warnings and is refused here exactly as
+  // tools/guide/merge-pdf.ts refuses it: the inputs are this repository's own
+  // printed parts and the export of a committed sheet, so a warning means a
+  // malformed input. Assert the message carries qpdf's own stderr.
 })
+
+// THERE IS DELIBERATELY NO SWAP CONTROL IN THIS TASK, and saying so is the
+// point. `concatPdfs` derives its expected hashes FROM THE INPUTS IT IS GIVEN,
+// so a correct merge of swapped inputs satisfies every check above - this
+// task's checks establish that the merge preserved what it was handed, and
+// nothing about whether it was handed the right thing. An earlier revision of
+// this plan asserted "exchanging the two schematic inputs fails" right here,
+// which THE IMPLEMENTATION BESIDE IT COULD NOT SATISFY. The slot binding lives
+// at the assembly boundary, in Task 8, where the names are.
 ```
 
 - [ ] **Step 2: Run the tests to verify they fail**
@@ -617,11 +665,11 @@ Expected: FAIL — `exportSheetPdf` is not defined.
 
 - [ ] **Step 3: Implement the three functions in `tools/bench-packet/concat-pdf.ts`**
 
-`concatPdfs` invokes `qpdf --empty --pages <each input> -- <out>`, accepts exit 0
-or 3, then re-reads the output and refuses unless its page count is the sum of
-the inputs', every page's size equals its source page's, and every page's content
-hash equals its source page's in the declared order. Each refusal names the input
-and the page.
+`concatPdfs` invokes `qpdf --empty --pages <each input> -- <out>`, **requires
+exit 0**, then re-reads the output and refuses unless its page count is the sum
+of the inputs', every page's size equals its source page's, and every page's
+content hash equals its source page's in the declared order. Each refusal names
+the input and the page.
 
 **The whole mechanism was verified by hand on 2026-12-12 before this plan was
 written**, so none of it is a guess the implementer discovers is wrong: that
@@ -640,7 +688,91 @@ Expected: PASS
 
 ---
 
-### Task 7: Assemble the packet, the CLI and the make target
+### Task 7: Amend the drive's authored procedure
+
+**THE DESIGN PROMISES TWO EDITS TO AN AUTHORED FILE AND REVISION 1 OF THIS PLAN
+HAD NO TASK FOR EITHER.** Found by the external review; my own self-review step
+1 is exactly the check that should have caught a spec requirement with no task,
+and did not. Both edits belong in the authored source rather than the renderer,
+which is what the design says about this class: *"Resolved in the authored
+source rather than in the renderer… `markdown.ts` stays a pure renderer."*
+
+**Files:**
+- Modify: `docs/vco-current-drive/BENCH.md`
+- Test: `tests/bench-packet/drive-procedure.test.ts`
+
+**Interfaces:** none. This task changes authored prose and the tests that pin it.
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+const BENCH = "docs/vco-current-drive/BENCH.md"
+
+test("the two off-page figures are printed inline with their attribution", () => {
+  // The procedure tells him to compare 21.2K against noteFiveFloorOhms() and
+  // recommendedMinOhms() with no number beside either, and the packet cannot
+  // require a screen. Resolved and recorded in the design: 1000 and 9200.
+  const src = readFileSync(BENCH, "utf8")
+  expect(src).toMatch(/1000\s*(ohms|Ω)/i)
+  expect(src).toMatch(/9200\s*(ohms|Ω)/i)
+})
+
+test("the inline figures equal what the datasheet reader derives", () => {
+  // Not a transcription with a date on it: this re-derives both on every run.
+  expect(noteFiveFloorOhms()).toBe(1000)
+  expect(recommendedMinOhms()).toBe(9200)
+})
+
+test("the J1 pin 3 handoff step exists and follows the resistors-to-ground step", () => {
+  const src = readFileSync(BENCH, "utf8")
+  expect(src).toMatch(/J1 pin 3/)
+  expect(src.indexOf("J1 pin 3")).toBeGreaterThan(src.indexOf("resistor from pin 6 to ground"))
+})
+
+test("the handoff says to remove the measurement load before attaching", () => {
+  expect(readFileSync(BENCH, "utf8")).toMatch(/remove .*load/i)
+})
+
+test("the amended file still renders with no refusal", () => {
+  expect(() => renderMarkdown(readFileSync(BENCH, "utf8"), BENCH)).not.toThrow()
+})
+```
+
+- [ ] **Step 2: Run the tests to verify they fail**
+
+Run: `bun test tests/bench-packet/drive-procedure.test.ts`
+Expected: FAIL — neither figure is inline and there is no handoff step.
+
+- [ ] **Step 3: Amend `docs/vco-current-drive/BENCH.md`**
+
+Two edits, in the authored voice the file already uses, and **nothing else** —
+this is the owner's bench procedure:
+
+1. In `## Power-on: the permitted rail rise`, print **1000 Ω** and **9200 Ω**
+   inline beside their existing `noteFiveFloorOhms()` and `recommendedMinOhms()`
+   attributions, the way the file already does for 2.4920 V, 1123.8 ms, 21.2K
+   and 1188 Ω.
+2. After step 2 of `## First measurements, in this order` — the
+   resistors-to-ground sweep — add the step that completes the deferred hookup:
+   remove the measurement load from pin 6, then attach the drive's `vco_drive`
+   to **J1 pin 3**, with its own tick box. This is the step the hookup section's
+   deferred row promises, and without it the packet defers a connection it never
+   calls for.
+
+Use the Edit tool. Do not reflow or re-word surrounding prose.
+
+- [ ] **Step 4: Run the tests to verify they pass**
+
+Run: `bun test tests/bench-packet/drive-procedure.test.ts`, then
+`bun test tests/circuits/bench-parts-tables.test.ts` to confirm the parts table
+is untouched.
+Expected: PASS both.
+
+- [ ] **Step 5: Commit**
+
+---
+
+### Task 8: Assemble the packet, the CLI and the make target
 
 **Files:**
 - Create: `tools/bench-packet/packet.ts`
@@ -703,6 +835,44 @@ test("each printed part is a real PDF with at least one page", () => {
     expect(defaultPdfPageCount(PDF_MERGE, part)).toBeGreaterThanOrEqual(1)
   }
 })
+
+// THE SLOT BINDING. Task 7 establishes that the merge preserved what it was
+// handed; this establishes that it was handed the right thing. Each named slot
+// is bound to the identity independently derived from THAT CIRCUIT'S OWN sheet
+// path, taken from the circuit's declaration rather than from the array order.
+test("each schematic slot carries the page exported from that circuit's sheet", () => {
+  const out = buildPacket(TOOLS, freshDir())
+  const hashes = pageContentHashes(PDF_MERGE, out)
+  for (const c of CIRCUITS) {
+    expect(hashes[slotIndex(out, c.name)]).toBe(expectedPageHash(c.sch))
+  }
+})
+
+test("swapping the two schematic paths at the assembly boundary refuses", () => {
+  expect(() => buildPacket({ ...TOOLS, sheets: swapped(TOOLS.sheets) }, freshDir())).toThrow()
+})
+
+test("supplying one circuit's sheet twice refuses", () => {
+  expect(() => buildPacket({ ...TOOLS, sheets: duplicated(TOOLS.sheets) }, freshDir())).toThrow()
+})
+
+// THE STALE-PDF RERUN. assertPrinted in tools/guide/print-pdf.ts checks
+// existence and %PDF, and neither can tell this run's output from last run's
+// file at the same path - so a Chrome that exits 0 writing nothing would
+// publish the previous run's part. That file may not be edited by this plan,
+// so the remedy is here: fresh per-run paths, published only after
+// verification.
+test("a converter that exits 0 without writing refuses, even with an old part in place", () => {
+  const dir = freshDir()
+  writeFileSync(join(dir, "front.pdf"), readFileSync(A_PREVIOUS_PART)) // pre-seed
+  expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow()
+})
+
+test("nothing is published when any check fails", () => {
+  const dir = freshDir()
+  expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow()
+  expect(existsSync(join(dir, PACKET_NAME))).toBe(false)
+})
 ```
 
 - [ ] **Step 2: Run the tests to verify they fail**
@@ -724,8 +894,15 @@ two sources with nothing yet comparing them, and the contents.
 - [ ] **Step 4: Implement `packet-cli.ts` and `make/bench-packet.mk`**
 
 The CLI resolves `KICAD_CLI`, `HTML_TO_PDF` and `PDF_MERGE`, calls
-`assertBound` before anything is written, prints the three parts, exports the two
-sheets, concatenates in the declared order and writes `build/packet/`.
+`assertBound` before anything is written, then **prints and exports into a fresh
+per-run directory**, concatenates in the declared order, checks the slot binding,
+and only then publishes the one PDF into `build/packet/`. A per-run directory is
+what makes the freshness check mean anything: at a fixed path, Chrome's
+documented exit-0-writes-nothing case is indistinguishable from success.
+
+`PacketTools` carries the three resolved binaries and `sheets`, a map from
+circuit name to sheet path, so a slot is bound by name rather than by position
+in an array.
 
 `make/bench-packet.mk` declares `bench-packet` at the repository root and resolves
 the three tool variables through `tools/cli/resolved-default.ts` the way
@@ -755,14 +932,24 @@ packet.
 
 ## Self-Review
 
-**1. Spec coverage.** Goals 1–6: Task 7 (one PDF, one command), Task 2 (build
-steps with tick boxes), Task 3 (hookup), Tasks 1 and 7 (procedures and their
+**1. Spec coverage.** Goals 1–6: Task 8 (one PDF, one command), Task 2 (build
+steps with tick boxes), Task 3 (hookup), Tasks 1 and 8 (procedures and their
 blank tables, cautions first), Task 6 (both pages, unscaled, from the committed
 sheets), Tasks 2 and 3 (every node from the model). The four revision-3 findings:
-Task 3 (J1 by designator, swap control), Task 7 (caution ordering) and Task 3
-(deferred VCO row), Task 5 (four-identity binding), Task 4 (bidirectional parts
-check) and Task 6 (page identity). Checks table: every row maps to a named test
-except the manual print read, which is Task 7 Step 6 by design.
+Task 3 (J1 by designator, swap control), Task 8 (caution ordering) with Tasks 3
+and 7 (the deferred VCO row and the step it defers to), Task 5 (four-identity
+binding), Task 4 (bidirectional parts check), Tasks 6 and 8 (page identity, and
+the slot binding). Checks table: every row maps to a named test except the
+manual print read, which is Task 8's last step by design.
+
+**AND THIS CHECK FAILED ONCE, WHICH IS WHY IT IS WORTH RUNNING TWICE.** Revision
+1 of this plan had **no task for either of the two authored-file edits the design
+promises** — the 1000 Ω and 9200 Ω figures printed inline, and the step the
+deferred VCO row defers to. Both are stated plainly in the design, in sections
+this plan cites elsewhere. I ran this coverage check and still missed them;
+the external review found them. **A spec requirement with no task is the one
+failure this checklist exists to catch, and reading for it is not the same as
+enumerating the spec's own promises and ticking each off.** Task 7 is the repair.
 
 **2. Step scan.** No step says "handle edge cases" or "add validation". Bodies
 appear only where the signature does not determine the algorithm — the markdown
@@ -770,18 +957,41 @@ subset, the coverage comparison, the qpdf invocation.
 
 **3. Type consistency.** `BuildStage`, `CopperheadIntent`, `HookupRow`,
 `PartsRow`, `BoundFile`, `PageSize` are each defined once and referenced by the
-same name after. `FRONT_HEADINGS` is produced in Task 2 and consumed in Task 7.
-`pageContentHashes` is the one page-identity helper and is used only in Task 6.
+same name after. `FRONT_HEADINGS` is produced in Task 2 and consumed in Task 8.
+`pageContentHashes` is produced in Task 6 and used again in Task 8 for the slot
+binding — the one helper crossing a task boundary, which is why `PacketTools`
+carries `sheets` as a name-keyed map rather than an array.
 
-**4. Review Focus.** Five written, each pinned: `/CreationDate` (Task 6), empty
-Chrome output (Task 7), qpdf exit 3 (Task 6), later `BENCH.md` edits (Task 1),
-blank cells and clipping (Task 7, test plus the paper read).
+**4. Review Focus.** Five written, each pinned: `/CreationDate` (Task 6), the
+stale part at a fixed path (Task 8), a nonzero qpdf status (Task 6), later
+`BENCH.md` edits (Task 1), blank cells and clipping (Task 8, test plus the paper
+read).
 
-**5. Proportion.** Plan 792 lines against a 639-line design, 1.24×. Code blocks
-are test names and assertions, not implementations. **This line first read
-"~560 lines", which was my estimate and not a count** — corrected by running
-`wc -l`, because a figure in prose is a transcription with a date on it and this
-one was wrong on the day it was written.
+**5. Internal consistency, which the external review had to add.** Task 6 once
+carried a test — *"exchanging the two schematic inputs fails"* — that the
+implementation specified three paragraphs below it **could not satisfy**, because
+that implementation derives its expectations from the inputs it is handed. A
+test and its implementation can contradict each other inside one task without
+either looking wrong alone, so the check is: for each assertion, name the thing
+that would make it fail, and confirm the specified code can produce it.
+
+**6. Proportion.** Code blocks are test names and assertions, not
+implementations, and no step carries a function body the signature and tests
+already determine. The plan is longer than the design but within the same order,
+not several times it.
+
+**NO LINE COUNT IS WRITTEN HERE, AND THAT IS THE FOURTH VERSION OF THIS LINE.**
+It read "~560 lines" (an estimate presented as a count), then "792" (measured,
+then stale the moment the review fixes added a task), then "1006 against 648"
+(stale before the paragraph was finished, because editing it changed it). Three
+wrong figures in one line of one document, which is this repository's own
+`CLAUDE.md` lesson arriving the hard way: **a measurement goes in something that
+re-runs it, never in prose.** To re-derive:
+
+```bash
+wc -l docs/superpowers/plans/2026-12-12-bench-build-packet.md \
+      docs/superpowers/specs/2026-12-12-bench-build-packet-design.md
+```
 
 ## What this plan does not settle
 
@@ -793,3 +1003,16 @@ one was wrong on the day it was written.
   on his open-items list, and the only thing that would make the packet's two
   sources demonstrably one circuit.
 - **Whether the packet aids assembly.** A bench finding, and his.
+- **A LATENT HOLE IN `tools/guide/print-pdf.ts` THAT REACHES THE OPERATOR'S REAL
+  BOARD GUIDES, NOT JUST THIS PACKET.** `assertPrinted` exists precisely because
+  *"a Chrome that could not load the page reports success and prints nothing"* —
+  and it checks `fs.existsSync(pdfPath)` and the `%PDF` magic, neither of which
+  can distinguish this run's output from a file already at that path. So on a
+  rerun into a fixed path, `make guide` can publish the previous run's PDF while
+  every check reads green. Found by the external review of this plan.
+  **This plan may not fix it**: *"No change to `tools/guide/`"* is one of its
+  constraints, and that directory produces the operator's real board packets.
+  Task 8 works around it locally with fresh per-run paths. **The fix belongs in
+  `print-pdf.ts` — unlink or write to a temporary path and rename — and it is a
+  separate change the owner should get on its own terms.** Recorded here rather
+  than in `docs/known-gaps.md`, which is frozen.
