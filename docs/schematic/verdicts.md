@@ -1082,6 +1082,46 @@ on any drawing, since none exists. His decision on SchGen that followed is
 
 ---
 
+## cmos-chaos-lfo and vco-current-drive, the first two off-board bench experiments, copperhead drafts repaired with akcli
+
+- **Sheets:**
+  - `drafted/cmos-chaos-lfo/cmos-chaos-lfo/cmos-chaos-lfo.kicad_sch` sha256
+    `f04f6f23290be4fe0aff7bdd85f718f55ca610f5bdaf66780955587f14b2b808`, with its
+    `cmos-chaos-lfo.kicad_pro` sha256
+    `7011de249772b66b3fa6c55daa8cb44b4310b741aec6fc81ac3e7d2620b6dfa9` (committed by `e2a4edd3`)
+  - `drafted/vco-current-drive/vco-current-drive/vco-current-drive.kicad_sch` sha256
+    `d6a7171a21e01b2bec57eed82b095d64b2068067f96657ad4980b6c06ac60b96`, with its
+    `vco-current-drive.kicad_pro` sha256
+    `b072128bfcdf39caf5d8a7d478b0c074ef2c0fa1bcfb317ac26b642910cdafdd` (committed by `3e5c04cd`)
+- **Produced by** the off-board experiments plan's Task 9: one copperhead intent per circuit, from each circuit's own
+  `*.drawing.ts` (`circuits/cmos-chaos-lfo/cmos-chaos-lfo.drawing.ts` and
+  `circuits/vco-current-drive/vco-current-drive.drawing.ts`), drafted through `tools/draught/draw-sheet.ts`'s
+  `draftRenderMeasure` - copperhead, then `repaperToUSLetter`, then `kicad-cli`, then the measurement suite with
+  `selftest.py` first - and each draft repaired with akcli op-lists and literal text edits. **Neither circuit is a
+  board**: there is no `perfboard.json` for either and `make draw` was not used, because declaring these experiments
+  boards would add two entries to the repository's board set that every board-enumerating sweep then sees. Each page's
+  `RECORD.md` and `repair/` carry the detail, and each `repair/replay.sh` reaches the sha256 above byte for byte.
+- **Shown** 2026-12-11, both renders in one message carrying only the question *"Do you give a verdict on either
+  page?"*, with no summary and no measurements ahead of them:
+  - `cmos-chaos-lfo.png` sha256 `940e4bffba20052b625d9b27e86d85f645bd321e1bc0741df7b4c27a50afa49a`
+  - `vco-current-drive.png` sha256 `214d790c7dbea6e79fcdca5babea48622f6af705de4ba159f94e454ff2f7db09`
+
+  No sheet changed between showing and verdict - checked by sha256, working tree clean at `3e5c04cd`.
+- **Verdict, verbatim** (2026-12-11): *"looks good"*, read as covering both pages, which were shown together in one
+  message. The same reading was recorded for *"schematics approved"* over the fourteen h7-seed-bench sheets.
+
+**WHAT THIS ENTRY DOES NOT CLAIM, STARTING WITH THE WORD IT DOES NOT USE.** His words are recorded and no
+agent-chosen state word stands in for them, per this file's vocabulary section. Whether *"looks good"* carries what
+the 2026-10-29 ruling gave *"serviceable"* and *"MUUUUCH better"* - approval sufficient to print and build from - is
+his to say; it is put to him in the same breath as this record rather than inferred here, because this file is
+explicit that an agent reasoning about whether a new phrase amounts to approval already has its answer.
+
+**And it is a verdict on two drawings, not a clearance of either circuit.** Both experiments are unbuilt and
+unmeasured. It settles neither open owner question (how far R9 may go, and whether the first bench measurement may run
+on his fabricated board), and it closes no bench check.
+
+---
+
 ## What this record is for, beyond not losing a verdict
 
 §7 extends the reviewer role by **demonstrated agreement with the recorded

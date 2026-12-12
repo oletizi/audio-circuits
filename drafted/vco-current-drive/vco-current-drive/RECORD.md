@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **status** | **unreviewed** |
+| **status** | the reviewer's verdict, 2026-12-11, in his words: *"looks good"* |
 | sheet | `vco-current-drive.kicad_sch` |
 | sha256 | `d6a7171a21e01b2bec57eed82b095d64b2068067f96657ad4980b6c06ac60b96` |
 | model | `circuits/vco-current-drive/vco-current-drive.ts`, authoritative |
@@ -10,11 +10,13 @@
 | drafted | 2026-12-11 |
 | remade by | `sh repair/replay.sh` — reproduces the sha256 above byte for byte |
 
-**Unreviewed means unreviewed.** No check in this file and no agent may advance that status;
-`EVALUATING-DRAWINGS.md` §5 is why, and `docs/schematic/verdicts.md` is the authority for a verdict.
-The page has not been shown to the reviewer as of this commit. The writer of this file produced the
-drawing and is therefore not a qualified reviewer of it, so nothing below is a judgement of it —
-only what was measured and what was decided.
+**The status line is his words and nothing else.** No check in this file and no agent may advance
+that status, and no agent-chosen state word stands in for what he said; `EVALUATING-DRAWINGS.md` §5
+is why, and `docs/schematic/verdicts.md` is the authority for the verdict and carries its full
+entry — what he was shown, in what form, and what the verdict does not claim. The page was shown to
+him on 2026-12-11 as the render below, carrying a question and nothing else. The writer of this file
+produced the drawing and is therefore not a qualified reviewer of it, so nothing below is a
+judgement of it — only what was measured and what was decided.
 
 **The sha256 binds to the bytes on disk at this commit.** If `vco-current-drive.kicad_sch` changes
 and this line does not, the verdict that eventually attaches here does not hold for the file.

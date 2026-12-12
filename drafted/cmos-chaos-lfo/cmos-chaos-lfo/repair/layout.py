@@ -1,8 +1,10 @@
 """Where every part of the CMOS chaos LFO's page goes, and how its nets are drawn.
 
-THE ARRANGEMENT IS AGENT-AUTHORED AND UNREVIEWED AS AN ARRANGEMENT. Nothing in this file is a
-criterion: `EVALUATING-DRAWINGS.md` is canonical on what a drawing has to be, and the verdict on
-this page is the owner's.
+THE ARRANGEMENT IS AGENT-AUTHORED, AND NOTHING IN THIS FILE IS A CRITERION:
+`EVALUATING-DRAWINGS.md` is canonical on what a drawing has to be, and the verdict on this page is
+the owner's. He gave one on 2026-12-11 - `docs/schematic/verdicts.md` carries it, in his words,
+bound to the sheet's sha256. He judged the rendered page, which is what §5 binds a verdict to; this
+file is how that page was built and was not itself put to him.
 
 THE SHAPE, stated so another reader can check it against the render:
 
