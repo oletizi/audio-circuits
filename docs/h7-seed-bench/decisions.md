@@ -865,8 +865,8 @@ What it does to the box is UNMEASURED: R33a, the box comparison, is MEASURED-ABS
 stalled at "Loading" and were stopped). pt2399-core was not measured either. The box's files may not be edited on this branch,
 so nothing on the box's side says its next layout runs on a different engine from the one its criteria were written against;
 krt.pin's header now names the boards and points here.
-The owner approved a plan that shared only tools/pcb/; he has not been asked about a shared engine change. He is to be told in
-the message that offers the branch, and his answer, if he gives one, goes in docs/known-gaps.md in his words.
+The owner approved a plan that shared only tools/pcb/; they have not been asked about a shared engine change. They are to be
+told in the message that offers the branch, and their answer, if they give one, goes in docs/known-gaps.md in their words.
 Cost if wrong: the box version's (or pt2399-core's) next layout places and routes differently from its last one for a reason
 its own records do not show, and a regression there is first seen at that run. Undoing it for one board would need the patches
 made conditional, or a second engine build per board.

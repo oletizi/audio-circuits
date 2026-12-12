@@ -347,3 +347,8 @@ CR-BENCH-ANCHOR-NANOMETRE (a4bc227d6bfd08e24, 95293c3a): pcbnew.FromMM truncates
 - Final review: With fixes, 0C 1I 10m, 5 deferred fix-now. Fix wave BASE 52b47901.
 - Ruling: m-2 (absolute paths in LAYOUT-APPROVAL rows), m-4 page text, m-10 (box pour-net table in shared runner) left as recorded - m-2 needs owner agreement to re-record rows, m-4 needs a new page verdict, m-10 needs box files edited - if wrong, small follow-ups.
 - Ruling: I-1 (engine patches reach every board incl. box, pt2399-core) fixed by documentation and a departure entry, not by reverting patches - the approved layout depends on them and the box effect is unmeasurable while its runner refuses - if wrong, the box version may route differently when it resumes; the owner is told.
+- R33a agent final: neither box-base nor box-new produced grade.json (box-base place_seed SIGTERM exit 143 after ~5.5h; box-new log stops at Loading). R33a unmeasured, as CR-BENCH-ENGINE-REACH will say.
+- Late hand-back from R33 placer agent (earlier Task 10 engine work, already reviewed): adds residue M3-1 - if route.py pad-pairs block fails silently with an empty list, the verdict guard does not catch it. minor (deferred), for the owner list.
+- Final fix wave: 93f487ac..485cc684 (fixer DONE; 5192 pass/16 known fail reported). Guard ok. Scoped re-review dispatched.
+- Final re-review: all 10 ADDRESSED, no new C/I; N-1 Minor (he/his in CR-BENCH-ENGINE-REACH).
+- Ruling: controller fixed N-1 wording in decisions.md directly (they/them), not a second fix wave - prose only, three words - if wrong, nothing breaks. The copied fixer report in the execution record keeps its words as written; it is a record of what the agent wrote.
