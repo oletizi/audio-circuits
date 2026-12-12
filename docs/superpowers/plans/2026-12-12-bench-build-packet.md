@@ -777,8 +777,11 @@ same name after. `FRONT_HEADINGS` is produced in Task 2 and consumed in Task 7.
 Chrome output (Task 7), qpdf exit 3 (Task 6), later `BENCH.md` edits (Task 1),
 blank cells and clipping (Task 7, test plus the paper read).
 
-**5. Proportion.** Plan ~560 lines against a 639-line design. Code blocks are
-test names and assertions, not implementations.
+**5. Proportion.** Plan 792 lines against a 639-line design, 1.24×. Code blocks
+are test names and assertions, not implementations. **This line first read
+"~560 lines", which was my estimate and not a count** — corrected by running
+`wc -l`, because a figure in prose is a transcription with a date on it and this
+one was wrong on the day it was written.
 
 ## What this plan does not settle
 
