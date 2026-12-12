@@ -95,10 +95,112 @@ test("every subcircuit-backed model's pinOrder aligns positionally with its actu
 // asserted: count alone would survive a registry that swapped an entry for a
 // duplicate; membership alone would survive one that silently grew a fourth
 // entry.
-test("the registry holds exactly its four expected entries, no more and no fewer", () => {
+test("the registry holds exactly its twelve expected entries, no more and no fewer", () => {
   const all = allModels()
-  expect(all.length).toBe(4)
-  expect(all.map(m => m.name).sort()).toEqual(["1N4148", "2N3904", "GENERIC_OPAMP", "IDEAL_OPAMP"])
+  expect(all.length).toBe(12)
+  expect(all.map(m => m.name).sort()).toEqual([
+    "1N4148", "1N914", "2N3904", "2N4058", "BC168", "BC169", "GENERIC_OPAMP", "IDEAL_OPAMP", "SFD108", "SPF321",
+    "SPF321_SHUNT", "TIP31",
+  ])
+})
+
+// The CAT22 card's devices (docs/cat22/devices.md). Each resolves by the type name the
+// card drawing prints, carries a non-empty provenance, and its `.model` line declares the
+// polarity the drawing shows: a polarity error here would invert every later block.
+const CAT22_DEVICES: readonly { readonly name: string; readonly type: string }[] = [
+  { name: "SPF321", type: "NJF" },
+  { name: "BC168", type: "NPN" },
+  { name: "BC169", type: "NPN" },
+  { name: "2N4058", type: "PNP" },
+  { name: "1N914", type: "D" },
+  { name: "TIP31", type: "NPN" },
+  { name: "SFD108", type: "D" },
+]
+
+for (const { name, type } of CAT22_DEVICES) {
+  test(`${name} resolves with a non-empty provenance and a ${type} .model line`, () => {
+    const d = deviceModel(name)
+    expect(d.name).toBe(name)
+    expect(d.provenance.length, `${name} has no provenance`).toBeGreaterThan(0)
+    expect(d.spice).toMatch(new RegExp(`^\\.model\\s+${name}\\s+${type}\\(`, "im"))
+  })
+}
+
+test("the SPF321's provenance restricts it to small-signal and bias use", () => {
+  const p = deviceModel("SPF321").provenance
+  expect(p).toContain("NO COMPRESSION-BEHAVIOUR ASSERTION MAY REST ON IT.")
+  expect(p).toMatch(/Estimated/)
+  expect(p).toMatch(/2N5457/)
+})
+
+async function opOf(lines: readonly string[], nodes: readonly string[]): Promise<Readonly<Record<string, number>>> {
+  const { runOperatingPoint } = await import("../../lib/sim/operating-point.ts")
+  return runOperatingPoint({ netlist: ["probe", ...lines, ".op", ".end"].join("\n"), nodes })
+}
+
+test("SPF321's IDSS lies inside the 2N5457 datasheet range it is based on (1.0-5.0 mA)", async () => {
+  // Gate tied to source and VDS near the datasheet's 15 V; the drain current is read
+  // across a 100 ohm sense resistor (a 0.3 V drop at most, so VDS stays above 14.5 V).
+  const v = await opOf(
+    ["VDD vdd 0 DC 15", "RSENSE vdd d 100", "J1 d 0 0 SPF321", deviceModel("SPF321").spice],
+    ["d"],
+  )
+  const idss = (15 - v["d"]) / 100
+  expect(idss).toBeGreaterThan(1.0e-3)
+  expect(idss).toBeLessThan(5.0e-3)
+})
+
+test("2N4058's DC gain near IC = 100 uA, VCE = -5 V lies inside its datasheet hFE range (100-400)", async () => {
+  // Emitter grounded, base current forced at 0.8 uA out of the base, collector through
+  // 10k to -6 V: at IC near 100 uA the drop is near 1 V, so VCE sits near -5 V.
+  // Measured when written: IC 96.0 uA, VCE -5.04 V, hFE 120 - inside the range, low in it.
+  const v = await opOf(
+    ["VC rail 0 DC -6", "RC rail c 10k", "IB b 0 DC 0.8u", "Q1 c b 0 2N4058", deviceModel("2N4058").spice],
+    ["c"],
+  )
+  const ic = (v["c"] - -6) / 10000
+  expect(ic).toBeGreaterThan(80e-6)
+  expect(ic).toBeLessThan(120e-6)
+  const hfe = ic / 0.8e-6
+  expect(hfe).toBeGreaterThan(100)
+  expect(hfe).toBeLessThan(400)
+})
+
+test("1N914 is an exact alias of 1N4148: identical parameters under its own name", () => {
+  const params = (name: string): string => {
+    const match = deviceModel(name).spice.match(new RegExp(`^\\.model\\s+${name}\\s+D\\((.*)\\)\\s*$`, "im"))
+    if (!match) throw new Error(`${name} has no single-line .model D(...)`)
+    return match[1]
+  }
+  expect(params("1N914")).toBe(params("1N4148"))
+})
+
+test("1N914's forward drop at 10 mA is under its datasheet maximum of 1.0 V", async () => {
+  const v = await opOf(["IF 0 a DC 10m", "D1 a 0 1N914", deviceModel("1N914").spice], ["a"])
+  expect(v["a"]).toBeGreaterThan(0.5)
+  expect(v["a"]).toBeLessThan(1.0)
+})
+
+test("SFD108's provenance is Estimated and forbids a detector-threshold claim", () => {
+  const p = deviceModel("SFD108").provenance
+  expect(p).toMatch(/^Estimated\./)
+  expect(p).toContain("NOTHING ABOUT THE DETECTOR'S ABSOLUTE THRESHOLD MAY REST ON IT")
+  expect(p).toMatch(/OA91/)
+  // No source states a forward figure near 0.5 mA, so the series test below uses the
+  // generic band, and the provenance has to say so.
+  expect(p).toMatch(/between 0\.2 and 0\.9 V, a generic germanium band because no source gives a figure/)
+})
+
+test("SFD108's forward drop at 5 mA is under its listed maximum of 1.0 V", async () => {
+  const v = await opOf(["IF 0 a DC 5m", "D1 a 0 SFD108", deviceModel("SFD108").spice], ["a"])
+  expect(v["a"]).toBeGreaterThan(0)
+  expect(v["a"]).toBeLessThan(1.0)
+})
+
+test("SFD108 in series with 10k from 5 V drops between 0.2 and 0.9 V (no source range at that current)", async () => {
+  const v = await opOf(["V1 in 0 DC 5", "R1 in a 10k", "D1 a 0 SFD108", deviceModel("SFD108").spice], ["a"])
+  expect(v["a"]).toBeGreaterThan(0.2)
+  expect(v["a"]).toBeLessThan(0.9)
 })
 
 test("2N3904 resolves directly to its own registered entry", () => {

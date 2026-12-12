@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# The reference-curve measurement run (C3, C4, C6 and the refined G4 sweep), up to 8 jobs at
+# a time. Resumable: a finished job (its .done marker exists) is skipped, an unfinished one
+# resumes from its log. The launch commit is read once, here, and refuses a tree whose
+# measurement files differ from HEAD (each job re-checks against it before every write).
+# Launch detached (the directory must exist before the redirection opens its log):
+#   mkdir -p build/cat22-reference
+#   nohup bash tools/cat22-reference/run-all.sh > build/cat22-reference/run.log 2>&1 &
+# Recovery: a killed process can leave a partial final line in a job log; the next run then
+# throws "the final line is unterminated" naming the log. Truncate that file to its last
+# complete line (drop the text after the final newline) and relaunch; nothing else is lost.
+# RUN_JOB_COMMAND replaces the per-job command (used to check the finished/FAILED lines).
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+OUT=build/cat22-reference
+mkdir -p "$OUT"
+LAUNCH_COMMIT=$(bun -e 'import { launchCommit } from "./tools/cat22-reference/job-log.ts"; console.log(launchCommit())')
+JOBS=$OUT/jobs.txt
+bun tools/cat22-reference/plan-jobs.ts > "$JOBS"
+RUN_JOB_COMMAND=${RUN_JOB_COMMAND:-"bun tools/cat22-reference/run-job.ts"}
+
+run_job() {
+  # The status of the job command decides the line; never rely on set -e here, which bash
+  # ignores inside a function called on the left of ||.
+  if ! $RUN_JOB_COMMAND $1 --launch-commit "$LAUNCH_COMMIT" > /dev/null; then
+    echo "FAILED: $1"
+    return 1
+  fi
+  echo "finished: $1"
+}
+export -f run_job
+export LAUNCH_COMMIT RUN_JOB_COMMAND
+
+echo "started $(date -u +%FT%TZ), launch commit $LAUNCH_COMMIT, $(wc -l < "$JOBS") jobs"
+xargs -P 8 -L 1 bash -c 'run_job "$*" || true' _ < "$JOBS"
+echo "all done $(date -u +%FT%TZ)"

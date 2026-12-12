@@ -26,9 +26,9 @@ import type { DeviceModel } from "./models/index.ts"
 type ValueKind = "resistor" | "capacitor" | "inductor" | "photoresistor"
 
 /** Kinds emitted against a device model: `<name> <nodes...> <MODEL>`, where the model
- * is a `.model` line (diode, bjt) or a `.subckt` (opamp).
+ * is a `.model` line (diode, bjt, jfet) or a `.subckt` (opamp).
  */
-type ModelKind = "diode" | "bjt" | "opamp"
+type ModelKind = "diode" | "bjt" | "jfet" | "opamp"
 
 /** Every kind this emitter turns into a device LINE. A kind outside this union either
  * has an explicit no-line rule of its own (`connector`, below) or reaches the dispatch's
@@ -42,7 +42,7 @@ function isValueKind(kind: ComponentKind): kind is ValueKind {
 }
 
 function isModelKind(kind: ComponentKind): kind is ModelKind {
-  return kind === "diode" || kind === "bjt" || kind === "opamp"
+  return kind === "diode" || kind === "bjt" || kind === "jfet" || kind === "opamp"
 }
 
 const PREFIX: Readonly<Record<EmittedKind, string>> = {
@@ -52,6 +52,7 @@ const PREFIX: Readonly<Record<EmittedKind, string>> = {
   photoresistor: "R",
   diode: "D",
   bjt: "Q",
+  jfet: "J",
   opamp: "X",
 }
 

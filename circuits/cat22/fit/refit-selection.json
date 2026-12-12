@@ -1,0 +1,663 @@
+{
+  "note": "Selected from the band 2 evidence run's refinement logs at VTO -3 V, IDSS 1.5 mA (tools/cat22-fit/refit.ts --select; rule margin-pass: the first candidate in margin order whose 3 s.f. values and fitted FET pass the gate at every condition at the fitted DC record; shipped forms measured at the CAT35_FITTED_DC of 3dc17cdb; log digests checked against the artifact at 8c6729ce). Not read by any card code.",
+  "rule": "margin-pass",
+  "previousCommit": "3dc17cdb",
+  "dcRecordCommit": "3dc17cdb",
+  "digestCommit": "8c6729ce",
+  "fet": {
+    "vto": -3,
+    "idss": 0.0015,
+    "beta": 0.00016666666666666666
+  },
+  "bands": {
+    "1": {
+      "chosen": {
+        "keyString": "[\"r\",1,[11.330186680476995,12.002802397802562,7.554826086592997,8.813200160189407,8.748386548838756],-3,0.00016666666666666666]",
+        "start": "S1",
+        "x": [
+          11.330186680476995,
+          12.002802397802562,
+          7.554826086592997,
+          8.813200160189407,
+          8.748386548838756
+        ],
+        "cost": 3.0785981693192417,
+        "violation": 0,
+        "feasible": true,
+        "marginMv": 0.25510059835093246,
+        "measures": [
+          {
+            "band": 1,
+            "condition": "gain",
+            "inputRms": 0.002,
+            "outputAcRms": 0.017287280945287444,
+            "outputDc": 7.624080534083143,
+            "controlDc": 3.0749144464928637
+          },
+          {
+            "band": 1,
+            "condition": "law1",
+            "inputRms": 0.01,
+            "outputAcRms": 0.06474489940164907,
+            "outputDc": 7.619904155731167,
+            "controlDc": 3.489413845048258
+          },
+          {
+            "band": 1,
+            "condition": "law2",
+            "inputRms": 0.05,
+            "outputAcRms": 0.06734262433048047,
+            "outputDc": 7.615020241321109,
+            "controlDc": 3.6586710795415245
+          }
+        ]
+      },
+      "tried": [
+        {
+          "rank": 1,
+          "start": "S1",
+          "keyString": "[\"r\",1,[11.330186680476995,12.002802397802562,7.554826086592997,8.813200160189407,8.748386548838756],-3,0.00016666666666666666]",
+          "marginMv": 0.25510059835093246,
+          "pass": true,
+          "values": {
+            "R101": 83300,
+            "R102": 163000,
+            "R111": 1910,
+            "R112": 6720,
+            "R117": 6300
+          },
+          "conditions": [
+            {
+              "condition": "gain",
+              "outputAcRms": 0.01728641083674893,
+              "outputDc": 7.623801560898912,
+              "pass": true
+            },
+            {
+              "condition": "law1",
+              "outputAcRms": 0.06467282496163727,
+              "outputDc": 7.619614530588067,
+              "pass": true
+            },
+            {
+              "condition": "law2",
+              "outputAcRms": 0.06725314177573587,
+              "outputDc": 7.614738539060812,
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "skipped": [],
+      "starts": {
+        "S1": {
+          "file": "refine-band1-idss1.5-S1.jsonl",
+          "sha256": "0ef2676f09d5a39d3cb97082c1222f3ef7c78ed59376b852ba4fdee2455c3fc1",
+          "converged": true,
+          "evaluations": 84,
+          "bestViolation": 0,
+          "x0": [
+            11.31160520973658,
+            11.948255173830654,
+            7.108831623717148,
+            8.488771751904702,
+            8.933450361766981
+          ]
+        },
+        "S2": {
+          "file": "refine-band1-idss1.5-S2.jsonl",
+          "sha256": "4c6f8fbdc4f4237d372a8562eae1123e8db3ab63d02a7c9ecc9e13894b2f07c9",
+          "converged": true,
+          "evaluations": 90,
+          "bestViolation": 0,
+          "x0": [
+            11.396682006594467,
+            11.976333021098217,
+            8.357864934518666,
+            8.139091133102509,
+            8.314665781437483
+          ]
+        },
+        "S3": {
+          "file": "refine-band1-idss1.5-S3.jsonl",
+          "sha256": "2490268e9cb76dee8972c09c942e61df506611d1aec406a9e01a886f8b385b15",
+          "converged": true,
+          "evaluations": 146,
+          "bestViolation": 0,
+          "x0": [
+            11.512925464970229,
+            11.512925464970229,
+            9.210340371976184,
+            9.210340371976184,
+            9.210340371976184
+          ]
+        }
+      },
+      "reproducedAtRegeneratedRecord": {
+        "ahead": [],
+        "stillFailing": true
+      }
+    },
+    "2": {
+      "chosen": {
+        "keyString": "[\"r\",2,[11.803705285655479,11.333757127795,7.148842636107043,15.914348511142126,9.607828671747832],-3,0.00016666666666666666]",
+        "start": "S1",
+        "x": [
+          11.803705285655479,
+          11.333757127795,
+          7.148842636107043,
+          15.914348511142126,
+          9.607828671747832
+        ],
+        "cost": 2.9398320834297764,
+        "violation": 0,
+        "feasible": true,
+        "marginMv": 0.4206063034524754,
+        "measures": [
+          {
+            "band": 2,
+            "condition": "gain",
+            "inputRms": 0.002,
+            "outputAcRms": 0.016423026872147747,
+            "outputDc": 7.503931369112743,
+            "controlDc": 3.068737791093146
+          },
+          {
+            "band": 2,
+            "condition": "law1",
+            "inputRms": 0.01,
+            "outputAcRms": 0.05558093433544946,
+            "outputDc": 7.502761522266545,
+            "controlDc": 3.4111736093981064
+          },
+          {
+            "band": 2,
+            "condition": "law2",
+            "inputRms": 0.05,
+            "outputAcRms": 0.07657939369654752,
+            "outputDc": 7.502180555369306,
+            "controlDc": 3.7380409928086475
+          }
+        ]
+      },
+      "tried": [
+        {
+          "rank": 1,
+          "start": "S1",
+          "keyString": "[\"r\",2,[11.803705285655479,11.333757127795,7.148842636107043,15.914348511142126,9.607828671747832],-3,0.00016666666666666666]",
+          "marginMv": 0.4206063034524754,
+          "pass": true,
+          "values": {
+            "R201": 134000,
+            "R202": 83600,
+            "R211": 1270,
+            "R212": 8160000,
+            "R217": 14900
+          },
+          "conditions": [
+            {
+              "condition": "gain",
+              "outputAcRms": 0.01642140222840666,
+              "outputDc": 7.505479251667309,
+              "pass": true
+            },
+            {
+              "condition": "law1",
+              "outputAcRms": 0.05567791542037649,
+              "outputDc": 7.50431428131834,
+              "pass": true
+            },
+            {
+              "condition": "law2",
+              "outputAcRms": 0.07661731165002972,
+              "outputDc": 7.5037321045666205,
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "skipped": [],
+      "starts": {
+        "S1": {
+          "file": "refine-band2-idss1.5-S1.jsonl",
+          "sha256": "d8cc5dea44e05276f77f49125965f71e2a65e1106a3821ee7be19dfb3f2e9709",
+          "converged": true,
+          "evaluations": 127,
+          "bestViolation": 0,
+          "x0": [
+            11.77942731971142,
+            11.29048984466289,
+            6.282984201385609,
+            15.098500078987787,
+            11.666668144030156
+          ]
+        },
+        "S2": {
+          "file": "refine-band2-idss1.5-S2.jsonl",
+          "sha256": "12e67ee0809fbdc22d54a71f516fc395a03cdce062047812dc4c590e99ee341b",
+          "converged": true,
+          "evaluations": 155,
+          "bestViolation": 0,
+          "x0": [
+            11.455301178169833,
+            11.64651742545323,
+            11.852958596712337,
+            13.434591738623503,
+            8.944860067803091
+          ]
+        },
+        "S3": {
+          "file": "refine-band2-idss1.5-S3.jsonl",
+          "sha256": "edd07fad737c84f057709e1abd74ebf976c0a155f0d3a3a76b235e9d50a2c123",
+          "converged": true,
+          "evaluations": 99,
+          "bestViolation": 0,
+          "x0": [
+            11.512925464970229,
+            11.512925464970229,
+            9.210340371976184,
+            9.210340371976184,
+            9.210340371976184
+          ]
+        }
+      },
+      "reproducedAtRegeneratedRecord": {
+        "ahead": [],
+        "stillFailing": true
+      }
+    },
+    "3": {
+      "chosen": {
+        "keyString": "[\"r\",3,[11.590154261759032,11.581773392935256,9.50195253699285,9.779447121330449,8.767943345724532],-3,0.00016666666666666666]",
+        "start": "S3",
+        "x": [
+          11.590154261759032,
+          11.581773392935256,
+          9.50195253699285,
+          9.779447121330449,
+          8.767943345724532
+        ],
+        "cost": 3.0783081108429373,
+        "violation": 0,
+        "feasible": true,
+        "marginMv": 0.32347297777213235,
+        "measures": [
+          {
+            "band": 3,
+            "condition": "gain",
+            "inputRms": 0.002,
+            "outputAcRms": 0.017203378337639182,
+            "outputDc": 7.58907259015754,
+            "controlDc": 3.0474182730502464
+          },
+          {
+            "band": 3,
+            "condition": "law1",
+            "inputRms": 0.01,
+            "outputAcRms": 0.06467573511530406,
+            "outputDc": 7.584657358452208,
+            "controlDc": 3.457967386406649
+          },
+          {
+            "band": 3,
+            "condition": "law2",
+            "inputRms": 0.05,
+            "outputAcRms": 0.06732347297777214,
+            "outputDc": 7.579554416434974,
+            "controlDc": 3.6260726216409287
+          }
+        ]
+      },
+      "tried": [
+        {
+          "rank": 1,
+          "start": "S3",
+          "keyString": "[\"r\",3,[11.590154261759032,11.581773392935256,9.50195253699285,9.779447121330449,8.767943345724532],-3,0.00016666666666666666]",
+          "marginMv": 0.32347297777213235,
+          "pass": true,
+          "values": {
+            "R301": 108000,
+            "R302": 107000,
+            "R311": 13400,
+            "R312": 17700,
+            "R317": 6420
+          },
+          "conditions": [
+            {
+              "condition": "gain",
+              "outputAcRms": 0.01720308511274917,
+              "outputDc": 7.588439562425797,
+              "pass": true
+            },
+            {
+              "condition": "law1",
+              "outputAcRms": 0.06455336328221159,
+              "outputDc": 7.584004523729697,
+              "pass": true
+            },
+            {
+              "condition": "law2",
+              "outputAcRms": 0.06719269401335067,
+              "outputDc": 7.578916755315181,
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "skipped": [],
+      "starts": {
+        "S1": {
+          "file": "refine-band3-idss1.5-S1.jsonl",
+          "sha256": "3f22d8ecb23df884c904728c351ad2ff68ad5ab12ee397242bdd473ccd5d1e00",
+          "converged": true,
+          "evaluations": 220,
+          "bestViolation": 0,
+          "x0": [
+            11.373550323091216,
+            11.787515266763592,
+            9.747824308226768,
+            8.571926139992698,
+            8.90450243233565
+          ]
+        },
+        "S2": {
+          "file": "refine-band3-idss1.5-S2.jsonl",
+          "sha256": "498bc0b1be2835f26009757511927537cb1d3c2c8a7c6d96b2a111a416f727a8",
+          "converged": true,
+          "evaluations": 88,
+          "bestViolation": 0,
+          "x0": [
+            11.540675659802913,
+            11.705575203902772,
+            10.388134243502556,
+            8.862486631244417,
+            8.284530658686936
+          ]
+        },
+        "S3": {
+          "file": "refine-band3-idss1.5-S3.jsonl",
+          "sha256": "70918018c2b2cff2b8b914542d010a0255e40884a56a0feb6a9c7864b365d8aa",
+          "converged": true,
+          "evaluations": 106,
+          "bestViolation": 0,
+          "x0": [
+            11.512925464970229,
+            11.512925464970229,
+            9.210340371976184,
+            9.210340371976184,
+            9.210340371976184
+          ]
+        }
+      },
+      "reproducedAtRegeneratedRecord": {
+        "ahead": [],
+        "stillFailing": true
+      }
+    },
+    "4": {
+      "chosen": {
+        "keyString": "[\"r\",4,[11.346540107462154,11.8962834821251,10.350036904908725,9.690144963221304,8.791601676240719],-3,0.00016666666666666666]",
+        "start": "S1",
+        "x": [
+          11.346540107462154,
+          11.8962834821251,
+          10.350036904908725,
+          9.690144963221304,
+          8.791601676240719
+        ],
+        "cost": 3.0674145845296614,
+        "violation": 0,
+        "feasible": true,
+        "marginMv": 0.30271909566838284,
+        "measures": [
+          {
+            "band": 4,
+            "condition": "gain",
+            "inputRms": 0.002,
+            "outputAcRms": 0.01717326187085224,
+            "outputDc": 7.586366283754275,
+            "controlDc": 3.047261145673225
+          },
+          {
+            "band": 4,
+            "condition": "law1",
+            "inputRms": 0.01,
+            "outputAcRms": 0.06469728090433162,
+            "outputDc": 7.581863086684025,
+            "controlDc": 3.458217756212357
+          },
+          {
+            "band": 4,
+            "condition": "law2",
+            "inputRms": 0.05,
+            "outputAcRms": 0.06731348178222817,
+            "outputDc": 7.576847020182446,
+            "controlDc": 3.6260237630904846
+          }
+        ]
+      },
+      "tried": [
+        {
+          "rank": 1,
+          "start": "S3",
+          "keyString": "[\"r\",4,[11.596097033825624,11.576618878310658,9.505876987280306,9.60894142673231,8.751894542485276],-3,0.00016666666666666666]",
+          "marginMv": 0.31897122629900854,
+          "pass": false,
+          "values": {
+            "R401": 109000,
+            "R402": 107000,
+            "R411": 13400,
+            "R412": 14900,
+            "R417": 6320
+          },
+          "conditions": [
+            {
+              "condition": "gain",
+              "outputAcRms": 0.01722967449898222,
+              "outputDc": 7.595095802657269,
+              "pass": true
+            },
+            {
+              "condition": "law1",
+              "outputAcRms": 0.06525121568118204,
+              "outputDc": 7.590782835855955,
+              "pass": false
+            },
+            {
+              "condition": "law2",
+              "outputAcRms": 0.06780438209442409,
+              "outputDc": 7.585611219003996,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "start": "S2",
+          "keyString": "[\"r\",4,[11.515057036789415,11.6649714363033,10.240617976115324,8.923725184687616,8.783503905905452],-3,0.00016666666666666666]",
+          "marginMv": 0.3117310103154386,
+          "pass": false,
+          "values": {
+            "R401": 100000,
+            "R402": 116000,
+            "R411": 28000,
+            "R412": 7510,
+            "R417": 6530
+          },
+          "conditions": [
+            {
+              "condition": "gain",
+              "outputAcRms": 0.017182471598752205,
+              "outputDc": 7.587187008002776,
+              "pass": true
+            },
+            {
+              "condition": "law1",
+              "outputAcRms": 0.0642197106156517,
+              "outputDc": 7.582780508094971,
+              "pass": true
+            },
+            {
+              "condition": "law2",
+              "outputAcRms": 0.06691272540903975,
+              "outputDc": 7.577670391677867,
+              "pass": false
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "start": "S1",
+          "keyString": "[\"r\",4,[11.346540107462154,11.8962834821251,10.350036904908725,9.690144963221304,8.791601676240719],-3,0.00016666666666666666]",
+          "marginMv": 0.30271909566838284,
+          "pass": true,
+          "values": {
+            "R401": 84700,
+            "R402": 147000,
+            "R411": 31300,
+            "R412": 16200,
+            "R417": 6580
+          },
+          "conditions": [
+            {
+              "condition": "gain",
+              "outputAcRms": 0.017171944391244292,
+              "outputDc": 7.588105242596411,
+              "pass": true
+            },
+            {
+              "condition": "law1",
+              "outputAcRms": 0.06484601941427894,
+              "outputDc": 7.583624459624763,
+              "pass": true
+            },
+            {
+              "condition": "law2",
+              "outputAcRms": 0.06740547771756976,
+              "outputDc": 7.578591981145273,
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "skipped": [],
+      "starts": {
+        "S1": {
+          "file": "refine-band4-idss1.5-S1.jsonl",
+          "sha256": "2317f208d7770c2642898206bffc2587fecb414c1d9b3535087be632b44f48ba",
+          "converged": true,
+          "evaluations": 177,
+          "bestViolation": 0,
+          "x0": [
+            11.335699976400992,
+            11.846566058253549,
+            9.523324570949184,
+            8.838471391131076,
+            8.888527281614405
+          ]
+        },
+        "S2": {
+          "file": "refine-band4-idss1.5-S2.jsonl",
+          "sha256": "17e7d01e584e58236c8cb753603d611f9f161bd8a2cf03260395791652c7de71",
+          "converged": true,
+          "evaluations": 80,
+          "bestViolation": 0,
+          "x0": [
+            11.560723597484465,
+            11.683644894182462,
+            9.922816891042185,
+            9.059872661129695,
+            8.274076249669683
+          ]
+        },
+        "S3": {
+          "file": "refine-band4-idss1.5-S3.jsonl",
+          "sha256": "f26fc5e83aa1e24bb210356deacf78b43253bdd76a36007ee9df75561e96adc3",
+          "converged": true,
+          "evaluations": 114,
+          "bestViolation": 0,
+          "x0": [
+            11.512925464970229,
+            11.512925464970229,
+            9.210340371976184,
+            9.210340371976184,
+            9.210340371976184
+          ]
+        }
+      },
+      "reproducedAtRegeneratedRecord": {
+        "ahead": [
+          {
+            "rank": 1,
+            "start": "S3",
+            "keyString": "[\"r\",4,[11.596097033825624,11.576618878310658,9.505876987280306,9.60894142673231,8.751894542485276],-3,0.00016666666666666666]",
+            "marginMv": 0.31897122629900854,
+            "pass": false,
+            "values": {
+              "R401": 109000,
+              "R402": 107000,
+              "R411": 13400,
+              "R412": 14900,
+              "R417": 6320
+            },
+            "conditions": [
+              {
+                "condition": "gain",
+                "outputAcRms": 0.017229674737438402,
+                "outputDc": 7.595095730943163,
+                "pass": true
+              },
+              {
+                "condition": "law1",
+                "outputAcRms": 0.06525121551249362,
+                "outputDc": 7.590782769978857,
+                "pass": false
+              },
+              {
+                "condition": "law2",
+                "outputAcRms": 0.06780438200328932,
+                "outputDc": 7.585611160802255,
+                "pass": true
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "start": "S2",
+            "keyString": "[\"r\",4,[11.515057036789415,11.6649714363033,10.240617976115324,8.923725184687616,8.783503905905452],-3,0.00016666666666666666]",
+            "marginMv": 0.3117310103154386,
+            "pass": false,
+            "values": {
+              "R401": 100000,
+              "R402": 116000,
+              "R411": 28000,
+              "R412": 7510,
+              "R417": 6530
+            },
+            "conditions": [
+              {
+                "condition": "gain",
+                "outputAcRms": 0.01718247187121103,
+                "outputDc": 7.587186936207681,
+                "pass": true
+              },
+              {
+                "condition": "law1",
+                "outputAcRms": 0.06421971019030558,
+                "outputDc": 7.582780442317499,
+                "pass": true
+              },
+              {
+                "condition": "law2",
+                "outputAcRms": 0.06691272546518609,
+                "outputDc": 7.5776703334562905,
+                "pass": false
+              }
+            ]
+          }
+        ],
+        "stillFailing": true
+      }
+    }
+  }
+}

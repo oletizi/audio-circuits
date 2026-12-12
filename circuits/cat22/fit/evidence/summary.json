@@ -1,0 +1,841 @@
+{
+  "map": {
+    "cells": 100,
+    "feasibleCells": 0,
+    "best": {
+      "violation": 65.32,
+      "feasible": false,
+      "r201r202EquivalentOhms": 29970,
+      "r217Ohms": 100,
+      "measures": [
+        {
+          "band": 2,
+          "condition": "gain",
+          "inputRms": 0.002,
+          "outputAcRms": 0.013736394416800256,
+          "outputDc": 6.566213247137844,
+          "controlDc": 3.0502755488692133
+        },
+        {
+          "band": 2,
+          "condition": "law1",
+          "inputRms": 0.01,
+          "outputAcRms": 0.04826605021707986,
+          "outputDc": 6.5661307328634235,
+          "controlDc": 3.3492884410464123
+        },
+        {
+          "band": 2,
+          "condition": "law2",
+          "inputRms": 0.05,
+          "outputAcRms": 0.12968348555264522,
+          "outputDc": 6.566057852258457,
+          "controlDc": 4.203615043687418
+        }
+      ]
+    },
+    "equivalentOhms": [
+      50,
+      179.7,
+      645.8,
+      2321,
+      8341,
+      29970,
+      107700,
+      387100,
+      1391000,
+      5000000
+    ],
+    "r217Ohms": [
+      100,
+      359.4,
+      1292,
+      4642,
+      16680,
+      59950,
+      215400,
+      774300,
+      2783000,
+      10000000
+    ],
+    "violationGrid": [
+      [
+        24650,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670
+      ],
+      [
+        24650,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670
+      ],
+      [
+        24650,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670,
+        24670
+      ],
+      [
+        24730,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720,
+        24720
+      ],
+      [
+        1201,
+        2588,
+        4018,
+        4789,
+        5067,
+        5150,
+        5174,
+        5181,
+        5183,
+        5183
+      ],
+      [
+        65.32,
+        285,
+        753.3,
+        1063,
+        1182,
+        1219,
+        1229,
+        1232,
+        1233,
+        1233
+      ],
+      [
+        1135,
+        479.1,
+        199.1,
+        135.5,
+        124.1,
+        121.2,
+        120.2,
+        120.1,
+        120,
+        120
+      ],
+      [
+        1388,
+        675,
+        346.2,
+        285.2,
+        274.2,
+        271.5,
+        270.8,
+        271.1,
+        270.6,
+        270.6
+      ],
+      [
+        1477,
+        724,
+        397.5,
+        336.9,
+        326.5,
+        324.3,
+        323.2,
+        323,
+        322.9,
+        323.5
+      ],
+      [
+        1504,
+        738.9,
+        412.7,
+        352.5,
+        342.5,
+        339.6,
+        339.2,
+        338.6,
+        338.6,
+        338.6
+      ]
+    ]
+  },
+  "refinement": [
+    {
+      "idssMa": 1,
+      "jointlyFeasible": false,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 94,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 91,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": false,
+          "bestViolation": 1.621,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 230,
+              "bestViolation": 1.622,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.625,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.621,
+              "feasible": false
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 230,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 88,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 90,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 215,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 83,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 87,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idssMa": 1.5,
+      "jointlyFeasible": true,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 84,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 90,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 146,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 127,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 155,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 99,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 220,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 88,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 106,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 177,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 80,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 114,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idssMa": 2,
+      "jointlyFeasible": false,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": false,
+          "bestViolation": 0.2041,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 125,
+              "bestViolation": 0.205,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 233,
+              "bestViolation": 0.2041,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 134,
+              "bestViolation": 0.2094,
+              "feasible": false
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 110,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 128,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 88,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": false,
+          "bestViolation": 0.1977,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 217,
+              "bestViolation": 0.1977,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 191,
+              "bestViolation": 0.1977,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0.2021,
+              "feasible": false
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": false,
+          "bestViolation": 0.1977,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0.1977,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 226,
+              "bestViolation": 0.1977,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0.2021,
+              "feasible": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idssMa": 2.5,
+      "jointlyFeasible": false,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": false,
+          "bestViolation": 0.724,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 181,
+              "bestViolation": 0.7268,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 179,
+              "bestViolation": 0.724,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 222,
+              "bestViolation": 0.9131,
+              "feasible": false
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 109,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 83,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 90,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": false,
+          "bestViolation": 0.705,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 279,
+              "bestViolation": 0.7122,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 0.705,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 228,
+              "bestViolation": 0.7113,
+              "feasible": false
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": false,
+          "bestViolation": 0.711,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 200,
+              "bestViolation": 0.711,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 195,
+              "bestViolation": 0.7129,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 203,
+              "bestViolation": 0.7112,
+              "feasible": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idssMa": 3,
+      "jointlyFeasible": false,
+      "finished": true,
+      "bands": [
+        {
+          "band": 1,
+          "feasible": false,
+          "bestViolation": 1.265,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 257,
+              "bestViolation": 1.397,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 111,
+              "bestViolation": 1.265,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 199,
+              "bestViolation": 1.466,
+              "feasible": false
+            }
+          ]
+        },
+        {
+          "band": 2,
+          "feasible": true,
+          "bestViolation": 0,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 148,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": true,
+              "evaluations": 67,
+              "bestViolation": 0,
+              "feasible": true
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": true,
+              "evaluations": 95,
+              "bestViolation": 0,
+              "feasible": true
+            }
+          ]
+        },
+        {
+          "band": 3,
+          "feasible": false,
+          "bestViolation": 1.245,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 256,
+              "bestViolation": 1.262,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.245,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.246,
+              "feasible": false
+            }
+          ]
+        },
+        {
+          "band": 4,
+          "feasible": false,
+          "bestViolation": 1.245,
+          "starts": [
+            {
+              "start": "S1",
+              "finished": true,
+              "converged": true,
+              "evaluations": 216,
+              "bestViolation": 1.253,
+              "feasible": false
+            },
+            {
+              "start": "S2",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.245,
+              "feasible": false
+            },
+            {
+              "start": "S3",
+              "finished": true,
+              "converged": false,
+              "evaluations": 300,
+              "bestViolation": 1.257,
+              "feasible": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+* BC169 - NPN low-noise small-signal transistor (CAT22 card: Q380 and others; the drawing
+* also prints BC169C)
+*
+* EVIDENCE CLASS: the SUBSTITUTION is Documented; the PARAMETERS are a stand-in.
+* No manufacturer or vendor SPICE model for the BC169 was found (searched 2026-12-09;
+* see docs/cat22/devices.md).
+*
+* The substitution rests on the card drawing itself. Its notes block
+* (src-loc-cat22-schematic; grid A-C, rows 3-4 per docs/cat22/manuals.md) reads: all NPN
+* transistors except Q600 and Q704 are equivalent to BC414LC. The BC169 therefore takes
+* the SAME parameter set as the BC168 (lib/sim/models/BC168.spice): the card declares
+* both equivalent to one type, and nothing found distinguishes them electrically.
+*
+* The parameter set is Zetex's BC414B model, taken unchanged from the KiCad-Spice-Library
+* (github.com/kicad-spice-library/KiCad-Spice-Library, Models/Transistor/BJT/BJT.lib,
+* commit 3d7c89f4979de2548f8503e711e3eea31c55da46, retrieved 2026-12-09), whose header
+* cites the unofficial LTspice wiki standard library (ltwiki.org). The line there carries
+* MFG=ZETEX. The Zetex source file itself was not retrieved.
+*
+* Limits of this stand-in:
+*   - B gain group (BF=400) where the drawing names LC: inside CDIL's BC414B range
+*     (180-460) and at the bottom edge of BC414C (380-800), both at IC 2 mA, VCE 5 V.
+*   - The same parameters appear under BC237B and BC550B: a family template.
+*   - No noise parameters (KF, AF): nothing here supports a noise claim, which is what
+*     distinguishes the BC169 from the BC168.
+*   - BC169's own datasheet hFE was not cross-checked: no datasheet text was retrieved.
+*
+* Edits: renamed from BC414B to BC169; LTspice-only fields VCEO, ICRATING and MFG dropped.
+* No numeric parameter differs from the source line.
+*
+.model BC169 NPN(IS=1.8E-14 ISE=5.0E-14 ISC=1.72E-13 XTI=3 BF=400 BR=35.5 IKF=0.14 IKR=0.03 XTB=1.5 VAF=80 VAR=12.5 VJE=0.58 VJC=0.54 RE=0.6 RC=0.25 RB=0.56 CJE=13p CJC=4p XCJC=0.75 FC=0.5 NF=0.9955 NR=1.005 NE=1.46 NC=1.27 MJE=0.33 MJC=0.33 TF=0.64n TR=50.72n EG=1.11)

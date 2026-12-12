@@ -1,0 +1,44 @@
+* SFD108 - germanium signal diode (CAT22 card: D107, D207, D307, D407, the second diode
+* of the series pair in each compressor's non-linear integrator)
+*
+* EVIDENCE CLASS: ESTIMATED. No manufacturer datasheet and no SPICE model of the SFD108
+* was found (searched 2026-12-09; see docs/cat22/devices.md). What IS established, and how:
+*   - Class: germanium. A distributor's type listing (littlediode.com, components/SFD108)
+*     gives germanium, DO-7 glass case, maker SGS-Thomson, VRRM 100 V, IF(av) 30 mA,
+*     VF max 1.0 V at IF 5.0 mA, IR 250 uA at 100 V. Radiomuseum's type listing (search
+*     summary only; the site refused automated fetching) gives germanium point-contact,
+*     100 V, 30 mA, citing Thomson literature. A German diode table (qsl.net/dl7avf)
+*     lists the sibling SFD108A (100 V, 50 mA, DO-7) as a gold-bonded switching diode.
+*     Radiomuseum attributes the neighbouring SFD107 to COSEM (Saint-Egreve), a French
+*     maker later within Thomson. These are secondary sources; no maker's own sheet was
+*     read.
+*   - The only forward figure found is that one maximum, 1.0 V at 5 mA.
+*
+* The parameters below are THE OA91 LINE OF THE KiCad-Spice-Library
+* (github.com/kicad-spice-library/KiCad-Spice-Library, Models/Diode/DIODE2.lib, commit
+* 3d7c89f4979de2548f8503e711e3eea31c55da46, retrieved 2026-12-09; the file cites the
+* unofficial LTspice wiki standard library; the line names no maker). The OA91 is a named,
+* documented germanium point-contact general-purpose diode in the same DO-7 case and
+* reverse class (the line's BV=100 matches the SFD108's 100 V). It is a STAND-IN: nothing
+* says the SFD108 resembles it beyond class, case and rating. Changes: renamed; the
+* LTspice-only field type=germanium dropped; Ikf=0 dropped (in PSpice 0 means "no
+* high-injection knee", which is also ngspice's default when the parameter is absent;
+* ngspice rejects Ikf=0 with a warning). No numeric parameter changed. Eg=1.11 is the
+* source line's value (a silicon band gap); it scales only temperature behaviour, and no
+* simulation here moves off the nominal temperature.
+*
+* Cross-checks (tests/sim/models.test.ts):
+*   - at IF 5 mA the simulated drop is under the SFD108 listing's 1.0 V maximum
+*     (measured when written: 0.692 V);
+*   - in series with 10k from 5 V (about 0.48 mA) the drop is between 0.2 and 0.9 V. No
+*     source gives a forward figure at that current, so the band is the generic germanium
+*     band set by the plan, not a datasheet range (measured when written: 0.247 V).
+* A Semelab OA91/05 entry in a parts database gives VF max 2.1 V at 30 mA; this line gives
+* 2.45 V there, its series resistance (66 ohm) dominating. The card's integrator runs far
+* below that current, but the line is not a faithful OA91 at the top of its range either.
+*
+* RESTRICTION: NOTHING ABOUT THE DETECTOR'S ABSOLUTE THRESHOLD MAY REST ON IT. Dn07 sets,
+* with Dn06 (1N914), the forward voltage at which the integrator's fast path opens; its
+* knee here is borrowed from another type.
+*
+.model SFD108 D(Is=19.43u N=2.986 Rs=65.98 Xti=3 Eg=1.11 Cjo=1.326p M=.3333 Vj=.75 Fc=.5 Isr=2.787u Nr=1.954 Bv=100 Ibv=100u Tt=5n)
