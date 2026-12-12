@@ -37,9 +37,10 @@ test("the only NPTH pads on the board are the four mounting holes, which the sil
 
 /**
  * DRC on a scratch copy of the board with J27 moved to (x, y): J27's silk findings that name the washer rule, each as
- * "<severity>: <description>". Only J27's: the committed board's PARKED parts are not placed, and since the outline went
- * from 150 to 140 deep (G341, OUTLINE_SIZE) the parking rows put C16's reference 1.83 from MH3's hole, which the rule
- * reports too; that is the parking block, not a candidate, and not what this test moves.
+ * "<severity>: <description>". Only J27's, because J27 is what this test moves. The committed board's PARKED parts are
+ * not placed; at the 140 mm outline (G341) the parking rows put C16's reference 1.83 from MH3's hole and the rule reported
+ * it. At the outline committed now (`OUTLINE_SIZE`), KiCad DRC on an unmoved scratch copy of the committed board reports
+ * no washer-rule finding on any part (measured in the final-review fix wave), so the J27 scope no longer excludes one.
  */
 function washerFindings(x: number, y: number): readonly string[] {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bench-dru-"))

@@ -16,6 +16,13 @@ path is not on this board (the owner's G343), so every step there about the boar
 oscillator or its supply does not apply; and the pots, buttons, footswitches and jacks are not on the board but wired to
 it, as below. These notes cover what is different on the bench board.
 
+**Which version of the prototype's notes this means.** The prototype's notes will change when work on the boxed version
+resumes, and a change there would quietly change what these notes tell you to do. These notes rely on that file as it was
+at git commit `f1ee5f6c` (its last change; file blob `c475e865`, the same bytes as at the bench's fork point `62f46517`).
+To see whether it has changed since, run `git diff f1ee5f6c -- docs/h7-seed-prototype/bring-up.md`. If that prints
+anything, read the changes before following that file for this board, and use `git show f1ee5f6c:docs/h7-seed-prototype/bring-up.md`
+for the version these notes were written against.
+
 **Parts of these notes are generated, not typed.** Each region between a `generated:` begin and end marker is written by
 `bun circuits/h7-seed-bench/bring-up.ts` from the model and the fab package, and
 `tests/circuits/h7-seed-bench-bring-up.test.ts` fails when one of them no longer matches. Edit the prose; rerun the
@@ -444,3 +451,22 @@ size: 165 x 108 mm (width x height, kicad-cli pcb export stats)
 Many board makers charge a much lower price for boards up to 100 x 100 mm. This board is wider than that by the figures
 above, because the side that fits between a Eurorack frame's rails is already 108 mm (spec ruling 8), so it is priced as a
 larger board. That is reported, not treated as a target.
+
+**One thing the board maker is likely to ask about.** Five parts on this board, the USB-C socket J19 and the four small
+transistors Q1, Q3, Q4 and Q5, use KiCad's standard footprints, and on those footprints the ring of copper around each
+hole is 0.15 mm wide. PCBWay publishes 0.254 mm as its smallest ring for a part's hole
+([`docs/standards/pcbway-fab-rules.md`](../standards/pcbway-fab-rules.md)). The owner chose to keep the standard
+footprints (`docs/known-gaps.md` G339), so expect the board maker's review of the order to raise these five parts.
+
+**Warnings about the printed lettering (silkscreen).** KiCad's design-rule check on the approved board
+(`runs/17/final/h7-seed-bench.kicad_pcb`, the board `LAYOUT-APPROVAL.md` names) finds no errors and these warnings
+about the silkscreen:
+
+| Warning type | Count |
+| --- | --- |
+| `silk_overlap` (two pieces of lettering or outline overlap) | 199, the most KiCad reports of any one type, so there may be more |
+| `silk_over_copper` (lettering printed over copper) | 39 |
+| `silk_edge_clearance` (lettering close to the board edge) | 6 |
+
+These are counts from the check, measured with `kicad-cli pcb drc` (KiCad 10.0.5), and nothing more. A board maker
+trims away silkscreen that would be printed over a pad, so lettering there may come out cut short.

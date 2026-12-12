@@ -11,7 +11,8 @@
  *   the depths named on the command line (default 165 175 180). The ratio is a description of the zone, not a criterion.
  * - the west junctions' courtyard extents across and along the west edge at rotation 270 and at the proposed rotation
  *   (0), from the footprint's courtyard. zone-fit.ts measures each junction's run at the rotation the rules it is given
- *   require (withRequiredRotations, G345; it held every junction at 270 until the text-angle tool change), so the first
+ *   require (withRequiredRotations, G345; it held every junction at a fixed 270, JUNCTION_ROTATION, until e121d403
+ *   removed that constant; the text-angle tool change, 6a2454b6, did not touch zone-fit.ts), so the first
  *   fit above already models the proposed rotation; this listing shows both rotations side by side.
  *
  * SINCE THE PROMOTION (G345, h7 Seed bench plan Task 10): the files one level up are byte copies of the proposal's

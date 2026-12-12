@@ -429,10 +429,13 @@ CR-BENCH-OUTLINE-SEARCH (Task 10; the method is the owner's, G340)
 
 The envelope: one side, parallel to the Eurorack panel, is fixed at 108 mm (`EURORACK_PANEL_SIDE_MM`); the depth behind the panel
 is at most 406.4 mm (`EURORACK_MAX_DEPTH_MM`) (plan decision 13, G335, G336). Candidates step 5 mm in depth from the lower bound
-the code computes to 405 mm, 52 candidates. THE LOWER BOUND IN FORCE is the approved intent's first fit: `OUTLINE_SEARCH.bench.lowerBound`
-in `circuits/h7-seed-bench/layout/board-geometry.ts`, which is `firstFitDepth` in `zone-fit.ts` (148.3 mm on the committed board and
-intent) times the 108 mm panel side, rounded up to the next 5 mm, so 150 mm (CR-BENCH-CRITERIA-FRACTIONS, R18; Task 10 dispatch
-resolution R-a). Plan decision 13's formula (the summed top-face courtyard area over 108) is NOT what runs, and the courtyard-area
+the code computes to 405 mm. THE LOWER BOUND IN FORCE is the approved intent's first fit: `OUTLINE_SEARCH.bench.lowerBound`
+in `circuits/h7-seed-bench/layout/board-geometry.ts`, which is `firstFitDepth` in `zone-fit.ts` on the committed board and intent
+times the 108 mm panel side, rounded up to the next 5 mm (CR-BENCH-CRITERIA-FRACTIONS, R18; Task 10 dispatch resolution R-a).
+[STRUCK, final fix wave: "52 candidates", "(148.3 mm on the committed board and intent)" and "so 150 mm". Those were the
+figures on the R18 criteria. Since the compact criteria were promoted (G341, G343, G345) the first fit is 161.2 mm and the
+search starts at 165 mm, 49 candidates; see CR-BENCH-COMPACT and CR-BENCH-COMPACT, RESULT. The figure is recomputed on every
+launch, so read it from `proposed-compact/measure-first-fit.ts` or the size search's record, not from here.] Plan decision 13's formula (the summed top-face courtyard area over 108) is NOT what runs, and the courtyard-area
 bound of the section "CR-BENCH-OUTLINE-SEARCH, courtyard-area bound" below (80 mm) is a weaker necessary condition the search does not start from. A candidate
 past 406.4 mm is refused by name. A size "succeeds" when a run on at least one of seeds 1-4 has verdict pass.
 
@@ -487,6 +490,9 @@ Controller ruling (the owner may override), R18, Task 9 fix round 2 (re-review I
 - The first depth at which the intent's zones meet those necessary conditions is computed and reported by the same test
   (firstFitDepth): 148.3 mm on the committed board, rear_io's area binding. Task 10's search starts there. The provisional OUTLINE_SIZE
   and the committed board are the first 5 mm step at or above it, 150 x 108.
+  [SUPERSEDED, final fix wave: the two sentences above were true of the R18 criteria and are not true now. On the promoted compact
+  criteria (G341, G343, G345) firstFitDepth is 161.2 mm, binding controls_north's north-edge wire-pad run; the search started at 165
+  and OUTLINE_SIZE is 165 x 108, no longer provisional (circuits/h7-seed-bench/layout/outline-size.ts; CR-BENCH-COMPACT, RESULT).]
 Cost if wrong: fractions bring back the risk that one zone is short at a size where another has room; the first-fit depth is a necessary
 condition and not a packing, so the search may still fail above it until a larger size.
 
@@ -543,6 +549,16 @@ the plug" checkable: must_lock, anchors-unmoved and orientations hold the pose a
 (12.85 x 7 x 35 in front of the mouth, the USB Type-C specification's figures as the Seed's plug volume uses them, z centred on half the
 GCT drawing's 3.46 body height) permits J19 alone. The two plug volumes stand 17 mm apart, centre to centre, clear of each other. Cost if
 wrong: if the owner wants J19 elsewhere on the rear edge, one constant moves it and the geometry re-runs.
+
+CR-BENCH-USB-PANEL-WORDING (final review m-4; recorded, not changed)
+
+The USB rule note inherited from the fork says "open them, or unplug the panel USB cable, before any reset or bootloader entry". It
+is on the io page (drafted/h7-seed-bench/h7-seed-bench/io.kicad_sch, from the note in circuits/h7-seed-bench/blocks/io.ts) and in
+docs/h7-seed-bench/bring-up.md's generated usb-rule region. The wording assumes a front panel with a USB cable, which the bench
+board has not got: its USB-C socket J19 is on the board. The text is left as it is, because changing a page's text changes the
+page's bytes, and a changed page needs a new page verdict from the owner (EVALUATING-DRAWINGS.md); the bring-up region is
+generated from the same note and would move with it. Cost if wrong: a builder looks for a panel cable that is not there; the
+instruction to open the two shunts before a reset still reads correctly on its own.
 
 CR-BENCH-JUNCTION-ORIENTATION
 

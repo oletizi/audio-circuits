@@ -92,9 +92,11 @@ export async function resolveDrawIntent(opts: {
 
 /**
  * The project symbol libraries a board's drawing needs (spec C4), read from the board's circuit
- * module: an exported `PROJECT_SYMBOL_LIBRARY`, the absolute path of a committed `.kicad_sym`.
- * A module that exports none needs none, and the draft runs exactly as it does for every
- * stock-symbol board. `draftWithCopperhead` names the library in the draft's `sym-lib-table`.
+ * module: an exported `PROJECT_SYMBOL_LIBRARY`, the absolute path of a committed `.kicad_sym`, or an
+ * exported `PROJECT_SYMBOL_LIBRARIES`, a non-empty list of such paths (`projectSymbolLibrariesOf`
+ * below says which refuse). A module that exports neither needs none, and the draft runs exactly as
+ * it does for every stock-symbol board. `draftWithCopperhead` names each library, in order, in the
+ * draft's `sym-lib-table`.
  *
  * Read from the module, never written here: which library a circuit draws from is a fact about
  * the circuit, so this file holds no path of its own.

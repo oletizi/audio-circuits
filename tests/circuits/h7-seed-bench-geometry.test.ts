@@ -5,11 +5,12 @@
  *   Seed's board end flush with Edge.Cuts; a function of the outline, locked as an anchor before the engine runs. The
  *   panel faces the LEFT edge (controller ruling R2), so the USB end is at the rear.
  * - CR-BENCH-MOUNTING: four `MountingHole_3.2mm_M3` (NPTH), centres 5.0 in from each edge.
- * - CR-BENCH-OUTLINE-SEARCH: the outline is provisional, the first 5 mm step at or above the approved intent's first fit
- *   (R37h), while no size-search.json exists (it was emptied before the search on the criteria the owner approved under
- *   G345, because a search replaces only the sizes it probes); once one exists, it must be one whole bracketed search and
- *   the outline its answer. Either way the outline is at or above the courtyard-area lower bound re-measured from the
- *   committed board.
+ * - CR-BENCH-OUTLINE-SEARCH: the outline is the size search's answer. size-search.json is committed (the search on the
+ *   criteria the owner approved under G345 has run; CR-BENCH-COMPACT, RESULT), so it must be one whole bracketed search
+ *   and `OUTLINE_SIZE` its answer, not provisional. Only while no size-search.json exists may the outline be provisional,
+ *   the first 5 mm step at or above the approved intent's first fit (R37h); that branch is kept for the next re-run of
+ *   the search, which starts from no file because a search replaces only the sizes it probes. Either way the outline is
+ *   at or above the courtyard-area lower bound re-measured from the committed board.
  *
  * The Seed's position is checked here through `benchSeedToBoard` (Task 7's placement) and the model's own figures,
  * not through `seedPose`'s arithmetic, so a pose that put the Seed anywhere else fails.
@@ -201,7 +202,7 @@ describe("the outline and its size", () => {
   }
   const RECORD = path.join(DIR, SIZE_SEARCH_FILE)
 
-  test("with no size-search.json (no search has run on these criteria), OUTLINE_SIZE is provisional at the search's first step (R37h, G345)", () => {
+  test("OUTLINE_SIZE is provisional at the search's first step only while no size-search.json exists, and not provisional once one does (R37h, G345)", () => {
     // The record was emptied before the search on the criteria promoted under G345 (the old search's records are at
     // 094c8be4): a search replaces only the sizes it probes, so it starts from no file. Until one exists the size follows
     // the first fit (decisions.md R37h). Once one exists, the test below holds OUTLINE_SIZE to it instead.
