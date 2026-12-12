@@ -573,7 +573,10 @@ on seed 2's proof run that was 174 /GND segments failing KiCad's track_width che
 2026-12-09: no tag through v0.24.18, nor the default branch, passes min_track_width at either finalize call, so no re-pin fixes it.
 The repository therefore carries tools/krt/patches/route-finalize-strap-floor.patch, named by a `patch` line in krt.pin: both calls pass
 max(REPAIR_MIN_TRACK_WIDTH, the fab track floor), the same value repair_planes' own CLI pins --min-track-width to (fab_tiers
-fab_floor_for_param), so a board with no --fab-overrides routes exactly as before. tools/krt/acquire.ts resets the clone, checks out the
+fab_floor_for_param). [STRUCK, final review I-1: "so a board with no --fab-overrides routes exactly as before". True of the
+engine, but no board here is such a board: tools/pcb/run-layout.ts appends --fab-overrides <fabFloor> on every route pass and
+pcb-board.json's fabFloor is required, so every board that routes (h7-seed-bench, h7-seed-prototype, pt2399-core, each with a
+0.25 mm track_width floor) now gets 0.25 mm straps where it got 0.2. See CR-BENCH-ENGINE-REACH.] tools/krt/acquire.ts resets the clone, checks out the
 commit, runs `git apply --check` and refuses if the patch no longer applies, and stamps the commit plus the patch's sha256; that identity
 is what run records, the preflight record and the size search's identity carry, so a build without the patch is never taken for this one
 and size records made on the unpatched engine do not resume. Proof: seed 2's placed board through `run-layout-cli --from-placement` on
@@ -828,6 +831,29 @@ the box's criteria, not checked on a box layout. The box was not checked. A box 
 happen today either: it is refused before seeding (R30, tests/pcb/run-layout "seed input locks J1 and J2").
 PARKED: a measured box comparison once the box runner runs, or a diagnosis of the stall at "Loading" (not attempted).
 Cost if wrong: a box regression from the R33 patches stays unmeasured until the box is next laid out.
+
+CR-BENCH-ENGINE-REACH (final review I-1; a departure from the plan, recorded as one)
+
+THE ENGINE PATCHES DEPART FROM THE PLAN'S GLOBAL CONSTRAINT. The plan's Global Constraints say: "Nothing serves both versions so
+that changing it changes both, except `tools/pcb/`". The layout engine is not under tools/pcb/: it is the one build `make krt`
+makes from krt.pin, and the ten `patch` lines this plan added to krt.pin (route-finalize-strap-floor, place-edge-margin,
+oracle-via-floor, place-seed-decaps, place-edge-zones, place-exclusive-zones, place-zone-search, route-hands-off,
+via-pad-bridge-floor, route-measured-reconcile) apply to every board that runs on it. None is conditional on the board. The
+CR-BENCH-ENGINE-* entries above recorded each patch as an engine ruling for the bench; none recorded the reach as a departure.
+Boards reached today, being every Makefile that includes make/pcb.mk: drafted/h7-seed-bench/h7-seed-bench,
+drafted/h7-seed-prototype/h7-seed-prototype (the box version) and circuits/pt2399-core (whose engine path
+tests/pcb/run-layout-from-placement.test.ts exercises), and every board added later. Every one of them passes --fab-overrides
+(tools/pcb/run-layout.ts appends it on every route pass; pcb-board.json's fabFloor is required), so CR-BENCH-ENGINE-STRAPS'
+"no --fab-overrides" case does not arise for any of them (struck above).
+What it does to the box is UNMEASURED: R33a, the box comparison, is MEASURED-ABSENT (CR-BENCH-ENGINE-BOX-COMPARISON; both runs
+stalled at "Loading" and were stopped). pt2399-core was not measured either. The box's files may not be edited on this branch,
+so nothing on the box's side says its next layout runs on a different engine from the one its criteria were written against;
+krt.pin's header now names the boards and points here.
+The owner approved a plan that shared only tools/pcb/; he has not been asked about a shared engine change. He is to be told in
+the message that offers the branch, and his answer, if he gives one, goes in docs/known-gaps.md in his words.
+Cost if wrong: the box version's (or pt2399-core's) next layout places and routes differently from its last one for a reason
+its own records do not show, and a regression there is first seen at that run. Undoing it for one board would need the patches
+made conditional, or a second engine build per board.
 
 CR-BENCH-ROUTE-ORDER
 

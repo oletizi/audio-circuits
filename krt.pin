@@ -6,6 +6,22 @@
 # tag: the annotated tag object (ebcea927...) on refs/tags/v0.21.3, and the
 # commit it points at (749cfa83...) on refs/tags/v0.21.3^{}. Pin the second.
 #
+# THE PATCHES BELOW REACH EVERY BOARD THIS REPOSITORY ROUTES, NOT ONLY THE
+# BENCH. There is one engine build (make krt), and every board whose Makefile
+# includes make/pcb.mk places and routes on it. Today that is three boards:
+#   drafted/h7-seed-bench/h7-seed-bench      (the board the patches were made for)
+#   drafted/h7-seed-prototype/h7-seed-prototype (the box version)
+#   circuits/pt2399-core
+# and any board added later. None of the ten patches is conditional on the
+# board. Every board passes --fab-overrides (tools/pcb/run-layout.ts appends
+# it on every route pass; pcb-board.json's fabFloor is required), so the
+# "no --fab-overrides" case the strap patch leaves unchanged never occurs here.
+# What the placer patches do to the box version is NOT MEASURED: both box
+# comparison runs stalled and were stopped (R33a MEASURED-ABSENT;
+# docs/h7-seed-bench/decisions.md, CR-BENCH-ENGINE-BOX-COMPARISON). This is a
+# departure from the bench plan's rule that only tools/pcb/ is shared between
+# the two versions; decisions.md, CR-BENCH-ENGINE-REACH, records it.
+#
 # patch lines (repeatable, applied in order after checkout by
 # tools/krt/acquire.ts, each recorded with its sha256 in the build stamp):
 #
