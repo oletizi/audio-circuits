@@ -39,14 +39,27 @@ function cellsOf(line: string): readonly string[] {
   return inner.split("|").map((cell) => cell.trim())
 }
 
-/** Whether `value` is a possible reading for `designator`. Supplied by the caller from the model. */
+/**
+ * Whether `value` is a possible reading for `designator`. Supplied by the caller from the model.
+ * It returns false for an inconsistent value and THROWS for a designator it cannot judge, so the
+ * refusal names the real cause; the parser prefixes the line.
+ */
 export type IsConsistent = (designator: string, value: string) => boolean
 
 function expandRow(designators: readonly string[], valueCell: string, isConsistent: IsConsistent, where: string): readonly PartsRow[] {
   const shared = designators.map((designator) => ({ designator, value: valueCell }))
   const items = valueCell.split(",").map((item) => item.trim())
   if (designators.length === 1 || items.length === 1) return shared
-  const stands = (rows: readonly PartsRow[]) => rows.every((r) => isConsistent(r.designator, r.value))
+  // The predicate may throw to say WHY a pairing cannot be judged (a designator on no model
+  // component, say), which is a different fault from an inconsistent value. The line is added here.
+  const consult = (designator: string, value: string): boolean => {
+    try {
+      return isConsistent(designator, value)
+    } catch (error) {
+      throw new Error(`${where}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+  const stands = (rows: readonly PartsRow[]) => rows.every((r) => consult(r.designator, r.value))
   const positional = items.length === designators.length
     ? designators.map((designator, i) => ({ designator, value: items[i] }))
     : undefined

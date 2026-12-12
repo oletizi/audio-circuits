@@ -14,7 +14,7 @@
  */
 import { readFileSync } from "node:fs"
 import { expect, test } from "bun:test"
-import type { Component, Network } from "../../lib/model/types.ts"
+import type { CapacitorComponent, Component, Network, PotentiometerComponent, ResistorComponent, SwitchComponent } from "../../lib/model/types.ts"
 import { parseValue } from "../../lib/model/units.ts"
 import { parsePartsTable, type PartsRow } from "../../tools/bench-packet/parts-tables.ts"
 import { DESIGNATORS as LFO_DESIGNATORS, cmosChaosLfo } from "../../circuits/cmos-chaos-lfo/cmos-chaos-lfo.ts"
@@ -110,13 +110,29 @@ const CIRCUITS: Circuit[] = [
 ]
 
 /**
- * What the model has no counterpart for, so the table's words cannot be checked against it.
- * Each is the TAIL of a cell whose head IS compared under its rule above; none is skipped row.
- *  - a pot's wiring ("wired as a rheostat / a divider"): the model holds ohms and taper only.
- *  - a capacitor's qualifier ("non-polarized"): the model holds farads only.
+ * What the model has no counterpart for, so the table's words cannot be checked against it. Each
+ * entry is the TAIL of a cell whose head IS compared. The claim "this tail is not compared" is
+ * pinned by a test that drives off this list: the committed cell and a cell with a DIFFERENT tail
+ * must both pass, and a cell with a different HEAD must still fail.
+ *  - a pot's wiring: only that the phrase is one of the four known wiring phrases is checked, not
+ *    which one; the model holds ohms and taper only.
+ *  - a capacitor's qualifier: the model holds farads only.
  */
-const NOT_COMPARED = ["pot wiring phrase", "capacitor qualifier after the value"] as const
-void NOT_COMPARED
+interface UncomparedTail {
+  readonly what: string
+  readonly circuit: string
+  readonly designator: string
+  readonly committed: string
+  readonly differentTail: string
+  readonly differentHead: string
+}
+
+const NOT_COMPARED: UncomparedTail[] = [
+  { what: "pot wiring phrase", circuit: "cmos-chaos-lfo", designator: "RV1",
+    committed: "500K linear, wired as rheostats", differentTail: "500K linear, wired as a divider", differentHead: "250K linear, wired as a divider" },
+  { what: "capacitor qualifier after the value", circuit: "vco-current-drive", designator: "C11",
+    committed: "2.2u, non-polarized", differentTail: "2.2u, ceramic", differentHead: "3.3u, ceramic" },
+]
 
 function parseOrNaN(text: string): number {
   try {
@@ -126,6 +142,15 @@ function parseOrNaN(text: string): number {
   }
 }
 
+function isResistor(c: Component): c is ResistorComponent { return c.kind === "resistor" }
+function isCapacitor(c: Component): c is CapacitorComponent { return c.kind === "capacitor" }
+function isPotentiometer(c: Component): c is PotentiometerComponent { return c.kind === "potentiometer" }
+function isSwitch(c: Component): c is SwitchComponent { return c.kind === "switch" }
+
+function wrongKind(rule: RuleName, c: Component): Error {
+  return new Error(`rule ${rule} was handed ${c.id}, a "${c.kind}". The kind-to-rule table and the rule disagree.`)
+}
+
 type Rule = (row: PartsRow, component: Component) => string | undefined
 
 const POT_CELL = /^(?<ohms>\S+) (?<taper>linear|log), wired as (?:a rheostat|rheostats|a divider|dividers)$/
@@ -133,7 +158,8 @@ const POT_CELL = /^(?<ohms>\S+) (?<taper>linear|log), wired as (?:a rheostat|rhe
 const RULES: Readonly<Record<RuleName, Rule>> = {
   // The text up to the first comma is the value; what follows is a qualifier (see NOT_COMPARED).
   "passive-value": (row, c) => {
-    const modelValue = c.kind === "resistor" ? (c.parameters as { ohms: number }).ohms : (c.parameters as { farads: number }).farads
+    if (!isResistor(c) && !isCapacitor(c)) throw wrongKind("passive-value", c)
+    const modelValue = isResistor(c) ? c.parameters.ohms : c.parameters.farads
     const [head, ...tail] = row.value.split(",").map((part) => part.trim())
     // A second value after the comma is not a qualifier ("10K, 22K" is two values, not one).
     if (tail.some((part) => !Number.isNaN(parseOrNaN(part)))) return `"${row.value}" carries a second component value after the first`
@@ -148,14 +174,16 @@ const RULES: Readonly<Record<RuleName, Rule>> = {
   "pot-ohms-and-taper": (row, c) => {
     const match = POT_CELL.exec(row.value)
     if (!match?.groups) return `cell "${row.value}" is not "<ohms> <taper>, wired as ..."`
-    const p = c.parameters as { ohms: number; taper: { type: string } }
+    if (!isPotentiometer(c)) throw wrongKind("pot-ohms-and-taper", c)
+    const p = c.parameters
     const problems: string[] = []
     if (parseOrNaN(match.groups.ohms) !== p.ohms) problems.push(`table ohms ${match.groups.ohms}, model ${p.ohms}`)
     if (match.groups.taper !== p.taper.type) problems.push(`table taper ${match.groups.taper}, model ${p.taper.type}`)
     return problems.length === 0 ? undefined : problems.join("; ")
   },
   "switch-poles-and-throws": (row, c) => {
-    const p = c.parameters as { positions: readonly string[]; contacts: Readonly<Record<string, readonly (readonly string[])[]>> }
+    if (!isSwitch(c)) throw wrongKind("switch-poles-and-throws", c)
+    const p = c.parameters
     const commons = new Set(Object.values(p.contacts).flatMap((pairs) => pairs.map((pair) => pair[0])))
     const throws = p.positions.length
     const modelSays = `${commons.size === 1 ? "SP" : `${commons.size}P`}${throws === 2 ? "D" : String(throws)}T`
@@ -221,18 +249,32 @@ function compareTableToModel(c: Circuit, bench: string): Comparison {
  * The parser's tie-break, built from the SAME rules that assert the comparison: a value is a
  * possible reading for a designator when its rule finds no problem. One definition of consistent.
  */
+function circuitNamed(name: string): Circuit {
+  const found = CIRCUITS.find((c) => c.name === name)
+  if (found === undefined) throw new Error(`no circuit named "${name}" in CIRCUITS`)
+  return found
+}
+
+function componentNamed(c: Circuit, id: string): Component {
+  const found = c.network.components.find((comp) => comp.id === id)
+  if (found === undefined) throw new Error(`${c.name} has no component "${id}"`)
+  return found
+}
+
 function consistentWith(c: Circuit, designator: string, value: string): boolean {
   const component = c.network.components.find((comp) => c.designators[comp.id] === designator)
-  if (component === undefined) return false
+  if (component === undefined) {
+    throw new Error(`${designator} is on no model component of ${c.name}. Fix the designator in ${c.path}, or add the part to the model; it is not read as an inconsistent value.`)
+  }
   return RULES[ruleFor(component, designator)]({ designator, value }, component) === undefined
 }
 
 function lfoConsistent(designator: string, value: string): boolean {
-  return consistentWith(CIRCUITS[0], designator, value)
+  return consistentWith(circuitNamed("cmos-chaos-lfo"), designator, value)
 }
 
 function driveConsistent(designator: string, value: string): boolean {
-  return consistentWith(CIRCUITS[1], designator, value)
+  return consistentWith(circuitNamed("vco-current-drive"), designator, value)
 }
 
 /** Model -> table: the designators the model has and the table does not. */
@@ -266,7 +308,10 @@ test.each(CIRCUITS)("$name: no designator appears twice", (c) => {
 })
 
 test("the part-identity rule takes an exact or family-with-suffix match and nothing looser", () => {
-  const u2 = CIRCUITS[1].network.components.find((comp) => comp.id === "control_opamp")!
+  const u2 = componentNamed(circuitNamed("vco-current-drive"), "control_opamp")
+  // Checked, not inferred: the rule's accepted cells depend on exactly these two facts.
+  expect(u2.part?.mpn).toBe("TLC2272ACP")
+  expect(u2.part?.footprint).toBe("Package_DIP:DIP-8_W7.62mm")
   const rule = RULES["part-identity"]
   const says = (value: string) => rule({ designator: "U2", value }, u2)
   expect(says("TLC2272, DIP-8")).toBeUndefined()
@@ -275,14 +320,44 @@ test("the part-identity rule takes an exact or family-with-suffix match and noth
 })
 
 test("a kind no rule covers refuses by name", () => {
-  const stray = { ...CIRCUITS[0].network.components[0], kind: "connector" } as Component
+  const stray: Component = { ...componentNamed(circuitNamed("cmos-chaos-lfo"), "hex_schmitt"), kind: "connector" }
   expect(() => ruleFor(stray, "J1")).toThrow(/J1.*connector.*no table-comparison rule/)
+})
+
+test("an unknown designator in a grouped row is refused as that, not as an ambiguity", () => {
+  const refusal = () => parsePartsTable("| R1, R99 | 10K, 22K |", "t.md", lfoConsistent)
+  expect(refusal).toThrow(/t\.md:1.*R99 is on no model component/)
+  expect(refusal).not.toThrow(/neither as a list/)
+})
+
+test.each(NOT_COMPARED)("not compared: $what", (entry) => {
+  const c = circuitNamed(entry.circuit)
+  const component = componentNamed(c, Object.entries(c.designators).find(([, d]) => d === entry.designator)?.[0] ?? "")
+  const rule = RULES[ruleFor(component, entry.designator)]
+  const says = (value: string) => rule({ designator: entry.designator, value }, component)
+  expect(says(entry.committed)).toBeUndefined()
+  expect(says(entry.differentTail)).toBeUndefined()
+  // The control: the head is still compared, so the two passes above are not "everything passes".
+  expect(says(entry.differentHead)).toBeDefined()
+})
+
+// The passive tail rule, in both directions, on single-designator cells.
+test("a passive tail that is a qualifier is accepted and one that is a second value is rejected", () => {
+  const lfo = circuitNamed("cmos-chaos-lfo")
+  const r5 = RULES["passive-value"]
+  const resistor = componentNamed(lfo, "shape_smoothing_resistor")
+  const cap = componentNamed(circuitNamed("vco-current-drive"), "startup_hold_cap")
+  expect(r5({ designator: "C11", value: "2.2u, non-polarized" }, cap)).toBeUndefined()
+  expect(r5({ designator: "R5", value: "10K, 22K" }, resistor)).toMatch(/second component value/)
+  // Pinned, not endorsed: a bare-number tail parses as a value, so it is read as a second value.
+  // Considered and judged implausible in a bench table; no handling is added for it.
+  expect(r5({ designator: "R5", value: "10K, 5" }, resistor)).toMatch(/second component value/)
 })
 
 // ---- controls: each must be seen to fail ------------------------------------------------------
 
 test("a doctored value fails", () => {
-  const lfo = CIRCUITS[0]
+  const lfo = circuitNamed("cmos-chaos-lfo")
   const doctored = lfo.bench.replace("| R5 | 10K |", "| R5 | 12K |")
   expect(doctored).not.toBe(lfo.bench)
   const { problems } = compareTableToModel(lfo, doctored)
@@ -291,7 +366,7 @@ test("a doctored value fails", () => {
 })
 
 test("a doctored pot taper, switch throw count and part name each fail", () => {
-  const lfo = CIRCUITS[0]
+  const lfo = circuitNamed("cmos-chaos-lfo")
   expect(compareTableToModel(lfo, lfo.bench.replace("| RV4 | 100K linear,", "| RV4 | 100K log,")).problems.join()).toMatch(/RV4 .*taper/)
   // The doctored row is refused at parse, because neither reading of it is consistent with the model.
   expect(() => compareTableToModel(lfo, lfo.bench.replace("SP3T, SPDT", "SPDT, SPDT"))).toThrow(/cmos-chaos-lfo\/BENCH\.md:27.*SW1, SW2.*neither as a list/)
@@ -300,7 +375,7 @@ test("a doctored pot taper, switch throw count and part name each fail", () => {
 
 test("a deleted grouped row fails, naming the designators that went with it", () => {
   // Revision 2's one-directional check passed on exactly this.
-  const lfo = CIRCUITS[0]
+  const lfo = circuitNamed("cmos-chaos-lfo")
   const trimmed = lfo.bench.replace(/^\| R1, R2, R3 \| 10K \| series stops \|\n/m, "")
   expect(trimmed).not.toBe(lfo.bench)
   expect(compareTableToModel(lfo, trimmed).problems).toEqual([])
