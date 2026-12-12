@@ -36,7 +36,7 @@ PT2399_DIR := $(PCB_REPO_ROOT)/circuits/pt2399-core
 PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --field
 
 .PHONY: pcb-update pcb-model-check pcb-model-partition pcb-geometry pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
-.PHONY: pcb-run pcb-render
+.PHONY: pcb-run pcb-render pcb-fab
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
 
@@ -306,5 +306,16 @@ pcb-run:
 pcb-render:
 	@test -n "$(SEEDS)" || { echo 'pcb-render needs SEEDS, the runs to render, e.g. make pcb-render SEEDS="1 2"' >&2; exit 2; }
 	@bun "$(PCB_REPO_ROOT)/tools/pcb/render-board.ts" "$(CURDIR)" $(SEEDS)
+
+# THE FABRICATION PACKAGE OF THE LAYOUT THE OWNER APPROVED (tools/pcb/fab-export.ts, h7 Seed bench board plan Task 11):
+# the board LAYOUT-APPROVAL.md's kicad-pcb row names - not the seed board beside it - exported only after every row of
+# that record verifies and every check of the board's profile passes on it, to fab/<basename>-fab.zip with
+# fab/MANIFEST.txt. Gerbers (every copper layer, both masks, both silkscreens, Edge.Cuts), separate PTH and NPTH
+# Excellon drill files and the IPC-D-356 netlist; bare boards, so no paste layer, position file or BOM. A refusal
+# exits 2 and writes nothing.
+#
+#     make -C <board-dir> pcb-fab
+pcb-fab:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/fab-export-cli.ts" "$(CURDIR)"
 
 endif
