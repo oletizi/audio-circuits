@@ -19,7 +19,11 @@ import type { Component, Network } from "../../lib/model/index.ts"
 import {
   CORE_PREFIX, DRIVE_PREFIX, LFO_PREFIX, rigPt2399Core,
 } from "../../circuits/vco-current-drive/rig-pt2399-core.ts"
-import { DESIGNATORS as CORE_DESIGNATORS } from "../../circuits/pt2399-core/pt2399-core.ts"
+import { DESIGNATORS as CORE_DESIGNATORS, PIN_NUMBERS as CORE_PIN_NUMBERS } from "../../circuits/pt2399-core/pt2399-core.ts"
+import { DESIGNATORS as LFO_DESIGNATORS } from "../../circuits/cmos-chaos-lfo/cmos-chaos-lfo.ts"
+import { PIN_NUMBERS as LFO_PIN_NUMBERS } from "../../circuits/cmos-chaos-lfo/parts.ts"
+import { DESIGNATORS as DRIVE_DESIGNATORS } from "../../circuits/vco-current-drive/vco-current-drive.ts"
+import { PIN_NUMBERS as DRIVE_PIN_NUMBERS } from "../../circuits/vco-current-drive/parts.ts"
 
 export interface HookupEndpoint { readonly ref: string; readonly pin: string }
 export interface HookupRow {
@@ -63,13 +67,14 @@ function requireNet(rig: Network, net: string): void {
 /** The header's pin whose net is `net`. Read off the header component, never off the net. */
 function headerPin(header: Component, net: string): HookupEndpoint {
   const pins = pinsOf(header).filter(([, n]) => n === net).map(([pin]) => pin)
-  if (pins.length !== 1) {
+  const pin = pins[0]
+  if (pins.length !== 1 || pin === undefined) {
     throw new Error(
       `${HEADER_ID} has ${pins.length} pins on net ${net}; the hookup needs exactly one, the pin the ` +
         "wire is run to. Fix the header's pin map in circuits/pt2399-core/pt2399-core.ts; one is not chosen here.",
     )
   }
-  return { ref: HEADER_ID, pin: pins[0] ?? "" }
+  return { ref: HEADER_ID, pin }
 }
 
 /** A block's own endpoint on a rail: its prefix and the rail's name, after checking the block is on it. */
@@ -181,49 +186,69 @@ export function assertHookup(rows: readonly HookupRow[]): void {
   }
 }
 
-const DESIGNATOR_BY_ID: ReadonlyMap<string, string> = new Map(
-  Object.entries(CORE_DESIGNATORS).map(([id, ref]) => [`${CORE_PREFIX}_${id}`, ref]),
-)
+type PinNumbers = Readonly<Record<string, Readonly<Record<string, string>>>>
 
-function designator(ref: string): string {
-  const d = DESIGNATOR_BY_ID.get(ref)
-  if (d === undefined) {
+/** Each rig prefix with its circuit's designators and its canonical pin -> KiCad pin number tables. */
+const CIRCUITS: readonly { prefix: string; designators: Readonly<Record<string, string>>; pinNumbers: PinNumbers }[] = [
+  { prefix: LFO_PREFIX, designators: LFO_DESIGNATORS, pinNumbers: LFO_PIN_NUMBERS },
+  { prefix: DRIVE_PREFIX, designators: DRIVE_DESIGNATORS, pinNumbers: DRIVE_PIN_NUMBERS },
+  { prefix: CORE_PREFIX, designators: CORE_DESIGNATORS, pinNumbers: CORE_PIN_NUMBERS },
+]
+
+/**
+ * A component endpoint as the board and the parts list name it: the circuit's designator and the
+ * KiCad pin number, with the model's pin name in parentheses where it differs from the number
+ * (`RV5 pin 3 (cw)`). A component id that resolves to no designator refuses, naming the id, and is
+ * never printed raw: an internal id is not a word anyone has at the bench.
+ */
+function boardName(rig: Network, e: HookupEndpoint): string {
+  const circuit = CIRCUITS.find((c) => e.ref.startsWith(`${c.prefix}_`))
+  const local = circuit === undefined ? undefined : e.ref.slice(circuit.prefix.length + 1)
+  const designator = circuit === undefined || local === undefined ? undefined : circuit.designators[local]
+  const component = rig.components.find((c) => c.id === e.ref)
+  if (circuit === undefined || designator === undefined || component === undefined) {
     throw new Error(
-      `no reference designator for ${ref} in DESIGNATORS (circuits/pt2399-core/pt2399-core.ts); ` +
-        "the hookup prints the board's own designators and does not make one up.",
+      `component id ${e.ref} resolves to no reference designator: it needs a rig prefix (${CIRCUITS.map((c) => c.prefix).join(", ")}) ` +
+        "and an entry in that circuit's DESIGNATORS. The hookup prints board designators and does " +
+        "not fall back to the internal id; add the designator to the circuit's DESIGNATORS.",
     )
   }
-  return d
+  const number = circuit.pinNumbers[component.kind]?.[e.pin]
+  if (number === undefined || number === e.pin) return `${designator} pin ${e.pin}`
+  return `${designator} pin ${number} (${e.pin})`
 }
 
-/** How an endpoint reads aloud and as a key: a header pin as "J1 pin 3" and `ref:pin`. */
-function instruction(e: HookupEndpoint): string {
-  if (e.ref === HEADER_ID) return `${designator(e.ref)} pin ${e.pin} \`${keyOf(e)}\``
-  return `\`${keyOf(e)}\``
+const isBlock = (e: HookupEndpoint): boolean => (BLOCKS as readonly string[]).includes(e.ref)
+
+/** A rail's block endpoint is a net name, not a component, so it prints as its key. */
+function instruction(rig: Network, e: HookupEndpoint): string {
+  if (e.ref === HEADER_ID) return `${boardName(rig, e)} \`${keyOf(e)}\``
+  if (isBlock(e)) return `\`${keyOf(e)}\``
+  return boardName(rig, e)
 }
 
 /** An endpoint named in a note: never in backticks, so it cannot be read as an instruction. */
-function inNote(e: HookupEndpoint): string {
-  return DESIGNATOR_BY_ID.has(e.ref) ? `${designator(e.ref)} pin ${e.pin}` : `${e.ref} pin ${e.pin}`
+function inNote(rig: Network, e: HookupEndpoint): string {
+  return isBlock(e) ? `${e.ref} ${e.pin}` : boardName(rig, e)
 }
 
-function rowCells(row: HookupRow): [string, string, string, string] {
+function rowCells(rig: Network, row: HookupRow): [string, string, string, string] {
   if (row.deferred) {
     const header = row.endpoints.filter((e) => e.ref === HEADER_ID)
     const others = row.endpoints.filter((e) => e.ref !== HEADER_ID)
     return [
       row.net,
-      header.map(instruction).join(" "),
+      header.map((e) => instruction(rig, e)).join("; "),
       "Made last, after the drive procedure. The same net also reaches " +
-        `${others.map(inNote).join(", ")}; those are named here and not instructed, because ` +
-        `${header.map(inNote).join(", ")} is the core board's external point for it.`,
+        `${others.map((e) => inNote(rig, e)).join(", ")}; those are named here and not instructed, because ` +
+        `${header.map((e) => inNote(rig, e)).join(", ")} is the core board's external point for it.`,
       "waits for the drive procedure",
     ]
   }
   const isRail = row.endpoints.some((e) => e.ref === HEADER_ID)
   return [
     row.net,
-    row.endpoints.map(instruction).join(" "),
+    row.endpoints.map((e) => instruction(rig, e)).join("; "),
     isRail
       ? "Source on the header; each block's own net named, with no pin inside a block chosen."
       : "Both ends are on the one net.",
@@ -242,7 +267,8 @@ export function renderHookup(rows: readonly HookupRow[]): string {
     HEADER_COLUMNS,
     "| --- | --- | --- | --- |",
   ]
-  for (const row of rows) out.push(`| ${rowCells(row).join(" | ")} |`)
+  const rig = rigPt2399Core()
+  for (const row of rows) out.push(`| ${rowCells(rig, row).join(" | ")} |`)
   out.push("")
   return out.join("\n")
 }
