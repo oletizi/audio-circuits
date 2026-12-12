@@ -13,7 +13,7 @@ export const BUILD_STAGES: readonly BuildStage[] = [
   {
     title: "Inverter chip and supply bypass",
     refs: ["U1", "C7"],
-    note: "U1 pins 8, 10 and 12 are outputs of unused inverters and stay open. U1 pins 9, 11 and 13 are their inputs and go to GND.",
+    note: "U1 has unused inverters D, E and F: their outputs stay open and their inputs go to GND. The pins are in the net rows and the open-pin table below.",
   },
   {
     title: "Oscillator A: rate, range and timing",

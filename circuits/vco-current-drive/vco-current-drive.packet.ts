@@ -13,7 +13,7 @@ export const BUILD_STAGES: readonly BuildStage[] = [
   {
     title: "Op-amp and supply decoupling",
     refs: ["U2", "C9", "C10"],
-    note: "C10 is polarized: its + lead is pin 1, the one on VCC.",
+    note: "C10 is polarized, and its plus lead goes to VCC. Fitted the other way round it is a fault.",
   },
   {
     title: "Control summing: depth, centre and clamp",

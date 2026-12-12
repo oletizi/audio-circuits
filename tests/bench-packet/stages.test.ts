@@ -90,7 +90,7 @@ test("adding a ref the model does not have fails, naming the ref", () => {
   expect(() => assertStageCoverage(stages, lfo.intent, lfo.designators)).toThrow(/R999 is in a build stage and is not in the model/)
 })
 
-test("dropping a noConnect pin fails (LFO only: the drive has none)", () => {
+test("assertPrintedMatches names a noConnect pin missing from the other intent (LFO only: the drive has none)", () => {
   expect(driveIntent().noConnect).toHaveLength(0)
   const printed = renderStages(LFO_STAGES, lfo.intent)
   const dropped = lfo.intent.noConnect[0] ?? ""
@@ -98,7 +98,10 @@ test("dropping a noConnect pin fails (LFO only: the drive has none)", () => {
   expect(() => assertPrintedMatches(printed, mutated)).toThrow(new RegExp(`open pin ${dropped.replace(".", "\\.")} is printed`))
 })
 
-test("exchanging two pins between two nets fails, with every count preserved", () => {
+// Establishes that assertPrintedMatches, given text rendered from one intent and a different intent
+// with two pins exchanged, names the difference where counts cannot. It does not claim that
+// assertStageCoverage on its own render detects an exchange: that compares the render with its source.
+test("assertPrintedMatches names an exchange of two pins between nets that every count misses", () => {
   const twoPin = lfo.intent.nets.filter((n) => n.pins.length === 2)
   const [a, b] = twoPin
   if (a === undefined || b === undefined) throw new Error("the LFO should have two two-pin nets to exchange between")

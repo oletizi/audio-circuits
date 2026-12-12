@@ -10,6 +10,16 @@
  * being exchanged, which is how an earlier plan on this branch shipped a ports
  * test that let the audio input and output be swapped with every test green.
  *
+ * What each comparison protects. The stage list holds refs and no pins, so it
+ * cannot itself exchange two nets. The ref-versus-designators comparison and
+ * renderStages refusing a pin whose ref is in no stage are independent of the
+ * render: they check the hand-authored list against the model. The net-set and
+ * open-pin comparisons inside assertStageCoverage compare the render with the
+ * intent it was rendered from, so they establish that printing and parsing
+ * round-trip; they do not check the intent against anything. They bite on a
+ * different intent only through assertPrintedMatches, given text rendered from
+ * another source.
+ *
  * A net prints in the stage where the last of its pins' parts is fitted. It is
  * printed as one row naming every pin and states no topology: whether the
  * pins are chained, starred or railed is placement, and that is the builder's
