@@ -7,9 +7,10 @@
  *
  * Task 10's size search takes its candidates in 5 mm steps of depth from a lower bound up to the envelope; it never probes below it. `outlineLowerBound` below is the courtyard-area
  * bound; the search starts higher, at the approved intent's first fit (`OUTLINE_SEARCH`, `./board-geometry.ts`;
- * Task 10 dispatch resolution R-a), which is never below it. That search has set `OUTLINE_SIZE`: the shortest
- * candidate with a passing run on seeds 1-4, read from the committed `size-search.json`, which
- * `tests/circuits/h7-seed-bench-geometry.test.ts` holds it equal to.
+ * Task 10 dispatch resolution R-a), which is never below it. Until that search sets `OUTLINE_SIZE`, the size is the
+ * first 5 mm step at or above that first fit (decisions.md R37h). The search set it once, to 180, on the criteria approved
+ * before the compact revision (CR-BENCH-OUTLINE-SEARCH, RESULT); the owner's G345 replaced those criteria, so the size is
+ * provisional again, at the compact criteria's first-fit step, until the search runs on them.
  *
  * THE METHOD (the section "CR-BENCH-OUTLINE-SEARCH, courtyard-area bound", docs/h7-seed-bench/decisions.md). The search never probes
  * below its lower bound, so a bound that overstates the minimum loses the shortest board without a signal, while one that
@@ -23,8 +24,8 @@
  * two sockets' courtyards is not counted: the rule names courtyards, and that omission understates, the safe direction.
  *
  * The figures in `OUTLINE_SIZE.source` are transcriptions; `tests/circuits/h7-seed-bench-geometry.test.ts` re-measures
- * the courtyard area from the committed board's courtyards (KiCad's pcbnew, `tools/pcb/board-bodies.ts`), and re-reads
- * the size and its bracket from the committed `size-search.json`, on every run and fails if either moves.
+ * the courtyard area from the committed board's courtyards (KiCad's pcbnew, `tools/pcb/board-bodies.ts`) and re-derives
+ * the first fit from the committed intent and rules, on every run, and fails if either moves.
  */
 import type { GeometryPoint } from "../../../tools/pcb/board-geometry.ts"
 import { outlineCandidates } from "../../../tools/pcb/outline-candidates.ts"
@@ -117,16 +118,18 @@ export function outlineLowerBound(areas: BoundAreas): number {
 
 /** The outline's size in mm: width is the depth behind the panel (x), height the side along it (y). */
 export const OUTLINE_SIZE: { readonly width: number; readonly height: number; readonly source: string } = {
-  width: 180,
+  width: 165,
   height: EURORACK_PANEL_SIDE_MM,
   source:
-    "the size search's result (CR-BENCH-OUTLINE-SEARCH, h7 Seed bench plan Task 10; the record is " +
-    "drafted/h7-seed-bench/h7-seed-bench/size-search.json with each size's run.json under size-search-records/, committed at " +
-    "094c8be4): the shortest candidate with a passing run on seeds 1-4. Per size at the 108 mm panel side: 405 passes on seeds " +
-    "1, 2, 3 (4 fails routing); 270 passes on seeds 1, 2, 4; 200 passes on seeds 1, 3; 180 passes on seeds 1, 3, 4 (2 fails routing); 175, 170 " +
-    "and 165 fail on every seed. The step bracket is 175 fails, 180 passes. The search assumes success is monotone in depth, so a " +
-    "passing size below 175 that is not monotone with the rest would be missed (5 mm a step). The search started at the approved " +
-    "intent's first fit, 137.3 deep (./zone-fit.ts firstFitDepth, controller ruling R18), first step 140. The weaker " +
-    "courtyard-area bound: all 229 part footprints are top-face parts (G343), with 8547.5 mm^2 of courtyard (pcbnew): " +
-    "8547.5 / 108 = 79.14, rounded up to the next 5 mm = 80 deep.",
+    "provisional, for the size search on the compact criteria: the first 5 mm step at or above the approved intent's first fit, " +
+    "not a searched size (decisions.md R37h: the provisional size follows the first fit). The owner approved the compact revision " +
+    "of the criteria (G345), promoted into floorplan-intent.json and placement-rules.json (h7 Seed bench plan Task 10): the west " +
+    "column to 0.441 of the depth and the five west-edge junctions J23 J24 J35 J25 J26 at rotation 0. Its zones first meet their " +
+    "necessary conditions at 161.2 deep, binding controls_north's north-edge wire-pad run, as " +
+    "tests/circuits/h7-seed-bench-zone-fit.test.ts reports from ./zone-fit.ts firstFitDepth (controller ruling R18), so the " +
+    "provisional depth is 165. The size search on the criteria approved before (CR-BENCH-OUTLINE-SEARCH, RESULT; its record " +
+    "committed at 094c8be4 and still in size-search.json until the search is run again) answered 180, the fallback layout's size " +
+    "(G344). The weaker courtyard-area bound: all 229 part footprints are top-face parts (G343), with 8547.5 mm^2 of courtyard " +
+    "(pcbnew): 8547.5 / 108 = 79.14, rounded up to the next 5 mm = 80 deep. The size search on the compact criteria starts at 165 " +
+    "and replaces this with the shortest size the placer and router both pass at.",
 }

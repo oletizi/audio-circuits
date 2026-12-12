@@ -5,8 +5,10 @@
  *   Seed's board end flush with Edge.Cuts; a function of the outline, locked as an anchor before the engine runs. The
  *   panel faces the LEFT edge (controller ruling R2), so the USB end is at the rear.
  * - CR-BENCH-MOUNTING: four `MountingHole_3.2mm_M3` (NPTH), centres 5.0 in from each edge.
- * - CR-BENCH-OUTLINE-SEARCH: the outline is the size search's answer, read here from the committed size-search.json,
- *   and is at or above the courtyard-area lower bound re-measured from the committed board.
+ * - CR-BENCH-OUTLINE-SEARCH: the outline is provisional, the first 5 mm step at or above the approved intent's first fit
+ *   (R37h), until the size search runs on the criteria the owner approved under G345; the committed size-search.json is
+ *   checked as a whole search, and the outline is at or above the courtyard-area lower bound re-measured from the
+ *   committed board.
  *
  * The Seed's position is checked here through `benchSeedToBoard` (Task 7's placement) and the model's own figures,
  * not through `seedPose`'s arithmetic, so a pose that put the Seed anywhere else fails.
@@ -16,7 +18,7 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import {
-  BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET, WASHER_KEEPOUT_DIAMETER,
+  BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET, OUTLINE_SEARCH, WASHER_KEEPOUT_DIAMETER,
 } from "../../circuits/h7-seed-bench/layout/board-geometry.ts"
 import { LAYOUT_DATA_SOURCE } from "../../circuits/h7-seed-bench/layout/layout-data.ts"
 import { courtyardArea, DEPTH_STEP_MM, EURORACK_PANEL_SIDE_MM, lowerBoundAreas, OUTLINE_SIZE, outlineLowerBound } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
@@ -34,7 +36,7 @@ import { defaultFootprintDir } from "../../lib/kicad/install.ts"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
-/** Three sizes: the searched one (OUTLINE_SIZE), another 5 mm step, and the envelope's full depth. */
+/** Three sizes: OUTLINE_SIZE, another 5 mm step, and the envelope's full depth. */
 const SIZES: readonly (readonly [number, number])[] = [[OUTLINE_SIZE.width, OUTLINE_SIZE.height], [155, 108], [406.4, 108]]
 const TOL = 1e-6
 /**
@@ -180,14 +182,26 @@ describe("the outline and its size", () => {
   test("the outline is a closed rectangle of OUTLINE_SIZE", () => {
     const { width: w, height: h } = OUTLINE_SIZE
     expect(h).toBe(EURORACK_PANEL_SIDE_MM)
-    expect(OUTLINE_SIZE.source.startsWith("the size search's result (CR-BENCH-OUTLINE-SEARCH")).toBe(true)
     expect(BOARD_GEOMETRY_SOURCE.bench.outline).toEqual([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }, { x: 0, y: 0 }])
     expect(BOARD_GEOMETRY_SOURCE.bench).toEqual(candidateInputs(w, h).geometry)
     expect(LAYOUT_DATA_SOURCE.bench).toEqual(candidateInputs(w, h).layoutData)
     expect(CANDIDATE_INPUTS_FOR_SIZE.bench).toBe(candidateInputs)
   })
 
-  test("OUTLINE_SIZE is the size search's answer, read from the committed size-search.json, with its step bracket", () => {
+  test("OUTLINE_SIZE is provisional: the first 5 mm step at or above the approved intent's first fit, as the size search derives it (R37h, G345)", () => {
+    // The owner's G345 replaced the criteria the last search ran on, so until the search runs on the promoted ones the size
+    // follows the first fit (decisions.md R37h), computed here the way tools/pcb/size-search-cli.ts computes its lower bound.
+    expect(OUTLINE_SIZE.source.startsWith("provisional, for the size search on the compact criteria")).toBe(true)
+    const config = loadPcbBoardConfig(DIR)
+    if (config.intent === undefined) throw new Error(`${DIR}/pcb-board.json declares no intent; the provisional size is the intent's first fit`)
+    const depth = OUTLINE_SEARCH.bench.lowerBound(boardPath(config), config.intent).area / EURORACK_PANEL_SIDE_MM
+    expect(OUTLINE_SIZE.width).toBe(Math.ceil(depth / DEPTH_STEP_MM) * DEPTH_STEP_MM)
+    expect(OUTLINE_SIZE.source).toContain(`at ${depth.toFixed(1)} deep`)
+  }, 60000)
+
+  test("the committed size-search.json is a whole search with its step bracket, and OUTLINE_SIZE.source quotes its answer", () => {
+    // It holds the search on the criteria approved before G345 (committed at 094c8be4) until the search runs again; these
+    // checks are on the record itself and hold for whichever search it records.
     const records = readSizeRecords(path.join(DIR, SIZE_SEARCH_FILE))
     expect(records.length).toBeGreaterThan(0)
     const passes = (r: SizeRecord): boolean => r.seeds.some((s) => s.verdict === "pass")
@@ -199,23 +213,17 @@ describe("the outline and its size", () => {
     }
     const passing = records.filter(passes).sort((a, b) => a.width - b.width)
     const answer = passing[0]
-    if (answer === undefined) throw new Error(`${SIZE_SEARCH_FILE} records no passing size; OUTLINE_SIZE has no searched answer to be`)
-    expect({ width: OUTLINE_SIZE.width, height: OUTLINE_SIZE.height }).toEqual({ width: answer.width, height: answer.height })
+    if (answer === undefined) throw new Error(`${SIZE_SEARCH_FILE} records no passing size; it has no answer to quote`)
     // Success is assumed monotone in depth: every recorded size below the answer fails on every seed, every one above passes on one.
     for (const r of records) expect(passes(r)).toBe(r.width >= answer.width)
     // The bracket: the next 5 mm step down was run and failed.
     const below = records.find((r) => r.width === answer.width - DEPTH_STEP_MM && r.height === answer.height)
     if (below === undefined) throw new Error(`${SIZE_SEARCH_FILE} has no record at ${answer.width - DEPTH_STEP_MM}, so ${answer.width} is not bracketed`)
     expect(passes(below)).toBe(false)
-    // The transcription in OUTLINE_SIZE.source agrees with the record.
-    expect(OUTLINE_SIZE.source).toContain(`The step bracket is ${below.width} fails, ${answer.width} passes.`)
-    for (const r of passing) {
-      const seeds = r.seeds.filter((s) => s.verdict === "pass").map((s) => s.seed).join(", ")
-      expect(OUTLINE_SIZE.source).toContain(`${r.width} passes on seeds ${seeds}`)
-    }
+    expect(OUTLINE_SIZE.source).toContain(`answered ${answer.width}`)
   })
 
-  test("the searched depth is at or above CR-BENCH-OUTLINE-SEARCH's courtyard-area bound, from the committed board's courtyards", () => {
+  test("OUTLINE_SIZE's depth is at or above CR-BENCH-OUTLINE-SEARCH's courtyard-area bound, from the committed board's courtyards", () => {
     const parts = readBoardBodies(boardPath(loadPcbBoardConfig(DIR))).filter((b) => !b.boardOnly)
     expect(parts.length).toBe(229)
     const areas = lowerBoundAreas(parts)

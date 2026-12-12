@@ -7,7 +7,8 @@
  *   command line, never into renders/ and never over an approved file. It wrote them beside this file until the owner
  *   approved those bytes (G345); since then the directory is required and this one is refused;
  * - the first panel is drawn at the first 5 mm step at or above the proposal's first fit (zone-fit.ts firstFitDepth),
- *   not at OUTLINE_SIZE (180, the approved fallback, which this proposal does not change);
+ *   not at OUTLINE_SIZE (180, the approved fallback, when the page was drawn; since the promotion OUTLINE_SIZE is the
+ *   provisional 165, the same first step, and this page still does not read it);
  * - the labels and legend say what the proposal changes, and the five west-edge wire pad groups are drawn at the
  *   proposed rotation 0, running along the panel edge (WEST_GROUPS).
  *
