@@ -1,6 +1,10 @@
 /**
  * Reads the hand-typed parts table out of a BENCH.md into one row per designator.
  *
+ * WHY THIS LIVES IN tools/ WITH NO PRODUCTION CALLER: its only consumer is a test. It parses his
+ * authored tables so a test can bind them to the model, and the packet itself prints them as prose.
+ * It is here because it is tool-shaped code that reads his files, not because something imports it.
+ *
  * The packet prints those tables as the parts list; no BOM is generated (G245). This module only
  * reads them, so that a test can pin them to the circuit model.
  *

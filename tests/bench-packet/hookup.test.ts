@@ -211,7 +211,7 @@ test("a component id with no designator refuses, naming the id, rather than prin
 test("a rig where the block has no pin on the rail refuses, naming the block", () => {
   const rig = rigPt2399Core()
   const lfoless = { ...rig, components: rig.components.filter((c) => !c.id.startsWith("lfo_")) }
-  expect(() => hookupRowsFrom(lfoless)).toThrow(/lfo/)
+  expect(() => hookupRowsFrom(lfoless)).toThrow(/no component of block lfo \(id starting lfo_\) has a pin on net \+5V/)
 })
 
 // THE THREE BOARDS SHARE DESIGNATORS (C1..., R1..., U1), so a bare one on a row is ambiguous.

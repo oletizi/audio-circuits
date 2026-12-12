@@ -156,6 +156,18 @@ function assertCautionsFirst(html: string, circuit: PacketCircuit): void {
   }
 }
 
+/** Every declared stage note must reach the printed procedure; a note that vanished from the render is refused. */
+function assertNotesPrinted(html: string, circuit: PacketCircuit): void {
+  for (const stage of circuit.stages) {
+    if (stage.note !== undefined && !html.includes(escapeHtml(stage.note))) {
+      throw new Error(
+        `${circuit.name}: the note of the stage "${stage.title}" is not in the printed procedure. It is declared in ` +
+          `${circuit.name}'s *.packet.ts and must reach paper; fix the declaration or the renderer.`,
+      )
+    }
+  }
+}
+
 /** One circuit's document: parts and cautions, then the build stages, then the rest of its procedure. */
 export function circuitHtml(circuit: PacketCircuit): string {
   const source = readFileSync(repoPath(circuit.benchPath), "utf8")
@@ -175,5 +187,6 @@ export function circuitHtml(circuit: PacketCircuit): string {
   ].join("\n")
   const html = documentOf(`${circuit.title} bench procedure`, body)
   assertCautionsFirst(html, circuit)
+  assertNotesPrinted(html, circuit)
   return html
 }

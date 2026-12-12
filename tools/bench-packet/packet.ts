@@ -75,13 +75,13 @@ function committedPdf(sch: string): string {
 }
 
 /**
- * Each circuit's supplied sheet must be the one its declaration names, and no
- * sheet may serve two circuits. The sheets map is addressed by name so a slot
+ * Each circuit's supplied sheet must be the one its declaration names; that equality
+ * is also what keeps one sheet from serving two circuits, since the declared sheets differ.
+ * After this passes, printing uses the declaration's own path. The sheets map is addressed by name so a slot
  * is bound by name and not by position; this is the boundary that notices the
  * two having been exchanged.
  */
 function assertSheets(tools: PacketTools): void {
-  const seen = new Map<string, string>()
   for (const c of PACKET_CIRCUITS) {
     const given = tools.sheets[c.name]
     if (given === undefined) throw new Error(`PacketTools.sheets has no entry for ${c.name}; each circuit's sheet is named, not inferred.`)
@@ -91,19 +91,9 @@ function assertSheets(tools: PacketTools): void {
           "(tools/bench-packet/packet-circuits.ts). A page is printed in a circuit's slot only from that circuit's own sheet.",
       )
     }
-    const earlier = seen.get(given)
-    if (earlier !== undefined) throw new Error(`the sheet ${given} is supplied for both ${earlier} and ${c.name}; each circuit has its own.`)
-    seen.set(given, c.name)
   }
   const extra = Object.keys(tools.sheets).filter((k) => !PACKET_CIRCUITS.some((c) => c.name === k))
   if (extra.length > 0) throw new Error(`PacketTools.sheets names ${extra.join(", ")}, which the packet does not carry.`)
-}
-
-/** The sheet to export for a circuit: the one supplied under its name, which `assertSheets` has checked against its declaration. */
-function sheetOf(tools: PacketTools, circuit: PacketCircuit): string {
-  const given = tools.sheets[circuit.name]
-  if (given === undefined) throw new Error(`PacketTools.sheets has no entry for ${circuit.name}.`)
-  return given
 }
 
 function printHtml(tools: PacketTools, html: string, runDir: string, name: string): string {
@@ -168,7 +158,7 @@ export function printParts(tools: PacketTools, runDir: string): Assembled {
     others.push({ kind: "procedure", circuit: c.name, path: proc, pages: defaultPdfPageCount(tools.pdfMerge, proc) })
     const sheet = join(runDir, `${c.name}-sheet.pdf`)
     if (existsSync(sheet)) throw new Error(`${sheet} exists before this run exported it; the run directory must start empty.`)
-    exportSheetPdf(tools.kicadCli, repoPath(sheetOf(tools, c)), sheet)
+    exportSheetPdf(tools.kicadCli, repoPath(c.sch), sheet)
     others.push({ kind: "schematic", circuit: c.name, path: sheet, pages: assertPdf(tools.pdfMerge, sheet, `${tools.kicadCli} exporting ${c.sch}`) })
   }
   const front = printFront(tools, runDir, version, others)

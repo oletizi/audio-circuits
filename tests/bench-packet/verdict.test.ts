@@ -80,15 +80,7 @@ test.each([["verdictQuote", verdictQuote], ["approvalQuote", approvalQuote]] as 
     expect(() => fn(doctored)).toThrow(/heading.*(more than once|duplicated)/)
   })
 
-// Controls. Revision 2's check compared the cover to the file it had just
-// hashed, so it could not fail at all.
-test.each(FOUR.map((f) => [f[0]]))("a doctored byte in %s fails, naming it", (path) => {
-  const read = (p: string): Buffer => {
-    const real = readFileSync(p)
-    return p === path ? Buffer.concat([real, Buffer.from(" ")]) : real
-  }
-  expect(() => assertBound(boundFiles(VERDICTS), read)).toThrow(path)
-})
+// The doctored-byte controls over the four bound files live in bound.test.ts.
 
 test("a doctored expectation in the parsed record fails", () => {
   const [first] = FOUR
@@ -106,7 +98,7 @@ test("a changed .kicad_pro fails even though the PDF would still export", () => 
 
 test("refuses when the Sheets block does not hold exactly four path and hash pairs", () => {
   const doctored = VERDICTS.replace(FOUR[3][1], "not-a-hash")
-  expect(() => boundFiles(doctored)).toThrow(/four|4/)
+  expect(() => boundFiles(doctored)).toThrow(/yields 3 path\+sha256 pairs; expected four/)
 })
 
 test("refuses a fifth path and hash pair rather than silently subsetting", () => {

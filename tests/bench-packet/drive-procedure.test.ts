@@ -28,7 +28,7 @@ test("the J1 pin 3 handoff step exists and follows the resistors-to-ground step"
 })
 
 test("the handoff says to remove the measurement load before attaching", () => {
-  expect(readFileSync(BENCH, "utf8")).toMatch(/remove .*load/i)
+  expect(readFileSync(BENCH, "utf8")).toContain("Remove the measurement load from pin 6, the resistor to ground")
 })
 
 test("the amended file still renders with no refusal", () => {

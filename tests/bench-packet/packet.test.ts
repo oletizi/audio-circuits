@@ -58,11 +58,6 @@ const swapped = (sheets: Readonly<Record<string, string>>): Record<string, strin
   if (a === undefined || b === undefined) throw new Error("test helper: two circuits expected")
   return { ...sheets, [a.name]: b.sch, [b.name]: a.sch }
 }
-const duplicated = (sheets: Readonly<Record<string, string>>): Record<string, string> => {
-  const [a, b] = CIRCUITS
-  if (a === undefined || b === undefined) throw new Error("test helper: two circuits expected")
-  return { ...sheets, [b.name]: a.sch }
-}
 
 // ---- the cover ----------------------------------------------------------------
 
@@ -176,11 +171,66 @@ test("the emitted stylesheet gives a writable cell a real print height", () => {
 
 const count = (html: string, needle: string): number => html.split(needle).length - 1
 
-test.each(CASES)("$name: one tick box per part fitted, per net row, per open pin and per procedure step", (c) => {
+const BOX = '<span class="box" aria-label="to do"></span>'
+
+/** The designators printed in each stage's Fit line, one array per line, each read from a box-led part span. */
+function fitLines(html: string): string[][] {
+  return [...html.matchAll(/<p class="fit">Fit: (.*?)<\/p>/g)].map((m) =>
+    [...(m[1] ?? "").matchAll(/<span class="part">(.*?)<\/span>(?= <span class="part">|$)/g)].map((part) => {
+      const body = part[1] ?? ""
+      if (!body.startsWith(BOX)) throw new Error(`test helper: part span without its box first: ${body}`)
+      return body.slice(BOX.length)
+    }),
+  )
+}
+
+const rowsStartingWith = (html: string, start: string): string[] => html.split("\n").filter((l) => l.startsWith(start))
+const boxesIn = (s: string): number => count(s, 'class="box"')
+
+// Each box is asserted at the place it belongs, so a box moved from one row to another changes a
+// per-row assertion; a total could not tell.
+test.each(CASES)("$name: each part, net row, open pin and procedure step carries its own box", (c) => {
+  const html = circuitHtml(c)
+  // One Fit line per stage, in stage order, listing exactly that stage's designators, one box each.
+  expect(fitLines(html)).toEqual(c.stages.map((s) => [...s.refs]))
+  for (const net of c.intent.nets) {
+    const rows = rowsStartingWith(html, `<tr><td>${net.name}</td>`)
+    expect(rows.length).toBe(1)
+    expect(boxesIn(rows[0] ?? "")).toBe(1)
+    expect(rows[0]).toEndWith(`<td class="tick">${BOX}</td></tr>`)
+  }
+  for (const pin of c.intent.noConnect) {
+    const rows = rowsStartingWith(html, `<tr><td><code>${pin}</code></td>`)
+    expect(rows.length).toBe(1)
+    expect(boxesIn(rows[0] ?? "")).toBe(1)
+    expect(rows[0]).toEndWith(`<td class="tick">${BOX}</td></tr>`)
+  }
+  const items = [...html.matchAll(/<ol[^>]*>([\s\S]*?)<\/ol>/g)].flatMap((m) => (m[1] ?? "").split("<li>").slice(1))
   const steps = readFileSync(c.benchPath, "utf8").split("\n").filter((l) => /^\d+\. /.test(l)).length
-  const refs = c.stages.flatMap((s) => s.refs).length
   expect(steps).toBeGreaterThan(0)
-  expect(count(circuitHtml(c), 'class="box"')).toBe(refs + c.intent.nets.length + c.intent.noConnect.length + steps)
+  expect(items.length).toBe(steps)
+  for (const item of items) {
+    expect(item.startsWith(BOX)).toBe(true)
+    expect(boxesIn(item)).toBe(1)
+  }
+  // And no box anywhere else on the page.
+  const placed = c.stages.flatMap((s) => s.refs).length + c.intent.nets.length + c.intent.noConnect.length + steps
+  expect(boxesIn(html)).toBe(placed)
+})
+
+test.each(CASES)("$name: every declared stage note is in the printed procedure", (c) => {
+  const notes = c.stages.flatMap((s) => (s.note === undefined ? [] : [s.note]))
+  expect(notes.length).toBeGreaterThan(0)
+  const html = circuitHtml(c)
+  for (const note of notes) expect(html).toContain(note)
+})
+
+test("a stage note the render does not carry verbatim is refused, naming the stage", () => {
+  const [c] = CASES as [PacketCircuit]
+  const first = c.stages[0]
+  if (first === undefined) throw new Error("test helper: no stage")
+  const rewritten = { ...c, stages: [{ ...first, note: "A **marked-up** note." }, ...c.stages.slice(1)] }
+  expect(() => circuitHtml(rewritten)).toThrow(`the note of the stage "${first.title}" is not in the printed procedure`)
 })
 
 test("the hookup has one tick box for each wire to make now, and none for the deferred one", () => {
@@ -243,6 +293,15 @@ test("the packet's page count is the sum of its parts' page counts", () => {
   expect(defaultPdfPageCount(PDF_MERGE, BUILT.path)).toBe(sum)
 })
 
+// The cover prints page numbers that were computed from the parts; this binds them to the document.
+test("the cover's last contents entry ends on the merged packet's last page", () => {
+  const rows = [...BUILT.frontHtml.matchAll(/<tr><td>[^<]*<\/td><td>(\d+)(?: to (\d+))?<\/td><\/tr>/g)]
+  expect(rows.length).toBe(PRINTED.parts.length)
+  const lastRow = rows[rows.length - 1]
+  const last = Number(lastRow?.[2] ?? lastRow?.[1])
+  expect(last).toBe(defaultPdfPageCount(PDF_MERGE, BUILT.path))
+})
+
 /** The index of a circuit's schematic page, from page counts read off the parts by this test. */
 function slotIndex(name: string): number {
   let at = 0
@@ -277,21 +336,25 @@ test("swapping the two schematic paths at the assembly boundary refuses", () => 
   expect(() => buildPacket({ ...TOOLS, sheets: swapped(TOOLS.sheets) }, freshDir())).toThrow(/declares its sheet as/)
 })
 
-test("supplying one circuit's sheet twice refuses", () => {
-  expect(() => buildPacket({ ...TOOLS, sheets: duplicated(TOOLS.sheets) }, freshDir())).toThrow(/declares its sheet as/)
+test("a circuit with no sheet supplied refuses, naming it", () => {
+  const [a] = CIRCUITS as [PacketCircuit]
+  const { [a.name]: _dropped, ...rest } = TOOLS.sheets
+  expect(() => buildPacket({ ...TOOLS, sheets: rest }, freshDir())).toThrow(`PacketTools.sheets has no entry for ${a.name}`)
 })
 
-// THE STALE-PDF RERUN. assertPrinted in tools/guide/print-pdf.ts checks existence and %PDF, and
-// neither can tell this run's output from last run's file at the same path.
-test("a converter that exits 0 without writing refuses, even with an old part in place", () => {
+test("a sheet supplied for a circuit the packet does not carry refuses, naming it", () => {
+  expect(() => buildPacket({ ...TOOLS, sheets: { ...TOOLS.sheets, "not-a-circuit": "x.kicad_sch" } }, freshDir()))
+    .toThrow(/names not-a-circuit, which the packet does not carry/)
+})
+
+// THE STALE-PDF RERUN. The run prints into a directory it makes itself, so no old file can sit at a
+// print target; what is checked is that a converter which exits 0 without writing refuses and that
+// nothing is published. The refusal that fires is tools/guide's (assertPdf's own checks in packet.ts
+// sit behind it and cannot be reached), so the pattern names the part's path, which is this run's.
+const NO_PDF_AT_FIRST_PART = /wrote no PDF at .*cmos-chaos-lfo\.pdf/
+test("a converter that exits 0 without writing refuses, naming the part, and publishes nothing", () => {
   const dir = freshDir()
-  mkdirSync(dir, { recursive: true })
-  const old = readFileSync(PRINTED.parts[0]?.path ?? "")
-  // Every path an unfresh run would print to: a converter that wrote nothing would then "succeed".
-  const names = ["front.pdf", "front-0.pdf", "front-1.pdf", "front-2.pdf", PACKET_NAME, ...CIRCUITS.flatMap((c) => [`${c.name}.pdf`, `${c.name}-sheet.pdf`])]
-  for (const name of names) writeFileSync(join(dir, name), old)
-  expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow()
-  // Nothing the old parts held reached a packet: none is published.
+  expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow(NO_PDF_AT_FIRST_PART)
   expect(existsSync(join(dir, PACKET_NAME))).toBe(false)
 })
 
@@ -305,6 +368,6 @@ test("nothing is published when any check fails, and an older packet is not left
   const dir = freshDir()
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, PACKET_NAME), readFileSync(BUILT.path))
-  expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow()
+  expect(() => buildPacket({ ...TOOLS, htmlToPdf: EXITS_ZERO_WRITES_NOTHING }, dir)).toThrow(NO_PDF_AT_FIRST_PART)
   expect(existsSync(join(dir, PACKET_NAME))).toBe(false)
 })

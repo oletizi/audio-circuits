@@ -42,7 +42,7 @@ beforeAll(() => {
 
 test("the exported pages match the committed pages by content stream", () => {
   // Measured 2026-12-12: a colour export reproduces both committed pages
-  // exactly. This is the check that the packet prints the page he approved.
+  // exactly. This compares the exported page's bytes against the committed render beside the sheet.
   for (const c of CIRCUITS) {
     exportSheetPdf(KICAD_CLI, c.sch, tmp(c.name))
     expect(pageContentHashes(PDF_MERGE, tmp(c.name)))
