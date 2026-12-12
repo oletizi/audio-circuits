@@ -18,7 +18,7 @@ import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import { declaredSizeBounds } from "../../tools/pcb/zone-bounds.ts"
 import { DEPTH_STEP_MM, OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
-import { cornerReserveMm, edgeAvailable, firstFitDepth, grownArea, projectEdgeClearance, widthFloor, withRequiredRotations, zoneFindings, zoneRect } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { alongEdge, anchorOutside, cornerReserveMm, edgeAvailable, firstFitDepth, type FitBody, grownArea, projectEdgeClearance, resolvedZones, widthFloor, withRequiredRotations, zoneFindings, zoneRect } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
 import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
@@ -131,6 +131,34 @@ test("a junction's run is measured at the rotation the rules give it, and one wi
   const turned = withRequiredRotations(RAW_BODIES, { orientations: { required: [{ refs: ["J27"], rotation: 0, silkscreen_text_angle: 270, why: "test" }, ...orientationEntries(RULES).map((e) => ({ ...e, refs: e.refs.filter((r) => r !== "J27") }))] } }, "test rules")
   expect(widthFloor(turned, INTENT, EDGE, BOARD_WIDTH, GAP).northEdge).toBeLessThan(widthFloor(BODIES, INTENT, EDGE, BOARD_WIDTH, GAP).northEdge)
   expect(() => withRequiredRotations(RAW_BODIES, { orientations: { required: [{ refs: ["J99"], rotation: 0, why: "test" }] } }, "test rules")).toThrow(/J99 is not on the board/)
+})
+
+/** A junction-shaped body for the refusal tests: a 4 x 2 courtyard, or the rings given. */
+function fixtureBody(courtyard: readonly (readonly { readonly x: number; readonly y: number }[])[]): FitBody {
+  return { ref: "J98", side: "top", boardOnly: false, courtyard, pads: [], rotation: 0, requiredRotation: 0 }
+}
+const SQUARE = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 2 }, { x: 0, y: 2 }]
+
+test("a junction's run along its edge refuses an empty courtyard ring by name, never -Infinity (final review m-1)", () => {
+  expect(alongEdge(fixtureBody([SQUARE]), "south")).toBeCloseTo(4, 9)
+  expect(alongEdge(fixtureBody([SQUARE]), "west")).toBeCloseTo(2, 9)
+  expect(() => alongEdge(fixtureBody([[]]), "south")).toThrow(/J98 has one courtyard ring of 0 points, not one closed ring; its run along the south edge/)
+  expect(() => alongEdge(fixtureBody([]), "south")).toThrow(/J98 has 0 courtyard rings, not one closed ring; its run along the south edge/)
+})
+
+test("a locked anchor's overhang credit refuses an empty courtyard ring by name, never NaN (final review m-1)", () => {
+  // g = 0.5: the shared room is [-0.5, 100.5] x [-0.5, 108.5]. A 4 x 2 box at the origin is inside it: nothing outside;
+  // moved 1.5 mm west, 1 mm of its 4 mm width lies past -0.5, so 1 x 2 = 2 mm2 outside
+  expect(anchorOutside(fixtureBody([SQUARE]), 0, 100, 0.5)).toBeCloseTo(0, 9)
+  expect(anchorOutside(fixtureBody([SQUARE.map((p) => ({ x: p.x - 1.5, y: p.y }))]), 0, 100, 0.5)).toBeCloseTo(2, 9)
+  expect(() => anchorOutside(fixtureBody([[]]), 0, 100, 0.5)).toThrow(/J98 has one courtyard ring of 0 points, not one closed ring; its overhang outside the shared room/)
+})
+
+test("a resolver result with no blocks list is refused by name, never read as no zones (final review m-1)", () => {
+  const zones = resolvedZones({ blocks: [{ name: "seed", zone: [1, 2, 3, 4], side: "top" }] }, 165)
+  expect(zones.get("seed")).toEqual({ rect: [1, 2, 3, 4], side: "top" })
+  expect(() => resolvedZones({}, 165)).toThrow(/gave no "blocks" list at depth 165.0/)
+  expect(() => resolvedZones({ blocks: "seed" }, 165)).toThrow(/gave no "blocks" list/)
 })
 
 /** centre_west's east bound, a fraction of the depth, from the intent's context.outline_derivation.zones. */

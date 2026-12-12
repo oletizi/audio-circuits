@@ -101,19 +101,31 @@ export function grownArea(ring: readonly GeometryPoint[], r: number): number {
   return convex ? area + perimeter * r + Math.PI * r * r : (Math.sqrt(area) + r * Math.sqrt(Math.PI)) ** 2
 }
 
-function bodyGrown(b: BoundBody, growth: number): number {
+/**
+ * A body's one courtyard ring, for `use`. Refused by name when the body has no ring, several, or a ring of fewer than three
+ * points: an empty ring's extent is -Infinity and its bounding box NaN, which would pass into the lower bound as a number
+ * rather than stop it, and how several rings combine is not guessed.
+ */
+function oneRing(b: BoundBody, use: string): readonly GeometryPoint[] {
   const ring = b.courtyard[0]
-  if (ring === undefined || b.courtyard.length !== 1) throw new Error(`${WHERE}: ${b.ref} has ${b.courtyard.length} courtyard rings, not one`)
-  return grownArea(ring, growth)
+  if (ring === undefined || b.courtyard.length !== 1 || ring.length < 3) {
+    const shape = ring === undefined || b.courtyard.length !== 1 ? `${b.courtyard.length} courtyard rings` : `one courtyard ring of ${ring.length} points`
+    throw new Error(`${WHERE}: ${b.ref} has ${shape}, not one closed ring; ${use} is read from that ring and is not defaulted. Give the footprint a single closed courtyard on its face.`)
+  }
+  return ring
+}
+
+function bodyGrown(b: BoundBody, growth: number): number {
+  return grownArea(oneRing(b, "its grown courtyard area"), growth)
 }
 
 /** A junction's length along its edge at the rotation the rules require of it: its courtyard's extent along that edge. */
-function alongEdge(b: FitBody, edge: string): number {
+export function alongEdge(b: FitBody, edge: string): number {
   const required = b.requiredRotation
   if (required === undefined) {
     throw new Error(`${WHERE}: ${b.ref} runs along the ${edge} edge and has no required rotation; its run is measured at the rotation placement-rules.json orientations.required gives it, and is not defaulted (G345: the junctions are not all at one rotation). Pass the bodies through withRequiredRotations, and give ${b.ref} a rotation in the rules.`)
   }
-  const ring = b.courtyard[0] ?? []
+  const ring = oneRing(b, `its run along the ${edge} edge`)
   const xs = ring.map((p) => p.x)
   const ys = ring.map((p) => p.y)
   const [w, h] = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]
@@ -121,8 +133,8 @@ function alongEdge(b: FitBody, edge: string): number {
   if (quarter % 90 !== 0) throw new Error(`${WHERE}: ${b.ref} is at rotation ${b.rotation}, not a quarter turn`)
   const [localX, localY] = quarter % 180 === 0 ? [w, h] : [h, w]
   if (required % 90 !== 0) throw new Error(`${WHERE}: ${b.ref} is required at rotation ${required}, not a quarter turn`)
-  const turned = required % 180 === 0 ? [localX, localY] : [localY, localX]
-  return edge === "north" || edge === "south" ? (turned[0] ?? 0) : (turned[1] ?? 0)
+  const [turnedX, turnedY] = required % 180 === 0 ? [localX, localY] : [localY, localX]
+  return edge === "north" || edge === "south" ? turnedX : turnedY
 }
 
 interface Parsed {
@@ -197,21 +209,10 @@ export function widthFloor(bodies: readonly FitBody[], intent: unknown, edge: nu
   const growth = gap / 2
   const g = growth - edge
   const anchors = new Set(isRecord(intent) && Array.isArray(intent["must_lock"]) ? intent["must_lock"].map(String) : [])
-  /** The area of a grown anchor's bounding box outside the shared room [-g, W + g] x [-g, H + g]. */
-  const outside = (b: FitBody): number => {
-    const ring = b.courtyard[0] ?? []
-    const x0 = Math.min(...ring.map((p) => p.x)) - growth
-    const x1 = Math.max(...ring.map((p) => p.x)) + growth
-    const y0 = Math.min(...ring.map((p) => p.y)) - growth
-    const y1 = Math.max(...ring.map((p) => p.y)) + growth
-    const inX = Math.max(0, Math.min(x1, boardWidth + g) - Math.max(x0, -g))
-    const inY = Math.max(0, Math.min(y1, H + g) - Math.max(y0, -g))
-    return (x1 - x0) * (y1 - y0) - inX * inY
-  }
   const grown = (refs: readonly string[]): number =>
     refs.reduce((sum, r) => {
       const b = bodyOf(parts, r)
-      return sum + bodyGrown(b, growth) - (anchors.has(r) ? outside(b) : 0)
+      return sum + bodyGrown(b, growth) - (anchors.has(r) ? anchorOutside(b, growth, boardWidth, g) : 0)
     }, 0)
   const area = grown(split.top) / (H + 2 * g) - 2 * g
   const { edges } = parse(intent)
@@ -219,6 +220,43 @@ export function widthFloor(bodies: readonly FitBody[], intent: unknown, edge: nu
   const southEdge = run(parts, on("south"), "south", gap) + 2 * cornerReserveMm(gap)
   const northEdge = run(parts, on("north"), "north", gap) + 2 * cornerReserveMm(gap)
   return { area, southEdge, northEdge, value: Math.floor(Math.max(area, southEdge, northEdge) * 100) / 100 }
+}
+
+/**
+ * The area of a locked anchor's courtyard bounding box, grown by `growth`, outside the shared room [-g, W + g] x [-g, H + g]
+ * of a board `boardWidth` deep (`widthFloor` credits it). The ring is refused by name, never read as empty: an empty
+ * ring's box is NaN, which would pass through the width floor unseen.
+ */
+export function anchorOutside(b: BoundBody, growth: number, boardWidth: number, g: number): number {
+  const ring = oneRing(b, "its overhang outside the shared room (a locked anchor's credit in the width floor)")
+  const H = EURORACK_PANEL_SIDE_MM
+  const x0 = Math.min(...ring.map((p) => p.x)) - growth
+  const x1 = Math.max(...ring.map((p) => p.x)) + growth
+  const y0 = Math.min(...ring.map((p) => p.y)) - growth
+  const y1 = Math.max(...ring.map((p) => p.y)) + growth
+  const inX = Math.max(0, Math.min(x1, boardWidth + g) - Math.max(x0, -g))
+  const inY = Math.max(0, Math.min(y1, H + g) - Math.max(y0, -g))
+  return (x1 - x0) * (y1 - y0) - inX * inY
+}
+
+/**
+ * The zones a resolver result places, by block name: each block's four bounds and its face (undefined: on no one face).
+ * A result with no `blocks` list is refused by name: read as no zones, it would report every intent as fitting at every
+ * depth and set the size search's lower bound with nothing checked.
+ */
+export function resolvedZones(resolved: Readonly<Record<string, unknown>>, w: number): ReadonlyMap<string, { readonly rect: readonly [number, number, number, number]; readonly side: string | undefined }> {
+  const blocks = resolved["blocks"]
+  if (!Array.isArray(blocks)) {
+    throw new Error(`${WHERE}: the zone resolver (tools/pcb/resolve-intent-zones.ts) gave no "blocks" list at depth ${w.toFixed(1)}; a missing list is not read as no zones, since every intent would then fit. Fix the resolver or the intent.`)
+  }
+  const zones = new Map<string, { readonly rect: readonly [number, number, number, number]; readonly side: string | undefined }>()
+  for (const b of blocks) {
+    if (isRecord(b) && typeof b["name"] === "string" && Array.isArray(b["zone"])) {
+      // a block with no side is on no one face, so it is held against every other zone, as the engine holds it
+      zones.set(b["name"], { rect: zoneRect(b["name"], b["zone"].map(Number)), side: typeof b["side"] === "string" ? b["side"] : undefined })
+    }
+  }
+  return zones
 }
 
 /**
@@ -243,13 +281,7 @@ export function zoneFindings(intent: unknown, bodies: readonly FitBody[], w: num
   } catch (error) {
     return [`at ${w.toFixed(1)} the zones do not resolve: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`]
   }
-  const zones = new Map<string, { readonly rect: readonly [number, number, number, number]; readonly side: string | undefined }>()
-  for (const b of Array.isArray(resolved["blocks"]) ? resolved["blocks"] : []) {
-    if (isRecord(b) && typeof b["name"] === "string" && Array.isArray(b["zone"])) {
-      // a block with no side is on no one face, so it is held against every other zone, as the engine holds it
-      zones.set(b["name"], { rect: zoneRect(b["name"], b["zone"].map(Number)), side: typeof b["side"] === "string" ? b["side"] : undefined })
-    }
-  }
+  const zones = resolvedZones(resolved, w)
   const { blocks, edges } = parse(intent)
   const out: string[] = []
   // Two zones on one face that overlap: the engine grades it intent_zone_overlap, an intent no placement can satisfy
