@@ -1,0 +1,24 @@
+113:  assertion but bury the step the deferred hookup row points at behind two unrelated
+194:- Task 1: minor (deferred): the two list-marker rows share a loose `/list marker/` regex.
+197:- Task 1: minor (deferred): `opensBlock` still tests column 0 only, so indented-opener
+267:- Task 2: minor (deferred): `stages.test.ts:204` couples the drive's zero-noConnect length into
+269:- Task 2: minor (deferred): redundant `inOpen` toggle at `stages.ts:354-355`, harmless.
+321:  note/instruction split, the deferred row carrying no tick box, and whether assertHookup
+326:  STRUCTURAL, not formatting - the deferred branch builds the instruction cell only from
+328:  which never emits backticks, so `U1 pin 6` can only come from a Note cell; the deferred VCO
+329:  row is last, `assertHookup` enforces that deferred rows come last, and every other row's Done
+350:- Task 3: minor (deferred): effectively unreachable multiplicity branch at hookup.ts:342.
+410:- Task 3: minor (deferred): the two swap assertions share one generic regex; re-reviewer judged
+451:- Task 3: minor (deferred): the test helper `render()` hard-codes rigPt2399Core(), so the swap
+453:- Task 3: minor (deferred): for non-deferred rows the accessor is the identity on row data, so
+457:- Task 3: minor (deferred): the qualification regex only inspects `<designator> pin` patterns;
+592:- Carried forward: the reviewer could not settle from the diff that control_opamp has MPN
+726:- Task 4: minor (deferred): a residual reverse designator-to-id lookup survives in unchanged
+1013:  defensive against a future font whose names are not fixed-width. But there was no live defect
+1015:  deferred to the final whole-branch review rather than spent a round on. Mild over-iteration on
+1114:- Left for a separate change, noted for the final review: the pre-existing figures at BENCH.md
+1138:- Task 7: minor (deferred): the corrected comment says "the number printed directly after each
+1165:  reaches `make guide` and is recorded as a separate change for the owner.
+1261:  the first mismatch - so the set discriminates in both directions. It added the honest limit:
+1269:- FOUR CONTROLS NAMED THAT COULD PASS WHILE BROKEN, which is the question I asked it to ask:
+1357:- TWO HONEST LIMITS CARRIED FORWARD rather than fixed, both noted by the reviewer:
