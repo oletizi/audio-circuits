@@ -29,8 +29,17 @@ approval for the purpose of printing those pages in a build guide:
 > *"If I have seen them and said they are acceptable, then that counts as
 > approval (in THIS case - **do not generalize this into a dumb rule**)"*
 
-**So all four of the pages below that carry a positive verdict are approved**, and
+**So the pages he had looked at and called acceptable by that date are approved**, and
 `pultec-low-boost` and `pultec-low-cut` are approved on those words.
+
+**THAT SENTENCE READ "all four of the pages below that carry a positive verdict" UNTIL
+2026-12-11, AND IT HAD GONE STALE IN THE WAY THIS PROJECT KEEPS FINDING.** It was true when four
+entries existed. More have been added since, several of them positive, so as written it both
+undercounted the positive verdicts and silently widened a ruling he had scoped to the drawings in
+front of him. **The scope is the entries dated on or before 2026-10-29 - read them, do not count
+them from here**, and the paragraph below is the authority on the scope, not this one. A figure in
+prose is a transcription with a date on it; a figure that is also a ruling's scope is worse, because
+going stale widens the ruling.
 
 **THE PARENTHESIS IS PART OF THE RULING AND BINDS AS HARD AS THE REST OF IT.**
 Nothing here says that a reviewer's approval of a drawing can be inferred from
@@ -1109,6 +1118,14 @@ on any drawing, since none exists. His decision on SchGen that followed is
   No sheet changed between showing and verdict - checked by sha256, working tree clean at `3e5c04cd`.
 - **Verdict, verbatim** (2026-12-11): *"looks good"*, read as covering both pages, which were shown together in one
   message. The same reading was recorded for *"schematics approved"* over the fourteen h7-seed-bench sheets.
+- **THE CROPS WENT OUT AFTER THE VERDICT, NOT WITH THE RENDERS, AND THAT IS A DEFECT IN THE HANDOVER.**
+  `TOOLING.md` step 6 requires *"the page, the crops of every region you changed, and the question"*; he was sent the
+  two whole-page PNGs and nothing else. **Both records state that all three repairs this loop made were invisible at
+  whole-page zoom and were found only in a crop** (LFO `RECORD.md:151`, VCO `RECORD.md:155`) - which is
+  `EVALUATING-DRAWINGS.md` P4's lamp-post problem, and it means the verdict above was given on a view that could not
+  resolve what had been changed. The eight region crops produced by each page's own `repair/crop.sh` were sent on
+  2026-12-11 after the verdict, carrying only the question of whether it still stands. Found by the task reviewer,
+  not by the writer of this entry.
 
 **WHAT THIS ENTRY DOES NOT CLAIM, STARTING WITH THE WORD IT DOES NOT USE.** His words are recorded and no
 agent-chosen state word stands in for them, per this file's vocabulary section. Whether *"looks good"* carries what
