@@ -5279,3 +5279,41 @@ does not state. A measurement on the fabricated board - pin 6 loaded and
 unloaded, and its I-V behaviour in both directions - is the open owner question
 that remains, recorded in
 `docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`.
+
+### G342 - OWNER DECISION, 2026-12-12: *"looks good"* is approval, so the two off-board experiment pages may be printed and built from
+
+Asked whether *"looks good"* - his verbatim verdict of 2026-12-11 on the
+`cmos-chaos-lfo` and `vco-current-drive` schematic pages - carries what the
+2026-10-29 ruling gave *"serviceable"* and *"MUUUUCH better"*, namely approval
+sufficient to print those pages in a build guide and build from them:
+
+> *"looks good means approved"*
+
+**WHAT IT DECIDES.** The two pages recorded at
+`docs/schematic/verdicts.md` - `cmos-chaos-lfo.kicad_sch` sha256
+`f04f6f23...` and `vco-current-drive.kicad_sch` sha256 `d6a7171a...` - are
+approved, and the bench build packet may print them for him to build from.
+
+**IT IS HIS OWN NAMING OF HIS OWN WORDS, WHICH IS THE ONLY WAY THIS QUESTION
+COULD BE ANSWERED.** `EVALUATING-DRAWINGS.md` §5 says approval is state the
+reviewer writes and is never derived, and `docs/schematic/verdicts.md` says in
+terms that an agent reasoning about whether some new phrase amounts to approval
+*"has the answer already - it does not, and the question goes to him."* So the
+question went to him and this is the answer. **It is not a decision procedure an
+agent may now run.** The 2026-10-29 parenthesis - *"do not generalize this into
+a dumb rule"* - still binds for every phrase he has not named, and this entry
+adds exactly one phrase to the set he has.
+
+**WHAT IT DOES NOT DECIDE.** It is a verdict on two drawings and not a clearance
+of either circuit: both experiments are unbuilt and unmeasured, and it closes no
+bench check. It settles neither open owner question - how far R9 may go down, and
+whether the first bench measurement may run on his fabricated board (**G341**,
+and
+`docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`).
+
+**THE CROPS.** The eight region crops of each page went out on 2026-12-11 *after*
+the verdict, which the verdicts record states plainly is a defect in the handover
+- all three repairs that loop made were invisible at whole-page zoom. They were
+sent carrying only the question of whether the verdict still stands. He answered
+after they were sent and did not withdraw it. **That the verdict stands rests on
+his words, not on any check or on the absence of a reply.**

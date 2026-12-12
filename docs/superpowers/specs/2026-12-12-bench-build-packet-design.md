@@ -1,13 +1,17 @@
 # The bench build packet: one printable document for the two off-board experiment circuits
 
 **Status:** approved by the owner 2026-12-12, at revision 3 — *"ok, proceed"*.
+Now at revision 4, which answers his owner question and is not a re-approval:
+the change it makes is to print one more quotation of his, and he has not been
+asked to approve it.
 The plan is `docs/superpowers/plans/2026-12-12-bench-build-packet.md`.
-**One question is still open to the owner** and is marked **OWNER** below:
-whether *"looks good"* is sanction to print these pages and build from them.
-Nothing in the packet depends on the answer — it quotes his words and claims
-nothing beyond them — so the approval above did not settle it and it was not
-treated as settling it. What depends on it is whether he should build from the
-printed pages before answering.
+**The one question this document put to the owner is answered**, 2026-12-12,
+verbatim: *"looks good means approved"*. So the two pages the packet prints are
+approved and he may build from them. It is recorded as `docs/known-gaps.md`
+**G342** and in `docs/schematic/verdicts.md`, and the **OWNER** marking below is
+kept with the answer beside it rather than deleted, because the question is why
+the packet quotes his words instead of asserting a status. **No open owner
+question remains in this document.**
 **Nothing here is a verdict on a drawing.** The two pages this packet carries
 are bound to the owner's recorded verdict in `docs/schematic/verdicts.md`; this
 document does not restate, re-scope or re-derive it, and
@@ -30,7 +34,14 @@ have reached the printed page**: this document named the PT2399's U1 pin 6 as
 where the drive's output attaches, and the board's own external header is J1
 pin 3. The measurements are inline where they changed something. **None of the
 four needed an owner answer** — all are mechanism — so the one owner question
-below is still the only one.
+below was the only one.
+
+**Revision 4 records the owner's answer to that question** (2026-12-12, *"looks
+good means approved"*) and makes the one change it implies: **the cover prints
+both of his recorded lines instead of one.** It changes nothing else — no task,
+no interface, no check is relaxed — and it pins a hazard the second line
+creates, because the entry in `verdicts.md` now holds two quoted phrases of
+which one contains the other as a prefix. See "The cover".
 
 ## Intent, and why now
 
@@ -125,8 +136,10 @@ These would make the work a failure even if it produced a printable PDF.
 ## Constraints
 
 - **`EVALUATING-DRAWINGS.md` binds**, §5 in particular: the packet quotes the
-  owner's recorded verdict verbatim with its date and claims nothing beyond it.
-  No status is derived.
+  owner's recorded words verbatim with their dates and claims nothing beyond
+  them. No status is derived. **Since revision 4 there are two such lines** — the
+  verdict and his *"looks good means approved"* — and that both are his is
+  exactly why printing both breaks nothing here.
 - **US Letter.** He has no A4 printer, and the guide's print path already
   targets it.
 - **The build pages print portrait and both schematic pages are US Letter
@@ -519,6 +532,26 @@ carries **no status for either page beyond that quotation** — `verdicts.md` is
 the authority, and an agent may not derive one. It carries no parts cautions,
 because the procedures carry them.
 
+**REVISION 4: THE COVER CARRIES TWO OF HIS LINES, NOT ONE, BECAUSE THERE ARE NOW
+TWO.** He answered this document's owner question on 2026-12-12 with *"looks
+good means approved"*, and `verdicts.md` records that line in the same entry as
+the verdict. **Both are quotations of his and neither is derived**, so the rule
+above is unchanged: the cover prints *"looks good"* (2026-12-11) and *"looks good
+means approved"* (2026-12-12), each with its date, and still asserts no status
+word of its own. Printing the first alone would be true and would leave the page
+you build from silent about the one thing that authorises building from it.
+
+**AND THE SECOND LINE MADE THE PARSE AMBIGUOUS, which is a hazard this design
+created for itself and must therefore pin.** The entry in `verdicts.md` now
+contains two quoted phrases, one of which *contains the other as a prefix*. A
+parser that searched the entry for a quoted phrase near a date could return
+either, silently, and both readings look right. So each of the two quotations is
+parsed from **its own named line** — the verdict from the `Verdict, verbatim`
+line, the approval from the line that records his answer — and the parse refuses
+if either line is absent or appears more than once, rather than falling back to a
+search. A later edit to that entry must then break the build loudly instead of
+changing what the cover prints.
+
 **Revision 2's binding check was circular and could not fail.** It said *"the
 cover's hashes must equal the committed sheets"*, and the cover's hashes are
 computed from those same sheets in the same run. **It would have read green on
@@ -584,6 +617,8 @@ circuits, which is also the only form the one-document goal permits.
 | both procedures render | either `BENCH.md` raising a refusal is a failure |
 | verdict binding, four files | both sheets and both `.kicad_pro` must hash to the values parsed from `verdicts.md`, or no packet |
 | binding controls | a doctored byte in any of the four, and a doctored parsed expectation, must each fail |
+| two quotations, two anchored lines | the verdict and the approval each parse from their own named line; an absent or duplicated line is refused, named |
+| the cover derives nothing | no status word of the packet's own, and `approv` nowhere outside his quoted line |
 | page count | output pages must equal the sum of the parts' |
 | page sizes | any page resized by the concatenation is refused, named |
 | page identity, in order | each inserted schematic page must hash equal to its source export; swapping the two, or inserting one twice, must fail |
@@ -598,19 +633,27 @@ one artifact meant to summarise a research pass turned out to be unreadable with
 six reviewers and a controller having read it as source. No check in the table
 above can see a clipped column.
 
-## OWNER QUESTION — is *"looks good"* sanction to print and build from?
+## OWNER QUESTION — ANSWERED 2026-12-12: *"looks good"* is approval
 
 This packet exists to be printed and built from, and that is a use of the two
-pages that only he can authorise. `docs/schematic/verdicts.md` records the
-question as asked and unanswered: whether *"looks good"* carries what
-*"serviceable"* carried on 2026-10-29 — approval sufficient to print and build
-from — **is his to say**, and the entry also records that the eight region crops
-went out **after** the verdict, carrying the question of whether it still stands,
-with no answer recorded.
+pages that only he can authorise. The question was whether *"looks good"*
+carries what *"serviceable"* carried on 2026-10-29 — approval sufficient to
+print and build from — and whether the verdict still stands given that the eight
+region crops went out **after** it.
 
-The packet can be built either way: it quotes his words and claims nothing
-beyond them, so nothing in it depends on the answer. What depends on it is
-whether he should build from the printed pages before answering.
+**His answer, verbatim:** *"looks good means approved"*. He said it after the
+crops had gone out and did not withdraw the verdict. Recorded as
+`docs/known-gaps.md` **G342** and in the entry in `docs/schematic/verdicts.md`.
+**So both pages are approved and he may build from the printed packet.**
+
+**What does not change in this design.** The packet still quotes his words and
+claims nothing beyond them — nothing in it depended on the answer, and his
+answer is not a licence to assert a status in his place. **And it is one more
+phrase in the set he has named, not a test an agent may run on the next one**:
+`EVALUATING-DRAWINGS.md` §5 is unamended, the 2026-10-29 *"do not generalize
+this into a dumb rule"* parenthesis binds, and `verdicts.md` is still explicit
+that an agent weighing whether some new wording amounts to approval has its
+answer already.
 
 ## What is left to the builder
 

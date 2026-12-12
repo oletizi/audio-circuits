@@ -53,6 +53,15 @@ has the answer already - it does not, and the question goes to him.**
 This is the fourth time a single verdict of his has invited promotion into a
 decision procedure. The other three were struck.
 
+**AND THE SET HE HAS NAMED GREW BY ONE PHRASE ON 2026-12-12, which is the only
+way it can grow.** Asked whether *"looks good"* carried the same thing, he said
+*"looks good means approved"* (`docs/known-gaps.md` **G342**), and the two
+off-board experiment pages recorded below are approved on those words. **That is
+one more phrase in the set, not a procedure for the next phrase**: the
+parenthesis above binds, §5 is unamended, and an agent weighing some new wording
+of his still has its answer - it does not amount to approval, and the question
+goes to him.
+
 **The hash is of the sheet, which is the binding.** The render is evidence and
 not a binding, and the one measured render digest that would be a second binding
 - `sha256(svg minus the generation-title line)` - is not recorded here because
@@ -1127,11 +1136,17 @@ on any drawing, since none exists. His decision on SchGen that followed is
   2026-12-11 after the verdict, carrying only the question of whether it still stands. Found by the task reviewer,
   not by the writer of this entry.
 
+- **Approval, verbatim** (2026-12-12): *"looks good means approved"*. **So both pages above are approved, and may be
+  printed and built from.** Recorded in full as `docs/known-gaps.md` **G342**. The question this entry put to him was
+  whether *"looks good"* carries what the 2026-10-29 ruling gave *"serviceable"* and *"MUUUUCH better"*; it was put to
+  him rather than inferred here, because this file is explicit that an agent reasoning about whether a new phrase
+  amounts to approval already has its answer. **It adds one phrase to the set he has named and is not a test to run on
+  the next one** - the 2026-10-29 parenthesis still binds. He answered after the eight crops had gone out and did not
+  withdraw the verdict; that it stands rests on his words, not on a check and not on the absence of a reply.
+
 **WHAT THIS ENTRY DOES NOT CLAIM, STARTING WITH THE WORD IT DOES NOT USE.** His words are recorded and no
-agent-chosen state word stands in for them, per this file's vocabulary section. Whether *"looks good"* carries what
-the 2026-10-29 ruling gave *"serviceable"* and *"MUUUUCH better"* - approval sufficient to print and build from - is
-his to say; it is put to him in the same breath as this record rather than inferred here, because this file is
-explicit that an agent reasoning about whether a new phrase amounts to approval already has its answer.
+agent-chosen state word stands in for them, per this file's vocabulary section. The approval above is quoted, not
+normalised into a status.
 
 **And it is a verdict on two drawings, not a clearance of either circuit.** Both experiments are unbuilt and
 unmeasured. It settles neither open owner question (how far R9 may go, and whether the first bench measurement may run

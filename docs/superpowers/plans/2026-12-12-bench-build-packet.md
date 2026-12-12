@@ -20,7 +20,16 @@ concatenation and page measurement. All three resolve through
 `tools/cli/resolved-default.ts`.
 
 **Spec:** `docs/superpowers/specs/2026-12-12-bench-build-packet-design.md`
-(revision 3, approved 2026-12-12)
+(revision 4; approved by the owner at revision 3, 2026-12-12 — revision 4
+records his answer to the one owner question and changes only what the cover
+quotes)
+
+**This plan is at revision 3.** Revision 2 answered an external review of the
+plan on PR #35. **Revision 3 follows the owner's answer of 2026-12-12** — *"looks
+good means approved"* — and carries it into Task 5 and Task 8: the cover prints
+both of his recorded lines, each quotation parses from its own anchored line, and
+the cover test that forbade the word `approved` outright is replaced by one that
+permits it **only inside his quotation**. No task was added, removed or relaxed.
 
 ## Global Constraints
 
@@ -531,7 +540,9 @@ is a finding, not a test to adjust.
   - `export interface BoundFile { readonly path: string; readonly sha256: string }`
   - `export function boundFiles(verdictsMd: string): readonly BoundFile[]`
   - `export function assertBound(files: readonly BoundFile[], read: (p: string) => Buffer): void`
-  - `export function verdictQuote(verdictsMd: string): { readonly words: string; readonly date: string }`
+  - `export interface Quoted { readonly words: string; readonly date: string }`
+  - `export function verdictQuote(verdictsMd: string): Quoted`
+  - `export function approvalQuote(verdictsMd: string): Quoted`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -561,6 +572,22 @@ test("the quote is verbatim with its date and carries no derived status", () => 
   expect(verdictQuote(VERDICTS)).toEqual({ words: "looks good", date: "2026-12-11" })
 })
 
+test("the approval is parsed from its own line, not from a search", () => {
+  expect(approvalQuote(VERDICTS)).toEqual({ words: "looks good means approved", date: "2026-12-12" })
+})
+
+// The entry holds two quoted phrases and one CONTAINS the other as a prefix, so
+// a search-based parse could return either and both readings look right.
+test("verdictQuote does not return the approval line's words", () => {
+  expect(verdictQuote(VERDICTS).words).not.toContain("approved")
+})
+test.each(["Verdict, verbatim", "Approval, verbatim"])("refuses when the %s line is absent", (label) => {
+  /* delete the line from a copy; assert throw naming the label */
+})
+test.each(["Verdict, verbatim", "Approval, verbatim"])("refuses when the %s line is duplicated", (label) => {
+  /* duplicate the line in a copy; assert throw naming the label */
+})
+
 // Controls. Revision 2's check compared the cover to the file it had just
 // hashed, so it could not fail at all.
 test.each(FOUR)("a doctored byte in %s fails, naming it", ([path]) => { /* assert throw /path/ */ })
@@ -578,7 +605,12 @@ Expected: FAIL — `boundFiles` is not defined.
 `boundFiles` parses the bench-circuits entry's `Sheets:` block. It refuses if it
 finds other than four `path` + `sha256` pairs, because the count is what revision
 2 got wrong. `assertBound` hashes each file and throws naming the file and both
-hashes on the first mismatch.
+hashes on the first mismatch. `verdictQuote` and `approvalQuote` each anchor on
+their own named line within that entry — `Verdict, verbatim` and
+`Approval, verbatim` — and refuse, naming the label, when the line is absent or
+appears more than once. **Neither may fall back to searching the entry for a
+quoted phrase**: one of the two phrases contains the other as a prefix, so a
+search would return either silently (design revision 4).
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
@@ -792,13 +824,23 @@ Expected: PASS both.
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-test("the cover quotes the verdict verbatim with its date and derives no status", () => {
+test("the cover quotes both of his lines verbatim, each with its date", () => {
   const html = frontHtml()
   expect(html).toContain("looks good")
   expect(html).toContain("2026-12-11")
-  for (const word of ["approved", "ready", "serviceable", "passed", "signed off"]) {
+  expect(html).toContain("looks good means approved")
+  expect(html).toContain("2026-12-12")
+})
+
+test("the cover derives no status of its own", () => {
+  const html = frontHtml()
+  for (const word of ["ready", "serviceable", "passed", "signed off", "verified", "validated"]) {
     expect(html.toLowerCase()).not.toContain(word)
   }
+  // "approved" is now HIS word and must appear ONLY inside his quotation —
+  // this test read `not.toContain("approved")` until design revision 4, which
+  // the amended cover would have failed.
+  expect(html.toLowerCase().split("looks good means approved").join("")).not.toContain("approv")
 })
 
 test("the cover names the packet's two sources rather than claiming they agree", () => {
@@ -995,10 +1037,12 @@ wc -l docs/superpowers/plans/2026-12-12-bench-build-packet.md \
 
 ## What this plan does not settle
 
-- **The owner question is still open** and nothing here depends on it: whether
-  *"looks good"* is sanction to print these pages and build from them. The packet
-  quotes his words and claims nothing beyond them either way. What depends on the
-  answer is whether he should build from the printed pages before giving it.
+- **The owner question is answered**, 2026-12-12, verbatim: *"looks good means
+  approved"* — so the two pages may be printed and built from
+  (`docs/known-gaps.md` **G342**, and the entry in `docs/schematic/verdicts.md`).
+  Nothing here depended on it and nothing here changes: the packet still quotes
+  his words and claims nothing beyond them, and his answer is not a licence for
+  any task to assert a status in his place.
 - **Whether the two pages join `drafted-render-binding.test.ts`.** Out of scope,
   on his open-items list, and the only thing that would make the packet's two
   sources demonstrably one circuit.
