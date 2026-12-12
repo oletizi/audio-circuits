@@ -349,8 +349,8 @@ test("a sheet supplied for a circuit the packet does not carry refuses, naming i
 
 // THE STALE-PDF RERUN. The run prints into a directory it makes itself, so no old file can sit at a
 // print target; what is checked is that a converter which exits 0 without writing refuses and that
-// nothing is published. The refusal that fires is tools/guide's (assertPdf's own checks in packet.ts
-// sit behind it and cannot be reached), so the pattern names the part's path, which is this run's.
+// nothing is published. The refusal that fires is tools/guide's (packet.ts has no
+// file check of its own behind it), so the pattern names the part's path, which is this run's.
 const NO_PDF_AT_FIRST_PART = /wrote no PDF at .*cmos-chaos-lfo\.pdf/
 test("a converter that exits 0 without writing refuses, naming the part, and publishes nothing", () => {
   const dir = freshDir()

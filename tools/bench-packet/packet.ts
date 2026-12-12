@@ -20,7 +20,7 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { defaultPdfPageCount } from "../guide/merge-pdf.ts"
-import { defaultPrintGuidePdf, PDF_MAGIC } from "../guide/print-pdf.ts"
+import { defaultPrintGuidePdf } from "../guide/print-pdf.ts"
 import { boundFiles, assertBound } from "./verdict.ts"
 import { concatPdfs, exportSheetPdf, pageContentHashes } from "./concat-pdf.ts"
 import { PACKET_CIRCUITS, type PacketCircuit } from "./packet-circuits.ts"
@@ -104,18 +104,10 @@ function printHtml(tools: PacketTools, html: string, runDir: string, name: strin
   if (existsSync(pdfPath)) throw new Error(`${pdfPath} exists before this run printed it; the run directory must start empty.`)
   writeFileSync(htmlPath, html)
   defaultPrintGuidePdf(tools.htmlToPdf, htmlPath, pdfPath)
-  assertPdf(tools.pdfMerge, pdfPath, `${tools.htmlToPdf} printing ${name}.html`)
+  // What guards the printed file is not in this module: defaultPrintGuidePdf (tools/guide/print-pdf.ts,
+  // assertPrinted) refuses a missing file or one not beginning %PDF, and defaultPdfPageCount
+  // (tools/guide/merge-pdf.ts) refuses a count under one, at the call sites below.
   return pdfPath
-}
-
-/** Exists, begins with %PDF, and has at least one page. Chrome's exit status and print-pdf.ts's own check are not relied on. */
-function assertPdf(pdfMerge: string, pdfPath: string, producer: string): number {
-  if (!existsSync(pdfPath)) throw new Error(`${producer} left no file at ${pdfPath}.`)
-  const head = readFileSync(pdfPath).subarray(0, PDF_MAGIC.length).toString("latin1")
-  if (head !== PDF_MAGIC) throw new Error(`${pdfPath} (from ${producer}) does not begin with ${PDF_MAGIC}.`)
-  const pages = defaultPdfPageCount(pdfMerge, pdfPath)
-  if (pages < 1) throw new Error(`${pdfPath} (from ${producer}) has ${String(pages)} pages.`)
-  return pages
 }
 
 /** The contents label of a printed part, from its circuit's declaration. */
@@ -158,8 +150,9 @@ export function printParts(tools: PacketTools, runDir: string): Assembled {
     others.push({ kind: "procedure", circuit: c.name, path: proc, pages: defaultPdfPageCount(tools.pdfMerge, proc) })
     const sheet = join(runDir, `${c.name}-sheet.pdf`)
     if (existsSync(sheet)) throw new Error(`${sheet} exists before this run exported it; the run directory must start empty.`)
+    // exportSheetPdf refuses a missing file or one not beginning %PDF; defaultPdfPageCount refuses a count under one.
     exportSheetPdf(tools.kicadCli, repoPath(c.sch), sheet)
-    others.push({ kind: "schematic", circuit: c.name, path: sheet, pages: assertPdf(tools.pdfMerge, sheet, `${tools.kicadCli} exporting ${c.sch}`) })
+    others.push({ kind: "schematic", circuit: c.name, path: sheet, pages: defaultPdfPageCount(tools.pdfMerge, sheet) })
   }
   const front = printFront(tools, runDir, version, others)
   return { path: runDir, parts: [front.part, ...others], frontHtml: front.html }

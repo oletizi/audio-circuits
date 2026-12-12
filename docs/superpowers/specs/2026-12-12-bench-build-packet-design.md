@@ -686,7 +686,7 @@ answer already.
 - **`docs/vco-current-drive/BENCH.md:64` and the hookup table on the printed
   page name different attach points.** Line 64 reads: *"`vco_drive` goes to the
   PT2399's pin 6 and `cv_in` takes the control voltage."* The packet's hookup row
-  and the step 3 at line 105 both say `J1 pin 3, on the core board's external
+  and the step 3 at line 103 both say `J1 pin 3, on the core board's external
   header`, and `tools/bench-packet/hookup.ts:6` records why: naming the IC pin
   would instruct a solder joint on a DIP leg. In page order the builder reads
   line 64 roughly three pages before the instruction that corrects it. The two
