@@ -3,7 +3,7 @@ import * as fs from "node:fs"
 import * as path from "node:path"
 import { CURVE_IDS, validateFixture } from "../../circuits/cat22/reference/format.ts"
 
-// The gain-stage fitting-data fixture is written by a later task; C1-C6 are the reference curves.
+// C1-C6 are the reference curves; the gain-stage fixtures are fitting data, checked below.
 const REFERENCE_CURVES = CURVE_IDS.filter((c) => c !== "gain-stage")
 
 const DIR = path.resolve(import.meta.dir, "../../circuits/cat22/reference/fixtures")
@@ -14,6 +14,15 @@ describe("written fixtures", () => {
       const fixture = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, `${curve}.json`), "utf8")))
       expect(fixture.curve).toBe(curve)
       expect(fixture.provenance.validationClass).toBe("Reconstruction agreement")
+    })
+  }
+
+  for (const name of ["gain-stage.json", "gain-stage-range.json"]) {
+    test(`${name} validates as gain-stage fitting data with no tolerance`, () => {
+      const fixture = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, name), "utf8")))
+      expect(fixture.curve).toBe("gain-stage")
+      expect(fixture.provenance.validationClass).toBe("fitting data (not an acceptance curve)")
+      expect(fixture.tolerances).toEqual([])
     })
   }
 

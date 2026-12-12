@@ -3,8 +3,12 @@
 The reference curves C1-C6 of the refitted CAT22 card, in the fixture format of
 `circuits/cat22/reference/format.ts` (validated by `validateFixture`). Every figure is
 Simulated, from models that include Estimated devices (each fixture lists them under
-`provenance.modelInputs`). The validation class of every fixture is **Reconstruction
+`provenance.modelInputs`). The validation class of C1-C6 is **Reconstruction
 agreement**: agreement with the reconstructed circuit, not fidelity to hardware.
+
+The gain-stage fixtures (`gain-stage.json`, `gain-stage-range.json`) are not reference curves:
+they are **fitting data (not an acceptance curve)**, with no tolerance, for the acfx encoder
+fit. Their report is `docs/cat22/gain-stage-sweep.md`.
 
 The generation record is `docs/cat22/reference-curves.md`; the curve set and the tolerances
 were approved in `docs/cat22/reference-curve-proposal.md`.
@@ -23,11 +27,18 @@ For C3, C4 and C6, `measurementCommit` is the launch commit of the large-signal 
 | `C4.json` | Frequency response at level | transient, settled | 15 (3 variants × 5 levels) | ±0.5 dB, all grid points 20 Hz to the 20 kHz grid point inclusive; stock and studio trick | approved | 98fa6eba | 9b8b2865 |
 | `C5.json` | Maximum enhancement (boost against frequency), with its C3 check | derived from C1 | 2 (stock, studio trick) | ±0.5 dB; stock and studio trick | approved | 9b8b2865 | 9b8b2865 |
 | `C6.json` | Detector timing after a level step (afterDrive basis) | transient, level step | 4 (2 variants × 2 frequencies) | ±10% model agreement, valid afterDrive t10/t90 times (non-null cells); stock and studio trick | approved | 98fa6eba | 9b8b2865 |
+| `gain-stage.json` | Gain-stage sweep: gain from each band's stimulus node to its compressor output net against forced control voltage and level | transient, settled | 7 (band and frequency: 1 at 100 and 1000 Hz, 2 at 1000 Hz, 3 at 1000 and 5000 Hz, 4 at 1000 and 15000 Hz) | fitting data; no tolerance | fitting data | 61ef8ee1 | c8ecb26d |
+| `gain-stage-range.json` | Gain-stage control-voltage range: small-signal gain at 1 kHz and FET Vgs against forced control voltage | small-signal AC | 4 (one per band) | fitting data; no tolerance | fitting data | 61ef8ee1 | c8ecb26d |
 
 The full commits: 9b8b286566ce41052b718b1725ff3f7fbf88e7e9 (writer for every fixture, and the
 measurement commit of C1, C2 and C5) and 98fa6eba2085f4224e50449ffa2fef5b3e5276f0 (launch commit
 of the large-signal run). The data rows are the same as at the earlier writer commits e68f27db
 and f66d7d53; only commit fields and C6's descriptive fields changed.
+
+The gain-stage fixtures: 61ef8ee1819a8a384836a1e56e82a6062b0f84d9 (launch commit of the
+gain-stage run, and the commit of every range file) and c8ecb26d015eede1ed49c38c76d4f9eeb335876f
+(writer). The range series are in their own file because a range series and its band's 1 kHz
+sweep series carry the same variant and coordinates, which one fixture may not hold twice.
 
 Notes on reading them:
 
@@ -84,6 +95,15 @@ measurement manifest differs from the current files.
 
    ```
    bun tools/cat22-reference/write-ac.ts --c5-check circuits/cat22/reference/fixtures/C3.json
+   ```
+
+4. The gain-stage fixtures, from the finished gain-stage run in `build/cat22-reference/gain-stage/`
+   (plan `docs/superpowers/plans/2026-12-11-cat22-gain-stage-sweep.md`); the writer refuses a
+   run with two launch commits or another measurement manifest:
+
+   ```
+   bun tools/cat22-reference/write-gain-stage.ts
+   bun tools/cat22-reference/report-gain-stage.ts
    ```
 
 The sensitivity record and the refined G4 sweep are not fixtures. They are in `docs/cat22/data/`
