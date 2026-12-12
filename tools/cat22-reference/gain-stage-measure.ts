@@ -11,8 +11,12 @@
 // - inputRms and outputRms are the AC RMS of the stimulus node and the output net (measureWindow);
 // - gainDb = 20 log10(outputRms / inputRms);
 // - limiterPeakVolts is the largest |V(limiter)|: Dn00/Dn01 run from the limiter test point to
-//   ground, so the voltage across them is the node's own voltage, not its deviation from a mean;
-// - limiterActive = limiterPeakVolts >= kneeVolts (decision 3).
+//   ground, so the voltage across them is the node's own voltage;
+// - limiterSwingVolts is the largest |V(limiter) - window mean| over the same window;
+// - limiterActive = limiterSwingVolts >= kneeVolts, the flag the level walk stops on, and
+//   limiterAbsoluteActive = limiterPeakVolts >= kneeVolts (decision 3 as amended by ruling P7:
+//   the node's DC, about 36 mV in band 1, comes only from the Estimated U33 leakage resistors on
+//   Cn04/Cn05, and no result may depend on their exact value).
 // achievedControlVolts is the forced .op's control-line voltage (the hold's achievedVolts).
 import { spiceNodeName } from "../../lib/sim/netlist.ts"
 import { measureWindow } from "../../lib/sim/level-sweep.ts"
@@ -30,7 +34,9 @@ export interface GainStagePoint {
   readonly relativeChange: number
   readonly stopSeconds: number
   readonly limiterPeakVolts: number
-  readonly limiterActive: boolean
+  readonly limiterSwingVolts: number
+  readonly limiterActive: boolean // the swing reaches the knee; the walk stops on it
+  readonly limiterAbsoluteActive: boolean // the absolute peak reaches the knee
   readonly achievedControlVolts: number
 }
 
@@ -39,6 +45,7 @@ interface StopMeasure {
   readonly outputRms: number
   readonly relativeChange: number
   readonly limiterPeakVolts: number
+  readonly limiterSwingVolts: number
 }
 
 async function measureStop(band: GainStageBand, baseline: Baseline, controlVolts: number, frequencyHz: number,
@@ -64,13 +71,14 @@ async function measureStop(band: GainStageBand, baseline: Baseline, controlVolts
   const points = POINTS_PER_CYCLE * WINDOW_CYCLES
   const inLater = measureWindow(input.time, input.volts, laterStart, laterStop, points)
   const out = windowPair(output.time, output.volts, stopCycles, frequencyHz)
-  const limiterHigh = measureWindow(limiter.time, limiter.volts, laterStart, laterStop, points).max
+  const limiterWindow = measureWindow(limiter.time, limiter.volts, laterStart, laterStop, points)
   const limiterLow = -measureWindow(limiter.time, limiter.volts.map((v) => -v), laterStart, laterStop, points).max
   return {
     inputRms: inLater.acRms,
     outputRms: out.later.acRms,
     relativeChange: out.relativeChange,
-    limiterPeakVolts: Math.max(Math.abs(limiterHigh), Math.abs(limiterLow)),
+    limiterPeakVolts: Math.max(Math.abs(limiterWindow.max), Math.abs(limiterLow)),
+    limiterSwingVolts: limiterWindow.peakDeviation,
   }
 }
 
@@ -105,7 +113,9 @@ export async function settledForcedPoint(band: GainStageBand, baseline: Baseline
     relativeChange: measure.relativeChange,
     stopSeconds: stop,
     limiterPeakVolts: measure.limiterPeakVolts,
-    limiterActive: measure.limiterPeakVolts >= kneeVolts,
+    limiterSwingVolts: measure.limiterSwingVolts,
+    limiterActive: measure.limiterSwingVolts >= kneeVolts,
+    limiterAbsoluteActive: measure.limiterPeakVolts >= kneeVolts,
     achievedControlVolts: held.achievedVolts,
   }
 }

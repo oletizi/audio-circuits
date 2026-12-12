@@ -13,6 +13,7 @@
 // first step changes attenuation by essentially nothing. Instead the finder throws if the first
 // step does not raise both FETs' Vgs (toward 0 V), and if the finished range holds no point
 // with at least MIN_RANGE_ATTENUATION_DB of attenuation.
+import { existsSync, readFileSync } from "node:fs"
 import { sampleAt, sweepDeck, abs, div } from "../../circuits/cat22/reference/ac.ts"
 import { COMPRESSOR_BAND1, COMPRESSOR_BAND2, COMPRESSOR_BAND3, COMPRESSOR_BAND4 } from "../../circuits/cat22/sheet/compressors.ts"
 import type { SheetBlock, SheetPart } from "../../circuits/cat22/sheet/types.ts"
@@ -24,6 +25,7 @@ import {
   bandNodes, forcedAcDeck, forcedOperatingPointDeck, gainStageBaseline, solveHold,
 } from "./gain-stage-deck.ts"
 import type { Baseline, GainStageBand } from "./gain-stage-deck.ts"
+import { isObject } from "./job-log.ts"
 
 export const CONTROL_STEP_VOLTS = 0.05
 export const TARGET_ATTENUATION_DB = 30
@@ -213,4 +215,56 @@ export function limiterKneeVolts(): number {
     else hi = mid
   }
   return (lo + hi) / 2
+}
+
+// --- The range files (find-gain-stage-range.ts writes them) ---
+
+const STOPS: readonly RangeStop[] = ["target-attenuation", "gate-forward-bias", "rail"]
+
+export function rangeFilePath(dir: string, band: GainStageBand): string {
+  return `${dir}/range-band${band}.json`
+}
+
+function finite(value: unknown, what: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`${what} is not a finite number`)
+  return value
+}
+
+function numberPair(value: unknown, what: string): readonly [number, number] {
+  if (!Array.isArray(value) || value.length !== 2) throw new Error(`${what} is not a pair of numbers`)
+  return [finite(value[0], `${what}[0]`), finite(value[1], `${what}[1]`)]
+}
+
+// Band `band`'s range from its JSON text (read from `file`, named in errors). Throws on a field
+// that is missing or malformed, or a range of another band.
+export function parseBandRange(file: string, text: string, band: GainStageBand): BandRange {
+  const raw: unknown = JSON.parse(text)
+  if (!isObject(raw) || raw.band !== band || !isObject(raw.baseline) || !Array.isArray(raw.points)
+    || typeof raw.launchCommit !== "string") {
+    throw new Error(`${file}: not the range of band ${band}`)
+  }
+  const stop = STOPS.find((s) => s === raw.stop)
+  if (stop === undefined) throw new Error(`${file}: unknown stop ${String(raw.stop)}`)
+  const b = raw.baseline
+  const baseline: Baseline = {
+    band, controlVolts: finite(b.controlVolts, `${file} baseline.controlVolts`),
+    stimulusDcVolts: finite(b.stimulusDcVolts, `${file} baseline.stimulusDcVolts`), vgs: numberPair(b.vgs, `${file} baseline.vgs`),
+  }
+  const points: RangePoint[] = raw.points.map((p: unknown, i: number) => {
+    const at = `${file} points[${i}]`
+    if (!isObject(p)) throw new Error(`${at} is not an object`)
+    return {
+      controlVolts: finite(p.controlVolts, `${at}.controlVolts`), smallSignalGainDb: finite(p.smallSignalGainDb, `${at}.smallSignalGainDb`),
+      attenuationDb: finite(p.attenuationDb, `${at}.attenuationDb`), vgs: numberPair(p.vgs, `${at}.vgs`),
+    }
+  })
+  const maxAttenuationDb = finite(raw.maxAttenuationDb, `${file} maxAttenuationDb`)
+  return { band, baseline, points, stop, maxAttenuationDb, launchCommit: raw.launchCommit }
+}
+
+// Band `band`'s range file in `dir`; a missing file throws, naming it and the command that writes it.
+export function readBandRange(dir: string, band: GainStageBand): BandRange {
+  const file = rangeFilePath(dir, band)
+  if (!existsSync(file)) throw new Error(`no range file ${file}; run find-gain-stage-range.ts --band ${band}`)
+  return parseBandRange(file, readFileSync(file, "utf8"), band)
 }

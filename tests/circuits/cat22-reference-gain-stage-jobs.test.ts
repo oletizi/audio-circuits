@@ -5,19 +5,25 @@ import * as path from "node:path"
 import { GAIN_STAGE_BANDS, gainStageBaseline } from "../../tools/cat22-reference/gain-stage-deck.ts"
 import type { Baseline, GainStageBand } from "../../tools/cat22-reference/gain-stage-deck.ts"
 import {
-  GAIN_STAGE_LEVELS_DBV, gainStageLogPath, gainStageSchema, planGainStageJobs, runGainStageJob,
+  assertNoStaleLogs, GAIN_STAGE_LEVELS_DBV, gainStageLogPath, gainStageSchema, launchRanges, planGainStageJobs,
+  runGainStageJob,
 } from "../../tools/cat22-reference/gain-stage-jobs.ts"
 import type { GainStageJob, GainStageRunDeps } from "../../tools/cat22-reference/gain-stage-jobs.ts"
 import { settledForcedPoint } from "../../tools/cat22-reference/gain-stage-measure.ts"
 import type { GainStagePoint } from "../../tools/cat22-reference/gain-stage-measure.ts"
-import { limiterKneeVolts, smallSignalMeasure } from "../../tools/cat22-reference/gain-stage-range.ts"
+import { limiterKneeVolts, rangeFilePath, readBandRange, smallSignalMeasure } from "../../tools/cat22-reference/gain-stage-range.ts"
 import type { BandRange, RangePoint } from "../../tools/cat22-reference/gain-stage-range.ts"
 import { MEASUREMENT_FILES, measurementManifest, readLog } from "../../tools/cat22-reference/job-log.ts"
 import type { JobManifest } from "../../tools/cat22-reference/job-log.ts"
 
 const POINT: GainStagePoint = {
   inputRms: 1, outputRms: 2, gainDb: 6.02, settled: true, relativeChange: 0, stopSeconds: 0.5,
-  limiterPeakVolts: 0.1, limiterActive: false, achievedControlVolts: 3,
+  limiterPeakVolts: 0.1, limiterSwingVolts: 0.06, limiterActive: false, limiterAbsoluteActive: false,
+  achievedControlVolts: 3,
+}
+
+const LIMITED: GainStagePoint = {
+  ...POINT, limiterPeakVolts: 0.33, limiterSwingVolts: 0.29, limiterActive: true, limiterAbsoluteActive: true,
 }
 
 const JOB: GainStageJob = { band: 1, frequencyHz: 1000, controlVolts: 3.0309828 }
@@ -42,9 +48,16 @@ function rmsOf(level: number): number {
 function fakeMeasure(calls: number[], activeFromDbv: number): GainStageRunDeps["measure"] {
   return async (_job, rmsVolts) => {
     calls.push(rmsVolts)
-    const active = rmsVolts >= rmsOf(activeFromDbv) * (1 - 1e-12)
-    return { ...POINT, limiterActive: active, limiterPeakVolts: active ? 0.3 : 0.1 }
+    return rmsVolts >= rmsOf(activeFromDbv) * (1 - 1e-12) ? LIMITED : POINT
   }
+}
+
+function writeRangeFile(dir: string, range: BandRange): void {
+  writeFileSync(rangeFilePath(dir, range.band), `${JSON.stringify({ what: "test", ...range }, null, 1)}\n`)
+}
+
+function tempDir(): string {
+  return mkdtempSync(path.join(tmpdir(), "cat22-gain-stage-launch-"))
 }
 
 function deps(log: string, measure: GainStageRunDeps["measure"]): GainStageRunDeps {
@@ -135,7 +148,7 @@ describe("runGainStageJob", () => {
     // A log killed after recording a limiter-active level, before .done: nothing is measured.
     const limited = tempLog()
     const text = headerLine("abc", measurementManifest(), JOB) + recordLine(-60, POINT)
-      + recordLine(-55, { ...POINT, limiterActive: true, limiterPeakVolts: 0.3 })
+      + recordLine(-55, LIMITED)
     writeFileSync(limited, text)
     const none: number[] = []
     await runGainStageJob(JOB, "def", deps(limited, fakeMeasure(none, 100)))
@@ -147,8 +160,49 @@ describe("runGainStageJob", () => {
   test("a record above a recorded limiter level is refused", async () => {
     const log = tempLog()
     writeFileSync(log, headerLine("abc", measurementManifest(), JOB)
-      + recordLine(-60, { ...POINT, limiterActive: true }) + recordLine(-55, POINT))
+      + recordLine(-60, LIMITED) + recordLine(-55, POINT))
     await expect(runGainStageJob(JOB, "def", deps(log, fakeMeasure([], 100)))).rejects.toThrow(/-55.*above.*limiter/)
+  })
+
+  test("the walk stops on the limiter swing, not the absolute peak", async () => {
+    // Ruling P7: the absolute peak reaches the knee (a DC offset on the limiter node) while the
+    // swing about the window mean does not, so the walk continues; the absolute flag is recorded.
+    const offset: GainStagePoint = {
+      ...POINT, limiterPeakVolts: 0.29, limiterSwingVolts: 0.25, limiterActive: false, limiterAbsoluteActive: true,
+    }
+    const log = tempLog()
+    const calls: number[] = []
+    const measure: GainStageRunDeps["measure"] = async (_job, rmsVolts) => {
+      calls.push(rmsVolts)
+      if (rmsVolts >= rmsOf(-30) * (1 - 1e-12)) return LIMITED
+      return rmsVolts >= rmsOf(-40) * (1 - 1e-12) ? offset : POINT
+    }
+    await runGainStageJob(JOB, "def", deps(log, measure))
+    const records = readLog(log, gainStageSchema()).records
+    expect(records.map((r) => r.level)).toEqual([-60, -55, -50, -45, -40, -35, -30])
+    expect(records.filter((r) => r.point.limiterAbsoluteActive && !r.point.limiterActive).map((r) => r.level)).toEqual([-40, -35])
+    expect(records[6]?.point.limiterActive).toBe(true)
+    expect(existsSync(`${log}.done`)).toBe(true)
+  })
+
+  test("a log holding every level but no .done measures nothing and writes .done", async () => {
+    const log = tempLog()
+    const text = headerLine("abc", measurementManifest(), JOB) + GAIN_STAGE_LEVELS_DBV.map((l) => recordLine(l, POINT)).join("")
+    writeFileSync(log, text)
+    const calls: number[] = []
+    await runGainStageJob(JOB, "def", deps(log, fakeMeasure(calls, 100)))
+    expect(calls.length).toBe(0)
+    expect(readFileSync(log, "utf8")).toBe(text)
+    expect(existsSync(`${log}.done`)).toBe(true)
+  })
+
+  test("a gain-stage log with an unterminated last line refuses to resume, naming the recovery", async () => {
+    const log = tempLog()
+    writeFileSync(log, headerLine("abc", measurementManifest(), JOB) + recordLine(-60, POINT) + '{"level":-55,"point":{')
+    const calls: number[] = []
+    await expect(runGainStageJob(JOB, "def", deps(log, fakeMeasure(calls, 100)))).rejects.toThrow(/unterminated.*truncate/s)
+    expect(calls.length).toBe(0)
+    expect(existsSync(`${log}.done`)).toBe(false)
   })
 
   test("a log with a different manifest refuses to resume", async () => {
@@ -180,9 +234,35 @@ describe("runGainStageJob", () => {
   })
 })
 
+describe("the launch checks", () => {
+  test("the plan refuses a range file whose launchCommit differs from the launch commit", () => {
+    const dir = tempDir()
+    for (const band of GAIN_STAGE_BANDS) writeRangeFile(dir, { ...fakeRange(band, [3, 3.05]), launchCommit: "def" })
+    expect(launchRanges(dir, "def").map((r) => r.points.length)).toEqual([2, 2, 2, 2])
+    expect(readBandRange(dir, 2)).toEqual({ ...fakeRange(2, [3, 3.05]), launchCommit: "def" })
+    writeRangeFile(dir, { ...fakeRange(3, [3, 3.05]), launchCommit: "abc" })
+    expect(() => launchRanges(dir, "def")).toThrow(/range-band3\.json was written at abc, not the launch commit def.*--band 3/)
+  })
+
+  test("a launch is refused while an existing gain-stage log carries another launch commit", () => {
+    const dir = tempDir()
+    const manifest = measurementManifest()
+    writeFileSync(path.join(dir, "b1-1000-2.981.jsonl"), headerLine("def", manifest, JOB))
+    writeFileSync(path.join(dir, "b1-100-2.981.jsonl"), headerLine("abc", manifest, JOB) + recordLine(-60, POINT))
+    writeFileSync(path.join(dir, "range-band1.json"), "{}\n") // not a log; ignored
+    expect(() => assertNoStaleLogs(dir, "abc")).toThrow(/launch commit other than abc; move them.*aside.*b1-1000-2\.981\.jsonl/s)
+    expect(() => assertNoStaleLogs(dir, "def")).toThrow(/b1-100-2\.981\.jsonl/)
+    const clean = tempDir()
+    writeFileSync(path.join(clean, "b1-1000-2.981.jsonl"), headerLine("def", manifest, JOB))
+    expect(() => assertNoStaleLogs(clean, "def")).not.toThrow()
+  })
+})
+
 describe("MEASUREMENT_FILES", () => {
   test("MEASUREMENT_FILES includes every gain-stage measurement file", () => {
-    for (const name of ["gain-stage-deck", "gain-stage-range", "gain-stage-measure", "gain-stage-jobs"]) {
+    for (const name of [
+      "gain-stage-deck", "gain-stage-range", "gain-stage-measure", "gain-stage-jobs", "run-gain-stage-job", "plan-gain-stage-jobs",
+    ]) {
       expect(MEASUREMENT_FILES).toContain(`tools/cat22-reference/${name}.ts`)
     }
     expect(MEASUREMENT_FILES.some((f) => f.includes("write-"))).toBe(false)
@@ -196,9 +276,12 @@ describe("settledForcedPoint", () => {
     const point = await settledForcedPoint(1, baseline, baseline.controlVolts, 1000, rmsOf(-60), limiterKneeVolts())
     const small = await smallSignalMeasure(1, baseline)(baseline.controlVolts)
     console.log(`one real settled point: transient gain ${point.gainDb} dB, small-signal ${small.gainDb} dB, `
-      + `stop ${point.stopSeconds} s, limiter peak ${point.limiterPeakVolts} V, ${(Date.now() - started) / 1000} s`)
+      + `stop ${point.stopSeconds} s, limiter peak ${point.limiterPeakVolts} V, swing ${point.limiterSwingVolts} V, `
+      + `${(Date.now() - started) / 1000} s`)
     expect(point.settled).toBe(true)
     expect(point.limiterActive).toBe(false)
+    expect(point.limiterAbsoluteActive).toBe(false)
+    expect(point.limiterSwingVolts).toBeLessThan(point.limiterPeakVolts)
     expect(Math.abs(point.achievedControlVolts - baseline.controlVolts)).toBeLessThanOrEqual(1e-3)
     expect(Math.abs(point.gainDb - small.gainDb)).toBeLessThan(0.05)
   }, 600_000)

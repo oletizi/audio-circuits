@@ -9,6 +9,9 @@
 # Recovery: a killed process can leave a partial final line in a job log; the next run then
 # throws "the final line is unterminated" naming the log. Truncate that file to its last
 # complete line (drop the text after the final newline) and relaunch; nothing else is lost.
+# A launch at a HEAD other than the range files' commit, or while any existing log carries
+# another launch commit, is refused before any job runs: re-run the range files at HEAD, or move
+# the named logs (and their .done markers) aside.
 # RUN_JOB_COMMAND replaces the per-job command (used to check the finished/FAILED lines).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -16,7 +19,8 @@ OUT=build/cat22-reference/gain-stage
 mkdir -p "$OUT"
 LAUNCH_COMMIT=$(bun -e 'import { launchCommit } from "./tools/cat22-reference/job-log.ts"; console.log(launchCommit())')
 JOBS=$OUT/jobs.txt
-bun tools/cat22-reference/plan-gain-stage-jobs.ts > "$JOBS"
+# The plan refuses range files or existing logs of another launch commit (set -e stops here).
+bun tools/cat22-reference/plan-gain-stage-jobs.ts --launch-commit "$LAUNCH_COMMIT" > "$JOBS"
 RUN_JOB_COMMAND=${RUN_JOB_COMMAND:-"bun tools/cat22-reference/run-gain-stage-job.ts"}
 
 run_job() {

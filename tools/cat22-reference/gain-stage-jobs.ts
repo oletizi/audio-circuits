@@ -8,13 +8,13 @@
 // kept (decision 3). `<log>.done` is written when the levels are exhausted or a limiter-active
 // level is recorded. A resumed run skips the recorded levels, and if a recorded level is
 // limiter-active it measures nothing more and only writes `.done`.
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import { GAIN_STAGE_BANDS, gainStageBaseline } from "./gain-stage-deck.ts"
 import type { Baseline, GainStageBand } from "./gain-stage-deck.ts"
 import { settledForcedPoint } from "./gain-stage-measure.ts"
 import type { GainStagePoint } from "./gain-stage-measure.ts"
-import { limiterKneeVolts } from "./gain-stage-range.ts"
+import { limiterKneeVolts, rangeFilePath, readBandRange } from "./gain-stage-range.ts"
 import type { BandRange } from "./gain-stage-range.ts"
 import {
   assertMeasurementMatchesCommit, isObject, levelKey, manifestDifference, measurementManifest, readLog,
@@ -65,15 +65,64 @@ export function gainStageLogPath(job: GainStageJob): string {
   return path.join(GAIN_STAGE_OUT_DIR, `b${job.band}-${job.frequencyHz}-${job.controlVolts.toFixed(3)}.jsonl`)
 }
 
+// --- The launch checks: one launch commit across the range files and every log ---
+
+// The four range files in `dir`, each written at `launchCommit`. A range file from another commit
+// throws, naming it: Task 7 builds the fixture from one launch commit only.
+export function launchRanges(dir: string, launchCommit: string): readonly BandRange[] {
+  return GAIN_STAGE_BANDS.map((band) => {
+    const range = readBandRange(dir, band)
+    if (range.launchCommit !== launchCommit) {
+      throw new Error(`${rangeFilePath(dir, band)} was written at ${range.launchCommit}, not the launch commit ${launchCommit}; `
+        + `re-run find-gain-stage-range.ts --band ${band} at the launch commit`)
+    }
+    return range
+  })
+}
+
+const LOG_NAME = /^b\d+-.+\.jsonl$/
+
+// The gain-stage logs in `dir` whose header carries a launch commit other than `launchCommit`.
+// A log without a readable header line throws, naming it.
+export function staleLogs(dir: string, launchCommit: string): readonly string[] {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).filter((name) => LOG_NAME.test(name)).sort().flatMap((name) => {
+    const file = path.join(dir, name)
+    const text = readFileSync(file, "utf8")
+    const newline = text.indexOf("\n")
+    let header: unknown
+    try {
+      if (newline < 0) throw new Error("no complete line")
+      header = JSON.parse(text.slice(0, newline))
+    } catch {
+      throw new Error(`${file}: no readable header line; a process killed while writing it leaves this, so delete the log`)
+    }
+    if (!isObject(header) || typeof header.launchCommit !== "string") throw new Error(`${file}: line 1 is not a log header`)
+    return header.launchCommit === launchCommit ? [] : [file]
+  })
+}
+
+// Refuses a launch while any existing log carries another launch commit.
+export function assertNoStaleLogs(dir: string, launchCommit: string): void {
+  const stale = staleLogs(dir, launchCommit)
+  if (stale.length > 0) {
+    throw new Error(`${stale.length} gain-stage log(s) carry a launch commit other than ${launchCommit}; `
+      + `move them (and their .done markers) aside before launching:\n${stale.join("\n")}`)
+  }
+}
+
+// --- The log ---
+
 const POINT_NUMBERS = [
-  "inputRms", "outputRms", "gainDb", "relativeChange", "stopSeconds", "limiterPeakVolts", "achievedControlVolts",
+  "inputRms", "outputRms", "gainDb", "relativeChange", "stopSeconds", "limiterPeakVolts", "limiterSwingVolts",
+  "achievedControlVolts",
 ] as const
 
 function isGainStageRecord(value: unknown): value is GainStageRecord {
   if (!isObject(value) || typeof value.level !== "number" || !isObject(value.point)) return false
   const point = value.point
   return typeof point.settled === "boolean" && typeof point.limiterActive === "boolean"
-    && POINT_NUMBERS.every((k) => typeof point[k] === "number")
+    && typeof point.limiterAbsoluteActive === "boolean" && POINT_NUMBERS.every((k) => typeof point[k] === "number")
 }
 
 export function gainStageSchema(): RecordSchema<GainStageRecord> {
