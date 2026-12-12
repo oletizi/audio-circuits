@@ -115,11 +115,21 @@ export function approvedRun(config: PcbBoardConfig, record: string): ApprovedRun
     return refuse(config, `the approved run ${row.path} has verdict ${JSON.stringify(verdict)}, not "pass"; its run-time checks are read from it and not re-run, so a run that did not pass them is not fabricated`)
   }
   const listed: unknown = typeof raw === "object" && raw !== null ? Reflect.get(raw, "checks") : undefined
-  const checks = Array.isArray(listed) ? listed.map((c: unknown) => {
+  // The manifest states the run's checks as the run recorded them, so a record that does not state them refuses
+  // rather than printing a placeholder (fix round 2): a missing or non-array `checks`, an empty one (a "pass" over no
+  // check is a pass on nothing), or an entry without a string `name` and `status`.
+  if (!Array.isArray(listed)) {
+    return refuse(config, `the approved run ${manifest} carries ${listed === undefined ? "no" : `a non-array (${typeof listed})`} \`checks\`; the manifest states the run's checks as recorded there, and none is supplied in their place`)
+  }
+  if (listed.length === 0) return refuse(config, `the approved run ${manifest} lists no checks, so its verdict "pass" judged nothing`)
+  const checks = listed.map((c: unknown, i) => {
     const name: unknown = typeof c === "object" && c !== null ? Reflect.get(c, "name") : undefined
     const status: unknown = typeof c === "object" && c !== null ? Reflect.get(c, "status") : undefined
-    return `${String(name)} ${String(status)}`
-  }) : []
+    if (typeof name !== "string" || typeof status !== "string") {
+      return refuse(config, `the approved run ${manifest} checks[${i}] is ${JSON.stringify(c)}, not an entry with a string "name" and "status"; the manifest states each check as the run recorded it`)
+    }
+    return `${name} ${status}`
+  })
   return { manifest, verdict, checks }
 }
 
@@ -217,7 +227,7 @@ function manifestText(config: PcbBoardConfig, pkg: Omit<FabPackage, "zip" | "man
     `board: ${path.relative(config.dir, pkg.board)} (the kicad-pcb row of ${LAYOUT_APPROVAL_FILE}), sha256 ${pkg.boardSha256}`,
     `approval: ${LAYOUT_APPROVAL_FILE}, every row verified unchanged before export`,
     `run: ${path.relative(config.dir, pkg.run.manifest)} (the run.json row of ${LAYOUT_APPROVAL_FILE}), verdict ${pkg.run.verdict}`,
-    `run checks (read from that run.json, not re-run): ${pkg.run.checks.join(", ") || "none listed"}`,
+    `run checks (read from that run.json, not re-run): ${pkg.run.checks.join(", ")}`,
     `profile checks (re-run on the approved board for this export): ${pkg.checks.map((c) => `${c.name} ${c.status}`).join(", ")}`,
     `size: ${figure(pkg.widthMm)} x ${figure(pkg.heightMm)} mm (width x height, kicad-cli pcb export stats)`,
     pkg.priceBreak,

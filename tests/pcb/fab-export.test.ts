@@ -75,6 +75,20 @@ describe("the fab export refuses before writing anything", () => {
     await refusesWritingNothing(f, /the approved run runs\/1\/run\.json has verdict "fail", not "pass"/)
   }, 120_000)
 
+  test("refuses an approved run whose checks are missing, not an array, empty or malformed, creating nothing (fix round 2)", async () => {
+    // Each run.json is written BEFORE the record, so the record binds it and verifies; only its checks refuse.
+    const cases: readonly [string, unknown, RegExp][] = [
+      ["checks-missing", { verdict: "pass" }, /runs\/1\/run\.json carries no `checks`/],
+      ["checks-not-array", { verdict: "pass", checks: { name: "grade", status: "pass" } }, /runs\/1\/run\.json carries a non-array \(object\) `checks`/],
+      ["checks-empty", { verdict: "pass", checks: [] }, /runs\/1\/run\.json lists no checks/],
+      ["check-malformed", { verdict: "pass", checks: [{ name: "grade", status: "pass" }, { name: "engine-drc" }] }, /runs\/1\/run\.json checks\[1\] is \{"name":"engine-drc"\}, not an entry with a string "name" and "status"/],
+    ]
+    for (const [tag, run, pattern] of cases) {
+      const f = await fixture(tag, (config) => fs.writeFileSync(path.join(config.dir, "runs", "1", "run.json"), `${JSON.stringify(run)}\n`))
+      await refusesWritingNothing(f, pattern)
+    }
+  }, 240_000)
+
   test("refuses a .kicad_pro, policy or layout-data edit after approval with the board bytes unchanged, creating nothing", async () => {
     const edits: readonly [string, (f: ApprovedFixture) => void, string][] = [
       ["kicad-pro", (f) => fs.appendFileSync(path.join(f.config.dir, "pt2399-core.kicad_pro"), "\n"), "kicad-pro"],
