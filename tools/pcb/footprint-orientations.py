@@ -11,7 +11,8 @@ WRITE sets each named footprint's orientation and, when `textUpright` is false, 
 silkscreen texts so they turn with it. When `textAngle` is a number (G345), every silkscreen text READ reports - the same
 `texts(fp)` - whose drawn angle, after the turn, is not `textAngle` has its own angle set to it, about its own anchor
 (its position is not touched); a text already drawn there is left alone, so a part whose turn alone draws its text at the
-required angle (every junction at 270 with text 270) is written exactly as before. It refuses a LOCKED footprint whose
+required angle (every junction at 270 with text 270) is written exactly as before. A `textAngle` without `textUpright`
+false is refused before anything is written (keep-upright would draw the set angle 180 degrees away). It refuses a LOCKED footprint whose
 rotation differs (a locked footprint is an anchor and is never turned) and leaves an equal one alone. Position, side and lock are not touched.
 
 It validates nothing else: `orientation.ts` re-reads the written board.
@@ -56,6 +57,13 @@ def write(board_in, board_out, spec_path):
     board = pcbnew.LoadBoard(board_in)
     by_ref = {fp.GetReference(): fp for fp in board.GetFootprints()}
     for want in spec:
+        if want.get("textAngle") is not None and want.get("textUpright") is not False:
+            raise SystemExit(
+                "%s: textAngle %s asked with textUpright %s; a text angle is set only with keep-upright cleared "
+                "(textUpright false), because KiCad draws a keep-upright text turned 180 degrees from its own angle "
+                "whenever that angle reads upside down, so the angle set would not be the angle drawn"
+                % (want["ref"], want["textAngle"], json.dumps(want.get("textUpright")))
+            )
         fp = by_ref.get(want["ref"])
         if fp is None:
             raise SystemExit("%s is not on the board" % want["ref"])

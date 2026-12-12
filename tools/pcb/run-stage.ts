@@ -17,7 +17,8 @@
  *   intent's own `side` field. A locked part on the wrong side refuses: it is an anchor.
  * - THE ROTATIONS THE APPROVED RULES REQUIRE (placement-rules.json `orientations.required`, h7 Seed bench board plan
  *   Task 9 fix round 1): each named unlocked part turned to its rotation by `setOrientations` (`./orientation.ts`),
- *   its silkscreen keep-upright cleared when the rule states a text angle. A board whose rules declare none is unchanged.
+ *   and, when the rule states a text angle, its silkscreen keep-upright cleared and each silkscreen text not drawn at
+ *   that angle set to it, about its own anchor (G345). A board whose rules declare none is unchanged.
  * - `requireSeedLocks` then refuses the input unless every anchor and every owner-placed part is at its pose and
  *   locked: the condition a run starts from.
  *

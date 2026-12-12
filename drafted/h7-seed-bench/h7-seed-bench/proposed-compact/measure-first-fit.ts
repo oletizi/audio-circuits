@@ -9,16 +9,22 @@
  *   step at or above it and at 175 and 180;
  * - each zone's resolved rectangle, its area, its block's courtyard area (0 mm gap, G341) and the ratio of the two, at
  *   the depths named on the command line (default 165 175 180). The ratio is a description of the zone, not a criterion.
- * - the west junctions' courtyard extents across and along the west edge at their rotation on the board (270) and
- *   at the proposed rotation (0), from the footprint's courtyard: zone-fit.ts holds every junction at rotation 270
- *   (JUNCTION_ROTATION), so its west-edge run does not model the proposed rotation; the run is computed here instead.
+ * - the west junctions' courtyard extents across and along the west edge at rotation 270 and at the proposed rotation
+ *   (0), from the footprint's courtyard. zone-fit.ts measures each junction's run at the rotation the rules it is given
+ *   require (withRequiredRotations, G345; it held every junction at 270 until the text-angle tool change), so the first
+ *   fit above already models the proposed rotation; this listing shows both rotations side by side.
+ *
+ * SINCE THE PROMOTION (G345, h7 Seed bench plan Task 10): the files one level up are byte copies of the proposal's
+ * floorplan-intent.json and placement-rules.json, so the "APPROVED intent" section reads the promoted criteria and
+ * prints what the "PROPOSED intent" section prints, and the R18 comparison starts from the promoted intent. The
+ * criteria approved before the promotion are at git commit 1b50009c.
  */
 import fs from "node:fs"
 import path from "node:path"
 import { readBoardBodies, type BoardBody } from "../../../../tools/pcb/board-bodies.ts"
 import { resolveIntentZones } from "../../../../tools/pcb/resolve-intent-zones.ts"
 import { courtyardArea } from "../../../../circuits/h7-seed-bench/layout/outline-size.ts"
-import { firstFitDepth, zoneFindings, edgeAvailable } from "../../../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { firstFitDepth, zoneFindings, edgeAvailable, withRequiredRotations } from "../../../../circuits/h7-seed-bench/layout/zone-fit.ts"
 import { partGapMm } from "../../../../circuits/h7-seed-bench/layout/part-gap.ts"
 import { DEPTH_STEP_MM } from "../../../../circuits/h7-seed-bench/layout/outline-size.ts"
 
@@ -43,12 +49,14 @@ function extent(b: BoardBody): { readonly dx: number; readonly dy: number } {
 
 function report(label: string, intent: unknown, rules: unknown, rulesPath: string): void {
   const gap = partGapMm(rules, rulesPath)
-  const fit = firstFitDepth(intent, bodies, gap)
+  // each junction's run at the rotation these rules require of it (G345); zone-fit refuses a junction without one
+  const fitBodies = withRequiredRotations(bodies, rules, rulesPath)
+  const fit = firstFitDepth(intent, fitBodies, gap)
   const step = Math.ceil(fit.depth / DEPTH_STEP_MM) * DEPTH_STEP_MM
   console.log(`== ${label}: part gap ${gap} mm`)
   console.log(`first fit ${fit.depth.toFixed(1)} mm (binding just below it: ${fit.binding}); first 5 mm step ${step}`)
   for (const w of [step, 175, 180]) {
-    const f = zoneFindings(intent, bodies, w, gap)
+    const f = zoneFindings(intent, fitBodies, w, gap)
     console.log(`  zoneFindings at ${w}: ${f.length === 0 ? "none" : f.join("; ")}`)
   }
   const refsOf = new Map<string, readonly string[]>()

@@ -1,0 +1,38 @@
+{
+  "fixture_source": "The orientations block of drafted/h7-seed-bench/h7-seed-bench/placement-rules.json at git commit 1b50009c (the criteria approved before the compact revision, G345), copied unchanged; every other key of that file is left out. Read by tests/pcb/orientation-approved-unchanged.test.ts.",
+  "orientations": {
+    "required": [
+      {
+        "refs": [
+          "J22",
+          "J23",
+          "J24",
+          "J25",
+          "J26",
+          "J27",
+          "J28",
+          "J29",
+          "J30",
+          "J31",
+          "J32",
+          "J33",
+          "J34",
+          "J35",
+          "J36",
+          "J37"
+        ],
+        "rotation": 270,
+        "silkscreen_text_angle": 270,
+        "why": "Every junction group's item name and pin names read upright from the front (panel, west) edge, the brief's requirement: rotation 270 with the text drawn at 270 (junctions.silkscreen_reads_from_front)."
+      },
+      {
+        "refs": [
+          "J19"
+        ],
+        "rotation": 90,
+        "why": "J19's mouth faces east, out of the rear edge (spec ruling 4; usb_receptacle). It is a locked anchor, so the runner only checks it."
+      }
+    ],
+    "enforced_by": "the runner sets each unlocked part's rotation (and clears keep-upright where a text angle is stated) on the seed input before seeding, and refuses a locked part at another rotation (tools/pcb/run-stage.ts, tools/pcb/orientation.ts); the run's `orientations` check fails a candidate on any part or text otherwise. A refinement by place_optimize.py runs with --no-rotate (placement-policy.json)."
+  }
+}

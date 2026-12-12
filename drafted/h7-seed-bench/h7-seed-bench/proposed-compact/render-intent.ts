@@ -3,14 +3,15 @@
  * as one page for the owner. A copy of docs/h7-seed-bench/intent-render/intent.ts, the tool that drew the approved
  * renders/intent.png, changed only where this says:
  * - it reads the PROPOSED floorplan-intent.json and placement-rules.json beside this file, and the committed board one
- *   level up (read only, for its courtyards), and writes intent.svg and intent.png beside this file, never into
- *   renders/ and never over an approved file;
+ *   level up (read only, for its courtyards), and writes intent.svg and intent.png into the directory named on the
+ *   command line, never into renders/ and never over an approved file. It wrote them beside this file until the owner
+ *   approved those bytes (G345); since then the directory is required and this one is refused;
  * - the first panel is drawn at the first 5 mm step at or above the proposal's first fit (zone-fit.ts firstFitDepth),
  *   not at OUTLINE_SIZE (180, the approved fallback, which this proposal does not change);
  * - the labels and legend say what the proposal changes, and the five west-edge wire pad groups are drawn at the
  *   proposed rotation 0, running along the panel edge (WEST_GROUPS).
  *
- *     bun drafted/h7-seed-bench/h7-seed-bench/proposed-compact/render-intent.ts
+ *     bun drafted/h7-seed-bench/h7-seed-bench/proposed-compact/render-intent.ts <output-dir>
  *
  * Sources, nothing positional typed in: the zones from resolving the proposed floorplan-intent.json against each
  * outline (tools/pcb/resolve-intent-zones.ts); the holes from placement-rules.json's corner rule
@@ -29,11 +30,26 @@ import { J19_MOUTH, usbReceptaclePose } from "../../../../circuits/h7-seed-bench
 import { mountingHoleRule, mountingHoles } from "../../../../tools/pcb/mounting-hardware.ts"
 import { resolveIntentZones } from "../../../../tools/pcb/resolve-intent-zones.ts"
 import { readBoardBodies } from "../../../../tools/pcb/board-bodies.ts"
-import { firstFitDepth } from "../../../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { firstFitDepth, withRequiredRotations } from "../../../../circuits/h7-seed-bench/layout/zone-fit.ts"
 import { partGapMm } from "../../../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 /** The proposal's own directory: its criteria are read from here and its picture written here. */
 const HERE = import.meta.dir
+/**
+ * Where the page is written: the one argument, required. Not this directory: intent.svg and intent.png here are the
+ * bytes the owner approved (G345; APPROVAL.md lists their sha256s), and a redraw is compared against them, never
+ * written over them.
+ */
+const OUT_DIR = ((): string => {
+  const [dir, ...rest] = process.argv.slice(2)
+  if (dir === undefined || rest.length > 0) {
+    throw new Error("usage: bun drafted/h7-seed-bench/h7-seed-bench/proposed-compact/render-intent.ts <output-dir>. The output directory is required: the page beside this file is the owner-approved one (G345) and is not rewritten.")
+  }
+  const out = path.resolve(dir)
+  if (out === HERE) throw new Error(`render-intent: ${out} holds the owner-approved intent.svg and intent.png (G345, APPROVAL.md); write the redraw elsewhere and compare it by sha256`)
+  if (!fs.existsSync(out)) throw new Error(`render-intent: the output directory ${out} does not exist; create it first`)
+  return out
+})()
 /** The approved board directory, read only: the committed board's courtyards. */
 const BOARD_DIR = path.resolve(HERE, "..")
 const INTENT: unknown = JSON.parse(fs.readFileSync(path.join(HERE, "floorplan-intent.json"), "utf8"))
@@ -44,7 +60,8 @@ const H = EURORACK_PANEL_SIDE_MM
 const GAP = partGapMm(RULES, "proposed-compact/placement-rules.json")
 /** The first depth the proposal's zones meet their necessary conditions, computed as the zone-fit test computes it (R18). */
 const BODIES = readBoardBodies(path.join(BOARD_DIR, "h7-seed-bench.kicad_pcb"))
-const FIRST_FIT = firstFitDepth(INTENT, BODIES, GAP).depth
+// each junction's run at the rotation the proposal's rules require of it (G345); zone-fit refuses a junction without one
+const FIRST_FIT = firstFitDepth(INTENT, withRequiredRotations(BODIES, RULES, "proposed-compact/placement-rules.json"), GAP).depth
 
 /**
  * The five west-edge wire pad groups at the proposed rotation 0, each as its courtyard and its pads, read from the
@@ -239,7 +256,7 @@ legend.forEach(([c, s], i) => {
 })
 const pageH = y + legend.length * 34 + 40
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(pageW)}" height="${Math.round(pageH)}" viewBox="0 0 ${Math.round(pageW)} ${Math.round(pageH)}" font-family="Helvetica, Arial, sans-serif">\n<rect width="100%" height="100%" fill="#ffffff"/>\n${out.join("\n")}\n</svg>\n`
-const stem = path.join(HERE, "intent")
+const stem = path.join(OUT_DIR, "intent")
 fs.writeFileSync(`${stem}.svg`, svg)
 fs.rmSync(`${stem}.png`, { force: true })
 const png = spawnSync("rsvg-convert", ["-o", `${stem}.png`, `${stem}.svg`], { encoding: "utf8" })
