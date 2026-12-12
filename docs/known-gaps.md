@@ -5363,3 +5363,25 @@ What it binds:
 - Known, and in the shown layout: with the five west-edge junctions at rotation 0 and text at 270, their reference text
   extends past the north side of the courtyard, and some pin names touch pads. No check refuses silkscreen over pads:
   the DRC policy reports it as a warning.
+
+### G347 - OWNER DECISION, 2026-12-12: the paused box-fitted prototype's sixteen failing checks are marked paused, not fixed
+
+**Their words, verbatim:**
+
+> *"your recommendation"*
+
+This answered a question with three choices about the sixteen failing checks, all on the box-fitted h7 Seed prototype
+that G334 paused: (1) mark them paused, each check unchanged and counted as a skip with the reason, nothing in the box
+version changed - recommended; (2) the same, but first bring the box board up to the panel-1 poses (G331), which edits
+the version G334 keeps as it is; (3) resume the box version now with surface-mount parts. The owner had asked to "fix
+broken tests" before a pull request was opened.
+
+What it binds:
+
+- The sixteen run as skips through tests/support/box-paused.ts, named "PAUSED (G334, G347)". Resuming one is changing
+  its `pausedBoxTest(` back to `test(`.
+- Why they fail, as told to the owner: about nine because the board file predates G331's poses and the model's pot
+  change; about five because the box criteria file predates the G332 figures (an owner-approved file); two by design
+  until the board places, which G333 found it does not with through-hole parts.
+- Nothing in circuits/h7-seed-prototype, drafted/h7-seed-prototype, boards/h7-seed-prototype or
+  docs/h7-seed-prototype changed for this.

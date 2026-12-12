@@ -13,6 +13,7 @@
  *    height is not on record rather than passing it.
  */
 import { test, expect } from "bun:test"
+import { pausedBoxTest } from "../support/box-paused.ts"
 import fs from "node:fs"
 import path from "node:path"
 import { DESIGNATORS, PAGE_GROUPS } from "../../circuits/h7-seed-prototype/board.ts"
@@ -124,7 +125,7 @@ test("the packing refuses a configuration known not to place: underside_tall's t
   expect(pack(blockItems("underside_tall", ZONES.underside_tall), obstacles, s).unplaced.length).toBeGreaterThan(0)
 })
 
-test("THE BOARD PLACES: every part of the main board has a legal spot with the seventeen where G332 puts them (fails by name until it does)", () => {
+pausedBoxTest("THE BOARD PLACES: every part of the main board has a legal spot with the seventeen where G332 puts them (fails by name until it does)", () => {
   const r = pack(items({ zones: ZONES, moved: TALL_PARTS.map(movedAsPlaced) }), obstacles, s)
   expect(r.unplaced).toEqual([])
 }, 60_000)
@@ -142,7 +143,7 @@ test("every practice a placement rests on is an entry of decisions.md, one that 
 })
 
 /** placement-rules.json proximity.near_own_circuit (revision 4, N-2): each moved part's courtyard centre in its region, on its face. */
-test("NEAR OWN CIRCUIT, on the committed board: each of the seventeen sits in its region on its face (fails by name until the board is placed)", () => {
+pausedBoxTest("NEAR OWN CIRCUIT, on the committed board: each of the seventeen sits in its region on its face (fails by name until the board is placed)", () => {
   const board = parseSexpr(fs.readFileSync(path.resolve(import.meta.dir, "../../drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb"), "utf8"))
   const wrong: string[] = []
   for (const p of TALL_PARTS) {

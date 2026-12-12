@@ -7,6 +7,7 @@
  * takes some tens of seconds; the engine and kicad-cli are required, and a missing one fails here rather than skips.
  */
 import { afterAll, describe, expect, test } from "bun:test"
+import { pausedBoxTest } from "../support/box-paused.ts"
 import fs from "node:fs"
 import path from "node:path"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
@@ -105,7 +106,7 @@ describe("the layout runner", () => {
 })
 
 describe("controller ruling R30: an owner-placed part is an anchor when a run starts", () => {
-  test("the seed input locks J1 and J2 at their recorded poses, and nothing else about any footprint changes", async () => {
+  pausedBoxTest("the seed input locks J1 and J2 at their recorded poses, and nothing else about any footprint changes", async () => {
     const config = loadPcbBoardConfig(H7_DIR)
     const before = writtenPoses(fs.readFileSync(path.join(H7_DIR, "h7-seed-prototype.kicad_pcb"), "utf8"), "committed board")
     const prepared = await prepareSeedInput(config, scratch("r30"), REPO)
@@ -151,7 +152,7 @@ describe("controller ruling R33: a part in an underside block is on B.Cu after s
 })
 
 describe("the input set", () => {
-  test("the h7 Seed prototype's board declares every role", async () => {
+  pausedBoxTest("the h7 Seed prototype's board declares every role", async () => {
     const set = await inputSet(loadPcbBoardConfig(H7_DIR))
     const absent = Object.values(set.roles).filter((e) => e.status !== "present").map((e) => e.role)
     expect(absent).toEqual([])

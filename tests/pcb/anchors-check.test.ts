@@ -5,6 +5,7 @@
  * exactly.
  */
 import { afterAll, describe, expect, test } from "bun:test"
+import { pausedBoxTest } from "../support/box-paused.ts"
 import path from "node:path"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { anchorsUnmoved, declaredAnchors } from "../../tools/pcb/anchors-check.ts"
@@ -13,7 +14,7 @@ import { H7_BOARD, H7_DIR, movePart, sha256Of, stageH7 } from "./layout-checks-f
 afterAll(cleanUpTempScratch)
 
 describe("the anchor check", () => {
-  test("anchors survive the run", async () => {
+  pausedBoxTest("anchors survive the run", async () => {
     const anchors = await declaredAnchors(H7_DIR)
     const refs = anchors.map((a) => a.ref)
     // R37: the enclosure anchors and the owner-placed sockets are all held.

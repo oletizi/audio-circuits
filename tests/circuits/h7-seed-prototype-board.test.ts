@@ -32,6 +32,7 @@ import { defaultExportNetlist } from "../../tools/pcb/update-io.ts"
 import { importNetlist, type ImportedNetlist } from "../../lib/kicad/netlist.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { afterAll } from "bun:test"
+import { pausedBoxTest } from "../support/box-paused.ts"
 
 afterAll(cleanUpTempScratch)
 
@@ -62,7 +63,7 @@ describe("the partition", () => {
 })
 
 describe("the board against the model", () => {
-  test("the board agrees with the whole model: parts, footprints, pads, connectivity, NC pads", () => {
+  pausedBoxTest("the board agrees with the whole model: parts, footprints, pads, connectivity, NC pads", () => {
     expect(boardAgainstModel(BOARD, network, DESIGNATORS, REFS, H7_MODEL_CONTEXT)).toEqual({
       missingParts: [], extraParts: [], footprintMismatches: [], missingPads: [], extraPads: [], padNetMismatches: [], ncConnected: [], exemptPadsNetted: [],
     })
@@ -70,7 +71,7 @@ describe("the board against the model", () => {
     const onBoard = readBoardFootprints(BOARD).map((f) => f.ref).sort()
     expect(onBoard).toEqual([...REFS, ...BOARD_ONLY].sort())
   })
-  test("the committed model partition is the model's, and two generations are byte-identical", () => {
+  pausedBoxTest("the committed model partition is the model's, and two generations are byte-identical", () => {
     const first = modelPartitionJson(network, DESIGNATORS, REFS, H7_MODEL_CONTEXT)
     const second = modelPartitionJson(h7SeedPrototype(), DESIGNATORS, [...REFS].reverse(), H7_MODEL_CONTEXT)
     expect(second).toBe(first)
