@@ -71,6 +71,12 @@ work to find:
   session. What survives of them is in `ledger.md`: each task's findings, the
   ruling on each, and the fix rounds. Said plainly because "the task reviews" would
   otherwise read as all nine.
+- `reports/task-N-report.md` - each task implementer's own report: the commands it
+  ran, their output, the falsification runs and what each printed. **This is the
+  audit trail that makes the ledger's claims checkable**, which is the half
+  `CLAUDE.md` asks for alongside the decision record. The task BRIEFS are not here
+  on purpose: each is an extract of the plan document, which is committed beside
+  this directory.
 - `final-fix-report.md` — the fix wave's own report, including the falsification
   runs and what each printed.
 
