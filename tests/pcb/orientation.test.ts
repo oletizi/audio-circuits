@@ -67,6 +67,18 @@ test("a rotation alone, with KiCad's keep-upright left on, draws the text at 90 
   })
 })
 
+test("a part required at a rotation whose text KiCad would draw elsewhere leaves with that rotation and its text at the required angle (G345)", () => {
+  // J27 at rotation 0 draws its text at 0 (the committed board, above); the proposal's five west-edge junctions are
+  // required at rotation 0 with text 270, so the runner sets the text angle and does not only clear keep-upright.
+  const required = declaredOrientations({ orientations: { required: [{ refs: ["J27"], rotation: 0, silkscreen_text_angle: 270, why: "pads along the west edge" }] } }, "rules")
+  onCopy((board) => {
+    setOrientations(board, required)
+    expect(orientationFindings(board, required)).toEqual([])
+    const j27 = writtenPoses(fs.readFileSync(board, "utf8"), board).find((p) => p.ref === "J27")
+    expect(j27?.rotation ?? NaN).toBe(0)
+  })
+})
+
 test("the runner's seed input carries every rotation the rules require, before seeding", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "orientation-run-"))
   try {

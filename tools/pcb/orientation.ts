@@ -10,7 +10,10 @@
  *   (`./footprint-orientations.py`). When the entry states a `silkscreen_text_angle` it also clears KiCad's keep-upright
  *   on the part's silkscreen text, because KiCad otherwise flips text past 90 degrees back toward the reader at the
  *   bottom of the screen: measured on the bench board, a junction at rotation 270 draws its pin names at 90 with
- *   keep-upright on and at 270 with it off.
+ *   keep-upright on and at 270 with it off. It then SETS the angle of every silkscreen text the check reads whose drawn
+ *   angle is still not the stated one (G345): a junction at rotation 0 draws its text at 0 (J27, measured), so the
+ *   compact proposal's five west-edge junctions at rotation 0 with text 270 need the text turned as well, about its own
+ *   anchor. A text already drawn at the stated angle is not touched, so a part at 270 with text 270 is written as before.
  * - `orientationFindings` reads every candidate and names each required part whose rotation, or whose silkscreen text's
  *   DRAWN angle, is not the stated one. It is the `orientations` check of every run (`./run-checks-layout.ts`).
  *
@@ -108,8 +111,9 @@ export function orientationFindings(board: string, required: readonly Orientatio
 }
 
 /**
- * Each required part turned to its rotation, its silkscreen keep-upright cleared when the rule states a text angle; the
- * board is replaced only when the written copy holds every orientation and no footprint moved, flipped or changed lock.
+ * Each required part turned to its rotation, its silkscreen keep-upright cleared and its texts set to the angle when the
+ * rule states a text angle; the board is replaced only when the written copy holds every orientation and no footprint
+ * moved, flipped or changed lock.
  */
 export function setOrientations(board: string, required: readonly Orientation[]): void {
   const before = writtenPoses(fs.readFileSync(board, "utf8"), board)
@@ -128,7 +132,8 @@ export function setOrientations(board: string, required: readonly Orientation[])
   try {
     const out = path.join(scratch, path.basename(board))
     const spec = path.join(scratch, "spec.json")
-    fs.writeFileSync(spec, JSON.stringify(todo.map((o) => ({ ref: o.ref, rotation: o.rotation, textUpright: o.textAngle === undefined ? null : false }))))
+    // null on the wire means "the rule states no text angle": the script then leaves the part's text as KiCad turns it
+    fs.writeFileSync(spec, JSON.stringify(todo.map((o) => ({ ref: o.ref, rotation: o.rotation, textUpright: o.textAngle === undefined ? null : false, textAngle: o.textAngle === undefined ? null : o.textAngle }))))
     const python = defaultKicadPython()
     const run = spawnSync(python, [SCRIPT, "write", path.resolve(board), out, spec], { encoding: "utf8" })
     if (run.error !== undefined || run.status !== 0) throw new Error(`${python} ${SCRIPT} write failed; ${board} is unchanged: ${run.error?.message ?? run.stderr.trim()}`)
