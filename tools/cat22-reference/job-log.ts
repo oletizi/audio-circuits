@@ -12,9 +12,13 @@ const ROOT = path.resolve(import.meta.dir, "../..")
 const EXCLUDED_DIRS: readonly string[] = ["circuits/cat22/reference/fixtures"]
 const TREE_ROOTS: readonly string[] = ["circuits/cat22", "lib/sim", "lib/model"]
 // timing.ts is written in a later task; it joins the manifest the moment it exists. The
-// writers (ac-curves.ts, write-*.ts) are deliberately not here.
-const TOOL_FILES: readonly string[] = ["settled", "job-log", "jobs", "run-job", "timing"]
-  .map((name) => `tools/cat22-reference/${name}.ts`)
+// writers (ac-curves.ts, write-*.ts) are deliberately not here. The gain-stage files are the
+// sweep's deck, range, settled measurement and job runner (Review Focus 5); the deck's edits to
+// circuits/cat22/reference/network.ts are covered by TREE_ROOTS.
+const TOOL_FILES: readonly string[] = [
+  "settled", "job-log", "jobs", "run-job", "timing",
+  "gain-stage-deck", "gain-stage-range", "gain-stage-measure", "gain-stage-jobs",
+].map((name) => `tools/cat22-reference/${name}.ts`)
 const ROOT_FILES: readonly string[] = ["package.json", "bun.lock"]
 
 function walk(dir: string, out: string[]): void {
