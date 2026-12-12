@@ -228,7 +228,7 @@ interface Comparison { readonly problems: readonly string[]; readonly counts: Re
 
 /** Table -> model. Every row goes through exactly one rule; the tally is returned for assertion. */
 function compareTableToModel(c: Circuit, bench: string): Comparison {
-  const byDesignator = new Map(c.network.components.map((comp) => [c.designators[comp.id], comp]))
+  const byDesignator = componentsByDesignator(c)
   const counts: Record<RuleName, number> = { "passive-value": 0, "pot-ohms-and-taper": 0, "switch-poles-and-throws": 0, "part-identity": 0 }
   const problems: string[] = []
   for (const row of parsePartsTable(bench, c.path, modelOf(c))) {
@@ -261,19 +261,28 @@ function componentNamed(c: Circuit, id: string): Component {
   return found
 }
 
-function consistentWith(c: Circuit, designator: string, value: string): boolean {
-  const component = c.network.components.find((comp) => c.designators[comp.id] === designator)
-  if (component === undefined) {
-    throw new Error(`${designator} is on no model component of ${c.name}. Fix the designator in ${c.path}, or add the part to the model; it is not read as an inconsistent value.`)
+/** The ONE designator-to-component lookup. Both halves of a PartsModel resolve through it. */
+function componentsByDesignator(c: Circuit): ReadonlyMap<string, Component> {
+  const map = new Map<string, Component>()
+  for (const comp of c.network.components) {
+    const designator = c.designators[comp.id]
+    if (designator !== undefined) map.set(designator, comp)
   }
-  return RULES[ruleFor(component, designator)]({ designator, value }, component) === undefined
+  return map
 }
 
 /** The parser's view of one circuit, built from the same rules that assert the comparison. */
 function modelOf(c: Circuit): PartsModel {
+  const byDesignator = componentsByDesignator(c)
   return {
-    hasDesignator: (designator) => Object.values(c.designators).includes(designator),
-    isConsistent: (designator, value) => consistentWith(c, designator, value),
+    hasDesignator: (designator) => byDesignator.has(designator),
+    isConsistent: (designator, value) => {
+      const component = byDesignator.get(designator)
+      if (component === undefined) {
+        throw new Error(`${designator} is on no model component of ${c.name}. Fix the designator in ${c.path}, or add the part to the model; it is not read as an inconsistent value.`)
+      }
+      return RULES[ruleFor(component, designator)]({ designator, value }, component) === undefined
+    },
   }
 }
 
@@ -340,6 +349,21 @@ test("an unknown designator in a grouped row is refused as that, not as an ambig
 // designator is settled first, so the value never gets the chance to shadow it.
 test("an unknown designator behind an inconsistent one is still refused as unknown", () => {
   expect(() => parsePartsTable("| R1, R99 | 22K, 33K |", "t.md", LFO_MODEL)).toThrow(/t\.md:1.*R99 is on no model component/)
+})
+
+test("two unknown designators are refused in the plural, and one in the singular", () => {
+  expect(() => parsePartsTable("| R98, R99 | 10K, 22K |", "t.md", LFO_MODEL)).toThrow(/t\.md:1: R98, R99 are on no model component/)
+  expect(() => parsePartsTable("| R1, R99 | 10K, 22K |", "t.md", LFO_MODEL)).toThrow(/t\.md:1: R99 is on no model component/)
+})
+
+// DESIGNATORS names a part the network does not have. Both members of the model must give the
+// same answer for it, and the refusal must name that cause.
+test("a DESIGNATORS entry with no component is unknown to both halves of the model", () => {
+  const lfo = circuitNamed("cmos-chaos-lfo")
+  const model = modelOf({ ...lfo, designators: { ...lfo.designators, ghost_part: "R99" } })
+  expect(model.hasDesignator("R99")).toBe(false)
+  expect(() => model.isConsistent("R99", "10K")).toThrow(/R99 is on no model component of cmos-chaos-lfo/)
+  expect(() => parsePartsTable("| R1, R99 | 10K, 22K |", "t.md", model)).toThrow(/t\.md:1: R99 is on no model component/)
 })
 
 test.each(NOT_COMPARED)("not compared: $what", (entry) => {
