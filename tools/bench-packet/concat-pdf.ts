@@ -145,6 +145,45 @@ function deref(objects: Readonly<Record<string, unknown>>, value: unknown): unkn
   return isRecord(entry) ? entry["value"] : undefined
 }
 
+const PROGRAM_KEYS = ["/FontFile2", "/FontFile3", "/FontFile"] as const
+
+/**
+ * The sha256 of the font program a Type0 (composite) font embeds, for pages a browser printed.
+ * `concatPdfs` is handed those pages as well as kicad-cli's, and a refusal there would make the
+ * packet unbuildable; hashing the embedded program keeps the glyph-shape check meaningful. A font
+ * that is neither Type3 nor a Type0 with an embedded program refuses, as before.
+ */
+function embeddedProgramHash(
+  pdfMerge: string,
+  pdf: string,
+  objects: Readonly<Record<string, unknown>>,
+  font: unknown,
+  at: string,
+  refuse: (why: string) => never,
+): string {
+  if (!isRecord(font) || font["/Subtype"] !== "/Type0") {
+    return refuse(`${at} has no /CharProcs and is not a Type0 font with an embedded program`)
+  }
+  const descendants = font["/DescendantFonts"]
+  const cid = deref(objects, Array.isArray(descendants) ? descendants[0] : undefined)
+  const descriptor = deref(objects, isRecord(cid) ? cid["/FontDescriptor"] : undefined)
+  const found = PROGRAM_KEYS.flatMap((key) => {
+    const target = isRecord(descriptor) ? descriptor[key] : undefined
+    return typeof target === "string" ? [[key, target] as const] : []
+  })
+  const [key, target] = found[0] ?? []
+  const match = typeof target === "string" ? /^(\d+) 0 R$/.exec(target) : null
+  if (found.length !== 1 || key === undefined || match?.[1] === undefined) {
+    return refuse(`${at} is a Type0 font whose descriptor has ${String(found.length)} embedded programs; exactly one is expected`)
+  }
+  const data = runBuffer(pdfMerge, [`--show-object=${match[1]}`, "--filtered-stream-data", pdf], `reading the ${key} program of ${at}`)
+  if (data.length === 0) return refuse(`${at} embeds a zero-byte ${key} program`)
+  const hash = createHash("sha256")
+  hash.update(`embedded:${key}:`)
+  hash.update(data)
+  return hash.digest("hex")
+}
+
 /**
  * Per page, a sha256 of every Type3 font's glyph definitions (`/CharProcs`),
  * keyed by the font's resource name. A content stream names glyphs and does
@@ -178,7 +217,12 @@ export function pageFontHashes(pdfMerge: string, pdf: string): readonly FontHash
     for (const [name, ref] of Object.entries(fonts).sort(([x], [y]) => x.localeCompare(y))) {
       const font = deref(objects, ref)
       const procs = deref(objects, isRecord(font) ? font["/CharProcs"] : undefined)
-      if (!isRecord(procs)) return refuse(`${at} font ${name} has no /CharProcs`)
+      if (!isRecord(procs)) {
+        // Not a Type3 font. A browser-printed page embeds its glyphs as a font program instead
+        // (Type0 -> CIDFont -> FontDescriptor -> FontFile2/3), which is where its glyph shapes live.
+        result[name] = embeddedProgramHash(pdfMerge, pdf, objects, font, `${at} font ${name}`, refuse)
+        continue
+      }
       const hash = createHash("sha256")
       for (const glyph of Object.keys(procs).sort()) {
         const target = procs[glyph]
