@@ -54,6 +54,27 @@ describe("the fab export refuses before writing anything", () => {
     await refusesWritingNothing(f, /no LAYOUT-APPROVAL\.md beside the board/)
   }, 120_000)
 
+  test("refuses a record with no kicad-pcb row, creating nothing (review m-3)", async () => {
+    const f = await fixture("no-board-row")
+    const text = fs.readFileSync(f.record, "utf8")
+    fs.writeFileSync(f.record, text.split("\n").filter((l) => !l.startsWith("| kicad-pcb |")).join("\n"))
+    await refusesWritingNothing(f, /LAYOUT-APPROVAL\.md has no kicad-pcb row, so it names no board/)
+  }, 120_000)
+
+  test("refuses a kicad-pcb row whose file does not exist, creating nothing (review m-3)", async () => {
+    const f = await fixture("board-missing")
+    fs.rmSync(f.board)
+    await refusesWritingNothing(f, /kicad-pcb row names runs\/1\/final\/pt2399-core\.kicad_pcb, which does not exist/)
+  }, 120_000)
+
+  test("refuses an approved run whose verdict is not pass, creating nothing (review m-2)", async () => {
+    // The run.json is rewritten BEFORE the record, so the record binds it and verifies; only its verdict refuses.
+    const f = await fixture("run-failed", (config) => {
+      fs.writeFileSync(path.join(config.dir, "runs", "1", "run.json"), `${JSON.stringify({ verdict: "fail", checks: [{ name: "engine-drc", status: "fail" }] })}\n`)
+    })
+    await refusesWritingNothing(f, /the approved run runs\/1\/run\.json has verdict "fail", not "pass"/)
+  }, 120_000)
+
   test("refuses a .kicad_pro, policy or layout-data edit after approval with the board bytes unchanged, creating nothing", async () => {
     const edits: readonly [string, (f: ApprovedFixture) => void, string][] = [
       ["kicad-pro", (f) => fs.appendFileSync(path.join(f.config.dir, "pt2399-core.kicad_pro"), "\n"), "kicad-pro"],
@@ -124,6 +145,8 @@ describe("the package of an approved board", () => {
     const manifest = fs.readFileSync(pkg.manifest, "utf8").split("\n")
     expect(manifest).toContain("size: 150 x 100 mm (width x height, kicad-cli pcb export stats)")
     expect(manifest).toContain("100 x 100 mm price break: exceeds by 50 x 0")
+    expect(manifest).toContain("run: runs/1/run.json (the run.json row of LAYOUT-APPROVAL.md), verdict pass")
+    expect(manifest).toContain("run checks (read from that run.json, not re-run): stand-in pass")
     expect(priceBreakLine(100, 100)).toBe("100 x 100 mm price break: within")
     expect(priceBreakLine(99.5, 80)).toBe("100 x 100 mm price break: within")
     expect(priceBreakLine(165, 108)).toBe("100 x 100 mm price break: exceeds by 65 x 8")

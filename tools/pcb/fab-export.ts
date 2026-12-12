@@ -11,6 +11,8 @@
  * 2. `verifyLayoutApproval` recomputes every row; any role whose sha256 differs refuses, naming it. NOTHING HAS BEEN
  *    WRITTEN YET, anywhere - not the stage, not `fab/`. A criterion, the project, the policy or the layout data edited
  *    after approval is caught here by its own role even when the board's bytes are unchanged;
+ * 2a. the approved run's `run.json` (the record's run.json row) is read, and anything but a top-level verdict "pass"
+ *    refuses: its run-time checks need the run's engine artifacts and are read from it, not re-run (`approvedRun`);
  * 3. the approved board is staged in scratch beside the board directory's own project, rules, sheets and library
  *    tables (`stageBoard`), and every check of the board's profile runs on it (`layoutChecks`,
  *    `./run-checks-layout.ts`). A check that fails OR is refused refuses the package: a refusal is never a pass;
@@ -67,7 +69,10 @@ export interface FabPackage {
   readonly heightMm: number
   readonly priceBreak: string
   readonly files: readonly FabFile[]
+  /** The profile's layout checks, re-run on the approved board. */
   readonly checks: readonly CheckResult[]
+  /** The approved run, whose verdict and run-time checks are read from its run.json. */
+  readonly run: ApprovedRun
 }
 
 const refuse = (config: PcbBoardConfig, what: string): never => {
@@ -85,6 +90,37 @@ export function approvedBoard(config: PcbBoardConfig): string {
   const board = path.resolve(config.dir, row.path)
   if (!fs.existsSync(board)) return refuse(config, `${record}'s kicad-pcb row names ${row.path}, which does not exist at ${board}; the approved board is the only one this exports`)
   return board
+}
+
+/** The approved run: its `run.json` (the record's run.json row), its verdict and its checks, read and never re-run. */
+export interface ApprovedRun {
+  readonly manifest: string
+  readonly verdict: string
+  readonly checks: readonly string[]
+}
+
+/**
+ * The run the verdict binds, refused unless its own top-level verdict is "pass" (review m-2). The run-time checks it
+ * records (the engine's DRC and connectivity, the fab floor, the KiCad DRC and parity on the run's final board) need the
+ * run's engine artifacts and are not re-run here, so a run that did not pass them refuses the package.
+ */
+export function approvedRun(config: PcbBoardConfig, record: string): ApprovedRun {
+  const row = readLayoutApproval(record).rows.find((r) => r.role === "run.json")
+  if (row === undefined) return refuse(config, `${record} has no run.json row, so the run the verdict was given on is unknown and its verdict cannot be read`)
+  const manifest = path.resolve(config.dir, row.path)
+  if (!fs.existsSync(manifest)) return refuse(config, `${record}'s run.json row names ${row.path}, which does not exist at ${manifest}`)
+  const raw: unknown = JSON.parse(fs.readFileSync(manifest, "utf8"))
+  const verdict: unknown = typeof raw === "object" && raw !== null ? Reflect.get(raw, "verdict") : undefined
+  if (verdict !== "pass") {
+    return refuse(config, `the approved run ${row.path} has verdict ${JSON.stringify(verdict)}, not "pass"; its run-time checks are read from it and not re-run, so a run that did not pass them is not fabricated`)
+  }
+  const listed: unknown = typeof raw === "object" && raw !== null ? Reflect.get(raw, "checks") : undefined
+  const checks = Array.isArray(listed) ? listed.map((c: unknown) => {
+    const name: unknown = typeof c === "object" && c !== null ? Reflect.get(c, "name") : undefined
+    const status: unknown = typeof c === "object" && c !== null ? Reflect.get(c, "status") : undefined
+    return `${String(name)} ${String(status)}`
+  }) : []
+  return { manifest, verdict, checks }
 }
 
 /** The copper, mask, silkscreen and outline layers a bare board is made from, by their canonical names. */
@@ -180,7 +216,9 @@ function manifestText(config: PcbBoardConfig, pkg: Omit<FabPackage, "zip" | "man
     `${config.basename} fabrication package: bare boards (no paste layers, no position file, no BOM)`,
     `board: ${path.relative(config.dir, pkg.board)} (the kicad-pcb row of ${LAYOUT_APPROVAL_FILE}), sha256 ${pkg.boardSha256}`,
     `approval: ${LAYOUT_APPROVAL_FILE}, every row verified unchanged before export`,
-    `checks: ${pkg.checks.map((c) => `${c.name} ${c.status}`).join(", ")}`,
+    `run: ${path.relative(config.dir, pkg.run.manifest)} (the run.json row of ${LAYOUT_APPROVAL_FILE}), verdict ${pkg.run.verdict}`,
+    `run checks (read from that run.json, not re-run): ${pkg.run.checks.join(", ") || "none listed"}`,
+    `profile checks (re-run on the approved board for this export): ${pkg.checks.map((c) => `${c.name} ${c.status}`).join(", ")}`,
     `size: ${figure(pkg.widthMm)} x ${figure(pkg.heightMm)} mm (width x height, kicad-cli pcb export stats)`,
     pkg.priceBreak,
     "",
@@ -204,6 +242,7 @@ export async function exportFab(config: PcbBoardConfig): Promise<FabPackage> {
   if (differs.length > 0) {
     refuse(config, `${record} no longer binds what is on disk; these roles differ from the verdict: ${differs.join(", ")}. A verdict binds what was shown, so a changed input needs a new verdict, never an export`)
   }
+  const run = approvedRun(config, record)
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), FAB_STAGE_PREFIX))
   try {
     const staged = stageBoard(config, board, path.join(scratch, "board"))
@@ -222,7 +261,7 @@ export async function exportFab(config: PcbBoardConfig): Promise<FabPackage> {
     fs.mkdirSync(out)
     const files = [...exportGerbers(staged, fabLayers(fs.readFileSync(staged, "utf8"), board), out), ...exportDrills(staged, out), exportNetlist(staged, out, config.basename)]
     const { widthMm, heightMm } = boardSize(staged, scratch)
-    const contents = { board, boardSha256: sha256Text(fs.readFileSync(board)), widthMm, heightMm, priceBreak: priceBreakLine(widthMm, heightMm), files, checks }
+    const contents = { board, boardSha256: sha256Text(fs.readFileSync(board)), widthMm, heightMm, priceBreak: priceBreakLine(widthMm, heightMm), files, checks, run }
     fs.writeFileSync(path.join(out, MANIFEST_FILE), manifestText(config, contents))
     const zipName = `${config.basename}-fab.zip`
     zipInto(path.join(scratch, zipName), out, [...files.map((f) => f.name), MANIFEST_FILE])

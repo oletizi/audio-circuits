@@ -1,18 +1,20 @@
 h7-seed-bench fabrication package: bare boards (no paste layers, no position file, no BOM)
 board: runs/17/final/h7-seed-bench.kicad_pcb (the kicad-pcb row of LAYOUT-APPROVAL.md), sha256 3942d13a91936f9fbeff6fcbe2887884806e76975c899210cc27b0cbb65f0134
 approval: LAYOUT-APPROVAL.md, every row verified unchanged before export
-checks: anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
+run: runs/17/run.json (the run.json row of LAYOUT-APPROVAL.md), verdict pass
+run checks (read from that run.json, not re-run): grade pass, drc-routed pass, drc-unrouted pass, schematic-parity pass, engine-drc pass, isolated-copper pass, pour pass, model pass, fab-floor-not-relaxed pass, engine-project-fab-standard pass, engine-connected pass, routed-survey pass, anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
+profile checks (re-run on the approved board for this export): anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
 size: 165 x 108 mm (width x height, kicad-cli pcb export stats)
 100 x 100 mm price break: exceeds by 65 x 8
 
 files (sha256  name  what):
-2e826efe191593a51e60f794fc70e8cd249f2624df1bcdbfb3e2eff10b74dad1  h7-seed-bench-F_Cu.gtl  Gerber F.Cu
-6b826a30aeb33585976968319b6a5a29e7192351fc497b542dd4536f3f90e5f9  h7-seed-bench-B_Cu.gbl  Gerber B.Cu
-15762aa4ea42e6386d885d8b69ba721203742df23ddabbf6c80b064ed7a36d35  h7-seed-bench-F_Mask.gts  Gerber F.Mask
-d9c12e6b3f98dc1f2a3e73c7551194dacd3ca7619ff0b687676d999247d462ca  h7-seed-bench-B_Mask.gbs  Gerber B.Mask
-b11e33294009d470b5e6f06353ec4bddfbde8fecd016946f46401375a131964e  h7-seed-bench-F_Silkscreen.gto  Gerber F.SilkS
-5e3f7c74b758e24efbd696a5893637d0a773468756909cf6d5a2aa97071da106  h7-seed-bench-B_Silkscreen.gbo  Gerber B.SilkS
-48148e81a6adb97a87bfdbfb49c44fe658467c0c1b742fd016d2b24c7ba481b0  h7-seed-bench-Edge_Cuts.gm1  Gerber Edge.Cuts
-4bec1388ae302d8802dfc616268a19cad8b1e36dd0feb5ff21ef1ad3d05ccf93  h7-seed-bench-PTH.drl  Excellon, plated holes
-18b7f9a1712e4dba2fb3303e31dae54b39fedebe0ece1a9c255059271edcd193  h7-seed-bench-NPTH.drl  Excellon, non-plated holes
+5bae7603d2193fd39a0405686137e8579896c480a905ea055d27a7bff2f40fe0  h7-seed-bench-F_Cu.gtl  Gerber F.Cu
+60fa93e7f40d7c3eec573ca5f87d7e11772a66151d68990b7f8a413ba09a6902  h7-seed-bench-B_Cu.gbl  Gerber B.Cu
+04e92153486e3d14765dccfcae75a1d50b08bda3da87edaea81ef9043dae943c  h7-seed-bench-F_Mask.gts  Gerber F.Mask
+d067715d2c6a022836c6569ade2f45f96cb0bd6deaeb71f5e810493e771f03c6  h7-seed-bench-B_Mask.gbs  Gerber B.Mask
+481e3ea949d22fceef3a301b6af3d4cea0f534212d9623e30b48a304c1256377  h7-seed-bench-F_Silkscreen.gto  Gerber F.SilkS
+adfab9d2ca170728f4e23e08b56101237fd15fe39dc79d41806cc53e15b83fd1  h7-seed-bench-B_Silkscreen.gbo  Gerber B.SilkS
+502767c354921a28a9dc26a5e122d89a2ec5e458fbc7f267c110879091a948dc  h7-seed-bench-Edge_Cuts.gm1  Gerber Edge.Cuts
+be93bad47376acb562b80ab0131862525b6329186f4e81376c80efca94a64a0b  h7-seed-bench-PTH.drl  Excellon, plated holes
+7fd08c1b14c826483f5a0974f54a362e9bb852d85f9e637fff9efd53c0b3dbf5  h7-seed-bench-NPTH.drl  Excellon, non-plated holes
 f1ba89d53480840f4565666b3cbb35223797ab82dc3ee7978ff0c90c8ceaaf85  h7-seed-bench.d356  IPC-D-356 netlist

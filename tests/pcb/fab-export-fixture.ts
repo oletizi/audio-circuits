@@ -13,7 +13,7 @@
  * - `board-geometry.ts`: the 150 x 100 mm outline at (10, 10) the routed fixture carries, with no anchors, keep-outs or
  *   holes (the routed fixture's holes are already on it; nothing here writes geometry);
  * - `layout-data.ts`: the box-profile test layout data (`./box-profile-golden.ts` `ptBoxSource`) with no volume;
- * - stand-ins for the shown run's `run.json` and one render, bound by their bytes only.
+ * - stand-ins for the shown run's `run.json` (verdict "pass", one stand-in check) and one render.
  *
  * `beforeApproval` edits the staged directory before the record is written, so the record binds the edit: that is how
  * a test makes a board whose approval verifies and whose profile check then fails.
@@ -99,7 +99,7 @@ export async function approvedPtBoard(dir: string, beforeApproval?: (config: Pcb
   const board = path.join(run, "final", "pt2399-core.kicad_pcb")
   fs.copyFileSync(ROUTED_BOARD, board)
   const manifest = path.join(run, "run.json")
-  fs.writeFileSync(manifest, '{ "stand-in": "a run manifest" }\n')
+  fs.writeFileSync(manifest, `${JSON.stringify({ "stand-in": "a run manifest", verdict: "pass", checks: [{ name: "stand-in", status: "pass" }] })}\n`)
   const render = path.join(run, "render", "bench-view.png")
   fs.writeFileSync(render, "stand-in render\n")
 
