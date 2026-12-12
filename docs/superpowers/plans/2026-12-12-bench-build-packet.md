@@ -166,7 +166,6 @@ line's test is added to the task that owns the code.
 - Consumes: `STYLE`, `table`, `plainTable`, `tableWithHead` from
   `../guide/guide-page.ts` (read-only).
 - Produces:
-  - `export interface MarkdownSlice { readonly headings: readonly string[] }`
   - `export function renderMarkdown(source: string, path: string): string`
   - `export function renderSlice(source: string, path: string, headings: readonly string[]): string`
   - `export function renderExcept(source: string, path: string, headings: readonly string[]): string`
@@ -174,6 +173,12 @@ line's test is added to the task that owns the code.
   `headings` are exact `## ` heading texts without the marker. `renderSlice`
   emits those sections in the order they appear in the file; `renderExcept`
   emits every other section, preamble included.
+
+  **Preflight ruling (controller, 2026-12-12): there is no `MarkdownSlice`
+  interface.** Revision 2 declared one and **no task consumes it** — Task 8
+  passes `FRONT_HEADINGS`, a `readonly string[]`, straight to `renderSlice`. An
+  exported type with no consumer is what the review rubric treats as a defect,
+  so it is struck rather than written and then flagged.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -186,7 +191,9 @@ test("renders every construct the two committed procedures use", () => {
 })
 
 test("refuses each unsupported construct, naming the line number", () => {
-  for (const [construct, line] of [
+  // Each pair is [source, the construct's name]. Every construct sits on line 3
+  // of the fixture below, which is what the assertion pins.
+  for (const [source, construct] of [
     ["```ts\ncode\n```", "fenced code block"],
     ["[a](http://x)", "link"],
     ["![a](x.png)", "image"],
@@ -194,7 +201,8 @@ test("refuses each unsupported construct, naming the line number", () => {
     ["*italic*", "italic"],
     ["<b>raw</b>", "raw HTML"],
   ] as const) {
-    expect(() => renderMarkdown(`# T\n\n${construct}\n`, "t.md")).toThrow(/t\.md:3/)
+    expect(() => renderMarkdown(`# T\n\n${source}\n`, "t.md")).toThrow(/t\.md:3/)
+    expect(() => renderMarkdown(`# T\n\n${source}\n`, "t.md")).toThrow(new RegExp(construct))
   }
 })
 
@@ -362,11 +370,29 @@ Expected: PASS, including all four controls failing as required.
   - `export interface HookupEndpoint { readonly ref: string; readonly pin: string }`
   - `export interface HookupRow { readonly net: string; readonly endpoints: readonly HookupEndpoint[]; readonly deferred: boolean }`
   - `export function hookupRows(): readonly HookupRow[]`
+  - `export function hookupRowsFrom(rig: Network): readonly HookupRow[]`
+  - `export function assertHookup(rows: readonly HookupRow[]): void`
   - `export function renderHookup(rows: readonly HookupRow[]): string`
 
   The external endpoints resolve from the component whose id is
   `core_power_signal_header`, **by designator, reading its pin numbers off the
   model** — never by walking a net and taking a pin.
+
+  **Preflight ruling (controller, 2026-12-12): `hookupRowsFrom` and
+  `assertHookup` are declared here because this task's own tests call them** and
+  revision 2's Produces block named neither. `hookupRows()` is
+  `hookupRowsFrom(rigPt2399Core())`; the injectable form is what the renamed-header
+  test needs.
+
+  **AND `assertHookup` MUST RE-RESOLVE ITS EXPECTATIONS FROM `rigPt2399Core()`
+  ITSELF, NEVER FROM THE ROWS IT IS HANDED.** The swap control
+  (`assertHookup(swapAcrossRows(…))` must throw) can only fail if the expected
+  endpoint for each rail comes from the model independently — J1's pin whose net
+  is `+5V` is pin 1 because the model says so. Derived from the rows, every swap
+  satisfies it. **This is precisely the defect the external review found in
+  revision 1's Task 6**, where expectations came from the inputs and the test
+  beside them could not fail; it is called out here because the same shape was
+  one function signature away from recurring.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -470,9 +496,50 @@ Expected: PASS
   - `export interface PartsRow { readonly designator: string; readonly value: string }`
   - `export function parsePartsTable(source: string, path: string): readonly PartsRow[]`
 
-  Grouped rows are expanded. One value item means shared across the row's
-  designators; N items for N designators means positional; **any other count
-  refuses, naming the line.**
+  Grouped rows are expanded. **The first column is the designators and the
+  second is the values; any further column is ignored.** Both committed tables
+  have three columns and the third carries commas of its own
+  (`| RV1, RV2, RV3 | 500K linear, wired as rheostats | RATE A, B, C |`), so a
+  split taken over the whole row rather than over column 2 reads the notes as
+  values.
+
+  **PREFLIGHT RULING (controller, 2026-12-12): THE DESIGN'S COUNT RULE, TAKEN
+  LITERALLY, REFUSES A ROW THE DESIGN REQUIRES TO PARSE.** The design says the
+  parser *"decides by count — one value item means shared, N items for N
+  designators means positional — and refuses, naming the line, on any other
+  count"*, and in the paragraph above it names
+  `RV1, RV2, RV3` / `500K linear, wired as rheostats` as *"three designators
+  against a value phrase that contains a comma and is **not** positional"*, whose
+  pairing the fixtures must assert. Those two sentences cannot both hold: that
+  cell splits into **two** items against **three** designators, which is "any
+  other count". The spec is the binding authority and here it contradicts itself,
+  so the rule is narrowed by the smallest amount that keeps every real row
+  parsing as the design says it must:
+
+  1. Split column 2 on commas, trimming each item.
+  2. `items.length === designators.length` → **positional**.
+  3. `items.length === 1` → **shared**.
+  4. `items.length > 1`, counts disagree, and **every item parses as a component
+     value** through `parseValue` from `../../lib/model/units.ts` → **refuse,
+     naming the line**.
+  5. Otherwise → **shared**, the cell verbatim.
+
+  **Measured 2026-12-12, which is why rule 4 discriminates and a bare count
+  cannot:** `parseValue` accepts `10K`, `10u`, `100n`, `22K` and `4M7`, and
+  throws on `SP3T`, `SPDT`, `500K linear`, `wired as rheostats` and the whole
+  phrase `500K linear, wired as rheostats`. So the RV row reaches rule 5 and is
+  shared, and `SW1, SW2` / `SP3T, SPDT` is positional by rule 2 before
+  parseability is ever consulted.
+
+  **The design's stated residual hazard is unchanged**: a shared phrase carrying
+  exactly N−1 commas whose parts all parse as values would still read as
+  positional, which is why every grouped row in both files is asserted verbatim.
+  **What this ruling gives up** is a refusal on unparseable prose with a
+  mismatched comma count — that now becomes one shared value. The net under it is
+  the bidirectional model comparison in this same task: three designators each
+  claiming one prose string cannot match three different model values. Cost if
+  wrong: a mis-grouped prose row prints as a shared value and the model check
+  catches it one test later.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -490,8 +557,28 @@ test.each([
     ["RV3", "500K linear, wired as rheostats"]]],
 ])("expands %s", (row, pairs) => { /* assert the pairing verbatim */ })
 
+// The fixture is TWO PARSEABLE VALUES against three designators. It read
+// "| A1, A2, A3 | x, y |" until the preflight scan: neither `x` nor `y` parses
+// as a component value, so that row reaches rule 5 and is shared, and the test
+// could not have passed against the rule the row above it requires.
 test("an ambiguous value count refuses, naming the line", () => {
-  expect(() => parsePartsTable("| A1, A2, A3 | x, y |", "t.md")).toThrow(/t\.md:1/)
+  expect(() => parsePartsTable("| A1, A2, A3 | 10K, 22K |", "t.md")).toThrow(/t\.md:1/)
+})
+
+test("an unparseable phrase with a mismatched comma count is shared, not refused", () => {
+  // Rule 5, and the row it exists for: three designators, two comma-separated
+  // fragments, neither a value. This is the committed RV row's shape.
+  expect(parsePartsTable("| A1, A2, A3 | 500K linear, wired as rheostats |", "t.md"))
+    .toEqual([
+      { designator: "A1", value: "500K linear, wired as rheostats" },
+      { designator: "A2", value: "500K linear, wired as rheostats" },
+      { designator: "A3", value: "500K linear, wired as rheostats" },
+    ])
+})
+
+test("a third column is ignored, including its commas", () => {
+  expect(parsePartsTable("| R1, R2 | 10K | series stops, both |", "t.md"))
+    .toEqual([{ designator: "R1", value: "10K" }, { designator: "R2", value: "10K" }])
 })
 
 test.each(CIRCUITS)("$name: every table value equals the model's", (c) => { /* table -> model */ })
@@ -793,6 +880,18 @@ this is the owner's bench procedure:
 
 Use the Edit tool. Do not reflow or re-word surrounding prose.
 
+**Preflight ruling (controller, 2026-12-12): insert at position 3 and renumber
+the two steps that follow.** The section's steps are explicitly numbered 1–4, so
+a step inserted after step 2 makes the existing 3 and 4 into 4 and 5.
+**Renumbering the list markers is not re-wording, and it is required** — the
+alternative, appending the handoff at the end of the list, would put it after two
+measurements that have nothing to do with it and bury the step the hookup
+section's deferred row points at. **Verified before ruling: nothing anywhere in
+the repository references these steps by number** (grepped across
+`docs/vco-current-drive/`, `circuits/vco-current-drive/` and `tests/circuits/` —
+the only hit is the section heading itself). Cost if wrong: a renumbered list in
+his authored file, trivially reordered.
+
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `bun test tests/bench-packet/drive-procedure.test.ts`, then
@@ -810,7 +909,10 @@ Expected: PASS both.
 - Create: `tools/bench-packet/packet.ts`
 - Create: `tools/bench-packet/packet-cli.ts`
 - Create: `make/bench-packet.mk`
-- Modify: `Makefile` — add the include beside the existing six
+- Modify: `Makefile` — add the include beside the ones already there, in the
+  same `include $(shell git rev-parse --show-toplevel)/make/<name>.mk` form. (The
+  plan said "the existing six" until the preflight scan counted **five**. Read
+  the file; do not trust a count in prose.)
 - Test: `tests/bench-packet/packet.test.ts`
 
 **Interfaces:**
@@ -878,8 +980,10 @@ test("each printed part is a real PDF with at least one page", () => {
   }
 })
 
-// THE SLOT BINDING. Task 7 establishes that the merge preserved what it was
-// handed; this establishes that it was handed the right thing. Each named slot
+// THE SLOT BINDING. Task 6 establishes that the merge preserved what it was
+// handed; this establishes that it was handed the right thing. (That read
+// "Task 7" until the preflight scan - a stale cross-reference from inserting
+// Task 7 in revision 2, which pointed at the BENCH.md amendment.) Each named slot
 // is bound to the identity independently derived from THAT CIRCUIT'S OWN sheet
 // path, taken from the circuit's declaration rather than from the array order.
 test("each schematic slot carries the page exported from that circuit's sheet", () => {
@@ -956,7 +1060,8 @@ builds both.
 - [ ] **Step 5: Run the whole suite and the real command**
 
 Run: `bun run typecheck`, then `bun test tests/bench-packet/`, then
-`make bench-packet`.
+`bun test tests/circuits/bench-parts-tables.test.ts` — Task 4's test lives under
+`tests/circuits/` and the glob above does not reach it — then `make bench-packet`.
 Expected: typecheck clean; tests pass; one PDF written under `build/packet/`
 whose page count is the sum of its parts.
 
