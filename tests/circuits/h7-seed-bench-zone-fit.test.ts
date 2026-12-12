@@ -105,11 +105,13 @@ test("the intent first fits at the depth reported here; the searched outline is 
 }, 60000)
 
 test("two zones on one face that overlap at a depth are a finding there, as the engine's intent_zone_overlap is (G343)", () => {
-  // Since G343 took codec_pads away, nothing refuses the depths at which centre_west (to 0.406 of the depth) runs into
-  // seed_side (from 81.5 mm off the east edge): below 81.5 / 0.594 = 137.2 mm they overlap, and the engine grades that as
-  // an intent no placement can satisfy. So the first fit is a depth where they do not.
-  expect(zoneFindings(INTENT, BODIES, 135, GAP).some((f) => /centre_west and seed_side overlap/.test(f))).toBe(true)
-  expect(zoneFindings(INTENT, BODIES, 140, GAP).filter((f) => /overlap/.test(f))).toEqual([])
+  // Since G343 took codec_pads away, nothing refuses the depths at which centre_west (to its column fraction of the depth,
+  // read from the intent: 0.406 under G343, 0.441 since G345) runs into seed_side (from 81.5 mm off the east edge): below
+  // 81.5 / (1 - fraction) they overlap (137.2 then, 145.8 now), and the engine grades that as an intent no placement can
+  // satisfy. So the first fit is a depth where they do not.
+  const below = 81.5 / (1 - centreWestX1(INTENT))
+  expect(zoneFindings(INTENT, BODIES, Math.floor(below / DEPTH_STEP_MM) * DEPTH_STEP_MM, GAP).some((f) => /centre_west and seed_side overlap/.test(f))).toBe(true)
+  expect(zoneFindings(INTENT, BODIES, Math.ceil(below / DEPTH_STEP_MM) * DEPTH_STEP_MM, GAP).filter((f) => /overlap/.test(f))).toEqual([])
 }, 60000)
 
 test("a resolved zone that is not four finite numbers is refused by name, never read as 0 (review M1)", () => {
@@ -119,8 +121,9 @@ test("a resolved zone that is not four finite numbers is refused by name, never 
 })
 
 test("a junction's run is measured at the rotation the rules give it, and one with no required rotation is refused (G345)", () => {
-  // Before G345 every junction was held at a fixed 270; the compact proposal puts five at 0, so the rotation is read.
-  expect(BODIES.find((b) => b.ref === "J23")?.requiredRotation).toBe(270)
+  // Before G345 every junction was held at a fixed 270; the compact revision puts five at 0, so the rotation is read:
+  // each junction carries the rotation the committed rules give it (J23: 270 before the promotion, 0 since).
+  for (const ref of ["J23", "J27"]) expect(BODIES.find((b) => b.ref === ref)?.requiredRotation).toBe(orientationEntries(RULES).find((e) => e.refs.includes(ref))?.rotation ?? Number.NaN)
   expect(BODIES.find((b) => b.ref === "J19")?.requiredRotation).toBe(90)
   expect(() => firstFitDepth(INTENT, RAW_BODIES, GAP)).toThrow(/J\d+ runs along the \w+ edge and has no required rotation/)
   // J27 (north edge) at rotation 0: its pad row runs north-south, so its courtyard's short side lies along the edge
@@ -128,6 +131,14 @@ test("a junction's run is measured at the rotation the rules give it, and one wi
   expect(widthFloor(turned, INTENT, EDGE, BOARD_WIDTH, GAP).northEdge).toBeLessThan(widthFloor(BODIES, INTENT, EDGE, BOARD_WIDTH, GAP).northEdge)
   expect(() => withRequiredRotations(RAW_BODIES, { orientations: { required: [{ refs: ["J99"], rotation: 0, why: "test" }] } }, "test rules")).toThrow(/J99 is not on the board/)
 })
+
+/** centre_west's east bound, a fraction of the depth, from the intent's context.outline_derivation.zones. */
+function centreWestX1(intent: unknown): number {
+  const get = (v: unknown, key: string): unknown => (typeof v === "object" && v !== null && !Array.isArray(v) && key in v ? Object.getOwnPropertyDescriptor(v, key)?.value : undefined)
+  const x1 = get(get(get(get(get(intent, "context"), "outline_derivation"), "zones"), "centre_west"), "x1")
+  if (typeof x1 !== "number") throw new Error(`${INTENT_PATH}: context.outline_derivation.zones.centre_west.x1 is not a number`)
+  return x1
+}
 
 /** The approved rules' orientations.required entries, read for the test above. */
 function orientationEntries(rules: unknown): readonly { readonly refs: readonly string[]; readonly rotation: number; readonly why: string }[] {

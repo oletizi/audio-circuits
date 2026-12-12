@@ -25,11 +25,19 @@ for that file, and it goes back to the owner.
 
 | file | sha256 |
 | --- | --- |
-| floorplan-intent.json | `4c0335bb85be649c1e3f0fe551d2c48ff6e27f085e3924e77798a226e921194f` |
-| placement-rules.json | `83b2e017ba3c449be9f3e81f6e791ca9e5e5c96fb1a2cf10e3e55efabfb2b4e1` |
+| floorplan-intent.json | `f3433b6a510695cfb8c97adb179250b6fd7b0aa6870b19c6670ed2cdd38b2cec` |
+| placement-rules.json | `ed449abe369e7e7bc1a9db2fd7bad101b8e7f20478d0423d42cbcfb8a9be3ebc` |
 | placement-policy.json | `16e8d0c800bc2e2d762125a9480ecf3c6c04f7fab30c99dfc3f413565fdd1076` |
 | route-fab-floor.txt | `fa92d3ebba40f71f934b006dbb9dbfeb8ec8814c4091e8f9de6d922b2f1eb0b0` |
 | h7-seed-bench.kicad_dru | `39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097` |
+
+Which approval each row rests on (the table keeps two columns, because `tools/pcb/approval-record.ts` reads exactly
+`| file | sha256 |`): floorplan-intent.json and placement-rules.json rest on the compact revision's approval, G345 (the
+amendment of 2026-12-11 below, "the compact revision's criteria", and its "Promoted" paragraph); their previous hashes,
+`4c0335bb...` and `83b2e017...`, are the G343 approval's and are at git commit 1b50009c. placement-policy.json and
+route-fab-floor.txt rest on the G343 approval (the amendment headed "APPROVED BY THE OWNER 2026-12-11", G343).
+h7-seed-bench.kicad_dru rests on the G341 amendment, where it was last regenerated; under G343 and under the G345
+promotion `bun circuits/h7-seed-bench/layout/drc-rules.ts` reported it matches the rules it is generated from.
 
 (History: as first recorded on 2026-12-09; later amendments below replace hashes in the table, see the fix-round-1 amendment.) The first four hashes are of the files after one edit made on recording the approval: each file's
 "DRAFT, not approved" status text was replaced by text saying it is reviewed and owner-approved; in

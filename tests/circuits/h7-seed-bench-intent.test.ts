@@ -138,14 +138,30 @@ const overlapsAt = (w: number): readonly string[] => zoneFindings(RAW, BODIES, w
 /** The candidate depths at which no two zones on one face overlap (the engine grades an overlap intent_zone_overlap). */
 const CLEAR_DEPTHS: readonly number[] = DEPTHS.filter((w) => overlapsAt(w).length === 0)
 
-test("below 137.2 every overlap is centre_west's, into seed_side (and at 85 the seed zone), the area codec_pads held having no width; from 140 there is none", () => {
+/**
+ * centre_west's east bound, a fraction of the depth, read from the committed intent (context.outline_derivation.zones):
+ * 0.406 as approved under G343, 0.441 since the compact revision was promoted (G345), so not typed here.
+ */
+const CENTRE_WEST_X1 = ((): number => {
+  const context = RAW["context"]
+  const derivation = isRecord(context) ? context["outline_derivation"] : undefined
+  const zones = isRecord(derivation) ? derivation["zones"] : undefined
+  const zone = isRecord(zones) ? zones["centre_west"] : undefined
+  const x1 = isRecord(zone) ? zone["x1"] : undefined
+  if (typeof x1 !== "number") throw new Error(`${FILE}: context.outline_derivation.zones.centre_west.x1 is not a number`)
+  return x1
+})()
+/** The depth below which centre_west (to CENTRE_WEST_X1 of the depth) runs into seed_side (from 81.5 off the east edge). */
+const OVERLAP_BELOW = 81.5 / (1 - CENTRE_WEST_X1)
+
+test("below the depth where centre_west's column meets seed_side every overlap is centre_west's, into seed_side (and at 85 the seed zone), the area codec_pads held having no width; from the next 5 mm step there is none", () => {
   for (const w of DEPTHS) {
     const found = overlapsAt(w)
-    // at 85 centre_west reaches the seed zone too (0.406 x 85 = 34.5 > 85 - 51.5 = 33.5)
-    if (w < 81.5 / (1 - 0.406)) expect([w, found.some((f) => f.startsWith("centre_west and seed_side overlap")), found.every((f) => f.includes("centre_west"))]).toEqual([w, true, true])
+    // at 85 centre_west reaches the seed zone too (0.406 x 85 = 34.5, 0.441 x 85 = 37.5, either > 85 - 51.5 = 33.5)
+    if (w < OVERLAP_BELOW) expect([w, found.some((f) => f.startsWith("centre_west and seed_side overlap")), found.every((f) => f.includes("centre_west"))]).toEqual([w, true, true])
     else expect([w, found]).toEqual([w, []])
   }
-  expect(CLEAR_DEPTHS[0]).toBe(140)
+  expect(CLEAR_DEPTHS[0]).toBe(Math.ceil(OVERLAP_BELOW / DEPTH_STEP_MM) * DEPTH_STEP_MM)
 }, 60000)
 
 test("beside means within reach: seed_side within 30 of the Seed, the relay driver in the relays' column", () => {
