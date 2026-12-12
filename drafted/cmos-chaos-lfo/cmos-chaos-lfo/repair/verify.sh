@@ -49,7 +49,21 @@ echo "== ERC (kicad-cli sch erc --format json --severity-all)"
 "$kc" sch erc --format json --severity-all -o "$out/erc.json" "$sch" >/dev/null \
   || fail "kicad-cli sch erc exited non-zero on $sch"
 [ -s "$out/erc.json" ] || fail "kicad-cli wrote no ERC report for $sch"
-python3 "$root/draughting/pages/erc_counts.py" "$out/erc.json" || fail "erc_counts.py could not read the ERC report"
+# erc_counts.py PRINTS and always exits 0, so its exit status says only that it could read the
+# report. The ERROR COUNT IS GATED HERE, and this is not a formality: ERC is the only thing in this
+# whole set that fails when the repair's local label on a withheld port net is MISSING. Measured
+# 2026-12-11 - delete that label and netcompare.ts still reports 0 binding differences, because
+# compareSheetToModel compares net member sets and never net names, while ERC goes from 0 errors to
+# 1 `pin_not_connected`. Until this gate existed that error would have been printed and passed over.
+python3 "$root/draughting/pages/erc_counts.py" "$out/erc.json" > "$out/erc.txt" \
+  || fail "erc_counts.py could not read the ERC report"
+cat "$out/erc.txt"
+case "$(head -1 "$out/erc.txt")" in
+  "errors 0,"*) ;;
+  *) fail "ERC reports at least one ERROR (counted above). The warnings are expected and recorded in
+  RECORD.md; an error is not. Read the types printed above against that record before changing the
+  page." ;;
+esac
 
 echo "== selftest"; python3 "$m/selftest.py" | tail -1
 echo "== crossings"; python3 "$m/crossings.py" "$sch" | tail -4

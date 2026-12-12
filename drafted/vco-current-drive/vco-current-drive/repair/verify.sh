@@ -49,7 +49,21 @@ echo "== ERC (kicad-cli sch erc --format json --severity-all)"
 "$kc" sch erc --format json --severity-all -o "$out/erc.json" "$sch" >/dev/null \
   || fail "kicad-cli sch erc exited non-zero on $sch"
 [ -s "$out/erc.json" ] || fail "kicad-cli wrote no ERC report for $sch"
-python3 "$root/draughting/pages/erc_counts.py" "$out/erc.json" || fail "erc_counts.py could not read the ERC report"
+# erc_counts.py PRINTS and always exits 0, so its exit status says only that it could read the
+# report. The ERROR COUNT IS GATED HERE, and this is not a formality: ERC is the only thing in this
+# whole set that fails when the repair's local label on a withheld port net is MISSING. Measured
+# 2026-12-11 - delete that label and netcompare.ts still reports 0 binding differences, because
+# compareSheetToModel compares net member sets and never net names, while ERC goes from 0 errors to
+# 1 `pin_not_connected`. Until this gate existed that error would have been printed and passed over.
+python3 "$root/draughting/pages/erc_counts.py" "$out/erc.json" > "$out/erc.txt" \
+  || fail "erc_counts.py could not read the ERC report"
+cat "$out/erc.txt"
+case "$(head -1 "$out/erc.txt")" in
+  "errors 0,"*) ;;
+  *) fail "ERC reports at least one ERROR (counted above). The warnings are expected and recorded in
+  RECORD.md; an error is not. Read the types printed above against that record before changing the
+  page." ;;
+esac
 
 echo "== selftest"; python3 "$m/selftest.py" | tail -1
 echo "== crossings"; python3 "$m/crossings.py" "$sch" | tail -4
@@ -60,12 +74,30 @@ echo "== label survey"; python3 "$m/label_survey.py" "$sch"
 echo "== paper fit"; python3 "$m/paper_fit.py" "$sch" | tail -3
 echo "== vendored vs installed symbol pins (the lib_symbol_mismatch warnings)"
 cache="$root/build/draw/vco-current-drive/sym-lib-cache"
+# NOT A PIPELINE: `symbol_pins.py | grep` reports grep's exit status, so the comparison's own
+# non-zero exit - which it did not have until 2026-12-11 either - was discarded twice over. Run it
+# to a file, check its status, then read the file.
 if [ -d "$cache" ]; then
-  python3 "$here/symbol_pins.py" "$cache" | grep -E "^[A-Z]|GEOMETRY" \
-    || fail "symbol_pins.py could not compare the vendored symbols against the installed library"
+  python3 "$here/symbol_pins.py" "$cache" > "$out/sympins.txt" || sympins_failed=1
+  grep -E "^[A-Z]|GEOMETRY" "$out/sympins.txt" || true
+  [ "${sympins_failed:-0}" = 0 ] \
+    || fail "symbol_pins.py refused: a vendored symbol's pin geometry DIFFERS from the installed
+  library's, or it could not run. The full output is above. A pin difference is a circuit claim
+  changing under the page, not a cosmetic one."
 else
-  echo "  SKIPPED: $cache is not present - run repair/draft.ts to rebuild it."
+  skipped="vendored vs installed symbol pins"
+  echo "  SKIPPED: $cache is not present - run repair/draft.ts, or replay.sh which runs it."
   echo "  This is a SKIP and not a pass: the lib_symbol_mismatch warnings are unexamined."
 fi
 echo "== counts"; python3 "$root/draughting/pages/counts.py" "$sch"
+
+# A SKIPPED STEP MUST NOT LOOK LIKE A PASSING RUN. The cache above is gitignored (`build/*`), so on
+# a fresh checkout the skip is the DEFAULT, and this script printed "every step ran" under it until
+# 2026-12-11. It now says which step did not run and exits 2 - distinct from 1 so a caller can tell
+# an unrun check from a failed one, and non-zero either way so nothing reads it as a full pass.
+if [ -n "${skipped:-}" ]; then
+  echo "verify.sh: INCOMPLETE - every step ran EXCEPT: $skipped" >&2
+  echo "verify.sh: that step is unrun, not passed. Run repair/draft.ts and re-run this." >&2
+  exit 2
+fi
 echo "verify.sh: every step ran"

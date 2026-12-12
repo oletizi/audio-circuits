@@ -29,8 +29,8 @@ circuit model under `circuits/cmos-chaos-lfo/`, the repository's own draught too
   a step that cannot run stops the script, so a skipped check never looks like a passing one.
 - `sh render.sh` — PDF, SVG and PNG beside the sheet.
 - `sh crop.sh <dir> <out>` — the page cut into the regions a person reads one at a time. A
-  whole-page render at a readable width is not a readable page, and every text collision this page
-  had was found in a crop and invisible in the full view.
+  whole-page render fitted to one screen is not the page a person reads at the bench, and every
+  text collision this page had was found in a crop and invisible in the full view.
 - `sh variants/make.sh <out>` — redraft the arrangement variants the grouping was chosen between.
 
 ## The one deviation, and why it is not a free choice
@@ -49,11 +49,22 @@ change C3: *"A port reaching ONE pin of its block is left out of the intent, bec
 refuses a net with one endpoint; its hierarchical label goes on that pin."* This page is not part of
 a hierarchy, so the label is a **local** label of the net's own name.
 
-`draft.ts` names the withheld net in one place, `WITHHELD_PORT_NETS`, and refuses if that net has
-gone, been renamed, or grown a second pin — and refuses if any **other** net is short. The finished
-page's own netlist export is then compared against the model by `netcompare.ts`, and the label on
-`SW2.2` is the only thing putting `CV_OUT` on that export: if it were missing or on the wrong pin,
-that comparison fails on net membership.
+`draft.ts` declares the withheld net in `WITHHELD_PORT_NETS` and refuses if that net has gone, been
+renamed, or grown a second pin — and refuses if any **other** net is short. The finished page's own
+netlist export is then compared against the model by `netcompare.ts`.
+
+**WHAT THAT COMPARISON COVERS, CORRECTED 2026-12-11.** This passage claimed the label on `SW2.2` was
+*"the only thing putting `CV_OUT` on that export: if it were missing or on the wrong pin, that
+comparison fails on net membership."* **It does not.** `compareSheetToModel` reduces every net to a
+sorted **member** string and compares those (`lib/kicad/sheet-agreement.ts:223-225`, `:484`) — net
+names never enter it. Measured on the committed page: delete the label and `netcompare.ts` still
+reports **binding differences 0**, because the pin becomes a singleton `unconnected-(SW2-B-Pad2)` whose one-member set
+equals the model's own one-member set for the port; **rename** the label and netcompare AND ERC are
+both unchanged from the correct page. What actually covers the withholding, with each guard's reach,
+is written out in `draft.ts`'s module comment and summarised in `RECORD.md`: ERC fails a MISSING
+label (and `verify.sh` now exits non-zero on an ERC error), and `opgen.Wiring._check_withheld` —
+added with this correction — fails a MISNAMED one by binding `layout.py`'s copy of the net and pin
+to the full intent.
 
 **This is the brief's step 3 not working as written, not a shortcut around it.** It is recorded here,
 in `draft.ts`, and in `RECORD.md`, and it applies to the VCO current drive page identically.
@@ -72,9 +83,10 @@ in `draft.ts`, and in `RECORD.md`, and it applies to the VCO current drive page 
 - **No `sym-lib-table` is committed beside this page, deliberately.** The one copperhead writes
   points every library at `${KIPRJMOD}/sym-lib-cache/*.kicad_sym`, and that cache is not committed
   — the staged preamp page committed the table without the cache, so its table resolves to nothing.
-  A table pointing at files that are not there makes KiCad report broken libraries, which is a
-  worse state than the `lib_symbol_issues` warning recorded in `RECORD.md`. The sheet embeds its
-  own `lib_symbols`, so it renders and exports correctly either way.
+  A table pointing at files that are not there makes KiCad report broken libraries; with no table
+  at all the report is the `lib_symbol_issues` warning recorded in `RECORD.md`. Those are the two
+  states, and this page is in the second. The sheet embeds its own `lib_symbols`, so it renders
+  and exports correctly either way.
 - **`verifyPageAgainstModel` is not usable here.** It compares a page against a *committed netlist
   export*, and this circuit has none — it is not a board. Handed the model's own nets it would
   compare `intentFromNetwork`'s output against itself. `netcompare.ts` exports the finished page

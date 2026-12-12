@@ -19,7 +19,7 @@ fail() {
 }
 
 [ -s "$dir/$name.kicad_sch" ] || fail "$dir/$name.kicad_sch does not exist or is empty"
-[ -x "$kc" ] || fail "kicad-cli is not at $kc - it is required here, and a skipped render must not look like a clean one"
+[ -x "$kc" ] || fail "kicad-cli is not at $kc - it is required here, and a skipped render must not look like one that ran"
 
 "$kc" sch export pdf -o "$dir/$name.pdf" "$dir/$name.kicad_sch" >/dev/null 2>&1 \
   || fail "kicad-cli sch export pdf exited non-zero"

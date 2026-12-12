@@ -4,17 +4,26 @@ refuse here rather than reach the sheet.
 This is the one-page sibling of `draughting/pages/page.py`, which does the same job for a block
 page of a multi-page board and CANNOT be used here: its `place_ops` refuses any draft carrying a
 power symbol or flag (a block page draws none, TOOLING.md C3) and its `Wiring` requires exactly
-one label per hierarchical port. A one-page board draws power symbols and, here, exactly one
-label. The checks below are carried over from it deliberately - a segment that is not
-axis-aligned, a zero-length one, a segment ending inside another, a pin on a wire's interior, and
-a wire end on a pin of a different net than the wire is drawn for - because each of those is a
-defect no measurement in the verification set reports.
+one label per hierarchical port. A one-page board draws power symbols, and its labels are LOCAL
+ones: exactly one per net in `label_nets`, which is one net or several depending on the page - the
+CMOS chaos LFO has one, the VCO current drive two. The checks below are carried over from it
+deliberately - a segment that is not axis-aligned, a zero-length one, a segment ending inside
+another, a pin on a wire's interior, and a wire end on a pin of a different net than the wire is
+drawn for - because each of those is a defect no measurement in the verification set reports.
 
-A SECOND COPY OF THIS FILE LIVES BESIDE THE VCO CURRENT DRIVE'S PAGE. Two sightings are not yet a
-pattern (`TOOLING.md`: *"a class of repair earns automation once it has been seen on two boards"*),
-and the run-directory copies of `junction_audit.py` were promoted to `draughting/measure/` only
-once they had converged byte-identical. These two are byte-identical today; promoting them is a
-decision for whoever draws the third one-page board.
+A SECOND COPY OF THIS FILE LIVES BESIDE THE VCO CURRENT DRIVE'S PAGE, AND TWO SIGHTINGS DO EARN
+AUTOMATION. An earlier version of this paragraph cited `TOOLING.md`'s *"a class of repair earns
+automation once it has been seen on two boards. One sighting is not a pattern"* as grounds for NOT
+promoting the file, which inverts it: two is the threshold being met, not an exemption from it.
+The copies survive this pass because promoting them means choosing a home and an import path for a
+ONE-PAGE repair that `draughting/pages/` has no slot for, which is a change to shared tooling
+rather than to these two pages - and the run-directory copies of `junction_audit.py` were promoted
+only once they had converged byte-identical, which these have.
+
+WHAT WAS ACTUALLY MISSING WAS A CHECK, and `tests/circuits/bench-repair-opgen-copies.test.ts` is
+now it: it refuses unless every committed copy of this file is byte-identical. Until 2026-12-11
+nothing detected divergence, so the two could drift apart silently - the defect this branch treats
+as a defect everywhere else.
 
 Coordinates are MILS, sheet coordinates (x east, y south), as akcli takes them.
 """
@@ -122,9 +131,13 @@ class Wiring:
     the sheet and not in the intent) and the pins of any net the intent WITHHOLDS - a port reaching
     one pin, which copperhead refuses to draft. `label_nets` names the nets that must each carry
     exactly one label, on a wire drawn for that net.
+
+    `full_intent_path` is `drawingIntent()`'s OWN output - the intent before anything is withheld -
+    which `draft.ts` writes under `build/draw/` in the same run that produces the draft. It is read
+    only to bind a WITHHELD net's name and pin to the circuit; see `_check_withheld`.
     """
 
-    def __init__(self, pins_path, intent_path, extra_pins, label_nets):
+    def __init__(self, pins_path, intent_path, extra_pins, label_nets, full_intent_path):
         self.pins = json.loads(pathlib.Path(pins_path).read_text())
         intent = json.loads(pathlib.Path(intent_path).read_text())
         self.pin_net = {}
@@ -136,9 +149,56 @@ class Wiring:
                 raise SystemExit(f"wire: {pin} is on {self.pin_net[pin]} in the intent and also given as {net}")
             self.pin_net[pin] = net
         self.label_nets = sorted(label_nets)
+        self._check_withheld(intent, extra_pins, full_intent_path)
         self.no_connect_pins = list(intent["noConnect"])
         self.segments = []   # ((x1, y1), (x2, y2), net)
         self.labels = []     # (name, (x, y), rotation)
+
+    def _check_withheld(self, draft_intent, extra_pins, full_intent_path):
+        """Bind each WITHHELD label net to the circuit model, which nothing else in this repair did.
+
+        A label net absent from the draft intent is a withheld one - a port reaching one pin, which
+        copperhead refuses to draft - and its name and its pin are declared a SECOND time in
+        `layout.py` (`EXTRA_PINS`, `LABEL_NETS`), independently of `draft.ts`'s
+        `WITHHELD_PORT_NETS`. Only `draft.ts`'s copy was bound to the model; nothing compared the
+        two, so a name invented in `layout.py` reached the page unchallenged.
+
+        MEASURED, 2026-12-11, which is why this exists: renaming the committed CMOS chaos LFO
+        page's label to `WRONG_NAME` left `netcompare.ts` at 0 binding differences AND ERC at 0
+        errors - indistinguishable from the correct page. `compareSheetToModel` reduces every net
+        to a sorted MEMBER string and compares those (`lib/kicad/sheet-agreement.ts:223-225` and
+        `:484`), so NET NAMES NEVER ENTER IT, and a one-pin net reads the same whatever its label
+        says. The full intent is the only thing here that knows the model's own name for that net.
+        """
+        drafted = {net["name"] for net in draft_intent["nets"]}
+        withheld = [n for n in self.label_nets if n not in drafted]
+        if not withheld:
+            return
+        path = pathlib.Path(full_intent_path)
+        if not path.is_file():
+            raise SystemExit(
+                f"wire: label_nets names {withheld}, which the draft intent does not carry, so each is a "
+                f"WITHHELD port net - and the full intent is not at {path}. That file is drawn from the "
+                "circuit model and is the only thing binding a withheld net's name and pin to the circuit: "
+                "without it, the name in layout.py is checked against nothing. Run repair/draft.ts, or "
+                "replay.sh which runs it, to write it, and re-run this.")
+        full = {net["name"]: list(net["pins"]) for net in json.loads(path.read_text())["nets"]}
+        for name in withheld:
+            if name not in full:
+                raise SystemExit(
+                    f"wire: label_nets names {name}, and the circuit has no such net ({path} lists "
+                    f"{sorted(full)}). A label naming a net the model does not have is a net that exists only "
+                    "on the page, and no netlist comparison reports it. Correct layout.py - or the circuit "
+                    "changed, and this page has to be redrawn rather than relabelled.")
+            pins = full[name]
+            labelled = sorted(p for p, net in extra_pins.items() if net == name)
+            if len(pins) != 1 or labelled != sorted(pins):
+                raise SystemExit(
+                    f"wire: {name} is withheld from the draft intent, which is only correct while the model "
+                    f"reaches exactly one of its pins and layout.EXTRA_PINS puts its label on that pin. The "
+                    f"model reaches {sorted(pins)}; EXTRA_PINS labels {labelled}. If the net has grown a "
+                    "second endpoint, copperhead can draft it: drop it from draft.ts's WITHHELD_PORT_NETS "
+                    "and from LABEL_NETS, and let a wire replace the label.")
 
     def p(self, ref_pin):
         ref, pin = ref_pin.split(".")
@@ -213,7 +273,11 @@ class Wiring:
                 raise SystemExit(f"wire: label {name} at {at} sits on the end of a wire drawn for {under}")
         named = Counter(name for name, _, _ in self.labels)
         if sorted(named) != self.label_nets or any(n != 1 for n in named.values()):
-            raise SystemExit(f"wire: the labels {dict(named)} are not one per withheld net {self.label_nets}")
+            # NOT "per withheld net": a label_nets entry may be a withheld port net (no wire of its
+            # own in the draft) or a net copperhead DID draft whose label names it where it leaves
+            # the page. The VCO current drive has one of each. `_check_withheld` tells them apart.
+            raise SystemExit(f"wire: the labels {dict(named)} are not exactly one per net in "
+                             f"label_nets {self.label_nets}")
 
         ops = [{"op": "add_wire", "vertices": [list(a), list(b)]} for a, b, _ in self.segments]
         ops += [{"op": "add_junction", "at": list(pt)} for pt in junctions]

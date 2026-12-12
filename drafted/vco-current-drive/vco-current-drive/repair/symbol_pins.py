@@ -15,8 +15,15 @@ what decides whether a wire reaches the base or the collector. This script resol
 alias to its base symbol and compares pin number, position and orientation. Run it whenever that
 warning count changes.
 
+IT EXITS NON-ZERO WHEN ANY GEOMETRY DIFFERS. Until 2026-12-11 it printed `PIN GEOMETRY DIFFERS` and
+exited 0, and `verify.sh` read it through a `grep` pipeline that would have discarded the status
+anyway - so the one check that says whether a `lib_symbol_mismatch` matters could have said it
+matters and been passed over twice. That is the false-green class this repository treats as its
+worst, in the script written to rule one out.
+
 usage: python3 symbol_pins.py <sym-lib-cache-dir>
    e.g. python3 symbol_pins.py build/draw/vco-current-drive/sym-lib-cache
+exit: 0 if every symbol's pin geometry is identical, 1 if any differs.
 """
 import re
 import sys
@@ -45,6 +52,7 @@ def pins(text, name):
     return sorted(out)
 
 
+differing = []
 for lib, name in (("Amplifier_Operational", "TLC272"), ("Diode", "1N4148"), ("Transistor_BJT", "2N3904")):
     i = (INST / f"{lib}.kicad_sym").read_text()
     v = (VEND / f"{lib}.kicad_sym").read_text()
@@ -58,3 +66,13 @@ for lib, name in (("Amplifier_Operational", "TLC272"), ("Diode", "1N4148"), ("Tr
     print(f"  installed : {a}")
     print(f"  copperhead: {b}")
     print("  PIN GEOMETRY IDENTICAL" if a == b else "  PIN GEOMETRY DIFFERS")
+    if a != b:
+        differing.append(f"{lib}:{name}")
+
+if differing:
+    raise SystemExit(
+        f"symbol_pins.py: PIN GEOMETRY DIFFERS for {', '.join(differing)}. The page's embedded "
+        "lib_symbols and the installed library disagree about where a pin number sits, which is a "
+        "circuit claim and not a cosmetic difference: a wire that reached the base on one may reach "
+        "the collector on the other. Compare the two lists printed above, and do not treat the "
+        "page's lib_symbol_mismatch warnings as benign until they agree again.")

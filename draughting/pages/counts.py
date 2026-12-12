@@ -20,14 +20,25 @@ symbols = sheet.symbols()
 #
 # TWO LIBRARY NAMES, because copperhead synthesises its power symbols into a library of its OWN,
 # `copperhead_power:`, and not into KiCad's `power:`. Until 2026-12-11 only `power:` was matched,
-# so EVERY COPPERHEAD-DRAFTED PAGE reported "0 power, 0 flags" while counting those symbols among
-# its PARTS - the six committed Pultec pages, the staged preamp page and the h7 carrier draft all
-# carry `copperhead_power:` lib ids. The failure is the silent kind this repository keeps a
-# catalogue of: a count that is wrong rather than a check that refuses, and it reads as a page
-# with no power symbols on it at all. Found while measuring the CMOS chaos LFO page, whose five
-# kept power symbols appeared nowhere in the counts. A page drawn with KiCad's own `power:`
-# library is unaffected; the test is now a suffix match on the library name, so a third drafter
-# with a third prefix would still be missed, and that is the remaining hole.
+# so a copperhead-drafted page reported "0 power, 0 flags" while counting those symbols among its
+# PARTS. The failure is the silent kind this repository keeps a catalogue of: a count that is wrong
+# rather than a check that refuses, and it reads as a page with no power symbols on it at all.
+# Found while measuring the CMOS chaos LFO page, whose five kept power symbols appeared nowhere in
+# the counts. A page drawn with KiCad's own `power:` library is unaffected.
+#
+# WHICH PAGES THIS CHANGED IS A SET, NOT A SENTENCE, AND THE EARLIER VERSION OF THIS COMMENT GOT IT
+# WRONG - it said "the six committed Pultec pages, the staged preamp page and the h7 carrier
+# draft". There are FIVE committed Pultec pages under `drafted/`, and `drafted/h7-platform/
+# h7-carrier/carrier.kicad_sch` is UNCHANGED: it matches the text `copperhead_power:` only inside
+# its own `lib_symbols` cache and carries zero instances of such a symbol, which is exactly the
+# distinction this counter is about. The criterion, which does not go stale, is: a page's output
+# changes iff it holds at least one SYMBOL INSTANCE whose lib_id names a library in POWER_LIBS.
+# To re-derive the set rather than trust a list:
+#   for f in $(git ls-files '*.kicad_sch'); do python3 draughting/pages/counts.py "$f"; done
+#
+# The match is EXACT MEMBERSHIP of the library part of the lib_id in POWER_LIBS - not a suffix
+# match, which is what this comment used to call it. A third drafter with a third library name is
+# still missed, and that is the remaining hole; it is a hole in the whitelist, not in the test.
 POWER_LIBS = ("power", "copperhead_power")
 
 

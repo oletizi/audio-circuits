@@ -9,8 +9,8 @@
 # WHAT THE MEASUREMENTS ARE NOT. They are numbers, and `EVALUATING-DRAWINGS.md` is explicit that an
 # automated check is peripheral and may never approve or rank a drawing. They are reported so the
 # reviewer can see what was traded, not to settle anything. RECORD.md says what was taken and what
-# the trade was; it does not say one variant was better than another, because this writer is not a
-# qualified reviewer of either.
+# the trade was; it does not rank the variants, because this writer is not a qualified reviewer of
+# any of them.
 #
 # usage: sh make.sh <out-dir>
 set -eu

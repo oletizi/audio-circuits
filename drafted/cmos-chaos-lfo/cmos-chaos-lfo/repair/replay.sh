@@ -7,8 +7,18 @@
 # fails, the committed page can no longer be remade from the model and the repair as recorded, and
 # that is a finding, not a nuisance - find out which step moved before changing anything.
 #
-# It does NOT write into the committed directory. The scratch copy it builds is left behind so the
-# two can be diffed when they differ.
+# IT DOES WRITE INTO THE COMMITTED DIRECTORY, AND THIS COMMENT SAID THE OPPOSITE UNTIL 2026-12-11.
+# The sheet it builds is a scratch copy, left behind so the two can be diffed when they differ - but
+# `repair.py` writes its op-lists (`01-place.json`, `02-wire.json`, `02-wire.nets.json`) and
+# `pins.json` beside ITSELF, which is this committed directory, because those files are the
+# committed record of the repair (TOOLING.md step 5.5). On an unmodified page they are rewritten
+# identically and `git status` stays clean, which is why the false claim went unnoticed.
+#
+# THE TRAP, measured: every op-list carries a `target_file` field holding the sheet's FILE NAME, so
+# running `repair.py` against a scratch sheet under any other name silently rewrites a committed
+# artifact with that name in it. Found while falsifying a guard on a copy called `case.kicad_sch`.
+# Run `repair.py` by hand only on a sheet named exactly as the committed one, and check
+# `git status` on this directory afterwards.
 #
 # usage: sh replay.sh [<scratch-dir>]        default: a fresh mktemp -d
 set -eu

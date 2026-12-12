@@ -84,7 +84,11 @@ intent_path = HERE / "intent.json"
 if not intent_path.is_file():
     raise SystemExit(f"repair: {intent_path} is missing - it is the intent the draft was made from, "
                      "copied here by replay.sh, and every wire end is checked against it")
-w = opgen.Wiring(pins_path, intent_path, layout.EXTRA_PINS, layout.LABEL_NETS)
+# The FULL intent - `drawingIntent()`'s own output, written by draft.ts in the same run - is passed
+# as well as the draft intent. It is what binds a WITHHELD net's name and pin to the circuit model,
+# and nothing else in this repair did: see opgen.Wiring._check_withheld for the measurement.
+full_intent_path = ROOT / "build" / "draw" / f"{HERE.parent.name}.intent.json"
+w = opgen.Wiring(pins_path, intent_path, layout.EXTRA_PINS, layout.LABEL_NETS, full_intent_path)
 layout.wire(w)
 wire_path = HERE / "02-wire.json"
 wire_path.write_text(w.op_list(sheet.name, layout.TITLE, layout.DATE, layout.REV, layout.COMMENT1,

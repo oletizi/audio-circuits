@@ -72,8 +72,19 @@ re-runs; none is a transcription that cannot be checked.
   `(extends ...)` ALIASES** — `TLC272` extends `LM2904`, `1N4148` extends `1N4001`, `2N3904`
   extends `Q_NPN_EBC` — while the vendored cache expands each one inline, so the bodies differ
   textually. **`repair/symbol_pins.py` resolves the alias and compares pin number, position and
-  orientation: all three are identical, and it runs in `verify.sh` on every pass** rather than
-  being asserted here. The pins are the only part of a symbol that carries a circuit claim.
+  orientation: all three are identical** when it last ran, rather than being asserted here. The pins
+  are the only part of a symbol that carries a circuit claim.
+
+  **IT DOES NOT RUN ON EVERY PASS, AND THIS RECORD SAID IT DID.** It compares the page against
+  copperhead's vendored `sym-lib-cache/`, which lives under `build/` and is **gitignored**
+  (`.gitignore:6`), so on a fresh checkout it is absent and the step is SKIPPED — the default, not
+  the exception. Two further defects found with it, both fixed 2026-12-11: `symbol_pins.py` printed
+  `PIN GEOMETRY DIFFERS` and **exited 0**, and `verify.sh` read it through a `grep` pipeline that
+  reported grep's status rather than its own, so a real difference could have been printed and
+  passed over twice. `symbol_pins.py` now exits 1 on any difference, `verify.sh` checks its status
+  before reading its output, and a skipped run makes `verify.sh` exit **2** naming the unrun step
+  instead of printing that every step ran. To make the step run: `bun repair/draft.ts`, or
+  `sh repair/replay.sh`, which rebuilds the cache.
 - **1 × `isolated_pin_label`**, *"Label connected to only one pin"*. This is `CV_IN` on `RV5.3`,
   and it is the direct and expected consequence of the deviation below: the port reaches one pin
   because the circuit carries no connector component. A page without this warning would mean the
@@ -166,8 +177,32 @@ a connector component.
 
 `CV_IN` is therefore withheld from the intent copperhead is given, and the repair puts a local label
 of that name on `RV5.3` — the mechanism `TOOLING.md` design change C3 already states for this exact
-refusal. `repair/draft.ts` names the withheld net in one place and refuses if the circuit changes
-under it; `repair/netcompare.ts` is what proves the net came back.
+refusal.
+
+**WHAT CHECKS THAT, CORRECTED 2026-12-11.** This paragraph said *"`repair/netcompare.ts` is what
+proves the net came back"*, and **that was false** — the task review found it and the measurements
+below were taken on the committed page to settle it:
+
+| the committed page, altered | `netcompare.ts` | ERC |
+| --- | --- | --- |
+| unaltered | binding differences 0 | 0 errors |
+| `CV_IN` label **deleted** | binding differences 0 | **1 error `pin_not_connected`** |
+| `CV_IN` label **renamed** `WRONG_NAME` | binding differences 0 | 0 errors |
+
+`compareSheetToModel` reduces every net to a sorted **member** string and compares those
+(`lib/kicad/sheet-agreement.ts:223-225`, `:484`), so net names never enter it; with the label gone
+the pin is a singleton `unconnected-(RV5-Pad3)`, whose one-member set equals the model's own
+one-member set for the port. So netcompare says which pins share a net and nothing about what a net
+is called. **ERC is what a missing label fails**, and `repair/verify.sh` now exits non-zero on a
+non-zero ERC error count instead of printing it. **Nothing caught the misnamed label**, so a guard
+was added: `repair/opgen.py`'s `Wiring._check_withheld` refuses unless a withheld label net is a net
+of the model reaching exactly the pin `layout.EXTRA_PINS` labels, read from the full intent. It
+covers `CV_IN` and not `VCO_DRIVE`, which copperhead drafts; the reach of each guard is written out
+in `repair/draft.ts`'s module comment.
+
+No production code was changed for the withholding itself; the guard and the ERC gate are in this
+page's own `repair/`, and `tests/circuits/bench-repair-opgen-copies.test.ts` was added so the two
+copies of `opgen.py` cannot drift apart unnoticed.
 
 ## A tooling defect found, misdiagnosed, and corrected while drawing this page
 
@@ -184,3 +219,37 @@ evidence about the tool it guards.
 A separate defect, in `draughting/pages/counts.py`, is at commit `ce6ba592`: it matched only
 KiCad's `power:` library, so every copperhead-drafted page in the repository reported `0 power,
 0 flags`. The figures in this file are post-fix.
+
+## This page is in no test and in no `make check` arm
+
+**Its agreement with the model is proven only by a script a person runs by hand**, and that is a gap
+rather than a decision. The two registries that would otherwise cover it are keyed by BOARD:
+
+- `tests/circuits/drafted-kicad-round-trip.test.ts:59` — re-exports every committed page with the
+  real `kicad-cli` and compares it against the board model.
+- `tests/circuits/drafted-render-binding.test.ts:29` — binds each committed render to its sheet.
+
+This circuit is deliberately not a board (see the deviation above), so neither enumerates it, and
+nothing invokes `repair/verify.sh` or `repair/replay.sh` automatically. **Until that closes, a
+change anywhere near this page or its model needs both run by hand:**
+
+```
+sh drafted/<circuit>/<board>/repair/verify.sh drafted/<circuit>/<board>
+sh drafted/<circuit>/<board>/repair/replay.sh
+```
+
+`verify.sh` says the committed bytes still agree with the model and still pass ERC; `replay.sh` says
+the committed bytes can still be remade from the model. Neither is a judgement of the drawing.
+
+**A way to close it without declaring these circuits boards, proposed and NOT implemented**, because
+the ruling that they are not boards stands and this is not the task's to decide: the round-trip test
+enumerates boards to find a page and a model. It could instead take a list of `{sheet, model}` pairs
+to which the board-derived ones are appended — the bench pages supply their own pair directly, with
+no board entry, no `perfboard.json` and no change to what a board-enumerating sweep sees. **Cost, as
+far as this writer can see it:** the test's fixture plumbing changes shape, so every board page's
+row moves through a new code path and the change has to be shown not to weaken what it already
+proves; `verifyPageAgainstModel` is unusable for these two pages (it wants a committed netlist
+export, which only a board has), so the pair's comparison would have to be `compareSheetToModel`,
+which is what `repair/netcompare.ts` already calls — two comparison paths to keep in step. Whether
+that is worth it is not this writer's call, and the gap is recorded here so the next reader meets it
+at the page rather than in a plan file.

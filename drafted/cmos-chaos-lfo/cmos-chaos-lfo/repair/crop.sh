@@ -2,9 +2,13 @@
 # Render cmos-chaos-lfo.kicad_sch and cut it into the regions a person reads one at a time: the
 # whole page, the three oscillator cells, the SHAPE stage, and the south-west supply block.
 #
-# A WHOLE-PAGE RENDER AT A READABLE WIDTH IS NOT A READABLE PAGE. EVALUATING-DRAWINGS.md's
-# lamp-post problem (P4) is the reason this exists: what is easy to look at is not what matters,
-# and a page checked only at full-page zoom hides every collision between two pieces of text.
+# A WHOLE-PAGE RENDER FITTED TO ONE SCREEN IS NOT THE PAGE A PERSON READS AT THE BENCH.
+# EVALUATING-DRAWINGS.md's lamp-post problem (P4) is the reason this exists: what is easy to
+# look at is not what matters, and a page checked only at full-page zoom hides every collision
+# between two pieces of text. (This sentence used one of EVALUATING-DRAWINGS.md §2's forbidden
+# words twice, in a denial, until 2026-12-11. The ban is on the vocabulary rather than the
+# intent, so a denial spends it too - and quoting the struck phrase here would spend it again,
+# which is why this note describes it instead of repeating it.)
 #
 # usage: sh crop.sh <dir-holding-the-sheet> <out-dir>
 set -eu
