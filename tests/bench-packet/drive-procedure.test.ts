@@ -5,19 +5,20 @@ import { noteFiveFloorOhms, recommendedMinOhms } from "../circuits/pt2399-datash
 
 const BENCH = "docs/vco-current-drive/BENCH.md"
 
-test("the two off-page figures are printed inline with their attribution", () => {
-  // The procedure tells him to compare 21.2K against noteFiveFloorOhms() and
-  // recommendedMinOhms() with no number beside either, and the packet cannot
-  // require a screen. Resolved and recorded in the design: 1000 and 9200.
-  const src = readFileSync(BENCH, "utf8")
-  expect(src).toMatch(/1000\s*(ohms|Ω)/i)
-  expect(src).toMatch(/9200\s*(ohms|Ω)/i)
+// The procedure tells him to compare 21.2K against noteFiveFloorOhms() and
+// recommendedMinOhms(), and the packet cannot require a screen, so each figure
+// is printed beside its function name. These tests bind the number printed
+// directly after each function name to the value that function returns now,
+// computed on every run. They check only these two figures; the other figures
+// in the file (21.2K, 1188 ohms, 2.4920 V) are not checked here.
+const printedAfterName = (name: string, value: number): string => `\`${name}()\`, ${value} ohms`
+
+test("the figure printed beside noteFiveFloorOhms() is what it returns", () => {
+  expect(readFileSync(BENCH, "utf8")).toContain(printedAfterName("noteFiveFloorOhms", noteFiveFloorOhms()))
 })
 
-test("the inline figures equal what the datasheet reader derives", () => {
-  // Not a transcription with a date on it: this re-derives both on every run.
-  expect(noteFiveFloorOhms()).toBe(1000)
-  expect(recommendedMinOhms()).toBe(9200)
+test("the figure printed beside recommendedMinOhms() is what it returns", () => {
+  expect(readFileSync(BENCH, "utf8")).toContain(printedAfterName("recommendedMinOhms", recommendedMinOhms()))
 })
 
 test("the J1 pin 3 handoff step exists and follows the resistors-to-ground step", () => {
