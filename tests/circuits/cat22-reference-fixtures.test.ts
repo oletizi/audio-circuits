@@ -3,10 +3,13 @@ import * as fs from "node:fs"
 import * as path from "node:path"
 import { CURVE_IDS, validateFixture } from "../../circuits/cat22/reference/format.ts"
 
+// The gain-stage fitting-data fixture is written by a later task; C1-C6 are the reference curves.
+const REFERENCE_CURVES = CURVE_IDS.filter((c) => c !== "gain-stage")
+
 const DIR = path.resolve(import.meta.dir, "../../circuits/cat22/reference/fixtures")
 
 describe("written fixtures", () => {
-  for (const curve of CURVE_IDS) {
+  for (const curve of REFERENCE_CURVES) {
     test(`${curve}.json validates as a ${curve} fixture`, () => {
       const fixture = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, `${curve}.json`), "utf8")))
       expect(fixture.curve).toBe(curve)
@@ -26,7 +29,7 @@ describe("written fixtures", () => {
   })
 
   test("provenance level reference and card state carry the corrected text", () => {
-    for (const curve of CURVE_IDS) {
+    for (const curve of REFERENCE_CURVES) {
       const { provenance } = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, `${curve}.json`), "utf8")))
       expect(provenance.levelReference).toContain("dBV")
       expect(provenance.levelReference).toContain("Dolby Level")

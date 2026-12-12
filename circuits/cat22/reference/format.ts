@@ -2,7 +2,7 @@
 // shares, a validator that throws naming the path to a defect, and the JSON writer.
 import * as fs from "node:fs"
 
-export const CURVE_IDS = ["C1", "C2", "C3", "C4", "C5", "C6"] as const
+export const CURVE_IDS = ["C1", "C2", "C3", "C4", "C5", "C6", "gain-stage"] as const
 export type CurveId = typeof CURVE_IDS[number]
 
 export const VARIANT_IDS = [
@@ -29,6 +29,7 @@ export const CURVE_COORDINATES: Readonly<Record<CurveId, readonly string[]>> = {
   C4: ["inputDbv"],
   C5: [],
   C6: ["frequencyHz"],
+  "gain-stage": ["band", "frequencyHz"],
 }
 
 export interface Tolerance {
@@ -42,6 +43,14 @@ export interface Tolerance {
 
 export type Analysis = "small-signal AC" | "transient, settled" | "transient, level step" | "derived"
 export type EvidenceClass = "Documented" | "Derived" | "Estimated"
+
+export const VALIDATION_CLASSES = [
+  "Reconstruction agreement", "fitting data (not an acceptance curve)",
+] as const
+export type ValidationClass = typeof VALIDATION_CLASSES[number]
+
+export const FITTING_DATA_CLASS: ValidationClass = "fitting data (not an acceptance curve)"
+export const FITTING_DATA_CURVE: CurveId = "gain-stage"
 
 export interface ModelInput {
   readonly name: string
@@ -61,7 +70,7 @@ export interface Provenance {
     readonly settling: string | null
   }
   readonly modelInputs: readonly ModelInput[]
-  readonly validationClass: "Reconstruction agreement"
+  readonly validationClass: ValidationClass
   readonly cardState: string
   readonly levelReference: string
 }
@@ -154,7 +163,7 @@ function validateProvenance(v: unknown, at: string): Provenance {
         provenance: str(mi.provenance, `${at}.modelInputs[${i}].provenance`),
       }
     }),
-    validationClass: oneOf(p.validationClass, ["Reconstruction agreement"], `${at}.validationClass`),
+    validationClass: oneOf(p.validationClass, VALIDATION_CLASSES, `${at}.validationClass`),
     cardState: str(p.cardState, `${at}.cardState`),
     levelReference: str(p.levelReference, `${at}.levelReference`),
   }
@@ -228,12 +237,24 @@ export function validateFixture(value: unknown): Fixture {
     if (seen.has(key)) fail(`series[${i}]`, `duplicate variant and coordinates (${key})`)
     seen.add(key)
   })
+  const provenance = validateProvenance(f.provenance, "provenance")
+  const isFitting = curve === FITTING_DATA_CURVE
+  if (isFitting && provenance.validationClass !== FITTING_DATA_CLASS) {
+    fail("provenance.validationClass", `curve ${curve} requires "${FITTING_DATA_CLASS}", got "${provenance.validationClass}"`)
+  }
+  if (!isFitting && provenance.validationClass === FITTING_DATA_CLASS) {
+    fail("provenance.validationClass", `"${FITTING_DATA_CLASS}" is only for curve ${FITTING_DATA_CURVE}, not ${curve}`)
+  }
+  const tolerances = arr(f.tolerances, "tolerances").map((t, i) => validateTolerance(t, `tolerances[${i}]`))
+  if (tolerances.length === 0 && !isFitting) {
+    fail("tolerances", `curve ${curve} requires at least one tolerance; only ${FITTING_DATA_CURVE} may have none`)
+  }
   return {
     format: "cat22-reference-curve",
     curve,
     quantity: str(f.quantity, "quantity"),
-    provenance: validateProvenance(f.provenance, "provenance"),
-    tolerances: arr(f.tolerances, "tolerances").map((t, i) => validateTolerance(t, `tolerances[${i}]`)),
+    provenance,
+    tolerances,
     series,
     notes: arr(f.notes, "notes").map((n, i) => str(n, `notes[${i}]`)),
   }

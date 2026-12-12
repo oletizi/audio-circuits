@@ -135,7 +135,10 @@ describe("c5CheckNote", () => {
       internalCorrectnessOnly: false, columns: C3_COLUMNS, rows,
     })
     return {
-      format: "cat22-reference-curve", curve: "C3", quantity: "gain", tolerances: [], notes: [],
+      format: "cat22-reference-curve", curve: "C3", quantity: "gain", notes: [],
+      tolerances: [{
+        quantity: "gain", plusMinus: 0.5, unit: "dB", appliesTo: "stock", status: "provisional", note: "n",
+      }],
       provenance: buildProvenance({
         analysis: "transient, settled", stimulus: "sine", settling: "20 cycles",
         measurementCommit: "abc1234", writerCommit: "def5678",
