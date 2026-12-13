@@ -23,7 +23,8 @@ model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-seed-stack-audi
   board (both arrive through the header from the power board; on the bench, VA_PROTO's regulator was on another page of
   the same board). Its `.kicad_pro` excludes seven `label_dangling` errors on root stub labels, each a declared allowance
   in `repair/tools/erc-allowances.ts` under CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (`docs/h7-seed-stack/decisions.md`,
-  drafted by Task 4 for the controller): 3V3_PU, VIN_MOD, VREF_A, V_COIL, V_LED, V_MIDI and power_VIN_JACK reach this
+  adopted by the plan 2 controller on the condition that each allowance names its net and board, which
+  `tests/circuits/h7-seed-stack-allowances.ts` holds): 3V3_PU, VIN_MOD, VREF_A, V_COIL, V_LED, V_MIDI and power_VIN_JACK reach this
   board only through its header, each on two header pins.
 
 The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` reaches every sha256 below from a fresh

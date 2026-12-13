@@ -1,7 +1,8 @@
 """Put named units of multi-unit parts back to rotation 0, unmirrored, in a make-draw draft, IN PLACE.
 
-Copied unchanged from the bench's (`drafted/h7-seed-bench/h7-seed-bench/repair/tools/unit_transform.py`) for the h7 Seed
-stack's boards (plan 2, Tasks 4-8), whose audio_out and io drafts are the bench's; "this board" below is the bench.
+The bench's (`drafted/h7-seed-bench/h7-seed-bench/repair/tools/unit_transform.py`), its code unchanged and this
+paragraph added, for the h7 Seed stack's boards (plan 2, Tasks 4-8), whose audio_out and io drafts are the bench's;
+"this board" below is the bench.
 
 Why: `draughting/pages/page.py`'s `place_ops` places a multi-unit part unit by unit with akcli's
 `move_component`, and akcli 0.22.0's `set_component_transform` takes no unit, so a unit copperhead's

@@ -23,6 +23,7 @@ import { children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 import type { Network } from "../../lib/model/index.ts"
 import { moduleRepoRoot } from "../../tools/perfboard/repo-root.ts"
 import { registerDraftedProjectTests } from "./drafted-project.ts"
+import { declaredPassThroughLabels, PASS_THROUGH_RULING, passThroughBusNets, passThroughProblems } from "./h7-seed-stack-allowances.ts"
 
 export interface StackBoardUnderTest {
   /** The board's name, `h7-seed-stack-<board>` (its `boards/` and drafted directory). */
@@ -117,4 +118,26 @@ export function registerStackBoardTests(spec: StackBoardUnderTest): void {
       expect(differingLines(bench, ours)).toEqual([`8: (title "h7-seed-bench: ${page}") | (title "${board}: ${page}")`])
     })
   }
+
+  const table = path.join(dir, "repair", "tools", "erc-allowances.ts")
+
+  test(`${board}: the allowances under ${PASS_THROUGH_RULING} are exactly the board's pass-through bus nets`, async () => {
+    const network = spec.network()
+    const declared = await declaredPassThroughLabels(table)
+    expect(passThroughProblems(network, declared)).toEqual([])
+    expect(declared.map((a) => a.net).sort()).toEqual(passThroughBusNets(network))
+  })
+
+  test(`${board}: an allowance on a net outside that set, or a missing one, is refused - the controls for the equality above`, async () => {
+    const network = spec.network()
+    const declared = await declaredPassThroughLabels(table)
+    const wanted = new Set(passThroughBusNets(network))
+    const outside = Object.values(network.ports).find((net) => !wanted.has(net))
+    if (outside === undefined) throw new Error(`${board}: every port is a pass-through bus net, so the control has no net to try`)
+    const extra = { ruling: PASS_THROUGH_RULING, sheet: "/", type: "label_dangling", label: outside, net: outside }
+    expect(passThroughProblems(network, [...declared, extra])).toEqual([`allowance on ${outside}: not a pass-through bus net of this board`])
+    const [first, ...rest] = declared
+    if (first === undefined) throw new Error(`${board}: no allowance under ${PASS_THROUGH_RULING} to remove`)
+    expect(passThroughProblems(network, rest)).toEqual([`pass-through bus net ${first.net}: no allowance`])
+  })
 }

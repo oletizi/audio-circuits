@@ -22,7 +22,8 @@ block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-se
 - **The root** is `assemble-root.ts`'s fixed arrangement. It carries no PWR_FLAG: no pin on the board is a power input
   (`repair/tools/pwr-flag-homes.ts`). Its `.kicad_pro` excludes six `label_dangling` errors on root stub labels, each a
   declared allowance in `repair/tools/erc-allowances.ts` under CR-STACK-ROOT-BUS-PASS-THROUGH-ERC
-  (`docs/h7-seed-stack/decisions.md`, drafted by Task 4 for the controller): 3V3_PU, VA_PROTO, V_COIL, V_LED, V_MIDI and
+  (`docs/h7-seed-stack/decisions.md`, adopted by the plan 2 controller on the condition that each allowance names its
+  net and board, which `tests/circuits/h7-seed-stack-allowances.ts` holds): 3V3_PU, VA_PROTO, V_COIL, V_LED, V_MIDI and
   power_VIN_JACK reach this board only through its header, each on two header pins.
 
 The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` reaches every sha256 below from a fresh

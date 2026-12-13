@@ -323,9 +323,13 @@ CR-STACK-BUS, the extender and parked observations (final review of plan 1)
 
 CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (plan 2 Task 4)
 
-Label: drafted by the plan 2 Task 4 implementer, for the controller to adopt or reject, as the pedal's
-CR-PEDAL-ROOT-MIDI-PIN4-ERC was (`docs/h7-platform/decisions.md`). Until it is adopted, the allowances that cite it rest
-on a proposal.
+Label: drafted by the plan 2 Task 4 implementer and adopted by the plan 2 controller (the plan's ledger ruling, Task 4),
+as the pedal's CR-PEDAL-ROOT-MIDI-PIN4-ERC was (`docs/h7-platform/decisions.md`), on one condition: each allowance names
+its net and its board, never a class of nets. The condition is held by a test, not by review:
+`tests/circuits/h7-seed-stack-allowances.ts`, run for every drafted stack board by `tests/circuits/h7-seed-stack-drafted.ts`,
+derives the board's pass-through bus nets (a) and (b) below from its drawing network and requires the board's allowances
+under this ruling to be exactly those nets, one each, with controls that an allowance outside the set and a missing one
+are both refused.
 
 What was measured: on each stack board's assembled root, `kicad-cli sch erc` (10.0.5), every sheet, reported
 `label_dangling` errors on `/` and on no other sheet, one per root stub label of a bus net that (a) is bound to the
@@ -338,7 +342,10 @@ more pins, and as `isolated_pin_label` when it has one. Task 3's one-block-root 
 
 Decides: each such net is one ROOT LABEL allowance (`RootLabelAllowance`, `draughting/pages/erc-allowances.ts`) in the
 board's `repair/tools/erc-allowances.ts`, sheet `/`, type `label_dangling`, keyed in the root's `.kicad_pro` by
-`kicad-pro.ts`; the model check holds each to the cause (a board port bound to exactly one block). Each entry says why
+`kicad-pro.ts`. The shared model check (`rootLabelProblems`, `draughting/pages/erc-allowances.ts`) holds each only to a
+board port bound to exactly one block, which a net bound to the board's own block alone would also pass; it does not
+check that the block is `bus`, that the net is a bus net, or the pin count. Conditions (a) and (b) are held by the stack
+test named in the label above. Each entry says why
 the net reaches only the header on that board: every board carries all 61 bus nets (plan 2 decision 1; the bus is
 `circuits/h7-seed-stack/bus.ts`, approved G349 and kept G350), so a supply or signal another board makes or uses passes
 through this board's header and reaches no part of its own.
