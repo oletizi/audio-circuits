@@ -29,8 +29,8 @@ const SAMTEC_F212 =
  * test holds every audio and USB data pin's ground to its own part, so no pin relies on a neighbour across the gap.
  */
 export const BUS_HEADER_PARTS = [
-  { mpn: "ESQ-120-14-G-D", columns: 20 },
-  { mpn: "ESQ-119-14-G-D", columns: 19 },
+  { mpn: "ESQ-120-14-G-D", columns: 20, footprint: "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical" },
+  { mpn: "ESQ-119-14-G-D", columns: 19, footprint: "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical" },
 ] as const
 
 export const BUS_HEADER: BusHeader = {
@@ -100,6 +100,21 @@ export const BUS_PINS: readonly BusPin[] = COLUMNS.flatMap(([odd, even], i) => [
   { pin: 2 * i + 1, net: odd },
   { pin: 2 * i + 2, net: even },
 ])
+
+/**
+ * Where a bus pin physically is: which header part (1-based, in `BUS_HEADER_PARTS` order) and that part's own pin number.
+ * The one mapping; every board's and the extender's connector components read it. Part 1 holds bus pins 1 to 2 x its
+ * columns, part 2 the pins after, each renumbered from 1 as its own part numbers them.
+ */
+export function busPinPlacement(pin: number): { readonly part: number; readonly pin: number } {
+  let first = 1
+  for (let i = 0; i < BUS_HEADER_PARTS.length; i++) {
+    const count = BUS_HEADER.rows * BUS_HEADER_PARTS[i].columns
+    if (pin >= first && pin < first + count) return { part: i + 1, pin: pin - first + 1 }
+    first += count
+  }
+  throw new Error(`busPinPlacement: bus pin ${pin} is outside the header's 1 to ${first - 1}; use a pin number from BUS_PINS (circuits/h7-seed-stack/bus.ts)`)
+}
 
 const classesOf = (cls: BusLineClass, nets: readonly string[]): Record<string, BusLineClass> =>
   Object.fromEntries(nets.map((n) => [n, cls]))
