@@ -1079,6 +1079,28 @@ controller rulings R37a-R37l (`docs/h7-seed-bench/decisions.md` CR-BENCH-G343) t
 
 ---
 
+## h7-seed-stack, the stack's boards, one project per board, copperhead drafts repaired with akcli
+
+Each stack board is its own project under `drafted/h7-seed-stack/<board>/` (h7 Seed stack plan 2,
+`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`); each board's `RECORD.md` and `repair/` have the
+detail, and its `repair/replay.sh` reaches every sha256 there. Pages are shown one per message as the 600 dpi PNG render
+of the committed sheet, each message carrying only the question *"What is your verdict on this page of the h7 Seed
+stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
+
+### h7-seed-stack-seed, `seed.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-seed/seed.kicad_sch` sha256
+  `c6933d2a1a9e3eb542cf21a48266769829332c565470334fbc8b51bbfbfd178c` (committed by `5257074d`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-seed/seed.png` (sha256
+  `d2fe0d26d858bd5c368823d0071270820e2355d88417a9732ca27d5209202f17`), with the question for the seed board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+**WHAT THESE ENTRIES DO NOT CLAIM.** A verdict on a drawing, not a clearance of the stack's circuit or of the controller
+rulings the pages rest on (`docs/h7-seed-stack/decisions.md`); each stays the controller's, and the owner may override it.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.
