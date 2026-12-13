@@ -12,6 +12,7 @@
  * - the step is idempotent, and a changed anchor moves only that part.
  */
 import { describe, expect, test } from "bun:test"
+import { pausedBoxTest } from "../support/box-paused.ts"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -108,12 +109,12 @@ describe("the outline", () => {
 })
 
 describe("anchors and board-only footprints", () => {
-  test("every anchor is at its pose, on its side, locked", () => {
+  pausedBoxTest("every anchor is at its pose, on its side, locked", () => {
     // 25 main-board anchors, SW7 and SW8, and since ruling R26 the hung boards' lead pads J13 and J15
     expect(geometry.anchors.length).toBe(29)
     expect(anchorMismatches(text(), BOARD, geometry.anchors)).toEqual([])
   })
-  test("the owner-placed J1 and J2 are at the poses recorded from their hand placement (plan 2 Task 6b), and a move is caught", () => {
+  pausedBoxTest("the owner-placed J1 and J2 are at the poses recorded from their hand placement (plan 2 Task 6b), and a move is caught", () => {
     expect(OWNER_PLACED).toEqual((["J1", "J2"] as const).map((ref) => {
       const s = OWNER_SOCKETS[ref]
       return { ref, x: s.x, y: s.y, rotation: s.rotation, side: s.side }
@@ -251,7 +252,7 @@ describe("the hand-off", () => {
    * idempotence is held on its own output - written once, written again, the same bytes - and what writing it on the
    * owner's board may change is held separately: no anchored and no owner-placed footprint moves.
    */
-  test("writing the geometry again changes nothing; it moves no anchored or owner-placed part; a changed anchor moves only that part", () => {
+  pausedBoxTest("writing the geometry again changes nothing; it moves no anchored or owner-placed part; a changed anchor moves only that part", () => {
     onCopy((board) => {
       const committed = text()
       writeBoardGeometry(board, config.basename, geometry, config.projectLibraries)
@@ -268,7 +269,7 @@ describe("the hand-off", () => {
     })
   }, 240000)
 
-  test("a board where an owner-placed part has moved is refused, and nothing is written", () => {
+  pausedBoxTest("a board where an owner-placed part has moved is refused, and nothing is written", () => {
     onCopy((board) => {
       const j2 = OWNER_PLACED.find((p) => p.ref === "J2")
       if (j2 === undefined) throw new Error("no owner-placed J2")

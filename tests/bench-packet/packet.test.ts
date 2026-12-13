@@ -1,8 +1,8 @@
 import { test, expect, beforeAll, afterAll, setDefaultTimeout } from "bun:test"
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
-import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { defaultKicadCli } from "../../lib/kicad/install.ts"
 import { defaultHtmlToPdf } from "../../tools/guide/browser-install.ts"
 import { defaultPdfMerge } from "../../tools/guide/pdf-merge-install.ts"
@@ -29,10 +29,25 @@ const TOOLS: PacketTools = {
   sheets: Object.fromEntries(CIRCUITS.map((c) => [c.name, c.sch])),
 }
 
-const WORK = mkdtempSync(join(tmpdir(), "bench-packet-test-"))
+const WORK = freshTempScratch("bench-packet-test-")
 let counter = 0
 const freshDir = (): string => join(WORK, `run-${counter++}`)
-afterAll(() => rmSync(WORK, { recursive: true, force: true }))
+
+/**
+ * A fresh run directory that already EXISTS.
+ *
+ * `printParts` writes into the directory it is handed and does not create it -
+ * only `assemble` calls `mkdirSync` - so a site that hands `printParts` a path
+ * must make it first. `freshDir` deliberately does not, because two tests below
+ * assert that nothing was published to a directory a failed run was given.
+ */
+const freshMadeDir = (): string => {
+  const dir = freshDir()
+  mkdirSync(dir, { recursive: true })
+  return dir
+}
+
+afterAll(cleanUpTempScratch)
 
 function script(name: string, body: string): string {
   const path = join(WORK, name)
@@ -91,7 +106,7 @@ test("the cover names the kicad-cli version that exported the pages in this run"
 
 test("the version on the printed cover is the one the exporting binary reports, not a constant", () => {
   const fake = script("fake-kicad-cli", `if [ "$1" = version ]; then echo 99.1.2-fake; exit 0; fi\nexec "${KICAD_CLI}" "$@"`)
-  const printed = printParts({ ...TOOLS, kicadCli: fake }, mkdtempSync(join(WORK, "v-")))
+  const printed = printParts({ ...TOOLS, kicadCli: fake }, freshMadeDir())
   expect(printed.frontHtml).toContain("kicad-cli 99.1.2-fake")
   expect(printed.frontHtml).not.toContain(`kicad-cli ${kicadVersion(KICAD_CLI)}`)
 })
@@ -259,7 +274,7 @@ test("the emitted stylesheet separates abutting tables", () => {
 let PRINTED: ReturnType<typeof printParts>
 let BUILT: ReturnType<typeof assemble>
 beforeAll(() => {
-  PRINTED = printParts(TOOLS, (() => mkdtempSync(join(WORK, "parts-")))())
+  PRINTED = printParts(TOOLS, freshMadeDir())
   BUILT = assemble(TOOLS, freshDir())
 })
 
@@ -359,7 +374,7 @@ test("a converter that exits 0 without writing refuses, naming the part, and pub
 })
 
 test("a part already at the path a run prints to refuses rather than being trusted", () => {
-  const runDir = mkdtempSync(join(WORK, "seeded-"))
+  const runDir = freshMadeDir()
   writeFileSync(join(runDir, `${CIRCUITS[0]?.name}.pdf`), readFileSync(PRINTED.parts[0]?.path ?? ""))
   expect(() => printParts(TOOLS, runDir)).toThrow(/exists before this run printed it/)
 })

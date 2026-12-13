@@ -1,14 +1,14 @@
 import { test, expect, beforeAll, afterAll } from "bun:test"
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs"
+import { chmodSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs"
 import { spawnSync } from "node:child_process"
-import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 
 // make/bench-packet.mk is included at the root, so its tool resolution must not spawn bun for
 // targets that do not use it. A shim bun records every resolver call and delegates to the real one.
-const WORK = mkdtempSync(join(tmpdir(), "bench-make-test-"))
+const WORK = freshTempScratch("bench-make-test-")
 const LOG = join(WORK, "bun.log")
-afterAll(() => rmSync(WORK, { recursive: true, force: true }))
+afterAll(cleanUpTempScratch)
 
 beforeAll(() => {
   const which = spawnSync("which", ["bun"], { encoding: "utf8" }).stdout.trim()

@@ -14,8 +14,9 @@ both sockets has a label and none has a no-connect; and the page carries the pin
 
 The bench adds two test pads (CR-BENCH-TEST-POINTS), each on a rail the Seed's socket carries: TP15 on
 VREF_A (J2.1, the top pad) and TP14 on 3V3_D (J2.18). TP15 stands on a branch rising from J2.1's stub,
-above the top pad; J2's fields move up clear of it. 3V3_D's stub runs on west past the label column to
-its label, and TP14 stands on a branch rising from that run, west of the column's labels.
+above the top pad; J2's fields move up clear of it. 3V3_D's stub runs west to TP14's column and turns up
+into TP14: since the owner's G343 3V3_D is the block's own net (its port pruned, ruling R37e) and has no
+label; until then the run went on west to its label, with TP14 on a branch.
 
 The page holds the two 1 x 20 Seed sockets, J1 (contract pins 1-20) and J2 (contract pins 21-40),
 side by side, J1 west of J2, each upright with pin 1 at the top and its pins facing west. Each pad
@@ -37,8 +38,7 @@ PARTS = {
     "TP15": (6950, 3100, 0, "none"),
     "TP14": (6100, 4800, 0, "none"),
 }
-X_3V3D_LABEL = 5900   # 3V3_D's label, west of the J2 label column
-X_3V3D_TAP = 6100     # where TP14's branch leaves 3V3_D's run
+X_3V3D_TAP = 6100     # TP14's column, where 3V3_D's run turns up into it
 
 STUB = 300            # each pad's wire west to its label
 TEE = 150             # where J2.20's return meets J1.20's stub, west of J1.20

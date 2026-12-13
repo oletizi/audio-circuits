@@ -3,7 +3,9 @@
  * the outline, the four mounting holes with their washer keep-outs, the Seed's locked socket pair with the Seed's plan
  * and its volumes, J19 (the locked USB-C socket) with its plug's volume, and every zone of the intent labelled in plain
  * words, seen from above with the panel (front) edge on the left. Two panels: the board at its committed, provisional size
- * (OUTLINE_SIZE, 150 x 108, the first 5 mm step at or above the depth the intent's zones first fit), and the same
+ * (OUTLINE_SIZE, the first 5 mm step at or above the depth the intent's zones first fit: 150 x 108 when the owner approved
+ * the render, 140 x 108 since G341 removed G315's 2 mm on this board, 135 x 108 since G343 took the board codec's
+ * footprints off it, with their zones codec_path and codec_pads), and the same
  * intent at the largest depth the owner allows (406.4 x 108, G336), because the size search picks the depth and the
  * zones are stated to follow it.
  *
@@ -28,15 +30,19 @@ import { J19_MOUTH, usbReceptaclePose } from "../../../circuits/h7-seed-bench/la
 import { mountingHoleRule, mountingHoles } from "../../../tools/pcb/mounting-hardware.ts"
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
 import { readBoardBodies } from "../../../tools/pcb/board-bodies.ts"
-import { firstFitDepth } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { firstFitDepth, withRequiredRotations } from "../../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { partGapMm } from "../../../circuits/h7-seed-bench/layout/part-gap.ts"
 
 const REPO = path.resolve(import.meta.dir, "../../..")
 const DIR = path.join(REPO, "drafted/h7-seed-bench/h7-seed-bench")
 const INTENT: unknown = JSON.parse(fs.readFileSync(path.join(DIR, "floorplan-intent.json"), "utf8"))
-const RULE = mountingHoleRule(JSON.parse(fs.readFileSync(path.join(DIR, "placement-rules.json"), "utf8")), "placement-rules.json")
+const RULES: unknown = JSON.parse(fs.readFileSync(path.join(DIR, "placement-rules.json"), "utf8"))
+const RULE = mountingHoleRule(RULES, "placement-rules.json")
 const H = OUTLINE_SIZE.height
 /** The first depth the intent's zones meet their necessary conditions, computed here as the zone-fit test computes it (R18). */
-const FIRST_FIT = firstFitDepth(INTENT, readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb"))).depth
+/** The approved part gap (placement-rules.json separation.part_to_part; 0 under G341). */
+const GAP = partGapMm(RULES, "placement-rules.json")
+const FIRST_FIT = firstFitDepth(INTENT, withRequiredRotations(readBoardBodies(path.join(DIR, "h7-seed-bench.kicad_pcb")), RULES, "placement-rules.json"), GAP).depth
 
 /** Plain-word names for each zone, and the colour it is drawn in. */
 const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; readonly colour: string }>> = {
@@ -47,10 +53,8 @@ const LABELS: Readonly<Record<string, { readonly lines: readonly string[]; reado
   power: { lines: ["POWER SUPPLIES", "9V wire pads on the rear edge", "rail test pads"], colour: "#d35400" },
   rear_io: { lines: ["MIDI AND USB", "USB-C socket on the rear edge", "MIDI wire pads on the bottom edge"], colour: "#8e44ad" },
   centre_west: { lines: ["EXPRESSION, wire pads EXP on the panel edge;", "relay driver"], colour: "#16a085" },
-  codec_pads: { lines: ["CODEC TEST PADS", "(over the codec parts underneath)"], colour: "#6d4c9f" },
   seed_side: { lines: ["SEED TEST PADS,", "HW_REV, spare header"], colour: "#0b6e75" },
   seed: { lines: ["DAISY SEED - nothing else under it"], colour: "#0b6e75" },
-  codec_path: { lines: ["UNDERSIDE: board codec parts (surface-mount, not fitted by default)"], colour: "#6d4c9f" },
 }
 
 interface Zoned { readonly name: string; readonly side: string; readonly zone: readonly [number, number, number, number] }
@@ -173,7 +177,7 @@ function panel(w: number, S: number, ox: number, oy: number, title: string, note
 const BIG = EURORACK_MAX_DEPTH_MM
 const pageW = MARGIN_L + BIG * S_DEEPEST + MARGIN_R + 380
 let y = 120
-panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, `The size search sets the depth later, starting at ${FIRST_FIT.toFixed(1)} mm, the first depth at which no zone is too small for the area its parts need 2 mm apart (computed from the parts; necessary, not a guarantee they fit), up to 406.4 mm.`)
+panel(OUTLINE_SIZE.width, S_PROVISIONAL, MARGIN_L, y, `The bench board at its provisional size, ${OUTLINE_SIZE.width} x ${H} mm, seen from above`, `The size search sets the depth later, starting at ${FIRST_FIT.toFixed(1)} mm, the first depth at which no zone is too small for the area its parts' courtyards need at the approved part gap, ${GAP} mm (placement-rules.json; G341: courtyards may touch) (computed from the parts; necessary, not a guarantee they fit), up to 406.4 mm.`)
 y += H * S_PROVISIONAL + 240
 panel(BIG, S_DEEPEST, MARGIN_L, y, `The same zones on the deepest board allowed, ${BIG} x ${H} mm (G336)`, "Not a prediction of the depth: it shows how the zones stretch. The columns grow in proportion; the Seed and the 30 mm beside it stay fixed.")
 y += H * S_DEEPEST + 110
@@ -182,7 +186,7 @@ const legend: readonly (readonly [string, string])[] = [
   ["#ef6c00", "dashed orange: the Seed's three volumes - its body, the USB plug's space, the debug cable's connector - and J19's USB plug's space"],
   ["#8e44ad", "USB-C socket J19 (locked, mouth facing the rear edge)"],
   ["#c62828", "red: the four mounting holes' washer keep-outs (7.0 mm)"],
-  ["#6d4c9f", "long dashes: a zone on the UNDERSIDE; filled areas: zones on the top face, where every fitted part goes"],
+  ["#f6f1e1", "filled areas: zones, all on the top face, where every part goes; the plain area in the Seed's row, west of the Seed's test pads, is in no zone"],
   ["#1b1b1b", "Wire pads sit on the edge named in their zone; four ground loops, one in each corner zone (input, power, output, MIDI and USB)"],
 ]
 legend.forEach(([c, s], i) => {

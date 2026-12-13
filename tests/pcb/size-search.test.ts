@@ -20,6 +20,10 @@ import type { EngineHalf } from "../../tools/pcb/run-layout.ts"
 import { fromRun, outlineCandidates, readSizeRecords, seedInProcess, SEARCH_STOPPED, searchOutline, SIZE_SEARCH_FILE, SIZE_SEARCH_RECORDS } from "../../tools/pcb/size-search.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { BENCH, copyBenchBoard } from "./bench-board-copy.ts"
+import { OUTLINE_SIZE } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
+import { firstFitDepth, withRequiredRotations } from "../../circuits/h7-seed-bench/layout/zone-fit.ts"
+import { partGapMm } from "../../circuits/h7-seed-bench/layout/part-gap.ts"
+import { readBoardBodies } from "../../tools/pcb/board-bodies.ts"
 
 afterAll(cleanUpTempScratch)
 
@@ -49,11 +53,22 @@ describe("the candidate sizes", () => {
   test("candidates are 108 mm on the panel side and ascend in depth in 5 mm steps, none past 406.4 mm", () => {
     expect({ panelSide, maxDepth, stepMm }).toEqual({ panelSide: 108, maxDepth: 406.4, stepMm: 5 })
     // The approved intent's first fit as the CLI computes it (OUTLINE_SEARCH.bench.lowerBound on the committed board
-    // and intent), not a typed figure (review m-7); tests/circuits/h7-seed-bench-zone-fit.test.ts holds it at 148.3.
+    // and intent), not a typed figure (review m-7); tests/circuits/h7-seed-bench-zone-fit.test.ts holds it, and holds
+    // OUTLINE_SIZE to its first 5 mm step. Asserted here against firstFitDepth, the derivation the CLI uses, so a change
+    // of intent moves both together (G343 moved it from 139.7 to 137.3 while a typed figure stood here).
     const bound = OUTLINE_SEARCH.bench.lowerBound(path.join(BENCH, "h7-seed-bench.kicad_pcb"), path.join(BENCH, "floorplan-intent.json"))
-    expect(bound.area / panelSide).toBeCloseTo(148.3, 6)
+    const rules = path.join(BENCH, "placement-rules.json")
+    const fit = firstFitDepth(
+      JSON.parse(fs.readFileSync(path.join(BENCH, "floorplan-intent.json"), "utf8")),
+      withRequiredRotations(readBoardBodies(path.join(BENCH, "h7-seed-bench.kicad_pcb")), JSON.parse(fs.readFileSync(rules, "utf8")), rules),
+      partGapMm(JSON.parse(fs.readFileSync(rules, "utf8")), rules),
+    )
+    expect(bound.area / panelSide).toBeCloseTo(fit.depth, 6)
     const sizes = outlineCandidates(bound.area, panelSide, maxDepth, stepMm)
-    expect(sizes[0]).toEqual({ width: 150, height: 108 })
+    // the search starts at the first 5 mm step at or above the first fit, and OUTLINE_SIZE (that step while no search has run
+    // on these criteria, the search's answer once one has) is one of its candidates
+    expect(sizes[0]).toEqual({ width: Math.ceil(fit.depth / stepMm) * stepMm, height: 108 })
+    expect(sizes).toContainEqual({ width: OUTLINE_SIZE.width, height: OUTLINE_SIZE.height })
     for (const s of sizes) expect(s.height).toBe(108)
     sizes.forEach((s, i) => {
       if (i > 0) expect(s.width - (sizes[i - 1]?.width ?? NaN)).toBeCloseTo(5, 9)
@@ -234,15 +249,18 @@ describe("R24: what a finished run records", () => {
   const refused = (name: string) => ({ name, status: "refused" })
   test("fail only when something judged the seed failing; a run that judged nothing is refused", () => {
     // The 150x108 seed-1 shape: the placement grade failed on its merits (exit 4), the pour stopped, every check refused.
-    const graded = { seed: 1, verdict: "fail", stoppedAt: "pour: ...", checks: [refused("drc-routed"), refused("policy")], placementGrade: { exit: 4, meaning: "graded successfully, error-severity violations found" } }
+    const graded = { seed: 1, verdict: "fail", stoppedAt: "pour: ...", checks: [refused("drc-routed"), refused("policy")], placementGrade: { exit: 4, meaning: "graded successfully, error-severity violations found" }, refusedSteps: [] }
     expect(fromRun(graded)).toEqual({ seed: 1, verdict: "fail", failing: ["placement-grade (exit 4: graded successfully, error-severity violations found)", "stopped: pour: ...", "drc-routed (refused)", "policy (refused)"] })
     // The same run with a clean grade judged nothing: refused, which stops the search.
     expect(fromRun({ ...graded, placementGrade: { exit: 0, meaning: "graded, no error-severity violations" } }).verdict).toBe("refused")
     // An incomplete run (no failing check, one refused) is refused; with one failing check it is fail.
-    const incomplete = { seed: 2, verdict: "incomplete", stoppedAt: null, checks: [{ name: "drc-routed", status: "pass" }, refused("policy")], placementGrade: { exit: 0, meaning: "ok" } }
+    const incomplete = { seed: 2, verdict: "incomplete", stoppedAt: null, checks: [{ name: "drc-routed", status: "pass" }, refused("policy")], placementGrade: { exit: 0, meaning: "ok" }, refusedSteps: [] }
     expect(fromRun(incomplete)).toEqual({ seed: 2, verdict: "refused", failing: ["policy (refused)"] })
     expect(fromRun({ ...incomplete, verdict: "fail", checks: [{ name: "drc-routed", status: "fail" }, refused("policy")] }).verdict).toBe("fail")
     expect(fromRun({ ...incomplete, verdict: "pass", checks: [{ name: "drc-routed", status: "pass" }] })).toEqual({ seed: 2, verdict: "pass", failing: [] })
+    // n-2: a step refused by name is named in `failing`; with no check failing, the seed is "refused", as R24 rules.
+    const closingRefused = { ...incomplete, verdict: "fail", checks: [{ name: "drc-routed", status: "pass" }], refusedSteps: ["route-closing: capped"] }
+    expect(fromRun(closingRefused)).toEqual({ seed: 2, verdict: "refused", failing: ["refused step: route-closing: capped"] })
   })
 })
 

@@ -8,7 +8,7 @@ The plan is `docs/superpowers/plans/2026-12-12-bench-build-packet.md`.
 **The one question this document put to the owner is answered**, 2026-12-12,
 verbatim: *"looks good means approved"*. So the two pages the packet prints are
 approved and he may build from them. It is recorded as `docs/known-gaps.md`
-**G342** and in `docs/schematic/verdicts.md`, and the **OWNER** marking below is
+**G350** and in `docs/schematic/verdicts.md`, and the **OWNER** marking below is
 kept with the answer beside it rather than deleted, because the question is why
 the packet quotes his words instead of asserting a status. **No open owner
 question remains in this document.**
@@ -643,7 +643,7 @@ region crops went out **after** it.
 
 **His answer, verbatim:** *"looks good means approved"*. He said it after the
 crops had gone out and did not withdraw the verdict. Recorded as
-`docs/known-gaps.md` **G342** and in the entry in `docs/schematic/verdicts.md`.
+`docs/known-gaps.md` **G350** and in the entry in `docs/schematic/verdicts.md`.
 **So both pages are approved and he may build from the printed packet.**
 
 **What does not change in this design.** The packet still quotes his words and

@@ -14,19 +14,17 @@
  *     series impedance. A provisional stand-in (CR-SEED-REV7-PROVISIONAL) for the op-amp load and C_SEED's corner,
  *     never a gain figure: the gain beyond the header is `CODEC_PATHS["seed-rev7"].headerToCodecGain`. A coupling
  *     capacitor of Rev7's own, if it has one, adds a corner this cannot bound.
- * - The board codec (board-codec configuration only): the full design's ADC drivers, `adcDrvBlock()` unchanged,
- *   their inputs on CODEC_IN_x as `codec-path.ts` binds them, and the PCM3060's VINL/VINR loaded by its 10 kOhm
- *   typical input impedance (SLAS533B p. 3) to VCOM, AC ground.
+ * - The board codec's path (its ADC drivers on the selectors' codec side) is not on this board (the owner's G343;
+ *   CR-BENCH-G343), so there is no board-codec input path; the analysis has the Seed side only.
  */
 import { circuit } from "../../lib/model/index.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
-import { adcDrvBlock } from "../h7-platform/pedal/adc-drv.ts"
 import { capacitor, resistor } from "../h7-platform/pedal/build.ts"
 import { audioInBlock, audioInNets, AUDIO_IN_PORTS } from "./blocks/audio-in.ts"
 import { CODEC_PATHS, JACK_FULL_SCALE_VPP } from "./levels.ts"
 import type { CodecPathKey, LevelPath } from "./levels.ts"
 import { fittedNetwork } from "./population.ts"
-import type { Configuration, PopulationManifest } from "./population.ts"
+import type { PopulationManifest } from "./population.ts"
 
 export const INPUT_CHANNELS = ["L", "R"] as const
 export type Channel = (typeof INPUT_CHANNELS)[number]
@@ -42,14 +40,11 @@ export function seedCodecPin(load: SeedLoad, x: Channel): string {
 
 /** Only the selectors: everything in an analysis network is fitted. */
 const MANIFEST: PopulationManifest = {
-  notFitted: { "seed-default": [], "board-codec": [] },
+  notFitted: { "seed-default": [] },
   alternatives: [],
-  choices: { "seed-default": {}, "board-codec": {} },
-  selectors: {
-    "seed-default": [{ header: "sel_in_l", side: "seed" }, { header: "sel_in_r", side: "seed" }],
-    "board-codec": [{ header: "sel_in_l", side: "codec" }, { header: "sel_in_r", side: "codec" }],
-  },
-  usbLinks: { "seed-default": "off", "board-codec": "off" },
+  choices: { "seed-default": {} },
+  selectors: { "seed-default": [{ header: "sel_in_l", side: "seed" }, { header: "sel_in_r", side: "seed" }] },
+  usbLinks: { "seed-default": "off" },
 }
 
 const ANALYSIS = "analysis load, not a board part (input-paths.ts header)"
@@ -68,38 +63,28 @@ function seedLoad(load: SeedLoad, x: Channel): Component[] {
   return [resistor(`seed_rin_${lc}`, ohms, header, "GND", {}, `${ANALYSIS}: SLAS533B p. 3 / analog.md:190, ${ohms} Ohm, nothing between (CR-SEED-REV7-PROVISIONAL)`)]
 }
 
-/** The analysis network for one configuration: the input block, its shunts set, and the codec side's loads. */
-export function inputAnalysis(config: Configuration, load: SeedLoad): Network {
+/** The analysis network: the input block, its shunts on the Seed side, and the Seed's load. */
+export function inputAnalysis(load: SeedLoad): Network {
   const b = circuit()
   for (const c of audioInBlock().components) b.add(c)
   for (const x of INPUT_CHANNELS) for (const c of seedLoad(load, x)) b.add(c)
-  const ports = new Set(AUDIO_IN_PORTS)
-  if (config === "board-codec") {
-    b.include("adc", adcDrvBlock(), { IN_FOLLOW_L: "CODEC_IN_L", IN_FOLLOW_R: "CODEC_IN_R", VINL: "VINL", VINR: "VINR", "5V_A": "5V_A", GND: "GND" })
-    for (const x of INPUT_CHANNELS) {
-      b.add(resistor(`codec_rin_${x.toLowerCase()}`, "10k", `VIN${x}`, "GND", {}, `${ANALYSIS}: SLAS533B p. 3, input impedance 10 kOhm typical, to VCOM`))
-    }
-    ports.add("5V_A")
-  }
-  for (const p of ports) b.port(p, p)
-  return fittedNetwork(b.done(), MANIFEST, config)
+  for (const p of AUDIO_IN_PORTS) b.port(p, p)
+  return fittedNetwork(b.done(), MANIFEST, "seed-default")
 }
 
-/** The selector centre's net once its shunt is set: `fittedNetwork` names the joined net after the side. */
-export function commonNet(config: Configuration, x: Channel): string {
-  const n = audioInNets(x)
-  return config === "seed-default" ? n.seedSide : n.codecSide
+/** The selector centre's net once its shunt is set: `fittedNetwork` names the joined net after the Seed side. */
+export function commonNet(x: Channel): string {
+  return audioInNets(x).seedSide
 }
 
 /** The jack-to-codec input path for one codec and channel. */
 export function inputPath(codec: CodecPathKey, x: Channel): LevelPath {
   const figures = CODEC_PATHS[codec]
-  const board = codec === "board"
   return {
     name: `input ${codec} ${x}`,
-    network: board ? inputAnalysis("board-codec", "seed-rev5") : inputAnalysis("seed-default", codec === "seed-rev5" ? "seed-rev5" : "seed-rev7-low"),
+    network: inputAnalysis(codec === "seed-rev5" ? "seed-rev5" : "seed-rev7-low"),
     from: `FX_IN_${x}`,
-    to: board ? `VIN${x}` : audioInNets(x).header,
+    to: audioInNets(x).header,
     sourceVpp: JACK_FULL_SCALE_VPP,
     beyondGain: figures.headerToCodecGain,
     targetVpp: figures.inFullScaleVpp,

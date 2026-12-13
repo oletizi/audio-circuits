@@ -83,7 +83,6 @@ X_VMID_IN = 6300 # the VMID row's drop into U5's +IN
 X_SENSE = 7600   # the LVL_SENSE_x riser
 X_SEED = 8300    # the SEED_AUDIO_IN_x node, R19
 X_SEED_LABEL = 8550  # SEED_AUDIO_IN_x's label
-X_CODEC_LABEL = 6300  # CODEC_IN_x's label
 X_E = 9500       # the VMID vertical
 X_G = 9700       # the GND vertical
 X_VA_LABEL = 5700  # VA_PROTO's label

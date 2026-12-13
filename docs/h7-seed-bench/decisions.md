@@ -425,18 +425,44 @@ bottom. Silkscreen is not a rule-area item and is not kept out here. Cost if wro
 courtyard is the 7.0 envelope (as the box version's `MountingHole_3.2mm_M3_Washer7.0mm`), which departs from ruling 14's stock
 footprint; one constant and a re-run.
 
-CR-BENCH-OUTLINE-SEARCH, implementation note (Task 8 fix round 1, review I2)
+CR-BENCH-OUTLINE-SEARCH (Task 10; the method is the owner's, G340)
 
-The ruling's lower bound reads "the summed top-face courtyard area of the fitted parts divided by 108". Spec ruling 6 lets the
-board codec's unfitted surface-mount footprints go on either face, by room, so counting them as top-face area can overstate the
-minimum, which the upward-only search cannot recover. The bound is computed as the larger of two necessary conditions: the
-top-face-only parts' courtyards must fit the top face (area / 108), and all parts' courtyards must fit both faces together
-(area / 216); rounded up to the next 5 mm (`circuits/h7-seed-bench/layout/outline-size.ts`, `lowerBoundAreas`,
-`outlineLowerBound`). Either-face means a codec-path part (`CODEC_PATH_IDS`) with no through-hole pad; its seven through-hole
-test pads count as top-face. On the committed board: 236 top-only parts 8,596.6 mm^2, 83 either-face 720.0 mm^2; max(79.60,
-43.13) -> 80 (it was 90 counting every part as top-face). The figures are re-measured by
-`tests/circuits/h7-seed-bench-geometry.test.ts`. Neither condition is sufficient; the search decides. Cost if wrong: if the
-codec footprints must in fact go on the top face, the bound understates by one or two steps, which costs only search time.
+The envelope: one side, parallel to the Eurorack panel, is fixed at 108 mm (`EURORACK_PANEL_SIDE_MM`); the depth behind the panel
+is at most 406.4 mm (`EURORACK_MAX_DEPTH_MM`) (plan decision 13, G335, G336). Candidates step 5 mm in depth from the lower bound
+the code computes to 405 mm. THE LOWER BOUND IN FORCE is the approved intent's first fit: `OUTLINE_SEARCH.bench.lowerBound`
+in `circuits/h7-seed-bench/layout/board-geometry.ts`, which is `firstFitDepth` in `zone-fit.ts` on the committed board and intent
+times the 108 mm panel side, rounded up to the next 5 mm (CR-BENCH-CRITERIA-FRACTIONS, R18; Task 10 dispatch resolution R-a).
+[STRUCK, final fix wave: "52 candidates", "(148.3 mm on the committed board and intent)" and "so 150 mm". Those were the
+figures on the R18 criteria. Since the compact criteria were promoted (G341, G343, G345) the first fit is 161.2 mm and the
+search starts at 165 mm, 49 candidates; see CR-BENCH-COMPACT and CR-BENCH-COMPACT, RESULT. The figure is recomputed on every
+launch, so read it from `proposed-compact/measure-first-fit.ts` or the size search's record, not from here.] Plan decision 13's formula (the summed top-face courtyard area over 108) is NOT what runs, and the courtyard-area
+bound of the section "CR-BENCH-OUTLINE-SEARCH, courtyard-area bound" below (80 mm) is a weaker necessary condition the search does not start from. A candidate
+past 406.4 mm is refused by name. A size "succeeds" when a run on at least one of seeds 1-4 has verdict pass.
+
+The search method, owner decision G340 (2026-12-10), REPLACES the plan's ascending walk ("the first size that succeeds is taken").
+The largest candidate (405 x 108) is run first. If no seed passes there, the search stops and reports that what fails is not for
+want of room (exit 3, each seed's failing checks printed). If it passes, the list of candidates is bisected by index: a pass moves
+the upper end down, a fail moves the lower end up, until the upper end is index 0 or two neighbouring candidates bracket the answer,
+the smallest passing candidate. For 52 candidates that is at most 7 sizes, the largest included. A size a seed refused is never
+taken for a pass or a fail: the search stops (`SEARCH STOPPED`) and a relaunch re-runs the refused seeds. The probe order is a pure
+function of the candidate count and the verdicts so far (`tools/pcb/outline-bisect.ts`), so a relaunch replays recorded verdicts
+without an engine run and reaches the same next probe. The engine must still run end to end at two sizes; the largest size and the
+answer normally already count. Going on to the nearest 5 mm keeps spec ruling 8, so no separate diminishing-returns stop was set.
+
+Cost if wrong: it assumes a size that passes means every larger size passes, as the ascending walk did, so a smaller passing size
+that is not monotone with the rest can be missed. The search refuses a verdict set that contradicts it rather than searching on.
+
+CR-BENCH-OUTLINE-SEARCH, courtyard-area bound (Task 8 fix round 1, review I2; cut to what is still true)
+
+`outlineLowerBound` (`circuits/h7-seed-bench/layout/outline-size.ts`, `lowerBoundAreas`) is NOT the search's start; the ruling above
+names the bound in force. It is a weaker necessary condition, kept and re-measured by `tests/circuits/h7-seed-bench-geometry.test.ts`.
+Spec ruling 6 lets the board codec's unfitted surface-mount footprints go on either face, by room, so counting them as top-face
+area could overstate the minimum. The bound is therefore the larger of two necessary conditions: the top-face-only parts'
+courtyards must fit the top face (area / 108), and all parts' courtyards must fit both faces together (area / 216), rounded up to
+the next 5 mm. Either-face means a codec-path part (`CODEC_PATH_IDS`) with no through-hole pad; its seven through-hole test pads
+count as top-face. On the committed board: 236 top-only parts 8,596.6 mm^2, 83 either-face 720.0 mm^2; max(79.60, 43.13) -> 80.
+Neither condition is sufficient; the search decides. The earlier text of this note described the method as an upward-only walk and
+the cost of understating as extra steps; that is cut, because the search now bisects and never probes below its start.
 
 CR-BENCH-CRITERIA-COLUMNS (R13, superseded in its mechanism by R18)
 
@@ -464,6 +490,9 @@ Controller ruling (the owner may override), R18, Task 9 fix round 2 (re-review I
 - The first depth at which the intent's zones meet those necessary conditions is computed and reported by the same test
   (firstFitDepth): 148.3 mm on the committed board, rear_io's area binding. Task 10's search starts there. The provisional OUTLINE_SIZE
   and the committed board are the first 5 mm step at or above it, 150 x 108.
+  [SUPERSEDED, final fix wave: the two sentences above were true of the R18 criteria and are not true now. On the promoted compact
+  criteria (G341, G343, G345) firstFitDepth is 161.2 mm, binding controls_north's north-edge wire-pad run; the search started at 165
+  and OUTLINE_SIZE is 165 x 108, no longer provisional (circuits/h7-seed-bench/layout/outline-size.ts; CR-BENCH-COMPACT, RESULT).]
 Cost if wrong: fractions bring back the risk that one zone is short at a size where another has room; the first-fit depth is a necessary
 condition and not a packing, so the search may still fail above it until a larger size.
 
@@ -521,6 +550,16 @@ the plug" checkable: must_lock, anchors-unmoved and orientations hold the pose a
 GCT drawing's 3.46 body height) permits J19 alone. The two plug volumes stand 17 mm apart, centre to centre, clear of each other. Cost if
 wrong: if the owner wants J19 elsewhere on the rear edge, one constant moves it and the geometry re-runs.
 
+CR-BENCH-USB-PANEL-WORDING (final review m-4; recorded, not changed)
+
+The USB rule note inherited from the fork says "open them, or unplug the panel USB cable, before any reset or bootloader entry". It
+is on the io page (drafted/h7-seed-bench/h7-seed-bench/io.kicad_sch, from the note in circuits/h7-seed-bench/blocks/io.ts) and in
+docs/h7-seed-bench/bring-up.md's generated usb-rule region. The wording assumes a front panel with a USB cable, which the bench
+board has not got: its USB-C socket J19 is on the board. The text is left as it is, because changing a page's text changes the
+page's bytes, and a changed page needs a new page verdict from the owner (EVALUATING-DRAWINGS.md); the bring-up region is
+generated from the same note and would move with it. Cost if wrong: a builder looks for a panel cable that is not there; the
+instruction to open the two shunts before a reset still reads correctly on its own.
+
 CR-BENCH-JUNCTION-ORIENTATION
 
 Drafter's reading for the controller (Task 9 fix round 1, review I-2): "silkscreen readable from the board's front edge" is held as every
@@ -535,7 +574,8 @@ CR-BENCH-CUSTOM-RULES
 
 Drafter's reading for the controller (Task 9 fix round 1, review I-1 and I-6): the bench's .kicad_dru is generated from the approved
 placement-rules.json by circuits/h7-seed-bench/layout/drc-rules.ts, declared in pcb-board.json as customRules, and so bound by APPROVAL.md
-(tools/pcb/approval-record.ts). It carries G315's 2 mm courtyard clearance and G312's no silkscreen under a washer, as silk_clearance 1.9
+(tools/pcb/approval-record.ts). It carries the part-spacing courtyard rule (G315's 2 mm until G341 made it 0, courtyards may touch:
+CR-BENCH-PART-SPACING-COURTYARD) and G312's no silkscreen under a washer, as silk_clearance 1.9
 from each NPTH pad (the board's only NPTH pads are MH1-MH4), which KiCad reports as silk_over_copper naming the rule; shown to fire on a
 fixture and to stay silent clear of the washer. Cost if wrong: a silk rule that also fired on a future non-hole NPTH pad would need a
 narrower condition.
@@ -549,10 +589,1602 @@ on seed 2's proof run that was 174 /GND segments failing KiCad's track_width che
 2026-12-09: no tag through v0.24.18, nor the default branch, passes min_track_width at either finalize call, so no re-pin fixes it.
 The repository therefore carries tools/krt/patches/route-finalize-strap-floor.patch, named by a `patch` line in krt.pin: both calls pass
 max(REPAIR_MIN_TRACK_WIDTH, the fab track floor), the same value repair_planes' own CLI pins --min-track-width to (fab_tiers
-fab_floor_for_param), so a board with no --fab-overrides routes exactly as before. tools/krt/acquire.ts resets the clone, checks out the
+fab_floor_for_param). [STRUCK, final review I-1: "so a board with no --fab-overrides routes exactly as before". True of the
+engine, but no board here is such a board: tools/pcb/run-layout.ts appends --fab-overrides <fabFloor> on every route pass and
+pcb-board.json's fabFloor is required, so every board that routes (h7-seed-bench, h7-seed-prototype, pt2399-core, each with a
+0.25 mm track_width floor) now gets 0.25 mm straps where it got 0.2. See CR-BENCH-ENGINE-REACH.] tools/krt/acquire.ts resets the clone, checks out the
 commit, runs `git apply --check` and refuses if the patch no longer applies, and stamps the commit plus the patch's sha256; that identity
 is what run records, the preflight record and the size search's identity carry, so a build without the patch is never taken for this one
 and size records made on the unpatched engine do not resume. Proof: seed 2's placed board through `run-layout-cli --from-placement` on
 the patched engine: narrowest /GND track 0.25 mm, track_width DRC 0, routed-survey pass. Cost if wrong: the patch is local, so a re-pin
 must re-make it or drop it once upstream carries the change; acquire refuses loudly rather than building without it. No upstream issue
 was filed: that is outward-facing and has not been put to the owner.
+
+CR-BENCH-ENGINE-EDGE-MARGIN
+
+Controller ruling R31 (Task 10), implemented: G315's 2 mm is a gap between parts, not between a part and the board edge; the board's own
+edge clearance (min_copper_edge_clearance, 0.5 on the bench) governs the edge, and the engine is fixed rather than the criteria. The pinned
+placer's QuenchState (.tools/krt/py_placer/placement/quench.py:424) set its usable area and its outline gate from
+`max(clearance, board_edge_clearance)`. That state is what the seeder (through pose_score.make_state), its polish, place_optimize and the
+seeder's own floorplan grade build, so the bench's required `--clearance 2.0` became a 2.0 mm edge setback: every edge receptacle J22-J37
+seated with its courtyard exactly 2.0 mm in (measured with pcbnew on size-search/155x108 seed 1: 16 of 16 at 2.000 mm), while
+floorplan-intent.json's edge_connectors band, graded at 0.5, accepts 0.5..1.5 mm. The two ranges never meet at any outline size, and the
+same margin took 1.5 mm a side from every zone that touches the outline. Checked upstream read-only on 2026-12-10: v0.24.18 and the default
+branch (713b37c1) still take max() (quench.py:1276 there), so no re-pin fixes it. The repository carries
+tools/krt/patches/place-edge-margin.patch, a second `patch` line in krt.pin applied after the strap patch: the margin is the board edge
+clearance alone (a non-finite or negative one is refused). Part-to-part clearance is untouched; the patch changes one expression. Every
+other place the placer path derives an edge margin was read and left alone, with reasons: placement/fanout_clearance.py:276 (same max(),
+but place_fanout_clearance.py is not an operation this repository runs); legality.py:1799 grade_pad_legality (a pad-copper census printed
+in place_seed's and place_optimize's summaries, gating nothing here, defaulting to --clearance; changing it would move the box version's
+figure from 0.25 to 0.5); lock_advisor (its own --lock-edge-margin); labels.py (already the edge clearance); the router's copper-to-edge
+max() in pcb_modification.py and check_drc.py (copper, at the router's copper clearance, not a courtyard). The box version is unchanged:
+its placer takes --clearance 0.25 and its board edge clearance is 0.5 (placement-policy.json, h7-seed-prototype.kicad_pro), so max() and
+the patched value are both 0.5. Tests: tests/krt/edge-margin-patch.test.ts runs the real engine (fails on the unpatched one: margin 2.0,
+setbacks of 0.5, 1.0, 1.5 refused, seat at 2.0); tests/pcb/settled-geometry.test.ts, which pinned the old coupling as a known false
+positive, now asserts the patched behaviour and keeps its 2.0 mm cross-check through --board-edge-clearance. Proof run: 160x108 seed 1
+on the patched engine (identity 749cfa83... + route-finalize-strap-floor.patch + place-edge-margin.patch@sha256:73581520...), in a
+scratch directory through run-layout-cli, about 4h40, compared with the unpatched 155x108 seed 1; measured with pcbnew (courtyard and
+Edge.Cuts centrelines) on the run's placement and final boards, and from its grade logs and run.json, by the implementer and the
+controller:
+- J22-J37: all 16 courtyard-to-edge 0.500 mm (unpatched: 2.000); edge_connector findings 0 (was 16). The grade judged all 16 inside the
+  0.5..1.5 band, so the band-edge rounding risk (a seat 0.0005 mm inside the 0.5 margin grading as an overhang) did not occur on this run.
+  That closes review I-1 of the patch (the claim R31 exists for was unmeasured while the proof run was unfinished).
+- legality: still 2 findings; out-of-board parts 24, overhang 1995.417 mm (was 41 / 3221.392); unseated 21 (was 38). Policy errors 86,
+  by rule decap_distance 28, legality 2, zone_containment 53, zone_exclusive 3 (was 114: 30 / 2 / 64 / 2, and edge_connector 16).
+- Checks: pass isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard, anchors-unmoved, faces, orientations;
+  fail grade, drc-routed, drc-unrouted, engine-drc, engine-connected, routed-survey, kept-parts, heights (J22 under the Seed), volumes,
+  policy, model-parity-drc; schematic-parity refused (199 excused). Verdict fail. The remaining failures are not the edge margin.
+  routed-survey, which passed on the baseline, fails on five /GND vias at 0.45 / 0.2 mm under the 0.8 / 0.4 floor; from reading the
+  source (not tested) they come from the router's KiCad-oracle via ladder, py_router/kicad_oracle.py:2137, which tries a hard-coded
+  (0.45, 0.2) rung - a router path this placement reached and the baseline did not, outside the code this patch changes, not fixed here.
+Review m-1, left as is: place_seed.py:438 passes edge_halo=2.0 to the polish's quench(). It is not an edge margin derived from
+--clearance: it is a fixed constant, and quench.py's QuenchState._edge_penalty (quench.py:906-937) uses it as the radius of a SOFT cost,
+charging edge_weight * (edge_halo - gap)^2 for a part whose courtyard is within 2.0 mm of the outline. It forbids no pose (the hard gate
+is the patched margin), and the edge receptacles are locked during that polish (place_seed.py:431, lock_refs=edge_refs), so it cannot pull
+them back off their seats; the proof run's 0.500 mm figures are after the polish. Cost if wrong: an edge part now seats as close as the board's copper-edge clearance, so a
+part whose body must stand further in needs a band that says so; the patch is local and acquire refuses loudly if it stops applying.
+
+CR-BENCH-ENGINE-VIA-FLOOR
+
+Controller rulings R32, R32a and R32b (Task 10), implemented: the engine never lays a via below the fab floor it was given, the same class
+as R29. The approved route-fab-floor.txt sets the bench's via floor at 0.8 mm on a 0.4 mm drill and reaches the router as --fab-overrides,
+which pins the engine's floor ladder to that one rung. The pinned router's KiCad-oracle recheck, inside route.py's finalize, ignored it:
+py_router/kicad_oracle.py:1864-1865 (the exact-fill tier) and :2137 (the main link ladder) each try a hard-coded (0.45, 0.2) via after
+the configured one. On the 160x108 seed 1 proof run (CR-BENCH-ENGINE-EDGE-MARGIN) that laid five /GND vias at 0.45 / 0.2, and the
+routed-survey check refused the board. The repository carries tools/krt/patches/oracle-via-floor.patch, the third `patch` line in krt.pin:
+both ladders skip any rung whose diameter or drill is below fab_tiers.fab_floor_for_param('via_size' / 'via_drill', the board's copper
+layer count) - the floor the CLI installed with set_default_fab_tier from --fab-overrides, the same lookup the strap patch uses - and say
+so in the route log; a board with no copper layers is refused. Nothing is defaulted: with no override file the floor is the tier's deepest
+rung (0.25 / 0.15 on two layers), so the 0.45 rung stays exactly as before. Other places the router path could go below the floor through
+a hard-coded value were read: REPAIR_MIN_TRACK_WIDTH 0.2 is the strap patch's (R29); the two island-trace margin ladders, kicad_oracle.py:799
+`(max(clearance, 0.2) + 0.1, 0.2, 0.15)` and :2009 `(max(config.clearance, 0.2) + 0.1, 0.2, 0.15)` (patched line numbers), are the
+margins of an island flood that picks an anchor point and lay no copper; the max(clearance, ...) sites only raise. In the ROUTE step the
+fab tier tables are replaced by --fab-overrides on both boards, and the via rungs of net_rescue, plane_pad_tap and single_ended_routing
+come from fab_floor_ladder, which under the override is the single 0.8 / 0.4 rung. A search for literal via and track values in py_router
+found no other site; a sub-floor value computed elsewhere from a constant would not show in that search.
+
+THE POUR STEP IS NOT COVERED (fix round 1, review I-1; controller ruling R32c). tools/pcb/run-layout.ts:176 runs py_router/route_planes.py
+WITHOUT --fab-overrides (placement-policy.json's zone-refill operation does not list the flag), so its pad taps run on the tier ladder
+built from fab_tiers.py's constants: route_planes.py:4247's --via-size help says a tap "can escalate to the --fab-tier via ... Pass
+--fab-overrides to forbid the escalation" (standard 0.45 / 0.2, then 0.25 / 0.15). Measured on the 160x108 proof run: the pour log says
+"New vias placed: 0" (107 through-hole and 48 B.Cu surface-mount pads needed none), and steps/poured.kicad_pcb holds no via below 0.8; the five 0.45 vias are in the route
+step's board only. routed-survey would refuse a pour via below the floor. R32c: passing the floor to the pour step changes
+placement-policy.json, an approved criteria file, so it is not changed now; it goes to the owner only if a pour ever lays a via below the
+floor, which routed-survey will say. Cost if wrong: one size's runs fail routed-survey on a pour via, which is loud.
+
+NEXT EDIT WHEN THIS PATCH IS NEXT TOUCHED (review m-3, parked by the controller because it changes the patch and so the engine identity
+mid-search): the skip line should name the floor it compared against, e.g. "via rung 0.45/0.2 skipped (below the fab via floor
+0.8/0.4)", so a route log is self-sufficient evidence. (Review m-2, also parked: route.py:3815 catches the no-copper-layers refusal as
+"scoped cap move failed"; unreachable on a board that got that far.)
+
+THE BOX VERSION CHANGES, and that is ruling R32a. Its own approved route-fab-floor.txt sets the same 0.8 / 0.4 via floor, and its
+placement-policy.json says that file "pins the floor to one rung, which also disables escalation". The oracle's 0.45 / 0.2 rung bypasses
+exactly what the box's approved file states, and routed-survey (tools/pcb/run-checks.ts) would refuse any box run that used it. So the
+change differs for the box only where the box would otherwise break its own approved floor; no box file is edited. Its committed board
+has no 0.45 via; whether a box run ever reached the rung is not known.
+
+NOT RE-PINNED, ruling R32b. Upstream v0.23.0 (#1170) replaced both literals with oracle_via_rungs, whose single descent rung comes from
+fab_tiers.escalation_rungs and so honours --fab-overrides; v0.24.18 and the default branch (713b37c1) carry it. This patch is a backport
+of that behaviour. A re-pin would move hundreds of other engine behaviours under both boards mid-search, and every earlier engine ruling
+(R29, R31) and the box's records would need re-proving. A future re-pin to v0.23.0 or later drops this patch and keeps the other two
+(the strap patch and the edge-margin patch, both still needed at v0.24.18).
+
+Tests: tests/krt/via-floor-patch.test.ts runs the real engine: all three patches apply in krt.pin order to the pinned commit's files;
+under each board's approved floor file, read by the engine's own --fab-overrides parser, the engine's rung gate puts 0.45 / 0.2 below the
+floor and 0.8 / 0.4 not; with no floor file the rung is kept. An AST check over the engine's kicad_oracle.py (fix round 1, review I-2)
+requires each `for` over a tuple holding (0.45, 0.2) to test its own two loop names against the gate early in its body and `continue`;
+it was measured failing on both of the review's mutations (a guard ending in `pass`; the exact-fill guard testing the main ladder's
+names), on copies of the source outside the engine. It fails on the unpatched engine (no gate, no guarded ladder). It does not drive the oracle end to end, which needs a kicad-cli report with unconnected
+links; the size search's next routed board is where that shows. Cost if wrong: a link that a 0.45 via would have completed is left
+unrouted and reported (engine-connected, kept-parts), instead of being routed illegally and refused by routed-survey.
+
+CR-BENCH-ENGINE-DECAPS
+
+Controller ruling R33 (Task 10), implemented: stay on the pinned v0.21.3 and fix the placer with committed local patches, after
+the 405 x 108 outline (owner decision G340) failed all four seeds for reasons more room does not fix (the diagnosis:
+.superpowers/sdd/2026-12-07-h7-seed-bench-board/task-10-405-report.md, options D1-D4). Upstream retired this seeder at v0.23.7
+(place_simple.py); a re-pin would change the approved placement-policy.json on both boards, lose G315's 2 mm --clearance path
+and need a new authored --groups input, so it is the owner's and is not done. The repository carries
+tools/krt/patches/place-seed-decaps.patch, the fourth `patch` line in krt.pin, applied after the three floor patches. What it
+changes (py_placer/placement/seeder.py, py_placer/place_seed.py, a new py_placer/placement/decap_seat.py):
+- THE CHIP A CAP IS SEATED AGAINST IS THE GRADE'S (D4). The grade's decap_distance rule (floorplan.py:947-973) measures through
+  groups.decap_tethers (groups.py:206-278): the chips are build_chip_list(min_pads=DECAP_MIN_IC_PADS=4) (chip_boundary.py:27-67)
+  less parts whose pads are collinear (groups.py:177); a cap's rail is its non-ground nets and it is tethered only when it bridges
+  exactly two nets; the distance is the cap's pad centroid to the chip's pad bounding box grown by 0.5 mm; and the cap is
+  measured against the NEAREST such chip carrying its rail. decap_seat.py states the same four things by calling the grade's own
+  functions: build_chip_list and _pads_are_collinear for the chips, and, for the distance (fix round 1, review M1),
+  groups._centroid and build_chip_list on the parts at their current poses, then groups.decap_bbox_distance - the expression the
+  patch lifts, unchanged, out of decap_tethers so both call one function. tests/krt/placer-patches.test.ts holds the seeder's and
+  the grade's distance equal cap by cap on a seeded board. The old
+  stage 2.5 took pin owners from any placed 'U' part (seeder.py:1193), so a 3-pad regulator (U1, U2 on the bench) owned C5 or C7
+  in every seed and the grade then measured them against U3.
+- EVERY BOUND CAP GETS A SITE (D1, D2). A chip's site is a cluster of its pads on the cap's rail (within 1.0 mm, as the old pass
+  2 clustered them). A cap is planned against the chips of its own block that carry its rail, or every chip carrying it when its
+  block has none; the caps of one rail and chip set go to their sites in ascending value, every site taking one before any takes
+  two (upstream v0.23.7 simple.py:897-921's idea, not its code), so a dual op-amp's single supply pin takes both its hf and bulk
+  cap, and the smaller (hf) cap is seated first and so takes the nearest free pose. No planned cap reaches the generic centroid
+  stage or the board centre. CORRECTED in fix round 1 (review I1): as first committed, the value reader needed a leading digit,
+  so every ".1uF" cap on the bench (C7, C19, C21, C36, C38, C40, C44, C45, C47, C56, C85, C86) sorted LAST, silently, and the
+  hf cap of each pair was seated after its bulk partner and farther (run-final: U3's C8 5.50, C5 7.50, C7 8.68 mm); the
+  statement above was false for that run. decap_seat.cap_farads now reads every cap Value on the bench and box boards
+  (".1uF", ".047uF", ".01uF", "10uF", "100uF", "2200pF", RKM "4u7") and REFUSES an unreadable value by name rather than sort it.
+- SEATED BEFORE THE ZONE PACK FILLS ROUND THE IC (D3). A zone's planned chips are packed first, and each chip's caps are seated
+  as soon as it is, before the zone's other members; chips placed elsewhere (file-locked, must_lock, the centroid stage) have
+  their caps seated right after them too. Each cap is sought within decaps.max_distance_mm of its site, inside its zone, at the
+  2.0 mm clearance first and then the seeder's reduced ladder (reported as before).
+- A MISS IS NAMED, NOT PARKED (R33 item 1). A cap with no legal pose within the limit is seated at the nearest legal pose in its
+  zone and named in a "DECAP LIMIT:" note (cap, chip, rail, distance, reason) and in place_seed's JSON_SUMMARY decap_misses,
+  which since fix round 1 (review M2) also carries, once each, a planned cap the post-polish re-seat could not bring back; a cap
+  the grade cannot tether (no chip carries its rail, or not two nets) is named in a note and in JSON_SUMMARY decap_untethered
+  (C3, C4 on the bench) and seated as an ordinary part.
+- THE POLISH (place_seed's quench) has no decap term; a planned cap the post-polish grade finds past the limit is re-seated at its
+  site on its chip's polished pose, within the limit, beside the existing zone re-seat, or named when it cannot be.
+Not done: D5 (a decap term in the polish; the engine's own rules gate a new objective term on A/B evidence) and D6/D7.
+
+What changes for the box (R33a): its floorplan-intent.json also binds decaps at 10 mm (search radius 150) under the same grade,
+so its seeding changes the same way, toward its own criterion. R33a IS NOT YET MEASURED, and this record says so rather than point elsewhere (fix round 1, review I3). [STRUCK, re-review n-1:
+"A box comparison is running". R33g stopped it; neither run got past "Loading", and no per-rule result will be written
+here. See CR-BENCH-ENGINE-BOX-COMPARISON: R33a is MEASURED-ABSENT.] The comparison that was started: the box's committed board staged unprepared (its runner refuses today at the known R30 failure, so no box layout run
+can start), place_seed.py at the box's --clearance 0.25, seed 1, on the engine without the four placer patches and with them as
+first committed (before fix round 1), each then graded by check_floorplan against the box's resolved intent. Neither had
+finished after more than two and a half hours on a machine shared with other work. [STRUCK, n-1: "Until its per-rule result
+is written HERE,"] the R33a STOP condition (a box criterion met before and failed after) is unchecked; by reading only, each patch moves the box
+toward its own criteria (decaps at 10 mm, the exclusive seed zone, the zone search at its own 0.25 clearance; no edge
+connectors, so edge-zones is inert).
+
+Tests: tests/krt/placer-patches.test.ts runs the real place_seed.py CLI on throwaway boards (tests/krt/placer_fixture.py through
+tests/krt/placer-probe.py) and the engine's own grade: on `decaps` (a SOIC chip whose one V3 pin carries an hf/bulk pair, a 3-pad
+regulator on the same rail in another zone, and 40 resistors packed round the chip) both caps are planned against U2, never U1,
+and graded within the limit, seeds 1-3; on `decap_miss` a cap whose own zone is far from every chip is named in decap_misses and
+a DECAP LIMIT note. Measured on the engine without the patch: C1 seated "for U1" 50.71 mm from U2 and C2 15.70 mm from U2
+behind the packed ring, exit 4. Proof run after this patch alone: 405 x 108 seed 1 on the engine with this patch
+  and the three floor patches only (identity ...+place-seed-decaps.patch@sha256:616ae112...), staged as the size search stages a
+  candidate, in a scratch directory, through run-layout-cli, against size-search/405x108/runs/1 as baseline: decap_distance 32 -> 0
+  (all 32 planned caps landed 3.50-8.68 mm from their chip, none at reduced clearance, decap_misses empty; C3 and C4 named as
+  untethered: their rail Net-(U1-OUT) is on no 4+-pad chip); placement and final grade errors 41 -> 4 (zone_containment 8 -> 3:
+  J27, J30, J31, the stage-1 junctions; edge_connector 1 -> 1, J35); zone_exclusive 0 -> 0; reduced-clearance seats 21 -> 25;
+  drc-routed courtyards_overlap 48 -> 68 errors, unconnected items 25 -> 22; kept-parts 94 -> 91 findings; the other checks as the
+  baseline (pass engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard, routed-survey,
+  anchors-unmoved, heights, volumes, faces, orientations; fail grade, drc-routed, drc-unrouted, engine-connected, kept-parts, policy,
+  model-parity-drc; schematic-parity refused, 199 excused). Verdict fail. The courtyard rise is the search window (below), not the
+  caps: no cap sat at reduced clearance, and the extra reduced seats are zone members packed after them.
+Cost if wrong: a cap is held to the chip the grade measures rather than the one its schematic names when a rail is shared, which
+the grade accepts and an electrical review might not; and a part packed after the caps may land farther from its zone centre.
+
+CR-BENCH-ENGINE-EDGE-ZONES
+
+Ruling R33 item 2 (the diagnosis's Z1), implemented as tools/krt/patches/place-edge-zones.patch, the fifth krt.pin patch line.
+Stage 1 of the seeder (seeder.py ~1012-1060) spread every edge connector of one edge in ref order at (k+1)/(n+1) of the whole
+edge, never consulting the part's zone, and runs no legality gate; at 405 x 108 that put J27, J30 and J31 58-116 mm west of their
+controls zones (beyond the post-polish re-seat's 30 mm window, so they stayed out) and J35 in output_path's rows, from where the
+re-seat moved it into centre_west by nearest pose and off the west edge (11.50 mm setback, edge_connector). Now a connector that
+belongs to a block with a zone is laid along that zone's stretch of its declared edge: the zone's connectors on that edge, in
+ref order, with equal gaps between their courtyards and at both ends of the stretch (a set longer than the stretch is named in a
+note and seated overlapping for the later stages to part). The edge seat itself (_edge_pose, _edge_correct, edge_seat_ok and
+the band, with the 0.5 mm courtyard-to-edge seat of R31) is unchanged, and a connector with no zone is spread as before over the
+whole edge with the edge's other zoneless connectors. Not done: Z2 (a --repair pass) and Z3 (an edge-aware post-polish re-seat):
+a junction now starts in its zone, so the re-seat should not need to move one.
+What changes for the box (R33a): nothing. Its floorplan-intent.json declares no edge_connectors, so stage 1 seats nothing.
+Tests: tests/krt/placer-patches.test.ts `edge_zones`: J1 in the northern zone, J2 and J3 in the southern one, all on the west
+edge with no edge_connector or zone_containment finding and J2-J3 at least 2 mm apart. Without the patch J2 graded 8.55 mm off
+its edge. Cost if wrong: connectors of one zone are spaced by the zone's length, not by the panel's mechanical layout, which is
+the zone author's to state; a zone shorter than its connectors is named, not fixed.
+
+CR-BENCH-ENGINE-EXCLUSIVE
+
+Ruling R33 item 3 (the diagnosis's E1), implemented as tools/krt/patches/place-exclusive-zones.patch, the sixth krt.pin patch
+line: a narrow backport of upstream #797 (commit 11baa9f8c, first in v0.21.5). At v0.21.3 "exclusive" appears nowhere in the
+seeder, the polish or pose_score, so nothing in placement kept a part out of another block's exclusive zone; the grade's
+zone_exclusive (floorplan.py:806-828) has no tolerance at all, while the seeder's zone gate lets a courtyard stand its zone's
+tolerance (DEFAULT_ZONE_TOLERANCE_MM 0.5) past its own zone (seeder.py:133-140). R119 (seed_side) stood about 0.4 mm into the
+exclusive seed zone in seed 3. The patch adds one conjunct to seeder.pose_ok, the one seat predicate every seat search uses: a
+part's courtyard may not overlap (area above legality.EPS) the rect of an exclusive block it is not a member of, where that block
+declares no side or the part is on its side - exactly rule_zone_exclusive's test. The claims are put on a seat state by
+seeder.arm_exclusive_zones, called at every seat-state site: seed_from_intent (and so reseat_scope, which seeds through it),
+repair_placement, and place_seed's post-polish re-seat, which now also re-seats a part the polish walked into another block's
+exclusive zone (the v0.21.3 polish has no zone term; upstream's #702 quench gate is not backported, nor #797's census verdicts,
+measurement scripts or documentation). The graders' states are not armed, so the grade measures independently.
+THE 0.5 MM TOLERANCE, asked by R33: before the patch it did let a part stand inside an exclusive zone (R119). After it, the
+tolerance still applies to a part's containment in its OWN zone, but the new conjunct has no tolerance, so a part may not stand
+in another block's exclusive zone by any amount. That closes it for exclusive zones only; containment tolerance is unchanged.
+What changes for the box (R33a): its seed block is exclusive on the underside (J1, J2; R23 and G325), so an underside part that is
+not J1 or J2 can no longer be seated or re-seated into the Seed's plan, which is the box's own zone_exclusive criterion. See CR-BENCH-ENGINE-BOX-COMPARISON for the box comparison: it was not measured (R33g).
+Tests: `exclusive` (an exclusive zone, a packed neighbouring zone, five unzoned resistors wired into the reserved zone), seeds 1
+and 2: no zone_exclusive finding. Without the patch: 7 and 12 findings. Cost if wrong: a part that the intent lets nowhere else
+than across a reserved zone's edge goes unseated and is named, instead of being seated into the zone.
+
+CR-BENCH-ENGINE-SEARCH-WINDOW
+
+Ruling R33 item 4 (the diagnosis's C1), implemented as tools/krt/patches/place-zone-search.patch, the seventh krt.pin patch line.
+seeder._try_place searches rings of up to SEARCH_RADIUS_MM (30 mm) round its target, and a zone-constrained part skipped the
+whole-board sweep (seeder.py:642), so in a zone wider than the 60 mm window it dropped the courtyard clearance 2.0 -> 1.0 -> 0.02
+(seeder.py:609) while room stood free elsewhere in the zone: 17-23 parts per seed at reduced clearance at 405 x 108, every one in
+input_path, output_path or centre_west, the three zones whose grown courtyards overfill the window (1.07-1.22), and they are the
+48 / 41 courtyards_overlap DRC errors of runs 1 and 3. Now, at each clearance level, after the rings at every rotation fail, a
+zone-constrained search (no max_disp) sweeps every centre at which the part can stand in its zone, on a 1.0 mm lattice aligned to
+the target, nearest first, skipping the points the rings already tried, at every rotation, before the next lower clearance. A
+capped repair (max_disp), an unconstrained part and the reduced-clearance ladder itself are unchanged; a part seated reduced is
+still noted. Decaps are sought within their limit (max_disp), so this does not move them.
+What changes for the box (R33a): its zone-packed parts that fell to reduced clearance at its --clearance 0.25 are now searched
+over their whole zone at 0.25 first, which is its own courtyard criterion (R25, G326: courtyards may touch, not overlap). See CR-BENCH-ENGINE-BOX-COMPARISON for the box comparison: it was not measured (R33g).
+Tests: `wide_zone` (70 resistors in one 194 x 20 mm zone): no part seated at reduced clearance and none outside the zone; without
+the patch 6 at reduced clearance and 2 outside. Cost if wrong: a part can land up to a zone's length from its zone centre where
+before it sat near it at a smaller gap; the seeding of a full zone costs more time.
+
+CR-BENCH-ENGINE-BOX-COMPARISON (controller ruling R33g)
+
+R33a ASKED FOR A MEASURED BOX COMPARISON OF THE R33 PLACER PATCHES. IT WAS NOT MEASURED. The two place_seed runs were
+on the unprepared box board, scratchpad placer-fix/box-base (the engine without the R33 placer patches) and
+placer-fix/box-new (the engine with them). Both were stopped, at 8h23m and 5h24m elapsed at 100% CPU (the controller's
+figures). Neither log got past its "Loading <board>" line:
+- box-new/place-seed.log has 4 lines (CMD, ENV KNOBS, the legality line, Loading).
+- box-base/place-seed.log has the same 4, then "place_seed exit 143", the stop.
+- box-base/grade.log is a usage error from check_floorplan.py; the run never graded.
+The bench placer seeds a candidate in under an hour.
+So R33a is MEASURED-ABSENT. Every "What changes for the box (R33a)" paragraph in the R33 placer entries above
+(CR-BENCH-ENGINE-EDGE-MARGIN, -DECAPS, -EDGE-ZONES, -EXCLUSIVE, -SEARCH-WINDOW) is ANALYSIS ONLY: reasoned from the code and
+the box's criteria, not checked on a box layout. The box was not checked. A box run through the committed runner cannot
+happen today either: it is refused before seeding (R30, tests/pcb/run-layout "seed input locks J1 and J2").
+PARKED: a measured box comparison once the box runner runs, or a diagnosis of the stall at "Loading" (not attempted).
+Cost if wrong: a box regression from the R33 patches stays unmeasured until the box is next laid out.
+
+CR-BENCH-ENGINE-REACH (final review I-1; a departure from the plan, recorded as one)
+
+THE ENGINE PATCHES DEPART FROM THE PLAN'S GLOBAL CONSTRAINT. The plan's Global Constraints say: "Nothing serves both versions so
+that changing it changes both, except `tools/pcb/`". The layout engine is not under tools/pcb/: it is the one build `make krt`
+makes from krt.pin, and the ten `patch` lines this plan added to krt.pin (route-finalize-strap-floor, place-edge-margin,
+oracle-via-floor, place-seed-decaps, place-edge-zones, place-exclusive-zones, place-zone-search, route-hands-off,
+via-pad-bridge-floor, route-measured-reconcile) apply to every board that runs on it. None is conditional on the board. The
+CR-BENCH-ENGINE-* entries above recorded each patch as an engine ruling for the bench; none recorded the reach as a departure.
+Boards reached today, being every Makefile that includes make/pcb.mk: drafted/h7-seed-bench/h7-seed-bench,
+drafted/h7-seed-prototype/h7-seed-prototype (the box version) and circuits/pt2399-core (whose engine path
+tests/pcb/run-layout-from-placement.test.ts exercises), and every board added later. Every one of them passes --fab-overrides
+(tools/pcb/run-layout.ts appends it on every route pass; pcb-board.json's fabFloor is required), so CR-BENCH-ENGINE-STRAPS'
+"no --fab-overrides" case does not arise for any of them (struck above).
+What it does to the box is UNMEASURED: R33a, the box comparison, is MEASURED-ABSENT (CR-BENCH-ENGINE-BOX-COMPARISON; both runs
+stalled at "Loading" and were stopped). pt2399-core was not measured either. The box's files may not be edited on this branch,
+so nothing on the box's side says its next layout runs on a different engine from the one its criteria were written against;
+krt.pin's header now names the boards and points here.
+The owner approved a plan that shared only tools/pcb/; they have not been asked about a shared engine change. They are to be
+told in the message that offers the branch, and their answer, if they give one, goes in docs/known-gaps.md in their words.
+Cost if wrong: the box version's (or pt2399-core's) next layout places and routes differently from its last one for a reason
+its own records do not show, and a regression there is first seen at that run. Undoing it for one board would need the patches
+made conditional, or a second engine build per board.
+
+CR-BENCH-ROUTE-ORDER
+
+Ruling R33 item 5 (the diagnosis's R1), tooling only, no engine patch. tools/pcb/run-layout.ts now routes in two route.py passes:
+the nets of the board's fine-pitch parts first (tools/pcb/route-order.ts), then the rest on that output. [STRUCK, fix round 2:
+"then '--nets *' on that output (route.py skips a net already routed)". That was not what route.py did: the second pass ripped
+and re-routed nets the first had connected; see R33c below.] A part is fine-pitch when the smallest centre-to-centre distance between two of its copper pads is below the
+board's approved fab floor's via_diameter (0.8 mm on the bench): a via of the floor's size cannot stand beside a row at a smaller
+pitch, so each escape is a track squeezed out on the main grid, the escape the router loses once the board is routed round the
+part (its own log: "via 0.80mm is large for 0.65mm pitch"). The threshold is read from the floor file and refused by name if
+absent; no reference is typed anywhere. The first pass's nets are those parts' pad nets less the pour net (/GND, joined by the
+second pass's plane finalize) and nets with one pad; names are escaped for route.py's fnmatch. On the 405 x 108 seed 1 poured board
+it selects U8, U12 and U15 (0.65 mm) and 29 nets. The policy check: placement-policy.json route.allowed lists --nets ("Selects
+which nets to route; work, not limits"), route.required --fab-overrides, which both passes carry, and --no-fix-drc-settings as
+before; each argv is held to the policy by checkArgv before it runs. Both passes' logs and projects reach the fab-floor-not-relaxed
+and engine-project-fab-standard checks. R2 (--grid-step) is not done: it changes an approved file.
+What changes for the box (R33a): the same runner routes the box, whose codec has the same 0.65 mm parts and whose floor states the
+same 0.8 mm via, so a box run would route those nets first. A box run is refused before seeding today (the known R30 failure,
+tests/pcb/run-layout "seed input locks J1 and J2"), so no box route has run either way. Tests: tests/pcb/route-order.test.ts.
+Cost if wrong: the first pass's copper can wall in a later net instead (measured in scratch, routing these nets first left 3 of
+18 pad pairs open); the second pass may rip only what route.py's own rules let it - and, as built, those rules let it break the
+first pass's nets (R33c).
+R33c (fix round 2, controller ruling): AS FIRST BUILT THE ORDER WAS A DEFECT. The second pass ("--nets *") re-routed and ripped
+nets the first pass had connected, and route.py's IMPROVEMENT GATE shipped the result because it connected more than it broke:
+on run-final it reports "broke 6 previously-connected net(s)" (/3V3_CODEC, /5V_A_CODEC, /DOUT_CODEC, /LRCK_CODEC, Net-(U8-BCK1),
+Net-(U8-MODE); route.log:8544-8545), on run-fix1 "broke 4" (/3V3_CODEC, /5V_A_CODEC, /VINL, Net-(U15-FB); route.log:8255-8256).
+FIX (tooling only, no engine patch, no policy edit): the second pass is "--nets * !<net> ...", excluding every first-pass net the
+first pass FULLY connected. Which those are is read from the first pass's own JSON_SUMMARY_MIN (a first-pass net not named in its
+failed_single, open_single or pad_pairs_open.nets), never typed; a first pass that printed none refuses the second pass. route.py
+treats a "!"-negated --nets name as hands-off: it is neither routed nor a rip candidate (py_router/route.py, pre-existing rip
+candidacy, "'!'-negated in the caller's --nets = an explicit hands-off"). WHY ONLY THE CONNECTED ONES: a fine-pitch net the first
+pass left open or partly routed stays in the second pass, which routes it with authority over its own partial copper; excluding
+it would freeze an unfinished net as an obstacle and guarantee it stays open. --nets with "!" patterns is within
+placement-policy.json route.allowed ("--nets"). Tests: tests/pcb/route-order.test.ts (the verdict from a first-pass summary; the
+second pass's --nets excludes exactly the connected nets and none left open; a missing summary refuses). Cost if wrong: a
+first-pass net that is connected but routed badly can no longer be improved by the second pass, and its copper may wall in a
+later net that the second pass then leaves open; the route log's IMPROVEMENT GATE line and the open nets will show it.
+
+PROOF RUN AFTER ALL FIVE (R33): 405 x 108 seed 1 on the engine with all seven krt.pin patches (identity ...+place-seed-decaps
+@616ae112+place-edge-zones@1b29a67c+place-exclusive-zones@c9987b34+place-zone-search@85f68b4d) and the two-pass routing, staged as
+the size search stages a candidate, in a scratch directory, through run-layout-cli, against size-search/405x108/runs/1:
+- grade: errors 41 -> 0, placement and final (decap_distance 32 -> 0, zone_containment 8 -> 0, edge_connector 1 -> 0,
+  zone_exclusive 0 -> 0, legality passing with oob 3 / 5.192 as before); the grade, policy and acceptance predicate PASS.
+- seeding: 0 unseated, 0 parts at reduced courtyard clearance (baseline 21), decap_misses empty; the post-polish re-seat moved C3, J21, R10,
+  R63 back into their zones.
+- drc-routed: courtyards_overlap 48 -> 0; errors 48 -> 1, a router copper clearance (a Net-(U8-MC/SCL/FMT) via 0.228 mm from a
+  /CODEC_RST_N track at U8, 0.25 required), which engine-drc also fails on (it passed on the baseline); unconnected items 25 -> 16.
+- routing: the fine-pitch pass (U8, U12, U15; 29 nets) left 7 pad pairs open; after the second pass 10 pad pairs on 10 nets stay
+  open (baseline 18), all at the codec (U8, U15) plus /GND; engine-connected and kept-parts still fail (kept-parts 94 -> 96
+  findings, its count is per pad on a kept part).
+- every other check as the baseline: pass isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard,
+  routed-survey, anchors-unmoved, heights, volumes, faces, orientations; fail drc-routed, drc-unrouted, model-parity-drc;
+  schematic-parity refused (199 excused, R44 on model-parity-drc). Verdict fail.
+What is left is routing at the codec, which R2 (--grid-step, an approved-file change) and the router's own clearance are the
+owner's and the next task's to weigh; the placement now meets every rule of the approved intent at this size and seed.
+
+FIX ROUND 1 (review of the R33 placer work: I1-I3, M1-M7), in the same patch files, re-proved:
+- I1, the value reader: corrected in CR-BENCH-ENGINE-DECAPS above. The fixture's hf cap is now ".1uF", named after its bulk
+  partner so ref order and value order disagree; a test holds it seated first and no farther; an unreadable Value is refused.
+- I2, tools/krt/acquire.ts: a file a patch creates is removed with `git clean -f -- <path>` (untracked files only), and a patch
+  that creates a path the pinned commit already tracks is REFUSED by name before anything applies, so a re-pin to a commit that
+  carries such a file can never turn the patch's loud refusal into a silent overwrite. Tests: the clean happens after the
+  checkout and before the apply check; the tracked case refuses, cleans nothing, applies nothing and stamps nothing.
+- M1, the distance: the grade's own functions (CR-BENCH-ENGINE-DECAPS); the decap patch now also touches
+  py_placer/placement/groups.py, only to lift that one expression into decap_bbox_distance.
+- M2: decap_misses complete, decap_untethered added (CR-BENCH-ENGINE-DECAPS).
+- M3: tools/pcb/route-order.ts named the bench's USB-C receptacle fine-pitch; it is not (J19, a through-hole GCT USB4085, 0.85 mm
+  minimum pitch). Corrected to what the 405 x 108 board measures: U8, U12, U15.
+- M4, edge zones: a zone's connectors whose equal gap falls below the seeder's part clearance (2.0 on the bench) are named in a
+  note, as an overlap already was; stage 1 still seats them there, for the later stages to part.
+- M5, exclusive zones: the edge seat (_seat_edge, the repair path for declared edge parts, which does not use pose_ok) now asks
+  the same keep-out, through one helper (exclusive_blockers) that pose_ok uses too; an unseated part that is a stranger to an
+  exclusive zone gets a note saying so, since the neighbour census does not count the zone (upstream #797's verdict, reduced to
+  a note; the census and its verdict strings are not backported).
+- M6: the placer tests no longer stop on a missing JSON_SUMMARY key; they fail on behaviour. The post-polish decap and
+  exclusive-intruder re-seats are now functions (decap_seat.reseat_walked, seeder.reseat_zone_violators) that place_seed calls,
+  and the probe tests them on a seeded board it walks the parts off.
+- M7: no zone tolerance is passed without a zone; a zoneless eviction context carries floorplan.DEFAULT_ZONE_TOLERANCE_MM, named.
+SCHEMATIC PAIRING (review, concern 5), counted against circuits/h7-seed-bench/designators.ts (the IC each cap's key names): in
+run-final, 13 of the 32 planned caps were held to another chip than the schematic's (C5 at U3 is forced, U2 being a 3-pad
+regulator the grade does not count as a chip). The approved decap rule binds by distance to the nearest rail chip (R15), so
+this meets it; whether pairing should be graded is the criterion's question, not this patch's.
+FIX ROUND 1 PROOF RUN (405 x 108 seed 1, the fixed engine, same scratch method), its placement half as measured when this was
+written (routing still running on a machine shared with other work): placement grade 0 errors (rules all passing); 0 unseated, 0
+seats at reduced clearance, decap_misses empty, decap_untethered C3 and C4; every planned cap's hf ".1uF" cap now seated first at
+its site and nearest (U3: C7 5.75, C8 6.52, C5 7.25 mm; U4: C19 5.55, C20 6.00); all 32 planned caps 3.50-7.25 mm from their
+chip. Schematic pairing: 9 of 32 held to another chip than designators.ts names (13 before the value fix): C5 (forced, U2 is no
+chip), C37, C39, C43, C44, C45, C47, C56, C86.
+FIX ROUND 1 PROOF RUN, ROUTED HALF (corrected in fix round 2, re-review R1): drc-routed FAILED, on 28 unconnected items (0 error
+violations; run-final 16, baseline 25). The final grade has 0 errors (grade and policy PASS); courtyards_overlap 0; the run-final
+via-to-track clearance at U8 did not recur; engine-drc and drc-unrouted PASS. WHY 16 BECAME 28: 16 of the 28 are on /3V3_CODEC
+(run-final: 2), whose pads on U8-U11, U13 and their caps are joined almost nowhere - the codec's 3.3 V rail is effectively
+unrouted - and the rest are /5V_A_CODEC 5, Net-(U15-FB) 2, and one each on /CODEC_DOUT, /VINL, /VOUTL+, /VOUTR+ and
+Net-(U8-MD/SDA/DEMP) (counted from the run's KiCad drc.json). The fine-pitch first pass had connected /3V3_CODEC, /5V_A_CODEC,
+/VINL and Net-(U15-FB); the second pass broke all four (its IMPROVEMENT GATE, above, R33c). Open nets after routing: /3V3_CODEC,
+/5V_A_CODEC, /CODEC_DOUT, /VINL, /VOUTL+, /VOUTR+, Net-(U15-FB), Net-(U8-MD/SDA/DEMP). kept-parts 41 findings (run-final 96,
+baseline 94); engine-connected FAIL; model-parity-drc FAIL (the same 28); schematic-parity refused (199 excused, R44). PASS also:
+isolated-copper, pour, model, fab-floor-not-relaxed, engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes,
+faces, orientations. Verdict fail. The fewer open pad pairs (7 against 10) did not mean better codec routing: the DRC measure rose.
+FIX ROUND 2 (re-review R1, M-a, M-c; ruling R33c): R33c and the corrected routed-half text are above, in CR-BENCH-ROUTE-ORDER
+and the FIX ROUND 1 PROOF RUN paragraph. M-a: an unreadable cap Value reaches run.json as a named refusal. place_seed catches the
+decap plan's UnreadableCapValue and prints one line, "place_seed: REFUSED: <cap>: Value ... is not a capacitance ...", exit 2,
+writing nothing (place-seed-decaps.patch); tools/pcb/run-stage.ts seedPlacement returns that line as a refusal (any other failure
+to write a board still throws), and run-layout.ts records it as the run's stoppedAt, "place-seed: REFUSED: ...", and runs
+nothing after seeding. It is a stop, not a fallback: no board is made or graded. M-c: the probe's duplicate stderr write is gone.
+M-b is parked by the controller (refusing on an unreadable value is "refuse rather than guess").
+R33c PROOF AND STOP (fix round 2). Routing-only proof: run-fix1's placed board (--from-placement), the R33c runner, the same
+scratch method. The second pass's --nets was "*" less 23 "!" exclusions, every first-pass net the first pass connected (it left
+6 open, all kept in the second pass). Against run-fix1: drc-routed FAIL, 1 error and 13 unconnected items (28); per net /VIN_9V 2,
+/XO_OUT 2, Net-(U8-BCK1) 2, Net-(U8-LRCK1) 2, and one each on /GND, Net-(U16A-+IN_A), /VOUTL+, /VOUTR+, /VOUTR-; kept-parts 70
+findings (41); engine-drc PASS; routed-survey FAIL (it passed on run-fix1); final grade and policy PASS; engine-connected,
+drc-unrouted and model-parity-drc FAIL; schematic-parity refused. The route log's IMPROVEMENT GATE: "broke 3 previously-connected
+net(s) ... /VIN_9V, /XO_OUT, Net-(U8-BCK1)" - all three among the excluded nets.
+WHAT BROKE THEM IS NOT THE SECOND PASS'S ROUTING. route.py honoured every exclusion ("Exclusion '!/VIN_9V' matched 1 net(s)", and
+the routing passes name excluded copper as blockers "this run is not allowed to rip"). The in-run /GND plane finalize did: its pad
+repair, phase 2, for U8 pad 8 (route.log ~5486) "blocked by /XO_OUT - ripping... blocked by /5V_A_CODEC - ripping... blocked by
+/3V3_CODEC - ripping... (restored 1/3 ripped net(s)) FAILED". That repair rips blockers on its own authority and does not read the
+--nets exclusions. The tooling cannot reach it: route.allowed lists --nets, --output and --no-fix-drc-settings only, and dropping
+/GND from the second pass would exclude the pour from the finalize altogether (route.py excludes a plane net not in --nets), leaving
+every surface-mount ground pad untapped. Per R33c ("if the policy does not permit what you need, STOP and report"), this is
+STOPPED here; it needs an engine patch (the plane repair to honour "!" exclusions) or a routing flag the policy does not list -
+the controller's and the owner's.
+A SECOND ENGINE FINDING, SAME RUN: routed-survey and KiCad's track_width both refuse a /GND track 0.127 mm wide on B.Cu (282.6,
+52.675 to 281.3375, 52.775, at U8 pad 8) under the 0.25 mm floor - copper the finalize's ground-pad repair laid below the
+--fab-overrides floor, the R29 / R32 class (CR-BENCH-ENGINE-STRAPS covers the region-join straps, not this path). Not diagnosed
+further and not patched.
+
+CR-BENCH-ENGINE-HANDS-OFF
+
+Controller ruling R33d (fix round 3), implemented: a net the route step's --nets excludes is hands-off in EVERY pass of that
+route.py call. route.py's own routing already honoured "!" (not routed, not a pre-existing rip candidate), but the in-run /GND
+plane finalize did not: on the R33c proof its pad repair ripped /XO_OUT, /5V_A_CODEC and /3V3_CODEC for U8 pad 8 and its
+improvement gate shipped /VIN_9V, /XO_OUT and Net-(U8-BCK1) broken, all excluded. Two more doors were found while building the
+test: the finalize's guaranteed-join sub-run (a batch_route call that sees none of the caller's patterns) registered the
+excluded net as a pre-existing rip candidate and ripped it, and the end-of-run reconcile sub-run filtered its self-granted
+--rip-existing-nets authority against the EXPANDED net list, in which no "!" survives. UPSTREAM, checked by `git show` only:
+upstream fixed the class in #1620/#1621, commit b2466d57d ("the plane finalize never rips a poured net or a net --nets
+negates"), first in v0.23.9; v0.24.18 and the default branch (edefed320) carry repair_planes(hands_off_nets=...) and
+protected_nets.stash_hands_off. Not re-pinned (R33's reasoning). The repository carries tools/krt/patches/route-hands-off.patch,
+the eighth krt.pin line, a narrow backport: batch_route resolves the hands-off set once against the board (every "!"-negated
+--nets name, plus any handed down), stashes it on the board (pcb_data._hands_off_names, the channel a sub-run sharing the board
+reads) and forwards it to the reconcile sub-runs (a new batch_route parameter, hands_off_nets); no pre-existing candidacy,
+--rip-existing-nets match or reconcile self-grant takes a hands-off net; repair_planes takes hands_off_nets, joins them to its
+never-rip set, and names a pad it then leaves untapped ("HANDS-OFF: pad ... left untapped; hands-off net(s) within ...mm were not
+ripped: ..."); and a route blocked by hands-off copper says so ("HANDS-OFF: <net> is blocked here by hands-off net(s) ...",
+worded in fix round 4 (M2-2) for what a mid-run hint can know: it first read "... is walled in by ... and stays open where they
+block it", an outcome the line cannot know - 12 of the 20 nets it named on run-fix3 ended connected). Tests:
+tests/krt/route-hands-off-patch.test.ts runs the real route_planes.py and route.py on a throwaway board (a ground pad ringed by an
+already-routed net XRING, routed `--nets * !XRING`): XRING keeps all 7 segments and the HANDS-OFF line names it; measured on the
+engine without the patch, the join sub-run ripped XRING and the output kept 5 of its 7 segments.
+What changes for the box (R33a): nothing unless a run passes a "!" pattern; the runner's second pass does, on the box as on the
+bench, and there it keeps the plane finalize off the nets the first pass connected - the R33c intent. No box criterion is a
+routing rule this loosens. A box run is refused before seeding today (R30), so none has routed either way.
+Cost if wrong: a ground pad whose only tap route crosses a hands-off net stays untapped and named, where before the net would have
+been ripped and (usually) re-routed; the pour may then leave that pad open, which the DRC's unconnected items and kept-parts show. Not covered (re-review 2, M2-4,
+parked by the controller): the board stash pcb_data._hands_off_names is unioned and never cleared (v0.21.3 has no RUN_LEDGERS, where
+upstream registers it), so on a PCBData that outlives one run - the GUI's case - one run's exclusions would carry into the next.
+It cannot be reached from this repository's CLI: every route step parses a fresh board.
+
+CR-BENCH-ENGINE-BRIDGE-FLOOR
+
+Controller ruling R33e (fix round 3), implemented: the engine never lays copper below the fab floor (R29, R32). The R33c proof's
+/GND track 0.127 mm wide at U8 pad 8 (via at 282.6, 52.675 to the pad centre) came from pcb_modification.close_soft_joints, the
+via->pad graze bridge (#470 class 1): its width was `getattr(config, 'track_width', 0) or 0.127`, and the plane flow calls it
+with a minimal config carrying no track width, so it fell back to the literal 0.127 - the 2-layer 'standard' tier's track - under
+the 0.25 mm --fab-overrides floor. UPSTREAM, checked by `git show` only: v0.24.18 and the default branch (edefed320) still read
+`or 0.127` (pcb_modification.py:791). The repository carries tools/krt/patches/via-pad-bridge-floor.patch, the ninth krt.pin
+line: the width is the config's when it has one, else the active tier's nominal track from fab_floors (the installed
+--fab-overrides value, 0.25 on both h7 boards; 0.127 on a 2-layer board with no overrides, exactly as before), and a bridge the
+pad or via cannot carry at the fab floor (fab_floor_for_param('track_width'), the floor the CLI installed) is not laid and is
+named ("Via->pad bridge NOT laid: ..."). No width is typed. Tests: tests/krt/route-hands-off-patch.test.ts calls the engine's own
+close_soft_joints under a 0.25 mm floor: a 1.0 mm pad gets a 0.25 mm bridge, a 0.2 mm pad gets none and a named line; measured
+on the engine without the patch, both got 0.127.
+What changes for the box (R33a): its approved route-fab-floor.txt sets the same 0.25 mm track, so a box run's bridges are held to
+its own floor instead of 0.127; its routed-survey check would refuse the 0.127 copper. No box criterion is loosened.
+Cost if wrong: a grazing via that only a sub-floor bridge could join stays joined only through other copper, or open and named.
+
+KEPT-PARTS 41 -> 70 ON THE R33c PROOF, counted from kept-parts.txt (per pad on a kept part, the check's unit): 48 of the 70 are
+/GND, and they are ONE island: Q2.1 and Q2.2 unjoined from the rest of /GND, reported once on each of the 46 kept /GND pads
+("not joined ... to 2 of the net's 159 other pad(s) (Q2.1, Q2.2)") and on Q2.1, Q2.2 themselves (KiCad counts it as one
+unconnected item). The other 22 are 7 nets (Net-(U16A-+IN_A) 4, Net-(U8-LRCK1) 3, Net-(U8-BCK1) 3, /XO_OUT 3, /VIN_9V 3,
+/VOUTR- 2, /VOUTR+ 2, /VOUTL+ 2) against run-fix1's 41 on 8 nets (/3V3_CODEC 18, /5V_A_CODEC 9, Net-(U15-FB) 4, /VINL 3, ...).
+So the rise is a counting unit, not 29 more open connections: one 2-pad ground island seen from every kept ground pad.
+
+FIX ROUND 3 PROOF (routing only, run-fix1's placed board through --from-placement, on the engine with all nine krt.pin patches;
+against the R33c proof run-fix2): the route log's improvement gate broke NOTHING (JSON_IMPROVEMENT_GATE "lost": [], so it printed
+no "broke N previously-connected net(s)" line; run-fix2 broke 3, run-fix1 4, run-final 6); no pre-existing rip anywhere in the
+run. drc-routed still FAILS, on 11 unconnected items (13) and 0 errors (1: the 0.127 mm bridge is gone); routed-survey PASS
+(FAIL); engine-drc PASS; kept-parts 69 findings (70), of which 48 are /GND [CORRECTED in fix round 4, re-review 2 R2-1: NOT one
+island. U8 pad 8, C44 pad 2 and C71 pad 2 are THREE separately floating ground pads - each "not joined by copper to 159 of the
+net's 159 other pad(s)", three separate /GND unconnected items in the DRC, and all three "STILL FLOATING" at the end of the plane
+repair (route.log ~5689-5691); the 45 other kept ground pads each report the three] - and 21 on 8 nets (/CODEC_OUT_L 4, Net-(U16A-+IN_A) 4, Net-(U8-LRCK1) 3, Net-(U8-DOUT) 2,
+Net-(U8-MD/SDA/DEMP) 2, /VOUTL+ 2, /VOUTR+ 2, /VOUTR- 2). Unconnected by net: /GND 3, and one each on /CODEC_OUT_L,
+Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-, Net-(U8-LRCK1). The plane repair named U8 pad 8
+("HANDS-OFF: pad U8.8 (/GND) left untapped; hands-off net(s) within 10mm were not ripped: ..."); C44.2 and C71.2 had vias placed
+by the repair and still ended floating, with no HANDS-OFF line, and whether hands-off copper caused those two is not shown either
+way. [CORRECTED in fix round 4, R2-1: the 27 HANDS-OFF route lines are mid-run hints, NOT the nets left open. They name 20 nets;
+measured against the final DRC, 12 of those 20 ENDED CONNECTED (/CODEC_DIN, /CODEC_DOUT, /EXPR_DETECT, /EXPR_TIP, /LED2, /POS1,
+/RELAY_EN, /SEED_AUDIO_IN_R, /SEED_AUDIO_OUT_L, /SEED_AUDIO_OUT_R, Net-(U14A-+IN_A), Net-(U16B-+IN_B)), and Net-(U16A-+IN_A) ended open with NO HANDS-OFF line. The earlier examples /EXPR_TIP and /POS1 ended
+connected and are withdrawn. THE NETS THAT ENDED OPEN, from the run's drc.json: /GND (the three pads above), /CODEC_OUT_L,
+Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-LRCK1), Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-.] Grade, policy, isolated-copper, pour, model,
+fab-floor-not-relaxed, engine-project-fab-standard, anchors-unmoved, heights, volumes, faces, orientations PASS; engine-connected,
+model-parity-drc FAIL; schematic-parity refused. Verdict fail. The cost of R33c and R33d on this run: the nine nets above end open,
+and three ground pads float - U8 pad 8 (the codec's ground) and the ground terminals of two DECOUPLING CAPS, C44 (U10's 3.3 V
+decap) and C71 (U16's bulk decap). Only U8.8 is named as hands-off-blocked; the run does not show what kept C44.2 and C71.2
+floating. The run-fix2 statement above (one 2-pad /GND island, Q2.1 and Q2.2) stands; re-review 2 confirmed it.
+
+FIX ROUND 4 (re-review 2: R2-1, M2-1, M2-2, M2-3; M2-4 parked): R2-1 is corrected in the FIX ROUND 3 PROOF paragraph above. M2-1:
+tools/pcb/route-order.ts firstPassVerdict also treats a net in the first pass's terminal_restores_broken as NOT connected (a
+victim restored as a stub or still open, which the engine says "ships broken"), refuses by name when the first pass reports
+failures but no pad_pairs_open.nets list, and refuses when a name list is capped ("+N more", route_summary._names) - an incomplete list would freeze the unnamed nets open. M2-2: the route wall
+line now reads "HANDS-OFF: <net> is blocked here by hands-off net(s) ... (the step's --nets excludes them; they are never
+ripped)". M2-3: via-pad-bridge-floor.patch raises by name when the active tier resolves no track_width floor, beside the
+no-copper-layers raise, instead of reading it as 0. No routing behaviour changes on the bench (the proof runs' first passes carried
+every list, uncapped, and an empty terminal_restores_broken; the raise is unreachable with today's tiers; the line is text), so no
+proof run was made, as the controller ruled.
+RESIDUE (re-review 3, M3-1): the "failures but no pad_pairs_open" refusal covers only a summary that LACKS the key. route.py builds
+pad_pairs_open in a block that catches its own exceptions and then reports an EMPTY list, which the summary still carries; a
+first pass whose pad-pairs block failed that way looks exactly like one with no open pad pairs, and this guard does not catch it.
+A first-pass net left open only there would be read as connected and excluded from the second pass. No code covers this; the
+final DRC would still show the net open.
+
+CR-BENCH-ENGINE-MEASURED-RECONCILE
+
+Controller ruling R34c (Task 10 routing round 2), implemented: a net the in-run plane finalize breaks is retried, not
+shipped open and left out of the run's summary. MEASURED on routing-fix/run-r2 (route.log): the finalize's join sub-run
+ripped Net-(C79-Pad1), a net the whole-board pass had connected, as pre-existing copper while re-routing Net-(C62-Pad2)
+("PRE-EXISTING rip: 'Net-(C79-Pad1)'"), its cascade re-route landed "rerouted PARTIAL (pads still disconnected; original
+corridor taken -- reconciliation retries it)", and repair_planes printed "WARNING: this repair pass DISCONNECTED 2
+previously-connected signal net(s) (issue #293) - re-route them before shipping: Net-(C79-Pad1) ... Net-(C52-Pad2)". The
+final reconciliation then retried "Net-(C67-Pad2), /GND, Net-(C52-Pad2)" - not Net-(C79-Pad1) - and the run's
+JSON_SUMMARY_MIN pad_pairs_open named /GND and Net-(C67-Pad2) only, while check_connected.py on the route step's own
+output reports Net-(C79-Pad1) in 3 components and KiCad 2 unconnected items. (A later sub-run's "'Net-(C79-Pad1)':
+original copper restored" line reads `is_existing_route` from the shared rip registry and is no connectivity claim.) THE
+CONTRACT IT BREAKS is the engine's own: repair_planes' #293 comment ("surface it loudly so the pipeline reconnects it
+instead of shipping it silently"), route.py's "No silent casualties", and the #655 backstop's rule "catch it by
+MEASUREMENT, not bookkeeping" - which enrols only nets with NO copper, so a partial casualty was nobody's. UPSTREAM,
+checked by `git show` only: v0.24.18 and the default branch (61dd9fb76, 2026-12-10) carry the same #293 print-only
+warning and the same zero-copper-only backstop. Not re-pinned (R33's reasoning). The repository carries
+tools/krt/patches/route-measured-reconcile.patch, the tenth krt.pin line: route.measured_open_nets names every
+net THIS RUN ROUTED (corrected, review m-1: the call site's net_ids has already had route.py's filter_already_routed
+applied, so a net in --nets that was connected when the run started and was skipped is not in it) with two or more pads, some copper and no pour of its own that check_net_connectivity (the function #293
+uses) finds open, and the final reconciliation enrols those not already in a bucket ("Measured-open backstop: ...
+enrolling"). Scope is the run's expanded --nets, so a "!"-negated net is never enrolled (R33d stands; R34a). Tests:
+tests/krt/route-measured-reconcile-patch.test.ts runs the engine on a throwaway board (an open net with copper is named;
+a joined net, a copperless one, a pour-owning one, a one-pad one and an out-of-scope one are not); measured on the engine
+with the patch reversed, the probe fails with "ImportError: cannot import name 'measured_open_nets'". [REVIEW FIX ROUND,
+I-2: that alone tested a missing symbol, not the behaviour. tests/krt/reconcile-probe.py now runs route.py's own
+__main__ on a throwaway board whose plane finalize is wrapped to break, after it has run, a net the main pass connected
+(XNET, copper left on the board) and, in a second mode, the "!"-excluded YNET too. Patched: "Measured-open backstop ...
+enrolling: XNET", the final reconciliation retries "/GND, XNET", XNET ships connected, and YNET is never enrolled.
+Measured on a copy of the engine with the patch reversed (scratchpad routing-fix/engine-unpatched): no backstop, the
+reconciliation retries "/GND" alone, the run's JSON_SUMMARY_MIN names only /GND open, and XNET ships open - the C79 case;
+with YNET broken too, the unpatched run's gate rejects the run for the lost YNET. Why a wrapped finalize and not a real
+break: a finalize that breaks a net needs a congested board like the bench's; on a throwaway board its effect is
+reproduced, and the gate, the enrolment, the call site's scope, the reconcile sub-run and the summary are the engine's own.] Engine identity
+changed: build/krt/invocations.json re-recorded (`make krt-preflight`, all 5 operations held).
+What changes for the box (R33a): its runs use the same engine, so a box route whose finalize breaks a signal net would
+now retry it in the reconciliation instead of shipping it silently. It loosens no box criterion; a box run is refused
+before seeding today (R30).
+Cost if wrong: every route step's reconciliation measures each routed net once more (one connectivity check per net;
+measured 0.15 s over the 201 nets of run-r4's whole-board board, review m-7), an enrolled net costs its own retry in the
+reconcile sub-run, and a net the model calls open where KiCad's exact fill connects it is retried needlessly. Not covered
+(m-1): a net connected before the run, skipped, then broken by the finalize is not enrolled; on this board R33c's "!"
+exclusions and the closing pass make every such net hands-off, so none can be broken. Noted here and in krt.pin rather
+than in the patch's docstring: editing the patch changes the engine identity mid size search (R34g).
+
+CR-BENCH-ROUTE-DIAGNOSIS (Task 10, routing at the codec; what was open on run-fix3 and why)
+
+Measured on run-fix3 (run-fix1's placed board, --from-placement, all nine krt.pin patches), its logs and its KiCad drc.json.
+The eleven unconnected items: /GND 3, and one each on /CODEC_OUT_L, Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-LRCK1),
+Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-.
+- SIX U8 PIN NETS, LAID BY NO PASS. Net-(U8-MD/SDA/DEMP) (pin 2), Net-(U8-DOUT) (3), Net-(U8-LRCK1) (4/11), /VOUTR- (17),
+  /VOUTR+ (18), /VOUTL+ (20) all failed in the FINE-PITCH pass: route-fine-pitch.log lines 67-75, 125-144, 196-205, 248-265
+  and 369-390, each "No route found after 50xx iterations", "ROUTE FAILED - no rippable blockers found", the blocking
+  obstacles the neighbouring U8 pads (e.g. Net-(U8-DOUT): "Net-(U8-MD/SDA/DEMP)(1 pad), Net-(U8-LRCK1)(1 pad)"), and the
+  summary's boxed_in verdict "boxed_in_static" at "grid_step 0.1, clearance 0.25, track 0.3". The pass's scoped 0.025 mm
+  rescue tried all six and left all six open (its summary: one "unchanged", five "improved" and still open; /VOUTR+ "No
+  route found after 6408631 iterations"). Open after the fine-pitch pass, they were routed again in the whole-board pass,
+  where its JSON_SUMMARY blockers name first-pass copper the pass may not rip (Net-(U8-DOUT): /VIN_9V, Net-(U8-LRCK1),
+  /3V3_CODEC, Net-(U12A-1Y), "preexisting"). Cause: the router's 0.1 mm grid at U8's 0.65 mm pitch (MEASURED: the same
+  pass at 0.05 connected all six, CR-BENCH-ROUTE-GRID). Not a hands-off exclusion: they were open before any existed.
+- /CODEC_OUT_L and Net-(U16A-+IN_A), U16 pins 1 and 3 (280.625, 65.605 / 63.065), whole-board-pass nets. route.log 2875:
+  "HANDS-OFF: /CODEC_OUT_L is walled in by hands-off net(s) /5V_A, /VINR, Net-(U8-BCK1), Net-(U8-MC/SCL/FMT)"; for
+  Net-(U16A-+IN_A) no HANDS-OFF line, its phase-3 blockers Net-(U14A--IN_A), Net-(U16B--IN_B) (route.log JSON_SUMMARY).
+  Walled in by first-pass copper routed round the codec.
+- /GND at U8 pad 8 (281.3375, 52.775): route.log 5504-5508, "needs rip - deferred to phase 2", then "HANDS-OFF: pad U8.8
+  (/GND) left untapped" naming sixteen hands-off nets within 10 mm. INFERRED from the board the 0.05 grid pass laid (the
+  same pin pairs, routing-fix/exp-g05): U8 pins 5/10 (Net-(U8-BCK1)) and 6/9 (/XO_OUT) are the same net on one pad row,
+  so each net's copper closes a loop round the pins between, and pin 8 sits inside both loops - Net-(U8-BCK1) ran west
+  round pins 6-9 at x 279.1-279.25. C44 pad 2 and C71 pad 2: route.log 5482-5503, "reaches only a pinched fill island",
+  the repair placed vias at (292.10, 60.80) and (290.00, 64.50) and both ended "STILL FLOATING" (5689-5690). What
+  pinched those islands is not shown and was not diagnosed further.
+Grid resolution: yes, for the six (above). Via room: the router's own "Under-pad: WARNING via 0.80mm is large for 0.65mm
+pitch" stands; no via change is in scope (the floor's 0.8/0.4 is approved), and none was tried.
+
+CR-BENCH-ROUTE-GRID
+
+Option R2 of the 405 x 108 diagnosis, under owner decision G338 (docs/known-gaps.md: the bench's policy may list
+routing-program options the plan needs, each with its reason; it removes or loosens no criterion). THE EDIT IS UNDER G338
+AND ADDS AN OPTION ONLY: placement-policy.json operations.route.allowed gains one entry, `--grid-step` at `0.05`, with its
+reason; nothing else in the file changes, and APPROVAL.md is re-bound to the new sha256 with an amendment naming G338.
+The runner passes it on the fine-pitch passes only: tools/pcb/route-order.ts finePassGridStep reads the number from the
+policy (none listed: none passed; listed without exactly one literal number: refused by name), and
+tools/pcb/policy-flags.ts now holds an ALLOWED flag stated at a literal number to that number, so a run cannot pass
+--grid-step at any other value. The whole-board pass keeps route.py's own 0.1 mm grid.
+WHY, measured in scratch on run-fix3's poured board, the fine-pitch pass alone (routing-fix/exp-base, exp-g05): at 0.1 it
+reproduced run-fix3 exactly (the same six open); at 0.05 it connected those six and left two others open, /XO_OUT and
+Net-(U8-BCK1) (CR-BENCH-ROUTE-TIES). route.py's own hint for the six names the option ("For fine-pitch parts try a finer
+grid ... --grid-step 0.05 scoped to just the failing nets"). INFERRED, not measured: U8's pads sit at 0.65 mm pitch, which
+0.05 divides and 0.1 does not. The grid is where the router searches, not what it may lay: clearance, track width, via
+size and the fab floor are unchanged, and every post-condition grades the copper as before (min_clearance_used 0.25 in
+every pass of the proof below; routed-survey, fab-floor-not-relaxed and engine-project-fab-standard pass).
+COST, measured (/usr/bin/time -l, the 29-net pass alone): peak memory 2,889,383,936 B (2.69 GiB) at 0.1 and
+4,146,626,560 B (3.86 GiB) at 0.05; 105 s against 186 s.
+The grid is board-global, so a smaller candidate costs less. 0.025 was not tried: route.py puts it at ~70M cells a layer
+on this outline.
+What changes for the box (R33a): nothing. The box's approved policy lists no --grid-step, so its fine-pitch passes run at
+0.1 as before (tests/pcb/route-grid.test.ts holds both policies). No box criterion is a routing rule this touches.
+Cost if wrong: the one number is used for every fine-pitch part on the board; a part whose pitch 0.05 does not divide may
+gain nothing from it, and every candidate's fine-pitch passes pay the memory above.
+
+CR-BENCH-ROUTE-TIES
+
+Tooling only (no policy, engine or placement change). tools/pcb/route-order.ts finds the TIES on each fine-pitch part: a
+net with two pads on the part and another of the part's pads between them (that pad's centre within half the part's
+pitch of the line joining the two, strictly between). The runner routes the ties alone first (step
+route-fine-pitch-ties), then EVERY fine-pitch net, the ties included (route-fine-pitch), then the whole board
+(tools/pcb/route-order.ts finePasses; tools/pcb/run-layout.ts). WHY THE SECOND PASS INCLUDES THE TIES: its summary is
+the one the whole-board pass's exclusions are read from (R33c), so every fine-pitch net must be in its scope; a tie it
+does not need to touch it skips ("Skipping 4 already-routed net(s): Already fully connected"), and a tie it rips and
+cannot restore is reported open by that same summary and routed again, never excluded as connected on the ties pass's
+word. On the 405 x 108 seed 1 board the ties are /VIN_9V (U15 pins 5/8), /XO_OUT (U8 6/9), Net-(U8-BCK1) (U8 5/10) and
+Net-(U8-LRCK1) (U8 4/11). No net, reference or pin is typed.
+RULING R34b (controller, routing round 2): accepted as a stated pass order. The second fine-pitch pass owns the ties in
+its own scope and may rip and re-route one, because its own summary accounts for every tie; the whole-board pass never
+rips a tie (or any fine-pitch net the second fine-pitch pass fully connected), by R33c's "!" exclusions and R33d.
+WHY, measured: with the 0.05 grid alone the fine-pitch pass left /XO_OUT and Net-(U8-BCK1) open ("Blocking obstacles:
+Net-(U8-BCK1)(2 track, 1 pad)"), and on the board it laid the pin-7 /3V3_CODEC escape ran east under the body (282.2,
+53.4) where the 6/9 tie needs to go. Routed first and alone, all four ties connected (/XO_OUT through a via under the body
+at 282.6, 52.1).
+TWO VARIANTS MEASURED AND NOT TAKEN: (1) ties first, then the other 25 fine-pitch nets with the ties hands-off ("!"):
+the second fine-pitch pass left /3V3_CODEC, /5V_A_CODEC and Net-(U15-FB) open ("HANDS-OFF: /VINL is blocked here by
+hands-off net(s) /VIN_9V, Net-(U8-BCK1), Net-(U8-LRCK1)"), and the run ended with 12 unconnected items (routing-fix/run-r1,
+a runner run). (2) The pour net added to the 0.05 fine-pitch pass, so U8's ground pins are tapped while the codec is
+routed: that pass still left /XO_OUT and U8 pad 8 open ("Pad U8.8 ... blocked by /XO_OUT - ripping ... FAILED"), and the
+whole board ended with 11 disconnected pads in route.py's own count (routing-fix/exp-g05-gnd, by hand).
+What changes for the box (R33a): the same runner routes the box, whose codec is the same part with the same pinout, so a
+box run would route its ties first too; a box run is refused before seeding today (R30), so none has routed either way.
+No box criterion is a routing rule this loosens.
+Cost if wrong: the ties' copper is laid before every other net and the whole-board pass may not rip it, so a tie routed
+badly walls in a later net; and a pad pair that only looks enclosed (a pad on the line, room either side) costs nothing
+but its place in the order. Run time (review m-7): the ties pass is one more route.py call per candidate, 10-11 s on
+run-r2, r3 and r4 (pour log to ties log mtimes), beside about 82 s for the fine-pitch pass and about 470 s for the
+whole-board pass.
+
+ROUTING PROOF, SEED 1 (routing-fix/run-r2: run-fix1's placed board, sha256 4fa81d64..., through --from-placement, staged
+as the size search stages 405 x 108, on the engine with the nine krt.pin patches; against run-fix3). FAILED, and stated so:
+- the fine-pitch passes left NOTHING open: the ties pass 4 of 4, the fine-pitch pass 29 of 29 (run-fix3: 6 open).
+- drc-routed FAILS on 7 unconnected items (run-fix3 11), 0 error violations (0): /GND 4 - four B.Cu pour islands cut
+  off from the rest of the ground, carrying six ground pads between them (kept-parts.txt: C44 pad 2, C47 pad 2 and U13
+  pad 3 each alone, "not joined ... to 159 of the net's 159 other pad(s)"; C71 pad 2, U14 pad 4 and U16 pad 4 together,
+  "157 of 159"), which the plane finalize could not strap (route.log 5246-5248 "STILL FLOATING" for C44.2, U13.3, C47.2;
+  5277-5328 "exact-fill strap unroutable" near (264.00, 51.36), (285.05, 61.24) and (295.74, 54.22); 5387 "HANDS-OFF: /GND
+  is blocked here by hands-off net(s) /VOUTR+, /VOUTR-, Net-(U8-LRCK1), Net-(U8-V_{COM})"); Net-(C79-Pad1) 2 (J34 pad SW and C79 pad 1, far from the codec: the plane finalize's re-route of
+  Net-(C62-Pad2) ripped it as earlier copper, "rerouted PARTIAL", then logged "original copper restored", and KiCad finds
+  it open; not diagnosed further); Net-(C67-Pad2) 1 (R80 pad 1 to C67 pad 2, "HANDS-OFF: Net-(C67-Pad2) is blocked here by
+  hands-off net(s) /3V3_CODEC, /5V_A, Net-(U8-MC/SCL/FMT)").
+- every signal net run-fix3 left open is connected: /CODEC_OUT_L, Net-(U16A-+IN_A), Net-(U8-DOUT), Net-(U8-LRCK1),
+  Net-(U8-MD/SDA/DEMP), /VOUTL+, /VOUTR+, /VOUTR-. On /GND, U8 pad 8 is now on the main ground (kept-parts: joined to all
+  but the six pads above); C44 pad 2 and C71 pad 2 are still cut off, now in pour islands rather than as bare pads.
+- the whole-board pass's IMPROVEMENT GATE lost ["/GND"] (run-fix3: []): its gate counts /GND as connected on the input it
+  was given and not on its output; the four islands above are that loss.
+- kept-parts FAIL, 50 findings (69); engine-connected FAIL; model-parity-drc FAIL (the same 7); schematic-parity refused
+  (199 excused, R44). PASS: grade, drc-unrouted, engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed,
+  engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes, faces, orientations, policy. Verdict fail.
+SEED 2 NOT RUN. The dispatch runs the full 405 x 108 seed 2 layout once the routing is fixed for seed 1; it is not, so
+the size search stays blocked at 405 x 108 and no seed 2 placement was spent. What is left is not at U8's pins: it is
+ground-pour islands cut off round the codec cluster (U8, U13, U16) by copper the whole-board pass may not rip, and two
+nets, one of them away from the codec. The candidates, none taken here: the plane finalize's straps may not rip hands-off
+copper by R33d, which is the controller's ruling to weigh; a GND tap order that taps the codec's ground pads before
+the fine-pitch copper is laid (variant 2 above did not reach U8 pad 8); and the Net-(C79-Pad1) restore, whose log says
+restored where KiCad says open, wants a look against the engine's own contract before it is called a defect.
+
+ROUTING ROUND 2 (controller rulings R34a-e). R34a: R33d stands; letting the finalize's straps rip hands-off copper is
+rejected. R34b: recorded in CR-BENCH-ROUTE-TIES. R34c: CR-BENCH-ENGINE-MEASURED-RECONCILE above.
+ROUTING PROOF AFTER R34c (routing-fix/run-r3: the same placed board, staged and run the same way, on the engine with all
+ten krt.pin patches; against run-r2). drc-routed STILL FAILS, on 5 unconnected items (7) and 0 error violations (0):
+/GND 4 (the same four pour islands: C44 pad 2, C47 pad 2 and U13 pad 3 each alone; C71 pad 2, U14 pad 4 and U16 pad 4
+together) and Net-(C67-Pad2) 1. Net-(C79-Pad1) is connected: route.log 5334 "Measured-open backstop: 1 net(s) with
+copper, open on the board, yet absent from every failure bucket -- enrolling: Net-(C79-Pad1)", and the final
+reconciliation retried it with Net-(C67-Pad2), /GND and Net-(C52-Pad2). Both fine-pitch passes left nothing open;
+whole-board gate lost ["/GND"]; kept-parts 50 findings; engine-connected, kept-parts and model-parity-drc FAIL;
+schematic-parity refused (199 excused, R44); every other check passes. Verdict fail.
+R34d, THE /GND ISLANDS: WHAT CUTS THEM, measured on run-r3's routed board (B.Cu copper within about 2.5 mm of each
+island): C44 pad 2 (U10's 3.3 V decap) is ringed by /3V3_CODEC (11 pieces), a fine-pitch net, plus /CODEC_OUT_R; C47 pad 2
+by /3V3_CODEC and the U14/U16 input nets; U13 pad 3 by /3V3_CODEC, /CODEC_DIN, /DIN_CODEC, /VINR and Net-(U16B-+IN_B);
+the C71/U14/U16 island by /5V_A_CODEC, /3V3_CODEC, Net-(U8-BCK1), Net-(U8-MC/SCL/FMT) (fine-pitch, hands-off) and the
+U14/U16 signal nets (whole-board). The finalize's joins for them end "retry-full budget-x5 FAILED" and "exact-fill
+strap unroutable". Three candidates measured, each from run-r3's own fine-pitch output, KiCad DRC after refill:
+(i)/(ii) THE POUR NET IN THE SECOND FINE-PITCH PASS'S SCOPE, so that pass's plane finalize has rip authority over the
+  fine-pitch copper while it is still rippable, and the pour net never excluded from the whole-board pass
+  (routing-fix/exp-gndfine): the fine-pitch pass connected all 30, and the board ended with the SAME 5 unconnected items
+  (/GND 4, Net-(C67-Pad2) 1); whole-board gate lost ["/GND"]. The islands do not exist when that finalize runs - the pour
+  is whole until the whole-board pass cuts it - so it has nothing to strap. Not taken.
+(iii) THE WHOLE-BOARD PASS AT THE POLICY'S 0.05 GRID as well (routing-fix/exp-wholegrid; the policy allows --grid-step
+  at 0.05 on route, though its reason names the fine-pitch passes): every /GND island joined (the finalize's joins all
+  "OK" bar one it routed another way; gate lost []), and FIVE SIGNAL NETS ended open instead - /CODEC_OUT_L,
+  Net-(U14A-OUT_A), /CODEC_DOUT, Net-(U16A-+IN_A), Net-(U16B-+IN_B) - 6 unconnected items. Cost: 1545 s and 5,783,552,000 B
+  (5.39 GiB) peak for that pass (`/usr/bin/time -l`), against about 8 minutes at 0.1. Not taken: 6 is not fewer than 5, and the time
+  multiplies across every candidate of the search.
+STOPPED HERE (R34d). No remedy measured reaches zero within R33d and the approved criteria. Option (iii) suggests
+(INFERRED from one run) that the islands are a grid-resolution limit of the whole-board pass's straps round the
+0.05-grid fine-pitch copper, not a topological one, but the same grid then leaves signal nets open in the dense U14/U16 area, so the residue moves rather than
+clears. What is left untried is the controller's and the owner's: the whole-board pass's routing order or grid split by
+region (no route.py option takes a region), or a placement with more room round U8/U10/U13/U14/U16 (criteria not
+mine). SEED 2 NOT RUN: seed 1 does not route clean.
+
+CR-BENCH-ROUTE-CLOSING
+
+Controller ruling R34f (Task 10 routing round 3), implemented. WHAT: after the whole-board pass, a CLOSING pass
+(tools/pcb/route-closing.ts, tools/pcb/run-layout.ts step route-closing) routes only the nets the whole-board pass left
+open, read from that pass's own JSON_SUMMARY_MIN (failed_single, open_single, pad_pairs_open.nets,
+terminal_restores_broken; a missing or capped list refuses), with every other net on the board as a "!" pattern, so by
+R33d it cannot rip or re-route a connected net and can only add copper. It runs at the policy's --grid-step (0.05). It is
+recorded as NOT RUN when nothing is open, or when the policy states no grid step (the box). placement-policy.json: the
+--grid-step entry's REASON text now names the closing pass beside the fine-pitch passes, under G338 - where an allowed
+option is used is a stated reason, not a criterion; the flag, its value and every clearance, width, via, floor and
+post-condition are unchanged; APPROVAL.md re-bound (8515315b...) with an amendment.
+WHY: routing-fix/exp-wholegrid (CR above, R34d (iii)) joined every /GND island at 0.05 but opened five signal nets
+because every net was in its scope at the finer grid; the closing pass keeps the grid for what is open only.
+MEASURED, routing-fix/run-r4 (the same placed board and method as run-r3, all ten krt.pin patches; against run-r3):
+- drc-routed FAILS on 4 unconnected items (5), 0 error violations (0): /GND 3, Net-(C67-Pad2) 1. The closing pass joined
+  C44 pad 2's island to the C71 pad 2 / U14 pad 4 / U16 pad 4 island (kept-parts: each of the four now "not joined to
+  156 of 159"), so /GND went from four islands to three: that one, C47 pad 2 alone and U13 pad 3 alone.
+- gate lost lists: route-fine-pitch [], route ["/GND"], route-closing [] (nothing it touched was broken). The closing
+  pass's scope was /GND and Net-(C67-Pad2), and 199 nets were "!"-excluded ("Exclusion '...' matched" lines).
+- closing pass cost: 282 s (from the whole-board log's write to the closing log's) and 5,328,720 KiB (5.08 GiB) peak
+  resident, sampled every 2 s from ps (KiB). [Corrected, review m-3: first written as "5.33 GB", the KiB figure read as
+  decimal kB.] A size search pays this per seed per size, on top of the about 8 minute whole-board pass.
+- kept-parts 50 findings; engine-connected, kept-parts, model-parity-drc FAIL; schematic-parity refused (199 excused,
+  R44); grade, drc-unrouted, engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed,
+  engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes, faces, orientations, policy PASS.
+  Verdict fail.
+PER-ITEM CAUSE, measured from route-closing.log:
+- /GND, the C44/C71/U14/U16 island: the oracle strap (284.57, 67.70)-(284.58, 68.70), a 1.0 mm gap on B.Cu, "FAILED
+  (exact-fill strap unroutable)"; its forced link is boxed in at both ends ("Blocking obstacles: /5V_A_CODEC(1 track)",
+  "/VA_PROTO(1 pad), /5V_A_CODEC(1 track)"), and "HANDS-OFF: /GND is blocked here by hands-off net(s) /VOUTR+, /VOUTR-,
+  Net-(U16A--IN_A), Net-(U8-LRCK1), Net-(U8-V_{COM})"; C71 pad 2 "left untapped; hands-off net(s) within 10mm were not
+  ripped".
+- /GND, C47 pad 2 (266.1, 51.375): one link, "(267.62, 53.28)<->(267.03, 54.43) FAILED (exact-fill strap unroutable)"
+  (route-closing.log 1743), after its "strapping nearest approach (264.00, 50.11)<->(263.20, 49.99)" attempt (1741).
+  [Corrected, review m-4: first written as two straps.]
+- /GND, U13 pad 3 (297.05, 54.74): "HANDS-OFF: pad U13.3 (/GND) left untapped"; one link, "(297.46, 54.13)<->(299.23,
+  53.84) FAILED" (1806), after its nearest-approach attempt (298.86, 55.66)<->(299.58, 54.66) (1795) [corrected, m-4], endpoint cells at C55 pad 2 and C45 pad 2 blocked; a join attempt
+  boxed by "Net-(U15-FB)(1 pad)".
+- For all three, the oracle's smaller via rung was "skipped (below the fab via floor)": the only via it had that would fit
+  is 0.45/0.2, under the approved 0.8/0.4 floor. That is a criterion, not an option, and is not proposed.
+- Net-(C67-Pad2): C67 pad 2 (264.325, 28.400) to R80 pad 1 (290.988, 73.000), a 52 mm diagonal across the codec cluster;
+  "HANDS-OFF: Net-(C67-Pad2) is blocked here by hands-off net(s) /3V3_CODEC, /FSW1, /LED2, Net-(C52-Pad2),
+  Net-(U14B-OUT_B), Net-(U16B--IN_B)" - every corridor is copper that is connected and may not be ripped.
+What changes for the box (R33a): its policy states no --grid-step, so its closing pass is recorded NOT RUN and a box
+route is unchanged. No box criterion is touched.
+Cost if wrong: about 5 minutes and 5.08 GiB peak per candidate seed; and because the closing pass may not rip, an open net
+whose only corridor is held by connected copper stays open, as Net-(C67-Pad2) does.
+STOPPED (R34f). Seed 1 does not route clean; seed 2 not run. What remains - three ground islands among the codec
+cluster's decoupling and op-amp ground pins, and one 52 mm net across it - is a placement and criteria question for the
+owner, with the measurements above as its evidence.
+
+RULING R34h (controller, review fix round): the closing pass is NOT RUN when the approved policy states no --grid-step
+(review m-6). That is the box's case: its policy has no grid entry, so a closing pass there would repeat the
+whole-board pass's own grid. Implemented as the FIRST decision of tools/pcb/run-closing.ts closingStep, so a box run never
+reads the whole-board summary at all.
+
+REVIEW FIX ROUND (task-10-routing-review.md; code commit 5728aee5)
+- I-1, FIXED. As 8366e443 built it, the runner read the whole-board pass's summary before testing the grid, and a
+  capped or unreadable summary threw out of the run: no run.json, and the size search recorded the seed as "refused"
+  instead of "fail". route.py caps every JSON_SUMMARY_MIN name list at 20, so a candidate with more than 20 open nets hit
+  it, the box included. Now tools/pcb/run-closing.ts closingStep decides in order:
+  1. no grid: NOT RUN, summary unread (R34h);
+  2. a summary that is missing, not JSON, lacks a list or caps one: route-closing is recorded REFUSED with the named
+     reason, and the run carries on to refill and every check on the whole-board pass's board, with verdict "fail"
+     (run-layout.ts Chain.refused into verdictOf);
+  3. nothing open: NOT RUN;
+  4. else the closing pass runs.
+  tests/pcb/run-closing.test.ts drives the step the runner runs, with the engine step and the policy-held argv builder
+  passed in: no grid with a truncated summary (not read), capped, missing, truncated, nothing open, the pass running (its
+  argv nets are the open nets then every other board net as "!", with --grid-step 0.05; review m-6), and route.py
+  failing. Through the full runner, only the no-grid path is driven (tests/pcb/run-layout-from-placement on pt2399-core).
+  The capped path cannot be: it needs the engine to print a capped summary, and no layout run of mine may start while the
+  size search runs (R34g).
+- SEEDS BEFORE AND AFTER 5728aee5 GRADE THE SAME, unless a whole-board summary is capped, missing or not JSON. Such a
+  seed threw before; after, its run.json verdict is "fail", and the size search records it "fail" only when a check also
+  fails (R24), else "refused" with "refused step: route-closing: <reason>" in `failing` [narrowed, re-review n-2; the
+  naming landed in 994b5bc7]. The other edits change refusal wording, comments and run.json notes only.
+  No criteria file and no engine file changed, so a size's identity (input set, seed board, engine commit) is the same
+  on both sides of the commit.
+- I-2, FIXED: CR-BENCH-ENGINE-MEASURED-RECONCILE above (the behaviour test and its unpatched measurement).
+- m-1: the patch's scope is the nets this run routed, not every net in --nets. Corrected in that entry and in krt.pin's
+  comment. The patch docstring is unchanged, because editing the patch changes the engine identity mid search.
+- m-2: the grid-step doc (route-order.ts), the fine-pitch run.json note and run-layout's step list now name the closing
+  pass.
+- m-3: memory figures restated with their units. 5,328,720 KiB (5.08 GiB) for the closing pass, from ps. Byte figures
+  from /usr/bin/time -l are given in GiB beside them. The closing pass was first written as "5.33 GB".
+- m-4: the C47.2 and U13.3 straps are one failed link each, after a nearest-approach attempt; corrected in place.
+- m-5: tools/pcb/route-summary.ts is the one JSON_SUMMARY_MIN reader for the first-pass verdict and the closing scope.
+  A line that is not JSON is refused by name. The M3-1 residue (an empty pad_pairs_open after route.py's own exception)
+  applies to both readers, and is noted in that module.
+- m-7: run times added to CR-BENCH-ROUTE-TIES (10-11 s per candidate) and CR-BENCH-ENGINE-MEASURED-RECONCILE (0.15 s of
+  measurement over 201 nets, plus each enrolled net's own retry).
+- m-8, NOT APPLIED. The coordinator allowed restating the grid reason with the run-r4 result under G338, with a re-bind.
+  I made the edit and reverted it before committing. A changed placement-policy.json changes every later size's
+  identity in the running size search (tools/pcb/size-search.ts sizeIdentity binds the candidate's input set), so a
+  resume would DISCARD and re-run every size judged under the current hash. The reason text stays as approved
+  (8515315b...), and the run-r4 result stands in CR-BENCH-ROUTE-CLOSING. Restating it is the coordinator's to schedule
+  for after the search.
+
+GROUND ROUND (size search 3f58eb19: 405 x 108 fails on all 4 seeds; diagnosis and one measurement, no tooling change)
+Read from drafted/h7-seed-bench/h7-seed-bench/size-search/405x108/runs/1-4 (each run's KiCad drc.json, kept-parts.txt,
+route logs and step boards; scratchpad routing-fix/scripts/islands.py).
+UNCONNECTED BY SEED (KiCad DRC):
+- seed 1: 4 - /GND 3, Net-(C67-Pad2) 1. The same items as routing-fix/run-r4.
+- seed 2: 4 - /GND 1, /CODEC_OUT_L 1, /CODEC_OUT_R 1, Net-(U16B--IN_B) 1.
+- seed 3: 4 - /GND 1, /CODEC_DIN 1, Net-(U14A-OUT_A) 1, Net-(U16A-+IN_A) 1; plus 1 DRC error.
+- seed 4: 12 - /GND 6, Net-(U16A--IN_A) 2, Net-(U16B-+IN_B) 2, Net-(U14A--IN_A) 1, Net-(U14A-OUT_A) 1.
+THE /GND ISLANDS (kept-parts groups; copper within 2.5 mm on B.Cu, tagged by the pass that laid it):
+- seed 1: {C44.2, U14.4, U16.4, C71.2} together; U13.3 alone; C47.2 alone. Around them: fine-pitch-pass /3V3_CODEC,
+  /5V_A_CODEC, /3V3_D, /VINR, Net-(U8-BCK1) and whole-board /CODEC_OUT_R, /CODEC_DIN and the U14/U16 op-amp nets.
+- seeds 2 and 3: U8 pad 8 alone, ringed ONLY by fine-pitch-pass copper (Net-(U8-BCK1), /XO_OUT, /3V3_CODEC,
+  Net-(U8-LRCK1), /DIN_CODEC, and in seed 3 Net-(U8-V_{COM})). The ties pass (CR-BENCH-ROUTE-TIES) freed U8.8 on seed 1's
+  placement and does not on these two, so that remedy is placement-sensitive.
+- seed 4: U8.16, U11.1, U12.4, C46.2, R73.2 and U16.4, each alone, ringed by fine-pitch-pass /LRCK_CODEC, /CODEC_RST_N,
+  /VOUT*, Net-(U12*) and whole-board U14/U16 nets.
+- In every seed the plane finalize names each blocked ground pad "left untapped; hands-off net(s) within 10mm were not
+  ripped" (route-closing.log), and on seed 1 every strap's 0.45/0.2 via rung is "skipped (below the fab via floor)".
+SEED 3's DRC ERROR (also why drc-unrouted fails there, the same report): courtyards_overlap, "hand assembly courtyard
+clearance 2.0000 mm; actual 0.8456 mm", J21 (340.09, 46.72) and TP15 (344.2, 47.3), both in the seed_side block. A
+placement fault, not a routing one: place-seed.log line 66, "polish walked C48, C50, J21, R118, R121, R32 out of a
+declared zone ...; re-seated in-zone against the polished board". INFERRED: the post-polish re-seat
+(seeder.reseat_zone_violators -> _try_place) seats at the full clearance first and then falls back to half and to 0.02 mm
+when its zone offers nothing; the log does not print the clearance J21 got.
+THE POUR LAYER: B.Cu only is a TOOLING CHOICE. It is set in tools/pcb/run-layout.ts (POUR_LAYER = "B.Cu", "the pour the
+brief names"), carried from the phase-1 probe. Not in the spec (2026-12-05-h7-seed-bench-board-design.md names no pour or
+layer), not in floorplan-intent.json, placement-rules.json or pcb-board.json (pourSubject names the net only), and no owner
+decision in docs/known-gaps.md sets it (G314 declines pour thresholds only). placement-policy.json lists --plane-layers
+for zone-refill.
+MEASURED, a ground pour on BOTH layers (route_planes.py --nets /GND /GND --plane-layers F.Cu B.Cu; an uncommitted edit,
+reverted), seed 1's size-search placement, routing only (routing-fix/run-g1): drc-routed FAILS on 10 unconnected items
+(4 with B.Cu only): /GND 4, /CODEC_OUT_L 2, /CODEC_OUT_R 1, /SEED_AUDIO_OUT_L 1, /SEED_AUDIO_OUT_R 1, Net-(U15-NR/SS) 1. The
+fine-pitch pass left Net-(U15-NR/SS) open, which it connected before. engine-drc now also FAILS: a /3V3_CODEC via-to-via
+drill hole clearance at (291.00, 58.90)-(291.00, 58.25). Run time: ties 15 s, fine-pitch 231 s, whole-board 1033 s,
+closing 476 s, about 29 minutes of routing against about 15. Seeds 2-4 not run: seed 1 did not clear. No tooling change
+committed.
+
+RULING R35a (controller): seed 3's courtyards_overlap is a PLACER DEFECT, recorded for its own fix later and NOT fixed
+here. On size-search 405x108 runs/3, J21 (340.09, 46.72) and TP15 (344.2, 47.3) sit 0.8456 mm apart, against G315's
+2.0 mm ("hand assembly courtyard clearance"), and drc-routed and drc-unrouted fail on it. place-seed.log line 66 records
+that the polish walked J21 out of its zone and that it was "re-seated in-zone against the polished board". A re-seat
+below the 2.0 mm clearance is an engine defect (R35a). INFERRED, not measured: the post-polish re-seat
+(seeder.reseat_zone_violators -> _try_place) seats at the full clearance first, then falls back to half and to 0.02 mm
+when the zone offers nothing; the log does not print which clearance J21 got. Settled by a patch that refuses or names a
+re-seat below the run's --clearance, with a test that fails unpatched.
+
+OPTIONS MEASURED (seed 1, scratch only; scratchpad routing-fix/). No approved file in the repository was edited. Each
+option's staged scratch copy had its own files edited and its APPROVAL.md rows re-hashed there only, so the runner would
+run it; the scratch APPROVAL.md says so. Baseline: size-search 405x108 runs/1, 4 unconnected (/GND 3, Net-(C67-Pad2) 1).
+B. VIA FLOOR 0.45/0.2 FOR THE WHOLE BOARD (opt-b, routing only from seed 1's size-search placement).
+- The scratch route-fab-floor.txt was set to via 0.45, drill 0.2, annular 0.125. The scratch h7-seed-bench.kicad_dru
+  gained a via rule (diameter 0.45, annular 0.125, hole 0.2).
+- The DRU edit was NEEDED, measured on a one-via board: the project's board-setup minimums (0.8 diameter, 0.2 annular,
+  0.3 hole) flag a 0.45/0.2 via as three errors, and a custom rule overrides them.
+- 0.45/0.2 leaves a 0.125 mm ring, below the 0.15 mm via ring PCBWay publishes for its standard tier.
+- AS THE RUNNER RUNS IT, a confound. The runner takes its fine-pitch threshold from the floor's via diameter
+  (tools/pcb/route-order.ts), so at 0.45 no part is fine-pitch, and the ties and fine-pitch passes did not run.
+  - Result: 11 unconnected (/3V3_CODEC 2, and one each on /DOUT_CODEC, /GND, /VOUTR+, /VOUTR-, /XO_OUT,
+    Net-(U15-NR/SS), Net-(U8-DOUT), Net-(U8-LRCK1), Net-(U8-MODE)).
+  - 0 DRC errors. kept-parts 85.
+  - Fail: drc-routed, engine-connected, kept-parts, model-parity-drc. schematic-parity refused. All else passes.
+  - Run time: 1392 s from pour to closing (848 s whole board, 544 s closing).
+  - 110 vias below 0.8/0.4: 108 at 0.45/0.2 and 2 at 0.6/0.35. 90 inside the codec block's extent (part centres
+    +2 mm) and 20 elsewhere.
+- B2, by hand, to separate the via floor from the threshold (opt-b2, scratchpad scripts/exp-passes.ts): the same four
+  passes as the runner, ordered by the approved 0.8 threshold, routed with the 0.45/0.2 floor, from opt-b's poured board.
+  - KiCad DRC after refill (scratch dru): 4 unconnected (/GND 1, /3V3_CODEC 1, Net-(U15-FB) 1, Net-(U16B--IN_B) 1),
+    0 errors.
+  - /GND went from 3 islands to 1, and three signal nets opened instead.
+  - Time: ties 10 s, fine-pitch 126 s, whole board 516 s, closing 325 s.
+  - 87 vias at 0.45/0.2: 38 inside the codec block's extent, 49 elsewhere (44 on /SEED_AUDIO_OUT_L and
+    /SEED_AUDIO_OUT_R). A codec-area-only exception would not have covered where the router used them.
+  - The runner's checks were not run on B2.
+- NEITHER CLEARS SEED 1. Seeds 2-4 not run for B.
+A. MORE SPACING. NO BLOCK-SCOPED SPACING EXISTS.
+- floorplan-intent.json blocks carry name, refs, side, exclusive, zone, group, tolerance_mm and note, and nothing for
+  spacing. The placer reads those keys and nothing else (py_placer/placement/floorplan.py).
+- The placer has ONE --clearance, required at 2.0 by placement-policy.json and enforced by the h7-seed-bench.kicad_dru
+  courtyard rule.
+- So this was measured WHOLE-BOARD, labelled so: the scratch placement-policy.json (opt-a3) requires --clearance 3.0.
+  Full layout, seed 1.
+- Placement:
+  - Graded with 0 errors over 8 rules, 0 unseated, decap_misses empty.
+  - The codec_path parts' centres span 66 x 55 mm, against 52 x 53 mm at 2.0 (size-search runs/1). The packing
+    changed, so 4.0 was not tried.
+  - place_seed took 2304 s.
+- Routing: drc-routed FAILS on 5 unconnected items, 0 errors.
+  - /GND 2: U8 pad 8 alone, and U9 pad 2 alone at (270.14, 49.70). Both are ringed by fine-pitch-pass /XO_OUT,
+    Net-(U8-BCK1), Net-(U8-LRCK1), /3V3_CODEC, /5V_A_CODEC and Net-(U15-FB) copper.
+  - Also open: /CODEC_OUT_L 1, Net-(U16A-+IN_A) 1, Net-(U16A--IN_A) 1.
+  - Whole-board gate lost []; fine-pitch gate lost ["/GND"]. kept-parts 60.
+  - Fail: drc-routed, engine-connected, kept-parts, model-parity-drc. schematic-parity refused. All else passes,
+    including the grade and the policy (the scratch policy).
+  - Routing time: 1374 s (fine-pitch 184 s, whole board 917 s, closing 250 s).
+  - The whole layout took about 61 minutes.
+- DOES NOT CLEAR SEED 1. Seeds 2-4 not run for A.
+NEITHER OPTION CLEARS SEED 1. Cheapest-first, the measured counts on seed 1 are:
+- 4 as built;
+- 11 with the B floor through the runner, 4 with B2 by hand;
+- 5 with A at 3.0 mm.
+Every result still leaves ground pads cut off round the codec. Option C (four layers) and D (the codec block on the top
+face) were not measured.
+
+CR-BENCH-PART-SPACING-COURTYARD (G341)
+
+WHAT. On the bench board the part-to-part spacing is the footprint courtyard: courtyard to courtyard >= 0 mm, courtyards
+may touch and never overlap. It replaces G315's 2 mm on this board only. The owner's words, docs/known-gaps.md G341
+(2026-12-11): "remove my 2 mm rule in favor of industry best practices". G315 is not withdrawn and still binds every
+other board.
+
+WHY. Asked after the 405 x 108 outline failed on every seed with /GND pour islands round the codec block, when the owner
+was told the more-space option changes G315's 2 mm rule and that the spacing is one whole-board setting. The reading of
+"industry best practices" is the one the box board's ruling R25 gave the same words under G326, applied here rather than
+re-derived.
+
+SOURCE. KiCad Library Convention F5.3, citing IPC-7351C: the courtyard "provides a minimum electrical and mechanical
+clearance around the combined component body and land pattern boundaries", 0.25 by default, 0.5 for connectors, canned
+capacitors and crystals, 0.15 for parts under 1.5. Read for R25 on 2026-12-03 (sha256 of the source file and the URL in
+docs/h7-seed-prototype/decisions.md CR-SEED-PART-SPACING-COURTYARD), not re-fetched here. WHAT WAS NOT VERIFIED is
+R25's, unchanged: IPC-7351's own text was not obtained, and a second-hand forum table, disputed on that forum, puts IPC's
+nominal through-hole courtyard up to 0.5 larger than KiCad's library draws it.
+
+HOW IT IS APPLIED (Task 10, G341 amendment; APPROVAL.md amendment of 2026-12-11):
+- placement-rules.json separation.part_to_part: min_gap_mm 0.0, citing G341 and the source; G315 recorded as no
+  longer binding this board.
+- placement-policy.json operations.place: --clearance required at 0.25, the board's copper clearance, because the
+  placer's one clearance is both its courtyard gap and its different-net pad clearance; forbidden at any other value.
+  So courtyards sit at least 0.25 apart, 0.25 stricter than the rule, stated rather than hidden.
+- h7-seed-bench.kicad_dru: the courtyard rule is now "courtyards touch, never overlap (G341)", courtyard_clearance
+  min 0mm at error, generated by circuits/h7-seed-bench/layout/drc-rules.ts from the rules file. It no longer uses
+  tools/pcb/courtyard-rule.ts's writer, which refuses a zero gap for pt2399-core's sake.
+  tests/circuits/h7-seed-bench-drc-rules.test.ts sets R11 and R12 side by side and reads KiCad DRC's own measured
+  gap. CORRECTED IN FIX ROUND 1 (this line first said "0.1 overlap fails, touching passes, a 0.01 overlap is not
+  reported"; those figures were pcbnew bounding-box offsets, and DRC measures 0.1 more than the offset, 0.0 at -0.1 and
+  below): MEASURED, at min 0 KiCad 10 fails courtyards whose gap it measures as 0.0000 (touching or overlapping) at
+  error, and passes 0.05 and 0.35. So DRC enforces a positive gap, a hair stricter than "may touch"; the placer's 0.25
+  is clear of both. At min 0 the rule asks what KiCad's built-in courtyards_overlap asks, so the committed-file test
+  shows the board's DRC; a second test raises the rule to 1 mm in a scratch copy and shows every finding naming it, so
+  the rule is the one KiCad applies (review M-1).
+- circuits/h7-seed-bench/layout/zone-fit.ts reads the gap from the rules file (partGapMm) instead of typing 2.0. At 0
+  the courtyards are not grown. The width floor (floorplan-intent.json envelope.size_bounds_mm.width.min) falls from
+  140.61 to 80.94 (grown area 80.94, south edge run 79.08, north 61.74). The intent's first fit falls from 148.3 to
+  139.7 (binding below it: codec_pads, 49.1 mm2 needed, 48.4 held), so the provisional OUTLINE_SIZE is 140, not 150,
+  and the committed board's geometry was rewritten at 140 by make pcb-geometry: the outline, the east mounting holes MH2
+  and MH3 (x 145 -> 135) with their washer keep-outs, and J1, J2 and J19, all 10 mm west; nothing else (review M-3). The size search's lower bound is 140 x 108.
+- FOUND ON THE WAY: the parts' floor (80.94) is now BELOW the depth at which the intent's zones first have area,
+  137.3 (codec_pads is empty or inverted below it). At G315's 2 mm the parts' floor was above it, so the declared
+  width.min was the binding refusal; now depths 85 to 135 pass the bound and are refused by the resolver, by name.
+  tests/circuits/h7-seed-bench-intent.test.ts states both. No zone was changed: the column fractions were derived and
+  approved at G315's 2 mm and G341 only lowers every need.
+- Kept, not re-derived: J19's pose (usb-receptacle.ts, derived at G315's 2.0, owner-accepted under G337; it leaves
+  2.364 to J2's courtyard) and the 10.0 mm decoupling bound (placement-rules.json proximity.decoupling, derived at
+  2.0; closer spacing keeps it feasible).
+
+COST IF WRONG. If the owner meant a non-zero gap (IPC's nominal through-hole excess, or room for fingers), every
+candidate placed at 0.25 is too tight by that much and is re-run, and the size search's records made under it are
+discarded by their identity. If the reading is right but too generous for hand assembly, the board is harder to build
+in the codec block, which is where parts will now pack closest.
+
+R35a (seed 3's J21 / TP15 re-seat, not this entry's to rule): its PREMISE CHANGES. The pair sat 0.8456 apart, a
+violation of 2.0 only; under G341 it meets both the 0 rule and the placer's 0.25, so that pair would not fail DRC.
+The defect R35a names, a re-seat that can fall back below the run's --clearance, is not touched by G341: at 0.25 a
+fall-back to half (0.125) or 0.02 would pass the courtyard rule and could only be caught by copper clearance.
+
+MEASURED UNDER G341: 405 x 108, seed 1, one full layout (placement included), staged as tools/pcb/size-search.ts stages a
+candidate, in scratch (routing-fix/g341-seed1). Criteria at commit 420940b5 (the follow-up 9ad6208d changed placement-rules
+text only). Against seed 1 at 2.0 (size-search 405x108 runs/1: 4 unconnected, /GND 3 and Net-(C67-Pad2) 1).
+- Placement: place_seed ran with --clearance 0.25 and graded clean (8 rules, 0 violations, overlap_area 0, oob_count 3,
+  oob_amount 5.192). It took about 120 s, against 2304 s at 3.0 in option A.
+- The codec_path parts' centres span 39.7 x 38.3 mm, against 51.7 x 52.8 at 2.0. The block packs tighter, not looser.
+- Routing: drc-routed FAILS on 36 unconnected items, 0 DRC errors (359 warnings: 199 silk_overlap, 116 silk_over_copper,
+  35 via_dangling, 6 silk_edge_clearance, 3 track_dangling). By net: /3V3_CODEC 5, /GND 4, Net-(U14A-OUT_A) 3,
+  Net-(U14B--IN_B) 3, /V_COIL 2, /CODEC_OUT_R 2, Net-(U16A--IN_A) 2, Net-(U16B--IN_B) 2, and 1 each on /VMID_PROTO,
+  /SEED_AUDIO_OUT_R, /CODEC_OUT_L, Net-(U14B-OUT_B), /CODEC_DOUT, /CODEC_DIN, Net-(U14A-+IN_A), Net-(U16A-+IN_A),
+  Net-(U16B-+IN_B), Net-(U14B-+IN_B), Net-(U14A--IN_A), /DIN_CODEC, Net-(U15-NR/SS).
+- /GND islands (kept-parts.txt): U8 pad 8 with C38.2, U10.2 and C46.2 (x 274 to 281, y 52 to 56), cut off from the
+  other 156 pads; and three single pads, R53.2 at (304.3, 44.0), R55.2 at (282.5, 69.0), R73.2 at (295.8, 48.5).
+- The closing pass was REFUSED by the runner (R34f): the whole-board pass's JSON_SUMMARY_MIN capped its open-net list,
+  so the runner would not guess which nets to close. The whole-board pass lost nothing to its gate.
+- Checks: fail drc-routed, engine-connected, kept-parts (127 findings over 96 parts; /GND 48, /3V3_CODEC 18),
+  model-parity-drc; refused schematic-parity; every other check passes, including grade, policy, anchors-unmoved,
+  faces, orientations, heights, volumes, engine-drc, isolated-copper, routed-survey. Verdict fail.
+- Routing time: ties 9 s, fine-pitch 308 s, whole board 857 s; the whole layout about 22 minutes.
+- READING, not measured beyond this one seed: at 0.25 the placer packs the codec block a third tighter on each side,
+  and the router does worse there, not better. G341 does not by itself clear the ground islands; seeds 2 to 4 were not
+  run.
+
+FIX ROUND 1 (review of the G341 change):
+- docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md line 410 lists "the 2 mm finger spacing (G315)" as a
+  placement requirement. On this board that line is SUPERSEDED by G341 and this entry. The plan, a historical brief,
+  is left unedited.
+- renders/intent.png was redrawn at the committed state: 140 x 108, first fit 139.7, and a caption stating the
+  rules file's gap. Its sha256 is 1111283dc548fee0bdf6231f8b31807ff5cd90f49db8455582ccda150042b527. It AWAITS the
+  owner's verdict and is not approved. The approval of the 150 page (551308d0) does not carry over (APPROVAL.md,
+  fix-round-1 amendment).
+- partGapMm moved to circuits/h7-seed-bench/layout/part-gap.ts. The size search's lower bound now finds the rules
+  file through pcb-board.json's "rules" key rather than by its file name.
+
+Option D measured (seed 1, scratch only)
+
+WHAT WAS RUN. The codec_path block on the TOP face (spec ruling 6, "by room"), the one option G342 left. 405 x 108,
+seed 1, one full layout (placement included), staged as tools/pcb/size-search.ts stages a candidate, in scratch
+(routing-fix/opt-d-seed1). Criteria at commit f5ecad0e: G341 in force (placer --clearance 0.25), via floor 0.8/0.4, two
+layers (G342). Compared with g341-seed1 (the same seed and size with codec_path on the underside).
+
+EDITS, ALL IN THE SCRATCH COPY; no file under drafted/h7-seed-bench/h7-seed-bench/ was edited:
+- floorplan-intent.json: codec_path "side" B -> F.
+- The same file's zones, because two zones on one face may not overlap (intent_zone_overlap, error) and the top-face
+  zones tile the board. The codec_path zone keeps its x0 (0.406) and its y bounds (26 from north, 26 from south), and
+  its x1 goes from 1.0 to 0.743 so it does not enter power, rear_io, seed or seed_side. controls_north's y1 and
+  controls_south's y0 go from 44.5 to 26.0 from their edges, so those zones end where the codec zone starts.
+  codec_pads' x0 goes from 0.406 to 0.743, so the codec test pads sit east of the codec zone, between it and
+  seed_side. These choices are the measurer's, not derived and not approved; another carving of the top face is
+  another option D.
+- APPROVAL.md: the floorplan-intent.json row re-hashed in the scratch copy alone (71f850b8... -> df54795b...), with a
+  note saying so and that it is not an approval.
+- NOT EDITED, CHECKED: the faces check exempts a surface-mount part fitted only outside seed-default, so it accepts the
+  codec parts on either face (tools/pcb/face-check.ts); it passed. The GND pour stays on B.Cu (a runner constant,
+  tools/pcb/run-layout.ts POUR_LAYER). placement-rules.json's codec_underside entry is prose that no tool reads (grep
+  of tools, lib, circuits, tests); in the scratch copy it no longer describes the intent, and was left.
+
+RESULT. DOES NOT CLEAR SEED 1. Seeds 2 to 4 were not run.
+- Placement: graded clean (8 rules, 0 violations, overlap_area 0, oob_count 3, oob_amount 5.192); 0 unseated. All 83
+  codec_path parts on the top face. place_seed took about 90 s.
+- Codec part centres span 36.9 x 39.0 mm (x 214.7 to 251.6, y 33.7 to 72.7), against 39.7 x 38.3 on the underside.
+- Routing: drc-routed FAILS on 43 unconnected items (g341-seed1: 36), 0 DRC errors, 358 warnings (199 silk_overlap,
+  104 silk_over_copper, 25 via_dangling, 20 lib_footprint_issues, 7 silk_edge_clearance, 3 track_dangling). By net:
+  /GND 8; 3 each on Net-(U16B-+IN_B), Net-(U16B--IN_B), Net-(U14B-OUT_B), Net-(U14B--IN_B), Net-(U14A-OUT_A); 2 each on
+  Net-(U16A-+IN_A), /CODEC_OUT_R, /CODEC_DIN; 1 each on /3V3_CODEC, Net-(U14A-+IN_A), /CODEC_OUT_L, Net-(U16A--IN_A),
+  /VMID_PROTO, Net-(U15-FB), /5V_A_CODEC, Net-(J11-Pin_1), /XO_OUT, Net-(U12A-1Y), /SEED_AUDIO_OUT_R,
+  Net-(U14A--IN_A), Net-(C48-Pad2), Net-(U15-NR/SS).
+- /GND islands (kept-parts.txt, kept parts only; DRC adds U7 pad 4 at (83.3, 94.3), outside the codec block):
+  - one island of 22 codec pads cut off from the rest of the net, x 217 to 240, y 41 to 68 (C39, R49, C42, C43, U10,
+    C44, U11, C45, Q2 twice, U12, R55, U13, R61, C46, C51, U14, C56, U15 twice, C58, C60);
+  - two two-pad islands: U8 pads 22 and 23; C57.2 with U16.4;
+  - four single pads: U8.8, U8.16, C38.2, C59.2.
+  On the underside (g341-seed1) the ground cut off was one four-pad island and three single pads.
+- The closing pass was REFUSED by the runner (R34f): the whole-board pass's JSON_SUMMARY_MIN capped its open-net list.
+- Checks: fail drc-routed, engine-connected, kept-parts (140 findings over 96 parts; /GND 48, /3V3_CODEC 18,
+  /5V_A_CODEC 9), model-parity-drc; refused schematic-parity; every other check passes, including grade, policy,
+  anchors-unmoved, faces, orientations, heights, volumes, engine-drc, isolated-copper, routed-survey. Verdict fail.
+- Time: place_seed about 90 s, ties about 6 s, fine-pitch 184 s, whole board 901 s; the whole layout 1232 s, about
+  21 minutes.
+- A render of the codec area of the final board, every cut-off ground pad circled, was made in scratch
+  (routing-fix/opt-d-render/opt-d-seed1-codec-islands.png, sha256 ee9b47ad...). It has had no verdict.
+
+READING, one seed only: with the codec on the top face, the pour on B.Cu is not broken by the codec's own pads, yet
+more ground is cut off than on the underside, and more signal nets are open: every codec ground pad must now reach the
+pour through a via, at the 0.8/0.4 via floor, among the 0.65 mm pin rows. Not measured beyond this seed and this
+carving of the top face.
+
+CR-BENCH-ROUTE-CLOSING-SCOPE (controller ruling R36; amends CR-BENCH-ROUTE-CLOSING)
+
+NOTE ON THE NUMBER: "R36" here is the controller's label for this ruling. The same label already names the volumes
+ruling in tools/pcb/volume-check.ts ("R36: no module outline"). They are two rulings, not one.
+
+THE DEFECT. route.py caps every name list in JSON_SUMMARY_MIN at 20 and adds "+N more" (py_router/route_summary.py
+summary_min, name_cap 20). The closing pass read its open nets from that line and refused a capped list (route-summary.ts
+refuseCapped). So on every candidate with more than 20 open nets the closing pass was REFUSED and never ran. That
+includes g341-seed1 and opt-d-seed1, the two runs where it was most needed.
+
+THE FIX (commits c84bb4f7, a9262074; tools/pcb/closing-scope.ts, run-closing.ts, run-layout.ts):
+- The closing pass's scope is now the nets in KiCad DRC's unconnected_items. The DRC is
+  `kicad-cli pcb drc --refill-zones` on the whole-board pass's board, staged beside the canonical project the way the
+  final board is (run-stage.ts stageBoard). Its report is written to runs/<seed>/closing-scope/closing-scope-drc.json.
+- That list has no cap. It is also the key drc-routed grades, so a net KiCad finds open is in scope whether or not
+  route.py's own summary named it.
+- The summary-based reader (route-closing.ts openNetsOf) is deleted. The first-pass verdict still reads
+  JSON_SUMMARY_MIN, and it CAN STILL BE REFUSED by the same 20-name cap: the fine-pitch pass routes up to 30 nets on
+  this board, so a fine-pitch pass that leaves more than 20 of them open makes route-order.ts firstPassVerdict refuse
+  (refuseCapped). That is the defect class R36 fixed for the closing pass, left in place on the first pass. [Corrected
+  in fix round 1, review m-5: first written "(at most 30 fine-pitch nets)", which read as if the cap could not bite
+  there.]
+- It still refuses by name. Each case records route-closing as REFUSED, the run carries on, and its verdict is "fail".
+  The cases:
+  - the DRC exits non-zero or writes no report;
+  - the report is not complete (drc-report.ts parseReport);
+  - the report comes from a KiCad other than the pinned 10.0.5;
+  - an item names no item;
+  - an item end names no board net, or more than one;
+  - an item joins two nets.
+  The list is never narrowed to the nets that can be read.
+- FOUND WHILE PROBING, and fixed in a9262074: the board file and route.py write "Net-(U15-NR{slash}SS)", but KiCad
+  DRC prints "[Net-(U15-NR/SS)]". The first version matched the raw name, so it would have refused on g341-seed1,
+  where that net is open. The first r36-closing launch was stopped for this before its closing step.
+  - Now {slash} is translated (closing-scope.ts asDrcPrints). It is the only escape measured.
+  - Any other escape still matches nothing and is refused by name.
+  - --nets carries the board's form of the name.
+- WHY NOT ROUTE.PY'S UNCAPPED OUTPUT: route.py's --json-out has no cap. It is not in placement-policy.json
+  route.allowed, and listing it is a policy edit, which is not this task's to make. No engine patch was made, so the
+  engine identity and build/krt/invocations.json are unchanged.
+- TESTS:
+  - tests/pcb/closing-scope.test.ts: 25 nets named in full; zones, tracks, vias and bracketed names; {slash}; every
+    refusal.
+  - tests/pcb/run-closing.test.ts: a 27-net scope runs through the runner's closing step. It failed before the fix.
+  - Probed against real KiCad on g341-seed1's whole-board board: 21 nets, the same 21 drc-routed reports there, in 5 s.
+
+MEASURED, 405 x 108, seed 1, ROUTING ONLY. The placement is held constant: g341-seed1/runs/1's placed board, sha256
+e13b48ad..., run through --from-placement and staged as size-search.ts stages a candidate. This is the engine with the
+ten krt.pin patches; the criteria are at HEAD (G341 in force, G342 declines). Peak memory is resident KiB from ps every
+2 s (scripts/rss-per-step.py). The baseline is g341-seed1: 36 unconnected, closing REFUSED (capped summary).
+
+NEITHER RUN REACHES ZERO. Both fail.
+
+(a) routing-fix/r36-closing: the committed chain with the fixed closing pass. FAILS, 36 unconnected, the same as the
+baseline.
+- The scope DRC found the same 36 items on the whole-board board, over 21 nets. The closing pass RAN with those 21
+  nets in scope and the other 180 nets "!"-excluded.
+- route.py's IMPROVEMENT GATE REJECTED the closing pass's output and reverted it to its input, so the final board is the
+  whole-board board. Its reason (route-closing.log, line 10997): "this run broke 0 previously-connected net(s) and
+  connected 2 -- REJECTED"; it connected /SEED_AUDIO_OUT_R and /VMID_PROTO, while disconnected pads went 49 -> 52.
+  - Its own reconciliation ran three laps, each recovering 1 with 18 still failed.
+  - It ripped open in-scope nets to make room (ripped_open: /CODEC_DIN, Net-(U14A-+IN_A), Net-(U15-NR{slash}SS),
+    Net-(U16A--IN_A), Net-(U16B--IN_B)).
+  - The gate never let the 2 gains reach the board, because the pad count rose.
+- Unconnected by net: /3V3_CODEC 5, /GND 4, Net-(U14A-OUT_A) 3, Net-(U14B--IN_B) 3, /CODEC_OUT_R 2, /V_COIL 2,
+  Net-(U16A--IN_A) 2, Net-(U16B--IN_B) 2. The following have 1 each: /CODEC_DIN, /CODEC_DOUT, /CODEC_OUT_L, /DIN_CODEC,
+  /SEED_AUDIO_OUT_R, /VMID_PROTO, Net-(U14A-+IN_A), Net-(U14A--IN_A), Net-(U14B-+IN_B), Net-(U14B-OUT_B),
+  Net-(U15-NR/SS), Net-(U16A-+IN_A), Net-(U16B-+IN_B). DRC errors: 0. Warnings: 359.
+- kept-parts: 127 findings. By net: /GND 48, /3V3_CODEC 18, Net-(U14A-OUT_A) 5, Net-(U14B-OUT_B) 5, and 4 each on the
+  U14/U16 input nets, /CODEC_OUT_L, /CODEC_OUT_R and /VMID_PROTO. Then /DIN_CODEC 2, /CODEC_DIN 2,
+  Net-(U15-NR{slash}SS) 2, /CODEC_DOUT 1.
+- /GND islands: {U8.8, C38.2, U10.2, C46.2}, and R53.2, R55.2 and R73.2 each alone. This is the baseline's four.
+- Checks:
+  - fail: drc-routed, engine-connected, kept-parts, model-parity-drc.
+  - refused: schematic-parity (199 excused, R44).
+  - pass: grade, drc-unrouted, engine-drc, isolated-copper, pour, model, fab-floor-not-relaxed,
+    engine-project-fab-standard, routed-survey, anchors-unmoved, heights, volumes, faces, orientations, policy.
+  - Verdict: fail.
+- Time: 2964 s end to end. By step: ties 7 s, fine-pitch 273 s, whole board 857 s, scope DRC about 5 s, closing pass
+  1774 s, then the refill and the checks.
+- Peak memory: fine-pitch 4.67 GiB, whole board 4.34 GiB, closing 5.19 GiB (5,438,528 KiB), kicad-cli DRC 1.2-1.7 GiB.
+
+(b) routing-fix/r36-wholegrid: the same chain with the whole-board pass at --grid-step 0.05 too, then the fixed closing
+pass. It used a scratch copy of run-layout.ts whose only change is gridArgs on the whole-board argv
+(scripts/make-wholegrid-runner.py). FAILS, 33 unconnected.
+- The whole-board pass at 0.05 left 33 items over 18 nets (gate: disconnected pads 397 -> 45; at 0.1 it was 49).
+- The closing pass RAN on those 18 nets. Its gate ACCEPTED, with nothing gained and nothing lost (45 -> 45), so the
+  final board carries the whole-board pass's 33.
+- Unconnected by net: /3V3_CODEC 4, /GND 3, Net-(U14A--IN_A) 3, Net-(U14B-+IN_B) 3, /CODEC_OUT_R 2, Net-(U14A-OUT_A) 2,
+  Net-(U14B--IN_B) 2, Net-(U14B-OUT_B) 2, Net-(U16A--IN_A) 2, Net-(U16B--IN_B) 2. The following have 1 each:
+  /CODEC_OUT_L, /DIN_CODEC, Net-(C48-Pad2), Net-(C62-Pad2), Net-(C67-Pad2), Net-(U14A-+IN_A), Net-(U15-NR/SS),
+  Net-(U7B-+). DRC errors: 0. Warnings: 379.
+  - Against (a), these are connected: /V_COIL, /VMID_PROTO, /SEED_AUDIO_OUT_R, /CODEC_DIN, /CODEC_DOUT,
+    Net-(U16A-+IN_A), Net-(U16B-+IN_B).
+  - These are newly open: Net-(C48-Pad2), Net-(C62-Pad2), Net-(C67-Pad2), Net-(U7B-+). Net-(U7B-+) is outside the
+    codec block.
+- kept-parts: 118 findings. By net: /GND 48, /3V3_CODEC 18, Net-(U14A-OUT_A) 5, Net-(U14B-OUT_B) 5, and 4 each on the
+  U14/U16 input nets, /CODEC_OUT_L and /CODEC_OUT_R. Then 2 each on /DIN_CODEC, Net-(C48-Pad2), Net-(U15-NR{slash}SS),
+  Net-(C62-Pad2) and Net-(C67-Pad2).
+- /GND: DRC counts 3 items. kept-parts shows {U8.8, C38.2, U10.2, C46.2} and C70.2 alone. The third is U7 pad 4,
+  outside the codec block; kept-parts names it among the main ground's missing pads but does not list it as a kept
+  part.
+  - R53.2, R55.2 and R73.2 are joined.
+  - The U8.8 island is unchanged.
+- Checks: the same pass, fail and refused set as (a). Verdict: fail.
+- Time: 3249 s end to end. By step: ties 7 s, fine-pitch 274 s, whole board 2172 s, scope DRC about 5 s, closing pass
+  745 s.
+- Peak memory: whole board 6.44 GiB (6,747,648 KiB), closing 5.34 GiB, fine-pitch 5.60 GiB.
+
+READING (one seed, one placement, inferred beyond what is stated):
+- The fix does what it is for. The closing pass now runs with every open net in scope. On this placement it did not
+  change the result: in (a) route.py's own gate threw its work away, and in (b) it added nothing.
+- The whole-board grid moves the residue rather than clearing it, as exp-wholegrid found at 2 mm spacing. (b) is 3
+  items fewer than (a) and one /GND island fewer. It costs about 22 more minutes of whole-board routing and 2.1 GiB more
+  peak memory per candidate, and it opens four nets the 0.1 pass connected.
+- What is left is the U8 pad 8 ground island and the U14/U16 op-amp nets in the 39.7 x 38.3 mm codec block. Neither
+  grid reaches them.
+
+PROPOSAL, NOT MADE: (b) is not proposed as the chain to take. It is 33 against 36, not a clearance, and doubles the
+whole-board time. If the controller takes it regardless, two edits are needed, both under G338:
+- Widen the placement-policy.json route.allowed --grid-step reason to name the whole-board pass. That adds no option
+  and loosens no criterion: the flag and its 0.05 value are already allowed on route.
+- Re-bind APPROVAL.md in the same commit.
+Neither file was edited here. The runner change for (b) is one argument (run-layout.ts, the whole-board routeArgvFor
+call); none was committed.
+
+WHAT IT CHANGES FOR THE BOX (R33a, R34h): nothing. The box policy states no --grid-step, so its closing step is NOT RUN
+before the scope is read. No KiCad DRC is added to a box run, and no box file was touched.
+
+COST IF WRONG:
+- The scope DRC adds about 5 s per candidate.
+- When the closing pass runs on a large scope, it costs about 12-30 minutes and about 5.2-5.3 GiB peak per candidate.
+  In (a) that bought nothing, because the gate reverted it.
+- If KiCad's unconnected list ever misses a net route.py knows is open, that net is left out of the closing pass and
+  ships open. drc-routed still fails on any such net KiCad sees, and a net KiCad does not see is not one the board is
+  graded on.
+- If a board net carries a KiCad escape other than {slash}, the closing pass is refused by name until that escape is
+  measured and added to asDrcPrints.
+
+FIX ROUND 1 (review task-10-r36-review.md)
+- I-1, FIXED. A project that sets unconnected_items to "ignore" makes KiCad write an EMPTY unconnected_items list and
+  name the key under ignored_checks. Before this fix, the closing scope read that list as "nothing open" and recorded
+  the closing pass NOT RUN, and drc-routed, drc-unrouted and model-parity-drc graded it as a count of zero.
+  - Now drc-policy.ts unconnectedIgnored names the case, and verdictOf carries it as `refused`.
+  - checkStatusOf grades all three checks "refused".
+  - drcOpenNets throws DrcRefusal "ignored-checks", so route-closing is REFUSED.
+  - Tests that failed before the fix: tests/pcb/unconnected-ignored.test.ts and closing-scope.test.ts.
+  - Latent on this board: its .kicad_pro sets no severity for unconnected_items, so KiCad's error applies (reviewer's
+    measurement).
+  - It is not added to drc-report.ts REQUIRED_ACTIVE_CHECKS, because fab-standard.ts would then demand the key at
+    error in every board project.
+- m-1, FIXED: closing-scope.ts checks the KiCad version itself. Its reason is the item-description format the scope
+  reads ("Pad n [net] of REF", "Zone [net] on ...", {slash} printed as "/"), not the parity wording drc.ts pins it for.
+  drc.ts requirePinnedVersion is private again.
+- m-2, FIXED: the "names no item" refusal says that nothing here writes that list, and to inspect the item in the
+  report and drc-report.ts itemRefs, which drops a ref that has no description.
+- m-3, FIXED: route-summary.ts names its one caller.
+- m-5, FIXED: corrected in place above. The first-pass cap is NOT changed.
+- m-6, FIXED, a test only:
+  - "/C" and "/C[1]", and "/N1" and "/N10", are each matched to the one net they name.
+  - Board nets "/X{slash}Y" and "/X/Y" both print as "/X/Y". That is the one collision asDrcPrints makes, and it is
+    refused as "more than one board net".
+- m-7, FIXED: the scope DRC is a step of its own in run.json, "closing-scope", recorded before route-closing.
+  - When it ran, the step carries its kicad-cli argv, exit, report path (log), net count and seconds.
+  - When it could not name every open net, the step carries the reason. That reason does not start "REFUSED: ", so
+    the size search counts the refusal once, on route-closing.
+  - It is absent when no grid is stated.
+- m-4, PARKED by the coordinator: there is still no real-kicad-cli test of the description format. The g341-seed1
+  probe remains the evidence for it.
+
+G343 MEASURED (Task 10; SCRATCH ONLY, nothing in the repository was changed to make it)
+
+WHAT WAS RUN. The owner's G343 (docs/known-gaps.md) leaves the board codec's path off the bench board: the 90 parts of
+circuits/h7-seed-bench/manifest.ts CODEC_PATH_IDS (83 surface-mount parts, U8-U16, Q2, D7, C36-C71, R47-R82, and the
+seven through-hole test pads TP24-TP30). Before changing the model, the pages and the approved criteria, the layout was
+run without those parts in a scratch copy, to measure whether routing passes. 405 x 108, staged as
+tools/pcb/size-search.ts stages a candidate (scratchpad routing-fix/g343-seed1), criteria at HEAD f82353ee (G341 in
+force, G342 declines), the engine with the ten krt.pin patches. Full layout, placement included, seeds 1 to 4, one at
+a time.
+
+THE SCRATCH EDITS, all of them, and nothing else:
+- h7-seed-bench.kicad_pcb (the staged copy): the 90 footprints deleted (323 footprints to 233). Their nets were left
+  declared; a net with no pad left, or one pad (the Seed's SAI pins J2 12-15), has nothing to route.
+- floorplan-intent.json (the staged copy): the blocks codec_path and codec_pads and their two zones deleted (the
+  resolver refuses a zone that names no block), and the 17 removed capacitors deleted from decaps.exempt. The centre of
+  the Seed's row, where codec_pads was, is left with no top-face zone. No other zone, fraction, rule or budget changed.
+- APPROVAL.md (the staged copy): the floorplan-intent.json row re-hashed to that scratch file, with a note at the top
+  that it is a scratch copy and that the owner approved no such file. The other four rows are unchanged and match.
+- Not edited: placement-rules.json, placement-policy.json, route-fab-floor.txt, h7-seed-bench.kicad_dru,
+  candidate-inputs.json (its population still lists the 90 as seed-default's not-fitted parts), the schematic pages and
+  the model.
+
+RESULT: ROUTING PASSES ON SEEDS 1, 2 AND 3, AND FAILS ON SEED 4 BY ONE /GND ITEM. Seeds 1 to 3: 0 unconnected items, 0
+DRC errors. Seed 4: 1 unconnected item, 0 DRC errors (below). EVERY SEED'S VERDICT IS "fail". On seeds 1 to 3 every
+failing check fails only because the scratch board no longer matches the model and the schematic, which still hold
+the 90 parts. That is expected of a scratch removal and is not a layout finding; those checks pass only once the
+model, the pages and the board all drop the parts together. Seed 4 also fails two checks for reasons of its own.
+
+| seed | placement grade | unconnected | DRC errors | DRC warnings | pour regions (B.Cu) | vias | end to end | route | peak route RSS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | clean (8 rules, 0 violations, overlap 0, oob 3 / 5.192), hpwl 12527.8 | 0 | 0 | 233 | 4 | 648 | 261 s | 179 s | 3.09 GiB |
+| 2 | clean (same figures), hpwl 12732.9 | 0 | 0 | 242 | 1 | 707 | 267 s | 185 s | 2.93 GiB |
+| 3 | clean (same figures), hpwl 12675.2 | 0 | 0 | 234 | 2 | 631 | 398 s | 318 s | 3.72 GiB |
+| 4 | clean (same figures), hpwl 12544.4 | 1 (/GND) | 0 | 229 | 2 | 654 | 322 s | 171 s, then closing 41 s | 3.13 GiB; closing 5.18 GiB |
+
+SEED 4, THE FAILURE. The whole-board pass left /GND open (its JSON_SUMMARY_MIN: failed_single /GND, pad_pairs_open 1).
+KiCad DRC reports it as one unconnected item between two parts of the B.Cu ground zone. The cut-off part is ONE PAD:
+U6 pad 4 at (82.2, 93.02), the GND pin of audio_out_u_olvl (the Seed-side output level op-amp), in the output path's
+south-west zone. Not the codec block, which is gone. It was named by running the kept-parts copper-join test over every
+part on the final board (scratchpad routing-fix/scripts/g343-gnd-island.ts, read only): 111 /GND pads joined, U6.4
+alone. The closing pass RAN on /GND
+(scope DRC: 1 net) and recovered nothing: route.py's own log says "no rippable blockers found", boxed_in_static,
+rescue and terminal escalation failed; its gate accepted 1 -> 1, and its output board is byte-identical to its input.
+Not diagnosed further.
+
+SEED 4, A SECOND FAILURE FOUND ON THE WAY, IN THE RUNNER, NOT DIAGNOSED: engine-project-fab-standard FAILS because the
+closing pass left no routed-closing.kicad_pro beside its output ("[project-config] no project file at
+.../steps/routed-closing.kicad_pro"). On r36-closing and r36-wholegrid, where the closing pass changed or reverted the
+board, the project file was there and the check passed. Here the pass gained nothing and wrote the same board back.
+Whether route.py skips the project file when it changes nothing, and what the check should then read, is open. It is
+not caused by the scratch removal.
+
+- Warnings by type, seed 1: silk_overlap 199, silk_over_copper 25, silk_edge_clearance 9. Seed 2: 199, 37, 6. Seed 3:
+  199, 31, 3, and 1 track_dangling. Seed 4: 199, 26, 4. No via_dangling on any seed (g341-seed1 had 35).
+- The route chain: no fine-pitch pass ran. No part left has a pad pitch below the fab floor's 0.8 mm via (U8, U12 and
+  U15 were the only ones), so tools/pcb/route-order.ts gave the whole-board pass every net. On seeds 1 to 3 it left
+  nothing failed or open (JSON_SUMMARY_MIN: 140 routed), the closing-scope DRC found 0 open nets, and the closing pass
+  was NOT RUN, as R36 provides. On seed 4 it ran, as above.
+- The placements differ by seed (distinct placed boards, hpwl above). oob 3 / 5.192 is the three locked anchors' allowed
+  overhang (legality budget 3 / 5.3), the same on every seed.
+- Peak memory is resident KiB from ps every 2 s (scripts/rss-per-step.py), which samples route.py and kicad-cli only;
+  the placer is not sampled. kicad-cli DRC peaked at 1.5-1.8 GiB.
+- Time: placement about 45-50 s per seed (g341-seed1: about 120 s), whole-board routing 171 to 318 s, the whole run
+  4.4 to 6.6 minutes. Against g341-seed1 with the parts: about 22 minutes, 36 unconnected.
+
+CHECKS:
+- pass on every seed: grade, engine-drc, isolated-copper, pour, fab-floor-not-relaxed, routed-survey, anchors-unmoved,
+  heights, volumes, orientations, policy.
+- pass on seeds 1 to 3, FAIL on seed 4 for its own reasons (above): engine-connected (U6.4; it failed with the parts on
+  g341-seed1 too) and engine-project-fab-standard (no routed-closing.kicad_pro).
+- FAIL, ONLY BECAUSE THE SCRATCH BOARD NO LONGER MATCHES THE MODEL OR THE SCHEMATIC (expected of a scratch removal):
+  - drc-routed and drc-unrouted: 0 errors (and 0 unconnected on seeds 1 to 3), but 90 schematic parity findings, each a
+    missing_footprint for one of the 90 removed parts. The other 199 parity findings are the net_conflict class already
+    excused by model parity on every earlier run (KiCad's per-type cap).
+  - schematic-parity: those 90 missing_footprint findings standing, 199 excused.
+  - model: missingParts 90.
+  - kept-parts: 90 findings, every one "<ref>: in the model, not on the board" for a removed part. NO OTHER FINDING: the
+    panel alternatives' kept parts are all joined. With the parts, g341-seed1 had 127 findings, /GND 48 and /3V3_CODEC
+    18 among them.
+  - faces: 90 findings, every one "a fitted part that is not on the board" for a removed part (the candidate's
+    population still says they are fitted in board-codec). No part is on the wrong face.
+  - model-parity-drc: the same 90 schematic parity findings.
+- refused: none.
+
+THE WIDTH FLOOR WITHOUT THE PARTS. Asked for if the seeds pass; three of four did, so it is given here with that
+stated (computed, not run; scratchpad/routing-fix/scripts/g343-floor.ts, which calls
+circuits/h7-seed-bench/layout/zone-fit.ts widthFloor and firstFitDepth on the committed board's courtyards less the 90,
+against the scratch intent). It first reproduces HEAD's figures: 80.94 and a first fit of 139.7, binding codec_pads.
+Without the parts:
+- width floor 80.48 (area 80.48; south edge 79.08; north 61.74). The top-face courtyards are 8547.5 mm2 over 229 parts
+  (8596.6 over 236 with the seven test pads). Nothing is left on either face.
+- first fit 130.1, binding below it controls_north (its four wire pad groups need 44.84 mm along the north edge and the
+  zone has 44.81). So the provisional size would be 135 x 108, not 140. The size search was NOT started.
+
+WHAT THIS DOES NOT SHOW:
+- One board size, 405 x 108, and four seeds. Whether smaller sizes route is the size search's question; seed 4 says a
+  single seed's pass is not a guarantee at this size either.
+- The intent run is a scratch one. The real change decides what the centre of the Seed's row holds (it was codec_pads),
+  and may change the decoupling exemptions, so its placements will differ.
+- Nothing about the board codec's path itself. G343's stated cost stands: that path is tested only on the SMD version.
+
+The change map that follows from G343 (model, pages, criteria, board, checks, tests, spec) was written for review
+before that work starts; no file it names was edited here. Its open design questions are not decided by this entry.
+
+CR-BENCH-G343 (Task 10; the owner's G343 carried into the bench board; controller rulings R37a-R37k)
+
+WHAT G343 BINDS. docs/known-gaps.md G343: the bench board carries no board-codec path footprints, the 90 parts of
+circuits/h7-seed-bench/manifest.ts CODEC_PATH_IDS as it stood at 79604731 (83 surface-mount parts and the seven test
+pads TP24-TP30). The spec is amended citing it (goals 1 and 2, ruling 6, Decisions table). The change map written
+before the work is committed at docs/h7-seed-bench/g343-change-map.md; its questions Q1-Q10 are decided below.
+
+PRINCIPLE (controller): G343 removes the board-codec footprints and nothing else; no circuit difference it did not
+name.
+
+THE RULINGS, each with what it would cost if wrong:
+- R37a (Q1): the board-codec configuration is deleted from the bench manifest and population types; the parts it fits
+  are gone. Cost if wrong: re-adding a variant type.
+- R37b (Q2): J8-J11 and R15, R24, R32, R40 stay as they are: fitted through-hole parts, the prototype's circuit on the
+  fitted side. A fixed link would be a circuit change G343 did not name. Cost: four selectors with an unused position.
+- R37c (Q3): the Seed's SAI pins 32-35 become socket-only ports, as USB_EN_N is. No new header (a new part is a
+  circuit change not named). Cost: an off-board codec needs wiring to the socket.
+- R37d (Q4): designators keep their gaps (U8-U16, Q2, D7, C36-C71, R47-R82, TP24-TP30 unused); renumbering changes
+  approved pages for no function.
+- R37e (Q5): ports that cross no block boundary are pruned (CLAUDE.md, composition: a net crossing a boundary is a
+  port; one that does not is not). The seed, audio_in, audio_out and power pages change and go to the owner with the
+  rest.
+- R37f (Q6): the old codec_pads area's zone fractions are re-derived by a drafting step that is not the layout
+  producer, under the intent's own stated derivation, and go to the owner with the redrawn intent.png. Criteria are
+  never authored by the producer.
+- R37g (Q7): C1 and C2's decoupling exemption is dropped: its stated reason (U15) is gone, and a rule kept without a
+  reason should not exist. If the decap rule then refuses, that is reported, not answered by re-adding an exemption.
+- R37h (Q8): OUTLINE_SIZE follows the new first fit (135), as the tests hold it to the first fit.
+- R37i (Q9): tests/fixtures/pcb/layout-checks/bench-layout-data.json is kept as a generic tool fixture for the
+  multi-configuration path, labelled as not this board.
+- R37j (Q10): FORK.md records the difference and "re-add the codec path" for the SMD resume; the box is untouched.
+- R37k: the closing pass that gains nothing leaving no routed-closing.kicad_pro (engine-project-fab-standard fails;
+  seed 4 of the G343 measurement) is a tooling defect, fixed in this task with a test.
+
+WHAT THIS ENDS FOR THE BENCH (earlier entries are not rewritten; they stand as history): CR-BENCH-HEIGHTS-R8 and its
+R10 family bound (the codec's surface-mount heights), R15's VCOM / NR bypasses (C40, C41, C60), R6's test-pad clause
+(TP24-TP30), and CR-BENCH-ROUTE-ORDER / -TIES / -GRID as applied to this board (no part below the 0.8 mm via pitch
+remains, so no fine-pitch pass runs; the tooling stays, the box uses it).
+
+CR-BENCH-G343, WHAT WAS DONE (Task 10; commits 0b381fc3, 293925f6, 501647c5, 14a27cf1, 7c18b875 and the one carrying
+this paragraph)
+
+THE MODEL. The six codec-path blocks are no longer included (229 parts); blocks/codec-path.ts, codec-footprints.ts,
+codec-supplies.ts and layout/heights-smd.ts are deleted, with their tests; the board-codec configuration, its paths,
+drivers, analyses, CODEC_PATHS.board, its supply budget, its regulator pins (TPS7A4901, TPS7A2433), its oscillator
+open choice and its four stage test pads go (R37a). The selectors and bias resistors stay (R37b). The SAI nets are
+socket-only ports (R37c). The 90 designators are retired, gaps kept (R37d). The fork's board-codec snapshots stay; the
+equivalence check compares seed-default and is told of the pruned nets' renames (equivalence.ts Exemptions.renamed,
+refused unless one-to-one and non-merging).
+
+R37e AS APPLIED, AND THE ONE DEPARTURE. circuits/h7-seed-bench/uncrossed-ports.ts prunes a block port whose net is on
+one block's parts only and is not a board port, after the test pads are added (the seed block's 3V3_D reaches only the
+Seed's pad until its test pad joins it, so the board is composed without the builder's early validation and validated
+once at the end). Pruned: seed 3V3_D, audio_in CODEC_IN_L/R, audio_out CODEC_OUT_L/R; each net is renamed
+<block>_<port>. Two consequences of 3V3_D's rename, each answered by a check rather than an exemption: checkInterface
+is run on the board with the renames reversed (prunedNetNames), and pin38.ts now reads Seed pin 38's net from the
+socket pad, since a guard keyed on the name 3V3_D would find nothing on the renamed net and pass. Keeping 3V3_D's port
+instead was measured and failed root ERC: kicad-cli 10.0.5 reports label_dangling, an error, on a root label whose net
+has two pins and nothing else on the root.
+DEPARTURE: VIN_9V KEEPS ITS PORT (board.ts KEPT_UNCROSSED_PORTS). Pruned, its PWR_FLAG had to move onto the power page's
+unlabelled net, and KiCad 10.0.5's DRC schematic parity then named that net "unconnected-(#PWR01-Pad1)" where the
+netlist export, from which the board is populated, names it Net-(D2-K): six parity findings, on every pad of the net
+(renaming the flag #FLG04 changed only the name in the message). Without the flag, U1's and U2's IN pins fail ERC
+(power_pin_not_driven); with the flag on the power page and the port kept, the root's label fails ERC
+(label_dangling). Kept with its root flag, the power page is byte-identical to the approved one. To seat VIN_9V's root
+flag, draughting/pages/root-flags.ts rule 2 now takes nets fewest candidate edges first; every other board's root flag
+op-list regenerates byte-identical (module, pedal, carrier, box version). Cost if wrong: the root keeps a VIN_9V sheet
+pin joined only to its flag; reversing needs a parity-consistent name for a private net.
+
+R37f, THE DERIVATION. Written out in floorplan-intent.json context.outline_derivation.why_these_fractions, "AFTER G343":
+run again at G315's 2 mm (as the fractions were derived and approved), the column needs are 60.08, 49.84 and 38.10,
+fractions 0.406, 0.337 and 0.257 unchanged; at G341's 0 mm they would be 35.72, 43.84 and 25.29 (0.341, 0.418, 0.241),
+reported for the owner and not applied. The area codec_pads held is in no column's need and is left unzoned.
+FOUND ON THE WAY: that area has no width below 81.5 / 0.594 = 137.2 mm, where centre_west runs into seed_side (and at 85
+into the seed zone); codec_pads had made those depths unresolvable. zone-fit.ts now counts two overlapping zones on one
+face (the engine's intent_zone_overlap) among the first fit's necessary conditions, so the first fit is 137.3, not the
+change map's 130.1 (the zones' needs alone).
+
+R37g. C1 and C2 are bound; the rail test binds 17 caps and exempts 35. With U15 gone the engine counts no IC on VIN_9V;
+what the decap rule does with them is reported from the proof run (task report), not answered by an exemption.
+
+R37h. OUTLINE_SIZE follows the first fit, as the ruling's principle states: 137.3, so 140 (the change map's 135 was
+computed without the overlap condition). The size search's lower bound is computed from the intent on every call and
+needed no file change; size-search.json and its records were not touched.
+
+R37i, R37j: tests/fixtures/pcb/layout-checks/NOTES.txt labels the fixtures as not this board; FORK.md records the
+difference and the SMD resume step.
+
+R37k. tools/pcb/run-closing.ts: when route.py's closing pass exits 0 with an output byte-identical to its input and no
+project beside it, the run carries the whole-board pass's board and project (deviation "GAINED NOTHING (R37k)"); a
+changed board without a project stops the run by name. Tests in tests/pcb/run-closing.test.ts, failing first.
+
+OTHER CHANGES THE REMOVAL FORCED: net classes lose 5V_A, 5V_A_CODEC, 3V3_CODEC and 3V3_D (3V3_D by the class's own
+rule: it now feeds only its test pad); cross-page-drivers.ts keeps VA_PROTO alone; the root holds four PWR_FLAGs.
+
+OWNER ARTIFACTS NOW AWAITING THE OWNER: the root, seed, audio_in and audio_out pages; floorplan-intent.json,
+placement-rules.json, placement-policy.json and route-fab-floor.txt (APPROVAL.md, the G343 amendment); renders/intent.png;
+the spec amendment. power, bypass, panel and io keep their verdict, their bytes unchanged.
+
+CR-BENCH-G343, FIX ROUND 1 (review task-10-g343-review.md, spec PASS, five minors)
+
+R37g, THE MEASURED OUTCOME (review M3). One full layout was made, from the committed state at 3046c2a0: 405 x 108, seed 1,
+staged as tools/pcb/size-search.ts stages a candidate (scratchpad routing-fix/g343-proof). Verdict PASS, every check
+passing. The final grade ran 8 rules with 0 violations (overlap 0, oob 3 / 5.192, hpwl 12531.86), so the decap rule
+raised nothing for C1 and C2, now bound with no IC on VIN_9V the engine counts. The route left 0 failed and 0 open (691
+vias); the closing-scope DRC found 0 open nets, so the closing pass was not run; drc-routed 0 errors, 0 unconnected, 230
+warnings, schematic parity 0 standing (199 excused by model parity). 307 s end to end; route peak RSS 3.03 GiB. One
+seed at one size: the size search is not started, and the criteria it would run under still await the owner.
+
+R37l (controller ruling, review M2): 3V3_D is out of the Power net class. Since G343 it reaches only the Seed's pin 38
+pad and its test pad TP14 and carries no supply current, which is the class's own rule (net-classes.ts). Accepted by the
+controller. It routes at the Default 0.3 mm.
+
+OTHER FIXES. zone-fit.ts refuses a resolved zone that is not four finite numbers (zoneRect), where it read a missing bound
+as 0 (M1). blocks/audio-in.ts and audio-out.ts no longer point at the deleted codec-path.ts (M4). run-closing.ts joins the
+R37k note without a leading separator and stops by name when the whole-board pass's project is missing too (M5).
+Two tests that failed after G343 for reasons outside the bench's behaviour: tests/pcb/pour-read-pads-back.test.ts read
+five codec footprints off the bench board, so it now reads them from a fixture (tests/fixtures/pcb/back-side-pads/, made
+from the board at 79604731 by make.py there); tests/pcb/size-search.test.ts held a typed first fit of 139.7, now 137.3
+and tied to OUTLINE_SIZE.
+
+CR-BENCH-ANCHOR-NANOMETRE (Task 10; the size search refused staging 270 x 108)
+
+WHAT. The size search passed 405 x 108 and then refused to stage 270 x 108: tools/pcb/place-anchors.ts read back J19 at
+(263.899999, 73.975) where its anchor is (263.9, 73.975). The anchor is right (270 - 6.10, the receptacle's "PCB Edge"
+mark on the east edge, usb-receptacle.ts). The writer was wrong: tools/pcb/footprint-poses.py converted millimetres with
+pcbnew.FromMM, which in KiCad 10 is int(float(mm) * float(pcbIUScale.IU_PER_MM)), a TRUNCATION (read from the bindings
+with inspect.getsource, this machine's KiCad). 263.9 * 1e6 is 263899999.99999997 in binary floating point, so KiCad
+stored 263899999 nm. Walking every candidate the search derives (140..405 x 108) through the real writer found four
+sizes that would refuse: 265 (J19 at 258.899999), 270 (J19 at 263.899999), 310 and 315 (J2 at 260.310999 and
+265.310999). Sizes it never reached would have refused the same way.
+
+FIX. tools/pcb/kicad_nm.py: nm(mm) is the NEAREST integer nanometre, round(mm * IU_PER_MM). footprint-poses.py uses it for
+anchors and for parking. The read-back check is unchanged and still exact: a board coordinate is an integer nanometre
+count (pcbIUScale.IU_PER_MM = 1e6), the file states it in millimetres with six decimals, and a millimetre figure names
+exactly one count, the nearest. A figure that is not a whole count still lands on the nearest one and is refused at
+read-back. Tests that failed before the fix: tests/pcb/place-anchors.test.ts (an anchor at x 263.9 on the fixture)
+and tests/circuits/h7-seed-bench-anchor-poses.test.ts (every candidate the search derives, from the committed board and
+intent, written and read back exactly).
+
+NOT CHANGED, AND WHY. tools/pcb/update-from-schematic.py uses pcbnew.FromMM for the populate grid, so it has the same
+truncation. That grid is where footprints start before they are moved, and nothing reads it back exactly. Changing it
+would change the bytes of re-populated committed boards, and with them every size-search identity bound to those boards.
+There is a comment at that call.
+
+RESUME. A size record's identity is the input-set roles, the committed seed board's sha256 and the engine commit
+(tools/pcb/size-search.ts sizeIdentity). The writer's source is not part of it, so 405 x 108's record resumes. Its
+staged anchors held exactly under the old writer: 398.9 * 1e6 is exact.
+
+COST IF WRONG. If KiCad ever reads a six-decimal millimetre figure to some count other than the nearest one, the
+read-back refuses loudly at the anchor; it does not pass quietly. If another tool here converts with FromMM and is read
+back exactly, it will refuse the same way, and the fix is the same: use nm.
+
+CR-BENCH-OUTLINE-SEARCH, RESULT (Task 10, Step 2)
+
+The size search has run, and OUTLINE_SIZE is now 180 x 108 (circuits/h7-seed-bench/layout/outline-size.ts). That is the
+shortest candidate with a passing run on any of seeds 1-4. The record is drafted/h7-seed-bench/h7-seed-bench/size-search.json,
+with each size's run.json under size-search-records/<W>x<H>/<seed>/. Both were committed at 094c8be4. Each size's
+identity, the sha256 its record is bound to, is in size-search.json.
+
+The candidates ran from 140 mm (the first 5 mm step at or above the approved intent's first fit, 137.3 mm) to 405 mm in
+5 mm steps, 54 in all. The bisection ruled above ran seven sizes. Every size was at the 108 mm panel side:
+- 405: passes on seeds 1, 2 and 3. Seed 4 fails on routing (drc-routed, engine-connected, model-parity-drc, and
+  schematic-parity refused).
+- 270: passes on seeds 1, 2 and 4. Seed 3 fails on routing.
+- 200: passes on seeds 1 and 3. Seeds 2 and 4 fail on routing.
+- 180: passes on seeds 1, 3 and 4. Seed 2 fails on routing (drc-routed, drc-unrouted, engine-connected,
+  model-parity-drc, and schematic-parity refused).
+- 175: fails on every seed. Every seed fails the placement grade and the policy, and seed 3 also fails on routing.
+- 170: fails on every seed, on the placement grade and the policy.
+- 165: fails on every seed, on the placement grade, the policy and routing.
+
+The step bracket is 175 fails and 180 passes. Below 180 the failures are placement failures (grade and policy). From
+180 up, every failing seed fails on routing alone.
+
+tests/circuits/h7-seed-bench-geometry.test.ts reads size-search.json on every run. It holds OUTLINE_SIZE to the shortest
+passing record, checks that the next step down was run and failed, and checks that OUTLINE_SIZE.source quotes the
+record's passing seeds and the bracket. The committed board was rewritten at 180 x 108 with make pcb-geometry. J1, J2
+and J19 are locked at the 180 x 108 candidate's poses (CANDIDATE_INPUTS_FOR_SIZE).
+
+The caveat: success is assumed monotone in depth, as the spec and plan word it ("the first size that succeeds"), and as
+the bisection's cost-if-wrong above states. The search never ran 140 to 160. A size in that range that passes, while
+165 to 175 fail, would not be found. The seven records are monotone in themselves. The cost of being wrong is bounded by
+the 5 mm step at the bracket, and by whatever shorter non-monotone size the search skipped below 165.
+
+Each size's identity includes the sha256 of the committed .kicad_pcb its candidates were staged from (sizeIdentity).
+Rewriting the board at 180 x 108 changes that sha256. So a relaunch of the search would discard these records and re-run
+every size. The committed records stay the evidence for this result.
+
+CR-BENCH-COMPACT (G344, G345)
+
+WHAT WAS PROMOTED. The owner kept the 180 x 108 layout as the fallback and asked for a more compact revision (G344);
+the compact revision's criteria in drafted/h7-seed-bench/h7-seed-bench/proposed-compact/ were approved as committed at
+e934a398 (G345; APPROVAL.md lists the approved bytes). After the reviewed tool change that lets them run (6a2454b6: the
+runner sets a required silkscreen text angle; e121d403: zone-fit.ts reads each junction's rotation from the rules),
+proposed-compact/floorplan-intent.json and placement-rules.json were copied over the board directory's own, and their
+sha256s checked against the approval (f3433b6a..., ed449abe...), in commit dc4fb4b3. The change is the west column
+to 0.441 of the depth (from 0.406) with the east bound at 0.713 (from 0.743), and the five west-edge junctions J23 J24
+J35 J25 J26 at rotation 0 with silkscreen text kept at 270. h7-seed-bench.kicad_dru, regenerated from the rules, is
+unchanged; placement-policy.json and route-fab-floor.txt were not in the proposal and are unchanged. APPROVAL.md's
+binding table carries the two new hashes and its G345 amendment a "Promoted" paragraph. The criteria replaced, the
+ones the 180 x 108 fallback was run on, are at git commit 1b50009c; LAYOUT-APPROVAL.md says so beside its table.
+The promoted files' own status texts still call them an unapproved proposal that no run reads, and placement-rules.json
+says the runner cannot set the text angle. Since the promotion and e121d403, none of that is true. The bytes are kept,
+being the owner-approved ones (controller ruling, fix round 1, review I-1). APPROVAL.md's "Promoted" paragraph quotes
+each text with file and line. Restamping them is an owner question. No tool or test reads them.
+
+THE FIRST FIT. zone-fit.ts firstFitDepth on the promoted intent and rules, at the approved 0 mm part gap, is 161.2 deep,
+binding controls_north's north-edge wire-pad run (44.84 mm needed, 44.82 available just below it). The west column's
+centre_west now meets seed_side below 81.5 / (1 - 0.441) = 145.8, under the first fit. Following R37h (the provisional
+size follows the first fit), OUTLINE_SIZE is the provisional 165 x 108, and the committed board was rewritten at 165 with
+make pcb-geometry (commit 634bfa61), as 1749e2be did at 180. The geometry test holds OUTLINE_SIZE to the first 5 mm step
+at or above the first fit, computed the way the size search computes its lower bound.
+
+WHAT FOLLOWS: THE SIZE SEARCH ON THE COMPACT CRITERIA, PREPARED AND NOT RUN. The method is CR-BENCH-OUTLINE-SEARCH's
+(G340) unchanged. Its lower bound is computed from the committed intent and rules on every launch
+(board-geometry.ts OUTLINE_SEARCH.bench.lowerBound), so it now starts at 165 with no code change: 49 candidates, 165 to
+405 in 5 mm steps, the largest (405) first, then bisected (the second probe is 280 if 405 passes). From the repository
+root, with KiCad's kicad-cli directory on PATH and the engine stamped (make krt), detached because it runs for hours:
+
+    nohup bun tools/pcb/size-search-cli.ts drafted/h7-seed-bench/h7-seed-bench --seeds 1,2,3,4 --jobs 4 > build/size-search-compact.log 2>&1 &
+
+`--jobs` has no default and is the machine's load (controller ruling R25); 4 runs a size's four seeds at once.
+
+What it overwrites, all committed: size-search.json (rewritten after every seed), and size-search-records/<W>x<H>/ for
+each size it probes. Every size recorded now has another identity (the intent, the rules, the size-dependent anchors,
+keep-outs and volumes, and the committed board's sha256 all changed), so each probed size's old record and its copied
+run.json files are discarded and re-run, and the discard is logged. The staged candidates go under size-search/, which
+is gitignored; runs/ is not touched.
+
+What it does NOT do: it does not remove the records of sizes it never probes. size-search.json is read whole and only a
+probed size's record is replaced, so after the new search it would hold the new search's records beside the old
+search's for sizes the new probe order skips (the old search probed 405, 270, 200, 180, 175, 170 and 165; the new one
+probes 405, then 280 if that passes). tests/circuits/h7-seed-bench-geometry.test.ts checks every record in that file as
+one search (monotone, bracketed), so a mixed file can fail it, or pass it while mixing two searches' verdicts.
+SETTLED BEFORE LAUNCH (controller ruling, fix round 1, review I-2): size-search.json and size-search-records/ were
+removed in commit e88863bb, so the search starts from no record. The old search's records are at 094c8be4, read through
+CR-BENCH-OUTLINE-SEARCH, RESULT above. The geometry test now holds two states. With no size-search.json, OUTLINE_SIZE
+is the provisional first step. With one, the file must be one whole bracketed search with no size below the first
+candidate, and OUTLINE_SIZE must be its answer. An answer at the first candidate (165) counts as bracketed by the first
+fit, since no smaller size is a candidate (review m-3).
+
+After it: OUTLINE_SIZE is set from the new record with its source (as 1749e2be did), the geometry test goes back to
+holding OUTLINE_SIZE equal to the record's answer, and the board is rewritten at that size. Not measured before the
+search, and recorded in G345 as open: whether the narrowed controls zones place, the J37 keep-out failure seen at 165
+on the old criteria, and silkscreen-to-pad clearance for the five junctions at rotation 0.
+
+CR-BENCH-COMPACT, RESULT (Task 10, the size search on the compact criteria)
+
+The search has run, and OUTLINE_SIZE is 165 x 108 (circuits/h7-seed-bench/layout/outline-size.ts), no longer provisional.
+That is the shortest candidate with a passing run, and it is the search's first candidate. The record is
+drafted/h7-seed-bench/h7-seed-bench/size-search.json with each size's run.json under size-search-records/<W>x<H>/<seed>/,
+committed at 613335fa. The committed board was already written at 165 (634bfa61), so it is not rewritten.
+
+The search probed six sizes at the 108 mm panel side, on seeds 1-4 (405, then 280, 220, 190, 175, 165):
+
+| size | seed 1 | seed 2 | seed 3 | seed 4 |
+| --- | --- | --- | --- | --- |
+| 405 | pass | fail | pass | fail |
+| 280 | pass | pass | pass | pass |
+| 220 | pass | pass | pass | pass |
+| 190 | pass | pass | pass | pass |
+| 175 | pass | pass | pass | pass |
+| 165 | pass | pass | pass | pass |
+
+The answer is bracketed by the approved intent's first fit, 161.2 deep (binding controls_north's north-edge wire-pad
+run), and not by a failing size below it: 165 is the first candidate, and no smaller size is a candidate. The
+search never ran below 165, so nothing here says whether 160 or 161.2 would pass; the first fit is a necessary condition
+the zones must meet, and the placer is not asked below it.
+
+405, seeds 2 and 4, fail on the same four checks each: drc-routed; schematic-parity (refused); engine-connected;
+model-parity-drc. The records name the checks and nothing more. Why those two seeds fail at the largest size while every
+smaller size passes is not diagnosed here: a routing failure is the checks' evidence, and no cause (router, seed, board
+span) has been established. The search assumes success is monotone in depth, which the 405 result is a counter-example to
+in the other direction (a larger size failing where smaller ones pass); the answer takes the shortest passing size and does
+not depend on 405.

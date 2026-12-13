@@ -362,7 +362,7 @@ function hardwareSection(board: GuideBoard, inputs: GuideInputs): GuideSection {
       // THE FIGURES STAY AND THE QUESTION GOES, which is what an owner
       // declination does to a document. He was shown these measurements and
       // ruled, 2026-12-04: "don't worry about washer clearance for this
-      // prototype board" (docs/known-gaps.md G340). So the guide keeps
+      // prototype board" (docs/known-gaps.md G348). So the guide keeps
       // reporting what it measured - the measurement is what a tool is for -
       // and stops putting a choice in front of a reader who would otherwise
       // re-raise a question he has answered.

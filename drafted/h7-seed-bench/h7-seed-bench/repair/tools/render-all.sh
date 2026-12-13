@@ -14,7 +14,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 board="$(cd "$here/../.." && pwd)"
 kc=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 name=h7-seed-bench
-BLOCKS="power seed bypass audio_in audio_out codec codec_sup sai_iso adc_drv supply diff panel io"
+BLOCKS="power seed bypass audio_in audio_out panel io"
 [ -x "$kc" ] || { echo "render-all.sh: kicad-cli not found at $kc" >&2; exit 1; }
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT

@@ -12,7 +12,7 @@ root="$(cd "$board/../../.." && pwd)"
 [ "$#" -eq 1 ] || { echo "usage: sh verify-all.sh <out-dir>" >&2; exit 2; }
 mkdir -p "$1"
 status=0
-for b in power seed bypass audio_in audio_out codec codec_sup sai_iso adc_drv supply diff panel io; do
+for b in power seed bypass audio_in audio_out panel io; do
   log="$1/$b.txt"
   if sh "$root/draughting/pages/verify.sh" "$board" "$b" "$board/$b.kicad_sch" > "$log" 2>&1; then r=PASS; else r=FAIL; status=1; fi
   echo "$b $r | $(grep -E '^(componentIdentity|netMembership|pinIdentity|values|port labels):' "$log" | tr '\n' ' ')"

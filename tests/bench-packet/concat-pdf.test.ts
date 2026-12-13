@@ -1,8 +1,8 @@
 import { test, expect, beforeAll, afterAll } from "bun:test"
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
-import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { defaultKicadCli } from "../../lib/kicad/install.ts"
 import { defaultPdfMerge } from "../../tools/guide/pdf-merge-install.ts"
 import { defaultHtmlToPdf } from "../../tools/guide/browser-install.ts"
@@ -25,12 +25,10 @@ const CIRCUITS = [
   { name: "drive", sch: DRIVE_SCH, committedPdf: DRIVE_PDF },
 ] as const
 
-const WORK = mkdtempSync(join(tmpdir(), "concat-pdf-test-"))
+const WORK = freshTempScratch("concat-pdf-test-")
 const tmp = (name: string): string => join(WORK, `${name}.pdf`)
 
-afterAll(() => {
-  rmSync(WORK, { recursive: true, force: true })
-})
+afterAll(cleanUpTempScratch)
 
 beforeAll(() => {
   for (const [what, path] of [["kicad-cli (set KICAD_CLI)", KICAD_CLI], ["qpdf (set PDF_MERGE)", PDF_MERGE]] as const) {

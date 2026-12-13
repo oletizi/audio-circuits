@@ -1,8 +1,10 @@
 /**
  * THE OUTLINE SIZE SEARCH (h7 Seed bench board plan, Task 10; CR-BENCH-OUTLINE-SEARCH). For each candidate size in
- * ascending order, the candidate is staged as one coherent board directory (`./candidate.ts`) under
+ * in the list it is given, the candidate is staged as one coherent board directory (`./candidate.ts`) under
  * `<board-dir>/size-search/<W>x<H>/` (gitignored), the committed layout runner runs every seed on it
- * (`./run-layout.ts`), and the search stops at the first size with a passing run.
+ * (`./run-layout.ts`), and the call stops at the first size in the list with a passing run. WHICH SIZES to ask about, and
+ * in what order, is not decided here: the driver (`./size-search-bisect.ts`, owner decision G340) asks one size at a time
+ * in the order `./outline-bisect.ts` gives, largest first and then halving.
  *
  * RECORDS. `<board-dir>/size-search.json` holds one `SizeRecord` per size tried, rewritten after every seed, and each
  * seed's `run.json` is copied to `<board-dir>/size-search-records/<W>x<H>/<seed>/run.json`; both are committed.
@@ -134,6 +136,19 @@ export interface RunOutcome {
   readonly stoppedAt: string | null
   readonly checks: readonly { readonly name: string; readonly status: string }[]
   readonly placementGrade: { readonly exit: number | null; readonly meaning: string } | null
+  /**
+   * Each step the run REFUSED by name and carried on past (its deviation starts "REFUSED: "; the closing pass, review
+   * I-1 and n-2), as "<step>: <reason>". The run's verdict is already "fail" for it; this names it in `failing`.
+   */
+  readonly refusedSteps: readonly string[]
+}
+
+/** How a run.json step that was refused by name and carried past begins its deviation (tools/pcb/run-closing.ts). */
+const REFUSED = "REFUSED: "
+
+/** The steps a run refused by name and carried past, as "<step>: <reason>" (RunOutcome.refusedSteps). */
+export function refusedStepsOf(steps: readonly { readonly name: string; readonly deviation: string | null }[]): readonly string[] {
+  return steps.flatMap((st) => (st.deviation !== null && st.deviation.startsWith(REFUSED) ? [`${st.name}: ${st.deviation.slice(REFUSED.length)}`] : []))
 }
 
 /** The grader's exit for "graded successfully, error-severity violations found" (tools/pcb/grade-cli.ts GRADER_EXITS). */
@@ -152,6 +167,7 @@ export function fromRun(run: RunOutcome): SeedRecord {
   const failing = [
     ...(gradeFailed ? [`placement-grade (exit ${GRADE_VIOLATIONS}: ${grade.meaning})`] : []),
     ...(run.stoppedAt === null ? [] : [`stopped: ${run.stoppedAt}`]),
+    ...run.refusedSteps.map((r) => `refused step: ${r}`),
     ...run.checks.filter((c) => c.status !== "pass").map((c) => (c.status === "fail" ? c.name : `${c.name} (refused)`)),
   ]
   if (run.verdict === "pass") return { seed: run.seed, verdict: "pass", failing }
@@ -178,7 +194,14 @@ export function readRunOutcome(file: string): RunOutcome {
     if (!isRecord(g) || (g["exit"] !== null && typeof g["exit"] !== "number") || typeof g["meaning"] !== "string") throw new Error(`${file}: placementGrade is neither null nor { exit, meaning }`)
     placementGrade = { exit: typeof g["exit"] === "number" ? g["exit"] : null, meaning: g["meaning"] }
   }
-  return { seed: raw["seed"], verdict: raw["verdict"], stoppedAt, checks, placementGrade }
+  const steps = raw["steps"]
+  if (!Array.isArray(steps)) throw new Error(`${file}: steps is not a list; every run manifest records its steps (tools/pcb/run-layout.ts)`)
+  const refusedSteps = refusedStepsOf(steps.flatMap((st: unknown) => {
+    if (!isRecord(st) || typeof st["name"] !== "string") return []
+    const d = st["deviation"]
+    return [{ name: st["name"], deviation: typeof d === "string" ? d : null }]
+  }))
+  return { seed: raw["seed"], verdict: raw["verdict"], stoppedAt, checks, placementGrade, refusedSteps }
 }
 
 const RUN_LAYOUT_CLI = path.join(import.meta.dir, "run-layout-cli.ts")
@@ -230,7 +253,7 @@ export async function searchOutline(
     ? async (staged: PcbBoardConfig, seed: number): Promise<RunOutcome> => {
       const [run] = await runLayout(staged, [seed], options.run)
       if (run === undefined) throw new Error(`runLayout returned no run for seed ${seed}`)
-      return run
+      return { ...run, refusedSteps: refusedStepsOf(run.steps) }
     }
     : seedInProcess
   if (candidates.length === 0) throw new Error("searchOutline: no candidate sizes were given. Pass outlineCandidates(...)'s list; an empty search would record nothing and look finished.")
@@ -290,7 +313,7 @@ export async function searchOutline(
     tried.push(current)
     const asked = current.seeds.filter((s) => seeds.includes(s.seed))
     if (asked.some((s) => s.verdict === "pass")) {
-      log(`PASS   ${key}: the first size with a passing run`)
+      log(`PASS   ${key}: a passing run`)
       break
     }
     // No seed passed and at least one was never judged: this size is not known to fail, so the search does not walk on
@@ -299,7 +322,7 @@ export async function searchOutline(
     if (refused.length > 0) {
       throw new Error(
         `${SEARCH_STOPPED} at ${key}: ${refused.length} of ${asked.length} seed(s) refused and none passed, so no engine run judged this size and ` +
-          "the search does not move to a larger one as if it had failed. Fix the cause and relaunch: the refused seeds are run again.\n  " +
+          "the search does not move on to another size as if it had failed. Fix the cause and relaunch: the refused seeds are run again.\n  " +
           refused.map((s) => `seed ${s.seed}: ${s.failing.join("; ")}`).join("\n  "),
       )
     }

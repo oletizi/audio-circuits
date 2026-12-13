@@ -1,21 +1,5 @@
 [
  {
-  "name": "CODEC_OUT_L",
-  "pins": [
-   "J10.3",
-   "R32.1"
-  ],
-  "drafted": true
- },
- {
-  "name": "CODEC_OUT_R",
-  "pins": [
-   "J11.3",
-   "R40.1"
-  ],
-  "drafted": true
- },
- {
   "name": "FX_OUT_L",
   "pins": [
    "C26.2",

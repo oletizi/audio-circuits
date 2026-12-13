@@ -35,6 +35,8 @@ import sys
 
 import pcbnew
 
+from kicad_nm import nm  # the NEAREST nanometre; pcbnew.FromMM truncates (see kicad_nm.py)
+
 GRID_NM = 100000  # 0.1 mm
 
 
@@ -77,7 +79,7 @@ def main():
 
     for anchor in spec.get("anchors", []):
         fp = by_ref[anchor["ref"]]
-        set_pose(fp, anchor, pcbnew.FromMM(anchor["x"]), pcbnew.FromMM(anchor["y"]))
+        set_pose(fp, anchor, nm(anchor["x"]), nm(anchor["y"]))
         fp.SetLocked(True)
 
     sided = 0
@@ -92,15 +94,15 @@ def main():
     parked = 0
     park = spec.get("park")
     if park is not None:
-        x0 = pcbnew.FromMM(park["origin"][0])
-        y0 = pcbnew.FromMM(park["origin"][1])
-        width = pcbnew.FromMM(park["width"])
-        gap = pcbnew.FromMM(park["gap"])
+        x0 = nm(park["origin"][0])
+        y0 = nm(park["origin"][1])
+        width = nm(park["width"])
+        gap = nm(park["gap"])
         cursor_x, cursor_y, row_height = x0, y0, 0
         for group in park["groups"]:
             members = [(by_ref[m["ref"]], m) for m in group]
             for fp, m in members:
-                set_pose(fp, m, pcbnew.FromMM(m["x"]), pcbnew.FromMM(m["y"]))
+                set_pose(fp, m, nm(m["x"]), nm(m["y"]))
                 fp.SetLocked(False)
             box = None
             for fp, _ in members:
@@ -118,7 +120,7 @@ def main():
             dx = cursor_x - box.GetX()
             dy = cursor_y - box.GetY()
             for fp, m in members:
-                fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(m["x"]) + dx, pcbnew.FromMM(m["y"]) + dy))
+                fp.SetPosition(pcbnew.VECTOR2I(nm(m["x"]) + dx, nm(m["y"]) + dy))
                 parked += 1
             cursor_x = snap_up(cursor_x + w + gap)
             row_height = max(row_height, h)

@@ -67,6 +67,11 @@ def main():
         ):
             attributes = attributes | bit if flag in item["flags"] else attributes & ~bit
         footprint.SetAttributes(attributes)
+        # KNOWN, NOT CHANGED HERE: pcbnew.FromMM truncates (int(mm * 1e6)), so a staging-grid figure whose float product
+        # falls just short of its nanometre count lands 1 nm low. kicad_nm.nm is the nearest nanometre and is what
+        # footprint-poses.py uses for poses that are read back exactly (CR-BENCH-ANCHOR-NANOMETRE). This is the populate
+        # grid every footprint is later moved off, and switching it would change the bytes of re-populated committed
+        # boards (and so every size-search identity bound to them), so it is left for a change that re-populates them.
         footprint.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(item["xMm"]), pcbnew.FromMM(item["yMm"])))
         board.Add(footprint)
 

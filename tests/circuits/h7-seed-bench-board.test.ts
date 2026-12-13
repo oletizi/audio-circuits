@@ -93,10 +93,8 @@ describe("the board against the model", () => {
     expect(parts.flatMap((f) => f.pads.filter((p) => p.number !== "" && p.net === "").map((p) => `${f.ref}.${p.number}`))).toEqual([])
     // Each hole is one unnumbered NPTH pad on no net, which is what a drilled hole is.
     expect(footprints.filter((f) => f.boardOnly).map((f) => f.pads)).toEqual(BOARD_ONLY.map(() => [{ number: "", net: "" }]))
-    expect(parts.flatMap((f) => f.pads.filter((p) => p.number === "").map(() => `${f.ref} ${f.fpid}`))).toEqual([
-      "U15 Package_SO:Texas_DGN0008D_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x2.94mm_Mask1.57x1.89mm",
-      "U15 Package_SO:Texas_DGN0008D_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x2.94mm_Mask1.57x1.89mm",
-    ])
+    // No part has an unnumbered pad: U15's two thermal-pad paste pads were the only ones, until G343 took it off the board.
+    expect(parts.flatMap((f) => f.pads.filter((p) => p.number === "").map(() => `${f.ref} ${f.fpid}`))).toEqual([])
   })
 
   test("the committed model partition is the model's, and two generations are byte-identical", () => {

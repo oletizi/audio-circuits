@@ -5,7 +5,12 @@
  *   Seed's board end flush with Edge.Cuts; a function of the outline, locked as an anchor before the engine runs. The
  *   panel faces the LEFT edge (controller ruling R2), so the USB end is at the rear.
  * - CR-BENCH-MOUNTING: four `MountingHole_3.2mm_M3` (NPTH), centres 5.0 in from each edge.
- * - CR-BENCH-OUTLINE-SEARCH's lower bound is the provisional size until Task 10's search sets it.
+ * - CR-BENCH-OUTLINE-SEARCH: the outline is the size search's answer. size-search.json is committed (the search on the
+ *   criteria the owner approved under G345 has run; CR-BENCH-COMPACT, RESULT), so it must be one whole bracketed search
+ *   and `OUTLINE_SIZE` its answer, not provisional. Only while no size-search.json exists may the outline be provisional,
+ *   the first 5 mm step at or above the approved intent's first fit (R37h); that branch is kept for the next re-run of
+ *   the search, which starts from no file because a search replaces only the sizes it probes. Either way the outline is
+ *   at or above the courtyard-area lower bound re-measured from the committed board.
  *
  * The Seed's position is checked here through `benchSeedToBoard` (Task 7's placement) and the model's own figures,
  * not through `seedPose`'s arithmetic, so a pose that put the Seed anywhere else fails.
@@ -15,10 +20,11 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import {
-  BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET, WASHER_KEEPOUT_DIAMETER,
+  BOARD_GEOMETRY_SOURCE, benchGeometry, CANDIDATE_INPUTS_FOR_SIZE, candidateInputs, MOUNTING_HOLE_FOOTPRINT, MOUNTING_HOLE_INSET, OUTLINE_SEARCH, WASHER_KEEPOUT_DIAMETER,
 } from "../../circuits/h7-seed-bench/layout/board-geometry.ts"
 import { LAYOUT_DATA_SOURCE } from "../../circuits/h7-seed-bench/layout/layout-data.ts"
-import { courtyardArea, EURORACK_PANEL_SIDE_MM, lowerBoundAreas, OUTLINE_SIZE, outlineLowerBound } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
+import { courtyardArea, DEPTH_STEP_MM, EURORACK_PANEL_SIDE_MM, lowerBoundAreas, OUTLINE_SIZE, outlineLowerBound } from "../../circuits/h7-seed-bench/layout/outline-size.ts"
+import { readSizeRecords, SIZE_SEARCH_FILE, type SizeRecord } from "../../tools/pcb/size-search.ts"
 import { seedPose } from "../../circuits/h7-seed-bench/layout/seed-pose.ts"
 import { benchSeedToBoard, benchSocketPoses, checkBenchSocketPair, SEED, socketPad } from "../../circuits/h7-seed-bench/layout/seed.ts"
 import { benchSeedOutline, benchSeedVolumes } from "../../circuits/h7-seed-bench/layout/volumes.ts"
@@ -32,7 +38,7 @@ import { defaultFootprintDir } from "../../lib/kicad/install.ts"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 
 const DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-bench/h7-seed-bench")
-/** Three sizes: the provisional one, a deeper one, and the envelope's full depth. */
+/** Three sizes: OUTLINE_SIZE, another 5 mm step, and the envelope's full depth. */
 const SIZES: readonly (readonly [number, number])[] = [[OUTLINE_SIZE.width, OUTLINE_SIZE.height], [155, 108], [406.4, 108]]
 const TOL = 1e-6
 /**
@@ -178,41 +184,91 @@ describe("the outline and its size", () => {
   test("the outline is a closed rectangle of OUTLINE_SIZE", () => {
     const { width: w, height: h } = OUTLINE_SIZE
     expect(h).toBe(EURORACK_PANEL_SIDE_MM)
-    expect(OUTLINE_SIZE.source.startsWith("provisional, for the criteria render")).toBe(true)
     expect(BOARD_GEOMETRY_SOURCE.bench.outline).toEqual([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }, { x: 0, y: 0 }])
     expect(BOARD_GEOMETRY_SOURCE.bench).toEqual(candidateInputs(w, h).geometry)
     expect(LAYOUT_DATA_SOURCE.bench).toEqual(candidateInputs(w, h).layoutData)
     expect(CANDIDATE_INPUTS_FOR_SIZE.bench).toBe(candidateInputs)
   })
 
-  test("the provisional depth is CR-BENCH-OUTLINE-SEARCH's lower bound, from the committed board's courtyards", () => {
-    const parts = readBoardBodies(boardPath(loadPcbBoardConfig(DIR))).filter((b) => !b.boardOnly)
-    expect(parts.length).toBe(319)
-    const areas = lowerBoundAreas(parts)
-    // The either-face parts are the board codec's unfitted surface-mount footprints (spec ruling 6): the codec path's
-    // parts with no through-hole pad. Its seven through-hole test pads stay top-face parts.
-    expect(areas.eitherFace.length).toBe(83)
-    expect(areas.topOnly.length).toBe(319 - 83)
-    expect(areas.topOnly.filter((r) => r.startsWith("TP")).length).toBeGreaterThan(0)
-    expect(areas.topOnlyArea + areas.eitherFaceArea).toBeCloseTo(parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0), 6)
-    // The area bound is 80. The provisional depth is where the approved intent's zones first fit, which
-    // tests/circuits/h7-seed-bench-zone-fit.test.ts derives and holds OUTLINE_SIZE to (R18, Task 9 fix round 2).
-    expect(outlineLowerBound(areas)).toBe(80)
-    expect(OUTLINE_SIZE.width).toBeGreaterThanOrEqual(outlineLowerBound(areas))
-    expect(OUTLINE_SIZE.source).toContain(areas.topOnlyArea.toFixed(1))
-    expect(OUTLINE_SIZE.source).toContain((areas.topOnlyArea + areas.eitherFaceArea).toFixed(1))
+  /**
+   * The size search's first candidate: the first 5 mm step at or above the approved intent's first fit, computed the way
+   * tools/pcb/size-search-cli.ts computes its lower bound (OUTLINE_SEARCH.bench.lowerBound).
+   */
+  const searchStart = (): { readonly depth: number; readonly step: number } => {
+    const config = loadPcbBoardConfig(DIR)
+    if (config.intent === undefined) throw new Error(`${DIR}/pcb-board.json declares no intent; the search starts at the intent's first fit`)
+    const depth = OUTLINE_SEARCH.bench.lowerBound(boardPath(config), config.intent).area / EURORACK_PANEL_SIDE_MM
+    return { depth, step: Math.ceil(depth / DEPTH_STEP_MM) * DEPTH_STEP_MM }
+  }
+  const RECORD = path.join(DIR, SIZE_SEARCH_FILE)
+
+  test("OUTLINE_SIZE is provisional at the search's first step only while no size-search.json exists, and not provisional once one does (R37h, G345)", () => {
+    // The record was emptied before the search on the criteria promoted under G345 (the old search's records are at
+    // 094c8be4): a search replaces only the sizes it probes, so it starts from no file. Until one exists the size follows
+    // the first fit (decisions.md R37h). Once one exists, the test below holds OUTLINE_SIZE to it instead.
+    if (fs.existsSync(RECORD)) {
+      expect(OUTLINE_SIZE.source.startsWith("provisional")).toBe(false)
+      return
+    }
+    const { depth, step } = searchStart()
+    expect(OUTLINE_SIZE.source.startsWith("provisional, for the size search on the compact criteria")).toBe(true)
+    expect(OUTLINE_SIZE.width).toBe(step)
+    expect(OUTLINE_SIZE.source).toContain(`at ${depth.toFixed(1)} deep`)
   }, 60000)
 
-  test("the lower bound is the larger of the top face's and the two faces' bounds, rounded up to the next 5 mm, and refuses past 406.4", () => {
-    const bound = (topOnlyArea: number, eitherFaceArea: number): number => outlineLowerBound({ topOnly: [], eitherFace: [], topOnlyArea, eitherFaceArea })
-    expect(bound(108 * 85, 0)).toBe(85)
-    expect(bound(108 * 85.01, 0)).toBe(90)
-    // Either-face area that fits on the bottom face does not raise the bound...
-    expect(bound(108 * 80, 108 * 70)).toBe(80)
-    // ...but the two faces together must hold everything.
-    expect(bound(108 * 80, 108 * 100)).toBe(90)
+  test("a size-search.json present is one whole search on these criteria, bracketed, and OUTLINE_SIZE is its answer", () => {
+    // Nothing to check while no search has run (the test above holds that state). A file present must be consistent:
+    // a partial, stopped, mixed or stale record fails here by name rather than being read as an answer.
+    if (!fs.existsSync(RECORD)) return
+    const { step } = searchStart()
+    const records = readSizeRecords(RECORD)
+    if (records.length === 0) throw new Error(`${RECORD} exists and records no size; remove it until a search has run, or finish the search`)
+    const passes = (r: SizeRecord): boolean => r.seeds.some((s) => s.verdict === "pass")
+    for (const r of records) {
+      // every size was judged on seeds 1-4, none refused, all at the panel side, none below the search's first candidate
+      // (a record below it was made on other criteria)
+      expect(r.height).toBe(EURORACK_PANEL_SIDE_MM)
+      expect(r.seeds.map((s) => s.seed)).toEqual([1, 2, 3, 4])
+      expect(r.seeds.every((s) => s.verdict !== "refused")).toBe(true)
+      expect({ size: r.width, belowFirstCandidate: r.width < step }).toEqual({ size: r.width, belowFirstCandidate: false })
+    }
+    const passing = records.filter(passes).sort((a, b) => a.width - b.width)
+    const answer = passing[0]
+    if (answer === undefined) throw new Error(`${RECORD} records no passing size; OUTLINE_SIZE has no searched answer to be`)
+    // Success is assumed monotone in depth: every recorded size below the answer fails on every seed, every one above passes on one.
+    for (const r of records) expect({ size: r.width, passes: passes(r) }).toEqual({ size: r.width, passes: r.width >= answer.width })
+    // The bracket: the next 5 mm step down was run and failed, or the answer is the search's first candidate, which the
+    // first fit brackets (outline-bisect.ts ends at index 0; no smaller size is a candidate, review m-3).
+    if (answer.width !== step) {
+      const below = records.find((r) => r.width === answer.width - DEPTH_STEP_MM && r.height === answer.height)
+      if (below === undefined) throw new Error(`${RECORD} has no record at ${answer.width - DEPTH_STEP_MM}, so ${answer.width} is not bracketed`)
+      expect(passes(below)).toBe(false)
+    }
+    expect({ width: OUTLINE_SIZE.width, height: OUTLINE_SIZE.height }).toEqual({ width: answer.width, height: answer.height })
+    expect(OUTLINE_SIZE.source.startsWith("provisional")).toBe(false)
+    expect(OUTLINE_SIZE.source).toContain(`${answer.width}`)
+  }, 60000)
+
+  test("OUTLINE_SIZE's depth is at or above CR-BENCH-OUTLINE-SEARCH's courtyard-area bound, from the committed board's courtyards", () => {
+    const parts = readBoardBodies(boardPath(loadPcbBoardConfig(DIR))).filter((b) => !b.boardOnly)
+    expect(parts.length).toBe(229)
+    const areas = lowerBoundAreas(parts)
+    // Every part is a top-face part (spec ruling 6); the board codec's either-face footprints left with G343.
+    expect(areas.top.length).toBe(229)
+    expect(areas.topArea).toBeCloseTo(parts.reduce((sum, b) => sum + courtyardArea(b.courtyard), 0), 6)
+    // The area bound is 80. The search started higher, where the approved intent's zones first fit, which
+    // tests/circuits/h7-seed-bench-zone-fit.test.ts derives (R18, Task 9 fix round 2).
+    expect(outlineLowerBound(areas)).toBe(80)
+    expect(OUTLINE_SIZE.width).toBeGreaterThanOrEqual(outlineLowerBound(areas))
+    expect(OUTLINE_SIZE.source).toContain(areas.topArea.toFixed(1))
+  }, 60000)
+
+  test("the lower bound is the top face's bound, rounded up to the next 5 mm, and refuses past 406.4", () => {
+    const bound = (topArea: number): number => outlineLowerBound({ top: [], topArea })
+    expect(bound(108 * 85)).toBe(85)
+    expect(bound(108 * 85.01)).toBe(90)
     expect(courtyardArea([[{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 3 }, { x: 0, y: 3 }]])).toBeCloseTo(6, 9)
-    expect(() => bound(108 * 410, 0)).toThrow(/406\.4/)
+    expect(() => bound(108 * 410)).toThrow(/406\.4/)
   })
 
   test("a top-face part found on the bottom face is refused with the reason", () => {
@@ -232,7 +288,7 @@ describe("the committed board carries the geometry", () => {
     for (const k of BOARD_GEOMETRY_SOURCE.bench.keepouts) expect(zones.some((n) => n.includes(k.name))).toBe(true)
   })
 
-  test("J1 and J2 are locked at the provisional size's pose, and MH1-MH4 are board-only at 5.0 in", () => {
+  test("J1 and J2 are locked at OUTLINE_SIZE's pose, and MH1-MH4 are board-only at 5.0 in", () => {
     const bodies = readBoardBodies(boardPath(loadPcbBoardConfig(DIR)))
     const g = BOARD_GEOMETRY_SOURCE.bench
     for (const a of g.anchors) {

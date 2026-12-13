@@ -1,7 +1,8 @@
 /**
  * EVERY FITTED PART ON THE FITTED FACE (h7 Seed bench board plan, Task 6, Review Focus 5; spec ruling 6: every fitted
  * part on the top face, the usual practice for a hand-soldered through-hole board - one face to solder from, the other
- * to inspect; the board codec's unfitted surface-mount footprints may go on either face, by room). The engine's seeder
+ * to inspect; until the owner's G343 it went on: the board codec's unfitted surface-mount footprints may go on either
+ * face, by room). The engine's seeder
  * never flips a part on its own, so a part on the bottom face is a deliberate or a mistaken flip, and this check names
  * it either way.
  *
@@ -11,9 +12,11 @@
  * configuration's choices leave out; an alternative for which a configuration chooses no option (the control fits,
  * which are per effect) leaves none of its options out, since each is fitted in some build.
  * - a part fitted in seed-default is held to the fitted face, whatever its mounting;
- * - a part fitted only in another configuration (on the h7 bench, the board codec's path) is held to it when it is
- *   through-hole, and may sit on either face when it is surface-mount (spec ruling 6, "by room"). Surface-mount is read
- *   from the board: a footprint none of whose pads passes through the board.
+ * - a part fitted only in another configuration is held to it when it is through-hole, and may sit on either face when
+ *   it is surface-mount (spec ruling 6 as written before G343, "by room"). Surface-mount is read from the board: a
+ *   footprint none of whose pads passes through the board. On the h7 bench this branch had the board codec's path;
+ *   since G343 the bench has one configuration, so every part is held to the top face, and the branch stays for a board
+ *   with a second configuration (ruling R37i; tests/fixtures/pcb/layout-checks/ exercises it).
  *
  * The faces are read from the board with KiCad's own pcbnew (`./board-bodies.ts`). A listed part that is not on the
  * board is a finding, never skipped: a part nobody can find is a part nobody judged.

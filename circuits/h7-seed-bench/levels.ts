@@ -6,9 +6,9 @@
  * SIGNATURES (Ruling F: exported concretely for Task 8):
  * - `type Figure`: verified (a value from a published circuit or data sheet, with its source) or provisional (a
  *   bounded assumption, its basis, and the measurement that settles it).
- * - `CODEC_PATHS[codec]`: each codec's input and output full scale (Vp-p at the codec chip's pin; the board's output
- *   is differential), the Seed's header-to-codec-pin gain (1 for the board, which has no Seed between), the codec
- *   pin's DC bias and its absolute-maximum range.
+ * - `CODEC_PATHS[codec]`: each Seed codec's input and output full scale (Vp-p at the codec chip's pin), the Seed's
+ *   header-to-codec-pin gain, the codec pin's DC bias and its absolute-maximum range. The board codec's entry went
+ *   with its path (the owner's G343; CR-BENCH-G343).
  * - `stageGain(network, from, to, trim)` (re-exported from `./nodal.ts`): |V(to) / V(from)| at 1 kHz, every trimmer
  *   at `trim`, 0 to 1 over its travel.
  * - `type LevelPath`: a network, the nets `from` and `to` the stage gain runs between, the level driven into `from`
@@ -41,7 +41,7 @@ export type Figure =
   | { readonly status: "verified"; readonly value: number; readonly source: string }
   | { readonly status: "provisional"; readonly low: number; readonly high: number; readonly basis: string; readonly settledBy: string }
 
-export type CodecPathKey = "seed-rev5" | "seed-rev7" | "board"
+export type CodecPathKey = "seed-rev5" | "seed-rev7"
 
 export interface PinAbsMax {
   readonly low: number
@@ -97,8 +97,6 @@ const REV5_FS_VPP = 2 * Math.SQRT2 * 1.0 * (REV5_AVDD / 3.3)
 /** The PCM3060's VCC on Rev7: "Analog VCC 4.5V provided by on board LDO" (DS120 p. 12). Its accuracy is unpublished. */
 const REV7_VCC = 4.5
 const REV7_VCC_SPREAD = 0.05
-/** The board codec's VCC, 5V_A: analog.md:73 (power.md section 7). */
-const BOARD_VCC = 5.024
 /** Rev5's header-to-codec network (SCH-R5 sheet 4): R24 0R, C35 DNI, C33 2.2 uF into LLINEIN. */
 const REV5_C33 = 2.2e-6
 /** WM8731 p. 7: line input resistance at 0 dB gain, 20 kOhm minimum (30 k typical, no maximum). */
@@ -150,13 +148,6 @@ export const CODEC_PATHS: Readonly<Record<CodecPathKey, CodecPath>> = {
       low: -0.3, high: REV7_VCC * (1 - REV7_VCC_SPREAD) + 0.3,
       source: `${SLAS533B} p. 2, VINL/VINR -0.3 V to VCC + 0.3 V; VCC at its ruled low bound, 4.275 V (${DS120}; ${REV7})`,
     },
-  },
-  board: {
-    inFullScaleVpp: verified(0.6 * BOARD_VCC, `${SLAS533B} p. 3, full scale 0.6 VCC; VCC = 5V_A 5.024 V (analog.md:73)`),
-    outFullScaleVpp: verified(1.6 * BOARD_VCC, `${SLAS533B} p. 4, differential output 1.6 VCC; 5V_A 5.024 V (analog.md:73, 8.038 Vp-p)`),
-    headerToCodecGain: verified(1, "no Seed between: the board path's network runs to the codec's own VINL/VINR (plan Task 7)"),
-    pinBiasV: verified(BOARD_VCC / 2, `analog.md:159, VBIAS_x = 5V_A / 2 through U_ADC (DC-coupled, R_O 100 Ohm); ${SLAS533B} p. 3, centre 0.5 VCC`),
-    pinAbsMax: { low: -0.3, high: BOARD_VCC + 0.3, source: `${SLAS533B} p. 2, VINL/VINR -0.3 V to VCC + 0.3 V; VCC 5.024 V` },
   },
 }
 

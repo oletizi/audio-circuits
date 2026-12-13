@@ -36,6 +36,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { anchorsUnmoved, declaredAnchors } from "./anchors-check.ts"
 import { runDrc, verdictOf as drcVerdictOf } from "./drc.ts"
+import { checkStatusOf } from "./drc-policy.ts"
 import { facesFitted, fittedOnFace } from "./face-check.ts"
 import { loadBoardGeometry } from "./geometry-source.ts"
 import { heightsFit, heightVerdict, notJudged } from "./height-check.ts"
@@ -142,7 +143,7 @@ async function modelParityDrc(ctx: CheckContext): Promise<CheckResult> {
   const crossBoard = ctx.config.geometry === undefined ? undefined : (await loadBoardGeometry(ctx.config)).crossBoard
   const verdict = drcVerdictOf(report, { routed: true, ...(crossBoard !== undefined ? { crossBoard } : {}) })
   return {
-    name: "model-parity-drc", status: verdict.pass ? "pass" : "fail",
+    name: "model-parity-drc", status: checkStatusOf(verdict),
     detail: `${JSON.stringify(verdict.counts)} against ${report.modelParts} model part(s), KiCad parity not run (report ${report.reportPath})${verdict.failures.length > 0 ? `; ${first([...verdict.failures])}` : ""}`,
   }
 }

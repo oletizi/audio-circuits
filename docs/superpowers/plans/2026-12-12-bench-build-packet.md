@@ -1144,7 +1144,7 @@ wc -l docs/superpowers/plans/2026-12-12-bench-build-packet.md \
 
 - **The owner question is answered**, 2026-12-12, verbatim: *"looks good means
   approved"* — so the two pages may be printed and built from
-  (`docs/known-gaps.md` **G342**, and the entry in `docs/schematic/verdicts.md`).
+  (`docs/known-gaps.md` **G350**, and the entry in `docs/schematic/verdicts.md`).
   Nothing here depended on it and nothing here changes: the packet still quotes
   his words and claims nothing beyond them, and his answer is not a licence for
   any task to assert a status in his place.

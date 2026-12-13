@@ -11,6 +11,13 @@
  * transcribed: the bench's circuit is the fork's, every one of these nets is in the bench model under the same name
  * (the 9 V junction's +9V pad is on power_VIN_JACK, where the DC jack's +V was), and the bench adds no net that
  * carries supply current (the junctions and test pads sit on existing nets).
+ *
+ * AFTER THE OWNER'S G343 (CR-BENCH-G343), which took the board codec's path off the bench:
+ * - 5V_A, 5V_A_CODEC and 3V3_CODEC, the codec path's supplies, are gone from the model and from this list;
+ * - VIN_9V keeps its name: its port is kept although it crosses no block boundary (board.ts KEPT_UNCROSSED_PORTS);
+ * - 3V3_D, the Seed's 3.3 V digital output (pin 38), is taken out of Power by the rule above: its stated reason was
+ *   supplying the SAI isolator's module side, which is gone, and on the bench it now reaches only its test pad (TP14),
+ *   so it carries no supply current. It routes at the Default width.
  */
 export const POWER_NETS: readonly string[] = [
   "GND",
@@ -25,12 +32,6 @@ export const POWER_NETS: readonly string[] = [
   "V_MIDI",
   // the LM2940-12 output
   "VA_PROTO",
-  // the Seed's 3.3 V digital output, supplying the SAI isolator's module side
-  "3V3_D",
-  // the codec path's supplies (not fitted in seed-default; their copper is routed regardless)
-  "5V_A",
-  "5V_A_CODEC",
-  "3V3_CODEC",
   // the relay coil path: both coils' low side to Q1, and the flyback returns
   "bypass_RELAY_DRV",
   "bypass_SUP_IN",

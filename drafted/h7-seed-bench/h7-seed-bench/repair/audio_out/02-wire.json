@@ -271,19 +271,6 @@
      2100
     ],
     [
-     6200,
-     2100
-    ]
-   ]
-  },
-  {
-   "op": "add_wire",
-   "vertices": [
-    [
-     5500,
-     2100
-    ],
-    [
      5500,
      2000
     ]
@@ -935,19 +922,6 @@
     ],
     [
      5500,
-     4400
-    ]
-   ]
-  },
-  {
-   "op": "add_wire",
-   "vertices": [
-    [
-     5500,
-     4400
-    ],
-    [
-     6200,
      4400
     ]
    ]
@@ -2074,21 +2048,7 @@
    "op": "add_junction",
    "at": [
     5500,
-    2100
-   ]
-  },
-  {
-   "op": "add_junction",
-   "at": [
-    5500,
     3700
-   ]
-  },
-  {
-   "op": "add_junction",
-   "at": [
-    5500,
-    4400
    ]
   },
   {
@@ -2257,16 +2217,6 @@
   },
   {
    "op": "add_net_label",
-   "name": "CODEC_OUT_L",
-   "at": [
-    6200,
-    2100
-   ],
-   "scope": "local",
-   "rotation": 0
-  },
-  {
-   "op": "add_net_label",
    "name": "FX_OUT_L",
    "at": [
     8600,
@@ -2294,16 +2244,6 @@
    ],
    "scope": "local",
    "rotation": 180
-  },
-  {
-   "op": "add_net_label",
-   "name": "CODEC_OUT_R",
-   "at": [
-    6200,
-    4400
-   ],
-   "scope": "local",
-   "rotation": 0
   },
   {
    "op": "add_net_label",

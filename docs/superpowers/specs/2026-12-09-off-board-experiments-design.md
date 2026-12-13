@@ -42,7 +42,7 @@ changes the order of the work.
 
 **Revision 4, `e798f2cd`.** The anti-latch-up section of the ElectroSmash page
 transcribed into `DATASHEET.md`, the RANGE control added after the owner's
-2026-12-10 decision (**G341**), and a startup hold added. **It was never
+2026-12-10 decision (**G349**), and a startup hold added. **It was never
 entered in this list when it was written, which is recorded here rather than
 tidied away** — a revision that does not name itself cannot be cited, and the
 section below still called revision 3 "this one" for a day.
@@ -572,7 +572,7 @@ three resistors. He answered on 2026-12-10:
 
 **That makes picking any one floor the wrong shape**, so R_sense became a fixed
 resistor in series with a pot instead of a chosen value. `docs/known-gaps.md`
-**G341** records the decision.
+**G349** records the decision.
 
 **The two bounds are different in kind, and only one of them is a limit worth
 respecting.** `DATASHEET.md` carries both: 9.2 kΩ comes from the recommended
@@ -642,7 +642,7 @@ described in the electrosmash analysis document"*. Transcribed into
 `docs/pt2399-core/DATASHEET.md` under "The anti-latch-up circuit on that same
 page", with its evidence quality recorded there.
 
-**IT IS NEEDED HERE FOR A SPECIFIC REASON, which G341 created.** With RANGE at
+**IT IS NEEDED HERE FOR A SPECIFIC REASON, which G349 created.** With RANGE at
 zero the floor is 1170 Ω. That is below ElectroSmash's stated 2 KΩ power-on
 minimum and only 17 % above Princeton's note 5. **A power cycle with the knob
 down is therefore the one setting most likely to be used and the one most

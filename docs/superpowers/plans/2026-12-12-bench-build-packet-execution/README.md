@@ -23,3 +23,14 @@ The per-review diffs are not kept; they regenerate from `git diff`.
 
 Figures, line numbers and file states inside these files were true when they
 were written and are not maintained. Re-measure before relying on one.
+
+**ONE POINTER IN HERE NOW RESOLVES TO THE WRONG ENTRY, and it is left that way
+on purpose.** `progress.md` and `task-8-brief.md` cite the owner's *"looks good
+means approved"* decision as `docs/known-gaps.md` **G342**, which is what it was
+numbered while this plan ran. Merging `main` on 2026-12-12 brought in a separate
+`G342` — an unrelated declination about vias on the h7 Seed bench board, written
+on the same day on another branch — so this plan's three entries were renumbered
+**G348**, **G349** and **G350**, and the approval is now **G350**. The briefs
+and the ledger are the record of what agents were actually told, so they are
+not rewritten; the spec, the plan and `docs/schematic/verdicts.md` carry the
+live number.

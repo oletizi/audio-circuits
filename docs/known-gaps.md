@@ -5196,7 +5196,204 @@ with the new `h7-seed-bench.kicad_dru` sha256. The departure from
 `docs/standards/pcbway-fab-rules.md`'s 0.254 mm component-ring line (J19's and
 the TO-92s' rings are 0.15 mm) is recorded beside that rule.
 
-### G340 - OWNER DECLINATION, 2026-12-04: the ground pour sitting under all four mounting washers is NOT a question for this board, because it is a prototype
+### G340 - OWNER DECISION, 2026-12-10: the bench board's outline search starts at the largest size, then halves the gap
+
+**Their words, verbatim:**
+
+> *"What if we used a different approach where we start with the largest size to find out if the solution space is even possible, then, if it is, we iteratively try shrinking the board until we reach diminishing returns?"*
+
+and, after the controller's answer, *"good. proceed"*.
+
+The controller's answer, which the go-ahead accepted: run the largest
+candidate depth first (405 mm at the fixed 108 mm side). If it fails, what
+fails there is not for want of room, and the search stops and reports it. If
+it passes, halve the remaining range of candidate depths each time (a pass
+moves the upper end down, a fail moves the lower end up) until two candidates
+5 mm apart bracket the answer, which is about seven sizes for the 52
+candidates between 150 and 405 mm, instead of walking up from the lower
+bound 5 mm at a time. Going on to the nearest 5 mm keeps spec ruling 8 ("the
+shortest rectangle on which the placer and the router both succeed"), so no
+separate "diminishing returns" stop was set. It rests on the same assumption
+the ascending search did, that a size that passes means every larger size
+passes; if that is false, a smaller passing size can be missed. What it binds:
+the search method recorded in CR-BENCH-OUTLINE-SEARCH
+(`docs/h7-seed-bench/decisions.md`), replacing the ascending walk in plan
+`docs/superpowers/plans/2026-12-07-h7-seed-bench-board.md` decision 13. No
+approved criteria file changes.
+
+### G341 - OWNER DECISION, 2026-12-11: the h7 Seed bench board's 2 mm part spacing is removed in favor of industry practice
+
+**Their words, verbatim:**
+
+> *"remove my 2 mm rule in favor of industry best practices"*
+
+Asked after the 405 x 108 outline failed on every seed with /GND pour islands
+round the codec block, with a render of seed 1's codec area sent first. The
+controller had asked them to choose among smaller vias, more space between the
+codec parts, four copper layers, or the codec parts on the top face. They then
+asked *"what rules would need to change?"*; the answer said the more-space
+option changes G315's 2 mm rule, which allows 2.0 only, and the spacing is a
+single whole-board setting. This decision is the answer that followed.
+
+What it binds: on the h7 Seed bench board (`drafted/h7-seed-bench/h7-seed-bench/`),
+G315's 2 mm part-to-part spacing is replaced by industry practice, the same
+reading G326 gave the box board: the footprint courtyard is the spacing, and
+courtyards may touch but never overlap (KiCad Library Convention F5.3, citing
+IPC-7351C; source and what was not verified in `docs/h7-seed-prototype/decisions.md`
+CR-SEED-PART-SPACING-COURTYARD). The edits to placement-rules.json,
+placement-policy.json, the board's .kicad_dru and APPROVAL.md that follow are
+recorded in `docs/h7-seed-bench/decisions.md`. This decision does not by itself
+choose a fix for the ground islands; that question stays open until measured
+under the new spacing. Scope: this board, as asked. G315 is not deleted, because
+it still governs other boards.
+
+### G342 - OWNER DECLINATION, 2026-12-11: no smaller vias and no four-layer board for the h7 Seed bench board
+
+**Their words, verbatim:**
+
+> *"smaller vias and 4 layer boards are out of the question"*
+
+Asked while the 405 x 108 outline still left /GND pour islands round the codec
+block, after G341. The options before them were smaller vias (0.45 mm pad on a
+0.2 mm drill was measured in scratch; the controller had just corrected itself
+that its 0.125 mm ring is below what PCBWay publishes, and offered a 0.5 / 0.2
+via, unmeasured), a four-layer board, and the codec block on the top face. They
+had first asked *"are you asking for vias too small to be manufactured?"*.
+
+What it binds: the bench board's via floor stays route-fab-floor.txt's 0.8 mm pad
+on a 0.4 mm drill, and the board stays two-layer, as docs/standards/pcbway-fab-rules.md
+sets. A fix for the codec ground islands is not to be sought in either. Of the
+options put to them, the codec block on the top face remains, unmeasured and not
+yet chosen.
+
+### G343 - OWNER DECISION, 2026-12-11: the h7 Seed bench board leaves the board codec's unfitted surface-mount footprints off
+
+**Their words, verbatim:**
+
+> *"let's go with your recommendation"*
+
+after asking *"your recommendation"*. The question, sent with a render of the
+405 x 108 seed 1 codec area (bottom face, G341 spacing) with its cut-off ground
+circled, asked what the board should do with the board codec's footprints,
+which the spec leaves unfitted: (1) keep them and let the checks accept their
+unjoined connections, (2) leave them off this board, which changes the spec, or
+(3) keep them with 2 mm spacing within that group only, which needs a new
+setting in the layout program. Every routing failure measured at 405 x 108 was
+among those footprints (seed 1: 4 unconnected at 2 mm, 36 under G341, 43 with
+the block on the top face, 33-36 with the closing pass fixed).
+
+The controller recommended (2): the parts are surface-mount on a board built by
+hand from through-hole parts, so the owner never fits them here; kept with
+unjoined ground they would not work if fitted; and every failed connection is
+in that group. Stated costs: this board then tests only the Seed's own codec
+path (the seed-default fit); the board-codec path is tested only on the SMD
+version, whose layout work G334 keeps; and it changes the spec's line "The
+board codec's path stays as unfitted surface-mount footprints." Stated as not
+measured: that routing passes and the board shortens without them.
+
+What it binds: the h7 Seed bench board carries no board-codec path footprints
+(the parts of circuits/h7-seed-bench/manifest.ts CODEC_PATH_IDS). The spec
+docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md is amended to
+say so, citing this entry. The SMD (box) version is unaffected.
+
+### G344 - OWNER DECISION, 2026-12-11: the 180 x 108 bench layout (attempt 1) is kept as the fallback while a more compact revision is tried
+
+**Their words, verbatim:**
+
+> *"It looks fine. There's definitely room to reduce the size. the headers on the left of the board can be rotated 90
+> degrees to take up less room. there's also a fairly large vertical gap in the middle of the board that can probably
+> be collapsed. We should keep this layout in our back pocket while we try to make a more compact revision"*
+
+This answered *"What is your verdict on this layout of the bench board?"*, sent after the six views of the h7 Seed
+bench board's layout attempt 1 at 180 x 108 mm, the size search's shortest passing size (CR-BENCH-OUTLINE-SEARCH).
+Attempts 1, 3, 4, 5 and 8 passed every check; only attempt 1 had been shown.
+
+What it binds:
+
+- drafted/h7-seed-bench/h7-seed-bench/LAYOUT-APPROVAL.md records this verdict against attempt 1's inputs, board, run
+  manifest and renders. That layout is the fallback, not yet the layout for fabrication.
+- A more compact revision is to be tried first. The owner named two changes: rotate the wire-pad headers on the board's
+  left edge by 90 degrees, and close the vertical gap in the middle of the board. Both change the approved criteria
+  (floorplan-intent.json and what follows from it), so they go through the criteria path (drafted, reviewed
+  independently, approved by the owner) before any layout is run on them.
+
+### G345 - OWNER DECISION, 2026-12-11: the compact board plan for the h7 Seed bench board is approved
+
+**Their words, verbatim:**
+
+> *"approved"*
+
+This answered *"What is your verdict on this revised board plan?"*, sent alone after
+drafted/h7-seed-bench/h7-seed-bench/proposed-compact/intent.png (sha256
+`00e80cb84b57a167146cb58c8426a7a897faad7aab3f92ba3b27f6638bdce780`), the board-plan picture of the compact revision
+G344 asked for, drawn at 165 x 108 mm and 406.4 x 108 mm.
+
+What it binds:
+
+- The proposal in drafted/h7-seed-bench/h7-seed-bench/proposed-compact/ as committed at e934a398, at the sha256s
+  recorded in drafted/h7-seed-bench/h7-seed-bench/APPROVAL.md (amendment of 2026-12-11, G345): the column fractions
+  0.441 / 0.713, and the five west-edge junctions J23 J24 J35 J25 J26 at rotation 0 with their silkscreen text at 270.
+  It replaces the approved criteria for the compact attempt; the 180 x 108 fallback (G344, LAYOUT-APPROVAL.md) stays
+  bound to the files it was run on.
+- The proposal sizes its columns from the zone widths at which earlier size-search placements held, not by the R18
+  necessary-condition method; CHANGES.md "Two derivations" sets out both. The owner approved the proposal as drafted
+  and was not asked to choose between the two methods separately.
+- Not yet runnable: the runner sets no silkscreen text angle, so a rotation-0 junction with text at 270 is refused
+  before seeding, and circuits/h7-seed-bench/layout/zone-fit.ts fixes every junction at 270. Both need a reviewed tool
+  change before the size search runs on the compact criteria. Whether the narrowed controls zone places, the J37
+  keep-out failure seen at 165, and text-to-pad clearance at rotation 0 are not measured.
+
+### G346 - OWNER DECISION, 2026-12-11: the compact 165 x 108 bench layout (attempt 17) is approved
+
+**Their words, verbatim:**
+
+> *"looks good to me"*
+
+This answered *"What is your verdict on this layout of the compact bench board?"*, sent alone after the six views of
+the h7 Seed bench board's layout attempt 17 at 165 x 108 mm: the compact criteria the owner approved in G345, at the
+size search's result (decisions.md CR-BENCH-COMPACT, RESULT). Of attempts 11-18, only 17 passed every check, and it was
+the one shown.
+
+What it binds:
+
+- drafted/h7-seed-bench/h7-seed-bench/LAYOUT-APPROVAL.md records this verdict against attempt 17's inputs, board, run
+  manifest and renders by sha256. It is the record the plan's fabrication step reads.
+- The 180 x 108 fallback's record, which G344 names as LAYOUT-APPROVAL.md, now sits in LAYOUT-APPROVAL-180-FALLBACK.md
+  with its table unchanged.
+- Known, and in the shown layout: with the five west-edge junctions at rotation 0 and text at 270, their reference text
+  extends past the north side of the courtyard, and some pin names touch pads. No check refuses silkscreen over pads:
+  the DRC policy reports it as a warning.
+
+### G347 - OWNER DECISION, 2026-12-12: the paused box-fitted prototype's sixteen failing checks are marked paused, not fixed
+
+**Their words, verbatim:**
+
+> *"your recommendation"*
+
+This answered a question with three choices about the sixteen failing checks, all on the box-fitted h7 Seed prototype
+that G334 paused: (1) mark them paused, each check unchanged and counted as a skip with the reason, nothing in the box
+version changed - recommended; (2) the same, but first bring the box board up to the panel-1 poses (G331), which edits
+the version G334 keeps as it is; (3) resume the box version now with surface-mount parts. The owner had asked to "fix
+broken tests" before a pull request was opened.
+
+What it binds:
+
+- The sixteen run as skips through tests/support/box-paused.ts, named "PAUSED (G334, G347)". Resuming one is changing
+  its `pausedBoxTest(` back to `test(`.
+- Why they fail, as told to the owner: about nine because the board file predates G331's poses and the model's pot
+  change; about five because the box criteria file predates the G332 figures (an owner-approved file); two by design
+  until the board places, which G333 found it does not with through-hole parts.
+- Nothing in circuits/h7-seed-prototype, drafted/h7-seed-prototype, boards/h7-seed-prototype or
+  docs/h7-seed-prototype changed for this.
+
+### G348 - OWNER DECLINATION, 2026-12-04: the ground pour sitting under all four mounting washers is NOT a question for this board, because it is a prototype
+
+**NUMBERED G340 UNTIL 2026-12-12.** It was written on the `feature/pt2399-core`
+branch while a second branch independently took G340, G341 and G342 for the h7
+Seed bench board; the collision surfaced when the branches merged, and these
+three entries moved to G348, G349 and G350. A `G340` in a commit message from
+that branch means this entry. Nothing about the decision changed and his words
+are untouched.
 
 > *"don't worry about washer clearance for this prototype board"*
 
@@ -5235,7 +5432,9 @@ prototype is not a standing rule, and **CLAUDE.md** is explicit that *"a
 question he declined is not a closed question, but nobody asks him again
 unprompted."*
 
-### G341 - OWNER DECISION, 2026-12-10: pushing the PT2399 past its recommended operating conditions is part of the experiment, so the resistance floor is a control and not a chosen value
+### G349 - OWNER DECISION, 2026-12-10: pushing the PT2399 past its recommended operating conditions is part of the experiment, so the resistance floor is a control and not a chosen value
+
+**NUMBERED G341 UNTIL 2026-12-12**, for the reason **G348** records.
 
 Asked which of the three pin-6 resistance floors should bind the bench
 experiment that drives pin 6 - 9.2 kOhm from the recommended operating
@@ -5280,7 +5479,11 @@ unloaded, and its I-V behaviour in both directions - is the open owner question
 that remains, recorded in
 `docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`.
 
-### G342 - OWNER DECISION, 2026-12-12: *"looks good"* is approval, so the two off-board experiment pages may be printed and built from
+### G350 - OWNER DECISION, 2026-12-12: *"looks good"* is approval, so the two off-board experiment pages may be printed and built from
+
+**NUMBERED G342 UNTIL 2026-12-12**, for the reason **G348** records. The h7 Seed
+bench board's own `G342` - a declination about vias, written the same week on
+the other branch - is a different decision entirely.
 
 Asked whether *"looks good"* - his verbatim verdict of 2026-12-11 on the
 `cmos-chaos-lfo` and `vco-current-drive` schematic pages - carries what the
@@ -5307,7 +5510,7 @@ adds exactly one phrase to the set he has.
 **WHAT IT DOES NOT DECIDE.** It is a verdict on two drawings and not a clearance
 of either circuit: both experiments are unbuilt and unmeasured, and it closes no
 bench check. It settles neither open owner question - how far R9 may go down, and
-whether the first bench measurement may run on his fabricated board (**G341**,
+whether the first bench measurement may run on his fabricated board (**G349**,
 and
 `docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`).
 

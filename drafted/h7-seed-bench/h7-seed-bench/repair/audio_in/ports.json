@@ -1,21 +1,5 @@
 [
  {
-  "name": "CODEC_IN_L",
-  "pins": [
-   "J8.3",
-   "R15.1"
-  ],
-  "drafted": true
- },
- {
-  "name": "CODEC_IN_R",
-  "pins": [
-   "J9.3",
-   "R24.1"
-  ],
-  "drafted": true
- },
- {
   "name": "FX_IN_L",
   "pins": [
    "R11.1"

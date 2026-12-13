@@ -8,6 +8,11 @@
  * surface-mount resistor, meeting at one three-pin selector header; a common series resistor to
  * the output jack; a digital line from the codec to a socket pin; and two oscillators, one
  * alternative with two options. Every footprint name was checked on disk under the KiCad install.
+ *
+ * ONE CONFIGURATION. Since the owner's G343 the bench has only seed-default (ruling R37a), so the fixture's
+ * codec parts are not fitted and its codec and digital paths, the board-codec configuration's, are gone with it;
+ * the negative controls that broke them, and the one that joined both selector sides (a setting no configuration
+ * can now make), went too. Two outputs on one net is still shown, by the two oscillators.
  */
 import { describe, expect, test } from "bun:test"
 import { circuit } from "../../lib/model/index.ts"
@@ -59,14 +64,11 @@ function board(): Network {
 
 function manifest(): PopulationManifest {
   return {
-    notFitted: { "seed-default": ["u_codec", "r_codec_in", "r_sai"], "board-codec": [] },
+    notFitted: { "seed-default": ["u_codec", "r_codec_in", "r_sai"] },
     alternatives: [{ id: "osc_fit", options: { a: ["x_osc_a"], b: ["x_osc_b"] } }],
-    choices: { "seed-default": { osc_fit: "a" }, "board-codec": { osc_fit: "b" } },
-    selectors: {
-      "seed-default": [{ header: "sel_out", side: "seed" }],
-      "board-codec": [{ header: "sel_out", side: "codec" }],
-    },
-    usbLinks: { "seed-default": "off", "board-codec": "off" },
+    choices: { "seed-default": { osc_fit: "a" } },
+    selectors: { "seed-default": [{ header: "sel_out", side: "seed" }] },
+    usbLinks: { "seed-default": "off" },
   }
 }
 
@@ -81,39 +83,8 @@ const PATHS: AudioPaths = {
       { component: "j_out", pin: "tip" },
     ],
   }],
-  codec: [
-    {
-      name: "codec in",
-      waypoints: [
-        { component: "j_in", pin: "tip" },
-        { component: "r_series", pin: "a" }, { component: "r_series", pin: "b" },
-        { component: "r_codec_in", pin: "a" }, { component: "r_codec_in", pin: "b" },
-        { component: "u_codec", pin: "VIN" },
-      ],
-    },
-    {
-      name: "codec out",
-      waypoints: [
-        { component: "u_codec", pin: "VOUT" },
-        { component: "r_out", pin: "a" }, { component: "r_out", pin: "b" },
-        { component: "j_out", pin: "tip" },
-      ],
-    },
-  ],
-  digital: [
-    {
-      name: "sai sdout",
-      waypoints: [
-        { component: "u_codec", pin: "SDOUT" },
-        { component: "r_sai", pin: "a" }, { component: "r_sai", pin: "b" },
-        { component: "j_socket", pin: "32" },
-      ],
-    },
-    { name: "mclk", waypoints: [{ component: "x_osc_b", pin: "OUT" }, { component: "u_codec", pin: "MCLK" }] },
-  ],
   drivers: [
     { component: "u_seed_amp", unit: "A", pin: "out" },
-    { component: "u_codec", pin: "VOUT" },
     { component: "x_osc_a", pin: "OUT" },
     { component: "x_osc_b", pin: "OUT" },
   ],
@@ -154,9 +125,6 @@ describe("fittedNetwork", () => {
     expect(ids).not.toContain("x_osc_b")
     expect(ids).toContain("x_osc_a")
     expect(netOf(seed, "r_out", "a")).toBe(netOf(seed, "u_seed_amp", "out"))
-    const codec = fittedNetwork(board(), manifest(), "board-codec")
-    expect(netOf(codec, "r_out", "a")).toBe(netOf(codec, "u_codec", "VOUT"))
-    expect(netOf(codec, "r_out", "a")).not.toBe(netOf(codec, "u_seed_amp", "out"))
   })
 
   test("leaves the whole-board network as it was", () => {
@@ -167,13 +135,13 @@ describe("fittedNetwork", () => {
   })
 
   test("refuses USB data links set to fitted, which it has no header to join", () => {
-    const m: PopulationManifest = { ...manifest(), usbLinks: { "seed-default": "fitted", "board-codec": "off" } }
+    const m: PopulationManifest = { ...manifest(), usbLinks: { "seed-default": "fitted" } }
     expect(() => fittedNetwork(board(), m, "seed-default")).toThrow(/usbLinks/)
   })
 })
 
 describe("populationFindings", () => {
-  test("the fixture passes in both configurations", () => {
+  test("the fixture passes", () => {
     expect(populationFindings(board(), manifest(), DIR, PATHS)).toEqual([])
   })
 
@@ -183,30 +151,12 @@ describe("populationFindings", () => {
   })
 
   test("negative control: a manifest naming a not-fitted id the board lacks throws", () => {
-    const m = { ...manifest(), notFitted: { "seed-default": ["u_codec", "ghost_part"], "board-codec": [] } }
+    const m = { ...manifest(), notFitted: { "seed-default": ["u_codec", "ghost_part"] } }
     expect(() => populationFindings(board(), m, DIR, PATHS)).toThrow(/ghost_part/)
   })
 
-  test("negative control: a codec-path footprint on the wrong net breaks the codec path, by name", () => {
-    const findings = populationFindings(rewired(board(), "r_codec_in", "b", "WRONG"), manifest(), DIR, PATHS)
-    expect(findings.some((f) => f.includes("codec in") && f.includes("board-codec"))).toBe(true)
-    expect(findings.some((f) => f.includes("seed in to out"))).toBe(false)
-  })
-
-  test("negative control: both selector sides joined at once is two outputs on one net", () => {
-    const m: PopulationManifest = {
-      ...manifest(),
-      selectors: {
-        "seed-default": [{ header: "sel_out", side: "seed" }],
-        "board-codec": [{ header: "sel_out", side: "seed" }, { header: "sel_out", side: "codec" }],
-      },
-    }
-    const findings = populationFindings(board(), m, DIR, PATHS)
-    expect(findings.some((f) => f.includes("two outputs on one net") && f.includes("u_seed_amp") && f.includes("u_codec"))).toBe(true)
-  })
-
   test("negative control: two oscillator outputs fitted together is two outputs on one net", () => {
-    const m = { ...manifest(), alternatives: [], choices: { "seed-default": {}, "board-codec": {} } }
+    const m = { ...manifest(), alternatives: [], choices: { "seed-default": {} } }
     const findings = populationFindings(board(), m, DIR, PATHS)
     expect(findings.some((f) => f.includes("two outputs on one net") && f.includes("x_osc_a") && f.includes("x_osc_b"))).toBe(true)
   })
@@ -214,7 +164,7 @@ describe("populationFindings", () => {
   test("negative control: the series resistor removed, shunt, bleed and feedback kept, names the waypoint", () => {
     const findings = populationFindings(without(board(), ["r_series"]), manifest(), DIR, PATHS)
     expect(findings.some((f) => f.includes("seed in to out") && f.includes("r_series"))).toBe(true)
-    const m = { ...manifest(), notFitted: { "seed-default": ["u_codec", "r_codec_in", "r_sai", "r_series"], "board-codec": [] } }
+    const m = { ...manifest(), notFitted: { "seed-default": ["u_codec", "r_codec_in", "r_sai", "r_series"] } }
     const unfitted = populationFindings(board(), m, DIR, PATHS)
     expect(unfitted.some((f) => f.includes("seed in to out") && f.includes("r_series") && f.includes("not fitted in seed-default"))).toBe(true)
   })
@@ -224,11 +174,6 @@ describe("populationFindings", () => {
     expect(findings.some((f) => f.includes("seed in to out"))).toBe(true)
   })
 
-  test("negative control: a cut digital path is reported by name", () => {
-    const findings = populationFindings(rewired(board(), "r_sai", "b", "SAI_CUT"), manifest(), DIR, PATHS)
-    expect(findings.some((f) => f.includes("sai sdout"))).toBe(true)
-  })
-
   test("negative control: an alternative with both options fitted is reported by its id", () => {
     const m = { ...manifest(), alternatives: [{ id: "osc_fit", options: { a: ["x_osc_a"], b: ["x_osc_b", "x_osc_a"] } }] }
     const findings = populationFindings(board(), m, DIR, PATHS)
@@ -236,7 +181,7 @@ describe("populationFindings", () => {
   })
 
   test("negative control: a configuration with no choice for an alternative throws", () => {
-    const m = { ...manifest(), choices: { "seed-default": { osc_fit: "a" }, "board-codec": {} } }
+    const m = { ...manifest(), choices: { "seed-default": {} } }
     expect(() => populationFindings(board(), m, DIR, PATHS)).toThrow(/osc_fit/)
   })
 

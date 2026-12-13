@@ -4,9 +4,11 @@
  * WHY THIS BOARD DOES NOT USE THE PEDAL'S CONVENTION. The h7-pedal model is its default fitted
  * build, with not-fitted parts left out (CR-PEDAL-POPULATION, `circuits/h7-platform/pedal-population.ts`).
  * This board carries parts the prototype build leaves off, so its model holds every part with a
- * footprint on the board, and a manifest says what is fitted in each of the board's two
- * configurations (spec `docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`,
- * "The model is the whole physical board, and population is a checked list").
+ * footprint on the board, and a manifest says what is fitted (spec
+ * `docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`, "The model is the whole physical board,
+ * and population is a checked list"). The fork's second configuration, board-codec, is deleted with the board
+ * codec's path (the owner's G343; ruling R37a, CR-BENCH-G343 in docs/h7-seed-bench/decisions.md): the bench has
+ * one configuration, seed-default.
  *
  * `fittedNetwork` derives one configuration's fitted network:
  * - it removes every `notFitted` id, and every id of an alternative's unchosen options that the
@@ -16,7 +18,8 @@
  *   function silently picking one reading;
  * - it joins each selector header's centre pin to the pin of the side its setting names, by merging
  *   the two nets. A selector header is a `connector` whose pin "1" is the Seed side, "2" the centre
- *   and "3" the codec side (plan Task 7);
+ *   and "3" the codec side (plan Task 7). Only the Seed side is set: the codec position stays on the
+ *   board (ruling R37b) but no configuration sets it;
  * - it throws on a manifest id the network lacks, on an alternative a configuration makes no choice
  *   for, on a choice naming no option, and on `usbLinks` "fitted" (below).
  *
@@ -40,10 +43,8 @@
  * check cannot tell a codec from any other `ic`.
  *
  * TWO OUTPUTS ON ONE NET. `AudioPaths.drivers` lists the output pins the selectors and alternatives
- * keep apart: each selector-facing output (a Seed-side level amplifier's, a difference amplifier's)
- * and every oscillator output. In each configuration, no net of the fitted network may carry two
- * fitted drivers. This one list catches both selector sides joined at once (the two sides' nets merge)
- * and two oscillators fitted together (both outputs land on the clock net). The list is an interface
+ * keep apart: each selector-facing output. No net of the fitted network may carry two fitted drivers.
+ * The list is an interface
  * addition beyond the plan's `AudioPaths`, made because the network itself does not say which pin of
  * an `ic` is an output.
  */
@@ -51,13 +52,13 @@ import { UnionFind } from "../../lib/model/union-find.ts"
 import type { Component, Connection, Network, Unit } from "../../lib/model/index.ts"
 import { isThroughHole, type ProjectFootprintLibraries } from "../../lib/kicad/footprint-pads.ts"
 
-export type Configuration = "seed-default" | "board-codec"
+export type Configuration = "seed-default"
 
-export const CONFIGURATIONS: readonly Configuration[] = ["seed-default", "board-codec"]
+export const CONFIGURATIONS: readonly Configuration[] = ["seed-default"]
 
 export interface SelectorSetting {
   readonly header: string
-  readonly side: "seed" | "codec"
+  readonly side: "seed"
 }
 
 /** One physical choice on the board; each option names the component ids it fits (may be empty). */
@@ -87,8 +88,6 @@ export interface SignalPath {
 
 export interface AudioPaths {
   readonly seed: readonly SignalPath[]
-  readonly codec: readonly SignalPath[]
-  readonly digital: readonly SignalPath[]
   /** Output pins that must never share a net in a fitted network (header comment). */
   readonly drivers: readonly Waypoint[]
 }
@@ -358,12 +357,8 @@ export function populationFindings(
   for (const config of CONFIGURATIONS) {
     const fitted = fittedNetwork(network, manifest, config)
     const ctx: Context = { config, onBoard, fitted: new Map(fitted.components.map((c) => [c.id, c])) }
-    if (config === "seed-default") {
-      findings.push(...throughHoleFindings(ctx, footprintDir, projectLibraries))
-      for (const p of paths.seed) findings.push(...pathFindings(ctx, p))
-    } else {
-      for (const p of [...paths.codec, ...paths.digital]) findings.push(...pathFindings(ctx, p))
-    }
+    findings.push(...throughHoleFindings(ctx, footprintDir, projectLibraries))
+    for (const p of paths.seed) findings.push(...pathFindings(ctx, p))
     findings.push(...driverFindings(ctx, paths.drivers))
     findings.push(...alternativeFindings(ctx, manifest))
   }

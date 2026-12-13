@@ -1,7 +1,9 @@
 /**
  * BACK-SIDE PADS ARE PLACED WHERE KICAD PUTS THEM (h7 Seed bench board plan, Task 10 fix round 4, ruling R28).
  *
- * The committed h7 Seed bench board is copied to scratch; KiCad itself (pcbnew, through the runner's own `setOrientations`
+ * A fixture board is copied to scratch (tests/fixtures/pcb/back-side-pads/board.kicad_pcb: KiCad 10's empty board with
+ * the five footprints below copied from the h7 Seed bench board at 79604731, by make.py beside it; the bench board itself
+ * no longer carries them since the owner's G343 took its codec path off it). KiCad itself (pcbnew, through the runner's own `setOrientations`
  * and `setSides`) turns and flips five asymmetric surface-mount footprints - a TSSOP-28, an SSOP-8, two SOT-23 variants
  * and a SOT-23-5 - onto B.Cu at four different rotations. Every pad `readPads` reads from the saved file is then held to
  * KiCad's own absolute position, orientation and size for that pad (`tools/pcb/pad-positions.py`). Nothing here states
@@ -17,11 +19,11 @@ import { setOrientations } from "../../tools/pcb/orientation.ts"
 import { setSides } from "../../tools/pcb/place-anchors.ts"
 import { readPads } from "../../tools/pcb/pour-read-pads.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
-import { BENCH } from "./bench-board-copy.ts"
 
 afterAll(cleanUpTempScratch)
 
 const SCRIPT = path.resolve(import.meta.dir, "../../tools/pcb/pad-positions.py")
+const FIXTURE = path.resolve(import.meta.dir, "../fixtures/pcb/back-side-pads/board.kicad_pcb")
 const TURNS = [{ ref: "U8", rotation: 90 }, { ref: "U12", rotation: 180 }, { ref: "U11", rotation: 270 }, { ref: "Q2", rotation: 0 }, { ref: "U13", rotation: 90 }]
 
 interface KicadPad { readonly ref: string; readonly number: string; readonly side: string; readonly fpRotation: number; readonly x: number; readonly y: number; readonly angle: number; readonly w: number; readonly h: number }
@@ -48,7 +50,7 @@ const mod360 = (a: number): number => ((Math.round(a * 1e6) / 1e6) % 360 + 360) 
 test("every pad of a footprint KiCad flipped to B.Cu and turned is read at KiCad's own position, angle and size", () => {
   const dir = freshTempScratch("pour-read-pads-back-")
   const board = path.join(dir, "board.kicad_pcb")
-  fs.copyFileSync(path.join(BENCH, "h7-seed-bench.kicad_pcb"), board)
+  fs.copyFileSync(FIXTURE, board)
   setOrientations(board, TURNS)
   setSides(board, TURNS.map((t) => ({ ref: t.ref, side: "bottom" as const })))
 

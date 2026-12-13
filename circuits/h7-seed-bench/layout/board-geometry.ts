@@ -24,12 +24,15 @@
  *   volume past the right edge.
  */
 import fs from "node:fs"
+import path from "node:path"
 import type { BoardGeometry } from "../../../tools/pcb/board-geometry.ts"
 import { readBoardBodies } from "../../../tools/pcb/board-bodies.ts"
+import { loadPcbBoardConfig, requireKey } from "../../../tools/pcb/board-config.ts"
 import type { BenchLayoutData } from "../../../tools/pcb/layout-data.ts"
 import { benchLayoutData } from "./layout-data.ts"
 import { DEPTH_STEP_MM, EURORACK_MAX_DEPTH_MM, EURORACK_PANEL_SIDE_MM, OUTLINE_SIZE } from "./outline-size.ts"
-import { firstFitDepth } from "./zone-fit.ts"
+import { firstFitDepth, withRequiredRotations } from "./zone-fit.ts"
+import { partGapMm } from "./part-gap.ts"
 import { seedPose } from "./seed-pose.ts"
 import { benchSeedOutline } from "./volumes.ts"
 import { benchSocketPoses, checkBenchSocketPair, SEED } from "./seed.ts"
@@ -140,7 +143,12 @@ export const OUTLINE_SEARCH = {
     maxDepth: EURORACK_MAX_DEPTH_MM,
     stepMm: DEPTH_STEP_MM,
     lowerBound(board: string, intent: string): { readonly area: number; readonly source: string } {
-      const fit = firstFitDepth(JSON.parse(fs.readFileSync(intent, "utf8")), readBoardBodies(board))
+      // the rules file pcb-board.json declares beside the board (its "rules" key), not a second statement of its name
+      const rules = requireKey(loadPcbBoardConfig(path.dirname(board)), "rules", "the bench size search's lower bound (the part gap)")
+      const parsedRules: unknown = JSON.parse(fs.readFileSync(rules, "utf8"))
+      const gap = partGapMm(parsedRules, rules)
+      // each junction's run at the rotation those rules require of it (G345), not one fixed rotation
+      const fit = firstFitDepth(JSON.parse(fs.readFileSync(intent, "utf8")), withRequiredRotations(readBoardBodies(board), parsedRules, rules), gap)
       return {
         area: fit.depth * EURORACK_PANEL_SIDE_MM,
         source: `the approved intent's first fit, ${fit.depth.toFixed(1)} mm deep (circuits/h7-seed-bench/layout/zone-fit.ts firstFitDepth on ${intent} and ${board}'s courtyards; binding below it: ${fit.binding}), times the ${EURORACK_PANEL_SIDE_MM} mm panel side`,

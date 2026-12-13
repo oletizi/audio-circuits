@@ -26,8 +26,6 @@ import type { ComponentKind, PartSpec } from "../../lib/model/index.ts"
 import { MODULE_SOCKET, USB_C_RECEPTACLE } from "../h7-platform/parts.ts"
 import { NMJ6HCD2, TC_6610, WP7113ID } from "../h7-platform/pedal-parts.ts"
 
-export { CODEC_PATH_BLOCK_FOOTPRINTS, CODEC_PATH_FOOTPRINTS, CODEC_PATH_PACKAGES } from "./codec-footprints.ts"
-
 /** One through-hole part: its spec, the model kind, the full-design part it replaces, and its ruling. */
 export interface ThtPart {
   readonly part: PartSpec
@@ -308,17 +306,15 @@ export interface OpenPartChoice {
   readonly ruling: string
 }
 
+/**
+ * The open choices. The fork's second, a through-hole 12.288 MHz oscillator beside the SG-210STF (CR-SEED-OSCILLATOR), was
+ * the board codec's clock, and went with its path (the owner's G343; CR-BENCH-G343).
+ */
 export const OPEN_PART_CHOICES: ReadonlyArray<OpenPartChoice> = [
   {
     key: "JACK_ESD",
     replaces: "PESD12VL1BA,115 (jack ESD on the audio tips and the expression tip and ring)",
     why: "no through-hole bidirectional TVS with a stated capacitance near the PESD12VL1BA's was found; the choice between one, rail clamps, or none is open",
     ruling: "CR-SEED-OPEN-ESD",
-  },
-  {
-    key: "OSCILLATOR_12M288_THT",
-    replaces: "none: a through-hole alternative beside X1G0041710019 (SG-210STF), which stays the board's only oscillator",
-    why: "the one found, CTS MXO45HSLV-3C-12M288000, is legacy (CTS 008-0278-0 Rev. L p. 1) and showed 0 in stock with a 1,000-piece first price break at Mouser and Digi-Key on 2026-12-01: found, not orderable, not placed",
-    ruling: "CR-SEED-OSCILLATOR",
   },
 ]

@@ -36,7 +36,7 @@ PT2399_DIR := $(PCB_REPO_ROOT)/circuits/pt2399-core
 PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --field
 
 .PHONY: pcb-update pcb-model-check pcb-model-partition pcb-geometry pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
-.PHONY: pcb-run pcb-render
+.PHONY: pcb-run pcb-render pcb-fab
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
 .PHONY: build-guide-pt2399-core check-build-guide-pt2399-core
@@ -234,12 +234,13 @@ drc-pt2399-core:
 # outline and the holes, is byte-idempotent against the committed board, and
 # tests/pcb/mounting-hole-placement.test.ts pins that.
 #
-# AND place_seed EXITS 4 on this board while the board is still correct: its
-# internal grade takes
-# `margin = max(clearance, board_edge_clearance)`, so --clearance 2.0 also
-# becomes a 2.0 mm board-edge margin, and the four mounting-hole courtyards sit
-# 0.5 mm from the edge BY THE APPROVED RULE. check_floorplan grades at the
-# board's own 0.25 mm / 0.5 mm and passes. See the Task 8 report.
+# place_seed USED TO EXIT 4 on this board while the board was correct: the
+# unpatched engine took `margin = max(clearance, board_edge_clearance)`, so
+# --clearance 2.0 also became a 2.0 mm board-edge margin, and the four
+# mounting-hole courtyards sit 0.5 mm from the edge BY THE APPROVED RULE. The
+# committed patch tools/krt/patches/place-edge-margin.patch (krt.pin,
+# CR-BENCH-ENGINE-EDGE-MARGIN) makes the edge margin the board's own edge
+# clearance; tests/pcb/settled-geometry.test.ts asserts the engine's side.
 #
 # THERE IS NO GENERIC OUTLINE TARGET, and that is deliberate: writing the outline
 # needs an origin and a uuid, and pcb-board.json declares neither, so the two
@@ -332,5 +333,16 @@ build-guide-pt2399-core:
 # edit to the document, or a board edit nobody regenerated behind.
 check-build-guide-pt2399-core:
 	@bun "$(PCB_REPO_ROOT)/tools/pcb/build-guide-cli.ts" --check
+
+# THE FABRICATION PACKAGE OF THE LAYOUT THE OWNER APPROVED (tools/pcb/fab-export.ts, h7 Seed bench board plan Task 11):
+# the board LAYOUT-APPROVAL.md's kicad-pcb row names - not the seed board beside it - exported only after every row of
+# that record verifies and every check of the board's profile passes on it, to fab/<basename>-fab.zip with
+# fab/MANIFEST.txt. Gerbers (every copper layer, both masks, both silkscreens, Edge.Cuts), separate PTH and NPTH
+# Excellon drill files and the IPC-D-356 netlist; bare boards, so no paste layer, position file or BOM. A refusal
+# exits 2 and writes nothing.
+#
+#     make -C <board-dir> pcb-fab
+pcb-fab:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/fab-export-cli.ts" "$(CURDIR)"
 
 endif

@@ -9,7 +9,7 @@ import os from "node:os"
 import path from "node:path"
 import { createHash } from "node:crypto"
 import {
-  readPin, ensureBuilt, builtCommit, builtCommitFile, routerLibraryPath, buildIdentity,
+  readPin, ensureBuilt, builtCommit, builtCommitFile, routerLibraryPath, buildIdentity, filesPatchAdds,
 } from "../../tools/krt/acquire.ts"
 import type { Pin, CommandRunner, CommandResult } from "../../tools/krt/acquire.ts"
 
@@ -37,6 +37,8 @@ function runner(root: string, calls: Call[], applyCheckStatus: number): CommandR
   return (command, args): CommandResult => {
     calls.push({ command, args })
     if (command === "git" && args[0] === "clone") fs.mkdirSync(String(args[2]), { recursive: true })
+    // The pinned commit tracks none of the fake patches' paths.
+    if (command === "git" && args[0] === "cat-file") return { status: 1, output: "" }
     if (command === "git" && args[0] === "apply" && args[1] === "--check") {
       return { status: applyCheckStatus, output: applyCheckStatus === 0 ? "" : "error: patch failed: x.py:1" }
     }
@@ -130,9 +132,48 @@ test("a patch named in the pin and missing from disk refuses before anything run
 
 test("the committed krt.pin carries the strap-floor patch, and it gives both finalize calls the fab floor", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
-  expect(pin.patches).toEqual([path.join("tools", "krt", "patches", "route-finalize-strap-floor.patch")])
+  // The strap patch is first; tests/krt/edge-margin-patch.test.ts covers the one after it.
+  expect(pin.patches[0]).toBe(path.join("tools", "krt", "patches", "route-finalize-strap-floor.patch"))
   const text = fs.readFileSync(path.join(REPO, pin.patches[0] ?? ""), "utf8")
   expect(text).toContain("+++ b/py_router/route.py")
   expect(text.match(/^\+\s+min_track_width=_strap_w9,$/gm)?.length).toBe(2)
   expect(text).toContain("_ffp9('min_track_width', _ncu9)")
+})
+
+test("a file an earlier build's patch created is cleaned (untracked only) before the patches apply again", () => {
+  const ADDS = "--- /dev/null\n+++ b/pkg/new_module.py\n@@ -0,0 +1 @@\n+x = 1\n"
+  expect(filesPatchAdds(ADDS, "adds.patch")).toEqual(["pkg/new_module.py"])
+  expect(filesPatchAdds(PATCH_TEXT, "fix.patch")).toEqual([])
+  expect(() => filesPatchAdds("--- /dev/null\n+++ b/../escape.py\n", "bad.patch")).toThrow(/outside the engine checkout/)
+  withPatchedRoot((root, pin) => {
+    fs.writeFileSync(path.join(root, PATCH_REL), ADDS)
+    const calls: Call[] = []
+    ensureBuilt(pin, { repoRoot: root, env: {}, run: runner(root, calls, 0) })
+    const at = (pred: (c: Call) => boolean): number => calls.findIndex(pred)
+    const checkout = at((c) => c.args[0] === "checkout")
+    const tracked = at((c) => c.args[0] === "cat-file" && c.args[2] === "abc123:pkg/new_module.py")
+    const clean = at((c) => c.args.join(" ") === "clean -f -- pkg/new_module.py")
+    const check = at((c) => c.args[0] === "apply" && c.args[1] === "--check")
+    expect(checkout).toBeGreaterThanOrEqual(0)
+    expect(checkout).toBeLessThan(tracked)
+    expect(tracked).toBeLessThan(clean)
+    expect(clean).toBeLessThan(check)
+  })
+})
+
+test("a patch that creates a file the pinned commit tracks is refused, the file is left, and nothing is stamped", () => {
+  const ADDS = "--- /dev/null\n+++ b/pkg/upstream.py\n@@ -0,0 +1 @@\n+x = 1\n"
+  withPatchedRoot((root, pin) => {
+    fs.writeFileSync(path.join(root, PATCH_REL), ADDS)
+    const calls: Call[] = []
+    const base = runner(root, calls, 0)
+    const run: CommandRunner = (command, args, cwd, env) =>
+      command === "git" && args[0] === "cat-file" && args[2] === "abc123:pkg/upstream.py"
+        ? (calls.push({ command, args }), { status: 0, output: "" })
+        : base(command, args, cwd, env)
+    expect(() => ensureBuilt(pin, { repoRoot: root, env: {}, run })).toThrow(/already tracks that file[\s\S]*not built/)
+    expect(calls.some((c) => c.args[0] === "clean")).toBe(false)
+    expect(calls.some((c) => c.args[0] === "apply")).toBe(false)
+    expect(builtCommit(root)).toBeUndefined()
+  })
 })

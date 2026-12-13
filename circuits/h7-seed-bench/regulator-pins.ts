@@ -7,8 +7,8 @@
  * nets. A regulator whose MPN is not here is not found by `supplyNets`, and a regulator in the model whose data sheet could
  * not be fetched must be refused by name rather than given guessed pins.
  *
- * Why the TPS7A4901's pin 5 (EN) is not an input here: EN is a control pin. The model ties it to the input net, so the net
- * is found through pin 8 (IN) regardless.
+ * The fork's two codec-path regulators, the TPS7A4901DGNR (5V_A) and the TPS7A2433DBVR (3V3_CODEC), went with the board
+ * codec's path (the owner's G343; CR-BENCH-G343), and their entries with them.
  */
 export interface RegulatorPins {
   /** Supply input pin numbers, as the data sheet's pin table gives them. */
@@ -29,15 +29,5 @@ export const REGULATOR_PINS: Readonly<Record<string, RegulatorPins>> = {
     inputs: ["1"],
     output: "3",
     source: "TI SNVS769J (March 2000, revised December 2014), page 3 Pin Functions, NDE column (IN 1, GND 2, OUT 3, GND 4), https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
-  },
-  "TPS7A4901DGNR": {
-    inputs: ["8"],
-    output: "1",
-    source: "TI SBVS121E (August 2010, revised May 2015), page 4 Pin Functions, 8-pin HVSSOP (IN 8, OUT 1, EN 5, FB 2, NR/SS 6, GND 4), https://www.ti.com/lit/ds/symlink/tps7a49.pdf",
-  },
-  "TPS7A2433DBVR": {
-    inputs: ["1"],
-    output: "5",
-    source: "TI SBVS386E (August 2019, revised September 2022), page 3 Table 5-1 Pin Functions, DBV fixed column (IN 1, GND 2, EN 3, NC 4, OUT 5), https://www.ti.com/lit/ds/symlink/tps7a24.pdf",
   },
 }

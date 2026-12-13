@@ -5,6 +5,9 @@ h7 Seed bench board: a through-hole lab-test version of the Seed prototype
 asked *"Does the revised bench board design capture what you want?"*, the
 owner: *"yes, proceed"*.
 **Next** an implementation plan.
+**Amended** 2026-12-11 under the owner's decision G343 (`docs/known-gaps.md`):
+goals 1 and 2, ruling 6 and the Decisions table. The amendment is shown to the
+owner with the pages and criteria it changes.
 **Parent** `docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`
 (the box-fitted prototype, paused).
 
@@ -42,10 +45,14 @@ free on both faces: about 4,000 mm², against about 7,600 mm² needed
 1. **The circuit is the prototype's circuit.** Every function of the parent
    spec (its Goals list, The audio paths, the USB note, the per-function table)
    works with a fitted Daisy Seed, on the same Seed pins. The bench board tests
-   the circuit the SMD version will carry.
+   the circuit the SMD version will carry, except the board codec's path, which
+   is tested only on the SMD version (G343, below).
 2. **Hand-buildable:** every part the owner fits is through-hole, as in the
-   parent (its goal 3 and the population check). The board codec's path stays
-   as unfitted surface-mount footprints.
+   parent (its goal 3 and the population check). The board codec's path is not
+   on this board (G343): its footprints, the parts of
+   `circuits/h7-seed-bench/manifest.ts`'s former `CODEC_PATH_IDS`, are left off.
+   *Amended under G343; this goal read "The board codec's path stays as unfitted
+   surface-mount footprints."*
 3. **Easy to probe and rework on the bench.** Parts sit near the circuit they
    serve (G332). Test access and labels count for more here than compactness.
 
@@ -77,6 +84,7 @@ free on both faces: about 4,000 mm², against about 7,600 mm² needed
 | A bench board, not fitted to an enclosure; controls and jacks wired to board junctions | owner, G333 | quoted above |
 | A separate version; the box layout work kept for the SMD version | owner, G334 | quoted above |
 | Placement by industry standard practice | owner, G332 | carried over: parts near their circuit, face by physical constraint |
+| The bench board leaves the board codec's unfitted surface-mount footprints off; this spec amended to say so (goals 1 and 2, ruling 6) | owner, G343 | *"let's go with your recommendation"*: the parts are surface-mount on a board built by hand from through-hole parts, so the owner never fits them here, and every routing failure measured at 405 x 108 was among them. Cost: the board-codec path is tested only on the SMD version, whose layout work G334 keeps |
 | The rulings below | controller rulings (the owner may override) | listed for the owner's review |
 
 **Controller rulings (the owner may override):**
@@ -133,8 +141,10 @@ free on both faces: about 4,000 mm², against about 7,600 mm² needed
 5. **The two status LEDs and the two bypass relays stay on the board.** They
    are part of the circuit under test, not panel controls.
 6. **Every fitted part on the top face**, the usual practice for a hand-soldered
-   through-hole board: one face to solder from, the other to inspect. The board
-   codec's unfitted surface-mount footprints may go on either face, by room.
+   through-hole board: one face to solder from, the other to inspect.
+   *Amended under G343: the second sentence, "The board codec's unfitted
+   surface-mount footprints may go on either face, by room.", is struck, because
+   those footprints are no longer on the board.*
 7. **The Seed** sits in its two 1 × 20 sockets, placed so its own USB port and
    its debug connection stay reachable on the bench. The two sockets are one
    **rigid pair**: rows 15.24 mm apart, pin numbers in the Seed's handedness.

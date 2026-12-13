@@ -1,0 +1,22 @@
+Task 10 G343, re-review 1 of fix commit 0bf839a2 (range 3046c2a0..0bf839a2). Read-only; nothing edited.
+
+PER ITEM
+- M1 FIXED. circuits/h7-seed-bench/layout/zone-fit.ts:200-210 zoneRect refuses (throws, names zone, says it is not defaulted) a zone that is not four finite numbers; used at :225 and the overlap loop and :245 read z.rect with no `?? 0`. Test first: tests/circuits/h7-seed-bench-zone-fit.test.ts:106-110 (3 numbers and NaN refused). Side handling kept (undefined side held against all zones). Minor residue: `.map(Number)` at :225 turns a null/"" entry into 0 before zoneRect sees it; not new, not flagged as a finding.
+- M2 ACCEPTED as R37l: docs/h7-seed-bench/decisions.md (CR-BENCH-G343 FIX ROUND 1, "R37l"), says controller-accepted, routes at Default 0.3 mm. Recorded.
+- M3 FIXED. decisions.md "R37g, THE MEASURED OUTCOME": states one full layout was made at 3046c2a0, verdict, rule counts, that the decap rule raised nothing for C1/C2, and that the size search is not started. (The 405 x 108 is the bench's established routing-measurement size, as in earlier entries, not OUTLINE_SIZE.) The numbers come from a scratchpad run I could not re-run here; the entry is written as the writer's own measurement.
+- M4 FIXED. blocks/audio-in.ts:14-20 and blocks/audio-out.ts:14-19 no longer cite `codec-path.ts` as a live file; they say "the bench's former blocks/codec-path.ts" and note G343/R37e/CR-BENCH-G343.
+- M5 FIXED. tools/pcb/run-closing.ts:153-160: join is [step.deviation, gained].filter(non-empty).join("; "), no leading separator; `kept` is checked with fs.existsSync and the step stops with stoppedAt naming what is missing (no project beside the whole-board pass's board), where (the path), and why (no project can be checked against the fab standard). Test first: tests/pcb/run-closing.test.ts:183-188. Refusal is a stop, not a default.
+- pour-read-pads-back FIXED. Fixture tests/fixtures/pcb/back-side-pads/board.kicad_pcb: I re-ran make.py against `git show 79604731:drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb` and the empty board; output is byte-identical to the committed fixture (cmp). It holds exactly the five footprints U8, U11, U12, U13, Q2. Test (tests/pcb/pour-read-pads-back.test.ts:20-55) unchanged apart from reading the fixture, still applies setOrientations (rotations 90/180/270/0/90) and setSides bottom, and compares against KiCad's own pad positions. Passes.
+- size-search "the candidate sizes" NOT FIXED IN THE SENSE ASKED (Important, below). It passes (30 pass, 0 fail across the four touched test files), but tests/pcb/size-search.test.ts:57-61 replaces one typed number (139.7) with two typed numbers: 137.3 and OUTLINE_SIZE.width toBe(140). Both are values the code derives. The fix asked for was "no hand-typed number the code derives".
+
+CHECKS
+- Box untouched: `git diff --quiet 62f46517 HEAD -- circuits/h7-seed-prototype drafted/h7-seed-prototype boards/h7-seed-prototype docs/h7-seed-prototype` exits 0.
+- `bun run typecheck` clean. No any, no as casts (only `as const` and the existing `"bottom" as const`), no @ts-ignore, imports relative with .ts, zone-fit.ts 270 lines, run-closing.ts 163.
+- Tests run: pour-read-pads-back, size-search, run-closing, h7-seed-bench-zone-fit: 30 pass, 0 fail.
+- Fixture NOTES.txt and make.py are accurate to what was done (make.py's usage string names a file `make_backside_fixture.py`, cosmetic).
+
+NEW FINDINGS
+Critical: none.
+Important:
+- I1. size-search test still holds hand-typed derived figures (tests/pcb/size-search.test.ts:57-61). 137.3 is firstFitDepth's result for the current intent and 140 is OUTLINE_SIZE.width; the next change to the intent or a part body breaks this test the same way G343 did (139.7 -> 137.3 was exactly this failure). The comment above it still claims "not a typed figure (review m-7)". The derivation is already available: tests/circuits/h7-seed-bench-zone-fit.test.ts:90-96 computes firstFitDepth(INTENT, BODIES, GAP) and ties OUTLINE_SIZE to Math.ceil(depth / DEPTH_STEP_MM) * DEPTH_STEP_MM. Settle by asserting bound.area / panelSide against firstFitDepth(...).depth (and sizes[0].width against OUTLINE_SIZE.width without the extra `toBe(140)`), or keep one typed figure only in the zone-fit test that already owns it. The new `bound.source` toContain("intent_zone_overlap") line is also a typed claim about which constraint binds, which is the same fragility.
+Minor: none new.

@@ -12,10 +12,11 @@
  *   as a rheostat, gain -(36 k + trim x 20 k) / 20 k = -1.80 to -2.80 over the travel. Its output is the
  *   selector's Seed-side pin, at VMID_PROTO DC through the feedback.
  * - THE SELECTOR, sel_out_x, a 1 x 3 header: pin 1 the Seed side (the level stage's output), pin 2 the centre (the
- *   common stage's input), pin 3 the codec side, CODEC_OUT_x, the difference amplifier's output (`codec-path.ts`).
- *   All three sit at VMID_PROTO DC: pin 1 as above; pin 3 as the difference amplifier's output with R_G to
- *   VMID_PROTO, and through r_cobias_x 1 MOhm to VMID_PROTO when that amplifier is not fitted; the centre through
- *   r_obias_x 1 MOhm to VMID_PROTO when no shunt is on.
+ *   common stage's input), pin 3 the codec side, CODEC_OUT_x, in the full design the difference amplifier's output.
+ *   All three sit at VMID_PROTO DC: pin 1 as above; pin 3 through r_cobias_x 1 MOhm to VMID_PROTO; the centre through
+ *   r_obias_x 1 MOhm to VMID_PROTO when no shunt is on. SINCE THE OWNER'S G343 the board codec's path (the bench's
+ *   former blocks/codec-path.ts) is not on this board, so pin 3 reaches only r_cobias_x, and CODEC_OUT_x is this
+ *   block's own net on the board (ruling R37e; CR-BENCH-G343).
  * - THE COMMON OUTPUT STAGE: a TLC2272 unit as a unity follower (U_OCOM), AC-coupled from the centre through C_OIN
  *   10 uF bipolar and biased through R_OCBIAS 100 kOhm at VBIAS_OUT, 0.421 of VA_PROTO (33 kOhm over 24 kOhm, 10 uF at
  *   the node, shared by both channels); then analog.md sections 7.3-7.4 verbatim after it: R_S 100 Ohm after the
