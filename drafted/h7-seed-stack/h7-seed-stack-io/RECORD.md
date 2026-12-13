@@ -69,5 +69,5 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | sheet | status |
 | --- | --- |
 | `h7-seed-stack-io.kicad_sch` | unreviewed: awaits the owner's verdict |
-| `io.kicad_sch` | unreviewed: awaits the owner's verdict (the bench's io page, which carries a verdict of its own, is a different sheet, with J35, J36, J37 and J19 on it; that verdict does not carry over) |
+| `io.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `bus.kicad_sch` | unreviewed: awaits the owner's verdict |
