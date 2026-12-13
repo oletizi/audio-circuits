@@ -8,6 +8,7 @@
 import { NOMINAL, referenceTransientDeck } from "../../circuits/cat22/reference/network.ts"
 import { measureWindow } from "../../lib/sim/level-sweep.ts"
 import { runTransient } from "../../lib/sim/transient.ts"
+import type { TransientTrace } from "../../lib/sim/transient.ts"
 import type { TransientSettings } from "../../lib/sim/transient-stimulus.ts"
 import { GAIN_STAGE_BANDS, bandNodes } from "./gain-stage-deck.ts"
 import type { GainStageBand } from "./gain-stage-deck.ts"
@@ -58,7 +59,10 @@ function amplitudeOf(run: ControlVoltageRun): number {
   return run.kind === "zero-signal" ? 0 : Math.SQRT2 * 10 ** (run.inputDbv / 20)
 }
 
-function windowExtremes(time: readonly number[], volts: readonly number[], start: number, stop: number): { min: number; max: number } {
+// The minimum and maximum of the saved samples inside [start, stop]; `what` names the trace
+// in the error when there are none.
+export function windowExtremes(time: readonly number[], volts: readonly number[], start: number, stop: number,
+  what: string): { min: number; max: number } {
   let min = Infinity
   let max = -Infinity
   for (let i = 0; i < time.length; i++) {
@@ -66,19 +70,40 @@ function windowExtremes(time: readonly number[], volts: readonly number[], start
     if (volts[i] < min) min = volts[i]
     if (volts[i] > max) max = volts[i]
   }
-  if (!Number.isFinite(min)) throw new Error(`control voltage: no saved sample inside the window ${start} to ${stop} s`)
+  if (!Number.isFinite(min)) throw new Error(`${what}: no saved sample inside the window ${start} to ${stop} s`)
   return { min, max }
 }
 
-export async function measureControlVoltageStop(run: ControlVoltageRun, stopSeconds: number): Promise<StopRecord> {
-  const driven = run.kind === "driven"
+export interface ControlVoltageDeck {
+  readonly netlist: string
+  readonly settings: TransientSettings
+  // The nodes the control-voltage record reads, in the order controlVoltageRecord expects:
+  // pin 10, pin 4, then per band its control line, compressor input and compressor output.
+  readonly names: readonly string[]
+}
+
+// The deck of one control-voltage stop: the stock card, nothing removed or forced, the sine of
+// `run` on pin 10.
+export function controlVoltageDeck(run: ControlVoltageRun, stopSeconds: number): ControlVoltageDeck {
   const settings = controlVoltageSettings(stopSeconds)
-  const stopCycles = Math.round(stopSeconds * CV_FREQUENCY_HZ)
   const deck = referenceTransientDeck("stock", NOMINAL,
     { kind: "sine", amplitude: amplitudeOf(run), frequencyHz: CV_FREQUENCY_HZ, offset: 0 }, settings)
   const nodes = GAIN_STAGE_BANDS.map((b) => bandNodes(b))
   const names = [deck.inputNode, deck.outputNode, ...nodes.flatMap((n) => [n.control, n.stimulus, n.output])]
-  const traces = await runTransient({ netlist: deck.netlist, nodes: names, settings })
+  return { netlist: deck.netlist, settings, names }
+}
+
+export async function measureControlVoltageStop(run: ControlVoltageRun, stopSeconds: number): Promise<StopRecord> {
+  const deck = controlVoltageDeck(run, stopSeconds)
+  const traces = await runTransient({ netlist: deck.netlist, nodes: deck.names, settings: deck.settings })
+  return controlVoltageRecord(run, stopSeconds, deck.names, traces)
+}
+
+// The stop record from the traces of `names` (controlVoltageDeck's), in that order.
+export function controlVoltageRecord(run: ControlVoltageRun, stopSeconds: number, names: readonly string[],
+  traces: readonly TransientTrace[]): StopRecord {
+  const driven = run.kind === "driven"
+  const stopCycles = Math.round(stopSeconds * CV_FREQUENCY_HZ)
   const trace = (i: number) => {
     const t = traces[i]
     if (t === undefined) throw new Error(`control voltage: no trace for ${names[i]}`)
@@ -92,7 +117,7 @@ export async function measureControlVoltageStop(run: ControlVoltageRun, stopSeco
   const bands = GAIN_STAGE_BANDS.map((band, k): BandStopMeasure => {
     const c = 2 + 3 * k
     const later = win(c, start, end)
-    const { min, max } = windowExtremes(trace(c).time, trace(c).volts, start, end)
+    const { min, max } = windowExtremes(trace(c).time, trace(c).volts, start, end, "control voltage")
     return {
       band, controlMean: later.mean, controlMeanEarlier: win(c, earlierStart, start).mean,
       controlMin: min, controlMax: max,
@@ -148,8 +173,8 @@ export function stopVerdict(run: ControlVoltageRun, record: StopRecord): StopVer
   return { c3Settled, maxControlChangeVolts, controlSettled, settled: c3Settled && controlSettled }
 }
 
-export function selectStops(run: ControlVoltageRun, records: readonly StopRecord[]):
-  { chosen: StopRecord; c3Stop: StopRecord | null; settled: boolean } {
+export function selectStops<R extends StopRecord>(run: ControlVoltageRun, records: readonly R[]):
+  { chosen: R; c3Stop: R | null; settled: boolean } {
   const last = records[records.length - 1]
   if (last === undefined) throw new Error("selectStops: no stop records")
   const verdicts = records.map((r) => stopVerdict(run, r))
@@ -162,7 +187,7 @@ export function selectStops(run: ControlVoltageRun, records: readonly StopRecord
   }
 }
 
-function recordAt(records: readonly StopRecord[], index: number): StopRecord {
+function recordAt<R extends StopRecord>(records: readonly R[], index: number): R {
   const r = records[index]
   if (r === undefined) throw new Error(`selectStops: no record at index ${index} of ${records.length}`)
   return r

@@ -112,6 +112,19 @@ function unitRef(component: ResolvedComponent, unit: ResolvedUnit): string {
   return component.units.length === 1 ? component.id : `${component.id}_${unit.name}`
 }
 
+/** The element name a value- or model-kind unit emits as, exported so a caller that wants a
+ * device's own vector (ngspice's `@<name>[quantity]`) can ask the emitter's rule rather than
+ * re-derive it. Throws for a kind that emits no named element line. A zero-valued value-kind
+ * part emits as a VSHORT source instead (emitUnit), which this does not know; a device-current
+ * request for such a part is refused when the deck has no element of this name. */
+export function spiceElementName(component: ResolvedComponent, unit: ResolvedUnit): string {
+  const kind = component.kind
+  if (!isValueKind(kind) && !isModelKind(kind)) {
+    throw new Error(`component "${component.id}": kind "${kind}" emits no named element line`)
+  }
+  return elementName(kind, unitRef(component, unit))
+}
+
 /** Every pin visible to one unit: the component's package pins merged with the unit's
  * own. That is how a dual op-amp's two sections share one supply.
  *

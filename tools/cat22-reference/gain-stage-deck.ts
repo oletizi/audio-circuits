@@ -24,7 +24,8 @@ import { COMPRESSOR_BAND1, COMPRESSOR_BAND2, COMPRESSOR_BAND3, COMPRESSOR_BAND4 
 import type { SheetBlock, SheetPart } from "../../circuits/cat22/sheet/types.ts"
 import { circuit } from "../../lib/model/builder.ts"
 import { resolveNetwork } from "../../lib/model/control-state.ts"
-import type { ResolvedNetwork } from "../../lib/model/control-state.ts"
+import type { ResolvedComponent, ResolvedNetwork, ResolvedUnit } from "../../lib/model/control-state.ts"
+import { spiceElementName } from "../../lib/sim/device-lines.ts"
 import { spiceNodeName, toSpiceNetlist, toSpiceOperatingPointNetlist, toSpiceTransientNetlist } from "../../lib/sim/netlist.ts"
 import type { OperatingPointEnvironment } from "../../lib/sim/netlist.ts"
 import { runOperatingPoint } from "../../lib/sim/operating-point.ts"
@@ -78,17 +79,17 @@ export const OPENED_ROLE_SUFFIXES: readonly string[] = [
   "rectifier_integrator_c", // Cn06, replaced by HOLD_SOURCE
 ]
 
-const SHEET: Readonly<Record<GainStageBand, SheetBlock>> = {
+export const SHEET: Readonly<Record<GainStageBand, SheetBlock>> = {
   1: COMPRESSOR_BAND1, 2: COMPRESSOR_BAND2, 3: COMPRESSOR_BAND3, 4: COMPRESSOR_BAND4,
 }
 
-function part(block: SheetBlock, designator: string): SheetPart {
+export function part(block: SheetBlock, designator: string): SheetPart {
   const found = block.parts.find((p) => p.designator === designator)
   if (found === undefined) throw new Error(`${block.block}: no part ${designator} on the sheet`)
   return found
 }
 
-function partByRole(block: SheetBlock, role: string): SheetPart {
+export function partByRole(block: SheetBlock, role: string): SheetPart {
   const found = block.parts.filter((p) => p.role === role)
   if (found.length !== 1) throw new Error(`${block.block}: expected one part with role ${role}, found ${found.length}`)
   const [only] = found
@@ -96,21 +97,21 @@ function partByRole(block: SheetBlock, role: string): SheetPart {
   return only
 }
 
-function pin(p: SheetPart, name: string): string {
+export function pin(p: SheetPart, name: string): string {
   const n = p.pins[name]
   if (n === undefined) throw new Error(`${p.designator}: no pin ${name} on the sheet`)
   return n
 }
 
 // The pin of a two-terminal part that is not `other`.
-function otherEnd(p: SheetPart, other: string): string {
+export function otherEnd(p: SheetPart, other: string): string {
   const [a, b] = [pin(p, "a"), pin(p, "b")]
   if (a === other) return b
   if (b === other) return a
   throw new Error(`${p.designator}: neither end is on ${other}`)
 }
 
-function netsOf(network: ResolvedNetwork): ReadonlySet<string> {
+export function netsOf(network: ResolvedNetwork): ReadonlySet<string> {
   return new Set(network.components.flatMap((c) => c.units.flatMap((u) => Object.values(u.pins))))
 }
 
@@ -147,6 +148,124 @@ export function bandNodes(band: GainStageBand): BandNodes {
     if (!nets.has(n)) throw new Error(`band ${band}: net ${n} read from the sheet is not on the stock card`)
   }
   return nodes
+}
+
+export interface DetectorNodes {
+  readonly mix: string // Cn07 pin a (its + plate): the detector amplifier's input
+  readonly ampCollector: string // Qn07 collector
+  readonly ampLoadOther: string // Rn29's end away from the collector
+  readonly splitterCollector: string // Qn08 collector
+  readonly splitterEmitter: string // Qn08 emitter
+  readonly rectifier: string // the shared cathode net of Dn02 and Dn03
+  readonly preIntegrator: string // Qn09 base
+  readonly follower: string // Qn09 emitter
+  readonly loadOhms: number // Rn29, as the stock network gives it
+  // Device-current vectors (ngspice's @device[quantity], the device as the deck emits it):
+  readonly ampCollectorCurrent: string // Qn07 collector, positive into the collector
+  readonly loadCurrent: string // Rn29
+  readonly feedbackCurrent: string // Rn28
+  readonly splitterBaseCurrent: string // Qn08 base, positive into the base
+  readonly splitterBiasCurrent: string // Rn30, the collector node's fifth branch (to ground)
+  // +1 when the resistor's ngspice current (first node to second) flows into the collector
+  // node, -1 when out of it; read from the card's pin order.
+  readonly loadIntoCollector: 1 | -1
+  readonly feedbackIntoCollector: 1 | -1
+  readonly splitterBiasIntoCollector: 1 | -1
+}
+
+function cardComponent(card: ResolvedNetwork, p: SheetPart): ResolvedComponent {
+  const found = card.components.find((c) => c.id === p.role)
+  if (found === undefined) throw new Error(`${p.designator} (${p.role}) is not on the stock card`)
+  return found
+}
+
+function onlyUnit(c: ResolvedComponent): ResolvedUnit {
+  const [unit] = c.units
+  if (c.units.length !== 1 || unit === undefined) throw new Error(`${c.id}: expected one unit, found ${c.units.length}`)
+  return unit
+}
+
+function deviceCurrent(card: ResolvedNetwork, p: SheetPart, quantity: string): string {
+  const c = cardComponent(card, p)
+  return `@${spiceElementName(c, onlyUnit(c)).toLowerCase()}[${quantity}]`
+}
+
+// A resistor's ngspice current runs from its first node (pin a, as the emitter orders a
+// resistor) to its second (pin b).
+function intoNode(card: ResolvedNetwork, p: SheetPart, net: string): 1 | -1 {
+  const { a, b } = onlyUnit(cardComponent(card, p)).pins
+  if (a === net && b !== net) return -1
+  if (b === net && a !== net) return 1
+  throw new Error(`${p.designator}: the card's pins (${a}, ${b}) do not put exactly one end on ${net}`)
+}
+
+function ohmsOf(card: ResolvedNetwork, p: SheetPart): number {
+  const ohms: unknown = Reflect.get(cardComponent(card, p).parameters, "ohms")
+  if (typeof ohms !== "number" || !Number.isFinite(ohms) || ohms <= 0) {
+    throw new Error(`${p.designator}: the stock card gives no positive finite resistance (got ${String(ohms)})`)
+  }
+  return ohms
+}
+
+// Band n's detector nets and device currents, read from the sheet and checked against the
+// stock card. Throws, naming the band and the relation, unless:
+// - the cathodes of Dn02 and Dn03 are one net;
+// - Qn08's base is on Qn07's collector;
+// - Qn09's base is on an end of Rn36;
+// - every net is on the stock card;
+// - the collector node's card branches are exactly Qn07's collector, Rn28, Rn29, Rn30 and
+//   Qn08's base, so the saved currents close its current balance.
+export function detectorNodes(band: GainStageBand): DetectorNodes {
+  const block = SHEET[band]
+  const fail = (relation: string): never => { throw new Error(`band ${band}: ${relation}`) }
+  const [q07, q08, q09] = [part(block, `Q${band}07`), part(block, `Q${band}08`), part(block, `Q${band}09`)]
+  const [r28, r29, r30, r36] = [part(block, `R${band}28`), part(block, `R${band}29`), part(block, `R${band}30`), part(block, `R${band}36`)]
+  const ampCollector = pin(q07, "collector")
+  const rectifier = pin(part(block, `D${band}02`), "cathode")
+  const d03Cathode = pin(part(block, `D${band}03`), "cathode")
+  if (d03Cathode !== rectifier) fail(`the cathodes of D${band}02 (${rectifier}) and D${band}03 (${d03Cathode}) are not one net`)
+  if (pin(q08, "base") !== ampCollector) {
+    fail(`Q${band}08's base (${pin(q08, "base")}) is not on Q${band}07's collector (${ampCollector})`)
+  }
+  const preIntegrator = pin(q09, "base")
+  if (pin(r36, "a") !== preIntegrator && pin(r36, "b") !== preIntegrator) {
+    fail(`Q${band}09's base (${preIntegrator}) is not on an end of R${band}36`)
+  }
+  const card = referenceNetwork("stock", NOMINAL)
+  const nodes = {
+    mix: pin(part(block, `C${band}07`), "a"),
+    ampCollector,
+    ampLoadOther: otherEnd(r29, ampCollector),
+    splitterCollector: pin(q08, "collector"),
+    splitterEmitter: pin(q08, "emitter"),
+    rectifier,
+    preIntegrator,
+    follower: pin(q09, "emitter"),
+  }
+  const nets = netsOf(card)
+  for (const [name, n] of Object.entries(nodes)) {
+    if (!nets.has(n)) fail(`the ${name} net ${n} read from the sheet is not on the stock card`)
+  }
+  const branches = card.components
+    .filter((c) => [...Object.values(c.pins), ...c.units.flatMap((u) => Object.values(u.pins))].includes(ampCollector))
+    .map((c) => c.id).sort()
+  const expected = [q07, q08, r28, r29, r30].map((p) => p.role).sort()
+  if (branches.join() !== expected.join()) {
+    fail(`the collector node ${ampCollector} carries ${branches.join(", ")} on the stock card, ` +
+      `not exactly ${expected.join(", ")}; the saved currents would not close its balance`)
+  }
+  return {
+    ...nodes,
+    loadOhms: ohmsOf(card, r29),
+    ampCollectorCurrent: deviceCurrent(card, q07, "ic"),
+    loadCurrent: deviceCurrent(card, r29, "i"),
+    feedbackCurrent: deviceCurrent(card, r28, "i"),
+    splitterBaseCurrent: deviceCurrent(card, q08, "ib"),
+    splitterBiasCurrent: deviceCurrent(card, r30, "i"),
+    loadIntoCollector: intoNode(card, r29, ampCollector),
+    feedbackIntoCollector: intoNode(card, r28, ampCollector),
+    splitterBiasIntoCollector: intoNode(card, r30, ampCollector),
+  }
 }
 
 // The ids (sheet roles) of the parts the forced network removes for `band`.
