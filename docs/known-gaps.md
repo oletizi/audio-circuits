@@ -5385,3 +5385,20 @@ What it binds:
   until the board places, which G333 found it does not with through-hole parts.
 - Nothing in circuits/h7-seed-prototype, drafted/h7-seed-prototype, boards/h7-seed-prototype or
   docs/h7-seed-prototype changed for this.
+
+### G348 - OWNER DECISION, 2026-12-12: the h7 Seed stack design is approved
+
+**Their words, verbatim:**
+
+> *"yes"*
+
+This answered *"Does the revised design capture what you want? If yes, I'll write the implementation plan next."*,
+asked of docs/superpowers/specs/2026-12-12-h7-seed-stack-design.md at 5e443480, after the builder check and after
+third-party review issue 41 was taken (bus membership from physical board ownership, watch mode isolating every rig
+source, a rig acceptance test before any board threshold).
+
+What it binds: the h7 Seed stack, a new version forked from the bench board, built alongside it: separate module boards
+on a common pass-through bus in any order, a controls board behind an owner-made aluminium panel in the owner's 19-inch
+open-back rack, 9 V power, every function of the final pedal kept, either fit at each control position, and a
+Seed-based test rig on the bus driven from the owner's computer. The owner's own words from the design conversation are
+the spec's decisions 1-12. A reply on issue 41 was offered in the same message and is not taken as answered by this.

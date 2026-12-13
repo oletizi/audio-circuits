@@ -1,7 +1,9 @@
 h7 Seed stack: the bench prototype as separate module boards on a common bus, with a test rig
 =============================================================================================
 
-**Status** DRAFT, for the owner's review. Builder check done; its three owner questions answered (decisions 10-12).
+**Status** APPROVED by the owner, 2026-12-12. Asked *"Does the revised design capture what you want?"*, the owner:
+*"yes"* (`docs/known-gaps.md` G348).
+**Next** an implementation plan. Builder check done; its three owner questions answered (decisions 10-12).
 Revised after third-party review issue 41 (bus derivation, watch-mode isolation, rig measurement evidence).
 **Parent** `docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md` (the bench board, one board, approved
 layout G346). The box-fitted prototype (`docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`) stays
