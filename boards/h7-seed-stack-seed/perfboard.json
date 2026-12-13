@@ -1,5 +1,7 @@
 {
   "kind": "pcb",
+  "sch": "../../drafted/h7-seed-stack/h7-seed-stack-seed/h7-seed-stack-seed.kicad_sch",
   "circuit": "../../circuits/h7-seed-stack/drawing/seed.ts",
-  "export": "h7SeedStackSeed"
+  "export": "h7SeedStackSeed",
+  "netlist": "../../tests/fixtures/h7-seed-stack-seed.net"
 }

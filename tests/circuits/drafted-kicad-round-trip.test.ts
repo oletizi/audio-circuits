@@ -49,6 +49,10 @@ import { DESIGNATORS as H7_PEDAL_DESIGNATORS, PIN_NUMBERS as H7_PEDAL_PIN_NUMBER
 import { DESIGNATORS as H7_CARRIER_DESIGNATORS, PIN_NUMBERS as H7_CARRIER_PIN_NUMBERS, h7Carrier } from "../../circuits/h7-platform/carrier-board.ts"
 import { DESIGNATORS as H7_SEED_DESIGNATORS, PIN_NUMBERS as H7_SEED_PIN_NUMBERS, h7SeedPrototype } from "../../circuits/h7-seed-prototype/board.ts"
 import { DESIGNATORS as H7_BENCH_DESIGNATORS, PIN_NUMBERS as H7_BENCH_PIN_NUMBERS, h7SeedBench } from "../../circuits/h7-seed-bench/board.ts"
+import { STACK_DESIGNATORS } from "../../circuits/h7-seed-stack/drawing/designators.ts"
+import { STACK_PIN_NUMBERS } from "../../circuits/h7-seed-stack/drawing/pin-numbers.ts"
+import { h7SeedStackSeed } from "../../circuits/h7-seed-stack/drawing/seed.ts"
+import type { Network } from "../../lib/model/index.ts"
 
 /**
  * The boards with a page committed under `drafted/`, and the committed netlist fixture each
@@ -111,11 +115,26 @@ for (const { board, circuit, netlist } of BOARDS) {
  * Task 4 a named todo here, since that page no longer drew the whole model).
  * The h7 Seed prototype is a later multi-page board (its plan's Task 11), and the h7 Seed bench board, its
  * lab-test fork, has its own entry (CR-BENCH-REGISTRIES; the bench plan's Task 5).
+ * The h7 Seed stack's boards follow, one entry each as it is drawn (stack plan 2, Tasks 4-8), all through
+ * `stackProject`: one drawing network per board, and the stack's one designator and pin-number table.
  *
  * Known limitation (H7 module plan, Task 5 review): each entry's `model` rebuilds the ProjectModel here
  * (designators and pin numbers from the board's tables) rather than taking it from the board's own
  * export, so a board that builds its model differently elsewhere would be checked against this copy.
  */
+/** A drawn h7 Seed stack board's entry: `drafted/h7-seed-stack/<board>/`, `tests/fixtures/<board>.net`. */
+function stackProject(board: string, network: () => Network): { readonly board: string; readonly dir: string; readonly netlist: string; readonly model: () => ProjectModel } {
+  return {
+    board,
+    dir: path.join(moduleRepoRoot(), "drafted", "h7-seed-stack", board),
+    netlist: `tests/fixtures/${board}.net`,
+    model: () => {
+      const n = network()
+      return { network: n, designators: new Map(Object.entries(STACK_DESIGNATORS)), pinNumbers: pinNumbersFromTable(n, STACK_PIN_NUMBERS) }
+    },
+  }
+}
+
 const PROJECTS: ReadonlyArray<{ readonly board: string; readonly dir: string; readonly netlist: string; readonly model: () => ProjectModel }> = [
   {
     board: "two-block-board",
@@ -171,6 +190,7 @@ const PROJECTS: ReadonlyArray<{ readonly board: string; readonly dir: string; re
       return { network, designators: new Map(Object.entries(H7_BENCH_DESIGNATORS)), pinNumbers: pinNumbersFromTable(network, H7_BENCH_PIN_NUMBERS) }
     },
   },
+  stackProject("h7-seed-stack-seed", h7SeedStackSeed),
 ]
 
 for (const { board, dir, netlist, model } of PROJECTS) {

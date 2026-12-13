@@ -302,11 +302,15 @@ export interface DraftedPageUnderTest {
    * `"some"`: the five Pultec boards, whose pages declare none, so `footprints` must report the
    * `"<none>"` disagreements. `"none"`: a model that declares no footprint at all, where
    * `footprints` must be empty and `footprintlessParts` must name EVERY component, so a part that
-   * later acquires a footprint fails here. Required, never defaulted: which of the two a board is
-   * is a claim about its model.
+   * later acquires a footprint fails here. `"all"`: the model declares every footprint and the page
+   * carries each one, so both lists must be empty. Required, never defaulted: which of these a board
+   * is is a claim about its model and its pages.
    */
-  readonly footprintComparisons: "some" | "none"
+  readonly footprintComparisons: FootprintComparisons
 }
+
+/** Which footprint claim a board's pages make; see `footprintComparisons` above. */
+export type FootprintComparisons = "some" | "none" | "all"
 
 /** The slice of `compareSheetToModel`'s result the footprint claim reads. */
 interface FootprintLists {
@@ -316,12 +320,18 @@ interface FootprintLists {
 
 /** The footprint assertions of `registerDraftedPageTests`, separate so each branch is testable without a page. */
 export function assertFootprintComparisons(
-  mode: "some" | "none",
+  mode: FootprintComparisons,
   problems: FootprintLists,
   footprintlessParts: readonly string[],
   componentIds: readonly string[],
 ): void {
-  if (mode === "some") {
+  if (mode === "all") {
+    // Every component's footprint is declared by the model and written on the page, and the two agree (the h7 Seed stack's
+    // pages, whose repair writes the model's footprints into the Footprint fields): both lists are empty. There is no
+    // footprintless part to name, so the list a board passes must be empty too, which the closing assertion holds.
+    expect([...problems.footprints]).toEqual([])
+    expect([...footprintlessParts]).toEqual([])
+  } else if (mode === "some") {
     // **THE ONLY FOOTPRINT DISAGREEMENT IS THAT THE PAGE DECLARES NONE.** copperhead and akcli
     // write no `Footprint` field at all, so every entry here must read `"<none>"`; one that names a
     // real footprint would be the page and the model disagreeing about which part is fitted, which

@@ -30,7 +30,7 @@ import { parseSexpr, child } from "../../lib/kicad/sexpr.ts"
 import type { Network } from "../../lib/model/types.ts"
 import { defaultKicadCliExists, defaultRunExport } from "../../tools/perfboard/netlist-sync.ts"
 import { moduleRepoRoot } from "../../tools/perfboard/repo-root.ts"
-import { assertFootprintComparisons, sha256OfFile, withOnePinMoved } from "./drafted-sheet.ts"
+import { assertFootprintComparisons, sha256OfFile, withOnePinMoved, type FootprintComparisons } from "./drafted-sheet.ts"
 
 export interface ProjectModel {
   readonly network: Network
@@ -51,7 +51,7 @@ export interface DraftedProjectUnderTest {
   readonly pinDisagreements: readonly string[]
   /** `compareSheetToModel`'s `values` list, exactly. */
   readonly valueDisagreements: readonly string[]
-  readonly footprintComparisons: "some" | "none"
+  readonly footprintComparisons: FootprintComparisons
   readonly footprintlessParts: readonly string[]
 }
 

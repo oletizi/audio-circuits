@@ -320,3 +320,33 @@ CR-STACK-BUS, the extender and parked observations (final review of plan 1)
   must check it (a test that the rig's pin map comes from `bus.ts`).
 - Switched-current supplies: V_COIL, V_LED and V_MIDI stay in the supply class (the drawing colours by class) and are
   held away from audio pins by `SWITCHED_CURRENT_SUPPLIES` and `netsBesideAudio`.
+
+CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (plan 2 Task 4)
+
+Label: drafted by the plan 2 Task 4 implementer, for the controller to adopt or reject, as the pedal's
+CR-PEDAL-ROOT-MIDI-PIN4-ERC was (`docs/h7-platform/decisions.md`). Until it is adopted, the allowances that cite it rest
+on a proposal.
+
+What was measured: on each stack board's assembled root, `kicad-cli sch erc` (10.0.5), every sheet, reported
+`label_dangling` errors on `/` and on no other sheet, one per root stub label of a bus net that (a) is bound to the
+bus block's port alone on that board and (b) has two or more header pins on the bus page. On the seed board: 3V3_PU,
+VA_PROTO, V_COIL, V_LED, V_MIDI and power_VIN_JACK (each two pins of J38 or J39); the one-pin bus nets bound to the bus
+block alone were reported as `isolated_pin_label` warnings. This is the condition CR-PEDAL-ROOT-MIDI-PIN4-ERC diagnosed
+and measured: kicad-cli reports a root stub label that meets no other sheet as `label_dangling` when its net has two or
+more pins, and as `isolated_pin_label` when it has one. Task 3's one-block-root runs showed the same nine nets
+(`erc_sheets.py` admits a one-block root's stub labels by its own rule).
+
+Decides: each such net is one ROOT LABEL allowance (`RootLabelAllowance`, `draughting/pages/erc-allowances.ts`) in the
+board's `repair/tools/erc-allowances.ts`, sheet `/`, type `label_dangling`, keyed in the root's `.kicad_pro` by
+`kicad-pro.ts`; the model check holds each to the cause (a board port bound to exactly one block). Each entry says why
+the net reaches only the header on that board: every board carries all 61 bus nets (plan 2 decision 1; the bus is
+`circuits/h7-seed-stack/bus.ts`, approved G349 and kept G350), so a supply or signal another board makes or uses passes
+through this board's header and reaches no part of its own.
+
+Why: the error is the drawing's statement that the net leaves the board at the header, which is the circuit. Drawing a
+stand-in or dropping the root stub would put on the page something the model does not have, or change
+`assemble-root.ts`'s fixed rule for one class of net (the pedal ruling's alternatives (1) and (2), measured there: each
+trades the error for another error, or for a dangling wire and a renamed net).
+
+Cost if wrong: the allowances and their exclusions on each board are removed, and the pass-through nets need another
+treatment on every board (Tasks 4-8).

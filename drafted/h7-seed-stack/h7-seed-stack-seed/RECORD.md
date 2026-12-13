@@ -1,0 +1,54 @@
+# h7-seed-stack-seed: the h7 Seed stack's seed board, drawn one page per block
+
+The circuit: `circuits/h7-seed-stack/drawing/seed.ts` (`h7SeedStackSeed()`, the stack's seed board as drawn, with
+`DESIGNATORS`, `PIN_NUMBERS`, `PAGE_NOTES`, `drawingPages()` and `PROJECT_SYMBOL_LIBRARIES = []`), two `include()`d blocks:
+`seed` (the Seed's two sockets J1 and J2, test pads TP14 and TP15) and `bus` (the stack header, J38 and J39).
+Model-authoritative (`TOOLING.md` step 0): every page is derived from the model. The board is
+`boards/h7-seed-stack-seed/perfboard.json`, kind `pcb`; its `sch` is the root, `h7-seed-stack-seed.kicad_sch`, and its
+`netlist` the root's export, `tests/fixtures/h7-seed-stack-seed.net`. h7 Seed stack plan 2, Task 4
+(`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`).
+
+The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per block, each block's ports
+drawn as hierarchical labels, and a root sheet joining them. `kicad-cli`'s export of the root is the evidence of how the
+pages connect (`tests/circuits/h7-seed-stack-seed.test.ts`, the round-trip test's `h7-seed-stack-seed` entry, and
+`sh draughting/pages/verify-root.sh drafted/h7-seed-stack/h7-seed-stack-seed`). Each block page is checked against its
+block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-seed-stack-seed <block> <sheet>`.
+
+- **The seed page** is the bench's seed page (`drafted/h7-seed-bench/h7-seed-bench/seed.kicad_sch`) with its title changed
+  and nothing else: the same draft (make draw writes the bench's seed draft, byte for byte), the bench's `layout.py` and
+  `02-wire.py` with `TITLE` changed, and the bench's title-block data. The test holds the two sheets to differ in the title
+  line alone. It carries the bench's pin 11 note.
+- **The bus page** is the stack's shared bus page (`drafted/h7-seed-stack/bus-page/`), titled `h7-seed-stack-seed: bus`.
+- **The root** is `assemble-root.ts`'s fixed arrangement. It carries no PWR_FLAG: no pin on the board is a power input
+  (`repair/tools/pwr-flag-homes.ts`). Its `.kicad_pro` excludes six `label_dangling` errors on root stub labels, each a
+  declared allowance in `repair/tools/erc-allowances.ts` under CR-STACK-ROOT-BUS-PASS-THROUGH-ERC
+  (`docs/h7-seed-stack/decisions.md`, drafted by Task 4 for the controller): 3V3_PU, VA_PROTO, V_COIL, V_LED, V_MIDI and
+  power_VIN_JACK reach this board only through its header, each on two header pins.
+
+The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` reaches every sha256 below from a fresh
+`make -C boards/h7-seed-stack-seed draw`.
+
+## Sheets
+
+| sheet | role | sha256 |
+| --- | --- | --- |
+| `h7-seed-stack-seed.kicad_sch` | root | `0acd12394d2285f5dfc05f55db1eeecbe5ccbd720dfca1e3bf01e046ea6443e5` |
+| `seed.kicad_sch` | block seed | `c6933d2a1a9e3eb542cf21a48266769829332c565470334fbc8b51bbfbfd178c` |
+| `bus.kicad_sch` | block bus | `87f0ea1c51b4eb7b5f7f5d62403d5ca5c586023e678150a268586ed17eac7dd9` |
+
+The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256
+`f6b0b988be960d3f1cb443b7a5caa412ee3fbb2549b86aa1d5e3cfdc5ac736fd`; it is not a sheet. The root's blank text,
+`assemble-root.ts blank h7-seed-stack-seed`, is sha256 `b7629d68c3af0e2b73820ad4ff7da3241f3fee5bb2dc0520752f2166db929161`.
+Each sheet's `.svg` beside it is `kicad-cli sch export svg` of its committed bytes
+(`drafted/h7-seed-stack/tools/render-board.sh`).
+
+## Status
+
+A page's status changes only when the owner records a verdict on its sha256 (`EVALUATING-DRAWINGS.md` §5);
+`docs/schematic/verdicts.md` is the authority for it.
+
+| sheet | status |
+| --- | --- |
+| `h7-seed-stack-seed.kicad_sch` | unreviewed: awaits the owner's verdict |
+| `seed.kicad_sch` | unreviewed: awaits the owner's verdict (the bench's seed page, whose bytes but for the title carry the owner's 2026-12-11 *"yes"*, is a different sheet; that verdict does not carry over) |
+| `bus.kicad_sch` | unreviewed: awaits the owner's verdict |

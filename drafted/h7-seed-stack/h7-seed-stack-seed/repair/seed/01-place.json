@@ -1,0 +1,103 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "seed.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "2eb0bde1-25c7-5bbf-a557-a38af5b4a4a6"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b04cb7bd-542c-56e5-a94a-8bbcc9daa57d"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "0ce23ce4-0657-5b29-97d5-7b8aaa0667b4"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "cc70824f-e9ee-56f7-95d1-e797e86ac55c"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "deb80742-5896-5b7d-9b11-6d4aee3e3737"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "eaddcd8d-14ce-58a4-a155-db93968664c1"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "78f4d3bd-e466-58c5-8d48-ed4658794601"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "f1078787-90db-555c-9bba-ae08b1fa96ee"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "3368447c-fb70-56f9-af3d-a439e86ceac3"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "2e5e3e16-6e01-5cda-86a0-d08d18bcb884"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "784c5175-5925-5655-ae38-29059d65bf6b"
+  },
+  {
+   "op": "delete_object",
+   "uuid": "0381d973-aea4-5581-bc02-35a8cc31499b"
+  },
+  {
+   "op": "move_component",
+   "designator": "J1",
+   "x_mil": 4700,
+   "y_mil": 4200
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "J1",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "J2",
+   "x_mil": 7300,
+   "y_mil": 4200
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "J2",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "TP15",
+   "x_mil": 6950,
+   "y_mil": 3100
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "TP15",
+   "rotation": 0,
+   "mirror": "none"
+  },
+  {
+   "op": "move_component",
+   "designator": "TP14",
+   "x_mil": 6100,
+   "y_mil": 4800
+  },
+  {
+   "op": "set_component_transform",
+   "designator": "TP14",
+   "rotation": 0,
+   "mirror": "none"
+  }
+ ]
+}
