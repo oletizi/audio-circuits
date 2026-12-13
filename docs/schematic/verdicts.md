@@ -1096,6 +1096,17 @@ stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
   `d2fe0d26d858bd5c368823d0071270820e2355d88417a9732ca27d5209202f17`), with the question for the seed board.
 - **Verdict, verbatim** (2026-12-13): *"approved"*.
 
+### h7-seed-stack-seed, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-seed/bus.kicad_sch` sha256
+  `87f0ea1c51b4eb7b5f7f5d62403d5ca5c586023e678150a268586ed17eac7dd9` (committed by `5257074d`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-seed/bus.png` (sha256
+  `c7df9ce785f06c73a8dbf639c4e3dcccbf1e87170bb4c2b5542fc9686a0bf68a`), with the question for the seed board.
+- **Asked** before the verdict: *"why are 6 pairs of j39 carrying the same node?"*, answered from the approved pinout
+  rule that every supply rail is on more than one pin (spec, G348; pinout G349).
+- **Verdict, verbatim** (2026-12-13): *"got it. Approved"*.
+
 **WHAT THESE ENTRIES DO NOT CLAIM.** A verdict on a drawing, not a clearance of the stack's circuit or of the controller
 rulings the pages rest on (`docs/h7-seed-stack/decisions.md`); each stays the controller's, and the owner may override it.
 
