@@ -2,9 +2,11 @@ import { describe, expect, test } from "bun:test"
 import * as fs from "node:fs"
 import * as path from "node:path"
 import { CURVE_IDS, validateFixture } from "../../circuits/cat22/reference/format.ts"
+import { validateDetectorStagesTraces } from "../../tools/cat22-reference/detector-stages-traces.ts"
 
 // C1-C6 are the reference curves; the gain-stage fixtures are fitting data, checked below;
-// control-voltage and detector-stages are diagnostic data, with no acceptance role.
+// control-voltage and detector-stages are diagnostic data, with no acceptance role, each checked
+// below by its own test (the reference-curve tests require "Reconstruction agreement").
 const REFERENCE_CURVES = CURVE_IDS.filter(
   (c) => c !== "gain-stage" && c !== "control-voltage" && c !== "detector-stages",
 )
@@ -36,6 +38,22 @@ describe("written fixtures", () => {
     expect(fixture.tolerances).toEqual([])
     expect(fixture.series.map((s) => [s.variant, s.coordinates.band, s.coordinates.frequencyHz, s.rows.length]))
       .toEqual([1, 2, 3, 4].map((b) => ["stock", b, 1000, 4]))
+  })
+
+  test("detector-stages.json validates as diagnostic data with no tolerance", () => {
+    const fixture = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, "detector-stages.json"), "utf8")))
+    expect(fixture.curve).toBe("detector-stages")
+    expect(fixture.provenance.validationClass).toBe("diagnostic (not fitting data, not an acceptance curve)")
+    expect(fixture.tolerances).toEqual([])
+    expect(fixture.series.map((s) => [s.variant, s.coordinates.band, s.coordinates.frequencyHz, s.rows.length]))
+      .toEqual([1, 2, 3, 4].map((b) => ["stock", b, 1000, 4]))
+  })
+
+  test("detector-stages-traces.json validates and carries the fixture's provenance", () => {
+    const fixture = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, "detector-stages.json"), "utf8")))
+    const traces = validateDetectorStagesTraces(JSON.parse(fs.readFileSync(path.join(DIR, "detector-stages-traces.json"), "utf8")))
+    expect(traces.provenance).toEqual(fixture.provenance)
+    expect(traces.traces).toHaveLength(16)
   })
 
   test("C5 carries its C3 check, not the pending note", () => {
