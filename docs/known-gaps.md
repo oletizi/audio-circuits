@@ -5402,3 +5402,18 @@ on a common pass-through bus in any order, a controls board behind an owner-made
 open-back rack, 9 V power, every function of the final pedal kept, either fit at each control position, and a
 Seed-based test rig on the bus driven from the owner's computer. The owner's own words from the design conversation are
 the spec's decisions 1-12. A reply on issue 41 was offered in the same message and is not taken as answered by this.
+
+### G349 - OWNER DECISION, 2026-12-12: the h7 Seed stack bus pinout is approved
+
+**Their words, verbatim:**
+
+> *"approved"*
+
+This answered *"What is your verdict on this bus pinout for the h7 Seed stack?"*, asked of
+docs/h7-seed-stack/bus-pinout/pinout.png at 2dd93aff, sha256
+c638fd5a779c7a0d2edc68b09e414d6c236d3eeedfd508b78de929f2a97ce89d (rendered from pinout.svg, sha256
+428ede28c9c5e59868f3d821f40b439c9664616a33154e9f587eae0a7123c0fd), which is drawn from
+circuits/h7-seed-stack/bus.ts.
+
+What it binds: the bus pinout as bus.ts held it at 2dd93aff - 2 x 39 positions on two header parts, the last four
+reserved. A change to bus.ts that moves a net changes the drawing's bytes, and the verdict then no longer holds for it.
