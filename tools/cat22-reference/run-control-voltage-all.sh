@@ -10,9 +10,11 @@
 # throws "the final line is unterminated" naming the log. Truncate that file to its last
 # complete line (drop the text after the final newline) and relaunch; nothing else is lost.
 # A finished log is never repaired.
-# Another code state: a launch while any existing log carries another launch commit, or whose
-# manifest differs, is refused, not restarted. Move the old runs' four logs and their .done
-# markers aside, then launch a fresh four-run batch at HEAD.
+# Another code state: the plan step refuses a launch while any existing log carries another
+# launch commit (the script stops there). A log whose manifest differs from the current
+# measurement files is refused inside each run, which shows as a FAILED line (the batch still
+# prints "all done"). In either case, move the old batch's four logs and their .done markers
+# aside, then launch a fresh four-run batch at HEAD.
 # RUN_JOB_COMMAND replaces the per-run command (used to check the finished/FAILED lines).
 set -euo pipefail
 cd "$(dirname "$0")/../.."

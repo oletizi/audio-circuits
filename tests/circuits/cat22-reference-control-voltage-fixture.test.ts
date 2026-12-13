@@ -208,7 +208,11 @@ describe("buildControlVoltageFixture content", () => {
 
   test("notes pin C3's blob at the launch commit and give each band's operating point", async () => {
     const fixture = await buildControlVoltageFixture(writeRun(), C3, provenance)
-    const blob = Bun.spawnSync(["git", "rev-parse", `${LAUNCH}:circuits/cat22/reference/fixtures/C3.json`]).stdout.toString().trim()
+    const gitArgs = ["git", "rev-parse", `${LAUNCH}:circuits/cat22/reference/fixtures/C3.json`]
+    const git = Bun.spawnSync(gitArgs, { cwd: path.resolve(import.meta.dir, "../.."), stdout: "pipe", stderr: "pipe" })
+    if (git.exitCode !== 0) throw new Error(`${gitArgs.join(" ")} exited ${git.exitCode}: ${git.stderr.toString().trim()}`)
+    const blob = git.stdout.toString().trim()
+    expect(blob).toMatch(/^[0-9a-f]{40}$/)
     const notes = fixture.notes.join("\n")
     expect(notes).toContain(blob)
     expect(notes).toContain(C3.provenance.measurementCommit)

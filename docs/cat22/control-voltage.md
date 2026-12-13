@@ -80,6 +80,12 @@ The only differing line at each level is the `.tran` line, and within it only th
 before the stop, less two steps). Step, stop and maximum step are the same. **Met** at all three
 levels.
 
+Scope of (a) and (b). Neither (a) nor (b) proves that every internal node behaves identically.
+(a) shows that the circuit text is the same and that the run's settings (the save start) are the
+only stated difference; (b) shows that the pin-4 gain reproduces C3's. The -45 dBV deck was
+compared at C3's stop (0.5 s), while that run's row is read at its chosen stop (1 s). The deck at
+1 s differs from the deck at 0.5 s in its `.tran` line only.
+
 ## Acceptance (b): reproduction
 
 `c3RuleGainDb` at C3's stop against C3.json's stock 1000 Hz `gainDb` at the same level; the
@@ -129,7 +135,9 @@ The zero-signal run's control mean at its chosen stop (0.5 s), beside
 ## Control voltage per band and run
 
 Over the 100-cycle window at each run's chosen stop. The fixture holds every value at full
-precision; the means here are rounded to the microvolt.
+precision; the means here are rounded to the microvolt. The measured control line of bands 1/2/3/4
+is test point 75/48/29/11 (nets tp75, tp48, tp29, tp11), taken from the sheet transcription
+(`circuits/cat22/sheet/compressors.ts`, `docs/cat22/transcription.md`).
 
 | Band | Run | Mean (V) | Minimum (V) | Maximum (V) | Rise (mV) | riseValid | Stop (s) | Settled |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -152,8 +160,11 @@ precision; the means here are rounded to the microvolt.
 
 ### Compressor input, output and gain
 
-AC RMS of each band's stimulus net (compressor input) and output net over the same window; the
-control change is |mean over the window − mean over the 100 cycles before| for that band.
+AC RMS of each band's compressor input and output over the same window. The compressor input of
+bands 1/2/3/4 is test point 78/51/32/14 (nets tp78, tp51, tp32, tp14). The compressor output is
+test point 57/56/54/55, which the sheet transcription names pin_b/pin_h/pin_l/pin_r (Q105's
+emitter in band 1, and likewise in the others): band 1 pin_b (test point 57), band 2 pin_h (test
+point 56), band 3 pin_l (test point 54), band 4 pin_r (test point 55). The control change is |mean over the window − mean over the 100 cycles before| for that band.
 
 | Band | Run | Compressor input (mV RMS) | Compressor output (mV RMS) | Compressor gain (dB) | Control change (mV) |
 | --- | --- | --- | --- | --- | --- |
