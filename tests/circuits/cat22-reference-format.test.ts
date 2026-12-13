@@ -122,6 +122,23 @@ describe("control-voltage diagnostic fixtures", () => {
   })
 })
 
+describe("detector-stages diagnostic fixtures", () => {
+  const ds = (): Record<string, unknown> =>
+    skeleton("detector-stages", [series("stock", { band: 1, frequencyHz: 1000 })])
+
+  test("detector-stages fixture with the diagnostic class and no tolerances validates", () => {
+    const fixture = validateFixture(withClass(ds(), DIAGNOSTIC, []))
+    expect(fixture.curve).toBe("detector-stages")
+    expect(fixture.provenance.validationClass).toBe(DIAGNOSTIC)
+    expect(CURVE_COORDINATES["detector-stages"]).toEqual(["band", "frequencyHz"])
+  })
+
+  test("detector-stages fixture with the fitting-data class is refused", () => {
+    const bad = withClass(ds(), FITTING_CLASS, [])
+    expect(() => validateFixture(bad)).toThrow("fixture invalid at provenance.validationClass:")
+  })
+})
+
 describe("validateFixture", () => {
   test("accepts a minimal valid fixture and returns it deep-equal", () => {
     const input = minimal()
@@ -201,9 +218,11 @@ describe("complete layouts", () => {
     C6: product(["stock", "studio-trick"], "frequencyHz", [1000, 5000]),
     "gain-stage": [1, 2, 3, 4].map((b) => series("stock", { band: b, frequencyHz: 1000 })),
     "control-voltage": [1, 2, 3, 4].map((b) => series("stock", { band: b, frequencyHz: 1000 })),
+    "detector-stages": [1, 2, 3, 4].map((b) => series("stock", { band: b, frequencyHz: 1000 })),
   }
   const counts: Record<CurveId, number> = {
     C1: 7, C2: 2, C3: 24, C4: 15, C5: 2, C6: 4, "gain-stage": 4, "control-voltage": 4,
+    "detector-stages": 4,
   }
 
   for (const curve of CURVE_IDS) {
@@ -213,7 +232,7 @@ describe("complete layouts", () => {
       const base = skeleton(curve, list)
       const fixture = validateFixture(
         curve === "gain-stage" ? fittingData(base)
-          : curve === "control-voltage" ? withClass(base, DIAGNOSTIC, [])
+          : curve === "control-voltage" || curve === "detector-stages" ? withClass(base, DIAGNOSTIC, [])
             : base)
       expect(Object.keys(fixture.series[0].coordinates)).toEqual([...CURVE_COORDINATES[curve]])
     })

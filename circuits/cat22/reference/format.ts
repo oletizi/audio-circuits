@@ -2,7 +2,7 @@
 // shares, a validator that throws naming the path to a defect, and the JSON writer.
 import * as fs from "node:fs"
 
-export const CURVE_IDS = ["C1", "C2", "C3", "C4", "C5", "C6", "gain-stage", "control-voltage"] as const
+export const CURVE_IDS = ["C1", "C2", "C3", "C4", "C5", "C6", "gain-stage", "control-voltage", "detector-stages"] as const
 export type CurveId = typeof CURVE_IDS[number]
 
 export const VARIANT_IDS = [
@@ -31,6 +31,7 @@ export const CURVE_COORDINATES: Readonly<Record<CurveId, readonly string[]>> = {
   C6: ["frequencyHz"],
   "gain-stage": ["band", "frequencyHz"],
   "control-voltage": ["band", "frequencyHz"],
+  "detector-stages": ["band", "frequencyHz"],
 }
 
 export interface Tolerance {
@@ -59,6 +60,7 @@ export const DIAGNOSTIC_CLASS: ValidationClass = "diagnostic (not fitting data, 
 export const CURVE_CLASSES: Readonly<Partial<Record<CurveId, ValidationClass>>> = {
   "gain-stage": FITTING_DATA_CLASS,
   "control-voltage": DIAGNOSTIC_CLASS,
+  "detector-stages": DIAGNOSTIC_CLASS,
 }
 
 const CLASSED_CLASSES: readonly ValidationClass[] = [FITTING_DATA_CLASS, DIAGNOSTIC_CLASS]
