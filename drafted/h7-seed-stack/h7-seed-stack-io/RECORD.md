@@ -1,0 +1,70 @@
+# h7-seed-stack-io: the h7 Seed stack's io board, drawn one page per block
+
+The circuit: `circuits/h7-seed-stack/drawing/io.ts` (`h7SeedStackIo()`, the stack's io board as drawn, with
+`DESIGNATORS`, `PIN_NUMBERS`, `PAGE_NOTES`, `drawingPages()` and `PROJECT_SYMBOL_LIBRARIES = []`), two `include()`d
+blocks: `io` (the bench's io block less J35, J36, J37 and J19, the expression, MIDI OUT and MIDI IN junctions and the
+USB-C receptacle) and `bus` (the stack header, J38 and J39). Model-authoritative (`TOOLING.md` step 0): every page is
+derived from the model. The board is `boards/h7-seed-stack-io/perfboard.json`, kind `pcb`; its `sch` is the root,
+`h7-seed-stack-io.kicad_sch`, and its `netlist` the root's export, `tests/fixtures/h7-seed-stack-io.net`. h7 Seed stack
+plan 2, Task 7 (`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`).
+
+The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per block, each block's ports
+drawn as hierarchical labels, and a root sheet joining them. `kicad-cli`'s export of the root is the evidence of how the
+pages connect (`tests/circuits/h7-seed-stack-io.test.ts`, the round-trip test's `h7-seed-stack-io` entry, and
+`sh draughting/pages/verify-root.sh drafted/h7-seed-stack/h7-seed-stack-io`). Each block page is checked against its
+block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-seed-stack-io <block> <sheet>`.
+
+- **The io page** is the bench's io page (`drafted/h7-seed-bench/h7-seed-bench/io.kicad_sch`) less J35, J36, J37 and
+  J19: its own draft (the block has none of the four, so make draw writes a different draft from the bench's), and the
+  bench's `layout.py` and `02-wire.py` with the four parts' placements and the wires that reached them removed. Each of
+  the thirteen nets that reached them, a port of the block here, ends in its hierarchical label 200 mil from the pin it
+  reaches, on that pin's row: io_EXP_TIP_J west of R112 and io_EXP_RING west of C80, where J35 stood, io_EXP_RN east of
+  R116 (R116 and R117 moved 100 mil west for it); io_MIDI_OUT_RING east of the ladder's ring vertical where J36's R pad
+  was reached, io_MIDI_OUT_TIP east of R127's top; io_MIDI_IN_RING west of D12 and io_MIDI_IN_TIP west of R128, where
+  J37 stood; io_VBUS west of R133 where J19's VBUS pin stood, io_USB_CC1 and io_USB_CC2 west of the tops of R130 and
+  R131, io_USB_C_DM and io_USB_C_DP west of J20's 2 and 4, one above the other, and io_USB_SHIELD east of C87 (C87 and
+  R132 on the shield row). With J19 gone the bottom band rises (the shield row from 7500 to 6800 mil, its GND row from
+  7800 to 7100), and the top and middle bands' GND rows join down a vertical east of C86 (10350 mil) in place of the
+  bench's at 5850, which crossed the V_MIDI row. The rest keeps the bench's places and wiring. The page carries the
+  bench's group caption, "Expression, HW_REV, MIDI, USB and spares" (those circuits remain on this board; plan 2
+  controller ruling, Task 7), and the bench's USB notes (`PAGE_NOTES.io`), unchanged: no line names J19 or another part
+  not on this board. It carries V_MIDI's PWR_FLAG, at V_MIDI's label (below). Each script's docstring lists the
+  changes. The title block's date is the date of that change (`repair/tools/title_block.py`). The test holds the page's
+  parts to the bench page's less the four, each of the thirteen labels to its place with one wire to it, the USB pair's
+  two labels one above the other, the caption and the notes.
+- **The bus page** is the stack's shared bus page (`drafted/h7-seed-stack/bus-page/`), titled `h7-seed-stack-io: bus`.
+- **PWR_FLAGs** (`repair/tools/pwr-flag-homes.ts`): GND, VREF_A and V_MIDI each have a power input (U17's, U18's and
+  U19's supply pins) and no power output on the board. GND's and VREF_A's flags are on the root; V_MIDI's is on the io
+  page, because the root's fixed flag rules (`draughting/pages/root-flags.ts`) seat two flags on this two-sheet root
+  and refused the third by name.
+- **The root** is `assemble-root.ts`'s fixed arrangement with those two flags. Its `.kicad_pro` excludes six
+  `label_dangling` errors on root stub labels, declared allowances in `repair/tools/erc-allowances.ts` under
+  CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (`docs/h7-seed-stack/decisions.md`, held by
+  `tests/circuits/h7-seed-stack-allowances.ts`): 3V3_PU, VA_PROTO, VIN_MOD, V_COIL, V_LED and power_VIN_JACK each reach
+  this board only through its header, on two header pins.
+
+The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` reaches every sha256 below from a fresh
+`make -C boards/h7-seed-stack-io draw`.
+
+## Sheets
+
+| sheet | role | sha256 |
+| --- | --- | --- |
+| `h7-seed-stack-io.kicad_sch` | root | `e08a025b6fb6395b60f4309afdbcfcb66f961816d06ede11ad88ec4b50ee7a9e` |
+| `io.kicad_sch` | block io | `0bbb83bb6252afcd21679bfedec29b47e51925a7b87bf3d593c7fc299a1cc92c` |
+| `bus.kicad_sch` | block bus | `b0750ddb435d8ce205b689b3338faf5ec99f894d0562b9892af31d7f44f282c2` |
+
+The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256 `9dd3d4e7a28b2d580a316fd7b4ec1688b298267496c955fe7ec2216bccffec45`; it is not a sheet. The root's blank text,
+`assemble-root.ts blank h7-seed-stack-io`, is sha256 `08e3ec0cc8db502fdf170e848c1575b01f1956a48134e8549370ed5622fcfa19`. Each sheet's `.svg` beside it is
+`kicad-cli sch export svg` of its committed bytes (`drafted/h7-seed-stack/tools/render-board.sh`).
+
+## Status
+
+A page's status changes only when the owner records a verdict on its sha256 (`EVALUATING-DRAWINGS.md` §5);
+`docs/schematic/verdicts.md` is the authority for it.
+
+| sheet | status |
+| --- | --- |
+| `h7-seed-stack-io.kicad_sch` | unreviewed: awaits the owner's verdict |
+| `io.kicad_sch` | unreviewed: awaits the owner's verdict (the bench's io page, which carries a verdict of its own, is a different sheet, with J35, J36, J37 and J19 on it; that verdict does not carry over) |
+| `bus.kicad_sch` | unreviewed: awaits the owner's verdict |

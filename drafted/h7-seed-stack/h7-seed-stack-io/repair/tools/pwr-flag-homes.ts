@@ -21,8 +21,16 @@
  * - The bench's VIN_9V entry is not here: its power inputs (U1 and U2 IN) are on the power board, and VIN_9V is not a net
  *   of this board.
  *
- * Each of the three is a port of the io block (it is a bus net and reaches the io page), so its root label meets the io
- * sheet's pin and its flag sits on the root, as the bench's do. Every flag is on the root, so no block page draws one.
+ * GND's and VREF_A's flags are on the root, as the bench's are. V_MIDI'S FLAG IS ON THE io PAGE, NOT THE ROOT, and this is
+ * the one entry changed after the table was first committed (before any verify.sh on the board): the root's fixed flag
+ * rules (`draughting/pages/root-flags.ts`, CR-MODULE-ROOT-FITS-LETTER and CR-PEDAL-ROOT-FLAG-EDGE-SLOT) have no place for
+ * a third flag here. This root holds two sheets, io and bus, each with one west edge; GND, VREF_A and V_MIDI are a middle
+ * pin of both edges (pins in port-name order), so none takes rule 1, and rule 2 has two edge slots for three nets. It
+ * seats GND (io's slot) and VREF_A (bus's), in name order, and refused V_MIDI by name: "no stub label of V_MIDI is the
+ * top or bottom pin of its sheet edge, and every edge carrying V_MIDI already has a flag at its top pin or in its slot
+ * above it". CR-MODULE-PWR-FLAGS lets a net's single flag live on a block page (the module's GND is on its power page),
+ * and V_MIDI's power inputs are both on the io page, so its flag is there, at V_MIDI's label (layout.py's PWR_FLAGS,
+ * placed by `repair/io/02-wire.py`); the shared root rules are unchanged.
  *
  * DATA ONLY. The tools that read it are in `draughting/pages/` (`flag-homes.ts` loads and checks it).
  */
@@ -41,8 +49,9 @@ export const SHARED_FLAG_HOME: Readonly<Record<string, string>> = {
   // output.
   VREF_A: ROOT_SHEET,
   // io (U18 VCC pin 14, U19 pin 6, power_in); V_MIDI's other pins here are passive (R121, R122, R129, Q5's source, C85,
-  // C86, the header); it is fed on the power board, so no power output is on it here.
-  V_MIDI: ROOT_SHEET,
+  // C86, the header); it is fed on the power board, so no power output is on it here. On the io page, not the root
+  // (above: the root's rules seat two flags here, not three).
+  V_MIDI: "io",
 }
 
 /** Block -> the private nets its own page flags. Empty: no page flags a net. */
