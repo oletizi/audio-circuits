@@ -93,7 +93,7 @@ export async function resolveDrawIntent(opts: {
 /**
  * The project symbol libraries a board's drawing needs (spec C4), read from the board's circuit
  * module: an exported `PROJECT_SYMBOL_LIBRARY`, the absolute path of a committed `.kicad_sym`, or an
- * exported `PROJECT_SYMBOL_LIBRARIES`, a non-empty list of such paths (`projectSymbolLibrariesOf`
+ * exported `PROJECT_SYMBOL_LIBRARIES`, a list of such paths, possibly empty (`projectSymbolLibrariesOf`
  * below says which refuse). A module that exports neither needs none, and the draft runs exactly as
  * it does for every stock-symbol board. `draftWithCopperhead` names each library, in order, in the
  * draft's `sym-lib-table`.
@@ -125,7 +125,10 @@ function checkedLibrary(exported: unknown, circuit: string, name: string): strin
  * them in the order the draft's `sym-lib-table` names them (a circuit drawing from two libraries, as
  * the h7 Seed bench's reused pedal parts and its own junctions do; CR-BENCH-JUNCTION-SYMBOLS). Both
  * exported refuses: two declarations of one fact. Two libraries with one file stem refuse, because the
- * stem is the nickname a lib id names and one would shadow the other. Neither exported is `[]`.
+ * stem is the nickname a lib id names and one would shadow the other. Neither exported is `[]`, and so
+ * is an explicitly empty `PROJECT_SYMBOL_LIBRARIES` (h7 Seed stack plan 2, decision 10): a statement that
+ * the circuit draws from no project library, which the page tools accept where they refuse a module
+ * exporting neither name (`boardSymbolLibraries`, draughting/pages/board.ts).
  *
  * Shared by `make draw` (`projectSymbolLibrariesFor`) and the page tools (`draughting/pages/board.ts`),
  * so the two never read a circuit's libraries differently.
@@ -143,9 +146,6 @@ export function projectSymbolLibrariesOf(module: Readonly<Record<string, unknown
   if (several === undefined) return []
   if (!Array.isArray(several)) {
     throw new Error(`${circuit} exports PROJECT_SYMBOL_LIBRARIES as a ${typeof several}, not an array of absolute .kicad_sym paths.`)
-  }
-  if (several.length === 0) {
-    throw new Error(`${circuit} exports PROJECT_SYMBOL_LIBRARIES empty; a circuit with no project library exports neither name.`)
   }
   const libraries = several.map((entry: unknown, i) => checkedLibrary(entry, circuit, `PROJECT_SYMBOL_LIBRARIES[${i}]`))
   const seen = new Map<string, string>()

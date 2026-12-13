@@ -8,7 +8,7 @@
  * - THE MODEL. The board's name is the directory's basename, and `boards/<name>/perfboard.json` (the
  *   board's existing declaration, which `make draw` reads) names the circuit module and its export.
  *   The module must also export `DESIGNATORS`, `PIN_NUMBERS`, `drawingPages()` and
- *   `PROJECT_SYMBOL_LIBRARY` (or `PROJECT_SYMBOL_LIBRARIES`, several), as `circuits/h7-platform/module-board.ts` does; each is checked here and
+ *   `PROJECT_SYMBOL_LIBRARY` (or `PROJECT_SYMBOL_LIBRARIES`, several or none), as `circuits/h7-platform/module-board.ts` does; each is checked here and
  *   refused, naming what is missing, rather than defaulted, because a page compared against a guessed
  *   designator map or pin table would pass or fail on the guess.
  * - THE TABLES, in `<board-dir>/repair/tools/` (`./tables.ts`): the board's own declared data.
@@ -87,6 +87,23 @@ function isDrawingPage(value: unknown): value is DrawingPage {
   return typeof value["block"] === "string" && isRecord(value["intent"]) && Array.isArray(ports) && ports.every(isPagePort)
 }
 
+/**
+ * The circuit module's project symbol libraries, as the page tools require them: `projectSymbolLibrariesOf`'s reading, and
+ * a module exporting NEITHER `PROJECT_SYMBOL_LIBRARY` nor `PROJECT_SYMBOL_LIBRARIES` refused, because a board drawn here
+ * states its libraries rather than leaving them unsaid. An explicitly empty `PROJECT_SYMBOL_LIBRARIES = []` is that
+ * statement for a board that draws from none, and is accepted (h7 Seed stack plan 2, decision 10): the refusal it used to
+ * meet could give no reason for a board with no project symbol.
+ */
+export function boardSymbolLibraries(module: Readonly<Record<string, unknown>>, circuitRel: string): readonly string[] {
+  if (module["PROJECT_SYMBOL_LIBRARY"] === undefined && module["PROJECT_SYMBOL_LIBRARIES"] === undefined) {
+    throw new Error(
+      `draughting/pages: ${circuitRel} exports no PROJECT_SYMBOL_LIBRARY or PROJECT_SYMBOL_LIBRARIES. A board drawn through draughting/pages ` +
+        "states its project symbol libraries, as circuits/h7-platform/module-board.ts does; export PROJECT_SYMBOL_LIBRARIES = [] when it draws from none.",
+    )
+  }
+  return projectSymbolLibrariesOf(module, circuitRel)
+}
+
 /** Load the board whose drafted directory is `boardDir`, refusing - naming the file - when any part of it is missing. */
 export async function loadBoard(boardDir: string): Promise<PageBoard> {
   const dir = path.resolve(boardDir)
@@ -118,8 +135,7 @@ export async function loadBoard(boardDir: string): Promise<PageBoard> {
   if (typeof builder !== "function") throw new Error(`draughting/pages: ${circuitRel}'s ${declaration.exportName} is not a function`)
   const network: unknown = builder()
   if (!isNetwork(network)) throw new Error(`draughting/pages: ${circuitRel}'s ${declaration.exportName}() did not return a Network with blocks`)
-  const libraries = projectSymbolLibrariesOf(module, circuitRel)
-  if (libraries.length === 0) need("PROJECT_SYMBOL_LIBRARY")
+  const libraries = boardSymbolLibraries(module, circuitRel)
   const pagesExport = need("drawingPages")
   if (typeof pagesExport !== "function") throw new Error(`draughting/pages: ${circuitRel}'s drawingPages is not a function`)
   const drawingPages = (): readonly DrawingPage[] => {
