@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { afterAll, describe, expect, test } from "bun:test"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import {
   assertNoStaleLogs, CONTROL_VOLTAGE_STOPS, controlVoltageLogPath, controlVoltageSchema, planControlVoltageRuns,
@@ -10,6 +9,9 @@ import type { ControlVoltageRunDeps } from "../../tools/cat22-reference/control-
 import type { BandStopMeasure, ControlVoltageRun, StopRecord } from "../../tools/cat22-reference/control-voltage-measure.ts"
 import { MEASUREMENT_FILES, measurementManifest, readLog } from "../../tools/cat22-reference/job-log.ts"
 import type { JobManifest } from "../../tools/cat22-reference/job-log.ts"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
+
+afterAll(cleanUpTempScratch)
 
 const ZERO: ControlVoltageRun = { kind: "zero-signal" }
 
@@ -37,7 +39,7 @@ function drivenRecord(stopSeconds: number, settled: boolean): StopRecord {
 }
 
 function tempDir(): string {
-  return mkdtempSync(path.join(tmpdir(), "cat22-control-voltage-jobs-"))
+  return freshTempScratch("cat22-control-voltage-jobs-")
 }
 
 function tempLog(): string {
