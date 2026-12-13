@@ -9,9 +9,16 @@
  * footprint pad map, and how it differs from the final pedal's part. `ALREADY_PANEL_MOUNT` names the bench panel parts that
  * already mount that way and are kept.
  *
- * `applySubstitutions` changes a part's form only: MPN, footprint, symbol and pads. Pins, nets, values and contacts are
- * untouched, so the stack stays canonically equal to the bench rig less its junctions (the test holds all 64 fits).
+ * `applySubstitutions` changes a part's form: MPN, footprint, symbol and pads. Nets, values and contacts are untouched. Its
+ * pins are untouched but for the two representation changes `STACK_REPRESENTATION_CHANGES` names (plan 2 decisions 7 and
+ * 11): the ACJS-MV-5 has no sleeve-normal contact, so its `SN` pin, NC in every fit, is dropped; and the MB2011 is drawn as
+ * the changeover switch it is, so it gains a pin `3` for its rest terminal, NC in every fit. So the stack stays canonically
+ * equal to the bench rig less its junctions but for those two NC pins (the test holds all 64 fits and holds each pin NC).
+ *
+ * PAD NAMES FOLLOW THE SYMBOL (plan 2 decision 8): a stack footprint's pads carry the symbol's pin numbers, so a
+ * substitution's `pads` is model pin to symbol pin number, which is also the footprint pad.
  */
+import { NC } from "../../lib/model/index.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
 import type { ControlFits } from "../h7-seed-bench/manifest.ts"
 import { BUTTON_KEPT, CONTROL_POT } from "../h7-seed-bench/parts.ts"
@@ -36,8 +43,22 @@ export interface PanelSubstitution {
   readonly source: string
   /** Plain words; "" is refused. */
   readonly differsFromPedal: string
-  /** Model pin to footprint pad, for every pin the part uses. A pin on no net in every fit may be absent. */
+  /**
+   * Model pin to the symbol's pin number, which is also the footprint pad (decision 8), for every pin the part uses. A pin
+   * on no net in every fit may be absent.
+   */
   readonly pads: Readonly<Record<string, string>>
+}
+
+/**
+ * A pin the stack's part has and the bench's does not ("added"), or the bench's has and the stack's does not ("dropped").
+ * Each is NC: unconnected before (dropped) or after (added), in every fit; `applySubstitutions` refuses one that is not.
+ */
+export interface RepresentationChange {
+  /** The stack part's MPN. */
+  readonly componentMpn: string
+  readonly pin: string
+  readonly change: "dropped" | "added"
 }
 
 /** A bench panel part that already fixes to the panel by a nut (or, for a lamp, by its stated leg length): kept. */
@@ -60,13 +81,28 @@ const MB2011_SOURCE =
   `${NKK}: C74 ordering (2011 SPDT ON-(ON), S plunger, S1 bushing, G gold contacts, 03 straight PC), C75 poles and circuits ` +
   "(2 COM, 2-3 at rest, 2-1 pressed), C76 S1 bushing 1/4-40 with two hex nuts, panel up to 3.9 and cut-out 6.5, C77 terminals " +
   "03 single pole (3, 2, 1 in line at 4.7), C78 body 7.9 x 13.0, case 21.0 behind the bushing's 8.5"
-/** The button's model pin 1 on COM (terminal 2), pin 2 on the pressed contact (terminal 1); terminal 3 (at rest) is unused. */
-const MB2011_PADS = { "1": "2", "2": "1" } as const
+/**
+ * The button's model pin 1 on COM (terminal 2), pin 2 on the pressed contact (terminal 1), and pin 3 on the rest terminal
+ * (terminal 3), NC (decision 11). `Switch:SW_SPDT` numbers its pins as NKK numbers the terminals (on disk: A 1, B 2, C 3).
+ */
+const MB2011_PADS = { "1": "2", "2": "1", "3": "3" } as const
+const MB2011_SYMBOL = "Switch:SW_SPDT"
+const ACJS_MV_5 = "ACJS-MV-5"
+
+/**
+ * The stack's only pin-level differences from the bench (plan 2 decisions 7 and 11), both NC in every fit: the ACJS-MV-5
+ * has no sleeve-normal contact and `Connector_Audio:AudioJack3_SwitchTR` no SN pin, so `SN` is dropped; the MB2011's rest
+ * terminal is a real contact on a footprint pad, so `SW_SPDT`'s pin `3` is added for it.
+ */
+export const STACK_REPRESENTATION_CHANGES: readonly RepresentationChange[] = [
+  { componentMpn: ACJS_MV_5, pin: "SN", change: "dropped" },
+  { componentMpn: MB2011, pin: "3", change: "added" },
+]
 
 export const PANEL_SUBSTITUTIONS: readonly PanelSubstitution[] = [
   {
     benchMpn: "NMJ6HCD2",
-    mpn: "ACJS-MV-5",
+    mpn: ACJS_MV_5,
     footprint: "h7_seed_stack:Jack_6.35mm_Amphenol_ACJS-MV-5_Vertical",
     symbol: "Connector_Audio:AudioJack3_SwitchTR",
     source:
@@ -76,7 +112,7 @@ export const PANEL_SUBSTITUTIONS: readonly PanelSubstitution[] = [
       "The pedal's NMJ6HCD2 is a horizontal jack for a board at right angles to the panel, with a chrome ferrule; this one stands " +
       "up from a board parallel to the panel, in a plastic body with a metal nut. It has tip and ring normals but no sleeve " +
       "normal: the NMJ6HCD2's SN contact is unused in every jack of the circuit (on no net), so nothing is lost. Panel hole 9.5.",
-    pads: { S: "1", TN: "2", T: "3", R: "4", RN: "5" },
+    pads: { S: "S", TN: "TN", T: "T", R: "R", RN: "RN" },
   },
   {
     benchMpn: "PJ-057AH",
@@ -106,18 +142,18 @@ export const PANEL_SUBSTITUTIONS: readonly PanelSubstitution[] = [
     differsFromPedal:
       "The pedal has no MIDI jack: its MIDI is an unfitted 1 x 4 header (CR-SEED-MIDI-JACK). The bench's SJ1-3523N is a " +
       "right-angle 3.5 mm TRS jack; this is a 3.5 mm TRS jack that stands up from a board parallel to the panel and is held by an M6 nut. Same three contacts, no switch.",
-    pads: { S: "1", T: "3", R: "4" },
+    pads: { S: "S", T: "T", R: "R" },
   },
   {
     benchMpn: requireMpn(BUTTON_KEPT.mpn, "BUTTON_KEPT"),
     mpn: MB2011,
     footprint: MB2011_FOOTPRINT,
-    symbol: "Switch:SW_Push",
+    symbol: MB2011_SYMBOL,
     source: MB2011_SOURCE,
     differsFromPedal:
       "The pedal's TC-6610-17-100G is a 6 x 6 tact switch on the board, pressed through the panel; this is a bushing-mount " +
       "pushbutton held by its own nuts, with a screw-on cap. It is changeover (SPDT) where the tact switch is one contact: the " +
-      "circuit uses common and the pressed contact, and the rest contact is unused. Gold contacts for the logic-level current. " +
+      "circuit uses common and the pressed contact, and the rest contact is drawn and unconnected. Gold contacts for the logic-level current. " +
       "It takes a firmer press (9.32 N nominal, C72) over 1.80 travel.",
     pads: MB2011_PADS,
   },
@@ -125,7 +161,7 @@ export const PANEL_SUBSTITUTIONS: readonly PanelSubstitution[] = [
     benchMpn: "B3F-1000",
     mpn: MB2011,
     footprint: MB2011_FOOTPRINT,
-    symbol: "Switch:SW_Push",
+    symbol: MB2011_SYMBOL,
     source: MB2011_SOURCE,
     differsFromPedal:
       "The pedal's footswitch is a Schurter LSH 1301.9314.24 stomped by a foot; the bench's B3F-1000 is a 6 x 6 tact switch. This " +
@@ -224,10 +260,38 @@ function unpaddedPin(c: Component, pads: Readonly<Record<string, string>>): stri
   return undefined
 }
 
+/**
+ * `c` with the representation changes for `mpn` made: a dropped pin removed, an added pin declared NC beside the part's other
+ * pins. Refuses a dropped pin `c` lacks or has on a net, an added pin `c` already has, and an added pin on a part whose pins
+ * are not in one place.
+ */
+function withRepresentationChanges(c: Component, mpn: string, s: PanelSubstitution): Component {
+  let out = c
+  for (const r of STACK_REPRESENTATION_CHANGES.filter((x) => x.componentMpn === mpn)) {
+    const groups = [out.pins, ...out.units.map((u) => u.pins)]
+    const held = groups.map((pins) => pins[r.pin]).find((conn) => conn !== undefined)
+    if (r.change === "dropped") {
+      if (held === undefined) refuse(s, `drops pin "${r.pin}" from ${c.id}, which has no such pin`)
+      if (held.kind !== "nc") refuse(s, `drops pin "${r.pin}" from ${c.id}, which is on net ${held.net}: only an NC pin may be dropped`)
+      const drop = (pins: Component["pins"]) => Object.fromEntries(Object.entries(pins).filter(([p]) => p !== r.pin))
+      out = { ...out, pins: drop(out.pins), units: out.units.map((u) => ({ ...u, pins: drop(u.pins) })) }
+    } else {
+      if (held !== undefined) refuse(s, `adds pin "${r.pin}" to ${c.id}, which already has it`)
+      const unit = out.units[0]
+      if (Object.keys(out.pins).length > 0 || out.units.length !== 1 || unit === undefined) {
+        refuse(s, `adds pin "${r.pin}" to ${c.id}, whose pins are not all in one unit, so where it goes is not known`)
+      }
+      out = { ...out, units: [{ ...unit, pins: { ...unit.pins, [r.pin]: NC } }] }
+    }
+  }
+  return out
+}
+
 function substitute(c: Component, s: PanelSubstitution): Component {
-  const missing = unpaddedPin(c, s.pads)
+  const changed = withRepresentationChanges(c, s.mpn, s)
+  const missing = unpaddedPin(changed, s.pads)
   if (missing !== undefined) refuse(s, `has no pad for ${missing}`)
-  return { ...c, part: { ...c.part, mpn: s.mpn, footprint: s.footprint, symbol: s.symbol, pads: s.pads } }
+  return { ...changed, part: { ...changed.part, mpn: s.mpn, footprint: s.footprint, symbol: s.symbol, pads: s.pads } }
 }
 
 /** `network` with every part whose MPN a table entry names given that entry's form. Refuses an entry it cannot apply. */

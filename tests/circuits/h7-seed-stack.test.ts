@@ -7,10 +7,11 @@ import fs from "node:fs"
 import path from "node:path"
 import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
 import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
-import { canonicalNetwork } from "../../circuits/h7-seed-bench/equivalence.ts"
 import { CONTROL_FIT_COMBINATIONS } from "../../circuits/h7-seed-bench/manifest.ts"
 import type { Network } from "../../lib/model/index.ts"
 import { h7SeedStack, withoutJunctions } from "../../circuits/h7-seed-stack/stack.ts"
+import { STACK_REPRESENTATION_CHANGES } from "../../circuits/h7-seed-stack/panel-parts.ts"
+import { compareStackToBench } from "./h7-seed-stack-equivalence.ts"
 
 function allNets(network: Network): Set<string> {
   const nets = new Set<string>()
@@ -21,8 +22,6 @@ function allNets(network: Network): Set<string> {
   }
   return nets
 }
-
-const JUNCTION_IDS: ReadonlySet<string> = new Set(JUNCTIONS.map(junctionBoardId))
 
 /** Nets whose only pins were junction pads, each named in docs/h7-seed-stack/decisions.md before it is listed here. */
 export const JUNCTION_ONLY_NETS: readonly string[] = []
@@ -39,11 +38,32 @@ describe("the h7 Seed stack network", () => {
     }
   })
 
-  test("the stack is the bench rig less its junctions, canonically, for every fit", () => {
+  test("the stack is the bench rig less its junctions, canonically, for every fit, but for the named representation changes", () => {
+    const applied = new Map<string, number>()
     for (const fits of CONTROL_FIT_COMBINATIONS) {
-      const expected = canonicalNetwork(benchRig(fits)).filter((c) => !JUNCTION_IDS.has(c.id))
-      expect(canonicalNetwork(h7SeedStack(fits))).toEqual(expected)
+      const result = compareStackToBench(fits, h7SeedStack(fits))
+      expect(result.differences).toEqual([])
+      for (const [key, n] of result.applied) applied.set(key, (applied.get(key) ?? 0) + n)
     }
+    // Each named change is a pin that was (dropped) or is (added) NC; it is set aside on exactly those parts and nowhere else.
+    expect(STACK_REPRESENTATION_CHANGES.map((c) => [c.componentMpn, c.pin, c.change])).toEqual([
+      ["ACJS-MV-5", "SN", "dropped"],
+      ["MB2011SS1G03", "3", "added"],
+    ])
+    for (const c of STACK_REPRESENTATION_CHANGES) expect(applied.get(`${c.componentMpn}/${c.pin}`)).toBeGreaterThan(0)
+  })
+
+  test("the comparison fails a stack whose added button pin 3 is put on the button's common net", () => {
+    const fits = CONTROL_FIT_COMBINATIONS[63]
+    const stack = h7SeedStack(fits)
+    const button = stack.components.find((c) => c.part?.mpn === "MB2011SS1G03")
+    if (button === undefined) throw new Error("no MB2011SS1G03 in the all-buttons stack")
+    const unit = button.units[0]
+    const common = unit?.pins["1"]
+    if (unit === undefined || common === undefined || common.kind !== "net") throw new Error(`${button.id} has no unit whose pin 1 is on a net`)
+    const moved = { ...button, units: [{ ...unit, pins: { ...unit.pins, "3": common } }, ...button.units.slice(1)] }
+    const copy: Network = { ...stack, components: stack.components.map((c) => (c.id === button.id ? moved : c)) }
+    expect(compareStackToBench(fits, copy).differences).toEqual([`${button.id} pin 3 (added): the stack's is ${common.net}, not NC`])
   })
 
   test("removing the junctions loses no connection", () => {

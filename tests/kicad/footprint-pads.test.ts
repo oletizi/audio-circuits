@@ -21,6 +21,8 @@ const dir = defaultFootprintDir(defaultKicadCli())
 const AXIAL = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 const TSSOP = "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm"
 const POT = "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical"
+/** The stack's byte-for-byte copy of POT (COPIED_FOOTPRINTS, circuits/h7-seed-stack/footprints.ts). */
+const STACK_POT = "h7_seed_stack:Potentiometer_Bourns_PTV09A-6_Single_Vertical"
 const DC_JACK = "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal"
 const MOUNTING_HOLE = "MountingHole:MountingHole_2.1mm"
 // Fixture footprints that are not real parts (tests/fixtures/pad-kinds.pretty), reached as a project library.
@@ -127,7 +129,7 @@ describe("footprintPads and the per-footprint mechanical-pad entry", () => {
     expect([...mechanicalPads(AXIAL, table)]).toEqual(["MP"])
     expect(mechanicalPads(TSSOP, table).size).toBe(0)
   })
-  test("the committed table names one footprint: the PTV09A-6's two lug slots, \"MP\", and nothing else", () => {
-    expect(MECHANICAL_PADS).toEqual({ [POT]: ["MP"] })
+  test("the committed table names the PTV09A-6's two lug slots, \"MP\", in the prototype's library and the stack's copy, and nothing else", () => {
+    expect(MECHANICAL_PADS).toEqual({ [POT]: ["MP"], [STACK_POT]: ["MP"] })
   })
 })

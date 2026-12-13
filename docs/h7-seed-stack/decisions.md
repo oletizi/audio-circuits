@@ -23,9 +23,10 @@ CR-STACK-PANEL-PARTS
 
 What: the bench's panel parts are given panel-mount forms (plan 1 Task 2). The table is `PANEL_SUBSTITUTIONS` in
 `circuits/h7-seed-stack/panel-parts.ts`, applied by `h7SeedStack`; the parts already mounting that way are
-`ALREADY_PANEL_MOUNT`, and the board part reached through the panel by a bulkhead is `PANEL_FEEDTHROUGHS`. A substitution changes a part's MPN, footprint, symbol and pin-to-pad map and nothing else, and
-`tests/circuits/h7-seed-stack-panel-parts.test.ts` holds the stack canonically equal to the bench rig less its junctions
-for every fit. The footprints KiCad does not ship are drawn by `circuits/h7-seed-stack/footprints.ts` into
+`ALREADY_PANEL_MOUNT`, and the board part reached through the panel by a bulkhead is `PANEL_FEEDTHROUGHS`. A substitution changes a part's MPN, footprint, symbol and pin-to-pad map, and, for two parts, one NC pin
+(`STACK_REPRESENTATION_CHANGES`; plan 2 decisions 7 and 11, below). `tests/circuits/h7-seed-stack-panel-parts.test.ts`
+and `tests/circuits/h7-seed-stack.test.ts` hold the stack canonically equal to the bench rig less its junctions for every
+fit, those two pins set aside and each held NC. The footprints KiCad does not ship are drawn by `circuits/h7-seed-stack/footprints.ts` into
 `circuits/h7-seed-stack/footprints.pretty/` (library nickname `h7_seed_stack`), every figure cited there; the test holds the
 committed files to what that file draws, and `kicad-cli fp export svg` loads all four.
 
@@ -51,13 +52,12 @@ Audio and expression jacks: NMJ6HCD2 to Amphenol ACJS-MV-5
   connector side of the PCB, read as KiCad's top view. Its hole positions are symmetric about the drawing's diagonal (4 to
   3, 5 to 2, 1 on it), which the reading was checked against. Symbol `Connector_Audio:AudioJack3_SwitchTR` (pins S, T, TN,
   R, RN).
-- Pins: S to 1, TN to 2, T to 3, R to 4, RN to 5. The model's SN pin has no contact on this part; it is on no net in
-  every jack of the circuit, in every fit.
+- Pins: S to catalogue pin 1, TN to 2, T to 3, R to 4, RN to 5. The footprint's pads carry the symbol's pin names (S,
+  TN, T, R, RN) at those positions, and `pads` is the identity (plan 2 decision 8, below). The bench part's SN pin has no
+  contact on this part and is dropped (plan 2 decision 7, below).
 - Differs from the pedal's NMJ6HCD2: that one is a horizontal jack for a board at right angles to the panel, with a chrome
   ferrule. This one stands up from a board parallel to the panel, in a plastic body with a metal nut. It has no sleeve
   normal, which nothing uses.
-- Open: the symbol has no SN pin while the model part does. A schematic drawn for the stack meets a model pin with no
-  symbol pin. That pin is on no net.
 
 DC jack: PJ-057AH to Same Sky PJ-011A
 
@@ -98,7 +98,8 @@ MIDI jacks: SJ1-3523N to Amphenol ACJS-MV35-3
   cut-out more than 6), p. 134 (schematic: 1 sleeve, 3 tip, 4 ring), p. 135 (PCB footprint, the same box as the ACJS-MV).
 - Footprint: `h7_seed_stack:Jack_3.5mm_Amphenol_ACJS-MV35-3_Vertical`, pins 1, 3, 4 of the shared p. 135 footprint.
   Symbol `Connector_Audio:AudioJack3`, as the bench.
-- Pins: S to 1, T to 3, R to 4.
+- Pins: S to catalogue pin 1, T to 3, R to 4. The footprint's pads carry the symbol's pin names (S, T, R) at those
+  positions, and `pads` is the identity (plan 2 decision 8, below).
 - Differs from the pedal: the pedal has no MIDI jack; its MIDI is an unfitted 1 x 4 header (CR-SEED-MIDI-JACK). From the
   bench's right-angle SJ1-3523N it differs only in standing up from a parallel board and having a nut. Same three
   contacts, no switch.
@@ -144,9 +145,9 @@ Control-position buttons: TC-6610-17-100G to NKK MB2011SS1G03
   3.9 with the standard hardware, cut-out 6.5), C77 (03 terminals single pole: 3, 2, 1 in line at 4.7, holes 1.8), C78
   (body 7.9 x 13.0, case 21.0 behind the bushing's 8.5). The cap is ordered apart (C77, AT413 or AT407).
 - Footprint: `h7_seed_stack:SW_NKK_MB2011_StraightPC`, drawn from C77 and C78, origin on terminal 2 (the body's centre
-  line). Symbol `Switch:SW_Push`, as the bench.
-- Pins: the model's 1 to terminal 2 (common), 2 to terminal 1 (pressed). Terminal 3 (closed at rest) is on no net; the
-  board check will name its pad.
+  line). Symbol `Switch:SW_SPDT` (plan 2 decision 11, below); the bench draws `Switch:SW_Push`.
+- Pins: the model's 1 to terminal 2 (common), 2 to terminal 1 (pressed), and an added pin 3 to terminal 3 (closed at
+  rest), NC in every fit. The footprint's pads are NKK's terminal numbers, which are `SW_SPDT`'s pin numbers.
 - Differs from the pedal's TC-6610-17-100G: that one is a 6 x 6 tact switch on the board, pressed through the panel. This
   one is held by its own nuts. It is changeover where the tact switch has one contact. It takes a firmer press (9.32 N
   nominal, C72) over 1.80 travel. Gold contacts suit the logic-level current.
@@ -175,8 +176,9 @@ Kept: the control pots, PTV09A-6 B10K
   stack reads no box-version library. A test holds the copy to its hash. The open axis-boss question (CR-SEED-POT-PTV09)
   comes with it.
 - Pads: ccw 1, wiper 2, cw 3 (`POTENTIOMETER_PIN_NUMBERS`, CR-PEDAL-KINDS). The two lug slots `MP` are on no net.
-  `MECHANICAL_PADS` (`lib/kicad/footprint-pads.ts`) names them only for the box version's fpid, and a test pins that
-  table, so the controls-board task adds this fpid's entry there when it runs the board check.
+  `MECHANICAL_PADS` (`lib/kicad/footprint-pads.ts`) names them for this fpid as for the box version's: plan 2 Task 1 added
+  the entry when it first ran the PCB adapter over the stack's parts (`tests/circuits/h7-seed-stack-symbol-pads.test.ts`),
+  and `tests/kicad/footprint-pads.test.ts` pins the table.
 - The stack gives the pots this footprint and pad map (`applyKeptForms`), and gives the lamps `LED_THT:LED_D5.0mm` with
   cathode 1, anode 2 (KiCad's `Device:LED` is K 1, A 2, read on disk). A test holds every component of the stack to a
   footprint that resolves on disk, for all 64 fits, from no box-version library.
@@ -186,6 +188,32 @@ Kept: the lamps, WP7113ID
 - A 5 mm lamp through a 5 mm panel hole on straight leads. Kingbright DSAF0012 rev V.14A (01/08/2026), p. 1: 5 mm lens,
   5.9 flange, 8.6 tall, leads 27 min at 2.54; p. 3: keep 3 mm between the lens base and any lead bend. No nut; its leg
   length sets its depth. It is the pedal's part. Footprint `LED_THT:LED_D5.0mm`, as the bench.
+
+Plan 2 decisions on how the panel parts are drawn (decisions 7, 8 and 11 of
+docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md, Task 1)
+
+Who: the plan's decisions, which the owner may reverse.
+
+- Decision 7, the jack sleeve-normal pin (SN) is dropped from the ACJS-MV-5. What: `STACK_REPRESENTATION_CHANGES`
+  (`circuits/h7-seed-stack/panel-parts.ts`) names it, and `applySubstitutions` removes it, refusing to drop a pin on a
+  net. Why: the part has no such contact, the pin is on no net in every fit, and `Connector_Audio:AudioJack3_SwitchTR`
+  has no SN pin, so copperhead refuses a page that carries it. Cost if wrong: none to the circuit, since the pin was
+  unconnected; the stack's equivalence test names the change and holds the bench's pin NC in every fit.
+- Decision 8, pad names follow the symbol. What: the ACJS-MV-5 and ACJS-MV35-3 footprints' pads are renamed to their
+  symbols' pin numbers (S, TN, T, R, RN; and S, T, R), at the same catalogue positions, and their `pads` maps become the
+  identity. The MB2011 footprint is unchanged: its pads already carry NKK's terminal numbers, which are `SW_SPDT`'s pin
+  numbers. A substitution's `pads` is then model pin to symbol pin number, which is also the footprint pad. Why: a board
+  made from a page's netlist matches symbol pin numbers to pad names, as the bench's SJ1-3523N does. Cost if wrong: a
+  board would find no pad for a pin; `tests/circuits/h7-seed-stack-symbol-pads.test.ts` holds every symbol pin to a model
+  pin, every model pin's number to a symbol pin and a footprint pad, and every numbered footprint pad not in
+  `MECHANICAL_PADS` to a model pin, and runs the PCB adapter (`tools/pcb/model-board.ts`) over every such part.
+- Decision 11, the MB2011 is drawn as a changeover switch, `Switch:SW_SPDT`, its rest terminal an unconnected pin. What:
+  both MB2011 substitutions (control buttons and footswitches) carry `SW_SPDT` and `pads` 1 to 2, 2 to 1, 3 to 3, and
+  `applySubstitutions` adds model pin 3, NC. Why: the button has three electrical terminals (NKK C75: 2 common, 2-3 at
+  rest, 2-1 pressed) and its footprint three pads; `SW_Push` has two pins, so pad 3 would be reached by no model pin,
+  which the PCB adapter refuses, rightly, since the rest terminal is a real contact and not a mounting lug. `SW_SPDT`
+  (read on disk: A pin 1, B pin 2, C pin 3) numbers its pins as NKK numbers the terminals. Cost if wrong: none to the
+  circuit, since the pin is NC; the equivalence test names the change and holds the pin NC in every fit.
 
 OPEN for the controls-board layout: the parts' depths behind the panel differ
 

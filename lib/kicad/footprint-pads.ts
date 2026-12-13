@@ -118,9 +118,12 @@ export function footprintPads(
  * A blanket rule - "pads named MP", "every pad above N" - would excuse a real lead that happens to match,
  * which is the failure this table exists to prevent (controller ruling R3, plan 2 Task 5).
  *
- * ONE ENTRY: every other numbered pad of every footprint the h7 Seed prototype assigns is a model pin
- * (`tests/circuits/h7-seed-prototype-board.test.ts` checks the one board against the whole model). An entry is
- * added with the footprint it names, and with the reason beside it.
+ * TWO ENTRIES, ONE PART: the PTV09A-6 in the h7 Seed prototype's library and its byte-for-byte copy in the h7 Seed
+ * stack's (`COPIED_FOOTPRINTS`, circuits/h7-seed-stack/footprints.ts). Every other numbered pad of every footprint the
+ * prototype assigns is a model pin (`tests/circuits/h7-seed-prototype-board.test.ts` checks the one board against the
+ * whole model), and so is every other numbered pad of the stack's own library
+ * (`tests/circuits/h7-seed-stack-symbol-pads.test.ts`). An entry is added with the footprint it names, and with the
+ * reason beside it.
  */
 export type MechanicalPadTable = Readonly<Record<string, readonly string[]>>
 
@@ -129,6 +132,9 @@ export const MECHANICAL_PADS: MechanicalPadTable = {
   // 10.6 over their outer edges): the pot's mounting tabs, soldered for strength, on no net (CR-SEED-POT-PTV09; the
   // owner's G282 on a mechanical lug: "why do you need to specify a mechanical part in the schematic?").
   "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical": ["MP"],
+  // The same footprint's bytes in the h7 Seed stack's library (CR-STACK-PANEL-PARTS, "Kept: the control pots"), the same
+  // two lug slots on no net, for the same reason.
+  "h7_seed_stack:Potentiometer_Bourns_PTV09A-6_Single_Vertical": ["MP"],
 }
 
 /** The mechanical pads `fpid`'s own entry lists in `table`; none when it has no entry. */

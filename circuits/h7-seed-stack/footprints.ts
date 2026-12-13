@@ -49,11 +49,16 @@ const AMPHENOL_MV_PADS: Readonly<Record<string, DrawnPad>> = {
   "5": { number: "5", x: 6.38, y: -2.4, drill: 1.0 },
 }
 
-function amphenolPads(numbers: readonly string[]): DrawnPad[] {
-  return numbers.map((k) => {
+/**
+ * The p. 135 positions for the catalogue pins `names` maps, each pad named by its symbol pin (plan 2 decision 8: pad names
+ * follow the symbol, so a board made from a page's netlist finds every pad). `names` is symbol pin to catalogue pin, read
+ * from the p. 134 schematic.
+ */
+function amphenolPads(names: Readonly<Record<string, string>>): DrawnPad[] {
+  return Object.entries(names).map(([name, k]) => {
     const pad = AMPHENOL_MV_PADS[k]
     if (pad === undefined) throw new Error(`footprints.ts: Amphenol MV footprint has no pin ${k} (it has 1-5, catalogue p. 135)`)
-    return pad
+    return { ...pad, number: name }
   })
 }
 
@@ -68,7 +73,7 @@ export const STACK_FOOTPRINTS: readonly DrawnFootprint[] = [
       "2 tip normal, 4 ring, 5 ring normal), p. 135 PCB footprint (holes 2.0 for 1, 3, 4 and 1.0 for 2, 5). Origin on the " +
       "panel cut-out centre line. https://www.amphenol-sine.com/pdf/catalog/CAT-AUDIO.pdf",
     tags: "jack 6.35mm stereo vertical switched amphenol ACJS",
-    pads: amphenolPads(["1", "2", "3", "4", "5"]),
+    pads: amphenolPads({ S: "1", TN: "2", T: "3", R: "4", RN: "5" }),
     body: { kind: "rect", w: 16, h: 16 },
   },
   {
@@ -79,7 +84,7 @@ export const STACK_FOOTPRINTS: readonly DrawnFootprint[] = [
       "schematic (1 sleeve, 3 tip, 4 ring), p. 135 PCB footprint shared with the ACJS-MV (holes 2.0 for 1, 3, 4). Origin on " +
       "the panel cut-out centre line. https://www.amphenol-sine.com/pdf/catalog/CAT-AUDIO.pdf",
     tags: "jack 3.5mm stereo TRS vertical amphenol ACJS MIDI",
-    pads: amphenolPads(["1", "3", "4"]),
+    pads: amphenolPads({ S: "1", T: "3", R: "4" }),
     body: { kind: "rect", w: 16, h: 16 },
   },
   {

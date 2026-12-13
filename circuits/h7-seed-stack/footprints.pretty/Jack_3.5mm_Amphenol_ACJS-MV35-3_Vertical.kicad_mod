@@ -45,19 +45,19 @@
 		(fill no)
 		(layer "F.CrtYd")
 	)
-	(pad "1" thru_hole circle
+	(pad "S" thru_hole circle
 		(at 4.67 4.67)
 		(size 2.51 2.51)
 		(drill 2)
 		(layers "*.Cu" "*.Mask")
 	)
-	(pad "3" thru_hole circle
+	(pad "T" thru_hole circle
 		(at -6.38 0.56)
 		(size 2.51 2.51)
 		(drill 2)
 		(layers "*.Cu" "*.Mask")
 	)
-	(pad "4" thru_hole circle
+	(pad "R" thru_hole circle
 		(at 0.56 -6.38)
 		(size 2.51 2.51)
 		(drill 2)

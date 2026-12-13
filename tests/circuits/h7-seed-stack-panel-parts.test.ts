@@ -10,8 +10,6 @@ import path from "node:path"
 import { footprintPads, isThroughHole } from "../../lib/kicad/footprint-pads.ts"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
-import { canonicalNetwork } from "../../circuits/h7-seed-bench/equivalence.ts"
-import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctions.ts"
 import { CONTROL_FIT_COMBINATIONS, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
 import { OFF_BOARD } from "../../circuits/h7-seed-bench/off-board.ts"
 import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
@@ -20,11 +18,11 @@ import { COPIED_FOOTPRINTS, STACK_FOOTPRINTS, footprintText } from "../../circui
 import { PROJECT_FOOTPRINT_LIBRARIES as BENCH_LIBRARIES } from "../../circuits/h7-seed-bench/footprint-library.ts"
 import { ALREADY_PANEL_MOUNT, PANEL_FEEDTHROUGHS, PANEL_SUBSTITUTIONS, applyKeptForms, applySubstitutions } from "../../circuits/h7-seed-stack/panel-parts.ts"
 import { h7SeedStack } from "../../circuits/h7-seed-stack/stack.ts"
+import { compareStackToBench } from "./h7-seed-stack-equivalence.ts"
 
 const DIR = defaultFootprintDir(defaultKicadCli())
 /** The libraries a stack footprint may resolve from: KiCad's, the stack's and the bench's. Not the paused box version's. */
 const STACK_RESOLVABLE = { ...STACK_LIBRARIES, ...BENCH_LIBRARIES }
-const JUNCTION_IDS: ReadonlySet<string> = new Set(JUNCTIONS.map(junctionBoardId))
 const ALL_POTS: ControlFits = ["pot", "pot", "pot", "pot", "pot", "pot"]
 const ALL_BUTTONS: ControlFits = ["button", "button", "button", "button", "button", "button"]
 
@@ -89,11 +87,8 @@ describe("the stack's panel parts", () => {
     }
   })
 
-  test("a substitution changes form, not the circuit, for every fit", () => {
-    for (const fits of CONTROL_FIT_COMBINATIONS) {
-      const expected = canonicalNetwork(benchRig(fits)).filter((c) => !JUNCTION_IDS.has(c.id))
-      expect(canonicalNetwork(h7SeedStack(fits))).toEqual(expected)
-    }
+  test("a substitution changes form, not the circuit, for every fit (but for the named NC pins, STACK_REPRESENTATION_CHANGES)", () => {
+    for (const fits of CONTROL_FIT_COMBINATIONS) expect(compareStackToBench(fits, h7SeedStack(fits)).differences).toEqual([])
   })
 
   test("the stack carries each substitute, and no bench part it replaces, in both fits", () => {
@@ -199,6 +194,15 @@ describe("applySubstitutions refuses", () => {
     expect(() => applyKeptForms(network, [{ ...lamp, source: "" }])).toThrow(/source/)
     expect(() => applyKeptForms(network, [{ ...lamp, mpn: "NOT-A-BENCH-PART" }])).toThrow(/NOT-A-BENCH-PART/)
     expect(() => applyKeptForms(network, [{ ...lamp, pads: { anode: "2" } }])).toThrow(/cathode/)
+  })
+
+  test("a dropped pin that is on a net refuses: only an NC pin may be dropped (STACK_REPRESENTATION_CHANGES)", () => {
+    const jack = network.components.find((c) => c.part?.mpn === first.benchMpn)
+    const unit = jack?.units[0]
+    if (jack === undefined || unit === undefined || unit.pins["SN"] === undefined) throw new Error(`no ${first.benchMpn} with an SN pin in its first unit`)
+    const onNet = { ...jack, units: [{ ...unit, pins: { ...unit.pins, SN: { kind: "net", net: "GND" } as const } }, ...jack.units.slice(1)] }
+    const copy = { ...network, components: network.components.map((c) => (c.id === jack.id ? onNet : c)) }
+    expect(() => applySubstitutions(copy, [first])).toThrow(/only an NC pin may be dropped/)
   })
 
   test("a substitution with no pad for a pin the part uses refuses", () => {
