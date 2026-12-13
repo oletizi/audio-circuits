@@ -37,14 +37,20 @@ function git(args: readonly string[]): string {
   return run.stdout.toString()
 }
 
+// The blob of the fixture at `repoPath` (from the repository root) at the launch commit; throws,
+// naming `name`, unless `fixture` is that blob's fixture.
+export function pinFixture(fixture: Fixture, repoPath: string, name: string, launchCommit: string): PinnedC3 {
+  const blob = git(["rev-parse", `${launchCommit}:${repoPath}`]).trim()
+  const pinned = validateFixture(JSON.parse(git(["cat-file", "blob", blob])))
+  if (!Bun.deepEquals(pinned, fixture, true)) {
+    throw new Error(`the ${name} fixture differs from ${path.basename(repoPath)} at the launch commit ${launchCommit} (blob ${blob})`)
+  }
+  return { blob, launchCommit, measurementCommit: fixture.provenance.measurementCommit, writerCommit: fixture.provenance.writerCommit }
+}
+
 // C3.json's blob at the launch commit; throws unless `c3` is that fixture.
 export function pinC3(c3: Fixture, launchCommit: string): PinnedC3 {
-  const blob = git(["rev-parse", `${launchCommit}:${C3_PATH}`]).trim()
-  const pinned = validateFixture(JSON.parse(git(["cat-file", "blob", blob])))
-  if (!Bun.deepEquals(pinned, c3, true)) {
-    throw new Error(`the C3 fixture differs from C3.json at the launch commit ${launchCommit} (blob ${blob})`)
-  }
-  return { blob, launchCommit, measurementCommit: c3.provenance.measurementCommit, writerCommit: c3.provenance.writerCommit }
+  return pinFixture(c3, C3_PATH, "C3", launchCommit)
 }
 
 // C3.json's stock 1000 Hz gainDb at `level` dBV.
@@ -61,18 +67,20 @@ export function publishedGainDb(c3: Fixture, level: number): number {
   return gain
 }
 
-function bandOf(record: StopRecord, band: GainStageBand, file: string): BandStopMeasure {
+export function bandOf(record: StopRecord, band: GainStageBand, file: string): BandStopMeasure {
   const b = record.bands.find((m) => m.band === band)
   if (b === undefined) throw new Error(`${file}: stop ${record.stopSeconds} s has no band ${band}`)
   return b
 }
 
-function numberOf(value: number | null, what: string): number {
+export function numberOf(value: number | null, what: string): number {
   if (value === null) throw new Error(`${what} is null in a driven record`)
   return value
 }
 
-function row(loaded: LoadedControlVoltageRun, zero: LoadedControlVoltageRun, band: GainStageBand, c3: Fixture): readonly Cell[] {
+// One band's CV_COLUMNS row for a run; `published` gives c3PublishedGainDb at a driven level.
+export function controlVoltageRow(loaded: LoadedControlVoltageRun, zero: LoadedControlVoltageRun, band: GainStageBand,
+  published: (level: number) => number): readonly Cell[] {
   const { run, chosen, c3Stop, settled, file } = loaded
   const b = bandOf(chosen, band, file)
   const common: readonly Cell[] = [b.controlMean, b.controlMin, b.controlMax]
@@ -90,7 +98,7 @@ function row(loaded: LoadedControlVoltageRun, zero: LoadedControlVoltageRun, ban
     input, output, 20 * Math.log10(output / input),
     numberOf(chosen.pin4GainDb, `${what} pin4GainDb`),
     c3Stop === null ? null : numberOf(c3Stop.c3RuleGainDb, `${what} c3RuleGainDb`),
-    publishedGainDb(c3, run.inputDbv),
+    published(run.inputDbv),
     settled, numberOf(chosen.c3RelativeChange, `${what} c3RelativeChange`), chosen.stopSeconds,
     c3Stop === null ? null : c3Stop.stopSeconds,
   ]
@@ -101,7 +109,8 @@ function series(runs: readonly LoadedControlVoltageRun[], band: GainStageBand, c
   if (zero === undefined || zero.run.kind !== "zero-signal") throw new Error("control-voltage fixture: the first run is not the zero-signal run")
   return {
     variant: "stock", coordinates: { band, frequencyHz: CV_FREQUENCY_HZ }, label: `Band ${band}, ${CV_FREQUENCY_HZ} Hz`,
-    internalCorrectnessOnly: false, columns: CV_COLUMNS, rows: runs.map((r) => row(r, zero, band, c3)),
+    internalCorrectnessOnly: false, columns: CV_COLUMNS,
+    rows: runs.map((r) => controlVoltageRow(r, zero, band, (level) => publishedGainDb(c3, level))),
   }
 }
 

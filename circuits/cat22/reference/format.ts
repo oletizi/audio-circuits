@@ -138,7 +138,7 @@ function finite(v: unknown, at: string): number {
   return v
 }
 
-function validateProvenance(v: unknown, at: string): Provenance {
+export function validateProvenance(v: unknown, at: string): Provenance {
   const p = obj(v, at)
   const runtime = obj(p.runtime, `${at}.runtime`)
   const schematic = obj(p.schematic, `${at}.schematic`)

@@ -17,24 +17,26 @@ import { assertDrivenRecordFinite, selectStops, stopVerdict } from "./control-vo
 import type { ControlVoltageRun, StopRecord } from "./control-voltage-measure.ts"
 import { GAIN_STAGE_BANDS } from "./gain-stage-deck.ts"
 import { manifestDifference, measurementManifest, readLog } from "./job-log.ts"
-import type { JobManifest } from "./job-log.ts"
+import type { JobManifest, RecordSchema } from "./job-log.ts"
 
-export interface LoadedControlVoltageRun {
+// R is the log's record: StopRecord for the control-voltage run, a record extending it for a
+// run that saves more (the detector-stages run).
+export interface LoadedControlVoltageRun<R extends StopRecord = StopRecord> {
   readonly run: ControlVoltageRun
   readonly file: string
   // In stop order, 0.5 s upward.
-  readonly records: readonly StopRecord[]
+  readonly records: readonly R[]
   // The first settled stop, else the last.
-  readonly chosen: StopRecord
+  readonly chosen: R
   // The first stop where C3's rule alone holds; null for the zero-signal run or if it never held.
-  readonly c3Stop: StopRecord | null
+  readonly c3Stop: R | null
   readonly settled: boolean
 }
 
-export interface ControlVoltageRunSet {
+export interface ControlVoltageRunSet<R extends StopRecord = StopRecord> {
   readonly launchCommit: string
   // The zero-signal run, then -45, -40 and -30 dBV.
-  readonly runs: readonly LoadedControlVoltageRun[]
+  readonly runs: readonly LoadedControlVoltageRun<R>[]
 }
 
 export function describeRun(run: ControlVoltageRun): string {
@@ -68,7 +70,7 @@ function assertRecordShape(file: string, run: ControlVoltageRun, r: StopRecord):
 }
 
 // The records, refused unless they are the planned walk (decision 3).
-export function plannedWalk(file: string, run: ControlVoltageRun, records: readonly StopRecord[]): readonly StopRecord[] {
+export function plannedWalk<R extends StopRecord>(file: string, run: ControlVoltageRun, records: readonly R[]): readonly R[] {
   if (records.length === 0) throw new Error(`${file}: no stop recorded`)
   records.forEach((r, i) => {
     const want = CONTROL_VOLTAGE_STOPS[i]
@@ -86,11 +88,12 @@ export function plannedWalk(file: string, run: ControlVoltageRun, records: reado
   return records
 }
 
-function loadRun(dir: string, run: ControlVoltageRun): { loaded: LoadedControlVoltageRun; commit: string; manifest: JobManifest } {
+function loadRun<R extends StopRecord>(dir: string, run: ControlVoltageRun, schema: RecordSchema<R>):
+  { loaded: LoadedControlVoltageRun<R>; commit: string; manifest: JobManifest } {
   const file = path.join(dir, path.basename(controlVoltageLogPath(run)))
   if (!existsSync(file)) throw new Error(`${file}: log missing for ${describeRun(run)}`)
   if (!existsSync(`${file}.done`)) throw new Error(`${file}: no .done marker; ${describeRun(run)} did not finish`)
-  const log = readLog(file, controlVoltageSchema())
+  const log = readLog(file, schema)
   if (!sameRun(log.job, run)) throw new Error(`${file}: the log is for ${JSON.stringify(log.job)}, not ${describeRun(run)}`)
   const records = plannedWalk(file, run, log.records)
   const { chosen, c3Stop, settled } = selectStops(run, records)
@@ -99,12 +102,18 @@ function loadRun(dir: string, run: ControlVoltageRun): { loaded: LoadedControlVo
 
 // The four runs in `dir`, at one launch commit and at the current measurement manifest.
 export function loadControlVoltageRun(dir: string): ControlVoltageRunSet {
-  const sources = planControlVoltageRuns().map((run) => loadRun(dir, run))
+  return loadStopRuns(dir, controlVoltageSchema(), "control-voltage")
+}
+
+// The four runs of the control-voltage walk in `dir`, read with `schema`, with every check of
+// loadControlVoltageRun; `what` names the run in the refusals.
+export function loadStopRuns<R extends StopRecord>(dir: string, schema: RecordSchema<R>, what: string): ControlVoltageRunSet<R> {
+  const sources = planControlVoltageRuns().map((run) => loadRun(dir, run, schema))
   const [first] = sources
-  if (first === undefined) throw new Error(`loadControlVoltageRun: nothing loaded from ${dir}`)
+  if (first === undefined) throw new Error(`loadStopRuns: nothing loaded from ${dir}`)
   for (const s of sources) {
     if (s.commit !== first.commit) {
-      throw new Error(`the control-voltage run in ${dir} has two launch commits: `
+      throw new Error(`the ${what} run in ${dir} has two launch commits: `
         + `${first.commit} (${first.loaded.file}) and ${s.commit} (${s.loaded.file})`)
     }
   }
