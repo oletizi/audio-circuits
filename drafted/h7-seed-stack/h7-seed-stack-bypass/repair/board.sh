@@ -13,14 +13,14 @@ NFLAGS=0
 # draft); bus's is the bus draft every stack board shares (drafted/h7-seed-stack/bus-page/README.md).
 draft_sha() {
   case "$1" in
-    bypass) echo 5b35ceb607e82d2f1a04d091272c5c4acd1ede5484d3885ea5c664e2d9e91b64 ;;
+    bypass) echo 959909106259043096e7e966c0d600154d6b3103d7425726b4bd825c04cb38e4 ;;
     bus) echo d3622513acf35b4b0ccea8384930a5838a03c57912d64819c80789fdd8b78caf ;;
     *) fail "no draft sha256 recorded for block $1" ;;
   esac
 }
 page_sha() {
   case "$1" in
-    bypass) echo 67afd01caec1ee76851bc4243a5218a0831930d7cac8751b2efb70ae68c51cca ;;
+    bypass) echo f12267b59ffda633874cb9b4c9f230a806e20485e76dd06924abca6a7ec13569 ;;
     bus) echo 9efcc26b1532b7cb2d0991bba3aaa92eca6d81835235f7f3d5ac69bd4ff1849a ;;
     *) fail "no page sha256 recorded for block $1" ;;
   esac

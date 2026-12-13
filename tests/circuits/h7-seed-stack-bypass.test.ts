@@ -13,7 +13,10 @@
 import { expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
+import { PAGE_GROUPS as BENCH_PAGE_GROUPS } from "../../circuits/h7-seed-bench/board.ts"
 import { h7SeedStackBypass } from "../../circuits/h7-seed-stack/drawing/bypass.ts"
+import { STACK_DESIGNATORS } from "../../circuits/h7-seed-stack/drawing/designators.ts"
+import { stackPageGroups } from "../../circuits/h7-seed-stack/drawing/networks.ts"
 import { children, parseSexpr, type SNode } from "../../lib/kicad/sexpr.ts"
 import { moduleRepoRoot } from "../../tools/perfboard/repo-root.ts"
 import { registerStackBoardTests } from "./h7-seed-stack-drafted.ts"
@@ -100,6 +103,26 @@ const JACK_ENDS: readonly JackEnd[] = [
   { net: "bypass_OUT_JACK_R", ref: "K2", pin: "6", dx: 200 },
   { net: "bypass_OUT_JACK_L", ref: "K2", pin: "3", dx: 200 },
 ]
+
+// The plan 2 controller's ruling (Task 6 follow-up): the bench's caption "Jacks and bypass relays" names the four audio
+// junctions J23-J26, which on the stack are on the controls board, so a caption naming them would misstate the page.
+test("h7-seed-stack-bypass: the bypass block's caption is \"Bypass relays\", naming no jack, and the page carries it", () => {
+  const network = h7SeedStackBypass()
+  const block = network.blocks.find((b) => b.prefix === "bypass")
+  if (block === undefined) throw new Error("the bypass board's network has no bypass block")
+  const designators: Readonly<Record<string, string>> = STACK_DESIGNATORS
+  const refs = block.componentIds.map((id) => {
+    const ref = designators[id]
+    if (ref === undefined) throw new Error(`no designator for ${id}`)
+    return ref
+  })
+  for (const j of JUNCTIONS) expect(refs).not.toContain(j)
+  expect(stackPageGroups(network)["bypass"]).toBe("Bypass relays")
+  expect(BENCH_PAGE_GROUPS["bypass"]).toBe("Jacks and bypass relays")
+  const text = fs.readFileSync(ours, "utf8")
+  expect(text).toContain('(text "Bypass relays"')
+  expect(text).not.toContain("Jacks and bypass relays")
+})
 
 test("h7-seed-stack-bypass: the bypass page holds the bench's bypass page's parts less J23-J26", () => {
   const benchRefs = references(bench)

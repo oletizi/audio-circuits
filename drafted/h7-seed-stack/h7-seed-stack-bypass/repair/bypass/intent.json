@@ -5,55 +5,55 @@
       "ref": "K1",
       "libId": "Relay:G6K-2",
       "value": "G6K-2P-Y-DC3",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     },
     {
       "ref": "K2",
       "libId": "Relay:G6K-2",
       "value": "G6K-2P-Y-DC3",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     },
     {
       "ref": "Q1",
       "libId": "Transistor_FET:Q_NMOS_SGD",
       "value": "TN0702N3-G",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     },
     {
       "ref": "R9",
       "libId": "Device:R",
       "value": "3.9K",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     },
     {
       "ref": "R10",
       "libId": "Device:R",
       "value": "15K",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     },
     {
       "ref": "D3",
       "libId": "Diode:1N4148",
       "value": "1N4148-TAP",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     },
     {
       "ref": "D4",
       "libId": "Device:D_Zener",
       "value": "1N5242B",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     },
     {
       "ref": "D5",
       "libId": "Diode:1N4148",
       "value": "1N4148-TAP",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     },
     {
       "ref": "D6",
       "libId": "Device:D_Zener",
       "value": "1N5242B",
-      "group": "Jacks and bypass relays"
+      "group": "Bypass relays"
     }
   ],
   "nets": [
@@ -131,7 +131,7 @@
   "noConnect": [],
   "hints": {
     "groupOrder": [
-      "Jacks and bypass relays"
+      "Bypass relays"
     ]
   }
 }

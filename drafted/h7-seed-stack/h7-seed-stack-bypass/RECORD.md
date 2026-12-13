@@ -21,9 +21,11 @@ block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-se
   bypass_OUT_JACK_R on K2's), ends in its hierarchical label 200 mil from its relay pin on the pin's row, west of K1 and
   east of K2. GND, which is R10's foot and Q1's source once the four sleeves are gone, is a row from its label past
   R10's drop to Q1's, 200 mil higher than the bench's row. The relays, suppressors and driver keep the bench's places
-  and wiring. Each script's docstring lists the changes. The title block's date is the date of that change
-  (`repair/tools/title_block.py`). The test holds the page's parts to the bench page's less J23-J26, and each jack-end
-  label to its place, one wire from its relay pin.
+  and wiring. The page's group caption is "Bypass relays" (the model's, `STACK_PAGE_GROUPS` in
+  `circuits/h7-seed-stack/drawing/networks.ts`), not the bench's "Jacks and bypass relays", since no jack is on this
+  board (plan 2 controller ruling, Task 6 follow-up). Each script's docstring lists the changes. The title block's
+  date is the date of that change (`repair/tools/title_block.py`). The test holds the page's parts to the bench page's
+  less J23-J26, each jack-end label to its place, one wire from its relay pin, and the caption.
 - **The bus page** is the stack's shared bus page (`drafted/h7-seed-stack/bus-page/`), titled `h7-seed-stack-bypass: bus`.
 - **The root** is `assemble-root.ts`'s fixed arrangement, with no PWR_FLAG (`repair/tools/pwr-flag-homes.ts`): every pin
   on the board is passive but Q1's gate (an input, on the private RELAY_GATE net with R9 and R10), so no net has a power
@@ -41,7 +43,7 @@ The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` r
 | sheet | role | sha256 |
 | --- | --- | --- |
 | `h7-seed-stack-bypass.kicad_sch` | root | `8c7aec959f098fbd90fd5e1c816e4eab077983ca2541e35c457198b65c59d418` |
-| `bypass.kicad_sch` | block bypass | `67afd01caec1ee76851bc4243a5218a0831930d7cac8751b2efb70ae68c51cca` |
+| `bypass.kicad_sch` | block bypass | `f12267b59ffda633874cb9b4c9f230a806e20485e76dd06924abca6a7ec13569` |
 | `bus.kicad_sch` | block bus | `9efcc26b1532b7cb2d0991bba3aaa92eca6d81835235f7f3d5ac69bd4ff1849a` |
 
 The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256

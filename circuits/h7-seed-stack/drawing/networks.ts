@@ -40,6 +40,10 @@ const PANEL_BLOCK = "panel"
 /** One caption per block: the bench's where the block is the bench's, and the stack's two own blocks. */
 export const STACK_PAGE_GROUPS: Readonly<Record<string, string>> = {
   ...BENCH_PAGE_GROUPS,
+  // The bench's bypass caption is "Jacks and bypass relays" because its bypass block holds the four audio junctions
+  // J23-J26; on the stack those jacks are on the controls board (decision 4), so a caption naming them would misstate
+  // the page (plan 2 controller ruling, Task 6 follow-up).
+  bypass: "Bypass relays",
   [BUS_BLOCK]: "Stack bus header",
   [CONNECTORS_BLOCK]: "Panel jacks and sockets",
 }
