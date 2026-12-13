@@ -88,6 +88,40 @@ describe("gain-stage fixtures", () => {
   })
 })
 
+const DIAGNOSTIC = "diagnostic (not fitting data, not an acceptance curve)"
+
+function withClass(base: Record<string, unknown>, cls: string, tolerances: unknown[]): Record<string, unknown> {
+  return { ...base, provenance: { ...structuredClone(PROVENANCE), validationClass: cls }, tolerances }
+}
+
+describe("control-voltage diagnostic fixtures", () => {
+  const cv = (): Record<string, unknown> =>
+    skeleton("control-voltage", [series("stock", { band: 1, frequencyHz: 1000 })])
+
+  test("control-voltage fixture with the diagnostic class and no tolerances validates", () => {
+    const fixture = validateFixture(withClass(cv(), DIAGNOSTIC, []))
+    expect(fixture.curve).toBe("control-voltage")
+    expect(fixture.provenance.validationClass).toBe(DIAGNOSTIC)
+    expect(CURVE_COORDINATES["control-voltage"]).toEqual(["band", "frequencyHz"])
+  })
+
+  test("control-voltage fixture with the fitting-data class is refused", () => {
+    const bad = withClass(cv(), FITTING_CLASS, [])
+    expect(() => validateFixture(bad)).toThrow("fixture invalid at provenance.validationClass:")
+  })
+
+  test("gain-stage fixture with the diagnostic class is refused", () => {
+    const bad = withClass(gainStage(), DIAGNOSTIC, [])
+    expect(() => validateFixture(bad)).toThrow("fixture invalid at provenance.validationClass:")
+  })
+
+  test("C3 fixture with the diagnostic class is refused", () => {
+    const base = skeleton("C3", [series("stock", { frequencyHz: 1000 })])
+    const bad = withClass(base, DIAGNOSTIC, [])
+    expect(() => validateFixture(bad)).toThrow("fixture invalid at provenance.validationClass:")
+  })
+})
+
 describe("validateFixture", () => {
   test("accepts a minimal valid fixture and returns it deep-equal", () => {
     const input = minimal()
@@ -166,15 +200,21 @@ describe("complete layouts", () => {
     C5: [series("stock", {}), series("studio-trick", {})],
     C6: product(["stock", "studio-trick"], "frequencyHz", [1000, 5000]),
     "gain-stage": [1, 2, 3, 4].map((b) => series("stock", { band: b, frequencyHz: 1000 })),
+    "control-voltage": [1, 2, 3, 4].map((b) => series("stock", { band: b, frequencyHz: 1000 })),
   }
-  const counts: Record<CurveId, number> = { C1: 7, C2: 2, C3: 24, C4: 15, C5: 2, C6: 4, "gain-stage": 4 }
+  const counts: Record<CurveId, number> = {
+    C1: 7, C2: 2, C3: 24, C4: 15, C5: 2, C6: 4, "gain-stage": 4, "control-voltage": 4,
+  }
 
   for (const curve of CURVE_IDS) {
     test(`${curve} layout validates`, () => {
       const list = layouts[curve]
       expect(list.length).toBe(counts[curve])
       const base = skeleton(curve, list)
-      const fixture = validateFixture(curve === "gain-stage" ? fittingData(base) : base)
+      const fixture = validateFixture(
+        curve === "gain-stage" ? fittingData(base)
+          : curve === "control-voltage" ? withClass(base, DIAGNOSTIC, [])
+            : base)
       expect(Object.keys(fixture.series[0].coordinates)).toEqual([...CURVE_COORDINATES[curve]])
     })
   }

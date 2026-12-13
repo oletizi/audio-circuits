@@ -2,7 +2,7 @@
 // shares, a validator that throws naming the path to a defect, and the JSON writer.
 import * as fs from "node:fs"
 
-export const CURVE_IDS = ["C1", "C2", "C3", "C4", "C5", "C6", "gain-stage"] as const
+export const CURVE_IDS = ["C1", "C2", "C3", "C4", "C5", "C6", "gain-stage", "control-voltage"] as const
 export type CurveId = typeof CURVE_IDS[number]
 
 export const VARIANT_IDS = [
@@ -30,6 +30,7 @@ export const CURVE_COORDINATES: Readonly<Record<CurveId, readonly string[]>> = {
   C5: [],
   C6: ["frequencyHz"],
   "gain-stage": ["band", "frequencyHz"],
+  "control-voltage": ["band", "frequencyHz"],
 }
 
 export interface Tolerance {
@@ -46,11 +47,21 @@ export type EvidenceClass = "Documented" | "Derived" | "Estimated"
 
 export const VALIDATION_CLASSES = [
   "Reconstruction agreement", "fitting data (not an acceptance curve)",
+  "diagnostic (not fitting data, not an acceptance curve)",
 ] as const
 export type ValidationClass = typeof VALIDATION_CLASSES[number]
 
 export const FITTING_DATA_CLASS: ValidationClass = "fitting data (not an acceptance curve)"
-export const FITTING_DATA_CURVE: CurveId = "gain-stage"
+export const DIAGNOSTIC_CLASS: ValidationClass = "diagnostic (not fitting data, not an acceptance curve)"
+
+// A curve listed here requires its class and may have no tolerances; any other curve
+// requires "Reconstruction agreement" and at least one tolerance.
+export const CURVE_CLASSES: Readonly<Partial<Record<CurveId, ValidationClass>>> = {
+  "gain-stage": FITTING_DATA_CLASS,
+  "control-voltage": DIAGNOSTIC_CLASS,
+}
+
+const CLASSED_CLASSES: readonly ValidationClass[] = [FITTING_DATA_CLASS, DIAGNOSTIC_CLASS]
 
 export interface ModelInput {
   readonly name: string
@@ -238,16 +249,16 @@ export function validateFixture(value: unknown): Fixture {
     seen.add(key)
   })
   const provenance = validateProvenance(f.provenance, "provenance")
-  const isFitting = curve === FITTING_DATA_CURVE
-  if (isFitting && provenance.validationClass !== FITTING_DATA_CLASS) {
-    fail("provenance.validationClass", `curve ${curve} requires "${FITTING_DATA_CLASS}", got "${provenance.validationClass}"`)
+  const required = CURVE_CLASSES[curve]
+  if (required !== undefined && provenance.validationClass !== required) {
+    fail("provenance.validationClass", `curve ${curve} requires "${required}", got "${provenance.validationClass}"`)
   }
-  if (!isFitting && provenance.validationClass === FITTING_DATA_CLASS) {
-    fail("provenance.validationClass", `"${FITTING_DATA_CLASS}" is only for curve ${FITTING_DATA_CURVE}, not ${curve}`)
+  if (required === undefined && CLASSED_CLASSES.includes(provenance.validationClass)) {
+    fail("provenance.validationClass", `"${provenance.validationClass}" is not for curve ${curve}; it requires "Reconstruction agreement"`)
   }
   const tolerances = arr(f.tolerances, "tolerances").map((t, i) => validateTolerance(t, `tolerances[${i}]`))
-  if (tolerances.length === 0 && !isFitting) {
-    fail("tolerances", `curve ${curve} requires at least one tolerance; only ${FITTING_DATA_CURVE} may have none`)
+  if (tolerances.length === 0 && required === undefined) {
+    fail("tolerances", `curve ${curve} requires at least one tolerance; only curves with a class in CURVE_CLASSES may have none`)
   }
   return {
     format: "cat22-reference-curve",

@@ -3,8 +3,9 @@ import * as fs from "node:fs"
 import * as path from "node:path"
 import { CURVE_IDS, validateFixture } from "../../circuits/cat22/reference/format.ts"
 
-// C1-C6 are the reference curves; the gain-stage fixtures are fitting data, checked below.
-const REFERENCE_CURVES = CURVE_IDS.filter((c) => c !== "gain-stage")
+// C1-C6 are the reference curves; the gain-stage fixtures are fitting data, checked below;
+// control-voltage is diagnostic data, with no acceptance role.
+const REFERENCE_CURVES = CURVE_IDS.filter((c) => c !== "gain-stage" && c !== "control-voltage")
 
 const DIR = path.resolve(import.meta.dir, "../../circuits/cat22/reference/fixtures")
 
