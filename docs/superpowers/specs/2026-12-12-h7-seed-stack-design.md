@@ -1,0 +1,146 @@
+h7 Seed stack: the bench prototype as separate module boards on a common bus, with a test rig
+=============================================================================================
+
+**Status** DRAFT, for the owner's review.
+**Parent** `docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md` (the bench board, one board, approved
+layout G346). The box-fitted prototype (`docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`) stays
+paused (G334).
+
+## Intent
+
+The owner, 2026-12-12: *"I feel like building this large, monolithic pcb will make debugging and troubleshooting very
+hard. Can we decompose it into multiple, independently testable (and replaceable) sub-module boards that can be
+connected together with ribbon cables?"*
+
+And, describing what they picture: *"I envision being able to mount the controls on a dedicated pcb--with the controls
+exposed via a front panel that will fit into my eurorack case. I also envision stacking the modules with standoffs and
+connected with ribbon cables. You can tell me if there's a better solution than ribbon cables. I also want facilities
+for testing each board--maybe a test rig that i can use a microcontroller to run a hardware unit test suite on each
+module"*
+
+The point is debugging. When something does not work, the owner wants to narrow it to one board, test that board
+alone, and swap it, instead of hunting across one 165 x 108 mm board.
+
+## What the owner decided in the conversation (their words)
+
+1. **Power stays 9 V.** *"keep the 9 volt supply. I'll be mounting it into my eurorack case, but that's for ergonomics.
+   I won't be powering it with a eurorack power supply."* It is the pedal circuit at pedal levels; it does not touch the
+   Eurorack bus.
+2. **The case.** *"my eurorack case is a custom-built 19" rack unit with an open back--there's at least 16 inches of
+   depth behind the front panel"*. Depth does not limit the stack.
+3. **The panel.** *"The panel will be aluminum sheet, not a pcb. The controls will be mounted mechanically to the panel
+   and soldered from the rear into a dedicated pcb. We can mount the seed at the end of the stack so it's easy to reach
+   from behind."*
+4. **Nothing functional is removed.** *"Since this is a testing prototype, I don't want to remove anything functional
+   that will be on the final pedal."* So the panel USB-C stays, and every function of the bench board's circuit stays.
+5. **A common bus, any order.** *"I assume the connection between the modules is a common bus so they can be attached in
+   any order"*.
+6. **Stacked pass-through bus (approach A, below).** *"option A sounds right."*
+7. **The rig is on the bus.** *"I suppose we can attach the test rig to the common bus?"* (yes).
+8. **The rig talks to the computer.** *"probably connected to my computer so you can talk to it"*.
+9. **Footswitches.** Shown two momentary panel buttons with their LEDs in place of the stomp switches, the owner said
+   *"Everything sounds right, except the seed won't be panel mounted."* The two buttons are taken as agreed.
+
+## Goals
+
+1. **The circuit is the bench board's circuit.** Every function of `circuits/h7-seed-bench/` works, on the same Seed
+   pins, with the same values. Nothing is redesigned; it is redrawn and laid out across boards. Where a function's
+   physical form changes (stomp switch to panel button, junction to panel part) the electrical function does not.
+2. **One function per board, each replaceable.** Any module board can be unplugged and replaced without touching another.
+3. **Any order on the bus.** Every board carries the same bus connector with the same signal on every pin.
+4. **Each board testable alone.** A test rig on the same bus powers one board, drives its inputs, measures its outputs,
+   and reports pass or fail to the owner's computer, where an agent can run the suite.
+5. **Hand-buildable**, through-hole, as the bench board (its goal 2).
+
+## Non-goals
+
+- Eurorack power or Eurorack signal levels. No ±12 V bus header.
+- The board codec's path, which is not on the bench board either (G343).
+- Changing the box-fitted prototype or the approved 165 x 108 bench board. Both stay as they are (controller's call,
+  below).
+
+## Anti-goals
+
+- A function of the final pedal missing from the prototype (decision 4).
+- A bus where a board's position matters (decision 5).
+- A test rig that can drive the power lines of a running stack (see The rig, watch mode).
+
+## The boards, front to back
+
+| | Board | Holds (bench-board block) |
+| - | - | - |
+| 0 | Front panel, aluminium | Mechanical only: holes and legends for every part on board 1 |
+| 1 | Controls | `panel` (six control positions, two footswitch buttons, two LEDs) and every panel connector: four audio jacks, the 9 V DC jack, the expression jack, MIDI in and out, the USB-C socket. Parts fixed by their nuts to the panel, legs soldered here. No other circuitry |
+| 2 | Power | `power`: 9 V entry, reverse protection, regulators, every rail |
+| 3 | Bypass | `bypass`: the relays and their drivers |
+| 4 | Audio in | `audio-in`: both channels |
+| 5 | Audio out | `audio-out`: both channels |
+| 6 | I/O | `io`: expression circuit, MIDI circuits, USB data link, spare-pin header |
+| 7 | Seed, at the back | `seed`: the two sockets; the Seed reachable from behind, with its own USB |
+
+Boards 2-7 may go in any order (goal 3); placing the Seed last is the owner's choice for access, not a bus requirement.
+The controls board is first because the panel holds it.
+
+## The bus
+
+**Approaches considered** (the owner picked A):
+
+- **A. Pass-through header stack.** Each board has a long-pin pass-through header: it plugs into the board in front and
+  takes the board behind, on standoffs. Firm, compact, any order. To probe a middle board while running, a **bus
+  extender** (a short ribbon with the bus connector at each end) puts one board on the bench with the stack still
+  running. *Picked.*
+- B. A backplane with edge-on card slots. Every card reachable while running, but not the standoff stack the owner
+  pictured, more mechanical work in the rack, and costlier connectors.
+- C. One daisy-chained ribbon with a connector per board. Cheap and loose, but audio beside relay and LED lines along a
+  long cable picks up noise, and the joints are the least firm.
+
+**What is on it.** The bus is the set of nets that cross from one board to another. It is derived from the model, not
+written by hand: each block's declared ports (`include()` port maps) are exactly the nets it shares with other blocks,
+so the bus is the union of the boards' ports, plus grounds. The estimate given to the owner was 50 to 60 signals, a
+2 x 30 header. Rules the pinout follows:
+
+- every audio line has a ground pin beside it; audio lines are kept apart from switching lines (relay drives, LEDs,
+  MIDI, USB);
+- every supply rail is on more than one pin, sized for its current;
+- a pin is never reused for two nets, and spare pins are reserved, not left floating in the definition;
+- the pinout is one source file the model, every board and the rig read; no board restates it.
+
+## The rig
+
+A board on the same bus connector, with a **second Daisy Seed** as its controller (controller's proposal, given to the
+owner: its audio inputs and outputs measure an audio board to the standard the boards must meet; an RP2040-class part
+is cheaper but cannot), connected to the owner's computer by USB.
+
+- **Unit mode: rig plus one board.** The rig supplies what the missing boards would: the rails, test audio into the
+  board's inputs, simulated controls, buttons and Seed signals. It measures what comes back: rail voltages, gain and
+  distortion through an audio board, relay switching, a MIDI byte arriving.
+- **Watch mode: rig in a full stack.** It only observes: rails and bus signals while the system runs. It must be
+  impossible, in hardware, for the rig to drive a power line in this mode (a physical switch or jumper set that
+  disconnects its supply outputs, not firmware).
+- **The tests are written down per board** as measurable statements ("with 1 kHz at -10 dBV in, audio in's output reads
+  X +/- Y"), with each figure traced to the model or the bench board's levels (`circuits/h7-seed-bench/levels.ts`), and
+  run from the computer. The host side is a command in this repository (bun), so an agent can run it and read the report.
+
+## What the controller decided (the owner may reverse any)
+
+- **Name and place:** a new version, `h7-seed-stack`, under `circuits/h7-seed-stack/`, `drafted/h7-seed-stack/`,
+  `docs/h7-seed-stack/`, forked from the bench board as the bench board was forked from the prototype. The bench board
+  and its fab package stay untouched.
+- **Panel width:** to be drawn and shown to the owner before it is fixed. The estimate given was 26 to 30 HP. Eurorack
+  3U: panel 128.5 mm tall, 1 HP = 5.08 mm; boards behind the panel kept within the rail clearance (about 108 mm tall).
+- **Rig controller:** a Daisy Seed (above).
+- **The bus extender** is part of the build.
+
+## Left to the builder
+
+- Header part, standoff hardware and board spacing; whether each module board is one shape or sized to its contents
+  within the panel's height.
+- The bus pinout, under the rules above.
+- Test points on every board, and the rig's own circuit (signal injection, measurement ranges, current limiting on the
+  rails it supplies).
+- How the work is split into plans; the boards share the bus file, so it comes first.
+
+## What the owner sees and decides
+
+Per the project's drawing rules, the owner gives the verdict on every drawing: each board's schematic page, the panel
+drawing, each board layout, and the bus pinout drawn as a table or figure.
