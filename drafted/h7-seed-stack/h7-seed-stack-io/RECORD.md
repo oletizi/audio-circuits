@@ -70,4 +70,4 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | --- | --- |
 | `h7-seed-stack-io.kicad_sch` | unreviewed: awaits the owner's verdict |
 | `io.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
-| `bus.kicad_sch` | unreviewed: awaits the owner's verdict |
+| `bus.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
