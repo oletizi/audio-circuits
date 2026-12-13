@@ -1,0 +1,133 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "power.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "02123515-5cb3-5a57-8816-77b4658b9d82"
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_PU",
+   "at": [
+    5600,
+    4200
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d1e4797f-ea7c-514a-bf54-5abcfa469a84"
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1100,
+    4900
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b906d378-a4d8-583e-901d-770df6a49cd3"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VA_PROTO",
+   "at": [
+    6850,
+    2700
+   ],
+   "scope": "hierarchical",
+   "rotation": 90
+  },
+  {
+   "op": "delete_object",
+   "uuid": "e26277e8-7101-5abf-b3ae-8dfe48591259"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_9V",
+   "at": [
+    3100,
+    2200
+   ],
+   "scope": "hierarchical",
+   "rotation": 90
+  },
+  {
+   "op": "delete_object",
+   "uuid": "22a99950-cf7f-520c-81d9-f75b420f9092"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_MOD",
+   "at": [
+    2400,
+    2000
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "b7d027a5-e2fd-5ba2-96be-dce8519fb5ab"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VMID_PROTO",
+   "at": [
+    10450,
+    3200
+   ],
+   "scope": "hierarchical",
+   "rotation": 90
+  },
+  {
+   "op": "delete_object",
+   "uuid": "7a651de3-4764-5759-9796-c66e90725ee8"
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_COIL",
+   "at": [
+    5600,
+    3000
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "886b3f42-5f74-5d1a-8ba6-d3434964775b"
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_LED",
+   "at": [
+    5600,
+    3400
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "a53b060a-6253-56a7-a781-2378f779b63f"
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_MIDI",
+   "at": [
+    5600,
+    3800
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  }
+ ]
+}

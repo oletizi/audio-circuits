@@ -1,0 +1,1576 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "h7-carrier.kicad_sch",
+ "ops": [
+  {
+   "op": "add_sheet",
+   "name": "carrier",
+   "file": "carrier.kicad_sch",
+   "at": [
+    7850,
+    700
+   ],
+   "size": [
+    1250,
+    800
+   ],
+   "pins": [
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "CODEC_BCK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "CODEC_DIN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "CODEC_DOUT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "CODEC_LRCK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    },
+    {
+     "name": "VIN_IN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 700
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     800
+    ],
+    [
+     7650,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    7650,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     900
+    ],
+    [
+     7650,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_BCK",
+   "at": [
+    7650,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     1000
+    ],
+    [
+     7650,
+     1000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DIN",
+   "at": [
+    7650,
+    1000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     1100
+    ],
+    [
+     7650,
+     1100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DOUT",
+   "at": [
+    7650,
+    1100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     1200
+    ],
+    [
+     7650,
+     1200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_LRCK",
+   "at": [
+    7650,
+    1200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     1300
+    ],
+    [
+     7650,
+     1300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    7650,
+    1300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     1400
+    ],
+    [
+     7650,
+     1400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_IN",
+   "at": [
+    7650,
+    1400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "codec_5v",
+   "file": "codec_5v.kicad_sch",
+   "at": [
+    5650,
+    1900
+   ],
+   "size": [
+    1300,
+    500
+   ],
+   "pins": [
+    {
+     "name": "5V_A_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "PF_TRIP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "VIN_IN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     2000
+    ],
+    [
+     5450,
+     2000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "5V_A_CODEC",
+   "at": [
+    5450,
+    2000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     2100
+    ],
+    [
+     5450,
+     2100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    5450,
+    2100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     2200
+    ],
+    [
+     5450,
+     2200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "PF_TRIP",
+   "at": [
+    5450,
+    2200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     2300
+    ],
+    [
+     5450,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_IN",
+   "at": [
+    5450,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "codec_sup",
+   "file": "codec_sup.kicad_sch",
+   "at": [
+    7900,
+    1800
+   ],
+   "size": [
+    1350,
+    700
+   ],
+   "pins": [
+    {
+     "name": "3V3_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "5V_A_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "CODEC_RST_N",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "PF_TRIP",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "XO_OUT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7900,
+     1900
+    ],
+    [
+     7700,
+     1900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_CODEC",
+   "at": [
+    7700,
+    1900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7900,
+     2000
+    ],
+    [
+     7700,
+     2000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "5V_A_CODEC",
+   "at": [
+    7700,
+    2000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7900,
+     2100
+    ],
+    [
+     7700,
+     2100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_RST_N",
+   "at": [
+    7700,
+    2100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7900,
+     2200
+    ],
+    [
+     7700,
+     2200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    7700,
+    2200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7900,
+     2300
+    ],
+    [
+     7700,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "PF_TRIP",
+   "at": [
+    7700,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7900,
+     2400
+    ],
+    [
+     7700,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "XO_OUT",
+   "at": [
+    7700,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "codec",
+   "file": "codec.kicad_sch",
+   "at": [
+    1450,
+    700
+   ],
+   "size": [
+    1150,
+    1600
+   ],
+   "pins": [
+    {
+     "name": "3V3_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "5V_A_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "BCK_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "CODEC_RST_N",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "DIN_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "DOUT_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 700
+    },
+    {
+     "name": "LRCK_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 800
+    },
+    {
+     "name": "VINL",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 900
+    },
+    {
+     "name": "VINR",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1000
+    },
+    {
+     "name": "VOUTL+",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1100
+    },
+    {
+     "name": "VOUTL-",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1200
+    },
+    {
+     "name": "VOUTR+",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1300
+    },
+    {
+     "name": "VOUTR-",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1400
+    },
+    {
+     "name": "XO_OUT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1500
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     800
+    ],
+    [
+     1250,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_CODEC",
+   "at": [
+    1250,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     900
+    ],
+    [
+     1250,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "5V_A_CODEC",
+   "at": [
+    1250,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1000
+    ],
+    [
+     1250,
+     1000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "BCK_CODEC",
+   "at": [
+    1250,
+    1000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1100
+    ],
+    [
+     1250,
+     1100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_RST_N",
+   "at": [
+    1250,
+    1100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1200
+    ],
+    [
+     1250,
+     1200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "DIN_CODEC",
+   "at": [
+    1250,
+    1200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1300
+    ],
+    [
+     1250,
+     1300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "DOUT_CODEC",
+   "at": [
+    1250,
+    1300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1400
+    ],
+    [
+     1250,
+     1400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1250,
+    1400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1500
+    ],
+    [
+     1250,
+     1500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "LRCK_CODEC",
+   "at": [
+    1250,
+    1500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1600
+    ],
+    [
+     1250,
+     1600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VINL",
+   "at": [
+    1250,
+    1600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1700
+    ],
+    [
+     1250,
+     1700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VINR",
+   "at": [
+    1250,
+    1700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1800
+    ],
+    [
+     1250,
+     1800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VOUTL+",
+   "at": [
+    1250,
+    1800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     1900
+    ],
+    [
+     1250,
+     1900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VOUTL-",
+   "at": [
+    1250,
+    1900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     2000
+    ],
+    [
+     1250,
+     2000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VOUTR+",
+   "at": [
+    1250,
+    2000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     2100
+    ],
+    [
+     1250,
+     2100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VOUTR-",
+   "at": [
+    1250,
+    2100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1450,
+     2200
+    ],
+    [
+     1250,
+     2200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "XO_OUT",
+   "at": [
+    1250,
+    2200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "sai_iso",
+   "file": "sai_iso.kicad_sch",
+   "at": [
+    3500,
+    700
+   ],
+   "size": [
+    1250,
+    1200
+   ],
+   "pins": [
+    {
+     "name": "3V3_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "3V3_D",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "BCK_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "CODEC_BCK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "CODEC_DIN",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "CODEC_DOUT",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    },
+    {
+     "name": "CODEC_LRCK",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 700
+    },
+    {
+     "name": "DIN_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 800
+    },
+    {
+     "name": "DOUT_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 900
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1000
+    },
+    {
+     "name": "LRCK_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 1100
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     800
+    ],
+    [
+     3300,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_CODEC",
+   "at": [
+    3300,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     900
+    ],
+    [
+     3300,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_D",
+   "at": [
+    3300,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1000
+    ],
+    [
+     3300,
+     1000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "BCK_CODEC",
+   "at": [
+    3300,
+    1000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1100
+    ],
+    [
+     3300,
+     1100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_BCK",
+   "at": [
+    3300,
+    1100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1200
+    ],
+    [
+     3300,
+     1200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DIN",
+   "at": [
+    3300,
+    1200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1300
+    ],
+    [
+     3300,
+     1300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_DOUT",
+   "at": [
+    3300,
+    1300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1400
+    ],
+    [
+     3300,
+     1400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_LRCK",
+   "at": [
+    3300,
+    1400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1500
+    ],
+    [
+     3300,
+     1500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "DIN_CODEC",
+   "at": [
+    3300,
+    1500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1600
+    ],
+    [
+     3300,
+     1600
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "DOUT_CODEC",
+   "at": [
+    3300,
+    1600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1700
+    ],
+    [
+     3300,
+     1700
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    3300,
+    1700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3500,
+     1800
+    ],
+    [
+     3300,
+     1800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "LRCK_CODEC",
+   "at": [
+    3300,
+    1800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "loopback",
+   "file": "loopback.kicad_sch",
+   "at": [
+    5650,
+    700
+   ],
+   "size": [
+    1300,
+    900
+   ],
+   "pins": [
+    {
+     "name": "5V_A_CODEC",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    },
+    {
+     "name": "VINL",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 300
+    },
+    {
+     "name": "VINR",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 400
+    },
+    {
+     "name": "VOUTL+",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 500
+    },
+    {
+     "name": "VOUTL-",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 600
+    },
+    {
+     "name": "VOUTR+",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 700
+    },
+    {
+     "name": "VOUTR-",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 800
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     800
+    ],
+    [
+     5450,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "5V_A_CODEC",
+   "at": [
+    5450,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     900
+    ],
+    [
+     5450,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    5450,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     1000
+    ],
+    [
+     5450,
+     1000
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VINL",
+   "at": [
+    5450,
+    1000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     1100
+    ],
+    [
+     5450,
+     1100
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VINR",
+   "at": [
+    5450,
+    1100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     1200
+    ],
+    [
+     5450,
+     1200
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VOUTL+",
+   "at": [
+    5450,
+    1200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     1300
+    ],
+    [
+     5450,
+     1300
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VOUTL-",
+   "at": [
+    5450,
+    1300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     1400
+    ],
+    [
+     5450,
+     1400
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VOUTR+",
+   "at": [
+    5450,
+    1400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5650,
+     1500
+    ],
+    [
+     5450,
+     1500
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "VOUTR-",
+   "at": [
+    5450,
+    1500
+   ],
+   "scope": "local",
+   "rotation": 180
+  }
+ ]
+}

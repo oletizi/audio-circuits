@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "J3",
+      "libId": "Connector:Barrel_Jack_Switch",
+      "value": "PJ-057AH",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "D1",
+      "libId": "Diode:1N5819",
+      "value": "1N5819RLG",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "D2",
+      "libId": "Diode:1N5819",
+      "value": "1N5819RLG",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C1",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C2",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "U1",
+      "libId": "Converter_DCDC:R-78E3.3-0.5",
+      "value": "R-78E3.3-0.5",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C3",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C4",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R1",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R2",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R3",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R4",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "U2",
+      "libId": "Regulator_Linear:L7812",
+      "value": "LM2940CT-12/NOPB",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C5",
+      "libId": "Device:C_Polarized",
+      "value": "100uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R5",
+      "libId": "Device:R",
+      "value": "2.2K",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R6",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R7",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C6",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R8",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "U3",
+      "libId": "Amplifier_Operational:TLC272",
+      "value": "TLC2272ACP",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C7",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C8",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Power entry and supplies"
+    }
+  ],
+  "nets": [
+    {
+      "name": "3V3_PROTO",
+      "kind": "signal",
+      "pins": [
+        "C3.1",
+        "C4.1",
+        "R1.1",
+        "R2.1",
+        "R3.1",
+        "R4.1",
+        "U1.3"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "C8.2",
+        "J3.1",
+        "R5.2",
+        "R7.2",
+        "U1.2",
+        "U2.2",
+        "U3.4"
+      ]
+    },
+    {
+      "name": "VA_PROTO",
+      "kind": "signal",
+      "pins": [
+        "C5.1",
+        "C7.1",
+        "C8.1",
+        "R5.1",
+        "R6.1",
+        "U2.3",
+        "U3.8"
+      ]
+    },
+    {
+      "name": "VIN_9V",
+      "kind": "signal",
+      "pins": [
+        "C1.1",
+        "C2.1",
+        "D2.1",
+        "U1.1",
+        "U2.1"
+      ]
+    },
+    {
+      "name": "VIN_JACK",
+      "kind": "signal",
+      "pins": [
+        "D1.2",
+        "D2.2",
+        "J3.2"
+      ]
+    },
+    {
+      "name": "VMID_BUF_IN",
+      "kind": "signal",
+      "pins": [
+        "R8.2",
+        "U3.3",
+        "U3.5"
+      ]
+    },
+    {
+      "name": "VMID_DIV",
+      "kind": "signal",
+      "pins": [
+        "C6.1",
+        "R6.2",
+        "R7.1",
+        "R8.1"
+      ]
+    },
+    {
+      "name": "VMID_PROTO",
+      "kind": "signal",
+      "pins": [
+        "U3.1",
+        "U3.2"
+      ]
+    },
+    {
+      "name": "VMID_SPARE",
+      "kind": "signal",
+      "pins": [
+        "U3.6",
+        "U3.7"
+      ]
+    }
+  ],
+  "noConnect": [
+    "J3.3"
+  ],
+  "hints": {
+    "groupOrder": [
+      "Power entry and supplies"
+    ]
+  }
+}

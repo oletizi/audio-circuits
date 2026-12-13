@@ -1,0 +1,10 @@
+Task 1: minor (deferred, carried to Task 2): lib/kicad/symbol-library.ts is at 500 lines; split the pin readers into their own module before adding to it
+Task 2: review (opus): spec compliant, Approved; no Critical/Important. Cannot-verify: pin tables for parts read from LCSC mirrors (Nexperia, ST, Kingbright, Epson, Murata) not compared by the reviewer -> carried to the 
+Task 3: review (opus): spec compliant, Approved; no Critical/Important. Cannot-verify: Task 8's check exempts exactly VARIANT_PART_IDS -> carried to Task 8's brief.
+Task 5: review (opus): spec compliant, Approved; no Critical/Important; six risk checks pass. Cannot-verify: SHARED_NETS block lists are claims until Tasks 6/8/10 test them -> carried to those dispatches.
+Ruling: tests cite decisions.md by line number, so an insertion mid-file breaks them (it happened in 7b). Until the final review replaces those citations with heading+quote lookups, new decisions.md entries are appended 
+Task 8: carried to Task 9: MIDI_PIN4/5 (UNDRAWN_CONNECTOR_NETS) will be sheet pins going nowhere on midi_i2c's one-block root and the pedal root; expect dangling/single-pin findings; the page must say the connector is un
+Task 10: fix round 1 implemented 537aac7 (all closing checks complete: bun 3359+1 pre-existing, port 17, replay 15 identical). Concern carried to Task 11: hierarchy-flags.ts modelPinNets passes a dual's raw unit pin name
+Task 11b: re-review 1 (sonnet): 6/6 addressed; 2 new minors parked for the final review (no call-site test of the slotObstruction throw; verify-root now depends on kicad-pro.ts accepting each board). Benchmark 3/3 pass, 
+Task 12 round 2 (sonnet): DONE_WITH_CONCERNS, commits cb285b9, 39902fd. No row closed; freeze held by seven blockers. AN2606 and RM0433 not fetched (404/timeout); LCSC unreadable; DS12110 Rev 11 renumbers tables the repo
+Task 12: complete (commits cb285b9..e2d3c3b; owner decision 8dfba78). Parked minors: Table 9 end page unconfirmed; interface-analysis-results.json citation count 3 vs 2 lines - final review.

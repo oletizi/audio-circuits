@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" width="2000" height="1520" font-family="Helvetica, Arial, sans-serif">
+<rect width="1000" height="760" fill="#ffffff"/>
+<style>.t{font-size:14px;fill:#111}.n{font-size:12px;fill:#333}.h{font-size:20px;font-weight:bold;fill:#111}.z{fill:#fff3b0;stroke:#b08900;stroke-width:2;stroke-dasharray:5 3}.zl{font-size:26px;font-weight:bold;fill:#8a6a00}</style>
+<text x="20" y="34" class="h">The box from above (layout B, 1590BB size), in mm</text>
+<text x="20" y="58" class="n">Rear wall at the top, footswitches at the front. Parts drawn are the ones already placed by layout B. Yellow: free wall space.</text>
+<rect x="70.0" y="110.0" width="675.96" height="522.96" fill="#fafafa" stroke="#222" stroke-width="2.5"/>
+<text x="407.98" y="100.0" text-anchor="middle" class="t">rear wall</text>
+<text x="407.98" y="654.96" text-anchor="middle" class="t">front wall</text>
+<text x="56.0" y="371.48" text-anchor="middle" class="t" transform="rotate(-90 56.0 371.48)">left wall</text>
+<text x="763.96" y="371.48" text-anchor="middle" class="t" transform="rotate(90 763.96 371.48)">right wall</text>
+<rect x="214.0" y="110.0" width="390.0" height="60.0" class="z"/>
+<text x="407.98" y="155.0" text-anchor="middle" class="zl">A</text>
+<rect x="70.0" y="524.0" width="78.0" height="108.95999999999998" class="z"/>
+<text x="109.0" y="596.0" text-anchor="middle" class="zl">B</text>
+<rect x="667.0" y="494.0" width="78.95999999999998" height="138.95999999999998" class="z"/>
+<text x="706.0" y="578.0" text-anchor="middle" class="zl">C</text>
+<rect x="243.10000000000002" y="174.2" width="329.81999999999994" height="330.7199999999999" fill="none" stroke="#225" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="407.98" y="326.0" text-anchor="middle" class="n" fill="#225">Daisy Seed (under the board)</text>
+<rect x="143.5" y="119.0" width="63.0" height="42.0" fill="#eee" stroke="#555"/>
+<text x="175.0" y="146.0" text-anchor="middle" class="n">relay</text>
+<rect x="609.46" y="119.0" width="63.0" height="42.0" fill="#eee" stroke="#555"/>
+<text x="640.96" y="146.0" text-anchor="middle" class="n">relay</text>
+<circle cx="241.0" cy="242.0" r="51.0" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<circle cx="407.98" cy="242.0" r="51.0" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<circle cx="574.96" cy="242.0" r="51.0" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<circle cx="241.0" cy="404.0" r="51.0" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<circle cx="407.98" cy="404.0" r="51.0" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<circle cx="574.96" cy="404.0" r="51.0" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<text x="241.0" y="247.0" text-anchor="middle" class="n">POS1</text>
+<text x="407.98" y="247.0" text-anchor="middle" class="n">POS2</text>
+<text x="574.96" y="247.0" text-anchor="middle" class="n">POS3</text>
+<text x="241.0" y="409.0" text-anchor="middle" class="n">POS4</text>
+<text x="407.98" y="409.0" text-anchor="middle" class="n">POS5</text>
+<text x="574.96" y="409.0" text-anchor="middle" class="n">POS6</text>
+<rect x="151.0" y="533.0" width="144.0" height="90.0" fill="none" stroke="#777" stroke-dasharray="3 3"/>
+<rect x="180.85000000000002" y="529.8499999999999" width="84.30000000000001" height="84.30000000000001" fill="#ddd" stroke="#333"/>
+<text x="223.0" y="577.0" text-anchor="middle" class="n">FSW1</text>
+<rect x="520.96" y="533.0" width="144.0" height="90.0" fill="none" stroke="#777" stroke-dasharray="3 3"/>
+<rect x="550.81" y="529.8499999999999" width="84.30000000000001" height="84.30000000000001" fill="#ddd" stroke="#333"/>
+<text x="592.96" y="577.0" text-anchor="middle" class="n">FSW2</text>
+<circle cx="322.0" cy="572.0" r="15.0" fill="#f6c" stroke="#a36"/>
+<text x="322.0" y="602.0" text-anchor="middle" class="n">LED1</text>
+<circle cx="493.96" cy="572.0" r="15.0" fill="#f6c" stroke="#a36"/>
+<text x="493.96" y="602.0" text-anchor="middle" class="n">LED2</text>
+<rect x="70.0" y="190.39999999999998" width="125.16" height="84.0" fill="#dfe8df" stroke="#333"/>
+<text x="132.4" y="237.39999999999998" text-anchor="middle" class="n">OUT L</text>
+<rect x="70.0" y="309.20000000000005" width="125.16" height="84.0" fill="#dfe8df" stroke="#333"/>
+<text x="132.4" y="356.20000000000005" text-anchor="middle" class="n">OUT R</text>
+<rect x="70.0" y="428.0" width="125.16" height="84.0" fill="#dfe8df" stroke="#333"/>
+<text x="132.4" y="475.0" text-anchor="middle" class="n">EXP</text>
+<rect x="620.8" y="190.39999999999998" width="125.16" height="84.0" fill="#dfe8df" stroke="#333"/>
+<text x="683.2" y="237.39999999999998" text-anchor="middle" class="n">IN L</text>
+<rect x="620.8" y="309.20000000000005" width="125.16" height="84.0" fill="#dfe8df" stroke="#333"/>
+<text x="683.2" y="356.20000000000005" text-anchor="middle" class="n">IN R</text>
+<rect x="658.66" y="419.0" width="87.29999999999998" height="66.0" fill="#dfe8df" stroke="#333"/>
+<text x="702.4000000000001" y="457.0" text-anchor="middle" class="n">9V DC</text>
+<text x="20" y="692.96" class="t">To place: the USB-C socket, MIDI IN (3.5 mm TRS) and MIDI OUT (3.5 mm TRS).</text>
+<text x="20" y="714.96" class="n">A: rear wall between the relays, about 65 wide. B: left wall below EXP, about 18 deep. C: right wall below 9V DC, about 23 deep.</text>
+<text x="20" y="734.96" class="n">Wall space sizes are read off layout B and are approximate; the layout would confirm each fit.</text>
+</svg>

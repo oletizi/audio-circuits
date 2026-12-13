@@ -1,0 +1,26 @@
+diff --git a/py_placer/placement/quench.py b/py_placer/placement/quench.py
+index a39251795..2eb17a973 100644
+--- a/py_placer/placement/quench.py
++++ b/py_placer/placement/quench.py
+@@ -421,7 +421,20 @@ class QuenchState:
+         if bounds is None:
+             raise ValueError("No board boundary (Edge.Cuts) found")
+         self.board = bounds
+-        margin = max(clearance, board_edge_clearance)
++        # Edge margin (patch carried by digital-pedal-platform,
++        # tools/krt/patches): `clearance` is the part-to-part courtyard gap
++        # and different-net pad clearance; the board's own edge clearance
++        # governs how far a courtyard stays off the outline. max() made a
++        # wide part gap (2.0 mm, hand-assembly spacing) a 2.0 mm edge
++        # setback too, so no part could seat nearer the edge than that.
++        if not (math.isfinite(board_edge_clearance)
++                and board_edge_clearance >= 0):
++            raise ValueError(
++                f"board_edge_clearance must be a finite, non-negative mm "
++                f"value (got {board_edge_clearance!r}); it sets the part "
++                f"courtyard margin from the board outline and is not "
++                f"derived from the part-to-part clearance")
++        margin = board_edge_clearance
+         self.usable = (bounds[0] + margin, bounds[1] + margin,
+                        bounds[2] - margin, bounds[3] - margin)
+         # Real board outline / cutouts (#456 item 2): `usable` is a bbox inset,

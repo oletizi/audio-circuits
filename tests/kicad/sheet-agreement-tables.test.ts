@@ -36,8 +36,8 @@
  * pin TYPE cannot tell a mounting lug from an electrical pin (both `passive` on this symbol), so
  * the table is trustworthy only to the extent that every pin it lists is actually unreached by a
  * conductor. The port here uses `installedSymbolStrokeEndpoints`
- * (`./symbol-library-disk.ts`), built on `lib/kicad/symbol-library.ts`'s widened `symbolPins` /
- * `symbolStrokeSegments` / `strokeEndpointsAt` - the same geometry the original arm computed,
+ * (`./symbol-library-disk.ts`), built on `lib/kicad/symbol-library.ts`'s widened `symbolPins` and
+ * `lib/kicad/symbol-strokes.ts`'s `symbolStrokeSegments` / `strokeEndpointsAt` - the same geometry the original arm computed,
  * carried over rather than approximated.
  */
 import { expect, test } from "bun:test"

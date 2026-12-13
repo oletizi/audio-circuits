@@ -1,0 +1,153 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "two-block-board.kicad_sch",
+ "ops": [
+  {
+   "op": "add_sheet",
+   "name": "a",
+   "file": "a.kicad_sch",
+   "at": [
+    1050,
+    700
+   ],
+   "size": [
+    950,
+    300
+   ],
+   "pins": [
+    {
+     "name": "3V3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1050,
+     800
+    ],
+    [
+     850,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3",
+   "at": [
+    850,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     1050,
+     900
+    ],
+    [
+     850,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    850,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_sheet",
+   "name": "b",
+   "file": "b.kicad_sch",
+   "at": [
+    2550,
+    700
+   ],
+   "size": [
+    950,
+    300
+   ],
+   "pins": [
+    {
+     "name": "3V3",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 100
+    },
+    {
+     "name": "GND",
+     "type": "input",
+     "side": "left",
+     "offset_mil": 200
+    }
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     2550,
+     800
+    ],
+    [
+     2350,
+     800
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3",
+   "at": [
+    2350,
+    800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     2550,
+     900
+    ],
+    [
+     2350,
+     900
+    ]
+   ]
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    2350,
+    900
+   ],
+   "scope": "local",
+   "rotation": 180
+  }
+ ]
+}

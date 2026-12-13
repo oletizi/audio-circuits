@@ -56,6 +56,13 @@ export type Parameters =
 
 export interface PartSpec {
   readonly mpn?: string
+  /**
+   * The value field's text for a part whose kind carries no electrical quantity - a fuse's
+   * rating, say ("0.75A hold"), where the part is an `ic` with no MPN chosen. `valueFor` uses it
+   * ahead of the MPN and the symbol name. It is refused on a kind whose value is derived from
+   * its parameters (a resistor's ohms), because two sources for one field could disagree.
+   */
+  readonly value?: string
   readonly footprint?: string
   /** KiCad symbol library id, e.g. "Amplifier_Operational:TL072". */
   readonly symbol?: string
@@ -82,6 +89,14 @@ export interface PartSpec {
    * a deck; assuming `false` would refuse every screw terminal ever authored.
    */
   readonly electricallyInert?: boolean
+  /**
+   * A ferrite bead's rated impedance: `ohms` at `hertz` (e.g. 220 ohm at 100 MHz). A bead is an
+   * `inductor` in the model so a DC walk crosses it, but its datasheet rates it by impedance at a
+   * frequency, not by inductance, so its value field is this rating (`valueFor` in
+   * `lib/kicad/value-notation.ts`), never henries. Required on a part whose symbol is
+   * `Device:FerriteBead` or `Device:FerriteBead_Small`; refused on any other part.
+   */
+  readonly beadImpedance?: { readonly ohms: number; readonly hertz: number }
   /**
    * That this connector is ONE ROW of a pin field a single part occupies, when the
    * model splits that part into one component per row.
@@ -139,6 +154,17 @@ export interface Component {
 export interface Network {
   readonly components: readonly Component[]
   /** External interface: port name -> net name. */
+  readonly ports: Readonly<Record<string, string>>
+  /** Composition record: one entry per `include()`, in call order. */
+  readonly blocks: readonly BlockRecord[]
+}
+
+/** What one `include()` brought in. */
+export interface BlockRecord {
+  readonly prefix: string
+  /** The prefixed ids of the components the block contributed. */
+  readonly componentIds: readonly string[]
+  /** Included network's port name -> the parent net it was bound to. */
   readonly ports: Readonly<Record<string, string>>
 }
 

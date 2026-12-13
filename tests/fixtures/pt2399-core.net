@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "circuits/pt2399-core/pt2399-core.kicad_sch")
-		(date "2026-09-24T14:30:00")
+		(date "2026-12-02T19:30:43")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -75,11 +75,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -129,11 +129,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -183,11 +183,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -237,11 +237,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -291,11 +291,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -345,11 +345,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -399,11 +399,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -453,11 +453,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -507,11 +507,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -561,11 +561,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -615,11 +615,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -669,11 +669,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -723,11 +723,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -777,11 +777,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -831,11 +831,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -894,11 +894,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -948,11 +948,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1002,11 +1002,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1056,11 +1056,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1110,11 +1110,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1164,11 +1164,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1218,11 +1218,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1272,11 +1272,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1326,11 +1326,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Root")
+				(value "pt2399-core")
 			)
 			(property
 				(name "Sheetfile")
-				(value "circuits/pt2399-core/pt2399-core.kicad_sch")
+				(value "pt2399-core.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1678,7 +1678,7 @@
 		(net
 			(code "1")
 			(name "+5V")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C1")
 				(pin "1")
@@ -1705,7 +1705,7 @@
 		(net
 			(code "2")
 			(name "GND")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C1")
 				(pin "2")

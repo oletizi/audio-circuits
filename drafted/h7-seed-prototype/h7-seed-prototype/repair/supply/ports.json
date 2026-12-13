@@ -1,0 +1,41 @@
+[
+ {
+  "name": "5V_A",
+  "pins": [
+   "C59.1",
+   "C61.1",
+   "R72.1",
+   "R74.1",
+   "U15.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "5V_A_CODEC",
+  "pins": [
+   "R74.2"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C58.2",
+   "C59.2",
+   "C60.2",
+   "R73.2",
+   "U15.4",
+   "U15.9"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VIN_9V",
+  "pins": [
+   "C58.1",
+   "U15.5",
+   "U15.8"
+  ],
+  "drafted": true
+ }
+]

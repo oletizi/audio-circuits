@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "U12",
+      "libId": "h7-platform:TPS7A4901DGN",
+      "value": "TPS7A4901DGNR",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "R41",
+      "libId": "Device:R",
+      "value": "32.4K",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "R42",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "C44",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "C45",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "C46",
+      "libId": "Device:C",
+      "value": ".01uF",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "C47",
+      "libId": "Device:C",
+      "value": ".01uF",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "TP9",
+      "libId": "Connector:TestPoint",
+      "value": "TestPoint",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "R43",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    },
+    {
+      "ref": "TP10",
+      "libId": "Connector:TestPoint",
+      "value": "TestPoint",
+      "group": "Codec 5 V and PF_TRIP hold-off"
+    }
+  ],
+  "nets": [
+    {
+      "name": "5V_A_CODEC",
+      "kind": "signal",
+      "pins": [
+        "C45.1",
+        "C47.1",
+        "R41.1",
+        "TP9.1",
+        "U12.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C44.2",
+        "C45.2",
+        "C46.2",
+        "R42.2",
+        "R43.2",
+        "U12.4",
+        "U12.9"
+      ]
+    },
+    {
+      "name": "LDO_FB",
+      "kind": "signal",
+      "pins": [
+        "C47.2",
+        "R41.2",
+        "R42.1",
+        "U12.2"
+      ]
+    },
+    {
+      "name": "LDO_NR",
+      "kind": "signal",
+      "pins": [
+        "C46.1",
+        "U12.6"
+      ]
+    },
+    {
+      "name": "PF_TRIP",
+      "kind": "signal",
+      "pins": [
+        "R43.1",
+        "TP10.1"
+      ]
+    },
+    {
+      "name": "VIN_IN",
+      "kind": "signal",
+      "pins": [
+        "C44.1",
+        "U12.5",
+        "U12.8"
+      ]
+    }
+  ],
+  "noConnect": [
+    "U12.3",
+    "U12.7"
+  ],
+  "hints": {
+    "groupOrder": [
+      "Codec 5 V and PF_TRIP hold-off"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "basename": "h7-seed-bench",
+  "intent": "floorplan-intent.json",
+  "rules": "placement-rules.json",
+  "policy": "placement-policy.json",
+  "customRules": "h7-seed-bench.kicad_dru",
+  "fabFloor": "route-fab-floor.txt",
+  "projectLibraries": {
+    "h7_seed_bench": "../../../circuits/h7-seed-bench/footprints.pretty"
+  },
+  "model": "../../../circuits/h7-seed-bench/layout/model-boards.ts",
+  "modelBoard": "bench",
+  "geometry": "../../../circuits/h7-seed-bench/layout/board-geometry.ts",
+  "geometryBoard": "bench",
+  "layoutData": "../../../circuits/h7-seed-bench/layout/layout-data.ts",
+  "pourSubject": { "groundNet": "/GND", "supplyNet": "Net-(U1-OUT)", "icReference": "U1" }
+}

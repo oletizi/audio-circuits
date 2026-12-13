@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "U12",
+      "libId": "h7-platform:SN74LVC3G34DCT",
+      "value": "SN74LVC3G34DCTR",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "R55",
+      "libId": "Device:R",
+      "value": "47K",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "R56",
+      "libId": "Device:R",
+      "value": "47K",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "R57",
+      "libId": "Device:R",
+      "value": "47K",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "R58",
+      "libId": "Device:R",
+      "value": "470R",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "R59",
+      "libId": "Device:R",
+      "value": "470R",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "R60",
+      "libId": "Device:R",
+      "value": "470R",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "U13",
+      "libId": "h7-platform:SN74LVC1G34DBV",
+      "value": "SN74LVC1G34DBVR",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "R61",
+      "libId": "Device:R",
+      "value": "47K",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "C46",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "SAI domain isolation (board codec build only)"
+    },
+    {
+      "ref": "C47",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "SAI domain isolation (board codec build only)"
+    }
+  ],
+  "nets": [
+    {
+      "name": "3V3_CODEC",
+      "kind": "signal",
+      "pins": [
+        "C47.1",
+        "U13.5"
+      ]
+    },
+    {
+      "name": "3V3_D",
+      "kind": "signal",
+      "pins": [
+        "C46.1",
+        "U12.8"
+      ]
+    },
+    {
+      "name": "BCK_CODEC",
+      "kind": "signal",
+      "pins": [
+        "R57.1",
+        "U12.6"
+      ]
+    },
+    {
+      "name": "CODEC_DIN",
+      "kind": "signal",
+      "pins": [
+        "R61.1",
+        "U13.2"
+      ]
+    },
+    {
+      "name": "DOUT_CODEC",
+      "kind": "signal",
+      "pins": [
+        "R55.1",
+        "U12.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C46.2",
+        "C47.2",
+        "R55.2",
+        "R56.2",
+        "R57.2",
+        "R61.2",
+        "U12.4",
+        "U13.3"
+      ]
+    },
+    {
+      "name": "ISO_BCK",
+      "kind": "signal",
+      "pins": [
+        "R60.1",
+        "U12.2"
+      ]
+    },
+    {
+      "name": "ISO_DOUT",
+      "kind": "signal",
+      "pins": [
+        "R58.1",
+        "U12.7"
+      ]
+    },
+    {
+      "name": "ISO_LRCK",
+      "kind": "signal",
+      "pins": [
+        "R59.1",
+        "U12.5"
+      ]
+    },
+    {
+      "name": "LRCK_CODEC",
+      "kind": "signal",
+      "pins": [
+        "R56.1",
+        "U12.3"
+      ]
+    }
+  ],
+  "noConnect": [
+    "U13.1"
+  ],
+  "hints": {
+    "groupOrder": [
+      "SAI domain isolation (board codec build only)"
+    ]
+  }
+}

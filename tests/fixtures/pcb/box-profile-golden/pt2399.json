@@ -1,0 +1,256 @@
+{
+  "board": "pt2399-core routed fixture",
+  "heights": [
+    {
+      "ref": "U1",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "5.08 above its face (the main board's top face at z 0), to z 5.08 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 5.62 nominal, 4.62 net of the 1 tolerance"
+    },
+    {
+      "ref": "C2",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "7 above its face (the main board's top face at z 0), to z 7 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 3.7 nominal, 2.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "R4",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "2.5 above its face (the main board's top face at z 0), to z 2.5 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 8.2 nominal, 7.2 net of the 1 tolerance"
+    },
+    {
+      "ref": "C5",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "C12",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "C4",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "MH1",
+      "region": "board hardware",
+      "status": "hardware",
+      "detail": "pt2399-core:MountingHole_3.2mm_M3_Washer7.0mm is KiCad board-only hardware (a hole or a tab), not a part with a body"
+    },
+    {
+      "ref": "MH2",
+      "region": "board hardware",
+      "status": "hardware",
+      "detail": "pt2399-core:MountingHole_3.2mm_M3_Washer7.0mm is KiCad board-only hardware (a hole or a tab), not a part with a body"
+    },
+    {
+      "ref": "MH3",
+      "region": "board hardware",
+      "status": "hardware",
+      "detail": "pt2399-core:MountingHole_3.2mm_M3_Washer7.0mm is KiCad board-only hardware (a hole or a tab), not a part with a body"
+    },
+    {
+      "ref": "MH4",
+      "region": "board hardware",
+      "status": "hardware",
+      "detail": "pt2399-core:MountingHole_3.2mm_M3_Washer7.0mm is KiCad board-only hardware (a hole or a tab), not a part with a body"
+    },
+    {
+      "ref": "C7",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "7 above its face (the main board's top face at z 0), to z 7 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 3.7 nominal, 2.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "C13",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "C3",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "8 above its face (the main board's top face at z 0), to z 8 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 2.7 nominal, 1.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "R2",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "2.5 above its face (the main board's top face at z 0), to z 2.5 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 8.2 nominal, 7.2 net of the 1 tolerance"
+    },
+    {
+      "ref": "J1",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "8.38 above its face (the main board's top face at z 0), to z 8.38 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 2.32 nominal, 1.32 net of the 1 tolerance"
+    },
+    {
+      "ref": "R8",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "2.5 above its face (the main board's top face at z 0), to z 2.5 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 8.2 nominal, 7.2 net of the 1 tolerance"
+    },
+    {
+      "ref": "C1",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "R1",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "2.5 above its face (the main board's top face at z 0), to z 2.5 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 8.2 nominal, 7.2 net of the 1 tolerance"
+    },
+    {
+      "ref": "C11",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "C10",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "7 above its face (the main board's top face at z 0), to z 7 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 3.7 nominal, 2.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "R6",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "2.5 above its face (the main board's top face at z 0), to z 2.5 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 8.2 nominal, 7.2 net of the 1 tolerance"
+    },
+    {
+      "ref": "C6",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "C14",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "R5",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "2.5 above its face (the main board's top face at z 0), to z 2.5 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 8.2 nominal, 7.2 net of the 1 tolerance"
+    },
+    {
+      "ref": "C9",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "C8",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "4 above its face (the main board's top face at z 0), to z 4 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 6.7 nominal, 5.7 net of the 1 tolerance"
+    },
+    {
+      "ref": "R3",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "2.5 above its face (the main board's top face at z 0), to z 2.5 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 8.2 nominal, 7.2 net of the 1 tolerance"
+    },
+    {
+      "ref": "R7",
+      "region": "top face, to the panel's inner face",
+      "status": "fits",
+      "detail": "2.5 above its face (the main board's top face at z 0), to z 2.5 (test figure); the panel's inner face is at z 10.7, 9.7 net of the 1 tolerance: clears by 8.2 nominal, 7.2 net of the 1 tolerance"
+    }
+  ],
+  "volumes": [
+    {
+      "ref": "U1",
+      "volume": "over U1",
+      "status": "intersects",
+      "detail": "U1's body, z 0 to 5.08 on the top face (5.08 tall), enters over U1, z 4.5 to 12, by 0.58; the volume permits nothing (test volume)"
+    }
+  ],
+  "keptParts": [],
+  "inputs": [
+    {
+      "role": "model-partition",
+      "status": "not-declared"
+    },
+    {
+      "role": "kicad-pro",
+      "status": "present",
+      "form": "file",
+      "sha256": "1b97f38d8e9d93314bca2cd810a00dacb333a353dbd180c72d67bf804f1aaf0c"
+    },
+    {
+      "role": "kicad-dru",
+      "status": "present",
+      "form": "file",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "role": "fab-floor",
+      "status": "present",
+      "form": "file",
+      "sha256": "c4aa7bde890612928b234e9296ba37f594be9b7e5402d8acf13d6f8748c2af68"
+    },
+    {
+      "role": "intent",
+      "status": "present",
+      "form": "file",
+      "sha256": "f51d7f739ec3f56ebe30b2c0a690791c365ce1628fbfa3c6e2ac1c2ff1b39043"
+    },
+    {
+      "role": "rules",
+      "status": "present",
+      "form": "file",
+      "sha256": "2f0ecf16ef01feaa6add53e8a4deffda8ac15f36aecdb0269d5b4860c30d13c7"
+    },
+    {
+      "role": "policy",
+      "status": "present",
+      "form": "file",
+      "sha256": "f6a8542507cd32e2a797232ce4e82ea16cbb8299d144446a4b3a80a86f2170a4"
+    },
+    {
+      "role": "anchors",
+      "status": "not-declared"
+    },
+    {
+      "role": "keepouts",
+      "status": "not-declared"
+    },
+    {
+      "role": "volumes",
+      "status": "present",
+      "form": "canonical-json",
+      "sha256": "a26ec6a539d600a7e5fc48d698edda930b4c58adc2053d276947ba0ea00dad2e"
+    },
+    {
+      "role": "heights",
+      "status": "present",
+      "form": "canonical-json",
+      "sha256": "6d7cabd07eb496a5d18f8a0f122201a13d0c64b65f38809e153dca9f04f43429"
+    },
+    {
+      "role": "box",
+      "status": "present",
+      "form": "canonical-json",
+      "sha256": "b57ff56994fb513d942ed0e8b6e4aa5eca96a71edc8a0e12b3fc4634cee3f324"
+    },
+    {
+      "role": "population",
+      "status": "present",
+      "form": "canonical-json",
+      "sha256": "38fb14999a9777ba632d6c8cd5b36d6caed5e6cabfa365ccaa860bb2324e91c2"
+    }
+  ]
+}

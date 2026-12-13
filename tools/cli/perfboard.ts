@@ -31,7 +31,8 @@ import path from "node:path"
 import { isMain } from "./entrypoint.ts"
 import { checkPerfboard, type PerfboardResult, type Env } from "../perfboard/check.ts"
 import {
-  boardName, loadDeclaration, type PerfboardDeclaration,
+  boardName, loadDeclaration, loadPerfboardDeclaration,
+  type PerfboardBoardDeclaration, type PerfboardDeclaration,
 } from "../perfboard/declaration.ts"
 import {
   readPin as defaultReadPin,
@@ -44,7 +45,7 @@ import {
 } from "../perfboard/acquire.ts"
 import type { VerbDeps } from "../perfboard/verbs.ts"
 import { moduleRepoRoot } from "../perfboard/repo-root.ts"
-import { errorMessage, reportLines, resolveDirectoryFlag, safeTargets } from "./perfboard-support.ts"
+import { errorMessage, reportLines, resolveDirectoryFlag, safeTargets, validateDeclaredCircuit } from "./perfboard-support.ts"
 import {
   dispatchCuts, dispatchEdit, dispatchGuide, dispatchImport, dispatchUpdate, dispatchStripboard,
   dispatchVerorouteVerb, defaultBinaryExists,
@@ -165,7 +166,9 @@ const USAGE = [
   "                           reached the board's own clause. It is a DIAGNOSTIC",
   "                           and no number is attached to it; it costs the full",
   "                           evaluation cap per seed.",
-  "  --field sch|netlist      board-info: print only that resolved path (or an",
+  "  --validate               board-info: build the declared circuit; fail naming",
+  "                           the module and export if either does not exist.",
+  "  --field sch|netlist|kind board-info: print only that resolved path (or an",
   "                           empty line if it was not declared), for scripts.",
   "",
   "Environment:",
@@ -214,7 +217,7 @@ export interface RunCliOptions {
   readonly log?: (line: string) => void
   readonly error?: (line: string) => void
   /** Injected so the CLI is testable without a veroroute binary. */
-  readonly check?: (declaration: PerfboardDeclaration) => Promise<PerfboardResult>
+  readonly check?: (declaration: PerfboardBoardDeclaration) => Promise<PerfboardResult>
   /** Injected so `cuts`, `update`, `stripboard` and `edit` never touch a real spawn or git checkout in tests. */
   readonly verbDeps?: VerbDeps
   /** Injected so `veroroute` never reads the real process environment in tests. */
@@ -258,7 +261,7 @@ export interface RunCliOptions {
 
 async function runCheck(
   cwd: string,
-  check: (declaration: PerfboardDeclaration) => Promise<PerfboardResult>,
+  check: (declaration: PerfboardBoardDeclaration) => Promise<PerfboardResult>,
   log: (line: string) => void,
   error: (line: string) => void,
 ): Promise<number> {
@@ -273,10 +276,18 @@ async function runCheck(
 
   let failed = false
   for (const file of files) {
-    let declaration: PerfboardDeclaration | null = null
+    let declaration: PerfboardBoardDeclaration | null = null
     let result: PerfboardResult
     try {
-      declaration = loadDeclaration(file)
+      const loaded = loadDeclaration(file)
+      if (loaded.kind === "pcb") {
+        // Said out loud, never skipped silently: a pcb board has no VeroRoute layout, so this
+        // walk has nothing to check for it. This is neither an `ok` nor a FAIL and does not
+        // change the exit status; the board's own check is the make target named here.
+        log(`SKIP ${boardName(loaded)}: kind "pcb" has no VeroRoute layout; its check is make -C boards/${boardName(loaded)} check`)
+        continue
+      }
+      declaration = loadPerfboardDeclaration(file, "check")
       result = await check(declaration)
     } catch (caught) {
       failed = true
@@ -312,7 +323,7 @@ export async function runCli(argv: string[], opts: RunCliOptions = {}): Promise<
 
   const check =
     opts.check ??
-    ((declaration: PerfboardDeclaration) => checkPerfboard(declaration, { repoRoot: opts.repoRoot }))
+    ((declaration: PerfboardBoardDeclaration) => checkPerfboard(declaration, { repoRoot: opts.repoRoot }))
 
   const verb = args[0]
   if (verb === undefined || verb === "--help" || verb === "-h" || verb === "help") {
@@ -372,6 +383,8 @@ export async function runCli(argv: string[], opts: RunCliOptions = {}): Promise<
       return 1
     }
 
+    if (args.includes("--validate")) return validateDeclaredCircuit(declaration, log, error)
+
     // `--field <name>` is the machine-readable form make/board.mk uses to
     // pull SCH and NETLIST out of the declaration without reimplementing
     // this module's JSON parsing. It prints exactly one line - the resolved
@@ -388,13 +401,18 @@ export async function runCli(argv: string[], opts: RunCliOptions = {}): Promise<
         log(declaration.netlistPath ?? "")
         return 0
       }
-      error(`--field "${field ?? ""}" is not a known field. Valid fields: sch, netlist.`)
+      if (field === "kind") {
+        log(declaration.kind)
+        return 0
+      }
+      error(`--field "${field ?? ""}" is not a known field. Valid fields: sch, netlist, kind.`)
       return 1
     }
 
     log(`board:   ${boardName(declaration)}`)
     log(`circuit: ${declaration.circuitPath} (${declaration.exportName})`)
-    log(`layout:  ${declaration.vrtPath}`)
+    log(declaration.kind === "perfboard" ? `layout:  ${declaration.vrtPath}` : "layout:  none (kind pcb)")
+    log(`kind:    ${declaration.kind}`)
     if (declaration.schPath !== undefined) log(`sch:     ${declaration.schPath}`)
     if (declaration.netlistPath !== undefined) log(`netlist: ${declaration.netlistPath}`)
     return 0
@@ -434,7 +452,19 @@ export async function runCli(argv: string[], opts: RunCliOptions = {}): Promise<
   if (verb === "netlist-sync") return dispatchNetlistSync(args.slice(1), opts.netlistSyncDeps, log, error)
 
   if (verb === "schematic-notice") {
-    for (const line of schematicNoticeLines(path.join(cwd, "perfboard.json"))) log(line)
+    // `--kind` is REQUIRED and there is no default wording: the perfboard text claims a layout
+    // check ran, which is false for a pcb board, and guessing the wrong one is exactly that lie.
+    const kindIndex = args.indexOf("--kind")
+    const kind = kindIndex === -1 ? undefined : args[kindIndex + 1]
+    if (kind !== "perfboard" && kind !== "pcb") {
+      error(
+        `"schematic-notice" requires --kind perfboard|pcb (got ${kind === undefined ? "none" : `"${kind}"`}). ` +
+          "make/board.mk passes the declaration's kind; it is not defaulted because the two kinds' " +
+          "notices say different things about which check ran.",
+      )
+      return 1
+    }
+    for (const line of schematicNoticeLines(path.join(cwd, "perfboard.json"), kind)) log(line)
     return 0
   }
 

@@ -1,0 +1,11 @@
+board.kicad_pcb: KiCad 10's empty board (../pt2399-core-empty/pt2399-core.kicad_pcb) with five asymmetric
+surface-mount footprints copied byte for byte from the h7 Seed bench board as committed at 79604731: U8
+(TSSOP-28), U12 (SSOP-8), U11 and Q2 (SOT-23 variants) and U13 (SOT-23-5). Made by make.py:
+
+    git show 79604731:drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_pcb > old.kicad_pcb
+    python3 -I tests/fixtures/pcb/back-side-pads/make.py old.kicad_pcb \
+        tests/fixtures/pcb/pt2399-core-empty/pt2399-core.kicad_pcb tests/fixtures/pcb/back-side-pads/board.kicad_pcb
+
+The owner's G343 took the board codec's path, these parts among it, off the bench board, so
+tests/pcb/pour-read-pads-back.test.ts reads them from here. Their pads' nets are the bench's names at that
+commit; nothing here is a board anyone builds.

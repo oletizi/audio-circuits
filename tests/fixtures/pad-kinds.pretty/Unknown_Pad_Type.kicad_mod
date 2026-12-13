@@ -1,0 +1,23 @@
+(footprint "Unknown_Pad_Type"
+	(version 20260206)
+	(generator "pad_kinds_fixture")
+	(layer "F.Cu")
+	(descr "Test fixture for footprintPadKinds (tests/kicad/footprint-pads.test.ts): two unplated holes and one KiCad connect pad, a type footprintPadKinds does not classify. Not a real part.")
+	(pad "" np_thru_hole circle
+		(at -2 0)
+		(size 1 1)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "" np_thru_hole circle
+		(at 2 0)
+		(size 1 1)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "1" connect rect
+		(at 0 0)
+		(size 1 2)
+		(layers "F.Cu" "F.Mask")
+	)
+)

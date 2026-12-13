@@ -1,0 +1,587 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "R83",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R84",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R85",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "C72",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R86",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R87",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R88",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "C73",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R89",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R90",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R91",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "C74",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R92",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R93",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R94",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "C75",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R95",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R96",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R97",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "C76",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R98",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R99",
+      "libId": "Device:R",
+      "value": "1K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R100",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "C77",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R101",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "C78",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R102",
+      "libId": "Device:R",
+      "value": "1.2K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R103",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "C79",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R104",
+      "libId": "Device:R",
+      "value": "1.2K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "D8",
+      "libId": "Device:LED",
+      "value": "WP7113ID",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R105",
+      "libId": "Device:R",
+      "value": "100R",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "Q3",
+      "libId": "Transistor_FET:Q_NMOS_SGD",
+      "value": "TN0702N3-G",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R106",
+      "libId": "Device:R",
+      "value": "100R",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R107",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "D9",
+      "libId": "Device:LED",
+      "value": "WP7113ID",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R108",
+      "libId": "Device:R",
+      "value": "100R",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "Q4",
+      "libId": "Transistor_FET:Q_NMOS_SGD",
+      "value": "TN0702N3-G",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R109",
+      "libId": "Device:R",
+      "value": "100R",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "R110",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "J27",
+      "libId": "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN",
+      "value": "POS1",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "J28",
+      "libId": "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN",
+      "value": "POS2",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "J29",
+      "libId": "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN",
+      "value": "POS3",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "J30",
+      "libId": "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN",
+      "value": "POS4",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "J31",
+      "libId": "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN",
+      "value": "POS5",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "J32",
+      "libId": "h7_seed_bench:Junction_1x04_P2.54mm_GND-NODE-VREF-BTN",
+      "value": "POS6",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "J33",
+      "libId": "h7_seed_bench:Junction_1x02_P2.54mm_SW-GND",
+      "value": "FSW1",
+      "group": "Control positions, footswitches and LEDs"
+    },
+    {
+      "ref": "J34",
+      "libId": "h7_seed_bench:Junction_1x02_P2.54mm_SW-GND",
+      "value": "FSW2",
+      "group": "Control positions, footswitches and LEDs"
+    }
+  ],
+  "nets": [
+    {
+      "name": "3V3_PU",
+      "kind": "signal",
+      "pins": [
+        "R101.1",
+        "R103.1",
+        "R83.1",
+        "R86.1",
+        "R89.1",
+        "R92.1",
+        "R95.1",
+        "R98.1"
+      ]
+    },
+    {
+      "name": "FSW1_SW",
+      "kind": "signal",
+      "pins": [
+        "C78.1",
+        "J33.SW",
+        "R101.2",
+        "R102.1"
+      ]
+    },
+    {
+      "name": "FSW2_SW",
+      "kind": "signal",
+      "pins": [
+        "C79.1",
+        "J34.SW",
+        "R103.2",
+        "R104.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C72.2",
+        "C73.2",
+        "C74.2",
+        "C75.2",
+        "C76.2",
+        "C77.2",
+        "C78.2",
+        "C79.2",
+        "J27.GND",
+        "J28.GND",
+        "J29.GND",
+        "J30.GND",
+        "J31.GND",
+        "J32.GND",
+        "J33.GND",
+        "J34.GND",
+        "Q3.1",
+        "Q4.1",
+        "R107.2",
+        "R110.2",
+        "R84.2",
+        "R87.2",
+        "R90.2",
+        "R93.2",
+        "R96.2",
+        "R99.2"
+      ]
+    },
+    {
+      "name": "LED1_A",
+      "kind": "signal",
+      "pins": [
+        "D8.2",
+        "R105.2"
+      ]
+    },
+    {
+      "name": "LED1_G",
+      "kind": "signal",
+      "pins": [
+        "Q3.2",
+        "R106.2",
+        "R107.1"
+      ]
+    },
+    {
+      "name": "LED1_K",
+      "kind": "signal",
+      "pins": [
+        "D8.1",
+        "Q3.3"
+      ]
+    },
+    {
+      "name": "LED2_A",
+      "kind": "signal",
+      "pins": [
+        "D9.2",
+        "R108.2"
+      ]
+    },
+    {
+      "name": "LED2_G",
+      "kind": "signal",
+      "pins": [
+        "Q4.2",
+        "R109.2",
+        "R110.1"
+      ]
+    },
+    {
+      "name": "LED2_K",
+      "kind": "signal",
+      "pins": [
+        "D9.1",
+        "Q4.3"
+      ]
+    },
+    {
+      "name": "POS1",
+      "kind": "signal",
+      "pins": [
+        "C72.1",
+        "R85.2"
+      ]
+    },
+    {
+      "name": "POS1_BTN",
+      "kind": "signal",
+      "pins": [
+        "J27.BTN",
+        "R84.1"
+      ]
+    },
+    {
+      "name": "POS1_NODE",
+      "kind": "signal",
+      "pins": [
+        "J27.NODE",
+        "R83.2",
+        "R85.1"
+      ]
+    },
+    {
+      "name": "POS2",
+      "kind": "signal",
+      "pins": [
+        "C73.1",
+        "R88.2"
+      ]
+    },
+    {
+      "name": "POS2_BTN",
+      "kind": "signal",
+      "pins": [
+        "J28.BTN",
+        "R87.1"
+      ]
+    },
+    {
+      "name": "POS2_NODE",
+      "kind": "signal",
+      "pins": [
+        "J28.NODE",
+        "R86.2",
+        "R88.1"
+      ]
+    },
+    {
+      "name": "POS3",
+      "kind": "signal",
+      "pins": [
+        "C74.1",
+        "R91.2"
+      ]
+    },
+    {
+      "name": "POS3_BTN",
+      "kind": "signal",
+      "pins": [
+        "J29.BTN",
+        "R90.1"
+      ]
+    },
+    {
+      "name": "POS3_NODE",
+      "kind": "signal",
+      "pins": [
+        "J29.NODE",
+        "R89.2",
+        "R91.1"
+      ]
+    },
+    {
+      "name": "POS4",
+      "kind": "signal",
+      "pins": [
+        "C75.1",
+        "R94.2"
+      ]
+    },
+    {
+      "name": "POS4_BTN",
+      "kind": "signal",
+      "pins": [
+        "J30.BTN",
+        "R93.1"
+      ]
+    },
+    {
+      "name": "POS4_NODE",
+      "kind": "signal",
+      "pins": [
+        "J30.NODE",
+        "R92.2",
+        "R94.1"
+      ]
+    },
+    {
+      "name": "POS5",
+      "kind": "signal",
+      "pins": [
+        "C76.1",
+        "R97.2"
+      ]
+    },
+    {
+      "name": "POS5_BTN",
+      "kind": "signal",
+      "pins": [
+        "J31.BTN",
+        "R96.1"
+      ]
+    },
+    {
+      "name": "POS5_NODE",
+      "kind": "signal",
+      "pins": [
+        "J31.NODE",
+        "R95.2",
+        "R97.1"
+      ]
+    },
+    {
+      "name": "POS6",
+      "kind": "signal",
+      "pins": [
+        "C77.1",
+        "R100.2"
+      ]
+    },
+    {
+      "name": "POS6_BTN",
+      "kind": "signal",
+      "pins": [
+        "J32.BTN",
+        "R99.1"
+      ]
+    },
+    {
+      "name": "POS6_NODE",
+      "kind": "signal",
+      "pins": [
+        "J32.NODE",
+        "R100.1",
+        "R98.2"
+      ]
+    },
+    {
+      "name": "VREF_A",
+      "kind": "signal",
+      "pins": [
+        "J27.VREF",
+        "J28.VREF",
+        "J29.VREF",
+        "J30.VREF",
+        "J31.VREF",
+        "J32.VREF"
+      ]
+    },
+    {
+      "name": "V_LED",
+      "kind": "signal",
+      "pins": [
+        "R105.1",
+        "R108.1"
+      ]
+    }
+  ],
+  "noConnect": [],
+  "hints": {
+    "groupOrder": [
+      "Control positions, footswitches and LEDs"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# Versions of the engine's Python dependencies, from the build the engine was
+# proven with. The engine's requirements.txt only gives lower bounds, so
+# without this file a rebuild takes whatever is newest. tools/krt/acquire.ts
+# passes this file to pip with -c. Changing a pin is a deliberate edit.
+numpy==2.5.4
+scipy==1.18.1
+shapely==2.2.0

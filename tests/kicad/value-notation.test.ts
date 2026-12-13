@@ -34,8 +34,8 @@ test("resistances are expressed in uppercase K", () => {
 test("decades the board does not exercise are refused, not guessed", () => {
   // Both ends widened independently, so the refusals moved outwards: 470R and
   // 2M are now inside the proven range and only these remain outside it.
-  expect(() => valueFor(resistor(0.5))).toThrow(/1R.*10M/s)
-  expect(() => valueFor(resistor(1e7))).toThrow(/1R.*10M/s)
+  expect(() => valueFor(resistor(0.05))).toThrow(/100mR.*22M/s)
+  expect(() => valueFor(resistor(2.3e7))).toThrow(/100mR.*22M/s)
   expect(() => valueFor(capacitor(2e-3))).toThrow(/1pF.*1000uF/s)
 })
 
@@ -54,14 +54,21 @@ test("capacitor boundary: highest accepted value just below 1000uF formats", () 
   expect(valueFor(capacitor(9.99e-4))).toBe("999uF")
 })
 
-test("resistor boundaries: 1k formats, the K/M boundary is 1M, 10M refuses", () => {
+test("resistor boundaries: 1k formats, the K/M boundary is 1M, 10M and 22M format and above 22M refuses", () => {
   expect(valueFor(resistor(1000))).toBe("1K")
   expect(valueFor(resistor(999000))).toBe("999K")
   // The K/M boundary sits at 1M, and 999K is the last value spelled in K.
   expect(valueFor(resistor(999000))).toBe("999K")
   expect(valueFor(resistor(1e6))).toBe("1M")
   expect(valueFor(resistor(1.5e6))).toBe("1.5M")
-  expect(() => valueFor(resistor(1e7))).toThrow(/1R.*10M/s)
+  // 10M is the h7 pedal's expression-tip resistor to GND (schematic-checklist.md:196).
+  expect(valueFor(resistor(1e7))).toBe("10M")
+  // 22M is the h7 pedal's input pull-down R_PD (schematic-checklist.md:153, AIO-03), the top of the range.
+  expect(valueFor(resistor(1.25e7))).toBe("12.5M")
+  expect(valueFor(resistor(1.5e7))).toBe("15M")
+  expect(valueFor(resistor(2.2e7))).toBe("22M")
+  expect(() => valueFor(resistor(2.21e7))).toThrow(/up to and including 22M/)
+  expect(() => valueFor(resistor(2.3e7))).toThrow(/up to and including 22M/)
 })
 
 test("an IC's value is its manufacturer part number", () => {
@@ -116,15 +123,22 @@ test("resistance below one kilohm keeps its ohms spelling", () => {
   expect(valueFor(twoPin("R2", "resistor", { ohms: 1 }))).toBe("1R")
 })
 
-test("exactly zero ohms is a wire link, spelled 0R, and the band above it stays refused", () => {
+test("exactly zero ohms is a wire link, spelled 0R; negative refuses", () => {
   // A stand-in derived at a control's end stop carries ideal shorts as components, so a
   // Pultec section board holds 0R resistors - a jumper or a wire across two pads. Zero
-  // is admitted as its own case, NOT by lowering the floor: 0.5R would render ".5R",
-  // a spelling nothing has been checked against.
+  // is admitted as its own case. The band below 1R is RKM-spelled (next test), never ".5R".
   expect(valueFor(twoPin("R6", "resistor", { ohms: 0 }))).toBe("0R")
-  expect(() => valueFor(twoPin("R7", "resistor", { ohms: 0.5 }))).toThrow(/1R.*10M/s)
-  expect(() => valueFor(twoPin("R8", "resistor", { ohms: 0.999 }))).toThrow(/1R.*10M/s)
-  expect(() => valueFor(twoPin("R9", "resistor", { ohms: -0.5 }))).toThrow(/1R.*10M/s)
+  expect(() => valueFor(twoPin("R9", "resistor", { ohms: -0.5 }))).toThrow(/100mR.*22M/s)
+})
+
+test("a resistance from 100 mOhm up to 1 ohm is spelled in RKM, 0R22, never .22R", () => {
+  // The h7 module's R_DAMP 0.22 ohm (power.md:270) and R_VDDA_DAMP 0.30 ohm (CR-MODULE-VDDA-BANK).
+  // RKM (IEC 60062) is the spelling parseValue already reads back.
+  expect(valueFor(twoPin("R7", "resistor", { ohms: 0.22 }))).toBe("0R22")
+  expect(valueFor(twoPin("R8", "resistor", { ohms: 0.3 }))).toBe("0R3")
+  expect(valueFor(twoPin("R10", "resistor", { ohms: 0.1 }))).toBe("0R1")
+  expect(valueFor(twoPin("R11", "resistor", { ohms: 0.5 }))).toBe("0R5")
+  expect(() => valueFor(twoPin("R12", "resistor", { ohms: 0.05 }))).toThrow(/100mR.*22M/s)
 })
 
 test("resistance at or above one kilohm is unchanged by this task", () => {
@@ -264,4 +278,59 @@ test("an mpn spelled exactly as the symbol's part name answers TRUE: the predica
 test("an unqualified symbol name has no library prefix to strip", () => {
   expect(valueIsSymbolPartName("Jumper_2_Open", "Jumper_2_Open")).toBe(true)
   expect(valueIsSymbolPartName("Jumper_2_Open", "Jumper:Jumper_2_Open")).toBe(false)
+})
+
+test("a stated part.value is the value of a part with no electrical quantity, ahead of mpn and symbol", () => {
+  expect(valueFor({
+    id: "fuse", kind: "ic", parameters: {}, pins: {}, units: [],
+    part: { symbol: "Device:Fuse", value: "0.75A hold" },
+  })).toBe("0.75A hold")
+  expect(valueFor({
+    id: "fuse", kind: "ic", parameters: {}, pins: {}, units: [],
+    part: { mpn: "SOME-PTC", symbol: "Device:Fuse", value: "0.75A hold" },
+  })).toBe("0.75A hold")
+})
+
+test("part.value on a part whose value comes from its parameters refuses", () => {
+  expect(() => valueFor({ ...resistor(1000), part: { symbol: "Device:R", value: "2k" } }))
+    .toThrow(/derived from its parameters/)
+})
+
+function bead(symbol: string, beadImpedance?: { ohms: number; hertz: number }): Component {
+  return {
+    ...twoPin("FB1", "inductor", { henries: 2.6e-7 }),
+    part: { mpn: "BLM21PG221SN1D", symbol, ...(beadImpedance !== undefined ? { beadImpedance } : {}) },
+  }
+}
+
+test("a ferrite bead's value is its rated impedance, never henries", () => {
+  expect(valueFor(bead("Device:FerriteBead", { ohms: 220, hertz: 100e6 }))).toBe("220R@100MHz")
+  expect(valueFor(bead("Device:FerriteBead_Small", { ohms: 1000, hertz: 100e6 }))).toBe("1K@100MHz")
+})
+
+test("a ferrite bead with no rated impedance refuses, naming the part", () => {
+  expect(() => valueFor(bead("Device:FerriteBead"))).toThrow(/FB1.*beadImpedance/s)
+})
+
+test("a rated impedance on a part that is not a bead refuses", () => {
+  const notBead: Component = { ...twoPin("L9", "inductor", { henries: 0.1 }), part: { symbol: "Device:L", beadImpedance: { ohms: 220, hertz: 100e6 } } }
+  expect(() => valueFor(notBead)).toThrow(/L9.*beadImpedance/s)
+})
+
+test("a rated impedance on a resistor, a capacitor or a part.value part refuses, not formatted silently", () => {
+  const rating = { ohms: 220, hertz: 100e6 }
+  const r: Component = { ...resistor(1000), part: { symbol: "Device:R", beadImpedance: rating } }
+  expect(() => valueFor(r)).toThrow(/beadImpedance/)
+  const c: Component = { ...twoPin("C9", "capacitor", { farads: 1e-7 }), part: { symbol: "Device:C", beadImpedance: rating } }
+  expect(() => valueFor(c)).toThrow(/C9.*beadImpedance/s)
+  const stated: Component = {
+    id: "U9", kind: "ic", parameters: {}, pins: {}, units: [],
+    part: { mpn: "X", symbol: "Device:Fuse", value: "0.75A hold", beadImpedance: rating },
+  }
+  expect(() => valueFor(stated)).toThrow(/U9.*beadImpedance/s)
+})
+
+test("a non-bead inductor still formats from henries", () => {
+  const l: Component = { ...twoPin("L10", "inductor", { henries: 0.22 }), part: { symbol: "Device:L" } }
+  expect(valueFor(l)).toBe("220mH")
 })

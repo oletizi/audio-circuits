@@ -1,6 +1,7 @@
 import { test, expect } from "bun:test"
 import { circuit } from "../../lib/model/builder.ts"
 import { NC } from "../../lib/model/types.ts"
+import { isPrefixedBy, localName, prefixedName } from "../../lib/model/include.ts"
 
 const divider = () =>
   circuit()
@@ -175,4 +176,23 @@ test("package pins are renamed: bound takes parent net, unbound gains prefix", (
   // Unit pins also renamed as expected
   expect(component?.units[0]?.pins["in+"]).toEqual({ kind: "net", net: "sig_in" })
   expect(component?.units[0]?.pins["out"]).toEqual({ kind: "net", net: "sig_out" })
+})
+
+test("prefixedName is the name include() gives a block's id or private net, and localName inverts it", () => {
+  const net = circuit().resistor("r", "1k", { a: "X", b: "Y" }).resistor("r2", "1k", { a: "Y", b: "X" }).port("x", "X").done()
+  const parent = circuit().include("blk", net, { x: "X" }).resistor("load", "1k", { a: "X", b: "OUT" }).port("out", "OUT").done()
+  const included = parent.components.find((c) => c.id === prefixedName("blk", "r"))
+  expect(included?.units[0]?.pins.b).toEqual({ kind: "net", net: prefixedName("blk", "Y") })
+  expect(prefixedName("blk", "Y")).toBe("blk_Y")
+  expect(localName("blk", "blk_Y")).toBe("Y")
+  expect(isPrefixedBy("blk", "blk_Y")).toBe(true)
+  expect(isPrefixedBy("blk", "blk_")).toBe(false)
+  expect(isPrefixedBy("blk", "blkY")).toBe(false)
+})
+
+test("the prefix helpers refuse an empty prefix, an empty local name and a name outside the block", () => {
+  expect(() => prefixedName("", "r")).toThrow("empty prefix")
+  expect(() => prefixedName("blk", "")).toThrow("empty local name")
+  expect(() => isPrefixedBy("", "blk_Y")).toThrow("empty prefix")
+  expect(() => localName("blk", "other_Y")).toThrow('is not a name in block "blk"')
 })

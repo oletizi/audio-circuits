@@ -1,0 +1,15 @@
+{
+ "CODEC_OUT_L": "(stroke (width 0.254) (type default) (color 30 90 200 1))",
+ "CODEC_OUT_R": "(stroke (width 0.254) (type default) (color 30 90 200 1))",
+ "GND": "(stroke (width 0.254) (type default))",
+ "OUT_AM_L": "(stroke (width 0.254) (type default) (color 130 50 170 1))",
+ "OUT_AM_R": "(stroke (width 0.254) (type default) (color 130 50 170 1))",
+ "OUT_AP_L": "(stroke (width 0.254) (type default) (color 130 50 170 1))",
+ "OUT_AP_R": "(stroke (width 0.254) (type default) (color 130 50 170 1))",
+ "OUT_INV_L": "(stroke (width 0.254) (type default) (color 130 50 170 1))",
+ "OUT_INV_R": "(stroke (width 0.254) (type default) (color 130 50 170 1))",
+ "OUT_NI_L": "(stroke (width 0.254) (type default) (color 130 50 170 1))",
+ "OUT_NI_R": "(stroke (width 0.254) (type default) (color 130 50 170 1))",
+ "VA_PROTO": "(stroke (width 0.254) (type default))",
+ "VMID_PROTO": "(stroke (width 0.254) (type default))"
+}

@@ -1,0 +1,59 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "h7-seed-bench.kicad_sch",
+ "ops": [
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1500,
+    700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "place_pwr_flag",
+   "at": [
+    1500,
+    700
+   ],
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_9V",
+   "at": [
+    7450,
+    700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "place_pwr_flag",
+   "at": [
+    7450,
+    700
+   ],
+   "rotation": 0
+  },
+  {
+   "op": "place_pwr_flag",
+   "at": [
+    1500,
+    4500
+   ],
+   "rotation": 180
+  },
+  {
+   "op": "place_pwr_flag",
+   "at": [
+    7450,
+    1600
+   ],
+   "rotation": 180
+  }
+ ]
+}

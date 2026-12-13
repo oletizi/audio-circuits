@@ -1,0 +1,43 @@
+[
+ {
+  "name": "5V_A_CODEC",
+  "pins": [
+   "C45.1",
+   "C47.1",
+   "R41.1",
+   "TP9.1",
+   "U12.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C44.2",
+   "C45.2",
+   "C46.2",
+   "R42.2",
+   "R43.2",
+   "U12.4",
+   "U12.9"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "PF_TRIP",
+  "pins": [
+   "R43.1",
+   "TP10.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VIN_IN",
+  "pins": [
+   "C44.1",
+   "U12.5",
+   "U12.8"
+  ],
+  "drafted": true
+ }
+]

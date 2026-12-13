@@ -1,0 +1,133 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "audio_in.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "7cdabbc4-d4b8-58ef-af08-264eef9c0c14"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_IN_L",
+   "at": [
+    6300,
+    3200
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "d2a879ef-1cb4-5b0d-9bc2-e68bb43c1807"
+  },
+  {
+   "op": "add_net_label",
+   "name": "CODEC_IN_R",
+   "at": [
+    6300,
+    5400
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "25bbce17-914d-58f7-8d2e-777004b32d8a"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_IN_L",
+   "at": [
+    1000,
+    2600
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "426eae38-8956-5213-9058-7706b125e69e"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_IN_R",
+   "at": [
+    1000,
+    4800
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "c690c538-0281-5d40-8def-736bf4d7d0a5"
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1000,
+    3400
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "0b951f30-becd-546e-8c6c-fa7bc5dbe21b"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_IN_L",
+   "at": [
+    8550,
+    2000
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "bf57d827-b587-5aab-a3be-d6a32387c540"
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_IN_R",
+   "at": [
+    8550,
+    4200
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "f033f82f-1f4b-5cbb-9c56-03a3c06739ed"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VA_PROTO",
+   "at": [
+    5700,
+    5900
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "337ba20b-e3b6-54ac-9c63-8685f4379b8c"
+  },
+  {
+   "op": "add_net_label",
+   "name": "VMID_PROTO",
+   "at": [
+    3400,
+    1500
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  }
+ ]
+}

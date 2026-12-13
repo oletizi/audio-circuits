@@ -1,0 +1,76 @@
+[
+ {
+  "name": "CODEC_OUT_L",
+  "pins": [
+   "C64.2",
+   "R77.2",
+   "U16.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "CODEC_OUT_R",
+  "pins": [
+   "C68.2",
+   "R81.2",
+   "U16.7"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C70.2",
+   "C71.2",
+   "U16.4"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VA_PROTO",
+  "pins": [
+   "C70.1",
+   "C71.1",
+   "U16.8"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VMID_PROTO",
+  "pins": [
+   "C65.2",
+   "C69.2",
+   "R78.2",
+   "R82.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "VOUTL+",
+  "pins": [
+   "C62.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "VOUTL-",
+  "pins": [
+   "C63.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "VOUTR+",
+  "pins": [
+   "C66.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "VOUTR-",
+  "pins": [
+   "C67.1"
+  ],
+  "drafted": false
+ }
+]

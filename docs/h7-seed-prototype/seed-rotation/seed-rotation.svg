@@ -1,0 +1,541 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1995.8" height="1188.5" viewBox="0 0 1995.8 1188.5" font-family="Helvetica, Arial, sans-serif"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff" fill-opacity="0.55"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8a1c1c" stroke-width="1.6"/></pattern></defs><rect width="1995.8" height="1188.5" fill="#ffffff"/>
+<text x="40.0" y="40.0" text-anchor="start" font-size="24" font-weight="700" fill="#1b1b1b">Seed orientation and the USB-C plug, seen from below</text>
+<text x="40.0" y="64.0" text-anchor="start" font-size="13" font-weight="400" fill="#1b1b1b">The Seed and its sockets J1, J2 are turned about the Seed's plan centre (56.20, 20.87). Angles count counter-clockwise as seen from above, which is clockwise in these views from below.</text>
+<text x="40.0" y="82.0" text-anchor="start" font-size="13" font-weight="400" fill="#1b1b1b">Plug space: 12.85 wide, 7.00 tall (z -15.87 to -8.87), 35.00 long from the socket mouth. "Free" is the straight length before the first part body or wall in that z band.</text>
+<text x="40.0" y="100.0" text-anchor="start" font-size="13" font-weight="400" fill="#1b1b1b">Every view: back plate off, looking up at the main board. Left and right are swapped: the left wall is on the right of each view. Panel parts do not move.</text>
+<clipPath id="v0"><rect x="40.0" y="140.0" width="445.9" height="359.2"/></clipPath>
+<g clip-path="url(#v0)">
+<rect x="40.0" y="140.0" width="445.9" height="359.2" fill="#ffffff"/>
+<polygon points="421.9,174.8 333.2,174.8 333.2,173.7 297.4,173.7 297.4,174.8 273.5,174.8 273.5,173.5 260.2,173.5 260.2,174.8 245.3,174.8 245.3,173.5 232.0,173.5 232.0,174.8 225.9,174.8 225.9,173.5 212.6,173.5 212.6,174.8 197.7,174.8 197.7,173.5 184.4,173.5 184.4,174.8 104.0,174.8 104.0,204.0 76.5,204.0 76.5,435.2 104.0,435.2 104.0,462.7 421.9,462.7 421.9,435.2 449.4,435.2 449.4,204.0 421.9,204.0" fill="#e9edf2" stroke="#3b5775" stroke-width="1.2"/>
+<polygon points="462.1,163.8 454.5,163.8 454.5,475.4 462.1,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="71.5,163.8 63.8,163.8 63.8,475.4 71.5,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="462.1,163.8 63.8,163.8 63.8,171.4 462.1,171.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="462.1,467.8 63.8,467.8 63.8,475.4 462.1,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<circle cx="357.6" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="263.0" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="168.3" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="357.6" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="263.0" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="168.3" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<polygon points="466.4,206.4 372.8,206.4 372.8,275.2 466.4,275.2" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="464.7,209.9 384.4,209.9 384.4,271.8 464.7,271.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="384.4,226.0 374.5,226.0 374.5,255.6 384.4,255.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="466.4,273.7 372.8,273.7 372.8,342.5 466.4,342.5" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="464.7,277.2 384.4,277.2 384.4,339.1 464.7,339.1" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="384.4,293.3 374.5,293.3 374.5,322.9 384.4,322.9" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="466.4,341.1 372.8,341.1 372.8,409.8 466.4,409.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="464.7,344.5 384.4,344.5 384.4,406.4 464.7,406.4" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="384.4,360.7 374.5,360.7 374.5,390.2 384.4,390.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="153.2,206.4 59.5,206.4 59.5,275.2 153.2,275.2" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="141.5,209.9 61.3,209.9 61.3,271.8 141.5,271.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="151.5,226.0 141.5,226.0 141.5,255.6 151.5,255.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="153.2,273.7 59.5,273.7 59.5,342.5 153.2,342.5" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="141.5,277.2 61.3,277.2 61.3,339.1 141.5,339.1" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="151.5,293.3 141.5,293.3 141.5,322.9 151.5,322.9" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="123.0,348.3 69.8,348.3 69.8,386.3 123.0,386.3" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="120.1,349.9 71.5,349.9 71.5,380.5 120.1,380.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="412.8,176.1 377.1,176.1 377.1,200.9 412.8,200.9" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="412.0,177.4 378.0,177.4 378.0,199.5 412.0,199.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="148.8,176.1 113.1,176.1 113.1,200.9 148.8,200.9" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="147.9,177.4 114.0,177.4 114.0,199.5 147.9,199.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="408.6,411.1 327.0,411.1 327.0,462.1 408.6,462.1" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="198.9,411.1 117.3,411.1 117.3,462.1 198.9,462.1" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="350.4,273.0 350.4,211.8 176.5,211.8 176.5,273.0" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.1"/>
+<polygon points="354.8,257.1 354.8,227.7 334.8,227.7 334.8,257.1" fill="#dcdcdc" stroke="#1b1b1b" stroke-width="1"/>
+<polygon points="349.8,212.1 177.1,212.1 177.1,220.7 349.8,220.7" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="349.8,263.9 177.1,263.9 177.1,272.5 349.8,272.5" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="473.8,220.6 354.8,220.6 354.8,264.2 473.8,264.2" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.2"/>
+<polygon points="464.7,220.6 384.4,220.6 384.4,264.2 464.7,264.2" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="384.4,226.0 374.5,226.0 374.5,255.6 384.4,255.6" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="473.8,220.6 454.5,220.6 454.5,264.2 473.8,264.2" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="357.4,207.8 170.5,207.8 170.5,395.2 357.4,395.2" fill="none" stroke="#1f3f8f" stroke-width="1.4" stroke-dasharray="7 4"/>
+</g>
+<rect x="40.0" y="140.0" width="445.9" height="359.2" fill="none" stroke="#999999" stroke-width="0.8"/>
+<text x="424.6" y="243.8" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J6</text>
+<text x="424.6" y="311.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J7</text>
+<text x="424.6" y="378.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J16</text>
+<text x="101.4" y="243.8" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="101.4" y="311.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="95.8" y="368.3" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="395.0" y="191.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K2</text>
+<text x="130.9" y="191.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="367.8" y="439.6" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW1</text>
+<text x="158.1" y="439.6" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW2</text>
+<text x="263.4" y="246.4" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<text x="491.9" y="319.6" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(90 491.9 319.6)">left wall</text>
+<text x="36.0" y="319.6" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(-90 36.0 319.6)">right wall</text>
+<text x="263.0" y="136.0" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">rear wall</text>
+<text x="263.0" y="511.2" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">front wall</text>
+<text x="40.0" y="531.2" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">0°: the USB-C mouth faces the left wall</text>
+<text x="40.0" y="548.2" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Straight plug: 5.79 free, then the J6 rear tab</text>
+<text x="40.0" y="564.2" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Full 35.00 overmold fits: no.  Our module fits: yes</text>
+<clipPath id="v45"><rect x="529.9" y="140.0" width="445.9" height="359.2"/></clipPath>
+<g clip-path="url(#v45)">
+<rect x="529.9" y="140.0" width="445.9" height="359.2" fill="#ffffff"/>
+<polygon points="911.9,174.8 823.2,174.8 823.2,173.7 787.3,173.7 787.3,174.8 763.4,174.8 763.4,173.5 750.2,173.5 750.2,174.8 735.2,174.8 735.2,173.5 721.9,173.5 721.9,174.8 715.8,174.8 715.8,173.5 702.6,173.5 702.6,174.8 687.6,174.8 687.6,173.5 674.3,173.5 674.3,174.8 594.0,174.8 594.0,204.0 566.5,204.0 566.5,435.2 594.0,435.2 594.0,462.7 911.9,462.7 911.9,435.2 939.3,435.2 939.3,204.0 911.9,204.0" fill="#e9edf2" stroke="#3b5775" stroke-width="1.2"/>
+<polygon points="952.1,163.8 944.4,163.8 944.4,475.4 952.1,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="561.4,163.8 553.7,163.8 553.7,475.4 561.4,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="952.1,163.8 553.7,163.8 553.7,171.4 952.1,171.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="952.1,467.8 553.7,467.8 553.7,475.4 952.1,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<circle cx="847.5" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="752.9" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="658.3" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="847.5" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="752.9" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="658.3" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<polygon points="956.3,206.4 862.7,206.4 862.7,275.2 956.3,275.2" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="954.6,209.9 874.4,209.9 874.4,271.8 954.6,271.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="874.4,226.0 864.4,226.0 864.4,255.6 874.4,255.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="956.3,273.7 862.7,273.7 862.7,342.5 956.3,342.5" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="954.6,277.2 874.4,277.2 874.4,339.1 954.6,339.1" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="874.4,293.3 864.4,293.3 864.4,322.9 874.4,322.9" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="956.3,341.1 862.7,341.1 862.7,409.8 956.3,409.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="954.6,344.5 874.4,344.5 874.4,406.4 954.6,406.4" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="874.4,360.7 864.4,360.7 864.4,390.2 874.4,390.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="643.1,206.4 549.5,206.4 549.5,275.2 643.1,275.2" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="631.5,209.9 551.2,209.9 551.2,271.8 631.5,271.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="641.4,226.0 631.5,226.0 631.5,255.6 641.4,255.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="643.1,273.7 549.5,273.7 549.5,342.5 643.1,342.5" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="631.5,277.2 551.2,277.2 551.2,339.1 631.5,339.1" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="641.4,293.3 631.5,293.3 631.5,322.9 641.4,322.9" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="612.9,348.3 559.7,348.3 559.7,386.3 612.9,386.3" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="610.0,349.9 561.4,349.9 561.4,380.5 610.0,380.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="902.8,176.1 867.1,176.1 867.1,200.9 902.8,200.9" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="901.9,177.4 867.9,177.4 867.9,199.5 901.9,199.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="638.7,176.1 603.0,176.1 603.0,200.9 638.7,200.9" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="637.9,177.4 603.9,177.4 603.9,199.5 637.9,199.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="898.5,411.1 816.9,411.1 816.9,462.1 898.5,462.1" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="688.9,411.1 607.3,411.1 607.3,462.1 688.9,462.1" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="793.2,325.5 836.5,282.3 713.5,159.3 670.2,202.6" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.1"/>
+<polygon points="807.6,317.4 828.4,296.6 814.2,282.5 793.4,303.2" fill="#dcdcdc" stroke="#1b1b1b" stroke-width="1"/>
+<polygon points="835.9,282.1 713.8,159.9 707.7,166.0 829.8,288.2" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="799.3,318.7 677.1,196.6 671.0,202.7 793.2,324.8" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="917.6,375.7 833.4,291.6 802.5,322.5 886.7,406.6" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.2"/>
+<polygon points="880.9,339.1 874.4,332.5 874.4,339.1" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="864.8,322.9 864.4,322.6 864.4,322.9" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="917.6,375.7 886.4,344.5 874.4,344.5 874.4,394.3 886.5,406.4 886.9,406.4" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="874.4,360.7 864.4,360.7 864.4,384.4 870.3,390.2 874.4,390.2" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="844.3,284.4 712.1,152.3 579.6,284.8 711.8,416.9" fill="none" stroke="#1f3f8f" stroke-width="1.4" stroke-dasharray="7 4"/>
+</g>
+<rect x="529.9" y="140.0" width="445.9" height="359.2" fill="none" stroke="#999999" stroke-width="0.8"/>
+<text x="914.5" y="243.8" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J6</text>
+<text x="914.5" y="311.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J7</text>
+<text x="914.5" y="378.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J16</text>
+<text x="591.3" y="243.8" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="591.3" y="311.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="585.7" y="368.3" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="884.9" y="191.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K2</text>
+<text x="620.9" y="191.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="857.7" y="439.6" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW1</text>
+<text x="648.1" y="439.6" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW2</text>
+<text x="753.4" y="246.4" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<text x="981.9" y="319.6" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(90 981.9 319.6)">left wall</text>
+<text x="525.9" y="319.6" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(-90 525.9 319.6)">right wall</text>
+<text x="752.9" y="136.0" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">rear wall</text>
+<text x="752.9" y="511.2" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">front wall</text>
+<text x="529.9" y="531.2" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">45°: the USB-C mouth faces the front-left corner</text>
+<text x="529.9" y="548.2" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Straight plug: 12.90 free, then the J7 rear tab</text>
+<text x="529.9" y="564.2" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Full 35.00 overmold fits: no.  Our module fits: no</text>
+<clipPath id="v90"><rect x="1019.9" y="140.0" width="445.9" height="359.2"/></clipPath>
+<g clip-path="url(#v90)">
+<rect x="1019.9" y="140.0" width="445.9" height="359.2" fill="#ffffff"/>
+<polygon points="1401.8,174.8 1313.1,174.8 1313.1,173.7 1277.3,173.7 1277.3,174.8 1253.4,174.8 1253.4,173.5 1240.1,173.5 1240.1,174.8 1225.1,174.8 1225.1,173.5 1211.9,173.5 1211.9,174.8 1205.8,174.8 1205.8,173.5 1192.5,173.5 1192.5,174.8 1177.5,174.8 1177.5,173.5 1164.3,173.5 1164.3,174.8 1083.9,174.8 1083.9,204.0 1056.4,204.0 1056.4,435.2 1083.9,435.2 1083.9,462.7 1401.8,462.7 1401.8,435.2 1429.3,435.2 1429.3,204.0 1401.8,204.0" fill="#e9edf2" stroke="#3b5775" stroke-width="1.2"/>
+<polygon points="1442.0,163.8 1434.4,163.8 1434.4,475.4 1442.0,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1051.3,163.8 1043.7,163.8 1043.7,475.4 1051.3,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1442.0,163.8 1043.7,163.8 1043.7,171.4 1442.0,171.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1442.0,467.8 1043.7,467.8 1043.7,475.4 1442.0,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<circle cx="1337.5" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1242.9" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1148.2" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1337.5" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1242.9" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1148.2" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<polygon points="1446.3,206.4 1352.7,206.4 1352.7,275.2 1446.3,275.2" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1444.6,209.9 1364.3,209.9 1364.3,271.8 1444.6,271.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1364.3,226.0 1354.4,226.0 1354.4,255.6 1364.3,255.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1446.3,273.7 1352.7,273.7 1352.7,342.5 1446.3,342.5" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1444.6,277.2 1364.3,277.2 1364.3,339.1 1444.6,339.1" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1364.3,293.3 1354.4,293.3 1354.4,322.9 1364.3,322.9" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1446.3,341.1 1352.7,341.1 1352.7,409.8 1446.3,409.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1444.6,344.5 1364.3,344.5 1364.3,406.4 1444.6,406.4" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1364.3,360.7 1354.4,360.7 1354.4,390.2 1364.3,390.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1133.0,206.4 1039.4,206.4 1039.4,275.2 1133.0,275.2" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1121.4,209.9 1041.1,209.9 1041.1,271.8 1121.4,271.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1131.3,226.0 1121.4,226.0 1121.4,255.6 1131.3,255.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1133.0,273.7 1039.4,273.7 1039.4,342.5 1133.0,342.5" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1121.4,277.2 1041.1,277.2 1041.1,339.1 1121.4,339.1" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1131.3,293.3 1121.4,293.3 1121.4,322.9 1131.3,322.9" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1102.8,348.3 1049.6,348.3 1049.6,386.3 1102.8,386.3" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1100.0,349.9 1051.3,349.9 1051.3,380.5 1100.0,380.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1392.7,176.1 1357.0,176.1 1357.0,200.9 1392.7,200.9" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1391.9,177.4 1357.9,177.4 1357.9,199.5 1391.9,199.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1128.7,176.1 1093.0,176.1 1093.0,200.9 1128.7,200.9" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1127.8,177.4 1093.8,177.4 1093.8,199.5 1127.8,199.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1388.5,411.1 1306.9,411.1 1306.9,462.1 1388.5,462.1" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1178.8,411.1 1097.2,411.1 1097.2,462.1 1178.8,462.1" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1212.7,329.4 1273.9,329.4 1273.9,155.4 1212.7,155.4" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.1"/>
+<polygon points="1228.6,333.8 1258.0,333.8 1258.0,313.7 1228.6,313.7" fill="#dcdcdc" stroke="#1b1b1b" stroke-width="1"/>
+<polygon points="1273.6,328.8 1273.6,156.1 1265.0,156.1 1265.0,328.8" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1221.8,328.8 1221.8,156.1 1213.2,156.1 1213.2,328.8" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1265.2,452.8 1265.2,333.8 1221.5,333.8 1221.5,452.8" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.2"/>
+<polygon points="1277.9,336.4 1277.9,149.5 1090.5,149.5 1090.5,336.4" fill="none" stroke="#1f3f8f" stroke-width="1.4" stroke-dasharray="7 4"/>
+</g>
+<rect x="1019.9" y="140.0" width="445.9" height="359.2" fill="none" stroke="#999999" stroke-width="0.8"/>
+<text x="1404.4" y="243.8" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J6</text>
+<text x="1404.4" y="311.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J7</text>
+<text x="1404.4" y="378.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J16</text>
+<text x="1081.3" y="243.8" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="1081.3" y="311.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="1075.6" y="368.3" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="1374.9" y="191.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K2</text>
+<text x="1110.8" y="191.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="1347.7" y="439.6" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW1</text>
+<text x="1138.0" y="439.6" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW2</text>
+<text x="1243.3" y="246.4" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<text x="1471.8" y="319.6" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(90 1471.8 319.6)">left wall</text>
+<text x="1015.9" y="319.6" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(-90 1015.9 319.6)">right wall</text>
+<text x="1242.9" y="136.0" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">rear wall</text>
+<text x="1242.9" y="511.2" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">front wall</text>
+<text x="1019.9" y="531.2" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">90°: the USB-C mouth faces the front wall</text>
+<text x="1019.9" y="548.2" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Straight plug: 39.41 free, then the front wall</text>
+<text x="1019.9" y="564.2" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Full 35.00 overmold fits: yes.  Our module fits: no</text>
+<clipPath id="v135"><rect x="1509.8" y="140.0" width="445.9" height="359.2"/></clipPath>
+<g clip-path="url(#v135)">
+<rect x="1509.8" y="140.0" width="445.9" height="359.2" fill="#ffffff"/>
+<polygon points="1891.8,174.8 1803.1,174.8 1803.1,173.7 1767.2,173.7 1767.2,174.8 1743.3,174.8 1743.3,173.5 1730.0,173.5 1730.0,174.8 1715.1,174.8 1715.1,173.5 1701.8,173.5 1701.8,174.8 1695.7,174.8 1695.7,173.5 1682.4,173.5 1682.4,174.8 1667.5,174.8 1667.5,173.5 1654.2,173.5 1654.2,174.8 1573.9,174.8 1573.9,204.0 1546.4,204.0 1546.4,435.2 1573.9,435.2 1573.9,462.7 1891.8,462.7 1891.8,435.2 1919.2,435.2 1919.2,204.0 1891.8,204.0" fill="#e9edf2" stroke="#3b5775" stroke-width="1.2"/>
+<polygon points="1932.0,163.8 1924.3,163.8 1924.3,475.4 1932.0,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1541.3,163.8 1533.6,163.8 1533.6,475.4 1541.3,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1932.0,163.8 1533.6,163.8 1533.6,171.4 1932.0,171.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1932.0,467.8 1533.6,467.8 1533.6,475.4 1932.0,475.4" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<circle cx="1827.4" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1732.8" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1638.2" cy="246.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1827.4" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1732.8" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1638.2" cy="338.0" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<polygon points="1936.2,206.4 1842.6,206.4 1842.6,275.2 1936.2,275.2" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1934.5,209.9 1854.3,209.9 1854.3,271.8 1934.5,271.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1854.3,226.0 1844.3,226.0 1844.3,255.6 1854.3,255.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1936.2,273.7 1842.6,273.7 1842.6,342.5 1936.2,342.5" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1934.5,277.2 1854.3,277.2 1854.3,339.1 1934.5,339.1" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1854.3,293.3 1844.3,293.3 1844.3,322.9 1854.3,322.9" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1936.2,341.1 1842.6,341.1 1842.6,409.8 1936.2,409.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1934.5,344.5 1854.3,344.5 1854.3,406.4 1934.5,406.4" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1854.3,360.7 1844.3,360.7 1844.3,390.2 1854.3,390.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1623.0,206.4 1529.4,206.4 1529.4,275.2 1623.0,275.2" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1611.4,209.9 1531.1,209.9 1531.1,271.8 1611.4,271.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1621.3,226.0 1611.4,226.0 1611.4,255.6 1621.3,255.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1623.0,273.7 1529.4,273.7 1529.4,342.5 1623.0,342.5" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1611.4,277.2 1531.1,277.2 1531.1,339.1 1611.4,339.1" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1621.3,293.3 1611.4,293.3 1611.4,322.9 1621.3,322.9" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1592.8,348.3 1539.6,348.3 1539.6,386.3 1592.8,386.3" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1589.9,349.9 1541.3,349.9 1541.3,380.5 1589.9,380.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1882.7,176.1 1847.0,176.1 1847.0,200.9 1882.7,200.9" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1881.8,177.4 1847.8,177.4 1847.8,199.5 1881.8,199.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1618.6,176.1 1582.9,176.1 1582.9,200.9 1618.6,200.9" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1617.8,177.4 1583.8,177.4 1583.8,199.5 1617.8,199.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1878.4,411.1 1796.8,411.1 1796.8,462.1 1878.4,462.1" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1668.8,411.1 1587.2,411.1 1587.2,462.1 1668.8,462.1" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1650.1,282.3 1693.4,325.5 1816.4,202.6 1773.1,159.3" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.1"/>
+<polygon points="1658.2,296.6 1679.0,317.4 1693.2,303.2 1672.4,282.5" fill="#dcdcdc" stroke="#1b1b1b" stroke-width="1"/>
+<polygon points="1693.6,325.0 1815.7,202.8 1809.6,196.7 1687.5,318.8" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1657.0,288.3 1779.1,166.2 1773.0,160.1 1650.9,282.2" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1599.9,406.6 1684.1,322.5 1653.2,291.6 1569.1,375.7" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.2"/>
+<polygon points="1611.4,333.4 1605.7,339.1 1611.4,339.1" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="1589.9,354.9 1569.1,375.7 1573.9,380.5 1589.9,380.5" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="1691.2,333.3 1823.4,201.2 1690.9,68.6 1558.7,200.8" fill="none" stroke="#1f3f8f" stroke-width="1.4" stroke-dasharray="7 4"/>
+</g>
+<rect x="1509.8" y="140.0" width="445.9" height="359.2" fill="none" stroke="#999999" stroke-width="0.8"/>
+<text x="1894.4" y="243.8" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J6</text>
+<text x="1894.4" y="311.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J7</text>
+<text x="1894.4" y="378.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J16</text>
+<text x="1571.2" y="243.8" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="1571.2" y="311.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="1565.6" y="368.3" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="1864.8" y="191.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K2</text>
+<text x="1600.8" y="191.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="1837.6" y="439.6" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW1</text>
+<text x="1628.0" y="439.6" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW2</text>
+<text x="1733.3" y="246.4" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<text x="1961.8" y="319.6" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(90 1961.8 319.6)">left wall</text>
+<text x="1505.8" y="319.6" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(-90 1505.8 319.6)">right wall</text>
+<text x="1732.8" y="136.0" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">rear wall</text>
+<text x="1732.8" y="511.2" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">front wall</text>
+<text x="1509.8" y="531.2" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">135°: the USB-C mouth faces the front-right corner</text>
+<text x="1509.8" y="548.2" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Straight plug: 17.40 free, then the J5 body</text>
+<text x="1509.8" y="564.2" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Full 35.00 overmold fits: no.  Our module fits: no</text>
+<clipPath id="v180"><rect x="40.0" y="599.2" width="445.9" height="359.2"/></clipPath>
+<g clip-path="url(#v180)">
+<rect x="40.0" y="599.2" width="445.9" height="359.2" fill="#ffffff"/>
+<polygon points="421.9,634.1 333.2,634.1 333.2,632.9 297.4,632.9 297.4,634.1 273.5,634.1 273.5,632.7 260.2,632.7 260.2,634.1 245.3,634.1 245.3,632.7 232.0,632.7 232.0,634.1 225.9,634.1 225.9,632.7 212.6,632.7 212.6,634.1 197.7,634.1 197.7,632.7 184.4,632.7 184.4,634.1 104.0,634.1 104.0,663.3 76.5,663.3 76.5,894.5 104.0,894.5 104.0,921.9 421.9,921.9 421.9,894.5 449.4,894.5 449.4,663.3 421.9,663.3" fill="#e9edf2" stroke="#3b5775" stroke-width="1.2"/>
+<polygon points="462.1,623.0 454.5,623.0 454.5,934.7 462.1,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="71.5,623.0 63.8,623.0 63.8,934.7 71.5,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="462.1,623.0 63.8,623.0 63.8,630.7 462.1,630.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="462.1,927.0 63.8,927.0 63.8,934.7 462.1,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<circle cx="357.6" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="263.0" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="168.3" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="357.6" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="263.0" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="168.3" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<polygon points="466.4,665.7 372.8,665.7 372.8,734.4 466.4,734.4" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="464.7,669.1 384.4,669.1 384.4,731.0 464.7,731.0" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="384.4,685.3 374.5,685.3 374.5,714.8 384.4,714.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="466.4,733.0 372.8,733.0 372.8,801.8 466.4,801.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="464.7,736.4 384.4,736.4 384.4,798.3 464.7,798.3" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="384.4,752.6 374.5,752.6 374.5,782.2 384.4,782.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="466.4,800.3 372.8,800.3 372.8,869.1 466.4,869.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="464.7,803.8 384.4,803.8 384.4,865.6 464.7,865.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="384.4,819.9 374.5,819.9 374.5,849.5 384.4,849.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="153.2,665.7 59.5,665.7 59.5,734.4 153.2,734.4" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="141.5,669.1 61.3,669.1 61.3,731.0 141.5,731.0" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="151.5,685.3 141.5,685.3 141.5,714.8 151.5,714.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="153.2,733.0 59.5,733.0 59.5,801.8 153.2,801.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="141.5,736.4 61.3,736.4 61.3,798.3 141.5,798.3" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="151.5,752.6 141.5,752.6 141.5,782.2 151.5,782.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="123.0,807.5 69.8,807.5 69.8,845.6 123.0,845.6" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="120.1,809.2 71.5,809.2 71.5,839.8 120.1,839.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="412.8,635.4 377.1,635.4 377.1,660.1 412.8,660.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="412.0,636.6 378.0,636.6 378.0,658.7 412.0,658.7" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="148.8,635.4 113.1,635.4 113.1,660.1 148.8,660.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="147.9,636.6 114.0,636.6 114.0,658.7 147.9,658.7" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="408.6,870.4 327.0,870.4 327.0,921.4 408.6,921.4" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="198.9,870.4 117.3,870.4 117.3,921.4 198.9,921.4" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="176.5,671.0 176.5,732.2 350.4,732.2 350.4,671.0" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.1"/>
+<polygon points="172.0,686.9 172.0,716.4 192.1,716.4 192.1,686.9" fill="#dcdcdc" stroke="#1b1b1b" stroke-width="1"/>
+<polygon points="177.0,732.0 349.7,732.0 349.7,723.3 177.0,723.3" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="177.0,680.2 349.7,680.2 349.7,671.5 177.0,671.5" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="53.0,723.5 172.0,723.5 172.0,679.8 53.0,679.8" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.2"/>
+<polygon points="61.3,723.5 141.5,723.5 141.5,679.8 61.3,679.8" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="151.5,685.3 141.5,685.3 141.5,714.8 151.5,714.8" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="53.0,723.5 71.5,723.5 71.5,679.8 53.0,679.8" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="169.4,736.2 356.3,736.2 356.3,548.8 169.4,548.8" fill="none" stroke="#1f3f8f" stroke-width="1.4" stroke-dasharray="7 4"/>
+</g>
+<rect x="40.0" y="599.2" width="445.9" height="359.2" fill="none" stroke="#999999" stroke-width="0.8"/>
+<text x="424.6" y="703.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J6</text>
+<text x="424.6" y="770.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J7</text>
+<text x="424.6" y="837.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J16</text>
+<text x="101.4" y="703.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="101.4" y="770.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="95.8" y="827.5" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="395.0" y="650.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K2</text>
+<text x="130.9" y="650.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="367.8" y="898.9" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW1</text>
+<text x="158.1" y="898.9" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW2</text>
+<text x="263.4" y="705.6" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<text x="491.9" y="778.9" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(90 491.9 778.9)">left wall</text>
+<text x="36.0" y="778.9" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(-90 36.0 778.9)">right wall</text>
+<text x="263.0" y="595.2" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">rear wall</text>
+<text x="263.0" y="970.5" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">front wall</text>
+<text x="40.0" y="990.5" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">180°: the USB-C mouth faces the right wall</text>
+<text x="40.0" y="1007.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Straight plug: 6.06 free, then the J4 rear tab</text>
+<text x="40.0" y="1023.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Full 35.00 overmold fits: no.  Our module fits: no</text>
+<clipPath id="v225"><rect x="529.9" y="599.2" width="445.9" height="359.2"/></clipPath>
+<g clip-path="url(#v225)">
+<rect x="529.9" y="599.2" width="445.9" height="359.2" fill="#ffffff"/>
+<polygon points="911.9,634.1 823.2,634.1 823.2,632.9 787.3,632.9 787.3,634.1 763.4,634.1 763.4,632.7 750.2,632.7 750.2,634.1 735.2,634.1 735.2,632.7 721.9,632.7 721.9,634.1 715.8,634.1 715.8,632.7 702.6,632.7 702.6,634.1 687.6,634.1 687.6,632.7 674.3,632.7 674.3,634.1 594.0,634.1 594.0,663.3 566.5,663.3 566.5,894.5 594.0,894.5 594.0,921.9 911.9,921.9 911.9,894.5 939.3,894.5 939.3,663.3 911.9,663.3" fill="#e9edf2" stroke="#3b5775" stroke-width="1.2"/>
+<polygon points="952.1,623.0 944.4,623.0 944.4,934.7 952.1,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="561.4,623.0 553.7,623.0 553.7,934.7 561.4,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="952.1,623.0 553.7,623.0 553.7,630.7 952.1,630.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="952.1,927.0 553.7,927.0 553.7,934.7 952.1,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<circle cx="847.5" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="752.9" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="658.3" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="847.5" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="752.9" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="658.3" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<polygon points="956.3,665.7 862.7,665.7 862.7,734.4 956.3,734.4" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="954.6,669.1 874.4,669.1 874.4,731.0 954.6,731.0" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="874.4,685.3 864.4,685.3 864.4,714.8 874.4,714.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="956.3,733.0 862.7,733.0 862.7,801.8 956.3,801.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="954.6,736.4 874.4,736.4 874.4,798.3 954.6,798.3" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="874.4,752.6 864.4,752.6 864.4,782.2 874.4,782.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="956.3,800.3 862.7,800.3 862.7,869.1 956.3,869.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="954.6,803.8 874.4,803.8 874.4,865.6 954.6,865.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="874.4,819.9 864.4,819.9 864.4,849.5 874.4,849.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="643.1,665.7 549.5,665.7 549.5,734.4 643.1,734.4" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="631.5,669.1 551.2,669.1 551.2,731.0 631.5,731.0" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="641.4,685.3 631.5,685.3 631.5,714.8 641.4,714.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="643.1,733.0 549.5,733.0 549.5,801.8 643.1,801.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="631.5,736.4 551.2,736.4 551.2,798.3 631.5,798.3" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="641.4,752.6 631.5,752.6 631.5,782.2 641.4,782.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="612.9,807.5 559.7,807.5 559.7,845.6 612.9,845.6" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="610.0,809.2 561.4,809.2 561.4,839.8 610.0,839.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="902.8,635.4 867.1,635.4 867.1,660.1 902.8,660.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="901.9,636.6 867.9,636.6 867.9,658.7 901.9,658.7" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="638.7,635.4 603.0,635.4 603.0,660.1 638.7,660.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="637.9,636.6 603.9,636.6 603.9,658.7 637.9,658.7" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="898.5,870.4 816.9,870.4 816.9,921.4 898.5,921.4" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="688.9,870.4 607.3,870.4 607.3,921.4 688.9,921.4" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="713.5,618.5 670.2,661.8 793.2,784.8 836.5,741.5" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.1"/>
+<polygon points="699.2,626.6 678.4,647.4 692.5,661.6 713.3,640.8" fill="#dcdcdc" stroke="#1b1b1b" stroke-width="1"/>
+<polygon points="670.8,662.0 793.0,784.1 799.1,778.0 676.9,655.9" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="707.5,625.3 829.6,747.5 835.7,741.4 713.6,619.2" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="589.2,568.3 673.3,652.5 704.2,621.6 620.1,537.4" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.2"/>
+<polygon points="589.2,568.3 651.5,630.7 695.1,630.7 704.2,621.6 620.1,537.4" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="662.5,659.6 794.6,791.8 927.1,659.3 795.0,527.1" fill="none" stroke="#1f3f8f" stroke-width="1.4" stroke-dasharray="7 4"/>
+</g>
+<rect x="529.9" y="599.2" width="445.9" height="359.2" fill="none" stroke="#999999" stroke-width="0.8"/>
+<text x="914.5" y="703.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J6</text>
+<text x="914.5" y="770.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J7</text>
+<text x="914.5" y="837.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J16</text>
+<text x="591.3" y="703.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="591.3" y="770.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="585.7" y="827.5" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="884.9" y="650.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K2</text>
+<text x="620.9" y="650.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="857.7" y="898.9" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW1</text>
+<text x="648.1" y="898.9" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW2</text>
+<text x="753.4" y="705.6" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<text x="981.9" y="778.9" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(90 981.9 778.9)">left wall</text>
+<text x="525.9" y="778.9" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(-90 525.9 778.9)">right wall</text>
+<text x="752.9" y="595.2" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">rear wall</text>
+<text x="752.9" y="970.5" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">front wall</text>
+<text x="529.9" y="990.5" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">225°: the USB-C mouth faces the rear-right corner</text>
+<text x="529.9" y="1007.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Straight plug: 0.00 free, then the rear wall</text>
+<text x="529.9" y="1023.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Full 35.00 overmold fits: no.  Our module fits: no</text>
+<clipPath id="v270"><rect x="1019.9" y="599.2" width="445.9" height="359.2"/></clipPath>
+<g clip-path="url(#v270)">
+<rect x="1019.9" y="599.2" width="445.9" height="359.2" fill="#ffffff"/>
+<polygon points="1401.8,634.1 1313.1,634.1 1313.1,632.9 1277.3,632.9 1277.3,634.1 1253.4,634.1 1253.4,632.7 1240.1,632.7 1240.1,634.1 1225.1,634.1 1225.1,632.7 1211.9,632.7 1211.9,634.1 1205.8,634.1 1205.8,632.7 1192.5,632.7 1192.5,634.1 1177.5,634.1 1177.5,632.7 1164.3,632.7 1164.3,634.1 1083.9,634.1 1083.9,663.3 1056.4,663.3 1056.4,894.5 1083.9,894.5 1083.9,921.9 1401.8,921.9 1401.8,894.5 1429.3,894.5 1429.3,663.3 1401.8,663.3" fill="#e9edf2" stroke="#3b5775" stroke-width="1.2"/>
+<polygon points="1442.0,623.0 1434.4,623.0 1434.4,934.7 1442.0,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1051.3,623.0 1043.7,623.0 1043.7,934.7 1051.3,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1442.0,623.0 1043.7,623.0 1043.7,630.7 1442.0,630.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1442.0,927.0 1043.7,927.0 1043.7,934.7 1442.0,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<circle cx="1337.5" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1242.9" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1148.2" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1337.5" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1242.9" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1148.2" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<polygon points="1446.3,665.7 1352.7,665.7 1352.7,734.4 1446.3,734.4" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1444.6,669.1 1364.3,669.1 1364.3,731.0 1444.6,731.0" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1364.3,685.3 1354.4,685.3 1354.4,714.8 1364.3,714.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1446.3,733.0 1352.7,733.0 1352.7,801.8 1446.3,801.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1444.6,736.4 1364.3,736.4 1364.3,798.3 1444.6,798.3" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1364.3,752.6 1354.4,752.6 1354.4,782.2 1364.3,782.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1446.3,800.3 1352.7,800.3 1352.7,869.1 1446.3,869.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1444.6,803.8 1364.3,803.8 1364.3,865.6 1444.6,865.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1364.3,819.9 1354.4,819.9 1354.4,849.5 1364.3,849.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1133.0,665.7 1039.4,665.7 1039.4,734.4 1133.0,734.4" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1121.4,669.1 1041.1,669.1 1041.1,731.0 1121.4,731.0" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1131.3,685.3 1121.4,685.3 1121.4,714.8 1131.3,714.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1133.0,733.0 1039.4,733.0 1039.4,801.8 1133.0,801.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1121.4,736.4 1041.1,736.4 1041.1,798.3 1121.4,798.3" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1131.3,752.6 1121.4,752.6 1121.4,782.2 1131.3,782.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1102.8,807.5 1049.6,807.5 1049.6,845.6 1102.8,845.6" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1100.0,809.2 1051.3,809.2 1051.3,839.8 1100.0,839.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1392.7,635.4 1357.0,635.4 1357.0,660.1 1392.7,660.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1391.9,636.6 1357.9,636.6 1357.9,658.7 1391.9,658.7" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1128.7,635.4 1093.0,635.4 1093.0,660.1 1128.7,660.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1127.8,636.6 1093.8,636.6 1093.8,658.7 1127.8,658.7" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1388.5,870.4 1306.9,870.4 1306.9,921.4 1388.5,921.4" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1178.8,870.4 1097.2,870.4 1097.2,921.4 1178.8,921.4" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1273.9,614.7 1212.7,614.7 1212.7,788.6 1273.9,788.6" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.1"/>
+<polygon points="1258.0,610.3 1228.6,610.3 1228.6,630.3 1258.0,630.3" fill="#dcdcdc" stroke="#1b1b1b" stroke-width="1"/>
+<polygon points="1213.0,615.2 1213.0,788.0 1221.6,788.0 1221.6,615.2" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1264.8,615.2 1264.8,788.0 1273.4,788.0 1273.4,615.2" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1221.5,491.3 1221.5,610.3 1265.2,610.3 1265.2,491.3" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.2"/>
+<polygon points="1221.5,491.3 1221.5,610.3 1265.2,610.3 1265.2,491.3" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="1208.7,607.7 1208.7,794.6 1396.1,794.6 1396.1,607.7" fill="none" stroke="#1f3f8f" stroke-width="1.4" stroke-dasharray="7 4"/>
+</g>
+<rect x="1019.9" y="599.2" width="445.9" height="359.2" fill="none" stroke="#999999" stroke-width="0.8"/>
+<text x="1404.4" y="703.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J6</text>
+<text x="1404.4" y="770.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J7</text>
+<text x="1404.4" y="837.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J16</text>
+<text x="1081.3" y="703.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="1081.3" y="770.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="1075.6" y="827.5" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="1374.9" y="650.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K2</text>
+<text x="1110.8" y="650.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="1347.7" y="898.9" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW1</text>
+<text x="1138.0" y="898.9" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW2</text>
+<text x="1243.3" y="705.6" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<text x="1471.8" y="778.9" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(90 1471.8 778.9)">left wall</text>
+<text x="1015.9" y="778.9" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(-90 1015.9 778.9)">right wall</text>
+<text x="1242.9" y="595.2" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">rear wall</text>
+<text x="1242.9" y="970.5" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">front wall</text>
+<text x="1019.9" y="990.5" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">270°: the USB-C mouth faces the rear wall</text>
+<text x="1019.9" y="1007.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Straight plug: 0.00 free, then the rear wall</text>
+<text x="1019.9" y="1023.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Full 35.00 overmold fits: no.  Our module fits: no</text>
+<clipPath id="v315"><rect x="1509.8" y="599.2" width="445.9" height="359.2"/></clipPath>
+<g clip-path="url(#v315)">
+<rect x="1509.8" y="599.2" width="445.9" height="359.2" fill="#ffffff"/>
+<polygon points="1891.8,634.1 1803.1,634.1 1803.1,632.9 1767.2,632.9 1767.2,634.1 1743.3,634.1 1743.3,632.7 1730.0,632.7 1730.0,634.1 1715.1,634.1 1715.1,632.7 1701.8,632.7 1701.8,634.1 1695.7,634.1 1695.7,632.7 1682.4,632.7 1682.4,634.1 1667.5,634.1 1667.5,632.7 1654.2,632.7 1654.2,634.1 1573.9,634.1 1573.9,663.3 1546.4,663.3 1546.4,894.5 1573.9,894.5 1573.9,921.9 1891.8,921.9 1891.8,894.5 1919.2,894.5 1919.2,663.3 1891.8,663.3" fill="#e9edf2" stroke="#3b5775" stroke-width="1.2"/>
+<polygon points="1932.0,623.0 1924.3,623.0 1924.3,934.7 1932.0,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1541.3,623.0 1533.6,623.0 1533.6,934.7 1541.3,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1932.0,623.0 1533.6,623.0 1533.6,630.7 1932.0,630.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1932.0,927.0 1533.6,927.0 1533.6,934.7 1932.0,934.7" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="0.8"/>
+<circle cx="1827.4" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1732.8" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1638.2" cy="705.5" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1827.4" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1732.8" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="1638.2" cy="797.3" r="28.9" fill="none" stroke="#7d8fa3" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<polygon points="1936.2,665.7 1842.6,665.7 1842.6,734.4 1936.2,734.4" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1934.5,669.1 1854.3,669.1 1854.3,731.0 1934.5,731.0" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1854.3,685.3 1844.3,685.3 1844.3,714.8 1854.3,714.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1936.2,733.0 1842.6,733.0 1842.6,801.8 1936.2,801.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1934.5,736.4 1854.3,736.4 1854.3,798.3 1934.5,798.3" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1854.3,752.6 1844.3,752.6 1844.3,782.2 1854.3,782.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1936.2,800.3 1842.6,800.3 1842.6,869.1 1936.2,869.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1934.5,803.8 1854.3,803.8 1854.3,865.6 1934.5,865.6" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1854.3,819.9 1844.3,819.9 1844.3,849.5 1854.3,849.5" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1623.0,665.7 1529.4,665.7 1529.4,734.4 1623.0,734.4" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1611.4,669.1 1531.1,669.1 1531.1,731.0 1611.4,731.0" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1621.3,685.3 1611.4,685.3 1611.4,714.8 1621.3,714.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1623.0,733.0 1529.4,733.0 1529.4,801.8 1623.0,801.8" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1611.4,736.4 1531.1,736.4 1531.1,798.3 1611.4,798.3" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1621.3,752.6 1611.4,752.6 1611.4,782.2 1621.3,782.2" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1592.8,807.5 1539.6,807.5 1539.6,845.6 1592.8,845.6" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1589.9,809.2 1541.3,809.2 1541.3,839.8 1589.9,839.8" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1882.7,635.4 1847.0,635.4 1847.0,660.1 1882.7,660.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1881.8,636.6 1847.8,636.6 1847.8,658.7 1881.8,658.7" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1618.6,635.4 1582.9,635.4 1582.9,660.1 1618.6,660.1" fill="none" stroke="#8a8a8a" stroke-width="0.7" stroke-dasharray="4 2"/>
+<polygon points="1617.8,636.6 1583.8,636.6 1583.8,658.7 1617.8,658.7" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1878.4,870.4 1796.8,870.4 1796.8,921.4 1878.4,921.4" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1668.8,870.4 1587.2,870.4 1587.2,921.4 1668.8,921.4" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1816.4,661.8 1773.1,618.5 1650.1,741.5 1693.4,784.8" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.1"/>
+<polygon points="1808.3,647.4 1787.5,626.6 1773.3,640.8 1794.1,661.6" fill="#dcdcdc" stroke="#1b1b1b" stroke-width="1"/>
+<polygon points="1772.9,619.1 1650.8,741.2 1656.9,747.3 1779.0,625.2" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1809.6,655.7 1687.4,777.9 1693.5,784.0 1815.7,661.8" fill="#a9b4bf" stroke="#1b1b1b" stroke-width="0.8"/>
+<polygon points="1866.6,537.4 1782.4,621.6 1813.3,652.5 1897.5,568.3" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.2"/>
+<polygon points="1866.6,537.4 1782.4,621.6 1791.5,630.7 1835.1,630.7 1897.5,568.3" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1"/>
+<polygon points="1775.3,610.7 1643.1,742.9 1775.6,875.4 1907.8,743.3" fill="none" stroke="#1f3f8f" stroke-width="1.4" stroke-dasharray="7 4"/>
+</g>
+<rect x="1509.8" y="599.2" width="445.9" height="359.2" fill="none" stroke="#999999" stroke-width="0.8"/>
+<text x="1894.4" y="703.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J6</text>
+<text x="1894.4" y="770.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J7</text>
+<text x="1894.4" y="837.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J16</text>
+<text x="1571.2" y="703.1" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J4</text>
+<text x="1571.2" y="770.4" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J5</text>
+<text x="1565.6" y="827.5" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">J3</text>
+<text x="1864.8" y="650.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K2</text>
+<text x="1600.8" y="650.7" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">K1</text>
+<text x="1837.6" y="898.9" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW1</text>
+<text x="1628.0" y="898.9" text-anchor="middle" font-size="9" font-weight="400" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FSW2</text>
+<text x="1733.3" y="705.6" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Seed</text>
+<text x="1961.8" y="778.9" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(90 1961.8 778.9)">left wall</text>
+<text x="1505.8" y="778.9" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b" transform="rotate(-90 1505.8 778.9)">right wall</text>
+<text x="1732.8" y="595.2" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">rear wall</text>
+<text x="1732.8" y="970.5" text-anchor="middle" font-size="10" font-weight="400" fill="#1b1b1b">front wall</text>
+<text x="1509.8" y="990.5" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">315°: the USB-C mouth faces the rear-left corner</text>
+<text x="1509.8" y="1007.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Straight plug: 0.00 free, then the rear wall</text>
+<text x="1509.8" y="1023.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">Full 35.00 overmold fits: no.  Our module fits: no</text>
+<text x="40.0" y="1068.5" text-anchor="start" font-size="13" font-weight="700" fill="#1b1b1b">KEY</text>
+<rect x="40" y="1082.4879999999998" width="34" height="16" fill="url(#hatch)" stroke="#8a1c1c" stroke-width="1.3"/>
+<text x="84.0" y="1095.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">the USB-C plug's space, where it is clear</text>
+<rect x="40" y="1106.4879999999998" width="34" height="16" fill="#d62828" fill-opacity="0.45" stroke="#8a1c1c" stroke-width="1.3"/>
+<text x="84.0" y="1119.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">the part of the plug's space a part body or a wall already fills</text>
+<rect x="40" y="1130.4879999999998" width="34" height="16" fill="#cfe6d2" stroke="#1b1b1b" stroke-width="1.3"/>
+<text x="84.0" y="1143.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">the Daisy Seed's board; grey: its USB-C socket and its sockets J1, J2</text>
+<rect x="40" y="1154.4879999999998" width="34" height="16" fill="none" stroke="#1f3f8f" stroke-width="1.3" stroke-dasharray="7 4"/>
+<text x="84.0" y="1167.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">our own module's outline, turned with the sockets (dashed)</text>
+<rect x="760" y="1082.4879999999998" width="34" height="16" fill="#f4e3b8" stroke="#1b1b1b" stroke-width="1.3"/>
+<text x="804.0" y="1095.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">underside part bodies (jacks, DC jack, relays); dashed grey: their courtyards</text>
+<rect x="760" y="1106.4879999999998" width="34" height="16" fill="#e3d4ee" stroke="#1b1b1b" stroke-width="1.3"/>
+<text x="804.0" y="1119.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">the hung footswitch boards</text>
+<rect x="760" y="1130.4879999999998" width="34" height="16" fill="none" stroke="#7d8fa3" stroke-width="1.3" stroke-dasharray="1.5 2.5"/>
+<text x="804.0" y="1143.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">pot bodies on the top face, behind the board (dotted)</text>
+<rect x="760" y="1154.4879999999998" width="34" height="16" fill="#b9b9b9" stroke="#1b1b1b" stroke-width="1.3"/>
+<text x="804.0" y="1167.5" text-anchor="start" font-size="12" font-weight="400" fill="#1b1b1b">box walls; pale blue: the main board</text></svg>

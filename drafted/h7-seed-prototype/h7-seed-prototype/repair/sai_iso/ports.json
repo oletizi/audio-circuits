@@ -1,0 +1,92 @@
+[
+ {
+  "name": "3V3_CODEC",
+  "pins": [
+   "C47.1",
+   "U13.5"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "3V3_D",
+  "pins": [
+   "C46.1",
+   "U12.8"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "BCK_CODEC",
+  "pins": [
+   "R57.1",
+   "U12.6"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "CODEC_BCK",
+  "pins": [
+   "R60.2"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "CODEC_DIN",
+  "pins": [
+   "R61.1",
+   "U13.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "CODEC_DOUT",
+  "pins": [
+   "R58.2"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "CODEC_LRCK",
+  "pins": [
+   "R59.2"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "DIN_CODEC",
+  "pins": [
+   "U13.4"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "DOUT_CODEC",
+  "pins": [
+   "R55.1",
+   "U12.1"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C46.2",
+   "C47.2",
+   "R55.2",
+   "R56.2",
+   "R57.2",
+   "R61.2",
+   "U12.4",
+   "U13.3"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "LRCK_CODEC",
+  "pins": [
+   "R56.1",
+   "U12.3"
+  ],
+  "drafted": true
+ }
+]

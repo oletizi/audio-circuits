@@ -1,0 +1,170 @@
+(footprint "BarrelJack_CUI_PJ-057AH_Horizontal"
+	(version 20260206)
+	(generator "h7_seed_prototype")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "DC power jack, Same Sky (CUI Devices) PJ-057AH, 2.0 mm centre pin, right angle, through-hole. Drawn from Same Sky PJ-057AH data sheet, date 09/12/2024 (revision 1.06), page 2 of 3, Recommended PCB Layout Top View: pin 2 at 7.50 and pin 1 at 13.75 from the front face on the peg axis, pin 3 at 10.75 and 4.80 off that axis, 3-(3.0x0.8) slots, peg hole 2.10 +0.10/-0.00 at 3.00; body 14.3 x 9.00 from the side and front views. Pad copper is 0.5 mm ring around each slot (not given on the drawing). https://www.cuidevices.com/product/resource/pj-057ah.pdf")
+	(tags "barrel jack cui same sky dc power PJ-057AH")
+	(property "Reference" "REF**"
+		(at -6.6 -6 0)
+		(layer "F.SilkS")
+		(uuid "64688d2b-e499-409a-b691-91b181946327")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "BarrelJack_CUI_PJ-057AH_Horizontal"
+		(at -6.6 7.2 0)
+		(layer "F.Fab")
+		(uuid "ea6f99db-f21e-4d7a-a1eb-73f4954ab64a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.cuidevices.com/product/resource/pj-057ah.pdf"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "913d904b-59e3-456c-8c74-4db2530115be")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "88366069-6816-4284-bd84-734666c648f6")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -14.25 -5)
+		(end 1.4 -5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "69419f01-04ac-4127-b7a4-3aec51903190")
+	)
+	(fp_line
+		(start 1.4 -5)
+		(end 1.4 6.2)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "34703651-449c-4f25-ad7e-214392dddaa0")
+	)
+	(fp_line
+		(start 1.4 6.2)
+		(end -14.25 6.2)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "f45858b4-d206-461d-ae9e-a8f03456a4b5")
+	)
+	(fp_line
+		(start -14.25 6.2)
+		(end -14.25 -5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "f16ffe96-8f29-4bad-b31c-7578168e7793")
+	)
+	(fp_line
+		(start -13.75 -4.5)
+		(end 0.55 -4.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "e1f3fd21-a948-4d4c-ad1d-e9c81e544ffc")
+	)
+	(fp_line
+		(start 0.55 -4.5)
+		(end 0.55 4.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "9016b41a-6296-46e8-9ea6-6e5982f7f4fb")
+	)
+	(fp_line
+		(start 0.55 4.5)
+		(end -13.75 4.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "4910c08a-a167-4972-858e-ca2a0b10429c")
+	)
+	(fp_line
+		(start -13.75 4.5)
+		(end -13.75 -4.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a70ad891-9185-457f-8ac8-74d0e834d010")
+	)
+	(pad "" np_thru_hole circle
+		(at -10.75 0)
+		(size 2.1 2.1)
+		(drill 2.1)
+		(layers "*.Cu" "*.Mask")
+		(uuid "4430d117-4229-460e-b71f-0e622b9d4eb8")
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.8 4)
+		(drill oval 0.8 3)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "cc02c4a4-cb01-47f4-abdb-99448bc6bc9a")
+	)
+	(pad "2" thru_hole oval
+		(at -6.25 0)
+		(size 1.8 4)
+		(drill oval 0.8 3)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "01474c31-b5b5-4d63-a792-e8956e1609bb")
+	)
+	(pad "3" thru_hole oval
+		(at -3 4.8)
+		(size 4 1.8)
+		(drill oval 3 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "46870c08-cd3e-4830-b0c8-6482574ad8d9")
+	)
+	(embedded_fonts no)
+)

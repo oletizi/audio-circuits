@@ -1,0 +1,59 @@
+[
+ {
+  "name": "FX_IN_L",
+  "pins": [
+   "K1.4"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "FX_IN_R",
+  "pins": [
+   "K1.5"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "FX_OUT_L",
+  "pins": [
+   "K2.4"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "FX_OUT_R",
+  "pins": [
+   "K2.5"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "J23.S",
+   "J24.S",
+   "J25.S",
+   "J26.S",
+   "Q1.1",
+   "R10.2"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "RELAY_EN",
+  "pins": [
+   "R9.1"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "V_COIL",
+  "pins": [
+   "D4.2",
+   "D6.2",
+   "K1.1",
+   "K2.1"
+  ],
+  "drafted": true
+ }
+]

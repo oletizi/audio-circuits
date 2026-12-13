@@ -1,0 +1,105 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "bypass.kicad_sch",
+ "ops": [
+  {
+   "op": "delete_object",
+   "uuid": "6d19107a-0b08-5238-a8ce-fbb7aef96635"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_IN_L",
+   "at": [
+    4800,
+    3200
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "913a16ac-60bc-5b2a-a8cc-915dfedfff67"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_IN_R",
+   "at": [
+    4800,
+    2800
+   ],
+   "scope": "hierarchical",
+   "rotation": 0
+  },
+  {
+   "op": "delete_object",
+   "uuid": "89adf37a-d682-5696-991f-a069bad02af2"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_OUT_L",
+   "at": [
+    6500,
+    3200
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "5d444013-55f4-5043-a059-4e70a13e7713"
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_OUT_R",
+   "at": [
+    6500,
+    2800
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "5855bf8e-f803-5141-98e9-5a7c0e16ae34"
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    1300,
+    5200
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "ae7018fa-f009-57e7-91af-82c987f4b0c2"
+  },
+  {
+   "op": "add_net_label",
+   "name": "RELAY_EN",
+   "at": [
+    4000,
+    4600
+   ],
+   "scope": "hierarchical",
+   "rotation": 180
+  },
+  {
+   "op": "delete_object",
+   "uuid": "60183505-6a57-56b0-8f2a-ed2c357ab1de"
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_COIL",
+   "at": [
+    5650,
+    3850
+   ],
+   "scope": "hierarchical",
+   "rotation": 270
+  }
+ ]
+}

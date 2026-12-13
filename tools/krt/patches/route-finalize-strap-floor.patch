@@ -1,0 +1,44 @@
+diff --git a/py_router/route.py b/py_router/route.py
+index 01567f11f..1aecd193c 100644
+--- a/py_router/route.py
++++ b/py_router/route.py
+@@ -3938,6 +3938,23 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+             _finalize_depth(+1)
+             from repair_planes import (
+                 repair_planes as _rdp_engine, auto_detect_zones as _adz)
++            # Strap neck floor (patch carried by digital-pedal-platform,
++            # tools/krt/patches): region-join straps are fab copper too.
++            # repair_planes' own CLI pins --min-track-width up to the fab
++            # track floor (#513 item 9); this in-run call passed no
++            # min_track_width, so its straps used REPAIR_MIN_TRACK_WIDTH
++            # (0.2) even when --fab-overrides declared a wider floor.
++            from fab_tiers import fab_floor_for_param as _ffp9
++            _ncu9 = len(getattr(pcb_data.board_info, 'copper_layers', None)
++                        or [])
++            if _ncu9 == 0:
++                raise RuntimeError(
++                    "plane finalize: the board declares no copper layers, so "
++                    "the fab track floor for strap widths cannot be resolved")
++            _strap_w9 = max(defaults.REPAIR_MIN_TRACK_WIDTH,
++                            _ffp9('min_track_width', _ncu9))
++            print(f"  Plane finalize: strap min width {_strap_w9}mm "
++                  f"(fab track floor)")
+             _gui9 = bool(return_results)
+             if _gui9:
+                 # No written file to detect zones from: derive the (net,
+@@ -4082,6 +4099,7 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+                     _rdp_engine(
+                         input_file or "", "", _zn, _zl,
+                         track_width=config.track_width,
++                        min_track_width=_strap_w9,
+                         clearance=config.clearance,
+                         grid_step=config.grid_step,
+                         via_size=config.via_size,
+@@ -4167,6 +4185,7 @@ def batch_route(input_file: str, output_file: str, net_names: List[str],
+                     _rdp_engine(
+                         output_file, output_file, _zn, _zl,
+                         track_width=config.track_width,
++                        min_track_width=_strap_w9,
+                         clearance=config.clearance,
+                         grid_step=config.grid_step,
+                         via_size=config.via_size,

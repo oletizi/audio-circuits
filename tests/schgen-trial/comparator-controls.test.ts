@@ -13,10 +13,10 @@
  * `kicad-cli` is required: `exportDraftedSheet` and `exportSheet` below throw, rather than skip,
  * when it is missing.
  */
-import { expect, test } from "bun:test"
+import { afterAll, expect, test } from "bun:test"
 import fs from "node:fs"
-import os from "node:os"
 import path from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { importNetlist, KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import { compareSheetToModel, type SheetAgreement } from "../../lib/kicad/sheet-agreement.ts"
 import { draftedDir, draftedSheet } from "../circuits/drafted-sheet.ts"
@@ -28,8 +28,20 @@ import { compareAttempt, trialModel } from "../../tools/schgen-drawing-trial/com
 const BOARD = "pultec-low-boost"
 const TIMEOUT_MS = 60_000
 
+afterAll(cleanUpTempScratch)
+
+/**
+ * A scratch directory that is REGISTERED FOR REMOVAL rather than left behind.
+ *
+ * This was a bare `fs.mkdtempSync` whose result nothing ever removed, so every
+ * run of this file left one directory per case under TMPDIR - and because the
+ * call was a bare `return`, the static audit in
+ * `tests/stripboard/temp-scratch.test.ts` could not even pair it with an
+ * `rmSync` to tell whether it was removed, which is what it reported as an
+ * "unnamed site".
+ */
 function tempDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "schgen-trial-comparator-"))
+  return freshTempScratch("schgen-trial-comparator-")
 }
 
 /** Exports `sheet` with the real `kicad-cli` into `dir`, returning the netlist path. */

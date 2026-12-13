@@ -1,0 +1,147 @@
+"""Write op-list 02 for the h7-seed-bench io page (`draughting/pages/page.py`, `Wiring`). See layout.py.
+
+Each label is LOCAL here; op-list 04 makes it the block's hierarchical label. The intent's
+no-connects are drawn by `Wiring`. Every segment ends at the next tap, since a wire end inside another
+segment is refused.
+
+usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out> > 02-wire.json
+"""
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[4] / "draughting" / "pages"))
+sys.path.insert(0, str(HERE.parent / "tools"))
+sys.path.insert(0, str(HERE))
+import page  # noqa: E402
+import title_block  # noqa: E402
+from layout import NOTES, TITLE, X_GJ12, X_GJ23, Y_G1, Y_G2, Y_G3, Y_T, Y_VM, Y_VREF  # noqa: E402
+
+if len(sys.argv) != 5:
+    raise SystemExit("usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out>")
+w = page.Wiring(sys.argv[1], HERE / "intent.json", sys.argv[2])
+g1, g2, g3, vm, vref = [], [], [], [], []
+
+
+def drop(pin, y, acc, net="GND"):
+    """The pin straight up or down to the row at y; the row's point is collected in acc."""
+    if w.y(pin) != y:
+        w.path(net, pin, (w.x(pin), y))
+    acc.append((w.x(pin), y))
+
+
+def label(net, at, rot, *pts):
+    w.path(net, *pts, at)
+    w.label(net, at, rot)
+
+
+# ---- the top band: expression ----
+w.path("EXP_TIP_J", "J35.T", (1700, w.y("J35.T")), (1700, Y_T), "R112.1")
+w.path("EXP_TIP_RC", "R112.2", "C81.1", "R113.1", "R114.1")
+w.path("EXP_IN", "R114.2", "U17.3")
+w.path("EXP_BUF", "U17.1", (5450, w.y("U17.1")), "R115.1")
+w.path("EXP_BUF", (5450, w.y("U17.1")), (5450, 1900), (4600, 1900), (4600, w.y("U17.2")), "U17.2")
+w.path("EXPR_TIP", "R115.2", "C83.1")
+label("EXPR_TIP", (6350, w.y("C83.1")), 0, "C83.1")
+w.path("EXP_RING", "J35.R", "C80.1", "R111.2")
+w.path("REF_OUT", "R111.1", "D11.1", "D10.1")
+drop("D10.2", Y_VREF, vref, "VREF_A")
+# The ring-normal: from the bottom pad down and west under the junction into R116, onto EXPR_DETECT,
+# R117 hanging from it and the label on a stub rising from it.
+w.path("EXP_RN", "J35.RN", (w.x("J35.RN"), w.y("R116.1")), "R116.1")
+w.path("EXPR_DETECT", "R116.2", "R117.1")
+label("EXPR_DETECT", (w.x("R116.2"), w.y("R116.2") - 200), 90, "R116.2")
+# The sleeve: east and down to the GND row.
+w.path("GND", "J35.S", (1600, w.y("J35.S")), (1600, Y_G1))
+g1.append((1600, Y_G1))
+for pin in ("C80.2", "R117.2", "D11.2", "C81.2", "R113.2", "C83.2"):
+    drop(pin, Y_G1, g1)
+# HW_REV, U17's supply and spare units.
+drop("U17.8", Y_VREF, vref, "VREF_A")
+drop("U17.4", Y_G1, g1)
+drop("C82.1", Y_VREF, vref, "VREF_A")
+drop("C82.2", Y_G1, g1)
+drop("R118.1", Y_VREF, vref, "VREF_A")
+w.path("HW_REV", "R118.2", (w.x("R118.2"), w.y("R119.1")), "R119.1", "C84.1")
+label("HW_REV", (8500, w.y("C84.1")), 0, "C84.1")
+for pin in ("R119.2", "C84.2"):
+    drop(pin, Y_G1, g1)
+w.path("GND", "U17.5", (8450, w.y("U17.5")), (8450, Y_G1))
+g1.append((8450, Y_G1))
+w.path("EXP_SPARE", "U17.7", (9450, w.y("U17.7")), (9450, 2850), (8600, 2850), (8600, w.y("U17.6")), "U17.6")
+for n, port in enumerate(("SPARE1", "SPARE2", "SPARE3", "SPARE4", "SPARE5", "EXP_I2C_SCL", "EXP_I2C_SDA"), 1):
+    label(port, (9700, w.y(f"J21.{n}")), 180, f"J21.{n}")
+# U18's gates 2-4: A up to the top band's GND row, OE down to V_MIDI.
+for a, oe in (("U18.5", "U18.4"), ("U18.9", "U18.10"), ("U18.12", "U18.13")):
+    drop(a, Y_G1, g1)
+    drop(oe, Y_VM, vm, "V_MIDI")
+w.path("VREF_A", (1000, Y_VREF), *sorted(set(vref)))
+w.label("VREF_A", (1000, Y_VREF), 180)
+w.path("GND", (800, Y_G1), *sorted(set(g1) | {(X_GJ12, Y_G1)}))
+w.label("GND", (800, Y_G1), 180)
+w.path("GND", (X_GJ12, Y_G1), (X_GJ12, Y_G2))
+
+# ---- the middle band: MIDI out ----
+label("MIDI_UART_TX", (1000, w.y("R120.1")), 180, "R120.1")
+w.path("MIDI_TX_BUF", "R120.2", (1700, w.y("R120.2")), "R121.1")
+w.path("MIDI_TX_BUF", (1700, w.y("R120.2")), (1700, 4600), (w.x("U18.1"), 4600), "U18.1")
+drop("R121.2", Y_VM, vm, "V_MIDI")
+w.path("GND", "U18.2", (w.x("U18.2"), Y_G2))
+g2.append((w.x("U18.2"), Y_G2))
+w.path("MIDI_GATE", "U18.3", (3000, w.y("U18.3")), "Q5.2")
+w.path("MIDI_GATE", (3000, w.y("U18.3")), "R122.1")
+drop("R122.2", Y_VM, vm, "V_MIDI")
+drop("Q5.1", Y_VM, vm, "V_MIDI")
+ladder = ("R123", "R124", "R125", "R126")
+w.path("MIDI_DRAIN", "Q5.3", (w.x("Q5.3"), w.y("R123.1")), (3800, w.y("R123.1")), "R123.1")
+w.path("MIDI_DRAIN", *[(3800, w.y(f"{r}.1")) for r in ladder])
+for r in ladder[1:]:
+    w.path("MIDI_DRAIN", (3800, w.y(f"{r}.1")), f"{r}.1")
+ring = sorted({(4400, w.y(f"{r}.2")) for r in ladder} | {(4400, w.y("J36.R"))}, key=lambda p: p[1])
+w.path("MIDI_OUT_RING", *ring)
+for r in ladder:
+    w.path("MIDI_OUT_RING", f"{r}.2", (4400, w.y(f"{r}.2")))
+w.path("MIDI_OUT_RING", (4400, w.y("J36.R")), "J36.R")
+w.path("MIDI_OUT_TIP", "J36.T", (4800, w.y("J36.T")), (4800, w.y("R127.1")), "R127.1")
+w.path("GND", "J36.S", (4800, w.y("J36.S")), (4800, Y_G2))
+g2.append((4800, Y_G2))
+drop("R127.2", Y_G2, g2)
+# MIDI in.
+w.path("MIDI_IN_RING", "J37.R", "D12.1", "U19.1")
+w.path("MIDI_IN_TIP", "J37.T", (6550, w.y("J37.T")), (6550, w.y("R128.1")), "R128.1")
+w.path("MIDI_IN_K", "R128.2", "D12.2", (7200, w.y("D12.2")), (7200, w.y("U19.2")), "U19.2")
+w.path("MIDI_UART_RX", "U19.4", (8300, w.y("U19.4")), "R129.1")
+label("MIDI_UART_RX", (8600, w.y("U19.4")), 0, (8300, w.y("U19.4")))
+drop("R129.2", Y_VM, vm, "V_MIDI")
+drop("U19.6", Y_VM, vm, "V_MIDI")
+drop("U19.5", Y_G2, g2)
+drop("U18.14", Y_VM, vm, "V_MIDI")
+drop("U18.7", Y_G2, g2)
+for c in ("C85", "C86"):
+    drop(f"{c}.1", Y_VM, vm, "V_MIDI")
+    drop(f"{c}.2", Y_G2, g2)
+w.path("V_MIDI", (1400, Y_VM), *sorted(set(vm)))
+w.label("V_MIDI", (1400, Y_VM), 180)
+w.path("GND", *sorted(set(g2) | {(X_GJ23, Y_G2), (X_GJ12, Y_G2)}))
+w.path("GND", (X_GJ23, Y_G2), (X_GJ23, Y_G3))
+
+# ---- the bottom band: USB ----
+w.path("VBUS", "J19.A4", "R133.1")
+w.path("USB_VBUS_SENSE", "R133.2", "R134.1", "C88.1")
+label("USB_VBUS_SENSE", (5700, w.y("C88.1")), 0, "C88.1")
+w.path("USB_CC1", "J19.A5", "R130.1")
+w.path("USB_CC2", "J19.B5", "R131.1")
+w.path("USB_C_DM", "J19.A7", (2250, w.y("J19.A7")), "J20.2")
+w.path("USB_C_DM", "J19.B7", (2250, w.y("J19.B7")), (2250, w.y("J19.A7")))
+w.path("USB_C_DP", "J19.A6", (2350, w.y("J19.A6")), (2350, w.y("J20.4")), "J20.4")
+w.path("USB_C_DP", "J19.B6", (2350, w.y("J19.B6")), (2350, w.y("J19.A6")))
+label("USB_DM", (3900, w.y("J20.1")), 0, "J20.1")
+label("USB_DP", (3900, w.y("J20.3")), 0, "J20.3")
+w.path("USB_SHIELD", "J19.SH", (w.x("J19.SH"), 7500), "C87.1", "R132.1")
+for pin in ("J19.A1", "R134.2", "C88.2", "R130.2", "R131.2", "C87.2", "R132.2"):
+    drop(pin, Y_G3, g3)
+w.path("GND", (X_GJ23, Y_G3), *sorted(set(g3)))
+
+for lines, at in NOTES:
+    w.note(lines, at)
+print(w.op_list(sys.argv[3], TITLE, title_block, sys.argv[4]))

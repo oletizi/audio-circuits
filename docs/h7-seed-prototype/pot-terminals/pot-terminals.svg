@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1560" viewBox="0 0 1760 1560" font-family="Helvetica, Arial, sans-serif"><rect width="1760" height="1560" fill="#ffffff"/>
+<text x="40" y="44" font-size="26" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Layout B: the front and back pots in each column, at their legs</text>
+<text x="40" y="72" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Alpha RV16AF-41 pots. Pins, bodies and shafts read from the board with KiCad's pcbnew; knobs Ø19 dotted (MC §4.1). Blue: back-row pot. Brown: front-row pot. Red: the spot both pots' legs need.</text>
+<text x="53.8" y="112" font-size="19" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">1. The whole top face, seen from above</text>
+<rect x="53.8" y="158.8" width="843.552" height="659.952" stroke="none" stroke-width="1" fill="#b9b9b9"/>
+<rect x="70" y="175" width="811.152" height="627.552" stroke="#777777" stroke-width="1" fill="#ffffff"/>
+<text x="475.576" y="150.8" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">rear wall</text>
+<text x="475.576" y="838.752" font-size="15" font-weight="700" text-anchor="middle" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">front wall (player side)</text>
+<circle cx="275.20000000000005" cy="333.4" r="68.4" stroke="#555555" stroke-width="1.3" fill="none" stroke-dasharray="2,4"/>
+<circle cx="275.20000000000005" cy="333.4" r="61.2" stroke="#1f5fa8" stroke-width="2" fill="#1f5fa8" fill-opacity="0.1"/>
+<rect x="226.348" y="380.848" width="25.70399999999998" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<rect x="262.348" y="380.848" width="25.704000000000008" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<rect x="298.348" y="380.848" width="25.704000000000008" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<circle cx="475.576" cy="333.4" r="68.4" stroke="#555555" stroke-width="1.3" fill="none" stroke-dasharray="2,4"/>
+<circle cx="475.576" cy="333.4" r="61.2" stroke="#1f5fa8" stroke-width="2" fill="#1f5fa8" fill-opacity="0.1"/>
+<rect x="426.72400000000005" y="380.848" width="25.70399999999995" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<rect x="462.72400000000005" y="380.848" width="25.70399999999995" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<rect x="498.72400000000005" y="380.848" width="25.70399999999995" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<circle cx="675.952" cy="333.4" r="68.4" stroke="#555555" stroke-width="1.3" fill="none" stroke-dasharray="2,4"/>
+<circle cx="675.952" cy="333.4" r="61.2" stroke="#1f5fa8" stroke-width="2" fill="#1f5fa8" fill-opacity="0.1"/>
+<rect x="627.1" y="380.848" width="25.70399999999995" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<rect x="663.1" y="380.848" width="25.70399999999995" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<rect x="699.1" y="380.848" width="25.70399999999995" height="67.75200000000001" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25"/>
+<circle cx="275.20000000000005" cy="527.8" r="68.4" stroke="#555555" stroke-width="1.3" fill="none" stroke-dasharray="2,4"/>
+<circle cx="275.20000000000005" cy="527.8" r="61.2" stroke="#b25a12" stroke-width="2" fill="#b25a12" fill-opacity="0.1"/>
+<rect x="298.348" y="412.6" width="25.704000000000008" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<rect x="262.348" y="412.6" width="25.704000000000008" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<rect x="226.348" y="412.6" width="25.70399999999998" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<circle cx="475.576" cy="527.8" r="68.4" stroke="#555555" stroke-width="1.3" fill="none" stroke-dasharray="2,4"/>
+<circle cx="475.576" cy="527.8" r="61.2" stroke="#b25a12" stroke-width="2" fill="#b25a12" fill-opacity="0.1"/>
+<rect x="498.72400000000005" y="412.6" width="25.70399999999995" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<rect x="462.72400000000005" y="412.6" width="25.70399999999995" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<rect x="426.72400000000005" y="412.6" width="25.70399999999995" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<circle cx="675.952" cy="527.8" r="68.4" stroke="#555555" stroke-width="1.3" fill="none" stroke-dasharray="2,4"/>
+<circle cx="675.952" cy="527.8" r="61.2" stroke="#b25a12" stroke-width="2" fill="#b25a12" fill-opacity="0.1"/>
+<rect x="699.1" y="412.6" width="25.70399999999995" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<rect x="663.1" y="412.6" width="25.70399999999995" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<rect x="627.1" y="412.6" width="25.70399999999995" height="67.75199999999995" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25"/>
+<rect x="226.348" y="412.6" width="25.70399999999998" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="262.348" y="412.6" width="25.704000000000008" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="298.348" y="412.6" width="25.704000000000008" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="426.72400000000005" y="412.6" width="25.70399999999995" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="462.72400000000005" y="412.6" width="25.70399999999995" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="498.72400000000005" y="412.6" width="25.70399999999995" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="627.1" y="412.6" width="25.70399999999995" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="663.1" y="412.6" width="25.70399999999995" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="699.1" y="412.6" width="25.70399999999995" height="36" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<circle cx="239.20000000000002" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="239.20000000000002" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="275.20000000000005" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="275.20000000000005" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="311.20000000000005" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="311.20000000000005" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<text x="275.20000000000005" y="338.4" font-size="15" font-weight="700" text-anchor="middle" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV5</text>
+<text x="275.20000000000005" y="355.4" font-size="12" font-weight="400" text-anchor="middle" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">back pot</text>
+<circle cx="439.576" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="439.576" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="475.576" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="475.576" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="511.576" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="511.576" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<text x="475.576" y="338.4" font-size="15" font-weight="700" text-anchor="middle" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV6</text>
+<text x="475.576" y="355.4" font-size="12" font-weight="400" text-anchor="middle" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">back pot</text>
+<circle cx="639.952" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="639.952" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="675.952" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="675.952" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="711.952" cy="448.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="711.952" cy="448.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<text x="675.952" y="338.4" font-size="15" font-weight="700" text-anchor="middle" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV7</text>
+<text x="675.952" y="355.4" font-size="12" font-weight="400" text-anchor="middle" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">back pot</text>
+<circle cx="311.20000000000005" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="311.20000000000005" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="275.20000000000005" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="275.20000000000005" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="239.20000000000002" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="239.20000000000002" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<text x="275.20000000000005" y="532.8" font-size="15" font-weight="700" text-anchor="middle" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV8</text>
+<text x="275.20000000000005" y="549.8" font-size="12" font-weight="400" text-anchor="middle" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">front pot</text>
+<circle cx="511.576" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="511.576" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="475.576" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="475.576" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="439.576" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="439.576" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<text x="475.576" y="532.8" font-size="15" font-weight="700" text-anchor="middle" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV9</text>
+<text x="475.576" y="549.8" font-size="12" font-weight="400" text-anchor="middle" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">front pot</text>
+<circle cx="711.952" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="711.952" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="675.952" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="675.952" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="639.952" cy="412.6" r="7.920000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="639.952" cy="412.6" r="4.32" stroke="none" stroke-width="1" fill="#ffffff"/>
+<text x="675.952" y="532.8" font-size="15" font-weight="700" text-anchor="middle" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV10</text>
+<text x="675.952" y="549.8" font-size="12" font-weight="400" text-anchor="middle" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">front pot</text>
+<rect x="156.4" y="239.8" width="223.20000000000002" height="381.6000000000001" stroke="#444444" stroke-width="1" fill="none" stroke-dasharray="3,3"/>
+<text x="159.4" y="617.4000000000001" font-size="12" font-weight="400" text-anchor="start" fill="#444444" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">view 2</text>
+<text x="1000" y="112" font-size="19" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">2. Close-up of the RV5 / RV8 column, seen from above</text>
+<clipPath id="v2"><rect x="1000" y="175" width="372" height="636"/></clipPath><g clip-path="url(#v2)">
+<rect x="1000" y="175" width="372" height="636" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="1198" cy="331" r="114" stroke="#555555" stroke-width="1.3" fill="none" stroke-dasharray="2,4"/>
+<circle cx="1198" cy="331" r="102" stroke="#1f5fa8" stroke-width="2" fill="#1f5fa8" fill-opacity="0.1"/>
+<path d="M1108,379 L1108,478.48 L1288,478.48 L1288,379" stroke="#1f5fa8" stroke-width="1.6" fill="none" stroke-dasharray="7,4"/>
+<rect x="1116.58" y="410.08" width="42.840000000000146" height="112.92000000000002" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25" stroke-dasharray="4,3"/>
+<rect x="1116.58" y="478.48" width="42.840000000000146" height="44.51999999999998" stroke="#1f5fa8" stroke-width="1.4" fill="#1f5fa8" fill-opacity="0.2"/>
+<rect x="1176.58" y="410.08" width="42.840000000000146" height="112.92000000000002" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25" stroke-dasharray="4,3"/>
+<rect x="1176.58" y="478.48" width="42.840000000000146" height="44.51999999999998" stroke="#1f5fa8" stroke-width="1.4" fill="#1f5fa8" fill-opacity="0.2"/>
+<rect x="1236.58" y="410.08" width="42.840000000000146" height="112.92000000000002" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.25" stroke-dasharray="4,3"/>
+<rect x="1236.58" y="478.48" width="42.840000000000146" height="44.51999999999998" stroke="#1f5fa8" stroke-width="1.4" fill="#1f5fa8" fill-opacity="0.2"/>
+<circle cx="1198" cy="655" r="114" stroke="#555555" stroke-width="1.3" fill="none" stroke-dasharray="2,4"/>
+<circle cx="1198" cy="655" r="102" stroke="#b25a12" stroke-width="2" fill="#b25a12" fill-opacity="0.1"/>
+<path d="M1108,607 L1108,507.52 L1288,507.52 L1288,607" stroke="#b25a12" stroke-width="1.6" fill="none" stroke-dasharray="7,4"/>
+<rect x="1236.58" y="463" width="42.840000000000146" height="112.91999999999996" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25" stroke-dasharray="4,3"/>
+<rect x="1236.58" y="463" width="42.840000000000146" height="44.51999999999998" stroke="#b25a12" stroke-width="1.4" fill="#b25a12" fill-opacity="0.2"/>
+<rect x="1176.58" y="463" width="42.840000000000146" height="112.91999999999996" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25" stroke-dasharray="4,3"/>
+<rect x="1176.58" y="463" width="42.840000000000146" height="44.51999999999998" stroke="#b25a12" stroke-width="1.4" fill="#b25a12" fill-opacity="0.2"/>
+<rect x="1116.58" y="463" width="42.840000000000146" height="112.91999999999996" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.25" stroke-dasharray="4,3"/>
+<rect x="1116.58" y="463" width="42.840000000000146" height="44.51999999999998" stroke="#b25a12" stroke-width="1.4" fill="#b25a12" fill-opacity="0.2"/>
+<rect x="1116.58" y="463" width="42.840000000000146" height="60" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="1176.58" y="463" width="42.840000000000146" height="60" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<rect x="1236.58" y="463" width="42.840000000000146" height="60" stroke="#d62828" stroke-width="1.5" fill="#d62828" fill-opacity="0.6"/>
+<circle cx="1138" cy="523" r="13.200000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="1138" cy="523" r="7.199999999999999" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="1198" cy="523" r="13.200000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="1198" cy="523" r="7.199999999999999" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="1258" cy="523" r="13.200000000000001" stroke="#1b1b1b" stroke-width="1" fill="#1f5fa8"/>
+<circle cx="1258" cy="523" r="7.199999999999999" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="1258" cy="463" r="13.200000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="1258" cy="463" r="7.199999999999999" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="1198" cy="463" r="13.200000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="1198" cy="463" r="7.199999999999999" stroke="none" stroke-width="1" fill="#ffffff"/>
+<circle cx="1138" cy="463" r="13.200000000000001" stroke="#1b1b1b" stroke-width="1" fill="#b25a12"/>
+<circle cx="1138" cy="463" r="7.199999999999999" stroke="none" stroke-width="1" fill="#ffffff"/>
+</g>
+<rect x="1000" y="175" width="372" height="636" stroke="#777777" stroke-width="1" fill="none"/>
+<text x="1100.8" y="528" font-size="13" font-weight="700" text-anchor="end" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV5 pins</text>
+<text x="1100.8" y="468" font-size="13" font-weight="700" text-anchor="end" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV8 pins</text>
+<line x1="1010.4" y1="433" x2="1198" y2="433" stroke="#1b1b1b" stroke-width="0.8" fill="none" stroke-dasharray="2,2"/>
+<line x1="1010.4" y1="553" x2="1198" y2="553" stroke="#1b1b1b" stroke-width="0.8" fill="none" stroke-dasharray="2,2"/>
+<line x1="1020.4" y1="433" x2="1020.4" y2="553" stroke="#1b1b1b" stroke-width="1.2" fill="none"/>
+<path d="M1020.4,433 l-4,9 l8,0 z M1020.4,553 l-4,-9 l8,0 z" fill="#1b1b1b"/>
+<text x="1013.4" y="498" font-size="15" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">10.0</text>
+<text x="1013.4" y="515" font-size="12" font-weight="400" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">between</text>
+<text x="1013.4" y="529" font-size="12" font-weight="400" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">bodies</text>
+<line x1="1283.02" y1="463" x2="1337.6" y2="463" stroke="#1b1b1b" stroke-width="0.8" fill="none" stroke-dasharray="2,2"/>
+<line x1="1283.02" y1="523" x2="1337.6" y2="523" stroke="#1b1b1b" stroke-width="0.8" fill="none" stroke-dasharray="2,2"/>
+<line x1="1333.6" y1="463" x2="1333.6" y2="523" stroke="#1b1b1b" stroke-width="1.2" fill="none"/>
+<path d="M1333.6,463 l-4,9 l8,0 z M1333.6,523 l-4,-9 l8,0 z" fill="#1b1b1b"/>
+<text x="1326.6" y="498" font-size="15" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">5.0</text>
+<line x1="1386" y1="228" x2="1270.1248916810277" y2="258.87510831897214" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1270.1248916810277" cy="258.87510831897214" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="223" font-size="14" font-weight="400" text-anchor="start" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV5, back pot: body Ø17.0</text>
+<line x1="1386" y1="300" x2="1288" y2="409" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1288" cy="409" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="295" font-size="14" font-weight="400" text-anchor="start" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV5's metal frame tab (scaled)</text>
+<line x1="1386" y1="366" x2="1279.42" y2="444.28" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1279.42" cy="444.28" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="361" font-size="14" font-weight="400" text-anchor="start" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV5's legs, dashed under its frame tab</text>
+<line x1="1386" y1="438" x2="1258" y2="463" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1258" cy="463" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="433" font-size="14" font-weight="400" text-anchor="start" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV8's pins, y 33.0</text>
+<line x1="1386" y1="493" x2="1333.6" y2="493" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1333.6" cy="493" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="496.59999999999997" font-size="14" font-weight="400" text-anchor="start" fill="#d62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">5.0 mm: both pots' legs need this spot</text>
+<line x1="1386" y1="537" x2="1288" y2="493" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1288" cy="493" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="553" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">frame tabs 2.4 apart, y 34.3 to 36.7 (scaled)</text>
+<line x1="1386" y1="591" x2="1258" y2="523" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1258" cy="523" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="607" font-size="14" font-weight="400" text-anchor="start" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV5's pins, y 38.0</text>
+<line x1="1386" y1="651" x2="1288" y2="577" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1288" cy="577" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="667" font-size="14" font-weight="400" text-anchor="start" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV8's metal frame tab (scaled)</text>
+<line x1="1386" y1="727.1248916810279" x2="1270.1248916810277" y2="727.1248916810279" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1270.1248916810277" cy="727.1248916810279" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1390" y="727" font-size="14" font-weight="400" text-anchor="start" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV8, front pot: body Ø17.0</text>
+<text x="300" y="927" font-size="19" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">3. Side view of the RV5 / RV8 column, cut through the centre pins (x 28.5), seen from the left wall</text>
+<clipPath id="v3"><rect x="300" y="975" width="798" height="434"/></clipPath><g clip-path="url(#v3)">
+<rect x="300" y="1059.7" width="798" height="31.5" stroke="#777777" stroke-width="1" fill="#b9b9b9"/>
+<rect x="300" y="1241" width="798" height="22.40000000000009" stroke="#5c7f52" stroke-width="1" fill="#cfe3c8"/>
+<rect x="503" y="1000.2" width="98" height="91" stroke="#1f5fa8" stroke-width="1.6" fill="#ffffff"/>
+<rect x="510" y="975" width="84" height="25.200000000000045" stroke="#1f5fa8" stroke-width="1.6" fill="#ffffff"/>
+<line x1="552" y1="1277.4" x2="552" y2="975" stroke="#1f5fa8" stroke-width="0.8" fill="none" stroke-dasharray="10,3,2,3"/>
+<rect x="433" y="1091.2" width="238" height="28.980000000000018" stroke="#1f5fa8" stroke-width="1.6" fill="#1f5fa8" fill-opacity="0.12"/>
+<rect x="433" y="1120.18" width="291.05999999999995" height="17.079999999999927" stroke="#1f5fa8" stroke-width="1.6" fill="#1f5fa8" fill-opacity="0.12"/>
+<rect x="436.5" y="1143.98" width="231" height="74.61999999999989" stroke="#1f5fa8" stroke-width="1.6" fill="#1f5fa8" fill-opacity="0.12"/>
+<path d="M644.26,1137.26 L779.5,1137.26 L779.5,1311 L772.5,1311 L772.5,1143.98 L644.26,1143.98 Z" stroke="#1f5fa8" stroke-width="1.2" fill="#1f5fa8" fill-opacity="0.85"/>
+<rect x="881" y="1000.2" width="98" height="91" stroke="#b25a12" stroke-width="1.6" fill="#ffffff"/>
+<rect x="888" y="975" width="84" height="25.200000000000045" stroke="#b25a12" stroke-width="1.6" fill="#ffffff"/>
+<line x1="930" y1="1277.4" x2="930" y2="975" stroke="#b25a12" stroke-width="0.8" fill="none" stroke-dasharray="10,3,2,3"/>
+<rect x="811" y="1091.2" width="238" height="28.980000000000018" stroke="#b25a12" stroke-width="1.6" fill="#b25a12" fill-opacity="0.12"/>
+<rect x="757.94" y="1120.18" width="291.05999999999995" height="17.079999999999927" stroke="#b25a12" stroke-width="1.6" fill="#b25a12" fill-opacity="0.12"/>
+<rect x="814.5" y="1143.98" width="231" height="74.61999999999989" stroke="#b25a12" stroke-width="1.6" fill="#b25a12" fill-opacity="0.12"/>
+<path d="M837.74,1137.26 L702.5,1137.26 L702.5,1311 L709.5,1311 L709.5,1143.98 L837.74,1143.98 Z" stroke="#b25a12" stroke-width="1.2" fill="#b25a12" fill-opacity="0.85"/>
+<rect x="706" y="1134.26" width="70" height="12.720000000000027" stroke="#d62828" stroke-width="2" fill="#d62828" fill-opacity="0.6"/>
+</g>
+<rect x="300" y="975" width="798" height="434" stroke="#777777" stroke-width="1" fill="none"/>
+<text x="290" y="1080.45" font-size="14" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">top panel (lid)</text>
+<text x="290" y="1257.2" font-size="14" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">main board</text>
+<line x1="316.8" y1="1091.2" x2="316.8" y2="1241" stroke="#1b1b1b" stroke-width="1.2" fill="none"/>
+<path d="M316.8,1091.2 l-4,9 l8,0 z M316.8,1241 l-4,-9 l8,0 z" fill="#1b1b1b"/>
+<text x="323.8" y="1171.1" font-size="15" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">10.7</text>
+<text x="323.8" y="1188.1" font-size="12" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">lid to board</text>
+<text x="552" y="967" font-size="15" font-weight="700" text-anchor="middle" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV5, back pot</text>
+<text x="930" y="967" font-size="15" font-weight="700" text-anchor="middle" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV8, front pot</text>
+<line x1="1110" y1="1050" x2="1035" y2="1105.69" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1035" cy="1105.69" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1114" y="1045" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">mounting face against the lid</text>
+<line x1="1110" y1="1111.6" x2="778.94" y2="1128.72" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="778.94" cy="1128.72" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1114" y="1106.6" font-size="14" font-weight="400" text-anchor="start" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV8's metal frame tab (depth scaled)</text>
+<line x1="1110" y1="1146.6" x2="795.74" y2="1140.6200000000001" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="795.74" cy="1140.6200000000001" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1114" y="1162.6" font-size="14" font-weight="400" text-anchor="start" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">legs run out under the lid, 3.3 to 3.8 below it (scaled)</text>
+<line x1="1110" y1="1202.6" x2="1045.5" y2="1185" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="1045.5" cy="1185" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1114" y="1218.6" font-size="14" font-weight="400" text-anchor="start" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">body can Ø16.5, 9.1 deep</text>
+<line x1="1110" y1="1290" x2="706" y2="1290" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="706" cy="1290" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1114" y="1291.4" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">pins 10.7 + 5 below the mounting face</text>
+<line x1="741" y1="1358.4" x2="741" y2="1140.6200000000001" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="741" cy="1140.6200000000001" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="741" y="1375.4" font-size="15" font-weight="700" text-anchor="middle" fill="#d62828" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">both pots' legs need this spot, y 33.0 to 38.0</text>
+<line x1="673.88" y1="1311.8" x2="706" y2="1149.02" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="706" cy="1149.02" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="307" y="1327.8" font-size="14" font-weight="400" text-anchor="start" fill="#b25a12" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV8's leg turns down at y 33.0, inside RV5's leg</text>
+<line x1="776" y1="1311.8" x2="776" y2="1149.02" stroke="#444444" stroke-width="1" fill="none"/>
+<circle cx="776" cy="1149.02" r="2.2" stroke="none" stroke-width="1" fill="#444444"/>
+<text x="1091" y="1327.8" font-size="14" font-weight="400" text-anchor="end" fill="#1f5fa8" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">RV5's leg turns down at y 38.0, inside RV8's leg</text>
+<text x="300" y="1429" font-size="14" font-weight="700" text-anchor="start" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">rear</text>
+<text x="1098" y="1429" font-size="14" font-weight="700" text-anchor="end" fill="#1b1b1b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">front (player side)</text>
+<text x="40" y="1498" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b" font-style="italic" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">The legs' shape is read from the Alpha catalogue's 2D side and front views (Rapid 571098_v1, p. 3, row RV16AF-41, https://static.rapidonline.com/pdf/571098_v1.pdf), not from a 3D model.</text>
+<text x="40" y="1520" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b" font-style="italic" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Figures marked "scaled" are measured off that drawing, which does not dimension them; the drawing's own dimensions give scales from 15.6 to 16.8 px per mm, so each carries that spread.</text>
+<text x="40" y="1542" font-size="14" font-weight="400" text-anchor="start" fill="#1b1b1b" font-style="italic" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Leg strips drawn 3.6 wide (scaled) from 6.6 out from the shaft to the pin; frame tabs 15.0 wide to 12.3 out (scaled). Bodies Ø17.0 are the footprint's F.Fab circle.</text></svg>

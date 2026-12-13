@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "kind": "placement-policy",
+  "board": "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_pcb",
+  "status": "Reviewed (plan 2 Task 7 step 2) and owner-approved (step 3). Drafted by plan 2 Task 7 step 1, on pt2399-core's approved policy (circuits/pt2399-core/placement-policy.json) as the format. It binds because the owner's approval is recorded in APPROVAL.md beside it with this file's sha256; a changed file invalidates that record. NOTHING HERE IS ENFORCED BY CODE YET: plan 2 Task 9 adds `policy-check.ts`, which applies `acceptance_predicate` below. Until then this is the list a reviewer and the owner hold a run against by reading it.",
+
+  "principle": "An override is allowed only where this file lists it for that operation. Anything not listed is REFUSED, not defaulted and not passed through: every flag below changes what a run is graded against or what fabrication floor it is built to, so a flag nobody approved is a criterion nobody approved.",
+
+  "acceptance_predicate": {
+    "what": "THE PASS/FAIL TEST FOR A CANDIDATE, stated here so that it is never the implementer's choice. A candidate is the main board of the panel after a placement (and, for the final verdict, after routing): it is graded by `make -C drafted/h7-seed-prototype/h7-seed-prototype pcb-grade`, which resolves floorplan-intent.json against the board and runs the engine's grader with `--require-rules 1`.",
+    "rejected_if": [
+      {
+        "when": "the grader's exit is anything but 0 or 4",
+        "why": "1 is a crash, 2 an unreadable intent, 3 a board the grader will not work on. A grade that did not run is not a pass, and is not a fail of the placement either: it is a refusal, and the candidate is rejected until it grades."
+      },
+      {
+        "when": "the output carries no `JSON_SUMMARY:` line, or the line does not parse, or a field named below is missing from it",
+        "why": "A missing or malformed report is a failure, never a pass (plan 2 Task 9, `policyHolds`)."
+      },
+      {
+        "when": "`rules_run` is less than 7",
+        "why": "The resolved intent runs seven rules: zone_containment, zone_side, zone_exclusive, keepout, decap_distance, must_lock, legality (floorplan-intent.json context.rules_this_intent_runs). Fewer means a rule stopped applying - a block lost its zone, a keep-out stopped resolving - and a grade that checks less than the approved intent is not a grade against it. `--require-rules 1` alone would let six of them vanish."
+      },
+      {
+        "when": "`errors` is greater than 0, that is, any finding at severity `error` from any rule, the intent-level checks (intent_zone_overlap, intent_zone_outside_envelope, block_unresolved) included",
+        "why": "Every rule in floorplan-intent.json is at `error`, each with its reason in that file's context.every_rule_and_severity. An error-severity finding is the intent broken."
+      },
+      {
+        "when": "the resolved intent's `context.resolved_against.board_sha256` is not the sha256 of the candidate board graded",
+        "why": "A resolved intent from another board grades the wrong rectangles and can report a pass (tools/pcb/resolved-intent.ts, verifyResolvedIntent); `make pcb-grade` resolves first for that reason."
+      }
+    ],
+    "reported_not_rejecting": "Findings at severity `warn`. None is configured today; a rule moved to `warn` is an amendment to floorplan-intent.json, approved like it.",
+    "outside_the_grader": "Two checks the grader cannot make bind the same candidate and are Task 9's to enforce beside this predicate: R25's part-to-part spacing, courtyards not overlapping, on KiCad's courtyards_overlap check (placement-rules.json separation.part_to_part; the grader's legality measures at the board's copper clearance and does not budget overlap, floorplan-intent.json context.legality_budget_reasoning), and every anchor and owner-placed part at its exact pose (Review Focus 1)."
+  },
+
+  "operations": {
+    "resolve-intent": {
+      "entry_point": "make -C drafted/h7-seed-prototype/h7-seed-prototype pcb-resolve (bun tools/pcb/resolved-intent.ts <board> <floorplan-intent.json> <build/pcb/h7-seed-prototype/resolved-intent.json> <placement-rules.json>)",
+      "required": [
+        {
+          "flag": "the approved intent as the second argument",
+          "value": "drafted/h7-seed-prototype/h7-seed-prototype/floorplan-intent.json, never a resolved copy",
+          "reason": "The approved file declares fractions and names its panel board; the resolver selects that board from the panel model and derives the zones, keep-outs and locks. It refuses an intent that already carries a zone, a keep-out or a literal edge."
+        },
+        {
+          "flag": "placement-rules.json as the fourth argument",
+          "value": "the approved rules, whose anchors.mounting_holes says the holes are the board geometry's",
+          "reason": "The keep-outs round the standoff holes are derived from the geometry only when the rules say so; a corner rule there refuses."
+        }
+      ],
+      "allowed": [],
+      "forbidden": [
+        {
+          "flag": "editing the resolved file by hand",
+          "reason": "It is a derived artifact under build/. A hand edit is a coordinate nobody approved, in a file that looks machine-made."
+        }
+      ],
+      "post_conditions": [
+        {
+          "check": "Seeding, refinement and grading in one run read the SAME resolved file, and the grade re-resolves before grading.",
+          "why": "Two resolutions against two boards are two criteria."
+        }
+      ]
+    },
+
+    "check-intent": {
+      "entry_point": "make -C drafted/h7-seed-prototype/h7-seed-prototype pcb-grade (tools/pcb/grade-cli.ts, which runs py_tools/check_floorplan.py <board> --intent <resolved> --require-rules 1)",
+      "required": [
+        {
+          "flag": "--require-rules",
+          "value": "1, passed by grade-cli.ts; the predicate above then requires 7",
+          "reason": "The grader's default lets an intent running zero rules exit 0."
+        },
+        {
+          "flag": "--intent",
+          "value": "the run's own resolved-intent.json, resolved from the approved floorplan-intent.json against the candidate",
+          "reason": "The approved intent is the only thing this board is graded against."
+        }
+      ],
+      "allowed": [
+        { "flag": "--json", "reason": "Writes every measurement to a file for the run record. Reporting only." },
+        { "flag": "-q", "reason": "Suppresses the text report and keeps JSON_SUMMARY. Reporting only." },
+        { "flag": "--health", "reason": "Adds advisory routability signals. They gate nothing." }
+      ],
+      "forbidden": [
+        { "flag": "--emit-intent", "reason": "It writes an intent READ OFF the board, which grades clean by construction: the layout would author its own criteria." },
+        { "flag": "--declare-classes", "reason": "A modifier of --emit-intent." },
+        { "flag": "--exit-zero", "reason": "Reports violations and exits 0. A failed check must never look like a passing one." },
+        { "flag": "--clearance", "reason": "Grades legality at a clearance other than the board's own copper clearance. R25's courtyard spacing is held by the PLACER's clearance and KiCad's courtyards_overlap check, not this one; widening the grader's would count anchor pairs the owner accepted as violations, narrowing it would hide real ones." },
+        { "flag": "--board-edge-clearance", "reason": "The board's own min_copper_edge_clearance (docs/standards/pcbway-fab-rules.md) is the figure to grade at." },
+        { "flag": "--group-by", "reason": "Every block is declared by `refs` from the circuit model; a derived group would take membership from the layout." },
+        { "flag": "--allow-unplaced", "reason": "Grades a board the grader judges unplaced. A candidate is placed; an unplaced board's grade is a census, not a verdict." }
+      ]
+    },
+
+    "place": {
+      "entry_point": "py_placer/place_seed.py for the first pass; py_placer/place_optimize.py only to refine a pass that already graded clean. Task 8's committed runner is the only path that calls either, with the argv build/krt/invocations.json records.",
+      "required": [
+        {
+          "flag": "--intent",
+          "value": "the run's own resolved-intent.json",
+          "reason": "The seeder reads the zones and keep-outs as constraints only from the resolved copy."
+        },
+        {
+          "flag": "--clearance",
+          "value": "0.25",
+          "reason": "R25 (G326: \"reduce the spacing requirement to industry standards\"): courtyards may touch but not overlap. The placer's one --clearance is both its minimum courtyard gap and its different-net pad clearance (.tools/krt/py_placer/placement/legality.py), so it is set to the board's copper clearance, 0.25 (docs/standards/pcbway-fab-rules.md), and courtyards then sit at least 0.25 apart - 0.25 stricter than R25, stated rather than hidden. It is written explicitly, not left to the placer's default, because a default that happens to equal the copper clearance is how part spacing once inherited a copper rule nobody chose (G315). G315's 2 mm no longer applies to this board (G326) and still governs other boards. This DEPARTS from pt2399-core's policy, which forbade --clearance on `place`."
+        }
+      ],
+      "allowed": [
+        { "flag": "--seed", "reason": "Chooses the packing order; the same seed reproduces. It selects a candidate, not a criterion." },
+        { "flag": "--force", "value": "on the first pass only", "reason": "Discards the parking block, which nobody designed and which carries no intent." },
+        { "flag": "--anchors-first", "reason": "Changes which candidate comes out, not what is acceptable." },
+        { "flag": "--no-polish", "reason": "Emits the raw packed seed, for attributing a failure. It cannot loosen a gate." },
+        { "flag": "--repair", "reason": "Moves only the parts violating the intent; read the regrade, not the repair line." },
+        { "flag": "--max-displacement", "value": "on a refinement run only, whose input graded clean", "reason": "A brake on a refinement." },
+        { "flag": "--dry-run", "reason": "Reports without writing." }
+      ],
+      "forbidden": [
+        { "flag": "--max-displacement", "value": "on the first pass", "reason": "The first pass's input is the parking block; bounding moves from it would make the parking block the floorplan." },
+        { "flag": "--clearance", "value": "any value but 0.25", "reason": "Below the board's copper clearance lets different-net pads touch; above it is a spacing nobody ruled (R25)." },
+        { "flag": "--board-edge-clearance", "reason": "The board's own edge clearance is the figure." }
+      ],
+      "post_conditions": [
+        {
+          "check": "Every anchor and J1, J2 at their exact poses after the run; every movable part on the face its block declares.",
+          "why": "The seeder does not flip parts between faces, so a block declared side B needs its parts on the underside before seeding: that is Task 8's runner's step, and this file does not perform it."
+        }
+      ]
+    },
+
+    "route": {
+      "entry_point": "py_router/route.py",
+      "required": [
+        {
+          "flag": "--fab-overrides",
+          "value": "drafted/h7-seed-prototype/h7-seed-prototype/route-fab-floor.txt",
+          "reason": "NOT OPTIONAL. The router's own fabrication tiers come from another vendor's page and are looser than this project's standard; the file replaces them with the standard's and pins the floor to one rung, which also disables escalation."
+        }
+      ],
+      "allowed": [
+        { "flag": "--nets", "reason": "Selects which nets to route; work, not limits." },
+        { "flag": "--output", "reason": "The run's own output path; the committed board is never a route run's output." },
+        { "flag": "--no-fix-drc-settings", "reason": "Added under G327 (owner, 2026-12-04). Without it route.py rewrites the .kicad_pro beside its output, loosening the minimum spacing and size rules to what it routed, so the fab-standard post-condition below fails on every candidate. With it the project keeps the board-maker's minimums and the post-condition can hold." }
+      ],
+      "forbidden": [
+        { "flag": "--fab-tier", "value": "advanced", "reason": "Another vendor's tighter tier. The floor reaches the router through --fab-overrides only." }
+      ],
+      "post_conditions": [
+        { "check": "The route log does not report FAB FLOOR RELAXED.", "why": "A relaxed project file would let a later DRC pass against looser constraints than the standard." },
+        { "check": "The .kicad_pro beside the output still satisfies tools/pcb/fab-standard.ts.", "why": "The same hazard, on the artifact rather than the log." }
+      ]
+    },
+
+    "zone-refill": {
+      "entry_point": "py_router/route_planes.py creates the pour; kicad-cli fills it",
+      "required": [
+        { "flag": "--refill-zones --save-board", "value": "both, on the kicad-cli drc invocation", "reason": "The pour is not copper until filled; the saved post-refill board is the one adopted." }
+      ],
+      "allowed": [
+        { "flag": "--plane-layers", "reason": "Which layers carry a pour; recorded in the run." },
+        { "flag": "--nets", "reason": "Which net the pour belongs to." },
+        { "flag": "--no-fix-drc-settings", "reason": "Added under G327 (owner, 2026-12-04), on route_planes.py: the same .kicad_pro rewrite as `route`, kept from loosening the board-maker's minimums." },
+        { "flag": "--output", "reason": "Added under G327 (owner, 2026-12-04), on the kicad-cli refill: the path of the refill's DRC report, which the isolated-copper check reads. It writes a report; it sets no limit." }
+      ],
+      "forbidden": [],
+      "post_conditions": [
+        { "check": "The same two FAB FLOOR RELAXED checks as `route`.", "why": "route_planes.py has the same side effect." }
+      ]
+    }
+  },
+
+  "custom_design_rules": {
+    "kicad_dru": "drafted/h7-seed-prototype/h7-seed-prototype/h7-seed-prototype.kicad_dru, generated by circuits/h7-seed-prototype/layout/drc-rules.ts (R18, R19, the standoff pad rules)",
+    "why": "It is a graded input like the intent, the rules and this policy, and is held equal to its generator by tests/circuits/h7-seed-prototype-drc-rules.test.ts. R25's spacing needs no rule in it: KiCad's courtyards_overlap check already enforces courtyards not overlapping, and the file's R18 and R19 rules are its scoped exemptions (placement-rules.json separation.part_to_part)."
+  },
+
+  "what_this_policy_does_not_do": "Nothing here is enforced by code yet; Task 9 adds the enforcement. A run that used a flag not listed here is out of policy whether or not anything stopped it."
+}

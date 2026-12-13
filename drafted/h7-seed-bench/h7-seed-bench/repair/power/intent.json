@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "J22",
+      "libId": "h7_seed_bench:Junction_1x02_P2.54mm_9V-GND",
+      "value": "9V",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "D1",
+      "libId": "Diode:1N5819",
+      "value": "1N5819RLG",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "D2",
+      "libId": "Diode:1N5819",
+      "value": "1N5819RLG",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C1",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C2",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "U1",
+      "libId": "Converter_DCDC:R-78E3.3-0.5",
+      "value": "R-78E3.3-0.5",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C3",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C4",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R1",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R2",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R3",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R4",
+      "libId": "Device:R",
+      "value": "0R",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "U2",
+      "libId": "Regulator_Linear:L7812",
+      "value": "LM2940CT-12/NOPB",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C5",
+      "libId": "Device:C_Polarized",
+      "value": "100uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R5",
+      "libId": "Device:R",
+      "value": "2.2K",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R6",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R7",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C6",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "R8",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "U3",
+      "libId": "Amplifier_Operational:TLC272",
+      "value": "TLC2272ACP",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C7",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "C8",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP1",
+      "libId": "Connector:TestPoint",
+      "value": "3V3_PU",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP2",
+      "libId": "Connector:TestPoint",
+      "value": "VA_PROTO",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP3",
+      "libId": "Connector:TestPoint",
+      "value": "VIN_9V",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP4",
+      "libId": "Connector:TestPoint",
+      "value": "VIN_MOD",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP5",
+      "libId": "Connector:TestPoint",
+      "value": "V_COIL",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP6",
+      "libId": "Connector:TestPoint",
+      "value": "V_LED",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP7",
+      "libId": "Connector:TestPoint",
+      "value": "V_MIDI",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP8",
+      "libId": "Connector:TestPoint",
+      "value": "3V3_PROTO",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP9",
+      "libId": "Connector:TestPoint",
+      "value": "U_VMID A",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP10",
+      "libId": "Connector:TestPoint",
+      "value": "GND",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP11",
+      "libId": "Connector:TestPoint",
+      "value": "GND",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP12",
+      "libId": "Connector:TestPoint",
+      "value": "GND",
+      "group": "Power entry and supplies"
+    },
+    {
+      "ref": "TP13",
+      "libId": "Connector:TestPoint",
+      "value": "GND",
+      "group": "Power entry and supplies"
+    }
+  ],
+  "nets": [
+    {
+      "name": "3V3_PROTO",
+      "kind": "signal",
+      "pins": [
+        "C3.1",
+        "C4.1",
+        "R1.1",
+        "R2.1",
+        "R3.1",
+        "R4.1",
+        "TP8.1",
+        "U1.3"
+      ]
+    },
+    {
+      "name": "3V3_PU",
+      "kind": "signal",
+      "pins": [
+        "R4.2",
+        "TP1.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "C8.2",
+        "J22.GND",
+        "R5.2",
+        "R7.2",
+        "TP10.1",
+        "TP11.1",
+        "TP12.1",
+        "TP13.1",
+        "U1.2",
+        "U2.2",
+        "U3.4"
+      ]
+    },
+    {
+      "name": "VA_PROTO",
+      "kind": "signal",
+      "pins": [
+        "C5.1",
+        "C7.1",
+        "C8.1",
+        "R5.1",
+        "R6.1",
+        "TP2.1",
+        "U2.3",
+        "U3.8"
+      ]
+    },
+    {
+      "name": "VIN_9V",
+      "kind": "signal",
+      "pins": [
+        "C1.1",
+        "C2.1",
+        "D2.1",
+        "TP3.1",
+        "U1.1",
+        "U2.1"
+      ]
+    },
+    {
+      "name": "VIN_JACK",
+      "kind": "signal",
+      "pins": [
+        "D1.2",
+        "D2.2",
+        "J22.+9V"
+      ]
+    },
+    {
+      "name": "VIN_MOD",
+      "kind": "signal",
+      "pins": [
+        "D1.1",
+        "TP4.1"
+      ]
+    },
+    {
+      "name": "VMID_BUF_IN",
+      "kind": "signal",
+      "pins": [
+        "R8.2",
+        "U3.3",
+        "U3.5"
+      ]
+    },
+    {
+      "name": "VMID_DIV",
+      "kind": "signal",
+      "pins": [
+        "C6.1",
+        "R6.2",
+        "R7.1",
+        "R8.1"
+      ]
+    },
+    {
+      "name": "VMID_PROTO",
+      "kind": "signal",
+      "pins": [
+        "TP9.1",
+        "U3.1",
+        "U3.2"
+      ]
+    },
+    {
+      "name": "VMID_SPARE",
+      "kind": "signal",
+      "pins": [
+        "U3.6",
+        "U3.7"
+      ]
+    },
+    {
+      "name": "V_COIL",
+      "kind": "signal",
+      "pins": [
+        "R1.2",
+        "TP5.1"
+      ]
+    },
+    {
+      "name": "V_LED",
+      "kind": "signal",
+      "pins": [
+        "R2.2",
+        "TP6.1"
+      ]
+    },
+    {
+      "name": "V_MIDI",
+      "kind": "signal",
+      "pins": [
+        "R3.2",
+        "TP7.1"
+      ]
+    }
+  ],
+  "noConnect": [],
+  "hints": {
+    "groupOrder": [
+      "Power entry and supplies"
+    ]
+  }
+}
