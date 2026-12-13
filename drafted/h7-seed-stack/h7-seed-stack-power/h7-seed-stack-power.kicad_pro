@@ -1,0 +1,14 @@
+{
+  "erc": {
+    "erc_exclusions": [
+      [
+        "label_dangling|393700|1193800|3660aa49-a89d-5b4d-bd59-8524d41a3fad|00000000-0000-0000-0000-000000000000|/2ac658dd-2bf4-3191-2b85-8e5f32e5fc05||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label VREF_A (net VREF_A, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ]
+    ]
+  },
+  "meta": {
+    "filename": "h7-seed-stack-power.kicad_pro",
+    "version": 3
+  }
+}

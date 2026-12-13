@@ -1,0 +1,60 @@
+# h7-seed-stack-power: the h7 Seed stack's power board, drawn one page per block
+
+The circuit: `circuits/h7-seed-stack/drawing/power.ts` (`h7SeedStackPower()`, the stack's power board as drawn, with
+`DESIGNATORS`, `PIN_NUMBERS`, `PAGE_NOTES`, `drawingPages()` and `PROJECT_SYMBOL_LIBRARIES = []`), two `include()`d blocks:
+`power` (the bench's power block less its 9V junction J22) and `bus` (the stack header, J38 and J39). Model-authoritative
+(`TOOLING.md` step 0): every page is derived from the model. The board is `boards/h7-seed-stack-power/perfboard.json`, kind
+`pcb`; its `sch` is the root, `h7-seed-stack-power.kicad_sch`, and its `netlist` the root's export,
+`tests/fixtures/h7-seed-stack-power.net`. h7 Seed stack plan 2, Task 5
+(`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`).
+
+The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per block, each block's ports
+drawn as hierarchical labels, and a root sheet joining them. `kicad-cli`'s export of the root is the evidence of how the
+pages connect (`tests/circuits/h7-seed-stack-power.test.ts`, the round-trip test's `h7-seed-stack-power` entry, and
+`sh draughting/pages/verify-root.sh drafted/h7-seed-stack/h7-seed-stack-power`). Each block page is checked against its block of the
+model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-seed-stack-power <block> <sheet>`.
+
+- **The power page** is the bench's power page (`drafted/h7-seed-bench/h7-seed-bench/power.kicad_sch`) less J22: its own
+  draft (the block has no J22, so make draw writes a different draft from the bench's), and the bench's `layout.py` and
+  `02-wire.py` with J22's placement and the wires that reached it removed. `power_VIN_JACK` (D1.2, D2.2), which on the
+  bench ran from J22's +9V pad, ends in its hierarchical label where that pad stood; GND's label moves from the west end of
+  the bench's row to the point under it, since J22's GND drop, which the row ran past, is gone. Each script's docstring
+  lists the changes. The title block's date is the date of that change (`repair/tools/title_block.py`). The test holds
+  the page's parts to the bench page's less J22, and the label to the place J22's pad stood.
+- **The bus page** is the stack's shared bus page (`drafted/h7-seed-stack/bus-page/`), titled `h7-seed-stack-power: bus`.
+- **The root** is `assemble-root.ts`'s fixed arrangement, with two PWR_FLAGs, #FLG01 and #FLG02, on GND and VIN_9V
+  (`repair/tools/pwr-flag-homes.ts`): U1's and U2's IN and GND pins are power inputs and no power output is on either
+  net on this board, as on the bench. VA_PROTO needs none here: U2's OUT drives it on the same page as its one power input
+  (U3 pin 8). Its `.kicad_pro` excludes one `label_dangling` error on a root stub label, a declared allowance in
+  `repair/tools/erc-allowances.ts` under CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (`docs/h7-seed-stack/decisions.md`, adopted
+  by the plan 2 controller on the condition that each allowance names its net and board, which
+  `tests/circuits/h7-seed-stack-allowances.ts` holds): VREF_A reaches this board only through its header, on two header
+  pins.
+
+The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` reaches every sha256 below from a fresh
+`make -C boards/h7-seed-stack-power draw`.
+
+## Sheets
+
+| sheet | role | sha256 |
+| --- | --- | --- |
+| `h7-seed-stack-power.kicad_sch` | root | `da59ded9929540095fbc3680eedf48a707f20d6a488876754cc150da5626afdb` |
+| `power.kicad_sch` | block power | `d6d63982d891bee102090f9eb8cfa39bbf3f3743a9acf0e789a71647afd8bf5c` |
+| `bus.kicad_sch` | block bus | `a417755c043ff0d01e2b52545ea7c155674ecf7bed1707e51c8ff4888364e1ff` |
+
+The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256
+`ddb107542f6444318219ab7b04efd455553233cc14e33ba2c8c1e69114fc9fda`; it is not a sheet. The root's blank text,
+`assemble-root.ts blank h7-seed-stack-power`, is sha256 `f570a2c8f3a55c3ca418181021d231555af0e6f3f3522fc6576b2fc411fefbf0`.
+Each sheet's `.svg` beside it is `kicad-cli sch export svg` of its committed bytes
+(`drafted/h7-seed-stack/tools/render-board.sh`).
+
+## Status
+
+A page's status changes only when the owner records a verdict on its sha256 (`EVALUATING-DRAWINGS.md` §5);
+`docs/schematic/verdicts.md` is the authority for it.
+
+| sheet | status |
+| --- | --- |
+| `h7-seed-stack-power.kicad_sch` | unreviewed: awaits the owner's verdict |
+| `power.kicad_sch` | unreviewed: awaits the owner's verdict (the bench's power page, which carries a verdict of its own, is a different sheet, with J22 on it; that verdict does not carry over) |
+| `bus.kicad_sch` | unreviewed: awaits the owner's verdict |

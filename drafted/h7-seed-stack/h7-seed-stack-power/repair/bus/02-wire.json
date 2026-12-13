@@ -1,0 +1,2239 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "bus.kicad_sch",
+ "ops": [
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     4200
+    ],
+    [
+     4100,
+     4200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     4200
+    ],
+    [
+     3000,
+     4200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     2600
+    ],
+    [
+     6600,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     2600
+    ],
+    [
+     7700,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     2500
+    ],
+    [
+     6600,
+     2500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     2500
+    ],
+    [
+     7700,
+     2500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     2400
+    ],
+    [
+     4100,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     2600
+    ],
+    [
+     3000,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3000
+    ],
+    [
+     4100,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3200
+    ],
+    [
+     3000,
+     3200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     2400
+    ],
+    [
+     7700,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3000
+    ],
+    [
+     6600,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     3000
+    ],
+    [
+     7700,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     2700
+    ],
+    [
+     7700,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     2700
+    ],
+    [
+     6600,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     2900
+    ],
+    [
+     4100,
+     2900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3100
+    ],
+    [
+     4100,
+     3100
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3200
+    ],
+    [
+     4100,
+     3200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3400
+    ],
+    [
+     4100,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3500
+    ],
+    [
+     4100,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     4100
+    ],
+    [
+     4100,
+     4100
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3100
+    ],
+    [
+     6600,
+     3100
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     2800
+    ],
+    [
+     3000,
+     2800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     2700
+    ],
+    [
+     4100,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     2900
+    ],
+    [
+     3000,
+     2900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3100
+    ],
+    [
+     3000,
+     3100
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     3100
+    ],
+    [
+     7700,
+     3100
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3200
+    ],
+    [
+     6600,
+     3200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     3200
+    ],
+    [
+     7700,
+     3200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3300
+    ],
+    [
+     6600,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     3300
+    ],
+    [
+     7700,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3700
+    ],
+    [
+     4100,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3600
+    ],
+    [
+     4100,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     4100
+    ],
+    [
+     3000,
+     4100
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3500
+    ],
+    [
+     3000,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     2300
+    ],
+    [
+     3000,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     2500
+    ],
+    [
+     3000,
+     2500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3400
+    ],
+    [
+     3000,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3300
+    ],
+    [
+     4100,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     2300
+    ],
+    [
+     7700,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     2400
+    ],
+    [
+     6600,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     2300
+    ],
+    [
+     6600,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     2900
+    ],
+    [
+     7700,
+     2900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     2900
+    ],
+    [
+     6600,
+     2900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7400,
+     2800
+    ],
+    [
+     7700,
+     2800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     2800
+    ],
+    [
+     6600,
+     2800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3900
+    ],
+    [
+     3000,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3900
+    ],
+    [
+     4100,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3800
+    ],
+    [
+     3000,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3700
+    ],
+    [
+     3000,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     4000
+    ],
+    [
+     4100,
+     4000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     4000
+    ],
+    [
+     3000,
+     4000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     2400
+    ],
+    [
+     2100,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     2700
+    ],
+    [
+     2100,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3000
+    ],
+    [
+     2100,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3300
+    ],
+    [
+     2100,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3300,
+     3600
+    ],
+    [
+     2100,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     2100,
+     2400
+    ],
+    [
+     2100,
+     2700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     2100,
+     2700
+    ],
+    [
+     2100,
+     3000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     2100,
+     3000
+    ],
+    [
+     2100,
+     3300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     2100,
+     3300
+    ],
+    [
+     2100,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     2100,
+     3600
+    ],
+    [
+     2100,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     2100,
+     2400
+    ],
+    [
+     2000,
+     2400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     3800
+    ],
+    [
+     5000,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5000,
+     3800
+    ],
+    [
+     5000,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5000,
+     4400
+    ],
+    [
+     2100,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     2300
+    ],
+    [
+     5000,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     2500
+    ],
+    [
+     5000,
+     2500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5000,
+     2500
+    ],
+    [
+     5000,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5000,
+     2300
+    ],
+    [
+     5100,
+     2300
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     2600
+    ],
+    [
+     5000,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     3800,
+     2800
+    ],
+    [
+     5000,
+     2800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5000,
+     2800
+    ],
+    [
+     5000,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     5000,
+     2600
+    ],
+    [
+     5100,
+     2600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3400
+    ],
+    [
+     6000,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6000,
+     3400
+    ],
+    [
+     6000,
+     5400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6000,
+     5400
+    ],
+    [
+     6900,
+     5400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     5400
+    ],
+    [
+     8300,
+     5400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     8300,
+     5400
+    ],
+    [
+     8300,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     8300,
+     3400
+    ],
+    [
+     7400,
+     3400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     5400
+    ],
+    [
+     6900,
+     5550
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3500
+    ],
+    [
+     6150,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6150,
+     3500
+    ],
+    [
+     6150,
+     5200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6150,
+     5200
+    ],
+    [
+     6900,
+     5200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     5200
+    ],
+    [
+     8150,
+     5200
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     8150,
+     5200
+    ],
+    [
+     8150,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     8150,
+     3500
+    ],
+    [
+     7400,
+     3500
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     5200
+    ],
+    [
+     6900,
+     5350
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3600
+    ],
+    [
+     6300,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6300,
+     3600
+    ],
+    [
+     6300,
+     5000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6300,
+     5000
+    ],
+    [
+     6900,
+     5000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     5000
+    ],
+    [
+     8000,
+     5000
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     8000,
+     5000
+    ],
+    [
+     8000,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     8000,
+     3600
+    ],
+    [
+     7400,
+     3600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     5000
+    ],
+    [
+     6900,
+     5150
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3700
+    ],
+    [
+     6450,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6450,
+     3700
+    ],
+    [
+     6450,
+     4800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6450,
+     4800
+    ],
+    [
+     6900,
+     4800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     4800
+    ],
+    [
+     7850,
+     4800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     4800
+    ],
+    [
+     7850,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7850,
+     3700
+    ],
+    [
+     7400,
+     3700
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     4800
+    ],
+    [
+     6900,
+     4950
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3800
+    ],
+    [
+     6600,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6600,
+     3800
+    ],
+    [
+     6600,
+     4600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6600,
+     4600
+    ],
+    [
+     6900,
+     4600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     4600
+    ],
+    [
+     7700,
+     4600
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7700,
+     4600
+    ],
+    [
+     7700,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7700,
+     3800
+    ],
+    [
+     7400,
+     3800
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     4600
+    ],
+    [
+     6900,
+     4750
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     3900
+    ],
+    [
+     6750,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6750,
+     3900
+    ],
+    [
+     6750,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6750,
+     4400
+    ],
+    [
+     6900,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     4400
+    ],
+    [
+     7550,
+     4400
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     4400
+    ],
+    [
+     7550,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     7550,
+     3900
+    ],
+    [
+     7400,
+     3900
+    ]
+   ]
+  },
+  {
+   "op": "add_wire",
+   "vertices": [
+    [
+     6900,
+     4400
+    ],
+    [
+     6900,
+     4550
+    ]
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    2100,
+    2400
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    2100,
+    2700
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    2100,
+    3000
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    2100,
+    3300
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    2100,
+    3600
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    5000,
+    2300
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    5000,
+    2600
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    6900,
+    4400
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    6900,
+    4600
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    6900,
+    4800
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    6900,
+    5000
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    6900,
+    5200
+   ]
+  },
+  {
+   "op": "add_junction",
+   "at": [
+    6900,
+    5400
+   ]
+  },
+  {
+   "op": "add_no_connect",
+   "pin": "J39.35"
+  },
+  {
+   "op": "add_no_connect",
+   "pin": "J39.36"
+  },
+  {
+   "op": "add_no_connect",
+   "pin": "J39.37"
+  },
+  {
+   "op": "add_no_connect",
+   "pin": "J39.38"
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXPR_DETECT",
+   "at": [
+    4100,
+    4200
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXPR_TIP",
+   "at": [
+    3000,
+    4200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXP_I2C_SCL",
+   "at": [
+    6600,
+    2600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "EXP_I2C_SDA",
+   "at": [
+    7700,
+    2600
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW1",
+   "at": [
+    6600,
+    2500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "FSW2",
+   "at": [
+    7700,
+    2500
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_IN_L",
+   "at": [
+    4100,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_IN_R",
+   "at": [
+    3000,
+    2600
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_OUT_L",
+   "at": [
+    4100,
+    3000
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "FX_OUT_R",
+   "at": [
+    3000,
+    3200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "HW_REV",
+   "at": [
+    7700,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED1",
+   "at": [
+    6600,
+    3000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "LED2",
+   "at": [
+    7700,
+    3000
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "MIDI_UART_RX",
+   "at": [
+    7700,
+    2700
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "MIDI_UART_TX",
+   "at": [
+    6600,
+    2700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS1",
+   "at": [
+    4100,
+    2900
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS2",
+   "at": [
+    4100,
+    3100
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS3",
+   "at": [
+    4100,
+    3200
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS4",
+   "at": [
+    4100,
+    3400
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS5",
+   "at": [
+    4100,
+    3500
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "POS6",
+   "at": [
+    4100,
+    4100
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "RELAY_EN",
+   "at": [
+    6600,
+    3100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_IN_L",
+   "at": [
+    3000,
+    2800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_IN_R",
+   "at": [
+    4100,
+    2700
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_OUT_L",
+   "at": [
+    3000,
+    2900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "SEED_AUDIO_OUT_R",
+   "at": [
+    3000,
+    3100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE1",
+   "at": [
+    7700,
+    3100
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE2",
+   "at": [
+    6600,
+    3200
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE3",
+   "at": [
+    7700,
+    3200
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE4",
+   "at": [
+    6600,
+    3300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "SPARE5",
+   "at": [
+    7700,
+    3300
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_DM",
+   "at": [
+    4100,
+    3700
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_DP",
+   "at": [
+    4100,
+    3600
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "USB_VBUS_SENSE",
+   "at": [
+    3000,
+    4100
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "VMID_PROTO",
+   "at": [
+    3000,
+    3500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "bypass_IN_TIP_L",
+   "at": [
+    3000,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "bypass_IN_TIP_R",
+   "at": [
+    3000,
+    2500
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "bypass_OUT_JACK_L",
+   "at": [
+    3000,
+    3400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "bypass_OUT_JACK_R",
+   "at": [
+    4100,
+    3300
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_EXP_RING",
+   "at": [
+    7700,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_EXP_RN",
+   "at": [
+    6600,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_EXP_TIP_J",
+   "at": [
+    6600,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_MIDI_IN_RING",
+   "at": [
+    7700,
+    2900
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_MIDI_IN_TIP",
+   "at": [
+    6600,
+    2900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_MIDI_OUT_RING",
+   "at": [
+    7700,
+    2800
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_MIDI_OUT_TIP",
+   "at": [
+    6600,
+    2800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_USB_CC1",
+   "at": [
+    3000,
+    3900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_USB_CC2",
+   "at": [
+    4100,
+    3900
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_USB_C_DM",
+   "at": [
+    3000,
+    3800
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_USB_C_DP",
+   "at": [
+    3000,
+    3700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_USB_SHIELD",
+   "at": [
+    4100,
+    4000
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "io_VBUS",
+   "at": [
+    3000,
+    4000
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    2000,
+    2400
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "add_net_label",
+   "name": "VA_PROTO",
+   "at": [
+    5100,
+    2300
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "VREF_A",
+   "at": [
+    5100,
+    2600
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_LED",
+   "at": [
+    6900,
+    5550
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_MIDI",
+   "at": [
+    6900,
+    5350
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "3V3_PU",
+   "at": [
+    6900,
+    5150
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_COIL",
+   "at": [
+    6900,
+    4950
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "VIN_MOD",
+   "at": [
+    6900,
+    4750
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "power_VIN_JACK",
+   "at": [
+    6900,
+    4550
+   ],
+   "scope": "local",
+   "rotation": 0
+  },
+  {
+   "op": "set_title_block",
+   "title": "h7-seed-stack-power: bus",
+   "date": "2026-12-13",
+   "rev": "A",
+   "comment1": "generated - do not edit"
+  }
+ ]
+}
