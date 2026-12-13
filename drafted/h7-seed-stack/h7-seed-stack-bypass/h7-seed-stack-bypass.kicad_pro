@@ -1,0 +1,38 @@
+{
+  "erc": {
+    "erc_exclusions": [
+      [
+        "label_dangling|393700|203200|3dafee47-269b-50ec-9dd8-b3b42e1d7c82|00000000-0000-0000-0000-000000000000|/36d23180-cf3f-e937-18d4-3fac35489c0c||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label 3V3_PU (net 3V3_PU, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1117600|eaea10a6-53f6-5090-ba79-c6d32ed1a5db|00000000-0000-0000-0000-000000000000|/36d23180-cf3f-e937-18d4-3fac35489c0c||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label VA_PROTO (net VA_PROTO, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1143000|6a6e30ea-4684-5779-b66c-44fa56e204aa|00000000-0000-0000-0000-000000000000|/36d23180-cf3f-e937-18d4-3fac35489c0c||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label VIN_MOD (net VIN_MOD, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1193800|34cb4b8e-6ede-5a35-8d82-142be85486bd|00000000-0000-0000-0000-000000000000|/36d23180-cf3f-e937-18d4-3fac35489c0c||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label VREF_A (net VREF_A, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1244600|93d21cf4-a53b-5e47-b711-eba0581543d5|00000000-0000-0000-0000-000000000000|/36d23180-cf3f-e937-18d4-3fac35489c0c||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label V_LED (net V_LED, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1270000|834fbd0d-ad56-52fd-a8b8-765ac07891a4|00000000-0000-0000-0000-000000000000|/36d23180-cf3f-e937-18d4-3fac35489c0c||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label V_MIDI (net V_MIDI, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1727200|bde69686-8002-5840-9a64-93a00cdcb143|00000000-0000-0000-0000-000000000000|/36d23180-cf3f-e937-18d4-3fac35489c0c||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label power_VIN_JACK (net power_VIN_JACK, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ]
+    ]
+  },
+  "meta": {
+    "filename": "h7-seed-stack-bypass.kicad_pro",
+    "version": 3
+  }
+}

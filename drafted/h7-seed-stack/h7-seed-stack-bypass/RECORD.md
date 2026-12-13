@@ -1,0 +1,62 @@
+# h7-seed-stack-bypass: the h7 Seed stack's bypass board, drawn one page per block
+
+The circuit: `circuits/h7-seed-stack/drawing/bypass.ts` (`h7SeedStackBypass()`, the stack's bypass board as drawn, with
+`DESIGNATORS`, `PIN_NUMBERS`, `PAGE_NOTES`, `drawingPages()` and `PROJECT_SYMBOL_LIBRARIES = []`), two `include()`d
+blocks: `bypass` (the bench's bypass block less its four audio junctions J23-J26) and `bus` (the stack header, J38 and
+J39). Model-authoritative (`TOOLING.md` step 0): every page is derived from the model. The board is
+`boards/h7-seed-stack-bypass/perfboard.json`, kind `pcb`; its `sch` is the root, `h7-seed-stack-bypass.kicad_sch`, and
+its `netlist` the root's export, `tests/fixtures/h7-seed-stack-bypass.net`. h7 Seed stack plan 2, Task 6
+(`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`).
+
+The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per block, each block's ports
+drawn as hierarchical labels, and a root sheet joining them. `kicad-cli`'s export of the root is the evidence of how the
+pages connect (`tests/circuits/h7-seed-stack-bypass.test.ts`, the round-trip test's `h7-seed-stack-bypass` entry, and
+`sh draughting/pages/verify-root.sh drafted/h7-seed-stack/h7-seed-stack-bypass`). Each block page is checked against its
+block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-seed-stack-bypass <block> <sheet>`.
+
+- **The bypass page** is the bench's bypass page (`drafted/h7-seed-bench/h7-seed-bench/bypass.kicad_sch`) less J23-J26:
+  its own draft (the block has no junctions, so make draw writes a different draft from the bench's), and the bench's
+  `layout.py` and `02-wire.py` with the four junctions' placements and the wires that reached them removed. Each
+  jack-end net, a port of the block here (bypass_IN_TIP_L, bypass_IN_TIP_R on K1's COM 3 and 6; bypass_OUT_JACK_L,
+  bypass_OUT_JACK_R on K2's), ends in its hierarchical label 200 mil from its relay pin on the pin's row, west of K1 and
+  east of K2. GND, which is R10's foot and Q1's source once the four sleeves are gone, is a row from its label past
+  R10's drop to Q1's, 200 mil higher than the bench's row. The relays, suppressors and driver keep the bench's places
+  and wiring. Each script's docstring lists the changes. The title block's date is the date of that change
+  (`repair/tools/title_block.py`). The test holds the page's parts to the bench page's less J23-J26, and each jack-end
+  label to its place, one wire from its relay pin.
+- **The bus page** is the stack's shared bus page (`drafted/h7-seed-stack/bus-page/`), titled `h7-seed-stack-bypass: bus`.
+- **The root** is `assemble-root.ts`'s fixed arrangement, with no PWR_FLAG (`repair/tools/pwr-flag-homes.ts`): every pin
+  on the board is passive but Q1's gate (an input, on the private RELAY_GATE net with R9 and R10), so no net has a power
+  input. Its `.kicad_pro` excludes seven `label_dangling` errors on root stub labels, declared allowances in
+  `repair/tools/erc-allowances.ts` under CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (`docs/h7-seed-stack/decisions.md`, adopted
+  by the plan 2 controller on the condition that each allowance names its net and board, which
+  `tests/circuits/h7-seed-stack-allowances.ts` holds): 3V3_PU, VA_PROTO, VIN_MOD, VREF_A, V_LED, V_MIDI and
+  power_VIN_JACK each reach this board only through its header, on two header pins.
+
+The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` reaches every sha256 below from a fresh
+`make -C boards/h7-seed-stack-bypass draw`.
+
+## Sheets
+
+| sheet | role | sha256 |
+| --- | --- | --- |
+| `h7-seed-stack-bypass.kicad_sch` | root | `8c7aec959f098fbd90fd5e1c816e4eab077983ca2541e35c457198b65c59d418` |
+| `bypass.kicad_sch` | block bypass | `67afd01caec1ee76851bc4243a5218a0831930d7cac8751b2efb70ae68c51cca` |
+| `bus.kicad_sch` | block bus | `9efcc26b1532b7cb2d0991bba3aaa92eca6d81835235f7f3d5ac69bd4ff1849a` |
+
+The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256
+`3c509e57d9aa7a9c78d1504304c3712e69c2feba58e83b35aed4d7f35e3427c1`; it is not a sheet. The root's blank text,
+`assemble-root.ts blank h7-seed-stack-bypass`, is sha256 `176cbda7cefa4e58208f355217a4904522e8db4b97786bcbc26a8b5f2b6145dc`.
+Each sheet's `.svg` beside it is `kicad-cli sch export svg` of its committed bytes
+(`drafted/h7-seed-stack/tools/render-board.sh`).
+
+## Status
+
+A page's status changes only when the owner records a verdict on its sha256 (`EVALUATING-DRAWINGS.md` §5);
+`docs/schematic/verdicts.md` is the authority for it.
+
+| sheet | status |
+| --- | --- |
+| `h7-seed-stack-bypass.kicad_sch` | unreviewed: awaits the owner's verdict |
+| `bypass.kicad_sch` | unreviewed: awaits the owner's verdict (the bench's bypass page, which carries a verdict of its own, is a different sheet, with J23-J26 on it; that verdict does not carry over) |
+| `bus.kicad_sch` | unreviewed: awaits the owner's verdict |
