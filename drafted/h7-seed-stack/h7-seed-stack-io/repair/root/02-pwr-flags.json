@@ -38,6 +38,24 @@
     700
    ],
    "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "V_MIDI",
+   "at": [
+    3800,
+    3900
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "place_pwr_flag",
+   "at": [
+    3800,
+    3900
+   ],
+   "rotation": 180
   }
  ]
 }

@@ -20,7 +20,8 @@
  * board, plan 2 decision 4), each a port of the io block here, reach no input pin on the io page (their io pins are R111,
  * R112, R116, R123-R128, R130-R133, C80, C87, D12, J20 and U19 pin 1, all passive), so removing the parts leaves no input
  * without its driver. The power inputs (GND,
- * VREF_A, V_MIDI) have no driver anywhere on the board and take root PWR_FLAGs instead (`pwr-flag-homes.ts`). The bus page
+ * VREF_A, V_MIDI) have no driver anywhere on the board and take PWR_FLAGs instead, all three on the root (`pwr-flag-homes.ts`;
+ * V_MIDI's by root-flags.ts's rule 3, CR-STACK-ROOT-FLAG-RULE-3). The bus page
  * holds only the header's passive pins, so it neither drives nor needs a driver. `checkCrossPageDrivers` holds each entry
  * to the model on every run.
  *

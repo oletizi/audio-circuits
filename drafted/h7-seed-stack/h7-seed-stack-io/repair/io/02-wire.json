@@ -2921,14 +2921,6 @@
    "date": "2026-12-13",
    "rev": "A",
    "comment1": "generated - do not edit"
-  },
-  {
-   "op": "place_pwr_flag",
-   "at": [
-    1400,
-    3600
-   ],
-   "rotation": 0
   }
  ]
 }

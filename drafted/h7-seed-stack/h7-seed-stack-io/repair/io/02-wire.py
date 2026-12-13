@@ -4,15 +4,13 @@ Copied from the bench's (`drafted/h7-seed-bench/h7-seed-bench/repair/io/02-wire.
 Seed stack plan 2, Task 7): each of the thirteen nets that reached them, the block's port here, runs from the pin it
 reaches to its port label LABEL_RUN away on the pin's row (`port_end`), in place of to the junction or connector; the
 sleeves' and J19's runs to GND are gone; the shield and the bottom band's GND rows stand at layout.py's Y_SHIELD and
-Y_G3; the top and middle bands' GND rows join down X_GJ12, east of C86; and V_MIDI's PWR_FLAG stands at its label.
-Nothing else changed.
+Y_G3; and the top and middle bands' GND rows join down X_GJ12, east of C86. Nothing else changed.
 
 Each label is LOCAL here; op-list 04 makes it the block's hierarchical label. The intent's no-connects are drawn by
 `Wiring`. Every segment ends at the next tap, since a wire end inside another segment is refused.
 
 usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out> > 02-wire.json
 """
-import json
 import pathlib
 import sys
 
@@ -22,8 +20,8 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 sys.path.insert(0, str(HERE))
 import page  # noqa: E402
 import title_block  # noqa: E402
-from layout import (LABEL_RUN, NOTES, PWR_FLAGS, TITLE, X_GJ12, X_GJ23, X_VM_LABEL, Y_G1, Y_G2, Y_G3,  # noqa: E402
-                    Y_SHIELD, Y_T, Y_VM, Y_VREF)
+from layout import (LABEL_RUN, NOTES, TITLE, X_GJ12, X_GJ23, X_VM_LABEL, Y_G1, Y_G2, Y_G3, Y_SHIELD,  # noqa: E402
+                    Y_T, Y_VM, Y_VREF)
 
 if len(sys.argv) != 5:
     raise SystemExit("usage: python3 02-wire.py <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out>")
@@ -162,10 +160,4 @@ w.path("GND", (X_GJ23, Y_G3), *sorted(set(g3)))
 
 for lines, at in NOTES:
     w.note(lines, at)
-# V_MIDI's PWR_FLAG at its label, standing north (layout.PWR_FLAGS; repair/tools/pwr-flag-homes.ts). `Wiring` writes no
-# flag, so it is appended to its op-list here.
-ops = json.loads(w.op_list(sys.argv[3], TITLE, title_block, sys.argv[4]))
-if PWR_FLAGS != 1:
-    raise SystemExit(f"02-wire.py: layout.PWR_FLAGS is {PWR_FLAGS}; this script places exactly one flag, V_MIDI's")
-ops["ops"].append({"op": "place_pwr_flag", "at": [X_VM_LABEL, Y_VM], "rotation": 0})
-print(json.dumps(ops, indent=1))
+print(w.op_list(sys.argv[3], TITLE, title_block, sys.argv[4]))

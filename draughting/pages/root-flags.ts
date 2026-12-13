@@ -16,7 +16,8 @@
  * BOTTOM pin of its edge (rotation 180, nothing below it but the box's bottom). A fixed rule, not a
  * choice made from the circuit. A net with no stub at either end of any edge gets the second rule
  * (h7 pedal Task 11b; `rootFlagPlacements` below): its flag on a label of its own, in the slot above
- * an edge's top pin.
+ * an edge's top pin. A net rule 2 finds no free slot for gets the third (h7 Seed stack plan 2 Task 7;
+ * `ruleThree` below): rule 2's mirror, in the slot below an edge's bottom pin.
  *
  * Refuses, naming the net: a root-homed net that no block port is bound to (no stub to put a flag
  * on, so the table and the model disagree); a net the second rule finds no free slot for; and a
@@ -155,14 +156,13 @@ export function rootFlagPlacements(network: Network, board: string, homes: FlagH
   // on seven sheets, would otherwise take first). The order of the op-list stays net-name order.
   const candidates = (net: string): number => new Set(stubs.filter((s) => s.parent === net && !toppedEdges.has(s.edge)).map((s) => s.edge)).size
   const ruleTwo = nets.filter((net) => !edgeFlag.has(net)).sort((a, b) => candidates(a) - candidates(b) || (a < b ? -1 : a > b ? 1 : 0))
+  const bottomedEdges = new Set([...edgeFlag.values()].filter((c) => c.rotation === 180).map((c) => c.at.edge))
+  const takenBelow = new Set<string>()
   for (const net of ruleTwo) {
     const slot = stubs.find((s) => s.parent === net && !toppedEdges.has(s.edge) && !takenSlots.has(s.edge))
     if (slot === undefined) {
-      throw new Error(
-        `root-flags.ts: no stub label of ${net} is the top or bottom pin of its sheet edge, and every edge carrying ${net} already has a ` +
-          "flag at its top pin or in its slot above it, so a PWR_FLAG on any of them would be drawn onto another stub's label or flag. " +
-          "A rule for this case is not written; add one here rather than place the flag where it collides.",
-      )
+      placements.push(ruleThree(net, stubs, bottomedEdges, takenBelow, labels, network, board))
+      continue
     }
     const at: readonly [number, number] = [slot.x, slot.boxTop]
     if (labels.some((op) => Array.isArray(op.at) && op.at[0] === at[0] && op.at[1] === at[1])) {
@@ -179,6 +179,49 @@ export function rootFlagPlacements(network: Network, board: string, homes: FlagH
     placements.push({ net, at, rotation: 0, labelRotation: slot.side === "left" ? 180 : 0 })
   }
   return [...placements].sort((p, q) => (p.net < q.net ? -1 : p.net > q.net ? 1 : 0))
+}
+
+/**
+ * Rule 3, for a net rule 2 cannot seat (first met on the h7 Seed stack's io board, whose two-sheet root has two edges and
+ * three root-homed nets, each a middle pin of both; ruling CR-STACK-ROOT-FLAG-RULE-3, docs/h7-seed-stack/decisions.md):
+ * rule 2's mirror. The flag stands, rotation 180, on a LOCAL label of its net of its own, at the slot one pitch BELOW the
+ * edge's bottom pin, in the stub labels' column, written with the stubs' rotation. The edge is the net's first stub's
+ * (blocks order, west before east) whose bottom pin carries no rule-1 flag (that flag would stand in the slot) and whose
+ * below-slot no other rule-3 flag has taken; the same label-collision and `slotObstruction` checks as rule 2. When no edge
+ * qualifies it refuses, naming the net. It is reached only where rules 1 and 2 leave a net unseated, which before it was a
+ * refusal, so no board the first two rules seat changes.
+ */
+function ruleThree(
+  net: string,
+  stubs: readonly Stub[],
+  bottomedEdges: ReadonlySet<string>,
+  takenBelow: Set<string>,
+  labels: readonly AkcliOp[],
+  network: Network,
+  board: string,
+): RootFlagPlacement {
+  const slot = stubs.find((s) => s.parent === net && !bottomedEdges.has(s.edge) && !takenBelow.has(s.edge))
+  if (slot === undefined) {
+    throw new Error(
+      `root-flags.ts: no stub label of ${net} is the top or bottom pin of its sheet edge, and every edge carrying ${net} already has a ` +
+        "flag at its top pin or in its slot above it (rule 2), and at its bottom pin or in its slot below it (rule 3), so a PWR_FLAG " +
+        "on any of them would be drawn onto another stub's label or flag. A rule for this case is not written; add one here rather " +
+        "than place the flag where it collides.",
+    )
+  }
+  const at: readonly [number, number] = [slot.x, slot.boxTop + (slot.n + 1) * ROOT_PIN_PITCH_MIL]
+  if (labels.some((op) => Array.isArray(op.at) && op.at[0] === at[0] && op.at[1] === at[1])) {
+    throw new Error(`root-flags.ts: the slot below ${slot.edge}'s bottom pin, (${at[0]}, ${at[1]}) mil, already holds a stub label; the arrangement and rule 3 disagree`)
+  }
+  const through = slotObstruction(at, arrangeRoot(network, board))
+  if (through !== undefined) {
+    throw new Error(
+      `root-flags.ts: ${through} passes through the slot below ${slot.edge}'s bottom pin, (${at[0]}, ${at[1]}) mil, so ${net}'s flag and ` +
+        "label there would join it. A rule for this case is not written; add one here rather than place the flag on it.",
+    )
+  }
+  takenBelow.add(slot.edge)
+  return { net, at, rotation: 180, labelRotation: slot.side === "left" ? 180 : 0 }
 }
 
 /** The root's flag op-list, from `rootFlagPlacements`: a rule-2 flag's own label first, then the flag. */

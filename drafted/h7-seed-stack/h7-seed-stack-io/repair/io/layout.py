@@ -28,9 +28,6 @@ file, and nothing else:
 - The nine of the thirteen nets that reach one pin on this page, which this board's draft therefore draws no wire for,
   take the stroke this board's draft gives their io_ family, and USB_DM and USB_DP take USB_VBUS_SENSE's
   (UNDRAWN_STROKES, below).
-- V_MIDI's PWR_FLAG stands on this page, at V_MIDI's label, pointing north (PWR_FLAGS; the board's
-  `repair/tools/pwr-flag-homes.ts` homes it here because the root's flag rules seat two flags on this board's root and
-  not three). The bench's io page drew no flag.
 - NOTES are the stack's io notes, not the bench's: the pin 11 line is dropped and the ESD line's "this board's jacks"
   reads "the stack's panel jacks, on the controls board" (plan 2 controller ruling, Task 7 follow-up).
 - TITLE names this board.
@@ -176,9 +173,8 @@ FIELDS.update({
 # stands below it; the rectangle's fill drawn over the title block hid the title on the first render.
 RECT = (12.7, 19.05, 265.43, 170.18)
 TITLE = "h7-seed-stack-io: io"
-# One: V_MIDI's, at its label (X_VM_LABEL, Y_VM), standing north (repair/tools/pwr-flag-homes.ts says why this net's
-# flag is on this page and not the root). The bench's io page drew none.
-PWR_FLAGS = 1
+# None, as on the bench's io page: every flag of this board is on the root (repair/tools/pwr-flag-homes.ts).
+PWR_FLAGS = 0
 X_VM_LABEL = 1400  # V_MIDI's label, at the west end of its row
 
 # The USB notes (`PAGE_NOTES.io`, circuits/h7-seed-stack/drawing/io.ts: the bench's lines less its pin 11

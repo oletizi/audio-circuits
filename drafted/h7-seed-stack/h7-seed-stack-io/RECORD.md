@@ -30,16 +30,17 @@ block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-se
   controller ruling, Task 7), and the stack's io notes (`PAGE_NOTES.io`, `circuits/h7-seed-stack/drawing/io.ts`): the
   bench's USB notes less its pin 11 line (USB_EN_N is not a net of this board; the seed board's page carries the line)
   and with the ESD line's "this board's jacks" reading "the stack's panel jacks, on the controls board" (plan 2
-  controller ruling, Task 7 follow-up: a note must not misstate where things are). It carries V_MIDI's PWR_FLAG, at V_MIDI's label (below). Each script's docstring lists the
+  controller ruling, Task 7 follow-up: a note must not misstate where things are). It carries no PWR_FLAG (below). Each script's docstring lists the
   changes. The title block's date is the date of that change (`repair/tools/title_block.py`). The test holds the page's
   parts to the bench page's less the four, each of the thirteen labels to its place with one wire to it, the USB pair's
   two labels one above the other, the caption and the notes.
 - **The bus page** is the stack's shared bus page (`drafted/h7-seed-stack/bus-page/`), titled `h7-seed-stack-io: bus`.
 - **PWR_FLAGs** (`repair/tools/pwr-flag-homes.ts`): GND, VREF_A and V_MIDI each have a power input (U17's, U18's and
-  U19's supply pins) and no power output on the board. GND's and VREF_A's flags are on the root; V_MIDI's is on the io
-  page, because the root's fixed flag rules (`draughting/pages/root-flags.ts`) seat two flags on this two-sheet root
-  and refused the third by name.
-- **The root** is `assemble-root.ts`'s fixed arrangement with those two flags. Its `.kicad_pro` excludes six
+  U19's supply pins) and no power output on the board. All three flags are on the root (CR-MODULE-PWR-FLAGS): GND's and
+  VREF_A's by `draughting/pages/root-flags.ts`'s rule 2, above the io and bus edges' top pins, and V_MIDI's by its rule 3,
+  below io's bottom pin (CR-STACK-ROOT-FLAG-RULE-3, `docs/h7-seed-stack/decisions.md`: this two-sheet root has two
+  rule-2 slots for three nets, and the tool refused V_MIDI by name before rule 3).
+- **The root** is `assemble-root.ts`'s fixed arrangement with those three flags. Its `.kicad_pro` excludes six
   `label_dangling` errors on root stub labels, declared allowances in `repair/tools/erc-allowances.ts` under
   CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (`docs/h7-seed-stack/decisions.md`, held by
   `tests/circuits/h7-seed-stack-allowances.ts`): 3V3_PU, VA_PROTO, VIN_MOD, V_COIL, V_LED and power_VIN_JACK each reach
@@ -52,8 +53,8 @@ The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` r
 
 | sheet | role | sha256 |
 | --- | --- | --- |
-| `h7-seed-stack-io.kicad_sch` | root | `e08a025b6fb6395b60f4309afdbcfcb66f961816d06ede11ad88ec4b50ee7a9e` |
-| `io.kicad_sch` | block io | `c6e6ea04ee505a9b916beb58ba3fa51813cbfa1305315330c60d959fb8004a3a` |
+| `h7-seed-stack-io.kicad_sch` | root | `0e70f07176f25b6b232d85af0cc14ec02bc37913b92a287fc4ac1be511865bdc` |
+| `io.kicad_sch` | block io | `86527688e5cac01b7d96a846928cc68ef299ffbceebfc35cda1072e4b8a76220` |
 | `bus.kicad_sch` | block bus | `b0750ddb435d8ce205b689b3338faf5ec99f894d0562b9892af31d7f44f282c2` |
 
 The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256 `9dd3d4e7a28b2d580a316fd7b4ec1688b298267496c955fe7ec2216bccffec45`; it is not a sheet. The root's blank text,

@@ -317,4 +317,7 @@
 	(label "VREF_A" (at 39.37 17.78 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "b4074ed0-1ca9-5193-8b68-5b75143e24e0"))
 	(symbol (lib_id "power:PWR_FLAG") (at 39.37 17.78 0) (unit 1) (uuid "30c69eb2-f6b4-590b-abd6-d0c1bf0ed1ec") (pin "1" (uuid "ce5e323b-2174-5d05-9d64-8faaaf1bd318")) (property "Reference" "#FLG02" (at 39.37 19.05 0) (effects (font (size 1.27 1.27)) (hide yes))) (instances (project "noname" (path "/9cbb0b7f-0f0e-c927-2770-5055d26d18a1" (reference "#FLG02") (unit 1))))
 	(property "Value" "PWR_FLAG" (at 39.37 13.97 0) (effects (font (size 1.27 1.27)))))
+	(label "V_MIDI" (at 96.52 99.06 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "8f8a5fbf-0fa7-516f-892a-9b6750427009"))
+	(symbol (lib_id "power:PWR_FLAG") (at 96.52 99.06 180) (unit 1) (uuid "b9eaa666-c838-557b-86d3-b305e9d69311") (pin "1" (uuid "0d785d9d-0561-5115-9976-9c94de5eb0fe")) (property "Reference" "#FLG03" (at 96.52 102.87 0) (effects (font (size 1.27 1.27)) (hide yes))) (instances (project "noname" (path "/9cbb0b7f-0f0e-c927-2770-5055d26d18a1" (reference "#FLG03") (unit 1))))
+	(property "Value" "PWR_FLAG" (at 96.52 102.87 0) (effects (font (size 1.27 1.27)))))
 )

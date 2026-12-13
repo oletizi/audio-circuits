@@ -51,14 +51,16 @@ test("slotObstruction: the pedal's two slots are free; a box edge, a stub wire o
   expect(slotObstruction([6000, 2200], sheets)).toBe("sheet in_fe's box edge")
 })
 
-test("control: when every edge carrying a mid-edge net is taken, the rule refuses by name", () => {
+test("control: when every edge carrying a mid-edge net is taken above, rule 2 leaves it to rule 3, below an edge", () => {
   // VIN_A's edges are entry (its top pin is GND's, flagged by rule 1), ldo_vmid, in_fe and out.
   // 5V_A_CODEC already takes ldo_vmid's slot; FX_IN_R and FX_OUT_R, homed on the root for this
-  // control only, sort before VIN_A and take in_fe's and out's, which leaves VIN_A none.
+  // control only, sort before VIN_A and take in_fe's and out's, which leaves VIN_A no rule-2 slot.
+  // Until rule 3 (h7 Seed stack plan 2 Task 7; CR-STACK-ROOT-FLAG-RULE-3) this refused by name; now VIN_A's flag stands
+  // in the slot below entry's bottom pin (box at (3700, 2600) mil, four west pins, so the slot is (3500, 3100)), pointing
+  // south. Rule 3's own refusal, when its slots are taken too, is tests/draught/root-flags-rule-three.test.ts's.
   const shared = { ...pedalHomes.shared, FX_OUT_R: "root", FX_IN_R: "root" }
-  expect(() => rootFlagPlacements(pedal.network, pedal.name, { ...pedalHomes, shared })).toThrow(
-    "no stub label of VIN_A is the top or bottom pin of its sheet edge, and every edge carrying VIN_A already has a flag",
-  )
+  const byNet = new Map(rootFlagPlacements(pedal.network, pedal.name, { ...pedalHomes, shared }).map((p) => [p.net, p]))
+  expect(byNet.get("VIN_A")).toEqual({ net: "VIN_A", at: [3500, 3100], rotation: 180, labelRotation: 180 })
 })
 
 test("rule 2 seats a net with fewer candidate edges first: the bench's VIN_9V on the power sheet's slot, GND on seed's (G343)", async () => {

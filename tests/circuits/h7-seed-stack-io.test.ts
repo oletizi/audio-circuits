@@ -10,8 +10,9 @@
  * nets that reached them ends in its hierarchical label on the row of the pin (or, for the MIDI OUT ring, the wire tap)
  * it is drawn from, 200 mil from it, one wire between (`./h7-seed-stack-port-ends.ts`, shared with the bypass board);
  * the USB pair's two labels stand one above the other; the page keeps the bench's caption, and carries the stack's io
- * notes (the bench's less the pin 11 line, the ESD line's jacks on the controls board; controller ruling); and
- * V_MIDI's PWR_FLAG is on this page (the board's `repair/tools/pwr-flag-homes.ts`).
+ * notes (the bench's less the pin 11 line, the ESD line's jacks on the controls board; controller ruling); and no
+ * PWR_FLAG is on this page: all three of the board's are on the root (`repair/tools/pwr-flag-homes.ts`;
+ * CR-MODULE-PWR-FLAGS, and CR-STACK-ROOT-FLAG-RULE-3 for V_MIDI's).
  */
 import { expect, test } from "bun:test"
 import fs from "node:fs"
@@ -66,15 +67,31 @@ function movedPartNets(): string[] {
 
 /** The text of every top-level note on the io page, its lines joined with single spaces. */
 function noteText(text: string): string {
-  return [...text.matchAll(/^\t\(text "([^"]*)"/gm)].map((m) => (m[1] ?? "").split(LINE_BREAK).join(" ")).join(" ")
+  return [...text.matchAll(/^\t\(text "([^"]*)"/gm)].map((m) => {
+    const body = m[1]
+    if (body === undefined) throw new Error(`a (text ...) at offset ${m.index} matched with no quoted body; the note reader cannot read it`)
+    return body.split(LINE_BREAK).join(" ")
+  }).join(" ")
 }
 
-test("h7-seed-stack-io: the io page holds the bench's io page's parts less J35, J36, J37 and J19, and V_MIDI's flag", () => {
+test("h7-seed-stack-io: the io page holds the bench's io page's parts less J35, J36, J37 and J19, and no flag", () => {
   const benchRefs = references(bench)
   for (const j of MOVED) expect(benchRefs).toContain(j)
-  const flags = references(ours).filter((r) => r.startsWith("#"))
-  expect(flags.length).toBe(1)
-  expect(references(ours).filter((r) => !r.startsWith("#")).sort()).toEqual(benchRefs.filter((r) => !MOVED.includes(r)).sort())
+  expect(references(ours).filter((r) => r.startsWith("#"))).toEqual([])
+  expect(references(ours).sort()).toEqual(benchRefs.filter((r) => !MOVED.includes(r)).sort())
+})
+
+test("h7-seed-stack-io: the root carries three PWR_FLAGs, V_MIDI's below the io sheet's bottom pin (rule 3)", () => {
+  const rootText = fs.readFileSync(path.join(dir, "h7-seed-stack-io.kicad_sch"), "utf8")
+  const flags = children(parseSexpr(rootText), "symbol").filter((s) => s.nodes.some((n) => n.name === "lib_id" && n.atoms[0] === "power:PWR_FLAG"))
+  expect(flags.length).toBe(3)
+  // root-flags.ts's rule 3 slot on io's west edge: (3800, 3900) mil, rotation 180 (tests/draught/root-flags-rule-three.test.ts).
+  const placed = flags.map((f) => {
+    const a = f.nodes.find((n) => n.name === "at")
+    if (a === undefined) throw new Error("a root PWR_FLAG has no (at ...)")
+    return a.atoms.slice(0, 3).map(Number).join(",")
+  })
+  expect(placed).toContain(`${mm(3800)},${mm(3900)},180`)
 })
 
 test("h7-seed-stack-io: the thirteen nets checked below are the io block's ports that reached the moved parts", () => {
