@@ -72,7 +72,12 @@ import {
 
 /** What each committed board does, measured: it imports, or it refuses with this key and names this. */
 const OUTCOMES: Readonly<Record<string, { readonly key: string; readonly names: string } | "imports">> = {
-  "pt2399-core": { key: "vero-import-no-geometry", names: '"C1"' },
+  // IT REFUSED ON `"C1"` UNTIL 2026-12-12, a .1uF ceramic, for want of a lead
+  // span and a pin pattern for `C_Disc_D5.0mm_W2.5mm_P2.50mm`. Both tables
+  // record it now (Vishay BCcomponents K series, `lib/kicad/lead-span-mlcc.ts`),
+  // so the first part it cannot derive is `"C10"` - a phi5 can on
+  // `CP_Radial_D5.0mm_P2.50mm`, which is still the one UNSOURCED entry.
+  "pt2399-core": { key: "vero-import-no-geometry", names: '"C10"' },
   "pultec-low-boost-frozen": { key: "vero-import-no-geometry", names: '"board_terminals"' },
   "pultec-low-boost-imported": {
     key: "vero-import-footprint-unmapped",

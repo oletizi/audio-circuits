@@ -370,16 +370,22 @@ export function bodyFor(part: Part, pins: readonly PlacedPin[]): Body {
     expectPinCount(part, pins, 3)
     return boxBody(part, pins)
   }
-  // A CERAMIC DISC CAPACITOR: a box around its pins, same shape and same
-  // reasoning as the film branch below. **A BOX AROUND THE PINS IS NOT A
-  // CLAIM ABOUT THE BODY'S DIMENSIONS.** A disc's real body is round, not
-  // boxy, but no body dimension for the part actually fitted is recorded
-  // anywhere in this repository: `lib/kicad/lead-span.ts`'s `UNSOURCED` entry
-  // for `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm` - the footprint
-  // pt2399-core's ceramics use - refuses to guess a lead length for the same
-  // part, for the same reason. Drawing a disc from memory here would be the
-  // same guess in a different file. The box says where the part's holes are
-  // and that something non-polarised sits over them; nothing more.
+  // A CERAMIC CAPACITOR: a box around its pins, same shape and same reasoning
+  // as the film branch below. **A BOX AROUND THE PINS IS NOT A CLAIM ABOUT THE
+  // BODY'S DIMENSIONS** - it says where the part's holes are and that something
+  // non-polarised sits over them, nothing more.
+  //
+  // THIS COMMENT ARGUED THE OPPOSITE WAY UNTIL 2026-12-12 and the argument got
+  // better, not worse. It said a disc's body is round, that no body dimension
+  // for the part fitted was recorded anywhere, and that drawing a disc from
+  // memory would be the guess `lib/kicad/lead-span.ts`'s `UNSOURCED` entry for
+  // `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm` refused. That entry is gone,
+  // and what replaced it says the part fitted is not a disc at all: it is a
+  // Vishay K-series radial-leaded MLCC, a rectangular dipped block (size 15, Wb
+  // 4.0 x H 4.0 x T 2.6mm), and `lib/kicad/lead-span-mlcc.ts` has the reasoning.
+  // So a box is now the closer shape rather than the agnostic one - and it is
+  // still drawn around the PINS, because the pin field is what this renderer
+  // knows per part and a body dimension would have to be looked up per value.
   if (CERAMIC_CAPACITOR_TYPE.test(part.type)) {
     expectPinCount(part, pins, 2)
     return boxBody(part, pins)

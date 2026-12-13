@@ -236,12 +236,18 @@ test("every recorded footprint yields a derived body, and none is transcribed", 
     expect(extent.outlineMm.maxXMm, pattern.footprint).toBeGreaterThan(extent.outlineMm.minXMm)
     expect(extent.outlineMm.maxYMm, pattern.footprint).toBeGreaterThan(extent.outlineMm.minYMm)
   }
-  expect(PIN_PATTERNS.size, "all fifteen recorded footprints").toBe(15)
+  // A FLOOR AND NOT AN EQUALITY, and it was `toBe(15)` until 2026-12-12. The
+  // assertion is here to catch the loop above running over an emptied or
+  // truncated map, which a floor catches just as well - while an equality also
+  // fails every time a footprint is legitimately recorded, which is what it did
+  // when the 2.5mm ceramic got a span. The repository's prose had the same
+  // number wrong in five files at that moment, two short.
+  expect(PIN_PATTERNS.size, "the recorded footprints, guarding an emptied map").toBeGreaterThan(10)
 })
 
 test("the footprint origin is pad 1's centre for every recorded footprint", () => {
   // `geometryOf` places a part by the hole its footprint's own (0,0) lands on,
-  // and this is the measurement behind the note that for all thirteen that is
+  // and this is the measurement behind the note that for every one of them that is
   // pad 1. It is asserted rather than relied on: a fourteenth footprint whose
   // pad 1 sits elsewhere would make a reader's assumption wrong, and a failure
   // here is the notice.
@@ -279,7 +285,27 @@ test("every as-moulded pattern's pads land inside the holes its body covers", ()
       )
     }
   }
-  expect(checked, "twelve of the fifteen recorded patterns are as-moulded").toBe(12)
+  // COUNTED FROM THE MAP RATHER THAN TRANSCRIBED, and it read `toBe(12)` against
+  // "twelve of the fifteen" until 2026-12-12: a literal total fails every time a
+  // footprint is legitimately recorded, which is what it did when the 2.5mm
+  // ceramic got a span. What is pinned by name instead is the SMALL set that
+  // does not grow with each new two-lead part - the three formed-to-grid
+  // footprints - so the guard still fails if an accommodation silently flips.
+  const asMoulded = [...PIN_PATTERNS.values()]
+    .filter((entry) => entry.accommodation.kind === "as-moulded")
+  expect(asMoulded.length, "no as-moulded patterns left to check").toBeGreaterThan(0)
+  expect(checked, "the loop skipped an as-moulded pattern").toBe(asMoulded.length)
+  expect(
+    [...PIN_PATTERNS.values()]
+      .filter((entry) => entry.accommodation.kind !== "as-moulded")
+      .map((entry) => entry.footprint)
+      .sort(),
+    "the formed-to-grid footprints",
+  ).toEqual([
+    "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+    "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
+    "Package_TO_SOT_THT:TO-92_Inline",
+  ])
 })
 
 test("outlineMm is the FILE's box, unshifted, even for a formed footprint", () => {

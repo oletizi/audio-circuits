@@ -3482,6 +3482,26 @@ are red because a refusal is never a pass.
 | `transistor-preamp-staged` | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` | `RV5`, `RV6`, `RV7` | in neither `LEAD_SPANS` nor `UNSOURCED` |
 | `transistor-preamp-staged` | `Capacitor_THT:CP_Radial_D10.0mm_P5.00mm` | `C7` | in neither `LEAD_SPANS` nor `UNSOURCED` |
 
+> **CURRENCY, 2026-12-12: THREE OF THESE FOUR ROWS NO LONGER HOLD, and the table
+> is left as it was measured** — it is this task's record of what it found, not a
+> live inventory, and the same convention already applied to the two
+> `transistor-preamp-staged` rows, which were recorded on another branch shortly
+> after. What changed since:
+>
+> - `pt2399-core`'s ten ceramics on `C_Disc_D5.0mm_W2.5mm_P2.50mm` **now have a
+>   recorded span** (2 .. 16, Vishay BCcomponents K series document 45171), in
+>   `lib/kicad/lead-span-mlcc.ts`. §9.3's reason was right about discs and wrong
+>   about the part: no disc is sold at this pitch for these values, and what is
+>   fitted is a radial-leaded MLCC block.
+> - `transistor-preamp-staged`'s two are both recorded.
+> - **`CP_Radial_D5.0mm_P2.50mm`, `C7` and `C10`, is the row that still stands**,
+>   and it is now the whole of why `pt2399-core` refuses to grade. What it waits
+>   on is an owner decision rather than a document: Panasonic publishes no free
+>   lead length for the taped-and-formed "i" variant.
+>
+> `docs/stripboard/lead-span.md` §5.5a and §6 are the live statement of which
+> footprints are recorded and which refuse. Read those, not this table.
+
 `measure` refuses on the first such footprint it reaches, so `make check` names
 one per board per run; the table above was enumerated over every placed part.
 **`transistor-preamp-staged`'s two are the pair CHECKPOINT 1 already records as

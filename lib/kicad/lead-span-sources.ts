@@ -53,6 +53,38 @@ export const TDK_B32529: DatasheetRef = {
   url: "https://www.tdk-electronics.tdk.com/inf/20/20/db/fc_2009/B32520_529.pdf",
 }
 
+/**
+ * **THREE OF THE FOUR FIGURES READ OFF THIS DOCUMENT ARE STATED ONCE FOR THE
+ * WHOLE SERIES, NOT PER SIZE CODE**, which is why one entry in `./lead-span.ts`
+ * covers positions whose size code nobody has chosen yet. The lead wire is one
+ * sentence in DESIGN and one value in ordering digit 12; the bulk lead length is
+ * a note under the dimensions table that names no size code; the 2.5mm L2 lead
+ * spacing is one component outline. Only the Wb/H/T body table varies by size,
+ * and no body dimension enters a radial part's span arithmetic.
+ *
+ * The locations are given as sections rather than only pages because the
+ * dimensions and the ordering code share page 2 and the lead-wire sentence is on
+ * page 1 - a reader sent to "page 2" alone would not find the wire diameter.
+ */
+export const VISHAY_K_SERIES: DatasheetRef = {
+  manufacturer: "Vishay BCcomponents",
+  document: "K Series. Radial Leaded Multilayer Ceramic Capacitors for General Purpose",
+  documentId: "Vishay Document Number 45171",
+  revision: "Revision: 05-Sep-2025",
+  location:
+    "page 1, \"DESIGN\": \"The capacitors consist of a general purpose MLCC\", \"The lead wires " +
+    "are 0.5 mm and are made of 100 % tinned copper clad steel wire\" and \"The capacitors may " +
+    "be supplied with straight or kinked leads having a lead spacing of 2.5 mm and 5.0 mm\"; " +
+    "page 2, \"LEAD CONFIGURATION AND DIMENSIONS (in millimeters)\" - the L2 outline " +
+    "\"Component outline for lead spacing 2.5 mm +- 0.8 mm (straight leads)\", the SIZE CODE " +
+    "table row 15 (Wb MAX. 4.0, H MAX. 4.0, T MAX. 2.6) with MAXIMUM SEATING HEIGHT (SH) 1.6 " +
+    "in the L2 column, and the note under that table \"Bulk packed types have a standard lead " +
+    "length L = 30 mm +- 5 mm\"; and page 2, \"ORDERING CODE INFORMATION\", digit 12 \"5 = " +
+    "0.50 mm +- 0.05 mm\", digit 13 \"3 = bulk\", digit 14 \"L = straight\", digit 15 \"2 = " +
+    "2.5 mm\"",
+  url: "https://www.vishay.com/docs/45171/kseries.pdf",
+}
+
 export const WIMA_FKP2: DatasheetRef = {
   manufacturer: "WIMA",
   document:

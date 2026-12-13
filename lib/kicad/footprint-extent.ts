@@ -147,7 +147,7 @@ export interface FootprintExtent {
 
 /**
  * The `F.Fab` forms this module takes a bounding box over - EXACTLY the five the
- * thirteen recorded footprints use, and nothing else.
+ * recorded footprints use, and nothing else.
  *
  * It is a whitelist and stays one. A general rule - "any form with coordinates"
  * - would quietly accept a form whose coordinates do not mean what this code
@@ -167,7 +167,7 @@ const OUTLINE_FORMS: ReadonlySet<string> = new Set([
 /**
  * Forms that sit on `F.Fab` and are TEXT rather than body, skipped by name.
  *
- * A MEASUREMENT, NOT A RULE: every one of the thirteen recorded footprints puts
+ * A MEASUREMENT, NOT A RULE: every one of the recorded footprints puts
  * its `Value` property and a `${REFERENCE}` text form on `F.Fab`, and a
  * reference designator is not part geometry. They are named rather than filtered
  * by some property of theirs, so that a form nobody has looked at still reaches
@@ -340,7 +340,7 @@ function outlineBox(root: SNode, pattern: PinPattern): DerivedOutline {
       throw new Error(
         `footprint-extent-unknown-body-shape: "${pattern.footprint}" has a (${node.name} ...) ` +
           `form on F.Fab in ${file}, and this module takes a bounding box over exactly ` +
-          `${[...OUTLINE_FORMS].join(", ")} - the five forms the thirteen recorded footprints ` +
+          `${[...OUTLINE_FORMS].join(", ")} - the five forms the recorded footprints ` +
           "use.\nIt is not ignored and it is not guessed at: a form skipped silently makes the " +
           "body outline smaller than the part, and a form read on an assumption about what its " +
           "coordinates mean makes it wrong in a way nothing would notice.\nTo fix it, add the " +

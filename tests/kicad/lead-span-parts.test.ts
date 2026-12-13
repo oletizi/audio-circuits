@@ -92,6 +92,12 @@ function catalogueParts(): readonly CataloguePart[] {
  */
 const PACKAGE_FOOTPRINTS: ReadonlyMap<string, string> = new Map([
   ["0207", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"],
+  // The radial-leaded MLCC fitted to the 2.5mm-pitch ceramic positions. It was
+  // not mappable before 2026-12-12 because that footprint had no recorded span
+  // at all; now that lib/kicad/lead-span-mlcc.ts records the K series, this is
+  // the mapping that makes a part file naming some other manufacturer for
+  // 560pF, 5600pF or .01uF fail by name instead of inheriting a 30mm lead.
+  ["radial-mlcc-size-15-L2", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"],
 ])
 
 /**
@@ -139,6 +145,15 @@ test("every catalogue package this check knows about resolves to a recorded span
   }
   const matched = catalogueParts().filter((part) => PACKAGE_FOOTPRINTS.has(part.package))
   expect(matched.length, "the 0207 resistors alone are nine files").toBeGreaterThanOrEqual(9)
+  // EACH MAPPING IS EXERCISED BY AT LEAST ONE PART, asserted per package rather
+  // than by the total: nine resistors satisfy the count above on their own, so a
+  // second mapping matching nothing would be invisible in it.
+  for (const pkg of PACKAGE_FOOTPRINTS.keys()) {
+    expect(
+      matched.filter((part) => part.package === pkg).length,
+      `no parts/*.json states package "${pkg}", so its mapping checks nothing`,
+    ).toBeGreaterThan(0)
+  }
 })
 
 test("a part whose span geometry names a different manufacturer is a RECORDED divergence", () => {

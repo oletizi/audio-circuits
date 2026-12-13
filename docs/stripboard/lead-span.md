@@ -395,6 +395,58 @@ also binds: `CP_Radial_D8.0mm` derives to `CAP_ELECTRO_300`, whose
 The effective floor is the larger of the two; the pipeline's H4 and H5 are
 separate constraints and this table deliberately records only H5.
 
+### 5.5a The Vishay K-series ceramic → 2 .. 16
+
+`Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm`.
+
+**THIS FOOTPRINT WAS IN §6 UNTIL 2026-12-12 AND ITS OLD PARAGRAPH IS KEPT THERE,
+struck rather than deleted**, because what it was waiting for turned out not to be
+a datasheet. It was waiting for a disc, and **no ceramic disc is sold at this
+pitch for these values** — at 0.1 µF and 2.5 mm lead spacing a supplier search
+returns only radial-dipped MLCCs, and Walsin's disc family reaches 0.1 µF only at
+5 mm. The footprint's name describes a body nobody can buy for the job.
+
+What is fitted is a rectangular dipped block: Vishay BCcomponents, *K Series.
+Radial Leaded Multilayer Ceramic Capacitors for General Purpose*, document 45171,
+Revision 05-Sep-2025 — `K104K15X7RF53L2` for the five `.1uF` positions, chosen in
+`boards/pt2399-core/bom.json` and evidenced in
+`parts/ceramic-100nf-50v-x7r-radial-2.5mm.json`.
+
+**Three of the four dimensions are stated once for the WHOLE SERIES, not per size
+code**, which is the fact that makes one entry legitimate here:
+
+| Figure | Value | Where |
+| --- | --- | --- |
+| Lead wire | 0.50 ± 0.05 mm | DESIGN: "The lead wires are 0.5 mm and are made of 100 % tinned copper clad steel wire"; ordering digit 12, "5 = 0.50 mm ± 0.05 mm" — its only value |
+| Lead length | 30 ± 5 mm | the note under the dimensions table: "Bulk packed types have a standard lead length L = 30 mm ± 5 mm". Names no size code |
+| Lead spacing | 2.5 ± 0.8 mm | the `L2` outline, "Component outline for lead spacing 2.5 mm ± 0.8 mm (straight leads)" |
+| Body (size 15) | Wb 4.0, H 4.0, T 2.6 max | the SIZE CODE table. **The only figure that varies by size**, and the only one no radial derivation reads |
+
+So a size-10 or size-20 part of the same series has the same leads, which is why
+this entry covers the 560 pF, 5600 pF and `.01uF` positions although
+`boards/pt2399-core/BOM.md` still has them as "not chosen". **A part from another
+manufacturer would not be covered**, and
+`tests/kicad/lead-span-parts.test.ts` fails by name when one appears.
+
+The arithmetic, at the worst case of each tolerance — the shortest lead (25.0 mm)
+and the **thickest** wire (0.55 mm), a thicker lead eating more in the bends than
+its larger radius gives back:
+
+- `overhead = 0.8 + 2 × 1.296 + 1.6 = 4.992`, run per lead
+  `= 1.650 + (25.0 − 4.992) = 21.658`, so
+  `max pitch = 2.5 + 43.316 = 45.816` — **18.04 steps**, so 18 steps, 19 holes,
+  clamped by the tool to **16**.
+- min: one grid step, **2 holes**, as every radial family.
+
+**Both bounds are therefore the tool's own, which is the weakest-looking kind of
+record and is checked accordingly.** 2 and 16 are also what a derivation that had
+stopped reading the dimensions would produce. `tests/kicad/lead-span-mlcc.test.ts`
+walks all nine corners of the ±5 mm length and ±0.05 mm wire tolerances and
+measures the reach past 16 holes' 38.1 mm at each — worst corner 45.8 mm, best
+66.2 mm — and `tests/kicad/lead-span.test.ts` keeps a 20 mm-lead disc at this same
+2.5 mm pitch landing at 15 holes, **below** the clamp, so the clamp is not all the
+arithmetic can say.
+
 ### 5.6 The rigid families
 
 | Footprint | Span | Where the span comes from |
@@ -408,16 +460,30 @@ separate constraints and this table deliberately records only H5.
 
 Footprint names were verified against the installed KiCad libraries as files, not
 written from memory — this repository has twice shipped a footprint that does not
-exist. All fifteen names in the table and in `UNSOURCED` were confirmed present
-under `/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints`.
+exist. Every name in the table and in `UNSOURCED` was confirmed present under
+`/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints`. The count that
+stood here was wrong by two before anybody noticed, which is why there is no
+longer one.
 
 ## 6. What refuses, and why that is the right answer
 
-Two footprints the boards place have **no recorded span**. They are listed in
-`UNSOURCED` in `lib/kicad/lead-span.ts` so that they refuse with the reason
-rather than being given a plausible figure.
+**One** footprint the boards place has **no recorded span**. It is listed in
+`UNSOURCED` in `lib/kicad/lead-span.ts` so that it refuses with the reason rather
+than being given a plausible figure.
 
-**`Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm`** — no lead length is sourced.
+> **~~`Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm`~~ LEFT THIS SECTION ON
+> 2026-12-12 and now has a recorded span — see §5.5a.** Its paragraph is shown
+> struck rather than deleted because the *shape* of its mistake is the useful
+> part: it went looking for a better datasheet for a ceramic disc, and the answer
+> was that the part fitted is not a disc. Everything below the strike was true of
+> discs and simply about the wrong family. Note in particular that it reasoned
+> "the option chosen decides the answer completely, so there is nothing to record
+> until a part is named" — correct, and a part was named six days after the search
+> it rests on (2026-10-10 → `parts/ceramic-100nf-50v-x7r-radial-2.5mm.json`,
+> evidence checked 2026-10-16), in a directory neither this document nor that
+> entry went back to look at.
+
+**~~`Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm`~~** — no lead length is sourced.
 The repository names no mpn for its ceramic discs. On the closest documented part
 — Vishay BCcomponents D Series, Document Number 28549, Revision 08-Jan-2026 —
 lead length is an **ordering option** (code digit 13, "Packaging / Lead Length",
@@ -520,5 +586,5 @@ printed in the build checklist and in `HC9`'s detail** - §4.1b.
 | `DIP-16_W7.62mm` | 8 | 8 | moulded leadframe | KiCad footprint on disk |
 | `TO-92_Inline` | 3 | 3 | splayed once to the grid | KiCad footprint on disk + `CompTypes.h` |
 | `Potentiometer_Runtron_RM-065_Vertical` | 3 | 3 | moulded legs | KiCad footprint on disk + `CompTypes.h` |
-| `C_Disc_D5.0mm_W2.5mm_P2.50mm` | — | — | **refuses** | lead length unsourced (§6) |
+| `C_Disc_D5.0mm_W2.5mm_P2.50mm` | 2 | 16 | grid; tool ceiling clamps a 25 mm lead | Vishay BCcomponents K series, doc 45171 rev 05-Sep-2025 |
 | `CP_Radial_D5.0mm_P2.50mm` | — | — | **refuses** | no `φ5`/2.5 mm datasheet (§6) |

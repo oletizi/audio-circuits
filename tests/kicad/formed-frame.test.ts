@@ -141,7 +141,27 @@ test("every as-moulded pattern's shift is zero, so nothing moved for the other t
     expect(formedFrameOf(pattern).shiftMm, pattern.footprint).toBe(0)
     expect(occupiedAreaFor(pattern.footprint).anchorShiftMm, pattern.footprint).toBe(0)
   }
-  expect(checked, "twelve of the fifteen recorded patterns are as-moulded").toBe(12)
+  // COUNTED FROM THE MAP RATHER THAN TRANSCRIBED, and it read `toBe(12)` against
+  // "twelve of the fifteen" until 2026-12-12: a literal total fails every time a
+  // footprint is legitimately recorded, which is what it did when the 2.5mm
+  // ceramic got a span. What is pinned by name instead is the SMALL set that
+  // does not grow with each new two-lead part - the three formed-to-grid
+  // footprints - so the guard still fails if an accommodation silently flips.
+  const asMoulded = [...PIN_PATTERNS.values()]
+    .filter((entry) => entry.accommodation.kind === "as-moulded")
+  expect(asMoulded.length, "no as-moulded patterns left to check").toBeGreaterThan(0)
+  expect(checked, "the loop skipped an as-moulded pattern").toBe(asMoulded.length)
+  expect(
+    [...PIN_PATTERNS.values()]
+      .filter((entry) => entry.accommodation.kind !== "as-moulded")
+      .map((entry) => entry.footprint)
+      .sort(),
+    "the formed-to-grid footprints",
+  ).toEqual([
+    "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+    "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
+    "Package_TO_SOT_THT:TO-92_Inline",
+  ])
 })
 
 test("a formed pattern's pads are counted off the prepared pitch, not read off the file", () => {

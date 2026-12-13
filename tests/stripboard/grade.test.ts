@@ -128,8 +128,14 @@ test("HC5, HC9 and HC10 refuse by name for a footprint with no data, never defau
   // PAR2: both span bounds are required with no default and the pipeline
   // refuses without them, including for a family the module has no datasheet
   // figure for. The same posture now covers HC10's pin pattern.
-  const input = inputWithFootprint("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")
-  expect(() => gradeHardConstraints(input)).toThrow(/C_Disc_D5\.0mm/)
+  // THE phi5 CAN, NOT THE CERAMIC. This read C_Disc_D5.0mm_W2.5mm_P2.50mm until
+  // 2026-12-12, when that footprint got a recorded K-series span
+  // (lib/kicad/lead-span-mlcc.ts) and stopped refusing - which would have left
+  // every assertion below checking a footprint that answers. CP_Radial_D5.0mm_
+  // P2.50mm is the remaining UNSOURCED entry: pt2399-core places two components
+  // on it and Panasonic publishes no free lead length for the formed "i" variant.
+  const input = inputWithFootprint("Capacitor_THT:CP_Radial_D5.0mm_P2.50mm")
+  expect(() => gradeHardConstraints(input)).toThrow(/CP_Radial_D5\.0mm_P2\.50mm/)
   // SYNTHETIC: a footprint no KiCad library holds, labelled with the prefix
   // tests/kicad/footprint-names.test.ts exempts from its disk sweep.
   const unknown = inputWithFootprint("SYNTHETIC:SW_Rotary11_D30mm")
@@ -147,11 +153,11 @@ test("HC5, HC9 and HC10 refuse by name for a footprint with no data, never defau
     ["HC9", hc9],
     ["HC10", hc10],
   ] as const) {
-    expect(() => check(input), name).toThrow(/C_Disc_D5\.0mm/)
+    expect(() => check(input), name).toThrow(/CP_Radial_D5\.0mm_P2\.50mm/)
     expect(() => check(unknown), name).toThrow(/SW_Rotary11_D30mm/)
   }
   // And the span refusals say what is MISSING rather than only that it is
-  // absent: C_Disc is in UNSOURCED, which carries the better message.
+  // absent: the phi5 can is in UNSOURCED, which carries the better message.
   expect(() => hc5(input)).toThrow(/no lead span is recorded/)
   expect(() => hc10(input)).toThrow(/no pin pattern is recorded/)
 })

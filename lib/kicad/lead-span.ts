@@ -49,6 +49,7 @@
  */
 import type { FamilyGeometry, LeadSpan } from "./lead-span-model.ts"
 import { deriveSpanHoles } from "./lead-span-model.ts"
+import { K_SERIES_L2, MLCC_MAX } from "./lead-span-mlcc.ts"
 import {
   KICAD_FOOTPRINTS,
   NICHICON_PS,
@@ -316,6 +317,10 @@ const SPANS: readonly LeadSpan[] = [
     AXIAL_MIN,
     AXIAL_MAX,
   ),
+  // A FOOTPRINT NAMED FOR A DISC, FITTED WITH A BLOCK. Why that is right rather
+  // than a mismatch to correct, and why one record covers positions whose size
+  // code is not chosen, is the whole of ./lead-span-mlcc.ts's file comment.
+  span("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm", K_SERIES_L2, RADIAL_MIN_GRID, MLCC_MAX),
   span(
     "Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm",
     B32529,
@@ -408,32 +413,20 @@ export const LEAD_SPANS: ReadonlyMap<string, LeadSpan> = new Map(
  * gets, because the remedy is different: an unknown footprint needs an entry, and
  * one of these needs a part number first. Recording a plausible figure for either
  * would be the worst available outcome, because the arithmetic would look right.
+ *
+ * **IT HELD TWO ENTRIES UNTIL 2026-12-12 AND NOW HOLDS ONE.**
+ * `C_Disc_D5.0mm_W2.5mm_P2.50mm` left it for `./lead-span-mlcc.ts`, which records
+ * the Vishay K-series MLCC actually fitted to those positions. Its old text's
+ * remedy - *"the footprint is the thing to change"* - turned out to be the one
+ * thing that could not be done, and that file says why. **The two dead ends that
+ * entry recorded are not carried forward here:** Vishay's D Series (document
+ * 28549) states a packaging code where a lead length would go, and Walsin's disc
+ * catalogue states a real lead length for parts that stop short of this board's
+ * values. Both are in this file at commit `5704c520` and neither needs
+ * re-reading, because the question they were asked - which DISC is fitted - has
+ * the answer "none is sold at this pitch".
  */
 export const UNSOURCED: ReadonlyMap<string, string> = new Map([
-  [
-    "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
-    "no lead length is sourced FOR A PART THAT COVERS THIS BOARD'S VALUES, and the two families " +
-      "searched fail for different reasons.\n" +
-      "  Vishay BCcomponents D Series (Document Number 28549, Revision 08-Jan-2026) states no " +
-      "lead length at all: digit 13 of the ordering code is \"Packaging / Lead Length\" and its " +
-      "only values are \"3 = bulk, T = tape and reel, U = ammo\" - packaging, not millimetres. " +
-      "The one length the document prints, \"Length of cut leads L 11.0 max.\", is in the TAPING " +
-      "section and is a maximum for a lead the tape has already cut, so it bounds nothing from " +
-      "below. The older design note's catalogue range \"a lead length from 4 to 30 mm\" still " +
-      "decides the answer entirely: 4mm cannot be formed at all, 30mm reaches the tool's ceiling.\n" +
-      "  Walsin's disc catalogue DOES state one - its part-number system makes length code 20 " +
-      "\"20.0mm\" with length-tolerance code C \"Min.\", pitch code 2 \"2.5+-0.8mm\" and " +
-      "phid 0.55+-0.05mm - but its parts that fit this footprint's 5.0mm diameter are diameter " +
-      "code 040, \"D max 4.5mm\", which at 50V stops around 1000pF. This footprint carries " +
-      "5600pF, 0.01uF and 0.1uF components on pt2399-core, and Walsin's whole disc catalogue " +
-      "stops at 22000pF (in a 8.5mm body); no 0.1uF ceramic DISC is in it at any diameter. So " +
-      "Walsin is a sourced lead length for a part that is not the one fitted.\n" +
-      "  What settles this: name the part actually fitted to the 0.01uF and 0.1uF positions - " +
-      "which are very likely multilayer (monolithic) ceramics rather than discs, in which case " +
-      "the footprint is the thing to change - and read its lead length off its own datasheet. " +
-      "The arithmetic is ready: a 2.5mm-pitch radial part with a 20mm lead and a 0.55mm wire " +
-      "derives to 2-15 holes, and that figure is stable across the whole +-0.05mm wire tolerance.",
-  ],
   [
     "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm",
     "no datasheet is sourced for a phi5mm can at 2.5mm lead spacing - but a PART now is, and " +

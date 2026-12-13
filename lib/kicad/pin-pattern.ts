@@ -17,7 +17,7 @@
  * literal.
  *
  * NOTHING IS DEFAULTED. An unlisted footprint throws, and the entries here are
- * exactly the thirteen `./lead-span.ts` records a span for - an entry for a
+ * exactly those `./lead-span.ts` records a span for - an entry for a
  * footprint nothing places is an entry nobody can check.
  *
  * ACROSS THE STRIPS, the row separation must be a whole number of 2.54mm
@@ -51,11 +51,11 @@ import {
   MIDPOINT_ANCHOR_BASIS,
   NICHICON_PS_AS_RECORDED,
 } from "./pin-pattern-sources.ts"
-import type { GridAccommodation, PadPosition, PadSource, PinPattern }
+import type { GridAccommodation, PadPosition, PadSource, PatternClassification, PinPattern }
   from "./pin-pattern-model.ts"
 
 /**
- * All thirteen files carry the same `(version 20260206)` token, so it is
+ * Every footprint file recorded here carries the same `(version 20260206)` token, so it is
  * recorded once. The test compares each entry against ITS OWN file, so a
  * library update that moves one of them fails loudly rather than silently.
  */
@@ -64,8 +64,8 @@ const VERSION = "20260206"
 const pad = (name: string, xMm: number, yMm: number): PadPosition => ({ pad: name, xMm, yMm })
 
 /**
- * `excludedPads` is empty for all thirteen because every `(pad ...)` form in
- * all thirteen files is named and classified - a measurement, not a rule.
+ * `excludedPads` is empty on every entry because every `(pad ...)` form in every
+ * one of the files is named and classified - a measurement, not a rule.
  */
 const source = (relativePath: string, padCount: number): PadSource => ({
   file: `${LIBRARY_ROOT}/${relativePath}`,
@@ -80,6 +80,31 @@ const TWO_TERMINAL_ON_GRID =
   "One row of two pads, so the across-strip clause is satisfied by having a single row, and " +
   "the pair spans a whole number of strip holes along it."
 
+/**
+ * The classification every two-pad, one-row, on-grid footprint here gets.
+ *
+ * **WRITTEN OUT SIX TIMES UNTIL 2026-12-12**, identical but for the pitch, and
+ * factored when a seventh was added rather than before - the duplication was
+ * harmless until this file reached the repository's 500-line ceiling. Nothing
+ * about any existing entry changed: the refactor was checked by serialising
+ * `PIN_PATTERNS` before and after and diffing, which came out identical.
+ *
+ * It is a FUNCTION of the pitch and not a constant, because the pitch is the one
+ * thing that differs and the one thing `alongRowOnGrid` is a claim about. **THE
+ * TWO TWO-PAD ENTRIES THAT STAYED INLINE ARE NOT AN OVERSIGHT:**
+ * `CP_Radial_D5.0mm_P2.00mm` and `CP_Radial_D8.0mm_P3.50mm` are `alongRowOnGrid:
+ * false` and carry a `formed-to-grid` accommodation, so this helper would state
+ * the opposite of what they measure. Neither can TO-92's 1.27mm row.
+ */
+const twoTerminalRow = (pitchMm: number): PatternClassification => ({
+  kind: "rows",
+  axis: "x",
+  rows: [["1", "2"]],
+  rowPitchSteps: [],
+  alongRowPitchesMm: [pitchMm],
+  alongRowOnGrid: true,
+})
+
 const PATTERNS: readonly PinPattern[] = [
   {
     footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
@@ -88,14 +113,7 @@ const PATTERNS: readonly PinPattern[] = [
       "Resistor_THT.pretty/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.kicad_mod",
       2,
     ),
-    classification: {
-      kind: "rows",
-      axis: "x",
-      rows: [["1", "2"]],
-      rowPitchSteps: [],
-      alongRowPitchesMm: [10.16],
-      alongRowOnGrid: true,
-    },
+    classification: twoTerminalRow(10.16),
     accommodation: AS_MOULDED,
     basis: `${TWO_TERMINAL_ON_GRID} Here that span is 10.16mm, which is four steps exactly.`,
   },
@@ -103,14 +121,7 @@ const PATTERNS: readonly PinPattern[] = [
     footprint: "Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm",
     pads: [pad("1", 0, 0), pad("2", 5, 0)],
     source: source("Capacitor_THT.pretty/C_Rect_L7.2mm_W2.5mm_P5.00mm.kicad_mod", 2),
-    classification: {
-      kind: "rows",
-      axis: "x",
-      rows: [["1", "2"]],
-      rowPitchSteps: [],
-      alongRowPitchesMm: [5],
-      alongRowOnGrid: true,
-    },
+    classification: twoTerminalRow(5),
     accommodation: AS_MOULDED,
     basis:
       `${TWO_TERMINAL_ON_GRID} Here that span is 5.00mm, which KiCad names in rounded metric ` +
@@ -121,14 +132,7 @@ const PATTERNS: readonly PinPattern[] = [
     footprint: "Capacitor_THT:C_Rect_L7.2mm_W3.5mm_P5.00mm",
     pads: [pad("1", 0, 0), pad("2", 5, 0)],
     source: source("Capacitor_THT.pretty/C_Rect_L7.2mm_W3.5mm_P5.00mm.kicad_mod", 2),
-    classification: {
-      kind: "rows",
-      axis: "x",
-      rows: [["1", "2"]],
-      rowPitchSteps: [],
-      alongRowPitchesMm: [5],
-      alongRowOnGrid: true,
-    },
+    classification: twoTerminalRow(5),
     accommodation: AS_MOULDED,
     basis:
       `${TWO_TERMINAL_ON_GRID} The same 5.00mm two-step span as the 2.5mm-bodied footprint: a ` +
@@ -138,14 +142,7 @@ const PATTERNS: readonly PinPattern[] = [
     footprint: "Capacitor_THT:C_Rect_L7.2mm_W4.5mm_P5.00mm",
     pads: [pad("1", 0, 0), pad("2", 5, 0)],
     source: source("Capacitor_THT.pretty/C_Rect_L7.2mm_W4.5mm_P5.00mm.kicad_mod", 2),
-    classification: {
-      kind: "rows",
-      axis: "x",
-      rows: [["1", "2"]],
-      rowPitchSteps: [],
-      alongRowPitchesMm: [5],
-      alongRowOnGrid: true,
-    },
+    classification: twoTerminalRow(5),
     accommodation: AS_MOULDED,
     basis:
       `${TWO_TERMINAL_ON_GRID} The same 5.00mm two-step span again, and this is the family ` +
@@ -187,17 +184,22 @@ const PATTERNS: readonly PinPattern[] = [
       "the leads are formed to one step.",
   },
   {
+    footprint: "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+    pads: [pad("1", 0, 0), pad("2", 2.5, 0)],
+    source: source("Capacitor_THT.pretty/C_Disc_D5.0mm_W2.5mm_P2.50mm.kicad_mod", 2),
+    classification: twoTerminalRow(2.5),
+    accommodation: AS_MOULDED,
+    basis:
+      `${TWO_TERMINAL_ON_GRID} The same 2.50mm one-step span as the 6.3mm can below, read off ` +
+      "this footprint's own file: two thru-hole pads at x 0 and x 2.5. The part fitted is a " +
+      "radial-leaded MLCC block rather than a disc (lib/kicad/lead-span-mlcc.ts), which this " +
+      "classification is indifferent to - a body is not a pin position.",
+  },
+  {
     footprint: "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm",
     pads: [pad("1", 0, 0), pad("2", 2.5, 0)],
     source: source("Capacitor_THT.pretty/CP_Radial_D6.3mm_P2.50mm.kicad_mod", 2),
-    classification: {
-      kind: "rows",
-      axis: "x",
-      rows: [["1", "2"]],
-      rowPitchSteps: [],
-      alongRowPitchesMm: [2.5],
-      alongRowOnGrid: true,
-    },
+    classification: twoTerminalRow(2.5),
     accommodation: AS_MOULDED,
     basis:
       `${TWO_TERMINAL_ON_GRID} Here that span is 2.50mm, KiCad's rounded metric for a 0.1in ` +
@@ -242,14 +244,7 @@ const PATTERNS: readonly PinPattern[] = [
     footprint: "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
     pads: [pad("1", 0, 0), pad("2", 5, 0)],
     source: source("Capacitor_THT.pretty/CP_Radial_D10.0mm_P5.00mm.kicad_mod", 2),
-    classification: {
-      kind: "rows",
-      axis: "x",
-      rows: [["1", "2"]],
-      rowPitchSteps: [],
-      alongRowPitchesMm: [5],
-      alongRowOnGrid: true,
-    },
+    classification: twoTerminalRow(5),
     accommodation: AS_MOULDED,
     basis:
       `${TWO_TERMINAL_ON_GRID} Here that span is 5.00mm, 0.08mm from two steps and inside the ` +

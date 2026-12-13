@@ -55,9 +55,16 @@ test("CHECKPOINT: pt2399-core REFUSES, and the refusal is the checkpoint passing
   const input = checkpointInput("pt2399-core")
 
   // PAR2 refuses BY NAME, and the name is the footprint rather than the part:
-  // twelve of its twenty-four placed parts carry one of two capacitor
-  // footprints listed in UNSOURCED precisely so they refuse here.
-  expect(() => gradeHardConstraints(input)).toThrow(/C_Disc_D5\.0mm_W2\.5mm_P2\.50mm/)
+  // two of its twenty-four placed parts carry the one remaining capacitor
+  // footprint listed in UNSOURCED, precisely so it refuses here.
+  //
+  // IT WAS TEN MORE PARTS ON A SECOND FOOTPRINT UNTIL 2026-12-12. The ceramics'
+  // C_Disc_D5.0mm_W2.5mm_P2.50mm now has a recorded K-series span
+  // (lib/kicad/lead-span-mlcc.ts), so the phi5 cans on CP_Radial_D5.0mm_P2.50mm
+  // are what keeps this checkpoint refusing - and if a lead length for the taped
+  // "i" variant is ever sourced, this test is where the checkpoint's whole
+  // premise has to be rewritten rather than quietly re-pointed again.
+  expect(() => gradeHardConstraints(input)).toThrow(/CP_Radial_D5\.0mm_P2\.50mm/)
   expect(() => gradeHardConstraints(input)).toThrow(/no lead span is recorded/)
 
   // OB4: its extent does not fit the declared stock, and the detail names BOTH

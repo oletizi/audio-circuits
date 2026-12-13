@@ -277,9 +277,12 @@ const PART_COLUMNS = ["Part", "Value", "Leads", "Mounting", "Fit"]
  * `NO_FOOTPRINT` is the ordinary case for a panel-mount part: the circuit
  * records a symbol and no footprint, VeroRoute expands it into one-hole pads,
  * and there is no body to mount either way. `NO_SPAN` is a footprint that is in
- * neither `LEAD_SPANS` nor the geometry it would need - `pt2399-core`'s disc
- * ceramics and phi5 cans are live examples, listed in `UNSOURCED` with what is
- * missing from each, and that is the file to fix.
+ * neither `LEAD_SPANS` nor the geometry it would need - `pt2399-core`'s two phi5
+ * cans are the live example, listed in `UNSOURCED` with what is missing, and
+ * that is the file to fix. **ITS TEN 2.5mm CERAMICS WERE THE OTHER EXAMPLE
+ * UNTIL 2026-12-12**, when `lib/kicad/lead-span-mlcc.ts` recorded the K-series
+ * span those positions are actually fitted with; ten of this board's twelve
+ * `NO_SPAN` cells went away with it.
  */
 const NO_FOOTPRINT = "unknown: the circuit records no footprint for this part"
 const NO_SPAN = "unknown: no lead span recorded (lib/kicad/lead-span.ts)"

@@ -100,11 +100,15 @@ test("every recorded and unsourced footprint is one some board actually places",
   expect(orphans).toEqual([])
 })
 
-test("the two unsourced families are exactly the ones with no sourced lead length", () => {
+test("the one unsourced family is exactly the one with no sourced lead length", () => {
+  // IT WAS TWO UNTIL 2026-12-12. The 2.5mm-pitch ceramic left UNSOURCED for a
+  // recorded K-series span (lib/kicad/lead-span-mlcc.ts), so this list asserts
+  // BOTH directions: the phi5 can is still unsourced, and the ceramic is not.
   expect([...UNSOURCED.keys()].sort()).toEqual([
     "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm",
-    "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
-  ].sort())
+  ])
+  expect(UNSOURCED.has("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")).toBe(false)
+  expect(LEAD_SPANS.has("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")).toBe(true)
 })
 
 test("an unknown footprint refuses, names itself, and quotes what is recorded", () => {
@@ -124,37 +128,15 @@ test("an unknown footprint refuses, names itself, and quotes what is recorded", 
 })
 
 test("an unsourced footprint refuses with what is missing, not with a default", () => {
-  expect(() => leadSpanFor("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")).toThrow(
-    /no lead length is sourced/,
-  )
-  expect(() => leadSpanFor("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")).toThrow(/28549/)
   expect(() => leadSpanFor("Capacitor_THT:CP_Radial_D5.0mm_P2.50mm")).toThrow(
     /no datasheet is sourced for a phi5mm can at 2\.5mm lead spacing/,
   )
-})
-
-test("the disc refusal says which two families were read and why each one fails", () => {
-  // The 2026-10-10 search settled what is wrong with each candidate, and the two
-  // reasons are different: one family publishes no lead length, the other
-  // publishes one but does not make the values this footprint carries. A refusal
-  // that collapsed them back into "no lead length is sourced" would send the next
-  // session to re-read both documents.
-  const refuse = (): unknown => leadSpanFor("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")
-
-  // Vishay D Series: digit 13 is packaging, and the one printed length is a
-  // maximum for an already-cut taped lead, so it bounds nothing from below.
-  expect(refuse).toThrow(/Revision 08-Jan-2026/)
-  expect(refuse).toThrow(/packaging, not millimetres/)
-  expect(refuse).toThrow(/Length of cut leads L 11\.0 max\./)
-
-  // Walsin: a real stated lead length, on a part that stops short of the values.
-  expect(refuse).toThrow(/Walsin/)
-  expect(refuse).toThrow(/20\.0mm.*Min\./s)
-  expect(refuse).toThrow(/stops around 1000pF/)
-  expect(refuse).toThrow(/0\.1uF/)
-
-  // And the arithmetic is quoted so naming a part is the only work left.
-  expect(refuse).toThrow(/derives to 2-15 holes/)
+  // AND THE REFUSAL IS WHAT WENT AWAY FOR THE CERAMIC, not just the message:
+  // this is the footprint that used to be the other UNSOURCED entry, and it now
+  // answers instead of throwing. Asserted here rather than only in
+  // ./lead-span-mlcc.test.ts so that a regression to a refusal fails the test
+  // whose name is about refusing.
+  expect(() => leadSpanFor("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")).not.toThrow()
 })
 
 test("the phi5/P2.50mm refusal names a part that fits, and wants only its lead length", () => {
@@ -181,11 +163,17 @@ test("the phi5/P2.50mm refusal names a part that fits, and wants only its lead l
   expect(refuse).toThrow(/CP_Radial_D5\.0mm_P2\.00mm is already recorded above/)
 })
 
-test("the span a 20mm lead on a 2.5mm pitch derives to is stable across the wire tolerance", () => {
-  // The figure the disc refusal quotes, recomputed here rather than asserted, and
-  // recomputed at BOTH ends of Walsin's phid 0.55 +-0.05mm so the quoted "2-15
-  // holes" is not a figure that only holds at the nominal. A thicker lead eats
-  // more in the two bends and reaches less far, so 0.60mm is the worst case.
+test("a shorter-leaded radial part at the same pitch comes out LEAD-limited, not clamped", () => {
+  // THE NEGATIVE CONTROL FOR THE K-SERIES RECORD, and it is why this test
+  // outlived the refusal it was written for. It used to recompute a figure the
+  // UNSOURCED disc entry quoted; that entry is gone (lib/kicad/lead-span-mlcc.ts
+  // replaced it), and the 16-hole ceiling now recorded for this footprint is
+  // TOOL_MAX_SPAN_HOLES clamping. A clamp is the one answer that would also come
+  // out of arithmetic that had stopped working, so something at this pitch has
+  // to land BELOW the clamp for the recorded 16 to mean anything: Walsin's
+  // 20mm-lead disc does, at 15 holes, across its whole phid 0.55 +-0.05mm. A
+  // thicker lead eats more in the two bends and reaches less far, so 0.60mm is
+  // the worst case.
   const walsinDisc = (leadDiameterMm: number): FormableGeometry => ({
     kind: "formable",
     mpn: "Walsin ceramic disc, bulk, length code 20, pitch code 2",

@@ -4,7 +4,7 @@
  * WHY IT IS ITS OWN FILE. `./pin-pattern.ts` is the per-footprint data and says
  * so; these are the four citations its three formed entries share, each with a
  * long note on what may and may not be concluded from it. Keeping them beside
- * thirteen footprint records took that file past this repository's 300-500 line
+ * the footprint records took that file past this repository's 300-500 line
  * ceiling when the forming anchor was recorded, and splitting the records
  * themselves would have divided one table by nothing. The split is by KIND of
  * thing, which is the rule `CLAUDE.md` gives for directories and applies as well

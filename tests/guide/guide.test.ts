@@ -146,14 +146,19 @@ test("a footprint with no recorded span says so in the cell rather than leaving 
   // THE FOURTH ANSWER, and an empty cell is what it must never be: a builder
   // reading nothing where an instruction belongs cannot tell "no mounting is
   // required of you" from "nobody worked it out". `pt2399-core` is this case
-  // live - twelve disc ceramics and two phi5 cans whose lead length is in
-  // `UNSOURCED` with what is missing from each - so the resistor is refitted
-  // here with one of those footprints rather than with an invented name.
+  // live - its two phi5 cans, whose formed lead length Panasonic does not
+  // publish, are in `UNSOURCED` with what is missing - so the resistor is
+  // refitted here with that footprint rather than with an invented name.
+  //
+  // IT WAS THE DISC CERAMIC UNTIL 2026-12-12, when ten of the twelve unknown
+  // rows went away: that footprint now has a recorded K-series span
+  // (lib/kicad/lead-span-mlcc.ts), so using it here would assert that a cell
+  // reads "unknown" for a footprint that answers.
   const circuit = fixtureCircuit(undefined, [
     ...COMPONENTS.filter((component) => component.id !== "bias_resistor"),
     {
       id: "bias_resistor", kind: "resistor", parameters: {},
-      part: { footprint: "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm" }, pins: {},
+      part: { footprint: "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm" }, pins: {},
       units: [{ name: "MAIN", pins: { a: net("BASE"), b: net("GND") } }],
     },
   ])

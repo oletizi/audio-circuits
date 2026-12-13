@@ -53,7 +53,7 @@ export interface PadSource {
   /**
    * Pads in the file that are deliberately NOT classified, each with why.
    *
-   * A FIELD AND NOT A RULE: every pad of all thirteen recorded footprints is
+   * A FIELD AND NOT A RULE: every pad of every recorded footprint is
    * named and classified, so every entry's list is empty today. The field
    * exists because that is a measurement, and the alternative to it is a pad
    * count that silently disagrees the first time a footprint carries a
