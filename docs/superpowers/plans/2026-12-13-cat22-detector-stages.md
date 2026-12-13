@@ -18,7 +18,7 @@
 
 ## Operator decisions for this plan
 
-**Proposed; not yet approved.** Each is a recommendation from the controller. No task starts until the operator approves them; the approval is recorded here in its own commit.
+**Approved by the operator, 2026-12-13, as written at fd976177**, with execution by a separate implementer and reviewer per task. Each was a recommendation from the controller.
 
 1. **Card and runs.** The control-voltage fixture's four runs, unchanged:
    - three driven runs: stock, NOMINAL, sine at pin 10, 1000 Hz, 0 V offset, at -45, -40 and -30 dBV RMS;
