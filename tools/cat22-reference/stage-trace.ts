@@ -23,11 +23,18 @@ export function stageTraceTimebase(stopSeconds: number): readonly number[] {
 }
 
 // Pure. `volts` linearly interpolated at each of `at` (ascending). Throws, naming `what`, when
-// an instant lies outside the saved trace by more than the edge tolerance.
+// an instant lies outside the saved trace by more than the edge tolerance, when the bracketing
+// timestamps are not strictly increasing (duplicate or reversed), or when a resampled value is
+// not finite.
 export function resampleTrace(time: readonly number[], volts: readonly number[], at: readonly number[],
   what: string): readonly number[] {
   if (time.length !== volts.length || time.length < 2) {
     throw new Error(`${what}: need matching time and volts of at least 2 samples, got ${time.length} and ${volts.length}`)
+  }
+  for (let k = 1; k < time.length; k++) {
+    if (!(time[k] > time[k - 1])) {
+      throw new Error(`${what}: saved timestamps not strictly increasing at sample ${k} (${time[k - 1]} then ${time[k]} s)`)
+    }
   }
   const first = time[0]
   const last = time[time.length - 1]
@@ -43,7 +50,9 @@ export function resampleTrace(time: readonly number[], volts: readonly number[],
     const t0 = time[i]
     const t1 = time[i + 1]
     const f = (c - t0) / (t1 - t0)
-    out.push(volts[i] + f * (volts[i + 1] - volts[i]))
+    const v = volts[i] + f * (volts[i + 1] - volts[i])
+    if (!Number.isFinite(v)) throw new Error(`${what}: non-finite resampled value ${v} at ${t} s`)
+    out.push(v)
   }
   return out
 }

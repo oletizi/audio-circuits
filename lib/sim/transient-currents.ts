@@ -4,7 +4,8 @@
 // The engine (eecircuit-engine 1.5.8) does not report a saved vector it cannot produce: given
 // `.save all @q9[ic]` for a device not in the deck, or `@q1[foo]` for a quantity a BJT does not
 // have, it prints "vector ... is not available", fails to write its output, and runSim never
-// resolves. So every requested current is checked here against the deck's element lines and a
+// resolves. So every requested current is checked here against the deck's top-level element
+// lines (subcircuit bodies excluded) and a
 // table of the quantities this module asks for, and refused, naming it, before the run.
 
 const CURRENT_VECTOR = /^@(?<device>[a-z0-9_]+)\[(?<quantity>[a-z0-9_]+)\]$/i
@@ -20,19 +21,32 @@ const QUANTITIES: Readonly<Record<string, readonly string[]>> = {
   j: ["id", "ig", "is"],
 }
 
+// The top-level element names of the deck, lowercased. Lines between `.subckt` and `.ends` are
+// skipped: ngspice names a device inside a subcircuit instance by its instance path (for
+// example `@q.x1.q1[ic]`), so a bare `@q1[ic]` must not match a subcircuit-internal `Q1`.
 function elementNames(lines: readonly string[]): ReadonlySet<string> {
   const names = new Set<string>()
+  let depth = 0
   for (const l of lines) {
-    const first = l.trim().split(/\s+/)[0]
-    if (first === undefined || first === "" || /^[.*+]/.test(first)) continue
-    names.add(first.toLowerCase())
+    const first = l.trim().split(/\s+/)[0]?.toLowerCase()
+    if (first === undefined || first === "") continue
+    if (first === ".subckt") { depth++; continue }
+    if (first === ".ends") {
+      if (depth === 0) throw new Error("Deck has a .ends line with no open .subckt")
+      depth--
+      continue
+    }
+    if (depth > 0 || /^[.*+]/.test(first)) continue
+    names.add(first)
   }
+  if (depth !== 0) throw new Error(`Deck has ${depth} .subckt block(s) with no .ends`)
   return names
 }
 
 /** `netlist` with a `.save all <currents>` line before its one `.tran` line (`all` keeps every
  * default vector saved). Refuses a name not of the form `@device[quantity]`, a device with no
- * element line in the deck, a quantity outside QUANTITIES for the device's letter, a deck
+ * top-level element line in the deck (a device only inside a `.subckt ... .ends` body does not
+ * count: ngspice names it by its instance path), unbalanced `.subckt`/`.ends`, a quantity outside QUANTITIES for the device's letter, a deck
  * that already has a `.save` line (its own selection would be silently changed), and a deck
  * without exactly one `.tran` line. */
 export function withSavedCurrents(netlist: string, currents: readonly string[]): string {

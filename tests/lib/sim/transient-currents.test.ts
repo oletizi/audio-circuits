@@ -59,3 +59,23 @@ test("runTransient returns a named device current, and throws naming one the eng
   await expect(runTransient({ netlist: deck, nodes: ["c"], currents: ["@q1[foo]"], settings }))
     .rejects.toThrow(/@q1\[foo\]/)
 }, 60000)
+
+test("a device only inside a subcircuit is refused before the run, naming it", async () => {
+  // The only Q1 is inside the subcircuit; ngspice names it @q.x1.q1[ic], and a bare @q1[ic]
+  // would hang the engine, so the refusal must come before the run (the timeout catches a hang).
+  const subcktDeck = [
+    "* subcircuit-only device",
+    "VCC vcc 0 DC 12",
+    "RL vcc c 4.7k",
+    "X1 c 0 STAGE",
+    ".subckt STAGE c e",
+    "RB c b 470k",
+    "Q1 c b e QN",
+    ".ends",
+    ".model QN NPN(IS=1e-14 BF=200)",
+    ".tran 1e-5 5e-3 1e-3 1e-5",
+    ".end",
+  ].join("\n")
+  await expect(runTransient({ netlist: subcktDeck, nodes: ["c"], currents: ["@q1[ic]"], settings }))
+    .rejects.toThrow(/@q1\[ic\].*no element q1/)
+}, 30000)

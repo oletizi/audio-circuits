@@ -6,11 +6,12 @@ import {
   STAGE_TRACE_CYCLES, STAGE_TRACE_POINTS_PER_CYCLE, bandStageMeasure, measureDetectorStop,
 } from "../../tools/cat22-reference/detector-stages-measure.ts"
 import type { DetectorStopRecord, StageSignals } from "../../tools/cat22-reference/detector-stages-measure.ts"
+import { resampleTrace } from "../../tools/cat22-reference/stage-trace.ts"
 import { GAIN_STAGE_BANDS, SHEET, detectorNodes, netsOf, part, pin } from "../../tools/cat22-reference/gain-stage-deck.ts"
 import type { GainStageBand } from "../../tools/cat22-reference/gain-stage-deck.ts"
 
 const ZERO: ControlVoltageRun = { kind: "zero-signal" }
-const DRIVEN: ControlVoltageRun = { kind: "driven", inputDbv: -40 }
+const DRIVEN: ControlVoltageRun = { kind: "driven", inputDbv: -30 }
 const PERIOD = 1 / CV_FREQUENCY_HZ
 const SLOW = 1200000
 
@@ -141,6 +142,30 @@ describe("detector stage measurement", () => {
     expect(r.bands).toEqual(control.bands)
   }, SLOW)
 
+  test("a driven stop reproduces every control-voltage field", async () => {
+    const t0 = performance.now()
+    const { stages, traces, ...detectorControl } = await measureDetectorStop(DRIVEN, 0.5)
+    const t1 = performance.now()
+    const control = await measureControlVoltageStop(DRIVEN, 0.5)
+    console.log(`driven -30 dBV 0.5 s: measureDetectorStop ${((t1 - t0) / 1000).toFixed(1)} s, ` +
+      `measureControlVoltageStop ${((performance.now() - t1) / 1000).toFixed(1)} s`)
+    expect(stages.length).toBe(4)
+    expect(traces.length).toBe(4)
+    for (const b of control.bands) {
+      expect(b.compressorInputRms).not.toBeNull()
+      expect(b.compressorOutputRms).not.toBeNull()
+    }
+    expect(control.pin4Rms).not.toBeNull()
+    expect(detectorControl.bands).toEqual(control.bands)
+    expect(detectorControl).toEqual(control)
+  }, SLOW)
+
+  test("resampling refuses duplicate timestamps and non-finite values, naming the trace", () => {
+    expect(() => resampleTrace([0, 1, 1, 2], [0, 1, 2, 3], [1.5], "band 1 mix")).toThrow(/band 1 mix.*strictly increasing/)
+    expect(() => resampleTrace([0, 1, 2], [0, NaN, 2], [0.5], "band 2 rectifier")).toThrow(/band 2 rectifier.*non-finite/)
+    expect(resampleTrace([0, 1, 2], [0, 1, 4], [0.5, 1.5, 2], "ok")).toEqual([0.5, 2.5, 4])
+  })
+
   test("selectStops keeps the record type", () => {
     const bands: BandStopMeasure[] = GAIN_STAGE_BANDS.map((band: GainStageBand) => ({
       band, controlMean: 1, controlMeanEarlier: 1, controlMin: 1, controlMax: 1,
@@ -155,6 +180,5 @@ describe("detector stage measurement", () => {
     const c3: DetectorStopRecord | null = sel.c3Stop
     expect(chosen.stages).toEqual([])
     expect(c3).toBeNull()
-    expect(DRIVEN.kind).toBe("driven")
   })
 })
