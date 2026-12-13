@@ -1,0 +1,66 @@
+(footprint "Jack_3.5mm_Amphenol_ACJS-MV35-3_Vertical"
+	(version 20260206)
+	(generator "h7_seed_stack_footprints")
+	(layer "F.Cu")
+	(descr "3.5 mm stereo jack, vertical PCB mount, metal thread, M6 x 0.5 nut, no switch (Amphenol ACJS-MV35-3). Amphenol Australia Entertainment Interconnect Catalogue (Jacks Technical Data Rev 7 - 04/2023, p. 137): p. 129 drawing (16 x 16 body, M6 x 0.5 metal nut 2.5 thick, metal washer), p. 133 panel cut-out more than 6, p. 134 schematic (1 sleeve, 3 tip, 4 ring), p. 135 PCB footprint shared with the ACJS-MV (holes 2.0 for 1, 3, 4). Origin on the panel cut-out centre line. https://www.amphenol-sine.com/pdf/catalog/CAT-AUDIO.pdf")
+	(tags "jack 3.5mm stereo TRS vertical amphenol ACJS MIDI")
+	(property "Reference" "REF**"
+		(at 0 -9.5 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Jack_3.5mm_Amphenol_ACJS-MV35-3_Vertical"
+		(at 0 9.5 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -8 -8)
+		(end 8 8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_rect
+		(start -8.5 -8.5)
+		(end 8.5 8.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(pad "1" thru_hole circle
+		(at 4.67 4.67)
+		(size 2.51 2.51)
+		(drill 2)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "3" thru_hole circle
+		(at -6.38 0.56)
+		(size 2.51 2.51)
+		(drill 2)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "4" thru_hole circle
+		(at 0.56 -6.38)
+		(size 2.51 2.51)
+		(drill 2)
+		(layers "*.Cu" "*.Mask")
+	)
+)

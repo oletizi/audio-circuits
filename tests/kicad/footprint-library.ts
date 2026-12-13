@@ -27,15 +27,17 @@ import type { PadPosition } from "../../lib/kicad/pin-pattern-model.ts"
 import type { ProjectFootprintLibraries } from "../../lib/kicad/footprint-pads.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES as PROTOTYPE_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES as BENCH_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-bench/footprint-library.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES as STACK_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-stack/footprint-library.ts"
 
 /**
  * Every project footprint library the repository's sweeps resolve against: one entry per version of the board
- * (CR-BENCH-REGISTRIES), the box version's `h7_seed_prototype` and the bench's `h7_seed_bench`. A shared registry
- * carries each version as its own entry and no entry serves both.
+ * (CR-BENCH-REGISTRIES), the box version's `h7_seed_prototype`, the bench's `h7_seed_bench` and the stack's
+ * `h7_seed_stack` (CR-STACK-PANEL-PARTS). A shared registry carries each version as its own entry and no entry serves both.
  */
 export const PROJECT_FOOTPRINT_LIBRARIES: ProjectFootprintLibraries = {
   ...PROTOTYPE_FOOTPRINT_LIBRARIES,
   ...BENCH_FOOTPRINT_LIBRARIES,
+  ...STACK_FOOTPRINT_LIBRARIES,
 }
 
 /**

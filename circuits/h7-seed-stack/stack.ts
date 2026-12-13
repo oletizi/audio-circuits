@@ -10,6 +10,7 @@ import type { Component, Network } from "../../lib/model/index.ts"
 import { JUNCTIONS, junctionBoardId } from "../h7-seed-bench/junctions.ts"
 import { benchRig } from "../h7-seed-bench/rig.ts"
 import type { ControlFits } from "../h7-seed-bench/manifest.ts"
+import { applySubstitutions, substitutionsFor } from "./panel-parts.ts"
 
 /** `rig` without any bench junction: its components, and their ids in each block's record. */
 export function withoutJunctions(rig: Network): Network {
@@ -22,7 +23,10 @@ export function withoutJunctions(rig: Network): Network {
   }
 }
 
-/** The stack's circuit for one choice of control fits. */
+/**
+ * The stack's circuit for one choice of control fits, its panel parts in their panel-mount form (`./panel-parts.ts`,
+ * CR-STACK-PANEL-PARTS): the same circuit, the parts' MPN, footprint, symbol and pads changed.
+ */
 export function h7SeedStack(fits: ControlFits): Network {
-  return withoutJunctions(benchRig(fits))
+  return applySubstitutions(withoutJunctions(benchRig(fits)), substitutionsFor(fits))
 }
