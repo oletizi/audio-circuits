@@ -59,6 +59,6 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 
 | sheet | status |
 | --- | --- |
-| `h7-seed-stack-bypass.kicad_sch` | unreviewed: awaits the owner's verdict |
+| `h7-seed-stack-bypass.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `bypass.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `bus.kicad_sch` | approved by the owner, 2026-12-13, *"Approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
