@@ -1,5 +1,6 @@
 import { Simulation } from "eecircuit-engine"
 import { genuineErrors } from "./ac.ts"
+import { withSavedCurrents } from "./transient-currents.ts"
 import { assertTransientSettings } from "./transient-stimulus.ts"
 import type { TransientSettings } from "./transient-stimulus.ts"
 
@@ -18,6 +19,18 @@ export interface TransientRequest {
   readonly netlist: string
   /** Node names to extract, without the v() wrapper. */
   readonly nodes: readonly string[]
+  /**
+   * Device-current vectors to extract, in ngspice's `@device[quantity]` form with the
+   * device named as the deck emits it (for example `@q107[ic]`, `@r129[i]`). runTransient
+   * adds them to the deck with `.save all <currents>` (so every default vector is still
+   * saved; the engine reports the vector as `i(@device[quantity])`) and returns one trace
+   * per name, under the name as requested, after the node traces, in request order; such a
+   * trace's `volts` holds amperes. The sign is ngspice's: a resistor's current is positive
+   * from its first node to its second, a BJT's terminal current is positive into the
+   * terminal. A name the deck cannot supply throws, naming it, before the engine runs
+   * (withSavedCurrents says why).
+   */
+  readonly currents?: readonly string[]
   readonly settings: TransientSettings
 }
 
@@ -72,9 +85,10 @@ export async function runTransient(request: TransientRequest): Promise<readonly 
     throw new Error("Empty node request: TransientRequest.nodes must name at least one node")
   }
 
+  const currents = request.currents ?? []
   const simulation = new Simulation()
   await simulation.start()
-  simulation.setNetList(request.netlist)
+  simulation.setNetList(currents.length > 0 ? withSavedCurrents(request.netlist, currents) : request.netlist)
   const result = await simulation.runSim()
 
   const rawErrors = simulation.getError()
@@ -94,12 +108,16 @@ export async function runTransient(request: TransientRequest): Promise<readonly 
     throw new Error(`Time vector length ${timeVector.values.length} does not match reported numPoints ${result.numPoints}`)
   }
 
-  return request.nodes.map(node => {
-    const wanted = `v(${node.toLowerCase()})`
+  const extract = (name: string, wanted: string, missing: string): TransientTrace => {
     const vector = result.data.find(d => d.name.toLowerCase() === wanted)
-    if (!vector) throw new Error(`Node not present in simulation output: ${node}`)
-    const trace: TransientTrace = { node, time: timeVector.values, volts: vector.values }
+    if (!vector) throw new Error(`${missing} not present in simulation output: ${name}`)
+    const trace: TransientTrace = { node: name, time: timeVector.values, volts: vector.values }
     validateTrace(trace, request.settings)
     return trace
-  })
+  }
+  return [
+    ...request.nodes.map(node => extract(node, `v(${node.toLowerCase()})`, "Node")),
+    // The engine names a saved device-current vector i(@device[quantity]).
+    ...currents.map(current => extract(current, `i(${current.toLowerCase()})`, "Device current")),
+  ]
 }
