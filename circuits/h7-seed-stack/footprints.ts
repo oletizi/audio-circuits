@@ -83,20 +83,21 @@ export const STACK_FOOTPRINTS: readonly DrawnFootprint[] = [
     body: { kind: "rect", w: 16, h: 16 },
   },
   {
-    name: "BarrelJack_SameSky_PJ-064A_Vertical",
+    name: "BarrelJack_SameSky_PJ-011A_Vertical",
     descr:
-      "DC power jack, panel mount, metal 5/16-32 threaded bushing with nut and washer, 2.0 mm centre pin, switched (Same Sky " +
-      "PJ-064A). Same Sky PJ-064X data sheet, date 09/12/2024, rev 1.05: p. 1 features and part key, p. 2 mechanical drawing " +
-      "(flange 11.00, PCB LAYOUT TOP VIEW: 1.00 x 2.20 slots, 3 at 3.80 and 1 at 3.50 either side of the axis line, both 3.80 " +
-      "from the axis; 2 on the axis). Origin on the bushing axis. https://www.sameskydevices.com/product/resource/pj-064a.pdf",
+      "DC power jack, vertical, threaded M13 x 1.0 panel mount with nut, 2.0 mm centre pin, switched (Same Sky PJ-011A). Same " +
+      "Sky PJ-011A data sheet, date 08/10/2026, rev 1.09: p. 1 features, p. 2 mechanical drawing (flange 15.80; Recommended PCB " +
+      "Layout, BOTTOM VIEW, mirrored here to the top view: slot 1 1.30 x 4.00 at 4.50 beside the axis, running 4.00 from the " +
+      "axis line; slot 3 4.00 x 1.30 at 1.52 beside and 1.25 off the axis; slot 2 4.00 x 1.10 at 1.88 beside and 3.40 off it; " +
+      "schematic 1 centre pin, 2 sleeve spring, 3 switch). Origin on the jack axis. " +
+      "https://www.sameskydevices.com/product/resource/pj-011a.pdf",
     tags: "barrel jack DC power panel threaded vertical same sky cui",
-    // p. 2 PCB LAYOUT: 3 and 1 drawn as slots long across the axis line, 2 as a slot along it.
     pads: [
-      { number: "1", x: -3.8, y: 3.5, drill: [2.2, 1.0] },
-      { number: "2", x: 0, y: 0, drill: [1.0, 2.2] },
-      { number: "3", x: -3.8, y: -3.8, drill: [2.2, 1.0] },
+      { number: "1", x: -4.5, y: -2.0, drill: [1.3, 4.0] },
+      { number: "2", x: -1.88, y: 3.4, drill: [4.0, 1.1] },
+      { number: "3", x: 1.52, y: 1.25, drill: [4.0, 1.3] },
     ],
-    body: { kind: "circle", d: 11.0 },
+    body: { kind: "circle", d: 15.8 },
   },
   {
     name: "SW_NKK_MB2011_StraightPC",

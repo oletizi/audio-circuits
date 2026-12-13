@@ -6,7 +6,7 @@
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { footprintPads } from "../../lib/kicad/footprint-pads.ts"
+import { footprintPads, isThroughHole } from "../../lib/kicad/footprint-pads.ts"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
 import { canonicalNetwork } from "../../circuits/h7-seed-bench/equivalence.ts"
@@ -17,7 +17,7 @@ import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
 import { PROJECT_FOOTPRINT_LIBRARIES as PROTOTYPE_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import { H7_SEED_STACK_LIBRARY, PROJECT_FOOTPRINT_LIBRARIES as STACK_LIBRARIES } from "../../circuits/h7-seed-stack/footprint-library.ts"
 import { STACK_FOOTPRINTS, footprintText } from "../../circuits/h7-seed-stack/footprints.ts"
-import { ALREADY_PANEL_MOUNT, PANEL_SUBSTITUTIONS, applySubstitutions } from "../../circuits/h7-seed-stack/panel-parts.ts"
+import { ALREADY_PANEL_MOUNT, PANEL_FEEDTHROUGHS, PANEL_SUBSTITUTIONS, applySubstitutions } from "../../circuits/h7-seed-stack/panel-parts.ts"
 import { h7SeedStack } from "../../circuits/h7-seed-stack/stack.ts"
 
 const DIR = defaultFootprintDir(defaultKicadCli())
@@ -54,12 +54,36 @@ describe("the stack's panel parts", () => {
       const usbC = symbol.split(":")[0] === "Connector" && (symbol.split(":")[1] ?? "").startsWith("USB_C_Receptacle")
       if ((panel.has(c.id) && symbol === "Device:LED") || usbC) bench.add(mpnOf(c))
     }
-    const covered = [...PANEL_SUBSTITUTIONS.map((s) => s.benchMpn), ...ALREADY_PANEL_MOUNT.map((a) => a.mpn)]
+    const covered = [
+      ...PANEL_SUBSTITUTIONS.map((s) => s.benchMpn),
+      ...ALREADY_PANEL_MOUNT.map((a) => a.mpn),
+      ...PANEL_FEEDTHROUGHS.map((f) => f.benchMpn),
+    ]
     expect(new Set(covered).size).toBe(covered.length)
     expect([...covered].sort()).toEqual([...bench].sort())
     for (const a of ALREADY_PANEL_MOUNT) {
       expect(a.source).not.toBe("")
       expect(a.mount).not.toBe("")
+    }
+    for (const f of PANEL_FEEDTHROUGHS) {
+      for (const text of [f.mpn, f.source, f.differsFromPedal, f.wiring]) expect(text.trim()).not.toBe("")
+    }
+  })
+
+  test("a feedthrough's board part stays on the board unchanged, through-hole, its footprint on disk", () => {
+    for (const fits of [ALL_POTS, ALL_BUTTONS]) {
+      const bench = benchRig(fits)
+      const stack = h7SeedStack(fits)
+      for (const f of PANEL_FEEDTHROUGHS) {
+        const parts = bench.components.filter((c) => c.part?.mpn === f.benchMpn)
+        expect(parts.length).toBeGreaterThan(0)
+        for (const c of parts) {
+          expect(stack.components.find((x) => x.id === c.id)?.part).toEqual(c.part)
+          const fp = c.part?.footprint
+          if (fp === undefined) throw new Error(`${c.id} has no footprint`)
+          expect(isThroughHole(fp, DIR, LIBRARIES)).toBe(true)
+        }
+      }
     }
   })
 
@@ -90,6 +114,8 @@ describe("the stack's panel parts", () => {
 
   test("every substitution's footprint resolves on disk and has a pad for every pin the part uses", () => {
     for (const s of PANEL_SUBSTITUTIONS) {
+      // Hand-building (spec goal 5): every panel part's footprint is through-hole, no SMT pad.
+      expect({ footprint: s.footprint, throughHole: isThroughHole(s.footprint, DIR, LIBRARIES) }).toEqual({ footprint: s.footprint, throughHole: true })
       const pads = new Set(footprintPads(s.footprint, DIR, LIBRARIES).map((p) => p.number))
       for (const pad of Object.values(s.pads)) expect(pads.has(pad)).toBe(true)
       let seen = 0

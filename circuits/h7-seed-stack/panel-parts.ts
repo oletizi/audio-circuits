@@ -67,18 +67,19 @@ export const PANEL_SUBSTITUTIONS: readonly PanelSubstitution[] = [
   },
   {
     benchMpn: "PJ-057AH",
-    mpn: "PJ-064A",
-    footprint: "h7_seed_stack:BarrelJack_SameSky_PJ-064A_Vertical",
+    mpn: "PJ-011A",
+    footprint: "h7_seed_stack:BarrelJack_SameSky_PJ-011A_Vertical",
     symbol: "Connector:Barrel_Jack_Switch",
     source:
-      "Same Sky PJ-064X data sheet, date 09/12/2024, rev 1.05, https://www.sameskydevices.com/product/resource/pj-064a.pdf: " +
-      "p. 1 (panel mount, metal bushing, nut and washer supplied; 24 V, 5 A; PJ-064A has the 2.0 mm centre pin), p. 2 " +
-      "(5/16-32 thread 5.70 long, flange 11.00, PCB LAYOUT TOP VIEW, schematic 1 centre pin, 2 sleeve spring, 3 switch; the " +
-      "side view's labels disagree on which terminal is the centre pin, open in CR-STACK-PANEL-PARTS)",
+      "Same Sky PJ-011A data sheet, date 08/10/2026, rev 1.09, https://www.sameskydevices.com/product/resource/pj-011a.pdf: " +
+      "p. 1 (2.0 mm centre pin, 5.0 A, vertical orientation, threaded panel mount; 24 V), p. 2 (M13 x 1.0 thread 9.00 long, " +
+      "flange 15.80, nut 2.50; schematic 1 centre pin, 2 sleeve spring, 3 switch; the section view runs the centre pin to the " +
+      "tab on the axis and the spring to the bottom flat tab, which the bottom-view layout numbers 1 and 2; terminal 2 is the " +
+      "thinner phosphor-bronze part, the spring's, in the material table)",
     differsFromPedal:
-      "The pedal's PJ-057AH is a plastic right-angle board jack with no bushing; this one has a 5/16-32 brass bushing and nut " +
-      "through the panel and straight pins into a board parallel to it. Same 2.0 mm centre pin and 5.5 mm plug, same 24 V 5 A " +
-      "rating and three contacts (centre, sleeve, switch), so the same plug fits both.",
+      "The pedal's PJ-057AH is a plastic right-angle board jack with no thread; this one has an M13 threaded body held by a nut " +
+      "through the panel and short pins straight into a board parallel to it. Same 2.0 mm centre pin and 5.5 mm plug, same " +
+      "24 V rating (5.0 A here, 5.0 A there) and the same three contacts (centre, sleeve, switch), so the same plug fits both.",
     pads: { "1": "1", "2": "2", "3": "3" },
   },
   {
@@ -93,25 +94,6 @@ export const PANEL_SUBSTITUTIONS: readonly PanelSubstitution[] = [
       "The pedal has no MIDI jack: its MIDI is an unfitted 1 x 4 header (CR-SEED-MIDI-JACK). The bench's SJ1-3523N is a " +
       "right-angle 3.5 mm TRS jack; this is a 3.5 mm TRS jack that stands up from a board parallel to the panel and is held by an M6 nut. Same three contacts, no switch.",
     pads: { S: "1", T: "3", R: "4" },
-  },
-  {
-    benchMpn: "USB4085-GF-A",
-    mpn: "USB4115-03-C",
-    footprint: "Connector_USB:USB_C_Receptacle_GCT_USB4115-03-C",
-    symbol: "Connector:USB_C_Receptacle_USB2.0_16P",
-    source:
-      "GCT USB4115 drawing, revision B8 (17/12/25), https://gct.co/files/drawings/usb4115.pdf: p. 1 (USB Type C receptacle, " +
-      "vertical, SMT, H 9.30; four plated shell stakes), p. 2 (pin table A1-A12, B1-B12, shell to GND; recommended PCB layout; " +
-      "mating view with the panel 6.55 min above the board and the plug through the panel)",
-    differsFromPedal:
-      "The pedal's receptacle (USB_C_RECEPTACLE, no MPN) and the bench's USB4085 lie flat with the opening at the board edge; this " +
-      "one stands up from a board parallel to the panel, behind a cut-out, and has NO nut: the controls board holds it. Its " +
-      "signal tails are surface mount at 0.5 mm pitch (only the shell stakes go through), where the USB4085 is all through-hole. " +
-      "It is a USB 3.2 part: the USB 2.0 contacts the circuit uses are all there, and the eight SuperSpeed contacts are unused.",
-    pads: {
-      A1: "A1", A4: "A4", A5: "A5", A6: "A6", A7: "A7", A8: "A8", A9: "A9", A12: "A12",
-      B1: "B1", B4: "B4", B5: "B5", B6: "B6", B7: "B7", B8: "B8", B9: "B9", B12: "B12", SH: "SH",
-    },
   },
   {
     benchMpn: "TC-6610-17-100G",
@@ -162,6 +144,46 @@ export const ALREADY_PANEL_MOUNT: readonly AlreadyPanelMount[] = [
     mount:
       "A 5 mm lamp through a 5 mm panel hole, flange behind the panel, on straight leads up to 27 long into a board parallel " +
       "to the panel. No nut: its leg length sets it, as for the pedal, whose part this is.",
+  },
+]
+
+/**
+ * A bench panel part that stays on the controls board unchanged, reached through the panel by a bulkhead: a socket fixed in
+ * the panel with a short lead that plugs into the board part. The bulkhead is a cable assembly, not a circuit part, so the
+ * model does not change: the board part keeps every net it has.
+ */
+export interface PanelFeedthrough {
+  /** The board part it reaches, as circuits/h7-seed-bench/parts.ts names it; kept on the board, through-hole. */
+  readonly benchMpn: string
+  readonly mpn: string
+  /** Data sheet, revision and page for the mounting and the lead. */
+  readonly source: string
+  readonly differsFromPedal: string
+  /** What the data sheet says, or does not say, about how the lead carries each net; and the check that settles what it does not. */
+  readonly wiring: string
+}
+
+export const PANEL_FEEDTHROUGHS: readonly PanelFeedthrough[] = [
+  {
+    benchMpn: "USB4085-GF-A",
+    mpn: "NAUSBC-5G-FL10",
+    source:
+      "Neutrik NAUSBC-5G data sheet (dated 13.12.2026), https://www.neutrik.com/en/product/nausbc-5g.pdf: p. 1 (D-shape panel " +
+      "mount, front or rear, integrated fly-lead patch cable; FL10 is the 10 cm lead, female chassis socket to male plug), p. 2 " +
+      "(5 A per contact, 20 V, USB 3.2 Gen 1x1); 2D drawing 20006447 (Neutrik, approved 16.04.2025): flange 26 x 31, body 29.4 behind " +
+      "it, panel cut-out (rear side) at least 24 across with two screw holes at least 3.2, 19 x 24 apart; the lead ends in a " +
+      "USB-C plug",
+    differsFromPedal:
+      "The pedal's USB-C receptacle (USB_C_RECEPTACLE, no MPN) sits at the board edge in the enclosure wall. Here the bench's " +
+      "through-hole USB4085 stays on the controls board, and a D-shape USB-C socket screwed into the panel reaches it through " +
+      "a 10 cm lead plugged into it. The circuit is the bench's: the same receptacle, its CC resistors, VBUS and shield, unchanged.",
+    wiring:
+      "NOT STATED. Neither the data sheet nor the 2D drawing says how the lead carries CC1, CC2 (VCONN), SBU or the shield " +
+      "between the panel socket and the plug. D+ and D- reach the USB4085 in either orientation. VBUS and GND are carried " +
+      "(5 A per contact). The CC pull-downs stay on the board, in the model. If the lead carries only one CC line, a host sees " +
+      "them in some plug orientations and not others. The check: with the lead plugged into the board, measure from the panel " +
+      "socket's A5 and B5 contacts to ground in both orientations of the lead's plug (each should read the board's pull-down), " +
+      "and plug a host in both ways. The shell is polyamide, so the panel is not grounded through it.",
   },
 ]
 

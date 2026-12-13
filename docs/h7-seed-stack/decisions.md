@@ -23,7 +23,7 @@ CR-STACK-PANEL-PARTS
 
 What: the bench's panel parts are given panel-mount forms (plan 1 Task 2). The table is `PANEL_SUBSTITUTIONS` in
 `circuits/h7-seed-stack/panel-parts.ts`, applied by `h7SeedStack`; the parts already mounting that way are
-`ALREADY_PANEL_MOUNT`. A substitution changes a part's MPN, footprint, symbol and pin-to-pad map and nothing else, and
+`ALREADY_PANEL_MOUNT`, and the board part reached through the panel by a bulkhead is `PANEL_FEEDTHROUGHS`. A substitution changes a part's MPN, footprint, symbol and pin-to-pad map and nothing else, and
 `tests/circuits/h7-seed-stack-panel-parts.test.ts` holds the stack canonically equal to the bench rig less its junctions
 for every fit. The footprints KiCad does not ship are drawn by `circuits/h7-seed-stack/footprints.ts` into
 `circuits/h7-seed-stack/footprints.pretty/` (library nickname `h7_seed_stack`), every figure cited there; the test holds the
@@ -59,23 +59,32 @@ Audio and expression jacks: NMJ6HCD2 to Amphenol ACJS-MV-5
 - Open: the symbol has no SN pin while the model part does. A schematic drawn for the stack meets a model pin with no
   symbol pin. That pin is on no net.
 
-DC jack: PJ-057AH to Same Sky PJ-064A
+DC jack: PJ-057AH to Same Sky PJ-011A
 
-- Chosen: Same Sky PJ-064A, a panel-mount DC jack with a 5/16-32 brass bushing, nut and washer, and a 2.0 mm centre pin.
-  Source: Same Sky PJ-064X data sheet, date 09/12/2024, rev 1.05: p. 1 (panel mount, metal bushing, hardware, 24 V 5 A,
-  the A suffix is the 2.0 mm pin), p. 2 (mechanical drawing, PCB LAYOUT TOP VIEW, schematic).
-- Footprint: `h7_seed_stack:BarrelJack_SameSky_PJ-064A_Vertical`, drawn from p. 2: three 1.00 x 2.20 slots, 3 and 1 at
-  3.80 and 3.50 either side of the axis line and 3.80 off the axis, 2 on the axis. Symbol `Connector:Barrel_Jack_Switch`.
+- Chosen: Same Sky PJ-011A, a vertical DC jack with an M13 x 1.0 threaded body held by a nut through the panel, and a 2.0
+  mm centre pin. Source: Same Sky PJ-011A data sheet, date 08/10/2026, rev 1.09
+  (https://www.sameskydevices.com/product/resource/pj-011a.pdf, sha256 4df83963...2a6c): p. 1 (2.0 mm centre pin, 5.0 A,
+  vertical orientation, threaded panel mount, 24 V), p. 2 (mechanical drawing, Recommended PCB Layout, schematic).
+- What settles which terminal is the centre pin. On p. 2 every view agrees, and none disagrees:
+  - the schematic puts the centre pin on 1, the sleeve spring on 2 and the switch on 3;
+  - the section view runs the centre pin back to the tab on the axis, and the spring to the bottom flat tab;
+  - the PCB layout numbers the slot that runs from the axis line 1, and the bottom flat slot 2;
+  - the material table makes terminal 2 the thinner phosphor-bronze part (t 0.2), which is the spring's metal.
+- Footprint: `h7_seed_stack:BarrelJack_SameSky_PJ-011A_Vertical`, drawn from the p. 2 layout. The layout is a BOTTOM view,
+  so x is mirrored into KiCad's top view, about the jack axis:
+  - slot 1: 1.30 x 4.00, 4.50 beside the axis, running 4.00 from the axis line;
+  - slot 3: 4.00 x 1.30, 1.52 beside the axis and 1.25 off it;
+  - slot 2: 4.00 x 1.10, 1.88 beside the axis and 3.40 off it.
+  Symbol `Connector:Barrel_Jack_Switch`.
 - Pins: 1 to 1, 2 to 2, 3 to 3. Same numbering as the bench part.
-- Differs from the pedal's PJ-057AH: that one is a plastic right-angle board jack with no bushing. This one has a bushing
-  and nut through the panel and straight pins into a board parallel to it. Same 2.0 mm centre pin, same 24 V 5 A rating,
-  same three contacts (centre, sleeve, switch).
-- OPEN, CHECK BEFORE FIRST POWER: which terminal is the centre pin. The schematic on p. 2 puts the centre pin on 1 and the
-  sleeve spring on 2 (the material table agrees: terminal 2 is phosphor bronze, the spring's metal). The side view on the
-  same page labels the terminal on the bushing axis 2, where a centre-pin tail would be expected. The pin map follows the
-  schematic, the reading the bench used for the PJ-057AH. A continuity check from a plug's centre to each terminal settles
-  it. Cost if wrong: centre and sleeve swap. The circuit is centre-negative, so +9 V would reach the board's ground side;
-  the bench's series Schottky blocks that reverse current.
+- Differs from the pedal's PJ-057AH: that one is a plastic right-angle board jack with no thread. This one has an M13
+  threaded body and nut through the panel, and short pins straight into a board parallel to it. It has the same 2.0 mm
+  centre pin, the same 24 V 5.0 A rating and the same three contacts (centre, sleeve, switch).
+- Superseded and deleted: the first choice, Same Sky PJ-064A, and its footprint. Its data sheet (PJ-064X, 09/12/2024, rev
+  1.05, p. 2) contradicts itself on the centre pin: the schematic says terminal 1, and the side view labels the terminal
+  on the bushing axis 2. Same Sky's own CAD downloads for it come from third parties (SnapMagic, SamacSys), not from the
+  maker, so nothing settled it. Controller ruling: a wrong pad map reverses the supply, so the PJ-064A is not used.
+- Still checked on the first board, as every substitution is: continuity from a plug's centre to terminal 1.
 
 MIDI jacks: SJ1-3523N to Amphenol ACJS-MV35-3
 
@@ -89,21 +98,37 @@ MIDI jacks: SJ1-3523N to Amphenol ACJS-MV35-3
   bench's right-angle SJ1-3523N it differs only in standing up from a parallel board and having a nut. Same three
   contacts, no switch.
 
-Panel USB-C: USB4085-GF-A to GCT USB4115-03-C
+Panel USB-C: the bench's USB4085-GF-A kept on the board, reached by a Neutrik NAUSBC-5G-FL10 bulkhead
 
-- Chosen: GCT USB4115-03-C, a vertical USB Type-C receptacle. Source: GCT drawing USB4115, revision B8 (17/12/25), p. 1
-  (vertical, SMT, H 9.30, four plated shell stakes) and p. 2 (pin table, recommended layout, and the mating view with the
-  panel 6.55 min above the board and the plug through the panel).
-- Footprint: KiCad's `Connector_USB:USB_C_Receptacle_GCT_USB4115-03-C`, read from disk. Symbol
-  `Connector:USB_C_Receptacle_USB2.0_16P`, as the bench. Pins map one to one (A1, A4-A9, A12, B1, B4-B9, B12, SH).
-- Differs from the pedal's receptacle (no MPN) and the bench's USB4085: both lie flat with the opening at the board edge.
-  This one stands up from a board parallel to the panel, behind a cut-out. It has NO nut; the controls board holds it.
-- OPEN, NOT A CLEAN FIT, for the owner: no through-hole vertical USB-C receptacle was found. This part's signal tails are
-  surface mount at 0.5 mm pitch; only the shell stakes go through. Hand-soldering it is harder than the rest of the board.
-  It is a USB 3.2 part: every USB 2.0 contact the circuit uses is there, and its eight SuperSpeed pads (A2, A3, A10, A11,
-  B2, B3, B10, B11) are on no net. A board check that refuses a numbered pad no model pin reaches will name them. Another
-  candidate was read and not taken: GCT USB4145 (USB 2.0, 16 pins, vertical, also SMT tails), because KiCad ships no
-  footprint for it and its 0.5 mm-pitch layout would have to be drawn from the drawing.
+- Ruling (controller, on this task's review): an SMT 0.5 mm-pitch receptacle breaks spec goal 5, which asks for a
+  hand-buildable, through-hole board. So the panel USB-C is a bulkhead carried to a through-hole connector on the controls
+  board, and the same USB 2.0 nets are kept. This is a form change: the function is kept (spec decision 4), and so is
+  hand-building (goal 5).
+- Chosen: Neutrik NAUSBC-5G-FL10. It is a D-shape USB-C socket screwed to the panel, with a 10 cm fly-lead ending in a
+  USB-C plug. The plug goes into the bench's through-hole GCT USB4085-GF-A, which stays on the controls board with its
+  KiCad footprint `Connector_USB:USB_C_Receptacle_GCT_USB4085`. `PANEL_FEEDTHROUGHS` in
+  `circuits/h7-seed-stack/panel-parts.ts` records it.
+- Source: Neutrik NAUSBC-5G data sheet (dated 13.12.2026), https://www.neutrik.com/en/product/nausbc-5g.pdf:
+  - p. 1: D-shape panel mount, front or rear; integrated fly-lead patch cable; FL10 is 10 cm, female to male;
+  - p. 2: 5 A per contact, 20 V, USB 3.2 Gen 1x1.
+  Neutrik 2D drawing 20006447 (approved 16.04.2025): flange 26 x 31; body 29.4 behind the flange; panel cut-out (rear
+  side) at least 24 across, with two screw holes of at least 3.2, 19 x 24 apart.
+- The circuit is unchanged. The USB4085 keeps every net the bench model gives it: D+, D-, CC1, CC2 with their pull-downs,
+  VBUS, shield and GND. The bulkhead is a cable assembly, not a circuit part. The test holds the stack canonically equal to
+  the bench rig less its junctions for every fit. It also holds the USB4085 in the stack identical to the bench's, its
+  footprint through-hole.
+- How the bulkhead carries the nets, which the ruling asks for exactly: the data sheet and the drawing do NOT state it.
+  Neither says how CC1, CC2 (VCONN) or SBU pass between the panel socket and the plug, nor whether the lead is e-marked.
+  - What is known: D+ and D- reach the USB4085 in either orientation, because the receptacle has both rows. VBUS and GND
+    are carried (5 A per contact).
+  - The CC pull-downs stay on the board, in the model. The lead adds none and moves none.
+  - If the lead carries only one CC line, a host sees the pull-down in some plug orientations and not in others.
+  - The check: plug the lead into the board, then measure from the panel socket's A5 and B5 contacts to ground, in both
+    orientations of the lead's plug. Each should read the board's pull-down. Then plug a host in both ways.
+  - The panel is not grounded through this part, because its shell is polyamide.
+- Differs from the pedal: the pedal's USB-C receptacle (USB_C_RECEPTACLE, no MPN) sits at the board edge in the enclosure
+  wall. Here the receptacle is the bench's, on the controls board, and the panel holds a socket on a 10 cm lead.
+- Superseded and deleted: the first choice, GCT USB4115-03-C, a vertical receptacle with SMT tails.
 
 Control-position buttons: TC-6610-17-100G to NKK MB2011SS1G03
 
@@ -146,9 +171,9 @@ Kept: the lamps, WP7113ID
 OPEN for the controls-board layout: the parts' depths behind the panel differ
 
 Each part mounts on a board parallel to the panel, but not all at one spacing. From the pages above: the 1/4 in jack's
-body is 24 long; the button's case is 21.0 behind its bushing; the DC jack's body is 10.40 behind its flange, with
-terminals to 16.40; the USB-C stands 9.30, with the panel at least 6.55 above the board; the pot's front face is 8.4 above its rear
-plane, with 5.0 of thread. The buttons (two nuts on an 8.5 bushing) and the lamps (27 leads) can be set back. The jacks,
-pots, DC jack and USB-C cannot. One board-to-panel distance therefore cannot seat them all. The way to meet it (spacers,
+body is 24 long; the button's case is 21.0 behind its bushing; the DC jack is 13.00 long with 9.00 of thread
+and 4.90 terminals (PJ-011A p. 2); the pot's front face is 8.4 above its rear plane, with 5.0 of thread. The buttons
+(two nuts on an 8.5 bushing) and the lamps (27 leads) can be set back. The jacks, pots and DC jack cannot. The USB-C
+bulkhead is on a 10 cm lead, so it sets no board depth, but its body is 29.4 deep behind the panel. One board-to-panel distance therefore cannot seat them all. The way to meet it (spacers,
 standoff heights, a second board, or other parts chosen for depth) is the layout's decision, made with these figures. A
 part may be re-chosen for depth then, recorded here as an amendment to this entry.
