@@ -1125,6 +1125,15 @@ stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
   `3624445fa28b25ea42b87318151f51ab542258025f6d6943744a9913e6e188e6`), with the question for the audio-in board.
 - **Verdict, verbatim** (2026-12-13): *"approved"*.
 
+### h7-seed-stack-audio-in, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-audio-in/bus.kicad_sch` sha256
+  `775dcbe75333fcc34bffd8d5026c09d1e7a04410d67e474843556dd27856cd0b` (committed by `37958705`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-audio-in/bus.png` (sha256
+  `d1a1d66d259e3b6e2e250465a426e5651ffde49680e86731a4b4de13a6a577fc`), with the question for the audio-in board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
 **WHAT THESE ENTRIES DO NOT CLAIM.** A verdict on a drawing, not a clearance of the stack's circuit or of the controller
 rulings the pages rest on (`docs/h7-seed-stack/decisions.md`); each stays the controller's, and the owner may override it.
 
