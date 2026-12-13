@@ -27,6 +27,10 @@ describe("the bus pinout drawing", () => {
     }
   })
 
+  test("every described net is a bus net", () => {
+    for (const net of Object.keys(NET_DESCRIPTIONS)) expect(busNets).toContain(net)
+  })
+
   test("every reserved pin is marked spare", () => {
     const reserved = BUS_PINS.filter((p) => p.net === null).length
     expect((svg.match(/class="spare-mark"/g) ?? []).length).toBe(reserved)

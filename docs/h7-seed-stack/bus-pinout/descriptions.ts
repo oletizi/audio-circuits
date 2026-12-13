@@ -7,7 +7,7 @@
 export const NET_DESCRIPTIONS: Readonly<Record<string, string>> = {
   GND: "Ground: the 0 V return for everything",
   VA_PROTO: "Analog power for the op-amps (from the 3-pin regulator)",
-  VREF_A: "Seed's reference voltage: feeds knob tops, expression op-amp",
+  VREF_A: "Seed's reference voltage: feeds knob tops, expression op-amp, revision divider",
   VIN_MOD: "Power for the Seed, after its diode",
   power_VIN_JACK: "Raw power from the DC jack, before the diodes",
   V_COIL: "3.3 V for the bypass relay coils and their protection diodes",

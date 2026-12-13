@@ -25,7 +25,7 @@ const PART_GAP = 60
 const MARGIN = 30
 const TOP = 260
 const PART_W = 2 * LABEL_W + 2 * BOX + BOX_GAP
-/** Pixels per SVG unit in the PNG: the smallest text (14 units) comes out 21 px. */
+/** ImageMagick density for the PNG (it takes SVG as 96 dpi, so 1.125x): the smallest text, 14 units, comes out about 15.75 px. */
 const PNG_DENSITY = 108
 
 interface ClassStyle {
@@ -34,6 +34,7 @@ interface ClassStyle {
   readonly name: string
   readonly means: string
 }
+const CLASS_ORDER: readonly BusLineClass[] = ["ground", "supply", "audio", "switching", "slow"]
 const CLASS_STYLES: Readonly<Record<BusLineClass, ClassStyle>> = {
   ground: { fill: "#333333", text: "#ffffff", name: "Ground", means: "the 0 V return" },
   supply: { fill: "#b8312f", text: "#ffffff", name: "Supply", means: "power rails and references" },
@@ -109,10 +110,9 @@ function partSvg(partIndex: number, originX: number): string {
 
 function keySvg(width: number): string {
   const entries: string[] = []
-  const classes = Object.keys(CLASS_STYLES) as BusLineClass[]
-  let x = MARGIN
+    let x = MARGIN
   const y = 104
-  for (const c of classes) {
+  for (const c of CLASS_ORDER) {
     const s = CLASS_STYLES[c]
     entries.push(
       `<rect x="${x}" y="${y}" width="28" height="28" rx="6" fill="${s.fill}"/>` +
