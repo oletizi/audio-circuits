@@ -1197,6 +1197,15 @@ stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
   `2037a46d6ff5b3a3c074f50c92c44fa7e15a979c97a22e8fd17932a44a429b34`), with the question for the power board.
 - **Verdict, verbatim** (2026-12-13): *"approved"*.
 
+### h7-seed-stack-bypass, `bypass.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-bypass/bypass.kicad_sch` sha256
+  `f12267b59ffda633874cb9b4c9f230a806e20485e76dd06924abca6a7ec13569` (committed by `127a6a5d`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-bypass/bypass.png` (sha256
+  `7dede5e6d4db12f35d7da7d625660a01cd3a9d514ec918cbecd565c6ff09e1b9`), with the question for the bypass board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
 **WHAT THESE ENTRIES DO NOT CLAIM.** A verdict on a drawing, not a clearance of the stack's circuit or of the controller
 rulings the pages rest on (`docs/h7-seed-stack/decisions.md`); each stays the controller's, and the owner may override it.
 
