@@ -1,0 +1,83 @@
+/** The h7 Seed stack's bus file held to the bus rules (plan 1 Task 5), for every control fit, with review issue 41's controls. */
+import { describe, expect, test } from "bun:test"
+import { CONTROL_FIT_COMBINATIONS } from "../../circuits/h7-seed-bench/manifest.ts"
+import { rail3v3Budget } from "../../circuits/h7-seed-bench/supplies.ts"
+import { BUS_HEADER, BUS_PINS, NET_CLASSES, RAIL_AMPS, BUS_HEADER_PARTS } from "../../circuits/h7-seed-stack/bus.ts"
+import { boardOf } from "../../circuits/h7-seed-stack/ownership.ts"
+import { h7SeedStack } from "../../circuits/h7-seed-stack/stack.ts"
+import { busRuleViolations, neighbourPins, usbPartner } from "../../tools/stack/bus-rules.ts"
+import type { BusPin } from "../../tools/stack/bus-rules.ts"
+import { crossingNets } from "../../tools/stack/crossing-nets.ts"
+
+const crossingFor = (k: number) => crossingNets(h7SeedStack(CONTROL_FIT_COMBINATIONS[k]), boardOf)
+const crossing0 = crossingFor(0)
+const violations = (pins: readonly BusPin[], k = 0) =>
+  busRuleViolations({ header: BUS_HEADER, pins, classes: NET_CLASSES, crossing: k === 0 ? crossing0 : crossingFor(k), railAmps: RAIL_AMPS })
+const without = (net: string): BusPin[] => BUS_PINS.map((p) => (p.net === net ? { pin: p.pin, net: null } : p))
+const total = BUS_HEADER.rows * BUS_HEADER.columns
+
+describe("the h7 Seed stack bus", () => {
+  test("the bus file breaks no rule, for every control fit's crossing set", () => {
+    for (let k = 0; k < CONTROL_FIT_COMBINATIONS.length; k++) expect(violations(BUS_PINS, k)).toEqual([])
+  })
+
+  test("review issue 41's controls: removing a raw audio, a raw power or a USB connector net is caught", () => {
+    for (const net of ["bypass_IN_TIP_L", "power_VIN_JACK", "io_USB_C_DP"]) {
+      expect(BUS_PINS.some((p) => p.net === net)).toBe(true)
+      expect(violations(without(net))).toContain(`crossing net "${net}" is not on the bus`)
+    }
+  })
+
+  test("at least four spares are reserved", () => {
+    expect(BUS_PINS.filter((p) => p.net === null).length).toBeGreaterThanOrEqual(4)
+  })
+
+  test("the USB rule finds both data pairs by its naming convention", () => {
+    const usb = crossing0.map((c) => c.net).filter((n) => usbPartner(n) !== null).sort()
+    expect(usb).toEqual(["USB_DM", "USB_DP", "io_USB_C_DM", "io_USB_C_DP"])
+  })
+
+  test("the column count is the least the rules allow with four spares", () => {
+    const nets = crossing0.map((c) => c.net)
+    const cls = (n: string) => NET_CLASSES[n]
+    const pinsNeeded = (n: string) => Math.max(2, Math.ceil((RAIL_AMPS[n] ?? Infinity) / BUS_HEADER.amps_per_pin))
+    const supplyPins = nets.filter((n) => cls(n) === "supply").reduce((s, n) => s + pinsNeeded(n), 0)
+    const singlePins = nets.filter((n) => cls(n) !== "supply" && cls(n) !== "ground").length
+    // A ground pin has at most three neighbours, and each audio pin and each USB data pin needs one of them.
+    const needingGround = nets.filter((n) => cls(n) === "audio" || usbPartner(n) !== null).length
+    const groundPins = nets
+      .filter((n) => cls(n) === "ground")
+      .reduce((s, n) => s + Math.max(pinsNeeded(n), Math.ceil(needingGround / 3)), 0)
+    const leastPins = supplyPins + singlePins + groundPins + 4
+    expect(BUS_HEADER.columns).toBe(Math.ceil(leastPins / 2))
+  })
+
+  test("every audio and USB data pin finds its ground within one header part, not across the gap between parts", () => {
+    const partOf = (pin: number): number => {
+      const column = Math.ceil(pin / 2)
+      let first = 1
+      for (let i = 0; i < BUS_HEADER_PARTS.length; i++) {
+        const part = BUS_HEADER_PARTS[i]
+        if (part === undefined) break
+        if (column < first + part.columns) return i
+        first += part.columns
+      }
+      throw new Error(`pin ${pin} is beyond every header part`)
+    }
+    expect(BUS_HEADER_PARTS.reduce((s, p) => s + p.columns, 0)).toBe(BUS_HEADER.columns)
+    const netAt = new Map(BUS_PINS.map((p) => [p.pin, p.net]))
+    for (const p of BUS_PINS) {
+      if (p.net === null || (NET_CLASSES[p.net] !== "audio" && usbPartner(p.net) === null)) continue
+      const grounds = neighbourPins(p.pin, total).filter((m) => {
+        const n = netAt.get(m)
+        return n !== undefined && n !== null && NET_CLASSES[n] === "ground" && partOf(m) === partOf(p.pin)
+      })
+      expect({ pin: p.pin, grounds: grounds.length > 0 }).toEqual({ pin: p.pin, grounds: true })
+    }
+  })
+
+  test("the 3.3 V branches' currents are every 3.3 V load, each counted once", () => {
+    const branches = ["V_COIL", "V_LED", "V_MIDI", "3V3_PU"].reduce((s, n) => s + (RAIL_AMPS[n] ?? NaN), 0)
+    expect(branches).toBeCloseTo(rail3v3Budget().faultedA, 12)
+  })
+})

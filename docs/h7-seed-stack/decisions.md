@@ -196,3 +196,68 @@ and 4.90 terminals (PJ-011A p. 2); the pot's front face is 8.4 above its rear pl
 bulkhead is on a 10 cm lead, so it sets no board depth, but its body is 29.4 deep behind the panel. One board-to-panel distance therefore cannot seat them all. The way to meet it (spacers,
 standoff heights, a second board, or other parts chosen for depth) is the layout's decision, made with these figures. A
 part may be re-chosen for depth then, recorded here as an amendment to this entry.
+
+CR-STACK-BUS
+
+What: the bus header, its pinout, each bus net's class and each supply and ground net's current, in one file,
+`circuits/h7-seed-stack/bus.ts` (plan 1 Task 5). `tools/stack/bus-rules.ts` checks a pinout against the spec's rules;
+`tests/circuits/h7-seed-stack-bus.test.ts` holds the bus file to them for every control fit, holds the column count at
+the least the rules allow with four reserved spares, and runs review issue 41's three controls.
+
+Who: the implementer, under the spec's section "The bus" (approach A, the owner's pick) and the plan's pinout rules. The
+owner may override any choice.
+
+Why, and what was read where:
+
+- The header. Samtec ESQ, an elevated socket whose square tail passes through the board, so each board plugs into the one
+  in front and takes the one behind. Source: Samtec sheet F-212, "ESW, ESQ SERIES ELEVATED SOCKET", one page (the copy
+  read is https://www.farnell.com/datasheets/1596098.pdf; Samtec's own site and Arrow's copy of the newer sheet refused
+  or timed out). It gives 2.54 mm pitch, row option -D double row, 01 thru 36 pins per row, and lists lead style -14 as
+  the "PC/104 J1/P1 'Stackthrough' Connectors" part (ESQ-132-14-G-D). Its current rating table gives, with six positions
+  (2 x 3) powered, 6.9 A at 20 C down to 3.5 A at 95 C ambient; the 95 C row is the figure used.
+- Two parts, end to end. The least column count the rules allow (the test computes it) is more than F-212's 36 per row,
+  so the header is ESQ-120-14-G-D followed by ESQ-119-14-G-D (`BUS_HEADER_PARTS`). The rules number them as one header;
+  the test holds every audio and USB data pin's ground to its own part, so nothing relies on a neighbour across the gap.
+  The gap is treated as adjacency by the rules, which only makes the switching-beside-audio rule stricter there.
+- Supply currents. From `circuits/h7-seed-bench/supplies.ts`: VA_PROTO is `railVaBudget().totalA`; V_COIL, V_LED,
+  V_MIDI and 3V3_PU are `rail3v3Loads()` grouped by the 0 ohm link each load sits behind (`BRANCH_OF_3V3_LOAD`), each at
+  its faulted figure, and the test holds the four to `rail3v3Budget().faultedA` so no load is dropped or counted twice.
+  VIN_MOD (the Seed's supply) has no stated current there; it is bounded by its series diode's rating (`SCHOTTKY.ratedA`,
+  the 1N5819 power_d_mod), above which `schottkyVf` refuses. power_VIN_JACK is that bound plus `vin9vCurrent` at the
+  lowest S-1 adapter voltage. GND carries the same current as power_VIN_JACK: every supplied current enters at the jack
+  and returns on GND.
+- VREF_A is a deviation from the brief's "currents from supplies.ts": supplies.ts states nothing for it. It is the
+  Seed's pin 21 reference, which powers the expression op-amp and the pot tops, so it is a supply. Its figure is the
+  contract's transient limit, `VREF_A_LIMITS.maxTransientA` in `circuits/h7-seed-bench/pin21.ts` (module-interface.json),
+  which the bench's own budget test holds every load on pin 21 under. At this header's rating any figure in that range
+  needs the two-pin minimum only. The controller may rule otherwise.
+
+Classes that are not obvious, with the reason:
+
+- VMID_PROTO, audio. It is the bias every audio stage's signal rides on (the level stages' non-inverting inputs and
+  the bias resistors), so noise on it is noise in the audio. It gets a ground beside it and no switching line.
+- VREF_A, supply (above). It is a DC reference, but it feeds an op-amp's supply pin, and the rules size supplies.
+- io_VBUS, io_USB_CC1, io_USB_CC2, io_USB_SHIELD, switching. The brief puts USB with switching. VBUS from a host carries
+  the host's supply noise; CC can carry USB-PD signalling from a PD-capable source even to a sink that only has Rd
+  resistors; the shield carries what the cable picks up. All four kept away from audio.
+- USB_VBUS_SENSE, slow. It is VBUS divided and filtered by a 100 nF capacitor at the Seed pin (io_c_vbus_sense), read
+  as a level.
+- FSW1, FSW2, slow. Footswitch inputs through a series resistor with a pull-up: they change at a person's pace. A
+  contact's bounce makes fast edges, but only at a press, when the bypass relays switch anyway.
+- EXP_I2C_SCL, EXP_I2C_SDA, switching: an I2C clock and data. SPARE1 to SPARE5, switching: spare Seed GPIO taken to a
+  header, whose use is not known, so the noisy case is assumed.
+- The jack-side nets (bypass_IN_TIP_*, bypass_OUT_JACK_*), the relay-to-stage nets (FX_IN_*, FX_OUT_*) and the Seed's
+  audio nets are audio; the expression jack nets (io_EXP_*), EXPR_TIP, EXPR_DETECT, HW_REV and POS1 to POS6 are slow;
+  RELAY_EN, LED1, LED2, the MIDI nets and the USB data are switching.
+
+The USB pair rule recognises a data net by its name ending in `_DP` or `_DM`; the bus test holds that it finds exactly
+the two pairs on this bus (the Seed's USB_DP/USB_DM and the receptacle's io_USB_C_DP/io_USB_C_DM).
+
+Cost if wrong: a mis-classed net could sit beside an audio line and couple noise into it on the built stack; a current
+taken low could leave a rail on too few pins. Both are found by measuring the first stack's noise floor and rail drop
+at the header, and either is fixed by moving pins in `bus.ts`, which every board reads.
+
+Open: F-212's current table is headed "ESW mated with TSW". ESQ is the same series' square-tail type, and the sheet
+states no separate figure for ESQ mated with ESQ, the stacking case; the newer sheet (F-226) could not be fetched. The
+per-pin figure should be confirmed against Samtec's current sheet before the boards are laid out, and if that sheet
+offers more than 36 positions per row, a single part replaces the two.
