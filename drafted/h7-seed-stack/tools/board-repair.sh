@@ -9,8 +9,8 @@
 #    generated file but `02-wire.json` is held to the shared copy, and `02-wire.json` (which carries the board's title)
 #    to the board's own `repair/bus/02-wire.json`;
 #  - no board of Task 4 names a project symbol or footprint library (`PROJECT_SYMBOL_LIBRARIES = []`, decision 10; every
-#    footprint in a stock KiCad library, measured), so the bench's sym-lib-table and fp-lib-table steps are not here,
-#    and a board that needs one adds the step (Task 8's controls names `h7_seed_stack`);
+#    footprint in a stock KiCad library, measured), so the bench's sym-lib-table step is not here, and its fp-lib-table
+#    step runs only for a board with a `repair/tools/fp-lib-table.sh` (Task 8's controls, which names `h7_seed_stack`);
 #  - the root's project file is `kicad-pro.ts`'s alone: the bench's `board-settings.ts` adds a PCB's settings, and no
 #    stack board has a PCB in this plan (plan 4 lays them out).
 #
@@ -200,6 +200,20 @@ board_repair() {
     fi
   done
   echo "every draft matches its recorded sha256, and every block's intent its committed copy"
+
+  # 1.5. A board whose parts use a project footprint library has a `repair/tools/fp-lib-table.sh` (the bench's step 2,
+  #    fp-lib-table half); the table goes beside the sheets before any page's footprints are written, since
+  #    write-footprints.ts resolves through it. A board without the script names no project library and skips this.
+  if [ -f "$here/tools/fp-lib-table.sh" ]; then
+    sh "$here/tools/fp-lib-table.sh" > "$work/fp-lib-table" || fail "fp-lib-table.sh could not write the fp-lib-table"
+    if [ "$mode" = author ]; then
+      cp "$work/fp-lib-table" "$drafted/fp-lib-table"
+      echo "wrote $drafted/fp-lib-table"
+    else
+      cmp -s "$work/fp-lib-table" "$drafted/fp-lib-table" || fail "the fp-lib-table this replay makes differs from the committed $drafted/fp-lib-table"
+      echo "the committed fp-lib-table matches the one this replay makes"
+    fi
+  fi
 
   # 2. Each page: the block pages by their own layout.py and 02-wire.py, the bus page by the shared scripts; each then
   #    the model's footprints into its Footprint fields.
