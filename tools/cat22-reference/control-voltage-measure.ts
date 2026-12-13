@@ -107,9 +107,28 @@ export async function measureControlVoltageStop(run: ControlVoltageRun, stopSeco
   const pin4 = win(1, start, end).acRms
   const c3Pin4 = windowPair(trace(1).time, trace(1).volts, stopCycles, CV_FREQUENCY_HZ)
   const c3Pin10 = measureWindow(trace(0).time, trace(0).volts, end - WINDOW_CYCLES * PERIOD, end, POINTS_PER_CYCLE * WINDOW_CYCLES)
-  return {
+  const record: StopRecord = {
     stopSeconds, bands, pin10Rms: pin10, pin4Rms: pin4, pin4GainDb: 20 * Math.log10(pin4 / pin10),
     c3RelativeChange: c3Pin4.relativeChange, c3RuleGainDb: 20 * Math.log10(c3Pin4.later.acRms / c3Pin10.acRms),
+  }
+  assertDrivenRecordFinite(run, record)
+  return record
+}
+
+// A driven stop whose pin RMS is zero or non-finite would record an unsettled or infinite
+// gain as data; as settledLevel does, refuse it.
+export function assertDrivenRecordFinite(run: ControlVoltageRun, record: StopRecord): void {
+  if (run.kind !== "driven") return
+  const fields: readonly (readonly [string, number | null])[] = [
+    ["pin10Rms", record.pin10Rms], ["pin4Rms", record.pin4Rms], ["pin4GainDb", record.pin4GainDb],
+    ["c3RelativeChange", record.c3RelativeChange], ["c3RuleGainDb", record.c3RuleGainDb],
+    ...record.bands.flatMap((b): (readonly [string, number | null])[] => [
+      [`band ${b.band} compressorInputRms`, b.compressorInputRms], [`band ${b.band} compressorOutputRms`, b.compressorOutputRms]]),
+  ]
+  for (const [name, value] of fields) {
+    if (value === null || !Number.isFinite(value)) {
+      throw new Error(`measureControlVoltageStop: ${name} is ${value} for the ${run.inputDbv} dBV run at stop ${record.stopSeconds} s`)
+    }
   }
 }
 
@@ -137,8 +156,14 @@ export function selectStops(run: ControlVoltageRun, records: readonly StopRecord
   const firstSettled = verdicts.findIndex((v) => v.settled)
   const firstC3 = verdicts.findIndex((v) => v.c3Settled === true)
   return {
-    chosen: firstSettled >= 0 ? records[firstSettled] ?? last : last,
-    c3Stop: firstC3 >= 0 ? records[firstC3] ?? null : null,
+    chosen: firstSettled >= 0 ? recordAt(records, firstSettled) : last,
+    c3Stop: firstC3 >= 0 ? recordAt(records, firstC3) : null,
     settled: firstSettled >= 0,
   }
+}
+
+function recordAt(records: readonly StopRecord[], index: number): StopRecord {
+  const r = records[index]
+  if (r === undefined) throw new Error(`selectStops: no record at index ${index} of ${records.length}`)
+  return r
 }

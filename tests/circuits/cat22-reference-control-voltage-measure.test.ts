@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import {
   CONTROL_AGREEMENT_VOLTS, CV_FREQUENCY_HZ, CV_WINDOW_CYCLES, controlVoltageSettings,
-  measureControlVoltageStop, selectStops, stopVerdict,
+  assertDrivenRecordFinite, measureControlVoltageStop, selectStops, stopVerdict,
 } from "../../tools/cat22-reference/control-voltage-measure.ts"
 import type { BandStopMeasure, ControlVoltageRun, StopRecord } from "../../tools/cat22-reference/control-voltage-measure.ts"
 import { SAVE_MARGIN_STEPS, stopSequence } from "../../tools/cat22-reference/settled.ts"
@@ -47,6 +47,7 @@ describe("control voltage measurement", () => {
 
   test("chosen stop needs both rules; C3's stop needs only C3's", () => {
     const records = [
+      record(0.25, true, 0.01, 0.0001), // control holds, C3 does not
       record(0.5, true, 0.0001, 0.01), // C3 holds, control does not
       record(1, true, 0.0001, 0.0001), // both hold
       record(2, true, 0.0001, 0.0001),
@@ -72,10 +73,17 @@ describe("control voltage measurement", () => {
     expect(() => selectStops(DRIVEN, [])).toThrow()
   })
 
+  test("a driven record with a zero pin RMS or non-finite C3 change is refused", () => {
+    const good = record(0.5, true, 0.0001, 0.0001)
+    expect(() => assertDrivenRecordFinite(DRIVEN, good)).not.toThrow()
+    expect(() => assertDrivenRecordFinite(DRIVEN, { ...good, c3RelativeChange: Infinity })).toThrow(/c3RelativeChange/)
+    expect(() => assertDrivenRecordFinite(DRIVEN, { ...good, pin4GainDb: Infinity })).toThrow(/pin4GainDb/)
+    expect(() => assertDrivenRecordFinite(DRIVEN, { ...good, c3RuleGainDb: NaN })).toThrow(/c3RuleGainDb/)
+    expect(() => assertDrivenRecordFinite(ZERO, record(0.5, false, 0, 0))).not.toThrow()
+  })
+
   test("zero-signal stop has null pin-4 and compressor fields", async () => {
-    const started = Date.now()
     const r = await measureControlVoltageStop(ZERO, 0.5)
-    console.log(`real-deck zero-signal 0.5 s stop wall time: ${(Date.now() - started) / 1000} s`)
     expect(r.stopSeconds).toBe(0.5)
     expect(r.bands.map((b) => b.band)).toEqual([1, 2, 3, 4])
     for (const b of r.bands) {
