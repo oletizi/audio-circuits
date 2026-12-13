@@ -1260,6 +1260,15 @@ stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
   `37d16bebd386bd22ae41fe3863bbf173bb6264469bc79aeab44b4ba4665a0a89`), with the question for the controls board.
 - **Verdict, verbatim** (2026-12-13): *"approved"*.
 
+### h7-seed-stack-controls, `connectors.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-controls/connectors.kicad_sch` sha256
+  `04b89b1d4745b8b4413c8da88dcd45ef17d882f1696fec5b53b2e3167a63cdfa` (committed by `216c2471`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-controls/connectors.png` (sha256
+  `739e7087c5b36fd1e8d686bccea7b2faf2834b4b776fd1990b4d162c20bcf902`), with the question for the controls board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
 **WHAT THESE ENTRIES DO NOT CLAIM.** A verdict on a drawing, not a clearance of the stack's circuit or of the controller
 rulings the pages rest on (`docs/h7-seed-stack/decisions.md`); each stays the controller's, and the owner may override it.
 
