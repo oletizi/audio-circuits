@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "C23",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R29",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R30",
+      "libId": "Device:R",
+      "value": "20K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R31",
+      "libId": "Device:R",
+      "value": "36K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "RV3",
+      "libId": "Device:R_Potentiometer_Trim",
+      "value": "20K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "J10",
+      "libId": "Connector_Generic:Conn_01x03",
+      "value": "TSW-103-07-G-S",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R32",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R33",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C24",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R34",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R35",
+      "libId": "Device:R",
+      "value": "100R",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C25",
+      "libId": "Device:C",
+      "value": "220pF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C26",
+      "libId": "Device:C_Polarized",
+      "value": "22uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R36",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C27",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R37",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R38",
+      "libId": "Device:R",
+      "value": "20K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R39",
+      "libId": "Device:R",
+      "value": "36K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "RV4",
+      "libId": "Device:R_Potentiometer_Trim",
+      "value": "20K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "J11",
+      "libId": "Connector_Generic:Conn_01x03",
+      "value": "TSW-103-07-G-S",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R40",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R41",
+      "libId": "Device:R",
+      "value": "1M",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C28",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R42",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R43",
+      "libId": "Device:R",
+      "value": "100R",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C29",
+      "libId": "Device:C",
+      "value": "220pF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C30",
+      "libId": "Device:C_Polarized",
+      "value": "22uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R44",
+      "libId": "Device:R",
+      "value": "100K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "U6",
+      "libId": "Amplifier_Operational:TLC272",
+      "value": "TLC2272ACP",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C31",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C32",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "U7",
+      "libId": "Amplifier_Operational:TLC272",
+      "value": "TLC2272ACP",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C33",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C34",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R45",
+      "libId": "Device:R",
+      "value": "33K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "R46",
+      "libId": "Device:R",
+      "value": "24K",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "C35",
+      "libId": "Device:C_Polarized",
+      "value": "10uF",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "TP20",
+      "libId": "Connector:TestPoint",
+      "value": "U_OLVL A",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "TP21",
+      "libId": "Connector:TestPoint",
+      "value": "U_OLVL B",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "TP22",
+      "libId": "Connector:TestPoint",
+      "value": "U_OCOM A",
+      "group": "Output stages and selectors"
+    },
+    {
+      "ref": "TP23",
+      "libId": "Connector:TestPoint",
+      "value": "U_OCOM B",
+      "group": "Output stages and selectors"
+    }
+  ],
+  "nets": [
+    {
+      "name": "CODEC_OUT_L",
+      "kind": "signal",
+      "pins": [
+        "J10.3",
+        "R32.1"
+      ]
+    },
+    {
+      "name": "CODEC_OUT_R",
+      "kind": "signal",
+      "pins": [
+        "J11.3",
+        "R40.1"
+      ]
+    },
+    {
+      "name": "FX_OUT_L",
+      "kind": "signal",
+      "pins": [
+        "C26.2",
+        "R36.1"
+      ]
+    },
+    {
+      "name": "FX_OUT_R",
+      "kind": "signal",
+      "pins": [
+        "C30.2",
+        "R44.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "C25.2",
+        "C29.2",
+        "C31.2",
+        "C32.2",
+        "C33.2",
+        "C34.2",
+        "C35.2",
+        "R29.2",
+        "R36.2",
+        "R37.2",
+        "R44.2",
+        "R46.2",
+        "U6.4",
+        "U7.4"
+      ]
+    },
+    {
+      "name": "OCOM_IN_L",
+      "kind": "signal",
+      "pins": [
+        "C24.2",
+        "R34.1",
+        "U7.3"
+      ]
+    },
+    {
+      "name": "OCOM_IN_R",
+      "kind": "signal",
+      "pins": [
+        "C28.2",
+        "R42.1",
+        "U7.5"
+      ]
+    },
+    {
+      "name": "OLVL_FB_L",
+      "kind": "signal",
+      "pins": [
+        "R31.2",
+        "RV3.1"
+      ]
+    },
+    {
+      "name": "OLVL_FB_R",
+      "kind": "signal",
+      "pins": [
+        "R39.2",
+        "RV4.1"
+      ]
+    },
+    {
+      "name": "OLVL_INV_L",
+      "kind": "signal",
+      "pins": [
+        "R30.2",
+        "R31.1",
+        "U6.2"
+      ]
+    },
+    {
+      "name": "OLVL_INV_R",
+      "kind": "signal",
+      "pins": [
+        "R38.2",
+        "R39.1",
+        "U6.6"
+      ]
+    },
+    {
+      "name": "OLVL_IN_L",
+      "kind": "signal",
+      "pins": [
+        "C23.2",
+        "R30.1"
+      ]
+    },
+    {
+      "name": "OLVL_IN_R",
+      "kind": "signal",
+      "pins": [
+        "C27.2",
+        "R38.1"
+      ]
+    },
+    {
+      "name": "OUT_COMMON_L",
+      "kind": "signal",
+      "pins": [
+        "C24.1",
+        "J10.2",
+        "R33.1"
+      ]
+    },
+    {
+      "name": "OUT_COMMON_R",
+      "kind": "signal",
+      "pins": [
+        "C28.1",
+        "J11.2",
+        "R41.1"
+      ]
+    },
+    {
+      "name": "OUT_OA_L",
+      "kind": "signal",
+      "pins": [
+        "R35.1",
+        "TP22.1",
+        "U7.1",
+        "U7.2"
+      ]
+    },
+    {
+      "name": "OUT_OA_R",
+      "kind": "signal",
+      "pins": [
+        "R43.1",
+        "TP23.1",
+        "U7.6",
+        "U7.7"
+      ]
+    },
+    {
+      "name": "OUT_S_L",
+      "kind": "signal",
+      "pins": [
+        "C25.1",
+        "C26.1",
+        "R35.2"
+      ]
+    },
+    {
+      "name": "OUT_S_R",
+      "kind": "signal",
+      "pins": [
+        "C29.1",
+        "C30.1",
+        "R43.2"
+      ]
+    },
+    {
+      "name": "SEED_AUDIO_OUT_L",
+      "kind": "signal",
+      "pins": [
+        "C23.1",
+        "R29.1"
+      ]
+    },
+    {
+      "name": "SEED_AUDIO_OUT_R",
+      "kind": "signal",
+      "pins": [
+        "C27.1",
+        "R37.1"
+      ]
+    },
+    {
+      "name": "SEL_OUT_SEED_L",
+      "kind": "signal",
+      "pins": [
+        "J10.1",
+        "RV3.2",
+        "RV3.3",
+        "TP20.1",
+        "U6.1"
+      ]
+    },
+    {
+      "name": "SEL_OUT_SEED_R",
+      "kind": "signal",
+      "pins": [
+        "J11.1",
+        "RV4.2",
+        "RV4.3",
+        "TP21.1",
+        "U6.7"
+      ]
+    },
+    {
+      "name": "VA_PROTO",
+      "kind": "signal",
+      "pins": [
+        "C31.1",
+        "C32.1",
+        "C33.1",
+        "C34.1",
+        "R45.1",
+        "U6.8",
+        "U7.8"
+      ]
+    },
+    {
+      "name": "VBIAS_OUT",
+      "kind": "signal",
+      "pins": [
+        "C35.1",
+        "R34.2",
+        "R42.2",
+        "R45.2",
+        "R46.1"
+      ]
+    },
+    {
+      "name": "VMID_PROTO",
+      "kind": "signal",
+      "pins": [
+        "R32.2",
+        "R33.2",
+        "R40.2",
+        "R41.2",
+        "U6.3",
+        "U6.5"
+      ]
+    }
+  ],
+  "noConnect": [],
+  "hints": {
+    "groupOrder": [
+      "Output stages and selectors"
+    ]
+  }
+}

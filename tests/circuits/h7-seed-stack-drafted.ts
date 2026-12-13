@@ -100,12 +100,13 @@ export function registerStackBoardTests(spec: StackBoardUnderTest): void {
     const gone = text.split("\n").map((line) => !line.includes('(property "Sheetname" "bus"') ? line
       : line.replace(/ \(pin "GND" input .*?\(uuid "[^"]*"\)\)/, "")).join("\n")
     expect(gone).not.toBe(text)
-    const stand = path.join(fs.mkdtempSync(path.join(os.tmpdir(), `${board}-bus-pin-`)), "root.kicad_sch")
+    const stand = fs.mkdtempSync(path.join(os.tmpdir(), `${board}-bus-pin-`))
     try {
-      fs.writeFileSync(stand, gone)
-      expect(rootSheetPins(stand, "bus")).not.toEqual([...BUS_NETS])
+      const copy = path.join(stand, "root.kicad_sch")
+      fs.writeFileSync(copy, gone)
+      expect(rootSheetPins(copy, "bus")).not.toEqual([...BUS_NETS])
     } finally {
-      fs.rmSync(path.dirname(stand), { recursive: true, force: true })
+      fs.rmSync(stand, { recursive: true, force: true })
     }
   })
 
