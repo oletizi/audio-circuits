@@ -6,7 +6,8 @@
  * - `BUS_HEADER`: the header, its per-pin current and the data sheet that states it.
  * - `BUS_PINS`: pin to net, numbered as the header numbers them (odd pins one row, even pins the other); null is a
  *   reserved spare.
- * - `NET_CLASSES`: each bus net's class, read from the parts on the net (`crossingNets` over `h7SeedStack`).
+ * - `NET_CLASSES`: each bus net's class, a hand-written table chosen by judgement; the non-obvious calls are reasoned in
+ *   CR-STACK-BUS.
  * - `RAIL_AMPS`: each supply and ground net's current, from the bench's own figures (`../h7-seed-bench/supplies.ts`,
  *   and for VREF_A `../h7-seed-bench/pin21.ts`), each calculation stated beside it.
  *
@@ -141,6 +142,14 @@ export const NET_CLASSES: Readonly<Record<string, BusLineClass>> = {
     "io_EXP_RN", "HW_REV", "FSW1", "FSW2", "USB_VBUS_SENSE",
   ]),
 }
+
+/**
+ * Supply nets that carry switched current although `NET_CLASSES` draws them as supply: V_COIL feeds the relay coils (and
+ * returns each coil's flyback clamp), V_LED feeds the LEDs the MOSFETs switch, V_MIDI feeds the MIDI output driver and
+ * the MIDI buffer and receiver. They are not reclassified because the pinout drawing colours each pin by its class; the
+ * bus test holds none of them header-adjacent to an audio pin (`netsBesideAudio`, `tools/stack/bus-rules.ts`).
+ */
+export const SWITCHED_CURRENT_SUPPLIES: ReadonlySet<string> = new Set(["V_COIL", "V_LED", "V_MIDI"])
 
 /**
  * Which 0 ohm link branch of the 3.3 V rail (`circuits/h7-seed-bench/blocks/power.ts`, r_link_coil, r_link_led,

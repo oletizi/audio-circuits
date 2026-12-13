@@ -2,10 +2,10 @@
 import { describe, expect, test } from "bun:test"
 import { CONTROL_FIT_COMBINATIONS } from "../../circuits/h7-seed-bench/manifest.ts"
 import { rail3v3Budget } from "../../circuits/h7-seed-bench/supplies.ts"
-import { BUS_HEADER, BUS_PINS, NET_CLASSES, RAIL_AMPS, BUS_HEADER_PARTS } from "../../circuits/h7-seed-stack/bus.ts"
+import { BUS_HEADER, BUS_PINS, NET_CLASSES, RAIL_AMPS, BUS_HEADER_PARTS, SWITCHED_CURRENT_SUPPLIES } from "../../circuits/h7-seed-stack/bus.ts"
 import { boardOf } from "../../circuits/h7-seed-stack/ownership.ts"
 import { h7SeedStack } from "../../circuits/h7-seed-stack/stack.ts"
-import { busRuleViolations, neighbourPins, usbPartner } from "../../tools/stack/bus-rules.ts"
+import { busRuleViolations, neighbourPins, netsBesideAudio, usbPartner } from "../../tools/stack/bus-rules.ts"
 import type { BusPin } from "../../tools/stack/bus-rules.ts"
 import { crossingNets } from "../../tools/stack/crossing-nets.ts"
 
@@ -81,5 +81,15 @@ describe("the h7 Seed stack bus", () => {
   test("the 3V3 branches' currents are every 3V3 rail load, each counted once", () => {
     const branches = ["V_COIL", "V_LED", "V_MIDI", "3V3_PU"].reduce((s, n) => s + (RAIL_AMPS[n] ?? NaN), 0)
     expect(branches).toBeCloseTo(rail3v3Budget().faultedA, 12)
+  })
+
+  test("no switched-current supply is header-adjacent to an audio pin, and a swap onto one is caught", () => {
+    const check = (pins: readonly BusPin[]) =>
+      netsBesideAudio({ header: BUS_HEADER, pins, classes: NET_CLASSES, nets: SWITCHED_CURRENT_SUPPLIES })
+    for (const net of SWITCHED_CURRENT_SUPPLIES) expect(BUS_PINS.some((p) => p.net === net)).toBe(true)
+    expect(check(BUS_PINS)).toEqual([])
+    // Negative control: V_COIL on pin 2, beside audio pin 1 (bypass_IN_TIP_L).
+    const swapped = BUS_PINS.map((p) => (p.pin === 2 ? { pin: 2, net: "V_COIL" } : p))
+    expect(check(swapped).length).toBeGreaterThan(0)
   })
 })

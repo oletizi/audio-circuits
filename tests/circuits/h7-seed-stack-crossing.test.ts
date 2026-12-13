@@ -9,7 +9,7 @@ const crossingFor = (k: number) => crossingNets(h7SeedStack(CONTROL_FIT_COMBINAT
 const names = (k: number): readonly string[] => crossingFor(k).map((c) => c.net)
 
 describe("stack crossing nets", () => {
-  test("GND crosses all seven boards for every fit", () => {
+  test("GND crosses every board for every fit", () => {
     for (let k = 0; k < CONTROL_FIT_COMBINATIONS.length; k++) {
       const gnd = crossingFor(k).find((c) => c.net === "GND")
       expect(gnd?.boards).toEqual([...STACK_BOARDS].sort())

@@ -91,7 +91,7 @@ describe("stack board networks", () => {
 })
 
 describe("the bus extender", () => {
-  test("it has two parts at each end, validates, and joins each position at end a to the same at end b and nothing else", () => {
+  test("it has the header's parts at each end, validates, and joins each position at end a to the same at end b and nothing else", () => {
     const ext = busExtender()
     validateNetwork(ext)
     const ids = ["bus_a_1", "bus_a_2", "bus_b_1", "bus_b_2"]

@@ -145,3 +145,31 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
   }
   return out
 }
+
+/**
+ * Messages for each pin of a net in `nets` that is header-adjacent (`neighbourPins`) to an audio pin. A guard beside
+ * `busRuleViolations` for nets whose class is not `switching` but whose current is: the caller names them, and the
+ * class the pinout is drawn by stays as it was.
+ */
+export function netsBesideAudio(args: {
+  header: BusHeader
+  pins: readonly BusPin[]
+  classes: Readonly<Record<string, BusLineClass>>
+  nets: ReadonlySet<string>
+}): readonly string[] {
+  const { header, pins, classes, nets } = args
+  const total = header.rows * header.columns
+  const netAt = new Map<number, string | null>()
+  for (const p of pins) if (!netAt.has(p.pin)) netAt.set(p.pin, p.net)
+  const out: string[] = []
+  for (const p of pins) {
+    if (p.net === null || !nets.has(p.net)) continue
+    for (const m of neighbourPins(p.pin, total)) {
+      const other = netAt.get(m)
+      if (other !== undefined && other !== null && classes[other] === "audio") {
+        out.push(`pin ${p.pin} ("${p.net}") carries switched current and is beside audio pin ${m} ("${other}")`)
+      }
+    }
+  }
+  return out
+}

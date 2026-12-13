@@ -1,6 +1,6 @@
 /** The generic bus pinout rules (plan 1 Task 5), on a small hand-built pinout: one compliant, then one control per rule. */
 import { describe, expect, test } from "bun:test"
-import { busRuleViolations } from "../../tools/stack/bus-rules.ts"
+import { busRuleViolations, netsBesideAudio } from "../../tools/stack/bus-rules.ts"
 import type { BusHeader, BusLineClass, BusPin } from "../../tools/stack/bus-rules.ts"
 import type { CrossingNet } from "../../tools/stack/crossing-nets.ts"
 
@@ -123,5 +123,20 @@ describe("busRuleViolations", () => {
     const pins = withPins({ 8: "SW" })
     const violations = run({ pins, crossing: crossingOf("GND", "AUD", "SW", "VCC", "USB_DP") })
     expect(violations).toContain('USB data net "USB_DP" has no partner "USB_DM" on the bus')
+  })
+})
+
+describe("netsBesideAudio", () => {
+  const check = (nets: string[], pins: readonly BusPin[] = pinsOf(COMPLIANT)) =>
+    netsBesideAudio({ header, pins, classes, nets: new Set(nets) })
+  test("a named net away from every audio pin passes", () => {
+    expect(check(["SW"])).toEqual([])
+  })
+  test("negative control: a named net on the pin beside an audio pin is reported, naming both pins", () => {
+    // VCC is on pin 3 beside audio pin 1 in the fixture, so naming it must fail.
+    const out = check(["VCC"])
+    expect(out.length).toBeGreaterThan(0)
+    expect(out[0]).toContain('pin 3 ("VCC")')
+    expect(out[0]).toContain('audio pin 1 ("AUD")')
   })
 })

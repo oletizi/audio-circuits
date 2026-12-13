@@ -164,7 +164,7 @@ function text(kind: string, value: string, y: number, layer: string): string {
 export function footprintText(f: DrawnFootprint): string {
   if (f.descr.includes("\"")) throw new Error(`footprints.ts: ${f.name}'s descr holds a double quote, which would end the s-expression string; reword it`)
   const half = f.body.kind === "circle" ? [f.body.d / 2, f.body.d / 2] : [f.body.w / 2, f.body.h / 2]
-  const [bx, by] = [half[0] ?? 0, half[1] ?? 0]
+  const [bx, by] = half
   const xs = [-bx, bx, ...f.pads.flatMap((p) => [p.x - padSize(p.drill)[0] / 2, p.x + padSize(p.drill)[0] / 2])]
   const ys = [-by, by, ...f.pads.flatMap((p) => [p.y - padSize(p.drill)[1] / 2, p.y + padSize(p.drill)[1] / 2])]
   const [cx0, cy0] = [up(-Math.min(...xs) + COURTYARD), up(-Math.min(...ys) + COURTYARD)]

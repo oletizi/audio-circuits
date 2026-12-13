@@ -13,7 +13,7 @@ drift, so no equivalence check against a fork is needed: the stack is canonicall
 junctions by construction, and a test holds it for all 64 control fits.
 
 Cost if wrong: a change made only for the stack would also change the bench's model. The bench's approved partition check
-(`make pcb-model-check`) would catch it, because the bench's model would no longer match its approved board.
+(`make -C drafted/h7-seed-bench/h7-seed-bench pcb-model-check`, and `tests/circuits/h7-seed-bench-board.test.ts`, which reads the same partition) would catch it, because the bench's model would no longer match its approved board.
 
 Nets whose only pins were junction pads
 
@@ -274,3 +274,20 @@ CR-STACK-BUS, header footprints and open nets (plan 1 Task 6)
   Seed sockets) and in every fit; panel_POS1_BTN to panel_POS6_BTN have one pin in the fits where that position takes the
   pot. The model refuses a floating net, so a board that holds one declares it a port (`danglingNets`,
   `circuits/h7-seed-stack/boards.ts`). `tests/circuits/h7-seed-stack-boards.test.ts` pins the set exactly.
+
+CR-STACK-BUS, the extender and parked observations (final review of plan 1)
+- Open: the spec's bus extender is a short ribbon. On a ribbon, conductor k lies beside k-1 and k+1, which the pinout
+  rules do not check (they model the board header: n-2, n+2 and the pair across). Under ribbon adjacency most audio
+  conductors have no ground conductor beside them, and the two USB pairs interleave, so neither pair is on adjacent
+  conductors. The pinout was laid out, checked and approved (G349) under header adjacency only. Settling it means either
+  a ribbon-adjacency rule and a re-pin, which moves pins and needs the owner's verdict on a new drawing, or an extender
+  that is not a ribbon (for example a rigid board with ground traces between). It waits on the owner's pending answer
+  about shrinking the bus. The first stack's noise measurement should be taken with and without the extender.
+- Ruling: the extender passes reserved positions through. A ribbon carries every conductor and nothing drives the
+  reserved ones; each position is its own net `bus_pin_<n>` (`busExtender` in `circuits/h7-seed-stack/boards.ts`).
+- Parked: SEED_AUDIO_IN_L sits beside SEED_AUDIO_OUT_L, and SEED_AUDIO_OUT_R beside FX_OUT_R: an output beside an input
+  of the same channel. Audio beside audio is allowed by the rules; note it at the first noise measurement.
+- Carried to the rig plan: "no board restates the pinout" becomes checkable once the rig reads `bus.ts`; the rig plan
+  must check it (a test that the rig's pin map comes from `bus.ts`).
+- Switched-current supplies: V_COIL, V_LED and V_MIDI stay in the supply class (the drawing colours by class) and are
+  held away from audio pins by `SWITCHED_CURRENT_SUPPLIES` and `netsBesideAudio`.
