@@ -15,6 +15,8 @@ const violations = (pins: readonly BusPin[], k = 0) =>
   busRuleViolations({ header: BUS_HEADER, pins, classes: NET_CLASSES, crossing: k === 0 ? crossing0 : crossingFor(k), railAmps: RAIL_AMPS })
 const without = (net: string): BusPin[] => BUS_PINS.map((p) => (p.net === net ? { pin: p.pin, net: null } : p))
 const total = BUS_HEADER.rows * BUS_HEADER.columns
+/** Plan 1 Task 5: "the smallest column count that satisfies the rules with at least four reserved spares". */
+const MIN_SPARES = 4
 
 describe("the h7 Seed stack bus", () => {
   test("the bus file breaks no rule, for every control fit's crossing set", () => {
@@ -28,8 +30,8 @@ describe("the h7 Seed stack bus", () => {
     }
   })
 
-  test("at least four spares are reserved", () => {
-    expect(BUS_PINS.filter((p) => p.net === null).length).toBeGreaterThanOrEqual(4)
+  test("the reserved spares meet the plan's minimum", () => {
+    expect(BUS_PINS.filter((p) => p.net === null).length).toBeGreaterThanOrEqual(MIN_SPARES)
   })
 
   test("the USB rule finds both data pairs by its naming convention", () => {
@@ -37,7 +39,7 @@ describe("the h7 Seed stack bus", () => {
     expect(usb).toEqual(["USB_DM", "USB_DP", "io_USB_C_DM", "io_USB_C_DP"])
   })
 
-  test("the column count is the least the rules allow with four spares", () => {
+  test("the column count is the least the rules allow with the plan's minimum of spares", () => {
     const nets = crossing0.map((c) => c.net)
     const cls = (n: string) => NET_CLASSES[n]
     const pinsNeeded = (n: string) => Math.max(2, Math.ceil((RAIL_AMPS[n] ?? Infinity) / BUS_HEADER.amps_per_pin))
@@ -48,7 +50,7 @@ describe("the h7 Seed stack bus", () => {
     const groundPins = nets
       .filter((n) => cls(n) === "ground")
       .reduce((s, n) => s + Math.max(pinsNeeded(n), Math.ceil(needingGround / 3)), 0)
-    const leastPins = supplyPins + singlePins + groundPins + 4
+    const leastPins = supplyPins + singlePins + groundPins + MIN_SPARES
     expect(BUS_HEADER.columns).toBe(Math.ceil(leastPins / 2))
   })
 
@@ -76,7 +78,7 @@ describe("the h7 Seed stack bus", () => {
     }
   })
 
-  test("the 3.3 V branches' currents are every 3.3 V load, each counted once", () => {
+  test("the 3V3 branches' currents are every 3V3 rail load, each counted once", () => {
     const branches = ["V_COIL", "V_LED", "V_MIDI", "3V3_PU"].reduce((s, n) => s + (RAIL_AMPS[n] ?? NaN), 0)
     expect(branches).toBeCloseTo(rail3v3Budget().faultedA, 12)
   })
