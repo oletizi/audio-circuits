@@ -19,8 +19,9 @@ acfx's question, not this fixture's. The operator decides.
 - Curve `detector-stages`, validation class "diagnostic (not fitting data, not an acceptance
   curve)", no tolerances, variant `stock`, coordinates `{ band, frequencyHz: 1000 }`.
 - `measurementCommit` 00ac417dd82513263828cc92c5b0cfe1d54ef9ea: the launch commit of the run,
-  carried by all four logs. `writerCommit` 00ac417dd82513263828cc92c5b0cfe1d54ef9ea (the writer
-  ran on the clean tree at the launch commit).
+  carried by all four logs. `writerCommit` e563f9dc1cce73f6ceb17900cc759cfa319ee36a: the writer
+  ran on the clean tree there, from the same logs. The data rows are the same as the first
+  write at 00ac417d; only writerCommit and the collector-balance note changed.
 - **Runs** (decision 1). These are the control-voltage fixture's four runs, unchanged:
   - a sine at pin 10 (ideal source, 0 ohm, 0 V offset), 1000 Hz, at -45, -40 and -30 dBV RMS;
   - a zero-signal run.
@@ -47,8 +48,10 @@ acfx's question, not this fixture's. The operator decides.
   - `ampLoadCurrentAmps` is the R<n>29 load-resistor current, not the collector current.
   - `collectorBalanceResidualAmps` is the current balance at the collector node, from the saved
     currents.
-  - **Departure, approved:** the balance has five branches. R<n>30 (`splitterBiasCurrent`), the
-    node's fifth branch, is included beside decision 2's R<n>29, R<n>28 and Q<n>08's base. The
+  - **Departure, pending the operator's approval:** the balance has five branches. R<n>30
+    (`splitterBiasCurrent`), the node's fifth branch, is included beside decision 2's R<n>29,
+    R<n>28 and Q<n>08's base. Without it the saved currents would not close the node's balance.
+    The departure has been relayed to the operator and is pending the operator's approval. The
     fixture notes state this.
 - **Zero-signal row.**
   - Null:

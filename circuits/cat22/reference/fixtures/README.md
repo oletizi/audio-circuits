@@ -30,8 +30,8 @@ For C3, C4 and C6, `measurementCommit` is the launch commit of the large-signal 
 | `gain-stage.json` | Gain-stage sweep: gain from each band's stimulus node to its compressor output net against forced control voltage and level | transient, settled | 7 (band and frequency: 1 at 100 and 1000 Hz, 2 at 1000 Hz, 3 at 1000 and 5000 Hz, 4 at 1000 and 15000 Hz) | fitting data; no tolerance | fitting data | 61ef8ee1 | e5d33dda |
 | `gain-stage-range.json` | Gain-stage control-voltage range: small-signal gain at 1 kHz and FET Vgs against forced control voltage | small-signal AC | 4 (one per band) | fitting data; no tolerance | fitting data | 61ef8ee1 | e5d33dda |
 | `control-voltage.json` | Control-line voltage in the running card (closed loop) at 1 kHz, zero signal and -45, -40 and -30 dBV at pin 10, with the compressor and pin-4 gains | transient, settled | 4 (one per band) | diagnostic; no tolerance | diagnostic | d16cd3d2 | 643b294a |
-| `detector-stages.json` | Each band's detector stages in the running card (closed loop) at 1 kHz, the control-voltage runs again: the mix, amplifier collector and currents, both phase-splitter outputs and running gains, rectifier, pre-integrator and follower, with every control-voltage column | transient, settled | 4 (one per band) | diagnostic; no tolerance | diagnostic | 00ac417d | 00ac417d |
-| `detector-stages-traces.json` | Replay traces for `detector-stages.json` (not a curve fixture): per band and run, the last 20 cycles before the chosen stop at 64 points per cycle, for nine nodes | transient, settled | 16 entries (4 bands × 4 runs) | diagnostic; no tolerance | diagnostic | 00ac417d | 00ac417d |
+| `detector-stages.json` | Each band's detector stages in the running card (closed loop) at 1 kHz, the control-voltage runs again: the mix, amplifier collector and currents, both phase-splitter outputs and running gains, rectifier, pre-integrator and follower, with every control-voltage column | transient, settled | 4 (one per band) | diagnostic; no tolerance | diagnostic | 00ac417d | e563f9dc |
+| `detector-stages-traces.json` | Replay traces for `detector-stages.json` (not a curve fixture): per band and run, the last 20 cycles before the chosen stop at 64 points per cycle, for nine nodes | transient, settled | 16 entries (4 bands × 4 runs) | diagnostic; no tolerance | diagnostic | 00ac417d | e563f9dc |
 
 The full commits: 9b8b286566ce41052b718b1725ff3f7fbf88e7e9 (writer for every fixture, and the
 measurement commit of C1, C2 and C5) and 98fa6eba2085f4224e50449ffa2fef5b3e5276f0 (launch commit
@@ -51,7 +51,9 @@ Its published C3 gains are pinned to C3.json's blob at the launch commit (in its
 report is `docs/cat22/control-voltage.md`.
 
 The detector-stages fixture and its traces: 00ac417dd82513263828cc92c5b0cfe1d54ef9ea (launch
-commit of the detector-stages run, carried by all four logs, and the writer). It is
+commit of the detector-stages run, carried by all four logs) and
+e563f9dc1cce73f6ceb17900cc759cfa319ee36a (writer). The data rows are the same as at the first
+writer commit 00ac417d; only writerCommit and the collector-balance note changed. It is
 **diagnostic (not fitting data, not an acceptance curve)**, with no tolerance. Its notes pin
 control-voltage.json's blob at the launch commit. `detector-stages-traces.json` is not a curve
 fixture: it has its own format (`cat22-detector-stages-traces`, validated by
