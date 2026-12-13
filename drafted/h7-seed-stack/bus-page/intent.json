@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "J38",
+      "libId": "Connector_Generic:Conn_02x20_Odd_Even",
+      "value": "ESQ-120-14-G-D",
+      "group": "Stack bus header"
+    },
+    {
+      "ref": "J39",
+      "libId": "Connector_Generic:Conn_02x19_Odd_Even",
+      "value": "ESQ-119-14-G-D",
+      "group": "Stack bus header"
+    }
+  ],
+  "nets": [
+    {
+      "name": "3V3_PU",
+      "kind": "signal",
+      "pins": [
+        "J39.27",
+        "J39.28"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "J38.15",
+        "J38.21",
+        "J38.27",
+        "J38.3",
+        "J38.32",
+        "J38.9"
+      ]
+    },
+    {
+      "name": "VA_PROTO",
+      "kind": "signal",
+      "pins": [
+        "J38.2",
+        "J38.6"
+      ]
+    },
+    {
+      "name": "VIN_MOD",
+      "kind": "signal",
+      "pins": [
+        "J39.31",
+        "J39.32"
+      ]
+    },
+    {
+      "name": "VREF_A",
+      "kind": "signal",
+      "pins": [
+        "J38.12",
+        "J38.8"
+      ]
+    },
+    {
+      "name": "V_COIL",
+      "kind": "signal",
+      "pins": [
+        "J39.29",
+        "J39.30"
+      ]
+    },
+    {
+      "name": "V_LED",
+      "kind": "signal",
+      "pins": [
+        "J39.23",
+        "J39.24"
+      ]
+    },
+    {
+      "name": "V_MIDI",
+      "kind": "signal",
+      "pins": [
+        "J39.25",
+        "J39.26"
+      ]
+    },
+    {
+      "name": "power_VIN_JACK",
+      "kind": "signal",
+      "pins": [
+        "J39.33",
+        "J39.34"
+      ]
+    }
+  ],
+  "noConnect": [
+    "J39.35",
+    "J39.36",
+    "J39.37",
+    "J39.38"
+  ],
+  "hints": {
+    "groupOrder": [
+      "Stack bus header"
+    ]
+  }
+}
