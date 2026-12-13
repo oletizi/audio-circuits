@@ -1,0 +1,55 @@
+# h7-seed-stack-audio-in: the h7 Seed stack's audio_in board, drawn one page per block
+
+The circuit: `circuits/h7-seed-stack/drawing/audio-in.ts` (`h7SeedStackAudioIn()`, the stack's audio_in board as drawn, with
+`DESIGNATORS`, `PIN_NUMBERS`, `PAGE_NOTES`, `drawingPages()` and `PROJECT_SYMBOL_LIBRARIES = []`), two `include()`d blocks:
+`audio_in` (the bench's audio_in block) and `bus` (the stack header, J38 and J39). Model-authoritative (`TOOLING.md` step 0):
+every page is derived from the model. The board is `boards/h7-seed-stack-audio-in/perfboard.json`, kind `pcb`; its `sch` is the root,
+`h7-seed-stack-audio-in.kicad_sch`, and its `netlist` the root's export, `tests/fixtures/h7-seed-stack-audio-in.net`. h7 Seed stack plan 2, Task 4
+(`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`).
+
+The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per block, each block's ports
+drawn as hierarchical labels, and a root sheet joining them. `kicad-cli`'s export of the root is the evidence of how the
+pages connect (`tests/circuits/h7-seed-stack-audio-in.test.ts`, the round-trip test's `h7-seed-stack-audio-in` entry, and
+`sh draughting/pages/verify-root.sh drafted/h7-seed-stack/h7-seed-stack-audio-in`). Each block page is checked against its block of the
+model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-seed-stack-audio-in <block> <sheet>`.
+
+- **The audio_in page** is the bench's audio_in page (`drafted/h7-seed-bench/h7-seed-bench/audio_in.kicad_sch`) with its title
+  changed and nothing else: the same draft (make draw writes the bench's audio_in draft, byte for byte), the bench's
+  `layout.py` and `02-wire.py` with `TITLE` changed, and the bench's title-block data. The test holds the two sheets to
+  differ in the title line alone.
+- **The bus page** is the stack's shared bus page (`drafted/h7-seed-stack/bus-page/`), titled `h7-seed-stack-audio-in: bus`.
+- **The root** is `assemble-root.ts`'s fixed arrangement, with two PWR_FLAGs, #FLG01 and #FLG02, on GND and VA_PROTO
+  (`repair/tools/pwr-flag-homes.ts`): U4 and U5's supply pins are power inputs, and neither supply has a power output on this
+  board (both arrive through the header from the power board; on the bench, VA_PROTO's regulator was on another page of
+  the same board). Its `.kicad_pro` excludes seven `label_dangling` errors on root stub labels, each a declared allowance
+  in `repair/tools/erc-allowances.ts` under CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (`docs/h7-seed-stack/decisions.md`,
+  drafted by Task 4 for the controller): 3V3_PU, VIN_MOD, VREF_A, V_COIL, V_LED, V_MIDI and power_VIN_JACK reach this
+  board only through its header, each on two header pins.
+
+The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` reaches every sha256 below from a fresh
+`make -C boards/h7-seed-stack-audio-in draw`.
+
+## Sheets
+
+| sheet | role | sha256 |
+| --- | --- | --- |
+| `h7-seed-stack-audio-in.kicad_sch` | root | `fac9d2c4e4a1fc69247677eadd9d1c7de28c22aee9684eb6738b67c954146318` |
+| `audio_in.kicad_sch` | block audio_in | `c7a740718fd4716827301ec36e7c32ae5ed42fbe44334e84151734c77477c532` |
+| `bus.kicad_sch` | block bus | `775dcbe75333fcc34bffd8d5026c09d1e7a04410d67e474843556dd27856cd0b` |
+
+The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256
+`d44dea61619b033ebed3902f339db6d72aadec61634d29aaca8e7b50a8ff0bd2`; it is not a sheet. The root's blank text,
+`assemble-root.ts blank h7-seed-stack-audio-in`, is sha256 `481692cf8bcb21afe7aeb0a17cd882cde52e0b6b4cd90a6a817ef63428811f00`.
+Each sheet's `.svg` beside it is `kicad-cli sch export svg` of its committed bytes
+(`drafted/h7-seed-stack/tools/render-board.sh`).
+
+## Status
+
+A page's status changes only when the owner records a verdict on its sha256 (`EVALUATING-DRAWINGS.md` §5);
+`docs/schematic/verdicts.md` is the authority for it.
+
+| sheet | status |
+| --- | --- |
+| `h7-seed-stack-audio-in.kicad_sch` | unreviewed: awaits the owner's verdict |
+| `audio_in.kicad_sch` | unreviewed: awaits the owner's verdict (the bench's audio_in page, whose bytes but for the title carry the owner's 2026-12-11 *"yes"*, is a different sheet; that verdict does not carry over) |
+| `bus.kicad_sch` | unreviewed: awaits the owner's verdict |

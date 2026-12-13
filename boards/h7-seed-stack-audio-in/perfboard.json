@@ -1,5 +1,7 @@
 {
   "kind": "pcb",
+  "sch": "../../drafted/h7-seed-stack/h7-seed-stack-audio-in/h7-seed-stack-audio-in.kicad_sch",
   "circuit": "../../circuits/h7-seed-stack/drawing/audio-in.ts",
-  "export": "h7SeedStackAudioIn"
+  "export": "h7SeedStackAudioIn",
+  "netlist": "../../tests/fixtures/h7-seed-stack-audio-in.net"
 }
