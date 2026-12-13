@@ -6,10 +6,15 @@
 // stops after the first settled stop (stopVerdict), which is kept. `<log>.done` is written when
 // the stops are exhausted or a settled stop is recorded. A resumed run skips the recorded stops,
 // and if the last recorded stop is settled it measures nothing more and only writes `.done`.
+//
+// runStopJob is that walk over any record type extending StopRecord, given its schema and its
+// measurement; the detector-stages runs (detector-stages-jobs.ts) use it with DetectorStopRecord.
+// Each schema requires exactly its record's keys, so neither job reads the other's log.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import { CV_DRIVEN_LEVELS_DBV, measureControlVoltageStop, stopVerdict } from "./control-voltage-measure.ts"
 import type { BandStopMeasure, ControlVoltageRun, StopRecord } from "./control-voltage-measure.ts"
+import type { GainStageBand } from "./gain-stage-deck.ts"
 import {
   assertMeasurementMatchesCommit, isObject, manifestDifference, measurementManifest, readLog,
 } from "./job-log.ts"
@@ -67,18 +72,36 @@ export function assertNoStaleLogs(dir: string, launchCommit: string): void {
 
 const BAND_NUMBERS = ["controlMean", "controlMeanEarlier", "controlMin", "controlMax"] as const
 const BAND_NULLABLE = ["compressorInputRms", "compressorOutputRms"] as const
+const BAND_KEYS: readonly string[] = ["band", ...BAND_NUMBERS, ...BAND_NULLABLE]
 const RECORD_NULLABLE = ["pin10Rms", "pin4Rms", "pin4GainDb", "c3RelativeChange", "c3RuleGainDb"] as const
+export const STOP_RECORD_KEYS: readonly string[] = ["stopSeconds", "bands", ...RECORD_NULLABLE]
+
+// True when `value` carries exactly `keys`, no more and no fewer.
+export function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
+  const own = Object.keys(value)
+  return own.length === keys.length && keys.every((k) => Object.hasOwn(value, k))
+}
+
+export function isGainStageBand(value: unknown): value is GainStageBand {
+  return value === 1 || value === 2 || value === 3 || value === 4
+}
 
 function isBand(value: unknown): value is BandStopMeasure {
-  return isObject(value) && typeof value.band === "number"
+  return isObject(value) && hasExactKeys(value, BAND_KEYS) && isGainStageBand(value.band)
     && BAND_NUMBERS.every((k) => typeof value[k] === "number")
     && BAND_NULLABLE.every((k) => value[k] === null || typeof value[k] === "number")
 }
 
-function isStopRecord(value: unknown): value is StopRecord {
-  return isObject(value) && typeof value.stopSeconds === "number"
+// The StopRecord fields of `value`, which may carry more keys (a detector-stages record does).
+export function hasStopRecordFields(value: Record<string, unknown>): boolean {
+  return typeof value.stopSeconds === "number"
     && Array.isArray(value.bands) && value.bands.length > 0 && value.bands.every(isBand)
     && RECORD_NULLABLE.every((k) => value[k] === null || typeof value[k] === "number")
+}
+
+// Exactly the StopRecord keys: a detector-stages record (with `stages` and `traces`) is refused.
+function isStopRecord(value: unknown): value is StopRecord {
+  return isObject(value) && hasExactKeys(value, STOP_RECORD_KEYS) && hasStopRecordFields(value)
 }
 
 export function stopKey(stopSeconds: number): string {
@@ -89,15 +112,22 @@ export function controlVoltageSchema(): RecordSchema<StopRecord> {
   return { noun: "stop", keys: CONTROL_VOLTAGE_STOPS.map(stopKey), is: isStopRecord, keyOf: (r) => stopKey(r.stopSeconds) }
 }
 
-export type ControlVoltageMeasureFn = (run: ControlVoltageRun, stopSeconds: number) => Promise<StopRecord>
+export type StopMeasureFn<R extends StopRecord> = (run: ControlVoltageRun, stopSeconds: number) => Promise<R>
 
-export interface ControlVoltageRunDeps {
-  readonly measure: ControlVoltageMeasureFn
+export type ControlVoltageMeasureFn = StopMeasureFn<StopRecord>
+
+// A stop-walk job over records of type R: the log's schema and the per-stop measurement.
+export interface StopJobDeps<R extends StopRecord> {
+  readonly schema: RecordSchema<R>
+  readonly measure: StopMeasureFn<R>
   readonly path: string
   readonly manifest: () => JobManifest
   // Throws unless the measurement files equal those of the given launch commit.
   readonly assertSource: (launchCommit: string) => void
 }
+
+// The control-voltage job's deps; its schema is always controlVoltageSchema().
+export type ControlVoltageRunDeps = Omit<StopJobDeps<StopRecord>, "schema">
 
 export function controlVoltageJobDeps(run: ControlVoltageRun): ControlVoltageRunDeps {
   return {
@@ -129,7 +159,13 @@ function writeDone(file: string): void {
 }
 
 export async function runControlVoltageJob(run: ControlVoltageRun, launchCommit: string, deps: ControlVoltageRunDeps): Promise<void> {
-  const schema = controlVoltageSchema()
+  return runStopJob(run, launchCommit, { ...deps, schema: controlVoltageSchema() })
+}
+
+// Walks CONTROL_VOLTAGE_STOPS for `run`, appending one deps.schema record per stop to deps.path
+// and stopping after the first settled stop (see the file comment).
+export async function runStopJob<R extends StopRecord>(run: ControlVoltageRun, launchCommit: string, deps: StopJobDeps<R>): Promise<void> {
+  const schema = deps.schema
   const manifest = deps.manifest()
   let done: ReadonlySet<number> = new Set()
   let sourceCommit = launchCommit

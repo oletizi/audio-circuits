@@ -20,6 +20,7 @@ const TOOL_FILES: readonly string[] = [
   "gain-stage-deck", "gain-stage-range", "gain-stage-measure", "gain-stage-jobs",
   "run-gain-stage-job", "plan-gain-stage-jobs",
   "control-voltage-measure", "control-voltage-jobs", "run-control-voltage-job", "plan-control-voltage-jobs",
+  "detector-stages-measure", "stage-trace", "detector-stages-jobs", "run-detector-stages-job", "plan-detector-stages-jobs",
 ].map((name) => `tools/cat22-reference/${name}.ts`)
 const ROOT_FILES: readonly string[] = ["package.json", "bun.lock"]
 
