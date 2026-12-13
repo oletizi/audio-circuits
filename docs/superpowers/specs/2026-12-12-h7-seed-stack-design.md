@@ -1,7 +1,7 @@
 h7 Seed stack: the bench prototype as separate module boards on a common bus, with a test rig
 =============================================================================================
 
-**Status** DRAFT, for the owner's review.
+**Status** DRAFT, for the owner's review. Builder check done; its three owner questions answered (decisions 10-12).
 **Parent** `docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md` (the bench board, one board, approved
 layout G346). The box-fitted prototype (`docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`) stays
 paused (G334).
@@ -40,6 +40,18 @@ alone, and swap it, instead of hunting across one 165 x 108 mm board.
 8. **The rig talks to the computer.** *"probably connected to my computer so you can talk to it"*.
 9. **Footswitches.** Shown two momentary panel buttons with their LEDs in place of the stomp switches, the owner said
    *"Everything sounds right, except the seed won't be panel mounted."* The two buttons are taken as agreed.
+10. **Both are built.** Asked whether the stack replaces the 165 x 108 bench board: *"I'll likely build both"*. So a
+    circuit fix found on either has to reach the other (and the paused SMD version): the stack keeps a fork record
+    against the bench board, as the bench board keeps one against the prototype (`circuits/h7-seed-bench/FORK.md`), and an
+    equivalence check that fails when the two circuits differ anywhere not named in that record.
+11. **Each control position takes either fit.** Asked whether each of the six positions is a knob, a button, or either:
+    *"either, same as the pedal"*. Each position on the controls board carries both a pot footprint and a button
+    footprint, at the same centre as in the pedal's layout, and one is fitted per effect; the panel template marks both
+    hole sizes at each position, and the owner drills the one fitted.
+12. **The owner makes the panels.** *"I make my own panels"*. The panel deliverable is a 1:1 printable drilling template
+    (PDF, with a scale check bar) and the same outline as a DXF: every hole centre and diameter, the four mounting slots,
+    and the legends. Holes are sized for hand drilling, with clearance around each bushing chosen by the builder and
+    stated on the template.
 
 ## Goals
 
@@ -56,8 +68,8 @@ alone, and swap it, instead of hunting across one 165 x 108 mm board.
 
 - Eurorack power or Eurorack signal levels. No ±12 V bus header.
 - The board codec's path, which is not on the bench board either (G343).
-- Changing the box-fitted prototype or the approved 165 x 108 bench board. Both stay as they are (controller's call,
-  below).
+- Changing the box-fitted prototype or the approved 165 x 108 bench board. Both stay as they are; the bench board is
+  still built (decision 10).
 
 ## Anti-goals
 
@@ -70,7 +82,7 @@ alone, and swap it, instead of hunting across one 165 x 108 mm board.
 | | Board | Holds (bench-board block) |
 | - | - | - |
 | 0 | Front panel, aluminium | Mechanical only: holes and legends for every part on board 1 |
-| 1 | Controls | `panel` (six control positions, two footswitch buttons, two LEDs) and every panel connector: four audio jacks, the 9 V DC jack, the expression jack, MIDI in and out, the USB-C socket. Parts fixed by their nuts to the panel, legs soldered here. No other circuitry |
+| 1 | Controls | The whole `panel` block: the six control positions, two footswitch buttons and two LEDs, with the block's own conditioning parts (each position's R_BTN, R_POS, C_POS and pull-up; each footswitch's pull-up, cap and series resistor; each LED's resistor, MOSFET and gate parts). Plus every panel connector: four audio jacks, the 9 V DC jack, the expression jack, MIDI in and out, the USB-C socket. Panel parts fixed by their nuts to the panel, legs soldered here. The connectors' circuits stay on their own blocks' boards (controller's call: the conditioning sits at the control as in the model, so the bus carries the model's conditioned POSn, FSWn and LEDn nets) |
 | 2 | Power | `power`: 9 V entry, reverse protection, regulators, every rail |
 | 3 | Bypass | `bypass`: the relays and their drivers |
 | 4 | Audio in | `audio-in`: both channels |
@@ -130,6 +142,17 @@ is cheaper but cannot), connected to the owner's computer by USB.
   3U: panel 128.5 mm tall, 1 HP = 5.08 mm; boards behind the panel kept within the rail clearance (about 108 mm tall).
 - **Rig controller:** a Daisy Seed (above).
 - **The bus extender** is part of the build.
+- **Panel parts may change form, not function.** A board parallel to the panel needs vertical, panel-mount parts with
+  threaded bushings. Several bench parts are right-angle parts for a board at right angles to the panel (NMJ6HCD2,
+  PJ-057AH, SJ1-3523N, USB4085-GF-A). The builder chooses panel-mount equivalents with the same electrical function and
+  records each substitution, with where it differs from the final pedal's part, in `docs/h7-seed-stack/decisions.md`.
+- **Who writes each board's tests.** A board's test list is its acceptance criteria, so it is never written by the agent
+  that lays the board out (CLAUDE.md). It is written from the model and the bench board's levels, reviewed by another
+  agent, and shown to the owner in plain words before it binds. One list per board.
+- **Rig firmware is in scope.** The rig's Seed needs firmware (signal generation, measurement, the link to the
+  computer), and with it a protocol shared with the host command. The repository has no firmware tree or Daisy toolchain
+  today; the plan adds one (libDaisy, C++, its version pinned) under `firmware/h7-seed-rig/`. This is likely the largest
+  single piece of the rig work.
 
 ## Left to the builder
 
