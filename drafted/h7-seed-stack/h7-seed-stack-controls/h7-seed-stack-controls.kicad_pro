@@ -1,0 +1,26 @@
+{
+  "erc": {
+    "erc_exclusions": [
+      [
+        "label_dangling|393700|1117600|b59832b7-e3fe-5842-b50a-62ba7e6866da|00000000-0000-0000-0000-000000000000|/403a3756-8f23-6675-5389-b4dbec55eb74||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label VA_PROTO (net VA_PROTO, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1143000|9b1463b8-5fd2-5283-8932-5c35f6d879ee|00000000-0000-0000-0000-000000000000|/403a3756-8f23-6675-5389-b4dbec55eb74||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label VIN_MOD (net VIN_MOD, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1219200|df9d04d4-e46d-5bc8-85d8-814496593d16|00000000-0000-0000-0000-000000000000|/403a3756-8f23-6675-5389-b4dbec55eb74||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label V_COIL (net V_COIL, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ],
+      [
+        "label_dangling|393700|1270000|52a8393a-6c23-5895-955d-8a7e6aed6919|00000000-0000-0000-0000-000000000000|/403a3756-8f23-6675-5389-b4dbec55eb74||",
+        "CR-STACK-ROOT-BUS-PASS-THROUGH-ERC: label_dangling on /, the root stub label V_MIDI (net V_MIDI, a board port bound to one block). Declared in repair/tools/erc-allowances.ts."
+      ]
+    ]
+  },
+  "meta": {
+    "filename": "h7-seed-stack-controls.kicad_pro",
+    "version": 3
+  }
+}

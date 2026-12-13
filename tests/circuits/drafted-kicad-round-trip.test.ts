@@ -57,6 +57,7 @@ import { h7SeedStackAudioOut } from "../../circuits/h7-seed-stack/drawing/audio-
 import { h7SeedStackPower } from "../../circuits/h7-seed-stack/drawing/power.ts"
 import { h7SeedStackBypass } from "../../circuits/h7-seed-stack/drawing/bypass.ts"
 import { h7SeedStackIo } from "../../circuits/h7-seed-stack/drawing/io.ts"
+import { h7SeedStackControls } from "../../circuits/h7-seed-stack/drawing/controls.ts"
 import type { Network } from "../../lib/model/index.ts"
 
 /**
@@ -201,6 +202,7 @@ const PROJECTS: ReadonlyArray<{ readonly board: string; readonly dir: string; re
   stackProject("h7-seed-stack-power", h7SeedStackPower),
   stackProject("h7-seed-stack-bypass", h7SeedStackBypass),
   stackProject("h7-seed-stack-io", h7SeedStackIo),
+  stackProject("h7-seed-stack-controls", h7SeedStackControls),
 ]
 
 for (const { board, dir, netlist, model } of PROJECTS) {

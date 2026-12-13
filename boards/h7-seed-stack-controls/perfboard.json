@@ -1,5 +1,7 @@
 {
   "kind": "pcb",
+  "sch": "../../drafted/h7-seed-stack/h7-seed-stack-controls/h7-seed-stack-controls.kicad_sch",
   "circuit": "../../circuits/h7-seed-stack/drawing/controls.ts",
-  "export": "h7SeedStackControls"
+  "export": "h7SeedStackControls",
+  "netlist": "../../tests/fixtures/h7-seed-stack-controls.net"
 }
