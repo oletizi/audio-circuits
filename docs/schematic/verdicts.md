@@ -1107,6 +1107,15 @@ stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
   rule that every supply rail is on more than one pin (spec, G348; pinout G349).
 - **Verdict, verbatim** (2026-12-13): *"got it. Approved"*.
 
+### h7-seed-stack-seed, `h7-seed-stack-seed.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-seed/h7-seed-stack-seed.kicad_sch` sha256
+  `0acd12394d2285f5dfc05f55db1eeecbe5ccbd720dfca1e3bf01e046ea6443e5` (committed by `5257074d`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-seed/h7-seed-stack-seed.png` (sha256
+  `f368eb6748f6d023d7916086b29a1a351b0cbf2742517f48ca81141c22bd8cd2`), with the question for the seed board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
 **WHAT THESE ENTRIES DO NOT CLAIM.** A verdict on a drawing, not a clearance of the stack's circuit or of the controller
 rulings the pages rest on (`docs/h7-seed-stack/decisions.md`); each stays the controller's, and the owner may override it.
 
