@@ -5,6 +5,9 @@ at 1000 Hz, as diagnostic data for acfx. Plan:
 `docs/superpowers/plans/2026-12-12-cat22-control-voltage.md` (operator decisions 1-5, approved
 2026-12-13). Everything here is Simulated, from models that include Estimated devices.
 
+**Operator approval (2026-12-13).** The operator approved the fixture and this report's acceptance
+results (a), (b) and (c), at commit 089ef633, for use in acfx as diagnostic data.
+
 This report states the results against the operator's approved acceptance criteria (decision 4).
 It does not judge them, and it draws no conclusion about acfx's model: agreement with that model
 is acfx's question, not this fixture's. The operator decides.
