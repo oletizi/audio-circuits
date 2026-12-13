@@ -1,7 +1,7 @@
 The h7 Seed stack's circuit: read, not forked
 
 The stack's network, `h7SeedStack` in `stack.ts`, is `benchRig(fits)` from `circuits/h7-seed-bench/rig.ts` with the bench's
-sixteen wire junctions removed (`withoutJunctions`). Spec decision 10 is the reason: the spec asked for a fork record and an
+wire junctions removed (`withoutJunctions`). Spec decision 10 is the reason: the spec asked for a fork record and an
 equivalence check, and reading the circuit meets the criterion (a fix to the circuit reaches both the bench and the stack)
 without a copy that can drift. Ruling: CR-STACK-SINGLE-SOURCE, `docs/h7-seed-stack/decisions.md`.
 
