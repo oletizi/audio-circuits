@@ -5417,3 +5417,19 @@ circuits/h7-seed-stack/bus.ts.
 
 What it binds: the bus pinout as bus.ts held it at 2dd93aff - 2 x 39 positions on two header parts, the last four
 reserved. A change to bus.ts that moves a net changes the drawing's bytes, and the verdict then no longer holds for it.
+
+### G350 - OWNER DECISION, 2026-12-12: the h7 Seed stack bus stays as it is
+
+**Their words, verbatim:**
+
+> *"leave the bus as-is. I'm sure we can find am easy way to connect them"*
+
+This answered *"Should the USB socket move to the io board, and should the five spare Seed pins stay on the bus?"*,
+asked after the owner's *"is there a standard connector that will work? Are all channels necessary?"* and after they
+were told that a ribbon extender, under the pinout as approved in G349, leaves most audio wires without a ground wire
+beside them and interleaves the two USB pairs.
+
+What it binds: circuits/h7-seed-stack/bus.ts as approved in G349 (2 x 39 positions on two header parts, four reserved),
+with the USB receptacle on the controls board and SPARE1-5 kept on the bus. No re-pin to shrink the bus or to suit a
+ribbon. How the boards connect - the stack-through header parts and the extender's form - is left to find; the ribbon
+adjacency finding stays open in docs/h7-seed-stack/decisions.md for the plan that builds the extender.

@@ -281,8 +281,9 @@ CR-STACK-BUS, the extender and parked observations (final review of plan 1)
   conductors have no ground conductor beside them, and the two USB pairs interleave, so neither pair is on adjacent
   conductors. The pinout was laid out, checked and approved (G349) under header adjacency only. Settling it means either
   a ribbon-adjacency rule and a re-pin, which moves pins and needs the owner's verdict on a new drawing, or an extender
-  that is not a ribbon (for example a rigid board with ground traces between). It waits on the owner's pending answer
-  about shrinking the bus. The first stack's noise measurement should be taken with and without the extender.
+  that is not a ribbon (for example a rigid board with ground traces between). The owner decided to leave the bus as it
+  is (G350), so the pinout does not move: the extender's form is what settles this, in the plan that builds it. The
+  first stack's noise measurement should be taken with and without the extender.
 - Ruling: the extender passes reserved positions through. A ribbon carries every conductor and nothing drives the
   reserved ones; each position is its own net `bus_pin_<n>` (`busExtender` in `circuits/h7-seed-stack/boards.ts`).
 - Parked: SEED_AUDIO_IN_L sits beside SEED_AUDIO_OUT_L, and SEED_AUDIO_OUT_R beside FX_OUT_R: an output beside an input
