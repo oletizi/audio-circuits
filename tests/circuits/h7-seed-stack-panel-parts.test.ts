@@ -4,6 +4,7 @@
  * that fix to the panel by a nut with their legs in a board parallel to it. Form changes; the circuit does not.
  */
 import { describe, expect, test } from "bun:test"
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import { footprintPads, isThroughHole } from "../../lib/kicad/footprint-pads.ts"
@@ -14,14 +15,15 @@ import { JUNCTIONS, junctionBoardId } from "../../circuits/h7-seed-bench/junctio
 import { CONTROL_FIT_COMBINATIONS, type ControlFits } from "../../circuits/h7-seed-bench/manifest.ts"
 import { OFF_BOARD } from "../../circuits/h7-seed-bench/off-board.ts"
 import { benchRig } from "../../circuits/h7-seed-bench/rig.ts"
-import { PROJECT_FOOTPRINT_LIBRARIES as PROTOTYPE_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import { H7_SEED_STACK_LIBRARY, PROJECT_FOOTPRINT_LIBRARIES as STACK_LIBRARIES } from "../../circuits/h7-seed-stack/footprint-library.ts"
-import { STACK_FOOTPRINTS, footprintText } from "../../circuits/h7-seed-stack/footprints.ts"
-import { ALREADY_PANEL_MOUNT, PANEL_FEEDTHROUGHS, PANEL_SUBSTITUTIONS, applySubstitutions } from "../../circuits/h7-seed-stack/panel-parts.ts"
+import { COPIED_FOOTPRINTS, STACK_FOOTPRINTS, footprintText } from "../../circuits/h7-seed-stack/footprints.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES as BENCH_LIBRARIES } from "../../circuits/h7-seed-bench/footprint-library.ts"
+import { ALREADY_PANEL_MOUNT, PANEL_FEEDTHROUGHS, PANEL_SUBSTITUTIONS, applyKeptForms, applySubstitutions } from "../../circuits/h7-seed-stack/panel-parts.ts"
 import { h7SeedStack } from "../../circuits/h7-seed-stack/stack.ts"
 
 const DIR = defaultFootprintDir(defaultKicadCli())
-const LIBRARIES = { ...STACK_LIBRARIES, ...PROTOTYPE_LIBRARIES }
+/** The libraries a stack footprint may resolve from: KiCad's, the stack's and the bench's. Not the paused box version's. */
+const STACK_RESOLVABLE = { ...STACK_LIBRARIES, ...BENCH_LIBRARIES }
 const JUNCTION_IDS: ReadonlySet<string> = new Set(JUNCTIONS.map(junctionBoardId))
 const ALL_POTS: ControlFits = ["pot", "pot", "pot", "pot", "pot", "pot"]
 const ALL_BUTTONS: ControlFits = ["button", "button", "button", "button", "button", "button"]
@@ -81,7 +83,7 @@ describe("the stack's panel parts", () => {
           expect(stack.components.find((x) => x.id === c.id)?.part).toEqual(c.part)
           const fp = c.part?.footprint
           if (fp === undefined) throw new Error(`${c.id} has no footprint`)
-          expect(isThroughHole(fp, DIR, LIBRARIES)).toBe(true)
+          expect(isThroughHole(fp, DIR, STACK_RESOLVABLE)).toBe(true)
         }
       }
     }
@@ -115,8 +117,8 @@ describe("the stack's panel parts", () => {
   test("every substitution's footprint resolves on disk and has a pad for every pin the part uses", () => {
     for (const s of PANEL_SUBSTITUTIONS) {
       // Hand-building (spec goal 5): every panel part's footprint is through-hole, no SMT pad.
-      expect({ footprint: s.footprint, throughHole: isThroughHole(s.footprint, DIR, LIBRARIES) }).toEqual({ footprint: s.footprint, throughHole: true })
-      const pads = new Set(footprintPads(s.footprint, DIR, LIBRARIES).map((p) => p.number))
+      expect({ footprint: s.footprint, throughHole: isThroughHole(s.footprint, DIR, STACK_RESOLVABLE) }).toEqual({ footprint: s.footprint, throughHole: true })
+      const pads = new Set(footprintPads(s.footprint, DIR, STACK_RESOLVABLE).map((p) => p.number))
       for (const pad of Object.values(s.pads)) expect(pads.has(pad)).toBe(true)
       let seen = 0
       for (const fits of [ALL_POTS, ALL_BUTTONS]) {
@@ -130,14 +132,49 @@ describe("the stack's panel parts", () => {
       }
       expect(seen).toBeGreaterThan(0)
     }
-    for (const a of ALREADY_PANEL_MOUNT) expect(footprintPads(a.footprint, DIR, LIBRARIES).length).toBeGreaterThan(0)
+    for (const a of ALREADY_PANEL_MOUNT) expect(footprintPads(a.footprint, DIR, STACK_RESOLVABLE).length).toBeGreaterThan(0)
   })
 
-  test("the committed project footprints are the ones footprints.ts draws", () => {
+  test("the committed project footprints are the ones footprints.ts draws, and the copies are the bytes recorded", () => {
     const files = fs.readdirSync(H7_SEED_STACK_LIBRARY).filter((f) => f.endsWith(".kicad_mod")).sort()
-    expect(files).toEqual(STACK_FOOTPRINTS.map((f) => `${f.name}.kicad_mod`).sort())
+    expect(files).toEqual([...STACK_FOOTPRINTS, ...COPIED_FOOTPRINTS].map((f) => `${f.name}.kicad_mod`).sort())
     for (const f of STACK_FOOTPRINTS) {
       expect(fs.readFileSync(path.join(H7_SEED_STACK_LIBRARY, `${f.name}.kicad_mod`), "utf8")).toBe(footprintText(f))
+    }
+    for (const f of COPIED_FOOTPRINTS) {
+      const bytes = fs.readFileSync(path.join(H7_SEED_STACK_LIBRARY, `${f.name}.kicad_mod`))
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(f.sha256)
+    }
+  })
+
+  test("every component of the stack has a footprint that resolves on disk, for every fit, from no box-version library", () => {
+    const pads = new Map<string, number>()
+    for (const fits of CONTROL_FIT_COMBINATIONS) {
+      const missing: string[] = []
+      for (const c of h7SeedStack(fits).components) {
+        const fp = c.part?.footprint
+        if (fp === undefined) {
+          missing.push(c.id)
+          continue
+        }
+        expect(fp.startsWith("h7_seed_prototype:")).toBe(false)
+        if (!pads.has(fp)) pads.set(fp, footprintPads(fp, DIR, STACK_RESOLVABLE).length)
+        expect(pads.get(fp)).toBeGreaterThan(0)
+      }
+      expect(missing).toEqual([])
+    }
+  })
+
+  test("a kept panel part carries its recorded footprint and pads in the stack, a pad for every pin it uses", () => {
+    for (const fits of [ALL_POTS, ALL_BUTTONS]) {
+      for (const a of ALREADY_PANEL_MOUNT) {
+        const fpPads = new Set(footprintPads(a.footprint, DIR, STACK_RESOLVABLE).map((p) => p.number))
+        for (const c of h7SeedStack(fits).components.filter((x) => x.part?.mpn === a.mpn)) {
+          expect(c.part?.footprint).toBe(a.footprint)
+          expect(c.part?.pads).toEqual(a.pads)
+          for (const pin of usedPins(c)) expect(fpPads.has(a.pads[pin] ?? "")).toBe(true)
+        }
+      }
     }
   })
 })
@@ -154,6 +191,14 @@ describe("applySubstitutions refuses", () => {
 
   test("a substitution naming an MPN not in the network refuses", () => {
     expect(() => applySubstitutions(network, [{ ...first, benchMpn: "NOT-A-BENCH-PART" }])).toThrow(/NOT-A-BENCH-PART/)
+  })
+
+  test("a kept part with no evidence, not in the network, or missing a pad refuses", () => {
+    const lamp = ALREADY_PANEL_MOUNT.find((a) => a.footprint.startsWith("LED_THT:"))
+    if (lamp === undefined) throw new Error("no lamp in ALREADY_PANEL_MOUNT")
+    expect(() => applyKeptForms(network, [{ ...lamp, source: "" }])).toThrow(/source/)
+    expect(() => applyKeptForms(network, [{ ...lamp, mpn: "NOT-A-BENCH-PART" }])).toThrow(/NOT-A-BENCH-PART/)
+    expect(() => applyKeptForms(network, [{ ...lamp, pads: { anode: "2" } }])).toThrow(/cathode/)
   })
 
   test("a substitution with no pad for a pin the part uses refuses", () => {

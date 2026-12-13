@@ -89,7 +89,9 @@ export const STACK_FOOTPRINTS: readonly DrawnFootprint[] = [
       "Sky PJ-011A data sheet, date 08/10/2026, rev 1.09: p. 1 features, p. 2 mechanical drawing (flange 15.80; Recommended PCB " +
       "Layout, BOTTOM VIEW, mirrored here to the top view: slot 1 1.30 x 4.00 at 4.50 beside the axis, running 4.00 from the " +
       "axis line; slot 3 4.00 x 1.30 at 1.52 beside and 1.25 off the axis; slot 2 4.00 x 1.10 at 1.88 beside and 3.40 off it; " +
-      "schematic 1 centre pin, 2 sleeve spring, 3 switch). Origin on the jack axis. " +
+      "schematic 1 centre pin, 2 sleeve spring, 3 switch). Origin on the M13 thread axis, the housing's centre, which is " +
+      "where the panel hole is drilled. The plug opening and centre pin are NOT on it: the front view puts them 2.00 +-0.15 " +
+      "off the housing centre, away from the housing's flat, read here as (0, -2.00). " +
       "https://www.sameskydevices.com/product/resource/pj-011a.pdf",
     tags: "barrel jack DC power panel threaded vertical same sky cui",
     pads: [
@@ -114,6 +116,26 @@ export const STACK_FOOTPRINTS: readonly DrawnFootprint[] = [
       { number: "1", x: 0, y: 4.7, drill: 1.8 },
     ],
     body: { kind: "rect", w: 7.9, h: 13.0 },
+  },
+]
+
+/** A footprint copied byte for byte into the stack's library, not drawn here: its bytes are held to `sha256` by a test. */
+export interface CopiedFootprint {
+  readonly name: string
+  readonly sha256: string
+  readonly from: string
+}
+
+/**
+ * Controller ruling (Task 2 review, fix round 1): the stack does not read the paused box version's library, so the PTV09A-6
+ * footprint is copied from it unchanged. It was drawn for CR-SEED-POT-PTV09 by docs/h7-seed-prototype/small-pots/footprint.ts
+ * from Bourns PTV09 REV. 01/25 p. 1; its open axis-boss question comes with it.
+ */
+export const COPIED_FOOTPRINTS: readonly CopiedFootprint[] = [
+  {
+    name: "Potentiometer_Bourns_PTV09A-6_Single_Vertical",
+    sha256: "99e786f5c02f355c886402f35dec446973fb6b055f0cda8e84234443f14dc8ab",
+    from: "circuits/h7-seed-prototype/footprints.pretty/Potentiometer_Bourns_PTV09A-6_Single_Vertical.kicad_mod as of 1b41307e",
   },
 ]
 

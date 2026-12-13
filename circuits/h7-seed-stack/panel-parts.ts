@@ -14,6 +14,16 @@
  */
 import type { Component, Network } from "../../lib/model/index.ts"
 import type { ControlFits } from "../h7-seed-bench/manifest.ts"
+import { BUTTON_KEPT, CONTROL_POT } from "../h7-seed-bench/parts.ts"
+import { POTENTIOMETER_PIN_NUMBERS } from "../h7-platform/pedal-parts.ts"
+
+/** The MPN a bench part spec names; refuses a spec without one rather than matching nothing. */
+function requireMpn(mpn: string | undefined, name: string): string {
+  if (mpn === undefined) {
+    throw new Error(`panel-parts.ts: the bench part ${name} (circuits/h7-seed-bench/parts.ts) has no MPN, so no stack entry can name it; give it one there`)
+  }
+  return mpn
+}
 
 export interface PanelSubstitution {
   /** The part it replaces, as circuits/h7-seed-bench/parts.ts names it. */
@@ -33,10 +43,13 @@ export interface PanelSubstitution {
 /** A bench panel part that already fixes to the panel by a nut (or, for a lamp, by its stated leg length): kept. */
 export interface AlreadyPanelMount {
   readonly mpn: string
+  /** "Library:Name", resolvable on disk from KiCad's library or `./footprints.pretty/`; given to the part in the stack. */
   readonly footprint: string
   readonly source: string
   /** How it mounts through the panel onto a board parallel to it. */
   readonly mount: string
+  /** Model pin to footprint pad, for every pin the part uses; given to the part in the stack. */
+  readonly pads: Readonly<Record<string, string>>
 }
 
 const AMPHENOL = "Amphenol Australia Entertainment Interconnect Catalogue, https://www.amphenol-sine.com/pdf/catalog/CAT-AUDIO.pdf (Jacks Technical Data Rev 7 - 04/2023, p. 137)"
@@ -96,7 +109,7 @@ export const PANEL_SUBSTITUTIONS: readonly PanelSubstitution[] = [
     pads: { S: "1", T: "3", R: "4" },
   },
   {
-    benchMpn: "TC-6610-17-100G",
+    benchMpn: requireMpn(BUTTON_KEPT.mpn, "BUTTON_KEPT"),
     mpn: MB2011,
     footprint: MB2011_FOOTPRINT,
     symbol: "Switch:SW_Push",
@@ -124,20 +137,25 @@ export const PANEL_SUBSTITUTIONS: readonly PanelSubstitution[] = [
 
 export const ALREADY_PANEL_MOUNT: readonly AlreadyPanelMount[] = [
   {
-    mpn: "PTV09A-6 B10K",
-    footprint: "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical",
+    mpn: requireMpn(CONTROL_POT.mpn, "CONTROL_POT"),
+    footprint: "h7_seed_stack:Potentiometer_Bourns_PTV09A-6_Single_Vertical",
     source:
       "Bourns PTV09 Series, REV. 01/25, https://www.bourns.com/docs/Product-Datasheets/PTV09.pdf (sha256 411cdb6a...28558, the " +
-      "owner's copy): p. 3 PTV09A-6 (horizontal/rear mount with metal threaded M9 x 0.75 bushing, 8.4 from the rear plane to the " +
-      "front face, 5.0 of thread; hex nut and washer supplied), p. 1 recommended layout (horizontal/rear mount)",
+      "same bytes as the owner's copy): p. 3 PTV09A-6, horizontal/rear mount w/metal threaded bushing (M9 x 0.75, 5.0 of " +
+      "thread, 8.4 from the rear plane to the front face) and its Mounting Hardware drawing (hex nut 11.0 across flats, 2.0 " +
+      "thick; washer 15.0 OD, 0.4 thick); p. 1 Hardware: one flat washer and one hex nut supplied with the bushing version; " +
+      "p. 1 recommended PCB layout (horizontal/rear mount)",
     mount:
       "Already a rear-mount pot: its pins go into a board parallel to the panel and its M9 bushing through the panel, held by " +
-      "the nut. The footprint is the box version's (CR-SEED-POT-PTV09), read from its library, not copied; its open axis-boss " +
-      "question stays open with it.",
+      "the nut. The footprint is the box version's (CR-SEED-POT-PTV09), copied byte for byte into the stack's library " +
+      "(`COPIED_FOOTPRINTS`, ./footprints.ts) so the stack reads no box-version library; its open axis-boss question comes with it.",
+    pads: POTENTIOMETER_PIN_NUMBERS,
   },
   {
     mpn: "WP7113ID",
     footprint: "LED_THT:LED_D5.0mm",
+    // KiCad's Device:LED puts K on pin 1 and A on pin 2 (Device.kicad_sym, read on disk); LED_D5.0mm's square pad is 1.
+    pads: { cathode: "1", anode: "2" },
     source:
       "Kingbright WP7113ID, spec DSAF0012 rev V.14A (01/08/2026), https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf: " +
       "p. 1 package (5 mm lens, 5.9 flange, 8.6 tall, leads 27 min at 2.54), p. 3 (keep 3 mm between the lens base and any lead bend)",
@@ -168,7 +186,8 @@ export const PANEL_FEEDTHROUGHS: readonly PanelFeedthrough[] = [
     benchMpn: "USB4085-GF-A",
     mpn: "NAUSBC-5G-FL10",
     source:
-      "Neutrik NAUSBC-5G data sheet (dated 13.12.2026), https://www.neutrik.com/en/product/nausbc-5g.pdf: p. 1 (D-shape panel " +
+      "Neutrik NAUSBC-5G data sheet (no revision printed; its page stamp is the date it was generated for download), " +
+      "https://www.neutrik.com/en/product/nausbc-5g.pdf: p. 1 (D-shape panel " +
       "mount, front or rear, integrated fly-lead patch cable; FL10 is the 10 cm lead, female chassis socket to male plug), p. 2 " +
       "(5 A per contact, 20 V, USB 3.2 Gen 1x1); 2D drawing 20006447 (Neutrik, approved 16.04.2025): flange 26 x 31, body 29.4 behind " +
       "it, panel cut-out (rear side) at least 24 across with two screw holes at least 3.2, 19 x 24 apart; the lead ends in a " +
@@ -195,12 +214,19 @@ function refuse(s: PanelSubstitution, what: string): never {
   )
 }
 
-function substitute(c: Component, s: PanelSubstitution): Component {
+/** The first pin of `c` on a net that `pads` gives no pad, with its net; undefined when every used pin has one. */
+function unpaddedPin(c: Component, pads: Readonly<Record<string, string>>): string | undefined {
   for (const pins of [c.pins, ...c.units.map((u) => u.pins)]) {
     for (const [pin, conn] of Object.entries(pins)) {
-      if (conn.kind === "net" && s.pads[pin] === undefined) refuse(s, `has no pad for ${c.id}'s pin "${pin}", which is on net ${conn.net}`)
+      if (conn.kind === "net" && pads[pin] === undefined) return `${c.id}'s pin "${pin}", which is on net ${conn.net}`
     }
   }
+  return undefined
+}
+
+function substitute(c: Component, s: PanelSubstitution): Component {
+  const missing = unpaddedPin(c, s.pads)
+  if (missing !== undefined) refuse(s, `has no pad for ${missing}`)
   return { ...c, part: { ...c.part, mpn: s.mpn, footprint: s.footprint, symbol: s.symbol, pads: s.pads } }
 }
 
@@ -223,10 +249,47 @@ export function applySubstitutions(network: Network, table: readonly PanelSubsti
   }
 }
 
-/** The bench's button fit; it is in the circuit only where some control position takes the button fit. */
-const BUTTON_FIT_MPN = "TC-6610-17-100G"
+/**
+ * `network` with every kept panel part given its recorded footprint and pads; its MPN and symbol are unchanged. Refuses an
+ * entry without its evidence, naming an MPN not in the network, or with no pad for a pin the part uses.
+ */
+export function applyKeptForms(network: Network, kept: readonly AlreadyPanelMount[]): Network {
+  const fail = (a: AlreadyPanelMount, what: string): never => {
+    throw new Error(
+      `applyKeptForms: the kept part "${a.mpn}" ${what}. Fix its entry in ALREADY_PANEL_MOUNT, circuits/h7-seed-stack/panel-parts.ts; ` +
+        "not defaulted, because a part with no footprint or pad map cannot be placed on the controls board (CR-STACK-PANEL-PARTS)",
+    )
+  }
+  const byMpn = new Map<string, AlreadyPanelMount>()
+  for (const a of kept) {
+    if (a.source.trim() === "") fail(a, "has an empty source")
+    if (a.mount.trim() === "") fail(a, "has an empty mount")
+    if (!network.components.some((c) => c.part?.mpn === a.mpn)) fail(a, "is not in the network")
+    if (byMpn.has(a.mpn)) fail(a, "is listed twice")
+    byMpn.set(a.mpn, a)
+  }
+  return {
+    ...network,
+    components: network.components.map((c) => {
+      const a = byMpn.get(c.part?.mpn ?? "")
+      if (a === undefined) return c
+      const missing = unpaddedPin(c, a.pads)
+      if (missing !== undefined) fail(a, `has no pad for ${missing}`)
+      return { ...c, part: { ...c.part, footprint: a.footprint, pads: a.pads } }
+    }),
+  }
+}
 
-/** The table for one choice of fits: every entry, less the button fit's when no position takes it. */
+/** The bench's two control-position fits; each is in the circuit only where some position takes it. */
+const BUTTON_FIT_MPN = requireMpn(BUTTON_KEPT.mpn, "BUTTON_KEPT")
+const POT_FIT_MPN = requireMpn(CONTROL_POT.mpn, "CONTROL_POT")
+
+/** The substitution table for one choice of fits: every entry, less the button fit's when no position takes it. */
 export function substitutionsFor(fits: ControlFits): readonly PanelSubstitution[] {
   return fits.includes("button") ? PANEL_SUBSTITUTIONS : PANEL_SUBSTITUTIONS.filter((s) => s.benchMpn !== BUTTON_FIT_MPN)
+}
+
+/** The kept parts for one choice of fits: every entry, less the pot fit's when no position takes it. */
+export function keptFor(fits: ControlFits): readonly AlreadyPanelMount[] {
+  return fits.includes("pot") ? ALREADY_PANEL_MOUNT : ALREADY_PANEL_MOUNT.filter((a) => a.mpn !== POT_FIT_MPN)
 }

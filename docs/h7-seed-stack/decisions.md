@@ -63,7 +63,8 @@ DC jack: PJ-057AH to Same Sky PJ-011A
 
 - Chosen: Same Sky PJ-011A, a vertical DC jack with an M13 x 1.0 threaded body held by a nut through the panel, and a 2.0
   mm centre pin. Source: Same Sky PJ-011A data sheet, date 08/10/2026, rev 1.09
-  (https://www.sameskydevices.com/product/resource/pj-011a.pdf, sha256 4df83963...2a6c): p. 1 (2.0 mm centre pin, 5.0 A,
+  (https://www.sameskydevices.com/product/resource/pj-011a.pdf, sha256 4df83963...2a6c of the copy fetched for this task; the server regenerates the file, so a later fetch of the same
+  revision hashes differently): p. 1 (2.0 mm centre pin, 5.0 A,
   vertical orientation, threaded panel mount, 24 V), p. 2 (mechanical drawing, Recommended PCB Layout, schematic).
 - What settles which terminal is the centre pin. On p. 2 every view agrees, and none disagrees:
   - the schematic puts the centre pin on 1, the sleeve spring on 2 and the switch on 3;
@@ -71,11 +72,15 @@ DC jack: PJ-057AH to Same Sky PJ-011A
   - the PCB layout numbers the slot that runs from the axis line 1, and the bottom flat slot 2;
   - the material table makes terminal 2 the thinner phosphor-bronze part (t 0.2), which is the spring's metal.
 - Footprint: `h7_seed_stack:BarrelJack_SameSky_PJ-011A_Vertical`, drawn from the p. 2 layout. The layout is a BOTTOM view,
-  so x is mirrored into KiCad's top view, about the jack axis:
+  so x is mirrored into KiCad's top view. The origin is the M13 thread axis, which is the housing's centre and where the
+  panel hole is drilled:
   - slot 1: 1.30 x 4.00, 4.50 beside the axis, running 4.00 from the axis line;
   - slot 3: 4.00 x 1.30, 1.52 beside the axis and 1.25 off it;
   - slot 2: 4.00 x 1.10, 1.88 beside the axis and 3.40 off it.
   Symbol `Connector:Barrel_Jack_Switch`.
+- The plug opening is not on the thread axis. The front view on p. 2 puts the 6.00 opening and the 2.0 pin 2.00 +-0.15
+  off the housing centre, on the side away from the housing's flat; that reads as (0, -2.00) in the footprint's frame.
+  This matters for panel legends and for knob and plug clearance, not for the hole.
 - Pins: 1 to 1, 2 to 2, 3 to 3. Same numbering as the bench part.
 - Differs from the pedal's PJ-057AH: that one is a plastic right-angle board jack with no thread. This one has an M13
   threaded body and nut through the panel, and short pins straight into a board parallel to it. It has the same 2.0 mm
@@ -108,7 +113,8 @@ Panel USB-C: the bench's USB4085-GF-A kept on the board, reached by a Neutrik NA
   USB-C plug. The plug goes into the bench's through-hole GCT USB4085-GF-A, which stays on the controls board with its
   KiCad footprint `Connector_USB:USB_C_Receptacle_GCT_USB4085`. `PANEL_FEEDTHROUGHS` in
   `circuits/h7-seed-stack/panel-parts.ts` records it.
-- Source: Neutrik NAUSBC-5G data sheet (dated 13.12.2026), https://www.neutrik.com/en/product/nausbc-5g.pdf:
+- Source: Neutrik NAUSBC-5G data sheet (no revision printed; its page date is the date it was generated for download),
+  https://www.neutrik.com/en/product/nausbc-5g.pdf:
   - p. 1: D-shape panel mount, front or rear; integrated fly-lead patch cable; FL10 is 10 cm, female to male;
   - p. 2: 5 A per contact, 20 V, USB 3.2 Gen 1x1.
   Neutrik 2D drawing 20006447 (approved 16.04.2025): flange 26 x 31; body 29.4 behind the flange; panel cut-out (rear
@@ -156,11 +162,24 @@ Footswitches: B3F-1000 to NKK MB2011SS1G03
 
 Kept: the control pots, PTV09A-6 B10K
 
-- Already rear-mount: Bourns PTV09 Series REV. 01/25 (sha256 411cdb6a...28558, the same bytes as the owner's copy cited in
-  CR-SEED-POT-PTV09), p. 3: PTV09A-6, horizontal/rear mount with a metal threaded M9 x 0.75 bushing, 8.4 from the rear
-  plane to the front face, 5.0 of thread; nut and washer supplied. Its pins go into a board parallel to the panel.
-- Footprint: the box version's `h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical`, read from that
-  library and not copied. Its open axis-boss question (CR-SEED-POT-PTV09) stays open with it.
+- Already rear-mount, with a threaded bushing and a nut. Source: Bourns PTV09 Series REV. 01/25 (sha256
+  411cdb6a...28558, the same bytes as the owner's copy cited in CR-SEED-POT-PTV09):
+  - p. 3: PTV09A-6, horizontal/rear mount w/metal threaded bushing (M9 x 0.75, 5.0 of thread, 8.4 from the rear plane
+    to the front face);
+  - p. 3, Mounting Hardware drawing: hex nut 11.0 across the flats and 2.0 thick; washer 15.0 OD and 0.4 thick;
+  - p. 1, Hardware: one flat washer and one hex nut are supplied with the bushing version.
+  Its pins go into a board parallel to the panel.
+- Footprint: `h7_seed_stack:Potentiometer_Bourns_PTV09A-6_Single_Vertical`, a byte-for-byte copy of the box version's
+  footprint (`COPIED_FOOTPRINTS` in `circuits/h7-seed-stack/footprints.ts`, sha256 99e786f5...c8ab, copied from
+  `circuits/h7-seed-prototype/footprints.pretty/` as of 1b41307e). Controller ruling, Task 2 review fix round 1: the
+  stack reads no box-version library. A test holds the copy to its hash. The open axis-boss question (CR-SEED-POT-PTV09)
+  comes with it.
+- Pads: ccw 1, wiper 2, cw 3 (`POTENTIOMETER_PIN_NUMBERS`, CR-PEDAL-KINDS). The two lug slots `MP` are on no net.
+  `MECHANICAL_PADS` (`lib/kicad/footprint-pads.ts`) names them only for the box version's fpid, and a test pins that
+  table, so the controls-board task adds this fpid's entry there when it runs the board check.
+- The stack gives the pots this footprint and pad map (`applyKeptForms`), and gives the lamps `LED_THT:LED_D5.0mm` with
+  cathode 1, anode 2 (KiCad's `Device:LED` is K 1, A 2, read on disk). A test holds every component of the stack to a
+  footprint that resolves on disk, for all 64 fits, from no box-version library.
 
 Kept: the lamps, WP7113ID
 
