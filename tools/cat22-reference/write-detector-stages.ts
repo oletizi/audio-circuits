@@ -6,10 +6,10 @@
 // manifest; control-voltage.json must equal its blob at that launch commit.
 import * as fs from "node:fs"
 import * as path from "node:path"
-import { validateFixture, writeFixture } from "../../circuits/cat22/reference/format.ts"
+import { validateFixture } from "../../circuits/cat22/reference/format.ts"
 import { buildDetectorStages } from "./detector-stages-fixture.ts"
 import { DETECTOR_STAGES_OUT_DIR } from "./detector-stages-jobs.ts"
-import { writeDetectorStagesTraces } from "./detector-stages-traces.ts"
+import { writeDetectorStagesFiles } from "./detector-stages-traces.ts"
 import { writerProvenance } from "./writer-provenance.ts"
 
 const ROOT = path.resolve(import.meta.dir, "../..")
@@ -27,6 +27,6 @@ const dir = logsDir(process.argv.slice(2))
 const started = Date.now()
 const controlVoltage = validateFixture(JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "control-voltage.json"), "utf8")))
 const { fixture, traces } = await buildDetectorStages(dir, controlVoltage, writerProvenance)
-writeFixture(path.join(FIXTURE_DIR, "detector-stages.json"), fixture)
-writeDetectorStagesTraces(path.join(FIXTURE_DIR, "detector-stages-traces.json"), traces)
+writeDetectorStagesFiles(path.join(FIXTURE_DIR, "detector-stages.json"), path.join(FIXTURE_DIR, "detector-stages-traces.json"),
+  fixture, traces)
 console.log(`wrote detector-stages.json and detector-stages-traces.json from ${dir} in ${((Date.now() - started) / 1000).toFixed(1)} s`)

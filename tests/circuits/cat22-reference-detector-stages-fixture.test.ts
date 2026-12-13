@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test"
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import { DIAGNOSTIC_CLASS, findSeries, validateFixture } from "../../circuits/cat22/reference/format.ts"
 import type { Analysis, Cell, Fixture, FixtureSeries } from "../../circuits/cat22/reference/format.ts"
@@ -9,7 +9,7 @@ import { CONTROL_VOLTAGE_STOPS, controlVoltageLogPath, planControlVoltageRuns } 
 import type { BandStopMeasure, ControlVoltageRun, StopRecord } from "../../tools/cat22-reference/control-voltage-measure.ts"
 import { buildDetectorStages, buildDetectorStagesFixture } from "../../tools/cat22-reference/detector-stages-fixture.ts"
 import type { BandStageMeasure, DetectorStopRecord, StageTrace } from "../../tools/cat22-reference/detector-stages-measure.ts"
-import { TRACE_NAMES, validateDetectorStagesTraces } from "../../tools/cat22-reference/detector-stages-traces.ts"
+import { TRACE_NAMES, validateDetectorStagesTraces, writeDetectorStagesFiles } from "../../tools/cat22-reference/detector-stages-traces.ts"
 import { GAIN_STAGE_BANDS } from "../../tools/cat22-reference/gain-stage-deck.ts"
 import type { GainStageBand } from "../../tools/cat22-reference/gain-stage-deck.ts"
 import { measurementManifest } from "../../tools/cat22-reference/job-log.ts"
@@ -178,7 +178,7 @@ describe("buildDetectorStagesFixture refuses a log that is not what its name say
   })
 
   test("builder refuses a control-voltage log", async () => {
-    await expect(buildDetectorStagesFixture(writeControlVoltageRun(), CV, provenance)).rejects.toThrow(/zero-signal\.jsonl/)
+    await expect(buildDetectorStagesFixture(writeControlVoltageRun(), CV, provenance)).rejects.toThrow(/zero-signal\.jsonl line 2: not a stop record/)
   })
 
   test("builder refuses a control-voltage fixture other than the blob at the launch commit", async () => {
@@ -232,6 +232,34 @@ describe("the traces file", () => {
     const raw = JSON.parse(JSON.stringify(traces))
     raw.traces[1] = raw.traces[0]
     expect(() => validateDetectorStagesTraces(raw)).toThrow(/band 1, the zero-signal run, appears twice/)
+  })
+
+  test("the traces validator refuses a timebase not uniformly spaced at one period / 64", async () => {
+    const { traces } = await buildDetectorStages(writeRun(), CV, provenance)
+    const raw = JSON.parse(JSON.stringify(traces))
+    raw.traces[2].timebaseSeconds[100] += 1e-9
+    expect(() => validateDetectorStagesTraces(raw)).toThrow(/traces\[2\]\.timebaseSeconds: spacing .* at sample 100 is not one period \/ 64/)
+  })
+
+  test("the traces validator refuses a timebase whose last sample is not the stop", async () => {
+    const { traces } = await buildDetectorStages(writeRun(), CV, provenance)
+    const raw = JSON.parse(JSON.stringify(traces))
+    raw.traces[3].timebaseSeconds = stageTraceTimebase(1)
+    expect(() => validateDetectorStagesTraces(raw)).toThrow(/traces\[3\]\.timebaseSeconds: last sample 1 s is not the stop 0\.5 s/)
+  })
+
+  test("the writer validates the traces before writing the fixture: a refusal writes neither file", async () => {
+    const { fixture, traces } = await buildDetectorStages(writeRun(), CV, provenance)
+    const out = freshTempScratch("cat22-detector-stages-write-")
+    const fixtureFile = path.join(out, "detector-stages.json")
+    const tracesFile = path.join(out, "detector-stages-traces.json")
+    const broken = { ...traces, traces: traces.traces.slice(1) }
+    expect(() => writeDetectorStagesFiles(fixtureFile, tracesFile, fixture, broken)).toThrow(/missing band 1, the zero-signal run/)
+    expect(existsSync(fixtureFile)).toBe(false)
+    expect(existsSync(tracesFile)).toBe(false)
+    writeDetectorStagesFiles(fixtureFile, tracesFile, fixture, traces)
+    expect(validateFixture(JSON.parse(readFileSync(fixtureFile, "utf8")))).toEqual(fixture)
+    expect(validateDetectorStagesTraces(JSON.parse(readFileSync(tracesFile, "utf8")))).toEqual(traces)
   })
 })
 

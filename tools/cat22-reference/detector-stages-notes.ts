@@ -79,10 +79,10 @@ export const DS_COLUMN_NOTES: readonly string[] = [
   + "signed (controlChangeVolts, by contrast, is an absolute value), for ampCollector, splitterCollector, "
   + "splitterEmitter, rectifier, preIntegrator and follower. <stage>ZeroSignalChangeVolts is the same quantity in the "
   + "same band's zero-signal run, at its chosen stop; on the zero-signal row it equals <stage>ChangeVolts.",
-  "The zero-signal row has null for the control-voltage columns null there (inputDbv, the control rise, riseValid, "
-  + "the compressor, pin-4 and C3 fields), for mixRms, both splitter AC RMS values and both running gains (no drive, so "
-  + "not applicable), and for the four stage rises (a rise is defined against the zero-signal run). Every mean, minimum "
-  + "and maximum is recorded.",
+  "The zero-signal row is null in three groups: the control-voltage columns that control-voltage.json leaves null "
+  + "there (inputDbv, the control rise, riseValid, the compressor, pin-4 and C3 fields); mixRms, both splitter AC RMS "
+  + "values and both running gains (no drive, so not applicable); and the four stage rises (a rise is defined against "
+  + "the zero-signal run). Every mean, minimum and maximum is recorded.",
   `Replay traces (detector-stages-traces.json): for each band and run, the last ${STAGE_TRACE_CYCLES} cycles before the `
   + `chosen stop, resampled by linear interpolation onto one uniform timebase of ${STAGE_TRACE_POINTS_PER_CYCLE} points `
   + "per cycle whose last sample is the stop, for the compressor input and output, the mix, both splitter outputs, the "

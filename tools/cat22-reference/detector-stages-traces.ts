@@ -7,10 +7,10 @@
 // Every entry's node map carries exactly TRACE_NAMES, the names measureDetectorStop gives
 // (detector-stages-measure.ts); detectorStagesSchema does not pin them, so they are checked here.
 import * as fs from "node:fs"
-import { DIAGNOSTIC_CLASS, validateProvenance } from "../../circuits/cat22/reference/format.ts"
-import type { Provenance } from "../../circuits/cat22/reference/format.ts"
+import { DIAGNOSTIC_CLASS, validateFixture, validateProvenance, writeFixture } from "../../circuits/cat22/reference/format.ts"
+import type { Fixture, Provenance } from "../../circuits/cat22/reference/format.ts"
 import { CONTROL_VOLTAGE_STOPS, isGainStageBand } from "./control-voltage-jobs.ts"
-import { CV_DRIVEN_LEVELS_DBV } from "./control-voltage-measure.ts"
+import { CV_DRIVEN_LEVELS_DBV, CV_FREQUENCY_HZ } from "./control-voltage-measure.ts"
 import type { StageTrace } from "./detector-stages-measure.ts"
 import { GAIN_STAGE_BANDS } from "./gain-stage-deck.ts"
 import type { GainStageBand } from "./gain-stage-deck.ts"
@@ -118,10 +118,33 @@ function validateEntry(value: unknown, i: number, launchCommit: string): TraceEn
     map[name] = net
     v[name] = numbers(volts[name], `${at}.volts.${name}`)
   }
+  const timebaseSeconds = numbers(value.timebaseSeconds, `${at}.timebaseSeconds`)
+  assertTimebase(timebaseSeconds, stop, `${at}.timebaseSeconds`)
   return {
     band, run: level === undefined ? "zero-signal" : "driven", inputDbv: level ?? null, stopSeconds: stop, settled,
-    launchCommit, timebaseSeconds: numbers(value.timebaseSeconds, `${at}.timebaseSeconds`), nodeMap: map, volts: v,
+    launchCommit, timebaseSeconds, nodeMap: map, volts: v,
   }
+}
+
+// One period over STAGE_TRACE_POINTS_PER_CYCLE, the replay timebase's step.
+const TRACE_STEP_SECONDS = 1 / CV_FREQUENCY_HZ / STAGE_TRACE_POINTS_PER_CYCLE
+// Spacing tolerance, relative to the step: stageTraceTimebase computes each sample from the stop
+// (stop - j * step), so the spacing carries only float rounding of the samples. At the 4 s stop
+// that is at most about 2.4e-11 of the step; 1e-9 of the step (about 1.6e-14 s) leaves a margin of
+// about 40 and still refuses any real resampling error.
+const SPACING_RELATIVE_TOLERANCE = 1e-9
+
+// Refuses a timebase whose spacing is not uniform at TRACE_STEP_SECONDS, or whose last sample is
+// not exactly the stop (stageTraceTimebase gives the stop itself for every planned stop).
+function assertTimebase(t: readonly number[], stopSeconds: number, at: string): void {
+  for (let k = 1; k < t.length; k++) {
+    const step = (t[k] ?? NaN) - (t[k - 1] ?? NaN)
+    if (!(Math.abs(step - TRACE_STEP_SECONDS) <= SPACING_RELATIVE_TOLERANCE * TRACE_STEP_SECONDS)) {
+      fail(at, `spacing ${step} s at sample ${k} is not one period / ${STAGE_TRACE_POINTS_PER_CYCLE} (${TRACE_STEP_SECONDS} s)`)
+    }
+  }
+  const last = t[t.length - 1]
+  if (last !== stopSeconds) fail(at, `last sample ${last} s is not the stop ${stopSeconds} s`)
 }
 
 // The traces file, refused unless every band carries the four runs once each.
@@ -147,7 +170,15 @@ export function validateDetectorStagesTraces(value: unknown): DetectorStagesTrac
   return { format: TRACES_FORMAT, curve: "detector-stages", provenance, notes, traces: entries }
 }
 
-export function writeDetectorStagesTraces(file: string, traces: DetectorStagesTraces): void {
-  const valid = validateDetectorStagesTraces(JSON.parse(JSON.stringify(traces)))
-  fs.writeFileSync(file, `${JSON.stringify(valid)}\n`)
+// Validates the fixture and the traces, both as they will be read back, before writing either:
+// a refusal leaves neither file written.
+export function writeDetectorStagesFiles(fixtureFile: string, tracesFile: string, fixture: Fixture,
+  traces: DetectorStagesTraces): void {
+  const validFixture = validateFixture(JSON.parse(JSON.stringify(fixture)))
+  const validTraces = validateDetectorStagesTraces(JSON.parse(JSON.stringify(traces)))
+  if (validTraces.provenance.measurementCommit !== validFixture.provenance.measurementCommit) {
+    throw new Error("detector-stages traces: provenance.measurementCommit differs from the fixture's")
+  }
+  writeFixture(fixtureFile, validFixture)
+  fs.writeFileSync(tracesFile, `${JSON.stringify(validTraces)}\n`)
 }
