@@ -1,0 +1,5 @@
+{
+  "kind": "pcb",
+  "circuit": "../../circuits/h7-seed-stack/drawing/audio-in.ts",
+  "export": "h7SeedStackAudioIn"
+}

@@ -1,0 +1,5 @@
+{
+  "kind": "pcb",
+  "circuit": "../../circuits/h7-seed-stack/drawing/controls.ts",
+  "export": "h7SeedStackControls"
+}

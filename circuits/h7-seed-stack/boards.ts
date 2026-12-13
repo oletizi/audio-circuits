@@ -18,28 +18,44 @@ import { BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, busPinPlacement } from "./bus.t
 import { STACK_BOARDS, boardOf } from "./ownership.ts"
 import { h7SeedStack } from "./stack.ts"
 
+/**
+ * The symbol each header part is drawn with (plan 2 decision 6), in `BUS_HEADER_PARTS` order: KiCad's 2-row generic
+ * connector of the part's column count, whose pins on disk are numbered 1.. as the model numbers the part's pins and the
+ * socket footprint its pads (held by tests/circuits/h7-seed-stack-drawing.test.ts).
+ */
+const HEADER_SYMBOLS: readonly string[] = ["Connector_Generic:Conn_02x20_Odd_Even", "Connector_Generic:Conn_02x19_Odd_Even"]
+
 /** Pin n of part `part` is pad n: the socket's pins and pads are numbered alike. */
 function headerPart(part: number): PartSpec {
   const spec = BUS_HEADER_PARTS[part - 1]
+  const symbol = HEADER_SYMBOLS[part - 1]
+  if (symbol === undefined || !symbol.endsWith(`Conn_02x${spec.columns}_Odd_Even`)) {
+    throw new Error(`boards.ts: header part ${part} (${spec.columns} columns) has no matching entry in HEADER_SYMBOLS; give it its 2 x ${spec.columns} symbol there`)
+  }
   const pads = Object.fromEntries(
     Array.from({ length: BUS_HEADER.rows * spec.columns }, (_, i) => [String(i + 1), String(i + 1)]),
   )
-  return { mpn: spec.mpn, footprint: spec.footprint, pads, electricallyInert: true, pinField: { name: "bus", mating: "stacking" } }
+  return { mpn: spec.mpn, footprint: spec.footprint, symbol, pads, electricallyInert: true, pinField: { name: "bus", mating: "stacking" } }
+}
+
+/** The ids of `board`'s header components, one per header part, in `BUS_HEADER_PARTS` order. */
+export function headerIds(board: string): readonly string[] {
+  return BUS_HEADER_PARTS.map((_, i) => `bus_${board}_${i + 1}`)
 }
 
 /**
  * The header's connector components, one per part, from `netAt(busPin)`: a net name, or null for a reserved pin (NC). A
  * connector is a single `MAIN` unit, as the model's builder makes one.
  */
-function headerComponents(prefix: string, netAt: (busPin: number) => string | null): Component[] {
+function headerComponents(end: string, netAt: (busPin: number) => string | null): Component[] {
   const maps: Record<string, Connection>[] = BUS_HEADER_PARTS.map(() => ({}))
   for (const { pin } of BUS_PINS) {
     const at = busPinPlacement(pin)
     const name = netAt(pin)
     maps[at.part - 1][String(at.pin)] = name === null ? NC : net(name)
   }
-  return maps.map((pins, i) => ({
-    id: `${prefix}_${i + 1}`, kind: "connector", parameters: {}, pins: {}, units: [{ name: "MAIN", pins }], part: headerPart(i + 1),
+  return headerIds(end).map((id, i) => ({
+    id, kind: "connector", parameters: {}, pins: {}, units: [{ name: "MAIN", pins: maps[i] }], part: headerPart(i + 1),
   }))
 }
 
@@ -68,7 +84,7 @@ export function boardNetwork(fits: ControlFits, board: string): Network {
   const ports = new Set(BUS_PINS.flatMap((p) => (p.net === null ? [] : [p.net])))
   for (const n of danglingNets(stack)) if (own.some((c) => netsOf(c).includes(n))) ports.add(n)
   const built: Network = {
-    components: [...own, ...headerComponents(`bus_${board}`, (pin) => BUS_PINS[pin - 1].net)],
+    components: [...own, ...headerComponents(board, (pin) => BUS_PINS[pin - 1].net)],
     ports: Object.fromEntries([...ports].map((n) => [n, n])),
     blocks: stack.blocks
       .map((k) => ({ ...k, componentIds: k.componentIds.filter((id) => ids.has(id)) }))
@@ -85,7 +101,7 @@ export function boardNetwork(fits: ControlFits, board: string): Network {
  */
 export function busExtender(): Network {
   const built: Network = {
-    components: ["a", "b"].flatMap((end) => headerComponents(`bus_${end}`, (pin) => `bus_pin_${pin}`)),
+    components: ["a", "b"].flatMap((end) => headerComponents(end, (pin) => `bus_pin_${pin}`)),
     ports: {},
     blocks: [],
   }
