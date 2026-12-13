@@ -70,14 +70,14 @@ export function baselineNotes(baselines: readonly Baseline[]): readonly string[]
     + `${b.controlVolts} V (gainStageBaseline, pin 10 held at 0 V). Reported beside the zero-signal mean, not judged.`)
 }
 
-export interface PinnedC3 {
+export interface PinnedFixture {
   readonly blob: string
   readonly launchCommit: string
   readonly measurementCommit: string
   readonly writerCommit: string
 }
 
-export function c3Note(c3: PinnedC3): string {
+export function c3Note(c3: PinnedFixture): string {
   return "The published gains (c3PublishedGainDb) are read from circuits/cat22/reference/fixtures/C3.json as it is at "
     + `the launch commit ${c3.launchCommit}: git blob ${c3.blob}, C3 measurementCommit ${c3.measurementCommit}, `
     + `writerCommit ${c3.writerCommit}.`

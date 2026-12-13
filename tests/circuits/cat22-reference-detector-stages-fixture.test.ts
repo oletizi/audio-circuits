@@ -18,8 +18,8 @@ import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts
 
 afterAll(cleanUpTempScratch)
 
-// A commit where control-voltage.json is the file on disk: its blob there is the pinned artifact.
-const LAUNCH = "3c74f5008a3b208b3f3df50b5b392492a10c030a"
+// The detector-stages run's launch commit: control-voltage.json's blob there is the pinned artifact.
+const LAUNCH = "00ac417dd82513263828cc92c5b0cfe1d54ef9ea"
 const MANIFEST = measurementManifest()
 const FIXTURES = path.resolve(import.meta.dir, "../../circuits/cat22/reference/fixtures")
 const CV: Fixture = validateFixture(JSON.parse(readFileSync(path.join(FIXTURES, "control-voltage.json"), "utf8")))

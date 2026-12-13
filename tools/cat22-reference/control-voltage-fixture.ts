@@ -13,7 +13,7 @@ import type { BandStopMeasure, StopRecord } from "./control-voltage-measure.ts"
 import {
   baselineNotes, c3Note, COLUMN_NOTES, CV_QUANTITY, CV_SETTLING, cvStimulus, DIAGNOSTIC_NOTE,
 } from "./control-voltage-notes.ts"
-import type { PinnedC3 } from "./control-voltage-notes.ts"
+import type { PinnedFixture } from "./control-voltage-notes.ts"
 import { describeRun, loadControlVoltageRun } from "./control-voltage-run.ts"
 import type { LoadedControlVoltageRun } from "./control-voltage-run.ts"
 import { GAIN_STAGE_BANDS, gainStageBaseline } from "./gain-stage-deck.ts"
@@ -39,7 +39,7 @@ function git(args: readonly string[]): string {
 
 // The blob of the fixture at `repoPath` (from the repository root) at the launch commit; throws,
 // naming `name`, unless `fixture` is that blob's fixture.
-export function pinFixture(fixture: Fixture, repoPath: string, name: string, launchCommit: string): PinnedC3 {
+export function pinFixture(fixture: Fixture, repoPath: string, name: string, launchCommit: string): PinnedFixture {
   const blob = git(["rev-parse", `${launchCommit}:${repoPath}`]).trim()
   const pinned = validateFixture(JSON.parse(git(["cat-file", "blob", blob])))
   if (!Bun.deepEquals(pinned, fixture, true)) {
@@ -49,7 +49,7 @@ export function pinFixture(fixture: Fixture, repoPath: string, name: string, lau
 }
 
 // C3.json's blob at the launch commit; throws unless `c3` is that fixture.
-export function pinC3(c3: Fixture, launchCommit: string): PinnedC3 {
+export function pinC3(c3: Fixture, launchCommit: string): PinnedFixture {
   return pinFixture(c3, C3_PATH, "C3", launchCommit)
 }
 

@@ -3,7 +3,7 @@
 // bandNodes; numbers come from the code's own constants.
 import { REFERENCE_ENVIRONMENT } from "../../circuits/cat22/reference/network.ts"
 import { CV_SETTLING, cvStimulus } from "./control-voltage-notes.ts"
-import type { PinnedC3 } from "./control-voltage-notes.ts"
+import type { PinnedFixture } from "./control-voltage-notes.ts"
 import { CV_WINDOW_CYCLES } from "./control-voltage-measure.ts"
 import { STAGE_TRACE_CYCLES, STAGE_TRACE_POINTS_PER_CYCLE } from "./stage-trace.ts"
 import { bandNodes, detectorNodes, GAIN_STAGE_BANDS } from "./gain-stage-deck.ts"
@@ -64,7 +64,8 @@ export const DS_COLUMN_NOTES: readonly string[] = [
   "collectorBalanceResidualAmps is the current balance at Q07's collector node, from the window means of the saved "
   + "currents: (R29 + R28 + R30 currents into the node) - Q07's collector current - Q08's base current. The balance "
   + "has five branches: R30 (the splitter's bias resistor, the node's fifth branch) is included beside the decision's "
-  + "R29, R28 and Q08's base, an approved departure. Resistor currents carry ngspice's sign (first node to second), "
+  + "R29, R28 and Q08's base. This is a departure from decision 2: it has been relayed to the operator and is pending "
+  + "the operator's approval. Resistor currents carry ngspice's sign (first node to second), "
   + "turned into a current into the node by the card's pin order.",
   "splitterCollectorRms and splitterEmitterRms are the AC RMS of Q08's collector and emitter; the *MeanVolts are their "
   + "means. ampGainCollectorDb = 20 log10(splitterCollectorRms / mixRms); ampGainEmitterDb = 20 log10(splitterEmitterRms "
@@ -89,7 +90,7 @@ export const DS_COLUMN_NOTES: readonly string[] = [
   + "rectifier, the pre-integrator, the follower and the control line.",
 ]
 
-export function pinnedControlVoltageNote(cv: PinnedC3): string {
+export function pinnedControlVoltageNote(cv: PinnedFixture): string {
   return "The control-voltage fixture this reproduces is circuits/cat22/reference/fixtures/control-voltage.json as it "
     + `is at the launch commit ${cv.launchCommit}: git blob ${cv.blob}, control-voltage measurementCommit `
     + `${cv.measurementCommit}, writerCommit ${cv.writerCommit}.`

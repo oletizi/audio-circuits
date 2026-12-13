@@ -73,12 +73,19 @@ function stageOf(loaded: Loaded, band: GainStageBand): BandStageMeasure {
 const DRIVEN_ONLY = ["mixRms", "splitterCollectorRms", "splitterEmitterRms", "ampGainCollectorDb", "ampGainEmitterDb"] as const
 
 // The driven-only fields, as numbers for a driven run and refused unless null for the zero-signal run.
-function drivenFields(loaded: Loaded, s: BandStageMeasure): readonly Cell[] {
+// Keyed by field name, so every field is present by type: no positional read can come up short.
+function drivenFields(loaded: Loaded, s: BandStageMeasure): Readonly<Record<(typeof DRIVEN_ONLY)[number], number | null>> {
   const where = `${loaded.file}: ${describeRun(loaded.run)}, stop ${loaded.chosen.stopSeconds} s, band ${s.band}`
-  if (loaded.run.kind === "driven") return DRIVEN_ONLY.map((k) => numberOf(s[k], `${where} ${k}`))
+  if (loaded.run.kind === "driven") {
+    const n = (k: (typeof DRIVEN_ONLY)[number]): number => numberOf(s[k], `${where} ${k}`)
+    return {
+      mixRms: n("mixRms"), splitterCollectorRms: n("splitterCollectorRms"), splitterEmitterRms: n("splitterEmitterRms"),
+      ampGainCollectorDb: n("ampGainCollectorDb"), ampGainEmitterDb: n("ampGainEmitterDb"),
+    }
+  }
   const carried = DRIVEN_ONLY.filter((k) => s[k] !== null)
   if (carried.length > 0) throw new Error(`${where} carries ${carried.join(", ")}`)
-  return DRIVEN_ONLY.map(() => null)
+  return { mixRms: null, splitterCollectorRms: null, splitterEmitterRms: null, ampGainCollectorDb: null, ampGainEmitterDb: null }
 }
 
 function stageRow(loaded: Loaded, zero: Loaded, band: GainStageBand): readonly Cell[] {
@@ -86,12 +93,12 @@ function stageRow(loaded: Loaded, zero: Loaded, band: GainStageBand): readonly C
   const z = stageOf(zero, band)
   const driven = loaded.run.kind === "driven"
   const rise = (mean: number, zeroMean: number): Cell => (driven ? mean - zeroMean : null)
-  const [mixRms, collectorRms, emitterRms, gainCollector, gainEmitter] = drivenFields(loaded, s)
+  const d = drivenFields(loaded, s)
   return [
-    mixRms ?? null, s.ampCollectorMean, rise(s.ampCollectorMean, z.ampCollectorMean), s.ampLoadCurrentAmps,
+    d.mixRms, s.ampCollectorMean, rise(s.ampCollectorMean, z.ampCollectorMean), s.ampLoadCurrentAmps,
     s.ampCollectorCurrentAmps, s.collectorBalanceResidualAmps,
-    collectorRms ?? null, s.splitterCollectorMean, emitterRms ?? null, s.splitterEmitterMean,
-    gainCollector ?? null, gainEmitter ?? null,
+    d.splitterCollectorRms, s.splitterCollectorMean, d.splitterEmitterRms, s.splitterEmitterMean,
+    d.ampGainCollectorDb, d.ampGainEmitterDb,
     s.rectifierMean, s.rectifierMin, s.rectifierMax, rise(s.rectifierMean, z.rectifierMean),
     s.preIntegratorMean, s.preIntegratorMin, s.preIntegratorMax, rise(s.preIntegratorMean, z.preIntegratorMean),
     s.followerMean, s.followerMin, s.followerMax, rise(s.followerMean, z.followerMean),
