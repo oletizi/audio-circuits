@@ -333,6 +333,39 @@ export function bodyFor(part: Part, pins: readonly PlacedPin[]): Body {
     expectPinCount(part, pins, Number(sip[1]))
     return boxBody(part, pins)
   }
+  // A DIP PACKAGE - two pin rows, a box around both. `lib/kicad/import-string.ts`
+  // maps `DIP-<pins>_*` to `DIP<pins>` with no span digit, so unlike `RESISTOR<n>`
+  // and `CAP_CERAMIC<n>` the pin count is the only number in the type and the
+  // pattern reads it as the count rather than as a span.
+  //
+  // **THIS BRANCH WAS MISSING AND IT STOPPED THE ONE BOARD THE OWNER HAS HAD
+  // FABRICATED.** `SIP<n>` was written for the transistor-preamp headers and the
+  // Pultec branches below for those five boards; no board in this repository
+  // carried a DIP until pt2399-core's PT2399, and `make -C boards/pt2399-core
+  // guide` refused the whole packet with `no drawing for VeroRoute part type
+  // "DIP16" (part U1)`. The type was already in the physical model - it is in
+  // `tests/fixtures/stripboard/pt2399-core.dump` and
+  // `tests/fixtures/pt2399-core-board.dump`, and `importStringFor` has emitted it
+  // since it learned `DIP-` - so this was the rendering layer failing to draw a
+  // shape the model already names, the same division the film-capacitor comment
+  // below records.
+  //
+  // **A BOX AROUND THE PINS IS NOT A CLAIM ABOUT THE BODY'S DIMENSIONS**, for the
+  // reason the ceramic and film branches give. A DIP-16's moulding is narrower
+  // than its 0.3" row spacing, so this rectangle is wider than the real package;
+  // it says where the holes are, not how big the part is.
+  //
+  // **AND THE NOTCH IS DELIBERATELY NOT DRAWN.** A real DIP is keyed by a notch
+  // at the pin-1 end, and that is the feature a builder orients the chip or its
+  // socket by - but it is a feature of the BODY, and the body is not what is
+  // drawn here. `pin1Square` marks which hole is pin 1, which is the same fact
+  // stated about the thing this drawing is actually about. Drawing a notch on a
+  // rectangle that is not the moulding would be decorating a box into a body.
+  const dip = /^DIP(\d+)$/.exec(part.type)
+  if (dip !== null) {
+    expectPinCount(part, pins, Number(dip[1]))
+    return boxBody(part, pins)
+  }
   if (part.type === "TRIM_FLAT") {
     expectPinCount(part, pins, 3)
     return boxBody(part, pins)

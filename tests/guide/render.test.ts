@@ -350,8 +350,12 @@ test("refusals: a missing label, an unknown edge-label pin, an unplaced pin list
   ).toThrow(/R1.*7/)
   const noPins = { ...DUMP, pins: { R1: DUMP.pins["R1"] ?? [] } }
   expect(() => renderLayout(noPins, LABELS, options("component"))).toThrow(/C1.*pinned/)
-  const oddType = { ...DUMP, parts: DUMP.parts.map((p) => (p.ref === "R1" ? { ...p, type: "DIP8" } : p)) }
-  expect(() => renderLayout(oddType, LABELS, options("component"))).toThrow(/DIP8.*R1/)
+  // `DIP8` stood here as the undrawable type until `bodyFor` learned `DIP<n>`
+  // for pt2399-core's PT2399 (tests/guide/dip-shape.test.ts). It now draws, so
+  // this case needs a type that is genuinely unmapped or it checks nothing -
+  // `QFN16` is surface-mount and nothing in this repository draws one.
+  const oddType = { ...DUMP, parts: DUMP.parts.map((p) => (p.ref === "R1" ? { ...p, type: "QFN16" } : p)) }
+  expect(() => renderLayout(oddType, LABELS, options("component"))).toThrow(/QFN16.*R1/)
 })
 
 /**
