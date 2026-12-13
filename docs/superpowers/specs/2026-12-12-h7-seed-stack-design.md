@@ -2,6 +2,7 @@ h7 Seed stack: the bench prototype as separate module boards on a common bus, wi
 =============================================================================================
 
 **Status** DRAFT, for the owner's review. Builder check done; its three owner questions answered (decisions 10-12).
+Revised after third-party review issue 41 (bus derivation, watch-mode isolation, rig measurement evidence).
 **Parent** `docs/superpowers/specs/2026-12-05-h7-seed-bench-board-design.md` (the bench board, one board, approved
 layout G346). The box-fitted prototype (`docs/superpowers/specs/2026-12-01-h7-seed-tht-prototype-design.md`) stays
 paused (G334).
@@ -106,10 +107,20 @@ The controls board is first because the panel holds it.
 - C. One daisy-chained ribbon with a connector per board. Cheap and loose, but audio beside relay and LED lines along a
   long cable picks up noise, and the joints are the least firm.
 
-**What is on it.** The bus is the set of nets that cross from one board to another. It is derived from the model, not
-written by hand: each block's declared ports (`include()` port maps) are exactly the nets it shares with other blocks,
-so the bus is the union of the boards' ports, plus grounds. The estimate given to the owner was 50 to 60 signals, a
-2 x 30 header. Rules the pinout follows:
+**What is on it.** The bus is the set of nets that cross from one board to another, derived from the model, not written
+by hand. *Revised after review issue 41, finding 1:* this draft said the blocks' `include()` ports are exactly those
+nets. That is false for this partition: moving the panel connectors to the controls board makes nets cross that were
+private to the power, bypass and I/O blocks (the review counted 18, among them `power_VIN_JACK`, the four jack tips,
+the expression, MIDI and USB connector nets; 61 crossing nets with GND). So:
+
+- every component is assigned to one board in one ownership file, after the panel-part substitutions;
+- a net is on the bus exactly when its pins sit on two or more boards; each board's bus bindings are generated from that;
+- a check fails when a crossing net is not on the bus, when a net on the bus crosses nothing, or when any board's
+  pass-through pin map differs from the bus file; its negative controls remove a raw audio net, a raw power net and a
+  USB connector net and show each is caught.
+
+The header size follows from that count plus ground and parallel supply pins; the 2 x 30 given to the owner was an
+estimate and is likely too small. USB data (D+/D-) crosses the bus as a pair beside ground. Rules the pinout follows:
 
 - every audio line has a ground pin beside it; audio lines are kept apart from switching lines (relay drives, LEDs,
   MIDI, USB);
@@ -120,15 +131,29 @@ so the bus is the union of the boards' ports, plus grounds. The estimate given t
 ## The rig
 
 A board on the same bus connector, with a **second Daisy Seed** as its controller (controller's proposal, given to the
-owner: its audio inputs and outputs measure an audio board to the standard the boards must meet; an RP2040-class part
-is cheaper but cannot), connected to the owner's computer by USB.
+owner: its audio-grade inputs and outputs suit measuring an audio board, where an RP2040-class part's do not; whether the
+complete rig is good enough is established by its own acceptance test, below), connected to the owner's computer by
+USB.
 
 - **Unit mode: rig plus one board.** The rig supplies what the missing boards would: the rails, test audio into the
   board's inputs, simulated controls, buttons and Seed signals. It measures what comes back: rail voltages, gain and
   distortion through an audio board, relay switching, a MIDI byte arriving.
 - **Watch mode: rig in a full stack.** It only observes: rails and bus signals while the system runs. It must be
-  impossible, in hardware, for the rig to drive a power line in this mode (a physical switch or jumper set that
-  disconnects its supply outputs, not firmware).
+  impossible, in hardware, for the rig to drive **any** bus line in this mode: supply outputs, audio stimulus, GPIO and
+  control emulation alike (*revised after review issue 41, finding 2*; the draft isolated only the supplies). A physical
+  mode switch disconnects every source; firmware is not trusted to, since a Seed's pins are in undocumented states
+  through reset and bootloader entry (`docs/h7-platform/firmware-facing-requirements.md` section 7). Sensing stays
+  connected through protection with a stated load on the net, and stays harmless with the rig unpowered.
+- **A source/sense/disconnected table** states, for each mode and each board under test, which bus lines the rig drives,
+  which it only reads and which it leaves alone; for example, unit-testing the power board must not put the rig's
+  supplies in parallel with that board's outputs. It is checked with the stack powered while the rig resets, enters its
+  bootloader and loses power.
+- **The rig is tested before it tests anything** (*review issue 41, finding 3*). Its own acceptance test measures its
+  loopback residual (noise and distortion), range calibration, frequency response and uncertainty, at the ranges, loads,
+  sample rate and bandwidth the board tests use. The Seed's audio inputs take 3.6 V peak to peak, AC coupled (Electrosmith
+  DS120 p. 5), against the bench board's 7.63 V peak to peak at the jacks (`levels.ts`), so the rig's scaling and coupling
+  add their own error, and that is in the measured uncertainty. Board thresholds include it. A requirement finer than the
+  rig can resolve is reported as "below what the rig can measure", never as a pass.
 - **The tests are written down per board** as measurable statements ("with 1 kHz at -10 dBV in, audio in's output reads
   X +/- Y"), with each figure traced to the model or the bench board's levels (`circuits/h7-seed-bench/levels.ts`), and
   run from the computer. The host side is a command in this repository (bun), so an agent can run it and read the report.
