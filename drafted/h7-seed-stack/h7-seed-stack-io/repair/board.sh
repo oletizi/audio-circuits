@@ -20,7 +20,7 @@ draft_sha() {
 }
 page_sha() {
   case "$1" in
-    io) echo 0bbb83bb6252afcd21679bfedec29b47e51925a7b87bf3d593c7fc299a1cc92c ;;
+    io) echo c6e6ea04ee505a9b916beb58ba3fa51813cbfa1305315330c60d959fb8004a3a ;;
     bus) echo b0750ddb435d8ce205b689b3338faf5ec99f894d0562b9892af31d7f44f282c2 ;;
     *) fail "no page sha256 recorded for block $1" ;;
   esac

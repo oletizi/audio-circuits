@@ -31,6 +31,8 @@ file, and nothing else:
 - V_MIDI's PWR_FLAG stands on this page, at V_MIDI's label, pointing north (PWR_FLAGS; the board's
   `repair/tools/pwr-flag-homes.ts` homes it here because the root's flag rules seat two flags on this board's root and
   not three). The bench's io page drew no flag.
+- NOTES are the stack's io notes, not the bench's: the pin 11 line is dropped and the ESD line's "this board's jacks"
+  reads "the stack's panel jacks, on the controls board" (plan 2 controller ruling, Task 7 follow-up).
 - TITLE names this board.
 
 The block (`circuits/h7-seed-stack/drawing/io.ts`, the bench's io block less J35, J36, J37 and J19): the expression
@@ -179,14 +181,12 @@ TITLE = "h7-seed-stack-io: io"
 PWR_FLAGS = 1
 X_VM_LABEL = 1400  # V_MIDI's label, at the west end of its row
 
-# The USB notes (`PAGE_NOTES.io`, circuits/h7-seed-stack/drawing/io.ts, the bench's own lines through
-# circuits/h7-seed-bench/board.ts), wrapped at word boundaries into one-line strings for
-# `page.Wiring.note`, as the bench's are. East of the USB band, over the title block.
+# The USB notes (`PAGE_NOTES.io`, circuits/h7-seed-stack/drawing/io.ts: the bench's lines less its pin 11
+# line, which the seed board's page carries, and with the ESD line's jacks on the controls board; that
+# module's comment says why), wrapped at word boundaries into one-line strings for `page.Wiring.note`,
+# as the bench's are. East of the USB band, over the title block.
 NOTES = [
     ([
-        "Contract pin 11 USB_EN_N drives nothing on this board: the TS3USB221 isolation switch it",
-        "enables in the full design (R-14) is leadless and not carried; its Seed socket pad is",
-        "the only thing on the net.",
         "The USB data links are off by default. Fit the two shunts only once the owner's",
         "application firmware is running and has set pins 36/37 up as the USB device; open them,",
         "or unplug the panel USB cable, before any reset or bootloader entry and while the ROM or",
@@ -195,7 +195,7 @@ NOTES = [
         "Each shunt goes along a row of the 2 x 2 header (pads 1-2 and 3-4). A shunt across the",
         "rows (1-3 or 2-4) would join D- to D+.",
         "No USB ESD part is fitted: the full design's USBLC6-2SC6 has no through-hole form, and",
-        "CR-SEED-OPEN-ESD (OWN-03) is open for this board's jacks.",
+        "CR-SEED-OPEN-ESD (OWN-03) is open for the stack's panel jacks, on the controls board.",
     ], (6650, 5800)),
 ]
 

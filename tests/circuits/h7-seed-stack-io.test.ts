@@ -9,13 +9,15 @@
  * no bench-page check; in its place, what the task changed: the four parts are not on the page; each of the thirteen
  * nets that reached them ends in its hierarchical label on the row of the pin (or, for the MIDI OUT ring, the wire tap)
  * it is drawn from, 200 mil from it, one wire between (`./h7-seed-stack-port-ends.ts`, shared with the bypass board);
- * the USB pair's two labels stand one above the other; the page keeps the bench's caption and its USB notes; and
+ * the USB pair's two labels stand one above the other; the page keeps the bench's caption, and carries the stack's io
+ * notes (the bench's less the pin 11 line, the ESD line's jacks on the controls board; controller ruling); and
  * V_MIDI's PWR_FLAG is on this page (the board's `repair/tools/pwr-flag-homes.ts`).
  */
 import { expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { PAGE_GROUPS as BENCH_PAGE_GROUPS } from "../../circuits/h7-seed-bench/board.ts"
+import { PAGE_GROUPS as BENCH_PAGE_GROUPS, PAGE_NOTES as BENCH_PAGE_NOTES } from "../../circuits/h7-seed-bench/board.ts"
+import { h7SeedStackSeed, PAGE_NOTES as SEED_PAGE_NOTES } from "../../circuits/h7-seed-stack/drawing/seed.ts"
 import { STACK_DESIGNATORS } from "../../circuits/h7-seed-stack/drawing/designators.ts"
 import { h7SeedStackIo, PAGE_NOTES } from "../../circuits/h7-seed-stack/drawing/io.ts"
 import { stackPageGroups } from "../../circuits/h7-seed-stack/drawing/networks.ts"
@@ -139,5 +141,37 @@ test("h7-seed-stack-io: the io page carries each of its page notes verbatim, and
   expect(stackRefs).toContain("J19")
   for (const j of new Set([...MOVED, ...stackRefs])) {
     for (const note of notes) expect(note).not.toMatch(new RegExp(`\\b${j}\\b`))
+  }
+})
+
+// The plan 2 controller's ruling (Task 7 follow-up): the io notes must not misstate where things are. The bench's pin 11
+// line says USB_EN_N "drives nothing on this board" and its Seed socket pad is the only thing on the net; on the stack
+// USB_EN_N is not a net of the io board (it is on the seed board, whose page carries that line), so the io page drops it.
+// The bench's ESD line places the open question on "this board's jacks"; the stack's jacks are on the controls board.
+test("h7-seed-stack-io: the io notes name nothing absent from the io board: no pin 11 line, the ESD line's jacks on controls", () => {
+  const notes = PAGE_NOTES["io"]
+  if (notes === undefined) throw new Error("the io board's PAGE_NOTES has no io entry")
+  const benchNotes = BENCH_PAGE_NOTES["io"]
+  if (benchNotes === undefined) throw new Error("the bench's PAGE_NOTES has no io entry")
+  // USB_EN_N is on no pin of the io board, and on the seed board's network and page.
+  const netsOf = (n: ReturnType<typeof h7SeedStackIo>): Set<string> => new Set(n.components.flatMap((c) =>
+    [...Object.values(c.pins), ...c.units.flatMap((u) => Object.values(u.pins))].flatMap((k) => (k.kind === "net" ? [k.net] : []))))
+  expect(netsOf(h7SeedStackIo()).has("USB_EN_N")).toBe(false)
+  expect(netsOf(h7SeedStackSeed()).has("USB_EN_N")).toBe(true)
+  const pin11 = benchNotes.find((n) => n.startsWith("Contract pin 11 USB_EN_N"))
+  if (pin11 === undefined) throw new Error("the bench's io notes have no pin 11 line")
+  expect(SEED_PAGE_NOTES["seed"]).toContain(pin11)
+  expect(noteText(fs.readFileSync(path.join(dir, "..", "h7-seed-stack-seed", "seed.kicad_sch"), "utf8"))).toContain(pin11)
+  // The io notes and the io page carry neither old phrase; the bench's lines are kept otherwise.
+  const pageText = noteText(fs.readFileSync(ours, "utf8"))
+  for (const old of ["USB_EN_N", "this board's jacks"]) {
+    for (const note of notes) expect(note).not.toContain(old)
+    expect(pageText).not.toContain(old)
+  }
+  expect(benchNotes.some((n) => n.includes("this board's jacks"))).toBe(true)
+  expect(pageText).toContain("is open for the stack's panel jacks, on the controls board.")
+  expect(notes.length).toBe(benchNotes.length - 1)
+  for (const note of notes) {
+    expect(benchNotes).toContain(note.replace("the stack's panel jacks, on the controls board", "this board's jacks"))
   }
 })

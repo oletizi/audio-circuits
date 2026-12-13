@@ -133,9 +133,19 @@ describe("STACK_PIN_NUMBERS follows the pin-number rule", () => {
 })
 
 describe("page notes", () => {
-  test("seed carries the bench's pin 11 note, io the bench's USB notes, and controls' panel the one-fit note", () => {
+  // io's notes are the bench's less the pin 11 line (USB_EN_N is on the seed board, whose page carries it) and with the
+  // ESD line's jacks on the controls board: plan 2 controller ruling, Task 7 follow-up (a note must not misstate where
+  // things are; circuits/h7-seed-stack/drawing/io.ts says why).
+  test("seed carries the bench's pin 11 note, io the bench's USB notes less it with the jacks on controls, and controls' panel the one-fit note", () => {
     expect(SEED_NOTES).toEqual({ seed: BENCH_PAGE_NOTES["seed"] })
-    expect(IO_NOTES).toEqual({ io: BENCH_PAGE_NOTES["io"] })
+    const benchIo = BENCH_PAGE_NOTES["io"]
+    if (benchIo === undefined) throw new Error("the bench's PAGE_NOTES has no io entry")
+    expect(IO_NOTES).toEqual({
+      io: benchIo
+        .filter((n) => !n.startsWith("Contract pin 11 USB_EN_N"))
+        .map((n) => n.replace("is open for this board's jacks.", "is open for the stack's panel jacks, on the controls board.")),
+    })
+    expect(IO_NOTES["io"]).not.toEqual(benchIo)
     const panel = CONTROLS_NOTES["panel"] ?? []
     expect(panel[0]).toBe("Each control position is fitted per effect with a pot or a button: exactly one fit is placed per position.")
     expect(Object.keys(CONTROLS_NOTES)).toEqual(["panel"])

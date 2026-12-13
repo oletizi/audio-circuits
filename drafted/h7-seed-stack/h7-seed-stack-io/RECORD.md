@@ -27,8 +27,10 @@ block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-se
   7800 to 7100), and the top and middle bands' GND rows join down a vertical east of C86 (10350 mil) in place of the
   bench's at 5850, which crossed the V_MIDI row. The rest keeps the bench's places and wiring. The page carries the
   bench's group caption, "Expression, HW_REV, MIDI, USB and spares" (those circuits remain on this board; plan 2
-  controller ruling, Task 7), and the bench's USB notes (`PAGE_NOTES.io`), unchanged: no line names J19 or another part
-  not on this board. It carries V_MIDI's PWR_FLAG, at V_MIDI's label (below). Each script's docstring lists the
+  controller ruling, Task 7), and the stack's io notes (`PAGE_NOTES.io`, `circuits/h7-seed-stack/drawing/io.ts`): the
+  bench's USB notes less its pin 11 line (USB_EN_N is not a net of this board; the seed board's page carries the line)
+  and with the ESD line's "this board's jacks" reading "the stack's panel jacks, on the controls board" (plan 2
+  controller ruling, Task 7 follow-up: a note must not misstate where things are). It carries V_MIDI's PWR_FLAG, at V_MIDI's label (below). Each script's docstring lists the
   changes. The title block's date is the date of that change (`repair/tools/title_block.py`). The test holds the page's
   parts to the bench page's less the four, each of the thirteen labels to its place with one wire to it, the USB pair's
   two labels one above the other, the caption and the notes.
@@ -51,7 +53,7 @@ The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` r
 | sheet | role | sha256 |
 | --- | --- | --- |
 | `h7-seed-stack-io.kicad_sch` | root | `e08a025b6fb6395b60f4309afdbcfcb66f961816d06ede11ad88ec4b50ee7a9e` |
-| `io.kicad_sch` | block io | `0bbb83bb6252afcd21679bfedec29b47e51925a7b87bf3d593c7fc299a1cc92c` |
+| `io.kicad_sch` | block io | `c6e6ea04ee505a9b916beb58ba3fa51813cbfa1305315330c60d959fb8004a3a` |
 | `bus.kicad_sch` | block bus | `b0750ddb435d8ce205b689b3338faf5ec99f894d0562b9892af31d7f44f282c2` |
 
 The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256 `9dd3d4e7a28b2d580a316fd7b4ec1688b298267496c955fe7ec2216bccffec45`; it is not a sheet. The root's blank text,
