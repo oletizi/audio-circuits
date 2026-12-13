@@ -395,3 +395,85 @@ above the top pin lies only the sheet-name margin.
 
 Cost if wrong: V_MIDI's flag moves (to wherever the owner rules), the io root is redrawn, and `root-flags.ts` loses rule
 3; no other board's root carries a rule-3 flag.
+
+Schematics (plan 2: the per-board schematics)
+
+The seven boards' schematics are drawn, one project per board under `drafted/h7-seed-stack/h7-seed-stack-<board>/`, each
+board's `RECORD.md` and `repair/replay.sh` holding the detail. The plan is
+`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`. The decisions below are the plan's, which the owner
+may reverse; the owner's verdicts on the pages are in `docs/schematic/verdicts.md` (h7-seed-stack section).
+
+Decisions 1-11 of the plan, as ruled
+
+1. Shape: a bus page per board, not the header on each block page. The audio_in, audio_out and seed intents are then the
+   bench's, and the bus page is one drawing for all seven boards. A one-sheet board is not possible without a tool change,
+   since copperhead refuses a net with one pin and most bus nets reach one header pin on any board. Where: the `bus`
+   block (`BUS_BLOCK`, `circuits/h7-seed-stack/drawing/networks.ts`) and `drafted/h7-seed-stack/bus-page/`. The pass-through
+   nets that result are CR-STACK-ROOT-BUS-PASS-THROUGH-ERC.
+2. A fresh `make draw` per page, repaired by the bench's scripts copied and edited, not an edit of the bench's committed
+   sheet bytes; a stack page is a new board's page. Where: each board's `repair/`, with `drafted/h7-seed-stack/tools/`.
+3. Controls draws both fits at each control position (pot and button), with a note that exactly one is fitted
+   (CR-PEDAL-POPULATION). Its network is the union of plan 1's `boardNetwork(fits, "controls")` over
+   `CONTROL_FIT_COMBINATIONS`. Where: `circuits/h7-seed-stack/drawing/controls.ts`.
+4. Controls has three pages: `panel`, `connectors` (the nine panel jacks and sockets moved from power, bypass and io), and
+   `bus`.
+5. Designators: the stack takes the bench's map, gives the moved panel parts back the box version's numbers (J3, J4-J7,
+   RV5-RV10, SW1-SW8, J16-J18), and numbers the header parts J38 (2 x 20) and J39 (2 x 19) on every board, so a part keeps
+   its designator on every page it appears. Where: `circuits/h7-seed-stack/drawing/designators.ts`.
+6. Header symbols: `Connector_Generic:Conn_02x20_Odd_Even` and `Conn_02x19_Odd_Even`, pins numbered as the model numbers the
+   header.
+7. The jack sleeve-normal pin (SN) is dropped from the ACJS-MV-5. Ruled and placed in "Plan 2 decisions on how the panel
+   parts are drawn" above; `STACK_REPRESENTATION_CHANGES` in `circuits/h7-seed-stack/panel-parts.ts`.
+8. Pad names follow the symbol. Ruled above, same entry; held by `tests/circuits/h7-seed-stack-symbol-pads.test.ts`.
+9. Port names are the full net names the model uses (`bypass_IN_TIP_L`, not `IN_TIP_L`).
+10. An explicitly empty project symbol library list is accepted: `PROJECT_SYMBOL_LIBRARIES = []` is a valid export (no
+    stack part uses a project library) and a module exporting neither name is still refused. Where: `draughting/pages/board.ts`
+    and `tools/draught/draw-intent.ts`; `tests/draught/project-symbol-libraries.test.ts`.
+11. The MB2011 is drawn as `Switch:SW_SPDT`, its rest terminal an unconnected pin. Ruled above, same entry as decisions 7
+    and 8.
+
+Each board's pages
+
+Every board has a root sheet named for the project, its block pages, and a `bus` page; the root's `.kicad_sch` is
+`h7-seed-stack-<board>.kicad_sch`. Block pages by board (each from that board's `RECORD.md`):
+
+- controls: `panel.kicad_sch`, `connectors.kicad_sch`, `bus.kicad_sch`, root `h7-seed-stack-controls.kicad_sch`.
+- power: `power.kicad_sch`, `bus.kicad_sch`, root `h7-seed-stack-power.kicad_sch`.
+- bypass: `bypass.kicad_sch`, `bus.kicad_sch`, root `h7-seed-stack-bypass.kicad_sch`.
+- audio_in: `audio_in.kicad_sch`, `bus.kicad_sch`, root `h7-seed-stack-audio-in.kicad_sch`.
+- audio_out: `audio_out.kicad_sch`, `bus.kicad_sch`, root `h7-seed-stack-audio-out.kicad_sch`.
+- io: `io.kicad_sch`, `bus.kicad_sch`, root `h7-seed-stack-io.kicad_sch`.
+- seed: `seed.kicad_sch`, `bus.kicad_sch`, root `h7-seed-stack-seed.kicad_sch`.
+
+What the owner's verdicts changed
+
+Nothing. Every one of the twenty-two pages was shown and every verdict was an approval; none changed a page. Verdict words,
+as `docs/schematic/verdicts.md` has them: *"approved"* on twenty pages, *"Approved"* on the bypass board's bus page, and
+*"got it. Approved"* on the seed board's bus page. Two questions were asked, and neither changed a page:
+
+- On the seed board's bus page the owner first asked *"why are 6 pairs of j39 carrying the same node?"*. The answer: every
+  supply rail is on two pins per the approved bus spec rule, for contact redundancy and lower drop through stacked joints.
+  His verdict then was *"got it. Approved"*.
+- During the power board's review the owner asked *"do we have modules that have no components other than the bus?"*. It
+  was answered (none: every board has a block page besides its bus page) and the question is not in `verdicts.md`; it
+  changed no page.
+
+Three controller rulings made during execution
+
+These were recorded only in a gitignored ledger; they are recorded here. Label for each: controller ruling (the owner may
+override), plan 2.
+
+- Bypass page caption (Task 6 follow-up). What: the stack's bypass block's caption is "Bypass relays", an override in
+  `STACK_PAGE_GROUPS` (`circuits/h7-seed-stack/drawing/networks.ts`), held by
+  `tests/circuits/h7-seed-stack-bypass.test.ts`. Why: the bench's caption, "Jacks and bypass relays", names the four audio
+  junctions J23-J26, which on the stack are on the controls board (decision 4), so the bench's caption would misstate the
+  page. Cost if wrong: a caption change and a redraw.
+- The io page's notes (Task 7 follow-up). What: the bench's pin 11 line ("Contract pin 11 USB_EN_N ...") is dropped from io,
+  and the ESD line reads "is open for the stack's panel jacks, on the controls board." in place of "is open for this
+  board's jacks."; the other bench lines are verbatim (`circuits/h7-seed-stack/drawing/io.ts`,
+  `tests/circuits/h7-seed-stack-drawing-circuit.test.ts`). Why: the bench's wording described the bench's single board; USB_EN_N
+  is not a net of the stack's io board (the seed board's page carries that line) and the jacks are on the controls board.
+  Cost if wrong: a note revert and a redraw.
+- The controls one-fit note (Task 2 review). What: the note omits the pedal's CONTROL-POSITION-VARIANTS row
+  (`controlsPageNote`, `circuits/h7-seed-stack/drawing/page-notes.ts`). Why: that row is about the pedal board's overlapping
+  pot and button footprints, not this board's. Cost if wrong: one line and a redraw.
