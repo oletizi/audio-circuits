@@ -22,6 +22,12 @@ kicad-cli 10.0.5, python3, the shared page tools under `draughting/pages/` and `
 **This is plan 2 of 5** (3 panel drawing and drilling template; 4 layouts and fab; 5 the rig). It ends when the owner
 has given a verdict on every page of every board.
 
+**Revised after the owner's review** (GitHub issue 41, "Stack plan 2 review - changes requested", against `33abc5dd`):
+Task 2 now proves each drawing network against plan 1's board network (review item 1); the MB2011 is drawn as the
+changeover switch it is, its rest terminal an unconnected pin (decision 11, Task 1; item 2); the seed board's
+declaration tables are made before Task 3 verifies its bus page, and every other board's bus page is verified in its own
+task once its tables exist (item 3). Each item was checked against the code before the plan was changed.
+
 ## Global Constraints
 
 - The circuit is the bench board's circuit (spec goal 1): the stack network stays canonically equal to the bench rig less
@@ -69,14 +75,25 @@ has given a verdict on every page of every board.
    model numbers the header).
 7. **The jack sleeve-normal pin (SN) is dropped from the ACJS-MV-5:** the part has no such contact (plan 1, decisions.md),
    the pin is on no net in every fit, and the symbol has no SN pin, so copperhead refuses the page with it. The stack's
-   equivalence test names this as the one difference and asserts each dropped pin was unconnected in the bench rig.
-8. **Pad names follow the symbol:** the stack's own footprints for ACJS-MV-5, ACJS-MV35-3 and MB2011 are renamed so each
-   pad carries the symbol's pin number (as the bench's SJ1-3523N does), so a board made from a page's netlist finds every
-   pad. The substitutions' `pads` maps become identity and a test holds every part's symbol pins to its footprint's pads.
+   equivalence test names this as one of the two representation changes (with decision 11's added pin) and asserts each
+   is unconnected.
+8. **Pad names follow the symbol:** each stack footprint's pad carries the symbol's pin number (as the bench's SJ1-3523N
+   does), so a board made from a page's netlist finds every pad. The ACJS-MV-5 and ACJS-MV35-3 footprints are renamed to
+   their symbols' pin numbers and their `pads` maps become identity. The MB2011 footprint is not renamed: its pads already
+   carry NKK's terminal numbers, which are `Switch:SW_SPDT`'s pin numbers (decision 11). A substitution's `pads` map is
+   then model pin to symbol pin number, which is also the footprint pad, and a test holds every symbol pin to a footprint
+   pad and every electrical footprint pad to a model pin.
 9. **Port names are the full net names** the model uses (`bypass_IN_TIP_L`, not `IN_TIP_L`), as the survey's trials used.
 10. **An explicitly empty project symbol library list is accepted.** No stack part uses one; the page tools refuse a
     module that exports none, which is a demand with no reason for this board. The tool learns to accept an explicit
     empty `PROJECT_SYMBOL_LIBRARIES = []` while still refusing a module that exports neither name.
+11. **The MB2011 is drawn as a changeover switch, `Switch:SW_SPDT`, with its rest terminal an unconnected pin.** The
+    button has three electrical terminals (NKK C75: 2 common, 2-3 at rest, 2-1 pressed) and its footprint has three pads.
+    `SW_Push` has two pins, so pad 3 would be reached by no model pin, which `tools/pcb/model-board.ts` (lines 152-158)
+    refuses, rightly: the rest terminal is a real contact, not a mounting lug, and it is not listed in `MECHANICAL_PADS`.
+    `SW_SPDT` (on disk: A pin 1, B pin 2 alone on one side, C pin 3) numbers its pins as NKK numbers the terminals. The
+    substituted part gains a model pin `3`, NC in every fit; model pin 1 (common) maps to `2`, pin 2 (pressed) to `1`.
+    This applies to both MB2011 substitutions (control buttons and footswitches).
 
 ## Review Focus
 
@@ -85,8 +102,9 @@ has given a verdict on every page of every board.
 2. **A port drawn with a name that differs from the header's label** opens the connection on the page while every count
    still passes: the round-trip test compares each board's `kicad-cli` export with its model network (every task that
    draws a board).
-3. **A symbol pin number with no matching footprint pad** builds a board that cannot be populated: Task 1's test holds
-   every stack part's symbol pin numbers to its footprint's pad names.
+3. **A symbol pin number with no matching footprint pad, or an electrical pad no pin reaches,** builds a board that
+   cannot be populated or carries an unchecked lead: Task 1's test holds every stack part's symbol pin numbers to its
+   footprint's pad names, and every electrical pad to a model pin.
 4. **A rail driven only from another board** fails ERC on a board alone: every board's root must show zero ERC errors
    with its declared PWR_FLAG homes (every board task), and the tables say why each flag is there.
 5. **A control position drawn with one fit only**: the controls test asserts both `panel_rv_pos<n>` and
@@ -97,30 +115,43 @@ has given a verdict on every page of every board.
 ### Task 1: The stack's parts ready to draw
 
 **Files:**
-- Modify: `circuits/h7-seed-stack/panel-parts.ts` (SN dropped from the ACJS-MV-5 substitution's part; identity `pads`)
+- Modify: `circuits/h7-seed-stack/panel-parts.ts` (SN dropped from the ACJS-MV-5 substitution's part; jack `pads`
+  identity; MB2011 symbol `Switch:SW_SPDT`, pin `3` added NC, `pads` `{ "1": "2", "2": "1", "3": "3" }`; the module
+  comment's "form only" sentence names the two representation changes)
 - Modify: `circuits/h7-seed-stack/footprints.pretty/Jack_6.35mm_Amphenol_ACJS-MV-5_Vertical.kicad_mod`,
-  `Jack_3.5mm_Amphenol_ACJS-MV35-3_Vertical.kicad_mod`, `SW_NKK_MB2011_StraightPC.kicad_mod` (pad names only)
-- Modify: `tests/circuits/h7-seed-stack.test.ts` (the named difference)
+  `Jack_3.5mm_Amphenol_ACJS-MV35-3_Vertical.kicad_mod` (pad names only; the MB2011 footprint is unchanged)
+- Modify: `tests/circuits/h7-seed-stack.test.ts` (the named representation changes)
 - Create: `tests/circuits/h7-seed-stack-symbol-pads.test.ts`
 - Modify: `docs/h7-seed-stack/decisions.md`
 
 **Interfaces:**
-- Produces: `STACK_DROPPED_PINS: readonly { componentMpn: string; pin: string }[]` exported from `panel-parts.ts`
-  (one entry: ACJS-MV-5, `SN`).
+- Produces: `STACK_REPRESENTATION_CHANGES: readonly { componentMpn: string; pin: string; change: "dropped" | "added" }[]`
+  exported from `panel-parts.ts`: ACJS-MV-5 `SN` dropped; MB2011SS1G03 `3` added. Both are NC-only: the pin is
+  unconnected before (dropped) or after (added) in every fit.
+- Produces: the rule that a substituted part's symbol pin number for a model pin is its substitution's `pads[pin]`; any
+  other part's comes from the bench's `PIN_NUMBERS`. Task 2's `STACK_PIN_NUMBERS` follows it.
 
-- [ ] **Step 1: Write the failing tests.** In `h7-seed-stack-symbol-pads.test.ts`: for every component of
+- [ ] **Step 1: Write the failing tests.** In `h7-seed-stack-symbol-pads.test.ts`, for every component of
   `h7SeedStack(fits)` over both extreme fits (`CONTROL_FIT_COMBINATIONS[0]` and `[63]`) whose footprint is in
-  `h7_seed_stack:`, every symbol pin number the page will carry (`pinNumberFor` through the bench's `PIN_NUMBERS`, which the stack takes unchanged in Task 2)
-  is a pad name in the footprint file (read with the repository's footprint pad reader, `lib/kicad/footprint-pads.ts`);
-  and every symbol pin of the part's `part.symbol` (read from the KiCad library on disk) maps to a model pin. Negative
-  control: an ACJS-MV-5 footprint text with pad `3` where `T` is expected is reported. In `h7-seed-stack.test.ts`: the
-  canonical comparison removes exactly the pins in `STACK_DROPPED_PINS`, and asserts each was `NC` in
-  `canonicalNetwork(benchRig(fits))` for every fit.
+  `h7_seed_stack:`:
+  - every symbol pin number the page will carry (by the rule above) is a pad name in the footprint file (read with
+    `lib/kicad/footprint-pads.ts`);
+  - every symbol pin of the part's `part.symbol` (read from the KiCad library on disk) maps to a model pin;
+  - every numbered footprint pad not listed in `MECHANICAL_PADS` is reached by a model pin (NC counts), the rule
+    `tools/pcb/model-board.ts` applies at lines 152-158; for every stack board and both extreme fits, that adapter itself
+    accepts every `h7_seed_stack:` component.
+
+  Negative controls: an ACJS-MV-5 footprint text with pad `3` where `T` is expected is reported; an MB2011 part given
+  `Switch:SW_Push` with pins `1` and `2` only is reported for pad `3`. In `h7-seed-stack.test.ts`: the canonical
+  comparison against `canonicalNetwork(benchRig(fits))` removes exactly the dropped pins and ignores exactly the added
+  pins in `STACK_REPRESENTATION_CHANGES`, and asserts each was (dropped) or is (added) `NC` for every fit. Negative
+  control: a copy of the stack network with one MB2011's pin `3` put on its common net fails the comparison.
 - [ ] **Step 2: Run, expect FAIL** (`bun test tests/circuits/h7-seed-stack-symbol-pads.test.ts tests/circuits/h7-seed-stack.test.ts`).
-- [ ] **Step 3: Implement.** Rename the three footprints' pads to the symbol's pin numbers (ACJS-MV-5: S, TN, T, R, RN;
-  ACJS-MV35-3: S, T, R; MB2011: COM terminal `1`, pressed terminal `2`, rest terminal `3` kept, on no net); set the
-  substitutions' `pads` to identity; drop `SN` from the substituted jack parts in `applySubstitutions`. Record decisions
-  7 and 8 in `decisions.md`, replacing the "Open: the symbol has no SN pin" line.
+- [ ] **Step 3: Implement.** Rename the two jack footprints' pads to the symbol's pin numbers (ACJS-MV-5: S, TN, T, R, RN;
+  ACJS-MV35-3: S, T, R) and set their `pads` to identity; give both MB2011 substitutions decision 11's symbol, pin and
+  `pads`; drop `SN` from the substituted jack parts and add pin `3` (NC) to the substituted buttons in
+  `applySubstitutions`. Read `SW_SPDT`'s pin numbers from `Switch.kicad_sym` on disk in the test rather than restating
+  them. Record decisions 7, 8 and 11 in `decisions.md`, replacing the "Open: the symbol has no SN pin" line.
 - [ ] **Step 4: Run, expect PASS**; then the plan 1 stack tests (`bun test tests/circuits/h7-seed-stack tests/stack`).
 - [ ] **Step 5: Commit and push** (guard first).
 
@@ -141,7 +172,7 @@ has given a verdict on every page of every board.
 - Produces: `drawnBoardNetwork(board: StackBoard): Network` (controls: the union over all fits; every component in a
   block; the header in block `bus`; controls' moved connectors in block `connectors`; each block's ports = the nets it
   shares with another block on that board or with the bus, full net names); `STACK_DESIGNATORS`,
-  `STACK_PIN_NUMBERS`; `STACK_PAGE_GROUPS` (one caption per block, the bench's captions where the block is the bench's,
+  `STACK_PIN_NUMBERS` (Task 1's rule); `STACK_PAGE_GROUPS` (one caption per block, the bench's captions where the block is the bench's,
   plus `bus` and `connectors`). Each `drawing/<board>.ts` exports the zero-argument builder named in its
   `perfboard.json`, `drawingPages()`, `DESIGNATORS`, `PIN_NUMBERS`, `PROJECT_SYMBOL_LIBRARIES = []`, `PAGE_NOTES` (seed:
   the bench's pin 11 note; io: the bench's USB notes; controls `panel`: the one-fit note, worded as the pedal's).
@@ -158,6 +189,16 @@ has given a verdict on every page of every board.
   `drafted/h7-seed-bench/h7-seed-bench/repair/<block>/intent.json` byte for byte. For decision 10: a module exporting
   `PROJECT_SYMBOL_LIBRARIES = []` is accepted and one exporting neither name is still refused (a test beside the tool's
   existing tests).
+
+  **The drawing network says plan 1's circuit** (separate from the model-to-sheet checks, which compare a sheet with
+  this same drawing network and so cannot catch an error made here). For every fit in `CONTROL_FIT_COMBINATIONS` and every
+  board, compare `drawnBoardNetwork(b)` with `boardNetwork(fits, b)`: the same components (id, kind, MPN, value,
+  functional parameters such as taper and contacts) and the same connections (the partition of component pins into nets,
+  `NC` included, and every bus net by name). Block membership, block ports, port names and designators are not compared;
+  nothing else is excused. For controls, project the union onto each fit first (keep the components that fit's
+  `boardNetwork` holds, and their pins), and separately assert the union's component ids are exactly the union of the 64
+  fits' ids. Negative controls, on a transformed board (power): a drawing network with one component removed, and one
+  with one pin moved to another net, each fail the comparison.
 - [ ] **Step 2: Run, expect FAIL.**
 - [ ] **Step 3: Implement** the files above. The controls union takes each component id once and refuses a component
   whose definition differs between fits (none does, measured in the survey).
@@ -173,12 +214,21 @@ has given a verdict on every page of every board.
 **Files:**
 - Create: `drafted/h7-seed-stack/bus-page/layout.py`, `02-wire.py`, `README.md` (the shared repair; each board's replay
   runs it)
+- Create: the seed board's declaration tables, `drafted/h7-seed-stack/h7-seed-stack-seed/repair/tools/pwr-flag-homes.ts`,
+  `cross-page-drivers.ts`, `erc-allowances.ts` (copied from the bench's and edited for the seed board)
 
+`verify.sh` reads the board's three declaration tables first (`draughting/pages/tables.ts`) and refuses a board without
+them; that refusal stays. So this task makes the seed board's tables before verifying its bus page, and every other
+board's bus page is verified in that board's own task, after its tables exist (Tasks 4-8, step 2).
+
+- [ ] **Step 0:** Write the seed board's three tables. Each entry says in a comment why this board needs it; a table with
+  no entries says why it has none. An empty table is a declaration, not a default.
 - [ ] **Step 1:** From the seed board's `bus` draft (Task 2, step 5), write `layout.py` (the two header parts and their
   labels; reserved pins with no-connects) and `02-wire.py` through `draughting/pages/page.py`, following the bench seed
   page's socket arrangement (`drafted/h7-seed-bench/h7-seed-bench/repair/seed/layout.py`), two label columns per part.
-- [ ] **Step 2:** Apply on every board's bus draft with the bench's block steps (`repair/replay.sh` step 3's order);
-  `sh draughting/pages/verify.sh <dir> bus <sheet>` passes on each; the resulting sheets differ only in their title.
+- [ ] **Step 2:** Apply on every board's bus draft with the bench's block steps (`repair/replay.sh` step 3's order); the
+  resulting sheets differ only in their title (compared as text with the title line removed).
+  `sh draughting/pages/verify.sh <seed dir> bus <sheet>` passes on the seed board's.
 - [ ] **Step 3:** Render the bus page (`kicad-cli`); the measurement set from the skill before and after, in the report.
 - [ ] **Step 4: Commit and push.** The page goes to the owner with its board (Tasks 4-8).
 
@@ -197,8 +247,9 @@ gains `sch` and `netlist`; `tests/fixtures/h7-seed-stack-<b>.net`; `tests/circui
   (every sheet's sha256 against `RECORD.md`, every model component drawn once on its own block's sheet, none on the
   root), plus: every bus net is a label on the bus page and a pin of the root's bus sheet. The `RECORD.md` sheet table
   uses the three-column form `drafted-project.ts:72` parses; status lives in a separate table.
-- [ ] **Step 2: Repair each block page** from its draft with the bench's scripts copied into `repair/<block>/` and
-  edited as listed below; `verify.sh` passes on each.
+- [ ] **Step 2: Write the board's three declaration tables first** (as Task 3, step 0; the seed board's already exist),
+  then **repair each block page** from its draft with the bench's scripts copied into `repair/<block>/` and edited as
+  listed below, the bus page by Task 3's shared scripts; `verify.sh` passes on each page, the bus page included.
 - [ ] **Step 3: The root:** `assemble-root.ts blank` and `ops`, `root-flags.ts` with the board's `pwr-flag-homes.ts`,
   `root_flag_refs.py`, `root_pin_justify.py`; `verify-root.sh` passes; `root_erc.py` reports no ERC error. Each PWR_FLAG
   home and each ERC allowance says in a comment why the net needs it on this board alone.
@@ -220,12 +271,14 @@ Per board:
 - **Task 7: io.** The bench's scripts less J35, J36, J37 and J19; the thirteen EXP, MIDI and USB nets end in port labels,
   and the regions they ran through are rewired.
 - **Task 8: controls.** `panel`: the box version's panel scripts (`drafted/h7-seed-prototype/h7-seed-prototype/repair/panel/`,
-  which draw both fits at RV5-RV10 and SW1-SW8) less its footswitch headers J12-J15, with the one-fit note; `connectors`:
+  which draw both fits at RV5-RV10 and SW1-SW8) less its footswitch headers J12-J15, with the one-fit note. Those scripts
+  place `SW_Push`; the stack's buttons are `SW_SPDT` (decision 11), so each switch's placement and wiring is redone for
+  that symbol, its pin 3 carrying a no-connect marker; `connectors`:
   laid out fresh from its draft (J3, J4-J7, J16-J18, J19). The `fp-lib-table` names `h7_seed_stack`.
 
 ### Task 9: Close the plan
 
-- [ ] **Step 1:** `docs/h7-seed-stack/decisions.md` gains a "Schematics" section: decisions 1-10 above as ruled, each
+- [ ] **Step 1:** `docs/h7-seed-stack/decisions.md` gains a "Schematics" section: decisions 1-11 above as ruled, each
   board's page set, and what any owner verdict changed.
 - [ ] **Step 2:** The full suite (`bun test --timeout 60000`, detached) passes with the baseline skip count; the guard
   exits 0.
