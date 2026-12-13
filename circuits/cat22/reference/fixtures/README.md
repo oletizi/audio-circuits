@@ -29,6 +29,7 @@ For C3, C4 and C6, `measurementCommit` is the launch commit of the large-signal 
 | `C6.json` | Detector timing after a level step (afterDrive basis) | transient, level step | 4 (2 variants × 2 frequencies) | ±10% model agreement, valid afterDrive t10/t90 times (non-null cells); stock and studio trick | approved | 98fa6eba | 9b8b2865 |
 | `gain-stage.json` | Gain-stage sweep: gain from each band's stimulus node to its compressor output net against forced control voltage and level | transient, settled | 7 (band and frequency: 1 at 100 and 1000 Hz, 2 at 1000 Hz, 3 at 1000 and 5000 Hz, 4 at 1000 and 15000 Hz) | fitting data; no tolerance | fitting data | 61ef8ee1 | e5d33dda |
 | `gain-stage-range.json` | Gain-stage control-voltage range: small-signal gain at 1 kHz and FET Vgs against forced control voltage | small-signal AC | 4 (one per band) | fitting data; no tolerance | fitting data | 61ef8ee1 | e5d33dda |
+| `control-voltage.json` | Control-line voltage in the running card (closed loop) at 1 kHz, zero signal and -45, -40 and -30 dBV at pin 10, with the compressor and pin-4 gains | transient, settled | 4 (one per band) | diagnostic; no tolerance | diagnostic | d16cd3d2 | 643b294a |
 
 The full commits: 9b8b286566ce41052b718b1725ff3f7fbf88e7e9 (writer for every fixture, and the
 measurement commit of C1, C2 and C5) and 98fa6eba2085f4224e50449ffa2fef5b3e5276f0 (launch commit
@@ -40,6 +41,12 @@ gain-stage run, and the commit of every range file) and e5d33ddaf3f8ce540356a0dd
 (writer). The data rows are the same as at the first writer commit c8ecb26d; only writerCommit,
 levelReference, method.stimulus and the notes changed. The range series are in their own file because a range series and its band's 1 kHz
 sweep series carry the same variant and coordinates, which one fixture may not hold twice.
+
+The control-voltage fixture: d16cd3d2d64d2488fa3bcd2860ccd51ac9e3a014 (launch commit of the
+control-voltage run, carried by all four logs) and 643b294aa64079a26a36c1ef2adb7bb96cd8f776
+(writer). It is **diagnostic (not fitting data, not an acceptance curve)**, with no tolerance.
+Its published C3 gains are pinned to C3.json's blob at the launch commit (in its notes). Its
+report is `docs/cat22/control-voltage.md`.
 
 Notes on reading them:
 
@@ -73,6 +80,9 @@ None. Every point settled under the 0.2% two-window rule:
 
 C1, C2 and C5 are small-signal AC or derived from it, and have no settling.
 
+control-voltage: all four runs settled under its own rule (C3's rule on pin 4 and a 1 mV
+control-mean agreement over 100-cycle windows, decision 3 of its plan); 0 unsettled.
+
 ## Regenerating
 
 The writers refuse a dirty tree under `circuits/`, `lib/` and `tools/cat22-reference/` (this
@@ -105,6 +115,15 @@ measurement manifest differs from the current files.
    ```
    bun tools/cat22-reference/write-gain-stage.ts
    bun tools/cat22-reference/report-gain-stage.ts
+   ```
+
+5. The control-voltage fixture, from the finished run in `build/cat22-reference/control-voltage/`
+   (plan `docs/superpowers/plans/2026-12-12-cat22-control-voltage.md`), and its deck-identity
+   check against C3's measurement commit:
+
+   ```
+   bun tools/cat22-reference/write-control-voltage.ts
+   bash tools/cat22-reference/historical-deck.sh
    ```
 
 The sensitivity record and the refined G4 sweep are not fixtures. They are in `docs/cat22/data/`

@@ -27,6 +27,15 @@ describe("written fixtures", () => {
     })
   }
 
+  test("control-voltage.json validates as diagnostic data with no tolerance", () => {
+    const fixture = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, "control-voltage.json"), "utf8")))
+    expect(fixture.curve).toBe("control-voltage")
+    expect(fixture.provenance.validationClass).toBe("diagnostic (not fitting data, not an acceptance curve)")
+    expect(fixture.tolerances).toEqual([])
+    expect(fixture.series.map((s) => [s.variant, s.coordinates.band, s.coordinates.frequencyHz, s.rows.length]))
+      .toEqual([1, 2, 3, 4].map((b) => ["stock", b, 1000, 4]))
+  })
+
   test("C5 carries its C3 check, not the pending note", () => {
     const fixture = validateFixture(JSON.parse(fs.readFileSync(path.join(DIR, "C5.json"), "utf8")))
     expect(fixture.notes).not.toContain("C3 check pending")

@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { afterAll, describe, expect, test } from "bun:test"
+import { readFileSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import { DIAGNOSTIC_CLASS, findSeries, validateFixture } from "../../circuits/cat22/reference/format.ts"
 import type { Analysis, Cell, Fixture, FixtureSeries } from "../../circuits/cat22/reference/format.ts"
@@ -11,6 +10,9 @@ import type { BandStopMeasure, ControlVoltageRun, StopRecord } from "../../tools
 import { GAIN_STAGE_BANDS } from "../../tools/cat22-reference/gain-stage-deck.ts"
 import { c3StopSettings } from "../../tools/cat22-reference/historical-deck.ts"
 import { measurementManifest } from "../../tools/cat22-reference/job-log.ts"
+import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
+
+afterAll(cleanUpTempScratch)
 
 // The launch commit of the real run: C3.json's blob there is the pinned artifact.
 const LAUNCH = "d16cd3d2d64d2488fa3bcd2860ccd51ac9e3a014"
@@ -64,7 +66,7 @@ function defaults(run: ControlVoltageRun): LogSpec {
 }
 
 function writeRun(override: (run: ControlVoltageRun) => Partial<LogSpec> = () => ({})): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "cat22-control-voltage-"))
+  const dir = freshTempScratch("cat22-control-voltage-fixture-")
   for (const run of planControlVoltageRuns()) {
     const spec = { ...defaults(run), ...override(run) }
     const file = path.join(dir, path.basename(controlVoltageLogPath(run)))
