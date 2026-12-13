@@ -5385,3 +5385,138 @@ What it binds:
   until the board places, which G333 found it does not with through-hole parts.
 - Nothing in circuits/h7-seed-prototype, drafted/h7-seed-prototype, boards/h7-seed-prototype or
   docs/h7-seed-prototype changed for this.
+
+### G348 - OWNER DECLINATION, 2026-12-04: the ground pour sitting under all four mounting washers is NOT a question for this board, because it is a prototype
+
+**NUMBERED G340 UNTIL 2026-12-12.** It was written on the `feature/pt2399-core`
+branch while a second branch independently took G340, G341 and G342 for the h7
+Seed bench board; the collision surfaced when the branches merged, and these
+three entries moved to G348, G349 and G350. A `G340` in a commit message from
+that branch means this entry. Nothing about the decision changed and his words
+are untouched.
+
+> *"don't worry about washer clearance for this prototype board"*
+
+**What was put to him.** The generated build guide reports, as a measurement,
+that copper comes 1.85 mm from each of the four hole centres against a 3.5 mm
+washer radius - so the B.Cu ground pour lies 1.65 mm inside the washer at all
+four holes. It is under solder mask rather than bare: the mask opening at each
+hole is 3.2 mm against a 3.2 mm drill at `pad_to_mask_clearance 0`, so nothing
+but the hole itself is uncovered. The guide stated the figures and the choice
+they imply - a washer bearing on mask over the ground plane is a
+chassis-to-ground bond waiting to happen if the mask ever wears through, wanted
+if the enclosure is meant to be bonded and not wanted if it is meant to be
+isolated - and gave no verdict, because that is his.
+
+**What the declination covers, and what it does not.** It is scoped to THIS
+board, by the reason he gave: it is a prototype. It is the same reason he gave
+in **G312** for taking the standard M3 hole on this board - *"It doesn't matter
+that much. I have both sizes and this is for prototyping"* - and it is the
+second time that reason has settled a mounting-hardware question here. It is
+NOT a ruling that pour-to-washer clearance never matters, and it is NOT
+permission for a tool to stop measuring it: the measurement is cheap, it is
+already taken on every run, and a board destined for an enclosure is a
+different question he has not been asked.
+
+**What this does to the artifacts.** Nothing is gated on it, so nothing
+unblocks. `tests/pcb/settled-mounting-holes.test.ts` keeps re-measuring the
+four clearances on every run and keeps asserting nothing about whether they are
+acceptable. The build guide keeps printing the figures, and now prints this
+declination beside them, so the next person to read it does not re-raise a
+question he has answered - which is the whole reason an owner declination is
+the one thing still recorded in this file.
+
+**What would REOPEN it** this circuit going into an enclosure, or any board
+whose pour-to-washer geometry he has not been shown. A declination on a
+prototype is not a standing rule, and **CLAUDE.md** is explicit that *"a
+question he declined is not a closed question, but nobody asks him again
+unprompted."*
+
+### G349 - OWNER DECISION, 2026-12-10: pushing the PT2399 past its recommended operating conditions is part of the experiment, so the resistance floor is a control and not a chosen value
+
+**NUMBERED G341 UNTIL 2026-12-12**, for the reason **G348** records.
+
+Asked which of the three pin-6 resistance floors should bind the bench
+experiment that drives pin 6 - 9.2 kOhm from the recommended operating
+conditions, 2 kOhm from the ElectroSmash analysis, or 1 kOhm from the
+datasheet's note 5 - he declined the premise of the question:
+
+> *"I want to be able to push the chip to its limits in breadboard testing...
+> that's part of the experiment"*
+
+**WHAT IT DECIDES.** Not a value. It rules that the design must not pick a
+floor at all, because the frontier is the thing being explored. R_sense in
+`circuits/vco-current-drive/` is therefore a fixed 1K2 at 1 percent in series
+with a 20K pot (RANGE), spanning a controlled fast end of 46.5 ms to 224.6 ms -
+from 2.95 times the datasheet's 5 MHz clock ceiling down to inside it.
+
+**AND IT SEPARATES TWO BOUNDS THE QUESTION HAD CONFLATED, which is the part
+worth keeping.** `docs/pt2399-core/DATASHEET.md` carries both figures but they
+are not the same kind of limit. 9.2 kOhm follows from the recommended operating
+conditions and the clock ceiling: under it the part is out of spec, with rising
+THD and noise, which is the territory he is asking for. 1 kOhm is note 5 and is
+about **latch-up at power-on** - not degraded performance but a part that may
+not start. So his ruling turns the first into a knob and leaves the second
+enforced in copper. The 1 percent tolerance on the fixed resistor is there
+because it is the only part holding that bound: worst case it keeps pin 6 at
+1158 Ohm, 16 percent clear.
+
+**WHAT IT DOES NOT LICENSE.** Driving current *into* pin 6. A builder check on
+2026-12-10 found that the design's previous revision did that by accident over
+half of its control range, through a forward-biased base-collector junction,
+and `DATASHEET.md` records that pin 6's direction of programming is NOT STATED
+and that it has no maximum current figure. That fault is bounded to about 22 uA
+by a 47K base resistor and a V_ctrl clamp, and the clamp holds at every RANGE
+setting. **Exploring that direction deliberately, from a current-limited
+source, is a separate experiment he has not asked for and the design forbids.**
+
+**WHAT WOULD SETTLE THE REST.** Two further limits are undesigned, and the
+first bears on every value: Vcc is specified 4.5 / 5 / 5.5 V, and because pin
+2's REF is VCC/2, moving Vcc moves pin 6's voltage and rescales every current
+in the RANGE table. The design is sized from a 2.5 V figure the manufacturer
+does not state. A measurement on the fabricated board - pin 6 loaded and
+unloaded, and its I-V behaviour in both directions - is the open owner question
+that remains, recorded in
+`docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`.
+
+### G350 - OWNER DECISION, 2026-12-12: *"looks good"* is approval, so the two off-board experiment pages may be printed and built from
+
+**NUMBERED G342 UNTIL 2026-12-12**, for the reason **G348** records. The h7 Seed
+bench board's own `G342` - a declination about vias, written the same week on
+the other branch - is a different decision entirely.
+
+Asked whether *"looks good"* - his verbatim verdict of 2026-12-11 on the
+`cmos-chaos-lfo` and `vco-current-drive` schematic pages - carries what the
+2026-10-29 ruling gave *"serviceable"* and *"MUUUUCH better"*, namely approval
+sufficient to print those pages in a build guide and build from them:
+
+> *"looks good means approved"*
+
+**WHAT IT DECIDES.** The two pages recorded at
+`docs/schematic/verdicts.md` - `cmos-chaos-lfo.kicad_sch` sha256
+`f04f6f23...` and `vco-current-drive.kicad_sch` sha256 `d6a7171a...` - are
+approved, and the bench build packet may print them for him to build from.
+
+**IT IS HIS OWN NAMING OF HIS OWN WORDS, WHICH IS THE ONLY WAY THIS QUESTION
+COULD BE ANSWERED.** `EVALUATING-DRAWINGS.md` §5 says approval is state the
+reviewer writes and is never derived, and `docs/schematic/verdicts.md` says in
+terms that an agent reasoning about whether some new phrase amounts to approval
+*"has the answer already - it does not, and the question goes to him."* So the
+question went to him and this is the answer. **It is not a decision procedure an
+agent may now run.** The 2026-10-29 parenthesis - *"do not generalize this into
+a dumb rule"* - still binds for every phrase he has not named, and this entry
+adds exactly one phrase to the set he has.
+
+**WHAT IT DOES NOT DECIDE.** It is a verdict on two drawings and not a clearance
+of either circuit: both experiments are unbuilt and unmeasured, and it closes no
+bench check. It settles neither open owner question - how far R9 may go down, and
+whether the first bench measurement may run on his fabricated board (**G349**,
+and
+`docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`).
+
+**THE CROPS.** The eight region crops of each page went out on 2026-12-11 *after*
+the verdict, which the verdicts record states plainly is a defect in the handover
+- all three repairs that loop made were invisible at whole-page zoom. They were
+sent carrying only the question of whether the verdict still stands. He answered
+after they were sent and did not withdraw it. **That the verdict stands rests on
+his words, not on any check or on the absence of a reply.**

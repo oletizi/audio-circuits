@@ -29,8 +29,17 @@ approval for the purpose of printing those pages in a build guide:
 > *"If I have seen them and said they are acceptable, then that counts as
 > approval (in THIS case - **do not generalize this into a dumb rule**)"*
 
-**So all four of the pages below that carry a positive verdict are approved**, and
+**So the pages he had looked at and called acceptable by that date are approved**, and
 `pultec-low-boost` and `pultec-low-cut` are approved on those words.
+
+**THAT SENTENCE READ "all four of the pages below that carry a positive verdict" UNTIL
+2026-12-11, AND IT HAD GONE STALE IN THE WAY THIS PROJECT KEEPS FINDING.** It was true when four
+entries existed. More have been added since, several of them positive, so as written it both
+undercounted the positive verdicts and silently widened a ruling he had scoped to the drawings in
+front of him. **The scope is the entries dated on or before 2026-10-29 - read them, do not count
+them from here**, and the paragraph below is the authority on the scope, not this one. A figure in
+prose is a transcription with a date on it; a figure that is also a ruling's scope is worse, because
+going stale widens the ruling.
 
 **THE PARENTHESIS IS PART OF THE RULING AND BINDS AS HARD AS THE REST OF IT.**
 Nothing here says that a reviewer's approval of a drawing can be inferred from
@@ -43,6 +52,15 @@ has the answer already - it does not, and the question goes to him.**
 
 This is the fourth time a single verdict of his has invited promotion into a
 decision procedure. The other three were struck.
+
+**AND THE SET HE HAS NAMED GREW BY ONE PHRASE ON 2026-12-12, which is the only
+way it can grow.** Asked whether *"looks good"* carried the same thing, he said
+*"looks good means approved"* (`docs/known-gaps.md` **G350**), and the two
+off-board experiment pages recorded below are approved on those words. **That is
+one more phrase in the set, not a procedure for the next phrase**: the
+parenthesis above binds, §5 is unamended, and an agent weighing some new wording
+of his still has its answer - it does not amount to approval, and the question
+goes to him.
 
 **The hash is of the sheet, which is the binding.** The render is evidence and
 not a binding, and the one measured render digest that would be a second binding
@@ -1100,6 +1118,60 @@ controller rulings R37a-R37l (`docs/h7-seed-bench/decisions.md` CR-BENCH-G343) t
 on any drawing, since none exists. His decision on SchGen that followed is
 `docs/known-gaps.md` **G310**, and the findings are
 `docs/research/2026-11-09-schgen-drawing-trial.md`.
+
+---
+
+## cmos-chaos-lfo and vco-current-drive, the first two off-board bench experiments, copperhead drafts repaired with akcli
+
+- **Sheets:**
+  - `drafted/cmos-chaos-lfo/cmos-chaos-lfo/cmos-chaos-lfo.kicad_sch` sha256
+    `f04f6f23290be4fe0aff7bdd85f718f55ca610f5bdaf66780955587f14b2b808`, with its
+    `cmos-chaos-lfo.kicad_pro` sha256
+    `7011de249772b66b3fa6c55daa8cb44b4310b741aec6fc81ac3e7d2620b6dfa9` (committed by `e2a4edd3`)
+  - `drafted/vco-current-drive/vco-current-drive/vco-current-drive.kicad_sch` sha256
+    `d6a7171a21e01b2bec57eed82b095d64b2068067f96657ad4980b6c06ac60b96`, with its
+    `vco-current-drive.kicad_pro` sha256
+    `b072128bfcdf39caf5d8a7d478b0c074ef2c0fa1bcfb317ac26b642910cdafdd` (committed by `3e5c04cd`)
+- **Produced by** the off-board experiments plan's Task 9: one copperhead intent per circuit, from each circuit's own
+  `*.drawing.ts` (`circuits/cmos-chaos-lfo/cmos-chaos-lfo.drawing.ts` and
+  `circuits/vco-current-drive/vco-current-drive.drawing.ts`), drafted through `tools/draught/draw-sheet.ts`'s
+  `draftRenderMeasure` - copperhead, then `repaperToUSLetter`, then `kicad-cli`, then the measurement suite with
+  `selftest.py` first - and each draft repaired with akcli op-lists and literal text edits. **Neither circuit is a
+  board**: there is no `perfboard.json` for either and `make draw` was not used, because declaring these experiments
+  boards would add two entries to the repository's board set that every board-enumerating sweep then sees. Each page's
+  `RECORD.md` and `repair/` carry the detail, and each `repair/replay.sh` reaches the sha256 above byte for byte.
+- **Shown** 2026-12-11, both renders in one message carrying only the question *"Do you give a verdict on either
+  page?"*, with no summary and no measurements ahead of them:
+  - `cmos-chaos-lfo.png` sha256 `940e4bffba20052b625d9b27e86d85f645bd321e1bc0741df7b4c27a50afa49a`
+  - `vco-current-drive.png` sha256 `214d790c7dbea6e79fcdca5babea48622f6af705de4ba159f94e454ff2f7db09`
+
+  No sheet changed between showing and verdict - checked by sha256, working tree clean at `3e5c04cd`.
+- **Verdict, verbatim** (2026-12-11): *"looks good"*, read as covering both pages, which were shown together in one
+  message. The same reading was recorded for *"schematics approved"* over the fourteen h7-seed-bench sheets.
+- **THE CROPS WENT OUT AFTER THE VERDICT, NOT WITH THE RENDERS, AND THAT IS A DEFECT IN THE HANDOVER.**
+  `TOOLING.md` step 6 requires *"the page, the crops of every region you changed, and the question"*; he was sent the
+  two whole-page PNGs and nothing else. **Both records state that all three repairs this loop made were invisible at
+  whole-page zoom and were found only in a crop** (LFO `RECORD.md:151`, VCO `RECORD.md:155`) - which is
+  `EVALUATING-DRAWINGS.md` P4's lamp-post problem, and it means the verdict above was given on a view that could not
+  resolve what had been changed. The eight region crops produced by each page's own `repair/crop.sh` were sent on
+  2026-12-11 after the verdict, carrying only the question of whether it still stands. Found by the task reviewer,
+  not by the writer of this entry.
+
+- **Approval, verbatim** (2026-12-12): *"looks good means approved"*. **So both pages above are approved, and may be
+  printed and built from.** Recorded in full as `docs/known-gaps.md` **G350**. The question this entry put to him was
+  whether *"looks good"* carries what the 2026-10-29 ruling gave *"serviceable"* and *"MUUUUCH better"*; it was put to
+  him rather than inferred here, because this file is explicit that an agent reasoning about whether a new phrase
+  amounts to approval already has its answer. **It adds one phrase to the set he has named and is not a test to run on
+  the next one** - the 2026-10-29 parenthesis still binds. He answered after the eight crops had gone out and did not
+  withdraw the verdict; that it stands rests on his words, not on a check and not on the absence of a reply.
+
+**WHAT THIS ENTRY DOES NOT CLAIM, STARTING WITH THE WORD IT DOES NOT USE.** His words are recorded and no
+agent-chosen state word stands in for them, per this file's vocabulary section. The approval above is quoted, not
+normalised into a status.
+
+**And it is a verdict on two drawings, not a clearance of either circuit.** Both experiments are unbuilt and
+unmeasured. It settles neither open owner question (how far R9 may go, and whether the first bench measurement may run
+on his fabricated board), and it closes no bench check.
 
 ---
 

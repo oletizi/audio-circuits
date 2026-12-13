@@ -39,6 +39,7 @@ PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --f
 .PHONY: pcb-run pcb-render pcb-fab
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
+.PHONY: build-guide-pt2399-core check-build-guide-pt2399-core
 
 # The headless Tools > Update PCB from Schematic (tools/pcb/update-from-schematic.ts):
 # puts every schematic component on the board, with its fields, its schematic
@@ -306,6 +307,32 @@ pcb-run:
 pcb-render:
 	@test -n "$(SEEDS)" || { echo 'pcb-render needs SEEDS, the runs to render, e.g. make pcb-render SEEDS="1 2"' >&2; exit 2; }
 	@bun "$(PCB_REPO_ROOT)/tools/pcb/render-board.ts" "$(CURDIR)" $(SEEDS)
+
+# THE BUILD GUIDE FOR THE FABRICATED BOARD: docs/pt2399-core/BUILD.md, written
+# from circuits/pt2399-core/pt2399-core.kicad_pcb and the circuit model on every
+# run. The document IS committed because it is what a person reads away from a
+# checkout; the check target below is what keeps it honest, and
+# tests/pcb/build-guide.test.ts runs the same comparison in the suite.
+#
+# AND THE PRINTABLE PACKET, which is the thing a person actually carries to the
+# bench: build/pcb/pt2399-core/guide.pdf, one document with the board drawing
+# and a tickable checklist in it, printed the way the stripboard packets are.
+# The owner, on those: "merge them. I want a single printable document".
+#
+# NONE OF THE PACKET IS COMMITTED, and that is why it is one target writing two
+# destinations. kicad-cli and the HTML-to-PDF converter both stamp a creation
+# date into what they write, so a committed PDF would come back modified on
+# every regeneration - the same trap make/board.mk records for the netlist
+# export - and the whole packet regenerates in seconds from a committed board.
+# It lands in the git-ignored build/ beside the stripboard build packets.
+build-guide-pt2399-core:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/build-guide-cli.ts" \
+	    --packet "$(PCB_REPO_ROOT)/build/pcb/pt2399-core"
+
+# Exits 3 when the committed guide is no longer what the board says - a hand
+# edit to the document, or a board edit nobody regenerated behind.
+check-build-guide-pt2399-core:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/build-guide-cli.ts" --check
 
 # THE FABRICATION PACKAGE OF THE LAYOUT THE OWNER APPROVED (tools/pcb/fab-export.ts, h7 Seed bench board plan Task 11):
 # the board LAYOUT-APPROVAL.md's kicad-pcb row names - not the seed board beside it - exported only after every row of
