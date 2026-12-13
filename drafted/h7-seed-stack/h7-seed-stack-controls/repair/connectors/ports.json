@@ -1,0 +1,151 @@
+[
+ {
+  "name": "GND",
+  "pins": [
+   "J16.S",
+   "J17.S",
+   "J19.A1",
+   "J19.A12",
+   "J19.B1",
+   "J19.B12",
+   "J3.1",
+   "J4.S",
+   "J5.S",
+   "J6.S",
+   "J7.S"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "bypass_IN_TIP_L",
+  "pins": [
+   "J4.T",
+   "J5.TN"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "bypass_IN_TIP_R",
+  "pins": [
+   "J5.T"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "bypass_OUT_JACK_L",
+  "pins": [
+   "J6.T"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "bypass_OUT_JACK_R",
+  "pins": [
+   "J7.T"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_EXP_RING",
+  "pins": [
+   "J16.R"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_EXP_RN",
+  "pins": [
+   "J16.RN"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_EXP_TIP_J",
+  "pins": [
+   "J16.T"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_MIDI_IN_RING",
+  "pins": [
+   "J18.R"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_MIDI_IN_TIP",
+  "pins": [
+   "J18.T"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_MIDI_OUT_RING",
+  "pins": [
+   "J17.R"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_MIDI_OUT_TIP",
+  "pins": [
+   "J17.T"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_USB_CC1",
+  "pins": [
+   "J19.A5"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_USB_CC2",
+  "pins": [
+   "J19.B5"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_USB_C_DM",
+  "pins": [
+   "J19.A7",
+   "J19.B7"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "io_USB_C_DP",
+  "pins": [
+   "J19.A6",
+   "J19.B6"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "io_USB_SHIELD",
+  "pins": [
+   "J19.SH"
+  ],
+  "drafted": false
+ },
+ {
+  "name": "io_VBUS",
+  "pins": [
+   "J19.A4",
+   "J19.A9",
+   "J19.B4",
+   "J19.B9"
+  ],
+  "drafted": true
+ },
+ {
+  "name": "power_VIN_JACK",
+  "pins": [
+   "J3.2"
+  ],
+  "drafted": false
+ }
+]
