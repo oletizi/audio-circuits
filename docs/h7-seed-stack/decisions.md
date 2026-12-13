@@ -261,3 +261,16 @@ Open: F-212's current table is headed "ESW mated with TSW". ESQ is the same seri
 states no separate figure for ESQ mated with ESQ, the stacking case; the newer sheet (F-226) could not be fetched. The
 per-pin figure should be confirmed against Samtec's current sheet before the boards are laid out, and if that sheet
 offers more than 36 positions per row, a single part replaces the two.
+
+CR-STACK-BUS, header footprints and open nets (plan 1 Task 6)
+- Each board's header is two connector components, `bus_<board>_1` and `bus_<board>_2`, one per Samtec part (ESQ-120 and
+  ESQ-119), numbered in each part's own pins through `busPinPlacement` in `circuits/h7-seed-stack/bus.ts`. The extender
+  carries the same two at each end.
+- Footprint substitution: KiCad ships no Samtec ESQ stackthrough footprint, so the parts use
+  `Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical` and `...PinSocket_2x19_P2.54mm_Vertical`. They stand for
+  the ESQ pad field only (pad count, 2.54 mm pitch, numbering), not its body or leads. The layout plan must confirm the ESQ
+  hole size against Samtec's drawing before any board is drawn on it.
+- Single-pin nets: USB_EN_N, CODEC_DOUT, CODEC_DIN, CODEC_LRCK and CODEC_BCK have one pin in the bench rig already (on the
+  Seed sockets) and in every fit; panel_POS1_BTN to panel_POS6_BTN have one pin in the fits where that position takes the
+  pot. The model refuses a floating net, so a board that holds one declares it a port (`danglingNets`,
+  `circuits/h7-seed-stack/boards.ts`). `tests/circuits/h7-seed-stack-boards.test.ts` pins the set exactly.

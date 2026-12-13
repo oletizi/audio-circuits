@@ -5,7 +5,7 @@ import path from "node:path"
 import { canonicalNetwork } from "../../circuits/h7-seed-bench/equivalence.ts"
 import { CONTROL_FIT_COMBINATIONS } from "../../circuits/h7-seed-bench/manifest.ts"
 import { BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, busPinPlacement } from "../../circuits/h7-seed-stack/bus.ts"
-import { boardNetwork, busExtender } from "../../circuits/h7-seed-stack/boards.ts"
+import { boardNetwork, busExtender, danglingNets } from "../../circuits/h7-seed-stack/boards.ts"
 import { STACK_BOARDS, boardOf } from "../../circuits/h7-seed-stack/ownership.ts"
 import { h7SeedStack } from "../../circuits/h7-seed-stack/stack.ts"
 import { crossingNets } from "../../tools/stack/crossing-nets.ts"
@@ -36,7 +36,7 @@ describe("stack board networks", () => {
     const fits = CONTROL_FIT_COMBINATIONS[0]
     for (const b of STACK_BOARDS) {
       const net = boardNetwork(fits, b)
-      const expected = partIds(b).map(() => ({} as Record<string, string>))
+      const expected: Record<string, string>[] = partIds(b).map(() => ({}))
       for (const bp of BUS_PINS) {
         const at = busPinPlacement(bp.pin)
         expected[at.part - 1][String(at.pin)] = bp.net ?? "NC"
@@ -85,7 +85,8 @@ describe("stack board networks", () => {
   })
 
   test("a name that is not a stack board refuses", () => {
-    expect(() => boardNetwork(CONTROL_FIT_COMBINATIONS[0], "nonesuch" as never)).toThrow()
+    const unknown: string = "nonesuch"
+    expect(() => boardNetwork(CONTROL_FIT_COMBINATIONS[0], unknown)).toThrow()
   })
 })
 
@@ -108,5 +109,20 @@ describe("the bus extender", () => {
     }
     for (const nets of netOfPosition.values()) expect(nets.size).toBe(1)
     for (const positions of positionsOfNet.values()) expect(positions.size).toBe(1)
+  })
+})
+
+describe("the nets a board network declares a port without the bus", () => {
+  test("the single-pin nets are exactly the known set, for every fit", () => {
+    const always = ["CODEC_BCK", "CODEC_DIN", "CODEC_DOUT", "CODEC_LRCK", "USB_EN_N"]
+    const buttons = [1, 2, 3, 4, 5, 6].map((n) => `panel_POS${n}_BTN`)
+    const fitsWith = new Map<string, number>()
+    for (const fits of CONTROL_FIT_COMBINATIONS) {
+      const found = [...danglingNets(h7SeedStack(fits))].sort()
+      expect(found.filter((n) => always.includes(n))).toEqual(always)
+      for (const n of found.filter((x) => !always.includes(x))) fitsWith.set(n, (fitsWith.get(n) ?? 0) + 1)
+    }
+    expect([...fitsWith.keys()].sort()).toEqual(buttons)
+    for (const count of fitsWith.values()) expect(count).toBe(CONTROL_FIT_COMBINATIONS.length / 2)
   })
 })

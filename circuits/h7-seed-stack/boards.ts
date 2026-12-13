@@ -9,14 +9,13 @@
  *
  * Header footprints: KiCad's `Connector_PinSocket_2.54mm` 2x20 and 2x19 vertical sockets, the 2-row 2.54 mm
  * through-hole socket of the right column count; the library has no Samtec stackthrough body, so the footprint stands for
- * the pad field (CR-STACK-BUS records the substitution).
+ * the pad field (CR-STACK-BUS in docs/h7-seed-stack/decisions.md records the substitution).
  */
 import { NC, net, validateNetwork } from "../../lib/model/index.ts"
 import type { Component, Connection, Network, PartSpec } from "../../lib/model/index.ts"
 import type { ControlFits } from "../h7-seed-bench/manifest.ts"
 import { BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, busPinPlacement } from "./bus.ts"
 import { STACK_BOARDS, boardOf } from "./ownership.ts"
-import type { StackBoard } from "./ownership.ts"
 import { h7SeedStack } from "./stack.ts"
 
 /** Pin n of part `part` is pad n: the socket's pins and pads are numbered alike. */
@@ -52,15 +51,15 @@ const netsOf = (c: Component): string[] =>
  * board holding one declares it a port, so the model's floating-net check passes without hiding the net: the open end stays
  * visible as a port on the board that carries it.
  */
-function danglingNets(stack: Network): ReadonlySet<string> {
+export function danglingNets(stack: Network): ReadonlySet<string> {
   const count = new Map<string, number>()
   for (const c of stack.components) for (const n of netsOf(c)) count.set(n, (count.get(n) ?? 0) + 1)
   return new Set([...count].filter(([, k]) => k === 1).map(([n]) => n))
 }
 
 /** The stack's components on `board` with their blocks' records cut to them, and the bus header added. */
-export function boardNetwork(fits: ControlFits, board: StackBoard): Network {
-  if (!STACK_BOARDS.includes(board)) {
+export function boardNetwork(fits: ControlFits, board: string): Network {
+  if (!STACK_BOARDS.some((b) => b === board)) {
     throw new Error(`boardNetwork: "${board}" is not a stack board (${STACK_BOARDS.join(", ")}); see STACK_BOARDS in circuits/h7-seed-stack/ownership.ts`)
   }
   const stack = h7SeedStack(fits)
