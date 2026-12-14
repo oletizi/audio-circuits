@@ -5,6 +5,10 @@ control-voltage fixture's four runs, as diagnostic data for acfx. Plan:
 `docs/superpowers/plans/2026-12-13-cat22-detector-stages.md` (operator decisions 1-5, approved
 as written at fd976177). Everything here is Simulated, from models that include Estimated devices.
 
+**Operator approval (2026-12-13).** The operator approved the fixture, its traces and this report's
+acceptance results (a), (b) and (c), at commit 81ac05a8, for use in acfx as diagnostic data, and
+approved the collector-balance departure (R<n>30 as the fifth branch) below.
+
 This report gives the results against the acceptance criteria proposed in decision 4. It does
 not judge them, and it draws no conclusion about acfx's model: agreement with that model is
 acfx's question, not this fixture's. The operator decides.
@@ -48,11 +52,11 @@ acfx's question, not this fixture's. The operator decides.
   - `ampLoadCurrentAmps` is the R<n>29 load-resistor current, not the collector current.
   - `collectorBalanceResidualAmps` is the current balance at the collector node, from the saved
     currents.
-  - **Departure, pending the operator's approval:** the balance has five branches. R<n>30
+  - **Departure, approved by the operator (2026-12-13):** the balance has five branches. R<n>30
     (`splitterBiasCurrent`), the node's fifth branch, is included beside decision 2's R<n>29,
     R<n>28 and Q<n>08's base. Without it the saved currents would not close the node's balance.
-    The departure has been relayed to the operator and is pending the operator's approval. The
-    fixture notes state this.
+    The fixture's notes, written at e563f9dc before the approval, still call it pending; the
+    approval is recorded here, and the fixture is not rewritten for it.
 - **Zero-signal row.**
   - Null:
     - the control-voltage columns that control-voltage.json leaves null there;
