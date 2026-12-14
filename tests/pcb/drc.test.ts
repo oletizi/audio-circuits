@@ -3,7 +3,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { spawnSync } from "node:child_process"
-import { runDrc, verdictOf, DrcRefusal, PARITY_FETCH_DIAGNOSTIC } from "../../tools/pcb/drc.ts"
+import { runDrc, verdictOf, DrcRefusal, PARITY_FETCH_DIAGNOSTIC, kicadVersionAccepted } from "../../tools/pcb/drc.ts"
 import type { KicadInvoker, KicadResult, DrcGuard } from "../../tools/pcb/drc.ts"
 import { parseReport } from "../../tools/pcb/drc-report.ts"
 import { defaultKicadCli } from "../../lib/kicad/install.ts"
@@ -185,8 +185,8 @@ test("a report with no kicad_version FAILS rather than reading as an unreported 
 })
 
 test("a report from an unexpected KiCad version FAILS at the gate, not only in the suite", () => {
-  const refusal = expectGuard(() => runFake({ ...CLEAN_REPORT, kicad_version: "10.1.0" }), "kicad-version")
-  expect(refusal.message).toContain("10.1.0")
+  const refusal = expectGuard(() => runFake({ ...CLEAN_REPORT, kicad_version: "11.0.0" }), "kicad-version")
+  expect(refusal.message).toContain("11.0.0")
 })
 
 test("DRC is invoked with --refill-zones and never --save-board", () => {
@@ -285,9 +285,9 @@ test("the committed good fixture's project equals the standard (no refusal)", ()
 
 // ---- the two legs, against the REAL pinned kicad-cli ------------------------
 
-test("the pinned kicad-cli is 10.0.5, the version the diagnostic wording was measured on", () => {
+test("the installed kicad-cli is inside the lock's range, which the INTEGRATION tests below re-measure the wording on", () => {
   const result = spawnSync(defaultKicadCli(), ["version"], { encoding: "utf8" })
-  expect(result.stdout.trim()).toBe("10.0.5")
+  expect(kicadVersionAccepted(result.stdout.trim())).toBe(true)
 })
 
 test("INTEGRATION, real kicad-cli: no schematic beside the board is rejected BY LEG 1", () => {

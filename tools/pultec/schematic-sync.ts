@@ -43,16 +43,21 @@ export const NETLIST_JSON = "circuits/pultec/generated/three-band-eq.netlist.jso
 export const TO_JSON = "tools/pultec/to-json.py"
 
 /**
- * Blank the two fields kicad-cli stamps per run and per machine.
+ * Blank the three fields kicad-cli stamps per run and per machine.
  *
- * `<date>` changes on every export and `<source>` carries the absolute path
- * the export was run from. Comparing with both blanked is what lets an
- * unchanged schematic leave the working tree clean.
+ * `<date>` changes on every export, `<source>` carries the absolute path
+ * the export was run from, and `<tool>` names the Eeschema that wrote it
+ * (`Eeschema 10.0.5`, or `Eeschema 10.0.9-10.0.9~ubuntu26.04.1` from a
+ * distribution's build) - which KiCad inside the lock's range ran the export
+ * says nothing about the schematic (docs/known-gaps.md G351). Comparing with
+ * all three blanked is what lets an unchanged schematic leave the working
+ * tree clean.
  */
 export function withoutVolatileFields(xml: string): string {
   return xml
     .replace(/<source>[\s\S]*?<\/source>/, "<source>NORMALIZED</source>")
     .replace(/<date>[\s\S]*?<\/date>/, "<date>NORMALIZED</date>")
+    .replace(/<tool>[\s\S]*?<\/tool>/, "<tool>NORMALIZED</tool>")
 }
 
 export function exportsAgree(fresh: string, existing: string): boolean {

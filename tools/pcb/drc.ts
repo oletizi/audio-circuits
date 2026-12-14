@@ -56,6 +56,8 @@ import { parseReport } from "./drc-report.ts"
 import type { ParsedReport } from "./drc-report.ts"
 import { verifyFabStandard } from "./fab-standard.ts"
 import { boardAgainstModel, type ModelCheck } from "./board-model-check.ts"
+import { readLock } from "../draught/toolchain.ts"
+import { satisfiesRange } from "../draught/version-range.ts"
 import { modelFindingsAsItems } from "./drc-model.ts"
 import type { ModelBoardInputs } from "./model-source.ts"
 
@@ -169,8 +171,22 @@ function netlistComponentCount(schematicPath: string, scratch: string, invoke: K
   return count
 }
 
-/** The version whose diagnostic wording and report keys this module was measured on. */
-export const PINNED_KICAD_VERSION = "10.0.5"
+/**
+ * The KiCad versions this module reads reports from: `draughting/tools.lock.json`'s kicad-cli range, the one place the
+ * repository states it (an npm range, docs/known-gaps.md G351). The diagnostic wording and report keys were measured on
+ * 10.0.5; that a version inside the range words them the same is held by this file's INTEGRATION tests, which run the
+ * real kicad-cli and fail if leg 2's parity-fetch diagnostic or the closing scope's item text stops parsing.
+ */
+export function kicadVersionRange(): string {
+  const spec = readLock()["kicad-cli"]
+  if (spec === undefined) throw new Error("draughting/tools.lock.json has no kicad-cli entry; tools/pcb/drc.ts reads its range there.")
+  return spec.version
+}
+
+/** Whether a report's KiCad version is inside the lock's range. */
+export function kicadVersionAccepted(version: string): boolean {
+  return satisfiesRange(version, kicadVersionRange())
+}
 
 /**
  * Evidence about the named schematic (leg 1's component count) is only evidence about the comparison if DRC
@@ -221,12 +237,12 @@ function runModelParity(boardPath: string, opts: ModelParityOptions): ModelParit
 }
 
 function requirePinnedVersion(parsed: ParsedReport): void {
-  if (parsed.kicadVersion !== PINNED_KICAD_VERSION) {
+  if (!kicadVersionAccepted(parsed.kicadVersion)) {
     throw new DrcRefusal(
       "kicad-version",
-      `the report was written by KiCad ${parsed.kicadVersion}, not the ${PINNED_KICAD_VERSION} this module's leg 2 ` +
-        "wording and report keys were measured on. A release may have reworded the parity-fetch diagnostic, which " +
-        "would disable leg 2 without a sound. Re-measure, then update PINNED_KICAD_VERSION.",
+      `the report was written by KiCad ${parsed.kicadVersion}, outside draughting/tools.lock.json's ${kicadVersionRange()} ` +
+        "for kicad-cli. A release outside it may have reworded the parity-fetch diagnostic, which would disable leg 2 " +
+        "without a sound. Re-measure on it (tests/pcb/drc.test.ts's INTEGRATION tests), then widen the range.",
     )
   }
 }

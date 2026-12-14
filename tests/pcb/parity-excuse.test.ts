@@ -5,7 +5,7 @@
  * does a net_conflict whose pad disagrees with the model. Never a blanket ignore by type or count.
  *
  * On pt2399-core's routed fixture with hand-made report items, and on the h7 Seed prototype's committed board with
- * KiCad 10.0.5's own report, real kicad-cli.
+ * the installed KiCad's own report, real kicad-cli.
  */
 import { afterAll, describe, expect, test } from "bun:test"
 import path from "node:path"
@@ -51,11 +51,14 @@ describe("schematic parity judged per finding (R40)", () => {
     expect(mixed.unexcused).toEqual([wrongNet, other])
   })
 
-  test("on the h7 board every net_conflict KiCad 10.0.5 reports agrees with the model, pad by pad", () => {
+  // KiCad 10.0.5 reported false net_conflicts here ("No corresponding pin found in schematic"), each excused by the
+  // model; 10.0.9 reports none (measured 2026-12-14). Requiring at least one demanded KiCad's false positive, so the
+  // property held is the one R40 is for: whatever KiCad inside the lock's range reports, every finding agrees with the
+  // model. The excuse itself is held on hand-made findings in the test above, which needs no KiCad version.
+  test("on the h7 board every net_conflict the installed KiCad reports agrees with the model, pad by pad", () => {
     const report = runDrc(H7_BOARD, { parity: "kicad", schematicPath: path.join(H7_DIR, "h7-seed-prototype.kicad_sch") })
     const model = { network: MODEL_BOARD_SOURCE.network(), designators: MODEL_BOARD_SOURCE.designators, refs: MODEL_BOARD_SOURCE.partition["panel"] ?? [], context: MODEL_BOARD_SOURCE.context }
     expect(model.refs.length).toBeGreaterThan(0)
-    expect(report.schematicParity.length).toBeGreaterThan(0)
     const result = excuseParity(report.schematicParity, H7_BOARD, model)
     expect(result.unexcused).toEqual([])
     expect(result.excused.length).toBe(report.schematicParity.length)
