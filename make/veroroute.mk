@@ -24,13 +24,24 @@ PERFBOARD_VEROROUTE_MK := 1
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))..)
 CLI       := $(REPO_ROOT)/tools/cli/perfboard.ts
 
+# Where the fork's build.sh leaves its executable: an app bundle on macOS, a
+# plain executable on Linux (tools/perfboard/acquire.ts builtBinaryRelative).
+VEROROUTE_UNAME := $(shell uname -s)
+ifeq ($(VEROROUTE_UNAME),Darwin)
 VEROROUTE_BUILT := $(REPO_ROOT)/.tools/veroroute-perfboard/veroroute.app/Contents/MacOS/veroroute
+else
+VEROROUTE_BUILT := $(REPO_ROOT)/.tools/veroroute-perfboard/veroroute
+endif
 
 VEROROUTE ?= $(VEROROUTE_BUILT)
 export VEROROUTE
 
+# macOS: Homebrew's keg-only qt@5. Linux: left unset, so acquire.ts asks the
+# qmake on PATH (an empty QMAKE would be refused as set-but-empty).
+ifeq ($(VEROROUTE_UNAME),Darwin)
 QMAKE ?= $(shell brew --prefix qt@5 2>/dev/null)/bin/qmake
 export QMAKE
+endif
 
 .PHONY: veroroute
 
@@ -45,7 +56,7 @@ export QMAKE
 # an operator pointing at their own checkout, never needs Qt5 installed at
 # all just to run "make check" again.
 veroroute:
-	@if [ "$(VEROROUTE)" = "$(VEROROUTE_BUILT)" ] && [ ! -x "$(VEROROUTE)" ] && [ ! -f "$(QMAKE)" ]; then \
+	@if [ "$(VEROROUTE_UNAME)" = "Darwin" ] && [ "$(VEROROUTE)" = "$(VEROROUTE_BUILT)" ] && [ ! -x "$(VEROROUTE)" ] && [ ! -f "$(QMAKE)" ]; then \
 		echo "no qmake at $(QMAKE): this build needs Homebrew's qt@5."; \
 		echo "  brew install qt@5"; \
 		echo "or set QMAKE to point at a qmake from a non-Homebrew Qt installation."; \

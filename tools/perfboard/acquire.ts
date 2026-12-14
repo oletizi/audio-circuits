@@ -66,6 +66,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { spawnSync } from "node:child_process"
 import type { Env } from "./check.ts"
+import { resolvePathQmake } from "./qmake-path.ts"
 
 export type { Env }
 
@@ -127,8 +128,19 @@ export function readPin(file: string): Pin {
 
 /** Where `acquire` clones and builds, relative to the repository root. */
 const CLONE_RELATIVE = path.join(".tools", "veroroute-perfboard")
-/** Where the built app bundle puts its executable, relative to the clone. */
-const BINARY_RELATIVE = path.join("veroroute.app", "Contents", "MacOS", "veroroute")
+/**
+ * Where the fork's own `build.sh` leaves its executable, relative to the clone. qmake builds an app bundle on macOS and
+ * a plain executable at the clone root on Linux (measured 2026-12-14: Ubuntu 26.04, system Qt 5.15.18). Any other
+ * platform is refused rather than guessed: nothing here has built there.
+ */
+export function builtBinaryRelative(platform: string = process.platform): string {
+  if (platform === "darwin") return path.join("veroroute.app", "Contents", "MacOS", "veroroute")
+  if (platform === "linux") return "veroroute"
+  throw new Error(
+    `no known location for the built veroroute on platform "${platform}": tools/perfboard/acquire.ts knows macOS's ` +
+      "app bundle and Linux's plain executable. Build the fork yourself and set VEROROUTE to its binary.",
+  )
+}
 
 /**
  * Records which commit the binary beside it was built from.
@@ -161,7 +173,7 @@ export function builtCommit(repoRoot: string): string | undefined {
 }
 
 function acquiredBinaryPath(repoRoot: string): string {
-  return path.join(repoRoot, CLONE_RELATIVE, BINARY_RELATIVE)
+  return path.join(repoRoot, CLONE_RELATIVE, builtBinaryRelative())
 }
 
 /** Which binary path applies, and whether this repo owns acquiring it. */
@@ -227,7 +239,7 @@ export type CommandRunner = (
 /** Which `qmake` to run, and whose Qt5 it is. */
 export interface QmakeResolution {
   readonly command: string
-  readonly mode: "brew" | "explicit"
+  readonly mode: "brew" | "path" | "explicit"
 }
 
 /**
@@ -251,8 +263,19 @@ export interface QmakeResolution {
  * `QMAKE` set but empty or whitespace -> refuse, for the same reason
  * `resolveBinary` refuses an empty `VEROROUTE`: an empty value cannot be an
  * accident of it being unset.
+ *
+ * **On Linux, `QMAKE` unset asks the `qmake` on `PATH`, not Homebrew.** A
+ * distribution's Qt5 (`qtbase5-dev-tools` on Debian and Ubuntu) puts `qmake`
+ * on `PATH`, and `qmake -query` is the program saying which Qt it belongs to
+ * and where its binaries are - the same "ask the program that knows" as
+ * `brew --prefix` above. A `qmake` that answers a Qt other than 5 is refused.
  */
-export function resolveQmake(env: Env, run: CommandRunner, repoRoot: string): QmakeResolution {
+export function resolveQmake(
+  env: Env,
+  run: CommandRunner,
+  repoRoot: string,
+  platform: string = process.platform,
+): QmakeResolution {
   const value = env["QMAKE"]
   if (value !== undefined) {
     if (value.trim() === "") {
@@ -265,6 +288,8 @@ export function resolveQmake(env: Env, run: CommandRunner, repoRoot: string): Qm
     }
     return { command: value, mode: "explicit" }
   }
+
+  if (platform === "linux") return resolvePathQmake(run, repoRoot)
 
   let brewResult: CommandResult
   try {
@@ -298,6 +323,7 @@ export function resolveQmake(env: Env, run: CommandRunner, repoRoot: string): Qm
 
   return { command: qmakePath, mode: "brew" }
 }
+
 
 /** Node reports a missing executable via `spawnSync`'s error as `ENOENT`. */
 function isMissingExecutable(error: NodeJS.ErrnoException): boolean {
@@ -335,6 +361,8 @@ export interface AcquireOptions {
   readonly run?: CommandRunner
   /** Injected so no test resolves `QMAKE` against the real process environment. */
   readonly env?: Env
+  /** Injected so a test can exercise one platform's layout on another; `process.platform` otherwise. */
+  readonly platform?: string
 }
 
 /**
@@ -359,7 +387,8 @@ export function acquire(pin: Pin, opts: AcquireOptions): string {
   const run = opts.run ?? defaultRun
   const env = opts.env ?? process.env
   const cloneDir = path.join(opts.repoRoot, CLONE_RELATIVE)
-  const binaryPath = path.join(cloneDir, BINARY_RELATIVE)
+  const platform = opts.platform ?? process.platform
+  const binaryPath = path.join(cloneDir, builtBinaryRelative(platform))
 
   // `cwd: opts.repoRoot`, not `.tools/`: on a fresh checkout, `.tools/` does
   // not exist yet (nothing creates it - it is gitignored and this is the
@@ -413,7 +442,7 @@ export function acquire(pin: Pin, opts: AcquireOptions): string {
   // replaces arose in the first place. `resolveQmake` is reused only to find
   // WHICH Qt5 to build with (Homebrew's keg-only qt@5, or an operator's
   // override); `build.sh` itself is the one authority on how to build.
-  const qmakeResolution = resolveQmake(env, run, opts.repoRoot)
+  const qmakeResolution = resolveQmake(env, run, opts.repoRoot, platform)
   // build.sh takes QT_PREFIX (a directory) and appends "bin/qmake" itself, so
   // the prefix is derived from the resolved qmake path rather than asking
   // brew a second time: <prefix>/bin/qmake -> <prefix>.

@@ -24,7 +24,10 @@ WORK="$1"
 REPO="$(git rev-parse --show-toplevel)" || fail "not inside the repository"
 HERE="$REPO/boards/transistor-preamp-staged/layout"
 BOARD="$REPO/boards/transistor-preamp-staged/transistor-preamp-staged.perfboard.vrt"
-VR="$REPO/.tools/veroroute-perfboard/veroroute.app/Contents/MacOS/veroroute"
+case "$(uname -s)" in
+  Darwin) VR="$REPO/.tools/veroroute-perfboard/veroroute.app/Contents/MacOS/veroroute" ;;
+  *) VR="$REPO/.tools/veroroute-perfboard/veroroute" ;;
+esac
 
 # The sha256 the replay must reach. It is the committed board's, and REPLAY.md
 # records the same figure.

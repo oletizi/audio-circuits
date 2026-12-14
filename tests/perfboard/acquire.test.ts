@@ -3,6 +3,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import {
+  builtBinaryRelative,
   readPin, resolveBinary, resolveQmake, acquire,
 } from "../../tools/perfboard/acquire.ts"
 import type { Pin, CommandRunner, Env } from "../../tools/perfboard/acquire.ts"
@@ -87,7 +88,7 @@ test("VEROROUTE unset resolves to the acquired path under .tools/", () => {
   const resolution = resolveBinary({}, "/repo")
   expect(resolution.mode).toBe("acquired")
   expect(resolution.path).toBe(
-    path.join("/repo", ".tools", "veroroute-perfboard", "veroroute.app", "Contents", "MacOS", "veroroute"),
+    path.join("/repo", ".tools", "veroroute-perfboard", builtBinaryRelative()),
   )
 })
 
@@ -141,7 +142,7 @@ test("QMAKE unset asks brew for qt@5's prefix and resolves to <prefix>/bin/qmake
       if (command === "brew") return { status: 0, output: `${prefix}\n` }
       throw new Error(`unexpected command in test: ${command}`)
     }
-    const resolution = resolveQmake({}, run, "/repo")
+    const resolution = resolveQmake({}, run, "/repo", "darwin")
     expect(resolution.mode).toBe("brew")
     expect(resolution.command).toBe(path.join(prefix, "bin", "qmake"))
     expect(calls).toEqual([{ command: "brew", args: ["--prefix", "qt@5"] }])
@@ -150,24 +151,24 @@ test("QMAKE unset asks brew for qt@5's prefix and resolves to <prefix>/bin/qmake
 
 test("QMAKE unset, brew itself absent, refuses naming Homebrew, brew install qt@5, and QMAKE", () => {
   const run: CommandRunner = () => { throw new Error("spawnSync brew ENOENT") }
-  expect(() => resolveQmake({}, run, "/repo")).toThrow(/Homebrew/)
-  expect(() => resolveQmake({}, run, "/repo")).toThrow(/brew install qt@5/)
-  expect(() => resolveQmake({}, run, "/repo")).toThrow(/QMAKE/)
+  expect(() => resolveQmake({}, run, "/repo", "darwin")).toThrow(/Homebrew/)
+  expect(() => resolveQmake({}, run, "/repo", "darwin")).toThrow(/brew install qt@5/)
+  expect(() => resolveQmake({}, run, "/repo", "darwin")).toThrow(/QMAKE/)
 })
 
 test("QMAKE unset, brew present but qt@5 not installed, refuses differently naming brew install qt@5", () => {
   const run: CommandRunner = () => ({ status: 1, output: "Error: No such keg" })
-  expect(() => resolveQmake({}, run, "/repo")).toThrow(/brew install qt@5/)
+  expect(() => resolveQmake({}, run, "/repo", "darwin")).toThrow(/brew install qt@5/)
   // Distinct from the "brew itself is absent" refusal above: this one never
   // tells the operator to go install Homebrew - brew already ran fine here,
   // it is qt@5 specifically that is missing.
-  expect(() => resolveQmake({}, run, "/repo")).not.toThrow(/https:\/\/brew\.sh/)
+  expect(() => resolveQmake({}, run, "/repo", "darwin")).not.toThrow(/https:\/\/brew\.sh/)
 })
 
 test("QMAKE unset, brew resolves a prefix with no qmake underneath, refuses naming the resolved path", () => {
   withTempDir((prefix) => {
     const run: CommandRunner = () => ({ status: 0, output: `${prefix}\n` })
-    expect(() => resolveQmake({}, run, "/repo")).toThrow(
+    expect(() => resolveQmake({}, run, "/repo", "darwin")).toThrow(
       new RegExp(path.join(prefix, "bin", "qmake").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
     )
   })
@@ -242,7 +243,7 @@ test("acquire clones, checks out the pinned commit, runs build.sh with QT_PREFIX
       calls,
     )
 
-    const result = acquire(PIN, { repoRoot, run, env: QMAKE_EXPLICIT })
+    const result = acquire(PIN, { repoRoot, platform: "darwin", run, env: QMAKE_EXPLICIT })
     expect(result).toBe(binaryPath)
     expect(calls).toEqual([
       `git clone ${PIN.repo} ${cloneDirUnder(repoRoot)}`,
@@ -276,7 +277,7 @@ test("QT_PREFIX passed to build.sh is derived from brew's resolved prefix when Q
         },
         calls,
       )
-      const result = acquire(PIN, { repoRoot, run, env: {} })
+      const result = acquire(PIN, { repoRoot, platform: "darwin", run, env: {} })
       expect(result).toBe(binaryPath)
       expect(buildEnv).toEqual({ QT_PREFIX: qtPrefix })
     })
@@ -293,7 +294,7 @@ test("acquire refuses to report success when the expected binary is not there af
       },
       [],
     )
-    expect(() => acquire(PIN, { repoRoot, run, env: QMAKE_EXPLICIT })).toThrow(/veroroute.*not there/s)
+    expect(() => acquire(PIN, { repoRoot, platform: "darwin", run, env: QMAKE_EXPLICIT })).toThrow(/veroroute.*not there/s)
   })
 })
 
@@ -306,7 +307,7 @@ test("a failing clone throws naming the exit status and never reaches checkout o
       },
       calls,
     )
-    expect(() => acquire(PIN, { repoRoot, run })).toThrow(/git clone.*exited 128/s)
+    expect(() => acquire(PIN, { repoRoot, platform: "darwin", run })).toThrow(/git clone.*exited 128/s)
     expect(calls).toEqual([`git clone ${PIN.repo} ${cloneDirUnder(repoRoot)}`])
   })
 })
@@ -322,7 +323,7 @@ test("acquire refuses before ever looking for build.sh when QMAKE resolution its
     // reached the build.sh existence check before propagating the QMAKE
     // resolution failure, it would throw the wrong (build.sh missing) error.
     fs.mkdirSync(cloneDirUnder(repoRoot), { recursive: true })
-    expect(() => acquire(PIN, { repoRoot, run })).toThrow(/brew install qt@5/)
+    expect(() => acquire(PIN, { repoRoot, platform: "darwin", run })).toThrow(/brew install qt@5/)
   })
 })
 
@@ -331,7 +332,7 @@ test("build.sh missing from the clone refuses naming it, rather than reimplement
     const cloneDir = cloneDirUnder(repoRoot)
     fs.mkdirSync(cloneDir, { recursive: true })
     const run: CommandRunner = () => ({ status: 0, output: "" })
-    expect(() => acquire(PIN, { repoRoot, run, env: QMAKE_EXPLICIT })).toThrow(
+    expect(() => acquire(PIN, { repoRoot, platform: "darwin", run, env: QMAKE_EXPLICIT })).toThrow(
       new RegExp(`${buildScriptUnder(repoRoot).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*not found`, "s"),
     )
   })
@@ -348,7 +349,7 @@ test("a failing build.sh names its own exit status; the build did not complete",
       },
       calls,
     )
-    expect(() => acquire(PIN, { repoRoot, run, env: QMAKE_EXPLICIT })).toThrow(/exited 2.*did not complete/s)
+    expect(() => acquire(PIN, { repoRoot, platform: "darwin", run, env: QMAKE_EXPLICIT })).toThrow(/exited 2.*did not complete/s)
   })
 })
 
@@ -374,7 +375,7 @@ test("git clone runs in a cwd that already exists (the repository root), never t
       if (command === buildScript) fs.writeFileSync(binaryPath, "#!/bin/sh\n")
       return { status: 0, output: "" }
     }
-    acquire(PIN, { repoRoot, run, env: QMAKE_EXPLICIT })
+    acquire(PIN, { repoRoot, platform: "darwin", run, env: QMAKE_EXPLICIT })
     expect(cwds[0]).toBe(repoRoot)
   })
 })
@@ -389,8 +390,8 @@ test("a failing checkout names the likely cause and both remedies, not just git'
       }
       return { status: 0, output: "" }
     }
-    expect(() => acquire(PIN, { repoRoot, run })).toThrow(/fetch/i)
-    expect(() => acquire(PIN, { repoRoot, run })).toThrow(new RegExp(cloneDir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+    expect(() => acquire(PIN, { repoRoot, platform: "darwin", run })).toThrow(/fetch/i)
+    expect(() => acquire(PIN, { repoRoot, platform: "darwin", run })).toThrow(new RegExp(cloneDir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
   })
 })
 
@@ -413,9 +414,52 @@ test("acquire skips cloning when the checkout directory already exists, but stil
       },
       calls,
     )
-    const result = acquire(PIN, { repoRoot, run, env: QMAKE_EXPLICIT })
+    const result = acquire(PIN, { repoRoot, platform: "darwin", run, env: QMAKE_EXPLICIT })
     expect(result).toBe(binaryPath)
     expect(calls.some((call) => call.startsWith("git clone"))).toBe(false)
     expect(calls).toContain(`git checkout ${PIN.commit}`)
   })
+})
+
+// ---------------------------------------------------------------------------
+// Linux: the built binary's location, and qmake from PATH
+// ---------------------------------------------------------------------------
+
+test("the built binary is the app bundle's on macOS, the clone root's on Linux, and refused elsewhere", () => {
+  expect(builtBinaryRelative("darwin")).toBe(path.join("veroroute.app", "Contents", "MacOS", "veroroute"))
+  expect(builtBinaryRelative("linux")).toBe("veroroute")
+  expect(() => builtBinaryRelative("win32")).toThrow(/no known location.*VEROROUTE/s)
+})
+
+test("Linux, QMAKE unset: asks the qmake on PATH, holds it to Qt 5, and returns the qmake its QT_INSTALL_BINS names", () => {
+  withTempDir((bins) => {
+    fs.writeFileSync(path.join(bins, "qmake"), "#!/bin/sh\n")
+    const calls: Array<readonly string[]> = []
+    const run: CommandRunner = (command, args) => {
+      calls.push([command, ...args])
+      if (command !== "qmake") throw new Error(`unexpected command in test: ${command}`)
+      if (args[1] === "QT_VERSION") return { status: 0, output: "5.15.18\n" }
+      if (args[1] === "QT_INSTALL_BINS") return { status: 0, output: `${bins}\n` }
+      throw new Error(`unexpected query: ${args.join(" ")}`)
+    }
+    const resolution = resolveQmake({}, run, "/repo", "linux")
+    expect(resolution.mode).toBe("path")
+    expect(resolution.command).toBe(path.join(bins, "qmake"))
+    expect(calls.every((c) => c[0] !== "brew")).toBe(true)
+  })
+})
+
+test("Linux, QMAKE unset: a qmake on PATH from Qt 6 is refused, naming Qt5 and QMAKE", () => {
+  const run: CommandRunner = () => ({ status: 0, output: "6.8.2\n" })
+  expect(() => resolveQmake({}, run, "/repo", "linux")).toThrow(/Qt 6\.8\.2.*Qt5.*QMAKE/s)
+})
+
+test("Linux, QMAKE unset: no qmake on PATH is refused, naming the package and QMAKE", () => {
+  const run: CommandRunner = () => { throw new Error("spawnSync qmake ENOENT") }
+  expect(() => resolveQmake({}, run, "/repo", "linux")).toThrow(/qtbase5-dev.*QMAKE/s)
+})
+
+test("Linux, QMAKE set: the operator's qmake is used unchanged, as on macOS", () => {
+  const run: CommandRunner = () => { throw new Error("must not be called in explicit mode") }
+  expect(resolveQmake({ QMAKE: "/opt/qt5/bin/qmake" }, run, "/repo", "linux").command).toBe("/opt/qt5/bin/qmake")
 })
