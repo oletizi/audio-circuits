@@ -293,9 +293,9 @@ test("the real tool's page count and page sizes are readings, not defaults", () 
 
 test("the merge tool resolver covers darwin, linux and win32, and refuses anything else by name", () => {
   // Pure path arithmetic, the shape tests/kicad/install.test.ts uses for the
-  // other two resolvers: the linux and win32 arms have not run on a machine of
-  // either kind, and this file does not claim they have.
-  expect(defaultPdfMerge("linux")).toBe("/usr/bin/qpdf")
+  // other two resolvers: the win32 arm has not run on a Windows machine, and
+  // the linux arm has run only through its Homebrew candidate.
+  expect(["/usr/bin/qpdf", "/home/linuxbrew/.linuxbrew/bin/qpdf"]).toContain(defaultPdfMerge("linux"))
   expect(defaultPdfMerge("win32")).toBe("C:\\Program Files\\qpdf\\bin\\qpdf.exe")
   expect(["/opt/homebrew/bin/qpdf", "/usr/local/bin/qpdf"]).toContain(defaultPdfMerge("darwin"))
   expect(() => defaultPdfMerge("plan9")).toThrow(/PDF_MERGE/)
