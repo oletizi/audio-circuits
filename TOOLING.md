@@ -74,10 +74,11 @@ reproduce a committed page.** Measured 2026-12-14 on KiCad 10.0.9: KiCad's
 libraries renamed `Relay:G6K-2` to `Relay:Omron_G6K-2` and renumbered the
 G6K-2P-Y footprint's pads between tags 10.0.5 and 10.0.9 (checked in KiCad's
 own repositories), so a fresh `make draw` of a board with the bypass relay
-stops at copperhead's intent validation; and its SVGs order their elements
-differently, so `drafted-render-binding.test.ts`'s byte comparison fails
-although the pictures match. Both fail loudly; the second is a check more
-precise than what it is for.
+stops at copperhead's intent validation. Its SVGs also order and group their
+elements differently and draw a bus over a wire where 10.0.5 drew the wire
+over the bus, so `drafted-render-binding.test.ts` compared bytes more
+precisely than it needed to; it now compares what the two renders draw, in
+any order (`tests/circuits/svg-drawn-elements.ts` says what that leaves out).
 
 **Two entries are corrections, and both were found by a third board being drawn
 by an agent that had not drawn the first two:**
@@ -862,10 +863,13 @@ decide something this file does not answer:
   a GNU recutils register and a staleness check. **The status vocabulary is
   unnamed** and is the owner's to name - an agent may not author the words its
   own output is judged in.
-- **SVG stability across machines, KiCad versions and font sets is unmeasured.**
-  `sha256(svg minus the generation-title line)` is byte-stable on one machine,
-  measured; whether it survives a font substitution is not known, and an
-  approval bound to it would read as a withdrawn signature if it drifted.
+- **SVG stability across machines and font sets is unmeasured; across KiCad
+  versions it does not hold byte for byte.** `sha256(svg minus the
+  generation-title line)` is byte-stable on one machine, measured; KiCad 10.0.9
+  re-rendering 10.0.5's pages changes element order, grouping, draw order at
+  crossings and the version stamp (measured 2026-12-14, G351), so an approval
+  bound to it would read as a withdrawn signature on a newer KiCad. Whether a
+  font substitution changes what is drawn is not known.
 - **`tools/draught/gate.ts` IS DELETED, and nothing replaced it.** This entry
   said it was *"committed and known inadequate"* - it matched a netlist exactly
   on the A5-overflowed page, so it was structurally incapable of the class of

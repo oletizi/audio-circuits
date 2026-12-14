@@ -8,18 +8,20 @@
  * bytes, and every check would pass.
  *
  * So each committed `.svg` of a multi-page project is rendered again here, right now, from the
- * committed `.kicad_sch` in place, with the pinned `kicad-cli` (`draughting/tools.lock.json`), and
- * compared with the committed file byte for byte, except for the one thing kicad-cli writes that is
- * not the drawing: the export time in the `<title>` line ("SVG Image created as <file> date <time>").
- * Exactly one such time is masked per file, so the mask cannot hide anything else. A root renders its
- * own page (`--pages`, read from its `(sheet_instances (path "/" (page ...)))`), as `render.sh` does.
+ * committed `.kicad_sch` in place, with the `kicad-cli` the lock's range admits
+ * (`draughting/tools.lock.json`), and what the two draw is compared. A root
+ * renders its own page (`--pages`, read from its `(sheet_instances (path "/" (page ...)))`), as
+ * `render.sh` does.
  *
- * It does not skip: a missing `kicad-cli`, or one outside the lock's range (docs/known-gaps.md G351), refuses.
- * **A kicad-cli inside the range but not the version that rendered the committed SVG fails the byte
- * comparison below, loudly, for every page.** Measured 2026-12-14: 10.0.9 renders the 10.0.5 pages with
- * their elements in another order and its own version in the title block; rasterised, one stack page
- * differed only in that version text. This test does not yet compare pictures rather than bytes, so on
- * such a machine it fails rather than passes, and that is recorded rather than masked.
+ * **WHAT IS COMPARED IS WHAT THE TWO RENDERS DRAW, NOT THEIR BYTES (docs/known-gaps.md G351).** Until
+ * 2026-12-14 this compared the SVG text byte for byte, masking only the export time, and KiCad 10.0.9 failed
+ * every page 10.0.5 had rendered. `./svg-drawn-elements.ts` says what differed, why a pixel comparison was
+ * tried and dropped, and exactly what its comparison leaves out: the `<title>`, the renderer's version stamp,
+ * opacities of a `none` paint, and draw order.
+ *
+ * It does not skip: a missing `kicad-cli`, or one outside the lock's range, refuses. The control at the
+ * end edits one sheet's title and requires the two renders to draw differently, so a comparison that could
+ * not see a change would fail there.
  */
 import { expect, test } from "bun:test"
 import { execFileSync } from "node:child_process"
@@ -29,14 +31,13 @@ import path from "node:path"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import { moduleRepoRoot } from "../../tools/perfboard/repo-root.ts"
 import { satisfiesRange } from "../../tools/draught/version-range.ts"
+import { drawnDifferences, drawnElements, withoutTitleAndStamp } from "./svg-drawn-elements.ts"
 
 /** `control`: the block sheet whose title the control edits (one carrying a `(title ...)`). */
 const PROJECTS: ReadonlyArray<{ readonly board: string; readonly dir: string; readonly control: string }> = [
   { board: "h7-module", dir: path.join(moduleRepoRoot(), "drafted", "h7-platform", "h7-module"), control: "power" },
   { board: "h7-pedal", dir: path.join(moduleRepoRoot(), "drafted", "h7-platform", "h7-pedal"), control: "entry" },
 ]
-
-const EXPORT_TIME = /( date )\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}( <\/title>)/g
 
 function pinnedKicadCliVersion(): string {
   const lock: unknown = JSON.parse(fs.readFileSync(path.join(moduleRepoRoot(), "draughting", "tools.lock.json"), "utf8"))
@@ -61,13 +62,9 @@ function installedKicadCliVersion(): string {
   }
 }
 
-/** The SVG text with its one export time masked; refuses a file that does not carry exactly one. */
-function masked(svg: string, file: string): string {
-  const times = svg.match(EXPORT_TIME) ?? []
-  if (times.length !== 1) {
-    throw new Error(`${file}: expected exactly one kicad-cli export time in its <title>, found ${times.length}; the mask would hide something else`)
-  }
-  return svg.replace(EXPORT_TIME, "$1<time>$2")
+/** What differs between what the two SVGs draw; empty when they draw the same. */
+function drawnDiff(a: string, b: string, labelA: string, labelB: string): string[] {
+  return drawnDifferences(drawnElements(withoutTitleAndStamp(a, labelA)), drawnElements(withoutTitleAndStamp(b, labelB)))
 }
 
 function rootPage(sheet: string): string {
@@ -108,14 +105,14 @@ for (const { board, dir, control } of PROJECTS) {
     test(`${board}: ${sheet}'s committed render is kicad-cli's render of its committed bytes`, () => {
       const file = path.join(dir, sheet)
       const svgFile = path.join(dir, sheet.replace(/\.kicad_sch$/, ".svg"))
-      const fresh = masked(renderSvg(file, sheet === `${board}.kicad_sch`), `fresh render of ${sheet}`)
-      expect(fresh).toBe(masked(fs.readFileSync(svgFile, "utf8"), svgFile))
+      const fresh = renderSvg(file, sheet === `${board}.kicad_sch`)
+      expect(drawnDiff(fresh, fs.readFileSync(svgFile, "utf8"), `fresh render of ${sheet}`, svgFile)).toEqual([])
     })
   }
 
   test(`${board}: a render of other bytes is caught - the control for the equality above`, () => {
     const svgFile = path.join(dir, `${control}.svg`)
-    const committed = masked(fs.readFileSync(svgFile, "utf8"), svgFile)
+    const committed = fs.readFileSync(svgFile, "utf8")
     const work = fs.mkdtempSync(path.join(os.tmpdir(), "render-binding-control-"))
     try {
       for (const f of fs.readdirSync(dir)) {
@@ -126,7 +123,7 @@ for (const { board, dir, control } of PROJECTS) {
       const edited = text.replace(/\(title "([^"]*)"/, '(title "$1 CONTROL"')
       if (edited === text) throw new Error(`${control}.kicad_sch has no (title ...) to edit; the control would not change the bytes`)
       fs.writeFileSync(copy, edited)
-      expect(masked(renderSvg(copy, false), "control render")).not.toBe(committed)
+      expect(drawnDiff(renderSvg(copy, false), committed, "control render", svgFile).length).toBeGreaterThan(0)
     } finally {
       fs.rmSync(work, { recursive: true, force: true })
     }

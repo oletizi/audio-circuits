@@ -5463,3 +5463,20 @@ What it binds: every `version` in draughting/tools.lock.json is an npm range (`^
 the toolchain check accepts any installed version the range satisfies. It does not by itself settle the KiCad library
 differences above, which are a property of the libraries a KiCad install ships rather than of the binary's version
 number; those remain open in the change that applies this decision.
+
+**The owner's answer, 2026-12-14, to the question that change put** - *"Should I copy the relay into the
+repository's own libraries (each bypass page would then need your verdict again), and change the render
+check to compare pictures instead of bytes?"* - was:
+
+> *"yes"*
+
+Applied to the render check as asked in substance and not in mechanism: rasterised with the version stamp
+removed, 10.0.9's pages still differ from 10.0.5's by a few dozen pixels, all at wire-over-bus crossings
+(the two versions draw them in the other order) and their edge shading, and no pixel tolerance would be
+safe, since one changed reference character is about as many pixels. So
+tests/circuits/drafted-render-binding.test.ts compares what the two renders draw, in any order
+(tests/circuits/svg-drawn-elements.ts). Not yet applied to the relay: its name is written in
+circuits/h7-seed-bench/parts.ts, which the stack and the prototype reuse and which plan 2's guard
+(`git diff --quiet 1d87b315 HEAD -- circuits/h7-seed-bench ...`) forbids changing, and a project library
+holding the nickname `Relay` or `Relay_THT` beside the installed one is refused by
+lib/kicad/footprint-pads.ts's one-place rule. Which of the two gives way is put back to the owner.
