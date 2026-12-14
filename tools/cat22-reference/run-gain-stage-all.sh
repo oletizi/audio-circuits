@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# The gain-stage sweep (plan Task 6), up to 8 jobs at a time. Resumable: a finished job (its
+# .done marker exists) is skipped, an unfinished one resumes from its log. The launch commit is
+# read once, here, and refuses a tree whose measurement files differ from HEAD (each job
+# re-checks against it before every write).
+# Launch detached (the directory must exist before the redirection opens its log):
+#   mkdir -p build/cat22-reference/gain-stage
+#   nohup bash tools/cat22-reference/run-gain-stage-all.sh > build/cat22-reference/gain-stage/run.log 2>&1 &
+# Recovery: a killed process can leave a partial final line in a job log; the next run then
+# throws "the final line is unterminated" naming the log. Truncate that file to its last
+# complete line (drop the text after the final newline) and relaunch; nothing else is lost.
+# A launch at a HEAD other than the range files' commit, or while any existing log carries
+# another launch commit, is refused before any job runs: re-run the range files at HEAD, or move
+# the named logs (and their .done markers) aside.
+# RUN_JOB_COMMAND replaces the per-job command (used to check the finished/FAILED lines).
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+OUT=build/cat22-reference/gain-stage
+mkdir -p "$OUT"
+LAUNCH_COMMIT=$(bun -e 'import { launchCommit } from "./tools/cat22-reference/job-log.ts"; console.log(launchCommit())')
+JOBS=$OUT/jobs.txt
+# The plan refuses range files or existing logs of another launch commit (set -e stops here).
+bun tools/cat22-reference/plan-gain-stage-jobs.ts --launch-commit "$LAUNCH_COMMIT" > "$JOBS"
+RUN_JOB_COMMAND=${RUN_JOB_COMMAND:-"bun tools/cat22-reference/run-gain-stage-job.ts"}
+
+run_job() {
+  # The status of the job command decides the line; never rely on set -e here, which bash
+  # ignores inside a function called on the left of ||.
+  if ! $RUN_JOB_COMMAND $1 --launch-commit "$LAUNCH_COMMIT" > /dev/null; then
+    echo "FAILED: $1"
+    return 1
+  fi
+  echo "finished: $1"
+}
+export -f run_job
+export LAUNCH_COMMIT RUN_JOB_COMMAND
+
+echo "started $(date -u +%FT%TZ), launch commit $LAUNCH_COMMIT, $(wc -l < "$JOBS") jobs"
+xargs -P 8 -L 1 bash -c 'run_job "$*" || true' _ < "$JOBS"
+echo "all done $(date -u +%FT%TZ)"

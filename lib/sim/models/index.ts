@@ -1,5 +1,15 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import {
+  PROVENANCE_1N914,
+  PROVENANCE_2N4058,
+  PROVENANCE_BC168,
+  PROVENANCE_BC169,
+  PROVENANCE_SFD108,
+  PROVENANCE_SPF321,
+  PROVENANCE_SPF321_SHUNT,
+  PROVENANCE_TIP31,
+} from "./cat22-provenance.ts"
 
 /**
  * Where a model's SPICE text comes from, and what kind of trust that implies
@@ -175,6 +185,18 @@ const models: readonly DeviceModel[] = [
     pinOrder: GENERIC_OPAMP_PINS.map(pin => pin.canonical),
     subcktNodeNames: GENERIC_OPAMP_PINS.map(pin => pin.spice),
   },
+  // The CAT22 card's devices; identity and evidence in docs/cat22/devices.md.
+  { name: "SPF321", category: "behavioural", spice: loadSpiceText("SPF321.spice"), provenance: PROVENANCE_SPF321 },
+  {
+    name: "SPF321_SHUNT", category: "behavioural", spice: loadSpiceText("SPF321_SHUNT.spice"),
+    provenance: PROVENANCE_SPF321_SHUNT,
+  },
+  { name: "BC168", category: "discrete", spice: loadSpiceText("BC168.spice"), provenance: PROVENANCE_BC168 },
+  { name: "BC169", category: "discrete", spice: loadSpiceText("BC169.spice"), provenance: PROVENANCE_BC169 },
+  { name: "2N4058", category: "discrete", spice: loadSpiceText("2N4058.spice"), provenance: PROVENANCE_2N4058 },
+  { name: "1N914", category: "discrete", spice: loadSpiceText("1N914.spice"), provenance: PROVENANCE_1N914 },
+  { name: "TIP31", category: "discrete", spice: loadSpiceText("TIP31.spice"), provenance: PROVENANCE_TIP31 },
+  { name: "SFD108", category: "behavioural", spice: loadSpiceText("SFD108.spice"), provenance: PROVENANCE_SFD108 },
 ]
 
 const byName = new Map<string, DeviceModel>(models.map(model => [model.name, model]))

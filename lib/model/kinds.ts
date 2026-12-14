@@ -7,9 +7,10 @@
  * because that is true of one symbol's unit A, not of operational amplifiers.
  *
  * THERE IS EXACTLY ONE EXCEPTION, and it is principled rather than expedient:
- * `SPICE_PIN_ORDER` below keys argument order by kind for the six kinds emitted
+ * `SPICE_PIN_ORDER` below keys argument order by kind for the seven kinds emitted
  * as SPICE PRIMITIVES. SPICE itself fixes those orders - a `D` line is always
- * anode then cathode, a `Q` line always collector, base, emitter - so the order
+ * anode then cathode, a `Q` line always collector, base, emitter, a `J` line
+ * always drain, gate, source - so the order
  * is a property of the SPICE language, not a choice any one model or consumer
  * makes, and there is no model entry it could belong to. Every subcircuit-backed
  * kind is deliberately absent from it, because two macromodels of one kind may
@@ -33,6 +34,7 @@ const UNIT_PINS: Readonly<Record<ComponentKind, readonly string[]>> = {
   photoresistor: ["a", "b"],
   diode: ["anode", "cathode"],
   bjt: ["base", "collector", "emitter"],
+  jfet: ["drain", "gate", "source"],
   potentiometer: ["ccw", "wiper", "cw"],
   switch: [],
   opamp: ["in+", "in-", "out"],
@@ -42,7 +44,7 @@ const UNIT_PINS: Readonly<Record<ComponentKind, readonly string[]>> = {
 
 const PACKAGE_PINS: Readonly<Record<ComponentKind, readonly string[]>> = {
   resistor: [], capacitor: [], inductor: [], photoresistor: [],
-  diode: [], bjt: [], potentiometer: [], switch: [],
+  diode: [], bjt: [], jfet: [], potentiometer: [], switch: [],
   opamp: ["v+", "v-"],
   ic: [], connector: [],
 }
@@ -67,7 +69,7 @@ const OPEN_VOCABULARY: ReadonlySet<ComponentKind> = new Set(["ic", "connector", 
  * both directions into a compile-time check.
  */
 const KIND_LIST = [
-  "resistor", "capacitor", "inductor", "photoresistor", "diode", "bjt",
+  "resistor", "capacitor", "inductor", "photoresistor", "diode", "bjt", "jfet",
   "potentiometer", "switch", "opamp", "ic", "connector",
 ] as const
 
@@ -140,6 +142,7 @@ const SPICE_PIN_ORDER: Partial<Readonly<Record<ComponentKind, readonly string[]>
   photoresistor: ["a", "b"],
   diode: ["anode", "cathode"],
   bjt: ["collector", "base", "emitter"],
+  jfet: ["drain", "gate", "source"],
 }
 
 export function spicePinOrder(kind: ComponentKind): readonly string[] {
@@ -152,7 +155,7 @@ export function spicePinOrder(kind: ComponentKind): readonly string[] {
         "property of the CONCRETE MODEL, because two macromodels of one kind may order their " +
         "pins differently, so read it from that model's own `DeviceModel.pinOrder` in " +
         "lib/sim/models/index.ts. SPICE_PIN_ORDER in lib/model/kinds.ts is keyed only by the " +
-        "kinds SPICE emits as primitives (R, C, L, D, Q) and must not be extended to cover a " +
+        "kinds SPICE emits as primitives (R, C, L, D, Q, J) and must not be extended to cover a " +
         "subcircuit-backed kind.",
     )
   }

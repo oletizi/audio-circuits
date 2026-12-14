@@ -26,9 +26,9 @@ import type { DeviceModel } from "./models/index.ts"
 type ValueKind = "resistor" | "capacitor" | "inductor" | "photoresistor"
 
 /** Kinds emitted against a device model: `<name> <nodes...> <MODEL>`, where the model
- * is a `.model` line (diode, bjt) or a `.subckt` (opamp).
+ * is a `.model` line (diode, bjt, jfet) or a `.subckt` (opamp).
  */
-type ModelKind = "diode" | "bjt" | "opamp"
+type ModelKind = "diode" | "bjt" | "jfet" | "opamp"
 
 /** Every kind this emitter turns into a device LINE. A kind outside this union either
  * has an explicit no-line rule of its own (`connector`, below) or reaches the dispatch's
@@ -42,7 +42,7 @@ function isValueKind(kind: ComponentKind): kind is ValueKind {
 }
 
 function isModelKind(kind: ComponentKind): kind is ModelKind {
-  return kind === "diode" || kind === "bjt" || kind === "opamp"
+  return kind === "diode" || kind === "bjt" || kind === "jfet" || kind === "opamp"
 }
 
 const PREFIX: Readonly<Record<EmittedKind, string>> = {
@@ -52,6 +52,7 @@ const PREFIX: Readonly<Record<EmittedKind, string>> = {
   photoresistor: "R",
   diode: "D",
   bjt: "Q",
+  jfet: "J",
   opamp: "X",
 }
 
@@ -109,6 +110,19 @@ function valueOf(kind: ValueKind, parameters: Parameters, ref: string): number {
  */
 function unitRef(component: ResolvedComponent, unit: ResolvedUnit): string {
   return component.units.length === 1 ? component.id : `${component.id}_${unit.name}`
+}
+
+/** The element name a value- or model-kind unit emits as, exported so a caller that wants a
+ * device's own vector (ngspice's `@<name>[quantity]`) can ask the emitter's rule rather than
+ * re-derive it. Throws for a kind that emits no named element line. A zero-valued value-kind
+ * part emits as a VSHORT source instead (emitUnit), which this does not know; a device-current
+ * request for such a part is refused when the deck has no element of this name. */
+export function spiceElementName(component: ResolvedComponent, unit: ResolvedUnit): string {
+  const kind = component.kind
+  if (!isValueKind(kind) && !isModelKind(kind)) {
+    throw new Error(`component "${component.id}": kind "${kind}" emits no named element line`)
+  }
+  return elementName(kind, unitRef(component, unit))
 }
 
 /** Every pin visible to one unit: the component's package pins merged with the unit's

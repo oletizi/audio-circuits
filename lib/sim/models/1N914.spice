@@ -1,0 +1,20 @@
+* 1N914 - small-signal switching diode (CAT22 card: Dn00, Dn01 in each compressor, D700
+* and others)
+*
+* EVIDENCE CLASS: an ALIAS of this repository's 1N4148 model, supported by the
+* manufacturer's datasheet.
+*
+* onsemi's datasheet 1N914/D (Rev. 6, September 2024) specifies the 1N914 and the 1N4148
+* on the same rows: VF max 1.0 V at IF 10 mA for "914 / 916 / 4148", and shared rows for
+* breakdown voltage, reverse leakage and reverse recovery. The two are the same device
+* class under different registrations, so the parameter values below are those of
+* lib/sim/models/1N4148.spice (NXP's published 1N4148 model; see that file for its
+* provenance and the reformatting applied), unchanged, under the name 1N914.
+*
+* Cross-check: tests/sim/models.test.ts simulates this model at IF 10 mA and asserts the
+* forward drop is under the datasheet's 1.0 V maximum.
+*
+* A generic MicroSim-library "D1N914" model also circulates (IS=100f RS=16 CJO=2p ...);
+* it was not used, because its origin is a sample library rather than a manufacturer.
+*
+.model 1N914 D(IS=4.352e-9 N=1.906 BV=110 IBV=100u RS=.6458 CJO=7.048e-13 VJ=.869 M=.03 FC=.5 TT=3.48e-9)
