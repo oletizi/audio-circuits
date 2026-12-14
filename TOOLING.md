@@ -64,6 +64,18 @@ The toolchain
 **CONFIRMED by running each one**, not read off a lockfile: every version string
 above came from `--version` or `git rev-parse` on the actual installed artifact.
 
+**These are the versions the approved pages were made with, not the versions
+required.** `draughting/tools.lock.json` declares each tool as an npm range
+(`^10.0.5`, `^0.22.0`, `*`), and `make draught-doctor` accepts any installed
+version inside it - owner decision `docs/known-gaps.md` G351: *"use npm-style
+dependency declaration where you specify a minimum version or range, not an
+exact version."* **A newer version inside the range is not thereby known to
+reproduce a committed page.** Measured 2026-12-14 on KiCad 10.0.9: its bundled
+libraries rename `Relay:G6K-2`, renumber the G6K-2P-Y footprint's pads and
+change `Device:R`, so a fresh `make draw` of a board using them fails; and its
+SVGs order their elements differently, so `drafted-render-binding.test.ts`'s
+byte comparison fails although the pictures match. Both fail loudly.
+
 **Two entries are corrections, and both were found by a third board being drawn
 by an agent that had not drawn the first two:**
 
@@ -110,7 +122,7 @@ git -C copperhead checkout 476cc15965f0d1eeda70afb9e806936f6bb15c5c
 cd copperhead && npm ci
 
 python3 -m venv venv-akcli
-./venv-akcli/bin/pip install 'akcli-kicad==0.22.0' 'numpy==2.5.4' 'pillow==13.0.0'
+./venv-akcli/bin/pip install 'akcli-kicad>=0.22.0,<0.23.0' 'numpy>=2.5.4,<3.0.0' 'pillow>=13.0.0,<14.0.0'
 ./venv-akcli/bin/akcli doctor
 ```
 
@@ -153,8 +165,9 @@ CI. **Run it first.** It is the one command that tells you whether the rest of
 this procedure can work on the machine you are on.
 
 **`draughting/install.sh` runs the reproduction above for you**, into
-`draughting/copperhead` and `draughting/venv-akcli`, pinned to the exact commit
-and pypi versions `draughting/tools.lock.json` names - and `make draught-doctor`
+`draughting/copperhead` and `draughting/venv-akcli`: copperhead at the commit
+`draughting/tools.lock.json` names, and each pypi package at the newest release
+inside its range there - and `make draught-doctor`
 checks the result against that same lock. **The accepted risk, taken over
 vendoring:** this script fetches from `github.com/copperheadhq/copperhead` and
 PyPI, so it depends on both staying reachable and on the pinned commit and
@@ -212,10 +225,10 @@ count.
 > This struck text is the decision those three things made, left in place as
 > the record of why they exist rather than removed once they existed.
 
-**Pinning is `draughting/tools.lock.json`, enforced by `make
+**The toolchain's ranges are `draughting/tools.lock.json`, enforced by `make
 draught-doctor`.** Run `make draught-doctor` before anything else in this
 procedure - see "The loop" below - and do not proceed past a disagreement it
-reports. `draughting/install.sh` installs copperhead and akcli pinned to
+reports. `draughting/install.sh` installs copperhead and akcli inside
 that same lock, into the two locations the table above already names; the
 accepted risk in choosing that install path over vendoring is recorded
 above it, not repeated here.

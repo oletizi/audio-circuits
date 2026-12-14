@@ -10,11 +10,13 @@
  * that - and nothing here decides what to do about a disagreement, which is
  * `make draught-doctor` (Task 2) and `make draw` (Task 5).
  *
- * **"any" AS A VERSION MEANS PRESENCE ONLY.** `qpdf`'s entry in the lock
- * carries no pinned version because nothing in the loop depends on a
- * specific one (`TOOLING.md`); `checkToolchain` still runs its probe and
- * still reports a problem if it finds nothing, because "any version" is not
- * "no check".
+ * **A VERSION IS AN npm RANGE, NOT AN EXACT VERSION** (owner decision
+ * `docs/known-gaps.md` G351; `./version-range.ts` says how it is read). A
+ * range that cannot be read is refused when the lock is read, so a typo is
+ * never mistaken for a disagreement. **`*` MEANS PRESENCE ONLY**: `qpdf`'s
+ * entry names no range because nothing in the loop depends on a version
+ * (`TOOLING.md`); `checkToolchain` still runs its probe and still reports a
+ * problem if it finds nothing, because "any version" is not "no check".
  *
  * **A PROBE THAT CANNOT RUN YIELDS `found: null`, NEVER A THROWN ERROR.**
  * The caller - the doctor verb, `make draw`'s own refusal - decides what a
@@ -43,8 +45,12 @@ import { defaultAkcli, defaultAkcliVenvPython } from "./akcli-install.ts"
 import { defaultCopperheadDir, defaultCopperheadTsx } from "./copperhead-install.ts"
 import { defaultMagick } from "./magick-install.ts"
 import { moduleRepoRoot } from "../perfboard/repo-root.ts"
+import { assertRange, pipRequirement, satisfiesRange } from "./version-range.ts"
 
-/** One tool's pinned spec, as `draughting/tools.lock.json` declares it. */
+/**
+ * One tool's spec, as `draughting/tools.lock.json` declares it. `version` is an npm range; `pypi`, when present, is
+ * the package's name alone, and `pipRequirement` derives its pip specifier from `version`.
+ */
 export interface ToolSpec {
   readonly version: string
   readonly probe: readonly string[]
@@ -88,6 +94,7 @@ function parseToolSpec(lockPath: string, tool: string, value: unknown): ToolSpec
   if (typeof version !== "string") {
     throw new Error(`${lockPath}: "${tool}.version" is missing or not a string.`)
   }
+  assertRange(version, `${lockPath}: "${tool}.version"`)
   if (!isStringArray(probe) || probe.length === 0) {
     throw new Error(
       `${lockPath}: "${tool}.probe" is missing or not a non-empty array of strings - it is the ` +
@@ -105,6 +112,12 @@ function parseToolSpec(lockPath: string, tool: string, value: unknown): ToolSpec
   }
   if (!isOptionalString(pypi)) {
     throw new Error(`${lockPath}: "${tool}.pypi" must be a string when present.`)
+  }
+  if (pypi !== undefined && /[=<>~!,\s]/.test(pypi)) {
+    throw new Error(
+      `${lockPath}: "${tool}.pypi" is "${pypi}"; it names the package alone. The range is "${tool}.version", ` +
+        "and the pip specifier is derived from it (tools/draught/version-range.ts), so it is stated once.",
+    )
   }
   return { version, probe, commit, upstream, licence, pypi }
 }
@@ -323,7 +336,7 @@ function venvPipFor(scriptPath: string): string {
  */
 export function howToFix(tool: string, spec: ToolSpec, found: string | null): string {
   if (spec.pypi !== undefined) {
-    const pinnedPackage = spec.pypi.replace(/==.*/, `==${spec.version}`)
+    const pinnedPackage = pipRequirement(spec.pypi, spec.version)
     const resolver = RESOLVED_BINARY[tool]
     // Fix-round Important 2: if this tool resolves to a specific installed
     // binary (akcli does, via its venv), target THAT venv's pip rather than
@@ -400,29 +413,22 @@ export function howToFix(tool: string, spec: ToolSpec, found: string | null): st
     }
   }
   if (spec.upstream !== undefined) {
-    return `install ${tool} ${spec.version} from ${spec.upstream}`
+    return `install a ${tool} satisfying ${spec.version} from ${spec.upstream}`
   }
-  return `install ${tool} ${spec.version} - see draughting/tools.lock.json and TOOLING.md`
+  return `install a ${tool} satisfying ${spec.version} - see draughting/tools.lock.json and TOOLING.md`
 }
 
 /**
  * Probe every tool the lock names and report one problem per disagreement:
- * a version that does not match (for a pinned version) or a tool the probe
- * could not find at all (for "any", or for a pinned version nothing
- * answered for). A tool that matches is not reported - this is a list of
- * disagreements, not a status report.
+ * an installed version outside the tool's range, or a tool the probe could
+ * not find at all (for `*` as for any other range). A tool inside its range
+ * is not reported - this is a list of disagreements, not a status report.
  */
 export function checkToolchain(lock: Toolchain): ToolchainProblem[] {
   const problems: ToolchainProblem[] = []
   for (const [tool, spec] of Object.entries(lock)) {
     const found = probeTool(tool, spec.probe)
-    if (spec.version === "any") {
-      if (found === null) {
-        problems.push({ tool, wanted: spec.version, found, how: howToFix(tool, spec, found) })
-      }
-      continue
-    }
-    if (found === null || found !== spec.version) {
+    if (found === null || !satisfiesRange(found, spec.version)) {
       problems.push({ tool, wanted: spec.version, found, how: howToFix(tool, spec, found) })
     }
   }

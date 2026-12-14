@@ -5433,3 +5433,22 @@ What it binds: circuits/h7-seed-stack/bus.ts as approved in G349 (2 x 39 positio
 with the USB receptacle on the controls board and SPARE1-5 kept on the bus. No re-pin to shrink the bus or to suit a
 ribbon. How the boards connect - the stack-through header parts and the extender's form - is left to find; the ribbon
 adjacency finding stays open in docs/h7-seed-stack/decisions.md for the plan that builds the extender.
+
+### G351 - OWNER DECISION, 2026-12-14: the drawing toolchain is declared by version range, npm-style, not by exact version
+
+**Their words, verbatim, in order:**
+
+> *"Use the newer local versions of pinned tooling unless there's a good reason not to."*
+
+> *"use npm-style dependency declaration where you specify a minimum version or range, not an exact version. it's more flexible"*
+
+The first was said when work moved from the owner's laptop (macOS, KiCad 10.0.5, ImageMagick 7.1.1-47) to a Linux
+machine carrying KiCad 10.0.9 and ImageMagick 7.1.2-18, against draughting/tools.lock.json's exact pins. The second
+answered being told that KiCad 10.0.9's bundled libraries rename `Relay:G6K-2` to `Relay:Omron_G6K-2`, renumber the
+`Relay_DPDT_Omron_G6K-2P-Y` footprint's pads, and change `Device:R` so that the drawing loop's own parser refuses it, and
+being asked whether to install KiCad 10.0.5 on this machine or move the project to 10.0.9.
+
+What it binds: every `version` in draughting/tools.lock.json is an npm range (`^10.0.5`, `*`), not an exact version, and
+the toolchain check accepts any installed version the range satisfies. It does not by itself settle the KiCad library
+differences above, which are a property of the libraries a KiCad install ships rather than of the binary's version
+number; those remain open in the change that applies this decision.

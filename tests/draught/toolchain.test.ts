@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { checkToolchain, howToFix, probeTool, readLock, resolveProbeArgv } from "../../tools/draught/toolchain.ts"
+import { pipRequirement } from "../../tools/draught/version-range.ts"
 import { defaultAkcli } from "../../tools/draught/akcli-install.ts"
 import { defaultCopperheadDir, defaultCopperheadTsx } from "../../tools/draught/copperhead-install.ts"
 import { defaultQpdf } from "../../tools/guide/pdf-merge-install.ts"
@@ -129,14 +130,14 @@ test("R6 bootstrap: akcli's fix creates the venv before installing into it when 
   const how = howToFix("akcli", spec, null)
   const venvDir = path.dirname(path.dirname(defaultAkcli()))
   expect(how).toContain(`python3 -m venv ${venvDir}`)
-  expect(how).toContain(`install 'akcli-kicad==${spec.version}'`)
+  expect(how).toContain(`install '${pipRequirement("akcli-kicad", spec.version)}'`)
 })
 
 test("R6 upgrade: akcli's fix installs directly, with no venv creation, once the binary answers the probe at all", () => {
   const spec = readLock().akcli
   const how = howToFix("akcli", spec, "0.0.1")
   expect(how).not.toContain("python3 -m venv")
-  expect(how).toContain(`install 'akcli-kicad==${spec.version}'`)
+  expect(how).toContain(`install '${pipRequirement("akcli-kicad", spec.version)}'`)
 })
 
 /**
@@ -194,7 +195,7 @@ test("fix round 3 regression: a second commit-pinned tool with no known checkout
     upstream: "https://example.invalid/widget",
   }
   const how = howToFix("widget", syntheticSecondCommitPinnedTool, null)
-  expect(how).toBe("install widget 1.0.0 from https://example.invalid/widget")
+  expect(how).toBe("install a widget satisfying 1.0.0 from https://example.invalid/widget")
   expect(how).not.toContain(defaultCopperheadDir())
   expect(how).not.toContain("git clone")
 })

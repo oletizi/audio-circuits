@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { readLock } from "../../tools/draught/toolchain.ts"
+import { pipRequirement } from "../../tools/draught/version-range.ts"
 import { defaultAkcliVenvPython } from "../../tools/draught/akcli-install.ts"
 
 const REPO_ROOT = path.join(import.meta.dir, "..", "..")
@@ -29,8 +30,12 @@ const SCRIPT_PATH = path.join(REPO_ROOT, "draughting", "install.sh")
  * throughout, because the two packages it did not know about could not
  * disagree with it. Every `pypi` field in the lock is now checked, so a
  * package added to the lock and not to the script fails here by name.
+ *
+ * **WHAT IS CHECKED IS THE PIP REQUIREMENT THE LOCK'S RANGE TRANSLATES TO**
+ * (G351: a lock version is an npm range), quoted as the script assigns it, so
+ * `akcli-kicad` alone, or a requirement for another range, does not match.
  */
-test("the install script pins exactly the versions the lockfile names", () => {
+test("the install script installs inside the ranges the lockfile names", () => {
   const script = readFileSync(SCRIPT_PATH, "utf8")
   const lock = readLock()
 
@@ -44,7 +49,7 @@ test("the install script pins exactly the versions the lockfile names", () => {
   expect(script).toContain(copperheadCommit)
 
   const pypiSpecs = Object.entries(lock).flatMap(([tool, spec]) =>
-    spec.pypi === undefined ? [] : [[tool, spec.pypi] as const],
+    spec.pypi === undefined ? [] : [[tool, pipRequirement(spec.pypi, spec.version)] as const],
   )
   if (pypiSpecs.length === 0) {
     throw new Error(
@@ -52,7 +57,7 @@ test("the install script pins exactly the versions the lockfile names", () => {
         "would iterate nothing, which is a check that cannot fail.",
     )
   }
-  const unpinned = pypiSpecs.filter(([, pypi]) => !script.includes(pypi))
+  const unpinned = pypiSpecs.filter(([, pypi]) => !script.includes(`"${pypi}"`))
   expect(
     unpinned.map(([tool, pypi]) => `${tool}: ${pypi}`),
     "draughting/install.sh's own text does not carry these pypi specs, so running it installs " +

@@ -14,8 +14,12 @@
  * Exactly one such time is masked per file, so the mask cannot hide anything else. A root renders its
  * own page (`--pages`, read from its `(sheet_instances (path "/" (page ...)))`), as `render.sh` does.
  *
- * It does not skip: a missing or differently versioned `kicad-cli` refuses, since another version's
- * SVG would differ for reasons that are not the sheet.
+ * It does not skip: a missing `kicad-cli`, or one outside the lock's range (docs/known-gaps.md G351), refuses.
+ * **A kicad-cli inside the range but not the version that rendered the committed SVG fails the byte
+ * comparison below, loudly, for every page.** Measured 2026-12-14: 10.0.9 renders the 10.0.5 pages with
+ * their elements in another order and its own version in the title block; rasterised, one stack page
+ * differed only in that version text. This test does not yet compare pictures rather than bytes, so on
+ * such a machine it fails rather than passes, and that is recorded rather than masked.
  */
 import { expect, test } from "bun:test"
 import { execFileSync } from "node:child_process"
@@ -24,6 +28,7 @@ import os from "node:os"
 import path from "node:path"
 import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 import { moduleRepoRoot } from "../../tools/perfboard/repo-root.ts"
+import { satisfiesRange } from "../../tools/draught/version-range.ts"
 
 /** `control`: the block sheet whose title the control edits (one carrying a `(title ...)`). */
 const PROJECTS: ReadonlyArray<{ readonly board: string; readonly dir: string; readonly control: string }> = [
@@ -85,8 +90,10 @@ function renderSvg(sheet: string, isRoot: boolean): string {
   }
 }
 
-test("the kicad-cli this check renders with is the pinned one", () => {
-  expect(installedKicadCliVersion()).toBe(pinnedKicadCliVersion())
+test("the kicad-cli this check renders with is inside the lock's range", () => {
+  const installed = installedKicadCliVersion()
+  const range = pinnedKicadCliVersion()
+  expect(satisfiesRange(installed, range), `kicad-cli ${installed} is outside draughting/tools.lock.json's ${range}`).toBe(true)
 })
 
 for (const { board, dir, control } of PROJECTS) {

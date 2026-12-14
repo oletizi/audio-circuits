@@ -14,13 +14,19 @@
 # override for either path; if the install location ever needs to change,
 # it changes in defaultCopperheadDir()/defaultAkcli() and here, together.
 #
-# THE PINNED VALUES BELOW ARE A DELIBERATE COPY of
-# draughting/tools.lock.json's copperhead.commit and of EVERY pypi field in
-# it, not a re-read of that file at install time:
-# tests/draught/install-script.test.ts asserts this script's own TEXT
-# contains each of those literal strings, so an edit to the lock that is not
-# carried here fails that test loudly instead of the two drifting apart
-# silently - which is the whole reason a lockfile is worth having.
+# THE VALUES BELOW ARE A DELIBERATE COPY of draughting/tools.lock.json's
+# copperhead.commit and of the pip requirement each pypi tool's RANGE
+# translates to (tools/draught/version-range.ts's pipRequirement), not a
+# re-read of that file at install time: tests/draught/install-script.test.ts
+# asserts this script's own TEXT contains each of those literal strings, so an
+# edit to the lock that is not carried here fails that test loudly instead of
+# the two drifting apart silently.
+#
+# A LOCK VERSION IS AN npm RANGE (owner decision docs/known-gaps.md G351), so
+# pip installs the newest release inside it, and the toolchain check accepts
+# any installed version inside it. copperhead is still fetched at one commit:
+# that commit is where this script gets copperhead from, and its version is
+# inside copperhead's range; the check itself reads the range, not the commit.
 #
 # "EVERY pypi field" RATHER THAN "akcli.pypi": that test iterated two
 # hardcoded lock keys until the final review's I-3 added numpy and pillow,
@@ -30,7 +36,7 @@
 # REFUSES BY NAME ON ANY INSTALL FAILURE, WITH NO FALLBACK TO A DIFFERENT
 # VERSION. If the pinned commit cannot be checked out, or the pinned pypi
 # package cannot be installed, this script stops there rather than silently
-# accepting whatever happened to be available.
+# accepting whatever happened to be available outside the lock's range.
 #
 # SAFE TO RE-RUN, with each half deciding explicitly what an existing
 # install means instead of leaving it to whatever the underlying tool does
@@ -69,9 +75,9 @@ COPPERHEAD_UPSTREAM="https://github.com/copperheadhq/copperhead"
 COPPERHEAD_COMMIT="476cc15965f0d1eeda70afb9e806936f6bb15c5c"
 
 VENV_DIR="${REPO_ROOT}/draughting/venv-akcli"
-AKCLI_PYPI="akcli-kicad==0.22.0"
-NUMPY_PYPI="numpy==2.5.4"
-PILLOW_PYPI="pillow==13.0.0"
+AKCLI_PYPI="akcli-kicad>=0.22.0,<0.23.0"
+NUMPY_PYPI="numpy>=2.5.4,<3.0.0"
+PILLOW_PYPI="pillow>=13.0.0,<14.0.0"
 
 refuse() {
   echo "draughting/install.sh: refusing - $1" >&2
@@ -99,7 +105,7 @@ fi
 echo "draughting/install.sh: creating the akcli venv at ${VENV_DIR}"
 python3 -m venv "${VENV_DIR}" || refuse "python3 -m venv ${VENV_DIR} failed."
 
-"${VENV_DIR}/bin/pip" install "${AKCLI_PYPI}" || refuse "${VENV_DIR}/bin/pip install '${AKCLI_PYPI}' failed - no fallback to a different version is attempted."
+"${VENV_DIR}/bin/pip" install "${AKCLI_PYPI}" || refuse "${VENV_DIR}/bin/pip install '${AKCLI_PYPI}' failed - no fallback outside the lock's range is attempted."
 
 # FINAL REVIEW I-3: numpy AND pillow GO INTO THIS SAME VENV, PINNED, AND THIS
 # SCRIPT DID NOT INSTALL THEM. TOOLING.md's reproduction - which this script
@@ -112,8 +118,8 @@ python3 -m venv "${VENV_DIR}" || refuse "python3 -m venv ${VENV_DIR} failed."
 # pip invocations rather than one so that a refusal names which package failed.
 # draughting/tools.lock.json carries both as entries with their own probes,
 # so make draught-doctor now reports a disagreement about either.
-"${VENV_DIR}/bin/pip" install "${NUMPY_PYPI}" || refuse "${VENV_DIR}/bin/pip install '${NUMPY_PYPI}' failed - no fallback to a different version is attempted. draughting/measure/framegeom.py cannot run without it."
-"${VENV_DIR}/bin/pip" install "${PILLOW_PYPI}" || refuse "${VENV_DIR}/bin/pip install '${PILLOW_PYPI}' failed - no fallback to a different version is attempted. draughting/measure/framegeom.py cannot run without it."
+"${VENV_DIR}/bin/pip" install "${NUMPY_PYPI}" || refuse "${VENV_DIR}/bin/pip install '${NUMPY_PYPI}' failed - no fallback outside the lock's range is attempted. draughting/measure/framegeom.py cannot run without it."
+"${VENV_DIR}/bin/pip" install "${PILLOW_PYPI}" || refuse "${VENV_DIR}/bin/pip install '${PILLOW_PYPI}' failed - no fallback outside the lock's range is attempted. draughting/measure/framegeom.py cannot run without it."
 
 echo "draughting/install.sh: install complete."
 echo "draughting/install.sh: running akcli doctor as a sanity check. This is ADVISORY, the same way tools/cli/draught.ts treats it: akcli doctor additionally checks python, kicad-cli, ngspice, symbols, config and network, and a machine being offline or missing one of those must not read as this install script having failed when the two pinned versions above installed correctly."
