@@ -5448,6 +5448,17 @@ answered being told that KiCad 10.0.9's bundled libraries rename `Relay:G6K-2` t
 `Relay_DPDT_Omron_G6K-2P-Y` footprint's pads, and change `Device:R` so that the drawing loop's own parser refuses it, and
 being asked whether to install KiCad 10.0.5 on this machine or move the project to 10.0.9.
 
+**Part of what they were told was false, and the owner caught it:** *"i find it hard to believe a patch version bump
+broke kicad. i strongly suggest you are either using the tool wrong or your acceptance criteria are false precision"*.
+Checked against KiCad's own repositories (`gitlab.com/kicad/libraries`): the relay half is true - `Relay.kicad_symdir`
+holds `G6K-2` at tag 10.0.5 and `Omron_G6K-2` at 10.0.9, and the footprint's pads moved from 1-8 to 11/12/14/21/22/24/A1/A2
+in kicad-footprints commit "Improve and Fix Relay_DPDT_Omron_G6K series" (2026-10-27). The `Device:R` half is false: the
+line read as a refusal was a PASSING self-test of `draughting/measure/kicad_sheet.py`'s token guard. Two other failures
+reported with it were also not KiCad: a carrier replay run concurrently with the full suite (both write `build/`), which
+passes alone, and the paused box version's footprint replay (its model took PTV09A-6 pots after its panel was drawn;
+G347). The render-binding test's byte-for-byte SVG comparison across renderer versions is the false precision the owner
+named.
+
 What it binds: every `version` in draughting/tools.lock.json is an npm range (`^10.0.5`, `*`), not an exact version, and
 the toolchain check accepts any installed version the range satisfies. It does not by itself settle the KiCad library
 differences above, which are a property of the libraries a KiCad install ships rather than of the binary's version

@@ -70,11 +70,14 @@ required.** `draughting/tools.lock.json` declares each tool as an npm range
 version inside it - owner decision `docs/known-gaps.md` G351: *"use npm-style
 dependency declaration where you specify a minimum version or range, not an
 exact version."* **A newer version inside the range is not thereby known to
-reproduce a committed page.** Measured 2026-12-14 on KiCad 10.0.9: its bundled
-libraries rename `Relay:G6K-2`, renumber the G6K-2P-Y footprint's pads and
-change `Device:R`, so a fresh `make draw` of a board using them fails; and its
-SVGs order their elements differently, so `drafted-render-binding.test.ts`'s
-byte comparison fails although the pictures match. Both fail loudly.
+reproduce a committed page.** Measured 2026-12-14 on KiCad 10.0.9: KiCad's
+libraries renamed `Relay:G6K-2` to `Relay:Omron_G6K-2` and renumbered the
+G6K-2P-Y footprint's pads between tags 10.0.5 and 10.0.9 (checked in KiCad's
+own repositories), so a fresh `make draw` of a board with the bypass relay
+stops at copperhead's intent validation; and its SVGs order their elements
+differently, so `drafted-render-binding.test.ts`'s byte comparison fails
+although the pictures match. Both fail loudly; the second is a check more
+precise than what it is for.
 
 **Two entries are corrections, and both were found by a third board being drawn
 by an agent that had not drawn the first two:**
