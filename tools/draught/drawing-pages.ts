@@ -12,7 +12,7 @@
  *   name WITHOUT the block prefix: the model's `a_FB` is drawn `FB`. Two blocks therefore carry
  *   the same text for two different nets, and that is safe only because the label on a private net
  *   is LOCAL to its sheet - which `./hierarchical-labels.ts` enforces, and which the two-block
- *   fixture's negative control 3 proves is load-bearing (`tests/circuits/two-block-project.test.ts`).
+ *   fixture's negative control 3 proves is load-bearing (`integration/circuits/two-block-project.test.ts`).
  *   `TOOLING.md`, design change C3, states the choice.
  * - **Every net is `kind: "signal"`.** copperhead infers ground and power from a net's NAME and
  *   draws them as power symbols (`GND=ground~ (~=inferred from the net name)` in its own report),

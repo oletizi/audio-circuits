@@ -9,7 +9,7 @@ kind `pcb`; since Task 11 its `sch` is the root, `h7-seed-prototype.kicad_sch`, 
 The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"), as the h7 pedal's is
 (`../../h7-platform/h7-pedal/RECORD.md`): one sheet per block, each block's ports drawn as hierarchical labels, and
 a root sheet joining them. `kicad-cli`'s export of that root is the evidence of how the pages connect
-(`tests/circuits/drafted-kicad-round-trip.test.ts`, and `sh draughting/pages/verify-root.sh
+(`integration/circuits/drafted-kicad-round-trip.test.ts`, and `sh draughting/pages/verify-root.sh
 drafted/h7-seed-prototype/h7-seed-prototype`). Each block page is checked against its own block of the model by the
 shared tools, `sh draughting/pages/verify.sh drafted/h7-seed-prototype/h7-seed-prototype <block> <sheet>` (all
 thirteen at once: `sh repair/tools/verify-all.sh <out-dir>`). The board's data for those tools is in `repair/tools/`:
@@ -135,8 +135,8 @@ the schematic as `h7-seed-prototype.kicad_pcb` (KiCad allows one board per proje
 board's settings: `board.design_settings` (the fab standard's rules and rule severities, `tools/pcb/fab-standard.ts`)
 and `net_settings` (the Default and Power net classes, and the Power class's 16 patterns: the schematic names of
 CR-SEED-POWER-NETCLASS's nets). Its `erc` and `meta` blocks are unchanged, and no sheet's bytes changed. Measured
-afterwards: `tests/circuits/drafted-render-binding.test.ts` (every committed render is kicad-cli's render of its sheet)
-and `tests/circuits/drafted-kicad-round-trip.test.ts` both pass. The owner's 2026-12-03 re-approval of the pages does
+afterwards: `integration/circuits/drafted-render-binding.test.ts` (every committed render is kicad-cli's render of its sheet)
+and `integration/circuits/drafted-kicad-round-trip.test.ts` both pass. The owner's 2026-12-03 re-approval of the pages does
 not cover this file.
 
 **The change reaches the schematic's own netlist export.** With the Power patterns in the project, `kicad-cli sch

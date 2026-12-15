@@ -11,7 +11,7 @@ The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing")
 is (`../h7-module/RECORD.md`): one sheet per block, each block's ports drawn as hierarchical labels,
 and a root sheet joining them, assembled once every page was drawn (Task 11b; its section is the
 last below). `kicad-cli`'s export of that root is the evidence of how the pages connect
-(`registerDraftedProjectTests` in `tests/circuits/h7-pedal.test.ts`, and
+(`registerDraftedProjectTests` in `integration/circuits/h7-pedal.test.ts`, and
 `sh draughting/pages/verify-root.sh drafted/h7-platform/h7-pedal`). Each block page is checked
 against its own block of the model by the shared tools, `sh draughting/pages/verify.sh
 drafted/h7-platform/h7-pedal <block> <sheet>`. The pedal's own data for those tools is in
@@ -59,7 +59,7 @@ below says which it is.** A verdict is bound to the sha256 in the table below;
 | `out.kicad_sch` | block out | `3bd4e4a006bdb52f2bd8bf21b81eafdbc85dc964bfc5285d60c14d06efa4da0a` |
 
 Each committed `.svg` beside a sheet is `draughting/pages/render.sh`'s render of that sheet's
-committed bytes, with the pinned kicad-cli; since Task 11b `tests/circuits/drafted-render-binding.test.ts`
+committed bytes, with the pinned kicad-cli; since Task 11b `integration/circuits/drafted-render-binding.test.ts`
 checks each of the twenty against a fresh render. The root's `.kicad_pro`, `h7-pedal.kicad_pro` (sha256
 `f2c88fa30a87d948403e3cfd36d4d4e0a52e85a7fe804fb022280d10e28c194b`), is committed beside it and is not a
 sheet, so it has no row here; `repair/replay.sh` checks its sha256.

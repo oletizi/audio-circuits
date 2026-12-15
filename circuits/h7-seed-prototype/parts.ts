@@ -16,7 +16,7 @@
  * (TLC2272 -> TLC272, SN74HC125 -> 74LS125, LM2940CT-12 -> L7812, the TO-92 MOSFETs -> Q_NMOS_SGD / Q_PMOS_SGD,
  * 1N5242B -> Device:D_Zener); passives and headers take the generic Device and Connector_Generic symbols. The
  * non-generic parts' pin numbers are held to their data sheets by `./symbol-pin-tables.ts`
- * (tests/circuits/h7-seed-prototype-symbols.test.ts). Parts kept from the full design spread the full design's
+ * (integration/circuits/h7-seed-prototype-symbols.test.ts). Parts kept from the full design spread the full design's
  * spec, symbol included, and add the footprint.
  *
  * Choices this task could not close are in `OPEN_PART_CHOICES`, never stood in for.

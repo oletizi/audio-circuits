@@ -21,7 +21,7 @@ import { h7SeedStack } from "./stack.ts"
 /**
  * The symbol each header part is drawn with (plan 2 decision 6), in `BUS_HEADER_PARTS` order: KiCad's 2-row generic
  * connector of the part's column count, whose pins on disk are numbered 1.. as the model numbers the part's pins and the
- * socket footprint its pads (held by tests/circuits/h7-seed-stack-drawing.test.ts).
+ * socket footprint its pads (held by integration/circuits/h7-seed-stack-drawing.test.ts).
  */
 const HEADER_SYMBOLS: readonly string[] = ["Connector_Generic:Conn_02x20_Odd_Even", "Connector_Generic:Conn_02x19_Odd_Even"]
 

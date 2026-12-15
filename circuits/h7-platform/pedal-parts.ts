@@ -6,9 +6,9 @@
  * Symbols (spec C4, `docs/superpowers/specs/2026-11-10-h7-platform-models-and-schematics-design.md`):
  * the part's own stock symbol where one exists and matches; otherwise a stock symbol that matches the
  * data sheet pin for pin; otherwise a project symbol in `h7-platform.kicad_sym`, drawn by copperhead
- * first (`tests/circuits/h7-pedal-project-symbol-draw.test.ts`). "Matches" is by pin name, number AND
+ * first (`integration/circuits/h7-pedal-project-symbol-draw.test.ts`). "Matches" is by pin name, number AND
  * electrical type, as CR-PEDAL-PIN-MATCH states it; the data sheet tables are `pedal-pin-tables.ts`,
- * and `tests/circuits/h7-pedal-parts.test.ts` checks every `ic`, `diode` and `opamp` part against them.
+ * and `integration/circuits/h7-pedal-parts.test.ts` checks every `ic`, `diode` and `opamp` part against them.
  *
  * Kinds follow CR-PEDAL-KINDS: no new kind. MOSFETs, the relay, regulators, supervisors, logic, the
  * USB switch, ESD parts, the bidirectional TVS, the oscillator, the ideal diode and the codec are

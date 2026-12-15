@@ -8,7 +8,7 @@
  * BYTE-STABLE BY CONSTRUCTION: refs in reading order, pins by pad then pin key, keys in a fixed order,
  * two-space indentation and one trailing newline. Nothing in it depends on the order refs are given in,
  * on a clock or on a path. A later step regenerates it and refuses when the committed bytes differ, so a
- * non-deterministic byte here would be a false refusal there; tests/circuits/h7-seed-prototype-board.test.ts
+ * non-deterministic byte here would be a false refusal there; integration/circuits/h7-seed-prototype-board.test.ts
  * holds two generations identical.
  */
 import type { Network } from "../../lib/model/types.ts"

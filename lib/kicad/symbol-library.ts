@@ -26,7 +26,7 @@
  * `lib/kicad/sheet-agreement.ts`'s `MECHANICAL_PINS` and
  * `circuits/pultec/physical/parts.ts`'s `POLE_PIN`/`THROW_PINS` to the
  * installed library. `tools/kicad/vendor-symbols.ts` writes the vendored set,
- * and `tests/kicad/symbol-names.test.ts` checks it against the installed
+ * and `integration/kicad/symbol-names.test.ts` checks it against the installed
  * library (see the next paragraph). **So every caller of the embedding half -
  * `embeddedSymbol` - is now a test.** That is a fact
  * about today rather than a judgement to act on; check who imports what at the
@@ -44,7 +44,7 @@
  * KiCad's `.kicad_sym` and read the files here only to CHECK it, refusing when
  * a vendored symbol and the installed library's flattened text for the same
  * name disagreed. That refusal was the only thing running the comparison, so it
- * is ported - as two arms of `tests/kicad/symbol-names.test.ts`, which is now
+ * is ported - as two arms of `integration/kicad/symbol-names.test.ts`, which is now
  * what fails when a KiCad release redraws a symbol under the same name. See
  * `./symbols/PROVENANCE.md` and `docs/known-gaps.md` **G119**.
  */
@@ -68,7 +68,7 @@ export const VENDORED_SYMBOLS: readonly string[] = [
   // symbol under a byte-exact comparison against the installed library - the generator's
   // `stock-symbols.ts` refusal until Task 9 of
   // `docs/superpowers/plans/2026-10-30-remove-schgen.md`, and
-  // `tests/kicad/symbol-names.test.ts` since - so a KiCad that moves the pin fails loudly
+  // `integration/kicad/symbol-names.test.ts` since - so a KiCad that moves the pin fails loudly
   // instead of silently exempting whatever ends up with that number.
   // `docs/superpowers/specs/2026-10-24-mechanical-pins-design.md` section 3.5.
   "Switch:SW_Rotary_1x6_MP",
@@ -348,7 +348,7 @@ export function symbolUnitPins(block: string): readonly SymbolUnitPins[] {
 /**
  * Where the vendored block for `libId` lives, whether or not it is there.
  * Exported so a caller can NAME the file in its own refusal without
- * re-deriving the path shape - `tests/kicad/symbol-names.test.ts` reports both
+ * re-deriving the path shape - `integration/kicad/symbol-names.test.ts` reports both
  * sides of a vendored-versus-installed disagreement by path, as the deleted
  * `lib/schgen/render/stock-symbols.ts` did before it.
  */

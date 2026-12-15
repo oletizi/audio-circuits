@@ -112,7 +112,7 @@ pcb-geometry:
 #
 # WHERE THE 2 mm RULE IS CHECKED NOW, since removing a gate without saying what
 # replaced it is how a skipped check comes to look like a passing one:
-# tests/pcb/courtyard-rule.test.ts, against the COMMITTED PLACEMENT FIXTURE at
+# integration/pcb/courtyard-rule.test.ts, against the COMMITTED PLACEMENT FIXTURE at
 # tests/fixtures/pcb/pt2399-core-placed/ rather than against his live board.
 # That is the dividing line tests/pcb/placed-board.ts states - a check on the
 # TOOLING takes a fixture, a check on the DELIVERABLE takes his file - and the
@@ -231,7 +231,7 @@ drc-pt2399-core:
 #
 # geometry-pt2399-core above is NOT affected by any of this: it rewrites only the
 # outline and the holes, is byte-idempotent against the committed board, and
-# tests/pcb/mounting-hole-placement.test.ts pins that.
+# integration/pcb/mounting-hole-placement.test.ts pins that.
 #
 # place_seed USED TO EXIT 4 on this board while the board was correct: the
 # unpatched engine took `margin = max(clearance, board_edge_clearance)`, so

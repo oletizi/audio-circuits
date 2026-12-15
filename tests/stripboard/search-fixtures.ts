@@ -2,7 +2,7 @@
 /**
  * The search's inputs, the two injected spawns they run against, and the
  * splitter that reads one restart's start sequence out of a spawn record: what
- * `tests/stripboard/escapes-search.test.ts` reads.
+ * `integration/stripboard/escapes-search.test.ts` reads.
  *
  * IT IS NOT A `.test.ts` FILE: it is a helper a test file imports, following
  * `./climb-fixtures.ts` and five others. **`./escapes-fixtures.ts` IS THE OTHER

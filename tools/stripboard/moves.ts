@@ -43,7 +43,7 @@
  * **THE ENUMERATION IS NARROWED BY THE TRANSCRIBED MODEL, AND THE FORK REMAINS
  * THE AUTHORITY.** A move is proposed only when `tools/stripboard/
  * seed-placement.ts`'s arithmetic - transcribed from `Board::RotateComps` and
- * held against the real binary by `tests/stripboard/seed-geometry.test.ts` -
+ * held against the real binary by `integration/stripboard/seed-geometry.test.ts` -
  * says the gesture lands in bounds and clear of the other parts. A set whose
  * members were discovered by attempting them would spend four invocations per
  * refusal. When the fork refuses anyway, `applyMove` stops the run and names
@@ -196,7 +196,7 @@ function partMoves(occupancy: Occupancy, dump: BoardDump, dumpText: string): rea
     // only by attempting it. The `Move` union admits `ccw` because `--rotate`
     // does, and `applyMove` applies either faithfully; only the PROPOSAL is
     // narrowed, and widening it means transcribing the other case with a row in
-    // tests/stripboard/seed-geometry.test.ts beside it.
+    // integration/stripboard/seed-geometry.test.ts beside it.
     //
     // WHAT CLOCKWISE-ONLY DOES AND DOES NOT COST, MEASURED THROUGH `turnedRect`
     // rather than argued. Four quarter turns are a full turn, so all four

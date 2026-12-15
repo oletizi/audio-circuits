@@ -6,12 +6,12 @@
  * U ICs, op-amps and regulators; SW switches; D diodes and LEDs; RV pots and trimmers; R resistors; C capacitors.
  *
  * Written out once and committed, never regenerated: a designator is a fact about the drawn board, and renumbering
- * when a part is added would move every reference after it. tests/circuits/h7-seed-bench.test.ts holds that
+ * when a part is added would move every reference after it. integration/circuits/h7-seed-bench.test.ts holds that
  * every component has exactly one, that none repeats, and that each letter matches its part.
  *
  * THE BENCH BOARD (bench plan Task 3, CR-BENCH-JUNCTION-IDS): the junctions are J22-J37 in page order, after the fork's
  * last designator J21. Every part the bench keeps keeps its fork designator, and the designators of the parts that left
- * the board are retired, never reused: J3-J7, J12-J18, RV5-RV10 and SW1-SW8. tests/circuits/h7-seed-bench-junctions.test.ts
+ * the board are retired, never reused: J3-J7, J12-J18, RV5-RV10 and SW1-SW8. integration/circuits/h7-seed-bench-junctions.test.ts
  * holds this against the fork's map (tests/fixtures/h7-seed-bench/fork-point/designators.json).
  *
  * THE BOARD CODEC'S PATH (the owner's G343; CR-BENCH-G343, ruling R37d): its 90 parts left the board, and their designators are

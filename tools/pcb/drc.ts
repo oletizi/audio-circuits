@@ -11,7 +11,7 @@
  * test that never ran. Requiring a successful exit does not catch it.
  *
  * KiCad offers no affirmative "parity ran" signal, so one is built from two
- * independent legs, each exercised separately by tests/pcb/drc.test.ts against
+ * independent legs, each exercised separately by integration/pcb/drc.test.ts against
  * the real pinned kicad-cli:
  *
  *  LEG 1, independent of any message text. Before DRC, export the NAMED
@@ -242,7 +242,7 @@ function requirePinnedVersion(parsed: ParsedReport): void {
       "kicad-version",
       `the report was written by KiCad ${parsed.kicadVersion}, outside draughting/tools.lock.json's ${kicadVersionRange()} ` +
         "for kicad-cli. A release outside it may have reworded the parity-fetch diagnostic, which would disable leg 2 " +
-        "without a sound. Re-measure on it (tests/pcb/drc.test.ts's INTEGRATION tests), then widen the range.",
+        "without a sound. Re-measure on it (integration/pcb/drc.test.ts's INTEGRATION tests), then widen the range.",
     )
   }
 }

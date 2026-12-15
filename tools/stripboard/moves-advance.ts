@@ -116,7 +116,7 @@ export function occupancyAfter(
           "one - so the occupancy cannot be advanced past this gesture and the search must not " +
           "propose it. It is NOT assumed to be the mirror of the clockwise case: that is a " +
           "claim about arithmetic nobody has read. Transcribe the other case with a row in " +
-          "tests/stripboard/seed-geometry.test.ts beside it, or keep proposing cw only.",
+          "integration/stripboard/seed-geometry.test.ts beside it, or keep proposing cw only.",
       )
     }
     return appliedGestures(occupancy, dump.grid, move.ref, origin, 1, 0, SINGLE_GESTURE_ORDER)

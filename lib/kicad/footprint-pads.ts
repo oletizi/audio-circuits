@@ -120,7 +120,7 @@ export function footprintPads(
  *
  * TWO ENTRIES, ONE PART: the PTV09A-6 in the h7 Seed prototype's library and its byte-for-byte copy in the h7 Seed
  * stack's (`COPIED_FOOTPRINTS`, circuits/h7-seed-stack/footprints.ts). Every other numbered pad of every footprint the
- * prototype assigns is a model pin (`tests/circuits/h7-seed-prototype-board.test.ts` checks the one board against the
+ * prototype assigns is a model pin (`integration/circuits/h7-seed-prototype-board.test.ts` checks the one board against the
  * whole model), and so is every other numbered pad of the stack's own library
  * (`tests/circuits/h7-seed-stack-symbol-pads.test.ts`). An entry is added with the footprint it names, and with the
  * reason beside it.

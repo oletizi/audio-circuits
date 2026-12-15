@@ -181,7 +181,7 @@ export function registerDraftedProjectTests(project: DraftedProjectUnderTest): v
     expect([...fresh.values].sort()).toEqual([...project.valueDisagreements].sort())
     assertFootprintComparisons(project.footprintComparisons, fresh, project.footprintlessParts, network.components.map((c) => c.id))
     // That the committed fixture says the same as this fresh export is
-    // tests/circuits/drafted-kicad-round-trip.test.ts's claim, for projects as for pages.
+    // integration/circuits/drafted-kicad-round-trip.test.ts's claim, for projects as for pages.
   })
 
   test(`${board}: moving one pin in the fresh export is reported - the control for the zero above`, () => {

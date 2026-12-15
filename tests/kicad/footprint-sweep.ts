@@ -135,7 +135,7 @@ export const NOT_A_KICAD_FOOTPRINT: ReadonlyMap<string, string> = new Map([
     "the project-local mouse-bite tab in circuits/h7-seed-prototype/footprints.pretty/. It is NOT " +
       "unverified: tests/circuits/h7-seed-prototype-panel.test.ts opens the file and checks its name, " +
       "its board_only attribute and every hole against PCBWay's panel rules and the fab standard, and " +
-      "tests/circuits/h7-seed-prototype-geometry.test.ts reads the instances KiCad wrote from it.",
+      "integration/circuits/h7-seed-prototype-geometry.test.ts reads the instances KiCad wrote from it.",
   ],
   // TWO ENTRIES WENT WITH THE SCHEMATIC GENERATOR, and they are named here
   // rather than silently absent because the pin in both directions is what

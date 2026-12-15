@@ -399,7 +399,7 @@ export function setupFor(instance: BenchmarkInstance, strategy: Strategy): Searc
  * **MEMOIZED BECAUSE A RUN IS EXPENSIVE AND SEVERAL ASSERTIONS ARE ABOUT ONE
  * RUN.** A seeded run of `transistor-preamp-feedback` is three climbs, about
  * 36,000 evaluations and 2.7 seconds; three tests asking for it separately
- * would triple that, and `tests/stripboard/model/no-fork.test.ts` spawns this
+ * would triple that, and `integration/stripboard/model/no-fork.test.ts` spawns this
  * whole suite a second time with the fork unavailable, which doubles it again.
  * The search is deterministic - `movesFrom` has a declared order and both
  * strategies break ties by it - so one run per key is the same run every

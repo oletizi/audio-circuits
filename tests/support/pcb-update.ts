@@ -1,17 +1,17 @@
 /**
  * Fixtures and helpers shared by the headless-update test files.
  *
- * WHY THIS EXISTS. `tests/pcb/update-from-schematic.test.ts` passed CLAUDE.md's
+ * WHY THIS EXISTS. `integration/pcb/update-from-schematic.test.ts` passed CLAUDE.md's
  * 500-line ceiling, and the seam it wanted was already there: the file held the
  * SUCCESS path - one end-to-end run and the contract over what it produces - and
  * eleven REFUSALS, which share nothing with it but their fixtures. Those are now
- * `tests/pcb/update-from-schematic.test.ts` and
- * `tests/pcb/update-refusals.test.ts`, and the fixtures they both need live here
+ * `integration/pcb/update-from-schematic.test.ts` and
+ * `integration/pcb/update-refusals.test.ts`, and the fixtures they both need live here
  * rather than in a second copy. `tests/pcb/empty-board-fixture.test.ts` came out
  * of the same split and holds the provenance-and-drift contract over
  * `EMPTY_BOARD`.
  *
- * `tests/pcb/update-scratch-retention.test.ts` is deliberately NOT rewritten
+ * `integration/pcb/update-scratch-retention.test.ts` is deliberately NOT rewritten
  * onto this module. Its `netlistText` takes pre-rendered component and net
  * strings because it builds one netlist per guard, so it is a different helper
  * with the same name rather than a copy of this one, and collapsing the two
@@ -53,7 +53,7 @@ export const SCRATCH_PREFIX = "pcb-update-test-"
  * `tests/stripboard/temp-scratch.test.ts` cannot see: that audit scans `tests/`,
  * and these are made in `tools/`. They leaked on every refusal once, so the
  * count is asserted by the tests rather than left to a guard that is blind to
- * it - and `tests/pcb/update-scratch-retention.test.ts` holds the contract over
+ * it - and `integration/pcb/update-scratch-retention.test.ts` holds the contract over
  * every guard.
  */
 export function toolScratchDirs(): readonly string[] {

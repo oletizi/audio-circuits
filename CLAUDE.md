@@ -166,9 +166,9 @@ So:
     verdict, and `EVALUATING-DRAWINGS.md` §5 is why no check and no agent may
     advance a page's status.
   - **Whether a drafted page still says the circuit the model says**:
-    `bun test tests/circuits/drafted-kicad-round-trip.test.ts`, which exports
+    `bun test integration/circuits/drafted-kicad-round-trip.test.ts`, which exports
     every committed page with the real `kicad-cli` and compares it against the
-    board model, and `tests/circuits/transistor-preamp-kicad-round-trip.test.ts`
+    board model, and `integration/circuits/transistor-preamp-kicad-round-trip.test.ts`
     for the five preamp boards.
   - **Geometry - crossings, T-meetings, orphan junction dots**:
     `TOOLING.md`'s verification set is the list of measures to report before and
@@ -404,7 +404,7 @@ register is FROZEN and you may not add to it.**
   `bun tools/schgen/board-sheets.ts`, and it is deleted - which is the rule
   arguing for itself**, since a command in prose rots exactly as a figure does.
   The live worked example is
-  `bun test tests/circuits/drafted-kicad-round-trip.test.ts`: it re-exports every
+  `bun test integration/circuits/drafted-kicad-round-trip.test.ts`: it re-exports every
   committed page with `kicad-cli` and re-derives the comparison on every run, so
   there is no figure here to go stale.
 - **A defect you are not fixing goes in a comment beside the code**, or in a test

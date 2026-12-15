@@ -6,8 +6,8 @@
  * Symbol rule (C4, `docs/superpowers/specs/2026-11-10-h7-platform-models-and-schematics-design.md`):
  * the part's own stock symbol where one exists, else a stock symbol that matches the datasheet pin
  * for pin by name and number, else a project symbol in `h7-platform.kicad_sym`, used only because
- * `tests/circuits/h7-project-symbol.test.ts` shows copperhead drawing it. Every name is checked
- * against the installed libraries by `tests/circuits/h7-module-parts.test.ts`, which also holds an
+ * `integration/circuits/h7-project-symbol.test.ts` shows copperhead drawing it. Every name is checked
+ * against the installed libraries by `integration/circuits/h7-module-parts.test.ts`, which also holds an
  * independent transcription of the two datasheet tables the C4 decisions rest on.
  *
  * Rulings (docs/h7-platform/decisions.md, each "Controller ruling (the owner may override)"):
@@ -32,7 +32,7 @@ export const MCU: PartSpec = { mpn: "STM32H743IIT6", symbol: "MCU_ST_STM32H7:STM
  * (W9825G6KH Rev. A04 p. 4 section 4 and p. 5 section 5): pin 15 DQML for LDQM, 20 and 21 BA0 and BA1
  * for BS0 and BS1, 22 A10 for A10/AP, 39 DQMH for UDQM. C4 allows the stock symbol only on a pin-for-pin
  * match by name and number, so the part uses the project symbol, drafted by copperhead in
- * `tests/circuits/h7-project-symbol.test.ts`. `mpn` stays W9825G6KH-6I.
+ * `integration/circuits/h7-project-symbol.test.ts`. `mpn` stays W9825G6KH-6I.
  */
 export const SDRAM: PartSpec = { mpn: "W9825G6KH-6I", symbol: "h7-platform:W9825G6KH" }
 
@@ -181,7 +181,7 @@ if (USBLC6 === undefined) {
 export const DATASHEET_PIN_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   // Winbond W9825G6KH Rev. A04 (20 Mar 2017) p. 4 section 4 Pin Configuration, p. 5 section 5.
   // Known limitation, kept on purpose (H7 module plan, Task 4 review): this 54-pin table is also written
-  // out in tests/circuits/h7-module-parts.test.ts and tests/circuits/h7-project-symbol.test.ts. The test
+  // out in integration/circuits/h7-module-parts.test.ts and integration/circuits/h7-project-symbol.test.ts. The test
   // copies are independent transcriptions of the same page, so a slip in one shows as a disagreement;
   // a correction to the datasheet reading has to land in all three.
   "h7-platform:W9825G6KH": {

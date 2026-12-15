@@ -1288,7 +1288,7 @@ a painted one breaks it. A consumer that wants to score the START itself (an
 `ArmRunner` reporting `ArmRun.startAdmissible`) paints a COPY and scores that,
 leaving the handover alone. Nothing paints in place and nothing paints in the
 arms. `SeedStart`'s own comment carries this, and
-`tests/stripboard/seed-geometry.test.ts` holds both halves against the real
+`integration/stripboard/seed-geometry.test.ts` holds both halves against the real
 binary: the handover reports `CUT_STATE UNRESOLVED`, and a painted copy of it
 reports `COMPUTED`.
 
@@ -1415,7 +1415,7 @@ has measured how often another order would have landed one this rejects.
 
 ### 6.2 The closure scan found two `readdirSync` calls, and neither can reach a scored evaluation
 
-`tests/stripboard/escapes-search.test.ts` walks the TRANSITIVE import closure of
+`integration/stripboard/escapes-search.test.ts` walks the TRANSITIVE import closure of
 `search.ts`, `climb.ts` and `moves.ts` — 104 files — and scans every one of them
 for `Date.now`, `performance.now`, `process.pid`, `readdirSync` and
 `Math.random`. Two files name one:
@@ -4478,7 +4478,7 @@ One `bun test` run leaked **134** directories into `TMPDIR`:
 | `checkpoint-` | 8 | `tests/stripboard/checkpoint-fixtures.ts` `checkRunFor()` |
 | `stripboard-complete-` | 7 | `tests/stripboard/complete-fixtures.ts` `freshPassDir()` |
 | `wiring-sync-` | 2 | `tests/perfboard/wiring-sync.test.ts` |
-| `stripboard-seed-geometry-` | 2 | `tests/stripboard/seed-geometry.test.ts` `WORK` |
+| `stripboard-seed-geometry-` | 2 | `integration/stripboard/seed-geometry.test.ts` `WORK` |
 
 **WHY THAT IS NOT A TIDINESS NUMBER.** `tests/stripboard/run-scratch.ts`'s header
 carries the mechanism: at roughly **4,606** directories in one directory,
@@ -4689,7 +4689,7 @@ flattering are stated in the heading beside the two that are.
 ### 14.1 The command, the commit, and where every number comes from
 
 ```
-  bun test tests/stripboard/model/benchmark.test.ts
+  bun test integration/stripboard/model/benchmark.test.ts
   bun test tests/stripboard/model/search.test.ts
   bun test tests/stripboard/model/search-stop.test.ts
 ```
@@ -4706,7 +4706,7 @@ files by hand outside the code path, and they agreed exactly.
 
 **No**
 VeroRoute is involved**: `lib/stripboard/` may not import from `tools/` and may
-not spawn a process, which `tests/stripboard/model/no-fork.test.ts` enforces over
+not spawn a process, which `integration/stripboard/model/no-fork.test.ts` enforces over
 the whole import closure, and the benchmark runs inside that guarded suite.
 
 | quantity | where it comes from | not |

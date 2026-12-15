@@ -29,7 +29,7 @@
  * clearance' clearance 2.5000 mm; actual 2.0100 mm)"*, naming both footprints.
  * That type is ALREADY in `./drc-report.ts`'s `REQUIRED_ACTIVE_CHECKS`, so this
  * mechanism needed no change to that list - which matters, because that list is
- * not this task's to widen. `tests/pcb/courtyard-rule.test.ts` measures it both
+ * not this task's to widen. `integration/pcb/courtyard-rule.test.ts` measures it both
  * ways on every run: at the declared minimum the settled board reports none, and
  * at a tightened minimum it reports one per offending pair.
  *

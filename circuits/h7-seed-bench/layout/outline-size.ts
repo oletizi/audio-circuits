@@ -9,7 +9,7 @@
  * bound; the search starts higher, at the approved intent's first fit (`OUTLINE_SEARCH`, `./board-geometry.ts`;
  * Task 10 dispatch resolution R-a), which is never below it. The search has set `OUTLINE_SIZE`: the shortest candidate
  * with a passing run on seeds 1-4, read from the committed `size-search.json`, which
- * `tests/circuits/h7-seed-bench-geometry.test.ts` holds it equal to. It ran twice: on the criteria approved before the
+ * `integration/circuits/h7-seed-bench-geometry.test.ts` holds it equal to. It ran twice: on the criteria approved before the
  * compact revision it answered 180 (CR-BENCH-OUTLINE-SEARCH, RESULT; records at 094c8be4), and on the compact criteria
  * (G345, CR-BENCH-COMPACT, RESULT) it answers 165, the first candidate.
  *
@@ -24,7 +24,7 @@
  * found on the bottom face is refused. Board-only hardware (the mounting holes) is not a part. The Seed's plan beyond its
  * two sockets' courtyards is not counted: the rule names courtyards, and that omission understates, the safe direction.
  *
- * The figures in `OUTLINE_SIZE.source` are transcriptions; `tests/circuits/h7-seed-bench-geometry.test.ts` re-measures
+ * The figures in `OUTLINE_SIZE.source` are transcriptions; `integration/circuits/h7-seed-bench-geometry.test.ts` re-measures
  * the courtyard area from the committed board's courtyards (KiCad's pcbnew, `tools/pcb/board-bodies.ts`) and re-derives
  * the first fit from the committed intent and rules, on every run, and fails if either moves.
  */

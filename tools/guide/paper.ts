@@ -66,7 +66,7 @@ const PAPERS: readonly (readonly [string, number, number])[] = [
  * **ONE OBJECT, BECAUSE THE TWO HALVES ARE ONE FACT.** `cssSize` goes into
  * `./guide.ts`'s `@page { size: ... }` and the points are what that keyword
  * MEANS, which the printed page can be measured against and is - see
- * `tests/guide/single-document.test.ts`, which prints a real guide with the
+ * `integration/guide/single-document.test.ts`, which prints a real guide with the
  * real browser and measures every page with the real merge tool. A figure in
  * prose is a transcription with a date on it; this one has a check under it.
  *

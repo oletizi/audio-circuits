@@ -13,7 +13,7 @@ CR-BENCH-JUNCTION-IDS, CR-BENCH-TEST-POINTS, CR-BENCH-G343).
 
 The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per block, each block's
 ports drawn as hierarchical labels, and a root sheet joining them. `kicad-cli`'s export of that root is the evidence of
-how the pages connect (`tests/circuits/drafted-kicad-round-trip.test.ts`, the `h7-seed-bench` entry, and
+how the pages connect (`integration/circuits/drafted-kicad-round-trip.test.ts`, the `h7-seed-bench` entry, and
 `sh draughting/pages/verify-root.sh drafted/h7-seed-bench/h7-seed-bench`). Each block page is checked against its own
 block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-bench/h7-seed-bench <block> <sheet>` (all seven:
 `sh repair/tools/verify-all.sh <out-dir>`). The board's tables for those tools are in `repair/tools/`:

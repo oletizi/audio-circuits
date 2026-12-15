@@ -24,13 +24,13 @@
  * selected. Every arm's restarts would then have been the constructed arm's, and
  * Task 16's comparison would have measured only the FIRST climb of each run,
  * which is precisely the question it exists to answer: whether the start matters
- * once restarts are cheap. `tests/stripboard/escapes-search.test.ts` reads the
+ * once restarts are cheap. `integration/stripboard/escapes-search.test.ts` reads the
  * arm off the spawn record for that reason.
  *
  * **THE SCHEDULE IS A FUNCTION OF THE SEED LIST AND OF NOTHING ELSE** - which
  * seeds, in which order, with which share of the cap - never of elapsed time or
  * remaining wall clock. `V6` depends on it, and the closure scan in
- * `tests/stripboard/escapes-search.test.ts` is the cheap early warning that no
+ * `integration/stripboard/escapes-search.test.ts` is the cheap early warning that no
  * file the search reaches names a clock, a pid or a directory listing.
  *
  * **THE EVALUATION CAP IS RUN-LEVEL AND SHARED, AND THE DIVISION IS "WHAT IS

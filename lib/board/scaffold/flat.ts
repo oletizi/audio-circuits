@@ -50,7 +50,7 @@ export interface FlatState {
  * current, so the reduction drops them as inert and mid's stand-in is exactly
  * `R_MID_SHUNT` - one part. That is an EXACT reduction, not an approximation: the same
  * fact is checked at the SPICE level by "the mid section is genuinely absent in the
- * centre switch position" in `tests/pultec/ac.test.ts`.
+ * centre switch position" in `integration/pultec/ac.test.ts`.
  *
  * Why neutral is the right reference for a stand-in: a mid board that was never built
  * contributes no mid action, so standing in for an absent mid with its BOOST network

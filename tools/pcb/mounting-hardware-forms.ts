@@ -131,7 +131,7 @@ export function mountingFootprintForm(
     readonly referenceOffsetY?: number
     /**
      * KiCad's "Not in schematic" attribute. MEASURED in
-     * `tests/pcb/mounting-envelope-drc.test.ts` on KiCad 10.0.5: a mounting
+     * `integration/pcb/mounting-envelope-drc.test.ts` on KiCad 10.0.5: a mounting
      * hole without it draws one schematic-parity finding (`Extra footprint`)
      * and with it draws none, and `./drc-policy.ts` tolerates zero parity
      * findings at any severity. So a hole placed on the real board needs

@@ -1,6 +1,6 @@
 /**
  * The scripted runners and the literal rate tables
- * `tests/stripboard/seed-compare.test.ts` reads.
+ * `integration/stripboard/seed-compare.test.ts` reads.
  *
  * IT IS NOT A `.test.ts` FILE: it is a helper, following `./grade-fixtures.ts`
  * and `./rank-fixtures.ts`. The boards and the injected spawn are in

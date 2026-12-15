@@ -5492,3 +5492,23 @@ and drafted/h7-seed-prototype is lifted for the relay's symbol and footprint nam
 force to change, only; the relay symbol (KiCad 10.0.5's `Relay:G6K-2`) and its 1-8-pad footprint (10.0.5's
 `Relay_THT:Relay_DPDT_Omron_G6K-2P-Y`) are held in this repository's own libraries; every page whose bytes
 that changes needs the owner's verdict again.
+
+### G352 - OWNER DECISION, 2026-12-15: a unit test takes a second or so at most, and the slow tests are a separate tier
+
+**Their words, verbatim, in order:**
+
+> *"15 minutes for a test suite is insane"*
+
+> *"Is this the standard unit test suite, or is it an extended test suite? A single unit test should never take more
+> than a second or so. Test suites that take a long time to run present a moral hazard"*
+
+> *"split the test suite now or we will forget"*
+
+Said when a full `bun test` had sat at 100% CPU for 17 hours with nothing printed after its first file and nobody
+noticing, because a long run was normal here; the agent then gave each file 15 minutes to find the one that hung.
+Until then `bun test` was the only suite: every file under `tests/`, unit tests and tests that drive `kicad-cli`,
+render pages or build whole boards, with no limit on a test's time but the one passed on the command line.
+
+What it binds: the unit tier, which plain `bun test` runs, holds a test to about a second, and a test over that fails
+rather than slowing everyone quietly; tests that need longer are a separate tier with their own command, not left in
+the unit tier. Where each tier lives, its command and its limit are in `TESTING.md`.

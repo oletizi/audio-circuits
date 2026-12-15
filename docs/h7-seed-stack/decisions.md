@@ -13,7 +13,7 @@ drift, so no equivalence check against a fork is needed: the stack is canonicall
 junctions by construction, and a test holds it for all 64 control fits.
 
 Cost if wrong: a change made only for the stack would also change the bench's model. The bench's approved partition check
-(`make -C drafted/h7-seed-bench/h7-seed-bench pcb-model-check`, and `tests/circuits/h7-seed-bench-board.test.ts`, which reads the same partition) would catch it, because the bench's model would no longer match its approved board.
+(`make -C drafted/h7-seed-bench/h7-seed-bench pcb-model-check`, and `integration/circuits/h7-seed-bench-board.test.ts`, which reads the same partition) would catch it, because the bench's model would no longer match its approved board.
 
 Nets whose only pins were junction pads
 
@@ -24,8 +24,8 @@ CR-STACK-PANEL-PARTS
 What: the bench's panel parts are given panel-mount forms (plan 1 Task 2). The table is `PANEL_SUBSTITUTIONS` in
 `circuits/h7-seed-stack/panel-parts.ts`, applied by `h7SeedStack`; the parts already mounting that way are
 `ALREADY_PANEL_MOUNT`, and the board part reached through the panel by a bulkhead is `PANEL_FEEDTHROUGHS`. A substitution changes a part's MPN, footprint, symbol and pin-to-pad map, and, for two parts, one NC pin
-(`STACK_REPRESENTATION_CHANGES`; plan 2 decisions 7 and 11, below). `tests/circuits/h7-seed-stack-panel-parts.test.ts`
-and `tests/circuits/h7-seed-stack.test.ts` hold the stack canonically equal to the bench rig less its junctions for every
+(`STACK_REPRESENTATION_CHANGES`; plan 2 decisions 7 and 11, below). `integration/circuits/h7-seed-stack-panel-parts.test.ts`
+and `integration/circuits/h7-seed-stack.test.ts` hold the stack canonically equal to the bench rig less its junctions for every
 fit, those two pins set aside and each held NC. The footprints KiCad does not ship are drawn by `circuits/h7-seed-stack/footprints.ts` into
 `circuits/h7-seed-stack/footprints.pretty/` (library nickname `h7_seed_stack`), every figure cited there; the test holds the
 committed files to what that file draws, and `kicad-cli fp export svg` loads all four.
@@ -301,7 +301,7 @@ CR-STACK-BUS, header footprints and open nets (plan 1 Task 6)
 - Single-pin nets: USB_EN_N, CODEC_DOUT, CODEC_DIN, CODEC_LRCK and CODEC_BCK have one pin in the bench rig already (on the
   Seed sockets) and in every fit; panel_POS1_BTN to panel_POS6_BTN have one pin in the fits where that position takes the
   pot. The model refuses a floating net, so a board that holds one declares it a port (`danglingNets`,
-  `circuits/h7-seed-stack/boards.ts`). `tests/circuits/h7-seed-stack-boards.test.ts` pins the set exactly.
+  `circuits/h7-seed-stack/boards.ts`). `integration/circuits/h7-seed-stack-boards.test.ts` pins the set exactly.
 
 CR-STACK-BUS, the extender and parked observations (final review of plan 1)
 - Open: the spec's bus extender is a short ribbon. On a ribbon, conductor k lies beside k-1 and k+1, which the pinout
@@ -465,13 +465,13 @@ override), plan 2.
 
 - Bypass page caption (Task 6 follow-up). What: the stack's bypass block's caption is "Bypass relays", an override in
   `STACK_PAGE_GROUPS` (`circuits/h7-seed-stack/drawing/networks.ts`), held by
-  `tests/circuits/h7-seed-stack-bypass.test.ts`. Why: the bench's caption, "Jacks and bypass relays", names the four audio
+  `integration/circuits/h7-seed-stack-bypass.test.ts`. Why: the bench's caption, "Jacks and bypass relays", names the four audio
   junctions J23-J26, which on the stack are on the controls board (decision 4), so the bench's caption would misstate the
   page. Cost if wrong: a caption change and a redraw.
 - The io page's notes (Task 7 follow-up). What: the bench's pin 11 line ("Contract pin 11 USB_EN_N ...") is dropped from io,
   and the ESD line reads "is open for the stack's panel jacks, on the controls board." in place of "is open for this
   board's jacks."; the other bench lines are verbatim (`circuits/h7-seed-stack/drawing/io.ts`,
-  `tests/circuits/h7-seed-stack-drawing-circuit.test.ts`). Why: the bench's wording described the bench's single board; USB_EN_N
+  `integration/circuits/h7-seed-stack-drawing-circuit.test.ts`). Why: the bench's wording described the bench's single board; USB_EN_N
   is not a net of the stack's io board (the seed board's page carries that line) and the jacks are on the controls board.
   Cost if wrong: a note revert and a redraw.
 - The controls one-fit note (Task 2 review). What: the note omits the pedal's CONTROL-POSITION-VARIANTS row

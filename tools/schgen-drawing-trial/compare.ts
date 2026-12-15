@@ -5,7 +5,7 @@
  * `compareAttempt` runs the repository's `compareSheetToModel` twice against one model: once on
  * the attempt's `kicad-cli` netlist, once on a fresh export of the approved page. Nothing is
  * subtracted, filtered or normalised - the attempt's lists are exactly what `compareSheetToModel`
- * returns (`tests/schgen-trial/comparator-controls.test.ts`, "nothing adjusted"). The baseline is
+ * returns (`integration/schgen-trial/comparator-controls.test.ts`, "nothing adjusted"). The baseline is
  * there so a disagreement the approved page itself carries - the selector's `MP` mount lug, the
  * selector's `Value` text, and whatever else its own lists carry (measured on `pultec-low-boost`:
  * leading-zero capacitor value text and absent footprints as well) - is read beside each attempt

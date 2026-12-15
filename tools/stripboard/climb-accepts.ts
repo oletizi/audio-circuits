@@ -237,7 +237,7 @@ export function accepts(input: AcceptanceInput, rules: StripboardRules): boolean
  * consumed would be worse than none, because it would claim a randomness the
  * rule does not have. `seededPrng` is Task 16's, exported from `./seed.ts`, and
  * is where a reviewed schedule would get its stream when one exists;
- * `tests/stripboard/escapes-search.test.ts` holds both halves of this paragraph.
+ * `integration/stripboard/escapes-search.test.ts` holds both halves of this paragraph.
  *
  * **A BOUND OF 0 IS REFUSED BY THE LOADER AND NOT HERE.** `./rules.ts` states
  * why: a bound of 0 accepts nothing worse and that state already has a spelling

@@ -245,7 +245,7 @@ function comparePartitions(modelSets: readonly string[], intentSets: readonly st
  * table lists it as a system tool this repository has never pinned, so it is
  * not in the lock and there is nothing here to check it against.
  *
- * `tests/draught/draw.test.ts` cross-checks this against the source: a lock
+ * `integration/draught/draw.test.ts` cross-checks this against the source: a lock
  * tool whose resolver is referenced by a drawing-path module and is NOT
  * declared fails, and so does one declared here but referenced nowhere.
  */
@@ -339,7 +339,7 @@ export function draftWithCopperhead(opts: {
    * project table names in place, before its vendored cache, and keeps that row when it
    * rewrites the table (`draughting/copperhead/src/kicad/draft/symsource.ts` `resolve`,
    * `draft.ts` `draftSchematic`). Proved end to end by
-   * `tests/circuits/h7-project-symbol.test.ts`. Absent means the intent uses stock symbols only.
+   * `integration/circuits/h7-project-symbol.test.ts`. Absent means the intent uses stock symbols only.
    */
   readonly projectSymbolLibraries?: readonly string[]
 }): DraftOutcome {

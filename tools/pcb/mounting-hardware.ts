@@ -206,7 +206,7 @@ export interface PlacedMountingHole {
  * not change "wrote 4, found 4". It was latent on `pt2399-core` only because all
  * four of its NPTH pads happen to BE the mounting holes.
  *
- * `tests/pcb/mounting-hole-placement.test.ts` sweeps every mixed-pad footprint
+ * `integration/pcb/mounting-hole-placement.test.ts` sweeps every mixed-pad footprint
  * in the installed libraries - 2215 of them, measured - and asserts that not one
  * reads as a hole. The lesson is the shape and not the regex: **a tool whose
  * DELETE test is wider than its FIND test deletes things it cannot find.**
@@ -235,7 +235,7 @@ const OUR_REFERENCE = /^MH\d+$/
  * `OptoDevice:Lightpipe_*`, 27 `Panelization:*` break lines and mouse bites and
  * 2 `Relay_THT:*`. Re-measured for this comment rather than copied: 87 all-NPTH
  * in total, 38 named `MountingHole*`, 49 not, and
- * `tests/pcb/mounting-hole-placement.test.ts` re-derives the breakdown on every
+ * `integration/pcb/mounting-hole-placement.test.ts` re-derives the breakdown on every
  * run so these figures are checkable rather than remembered - an earlier draft
  * said "eighteen lightpipes" in three places, repeated from a review without
  * remeasuring.

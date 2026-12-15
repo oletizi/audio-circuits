@@ -9,8 +9,10 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
-    "check": "bun run typecheck && bun test",
+    "test": "bun run tools/test/run-tier.ts unit",
+    "test:integration": "bun run tools/test/run-tier.ts integration",
+    "check": "bun run typecheck && bun run test",
+    "check:integration": "bun run typecheck && bun run test:integration",
     "perfboard": "bun run tools/cli/perfboard.ts",
     "parts": "bun run tools/cli/parts.ts"
   },

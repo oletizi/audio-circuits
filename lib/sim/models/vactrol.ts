@@ -142,7 +142,7 @@
  * EXACTLY at `fullDriveAmps` and tracks the 1N4148's own curve, shifted by that
  * constant, everywhere else. Its size is computed from the registered model's
  * own IS/N/RS rather than from a number typed here, so there is one source of
- * truth for the junction; `tests/sim/vactrol.test.ts` then pins the SIMULATED
+ * truth for the junction; `integration/sim/vactrol.test.ts` then pins the SIMULATED
  * branch drop against the requested value, so a drift between that arithmetic
  * and the engine goes red rather than quiet.
  *
@@ -170,7 +170,7 @@
  * order. With the sense source on the cathode side, `i()` read -2 mA at full
  * drive, the clamp floored the law at zero, and the LDR stayed DARK at full
  * drive. It sits on the anode side for that reason, and
- * `tests/sim/vactrol.test.ts` asserts the sign at the sense element so the
+ * `integration/sim/vactrol.test.ts` asserts the sign at the sense element so the
  * error cannot come back silently.
  *
  * ---------------------------------------------------------------------------
@@ -209,7 +209,7 @@
  *    declaration, not this model's output.
  *
  * A consequence worth naming: the `subcktNodeNames` alignment sweep in
- * tests/sim/models.test.ts runs over registry entries, so it does NOT cover
+ * integration/sim/models.test.ts runs over registry entries, so it does NOT cover
  * this model. The terminal order above is pinned only by this model's own
  * tests.
  */

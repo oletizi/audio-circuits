@@ -1,7 +1,7 @@
 /**
  * The h7 Seed stack's boards as they are drawn (plan 2 Task 2; decisions 1, 3, 4 and 9): one network per board, each a C3
  * project of block pages, built from plan 1's `boardNetwork(fits, board)` with its components and connections unchanged
- * (tests/circuits/h7-seed-stack-drawing-circuit.test.ts holds that for every fit).
+ * (integration/circuits/h7-seed-stack-drawing-circuit.test.ts holds that for every fit).
  *
  * - THE UNION OVER THE FITS. Each board's network is the union of `boardNetwork(fits, board)` over every entry of
  *   `CONTROL_FIT_COMBINATIONS`, each component id taken once; a component whose definition differs between fits refuses

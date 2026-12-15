@@ -49,7 +49,7 @@ describe("the anchor check", () => {
     expect(turns).toHaveLength(1)
     expect(turns[0]).toContain("SW1: rotation")
     expect(turns[0]).toContain("side bottom, recorded top")
-  }, 60_000)
+  })
 
   test("a check over no anchors refuses rather than passing on nothing", () => {
     expect(() => anchorsUnmoved(H7_BOARD, [])).toThrow("no anchors were given")

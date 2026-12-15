@@ -13,7 +13,7 @@ for each of the 64 control-fit combinations.
 Not read
 
 The junctions listed in `circuits/h7-seed-bench/junctions.ts` (`JUNCTIONS`, ids from `junctionBoardId`), and their ids in each
-block's record. Nothing else is removed; no net is lost (tests/circuits/h7-seed-stack.test.ts computes it).
+block's record. Nothing else is removed; no net is lost (integration/circuits/h7-seed-stack.test.ts computes it).
 
 Not copied
 

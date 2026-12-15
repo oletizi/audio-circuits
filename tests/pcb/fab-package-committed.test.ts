@@ -59,7 +59,7 @@ describe("the committed h7 Seed bench fab package", () => {
     const differs = await verifyLayoutApproval(loadPcbBoardConfig(DIR), readLayoutApproval(RECORD))
     expect({ differs, note: `${RECORD} rows that differ from disk; the package was gated on a record that no longer binds. A changed input needs a new verdict; then ${REGENERATE}` })
       .toEqual({ differs: [], note: `${RECORD} rows that differ from disk; the package was gated on a record that no longer binds. A changed input needs a new verdict; then ${REGENERATE}` })
-  }, 120_000)
+  })
 
   test("every manifest sha256 is its zip entry's bytes, and the zip holds nothing the manifest does not list", () => {
     const rows = listed()

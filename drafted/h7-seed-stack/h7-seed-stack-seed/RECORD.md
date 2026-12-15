@@ -10,7 +10,7 @@ Model-authoritative (`TOOLING.md` step 0): every page is derived from the model.
 
 The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per block, each block's ports
 drawn as hierarchical labels, and a root sheet joining them. `kicad-cli`'s export of the root is the evidence of how the
-pages connect (`tests/circuits/h7-seed-stack-seed.test.ts`, the round-trip test's `h7-seed-stack-seed` entry, and
+pages connect (`integration/circuits/h7-seed-stack-seed.test.ts`, the round-trip test's `h7-seed-stack-seed` entry, and
 `sh draughting/pages/verify-root.sh drafted/h7-seed-stack/h7-seed-stack-seed`). Each block page is checked against its
 block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-seed-stack-seed <block> <sheet>`.
 

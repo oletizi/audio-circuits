@@ -103,7 +103,7 @@ by an agent that had not drawn the first two:**
   draught-doctor`. `tools/draught/copperhead-install.ts`'s
   `defaultCopperheadTsx` now resolves the checkout's own
   `node_modules/.bin/tsx` by path, and
-  `tests/draught/toolchain.test.ts` checks the version it reports against
+  `integration/draught/toolchain.test.ts` checks the version it reports against
   copperhead's own `package-lock.json` rather than against the row above -
   because a version in a table is a transcription with a date on it, and this
   one was wrong for the whole of this branch.
@@ -980,7 +980,7 @@ a missing or unknown kind naming the field.
 
 `make/board.mk` reads the kind through the declaration loader
 (`bun tools/cli/perfboard.ts board-info --field kind`), never by grepping JSON.
-The routing is tested by `tests/perfboard/board-kind-make.test.ts`.
+The routing is tested by `integration/perfboard/board-kind-make.test.ts`.
 
 ---
 
@@ -994,12 +994,12 @@ verb SKIPS that step, continues to draft and render, and prints a block starting
 `NO INDEPENDENT NETLIST:` saying the pre-draft partition check did not run, that
 there is no schematic to export one from, and that the binding check is the
 drafted page's own `kicad-cli` export compared with the model
-(`tests/circuits/drafted-kicad-round-trip.test.ts`) once the page is committed.
+(`integration/circuits/drafted-kicad-round-trip.test.ts`) once the page is committed.
 It does NOT write a netlist derived from the model to stand in: a check that
 compares the model with a copy of itself cannot fail. A perfboard board with no
 `netlist` still refuses, and a `pcb` board that declares one still runs the check.
 The step lives in `tools/draught/draw-partition.ts`; the tests are
-`tests/draught/draw-board-kind.test.ts`.
+`integration/draught/draw-board-kind.test.ts`.
 
 **When the model has legitimately changed (a `pcb` board with a bound page).**
 Once a `pcb` board declares `"sch"`/`"netlist"` as the previous drafted page and
@@ -1012,7 +1012,7 @@ spec or datasheet). If the model change is the intended one, draft again with th
 declaration's `netlist` pointed at nothing to compare (remove `sch`/`netlist` for
 that draft, so the NO INDEPENDENT NETLIST block prints), repair and commit the
 new page, then re-declare `sch`/`netlist` as an export of the new page. The
-registered page tests (`tests/circuits/drafted-kicad-round-trip.test.ts`) are off
+registered page tests (`integration/circuits/drafted-kicad-round-trip.test.ts`) are off
 while the declaration is removed, so run them by hand before committing.
 
 Two notices follow from the same rule, that a skipped check must never look like a
@@ -1116,7 +1116,7 @@ re-exported from `drafted-sheet.ts`): it exports the ROOT with `kicad-cli` and r
 once across the sheets under its designator and on its own block's sheet, and checks every
 sheet's sha256 against `RECORD.md`. `drafted-kicad-round-trip.test.ts`'s `PROJECTS` list asserts
 the committed root export says what a fresh one says. **The three negative controls**
-(`tests/circuits/two-block-project.test.ts`) edit a copy of the assembled fixture and each must
+(`integration/circuits/two-block-project.test.ts`) edit a copy of the assembled fixture and each must
 fail the round trip: deleting one sheet pin's wire at the root; swapping two sheet pins' wires;
 and drawing both blocks' private `FB` as a GLOBAL label of the same text `FB`, which merges
 `a_FB` and `b_FB`. The positive controls: the unedited copy passes, and the two LOCAL `FB` labels
@@ -1124,7 +1124,7 @@ stay two nets.
 
 **What a block page shares with a one-page board** is everything after the intent: the same
 draft, re-paper, render and measurement sequence (`tools/draught/draw-sheet.ts`, moved out of
-`tools/cli/draw.ts` unchanged - `tests/draught/draw-pages.test.ts` holds a one-page draft, the
+`tools/cli/draw.ts` unchanged - `integration/draught/draw-pages.test.ts` holds a one-page draft, the
 transistor-preamp staged board's since the h7 carrier became block-composed, to its measured
 sha256), the same
 repair loop and repair classes, the same project symbol libraries (C4), US Letter, and the same
@@ -1206,7 +1206,7 @@ file name without `.kicad_sym`.
   path, so there is one copy of each symbol. The repair's `replay.sh` makes that
   table and requires it byte-identical to the committed one.
 - Every symbol is also embedded in the sheet. Proved end to end by
-  `tests/circuits/h7-project-symbol.test.ts`.
+  `integration/circuits/h7-project-symbol.test.ts`.
 
 ---
 

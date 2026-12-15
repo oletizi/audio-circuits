@@ -223,7 +223,7 @@ function buildBoard(run: Run): UpdateResult {
   // passes. ADDITIONS ARE EXPECTED and allowed: KiCad writes out values it
   // previously left implicit - tenting, covering, plugging and the pcbplotparams
   // defaults, on this board - so this compares keys, never bytes and never
-  // sizes. tests/pcb/update-from-schematic.test.ts asserts the growth and the
+  // sizes. integration/pcb/update-from-schematic.test.ts asserts the growth and the
   // absence of any loss on a real run; no figure for it belongs here.
   const lost = lostSetupKeys(run.before.setupKeys, after.setupKeys)
   if (lost.length > 0) {
@@ -295,7 +295,7 @@ export function updateBoardFromSchematic(boardPath: string, opts: UpdateOptions)
     // directory per run, which the mkdtemp audit in
     // tests/stripboard/temp-scratch.test.ts cannot see, because it scans tests/
     // and this leak comes from tools/. The contract over every guard is
-    // tests/pcb/update-scratch-retention.test.ts; the helper that keeps a test's
+    // integration/pcb/update-scratch-retention.test.ts; the helper that keeps a test's
     // own scratch registered is tests/support/temp-scratch.ts.
     if (!(error instanceof UpdateRefusal) || !error.keepsEvidence) {
       fs.rmSync(scratch, { recursive: true, force: true })

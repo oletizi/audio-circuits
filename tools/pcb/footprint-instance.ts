@@ -45,7 +45,7 @@ export interface FootprintInstanceOptions {
    * carries this. It is a per-INSTANCE decision, so it is a parameter here and
    * not a property of the library file.
    *
-   * MEASURED, not assumed, by `tests/pcb/mounting-envelope-drc.test.ts`: on
+   * MEASURED, not assumed, by `integration/pcb/mounting-envelope-drc.test.ts`: on
    * KiCad 10.0.5 a mounting hole without it produces one parity finding,
    * `Extra footprint`, and with it produces none. `tools/pcb/drc-policy.ts`
    * tolerates zero parity findings at any severity, so a hole placed without
@@ -81,7 +81,7 @@ const FILE_ONLY = new Set(["version", "generator", "generator_version"])
  * path broke the suite, which is a trap rather than an inconvenience.
  *
  * Writing the board's own spelling makes the geometry step byte-idempotent, and
- * `tests/pcb/mounting-hole-placement.test.ts` pins that against the committed
+ * `integration/pcb/mounting-hole-placement.test.ts` pins that against the committed
  * board. If a KiCad or engine release changes the format, that test goes red and
  * names it instead of the churn reappearing silently.
  */

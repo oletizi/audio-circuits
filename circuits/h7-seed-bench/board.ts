@@ -5,7 +5,7 @@
  * (`circuits/h7-platform/pedal-board.ts`, whose pattern this follows).
  *
  * THE MODEL IS THE WHOLE PHYSICAL BOARD (spec "The board"). Which parts are fitted is `./manifest.ts`, checked by
- * `./population.ts` (tests/circuits/h7-seed-bench.test.ts).
+ * `./population.ts` (integration/circuits/h7-seed-bench.test.ts).
  *
  * THE BOARD CODEC'S PATH IS NOT ON THIS BOARD (the owner's G343, docs/known-gaps.md; CR-BENCH-G343 in
  * docs/h7-seed-bench/decisions.md). Its six blocks (codec, codec_sup, sai_iso, adc_drv, supply, diff) were included

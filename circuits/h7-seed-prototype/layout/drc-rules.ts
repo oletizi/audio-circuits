@@ -1,6 +1,6 @@
 /**
  * THE h7 SEED PROTOTYPE BOARD'S CUSTOM DRC RULES, the text of `drafted/h7-seed-prototype/h7-seed-prototype/
- * h7-seed-prototype.kicad_dru` (plan 2 Task 6d fix round 1). `tests/circuits/h7-seed-prototype-drc-rules.test.ts`
+ * h7-seed-prototype.kicad_dru` (plan 2 Task 6d fix round 1). `integration/circuits/h7-seed-prototype-drc-rules.test.ts`
  * holds the committed file equal to `customRules()` and runs KiCad's DRC on copies for the controls, because
  * `tools/pcb/fab-standard.ts` does not read a `.kicad_dru` (its header says so): without that test, a rule deleted
  * or loosened here would go unnoticed. Regenerate with `bun circuits/h7-seed-prototype/layout/drc-rules.ts > <file>`.

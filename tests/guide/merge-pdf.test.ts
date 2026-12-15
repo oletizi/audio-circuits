@@ -46,7 +46,7 @@ import { defaultPdfMerge } from "../../tools/guide/pdf-merge-install.ts"
  * Still duplicates the default `PDF_MERGE := ...` line in make/board.mk, as
  * `tests/guide/print-pdf.test.ts` duplicates `HTML_TO_PDF`'s: a constant
  * shared between make and TypeScript is not possible, so the two are kept in
- * step by hand and `tests/kicad/install.test.ts` checks they agree.
+ * step by hand and `integration/kicad/install.test.ts` checks they agree.
  */
 const PDF_MERGE = process.env["PDF_MERGE"] ?? defaultPdfMerge()
 
@@ -252,7 +252,7 @@ test("the real merge tool puts the schematic at SCHEMATIC_PAGE and resizes nothi
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
-}, 60_000)
+})
 
 test("the real merge tool appends a schematic to a one-page guide without asking for page 2", () => {
   // The `${SCHEMATIC_PAGE}-z` range is out of bounds on a guide with no page 2,
@@ -271,7 +271,7 @@ test("the real merge tool appends a schematic to a one-page guide without asking
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
-}, 60_000)
+})
 
 test("the real tool's page count and page sizes are readings, not defaults", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "guide-merge-pdf-"))
@@ -289,10 +289,10 @@ test("the real tool's page count and page sizes are readings, not defaults", () 
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
-}, 60_000)
+})
 
 test("the merge tool resolver covers darwin, linux and win32, and refuses anything else by name", () => {
-  // Pure path arithmetic, the shape tests/kicad/install.test.ts uses for the
+  // Pure path arithmetic, the shape integration/kicad/install.test.ts uses for the
   // other two resolvers: the win32 arm has not run on a Windows machine, and
   // the linux arm has run only through its Homebrew candidate.
   expect(["/usr/bin/qpdf", "/home/linuxbrew/.linuxbrew/bin/qpdf"]).toContain(defaultPdfMerge("linux"))

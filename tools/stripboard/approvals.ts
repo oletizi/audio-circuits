@@ -44,7 +44,7 @@
  *
  * **IT IS IN `tools/` AND THAT IS THE BOUNDARY, NOT A FILING CHOICE.**
  * `lib/stripboard/` is the core; it may not import from `tools/` and it never
- * reads a file, and `tests/stripboard/model/no-fork.test.ts` enforces both
+ * reads a file, and `integration/stripboard/model/no-fork.test.ts` enforces both
  * transitively. So nothing the search or the model does can see this file: **an
  * approval is read at the moment of ADOPTION and can never reach the rules a
  * candidate is graded by.**

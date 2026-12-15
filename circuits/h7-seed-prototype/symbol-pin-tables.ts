@@ -3,7 +3,7 @@
  * docs/h7-seed-prototype/decisions.md): each pin's number and name as the part's own data sheet gives them, the
  * model pin that must land on that number, and where the installed KiCad symbol puts it.
  *
- * `tests/circuits/h7-seed-prototype-symbols.test.ts` holds every board part of each MPN here to its table three
+ * `integration/circuits/h7-seed-prototype-symbols.test.ts` holds every board part of each MPN here to its table three
  * ways: the model pin's KiCad number (`pinNumberFor`, through `part.symbolPins` for a multi-unit package) is the
  * data sheet's number; the installed symbol has that number in the stated unit; and where the symbol names the pin
  * (`symbolName`), the name is the one stated. Every model pin of the part must be in the table, so a pin the table

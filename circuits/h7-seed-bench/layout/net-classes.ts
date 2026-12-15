@@ -2,7 +2,7 @@
  * The h7 Seed bench board's nets in the `Power` net class, which the fab standard routes at 0.5 mm against
  * `Default`'s 0.3 mm (`tools/pcb/fab-standard.ts`). The board's `.kicad_pro` names, as `netclass_patterns`, exactly
  * these nets by the names the board carries (`drafted/h7-seed-bench/h7-seed-bench/repair/tools/board-settings.ts`
- * writes them); tests/circuits/h7-seed-bench-board.test.ts holds the patterns equal to this list and measures the
+ * writes them); integration/circuits/h7-seed-bench-board.test.ts holds the patterns equal to this list and measures the
  * assignment through `pcbnew`.
  *
  * THE RULE is the box version's CR-SEED-POWER-NETCLASS (its controller ruling R12, the owner may override): a net is in

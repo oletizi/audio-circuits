@@ -1,5 +1,5 @@
 /**
- * What `tests/stripboard/determinism.test.ts` is checked against: the two short
+ * What `integration/stripboard/determinism.test.ts` is checked against: the two short
  * runs `V6` compares, the four dump scripts they are answered from, and the
  * readers that take a run's CANONICAL block and its EXECUTION PROVENANCE apart.
  *

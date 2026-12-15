@@ -7,7 +7,7 @@
  * `.tools/veroroute-perfboard/Src/CompTypes.h:548`'s
  * `CompTypes::GetMakeInstructions`. Where this module and that source differ the
  * source wins and this comment is the defect.
- * `tests/stripboard/seed-geometry.test.ts` holds every entry below against the
+ * `integration/stripboard/seed-geometry.test.ts` holds every entry below against the
  * real binary and fails rather than skips when the binary is absent.
  *
  * **THE SPLIT FROM `./seed-placement.ts` IS THE READ/ARITHMETIC SEAM.** This
@@ -105,7 +105,7 @@ export function refuseRef(ref: string, detail: string): never {
  * lookups refuse to be (`lib/kicad/lead-span.ts`'s `LEAD_SPANS`/`UNSOURCED` is
  * the same shape). Extending it is a deliberate edit with a line of
  * `CompTypes.h` beside it and a row added to
- * `tests/stripboard/seed-geometry.test.ts`, which holds every entry against the
+ * `integration/stripboard/seed-geometry.test.ts`, which holds every entry against the
  * real binary.
  */
 export const VEROROUTE_FOOTPRINT_ROWS: ReadonlyMap<string, number> = new Map([
@@ -174,7 +174,7 @@ export function occupancyOf(dump: BoardDump): Occupancy {
           "one on a part this repository really places. Add an entry to " +
           "VEROROUTE_FOOTPRINT_ROWS in tools/stripboard/seed-geometry.ts with its line of " +
           ".tools/veroroute-perfboard/Src/CompTypes.h beside it, and a row in " +
-          "tests/stripboard/seed-geometry.test.ts that holds it against the real binary. " +
+          "integration/stripboard/seed-geometry.test.ts that holds it against the real binary. " +
           `Recorded: ${[...VEROROUTE_FOOTPRINT_ROWS.keys()].sort().join(", ")}.`,
       )
     }
@@ -331,7 +331,7 @@ export function stretchBoundFor(type: string): StretchBound {
         "how the first real climb died after 24 accepted moves. Add an entry to " +
         "VEROROUTE_STRETCH_BOUNDS in tools/stripboard/seed-geometry.ts, with the line of " +
         ".tools/veroroute-perfboard/Src/FootPrint.h or the measurement it rests on, and a row " +
-        `in tests/stripboard/seed-geometry.test.ts. Recorded: ${[...VEROROUTE_STRETCH_BOUNDS.keys()].sort().join(", ")}.`,
+        `in integration/stripboard/seed-geometry.test.ts. Recorded: ${[...VEROROUTE_STRETCH_BOUNDS.keys()].sort().join(", ")}.`,
     )
   }
   return bound

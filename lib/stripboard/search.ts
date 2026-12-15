@@ -426,7 +426,7 @@ export function search(starts: readonly Start[], setup: SearchSetup): SearchResu
     // by a quote, anywhere within 400 characters of a line opening with
     // `import` or `export`, as a module specifier - so a refusal string ending
     // on it inside an exported function reads to the walker as an import of
-    // the next few lines of source, and `tests/stripboard/model/no-fork.test.ts`
+    // the next few lines of source, and `integration/stripboard/model/no-fork.test.ts`
     // fails by name. The offending spelling is not written out here, for the
     // reason `./board.ts` gives for not writing out its own.
     refuse("no-starts", "search was given no starts, so there is no board for it to climb")

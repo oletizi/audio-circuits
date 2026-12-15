@@ -34,7 +34,7 @@ const BOX_FLOOR = path.join(REPO, "drafted", "h7-seed-prototype", "h7-seed-proto
 
 test("the committed krt.pin names the via-floor patch third, and it guards both oracle ladders and nothing else", () => {
   const pin = readPin(path.join(REPO, "krt.pin"))
-  // The three before the placer patches; tests/krt/placer-patches.test.ts covers the ones after.
+  // The three before the placer patches; integration/krt/placer-patches.test.ts covers the ones after.
   expect(pin.patches.slice(0, 3)).toEqual(PATCHES)
   const text = fs.readFileSync(path.join(REPO, VIA), "utf8")
   expect(text.match(/^\+\+\+ /gm)?.length).toBe(1)

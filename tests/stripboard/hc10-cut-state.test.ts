@@ -169,7 +169,7 @@ test("HC10 HOLDS for transistor-preamp-loop's C1: two nets on one strip, divided
   expect(result.detail).toContain("footprint row(s) with two or more pins on one strip")
   // AND THE SUPERSEDED REFUSAL IS GONE RATHER THAN RE-WORDED.
   expect(result.detail).not.toContain("the placement half refuses")
-}, 60_000)
+})
 
 test("HC10 has NO VERDICT for transistor-preamp-lab's C3, because CUT_STATE is UNRESOLVED", async () => {
   // **WHAT AN UNRESOLVED DUMP MEANS FOR THIS PREDICATE, DECIDED AND MADE
@@ -205,4 +205,4 @@ test("HC10 has NO VERDICT for transistor-preamp-lab's C3, because CUT_STATE is U
   // AND IT CANNOT READ AS A PASS: the no-verdict wording says so in its own
   // words, and `held` is false.
   expect(result.detail).toContain("held is false either way")
-}, 60_000)
+})

@@ -14,7 +14,7 @@
  * **WHY THE WEIGHTS ARE PASSED IN RATHER THAN LOADED.** `loadRules` is the
  * strict loader for that file and it lives in `tools/stripboard/rules.ts`;
  * `lib/stripboard/` is the core and **may not import from `tools/`**, which
- * `tests/stripboard/model/no-fork.test.ts` enforces over the whole import
+ * `integration/stripboard/model/no-fork.test.ts` enforces over the whole import
  * closure. A caller hands over `loadRules()`'s result directly: `StripboardRules`
  * satisfies `ObjectiveWeights` structurally, so no cast and no re-spelling of
  * the values stands between the reviewed file and the arithmetic.

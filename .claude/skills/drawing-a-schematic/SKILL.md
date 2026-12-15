@@ -128,7 +128,7 @@ connect.**
   `<block>.kicad_sch` per block, one `RECORD.md` with a sha256 row per sheet, and `repair/` with a
   directory per block plus `root/` and one `replay.sh` reaching every sha256.
 - **The binding check** is `registerDraftedProjectTests` (`tests/circuits/drafted-project.ts`),
-  and the three negative controls in `tests/circuits/two-block-project.test.ts` - a deleted sheet
+  and the three negative controls in `integration/circuits/two-block-project.test.ts` - a deleted sheet
   pin wire, two swapped sheet pin wires, and both blocks' private `FB` drawn as the SAME global
   label - each must fail the round trip.
 - **A block page shares with a one-page board** everything after the intent: the same draft,

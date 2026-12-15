@@ -27,7 +27,7 @@
  * So what is asserted here is the pass's OBJECTIVE and its BOOKKEEPING - which
  * candidates it proposes, which it accepts, what it reports about a net it could
  * not close - and never the fork's geometry, which
- * `tests/stripboard/seed-geometry.test.ts` holds against the real binary. In
+ * `integration/stripboard/seed-geometry.test.ts` holds against the real binary. In
  * particular the candidate dumps below name their wire `W1` while the pass asks
  * the fork for `Wire2`: the script answers by index and the name never meets the
  * gesture, and a test that asserted the name would be asserting the script.

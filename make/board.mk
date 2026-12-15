@@ -106,7 +106,7 @@ export PDF_MERGE
 
 # print-%: prints any Make variable's final, resolved value - `make
 # print-KICAD_CLI` - the GNU Make idiom for inspecting what a variable
-# actually became. It is how tests/kicad/install.test.ts proves KICAD_CLI,
+# actually became. It is how integration/kicad/install.test.ts proves KICAD_CLI,
 # HTML_TO_PDF and PDF_MERGE reach their resolvers when unset, and leave an
 # explicit override untouched, without the test having to re-parse this
 # file's own ifeq/shell logic to predict what Make would do with it
@@ -116,7 +116,10 @@ print-%:
 
 # The board's own test file. Defined outside the schematic conditional because a
 # pcb board needs it whether or not a schematic is declared (`pcb-test` below).
-NETLIST_TEST := $(REPO_ROOT)/tests/circuits/$(notdir $(CURDIR)).test.ts
+# It is in the unit tier (tests/circuits/) or, if a test in it needs more than the
+# unit tier's second, the integration tier (integration/circuits/; G352,
+# TESTING.md); the unit tier's path is the one named when neither exists.
+NETLIST_TEST := $(firstword $(wildcard $(REPO_ROOT)/tests/circuits/$(notdir $(CURDIR)).test.ts $(REPO_ROOT)/integration/circuits/$(notdir $(CURDIR)).test.ts) $(REPO_ROOT)/tests/circuits/$(notdir $(CURDIR)).test.ts)
 
 ifneq ($(strip $(SCH)),)
 ifeq ($(wildcard $(SCH)),)

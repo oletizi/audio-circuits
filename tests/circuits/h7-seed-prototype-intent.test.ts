@@ -267,7 +267,7 @@ pausedBoxTest("the fit figures the intent and the rules quote are the area measu
   }
   expect(fit).toContain(`adds ${fmt(num(placer, "pot_room"))}`)
   expect(fit).toContain(`adds ${fmt(num(placer, "seed_room"))}`)
-}, 120_000)
+})
 
 test("no two zones on one face overlap", () => {
   const intent = readIntent()

@@ -66,7 +66,7 @@ describe("canonicalNetwork", () => {
 // unmodified copy, and ended when plan Task 3 moved the controls and jacks off the board. The rig (the board plus the
 // off-board parts wired to their junctions) is compared to these pins instead, by `benchDifferences`, in
 // tests/circuits/h7-seed-bench-equivalence.test.ts; designators.json is held against the bench's DESIGNATORS (the retired
-// ones and J22-J37) in tests/circuits/h7-seed-bench-junctions.test.ts. What stays here: each pin is present and parses.
+// ones and J22-J37) in integration/circuits/h7-seed-bench-junctions.test.ts. What stays here: each pin is present and parses.
 describe("the fork-point snapshots", () => {
   for (const config of ["seed-default", "board-codec"] as const) {
     for (const fit of ["pot", "button"] as const) {

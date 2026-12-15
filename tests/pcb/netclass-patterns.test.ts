@@ -15,7 +15,7 @@
  *
  * REAL KICAD, AND NO SKIP. This runs the bundled interpreter against the
  * committed board. If KiCad is missing it FAILS rather than skipping, as
- * `tests/pcb/drc.test.ts`'s integration tests do: a silent skip here is the
+ * `integration/pcb/drc.test.ts`'s integration tests do: a silent skip here is the
  * false green this file exists to prevent.
  */
 import { test, expect } from "bun:test"

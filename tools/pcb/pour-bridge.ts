@@ -35,7 +35,7 @@
  * strip - the thing the floor exists to suppress - was measured at up to 0.91
  * pixels, over strips of five widths (0.3 to 3 mm) at thirteen angles (0 to 84
  * degrees) and over discs. A floor of 1 sits barely above that; 2 is a little over
- * twice it. `tests/pcb/pour-layers-and-returns.test.ts` pins the constant from
+ * twice it. `integration/pcb/pour-layers-and-returns.test.ts` pins the constant from
  * both sides: relief of 3 pixels is a neck at 2 and not at 3, relief of 2 is not
  * a neck at 2 and is at 1. The price is stated rather than hidden: a 1.0 mm neck
  * joining bodies 1.2 mm wide is NOT reported, because the bodies are only 2

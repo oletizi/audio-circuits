@@ -6,7 +6,7 @@
  *
  * THE MODEL IS THE WHOLE PHYSICAL BOARD (spec "The board"): the board codec's path is in it, surface-mount
  * and not fitted in the Seed default. Which parts each configuration fits is `./manifest.ts`, checked by
- * `./population.ts` (tests/circuits/h7-seed-prototype.test.ts).
+ * `./population.ts` (integration/circuits/h7-seed-prototype.test.ts).
  *
  * THE CODEC PATH IS SIX PAGES, NOT ONE. include() refuses a network that itself holds blocks (nested
  * composition is not drawn), so `blocks/codec-path.ts` hands the board its six blocks (`codecPathParts`) and

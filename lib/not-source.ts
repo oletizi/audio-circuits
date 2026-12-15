@@ -11,7 +11,7 @@
  * into it, with no shared statement that `copperhead` is not this
  * repository's own source:
  * `tests/kicad/footprint-sweep.ts`'s `NOT_SOURCE`,
- * `tests/kicad/symbol-names.test.ts`'s byte-identical copy of the same set,
+ * `integration/kicad/symbol-names.test.ts`'s byte-identical copy of the same set,
  * `tools/perfboard/declaration.ts`'s `SKIP_DIRECTORIES`, and the walk it
  * drives that `tests/perfboard/declaration.test.ts` exercises.
  * `tests/kicad/footprint-names.test.ts` is where the gap actually fired: it
@@ -38,7 +38,7 @@
  * file is itself now part of the stripboard search's and completion
  * pass's transitive import closure (`tools/perfboard/declaration.ts`
  * imports it, and the stripboard board-adoption path imports that), which
- * `tests/stripboard/escapes-search.test.ts` and
+ * `integration/stripboard/escapes-search.test.ts` and
  * `tests/stripboard/complete.test.ts` scan for determinism-breaking
  * identifiers - a plain text match, prose included. Naming the identifier
  * literally in a comment would report a finding about this file doing the
@@ -100,7 +100,7 @@ export const VENDORED_CHECKOUTS: readonly VendoredCheckout[] = [
  *
  * **WHAT A BASENAME SKIP-SET COSTS, which the final review's M-6 found
  * undisclosed here.** Three walkers compare `entry.name` against this set -
- * `tests/kicad/footprint-sweep.ts`, `tests/kicad/symbol-names.test.ts` and
+ * `tests/kicad/footprint-sweep.ts`, `integration/kicad/symbol-names.test.ts` and
  * `tools/perfboard/declaration.ts` - so ANY directory anywhere in the tree
  * named `copperhead` or `.tools` is skipped, not only the two at
  * `repoRelativePath`. A board, circuit or docs directory that happened to

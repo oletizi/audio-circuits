@@ -11,7 +11,7 @@
  * `switch`; the PJ-011A's `1`-`3` and the ACJS-MV35-3's `T`, `R`, `S` are kind `connector`, where the bench numbers `1`-`3` as
  * themselves and names `T`, `R`, `S` as themselves). A substitution that gave a kind's pin a second number would make the
  * table wrong for one of the parts, so it refuses, naming both; it is not resolved by which entry came last.
- * tests/circuits/h7-seed-stack-drawing-circuit.test.ts holds every pin of every board to the rule.
+ * integration/circuits/h7-seed-stack-drawing-circuit.test.ts holds every pin of every board to the rule.
  */
 import type { PinNumbers } from "../../../lib/kicad/from-network.ts"
 import { PIN_NUMBERS as BENCH_PIN_NUMBERS } from "../../h7-seed-bench/board.ts"

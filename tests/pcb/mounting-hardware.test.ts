@@ -256,7 +256,7 @@ test("the Rule Area's polygon CONTAINS the envelope circle rather than being ins
 test("the Rule Area leaves pads and footprints ALLOWED, which is the measured defect it closes", () => {
   const form = ruleAreaForm({ cx: 1, cy: 2, envelopeDiameterMm: rule.envelopeDiameterMm, name: "x", uuid: "u" })
   // An earlier draft made all five not_allowed and the area then rejected its
-  // own mounting hole. tests/pcb/mounting-envelope-drc.test.ts measures that
+  // own mounting hole. integration/pcb/mounting-envelope-drc.test.ts measures that
   // with the real tool; this is the cheap guard on the emitter itself.
   expect(form).toContain("(tracks not_allowed)")
   expect(form).toContain("(vias not_allowed)")

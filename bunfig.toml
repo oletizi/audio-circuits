@@ -19,5 +19,10 @@
 # for free, and there is no equivalent per-path ignore flag to reach for
 # instead - this is the config `bun test --help` and bunfig.toml's own `[test]`
 # table actually offer.
+# `[test].preload` (tests/test-limit.ts) says loudly when a run did not come through tools/test/run-tier.ts, which is
+# what sets the tiers' per-test limits (owner decision G352; TESTING.md). It does not set a limit itself: a preload's
+# setDefaultTimeout holds for a run's first file only, and this table has no timeout key bun 1.3.8 honours (both
+# measured). `integration/` is the slow tier; a bare `bun test` does not find it, because of `root` below.
 [test]
 root = "tests"
+preload = ["./tests/test-limit.ts"]

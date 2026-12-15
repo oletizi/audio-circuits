@@ -9,7 +9,7 @@ Model-authoritative (`TOOLING.md` step 0): every page is derived from the model.
 The project is drawn under design change C3 (`TOOLING.md`, "Multi-page drawing"): one sheet per
 block, each block's ports drawn as hierarchical labels, and a root sheet joining them (Task 7e).
 `kicad-cli`'s export of that root is the evidence of how the pages connect
-(`registerDraftedProjectTests` in `tests/circuits/h7-module.test.ts`, and
+(`registerDraftedProjectTests` in `integration/circuits/h7-module.test.ts`, and
 `draughting/pages/verify-root.sh`). Each block page is also checked against its own block of the model
 (`draughting/pages/verify.sh`).
 
@@ -50,7 +50,7 @@ Every sheet is drawn, the root with them (Task 7e). The root's `.kicad_pro`,
 `h7-module.kicad_pro` (sha256 `62905f75e8abc6cf0890616b8021b8a31140395b01575e817e372bbd6f09a5a0`), is
 committed beside it and is not a sheet, so it has no row here; `repair/replay.sh` checks its
 sha256. `registerDraftedProjectTests` binds this table, and
-`tests/circuits/drafted-render-binding.test.ts` binds each committed `.svg` to its sheet's bytes
+`integration/circuits/drafted-render-binding.test.ts` binds each committed `.svg` to its sheet's bytes
 (a fresh render with the pinned kicad-cli must equal it, apart from the export time).
 
 | page | status | render |

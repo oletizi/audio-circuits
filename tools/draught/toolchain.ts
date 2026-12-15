@@ -202,7 +202,7 @@ const RESOLVED_BINARY: Readonly<Record<string, () => string>> = {
  * (`commit`/`upstream` presence) while still deriving WHICH directory from
  * the TOOL - an unmapped tool name falls through to the generic
  * `install ... from ...` message below rather than a guessed path.
- * `tests/draught/toolchain.test.ts`'s "fix round 3" test drives exactly
+ * `integration/draught/toolchain.test.ts`'s "fix round 3" test drives exactly
  * this: a synthetic second commit-pinned tool with no entry here must NOT
  * receive copperhead's own directory.
  */
@@ -363,7 +363,7 @@ export function howToFix(tool: string, spec: ToolSpec, found: string | null): st
       // `spec.pypi !== undefined` and `resolver !== undefined` is the
       // derivation this branch actually needs - a property of the SPEC and
       // the probe's result, not of which tool happens to be named here.
-      // `tests/draught/toolchain.test.ts`'s "M-2 regression" test drives a
+      // `integration/draught/toolchain.test.ts`'s "M-2 regression" test drives a
       // synthetic second pypi tool through this exact path.
       if (found === null) {
         const venvDir = path.dirname(path.dirname(binary))
