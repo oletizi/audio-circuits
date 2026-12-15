@@ -156,7 +156,7 @@ CR-SEED-PANEL). Each `.svg` beside a sheet and each `renders/<page>.png` (300 dp
 | root | owner: "approved" (2026-12-02) | `verify-root.sh` exits 0: ERC 0 errors on every sheet; the root sheet 35 warnings (33 `lib_symbol_mismatch`, 2 `isolated_pin_label` on USB_EN_N) | `renders/h7-seed-prototype.png` |
 | power | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/power.png` |
 | seed | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/seed.png` |
-| bypass | **awaiting the owner's verdict** on the relay rename (2026-12-14, G351). Before it: owner: "ok, good. approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03), on `3b7367eb...` | `verify.sh` exits 0 | `renders/bypass.png` |
+| bypass | relay rename (2026-12-14, G351) approved 2026-12-15, *"all sheets approved"* (`docs/schematic/verdicts.md`). Before it: owner: "ok, good. approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03), on `3b7367eb...` | `verify.sh` exits 0 | `renders/bypass.png` |
 | audio_in | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/audio_in.png` |
 | audio_out | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/audio_out.png` |
 | codec | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/codec.png` |

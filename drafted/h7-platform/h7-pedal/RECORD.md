@@ -82,7 +82,7 @@ sheet, so it has no row here; `repair/replay.sh` checks its sha256.
 | codec_sup | **REVIEWED, 2026-11-13** (Task 9c); `verify.sh` exits 0 | `codec_sup.svg` |
 | sai_iso | **REVIEWED, 2026-11-13** (Task 9c); `verify.sh` exits 0 | `sai_iso.svg` |
 | codec | **REVIEWED, 2026-11-13** (Task 9c); `verify.sh` exits 0 | `codec.svg` |
-| jacks_byp | **awaiting the owner's verdict** on the relay rename (2026-12-14, G351); REVIEWED 2026-11-13 on `2ad7be98...`; `verify.sh` exits 0 | `jacks_byp.svg` |
+| jacks_byp | relay rename (2026-12-14, G351) approved 2026-12-15, *"all sheets approved"* (`docs/schematic/verdicts.md`); REVIEWED 2026-11-13 on `2ad7be98...`; `verify.sh` exits 0 | `jacks_byp.svg` |
 | in_fe | **REVIEWED, 2026-11-13** (Task 11a); `verify.sh` exits 0 | `in_fe.svg` |
 | adc_drv | **REVIEWED, 2026-11-13** (Task 11a); `verify.sh` exits 0 | `adc_drv.svg` |
 | out | **REVIEWED, 2026-11-13** (Task 11a); `verify.sh` exits 0 | `out.svg` |
@@ -2660,7 +2660,7 @@ drafted/h7-platform/h7-pedal/codec.kicad_sch` at Task 10, against the Task 9c pa
 
 ## jacks_byp: the audio jacks and the bypass relays (Task 11a)
 
-**Status: awaiting the owner's verdict** on sha256 `1d60ee8d2cf3424c41a0d3383643f1216c22b8261e339db95bed351146666229`. The verdict of 2026-11-13, *"four pages approved"*
+**Status: approved 2026-12-15, *"all sheets approved"* (`docs/schematic/verdicts.md`)** on sha256 `1d60ee8d2cf3424c41a0d3383643f1216c22b8261e339db95bed351146666229`. The verdict of 2026-11-13, *"four pages approved"*
 (`docs/schematic/verdicts.md`), is on sha256 `2ad7be98ed45efb192ccd5dc4a56f892bc009c6b3c98beb4d3d3a0de7565c489`.
 
 **The relay's names, 2026-12-14 (owner decision G351, `docs/known-gaps.md`).** K_BYP_IN and K_BYP_OUT's symbol is

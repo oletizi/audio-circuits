@@ -1292,6 +1292,31 @@ rulings the pages rest on (`docs/h7-seed-stack/decisions.md`); each stays the co
 
 ---
 
+## The relay rename: four bypass pages redrawn with the relay held in the project's libraries (G351)
+
+KiCad 10.0.9's libraries renamed the G6K-2 relay, so its symbol and footprint were copied verbatim from 10.0.5 into
+`circuits/h7-platform/` (symbol `h7-platform:G6K-2`, footprint `h7_platform:Relay_DPDT_Omron_G6K-2P-Y`), under the
+owner's freeze exception recorded in G351 (`docs/known-gaps.md`). Each page below equals its previously approved sheet
+with the relay's names put back; each board's `RECORD.md` and replay carry the detail. The four were shown together on
+2026-12-14 as 600 dpi PNG renders, in one message carrying only the question *"What is your verdict on each of these
+four pages: bench bypass (cd529458...), box-version bypass (2f16dd8a...), pedal jacks_byp (1d60ee8d...), stack bypass
+(3f3511fe...)?"*
+
+**Verdict, verbatim** (2026-12-15), on all four: *"all sheets approved"*.
+
+| Page | Sheet | sha256 (unchanged at the verdict, checked by sha256) | Render shown, sha256 |
+| --- | --- | --- | --- |
+| h7-seed-bench bypass | `drafted/h7-seed-bench/h7-seed-bench/bypass.kicad_sch` | `cd5294586397ca1d497b3980629c38b6bd1987c7ae3f4af98eab4acad6994a64` | `b1cd433964cc3ca470ccc7e1f3e6e691b1403ee05334a28824892e8153c53426` |
+| h7-seed-prototype (box version) bypass | `drafted/h7-seed-prototype/h7-seed-prototype/bypass.kicad_sch` | `2f16dd8adebdccd738c802b88da0fde29396ff1115aa6d7f344ffafd80a09b8a` | `a49570228fbee79255b61da9166c204410831ffd3e42583d44fc2c96edf084a5` |
+| h7-pedal jacks_byp | `drafted/h7-platform/h7-pedal/jacks_byp.kicad_sch` | `1d60ee8d2cf3424c41a0d3383643f1216c22b8261e339db95bed351146666229` | `4ca041515cf75fdccf2f720c5c5d90abeb11416b8fb061ba5e37ff3b17a11198` |
+| h7-seed-stack-bypass bypass | `drafted/h7-seed-stack/h7-seed-stack-bypass/bypass.kicad_sch` | `3f3511fee138986f5fcb0e5b7e4cb258e9f933085e1e44b446c2e5999e92c6e5` | `6ce99f5671e281ced7b24d2d93e1b7b373478e043d4f6b8c4add0927ae7dce25` |
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** A verdict on four drawings. "Sheets" does not reach the h7 Seed bench's layout
+approval (`LAYOUT-APPROVAL.md`), which is bound to the model-partition and heights files the rename changed and still
+awaits the owner.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.

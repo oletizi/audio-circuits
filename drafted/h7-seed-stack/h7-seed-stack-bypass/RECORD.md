@@ -70,5 +70,5 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | sheet | status |
 | --- | --- |
 | `h7-seed-stack-bypass.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
-| `bypass.kicad_sch` | awaiting the owner's verdict. The verdict of 2026-12-13, *"approved"*, is on sha256 `f12267b5...`, which this sheet equals with the relay's two names put back (G351) |
+| `bypass.kicad_sch` | approved 2026-12-15, *"all sheets approved"* (`docs/schematic/verdicts.md`), after the relay rename. The verdict of 2026-12-13, *"approved"*, is on sha256 `f12267b5...`, which this sheet equals with the relay's two names put back (G351) |
 | `bus.kicad_sch` | approved by the owner, 2026-12-13, *"Approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
