@@ -2,8 +2,8 @@
 	(version "E")
 	(design
 		(source "drafted/h7-seed-bench/h7-seed-bench/h7-seed-bench.kicad_sch")
-		(date "2026-12-11T10:10:00")
-		(tool "Eeschema 10.0.5")
+		(date "2026-12-15T09:22:43")
+		(tool "Eeschema 10.0.9-10.0.9~ubuntu26.04.1")
 		(sheet
 			(number "1")
 			(name "/")
@@ -3033,10 +3033,10 @@
 		(comp
 			(ref "K1")
 			(value "G6K-2P-Y-DC3")
-			(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y")
+			(footprint "h7_platform:Relay_DPDT_Omron_G6K-2P-Y")
 			(fields
 				(field
-					(name "Footprint") "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y")
+					(name "Footprint") "h7_platform:Relay_DPDT_Omron_G6K-2P-Y")
 				(field
 					(name "Datasheet")
 				)
@@ -3045,7 +3045,7 @@
 				)
 			)
 			(libsource
-				(lib "Relay")
+				(lib "h7-platform")
 				(part "G6K-2")
 				(description "Miniature 2-pole relay, Single-side Stable")
 			)
@@ -3105,10 +3105,10 @@
 		(comp
 			(ref "K2")
 			(value "G6K-2P-Y-DC3")
-			(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y")
+			(footprint "h7_platform:Relay_DPDT_Omron_G6K-2P-Y")
 			(fields
 				(field
-					(name "Footprint") "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y")
+					(name "Footprint") "h7_platform:Relay_DPDT_Omron_G6K-2P-Y")
 				(field
 					(name "Datasheet")
 				)
@@ -3117,7 +3117,7 @@
 				)
 			)
 			(libsource
-				(lib "Relay")
+				(lib "h7-platform")
 				(part "G6K-2")
 				(description "Miniature 2-pole relay, Single-side Stable")
 			)
@@ -11259,19 +11259,16 @@
 							(num "SH")
 						)
 						(pin
-							(num "A1")
-						)
-						(pin
-							(num "A12")
-						)
-						(pin
 							(num "B1")
 						)
 						(pin
 							(num "B12")
 						)
 						(pin
-							(num "A4")
+							(num "A1")
+						)
+						(pin
+							(num "A12")
 						)
 						(pin
 							(num "A9")
@@ -11281,6 +11278,9 @@
 						)
 						(pin
 							(num "B9")
+						)
+						(pin
+							(num "A4")
 						)
 						(pin
 							(num "A5")
@@ -14334,70 +14334,6 @@
 			)
 		)
 		(libpart
-			(lib "Relay")
-			(part "G6K-2")
-			(description "Miniature 2-pole relay, Single-side Stable")
-			(docs "http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf")
-			(footprints
-				(fp "Relay*DPDT*Omron*G6K?2*")
-			)
-			(fields
-				(field
-					(name "Reference") "K")
-				(field
-					(name "Value") "G6K-2")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet") "http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf")
-				(field
-					(name "Description") "Miniature 2-pole relay, Single-side Stable")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "6")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "7")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "8")
-					(name "")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
 			(lib "Transistor_FET")
 			(part "Q_NMOS_SGD")
 			(description "N-MOSFET transistor, source/gate/drain")
@@ -14465,6 +14401,70 @@
 				(pin
 					(num "3")
 					(name "D")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "h7-platform")
+			(part "G6K-2")
+			(description "Miniature 2-pole relay, Single-side Stable")
+			(docs "http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf")
+			(footprints
+				(fp "Relay*DPDT*Omron*G6K?2*")
+			)
+			(fields
+				(field
+					(name "Reference") "K")
+				(field
+					(name "Value") "G6K-2")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet") "http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf")
+				(field
+					(name "Description") "Miniature 2-pole relay, Single-side Stable")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "")
 					(type "passive")
 				)
 			)
@@ -14810,12 +14810,12 @@
 			(uri "${KICAD10_SYMBOL_DIR}/Regulator_Linear.kicad_sym")
 		)
 		(library
-			(logical "Relay")
-			(uri "${KICAD10_SYMBOL_DIR}/Relay.kicad_sym")
-		)
-		(library
 			(logical "Transistor_FET")
 			(uri "${KICAD10_SYMBOL_DIR}/Transistor_FET.kicad_sym")
+		)
+		(library
+			(logical "h7-platform")
+			(uri "${KIPRJMOD}/../../../circuits/h7-platform/h7-platform.kicad_sym")
 		)
 		(library
 			(logical "h7_seed_bench")

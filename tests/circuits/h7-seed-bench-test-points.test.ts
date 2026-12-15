@@ -21,8 +21,15 @@ import {
   GROUND_LOOPS, TEST_POINT_STAGES, blockIndex, isTestPad, supplyNets, testPads, testPointIds, withTestPoints,
 } from "../../circuits/h7-seed-bench/test-points.ts"
 import type { Component, ComponentKind, Network } from "../../lib/model/index.ts"
+import { defaultFootprintDir } from "../../lib/kicad/install.ts"
+import { KICAD_CLI } from "../../lib/kicad/netlist.ts"
 
-const KICAD_FOOTPRINTS = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
+/**
+ * The installed footprint root, resolved as tests/kicad/footprint-library.ts resolves it (KICAD_FOOTPRINTS, else from
+ * kicad-cli), from lib/ directly: that file imports the box version's footprint library, which the bench may not reach
+ * (h7-seed-bench-isolation.test.ts).
+ */
+const KICAD_FOOTPRINTS = process.env["KICAD_FOOTPRINTS"] ?? defaultFootprintDir(KICAD_CLI)
 const FORK = path.resolve(import.meta.dir, "../fixtures/h7-seed-bench/fork-point")
 const POT: ControlFits = ["pot", "pot", "pot", "pot", "pot", "pot"]
 const BUTTON: ControlFits = ["button", "button", "button", "button", "button", "button"]

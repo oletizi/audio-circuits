@@ -24,6 +24,7 @@ import { loadDeclaration } from "../../tools/perfboard/declaration.ts"
 import { importCircuitModule } from "../../tools/perfboard/load.ts"
 import { moduleRepoRoot } from "../../tools/perfboard/repo-root.ts"
 import { installedSymbolPinNumbers } from "../kicad/symbol-library-disk.ts"
+import { PROJECT_SYMBOL_LIBRARY } from "../../circuits/h7-platform/parts.ts"
 
 const ROOT = moduleRepoRoot()
 const BUS_NETS: readonly string[] = [...new Set(BUS_PINS.flatMap((p) => (p.net === null ? [] : [p.net])))]
@@ -147,7 +148,8 @@ describe("each board's declaration and thin drawing module", () => {
       expect(pages()).toEqual(drawnPages(b))
       expect(module["DESIGNATORS"]).toBe(STACK_DESIGNATORS)
       expect(module["PIN_NUMBERS"]).toBe(STACK_PIN_NUMBERS)
-      expect(module["PROJECT_SYMBOL_LIBRARIES"]).toEqual([])
+      // Only the bypass board draws from a project library: the relay's symbol, held in h7-platform (G351).
+      expect(module["PROJECT_SYMBOL_LIBRARIES"]).toEqual(b === "bypass" ? [PROJECT_SYMBOL_LIBRARY] : [])
       expect(module["PAGE_NOTES"]).toBeDefined()
     })
   }

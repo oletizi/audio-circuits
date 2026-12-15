@@ -6,6 +6,7 @@
  */
 import { describe, expect, test } from "bun:test"
 import { isThroughHole } from "../../lib/kicad/footprint-pads.ts"
+import { PROJECT_FOOTPRINT_LIBRARIES } from "../../circuits/h7-seed-prototype/footprint-library.ts"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
 import { UnionFind } from "../../lib/model/union-find.ts"
@@ -67,7 +68,8 @@ describe("bypassBlock", () => {
     for (const c of n.components) {
       const fp = c.part?.footprint
       if (fp === undefined) throw new Error(`${c.id} has no footprint`)
-      expect([c.id, isThroughHole(fp, DIR)]).toEqual([c.id, true])
+      // the project libraries: the relay's footprint is h7-platform's (G351)
+      expect([c.id, isThroughHole(fp, DIR, PROJECT_FOOTPRINT_LIBRARIES)]).toEqual([c.id, true])
     }
   })
 

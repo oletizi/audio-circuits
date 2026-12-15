@@ -3,13 +3,13 @@
   "parts": [
     {
       "ref": "K1",
-      "libId": "Relay:G6K-2",
+      "libId": "h7-platform:G6K-2",
       "value": "G6K-2P-Y-DC3",
       "group": "Bypass relays"
     },
     {
       "ref": "K2",
-      "libId": "Relay:G6K-2",
+      "libId": "h7-platform:G6K-2",
       "value": "G6K-2P-Y-DC3",
       "group": "Bypass relays"
     },

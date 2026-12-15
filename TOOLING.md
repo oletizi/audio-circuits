@@ -74,7 +74,10 @@ reproduce a committed page.** Measured 2026-12-14 on KiCad 10.0.9: KiCad's
 libraries renamed `Relay:G6K-2` to `Relay:Omron_G6K-2` and renumbered the
 G6K-2P-Y footprint's pads between tags 10.0.5 and 10.0.9 (checked in KiCad's
 own repositories), so a fresh `make draw` of a board with the bypass relay
-stops at copperhead's intent validation. Its SVGs also order and group their
+stopped at copperhead's intent validation; the owner then had both copied
+from 10.0.5 into the h7-platform libraries (`h7-platform:G6K-2`,
+`h7_platform:Relay_DPDT_Omron_G6K-2P-Y`; G351), and those boards draw on
+either version. Its SVGs also order and group their
 elements differently and draw a bus over a wire where 10.0.5 drew the wire
 over the bus, so `drafted-render-binding.test.ts` compared bytes more
 precisely than it needed to; it now compares what the two renders draw, in

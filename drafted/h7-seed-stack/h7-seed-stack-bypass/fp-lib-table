@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "h7_platform")(type "KiCad")(uri "${KIPRJMOD}/../../../circuits/h7-platform/footprints.pretty")(options "")(descr "project footprint library, circuits/h7-platform/footprints.pretty"))
+)

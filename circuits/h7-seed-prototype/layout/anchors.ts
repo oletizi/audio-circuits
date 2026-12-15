@@ -50,7 +50,7 @@ const BTN_FP = "Button_Switch_THT:SW_PUSH_6mm: pads at (0,0), (6.5,0), (0,4.5), 
 const LED_FP = "LED_THT:LED_D5.0mm: pad 1 at (0,0), pad 2 at (2.54,0); F.Fab circle, the body axis, at (1.27,0) (line 109)"
 const JACK_FP = "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal: F.Fab body -3.91..16.70 x -0.985..17.215, its front face at x 16.70 (line 339); the bushing 16.70..19.70 x 2.415..13.815, 11.4 across (lines 349-369), so the axis is y 8.115; pad T at (0,0) (line 421)"
 const DC_FP = "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal (footprints.pretty): pad 1 at the origin (line 145); F.Fab body -13.75..0.55 x -4.5..4.5 (lines 99-129), front face x -13.75, plug axis y 0 (on the peg axis, the footprint's descr)"
-const RELAY_FP = "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y: pads 1-4 at x 0, 5-8 at x 5.08, y 0..7.6 (line 299 on); F.Fab body -0.7..5.8 x -1.2..8.8 (lines 249-269), centre (2.55, 3.8)"
+const RELAY_FP = "h7_platform:Relay_DPDT_Omron_G6K-2P-Y: pads 1-4 at x 0, 5-8 at x 5.08, y 0..7.6 (line 299 on); F.Fab body -0.7..5.8 x -1.2..8.8 (lines 249-269), centre (2.55, 3.8)"
 
 /** Poses are rounded to 0.1 um so each is an exact decimal: an anchor check compares poses exactly. */
 const mm = (v: number): number => Math.round(v * 1e4) / 1e4

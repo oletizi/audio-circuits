@@ -1,7 +1,8 @@
 # h7-seed-stack-bypass: the h7 Seed stack's bypass board, drawn one page per block
 
 The circuit: `circuits/h7-seed-stack/drawing/bypass.ts` (`h7SeedStackBypass()`, the stack's bypass board as drawn, with
-`DESIGNATORS`, `PIN_NUMBERS`, `PAGE_NOTES`, `drawingPages()` and `PROJECT_SYMBOL_LIBRARIES = []`), two `include()`d
+`DESIGNATORS`, `PIN_NUMBERS`, `PAGE_NOTES`, `drawingPages()` and `PROJECT_SYMBOL_LIBRARIES`, the h7-platform library
+alone), two `include()`d
 blocks: `bypass` (the bench's bypass block less its four audio junctions J23-J26) and `bus` (the stack header, J38 and
 J39). Model-authoritative (`TOOLING.md` step 0): every page is derived from the model. The board is
 `boards/h7-seed-stack-bypass/perfboard.json`, kind `pcb`; its `sch` is the root, `h7-seed-stack-bypass.kicad_sch`, and
@@ -35,6 +36,15 @@ block of the model by `sh draughting/pages/verify.sh drafted/h7-seed-stack/h7-se
   `tests/circuits/h7-seed-stack-allowances.ts` holds): 3V3_PU, VA_PROTO, VIN_MOD, VREF_A, V_LED, V_MIDI and
   power_VIN_JACK each reach this board only through its header, on two header pins.
 
+**The relay's names, 2026-12-14 (owner decision G351, `docs/known-gaps.md`).** K1 and K2's symbol is
+`h7-platform:G6K-2` and their footprint `h7_platform:Relay_DPDT_Omron_G6K-2P-Y`: KiCad 10.0.5's `Relay:G6K-2` and
+`Relay_THT:Relay_DPDT_Omron_G6K-2P-Y`, copied into the h7-platform libraries because later KiCad libraries renamed the
+one and renumbered the other's pads. So the project now has a `sym-lib-table` and an `fp-lib-table` naming those
+libraries in place (`repair/tools/sym-lib-table.sh`, `repair/tools/fp-lib-table.sh`). The new bypass draft and sheet each
+equal the recorded ones with the two names put back (draft `95990910...`, sheet `f12267b5...`), checked by sha256; the
+op-lists, the bus page and the root are byte-identical. `bypass.svg` was rendered by KiCad 10.0.9; the others are still
+10.0.5's, of unchanged bytes.
+
 The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` reaches every sha256 below from a fresh
 `make -C boards/h7-seed-stack-bypass draw`.
 
@@ -43,7 +53,7 @@ The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` r
 | sheet | role | sha256 |
 | --- | --- | --- |
 | `h7-seed-stack-bypass.kicad_sch` | root | `8c7aec959f098fbd90fd5e1c816e4eab077983ca2541e35c457198b65c59d418` |
-| `bypass.kicad_sch` | block bypass | `f12267b59ffda633874cb9b4c9f230a806e20485e76dd06924abca6a7ec13569` |
+| `bypass.kicad_sch` | block bypass | `3f3511fee138986f5fcb0e5b7e4cb258e9f933085e1e44b446c2e5999e92c6e5` |
 | `bus.kicad_sch` | block bus | `9efcc26b1532b7cb2d0991bba3aaa92eca6d81835235f7f3d5ac69bd4ff1849a` |
 
 The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256
@@ -60,5 +70,5 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | sheet | status |
 | --- | --- |
 | `h7-seed-stack-bypass.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
-| `bypass.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
+| `bypass.kicad_sch` | awaiting the owner's verdict. The verdict of 2026-12-13, *"approved"*, is on sha256 `f12267b5...`, which this sheet equals with the relay's two names put back (G351) |
 | `bus.kicad_sch` | approved by the owner, 2026-12-13, *"Approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |

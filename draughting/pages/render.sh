@@ -21,7 +21,15 @@
 # usage: sh render.sh <sheet.kicad_sch> <out-dir> [<page number> | root]
 set -eu
 set -o pipefail
-kc=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+# kicad-cli: KICAD_CLI if set, else the first of lib/kicad/install.ts's candidates that exists (the macOS bundle, a
+# distro's /usr/bin); none is a refusal, never a guess.
+kc="${KICAD_CLI:-}"
+if [ -z "$kc" ]; then
+  for c in /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli /usr/bin/kicad-cli; do
+    if [ -x "$c" ]; then kc="$c"; break; fi
+  done
+fi
+[ -n "$kc" ] || { echo "render.sh: no kicad-cli at /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli or /usr/bin/kicad-cli; set KICAD_CLI" >&2; exit 1; }
 
 fail() {
   echo "render.sh: FAILED - $1" >&2

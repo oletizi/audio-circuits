@@ -129,7 +129,7 @@ export const FET_2N7002: PartSpec = { mpn: "2N7002,215", symbol: "Transistor_FET
 /** Q_MSW, TO-252. No stock AOD4185; the generic `Q_PMOS_GDS` stands in (CR-PEDAL-SYMBOL-AOD4185). */
 export const AOD4185: PartSpec = { mpn: "AOD4185", symbol: "Transistor_FET:Q_PMOS_GDS" }
 /** K_BYP_IN, K_BYP_OUT. Own stock symbol; Omron numbers the terminals and names none. */
-export const G6K_2F_Y: PartSpec = { mpn: "G6K-2F-Y DC3", symbol: "Relay:G6K-2" }
+export const G6K_2F_Y: PartSpec = { mpn: "G6K-2F-Y DC3", symbol: "h7-platform:G6K-2" }
 
 // ---- diodes ---------------------------------------------------------------------------------------
 

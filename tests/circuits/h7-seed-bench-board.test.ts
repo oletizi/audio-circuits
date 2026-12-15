@@ -117,20 +117,10 @@ describe("KiCad's DRC with schematic parity", () => {
   test("DRC parity with the schematic is clean (unrouted)", () => {
     const r = report()
     expect(r.netlistComponents).toBe(REFS.length)
-    expect(r.schematicParity.filter((p) => p.type !== "net_conflict")).toEqual([])
-    // A net_conflict here is only KiCad 10.0.5's false one on an auto-named net (upstream
-    // https://gitlab.com/kicad/code/kicad/-/work_items/26065, fixed for 10.0.9): its CLI parity netlist has no pin
-    // for a pad on an auto-named net. Recorded, not suppressed: an item on a labelled net, or of any other
-    // description, fails here, and the uncapped netlist comparison above does not depend on it.
-    for (const item of r.schematicParity) {
-      expect(item.description).toBe("No corresponding pin found in schematic")
-      const net = item.items?.[0]?.description.match(/\[(.*)\] of /)?.[1] ?? "<no net>"
-      expect({ net, auto: /^(Net|unconnected)-\(/.test(net) }).toEqual({ net, auto: true })
-    }
-    // 199 is KiCad's per-type cap (drc_engine.cpp ERROR_LIMIT), not the count, as on the box version's board. THIS
-    // LINE IS EXPECTED TO FAIL once the pinned KiCad reaches 10.0.9, where the false conflicts go: then parity should
-    // report none, so replace this block with an assertion that schematicParity is empty.
-    expect(r.schematicParity.length).toBe(199)
+    // Until 2026-12-14 this held KiCad 10.0.5's false net_conflicts on auto-named nets (upstream
+    // https://gitlab.com/kicad/code/kicad/-/work_items/26065, fixed for 10.0.9) at the per-type cap of 199, and said to
+    // become this assertion once KiCad reached 10.0.9; it has (G351).
+    expect(r.schematicParity).toEqual([])
     // Unplaced and unrouted (the outline, holes and Seed pair written by Task 8's geometry step, every other part parked off the board): the policy's verdict is
     // not a pass, and nothing here reads it as one; the parity half is what this test holds.
     expect(verdictOf(r, { routed: false }).pass).toBe(false)

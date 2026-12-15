@@ -3730,7 +3730,7 @@
       "role": "model-partition",
       "status": "present",
       "form": "canonical-text",
-      "sha256": "60c8bce258f783af7475f9ff2ee32789b28ace320a331d0b652cebadd9540365"
+      "sha256": "8dfc1e8a8795061b52067068eecf83536cbcdc5cce3630b26a0718b2bd83b784"
     },
     {
       "role": "kicad-pro",
@@ -3790,7 +3790,7 @@
       "role": "heights",
       "status": "present",
       "form": "canonical-json",
-      "sha256": "81395599ef3ba2e7ae046ca7b24b972bc2d74cb7a29eee919ece900607c119f0"
+      "sha256": "8de99b84fe935a8d12ac12cfead4afc10e8a2a7232d7dbe2f12e3310f94ceb1a"
     },
     {
       "role": "box",

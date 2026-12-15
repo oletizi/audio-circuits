@@ -504,7 +504,7 @@
 				)
 				(embedded_fonts no)
 			)
-		(symbol "Relay:G6K-2"
+		(symbol "h7-platform:G6K-2"
 				(exclude_from_sim no)
 				(in_bom yes)
 				(on_board yes)
@@ -1486,7 +1486,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Relay:G6K-2")
+		(lib_id "h7-platform:G6K-2")
 		(at 109.22 83.82 90) (mirror y)
 		(unit 1)
 		(exclude_from_sim no)
@@ -1500,7 +1500,7 @@
 		(property "Value" "G6K-2P-Y-DC3" (at 109.22 66.04 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y" (at 109.22 83.82 0)
+		(property "Footprint" "h7_platform:Relay_DPDT_Omron_G6K-2P-Y" (at 109.22 83.82 0)
 			(effects (font (size 1.27 1.27)) hide)
 		)
 		(property "Datasheet" "~" (at 109.22 83.82 0)
@@ -1521,7 +1521,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Relay:G6K-2")
+		(lib_id "h7-platform:G6K-2")
 		(at 177.8 83.82 90)
 		(unit 1)
 		(exclude_from_sim no)
@@ -1535,7 +1535,7 @@
 		(property "Value" "G6K-2P-Y-DC3" (at 177.8 66.04 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y" (at 177.8 83.82 0)
+		(property "Footprint" "h7_platform:Relay_DPDT_Omron_G6K-2P-Y" (at 177.8 83.82 0)
 			(effects (font (size 1.27 1.27)) hide)
 		)
 		(property "Datasheet" "~" (at 177.8 83.82 0)

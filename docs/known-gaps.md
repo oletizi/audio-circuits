@@ -5480,3 +5480,15 @@ circuits/h7-seed-bench/parts.ts, which the stack and the prototype reuse and whi
 (`git diff --quiet 1d87b315 HEAD -- circuits/h7-seed-bench ...`) forbids changing, and a project library
 holding the nickname `Relay` or `Relay_THT` beside the installed one is refused by
 lib/kicad/footprint-pads.ts's one-place rule. Which of the two gives way is put back to the owner.
+
+**The owner's answer, 2026-12-14, to the question put back** - *"Should I make an exception to plan 2's
+freeze, just to rename the relay in the bench and prototype files, and move the relay symbol and footprint
+into the repository's own libraries?"* - was:
+
+> *"yes"*
+
+What it binds: plan 2's guard on circuits/h7-seed-bench, drafted/h7-seed-bench, circuits/h7-seed-prototype
+and drafted/h7-seed-prototype is lifted for the relay's symbol and footprint names, and the files those names
+force to change, only; the relay symbol (KiCad 10.0.5's `Relay:G6K-2`) and its 1-8-pad footprint (10.0.5's
+`Relay_THT:Relay_DPDT_Omron_G6K-2P-Y`) are held in this repository's own libraries; every page whose bytes
+that changes needs the owner's verdict again.

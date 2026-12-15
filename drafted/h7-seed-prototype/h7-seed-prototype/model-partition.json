@@ -2485,7 +2485,7 @@
     {
       "ref": "K1",
       "id": "bypass_k_byp_in",
-      "footprint": "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y",
+      "footprint": "h7_platform:Relay_DPDT_Omron_G6K-2P-Y",
       "pins": [
         {
           "pad": "1",
@@ -2532,7 +2532,7 @@
     {
       "ref": "K2",
       "id": "bypass_k_byp_out",
-      "footprint": "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y",
+      "footprint": "h7_platform:Relay_DPDT_Omron_G6K-2P-Y",
       "pins": [
         {
           "pad": "1",

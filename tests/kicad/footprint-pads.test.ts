@@ -15,6 +15,7 @@ import {
   H7_SEED_PROTOTYPE_LIBRARY,
   PROJECT_FOOTPRINT_LIBRARIES,
 } from "../../circuits/h7-seed-prototype/footprint-library.ts"
+import { H7_PLATFORM_FOOTPRINT_LIBRARY } from "../../circuits/h7-platform/footprint-library.ts"
 
 // Negative-control ids are joined in code so the footprint-name sweep (footprint-sweep.ts) does not read them as claims of a real footprint.
 const dir = defaultFootprintDir(defaultKicadCli())
@@ -64,8 +65,8 @@ describe("footprintPadKinds", () => {
 })
 
 describe("footprintPadKinds with a project library", () => {
-  test("the project library is the h7 Seed prototype's footprints.pretty", () => {
-    expect(PROJECT_FOOTPRINT_LIBRARIES).toEqual({ h7_seed_prototype: H7_SEED_PROTOTYPE_LIBRARY })
+  test("the project libraries are the h7 Seed prototype's footprints.pretty and the platform's (the relay, G351)", () => {
+    expect(PROJECT_FOOTPRINT_LIBRARIES).toEqual({ h7_platform: H7_PLATFORM_FOOTPRINT_LIBRARY, h7_seed_prototype: H7_SEED_PROTOTYPE_LIBRARY })
     expect(H7_SEED_PROTOTYPE_LIBRARY.endsWith(path.join("circuits", "h7-seed-prototype", "footprints.pretty"))).toBe(true)
   })
   test("the PTV09A-6: three pins and two plated lug slots, all through-hole, and no hole for the axis boss", () => {

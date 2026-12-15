@@ -9,7 +9,7 @@
  * `circuits/h7-seed-stack/drawing/bypass.ts`); the value is the block page that carries the flag, or `ROOT_SHEET`.
  *
  * WHICH NETS ARE HERE, AND WHY: NONE. A net needs a flag when some pin on it is a KiCad power input and nothing on the
- * board has a power output on it. This board holds two blocks: `bypass` (K1 and K2, `Relay:G6K-2`; Q1,
+ * board has a power output on it. This board holds two blocks: `bypass` (K1 and K2, `h7-platform:G6K-2`; Q1,
  * `Transistor_FET:Q_NMOS_SGD`; R9 and R10, `Device:R`; D3 and D5, `Diode:1N4148`; D4 and D6, `Device:D_Zener`) and `bus`
  * (the header's two parts J38 and J39, `Connector_Generic:Conn_02x20_Odd_Even` and `Conn_02x19_Odd_Even`). Read from the
  * bypass draft's lib_symbols (make draw, `build/draw/h7-seed-stack-bypass/bypass/bypass.kicad_sch`): every pin of those

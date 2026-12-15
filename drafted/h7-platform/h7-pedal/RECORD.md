@@ -53,7 +53,7 @@ below says which it is.** A verdict is bound to the sha256 in the table below;
 | `codec_sup.kicad_sch` | block codec_sup | `9f98870190e4b1207c005494b73ec8fb75f2f48857df9723e612a96902ce3147` |
 | `sai_iso.kicad_sch` | block sai_iso | `ffc831855bd99856e6c84610169623a34f99ca50e15a834fccb0b23251cff9c8` |
 | `codec.kicad_sch` | block codec | `1c17ed164ce98f749cb2db3a88f815e59d10ed82d92b5ca5a924952f4c414588` |
-| `jacks_byp.kicad_sch` | block jacks_byp | `2ad7be98ed45efb192ccd5dc4a56f892bc009c6b3c98beb4d3d3a0de7565c489` |
+| `jacks_byp.kicad_sch` | block jacks_byp | `1d60ee8d2cf3424c41a0d3383643f1216c22b8261e339db95bed351146666229` |
 | `in_fe.kicad_sch` | block in_fe | `37049f7c8c5bb7894936c2ae6df4e62d10ef8aceaa6d7e939ad224e11bb196d2` |
 | `adc_drv.kicad_sch` | block adc_drv | `7b35259f9717da2d34344fb030f0ba8d46db3c6001b41a04aa9c092a49da5079` |
 | `out.kicad_sch` | block out | `3bd4e4a006bdb52f2bd8bf21b81eafdbc85dc964bfc5285d60c14d06efa4da0a` |
@@ -82,7 +82,7 @@ sheet, so it has no row here; `repair/replay.sh` checks its sha256.
 | codec_sup | **REVIEWED, 2026-11-13** (Task 9c); `verify.sh` exits 0 | `codec_sup.svg` |
 | sai_iso | **REVIEWED, 2026-11-13** (Task 9c); `verify.sh` exits 0 | `sai_iso.svg` |
 | codec | **REVIEWED, 2026-11-13** (Task 9c); `verify.sh` exits 0 | `codec.svg` |
-| jacks_byp | **REVIEWED, 2026-11-13** (Task 11a); `verify.sh` exits 0 | `jacks_byp.svg` |
+| jacks_byp | **awaiting the owner's verdict** on the relay rename (2026-12-14, G351); REVIEWED 2026-11-13 on `2ad7be98...`; `verify.sh` exits 0 | `jacks_byp.svg` |
 | in_fe | **REVIEWED, 2026-11-13** (Task 11a); `verify.sh` exits 0 | `in_fe.svg` |
 | adc_drv | **REVIEWED, 2026-11-13** (Task 11a); `verify.sh` exits 0 | `adc_drv.svg` |
 | out | **REVIEWED, 2026-11-13** (Task 11a); `verify.sh` exits 0 | `out.svg` |
@@ -132,7 +132,7 @@ other measure of these drafts are Task 11's, measured when each page is repaired
 | `build/draw/h7-pedal/in_fe/in_fe.kicad_sch` | in_fe | 23 | `7bc866bc29b99f9a693dc0fbc1e30a6caf500a95c1c894374d08a612a9e45357` |
 | `build/draw/h7-pedal/adc_drv/adc_drv.kicad_sch` | adc_drv | 21 | `a745a03f71a727e9337fdeeb5f3e2636b76949947b85e6f6b7fdc0e87e6950b0` |
 | `build/draw/h7-pedal/out/out.kicad_sch` | out | 31 | `2bda188d7584df76a20a7054327bb86939846bcec66535d481d38cac160070dd` |
-| `build/draw/h7-pedal/jacks_byp/jacks_byp.kicad_sch` | jacks_byp | 18 | `5652b8ed7bc8febf97f28090871fa51a518304136dee8fcc87bb45f2e8aea8bb` |
+| `build/draw/h7-pedal/jacks_byp/jacks_byp.kicad_sch` | jacks_byp | 18 | `b616041ea3524199e605ccee1a9046c2cc5fc22a045101a8832a436246850c4a` (`5652b8ed...` before the relay rename of 2026-12-14) |
 
 The part counts against the inventory's §1.3 headings (B9 "about 21", B10 21, B11 "about 28", B12 18; `docs/superpowers/plans/2026-11-12-h7-pedal-pages-inventory.md` lines 32 to 35): in_fe's 23 are the 21 parts B9 lists plus CR-PEDAL-TEST-PADS' two GND pads (tp_in_l_gnd, tp_in_r_gnd). out's 31 are the 29 parts B11's own items list (per channel C_A+, C_A-, R_D1, R_D2, R_FO, R_GO, C_FO, C_GO, R_S, C_OUT, C_DC, R_B and the output pad, 26; U_OUT; its 100 nF and 10 uF), plus the two GND pads (tp_out_l_gnd, tp_out_r_gnd); the heading's "about 28" is one below its own list, and that is the third part. adc_drv and jacks_byp match.
 
@@ -2660,7 +2660,15 @@ drafted/h7-platform/h7-pedal/codec.kicad_sch` at Task 10, against the Task 9c pa
 
 ## jacks_byp: the audio jacks and the bypass relays (Task 11a)
 
-**Status: REVIEWED, 2026-11-13.** The owner's verdict, verbatim: *"four pages approved"* (`docs/schematic/verdicts.md`). sha256 `2ad7be98ed45efb192ccd5dc4a56f892bc009c6b3c98beb4d3d3a0de7565c489`.
+**Status: awaiting the owner's verdict** on sha256 `1d60ee8d2cf3424c41a0d3383643f1216c22b8261e339db95bed351146666229`. The verdict of 2026-11-13, *"four pages approved"*
+(`docs/schematic/verdicts.md`), is on sha256 `2ad7be98ed45efb192ccd5dc4a56f892bc009c6b3c98beb4d3d3a0de7565c489`.
+
+**The relay's names, 2026-12-14 (owner decision G351, `docs/known-gaps.md`).** K_BYP_IN and K_BYP_OUT's symbol is
+`h7-platform:G6K-2`, KiCad 10.0.5's `Relay:G6K-2` copied into the project library because later KiCad libraries renamed it.
+The new draft (`b616041e...`) and page each equal the recorded ones (`5652b8ed...`, `2ad7be98...`) with the old name put
+back and the relay's embedded library symbol moved back after `h7-platform:PESD12VL1BA`: copperhead orders embedded symbols
+by name with case ignored, so the renamed one now sorts before it. Checked by sha256; every op-list is byte-identical.
+`jacks_byp.svg` was rendered by KiCad 10.0.9.
 Render: `jacks_byp.svg` beside it.
 
 The block: `circuits/h7-platform/pedal/jacks-byp.ts`, 18 parts. The input jacks J9 (`j_in_l`) and J10

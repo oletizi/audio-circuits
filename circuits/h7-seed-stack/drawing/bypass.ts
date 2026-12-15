@@ -6,12 +6,17 @@
 import type { Network } from "../../../lib/model/index.ts"
 import type { DrawingPage } from "../../../tools/draught/drawing-pages.ts"
 import { drawnBoardNetwork, drawnPages } from "./networks.ts"
+import { PROJECT_SYMBOL_LIBRARY } from "../../h7-platform/parts.ts"
 
 export { STACK_DESIGNATORS as DESIGNATORS } from "./designators.ts"
 export { STACK_PIN_NUMBERS as PIN_NUMBERS } from "./pin-numbers.ts"
 
-/** No part of the stack draws from a project symbol library (decision 10). */
-export const PROJECT_SYMBOL_LIBRARIES: readonly string[] = []
+/**
+ * The bypass relay's symbol is KiCad 10.0.5's `Relay:G6K-2`, held in the h7-platform project library as
+ * `h7-platform:G6K-2` (G351; circuits/h7-seed-bench/parts.ts RELAY_DPDT), so this is the one stack board that draws from
+ * a project symbol library; decision 10 holds for the others.
+ */
+export const PROJECT_SYMBOL_LIBRARIES: readonly string[] = [PROJECT_SYMBOL_LIBRARY]
 
 export const PAGE_NOTES: Readonly<Record<string, readonly string[]>> = {}
 

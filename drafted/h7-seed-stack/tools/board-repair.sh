@@ -8,9 +8,10 @@
 #  - the bus page is repaired by the shared scripts in `drafted/h7-seed-stack/bus-page/` (its README's step table): each
 #    generated file but `02-wire.json` is held to the shared copy, and `02-wire.json` (which carries the board's title)
 #    to the board's own `repair/bus/02-wire.json`;
-#  - no board of Task 4 names a project symbol or footprint library (`PROJECT_SYMBOL_LIBRARIES = []`, decision 10; every
-#    footprint in a stock KiCad library, measured), so the bench's sym-lib-table step is not here, and its fp-lib-table
-#    step runs only for a board with a `repair/tools/fp-lib-table.sh` (Task 8's controls, which names `h7_seed_stack`);
+#  - the bench's library-table step runs per table, only for a board with a `repair/tools/fp-lib-table.sh` or
+#    `repair/tools/sym-lib-table.sh`: Task 8's controls names `h7_seed_stack` footprints, and the bypass board names the
+#    `h7-platform` libraries, which hold the relay's symbol and footprint (G351); every other board names none
+#    (`PROJECT_SYMBOL_LIBRARIES = []`, decision 10, and every footprint in a stock KiCad library, measured);
 #  - the root's project file is `kicad-pro.ts`'s alone: the bench's `board-settings.ts` adds a PCB's settings, and no
 #    stack board has a PCB in this plan (plan 4 lays them out).
 #
@@ -201,19 +202,20 @@ board_repair() {
   done
   echo "every draft matches its recorded sha256, and every block's intent its committed copy"
 
-  # 1.5. A board whose parts use a project footprint library has a `repair/tools/fp-lib-table.sh` (the bench's step 2,
-  #    fp-lib-table half); the table goes beside the sheets before any page's footprints are written, since
-  #    write-footprints.ts resolves through it. A board without the script names no project library and skips this.
-  if [ -f "$here/tools/fp-lib-table.sh" ]; then
-    sh "$here/tools/fp-lib-table.sh" > "$work/fp-lib-table" || fail "fp-lib-table.sh could not write the fp-lib-table"
+  # 1.5. A board whose parts use a project library has a `repair/tools/fp-lib-table.sh`, a `repair/tools/sym-lib-table.sh`
+  #    or both (the bench's step 2); the tables go beside the sheets before any page's footprints are written, since
+  #    write-footprints.ts resolves through the fp-lib-table. A board without a script names no such library and skips it.
+  for table in fp-lib-table sym-lib-table; do
+    [ -f "$here/tools/$table.sh" ] || continue
+    sh "$here/tools/$table.sh" > "$work/$table" || fail "$table.sh could not write the $table"
     if [ "$mode" = author ]; then
-      cp "$work/fp-lib-table" "$drafted/fp-lib-table"
-      echo "wrote $drafted/fp-lib-table"
+      cp "$work/$table" "$drafted/$table"
+      echo "wrote $drafted/$table"
     else
-      cmp -s "$work/fp-lib-table" "$drafted/fp-lib-table" || fail "the fp-lib-table this replay makes differs from the committed $drafted/fp-lib-table"
-      echo "the committed fp-lib-table matches the one this replay makes"
+      cmp -s "$work/$table" "$drafted/$table" || fail "the $table this replay makes differs from the committed $drafted/$table"
+      echo "the committed $table matches the one this replay makes"
     fi
-  fi
+  done
 
   # 2. Each page: the block pages by their own layout.py and 02-wire.py, the bus page by the shared scripts; each then
   #    the model's footprints into its Footprint fields.

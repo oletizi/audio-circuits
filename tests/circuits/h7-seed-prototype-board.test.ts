@@ -136,23 +136,14 @@ describe("the board against the schematic's netlist, uncapped", () => {
 })
 
 describe("KiCad's DRC with schematic parity", () => {
-  test("parity: no missing, extra or mismatched footprint; every finding is 10.0.5's false net_conflict on an auto-named net", () => {
+  test("parity with the schematic is clean", () => {
     const r = report()
     expect(r.netlistComponents).toBe(299)
-    expect(r.schematicParity.filter((p) => p.type !== "net_conflict")).toEqual([])
-    // Upstream https://gitlab.com/kicad/code/kicad/-/work_items/26065, fixed for 10.0.9: the CLI's parity netlist has
-    // no pin for a pad on an auto-named net. RECORDED, NOT SUPPRESSED: the policy below still fails on them, and an
-    // item on a labelled net, or of any other description, fails this test.
-    for (const item of r.schematicParity) {
-      expect(item.description).toBe("No corresponding pin found in schematic")
-      const net = item.items?.[0]?.description.match(/\[(.*)\] of /)?.[1] ?? "<no net>"
-      expect({ net, auto: /^(Net|unconnected)-\(/.test(net) }).toEqual({ net, auto: true })
-    }
-    // 199 is KiCad's per-type cap (drc_engine.cpp ERROR_LIMIT), not the count (407, decisions.md "Findings recorded
-    // for the controller"). THIS LINE IS EXPECTED TO FAIL once the pinned KiCad reaches 10.0.9, where the false
-    // conflicts go: then parity should report none, so replace this block with an assertion that schematicParity is
-    // empty and drop the auto-named-net loop above. The uncapped comparison below does not depend on either.
-    expect(r.schematicParity.length).toBe(199)
+    // Until 2026-12-14 this held KiCad 10.0.5's false net_conflicts on auto-named nets (upstream
+    // https://gitlab.com/kicad/code/kicad/-/work_items/26065, fixed for 10.0.9) at the per-type cap of 199 (407
+    // uncapped, decisions.md "Findings recorded for the controller"), and said to become this assertion once KiCad
+    // reached 10.0.9; it has (G351).
+    expect(r.schematicParity).toEqual([])
     expect(verdictOf(r, { routed: false }).pass).toBe(false)
   }, 120000)
 

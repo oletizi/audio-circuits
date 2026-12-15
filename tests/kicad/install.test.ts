@@ -28,6 +28,7 @@
  */
 import { expect, test } from "bun:test"
 import { execFileSync } from "node:child_process"
+import fs from "node:fs"
 import path from "node:path"
 import { defaultFootprintDir, defaultKicadCli, defaultKicadPython, defaultSymbolDir } from "../../lib/kicad/install.ts"
 import { LIBRARY_ROOT } from "../../lib/kicad/pin-pattern-sources.ts"
@@ -159,16 +160,17 @@ test("defaultHtmlToPdf refuses an unrecognised platform by naming HTML_TO_PDF", 
 })
 
 test("defaultSymbolDir and defaultFootprintDir derive from the resolved cli path on linux", () => {
-  // Pure path arithmetic against a fabricated root that exists nowhere, so
-  // fs.existsSync is false for every candidate and each function falls
-  // through to its first - which is exactly the derivation under test, not
-  // an accident of what happens to be installed on this machine.
-  expect(defaultSymbolDir("/opt/kicadtest/bin/kicad-cli", "linux")).toBe(
-    "/opt/kicadtest/share/kicad/symbols",
-  )
-  expect(defaultFootprintDir("/opt/kicadtest/bin/kicad-cli", "linux")).toBe(
-    "/opt/kicadtest/share/kicad/footprints",
-  )
+  // Path arithmetic against a fabricated root that exists nowhere, so the
+  // derived candidate never exists. The second candidate, /usr/share/kicad,
+  // exists on a Linux machine with a distro KiCad (measured 2026-12-14, Ubuntu
+  // 26.04) and not on a Mac, so which one is returned depends on the machine:
+  // the derived path when the fallback is absent, the fallback when present.
+  for (const [kind, fn] of [["symbols", defaultSymbolDir], ["footprints", defaultFootprintDir]] as const) {
+    const fallback = `/usr/share/kicad/${kind}`
+    expect(fn("/opt/kicadtest/bin/kicad-cli", "linux")).toBe(
+      fs.existsSync(fallback) ? fallback : `/opt/kicadtest/share/kicad/${kind}`,
+    )
+  }
 })
 
 test("defaultSymbolDir and defaultFootprintDir derive from the resolved cli path on win32", () => {

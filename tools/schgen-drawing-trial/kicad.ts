@@ -1,11 +1,13 @@
 /**
  * **THE HOST `kicad-cli` THE TRIAL EXPORTS AND CHECKS EVERY ATTEMPT'S SHEET WITH, REFUSED UNLESS IT
- * IS 10.0.5.**
+ * IS INSIDE `draughting/tools.lock.json`'s RANGE.**
  *
- * The spec puts render, netlist export and ERC on the host's `kicad-cli` 10.0.5 - the one that
- * rendered the approved pages and runs the round-trip test - so both sides of every comparison come
- * from one renderer. A different version would make the comparison two renderers, so it is refused
- * rather than recorded and run. An absent `kicad-cli` fails loudly; nothing here skips.
+ * The spec put render, netlist export and ERC on the host's `kicad-cli` 10.0.5, the one that rendered
+ * the approved pages. It refused any other version until 2026-12-14, when the owner had every tool
+ * declared by an npm range (docs/known-gaps.md G351): a newer KiCad inside the range is accepted, and
+ * `version` prints the version actually run, which `run_attempt.py` records with each attempt, so an
+ * attempt rendered by another KiCad than the approved pages says so rather than being refused. An
+ * absent `kicad-cli` fails loudly; nothing here skips.
  *
  * CLI (each writes only the file it names; `version` also refuses an absent `magick`, so one call
  * checks every host tool the downstream stages need before any of them runs):
@@ -19,25 +21,29 @@ import { defaultKicadCli } from "../../lib/kicad/install.ts"
 import { defaultMagick } from "../draught/magick-install.ts"
 import { defaultKicadCliExists, defaultRunExport } from "../perfboard/netlist-sync.ts"
 import { moduleRepoRoot } from "../perfboard/repo-root.ts"
+import { readLock } from "../draught/toolchain.ts"
+import { satisfiesRange } from "../draught/version-range.ts"
 
-export const REQUIRED_KICAD_VERSION = "10.0.5"
+/** The kicad-cli range the trial accepts: the lock's (G351). */
+export function kicadVersionRange(): string {
+  return readLock()["kicad-cli"].version
+}
 
 /** The resolved `kicad-cli`, after checking it exists and is the required version. */
 export function trialKicadCli(): string {
   const cli = defaultKicadCli()
   if (!defaultKicadCliExists(cli)) {
     throw new Error(
-      `kicad-cli not found at ${cli}. Install KiCad ${REQUIRED_KICAD_VERSION} or set KICAD_CLI. The trial ` +
+      `kicad-cli not found at ${cli}. Install a KiCad satisfying ${kicadVersionRange()} or set KICAD_CLI. The trial ` +
         "renders, exports and ERC-checks every attempt with the host kicad-cli and has no other way to; it " +
         "does not skip.",
     )
   }
   const version = kicadCliVersion(cli)
-  if (version !== REQUIRED_KICAD_VERSION) {
+  if (!satisfiesRange(version, kicadVersionRange())) {
     throw new Error(
-      `${cli} reports version ${version}, and the trial requires ${REQUIRED_KICAD_VERSION}: the approved pages ` +
-        "were rendered and exported with it, and comparing an attempt rendered by another version would " +
-        "compare two renderers as well as two drawings.",
+      `${cli} reports version ${version}, outside draughting/tools.lock.json's ${kicadVersionRange()}: install ` +
+        "one inside it, or widen the range in the lock if this version should be accepted.",
     )
   }
   return cli
@@ -83,9 +89,9 @@ export function runErc(sheet: string, out: string): void {
 function main(argv: readonly string[]): void {
   const [verb, sheet, out] = argv
   if (verb === "version" && argv.length === 1) {
-    trialKicadCli()
+    const cli = trialKicadCli()
     requireMagick()
-    process.stdout.write(`${REQUIRED_KICAD_VERSION}\n`)
+    process.stdout.write(`${kicadCliVersion(cli)}\n`)
     return
   }
   if ((verb === "netlist" || verb === "erc") && sheet !== undefined && out !== undefined && argv.length === 3) {

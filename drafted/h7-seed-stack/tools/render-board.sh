@@ -13,7 +13,15 @@ set -eu
 board="$(cd "$1" && pwd)"
 name="$(basename "$board")"
 repo="$(cd "$board/../../.." && pwd)"
-kc=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+# kicad-cli: KICAD_CLI if set, else the first of lib/kicad/install.ts's candidates that exists (the macOS bundle, a
+# distro's /usr/bin); none is a refusal, never a guess.
+kc="${KICAD_CLI:-}"
+if [ -z "$kc" ]; then
+  for c in /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli /usr/bin/kicad-cli; do
+    if [ -x "$c" ]; then kc="$c"; break; fi
+  done
+fi
+[ -n "$kc" ] || { echo "render-board.sh: no kicad-cli at /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli or /usr/bin/kicad-cli; set KICAD_CLI" >&2; exit 1; }
 [ -x "$kc" ] || { echo "render-board.sh: kicad-cli not found at $kc" >&2; exit 1; }
 png="$repo/build/h7-seed-stack/$name"
 out="$(mktemp -d)"

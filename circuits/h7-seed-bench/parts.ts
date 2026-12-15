@@ -64,8 +64,12 @@ export const OPAMP_EXPRESSION: PartSpec = { mpn: "MCP6002-I/P", footprint: DIP8,
 
 // ---- relays and switching ------------------------------------------------------------------------
 
-/** Bypass relays. Omron K106-E1-11 PDF p. 3 coil table (3 VDC: 33.0 mA, 91 ohm), p. 6 G6K-2P-Y. */
-export const RELAY_DPDT: PartSpec = { mpn: "G6K-2P-Y-DC3", footprint: "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y", symbol: "Relay:G6K-2" }
+/**
+ * Bypass relays. Omron K106-E1-11 PDF p. 3 coil table (3 VDC: 33.0 mA, 91 ohm), p. 6 G6K-2P-Y. Symbol and footprint are
+ * KiCad 10.0.5's `Relay:G6K-2` and `Relay_THT:Relay_DPDT_Omron_G6K-2P-Y`, held in the h7-platform libraries because
+ * later KiCad libraries renamed the one and renumbered the other's pads (G351; circuits/h7-platform/footprint-library.ts).
+ */
+export const RELAY_DPDT: PartSpec = { mpn: "G6K-2P-Y-DC3", footprint: "h7_platform:Relay_DPDT_Omron_G6K-2P-Y", symbol: "h7-platform:G6K-2" }
 /** N-MOSFET: relay driver, LED switches, Q_REFEN. Supertex DSFP-TN0702 C080813 p. 2: VGS(th) 0.5-1.0 V, RDS(on) 2.5 ohm at 3 V. */
 export const NFET_LOGIC: PartSpec = { mpn: "TN0702N3-G", footprint: TO92, symbol: "Transistor_FET:Q_NMOS_SGD" }
 /** P-MOSFET, the MIDI OUT high-side switch. Microchip DS20005447A p. 2: VGS(th) -0.5 to -1 V, RDS(on) 2 ohm at -3 V. */

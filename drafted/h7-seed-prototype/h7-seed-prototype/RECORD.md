@@ -84,6 +84,23 @@ project does not load the project fp-lib-table.
 naming the project footprint library (`h7_seed_prototype`, `circuits/h7-seed-prototype/footprints.pretty`), which
 the Footprint fields need and which no page's bytes depend on.
 
+## The relay's names, 2026-12-14 (owner decision G351, `docs/known-gaps.md`)
+
+K1 and K2's symbol is `h7-platform:G6K-2` and their footprint `h7_platform:Relay_DPDT_Omron_G6K-2P-Y`: KiCad 10.0.5's
+`Relay:G6K-2` and `Relay_THT:Relay_DPDT_Omron_G6K-2P-Y`, copied into the h7-platform libraries because later KiCad
+libraries renamed the one and renumbered the other's pads. The owner lifted plan 2's freeze on this board for that
+change alone. It is step 6, `repair/relay-names/` (`rename.py`, `replay.sh`), from the bypass page's step-5 bytes
+(`3b7367eb...`) to `2f16dd8a...`: the two names, and the relay's embedded library symbol moved to where copperhead's
+case-ignoring order puts the new name. `rename.py` was checked against three fresh draws, the bench's bypass, the pedal's
+jacks_byp and the stack's bypass page, and reproduces each byte for byte (its first version sorted the embedded
+symbols in lowercase byte order, which the bench's replay showed is not copperhead's order; corrected before use). The project `fp-lib-table` gained the `h7_platform` row. No
+other page names the relay. `bypass.svg` and `renders/bypass.png` were rendered by KiCad 10.0.9.
+
+The board's two relay footprints (`h7-seed-prototype.kicad_pcb`, the two `(footprint ...)` header lines) and
+`model-partition.json` (two `footprint` values) carry the new name, edited in place: `make pcb-model-partition` refuses
+this paused board on the six pots G347 records, and names neither relay. On the bench, where that target runs, it
+regenerated the same two-value change.
+
 ## Sheets
 
 | sheet | role | sha256 |
@@ -91,7 +108,7 @@ the Footprint fields need and which no page's bytes depend on.
 | `h7-seed-prototype.kicad_sch` | root | `8a1bda55582eb57d9f79ca1443bff4ea77a8ab1305d4820a9559a347a83b5fbc` |
 | `power.kicad_sch` | block power | `9f47808b2bafbe0d02d3aec8aa342bcfa5dd3ead016faeedad2515f345ad7028` |
 | `seed.kicad_sch` | block seed | `0f5265426d49bf3f94c800349675c0f13ead734ed025ee7219d9d2282457de32` |
-| `bypass.kicad_sch` | block bypass | `3b7367eb45fddb37aeb02d9fe890ed24e138ee0813e530dcdd7623c560ad93b8` |
+| `bypass.kicad_sch` | block bypass | `2f16dd8adebdccd738c802b88da0fde29396ff1115aa6d7f344ffafd80a09b8a` |
 | `audio_in.kicad_sch` | block audio_in | `9b20408336c1114a306b4b5d6bb219fe5e00107b48a84743a2042346555572d4` |
 | `audio_out.kicad_sch` | block audio_out | `13b097df3f82d515460a4766eaf63aed74f65e010e8ff16b9a0276fbaa2801f7` |
 | `codec.kicad_sch` | block codec | `f990d81ce87679274b855b8b02ec0ff0563b9ef07cbcc20757482138c0f4e10f` |
@@ -139,7 +156,7 @@ CR-SEED-PANEL). Each `.svg` beside a sheet and each `renders/<page>.png` (300 dp
 | root | owner: "approved" (2026-12-02) | `verify-root.sh` exits 0: ERC 0 errors on every sheet; the root sheet 35 warnings (33 `lib_symbol_mismatch`, 2 `isolated_pin_label` on USB_EN_N) | `renders/h7-seed-prototype.png` |
 | power | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/power.png` |
 | seed | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/seed.png` |
-| bypass | owner: "ok, good. approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/bypass.png` |
+| bypass | **awaiting the owner's verdict** on the relay rename (2026-12-14, G351). Before it: owner: "ok, good. approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03), on `3b7367eb...` | `verify.sh` exits 0 | `renders/bypass.png` |
 | audio_in | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/audio_in.png` |
 | audio_out | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/audio_out.png` |
 | codec | owner: "approved" (2026-12-02); re-approved after the Footprint change: "pages approved" (2026-12-03) | `verify.sh` exits 0 | `renders/codec.png` |

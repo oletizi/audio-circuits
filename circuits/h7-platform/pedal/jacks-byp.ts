@@ -14,7 +14,7 @@
  * - K_BYP_IN and K_BYP_OUT, Omron G6K-2F-Y DC3 (parts.md:122), with bypass-relay.md:97's terminals:
  *   1 coil +, 8 coil -, 3 and 6 COM, 2 and 7 NC, 4 and 5 NO; pole A = L, pole B = R, each pin's net as
  *   lines 99 and 100 list it, both coils' pin 1 on 3V3_P and pin 8 on RELAY_DRV (line 101; AIO-19,
- *   :169). The relay is an `ic` (CR-PEDAL-KINDS), numbered by its stock symbol `Relay:G6K-2`.
+ *   :169). The relay is an `ic` (CR-PEDAL-KINDS), numbered by its symbol `h7-platform:G6K-2` (KiCad 10.0.5's `Relay:G6K-2`, held in the project library; G351).
  * - Q_BYP, AO3400A: drain RELAY_DRV, source GND (bypass-relay.md:95, :112; parts.md:123). Its gate,
  *   RELAY_GATE: R_RELAY_EN 3.9 kOhm 1 % from RELAY_EN (contract pin 8), R_BPD 15.0 kOhm 1 % to GND, and
  *   Q_PFG's drain, Q_PFG an AO3400A with its gate on PF_TRIP and source on GND (bypass-relay.md:113-115,

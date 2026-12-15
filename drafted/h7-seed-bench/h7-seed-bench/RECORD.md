@@ -29,6 +29,18 @@ codec-path pages are gone.** A page's status changes only when the owner records
 sha256 (`EVALUATING-DRAWINGS.md` §5); `docs/schematic/verdicts.md` (the h7-seed-bench entry) is the authority for it. A
 change to any sheet's bytes leaves that sheet without a verdict until the owner gives a new one.
 
+**The relay's names, 2026-12-14 (owner decision G351, `docs/known-gaps.md`), and the one change since.** K1 and K2's
+symbol is `h7-platform:G6K-2` and their footprint `h7_platform:Relay_DPDT_Omron_G6K-2P-Y`: KiCad 10.0.5's `Relay:G6K-2`
+and `Relay_THT:Relay_DPDT_Omron_G6K-2P-Y`, copied into the h7-platform libraries because later KiCad libraries renamed
+the one and renumbered the other's pads. The owner lifted plan 2's freeze on this board for that change alone. The new
+bypass draft (`8f717eb6...`) and page (`cd529458...`) each equal the recorded ones (`adcd1309...`, `ff2ea0db...`) with
+the old names put back and the relay's embedded library symbol moved back to where copperhead's case-ignoring order put
+the old name; checked by sha256, and every op-list is byte-identical. The `fp-lib-table` gained the `h7_platform` row
+(`repair/tools/fp-lib-table.sh`). The board's two relay footprints (the `(footprint ...)` header lines of
+`h7-seed-bench.kicad_pcb`) carry the new name, and `make pcb-model-partition` then rewrote `model-partition.json` with
+exactly the two `footprint` values changed. `bypass.svg` and `renders/bypass.png` were rendered by KiCad 10.0.9; the
+other pages' renders are 10.0.5's, of unchanged bytes.
+
 ## G343: the board codec's path taken off the board (h7 Seed bench plan, Task 10)
 
 The owner's decision G343 (`docs/known-gaps.md`, 2026-12-11) leaves the board codec's path off the bench board. Recorded in
@@ -72,7 +84,7 @@ is regenerated (`63d5fe4a...`): its Power patterns lose `/3V3_D`, `/5V_A`, `/5V_
 | `h7-seed-bench.kicad_sch` | root | `96bed0c8a80afd7679784ca6d26b0c3b33ca0d68ebf1d50d4b42b6a160d14934` | drawn after G343; approved 2026-12-11 (*"yes"*) (the 2026-12-08 sha256 was `51e9023df2180a5f...`) |
 | `power.kicad_sch` | block power | `5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3` | approved 2026-12-08 (*"schematics approved"*); unchanged by G343 |
 | `seed.kicad_sch` | block seed | `b11ef0787ae1cb1f8a74439c2112a809a7c4c103436bb25467f756218bcc36d0` | drawn after G343; approved 2026-12-11 (*"yes"*) (the 2026-12-08 sha256 was `95b74408f80253b3...`) |
-| `bypass.kicad_sch` | block bypass | `ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb` | approved 2026-12-08 (*"schematics approved"*) |
+| `bypass.kicad_sch` | block bypass | `cd5294586397ca1d497b3980629c38b6bd1987c7ae3f4af98eab4acad6994a64` | **awaiting the owner's verdict** on the relay rename (2026-12-14, G351); approved 2026-12-08 (*"schematics approved"*) on `ff2ea0db...` |
 | `audio_in.kicad_sch` | block audio_in | `719ad34828050959fd102ff5dcb9254230d5c9a5d905541e45de17d0ceb101fb` | drawn after G343; approved 2026-12-11 (*"yes"*) (the 2026-12-08 sha256 was `50bbf04eb309d4a8...`) |
 | `audio_out.kicad_sch` | block audio_out | `389e7a42c6127bc4277bf13dfd6b74e9692643f6c10d9248e340509fadf0683a` | drawn after G343; approved 2026-12-11 (*"yes"*) (the 2026-12-08 sha256 was `fd1c0753084fba2e...`) |
 | `panel.kicad_sch` | block panel | `f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b` | approved 2026-12-08 (*"schematics approved"*) |

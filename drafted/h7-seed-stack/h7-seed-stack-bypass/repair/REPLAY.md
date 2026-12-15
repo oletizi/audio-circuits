@@ -44,10 +44,13 @@ the PNGs under `build/h7-seed-stack/h7-seed-stack-bypass/`).
   junctions' placements and the wires that reached them removed, each jack-end net running from its relay pin along the
   pin's row to its port label, GND's row from its label past R10's drop to Q1's, and the group rectangle drawn round
   what is left. Each file's docstring lists the changes.
-- **No sym-lib-table and no fp-lib-table.** The bench's name its two project symbol libraries and its junctions'
-  footprint library. This board names neither: `PROJECT_SYMBOL_LIBRARIES = []` (plan 2 decision 10), and every
-  footprint of its model is in a stock KiCad library (measured from the model; J23-J26, the bench's project-library parts
-  on the bypass page, are not on this board), which `write-footprints.ts` resolves through the user's fp-lib-table.
+- **A sym-lib-table and an fp-lib-table naming the h7-platform libraries alone** (since 2026-12-14, G351). The bench's
+  name its two project symbol libraries and its junctions' footprint library. This board's only project-library part is
+  the relay, K1 and K2, whose symbol and footprint (KiCad 10.0.5's, held in h7-platform) moved there when later KiCad
+  libraries renamed the one and renumbered the other's pads; `repair/tools/sym-lib-table.sh` and
+  `repair/tools/fp-lib-table.sh` print the two tables, and the shared step 1.5 writes or compares them. Every other
+  footprint of its model is in a stock KiCad library (J23-J26, the bench's own project-library parts on the bypass page,
+  are not on this board).
 - **No board settings.** The bench's `board-settings.ts` adds a PCB's settings to the `.kicad_pro`; no stack board has a
   PCB in plan 2, so the committed `.kicad_pro` is `kicad-pro.ts`'s output, which `verify-root.sh` requires.
 - **The steps are shared.** The bench's replay holds its steps itself; the seven stack boards run the same steps, so they

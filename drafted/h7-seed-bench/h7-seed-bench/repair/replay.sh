@@ -37,7 +37,7 @@ draft_sha() {
   case "$1" in
     power) echo 4a58fc3493222083fc6848c0915f34eda2f036f4ded9e1d525308860623fcac9 ;;
     seed) echo 4a21723cda42b5182c06c6644f40ea7c7b8cefe6c62c85e4273bc8894c31740d ;;
-    bypass) echo adcd1309e3c9f8627bf1421335a16bbc7ec51ea5bf3df86f1c7501e0e511b761 ;;
+    bypass) echo 8f717eb6e2ecefd8efd68831a870b155c2d2e6345e327d4b9e9ca4f80e618d1e ;;
     audio_in) echo 05c75e5d81bf2a182ecc6c067f7e55e1cee2360bf213f518f3b2c34dbd30497c ;;
     audio_out) echo def20cad90f7d69aec1e11d5f6a0540e1009a52c80855e640e3fb10df398b24e ;;
     panel) echo 34c2d7cab4141687201f039bee2fd5e29f62272d62005bb7cd3c0e7f22d60cd9 ;;
@@ -49,7 +49,7 @@ page_sha() {
   case "$1" in
     power) echo 5e14eb3498f4e8df948c5178887f400978590dedba80df3d523c59b5e6d2b0a3 ;;
     seed) echo b11ef0787ae1cb1f8a74439c2112a809a7c4c103436bb25467f756218bcc36d0 ;;
-    bypass) echo ff2ea0db53beabcacbcd0b9eb8003c6d7743ba2ecd8af6d0c6f54b489e5bc0cb ;;
+    bypass) echo cd5294586397ca1d497b3980629c38b6bd1987c7ae3f4af98eab4acad6994a64 ;;
     audio_in) echo 719ad34828050959fd102ff5dcb9254230d5c9a5d905541e45de17d0ceb101fb ;;
     audio_out) echo 389e7a42c6127bc4277bf13dfd6b74e9692643f6c10d9248e340509fadf0683a ;;
     panel) echo f52ee74bf6f905b6044253c580642c175e1af0924c276bac9e40773e802e828b ;;

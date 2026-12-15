@@ -99,7 +99,7 @@ export const SEED_PIN_TABLES: Readonly<Record<string, PinTable>> = {
   },
   "G6K-2P-Y-DC3": {
     source: "Omron K106-E1-11 PDF p. 6, G6K-2P-Y Terminal Arrangement/Internal Connections (bottom view): terminals 1-8, no names; roles per bypass-relay.md:97 (1 coil +, 8 coil -, 3 and 6 COM, 2 and 7 NC, 4 and 5 NO)",
-    symbol: "Relay:G6K-2",
+    symbol: "h7-platform:G6K-2",
     pins: {
       "1": pin("coil +", "1", 1), "2": pin("NC A", "2", 1), "3": pin("COM A", "3", 1), "4": pin("NO A", "4", 1),
       "5": pin("NO B", "5", 1), "6": pin("COM B", "6", 1), "7": pin("NC B", "7", 1), "8": pin("coil -", "8", 1),
