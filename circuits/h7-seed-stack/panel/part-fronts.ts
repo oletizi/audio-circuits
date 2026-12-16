@@ -9,8 +9,9 @@
  *
  * A FIGURE NO SOURCE PRINTS IS NOT FILLED IN. It is listed in the part's `missing`, and `requireComplete` refuses the part
  * naming what is missing, so the panel checker (Task 4) refuses any arrangement that relies on it rather than placing the
- * part with a guessed nut. Two parts have such a gap: the ACJS-MV-5 (Amphenol prints no nut for it) and the MB2011 (NKK's
- * catalogue can no longer be fetched, and its nut and cap were never recorded).
+ * part with a guessed figure. A figure the owner has said not to wait on is listed in `notModelled` instead, with his
+ * decision, and leaves the part placeable: the ACJS-MV-5's nut (Amphenol prints none) and the MB2011's nuts and cap (NKK's
+ * catalogue can no longer be fetched), both under G354, *"dont worry about nut sizes"*.
  *
  * WHAT IS NOT HERE: the plug a person pushes into a jack. A plug's body varies from plug to plug and no part data sheet
  * here prints one, so it is not part of a part's envelope; the clearance a plug needs belongs to the criteria (Task 4,
@@ -72,6 +73,8 @@ export interface PartFront {
   /** For a part whose legs go into the controls board. */
   readonly axis?: FootprintAxis
   readonly missing: readonly Missing[]
+  /** Figures no source gives that the owner has said not to wait on: left out of the envelopes, and named here. */
+  readonly notModelled: readonly Missing[]
 }
 
 const c = (value: number, source: string): Cited<number> => ({ value, source })
@@ -119,6 +122,7 @@ export const PANEL_PART_FRONTS: Readonly<Record<string, PartFront>> = {
       fabCirclesOnAxis: true,
     },
     missing: [],
+    notModelled: [],
   },
   "ACJS-MV-5": {
     mpn: "ACJS-MV-5",
@@ -127,10 +131,11 @@ export const PANEL_PART_FRONTS: Readonly<Record<string, PartFront>> = {
     back: [AMPHENOL_BODY],
     thread: c(7, 'amphenol-cat-audio p. 132: 7 [.276"] from the body face to the end of the thread'),
     axis: { footprint: "h7_seed_stack:Jack_6.35mm_Amphenol_ACJS-MV-5_Vertical", at: ORIGIN, evidence: P135_EVIDENCE, padsFromAxis: P135, fabCirclesOnAxis: false },
-    missing: [
+    missing: [],
+    notModelled: [
       {
         what: "the panel nut's size (across the flats or corners) and thickness, and the thread size",
-        why: "amphenol-cat-audio prints no nut for the ACJS-MV (p. 132, pp. 129-138 searched); amphenolaudio.com and Digi-Key refuse scripted fetches. Settled by Amphenol's drawing of the part, or by measuring the nut on a part in hand.",
+        why: 'amphenol-cat-audio prints no nut for the ACJS-MV (p. 132, pp. 129-138 searched); G354, the owner: "dont worry about nut sizes"',
       },
     ],
   },
@@ -157,6 +162,7 @@ export const PANEL_PART_FRONTS: Readonly<Record<string, PartFront>> = {
       fabCirclesOnAxis: false,
     },
     missing: [],
+    notModelled: [],
   },
   "PTV09A-6 B10K": {
     mpn: "PTV09A-6 B10K",
@@ -185,6 +191,7 @@ export const PANEL_PART_FRONTS: Readonly<Record<string, PartFront>> = {
       fabCirclesOnAxis: true,
     },
     missing: [],
+    notModelled: [],
   },
   MB2011SS1G03: {
     mpn: "MB2011SS1G03",
@@ -199,10 +206,11 @@ export const PANEL_PART_FRONTS: Readonly<Record<string, PartFront>> = {
       padsFromAxis: { "3": { x: 0, y: -4.7 }, "2": ORIGIN, "1": { x: 0, y: 4.7 } },
       fabCirclesOnAxis: false,
     },
-    missing: [
+    missing: [],
+    notModelled: [
       {
         what: "the hex nuts' size and thickness, and the cap's diameter (AT413 or AT407)",
-        why: "nkk-mb2000 can no longer be fetched (its URL now serves the MBN series page) and plan 1 recorded neither figure. Settled by NKK's MB2000 catalogue C76-C77, or by measuring a part and cap in hand.",
+        why: 'nkk-mb2000 can no longer be fetched and plan 1 recorded neither figure; G354, the owner: "dont worry about nut sizes" (the cap read as covered by the same answer, the agent\'s reading)',
       },
     ],
   },
@@ -219,6 +227,7 @@ export const PANEL_PART_FRONTS: Readonly<Record<string, PartFront>> = {
       fabCirclesOnAxis: true,
     },
     missing: [],
+    notModelled: [],
   },
   "NAUSBC-5G-FL10": {
     mpn: "NAUSBC-5G-FL10",
@@ -243,6 +252,7 @@ export const PANEL_PART_FRONTS: Readonly<Record<string, PartFront>> = {
     ],
     depthBehind: c(29.4, "neutrik-20006447 side view: 29.4 +-0.3 behind the panel face, then the 10 cm fly-lead along the axis"),
     missing: [],
+    notModelled: [],
   },
 }
 
@@ -280,8 +290,8 @@ export function checkDrill(o: Opening, drill: number): void {
 }
 
 /** The part's front data, refused when any figure is missing. */
-export function requireComplete(mpn: string): PartFront {
-  const part = PANEL_PART_FRONTS[mpn]
+export function requireComplete(mpn: string, fronts: Readonly<Record<string, PartFront>> = PANEL_PART_FRONTS): PartFront {
+  const part = fronts[mpn]
   if (part === undefined) throw new Error(`part-fronts: no part front for ${mpn}; add it to PANEL_PART_FRONTS with every figure cited`)
   if (part.missing.length > 0) {
     throw new Error(

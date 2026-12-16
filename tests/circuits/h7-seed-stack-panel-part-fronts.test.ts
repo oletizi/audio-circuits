@@ -147,11 +147,18 @@ describe("the stack panel's part fronts", () => {
     expect(placed.d).toBe(6)
   })
 
-  test("a part with an unsourced figure is refused by name; the others pass", () => {
-    expect(() => requireComplete("ACJS-MV-5")).toThrow(/ACJS-MV-5 cannot be placed.*panel nut/)
-    expect(() => requireComplete("MB2011SS1G03")).toThrow(/MB2011SS1G03 cannot be placed.*hex nuts/)
-    for (const mpn of ["PJ-011A", "ACJS-MV35-3", "PTV09A-6 B10K", "WP7113ID", "NAUSBC-5G-FL10"]) expect(requireComplete(mpn).mpn).toBe(mpn)
+  test("no part has a missing figure; the nuts the owner said not to wait on are named, under G354", () => {
+    for (const f of fronts) expect(requireComplete(f.mpn).mpn).toBe(f.mpn)
+    expect(Object.fromEntries(fronts.filter((f) => f.notModelled.length > 0).map((f) => [f.mpn, f.notModelled.every((m) => m.why.includes("G354"))])))
+      .toEqual({ "ACJS-MV-5": true, MB2011SS1G03: true })
     expect(() => requireComplete("NOT-A-PART")).toThrow(/no part front for NOT-A-PART/)
+  })
+
+  test("control: a part with a missing figure is refused by name", () => {
+    const jack = PANEL_PART_FRONTS["ACJS-MV-5"]
+    if (jack === undefined) throw new Error("test: jack missing")
+    const gap = { what: "the panel nut's size", why: "test" }
+    expect(() => requireComplete("ACJS-MV-5", { ...PANEL_PART_FRONTS, "ACJS-MV-5": { ...jack, missing: [gap] } })).toThrow(/ACJS-MV-5 cannot be placed.*panel nut/)
   })
 
   test("the thread left in front of each nut on the owner's 2 mm panel", () => {

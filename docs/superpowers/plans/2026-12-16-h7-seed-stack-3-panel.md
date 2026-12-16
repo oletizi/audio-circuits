@@ -224,7 +224,7 @@ data sheet layout; no `F.Fab` geometry is added and nothing defaults to the orig
 
 *Done.* The shapes and the pose transform are in `panel/geometry.ts`, beside `part-fronts.ts`. What the data sheets did
 not settle is in `docs/h7-seed-stack/decisions.md`, "Panel part fronts": the ACJS-MV-5's nut and the MB2011's nut and cap
-have no source, so `requireComplete` refuses both parts and Task 5 cannot place them until each figure is found; the MIDI
+have no source; the owner ruled *"dont worry about nut sizes"* (G354), so they are named in `notModelled` and placeable; the MIDI
 jack's thread is 0.85 short for its nut on the 2 mm panel; and decision 4's D outline is a round cut-out on Neutrik's
 drawing, drawn as the drawing gives it.
 

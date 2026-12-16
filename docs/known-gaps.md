@@ -5528,3 +5528,18 @@ What it binds: the panel's mounting slots, rail keep-outs and outline follow the
 cites it, with no case-specific figures; the panel thickness is the standard Eurorack panel stock thickness, taken from
 a cited source in that task and checked against every panel part's thread length; the panel is hand-made, so the
 template's tolerances are for hand drilling, not machining.
+
+### G354 - OWNER DECISION, 2026-12-16: the h7 Seed stack panel does not wait on nut sizes
+
+**Their words, verbatim:**
+
+> *"dont worry about nut sizes"*
+
+Said in answer to h7 Seed stack plan 3 Task 3's report (commit b8ecba56), which found no source for the nut of the
+Amphenol ACJS-MV-5 (the 1/4 in jacks) or for the nuts and cap of the NKK MB2011SS1G03 (the buttons), refused to place
+either part until they were found, and asked for the nut and button-cap sizes to be measured, a drawing to be supplied,
+or the parts re-chosen.
+
+What it binds: the panel's part data does not hold those parts back for want of a nut size; the panel is arranged and
+checked without the two parts' nuts in their front envelopes. The question asked about the button cap in the same
+breath, and the agent reads the answer as covering it too; that reading is the agent's, not his words.
