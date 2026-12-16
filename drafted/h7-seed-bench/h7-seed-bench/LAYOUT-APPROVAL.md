@@ -24,8 +24,15 @@ and nothing else: three lines of `model-partition.json` (`b5126746...` became `2
 table, its value unchanged (`ac8884cc...` became `dc054bd3...`). Every other row, the board and every render shown, was
 unchanged, checked by sha256. No drawing was sent. The question, in plain text: *"Does your 2026-12-11 approval of the
 compact bench layout still stand now that the relay's footprint library is named `h7_platform` instead of `Relay_THT` in
-those two files?"* **The owner's words, verbatim:** *"approved"*. The table below carries the two new sha256s; the
-board in `runs/17/` still names the footprint `Relay_THT:`, as it did when shown.
+those two files?"* **The owner's words, verbatim:** *"approved"*. The table below carries the two new sha256s.
+
+**The board's two footprint names, 2026-12-16.** `make pcb-fab` then refused: the board in `runs/17/` still named K1
+and K2's footprint `Relay_THT:`, so the heights and schematic-parity checks failed on them. On the owner's permission
+for that exact command, those two `(footprint ...)` lines were renamed to `h7_platform:` and nothing else changed
+(`diff` shows the two lines); the kicad-pcb row moved from `3942d13a...` to `b6457d62...`. The package rebuilt with every
+check passing. Against the package it replaces, every Gerber and both drill files are identical apart from header
+lines (generator 10.0.5 became 10.0.9); the IPC-D-356 netlist's 1,164 pad and via records are identical apart from
+10.0.9's header, its net-name aliases and an `M` flag on the four mounting holes.
 
 **What it binds:** docs/known-gaps.md G346. The table binds the inputs, the board, the run manifest and each render
 shown, as they were when the owner saw them (checked by sha256 against the record taken before sending).
@@ -45,7 +52,7 @@ shown, as they were when the owner saw them (checked by sha256 against the recor
 | heights | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.heights | `dc054bd3c36f7f23ef3999ecfa88308925a43538292ec80424880e2511ae6b63` |
 | bench-frame | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.bench | `f58f2eebbdb0f84606ceca6a7c2c82b6b69f61d91d923c70d26633e4aa61c436` |
 | population | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.population | `8118b503b2087131689f500ca135d5d10699cb163f682a0e9e056f5c3c5a21ed` |
-| kicad-pcb | runs/17/final/h7-seed-bench.kicad_pcb | `3942d13a91936f9fbeff6fcbe2887884806e76975c899210cc27b0cbb65f0134` |
+| kicad-pcb | runs/17/final/h7-seed-bench.kicad_pcb | `b6457d62292fbd26a4671a5e4d733b81b58328c0021175143f0e434b7dc200f8` |
 | run.json | runs/17/run.json | `27231539e4ee626ae518efddf79debb8ea796cd9f924061f96313f77b2974bef` |
 | render:bench-view.png | runs/17/render/bench-view.png | `18f4bae2966953aa54bbd641cac8585d14636ca8ddc3db7e16e05225c7ef9950` |
 | render:both-coppers.svg | runs/17/render/both-coppers.svg | `3d07527394e0fefcc01c040603ecb68ffa8f0f24bac4929f0869e08fa3acd662` |
