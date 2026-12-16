@@ -5512,3 +5512,19 @@ render pages or build whole boards, with no limit on a test's time but the one p
 What it binds: the unit tier, which plain `bun test` runs, holds a test to about a second, and a test over that fails
 rather than slowing everyone quietly; tests that need longer are a separate tier with their own command, not left in
 the unit tier. Where each tier lives, its command and its limit are in `TESTING.md`.
+
+### G353 - OWNER DECISION, 2026-12-16: the h7 Seed stack panel takes standard Eurorack mounting and a standard panel thickness
+
+**Their words, verbatim:**
+
+> *"I use standard eurorack mounting. Use a standard thickness for the panel stock. I'll be hand-fabricating it, so it
+> doesn't have to be perfect"*
+
+Said in answer to the two questions h7 Seed stack plan 3 (`docs/superpowers/plans/2026-12-16-h7-seed-stack-3-panel.md`,
+Task 1 step 2) puts before any panel criteria are written: whether the case's rails take the standard Eurorack mounting
+positions, and what thickness of aluminium the panel is made from. Nothing in the repository recorded the case's rails.
+
+What it binds: the panel's mounting slots, rail keep-outs and outline follow the Eurorack standard as plan 3 Task 1
+cites it, with no case-specific figures; the panel thickness is the standard Eurorack panel stock thickness, taken from
+a cited source in that task and checked against every panel part's thread length; the panel is hand-made, so the
+template's tolerances are for hand drilling, not machining.
