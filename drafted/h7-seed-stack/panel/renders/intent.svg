@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2973.84" height="6772" viewBox="0 0 371.73 846.5">
+<rect x="0" y="0" width="371.73" height="846.5" fill="#fff"/>
+<text x="12" y="16" font-family="DejaVu Sans, sans-serif" font-size="4" >Panel at 26 HP (131.73 x 128.5 mm), front view, 1:1 in mm</text>
+<rect x="12" y="22" width="131.73" height="6" fill="#ddd"/>
+<rect x="12" y="144.5" width="131.73" height="6" fill="#ddd"/>
+<line x1="12" y1="32.25" x2="143.73" y2="32.25" stroke="#888" stroke-width="0.3" stroke-dasharray="2,1.5"/>
+<line x1="12" y1="140.25" x2="143.73" y2="140.25" stroke="#888" stroke-width="0.3" stroke-dasharray="2,1.5"/>
+<rect x="12" y="22" width="131.73" height="128.5" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="16.9" y="23.4" width="5.2" height="3.2" rx="1.6" fill="none" stroke="#000" stroke-width="0.3"/>
+<rect x="133.74" y="23.4" width="5.2" height="3.2" rx="1.6" fill="none" stroke="#000" stroke-width="0.3"/>
+<rect x="16.9" y="145.9" width="5.2" height="3.2" rx="1.6" fill="none" stroke="#000" stroke-width="0.3"/>
+<rect x="133.74" y="145.9" width="5.2" height="3.2" rx="1.6" fill="none" stroke="#000" stroke-width="0.3"/>
+<rect x="18.5" y="22" width="118.73" height="128.5" fill="none" stroke="#c00" stroke-width="0.25" stroke-dasharray="1,1"/>
+<rect x="18.5" y="28" width="18.997" height="116.5" fill="#1f77b4" fill-opacity="0.15" stroke="#1f77b4" stroke-width="0.4"/>
+<text x="19.5" y="32" font-family="DejaVu Sans, sans-serif" font-size="3.2" fill="#1f77b4">outputs</text>
+<text x="19.5" y="36" font-family="DejaVu Sans, sans-serif" font-size="2.4" >1. out_l</text>
+<text x="19.5" y="39" font-family="DejaVu Sans, sans-serif" font-size="2.4" >2. out_r</text>
+<text x="19.5" y="42" font-family="DejaVu Sans, sans-serif" font-size="2.4" >3. exp</text>
+<rect x="118.233" y="28" width="18.997" height="116.5" fill="#2ca02c" fill-opacity="0.15" stroke="#2ca02c" stroke-width="0.4"/>
+<text x="119.233" y="32" font-family="DejaVu Sans, sans-serif" font-size="3.2" fill="#2ca02c">inputs</text>
+<text x="119.233" y="36" font-family="DejaVu Sans, sans-serif" font-size="2.4" >1. in_l</text>
+<text x="119.233" y="39" font-family="DejaVu Sans, sans-serif" font-size="2.4" >2. in_r</text>
+<text x="119.233" y="42" font-family="DejaVu Sans, sans-serif" font-size="2.4" >3. 9v</text>
+<rect x="37.497" y="28" width="80.736" height="38" fill="#9467bd" fill-opacity="0.15" stroke="#9467bd" stroke-width="0.4"/>
+<text x="38.497" y="32" font-family="DejaVu Sans, sans-serif" font-size="3.2" fill="#9467bd">digital</text>
+<text x="38.497" y="36" font-family="DejaVu Sans, sans-serif" font-size="2.4" >1. midi_out</text>
+<text x="38.497" y="39" font-family="DejaVu Sans, sans-serif" font-size="2.4" >2. usb</text>
+<text x="38.497" y="42" font-family="DejaVu Sans, sans-serif" font-size="2.4" >3. midi_in</text>
+<rect x="37.497" y="66" width="80.736" height="50" fill="#ff7f0e" fill-opacity="0.15" stroke="#ff7f0e" stroke-width="0.4"/>
+<text x="38.497" y="70" font-family="DejaVu Sans, sans-serif" font-size="3.2" fill="#ff7f0e">controls</text>
+<text x="38.497" y="74" font-family="DejaVu Sans, sans-serif" font-size="2.4" >1. pos1</text>
+<text x="38.497" y="77" font-family="DejaVu Sans, sans-serif" font-size="2.4" >2. pos2</text>
+<text x="38.497" y="80" font-family="DejaVu Sans, sans-serif" font-size="2.4" >3. pos3</text>
+<text x="38.497" y="83" font-family="DejaVu Sans, sans-serif" font-size="2.4" >4. pos4</text>
+<text x="38.497" y="86" font-family="DejaVu Sans, sans-serif" font-size="2.4" >5. pos5</text>
+<text x="38.497" y="89" font-family="DejaVu Sans, sans-serif" font-size="2.4" >6. pos6</text>
+<rect x="37.497" y="116" width="80.736" height="28.5" fill="#17becf" fill-opacity="0.15" stroke="#17becf" stroke-width="0.4"/>
+<text x="38.497" y="120" font-family="DejaVu Sans, sans-serif" font-size="3.2" fill="#17becf">footswitches</text>
+<text x="38.497" y="124" font-family="DejaVu Sans, sans-serif" font-size="2.4" >1. fsw1</text>
+<text x="38.497" y="127" font-family="DejaVu Sans, sans-serif" font-size="2.4" >2. led1</text>
+<text x="38.497" y="130" font-family="DejaVu Sans, sans-serif" font-size="2.4" >3. led2</text>
+<text x="38.497" y="133" font-family="DejaVu Sans, sans-serif" font-size="2.4" >4. fsw2</text>
+<text x="12" y="157.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >Grey bands: rail keep-out. Dashed grey: rail aperture behind the panel. Dashed red: edge margin.</text>
+<text x="12" y="160.8" font-family="DejaVu Sans, sans-serif" font-size="2.6" >Rounded: mounting slots.</text>
+<text x="12" y="168.1" font-family="DejaVu Sans, sans-serif" font-size="3.4" font-weight="bold">Zones, in placement order</text>
+<text x="12" y="173.1" font-family="DejaVu Sans, sans-serif" font-size="2.5" >outputs: out_l, out_r, exp (grid, 1 columns). MC section 4.1 line 273 (layout B, EC-LAYOUT-B, the</text>
+<text x="12" y="176.3" font-family="DejaVu Sans, sans-serif" font-size="2.5" >owner's 'I prefer B', O-18): J_OUT_L, J_OUT_R, J_EXP on the pedal's left wall, in that order from the</text>
+<text x="12" y="179.5" font-family="DejaVu Sans, sans-serif" font-size="2.5" >rear (centres 20.4, 40.2, 60.0). MC's box frame is seen from above with x from the left wall and y</text>
+<text x="12" y="182.7" font-family="DejaVu Sans, sans-serif" font-size="2.5" >from the rear toward the player, which is the panel's front view with the pedal's rear at the top, so</text>
+<text x="12" y="185.9" font-family="DejaVu Sans, sans-serif" font-size="2.5" >the left wall is the panel's left side and 'from the rear' is top to bottom. One column, top to</text>
+<text x="12" y="189.1" font-family="DejaVu Sans, sans-serif" font-size="2.5" >bottom, in MC's order. ORDER AND ALIGNMENT (alignTolerance, review F1): held - out_l, out_r, exp top</text>
+<text x="12" y="192.3" font-family="DejaVu Sans, sans-serif" font-size="2.5" >to bottom, centres sharing one x. EVEN SPACING: NOT required (review N2) - MC line 273 gives the</text>
+<text x="12" y="195.5" font-family="DejaVu Sans, sans-serif" font-size="2.5" >pedal's positions, not a rule, and that they happen to be evenly spaced (19.8, 19.8) is no stated</text>
+<text x="12" y="198.7" font-family="DejaVu Sans, sans-serif" font-size="2.5" >reason; EC-LAYOUT-B's 'even' is the 2 x 3 control grid's. Held to the same standard as the inputs</text>
+<text x="12" y="201.9" font-family="DejaVu Sans, sans-serif" font-size="2.5" >zone.</text>
+<text x="12" y="206.6" font-family="DejaVu Sans, sans-serif" font-size="2.5" >inputs: in_l, in_r, 9v (grid, 1 columns). MC section 4.1 line 274: J_IN_L, J_IN_R (right wall,</text>
+<text x="12" y="209.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >centres 20.4, 40.2) and J_DC (right wall, centre 57.0), so in_l, in_r, then 9v from the rear, which</text>
+<text x="12" y="213" font-family="DejaVu Sans, sans-serif" font-size="2.5" >is top to bottom on the panel by the same frame mapping as the outputs zone. One column, top to</text>
+<text x="12" y="216.2" font-family="DejaVu Sans, sans-serif" font-size="2.5" >bottom, in MC's order. ORDER AND ALIGNMENT (alignTolerance, review F1): held - in_l, in_r, 9v top to</text>
+<text x="12" y="219.4" font-family="DejaVu Sans, sans-serif" font-size="2.5" >bottom, centres sharing one x. EVEN SPACING: NOT required for this zone - MC line 274's own centres</text>
+<text x="12" y="222.6" font-family="DejaVu Sans, sans-serif" font-size="2.5" >20.4, 40.2, 57.0 are not even (the DC jack is a different part with its own gaps), and no source asks</text>
+<text x="12" y="225.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >for it; the checker should not invent it here.</text>
+<text x="12" y="230.5" font-family="DejaVu Sans, sans-serif" font-size="2.5" >digital: midi_out, usb, midi_in (row). No source orders these: the pedal has no MIDI jack (its MIDI</text>
+<text x="12" y="233.7" font-family="DejaVu Sans, sans-serif" font-size="2.5" >is an unfitted header, decisions.md CR-STACK-PANEL-PARTS 'MIDI jacks', CR-SEED-MIDI-JACK) and its</text>
+<text x="12" y="236.9" font-family="DejaVu Sans, sans-serif" font-size="2.5" >USB-C is at the board edge in the enclosure wall (CR-STACK-PANEL-PARTS 'Panel USB-C'). Controller</text>
+<text x="12" y="240.1" font-family="DejaVu Sans, sans-serif" font-size="2.5" >ruling: they go in a band at the top, on the far side of the controls from the footswitches, so their</text>
+<text x="12" y="243.3" font-family="DejaVu Sans, sans-serif" font-size="2.5" >cables do not cross the hand at the knobs and buttons; within it the MIDI output is on the left and</text>
+<text x="12" y="246.5" font-family="DejaVu Sans, sans-serif" font-size="2.5" >the input on the right, the same handedness as MC line 273-274's audio outputs (left) and inputs</text>
+<text x="12" y="249.7" font-family="DejaVu Sans, sans-serif" font-size="2.5" >(right); the USB socket, which has no direction, between them. ORDER AND ALIGNMENT (alignTolerance,</text>
+<text x="12" y="252.9" font-family="DejaVu Sans, sans-serif" font-size="2.5" >review F1): held strictly - midi_out, usb, midi_in left to right, centres sharing one y; the order is</text>
+<text x="12" y="256.1" font-family="DejaVu Sans, sans-serif" font-size="2.5" >the controller ruling above, not a source's, and the owner may change it. EVEN SPACING: not</text>
+<text x="12" y="259.3" font-family="DejaVu Sans, sans-serif" font-size="2.5" >applicable (a row zone).</text>
+<text x="12" y="264" font-family="DejaVu Sans, sans-serif" font-size="2.5" >controls: pos1, pos2, pos3, pos4, pos5, pos6 (grid, 3 columns). MC section 4.1 lines 269-270 and</text>
+<text x="12" y="267.2" font-family="DejaVu Sans, sans-serif" font-size="2.5" >EC-LAYOUT-B ('an even 2 x 3 grid of positions', the owner's choice, O-18): POS1-POS3 are the rear row</text>
+<text x="12" y="270.4" font-family="DejaVu Sans, sans-serif" font-size="2.5" >and POS4-POS6 the front row, each left to right (x 28.50, 56.33, 84.16). By the frame mapping in the</text>
+<text x="12" y="273.6" font-family="DejaVu Sans, sans-serif" font-size="2.5" >outputs zone the rear row is the upper row on the panel. So rows of three, left to right, pos1-pos3</text>
+<text x="12" y="276.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >above pos4-pos6. Each position holds both fits on one centre (spec decision 11). ORDER AND ALIGNMENT</text>
+<text x="12" y="280" font-family="DejaVu Sans, sans-serif" font-size="2.5" >(alignTolerance, review F1): held - row-major: pos1, pos2, pos3 in the upper row left to right, then</text>
+<text x="12" y="283.2" font-family="DejaVu Sans, sans-serif" font-size="2.5" >pos4, pos5, pos6 in the lower row left to right; centres in a row share y, centres in a column share</text>
+<text x="12" y="286.4" font-family="DejaVu Sans, sans-serif" font-size="2.5" >x. EVEN SPACING: held - EC-LAYOUT-B (MC line 96), 'an even 2 x 3 grid of positions'; MC line 279,</text>
+<text x="12" y="289.6" font-family="DejaVu Sans, sans-serif" font-size="2.5" >'knob centres 27.8 apart across'. The two spacings in each row equal each other.</text>
+<text x="12" y="294.3" font-family="DejaVu Sans, sans-serif" font-size="2.5" >footswitches: fsw1, led1, led2, fsw2 (row). MC section 4.1 lines 271-272 and EC-LAYOUT-B ('the two</text>
+<text x="12" y="297.5" font-family="DejaVu Sans, sans-serif" font-size="2.5" >footswitches at the front, the two LEDs between the footswitches'): FSW1 x 25.50, LED1 x 42.00, LED2</text>
+<text x="12" y="300.7" font-family="DejaVu Sans, sans-serif" font-size="2.5" >x 70.66, FSW2 x 87.16, all at y 77, the front of the box, which is the bottom of the panel by the</text>
+<text x="12" y="303.9" font-family="DejaVu Sans, sans-serif" font-size="2.5" >frame mapping in the outputs zone. So one row, left to right: fsw1, led1, led2, fsw2. Each LED within</text>
+<text x="12" y="307.1" font-family="DejaVu Sans, sans-serif" font-size="2.5" >20 of its footswitch (MC line 289, panel-rules.json ledToFootswitch). ORDER AND ALIGNMENT</text>
+<text x="12" y="310.3" font-family="DejaVu Sans, sans-serif" font-size="2.5" >(alignTolerance, review F1): held strictly - fsw1, led1, led2, fsw2 left to right, centres sharing</text>
+<text x="12" y="313.5" font-family="DejaVu Sans, sans-serif" font-size="2.5" >one y (MC line 279: 'the LEDs ... level with them'). EVEN SPACING: not applicable (a row zone; MC</text>
+<text x="12" y="316.7" font-family="DejaVu Sans, sans-serif" font-size="2.5" >line 279's own spacings, 16.5, 28.66, 16.5, are not even). Each LED nearer its own footswitch than</text>
+<text x="12" y="319.9" font-family="DejaVu Sans, sans-serif" font-size="2.5" >the other (panel-rules.json ledNearerOwnFootswitch).</text>
+<text x="12" y="328.6" font-family="DejaVu Sans, sans-serif" font-size="3.4" font-weight="bold">Estimates no source prints</text>
+<text x="12" y="333.6" font-family="DejaVu Sans, sans-serif" font-size="2.5" >E1: Straight 1/4 in plug body, 20 across, on the jack axis; drives `edgeMargin`; every jack gap</text>
+<text x="12" y="337.6" font-family="DejaVu Sans, sans-serif" font-size="2.5" >E2: 3.5 mm plug body, 12 across; drives nothing binding (inside the 13 washer)</text>
+<text x="12" y="341.6" font-family="DejaVu Sans, sans-serif" font-size="2.5" >E3: Barrel plug body, 12 across, on the PJ-011A opening 2.00 off its axis; drives jack-dc,</text>
+<text x="15" y="344.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >button/footswitch-dc, knob-dc, dc-led/midi/usb with plugs in</text>
+<text x="12" y="348.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >E4: Fingertip on a button, 16 across; drives every button and footswitch gap</text>
+<text x="12" y="352.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >E5: Socket wall beyond a nut's corners, 2.5; drives dc and midi gaps to low neighbours</text>
+<text x="12" y="356.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >E6: Printer margin, 12.7 (0.5 in); drives `printableMargin`, `maxWidthHp`</text>
+<text x="12" y="360.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >E7: Hand-drilling error, 1.0 per hole; drives most gaps, `edgeMargin`</text>
+<text x="12" y="364.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >E8: Label allowance outside the outline, 5.0 per side; drives `maxWidthHp`</text>
+<text x="12" y="372.8" font-family="DejaVu Sans, sans-serif" font-size="3.4" font-weight="bold">Questions the criteria leave to you</text>
+<text x="12" y="377.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >Q1. Are E1 (a 20 straight plug) and E4 (a 16 fingertip) acceptable?</text>
+<text x="12" y="381.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >Q2. Right-angle and pancake 1/4 in plugs are not provided for. Most are wider than 20, and on a rack</text>
+<text x="15" y="385" font-family="DejaVu Sans, sans-serif" font-size="2.5" >panel they are a real use. Should they be?</text>
+<text x="12" y="389" font-family="DejaVu Sans, sans-serif" font-size="2.5" >Q3. Nuts are tightened with a socket or nut driver, with the knobs off and no plugs in (E5). An open</text>
+<text x="15" y="392.2" font-family="DejaVu Sans, sans-serif" font-size="2.5" >spanner is not provided for. Is that how he fits the panel?</text>
+<text x="12" y="396.2" font-family="DejaVu Sans, sans-serif" font-size="2.5" >Q4. The button cap is covered only by the agent's reading of G354, which is not his words. The 16</text>
+<text x="15" y="399.4" font-family="DejaVu Sans, sans-serif" font-size="2.5" >fingertip covers any cap under 16 across (review F14).</text>
+<text x="12" y="403.4" font-family="DejaVu Sans, sans-serif" font-size="2.5" >Q5. These criteria use MC line 286 (4 between knobs) and MC line 287 (10 from a knob to a footswitch)</text>
+<text x="15" y="406.6" font-family="DejaVu Sans, sans-serif" font-size="2.5" >as written: neither adds a drilling error; line 287 is measured to the footswitch's hole, not a nut;</text>
+<text x="15" y="409.8" font-family="DejaVu Sans, sans-serif" font-size="2.5" >line 287's foot reason does not hold for a finger button. The same part gets 7.0 from a knob as a</text>
+<text x="15" y="413" font-family="DejaVu Sans, sans-serif" font-size="2.5" >control button and 10 as a footswitch (review F16).</text>
+<text x="12" y="417" font-family="DejaVu Sans, sans-serif" font-size="2.5" >Q6. E7, a 1.0 drilling error, disagrees with decision 2's 0.5 hole clearance (review F8, section 7).</text>
+<text x="159.73" y="16" font-family="DejaVu Sans, sans-serif" font-size="3.6" font-weight="bold">Least clear gap in front of the panel, mm (between two items fitted at the same time)</text>
+<text x="182.73" y="25.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">knob</text>
+<text x="199.73" y="25.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">button</text>
+<text x="216.73" y="25.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">footswitch</text>
+<text x="233.73" y="25.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">led</text>
+<text x="250.73" y="25.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">jack</text>
+<text x="267.73" y="25.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">midi</text>
+<text x="284.73" y="25.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">dc</text>
+<text x="301.73" y="25.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">usb</text>
+<text x="160.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">knob</text>
+<rect x="181.73" y="27" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="182.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [1]</text>
+<rect x="198.73" y="27" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="199.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [2]</text>
+<rect x="215.73" y="27" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="216.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >10 [3]</text>
+<rect x="232.73" y="27" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="233.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [4]</text>
+<rect x="249.73" y="27" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="250.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >9.5 [5]</text>
+<rect x="266.73" y="27" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="267.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [6]</text>
+<rect x="283.73" y="27" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="284.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4.5 [7]</text>
+<rect x="300.73" y="27" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="301.73" y="30.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [8]</text>
+<text x="160.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">button</text>
+<rect x="181.73" y="32" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="182.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [2]</text>
+<rect x="198.73" y="32" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="199.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [9]</text>
+<rect x="215.73" y="32" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="216.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [10]</text>
+<rect x="232.73" y="32" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="233.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [9]</text>
+<rect x="249.73" y="32" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="250.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >12 [11]</text>
+<rect x="266.73" y="32" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="267.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [12]</text>
+<rect x="283.73" y="32" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="284.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [13]</text>
+<rect x="300.73" y="32" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="301.73" y="35.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [9]</text>
+<text x="160.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">footswitch</text>
+<rect x="181.73" y="37" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="182.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >10 [3]</text>
+<rect x="198.73" y="37" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="199.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [10]</text>
+<rect x="215.73" y="37" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="216.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [10]</text>
+<rect x="232.73" y="37" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="233.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [10]</text>
+<rect x="249.73" y="37" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="250.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >12 [11]</text>
+<rect x="266.73" y="37" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="267.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [14]</text>
+<rect x="283.73" y="37" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="284.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [15]</text>
+<rect x="300.73" y="37" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="301.73" y="40.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [10]</text>
+<text x="160.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">led</text>
+<rect x="181.73" y="42" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="182.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [4]</text>
+<rect x="198.73" y="42" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="199.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [9]</text>
+<rect x="215.73" y="42" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="216.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [10]</text>
+<rect x="232.73" y="42" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="233.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >3 [16]</text>
+<rect x="249.73" y="42" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="250.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [17]</text>
+<rect x="266.73" y="42" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="267.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [18]</text>
+<rect x="283.73" y="42" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="284.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4.5 [19]</text>
+<rect x="300.73" y="42" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="301.73" y="45.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >3 [16]</text>
+<text x="160.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">jack</text>
+<rect x="181.73" y="47" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="182.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >9.5 [5]</text>
+<rect x="198.73" y="47" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="199.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >12 [11]</text>
+<rect x="215.73" y="47" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="216.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >12 [11]</text>
+<rect x="232.73" y="47" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="233.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [17]</text>
+<rect x="249.73" y="47" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="250.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >12.5 [20]</text>
+<rect x="266.73" y="47" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="267.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [21]</text>
+<rect x="283.73" y="47" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="284.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >8 [22]</text>
+<rect x="300.73" y="47" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="301.73" y="50.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [23]</text>
+<text x="160.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">midi</text>
+<rect x="181.73" y="52" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="182.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [6]</text>
+<rect x="198.73" y="52" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="199.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [12]</text>
+<rect x="215.73" y="52" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="216.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [14]</text>
+<rect x="232.73" y="52" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="233.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [18]</text>
+<rect x="249.73" y="52" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="250.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [21]</text>
+<rect x="266.73" y="52" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="267.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [24]</text>
+<rect x="283.73" y="52" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="284.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4.5 [19]</text>
+<rect x="300.73" y="52" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="301.73" y="55.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [25]</text>
+<text x="160.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">dc</text>
+<rect x="181.73" y="57" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="182.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4.5 [7]</text>
+<rect x="198.73" y="57" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="199.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [13]</text>
+<rect x="215.73" y="57" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="216.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [15]</text>
+<rect x="232.73" y="57" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="233.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4.5 [19]</text>
+<rect x="249.73" y="57" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="250.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >8 [22]</text>
+<rect x="266.73" y="57" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="267.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4.5 [19]</text>
+<rect x="283.73" y="57" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="284.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" fill="#c00">none</text>
+<rect x="300.73" y="57" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="301.73" y="60.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4.5 [19]</text>
+<text x="160.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.8" font-weight="bold">usb</text>
+<rect x="181.73" y="62" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="182.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [8]</text>
+<rect x="198.73" y="62" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="199.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [9]</text>
+<rect x="215.73" y="62" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="216.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7 [10]</text>
+<rect x="232.73" y="62" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="233.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >3 [16]</text>
+<rect x="249.73" y="62" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="250.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >7.5 [23]</text>
+<rect x="266.73" y="62" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="267.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4 [25]</text>
+<rect x="283.73" y="62" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="284.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" >4.5 [19]</text>
+<rect x="300.73" y="62" width="17" height="5" fill="none" stroke="#999" stroke-width="0.2"/>
+<text x="301.73" y="65.5" font-family="DejaVu Sans, sans-serif" font-size="2.6" fill="#c00">none</text>
+<text x="159.73" y="71" font-family="DejaVu Sans, sans-serif" font-size="2.4" >Classes: knob = pot fit at a control position; button = button fit there; footswitch = fsw1, fsw2; jack = 1/4 in; midi = 3.5 mm; dc = 9 V. &quot;none&quot;:</text>
+<text x="159.73" y="74" font-family="DejaVu Sans, sans-serif" font-size="2.4" >the rules state no gap for the pair.</text>
+<text x="159.73" y="78" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[1] MC line 286: 'Space between knobs | at least 4 | so each knob can be gripped without turning its neighbour (a design choice)'; the knob is MC line</text>
+<text x="162.73" y="80.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">279's 19 mm (part-fronts.ts PTV09A-6). MC's figure as written, no drilling error added (CRITERIA-NOTES section 4; owner question Q5)</text>
+<text x="159.73" y="84.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[2] controller ruling, a finger on a button: a fingertip on a button, centred on its axis, taken as 16 across (ESTIMATE E4, CRITERIA-NOTES section 3:</text>
+<text x="162.73" y="87.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">unsourced, put to the owner), reaches 8 from the axis, 4.75 beyond the 6.5 hole, + a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the</text>
+<text x="162.73" y="90.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its</text>
+<text x="162.73" y="93.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">disagreement with decision 2's 0.5 hole clearance) = 6.75, up to the 0.5 grid. Gripping the knob (4, MC line 286's reason) and pressing the button do not</text>
+<text x="162.73" y="96.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">happen at once, so the two reaches are not added. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button cap</text>
+<text x="162.73" y="99.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands as</text>
+<text x="162.73" y="102.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="106.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[3] MC line 287: 'Knob to footswitch nut | at least 10 | so a foot on the switch does not catch a knob (a design choice)'. Measured here to the</text>
+<text x="162.73" y="109" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">footswitch's 6.5 hole, its nut being unmodelled (G354), and the stack's footswitch is a finger button (CR-STACK-PANEL-PARTS 'Footswitches'); kept at MC's</text>
+<text x="162.73" y="111.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">figure as written (owner question Q5). The finger reach (4.75 + 2.0 = 6.75) is less. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in</text>
+<text x="162.73" y="114.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">part-fronts.ts (nuts and the button cap notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for</text>
+<text x="162.73" y="117.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">the jack, 6.5 for the button) stands as their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="121.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[4] controller ruling extending MC line 286's reason, 'so each knob can be gripped', to a neighbour that is not a knob: the fingers gripping the 19 knob</text>
+<text x="162.73" y="124.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">need the same 4 beside it. The lamp has no plug or nut.</text>
+<text x="159.73" y="128.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[5] controller ruling, a plug's body beside a knob: a straight 1/4 in plug body taken as 20 across on the jack axis (ESTIMATE E1, CRITERIA-NOTES section 3:</text>
+<text x="162.73" y="131.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">unsourced, put to the owner; right-angle and pancake plugs are not provided for, question Q2) overhangs the 9.5 hole by 5.25, and the fingers gripping the</text>
+<text x="162.73" y="134.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">knob need MC line 286's 4 beside it with the plug in, at the same time; 5.25 + 4 = 9.25, up to the 0.5 grid. As with MC's own 4, no drilling error is added</text>
+<text x="162.73" y="137.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">to the grip room (CRITERIA-NOTES section 4): a 2.0 drilling error leaves 2.25 of grip and the plug still clear of the knob. Where two reasons act at once</text>
+<text x="162.73" y="140" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">their reaches are added, not the larger taken (review F2). ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button cap</text>
+<text x="162.73" y="142.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands as</text>
+<text x="162.73" y="145.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="149.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[6] controller ruling extending MC line 286's grip reason (4). The 3.5 mm plug (ESTIMATE E2) lies inside the 13 washer, so it adds nothing; the MIDI nut's</text>
+<text x="162.73" y="152.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">socket (1.77 beyond the washer + 2.0 drilling = 3.77) is used with the knobs off and is less. nuts are tightened with a socket or nut driver with the knobs</text>
+<text x="162.73" y="155.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">off and no plugs in (controller ruling: an open spanner needs a swing no gap here could give, and knobs are fitted after their nuts); the socket's wall is</text>
+<text x="162.73" y="158.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">taken as 2.5 beyond the nut's corners (ESTIMATE E5, unsourced, put to the owner). The PJ-011A nut (14.60 across the flats, 16.86 across the corners,</text>
+<text x="162.73" y="161.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">part-fronts.ts) puts the socket 2.5 beyond its front envelope; the ACJS-MV35-3 nut (10 read as across the flats, 11.55 across the corners) puts it 11.55/2</text>
+<text x="162.73" y="164.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">+ 2.5 - 13/2 = 1.77 beyond its 13 washer; the PTV09 nut's socket (11 across the flats: 6.35 + 2.5 = 8.85 from the axis) stays inside the 19 knob envelope,</text>
+<text x="162.73" y="167.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">so no knob rule changes. The socket must not ride on a neighbour's front envelope</text>
+<text x="159.73" y="171" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[7] controller ruling: MC line 286's grip reason (4) plus the barrel plug, taken as 12 across on the PJ-011A's opening 2.00 off its axis (ESTIMATE E3),</text>
+<text x="162.73" y="173.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">reaches 0.43 beyond the nut's flats (6 - 7.3 + 2 sin 60 = 0.432, part-fronts.ts PJ-011A nut 14.60 across the flats, geometry.ts hex corners on y): 4 + 0.43</text>
+<text x="162.73" y="176.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">= 4.43, up to the 0.5 grid; the socket on the DC nut (2.5 + 2.0 drilling = 4.5) is used with the knobs off and is not more. Where two reasons act at once</text>
+<text x="162.73" y="179.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">their reaches are added, not the larger taken (review F2). nuts are tightened with a socket or nut driver with the knobs off and no plugs in (controller</text>
+<text x="162.73" y="182.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">ruling: an open spanner needs a swing no gap here could give, and knobs are fitted after their nuts); the socket's wall is taken as 2.5 beyond the nut's</text>
+<text x="162.73" y="185.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">corners (ESTIMATE E5, unsourced, put to the owner). The PJ-011A nut (14.60 across the flats, 16.86 across the corners, part-fronts.ts) puts the socket 2.5</text>
+<text x="162.73" y="188.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">beyond its front envelope; the ACJS-MV35-3 nut (10 read as across the flats, 11.55 across the corners) puts it 11.55/2 + 2.5 - 13/2 = 1.77 beyond its 13</text>
+<text x="162.73" y="191.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">washer; the PTV09 nut's socket (11 across the flats: 6.35 + 2.5 = 8.85 from the axis) stays inside the 19 knob envelope, so no knob rule changes. The</text>
+<text x="162.73" y="194.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">socket must not ride on a neighbour's front envelope</text>
+<text x="159.73" y="198.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[8] controller ruling extending MC line 286's grip reason (4). The USB-C plug overmold (12.85 x 7, MC line 257) lies inside the bulkhead's 26 x 31 flange,</text>
+<text x="162.73" y="201" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">so it adds nothing.</text>
+<text x="159.73" y="204.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[9] controller ruling, a finger on a button: a fingertip on a button, centred on its axis, taken as 16 across (ESTIMATE E4, CRITERIA-NOTES section 3:</text>
+<text x="162.73" y="207.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">unsourced, put to the owner), reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope after a</text>
+<text x="162.73" y="210.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it</text>
+<text x="162.73" y="213.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole clearance); 4.75 + 2.0 = 6.75, up to the 0.5 grid.</text>
+<text x="162.73" y="216.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">The USB-C overmold stays inside its flange. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button cap notModelled</text>
+<text x="162.73" y="219.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands as their front</text>
+<text x="162.73" y="222.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="226.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[10] controller ruling, a finger on a button: a fingertip on a button, centred on its axis, taken as 16 across (ESTIMATE E4, CRITERIA-NOTES section 3:</text>
+<text x="162.73" y="229.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">unsourced, put to the owner), reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope after a</text>
+<text x="162.73" y="232" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it</text>
+<text x="162.73" y="234.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole clearance); 4.75 + 2.0 = 6.75, up to the 0.5 grid.</text>
+<text x="162.73" y="237.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">The footswitch is the same MB2011SS1G03, a finger button (CR-STACK-PANEL-PARTS 'Footswitches'); covering its own LED would defeat MC line 289's 'so the</text>
+<text x="162.73" y="240.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">light is seen as that switch's'. The USB-C overmold stays inside its flange. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts</text>
+<text x="162.73" y="243.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">and the button cap notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the</text>
+<text x="162.73" y="246.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">button) stands as their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="250.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[11] controller ruling, a finger on a button beside a plugged jack: a fingertip on a button, centred on its axis, taken as 16 across (ESTIMATE E4,</text>
+<text x="162.73" y="253.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">CRITERIA-NOTES section 3: unsourced, put to the owner), reaches 8 from the axis, 4.75 beyond the 6.5 hole; a straight 1/4 in plug body taken as 20 across</text>
+<text x="162.73" y="256.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">on the jack axis (ESTIMATE E1, CRITERIA-NOTES section 3: unsourced, put to the owner; right-angle and pancake plugs are not provided for, question Q2)</text>
+<text x="162.73" y="259.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">overhangs its 9.5 hole by 5.25, and both stand at once (the plug body stands well above the panel where the finger comes down); 4.75 + 5.25 + a</text>
+<text x="162.73" y="262" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it</text>
+<text x="162.73" y="264.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole clearance) = 12.0. Where two reasons act at once</text>
+<text x="162.73" y="267.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">their reaches are added, not the larger taken (review F2). ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button cap</text>
+<text x="162.73" y="270.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands as</text>
+<text x="162.73" y="273.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="277.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[12] controller ruling, a finger on a button: a fingertip on a button, centred on its axis, taken as 16 across (ESTIMATE E4, CRITERIA-NOTES section 3:</text>
+<text x="162.73" y="280.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">unsourced, put to the owner), reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope after a</text>
+<text x="162.73" y="283.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it</text>
+<text x="162.73" y="286.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole clearance); 4.75 + 2.0 = 6.75, up to the 0.5 grid.</text>
+<text x="162.73" y="289.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">The 3.5 mm plug lies inside the 13 washer; the MIDI nut's socket (3.77) is less. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts</text>
+<text x="162.73" y="292" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(nuts and the button cap notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5</text>
+<text x="162.73" y="294.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">for the button) stands as their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="298.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[13] controller ruling, a finger on a button beside the DC jack with its plug in: a fingertip on a button, centred on its axis, taken as 16 across</text>
+<text x="162.73" y="301.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(ESTIMATE E4, CRITERIA-NOTES section 3: unsourced, put to the owner), reaches 8 from the axis, 4.75 beyond the 6.5 hole, and the barrel plug, taken as 12</text>
+<text x="162.73" y="304.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">across on the PJ-011A's opening 2.00 off its axis (ESTIMATE E3), reaches 0.43 beyond the nut's flats (6 - 7.3 + 2 sin 60 = 0.432, part-fronts.ts PJ-011A</text>
+<text x="162.73" y="307.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">nut 14.60 across the flats, geometry.ts hex corners on y); 4.75 + 0.43 + 2.0 drilling = 7.18, up to the 0.5 grid. Where two reasons act at once their</text>
+<text x="162.73" y="310.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">reaches are added, not the larger taken (review F2). ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button cap</text>
+<text x="162.73" y="313.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands as</text>
+<text x="162.73" y="316.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="320.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[14] controller ruling, a finger on a button: a fingertip on a button, centred on its axis, taken as 16 across (ESTIMATE E4, CRITERIA-NOTES section 3:</text>
+<text x="162.73" y="323" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">unsourced, put to the owner), reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope after a</text>
+<text x="162.73" y="325.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it</text>
+<text x="162.73" y="328.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole clearance); 4.75 + 2.0 = 6.75, up to the 0.5 grid.</text>
+<text x="162.73" y="331.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">The footswitch is the same MB2011SS1G03, a finger button (CR-STACK-PANEL-PARTS 'Footswitches'); covering its own LED would defeat MC line 289's 'so the</text>
+<text x="162.73" y="334.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">light is seen as that switch's'. The 3.5 mm plug lies inside the 13 washer; the MIDI nut's socket (3.77) is less. ACJS-MV-5 and MB2011SS1G03 have empty</text>
+<text x="162.73" y="337.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">front envelopes in part-fronts.ts (nuts and the button cap notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2</text>
+<text x="162.73" y="340.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="344.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[15] controller ruling, a finger on a button beside the DC jack with its plug in: a fingertip on a button, centred on its axis, taken as 16 across</text>
+<text x="162.73" y="347.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(ESTIMATE E4, CRITERIA-NOTES section 3: unsourced, put to the owner), reaches 8 from the axis, 4.75 beyond the 6.5 hole, and the barrel plug, taken as 12</text>
+<text x="162.73" y="350.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">across on the PJ-011A's opening 2.00 off its axis (ESTIMATE E3), reaches 0.43 beyond the nut's flats (6 - 7.3 + 2 sin 60 = 0.432, part-fronts.ts PJ-011A</text>
+<text x="162.73" y="353" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">nut 14.60 across the flats, geometry.ts hex corners on y); 4.75 + 0.43 + 2.0 drilling = 7.18, up to the 0.5 grid. The footswitch is the same MB2011SS1G03,</text>
+<text x="162.73" y="355.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">a finger button (CR-STACK-PANEL-PARTS 'Footswitches'); covering its own LED would defeat MC line 289's 'so the light is seen as that switch's'. Where two</text>
+<text x="162.73" y="358.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">reasons act at once their reaches are added, not the larger taken (review F2). ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts</text>
+<text x="162.73" y="361.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(nuts and the button cap notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5</text>
+<text x="162.73" y="364.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">for the button) stands as their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="368.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[16] controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts</text>
+<text x="162.73" y="371.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision</text>
+<text x="162.73" y="374.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">2's 0.5 hole clearance), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. The 3.5 mm plug (ESTIMATE E2,</text>
+<text x="162.73" y="377.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">12 across) lies inside the ACJS-MV35-3's 13 washer and the USB-C overmold (12.85 x 7, MC line 257) inside the bulkhead's 26 x 31 flange, so neither adds a</text>
+<text x="162.73" y="380.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">reach. WHEN MC LINE 285's 1 IS ADDED (review N3): only between two parts both fixed to the panel (nuts, washers, lenses, flanges, the knob), as in the 3.0</text>
+<text x="162.73" y="383" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">floor, because it is the pedal's mechanical tolerance between fitted parts. It is not added where one side is a transient body whose size is an estimate (a</text>
+<text x="162.73" y="385.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">plug, a fingertip, a socket); those estimates are generous bounds, and adding a fitted-part tolerance to them would count the margin twice.</text>
+<text x="159.73" y="389.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[17] controller ruling, a plug's body over a lamp: a straight 1/4 in plug body taken as 20 across on the jack axis (ESTIMATE E1, CRITERIA-NOTES section 3:</text>
+<text x="162.73" y="392.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">unsourced, put to the owner; right-angle and pancake plugs are not provided for, question Q2) overhangs the 9.5 hole by 5.25 and must not stand over the</text>
+<text x="162.73" y="395.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">lens, which it would hide; 5.25 + a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, &quot;I'll</text>
+<text x="162.73" y="398.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole clearance) = 7.25, up</text>
+<text x="162.73" y="401.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button cap notModelled under G354, &quot;dont worry about</text>
+<text x="162.73" y="404.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope (CRITERIA-NOTES</text>
+<text x="162.73" y="407.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">section 1)</text>
+<text x="159.73" y="411.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[18] controller ruling, a socket on the MIDI nut: nuts are tightened with a socket or nut driver with the knobs off and no plugs in (controller ruling: an</text>
+<text x="162.73" y="414" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">open spanner needs a swing no gap here could give, and knobs are fitted after their nuts); the socket's wall is taken as 2.5 beyond the nut's corners</text>
+<text x="162.73" y="416.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(ESTIMATE E5, unsourced, put to the owner). The PJ-011A nut (14.60 across the flats, 16.86 across the corners, part-fronts.ts) puts the socket 2.5 beyond</text>
+<text x="162.73" y="419.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">its front envelope; the ACJS-MV35-3 nut (10 read as across the flats, 11.55 across the corners) puts it 11.55/2 + 2.5 - 13/2 = 1.77 beyond its 13 washer;</text>
+<text x="162.73" y="422.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">the PTV09 nut's socket (11 across the flats: 6.35 + 2.5 = 8.85 from the axis) stays inside the 19 knob envelope, so no knob rule changes. The socket must</text>
+<text x="162.73" y="425.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">not ride on a neighbour's front envelope; 1.77 + a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules</text>
+<text x="162.73" y="428.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole</text>
+<text x="162.73" y="431.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">clearance) = 3.77, up to the 0.5 grid, more than the 3.0 floor.</text>
+<text x="159.73" y="435.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[19] controller ruling, a socket on the DC nut: nuts are tightened with a socket or nut driver with the knobs off and no plugs in (controller ruling: an</text>
+<text x="162.73" y="438.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">open spanner needs a swing no gap here could give, and knobs are fitted after their nuts); the socket's wall is taken as 2.5 beyond the nut's corners</text>
+<text x="162.73" y="441.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(ESTIMATE E5, unsourced, put to the owner). The PJ-011A nut (14.60 across the flats, 16.86 across the corners, part-fronts.ts) puts the socket 2.5 beyond</text>
+<text x="162.73" y="444" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">its front envelope; the ACJS-MV35-3 nut (10 read as across the flats, 11.55 across the corners) puts it 11.55/2 + 2.5 - 13/2 = 1.77 beyond its 13 washer;</text>
+<text x="162.73" y="446.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">the PTV09 nut's socket (11 across the flats: 6.35 + 2.5 = 8.85 from the axis) stays inside the 19 knob envelope, so no knob rule changes. The socket must</text>
+<text x="162.73" y="449.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">not ride on a neighbour's front envelope; 2.5 + a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules</text>
+<text x="162.73" y="452.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole</text>
+<text x="162.73" y="455.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">clearance) = 4.5. With plugs in (nuts already tight), the barrel plug, taken as 12 across on the PJ-011A's opening 2.00 off its axis (ESTIMATE E3), reaches</text>
+<text x="162.73" y="458.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">0.43 beyond the nut's flats (6 - 7.3 + 2 sin 60 = 0.432, part-fronts.ts PJ-011A nut 14.60 across the flats, geometry.ts hex corners on y), needing 0.43 +</text>
+<text x="162.73" y="461.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">2.0 = 2.43, which is less (MC line 285's 1 is not added to a transient body: WHEN MC LINE 285's 1 IS ADDED (review N3): only between two parts both fixed</text>
+<text x="162.73" y="464.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">to the panel (nuts, washers, lenses, flanges, the knob), as in the 3.0 floor, because it is the pedal's mechanical tolerance between fitted parts. It is</text>
+<text x="162.73" y="467.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">not added where one side is a transient body whose size is an estimate (a plug, a fingertip, a socket); those estimates are generous bounds, and adding a</text>
+<text x="162.73" y="470.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">fitted-part tolerance to them would count the margin twice). The larger of the two is taken because the socket and the plugs are never there together.</text>
+<text x="159.73" y="474" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[20] controller ruling, two plugs' bodies side by side: a straight 1/4 in plug body taken as 20 across on the jack axis (ESTIMATE E1, CRITERIA-NOTES</text>
+<text x="162.73" y="476.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">section 3: unsourced, put to the owner; right-angle and pancake plugs are not provided for, question Q2); two must not touch after a hand-drilling error of</text>
+<text x="162.73" y="479.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;;</text>
+<text x="162.73" y="482.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole clearance), so the axes are at least 20 + 2.0 = 22 apart: 22 - 9.5 = 12.5</text>
+<text x="162.73" y="485.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">between the two 9.5 holes. WHEN MC LINE 285's 1 IS ADDED (review N3): only between two parts both fixed to the panel (nuts, washers, lenses, flanges, the</text>
+<text x="162.73" y="488.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">knob), as in the 3.0 floor, because it is the pedal's mechanical tolerance between fitted parts. It is not added where one side is a transient body whose</text>
+<text x="162.73" y="491.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">size is an estimate (a plug, a fingertip, a socket); those estimates are generous bounds, and adding a fitted-part tolerance to them would count the margin</text>
+<text x="162.73" y="494.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">twice. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button cap notModelled under G354, &quot;dont worry about nut</text>
+<text x="162.73" y="497.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope (CRITERIA-NOTES section</text>
+<text x="162.73" y="500.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">1)</text>
+<text x="159.73" y="504" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[21] controller ruling, a plug's body over a washer: a straight 1/4 in plug body taken as 20 across on the jack axis (ESTIMATE E1, CRITERIA-NOTES section</text>
+<text x="162.73" y="506.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">3: unsourced, put to the owner; right-angle and pancake plugs are not provided for, question Q2) overhangs its hole by 5.25 and must not stand over the</text>
+<text x="162.73" y="509.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">MIDI jack's 13 washer or its plug (ESTIMATE E2, 12 across, inside the washer); 5.25 + a hand-drilling error of 1.0 on each of the two holes, 2.0 in all</text>
+<text x="162.73" y="512.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(the figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its</text>
+<text x="162.73" y="515.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">disagreement with decision 2's 0.5 hole clearance) = 7.25, up to the 0.5 grid. The MIDI nut's socket (3.77) is used with plugs out and is less. ACJS-MV-5</text>
+<text x="162.73" y="518.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button cap notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled</text>
+<text x="162.73" y="521.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="525.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[22] controller ruling, two plugs side by side (review F3): a straight 1/4 in plug body taken as 20 across on the jack axis (ESTIMATE E1, CRITERIA-NOTES</text>
+<text x="162.73" y="528.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">section 3: unsourced, put to the owner; right-angle and pancake plugs are not provided for, question Q2) overhangs its hole by 5.25, and the barrel plug,</text>
+<text x="162.73" y="531.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">taken as 12 across on the PJ-011A's opening 2.00 off its axis (ESTIMATE E3), reaches 0.43 beyond the nut's flats (6 - 7.3 + 2 sin 60 = 0.432,</text>
+<text x="162.73" y="534" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">part-fronts.ts PJ-011A nut 14.60 across the flats, geometry.ts hex corners on y); 5.25 + 0.43 + a hand-drilling error of 1.0 on each of the two holes, 2.0</text>
+<text x="162.73" y="536.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">in all (the figure case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its</text>
+<text x="162.73" y="539.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">disagreement with decision 2's 0.5 hole clearance) = 7.68, up to the 0.5 grid. The DC nut's socket (2.5 + 2.0) is used with plugs out and is less. Where</text>
+<text x="162.73" y="542.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">two reasons act at once their reaches are added, not the larger taken (review F2). WHEN MC LINE 285's 1 IS ADDED (review N3): only between two parts both</text>
+<text x="162.73" y="545.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">fixed to the panel (nuts, washers, lenses, flanges, the knob), as in the 3.0 floor, because it is the pedal's mechanical tolerance between fitted parts. It</text>
+<text x="162.73" y="548.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">is not added where one side is a transient body whose size is an estimate (a plug, a fingertip, a socket); those estimates are generous bounds, and adding</text>
+<text x="162.73" y="551.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">a fitted-part tolerance to them would count the margin twice. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button</text>
+<text x="162.73" y="554.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">cap notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands</text>
+<text x="162.73" y="557.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">as their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="561.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[23] controller ruling, a plug's body over the bulkhead: a straight 1/4 in plug body taken as 20 across on the jack axis (ESTIMATE E1, CRITERIA-NOTES</text>
+<text x="162.73" y="564" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">section 3: unsourced, put to the owner; right-angle and pancake plugs are not provided for, question Q2) overhangs its hole by 5.25 and must not stand over</text>
+<text x="162.73" y="566.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">the 26 x 31 flange, which holds the USB-C overmold (MC line 257); 5.25 + a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure</text>
+<text x="162.73" y="569.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">case.ts slotTravel rules under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with</text>
+<text x="162.73" y="572.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">decision 2's 0.5 hole clearance) = 7.25, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (nuts and the button</text>
+<text x="162.73" y="575.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">cap notModelled under G354, &quot;dont worry about nut sizes&quot;); their drilled opening by plan decision 2 (drillFor: 9.5 for the jack, 6.5 for the button) stands</text>
+<text x="162.73" y="578.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">as their front envelope (CRITERIA-NOTES section 1)</text>
+<text x="159.73" y="582.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[24] controller ruling, a socket on either MIDI nut: nuts are tightened with a socket or nut driver with the knobs off and no plugs in (controller ruling:</text>
+<text x="162.73" y="585.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">an open spanner needs a swing no gap here could give, and knobs are fitted after their nuts); the socket's wall is taken as 2.5 beyond the nut's corners</text>
+<text x="162.73" y="588.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(ESTIMATE E5, unsourced, put to the owner). The PJ-011A nut (14.60 across the flats, 16.86 across the corners, part-fronts.ts) puts the socket 2.5 beyond</text>
+<text x="162.73" y="591.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">its front envelope; the ACJS-MV35-3 nut (10 read as across the flats, 11.55 across the corners) puts it 11.55/2 + 2.5 - 13/2 = 1.77 beyond its 13 washer;</text>
+<text x="162.73" y="594" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">the PTV09 nut's socket (11 across the flats: 6.35 + 2.5 = 8.85 from the axis) stays inside the 19 knob envelope, so no knob rule changes. The socket must</text>
+<text x="162.73" y="596.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">not ride on a neighbour's front envelope; 1.77 + a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules</text>
+<text x="162.73" y="599.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole</text>
+<text x="162.73" y="602.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">clearance) = 3.77, up to the 0.5 grid. The two 3.5 mm plugs (ESTIMATE E2) lie inside their washers.</text>
+<text x="159.73" y="606.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">[25] controller ruling, a socket on the MIDI nut: nuts are tightened with a socket or nut driver with the knobs off and no plugs in (controller ruling: an</text>
+<text x="162.73" y="609.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">open spanner needs a swing no gap here could give, and knobs are fitted after their nuts); the socket's wall is taken as 2.5 beyond the nut's corners</text>
+<text x="162.73" y="612.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(ESTIMATE E5, unsourced, put to the owner). The PJ-011A nut (14.60 across the flats, 16.86 across the corners, part-fronts.ts) puts the socket 2.5 beyond</text>
+<text x="162.73" y="615.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">its front envelope; the ACJS-MV35-3 nut (10 read as across the flats, 11.55 across the corners) puts it 11.55/2 + 2.5 - 13/2 = 1.77 beyond its 13 washer;</text>
+<text x="162.73" y="618.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">the PTV09 nut's socket (11 across the flats: 6.35 + 2.5 = 8.85 from the axis) stays inside the 19 knob envelope, so no knob rule changes. The socket must</text>
+<text x="162.73" y="621.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">not ride on a neighbour's front envelope; 1.77 + a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules</text>
+<text x="162.73" y="624" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">under G353, &quot;I'll be hand-fabricating it, so it doesn't have to be perfect&quot;; CRITERIA-NOTES section 7 F8 on its disagreement with decision 2's 0.5 hole</text>
+<text x="162.73" y="626.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">clearance) = 3.77, up to the 0.5 grid; the USB-C overmold stays inside its flange.</text>
+<text x="159.73" y="634.8" font-family="DejaVu Sans, sans-serif" font-size="2.6" fill="#a00">Measured by the drilled hole alone, their front hardware not modelled (G354, &quot;dont worry about nut sizes&quot;): ACJS-MV-5 (the panel nut's</text>
+<text x="159.73" y="638.1" font-family="DejaVu Sans, sans-serif" font-size="2.6" fill="#a00">size (across the flats or corners) and thickness, and the thread size); MB2011SS1G03 (the hex nuts' size and thickness, and the cap's</text>
+<text x="159.73" y="641.4" font-family="DejaVu Sans, sans-serif" font-size="2.6" fill="#a00">diameter (AT413 or AT407)).</text>
+<text x="159.73" y="647.7" font-family="DejaVu Sans, sans-serif" font-size="3.6" font-weight="bold">Other rules</text>
+<text x="159.73" y="653.7" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Edge margin: 6.5 mm</text>
+<text x="161.73" y="657.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">controller ruling, a plug's body over the edge: a straight 1/4 in plug body taken as 20 across on the jack axis (ESTIMATE E1, CRITERIA-NOTES section 3:</text>
+<text x="161.73" y="660.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">unsourced, put to the owner; right-angle and pancake plugs are not provided for, question Q2) overhangs the jack's 9.5 hole by 5.25; it stays over this</text>
+<text x="161.73" y="663.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">panel, not the neighbouring module's, with a hand-drilling error of 1.0 (case.ts slotTravel, G353): 5.25 + 1.0 = 6.25, up to the 0.5 grid. It also keeps</text>
+<text x="161.73" y="666.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">every hole more than twice the 2.0 panel thickness (case.ts thickness) from the edge so a hand-drilled hole does not tear out the edge (the controller's</text>
+<text x="161.73" y="669.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">rule of thumb, unsourced). The MIDI nut's socket reaches 1.77 beyond its washer and the DC nut's 2.5 beyond its nut, both less than 6.5 - 1.0.</text>
+<text x="159.73" y="673.6" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Back gap (behind the panel): at least 1 mm</text>
+<text x="161.73" y="677.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">MC line 285: 'Clearance between parts | 1 | the pedal's mechanical tolerance'. Behind the panel the parts are located by their footprints on the controls</text>
+<text x="161.73" y="680.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">board, not by the hand-drilled holes, so no drilling error is added (controller ruling).</text>
+<text x="159.73" y="684.8" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Inside the rail aperture by: 1 mm</text>
+<text x="161.73" y="688.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">MC line 285: 'Clearance between parts | 1 | the pedal's mechanical tolerance', applied between every back envelope or footprint courtyard and the edge of</text>
+<text x="161.73" y="691.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">case.ts railAperture (108, centred on the panel's 128.5 height), where the case's rails are (controller ruling to apply MC's figure here). RELIED ON</text>
+<text x="161.73" y="694.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(review F9): this rule is also what keeps a 1/4 in plug's 20 body off the rail keep-out band and the slot screws: a jack's 16 body (17 courtyard) puts</text>
+<text x="161.73" y="697.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">its axis at least 10.25 + 1.0 + 8.5 = 19.75 from the top or bottom edge, so its plug body is at least 9.75 from it, beyond the 6.0 band. A change to this</text>
+<text x="161.73" y="700.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">figure, to railAperture or to the jack's body must re-check that.</text>
+<text x="159.73" y="704.7" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">LED to its footswitch: at most 20 mm</text>
+<text x="161.73" y="708.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">MC line 289: 'LED to its footswitch | within 20 | so the light is seen as that switch's'; led1 with fsw1, led2 with fsw2, measured axis to axis (MC line</text>
+<text x="161.73" y="711.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">279's 'LEDs 16.5 inboard of each footswitch' is axis to axis)</text>
+<text x="159.73" y="715.9" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Pot and button fits share a centre: within 0.001 mm</text>
+<text x="161.73" y="719.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">spec decision 11 ('at the same centre as in the pedal's layout'; 'the panel template marks both hole sizes at each position') and plan 3 decision 3 ('on</text>
+<text x="161.73" y="722.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">one centre'): the two fits share one centre; 0.001 is case.ts's own rounding (1 um), so the tolerance is numerical, not a physical allowance</text>
+<text x="159.73" y="727.1" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Widest panel: 35 HP</text>
+<text x="161.73" y="730.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">plan 3 decisions 5 and 6: the least of case.ts maxWidthHp (84, doepfer-a100m) and the printable width. WIDTH: US Letter portrait is 215.9 wide; less</text>
+<text x="161.73" y="733.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">printableMargin 12.7 each side leaves 190.5; less 5.0 each side for diameter labels and legends that may stand outside the outline (controller ruling)</text>
+<text x="161.73" y="736.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">leaves 180.5. case.ts widthForHp(35) = 177.45 fits, widthForHp(36) = 182.53 does not, so 35. HEIGHT (review F7), for the page layout assumed here</text>
+<text x="161.73" y="739.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">(controller ruling, Task 6 to follow it or refuse loudly): the panel at the top with 5.0 of labels above and below it; then 5.0 of space; then, below,</text>
+<text x="161.73" y="742.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">the 100 mm vertical bar on the left with the horizontal 100 mm bar, the 4 in bar under it (decision 5's 'beside' read as parallel and stacked, since 100</text>
+<text x="161.73" y="745.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">+ 101.6 = 201.6 exceeds 190.5 side by side) and the note to its right, all within the vertical bar's height; then 5.0 for the bar's label. 5.0 + 128.5 +</text>
+<text x="161.73" y="748.3" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">5.0 + 5.0 + 100 + 5.0 = 248.5, inside the 279.4 - 2 x 12.7 = 254.0 printable height, at any width. The lower block's width: about 15 for the vertical bar</text>
+<text x="161.73" y="751.2" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">and its label, 101.6 for the longer horizontal bar, and the note in the 190.5 - 116.6 = 73.9 left beside them. The height does not depend on the panel's</text>
+<text x="161.73" y="754.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">width, so it sets no HP limit.</text>
+<text x="159.73" y="758.6" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Narrowest panel tried: 26 HP</text>
+<text x="161.73" y="762.4" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">plan 3 decision 6: 'The arranger tries widths from 26 HP up to the maximum Task 4 approves'; spec 'Panel width': 'The estimate given was 26 to 30 HP'</text>
+<text x="159.73" y="766.9" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">US Letter page margin: 12.7 mm</text>
+<text x="161.73" y="770.7" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">controller ruling: 0.5 in on every side of the US Letter page (plan 3 decision 5). Desktop printers do not print to the paper's edge, and the unprintable</text>
+<text x="161.73" y="773.6" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">band varies by printer and driver; 0.5 in is taken so the template prints whole at Actual Size on a printer the controller cannot measure. No source</text>
+<text x="161.73" y="776.5" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">prints a figure (ESTIMATE E6, put to the owner).</text>
+<text x="159.73" y="781" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Placement grid: 0.5 mm</text>
+<text x="161.73" y="784.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">plan 3 decision 7: 'on a 0.5 mm grid'; decision 2's drill step is also 0.5</text>
+<text x="159.73" y="789.3" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Rows level, columns plumb, grid spacing even: within 0.5 mm</text>
+<text x="161.73" y="793.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">controller ruling (review F1): EC-LAYOUT-B (MC line 96) 'an even 2 x 3 grid of positions', MC line 279 'the LEDs ... level with them', and the zones'</text>
+<text x="161.73" y="796" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">stated rows and columns. The arranger puts every centre on plan decision 7's 0.5 grid, so two centres meant to share a row (y) or column (x), or two</text>
+<text x="161.73" y="798.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">neighbour spacings meant to be equal, can differ by one grid step from rounding and by no more; 0.5 is also half the 1.0 hand-drilling error, so it is</text>
+<text x="161.73" y="801.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">not visible on a hand-made panel. Which zones hold even spacing and which only order and alignment is said in each zone's 'why' in panel-intent.json.</text>
+<text x="159.73" y="806.3" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Behind the panel, from its side edges: at least 1 mm</text>
+<text x="161.73" y="810.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">controller ruling (review F9): behind the panel the neighbouring module's space begins at this panel's side edge (doepfer-a100m: a panel is 'a few tenth</text>
+<text x="161.73" y="813" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">of a mm less' than its HP pitch, so there is no more room than that), and a part or board crossing it would foul the neighbour's board or parts; MC line</text>
+<text x="161.73" y="815.9" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">285's 1, the mechanical tolerance, is kept between every back envelope or footprint courtyard and the left and right edges. Not a drilling figure: the</text>
+<text x="161.73" y="818.8" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">board, not the holes, locates the parts behind the panel.</text>
+<text x="159.73" y="823.3" font-family="DejaVu Sans, sans-serif" font-size="3" font-weight="bold">Each LED nearer its own footswitch than the other: required</text>
+<text x="161.73" y="827.1" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">MC line 289's reason, 'so the light is seen as that switch's' (review F11): within 20 alone would let led1 sit as near fsw2 as fsw1; each LED's axis must</text>
+<text x="161.73" y="830" font-family="DejaVu Sans, sans-serif" font-size="2.3" fill="#333">be nearer its own footswitch's axis than the other footswitch's. MC line 279 has each LED 16.5 inboard of its own switch.</text>
+</svg>

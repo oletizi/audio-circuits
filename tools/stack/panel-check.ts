@@ -80,7 +80,9 @@ function fitted(id: string, item: PanelItem, place: Placement, fronts: Readonly<
   if (part === undefined) throw new Error(`panel-check: no part front for ${item.mpn} at ${id}`)
   const holes = part.openings.map((o) => placeShape({ kind: "circle", at: o.at, d: drillFor(o) }, place.at, place.rotation))
   const front = [...holes, ...part.front.map((f) => placeShape(f.shape, place.at, place.rotation))]
+  if (front.length === 0) throw new Error(`panel-check: ${item.mpn} at ${id} has neither an opening nor a front shape, so no gap to it could be measured; it is refused, not passed`)
   const back = part.back.map((f) => placeShape(f.shape, place.at, place.rotation))
+  if (back.length === 0) throw new Error(`panel-check: ${item.mpn} at ${id} has no body behind the panel in its part front, so nothing could be held apart there; it is refused, not passed`)
   let courtyard: PlacedShape | undefined
   if (item.kind === "direct" && part.axis !== undefined) {
     const poly = courtyards[item.footprint]
@@ -91,7 +93,12 @@ function fitted(id: string, item: PanelItem, place: Placement, fronts: Readonly<
   return { id, cls: classOf(id, fit), item, part, place, front, back, ...(fit === undefined ? {} : { fit }), ...(courtyard === undefined ? {} : { courtyard }) }
 }
 
-const gapOf = (a: readonly PlacedShape[], b: readonly PlacedShape[]): number => Math.min(...a.flatMap((s) => b.map((t) => shapeGap(s, t))))
+function gapOf(a: readonly PlacedShape[], b: readonly PlacedShape[]): number {
+  const gaps = a.flatMap((s) => b.map((t) => shapeGap(s, t)))
+  // Math.min of nothing is Infinity, which would pass every gap; an empty side is a caller's error, never a pass.
+  if (gaps.length === 0) throw new Error("panel-check: a gap was asked of an item with no shapes on that side")
+  return Math.min(...gaps)
+}
 const r3 = (v: number): number => Math.round(v * 1000) / 1000
 
 /** The zone's rectangle on a panel `width` wide. */
@@ -127,7 +134,30 @@ function fitCombinations(controlIds: readonly string[]): Array<Readonly<Record<s
   return controlIds.reduce<Array<Record<string, FitName>>>((acc, id) => acc.flatMap((c) => FIT_NAMES.map((f) => ({ ...c, [id]: f }))), [{}])
 }
 
+/**
+ * What a check says: the findings (empty is a pass) and the notices that hold on every run whatever the arrangement, so a
+ * pass can never be read without them (CONSTITUTION: a fallback is loud). Today the notice is which parts are measured by
+ * their drilled holes alone, their front hardware not modelled under G354.
+ */
+export interface PanelReport {
+  readonly findings: readonly PanelFinding[]
+  readonly notices: readonly string[]
+}
+
 export function checkPanel(
+  arrangement: Arrangement,
+  rules: PanelRules,
+  intent: PanelIntent,
+  inventory: readonly PanelPosition[],
+  fronts: Readonly<Record<string, PartFront>>,
+  panelCase: Case,
+  courtyards: Courtyards,
+): PanelReport {
+  const notices = holeOnlyParts(fronts).map((p) => `measured by its drilled hole alone (G354): ${p}`)
+  return { findings: findingsOf(arrangement, rules, intent, inventory, fronts, panelCase, courtyards), notices }
+}
+
+function findingsOf(
   arrangement: Arrangement,
   rules: PanelRules,
   intent: PanelIntent,
@@ -186,6 +216,9 @@ export function checkPanel(
       if (e.minY < apTop || e.maxY > apBottom) {
         findings.push({ rule: "apertureMargin", ...where, measured: r3(Math.min(e.minY - (apTop - rules.apertureMargin.value), apBottom + rules.apertureMargin.value - e.maxY)), required: rules.apertureMargin.value, detail: `${f.id}'s body or footprint crosses the rail aperture's margin` })
       }
+      if (e.minX < rules.backEdgeMargin.value || e.maxX > width - rules.backEdgeMargin.value) {
+        findings.push({ rule: "backEdgeMargin", ...where, measured: r3(Math.min(e.minX, width - e.maxX)), required: rules.backEdgeMargin.value, detail: `${f.id}'s body or footprint is too near the panel's side edge behind it` })
+      }
     }
   }
 
@@ -212,6 +245,21 @@ export function checkPanel(
     }
   }
 
+  if (rules.ledNearerOwnFootswitch.value === 1) {
+    const at = (id: string): Point | undefined => {
+      const a = arrangement.positions[id]
+      return a?.kind === "fixed" ? a.place.at : undefined
+    }
+    for (const [led, own, other] of [["led1", "fsw1", "fsw2"], ["led2", "fsw2", "fsw1"]] as const) {
+      const [l, o, x] = [at(led), at(own), at(other)]
+      if (l === undefined || o === undefined || x === undefined) continue
+      if (Math.hypot(l.x - o.x, l.y - o.y) >= Math.hypot(l.x - x.x, l.y - x.y)) {
+        findings.push({ rule: "ledNearerOwnFootswitch", positions: [led, own, other], detail: `${led} is not nearer ${own} than ${other}` })
+      }
+    }
+  }
+  findings.push(...orderFindings(arrangement, intent, rules))
+
   // Pairs, in every fit combination; a finding is kept once per pair and the fits of the two positions it involves.
   const seen = new Set<string>()
   for (const combo of fitCombinations([...alternatives.keys()])) {
@@ -234,13 +282,76 @@ export function checkPanel(
         if (least === undefined) findings.push({ rule: "frontGaps", ...where, detail: `no front gap is stated between ${a.cls} and ${b.cls}` })
         else if (front < least.value) findings.push({ rule: "frontGaps", ...where, measured: r3(front), required: least.value, detail: `${a.id} (${a.cls}) and ${b.id} (${b.cls}) are too close in front` })
         const back = gapOf(a.back, b.back)
-        if (a.back.length > 0 && b.back.length > 0 && back < rules.backGap.value) {
+        if (back < rules.backGap.value) {
           findings.push({ rule: "backGap", ...where, measured: r3(back), required: rules.backGap.value, detail: `${a.id} and ${b.id} collide or crowd behind the panel` })
         }
       }
     }
   }
   return findings
+}
+
+/** A position's centre: a control position's pot fit, which concentricTolerance holds on the button's. */
+function centreOf(a: ArrangedPosition): Point {
+  return a.kind === "fixed" ? a.place.at : a.fits.pot.at
+}
+
+/**
+ * The intent's order: a row zone runs left to right in its order on one line; a grid zone is row-major (rows top to
+ * bottom, each left to right) with its rows level and its columns plumb, and its spacings even where the zone says so,
+ * all within alignTolerance.
+ */
+export function orderFindings(arrangement: Arrangement, intent: PanelIntent, rules: PanelRules): PanelFinding[] {
+  const tol = rules.alignTolerance.value
+  const findings: PanelFinding[] = []
+  const flag = (zone: PanelZone, ids: string[], detail: string): void => {
+    findings.push({ rule: "order", positions: ids, detail: `zone ${zone.id}: ${detail}` })
+  }
+  for (const zone of intent.zones) {
+    const placed = zone.positions.flatMap((id) => {
+      const a = arrangement.positions[id]
+      return a === undefined ? [] : [{ id, c: centreOf(a) }]
+    })
+    const columns = zone.layout === "row" ? placed.length : (zone.columns ?? placed.length)
+    const rows: Array<typeof placed> = []
+    placed.forEach((p, k) => {
+      const r = Math.floor(k / columns)
+      const row = rows[r] ?? []
+      row.push(p)
+      rows[r] = row
+    })
+    for (const row of rows) {
+      for (let k = 1; k < row.length; k++) {
+        const [a, b] = [row[k - 1], row[k]]
+        if (a === undefined || b === undefined) continue
+        if (b.c.x <= a.c.x) flag(zone, [a.id, b.id], `${b.id} is not to the right of ${a.id}`)
+        if (Math.abs(b.c.y - a.c.y) > tol) flag(zone, [a.id, b.id], `${a.id} and ${b.id} are not level (${r3(Math.abs(b.c.y - a.c.y))} apart, ${tol} allowed)`)
+      }
+      if (zone.layout === "grid" && zone.even === true) {
+        const steps = row.slice(1).map((b, k) => b.c.x - (row[k]?.c.x ?? b.c.x))
+        if (steps.length > 1 && Math.max(...steps) - Math.min(...steps) > tol) flag(zone, row.map((p) => p.id), "the spacing along the row is not even")
+      }
+    }
+    if (zone.layout === "grid") {
+      for (let col = 0; col < columns; col++) {
+        const column = rows.flatMap((r) => (r[col] === undefined ? [] : [r[col]]))
+        for (let k = 1; k < column.length; k++) {
+          const [a, b] = [column[k - 1], column[k]]
+          if (a === undefined || b === undefined) continue
+          if (b.c.y <= a.c.y) flag(zone, [a.id, b.id], `${b.id} is not below ${a.id}`)
+          if (Math.abs(b.c.x - a.c.x) > tol) flag(zone, [a.id, b.id], `${a.id} and ${b.id} are not in one column (${r3(Math.abs(b.c.x - a.c.x))} apart, ${tol} allowed)`)
+        }
+        const steps = column.slice(1).map((b, k) => b.c.y - (column[k]?.c.y ?? b.c.y))
+        if (zone.even === true && steps.length > 1 && Math.max(...steps) - Math.min(...steps) > tol) flag(zone, column.map((p) => p.id), "the spacing down the column is not even")
+      }
+    }
+  }
+  return findings
+}
+
+/** The items measured by their drilled holes alone, because their front hardware is not modelled (G354): said aloud. */
+export function holeOnlyParts(fronts: Readonly<Record<string, PartFront>>): readonly string[] {
+  return Object.values(fronts).filter((f) => f.front.length === 0).map((f) => `${f.mpn} (${f.notModelled.map((m) => m.what).join("; ") || "no front shape"})`)
 }
 
 /** The top-level forms of an s-expression's body, as text. */

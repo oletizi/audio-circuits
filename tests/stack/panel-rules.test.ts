@@ -17,6 +17,9 @@ const BASE = {
   maxWidthHp: t(42),
   printableMargin: t(6),
   grid: t(0.5),
+  alignTolerance: t(0.5),
+  backEdgeMargin: t(1),
+  ledNearerOwnFootswitch: t(1),
 }
 const ZONE = { id: "z", positions: ["pos1"], top: t(10), bottom: t(50), left: t(0), right: t(1), layout: "row", why: "test" }
 
@@ -30,6 +33,7 @@ describe("the panel criteria reader", () => {
     expect(() => parseRules({ ...BASE, backGap: { value: 1 } })).toThrow(/backGap has no source/)
     expect(() => parseRules({ ...BASE, grid: t(0.5, "  ") })).toThrow(/grid has no source/)
     expect(() => parseRules({ ...BASE, edgeMargin: { source: "test: no value here" } })).toThrow(/edgeMargin has no numeric value/)
+    expect(() => parseRules({ ...BASE, ledNearerOwnFootswitch: t(2) })).toThrow(/1 \(required\) or 0/)
   })
 
   test("a source that names the arrangement is refused, in a rule or in a zone", () => {
@@ -44,6 +48,8 @@ describe("the panel criteria reader", () => {
     expect(() => parseIntent({ widthHpStart: t(26), zones: [{ ...ZONE, top: t(60) }] })).toThrow(/top at or below its bottom/)
     expect(() => parseIntent({ widthHpStart: t(26), zones: [{ ...ZONE, right: t(1.2) }] })).toThrow(/outside 0..1/)
     expect(() => parseIntent({ widthHpStart: t(26), zones: [{ ...ZONE, layout: "grid" }] })).toThrow(/no whole number of columns/)
+    expect(() => parseIntent({ widthHpStart: t(26), zones: [{ ...ZONE, layout: "grid", columns: 3 }] })).toThrow(/no "even": true or false/)
+    expect(() => parseIntent({ widthHpStart: t(26), zones: [{ ...ZONE, even: true }] })).toThrow(/takes no "even" key/)
     expect(() => parseRules({ ...BASE, frontGaps: [{ between: ["knob", "pot"], least: t(4) }] })).toThrow(/names class "pot"/)
   })
 

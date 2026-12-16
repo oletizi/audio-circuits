@@ -27,6 +27,11 @@ export interface PanelRules {
   readonly maxWidthHp: Cited<number>
   readonly printableMargin: Cited<number>
   readonly grid: Cited<number>
+  /** In a row or grid zone, how far centres meant to line up may differ, and in a grid how far neighbour spacings may. */
+  readonly alignTolerance: Cited<number>
+  readonly backEdgeMargin: Cited<number>
+  /** 1: each LED nearer its own footswitch than the other one; 0: not required. */
+  readonly ledNearerOwnFootswitch: Cited<number>
 }
 
 export interface PanelZone {
@@ -39,6 +44,8 @@ export interface PanelZone {
   readonly right: Cited<number>
   readonly layout: "row" | "grid"
   readonly columns?: number
+  /** A grid zone only: whether its row and column spacings must be even within alignTolerance. */
+  readonly even?: boolean
   readonly why: string
 }
 
@@ -100,7 +107,16 @@ export function parseRules(json: unknown): PanelRules {
     maxWidthHp: cited(o["maxWidthHp"], "maxWidthHp"),
     printableMargin: cited(o["printableMargin"], "printableMargin"),
     grid: cited(o["grid"], "grid"),
+    alignTolerance: cited(o["alignTolerance"], "alignTolerance"),
+    backEdgeMargin: cited(o["backEdgeMargin"], "backEdgeMargin"),
+    ledNearerOwnFootswitch: flag(o["ledNearerOwnFootswitch"], "ledNearerOwnFootswitch"),
   }
+}
+
+function flag(v: unknown, where: string): Cited<number> {
+  const c = cited(v, where)
+  if (c.value !== 0 && c.value !== 1) fail(where, `is ${c.value}; it is 1 (required) or 0 (not required)`)
+  return c
 }
 
 export function parseIntent(json: unknown): PanelIntent {
@@ -116,12 +132,15 @@ export function parseIntent(json: unknown): PanelIntent {
       const layout = e["layout"]
       const columns = e["columns"]
       const why = e["why"]
+      const even = e["even"]
       if (typeof id !== "string" || id === "") fail(`zones[${i}]`, "has no id")
       if (!Array.isArray(positions) || positions.length === 0 || !positions.every((p): p is string => typeof p === "string")) fail(`zone ${id}`, "has no position list")
       if (layout !== "row" && layout !== "grid") fail(`zone ${id}`, `has layout ${JSON.stringify(layout)}, not row or grid`)
       if (layout === "grid" && (typeof columns !== "number" || !Number.isInteger(columns) || columns < 1)) fail(`zone ${id}`, "is a grid with no whole number of columns")
       if (typeof why !== "string" || why.trim() === "") fail(`zone ${id}`, "says no why")
       if (NAMES_ARRANGEMENT.test(why)) fail(`zone ${id}`, "gives the arrangement as its why")
+      if (layout === "grid" && typeof even !== "boolean") fail(`zone ${id}`, 'is a grid with no "even": true or false')
+      if (layout === "row" && even !== undefined) fail(`zone ${id}`, 'is a row and takes no "even" key; rows are never held to even spacing')
       const zone: PanelZone = {
         id,
         positions,
@@ -132,6 +151,7 @@ export function parseIntent(json: unknown): PanelIntent {
         layout,
         why,
         ...(typeof columns === "number" ? { columns } : {}),
+        ...(typeof even === "boolean" ? { even } : {}),
       }
       if (zone.top.value >= zone.bottom.value) fail(`zone ${id}`, "has its top at or below its bottom")
       if (zone.left.value < 0 || zone.right.value > 1 || zone.left.value >= zone.right.value) fail(`zone ${id}`, "has left and right outside 0..1 or crossed")

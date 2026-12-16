@@ -12,9 +12,10 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { PANEL_CASE } from "../../circuits/h7-seed-stack/panel/case.ts"
-import { PANEL_CLASSES, frontGapFor, loadIntent, loadRules } from "./panel-rules.ts"
+import { PANEL_CLASSES, PANEL_CRITERIA_DIR, frontGapFor, loadIntent, loadRules } from "./panel-rules.ts"
 import type { PanelIntent, PanelRules } from "./panel-rules.ts"
-import { zoneRect } from "./panel-check.ts"
+import { holeOnlyParts, zoneRect } from "./panel-check.ts"
+import { PANEL_PART_FRONTS } from "../../circuits/h7-seed-stack/panel/part-fronts.ts"
 
 type Case = typeof PANEL_CASE
 
@@ -63,11 +64,39 @@ function ruleRows(rules: PanelRules, intent: PanelIntent): Row[] {
     { rule: "Narrowest panel tried", figure: `${n(intent.widthHpStart.value)} HP`, source: intent.widthHpStart.source },
     { rule: "US Letter page margin", figure: mm(rules.printableMargin.value), source: rules.printableMargin.source },
     { rule: "Placement grid", figure: mm(rules.grid.value), source: rules.grid.source },
+    { rule: "Rows level, columns plumb, grid spacing even", figure: `within ${mm(rules.alignTolerance.value)}`, source: rules.alignTolerance.source },
+    { rule: "Behind the panel, from its side edges", figure: `at least ${mm(rules.backEdgeMargin.value)}`, source: rules.backEdgeMargin.source },
+    { rule: "Each LED nearer its own footswitch than the other", figure: rules.ledNearerOwnFootswitch.value === 1 ? "required" : "not required", source: rules.ledNearerOwnFootswitch.source },
   ]
 }
 
+/**
+ * The criteria author's estimates (E1...) and owner questions (Q1...) from CRITERIA-NOTES.md section 3, so the picture
+ * carries every figure no source prints and every question the criteria leave open. Refuses a notes file with neither.
+ */
+export function notesForOwner(notes: string): { readonly estimates: readonly string[]; readonly questions: readonly string[] } {
+  const estimates = [...notes.matchAll(/^\| (E\d+) \| ([^|]+)\| ([^|]+)\| ([^|]+)\|/gm)].map((m) => `${m[1]}: ${(m[2] ?? "").trim()}, ${(m[3] ?? "").trim()}; drives ${(m[4] ?? "").trim()}`)
+  const questions: string[] = []
+  let current: string | undefined
+  for (const line of notes.split("\n")) {
+    const q = /^- \*\*(Q\d+)\.\*\* (.*)$/.exec(line)
+    if (q !== null) {
+      if (current !== undefined) questions.push(current)
+      current = `${q[1]}. ${q[2] ?? ""}`
+    } else if (current !== undefined && /^\s+\S/.test(line)) {
+      current = `${current} ${line.trim().replace(/^- /, "")}`
+    } else if (current !== undefined && /^(#|\*\*|- \*\*[^Q])/.test(line)) {
+      questions.push(current)
+      current = undefined
+    }
+  }
+  if (current !== undefined) questions.push(current)
+  if (estimates.length === 0 || questions.length === 0) throw new Error("panel-intent-render: CRITERIA-NOTES.md has no E-numbered estimates table or no Q-numbered owner questions in section 3")
+  return { estimates, questions }
+}
+
 /** The SVG text of the criteria picture. Millimetres; the panel at 1:1 on the left, the table on the right. */
-export function intentSvg(rules: PanelRules, intent: PanelIntent, panelCase: Case = PANEL_CASE): string {
+export function intentSvg(rules: PanelRules, intent: PanelIntent, panelCase: Case = PANEL_CASE, owner?: ReturnType<typeof notesForOwner>): string {
   const hp = intent.widthHpStart.value
   const width = panelCase.widthForHp(hp)
   const height = panelCase.height.value
@@ -124,6 +153,28 @@ export function intentSvg(rules: PanelRules, intent: PanelIntent, panelCase: Cas
     }
     y += 1.5
   }
+  if (owner !== undefined) {
+    y += 4
+    text(ox, y, "Estimates no source prints", 3.4, 'font-weight="bold"')
+    y += 5
+    for (const e of owner.estimates) {
+      wrap(e, fits(leftCol, 2.5)).forEach((l, j) => {
+        text(ox + (j === 0 ? 0 : 3), y, l, 2.5)
+        y += 3.2
+      })
+      y += 0.8
+    }
+    y += 4
+    text(ox, y, "Questions the criteria leave to you", 3.4, 'font-weight="bold"')
+    y += 5
+    for (const q of owner.questions) {
+      wrap(q, fits(leftCol, 2.5)).forEach((l, j) => {
+        text(ox + (j === 0 ? 0 : 3), y, l, 2.5)
+        y += 3.2
+      })
+      y += 0.8
+    }
+  }
   // The front gaps, as a grid of classes with each distinct source written once as a numbered note.
   let ty = pad + 4
   text(tableX, ty, "Least clear gap in front of the panel, mm (between two items fitted at the same time)", 3.6, 'font-weight="bold"')
@@ -163,6 +214,14 @@ export function intentSvg(rules: PanelRules, intent: PanelIntent, panelCase: Cas
     ty += 1
   })
   ty += 4
+  const holeOnly = holeOnlyParts(PANEL_PART_FRONTS)
+  if (holeOnly.length > 0) {
+    for (const l of wrap(`Measured by the drilled hole alone, their front hardware not modelled (G354, "dont worry about nut sizes"): ${holeOnly.join("; ")}.`, fits(tableW, 2.6))) {
+      text(tableX, ty, l, 2.6, 'fill="#a00"')
+      ty += 3.3
+    }
+    ty += 3
+  }
   text(tableX, ty, "Other rules", 3.6, 'font-weight="bold"')
   ty += 6
   for (const r of rows) {
@@ -184,7 +243,7 @@ export function intentSvg(rules: PanelRules, intent: PanelIntent, panelCase: Cas
 
 /** Writes the SVG and renders it to PNG with headless Chrome at the SVG's own pixel size. */
 export function renderIntentPng(svgPath: string, pngPath: string, rules: PanelRules = loadRules(), intent: PanelIntent = loadIntent()): void {
-  const svg = intentSvg(rules, intent)
+  const svg = intentSvg(rules, intent, PANEL_CASE, notesForOwner(fs.readFileSync(path.join(PANEL_CRITERIA_DIR, "CRITERIA-NOTES.md"), "utf8")))
   fs.writeFileSync(svgPath, svg)
   const { w, h } = svgPixelSize(svg)
   const chrome = process.env["CHROME"] ?? "google-chrome"

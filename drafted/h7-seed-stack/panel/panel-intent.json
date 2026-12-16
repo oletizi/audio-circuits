@@ -6,56 +6,143 @@
   "zones": [
     {
       "id": "outputs",
-      "positions": ["out_l", "out_r", "exp"],
-      "top": { "value": 6.0, "source": "case.ts railKeepout.top (6.0: doepfer-a100fp slot row 3.0 + fasteners-din7985 head radius 3.0)" },
-      "bottom": { "value": 122.5, "source": "case.ts height 128.5 less railKeepout.bottom 6.0" },
-      "left": { "value": 0.0, "source": "MC section 4.1 line 273 and EC-LAYOUT-B ('the jacks on the side walls'): the pedal's outputs and expression jack are on its left wall" },
-      "right": { "value": 0.16, "source": "controller ruling: a column wide enough for one 9.5 jack hole (part-fronts.ts ACJS-MV-5 drill) at 26 HP, where the usable width is 131.73 - 2 x 6.5 = 118.73 and 0.16 of it is 19.0; it widens with the panel" },
+      "positions": [
+        "out_l",
+        "out_r",
+        "exp"
+      ],
+      "top": {
+        "value": 6.0,
+        "source": "case.ts railKeepout.top (6.0: doepfer-a100fp slot row 3.0 + fasteners-din7985 head radius 3.0)"
+      },
+      "bottom": {
+        "value": 122.5,
+        "source": "case.ts height 128.5 less railKeepout.bottom 6.0"
+      },
+      "left": {
+        "value": 0.0,
+        "source": "MC section 4.1 line 273 and EC-LAYOUT-B ('the jacks on the side walls'): the pedal's outputs and expression jack are on its left wall"
+      },
+      "right": {
+        "value": 0.16,
+        "source": "controller ruling: a column wide enough for one 9.5 jack hole (part-fronts.ts ACJS-MV-5 drill) at 26 HP, where the usable width is 131.73 - 2 x 6.5 = 118.73 and 0.16 of it is 18.997; it widens with the panel"
+      },
       "layout": "grid",
       "columns": 1,
-      "why": "MC section 4.1 line 273 (layout B, EC-LAYOUT-B, the owner's 'I prefer B', O-18): J_OUT_L, J_OUT_R, J_EXP on the pedal's left wall, in that order from the rear (centres 20.4, 40.2, 60.0). MC's box frame is seen from above with x from the left wall and y from the rear toward the player, which is the panel's front view with the pedal's rear at the top, so the left wall is the panel's left side and 'from the rear' is top to bottom. One column, top to bottom, in MC's order."
+      "why": "MC section 4.1 line 273 (layout B, EC-LAYOUT-B, the owner's 'I prefer B', O-18): J_OUT_L, J_OUT_R, J_EXP on the pedal's left wall, in that order from the rear (centres 20.4, 40.2, 60.0). MC's box frame is seen from above with x from the left wall and y from the rear toward the player, which is the panel's front view with the pedal's rear at the top, so the left wall is the panel's left side and 'from the rear' is top to bottom. One column, top to bottom, in MC's order. ORDER AND ALIGNMENT (alignTolerance, review F1): held - out_l, out_r, exp top to bottom, centres sharing one x. EVEN SPACING: NOT required (review N2) - MC line 273 gives the pedal's positions, not a rule, and that they happen to be evenly spaced (19.8, 19.8) is no stated reason; EC-LAYOUT-B's 'even' is the 2 x 3 control grid's. Held to the same standard as the inputs zone.",
+      "even": false
     },
     {
       "id": "inputs",
-      "positions": ["in_l", "in_r", "9v"],
-      "top": { "value": 6.0, "source": "case.ts railKeepout.top" },
-      "bottom": { "value": 122.5, "source": "case.ts height 128.5 less railKeepout.bottom 6.0" },
-      "left": { "value": 0.84, "source": "controller ruling: the mirror of the outputs column, 0.16 of the usable width, so the 9.5 jack hole and the PJ-011A's 16.86 nut across corners (part-fronts.ts, 14.60 across the flats) have room at 26 HP; it widens with the panel" },
-      "right": { "value": 1.0, "source": "MC section 4.1 line 274 and EC-LAYOUT-B: the pedal's inputs and DC jack are on its right wall" },
+      "positions": [
+        "in_l",
+        "in_r",
+        "9v"
+      ],
+      "top": {
+        "value": 6.0,
+        "source": "case.ts railKeepout.top"
+      },
+      "bottom": {
+        "value": 122.5,
+        "source": "case.ts height 128.5 less railKeepout.bottom 6.0"
+      },
+      "left": {
+        "value": 0.84,
+        "source": "controller ruling: the mirror of the outputs column, 0.16 of the usable width (18.997 at 26 HP), so the 9.5 jack hole and the PJ-011A's nut (14.60 across the flats, 16.86 across the corners, part-fronts.ts) have room at any rotation; it widens with the panel"
+      },
+      "right": {
+        "value": 1.0,
+        "source": "MC section 4.1 line 274 and EC-LAYOUT-B: the pedal's inputs and DC jack are on its right wall"
+      },
       "layout": "grid",
       "columns": 1,
-      "why": "MC section 4.1 line 274: J_IN_L, J_IN_R (right wall, centres 20.4, 40.2) and J_DC (right wall, centre 57.0), so in_l, in_r, then 9v from the rear, which is top to bottom on the panel by the same frame mapping as the outputs zone. One column, top to bottom, in MC's order."
+      "why": "MC section 4.1 line 274: J_IN_L, J_IN_R (right wall, centres 20.4, 40.2) and J_DC (right wall, centre 57.0), so in_l, in_r, then 9v from the rear, which is top to bottom on the panel by the same frame mapping as the outputs zone. One column, top to bottom, in MC's order. ORDER AND ALIGNMENT (alignTolerance, review F1): held - in_l, in_r, 9v top to bottom, centres sharing one x. EVEN SPACING: NOT required for this zone - MC line 274's own centres 20.4, 40.2, 57.0 are not even (the DC jack is a different part with its own gaps), and no source asks for it; the checker should not invent it here.",
+      "even": false
     },
     {
       "id": "digital",
-      "positions": ["midi_out", "usb", "midi_in"],
-      "top": { "value": 6.0, "source": "case.ts railKeepout.top" },
-      "bottom": { "value": 44.0, "source": "controller ruling: the USB-C bulkhead's 26 x 31 flange is in both its front and back envelopes (part-fronts.ts NAUSBC-5G-FL10, neutrik-20006447), so its top edge can be no higher than the rail aperture's top (case.ts railAperture 108 centred: 10.25) plus apertureMargin 1.0 = 11.25, and its bottom edge no higher than 11.25 + 31 = 42.25; 44.0 leaves 1.75 so the zone is not exact to the part" },
-      "left": { "value": 0.16, "source": "the outputs zone's right edge, so the zones meet and do not overlap" },
-      "right": { "value": 0.84, "source": "the inputs zone's left edge" },
+      "positions": [
+        "midi_out",
+        "usb",
+        "midi_in"
+      ],
+      "top": {
+        "value": 6.0,
+        "source": "case.ts railKeepout.top"
+      },
+      "bottom": {
+        "value": 44.0,
+        "source": "controller ruling: the USB-C bulkhead's 26 x 31 flange is in both its front and back envelopes (part-fronts.ts NAUSBC-5G-FL10, neutrik-20006447), so its top edge can be no higher than the rail aperture's top (case.ts railAperture 108 centred: 10.25) plus apertureMargin 1.0 = 11.25, and its bottom edge no higher than 11.25 + 31 = 42.25; 44.0 leaves 1.75 so the zone is not exact to the part"
+      },
+      "left": {
+        "value": 0.16,
+        "source": "the outputs zone's right edge, so the zones meet and do not overlap"
+      },
+      "right": {
+        "value": 0.84,
+        "source": "the inputs zone's left edge"
+      },
       "layout": "row",
-      "why": "No source orders these: the pedal has no MIDI jack (its MIDI is an unfitted header, decisions.md CR-STACK-PANEL-PARTS 'MIDI jacks', CR-SEED-MIDI-JACK) and its USB-C is at the board edge in the enclosure wall (CR-STACK-PANEL-PARTS 'Panel USB-C'). Controller ruling: they go in a band at the top, on the far side of the controls from the footswitches, so their cables do not cross the hand at the knobs and buttons; within it the MIDI output is on the left and the input on the right, the same handedness as MC line 273-274's audio outputs (left) and inputs (right); the USB socket, which has no direction, between them."
+      "why": "No source orders these: the pedal has no MIDI jack (its MIDI is an unfitted header, decisions.md CR-STACK-PANEL-PARTS 'MIDI jacks', CR-SEED-MIDI-JACK) and its USB-C is at the board edge in the enclosure wall (CR-STACK-PANEL-PARTS 'Panel USB-C'). Controller ruling: they go in a band at the top, on the far side of the controls from the footswitches, so their cables do not cross the hand at the knobs and buttons; within it the MIDI output is on the left and the input on the right, the same handedness as MC line 273-274's audio outputs (left) and inputs (right); the USB socket, which has no direction, between them. ORDER AND ALIGNMENT (alignTolerance, review F1): held strictly - midi_out, usb, midi_in left to right, centres sharing one y; the order is the controller ruling above, not a source's, and the owner may change it. EVEN SPACING: not applicable (a row zone)."
     },
     {
       "id": "controls",
-      "positions": ["pos1", "pos2", "pos3", "pos4", "pos5", "pos6"],
-      "top": { "value": 44.0, "source": "the digital zone's bottom edge, so the zones meet and do not overlap" },
-      "bottom": { "value": 94.0, "source": "controller ruling: two rows of 19 knobs (MC line 279) with MC line 286's 4 between the rows and 4 (the knob-to-usb and knob-to-midi gap in panel-rules.json) above them take 19 + 4 + 19 + 4 = 46 from 44.0, to 90.0; 94.0 leaves 4.0 so the zone is not exact to the parts" },
-      "left": { "value": 0.16, "source": "the outputs zone's right edge" },
-      "right": { "value": 0.84, "source": "the inputs zone's left edge" },
+      "positions": [
+        "pos1",
+        "pos2",
+        "pos3",
+        "pos4",
+        "pos5",
+        "pos6"
+      ],
+      "top": {
+        "value": 44.0,
+        "source": "the digital zone's bottom edge, so the zones meet and do not overlap"
+      },
+      "bottom": {
+        "value": 94.0,
+        "source": "controller ruling: two rows of 19 knobs (MC line 279) with MC line 286's 4 between the rows and 4 (the knob-to-usb and knob-to-midi gap in panel-rules.json) above them take 19 + 4 + 19 + 4 = 46 from 44.0, to 90.0; 94.0 leaves 4.0 so the zone is not exact to the parts"
+      },
+      "left": {
+        "value": 0.16,
+        "source": "the outputs zone's right edge"
+      },
+      "right": {
+        "value": 0.84,
+        "source": "the inputs zone's left edge"
+      },
       "layout": "grid",
       "columns": 3,
-      "why": "MC section 4.1 lines 269-270 and EC-LAYOUT-B ('an even 2 x 3 grid of positions', the owner's choice, O-18): POS1-POS3 are the rear row and POS4-POS6 the front row, each left to right (x 28.50, 56.33, 84.16). By the frame mapping in the outputs zone the rear row is the upper row on the panel. So rows of three, left to right, pos1-pos3 above pos4-pos6. Each position holds both fits on one centre (spec decision 11)."
+      "why": "MC section 4.1 lines 269-270 and EC-LAYOUT-B ('an even 2 x 3 grid of positions', the owner's choice, O-18): POS1-POS3 are the rear row and POS4-POS6 the front row, each left to right (x 28.50, 56.33, 84.16). By the frame mapping in the outputs zone the rear row is the upper row on the panel. So rows of three, left to right, pos1-pos3 above pos4-pos6. Each position holds both fits on one centre (spec decision 11). ORDER AND ALIGNMENT (alignTolerance, review F1): held - row-major: pos1, pos2, pos3 in the upper row left to right, then pos4, pos5, pos6 in the lower row left to right; centres in a row share y, centres in a column share x. EVEN SPACING: held - EC-LAYOUT-B (MC line 96), 'an even 2 x 3 grid of positions'; MC line 279, 'knob centres 27.8 apart across'. The two spacings in each row equal each other.",
+      "even": true
     },
     {
       "id": "footswitches",
-      "positions": ["fsw1", "led1", "led2", "fsw2"],
-      "top": { "value": 94.0, "source": "the controls zone's bottom edge, so the zones meet and do not overlap" },
-      "bottom": { "value": 122.5, "source": "case.ts height 128.5 less railKeepout.bottom 6.0" },
-      "left": { "value": 0.16, "source": "the outputs zone's right edge" },
-      "right": { "value": 0.84, "source": "the inputs zone's left edge" },
+      "positions": [
+        "fsw1",
+        "led1",
+        "led2",
+        "fsw2"
+      ],
+      "top": {
+        "value": 94.0,
+        "source": "the controls zone's bottom edge, so the zones meet and do not overlap"
+      },
+      "bottom": {
+        "value": 122.5,
+        "source": "case.ts height 128.5 less railKeepout.bottom 6.0"
+      },
+      "left": {
+        "value": 0.16,
+        "source": "the outputs zone's right edge"
+      },
+      "right": {
+        "value": 0.84,
+        "source": "the inputs zone's left edge"
+      },
       "layout": "row",
-      "why": "MC section 4.1 lines 271-272 and EC-LAYOUT-B ('the two footswitches at the front, the two LEDs between the footswitches'): FSW1 x 25.50, LED1 x 42.00, LED2 x 70.66, FSW2 x 87.16, all at y 77, the front of the box, which is the bottom of the panel by the frame mapping in the outputs zone. So one row, left to right: fsw1, led1, led2, fsw2. Each LED within 20 of its footswitch (MC line 289, panel-rules.json ledToFootswitch)."
+      "why": "MC section 4.1 lines 271-272 and EC-LAYOUT-B ('the two footswitches at the front, the two LEDs between the footswitches'): FSW1 x 25.50, LED1 x 42.00, LED2 x 70.66, FSW2 x 87.16, all at y 77, the front of the box, which is the bottom of the panel by the frame mapping in the outputs zone. So one row, left to right: fsw1, led1, led2, fsw2. Each LED within 20 of its footswitch (MC line 289, panel-rules.json ledToFootswitch). ORDER AND ALIGNMENT (alignTolerance, review F1): held strictly - fsw1, led1, led2, fsw2 left to right, centres sharing one y (MC line 279: 'the LEDs ... level with them'). EVEN SPACING: not applicable (a row zone; MC line 279's own spacings, 16.5, 28.66, 16.5, are not even). Each LED nearer its own footswitch than the other (panel-rules.json ledNearerOwnFootswitch)."
     }
   ]
 }
