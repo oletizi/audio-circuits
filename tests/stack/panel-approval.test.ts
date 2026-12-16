@@ -4,18 +4,13 @@
  * back through plan 3 Task 4 Steps 4 and 5. It is not a guard to edit.
  */
 import { describe, expect, test } from "bun:test"
-import { createHash } from "node:crypto"
 import fs from "node:fs"
-import path from "node:path"
-
-const ROOT = path.resolve(import.meta.dir, "../..")
-const APPROVAL = fs.readFileSync(path.join(ROOT, "drafted/h7-seed-stack/panel/APPROVAL.md"), "utf8")
-const BOUND = [...APPROVAL.matchAll(/^\| (\S+) \| ([0-9a-f]{64}) \|$/gm)].map((m) => ({ file: m[1] ?? "", sha: m[2] ?? "" }))
+import { APPROVAL_PATH, boundFiles, changedSinceApproval } from "../../tools/stack/panel-approval.ts"
 
 describe("the owner's approval of the panel criteria", () => {
   test("records his words and binds every file the plan names", () => {
-    expect(APPROVAL).toContain('> *"approved."*')
-    const files = BOUND.map((b) => b.file)
+    expect(fs.readFileSync(APPROVAL_PATH, "utf8")).toContain('> *"approved."*')
+    const files = boundFiles().map((b) => b.file)
     for (const f of [
       "drafted/h7-seed-stack/panel/panel-rules.json",
       "drafted/h7-seed-stack/panel/panel-intent.json",
@@ -30,7 +25,10 @@ describe("the owner's approval of the panel criteria", () => {
   })
 
   test("every bound file still has the bytes he approved", () => {
-    const changed = BOUND.filter((b) => createHash("sha256").update(fs.readFileSync(path.join(ROOT, b.file))).digest("hex") !== b.sha).map((b) => b.file)
-    expect(changed).toEqual([])
+    expect(changedSinceApproval()).toEqual([])
+  })
+
+  test("an approval that binds nothing is refused", () => {
+    expect(() => boundFiles("# no table\n")).toThrow(/binds no file/)
   })
 })

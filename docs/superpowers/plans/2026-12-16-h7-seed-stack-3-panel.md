@@ -293,14 +293,18 @@ answers. The author's six questions (Q1-Q6) were shown and not answered one by o
   bend, the plug's reach to J19).
 - Produces: `arrangeOutcome: { kind: "placed"; hp: number; refusedBelow: readonly Refusal[] } | { kind: "none-found"; tried: readonly Refusal[] }`.
 
-- [ ] **Step 1: Write the failing tests:** the arranger is deterministic; at a `placed` width `checkPanel` returns nothing;
+- [x] **Step 1: Write the failing tests:** the arranger is deterministic; at a `placed` width `checkPanel` returns nothing;
   every narrower width tried has a named refusal; `arrangement.ts` equals the arranger's output, compared by content. With
   synthetic rules: an impossible zone gives `none-found` with every width up to the maximum listed; no width past the
   maximum is tried; no rule is changed by a run (the rules file's sha256 is unchanged after it).
-- [ ] **Step 2: Run, expect FAIL. Implement** decision 7's arranger.
-- [ ] **Step 3: Run, expect PASS.** Record in `decisions.md` the outcome, each refusal and the arranger's ordering choices
+- [x] **Step 2: Run, expect FAIL. Implement** decision 7's arranger.
+- [x] **Step 3: Run, expect PASS.** Record in `decisions.md` the outcome, each refusal and the arranger's ordering choices
   (controller rulings). A `none-found` stops the plan and goes to the owner.
-- [ ] **Step 4: Commit and push.**
+- [x] **Step 4: Commit and push.**
+
+*Done.* Placed at 26 HP, the intent's starting width, so `refusedBelow` is empty; the outcome, the ordering rulings and
+the synthetic controls are in `docs/h7-seed-stack/decisions.md` "Panel arrangement". Deviation: the outcome also carries
+the arrangement and the check's notices; `USB_CABLE.bendRadius` is `undefined`, since no saved source states one.
 
 ### Task 6: The panel board file, the template PDF and the DXF
 

@@ -570,3 +570,32 @@ Who: controller rulings under plan 3's decisions 2 and 4; the owner may reverse 
   for the criteria (Task 4, Step 1). The PJ-011A's plug opening is in its envelope, 2.00 off the thread axis, as printed.
 - The footprint frame and the panel's front view have the same handedness, on the reading that the controls board's front
   (F.Cu) faces the back of the panel. If plan 4 puts the board's back to the panel, it mirrors x before using a pose.
+
+Panel arrangement (plan 3 Task 5, `tools/stack/panel-arrange.ts`, `circuits/h7-seed-stack/panel/arrangement.ts`)
+
+- **Outcome: placed at 26 HP**, the width the approved intent starts at, so no narrower width was tried and none was
+  refused. `checkPanel` finds nothing at 26 HP across all 64 fits. Its notices on that run name the ACJS-MV-5 and the
+  MB2011 as measured by their drilled holes alone (G354). 26 HP is the narrowest width this arranger placed, not a proof
+  that no narrower panel exists; decision 6 does not try below the intent's start.
+- The arranger reads only the owner-approved inputs: `tools/stack/panel-approval.ts` refuses when any file `APPROVAL.md`
+  binds has changed.
+- **The arranger's ordering choices (controller rulings; none is a criterion, every result is held to `checkPanel`):**
+  - every item at rotation 0, the footprint's own orientation;
+  - along a line (a row zone's x; a grid zone's columns, then rows), the front envelopes are spread with equal free space
+    between them and at both ends of the zone. In a grid whose zone says `even`, each column and row takes the widest
+    item's size so the pitch is one figure (controls: 25 across, 23 down);
+  - across a single row, the row sits at the middle of the band where every front stays in its zone and every body and
+    footprint courtyard stays inside the rail aperture;
+  - each centre snaps to the 0.5 grid, the pitch before the centres so even stays even, and a snap that would carry a
+    front out of its zone moves one step inward. Where no grid point keeps it inside, the width is refused by the
+    arranger with that reason, never placed for the checker to find.
+- **Synthetic controls, in `tests/stack/panel-arrange.test.ts`:**
+  - With `edgeMargin` raised to 30, widths 26-34 are refused and 35 places:
+    - 26-29: the inputs zone is narrower than its jack's 14.6 front;
+    - 30: 0.13 to spare and no 0.5 grid point inside;
+    - 31-34: checker front-gap findings.
+  - With `edgeMargin` 200, the outcome is none-found, with every width from 26 to 35 listed and none past it.
+  - With `ledToFootswitch` at 1, the outcome is none-found on checker findings.
+- **The USB-C bulkhead hands plan 4 a cable constraint, not a board pose (`USB_CABLE`).** The lead leaves the body 29.4
+  behind the panel face on the socket's axis, and its plug must reach J19 within the 100 lead. No saved source states the
+  lead's bend radius. `bendRadius` is `undefined`, and plan 4 sources one, or refuses, before it accepts a pose for J19.
