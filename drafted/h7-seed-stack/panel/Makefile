@@ -18,4 +18,4 @@ panel-dxf: panel-board
 	bun $(ROOT)/tools/stack/panel-export.ts dxf $(BOARD) $(DXF)
 
 panel-render: panel-template
-	pdftocairo -png -r 150 -singlefile $(PDF) renders/panel
+	pdftoppm -r 300 -png -singlefile $(PDF) renders/panel
