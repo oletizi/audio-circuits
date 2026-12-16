@@ -315,7 +315,7 @@ the arrangement and the check's notices; `USB_CABLE.bendRadius` is `undefined`, 
 - Create: `tools/stack/pdf-geometry.ts` (reads a PDF's paths through `pdftocairo -svg`), `tools/stack/dxf-geometry.ts`
 - Create: `integration/circuits/h7-seed-stack-panel-template.test.ts`
 
-- [ ] **Step 1: Write the failing test** (integration tier), on the committed files and on a fresh export, which must
+- [x] **Step 1: Write the failing test** (integration tier), on the committed files and on a fresh export, which must
   match them (a stale committed output fails):
   - the board file regenerates byte-identically from the arrangement and sets US Letter portrait;
   - the PDF's vector paths, in pt converted at 72/25.4 per mm: the outline's width and height; both 100 mm scale bars'
@@ -330,12 +330,17 @@ the arrangement and the check's notices; `USB_CABLE.bendRadius` is `undefined`, 
   - Negative controls: a PDF with one hole moved 0.5 mm and its label and the DXF untouched; a PDF with one scale tick
     moved; a PDF at `--scale 0.95`; a PDF with one button circle removed and its label kept; a drawing clipped by the page;
     a DXF with both alternatives on one layer; a committed PDF older than the board file. Each fails.
-- [ ] **Step 2: Run, expect FAIL. Implement** the generator and the Makefile: holes and slots as non-plated holes and
+- [x] **Step 2: Run, expect FAIL. Implement** the generator and the Makefile: holes and slots as non-plated holes and
   contours; the alternatives, legends, labels, crosshairs, scale bars and note on named drawing layers; the PDF from
   `kicad-cli pcb export pdf --scale 1 --mode-single` over the drawing layers; the DXF from `kicad-cli pcb export dxf
   --output-units mm` with each layer kept apart.
-- [ ] **Step 3: Run, expect PASS. Commit and push.** The paper check (print, measure both bars with a rule) is the owner's,
+- [x] **Step 3: Run, expect PASS. Commit and push.** The paper check (print, measure both bars with a rule) is the owner's,
   and is separate from these automated checks; the template asks for it beside the bars.
+
+*Done.* Deviations, in `docs/h7-seed-stack/decisions.md` "Panel drawing": the openings are Edge.Cuts contours, not
+non-plated pads; the USB-C opening is round (Task 3's finding); a committed PDF is compared with a fresh export by geometry
+and text, since the PDF carries a creation date; the export flags live in `tools/stack/panel-export.ts`, and labels are
+placed by `tools/stack/panel-labels.ts`.
 
 ### Task 7: The owner's verdict on the panel drawing
 

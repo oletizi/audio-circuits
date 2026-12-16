@@ -599,3 +599,49 @@ Panel arrangement (plan 3 Task 5, `tools/stack/panel-arrange.ts`, `circuits/h7-s
 - **The USB-C bulkhead hands plan 4 a cable constraint, not a board pose (`USB_CABLE`).** The lead leaves the body 29.4
   behind the panel face on the socket's axis, and its plug must reach J19 within the 100 lead. No saved source states the
   lead's bend radius. `bendRadius` is `undefined`, and plan 4 sources one, or refuses, before it accepts a pose for J19.
+
+Panel drawing (plan 3 Task 6, `tools/stack/panel-board.ts`, `drafted/h7-seed-stack/panel/`)
+
+Who: controller rulings under plan 3's decisions 1-5, 8 and 9; the owner may reverse any at the verdict.
+
+- **Every opening that is always cut is a contour on Edge.Cuts**: the outline, the four slots (two lines and two arcs
+  each), the fixed openings, the USB-C cut-out and its screw holes. This departs from the plan's Step 2 wording ("holes and
+  slots as non-plated holes"). A non-plated hole is a footprint pad, which KiCad plots on copper and mask layers, not on a
+  drawing layer. A contour is one mechanism, and it reaches the PDF and the DXF as a circle.
+- **The USB-C opening is a 24.0 round cut-out with two 3.5 screw holes**, not decision 4's D outline: Neutrik's drawing
+  shows a round cut-out (see "Panel part fronts"). The note says it is cut out and filed to the line, not drilled.
+- **Labels and legends** (`tools/stack/panel-labels.ts`):
+  - **Label text.** A fixed opening's label is its diameter to one decimal. A control position carries two labels,
+    `POT 9.5` and `BTN 6.5`, each on its own fit layer. The 24.0 cut-out reads `24.0 CUT`, and each slot reads `3.2 SLOT`.
+  - **Legend text.** Legends are decision 8's names. The two LEDs carry none, because decision 8 names none for them.
+  - **Placement.** Each text is placed at the first of eight directions, at four widening gaps, where:
+    - it is nearer its own opening than any other, measured to edges, by at least 0.5;
+    - it is clear of every opening and every other text;
+    - it is wholly inside or wholly outside the outline;
+    - it is inside the printable rectangle.
+
+    A legend stands outside its part's front reach (the knob, the nut), so it is not hidden once the part is fitted.
+    A text with no such place is refused.
+- **The page** follows the layout the approved criteria assume (panel-rules.json maxWidthHp):
+  - **Panel.** The panel is centred across the page, with its top 5 below the printable margin.
+  - **Bars.** The 100 mm vertical bar is at the left. The 100 mm and 4 in bars are stacked beside it, with the
+    instruction to measure them beneath.
+  - **Note.** The note is to their right.
+  - **Ticks and marks.** Each bar has a 3 mm tick at each end. Each centre carries a 2 mm cross for the punch.
+- **The note** states:
+  - what the drawing is;
+  - "Print at Actual Size / 100%, not Fit to Page";
+  - decision 2's rule in its own words;
+  - drill ONE circle at 1-6;
+  - the USB cut-out;
+  - the slots;
+  - that the DXF is a reference drawing, not a cut file.
+- **Exports.** `tools/stack/panel-export.ts` holds the `kicad-cli` flags for both the Makefile and the test.
+  - **The PDF** is black and white, scale 1, a single file over the eight drawing layers. It carries a creation date, so
+    the test compares a committed PDF with a fresh export by its vector geometry and text, rounded to 0.01 mm.
+  - **The DXF** is in mm, with each user layer under its name (POT_FIT, BUTTON_FIT, LEGENDS, LABELS, MARKS, SCALE,
+    NOTES). It regenerates byte-identically and is compared by bytes. Text reaches it as stroke lines on the text's own
+    layer.
+- **Measured on the committed template.** The panel's top-left corner is at page (42.000, 17.700), within 0.0005. All 27
+  circles (15 fixed, 6 pot, 6 button) are within 0.05 of the arrangement. All three bars are within 0.1 pt, tick to
+  tick. Nothing lies outside the 12.7 margin. The paper check is the owner's: print it and measure the bars with a rule.
