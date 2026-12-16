@@ -447,7 +447,8 @@ Every board has a root sheet named for the project, its block pages, and a `bus`
 
 What the owner's verdicts changed
 
-Nothing. Every one of the twenty-two pages was shown and every verdict was an approval; none changed a page. Verdict words,
+Nothing. Every one of the twenty-two pages was shown and every verdict was an approval; none changed a page. One page
+changed afterwards for the relay rename, below, and was approved again. Verdict words,
 as `docs/schematic/verdicts.md` has them: *"approved"* on twenty pages, *"Approved"* on the bypass board's bus page, and
 *"got it. Approved"* on the seed board's bus page. Two questions were asked, and neither changed a page:
 
@@ -456,7 +457,35 @@ as `docs/schematic/verdicts.md` has them: *"approved"* on twenty pages, *"Approv
   His verdict then was *"got it. Approved"*.
 - During the power board's review the owner asked *"do we have modules that have no components other than the bus?"*. It
   was answered (none: every board has a block page besides its bus page) and the question is not in `verdicts.md`; it
-  changed no page.
+  changed no page. This question is relayed from the commit that drafted this section (`7f9396f0`); it was asked in a session on
+  another machine and has not been checked against a transcript. The answer is checked: each board's directory holds a
+  block page besides `bus.kicad_sch`.
+
+The relay rename, after the verdicts (2026-12-14, owner decision G351 in `docs/known-gaps.md`). KiCad 10.0.9's libraries
+renamed the G6K-2 relay, so its symbol and footprint were copied from 10.0.5 into `circuits/h7-platform/`, and the
+bypass board's `bypass.kicad_sch` was redrawn with the relay's two names changed and nothing else (its replay reaches the
+new sha256 `3f3511fe...`; the approved `f12267b5...` is the same sheet with the old names put back). The owner's verdict
+on the redrawn page, 2026-12-15: *"all sheets approved"* (`docs/schematic/verdicts.md`, the relay rename entry). No other
+stack page changed.
+
+Plan 2's freeze, restated
+
+The plan's guard, `git diff --quiet 1d87b315 HEAD -- circuits/h7-seed-bench drafted/h7-seed-bench circuits/h7-seed-prototype
+drafted/h7-seed-prototype`, no longer exits 0. Two changes touched those paths:
+
+- The relay rename, by the owner's exception (G351, 2026-12-14): *"yes"* to renaming the relay in the bench and
+  box-version files and moving its symbol and footprint into the repository's own libraries. It forced the parts and
+  heights tables, page sheets, renders and records, netlist fixtures, fp-lib-tables, model partitions, board files, and
+  the bench's layout record and fab package (the latter two re-approved 2026-12-16).
+- The test split (G352, 2026-12-15), which moved test files from `tests/` to `integration/`, so comments in the frozen
+  files that cited a moved test were rewritten to its new path. The owner's exception did not name this; it is said here
+  so it is not found later. Leaving the old paths would have left those comments pointing at files that no longer exist.
+
+The restated guard is
+`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics-execution/freeze-check.sh`: it puts the relay's old names
+and the tests' old paths back on both sides of each changed file, and fails if any file still differs other than the
+relay change's own files, which it lists (library wiring, records, renders, the fab package, replay scripts). It exits 0
+at this commit, and exits 1 when one listed file is taken off its list.
 
 Three controller rulings made during execution
 

@@ -278,8 +278,11 @@ Per board:
 
 ### Task 9: Close the plan
 
-- [ ] **Step 1:** `docs/h7-seed-stack/decisions.md` gains a "Schematics" section: decisions 1-11 above as ruled, each
-  board's page set, and what any owner verdict changed.
-- [ ] **Step 2:** The full suite (`bun test --timeout 60000`, detached) passes with the baseline skip count; the guard
-  exits 0.
-- [ ] **Step 3: Commit and push.**
+- [x] **Step 1:** `docs/h7-seed-stack/decisions.md` gains a "Schematics" section: decisions 1-11 above as ruled, each
+  board's page set, and what any owner verdict changed. (Drafted in `7f9396f0`; reviewed 2026-12-16 against the files
+  and `docs/schematic/verdicts.md`, with the relay rename and the restated freeze added.)
+- [x] **Step 2:** The full suite (`bun test --timeout 60000`, detached) passes with the baseline skip count; the guard
+  exits 0. (Done as both tiers, since G352 split the suite: `bun run test` and `bun run test:integration`. The guard is
+  restated as `2026-12-12-h7-seed-stack-2-schematics-execution/freeze-check.sh`, because the relay rename (G351) and
+  the test split (G352) both touched the frozen paths; decisions.md "Plan 2's freeze, restated" says why.)
+- [x] **Step 3: Commit and push.**
