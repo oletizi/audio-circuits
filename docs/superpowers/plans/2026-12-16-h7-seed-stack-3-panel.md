@@ -244,18 +244,18 @@ rules, it does not choose them; its tests use synthetic arrangements, never a ca
 - Produces: `checkPanel(arrangement, rules, intent, inventory, fronts, case): readonly PanelFinding[]`, each finding naming
   the rule, the positions, the fit combination where it applies, and the measured and required figures; empty is a pass.
 
-- [ ] **Step 1 (criteria author): the rules,** each with a source: the usable front area (the panel less the case's rail
+- [x] **Step 1 (criteria author): the rules,** each with a source: the usable front area (the panel less the case's rail
   keep-outs, the screw heads and washers at each slot, and a stated edge margin); the least gap between front envelopes
   for each kind of pair (MC:286, 4 between knobs; MC:287, 10 from a knob to a footswitch nut; every other pair with its
   reason: a plug's body, a finger on a button, a nut wrench); back envelopes not overlapping in plan view; rear envelopes
   and every direct item's footprint courtyard (placed by `axisToFootprintPose`) inside the rail aperture; each fit
   group's two fits concentric; each footswitch LED within a stated distance of its button; and the maximum width for
   decision 6, no more than the case's opening and the printable width. No figure may cite the arrangement.
-- [ ] **Step 2 (criteria author): the intent.** `panel-intent.json` names the zones and their order (for example, control
+- [x] **Step 2 (criteria author): the intent.** `panel-intent.json` names the zones and their order (for example, control
   positions 1-6 in the pedal's two rows of three, MC section 4.1; the two footswitch buttons with their LEDs; the jacks
   and sockets), each zone's inventory positions by id, and why. Where MC or the spec states an order, it follows and cites
   it.
-- [ ] **Step 3: the checker.** It evaluates every one of the 64 fit combinations: in each, the fitted item at each
+- [x] **Step 3: the checker.** It evaluates every one of the 64 fit combinations: in each, the fitted item at each
   position, front and back shapes at their location and rotation, checked against every other simultaneously fitted item;
   the two fits of one position are never checked against each other. It refuses an arrangement whose positions are not
   exactly the inventory's. `panel-check.test.ts` builds synthetic arrangements, each failing exactly one rule, and one
@@ -263,15 +263,21 @@ rules, it does not choose them; its tests use synthetic arrangements, never a ca
   duplicate ref; a collision behind the panel present only when one position takes its button and its neighbour its pot;
   one alternative displaced 0.5 mm from its partner; a rear body crossing the rail aperture; a footprint outside it.
   `panel-rules.test.ts` refuses a rule with no source or with a source naming the arrangement.
-- [ ] **Step 4 (criteria reviewer):** reviews the two files against the spec, MC, the case data and the data sheets, and
+- [x] **Step 4 (criteria reviewer):** reviews the two files against the spec, MC, the case data and the data sheets, and
   reports in `docs/superpowers/plans/2026-12-16-h7-seed-stack-3-panel-execution/`. Every finding is answered before Step 5.
-- [ ] **Step 5 (owner):** render the intent picture (zones over the panel outline at 26 HP, every rule's figure in a table
+- [x] **Step 5 (owner):** render the intent picture (zones over the panel outline at 26 HP, every rule's figure in a table
   beside it) and send it alone with only the question *"These are the zones and spacing rules the front panel will be
   arranged to. What is your verdict?"* Record his words verbatim in `APPROVAL.md` with the sha256 of every file that
   supplies an approved figure or turns one into geometry: `panel-rules.json`, `panel-intent.json`, `case.ts`,
   `inventory.ts`, `part-fronts.ts`, `panel-rules.ts`, `panel-check.ts`, the reviewer's report and the intent render. A test
   recomputes them; a changed file sends the approval back through Steps 4 and 5.
-- [ ] **Step 6: Commit and push.** Task 5 does not start until `APPROVAL.md` records an approval.
+- [x] **Step 6: Commit and push.** Task 5 does not start until `APPROVAL.md` records an approval.
+
+*Done.* The owner approved the criteria on 2026-12-16 (*"approved."*), recorded with every bound file's sha256 in
+`drafted/h7-seed-stack/panel/APPROVAL.md`. Deviations, each in `task-4-review-answers.md`: `checkPanel` returns a report
+(findings and notices) rather than a bare list; the schema gained `alignTolerance`, `backEdgeMargin`,
+`ledNearerOwnFootswitch` and a grid zone's `even`; the approval also binds CRITERIA-NOTES.md, geometry.ts and the review
+answers. The author's six questions (Q1-Q6) were shown and not answered one by one; they stay open.
 
 ### Task 5: The arrangement and the width
 
