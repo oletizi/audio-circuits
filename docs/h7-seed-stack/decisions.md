@@ -652,3 +652,31 @@ Panel width (plan 3 Task 7, fixed by the owner's verdict)
   It is the narrowest width the arranger placed, not a proof that no narrower panel exists. Plan 4 takes the poses in
   `circuits/h7-seed-stack/panel/arrangement.ts` and the USB-C cable constraint there.
 
+
+Panel (plan 3, closed 2026-12-16; the release record is `drafted/h7-seed-stack/panel/RELEASE.md`)
+
+This summarises the plan. The detail is in the sections above: "Panel part fronts", "Panel arrangement", "Panel drawing"
+and "Panel width".
+
+- **Decisions 1-10 as ruled.** Each departure from the plan is recorded where it was made.
+  1. **A KiCad board file, exported by kicad-cli.** As planned.
+  2. **The drill rule.** As planned. The drill table is in `part-fronts.ts`, and the LED's 5.5 is a controller ruling.
+  3. **Both fits at every control position,** concentric on POT_FIT and BUTTON_FIT. As planned, with all 64 fit
+     combinations checked.
+  4. **The USB-C opening is a 24.0 round cut-out with two 3.5 screw holes, not a D.** Neutrik's drawing shows a round
+     cut-out.
+  5. **US Letter portrait, 0.5 in printable margin, three bars, refuse rather than scale.** As planned.
+  6. **The width search ran from 26 HP to the approved 35.** It placed at 26, so no narrower width was refused.
+  7. **A deterministic arranger.** As planned. The ordering rulings are in "Panel arrangement".
+  8. **Legends.** IN L, IN R, OUT L, OUT R, 9V, EXP, MIDI IN, MIDI OUT, USB, 1-6, FSW 1, FSW 2. None is drawn for the
+     LEDs.
+  9. **One reference DXF,** with each fit, the legends, the labels, the marks, the bars and the notes on named layers.
+     As planned.
+  10. **The case.** Standard Eurorack under G353: 128.5 high, slots from Doepfer, 2.0 stock.
+- **The approved rules and intent** are `drafted/h7-seed-stack/panel/panel-rules.json` and `panel-intent.json`. Their
+  author was an agent that writes no arrangement. They were reviewed by a second agent (`task-4-criteria-review.md`)
+  and approved by the owner (`APPROVAL.md`, *"approved."*). The estimates E1-E8 and questions Q1-Q6 remain as written.
+- **The width is 26 HP (131.73 mm),** fixed by the owner's verdict on the drawing (G355). It is the intent's starting
+  width, so no narrower width was tried.
+- **What the owner's verdicts changed.** Nothing: he approved the criteria as reviewed, and the drawing as shown. G354
+  ("dont worry about nut sizes") set the two hole-only parts before the criteria were written.

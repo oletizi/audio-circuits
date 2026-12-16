@@ -358,13 +358,13 @@ placed by `tools/stack/panel-labels.ts`.
 
 ### Task 8: The release record, and close
 
-- [ ] **Step 1:** `drafted/h7-seed-stack/panel/RELEASE.md` binds by sha256 the approved inputs (as `APPROVAL.md`), the
+- [x] **Step 1:** `drafted/h7-seed-stack/panel/RELEASE.md` binds by sha256 the approved inputs (as `APPROVAL.md`), the
   arrangement, the board file, the PDF, the DXF and the render shown with the verdict; a test recomputes every one and
   fails on drift. It names what plan 4 must establish before it accepts the panel poses: that every direct item seats at a
   feasible board spacing (`decisions.md` "OPEN for the controls-board layout"), and that the USB-C lead reaches J19 within
   its stated bend.
-- [ ] **Step 2:** `docs/h7-seed-stack/decisions.md` gains a "Panel" section: decisions 1-10 as ruled, the approved rules and
+- [x] **Step 2:** `docs/h7-seed-stack/decisions.md` gains a "Panel" section: decisions 1-10 as ruled, the approved rules and
   intent, the width and each narrower width's refusal, each legend, and what any owner verdict changed.
-- [ ] **Step 3:** Both tiers pass (`bun run test`, `bun run test:integration`) with the baseline skip count; both guards
+- [x] **Step 3:** Both tiers pass (`bun run test`, `bun run test:integration`) with the baseline skip count; both guards
   exit 0 on the index and on the commit.
-- [ ] **Step 4: Commit and push.**
+- [x] **Step 4: Commit and push.**
