@@ -61,3 +61,80 @@ exact words or figures read, so a later reader can fetch again and compare.
 - The panel parts' thread and hardware figures used to check the thickness: `docs/h7-seed-stack/decisions.md`
   CR-STACK-PANEL-PARTS (Bourns PTV09 REV. 01/25 p. 3; NKK MB2000 catalogue C76).
 - The owner's case: standard Eurorack mounting and a standard panel thickness, `docs/known-gaps.md` G353.
+
+## Panel parts (plan 3 Task 3)
+
+`circuits/h7-seed-stack/panel/part-fronts.ts` cites the entries below. Each was fetched on 2026-12-16 unless it says
+otherwise, and read by this writer from the bytes whose sha256 is given, except where an entry says the figures are relayed.
+
+## amphenol-cat-audio
+
+- URL: https://www.amphenol-sine.com/pdf/catalog/CAT-AUDIO.pdf (Amphenol Australia, Entertainment Interconnect
+  Catalogue, Jacks Technical Data Rev 7 - 04/2023).
+- sha256 `a53539ee324f8254d98fcad78216f92095589a3a5cf4ceb41e3b16c1ec1d4082`.
+- p. 132, ACJS-MV row: body 16 [.630"] square, 24 [.945"] long, and 7 [.276"] from the body's front face to the end of
+  the thread. **No nut, washer or thread size is printed in the row, nor anywhere else in the catalogue for this part**
+  (pp. 129-138 were searched; p. 137 gives only the nut's material, brass).
+- p. 129, ACJS-MV35 row: body 16 [.620"] square, 24 [.939"] long, 4 [.159"] from the body's front face to the end of the
+  thread; "METAL WASHER 13x0.35mm THICK" drawn 13 [0.51"] across; "M6x0.5 METAL NUT 2.5mm THICK" drawn 10 [0.39"] across
+  in side view (whether across flats or corners is not said).
+- p. 133, panel cut-outs, front view: ACJS-MV "ø9.5 [ø.374"]"; ACJS-MV-35-3 ">ø6 [.236"]".
+- p. 135, the PCB footprint both series share, about the panel cut-out's centre line (read for plan 1 and drawn in
+  `circuits/h7-seed-stack/footprints.ts`).
+
+## samesky-pj-011a
+
+- URL: https://www.sameskydevices.com/product/resource/pj-011a.pdf (date 08/10/2026, rev 1.09). The server regenerates the
+  file, so this fetch hashes differently from plan 1's: sha256
+  `a56d05e495681025f57ed909cde76f2c598ebca2ad577cf22c39b3e871f78334`.
+- p. 2, mechanical drawing: thread M13*P1.0, 9.00 +-0.2 long; flange ø15.80 +-0.2, 2.00 +-0.1 thick, behind the thread;
+  13.00 +-0.3 from the thread's end to the housing's back; front view: opening ø6.00 +-0.2 and pin ø2.00, 2.00 +-0.15
+  off the housing's centre; NUT: 14.60 across the flats (drawn between the hexagon's vertical flats), 2.50 thick,
+  M13*P1.0. No panel cut-out is printed.
+
+## bourns-ptv09
+
+- URL: https://www.bourns.com/docs/Product-Datasheets/PTV09.pdf (PTV09 Series REV. 01/25), sha256
+  `411cdb6a62e61f9c5bc2df76ed64ee21d7bcfbee035c1ba36beff08c43f28558`, the same bytes plan 1 cites.
+- p. 3, PTV09A-6: M9 x 0.75 bushing, 5.0 of thread; front view body 10.0 wide, 5.5 from the shaft centre to the top edge
+  and 6.5 from it to the pin edge; pins 7.0 +-0.3 behind the shaft centre in side view, on a 5.0 span (2.5 pitch).
+  Mounting Hardware: hex nut M9 x 0.75, 11.0 +-0.5 across the flats, 2.0 +-0.2 thick; washer ø15.0 +-1.0 OD, 0.4 thick.
+  No panel cut-out is printed.
+
+## kingbright-wp7113id
+
+- URL: https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf (Spec No DSAF0012, Rev No V.14A, 01/08/2026), sha256
+  `b5bb33f69c13fd92ab6d47a8fd71168b6e7ee685139c8f381957aeea9286c9da`.
+- p. 1, package dimensions: lens ø5 (0.197), flange ø5.9 (0.232), 8.6 (0.339) tall, leads 27 min, 2.54 apart; tolerance
+  +-0.25 unless noted. No panel hole is printed.
+
+## neutrik-20006447
+
+- URL: https://www.neutrik.com/media/20236/download/2D%20PDF%20NAUSBC-5G.pdf?v=1 ("2D PDF NAUSBC-5G", linked from
+  https://www.neutrik.com/en/product/nausbc-5g), drawing ID 20006447, ST-NAUSBC-5G-FL*, article NAUSBC-5G-FL10, approved
+  16.04.2025, status Released. sha256 `b50a770ae3de852f09e9e7fa9327f13564aa069f56ec23c557b729ff23431543`.
+- Front view: flange 26 +-0.3 wide, 31 +-0.3 tall; screw holes 19 +-0.2 apart across and 24 +-0.2 apart up, at the
+  top-left and bottom-right corners. Side view: 29.4 +-0.3 from the panel face to the back of the body. "Panel cut out
+  (rear side)": a **round** hole ">=ø24" and two holes ">=ø3.2", 19 +-0.1 across and 24 +-0.1 up, at the top-right and
+  bottom-left as seen from the rear, which is the top-left and bottom-right from the front. The cut-out has no flat.
+
+## neutrik-nausbc-5g
+
+- URL: https://www.neutrik.com/en/product/nausbc-5g.pdf, sha256
+  `aa1dac3210deafe5ccec6a4e1b0b40c031fb747d9382eb182ecfb3ed65d95767` (the page date is the download date).
+- p. 1: "Rugged D-shape panel mount design (front- and rear-mount capable)"; FL10 is the 10 cm fly-lead.
+
+## nkk-mb2000
+
+- URL: https://www.nkkswitches.com/pdf/MB2000Bushing.pdf (catalogue dated 05/07/21). **Could not be fetched again on
+  2026-12-16**: the URL now returns NKK's MBN series product page (HTML), and `/pdf/MB2000.pdf` and the MB2011SS1G03
+  product page return 404. The figures below were read for plan 1 Task 2 and are **relayed from that record**
+  (`docs/h7-seed-stack/decisions.md`, CR-STACK-PANEL-PARTS), not re-checked: C76 bushing S1, 1/4-40, panel up to 3.9 with
+  the standard hardware, cut-out 6.5; C77 terminals 03, 3, 2, 1 in line at 4.7; C78 body 7.9 x 13.0, case 21.0 behind the
+  bushing's 8.5. **The nut's size and the cap's diameter were never recorded**, so the button's front envelope has no
+  source. That NKK's old catalogue address now serves the MBN series may mean the MB2000 is superseded; not checked.
+
+## mc
+
+- `docs/h7-platform/mechanical-and-controls.md` (in this repository), line 279: "8 between 19 mm knobs"; the knob is
+  19 mm across.

@@ -213,14 +213,20 @@ data sheet layout; no `F.Fab` geometry is added and nothing defaults to the orig
 - WP7113ID on `LED_THT:LED_D5.0mm`: the lens centre, midway between the two pads (1.27, 0), checked against the
   Kingbright drawing's lead spacing and the footprint file's pads.
 
-- [ ] **Step 1: Write the failing test:** every inventory item's MPN has a `PartFront`, and no other MPN does; every
+- [x] **Step 1: Write the failing test:** every inventory item's MPN has a `PartFront`, and no other MPN does; every
   figure has a source; each drill follows decision 2 from its own opening; each axis is as stated above and re-derived
   from the file; `axisToFootprintPose` with an asymmetric hole centre and a rotation of 90 and of 270 recovers the hole
   centre from the transformed footprint; the PJ-011A's plug envelope rotates about the drilled axis, not its own centre.
   Negative controls: a drill below its opening; an axis off by 0.1 mm; a rotation applied about the wrong point.
-- [ ] **Step 2: Run, expect FAIL. Implement** from the data sheets `CR-STACK-PANEL-PARTS` cites. The knob is MC:279's 19 mm.
+- [x] **Step 2: Run, expect FAIL. Implement** from the data sheets `CR-STACK-PANEL-PARTS` cites. The knob is MC:279's 19 mm.
   A figure no source prints is refused with a message naming what is missing.
-- [ ] **Step 3: Run, expect PASS. Commit and push.**
+- [x] **Step 3: Run, expect PASS. Commit and push.**
+
+*Done.* The shapes and the pose transform are in `panel/geometry.ts`, beside `part-fronts.ts`. What the data sheets did
+not settle is in `docs/h7-seed-stack/decisions.md`, "Panel part fronts": the ACJS-MV-5's nut and the MB2011's nut and cap
+have no source, so `requireComplete` refuses both parts and Task 5 cannot place them until each figure is found; the MIDI
+jack's thread is 0.85 short for its nut on the 2 mm panel; and decision 4's D outline is a round cut-out on Neutrik's
+drawing, drawn as the drawing gives it.
 
 ### Task 4: The panel criteria, written apart and approved first
 

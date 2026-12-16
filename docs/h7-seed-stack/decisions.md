@@ -532,3 +532,39 @@ Task 1 controller rulings (the owner may override each)
 - The thickness is Doepfer's 2 mm (and SDIY's statement of it), checked in the test against the pot's thread less its nut
   and washer (5.0 - 2.0 - 0.4 = 2.6) and the button's 3.9 limit, both read from CR-STACK-PANEL-PARTS. The other parts'
   threads are checked when plan 3 Task 3 records them.
+
+Panel part fronts (plan 3 Task 3, `circuits/h7-seed-stack/panel/part-fronts.ts`)
+
+Who: controller rulings under plan 3's decisions 2 and 4; the owner may reverse any. Sources:
+`docs/h7-seed-stack/panel/sources/README.md`, "Panel parts".
+
+- Two parts have a figure no source gives, and are refused rather than guessed (`requireComplete`), so the panel checker
+  cannot pass an arrangement that places them until the figure is found:
+  - ACJS-MV-5 (the five 1/4 in jacks): the nut's size and thickness, and the thread size. Amphenol's catalogue prints a
+    nut for the ACJS-MV35 on p. 129 but none for the ACJS-MV on p. 132 (pp. 129-138 searched). amphenolaudio.com and
+    Digi-Key refused scripted fetches on 2026-12-16; Mouser timed out.
+  - MB2011SS1G03 (six control buttons and two footswitches): the hex nuts' size and thickness, and the cap's diameter.
+    NKK's catalogue URL now serves the MBN series product page and the MB2000 product page is 404, so the catalogue
+    cannot be read again; plan 1 recorded the cut-out, the panel limit and the body but not the nut or the cap. That NKK's
+    old address now serves the MBN series may mean the MB2000 is superseded; not checked.
+  - Either is settled by the maker's drawing or by measuring a part in hand. A re-chosen part is an amendment to
+    CR-STACK-PANEL-PARTS (plan 3, Global Constraints).
+- The MIDI jack's thread is short for the 2 mm panel. ACJS-MV35-3 (p. 129): 4 of thread in front of the body face, a
+  0.35 washer and a 2.5 nut. On a 2.0 panel that leaves the nut 0.85 short of full engagement with the washer (1.65 of
+  its 2.5 on thread), and 0.5 short without it. Measured by `threadSpare`, held by the test. Not refused, because a
+  partly engaged nut still holds; the owner may prefer a thinner panel at the jacks, no washer, or another part.
+- Decision 4 said the USB-C bulkhead's opening is a D outline. Neutrik drawing 20006447, read for this task, gives a round
+  cut-out, ">=ø24", with two ">=ø3.2" screw holes 19 across and 24 up, at the top left and bottom right seen from the
+  front. The part front draws what the drawing gives: a round hole. The criterion behind decision 4 (the opening drawn as
+  the maker gives it, with its screw holes) is kept; the mechanism (a D) was wrong.
+- The bulkhead mounts from the front or the rear (data sheet p. 1), so its 26 x 31 flange is held in both the front and
+  the back envelope until the mount side is chosen.
+- The lamp has no cut-out and no thread, so decision 2 does not reach it. Ruling: its 5 lens is treated as a thread, plus
+  0.5, rounded up: a 5.5 hole, which passes a 5 +-0.25 lens and still seats the 5.9 flange behind the panel.
+- The ACJS-MV35-3's nut is drawn 10 across in side view, not said whether across the flats or the corners. Ruling: read as
+  across the flats, the larger nut (11.55 across the corners). Either reading lies inside its 13 washer, which sets the
+  front envelope.
+- A plug's body is not in any part's envelope: plugs vary, and no data sheet here prints one. The clearance a plug needs is
+  for the criteria (Task 4, Step 1). The PJ-011A's plug opening is in its envelope, 2.00 off the thread axis, as printed.
+- The footprint frame and the panel's front view have the same handedness, on the reading that the controls board's front
+  (F.Cu) faces the back of the panel. If plan 4 puts the board's back to the panel, it mirrors x before using a pose.
