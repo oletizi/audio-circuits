@@ -99,3 +99,69 @@ export function axisToFootprintPose(axisInFootprint: Point, holeCentre: Point, r
 export function footprintPoseToAxis(axisInFootprint: Point, pose: Pose): Point {
   return add(pose.at, rotate(axisInFootprint, pose.rotation))
 }
+
+function segmentPointDistance(a: Point, b: Point, p: Point): number {
+  const [dx, dy] = [b.x - a.x, b.y - a.y]
+  const len2 = dx * dx + dy * dy
+  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2))
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+
+/** True when `p` lies inside or on the convex polygon `poly` (either winding). */
+function insideConvex(poly: readonly Point[], p: Point): boolean {
+  let sign = 0
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]
+    const b = poly[(i + 1) % poly.length]
+    if (a === undefined || b === undefined) continue
+    const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+    if (Math.abs(cross) < 1e-12) continue
+    const s = Math.sign(cross)
+    if (sign === 0) sign = s
+    else if (s !== sign) return false
+  }
+  return true
+}
+
+function edges(poly: readonly Point[]): Array<readonly [Point, Point]> {
+  return poly.flatMap((a, i) => {
+    const b = poly[(i + 1) % poly.length]
+    return b === undefined ? [] : [[a, b] as const]
+  })
+}
+
+/** Distance from `p` to the convex polygon's boundary, 0 when `p` is inside it. */
+function pointPolygonDistance(poly: readonly Point[], p: Point): number {
+  if (insideConvex(poly, p)) return 0
+  return Math.min(...edges(poly).map(([a, b]) => segmentPointDistance(a, b, p)))
+}
+
+/**
+ * The clear gap between two placed shapes: 0 when they touch or overlap, else the least distance between them. Every
+ * polygon here is convex (a rectangle or a hexagon), and two convex shapes that do not overlap are nearest at a vertex.
+ */
+export function shapeGap(a: PlacedShape, b: PlacedShape): number {
+  if (a.kind === "circle" && b.kind === "circle") return Math.max(0, Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y) - (a.d + b.d) / 2)
+  if (a.kind === "circle" && b.kind === "polygon") return Math.max(0, pointPolygonDistance(b.points, a.at) - a.d / 2)
+  if (a.kind === "polygon" && b.kind === "circle") return shapeGap(b, a)
+  if (a.kind === "polygon" && b.kind === "polygon") {
+    if (a.points.some((p) => insideConvex(b.points, p)) || b.points.some((p) => insideConvex(a.points, p))) return 0
+    const crossing = edges(a.points).some(([p, q]) => edges(b.points).some(([r, s]) => segmentsCross(p, q, r, s)))
+    if (crossing) return 0
+    return Math.min(...a.points.map((p) => pointPolygonDistance(b.points, p)), ...b.points.map((p) => pointPolygonDistance(a.points, p)))
+  }
+  return 0
+}
+
+function segmentsCross(p: Point, q: Point, r: Point, s: Point): boolean {
+  const o = (a: Point, b: Point, c: Point): number => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x))
+  return o(p, q, r) !== o(p, q, s) && o(r, s, p) !== o(r, s, q)
+}
+
+/** The axis-aligned extent of a placed shape. */
+export function extent(s: PlacedShape): { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number } {
+  if (s.kind === "circle") return { minX: s.at.x - s.d / 2, maxX: s.at.x + s.d / 2, minY: s.at.y - s.d / 2, maxY: s.at.y + s.d / 2 }
+  const xs = s.points.map((p) => p.x)
+  const ys = s.points.map((p) => p.y)
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) }
+}
