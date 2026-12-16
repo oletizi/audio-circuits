@@ -506,3 +506,29 @@ override), plan 2.
 - The controls one-fit note (Task 2 review). What: the note omits the pedal's CONTROL-POSITION-VARIANTS row
   (`controlsPageNote`, `circuits/h7-seed-stack/drawing/page-notes.ts`). Why: that row is about the pedal board's overlapping
   pot and button footprints, not this board's. Cost if wrong: one line and a redraw.
+
+Panel (plan 3: the front panel drawing and drilling template)
+
+The plan is `docs/superpowers/plans/2026-12-16-h7-seed-stack-3-panel.md`. The owner's answer on the case, 2026-12-16
+(`docs/known-gaps.md` G353): standard Eurorack mounting, a standard panel thickness, hand-fabricated. The panel standard is
+`circuits/h7-seed-stack/panel/case.ts`; its sources (URL, fetch date, sha256, the words read) are
+`docs/h7-seed-stack/panel/sources/README.md`; `tests/circuits/h7-seed-stack-panel-case.test.ts` holds it.
+
+Task 1 controller rulings (the owner may override each)
+
+- Width where Doepfer's table has no row (26 and 30 HP among them): HP x 5.08 less 0.35, the median of the table's own
+  reductions at 10 HP and above (0.14 to 0.38). Why: the page says only "a few tenth of a mm less". Cost if wrong: a panel
+  a tenth or two of a millimetre off, inside the range Doepfer's own panels show.
+- Mounting slots, not holes: spec decision 12 asks for slots where Doepfer draws round 3.2 holes. Each slot is 3.2 wide
+  with 2.0 of travel along x (5.2 long), taking up a hand-drilling error of 1.0 either way (G353: "it doesn't have to be
+  perfect"). Not from a source. Cost if wrong: a slot redrawn; no other figure depends on its length.
+- The right slot pair is (HP - 3) x 5.08 right of the left pair, on Doepfer's rule that the spacing is a whole number of
+  HP; that leaves 7.36 to 7.60 to the right edge across the table's widths from 12 HP, against 7.5 on the left. Cost if
+  wrong: the right pair one HP over.
+- The front keep-out band at the top and bottom is the slot row's 3.0 inset plus the M3 DIN 7985 head's radius, 3.0: 6.0
+  from each edge, across the full width. The head diameter, 6, is from one reseller's DIN 7985 table, relayed by a fetch
+  tool and not checked against the page by this writer (the site refuses scripted downloads; the sources record says so).
+  Cost if wrong: the band is a few tenths too wide or narrow.
+- The thickness is Doepfer's 2 mm (and SDIY's statement of it), checked in the test against the pot's thread less its nut
+  and washer (5.0 - 2.0 - 0.4 = 2.6) and the button's 3.9 limit, both read from CR-STACK-PANEL-PARTS. The other parts'
+  threads are checked when plan 3 Task 3 records them.
