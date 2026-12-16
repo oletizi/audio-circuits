@@ -50,7 +50,9 @@ export interface PanelIntent {
 export const PANEL_CRITERIA_DIR = path.resolve(import.meta.dir, "../../drafted/h7-seed-stack/panel")
 
 /** A source that names the arrangement is refused: the criteria may not be read off the thing they judge. */
-const NAMES_ARRANGEMENT = /arrangement\.ts|\barranger\b|\bthe arrangement\b|candidate panel/i
+// "The arranger" alone is not refused: the plan's decisions, which a source may quote, describe what the arranger does.
+// What is refused is a figure read off what it produced: the arrangement file, a placed position, a candidate panel.
+const NAMES_ARRANGEMENT = /arrangement\.ts|panel\/arrangement|\bthe arrangement\b|candidate panel|arranger (found|placed|produced)/i
 
 function fail(where: string, what: string): never {
   throw new Error(`panel-rules: ${where} ${what}. The criteria file is the criteria author's; fix it there, not by defaulting here.`)

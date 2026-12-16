@@ -189,18 +189,18 @@ export function checkPanel(
     }
   }
 
-  // Zones: each position's centre inside its zone.
-  for (const zone of intent.zones) {
+  // Zones bound each fitted item's whole front envelope, both fits at a control position, not only its centre: the
+  // criteria author's reading (drafted/h7-seed-stack/panel/CRITERIA-NOTES.md, section 2).
+  for (const f of singles) {
+    const zone = intent.zones.find((z) => z.positions.includes(f.id))
+    if (zone === undefined) {
+      findings.push({ rule: "zone", positions: [f.id], detail: `${f.id} is in no zone of the intent` })
+      continue
+    }
     const rect = zoneRect(zone, width, rules)
-    for (const id of zone.positions) {
-      const a = arrangement.positions[id]
-      if (a === undefined) continue
-      const centres = a.kind === "fixed" ? [a.place.at] : [a.fits.pot.at, a.fits.button.at]
-      for (const c of centres) {
-        if (c.x < rect.minX || c.x > rect.maxX || c.y < rect.minY || c.y > rect.maxY) {
-          findings.push({ rule: "zone", positions: [id], detail: `${id} is outside zone ${zone.id} (${r3(rect.minX)}..${r3(rect.maxX)} by ${rect.minY}..${rect.maxY})` })
-        }
-      }
+    const out = f.front.map(extent).some((e) => e.minX < rect.minX - 1e-9 || e.maxX > rect.maxX + 1e-9 || e.minY < rect.minY - 1e-9 || e.maxY > rect.maxY + 1e-9)
+    if (out) {
+      findings.push({ rule: "zone", positions: [f.id], ...(f.fit === undefined ? {} : { fits: `${f.id}=${f.fit}` }), detail: `${f.id}'s front reaches outside zone ${zone.id} (${r3(rect.minX)}..${r3(rect.maxX)} by ${rect.minY}..${rect.maxY})` })
     }
   }
   for (const [led, fsw] of [["led1", "fsw1"], ["led2", "fsw2"]] as const) {

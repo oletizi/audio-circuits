@@ -35,6 +35,8 @@ describe("the panel criteria reader", () => {
   test("a source that names the arrangement is refused, in a rule or in a zone", () => {
     expect(() => parseRules({ ...BASE, edgeMargin: t(3, "measured off the arrangement.ts positions") })).toThrow(/cites the arrangement/)
     expect(() => parseRules({ ...BASE, backGap: t(1, "what the arranger found worked") })).toThrow(/cites the arrangement/)
+    expect(() => parseRules({ ...BASE, grid: t(0.5, "measured on a candidate panel") })).toThrow(/cites the arrangement/)
+    expect(parseRules({ ...BASE, grid: t(0.5, "plan 3 decision 7: 'The arranger is a deterministic program'") }).grid.value).toBe(0.5)
     expect(() => parseIntent({ widthHpStart: t(26), zones: [{ ...ZONE, why: "copied from the arrangement" }] })).toThrow(/gives the arrangement as its why/)
   })
 

@@ -125,14 +125,18 @@ describe("the panel checker", () => {
   })
 
   test("an item too near the side edge, or reaching into the rail keep-out, is refused", () => {
-    expect(rulesOf(check(moved("9v", place("9v", 10, 40))))).toEqual(["edgeMargin"])
-    expect(rulesOf(check(moved("in_l", place("in_l", 60, 9))))).toEqual(["apertureMargin", "railKeepout"])
+    expect(rulesOf(check(moved("9v", place("9v", 10, 40))))).toEqual(["edgeMargin", "zone"])
+    expect(rulesOf(check(moved("in_l", place("in_l", 60, 9))))).toEqual(["apertureMargin", "railKeepout", "zone"])
   })
 
   test("an item outside its zone, an LED too far from its footswitch, and a panel too wide are each refused", () => {
     const narrow = parseIntent({ ...JSON.parse(JSON.stringify(INTENT)), zones: [{ ...JSON.parse(JSON.stringify(INTENT.zones[0])), bottom: t(100) }] })
     const f = checkPanel(PASSING, RULES, narrow, PANEL_INVENTORY, PANEL_PART_FRONTS, PANEL_CASE, COURTYARDS)
     expect(f.map((x) => [x.rule, x.positions])).toEqual([["zone", ["led1"]], ["zone", ["led2"]]])
+    // The zone bounds the front envelope, not only the centre: a knob centred 5 inside a zone edge reaches 4.5 past it.
+    const tight = parseIntent({ ...JSON.parse(JSON.stringify(INTENT)), zones: [{ ...JSON.parse(JSON.stringify(INTENT.zones[0])), top: t(35) }] })
+    const g = checkPanel(PASSING, RULES, tight, PANEL_INVENTORY, PANEL_PART_FRONTS, PANEL_CASE, COURTYARDS)
+    expect(g.filter((x) => x.rule === "zone").map((x) => x.positions[0])).toContain("usb")
     expect(rulesOf(check(moved("led1", place("led1", 330, 112))))).toEqual(["ledToFootswitch"])
     expect(rulesOf(check({ ...PASSING, widthHp: 85 }))).toEqual(["maxWidthHp"])
   })

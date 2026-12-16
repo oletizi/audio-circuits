@@ -1,0 +1,378 @@
+{
+  "edgeMargin": {
+    "value": 6.5,
+    "source": "controller ruling, a plug's body over the edge: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for) overhangs the jack's 9.5 hole (its front envelope, G354) by 5.25; it stays over this panel, not the neighbouring module's, with a hand-drilling error of 1.0 (case.ts slotTravel, G353): 5.25 + 1.0 = 6.25, up to the 0.5 grid. It also keeps every hole more than twice the 2.0 panel thickness (case.ts thickness) from the edge, so a hand-drilled hole does not tear out the edge (the controller's rule of thumb, unsourced)."
+  },
+  "frontGaps": [
+    {
+      "between": [
+        "knob",
+        "knob"
+      ],
+      "least": {
+        "value": 4.0,
+        "source": "MC line 286: 'Space between knobs | at least 4 | so each knob can be gripped without turning its neighbour (a design choice)'; the knob is MC line 279's 19 mm (part-fronts.ts PTV09A-6 front envelope)"
+      }
+    },
+    {
+      "between": [
+        "knob",
+        "button"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a button: a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch the neighbour's front envelope after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. MC line 286's 4 is between knobs only and does not reach a button. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "knob",
+        "footswitch"
+      ],
+      "least": {
+        "value": 10.0,
+        "source": "MC line 287: 'Knob to footswitch nut | at least 10 | so a foot on the switch does not catch a knob (a design choice)'. The stack's footswitch has no modelled nut (G354), so the 10 is measured to its 6.5 drilled hole, which is less strict than MC's nut; and the stack's footswitch is pressed by a finger, not a foot (CR-STACK-PANEL-PARTS 'Footswitches'). Kept at MC's figure as written. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "knob",
+        "led"
+      ],
+      "least": {
+        "value": 4.0,
+        "source": "controller ruling extending MC line 286's reason, 'so each knob can be gripped', to a neighbour that is not a knob: the fingers gripping the 19 knob (MC line 279) need the same 4 beside it whatever stands there"
+      }
+    },
+    {
+      "between": [
+        "knob",
+        "jack"
+      ],
+      "least": {
+        "value": 7.5,
+        "source": "controller ruling, a plug's body: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for) overhangs the jack's 9.5 hole by 5.25 and must not stand over a neighbour's front envelope (a knob, a nut, a lens, a flange or another plug), plus a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 5.25 + 2.0 = 7.25, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "knob",
+        "midi"
+      ],
+      "least": {
+        "value": 4.0,
+        "source": "controller ruling extending MC line 286's reason, 'so each knob can be gripped', to a neighbour that is not a knob: the fingers gripping the 19 knob (MC line 279) need the same 4 beside it whatever stands there"
+      }
+    },
+    {
+      "between": [
+        "knob",
+        "dc"
+      ],
+      "least": {
+        "value": 4.0,
+        "source": "controller ruling extending MC line 286's reason, 'so each knob can be gripped', to a neighbour that is not a knob: the fingers gripping the 19 knob (MC line 279) need the same 4 beside it whatever stands there"
+      }
+    },
+    {
+      "between": [
+        "knob",
+        "usb"
+      ],
+      "least": {
+        "value": 4.0,
+        "source": "controller ruling extending MC line 286's reason, 'so each knob can be gripped', to a neighbour that is not a knob: the fingers gripping the 19 knob (MC line 279) need the same 4 beside it whatever stands there"
+      }
+    },
+    {
+      "between": [
+        "button",
+        "button"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a button: a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch the neighbour's front envelope after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. MC line 286's 4 is between knobs only and does not reach a button. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "button",
+        "footswitch"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a button: a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch the neighbour's front envelope after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. MC line 286's 4 is between knobs only and does not reach a button. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "button",
+        "led"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a button: a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch the neighbour's front envelope after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. MC line 286's 4 is between knobs only and does not reach a button. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "button",
+        "jack"
+      ],
+      "least": {
+        "value": 7.5,
+        "source": "controller ruling, a plug's body: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for) overhangs the jack's 9.5 hole by 5.25 and must not stand over a neighbour's front envelope (a knob, a nut, a lens, a flange or another plug), plus a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 5.25 + 2.0 = 7.25, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "button",
+        "midi"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a button: a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch the neighbour's front envelope after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. MC line 286's 4 is between knobs only and does not reach a button. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "button",
+        "dc"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a button: a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch the neighbour's front envelope after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. MC line 286's 4 is between knobs only and does not reach a button. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "button",
+        "usb"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a button: a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch the neighbour's front envelope after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. MC line 286's 4 is between knobs only and does not reach a button. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "footswitch",
+        "footswitch"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a footswitch button (the same MB2011SS1G03, decisions.md CR-STACK-PANEL-PARTS 'Footswitches': a finger button, not a switch to stand on): a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope (its own LED included, MC line 289 'so the light is seen as that switch's') after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "footswitch",
+        "led"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a footswitch button (the same MB2011SS1G03, decisions.md CR-STACK-PANEL-PARTS 'Footswitches': a finger button, not a switch to stand on): a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope (its own LED included, MC line 289 'so the light is seen as that switch's') after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "footswitch",
+        "jack"
+      ],
+      "least": {
+        "value": 7.5,
+        "source": "controller ruling, a plug's body: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for) overhangs the jack's 9.5 hole by 5.25 and must not stand over a neighbour's front envelope (a knob, a nut, a lens, a flange or another plug), plus a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 5.25 + 2.0 = 7.25, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "footswitch",
+        "midi"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a footswitch button (the same MB2011SS1G03, decisions.md CR-STACK-PANEL-PARTS 'Footswitches': a finger button, not a switch to stand on): a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope (its own LED included, MC line 289 'so the light is seen as that switch's') after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "footswitch",
+        "dc"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a footswitch button (the same MB2011SS1G03, decisions.md CR-STACK-PANEL-PARTS 'Footswitches': a finger button, not a switch to stand on): a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope (its own LED included, MC line 289 'so the light is seen as that switch's') after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "footswitch",
+        "usb"
+      ],
+      "least": {
+        "value": 7.0,
+        "source": "controller ruling, a finger on a footswitch button (the same MB2011SS1G03, decisions.md CR-STACK-PANEL-PARTS 'Footswitches': a finger button, not a switch to stand on): a fingertip pressing a button, centred on its axis, taken as 16 across (controller's estimate, no source in this repository prints one), so it reaches 8 from the axis, 4.75 beyond the 6.5 hole; it must not touch, or cover, the neighbour's front envelope (its own LED included, MC line 289 'so the light is seen as that switch's') after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 4.75 + 2.0 = 6.75, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "led",
+        "led"
+      ],
+      "least": {
+        "value": 3.0,
+        "source": "controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. Plug clearance was checked for each pair this floor covers (3.5 mm plug taken as 12 across, the barrel plug as 12 across on the PJ-011A's opening 2.00 off its axis, the USB-C overmold 12.85 x 7 per MC line 257) and needs less than 3.0 between these envelopes."
+      }
+    },
+    {
+      "between": [
+        "led",
+        "jack"
+      ],
+      "least": {
+        "value": 7.5,
+        "source": "controller ruling, a plug's body: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for) overhangs the jack's 9.5 hole by 5.25 and must not stand over a neighbour's front envelope (a knob, a nut, a lens, a flange or another plug), plus a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 5.25 + 2.0 = 7.25, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "led",
+        "midi"
+      ],
+      "least": {
+        "value": 3.0,
+        "source": "controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. Plug clearance was checked for each pair this floor covers (3.5 mm plug taken as 12 across, the barrel plug as 12 across on the PJ-011A's opening 2.00 off its axis, the USB-C overmold 12.85 x 7 per MC line 257) and needs less than 3.0 between these envelopes."
+      }
+    },
+    {
+      "between": [
+        "led",
+        "dc"
+      ],
+      "least": {
+        "value": 3.0,
+        "source": "controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. Plug clearance was checked for each pair this floor covers (3.5 mm plug taken as 12 across, the barrel plug as 12 across on the PJ-011A's opening 2.00 off its axis, the USB-C overmold 12.85 x 7 per MC line 257) and needs less than 3.0 between these envelopes."
+      }
+    },
+    {
+      "between": [
+        "led",
+        "usb"
+      ],
+      "least": {
+        "value": 3.0,
+        "source": "controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. Plug clearance was checked for each pair this floor covers (3.5 mm plug taken as 12 across, the barrel plug as 12 across on the PJ-011A's opening 2.00 off its axis, the USB-C overmold 12.85 x 7 per MC line 257) and needs less than 3.0 between these envelopes."
+      }
+    },
+    {
+      "between": [
+        "jack",
+        "jack"
+      ],
+      "least": {
+        "value": 12.5,
+        "source": "controller ruling, two plugs' bodies side by side: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for); two must not touch after a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), so the axes are at least 20 + 2.0 = 22 apart, which is 22 - 9.5 = 12.5 between the two 9.5 holes. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "jack",
+        "midi"
+      ],
+      "least": {
+        "value": 7.5,
+        "source": "controller ruling, a plug's body: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for) overhangs the jack's 9.5 hole by 5.25 and must not stand over a neighbour's front envelope (a knob, a nut, a lens, a flange or another plug), plus a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 5.25 + 2.0 = 7.25, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "jack",
+        "dc"
+      ],
+      "least": {
+        "value": 7.5,
+        "source": "controller ruling, a plug's body: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for) overhangs the jack's 9.5 hole by 5.25 and must not stand over a neighbour's front envelope (a knob, a nut, a lens, a flange or another plug), plus a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 5.25 + 2.0 = 7.25, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "jack",
+        "usb"
+      ],
+      "least": {
+        "value": 7.5,
+        "source": "controller ruling, a plug's body: a straight 1/4 in plug body taken as 20 across, centred on the jack axis (controller's estimate: no data sheet in this repository prints a plug body, part-fronts.ts and decisions.md 'Panel part fronts' leave the plug to these criteria; right-angle and pancake plugs are not provided for) overhangs the jack's 9.5 hole by 5.25 and must not stand over a neighbour's front envelope (a knob, a nut, a lens, a flange or another plug), plus a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"); 5.25 + 2.0 = 7.25, up to the 0.5 grid. ACJS-MV-5 and MB2011SS1G03 have empty front envelopes in part-fronts.ts (their nuts and the button cap are notModelled under G354, \"dont worry about nut sizes\"); for every gap rule here their drilled opening by plan decision 2 (part-fronts.ts drillFor: 9.5 for the jack, 6.5 for the button) stands as their front envelope - see CRITERIA-NOTES.md, which also says the checker must refuse, not pass, an item it finds with no front shape"
+      }
+    },
+    {
+      "between": [
+        "midi",
+        "midi"
+      ],
+      "least": {
+        "value": 3.0,
+        "source": "controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. Plug clearance was checked for each pair this floor covers (3.5 mm plug taken as 12 across, the barrel plug as 12 across on the PJ-011A's opening 2.00 off its axis, the USB-C overmold 12.85 x 7 per MC line 257) and needs less than 3.0 between these envelopes."
+      }
+    },
+    {
+      "between": [
+        "midi",
+        "dc"
+      ],
+      "least": {
+        "value": 3.0,
+        "source": "controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. Plug clearance was checked for each pair this floor covers (3.5 mm plug taken as 12 across, the barrel plug as 12 across on the PJ-011A's opening 2.00 off its axis, the USB-C overmold 12.85 x 7 per MC line 257) and needs less than 3.0 between these envelopes."
+      }
+    },
+    {
+      "between": [
+        "midi",
+        "usb"
+      ],
+      "least": {
+        "value": 3.0,
+        "source": "controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. Plug clearance was checked for each pair this floor covers (3.5 mm plug taken as 12 across, the barrel plug as 12 across on the PJ-011A's opening 2.00 off its axis, the USB-C overmold 12.85 x 7 per MC line 257) and needs less than 3.0 between these envelopes."
+      }
+    },
+    {
+      "between": [
+        "dc",
+        "usb"
+      ],
+      "least": {
+        "value": 3.0,
+        "source": "controller ruling: the floor for any pair no other reason sets: a hand-drilling error of 1.0 on each of the two holes, 2.0 in all (the figure case.ts slotTravel rules under G353, \"I'll be hand-fabricating it, so it doesn't have to be perfect\"), plus MC line 285, 'Clearance between parts | 1 | the pedal's mechanical tolerance'; 1.0 + 2.0 = 3.0. Plug clearance was checked for each pair this floor covers (3.5 mm plug taken as 12 across, the barrel plug as 12 across on the PJ-011A's opening 2.00 off its axis, the USB-C overmold 12.85 x 7 per MC line 257) and needs less than 3.0 between these envelopes."
+      }
+    }
+  ],
+  "backGap": {
+    "value": 1.0,
+    "source": "MC line 285: 'Clearance between parts | 1 | the pedal's mechanical tolerance'. Behind the panel the parts are located by their footprints on the controls board, not by the hand-drilled holes, so no drilling error is added (controller ruling)."
+  },
+  "apertureMargin": {
+    "value": 1.0,
+    "source": "MC line 285: 'Clearance between parts | 1 | the pedal's mechanical tolerance', applied between every back envelope or footprint courtyard and the edge of case.ts railAperture (108, centred on the panel's 128.5 height), where the case's rails are (controller ruling to apply MC's figure here)."
+  },
+  "ledToFootswitch": {
+    "max": {
+      "value": 20.0,
+      "source": "MC line 289: 'LED to its footswitch | within 20 | so the light is seen as that switch's'; led1 with fsw1, led2 with fsw2, measured axis to axis"
+    }
+  },
+  "concentricTolerance": {
+    "value": 0.001,
+    "source": "spec decision 11 ('at the same centre as in the pedal's layout'; 'the panel template marks both hole sizes at each position') and plan 3 decision 3 ('on one centre'): the two fits share one centre; 0.001 is case.ts's own rounding (1 um), so the tolerance is numerical, not a physical allowance"
+  },
+  "maxWidthHp": {
+    "value": 35,
+    "source": "plan 3 decisions 5 and 6: the least of case.ts maxWidthHp (84, doepfer-a100m) and the printable width. US Letter portrait is 215.9 wide; less printableMargin 12.7 each side leaves 190.5; less 5.0 each side for the diameter labels and legends that may stand outside the outline (controller ruling) leaves 180.5. case.ts widthForHp(35) = 177.45 fits, widthForHp(36) = 182.53 does not, so 35. The 100 mm vertical scale bar goes below the panel, not beside it: 128.5 + 100 is less than the 254.0 printable height."
+  },
+  "printableMargin": {
+    "value": 12.7,
+    "source": "controller ruling: 0.5 in on every side of the US Letter page (plan 3 decision 5). Desktop printers do not print to the paper's edge, and the unprintable band varies by printer and driver; 0.5 in is taken so the template prints whole at Actual Size on a printer the controller cannot measure. No source prints a figure."
+  },
+  "grid": {
+    "value": 0.5,
+    "source": "plan 3 decision 7: 'on a 0.5 mm grid'; decision 2's drill step is also 0.5"
+  }
+}
