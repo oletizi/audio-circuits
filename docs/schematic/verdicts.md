@@ -1317,6 +1317,29 @@ awaits the owner.
 
 ---
 
+## The h7 Seed stack front panel drawing (plan 3 Task 7)
+
+A drilling template, not a schematic: the panel's board file, exported to a US Letter PDF at 1:1 and a reference DXF,
+drawn from the arrangement made against the owner-approved criteria (`drafted/h7-seed-stack/panel/APPROVAL.md`). Shown
+2026-12-16 as a 300 dpi PNG of the committed PDF, in one message carrying only the question *"What is your verdict on
+this front panel drawing for the h7 Seed stack, at 26 HP?"*
+
+**Verdict, verbatim** (2026-12-16): *"approved"*.
+
+| File | sha256 (unchanged at the verdict, checked by sha256; committed by `000d0d43`) |
+| --- | --- |
+| `drafted/h7-seed-stack/panel/h7-seed-stack-panel.kicad_pcb` | `495b1ef5250610e0b790b13277d698dd7a6ad4e8ab517fa2737340b39e809b61` |
+| `drafted/h7-seed-stack/panel/h7-seed-stack-panel-template.pdf` | `e0893e7f8cecac0d7f848d3307da8c862b9a7bda0dda568c048f5eb90f3a43f1` |
+| `drafted/h7-seed-stack/panel/h7-seed-stack-panel.dxf` | `5bfcf513384009ef6a9a30f90691b028f70c26900680365c562e5b4f09212f06` |
+| `drafted/h7-seed-stack/panel/renders/panel.png` (the render shown) | `978421bad7198f69b6b53e40ca1aecf308e135a5018f1ecc91bad6bc10643d9c` |
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** A verdict on the drawing he was shown. It is not the paper check (printing the PDF
+and measuring its bars with a rule), which the template asks of him and which is his; it does not answer the criteria's
+open questions Q1-Q6 (`drafted/h7-seed-stack/panel/CRITERIA-NOTES.md`); and it does not clear the controls board's
+layout, which plan 4 must still make seat every part at these poses and route the USB-C lead to J19.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.

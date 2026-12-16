@@ -5543,3 +5543,18 @@ or the parts re-chosen.
 What it binds: the panel's part data does not hold those parts back for want of a nut size; the panel is arranged and
 checked without the two parts' nuts in their front envelopes. The question asked about the button cap in the same
 breath, and the agent reads the answer as covering it too; that reading is the agent's, not his words.
+
+### G355 - OWNER DECISION, 2026-12-16: the h7 Seed stack panel is 26 HP, the drawing as shown
+
+**Their words, verbatim:**
+
+> *"approved"*
+
+Said in answer to *"What is your verdict on this front panel drawing for the h7 Seed stack, at 26 HP?"*, with the 300 dpi
+render of `drafted/h7-seed-stack/panel/h7-seed-stack-panel-template.pdf` (sha256s of the board file, PDF, DXF and render
+in `docs/schematic/verdicts.md`, "The h7 Seed stack front panel drawing").
+
+What it binds: plan 3 decision 6 left the width unfixed until this verdict; it is now 26 HP (131.73 mm), the narrowest
+width the arranger placed (`circuits/h7-seed-stack/panel/arrangement.ts`), and the positions there are the panel's.
+What it does not bind: the criteria's open questions Q1-Q6, and the paper check of the printed bars, both still his.
+

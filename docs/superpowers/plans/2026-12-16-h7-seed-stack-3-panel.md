@@ -344,15 +344,17 @@ placed by `tools/stack/panel-labels.ts`.
 
 ### Task 7: The owner's verdict on the panel drawing
 
-- [ ] **Step 1:** Render the committed PDF to PNG (`pdftoppm -r 300`), record the board file's, the PDF's, the DXF's and the
+- [x] **Step 1:** Render the committed PDF to PNG (`pdftoppm -r 300`), record the board file's, the PDF's, the DXF's and the
   render's sha256, and send the PNG alone with only the question *"What is your verdict on this front panel drawing for
   the h7 Seed stack, at <hp> HP?"*
-- [ ] **Step 2:** Record his words verbatim in `docs/schematic/verdicts.md` against those four sha256s. A change he asks for
+- [x] **Step 2:** Record his words verbatim in `docs/schematic/verdicts.md` against those four sha256s. A change he asks for
   goes to the file that owns it (a rule or zone back through Task 4's review and approval; a legend or label through Task
   6), and the drawing goes back to him.
-- [ ] **Step 3:** On approval, record the width in `decisions.md` ("Panel width", fixed by his verdict) and in
+- [x] **Step 3:** On approval, record the width in `decisions.md` ("Panel width", fixed by his verdict) and in
   `docs/known-gaps.md` with his words.
-- [ ] **Step 4: Commit and push.**
+- [x] **Step 4: Commit and push.**
+
+*Done.* The owner, 2026-12-16: *"approved"*, on the drawing at 26 HP (G355, `docs/schematic/verdicts.md`).
 
 ### Task 8: The release record, and close
 

@@ -645,3 +645,10 @@ Who: controller rulings under plan 3's decisions 1-5, 8 and 9; the owner may rev
 - **Measured on the committed template.** The panel's top-left corner is at page (42.000, 17.700), within 0.0005. All 27
   circles (15 fixed, 6 pot, 6 button) are within 0.05 of the arrangement. All three bars are within 0.1 pt, tick to
   tick. Nothing lies outside the 12.7 margin. The paper check is the owner's: print it and measure the bars with a rule.
+
+Panel width (plan 3 Task 7, fixed by the owner's verdict)
+
+- **26 HP (131.73 mm)**, the owner, 2026-12-16, on the drawing at 26 HP: *"approved"* (G355; `docs/schematic/verdicts.md`).
+  It is the narrowest width the arranger placed, not a proof that no narrower panel exists. Plan 4 takes the poses in
+  `circuits/h7-seed-stack/panel/arrangement.ts` and the USB-C cable constraint there.
+
