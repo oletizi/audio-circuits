@@ -18,12 +18,21 @@ carrying the question held only *"What is your verdict on this layout of the com
 
 > *"looks good to me"*
 
+**Re-approved after the relay rename (2026-12-16, G351).** The relay's footprint moved into the project library
+(`Relay_THT:Relay_DPDT_Omron_G6K-2P-Y` became `h7_platform:Relay_DPDT_Omron_G6K-2P-Y`), which changed two bound inputs
+and nothing else: three lines of `model-partition.json` (`b5126746...` became `294f1f9d...`) and one key in the heights
+table, its value unchanged (`ac8884cc...` became `dc054bd3...`). Every other row, the board and every render shown, was
+unchanged, checked by sha256. No drawing was sent. The question, in plain text: *"Does your 2026-12-11 approval of the
+compact bench layout still stand now that the relay's footprint library is named `h7_platform` instead of `Relay_THT` in
+those two files?"* **The owner's words, verbatim:** *"approved"*. The table below carries the two new sha256s; the
+board in `runs/17/` still names the footprint `Relay_THT:`, as it did when shown.
+
 **What it binds:** docs/known-gaps.md G346. The table binds the inputs, the board, the run manifest and each render
 shown, as they were when the owner saw them (checked by sha256 against the record taken before sending).
 
 | role | path | sha256 |
 | --- | --- | --- |
-| model-partition | /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/model-partition.json | `b5126746e3703f7874333a931b5b6537ab97ea011e61b04f603935e1ca03e1ba` |
+| model-partition | /Users/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-bench/h7-seed-bench/model-partition.json | `294f1f9d21ca2b2aa4cba40163f72ca8647b7d55f05d3402962d04928ba6ff8b` |
 | kicad-pro | h7-seed-bench.kicad_pro | `63d5fe4a6fa00b4d91ae504b6895ff826330f2eb4c7856e9dd611b6dd96d03b5` |
 | kicad-dru | h7-seed-bench.kicad_dru | `39ef9a32dcaad6effe1c42a7c51c328730f611a915d0a478fa06c5c588bc2097` |
 | fab-floor | route-fab-floor.txt | `fa92d3ebba40f71f934b006dbb9dbfeb8ec8814c4091e8f9de6d922b2f1eb0b0` |
@@ -33,7 +42,7 @@ shown, as they were when the owner saw them (checked by sha256 against the recor
 | anchors | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/board-geometry.ts BOARD_GEOMETRY_SOURCE.bench.anchors+ownerPlaced | `5ffeb0a80b6657fcdeaf0e76cc951595f4090dea43f1395dd5b7398a689b5ffd` |
 | keepouts | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/board-geometry.ts BOARD_GEOMETRY_SOURCE.bench.keepouts | `6654de2d544c64441d8611f4efec772f4f56ecac8a2a82a385b906649e74db19` |
 | volumes | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.volumes | `bba854e6efe40f98226a0922994a60b7024d8d4cd46798f44f1987c523de5899` |
-| heights | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.heights | `ac8884ccf8a33b49b51dabcae1c924f44680f0ab481808e2a9f94e6979d5677b` |
+| heights | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.heights | `dc054bd3c36f7f23ef3999ecfa88308925a43538292ec80424880e2511ae6b63` |
 | bench-frame | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.bench | `f58f2eebbdb0f84606ceca6a7c2c82b6b69f61d91d923c70d26633e4aa61c436` |
 | population | /Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/layout-data.ts LAYOUT_DATA_SOURCE.bench.population | `8118b503b2087131689f500ca135d5d10699cb163f682a0e9e056f5c3c5a21ed` |
 | kicad-pcb | runs/17/final/h7-seed-bench.kicad_pcb | `3942d13a91936f9fbeff6fcbe2887884806e76975c899210cc27b0cbb65f0134` |
