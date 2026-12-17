@@ -916,7 +916,8 @@ Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and 
 digital socket (2 x 30), and every column reference below (the boundary at columns 13/14, USB data at columns 14-16,
 J38 carrying VREF_A, the header strip's contents and every zone placed against them) describes the old 2 x 20 / 2 x 19
 header. The header arrangement and every zone are redrafted on the new pinout once the owner has given it a verdict;
-until then these rulings record what was decided on the old header and bind nothing on the new one.
+until then the rulings that depend on the header's columns or pose record what was decided on the old header and
+bind nothing on the new one. The Seed's socket pose and the Seed's own ruling do not depend on the bus and stand.
 
 - **The Seed board's sockets are locked** at the drafter's proposed pose: J1 at (50.0, 27.24), rotation 90. J2 follows
   at (98.26, 12.0), rotation 270, by the bench's `benchSocketPoses`, and `checkBenchSocketPair` holds the pair. The
