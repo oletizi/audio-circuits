@@ -5665,3 +5665,10 @@ it accepted industry practice to pair different high frequency lines next to eac
 ground on one side only (V_COIL beside the Seed's pair, the CC lines beside the panel socket's) where the usual connector
 pattern is ground, signal, signal, ground, and asked whether to put a ground on both sides of each USB pair, he
 answered, verbatim: *"yes"*. That drawing is not approved; the revised pinout goes back to him.
+
+**Added the same day.** The owner, verbatim: *"also, shouldn't we pair audio pins with ground pins?"* Offered option A
+(each audio signal's pin across the row is its own ground, so on a ribbon extender every audio wire has ground on both
+sides; along the row a signal sits beside the other channel of the same stage, never an input beside an output; the
+audio socket grows to about 2 x 14), option B (a checkerboard: ground on every side on the header, but signals beside
+each other on a ribbon), or isolation on both at about twice the length, with A recommended, he answered, verbatim:
+*"your recommendation"*. So option A.
