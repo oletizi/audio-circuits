@@ -8,7 +8,7 @@ import { rail3v3Budget } from "../../circuits/h7-seed-bench/supplies.ts"
 import { AUDIO_SUPPLIES, BUS_HEADER, BUS_PINS, NET_CLASSES, RAIL_AMPS, BUS_HEADER_PARTS, SWITCHED_CURRENT_SUPPLIES } from "../../circuits/h7-seed-stack/bus.ts"
 import { boardOf } from "../../circuits/h7-seed-stack/ownership.ts"
 import { h7SeedStack } from "../../circuits/h7-seed-stack/stack.ts"
-import { busRuleViolations, neighbourPins, netsBesideAudio, pinPlace, usbPartner } from "../../tools/stack/bus-rules.ts"
+import { busRuleViolations, neighbourPins, pinPlace, usbPartner } from "../../tools/stack/bus-rules.ts"
 import type { BusPin } from "../../tools/stack/bus-rules.ts"
 import { crossingNets } from "../../tools/stack/crossing-nets.ts"
 
@@ -17,6 +17,7 @@ const crossing0 = crossingFor(0)
 const violations = (pins: readonly BusPin[], k = 0) =>
   busRuleViolations({
     header: BUS_HEADER, pins, classes: NET_CLASSES, crossing: k === 0 ? crossing0 : crossingFor(k), railAmps: RAIL_AMPS, audioSupplies: AUDIO_SUPPLIES,
+    switchedSupplies: SWITCHED_CURRENT_SUPPLIES,
   })
 const without = (net: string): BusPin[] => BUS_PINS.map((p) => (p.net === net ? { pin: p.pin, net: null } : p))
 /** The pinout with the nets on bus pins `a` and `b` exchanged. */
@@ -66,8 +67,12 @@ describe("the h7 Seed stack bus", () => {
       `pin 1 (part 1 pin 1, an audio part) carries "io_USB_C_DP" (switching), which is not an audio net, an audio supply or ground; ` +
         "G360 keeps the audio socket to those so that nothing but audio and its references shares it with the audio lines. Move it to a part that is not audio",
     )
+    // V_COIL (switched current) onto audio pin 3, beside audio pin 1: refused by the audio-part rule, the check that
+    // stands where netsBesideAudio did (see the note at the end of this file).
+    const coil = violations(swap(3, pinOf("V_COIL")))
+    expect(coil.some((m) => m.startsWith('pin 3 (part 1 pin 3, an audio part) carries "V_COIL" (supply)'))).toBe(true)
     // And a reserved spare on the audio part is refused too: its future net is unknown.
-    const spare = violations(swap(pinOf("VREF_A"), BUS_PINS.length))
+    const spare = violations(swap(pinOf("VA_PROTO"), BUS_PINS.length))
     expect(spare.some((m) => m.includes("is a reserved spare; a spare's future net is unknown"))).toBe(true)
   })
 
@@ -77,10 +82,30 @@ describe("the h7 Seed stack bus", () => {
     expect(ordering(BUS_PINS)).toEqual([])
     // Negative control, digital part: RELAY_EN exchanged with POS1, which puts a switching net in the column facing the audio socket.
     const digital = ordering(swap(pinOf("POS1"), pinOf("RELAY_EN")))
-    expect(digital.some((m) => m.startsWith(`switching pin ${pinOf("POS1")} ("RELAY_EN")`))).toBe(true)
-    // Negative control, audio part: bypass_IN_TIP_L exchanged with VREF_A, which puts an audio signal in the facing column.
-    const audio = ordering(swap(pinOf("bypass_IN_TIP_L"), pinOf("VREF_A")))
-    expect(audio.some((m) => m.startsWith(`audio signal pin ${pinOf("VREF_A")} ("bypass_IN_TIP_L")`))).toBe(true)
+    expect(digital.some((m) => m.startsWith(`switching or switched-current pin ${pinOf("POS1")} ("RELAY_EN")`))).toBe(true)
+    // Negative control, digital part: V_COIL (switched current) exchanged with VREF_A, into the column facing the audio socket.
+    expect(BUS_HEADER_PARTS[1].facingEnd).toBe("first-column")
+    expect(pinPlace(pinOf("VREF_A"), BUS_HEADER)).toEqual({ part: 2, pin: 1, column: 1 })
+    const coil = ordering(swap(pinOf("VREF_A"), pinOf("V_COIL")))
+    expect(coil.some((m) => m.startsWith(`switching or switched-current pin ${pinOf("VREF_A")} ("V_COIL")`))).toBe(true)
+    // Negative control, audio part: bypass_IN_TIP_L exchanged with VA_PROTO, which puts an audio signal in the facing column.
+    const audio = ordering(swap(pinOf("bypass_IN_TIP_L"), pinOf("VA_PROTO")))
+    expect(audio.some((m) => m.startsWith(`audio signal pin ${pinOf("VA_PROTO")} ("bypass_IN_TIP_L")`))).toBe(true)
+  })
+
+  test("VREF_A is on the digital part, in the column facing the audio part, and not an audio supply", () => {
+    expect(AUDIO_SUPPLIES.has("VREF_A")).toBe(false)
+    for (const p of BUS_PINS.filter((x) => x.net === "VREF_A")) expect(pinPlace(p.pin, BUS_HEADER)?.column).toBe(1)
+    expect(BUS_PINS.filter((x) => x.net === "VREF_A").map((p) => partOfPin(p.pin))).toEqual([2, 2])
+  })
+
+  test("each part has its own grounds for the rails it carries; a part stripped to one ground is refused", () => {
+    for (const part of [1, 2]) {
+      expect(BUS_PINS.filter((p) => partOfPin(p.pin) === part && p.net === "GND").length).toBeGreaterThanOrEqual(2)
+    }
+    // Negative control: the digital part's two grounds at column 17 become reserved, leaving it the one at column 9.
+    const stripped = BUS_PINS.map((p) => (partOfPin(p.pin) === 2 && p.net === "GND" && pinPlace(p.pin, BUS_HEADER)?.column !== 9 ? { pin: p.pin, net: null } : p))
+    expect(violations(stripped).some((m) => m.startsWith('part 2 has 1 ground pin and carries "power_VIN_JACK"'))).toBe(true)
   })
 
   test("the USB rule finds both data pairs by its naming convention", () => {
@@ -131,14 +156,9 @@ describe("the h7 Seed stack bus", () => {
     expect(branches).toBeCloseTo(rail3v3Budget().faultedA, 12)
   })
 
-  test("no switched-current supply is header-adjacent to an audio pin, and a swap onto one is caught", () => {
-    const check = (pins: readonly BusPin[]) =>
-      netsBesideAudio({ header: BUS_HEADER, pins, classes: NET_CLASSES, nets: SWITCHED_CURRENT_SUPPLIES })
-    for (const net of SWITCHED_CURRENT_SUPPLIES) expect(BUS_PINS.some((p) => p.net === net)).toBe(true)
-    expect(check(BUS_PINS)).toEqual([])
-    // Negative control: V_COIL on pin 3, beside audio pin 1 (bypass_IN_TIP_L).
-    expect(BUS_PINS[0].net).toBe("bypass_IN_TIP_L")
-    const swapped = BUS_PINS.map((p) => (p.pin === 3 ? { pin: 3, net: "V_COIL" } : p))
-    expect(check(swapped).length).toBeGreaterThan(0)
-  })
+  // No netsBesideAudio check here. The pinout is split by function: no supply outside AUDIO_SUPPLIES may sit on the audio
+  // part (the audio-part rule refuses it), and adjacency stops at the part, so a switched-current supply beside an audio
+  // pin is refused by that rule first and netsBesideAudio could never be the only check to catch it. The switched-current
+  // supplies are held instead by the ordering rule (switchedSupplies), whose V_COIL control is above.
+
 })

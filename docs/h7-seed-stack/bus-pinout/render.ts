@@ -15,7 +15,7 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, NET_CLASSES, busPinPlacement } from "../../../circuits/h7-seed-stack/bus.ts"
+import { BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, NET_CLASSES, OWNER_ORDERING_WORDS, busPinPlacement } from "../../../circuits/h7-seed-stack/bus.ts"
 import type { BusLineClass } from "../../../tools/stack/bus-rules.ts"
 import { NET_DESCRIPTIONS } from "./descriptions.ts"
 
@@ -27,7 +27,12 @@ const BOX_GAP = 10
 const ROW_H = 46
 const PART_GAP = 60
 const MARGIN = 30
-const TOP = 260
+/** The note under the title: one line each, 22 apart, from y 66. */
+const NOTE_LINE_H = 22
+const NOTE_LINES = 4
+/** How far the key and the parts sit below where they sat with a one-line note. */
+const NOTE_SHIFT = (NOTE_LINES - 1) * NOTE_LINE_H
+const TOP = 260 + NOTE_SHIFT
 /** The band above and below a part's pins where its facing end is marked. */
 const FACE_H = 44
 const PART_W = 2 * LABEL_W + 2 * BOX + BOX_GAP
@@ -136,7 +141,7 @@ function partSvg(partIndex: number, originX: number): string {
 function keySvg(width: number): string {
   const entries: string[] = []
   let x = MARGIN
-  const y = 104
+  const y = 104 + NOTE_SHIFT
   for (const c of CLASS_ORDER) {
     const s = CLASS_STYLES[c]
     entries.push(
@@ -158,6 +163,24 @@ function keySvg(width: number): string {
   )
 }
 
+const endName = (i: number): string =>
+  BUS_HEADER_PARTS[i].facingEnd === "first-column" ? `the ${roleName(i)}'s column 1` : `the ${roleName(i)}'s last column`
+
+/** The note under the title: what is drawn, which ends face, the reading it rests on, and why grounds are where they are. */
+function noteLines(): readonly string[] {
+  if (BUS_HEADER_PARTS.length !== 2) {
+    throw new Error(`pinout render: the note names two facing ends, and the header has ${BUS_HEADER_PARTS.length} parts; rewrite the note before rendering this header`)
+  }
+  const lines = [
+    `The header as seen from the front of a board: ${BUS_HEADER_PARTS.length} sockets split by function, ${BUS_HEADER.rows} pins across; each socket's pin 1 is the square pin at its top. Each board carries every pin.`,
+    `A black bar marks the end of each socket that faces the other: ${endName(0)} faces ${endName(1)}. The sockets' poses on the boards are not fixed yet.`,
+    `This is a reading of the owner's "${OWNER_ORDERING_WORDS}": audio signals and switching pins at the far ends, supplies and slow pins toward the facing ends.`,
+    "Grounds sit among the audio signals, not toward the facing end, because each audio pin needs a ground beside it.",
+  ]
+  if (lines.length !== NOTE_LINES) throw new Error(`pinout render: the note has ${lines.length} lines and NOTE_LINES says ${NOTE_LINES}; make them agree so the key clears it`)
+  return lines
+}
+
 export function renderPinoutSvg(): string {
   const width = 2 * MARGIN + BUS_HEADER_PARTS.length * PART_W + (BUS_HEADER_PARTS.length - 1) * PART_GAP
   const tallest = Math.max(...BUS_HEADER_PARTS.map((p) => p.columns))
@@ -165,7 +188,9 @@ export function renderPinoutSvg(): string {
   const body: string[] = [
     `<rect width="${width}" height="${height}" fill="#ffffff"/>`,
     `<text x="${MARGIN}" y="40" font-size="28" font-weight="bold" fill="#000000" ${FONT}>h7 Seed stack: bus header pinout</text>`,
-    `<text x="${MARGIN}" y="66" font-size="16" fill="#000000" ${FONT}>The header as seen from the front of a board: ${BUS_HEADER_PARTS.length} sockets split by function, ${BUS_HEADER.rows} pins across; each socket's pin 1 is the square pin at its top. A black bar marks the end of each socket that faces the other. Each board carries every pin.</text>`,
+    ...noteLines().map(
+      (line, i) => `<text class="note" x="${MARGIN}" y="${66 + i * NOTE_LINE_H}" font-size="16" fill="#000000" ${FONT}>${esc(line)}</text>`,
+    ),
   ]
   body.push(keySvg(width))
   BUS_HEADER_PARTS.forEach((_, i) => body.push(partSvg(i, MARGIN + i * (PART_W + PART_GAP))))

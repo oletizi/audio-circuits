@@ -65,9 +65,9 @@ describe("every stack board's drawing network is accepted by the page tools", ()
     })
   }
 
-  test("the header parts draw on Conn_02x11_Odd_Even and Conn_02x29_Odd_Even, whose pins on disk are the model's", () => {
+  test("the header parts draw on Conn_02x10_Odd_Even and Conn_02x30_Odd_Even, whose pins on disk are the model's", () => {
     const n = drawnBoardNetwork("seed")
-    const symbols = ["Connector_Generic:Conn_02x11_Odd_Even", "Connector_Generic:Conn_02x29_Odd_Even"]
+    const symbols = ["Connector_Generic:Conn_02x10_Odd_Even", "Connector_Generic:Conn_02x30_Odd_Even"]
     symbols.forEach((symbol, i) => {
       const header = n.components.find((c) => c.id === `bus_seed_${i + 1}`)
       expect(header?.part?.symbol).toBe(symbol)

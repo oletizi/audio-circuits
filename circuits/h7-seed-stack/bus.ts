@@ -15,11 +15,13 @@
  * - `NET_CLASSES`: each bus net's class, a hand-written table chosen by judgement; the non-obvious calls are reasoned in
  *   CR-STACK-BUS.
  * - `AUDIO_SUPPLIES`: the supply and reference nets the audio socket may carry besides audio nets and ground.
+ * - `SWITCHED_CURRENT_SUPPLIES`: supply nets that carry switched current, ordered with the switching nets.
  * - `RAIL_AMPS`: each supply and ground net's current, from the bench's own figures (`../h7-seed-bench/supplies.ts`,
  *   and for VREF_A `../h7-seed-bench/pin21.ts`), each calculation stated beside it.
  *
  * `tests/circuits/h7-seed-stack-bus.test.ts` holds it to `busRuleViolations` (`tools/stack/bus-rules.ts`) for every
  * control fit, and holds each part's column count at the least the rules allow, with four spares on the digital part.
+ * CR-STACK-BUS records each call made here, with its cost if wrong.
  */
 import type { BusHeader, BusHeaderPart, BusLineClass, BusPin } from "../../tools/stack/bus-rules.ts"
 import { pinPlace } from "../../tools/stack/bus-rules.ts"
@@ -40,9 +42,12 @@ const SAMTEC_F212 =
  * supplies, switching, spares. The sockets' poses are not fixed yet (plan 4 Task 5 waits on this pinout); a layout
  * orients each socket with its facing end toward the other.
  */
+/** The owner's words the facing ends read, verbatim (G360's addendum). */
+export const OWNER_ORDERING_WORDS =
+  "put the switching pins and the audio pins to the end of their respective rows. that will allow maximum separation"
+
 const FACING_SOURCE =
-  "owner, G360 addendum: \"put the switching pins and the audio pins to the end of their respective rows. that will " +
-  "allow maximum separation\"; reading: the audio part's last column and the digital part's column 1 face each other"
+  `owner, G360 addendum: "${OWNER_ORDERING_WORDS}"; reading: the audio part's last column and the digital part's column 1 face each other`
 
 /**
  * The header's two parts, in bus-pin order. Part 1 (J38) is the audio socket, part 2 (J39) the digital socket. Each is
@@ -52,17 +57,17 @@ const FACING_SOURCE =
  */
 export const BUS_HEADER_PARTS = [
   {
-    mpn: "ESQ-111-14-G-D",
-    columns: 11,
-    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x11_P2.54mm_Vertical",
+    mpn: "ESQ-110-14-G-D",
+    columns: 10,
+    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x10_P2.54mm_Vertical",
     role: "audio",
     facingEnd: "last-column",
     facingSource: FACING_SOURCE,
   },
   {
-    mpn: "ESQ-129-14-G-D",
-    columns: 29,
-    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x29_P2.54mm_Vertical",
+    mpn: "ESQ-130-14-G-D",
+    columns: 30,
+    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x30_P2.54mm_Vertical",
     role: "digital",
     facingEnd: "first-column",
     facingSource: FACING_SOURCE,
@@ -83,16 +88,21 @@ export const BUS_HEADER: BusHeader = {
   source: SAMTEC_F212,
 }
 
-/** The audio socket's supply and reference nets (G360's "the audio supplies"): VMID_PROTO is audio by class. */
-export const AUDIO_SUPPLIES: ReadonlySet<string> = new Set(["VA_PROTO", "VREF_A", "VMID_PROTO"])
+/**
+ * The audio socket's supply and reference nets (G360's "the audio supplies"): VA_PROTO, the op-amps' supply, and
+ * VMID_PROTO, the bias the audio rides on (audio by class, a supply by placement). VREF_A is not one: its loads are the
+ * pot tops, the expression op-amp, EXPR_DETECT and the HW_REV divider, all on the digital socket (CR-STACK-BUS).
+ */
+export const AUDIO_SUPPLIES: ReadonlySet<string> = new Set(["VA_PROTO", "VMID_PROTO"])
 
 /**
- * The audio socket, columns in order, each [odd pin, even pin]; column 1 is the far end, column 11 faces the digital
+ * The audio socket, columns in order, each [odd pin, even pin]; column 1 is the far end, column 10 faces the digital
  * socket. Columns 1-8 carry the twelve audio signals with four grounds among them, each signal beside a ground: every
- * ground but the column-1 one has three signals beside it, the least ground count the twelve allow. The signals run
- * inputs first (jack, relay to stage, stage to Seed) then outputs in the same order back, so the one input beside an
- * output is SEED_AUDIO_IN_R beside SEED_AUDIO_OUT_L, opposite channels. Column 9 is VMID_PROTO with its ground, then
- * VA_PROTO and VREF_A, the facing end.
+ * ground but the column-1 one has three signals beside it, the least ground count the twelve allow. The grounds sit
+ * among the signals, not gathered toward the digital side, because each audio pin needs a ground beside it. The signals
+ * run inputs first (jack, relay to stage, stage to Seed) then outputs in the same order back, so the one input beside
+ * an output is SEED_AUDIO_IN_R beside SEED_AUDIO_OUT_L, opposite channels. Column 9 is VMID_PROTO with its ground, and
+ * column 10, the facing end, VA_PROTO.
  */
 const AUDIO_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
   ["bypass_IN_TIP_L", "GND"],
@@ -105,17 +115,17 @@ const AUDIO_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
   ["bypass_OUT_JACK_R", "bypass_OUT_JACK_L"],
   ["VMID_PROTO", "GND"],
   ["VA_PROTO", "VA_PROTO"],
-  ["VREF_A", "VREF_A"],
 ]
 
 /**
- * The digital socket, columns in order; column 1 faces the audio socket. Slow nets first, then the supplies (the
- * steady ones before V_LED, V_MIDI and V_COIL, which carry switched current), then the switching nets, then the four
- * reserved spares at the far end. The USB block keeps each pair across one column and both pairs' grounds between
+ * The digital socket, columns in order; column 1 faces the audio socket. VREF_A first, beside the slow nets it feeds,
+ * then the slow nets, then the steady supplies, then V_LED, V_MIDI and V_COIL (switched current, ordered with the
+ * switching nets), then the switching nets, then the four reserved spares at the far end. The USB block keeps each pair across one column and both pairs' grounds between
  * them, so on a ribbon too the pairs lie on neighbouring conductors and do not interleave. The one ground left over
  * after the USB block sits beside USB_VBUS_SENSE at the end of the slow nets.
  */
 const DIGITAL_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
+  ["VREF_A", "VREF_A"],
   ["POS1", "POS2"],
   ["POS3", "POS4"],
   ["POS5", "POS6"],
@@ -204,8 +214,9 @@ export const NET_CLASSES: Readonly<Record<string, BusLineClass>> = {
 /**
  * Supply nets that carry switched current although `NET_CLASSES` draws them as supply: V_COIL feeds the relay coils (and
  * returns each coil's flyback clamp), V_LED feeds the LEDs the MOSFETs switch, V_MIDI feeds the MIDI output driver and
- * the MIDI buffer and receiver. They are not reclassified because the pinout drawing colours each pin by its class; the
- * bus test holds none of them header-adjacent to an audio pin (`netsBesideAudio`, `tools/stack/bus-rules.ts`).
+ * the MIDI buffer and receiver. They are not reclassified because the pinout drawing colours each pin by its class.
+ * The bus rules keep them off the audio part (no supply outside `AUDIO_SUPPLIES` may be there) and order them with the
+ * switching nets, at the digital part's far end (`switchedSupplies`, `tools/stack/bus-rules.ts`).
  */
 export const SWITCHED_CURRENT_SUPPLIES: ReadonlySet<string> = new Set(["V_COIL", "V_LED", "V_MIDI"])
 

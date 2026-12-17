@@ -229,8 +229,15 @@ CR-STACK-BUS
 
 What: the bus header, its pinout, each bus net's class and each supply and ground net's current, in one file,
 `circuits/h7-seed-stack/bus.ts` (plan 1 Task 5). `tools/stack/bus-rules.ts` checks a pinout against the spec's rules;
-`tests/circuits/h7-seed-stack-bus.test.ts` holds the bus file to them for every control fit, holds the column count at
-the least the rules allow with four reserved spares, and runs review issue 41's three controls.
+`tests/circuits/h7-seed-stack-bus.test.ts` holds the bus file to them for every control fit, holds each part's column
+count at the least the rules allow (four reserved spares on the digital part), and runs review issue 41's three
+controls and a negative control for each G360 rule.
+
+**Amended 2026-12-17 for G360 (the bus split by function), and again after the round 2 review.** The first version had
+one 2 x 39 field cut into ESQ-120 + ESQ-119 at column 20 only because ESQ stops at 36 per row, which put USB, CC, VBUS,
+the shield and the expression nets on the audio socket. The passages below that described it are corrected in place,
+and the calls G360 needed are under "The split by function (G360)". G349's approval and G350 do not hold for the new
+pinout; it goes to the owner as a drawing (`docs/h7-seed-stack/bus-pinout/pinout.png`).
 
 Who: the implementer, under the spec's section "The bus" (approach A, the owner's pick) and the plan's pinout rules. The
 owner may override any choice.
@@ -243,10 +250,16 @@ Why, and what was read where:
   or timed out). It gives 2.54 mm pitch, row option -D double row, 01 thru 36 pins per row, and lists lead style -14 as
   the "PC/104 J1/P1 'Stackthrough' Connectors" part (ESQ-132-14-G-D). Its current rating table gives, with six positions
   (2 x 3) powered, 6.9 A at 20 C down to 3.5 A at 95 C ambient; the 95 C row is the figure used.
-- Two parts, end to end. The least column count the rules allow (the test computes it) is more than F-212's 36 per row,
-  so the header is ESQ-120-14-G-D followed by ESQ-119-14-G-D (`BUS_HEADER_PARTS`). The rules number them as one header;
-  the test holds every audio and USB data pin's ground to its own part, so nothing relies on a neighbour across the gap.
-  The gap is treated as adjacency by the rules, which only makes the switching-beside-audio rule stricter there.
+- Two parts, split by function (G360): J38, ESQ-110-14-G-D (2 x 10), the audio socket, and J39, ESQ-130-14-G-D
+  (2 x 30), the digital socket (`BUS_HEADER_PARTS`). Each is the least column count the rules allow for its contents
+  (the test computes both), and each is within F-212's 36 per row. Bus pins are numbered across the parts, J38's 1-20
+  first and J39's 21-80 after, each part numbering its own pins from 1 (`busPinPlacement`). **The gap between the parts
+  is not adjacency:** `neighbourPins` stops at the part, so every rule that needs a neighbour (a ground beside an audio
+  or USB data pin, no switching beside audio) finds it on the pin's own part or not at all.
+  - **Unconfirmed: whether ESQ is sold at 10 and 30 positions per row in the -14 lead style.** F-212 lists 01 thru 36,
+    and (as the round 2 reviewer quotes it; not re-read by this writer) "Some lengths, styles and options are
+    non-standard, non-returnable". Cost if wrong: a part of the next stocked length with its end pins reserved, or a
+    re-sized pinout; the footprints and every drawn page change either way.
 - Supply currents. From `circuits/h7-seed-bench/supplies.ts`: VA_PROTO is `railVaBudget().totalA`; V_COIL, V_LED,
   V_MIDI and 3V3_PU are `rail3v3Loads()` grouped by the 0 ohm link each load sits behind (`BRANCH_OF_3V3_LOAD`), each at
   its faulted figure, and the test holds the four to `rail3v3Budget().faultedA` so no load is dropped or counted twice.
@@ -281,21 +294,64 @@ Classes that are not obvious, with the reason:
 The USB pair rule recognises a data net by its name ending in `_DP` or `_DM`; the bus test holds that it finds exactly
 the two pairs on this bus (the Seed's USB_DP/USB_DM and the receptacle's io_USB_C_DP/io_USB_C_DM).
 
-Cost if wrong: a mis-classed net could sit beside an audio line and couple noise into it on the built stack; a current
-taken low could leave a rail on too few pins. Both are found by measuring the first stack's noise floor and rail drop
+The split by function (G360), each call with its reason and its cost if wrong:
+
+- **The audio part carries only audio-class nets, `AUDIO_SUPPLIES` and ground.** `busRuleViolations` refuses anything
+  else on a part marked `audio`, naming the net and its class. `AUDIO_SUPPLIES` is VA_PROTO (the op-amps' supply) and
+  VMID_PROTO. Cost if wrong: a net the owner counts as audio supply is refused there, and moves by one edit.
+- **VMID_PROTO is an audio supply for placement and audio by class.** It is the bias every audio stage rides on, so it
+  keeps the audio rule's ground beside it and its no-switching neighbour, and the ordering puts it in the near group
+  with VA_PROTO, toward the digital socket, the end G360's reading gives the audio supplies.
+- **VREF_A moved to the digital socket** (controller's ruling, round 2 review S2). Nothing in the repository says it
+  supplies audio. Its loads are the pot tops, the expression op-amp, EXPR_DETECT and the HW_REV divider
+  (`docs/h7-seed-stack/bus-pinout/descriptions.ts`, from the model), all of which meet the digital socket's slow nets.
+  It sits in J39's column 1, the end facing J38, beside the POS nets it feeds. That let J38 shrink from 11 columns to
+  10. Cost if wrong: if an audio stage is found to load VREF_A, it moves back and J38 grows a column.
+- **The switched-current supplies are ordered with the switching nets.** V_COIL, V_LED and V_MIDI keep the supply class
+  (the drawing colours by class) and are named in `SWITCHED_CURRENT_SUPPLIES`; the ordering rule puts them in the far
+  group (`switchedSupplies`). The audio-part rule keeps them off J38, so the separate `netsBesideAudio` guard can no
+  longer be the only check to catch one beside an audio pin, and the bus test no longer runs it.
+- **The reserved spares are on the digital part, at its far end.** A spare's future net is unknown, so the audio-part
+  rule refuses one on J38. Cost if wrong: a future audio net needs J38 to grow a column.
+- **The facing ends.** The owner, G360's addendum: *"put the switching pins and the audio pins to the end of their
+  respective rows. that will allow maximum separation"*. Reading used, stated on the drawing for the owner to correct:
+  J38's last column faces J39 and J39's column 1 faces J38 (`facingEnd` in `bus.ts`). On J38 every audio signal is
+  more columns from the facing end than every audio supply; on J39 every switching or switched-current pin is farther
+  than every slow or other supply pin. Ground and reserved pins are in neither group. The sockets' poses on the boards
+  are not fixed yet; a layout orients each with its facing end toward the other. Cost if wrong: the order reverses or
+  the groups move, one edit in `bus.ts` and a new drawing.
+- **The grounds sit among the audio signals, not gathered toward the digital side.** This departs from G360's recorded
+  reading ("the audio supplies and grounds toward the digital side"), because the ground-beside-audio rule needs a
+  ground beside each of the twelve signals: four grounds in J38's columns 1-8, each but the first beside three signals,
+  the least count the rule allows. One more ground sits beside VMID_PROTO in column 9.
+- **Signal order on J38:** inputs first (jack, relay to stage, stage to Seed), then outputs in the same order back.
+  The grounds make the audio pins one chain, so one input must sit beside one output: SEED_AUDIO_IN_R beside
+  SEED_AUDIO_OUT_L, opposite channels. The first pinout's same-channel pairs (parked below) are gone.
+- **The USB block on J39** is USB_DP/USB_DM, GND/GND, io_USB_C_DP/io_USB_C_DM: each pair across one column, both pairs'
+  grounds between them, so on a ribbon too the pairs lie on neighbouring conductors and do not interleave. The ribbon
+  finding below stays open for J38's audio pins.
+- **Ground count, per part as well as overall.** The header-wide rule sizes GND by its current over the whole header.
+  A second rule holds each part that carries a supply to at least two grounds of its own, and to enough for the largest
+  supply current on it, because a rail's return has no path through the other socket. J38 has five and J39 three.
+
+Cost if wrong (the classes and currents): a mis-classed net could sit beside an audio line and couple noise into it on
+the built stack; a current taken low could leave a rail on too few pins. Both are found by measuring the first stack's noise floor and rail drop
 at the header, and either is fixed by moving pins in `bus.ts`, which every board reads.
 
 Open: F-212's current table is headed "ESW mated with TSW". ESQ is the same series' square-tail type, and the sheet
 states no separate figure for ESQ mated with ESQ, the stacking case; the newer sheet (F-226) could not be fetched. The
-per-pin figure should be confirmed against Samtec's current sheet before the boards are laid out, and if that sheet
-offers more than 36 positions per row, a single part replaces the two.
+per-pin figure should be confirmed against Samtec's current sheet before the boards are laid out. (This note once said
+a sheet offering more than 36 per row would let one part replace the two; G360 splits the header by function, so it
+stays two parts whatever the row limit.)
 
 CR-STACK-BUS, header footprints and open nets (plan 1 Task 6)
-- Each board's header is two connector components, `bus_<board>_1` and `bus_<board>_2`, one per Samtec part (ESQ-120 and
-  ESQ-119), numbered in each part's own pins through `busPinPlacement` in `circuits/h7-seed-stack/bus.ts`. The extender
+- Each board's header is two connector components, `bus_<board>_1` and `bus_<board>_2`, one per Samtec part (ESQ-110, the
+  audio socket J38, and ESQ-130, the digital socket J39; G360), numbered in each part's own pins through `busPinPlacement` in `circuits/h7-seed-stack/bus.ts`. The extender
   carries the same two at each end.
 - Footprint substitution: KiCad ships no Samtec ESQ stackthrough footprint, so the parts use
-  `Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical` and `...PinSocket_2x19_P2.54mm_Vertical`. They stand for
+  `Connector_PinSocket_2.54mm:PinSocket_2x10_P2.54mm_Vertical` and `...PinSocket_2x30_P2.54mm_Vertical` (both checked on
+  disk in KiCad 10.0.9's library, with the symbols `Connector_Generic:Conn_02x10_Odd_Even` and `Conn_02x30_Odd_Even`;
+  they replaced the 2x20 and 2x19 of the first pinout). They stand for
   the ESQ pad field only (pad count, 2.54 mm pitch, numbering), not its body or leads. The layout plan must confirm the ESQ
   hole size against Samtec's drawing before any board is drawn on it.
 - Single-pin nets: USB_EN_N, CODEC_DOUT, CODEC_DIN, CODEC_LRCK and CODEC_BCK have one pin in the bench rig already (on the
@@ -314,12 +370,14 @@ CR-STACK-BUS, the extender and parked observations (final review of plan 1)
   first stack's noise measurement should be taken with and without the extender.
 - Ruling: the extender passes reserved positions through. A ribbon carries every conductor and nothing drives the
   reserved ones; each position is its own net `bus_pin_<n>` (`busExtender` in `circuits/h7-seed-stack/boards.ts`).
-- Parked: SEED_AUDIO_IN_L sits beside SEED_AUDIO_OUT_L, and SEED_AUDIO_OUT_R beside FX_OUT_R: an output beside an input
-  of the same channel. Audio beside audio is allowed by the rules; note it at the first noise measurement.
+- Parked, then cleared by the split (G360): under the old pinout SEED_AUDIO_IN_L sat beside SEED_AUDIO_OUT_L, and
+  SEED_AUDIO_OUT_R beside FX_OUT_R. Under the split pinout the one input beside an output is SEED_AUDIO_IN_R beside
+  SEED_AUDIO_OUT_L, opposite channels; note it at the first noise measurement.
 - Carried to the rig plan: "no board restates the pinout" becomes checkable once the rig reads `bus.ts`; the rig plan
   must check it (a test that the rig's pin map comes from `bus.ts`).
 - Switched-current supplies: V_COIL, V_LED and V_MIDI stay in the supply class (the drawing colours by class) and are
-  held away from audio pins by `SWITCHED_CURRENT_SUPPLIES` and `netsBesideAudio`.
+  held away from audio pins by the split (G360): the audio-part rule keeps them off the audio socket, and the ordering
+  rule puts them in the digital socket's far group with the switching nets (`SWITCHED_CURRENT_SUPPLIES`).
 
 CR-STACK-ROOT-BUS-PASS-THROUGH-ERC (plan 2 Task 4)
 

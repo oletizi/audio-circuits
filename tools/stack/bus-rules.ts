@@ -17,6 +17,9 @@
  * - every audio pin has a ground pin beside it, and no switching pin beside it, within its own part;
  * - every supply net and every ground net is on at least two pins and on at least ceil(amps / amps_per_pin), its
  *   current stated in `railAmps` (a missing current refuses, not defaulted);
+ * - on a header of more than one part, each part that carries a supply has at least two ground pins of its own and at
+ *   least ceil(amps / amps_per_pin) for the largest supply current on it, so the return of every rail a part carries
+ *   has a path on that part (the header-wide count above does not see where the grounds are);
  * - USB data pairs sit on neighbouring pins, each with a ground pin beside it. A USB data net is recognised by its name:
  *   one ending in `_DP` or `_DM` (for example `USB_DP`, `io_USB_C_DM`), its partner the same name with the other suffix.
  *   The interface carries no pair list, so the name is the convention; a data net named otherwise is not checked as a
@@ -27,8 +30,9 @@
  * - (G360, the owner's "put the switching pins and the audio pins to the end of their respective rows") on a part whose
  *   `facingEnd` is set, the far group sits farther from that end than the near group, counted in columns. On an audio
  *   part the far group is its audio signals (audio class, not in `audioSupplies`) and the near group `audioSupplies`; on
- *   any other part the far group is its switching nets and the near group its slow and supply nets. Ground and reserved
- *   pins belong to neither group and may sit anywhere.
+ *   any other part the far group is its switching nets and the `switchedSupplies` (supply nets that carry switched
+ *   current), and the near group its slow nets and its other supplies. Ground and reserved pins belong to neither group
+ *   and may sit anywhere.
  */
 import type { CrossingNet } from "./crossing-nets.ts"
 
@@ -68,6 +72,8 @@ export interface BusRuleArgs {
   railAmps: Readonly<Record<string, number>>
   /** The supply nets an audio part may carry besides audio-class nets and ground; empty where no part is audio. */
   audioSupplies: ReadonlySet<string>
+  /** Supply nets that carry switched current: the ordering rule puts them with the switching nets. */
+  switchedSupplies: ReadonlySet<string>
 }
 
 /** Every pin of the header, all parts together. */
@@ -132,7 +138,7 @@ function numberingViolations(header: BusHeader, pins: readonly BusPin[]): string
 }
 
 export function busRuleViolations(args: BusRuleArgs): readonly string[] {
-  const { header, pins, classes, crossing, railAmps, audioSupplies } = args
+  const { header, pins, classes, crossing, railAmps, audioSupplies, switchedSupplies } = args
   const out = numberingViolations(header, pins)
 
   /** Pin number to net; with a pin numbered twice, the first entry stands (the duplicate is already reported). */
@@ -199,7 +205,8 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
     if (!beside) out.push(`USB pair "${net}" / "${partner}" is not on neighbouring pins`)
   }
   out.push(...audioPartViolations(header, netAt, classes, audioSupplies))
-  out.push(...orderingViolations(header, netAt, classes, audioSupplies))
+  out.push(...orderingViolations(header, netAt, classes, audioSupplies, switchedSupplies))
+  out.push(...partGroundViolations(header, netAt, classes, railAmps))
   return out
 }
 
@@ -238,6 +245,7 @@ function orderGroup(
   net: string | null,
   classes: Readonly<Record<string, BusLineClass>>,
   audioSupplies: ReadonlySet<string>,
+  switchedSupplies: ReadonlySet<string>,
 ): "near" | "far" | null {
   if (net === null) return null
   const cls = classes[net]
@@ -245,7 +253,7 @@ function orderGroup(
     if (audioSupplies.has(net)) return "near"
     return cls === "audio" ? "far" : null
   }
-  if (cls === "switching") return "far"
+  if (cls === "switching" || switchedSupplies.has(net)) return "far"
   return cls === "slow" || cls === "supply" ? "near" : null
 }
 
@@ -258,6 +266,7 @@ function orderingViolations(
   netAt: ReadonlyMap<number, string | null>,
   classes: Readonly<Record<string, BusLineClass>>,
   audioSupplies: ReadonlySet<string>,
+  switchedSupplies: ReadonlySet<string>,
 ): string[] {
   const out: string[] = []
   header.parts.forEach((part, i) => {
@@ -268,14 +277,14 @@ function orderingViolations(
     for (const [pin, net] of [...netAt.entries()].sort((a, b) => a[0] - b[0])) {
       const at = pinPlace(pin, header)
       if (at === null || at.part !== i + 1 || net === null) continue
-      const g = orderGroup(part, net, classes, audioSupplies)
+      const g = orderGroup(part, net, classes, audioSupplies, switchedSupplies)
       if (g === "near") near.push({ pin, net, d: distance(at.column) })
       if (g === "far") far.push({ pin, net, d: distance(at.column) })
     }
     if (near.length === 0) return
     const farthestNear = near.reduce((a, b) => (b.d > a.d ? b : a))
     const end = part.facingEnd === "first-column" ? "column 1" : `column ${part.columns}`
-    const farName = part.audio ? "audio signal" : "switching"
+    const farName = part.audio ? "audio signal" : "switching or switched-current"
     const nearName = part.audio ? "audio supply" : "slow or supply"
     for (const f of far) {
       if (f.d > farthestNear.d) continue
@@ -313,5 +322,39 @@ export function netsBesideAudio(args: {
       }
     }
   }
+  return out
+}
+
+/**
+ * On a header of more than one part: each part carrying a supply has its own ground pins, at least two and at least
+ * enough for the largest supply current on it (module comment). A supply with no stated current is already refused by
+ * the header-wide sizing, so it is skipped here rather than reported twice.
+ */
+function partGroundViolations(
+  header: BusHeader,
+  netAt: ReadonlyMap<number, string | null>,
+  classes: Readonly<Record<string, BusLineClass>>,
+  railAmps: Readonly<Record<string, number>>,
+): string[] {
+  if (header.parts.length < 2) return []
+  const out: string[] = []
+  header.parts.forEach((_, i) => {
+    let grounds = 0
+    let largest: { net: string; amps: number } | null = null
+    for (const [pin, net] of netAt) {
+      if (net === null || pinPlace(pin, header)?.part !== i + 1) continue
+      if (classes[net] === "ground") grounds++
+      const amps = railAmps[net]
+      if (classes[net] === "supply" && amps !== undefined && (largest === null || amps > largest.amps)) largest = { net, amps }
+    }
+    if (largest === null) return
+    const needed = Math.max(2, Math.ceil(largest.amps / header.amps_per_pin))
+    if (grounds < needed) {
+      out.push(
+        `part ${i + 1} has ${grounds} ground pin${grounds === 1 ? "" : "s"} and carries "${largest.net}" (${largest.amps} A); it ` +
+          `needs at least ${needed} of its own, because the return of a rail on this part has no path through another part's socket`,
+      )
+    }
+  })
   return out
 }

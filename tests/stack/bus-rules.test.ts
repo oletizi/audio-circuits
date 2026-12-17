@@ -48,7 +48,7 @@ const crossing = crossingOf("GND", "AUD", "SW", "VCC", "USB_DP", "USB_DM")
 const railAmps: Record<string, number> = { GND: 1, VCC: 1 }
 
 const run = (over: Partial<Parameters<typeof busRuleViolations>[0]> = {}) =>
-  busRuleViolations({ header, pins: pinsOf(COMPLIANT), classes, crossing, railAmps, audioSupplies: new Set(), ...over })
+  busRuleViolations({ header, pins: pinsOf(COMPLIANT), classes, crossing, railAmps, audioSupplies: new Set(), switchedSupplies: new Set(), ...over })
 
 describe("busRuleViolations", () => {
   test("a compliant pinout has no violations", () => {
@@ -146,7 +146,7 @@ describe("netsBesideAudio", () => {
 /**
  * Two parts (G360). Part 1 is audio, its column 3 facing part 2; part 2 is digital, its column 1 facing part 1:
  *   part 1 (pins 1-6):  1: AUD, GND   2: GND, AUD   3: VA, VA
- *   part 2 (pins 7-12): 1: LOCAL, GND   2: VCC, VCC   3: SW, null
+ *   part 2 (pins 7-12): 1: LOCAL, GND   2: VCC, VCC   3: SW, GND
  */
 const SPLIT_HEADER: BusHeader = {
   rows: 2,
@@ -157,13 +157,14 @@ const SPLIT_HEADER: BusHeader = {
 }
 const SPLIT: ReadonlyArray<readonly [string | null, string | null]> = [
   ["AUD", "GND"], ["GND", "AUD"], ["VA", "VA"],
-  ["LOCAL", "GND"], ["VCC", "VCC"], ["SW", null],
+  ["LOCAL", "GND"], ["VCC", "VCC"], ["SW", "GND"],
 ]
 const splitClasses: Record<string, BusLineClass> = { ...classes, VA: "supply" }
+let switchedSupplies: ReadonlySet<string> = new Set()
 const splitRun = (pins: readonly BusPin[] = pinsOf(SPLIT)) =>
   busRuleViolations({
     header: SPLIT_HEADER, pins, classes: splitClasses, crossing: crossingOf("GND", "AUD", "SW", "VCC", "VA", "LOCAL"),
-    railAmps: { GND: 1, VCC: 1, VA: 1 }, audioSupplies: new Set(["VA"]),
+    railAmps: { GND: 1, VCC: 1, VA: 1 }, audioSupplies: new Set(["VA"]), switchedSupplies,
   })
 const splitWith = (changes: Readonly<Record<number, string | null>>): BusPin[] =>
   pinsOf(SPLIT).map((p) => (p.pin in changes ? { pin: p.pin, net: changes[p.pin] ?? null } : p))
@@ -203,8 +204,8 @@ describe("a header of two parts (G360)", () => {
   test("negative control: a switching net no farther from the facing end than a slow net is reported", () => {
     const out = splitRun(splitWith({ 7: "SW", 11: "LOCAL" }))
     expect(out).toContain(
-      'switching pin 7 ("SW") on part 2 is 0 columns from the end facing the other part (column 1), no farther than slow or ' +
-        'supply pin 11 ("LOCAL") at 2; the owner\'s G360 puts the switching pins at the far end of the rows, for the most separation between the parts\' signals',
+      'switching or switched-current pin 7 ("SW") on part 2 is 0 columns from the end facing the other part (column 1), no farther than slow or ' +
+        'supply pin 11 ("LOCAL") at 2; the owner\'s G360 puts the switching or switched-current pins at the far end of the rows, for the most separation between the parts\' signals',
     )
   })
 
@@ -213,11 +214,31 @@ describe("a header of two parts (G360)", () => {
     expect(out.some((m) => m.startsWith('audio signal pin 5 ("AUD") on part 1 is 0 columns from the end facing the other part (column 3)'))).toBe(true)
   })
 
+  test("negative control: a switched-current supply is ordered with the switching nets", () => {
+    // VCC at part 2's column 2 is nearer the facing end than nothing else of its group; named switched, it must sit past LOCAL.
+    switchedSupplies = new Set(["VCC"])
+    try {
+      expect(splitRun()).toEqual([])
+      const out = splitRun(splitWith({ 7: "VCC", 9: "LOCAL" }))
+      expect(out.some((m) => m.startsWith('switching or switched-current pin 7 ("VCC") on part 2 is 0 columns'))).toBe(true)
+    } finally {
+      switchedSupplies = new Set()
+    }
+  })
+
+  test("negative control: a part carrying a supply with one ground of its own is refused", () => {
+    const out = splitRun(splitWith({ 8: "LOCAL", 7: null }))
+    expect(out).toContain(
+      'part 2 has 1 ground pin and carries "VCC" (1 A); it needs at least 2 of its own, because the return of a rail on this part has no path through another part\'s socket',
+    )
+  })
+
   test("a part with no facing end is not ordered", () => {
     const loose: BusHeader = { ...SPLIT_HEADER, parts: SPLIT_HEADER.parts.map((p) => ({ ...p, facingEnd: null })) }
     const out = busRuleViolations({
       header: loose, pins: splitWith({ 7: "SW", 11: "LOCAL" }), classes: splitClasses,
       crossing: crossingOf("GND", "AUD", "SW", "VCC", "VA", "LOCAL"), railAmps: { GND: 1, VCC: 1, VA: 1 }, audioSupplies: new Set(["VA"]),
+      switchedSupplies: new Set(),
     })
     expect(out).toEqual([])
   })
