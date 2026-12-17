@@ -1,6 +1,6 @@
 /** The generic bus pinout rules (plan 1 Task 5), on a small hand-built pinout: one compliant, then one control per rule. */
 import { describe, expect, test } from "bun:test"
-import { busRuleViolations, neighbourPins, netsBesideAudio } from "../../tools/stack/bus-rules.ts"
+import { busRuleViolations, neighbourPins } from "../../tools/stack/bus-rules.ts"
 import type { BusHeader, BusLineClass, BusPin } from "../../tools/stack/bus-rules.ts"
 import type { CrossingNet } from "../../tools/stack/crossing-nets.ts"
 
@@ -128,25 +128,10 @@ describe("busRuleViolations", () => {
   })
 })
 
-describe("netsBesideAudio", () => {
-  const check = (nets: string[], pins: readonly BusPin[] = pinsOf(COMPLIANT)) =>
-    netsBesideAudio({ header, pins, classes, nets: new Set(nets) })
-  test("a named net away from every audio pin passes", () => {
-    expect(check(["SW"])).toEqual([])
-  })
-  test("negative control: a named net on the pin beside an audio pin is reported, naming both pins", () => {
-    // VCC is on pin 3 beside audio pin 1 in the fixture, so naming it must fail.
-    const out = check(["VCC"])
-    expect(out.length).toBeGreaterThan(0)
-    expect(out[0]).toContain('pin 3 ("VCC")')
-    expect(out[0]).toContain('audio pin 1 ("AUD")')
-  })
-})
-
 /**
  * Two parts (G360). Part 1 is audio, its column 3 facing part 2; part 2 is digital, its column 1 facing part 1:
  *   part 1 (pins 1-6):  1: AUD, GND   2: GND, AUD   3: VA, VA
- *   part 2 (pins 7-12): 1: LOCAL, GND   2: VCC, VCC   3: SW, GND
+ *   part 2 (pins 7-12): 1: LOCAL, GND   2: VCC, VCC   3: SW, null
  */
 const SPLIT_HEADER: BusHeader = {
   rows: 2,
@@ -157,7 +142,7 @@ const SPLIT_HEADER: BusHeader = {
 }
 const SPLIT: ReadonlyArray<readonly [string | null, string | null]> = [
   ["AUD", "GND"], ["GND", "AUD"], ["VA", "VA"],
-  ["LOCAL", "GND"], ["VCC", "VCC"], ["SW", "GND"],
+  ["LOCAL", "GND"], ["VCC", "VCC"], ["SW", null],
 ]
 const splitClasses: Record<string, BusLineClass> = { ...classes, VA: "supply" }
 let switchedSupplies: ReadonlySet<string> = new Set()
@@ -224,13 +209,6 @@ describe("a header of two parts (G360)", () => {
     } finally {
       switchedSupplies = new Set()
     }
-  })
-
-  test("negative control: a part carrying a supply with one ground of its own is refused", () => {
-    const out = splitRun(splitWith({ 8: "LOCAL", 7: null }))
-    expect(out).toContain(
-      'part 2 has 1 ground pin and carries "VCC" (1 A); it needs at least 2 of its own, because the return of a rail on this part has no path through another part\'s socket',
-    )
   })
 
   test("a part with no facing end is not ordered", () => {

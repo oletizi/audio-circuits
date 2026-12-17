@@ -34,18 +34,19 @@ const SAMTEC_F212 =
   "LEAD STYLE -14 is the one listed under \"PC/104 J1/P1 'Stackthrough' Connectors\" (ESQ-132-14-G-D); CURRENT RATING " +
   "table, 6 POSITIONS (2x3) POWERED: 6.9A at 20C, 6.0A at 40C, 5.3A at 60C, 3.5A at 95C ambient, the 95C row taken"
 
-/**
- * The facing ends. The owner, G360 (docs/known-gaps.md, the paragraph added after the entry), verbatim: "put the
- * switching pins and the audio pins to the end of their respective rows. that will allow maximum separation". Reading
- * used, for the owner to correct at the verdict: the audio part's LAST column faces the digital part, and the digital
- * part's column 1 faces the audio part, so read left to right the field runs audio signals, audio supplies | slow nets,
- * supplies, switching, spares. The sockets' poses are not fixed yet (plan 4 Task 5 waits on this pinout); a layout
- * orients each socket with its facing end toward the other.
- */
 /** The owner's words the facing ends read, verbatim (G360's addendum). */
 export const OWNER_ORDERING_WORDS =
   "put the switching pins and the audio pins to the end of their respective rows. that will allow maximum separation"
 
+/**
+ * The facing ends. The owner, G360 (docs/known-gaps.md, the paragraph added after the entry), verbatim, in
+ * `OWNER_ORDERING_WORDS`. Reading used, for the owner to correct at the verdict: the audio part's LAST column faces the
+ * digital part, and the digital part's column 1 faces the audio part. Read left to right the field runs: on J38 the
+ * audio signals (with the grounds each needs beside it), then VMID_PROTO and VA_PROTO; on J39 VREF_A, the slow nets,
+ * the steady supplies, the switched-current supplies (V_LED, V_MIDI, V_COIL), the switching nets, then the reserved
+ * spares. The sockets' poses are not fixed yet (plan 4 Task 5 waits on this pinout); a layout orients each socket
+ * with its facing end toward the other.
+ */
 const FACING_SOURCE =
   `owner, G360 addendum: "${OWNER_ORDERING_WORDS}"; reading: the audio part's last column and the digital part's column 1 face each other`
 

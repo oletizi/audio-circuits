@@ -17,9 +17,6 @@
  * - every audio pin has a ground pin beside it, and no switching pin beside it, within its own part;
  * - every supply net and every ground net is on at least two pins and on at least ceil(amps / amps_per_pin), its
  *   current stated in `railAmps` (a missing current refuses, not defaulted);
- * - on a header of more than one part, each part that carries a supply has at least two ground pins of its own and at
- *   least ceil(amps / amps_per_pin) for the largest supply current on it, so the return of every rail a part carries
- *   has a path on that part (the header-wide count above does not see where the grounds are);
  * - USB data pairs sit on neighbouring pins, each with a ground pin beside it. A USB data net is recognised by its name:
  *   one ending in `_DP` or `_DM` (for example `USB_DP`, `io_USB_C_DM`), its partner the same name with the other suffix.
  *   The interface carries no pair list, so the name is the convention; a data net named otherwise is not checked as a
@@ -206,7 +203,6 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
   }
   out.push(...audioPartViolations(header, netAt, classes, audioSupplies))
   out.push(...orderingViolations(header, netAt, classes, audioSupplies, switchedSupplies))
-  out.push(...partGroundViolations(header, netAt, classes, railAmps))
   return out
 }
 
@@ -292,67 +288,6 @@ function orderingViolations(
         `${farName} pin ${f.pin} ("${f.net}") on part ${i + 1} is ${f.d} columns from the end facing the other part ` +
           `(${end}), no farther than ${nearName} pin ${farthestNear.pin} ("${farthestNear.net}") at ${farthestNear.d}; the ` +
           `owner's G360 puts the ${farName} pins at the far end of the rows, for the most separation between the parts' signals`,
-      )
-    }
-  })
-  return out
-}
-
-/**
- * Messages for each pin of a net in `nets` that is header-adjacent (`neighbourPins`) to an audio pin. A guard beside
- * `busRuleViolations` for nets whose class is not `switching` but whose current is: the caller names them, and the
- * class the pinout is drawn by stays as it was.
- */
-export function netsBesideAudio(args: {
-  header: BusHeader
-  pins: readonly BusPin[]
-  classes: Readonly<Record<string, BusLineClass>>
-  nets: ReadonlySet<string>
-}): readonly string[] {
-  const { header, pins, classes, nets } = args
-  const netAt = new Map<number, string | null>()
-  for (const p of pins) if (!netAt.has(p.pin)) netAt.set(p.pin, p.net)
-  const out: string[] = []
-  for (const p of pins) {
-    if (p.net === null || !nets.has(p.net)) continue
-    for (const m of neighbourPins(p.pin, header)) {
-      const other = netAt.get(m)
-      if (other !== undefined && other !== null && classes[other] === "audio") {
-        out.push(`pin ${p.pin} ("${p.net}") carries switched current and is beside audio pin ${m} ("${other}")`)
-      }
-    }
-  }
-  return out
-}
-
-/**
- * On a header of more than one part: each part carrying a supply has its own ground pins, at least two and at least
- * enough for the largest supply current on it (module comment). A supply with no stated current is already refused by
- * the header-wide sizing, so it is skipped here rather than reported twice.
- */
-function partGroundViolations(
-  header: BusHeader,
-  netAt: ReadonlyMap<number, string | null>,
-  classes: Readonly<Record<string, BusLineClass>>,
-  railAmps: Readonly<Record<string, number>>,
-): string[] {
-  if (header.parts.length < 2) return []
-  const out: string[] = []
-  header.parts.forEach((_, i) => {
-    let grounds = 0
-    let largest: { net: string; amps: number } | null = null
-    for (const [pin, net] of netAt) {
-      if (net === null || pinPlace(pin, header)?.part !== i + 1) continue
-      if (classes[net] === "ground") grounds++
-      const amps = railAmps[net]
-      if (classes[net] === "supply" && amps !== undefined && (largest === null || amps > largest.amps)) largest = { net, amps }
-    }
-    if (largest === null) return
-    const needed = Math.max(2, Math.ceil(largest.amps / header.amps_per_pin))
-    if (grounds < needed) {
-      out.push(
-        `part ${i + 1} has ${grounds} ground pin${grounds === 1 ? "" : "s"} and carries "${largest.net}" (${largest.amps} A); it ` +
-          `needs at least ${needed} of its own, because the return of a rail on this part has no path through another part's socket`,
       )
     }
   })

@@ -309,8 +309,9 @@ The split by function (G360), each call with its reason and its cost if wrong:
   10. Cost if wrong: if an audio stage is found to load VREF_A, it moves back and J38 grows a column.
 - **The switched-current supplies are ordered with the switching nets.** V_COIL, V_LED and V_MIDI keep the supply class
   (the drawing colours by class) and are named in `SWITCHED_CURRENT_SUPPLIES`; the ordering rule puts them in the far
-  group (`switchedSupplies`). The audio-part rule keeps them off J38, so the separate `netsBesideAudio` guard can no
-  longer be the only check to catch one beside an audio pin, and the bus test no longer runs it.
+  group (`switchedSupplies`). The audio-part rule keeps them off J38, and adjacency stops at the part, so none can sit
+  beside an audio pin. The earlier `netsBesideAudio` guard, which held them off audio pins on the one-field header,
+  could no longer catch anything that rule did not, and is deleted.
 - **The reserved spares are on the digital part, at its far end.** A spare's future net is unknown, so the audio-part
   rule refuses one on J38. Cost if wrong: a future audio net needs J38 to grow a column.
 - **The facing ends.** The owner, G360's addendum: *"put the switching pins and the audio pins to the end of their
@@ -330,9 +331,8 @@ The split by function (G360), each call with its reason and its cost if wrong:
 - **The USB block on J39** is USB_DP/USB_DM, GND/GND, io_USB_C_DP/io_USB_C_DM: each pair across one column, both pairs'
   grounds between them, so on a ribbon too the pairs lie on neighbouring conductors and do not interleave. The ribbon
   finding below stays open for J38's audio pins.
-- **Ground count, per part as well as overall.** The header-wide rule sizes GND by its current over the whole header.
-  A second rule holds each part that carries a supply to at least two grounds of its own, and to enough for the largest
-  supply current on it, because a rail's return has no path through the other socket. J38 has five and J39 three.
+- **Ground count.** The rule sizes GND by its current over the whole header, as before: GND is one net, joined on
+  every board, so no per-part count is held. J38 carries five grounds and J39 three.
 
 Cost if wrong (the classes and currents): a mis-classed net could sit beside an audio line and couple noise into it on
 the built stack; a current taken low could leave a rail on too few pins. Both are found by measuring the first stack's noise floor and rail drop
@@ -370,9 +370,14 @@ CR-STACK-BUS, the extender and parked observations (final review of plan 1)
   first stack's noise measurement should be taken with and without the extender.
 - Ruling: the extender passes reserved positions through. A ribbon carries every conductor and nothing drives the
   reserved ones; each position is its own net `bus_pin_<n>` (`busExtender` in `circuits/h7-seed-stack/boards.ts`).
-- Parked, then cleared by the split (G360): under the old pinout SEED_AUDIO_IN_L sat beside SEED_AUDIO_OUT_L, and
-  SEED_AUDIO_OUT_R beside FX_OUT_R. Under the split pinout the one input beside an output is SEED_AUDIO_IN_R beside
-  SEED_AUDIO_OUT_L, opposite channels; note it at the first noise measurement.
+- Parked: an input beside an output. Under the old pinout SEED_AUDIO_IN_L sat beside SEED_AUDIO_OUT_L, and
+  SEED_AUDIO_OUT_R beside FX_OUT_R, the same channel. Under the split pinout (G360) no stage's input sits beside its own
+  channel's output, but these pairs are a stage's input beside its output on the opposite channel, header-adjacent on
+  J38 (bus pin numbers, checked against `bus.ts` with `neighbourPins`); note them at the first noise measurement:
+  - FX_IN_R (pin 6) with SEED_AUDIO_IN_L (pin 8), across the input buffer;
+  - SEED_AUDIO_IN_R (7) with SEED_AUDIO_OUT_L (9), across the Seed;
+  - SEED_AUDIO_OUT_R (11) with FX_OUT_L (12), across the output stage;
+  - and across the bypass relays, bypass_IN_TIP_R (3) with FX_IN_L (4), and FX_OUT_R (14) with bypass_OUT_JACK_L (16).
 - Carried to the rig plan: "no board restates the pinout" becomes checkable once the rig reads `bus.ts`; the rig plan
   must check it (a test that the rig's pin map comes from `bus.ts`).
 - Switched-current supplies: V_COIL, V_LED and V_MIDI stay in the supply class (the drawing colours by class) and are

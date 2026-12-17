@@ -15,7 +15,9 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, NET_CLASSES, OWNER_ORDERING_WORDS, busPinPlacement } from "../../../circuits/h7-seed-stack/bus.ts"
+import {
+  AUDIO_SUPPLIES, BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, NET_CLASSES, OWNER_ORDERING_WORDS, SWITCHED_CURRENT_SUPPLIES, busPinPlacement,
+} from "../../../circuits/h7-seed-stack/bus.ts"
 import type { BusLineClass } from "../../../tools/stack/bus-rules.ts"
 import { NET_DESCRIPTIONS } from "./descriptions.ts"
 
@@ -29,7 +31,7 @@ const PART_GAP = 60
 const MARGIN = 30
 /** The note under the title: one line each, 22 apart, from y 66. */
 const NOTE_LINE_H = 22
-const NOTE_LINES = 4
+const NOTE_LINES = 5
 /** How far the key and the parts sit below where they sat with a one-line note. */
 const NOTE_SHIFT = (NOTE_LINES - 1) * NOTE_LINE_H
 const TOP = 260 + NOTE_SHIFT
@@ -166,15 +168,25 @@ function keySvg(width: number): string {
 const endName = (i: number): string =>
   BUS_HEADER_PARTS[i].facingEnd === "first-column" ? `the ${roleName(i)}'s column 1` : `the ${roleName(i)}'s last column`
 
+const list = (nets: readonly string[]): string =>
+  nets.length <= 1 ? (nets[0] ?? "") : `${nets.slice(0, -1).join(", ")} and ${nets[nets.length - 1]}`
+const onBus = (net: string): boolean => BUS_PINS.some((p) => p.net === net)
+const switchedSupplies = [...SWITCHED_CURRENT_SUPPLIES].filter(onBus).sort()
+const audioByClassSupplies = [...AUDIO_SUPPLIES].filter((n) => onBus(n) && NET_CLASSES[n] === "audio").sort()
+
 /** The note under the title: what is drawn, which ends face, the reading it rests on, and why grounds are where they are. */
 function noteLines(): readonly string[] {
+  if (switchedSupplies.length === 0 || audioByClassSupplies.length === 0) {
+    throw new Error("pinout render: the note names the switched-current supplies and the audio-class audio supplies, and bus.ts has none of one; rewrite the note before rendering")
+  }
   if (BUS_HEADER_PARTS.length !== 2) {
     throw new Error(`pinout render: the note names two facing ends, and the header has ${BUS_HEADER_PARTS.length} parts; rewrite the note before rendering this header`)
   }
   const lines = [
     `The header as seen from the front of a board: ${BUS_HEADER_PARTS.length} sockets split by function, ${BUS_HEADER.rows} pins across; each socket's pin 1 is the square pin at its top. Each board carries every pin.`,
     `A black bar marks the end of each socket that faces the other: ${endName(0)} faces ${endName(1)}. The sockets' poses on the boards are not fixed yet.`,
-    `This is a reading of the owner's "${OWNER_ORDERING_WORDS}": audio signals and switching pins at the far ends, supplies and slow pins toward the facing ends.`,
+    `This is a reading of the owner's "${OWNER_ORDERING_WORDS}": audio signals and switching pins at the far ends, slow pins and the steady supplies toward the facing ends.`,
+    `${list(switchedSupplies)}, drawn as supplies, carry switched current, so they are ordered with the switching pins: farther from the facing end than every slow pin and steady supply. ${list(audioByClassSupplies)}, drawn in the audio colour, is placed as an audio supply, toward the audio socket's facing end.`,
     "Grounds sit among the audio signals, not toward the facing end, because each audio pin needs a ground beside it.",
   ]
   if (lines.length !== NOTE_LINES) throw new Error(`pinout render: the note has ${lines.length} lines and NOTE_LINES says ${NOTE_LINES}; make them agree so the key clears it`)
