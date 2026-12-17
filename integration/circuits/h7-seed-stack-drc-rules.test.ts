@@ -1,0 +1,167 @@
+/**
+ * THE STACK MODULE BOARDS' CUSTOM DESIGN RULES (plan 4 Task 5, controller ruling R4 of the criteria review): each
+ * drafted/h7-seed-stack/h7-seed-stack-<board>/h7-seed-stack-<board>.kicad_dru, generated from the shared
+ * drafted/h7-seed-stack/layout-criteria/placement-rules.json by circuits/h7-seed-stack/layout/drc-rules.ts and held to it
+ * byte for byte. The model is integration/circuits/h7-seed-bench-drc-rules.test.ts. What else is shown, each on KiCad DRC's
+ * own report of a scratch copy of a committed board:
+ * - the washer silk rule fires beside a standoff hole and is silent on U2's own NPTH screw hole (criteria review
+ *   finding 1); the bench's every-NPTH condition, for contrast, fires on U2's own hole;
+ * - the laid-down U2's two rules (G357) fire on another net's front-copper track and on a via under U2, and are silent on
+ *   U2's own GND net and on the back copper; with them removed, the same copper passes (the loosened rule is caught);
+ * - the TO-92's G339 rules accept its own pads, and without them DRC fails inside it.
+ * NEGATIVE CONTROLS on the byte check: a loosened copy of each board's file, and a loosened rules file, are refused.
+ */
+import { describe, expect, test } from "bun:test"
+import { spawnSync } from "node:child_process"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import {
+  boardBasename, COURTYARD_RULE, druPath, RULES_PATH, stackDruText, TAB_TRACK_RULE, TAB_VIA_RULE, verifyDru, WASHER_SILK_RULE,
+} from "../../circuits/h7-seed-stack/layout/drc-rules.ts"
+import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
+import { defaultKicadCli, defaultKicadPython } from "../../lib/kicad/install.ts"
+
+const RULES: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8"))
+const committed = (board: LaidOutBoard): string => fs.readFileSync(druPath(board), "utf8")
+
+describe("each committed .kicad_dru is what the approved rules generate", () => {
+  for (const board of LAID_OUT_BOARDS) {
+    test(board, () => {
+      expect(committed(board)).toBe(stackDruText(RULES, board, RULES_PATH))
+      expect(() => verifyDru(RULES, board, committed(board), RULES_PATH)).not.toThrow()
+      expect(committed(board)).toContain(`(rule "${COURTYARD_RULE}"\n\t(constraint courtyard_clearance\n\t\t(min 2mm))`)
+    })
+  }
+})
+
+test("each board's own rules are on that board and no other", () => {
+  const has = (board: LaidOutBoard, s: string): boolean => committed(board).includes(s)
+  for (const board of LAID_OUT_BOARDS) {
+    expect({ board, tab: has(board, TAB_VIA_RULE) }).toEqual({ board, tab: board === "power" })
+    expect({ board, q1: has(board, "memberOfFootprint('Q1')") }).toEqual({ board, q1: board === "bypass" })
+    expect({ board, q5: has(board, "memberOfFootprint('Q5')") }).toEqual({ board, q5: board === "io" })
+  }
+})
+
+test("NEGATIVE CONTROL: a loosened rule, in a board's file or in the rules, is refused", () => {
+  const loosened: readonly (readonly [LaidOutBoard, string, string])[] = [
+    ["audio_in", "\t\t(min 2mm))", "\t\t(min 1mm))"],
+    ["io", "(constraint annular_width (min 0.15mm))", "(constraint annular_width (min 0.1mm))"],
+    ["power", " && A.NetName != '/VA_PROTO'", " && A.NetName != '/VA_PROTO' && A.NetName != '/V_COIL'"],
+    ["seed", "(constraint silk_clearance (min 1.9mm))", "(constraint silk_clearance (min 0.5mm))"],
+  ]
+  for (const [board, from, to] of loosened) {
+    const text = committed(board).replace(from, to)
+    expect(text).not.toBe(committed(board))
+    expect(() => verifyDru(RULES, board, text, RULES_PATH)).toThrow("is not what")
+  }
+  const power = committed("power")
+  expect(() => verifyDru(RULES, "power", power.slice(0, power.indexOf(`(rule "${TAB_VIA_RULE}"`)), RULES_PATH)).toThrow("is not what")
+  const rules: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8").replace('"min_gap_mm": 2.0', '"min_gap_mm": 1.5'))
+  expect(stackDruText(rules, "bypass", RULES_PATH)).not.toBe(committed("bypass"))
+  expect(() => verifyDru(rules, "bypass", committed("bypass"), RULES_PATH)).toThrow("is not what")
+})
+
+interface Finding { readonly type: string; readonly severity: string; readonly description: string; readonly items: readonly string[] }
+
+const text = (v: unknown, key: string): string => (typeof v === "object" && v !== null && key in v && typeof Reflect.get(v, key) === "string" ? String(Reflect.get(v, key)) : "")
+
+/**
+ * KiCad DRC on a scratch copy of `board`'s committed board with `druText` as its rules, after `edits` (Python lines run
+ * with `b` the loaded pcbnew board and `f` its footprints by reference): every finding.
+ */
+function drc(board: LaidOutBoard, druText: string, edits: readonly string[]): readonly Finding[] {
+  const base = boardBasename(board)
+  const src = path.dirname(druPath(board))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stack-dru-"))
+  try {
+    for (const f of [`${base}.kicad_pcb`, `${base}.kicad_pro`]) fs.copyFileSync(path.join(src, f), path.join(dir, f))
+    fs.writeFileSync(path.join(dir, `${base}.kicad_dru`), druText)
+    fs.writeFileSync(path.join(dir, "fp-lib-table"), fs.readFileSync(path.join(src, "fp-lib-table"), "utf8").split("${KIPRJMOD}").join(src))
+    const pcb = path.join(dir, `${base}.kicad_pcb`)
+    const script = path.join(dir, "edit.py")
+    fs.writeFileSync(script, [
+      "import sys, pcbnew",
+      "b = pcbnew.LoadBoard(sys.argv[1])",
+      "f = {p.GetReference(): p for p in b.GetFootprints()}",
+      "mm = pcbnew.FromMM",
+      "def at(ref, x, y, deg=0):",
+      "    f[ref].SetOrientationDegrees(deg)",
+      "    f[ref].SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))",
+      "def track(x0, y0, x1, y1, layer, net):",
+      "    t = pcbnew.PCB_TRACK(b)",
+      "    t.SetStart(pcbnew.VECTOR2I(mm(x0), mm(y0))); t.SetEnd(pcbnew.VECTOR2I(mm(x1), mm(y1)))",
+      "    t.SetWidth(mm(0.3)); t.SetLayer(layer); t.SetNet(b.FindNet(net)); b.Add(t)",
+      "def via(x, y, net):",
+      "    v = pcbnew.PCB_VIA(b)",
+      "    v.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y))); v.SetWidth(mm(0.8)); v.SetDrill(mm(0.4)); v.SetNet(b.FindNet(net)); b.Add(v)",
+      ...edits,
+      "b.Save(sys.argv[1])",
+      "",
+    ].join("\n"))
+    const run = spawnSync(defaultKicadPython(), ["-I", script, pcb], { encoding: "utf8" })
+    if (run.status !== 0) throw new Error(`editing the scratch board failed: ${run.stderr}`)
+    const out = path.join(dir, "drc.json")
+    spawnSync(defaultKicadCli(), ["pcb", "drc", "--format", "json", "--severity-all", "--output", out, pcb], { encoding: "utf8" })
+    const report: unknown = JSON.parse(fs.readFileSync(out, "utf8"))
+    const violations = typeof report === "object" && report !== null && "violations" in report && Array.isArray(report.violations) ? report.violations : undefined
+    if (violations === undefined) throw new Error(`${out}: no violations array in the DRC report`)
+    return violations.map((v: unknown) => ({
+      type: text(v, "type"),
+      severity: text(v, "severity"),
+      description: text(v, "description"),
+      items: typeof v === "object" && v !== null && "items" in v && Array.isArray(v.items) ? v.items.map((i: unknown) => text(i, "description")) : [],
+    }))
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+const naming = (fs_: readonly Finding[], rule: string): readonly Finding[] => fs_.filter((f) => f.description.includes(`'${rule}'`))
+const ofPart = (f: Finding, ref: string): boolean => f.items.some((i) => new RegExp(` of ${ref}( |$)`).test(i))
+
+/** U2 laid on the power board at (40, 70): its tab and body over y 50.3 to 66.4, x 37.3 to 47.8. */
+const U2_ON_BOARD = ["at('U2', 40.0, 70.0)"]
+
+test("finding 1: the washer silk rule fires beside a standoff hole and not on U2's own screw hole; the bench's every-NPTH condition did", () => {
+  const dru = committed("power")
+  const near = naming(drc("power", dru, ["at('R5', 3.0, 8.0)"]), WASHER_SILK_RULE).filter((f) => ofPart(f, "R5"))
+  expect(near.length).toBeGreaterThan(0)
+  for (const f of near) expect(f.severity).toBe("error")
+  expect(naming(drc("power", dru, ["at('R5', 3.0, 30.0)"]), WASHER_SILK_RULE).filter((f) => ofPart(f, "R5"))).toEqual([])
+  expect(naming(drc("power", dru, U2_ON_BOARD), WASHER_SILK_RULE).filter((f) => ofPart(f, "U2"))).toEqual([])
+  const everyNpth = dru.replace(/\(condition "B\.Pad_Type == 'NPTH, mechanical' && \([^"]*\)"\)/, "(condition \"B.Pad_Type == 'NPTH, mechanical'\")")
+  expect(everyNpth).not.toBe(dru)
+  expect(naming(drc("power", everyNpth, U2_ON_BOARD), WASHER_SILK_RULE).filter((f) => ofPart(f, "U2")).length).toBeGreaterThan(0)
+}, 240_000)
+
+test("G357: another net's front track and any via under U2 fail by the rules' names; U2's own net and the back copper do not; removed, all pass", () => {
+  const copper = [
+    ...U2_ON_BOARD,
+    "track(30.0, 58.0, 55.0, 58.0, pcbnew.F_Cu, '/V_COIL')",
+    "track(30.0, 62.0, 55.0, 62.0, pcbnew.F_Cu, '/GND')",
+    "track(30.0, 60.0, 55.0, 60.0, pcbnew.B_Cu, '/V_LED')",
+    "via(44.0, 55.0, '/GND')",
+  ]
+  const fired = drc("power", committed("power"), copper)
+  const tracks = naming(fired, TAB_TRACK_RULE)
+  expect(tracks.map((f) => f.items.join(" | "))).toEqual(["Track [/V_COIL] on F.Cu, length 25.0000 mm"])
+  for (const f of tracks) expect(f.severity).toBe("error")
+  expect(naming(fired, TAB_VIA_RULE).map((f) => f.items.join(" | "))).toEqual(["Via [/GND] on F.Cu - B.Cu"])
+  const power = committed("power")
+  const loosened = power.slice(0, power.indexOf("# custom_design_rules.laid_down_tab"))
+  expect(loosened).not.toContain("G357")
+  const passed = drc("power", loosened, copper)
+  expect(passed.filter((f) => f.type === "items_not_allowed")).toEqual([])
+}, 240_000)
+
+test("G339: the TO-92's own pads pass DRC under the committed rules and fail without them", () => {
+  for (const [board, ref] of [["bypass", "Q1"], ["io", "Q5"]] as const) {
+    const inPart = (fs_: readonly Finding[]): number => fs_.filter((f) => (f.type === "clearance" || f.type === "annular_width") && f.items.every((i) => i.includes(` of ${ref}`))).length
+    expect({ board, committed: inPart(drc(board, committed(board), [])) }).toEqual({ board, committed: 0 })
+    const without = committed(board).slice(0, committed(board).indexOf("# custom_design_rules.standard_footprints"))
+    expect(without).not.toContain("G339")
+    expect(inPart(drc(board, without, []))).toBeGreaterThan(0)
+  }
+}, 240_000)

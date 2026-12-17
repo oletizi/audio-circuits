@@ -1,0 +1,44 @@
+# route-fab-floor.txt - the standing fabrication floor for the router on the six h7 Seed stack module boards
+# (each board's pcb-board.json "fabFloor"; shared, one copy).
+#
+# DRAFT, NOT REVIEWED, NOT APPROVED. Drafted for plan 4 Task 5 step 1 by the criteria drafter, who runs no layout. It
+# binds nothing until a second agent has reviewed it and the owner has approved it; each board's APPROVAL.md will then
+# carry its sha256. Until then each board's pcb-board.json names it, replacing the bench's file that Task 3 named by path
+# (docs/h7-seed-stack/decisions.md "The six module boards, populated", which says Task 5's criteria may replace it).
+#
+# WHAT THIS FILE IS. The routing engine models fabrication limits as a tier ladder taken from a DIFFERENT vendor's
+# capability page, and by default necks tracks and shrinks vias DOWN that ladder when a route is blocked, escalating from
+# its cheap tier to its tight one on its own. Handed this file as --fab-overrides (placement-policy.json, route: required),
+# it replaces those values with the ones below and pins the floor to one hard rung, which disables escalation.
+#
+# WHERE THESE NUMBERS COME FROM. Every key and value is the bench board's owner-approved floor
+# (drafted/h7-seed-bench/h7-seed-bench/route-fab-floor.txt, read, not edited), which is the "Project value" column of
+# docs/standards/pcbway-fab-rules.md, PCBWay's standard as this project adopts it, the document tools/pcb/fab-standard.ts
+# holds every board's .kicad_pro to (RULE_MINIMUMS). The stack is bare-board, through-hole, PCBWay standard fab floor "as
+# the bench board" (plan 4 decision 7). If a value there changes, this file changes in the same commit.
+#
+# DIFFERENCES FROM THE BENCH'S FILE: none in any key or value. Only these comments differ: the boards named, the status,
+# and this paragraph.
+#
+# A FLOOR IS NOT A TARGET. These are the smallest values the router may neck to. The widths it routes at are the net
+# classes in each board's project file - Default 0.3 signal, Power 0.5 (circuits/h7-seed-stack/layout/net-classes.ts,
+# held by integration/circuits/h7-seed-stack-boards-populated.test.ts) - a separate mechanism with a separate check.
+#
+# WHAT IS NOT HERE. No surface-mount row (solder-mask web, pad to pad): every part on the six boards is through-hole, so no
+# such row applies; docs/standards/pcbway-fab-rules.md does not carry them and the router takes no key for them
+# (.tools/krt/fab_overrides.example.txt lists its keys).
+#
+# Units are millimetres. Key names are the engine's; the comment on each line names the standard's row.
+
+clearance        = 0.25   # Copper clearance, project value
+track_width      = 0.25   # Track width, the "0.25 mm minimum" of that row - NOT the 0.3/0.5 routing widths
+via_diameter     = 0.8    # Drill, vias and PTH: 0.8 mm via pad diameter
+via_drill        = 0.4    # Drill, vias and PTH: 0.4 mm via drill
+annular          = 0.2    # Via annular ring, project value (0.8 mm pad on a 0.4 mm drill). The engine
+                          #   calls this key informational, and it is a VIA ring: the standard does not
+                          #   set the component-hole ring, which comes from each footprint and must clear
+                          #   0.254 mm (the TO-92s' 0.15 is accepted by their boards' .kicad_dru, G339).
+hole_to_hole     = 0.5    # Hole to hole, project value
+pad_hole_to_hole = 0.5    # Hole to hole, project value, applied to component holes; the standard sets one
+                          #   hole-to-hole figure and it governs both.
+board_edge       = 0.5    # Copper to board edge, project value

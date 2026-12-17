@@ -1,6 +1,10 @@
 {
   "basename": "h7-seed-stack-audio-in",
-  "fabFloor": "../../h7-seed-bench/h7-seed-bench/route-fab-floor.txt",
+  "intent": "floorplan-intent.json",
+  "rules": "../layout-criteria/placement-rules.json",
+  "policy": "../layout-criteria/placement-policy.json",
+  "customRules": "h7-seed-stack-audio-in.kicad_dru",
+  "fabFloor": "../layout-criteria/route-fab-floor.txt",
   "projectLibraries": {
     "h7_seed_bench": "../../../circuits/h7-seed-bench/footprints.pretty"
   },
