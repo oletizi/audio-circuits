@@ -887,15 +887,15 @@ Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and 
     header's 2.0 clearance (reviewer round 3). Cost: the stages below lose 2 mm.
   - The audio stages are split at y 46/56 (audio in) and y 54/64 (audio out), to keep each stage's caps away from the
     other stage's op-amp.
-    - Cost: the fullest zones are about 75% of their usable area. `integration/circuits/h7-seed-stack-zone-fit.test.ts`
+    - Cost: the fullest zones are the most tightly packed on the stack. `integration/circuits/h7-seed-stack-zone-fit.test.ts`
       packs every zone's parts with 2.0 between courtyards, without the zone tolerance, and prints each fill; every
       zone packs.
     - It keeps no decoupling or net in mind, so the engine may still fail to place one. If so, the split goes and the
       decoupling binding with it.
   - The io board's MIDI parts are split at x 30/40, and its USB zone's south edge is at y 58.3. Cost: MIDI OUT sits
-    5-21 from its pins, and the USB parts have about 1470 mm² of free area.
+    5-21 from its pins, and the USB parts have the least room of the io zones (the zone-fit test prints each fill).
   - The io board's expression zone runs east of 82.53 in the south half, where no bus line runs. Cost: if the boundary
-    is meant to run the full height, the zone loses about 1100 mm².
+    is meant to run the full height, the zone loses its south-east part.
   - io C82 is bound to U17 (VREF_A is U17's supply), where the bench exempts it. Cost: U17 must sit within 10 of C82.
   - The TO-92 rules (G339) are scoped by name to Q1 and Q5. Cost: another such part added later fails DRC until it is
     named.

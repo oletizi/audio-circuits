@@ -51,7 +51,7 @@ interface Case {
 }
 
 const CASES: readonly Case[] = [
-  { board: "power", cap: "C5", block: "supply", ic: "U2", icNear: [40.0, 45.0], icFar: [40.0, 51.5], byHeader: [60.0, 12.0], beside: [50.0, 40.0], boundaryX: 10.0 },
+  { board: "power", cap: "C5", block: "supply", ic: "U2", icNear: [40.0, 45.0], icFar: [40.0, 51.5], byHeader: [60.0, 12.0], beside: [50.0, 40.0], boundaryX: 66.0 },
   { board: "power", cap: "C7", block: "vmid", ic: "U3", icNear: [100.0, 30.0], icFar: [100.0, 40.0], byHeader: [100.0, 12.0], beside: [100.0, 22.0], boundaryX: 100.0 },
   { board: "audio_in", cap: "C19", block: "input_stage", ic: "U4", icNear: [100.0, 30.0], icFar: [100.0, 34.0], byHeader: [100.0, 12.0], beside: [100.0, 23.0], boundaryX: 100.0 },
   { board: "audio_out", cap: "C31", block: "level_stage", ic: "U6", icNear: [100.0, 30.0], icFar: [100.0, 40.0], byHeader: [100.0, 12.0], beside: [100.0, 23.0], boundaryX: 100.0 },

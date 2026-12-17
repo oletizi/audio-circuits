@@ -123,7 +123,7 @@ function pack(z: Zone, b: Board): readonly string[] {
   const u = usable(z, b)
   const placed: Bounds[] = []
   const missed: string[] = []
-  const parts = z.refs.map((ref) => ({ ref, wh: size(b.courtyards.get(ref) ?? { x0: 0, y0: 0, x1: 0, y1: 0 }) })).sort((p, q) => q.wh[0] * q.wh[1] - p.wh[0] * p.wh[1])
+  const parts = z.refs.map((ref) => ({ ref, wh: size(courtyardOf(b, ref)) })).sort((p, q) => q.wh[0] * q.wh[1] - p.wh[0] * p.wh[1])
   for (const { ref, wh } of parts) {
     let done = false
     for (const [w, h] of [wh, [wh[1], wh[0]]]) {
@@ -143,8 +143,16 @@ function pack(z: Zone, b: Board): readonly string[] {
 /**
  * Each part's narrow and long courtyard dimensions against the zone's usable regions: its full width below the locked
  * parts' courtyards plus the gap, and each stretch of its width clear of them at its full height. A part that fits none,
- * in either quarter turn, is too big for the zone whatever else is in it.
+ * in either quarter turn, is too big for the zone whatever else is in it. It ignores the standoff holes; the packing
+ * below takes them, and is the check that binds.
  */
+/** A part's courtyard, refused when the board has none: a part counted as zero-sized would always "fit". */
+function courtyardOf(b: Board, ref: string): Bounds {
+  const c = b.courtyards.get(ref)
+  if (c === undefined) throw new Error(`zone-fit: ${ref} has no courtyard on the board, so its fit cannot be measured`)
+  return c
+}
+
 function tooBig(z: Zone, b: Board): readonly string[] {
   const u = usable(z, b)
   const over = b.obstacles.filter((o) => o.x0 - GAP < u.x1 && o.x1 + GAP > u.x0 && o.y0 - GAP < u.y1 && o.y1 + GAP > u.y0)
@@ -157,7 +165,7 @@ function tooBig(z: Zone, b: Board): readonly string[] {
   }
   if (u.x1 > x) regions.push([u.x1 - x, u.y1 - u.y0])
   return z.refs.filter((ref) => {
-    const [w, h] = size(b.courtyards.get(ref) ?? { x0: 0, y0: 0, x1: 0, y1: 0 })
+    const [w, h] = size(courtyardOf(b, ref))
     return !regions.some(([rw, rh]) => (w <= rw && h <= rh) || (h <= rw && w <= rh))
   })
 }
@@ -170,7 +178,7 @@ describe("every zone holds its parts at G315's spacing, by shape", () => {
       const b = loadBoard(board, intentOf(board))
       for (const z of b.zones) {
         const u = usable(z, b)
-        const grown = z.refs.reduce((s, ref) => { const [w, h] = size(b.courtyards.get(ref) ?? { x0: 0, y0: 0, x1: 0, y1: 0 }); return s + (w + GAP) * (h + GAP) }, 0)
+        const grown = z.refs.reduce((s, ref) => { const [w, h] = size(courtyardOf(b, ref)); return s + (w + GAP) * (h + GAP) }, 0)
         console.log(`${board} ${z.name}: usable x ${u.x0.toFixed(2)}-${u.x1.toFixed(2)}, y ${u.y0.toFixed(2)}-${u.y1.toFixed(2)}; ${z.refs.length} parts, fill ${(100 * grown / ((u.x1 - u.x0) * (u.y1 - u.y0))).toFixed(0)} % (gross of the header and holes)`)
         expect({ zone: z.name, tooBig: tooBig(z, b) }).toEqual({ zone: z.name, tooBig: [] })
         expect({ zone: z.name, unplaced: pack(z, b) }).toEqual({ zone: z.name, unplaced: [] })
