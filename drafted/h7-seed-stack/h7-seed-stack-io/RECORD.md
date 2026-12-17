@@ -69,7 +69,7 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | sheet | status |
 | --- | --- |
 | `h7-seed-stack-io.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
-| `io.kicad_sch` | **changed after the owner's verdict (G357), awaiting a verdict**: the approved sha256 was `86527688...` |
+| `io.kicad_sch` | approved by the owner, 2026-12-16, *"approved"*, on the G357 sheet (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `bus.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 
 ## The board (plan 4 Task 3)
@@ -94,7 +94,7 @@ board (`tests/fixtures/pcb/pt2399-core-empty`'s bytes). It is unplaced and has n
 
 ## Laid down (G357, plan 4 Task 3)
 
-**The `io.kicad_sch` page changed after the owner's verdict and is awaiting a new one.** The owner's G357 lays
+**The `io.kicad_sch` page changed after the owner's first verdict; the owner approved the new sheet on 2026-12-16, *"approved"*.** The owner's G357 lays
 C87 (S472M47Z5UP63K7R) from `Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm` to `h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown`, and the board gains an `fp-lib-table` (`repair/tools/fp-lib-table.sh`) naming the stack's library, which the page's Footprint fields resolve through. The change is made in the model (`circuits/h7-seed-stack/laid-down.ts`) and written by the author run
 (`drafted/h7-seed-stack/tools/author.sh`).
 

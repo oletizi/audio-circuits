@@ -1178,6 +1178,10 @@ stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
 - **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-power/power.png` (sha256
   `031335a951aaf2ee9e0c94ee2bcac1a023e1b8b53208e4c5da41e57edec30feb`), with the question for the power board.
 - **Verdict, verbatim** (2026-12-13): *"approved"*.
+- **Changed after that verdict** (owner G357, commit `36343487`): one hidden Footprint field. New sheet sha256
+  `9743ba38317d9bb6754193c4148ca881fa36eae8e3e7389b148002684c109861`. **Shown** 2026-12-16 as a 300 dpi render of the KiCad 10.0.9 export (sha256
+  `c65be77f0b48f1c6bffd93c5207aaad731dc5826ec3a744e0b9b22a13ade4bf6`), with the question *"do you approve these two pages?"*, asked of the power and io pages together.
+- **Verdict, verbatim** (2026-12-16): *"approved"*. It binds the new sha256 above.
 
 ### h7-seed-stack-power, `bus.kicad_sch`
 
@@ -1232,6 +1236,10 @@ stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
 - **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-io/io.png` (sha256
   `a2af5670b6e8b38da301683e1cd76127d33667ca1b8f423ea8ebf3824681990a`), with the question for the io board.
 - **Verdict, verbatim** (2026-12-13): *"approved"*.
+- **Changed after that verdict** (owner G357, commit `36343487`): one hidden Footprint field. New sheet sha256
+  `fda0e3ef8ea42abebe2e05b4d5b6f347a284ad103d69d984b6c93b471030b443`. **Shown** 2026-12-16 as a 300 dpi render of the KiCad 10.0.9 export (sha256
+  `eec42aa1b7899eeda8675bb0ad1cf679959a7681f10d583fb992cf0594474dbd`), with the question *"do you approve these two pages?"*, asked of the power and io pages together.
+- **Verdict, verbatim** (2026-12-16): *"approved"*. It binds the new sha256 above.
 
 ### h7-seed-stack-io, `bus.kicad_sch`
 

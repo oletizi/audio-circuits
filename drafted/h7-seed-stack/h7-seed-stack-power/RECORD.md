@@ -56,7 +56,7 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | sheet | status |
 | --- | --- |
 | `h7-seed-stack-power.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
-| `power.kicad_sch` | **changed after the owner's verdict (G357), awaiting a verdict**: the approved sha256 was `d6d63982...` |
+| `power.kicad_sch` | approved by the owner, 2026-12-16, *"approved"*, on the G357 sheet (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `bus.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 
 ## The board (plan 4 Task 3)
@@ -81,7 +81,7 @@ board (`tests/fixtures/pcb/pt2399-core-empty`'s bytes). It is unplaced and has n
 
 ## Laid down (G357, plan 4 Task 3)
 
-**The `power.kicad_sch` page changed after the owner's verdict and is awaiting a new one.** The owner's G357 lays
+**The `power.kicad_sch` page changed after the owner's first verdict; the owner approved the new sheet on 2026-12-16, *"approved"*.** The owner's G357 lays
 U2 (LM2940CT-12) from `Package_TO_SOT_THT:TO-220-3_Vertical` to `Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown`. The change is made in the model (`circuits/h7-seed-stack/laid-down.ts`) and written by the author run
 (`drafted/h7-seed-stack/tools/author.sh`).
 
