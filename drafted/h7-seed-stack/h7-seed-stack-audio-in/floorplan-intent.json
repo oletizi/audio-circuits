@@ -5,10 +5,10 @@
   "units": "mm",
   "envelope": {
     "size_mm": [
-      129.5,
-      106
+      108,
+      50
     ],
-    "why": "Plan 4 decision 1: one outline for every stack board, 129.5 x 106 (circuits/h7-seed-stack/layout/frame.ts outline(); decisions.md \"Stack frame\"): the 26 HP panel's 131.73 less 1.0 at each side, rounded down to 0.5, by the 108 rail aperture less 1.0 at each rail. Fixed, so the resolver refuses any other size; there is no size search (decision 1)."
+    "why": "The owner's G358: each board sized to its own parts, sharing only the interface. 108 wide (circuits/h7-seed-stack/layout/anchors.ts MODULE_WIDTH, a controller ruling: the header's 102.6 courtyard plus 2.7 a side) by 50 deep (board-geometry.ts MODULE_DEPTHS), the least whole mm, at or above MIN_DEPTH 45 (the low holes, G358), at which every zone below packs its parts in integration/circuits/h7-seed-stack-zone-fit.test.ts (the round-5 depth search, placement-rules.json board_depths). Fixed here, so the resolver refuses any other size; the depth changes only with the zones, by the same search."
   },
   "blocks": [
     {
@@ -27,11 +27,10 @@
         "C9",
         "C10",
         "C14",
-        "C15",
         "R11",
         "R20"
       ],
-      "note": "Both channels' RF filters, the first parts after the inputs: R11 C9 C10 (left) and R20 C14 C15 (right). Zone: the strip beside the header, under FX_IN_L/R."
+      "note": "The RF filters' resistors R11 R20 and three of their caps, C9 C10 (left) and C14 (right), the first parts after the inputs. Zone: the strip beside the header, under FX_IN_L/R. C15, the right filter's second cap, is in input_stage (the strip holds five)."
     },
     {
       "name": "input_stage",
@@ -39,6 +38,7 @@
       "refs": [
         "C11",
         "C12",
+        "C15",
         "C16",
         "C17",
         "C19",
@@ -53,7 +53,7 @@
         "TP17",
         "U4"
       ],
-      "note": "Both channels' input stage: U4 (U4A left, U4B right) with the input coupling and bias networks C11 R12 R13 R14 C12 / C16 R21 R22 R23 C17, its decoupling C19 C20, and its output pads TP16 TP17 (U_IN A/B). Zone: below the strip."
+      "note": "Both channels' input stage: U4 (U4A left, U4B right) with the input coupling and bias networks C11 R12 R13 R14 C12 / C16 R21 R22 R23 C17, its decoupling C19 C20, its output pads TP16 TP17 (U_IN A/B), and the RF filter cap C15. Zone: the east, below the strip."
     },
     {
       "name": "level_stage",
@@ -81,7 +81,7 @@
         "TP19",
         "U5"
       ],
-      "note": "Both channels' level stage: U5 with the gain selectors J8 J9 and their resistors R15 R16 / R24 R25, feedback R17 R26 and trimmers RV1 RV2, output resistors R18 R27, the Seed coupling caps C13 C18 and bleeders R19 R28, its decoupling C21 C22, and its output pads TP18 TP19 (U_LVL A/B). Zone: the south of the audio side."
+      "note": "Both channels' level stage: U5 with the gain selectors J8 J9 and their resistors R15 R16 / R24 R25, feedback R17 R26 and trimmers RV1 RV2, output resistors R18 R27, the Seed coupling caps C13 C18 and bleeders R19 R28, its decoupling C21 C22, and its output pads TP18 TP19 (U_LVL A/B). Zone: the west, below the header strip."
     }
   ],
   "keepouts": [],
@@ -122,9 +122,9 @@
     "block_unresolved": "error"
   },
   "context": {
-    "status": "DRAFT, NOT REVIEWED, NOT APPROVED. Drafted for plan 4 Task 5 step 1 (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts.md) by the criteria drafter, who runs no layout. It binds nothing until a second agent has reviewed it and the owner has approved it; APPROVAL.md beside the board will then carry its sha256. Revised in rounds 2-4 for the criteria review's findings and the controller's rulings (docs/h7-seed-stack/decisions.md \"Task 5 rulings\").",
+    "status": "DRAFT, NOT REVIEWED, NOT APPROVED. Drafted for plan 4 Task 5 step 1 (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts.md) by the criteria drafter, who runs no layout. It binds nothing until a second agent has reviewed it and the owner has approved it; APPROVAL.md beside the board will then carry its sha256. Revised in rounds 2-4 for the criteria review's findings and the controller's rulings (docs/h7-seed-stack/decisions.md \"Task 5 rulings\"), and in round 5 for the owner's G358 (each board its own size, sharing the header and the four holes) and G359 (the height limit holds only under an overhanging board).",
     "where_the_blocks_came_from": "The stack's model, not the board: each part by its designator (circuits/h7-seed-stack/drawing/designators.ts STACK_DESIGNATORS) and its board (circuits/h7-seed-stack/layout/model-boards.ts boardRefs). Every part of the board is in exactly one block.",
-    "frame": "THE FRAME (circuits/h7-seed-stack/layout/frame.ts, anchors.ts; docs/h7-seed-stack/decisions.md \"Stack frame\" and \"Anchors\"). The board is 129.5 x 106 (plan 4 decision 1). Its KiCad front (F.Cu) faces AWAY from the panel, so its own frame is the stack frame mirrored in x (frame.ts toBoardFrame, anchors.ts MODULE_FACING): the bus header's column 1, which is at the panel's left seen from the front, is on the RIGHT (east) of this frame. J38 pin 1 is at (114.28, 6.27) and J39 pin 1 at (60.94, 6.27), both at rotation 270 (anchors.ts busHeaderPose). Bus column c (circuits/h7-seed-stack/bus.ts COLUMNS, numbered from 1) is at x = 114.28 - 2.54 (c - 1) for c <= 20 (J38) and x = 60.94 - 2.54 (c - 21) for c >= 21 (J39); the odd row at y 6.27, the even row at y 3.73. The header's courtyard (the stand-in PinSocket's, 1.77 round the pins, -4.31 across) runs y 1.96 to 8.04. Every part sits on F (the face toward the next board); B carries only trimmed leads and the ESQ tails.",
+    "frame": "THE FRAME (circuits/h7-seed-stack/layout/frame.ts, anchors.ts, board-geometry.ts; docs/h7-seed-stack/decisions.md \"Stack frame\" and \"Anchors\"; the owner's G358). Every module board is 108 wide (anchors.ts MODULE_WIDTH), its top edge in one place, its depth its own (board-geometry.ts MODULE_DEPTHS; envelope.why). What every board shares is the interface: the bus header and the four standoff holes. Its KiCad front (F.Cu) faces AWAY from the panel, so its own frame is the stack frame mirrored in x (frame.ts toBoardFrame, anchors.ts MODULE_FACING): the bus header's column 1, at the panel's left seen from the front, is on the RIGHT (east) of this frame. J38 pin 1 is at (103.53, 6.27) and J39 pin 1 at (50.19, 6.27), both at rotation 270 (anchors.ts busHeaderPose). Bus column c (circuits/h7-seed-stack/bus.ts COLUMNS, numbered from 1) is at x = 103.53 - 2.54 (c - 1) for c <= 20 (J38) and x = 50.19 - 2.54 (c - 21) for c >= 21 (J39), the odd row at y 6.27, the even row at y 3.73 (each figure here read from anchors.ts busPinStackPoint and toBoardFrame, not computed by hand). The header's courtyard (the stand-in PinSocket's, 1.77 round the pins) runs x 2.70 to 105.30, y 1.96 to 8.04, so under it a courtyard starts at y 10.04. The standoff holes (anchors.ts standoffHoles, the owner's G358 '4 holes, low pair shared'): MH1 (103, 14), MH2 (5, 14), MH3 (5, 40), MH4 (103, 40) in this frame, each with a 3.45 courtyard and the 7.0 washer keep-out. Every part sits on F (the face toward the next board); B carries only trimmed leads and the ESQ tails.",
     "every_rule_and_severity": {
       "zone_containment": "error - a part outside its zone breaks the requirement its zone states (audio by the audio pins, drivers on the switching side, test pads beside their stage); each zone's reason is in why_each_zone.",
       "zone_side": "error - every part of a module board is on F, the face toward the next board, whose room the 13.6 height limit measures (decisions.md \"Stack frame\", The faces); a part on B would stand in the gap the previous board's parts use.",
@@ -138,12 +138,12 @@
     },
     "outline_derivation": {
       "what": "Each zone as { x0, y0, x1, y1 }, each bound a distance in from a named edge ({ from, mm }) or a fraction of the outline, resolved by tools/pcb/resolve-intent-zones.ts with tools/pcb/zone-bounds.ts. The outline is fixed (envelope.size_mm), so the two forms give the same rect; edge distances are used where the bound is a header column, fractions where it is the board's middle. Zones on F do not overlap (intent_zone_overlap).",
-      "columns": "THE AUDIO SIDE AND THE SWITCHING SIDE, controller ruling R1 (criteria review finding 3). Columns 1-12 carry the audio lines and column 13 VMID_PROTO, all audio class in bus.ts NET_CLASSES; columns 14-16 the two USB data pairs, which NET_CLASSES classes switching and the spec keeps apart from audio; columns 17-31 the USB CC/VBUS/shield, the slow controls and the switching lines (I2C, MIDI, LEDs, RELAY_EN, spare GPIO); columns 32-37 the supplies, V_LED, V_MIDI and V_COIL among them, which bus.ts SWITCHED_CURRENT_SUPPLIES names as carrying switched current. In this frame column 13 is at x 83.80 and column 14 at 81.26, so the boundary is their midpoint, x 82.53, 46.97 in from the east edge (placement-rules.json separation.audio_from_switching). Round 1 drew it at 74.91, between columns 16 and 17.",
+      "columns": "THE AUDIO SIDE AND THE SWITCHING SIDE, controller ruling R1 (criteria review finding 3). Columns 1-12 carry the audio lines and column 13 VMID_PROTO, all audio class in bus.ts NET_CLASSES; columns 14-16 the two USB data pairs, which NET_CLASSES classes switching and the spec keeps apart from audio; columns 17-31 the USB CC/VBUS/shield, the slow controls and the switching lines (I2C, MIDI, LEDs, RELAY_EN, spare GPIO); columns 32-37 the supplies, V_LED, V_MIDI and V_COIL among them, which bus.ts SWITCHED_CURRENT_SUPPLIES names as carrying switched current. In this frame column 13 is at x 73.05 and column 14 at 70.51, so the boundary is their midpoint, x 71.78, 36.22 in from the east edge (placement-rules.json separation.audio_from_switching). WHERE IT BINDS, round 5 (G358): on every board along the header, y 0 to 20, and on a board carrying a switching net (bypass, power, I/O) at every depth; on the audio boards, which carry no switching net, only along the header (separation.audio_from_switching.where_it_binds, a drafter's choice with its cost).",
       "zones": {
         "input_filter": {
           "x0": {
-            "from": "east",
-            "mm": 46.97
+            "from": "west",
+            "mm": 71.78
           },
           "y0": 0.0,
           "x1": 1.0,
@@ -154,41 +154,38 @@
         },
         "input_stage": {
           "x0": {
-            "from": "east",
-            "mm": 46.97
+            "from": "west",
+            "mm": 69.78
           },
           "y0": {
             "from": "north",
             "mm": 20.0
           },
           "x1": 1.0,
-          "y1": {
-            "from": "north",
-            "mm": 46.0
-          }
+          "y1": 1.0
         },
         "level_stage": {
-          "x0": {
-            "from": "east",
-            "mm": 46.97
-          },
+          "x0": 0.0,
           "y0": {
             "from": "north",
-            "mm": 56.0
+            "mm": 20.0
           },
-          "x1": 1.0,
+          "x1": {
+            "from": "west",
+            "mm": 59.78
+          },
           "y1": 1.0
         }
       },
       "why_each_zone": {
-        "input_filter": "East of x 82.53 (the audio boundary, controller ruling R1), y 0 to 20: the strip beside the header that no bound cap may use (placement-rules.json proximity.decoupling.binding (b)), given to the parts that meet FX_IN_L / FX_IN_R (columns 2 and 4, x 111.74 and 106.66) first. A DRAFTER'S CHOICE of parts, by which touch the header pins: six 3.0-tall parts, two rows. THE STRIP'S SOUTH EDGE, y 20, IS A DRAFTER'S CHOICE (criteria review round 4, finding 1): no bound cap is in the strip, so its edge may move, and at 18 the strip could not hold its parts - under the header a courtyard starts at y 10.04 (the header's courtyard 8.04 plus G315's 2.0), which left audio out's 8.5 mm radial caps C23 C27 no room (the review showed it on the grader and DRC). At 20 the strip's usable height is 8.96 without the zone tolerance (to 19.0, half the 2.0 gap kept from the stage zone): one 8.5 cap, or two rows of 3.0-tall parts with 2.0 between (8.0).",
-        "input_stage": "East of x 82.53, y 20 to 46, so U4's high-impedance input networks (22 M, 1.5 M, 1 M) stay near the inputs. The zone starts at y 20.0, south of the strip and of the 18.0 that keeps every decoupling cap in it more than 10.0 from the bus header, which the engine counts as an IC on VA_PROTO (placement-rules.json proximity.decoupling.binding (b)). The input_stage and level_stage zones are 10.0 apart in y (46.0 to 56.0), at least the 10.0 that binds each decoupling cap to its own IC (placement-rules.json proximity.decoupling.binding): the strip between them is unzoned and no part of this board may stand in it. THE SPLIT AT y 46 / 56 IS A DRAFTER'S CHOICE: it balances the two zones' fill. It packs part by part at G315's 2.0 in integration/circuits/h7-seed-stack-zone-fit.test.ts, which prints each zone's fill.",
-        "level_stage": "East of x 82.53, y 56 to the south edge. Its outputs SEED_AUDIO_IN_L / _R (columns 6 and 5, x 101.58 and 104.12) run back north about 50: U5's outputs through R18 R27 and C13 C18, low impedance. It packs part by part at G315's 2.0 in integration/circuits/h7-seed-stack-zone-fit.test.ts, which prints each zone's fill."
+        "input_filter": "East of x 71.78 (the audio boundary, controller ruling R1), y 0 to 20: the strip beside the header that no bound cap may use (placement-rules.json proximity.decoupling.binding (b)), given to the parts that meet FX_IN_L / FX_IN_R (columns 2 and 4, x 100.99 and 95.91) first. A DRAFTER'S CHOICE of parts, by which touch the header pins and what the packing fits. THE STRIP'S SOUTH EDGE, y 20, IS A DRAFTER'S CHOICE (criteria review round 4, finding 1): no bound cap is in the strip, so its edge may move; under the header a courtyard starts at y 10.04 (the header's courtyard 8.04 plus G315's 2.0), and at 20 the strip's usable height is 8.96 (to 19.0, half the 2.0 gap kept from the stage zone below): one 8.5 cap, or two rows of 3.0-tall parts. ON THE 108 BOARD (round 5) the strip runs x 71.78 to the east edge, and MH1's courtyard at (103, 14) takes its east end, so it holds fewer parts than round 4's; the rest moved to the stage zone below, by the packing.",
+        "input_stage": "x 69.78 to the east edge, y 20 to the south edge, nearest the inputs, so U4's high-impedance input networks (22 M, 1.5 M, 1 M) stay short. The zone starts at y 20.0, south of the strip and of the 18.0 that keeps every decoupling cap in it more than 10.0 from the bus header, which the engine counts as an IC on VA_PROTO (placement-rules.json proximity.decoupling.binding (b)). THE ZONE CROSSES x 71.78 SOUTH OF THE HEADER STRIP, A DRAFTER'S CHOICE (round 5, G358): this board carries no switching net, so the audio/switching boundary binds here only along the header, where the switching columns are (placement-rules.json separation.audio_from_switching.where_it_binds). Measured cost of the other reading: with both stages held east of 71.78 at every depth, the zone-fit packing places them at no depth up to the rails' 106. The level_stage and input_stage zones are 10.0 apart in x (59.78 to 69.78), at least the 10.0 that binds each decoupling cap to its own IC (placement-rules.json proximity.decoupling.binding): the strip between them is unzoned and no part of this board may stand in it. THE SPLIT AT x 59.78 / 69.78 IS A DRAFTER'S CHOICE: the split, searched in 2 mm steps, at which the board's depth is least. ITS SOUTH BOUND IS THE BOARD'S SOUTH EDGE, and the board's depth is the least at which every zone packs (envelope.why), so this zone is as deep as the packing needs and no deeper. The standoff holes inside it (anchors.ts standoffHoles) are obstacles the zone-fit packing keeps every courtyard 2.0 from.",
+        "level_stage": "x 0 to 59.78, y 20 to the south edge. Its outputs SEED_AUDIO_IN_L / _R (columns 6 and 5, x 90.83 and 93.37) run back east about 30 to 90: U5's outputs through R18 R27 and C13 C18, low impedance. The zone starts at y 20.0, south of the strip and of the 18.0 that keeps every decoupling cap in it more than 10.0 from the bus header, which the engine counts as an IC on VA_PROTO (placement-rules.json proximity.decoupling.binding (b)). THE ZONE CROSSES x 71.78 SOUTH OF THE HEADER STRIP, A DRAFTER'S CHOICE (round 5, G358): this board carries no switching net, so the audio/switching boundary binds here only along the header, where the switching columns are (placement-rules.json separation.audio_from_switching.where_it_binds). Measured cost of the other reading: with both stages held east of 71.78 at every depth, the zone-fit packing places them at no depth up to the rails' 106. The standoff holes inside it (anchors.ts standoffHoles) are obstacles the zone-fit packing keeps every courtyard 2.0 from."
       }
     },
-    "keepouts_and_must_lock_are_derived": "keepouts is EMPTY here and filled by the resolver (tools/pcb/resolved-intent.ts, tools/pcb/mounting-hardware.ts) from the shared placement-rules.json anchors.mounting_holes: four 7.0 washer circles, one at each corner hole, each centred 5.0 in from both edges, the figure circuits/h7-seed-stack/layout/anchors.ts HOLE_INSET puts MH1-MH4 at. The resolver refuses a hole that is not where that rule puts it. must_lock names J38 and J39, the header the stack plugs together through; the resolver adds MH1-MH4.",
-    "decap_rule": "THE DISTANCE IS THE ENGINE'S, carried from the bench: decaps.max_distance_mm 10.0 is the bench's figure (drafted/h7-seed-bench/h7-seed-bench/placement-rules.json proximity.decoupling), DERIVED AT G315's 2 mm - two rows of 5 mm discs broadside beside a DIP-8 at 2 mm centre 3.85 and 8.94 from its pad field - which is the spacing this stack keeps (placement-rules.json separation.part_to_part), so the derivation applies as made. The engine tethers a cap (designator C, exactly two nets) to the NEAREST part of four or more non-collinear pads that carries its non-ground net (.tools/krt/py_placer/placement/groups.py decap_tethers), measured cap centroid to that part's pad bounding box. THE ENGINE CANNOT NAME THE IC: no intent key binds a cap to a named part, so where two ICs share a rail the cap is bound to its own IC by zones instead, its own IC in its zone and every other IC on the rail in a zone at least 10.0 away (placement-rules.json proximity.decoupling.binding, controller ruling R3, with the derivation). THE TEST FOR 'DECOUPLING' is the bench's (controller ruling R15): one terminal on GND, the other on a net of the Power net class (circuits/h7-seed-stack/layout/net-classes.ts boardPowerNets, the bench's list). A cap that fails it is exempt, because the engine would otherwise tether a filter or coupling cap that happens to touch an IC pin. search_radius_mm 450 is not a limit: it exceeds the board's diagonal (167.4) and the parking area below it, so no tether is dropped. ON THIS BOARD the rail test passes C19 C20 C21 C22 (/VA_PROTO). BOUND by zones (placement-rules.json proximity.decoupling.binding, controller ruling R3): (a) C19 C20 with U4 in input_stage and C21 C22 with U5 in level_stage, the zones 10.0 apart, so each meets the 10.0 only beside its own op-amp; (b) input_stage starts at y 20, so C19 C20 cannot meet it beside the bus header J38, which carries VA_PROTO and which the engine counts as an IC (criteria review round 3). It fails C9-C18, the RF, coupling, divider and Seed coupling caps, which are exempt (the bench exempts the same caps, C9-C18).",
-    "legality_budget_reasoning": "oob_count 0 and oob_amount 0.0: no part on a module board belongs past the usable area (the outline less the fab floor's 0.5 copper-to-edge clearance). The locked header's courtyard runs y 1.96 to 8.04 and x 13.45 to 116.05, and each standoff hole's 3.45 courtyard starts 1.55 in from its edges, all inside 0.5. Nothing on these boards meets an edge: every connection leaves through the bus header. overlap_area is not budgeted: part spacing is G315's 2 mm, held by the placer's --clearance and the board's .kicad_dru courtyard rule (placement-rules.json separation.part_to_part). ON THE ANCHORED, UNPLACED BOARD every parked part is 10 below the outline, so legality fails there by construction; that grade is a census of the parked board, not a verdict.",
+    "keepouts_and_must_lock_are_derived": "keepouts is EMPTY here and filled by the resolver (tools/pcb/resolved-intent.ts, tools/pcb/mounting-hardware.ts) from the shared placement-rules.json anchors.mounting_holes: four 7.0 washer circles, one at each hole, 5.0 in from the side edges, the north pair 14.0 and the south pair 40.0 below the north edge (centre_rows_from_north_mm), the figures circuits/h7-seed-stack/layout/anchors.ts puts MH1-MH4 at. The resolver refuses a hole that is not where that rule puts it. must_lock names J38 and J39, the header the stack plugs together through; the resolver adds MH1-MH4.",
+    "decap_rule": "THE DISTANCE IS THE ENGINE'S, carried from the bench: decaps.max_distance_mm 10.0 is the bench's figure (drafted/h7-seed-bench/h7-seed-bench/placement-rules.json proximity.decoupling), DERIVED AT G315's 2 mm - two rows of 5 mm discs broadside beside a DIP-8 at 2 mm centre 3.85 and 8.94 from its pad field - which is the spacing this stack keeps (placement-rules.json separation.part_to_part), so the derivation applies as made. The engine tethers a cap (designator C, exactly two nets) to the NEAREST part of four or more non-collinear pads that carries its non-ground net (.tools/krt/py_placer/placement/groups.py decap_tethers), measured cap centroid to that part's pad bounding box. THE ENGINE CANNOT NAME THE IC: no intent key binds a cap to a named part, so where two ICs share a rail the cap is bound to its own IC by zones instead, its own IC in its zone and every other IC on the rail in a zone at least 10.0 away (placement-rules.json proximity.decoupling.binding, controller ruling R3, with the derivation). THE TEST FOR 'DECOUPLING' is the bench's (controller ruling R15): one terminal on GND, the other on a net of the Power net class (circuits/h7-seed-stack/layout/net-classes.ts boardPowerNets, the bench's list). A cap that fails it is exempt, because the engine would otherwise tether a filter or coupling cap that happens to touch an IC pin. search_radius_mm 450 is not a limit: it exceeds the deepest board's diagonal and the parking area below it, so no tether is dropped. ON THIS BOARD the rail test passes C19 C20 C21 C22 (/VA_PROTO). BOUND by zones (placement-rules.json proximity.decoupling.binding, controller ruling R3): (a) C19 C20 with U4 in input_stage and C21 C22 with U5 in level_stage, the zones 10.0 apart in x, so each meets the 10.0 only beside its own op-amp; (b) both zones start at y 20, so none can meet it beside the bus header J38, which carries VA_PROTO and which the engine counts as an IC (criteria review round 3). It fails C9-C18, the RF, coupling, divider and Seed coupling caps, which are exempt (the bench exempts the same caps, C9-C18).",
+    "legality_budget_reasoning": "oob_count 0 and oob_amount 0.0: no part on a module board belongs past the usable area (the outline less the fab floor's 0.5 copper-to-edge clearance). The locked header's courtyard runs y 1.96 to 8.04 and x 2.70 to 105.30, and each standoff hole's 3.45 courtyard starts 1.55 in from the side edges, all inside 0.5. Nothing on these boards meets an edge: every connection leaves through the bus header. overlap_area is not budgeted: part spacing is G315's 2 mm, held by the placer's --clearance and the board's .kicad_dru courtyard rule (placement-rules.json separation.part_to_part). ON THE ANCHORED, UNPLACED BOARD every parked part is 10 below the outline, so legality fails there by construction; that grade is a census of the parked board, not a verdict.",
     "edge_connectors": "EMPTY: no part on this board is fitted at a board edge; the panel parts are on the controls board (set aside, G356) and every connection here leaves through the bus header.",
     "height_and_spacing": "Not graded here, and stated so a reader does not look for them in this file: the 13.6 height limit (placement-rules.json heights) and G315's 2 mm (placement-rules.json separation.part_to_part) are the shared rules file's, held by the height census, the placer's --clearance and the board's .kicad_dru.",
     "test_points": "CR-BENCH-TEST-POINTS: the stage-output pads TP16 TP17 (U_IN A/B) in input_stage and TP18 TP19 (U_LVL A/B) in level_stage, each with its stage, held to the zone, not to a distance from the output pin. Reachable with the stack assembled only on the extender: placement-rules.json adjustment_access, OPEN."

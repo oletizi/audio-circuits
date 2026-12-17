@@ -122,7 +122,7 @@ describe("every module board's geometry", () => {
       const d = MODULE_DEPTHS[board]
       expect(g.outline).toEqual([{ x: 0, y: 0 }, { x: 108, y: 0 }, { x: 108, y: d }, { x: 0, y: d }, { x: 0, y: 0 }])
       expect(g.anchors.slice(0, 2)).toEqual([...POSES])
-      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 39.25, 27.24, 90], ["J2", 87.51, 12, 270]] : [])
+      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 45, 33, 90], ["J2", 93.26, 17.76, 270]] : [])
       expect(g.boardOnlyFootprints.map((h) => [h.ref, h.x, h.y])).toEqual(standoffHoles().map((h) => {
         const p = toBoardFrame(h.at, BOARD, MODULE_FACING)
         return [h.ref, p.x, p.y]

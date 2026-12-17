@@ -913,3 +913,26 @@ Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and 
   - U2's thermal figures, the pour under its tab, and whether its screw hole takes a screw and washer;
   - whether G315's 2 mm applies between a part and a standoff hole;
   - the router options G338 approved for the bench only.
+
+### Task 5 rulings after G358 (each board its own size)
+
+- **Outline (G358).** Every module board is 108 wide (MODULE_WIDTH), its top edge where the header puts it, its depth its
+  own (MODULE_DEPTHS). The holes: a pair at y 14 just below the header's ends (TOP_HOLE_Y, controller), and the owner's
+  low pair at y 40 (LOW_HOLE_Y). Cost if wrong: the outlines and every zone move together; the header pose does not.
+- **Depths.** The least whole mm at which the drafter's zone-fit packing packs every zone: power 49, bypass 45, audio_in
+  50, audio_out 54, io 58, seed 45. Each board one mm shallower fails in the test. The packing is greedy, so these are
+  sufficient, not least possible.
+- **R1 narrowed.** The boundary at x 71.78 (board frame; columns 13/14) keeps switching parts off the audio side only
+  along the header strip (y < 20) on the audio boards, not at every depth. Measured: with both audio stages held east of
+  71.78 at 108 wide, the packing fits at no depth up to the rails' 106. The switching nets on those boards only pass
+  through the header, so below the strip nothing switching is placed on either side. Cost if wrong: the audio stages
+  are split in x and their outputs run up to about 85 mm east to the header; if crosstalk measures badly, the boards
+  get deeper and the stages go back east of the line.
+- **Resolver extension.** `tools/pcb/mounting-hardware.ts` takes an optional `centre_rows_from_north_mm`, so that a
+  shared hole row on boards of different depths is one hole. It refuses a malformed key, overlapping washers, or a
+  board too shallow for the low row. The corner rule is unchanged.
+- **Seed pose.** J1 at (45.0, 33.0), rotation 90, the plug between the two rows of washer keep-outs. Cable from behind
+  is still open for the owner.
+- **Heights (G359).** The 13.6 limit binds where y is less than the deepest other module board's depth
+  (`placement-rules.json` heights.where_it_binds). The heights census still checks every part everywhere, which is the
+  stricter case. Taller standoffs and socket extenders are the owner's remedy, adopted by none yet.

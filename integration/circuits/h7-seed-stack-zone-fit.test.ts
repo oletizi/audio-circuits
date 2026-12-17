@@ -19,15 +19,24 @@
  * by half the gap a side, over the usable area) is printed.
  *
  * NEGATIVE CONTROL: round 3's audio-out strip (south edge at y 18) is refused, C23 and C27 unplaced.
+ *
+ * AND IT SETS EACH BOARD'S DEPTH (round 5, the owner's G358: each board sized to its own parts). Each board's depth,
+ * circuits/h7-seed-stack/layout/board-geometry.ts MODULE_DEPTHS, is the least whole mm at or above MIN_DEPTH at which this
+ * packing packs every zone (placement-rules.json board_depths). The first describe shows it packs at that depth; the
+ * second resolves a scratch copy of each board above MIN_DEPTH one mm shallower (its outline and its intent's declared
+ * size both moved, the zones re-resolved) and shows some zone no longer packs, so the depth is the least, not merely
+ * enough. The packing is greedy, so "least" is the least at which THIS packing packs, not a bound on the engine.
  */
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { boardBasename, druPath, RULES_PATH } from "../../circuits/h7-seed-stack/layout/drc-rules.ts"
+import { MIN_DEPTH } from "../../circuits/h7-seed-stack/layout/anchors.ts"
+import { MODULE_DEPTHS } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
 import { placedCourtyards } from "../../tools/pcb/board-outline.ts"
-import type { Bounds } from "../../tools/pcb/resolve-intent-zones.ts"
+import { outlineBounds, type Bounds } from "../../tools/pcb/resolve-intent-zones.ts"
 import { resolveToFile } from "../../tools/pcb/resolved-intent.ts"
 
 const RULES: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8"))
@@ -60,10 +69,10 @@ function asBounds(z: unknown, where: string): Bounds {
   throw new Error(`${where}: zone ${JSON.stringify(z)} is not [x0, y0, x1, y1]`)
 }
 
-/** Resolves `intentPath` against the committed board and reads what the packing needs. */
-function loadBoard(board: LaidOutBoard, intentPath: string): Board {
-  const dir = path.dirname(druPath(board))
-  const pcb = path.join(dir, `${boardBasename(board)}.kicad_pcb`)
+const pcbOf = (board: LaidOutBoard): string => path.join(path.dirname(druPath(board)), `${boardBasename(board)}.kicad_pcb`)
+
+/** Resolves `intentPath` against the board (the committed one unless `pcb` names a scratch copy) and reads what the packing needs. */
+function loadBoard(board: LaidOutBoard, intentPath: string, pcb: string = pcbOf(board)): Board {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-fit-"))
   try {
     const out = resolveToFile(pcb, intentPath, path.join(tmp, "resolved.json"), RULES_PATH)
@@ -87,7 +96,7 @@ function loadBoard(board: LaidOutBoard, intentPath: string): Board {
       return { x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2, r: (c.x1 - c.x0) / 2 }
     })
     const obstacles = [...locked].filter((r) => !r.startsWith("MH")).map(box)
-    return { zones, outline: { x0: 0, y0: 0, x1: 129.5, y1: 106 }, obstacles, holes, courtyards }
+    return { zones, outline: outlineBounds(fs.readFileSync(pcb, "utf8"), pcb), obstacles, holes, courtyards }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
@@ -204,3 +213,37 @@ test("NEGATIVE CONTROL: round 3's audio-out strip, its south edge at y 18, canno
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 }, 120_000)
+
+/** A scratch copy of `board` one mm shallower: its outline's south edge and its intent's declared size moved together. */
+function shallower(board: LaidOutBoard, dir: string): { readonly pcb: string; readonly intent: string } {
+  const depth = MODULE_DEPTHS[board]
+  const text = fs.readFileSync(pcbOf(board), "utf8")
+  const south = new RegExp(`\\(xy (0|108) ${depth}\\)`, "g")
+  const moved = text.replace(south, (_m, x: string) => `(xy ${x} ${depth - 1})`)
+  expect(moved.match(new RegExp(`\\(xy (0|108) ${depth - 1}\\)`, "g"))?.length).toBe(2)
+  const pcb = path.join(dir, path.basename(pcbOf(board)))
+  fs.writeFileSync(pcb, moved)
+  const intent: unknown = JSON.parse(fs.readFileSync(intentOf(board), "utf8"))
+  if (!isRecord(intent) || !isRecord(intent["envelope"])) throw new Error(`${board}: the intent has no envelope`)
+  const file = path.join(dir, "floorplan-intent.json")
+  fs.writeFileSync(file, JSON.stringify({ ...intent, envelope: { ...intent["envelope"], size_mm: [108, depth - 1] } }))
+  return { pcb, intent: file }
+}
+
+describe("each board's depth is the least at which its zones pack (G358)", () => {
+  for (const board of LAID_OUT_BOARDS.filter((b) => MODULE_DEPTHS[b] > MIN_DEPTH)) {
+    test(`${board}: at ${MODULE_DEPTHS[board] - 1} some zone does not pack`, () => {
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-fit-depth-"))
+      try {
+        const copy = shallower(board, tmp)
+        const b = loadBoard(board, copy.intent, copy.pcb)
+        expect(b.outline.y1).toBe(MODULE_DEPTHS[board] - 1)
+        const missed = b.zones.flatMap((z) => [...tooBig(z, b), ...pack(z, b)].map((ref) => `${z.name} ${ref}`))
+        console.log(`${board} at ${MODULE_DEPTHS[board] - 1}: unplaced ${missed.join(", ")}`)
+        expect(missed.length).toBeGreaterThan(0)
+      } finally {
+        fs.rmSync(tmp, { recursive: true, force: true })
+      }
+    }, 120_000)
+  }
+})

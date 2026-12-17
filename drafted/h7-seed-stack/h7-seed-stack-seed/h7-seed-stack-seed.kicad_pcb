@@ -86,7 +86,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "112a1a72-2b61-46fc-88c8-31d4291d16d2")
-		(at 11.525 61.525)
+		(at 11.525 56.525)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP14"
@@ -789,7 +789,7 @@
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "a175b4e3-56ab-42a0-972d-6b7ea4947787")
-		(at 39.25 27.24 90)
+		(at 45 33 90)
 		(descr "Through hole straight socket strip, 1x20, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 1x20 2.54mm single row")
 		(property "Reference" "J1"
@@ -1208,7 +1208,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 		(layer "F.Cu")
 		(uuid "b6a92d97-abfd-4803-ac5a-6b7038d9bab7")
-		(at 16.625 61.525)
+		(at 16.625 56.525)
 		(descr "THT pad as test Point, diameter 2.0mm, hole diameter 1.0mm")
 		(tags "test point THT pad")
 		(property "Reference" "TP15"
@@ -1929,7 +1929,7 @@
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "e22f3cf1-d189-4dc8-b3ff-14a998feacb3")
-		(at 87.51 12 -90)
+		(at 93.26 17.76 -90)
 		(descr "Through hole straight socket strip, 1x20, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 1x20 2.54mm single row")
 		(property "Reference" "J2"
@@ -2350,8 +2350,8 @@
 		(pts
 			(xy 0 0)
 			(xy 108 0)
-			(xy 108 50)
-			(xy 0 50)
+			(xy 108 45)
+			(xy 0 45)
 		)
 		(stroke
 			(width 0.05)

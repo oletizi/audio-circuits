@@ -68,6 +68,14 @@ export interface MountingHoleRule {
   readonly plated: boolean
   readonly envelopeDiameterMm: number
   readonly centreInsetMm: number
+  /**
+   * OPTIONAL: the two rows' centres as distances below the NORTH edge, north pair first. Absent, each row is
+   * `centreInsetMm` in from its own edge (the corner rule). Present, the holes are still the four corners of one
+   * rectangle, `centreInsetMm` in from the side edges, but the south pair is measured from the north edge: for a set of
+   * boards of different depths that share one standoff interface (the h7 Seed stack, owner decision G358, "4 holes, low
+   * pair shared"), where a hole inset from each board's own south edge would be a different hole on every board.
+   */
+  readonly rowsFromNorthMm?: readonly [number, number]
 }
 
 function record(value: unknown, where: string): Record<string, unknown> {
@@ -89,6 +97,24 @@ function numberAt(root: Record<string, unknown>, where: string, key: string): nu
   return value
 }
 
+/** `centre_rows_from_north_mm`, when the rule states it: two finite rows, each washer clear of the north edge and of the other. */
+function rowsFromNorth(value: unknown, at: string, envelope: number): readonly [number, number] | undefined {
+  if (value === undefined) return undefined
+  const list: readonly unknown[] = Array.isArray(value) ? value : []
+  const [north, south] = list
+  if (list.length !== 2 || typeof north !== "number" || typeof south !== "number" || !Number.isFinite(north) || !Number.isFinite(south)) {
+    throw new Error(`${at}: centre_rows_from_north_mm is ${JSON.stringify(value)}, not two finite distances (the north pair's row, then the south pair's), mm below the north edge`)
+  }
+  if (north < envelope / 2 || south - north < envelope) {
+    throw new Error(
+      `${at}: centre_rows_from_north_mm ${JSON.stringify(value)} puts a ${envelope} mm washer over the north edge or the two ` +
+        "rows' washers into each other; the north row must be at least the envelope's radius below the edge and the south " +
+        "row at least the envelope's diameter below the north row.",
+    )
+  }
+  return [north, south]
+}
+
 /** Reads `anchors.mounting_holes` out of a parsed `placement-rules.json`. */
 export function mountingHoleRule(rules: unknown, where: string): MountingHoleRule {
   const anchors = record(record(rules, where)["anchors"], `${where}: anchors`)
@@ -105,6 +131,8 @@ export function mountingHoleRule(rules: unknown, where: string): MountingHoleRul
     envelopeDiameterMm: numberAt(holes, at, "envelope_diameter_mm"),
     centreInsetMm: numberAt(holes, at, "centre_inset_mm"),
   }
+  const rows = rowsFromNorth(holes["centre_rows_from_north_mm"], at, rule.envelopeDiameterMm)
+  const withRows: MountingHoleRule = rows === undefined ? rule : { ...rule, rowsFromNorthMm: rows }
   if (rule.count !== 4) {
     throw new Error(
       `${at}: count is ${rule.count}, and this module derives FOUR corner positions. A different ` +
@@ -125,7 +153,7 @@ export function mountingHoleRule(rules: unknown, where: string): MountingHoleRul
         `washer over the board edge (it needs at least ${rule.envelopeDiameterMm / 2} mm).`,
     )
   }
-  return rule
+  return withRows
 }
 
 /** One derived hole: which corner it is at, and where its centre sits. */
@@ -170,6 +198,23 @@ export function mountingHoles(outline: Bounds, rule: MountingHoleRule): readonly
     )
   }
   const round = (v: number): number => Math.round(v * 10000) / 10000
+  const rows = rule.rowsFromNorthMm
+  if (rows !== undefined) {
+    const [north, south] = rows
+    if (south + rule.envelopeDiameterMm / 2 > height) {
+      throw new Error(
+        `an outline ${height.toFixed(2)} mm deep cannot hold the south pair of holes ${south} mm below its north edge with a ` +
+          `${rule.envelopeDiameterMm} mm envelope: the washer would cross the south edge. This refuses rather than moving the ` +
+          "pair: the rows are the shared interface, so the thing that has to give is the board's depth.",
+      )
+    }
+    return [
+      { corner: "nw", x: round(outline.x0 + inset), y: round(outline.y0 + north) },
+      { corner: "ne", x: round(outline.x1 - inset), y: round(outline.y0 + north) },
+      { corner: "se", x: round(outline.x1 - inset), y: round(outline.y0 + south) },
+      { corner: "sw", x: round(outline.x0 + inset), y: round(outline.y0 + south) },
+    ]
+  }
   return [
     { corner: "nw", x: round(outline.x0 + inset), y: round(outline.y0 + inset) },
     { corner: "ne", x: round(outline.x1 - inset), y: round(outline.y0 + inset) },
@@ -363,7 +408,9 @@ export function derivedHardware(
       note:
         `The ${rule.envelopeDiameterMm} mm washer envelope at the ${hole.corner} corner, derived ` +
         `from the board outline and placement-rules.json anchors.mounting_holes ` +
-        `(${rule.centreInsetMm} mm inset from both edges). ` +
+        (rule.rowsFromNorthMm === undefined
+          ? `(${rule.centreInsetMm} mm inset from both edges). `
+          : `(${rule.centreInsetMm} mm in from the side edges, rows ${rule.rowsFromNorthMm.join(" and ")} mm below the north edge). `) +
         (at.length === 0
           ? "No mounting hole is placed here yet, so `allow` is empty."
           : `\`allow\` names ${at.map((p) => p.ref).join(", ")} because rule_keepout iterates every ` +

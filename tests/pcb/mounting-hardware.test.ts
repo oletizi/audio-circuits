@@ -220,6 +220,24 @@ test("the four hole centres are derived from an outline and the rule, and refuse
   expect(() => mountingHoles(tooSmall, rule)).toThrow(/cannot hold four holes/)
 })
 
+test("rows stated from the north edge put the south pair at one depth on boards of any depth, and refuse a board too shallow", () => {
+  // The h7 Seed stack's shared interface (owner decision G358): boards of different depths share their four holes, so
+  // the south pair is measured from the NORTH edge, not inset from each board's own south edge.
+  const stated = { anchors: { mounting_holes: { count: 4, hole_diameter_mm: 3.2, plated: false, envelope_diameter_mm: 7, centre_inset_mm: 5, centre_rows_from_north_mm: [14, 40] } } }
+  const rows = mountingHoleRule(stated, "stated")
+  for (const depth of [45, 70]) {
+    const holes = mountingHoles({ x0: 0, y0: 0, x1: 108, y1: depth }, rows)
+    expect(holes.map((h) => [h.corner, h.x, h.y])).toEqual([["nw", 5, 14], ["ne", 103, 14], ["se", 103, 40], ["sw", 5, 40]])
+  }
+  // At 43 the south washer (40 + 3.5) crosses the south edge: refused, since the rows are the interface and the depth gives.
+  expect(() => mountingHoles({ x0: 0, y0: 0, x1: 108, y1: 43 }, rows)).toThrow(/cannot hold the south pair/)
+  // Without the key the corner rule is unchanged (the test above), and a malformed key refuses rather than defaulting.
+  const bad = (value: unknown) => ({ anchors: { mounting_holes: { ...stated.anchors.mounting_holes, centre_rows_from_north_mm: value } } })
+  expect(() => mountingHoleRule(bad([14]), "bad")).toThrow(/not two finite distances/)
+  expect(() => mountingHoleRule(bad([2, 40]), "bad")).toThrow(/over the north edge/)
+  expect(() => mountingHoleRule(bad([14, 18]), "bad")).toThrow(/into each other/)
+})
+
 test("the Rule Area's polygon CONTAINS the envelope circle rather than being inscribed in it", () => {
   const radius = rule.envelopeDiameterMm / 2
   const pts = containingPolygon(0, 0, radius)

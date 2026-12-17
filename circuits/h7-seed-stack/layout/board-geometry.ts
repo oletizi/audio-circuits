@@ -41,11 +41,11 @@ function circumscribed(cx: number, cy: number, r: number): readonly GeometryPoin
  * Controller ruling (plan 4 Task 5, decisions.md "Task 5 rulings"): the Seed board's sockets. J1's pose is the Task 5
  * drafter's proposal, checked by the reviewer; J2 follows from it by the bench's own `benchSocketPoses`, and the pair is
  * held by `checkBenchSocketPair` before anything is returned. The Seed's USB end lies toward the board's west edge.
- * G358 narrowed the board to MODULE_WIDTH, centred: J1 keeps its place in the stack frame, 10.75 further west in the
- * board's own. PROVISIONAL: the Seed's plug volume now meets MH1's washer keep-out, so the pose goes back to the Task 5
- * drafter.
+ * G358 narrowed the board to MODULE_WIDTH and moved the holes; the Task 5 drafter's round-5 pose puts the plug between
+ * the two rows of washer keep-outs (1.43 clear of the top row, 4.72 of the low). The reviewer checks it before it is
+ * ruled final.
  */
-export const SEED_J1 = { x: 39.25, y: 27.24, rotation: 90, side: "top" } as const
+export const SEED_J1 = { x: 45.0, y: 33.0, rotation: 90, side: "top" } as const
 
 function seedSockets(): readonly AnchorPose[] {
   const pair = benchSocketPoses(SEED_J1)
@@ -54,13 +54,12 @@ function seedSockets(): readonly AnchorPose[] {
 }
 
 /**
- * Each board's depth (G358: sized to its own parts). PROVISIONAL: the controller's estimate from the parts' courtyard area
- * at 2.0 gaps and about 70% fill below the header strip, pending the Task 5 zones; each is replaced by the least depth at
- * which the redrafted zones pack (`integration/circuits/h7-seed-stack-zone-fit.test.ts`), in 1 mm steps, never below
- * MIN_DEPTH.
+ * Each board's depth (G358: sized to its own parts): the least whole mm, never below MIN_DEPTH, at which the Task 5
+ * zones pack (`integration/circuits/h7-seed-stack-zone-fit.test.ts`, which also shows each board one mm shallower
+ * failing). Found by the Task 5 drafter in round 5; awaiting review.
  */
 export const MODULE_DEPTHS: Readonly<Record<LaidOutBoard, number>> = {
-  power: 55, bypass: 45, audio_in: 62, audio_out: 64, io: 70, seed: 50,
+  power: 49, bypass: 45, audio_in: 50, audio_out: 54, io: 58, seed: 45,
 }
 
 /** One module board's geometry. Every board's is the same but the Seed board's, which also locks the Seed's sockets. */

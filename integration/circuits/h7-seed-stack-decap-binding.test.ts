@@ -50,13 +50,15 @@ interface Case {
   readonly boundaryX: number
 }
 
+// Round 5 (G358): positions on the 108-wide boards, clear of the standoff holes. Each IC origin is KiCad's (pin 1), so a
+// position is chosen from the part's courtyard about its origin on the parked board, and every courtyard lies in its zone.
 const CASES: readonly Case[] = [
-  { board: "power", cap: "C5", block: "supply", ic: "U2", icNear: [40.0, 45.0], icFar: [40.0, 51.5], byHeader: [60.0, 12.0], beside: [50.0, 40.0], boundaryX: 66.0 },
-  { board: "power", cap: "C7", block: "vmid", ic: "U3", icNear: [100.0, 30.0], icFar: [100.0, 40.0], byHeader: [100.0, 12.0], beside: [100.0, 22.0], boundaryX: 100.0 },
-  { board: "audio_in", cap: "C19", block: "input_stage", ic: "U4", icNear: [100.0, 30.0], icFar: [100.0, 34.0], byHeader: [100.0, 12.0], beside: [100.0, 23.0], boundaryX: 100.0 },
-  { board: "audio_out", cap: "C31", block: "level_stage", ic: "U6", icNear: [100.0, 30.0], icFar: [100.0, 40.0], byHeader: [100.0, 12.0], beside: [100.0, 23.0], boundaryX: 100.0 },
-  { board: "io", cap: "C85", block: "midi_out_and_spare", ic: "U18", icNear: [10.0, 35.0], icFar: [10.0, 60.0], byHeader: [20.0, 12.0], beside: [10.0, 28.0], boundaryX: 15.0 },
-  { board: "io", cap: "C86", block: "midi_in", ic: "U19", icNear: [42.0, 40.0], icFar: [42.0, 60.0], byHeader: [44.0, 12.0], beside: [42.0, 32.0], boundaryX: 43.0 },
+  { board: "power", cap: "C5", block: "supply", ic: "U2", icNear: [30.0, 42.0], icFar: [15.0, 42.0], byHeader: [60.0, 12.0], beside: [41.0, 38.0], boundaryX: 55.0 },
+  { board: "power", cap: "C7", block: "vmid", ic: "U3", icNear: [85.0, 30.0], icFar: [88.0, 32.0], byHeader: [80.0, 12.0], beside: [85.0, 23.0], boundaryX: 75.0 },
+  { board: "audio_in", cap: "C19", block: "input_stage", ic: "U4", icNear: [85.0, 32.0], icFar: [88.0, 38.0], byHeader: [80.0, 12.0], beside: [85.0, 25.0], boundaryX: 75.0 },
+  { board: "audio_out", cap: "C31", block: "level_stage", ic: "U6", icNear: [85.0, 32.0], icFar: [88.0, 42.0], byHeader: [80.0, 12.0], beside: [85.0, 25.0], boundaryX: 75.0 },
+  { board: "io", cap: "C85", block: "midi_out", ic: "U18", icNear: [15.0, 25.0], icFar: [15.0, 40.0], byHeader: [20.0, 12.0], beside: [15.0, 20.5], boundaryX: 20.0 },
+  { board: "io", cap: "C86", block: "midi_in", ic: "U19", icNear: [42.0, 30.0], icFar: [42.0, 48.0], byHeader: [44.0, 12.0], beside: [42.0, 24.0], boundaryX: 44.0 },
 ]
 
 const boardDir = (board: LaidOutBoard): string => path.dirname(druPath(board))

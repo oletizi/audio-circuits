@@ -57,7 +57,7 @@
         },
         {
           "flag": "placement-rules.json as the fourth argument",
-          "value": "drafted/h7-seed-stack/layout-criteria/placement-rules.json, whose anchors.mounting_holes states the corner rule",
+          "value": "drafted/h7-seed-stack/layout-criteria/placement-rules.json, whose anchors.mounting_holes states the shared hole positions (G358: 5.0 from the side edges, rows 14.0 and 40.0 below the north edge)",
           "reason": "The washer keep-outs and the holes' locks are derived from that rule; without it there would be none."
         }
       ],
