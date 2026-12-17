@@ -1,7 +1,9 @@
 {
   "basename": "h7-seed-stack-io",
   "fabFloor": "../../h7-seed-bench/h7-seed-bench/route-fab-floor.txt",
-  "projectLibraries": {},
+  "projectLibraries": {
+    "h7_seed_stack": "../../../circuits/h7-seed-stack/footprints.pretty"
+  },
   "model": "../../../circuits/h7-seed-stack/layout/model-boards/io.ts",
   "modelBoard": "io"
 }

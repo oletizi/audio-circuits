@@ -2718,7 +2718,7 @@
 		(property "Value" "4700pF" (at 28.194 177.8 0)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm" (at 25.4 176.53 0)
+		(property "Footprint" "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown" (at 25.4 176.53 0)
 			(effects (font (size 1.27 1.27)) hide)
 		)
 		(property "Datasheet" "~" (at 25.4 176.53 0)

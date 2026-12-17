@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "drafted/h7-seed-stack/h7-seed-stack-bypass/h7-seed-stack-bypass.kicad_sch")
-		(date "2026-12-15T09:22:49")
+		(date "2026-12-16T17:16:01")
 		(tool "Eeschema 10.0.9-10.0.9~ubuntu26.04.1")
 		(sheet
 			(number "1")
@@ -1825,7 +1825,7 @@
 		(net
 			(code "12")
 			(name "/GND")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J38")
 				(pin "15")
@@ -2146,7 +2146,7 @@
 		(net
 			(code "37")
 			(name "/VA_PROTO")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J38")
 				(pin "2")
@@ -2163,7 +2163,7 @@
 		(net
 			(code "38")
 			(name "/VIN_MOD")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "31")
@@ -2208,7 +2208,7 @@
 		(net
 			(code "41")
 			(name "/V_COIL")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D4")
 				(pin "2")
@@ -2247,7 +2247,7 @@
 		(net
 			(code "42")
 			(name "/V_LED")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "23")
@@ -2264,7 +2264,7 @@
 		(net
 			(code "43")
 			(name "/V_MIDI")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "25")
@@ -2488,7 +2488,7 @@
 		(net
 			(code "61")
 			(name "/power_VIN_JACK")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "33")
@@ -2505,7 +2505,7 @@
 		(net
 			(code "62")
 			(name "Net-(D3-A)")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D3")
 				(pin "2")
@@ -2538,7 +2538,7 @@
 		(net
 			(code "63")
 			(name "Net-(D3-K)")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D3")
 				(pin "1")
@@ -2555,7 +2555,7 @@
 		(net
 			(code "64")
 			(name "Net-(D5-K)")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "D5")
 				(pin "1")

@@ -5572,3 +5572,32 @@ What it binds: plan 4 lays out the other six boards (power, bypass, audio in, au
 board. The depth question stays open and is not raised again unprompted. The bus header and standoff poses are chosen
 for the six boards alone, so the controls board must later be laid out around them.
 
+### G357 - OWNER DECISION, 2026-12-16: the h7 Seed stack's four over-height parts are laid down
+
+**Their answer, verbatim:** *"Lay them down"*, the option described as *"Bend U2 flat (horizontal TO-220 footprint) and
+lay the three caps on their sides, keeping the same parts. Changes 3 approved pages (power, audio-in, io)."*
+
+Asked after plan 4 Task 3's height census (commit e91af7b9), with this question: with 16 mm standoffs a part may stand
+13.6 on the five boards that may go in any order, and four parts are taller:
+
+- audio-in C12 and C17 (KEMET C326, 15.49);
+- power U2 (LM2940 in TO-220, standing, 17.01);
+- io C87 (12.5 mm 2 kV disc, 16.8).
+
+The other options were to re-choose shorter parts, to fix the stack's order, or to leave it for now.
+
+What it binds:
+
+- The four keep their parts and take laid-down footprints.
+- The power, audio-in and io pages change (their footprint fields), and the changed pages go back to the owner for a
+  verdict before any of those three boards is laid out.
+- This is the plan 2 freeze's exception for these footprints only.
+
+**Narrowed the same day.** Re-reading the current maker data before drawing the footprints showed that the KEMET C326
+stands 7.62 high, not 15.49. Both KEMET's current GoldMax 300 C0G datasheet (C1049, 8/5/2025, p. 3: outside kink, H
+measured from the seating plane, 0.300 (7.62) max) and its spec sheet for C326C161FAG5TA give that figure. The 15.49 was
+the 2003 catalogue's. The owner was asked whether C12 and C17 should stay standing and answered, verbatim: *"Keep them
+standing (Recommended)"*, the option described as *"Use KEMET's current 7.62 mm figure for C12/C17; lay down only U2 and
+C87. The audio-in page is untouched; only the power and io pages change."*
+
+So only power U2 and io C87 are laid down, and only the power and io pages change.

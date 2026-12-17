@@ -891,7 +891,7 @@
     {
       "ref": "U2",
       "id": "power_u_va",
-      "footprint": "Package_TO_SOT_THT:TO-220-3_Vertical",
+      "footprint": "Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown",
       "pins": [
         {
           "pad": "1",

@@ -11,6 +11,7 @@ import { JUNCTIONS, junctionBoardId } from "../h7-seed-bench/junctions.ts"
 import { benchRig } from "../h7-seed-bench/rig.ts"
 import type { ControlFits } from "../h7-seed-bench/manifest.ts"
 import { applyKeptForms, applySubstitutions, keptFor, substitutionsFor } from "./panel-parts.ts"
+import { applyLaidDown } from "./laid-down.ts"
 
 /** `rig` without any bench junction: its components, and their ids in each block's record. */
 export function withoutJunctions(rig: Network): Network {
@@ -26,8 +27,9 @@ export function withoutJunctions(rig: Network): Network {
 /**
  * The stack's circuit for one choice of control fits, its panel parts in their panel-mount form (`./panel-parts.ts`,
  * CR-STACK-PANEL-PARTS): the same circuit, the substituted parts' MPN, footprint, symbol and pads changed, and the kept
- * panel parts (pots, lamps) given their footprint and pads.
+ * panel parts (pots, lamps) given their footprint and pads, and the parts over the stack's height limit laid down
+ * (`./laid-down.ts`, the owner's G357).
  */
 export function h7SeedStack(fits: ControlFits): Network {
-  return applyKeptForms(applySubstitutions(withoutJunctions(benchRig(fits)), substitutionsFor(fits)), keptFor(fits))
+  return applyLaidDown(applyKeptForms(applySubstitutions(withoutJunctions(benchRig(fits)), substitutionsFor(fits)), keptFor(fits)))
 }

@@ -2,8 +2,8 @@
 	(version "E")
 	(design
 		(source "drafted/h7-seed-stack/h7-seed-stack-audio-in/h7-seed-stack-audio-in.kicad_sch")
-		(date "2026-12-13T05:21:33")
-		(tool "Eeschema 10.0.5")
+		(date "2026-12-16T17:16:03")
+		(tool "Eeschema 10.0.9-10.0.9~ubuntu26.04.1")
 		(sheet
 			(number "1")
 			(name "/")
@@ -3700,7 +3700,7 @@
 		(net
 			(code "12")
 			(name "/GND")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C12")
 				(pin "2")
@@ -4097,7 +4097,7 @@
 		(net
 			(code "37")
 			(name "/VA_PROTO")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C19")
 				(pin "1")
@@ -4146,7 +4146,7 @@
 		(net
 			(code "38")
 			(name "/VIN_MOD")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "31")
@@ -4223,7 +4223,7 @@
 		(net
 			(code "41")
 			(name "/V_COIL")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "29")
@@ -4240,7 +4240,7 @@
 		(net
 			(code "42")
 			(name "/V_LED")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "23")
@@ -4257,7 +4257,7 @@
 		(net
 			(code "43")
 			(name "/V_MIDI")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "25")
@@ -4461,7 +4461,7 @@
 		(net
 			(code "61")
 			(name "/power_VIN_JACK")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "33")

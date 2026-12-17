@@ -122,6 +122,23 @@ export const STACK_FOOTPRINTS: readonly DrawnFootprint[] = [
     ],
     body: { kind: "rect", w: 7.9, h: 13.0 },
   },
+  {
+    // G357: io C87 laid flat, so it stands its thickness rather than its seated diameter.
+    name: "C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown",
+    descr:
+      "Ceramic disc capacitor laid flat on the board, leads bent 90 degrees into the holes (Vishay BCcomponents S series, " +
+      "S472M47Z5UP63K7R, the h7 Seed stack's io C87, owner decision G357). Vishay Document 28515, revision 08-Sep-2025: p. 4 " +
+      "S472#47Z5UP6###R diameter 12.0 max., thickness 4.5 max.; p. 2 lead configuration K, SH 4.8 max. from the disc to the " +
+      "seating plane, lead spacing code 7 = 7.5 mm, lead diameter code 6 = 0.60 mm. Laid flat, the disc lies 4.8 beyond the " +
+      "pad row and stands 4.5. Holes 1.0, the hole of KiCad's Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm for the same " +
+      "leads (the data sheet gives none). Origin on the disc's centre. https://www.vishay.com/docs/28515/sseries.pdf",
+    tags: "capacitor ceramic disc laid down horizontal vishay S series",
+    pads: [
+      { number: "1", x: -3.75, y: -10.8, drill: 1.0 },
+      { number: "2", x: 3.75, y: -10.8, drill: 1.0 },
+    ],
+    body: { kind: "circle", d: 12.0 },
+  },
 ]
 
 /** A footprint copied byte for byte into the stack's library, not drawn here: its bytes are held to `sha256` by a test. */

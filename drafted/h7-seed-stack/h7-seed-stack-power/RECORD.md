@@ -39,7 +39,7 @@ The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` r
 | sheet | role | sha256 |
 | --- | --- | --- |
 | `h7-seed-stack-power.kicad_sch` | root | `da59ded9929540095fbc3680eedf48a707f20d6a488876754cc150da5626afdb` |
-| `power.kicad_sch` | block power | `d6d63982d891bee102090f9eb8cfa39bbf3f3743a9acf0e789a71647afd8bf5c` |
+| `power.kicad_sch` | block power | `9743ba38317d9bb6754193c4148ca881fa36eae8e3e7389b148002684c109861` |
 | `bus.kicad_sch` | block bus | `a417755c043ff0d01e2b52545ea7c155674ecf7bed1707e51c8ff4888364e1ff` |
 
 The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256
@@ -56,7 +56,7 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | sheet | status |
 | --- | --- |
 | `h7-seed-stack-power.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
-| `power.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
+| `power.kicad_sch` | **changed after the owner's verdict (G357), awaiting a verdict**: the approved sha256 was `d6d63982...` |
 | `bus.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 
 ## The board (plan 4 Task 3)
@@ -78,3 +78,16 @@ board (`tests/fixtures/pcb/pt2399-core-empty`'s bytes). It is unplaced and has n
 - `pcb-board.json` names the model module `circuits/h7-seed-stack/layout/model-boards/power.ts`.
 - `model-partition.json` is the model's partition.
 - `integration/circuits/h7-seed-stack-boards-populated.test.ts` holds the board to the model and to the pages.
+
+## Laid down (G357, plan 4 Task 3)
+
+**The `power.kicad_sch` page changed after the owner's verdict and is awaiting a new one.** The owner's G357 lays
+U2 (LM2940CT-12) from `Package_TO_SOT_THT:TO-220-3_Vertical` to `Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown`. The change is made in the model (`circuits/h7-seed-stack/laid-down.ts`) and written by the author run
+(`drafted/h7-seed-stack/tools/author.sh`).
+
+- **What changed:** one line, the part's Footprint field, which is hidden. So the page as drawn is the approved one:
+  KiCad 10.0.9 exports the old and new sheets to PDFs that rasterise to identical pixels at 150 dpi.
+- **The sha256s:** the old sheet's was `d6d63982d891bee102090f9eb8cfa39bbf3f3743a9acf0e789a71647afd8bf5c`, the new one's is `9743ba38317d9bb6754193c4148ca881fa36eae8e3e7389b148002684c109861`, and `repair/board.sh` records the new one.
+  `repair/replay.sh` reaches it.
+- **The render:** `power.svg` is the new sheet's `kicad-cli sch export svg`, made by KiCad 10.0.9; the earlier renders
+  were made by an older KiCad. The board's other renders are unchanged.

@@ -122,7 +122,7 @@
     {
       "ref": "C87",
       "id": "io_c_shld",
-      "footprint": "Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm",
+      "footprint": "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown",
       "pins": [
         {
           "pad": "1",

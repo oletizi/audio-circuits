@@ -30,27 +30,20 @@ describe("the height census", () => {
     expect(STACK_PART_HEIGHTS["Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical"]).toMatchObject({ above: 11.05, below: 10.59 })
   })
 
-  test("the over-limit parts, by footprint: the KEMET C326 on the 5 mm disc, the vertical TO-220 and the 12.5 mm disc", () => {
+  test("after G357 no part on a board that may go in any order is over the limit", () => {
     expect(heightLimit()).toBe(13.6)
-    const over = LAID_OUT_BOARDS.flatMap((b) => heightCensus(b).filter((l) => l.over).map((l) => `${b} ${l.ref} ${l.face} ${l.height} ${l.footprint}`))
-    const byFootprint = new Map<string, string[]>()
-    for (const line of over) {
-      const [board, ref, face, , footprint] = line.split(" ")
-      expect(face).toBe("back")
-      const list = byFootprint.get(footprint ?? "") ?? []
-      list.push(`${board}:${ref}`)
-      byFootprint.set(footprint ?? "", list)
-    }
-    expect(Object.fromEntries(byFootprint)).toEqual({
-      "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm": ["audio_in:C12", "audio_in:C17"],
-      "Package_TO_SOT_THT:TO-220-3_Vertical": ["power:U2"],
-      "Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm": ["io:C87"],
-    })
+    expect(LAID_OUT_BOARDS.flatMap((b) => heightCensus(b).filter((l) => l.over).map((l) => `${b} ${l.ref} ${l.face} ${l.height}`))).toEqual([])
+    // Not vacuous: the two laid-down parts are on their laid-down footprints and stand under the limit.
+    expect(heightCensus("power").find((l) => l.ref === "U2" && l.face === "back")).toMatchObject({ footprint: "Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown", height: 4.7 })
+    expect(heightCensus("io").find((l) => l.ref === "C87" && l.face === "back")).toMatchObject({ footprint: "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown", height: 4.5 })
+    // The tallest left is the 8 mm electrolytic, 13.0.
+    const tallest = Math.max(...LAID_OUT_BOARDS.filter((b) => b !== REARMOST).flatMap((b) => heightCensus(b).filter((l) => l.face === "back").map((l) => l.height)))
+    expect(tallest).toBeLessThanOrEqual(13.6)
   })
 
   test("each part on the 5 mm disc footprint is measured by its own MPN, and an unknown MPN is refused", () => {
     expect(heightCensus("io").find((l) => l.ref === "C81" && l.face === "back")?.height).toBe(5.6)
-    expect(heightCensus("audio_in").find((l) => l.ref === "C12" && l.face === "back")?.height).toBe(15.49)
+    expect(heightCensus("audio_in").find((l) => l.ref === "C12" && l.face === "back")?.height).toBe(7.62)
     expect(() => partAbove("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm", "NOT-A-PART", { above: 1, below: 1, source: "x" })).toThrow(/MPN_HEIGHTS/)
   })
 

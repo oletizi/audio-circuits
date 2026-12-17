@@ -38,8 +38,22 @@ export const STACK_THROUGH_FOOTPRINTS: readonly string[] = [
   "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical",
 ]
 
+/** The lead trim's bound past the far face (CR-SEED-LEAD-TRIM), for the laid-down parts' leads. */
+const TRIMMED = LEAD_PROTRUSION.value
+
 export const STACK_PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
   ...PART_HEIGHTS,
+  // The laid-down footprints (G357; ../laid-down.ts). Sources: docs/h7-seed-stack/panel/sources/README.md, "Stack boards".
+  "Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown": {
+    above: 4.7,
+    below: TRIMMED,
+    source: "ti-lm2940 (SNVS769J, re-fetched 2026-12-16) p. 41, NDE0003B side view: 0.175-0.185 [4.45-4.70] from the seating plane (the tab's back) to the body's top, the leads leaving at 0.105 [2.67] and bent down into the board within it; laid tab-down it stands 4.70. Leads trimmed to 1.4",
+  },
+  "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown": {
+    above: 4.5,
+    below: TRIMMED,
+    source: "vishay-s-series (Document 28515, 08-Sep-2025) p. 4: S472#47Z5UP6###R thickness 4.5 max.; laid flat it stands its thickness. Leads trimmed to 1.4",
+  },
   "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical": esq("20"),
   "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical": esq("19"),
 }
@@ -50,11 +64,15 @@ const DISC_5 = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
  * Per-part heights where one footprint carries parts of different heights, so the census measures each part rather
  * than the footprint's tallest. Each figure is the one the bench's record for the footprint already gives for that MPN
  * (`PART_HEIGHTS["Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"].source`, which cites kemet-goldmax-2003, tdk-fg and
- * vishay-k-series in circuits/h7-seed-bench/layout/sources.ts); the footprint's own record stays its tallest part's.
+ * vishay-k-series in circuits/h7-seed-bench/layout/sources.ts), except the KEMET C326: its 7.62 is KEMET's current
+ * GoldMax 300 C0G data sheet (C1049, 8/5/2025, p. 3: outside kink, H from the seating plane, 0.300 (7.62) max.) and its
+ * spec sheet for C326C161FAG5TA (H 7.62 max.), which supersede the 2003 catalogue's .350 body over a .260 kink. The
+ * bench's record (frozen) keeps 15.49, and the census reads this figure.
  */
 export const MPN_HEIGHTS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   [DISC_5]: {
-    C326C161FAG5TA: 15.49,
+    // Not the record's 15.49, which read KEMET's 2003 catalogue: KEMET's current data for this part (G357, narrowed).
+    C326C161FAG5TA: 7.62,
     C320C111F3G5TA: 8.13,
     C315C101G1G5TA: 6.86,
     FG16C0G1H473JNT00: 6.0,

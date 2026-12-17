@@ -2,8 +2,8 @@
 	(version "E")
 	(design
 		(source "drafted/h7-seed-stack/h7-seed-stack-io/h7-seed-stack-io.kicad_sch")
-		(date "2026-12-13T07:37:57")
-		(tool "Eeschema 10.0.5")
+		(date "2026-12-16T17:15:27")
+		(tool "Eeschema 10.0.9-10.0.9~ubuntu26.04.1")
 		(sheet
 			(number "1")
 			(name "/")
@@ -531,10 +531,10 @@
 		(comp
 			(ref "C87")
 			(value "4700pF")
-			(footprint "Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm")
+			(footprint "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm")
+					(name "Footprint") "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown")
 				(field
 					(name "Datasheet")
 				)
@@ -2315,7 +2315,7 @@
 				(names "/io/")
 				(tstamps "/8f26d9eb-a64b-5c19-9577-4ed0eee79bcf/")
 			)
-			(tstamps "678c7063-ddaf-5488-b9e2-d09ba73ceabd" "3600866c-51c8-52c9-b7db-a5e3469cd601"
+			(tstamps "3600866c-51c8-52c9-b7db-a5e3469cd601" "678c7063-ddaf-5488-b9e2-d09ba73ceabd"
 				"210fe017-3f63-53ea-a0e9-fab9ce8b6403"
 			)
 			(units
@@ -2399,8 +2399,8 @@
 				(names "/io/")
 				(tstamps "/8f26d9eb-a64b-5c19-9577-4ed0eee79bcf/")
 			)
-			(tstamps "7c395e8a-8508-5f44-853f-76ee6d6ebc8f" "f023e078-6aca-5685-b9f6-76109748e8ad"
-				"4ba7cd5a-8f6a-5aad-97b2-e8aec1d0f2e7" "409e27b9-3878-50f8-8844-c122176535bf"
+			(tstamps "f023e078-6aca-5685-b9f6-76109748e8ad" "7c395e8a-8508-5f44-853f-76ee6d6ebc8f"
+				"409e27b9-3878-50f8-8844-c122176535bf" "4ba7cd5a-8f6a-5aad-97b2-e8aec1d0f2e7"
 				"17436d0c-eeef-5aeb-a036-61ff64dc0a3a"
 			)
 			(units
@@ -4006,7 +4006,7 @@
 		(net
 			(code "12")
 			(name "/GND")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C80")
 				(pin "2")
@@ -4532,7 +4532,7 @@
 		(net
 			(code "37")
 			(name "/VA_PROTO")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J38")
 				(pin "2")
@@ -4549,7 +4549,7 @@
 		(net
 			(code "38")
 			(name "/VIN_MOD")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "31")
@@ -4616,7 +4616,7 @@
 		(net
 			(code "41")
 			(name "/V_COIL")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "29")
@@ -4633,7 +4633,7 @@
 		(net
 			(code "42")
 			(name "/V_LED")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "23")
@@ -4650,7 +4650,7 @@
 		(net
 			(code "43")
 			(name "/V_MIDI")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C85")
 				(pin "1")
@@ -5009,7 +5009,7 @@
 		(net
 			(code "61")
 			(name "/power_VIN_JACK")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "J39")
 				(pin "33")

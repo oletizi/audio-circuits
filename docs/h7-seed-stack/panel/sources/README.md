@@ -161,3 +161,38 @@ otherwise, and read by this writer from the bytes whose sha256 is given, except 
   - a recommended PCB hole or pad;
   - a stacking height;
   - a current rating for ESQ mated with ESQ.
+
+### ti-lm2940 (re-fetched for G357)
+
+- URL: https://www.ti.com/lit/ds/symlink/lm2940-n.pdf (SNVS769J, March 2000, revised December 2014; 46 pages).
+- Fetched 2026-12-16, sha256 `54cf633a44bf454569065b4b495c4236c298ea43bbe804adcd0e038fb91b2e29`. The bench's registry
+  (`circuits/h7-seed-bench/layout/sources.ts`) cites the same document.
+- Read: p. 41, MECHANICAL DATA NDE0003B. The drawing is an image, rendered and read.
+  - Side view: *"0.175-0.185 [4.45-4.70]"* from the seating plane (the tab's back) to the body's top.
+  - The leads leave at *"0.105 [2.67]"* above the seating plane.
+  - Leads are *"0.525-0.555 [13.34-14.10]"* past the body, on *"0.090-0.110 [2.29-2.79]"* centres.
+
+### vishay-s-series (re-fetched for G357)
+
+- URL: https://www.vishay.com/docs/28515/sseries.pdf (Document 28515, revision 08-Sep-2025).
+- Fetched 2026-12-16, sha256 `0c59bbf293be025d2bc839d168e60f1031709a9c24c0b1990c4cd32a3f0af177`.
+- Read:
+  - p. 4: *"S472#47Z5UP6###R"*, diameter 12.0, thickness 4.5 (mm max.).
+  - p. 2, LEAD CONFIGURATION K: *"SH = 4.8 mm max."*.
+  - p. 2, ordering code: *"6 = 0.60 mm"* lead diameter, *"7 = 7.5 mm"* lead spacing.
+
+### kemet-c1049-goldmax300-c0g
+
+- URL: https://www.tti.com/content/dam/tti-commons/supplier/kemet/doc/kemet-goldmax-300-commercial-c0g-mlccs-datasheet-specifications-ap.pdf
+  (KEMET C1049_GOLDMAX_C0G, 8/5/2025, as hosted by TTI).
+- Fetched 2026-12-16, sha256 `ecc79ebedafb9b412d22d85110cba6fdb6b2ffa056ca18110176caa20287d9dc`.
+- Read, p. 3:
+  - The Outside Kink figure lists C326. In it, H is dimensioned from the seating plane, below the kink, to the body's top.
+  - The table row for size 326: *"0.200 (5.08)"* L, *"0.300 (7.62)"* H, *"0.125 (3.18)"* T, *"0.200 (5.08)"* LL min.
+
+### kemet-c326c161fag5ta-spec
+
+- URL: https://search.kemet.com/download/specsheet/C326C161FAG5TA (KEMET's generated spec sheet for the part; the page
+  says *"Generated 12/17/2026"*, so a later fetch may hash differently).
+- Fetched 2026-12-16, sha256 `1df21b0602cf6e640d7c53166f8baa7928c77287e6f086f67c1f37443a87c7fe`.
+- Read: *"L 5.08mm MAX"*, *"H 7.62mm MAX"*, *"T 3.18mm MAX"*, *"S 2.54mm +/-0.78mm"*, *"LL 5.08mm MIN"*, *"E 5.08mm NOM"*.

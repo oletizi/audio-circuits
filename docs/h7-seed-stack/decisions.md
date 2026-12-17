@@ -779,3 +779,28 @@ Who: controller rulings. The owner may reverse any.
 
   The census changes nothing. Laying a part down, re-choosing it, or a longer standoff (at most 17.96 inside the ESQ's
   seating range, a 15.56 limit) each changes an approved page or the frame. Plan 4 stops here for the owner.
+
+Laid down (G357, plan 4 Task 3)
+
+Who: the owner's G357, as narrowed the same day. The figures and footprints below are controller rulings under it.
+
+- **power U2, the LM2940CT-12.**
+  - Footprint: KiCad's `Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown`, with the same pad numbers as the vertical one
+    and an unnumbered NPTH screw hole.
+  - Height: 4.70, from TI NDE0003B (SNVS769J p. 41), the body's height over the tab's back.
+  - Cost if wrong: none to the circuit. The tab lies on the board, which the routing criteria must keep clear of other
+    nets.
+- **io C87, the Vishay S472M47Z5UP63K7R (2 kV, the USB shield capacitor).**
+  - Footprint: `h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown`, drawn by `circuits/h7-seed-stack/footprints.ts`
+    from Vishay 28515 (p. 4: 12.0 diameter, 4.5 thickness; p. 2: lead style K, SH 4.8 max., 7.5 spacing).
+  - Body: centred 10.8 beyond the pad row.
+  - Holes: 1.0, KiCad's for the same leads, since the data sheet gives none.
+  - Height: 4.5.
+  - Cost if wrong: a disc that will not lie inside the courtyard, found when the first board is built.
+- **The KEMET C326 (audio in C12, C17) stays standing at 7.62.** That figure is KEMET's current data (C1049, 8/5/2025, and
+  the part's spec sheet), not the 2003 catalogue's 15.49. The bench's record for the 5 mm disc footprint keeps 15.49,
+  since the bench is frozen; the stack's census reads `MPN_HEIGHTS`.
+- **Only two pages change: power and io.** Each changes by its part's hidden Footprint field. The old and new sheets
+  rasterise to identical pixels. Each RECORD marks its page as awaiting the owner's verdict.
+- **After G357 the census finds nothing over 13.6** on the five boards that may go in any order. The tallest left is the
+  13.0 electrolytic.
