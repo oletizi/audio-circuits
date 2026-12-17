@@ -33,6 +33,14 @@
 	(severity error)
 )
 
+# custom_design_rules.laid_down_tab.pad_row_only (G357): U2's tab is GND; its other nets reach it on the pad row only.
+(rule "the laid-down part's pad-row nets stay off its tab (G357)"
+	(layer "F.Cu")
+	(constraint hole_clearance (min 12.05mm))
+	(condition "A.intersectsFrontCourtyard('U2') && (A.NetName == '/VIN_9V' || A.NetName == '/VA_PROTO') && B.memberOfFootprint('U2') && B.Pad_Type == 'NPTH, mechanical'")
+	(severity error)
+)
+
 # custom_design_rules.laid_down_tab (G357): no via of any net under U2.
 (rule "no via under the laid-down part (G357)"
 	(constraint disallow via)

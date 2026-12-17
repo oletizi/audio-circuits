@@ -14,8 +14,9 @@
  * Then the board's own rules from custom_design_rules:
  * 4. standard_footprints (G339), per board: pads inside one listed part judged at pad_clearance_mm, its component-hole
  *    rings at annular_width_mm.
- * 5. laid_down_tab (G357), one board: on F.Cu no track of a net outside own_nets inside the part's front courtyard, and no
- *    via of any net inside it.
+ * 5. laid_down_tab (G357), one board: on F.Cu no track of a net outside own_nets inside the part's front courtyard; no
+ *    via of any net inside it; and a track of a pad_row_only net that enters the courtyard kept hole_clearance_mm from the
+ *    part's NPTH screw hole, which keeps its copper off the tab (the derivation is the rules file's).
  *
  *     bun circuits/h7-seed-stack/layout/drc-rules.ts --write    writes the six files; without --write, verifies them
  */
@@ -30,6 +31,7 @@ export const HEADER_PAIR_RULE = "the bus header's two parts"
 export const WASHER_SILK_RULE = "no silkscreen under a washer"
 export const TAB_TRACK_RULE = "no other net's track on the front copper under the laid-down part (G357)"
 export const TAB_VIA_RULE = "no via under the laid-down part (G357)"
+export const TAB_PAD_ROW_RULE = "the laid-down part's pad-row nets stay off its tab (G357)"
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
 
@@ -141,12 +143,26 @@ function laidDownTabRules(rules: unknown, board: LaidOutBoard, where: string): r
   if (!Array.isArray(nets) || nets.length === 0 || !nets.every((n): n is string => typeof n === "string" && n.startsWith("/"))) {
     throw new Error(`${at}.own_nets: ${JSON.stringify(nets)} is not a non-empty list of board net names (each starting "/")`)
   }
+  const padRow = field(tab, "pad_row_only", at)
+  const rowNets = field(padRow, "nets", `${at}.pad_row_only`)
+  if (!Array.isArray(rowNets) || rowNets.length === 0 || !rowNets.every((n): n is string => typeof n === "string" && nets.includes(n))) {
+    throw new Error(`${at}.pad_row_only.nets: ${JSON.stringify(rowNets)} is not a non-empty list of the part's own nets; a net held to the pad row must be one allowed in the courtyard at all`)
+  }
+  const reach = num(padRow, "hole_clearance_mm", `${at}.pad_row_only`)
   return [
     `# custom_design_rules.laid_down_tab (G357): ${ref} lies on the board; only its own nets' tracks cross it on the front copper.`,
     `(rule "${TAB_TRACK_RULE}"`,
     '\t(layer "F.Cu")',
     "\t(constraint disallow track)",
     `\t(condition "A.intersectsFrontCourtyard('${ref}') && ${nets.map((n) => `A.NetName != '${n}'`).join(" && ")}")`,
+    "\t(severity error)",
+    ")",
+    "",
+    `# custom_design_rules.laid_down_tab.pad_row_only (G357): ${ref}'s tab is GND; its other nets reach it on the pad row only.`,
+    `(rule "${TAB_PAD_ROW_RULE}"`,
+    '\t(layer "F.Cu")',
+    `\t(constraint hole_clearance (min ${mm(reach)}))`,
+    `\t(condition "A.intersectsFrontCourtyard('${ref}') && (${rowNets.map((n) => `A.NetName == '${n}'`).join(" || ")}) && B.memberOfFootprint('${ref}') && B.Pad_Type == 'NPTH, mechanical'")`,
     "\t(severity error)",
     ")",
     "",

@@ -48,7 +48,7 @@
         "U1",
         "U2"
       ],
-      "note": "Power entry and supplies: the two input Schottkys D1 D2, the 3.3 V converter U1 with C3 C4, the LM2940 U2 (laid down, G357) with its input caps C1 C2, output cap C5 and minimum-load resistor R5, the four 0 ohm links R1-R4 that make V_COIL, V_LED, V_MIDI and 3V3_PU, and the rail test pads TP1-TP8 beside the parts that make their rails (CR-BENCH-TEST-POINTS). Ground loop TP10, the north-west quadrant's (R16). Zone: north-west quadrant."
+      "note": "Power entry and supplies: the two input Schottkys D1 D2, the 3.3 V converter U1 with C3 C4, the LM2940 U2 (laid down, G357) with its input caps C1 C2, output cap C5 and minimum-load resistor R5, the four 0 ohm links R1-R4 that make V_COIL, V_LED, V_MIDI and 3V3_PU, and the rail test pads TP1-TP8 beside the parts that make their rails (CR-BENCH-TEST-POINTS). Ground loop TP10, the north-west quadrant's (R16). Zone: the north-west, below the header."
     },
     {
       "name": "vmid",
@@ -64,7 +64,7 @@
         "TP11",
         "U3"
       ],
-      "note": "The VMID buffer U3 with its divider R6 R7, filter C6, input resistor R8 and its supply decoupling C7 C8, and the VMID rail pad TP9 beside it. Ground loop TP11, north-east (R16). Zone: the north half, east of the audio boundary, under bus column 13 (VMID_PROTO, x 83.80)."
+      "note": "The VMID buffer U3 with its divider R6 R7, filter C6, input resistor R8 and its supply decoupling C7 C8, and the VMID rail pad TP9 beside it. Ground loop TP11, north-east (R16). Zone: the north, east of the audio boundary, below the header."
     },
     {
       "name": "ground_loop_sw",
@@ -132,8 +132,14 @@
       "zones": {
         "supply": {
           "x0": 0.0,
-          "y0": 0.0,
-          "x1": 0.5,
+          "y0": {
+            "from": "north",
+            "mm": 18.0
+          },
+          "x1": {
+            "from": "west",
+            "mm": 72.53
+          },
           "y1": 0.5
         },
         "vmid": {
@@ -141,35 +147,44 @@
             "from": "east",
             "mm": 46.97
           },
-          "y0": 0.0,
+          "y0": {
+            "from": "north",
+            "mm": 18.0
+          },
           "x1": 1.0,
           "y1": 0.5
         },
         "ground_loop_sw": {
           "x0": 0.0,
           "y0": 0.5,
-          "x1": 0.5,
+          "x1": {
+            "from": "west",
+            "mm": 72.53
+          },
           "y1": 1.0
         },
         "ground_loop_se": {
-          "x0": 0.5,
+          "x0": {
+            "from": "west",
+            "mm": 72.53
+          },
           "y0": 0.5,
           "x1": 1.0,
           "y1": 1.0
         }
       },
       "why_each_zone": {
-        "supply": "North-west quadrant (x 0 to 64.75, y 0 to 53). It holds every supply-making part, under the header's supply columns 32-37 (V_LED, V_MIDI, 3V3_PU, V_COIL, VIN_MOD, power_VIN_JACK at x 33.00 to 20.30), so the entry, the regulators and the links sit where their rails leave the board, and the switched-current branches (V_COIL, V_LED, V_MIDI) stay west, away from the audio columns. Area: the 23 parts' courtyards grown by G315's 1.0 a side need 1123 mm2 of about 2850 free. THE EAST BOUND, 64.75 (half the width), IS A DRAFTER'S CHOICE (controller ruling R2): it leaves 17.78 to the vmid zone, more than the 10.0 that binds C1 C2 C5 to U2 and C7 C8 to U3 (placement-rules.json proximity.decoupling.binding); any east bound up to 72.53 would bind them too. HEAT: placement-rules.json regulators_and_heat.",
-        "vmid": "East of x 82.53, the audio boundary (controller ruling R2; placement-rules.json separation.audio_from_switching), y 0 to 53: the VMID buffer is an audio-class rail (bus.ts NET_CLASSES, VMID_PROTO), so it sits on the audio side, its output beside bus column 13 (x 83.80). Area: 434 mm2 needed of about 2100 free. THE SOUTH BOUND, 53 (half the height), IS A DRAFTER'S CHOICE: the quadrant split that puts one ground loop in each quadrant (R16).",
-        "ground_loop_sw": "The south-west quadrant, so one ground loop lies in each quadrant (R16). The split at x 64.75 and y 53 (halves) is a drafter's choice: R16 asks one loop per quadrant and names no boundary.",
+        "supply": "x 0 to 72.53, y 18 to 53. It holds every supply-making part, west of the audio side and under the header's supply columns 32-37 (V_LED, V_MIDI, 3V3_PU, V_COIL, VIN_MOD, power_VIN_JACK at x 33.00 to 20.30), so the switched-current branches (V_COIL, V_LED, V_MIDI) stay west, away from the audio columns. The zone starts at y 18.0 so that no decoupling cap in it comes within 10.0 of the bus header, which the engine counts as an IC on VA_PROTO, VREF_A and V_MIDI (placement-rules.json proximity.decoupling.binding (b); criteria review round 3, finding 1). THE EAST BOUND, 72.53, is the least gap that binds (placement-rules.json proximity.decoupling.binding (a)): 10.0 to the vmid zone, so C1 C2 C5 reach only U2 and C7 C8 only U3; round 2 had 64.75, and the extra width gives back the area the header strip takes. Area: 1482 mm2 needed (grown courtyards) of about 2540 free, 58 %. HEAT: placement-rules.json regulators_and_heat.",
+        "vmid": "East of x 82.53, the audio boundary (controller ruling R2; placement-rules.json separation.audio_from_switching), y 18 to 53: the VMID buffer is an audio-class rail (bus.ts NET_CLASSES, VMID_PROTO), so it sits on the audio side, its output toward bus column 13 (x 83.80). The zone starts at y 18.0 so that no decoupling cap in it comes within 10.0 of the bus header, which the engine counts as an IC on VA_PROTO, VREF_A and V_MIDI (placement-rules.json proximity.decoupling.binding (b); criteria review round 3, finding 1). Area: 569 mm2 needed of about 1640 free, 35 %. THE SOUTH BOUND, 53 (half the height), IS A DRAFTER'S CHOICE: the quadrant split that puts one ground loop in each quadrant (R16).",
+        "ground_loop_sw": "The south-west quadrant, so one ground loop lies in each quadrant (R16). THE QUADRANT SPLIT IS A DRAFTER'S CHOICE: y 53 (half the height) and x 72.53, the supply zone's east bound, so that each loop's zone lies in the same quadrant as the north zone above it; R16 asks one loop per quadrant and names no boundary.",
         "ground_loop_se": "The south-east quadrant, so one ground loop lies in each quadrant (R16); the split as ground_loop_sw."
       }
     },
     "keepouts_and_must_lock_are_derived": "keepouts is EMPTY here and filled by the resolver (tools/pcb/resolved-intent.ts, tools/pcb/mounting-hardware.ts) from the shared placement-rules.json anchors.mounting_holes: four 7.0 washer circles, one at each corner hole, each centred 5.0 in from both edges, the figure circuits/h7-seed-stack/layout/anchors.ts HOLE_INSET puts MH1-MH4 at. The resolver refuses a hole that is not where that rule puts it. must_lock names J38 and J39, the header the stack plugs together through; the resolver adds MH1-MH4.",
-    "decap_rule": "THE DISTANCE IS THE ENGINE'S, carried from the bench: decaps.max_distance_mm 10.0 is the bench's figure (drafted/h7-seed-bench/h7-seed-bench/placement-rules.json proximity.decoupling), DERIVED AT G315's 2 mm - two rows of 5 mm discs broadside beside a DIP-8 at 2 mm centre 3.85 and 8.94 from its pad field - which is the spacing this stack keeps (placement-rules.json separation.part_to_part), so the derivation applies as made. The engine tethers a cap (designator C, exactly two nets) to the NEAREST part of four or more non-collinear pads that carries its non-ground net (.tools/krt/py_placer/placement/groups.py decap_tethers), measured cap centroid to that part's pad bounding box. THE ENGINE CANNOT NAME THE IC: no intent key binds a cap to a named part, so where two ICs share a rail the cap is bound to its own IC by zones instead, its own IC in its zone and every other IC on the rail in a zone at least 10.0 away (placement-rules.json proximity.decoupling.binding, controller ruling R3, with the derivation). THE TEST FOR 'DECOUPLING' is the bench's (controller ruling R15): one terminal on GND, the other on a net of the Power net class (circuits/h7-seed-stack/layout/net-classes.ts boardPowerNets, the bench's list). A cap that fails it is exempt, because the engine would otherwise tether a filter or coupling cap that happens to touch an IC pin. search_radius_mm 450 is not a limit: it exceeds the board's diagonal (167.4) and the parking area below it, so no tether is dropped. ON THIS BOARD the rail test passes seven caps: C1 C2 (/VIN_9V), C3 C4 (Net-(U1-OUT), the 3.3 V rail power_3V3_PROTO), C5 C7 C8 (/VA_PROTO). It fails one, C6 (Net-(C6-Pad1), the VMID divider's filter node), which is exempt. MEASURED by the round-1 grade on the parked board: the engine counts U2 as an IC (it tethered C1 and C2 to U2) and does not count U1 (three in-line pins), so C3 and C4 have no IC on their rail and no tether: only the supply zone keeps them by U1, NOT BOUND, which the engine cannot do. It tethered C5, U2's output cap, to U3, the nearest part carrying VA_PROTO there. BOUND NOW BY ZONES (placement-rules.json proximity.decoupling.binding, controller ruling R3): U2 and C1 C2 C5 in supply, U3 and C7 C8 in vmid, 17.78 apart, so C5 can meet the 10.0 only beside U2 and C7 C8 only beside U3. C5 is the output capacitor the LM2940 data sheet requires for stability (TI SNVS769J p. 3, OUT; p. 15, 8.2.2.1.1, at least 22 uF; C5 is 100 uF) and asks 'as close as is practical to the package' (p. 17, 10.1).",
+    "decap_rule": "THE DISTANCE IS THE ENGINE'S, carried from the bench: decaps.max_distance_mm 10.0 is the bench's figure (drafted/h7-seed-bench/h7-seed-bench/placement-rules.json proximity.decoupling), DERIVED AT G315's 2 mm - two rows of 5 mm discs broadside beside a DIP-8 at 2 mm centre 3.85 and 8.94 from its pad field - which is the spacing this stack keeps (placement-rules.json separation.part_to_part), so the derivation applies as made. The engine tethers a cap (designator C, exactly two nets) to the NEAREST part of four or more non-collinear pads that carries its non-ground net (.tools/krt/py_placer/placement/groups.py decap_tethers), measured cap centroid to that part's pad bounding box. THE ENGINE CANNOT NAME THE IC: no intent key binds a cap to a named part, so where two ICs share a rail the cap is bound to its own IC by zones instead, its own IC in its zone and every other IC on the rail in a zone at least 10.0 away (placement-rules.json proximity.decoupling.binding, controller ruling R3, with the derivation). THE TEST FOR 'DECOUPLING' is the bench's (controller ruling R15): one terminal on GND, the other on a net of the Power net class (circuits/h7-seed-stack/layout/net-classes.ts boardPowerNets, the bench's list). A cap that fails it is exempt, because the engine would otherwise tether a filter or coupling cap that happens to touch an IC pin. search_radius_mm 450 is not a limit: it exceeds the board's diagonal (167.4) and the parking area below it, so no tether is dropped. ON THIS BOARD the rail test passes seven caps: C1 C2 (/VIN_9V), C3 C4 (Net-(U1-OUT), the 3.3 V rail power_3V3_PROTO), C5 C7 C8 (/VA_PROTO). It fails one, C6 (Net-(C6-Pad1), the VMID divider's filter node), which is exempt. MEASURED by the round-1 grade on the parked board: the engine counts U2 as an IC (it tethered C1 and C2 to U2) and does not count U1 (three in-line pins), so C3 and C4 have no IC on their rail and no tether: only the supply zone keeps them by U1, NOT BOUND, which the engine cannot do. It tethered C5, U2's output cap, to U3, the nearest part carrying VA_PROTO there. BOUND NOW BY ZONES (placement-rules.json proximity.decoupling.binding, controller ruling R3): (a) U2 and C1 C2 C5 in supply, U3 and C7 C8 in vmid, 10.0 apart, so C5 can meet the 10.0 only beside U2 and C7 C8 only beside U3; (b) both zones start at y 18, so neither C5 nor C7 C8 can meet it beside the bus header J38, which carries VA_PROTO and which the engine also counts as an IC (criteria review round 3). C1 C2 are on VIN_9V, which the header does not carry. C5 is the output capacitor the LM2940 data sheet requires for stability (TI SNVS769J p. 3, OUT; p. 15, 8.2.2.1.1, at least 22 uF; C5 is 100 uF) and asks 'as close as is practical to the package' (p. 17, 10.1).",
     "legality_budget_reasoning": "oob_count 0 and oob_amount 0.0: no part on a module board belongs past the usable area (the outline less the fab floor's 0.5 copper-to-edge clearance). The locked header's courtyard runs y 1.96 to 8.04 and x 13.45 to 116.05, and each standoff hole's 3.45 courtyard starts 1.55 in from its edges, all inside 0.5. Nothing on these boards meets an edge: every connection leaves through the bus header. overlap_area is not budgeted: part spacing is G315's 2 mm, held by the placer's --clearance and the board's .kicad_dru courtyard rule (placement-rules.json separation.part_to_part). ON THE ANCHORED, UNPLACED BOARD every parked part is 10 below the outline, so legality fails there by construction; that grade is a census of the parked board, not a verdict.",
     "edge_connectors": "EMPTY: no part on this board is fitted at a board edge; the panel parts are on the controls board (set aside, G356) and every connection here leaves through the bus header.",
     "height_and_spacing": "Not graded here, and stated so a reader does not look for them in this file: the 13.6 height limit (placement-rules.json heights) and G315's 2 mm (placement-rules.json separation.part_to_part) are the shared rules file's, held by the height census, the placer's --clearance and the board's .kicad_dru.",
-    "test_points": "CR-BENCH-TEST-POINTS as R16 amended it, where the model has them: the rail pads TP1-TP8 (3V3_PU, VA_PROTO, VIN_9V, VIN_MOD, V_COIL, V_LED, V_MIDI, 3V3_PROTO) in the supply block with the regulators and links that make their rails, TP9 (VMID) in the vmid block with U3; and the four ground loops TP10-TP13, which the stack's model puts on this board, one per quadrant: TP10 north-west (supply), TP11 north-east (vmid), TP12 south-west, TP13 south-east. A zone bounds a pad to its region, not to a distance from its rail's source. The other five boards carry no ground loop in the model (frozen; not changed here)."
+    "test_points": "CR-BENCH-TEST-POINTS as R16 amended it, where the model has them: the rail pads TP1-TP8 (3V3_PU, VA_PROTO, VIN_9V, VIN_MOD, V_COIL, V_LED, V_MIDI, 3V3_PROTO) in the supply block with the regulators and links that make their rails, TP9 (VMID) in the vmid block with U3; and the four ground loops TP10-TP13, which the stack's model puts on this board, one per quadrant: TP10 north-west (supply), TP11 north-east (vmid), TP12 south-west, TP13 south-east, the quadrants split at x 72.53 and y 53. A zone bounds a pad to its region, not to a distance from its rail's source. The other five boards carry no ground loop in the model (frozen; not changed here)."
   }
 }

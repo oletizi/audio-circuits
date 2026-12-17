@@ -6,7 +6,9 @@
  * own report of a scratch copy of a committed board:
  * - the washer silk rule fires beside a standoff hole and is silent on U2's own NPTH screw hole (criteria review
  *   finding 1); the bench's every-NPTH condition, for contrast, fires on U2's own hole;
- * - the laid-down U2's two rules (G357) fire on another net's front-copper track and on a via under U2, and are silent on
+ * - U2's pad-row rule (G357, criteria review round 3 finding 2): a VA_PROTO track under the tab fails, one on the pad row
+ *   passes, and with the rule removed the one under the tab passes too;
+ * - the laid-down U2's two other rules (G357) fire on another net's front-copper track and on a via under U2, and are silent on
  *   U2's own GND net and on the back copper; with them removed, the same copper passes (the loosened rule is caught);
  * - the TO-92's G339 rules accept its own pads, and without them DRC fails inside it.
  * NEGATIVE CONTROLS on the byte check: a loosened copy of each board's file, and a loosened rules file, are refused.
@@ -17,7 +19,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import {
-  boardBasename, COURTYARD_RULE, druPath, RULES_PATH, stackDruText, TAB_TRACK_RULE, TAB_VIA_RULE, verifyDru, WASHER_SILK_RULE,
+  boardBasename, COURTYARD_RULE, druPath, RULES_PATH, stackDruText, TAB_PAD_ROW_RULE, TAB_TRACK_RULE, TAB_VIA_RULE, verifyDru, WASHER_SILK_RULE,
 } from "../../circuits/h7-seed-stack/layout/drc-rules.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
 import { defaultKicadCli, defaultKicadPython } from "../../lib/kicad/install.ts"
@@ -121,7 +123,10 @@ function drc(board: LaidOutBoard, druText: string, edits: readonly string[]): re
 const naming = (fs_: readonly Finding[], rule: string): readonly Finding[] => fs_.filter((f) => f.description.includes(`'${rule}'`))
 const ofPart = (f: Finding, ref: string): boolean => f.items.some((i) => new RegExp(` of ${ref}( |$)`).test(i))
 
-/** U2 laid on the power board at (40, 70): its tab and body over y 50.3 to 66.4, x 37.3 to 47.8. */
+/**
+ * U2 laid on the power board at (40, 70): its package (F.Fab, tab and body) over x 37.54 to 47.54, y 50.54 to 66.19, its
+ * screw hole at (42.54, 53.34), its pads at y 70 (x 40, 42.54, 45.08; pad 3 is VA_PROTO).
+ */
 const U2_ON_BOARD = ["at('U2', 40.0, 70.0)"]
 
 test("finding 1: the washer silk rule fires beside a standoff hole and not on U2's own screw hole; the bench's every-NPTH condition did", () => {
@@ -164,4 +169,29 @@ test("G339: the TO-92's own pads pass DRC under the committed rules and fail wit
     expect(without).not.toContain("G339")
     expect(inPart(drc(board, without, []))).toBeGreaterThan(0)
   }
+}, 240_000)
+
+test("G357 pad row: a VA_PROTO track under the tab fails by the rule's name, one on the pad row does not; removed, both pass", () => {
+  const copper = [
+    ...U2_ON_BOARD,
+    "track(30.0, 65.0, 55.0, 65.0, pcbnew.F_Cu, '/VA_PROTO')",
+    "track(37.7, 66.0, 38.5, 66.0, pcbnew.F_Cu, '/VIN_9V')",
+    "track(45.08, 70.0, 55.0, 70.0, pcbnew.F_Cu, '/VA_PROTO')",
+    "track(30.0, 60.0, 55.0, 60.0, pcbnew.F_Cu, '/GND')",
+  ]
+  const fired = naming(drc("power", committed("power"), copper), TAB_PAD_ROW_RULE)
+  // under the body near the pad side, and inside the package's pad-side corner (13.55 from the hole's centre, the
+  // derivation's extreme being 13.79): both reported, at error; the pad-row track and the GND track are not
+  expect(fired.map((f) => f.items.filter((i) => i.startsWith("Track")).join(" | ")).sort()).toEqual([
+    "Track [/VA_PROTO] on F.Cu, length 25.0000 mm",
+    "Track [/VIN_9V] on F.Cu, length 0.8000 mm",
+  ])
+  for (const f of fired) expect(f.severity).toBe("error")
+  const power = committed("power")
+  const start = power.indexOf("# custom_design_rules.laid_down_tab.pad_row_only")
+  const loosened = power.slice(0, start) + power.slice(power.indexOf("# custom_design_rules.laid_down_tab (G357): no via"))
+  expect(loosened).not.toContain(TAB_PAD_ROW_RULE)
+  expect(() => verifyDru(RULES, "power", loosened, RULES_PATH)).toThrow("is not what")
+  expect(naming(drc("power", loosened, copper), TAB_PAD_ROW_RULE)).toEqual([])
+  expect(drc("power", loosened, copper).filter((f) => f.type === "hole_clearance" && f.items.some((i) => i.includes("VA_PROTO") || i.includes("VIN_9V")))).toEqual([])
 }, 240_000)
