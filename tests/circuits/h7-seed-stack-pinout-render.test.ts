@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { BUS_HEADER, BUS_PINS } from "../../circuits/h7-seed-stack/bus.ts"
 import { NET_DESCRIPTIONS } from "../../docs/h7-seed-stack/bus-pinout/descriptions.ts"
 import { renderPinoutSvg } from "../../docs/h7-seed-stack/bus-pinout/render.ts"
+import { headerPinCount } from "../../tools/stack/bus-rules.ts"
 
 const OUT = "docs/h7-seed-stack/bus-pinout"
 const svg = renderPinoutSvg()
@@ -11,7 +12,7 @@ const busNets = [...new Set(BUS_PINS.flatMap((p) => (p.net === null ? [] : [p.ne
 
 describe("the bus pinout drawing", () => {
   test("every pin number is named exactly once", () => {
-    const total = BUS_HEADER.rows * BUS_HEADER.columns
+    const total = headerPinCount(BUS_HEADER)
     for (let pin = 1; pin <= total; pin++) {
       const found = svg.match(new RegExp(`<text class="pin" data-pin="${pin}"[^>]*>${pin}</text>`, "g")) ?? []
       expect(found.length).toBe(1)

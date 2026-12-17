@@ -1,31 +1,54 @@
 /**
- * The rules a board-stack bus pinout follows (plan 1 Task 5; spec "The bus"). Generic: it knows nothing of any circuit.
- * The caller gives the header, the pinout, each net's class, the nets that cross between boards (`crossingNets`) and
- * each supply and ground net's current; it returns one message per breach, naming the pin and the net. An empty list
- * is a compliant pinout.
+ * The rules a board-stack bus pinout follows (plan 1 Task 5; spec "The bus"; G360). Generic: it knows nothing of any
+ * circuit. The caller gives the header, the pinout, each net's class, the nets that cross between boards
+ * (`crossingNets`), each supply and ground net's current and the audio supplies; it returns one message per breach,
+ * naming the pin and the net. An empty list is a compliant pinout.
  *
- * Pin numbering is the header's: odd pins on one row, even pins on the other; pin n sits beside n - 2 and n + 2 in its
- * row and beside its pair across (n + 1 for odd n, n - 1 for even n). Diagonals are not neighbours.
+ * The header is one or more parts (`BusHeaderPart`), each a two-row socket of its own. Bus pins are numbered across the
+ * parts in order: part 1 holds pins 1 to 2 x its columns, the next part the pins after. Within a part, odd pins are one
+ * row and even pins the other; pin n sits beside n - 2 and n + 2 in its row and beside its pair across (n + 1 for odd
+ * n, n - 1 for even n). Diagonals are not neighbours, and NEITHER IS THE GAP BETWEEN TWO PARTS: the last column of one
+ * part and the first of the next are separate sockets, so no rule may lean on a neighbour across it.
  *
  * The rules:
- * - pins are numbered 1 to 2 x columns, each once; a spare is listed with net null, never left out;
+ * - pins are numbered 1 to the header's pin count, each once; a spare is listed with net null, never left out;
  * - every crossing net is on at least one pin, and every net on a pin is a crossing net;
  * - every net on a pin has a class;
- * - every audio pin has a ground pin beside it, and no switching pin beside it;
+ * - every audio pin has a ground pin beside it, and no switching pin beside it, within its own part;
  * - every supply net and every ground net is on at least two pins and on at least ceil(amps / amps_per_pin), its
  *   current stated in `railAmps` (a missing current refuses, not defaulted);
  * - USB data pairs sit on neighbouring pins, each with a ground pin beside it. A USB data net is recognised by its name:
  *   one ending in `_DP` or `_DM` (for example `USB_DP`, `io_USB_C_DM`), its partner the same name with the other suffix.
  *   The interface carries no pair list, so the name is the convention; a data net named otherwise is not checked as a
- *   pair, which is why the bus file's test names the pairs it expects this rule to find.
+ *   pair, which is why the bus file's test names the pairs it expects this rule to find;
+ * - (G360) every pin of a part marked `audio` carries an audio-class net, one of `audioSupplies`, or a ground net. A
+ *   switching or slow net there refuses, and so does a reserved spare: a spare's future net is unknown, so it cannot be
+ *   promised to be audio;
+ * - (G360, the owner's "put the switching pins and the audio pins to the end of their respective rows") on a part whose
+ *   `facingEnd` is set, the far group sits farther from that end than the near group, counted in columns. On an audio
+ *   part the far group is its audio signals (audio class, not in `audioSupplies`) and the near group `audioSupplies`; on
+ *   any other part the far group is its switching nets and the near group its slow and supply nets. Ground and reserved
+ *   pins belong to neither group and may sit anywhere.
  */
 import type { CrossingNet } from "./crossing-nets.ts"
 
 export type BusLineClass = "ground" | "supply" | "audio" | "switching" | "slow"
 
+/** One physical part of the header: a two-row socket of `columns` columns. */
+export interface BusHeaderPart {
+  readonly columns: number
+  /**
+   * The end of this part's rows that faces the header's other part: its column 1 or its last column. Null where the
+   * part faces no other (a one-part header), and then the ordering rule does not apply to it.
+   */
+  readonly facingEnd: "first-column" | "last-column" | null
+  /** An audio part carries only audio-class nets, the audio supplies, and ground (G360). */
+  readonly audio: boolean
+}
+
 export interface BusHeader {
   readonly rows: 2
-  readonly columns: number
+  readonly parts: readonly BusHeaderPart[]
   readonly mpn: string
   readonly amps_per_pin: number
   readonly source: string
@@ -43,12 +66,45 @@ export interface BusRuleArgs {
   classes: Readonly<Record<string, BusLineClass>>
   crossing: readonly CrossingNet[]
   railAmps: Readonly<Record<string, number>>
+  /** The supply nets an audio part may carry besides audio-class nets and ground; empty where no part is audio. */
+  audioSupplies: ReadonlySet<string>
 }
 
-/** The pins beside pin `n` on a two-row header of `total` pins: n - 2 and n + 2 in its row, and its pair across. */
-export function neighbourPins(n: number, total: number): readonly number[] {
+/** Every pin of the header, all parts together. */
+export function headerPinCount(header: Pick<BusHeader, "rows" | "parts">): number {
+  return header.parts.reduce((s, p) => s + header.rows * p.columns, 0)
+}
+
+/**
+ * Where bus pin `n` is: its part (1-based, in `parts` order), the part's own pin number, and the part's own column
+ * (1-based). Null for a pin outside every part.
+ */
+export function pinPlace(
+  n: number,
+  header: Pick<BusHeader, "rows" | "parts">,
+): { readonly part: number; readonly pin: number; readonly column: number } | null {
+  if (!Number.isInteger(n) || n < 1) return null
+  let first = 1
+  for (let i = 0; i < header.parts.length; i++) {
+    const count = header.rows * header.parts[i].columns
+    if (n < first + count) {
+      const pin = n - first + 1
+      return { part: i + 1, pin, column: Math.ceil(pin / 2) }
+    }
+    first += count
+  }
+  return null
+}
+
+/**
+ * The pins beside pin `n`: n - 2 and n + 2 in its row, and its pair across, each only if it is on the same part. The
+ * gap between parts is not adjacency (module comment).
+ */
+export function neighbourPins(n: number, header: Pick<BusHeader, "rows" | "parts">): readonly number[] {
+  const here = pinPlace(n, header)
+  if (here === null) return []
   const across = n % 2 === 1 ? n + 1 : n - 1
-  return [n - 2, n + 2, across].filter((m) => m >= 1 && m <= total)
+  return [n - 2, n + 2, across].filter((m) => pinPlace(m, header)?.part === here.part)
 }
 
 const USB_DATA = /_D([PM])$/
@@ -61,7 +117,7 @@ export function usbPartner(net: string): string | null {
 }
 
 function numberingViolations(header: BusHeader, pins: readonly BusPin[]): string[] {
-  const total = header.rows * header.columns
+  const total = headerPinCount(header)
   const out: string[] = []
   const seen = new Map<number, number>()
   for (const p of pins) {
@@ -76,8 +132,7 @@ function numberingViolations(header: BusHeader, pins: readonly BusPin[]): string
 }
 
 export function busRuleViolations(args: BusRuleArgs): readonly string[] {
-  const { header, pins, classes, crossing, railAmps } = args
-  const total = header.rows * header.columns
+  const { header, pins, classes, crossing, railAmps, audioSupplies } = args
   const out = numberingViolations(header, pins)
 
   /** Pin number to net; with a pin numbered twice, the first entry stands (the duplicate is already reported). */
@@ -93,7 +148,7 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
     if (net === undefined || net === null) return null
     return classes[net] ?? null
   }
-  const hasGroundBeside = (pin: number) => neighbourPins(pin, total).some((m) => classAt(m) === "ground")
+  const hasGroundBeside = (pin: number) => neighbourPins(pin, header).some((m) => classAt(m) === "ground")
 
   const crossingSet = new Set(crossing.map((c) => c.net))
   for (const c of crossing) if (!pinsOfNet.has(c.net)) out.push(`crossing net "${c.net}" is not on the bus`)
@@ -106,7 +161,7 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
     if (classes[net] !== "audio") continue
     for (const pin of netPins) {
       if (!hasGroundBeside(pin)) out.push(`audio pin ${pin} ("${net}") has no ground pin beside it`)
-      for (const m of neighbourPins(pin, total)) {
+      for (const m of neighbourPins(pin, header)) {
         if (classAt(m) === "switching") out.push(`audio pin ${pin} ("${net}") is beside switching pin ${m} ("${netAt.get(m)}")`)
       }
     }
@@ -140,9 +195,97 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
       continue
     }
     if (!net.endsWith("_DP")) continue
-    const beside = netPins.some((p) => neighbourPins(p, total).some((m) => partnerPins.includes(m)))
+    const beside = netPins.some((p) => neighbourPins(p, header).some((m) => partnerPins.includes(m)))
     if (!beside) out.push(`USB pair "${net}" / "${partner}" is not on neighbouring pins`)
   }
+  out.push(...audioPartViolations(header, netAt, classes, audioSupplies))
+  out.push(...orderingViolations(header, netAt, classes, audioSupplies))
+  return out
+}
+
+/** G360: every pin of an audio part carries an audio-class net, an audio supply, or ground. */
+function audioPartViolations(
+  header: BusHeader,
+  netAt: ReadonlyMap<number, string | null>,
+  classes: Readonly<Record<string, BusLineClass>>,
+  audioSupplies: ReadonlySet<string>,
+): string[] {
+  const out: string[] = []
+  for (const [pin, net] of [...netAt.entries()].sort((a, b) => a[0] - b[0])) {
+    const at = pinPlace(pin, header)
+    if (at === null || !header.parts[at.part - 1].audio) continue
+    const where = `pin ${pin} (part ${at.part} pin ${at.pin}, an audio part)`
+    if (net === null) {
+      out.push(
+        `${where} is a reserved spare; a spare's future net is unknown, so it cannot be promised to be audio, an audio ` +
+          "supply or ground (G360). Put reserved spares on a part that is not audio, or give the pin a ground",
+      )
+      continue
+    }
+    const cls = classes[net]
+    if (cls === "audio" || cls === "ground" || audioSupplies.has(net)) continue
+    out.push(
+      `${where} carries "${net}" (${cls ?? "no class"}), which is not an audio net, an audio supply or ground; G360 keeps ` +
+        "the audio socket to those so that nothing but audio and its references shares it with the audio lines. Move it to a part that is not audio",
+    )
+  }
+  return out
+}
+
+/** Which ordering group a net is in on a part, or null for ground, reserved and unclassed pins. */
+function orderGroup(
+  part: BusHeaderPart,
+  net: string | null,
+  classes: Readonly<Record<string, BusLineClass>>,
+  audioSupplies: ReadonlySet<string>,
+): "near" | "far" | null {
+  if (net === null) return null
+  const cls = classes[net]
+  if (part.audio) {
+    if (audioSupplies.has(net)) return "near"
+    return cls === "audio" ? "far" : null
+  }
+  if (cls === "switching") return "far"
+  return cls === "slow" || cls === "supply" ? "near" : null
+}
+
+/**
+ * G360's ordering: on a part with a `facingEnd`, every far-group pin is more columns from that end than every
+ * near-group pin (module comment). One message per far-group pin that is not.
+ */
+function orderingViolations(
+  header: BusHeader,
+  netAt: ReadonlyMap<number, string | null>,
+  classes: Readonly<Record<string, BusLineClass>>,
+  audioSupplies: ReadonlySet<string>,
+): string[] {
+  const out: string[] = []
+  header.parts.forEach((part, i) => {
+    if (part.facingEnd === null) return
+    const distance = (column: number) => (part.facingEnd === "first-column" ? column - 1 : part.columns - column)
+    const near: { pin: number; net: string; d: number }[] = []
+    const far: { pin: number; net: string; d: number }[] = []
+    for (const [pin, net] of [...netAt.entries()].sort((a, b) => a[0] - b[0])) {
+      const at = pinPlace(pin, header)
+      if (at === null || at.part !== i + 1 || net === null) continue
+      const g = orderGroup(part, net, classes, audioSupplies)
+      if (g === "near") near.push({ pin, net, d: distance(at.column) })
+      if (g === "far") far.push({ pin, net, d: distance(at.column) })
+    }
+    if (near.length === 0) return
+    const farthestNear = near.reduce((a, b) => (b.d > a.d ? b : a))
+    const end = part.facingEnd === "first-column" ? "column 1" : `column ${part.columns}`
+    const farName = part.audio ? "audio signal" : "switching"
+    const nearName = part.audio ? "audio supply" : "slow or supply"
+    for (const f of far) {
+      if (f.d > farthestNear.d) continue
+      out.push(
+        `${farName} pin ${f.pin} ("${f.net}") on part ${i + 1} is ${f.d} columns from the end facing the other part ` +
+          `(${end}), no farther than ${nearName} pin ${farthestNear.pin} ("${farthestNear.net}") at ${farthestNear.d}; the ` +
+          `owner's G360 puts the ${farName} pins at the far end of the rows, for the most separation between the parts' signals`,
+      )
+    }
+  })
   return out
 }
 
@@ -158,13 +301,12 @@ export function netsBesideAudio(args: {
   nets: ReadonlySet<string>
 }): readonly string[] {
   const { header, pins, classes, nets } = args
-  const total = header.rows * header.columns
   const netAt = new Map<number, string | null>()
   for (const p of pins) if (!netAt.has(p.pin)) netAt.set(p.pin, p.net)
   const out: string[] = []
   for (const p of pins) {
     if (p.net === null || !nets.has(p.net)) continue
-    for (const m of neighbourPins(p.pin, total)) {
+    for (const m of neighbourPins(p.pin, header)) {
       const other = netAt.get(m)
       if (other !== undefined && other !== null && classes[other] === "audio") {
         out.push(`pin ${p.pin} ("${p.net}") carries switched current and is beside audio pin ${m} ("${other}")`)

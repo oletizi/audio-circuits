@@ -9,6 +9,7 @@ import { boardNetwork, busExtender, danglingNets } from "../../circuits/h7-seed-
 import { STACK_BOARDS, boardOf } from "../../circuits/h7-seed-stack/ownership.ts"
 import { h7SeedStack } from "../../circuits/h7-seed-stack/stack.ts"
 import { crossingNets } from "../../tools/stack/crossing-nets.ts"
+import { headerPinCount } from "../../tools/stack/bus-rules.ts"
 import { validateNetwork } from "../../lib/model/index.ts"
 import type { Component, Network } from "../../lib/model/index.ts"
 import { FOOTPRINT_LIBRARY_ROOT } from "../../tests/kicad/footprint-library.ts"
@@ -52,7 +53,7 @@ describe("stack board networks", () => {
       const at = busPinPlacement(bp.pin)
       seen.add(`${at.part}:${at.pin}`)
     }
-    expect(seen.size).toBe(BUS_HEADER.rows * BUS_HEADER.columns)
+    expect(seen.size).toBe(headerPinCount(BUS_HEADER))
     BUS_HEADER_PARTS.forEach((p, i) => {
       for (let n = 1; n <= BUS_HEADER.rows * p.columns; n++) expect(seen.has(`${i + 1}:${n}`)).toBe(true)
     })

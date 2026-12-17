@@ -2,15 +2,19 @@
  * Draws the h7 Seed stack's bus pinout (plan 1 Task 7) as `pinout.svg` and `pinout.png`, from
  * `circuits/h7-seed-stack/bus.ts` and `descriptions.ts` alone. Run: `bun docs/h7-seed-stack/bus-pinout/render.ts`.
  *
- * What is drawn: the header seen from the front of a board, as its two physical parts side by side (`BUS_HEADER_PARTS`),
- * each part's pins in two columns running down the page (odd pins left, even pins right, pin 1 at the top, drawn as a
- * square), each pin a box holding its bus number, with the net name and a plain-words line beside it. A pin box's
- * fill is its net's class (`NET_CLASSES`); a reserved pin is an empty dashed box marked spare. A key names the classes.
+ * What is drawn: the header seen from the front of a board, as its two physical parts side by side (`BUS_HEADER_PARTS`:
+ * G360's audio socket and digital socket), each titled with its role, each part's pins in two columns running down the
+ * page (odd pins left, even pins right, the part's pin 1 at the top, drawn as a square), each pin a box holding its bus
+ * number, with the net name and a plain-words line beside it. A pin box's fill is its net's class (`NET_CLASSES`); a
+ * reserved pin is an empty dashed box marked spare. A black bar and a line of text mark the end of each part that faces
+ * the other part (`facingEnd`). A key names the classes.
  *
- * The PNG is the SVG converted by ImageMagick (`magick`) with metadata stripped. Nothing here judges the drawing.
+ * The PNG is the SVG screenshotted by headless Chrome at the SVG's own size. Nothing here judges the drawing.
  */
 import { spawnSync } from "node:child_process"
-import { writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
 import { BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, NET_CLASSES, busPinPlacement } from "../../../circuits/h7-seed-stack/bus.ts"
 import type { BusLineClass } from "../../../tools/stack/bus-rules.ts"
 import { NET_DESCRIPTIONS } from "./descriptions.ts"
@@ -24,9 +28,10 @@ const ROW_H = 46
 const PART_GAP = 60
 const MARGIN = 30
 const TOP = 260
+/** The band above and below a part's pins where its facing end is marked. */
+const FACE_H = 44
 const PART_W = 2 * LABEL_W + 2 * BOX + BOX_GAP
-/** ImageMagick density for the PNG (it takes SVG as 96 dpi, so 1.125x): the smallest text, 14 units, comes out about 15.75 px. */
-const PNG_DENSITY = 108
+const CHROME = "google-chrome"
 
 interface ClassStyle {
   readonly fill: string
@@ -86,6 +91,18 @@ function pinSvg(pin: number, net: string | null, boxX: number, y: number, side: 
   )
 }
 
+/** The facing-end mark: a bar across the part's pin boxes and a line saying which part it faces, at `barY`. */
+function facingMark(originX: number, barY: number, textY: number, other: string): string {
+  const x0 = originX + LABEL_W - 6
+  const w = 2 * BOX + BOX_GAP + 12
+  return (
+    `<rect class="facing-end" x="${x0}" y="${barY}" width="${w}" height="8" fill="#000000"/>` +
+    `<text x="${originX + PART_W / 2}" y="${textY}" text-anchor="middle" font-size="16" font-weight="bold" fill="#000000" ${FONT}>this end faces the ${esc(other)}</text>`
+  )
+}
+
+const roleName = (i: number): string => `${BUS_HEADER_PARTS[i].role} socket`
+
 function partSvg(partIndex: number, originX: number): string {
   const part = BUS_HEADER_PARTS[partIndex]
   const pins = BUS_PINS.filter((p) => busPinPlacement(p.pin).part === partIndex + 1)
@@ -93,24 +110,32 @@ function partSvg(partIndex: number, originX: number): string {
   const last = pins[pins.length - 1].pin
   const leftBoxX = originX + LABEL_W
   const rightBoxX = leftBoxX + BOX + BOX_GAP
+  const pinsTop = TOP + FACE_H
   const height = part.columns * ROW_H
+  const others = BUS_HEADER_PARTS.map((_, i) => i).filter((i) => i !== partIndex)
+  if (others.length !== 1) {
+    throw new Error(`pinout render: the facing-end mark names the one other part, and the header has ${BUS_HEADER_PARTS.length} parts; draw the mark per neighbour before rendering this header`)
+  }
+  const other = roleName(others[0])
   const parts: string[] = [
-    `<text x="${originX + PART_W / 2}" y="${TOP - 52}" text-anchor="middle" font-size="22" font-weight="bold" fill="#000000" ${FONT}>Part ${partIndex + 1}: ${esc(part.mpn)}</text>`,
+    `<text x="${originX + PART_W / 2}" y="${TOP - 52}" text-anchor="middle" font-size="22" font-weight="bold" fill="#000000" ${FONT}>Part ${partIndex + 1}, the ${esc(roleName(partIndex))}: ${esc(part.mpn)}</text>`,
     `<text x="${originX + PART_W / 2}" y="${TOP - 28}" text-anchor="middle" font-size="16" fill="#000000" ${FONT}>bus pins ${first} to ${last}; the part numbers them 1 to ${pins.length}; odd pins left, even pins right</text>`,
-    `<rect x="${leftBoxX - 6}" y="${TOP - 6}" width="${2 * BOX + BOX_GAP + 12}" height="${height + 12}" rx="6" fill="none" stroke="#000000" stroke-width="2"/>`,
+    `<rect x="${leftBoxX - 6}" y="${pinsTop - 6}" width="${2 * BOX + BOX_GAP + 12}" height="${height + 12}" rx="6" fill="none" stroke="#000000" stroke-width="2"/>`,
   ]
+  if (part.facingEnd === "first-column") parts.push(facingMark(originX, pinsTop - 16, pinsTop - 24, other))
+  else parts.push(facingMark(originX, pinsTop + height + 8, pinsTop + height + 38, other))
   for (const p of pins) {
     const local = busPinPlacement(p.pin).pin
     const row = Math.floor((local - 1) / 2)
     const odd = local % 2 === 1
-    parts.push(pinSvg(p.pin, p.net, odd ? leftBoxX : rightBoxX, TOP + row * ROW_H, odd ? "left" : "right", local === 1))
+    parts.push(pinSvg(p.pin, p.net, odd ? leftBoxX : rightBoxX, pinsTop + row * ROW_H, odd ? "left" : "right", local === 1))
   }
   return parts.join("")
 }
 
 function keySvg(width: number): string {
   const entries: string[] = []
-    let x = MARGIN
+  let x = MARGIN
   const y = 104
   for (const c of CLASS_ORDER) {
     const s = CLASS_STYLES[c]
@@ -119,7 +144,7 @@ function keySvg(width: number): string {
         `<text x="${x + 38}" y="${y + 14}" font-size="16" font-weight="bold" fill="#000000" ${FONT}>${s.name}</text>` +
         `<text x="${x + 38}" y="${y + 33}" font-size="14" fill="#222222" ${FONT}>${esc(s.means)}</text>`,
     )
-    x += 330
+    x += 370
   }
   entries.push(
     `<rect x="${x}" y="${y}" width="28" height="28" rx="6" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="6 4"/>` +
@@ -136,11 +161,11 @@ function keySvg(width: number): string {
 export function renderPinoutSvg(): string {
   const width = 2 * MARGIN + BUS_HEADER_PARTS.length * PART_W + (BUS_HEADER_PARTS.length - 1) * PART_GAP
   const tallest = Math.max(...BUS_HEADER_PARTS.map((p) => p.columns))
-  const height = TOP + tallest * ROW_H + MARGIN + 30
+  const height = TOP + FACE_H + tallest * ROW_H + FACE_H + MARGIN
   const body: string[] = [
     `<rect width="${width}" height="${height}" fill="#ffffff"/>`,
     `<text x="${MARGIN}" y="40" font-size="28" font-weight="bold" fill="#000000" ${FONT}>h7 Seed stack: bus header pinout</text>`,
-    `<text x="${MARGIN}" y="66" font-size="16" fill="#000000" ${FONT}>The header as seen from the front of a board: ${BUS_HEADER_PARTS.length} parts side by side, ${BUS_HEADER.rows} pins across; bus pin 1 is the square pin at the top of part 1. Each board carries every pin.</text>`,
+    `<text x="${MARGIN}" y="66" font-size="16" fill="#000000" ${FONT}>The header as seen from the front of a board: ${BUS_HEADER_PARTS.length} sockets split by function, ${BUS_HEADER.rows} pins across; each socket's pin 1 is the square pin at its top. A black bar marks the end of each socket that faces the other. Each board carries every pin.</text>`,
   ]
   body.push(keySvg(width))
   BUS_HEADER_PARTS.forEach((_, i) => body.push(partSvg(i, MARGIN + i * (PART_W + PART_GAP))))
@@ -155,10 +180,22 @@ export function renderPinoutSvg(): string {
 function main(): void {
   const svgPath = `${OUT_DIR}/pinout.svg`
   const pngPath = `${OUT_DIR}/pinout.png`
-  writeFileSync(svgPath, renderPinoutSvg())
-  const r = spawnSync("magick", ["-density", String(PNG_DENSITY), "-background", "white", svgPath, "-strip", pngPath], { encoding: "utf8" })
-  if (r.status !== 0) {
-    throw new Error(`pinout render: magick failed converting ${svgPath} to ${pngPath} (status ${r.status}): ${r.stderr}; install ImageMagick with an SVG delegate`)
+  const svg = renderPinoutSvg()
+  writeFileSync(svgPath, svg)
+  const size = /<svg [^>]*width="(\d+)" height="(\d+)"/.exec(svg)
+  if (size === null) throw new Error("pinout render: the SVG states no width and height, so the screenshot has no size to take")
+  const profile = mkdtempSync(join(tmpdir(), "pinout-chrome-"))
+  try {
+    if (existsSync(pngPath)) rmSync(pngPath)
+    const r = spawnSync(CHROME, [
+      "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars", `--user-data-dir=${profile}`,
+      `--window-size=${size[1]},${size[2]}`, `--screenshot=${resolve(pngPath)}`, `file://${resolve(svgPath)}`,
+    ], { encoding: "utf8" })
+    if (r.status !== 0 || !existsSync(pngPath)) {
+      throw new Error(`pinout render: ${CHROME} did not screenshot ${svgPath} to ${pngPath} (status ${r.status}): ${r.stderr}; install Google Chrome, which renders the PNG headless`)
+    }
+  } finally {
+    rmSync(profile, { recursive: true, force: true })
   }
 }
 

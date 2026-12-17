@@ -3,18 +3,26 @@
  * bus", approach A: a pass-through header stack on standoffs, any board order). The model, every board and the rig read
  * it; no board restates it. CR-STACK-BUS in docs/h7-seed-stack/decisions.md records the choices made here.
  *
- * - `BUS_HEADER`: the header, its per-pin current and the data sheet that states it.
- * - `BUS_PINS`: pin to net, numbered as the header numbers them (odd pins one row, even pins the other); null is a
- *   reserved spare.
+ * SPLIT BY FUNCTION (owner, G360): the header is two sockets, an AUDIO socket carrying only the audio nets, their grounds
+ * and the audio supplies, and a DIGITAL socket carrying everything else. Until G360 it was one 2 x 39 field cut at
+ * column 20 only because Samtec's ESQ stops at 36 per row, which put USB, CC, VBUS, the shield and the expression nets
+ * on the audio socket. The pinout below is a DRAFT for the owner's verdict; G349's approval and G350 do not hold for it.
+ *
+ * - `BUS_HEADER_PARTS`, `BUS_HEADER`: the two sockets, the end of each that faces the other, the per-pin current and the
+ *   data sheet that states it.
+ * - `BUS_PINS`: pin to net, numbered across the parts (part 1's pins first), odd pins one row and even pins the other
+ *   within each part; null is a reserved spare.
  * - `NET_CLASSES`: each bus net's class, a hand-written table chosen by judgement; the non-obvious calls are reasoned in
  *   CR-STACK-BUS.
+ * - `AUDIO_SUPPLIES`: the supply and reference nets the audio socket may carry besides audio nets and ground.
  * - `RAIL_AMPS`: each supply and ground net's current, from the bench's own figures (`../h7-seed-bench/supplies.ts`,
  *   and for VREF_A `../h7-seed-bench/pin21.ts`), each calculation stated beside it.
  *
  * `tests/circuits/h7-seed-stack-bus.test.ts` holds it to `busRuleViolations` (`tools/stack/bus-rules.ts`) for every
- * control fit, and holds the column count at the least the rules allow with four spares.
+ * control fit, and holds each part's column count at the least the rules allow, with four spares on the digital part.
  */
-import type { BusHeader, BusLineClass, BusPin } from "../../tools/stack/bus-rules.ts"
+import type { BusHeader, BusHeaderPart, BusLineClass, BusPin } from "../../tools/stack/bus-rules.ts"
+import { pinPlace } from "../../tools/stack/bus-rules.ts"
 import { VREF_A_LIMITS } from "../h7-seed-bench/pin21.ts"
 import { ADAPTER, SCHOTTKY, rail3v3Loads, railVaBudget, vin9vCurrent } from "../h7-seed-bench/supplies.ts"
 
@@ -25,53 +33,108 @@ const SAMTEC_F212 =
   "table, 6 POSITIONS (2x3) POWERED: 6.9A at 20C, 6.0A at 40C, 5.3A at 60C, 3.5A at 95C ambient, the 95C row taken"
 
 /**
- * The parts making up the header, in column order. F-212 offers at most 36 positions per row, fewer than the bus needs,
- * so it is two ESQ double-row stackthrough sockets end to end; the rules number their pins as one header, and the bus
- * test holds every audio and USB data pin's ground to its own part, so no pin relies on a neighbour across the gap.
+ * The facing ends. The owner, G360 (docs/known-gaps.md, the paragraph added after the entry), verbatim: "put the
+ * switching pins and the audio pins to the end of their respective rows. that will allow maximum separation". Reading
+ * used, for the owner to correct at the verdict: the audio part's LAST column faces the digital part, and the digital
+ * part's column 1 faces the audio part, so read left to right the field runs audio signals, audio supplies | slow nets,
+ * supplies, switching, spares. The sockets' poses are not fixed yet (plan 4 Task 5 waits on this pinout); a layout
+ * orients each socket with its facing end toward the other.
+ */
+const FACING_SOURCE =
+  "owner, G360 addendum: \"put the switching pins and the audio pins to the end of their respective rows. that will " +
+  "allow maximum separation\"; reading: the audio part's last column and the digital part's column 1 face each other"
+
+/**
+ * The header's two parts, in bus-pin order. Part 1 (J38) is the audio socket, part 2 (J39) the digital socket. Each is
+ * sized to its contents (the bus test computes the least column count each allows) and within F-212's 36 per row. The
+ * footprints are KiCad's 2-row 2.54 mm vertical sockets of the same column count, stand-ins for the ESQ pad field only
+ * (CR-STACK-BUS, header footprints), each checked on disk in `/usr/share/kicad/footprints/Connector_PinSocket_2.54mm.pretty`.
  */
 export const BUS_HEADER_PARTS = [
-  { mpn: "ESQ-120-14-G-D", columns: 20, footprint: "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical" },
-  { mpn: "ESQ-119-14-G-D", columns: 19, footprint: "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical" },
+  {
+    mpn: "ESQ-111-14-G-D",
+    columns: 11,
+    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x11_P2.54mm_Vertical",
+    role: "audio",
+    facingEnd: "last-column",
+    facingSource: FACING_SOURCE,
+  },
+  {
+    mpn: "ESQ-129-14-G-D",
+    columns: 29,
+    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x29_P2.54mm_Vertical",
+    role: "digital",
+    facingEnd: "first-column",
+    facingSource: FACING_SOURCE,
+  },
 ] as const
+
+const RULE_PARTS: readonly BusHeaderPart[] = BUS_HEADER_PARTS.map((p) => ({
+  columns: p.columns,
+  facingEnd: p.facingEnd,
+  audio: p.role === "audio",
+}))
 
 export const BUS_HEADER: BusHeader = {
   rows: 2,
-  columns: BUS_HEADER_PARTS.reduce((s, p) => s + p.columns, 0),
+  parts: RULE_PARTS,
   mpn: BUS_HEADER_PARTS.map((p) => p.mpn).join(" + "),
   amps_per_pin: 3.5,
   source: SAMTEC_F212,
 }
 
+/** The audio socket's supply and reference nets (G360's "the audio supplies"): VMID_PROTO is audio by class. */
+export const AUDIO_SUPPLIES: ReadonlySet<string> = new Set(["VA_PROTO", "VREF_A", "VMID_PROTO"])
+
 /**
- * Columns in order, each [odd pin, even pin]. Columns 1-12 are four audio blocks: odd row audio, ground, audio; even row
- * a quiet net, audio under the ground, a quiet net. Columns 13-16 hold VMID_PROTO and the two USB data pairs, each data
- * pin beside one of two grounds. The rest carry no audio, so their order is free: controls and slow lines, switching
- * lines, the spare Seed GPIO, the supplies, then the reserved spares.
+ * The audio socket, columns in order, each [odd pin, even pin]; column 1 is the far end, column 11 faces the digital
+ * socket. Columns 1-8 carry the twelve audio signals with four grounds among them, each signal beside a ground: every
+ * ground but the column-1 one has three signals beside it, the least ground count the twelve allow. The signals run
+ * inputs first (jack, relay to stage, stage to Seed) then outputs in the same order back, so the one input beside an
+ * output is SEED_AUDIO_IN_R beside SEED_AUDIO_OUT_L, opposite channels. Column 9 is VMID_PROTO with its ground, then
+ * VA_PROTO and VREF_A, the facing end.
  */
-const COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
-  ["bypass_IN_TIP_L", "VA_PROTO"],
-  ["GND", "FX_IN_L"],
-  ["bypass_IN_TIP_R", "VA_PROTO"],
-  ["FX_IN_R", "VREF_A"],
-  ["GND", "SEED_AUDIO_IN_R"],
-  ["SEED_AUDIO_IN_L", "VREF_A"],
-  ["SEED_AUDIO_OUT_L", "POS1"],
-  ["GND", "FX_OUT_L"],
-  ["SEED_AUDIO_OUT_R", "POS2"],
-  ["FX_OUT_R", "POS3"],
-  ["GND", "bypass_OUT_JACK_R"],
-  ["bypass_OUT_JACK_L", "POS4"],
-  ["VMID_PROTO", "POS5"],
-  ["GND", "USB_DP"],
-  ["io_USB_C_DP", "USB_DM"],
-  ["io_USB_C_DM", "GND"],
-  ["io_USB_CC1", "io_USB_CC2"],
-  ["io_VBUS", "io_USB_SHIELD"],
-  ["USB_VBUS_SENSE", "POS6"],
+const AUDIO_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
+  ["bypass_IN_TIP_L", "GND"],
+  ["bypass_IN_TIP_R", "FX_IN_L"],
+  ["GND", "FX_IN_R"],
+  ["SEED_AUDIO_IN_R", "SEED_AUDIO_IN_L"],
+  ["SEED_AUDIO_OUT_L", "GND"],
+  ["SEED_AUDIO_OUT_R", "FX_OUT_L"],
+  ["GND", "FX_OUT_R"],
+  ["bypass_OUT_JACK_R", "bypass_OUT_JACK_L"],
+  ["VMID_PROTO", "GND"],
+  ["VA_PROTO", "VA_PROTO"],
+  ["VREF_A", "VREF_A"],
+]
+
+/**
+ * The digital socket, columns in order; column 1 faces the audio socket. Slow nets first, then the supplies (the
+ * steady ones before V_LED, V_MIDI and V_COIL, which carry switched current), then the switching nets, then the four
+ * reserved spares at the far end. The USB block keeps each pair across one column and both pairs' grounds between
+ * them, so on a ribbon too the pairs lie on neighbouring conductors and do not interleave. The one ground left over
+ * after the USB block sits beside USB_VBUS_SENSE at the end of the slow nets.
+ */
+const DIGITAL_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
+  ["POS1", "POS2"],
+  ["POS3", "POS4"],
+  ["POS5", "POS6"],
+  ["FSW1", "FSW2"],
   ["EXPR_TIP", "EXPR_DETECT"],
   ["io_EXP_TIP_J", "io_EXP_RING"],
   ["io_EXP_RN", "HW_REV"],
-  ["FSW1", "FSW2"],
+  ["USB_VBUS_SENSE", "GND"],
+  ["VIN_MOD", "VIN_MOD"],
+  ["power_VIN_JACK", "power_VIN_JACK"],
+  ["3V3_PU", "3V3_PU"],
+  ["V_LED", "V_LED"],
+  ["V_MIDI", "V_MIDI"],
+  ["V_COIL", "V_COIL"],
+  ["USB_DP", "USB_DM"],
+  ["GND", "GND"],
+  ["io_USB_C_DP", "io_USB_C_DM"],
+  ["io_USB_CC1", "io_USB_CC2"],
+  ["io_VBUS", "io_USB_SHIELD"],
   ["EXP_I2C_SCL", "EXP_I2C_SDA"],
   ["MIDI_UART_TX", "MIDI_UART_RX"],
   ["io_MIDI_OUT_TIP", "io_MIDI_OUT_RING"],
@@ -80,24 +143,21 @@ const COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
   ["RELAY_EN", "SPARE1"],
   ["SPARE2", "SPARE3"],
   ["SPARE4", "SPARE5"],
-  ["V_LED", "V_LED"],
-  ["V_MIDI", "V_MIDI"],
-  ["3V3_PU", "3V3_PU"],
-  ["V_COIL", "V_COIL"],
-  ["VIN_MOD", "VIN_MOD"],
-  ["power_VIN_JACK", "power_VIN_JACK"],
   [null, null],
   [null, null],
 ]
 
-if (COLUMNS.length !== BUS_HEADER.columns) {
-  throw new Error(
-    `bus.ts: the pinout has ${COLUMNS.length} columns and the header ${BUS_HEADER.columns}; ` +
-      "make COLUMNS and BUS_HEADER_PARTS in circuits/h7-seed-stack/bus.ts agree",
-  )
-}
+const PART_COLUMNS = [AUDIO_COLUMNS, DIGITAL_COLUMNS] as const
+BUS_HEADER_PARTS.forEach((part, i) => {
+  if (PART_COLUMNS[i].length !== part.columns) {
+    throw new Error(
+      `bus.ts: part ${i + 1} (${part.mpn}) has ${part.columns} columns and its pinout ${PART_COLUMNS[i].length}; ` +
+        "make AUDIO_COLUMNS / DIGITAL_COLUMNS and BUS_HEADER_PARTS in circuits/h7-seed-stack/bus.ts agree",
+    )
+  }
+})
 
-export const BUS_PINS: readonly BusPin[] = COLUMNS.flatMap(([odd, even], i) => [
+export const BUS_PINS: readonly BusPin[] = PART_COLUMNS.flat().flatMap(([odd, even], i) => [
   { pin: 2 * i + 1, net: odd },
   { pin: 2 * i + 2, net: even },
 ])
@@ -108,13 +168,11 @@ export const BUS_PINS: readonly BusPin[] = COLUMNS.flatMap(([odd, even], i) => [
  * columns, part 2 the pins after, each renumbered from 1 as its own part numbers them.
  */
 export function busPinPlacement(pin: number): { readonly part: number; readonly pin: number } {
-  let first = 1
-  for (let i = 0; i < BUS_HEADER_PARTS.length; i++) {
-    const count = BUS_HEADER.rows * BUS_HEADER_PARTS[i].columns
-    if (pin >= first && pin < first + count) return { part: i + 1, pin: pin - first + 1 }
-    first += count
+  const at = pinPlace(pin, BUS_HEADER)
+  if (at === null) {
+    throw new Error(`busPinPlacement: bus pin ${pin} is outside the header's 1 to ${BUS_PINS.length}; use a pin number from BUS_PINS (circuits/h7-seed-stack/bus.ts)`)
   }
-  throw new Error(`busPinPlacement: bus pin ${pin} is outside the header's 1 to ${first - 1}; use a pin number from BUS_PINS (circuits/h7-seed-stack/bus.ts)`)
+  return { part: at.part, pin: at.pin }
 }
 
 const classesOf = (cls: BusLineClass, nets: readonly string[]): Record<string, BusLineClass> =>
