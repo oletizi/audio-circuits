@@ -239,6 +239,11 @@ the shield and the expression nets on the audio socket. The passages below that 
 and the calls G360 needed are under "The split by function (G360)". G349's approval and G350 do not hold for the new
 pinout; it goes to the owner as a drawing (`docs/h7-seed-stack/bus-pinout/pinout.png`).
 
+**Approved by the owner, 2026-12-17 (G360's last paragraph), verbatim: *"approved"*,** on pinout.png sha256
+28d0e43f4bb4e9c8e8616151d9d044e6b8e92272eac8be819d299a45795154a8 and pinout.svg sha256
+a9e2941b5bce844d3addd03519c6263e4112ca920c9a1d99eec20da91b142f50, drawn at 3915e0b0, including pin 1 and VMID_PROTO
+having ground on one side only. A change to `bus.ts` that moves a pin goes back to him as a drawing.
+
 Who: the implementer, under the spec's section "The bus" (approach A, the owner's pick) and the plan's pinout rules. The
 owner may override any choice.
 

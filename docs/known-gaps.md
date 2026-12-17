@@ -5672,3 +5672,10 @@ sides; along the row a signal sits beside the other channel of the same stage, n
 audio socket grows to about 2 x 14), option B (a checkerboard: ground on every side on the header, but signals beside
 each other on a ribbon), or isolation on both at about twice the length, with A recommended, he answered, verbatim:
 *"your recommendation"*. So option A.
+
+**Added 2026-12-17: the revised pinout approved.** Shown the revised pinout (docs/h7-seed-stack/bus-pinout/pinout.png,
+sha256 28d0e43f4bb4e9c8e8616151d9d044e6b8e92272eac8be819d299a45795154a8; pinout.svg sha256
+a9e2941b5bce844d3addd03519c6263e4112ca920c9a1d99eec20da91b142f50; at 3915e0b0: J38 ESQ-114-14-G-D 2 x 14, J39
+ESQ-132-14-G-D 2 x 32), with the question *"What is your verdict on this bus pinout, including that pin 1 (the edge wire
+on a ribbon) and VMID_PROTO (VA_PROTO on its other side) have ground on one side only?"*, the owner answered, verbatim:
+*"approved"*. The approval binds those bytes; a change to the pinout goes back to him.
