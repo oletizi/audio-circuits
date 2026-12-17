@@ -5614,3 +5614,9 @@ What it binds:
 - What every board shares is the physical interface: the bus header's pose and the standoff holes. The other boards
   must still fit within the panel's width and the rails' aperture.
 - The Task 5 criteria drawn on the common outline go back through the drafter and reviewer for the new outlines.
+
+**The interface, asked the same day.** The owner was asked where the shared standoffs go, since a hole low on a board
+must sit within the shallowest board. He chose, verbatim, *"4 holes, low pair shared (Recommended)"*, the option
+described as *"Two holes at the header's ends, two more at a common depth of about 40 mm. Every board is at least about
+108 x 45 mm. The deeper boards (audio, io) extend below the low pair. Each board is held at all four corners of that
+rectangle."*
