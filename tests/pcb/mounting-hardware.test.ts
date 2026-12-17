@@ -238,6 +238,23 @@ test("rows stated from the north edge put the south pair at one depth on boards 
   expect(() => mountingHoleRule(bad([14, 18]), "bad")).toThrow(/into each other/)
 })
 
+test("columns stated from the west edge put the holes at one place on boards of any width, and refuse a board too narrow", () => {
+  // The h7 Seed stack on arrangement 3 (owner decision G361): boards of different widths share their west edge and their
+  // four holes, which sit between the two bus sockets, so both columns are measured from the WEST edge.
+  const stated = { anchors: { mounting_holes: { count: 4, hole_diameter_mm: 3.2, plated: false, envelope_diameter_mm: 7, centre_inset_mm: 5, centre_rows_from_north_mm: [14, 40], centre_columns_from_west_mm: [13.5, 36.5] } } }
+  const both = mountingHoleRule(stated, "stated")
+  for (const width of [50, 90]) {
+    const holes = mountingHoles({ x0: 0, y0: 0, x1: width, y1: 86 }, both)
+    expect(holes.map((h) => [h.corner, h.x, h.y])).toEqual([["nw", 13.5, 14], ["ne", 36.5, 14], ["se", 36.5, 40], ["sw", 13.5, 40]])
+  }
+  // At 39 the east washer (36.5 + 3.5) crosses the east edge: refused, since the columns are the interface and the width gives.
+  expect(() => mountingHoles({ x0: 0, y0: 0, x1: 39, y1: 86 }, both)).toThrow(/cannot hold the east pair/)
+  const bad = (value: unknown) => ({ anchors: { mounting_holes: { ...stated.anchors.mounting_holes, centre_columns_from_west_mm: value } } })
+  expect(() => mountingHoleRule(bad([13.5]), "bad")).toThrow(/not two finite distances/)
+  expect(() => mountingHoleRule(bad([2, 36.5]), "bad")).toThrow(/over the west edge/)
+  expect(() => mountingHoleRule(bad([13.5, 18]), "bad")).toThrow(/into each other/)
+})
+
 test("the Rule Area's polygon CONTAINS the envelope circle rather than being inscribed in it", () => {
   const radius = rule.envelopeDiameterMm / 2
   const pts = containingPolygon(0, 0, radius)
