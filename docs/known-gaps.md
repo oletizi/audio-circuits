@@ -5684,3 +5684,18 @@ on a ribbon) and VMID_PROTO (VA_PROTO on its other side) have ground on one side
 the L arrangement, the diagonal one and the rest, the owner, verbatim: *"Don't try the L arrangement. It constrains the
 minimum width for no reason."* So the L (one socket along the north edge, the other down a side edge) is not measured or
 proposed again.
+
+### G361 - OWNER DECISION, 2026-12-17: the h7 Seed stack's header is arranged on the diagonal, on the side edges
+
+Shown `docs/h7-seed-stack/header-arrangement/arrangements.png` (sha256
+35a68b12a6bb9abfdbccbc2908b6163ec9a26af62e16214714e9500daf58f336; arrangements.svg sha256
+510fd2523a3399600e19298a3429915e21d32e035f23b511c1236f7c12a7721d) with the question *"Which of these
+header arrangements should the boards be laid out on?"*, the owner asked, verbatim: *"what's the eurorack standard for
+pcb dimensions? Does arrangement 3 fit inside them?"* Told that the standard fixes no PCB size, only the 128.5 panel,
+the HP width and about 108 between the rails, and that every arrangement 3 board fits the stack's 129.5 x 106 envelope
+(audio-out, 47 x 98, with 8 to spare in height), he answered, verbatim: *"let's use arrangement 3"*.
+
+What it binds: J38, the audio socket (2 x 14), lies along the board's west edge at the north; J39, the digital socket
+(2 x 32), lies along the east edge and reaches the south; every board carries both, so every board is at least as deep
+as J39 is long. The figures in the drawing are a lower-bound measurement; the socket spacing, the holes' positions and
+each board's size are set from it as controller rulings, which the owner may override.

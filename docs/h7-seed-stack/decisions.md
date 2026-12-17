@@ -975,6 +975,12 @@ header. The header arrangement and every zone are redrafted on the new pinout on
 until then the rulings that depend on the header's columns or pose record what was decided on the old header and
 bind nothing on the new one. The Seed's socket pose and the Seed's own ruling do not depend on the bus and stand.
 
+**AND BY G361 (2026-12-17).** The owner chose the header arrangement: J38 along the west edge at the north, J39 along
+the east edge reaching the south (`docs/h7-seed-stack/header-arrangement/`). Every ruling below that places the header,
+sizes a board or fixes the 108 module width is superseded with it. The Seed's socket pose was locked on a 108-wide board
+with the old header along the north; it stands only if it clears the new header and fits the new Seed board, which is
+re-checked when the anchors are re-set, and recorded here then.
+
 - **The Seed board's sockets are locked** at the drafter's proposed pose: J1 at (50.0, 27.24), rotation 90. J2 follows
   at (98.26, 12.0), rotation 270, by the bench's `benchSocketPoses`, and `checkBenchSocketPair` holds the pair. The
   reviewer recomputed the pose and the Seed's three volumes. Written by `layout/board-geometry.ts` (`SEED_J1`).
