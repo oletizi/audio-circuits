@@ -5651,3 +5651,10 @@ What it binds:
   as a drawing, as G349's did.
 - Every stack page that draws the header changes with it and goes back for a verdict.
 - The layout work of plan 4 Task 5 waits for the new pinout: every zone and the header arrangement depend on it.
+
+**Added the same day, before the split pinout was drafted.** The owner, verbatim: *"put the switching pins and the audio
+pins to the end of their respective rows. that will allow maximum separation"*. Read as: on the audio socket the audio
+signal pins sit at the end of its rows farthest from the digital socket, the audio supplies and grounds toward the
+digital side; on the digital socket the switching pins sit at the end farthest from the audio socket, the slow nets and
+supplies toward the audio side. Which ends are "farthest" depends on the two sockets' poses, which follow the pinout.
+The drafted pinout states the reading it used, so the owner can correct it at the verdict.
