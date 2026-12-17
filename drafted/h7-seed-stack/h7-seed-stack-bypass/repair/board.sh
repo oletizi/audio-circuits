@@ -28,3 +28,6 @@ page_sha() {
 ROOT_BLANK=176cbda7cefa4e58208f355217a4904522e8db4b97786bcbc26a8b5f2b6145dc
 ROOT=8c7aec959f098fbd90fd5e1c816e4eab077983ca2541e35c457198b65c59d418
 PRO=3c509e57d9aa7a9c78d1504304c3712e69c2feba58e83b35aed4d7f35e3427c1
+# The .kicad_pro with the board's settings (plan 4 Task 3), from drafted/h7-seed-stack/tools/board-settings.ts.
+settings_board=bypass
+BOARD_PRO=407ae2dc68c74df61e9b567ffa77c48dc22c01247f025a9986e5272ac7c34802

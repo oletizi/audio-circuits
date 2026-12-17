@@ -44,7 +44,7 @@ describe("the stack frame", () => {
   })
 
   test("the height limit is the standoff less the lead protrusion and the clearance, and the ESQ body is within it", () => {
-    expect(heightLimit()).toBe(13)
+    expect(heightLimit()).toBe(13.6)
     expect(ESQ_14.body.value).toBeLessThanOrEqual(heightLimit())
   })
 

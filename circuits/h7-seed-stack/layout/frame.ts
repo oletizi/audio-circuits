@@ -20,6 +20,7 @@ import { PANEL_ARRANGEMENT } from "../panel/arrangement.ts"
 import { PANEL_CASE } from "../panel/case.ts"
 import type { Cited } from "../panel/case.ts"
 import type { Point } from "../panel/geometry.ts"
+import { LEAD_TRIM } from "../../h7-seed-bench/layout/heights.ts"
 
 const F226 = "samtec-f226 (docs/h7-seed-stack/panel/sources/README.md): Samtec ESW/ESQ sheet F-226 Rev 16JUN26"
 
@@ -44,10 +45,10 @@ export const STANDOFF: Cited<number> = {
 }
 
 /**
- * The longest a THT lead may stand off a board's front face once trimmed. Controller ruling, stated in the build notes:
- * leads are trimmed to 2.0, so the board in front keeps its clearance. Not from a source.
+ * The longest a THT lead may stand off a board's far face once trimmed: the project's CR-SEED-LEAD-TRIM, 1.4 (the bench's
+ * `LEAD_TRIM.general`, read from that module). The ESQ tails are not trimmed: they are the stack-through contacts.
  */
-export const LEAD_PROTRUSION: Cited<number> = { value: 2.0, source: "controller ruling: THT leads trimmed to 2.0 at most on every board's front face (build notes)" }
+export const LEAD_PROTRUSION: Cited<number> = LEAD_TRIM.general
 
 /** The clearance kept between a part's top and the next board's lead tips. Controller ruling, the panel criteria's 1.0 (backGap). */
 export const PART_CLEARANCE: Cited<number> = { value: 1.0, source: "controller ruling: the approved panel criteria's backGap, 1.0 (drafted/h7-seed-stack/panel/panel-rules.json)" }

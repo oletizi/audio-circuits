@@ -1,0 +1,7 @@
+{
+  "basename": "h7-seed-stack-bypass",
+  "fabFloor": "../../h7-seed-bench/h7-seed-bench/route-fab-floor.txt",
+  "projectLibraries": { "h7_platform": "../../../circuits/h7-platform/footprints.pretty" },
+  "model": "../../../circuits/h7-seed-stack/layout/model-boards/bypass.ts",
+  "modelBoard": "bypass"
+}

@@ -58,3 +58,23 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | `h7-seed-stack-power.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `power.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `bus.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
+
+## The board (plan 4 Task 3)
+
+**CHANGED AFTER THE OWNER'S VERDICT (board settings only), NOT COVERED BY IT.** The `.kicad_pro` is now sha256
+`f6dfe4ee12fdd8f191fd52ff693d0917d33a725f91cb85da64b01171d07b3c4e`. It is `kicad-pro.ts`'s output (`ddb107542f6444318219ab7b04efd455553233cc14e33ba2c8c1e69114fc9fda`, above), with the board's settings added by
+`drafted/h7-seed-stack/tools/board-settings.ts`, as the bench's was in its Task 7:
+
+- the fab standard's rules and severities;
+- the `Default` and `Power` classes;
+- one `Power` pattern per net of `boardPowerNets` (`circuits/h7-seed-stack/layout/net-classes.ts`).
+
+No sheet changed: every sha256 in the table above is unchanged. `repair/replay.sh` reaches both project files.
+`board.sh` records the second as `BOARD_PRO`.
+
+The board is `h7-seed-stack-power.kicad_pcb`, populated by `make pcb-update` from the root's netlist on KiCad 10's empty
+board (`tests/fixtures/pcb/pt2399-core-empty`'s bytes). It is unplaced and has no outline.
+
+- `pcb-board.json` names the model module `circuits/h7-seed-stack/layout/model-boards/power.ts`.
+- `model-partition.json` is the model's partition.
+- `integration/circuits/h7-seed-stack-boards-populated.test.ts` holds the board to the model and to the pages.

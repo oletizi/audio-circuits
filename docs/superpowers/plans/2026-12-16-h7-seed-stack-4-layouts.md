@@ -171,7 +171,7 @@ and face checks.
 - [x] **Step 3:** Record decisions 1, 3, 4 and 5 in `decisions.md`. Commit and push.
 
 *Done.*
-- **The figures:** outline 129.5 x 106, standoff 16.0, pitch 17.6 (tail seated 5.64), height limit 13.0. The stand-in
+- **The figures:** outline 129.5 x 106, standoff 16.0, pitch 17.6 (tail seated 5.64), height limit 13.0 (corrected to 13.6 in Task 3: the project's 1.4 lead trim). The stand-in
   footprints' 1.0 holes clear the ESQ tail.
 - **Deviation:** the standoff holes move to Task 4 with the header pose, since both must clear the controls board's
   locked parts.
@@ -233,15 +233,30 @@ on all six boards and the six go back to him.
 
 Plus `circuits/h7-seed-stack/layout/heights.ts`, with every footprint's height on both faces, each with its source.
 
-- [ ] **Step 1:** Write the failing tests, one per board:
+- [x] **Step 1:** Write the failing tests, one per board:
   - the board agrees with its model (`boardAgainstModel`);
   - DRC parity with the schematic (unrouted);
   - the fab standard holds;
   - every footprint has a sourced height.
-- [ ] **Step 2:** Populate the boards. Expect PASS.
-- [ ] **Step 3:** The height census: each part's height against the frame's limit, per board and face. A part over the
+- [x] **Step 2:** Populate the boards. Expect PASS.
+- [x] **Step 3:** The height census: each part's height against the frame's limit, per board and face. A part over the
   limit is reported with its figure, and nothing is changed by the census. Re-choosing a part, or laying it down where
   its footprint allows, goes to the owner under the freeze. Commit and push.
+
+*Done for the six module boards (G356); stopped at Step 3 for the owner.*
+
+- **Populated.** Each board is populated from its pages: no model finding, schematic parity clean, the fab standard
+  holding, and every footprint with a sourced height (`integration/circuits/h7-seed-stack-boards-populated.test.ts`,
+  42 tests).
+- **Project file.** Each `.kicad_pro` gains the board's settings after the owner's verdict, recorded in each RECORD, and
+  the replays reach every sha256.
+- **The census** (`integration/circuits/h7-seed-stack-heights.test.ts`) finds four parts over the 13.6 limit:
+  - audio in C12 and C17 (KEMET C326, 15.49);
+  - power U2 (LM2940 TO-220 standing, 17.01);
+  - io C87 (12.5 mm 2 kV disc, 16.8).
+- **Deviation:** the frame's lead trim is corrected from 2.0 to the project's 1.4 (CR-SEED-LEAD-TRIM), which raises the
+  limit from 13.0 to 13.6.
+- **The red run:** none is recorded; the boards and modules came before their tests.
 
 ### Task 4: Anchors
 

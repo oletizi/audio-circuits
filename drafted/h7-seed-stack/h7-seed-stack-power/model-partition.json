@@ -1,0 +1,961 @@
+{
+  "parts": [
+    {
+      "ref": "C1",
+      "id": "power_c_vin",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VIN_9V"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "id": "power_c_vin_hf",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VIN_9V"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "id": "power_c_3v3_hf",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_3V3_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C4",
+      "id": "power_c_3v3_bulk",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_3V3_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C5",
+      "id": "power_c_va_out",
+      "footprint": "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C6",
+      "id": "power_c_vmid",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_VMID_DIV"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C7",
+      "id": "power_c_vmid_hf",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C8",
+      "id": "power_c_vmid_bulk",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "id": "power_d_mod",
+      "footprint": "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "cathode",
+          "net": "VIN_MOD"
+        },
+        {
+          "pad": "2",
+          "pin": "anode",
+          "net": "power_VIN_JACK"
+        }
+      ]
+    },
+    {
+      "ref": "D2",
+      "id": "power_d_9v",
+      "footprint": "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "cathode",
+          "net": "VIN_9V"
+        },
+        {
+          "pad": "2",
+          "pin": "anode",
+          "net": "power_VIN_JACK"
+        }
+      ]
+    },
+    {
+      "ref": "J38",
+      "id": "bus_power_1",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "bypass_IN_TIP_L"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "GND"
+        },
+        {
+          "pad": "4",
+          "pin": "4",
+          "net": "FX_IN_L"
+        },
+        {
+          "pad": "5",
+          "pin": "5",
+          "net": "bypass_IN_TIP_R"
+        },
+        {
+          "pad": "6",
+          "pin": "6",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "7",
+          "pin": "7",
+          "net": "FX_IN_R"
+        },
+        {
+          "pad": "8",
+          "pin": "8",
+          "net": "VREF_A"
+        },
+        {
+          "pad": "9",
+          "pin": "9",
+          "net": "GND"
+        },
+        {
+          "pad": "10",
+          "pin": "10",
+          "net": "SEED_AUDIO_IN_R"
+        },
+        {
+          "pad": "11",
+          "pin": "11",
+          "net": "SEED_AUDIO_IN_L"
+        },
+        {
+          "pad": "12",
+          "pin": "12",
+          "net": "VREF_A"
+        },
+        {
+          "pad": "13",
+          "pin": "13",
+          "net": "SEED_AUDIO_OUT_L"
+        },
+        {
+          "pad": "14",
+          "pin": "14",
+          "net": "POS1"
+        },
+        {
+          "pad": "15",
+          "pin": "15",
+          "net": "GND"
+        },
+        {
+          "pad": "16",
+          "pin": "16",
+          "net": "FX_OUT_L"
+        },
+        {
+          "pad": "17",
+          "pin": "17",
+          "net": "SEED_AUDIO_OUT_R"
+        },
+        {
+          "pad": "18",
+          "pin": "18",
+          "net": "POS2"
+        },
+        {
+          "pad": "19",
+          "pin": "19",
+          "net": "FX_OUT_R"
+        },
+        {
+          "pad": "20",
+          "pin": "20",
+          "net": "POS3"
+        },
+        {
+          "pad": "21",
+          "pin": "21",
+          "net": "GND"
+        },
+        {
+          "pad": "22",
+          "pin": "22",
+          "net": "bypass_OUT_JACK_R"
+        },
+        {
+          "pad": "23",
+          "pin": "23",
+          "net": "bypass_OUT_JACK_L"
+        },
+        {
+          "pad": "24",
+          "pin": "24",
+          "net": "POS4"
+        },
+        {
+          "pad": "25",
+          "pin": "25",
+          "net": "VMID_PROTO"
+        },
+        {
+          "pad": "26",
+          "pin": "26",
+          "net": "POS5"
+        },
+        {
+          "pad": "27",
+          "pin": "27",
+          "net": "GND"
+        },
+        {
+          "pad": "28",
+          "pin": "28",
+          "net": "USB_DP"
+        },
+        {
+          "pad": "29",
+          "pin": "29",
+          "net": "io_USB_C_DP"
+        },
+        {
+          "pad": "30",
+          "pin": "30",
+          "net": "USB_DM"
+        },
+        {
+          "pad": "31",
+          "pin": "31",
+          "net": "io_USB_C_DM"
+        },
+        {
+          "pad": "32",
+          "pin": "32",
+          "net": "GND"
+        },
+        {
+          "pad": "33",
+          "pin": "33",
+          "net": "io_USB_CC1"
+        },
+        {
+          "pad": "34",
+          "pin": "34",
+          "net": "io_USB_CC2"
+        },
+        {
+          "pad": "35",
+          "pin": "35",
+          "net": "io_VBUS"
+        },
+        {
+          "pad": "36",
+          "pin": "36",
+          "net": "io_USB_SHIELD"
+        },
+        {
+          "pad": "37",
+          "pin": "37",
+          "net": "USB_VBUS_SENSE"
+        },
+        {
+          "pad": "38",
+          "pin": "38",
+          "net": "POS6"
+        },
+        {
+          "pad": "39",
+          "pin": "39",
+          "net": "EXPR_TIP"
+        },
+        {
+          "pad": "40",
+          "pin": "40",
+          "net": "EXPR_DETECT"
+        }
+      ]
+    },
+    {
+      "ref": "J39",
+      "id": "bus_power_2",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "io_EXP_TIP_J"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "io_EXP_RING"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "io_EXP_RN"
+        },
+        {
+          "pad": "4",
+          "pin": "4",
+          "net": "HW_REV"
+        },
+        {
+          "pad": "5",
+          "pin": "5",
+          "net": "FSW1"
+        },
+        {
+          "pad": "6",
+          "pin": "6",
+          "net": "FSW2"
+        },
+        {
+          "pad": "7",
+          "pin": "7",
+          "net": "EXP_I2C_SCL"
+        },
+        {
+          "pad": "8",
+          "pin": "8",
+          "net": "EXP_I2C_SDA"
+        },
+        {
+          "pad": "9",
+          "pin": "9",
+          "net": "MIDI_UART_TX"
+        },
+        {
+          "pad": "10",
+          "pin": "10",
+          "net": "MIDI_UART_RX"
+        },
+        {
+          "pad": "11",
+          "pin": "11",
+          "net": "io_MIDI_OUT_TIP"
+        },
+        {
+          "pad": "12",
+          "pin": "12",
+          "net": "io_MIDI_OUT_RING"
+        },
+        {
+          "pad": "13",
+          "pin": "13",
+          "net": "io_MIDI_IN_TIP"
+        },
+        {
+          "pad": "14",
+          "pin": "14",
+          "net": "io_MIDI_IN_RING"
+        },
+        {
+          "pad": "15",
+          "pin": "15",
+          "net": "LED1"
+        },
+        {
+          "pad": "16",
+          "pin": "16",
+          "net": "LED2"
+        },
+        {
+          "pad": "17",
+          "pin": "17",
+          "net": "RELAY_EN"
+        },
+        {
+          "pad": "18",
+          "pin": "18",
+          "net": "SPARE1"
+        },
+        {
+          "pad": "19",
+          "pin": "19",
+          "net": "SPARE2"
+        },
+        {
+          "pad": "20",
+          "pin": "20",
+          "net": "SPARE3"
+        },
+        {
+          "pad": "21",
+          "pin": "21",
+          "net": "SPARE4"
+        },
+        {
+          "pad": "22",
+          "pin": "22",
+          "net": "SPARE5"
+        },
+        {
+          "pad": "23",
+          "pin": "23",
+          "net": "V_LED"
+        },
+        {
+          "pad": "24",
+          "pin": "24",
+          "net": "V_LED"
+        },
+        {
+          "pad": "25",
+          "pin": "25",
+          "net": "V_MIDI"
+        },
+        {
+          "pad": "26",
+          "pin": "26",
+          "net": "V_MIDI"
+        },
+        {
+          "pad": "27",
+          "pin": "27",
+          "net": "3V3_PU"
+        },
+        {
+          "pad": "28",
+          "pin": "28",
+          "net": "3V3_PU"
+        },
+        {
+          "pad": "29",
+          "pin": "29",
+          "net": "V_COIL"
+        },
+        {
+          "pad": "30",
+          "pin": "30",
+          "net": "V_COIL"
+        },
+        {
+          "pad": "31",
+          "pin": "31",
+          "net": "VIN_MOD"
+        },
+        {
+          "pad": "32",
+          "pin": "32",
+          "net": "VIN_MOD"
+        },
+        {
+          "pad": "33",
+          "pin": "33",
+          "net": "power_VIN_JACK"
+        },
+        {
+          "pad": "34",
+          "pin": "34",
+          "net": "power_VIN_JACK"
+        },
+        {
+          "pad": "35",
+          "pin": "35",
+          "net": null
+        },
+        {
+          "pad": "36",
+          "pin": "36",
+          "net": null
+        },
+        {
+          "pad": "37",
+          "pin": "37",
+          "net": null
+        },
+        {
+          "pad": "38",
+          "pin": "38",
+          "net": null
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "id": "power_r_link_coil",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_3V3_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "V_COIL"
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "id": "power_r_link_led",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_3V3_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "V_LED"
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "id": "power_r_link_midi",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_3V3_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "V_MIDI"
+        }
+      ]
+    },
+    {
+      "ref": "R4",
+      "id": "power_r_link_pu",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_3V3_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "3V3_PU"
+        }
+      ]
+    },
+    {
+      "ref": "R5",
+      "id": "power_r_va_load",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "R6",
+      "id": "power_r_vmid_top",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "power_VMID_DIV"
+        }
+      ]
+    },
+    {
+      "ref": "R7",
+      "id": "power_r_vmid_bottom",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_VMID_DIV"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "R8",
+      "id": "power_r_vmid_in",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "power_VMID_DIV"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "power_VMID_BUF_IN"
+        }
+      ]
+    },
+    {
+      "ref": "TP1",
+      "id": "power_tp_3v3_pu",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "3V3_PU"
+        }
+      ]
+    },
+    {
+      "ref": "TP2",
+      "id": "power_tp_va_proto",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "VA_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "TP3",
+      "id": "power_tp_vin_9v",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "VIN_9V"
+        }
+      ]
+    },
+    {
+      "ref": "TP4",
+      "id": "power_tp_vin_mod",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "VIN_MOD"
+        }
+      ]
+    },
+    {
+      "ref": "TP5",
+      "id": "power_tp_v_coil",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "V_COIL"
+        }
+      ]
+    },
+    {
+      "ref": "TP6",
+      "id": "power_tp_v_led",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "V_LED"
+        }
+      ]
+    },
+    {
+      "ref": "TP7",
+      "id": "power_tp_v_midi",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "V_MIDI"
+        }
+      ]
+    },
+    {
+      "ref": "TP8",
+      "id": "power_tp_3v3_proto",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "power_3V3_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "TP9",
+      "id": "power_tp_u_vmid_a",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "VMID_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "TP10",
+      "id": "power_tp_gnd1",
+      "footprint": "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "TP11",
+      "id": "power_tp_gnd2",
+      "footprint": "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "TP12",
+      "id": "power_tp_gnd3",
+      "footprint": "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "TP13",
+      "id": "power_tp_gnd4",
+      "footprint": "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "U1",
+      "id": "power_u_3v3",
+      "footprint": "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "VIN_9V"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "GND"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "power_3V3_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "id": "power_u_va",
+      "footprint": "Package_TO_SOT_THT:TO-220-3_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "VIN_9V"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "GND"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "VA_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "U3",
+      "id": "power_u_vmid",
+      "footprint": "Package_DIP:DIP-8_W7.62mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "A/out",
+          "net": "VMID_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "A/in-",
+          "net": "VMID_PROTO"
+        },
+        {
+          "pad": "3",
+          "pin": "A/in+",
+          "net": "power_VMID_BUF_IN"
+        },
+        {
+          "pad": "4",
+          "pin": "v-",
+          "net": "GND"
+        },
+        {
+          "pad": "5",
+          "pin": "B/in+",
+          "net": "power_VMID_BUF_IN"
+        },
+        {
+          "pad": "6",
+          "pin": "B/in-",
+          "net": "power_VMID_SPARE"
+        },
+        {
+          "pad": "7",
+          "pin": "B/out",
+          "net": "power_VMID_SPARE"
+        },
+        {
+          "pad": "8",
+          "pin": "v+",
+          "net": "VA_PROTO"
+        }
+      ]
+    }
+  ]
+}

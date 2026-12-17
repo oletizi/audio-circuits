@@ -12,8 +12,10 @@
 #    `repair/tools/sym-lib-table.sh`: Task 8's controls names `h7_seed_stack` footprints, and the bypass board names the
 #    `h7-platform` libraries, which hold the relay's symbol and footprint (G351); every other board names none
 #    (`PROJECT_SYMBOL_LIBRARIES = []`, decision 10, and every footprint in a stock KiCad library, measured);
-#  - the root's project file is `kicad-pro.ts`'s alone: the bench's `board-settings.ts` adds a PCB's settings, and no
-#    stack board has a PCB in this plan (plan 4 lays them out).
+#  - the root's project file is `kicad-pro.ts`'s (PRO), then, for a board whose `board.sh` sets BOARD_PRO (plan 4 Task 3,
+#    the six module boards), `drafted/h7-seed-stack/tools/board-settings.ts`'s, which adds the PCB's settings as the
+#    bench's does; the committed `.kicad_pro` is the second. A board without BOARD_PRO (the controls board, set aside
+#    by G356) keeps `kicad-pro.ts`'s alone.
 #
 # In `replay` mode it fails loudly: the work directory must be new or empty; every command's status is checked through
 # pipes (pipefail); each generated op-list must be byte-identical to the committed one; each `akcli draw` must report
@@ -25,7 +27,7 @@
 #
 # The board's `repair/board.sh` sets: board, builder (the module's zero-argument builder), module_rel, BLOCKS (the network's block order, bus included), NFLAGS
 # (the root's PWR_FLAG count, one per root-homed net of its pwr-flag-homes.ts), the functions draft_sha and page_sha,
-# and ROOT_BLANK, ROOT, PRO.
+# and ROOT_BLANK, ROOT, PRO; a module board also sets BOARD_PRO and settings_board (its name in LAID_OUT_BOARDS).
 
 fail() {
   echo "board-repair: FAILED - $1" >&2
@@ -247,6 +249,15 @@ board_repair() {
   settle "$board.kicad_sch"
   (cd "$root" && bun "$pages/kicad-pro.ts" "$drafted" "$work") > "$work/$board.kicad_pro" || fail "kicad-pro.ts failed"
   check "$board.kicad_pro" "kicad-pro.ts" "$PRO"
+  if [ -n "${BOARD_PRO:-}" ]; then
+    mv "$work/$board.kicad_pro" "$work/$board.pages.kicad_pro"
+    (cd "$root" && bun drafted/h7-seed-stack/tools/board-settings.ts "$settings_board" "$work/$board.pages.kicad_pro" "$work/$board.kicad_sch") \
+      > "$work/$board.board.kicad_pro" || fail "board-settings.ts failed"
+    # Not redirected onto $board.kicad_pro: the netlist export saves the project beside the root by replacing that file,
+    # which would leave the redirected path empty (board-settings.ts's header).
+    mv "$work/$board.board.kicad_pro" "$work/$board.kicad_pro"
+    check "$board.kicad_pro" "board-settings.ts" "$BOARD_PRO"
+  fi
   settle "$board.kicad_pro"
   for b in $BLOCKS; do
     cmp -s "$work/$b.kicad_sch" "$drafted/$b.kicad_sch" || fail "after the root, $b.kicad_sch differs from the committed sheet"

@@ -27,3 +27,6 @@ page_sha() {
 ROOT_BLANK=553717c2c0febcaafe07437608345ca6e73638d94820d02e22dec5d7761fa7ff
 ROOT=2bcec7b62e8a5da9563d58a8639eec496e5390f6b2dfa6e1fcef3da298839d6f
 PRO=e62e43723581ced426cf7b40abc306aea321a64a5667a9291837bcdeb6b9c2e5
+# The .kicad_pro with the board's settings (plan 4 Task 3), from drafted/h7-seed-stack/tools/board-settings.ts.
+settings_board=audio_out
+BOARD_PRO=787ff91d7d366b7b81be538ccca321cef23d33a886c6de4884994452cb30754b

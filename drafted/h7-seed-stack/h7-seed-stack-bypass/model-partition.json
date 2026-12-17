@@ -1,0 +1,626 @@
+{
+  "parts": [
+    {
+      "ref": "D3",
+      "id": "bypass_d_bf_in",
+      "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "cathode",
+          "net": "bypass_SUP_IN"
+        },
+        {
+          "pad": "2",
+          "pin": "anode",
+          "net": "bypass_RELAY_DRV"
+        }
+      ]
+    },
+    {
+      "ref": "D4",
+      "id": "bypass_d_bz_in",
+      "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "cathode",
+          "net": "bypass_SUP_IN"
+        },
+        {
+          "pad": "2",
+          "pin": "anode",
+          "net": "V_COIL"
+        }
+      ]
+    },
+    {
+      "ref": "D5",
+      "id": "bypass_d_bf_out",
+      "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "cathode",
+          "net": "bypass_SUP_OUT"
+        },
+        {
+          "pad": "2",
+          "pin": "anode",
+          "net": "bypass_RELAY_DRV"
+        }
+      ]
+    },
+    {
+      "ref": "D6",
+      "id": "bypass_d_bz_out",
+      "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "cathode",
+          "net": "bypass_SUP_OUT"
+        },
+        {
+          "pad": "2",
+          "pin": "anode",
+          "net": "V_COIL"
+        }
+      ]
+    },
+    {
+      "ref": "J38",
+      "id": "bus_bypass_1",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "bypass_IN_TIP_L"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "GND"
+        },
+        {
+          "pad": "4",
+          "pin": "4",
+          "net": "FX_IN_L"
+        },
+        {
+          "pad": "5",
+          "pin": "5",
+          "net": "bypass_IN_TIP_R"
+        },
+        {
+          "pad": "6",
+          "pin": "6",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "7",
+          "pin": "7",
+          "net": "FX_IN_R"
+        },
+        {
+          "pad": "8",
+          "pin": "8",
+          "net": "VREF_A"
+        },
+        {
+          "pad": "9",
+          "pin": "9",
+          "net": "GND"
+        },
+        {
+          "pad": "10",
+          "pin": "10",
+          "net": "SEED_AUDIO_IN_R"
+        },
+        {
+          "pad": "11",
+          "pin": "11",
+          "net": "SEED_AUDIO_IN_L"
+        },
+        {
+          "pad": "12",
+          "pin": "12",
+          "net": "VREF_A"
+        },
+        {
+          "pad": "13",
+          "pin": "13",
+          "net": "SEED_AUDIO_OUT_L"
+        },
+        {
+          "pad": "14",
+          "pin": "14",
+          "net": "POS1"
+        },
+        {
+          "pad": "15",
+          "pin": "15",
+          "net": "GND"
+        },
+        {
+          "pad": "16",
+          "pin": "16",
+          "net": "FX_OUT_L"
+        },
+        {
+          "pad": "17",
+          "pin": "17",
+          "net": "SEED_AUDIO_OUT_R"
+        },
+        {
+          "pad": "18",
+          "pin": "18",
+          "net": "POS2"
+        },
+        {
+          "pad": "19",
+          "pin": "19",
+          "net": "FX_OUT_R"
+        },
+        {
+          "pad": "20",
+          "pin": "20",
+          "net": "POS3"
+        },
+        {
+          "pad": "21",
+          "pin": "21",
+          "net": "GND"
+        },
+        {
+          "pad": "22",
+          "pin": "22",
+          "net": "bypass_OUT_JACK_R"
+        },
+        {
+          "pad": "23",
+          "pin": "23",
+          "net": "bypass_OUT_JACK_L"
+        },
+        {
+          "pad": "24",
+          "pin": "24",
+          "net": "POS4"
+        },
+        {
+          "pad": "25",
+          "pin": "25",
+          "net": "VMID_PROTO"
+        },
+        {
+          "pad": "26",
+          "pin": "26",
+          "net": "POS5"
+        },
+        {
+          "pad": "27",
+          "pin": "27",
+          "net": "GND"
+        },
+        {
+          "pad": "28",
+          "pin": "28",
+          "net": "USB_DP"
+        },
+        {
+          "pad": "29",
+          "pin": "29",
+          "net": "io_USB_C_DP"
+        },
+        {
+          "pad": "30",
+          "pin": "30",
+          "net": "USB_DM"
+        },
+        {
+          "pad": "31",
+          "pin": "31",
+          "net": "io_USB_C_DM"
+        },
+        {
+          "pad": "32",
+          "pin": "32",
+          "net": "GND"
+        },
+        {
+          "pad": "33",
+          "pin": "33",
+          "net": "io_USB_CC1"
+        },
+        {
+          "pad": "34",
+          "pin": "34",
+          "net": "io_USB_CC2"
+        },
+        {
+          "pad": "35",
+          "pin": "35",
+          "net": "io_VBUS"
+        },
+        {
+          "pad": "36",
+          "pin": "36",
+          "net": "io_USB_SHIELD"
+        },
+        {
+          "pad": "37",
+          "pin": "37",
+          "net": "USB_VBUS_SENSE"
+        },
+        {
+          "pad": "38",
+          "pin": "38",
+          "net": "POS6"
+        },
+        {
+          "pad": "39",
+          "pin": "39",
+          "net": "EXPR_TIP"
+        },
+        {
+          "pad": "40",
+          "pin": "40",
+          "net": "EXPR_DETECT"
+        }
+      ]
+    },
+    {
+      "ref": "J39",
+      "id": "bus_bypass_2",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "io_EXP_TIP_J"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "io_EXP_RING"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "io_EXP_RN"
+        },
+        {
+          "pad": "4",
+          "pin": "4",
+          "net": "HW_REV"
+        },
+        {
+          "pad": "5",
+          "pin": "5",
+          "net": "FSW1"
+        },
+        {
+          "pad": "6",
+          "pin": "6",
+          "net": "FSW2"
+        },
+        {
+          "pad": "7",
+          "pin": "7",
+          "net": "EXP_I2C_SCL"
+        },
+        {
+          "pad": "8",
+          "pin": "8",
+          "net": "EXP_I2C_SDA"
+        },
+        {
+          "pad": "9",
+          "pin": "9",
+          "net": "MIDI_UART_TX"
+        },
+        {
+          "pad": "10",
+          "pin": "10",
+          "net": "MIDI_UART_RX"
+        },
+        {
+          "pad": "11",
+          "pin": "11",
+          "net": "io_MIDI_OUT_TIP"
+        },
+        {
+          "pad": "12",
+          "pin": "12",
+          "net": "io_MIDI_OUT_RING"
+        },
+        {
+          "pad": "13",
+          "pin": "13",
+          "net": "io_MIDI_IN_TIP"
+        },
+        {
+          "pad": "14",
+          "pin": "14",
+          "net": "io_MIDI_IN_RING"
+        },
+        {
+          "pad": "15",
+          "pin": "15",
+          "net": "LED1"
+        },
+        {
+          "pad": "16",
+          "pin": "16",
+          "net": "LED2"
+        },
+        {
+          "pad": "17",
+          "pin": "17",
+          "net": "RELAY_EN"
+        },
+        {
+          "pad": "18",
+          "pin": "18",
+          "net": "SPARE1"
+        },
+        {
+          "pad": "19",
+          "pin": "19",
+          "net": "SPARE2"
+        },
+        {
+          "pad": "20",
+          "pin": "20",
+          "net": "SPARE3"
+        },
+        {
+          "pad": "21",
+          "pin": "21",
+          "net": "SPARE4"
+        },
+        {
+          "pad": "22",
+          "pin": "22",
+          "net": "SPARE5"
+        },
+        {
+          "pad": "23",
+          "pin": "23",
+          "net": "V_LED"
+        },
+        {
+          "pad": "24",
+          "pin": "24",
+          "net": "V_LED"
+        },
+        {
+          "pad": "25",
+          "pin": "25",
+          "net": "V_MIDI"
+        },
+        {
+          "pad": "26",
+          "pin": "26",
+          "net": "V_MIDI"
+        },
+        {
+          "pad": "27",
+          "pin": "27",
+          "net": "3V3_PU"
+        },
+        {
+          "pad": "28",
+          "pin": "28",
+          "net": "3V3_PU"
+        },
+        {
+          "pad": "29",
+          "pin": "29",
+          "net": "V_COIL"
+        },
+        {
+          "pad": "30",
+          "pin": "30",
+          "net": "V_COIL"
+        },
+        {
+          "pad": "31",
+          "pin": "31",
+          "net": "VIN_MOD"
+        },
+        {
+          "pad": "32",
+          "pin": "32",
+          "net": "VIN_MOD"
+        },
+        {
+          "pad": "33",
+          "pin": "33",
+          "net": "power_VIN_JACK"
+        },
+        {
+          "pad": "34",
+          "pin": "34",
+          "net": "power_VIN_JACK"
+        },
+        {
+          "pad": "35",
+          "pin": "35",
+          "net": null
+        },
+        {
+          "pad": "36",
+          "pin": "36",
+          "net": null
+        },
+        {
+          "pad": "37",
+          "pin": "37",
+          "net": null
+        },
+        {
+          "pad": "38",
+          "pin": "38",
+          "net": null
+        }
+      ]
+    },
+    {
+      "ref": "K1",
+      "id": "bypass_k_byp_in",
+      "footprint": "h7_platform:Relay_DPDT_Omron_G6K-2P-Y",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "V_COIL"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "bypass_BYP_L"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "bypass_IN_TIP_L"
+        },
+        {
+          "pad": "4",
+          "pin": "4",
+          "net": "FX_IN_L"
+        },
+        {
+          "pad": "5",
+          "pin": "5",
+          "net": "FX_IN_R"
+        },
+        {
+          "pad": "6",
+          "pin": "6",
+          "net": "bypass_IN_TIP_R"
+        },
+        {
+          "pad": "7",
+          "pin": "7",
+          "net": "bypass_BYP_R"
+        },
+        {
+          "pad": "8",
+          "pin": "8",
+          "net": "bypass_RELAY_DRV"
+        }
+      ]
+    },
+    {
+      "ref": "K2",
+      "id": "bypass_k_byp_out",
+      "footprint": "h7_platform:Relay_DPDT_Omron_G6K-2P-Y",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "V_COIL"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "bypass_BYP_L"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "bypass_OUT_JACK_L"
+        },
+        {
+          "pad": "4",
+          "pin": "4",
+          "net": "FX_OUT_L"
+        },
+        {
+          "pad": "5",
+          "pin": "5",
+          "net": "FX_OUT_R"
+        },
+        {
+          "pad": "6",
+          "pin": "6",
+          "net": "bypass_OUT_JACK_R"
+        },
+        {
+          "pad": "7",
+          "pin": "7",
+          "net": "bypass_BYP_R"
+        },
+        {
+          "pad": "8",
+          "pin": "8",
+          "net": "bypass_RELAY_DRV"
+        }
+      ]
+    },
+    {
+      "ref": "Q1",
+      "id": "bypass_q_byp",
+      "footprint": "Package_TO_SOT_THT:TO-92_Inline",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "bypass_RELAY_GATE"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "bypass_RELAY_DRV"
+        }
+      ]
+    },
+    {
+      "ref": "R9",
+      "id": "bypass_r_relay_en",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "RELAY_EN"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "bypass_RELAY_GATE"
+        }
+      ]
+    },
+    {
+      "ref": "R10",
+      "id": "bypass_r_bpd",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "bypass_RELAY_GATE"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    }
+  ]
+}

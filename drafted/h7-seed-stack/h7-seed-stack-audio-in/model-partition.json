@@ -1,0 +1,1182 @@
+{
+  "parts": [
+    {
+      "ref": "C9",
+      "id": "audio_in_c_rf_l",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_RF_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C10",
+      "id": "audio_in_c_in_l",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_RF_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_IN_AC_L"
+        }
+      ]
+    },
+    {
+      "ref": "C11",
+      "id": "audio_in_c_div_top_l",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_AC_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_IN_T_L"
+        }
+      ]
+    },
+    {
+      "ref": "C12",
+      "id": "audio_in_c_t_l",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_T_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C13",
+      "id": "audio_in_c_seed_l",
+      "footprint": "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_LVL_SENSE_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "SEED_AUDIO_IN_L"
+        }
+      ]
+    },
+    {
+      "ref": "C14",
+      "id": "audio_in_c_rf_r",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_RF_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C15",
+      "id": "audio_in_c_in_r",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_RF_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_IN_AC_R"
+        }
+      ]
+    },
+    {
+      "ref": "C16",
+      "id": "audio_in_c_div_top_r",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_AC_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_IN_T_R"
+        }
+      ]
+    },
+    {
+      "ref": "C17",
+      "id": "audio_in_c_t_r",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_T_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C18",
+      "id": "audio_in_c_seed_r",
+      "footprint": "Capacitor_THT:C_Radial_D8.0mm_H11.5mm_P3.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_LVL_SENSE_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "SEED_AUDIO_IN_R"
+        }
+      ]
+    },
+    {
+      "ref": "C19",
+      "id": "audio_in_c_uin_hf",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C20",
+      "id": "audio_in_c_uin_bulk",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C21",
+      "id": "audio_in_c_ulvl_hf",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C22",
+      "id": "audio_in_c_ulvl_bulk",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "J8",
+      "id": "audio_in_sel_in_l",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "audio_in_SEL_SEED_L"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "audio_in_IN_COMMON_L"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "audio_in_CODEC_IN_L"
+        }
+      ]
+    },
+    {
+      "ref": "J9",
+      "id": "audio_in_sel_in_r",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "audio_in_SEL_SEED_R"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "audio_in_IN_COMMON_R"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "audio_in_CODEC_IN_R"
+        }
+      ]
+    },
+    {
+      "ref": "J38",
+      "id": "bus_audio_in_1",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "bypass_IN_TIP_L"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "GND"
+        },
+        {
+          "pad": "4",
+          "pin": "4",
+          "net": "FX_IN_L"
+        },
+        {
+          "pad": "5",
+          "pin": "5",
+          "net": "bypass_IN_TIP_R"
+        },
+        {
+          "pad": "6",
+          "pin": "6",
+          "net": "VA_PROTO"
+        },
+        {
+          "pad": "7",
+          "pin": "7",
+          "net": "FX_IN_R"
+        },
+        {
+          "pad": "8",
+          "pin": "8",
+          "net": "VREF_A"
+        },
+        {
+          "pad": "9",
+          "pin": "9",
+          "net": "GND"
+        },
+        {
+          "pad": "10",
+          "pin": "10",
+          "net": "SEED_AUDIO_IN_R"
+        },
+        {
+          "pad": "11",
+          "pin": "11",
+          "net": "SEED_AUDIO_IN_L"
+        },
+        {
+          "pad": "12",
+          "pin": "12",
+          "net": "VREF_A"
+        },
+        {
+          "pad": "13",
+          "pin": "13",
+          "net": "SEED_AUDIO_OUT_L"
+        },
+        {
+          "pad": "14",
+          "pin": "14",
+          "net": "POS1"
+        },
+        {
+          "pad": "15",
+          "pin": "15",
+          "net": "GND"
+        },
+        {
+          "pad": "16",
+          "pin": "16",
+          "net": "FX_OUT_L"
+        },
+        {
+          "pad": "17",
+          "pin": "17",
+          "net": "SEED_AUDIO_OUT_R"
+        },
+        {
+          "pad": "18",
+          "pin": "18",
+          "net": "POS2"
+        },
+        {
+          "pad": "19",
+          "pin": "19",
+          "net": "FX_OUT_R"
+        },
+        {
+          "pad": "20",
+          "pin": "20",
+          "net": "POS3"
+        },
+        {
+          "pad": "21",
+          "pin": "21",
+          "net": "GND"
+        },
+        {
+          "pad": "22",
+          "pin": "22",
+          "net": "bypass_OUT_JACK_R"
+        },
+        {
+          "pad": "23",
+          "pin": "23",
+          "net": "bypass_OUT_JACK_L"
+        },
+        {
+          "pad": "24",
+          "pin": "24",
+          "net": "POS4"
+        },
+        {
+          "pad": "25",
+          "pin": "25",
+          "net": "VMID_PROTO"
+        },
+        {
+          "pad": "26",
+          "pin": "26",
+          "net": "POS5"
+        },
+        {
+          "pad": "27",
+          "pin": "27",
+          "net": "GND"
+        },
+        {
+          "pad": "28",
+          "pin": "28",
+          "net": "USB_DP"
+        },
+        {
+          "pad": "29",
+          "pin": "29",
+          "net": "io_USB_C_DP"
+        },
+        {
+          "pad": "30",
+          "pin": "30",
+          "net": "USB_DM"
+        },
+        {
+          "pad": "31",
+          "pin": "31",
+          "net": "io_USB_C_DM"
+        },
+        {
+          "pad": "32",
+          "pin": "32",
+          "net": "GND"
+        },
+        {
+          "pad": "33",
+          "pin": "33",
+          "net": "io_USB_CC1"
+        },
+        {
+          "pad": "34",
+          "pin": "34",
+          "net": "io_USB_CC2"
+        },
+        {
+          "pad": "35",
+          "pin": "35",
+          "net": "io_VBUS"
+        },
+        {
+          "pad": "36",
+          "pin": "36",
+          "net": "io_USB_SHIELD"
+        },
+        {
+          "pad": "37",
+          "pin": "37",
+          "net": "USB_VBUS_SENSE"
+        },
+        {
+          "pad": "38",
+          "pin": "38",
+          "net": "POS6"
+        },
+        {
+          "pad": "39",
+          "pin": "39",
+          "net": "EXPR_TIP"
+        },
+        {
+          "pad": "40",
+          "pin": "40",
+          "net": "EXPR_DETECT"
+        }
+      ]
+    },
+    {
+      "ref": "J39",
+      "id": "bus_audio_in_2",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "io_EXP_TIP_J"
+        },
+        {
+          "pad": "2",
+          "pin": "2",
+          "net": "io_EXP_RING"
+        },
+        {
+          "pad": "3",
+          "pin": "3",
+          "net": "io_EXP_RN"
+        },
+        {
+          "pad": "4",
+          "pin": "4",
+          "net": "HW_REV"
+        },
+        {
+          "pad": "5",
+          "pin": "5",
+          "net": "FSW1"
+        },
+        {
+          "pad": "6",
+          "pin": "6",
+          "net": "FSW2"
+        },
+        {
+          "pad": "7",
+          "pin": "7",
+          "net": "EXP_I2C_SCL"
+        },
+        {
+          "pad": "8",
+          "pin": "8",
+          "net": "EXP_I2C_SDA"
+        },
+        {
+          "pad": "9",
+          "pin": "9",
+          "net": "MIDI_UART_TX"
+        },
+        {
+          "pad": "10",
+          "pin": "10",
+          "net": "MIDI_UART_RX"
+        },
+        {
+          "pad": "11",
+          "pin": "11",
+          "net": "io_MIDI_OUT_TIP"
+        },
+        {
+          "pad": "12",
+          "pin": "12",
+          "net": "io_MIDI_OUT_RING"
+        },
+        {
+          "pad": "13",
+          "pin": "13",
+          "net": "io_MIDI_IN_TIP"
+        },
+        {
+          "pad": "14",
+          "pin": "14",
+          "net": "io_MIDI_IN_RING"
+        },
+        {
+          "pad": "15",
+          "pin": "15",
+          "net": "LED1"
+        },
+        {
+          "pad": "16",
+          "pin": "16",
+          "net": "LED2"
+        },
+        {
+          "pad": "17",
+          "pin": "17",
+          "net": "RELAY_EN"
+        },
+        {
+          "pad": "18",
+          "pin": "18",
+          "net": "SPARE1"
+        },
+        {
+          "pad": "19",
+          "pin": "19",
+          "net": "SPARE2"
+        },
+        {
+          "pad": "20",
+          "pin": "20",
+          "net": "SPARE3"
+        },
+        {
+          "pad": "21",
+          "pin": "21",
+          "net": "SPARE4"
+        },
+        {
+          "pad": "22",
+          "pin": "22",
+          "net": "SPARE5"
+        },
+        {
+          "pad": "23",
+          "pin": "23",
+          "net": "V_LED"
+        },
+        {
+          "pad": "24",
+          "pin": "24",
+          "net": "V_LED"
+        },
+        {
+          "pad": "25",
+          "pin": "25",
+          "net": "V_MIDI"
+        },
+        {
+          "pad": "26",
+          "pin": "26",
+          "net": "V_MIDI"
+        },
+        {
+          "pad": "27",
+          "pin": "27",
+          "net": "3V3_PU"
+        },
+        {
+          "pad": "28",
+          "pin": "28",
+          "net": "3V3_PU"
+        },
+        {
+          "pad": "29",
+          "pin": "29",
+          "net": "V_COIL"
+        },
+        {
+          "pad": "30",
+          "pin": "30",
+          "net": "V_COIL"
+        },
+        {
+          "pad": "31",
+          "pin": "31",
+          "net": "VIN_MOD"
+        },
+        {
+          "pad": "32",
+          "pin": "32",
+          "net": "VIN_MOD"
+        },
+        {
+          "pad": "33",
+          "pin": "33",
+          "net": "power_VIN_JACK"
+        },
+        {
+          "pad": "34",
+          "pin": "34",
+          "net": "power_VIN_JACK"
+        },
+        {
+          "pad": "35",
+          "pin": "35",
+          "net": null
+        },
+        {
+          "pad": "36",
+          "pin": "36",
+          "net": null
+        },
+        {
+          "pad": "37",
+          "pin": "37",
+          "net": null
+        },
+        {
+          "pad": "38",
+          "pin": "38",
+          "net": null
+        }
+      ]
+    },
+    {
+      "ref": "R11",
+      "id": "audio_in_r_rf_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "FX_IN_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_IN_RF_L"
+        }
+      ]
+    },
+    {
+      "ref": "R12",
+      "id": "audio_in_r_pd_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_RF_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "R13",
+      "id": "audio_in_r_div_top_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_AC_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_IN_T_L"
+        }
+      ]
+    },
+    {
+      "ref": "R14",
+      "id": "audio_in_r_div_bot_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_T_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "VMID_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "R15",
+      "id": "audio_in_r_cbias_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_CODEC_IN_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "VMID_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "R16",
+      "id": "audio_in_r_lin_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_SEL_SEED_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_LVL_INV_L"
+        }
+      ]
+    },
+    {
+      "ref": "R17",
+      "id": "audio_in_r_lf_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_LVL_INV_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_LVL_FB_L"
+        }
+      ]
+    },
+    {
+      "ref": "R18",
+      "id": "audio_in_r_s_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_LVL_OUT_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_LVL_SENSE_L"
+        }
+      ]
+    },
+    {
+      "ref": "R19",
+      "id": "audio_in_r_seed_bleed_l",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "SEED_AUDIO_IN_L"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "R20",
+      "id": "audio_in_r_rf_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "FX_IN_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_IN_RF_R"
+        }
+      ]
+    },
+    {
+      "ref": "R21",
+      "id": "audio_in_r_pd_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_RF_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "R22",
+      "id": "audio_in_r_div_top_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_AC_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_IN_T_R"
+        }
+      ]
+    },
+    {
+      "ref": "R23",
+      "id": "audio_in_r_div_bot_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_IN_T_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "VMID_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "R24",
+      "id": "audio_in_r_cbias_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_CODEC_IN_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "VMID_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "R25",
+      "id": "audio_in_r_lin_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_SEL_SEED_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_LVL_INV_R"
+        }
+      ]
+    },
+    {
+      "ref": "R26",
+      "id": "audio_in_r_lf_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_LVL_INV_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_LVL_FB_R"
+        }
+      ]
+    },
+    {
+      "ref": "R27",
+      "id": "audio_in_r_s_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "audio_in_LVL_OUT_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "audio_in_LVL_SENSE_R"
+        }
+      ]
+    },
+    {
+      "ref": "R28",
+      "id": "audio_in_r_seed_bleed_r",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "a",
+          "net": "SEED_AUDIO_IN_R"
+        },
+        {
+          "pad": "2",
+          "pin": "b",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "RV1",
+      "id": "audio_in_rv_lvl_l",
+      "footprint": "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "ccw",
+          "net": "audio_in_LVL_FB_L"
+        },
+        {
+          "pad": "2",
+          "pin": "wiper",
+          "net": "audio_in_LVL_SENSE_L"
+        },
+        {
+          "pad": "3",
+          "pin": "cw",
+          "net": "audio_in_LVL_SENSE_L"
+        }
+      ]
+    },
+    {
+      "ref": "RV2",
+      "id": "audio_in_rv_lvl_r",
+      "footprint": "Potentiometer_THT:Potentiometer_Runtron_RM-065_Vertical",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "ccw",
+          "net": "audio_in_LVL_FB_R"
+        },
+        {
+          "pad": "2",
+          "pin": "wiper",
+          "net": "audio_in_LVL_SENSE_R"
+        },
+        {
+          "pad": "3",
+          "pin": "cw",
+          "net": "audio_in_LVL_SENSE_R"
+        }
+      ]
+    },
+    {
+      "ref": "TP16",
+      "id": "audio_in_tp_u_in_a",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "audio_in_IN_COMMON_L"
+        }
+      ]
+    },
+    {
+      "ref": "TP17",
+      "id": "audio_in_tp_u_in_b",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "audio_in_IN_COMMON_R"
+        }
+      ]
+    },
+    {
+      "ref": "TP18",
+      "id": "audio_in_tp_u_lvl_a",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "audio_in_LVL_OUT_L"
+        }
+      ]
+    },
+    {
+      "ref": "TP19",
+      "id": "audio_in_tp_u_lvl_b",
+      "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "1",
+          "net": "audio_in_LVL_OUT_R"
+        }
+      ]
+    },
+    {
+      "ref": "U4",
+      "id": "audio_in_u_in",
+      "footprint": "Package_DIP:DIP-8_W7.62mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "A/out",
+          "net": "audio_in_IN_COMMON_L"
+        },
+        {
+          "pad": "2",
+          "pin": "A/in-",
+          "net": "audio_in_IN_COMMON_L"
+        },
+        {
+          "pad": "3",
+          "pin": "A/in+",
+          "net": "audio_in_IN_T_L"
+        },
+        {
+          "pad": "4",
+          "pin": "v-",
+          "net": "GND"
+        },
+        {
+          "pad": "5",
+          "pin": "B/in+",
+          "net": "audio_in_IN_T_R"
+        },
+        {
+          "pad": "6",
+          "pin": "B/in-",
+          "net": "audio_in_IN_COMMON_R"
+        },
+        {
+          "pad": "7",
+          "pin": "B/out",
+          "net": "audio_in_IN_COMMON_R"
+        },
+        {
+          "pad": "8",
+          "pin": "v+",
+          "net": "VA_PROTO"
+        }
+      ]
+    },
+    {
+      "ref": "U5",
+      "id": "audio_in_u_lvl",
+      "footprint": "Package_DIP:DIP-8_W7.62mm",
+      "pins": [
+        {
+          "pad": "1",
+          "pin": "A/out",
+          "net": "audio_in_LVL_OUT_L"
+        },
+        {
+          "pad": "2",
+          "pin": "A/in-",
+          "net": "audio_in_LVL_INV_L"
+        },
+        {
+          "pad": "3",
+          "pin": "A/in+",
+          "net": "VMID_PROTO"
+        },
+        {
+          "pad": "4",
+          "pin": "v-",
+          "net": "GND"
+        },
+        {
+          "pad": "5",
+          "pin": "B/in+",
+          "net": "VMID_PROTO"
+        },
+        {
+          "pad": "6",
+          "pin": "B/in-",
+          "net": "audio_in_LVL_INV_R"
+        },
+        {
+          "pad": "7",
+          "pin": "B/out",
+          "net": "audio_in_LVL_OUT_R"
+        },
+        {
+          "pad": "8",
+          "pin": "v+",
+          "net": "VA_PROTO"
+        }
+      ]
+    }
+  ]
+}

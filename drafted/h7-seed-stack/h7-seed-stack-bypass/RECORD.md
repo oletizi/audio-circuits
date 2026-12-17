@@ -72,3 +72,23 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | `h7-seed-stack-bypass.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `bypass.kicad_sch` | approved 2026-12-15, *"all sheets approved"* (`docs/schematic/verdicts.md`), after the relay rename. The verdict of 2026-12-13, *"approved"*, is on sha256 `f12267b5...`, which this sheet equals with the relay's two names put back (G351) |
 | `bus.kicad_sch` | approved by the owner, 2026-12-13, *"Approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
+
+## The board (plan 4 Task 3)
+
+**CHANGED AFTER THE OWNER'S VERDICT (board settings only), NOT COVERED BY IT.** The `.kicad_pro` is now sha256
+`407ae2dc68c74df61e9b567ffa77c48dc22c01247f025a9986e5272ac7c34802`. It is `kicad-pro.ts`'s output (`3c509e57d9aa7a9c78d1504304c3712e69c2feba58e83b35aed4d7f35e3427c1`, above), with the board's settings added by
+`drafted/h7-seed-stack/tools/board-settings.ts`, as the bench's was in its Task 7:
+
+- the fab standard's rules and severities;
+- the `Default` and `Power` classes;
+- one `Power` pattern per net of `boardPowerNets` (`circuits/h7-seed-stack/layout/net-classes.ts`).
+
+No sheet changed: every sha256 in the table above is unchanged. `repair/replay.sh` reaches both project files.
+`board.sh` records the second as `BOARD_PRO`.
+
+The board is `h7-seed-stack-bypass.kicad_pcb`, populated by `make pcb-update` from the root's netlist on KiCad 10's empty
+board (`tests/fixtures/pcb/pt2399-core-empty`'s bytes). It is unplaced and has no outline.
+
+- `pcb-board.json` names the model module `circuits/h7-seed-stack/layout/model-boards/bypass.ts`.
+- `model-partition.json` is the model's partition.
+- `integration/circuits/h7-seed-stack-boards-populated.test.ts` holds the board to the model and to the pages.

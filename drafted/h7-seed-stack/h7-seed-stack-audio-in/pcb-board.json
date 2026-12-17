@@ -1,0 +1,7 @@
+{
+  "basename": "h7-seed-stack-audio-in",
+  "fabFloor": "../../h7-seed-bench/h7-seed-bench/route-fab-floor.txt",
+  "projectLibraries": {},
+  "model": "../../../circuits/h7-seed-stack/layout/model-boards/audio-in.ts",
+  "modelBoard": "audio_in"
+}

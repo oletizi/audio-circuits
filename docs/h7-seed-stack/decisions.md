@@ -705,9 +705,12 @@ Who: controller rulings under plan 4's decisions 1, 3 and 4. The owner may rever
   front. A module board's parts are on its back face, facing the next board's front face, which carries only leads and
   tails. The controls board's panel parts face the panel. `toBoardFrame` turns a stack-frame point into a board's KiCad
   frame, mirroring x for a board whose KiCad front faces away from the panel.
-- **Height limit: 13.0** on a board's back face. That is the 16.0 standoff, less 2.0 of trimmed lead on the next board's
-  front (controller ruling, for the build notes), less a 1.0 clearance (the approved panel criteria's backGap). The ESQ
-  body's 11.05 is within it. Task 3's census holds every part to it, the seated Seed included.
+- **Height limit: 13.6** on a board's back face. That is the 16.0 standoff, less the 1.4 lead trim on the next board's
+  front, less a 1.0 clearance (the approved panel criteria's backGap). The 1.4 is the project's CR-SEED-LEAD-TRIM, the
+  bench's `LEAD_TRIM.general`. The ESQ body's 11.05 is within the limit. Task 3's census holds every part to it, the
+  seated Seed included.
+  - **Correction:** the commit that recorded the frame used a lead trim of 2.0 by controller ruling, made without
+    reading CR-SEED-LEAD-TRIM. That gave a limit of 13.0. Plan 4 Task 3 found the project's figure and corrected it.
 - **The stand-in footprint's holes.** F-226 prints no recommended hole. The stand-in footprints drill 1.0, and the ESQ's
   0.64 square tail is 0.905 across its diagonal, so it clears by 0.095. No footprint changes, so the frozen pages stand.
 - **Current.** F-226 states 5.7 A per pin for ESQ mated with TSW (2 pins powered). It states nothing for ESQ mated with
@@ -739,3 +742,40 @@ held by its hardware and soldered. Each figure is the data sheet's, as recorded 
 
 The lamps fit either group. This closes the question "OPEN for the controls-board layout" asked: one board-to-panel
 distance cannot seat them all. Plan 4 Task 2 stops here, and the choice of remedy goes to the owner.
+
+The six module boards, populated (plan 4 Task 3)
+
+Who: controller rulings. The owner may reverse any.
+
+- **What plan 4's freeze binds in a board directory.** The freeze binds a board's pages: its `.kicad_sch` sheets and their
+  `.svg` renders, at their RECORD sha256s. The `.kicad_pro` is not a sheet (each RECORD says so). It gains the board's
+  settings after the owner's verdict, as the bench's did, and each RECORD says it is not covered by the verdict. The new
+  board files (`.kicad_pcb`, `pcb-board.json`, `Makefile`, `model-partition.json`) sit beside the pages.
+  - From this task on, the model guard runs over `drafted/h7-seed-stack/h7-seed-stack-*/*.kicad_sch` and `*.svg`, not
+    over the whole directories.
+  - Cost if wrong: a non-page file in a board directory could change unguarded. The board tests and the replays (which
+    reach every sha256, the project file's included) check those files.
+- **The routing fab floor is the bench's owner-approved `route-fab-floor.txt`, named by path.** It is PCBWay's standard
+  as `docs/standards/pcbway-fab-rules.md` gives it, and has nothing board-specific in it. `pcb-board.json` requires one,
+  and Task 5's criteria for each board may replace it. Cost if wrong: none until routing, which Task 5's criteria gate.
+- **Power nets.** The bench's list (CR-SEED-POWER-NETCLASS), read from its module. Each board takes the listed nets it
+  carries.
+- **DRC beyond parity is not yet claimed.** With no outline and every footprint at the origin, the boards hold three
+  classes of DRC error:
+  - the missing outline (Task 4);
+  - findings between two footprints (placement, Task 6);
+  - findings inside one footprint: the TO-92 Q1 and Q5's own 0.22 pad gap and 0.15 ring. The bench's `.kicad_dru` rules
+    under G339 judge these by the footprint's geometry, and the stack's rules come with Task 5's routing criteria.
+
+  The test fails on any finding outside those three classes.
+- **The height census.** It holds every part to the frame's 13.6 limit on the back face of the five boards that may go in
+  any order. The Seed board is at the back (spec, owner decision 3), so nothing stands behind it, and its seated Seed
+  (15.454) meets no limit. Over the limit, by footprint (recorded height, then parts):
+  - `C_Disc_D5.0mm_W2.5mm_P2.50mm`: audio in C12 and C17, the KEMET C326C161FAG5TA, 15.49. The other 23 parts on that
+    footprint stand 5.6 to 8.13 by their own MPNs (`MPN_HEIGHTS`, the figures the bench's footprint record already gives
+    each part).
+  - `TO-220-3_Vertical`, 17.01: power U2, the LM2940-12, standing.
+  - `C_Disc_D12.5mm_W5.0mm_P7.50mm`, 16.8: io C87, the 2 kV shield capacitor.
+
+  The census changes nothing. Laying a part down, re-choosing it, or a longer standoff (at most 17.96 inside the ESQ's
+  seating range, a 15.56 limit) each changes an approved page or the frame. Plan 4 stops here for the owner.

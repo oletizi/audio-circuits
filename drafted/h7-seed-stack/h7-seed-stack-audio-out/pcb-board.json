@@ -1,0 +1,7 @@
+{
+  "basename": "h7-seed-stack-audio-out",
+  "fabFloor": "../../h7-seed-bench/h7-seed-bench/route-fab-floor.txt",
+  "projectLibraries": {},
+  "model": "../../../circuits/h7-seed-stack/layout/model-boards/audio-out.ts",
+  "modelBoard": "audio_out"
+}
