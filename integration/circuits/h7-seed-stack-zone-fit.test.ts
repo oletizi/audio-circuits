@@ -42,6 +42,8 @@ import { resolveToFile } from "../../tools/pcb/resolved-intent.ts"
 const RULES: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8"))
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
 const STEP = 0.25
+/** The only block a stack intent may leave without a zone (the generator's HEADER_BLOCK: J38 J39, locked anchors). */
+const ZONELESS_BLOCK = "bus_header"
 
 function partGap(): number {
   const sep = isRecord(RULES) ? RULES["separation"] : undefined
@@ -82,7 +84,13 @@ function loadBoard(board: LaidOutBoard, intentPath: string, pcb: string = pcbOf(
     const courtyards = new Map(placedCourtyards(fs.readFileSync(pcb, "utf8"), pcb).map((c) => [c.ref, c.box]))
     const zones: Zone[] = []
     for (const b of resolved["blocks"]) {
-      if (!isRecord(b) || b["zone"] === undefined || b["zone"] === null) continue
+      if (!isRecord(b)) throw new Error(`${out}: a block that is not an object`)
+      if (b["zone"] === undefined || b["zone"] === null) {
+        // THE ONE BLOCK ALLOWED NO ZONE: the bus header, whose parts are locked anchors placed by the geometry step. Any
+        // other zoneless block would hold parts this test never packs, so it refuses rather than skipping them.
+        if (b["name"] === ZONELESS_BLOCK) continue
+        throw new Error(`${board}: block ${JSON.stringify(b["name"])} has no zone; only ${ZONELESS_BLOCK} may (its parts are anchors), so its parts' fit cannot be checked`)
+      }
       const refs = Array.isArray(b["refs"]) ? b["refs"].filter((r): r is string => typeof r === "string" && !locked.has(r)) : []
       zones.push({ name: String(b["name"]), rect: asBounds(b["zone"], `${board} ${String(b["name"])}`), refs })
     }
@@ -231,7 +239,12 @@ function shallower(board: LaidOutBoard, dir: string): { readonly pcb: string; re
 }
 
 describe("each board's depth is the least at which its zones pack (G358)", () => {
-  for (const board of LAID_OUT_BOARDS.filter((b) => MODULE_DEPTHS[b] > MIN_DEPTH)) {
+  const above = LAID_OUT_BOARDS.filter((b) => MODULE_DEPTHS[b] > MIN_DEPTH)
+  // refuses to be empty: with every board at MIN_DEPTH this block would test nothing and still read as a pass
+  test("at least one board is deeper than MIN_DEPTH, so the controls below run", () => {
+    expect(above.length).toBeGreaterThan(0)
+  })
+  for (const board of above) {
     test(`${board}: at ${MODULE_DEPTHS[board] - 1} some zone does not pack`, () => {
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-fit-depth-"))
       try {
