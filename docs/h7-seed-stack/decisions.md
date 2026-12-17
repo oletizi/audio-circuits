@@ -680,3 +680,40 @@ and "Panel width".
   width, so no narrower width was tried.
 - **What the owner's verdicts changed.** Nothing: he approved the criteria as reviewed, and the drawing as shown. G354
   ("dont worry about nut sizes") set the two hole-only parts before the criteria were written.
+
+Stack frame (plan 4 Task 1, `circuits/h7-seed-stack/layout/frame.ts`)
+
+Who: controller rulings under plan 4's decisions 1, 3 and 4. The owner may reverse any. Sources:
+`docs/h7-seed-stack/panel/sources/README.md`, "samtec-f226".
+
+- **Outline.** One outline for every board, 129.5 x 106:
+  - the 26 HP panel's 131.73, less the approved backEdgeMargin 1.0 at each side, rounded down to 0.5;
+  - the 108 rail aperture, less the approved apertureMargin 1.0 at each rail.
+
+  Behind the panel it sits 1.115 from the panel's left edge and 11.25 from its top. Cost if wrong: a board can be at
+  most 2 wider, or 2 taller, than the margins allow.
+- **Pitch.** F-226 (Rev 16JUN26, which supersedes the F-212 that CR-STACK-BUS read) gives the -14 lead style
+  B = 11.05 and A = 12.19, with an insertion depth of 3.68 to 6.35. In its figure, B is the socket's height above the
+  seating plane and A is the tail below it. So two boards seat at a pitch (front face to front face) of A + B less the
+  insertion: 16.89 to 19.56.
+  - PC/104's 0.6 in is a spacer length. A 15.24 spacer would seat the tail 6.43 deep, past F-226's 6.35.
+  - **The standoff is 16.0** (an M3 spacer length sold as standard; controller ruling). That gives a pitch of 17.6, with
+    the tail seated 5.64 deep.
+
+  Cost if wrong: a seat too shallow or too deep for the contact, found at the first stack assembled.
+- **The faces.** Each board's socket body stands on its back face, and its tails leave its front face into the board in
+  front. A module board's parts are on its back face, facing the next board's front face, which carries only leads and
+  tails. The controls board's panel parts face the panel. `toBoardFrame` turns a stack-frame point into a board's KiCad
+  frame, mirroring x for a board whose KiCad front faces away from the panel.
+- **Height limit: 13.0** on a board's back face. That is the 16.0 standoff, less 2.0 of trimmed lead on the next board's
+  front (controller ruling, for the build notes), less a 1.0 clearance (the approved panel criteria's backGap). The ESQ
+  body's 11.05 is within it. Task 3's census holds every part to it, the seated Seed included.
+- **The stand-in footprint's holes.** F-226 prints no recommended hole. The stand-in footprints drill 1.0, and the ESQ's
+  0.64 square tail is 0.905 across its diagonal, so it clears by 0.095. No footprint changes, so the frozen pages stand.
+- **Current.** F-226 states 5.7 A per pin for ESQ mated with TSW (2 pins powered). It states nothing for ESQ mated with
+  ESQ, the stacking case. `bus.ts` keeps F-212's 3.5 A at 95 C, the lower figure, so CR-STACK-BUS's open note stays open
+  on the mated pairing only.
+- **F-226 still offers at most 36 positions per row,** so the header stays two parts.
+- **Deferred.** The header pose and the standoff holes are left to Task 4, where they are placed clear of the controls
+  board's locked panel parts. Until then `busHeaderPose` refuses.
+- **No red run on record.** In this task the module was written before its tests.

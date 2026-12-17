@@ -138,3 +138,26 @@ otherwise, and read by this writer from the bytes whose sha256 is given, except 
 
 - `docs/h7-platform/mechanical-and-controls.md` (in this repository), line 279: "8 between 19 mm knobs"; the knob is
   19 mm across.
+
+## Stack boards (plan 4 Task 1)
+
+### samtec-f226
+
+- URL: https://suddendocs.samtec.com/catalog_english/esq_th.pdf (Samtec "ELEVATED SOCKETS (2.54 mm) .100" PITCH • ESW/ESQ
+  SERIES", sheet F-226 Rev 16JUN26). It supersedes F-212, the sheet CR-STACK-BUS read.
+- Fetched 2026-12-16, sha256 `a2145f4fcc571903cbcda85e4009a787f5a04f0f141c1e158b55e96267ad55b8`.
+- Read verbatim, from the text layer and the rendered page:
+  - LEAD STYLE table, row *"– 14 | – 39 | (12.19) .480 | (11.05) .435"*, the columns headed STANDARD INSERTION FORCE,
+    LOW INSERTION FORCE, A, B.
+  - The figure: B is dimensioned from the socket's top down to the seating plane on the board, and A from the seating
+    plane down to the tail's tip.
+  - SPECIFICATIONS: *"Insertion Depth: (3.68 mm) .145" to (6.35 mm) .250""*; *"Current Rating (ESQ/TSW): 5.7 A per pin
+    (2 pins powered)"*.
+  - Tail: *"ESQ (0.64) .025 SQ"*.
+  - *"NO. PINS PER ROW 01 thru 36"*.
+  - APPLICATIONS: *"PC/104 J1/P1 'Stackthrough' Connectors … Standard Insertion Force ESQ-132-14-G-D"* and *"PC/104
+    J2/P2 'Stackthrough' Connectors … Standard Insertion Force ESQ-120-14-G-D"*.
+- **Not stated on the sheet:**
+  - a recommended PCB hole or pad;
+  - a stacking height;
+  - a current rating for ESQ mated with ESQ.

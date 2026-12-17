@@ -158,9 +158,9 @@ and face checks.
 - The F-212 current note in CR-STACK-BUS ("ESW mated with TSW") is checked against the ESQ drawing, and the finding is
   recorded.
 
-- [ ] **Step 1:** Fetch and save Samtec's ESQ -14 drawing. Record the mated stack height and the hole size it states,
+- [x] **Step 1:** Fetch and save Samtec's ESQ -14 drawing. Record the mated stack height and the hole size it states,
   with the words read.
-- [ ] **Step 2:** Write the failing tests:
+- [x] **Step 2:** Write the failing tests:
   - the outline lies inside the case's rail aperture and the panel width, with the margins;
   - the pitch equals the cited stack height;
   - the height limit is derived from the stated parts;
@@ -168,7 +168,14 @@ and face checks.
 
   The pose that clears the controls board comes in Task 4, so it is a stub here and refused until then. Run the tests and
   expect FAIL. Implement, and expect PASS.
-- [ ] **Step 3:** Record decisions 1, 3, 4 and 5 in `decisions.md`. Commit and push.
+- [x] **Step 3:** Record decisions 1, 3, 4 and 5 in `decisions.md`. Commit and push.
+
+*Done.*
+- **The figures:** outline 129.5 x 106, standoff 16.0, pitch 17.6 (tail seated 5.64), height limit 13.0. The stand-in
+  footprints' 1.0 holes clear the ESQ tail.
+- **Deviation:** the standoff holes move to Task 4 with the header pose, since both must clear the controls board's
+  locked parts.
+- **The red run:** none is recorded; the module came first.
 
 ### Task 2: The controls board's depth
 
