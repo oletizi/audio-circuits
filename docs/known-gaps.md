@@ -5679,3 +5679,8 @@ a9e2941b5bce844d3addd03519c6263e4112ca920c9a1d99eec20da91b142f50; at 3915e0b0: J
 ESQ-132-14-G-D 2 x 32), with the question *"What is your verdict on this bus pinout, including that pin 1 (the edge wire
 on a ribbon) and VMID_PROTO (VA_PROTO on its other side) have ground on one side only?"*, the owner answered, verbatim:
 *"approved"*. The approval binds those bytes; a change to the pinout goes back to him.
+
+**Added 2026-12-17, before the header arrangements were measured on the approved pinout.** Offered a re-measurement of
+the L arrangement, the diagonal one and the rest, the owner, verbatim: *"Don't try the L arrangement. It constrains the
+minimum width for no reason."* So the L (one socket along the north edge, the other down a side edge) is not measured or
+proposed again.
