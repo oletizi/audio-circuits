@@ -7,7 +7,7 @@
  * - The panel parts the bench moved off its board (its off-board items, both fits of each control position) take back the
  *   box version's designators (`circuits/h7-seed-prototype/designators.ts`): the bench retired those numbers for its own
  *   board only. They are read from the box version's map, not retyped.
- * - Every board's bus header is J38 (the 2 x 10 audio part) and J39 (the 2 x 30 digital part), G360's split by function.
+ * - Every board's bus header is J38 (the 2 x 15 audio part) and J39 (the 2 x 31 digital part), G360's split by function.
  *
  * Refuses an off-board part the box version does not designate, or one the bench already designates: either would be a
  * part numbered by guess.

@@ -21,6 +21,13 @@
  *   one ending in `_DP` or `_DM` (for example `USB_DP`, `io_USB_C_DM`), its partner the same name with the other suffix.
  *   The interface carries no pair list, so the name is the convention; a data net named otherwise is not checked as a
  *   pair, which is why the bus file's test names the pairs it expects this rule to find;
+ * - (G360, the owner at the split pinout's verdict) every neighbour of a USB data pin is its own partner or a ground
+ *   pin: ground, signal, signal, ground, so no other line, a reserved pin included, sits beside either side of a pair;
+ * - (G360, the owner's option A) every audio-class pin's pair across the row is a ground pin, so each audio signal has
+ *   its own ground, and on a ribbon, where conductor k lies beside k - 1 and k + 1, a ground on at least one side;
+ * - (G360, option A) no audio input sits beside an audio output along its row (n - 2, n + 2). Which nets are inputs and
+ *   which outputs is the caller's `audioDirection`; every audio-class net on the bus must be in it (a net left out
+ *   refuses, rather than escaping the check);
  * - (G360) every pin of a part marked `audio` carries an audio-class net, one of `audioSupplies`, or a ground net. A
  *   switching or slow net there refuses, and so does a reserved spare: a spare's future net is unknown, so it cannot be
  *   promised to be audio;
@@ -71,7 +78,14 @@ export interface BusRuleArgs {
   audioSupplies: ReadonlySet<string>
   /** Supply nets that carry switched current: the ordering rule puts them with the switching nets. */
   switchedSupplies: ReadonlySet<string>
+  /**
+   * Each audio-class net's direction: `input` on the way into the processing, `output` on the way out, `bias` for a
+   * reference that is neither. The input-beside-output rule reads it.
+   */
+  audioDirection: Readonly<Record<string, AudioDirection>>
 }
+
+export type AudioDirection = "input" | "output" | "bias"
 
 /** Every pin of the header, all parts together. */
 export function headerPinCount(header: Pick<BusHeader, "rows" | "parts">): number {
@@ -135,7 +149,7 @@ function numberingViolations(header: BusHeader, pins: readonly BusPin[]): string
 }
 
 export function busRuleViolations(args: BusRuleArgs): readonly string[] {
-  const { header, pins, classes, crossing, railAmps, audioSupplies, switchedSupplies } = args
+  const { header, pins, classes, crossing, railAmps, audioSupplies, switchedSupplies, audioDirection } = args
   const out = numberingViolations(header, pins)
 
   /** Pin number to net; with a pin numbered twice, the first entry stands (the duplicate is already reported). */
@@ -191,7 +205,17 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
   for (const [net, netPins] of pinsOfNet) {
     const partner = usbPartner(net)
     if (partner === null) continue
-    for (const pin of netPins) if (!hasGroundBeside(pin)) out.push(`USB data pin ${pin} ("${net}") has no ground pin beside it`)
+    for (const pin of netPins) {
+      if (!hasGroundBeside(pin)) out.push(`USB data pin ${pin} ("${net}") has no ground pin beside it`)
+      for (const m of neighbourPins(pin, header)) {
+        const other = netAt.get(m)
+        if (other === partner || classAt(m) === "ground") continue
+        out.push(
+          `USB data pin ${pin} ("${net}") is beside pin ${m} (${other === null || other === undefined ? "reserved" : `"${other}"`}), which is ` +
+            "neither its partner nor ground; the owner's G360 puts a ground on both sides of each USB pair (ground, signal, signal, ground)",
+        )
+      }
+    }
     const partnerPins = pinsOfNet.get(partner)
     if (partnerPins === undefined) {
       out.push(`USB data net "${net}" has no partner "${partner}" on the bus`)
@@ -202,6 +226,7 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
     if (!beside) out.push(`USB pair "${net}" / "${partner}" is not on neighbouring pins`)
   }
   out.push(...audioPartViolations(header, netAt, classes, audioSupplies))
+  out.push(...audioPairingViolations(header, netAt, classes, audioDirection))
   out.push(...orderingViolations(header, netAt, classes, audioSupplies, switchedSupplies))
   return out
 }
@@ -291,5 +316,52 @@ function orderingViolations(
       )
     }
   })
+  return out
+}
+
+/**
+ * G360 option A: each audio-class pin has a ground pin across the row, and no audio input sits beside an audio output
+ * along its row. An audio-class net with no direction refuses, so a new audio net cannot slip past the second check.
+ */
+function audioPairingViolations(
+  header: BusHeader,
+  netAt: ReadonlyMap<number, string | null>,
+  classes: Readonly<Record<string, BusLineClass>>,
+  audioDirection: Readonly<Record<string, AudioDirection>>,
+): string[] {
+  const out: string[] = []
+  const unmapped = new Set<string>()
+  for (const [pin, net] of [...netAt.entries()].sort((a, b) => a[0] - b[0])) {
+    if (net === null || classes[net] !== "audio") continue
+    const across = pin % 2 === 1 ? pin + 1 : pin - 1
+    const acrossNet = pinPlace(across, header)?.part === pinPlace(pin, header)?.part ? netAt.get(across) : undefined
+    if (acrossNet === undefined || acrossNet === null || classes[acrossNet] !== "ground") {
+      out.push(
+        `audio pin ${pin} ("${net}") has ${acrossNet === undefined ? "no pin" : acrossNet === null ? "a reserved pin" : `"${acrossNet}"`} across ` +
+          `the row at pin ${across}, not ground; the owner's G360 option A gives each audio signal its own ground across the row`,
+      )
+    }
+    const dir = audioDirection[net]
+    if (dir === undefined) {
+      if (!unmapped.has(net)) {
+        out.push(
+          `audio net "${net}" has no direction in audioDirection; say whether it is an input, an output or a bias where the bus ` +
+            "file states the directions. Not defaulted: a net with no direction would escape the input-beside-output check",
+        )
+      }
+      unmapped.add(net)
+      continue
+    }
+    if (dir !== "input") continue
+    for (const m of [pin - 2, pin + 2]) {
+      if (pinPlace(m, header)?.part !== pinPlace(pin, header)?.part) continue
+      const other = netAt.get(m)
+      if (other === undefined || other === null || audioDirection[other] !== "output") continue
+      out.push(
+        `audio input pin ${pin} ("${net}") is beside audio output pin ${m} ("${other}") along its row; the owner's G360 option ` +
+          "A never puts an input beside an output, where coupling would feed an output back into an input",
+      )
+    }
+  }
   return out
 }

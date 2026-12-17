@@ -10,14 +10,15 @@ const header: BusHeader = {
 
 /**
  * Columns as [odd pin, even pin]:
- *   1: AUD, GND   2: VCC, GND   3: VCC, USB_DP   4: SW, USB_DM   5: spare, GND
+ *   1: AUD, GND   2: VCC, SW   3: VCC, spare   4: GND, GND   5: USB_DP, USB_DM
+ * The USB pair is across the last column with a ground column beside it: ground, signal, signal, ground.
  */
 const COMPLIANT: ReadonlyArray<readonly [string | null, string | null]> = [
   ["AUD", "GND"],
-  ["VCC", "GND"],
-  ["VCC", "USB_DP"],
-  ["SW", "USB_DM"],
-  [null, "GND"],
+  ["VCC", "SW"],
+  ["VCC", null],
+  ["GND", "GND"],
+  ["USB_DP", "USB_DM"],
 ]
 
 function pinsOf(columns: ReadonlyArray<readonly [string | null, string | null]>): BusPin[] {
@@ -48,7 +49,7 @@ const crossing = crossingOf("GND", "AUD", "SW", "VCC", "USB_DP", "USB_DM")
 const railAmps: Record<string, number> = { GND: 1, VCC: 1 }
 
 const run = (over: Partial<Parameters<typeof busRuleViolations>[0]> = {}) =>
-  busRuleViolations({ header, pins: pinsOf(COMPLIANT), classes, crossing, railAmps, audioSupplies: new Set(), switchedSupplies: new Set(), ...over })
+  busRuleViolations({ header, pins: pinsOf(COMPLIANT), classes, crossing, railAmps, audioSupplies: new Set(), switchedSupplies: new Set(), audioDirection: { AUD: "input" }, ...over })
 
 describe("busRuleViolations", () => {
   test("a compliant pinout has no violations", () => {
@@ -56,13 +57,36 @@ describe("busRuleViolations", () => {
   })
 
   test("an audio pin with no ground beside it", () => {
-    expect(run({ pins: withPins({ 2: null }) })).toEqual(['audio pin 1 ("AUD") has no ground pin beside it'])
+    expect(run({ pins: withPins({ 2: null }) })).toContain('audio pin 1 ("AUD") has no ground pin beside it')
   })
 
   test("an audio pin beside a relay drive", () => {
-    const pins = withPins({ 3: "RELAY", 9: "VCC" })
+    const pins = withPins({ 3: "RELAY", 6: "VCC" })
     expect(run({ pins, crossing: crossingOf("GND", "AUD", "SW", "VCC", "USB_DP", "USB_DM", "RELAY") })).toEqual([
       'audio pin 1 ("AUD") is beside switching pin 3 ("RELAY")',
+    ])
+  })
+
+  test("option A: an audio pin without ground across the row is refused, naming what is there", () => {
+    const why = "the owner's G360 option A gives each audio signal its own ground across the row"
+    expect(run({ pins: withPins({ 2: "VCC", 5: null }) })).toContain(`audio pin 1 ("AUD") has "VCC" across the row at pin 2, not ground; ${why}`)
+  })
+
+  test("option A: an audio input beside an audio output along its row is refused", () => {
+    const out = run({
+      pins: withPins({ 3: "OUT", 4: "GND", 5: null, 6: "VCC" }),
+      classes: { ...classes, OUT: "audio" },
+      crossing: [...crossing, ...crossingOf("OUT")],
+      audioDirection: { AUD: "input", OUT: "output" },
+    })
+    expect(out).toContain(
+      'audio input pin 1 ("AUD") is beside audio output pin 3 ("OUT") along its row; the owner\'s G360 option A never puts an input beside an output, where coupling would feed an output back into an input',
+    )
+  })
+
+  test("an audio net with no direction refuses rather than escaping the input-beside-output check", () => {
+    expect(run({ audioDirection: {} })).toEqual([
+      'audio net "AUD" has no direction in audioDirection; say whether it is an input, an output or a bias where the bus file states the directions. Not defaulted: a net with no direction would escape the input-beside-output check',
     ])
   })
 
@@ -81,7 +105,7 @@ describe("busRuleViolations", () => {
   })
 
   test("GND on one pin", () => {
-    const violations = run({ pins: withPins({ 4: null, 10: null }) })
+    const violations = run({ pins: withPins({ 7: null, 8: null }) })
     expect(violations).toContain('ground net "GND" is on 1 pin (2); it needs at least 2')
   })
 
@@ -90,12 +114,12 @@ describe("busRuleViolations", () => {
   })
 
   test("a net on the bus that crosses nothing", () => {
-    expect(run({ pins: withPins({ 9: "LOCAL" }) })).toEqual(['pin 9 carries "LOCAL", which crosses no boards'])
+    expect(run({ pins: withPins({ 6: "LOCAL" }) })).toEqual(['pin 6 carries "LOCAL", which crosses no boards'])
   })
 
   test("a net on the bus with no class", () => {
     const { SW: _sw, ...unclassed } = classes
-    expect(run({ classes: unclassed })).toEqual(['pin 7 carries "SW", which has no class'])
+    expect(run({ classes: unclassed })).toEqual(['pin 4 carries "SW", which has no class'])
   })
 
   test("a pin numbered twice", () => {
@@ -112,17 +136,24 @@ describe("busRuleViolations", () => {
   })
 
   test("a USB pair split", () => {
-    const violations = run({ pins: withPins({ 7: "USB_DM", 8: "SW" }) })
+    const violations = run({ pins: withPins({ 6: "USB_DM", 10: "SW" }) })
     expect(violations).toContain('USB pair "USB_DP" / "USB_DM" is not on neighbouring pins')
   })
 
   test("a USB data pin with no ground beside it", () => {
-    const violations = run({ pins: withPins({ 10: null }) })
-    expect(violations).toEqual(['USB data pin 8 ("USB_DM") has no ground pin beside it'])
+    const violations = run({ pins: withPins({ 8: null }) })
+    expect(violations).toContain('USB data pin 10 ("USB_DM") has no ground pin beside it')
+  })
+
+  test("negative control: a supply or a switching line beside a USB pair is refused (ground, signal, signal, ground)", () => {
+    const why = "which is neither its partner nor ground; the owner's G360 puts a ground on both sides of each USB pair (ground, signal, signal, ground)"
+    expect(run({ pins: withPins({ 7: "VCC", 5: null }) })).toContain(`USB data pin 9 ("USB_DP") is beside pin 7 ("VCC"), ${why}`)
+    expect(run({ pins: withPins({ 8: "SW", 4: null }) })).toContain(`USB data pin 10 ("USB_DM") is beside pin 8 ("SW"), ${why}`)
+    expect(run({ pins: withPins({ 8: null }) })).toContain(`USB data pin 10 ("USB_DM") is beside pin 8 (reserved), ${why}`)
   })
 
   test("a USB data net whose partner is not on the bus", () => {
-    const pins = withPins({ 8: "SW" })
+    const pins = withPins({ 10: "SW", 4: null })
     const violations = run({ pins, crossing: crossingOf("GND", "AUD", "SW", "VCC", "USB_DP") })
     expect(violations).toContain('USB data net "USB_DP" has no partner "USB_DM" on the bus')
   })
@@ -149,7 +180,7 @@ let switchedSupplies: ReadonlySet<string> = new Set()
 const splitRun = (pins: readonly BusPin[] = pinsOf(SPLIT)) =>
   busRuleViolations({
     header: SPLIT_HEADER, pins, classes: splitClasses, crossing: crossingOf("GND", "AUD", "SW", "VCC", "VA", "LOCAL"),
-    railAmps: { GND: 1, VCC: 1, VA: 1 }, audioSupplies: new Set(["VA"]), switchedSupplies,
+    railAmps: { GND: 1, VCC: 1, VA: 1 }, audioSupplies: new Set(["VA"]), switchedSupplies, audioDirection: { AUD: "input" },
   })
 const splitWith = (changes: Readonly<Record<number, string | null>>): BusPin[] =>
   pinsOf(SPLIT).map((p) => (p.pin in changes ? { pin: p.pin, net: changes[p.pin] ?? null } : p))
@@ -216,7 +247,7 @@ describe("a header of two parts (G360)", () => {
     const out = busRuleViolations({
       header: loose, pins: splitWith({ 7: "SW", 11: "LOCAL" }), classes: splitClasses,
       crossing: crossingOf("GND", "AUD", "SW", "VCC", "VA", "LOCAL"), railAmps: { GND: 1, VCC: 1, VA: 1 }, audioSupplies: new Set(["VA"]),
-      switchedSupplies: new Set(),
+      switchedSupplies: new Set(), audioDirection: { AUD: "input" },
     })
     expect(out).toEqual([])
   })

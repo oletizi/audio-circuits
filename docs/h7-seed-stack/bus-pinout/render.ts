@@ -31,7 +31,7 @@ const PART_GAP = 60
 const MARGIN = 30
 /** The note under the title: one line each, 22 apart, from y 66. */
 const NOTE_LINE_H = 22
-const NOTE_LINES = 5
+const NOTE_LINES = 6
 /** How far the key and the parts sit below where they sat with a one-line note. */
 const NOTE_SHIFT = (NOTE_LINES - 1) * NOTE_LINE_H
 const TOP = 260 + NOTE_SHIFT
@@ -187,7 +187,8 @@ function noteLines(): readonly string[] {
     `A black bar marks the end of each socket that faces the other: ${endName(0)} faces ${endName(1)}. The sockets' poses on the boards are not fixed yet.`,
     `This is a reading of the owner's "${OWNER_ORDERING_WORDS}": audio signals and switching pins at the far ends, slow pins and the steady supplies toward the facing ends.`,
     `${list(switchedSupplies)}, drawn as supplies, carry switched current, so they are ordered with the switching pins: farther from the facing end than every slow pin and steady supply. ${list(audioByClassSupplies)}, drawn in the audio colour, is placed as an audio supply, toward the audio socket's facing end.`,
-    "Grounds sit among the audio signals, not toward the facing end, because each audio pin needs a ground beside it.",
+    "Each audio pin has its own ground across the row (the owner's choice, option A), so on a ribbon every audio wire has ground beside it; a ground column separates the audio inputs from the outputs.",
+    "Each USB data pair has ground on both sides: ground, signal, signal, ground.",
   ]
   if (lines.length !== NOTE_LINES) throw new Error(`pinout render: the note has ${lines.length} lines and NOTE_LINES says ${NOTE_LINES}; make them agree so the key clears it`)
   return lines
