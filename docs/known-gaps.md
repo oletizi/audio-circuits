@@ -5620,3 +5620,17 @@ must sit within the shallowest board. He chose, verbatim, *"4 holes, low pair sh
 described as *"Two holes at the header's ends, two more at a common depth of about 40 mm. Every board is at least about
 108 x 45 mm. The deeper boards (audio, io) extend below the low pair. Each board is held at all four corners of that
 rectangle."*
+
+### G359 - OWNER DIRECTION, 2026-12-16: tall parts may go where no board overhangs, and the board spacing may grow
+
+Following G358, the owner, verbatim: *"Having different sizes means you can place high elevation parts in places where
+there's no overhang in the board above it. Also, if we need to, we can use standoffs and socket extenders to increase
+the distance between boards to create enough elevation."*
+
+What it binds:
+
+- The height limit (plan 4 decision 4, `frame.ts` heightLimit) holds only where a neighbouring board can overlap the
+  part. With the boards in any order (spec goal 3), that is everywhere within the deepest other board's depth. Beyond
+  it, nothing stands over the part.
+- Taller standoffs, with socket extenders for the ESQ, are an accepted remedy if a part needs more height than the gap.
+  The ESQ -14 alone seats up to a 17.96 standoff (`pitchRange`).
