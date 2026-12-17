@@ -1,7 +1,7 @@
 /**
  * THE ANCHORS ON THE SIX COMMITTED MODULE BOARDS (plan 4 Task 4): what `make pcb-geometry` wrote, read back off each
  * `.kicad_pcb`. Every header pad, turned into the stack frame, is on the frame's point for its pin (to 0.01); both header
- * parts are locked; the four holes are where the frame puts them; the outline is the frame's. The unit tier
+ * parts are locked; the four holes are where the frame puts them; the outline is 108 wide and the board's own depth (G358). The unit tier
  * (`tests/circuits/h7-seed-stack-anchors.test.ts`) holds the poses themselves; this holds the boards to them.
  */
 import { describe, expect, test } from "bun:test"
@@ -11,6 +11,7 @@ import { BUS_HEADER_PARTS } from "../../circuits/h7-seed-stack/bus.ts"
 import { MODULE_FACING, partPinStackPoint, stackOutline, standoffHoles } from "../../circuits/h7-seed-stack/layout/anchors.ts"
 import { toStackFrame } from "../../circuits/h7-seed-stack/layout/frame.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
+import { MODULE_DEPTHS } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
 import { placedPads } from "../../tools/pcb/board-outline.ts"
 import { child, children, parseSexpr } from "../../lib/kicad/sexpr.ts"
 
@@ -50,13 +51,13 @@ for (const board of LAID_OUT_BOARDS) {
       }
     })
 
-    test("the outline is the frame's 129.5 x 106 rectangle", () => {
+    test("the outline is 108 wide and the board's own depth (G358)", () => {
       const polys = children(root, "gr_poly").filter((g) => child(g, "layer")?.atoms[0] === "Edge.Cuts")
       expect(polys.length).toBe(1)
       const pts = children(child(polys[0] ?? { name: "", atoms: [], nodes: [] }, "pts") ?? { name: "", atoms: [], nodes: [] }, "xy").map((n) => n.atoms.map(Number))
       const xs = pts.map((p) => p[0] ?? NaN)
       const ys = pts.map((p) => p[1] ?? NaN)
-      expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([0, FRAME.width, 0, FRAME.height])
+      expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([0, FRAME.width, 0, MODULE_DEPTHS[board]])
     })
   })
 }

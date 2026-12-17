@@ -3,6 +3,10 @@
  * docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts.md): the bus header's two ESQ parts and the four M3 standoff
  * holes, posed once in the stack frame (`./frame.ts`) and carried into each board's own KiCad frame by `toBoardFrame`.
  *
+ * THE BOARDS ARE NOT ONE SIZE (owner, G358): each is sized to its own parts and shares only this interface, the header
+ * and the four holes, so every board is MODULE_WIDTH wide with its top edge in one place, and its depth its own (at
+ * least LOW_HOLE_Y + HOLE_INSET). The low pair of holes sits at a depth every board reaches (the owner's choice, G358).
+ *
  * THE CONTROLS BOARD IS SET ASIDE (owner, G356), so these poses are chosen for the six module boards alone (plan 4's
  * G356 amendment). When the controls board is taken up again it is laid out around them, or they move on all six boards
  * and the six go back to the owner. `docs/h7-seed-stack/decisions.md`, "Anchors", records the rulings and their cost.
@@ -71,7 +75,27 @@ export const HEADER_EDGE_INSET: Cited<number> = {
 }
 
 /** Controller ruling: each standoff hole's centre 5.0 in from both edges at its corner, the bench's CR-BENCH-MOUNTING. */
-export const HOLE_INSET: Cited<number> = { value: 5.0, source: "controller ruling: the bench board's CR-BENCH-MOUNTING inset (circuits/h7-seed-bench/layout/board-geometry.ts MOUNTING_HOLE_INSET)" }
+export const HOLE_INSET: Cited<number> = { value: 5.0, source: "controller ruling: the bench board's CR-BENCH-MOUNTING inset (circuits/h7-seed-bench/layout/board-geometry.ts MOUNTING_HOLE_INSET), from the side edges" }
+
+/**
+ * Controller ruling (G358): every module board's width. The header's courtyard runs 102.6 (KiCad's stand-in footprints
+ * at the 21-column spacing); 108 leaves 2.7 each side, past the fab's 0.5 edge clearance with the panel criteria's 1.0
+ * mechanical tolerance to spare. Centred on the panel, as the header is.
+ */
+export const MODULE_WIDTH: Cited<number> = { value: 108, source: "controller ruling (G358): the header's 102.6 courtyard plus 2.7 each side" }
+
+/**
+ * Controller ruling (G358): the top pair's centres this far below the top edge, just below the header's two ends. The
+ * header's courtyard ends 8.04 below the edge; the washer keep-out's 3.5 radius and G315's 2.0 put a centre at 13.54 or
+ * lower, rounded to 14.0.
+ */
+export const TOP_HOLE_Y: Cited<number> = { value: 14.0, source: "controller ruling (G358): below the header's courtyard (8.04) by G315's 2.0 plus the washer's 3.5 radius, rounded up" }
+
+/** The owner's G358: the low pair at a common depth of about 40 mm, which every board reaches. */
+export const LOW_HOLE_Y: Cited<number> = { value: 40.0, source: "owner, G358: \"two more at a common depth of about 40 mm\"" }
+
+/** The least depth a module board may have: the low pair plus the side inset. */
+export const MIN_DEPTH = LOW_HOLE_Y.value + HOLE_INSET.value
 
 /** The board-only hole footprint: KiCad's `MountingHole_3.2mm_M3`, from the bench's project library, a byte-for-byte copy. */
 export const MOUNTING_HOLE_FOOTPRINT = "h7_seed_bench:MountingHole_3.2mm_M3"
@@ -83,10 +107,18 @@ export const WASHER_KEEPOUT_DIAMETER = 7.0
 export const MODULE_FACING: Facing = "back-to-panel"
 
 /** The outline every board shares, with the approved panel criteria's margins (decision 1). */
+/**
+ * The frame every module board's own frame is taken from: MODULE_WIDTH wide, centred in the panel's envelope, its top
+ * where the envelope's is. Its height is the envelope's, the most any board may reach; each board's own depth is in
+ * `board-geometry.ts` and is never more.
+ */
 export function stackOutline(): ReturnType<typeof outline> {
   if (OUTLINE.length === 0) {
     const rules = loadRules()
-    OUTLINE.push(outline(rules.apertureMargin.value, rules.backEdgeMargin.value, PANEL_ARRANGEMENT.hp))
+    const envelope = outline(rules.apertureMargin.value, rules.backEdgeMargin.value, PANEL_ARRANGEMENT.hp)
+    const width = MODULE_WIDTH.value
+    if (width > envelope.width) throw new Error(`anchors: a ${width} module board is wider than the ${envelope.width} the panel allows`)
+    OUTLINE.push({ width, height: envelope.height, origin: { x: round(envelope.origin.x + (envelope.width - width) / 2), y: envelope.origin.y } })
   }
   const [o] = OUTLINE
   if (o === undefined) throw new Error("anchors: the outline was not computed")
@@ -140,10 +172,10 @@ export function standoffHoles(): readonly { readonly ref: string; readonly at: P
   const i = HOLE_INSET.value
   const at = (x: number, y: number): Point => ({ x: round(b.origin.x + x), y: round(b.origin.y + y) })
   return [
-    { ref: "MH1", at: at(i, i), corner: "top-left" },
-    { ref: "MH2", at: at(b.width - i, i), corner: "top-right" },
-    { ref: "MH3", at: at(b.width - i, b.height - i), corner: "bottom-right" },
-    { ref: "MH4", at: at(i, b.height - i), corner: "bottom-left" },
+    { ref: "MH1", at: at(i, TOP_HOLE_Y.value), corner: "top-left" },
+    { ref: "MH2", at: at(b.width - i, TOP_HOLE_Y.value), corner: "top-right" },
+    { ref: "MH3", at: at(b.width - i, LOW_HOLE_Y.value), corner: "low right" },
+    { ref: "MH4", at: at(i, LOW_HOLE_Y.value), corner: "low left" },
   ]
 }
 
