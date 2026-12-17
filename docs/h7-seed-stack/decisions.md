@@ -858,8 +858,14 @@ Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and 
 - **R2. The power board's VMID zone starts at the same boundary** (finding 2), so the rule's own `enforced_by` holds.
 - **R3. Each decoupling cap is to be held near its own IC wherever the tooling allows, and said plainly where it does
   not** (finding 4). The engine ties a cap to the nearest part with 4 or more pads on its rail (`groups.decap_tethers`),
-  never to a named IC. So the criteria hold each cap in a zone with its own IC, and every other such part on that rail
-  at least 10.545 away. U1 is not such a part to the engine, so C3 and C4 are held by their zone only.
+  never to a named IC. The bus header's two sockets are such parts too: J38 carries VA_PROTO and VREF_A, and J39
+  carries V_MIDI. So the criteria hold each cap in a zone with its own IC, every other such part on that rail at least
+  10.545 away, and every zone holding a bound cap on a rail the header carries starting at y 18.0 or lower on the board
+  (round 3).
+  - Held by `integration/circuits/h7-seed-stack-decap-binding.test.ts`: a cap at its zone's legal edge nearest the
+    header, with its IC far off, is named by `decap_distance`. The test also shows that a zone edge moved north stops
+    it being named.
+  - U1 is not such a part to the engine, so C3 and C4 are held by their zone only.
   - Cost if wrong: a cap passes the grade while far from its IC. For C5, the LM2940's output cap, that is a
     stability question (SNVS769J §8.2.2.1.1, §10.1).
 - **R4. The `.kicad_dru` files are generated, not hand-written** (finding 8): `layout/drc-rules.ts` writes them from
@@ -871,13 +877,21 @@ Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and 
   - J38 and J39 are exempt from G315's 2 mm courtyard rule between themselves. Their stand-in courtyards are 1.54 apart
     and the ESQ bodies 2.03. Cost: if 2 mm is wanted there, the anchors move on every board.
   - The Seed test points TP14 and TP15 sit in a zone south of the Seed. Cost: they move.
-  - The power board's supply zone's east edge is at 64.75 and its ground loops are split at halves. Cost: the supply
-    parts have about 2850 mm² of free area.
+  - The power board's supply zone runs x 0-72.53 and y 18-53, and the quadrant split is at x 72.53, 10.0 short of the
+    VMID zone. Cost: the ground-loop quadrants are unequal.
   - The bypass board's relays are split at column 6 (x 101.58): K1 east of it, K2 between 82.53 and 101.58. Cost: K2
     is held to a 19 mm strip.
-  - The audio stages are split at y 50/60 (audio in) and y 58/68 (audio out), to keep each stage's caps away from the
-    other stage's op-amp. Cost: zones fill to 55-76% (reviewer round 2), so placement may prove tight. If it is
-    infeasible, the split goes and the decoupling binding with it.
+  - Each audio board has a strip along the header, y 0-20, holding the parts that meet the header pins first:
+    audio in's RF filters (R11, C9, C10, R20, C14, C15) and audio out's Seed coupling caps and bleeders (C23, C27, R29,
+    R37). No bound cap sits in either. The strip ends at y 20, not 18, so that an 8.5 mm radial cap fits below the
+    header's 2.0 clearance (reviewer round 3). Cost: the stages below lose 2 mm.
+  - The audio stages are split at y 46/56 (audio in) and y 54/64 (audio out), to keep each stage's caps away from the
+    other stage's op-amp.
+    - Cost: the fullest zones are about 75% of their usable area. `integration/circuits/h7-seed-stack-zone-fit.test.ts`
+      packs every zone's parts with 2.0 between courtyards, without the zone tolerance, and prints each fill; every
+      zone packs.
+    - It keeps no decoupling or net in mind, so the engine may still fail to place one. If so, the split goes and the
+      decoupling binding with it.
   - The io board's MIDI parts are split at x 30/40, and its USB zone's south edge is at y 58.3. Cost: MIDI OUT sits
     5-21 from its pins, and the USB parts have about 1470 mm² of free area.
   - The io board's expression zone runs east of 82.53 in the south half, where no bus line runs. Cost: if the boundary
@@ -885,8 +899,12 @@ Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and 
   - io C82 is bound to U17 (VREF_A is U17's supply), where the bench exempts it. Cost: U17 must sit within 10 of C82.
   - The TO-92 rules (G339) are scoped by name to Q1 and Q5. Cost: another such part added later fails DRC until it is
     named.
-  - The laid-down U2's tab rules: no via under it, and other nets' tracks refused on its front face. Cost: a heat via
-    is blocked until the owner rules on the pour.
+  - The laid-down U2's tab rules:
+    - no via under it;
+    - every other net refused on its front face;
+    - U2's own /VIN_9V and /VA_PROTO kept at least 12.05 from its screw hole, so only GND (the tab's net, SNVS769J
+      p. 3) crosses under the tab. KiCad's rules cannot name part of a footprint, so the hole is the handle.
+    - Cost: a heat via is blocked until the owner rules on the pour, and the disc also takes a sliver between the leads.
 - **Still the owner's, and labelled OPEN or NOT ENFORCED in the criteria:**
   - the Seed USB cable's bend and reach from behind;
   - the trimmers, selectors and test pads reachable only on the extender;
