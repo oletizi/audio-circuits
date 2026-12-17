@@ -928,6 +928,12 @@ Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and 
   through the header, so below the strip nothing switching is placed on either side. Cost if wrong: the audio stages
   are split in x and their outputs run up to about 85 mm east to the header; if crosstalk measures badly, the boards
   get deeper and the stages go back east of the line.
+- **R1's narrowing is SUSPENDED (reviewer round 6, B1).** Its premise was wrong: 108 is this controller's ruling
+  (MODULE_WIDTH), not the interface's; G358's option reads "at least about 108 x 45", and the panel allows wider. The
+  narrowing also departs from the plan's Task 5 ("audio parts sit near the header's audio pins, away from the switching
+  lines"), and its stated cost left out the main exposure: the west stages' outputs run up to about 93 mm past the
+  switching nets on J38/J39's stack-through pads (USB data at columns 14-16 among them). A board wider on its audio side,
+  with the header and holes unchanged, is being measured. The choice between it and the narrowing goes to the owner.
 - **Resolver extension.** `tools/pcb/mounting-hardware.ts` takes an optional `centre_rows_from_north_mm`, so that a
   shared hole row on boards of different depths is one hole. It refuses a malformed key, overlapping washers, or a
   board too shallow for the low row. The corner rule is unchanged.
