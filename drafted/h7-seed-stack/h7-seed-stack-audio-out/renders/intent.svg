@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1346" height="1270" viewBox="0 0 1346 1270" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="90" y="50" font-size="30" fill="#1b1b1b" font-weight="700" text-anchor="start">h7 Seed stack, audio out board: placement zones, 129.5 x 106 mm</text>
+<text x="90" y="88" font-size="20" fill="#444444" font-weight="400" text-anchor="start">Seen from the parts' face, which faces away from the panel: the panel's left is on the right here.</text>
+<rect x="90" y="130" width="1165.5" height="954" fill="#f6f1e1" stroke="#6b5b2e" stroke-width="4"/>
+<rect x="832.77" y="130" width="422.73" height="180" fill="#16a085" fill-opacity="0.13" stroke="#16a085" stroke-width="3"/>
+<rect x="832.77" y="310" width="422.73" height="306" fill="#2c9a4b" fill-opacity="0.13" stroke="#2c9a4b" stroke-width="3"/>
+<rect x="832.77" y="706" width="422.73" height="378" fill="#2a6fdb" fill-opacity="0.13" stroke="#2a6fdb" stroke-width="3"/>
+<rect x="668.25" y="147.64" width="466.2" height="54.72" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<rect x="211.05" y="147.64" width="443.34" height="54.72" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<text x="1128.45" y="141.64" font-size="15" fill="#333333" font-weight="700" text-anchor="end">bus header J38, J39 (locked) - bus column 1 at this end</text>
+<circle cx="1210.5" cy="175" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="1210.5" cy="175" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="135" cy="175" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="135" cy="175" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="135" cy="1039" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="135" cy="1039" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="1210.5" cy="1039" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="1210.5" cy="1039" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<text x="840.77" y="235.87" font-size="16.506899350649352" fill="#16a085" font-weight="700" text-anchor="start">SEED COUPLING CAPS (nearest the header pins)</text>
+<text x="840.77" y="257.33" font-size="16.506899350649352" fill="#16a085" font-weight="400" text-anchor="start">C23 C27 R29 R37</text>
+<text x="840.77" y="333.45" font-size="15.453267477203646" fill="#2c9a4b" font-weight="700" text-anchor="start">LEVEL STAGE and its caps</text>
+<text x="840.77" y="353.54" font-size="15.453267477203646" fill="#2c9a4b" font-weight="400" text-anchor="start">C31 C32 J10 J11 R30 R31 R32 R33 R38 R39 R40 R41</text>
+<text x="840.77" y="373.63" font-size="15.453267477203646" fill="#2c9a4b" font-weight="400" text-anchor="start">RV3 RV4 TP20 TP21 U6</text>
+<text x="840.77" y="729.45" font-size="15.453267477203646" fill="#2a6fdb" font-weight="700" text-anchor="start">OUTPUT STAGE and its caps</text>
+<text x="840.77" y="749.54" font-size="15.453267477203646" fill="#2a6fdb" font-weight="400" text-anchor="start">C24 C25 C26 C28 C29 C30 C33 C34 C35 R34 R35 R36</text>
+<text x="840.77" y="769.63" font-size="15.453267477203646" fill="#2a6fdb" font-weight="400" text-anchor="start">R42 R43 R44 R45 R46 TP22 TP23 U7</text>
+<text x="1255.5" y="1110" font-size="17" fill="#1b1b1b" font-weight="700" text-anchor="end">this edge is under the panel's LEFT side</text>
+<text x="90" y="1110" font-size="17" fill="#1b1b1b" font-weight="700" text-anchor="start">this edge is under the panel's RIGHT side</text>
+<rect x="90" y="1136" width="26" height="22" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<text x="130" y="1154" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">grey: the bus header's two sockets, locked on every board</text>
+<rect x="90" y="1168" width="26" height="22" fill="#c62828" fill-opacity="0.35" stroke="#c62828" stroke-width="2"/>
+<text x="130" y="1186" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">red: the four standoff holes and their 7.0 mm washer keep-outs</text>
+<rect x="90" y="1200" width="26" height="22" fill="#f6f1e1" fill-opacity="0.35" stroke="#f6f1e1" stroke-width="2"/>
+<text x="130" y="1218" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">coloured areas: the zones, all on the parts' face, each with the parts it holds</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1346" height="1302" viewBox="0 0 1346 1302" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="90" y="50" font-size="30" fill="#1b1b1b" font-weight="700" text-anchor="start">h7 Seed stack, seed board: placement zones, 129.5 x 106 mm</text>
+<text x="90" y="88" font-size="20" fill="#444444" font-weight="400" text-anchor="start">Seen from the parts' face, which faces away from the panel: the panel's left is on the right here.</text>
+<rect x="90" y="130" width="1165.5" height="954" fill="#f6f1e1" stroke="#6b5b2e" stroke-width="4"/>
+<rect x="513" y="220" width="481.5" height="175.5" fill="#0b6e75" fill-opacity="0.13" stroke="#0b6e75" stroke-width="3"/>
+<rect x="513" y="395.5" width="481.5" height="270" fill="#0b6e75" fill-opacity="0.13" stroke="#0b6e75" stroke-width="3"/>
+<rect x="668.25" y="147.64" width="466.2" height="54.72" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<rect x="211.05" y="147.64" width="443.34" height="54.72" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<rect x="524.07" y="359.23" width="466.2" height="31.86" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<rect x="524.07" y="222.07" width="466.2" height="31.86" fill="#0b6e75" fill-opacity="0.35" stroke="#0b6e75" stroke-width="2"/>
+<text x="1128.45" y="141.64" font-size="15" fill="#333333" font-weight="700" text-anchor="end">bus header J38, J39 (locked) - bus column 1 at this end</text>
+<polygon points="527.14,225.32 527.14,387.32 987.49,387.32 987.49,225.32 527.14,225.32" fill="none" stroke="#1565c0" stroke-width="4"/>
+<polygon points="527.14,225.32 527.14,267.39 515.43,267.39 515.43,345.24 527.14,345.24 527.14,387.32 987.49,387.32 987.49,225.32 527.14,225.32" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<polygon points="200.43,248.49 515.43,248.49 515.43,364.14 200.43,364.14 200.43,248.49" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<polygon points="584.79,283.73 679.65,283.73 679.65,329.54 584.79,329.54 584.79,283.73" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="500" y="409.16" font-size="15" fill="#ef6c00" font-weight="700" text-anchor="end">Seed's USB plug, lying over the board</text>
+<circle cx="1210.5" cy="175" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="1210.5" cy="175" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="135" cy="175" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="135" cy="175" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="135" cy="1039" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="135" cy="1039" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="1210.5" cy="1039" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="1210.5" cy="1039" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<text x="521" y="248" font-size="20" fill="#0b6e75" font-weight="700" text-anchor="start">DAISY SEED - nothing else under it</text>
+<text x="521" y="274" font-size="20" fill="#0b6e75" font-weight="400" text-anchor="start">J1 J2</text>
+<text x="521" y="423.5" font-size="20" fill="#0b6e75" font-weight="700" text-anchor="start">SEED TEST PADS</text>
+<text x="521" y="449.5" font-size="20" fill="#0b6e75" font-weight="400" text-anchor="start">TP14 TP15</text>
+<text x="1255.5" y="1110" font-size="17" fill="#1b1b1b" font-weight="700" text-anchor="end">this edge is under the panel's LEFT side</text>
+<text x="90" y="1110" font-size="17" fill="#1b1b1b" font-weight="700" text-anchor="start">this edge is under the panel's RIGHT side</text>
+<rect x="90" y="1136" width="26" height="22" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<text x="130" y="1154" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">grey: the bus header's two sockets, locked on every board</text>
+<rect x="90" y="1168" width="26" height="22" fill="#c62828" fill-opacity="0.35" stroke="#c62828" stroke-width="2"/>
+<text x="130" y="1186" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">red: the four standoff holes and their 7.0 mm washer keep-outs</text>
+<rect x="90" y="1200" width="26" height="22" fill="#ef6c00" fill-opacity="0.35" stroke="#ef6c00" stroke-width="2"/>
+<text x="130" y="1218" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">dashed orange: the Seed's three volumes (its body, its USB plug, the debug cable); blue: the Seed's outline</text>
+<rect x="90" y="1232" width="26" height="22" fill="#f6f1e1" fill-opacity="0.35" stroke="#f6f1e1" stroke-width="2"/>
+<text x="130" y="1250" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">coloured areas: the zones, all on the parts' face, each with the parts it holds</text>
+</svg>
