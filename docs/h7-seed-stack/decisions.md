@@ -930,6 +930,43 @@ Who: the owner's G357, as narrowed the same day. The figures and footprints belo
 
 Anchors (plan 4 Task 4, `circuits/h7-seed-stack/layout/anchors.ts`, `board-geometry.ts`)
 
+**SUPERSEDED BY "Anchors on arrangement 3" below (G361, 2026-12-17)** wherever this section places the header, spaces
+its parts, sets the 108 width or places the holes. Kept as the record of what was ruled on the old header.
+
+Anchors on arrangement 3 (G361; controller rulings, the owner may override each)
+
+Every figure is in a module board's own KiCad frame (its front, away from the panel), and the same on every board.
+
+- **The boards share their west and top edges.** J38 lies along the west edge, J39 parallel to it, and each board's width
+  and depth are its own. The shared west edge (KiCad's view) is the envelope's edge on that side, so a board may widen
+  to the whole envelope. On a back-to-panel board that is the right edge seen from the front. Cost if wrong: a
+  different alignment moves every board in the stack frame, not on the boards.
+- **Each courtyard 1.5 in from the edges it lies along**: the fab's 0.5 edge clearance with the panel criteria's 1.0
+  tolerance, the G358 width ruling's margin. J38 pin 1 at (5.81, 3.27), J39 pin 1 at (46.45, 3.27), rotation 0.
+- **Column 1 of both parts at the north.** J38's audio inputs (columns 1-6) then sit across from J39's slow nets
+  (VREF_A, POS, FSW), and J38's supplies (columns 13-14) across from J39's switched supplies (V_LED, V_MIDI). With
+  column 1 at the south, J38's inputs would sit across from V_LED and V_MIDI. J39's far end, the south, holds its
+  USB and MIDI columns, the farthest from J38, as G360's reading wanted. Cost if wrong: a half turn of one part.
+- **PROVISIONAL: 16 columns (40.64) from J38's pin column to J39's**, on the 2.54 grid. It puts J39 about where the
+  drawing the owner chose put it. The one-zone measurement's least total was at a narrower spacing (25,795 mm2 at 28,
+  against 27,897 at 40), where power, audio-in and io reach 101-106 of the 106 between the rails. One zone is a lower
+  bound, so the spacing is settled by the Task 5 zoned fit, as the least total area. Cost if wrong: the spacing and
+  the holes move on all six boards before any is laid out.
+- **The holes sit between the sockets**, at x 13.5 and 36.5, y 14 and 40 (G358's low pair): each column the washer's 3.5
+  and G315's 2.0 from a courtyard, rounded to 0.5 away from it. Cost if wrong: four holes move.
+- **Least width 49.72 and least depth 85.28**, J39's courtyard plus the 1.5 inset. Every board is at least that deep.
+- **PROVISIONAL sizes** (`MODULE_SIZES`): power 50 x 86, bypass 50 x 86, audio_in 50 x 89, audio_out 50 x 92, io 54 x 96,
+  seed 70 x 89. These are the one-zone packing on these exact figures, lower bounds that the Task 5 zones replace.
+- **PROVISIONAL Seed pose**: J1 at (52.0, 38.0), rotation 0, J2 at (67.24, 86.26), rotation 180 by `benchSocketPoses`.
+  It is the least-area pose `measurement/seed8.ts` found, clear of the header by G315's 2.0 and of the washers, with the
+  Seed's USB plug reaching the north edge (the earlier ruling put it toward the west). Which edge the USB cable leaves
+  from is still an open owner question.
+- **The approved pinout drawing keeps its figures.** `docs/h7-seed-stack/bus-pinout/render.ts` no longer reads the
+  anchors: its span note keeps the 119.9 and 108 it carried at the verdict, so the approved bytes do not move.
+- **Known red until the pages are redrawn:** the six committed boards still carry the 2 x 20 / 2 x 19 footprints from
+  their old pages, so the integration anchors test fails on the header pads (holes and outlines pass). The zone-fit
+  test is the old Task 5 zones' and fails until they are redrafted.
+
 Who: controller rulings, for the six module boards alone (G356). When the controls board is taken up again, it is laid out
 around these, or they move on all six boards and the six go back to the owner.
 

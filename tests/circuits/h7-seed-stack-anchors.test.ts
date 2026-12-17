@@ -1,22 +1,19 @@
 /**
- * The h7 Seed stack module boards' anchors (plan 4 Task 4): the bus header's two ESQ parts and the four standoff holes,
- * posed once in the stack frame and carried into each board's own frame. The pads a board built to the pose actually
- * gets are computed from KiCad's own footprint files and compared with the frame's points; negative controls move a
- * part one pitch and turn it a half turn.
+ * The h7 Seed stack module boards' anchors (plan 4 Task 4, re-set on the owner's arrangement 3, G361): the bus header's
+ * two ESQ parts and the four standoff holes, posed once in a module board's own frame and the same on every board. The
+ * pads a board built to the pose actually gets are computed from KiCad's own footprint files and compared with the
+ * frame's points; negative controls move a part one pitch and turn it a half turn.
  */
 import { describe, expect, test } from "bun:test"
 import { BUS_HEADER_PARTS, BUS_PINS } from "../../circuits/h7-seed-stack/bus.ts"
 import {
-  COLUMN_PITCH, ESQ_BODY_LENGTH, ESQ_BODY_WIDTH, HEADER_EDGE_INSET, HOLE_INSET, LOW_HOLE_Y, MIN_DEPTH, MODULE_FACING, TOP_HOLE_Y, WASHER_KEEPOUT_DIAMETER,
-  bodyGap, busHeaderPose, busPinStackPoint, partPinStackPoint, partSpacingColumns, placedPartPads, stackOutline, standoffHoles,
+  COLUMN_PITCH, HEADER_EDGE_INSET, LOW_HOLE_Y, MIN_DEPTH, MIN_WIDTH, PART_SPACING_COLUMNS, TOP_HOLE_Y, WASHER_KEEPOUT_DIAMETER,
+  boardOutline, busHeaderPose, busPinStackPoint, partCourtyard, partPinBoardPoint, partPinStackPoint, placedPartPads, stackEnvelope, standoffHoles,
 } from "../../circuits/h7-seed-stack/layout/anchors.ts"
-import { BOARD_GEOMETRY_SOURCE, MODULE_DEPTHS } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
-import { toBoardFrame } from "../../circuits/h7-seed-stack/layout/frame.ts"
+import { BOARD_GEOMETRY_SOURCE, MODULE_SIZES } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
 import { LAID_OUT_BOARDS } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
-import { EDGE_CLEARANCE_MM } from "../../tools/pcb/board-outline.ts"
 import type { AnchorPose } from "../../tools/pcb/board-geometry.ts"
 
-const BOARD = stackOutline()
 const POSES = busHeaderPose()
 
 /** The farthest any of a part's pads is from where the frame puts it. */
@@ -37,98 +34,81 @@ const pose = (i: number): AnchorPose => {
   return p
 }
 
-/** The header's body (F-226's length and width) as a box in the stack frame. */
-function bodyBox(): { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number } {
-  const reach = (columns: number): number => (ESQ_BODY_LENGTH.value(columns) - (columns - 1) * COLUMN_PITCH) / 2
-  const first = partPinStackPoint(1, 1)
-  const last = partPinStackPoint(2, 2 * BUS_HEADER_PARTS[1].columns - 1)
-  const mid = first.y - COLUMN_PITCH / 2
-  return { x0: first.x - reach(BUS_HEADER_PARTS[0].columns), x1: last.x + reach(BUS_HEADER_PARTS[1].columns), y0: mid - ESQ_BODY_WIDTH.value / 2, y1: mid + ESQ_BODY_WIDTH.value / 2 }
-}
+/** The distance from a point to a box. */
+const toBox = (b: readonly [number, number, number, number], x: number, y: number): number =>
+  Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]))
 
-describe("the bus header's pose", () => {
-  test("the two parts sit 15 columns apart: at 14 their F-226 bodies overlap by 0.51, at 15 they stand 2.03 apart", () => {
-    // G360's split, option A: a 14-column audio part, then the digital part. The pose itself is to be redone (plan 4 Task 5).
-    expect(BUS_HEADER_PARTS[0].columns).toBe(14)
-    expect(bodyGap(14)).toBeCloseTo(-0.51, 9)
-    expect(bodyGap(15)).toBeCloseTo(2.03, 9)
-    expect(partSpacingColumns()).toBe(15)
+describe("the bus header's pose (G361, arrangement 3)", () => {
+  test("J38 along the west edge, J39 parallel to it PART_SPACING_COLUMNS east, both with column 1 at the north", () => {
+    expect(POSES.map((p) => [p.ref, p.x, p.y, p.rotation, p.side])).toEqual([["J38", 5.81, 3.27, 0, "top"], ["J39", 46.45, 3.27, 0, "top"]])
+    expect(partPinBoardPoint(2, 1).x - partPinBoardPoint(1, 1).x).toBeCloseTo(PART_SPACING_COLUMNS.value * COLUMN_PITCH, 9)
+    expect(partPinBoardPoint(1, 27).y).toBeGreaterThan(partPinBoardPoint(1, 1).y)
+    expect(partPinBoardPoint(2, 63).y).toBeGreaterThan(partPinBoardPoint(1, 27).y)
+  })
+
+  test("each courtyard sits HEADER_EDGE_INSET in from the west and top edges, and J39's sets the least width and depth", () => {
+    expect(partCourtyard(1).slice(0, 2)).toEqual([HEADER_EDGE_INSET.value, HEADER_EDGE_INSET.value])
+    expect(partCourtyard(2)[1]).toBe(HEADER_EDGE_INSET.value)
+    expect(MIN_WIDTH).toBeCloseTo(partCourtyard(2)[2] + HEADER_EDGE_INSET.value, 9)
+    expect(MIN_DEPTH).toBeCloseTo(partCourtyard(2)[3] + HEADER_EDGE_INSET.value, 9)
   })
 
   test("every pad of both parts, turned by its pose from KiCad's footprint file, lands on the frame's point to 0.01", () => {
-    expect(POSES.map((p) => [p.ref, p.rotation, p.side])).toEqual([["J38", 270, "top"], ["J39", 270, "top"]])
     expect(worstPadError(1, pose(0))).toBeLessThan(0.01)
     expect(worstPadError(2, pose(1))).toBeLessThan(0.01)
   })
 
   test("negative controls: a part moved one pitch, or turned a half turn, is off the frame's points", () => {
     expect(worstPadError(1, { ...pose(0), x: pose(0).x - COLUMN_PITCH })).toBeGreaterThan(2.5)
-    expect(worstPadError(2, { ...pose(1), rotation: 90 })).toBeGreaterThan(2.5)
+    expect(worstPadError(2, { ...pose(1), rotation: 180 })).toBeGreaterThan(2.5)
   })
 
-  test("the bus pins are one 0.1 in field: a distinct point each, two rows 2.54 apart, column 1 on the panel's left", () => {
+  test("the bus pins are one 0.1 in field: a distinct point each, on the 2.54 grid from J38's pin 1", () => {
     const points = BUS_PINS.map((p) => busPinStackPoint(p.pin))
     expect(new Set(points.map((p) => `${p.x},${p.y}`)).size).toBe(BUS_PINS.length)
-    expect(new Set(points.map((p) => p.y)).size).toBe(2)
+    const o = partPinStackPoint(1, 1)
     for (const p of points) {
-      const columns = (p.x - partPinStackPoint(1, 1).x) / COLUMN_PITCH
-      expect(Math.abs(columns - Math.round(columns))).toBeLessThan(1e-6)
+      for (const d of [(p.x - o.x) / COLUMN_PITCH, (p.y - o.y) / COLUMN_PITCH]) expect(Math.abs(d - Math.round(d))).toBeLessThan(1e-6)
     }
-    expect(partPinStackPoint(1, 1).x).toBeLessThan(partPinStackPoint(2, 1).x)
   })
 
-  test("the body is centred on the width, its centre line 5.0 in from the top edge, inside the outline with the fab's edge clearance", () => {
-    const b = bodyBox()
-    expect((b.y0 + b.y1) / 2 - BOARD.origin.y).toBeCloseTo(HEADER_EDGE_INSET.value, 9)
-    expect((b.x0 + b.x1) / 2 - BOARD.origin.x).toBeCloseTo(BOARD.width / 2, 9)
-    expect(b.y0 - BOARD.origin.y).toBeGreaterThanOrEqual(EDGE_CLEARANCE_MM)
-    expect(b.x0 - BOARD.origin.x).toBeGreaterThanOrEqual(EDGE_CLEARANCE_MM)
-    expect(BOARD.origin.x + BOARD.width - b.x1).toBeGreaterThanOrEqual(EDGE_CLEARANCE_MM)
+  test("the boards share KiCad's west edge: a narrow and a wide board put it at one stack-frame x", () => {
+    const narrow = boardOutline(MIN_WIDTH)
+    const wide = boardOutline(stackEnvelope().width)
+    expect(narrow.origin.x + narrow.width).toBeCloseTo(wide.origin.x + wide.width, 9)
+    expect(() => boardOutline(MIN_WIDTH - 1)).toThrow(/outside/)
   })
 })
 
 describe("the standoff holes", () => {
-  test("four (G358): a pair just below the header's ends and a pair at the common 40 depth, 5.0 in from the sides, the same set seen from either face", () => {
-    const holes = standoffHoles()
-    expect(holes.map((h) => h.ref)).toEqual(["MH1", "MH2", "MH3", "MH4"])
-    const inBoard = holes.map((h) => toBoardFrame(h.at, BOARD, MODULE_FACING))
-    const key = (ps: readonly { x: number; y: number }[]): string[] => ps.map((p) => `${p.x},${p.y}`).sort()
-    expect(key(inBoard)).toEqual(key(holes.map((h) => toBoardFrame(h.at, BOARD, "front-to-panel"))))
-    for (const p of inBoard) {
-      expect([HOLE_INSET.value, BOARD.width - HOLE_INSET.value]).toContain(p.x)
-      expect([TOP_HOLE_Y.value, LOW_HOLE_Y.value]).toContain(p.y)
-    }
+  test("four (G358): a pair at 14 and a pair at the common 40, between the two sockets", () => {
+    expect(standoffHoles().map((h) => [h.ref, h.at.x, h.at.y])).toEqual([
+      ["MH1", 13.5, TOP_HOLE_Y.value], ["MH2", 36.5, TOP_HOLE_Y.value], ["MH3", 36.5, LOW_HOLE_Y.value], ["MH4", 13.5, LOW_HOLE_Y.value],
+    ])
   })
 
-  test("the header's courtyard is clear of every washer keep-out by G315's 2.0, and every board reaches the low pair", () => {
-    // the header's stand-in courtyard bottom, 8.04 below the top edge (1.77 past the odd row at 6.27)
-    expect(TOP_HOLE_Y.value - WASHER_KEEPOUT_DIAMETER / 2 - 8.04).toBeGreaterThanOrEqual(2.0)
-    for (const board of LAID_OUT_BOARDS) expect(MODULE_DEPTHS[board]).toBeGreaterThanOrEqual(MIN_DEPTH)
-  })
-
-  test("the header's body is clear of every washer keep-out", () => {
-    const b = bodyBox()
+  test("both courtyards are clear of every washer keep-out by G315's 2.0", () => {
     for (const h of standoffHoles()) {
-      const dx = Math.max(b.x0 - h.at.x, 0, h.at.x - b.x1)
-      const dy = Math.max(b.y0 - h.at.y, 0, h.at.y - b.y1)
-      expect(Math.hypot(dx, dy)).toBeGreaterThan(WASHER_KEEPOUT_DIAMETER / 2)
+      for (const part of [1, 2]) expect(toBox(partCourtyard(part), h.at.x, h.at.y) - WASHER_KEEPOUT_DIAMETER / 2).toBeGreaterThanOrEqual(2.0)
     }
   })
 })
 
 describe("every module board's geometry", () => {
-  test("the six boards are 108 wide and each its own depth (G358), with the same header and holes at the frame's poses", () => {
+  test("each board its own width and depth (G358, G361), inside the envelope and never below the header's, with the same header and holes", () => {
     expect(Object.keys(BOARD_GEOMETRY_SOURCE).sort()).toEqual([...LAID_OUT_BOARDS].sort())
+    const e = stackEnvelope()
     for (const board of LAID_OUT_BOARDS) {
       const g = BOARD_GEOMETRY_SOURCE[board]
-      const d = MODULE_DEPTHS[board]
-      expect(g.outline).toEqual([{ x: 0, y: 0 }, { x: 108, y: 0 }, { x: 108, y: d }, { x: 0, y: d }, { x: 0, y: 0 }])
+      const { width: w, depth: d } = MODULE_SIZES[board]
+      expect(w).toBeGreaterThanOrEqual(MIN_WIDTH)
+      expect(d).toBeGreaterThanOrEqual(MIN_DEPTH)
+      expect(w).toBeLessThanOrEqual(e.width)
+      expect(d).toBeLessThanOrEqual(e.height)
+      expect(g.outline).toEqual([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: d }, { x: 0, y: d }, { x: 0, y: 0 }])
       expect(g.anchors.slice(0, 2)).toEqual([...POSES])
-      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 45, 33, 90], ["J2", 93.26, 17.76, 270]] : [])
-      expect(g.boardOnlyFootprints.map((h) => [h.ref, h.x, h.y])).toEqual(standoffHoles().map((h) => {
-        const p = toBoardFrame(h.at, BOARD, MODULE_FACING)
-        return [h.ref, p.x, p.y]
-      }))
+      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 52, 38, 0], ["J2", 67.24, 86.26, 180]] : [])
+      expect(g.boardOnlyFootprints.map((h) => [h.ref, h.x, h.y])).toEqual(standoffHoles().map((h) => [h.ref, h.at.x, h.at.y]))
       expect(g.keepouts.map((k) => k.name)).toEqual(["MH1", "MH2", "MH3", "MH4"].map((r) => `${r} washer keep-out`))
     }
   })

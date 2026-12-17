@@ -21,7 +21,7 @@
  * NEGATIVE CONTROL: round 3's audio-out strip (south edge at y 18) is refused, C23 and C27 unplaced.
  *
  * AND IT SETS EACH BOARD'S DEPTH (round 5, the owner's G358: each board sized to its own parts). Each board's depth,
- * circuits/h7-seed-stack/layout/board-geometry.ts MODULE_DEPTHS, is the least whole mm at or above MIN_DEPTH at which this
+ * circuits/h7-seed-stack/layout/board-geometry.ts MODULE_SIZES (depth), is the least whole mm at or above MIN_DEPTH at which this
  * packing packs every zone (placement-rules.json board_depths). The first describe shows it packs at that depth; the
  * second resolves a scratch copy of each board above MIN_DEPTH one mm shallower (its outline and its intent's declared
  * size both moved, the zones re-resolved) and shows some zone no longer packs, so the depth is the least, not merely
@@ -33,7 +33,7 @@ import os from "node:os"
 import path from "node:path"
 import { boardBasename, druPath, RULES_PATH } from "../../circuits/h7-seed-stack/layout/drc-rules.ts"
 import { MIN_DEPTH } from "../../circuits/h7-seed-stack/layout/anchors.ts"
-import { MODULE_DEPTHS } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
+import { MODULE_SIZES } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
 import { placedCourtyards } from "../../tools/pcb/board-outline.ts"
 import { outlineBounds, type Bounds } from "../../tools/pcb/resolve-intent-zones.ts"
@@ -224,7 +224,7 @@ test("NEGATIVE CONTROL: round 3's audio-out strip, its south edge at y 18, canno
 
 /** A scratch copy of `board` one mm shallower: its outline's south edge and its intent's declared size moved together. */
 function shallower(board: LaidOutBoard, dir: string): { readonly pcb: string; readonly intent: string } {
-  const depth = MODULE_DEPTHS[board]
+  const depth = MODULE_SIZES[board].depth
   const text = fs.readFileSync(pcbOf(board), "utf8")
   const south = new RegExp(`\\(xy (0|108) ${depth}\\)`, "g")
   const moved = text.replace(south, (_m, x: string) => `(xy ${x} ${depth - 1})`)
@@ -239,20 +239,20 @@ function shallower(board: LaidOutBoard, dir: string): { readonly pcb: string; re
 }
 
 describe("each board's depth is the least at which its zones pack (G358)", () => {
-  const above = LAID_OUT_BOARDS.filter((b) => MODULE_DEPTHS[b] > MIN_DEPTH)
+  const above = LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].depth > MIN_DEPTH)
   // refuses to be empty: with every board at MIN_DEPTH this block would test nothing and still read as a pass
   test("at least one board is deeper than MIN_DEPTH, so the controls below run", () => {
     expect(above.length).toBeGreaterThan(0)
   })
   for (const board of above) {
-    test(`${board}: at ${MODULE_DEPTHS[board] - 1} some zone does not pack`, () => {
+    test(`${board}: at ${MODULE_SIZES[board].depth - 1} some zone does not pack`, () => {
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-fit-depth-"))
       try {
         const copy = shallower(board, tmp)
         const b = loadBoard(board, copy.intent, copy.pcb)
-        expect(b.outline.y1).toBe(MODULE_DEPTHS[board] - 1)
+        expect(b.outline.y1).toBe(MODULE_SIZES[board].depth - 1)
         const missed = b.zones.flatMap((z) => [...tooBig(z, b), ...pack(z, b)].map((ref) => `${z.name} ${ref}`))
-        console.log(`${board} at ${MODULE_DEPTHS[board] - 1}: unplaced ${missed.join(", ")}`)
+        console.log(`${board} at ${MODULE_SIZES[board].depth - 1}: unplaced ${missed.join(", ")}`)
         expect(missed.length).toBeGreaterThan(0)
       } finally {
         fs.rmSync(tmp, { recursive: true, force: true })

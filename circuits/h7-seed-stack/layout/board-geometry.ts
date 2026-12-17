@@ -4,7 +4,8 @@
  * module as `geometry` and its board as `geometryBoard`). Plan 4 Task 4.
  *
  * Every board gets the same geometry, in its own KiCad frame (`./anchors.ts`):
- * - the board's own outline (G358): MODULE_WIDTH wide and its own depth (`MODULE_DEPTHS`), a rectangle from (0, 0);
+ * - the board's own outline (G358, G361): its own width and depth (`MODULE_SIZES`), a rectangle from (0, 0), every
+ *   board sharing the west and top edges the header lies along;
  * - the bus header's two parts, J38 and J39, locked at `busHeaderPose`;
  * - MH1-MH4, the standoff holes, board-only footprints at `standoffHoles`, each with the 7.0 washer keep-out of owner
  *   decision G312 on both faces, as the bench board's;
@@ -13,11 +14,10 @@
  * The shape is the bench's `circuits/h7-seed-bench/layout/board-geometry.ts`, read, not imported.
  */
 import type { BoardGeometry, GeometryPoint } from "../../../tools/pcb/board-geometry.ts"
-import { toBoardFrame } from "./frame.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "./model-boards.ts"
 import { benchSocketPoses, checkBenchSocketPair } from "../../h7-seed-bench/layout/seed.ts"
 import type { AnchorPose } from "../../../tools/pcb/board-geometry.ts"
-import { MIN_DEPTH, MODULE_FACING, MOUNTING_HOLE_FOOTPRINT, WASHER_KEEPOUT_DIAMETER, busHeaderPose, stackOutline, standoffHoles } from "./anchors.ts"
+import { MIN_DEPTH, MIN_WIDTH, MOUNTING_HOLE_FOOTPRINT, WASHER_KEEPOUT_DIAMETER, busHeaderPose, stackEnvelope, standoffHoles } from "./anchors.ts"
 
 const WHERE = "circuits/h7-seed-stack/layout/board-geometry.ts"
 
@@ -38,14 +38,13 @@ function circumscribed(cx: number, cy: number, r: number): readonly GeometryPoin
 }
 
 /**
- * Controller ruling (plan 4 Task 5, decisions.md "Task 5 rulings"): the Seed board's sockets. J1's pose is the Task 5
- * drafter's proposal, checked by the reviewer; J2 follows from it by the bench's own `benchSocketPoses`, and the pair is
- * held by `checkBenchSocketPair` before anything is returned. The Seed's USB end lies toward the board's west edge.
- * G358 narrowed the board to MODULE_WIDTH and moved the holes; the Task 5 drafter's round-5 pose puts the plug between
- * the two rows of washer keep-outs (1.43 clear of the top row, 4.72 of the low). The reviewer checks it before it is
- * ruled final.
+ * Controller ruling (G361; decisions.md, "Anchors on arrangement 3"), PROVISIONAL: the Seed board's sockets. J1's pose is
+ * the least-area pose the arrangement measurement found on the anchors' own figures
+ * (docs/h7-seed-stack/header-arrangement/measurement/seed8.ts): clear of the header by G315's 2.0, of the washers, with
+ * the Seed's USB plug reaching the north edge. J2 follows by the bench's own `benchSocketPoses`, and the pair is held
+ * by `checkBenchSocketPair` before anything is returned. The Task 5 rulings' earlier pose was on the old header.
  */
-export const SEED_J1 = { x: 45.0, y: 33.0, rotation: 90, side: "top" } as const
+export const SEED_J1 = { x: 52.0, y: 38.0, rotation: 0, side: "top" } as const
 
 function seedSockets(): readonly AnchorPose[] {
   const pair = benchSocketPoses(SEED_J1)
@@ -54,25 +53,32 @@ function seedSockets(): readonly AnchorPose[] {
 }
 
 /**
- * Each board's depth (G358: sized to its own parts): the least whole mm, never below MIN_DEPTH, at which the Task 5
- * zones pack (`integration/circuits/h7-seed-stack-zone-fit.test.ts`, which also shows each board one mm shallower
- * failing). Found by the Task 5 drafter in round 5; awaiting review.
+ * Each board's width and depth (G358, G361), PROVISIONAL: the least whole mm the arrangement measurement packed every
+ * part in, as ONE zone (docs/h7-seed-stack/header-arrangement/measurement/, re-run on these anchors' figures). They are
+ * lower bounds: the Task 5 zones, redrafted on this header, set the sizes and replace these.
  */
-export const MODULE_DEPTHS: Readonly<Record<LaidOutBoard, number>> = {
-  power: 49, bypass: 45, audio_in: 50, audio_out: 54, io: 58, seed: 45,
+export const MODULE_SIZES: Readonly<Record<LaidOutBoard, { readonly width: number; readonly depth: number }>> = {
+  power: { width: 50, depth: 86 },
+  bypass: { width: 50, depth: 86 },
+  audio_in: { width: 50, depth: 89 },
+  audio_out: { width: 50, depth: 92 },
+  io: { width: 54, depth: 96 },
+  seed: { width: 70, depth: 89 },
 }
 
 /** One module board's geometry. Every board's is the same but the Seed board's, which also locks the Seed's sockets. */
 export function moduleGeometry(board: LaidOutBoard): BoardGeometry {
-  const frame = stackOutline()
-  const width = frame.width
-  const height = MODULE_DEPTHS[board]
+  const frame = stackEnvelope()
+  const { width, depth: height } = MODULE_SIZES[board]
   if (height < MIN_DEPTH || height > frame.height) {
-    throw new Error(`${WHERE}: the ${board} board's depth ${height} is outside ${MIN_DEPTH} (the low holes, G358) to ${frame.height} (the rails)`)
+    throw new Error(`${WHERE}: the ${board} board's depth ${height} is outside ${MIN_DEPTH} (the header and the low holes, G358, G361) to ${frame.height} (the rails)`)
+  }
+  if (width < MIN_WIDTH || width > frame.width) {
+    throw new Error(`${WHERE}: the ${board} board's width ${width} is outside ${MIN_WIDTH} (the header, G361) to ${frame.width} (the envelope)`)
   }
   const holes = standoffHoles().map((h) => {
-    const p = toBoardFrame(h.at, frame, MODULE_FACING)
-    return { ref: h.ref, footprint: MOUNTING_HOLE_FOOTPRINT, x: p.x, y: p.y, reason: `the ${h.corner} hole (seen from the panel), ${board} board: ${HOLE_REASON}` }
+    const p = h.at
+    return { ref: h.ref, footprint: MOUNTING_HOLE_FOOTPRINT, x: p.x, y: p.y, reason: `the ${h.corner} hole (KiCad's view), ${board} board: ${HOLE_REASON}` }
   })
   return {
     outline: [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height }, { x: 0, y: 0 }],

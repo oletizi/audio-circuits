@@ -4,8 +4,11 @@
  * holes, posed once in the stack frame (`./frame.ts`) and carried into each board's own KiCad frame by `toBoardFrame`.
  *
  * THE BOARDS ARE NOT ONE SIZE (owner, G358): each is sized to its own parts and shares only this interface, the header
- * and the four holes, so every board is MODULE_WIDTH wide with its top edge in one place, and its depth its own (at
- * least LOW_HOLE_Y + HOLE_INSET). The low pair of holes sits at a depth every board reaches (the owner's choice, G358).
+ * and the four holes. THE HEADER IS ARRANGED ON THE DIAGONAL (owner, G361; docs/h7-seed-stack/header-arrangement/): seen
+ * as KiCad draws a module board (its front, away from the panel), J38, the audio socket, lies along the west edge at the
+ * north, and J39, the digital socket, along a line parallel to it that reaches the south. So every board shares its west
+ * edge and its top edge, and its width and depth are its own (`board-geometry.ts`), never less than the header and the
+ * holes need (`MIN_WIDTH`, `MIN_DEPTH`).
  *
  * THE CONTROLS BOARD IS SET ASIDE (owner, G356), so these poses are chosen for the six module boards alone (plan 4's
  * G356 amendment). When the controls board is taken up again it is laid out around them, or they move on all six boards
@@ -26,8 +29,10 @@ import { defaultFootprintDir, defaultKicadCli } from "../../../lib/kicad/install
 import { PROJECT_FOOTPRINT_LIBRARIES } from "../footprint-library.ts"
 import { toBoard } from "../../../tools/pcb/pour-geometry.ts"
 import { loadRules } from "../../../tools/stack/panel-rules.ts"
-import { outline, toBoardFrame, toStackFrame, type Facing } from "./frame.ts"
+import { outline, toStackFrame, type Facing } from "./frame.ts"
 import type { AnchorPose, QuarterTurn } from "../../../tools/pcb/board-geometry.ts"
+
+const round = (v: number): number => Math.round(v * 1e6) / 1e6
 
 const F226 = "samtec-f226 (docs/h7-seed-stack/panel/sources/README.md): Samtec ESW/ESQ sheet F-226 Rev 16JUN26"
 
@@ -44,58 +49,50 @@ export const ESQ_BODY_LENGTH: Cited<(positions: number) => number> = {
 export const ESQ_BODY_WIDTH: Cited<number> = { value: 4.95, source: `${F226}, the row figure "-D (4.95) .195"` }
 
 /**
- * The columns from the first part's column 1 to the second part's (its header column 21). Derived: the least whole
- * number of 2.54 columns at which the two bodies do not overlap. At 20 they overlap by the 0.51 F-226 adds to every body;
- * at 21 they stand 2.03 apart. Kept on the 2.54 grid so the extender and the rig read the header as one 0.1 in field.
- */
-export function partSpacingColumns(): number {
-  const first = BUS_HEADER_PARTS[0].columns
-  for (let n = first; n <= first + 2; n++) if (bodyGap(n) > 0) return n
-  throw new Error(`anchors: no spacing of ${first} to ${first + 2} columns keeps the two ESQ bodies apart (F-226 body length); the header is not packed by guessing`)
-}
-
-/** The gap between the two bodies when the second part's column 1 is `n` columns past the first's (negative: overlap). */
-export function bodyGap(n: number): number {
-  const [first, second] = BUS_HEADER_PARTS
-  // how far a body reaches past its own end column
-  const reach = (columns: number): number => (ESQ_BODY_LENGTH.value(columns) - (columns - 1) * COLUMN_PITCH) / 2
-  return round(n * COLUMN_PITCH - (first.columns - 1) * COLUMN_PITCH - reach(first.columns) - reach(second.columns))
-}
-
-/**
- * Controller ruling: the header lies along the board's top edge, its body's centre line this far in from the edge, the
- * bench's hole inset (CR-BENCH-MOUNTING), so the header and the two top holes share one line. The top edge, not the
- * bottom: the released panel's lowest parts (the footswitches and LEDs, `arrangement.ts`, y 104) reach into a strip along
- * the bottom edge, and its highest (MIDI and USB, y 27.5) stand 11 below the top strip; the controls board is set aside
- * (G356), so that is a reason for the choice, not a check that it clears.
+ * Controller ruling: each header part's courtyard this far in from the board edges it lies along: the fab's 0.5 edge
+ * clearance with the panel criteria's 1.0 mechanical tolerance, as the G358 width ruling gave each side.
  */
 export const HEADER_EDGE_INSET: Cited<number> = {
-  value: 5.0,
-  source: "controller ruling: the header's body centre line 5.0 in from the top edge, the bench's hole inset (CR-BENCH-MOUNTING); the top edge, clear of the panel's lowest row of parts (arrangement.ts y 104)",
+  value: 1.5,
+  source: "controller ruling: the fab's 0.5 edge clearance plus the approved panel criteria's 1.0 mechanical tolerance (the G358 width ruling's margin)",
 }
 
-/** Controller ruling: each standoff hole's centre 5.0 in from both edges at its corner, the bench's CR-BENCH-MOUNTING. */
-export const HOLE_INSET: Cited<number> = { value: 5.0, source: "controller ruling: the bench board's CR-BENCH-MOUNTING inset (circuits/h7-seed-bench/layout/board-geometry.ts MOUNTING_HOLE_INSET), from the side edges" }
-
 /**
- * Controller ruling (G358): every module board's width. The header's courtyard runs 102.6 (KiCad's stand-in footprints
- * at the 21-column spacing); 108 leaves 2.7 each side, past the fab's 0.5 edge clearance with the panel criteria's 1.0
- * mechanical tolerance to spare. Centred on the panel, as the header is.
+ * Controller ruling (G361), PROVISIONAL: the columns from J38's pin column to J39's, across the board (16 x 2.54 =
+ * 40.64), on the 2.54 grid so the two parts read as one 0.1 in field. It puts J39's courtyard about where the drawing
+ * the owner chose put it (40, arrangement 3). The one-zone measurement's least total lay at a narrower spacing (28),
+ * where several boards reach the rails; the spacing is settled by the Task 5 zoned fit, as the least total area.
  */
-export const MODULE_WIDTH: Cited<number> = { value: 108, source: "controller ruling (G358): the header's 102.6 courtyard plus 2.7 each side" }
+export const PART_SPACING_COLUMNS: Cited<number> = {
+  value: 16,
+  source: "controller ruling (G361, provisional): J39 about where arrangement 3's drawing put it; settled by the Task 5 zoned fit",
+}
 
-/**
- * Controller ruling (G358): the top pair's centres this far below the top edge, just below the header's two ends. The
- * header's courtyard ends 8.04 below the edge; the washer keep-out's 3.5 radius and G315's 2.0 put a centre at 13.54 or
- * lower, rounded to 14.0.
- */
-export const TOP_HOLE_Y: Cited<number> = { value: 14.0, source: "controller ruling (G358): below the header's courtyard (8.04) by G315's 2.0 plus the washer's 3.5 radius, rounded up" }
+/** The header's footprint courtyard about pin 1, read from the KiCad library's PinSocket_2xNN_P2.54mm_Vertical (rotation 0: columns run +y, the even row at -x). */
+const COURTYARD = { west: 4.31, east: 1.77, north: 1.77, beyondLastColumn: 1.77 } as const
+
+/** Each part's pin 1 in a module board's own frame (rotation 0), the same on every board. */
+function partOrigin(part: number): Point {
+  if (part !== 1 && part !== 2) throw new Error(`anchors: the header has parts 1 and 2 (BUS_HEADER_PARTS), not ${part}`)
+  const x = HEADER_EDGE_INSET.value + COURTYARD.west + (part === 2 ? PART_SPACING_COLUMNS.value * COLUMN_PITCH : 0)
+  return { x: round(x), y: round(HEADER_EDGE_INSET.value + COURTYARD.north) }
+}
+
+/** A part's courtyard in a module board's own frame: [x0, y0, x1, y1]. */
+export function partCourtyard(part: number): readonly [number, number, number, number] {
+  const o = partOrigin(part)
+  const columns = BUS_HEADER_PARTS[part - 1]?.columns ?? 0
+  return [round(o.x - COURTYARD.west), round(o.y - COURTYARD.north), round(o.x + COURTYARD.east), round(o.y + (columns - 1) * COLUMN_PITCH + COURTYARD.beyondLastColumn)]
+}
+
+/** Controller ruling: each standoff hole's centre 5.0 in from the edge at its corner where an edge binds it, the bench's CR-BENCH-MOUNTING. */
+export const HOLE_INSET: Cited<number> = { value: 5.0, source: "controller ruling: the bench board's CR-BENCH-MOUNTING inset (circuits/h7-seed-bench/layout/board-geometry.ts MOUNTING_HOLE_INSET)" }
+
+/** The owner's G358 top pair, kept at 14.0 (the G358 ruling's figure) now that no header runs along the top edge. */
+export const TOP_HOLE_Y: Cited<number> = { value: 14.0, source: "controller ruling (G358), kept under G361: the top pair at 14.0" }
 
 /** The owner's G358: the low pair at a common depth of about 40 mm, which every board reaches. */
 export const LOW_HOLE_Y: Cited<number> = { value: 40.0, source: "owner, G358: \"two more at a common depth of about 40 mm\"" }
-
-/** The least depth a module board may have: the low pair plus the side inset. */
-export const MIN_DEPTH = LOW_HOLE_Y.value + HOLE_INSET.value
 
 /** The board-only hole footprint: KiCad's `MountingHole_3.2mm_M3`, from the bench's project library, a byte-for-byte copy. */
 export const MOUNTING_HOLE_FOOTPRINT = "h7_seed_bench:MountingHole_3.2mm_M3"
@@ -103,50 +100,71 @@ export const MOUNTING_HOLE_FOOTPRINT = "h7_seed_bench:MountingHole_3.2mm_M3"
 /** G312: the washer's 7.0 mm outside diameter (docs/standards/pcbway-fab-rules.md, "Mounting holes"); an M3 spacer's 5.5 hex is inside it. */
 export const WASHER_KEEPOUT_DIAMETER = 7.0
 
+/** G315: the 2.0 kept between a courtyard and a washer keep-out. */
+const HOLE_COURTYARD_GAP = 2.0
+
+/**
+ * Controller ruling (G361): the holes' columns, between the two sockets: the west pair the washer radius and G315's 2.0
+ * east of J38's courtyard, rounded up to 0.5; the east pair the same west of J39's, rounded down. The drawing the owner
+ * chose put them there.
+ */
+export function holeColumns(): { readonly west: number; readonly east: number } {
+  const reach = WASHER_KEEPOUT_DIAMETER / 2 + HOLE_COURTYARD_GAP
+  const west = Math.ceil((partCourtyard(1)[2] + reach) * 2) / 2
+  const east = Math.floor((partCourtyard(2)[0] - reach) * 2) / 2
+  if (east - west < WASHER_KEEPOUT_DIAMETER + HOLE_COURTYARD_GAP) {
+    throw new Error(`anchors: the holes' columns ${west} and ${east} leave no room for two washer keep-outs between the sockets; widen PART_SPACING_COLUMNS or move the holes, not by guessing`)
+  }
+  return { west, east }
+}
+
+/** The least width a module board may have: J39's courtyard and the edge inset past it. */
+export const MIN_WIDTH = round(partCourtyard(2)[2] + HEADER_EDGE_INSET.value)
+
+/** The least depth a module board may have: J39's courtyard and the edge inset past it, and never above the low holes. */
+export const MIN_DEPTH = round(Math.max(partCourtyard(2)[3] + HEADER_EDGE_INSET.value, LOW_HOLE_Y.value + HOLE_INSET.value))
+
 /** Each module board's facing: the KiCad front away from the panel. */
 export const MODULE_FACING: Facing = "back-to-panel"
 
-/** The outline every board shares, with the approved panel criteria's margins (decision 1). */
-/**
- * The frame every module board's own frame is taken from: MODULE_WIDTH wide, centred in the panel's envelope, its top
- * where the envelope's is. Its height is the envelope's, the most any board may reach; each board's own depth is in
- * `board-geometry.ts` and is never more.
- */
-export function stackOutline(): ReturnType<typeof outline> {
-  if (OUTLINE.length === 0) {
+/** The panel's envelope: the most any board may reach (decision 1). */
+export function stackEnvelope(): ReturnType<typeof outline> {
+  if (ENVELOPE.length === 0) {
     const rules = loadRules()
-    const envelope = outline(rules.apertureMargin.value, rules.backEdgeMargin.value, PANEL_ARRANGEMENT.hp)
-    const width = MODULE_WIDTH.value
-    if (width > envelope.width) throw new Error(`anchors: a ${width} module board is wider than the ${envelope.width} the panel allows`)
-    OUTLINE.push({ width, height: envelope.height, origin: { x: round(envelope.origin.x + (envelope.width - width) / 2), y: envelope.origin.y } })
+    ENVELOPE.push(outline(rules.apertureMargin.value, rules.backEdgeMargin.value, PANEL_ARRANGEMENT.hp))
   }
-  const [o] = OUTLINE
-  if (o === undefined) throw new Error("anchors: the outline was not computed")
+  const [o] = ENVELOPE
+  if (o === undefined) throw new Error("anchors: the envelope was not computed")
   return o
 }
 
-/** The released panel criteria do not change in a run, and every pin's point reads the outline. */
-const OUTLINE: ReturnType<typeof outline>[] = []
+/** The released panel criteria do not change in a run. */
+const ENVELOPE: ReturnType<typeof outline>[] = []
 
-/** The first column's x in the stack frame: the whole pad span centred on the board's width. */
-function firstColumnX(): number {
-  const board = stackOutline()
-  const last = BUS_HEADER_PARTS[1].columns - 1 + partSpacingColumns()
-  return round(board.origin.x + (board.width - last * COLUMN_PITCH) / 2)
+/**
+ * A module board's outline in the stack frame. Controller ruling (G361): the boards' shared west edge (KiCad's view)
+ * is the envelope's edge on that side, so a board may widen to the whole envelope. On a back-to-panel board KiCad's west
+ * is the stack frame's east, so every board's right edge, seen from the front, is the envelope's.
+ */
+export function boardOutline(width: number): ReturnType<typeof outline> {
+  const e = stackEnvelope()
+  if (width < MIN_WIDTH || width > e.width) throw new Error(`anchors: a module board ${width} wide is outside ${MIN_WIDTH} (the header) to ${e.width} (the envelope)`)
+  return { width, height: e.height, origin: { x: round(e.origin.x + e.width - width), y: e.origin.y } }
 }
 
-/** The odd row's y in the stack frame (the even row is one pitch nearer the top edge). */
-function oddRowY(): number {
-  return round(stackOutline().origin.y + HEADER_EDGE_INSET.value + COLUMN_PITCH / 2)
+/** Where one pin of one header part sits in a module board's own frame, by the part's own pin number: the same on every board. */
+export function partPinBoardPoint(part: number, pin: number): Point {
+  const spec = BUS_HEADER_PARTS[part - 1]
+  if (spec === undefined) throw new Error(`anchors: the header has parts 1 and 2 (BUS_HEADER_PARTS), not ${part}`)
+  if (!Number.isInteger(pin) || pin < 1 || pin > 2 * spec.columns) throw new Error(`anchors: part ${part} has pins 1 to ${2 * spec.columns}, not ${pin}`)
+  const o = partOrigin(part)
+  return { x: round(o.x - (pin % 2 === 0 ? COLUMN_PITCH : 0)), y: round(o.y + (Math.ceil(pin / 2) - 1) * COLUMN_PITCH) }
 }
 
-/** Where one pin of one header part sits in the stack frame, by the part's own pin number. */
+/** Where one pin sits in the stack frame: the same on every board, whatever its width, since the boards share KiCad's west edge. */
 export function partPinStackPoint(part: number, pin: number): Point {
-  if (part !== 1 && part !== 2) throw new Error(`anchors: the header has parts 1 and 2 (BUS_HEADER_PARTS), not ${part}`)
-  const columns = BUS_HEADER_PARTS[part - 1].columns
-  if (!Number.isInteger(pin) || pin < 1 || pin > 2 * columns) throw new Error(`anchors: part ${part} has pins 1 to ${2 * columns}, not ${pin}`)
-  const column = Math.ceil(pin / 2) - 1 + (part === 2 ? partSpacingColumns() : 0)
-  return { x: round(firstColumnX() + column * COLUMN_PITCH), y: round(oddRowY() - (pin % 2 === 0 ? COLUMN_PITCH : 0)) }
+  const any = boardOutline(MIN_WIDTH)
+  return toStackFrame(partPinBoardPoint(part, pin), any, MODULE_FACING)
 }
 
 /** Where a bus pin (`BUS_PINS` numbering) sits in the stack frame. */
@@ -156,26 +174,25 @@ export const busPinStackPoint = (busPin: number): Point => {
 }
 
 /**
- * The header parts' poses in a module board's own frame: pin 1 at the part's pin-1 point, rotation 270, so the
- * footprint's columns (its +y) run to the board frame's -x, which is the stack frame's +x on a mirrored board.
+ * The header parts' rotation in a board's own frame: 0, the library's, columns running south from pin 1. Controller
+ * ruling (G361): both parts' column 1 at the north, so J38's audio inputs (its columns 1-6) sit across from J39's slow
+ * nets (VREF_A, POS, FSW) and J38's supplies (columns 13-14) across from J39's switched supplies (V_LED, V_MIDI), not
+ * its audio pins; with column 1 at the south, J38's inputs would sit across from V_LED and V_MIDI.
  */
-export const HEADER_ROTATION: QuarterTurn = 270
+export const HEADER_ROTATION: QuarterTurn = 0
 
 export function busHeaderPose(refs: readonly [string, string] = ["J38", "J39"]): readonly AnchorPose[] {
-  const board = stackOutline()
-  return refs.map((ref, i) => ({ ref, ...toBoardFrame(partPinStackPoint(i + 1, 1), board, MODULE_FACING), rotation: HEADER_ROTATION, side: "top" as const }))
+  return refs.map((ref, i) => ({ ref, ...partPinBoardPoint(i + 1, 1), rotation: HEADER_ROTATION, side: "top" as const }))
 }
 
-/** The four standoff holes in the stack frame, corner order top-left, top-right, bottom-right, bottom-left. */
+/** The four standoff holes in a module board's own frame, corner order (KiCad's view) top-west, top-east, low east, low west. */
 export function standoffHoles(): readonly { readonly ref: string; readonly at: Point; readonly corner: string }[] {
-  const b = stackOutline()
-  const i = HOLE_INSET.value
-  const at = (x: number, y: number): Point => ({ x: round(b.origin.x + x), y: round(b.origin.y + y) })
+  const c = holeColumns()
   return [
-    { ref: "MH1", at: at(i, TOP_HOLE_Y.value), corner: "top-left" },
-    { ref: "MH2", at: at(b.width - i, TOP_HOLE_Y.value), corner: "top-right" },
-    { ref: "MH3", at: at(b.width - i, LOW_HOLE_Y.value), corner: "low right" },
-    { ref: "MH4", at: at(i, LOW_HOLE_Y.value), corner: "low left" },
+    { ref: "MH1", at: { x: c.west, y: TOP_HOLE_Y.value }, corner: "top-west" },
+    { ref: "MH2", at: { x: c.east, y: TOP_HOLE_Y.value }, corner: "top-east" },
+    { ref: "MH3", at: { x: c.east, y: LOW_HOLE_Y.value }, corner: "low east" },
+    { ref: "MH4", at: { x: c.west, y: LOW_HOLE_Y.value }, corner: "low west" },
   ]
 }
 
@@ -190,10 +207,8 @@ export function placedPartPads(part: number, pose: AnchorPose): ReadonlyMap<numb
   for (const pad of children(parseSexpr(fs.readFileSync(file, "utf8")), "pad")) {
     const at = child(pad, "at")?.atoms ?? []
     const [x, y] = toBoard([Number(at[0]), Number(at[1])], [pose.x, pose.y], pose.rotation)
-    const p = toStackFrame({ x: round(x), y: round(y) }, stackOutline(), MODULE_FACING)
+    const p = toStackFrame({ x: round(x), y: round(y) }, boardOutline(MIN_WIDTH), MODULE_FACING)
     out.set(Number(pad.atoms[0]), p)
   }
   return out
 }
-
-const round = (v: number): number => Math.round(v * 1e6) / 1e6

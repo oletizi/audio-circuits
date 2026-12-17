@@ -19,7 +19,6 @@ import {
   AUDIO_DIRECTION, AUDIO_SUPPLIES, BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, NET_CLASSES, OWNER_ORDERING_WORDS, SWITCHED_CURRENT_SUPPLIES,
   busPinPlacement,
 } from "../../../circuits/h7-seed-stack/bus.ts"
-import { ESQ_BODY_LENGTH, MODULE_WIDTH, bodyGap, partSpacingColumns } from "../../../circuits/h7-seed-stack/layout/anchors.ts"
 import { neighbourPins } from "../../../tools/stack/bus-rules.ts"
 import type { BusLineClass } from "../../../tools/stack/bus-rules.ts"
 import { NET_DESCRIPTIONS } from "./descriptions.ts"
@@ -189,12 +188,13 @@ function sameSidePairs(): string {
   return list(pairs)
 }
 
-/** The two ESQ bodies end to end at the anchors' spacing (F-226 body lengths), to 0.1 mm. */
-function headerSpan(): string {
-  if (BUS_HEADER_PARTS.length !== 2) throw new Error("pinout render: the span note reads two header parts")
-  const [a, b] = BUS_HEADER_PARTS
-  return (ESQ_BODY_LENGTH.value(a.columns) + bodyGap(partSpacingColumns()) + ESQ_BODY_LENGTH.value(b.columns)).toFixed(1)
-}
+/**
+ * The span note's two figures as they stood at the owner's verdict (G360, 3915e0b0): the two ESQ bodies end to end at
+ * the in-line spacing of the time (36.07 + 2.03 + 81.79, F-226 body lengths) and the 108 module width. The approved
+ * drawing is bound to those bytes, so they are fixed here rather than read from `anchors.ts`, which G361 has since moved.
+ */
+const SPAN_AT_VERDICT = "119.9"
+const MODULE_WIDTH_AT_VERDICT = 108
 
 const list = (nets: readonly string[]): string =>
   nets.length <= 1 ? (nets[0] ?? "") : `${nets.slice(0, -1).join(", ")} and ${nets[nets.length - 1]}`
@@ -219,7 +219,7 @@ function noteLines(): readonly string[] {
     "Each USB data pair has ground on both sides: ground, signal, signal, ground.",
     "Input and output are read relative to the Seed (the controller's reading): no Seed input sits beside a Seed output, which would close a loop through the Seed's processing that can carry gain.",
     `On one side of the Seed, a stage's input still sits beside its own output on the opposite channel, across a relay or a level stage (crosstalk between channels, not a loop): ${sameSidePairs()}.`,
-    `End to end the two sockets span about ${headerSpan()} mm, wider than the ${MODULE_WIDTH.value} mm module board, so their poses are redone after this verdict; the facing ends assume the sockets sit in line or face each other.`,
+    `End to end the two sockets span about ${SPAN_AT_VERDICT} mm, wider than the ${MODULE_WIDTH_AT_VERDICT} mm module board, so their poses are redone after this verdict; the facing ends assume the sockets sit in line or face each other.`,
   ]
   if (lines.length !== NOTE_LINES) throw new Error(`pinout render: the note has ${lines.length} lines and NOTE_LINES says ${NOTE_LINES}; make them agree so the key clears it`)
   return lines

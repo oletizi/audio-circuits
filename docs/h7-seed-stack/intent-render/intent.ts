@@ -21,7 +21,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { BOARD_GEOMETRY_SOURCE, SEED_J1 } from "../../../circuits/h7-seed-stack/layout/board-geometry.ts"
-import { WASHER_KEEPOUT_DIAMETER, stackOutline } from "../../../circuits/h7-seed-stack/layout/anchors.ts"
+import { WASHER_KEEPOUT_DIAMETER, stackEnvelope } from "../../../circuits/h7-seed-stack/layout/anchors.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../../circuits/h7-seed-stack/layout/model-boards.ts"
 import { benchSeedOutline, benchSeedVolumes } from "../../../circuits/h7-seed-bench/layout/volumes.ts"
 import { benchSocketPoses, socketPad } from "../../../circuits/h7-seed-bench/layout/seed.ts"
@@ -29,7 +29,7 @@ import { placedCourtyards } from "../../../tools/pcb/board-outline.ts"
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
 
 const REPO = path.resolve(import.meta.dir, "../../..")
-const FRAME = stackOutline()
+const FRAME = stackEnvelope()
 const W = FRAME.width
 const H = FRAME.height
 

@@ -34,8 +34,8 @@ const esq = (rows: string): PartHeight => ({
 
 /** The bus header's footprints, which leave the far face by design. */
 export const STACK_THROUGH_FOOTPRINTS: readonly string[] = [
-  "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical",
-  "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical",
+  "Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical",
+  "Connector_PinSocket_2.54mm:PinSocket_2x32_P2.54mm_Vertical",
 ]
 
 /** The lead trim's bound past the far face (CR-SEED-LEAD-TRIM), for the laid-down parts' leads. */
@@ -54,8 +54,8 @@ export const STACK_PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
     below: TRIMMED,
     source: "vishay-s-series (Document 28515, 08-Sep-2025) p. 4: S472#47Z5UP6###R thickness 4.5 max.; laid flat it stands its thickness. Leads trimmed to 1.4",
   },
-  "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical": esq("20"),
-  "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical": esq("19"),
+  "Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical": esq("14"),
+  "Connector_PinSocket_2.54mm:PinSocket_2x32_P2.54mm_Vertical": esq("32"),
 }
 
 const DISC_5 = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
