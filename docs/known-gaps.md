@@ -5658,3 +5658,10 @@ signal pins sit at the end of its rows farthest from the digital socket, the aud
 digital side; on the digital socket the switching pins sit at the end farthest from the audio socket, the slow nets and
 supplies toward the audio side. Which ends are "farthest" depends on the two sockets' poses, which follow the pinout.
 The drafted pinout states the reading it used, so the owner can correct it at the verdict.
+
+**Added 2026-12-17, at the split pinout's verdict.** Shown the split pinout (docs/h7-seed-stack/bus-pinout/pinout.png,
+sha256 83fe67a7b19c5f16efc4993768dace86edea9eea80efbaf0b20b05bfbfa77cd3, at 13cb50ab), the owner asked, verbatim: *"is
+it accepted industry practice to pair different high frequency lines next to each other?"* Told that each USB pair had a
+ground on one side only (V_COIL beside the Seed's pair, the CC lines beside the panel socket's) where the usual connector
+pattern is ground, signal, signal, ground, and asked whether to put a ground on both sides of each USB pair, he
+answered, verbatim: *"yes"*. That drawing is not approved; the revised pinout goes back to him.
