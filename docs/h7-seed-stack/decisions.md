@@ -717,8 +717,9 @@ Who: controller rulings under plan 4's decisions 1, 3 and 4. The owner may rever
   ESQ, the stacking case. `bus.ts` keeps F-212's 3.5 A at 95 C, the lower figure, so CR-STACK-BUS's open note stays open
   on the mated pairing only.
 - **F-226 still offers at most 36 positions per row,** so the header stays two parts.
-- **Deferred.** The header pose and the standoff holes are left to Task 4, where they are placed clear of the controls
-  board's locked panel parts. Until then `busHeaderPose` refuses.
+- **Deferred.** The header pose and the standoff holes were left to Task 4, to be placed clear of the controls board's
+  locked panel parts. G356 set the controls board aside, so Task 4 chose them for the six module boards ("Anchors",
+  below), and `busHeaderPose` moved to `anchors.ts`.
 - **No red run on record.** In this task the module was written before its tests.
 
 Controls board depth, computed (plan 4 Task 2, `circuits/h7-seed-stack/layout/controls-depth.ts`)
@@ -804,3 +805,42 @@ Who: the owner's G357, as narrowed the same day. The figures and footprints belo
   rasterise to identical pixels. Each RECORD marks its page as awaiting the owner's verdict.
 - **After G357 the census finds nothing over 13.6** on the five boards that may go in any order. The tallest left is the
   13.0 electrolytic.
+- **The two pages were approved** by the owner on 2026-12-16 (`docs/schematic/verdicts.md`).
+
+Anchors (plan 4 Task 4, `circuits/h7-seed-stack/layout/anchors.ts`, `board-geometry.ts`)
+
+Who: controller rulings, for the six module boards alone (G356). When the controls board is taken up again, it is laid out
+around these, or they move on all six boards and the six go back to the owner.
+
+- **The two ESQ parts sit 21 columns apart** (pin 1 to pin 1, 53.34). F-226 gives the body's length as 2.54 x positions
+  + 0.51. So at 20 columns the bodies overlap by 0.51, and at 21 they are 2.03 apart. Every pin stays on one 0.1 in grid.
+  - Cost if wrong: none to the circuit. The extender's and the rig's connectors must take the empty column.
+- **The header lies along the top edge.**
+  - Its body's centre line is 5.0 in from the edge, the bench's hole inset (CR-BENCH-MOUNTING). The body runs
+    2.525-7.475 from the edge.
+  - The pad span (99.06) is centred on the width. Column 1 is on the panel's left, seen from the front.
+  - Each board is turned to face away from the panel, so in its own KiCad frame J38 is at (114.28, 6.27) and J39 at
+    (60.94, 6.27), both at rotation 270 on the top face. The odd row is 6.27 from the edge and the even row 3.73.
+  - Why the top edge: the released panel's lowest parts (the footswitches and LEDs, y 104 in `arrangement.ts`) reach
+    into a strip along the bottom edge. Its highest (MIDI and USB, y 27.5) stand about 11 below the top strip. That is a
+    reason for the choice, not a check that the controls board clears it.
+  - Cost if wrong: if the controls board cannot take the header here, the six boards' anchors move and are placed again.
+- **Four standoff holes**, MH1-MH4, at the corners, 5.0 in from both edges (the bench's CR-BENCH-MOUNTING).
+  - The set is symmetric, so it reads the same from either face.
+  - Each is KiCad's `MountingHole_3.2mm_M3`, from the bench's project library (a byte-for-byte copy), written as a
+    board-only footprint.
+  - Each carries G312's 7.0 washer keep-out on both faces. An M3 spacer's 5.5 hex sits inside it.
+  - The header's body clears every keep-out.
+  - Cost if wrong: a corner part placed against a hole moves, once the controls board is laid out.
+- **The bench's library** is named in each board's `fp-lib-table`. `drafted/h7-seed-stack/tools/fp-lib-table.sh`
+  prints every board's table, and each board's `repair/tools/fp-lib-table.sh` calls it. The replays write the tables
+  again and require them byte-identical. No page changes.
+- **Every other part is parked below the outline** for the placer (Task 6). DRC's remaining errors are each in a named
+  class (`integration/circuits/h7-seed-stack-boards-populated.test.ts`):
+  - a parked part's copper at the edge;
+  - the TO-92's own pads (Task 5's `.kicad_dru`);
+  - findings between two parked parts.
+
+  A finding that names an anchor fails.
+- **No red run on record.** The modules were written before their tests. Each test's negative control was run and
+  fails: one part moved a pitch, one part turned a half turn, and J38 moved a pitch on the committed power board.

@@ -1,21 +1,9 @@
 #!/bin/sh
-# Print the h7-seed-stack-io project's fp-lib-table: the stack's project footprint library, `h7_seed_stack`
-# (circuits/h7-seed-stack/footprints.pretty, which since G357 holds the laid-down disc io C87 stands on; CR-STACK-PANEL-PARTS and
-# `circuits/h7-seed-stack/laid-down.ts`), named IN PLACE in
-# the repository by a path relative to the drafted directory. Copied from the bench's
-# (`drafted/h7-seed-bench/h7-seed-bench/repair/tools/fp-lib-table.sh`) with the library changed. The pages' Footprint
-# fields (`write-footprints.ts`) resolve through it. Copied from the controls board's (G357). The
-# shared `drafted/h7-seed-stack/tools/board-repair.sh` runs this when the board has it: the author run writes the
-# committed table with it; the replay writes it again and requires the two byte-identical.
+# Print the h7-seed-stack-io project's fp-lib-table: h7_seed_stack for the laid-down disc io C87 stands on (G357; circuits/h7-seed-stack/laid-down.ts), and h7_seed_bench for the standoff holes' MountingHole_3.2mm_M3 (plan 4 Task 4). The shared
+# `drafted/h7-seed-stack/tools/fp-lib-table.sh` prints it; `board-repair.sh` runs this, the author run writing the committed
+# table and the replay requiring the two byte-identical.
 #
 # usage: sh fp-lib-table.sh > fp-lib-table
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
-drafted="$(cd "$here/../.." && pwd)"
-rel="../../../circuits/h7-seed-stack/footprints.pretty"
-[ -d "$drafted/$rel" ] || { echo "fp-lib-table.sh: $rel does not exist from $drafted" >&2; exit 1; }
-tab="$(printf '\t')"
-printf '(fp_lib_table\n%s(version 7)\n' "$tab"
-printf '%s(lib (name "h7_seed_stack")(type "KiCad")(uri "${KIPRJMOD}/%s")(options "")(descr "project footprint library, %s"))\n' \
-  "$tab" "$rel" "${rel#../../../}"
-printf ')\n'
+exec sh "$here/../../../tools/fp-lib-table.sh" h7_seed_stack h7_seed_bench

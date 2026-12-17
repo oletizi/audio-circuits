@@ -6,12 +6,13 @@
  * Two independent checks per board, as for the bench: KiCad's schematic parity against the pages, and the model check
  * (`boardAgainstModel`) against the stack's model, by connectivity.
  *
- * WHAT DRC IS NOT YET HELD TO. Until Task 4 draws the outline and Task 6 places the parts, every footprint sits at the
- * board origin with no outline. So beyond parity, each error DRC reports is put in one of three named classes and held
- * there: the missing outline; a finding between two pads of ONE footprint (the TO-92's own 0.22 pad gap and 0.15 ring,
- * which the bench's G339 rules judge by the footprint's geometry, and which this stack's `.kicad_dru` takes up with the
- * routing criteria of Task 5); and a finding between TWO footprints, which only placement can settle. A finding in none
- * of them fails.
+ * WHAT DRC IS NOT YET HELD TO. Task 4 drew the outline, locked the header (J38, J39) and added the standoff holes
+ * (MH1-MH4, board-only footprints); until Task 6 places the parts, every other footprint is parked below the outline. So
+ * beyond parity, each error DRC reports is put in one of three named classes and held there: a parked footprint's copper
+ * at the board edge; a finding between two pads of ONE footprint (the TO-92's own 0.22 pad gap and 0.15 ring, which the
+ * bench's G339 rules judge by the footprint's geometry, and which this stack's `.kicad_dru` takes up with the routing
+ * criteria of Task 5); and a finding between TWO footprints, which only placement can settle. A finding in none of them
+ * fails, and so does any finding that names an anchor.
  */
 import { afterAll, describe, expect, test } from "bun:test"
 import fs from "node:fs"
@@ -42,10 +43,17 @@ function footprintOf(description: string): string | undefined {
   return /^Footprint (\S+)$/.exec(description)?.[1] ?? / of (\S+)$/.exec(description)?.[1]
 }
 
+/** The footprints Task 4 locks or adds on every board: the header's two parts and the four standoff holes. */
+const ANCHORS = new Set(["J38", "J39", "MH1", "MH2", "MH3", "MH4"])
+
 /** Which named class an error is in, or undefined when it is in none. */
-export function errorClass(v: ReportItem): "outline" | "within-footprint" | "between-footprints" | undefined {
-  if (v.type === "invalid_outline") return "outline"
-  const refs = (v.items ?? []).map((i) => footprintOf(i.description))
+export function errorClass(v: ReportItem): "parked-at-edge" | "within-footprint" | "between-footprints" | undefined {
+  const items = (v.items ?? []).map((i) => i.description)
+  const refs = items.map((d) => footprintOf(d))
+  if (refs.some((r) => r !== undefined && ANCHORS.has(r))) return undefined
+  if (v.type === "copper_edge_clearance" && items.length === 2 && items.some((d) => d.endsWith("on Edge.Cuts"))) {
+    return refs.some((r) => r !== undefined) ? "parked-at-edge" : undefined
+  }
   if (refs.length === 0 || refs.length > 2 || refs.some((r) => r === undefined)) return undefined
   // One item (a pad's own ring) or two of one footprint is within it; two footprints is between them.
   return refs.length === 1 || refs[0] === refs[1] ? "within-footprint" : "between-footprints"
@@ -72,10 +80,10 @@ for (const board of LAID_OUT_BOARDS) {
       expect(boardAgainstModel(pcb, network, STACK_DESIGNATORS, refs, STACK_MODEL_CONTEXT)).toEqual({
         missingParts: [], extraParts: [], footprintMismatches: [], missingPads: [], extraPads: [], padNetMismatches: [], ncConnected: [], exemptPadsNetted: [],
       })
-      // Not vacuous: every model part is on the board and nothing else is (no standoff holes until Task 4), and every
+      // Not vacuous: every model part is on the board and nothing else is but the four standoff holes (Task 4), and every
       // numbered pad carries a net.
       const footprints = readBoardFootprints(pcb)
-      expect(footprints.map((f) => f.ref).sort()).toEqual([...refs].sort())
+      expect(footprints.map((f) => f.ref).sort()).toEqual([...refs, "MH1", "MH2", "MH3", "MH4"].sort())
       expect(footprints.flatMap((f) => f.pads.filter((p) => p.number !== "" && p.net === "").map((p) => `${f.ref}.${p.number}`))).toEqual([])
     })
 
@@ -97,7 +105,7 @@ for (const board of LAID_OUT_BOARDS) {
       expect(r.schematicParity).toEqual([])
       const errors = r.violations.filter((v) => v.severity === "error")
       expect(errors.filter((v) => errorClass(v) === undefined).map((v) => `${v.type}: ${v.description}`)).toEqual([])
-      expect(errors.filter((v) => errorClass(v) === "outline").length).toBe(1)
+      expect(errors.filter((v) => v.type === "invalid_outline")).toEqual([])
       expect(errors.filter((v) => errorClass(v) === "within-footprint" && !WITHIN_FOOTPRINT_TYPES.has(v.type)).map((v) => v.type)).toEqual([])
     }, 180000)
 
@@ -114,7 +122,8 @@ for (const board of LAID_OUT_BOARDS) {
     }, 60000)
 
     test("every footprint on the board has a sourced height, and none is listed that the board lacks", () => {
-      const onBoard = [...new Set(readBoardFootprints(pcb).map((f) => f.fpid))].sort()
+      // The standoff holes stand nothing: the spacer through each is the standoff itself (`frame.ts` STANDOFF).
+      const onBoard = [...new Set(readBoardFootprints(pcb).filter((f) => !/^MH\d$/.test(f.ref)).map((f) => f.fpid))].sort()
       const heights = heightsOf(board)
       expect(Object.keys(heights).sort()).toEqual(onBoard)
       for (const h of Object.values(heights)) expect(h.source.length).toBeGreaterThan(20)

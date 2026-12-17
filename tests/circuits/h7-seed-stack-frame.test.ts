@@ -7,7 +7,7 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import { PANEL_CASE } from "../../circuits/h7-seed-stack/panel/case.ts"
 import {
-  BOARD_THICKNESS, ESQ_14, STANDOFF, busHeaderPose, heightLimit, insertionAt, outline, pitch, pitchRange, toBoardFrame, toStackFrame,
+  BOARD_THICKNESS, ESQ_14, STANDOFF, heightLimit, insertionAt, outline, pitch, pitchRange, toBoardFrame, toStackFrame,
 } from "../../circuits/h7-seed-stack/layout/frame.ts"
 import { footprintFilePath } from "../../lib/kicad/footprint-pads.ts"
 import { defaultFootprintDir, defaultKicadCli } from "../../lib/kicad/install.ts"
@@ -63,9 +63,5 @@ describe("the stack frame", () => {
       expect(drills.length).toBe(part.columns * 2)
       for (const d of drills) expect(d).toBeGreaterThan(ESQ_14.tailSquare.value * Math.SQRT2)
     }
-  })
-
-  test("the bus header's pose is refused until the controls board's parts are locked", () => {
-    expect(() => busHeaderPose()).toThrow(/plan 4 Task 4/)
   })
 })

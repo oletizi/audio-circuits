@@ -73,3 +73,19 @@ board (`tests/fixtures/pcb/pt2399-core-empty`'s bytes). It is unplaced and has n
 - `pcb-board.json` names the model module `circuits/h7-seed-stack/layout/model-boards/seed.ts`.
 - `model-partition.json` is the model's partition.
 - `integration/circuits/h7-seed-stack-boards-populated.test.ts` holds the board to the model and to the pages.
+
+## Anchors (plan 4 Task 4)
+
+`make pcb-geometry` wrote the stack's shared geometry onto `h7-seed-stack-seed.kicad_pcb`, from
+`circuits/h7-seed-stack/layout/board-geometry.ts` (`pcb-board.json` names it):
+
+- the 129.5 x 106 outline;
+- the header's two parts, J38 and J39, locked along the top edge;
+- MH1-MH4, the standoff holes, at the corners with G312's washer keep-outs.
+
+Every other part is parked below the outline for the placer. The rulings are in `docs/h7-seed-stack/decisions.md`,
+"Anchors", and `integration/circuits/h7-seed-stack-anchors.test.ts` holds this board to them.
+
+The holes' footprint comes from the bench's project library, so the `fp-lib-table` names `h7_seed_bench`. It is
+printed by `repair/tools/fp-lib-table.sh`, through the stack's shared `drafted/h7-seed-stack/tools/fp-lib-table.sh`. The
+replay writes it again, requires it byte-identical, and still reaches every page's sha256. No page changed.

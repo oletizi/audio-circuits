@@ -2,8 +2,11 @@
   "basename": "h7-seed-stack-io",
   "fabFloor": "../../h7-seed-bench/h7-seed-bench/route-fab-floor.txt",
   "projectLibraries": {
-    "h7_seed_stack": "../../../circuits/h7-seed-stack/footprints.pretty"
+    "h7_seed_stack": "../../../circuits/h7-seed-stack/footprints.pretty",
+    "h7_seed_bench": "../../../circuits/h7-seed-bench/footprints.pretty"
   },
   "model": "../../../circuits/h7-seed-stack/layout/model-boards/io.ts",
-  "modelBoard": "io"
+  "modelBoard": "io",
+  "geometry": "../../../circuits/h7-seed-stack/layout/board-geometry.ts",
+  "geometryBoard": "io"
 }

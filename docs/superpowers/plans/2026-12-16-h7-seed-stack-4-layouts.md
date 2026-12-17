@@ -277,7 +277,7 @@ Plus `circuits/h7-seed-stack/layout/heights.ts`, with every footprint's height o
   controls board takes the header on its back. Every other board takes the ESQ's socket on the front and its tails out
   of the back.
 
-- [ ] **Step 1:** Write the failing tests:
+- [x] **Step 1:** Write the failing tests:
   - each pose recomputed from `arrangement.ts`;
   - the quarter-turn negative control (Review Focus 3);
   - the header clear of every locked footprint on both faces;
@@ -285,7 +285,19 @@ Plus `circuits/h7-seed-stack/layout/heights.ts`, with every footprint's height o
   - every board's header and standoffs at the frame's coordinates.
 
   Implement, then `make pcb-geometry` per board. Expect PASS.
-- [ ] **Step 2:** Record the rulings. Commit and push.
+- [x] **Step 2:** Record the rulings. Commit and push.
+
+*Done for the six module boards (G356). The controls board's anchors and J19 are not done.*
+
+- **The rulings** are in `decisions.md`, "Anchors":
+  - the header along the top edge, the two ESQ parts 21 columns apart;
+  - the four M3 holes at the corners, 5.0 in.
+- **Every board carries the same geometry,** written by `make pcb-geometry` from `layout/board-geometry.ts`.
+  `integration/circuits/h7-seed-stack-anchors.test.ts` reads each committed board back: every header pad lands on the
+  frame's point to 0.01.
+- **Negative controls:** a part moved a pitch, a part turned a half turn, and J38 moved a pitch on a committed board.
+  Each fails.
+- **The red run:** none is recorded; the modules came before their tests.
 
 ### Task 5: Criteria per board, reviewed and owner-approved
 

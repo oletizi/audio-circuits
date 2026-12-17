@@ -102,12 +102,4 @@ export function toStackFrame(p: Point, board: { readonly origin: Point; readonly
   return { x: round(x + board.origin.x), y: round(p.y + board.origin.y) }
 }
 
-/**
- * The bus header's pose in the stack frame. It is placed clear of the controls board's locked panel parts (plan 4 Task 4)
- * and is refused until then, so nothing is laid out on a guessed position.
- */
-export function busHeaderPose(): never {
-  throw new Error("frame: the bus header's pose is set by plan 4 Task 4, clear of the controls board's locked panel parts; it is not defaulted")
-}
-
 const round = (v: number): number => Math.round(v * 1e6) / 1e6

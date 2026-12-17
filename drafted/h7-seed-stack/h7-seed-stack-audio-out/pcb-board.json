@@ -1,7 +1,11 @@
 {
   "basename": "h7-seed-stack-audio-out",
   "fabFloor": "../../h7-seed-bench/h7-seed-bench/route-fab-floor.txt",
-  "projectLibraries": {},
+  "projectLibraries": {
+    "h7_seed_bench": "../../../circuits/h7-seed-bench/footprints.pretty"
+  },
   "model": "../../../circuits/h7-seed-stack/layout/model-boards/audio-out.ts",
-  "modelBoard": "audio_out"
+  "modelBoard": "audio_out",
+  "geometry": "../../../circuits/h7-seed-stack/layout/board-geometry.ts",
+  "geometryBoard": "audio_out"
 }
