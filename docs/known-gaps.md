@@ -5634,3 +5634,20 @@ What it binds:
   it, nothing stands over the part.
 - Taller standoffs, with socket extenders for the ESQ, are an accepted remedy if a part needs more height than the gap.
   The ESQ -14 alone seats up to a 17.96 standoff (`pitchRange`).
+
+### G360 - OWNER DECISION, 2026-12-17: the h7 Seed stack's bus is split by function, audio on one socket
+
+Shown that the bus header's second socket begins at column 21 only because Samtec's ESQ stops at 36 positions per row,
+so the audio socket J38 carries USB data, USB-C CC, VBUS, the USB shield and the expression nets beside its audio pins,
+the owner, verbatim: *"why are the switching pins on the same connector as the audio pins. this super dumb"*. Asked
+whether to draft a pinout split by function (an audio socket carrying the audio nets, their grounds and the audio
+supplies; a digital socket carrying everything else) and bring it back for a verdict, he answered, verbatim: *"yes"*.
+
+What it binds:
+
+- `circuits/h7-seed-stack/bus.ts` is redrafted so that no switching net, and no net that is not audio, an audio supply
+  or ground, is on the audio socket. The bus rules gain that as a check on the part each pin is on.
+- G349's approval and G350's "leave the bus as-is" do not hold for the new pinout. It goes to the owner for a verdict
+  as a drawing, as G349's did.
+- Every stack page that draws the header changes with it and goes back for a verdict.
+- The layout work of plan 4 Task 5 waits for the new pinout: every zone and the header arrangement depend on it.
