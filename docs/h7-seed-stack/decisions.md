@@ -476,9 +476,11 @@ Decisions 1-11 of the plan, as ruled
 4. Controls has three pages: `panel`, `connectors` (the nine panel jacks and sockets moved from power, bypass and io), and
    `bus`.
 5. Designators: the stack takes the bench's map, gives the moved panel parts back the box version's numbers (J3, J4-J7,
-   RV5-RV10, SW1-SW8, J16-J18), and numbers the header parts J38 (2 x 20) and J39 (2 x 19) on every board, so a part keeps
+   RV5-RV10, SW1-SW8, J16-J18), and numbers the header parts J38 and J39 on every board (2 x 20 and 2 x 19 when ruled; since G360, J38 the audio socket at
+   2 x 10 and J39 the digital socket at 2 x 30), so a part keeps
    its designator on every page it appears. Where: `circuits/h7-seed-stack/drawing/designators.ts`.
-6. Header symbols: `Connector_Generic:Conn_02x20_Odd_Even` and `Conn_02x19_Odd_Even`, pins numbered as the model numbers the
+6. Header symbols: `Connector_Generic:Conn_02x20_Odd_Even` and `Conn_02x19_Odd_Even` when ruled; since G360
+   `Conn_02x10_Odd_Even` and `Conn_02x30_Odd_Even`, pins numbered as the model numbers the
    header.
 7. The jack sleeve-normal pin (SN) is dropped from the ACJS-MV-5. Ruled and placed in "Plan 2 decisions on how the panel
    parts are drawn" above; `STACK_REPRESENTATION_CHANGES` in `circuits/h7-seed-stack/panel-parts.ts`.
@@ -904,6 +906,12 @@ around these, or they move on all six boards and the six go back to the owner.
   fails: one part moved a pitch, one part turned a half turn, and J38 moved a pitch on the committed power board.
 
 Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and the reviewer's findings)
+
+**SUPERSEDED IN PART BY G360 (2026-12-17).** The bus is split by function: J38 is the audio socket (2 x 10) and J39 the
+digital socket (2 x 30), and every column reference below (the boundary at columns 13/14, USB data at columns 14-16,
+J38 carrying VREF_A, the header strip's contents and every zone placed against them) describes the old 2 x 20 / 2 x 19
+header. The header arrangement and every zone are redrafted on the new pinout once the owner has given it a verdict;
+until then these rulings record what was decided on the old header and bind nothing on the new one.
 
 - **The Seed board's sockets are locked** at the drafter's proposed pose: J1 at (50.0, 27.24), rotation 90. J2 follows
   at (98.26, 12.0), rotation 270, by the bench's `benchSocketPoses`, and `checkBenchSocketPair` holds the pair. The
