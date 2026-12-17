@@ -8,7 +8,7 @@
  * - the bus header's two parts, J38 and J39, locked at `busHeaderPose`;
  * - MH1-MH4, the standoff holes, board-only footprints at `standoffHoles`, each with the 7.0 washer keep-out of owner
  *   decision G312 on both faces, as the bench board's;
- * - the other parts parked below the board for the placer.
+ * - the other parts parked 10 below the board for the placer.
  *
  * The shape is the bench's `circuits/h7-seed-bench/layout/board-geometry.ts`, read, not imported.
  */
@@ -18,6 +18,9 @@ import { LAID_OUT_BOARDS, type LaidOutBoard } from "./model-boards.ts"
 import { MODULE_FACING, MOUNTING_HOLE_FOOTPRINT, WASHER_KEEPOUT_DIAMETER, busHeaderPose, stackOutline, standoffHoles } from "./anchors.ts"
 
 const WHERE = "circuits/h7-seed-stack/layout/board-geometry.ts"
+
+/** How far below the outline the unplaced parts are parked: clear of the edge, the holes and their washer keep-outs. */
+const PARK_BELOW = 10
 
 const HOLE_REASON = "a drilled M3 hole for a stack standoff (plan 4 decision 5, docs/h7-seed-stack/decisions.md \"Anchors\"): board hardware with no schematic symbol"
 
@@ -56,7 +59,9 @@ export function moduleGeometry(board: LaidOutBoard): BoardGeometry {
     holes: [],
     boardOnlyFootprints: holes,
     parkFirst: [],
-    parkOrigin: { x: 0, y: height },
+    // 10 below the outline, not on it (the bench's): a part parked against the edge comes within the 2 mm courtyard rule
+    // (G315) of MH3 and MH4, which is a finding about the parking, not the layout.
+    parkOrigin: { x: 0, y: height + PARK_BELOW },
   }
 }
 
