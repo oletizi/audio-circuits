@@ -844,3 +844,10 @@ around these, or they move on all six boards and the six go back to the owner.
   A finding that names an anchor fails.
 - **No red run on record.** The modules were written before their tests. Each test's negative control was run and
   fails: one part moved a pitch, one part turned a half turn, and J38 moved a pitch on the committed power board.
+
+Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and the reviewer's findings)
+
+- **The Seed board's sockets are locked** at the drafter's proposed pose: J1 at (50.0, 27.24), rotation 90. J2 follows
+  at (98.26, 12.0), rotation 270, by the bench's `benchSocketPoses`, and `checkBenchSocketPair` holds the pair. The
+  reviewer recomputed the pose and the Seed's three volumes. Written by `layout/board-geometry.ts` (`SEED_J1`).
+  - Cost if wrong: the Seed's zone and volumes move with it, and the Seed board is placed again.

@@ -15,6 +15,8 @@
 import type { BoardGeometry, GeometryPoint } from "../../../tools/pcb/board-geometry.ts"
 import { toBoardFrame } from "./frame.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "./model-boards.ts"
+import { benchSocketPoses, checkBenchSocketPair } from "../../h7-seed-bench/layout/seed.ts"
+import type { AnchorPose } from "../../../tools/pcb/board-geometry.ts"
 import { MODULE_FACING, MOUNTING_HOLE_FOOTPRINT, WASHER_KEEPOUT_DIAMETER, busHeaderPose, stackOutline, standoffHoles } from "./anchors.ts"
 
 const WHERE = "circuits/h7-seed-stack/layout/board-geometry.ts"
@@ -35,7 +37,20 @@ function circumscribed(cx: number, cy: number, r: number): readonly GeometryPoin
   return [...ring, first]
 }
 
-/** One module board's geometry. Every board's is the same; the board name only labels it. */
+/**
+ * Controller ruling (plan 4 Task 5, decisions.md "Task 5 rulings"): the Seed board's sockets. J1's pose is the Task 5
+ * drafter's proposal, checked by the reviewer; J2 follows from it by the bench's own `benchSocketPoses`, and the pair is
+ * held by `checkBenchSocketPair` before anything is returned. The Seed's USB end lies toward the board's west edge.
+ */
+export const SEED_J1 = { x: 50.0, y: 27.24, rotation: 90, side: "top" } as const
+
+function seedSockets(): readonly AnchorPose[] {
+  const pair = benchSocketPoses(SEED_J1)
+  checkBenchSocketPair(pair, `${WHERE} seedSockets`)
+  return (["J1", "J2"] as const).map((ref) => ({ ref, x: pair[ref].x, y: pair[ref].y, rotation: pair[ref].rotation, side: pair[ref].side }))
+}
+
+/** One module board's geometry. Every board's is the same but the Seed board's, which also locks the Seed's sockets. */
 export function moduleGeometry(board: LaidOutBoard): BoardGeometry {
   const frame = stackOutline()
   const { width, height } = frame
@@ -46,7 +61,7 @@ export function moduleGeometry(board: LaidOutBoard): BoardGeometry {
   return {
     outline: [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height }, { x: 0, y: 0 }],
     cutouts: [],
-    anchors: busHeaderPose(),
+    anchors: [...busHeaderPose(), ...(board === "seed" ? seedSockets() : [])],
     // As the bench's: pads allowed in the area and top-side footprints left to the hole's courtyard (`aroundHoleOn`), since a
     // rule area forbidding them rejects the hole it surrounds (tools/pcb/board-geometry.ts KeepoutSpec).
     keepouts: holes.map((m) => ({

@@ -114,7 +114,8 @@ describe("every module board's geometry", () => {
     for (const board of LAID_OUT_BOARDS) {
       const g = BOARD_GEOMETRY_SOURCE[board]
       expect(g.outline).toEqual([{ x: 0, y: 0 }, { x: 129.5, y: 0 }, { x: 129.5, y: 106 }, { x: 0, y: 106 }, { x: 0, y: 0 }])
-      expect(g.anchors).toEqual(POSES)
+      expect(g.anchors.slice(0, 2)).toEqual([...POSES])
+      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 50, 27.24, 90], ["J2", 98.26, 12, 270]] : [])
       expect(g.boardOnlyFootprints.map((h) => [h.ref, h.x, h.y])).toEqual(standoffHoles().map((h) => {
         const p = toBoardFrame(h.at, BOARD, MODULE_FACING)
         return [h.ref, p.x, p.y]
