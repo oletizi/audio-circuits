@@ -5558,3 +5558,17 @@ What it binds: plan 3 decision 6 left the width unfixed until this verdict; it i
 width the arranger placed (`circuits/h7-seed-stack/panel/arrangement.ts`), and the positions there are the panel's.
 What it does not bind: the criteria's open questions Q1-Q6, and the paper check of the printed bars, both still his.
 
+### G356 - OWNER DECISION, 2026-12-16: the h7 Seed stack's controls board is set aside
+
+**Their words, verbatim:**
+
+> *"stop screwing around with the control board. we’’ll deal with it later. I don’t care about it yet"*
+
+Said in answer to plan 4 Task 2's finding (commit cab2c18c) that no one panel-to-board distance seats every controls-board
+part (pots and DC jack 8.4-8.5 behind the panel, 1/4 in jacks and buttons about 24), and its question whether to wire the
+pots and DC jack, use two controls boards, or re-choose the pots.
+
+What it binds: plan 4 lays out the other six boards (power, bypass, audio in, audio out, I/O, Seed) without the controls
+board. The depth question stays open and is not raised again unprompted. The bus header and standoff poses are chosen
+for the six boards alone, so the controls board must later be laid out around them.
+

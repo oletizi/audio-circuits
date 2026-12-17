@@ -191,17 +191,34 @@ For each direct item in `PANEL_INVENTORY`, the task records, from the part front
 the standoff length, and with it the spacer for each part that needs one. If it is empty, it names the parts that do not
 overlap.
 
-- [ ] **Step 1:** Write the failing tests:
+- [x] **Step 1:** Write the failing tests:
   - every direct item has a cited range;
   - the intersection of synthetic ranges, including an empty one, which names the parts;
   - the real outcome is computed, not typed.
 
   Implement.
-- [ ] **Step 2:**
+- [x] **Step 2:**
   - **If the intersection is not empty:** record the distance and the standoffs in `decisions.md` (it closes "OPEN for
     the controls-board layout"). Commit and push.
   - **If it is empty:** stop. Put the parts and figures to the owner with the options in decision 6, and record his
     answer verbatim in `docs/known-gaps.md` before any controls-board task goes on. The other six boards do not wait.
+
+*Done; stopped for the owner.*
+
+- **The figures** (in `decisions.md`, "Controls board depth, computed"): the pots and DC jack seat at 8.4-8.5 behind the
+  panel, and the 1/4 in jacks and buttons at about 24. No one distance seats them all.
+- **The owner, G356:** *"stop screwing around with the control board. we'll deal with it later. I don't care about it
+  yet"*.
+
+**Amendment (G356).** Tasks 3-7 cover the six module boards: power, bypass, audio in, audio out, I/O and Seed. The
+controls board is set aside:
+
+- **Its parts:** Task 4's controls-board anchors and J19 are not done.
+- **The header and standoffs:** their poses are chosen for the six boards alone.
+- **Cross-board checks:** Task 7 runs over six boards.
+
+When the owner takes the controls board up again, it is laid out around the shared header and standoffs, or those move
+on all six boards and the six go back to him.
 
 ### Task 3: The eight boards populated from their pages
 
