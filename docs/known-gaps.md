@@ -5601,3 +5601,16 @@ standing (Recommended)"*, the option described as *"Use KEMET's current 7.62 mm 
 C87. The audio-in page is untouched; only the power and io pages change."*
 
 So only power U2 and io C87 are laid down, and only the power and io pages change.
+
+### G358 - OWNER DECISION, 2026-12-16: the h7 Seed stack's module boards need not share one outline
+
+Shown the six module boards' placement zones on plan 4's common 129.5 x 106 outline (decision 1, a controller's
+choice), the owner, verbatim: *"that board size seems massive. I have a hard time believing that each board needs to be
+that large. The boards don't actually need to be the same size, they just need to share a physical interface"*.
+
+What it binds:
+
+- Plan 4's decision 1 (one outline for every board) is reversed. Each board is sized to its own parts.
+- What every board shares is the physical interface: the bus header's pose and the standoff holes. The other boards
+  must still fit within the panel's width and the rails' aperture.
+- The Task 5 criteria drawn on the common outline go back through the drafter and reviewer for the new outlines.
