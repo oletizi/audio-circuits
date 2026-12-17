@@ -7,7 +7,7 @@
  * bus net; a reserved pin is NC. A board that does not use a bus net still passes it through, so every bus net is a port of
  * every board (a header pin is that net's only pin there, and the model refuses a floating net that is not a port).
  *
- * Header footprints: KiCad's `Connector_PinSocket_2.54mm` 2x15 (audio) and 2x31 (digital) vertical sockets, the 2-row 2.54 mm
+ * Header footprints: KiCad's `Connector_PinSocket_2.54mm` 2x14 (audio) and 2x32 (digital) vertical sockets, the 2-row 2.54 mm
  * through-hole socket of the right column count; the library has no Samtec stackthrough body, so the footprint stands for
  * the pad field (CR-STACK-BUS in docs/h7-seed-stack/decisions.md records the substitution).
  */
@@ -23,7 +23,7 @@ import { h7SeedStack } from "./stack.ts"
  * connector of the part's column count, whose pins on disk are numbered 1.. as the model numbers the part's pins and the
  * socket footprint its pads (held by integration/circuits/h7-seed-stack-drawing.test.ts).
  */
-const HEADER_SYMBOLS: readonly string[] = ["Connector_Generic:Conn_02x15_Odd_Even", "Connector_Generic:Conn_02x31_Odd_Even"]
+const HEADER_SYMBOLS: readonly string[] = ["Connector_Generic:Conn_02x14_Odd_Even", "Connector_Generic:Conn_02x32_Odd_Even"]
 
 /** Pin n of part `part` is pad n: the socket's pins and pads are numbered alike. */
 function headerPart(part: number): PartSpec {

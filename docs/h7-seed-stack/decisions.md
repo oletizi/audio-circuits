@@ -250,16 +250,21 @@ Why, and what was read where:
   or timed out). It gives 2.54 mm pitch, row option -D double row, 01 thru 36 pins per row, and lists lead style -14 as
   the "PC/104 J1/P1 'Stackthrough' Connectors" part (ESQ-132-14-G-D). Its current rating table gives, with six positions
   (2 x 3) powered, 6.9 A at 20 C down to 3.5 A at 95 C ambient; the 95 C row is the figure used.
-- Two parts, split by function (G360): J38, ESQ-115-14-G-D (2 x 15), the audio socket, and J39, ESQ-131-14-G-D
-  (2 x 31), the digital socket (`BUS_HEADER_PARTS`). Each is the least column count the rules allow for its contents
-  (the test computes both), and each is within F-212's 36 per row. Bus pins are numbered across the parts, J38's 1-30
-  first and J39's 31-92 after, each part numbering its own pins from 1 (`busPinPlacement`). **The gap between the parts
+- Two parts, split by function (G360): J38, ESQ-114-14-G-D (2 x 14), the audio socket, and J39, ESQ-132-14-G-D
+  (2 x 32), the digital socket (`BUS_HEADER_PARTS`). Each is the least column count the rules allow for its contents
+  (the test computes both), and each is within F-212's 36 per row. Bus pins are numbered across the parts, J38's 1-28
+  first and J39's 29-92 after, each part numbering its own pins from 1 (`busPinPlacement`). **The gap between the parts
   is not adjacency:** `neighbourPins` stops at the part, so every rule that needs a neighbour (a ground beside an audio
   or USB data pin, no switching beside audio) finds it on the pin's own part or not at all.
-  - **Unconfirmed: whether ESQ is sold at 15 and 31 positions per row in the -14 lead style.** F-212 lists 01 thru 36,
+  - **Unconfirmed: whether ESQ is sold at 14 positions per row in the -14 lead style.** F-212 names ESQ-132-14-G-D
+    itself as its PC/104 example, so 32 is attested by the sheet; 14 is not. F-212 lists 01 thru 36,
     and (as the round 2 reviewer quotes it; not re-read by this writer) "Some lengths, styles and options are
     non-standard, non-returnable". Cost if wrong: a part of the next stocked length with its end pins reserved, or a
     re-sized pinout; the footprints and every drawn page change either way.
+  - **End to end the two sockets span about 119.9 mm, wider than the 108 mm module board** (F-226 body lengths 36.07
+    and 81.79 at `partSpacingColumns`' 2.03 mm gap, `layout/anchors.ts`; the drawing computes it). Their poses on the
+    boards are redone after this pinout's verdict. The facing-end reading below assumes the sockets sit in line or face
+    each other; a pose that sets them side by side or stacked would need the ordering re-read.
 - Supply currents. From `circuits/h7-seed-bench/supplies.ts`: VA_PROTO is `railVaBudget().totalA`; V_COIL, V_LED,
   V_MIDI and 3V3_PU are `rail3v3Loads()` grouped by the 0 ohm link each load sits behind (`BRANCH_OF_3V3_LOAD`), each at
   its faulted figure, and the test holds the four to `rail3v3Budget().faultedA` so no load is dropped or counted twice.
@@ -328,44 +333,51 @@ The split by function (G360), each call with its reason and its cost if wrong:
   checkerboard) or isolation on both at about twice the length, with A recommended, he answered *"your
   recommendation"*. Two rules hold it, each with negative controls: every audio-class pin's pair across the row is
   ground, and no audio input is beside an audio output along its row (`audioDirection`; an audio net with no direction
-  refuses).
-  - **Signals on the odd row, grounds on the even.** In pin order, a ribbon's conductor order, J38 then reads signal,
-    ground, signal, ground ... VMID_PROTO, ground, VA_PROTO, VA_PROTO: every audio wire has ground on both sides, but
-    pin 1, the ribbon's edge conductor, with ground on its only side. Signals on the even row would put VMID_PROTO, the
-    last audio pin, beside VA_PROTO on a ribbon.
-  - **Input and output, from the stage map.** In signal order: input jack, bypass relay, input buffer, Seed, output
-    stage, bypass relay, output jack. An input is a net on the way into the Seed (bypass_IN_TIP_*, FX_IN_*,
-    SEED_AUDIO_IN_*); an output a net on the way out (SEED_AUDIO_OUT_*, FX_OUT_*, bypass_OUT_JACK_*); VMID_PROTO is a
-    bias, neither (`AUDIO_DIRECTION` in `bus.ts`). The coupling guarded against is an output fed back into an input, a
-    loop around the whole pedal; two nets on one side of the Seed are a forward path.
-  - **Along the row**, each signal sits beside the other channel of its own node (L beside R), and the nodes run in
-    signal order, so where two nodes meet they are one stage's input and output on the same side of the Seed. Every
-    along-row adjacency on J38 (bus pins): bypass_IN_TIP_L 1 / bypass_IN_TIP_R 3; bypass_IN_TIP_R 3 / FX_IN_L 5 (the
-    relay); FX_IN_L 5 / FX_IN_R 7; FX_IN_R 7 / SEED_AUDIO_IN_L 9 (the input buffer); SEED_AUDIO_IN_L 9 /
-    SEED_AUDIO_IN_R 11; SEED_AUDIO_OUT_L 15 / SEED_AUDIO_OUT_R 17; SEED_AUDIO_OUT_R 17 / FX_OUT_L 19 (the output
-    stage); FX_OUT_L 19 / FX_OUT_R 21; FX_OUT_R 21 / bypass_OUT_JACK_L 23 (the relay); bypass_OUT_JACK_L 23 /
-    bypass_OUT_JACK_R 25; bypass_OUT_JACK_R 25 / VMID_PROTO 27; VMID_PROTO 27 / VA_PROTO 29.
-  - **Column 7 is ground on both rows**, between the inputs (columns 1-6) and the outputs (8-13). Twelve signals in one
-    row cannot run inputs then outputs without an input meeting an output, and VMID_PROTO cannot stand between them,
-    because the facing-end ordering keeps it, an audio supply, at the supply end. That column makes J38 2 x 15, one
-    more than the 2 x 14 option A was offered at; the bus test computes it as the least the rules allow. Cost if wrong:
-    if the owner would rather VMID_PROTO stood between the inputs and outputs, it leaves the near group and J38 is
-    2 x 14.
-  - **This supersedes the interleaved grounds of the first split pinout**, which departed from G360's recorded reading
-    (grounds toward the digital side) to put a ground beside each signal; option A gives each its own instead.
+  refuses). J38 is 2 x 14, the size A was offered at.
+  - **Inputs on the odd row, outputs on the even (round 5, the reviewer's arrangement).** Columns 1-6 are [input, GND],
+    columns 7-12 [GND, output], column 13 [GND, VMID_PROTO], column 14, the facing end, [VA_PROTO, VA_PROTO]. Along
+    each row inputs meet inputs, outputs meet outputs, grounds meet grounds, so no separating column is needed; the
+    round 4 pinout's ground column 7 is gone and the bus test's least-size formula no longer adds two pins for it. In pin
+    order, a ribbon's conductor order, J38 reads signal, ground, signal, ground ... SEED_AUDIO_IN_R 11, GND 12, GND 13,
+    SEED_AUDIO_OUT_L 14 ... bypass_OUT_JACK_R 24, GND 25, VMID_PROTO 26, VA_PROTO 27, VA_PROTO 28: every signal has
+    ground on both sides, but pin 1, the edge conductor, with ground on its only side.
+  - **VMID_PROTO's neighbours: accepted by the controller's ruling (round 5).** VMID_PROTO's ground is across the row,
+    but along the even row it sits beside bypass_OUT_JACK_R (pin 24), and on a ribbon beside VA_PROTO (pin 27). VMID is
+    a decoupled DC bias, so both were accepted. Cost: noise on VA_PROTO couples onto VMID_PROTO over the ribbon, and an
+    output jack's signal onto VMID along the row, each before VMID's decoupling at the board that uses it; if the first
+    stack's noise measurement shows either, VMID_PROTO and a ground column trade places, J38 grows to 2 x 15.
+  - **Input and output are read relative to the Seed: the controller's ruling (round 5).** In signal order: input
+    jack, bypass relay, input buffer, Seed, output stage, bypass relay, output jack. An input is a net on the way into
+    the Seed (bypass_IN_TIP_*, FX_IN_*, SEED_AUDIO_IN_*); an output a net on the way out (SEED_AUDIO_OUT_*, FX_OUT_*,
+    bypass_OUT_JACK_*); VMID_PROTO is a bias, neither (`AUDIO_DIRECTION` in `bus.ts`). A Seed output beside a Seed input
+    closes a loop through the Seed's processing, which can carry gain; the rule refuses it. On one side of the Seed, a
+    stage's input sits beside its own output only on the opposite channel, which is crosstalk between channels, not a
+    loop. The controller's ruling called those stages unity-gain; read against the model, the relays are, but the
+    output stage is not: `circuits/h7-seed-bench/blocks/audio-out.ts` has the Seed level stage at -1.80 to -2.80
+    before its unity follower, and the input buffer's level stage (`blocks/audio-in.ts`) is -0.682 to -1.136. The
+    pairs are forward paths whatever their gain, so the ruling's conclusion stands; its "unity-gain" premise is
+    corrected here and the drawing says "a relay or a level stage".
+  - **Every along-row adjacency on J38 (bus pins).** Odd row: bypass_IN_TIP_L 1 / bypass_IN_TIP_R 3; bypass_IN_TIP_R 3
+    / FX_IN_L 5 (the relay); FX_IN_L 5 / FX_IN_R 7; FX_IN_R 7 / SEED_AUDIO_IN_L 9 (the input buffer); SEED_AUDIO_IN_L 9
+    / SEED_AUDIO_IN_R 11; SEED_AUDIO_IN_R 11 / GND 13; GND 25 / VA_PROTO 27; the rest grounds. Even row: GND 12 /
+    SEED_AUDIO_OUT_L 14; SEED_AUDIO_OUT_L 14 / SEED_AUDIO_OUT_R 16; SEED_AUDIO_OUT_R 16 / FX_OUT_L 18 (the output
+    stage); FX_OUT_L 18 / FX_OUT_R 20; FX_OUT_R 20 / bypass_OUT_JACK_L 22 (the relay); bypass_OUT_JACK_L 22 /
+    bypass_OUT_JACK_R 24; bypass_OUT_JACK_R 24 / VMID_PROTO 26; VMID_PROTO 26 / VA_PROTO 28; the rest grounds.
+  - **This supersedes the interleaved grounds of the first split pinout and round 4's separating column.**
 - **The USB block on J39: a ground on both sides of each pair.** The owner, at the split pinout's verdict (G360's last
   paragraph), asked *"is it accepted industry practice to pair different high frequency lines next to each other?"*;
   told that each pair had ground on one side only (V_COIL beside the Seed's pair, the CC lines beside the panel
   socket's) where the usual connector pattern is ground, signal, signal, ground, he answered *"yes"* to a ground on both
   sides. `busRuleViolations` now refuses any neighbour of a USB data pin that is not its partner or ground (a reserved
-  pin included), naming both pins. The block is J39's columns 28-31 (bus pins 85-92): GND/GND, io_USB_C_DP/io_USB_C_DM,
-  GND/GND, USB_DP/USB_DM. Each pair is across one column with a full ground column beside it, and the Seed's pair is in
-  the part's last column, where it has no outer neighbour, so the two pairs take four grounds, the least the rule allows
-  (the bus test computes it). That cost J39 one column, 30 to 31. On a ribbon, too, every data conductor has only its
-  partner or ground beside it, and the pairs do not interleave. Cost if wrong: if the owner wants the pairs away from the
-  part's end, a ground column goes on the outer side and J39 grows one more.
+  pin included), naming both pins. The block is J39's columns 28-32 (bus pins 83-92): GND/GND, io_USB_C_DP/io_USB_C_DM,
+  GND/GND, USB_DP/USB_DM, GND/GND. Each pair is across one column with a full ground column on each side. **Round 5
+  (the controller's ruling): the part's end is not a ground**, so the rule also refuses a USB data pin in its part's
+  first or last column (negative controls in both test files), and the outer GND/GND column after the Seed's pair makes
+  J39 2 x 32. The two pairs take six grounds, the least the rule allows (the bus test computes it). On a ribbon, too,
+  every data conductor has only its partner or ground beside it, and the pairs do not interleave.
 - **Ground count.** The rule sizes GND by its current over the whole header, as before: GND is one net, joined on
-  every board, so no per-part count is held. J38 carries fifteen grounds and J39 five (four in the USB block, one beside USB_VBUS_SENSE).
+  every board, so no per-part count is held. J38 carries fourteen grounds (twelve across from the signals, one across from VMID_PROTO, one beside it in column
+  13) and J39 seven (six in the USB block, one beside USB_VBUS_SENSE).
 
 Cost if wrong (the classes and currents): a mis-classed net could sit beside an audio line and couple noise into it on
 the built stack; a current taken low could leave a rail on too few pins. Both are found by measuring the first stack's noise floor and rail drop
@@ -378,13 +390,13 @@ a sheet offering more than 36 per row would let one part replace the two; G360 s
 stays two parts whatever the row limit.)
 
 CR-STACK-BUS, header footprints and open nets (plan 1 Task 6)
-- Each board's header is two connector components, `bus_<board>_1` and `bus_<board>_2`, one per Samtec part (ESQ-115, the
-  audio socket J38, and ESQ-131, the digital socket J39; G360), numbered in each part's own pins through `busPinPlacement` in `circuits/h7-seed-stack/bus.ts`. The extender
+- Each board's header is two connector components, `bus_<board>_1` and `bus_<board>_2`, one per Samtec part (ESQ-114, the
+  audio socket J38, and ESQ-132, the digital socket J39; G360), numbered in each part's own pins through `busPinPlacement` in `circuits/h7-seed-stack/bus.ts`. The extender
   carries the same two at each end.
 - Footprint substitution: KiCad ships no Samtec ESQ stackthrough footprint, so the parts use
-  `Connector_PinSocket_2.54mm:PinSocket_2x15_P2.54mm_Vertical` and `...PinSocket_2x31_P2.54mm_Vertical` (both checked on
-  disk in KiCad 10.0.9's library, with the symbols `Connector_Generic:Conn_02x15_Odd_Even` and `Conn_02x31_Odd_Even`;
-  they replaced the 2x20 and 2x19 of the first pinout). They stand for
+  `Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical` and `...PinSocket_2x32_P2.54mm_Vertical` (both checked on
+  disk in KiCad 10.0.9's library, with the symbols `Connector_Generic:Conn_02x14_Odd_Even` and `Conn_02x32_Odd_Even`;
+  they replaced the 2x20 and 2x19 of the first pinout, and the 2x15 and 2x31 of round 4). They stand for
   the ESQ pad field only (pad count, 2.54 mm pitch, numbering), not its body or leads. The layout plan must confirm the ESQ
   hole size against Samtec's drawing before any board is drawn on it.
 - Single-pin nets: USB_EN_N, CODEC_DOUT, CODEC_DIN, CODEC_LRCK and CODEC_BCK have one pin in the bench rig already (on the
@@ -401,18 +413,22 @@ CR-STACK-BUS, the extender and parked observations (final review of plan 1)
   that is not a ribbon (for example a rigid board with ground traces between). The owner decided to leave the bus as it
   is (G350), so the pinout does not move: the extender's form is what settles this, in the plan that builds it. The
   first stack's noise measurement should be taken with and without the extender.
-  - **Resolved for the split pinout (G360), checked in pin order against `bus.ts`.** Audio: every audio conductor on
-    J38 has ground on both sides (option A), but pin 1, the edge conductor, with ground on its only side. USB: on J39
-    each data conductor has only its partner or ground beside it, and the pairs do not interleave. G350's "leave the
+  - **Resolved for the split pinout (G360), checked in pin order against `bus.ts`.** Audio: every audio signal
+    conductor on J38 has ground on both sides (option A), but pin 1, the edge conductor, with ground on its only side;
+    VMID_PROTO (26) has ground on one side and VA_PROTO (27) on the other, accepted by the controller's ruling above.
+    USB: on J39 each data conductor has only its partner or ground beside it, both pairs read ground, signal, signal,
+    ground, and the pairs do not interleave. G350's "leave the
     bus as-is" no longer holds (G360). Not checked by a rule: the bus rules still model header adjacency, so a re-pin
     that broke the ribbon order would not be refused; the noise measurement with and without the extender stands.
 - Ruling: the extender passes reserved positions through. A ribbon carries every conductor and nothing drives the
   reserved ones; each position is its own net `bus_pin_<n>` (`busExtender` in `circuits/h7-seed-stack/boards.ts`).
 - Parked: an input beside an output. **Now empty.** Under the old pinout SEED_AUDIO_IN_L sat beside SEED_AUDIO_OUT_L,
-  and SEED_AUDIO_OUT_R beside FX_OUT_R; the first split pinout had five opposite-channel pairs. Under option A no audio
-  input (a net on the way into the Seed) is beside an audio output (on the way out), and a rule refuses one. What
-  remains along J38's row is one stage's input beside its output on the same side of the Seed, a forward path (listed
-  under "J38 is signal/ground pairs" above); note those at the first noise measurement if crosstalk shows.
+  and SEED_AUDIO_OUT_R beside FX_OUT_R; the first split pinout had five opposite-channel pairs. Under option A no Seed
+  input is beside a Seed output, and a rule refuses one. What remains along J38's rows is four same-side pairs, a
+  stage's input beside its own output on the opposite channel: bypass_IN_TIP_R 3 / FX_IN_L 5 and FX_OUT_R 20 /
+  bypass_OUT_JACK_L 22 across a relay, FX_IN_R 7 / SEED_AUDIO_IN_L 9 and SEED_AUDIO_OUT_R 16 / FX_OUT_L 18 across a
+  level stage (the drawing lists them, from `bus.ts`); note those, and VMID_PROTO beside bypass_OUT_JACK_R, at the
+  first noise measurement if crosstalk shows.
 - Carried to the rig plan: "no board restates the pinout" becomes checkable once the rig reads `bus.ts`; the rig plan
   must check it (a test that the rig's pin map comes from `bus.ts`).
 - Switched-current supplies: V_COIL, V_LED and V_MIDI stay in the supply class (the drawing colours by class) and are
@@ -517,10 +533,10 @@ Decisions 1-11 of the plan, as ruled
    `bus`.
 5. Designators: the stack takes the bench's map, gives the moved panel parts back the box version's numbers (J3, J4-J7,
    RV5-RV10, SW1-SW8, J16-J18), and numbers the header parts J38 and J39 on every board (2 x 20 and 2 x 19 when ruled; since G360, J38 the audio socket at
-   2 x 15 and J39 the digital socket at 2 x 31), so a part keeps
+   2 x 14 and J39 the digital socket at 2 x 32), so a part keeps
    its designator on every page it appears. Where: `circuits/h7-seed-stack/drawing/designators.ts`.
 6. Header symbols: `Connector_Generic:Conn_02x20_Odd_Even` and `Conn_02x19_Odd_Even` when ruled; since G360
-   `Conn_02x15_Odd_Even` and `Conn_02x31_Odd_Even`, pins numbered as the model numbers the
+   `Conn_02x14_Odd_Even` and `Conn_02x32_Odd_Even`, pins numbered as the model numbers the
    header.
 7. The jack sleeve-normal pin (SN) is dropped from the ACJS-MV-5. Ruled and placed in "Plan 2 decisions on how the panel
    parts are drawn" above; `STACK_REPRESENTATION_CHANGES` in `circuits/h7-seed-stack/panel-parts.ts`.
@@ -947,8 +963,8 @@ around these, or they move on all six boards and the six go back to the owner.
 
 Task 5 rulings (plan 4 Task 5, the controller's, on the drafter's proposals and the reviewer's findings)
 
-**SUPERSEDED IN PART BY G360 (2026-12-17).** The bus is split by function: J38 is the audio socket (2 x 15) and J39 the
-digital socket (2 x 31), and every column reference below (the boundary at columns 13/14, USB data at columns 14-16,
+**SUPERSEDED IN PART BY G360 (2026-12-17).** The bus is split by function: J38 is the audio socket (2 x 14) and J39 the
+digital socket (2 x 32), and every column reference below (the boundary at columns 13/14, USB data at columns 14-16,
 J38 carrying VREF_A, the header strip's contents and every zone placed against them) describes the old 2 x 20 / 2 x 19
 header. The header arrangement and every zone are redrafted on the new pinout once the owner has given it a verdict;
 until then the rulings that depend on the header's columns or pose record what was decided on the old header and

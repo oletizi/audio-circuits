@@ -16,8 +16,11 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import {
-  AUDIO_SUPPLIES, BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, NET_CLASSES, OWNER_ORDERING_WORDS, SWITCHED_CURRENT_SUPPLIES, busPinPlacement,
+  AUDIO_DIRECTION, AUDIO_SUPPLIES, BUS_HEADER, BUS_HEADER_PARTS, BUS_PINS, NET_CLASSES, OWNER_ORDERING_WORDS, SWITCHED_CURRENT_SUPPLIES,
+  busPinPlacement,
 } from "../../../circuits/h7-seed-stack/bus.ts"
+import { ESQ_BODY_LENGTH, MODULE_WIDTH, bodyGap, partSpacingColumns } from "../../../circuits/h7-seed-stack/layout/anchors.ts"
+import { neighbourPins } from "../../../tools/stack/bus-rules.ts"
 import type { BusLineClass } from "../../../tools/stack/bus-rules.ts"
 import { NET_DESCRIPTIONS } from "./descriptions.ts"
 
@@ -31,7 +34,7 @@ const PART_GAP = 60
 const MARGIN = 30
 /** The note under the title: one line each, 22 apart, from y 66. */
 const NOTE_LINE_H = 22
-const NOTE_LINES = 6
+const NOTE_LINES = 9
 /** How far the key and the parts sit below where they sat with a one-line note. */
 const NOTE_SHIFT = (NOTE_LINES - 1) * NOTE_LINE_H
 const TOP = 260 + NOTE_SHIFT
@@ -168,6 +171,31 @@ function keySvg(width: number): string {
 const endName = (i: number): string =>
   BUS_HEADER_PARTS[i].facingEnd === "first-column" ? `the ${roleName(i)}'s column 1` : `the ${roleName(i)}'s last column`
 
+/** Each along-row pair of audio nodes on one side of the Seed (same direction, different node), from `bus.ts`. */
+function sameSidePairs(): string {
+  const node = (net: string): string => net.replace(/_[LR]$/, "")
+  const netAt = new Map(BUS_PINS.map((p) => [p.pin, p.net]))
+  const pairs: string[] = []
+  for (const p of BUS_PINS) {
+    const dir = p.net === null ? undefined : AUDIO_DIRECTION[p.net]
+    if (p.net === null || dir === undefined || dir === "bias") continue
+    for (const m of neighbourPins(p.pin, BUS_HEADER)) {
+      const other = netAt.get(m)
+      if (m < p.pin || Math.abs(m - p.pin) !== 2 || other === undefined || other === null) continue
+      if (AUDIO_DIRECTION[other] === dir && node(other) !== node(p.net)) pairs.push(`${p.net} / ${other}`)
+    }
+  }
+  if (pairs.length === 0) return "none"
+  return list(pairs)
+}
+
+/** The two ESQ bodies end to end at the anchors' spacing (F-226 body lengths), to 0.1 mm. */
+function headerSpan(): string {
+  if (BUS_HEADER_PARTS.length !== 2) throw new Error("pinout render: the span note reads two header parts")
+  const [a, b] = BUS_HEADER_PARTS
+  return (ESQ_BODY_LENGTH.value(a.columns) + bodyGap(partSpacingColumns()) + ESQ_BODY_LENGTH.value(b.columns)).toFixed(1)
+}
+
 const list = (nets: readonly string[]): string =>
   nets.length <= 1 ? (nets[0] ?? "") : `${nets.slice(0, -1).join(", ")} and ${nets[nets.length - 1]}`
 const onBus = (net: string): boolean => BUS_PINS.some((p) => p.net === net)
@@ -187,8 +215,11 @@ function noteLines(): readonly string[] {
     `A black bar marks the end of each socket that faces the other: ${endName(0)} faces ${endName(1)}. The sockets' poses on the boards are not fixed yet.`,
     `This is a reading of the owner's "${OWNER_ORDERING_WORDS}": audio signals and switching pins at the far ends, slow pins and the steady supplies toward the facing ends.`,
     `${list(switchedSupplies)}, drawn as supplies, carry switched current, so they are ordered with the switching pins: farther from the facing end than every slow pin and steady supply. ${list(audioByClassSupplies)}, drawn in the audio colour, is placed as an audio supply, toward the audio socket's facing end.`,
-    "Each audio pin has its own ground across the row (the owner's choice, option A), so on a ribbon every audio wire has ground beside it; a ground column separates the audio inputs from the outputs.",
+    "Each audio pin has its own ground across the row (the owner's choice, option A): inputs on the odd row, outputs on the even, so on a ribbon every audio wire has ground beside it.",
     "Each USB data pair has ground on both sides: ground, signal, signal, ground.",
+    "Input and output are read relative to the Seed (the controller's reading): no Seed input sits beside a Seed output, which would close a loop through the Seed's processing that can carry gain.",
+    `On one side of the Seed, a stage's input still sits beside its own output on the opposite channel, across a relay or a level stage (crosstalk between channels, not a loop): ${sameSidePairs()}.`,
+    `End to end the two sockets span about ${headerSpan()} mm, wider than the ${MODULE_WIDTH.value} mm module board, so their poses are redone after this verdict; the facing ends assume the sockets sit in line or face each other.`,
   ]
   if (lines.length !== NOTE_LINES) throw new Error(`pinout render: the note has ${lines.length} lines and NOTE_LINES says ${NOTE_LINES}; make them agree so the key clears it`)
   return lines

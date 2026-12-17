@@ -113,18 +113,15 @@ describe("the h7 Seed stack bus", () => {
     const onAudio = (n: string) => cls(n) === "audio" || AUDIO_SUPPLIES.has(n)
     const supplyPins = (ns: string[]) => ns.filter((n) => cls(n) === "supply").reduce((s, n) => s + pinsNeeded(n), 0)
     const singlePins = (ns: string[]) => ns.filter((n) => cls(n) !== "supply" && cls(n) !== "ground").length
-    // Ground, signal, signal, ground (G360): each USB pair across one column needs a full ground column on each side it
-    // has. With the pairs in a run at the part's end, the last pair has no outer side and each gap is one ground
-    // column, so p pairs need p ground columns, 2p pins.
-    const usbGrounds = (pairs: number) => 2 * pairs
+    // Ground, signal, signal, ground (G360): each USB pair across one column needs a full ground column on both sides,
+    // and the rule refuses a pair at the part's end. Pairs in a run share the columns between them, so p pairs need
+    // p + 1 ground columns, 2(p + 1) pins.
+    const usbGrounds = (pairs: number) => 2 * (pairs + 1)
     const audioNets = nets.filter(onAudio)
     const digitalNets = nets.filter((n) => !onAudio(n) && cls(n) !== "ground")
-    // Option A (G360): each audio-class pin has its own ground across the row, one per audio-class net. With inputs and
-    // outputs both present in the signal row, one more column (two grounds) stands between them, since the facing-end
-    // ordering keeps VMID_PROTO, the one audio-class net that is neither, at the supply end.
-    const audioClass = audioNets.filter((n) => cls(n) === "audio")
-    const directions = new Set(audioClass.map((n) => AUDIO_DIRECTION[n]))
-    const audioGrounds = audioClass.length + (directions.has("input") && directions.has("output") ? 2 : 0)
+    // Option A (G360): each audio-class pin has its own ground across the row, one per audio-class net. Inputs on one
+    // row and outputs on the other keep them apart along the rows with no further pin, so this is the whole count.
+    const audioGrounds = audioNets.filter((n) => cls(n) === "audio").length
     const digitalGrounds = usbGrounds(digitalNets.filter((n) => usbPartner(n) !== null).length / 2)
     const audioLeast = supplyPins(audioNets) + singlePins(audioNets) + audioGrounds
     const digitalLeast = supplyPins(digitalNets) + singlePins(digitalNets) + digitalGrounds + MIN_SPARES
@@ -148,8 +145,8 @@ describe("the h7 Seed stack bus", () => {
     // Negative control: FX_OUT_L exchanged with FX_IN_L, which puts an output beside bypass_IN_TIP_R and FX_IN_R.
     const mixed = violations(swap(pinOf("FX_IN_L"), pinOf("FX_OUT_L")))
     expect(mixed.some((m) => m.startsWith(`audio input pin ${pinOf("bypass_IN_TIP_R")} ("bypass_IN_TIP_R") is beside audio output pin ${pinOf("FX_IN_L")} ("FX_OUT_L")`))).toBe(true)
-    // Negative control: the separating ground column given to the outputs' first net puts SEED_AUDIO_IN_R beside it.
-    const seam = violations(swap(pinOf("SEED_AUDIO_OUT_L") - 2, pinOf("SEED_AUDIO_OUT_L")))
+    // Negative control: SEED_AUDIO_OUT_L exchanged onto the odd row's first ground after the inputs, beside SEED_AUDIO_IN_R.
+    const seam = violations(swap(pinOf("SEED_AUDIO_IN_R") + 2, pinOf("SEED_AUDIO_OUT_L")))
     expect(seam.some((m) => m.startsWith(`audio input pin ${pinOf("SEED_AUDIO_IN_R")} ("SEED_AUDIO_IN_R") is beside audio output pin`))).toBe(true)
   })
 
@@ -169,6 +166,11 @@ describe("the h7 Seed stack bus", () => {
     if (besideSeed === undefined || besidePanel === undefined) throw new Error("test: a USB pair has no ground beside it to exchange")
     const coil = violations(swap(besideSeed, pinOf("V_COIL")))
     expect(coil).toContain(`USB data pin ${pinOf("USB_DP")} ("USB_DP") is beside pin ${besideSeed} ("V_COIL"), ${why}`)
+    // Negative control: the Seed's pair moved onto its outer ground column, the part's last, is refused at the end.
+    const last = pinOf("USB_DP") + 2
+    expect(pinPlace(last, BUS_HEADER)?.column).toBe(BUS_HEADER_PARTS[1].columns)
+    const atEnd = violations(swap(pinOf("USB_DM") + 2, pinOf("USB_DM")).map((p) => (p.pin === pinOf("USB_DP") ? { pin: p.pin, net: "GND" } : p.pin === last ? { pin: last, net: "USB_DP" } : p)))
+    expect(atEnd.some((m) => m.startsWith(`USB data pin ${last} ("USB_DP") is in part 2's last column, with no pin beyond it`))).toBe(true)
     // Negative control: io_USB_CC1 exchanged with the ground beside the panel socket's pair.
     const cc = violations(swap(besidePanel, pinOf("io_USB_CC1")))
     expect(cc).toContain(`USB data pin ${pinOf("io_USB_C_DP")} ("io_USB_C_DP") is beside pin ${besidePanel} ("io_USB_CC1"), ${why}`)

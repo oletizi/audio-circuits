@@ -23,6 +23,7 @@
  *   pair, which is why the bus file's test names the pairs it expects this rule to find;
  * - (G360, the owner at the split pinout's verdict) every neighbour of a USB data pin is its own partner or a ground
  *   pin: ground, signal, signal, ground, so no other line, a reserved pin included, sits beside either side of a pair;
+ *   and no USB data pin is in its part's first or last column, where the part's end would stand in for a ground;
  * - (G360, the owner's option A) every audio-class pin's pair across the row is a ground pin, so each audio signal has
  *   its own ground, and on a ribbon, where conductor k lies beside k - 1 and k + 1, a ground on at least one side;
  * - (G360, option A) no audio input sits beside an audio output along its row (n - 2, n + 2). Which nets are inputs and
@@ -207,6 +208,13 @@ export function busRuleViolations(args: BusRuleArgs): readonly string[] {
     if (partner === null) continue
     for (const pin of netPins) {
       if (!hasGroundBeside(pin)) out.push(`USB data pin ${pin} ("${net}") has no ground pin beside it`)
+      const at = pinPlace(pin, header)
+      if (at !== null && (at.column === 1 || at.column === header.parts[at.part - 1].columns)) {
+        out.push(
+          `USB data pin ${pin} ("${net}") is in part ${at.part}'s ${at.column === 1 ? "first" : "last"} column, with no pin beyond it; ` +
+            "the owner's G360 puts a ground on both sides of each USB pair, and the part's end is not a ground. Give the pair a ground column on that side",
+        )
+      }
       for (const m of neighbourPins(pin, header)) {
         const other = netAt.get(m)
         if (other === partner || classAt(m) === "ground") continue

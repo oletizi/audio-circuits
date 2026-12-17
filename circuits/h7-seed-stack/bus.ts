@@ -42,8 +42,8 @@ export const OWNER_ORDERING_WORDS =
  * The facing ends. The owner, G360 (docs/known-gaps.md, the paragraph added after the entry), verbatim, in
  * `OWNER_ORDERING_WORDS`. Reading used, for the owner to correct at the verdict: the audio part's LAST column faces the
  * digital part, and the digital part's column 1 faces the audio part. Read left to right the field runs: on J38 the
- * audio inputs, a ground column, the audio outputs (each signal with its own ground across the row), then VMID_PROTO
- * and VA_PROTO; on J39 VREF_A, the slow nets,
+ * audio inputs, then the audio outputs (each signal with its own ground across the row), then VMID_PROTO and
+ * VA_PROTO; on J39 VREF_A, the slow nets,
  * the steady supplies, the switched-current supplies (V_LED, V_MIDI, V_COIL), the switching nets, the reserved spares,
  * then the two USB data pairs, each with ground on both sides. The sockets' poses are not fixed yet (plan 4 Task 5 waits on this pinout); a layout orients each socket
  * with its facing end toward the other.
@@ -59,17 +59,17 @@ const FACING_SOURCE =
  */
 export const BUS_HEADER_PARTS = [
   {
-    mpn: "ESQ-115-14-G-D",
-    columns: 15,
-    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x15_P2.54mm_Vertical",
+    mpn: "ESQ-114-14-G-D",
+    columns: 14,
+    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical",
     role: "audio",
     facingEnd: "last-column",
     facingSource: FACING_SOURCE,
   },
   {
-    mpn: "ESQ-131-14-G-D",
-    columns: 31,
-    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x31_P2.54mm_Vertical",
+    mpn: "ESQ-132-14-G-D",
+    columns: 32,
+    footprint: "Connector_PinSocket_2.54mm:PinSocket_2x32_P2.54mm_Vertical",
     role: "digital",
     facingEnd: "first-column",
     facingSource: FACING_SOURCE,
@@ -116,22 +116,19 @@ export const AUDIO_DIRECTION: Readonly<Record<string, AudioDirection>> = {
 }
 
 /**
- * The audio socket, columns in order, each [odd pin, even pin]; column 1 is the far end, column 15 faces the digital
+ * The audio socket, columns in order, each [odd pin, even pin]; column 1 is the far end, column 14 faces the digital
  * socket. The owner's option A (G360): every audio-class pin has its own ground across the row.
  *
- * - Signals on the odd row, grounds on the even. In pin order (a ribbon's conductor order) the socket then reads
- *   signal, ground, signal, ground ... VMID_PROTO, ground, VA_PROTO, VA_PROTO, so every audio wire has ground on both
- *   sides but pin 1, which is the ribbon's edge conductor with ground on its only side. Signals on the even row would
- *   put VMID_PROTO (the last audio pin) beside VA_PROTO on the ribbon.
- * - Along the odd row each signal sits beside the other channel of its own node (L beside R), and the nodes run in
- *   signal order, so where two nodes meet they are one stage's input and output on the same side of the Seed:
- *   bypass_IN_TIP_R / FX_IN_L across the relay, FX_IN_R / SEED_AUDIO_IN_L across the input buffer, SEED_AUDIO_OUT_R /
- *   FX_OUT_L across the output stage, FX_OUT_R / bypass_OUT_JACK_L across the relay.
- * - Column 7 is ground on both rows, between the inputs (columns 1-6) and the outputs (8-13): twelve signals in
- *   one row cannot run inputs then outputs without an input meeting an output, and VMID_PROTO cannot stand between them
- *   because the facing-end ordering keeps it at the supply end. That column is the one pin pair option A costs over the
- *   2 x 14 it was offered at.
- * - Column 14 is VMID_PROTO with its ground; column 15, the facing end, is VA_PROTO.
+ * - Columns 1-6 are [input, GND], the inputs on the odd row; columns 7-12 are [GND, output], the outputs on the even
+ *   row (the reviewer's arrangement, round 5). Along each row inputs meet inputs, outputs meet outputs and grounds meet
+ *   grounds, so no input is beside an output and no separating column is needed. In pin order (a ribbon's conductor
+ *   order) every signal has ground on both sides, but pin 1, the edge conductor, with ground on its only side.
+ * - Along each row the nodes run in signal order, L beside R, so where two nodes meet they are one stage's input and
+ *   output on the same side of the Seed (CR-STACK-BUS lists every adjacency).
+ * - Column 13 is [GND, VMID_PROTO]: VMID_PROTO's ground is across the row, and it sits beside bypass_OUT_JACK_R along
+ *   the even row and beside VA_PROTO in pin order. It is a decoupled DC bias, so the controller accepted both
+ *   (round 5); the cost is recorded in CR-STACK-BUS.
+ * - Column 14, the facing end, is VA_PROTO.
  */
 const AUDIO_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
   ["bypass_IN_TIP_L", "GND"],
@@ -140,14 +137,13 @@ const AUDIO_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
   ["FX_IN_R", "GND"],
   ["SEED_AUDIO_IN_L", "GND"],
   ["SEED_AUDIO_IN_R", "GND"],
-  ["GND", "GND"],
-  ["SEED_AUDIO_OUT_L", "GND"],
-  ["SEED_AUDIO_OUT_R", "GND"],
-  ["FX_OUT_L", "GND"],
-  ["FX_OUT_R", "GND"],
-  ["bypass_OUT_JACK_L", "GND"],
-  ["bypass_OUT_JACK_R", "GND"],
-  ["VMID_PROTO", "GND"],
+  ["GND", "SEED_AUDIO_OUT_L"],
+  ["GND", "SEED_AUDIO_OUT_R"],
+  ["GND", "FX_OUT_L"],
+  ["GND", "FX_OUT_R"],
+  ["GND", "bypass_OUT_JACK_L"],
+  ["GND", "bypass_OUT_JACK_R"],
+  ["GND", "VMID_PROTO"],
   ["VA_PROTO", "VA_PROTO"],
 ]
 
@@ -157,10 +153,11 @@ const AUDIO_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
  * switching nets), then the switching nets, the four reserved spares, and the USB block at the far end.
  *
  * The USB block (the owner, G360, at the split pinout's verdict: a ground on both sides of each USB pair) is GND/GND,
- * io_USB_C_DP/io_USB_C_DM, GND/GND, USB_DP/USB_DM: each pair across one column, a full ground column on each side, and
- * the Seed's pair in the part's last column, where it has no outer neighbour. That is four grounds for the two pairs,
- * the least the rule allows; any other place for the pairs needs a ground column on both sides of each. The ground
- * left over beside USB_VBUS_SENSE pads the slow nets to whole columns.
+ * io_USB_C_DP/io_USB_C_DM, GND/GND, USB_DP/USB_DM, GND/GND: each pair across one column with a full ground column on
+ * each side, so both pairs read ground, signal, signal, ground on the header and in pin order. The rule refuses a data
+ * pin in its part's first or last column, so the part's end can no longer stand in for a ground (round 5). Six
+ * grounds for the two pairs, the least the rule allows. The ground left over beside USB_VBUS_SENSE pads the slow nets
+ * to whole columns.
  */
 const DIGITAL_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = [
   ["VREF_A", "VREF_A"],
@@ -194,6 +191,7 @@ const DIGITAL_COLUMNS: ReadonlyArray<readonly [string | null, string | null]> = 
   ["io_USB_C_DP", "io_USB_C_DM"],
   ["GND", "GND"],
   ["USB_DP", "USB_DM"],
+  ["GND", "GND"],
 ]
 
 const PART_COLUMNS = [AUDIO_COLUMNS, DIGITAL_COLUMNS] as const

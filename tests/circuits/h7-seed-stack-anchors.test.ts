@@ -47,12 +47,12 @@ function bodyBox(): { readonly x0: number; readonly x1: number; readonly y0: num
 }
 
 describe("the bus header's pose", () => {
-  test("the two parts sit 16 columns apart: at 15 their F-226 bodies overlap by 0.51, at 16 they stand 2.03 apart", () => {
-    // G360's split, option A: a 15-column audio part, then the digital part. The pose itself is to be redone (plan 4 Task 5).
-    expect(BUS_HEADER_PARTS[0].columns).toBe(15)
-    expect(bodyGap(15)).toBeCloseTo(-0.51, 9)
-    expect(bodyGap(16)).toBeCloseTo(2.03, 9)
-    expect(partSpacingColumns()).toBe(16)
+  test("the two parts sit 15 columns apart: at 14 their F-226 bodies overlap by 0.51, at 15 they stand 2.03 apart", () => {
+    // G360's split, option A: a 14-column audio part, then the digital part. The pose itself is to be redone (plan 4 Task 5).
+    expect(BUS_HEADER_PARTS[0].columns).toBe(14)
+    expect(bodyGap(14)).toBeCloseTo(-0.51, 9)
+    expect(bodyGap(15)).toBeCloseTo(2.03, 9)
+    expect(partSpacingColumns()).toBe(15)
   })
 
   test("every pad of both parts, turned by its pose from KiCad's footprint file, lands on the frame's point to 0.01", () => {

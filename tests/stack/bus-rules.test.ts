@@ -5,13 +5,13 @@ import type { BusHeader, BusLineClass, BusPin } from "../../tools/stack/bus-rule
 import type { CrossingNet } from "../../tools/stack/crossing-nets.ts"
 
 const header: BusHeader = {
-  rows: 2, parts: [{ columns: 5, facingEnd: null, audio: false }], mpn: "TEST-2x5", amps_per_pin: 3, source: "test fixture",
+  rows: 2, parts: [{ columns: 6, facingEnd: null, audio: false }], mpn: "TEST-2x6", amps_per_pin: 3, source: "test fixture",
 }
 
 /**
  * Columns as [odd pin, even pin]:
- *   1: AUD, GND   2: VCC, SW   3: VCC, spare   4: GND, GND   5: USB_DP, USB_DM
- * The USB pair is across the last column with a ground column beside it: ground, signal, signal, ground.
+ *   1: AUD, GND   2: VCC, SW   3: VCC, spare   4: GND, GND   5: USB_DP, USB_DM   6: GND, GND
+ * The USB pair is across a column with a ground column on each side: ground, signal, signal, ground.
  */
 const COMPLIANT: ReadonlyArray<readonly [string | null, string | null]> = [
   ["AUD", "GND"],
@@ -19,6 +19,7 @@ const COMPLIANT: ReadonlyArray<readonly [string | null, string | null]> = [
   ["VCC", null],
   ["GND", "GND"],
   ["USB_DP", "USB_DM"],
+  ["GND", "GND"],
 ]
 
 function pinsOf(columns: ReadonlyArray<readonly [string | null, string | null]>): BusPin[] {
@@ -105,7 +106,7 @@ describe("busRuleViolations", () => {
   })
 
   test("GND on one pin", () => {
-    const violations = run({ pins: withPins({ 7: null, 8: null }) })
+    const violations = run({ pins: withPins({ 7: null, 8: null, 11: null, 12: null }) })
     expect(violations).toContain('ground net "GND" is on 1 pin (2); it needs at least 2')
   })
 
@@ -130,8 +131,8 @@ describe("busRuleViolations", () => {
   })
 
   test("a pin outside the header", () => {
-    expect(run({ pins: [...pinsOf(COMPLIANT), { pin: 11, net: null }] })).toEqual([
-      "pin 11 is outside the header's pins 1 to 10",
+    expect(run({ pins: [...pinsOf(COMPLIANT), { pin: 13, net: null }] })).toEqual([
+      "pin 13 is outside the header's pins 1 to 12",
     ])
   })
 
@@ -141,7 +142,7 @@ describe("busRuleViolations", () => {
   })
 
   test("a USB data pin with no ground beside it", () => {
-    const violations = run({ pins: withPins({ 8: null }) })
+    const violations = run({ pins: withPins({ 8: null, 12: null }) })
     expect(violations).toContain('USB data pin 10 ("USB_DM") has no ground pin beside it')
   })
 
@@ -150,6 +151,15 @@ describe("busRuleViolations", () => {
     expect(run({ pins: withPins({ 7: "VCC", 5: null }) })).toContain(`USB data pin 9 ("USB_DP") is beside pin 7 ("VCC"), ${why}`)
     expect(run({ pins: withPins({ 8: "SW", 4: null }) })).toContain(`USB data pin 10 ("USB_DM") is beside pin 8 ("SW"), ${why}`)
     expect(run({ pins: withPins({ 8: null }) })).toContain(`USB data pin 10 ("USB_DM") is beside pin 8 (reserved), ${why}`)
+  })
+
+  test("negative control: a USB pair in its part's last column is refused, the part's end is not a ground", () => {
+    const short: BusHeader = { ...header, parts: [{ columns: 5, facingEnd: null, audio: false }] }
+    const out = run({ header: short, pins: pinsOf(COMPLIANT.slice(0, 5)) })
+    expect(out).toContain(
+      "USB data pin 9 (\"USB_DP\") is in part 1's last column, with no pin beyond it; the owner's G360 puts a ground on both sides of each USB pair, and the part's end is not a ground. Give the pair a ground column on that side",
+    )
+    expect(out.some((m) => m.startsWith('USB data pin 10 ("USB_DM") is in part 1\'s last column'))).toBe(true)
   })
 
   test("a USB data net whose partner is not on the bus", () => {
