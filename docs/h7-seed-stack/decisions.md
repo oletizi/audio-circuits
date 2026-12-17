@@ -717,3 +717,25 @@ Who: controller rulings under plan 4's decisions 1, 3 and 4. The owner may rever
 - **Deferred.** The header pose and the standoff holes are left to Task 4, where they are placed clear of the controls
   board's locked panel parts. Until then `busHeaderPose` refuses.
 - **No red run on record.** In this task the module was written before its tests.
+
+Controls board depth, computed (plan 4 Task 2, `circuits/h7-seed-stack/layout/controls-depth.ts`)
+
+The distance from the panel's back face to the controls board's front face, at which each part fixed to the panel can be
+held by its hardware and soldered. Each figure is the data sheet's, as recorded above under each part:
+
+| Part | Least | Most | Why |
+| --- | --- | --- | --- |
+| PTV09A-6 B10K (pots) | 8.4 | 9.0 | body 8.4; a back nut on the 0.6 of spare thread |
+| PJ-011A (DC jack) | 4.0 | 8.5 | body 4.0 behind the thread; a back nut on the 4.5 spare |
+| ACJS-MV-5 (1/4 in jacks) | 24 | 24 | body 24; nut not modelled (G354), so no back nut counted |
+| MB2011SS1G03 (buttons) | 21.0 | 27.5 | case 21.0; two nuts on the 8.5 bushing, less the panel |
+| WP7113ID (lamps) | 0 | 23.4 | straight 27 leads through the board, trimmed to 2.0 |
+| ACJS-MV35-3 (MIDI) | not recorded | | the catalogue's body depth was not transcribed |
+
+**Outcome: no one distance seats them all.** The ranges fall into two groups that cannot share a board:
+
+- the pots and the DC jack, which have a common distance of 8.4 to 8.5;
+- the 1/4 in jacks and the buttons, which have a common distance of 24.
+
+The lamps fit either group. This closes the question "OPEN for the controls-board layout" asked: one board-to-panel
+distance cannot seat them all. Plan 4 Task 2 stops here, and the choice of remedy goes to the owner.
