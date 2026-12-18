@@ -19,6 +19,6 @@
     "icReference": "U2"
   },
   "routeKeepouts": [
-    { "reference": "U2", "layer": "F.Cu", "keepPadRowOpen": true, "source": "G370" }
+    { "reference": "U2", "layer": "F.Cu", "keepPadRowOpen": false, "source": "G373" }
   ]
 }

@@ -1330,12 +1330,33 @@ closest (the busiest zones were 86-97 % full at 2.0).
 
 ## G370: the keep-out step (controller rulings, 2026-12-18; implemented in f6c3ec58, 1eac956b, ce0f0fb7)
 
+> **SUPERSEDED IN PART BY THE OWNER'S G373 (2026-12-18): the keep-out now covers U2's whole courtyard, pad row
+> included.** Power seed 8's Net-(U1-OUT) tracks entered the band this section left open, at the far side of the pad
+> row and at leg 1's corner (depths 0.0025 to 0.25), legal at the router's 0.25 pad clearance because pads 2 and 3 are
+> oval inside rectangular courtyard legs; the `route-keepouts` check passed (it judges only the drawn area) and KiCad
+> DRC failed the board on G357 (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/diag372.md, part
+> A). Asked, the owner chose *"Close whole courtyard (Recommended)"*. Power's `pcb-board.json` now declares
+> `{ "reference": "U2", "layer": "F.Cu", "keepPadRowOpen": false, "source": "G373" }`; `tools/pcb/route-keepouts.ts`
+> `regionArgv` then passes no `--pad-row-clearance`, so the area is the courtyard itself (no code changed). The policy
+> gate still passes (`--pad-row-clearance` is only allowed, never required; checked with the runner's
+> `requireRouteKeepoutPolicy`). **REFUTED:** the band bullet's *"a narrower band would block nothing more"* - that
+> analysis looked only at vias; diag372 part A is the evidence. U2's own /GND, /VIN_9V and /VA_PROTO now reach its pads
+> from B.Cu (G373: *"U2's own supply and ground then reach its pads from the back copper"*). The text below is the G370
+> record as written, kept visible; each passage G373 overturns is marked **[superseded by G373]**.
+>
+> **Scratch route with the whole courtyard** (`integration/pcb/route-keepout-power.test.ts` after G373, run 5's
+> placement, the same argv): 14 nets routed, 0 failed, 26 vias, 0 DRC errors, 0 unconnected, no track or via in the
+> area; the negative control as before (23 vias, G357's 11 track and 1 via items_not_allowed, 1 hole_clearance at
+> 11.6019 for 12.05). One placement, one router run each. diag372 part A measured the eight preview seeds with the
+> whole courtyard: 0 G357 errors on all eight, vias by seed 0/1/4/1/2/0/6/0 against the runs' 0/0/4/1/2/0/4/0.
+
 The owner chose a runner keep-out step over the power board's laid-down U2 (G370), because the router reads only
 clearance rules from the `.kicad_dru` and so never sees G357's (task-6-diagnosis.md cause 2). What was built, and each
 choice with its source and its cost if wrong:
 
 - **The board declares it, in `pcb-board.json`** (`"routeKeepouts": [{ "reference": "U2", "layer": "F.Cu",
-  "keepPadRowOpen": true, "source": "G370" }]`, `tools/pcb/route-keepout-config.ts`). It is a declaration of a runner
+  "keepPadRowOpen": true, "source": "G370" }]` **[superseded by G373: `keepPadRowOpen` false, `source` "G373"]**,
+  `tools/pcb/route-keepout-config.ts`). It is a declaration of a runner
   step, not a criterion: `APPROVAL.md` binds the intent, rules, policy, fab floor and `.kicad_dru`
   (`tools/pcb/approval-record.ts`), not `pcb-board.json`, and the `.kicad_dru` still judges the board. Every key is
   required and refused by name. *Cost if wrong:* if the owner wants a runner step's presence on a board to be approved
@@ -1350,8 +1371,8 @@ choice with its source and its cost if wrong:
   *Cost if wrong:* none to the boards; if the owner rules the step needs no policy entry, the gate is deleted.
 - **Where the region comes from: KiCad's pcbnew on the PLACED board** (`tools/pcb/route-keepout.py region`), not a
   coordinate: the part's courtyard on its side as KiCad builds it for DRC (the polygon `intersectsFrontCourtyard('U2')`
-  tests), less a band over its pad row, intersected with KiCad's own polygon boolean.
-- **The band.** The pad row is the line through the part's plated through-hole pads (refused unless collinear to 0.001);
+  tests), less a band over its pad row **[superseded by G373: no band; the area is the courtyard]**, intersected with KiCad's own polygon boolean.
+- **The band [superseded by G373; its cost-if-wrong claim REFUTED by diag372 part A].** The pad row is the line through the part's plated through-hole pads (refused unless collinear to 0.001);
   its body side is the side the courtyard's centre is on. The band is every point nearer the row, toward the body, than
   the pads' own reach toward the body (from each pad's polygon: 1.0 for U2, half the library's 2.0 pad height) plus the
   fab floor's copper `clearance` (0.25, `drafted/h7-seed-stack/layout-criteria/route-fab-floor.txt`), across the row's
@@ -1367,14 +1388,15 @@ choice with its source and its cost if wrong:
   board by name, a rule area on its one layer forbidding tracks and vias with the outline drawn (to 0.001), and no track
   on its layer or via of any net touches it (`route-keepout.py survey`, pcbnew collision at zero clearance).
 
-**The figures for the power board** (run 5's placement, U2 at 29.711, 90.475, 0 degrees): courtyard 196.0113 mm2, the
+**The figures for the power board [the band's figures superseded by G373; the area is now the 196.0113 mm2 courtyard]** (run 5's placement, U2 at 29.711, 90.475, 0 degrees): courtyard 196.0113 mm2, the
 area 177.9898 mm2, the band's 18.0215 mm2 left open. **G357's 12.05 mm hole_clearance region** (the circle 1.75 + 12.05
 about the tab hole) is 598.28 mm2; 171.06 mm2 of it is in the courtyard, all of that inside the area, and none of the
 courtyard's open band is in it (the band is 13.66 from the hole's edge). The other 427.22 mm2 lies outside the courtyard,
 where the rule does not apply (its condition is `intersectsFrontCourtyard('U2')`). The tab hole is wholly inside the
 area. Measured with shapely on the region `route-keepout.py` printed.
 
-**What the area does not cover, which the `.kicad_dru` still judges.** G357's via rule names the whole courtyard; the open
+**What the area does not cover, which the `.kicad_dru` still judges [superseded by G373: with the whole courtyard closed
+there is no open band, so the area covers everything G357's track and via rules test].** G357's via rule names the whole courtyard; the open
 band is in the courtyard, so a via there would still be a DRC error. The router keeps a via 0.25 from a pad's copper; KiCad's
 courtyard reaches 0.245 beyond the pads' long sides and 0.2525 beyond the outer pads' ends, so a via at the router's
 clearance can overlap the courtyard only at the row's ends, by about 0.003: measured on the scratch route, none did. U2's own GND, VIN_9V and VA_PROTO stay off its body on F.Cu, which G357 allows: the accepted cost.

@@ -16,6 +16,9 @@
  * `--fab-overrides <fab floor>`, `--no-fix-drc-settings`), as run 5 ran them; nothing else is passed. Run 5 had no
  * fine-pitch pass and no closing pass (nothing was left open), so neither is run here.
  *
+ * THE AREA IS U2'S WHOLE FRONT COURTYARD since the owner's G373 (power's pcb-board.json, keepPadRowOpen false), which
+ * superseded G370's open pad row after power seed 8's tracks entered the open band (diag372.md, part A).
+ *
  * The negative control routes the same board without the area and must reproduce G357's violations; without it a
  * clean result could be a router that happened not to go under U2.
  */
@@ -95,7 +98,8 @@ describe("G370: the keep-out step on the power board's laid-down U2", () => {
   const config = loadPcbBoardConfig(BOARD_DIR)
 
   test("the power board declares the keep-out, and the runner refuses it exactly while the policy does not list the step", () => {
-    expect(config.routeKeepouts).toEqual([{ reference: "U2", layer: "F.Cu", keepPadRowOpen: true, source: "G370" }])
+    // G373 closed the whole courtyard, pad row included (keepPadRowOpen false), superseding G370's open pad row.
+    expect(config.routeKeepouts).toEqual([{ reference: "U2", layer: "F.Cu", keepPadRowOpen: false, source: "G373" }])
     const policy = config.policy
     if (policy === undefined) throw new Error("the power board declares no policy")
     const listed = (() => {
@@ -114,7 +118,7 @@ describe("G370: the keep-out step on the power board's laid-down U2", () => {
     const dir = freshTempScratch("route-keepout-power-with-")
     const placed = stage(config, PLACED, path.join(dir, "route-keepout"))
     const drawn = drawRouteKeepouts(config, placed, path.join(dir, "logs"))
-    expect(drawn.applied.map((a) => a.name)).toEqual(["route keepout: U2 F.Cu (G370)"])
+    expect(drawn.applied.map((a) => a.name)).toEqual(["route keepout: U2 F.Cu (G373)"])
     const { final, summary } = pourAndRoute(config, placed, dir)
     const report = drc(final)
     console.log(`with the area: ${summary}\n  DRC errors: ${JSON.stringify(count(report.violations.filter((v) => v.type !== "silk_overlap" && v.type !== "silk_over_copper" && v.type !== "silk_edge_clearance" && v.type !== "lib_footprint_issues")))}; unconnected ${report.unconnected}`)
