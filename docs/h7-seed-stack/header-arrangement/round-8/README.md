@@ -17,7 +17,7 @@ tools (see "What each file is").
 files are not any one script's output. `gen12.py` writes the six intents as they stood in round 8 (commit 4c3e1919).
 Rounds 9 to 11 changed them in place with further scripts and edits (commits 9355433e and 65ae6eb6, round 9; 564f78cc,
 round 11: `side9.py`, `round11.py`, and the rules scripts `rules9.py`, `fix10.py`, `rules11.py`), and G369's prose change
-(`g369text.py`) came after. Re-running `gen12.py` on the committed intents was measured on 2026-12-18. It changes zone
+(`g369text.py`, then `g369status.py`) came after. Re-running `gen12.py` on the committed intents was measured on 2026-12-18. It changes zone
 coordinates and `blocks` on audio in, audio out, I/O and the Seed board, and restores round 8's `output_bias` zone on
 audio out. That **undoes the owner's G362 and G363**, and its text **brings back G315's 2 mm as the spacing in force**,
 which G369 replaced. The files were restored from git after that measurement. Each script is a record of what was run.

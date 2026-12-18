@@ -1290,11 +1290,15 @@ CR-SEED-PART-SPACING-COURTYARD, unchanged.
 
 **Derived from 2.0 and left unchanged** (G369 keeps sizes, zones and anchors; each entry now says it was derived at 2.0):
 - The board sizes (`board_sizes`, `MODULE_SIZES`): found as the least at which the zone-fit packing packs at 2.0. MEASURED
-  by `integration/circuits/h7-seed-stack-zone-fit.test.ts`: at 0 every zone packs at the committed sizes (fills, courtyards
-  ungrown, 4 to 53 %, the most audio in's level_stage), and power, audio in, audio out and I/O each pack one mm shallower,
-  and I/O one mm narrower; so the sizes are the least at 2.0, not under G369. The test now holds the size controls and the
-  seed_coupling negative control at `SIZED_AT_GAP_MM` 2.0, the gap they were found at, and states the one-mm result at the
-  rules' gap. (At 0 the negative control's C23 C27 fit beside J38: the strip is 9.98 wide, not 6.98.)
+  by `integration/circuits/h7-seed-stack-zone-fit.test.ts`. Since review fix S3 it checks the zones at the placer's gap,
+  0.25, read from the policy: the stricter of that and the rules' 0, and the gap the placer will actually place at. At 0.25
+  every zone packs at the committed sizes (fills 4 to 58 %, courtyards grown 0.25; the most is audio in's level_stage).
+  Power, audio in, audio out and I/O each pack one mm shallower, and I/O one mm narrower, so the sizes are the least at 2.0
+  and not under G369. The test holds the size controls and the C23 C27 negative control at `SIZED_AT_GAP_MM` 2.0, the gap
+  they were found at. A second negative control at 0.25 shows the cut strip leaving R29 and R37 unplaced: at 0.25 the caps
+  fit beside J38 (about 9.6 wide, not 6.98). The one-mm-smaller check now throws on a resolver refusal rather than passing
+  having packed nothing. Red run: with the Seed board added to that check, it passed on a refusal before the fix and failed
+  after it.
 - The zones, drawn at 2.0: power's north strip depth 5.5 (half the 2.0 gap in it), the Seed board's `seed_side` south of y
   44.0 (MH3's courtyard plus 2.0), the strip beside J38.
 - The standoff holes' columns 13.5 and 46.5 (`anchors.ts` `HOLE_COURTYARD_GAP` 2.0, and its test in
@@ -1309,6 +1313,12 @@ that stated 2.0 as the spacing in force now says G369's. A figure a zone was der
 at G315's 2.0, kept under G369". A semantic JSON diff against the previous commit changes only string leaves at those
 paths. `.tools/krt` reads none of them: it reads only `context.budget_withheld` from `context`. The resolver
 (`tools/pcb/resolve-intent-zones.ts`) reads only `outline_derivation.zones` and `header_edge`.
+
+**The six intents' G367 hashes are broken too.** Review fix S2 (`g369status.py` in that directory, text only, the
+semantic diff changing `context.status` alone) gives each intent's status the rules' and policy's treatment: approved in
+G367 at its `APPROVAL.md` hash, with this revision awaiting the owner. All six intents therefore go back to him with the
+rules, the policy, the fab floor (its status comment changed, no key or value) and the six `.kicad_dru`.
+`differences_from_the_bench[0]` is dropped from the policy, since the placer's clearance is no longer a difference.
 
 **WARNING: the scripts in `docs/h7-seed-stack/header-arrangement/round-8/` do not replay to the committed intents.**
 `gen12.py` reproduces round 8 (4c3e1919); rounds 9 to 11 (9355433e, 65ae6eb6, 564f78cc) were in-place patches. Re-running

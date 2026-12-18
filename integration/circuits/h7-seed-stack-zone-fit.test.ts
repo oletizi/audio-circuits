@@ -18,16 +18,18 @@
  * be run. It shows that no zone is too small or the wrong shape for what it holds. Each zone's fill (courtyards grown
  * by half the gap a side, over the usable area) is printed.
  *
- * NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at J38's south end (y 40) is refused, C23 and C27 unplaced:
- * beside J38 the strip is narrower than the 8.5 mm caps AT G315's 2.0 (below).
+ * NEGATIVE CONTROLS: audio-out's seed_coupling strip cut off at J38's south end (y 40) is refused: at G315's 2.0 C23 and
+ * C27 are unplaced (beside J38 the strip is narrower than the 8.5 mm caps), and at the placer's 0.25 R29 and R37 are.
  *
  * G369 (docs/known-gaps.md; docs/h7-seed-stack/decisions.md "G369"): the owner replaced G315's 2 mm part spacing on these
  * boards with industry practice, courtyards may touch, never overlap (placement-rules.json separation.part_to_part,
- * min_gap_mm 0), and kept the board sizes and the zones. So the zones are checked at the rules' gap, GAP, which is what
- * the layout is held to; and the size controls and the negative control are held at SIZED_AT_GAP_MM, G315's 2.0, the gap
- * the sizes and zones were found and drawn at, because that is the claim they check (placement-rules.json board_sizes.what).
- * At the rules' gap the sizes are not the least: the last describe states that each board packs one mm smaller there,
- * which is the room G369 gives back.
+ * min_gap_mm 0), and kept the board sizes and the zones. So the zones are checked at CHECK_GAP, the larger of the rules'
+ * gap (0) and the placer's required --clearance (placement-policy.json operations.place, 0.25): the placer keeps every
+ * courtyard that far apart, so a zone the placer must fill is checked at the gap it will actually place at, which is the
+ * stricter of the two. The size controls and the 2.0 negative control are held at SIZED_AT_GAP_MM, G315's 2.0, the gap the
+ * sizes and zones were found and drawn at, because that is the claim they check (placement-rules.json board_sizes.what);
+ * a second negative control runs at CHECK_GAP. At CHECK_GAP the sizes are not the least: the last describe states that
+ * each board packs one mm smaller there, which is the room G369 gives back.
  *
  * AND G362 (round 11): every zone of the audio boards at least the binding line's 11.75 from J39's pad centres
  * (placement-rules.json separation.audio_from_switching.audio_boards), with a negative control.
@@ -40,12 +42,13 @@
  * AND IT SETS EACH BOARD'S SIZE (the owner's G358, each board sized to its own parts; per-board on arrangement 3 by
  * controller ruling, decisions.md "Anchors on arrangement 3"). Each board's width and depth,
  * circuits/h7-seed-stack/layout/board-geometry.ts MODULE_SIZES, is the least whole-mm area at or above MIN_WIDTH x MIN_DEPTH
- * that the drafter's search found this packing to pack every zone at (placement-rules.json board_sizes, which records
+ * that the drafter's search found this packing to pack every zone at, at G315's 2.0 (placement-rules.json board_sizes, which records
  * the search). The first describe shows it packs at that size; the second resolves a scratch copy of each board one mm shallower (each board deeper than MIN_DEPTH) and one mm
  * narrower (each board wider than MIN_WIDTH), its outline and its intent's declared size moved together and the zones
  * re-resolved, and shows some zone no longer packs (or, for a zone an anchor fixes, that the resolver refuses it), so the
- * size is the least, not merely enough. The packing is greedy, so "least" is the least at which THIS packing packs, not
- * a bound on the engine.
+ * size is the least AT G315's 2.0, the gap it was found at, not merely enough. The packing is greedy, so "least" is the
+ * least at which THIS packing packs at 2.0, not a bound on the engine; under G369 the sizes are kept and are not the least
+ * (the last describe).
  */
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
@@ -88,6 +91,22 @@ const GAP = partGap()
  * at the figure the sizes were found at, not at the rules' gap. It is not a criterion: nothing placed is held to it.
  */
 const SIZED_AT_GAP_MM = 2.0
+
+/** The placer's required --clearance (placement-policy.json operations.place.required), its courtyard gap. */
+function placerGap(): number {
+  const policyPath = path.join(path.dirname(RULES_PATH), "placement-policy.json")
+  const policy: unknown = JSON.parse(fs.readFileSync(policyPath, "utf8"))
+  const ops = isRecord(policy) ? policy["operations"] : undefined
+  const place = isRecord(ops) ? ops["place"] : undefined
+  const required = isRecord(place) && Array.isArray(place["required"]) ? place["required"] : []
+  const flag = required.find((r: unknown) => isRecord(r) && r["flag"] === "--clearance")
+  const value = isRecord(flag) ? Number(flag["value"]) : Number.NaN
+  if (!Number.isFinite(value)) throw new Error(`${policyPath}: no numeric --clearance in operations.place.required`)
+  return value
+}
+
+/** The gap the zones are checked at: the placer's, when it is stricter than the rules' (G369: 0.25 against 0). */
+const CHECK_GAP = Math.max(GAP, placerGap())
 const EDGE = boardEdge()
 
 interface Zone { readonly name: string; readonly rect: Bounds; readonly refs: readonly string[] }
@@ -224,27 +243,23 @@ function tooBig(z: Zone, b: Board, gap: number): readonly string[] {
 
 const intentOf = (board: LaidOutBoard): string => path.join(path.dirname(druPath(board)), "floorplan-intent.json")
 
-describe("every zone holds its parts at the rules' part gap (G369: courtyards may touch, never overlap), by shape", () => {
+describe("every zone holds its parts at the placer's gap (G369's rule 0; the placer's --clearance 0.25), by shape", () => {
   for (const board of LAID_OUT_BOARDS) {
     test(board, () => {
       const b = loadBoard(board, intentOf(board))
       for (const z of b.zones) {
-        const u = usable(z, b, GAP)
-        const grown = z.refs.reduce((s, ref) => { const [w, h] = size(courtyardOf(b, ref)); return s + (w + GAP) * (h + GAP) }, 0)
+        const u = usable(z, b, CHECK_GAP)
+        const grown = z.refs.reduce((s, ref) => { const [w, h] = size(courtyardOf(b, ref)); return s + (w + CHECK_GAP) * (h + CHECK_GAP) }, 0)
         console.log(`${board} ${z.name}: usable x ${u.x0.toFixed(2)}-${u.x1.toFixed(2)}, y ${u.y0.toFixed(2)}-${u.y1.toFixed(2)}; ${z.refs.length} parts, fill ${(100 * grown / ((u.x1 - u.x0) * (u.y1 - u.y0))).toFixed(0)} % (gross of the header and holes)`)
-        expect({ zone: z.name, tooBig: tooBig(z, b, GAP) }).toEqual({ zone: z.name, tooBig: [] })
-        expect({ zone: z.name, unplaced: pack(z, b, GAP) }).toEqual({ zone: z.name, unplaced: [] })
+        expect({ zone: z.name, tooBig: tooBig(z, b, CHECK_GAP) }).toEqual({ zone: z.name, tooBig: [] })
+        expect({ zone: z.name, unplaced: pack(z, b, CHECK_GAP) }).toEqual({ zone: z.name, unplaced: [] })
       }
     }, 120_000)
   }
 })
 
-test("NEGATIVE CONTROL: at G315's 2.0, audio-out's seed_coupling strip cut off at y 40, beside J38 only, cannot hold the 8.5 mm caps C23 C27", () => {
-  // At 2.0, beside J38 the strip is x 9.58 (J38's courtyard and the gap) to 16.56 (half the gap short of the binding line
-  // at 17.56): 6.98 wide, less than the 8.5 caps, which fit only below J38. With the strip's south edge moved from 66 to 40
-  // (J38's courtyard ends at 38.06) the packing must refuse them; if it does not, the shape check is not biting. Held at
-  // SIZED_AT_GAP_MM: at G369's 0 the strip is 9.98 wide and the caps fit beside J38, so the control would show nothing.
-  // Measured at 0 when G369 was applied: C23 C27 pack, and R29 R37 are what the cut strip cannot hold.
+/** Packs audio-out's seed_coupling strip with its south edge cut from 66 to 40 (J38's courtyard ends at 38.06) at `gap`: the refs left unplaced. */
+function cutStripMissed(gap: number): readonly string[] {
   const text = fs.readFileSync(intentOf("audio_out"), "utf8")
   const cut = text.replace(/("seed_coupling": \{\s*"x0": 0\.0,\s*"y0": 0\.0,\s*"x1": \{\s*"from": "west",\s*"mm": 17\.56\s*\},\s*"y1": \{\s*"from": "north",\s*"mm": )66\.0/, "$140.0")
   expect(cut).not.toBe(text)
@@ -256,13 +271,30 @@ test("NEGATIVE CONTROL: at G315's 2.0, audio-out's seed_coupling strip cut off a
     const strip = b.zones.find((z) => z.name === "seed_coupling")
     if (strip === undefined) throw new Error("no seed_coupling zone")
     expect(strip.rect.y1).toBe(40)
-    const missed = pack(strip, b, SIZED_AT_GAP_MM)
-    console.log(`audio_out seed_coupling cut at y 40: unplaced ${missed.join(", ")}`)
-    expect(missed).toContain("C23")
-    expect(missed).toContain("C27")
+    const missed = pack(strip, b, gap)
+    console.log(`audio_out seed_coupling cut at y 40, at a ${gap} mm part gap: unplaced ${missed.join(", ")}`)
+    return missed
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
+}
+
+test("NEGATIVE CONTROL: at G315's 2.0, audio-out's seed_coupling strip cut off at y 40, beside J38 only, cannot hold the 8.5 mm caps C23 C27", () => {
+  // At 2.0, beside J38 the strip is x 9.58 (J38's courtyard and the gap) to 16.56 (half the gap short of the binding line
+  // at 17.56): 6.98 wide, less than the 8.5 caps, which fit only below J38. With the strip's south edge moved to 40 the
+  // packing must refuse them; if it does not, the shape check is not biting.
+  const missed = cutStripMissed(SIZED_AT_GAP_MM)
+  expect(missed).toContain("C23")
+  expect(missed).toContain("C27")
+}, 120_000)
+
+test("NEGATIVE CONTROL: at the placer's gap the same cut strip still cannot hold all its parts (R29 R37 left over)", () => {
+  // At CHECK_GAP the strip beside J38 is about 9.6 wide, so the 8.5 caps C23 C27 now fit there, and the cut strip's
+  // remaining room is what runs out: its bleeders R29 R37 are left unplaced. The check at the gap the zones are judged at
+  // therefore still bites on a strip that is too small.
+  const missed = cutStripMissed(CHECK_GAP)
+  expect(missed).toContain("R29")
+  expect(missed).toContain("R37")
 }, 120_000)
 
 /**
@@ -366,6 +398,8 @@ function failsSmaller(board: LaidOutBoard, by: "depth" | "width", gap: number, e
       // refused by the resolver, naming the bound: that is this board failing one mm smaller, for the anchor's reason.
       // Only the Seed board's seed zone is such a zone; any other error, or this one on another zone, is rethrown.
       const message = e instanceof Error ? e.message : String(e)
+      // With expectFit the claim is that every zone PACKS one mm smaller; a refusal checks nothing, so it is never a pass.
+      if (expectFit) throw new Error(`${board} one mm less in ${by}: expected every zone to pack at ${gap} mm, but the resolver refused the board, so nothing was packed: ${message}`)
       if (!(board === "seed" && /zones\.seed\.[xy][01]: [\d.]+ mm in from the \w+ edge is outside the outline/.test(message))) throw e
       console.log(`${board} one mm less in ${by}: refused, ${message}`)
       return
@@ -397,17 +431,18 @@ describe("each board's size is the least at which its zones pack at G315's 2.0, 
   }
 })
 
-describe("G369: at the rules' part gap the sizes are NOT the least - each board packs one mm smaller (kept by the owner's decision)", () => {
-  test("the rules' gap is G369's 0, below the 2.0 the sizes were found at", () => {
+describe("G369: at the placer's gap the sizes are NOT the least - each board packs one mm smaller (kept by the owner's decision)", () => {
+  test("the rules' gap is G369's 0 and the placer's 0.25, both below the 2.0 the sizes were found at", () => {
     expect(GAP).toBe(0)
-    expect(GAP).toBeLessThan(SIZED_AT_GAP_MM)
+    expect(CHECK_GAP).toBe(0.25)
+    expect(CHECK_GAP).toBeLessThan(SIZED_AT_GAP_MM)
   })
   // The Seed board's depth is fixed by its seed zone (the Seed's plan from its locked sockets), which the resolver refuses
   // one mm shallower at any gap; it is not a packing result and is left to the control above.
   for (const board of LAID_OUT_BOARDS.filter((b) => b !== "seed" && MODULE_SIZES[b].depth > Math.ceil(MIN_DEPTH))) {
-    test(`${board}: at ${MODULE_SIZES[board].depth - 1} deep every zone packs at the rules' gap`, () => failsSmaller(board, "depth", GAP, true), 120_000)
+    test(`${board}: at ${MODULE_SIZES[board].depth - 1} deep every zone packs at the placer's gap`, () => failsSmaller(board, "depth", CHECK_GAP, true), 120_000)
   }
   for (const board of LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].width > Math.ceil(MIN_WIDTH))) {
-    test(`${board}: at ${MODULE_SIZES[board].width - 1} wide every zone packs at the rules' gap`, () => failsSmaller(board, "width", GAP, true), 120_000)
+    test(`${board}: at ${MODULE_SIZES[board].width - 1} wide every zone packs at the placer's gap`, () => failsSmaller(board, "width", CHECK_GAP, true), 120_000)
   }
 })

@@ -42,7 +42,8 @@ function circumscribed(cx: number, cy: number, r: number): readonly GeometryPoin
  * The Seed board's sockets. The rotation is the owner's, G363 (docs/known-gaps.md): "Rotation 180, plug south
  * (Recommended)". J1's position is the drafter's: the least-area pose at rotation 180 on the anchors at
  * PART_SPACING_COLUMNS 20, found by the pose search (docs/h7-seed-stack/header-arrangement/round-8/seedposes.ts,
- * results/seed-poses.jsonl): the Seed between the two sockets, clear of the header by G315's 2.0 and of the washers, its
+ * results/seed-poses.jsonl): the Seed between the two sockets, clear of the header by G315's 2.0 (derived at G315's 2.0,
+ * kept under G369, whose touch-never-overlap rule it more than meets) and of the washers, its
  * USB plug's far end within 1.0 of the south edge. J2 follows by the bench's own `benchSocketPoses`, and the pair is held by
  * `checkBenchSocketPair` before anything is returned (placement-rules.json seed.pose). Round 8 to 10 had rotation 0, J1
  * (21, 38).
@@ -103,8 +104,10 @@ export function moduleGeometry(board: LaidOutBoard): BoardGeometry {
     holes: [],
     boardOnlyFootprints: holes,
     parkFirst: [],
-    // 10 below the outline, not on it (the bench's): a part parked against the edge comes within the 2 mm courtyard rule
-    // (G315) of MH3 and MH4, which is a finding about the parking, not the layout.
+    // 10 below the outline, not on it (the bench's): parked against the edge, a part was found within G315's then 2 mm
+    // courtyard rule of MH3 and MH4. Under G369 the rule is that courtyards never overlap, and a part parked
+    // against the edge can still overlap a hole's courtyard or washer keep-out; parking clear of the board keeps every
+    // such finding about the parking, not the layout, out of the graded board.
     parkOrigin: { x: 0, y: height + PARK_BELOW },
   }
 }

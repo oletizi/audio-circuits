@@ -105,13 +105,17 @@ export const MOUNTING_HOLE_FOOTPRINT = "h7_seed_bench:MountingHole_3.2mm_M3"
 /** G312: the washer's 7.0 mm outside diameter (docs/standards/pcbway-fab-rules.md, "Mounting holes"); an M3 spacer's 5.5 hex is inside it. */
 export const WASHER_KEEPOUT_DIAMETER = 7.0
 
-/** G315: the 2.0 kept between a courtyard and a washer keep-out. */
+/**
+ * The 2.0 kept between a courtyard and a washer keep-out: derived at G315's 2.0, kept under G369. G369 replaced G315's
+ * 2 mm part spacing on these boards (courtyards may touch, never overlap) and kept the anchors, so the holes stay where
+ * this figure put them, 2.0 clear of the sockets' courtyards.
+ */
 const HOLE_COURTYARD_GAP = 2.0
 
 /**
  * Controller ruling (G361): the holes' columns, between the two sockets: the west pair the washer radius and G315's 2.0
- * east of J38's courtyard, rounded up to 0.5; the east pair the same west of J39's, rounded down. The drawing the owner
- * chose put them there.
+ * east of J38's courtyard, rounded up to 0.5; the east pair the same west of J39's, rounded down (derived at G315's 2.0,
+ * kept under G369). The drawing the owner chose put them there.
  */
 export function holeColumns(): { readonly west: number; readonly east: number } {
   const reach = WASHER_KEEPOUT_DIAMETER / 2 + HOLE_COURTYARD_GAP

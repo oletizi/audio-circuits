@@ -1,10 +1,12 @@
 # route-fab-floor.txt - the standing fabrication floor for the router on the six h7 Seed stack module boards
 # (each board's pcb-board.json "fabFloor"; shared, one copy).
 #
-# DRAFT, NOT REVIEWED, NOT APPROVED. Drafted for plan 4 Task 5 step 1 by the criteria drafter, who runs no layout. It
-# binds nothing until a second agent has reviewed it and the owner has approved it; each board's APPROVAL.md will then
-# carry its sha256. Until then each board's pcb-board.json names it, replacing the bench's file that Task 3 named by path
-# (docs/h7-seed-stack/decisions.md "The six module boards, populated", which says Task 5's criteria may replace it).
+# APPROVED BY THE OWNER in G367 (docs/known-gaps.md) at sha256
+# 558c43529458823cad04c0198bbc7a8148e91305b6af4a16463545d29b25c92d. THIS REVISION (this status comment only, with the
+# G369 revision of the stack's criteria; no key or value changed) AWAITS HIS VERDICT with the rest. Drafted for plan 4
+# Task 5 step 1 by the criteria drafter, who runs no layout. Each board's pcb-board.json names it, replacing the bench's
+# file that Task 3 named by path (docs/h7-seed-stack/decisions.md "The six module boards, populated", which says Task 5's
+# criteria may replace it).
 #
 # WHAT THIS FILE IS. The routing engine models fabrication limits as a tier ladder taken from a DIFFERENT vendor's
 # capability page, and by default necks tracks and shrinks vias DOWN that ladder when a route is blocked, escalating from
