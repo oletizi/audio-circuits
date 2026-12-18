@@ -11,6 +11,6 @@
 # fork's branch fix/pcbway-order-files, one commit on 93bffa7 that corrects
 # three PCBWay order-file defects. docs/soundsketch/README.md says what was
 # checked and what that commit changed.
-repo      https://github.com/oletizi/SoundSketch.git
+repo      git@github.com:oletizi/SoundSketch.git
 upstream  https://github.com/GuitarML/SoundSketch.git
 commit    84f7703711ecb2f79bd213ae4aa724cab2352316

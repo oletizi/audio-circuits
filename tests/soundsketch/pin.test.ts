@@ -16,7 +16,7 @@ function tmpPin(body: string): string {
 describe("soundsketch.pin", () => {
   test("the committed pin names our fork, upstream, and a full sha", () => {
     const pin = readSoundSketchPin(path.join(ROOT, "soundsketch.pin"))
-    expect(pin.repo).toBe("https://github.com/oletizi/SoundSketch.git")
+    expect(pin.repo).toBe("git@github.com:oletizi/SoundSketch.git")
     expect(pin.upstream).toBe("https://github.com/GuitarML/SoundSketch.git")
     expect(pin.commit).toMatch(/^[0-9a-f]{40}$/)
   })
