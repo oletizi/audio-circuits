@@ -63,11 +63,13 @@ export const HEADER_EDGE_INSET: Cited<number> = {
  * the six boards' ZONED fit has the least total area (integration/circuits/h7-seed-stack-zone-fit.test.ts packing; the
  * sweep over 13 to 23 columns is placement-rules.json board_sizes.socket_spacing). It replaced the provisional 16 from
  * the one-zone measurement, which is a lower bound: at 16 the power board's VMID buffer has no room on the audio side and
- * the audio boards do not pack up to the rails.
+ * the audio boards do not pack up to the rails. ROUND 9: the committed search (docs/h7-seed-stack/header-arrangement/round-8/,
+ * results/table.md), widened and at one resolution, puts the least total at 19 under round 8's zones and at 20 with the
+ * audio boards held west of J39's binding line. Held at 20 by the coordinator until the owner rules on the trade.
  */
 export const PART_SPACING_COLUMNS: Cited<number> = {
   value: 20,
-  source: "Task 5 criteria drafter, round 8 (proposed): the least total area of the six boards' zoned fit over 13 to 23 columns (placement-rules.json board_sizes.socket_spacing)",
+  source: "Task 5 criteria drafter, round 8 (proposed), held by the coordinator in round 9 pending the owner: the zoned fit over 19 to 26 columns under three readings (placement-rules.json board_sizes.socket_spacing)",
 }
 
 /** The header's footprint courtyard about pin 1, read from the KiCad library's PinSocket_2xNN_P2.54mm_Vertical (rotation 0: columns run +y, the even row at -x). */

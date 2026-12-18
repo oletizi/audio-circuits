@@ -1,0 +1,8 @@
+{"s":20,"rot":0,"best":{"area":5340,"W":60,"D":89,"rot":0,"j1":[21,38],"plugEdge":"north","longestAudioRun":65.13,"plug":[22.22,0.27,35.07,35.27]}}
+{"s":20,"rot":90,"best":{"area":9434,"W":89,"D":106,"rot":90,"j1":[38,103],"plugEdge":"west","longestAudioRun":114.93,"plug":[0.27,88.93,35.27,101.78]}}
+{"s":20,"rot":180,"best":{"area":5340,"W":60,"D":89,"rot":180,"j1":[36,51],"plugEdge":"south","longestAudioRun":36.33,"plug":[21.93,53.73,34.78,88.73]}}
+{"s":20,"rot":270,"best":{"area":9434,"W":89,"D":106,"rot":270,"j1":[51,88],"plugEdge":"east","longestAudioRun":74.91,"plug":[53.73,89.22,88.73,102.07]}}
+{"s":19,"rot":0,"best":{"area":5162,"W":58,"D":89,"rot":0,"j1":[21,38],"plugEdge":"north","longestAudioRun":65.13,"plug":[22.22,0.27,35.07,35.27]}}
+{"s":19,"rot":90,"best":{"area":9434,"W":89,"D":106,"rot":90,"j1":[38,103],"plugEdge":"west","longestAudioRun":114.93,"plug":[0.27,88.93,35.27,101.78]}}
+{"s":19,"rot":180,"best":{"area":5162,"W":58,"D":89,"rot":180,"j1":[36,51],"plugEdge":"south","longestAudioRun":36.33,"plug":[21.93,53.73,34.78,88.73]}}
+{"s":19,"rot":270,"best":{"area":9434,"W":89,"D":106,"rot":270,"j1":[51,88],"plugEdge":"east","longestAudioRun":74.91,"plug":[53.73,89.22,88.73,102.07]}}
