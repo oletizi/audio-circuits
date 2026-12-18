@@ -5,6 +5,7 @@
  * engine and no KiCad.
  */
 import { afterAll, expect, test } from "bun:test"
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import { runVias, selectCandidate, SELECTION_FILE, tieBreakOf } from "../../tools/pcb/select-candidate.ts"
@@ -14,16 +15,24 @@ afterAll(cleanUpTempScratch)
 
 const TIE = "PROPOSED by the drafter, not the owner's, needing his acceptance: among passing candidates with the same fewest via count, the one with the lowest seed. A tie-break by seed carries no judgement of the layouts; it only makes the choice reproducible."
 
-interface Run { readonly seed: number; readonly verdict: string; readonly vias?: number | null }
+/** A run as its run.json records it; `approval` and `engine` default to the board's current binding and "E1". */
+interface Run { readonly seed: number; readonly verdict: string; readonly vias?: number | null; readonly approval?: string; readonly engine?: string }
+
+const sha = (file: string): string => createHash("sha256").update(fs.readFileSync(file)).digest("hex")
 
 function board(runs: readonly Run[], selection: unknown = { tie_break: TIE }): string {
   const dir = freshTempScratch("select-candidate-")
   fs.writeFileSync(path.join(dir, "policy.json"), JSON.stringify({ candidate_selection: selection }))
-  fs.writeFileSync(path.join(dir, "pcb-board.json"), JSON.stringify({ basename: "zz", fabFloor: "f.txt", projectLibraries: {}, policy: "policy.json" }))
+  for (const f of ["intent.json", "rules.json", "f.txt"]) fs.writeFileSync(path.join(dir, f), `${f}\n`)
+  fs.writeFileSync(path.join(dir, "pcb-board.json"), JSON.stringify({ basename: "zz", fabFloor: "f.txt", projectLibraries: {}, policy: "policy.json", intent: "intent.json", rules: "rules.json" }))
+  const rows = ["intent.json", "rules.json", "policy.json", "f.txt"].map((f) => `| ${f} | \`${sha(path.join(dir, f))}\` |`)
+  fs.writeFileSync(path.join(dir, "APPROVAL.md"), `# approval\n\n| file | sha256 |\n| --- | --- |\n${rows.join("\n")}\n`)
+  const current = sha(path.join(dir, "APPROVAL.md"))
   for (const r of runs) {
     fs.mkdirSync(path.join(dir, "runs", String(r.seed)), { recursive: true })
     const { seed, verdict, vias } = r
-    fs.writeFileSync(path.join(dir, "runs", String(seed), "run.json"), JSON.stringify({ seed, verdict, ...(vias === undefined ? {} : { vias }) }))
+    const record = { seed, verdict, engineCommit: r.engine ?? "E1", approval: { sha256: r.approval ?? current }, ...(vias === undefined ? {} : { vias }) }
+    fs.writeFileSync(path.join(dir, "runs", String(seed), "run.json"), JSON.stringify(record))
   }
   return dir
 }
@@ -36,6 +45,39 @@ test("the fewest vias among the passing runs is chosen; failing runs are listed 
   expect(s.notPassing).toEqual([{ seed: 2, verdict: "fail", vias: 0 }, { seed: 4, verdict: "incomplete", vias: 1 }])
   const written: unknown = JSON.parse(fs.readFileSync(path.join(dir, "runs", SELECTION_FILE), "utf8"))
   expect(written).toMatchObject({ selected: { seed: 3, vias: 4 } })
+  // the binding the runs were made under, and every considered run.json's sha256
+  expect(s.binding).toEqual({ approvalSha256: sha(path.join(dir, "APPROVAL.md")), engineCommit: "E1" })
+  expect(s.runRecords).toEqual([1, 2, 3, 4].map((seed) => ({ seed, sha256: sha(path.join(dir, "runs", String(seed), "run.json")) })))
+  expect(written).toMatchObject({ binding: s.binding, runRecords: s.runRecords })
+})
+
+test("candidates made under different bindings are refused, each seed and its value named", () => {
+  const two = board([{ seed: 1, verdict: "pass", vias: 2 }, { seed: 2, verdict: "pass", vias: 1, engine: "E2" }])
+  expect(() => selectCandidate(two)).toThrow(/passing runs were made by different engines: seed 1 E1, seed 2 E2/)
+  const other = "a".repeat(64)
+  const mixed = board([{ seed: 1, verdict: "pass", vias: 2 }, { seed: 3, verdict: "pass", vias: 1, approval: other }])
+  expect(() => selectCandidate(mixed)).toThrow(new RegExp(`seed 3 ${other}`))
+  // all alike, but not the board's current approval
+  const old = board([{ seed: 1, verdict: "pass", vias: 2, approval: other }, { seed: 2, verdict: "pass", vias: 1, approval: other }])
+  expect(() => selectCandidate(old)).toThrow(/not the board's current APPROVAL.md .*seed 1 a{64}, seed 2 a{64}/)
+  // a failing run under another binding is not a candidate and does not refuse
+  expect(selectCandidate(board([{ seed: 1, verdict: "pass", vias: 2 }, { seed: 2, verdict: "fail", vias: 0, engine: "E9" }])).selected).toEqual({ seed: 1, vias: 2 })
+})
+
+test("a stale APPROVAL.md refuses the selection", () => {
+  const dir = board([{ seed: 1, verdict: "pass", vias: 2 }])
+  fs.appendFileSync(path.join(dir, "rules.json"), "changed\n")
+  expect(() => selectCandidate(dir)).toThrow(/the approval is stale/)
+})
+
+test("a refusal removes an earlier selection, so none is left standing", () => {
+  const dir = board([{ seed: 1, verdict: "pass", vias: 2 }])
+  selectCandidate(dir)
+  const file = path.join(dir, "runs", SELECTION_FILE)
+  expect(fs.existsSync(file)).toBe(true)
+  fs.writeFileSync(path.join(dir, "runs", "1", "run.json"), JSON.stringify({ seed: 1, verdict: "fail", engineCommit: "E1", approval: { sha256: sha(path.join(dir, "APPROVAL.md")) }, vias: 2 }))
+  expect(() => selectCandidate(dir)).toThrow(/no run passed/)
+  expect(fs.existsSync(file)).toBe(false)
 })
 
 test("a tie goes to the lowest seed, as the policy's tie_break says", () => {
