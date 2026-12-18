@@ -18,21 +18,29 @@
  * be run. It shows that no zone is too small or the wrong shape for what it holds. Each zone's fill (courtyards grown
  * by half the gap a side, over the usable area) is printed.
  *
- * NEGATIVE CONTROL: round 3's audio-out strip (south edge at y 18) is refused, C23 and C27 unplaced.
+ * NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at J38's south end (y 40) is refused, C23 and C27 unplaced:
+ * beside J38 the strip is narrower than the 8.5 mm caps.
  *
- * AND IT SETS EACH BOARD'S DEPTH (round 5, the owner's G358: each board sized to its own parts). Each board's depth,
- * circuits/h7-seed-stack/layout/board-geometry.ts MODULE_SIZES (depth), is the least whole mm at or above MIN_DEPTH at which this
- * packing packs every zone (placement-rules.json board_depths). The first describe shows it packs at that depth; the
- * second resolves a scratch copy of each board above MIN_DEPTH one mm shallower (its outline and its intent's declared
- * size both moved, the zones re-resolved) and shows some zone no longer packs, so the depth is the least, not merely
- * enough. The packing is greedy, so "least" is the least at which THIS packing packs, not a bound on the engine.
+ * THE HEADER IS READ FROM THE ANCHORS MODULE (round 8, G360 and G361): the sockets' courtyards are anchors.ts partCourtyard,
+ * not the board's J38 / J39, which may still be the old 2 x 20 / 2 x 19 stand-ins until the page redraws land. The outline
+ * and the holes are the board's, so a board whose outline or holes are not where board-geometry.ts puts them is refused
+ * by the resolver here (run `make pcb-geometry` in the board's directory).
+ *
+ * AND IT SETS EACH BOARD'S SIZE (G358, G361: each board sized to its own parts). Each board's width and depth,
+ * circuits/h7-seed-stack/layout/board-geometry.ts MODULE_SIZES, is the least whole-mm area at or above MIN_WIDTH x MIN_DEPTH
+ * that the drafter's search found this packing to pack every zone at (placement-rules.json board_sizes, which records
+ * the search). The first describe shows it packs at that size; the second resolves a scratch copy of each board one mm shallower (each board deeper than MIN_DEPTH) and one mm
+ * narrower (each board wider than MIN_WIDTH), its outline and its intent's declared size moved together and the zones
+ * re-resolved, and shows some zone no longer packs (or, for a zone an anchor fixes, that the resolver refuses it), so the
+ * size is the least, not merely enough. The packing is greedy, so "least" is the least at which THIS packing packs, not
+ * a bound on the engine.
  */
 import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { boardBasename, druPath, RULES_PATH } from "../../circuits/h7-seed-stack/layout/drc-rules.ts"
-import { MIN_DEPTH } from "../../circuits/h7-seed-stack/layout/anchors.ts"
+import { MIN_DEPTH, MIN_WIDTH, partCourtyard } from "../../circuits/h7-seed-stack/layout/anchors.ts"
 import { MODULE_SIZES } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
 import { placedCourtyards } from "../../tools/pcb/board-outline.ts"
@@ -103,7 +111,15 @@ function loadBoard(board: LaidOutBoard, intentPath: string, pcb: string = pcbOf(
       const c = box(r)
       return { x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2, r: (c.x1 - c.x0) / 2 }
     })
-    const obstacles = [...locked].filter((r) => !r.startsWith("MH")).map(box)
+    // THE HEADER FROM THE ANCHORS MODULE, NOT THE BOARD (G360, G361): the committed boards still carry the 2 x 20 / 2 x 19
+    // stand-in footprints of their old pages until the page redraws land, so their J38 / J39 courtyards are not the 2 x 14
+    // / 2 x 32 sockets' and would let a zone pack where the real socket stands. Every other locked part is read off the board.
+    const header = [1, 2].map((part) => {
+      const [x0, y0, x1, y1] = partCourtyard(part)
+      return { x0, y0, x1, y1 }
+    })
+    if (!locked.has("J38") || !locked.has("J39")) throw new Error(`${board}: J38 and J39 are not both locked in the resolved intent`)
+    const obstacles = [...header, ...[...locked].filter((r) => !r.startsWith("MH") && r !== "J38" && r !== "J39").map(box)]
     return { zones, outline: outlineBounds(fs.readFileSync(pcb, "utf8"), pcb), obstacles, holes, courtyards }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
@@ -204,59 +220,92 @@ describe("every zone holds its parts at G315's spacing, by shape", () => {
   }
 })
 
-test("NEGATIVE CONTROL: round 3's audio-out strip, its south edge at y 18, cannot hold the 8.5 mm caps C23 C27", () => {
+test("NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at y 40, beside J38 only, cannot hold the 8.5 mm caps C23 C27", () => {
+  // Beside J38 the strip is x 9.58 (J38's courtyard and the gap) to 16.56 (half the gap short of the binding line at
+  // 17.56): 6.98 wide, less than the 8.5 caps, which fit only below J38. With the strip's south edge moved from 72 to 40
+  // (J38's courtyard ends at 38.06) the packing must refuse them; if it does not, the shape check is not biting.
   const text = fs.readFileSync(intentOf("audio_out"), "utf8")
-  const r3 = text.split('"mm": 20.0').join('"mm": 18.0')
-  expect(r3).not.toBe(text)
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-fit-r3-"))
+  const cut = text.replace(/("seed_coupling": \{\s*"x0": 0\.0,\s*"y0": 0\.0,\s*"x1": \{\s*"from": "west",\s*"mm": 17\.56\s*\},\s*"y1": \{\s*"from": "north",\s*"mm": )72\.0/, "$140.0")
+  expect(cut).not.toBe(text)
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-fit-cut-"))
   try {
     const intent = path.join(tmp, "floorplan-intent.json")
-    fs.writeFileSync(intent, r3)
+    fs.writeFileSync(intent, cut)
     const b = loadBoard("audio_out", intent)
     const strip = b.zones.find((z) => z.name === "seed_coupling")
     if (strip === undefined) throw new Error("no seed_coupling zone")
-    expect(strip.rect.y1).toBe(18)
-    expect([...pack(strip, b)].sort()).toEqual(["C23", "C27"])
+    expect(strip.rect.y1).toBe(40)
+    const missed = pack(strip, b)
+    console.log(`audio_out seed_coupling cut at y 40: unplaced ${missed.join(", ")}`)
+    expect(missed).toContain("C23")
+    expect(missed).toContain("C27")
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 }, 120_000)
 
-/** A scratch copy of `board` one mm shallower: its outline's south edge and its intent's declared size moved together. */
-function shallower(board: LaidOutBoard, dir: string): { readonly pcb: string; readonly intent: string } {
-  const depth = MODULE_SIZES[board].depth
+/**
+ * A scratch copy of `board` one mm shallower or one mm narrower: its outline's south (or east) edge and its intent's
+ * declared size moved together. Zones bound to the south or east edge move with it; zones bound to the header and the
+ * holes (from the north or west edge) stay where they are.
+ */
+function smaller(board: LaidOutBoard, dir: string, by: "depth" | "width"): { readonly pcb: string; readonly intent: string } {
+  const { width, depth } = MODULE_SIZES[board]
   const text = fs.readFileSync(pcbOf(board), "utf8")
-  const south = new RegExp(`\\(xy (0|108) ${depth}\\)`, "g")
-  const moved = text.replace(south, (_m, x: string) => `(xy ${x} ${depth - 1})`)
-  expect(moved.match(new RegExp(`\\(xy (0|108) ${depth - 1}\\)`, "g"))?.length).toBe(2)
+  const [edge, moved] = by === "depth"
+    ? [new RegExp(`\\(xy (0|${width}) ${depth}\\)`, "g"), (x: string) => `(xy ${x} ${depth - 1})`]
+    : [new RegExp(`\\(xy ${width} (0|${depth})\\)`, "g"), (y: string) => `(xy ${width - 1} ${y})`]
+  const out = text.replace(edge, (_m, v: string) => moved(v))
+  expect(out.match(by === "depth" ? new RegExp(`\\(xy (0|${width}) ${depth - 1}\\)`, "g") : new RegExp(`\\(xy ${width - 1} (0|${depth})\\)`, "g"))?.length).toBe(2)
   const pcb = path.join(dir, path.basename(pcbOf(board)))
-  fs.writeFileSync(pcb, moved)
+  fs.writeFileSync(pcb, out)
   const intent: unknown = JSON.parse(fs.readFileSync(intentOf(board), "utf8"))
   if (!isRecord(intent) || !isRecord(intent["envelope"])) throw new Error(`${board}: the intent has no envelope`)
   const file = path.join(dir, "floorplan-intent.json")
-  fs.writeFileSync(file, JSON.stringify({ ...intent, envelope: { ...intent["envelope"], size_mm: [108, depth - 1] } }))
+  const size = by === "depth" ? [width, depth - 1] : [width - 1, depth]
+  fs.writeFileSync(file, JSON.stringify({ ...intent, envelope: { ...intent["envelope"], size_mm: size } }))
   return { pcb, intent: file }
 }
 
-describe("each board's depth is the least at which its zones pack (G358)", () => {
-  const above = LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].depth > MIN_DEPTH)
-  // refuses to be empty: with every board at MIN_DEPTH this block would test nothing and still read as a pass
-  test("at least one board is deeper than MIN_DEPTH, so the controls below run", () => {
-    expect(above.length).toBeGreaterThan(0)
+/** Some zone of `board` does not pack one mm smaller in `by`: the size is the least, not merely enough. */
+function failsSmaller(board: LaidOutBoard, by: "depth" | "width"): void {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `stack-fit-${by}-`))
+  try {
+    const copy = smaller(board, tmp, by)
+    let b: Board
+    try {
+      b = loadBoard(board, copy.intent, copy.pcb)
+    } catch (e) {
+      // A zone fixed by an anchor (the Seed's plan, from its locked sockets) that no longer fits the smaller outline is
+      // refused by the resolver, naming the bound: that is this board failing one mm smaller, for the anchor's reason.
+      // Any other error is not, and is rethrown.
+      const message = e instanceof Error ? e.message : String(e)
+      if (!/is outside the outline/.test(message)) throw e
+      console.log(`${board} one mm less in ${by}: refused, ${message}`)
+      return
+    }
+    if (by === "depth") expect(b.outline.y1).toBe(MODULE_SIZES[board].depth - 1)
+    else expect(b.outline.x1).toBe(MODULE_SIZES[board].width - 1)
+    const missed = b.zones.flatMap((z) => [...tooBig(z, b), ...pack(z, b)].map((ref) => `${z.name} ${ref}`))
+    console.log(`${board} one mm less in ${by}: unplaced ${missed.join(", ")}`)
+    expect(missed.length).toBeGreaterThan(0)
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+}
+
+describe("each board's size is the least at which its zones pack (G358, G361)", () => {
+  const deeper = LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].depth > Math.ceil(MIN_DEPTH))
+  const wider = LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].width > Math.ceil(MIN_WIDTH))
+  // refuses to be empty: with every board at the least size this block would test nothing and still read as a pass
+  test("at least one board is deeper than MIN_DEPTH and one wider than MIN_WIDTH, so the controls below run", () => {
+    expect(deeper.length).toBeGreaterThan(0)
+    expect(wider.length).toBeGreaterThan(0)
   })
-  for (const board of above) {
-    test(`${board}: at ${MODULE_SIZES[board].depth - 1} some zone does not pack`, () => {
-      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-fit-depth-"))
-      try {
-        const copy = shallower(board, tmp)
-        const b = loadBoard(board, copy.intent, copy.pcb)
-        expect(b.outline.y1).toBe(MODULE_SIZES[board].depth - 1)
-        const missed = b.zones.flatMap((z) => [...tooBig(z, b), ...pack(z, b)].map((ref) => `${z.name} ${ref}`))
-        console.log(`${board} at ${MODULE_SIZES[board].depth - 1}: unplaced ${missed.join(", ")}`)
-        expect(missed.length).toBeGreaterThan(0)
-      } finally {
-        fs.rmSync(tmp, { recursive: true, force: true })
-      }
-    }, 120_000)
+  for (const board of deeper) {
+    test(`${board}: at ${MODULE_SIZES[board].depth - 1} deep some zone does not pack`, () => failsSmaller(board, "depth"), 120_000)
+  }
+  for (const board of wider) {
+    test(`${board}: at ${MODULE_SIZES[board].width - 1} wide some zone does not pack`, () => failsSmaller(board, "width"), 120_000)
   }
 })

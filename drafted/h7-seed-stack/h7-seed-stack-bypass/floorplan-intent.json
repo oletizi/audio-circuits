@@ -5,10 +5,10 @@
   "units": "mm",
   "envelope": {
     "size_mm": [
-      108,
-      45
+      60,
+      86
     ],
-    "why": "The owner's G358: each board sized to its own parts, sharing only the interface. 108 wide (circuits/h7-seed-stack/layout/anchors.ts MODULE_WIDTH, a controller ruling: the header's 102.6 courtyard plus 2.7 a side) by 45 deep (board-geometry.ts MODULE_DEPTHS), the least whole mm, at or above MIN_DEPTH 45 (the low holes, G358), at which every zone below packs its parts in integration/circuits/h7-seed-stack-zone-fit.test.ts (the round-5 depth search, placement-rules.json board_depths). Fixed here, so the resolver refuses any other size; the depth changes only with the zones, by the same search."
+    "why": "The owner's G358 and G361: each board sized to its own parts, sharing the west and top edges, the header and the four holes. 60 x 86 (circuits/h7-seed-stack/layout/board-geometry.ts MODULE_SIZES): the least whole-mm area, at or above the header's least size (59.88 x 85.28, anchors.ts MIN_WIDTH and MIN_DEPTH), at which every zone below packs its parts in integration/circuits/h7-seed-stack-zone-fit.test.ts (placement-rules.json board_sizes); one mm less in depth, or in width where the board is wider than the header needs, does not pack. Fixed here, so the resolver refuses any other size."
   },
   "blocks": [
     {
@@ -18,7 +18,7 @@
         "J39"
       ],
       "side": "F",
-      "note": "The bus header's two ESQ parts, locked anchors at busHeaderPose (anchors.ts; decisions.md \"Anchors\"): held by must_lock and the run's anchors-unmoved check. NO ZONE: an anchor is placed by the geometry step, not the placer, and a zone would only restate its pose. In a block so that a header missing from the board is block_unresolved."
+      "note": "The bus header's two ESQ sockets, J38 (audio, 2 x 14) and J39 (digital, 2 x 32), locked anchors at busHeaderPose (anchors.ts; decisions.md \"Anchors on arrangement 3\"): held by must_lock and the run's anchors-unmoved check. NO ZONE: an anchor is placed by the geometry step, not the placer, and a zone would only restate its pose. In a block so that a header missing from the board is block_unresolved."
     },
     {
       "name": "relay_in",
@@ -26,7 +26,7 @@
       "refs": [
         "K1"
       ],
-      "note": "The input relay K1: its contacts switch bypass_IN_TIP_L/R (columns 1 and 3) to FX_IN_L/R (columns 2 and 4). Zone: the audio side, east of column 6."
+      "note": "The input relay K1: its contacts switch bypass_IN_TIP_L/R (J38 columns 1-2) to FX_IN_L/R (columns 3-4). Zone: the audio side, beside J38's north end."
     },
     {
       "name": "relay_out",
@@ -34,7 +34,7 @@
       "refs": [
         "K2"
       ],
-      "note": "The output relay K2: its contacts switch FX_OUT_L/R (columns 8 and 10) to bypass_OUT_JACK_L/R (columns 12 and 11). Zone: the audio side, between the audio boundary and column 6."
+      "note": "The output relay K2: its contacts switch FX_OUT_L/R (J38 columns 9-10) to bypass_OUT_JACK_L/R (columns 11-12). Zone: the audio side, south of relay_in."
     },
     {
       "name": "relay_driver",
@@ -48,7 +48,7 @@
         "R9",
         "R10"
       ],
-      "note": "The relay driver: the MOSFET Q1 with its gate resistor R9 (from RELAY_EN) and pull-down R10, and the coil clamps, D3 with zener D4 and D5 with zener D6, between the switched coil node Net-(D3-A) and V_COIL. Every net here but the clamp nodes is switching or switched-current. Zone: the switching side."
+      "note": "The relay driver: the MOSFET Q1 with its gate resistor R9 (from RELAY_EN) and pull-down R10, and the coil clamps, D3 with zener D4 and D5 with zener D6, between the switched coil node Net-(D3-A) and V_COIL. Every net here but the clamp nodes is switching or switched-current. Zone: the digital side, east of the midline, beside J39's V_COIL (column 15) and RELAY_EN (column 23)."
     }
   ],
   "keepouts": [],
@@ -78,9 +78,9 @@
     "block_unresolved": "error"
   },
   "context": {
-    "status": "DRAFT, NOT REVIEWED, NOT APPROVED. Drafted for plan 4 Task 5 step 1 (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts.md) by the criteria drafter, who runs no layout. It binds nothing until a second agent has reviewed it and the owner has approved it; APPROVAL.md beside the board will then carry its sha256. Revised in rounds 2-4 for the criteria review's findings and the controller's rulings (docs/h7-seed-stack/decisions.md \"Task 5 rulings\"), and in round 5 for the owner's G358 (each board its own size, sharing the header and the four holes) and G359 (the height limit holds only under an overhanging board).",
+    "status": "DRAFT, NOT REVIEWED, NOT APPROVED. Drafted for plan 4 Task 5 step 1 (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts.md) by the criteria drafter, who runs no layout. It binds nothing until a second agent has reviewed it and the owner has approved it; APPROVAL.md beside the board will then carry its sha256. REDRAFTED IN ROUND 8 for the owner's G360 (the bus split by function: J38 the 2 x 14 audio socket, J39 the 2 x 32 digital socket, circuits/h7-seed-stack/bus.ts) and G361 (arrangement 3: J38 along the west edge at the north, J39 parallel to it reaching the south), on docs/h7-seed-stack/decisions.md \"Anchors on arrangement 3\". No zone of the earlier rounds is kept: every one was drawn on the old header along the top edge. Kept from them: G315's 2 mm, G359's heights by courtyard, the decoupling binding's derivation, and the zone-fit refusals.",
     "where_the_blocks_came_from": "The stack's model, not the board: each part by its designator (circuits/h7-seed-stack/drawing/designators.ts STACK_DESIGNATORS) and its board (circuits/h7-seed-stack/layout/model-boards.ts boardRefs). Every part of the board is in exactly one block.",
-    "frame": "THE FRAME (circuits/h7-seed-stack/layout/frame.ts, anchors.ts, board-geometry.ts; docs/h7-seed-stack/decisions.md \"Stack frame\" and \"Anchors\"; the owner's G358). Every module board is 108 wide (anchors.ts MODULE_WIDTH), its top edge in one place, its depth its own (board-geometry.ts MODULE_DEPTHS; envelope.why). What every board shares is the interface: the bus header and the four standoff holes. Its KiCad front (F.Cu) faces AWAY from the panel, so its own frame is the stack frame mirrored in x (frame.ts toBoardFrame, anchors.ts MODULE_FACING): the bus header's column 1, at the panel's left seen from the front, is on the RIGHT (east) of this frame. J38 pin 1 is at (103.53, 6.27) and J39 pin 1 at (50.19, 6.27), both at rotation 270 (anchors.ts busHeaderPose). Bus column c (circuits/h7-seed-stack/bus.ts COLUMNS, numbered from 1) is at x = 103.53 - 2.54 (c - 1) for c <= 20 (J38) and x = 50.19 - 2.54 (c - 21) for c >= 21 (J39), the odd row at y 6.27, the even row at y 3.73 (each figure here read from anchors.ts busPinStackPoint and toBoardFrame, not computed by hand). The header's courtyard (the stand-in PinSocket's, 1.77 round the pins) runs x 2.70 to 105.30, y 1.96 to 8.04, so under it a courtyard starts at y 10.04. The standoff holes (anchors.ts standoffHoles, the owner's G358 '4 holes, low pair shared'): MH1 (103, 14), MH2 (5, 14), MH3 (5, 40), MH4 (103, 40) in this frame, each with a 3.45 courtyard and the 7.0 washer keep-out. Every part sits on F (the face toward the next board); B carries only trimmed leads and the ESQ tails.",
+    "frame": "THE FRAME (circuits/h7-seed-stack/layout/frame.ts, anchors.ts, board-geometry.ts; decisions.md \"Anchors on arrangement 3\"; the owner's G358 and G361). Every module board shares its west edge and its top edge; its width and depth are its own (board-geometry.ts MODULE_SIZES; envelope.why). What every board shares is the interface: the bus header and the four standoff holes. Its KiCad front (F.Cu) faces AWAY from the panel, so its own frame is the stack frame mirrored in x (frame.ts toBoardFrame, anchors.ts MODULE_FACING). J38, the audio socket (2 x 14), lies along the west edge, pin 1 at (5.81, 3.27); J39, the digital socket (2 x 32), lies parallel to it 20 columns (50.8) east (anchors.ts PART_SPACING_COLUMNS), pin 1 at (56.61, 3.27); both at rotation 0, column 1 at the north, columns running south 2.54 apart (anchors.ts busHeaderPose). Each part's odd pins are on the east row (x 5.81 on J38, 56.61 on J39) and its even pins 2.54 west of them (x 3.27, 54.07); column c is at y = 3.27 + 2.54 (c - 1), so J38 runs y 3.27 to 36.29 and J39 y 3.27 to 82.01 (anchors.ts partPinBoardPoint). The courtyards (KiCad's PinSocket_2x14 / 2x32, 4.31 west, 1.77 east, north and past the last column of pin 1): J38 x 1.5 to 7.58, y 1.5 to 38.06; J39 x 52.3 to 58.38, y 1.5 to 83.78 (anchors.ts partCourtyard). The standoff holes (anchors.ts standoffHoles, between the sockets, G361): MH1 (13.5, 14), MH2 (46.5, 14), MH3 (46.5, 40), MH4 (13.5, 40), each with a 3.45 courtyard and the 7.0 washer keep-out. Every part sits on F (the face toward the next board); B carries only trimmed leads and the ESQ tails. THE BOARDS STILL CARRY THE OLD 2 x 20 / 2 x 19 STAND-IN FOOTPRINTS at these poses until the page redraws land: the zone-fit test reads the sockets' courtyards from anchors.ts, not from the board.",
     "every_rule_and_severity": {
       "zone_containment": "error - a part outside its zone breaks the requirement its zone states (audio by the audio pins, drivers on the switching side, test pads beside their stage); each zone's reason is in why_each_zone.",
       "zone_side": "error - every part of a module board is on F, the face toward the next board, whose room the 13.6 height limit measures (decisions.md \"Stack frame\", The faces); a part on B would stand in the gap the previous board's parts use.",
@@ -93,52 +93,59 @@
       "zone_tolerance, the engine's default 0.5": "Not declared, so the engine's default applies: a courtyard may reach 0.5 past its zone. Each zone below is bounded by a figure derived from the frame or by a drafter's choice labelled as one; the decap binding's 10.0 gaps count this 0.5 on both sides (placement-rules.json proximity.decoupling.binding). Accepted as it stands by the controller (criteria review finding 15, the bench precedent)."
     },
     "outline_derivation": {
-      "what": "Each zone as { x0, y0, x1, y1 }, each bound a distance in from a named edge ({ from, mm }) or a fraction of the outline, resolved by tools/pcb/resolve-intent-zones.ts with tools/pcb/zone-bounds.ts. The outline is fixed (envelope.size_mm), so the two forms give the same rect; edge distances are used where the bound is a header column, fractions where it is the board's middle. Zones on F do not overlap (intent_zone_overlap).",
-      "columns": "THE AUDIO SIDE AND THE SWITCHING SIDE, controller ruling R1 (criteria review finding 3). Columns 1-12 carry the audio lines and column 13 VMID_PROTO, all audio class in bus.ts NET_CLASSES; columns 14-16 the two USB data pairs, which NET_CLASSES classes switching and the spec keeps apart from audio; columns 17-31 the USB CC/VBUS/shield, the slow controls and the switching lines (I2C, MIDI, LEDs, RELAY_EN, spare GPIO); columns 32-37 the supplies, V_LED, V_MIDI and V_COIL among them, which bus.ts SWITCHED_CURRENT_SUPPLIES names as carrying switched current. In this frame column 13 is at x 73.05 and column 14 at 70.51, so the boundary is their midpoint, x 71.78, 36.22 in from the east edge (placement-rules.json separation.audio_from_switching). WHERE IT BINDS, round 5 (G358): on every board along the header, y 0 to 20, and on a board carrying a switching net (bypass, power, I/O) at every depth; on the audio boards, which carry no switching net, only along the header (separation.audio_from_switching.where_it_binds, a drafter's choice with its cost).",
+      "what": "Each zone as { x0, y0, x1, y1 }, each bound a distance in from a named edge ({ from, mm }) or a fraction of the outline, resolved by tools/pcb/resolve-intent-zones.ts with tools/pcb/zone-bounds.ts. The outline is fixed (envelope.size_mm), so the two forms give the same rect; distances from the north or west edge where the bound is fixed by the header or the holes, fractions or distances from the south or east edge where it follows the board's own size. Zones on F do not overlap (intent_zone_overlap).",
+      "sides": "THE AUDIO SIDE AND THE DIGITAL SIDE (placement-rules.json separation.audio_from_switching). J38 carries only audio nets, their grounds and the audio supplies (bus.ts, G360); J39 carries everything else, its switching columns (V_LED, V_MIDI, V_COIL at 13-15, the USB CC/VBUS/shield, I2C, MIDI, LEDs, RELAY_EN and the spares at 16-25, the two USB data pairs at 28-32) running y 33.75 to 82.01. THE AUDIO SIDE is the rectangle x 0 to 29.94, y 0 to 60.42: east to the midline between J38's east pin row (x 5.81) and J39's west pin row (x 54.07), and south to J38's last pin row (y 36.29) plus the same 24.13, so every point of it is at least as near J38's pins as that midline is. THE DIGITAL SIDE is the rest of the board. On a board carrying a switching part (bypass, power, I/O) every audio zone lies on the audio side and every switching zone on the digital side. On the audio boards, which carry no switching part or trace, every zone lies west of J39's courtyard at any depth (where_it_binds, a drafter's choice with its measured exposure).",
+      "binding_lines": "THE BINDING LINES (placement-rules.json proximity.decoupling.binding (b)). The engine counts J38 as an IC on VA_PROTO and J39 as one on VREF_A and V_MIDI, measured to each part's whole pad box, so a zone holding a cap bound on one of those rails keeps 11.75 from that part's outermost pad centre on the side it lies: from J38, east of x 17.56 or south of y 48.04; from J39, west of x 42.32, east of x 68.36 or south of y 93.76. 11.75 is round 5's 18.0 less the old pin row's 6.27, rounded up to 0.25: the cap's centroid then lies at least 11.75 - 0.5 + 1.545 = 12.795 from the pad centres, 12.295 from the engine's box, more than 10.0.",
       "zones": {
         "relay_in": {
-          "x0": {
-            "from": "west",
-            "mm": 90.83
-          },
-          "y0": 0.0,
-          "x1": 1.0,
-          "y1": 1.0
-        },
-        "relay_out": {
-          "x0": {
-            "from": "west",
-            "mm": 71.78
-          },
-          "y0": 0.0,
-          "x1": {
-            "from": "west",
-            "mm": 90.83
-          },
-          "y1": 1.0
-        },
-        "relay_driver": {
           "x0": 0.0,
           "y0": 0.0,
           "x1": {
             "from": "west",
-            "mm": 71.78
+            "mm": 29.94
           },
+          "y1": {
+            "from": "north",
+            "mm": 17.24
+          }
+        },
+        "relay_out": {
+          "x0": 0.0,
+          "y0": {
+            "from": "north",
+            "mm": 17.24
+          },
+          "x1": {
+            "from": "west",
+            "mm": 29.94
+          },
+          "y1": {
+            "from": "north",
+            "mm": 60.42
+          }
+        },
+        "relay_driver": {
+          "x0": {
+            "from": "west",
+            "mm": 29.94
+          },
+          "y0": 0.0,
+          "x1": 1.0,
           "y1": 1.0
         }
       },
       "why_each_zone": {
-        "relay_in": "East of x 90.83 (bus column 6), the board's depth: under the input pins K1 switches, columns 1-4 (x 103.53 to 95.91). placement-rules.json separation.input_to_output, the bench's rule restored (criteria review finding 13). MH1 and MH4 stand in it; the standoff holes inside it (anchors.ts standoffHoles) are obstacles the zone-fit packing keeps every courtyard 2.0 from.",
-        "relay_out": "x 71.78 (the audio boundary, separation.audio_from_switching) to 90.83, the board's depth: under the output pins K2 switches, columns 8 and 10-12 (x 85.75 to 75.59). Column 6 is the middle of columns 5-7, which carry the Seed's audio and touch neither relay (separation.input_to_output). 19.05 wide.",
-        "relay_driver": "West of x 71.78, the switching side, under the pins the driver serves: RELAY_EN (column 29, x 29.87) and V_COIL (column 35, x 14.63). The driver and its clamps carry the coil current's edges, so they are kept off the audio side; the zone adjoins relay_out's at x 71.78 so the coil leads can be short. NOT HELD: how near each clamp sits to its coil; the engine has no distance rule but the decap tether, and a zone bounds a region, not a loop."
+        "relay_in": "x 0 to 29.94, y 0 to 17.24. On the audio side (x <= 29.94, y <= 60.42; placement-rules.json separation.audio_from_switching). Its south edge y 17.24 is the middle of J38 columns 6 and 7 (y 15.97, 18.51), which carry the Seed's audio and touch neither relay: K1's pins are columns 1-4 (separation.input_to_output).",
+        "relay_out": "x 0 to 29.94, y 17.24 to 60.42. On the audio side (x <= 29.94, y <= 60.42; placement-rules.json separation.audio_from_switching), from the middle of columns 6-7 to the audio side's south edge: K2's pins are columns 9-12 (y 23.59 to 31.21). The two relay zones adjoin, since the relays' link nets and the coil node run between them.",
+        "relay_driver": "x 29.94 to 60, y 0 to 86. On the digital side (x >= 29.94 or y >= 60.42; placement-rules.json separation.audio_from_switching): east of the midline x 29.94 at every depth, beside J39's V_COIL (y 38.83) and RELAY_EN (y 59.15). It adjoins both relay zones at the midline so the coil leads can be short. J39, MH2 and MH3 stand in it. No cap on this board."
       }
     },
-    "keepouts_and_must_lock_are_derived": "keepouts is EMPTY here and filled by the resolver (tools/pcb/resolved-intent.ts, tools/pcb/mounting-hardware.ts) from the shared placement-rules.json anchors.mounting_holes: four 7.0 washer circles, one at each hole, 5.0 in from the side edges, the north pair 14.0 and the south pair 40.0 below the north edge (centre_rows_from_north_mm), the figures circuits/h7-seed-stack/layout/anchors.ts puts MH1-MH4 at. The resolver refuses a hole that is not where that rule puts it. must_lock names J38 and J39, the header the stack plugs together through; the resolver adds MH1-MH4.",
+    "keepouts_and_must_lock_are_derived": "keepouts is EMPTY here and filled by the resolver (tools/pcb/resolved-intent.ts, tools/pcb/mounting-hardware.ts) from the shared placement-rules.json anchors.mounting_holes: four 7.0 washer circles, one at each hole, the columns 13.5 and 46.5 east of the west edge (centre_columns_from_west_mm) and the rows 14.0 and 40.0 below the north edge (centre_rows_from_north_mm), the figures circuits/h7-seed-stack/layout/anchors.ts puts MH1-MH4 at. The resolver refuses a hole that is not where that rule puts it. must_lock names J38 and J39, the header the stack plugs together through; the resolver adds MH1-MH4.",
     "decap_rule": "THE DISTANCE IS THE ENGINE'S, carried from the bench: decaps.max_distance_mm 10.0 is the bench's figure (drafted/h7-seed-bench/h7-seed-bench/placement-rules.json proximity.decoupling), DERIVED AT G315's 2 mm - two rows of 5 mm discs broadside beside a DIP-8 at 2 mm centre 3.85 and 8.94 from its pad field - which is the spacing this stack keeps (placement-rules.json separation.part_to_part), so the derivation applies as made. The engine tethers a cap (designator C, exactly two nets) to the NEAREST part of four or more non-collinear pads that carries its non-ground net (.tools/krt/py_placer/placement/groups.py decap_tethers), measured cap centroid to that part's pad bounding box. THE ENGINE CANNOT NAME THE IC: no intent key binds a cap to a named part, so where two ICs share a rail the cap is bound to its own IC by zones instead, its own IC in its zone and every other IC on the rail in a zone at least 10.0 away (placement-rules.json proximity.decoupling.binding, controller ruling R3, with the derivation). THE TEST FOR 'DECOUPLING' is the bench's (controller ruling R15): one terminal on GND, the other on a net of the Power net class (circuits/h7-seed-stack/layout/net-classes.ts boardPowerNets, the bench's list). A cap that fails it is exempt, because the engine would otherwise tether a filter or coupling cap that happens to touch an IC pin. search_radius_mm 450 is not a limit: it exceeds the deepest board's diagonal and the parking area below it, so no tether is dropped. ON THIS BOARD there is no capacitor, so no tether; the rule is declared so that it runs and reports zero, and a cap added later is held at once.",
-    "legality_budget_reasoning": "oob_count 0 and oob_amount 0.0: no part on a module board belongs past the usable area (the outline less the fab floor's 0.5 copper-to-edge clearance). The locked header's courtyard runs y 1.96 to 8.04 and x 2.70 to 105.30, and each standoff hole's 3.45 courtyard starts 1.55 in from the side edges, all inside 0.5. Nothing on these boards meets an edge: every connection leaves through the bus header. overlap_area is not budgeted: part spacing is G315's 2 mm, held by the placer's --clearance and the board's .kicad_dru courtyard rule (placement-rules.json separation.part_to_part). ON THE ANCHORED, UNPLACED BOARD every parked part is 10 below the outline, so legality fails there by construction; that grade is a census of the parked board, not a verdict.",
+    "legality_budget_reasoning": "oob_count 0 and oob_amount 0.0: no part on a module board belongs past the usable area (the outline less the fab floor's 0.5 copper-to-edge clearance). The locked sockets' courtyards start 1.5 in from the edges they lie along, and each standoff hole lies between the sockets, all inside 0.5. Nothing on these boards meets an edge: every connection leaves through the bus header. overlap_area is not budgeted: part spacing is G315's 2 mm, held by the placer's --clearance and the board's .kicad_dru courtyard rule (placement-rules.json separation.part_to_part). ON THE ANCHORED, UNPLACED BOARD every parked part is 10 below the outline, so legality fails there by construction; that grade is a census of the parked board, not a verdict.",
     "edge_connectors": "EMPTY: no part on this board is fitted at a board edge; the panel parts are on the controls board (set aside, G356) and every connection here leaves through the bus header.",
     "height_and_spacing": "Not graded here, and stated so a reader does not look for them in this file: the 13.6 height limit (placement-rules.json heights) and G315's 2 mm (placement-rules.json separation.part_to_part) are the shared rules file's, held by the height census, the placer's --clearance and the board's .kicad_dru.",
     "test_points": "The model has no test pad on this board (CR-BENCH-TEST-POINTS puts pads on supply nets, audio stage outputs and ground loops; the bypass page has none). Not changed here: the model is frozen.",
-    "depth": "45 is MIN_DEPTH (the low holes, G358): the bypass board's parts pack at it, so the interface, not the parts, sets this board's depth."
+    "size": "60 x 86 is the header's least size (anchors.ts MIN_WIDTH 59.88, MIN_DEPTH 85.28, rounded up): the bypass board's parts pack at it, so the interface, not the parts, sets this board's size."
   }
 }
