@@ -5848,3 +5848,16 @@ with *"Keep-out step (Recommended)"* (*"Before routing, the runner draws a KiCad
 placed U2's body, leaving its pad row open: no tracks and no vias there. This is slightly stricter than G357, which also
 allows U2's own ground and supply under it. It is a new runner step, so the policy changes and comes back to you with
 the boards."*), *"Router option"* and *"Teach the router"*, the owner chose, verbatim: *"Keep-out step (Recommended)"*.
+
+### G371 - OWNER DECISION, 2026-12-18: route at a high via penalty, and show him the passing candidate with the fewest vias
+
+The owner, on being sent layouts carrying 10 to 120 vias, verbatim: *"what are the results of your vias experiment? You
+have asked me to approve board layouts that have clearly unnecessary vias--and vias are NOT free to manufacture."* The
+via test (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/via-test.md) found the router's
+`--via-cost` at 1500 took bypass candidates from 10-14 vias to 0 and seed candidates from 82-97 to 33-52, every check
+passing; the approved policy allowed only the default. The verdict requests on every layout sent so far were withdrawn.
+Asked, verbatim: *"Shall the drafter add the via penalty and the fewest-vias selection to the policy on that basis?"*,
+the proposal being (1) the policy allows the router's via penalty at 1500, the highest tested, on every board; (2) the
+runner records each candidate's via count, and among candidates passing every check the one with the fewest vias goes
+to him; (3) both go into one revision with the G370 keep-out, reviewed, then all six boards re-run. The owner answered,
+verbatim: *"yes"*.
