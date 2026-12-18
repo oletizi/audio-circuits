@@ -52,7 +52,7 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | --- | --- |
 | `h7-seed-stack-seed.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `seed.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
-| `bus.kicad_sch` | **awaiting the owner's verdict**: redrawn 2026-12-17 for the split header (G360; "The split header" below). His verdict of 2026-12-13, *"got it. Approved"*, was on the old header's sheet, sha256 `87f0ea1c51b4eb7b5f7f5d62403d5ca5c586023e678150a268586ed17eac7dd9`, and does not hold for this one |
+| `bus.kicad_sch` | approved by the owner, 2026-12-17, *"approved"*, on the sheet redrawn for the split header (`docs/schematic/verdicts.md`, the h7 Seed stack bus page; "The split header" below). His earlier verdict of 2026-12-13, *"got it. Approved"*, was on the old header's sheet, sha256 `87f0ea1c51b4eb7b5f7f5d62403d5ca5c586023e678150a268586ed17eac7dd9`, and does not hold for this one |
 
 ## The board (plan 4 Task 3)
 
@@ -92,7 +92,7 @@ replay writes it again, requires it byte-identical, and still reaches every page
 
 ## The split header (G360), 2026-12-17
 
-**`bus.kicad_sch` WAS REDRAWN AND AWAITS THE OWNER'S VERDICT; his verdict of 2026-12-13 was on the old sheet.** The
+**`bus.kicad_sch` WAS REDRAWN; the owner approved the new sheet on 2026-12-17, *"approved"*; his verdict of 2026-12-13 was on the old sheet.** The
 owner approved the split bus pinout at 3915e0b0 (`docs/known-gaps.md` G360; `circuits/h7-seed-stack/bus.ts` is the
 authority). J38 is now the audio socket, ESQ-114 2 x 14 (`Connector_Generic:Conn_02x14_Odd_Even`,
 `Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical`), and J39 the digital socket, ESQ-132 2 x 32

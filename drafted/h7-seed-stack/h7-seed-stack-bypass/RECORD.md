@@ -71,7 +71,7 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | --- | --- |
 | `h7-seed-stack-bypass.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `bypass.kicad_sch` | approved 2026-12-15, *"all sheets approved"* (`docs/schematic/verdicts.md`), after the relay rename. The verdict of 2026-12-13, *"approved"*, is on sha256 `f12267b5...`, which this sheet equals with the relay's two names put back (G351) |
-| `bus.kicad_sch` | **awaiting the owner's verdict**: redrawn 2026-12-17 for the split header (G360; "The split header" below). His verdict of 2026-12-13, *"Approved"*, was on the old header's sheet, sha256 `9efcc26b1532b7cb2d0991bba3aaa92eca6d81835235f7f3d5ac69bd4ff1849a`, and does not hold for this one |
+| `bus.kicad_sch` | approved by the owner, 2026-12-17, *"approved"*, on the sheet redrawn for the split header (`docs/schematic/verdicts.md`, the h7 Seed stack bus page; "The split header" below). His earlier verdict of 2026-12-13, *"Approved"*, was on the old header's sheet, sha256 `9efcc26b1532b7cb2d0991bba3aaa92eca6d81835235f7f3d5ac69bd4ff1849a`, and does not hold for this one |
 
 ## The board (plan 4 Task 3)
 
@@ -111,7 +111,7 @@ replay writes it again, requires it byte-identical, and still reaches every page
 
 ## The split header (G360), 2026-12-17
 
-**`bus.kicad_sch` WAS REDRAWN AND AWAITS THE OWNER'S VERDICT; his verdict of 2026-12-13 was on the old sheet.** The
+**`bus.kicad_sch` WAS REDRAWN; the owner approved the new sheet on 2026-12-17, *"approved"*; his verdict of 2026-12-13 was on the old sheet.** The
 owner approved the split bus pinout at 3915e0b0 (`docs/known-gaps.md` G360; `circuits/h7-seed-stack/bus.ts` is the
 authority). J38 is now the audio socket, ESQ-114 2 x 14 (`Connector_Generic:Conn_02x14_Odd_Even`,
 `Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical`), and J39 the digital socket, ESQ-132 2 x 32

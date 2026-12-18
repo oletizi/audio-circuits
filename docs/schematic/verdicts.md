@@ -1348,6 +1348,36 @@ layout, which plan 4 must still make seat every part at these poses and route th
 
 ---
 
+## The h7 Seed stack bus page, redrawn for the split header (G360), six boards
+
+The bus page of each stack board was redrawn on 2026-12-17 for the split header the owner approved in G360 (J38, 2x14
+audio; J39, 2x32 digital; `docs/known-gaps.md`). The six sheets draw the same content and differ only in their titles;
+each board's `RECORD.md` ("The split header") and `repair/` carry the detail. Shown 2026-12-17 as the power board's PNG
+(rendered through the PDF route), in one message carrying only the question *"What is your verdict on this bus page,
+which is drawn the same on all six boards (power, bypass, audio-in, audio-out, io, seed) and differs only in its
+title?"* The owner's first reply after it, *"approved"*, was taken as the verdict on the placement zones sent after it
+(G364), and the question was put again alone.
+
+**Verdict, verbatim** (2026-12-17): *"approved"*.
+
+| Board | Sheet | sha256 (unchanged at the verdict, checked by sha256; committed by `8df5c2ff`) |
+| --- | --- | --- |
+| power | `drafted/h7-seed-stack/h7-seed-stack-power/bus.kicad_sch` | `00d48ec827809fae639527fa7a5bd49c0b1173ebb487ff1cf57d56a15ee40d4a` |
+| bypass | `drafted/h7-seed-stack/h7-seed-stack-bypass/bus.kicad_sch` | `52875db9d003251f4844f99fed498cac8b8efa873a435026af4dc6617c4e46ed` |
+| audio-in | `drafted/h7-seed-stack/h7-seed-stack-audio-in/bus.kicad_sch` | `1b60500d9e6c53a08288a416a16e4bccf9534ad8f1d08df79eec5f5ff9e406f9` |
+| audio-out | `drafted/h7-seed-stack/h7-seed-stack-audio-out/bus.kicad_sch` | `d1494578615be3e8501e178bb7d64f17a5c927c2d49a2352a5f75ba6914d5a55` |
+| io | `drafted/h7-seed-stack/h7-seed-stack-io/bus.kicad_sch` | `1167ede4274fda6e0d4bb3564d076ce48c827b9b5948c42886c7ff3478ab27ae` |
+| seed | `drafted/h7-seed-stack/h7-seed-stack-seed/bus.kicad_sch` | `5d26974a8e58f5ae05caa76e629e9049bb3660a0e810085c4318aa5464891e4b` |
+
+The render shown: `build/h7-seed-stack/h7-seed-stack-power/bus-from-pdf/bus.png`, sha256
+`7d9ca0193803a43329443ee1e31cc94199ca1d5776fedf707dd8fff4ea71a5fb` (the same at the verdict as when it was sent). The
+shared draft the six were repaired from is sha256 `c75a41015e134e354dc2411798fed16043b74e20a5e911d6917655e0ed428577`.
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** A verdict on the six sheets above. It does not reach the controls board's bus page,
+which was not redrawn and is set aside (G356), nor any other page of the six boards, nor their layouts.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.
