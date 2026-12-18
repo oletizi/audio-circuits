@@ -16,6 +16,11 @@
  * neither, refuses, because either way the checks could not tell whether a box judgement was meant to be made. A
  * bench board is never given an invented oversized box to stand for "no box" (spec "The layout": forbidden).
  *
+ * A STACKED BOARD (h7 Seed stack plan 4) is a bench board with something in front of its faces: its bench frame adds
+ * `faceLimits` (`FaceLimits`), the room the next board leaves in front of each face, judged by `./face-limits.ts`. A
+ * bench board fitted to no stack leaves it out, and the height check names the face rooms as not judged every run
+ * (`notJudged`, `./height-check.ts`), so its absence is a stated property of the board, never a silent pass.
+ *
  * The module is loaded by path, so its export arrives untyped and is checked field by field; a wrong shape refuses by
  * name.
  */
@@ -60,6 +65,29 @@ export interface BenchFrame {
   /** The face every fitted part is on (spec ruling 6). */
   readonly fittedFace: "top"
   readonly source: string
+  /** A stacked board's room in front of its faces; absent on a board nothing stands in front of (see the module comment). */
+  readonly faceLimits?: FaceLimits
+}
+
+/** A plan rectangle in the board's frame, named for what stands over it. */
+export interface NamedRect {
+  readonly name: string
+  readonly xMin: number
+  readonly xMax: number
+  readonly yMin: number
+  readonly yMax: number
+}
+
+/**
+ * The room in front of a stacked board's two faces (`./face-limits.ts` judges it):
+ * - `above`: no part on the fitted face stands more than `limit` above it where its courtyard's extent meets one of
+ *   `where`, each a rectangle another board can stand over; `where` empty says nothing stands over the face anywhere;
+ * - `leads`: no through-hole lead reaches more than `limit` past the other face, except the footprints in `except`
+ *   (contacts that leave that face by design).
+ */
+export interface FaceLimits {
+  readonly above: { readonly limit: number; readonly where: readonly NamedRect[]; readonly source: string }
+  readonly leads: { readonly limit: number; readonly except: readonly string[]; readonly source: string }
 }
 
 interface LayoutCommon {
@@ -122,7 +150,38 @@ function benchFrame(v: unknown, where: string): BenchFrame {
   if (v["fittedFace"] !== "top") {
     throw new Error(`${where}.fittedFace is ${JSON.stringify(v["fittedFace"])}; the bench profile knows only "top" (spec ruling 6: every fitted part on the top face), and it is not defaulted`)
   }
-  return { thickness, tolerance, fittedFace: "top", source: str(v["source"], `${where}.source`) }
+  const frame = { thickness, tolerance, fittedFace: "top", source: str(v["source"], `${where}.source`) } as const
+  return v["faceLimits"] === undefined ? frame : { ...frame, faceLimits: faceLimits(v["faceLimits"], `${where}.faceLimits`) }
+}
+
+function positive(v: unknown, what: string): number {
+  const n = num(v, what)
+  if (!(n > 0)) throw new Error(`${what} is ${n}: a room in front of a face is positive`)
+  return n
+}
+
+/** A stacked board's face limits, checked field by field; nothing is defaulted. */
+export function faceLimits(v: unknown, where: string): FaceLimits {
+  if (!isRecord(v)) throw new Error(`${where} is not an object`)
+  const above = v["above"]
+  if (!isRecord(above)) throw new Error(`${where}.above is not an object: the room in front of the fitted face, which is not defaulted`)
+  const leads = v["leads"]
+  if (!isRecord(leads)) throw new Error(`${where}.leads is not an object: the lead trim past the other face, which is not defaulted`)
+  const rects = list(above["where"], `${where}.above.where`).map((r, i): NamedRect => {
+    const w = `${where}.above.where[${i}]`
+    if (!isRecord(r)) throw new Error(`${w} is not a rectangle`)
+    const rect = rectOf(r, w)
+    if (!(rect.xMin < rect.xMax && rect.yMin < rect.yMax)) throw new Error(`${w} is empty (${JSON.stringify(rect)}): a board standing over this one covers some area`)
+    return { name: str(r["name"], `${w}.name`), ...rect }
+  })
+  return {
+    above: { limit: positive(above["limit"], `${where}.above.limit`), where: rects, source: str(above["source"], `${where}.above.source`) },
+    leads: {
+      limit: positive(leads["limit"], `${where}.leads.limit`),
+      except: list(leads["except"], `${where}.leads.except`).map((f, i) => str(f, `${where}.leads.except[${i}]`)),
+      source: str(leads["source"], `${where}.leads.source`),
+    },
+  }
 }
 
 function layoutBox(box: unknown, where: string): LayoutBox {

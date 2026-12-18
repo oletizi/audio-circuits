@@ -33,13 +33,14 @@
  * THE MECHANICAL PROFILE (`MechanicalProfile`, h7 Seed bench board plan Task 6): what the board's z frame is, and whether
  * an enclosure is judged. Every profile has a frame (`FrameRules`: the underside's z and the tolerance every room is
  * net of); the box profile adds the enclosure (`EnclosureRules`: the panel, the lip, the rim, the back plate), read
- * from the layout data's `box`; the bench profile has none, and its layout data's `bench` gives the frame. Under the
+ * from the layout data's `box`; the bench profile has none, and its layout data's `bench` gives the frame, with a
+ * stacked board's `faceLimits` where it has them (`./face-limits.ts`). Under the
  * bench profile `throughPanel`, `openFits`, `referenceFit` and `hungBoards` are enclosure notions, so they must be
  * empty or the heights refuse (`requireProfileHeights`): a bench board that carried one would have a judgement in its
  * data that no check makes.
  */
 import type { GeometryPoint } from "./board-geometry.ts"
-import type { BenchFrame, LayoutBox, LayoutData } from "./layout-data.ts"
+import type { BenchFrame, FaceLimits, LayoutBox, LayoutData } from "./layout-data.ts"
 import { onBoundary, strictlyInside, type PlanRect } from "./plan-geometry.ts"
 
 export interface PartHeight {
@@ -147,7 +148,7 @@ export interface EnclosureRules {
 
 export type MechanicalProfile =
   | { readonly kind: "box"; readonly frame: FrameRules; readonly enclosure: EnclosureRules }
-  | { readonly kind: "bench"; readonly frame: FrameRules; readonly fittedFace: "top" }
+  | { readonly kind: "bench"; readonly frame: FrameRules; readonly fittedFace: "top"; readonly faceLimits: FaceLimits | undefined }
 
 export type BoxProfile = Extract<MechanicalProfile, { readonly kind: "box" }>
 export type BenchProfile = Extract<MechanicalProfile, { readonly kind: "bench" }>
@@ -337,7 +338,9 @@ export function boxRules(box: LayoutBox | undefined, where: string): BoxProfile 
 }
 
 /** The bench profile, from the layout data's `bench` frame: the underside one thickness below the top face. */
-export const benchRules = (bench: BenchFrame): BenchProfile => ({ kind: "bench", frame: { undersideZ: -bench.thickness, tolerance: bench.tolerance }, fittedFace: bench.fittedFace })
+export const benchRules = (bench: BenchFrame): BenchProfile => ({
+  kind: "bench", frame: { undersideZ: -bench.thickness, tolerance: bench.tolerance }, fittedFace: bench.fittedFace, faceLimits: bench.faceLimits,
+})
 
 /** The board's mechanical profile, told by its layout data's shape (CR-BENCH-PROFILE-SHAPE). */
 export function profileRules(data: LayoutData, where: string): MechanicalProfile {
