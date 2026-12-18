@@ -33,7 +33,7 @@ function stub(threshold: number, calls: string[], dies: readonly number[] = []):
     return {
       schema: 1, board: config.dir, seed: pre.seed, dir: pre.dir, engineCommit: "stub", kicadCli: "stub", approval: pre.approval,
       seedInputBoard: pre.seedInputBoard, prepared: { ownerPlacedLocked: pre.prepared.ownerPlaced, flippedToBlockSide: pre.prepared.flipped },
-      inputs: pre.inputs.roles, steps: [], placementGrade: null, stoppedAt: null, checks, verdict: pass ? "pass" : "fail", candidate: null,
+      inputs: pre.inputs.roles, steps: [], placementGrade: null, stoppedAt: null, checks, verdict: pass ? "pass" : "fail", candidate: null, routeKeepouts: [],
     }
   }
 }
