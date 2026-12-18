@@ -5883,3 +5883,26 @@ excessive."*
 
 Not yet bound: these are verdicts on layouts made under criteria he has not approved, so no LAYOUT-APPROVAL.md is
 written until the revision's criteria are approved and the candidates' inputs are checked against them by sha256.
+
+### G373 - OWNER DECISION, 2026-12-18: the power board's keep-out covers U2's whole courtyard, pad row included
+
+Diagnosis: docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/diag372.md, part A. Asked, verbatim:
+*"Power board, U2 keep-out: on candidate 8, tracks of another net clipped the corners of U2's courtyard beyond its pad
+row, in the strip G370 left open. Your G357 rule forbids that, so the design-rule check failed the board. Keeping the
+whole courtyard closed instead fixes it: in a scratch test, all 8 power candidates passed the U2 rules, with vias at 0–6
+per board (two candidates gained 1–2). U2's own supply and ground then reach its pads from the back copper. That departs
+from your G370 choice to leave the pad row open. Which do you want?"*, with *"Close whole courtyard (Recommended)"*
+(*"The keep-out covers all of U2's courtyard, pad row included. A one-line board setting, no code change. Your accepted
+power candidate 1 would be re-routed and re-shown to you."*), *"Keep the strip open"* and *"Pads' length only"*. The
+owner chose, verbatim: *"Close whole courtyard (Recommended)"*. This supersedes G370's "leaving its pad row open"; his
+G372 verdict on power candidate 1 does not carry to the re-routed board.
+
+### G374 - OWNER DECISION, 2026-12-18: io's C87 gets its own zone, the pocket south of J39, which no other part may enter
+
+Diagnosis: diag372.md, part B. Asked, verbatim: *"io board: the large laid-down capacitor C87 fits its USB zone in only
+one spot, a pocket south of J39 with about 3 mm to spare. On all 8 candidates the placer put a resistor there first,
+then silently placed C87 30 mm outside the zone. Separately, the placer often moves C86 17.5 mm from its chip U19 (the
+limit is 10). How should C87 be fixed?"*, with *"Reserve the pocket (Recommended)"* (*"Give C87 its own zone, the
+pocket south of J39, which no other part may enter. A change to io's zone file only, so your verdicts on the other four
+boards are untouched. It comes back to you with the io board."*), *"Fix the placer"* and *"Enlarge the zone"*. The owner
+chose, verbatim: *"Reserve the pocket (Recommended)"*. C86 was not decided by this answer.
