@@ -27,7 +27,9 @@ describe("the stack's module boards", () => {
 describe("the height census", () => {
   test("every footprint on every board has a height on record", () => {
     for (const b of LAID_OUT_BOARDS) expect(Object.keys(heightsOf(b)).length).toBeGreaterThan(0)
-    expect(STACK_PART_HEIGHTS["Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical"]).toMatchObject({ above: 11.05, below: 10.59 })
+    // The split header (G360): J38 2 x 14 and J39 2 x 32, both ESQ-1xx-14 sockets on the same body and tail.
+    expect(STACK_PART_HEIGHTS["Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical"]).toMatchObject({ above: 11.05, below: 10.59 })
+    expect(STACK_PART_HEIGHTS["Connector_PinSocket_2.54mm:PinSocket_2x32_P2.54mm_Vertical"]).toMatchObject({ above: 11.05, below: 10.59 })
   })
 
   test("after G357 no part on a board that may go in any order is over the limit", () => {
