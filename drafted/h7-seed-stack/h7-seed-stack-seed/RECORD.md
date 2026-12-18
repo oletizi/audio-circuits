@@ -35,7 +35,7 @@ The repair is `repair/` (`REPLAY.md` there): `bash repair/replay.sh <new-dir>` r
 | --- | --- | --- |
 | `h7-seed-stack-seed.kicad_sch` | root | `0acd12394d2285f5dfc05f55db1eeecbe5ccbd720dfca1e3bf01e046ea6443e5` |
 | `seed.kicad_sch` | block seed | `c6933d2a1a9e3eb542cf21a48266769829332c565470334fbc8b51bbfbfd178c` |
-| `bus.kicad_sch` | block bus | `87f0ea1c51b4eb7b5f7f5d62403d5ca5c586023e678150a268586ed17eac7dd9` |
+| `bus.kicad_sch` | block bus | `5d26974a8e58f5ae05caa76e629e9049bb3660a0e810085c4318aa5464891e4b` |
 
 The `.kicad_pro`, `kicad-pro.ts`'s output for this board, is sha256
 `f6b0b988be960d3f1cb443b7a5caa412ee3fbb2549b86aa1d5e3cfdc5ac736fd`; it is not a sheet. The root's blank text,
@@ -52,7 +52,7 @@ A page's status changes only when the owner records a verdict on its sha256 (`EV
 | --- | --- |
 | `h7-seed-stack-seed.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
 | `seed.kicad_sch` | approved by the owner, 2026-12-13, *"approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
-| `bus.kicad_sch` | approved by the owner, 2026-12-13, *"got it. Approved"* (`docs/schematic/verdicts.md`, h7-seed-stack) |
+| `bus.kicad_sch` | **awaiting the owner's verdict**: redrawn 2026-12-17 for the split header (G360; "The split header" below). His verdict of 2026-12-13, *"got it. Approved"*, was on the old header's sheet, sha256 `87f0ea1c51b4eb7b5f7f5d62403d5ca5c586023e678150a268586ed17eac7dd9`, and does not hold for this one |
 
 ## The board (plan 4 Task 3)
 
@@ -89,3 +89,28 @@ Every other part is parked below the outline for the placer. The rulings are in 
 The holes' footprint comes from the bench's project library, so the `fp-lib-table` names `h7_seed_bench`. It is
 printed by `repair/tools/fp-lib-table.sh`, through the stack's shared `drafted/h7-seed-stack/tools/fp-lib-table.sh`. The
 replay writes it again, requires it byte-identical, and still reaches every page's sha256. No page changed.
+
+## The split header (G360), 2026-12-17
+
+**`bus.kicad_sch` WAS REDRAWN AND AWAITS THE OWNER'S VERDICT; his verdict of 2026-12-13 was on the old sheet.** The
+owner approved the split bus pinout at 3915e0b0 (`docs/known-gaps.md` G360; `circuits/h7-seed-stack/bus.ts` is the
+authority). J38 is now the audio socket, ESQ-114 2 x 14 (`Connector_Generic:Conn_02x14_Odd_Even`,
+`Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical`), and J39 the digital socket, ESQ-132 2 x 32
+(`Connector_Generic:Conn_02x32_Odd_Even`, `Connector_PinSocket_2.54mm:PinSocket_2x32_P2.54mm_Vertical`), with a new
+pin-to-net assignment. Until then the page held a 2 x 20 and a 2 x 19.
+
+- **The bus page:** its draft is sha256 `c75a41015e134e354dc2411798fed16043b74e20a5e911d6917655e0ed428577` (was
+  `d3622513acf35b4b0ccea8384930a5838a03c57912d64819c80789fdd8b78caf`), and the sheet is sha256 `5d26974a8e58f5ae05caa76e629e9049bb3660a0e810085c4318aa5464891e4b` (was `87f0ea1c51b4eb7b5f7f5d62403d5ca5c586023e678150a268586ed17eac7dd9`). It is
+  drawn by the shared bus-page scripts, redrawn for the new header: `drafted/h7-seed-stack/bus-page/layout.py`'s
+  docstring says how. `bus.svg` is the new sheet's `kicad-cli sch export svg`, made by KiCad 10.0.9.
+- **Nothing else changed in the drawing.** The root, the `seed` page and both `.kicad_pro` files reached the same
+  sha256s as before: the bus block's ports, which are the root's bus sheet pins, are the same nets.
+- **How it was made:** the board's `sch` and `netlist` were taken out of `boards/h7-seed-stack-seed/perfboard.json` for the
+  author run, `bash drafted/h7-seed-stack/tools/author.sh`, since the committed netlist was the old page's export
+  (`TOOLING.md` C2), and put back after it. `make netlist-agrees` then re-exported `tests/fixtures/h7-seed-stack-seed.net` from the
+  new root, and `bash repair/replay.sh` ran with the declaration restored and reached every sha256.
+- **The board:** emptied to KiCad 10's empty board (`tests/fixtures/pcb/pt2399-core-empty`'s bytes), then `make
+  pcb-update` from the root, `make pcb-model-partition` (`model-partition.json` now carries the new header's pads) and
+  `make pcb-geometry`. J38 and J39 now carry the 2 x 14 and 2 x 32 footprints, locked at their anchors. Every other
+  footprint's library id and position is the same as on the board before (measured, footprint by footprint).
+  `integration/circuits/h7-seed-stack-anchors.test.ts` holds the header pads to the frame.

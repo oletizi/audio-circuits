@@ -2,11 +2,18 @@
 
 **What this is.** The repair that turns any h7 Seed stack board's `bus` draft into its bus page (plan 2, Task 3:
 `docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`). Every one of the seven boards carries the
-header's two parts, J38 (`Connector_Generic:Conn_02x20_Odd_Even`, bus pins 1-40) and J39
-(`Connector_Generic:Conn_02x19_Odd_Even`, bus pins 41-78), on a page of their own (decision 1), and `make draw`
-writes the same draft for all seven (sha256 `d3622513acf35b4b0ccea8384930a5838a03c57912d64819c80789fdd8b78caf`,
+header's two parts, J38 (`Connector_Generic:Conn_02x14_Odd_Even`, the audio socket, bus pins 1-28) and J39
+(`Connector_Generic:Conn_02x32_Odd_Even`, the digital socket, bus pins 29-92), on a page of their own (decision 1), and
+`make draw` writes the same draft for all seven (sha256 `c75a41015e134e354dc2411798fed16043b74e20a5e911d6917655e0ed428577`,
 from the same intent, `intent.json` here). So the page is laid out once, here, and each board's `repair/replay.sh`
 runs these scripts on its own draft. The seven sheets differ only in their title, `<board>: bus`.
+
+**Redrawn 2026-12-17 for the split header** (G360; the pinout the owner approved at 3915e0b0, in
+`circuits/h7-seed-stack/bus.ts`). Until then the page held J38 `Conn_02x20_Odd_Even` (bus pins 1-40) and J39
+`Conn_02x19_Odd_Even` (bus pins 41-78), drafted to sha256 `d3622513acf35b4b0ccea8384930a5838a03c57912d64819c80789fdd8b78caf`;
+that page and its scripts are in git before this change. `layout.py`'s docstring says how the new page is drawn and
+what changed. The controls board is set aside by the owner (G356) and was not redrawn, so its bus sheet is still the
+old header's, and its replay no longer reaches its sha256s against these shared files.
 
 No bus sheet is committed here. Each board commits its own bus sheet, its `RECORD.md` row and its replay with the
 rest of its pages (plan 2, Tasks 4-8), and each sheet goes to the owner with its board.

@@ -3,14 +3,14 @@
   "parts": [
     {
       "ref": "J38",
-      "libId": "Connector_Generic:Conn_02x20_Odd_Even",
-      "value": "ESQ-120-14-G-D",
+      "libId": "Connector_Generic:Conn_02x14_Odd_Even",
+      "value": "ESQ-114-14-G-D",
       "group": "Stack bus header"
     },
     {
       "ref": "J39",
-      "libId": "Connector_Generic:Conn_02x19_Odd_Even",
-      "value": "ESQ-119-14-G-D",
+      "libId": "Connector_Generic:Conn_02x32_Odd_Even",
+      "value": "ESQ-132-14-G-D",
       "group": "Stack bus header"
     }
   ],
@@ -19,44 +19,58 @@
       "name": "3V3_PU",
       "kind": "signal",
       "pins": [
-        "J39.27",
-        "J39.28"
+        "J39.23",
+        "J39.24"
       ]
     },
     {
       "name": "GND",
       "kind": "signal",
       "pins": [
+        "J38.10",
+        "J38.12",
+        "J38.13",
         "J38.15",
+        "J38.17",
+        "J38.19",
+        "J38.2",
         "J38.21",
-        "J38.27",
-        "J38.3",
-        "J38.32",
-        "J38.9"
+        "J38.23",
+        "J38.25",
+        "J38.4",
+        "J38.6",
+        "J38.8",
+        "J39.18",
+        "J39.55",
+        "J39.56",
+        "J39.59",
+        "J39.60",
+        "J39.63",
+        "J39.64"
       ]
     },
     {
       "name": "VA_PROTO",
       "kind": "signal",
       "pins": [
-        "J38.2",
-        "J38.6"
+        "J38.27",
+        "J38.28"
       ]
     },
     {
       "name": "VIN_MOD",
       "kind": "signal",
       "pins": [
-        "J39.31",
-        "J39.32"
+        "J39.19",
+        "J39.20"
       ]
     },
     {
       "name": "VREF_A",
       "kind": "signal",
       "pins": [
-        "J38.12",
-        "J38.8"
+        "J39.1",
+        "J39.2"
       ]
     },
     {
@@ -71,32 +85,32 @@
       "name": "V_LED",
       "kind": "signal",
       "pins": [
-        "J39.23",
-        "J39.24"
+        "J39.25",
+        "J39.26"
       ]
     },
     {
       "name": "V_MIDI",
       "kind": "signal",
       "pins": [
-        "J39.25",
-        "J39.26"
+        "J39.27",
+        "J39.28"
       ]
     },
     {
       "name": "power_VIN_JACK",
       "kind": "signal",
       "pins": [
-        "J39.33",
-        "J39.34"
+        "J39.21",
+        "J39.22"
       ]
     }
   ],
   "noConnect": [
-    "J39.35",
-    "J39.36",
-    "J39.37",
-    "J39.38"
+    "J39.51",
+    "J39.52",
+    "J39.53",
+    "J39.54"
   ],
   "hints": {
     "groupOrder": [

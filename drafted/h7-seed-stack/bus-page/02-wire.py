@@ -2,11 +2,14 @@
 
 Every pad with a one-pin port runs out by one stub to a LOCAL label of its port's name - an odd pad west, an even pad
 east - which op-list 04 (`tools/draught/hierarchical-labels.ts`) turns into the block's hierarchical label at the same
-place. The nine nets with more than one pin on the page are drawn as wire, as `layout.py` says: GND's run west of J38,
-VA_PROTO's and VREF_A's runs east of it, and the six pairs across J39's rows 12-17 as nested loops under J39, each
-label on a stub below its loop. The reserved pads take the intent's no-connects. The title is `<board>: bus`; the rest
-of the title block is the page's own (`title_block.py` beside this file), so the seven boards' sheets differ only in
-their title.
+place. The nine nets with more than one pin on the page are drawn as wire, as `layout.py` says: GND's five vertical runs
+down to one trunk under both parts, VA_PROTO's loop under J38, and VREF_A and the six pairs across J39's rows 10-15 as
+nested loops over J39, each label on a stub above its loop. The reserved pads take the intent's no-connects. The title
+is `<board>: bus`; the rest of the title block is the page's own (`title_block.py` beside this file), so the seven
+boards' sheets differ only in their title.
+
+Redrawn 2026-12-17 for the split header (J38 2 x 14, J39 2 x 32; G360, approved at 3915e0b0). Every net's pads are read
+from the intent and the ports, never from this file, and each construct refuses when the pads are not where it draws.
 
 usage: python3 02-wire.py <board> <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out> > 02-wire.json
   <board> is the board's name, as boards/<board>/ names it (h7-seed-stack-seed, ...).
@@ -20,8 +23,8 @@ sys.path.insert(0, str(ROOT / "draughting" / "pages"))
 sys.path.insert(0, str(HERE))
 import page  # noqa: E402
 import title_block  # noqa: E402
-from layout import (EAST, FAR_LABEL, LADDER_STUB, LOOP_ROW, LOOP_STEP, PAIR_ROWS, STUB, TITLE, WEST, X_FAR_E,  # noqa: E402
-                    X_GND, Y_BOT38, Y_LOOP_17)
+from layout import (EAST, FAR_LABEL, LOOP_OUT, LOOP_ROW, LOOP_STEP, LOOP_UNDER_38, PAIR_ROWS, STUB, TITLE,  # noqa: E402
+                    TOP_STUB, UNDER_STUB, WEST, X_E38, X_E39B, X_G39, X_GND, X_W39B, Y_LOOP_38, Y_LOOP_TOP, Y_TRUNK)
 
 if len(sys.argv) != 6:
     raise SystemExit("usage: python3 02-wire.py <board> <pins.json> <ports.json> <sheet-file-name> <nets-sidecar-out>")
@@ -30,62 +33,99 @@ if not board.startswith("h7-seed-stack-") or not (ROOT / "boards" / board / "per
     raise SystemExit(f"02-wire.py: {board} is not an h7 Seed stack board with a boards/{board}/perfboard.json; "
                      "the title names the board, so it is not guessed")
 w = page.Wiring(sys.argv[2], HERE / "intent.json", sys.argv[3])
-DRAWN = ("GND", "VA_PROTO", "VREF_A")
-PAIRS = {}
-for row in PAIR_ROWS:
-    odd, even = f"J39.{2 * row - 1}", f"J39.{2 * row}"
+
+
+def number(q):
+    return int(q.split(".")[1])
+
+
+def pads(net, ref=None):
+    return sorted((q for q, n in w.pin_net.items() if n == net and (ref is None or q.startswith(ref + "."))), key=w.y)
+
+
+def pair(ref, row):
+    """The net on both pads of one row of `ref`; refuses a row that is not one net."""
+    odd, even = f"{ref}.{2 * row - 1}", f"{ref}.{2 * row}"
     net = w.pin_net.get(odd)
     if net is None or w.pin_net.get(even) != net:
         raise SystemExit(f"02-wire.py: {odd} and {even} are not one net ({net}, {w.pin_net.get(even)}); "
-                         "layout.PAIR_ROWS draws each of those rows as one net's loop")
-    PAIRS[row] = net
+                         "layout.py draws that row as one net's loop")
+    if w.x(even) - w.x(odd) != WEST + EAST:
+        raise SystemExit(f"02-wire.py: {odd} and {even} are {w.x(even) - w.x(odd)} mil apart, not layout's {WEST + EAST}")
+    return odd, even, net
+
+
+VA = pair("J38", 14)
+LOOPS = [pair("J39", row) for row in PAIR_ROWS]
+DRAWN = {"GND", VA[2]} | {net for _, _, net in LOOPS}
+if len(DRAWN) != len(LOOPS) + 2:
+    raise SystemExit(f"02-wire.py: the drawn nets {sorted(DRAWN)} are not {len(LOOPS) + 2} different nets")
+multi = {n for n in set(w.pin_net.values()) if sum(1 for v in w.pin_net.values() if v == n) > 1}
+if multi != DRAWN:
+    raise SystemExit(f"02-wire.py: the nets with more than one pad are {sorted(multi)}, and layout.py draws {sorted(DRAWN)}")
 
 # One-pin ports: each pad out by one stub to its label, odd pads west, even pads east.
 for port in sorted(w.port_names):
-    if port in DRAWN or port in PAIRS.values():
+    if port in DRAWN:
         continue
     [pin] = [q for q, net in w.pin_net.items() if net == port]
     px, py = w.p(pin)
-    west = int(pin.split(".")[1]) % 2 == 1
+    west = number(pin) % 2 == 1
     end = (px - STUB, py) if west else (px + STUB, py)
     w.path(port, pin, end)
     w.label(port, end, 180 if west else 0)
 
-# GND: the west pads to the run at X_GND, its label west of the run level with the top pad; J38.32 east, under J38,
-# and up into the run's foot.
-gnd_west = sorted((q for q, net in w.pin_net.items() if net == "GND" and int(q.split(".")[1]) % 2 == 1), key=w.y)
-[gnd_east] = [q for q, net in w.pin_net.items() if net == "GND" and int(q.split(".")[1]) % 2 == 0]
-for q in gnd_west:
-    w.path("GND", q, (X_GND, w.y(q)))
-ys = [w.y(q) for q in gnd_west]
-for a, b in zip(ys, ys[1:] + [Y_BOT38]):
-    w.path("GND", (X_GND, a), (X_GND, b))
-w.path("GND", (X_GND, ys[0]), (X_GND - FAR_LABEL, ys[0]))
-w.label("GND", (X_GND - FAR_LABEL, ys[0]), 180)
-ex, ey = w.p(gnd_east)
-w.path("GND", gnd_east, (X_FAR_E, ey), (X_FAR_E, Y_BOT38), (X_GND, Y_BOT38))
 
-# VA_PROTO and VREF_A: both east pads out to a run at X_FAR_E, the label east of it level with the upper pad.
-for net in ("VA_PROTO", "VREF_A"):
-    upper, lower = sorted((q for q, n in w.pin_net.items() if n == net), key=w.y)
-    w.path(net, upper, (X_FAR_E, w.y(upper)))
-    w.path(net, lower, (X_FAR_E, w.y(lower)), (X_FAR_E, w.y(upper)))
-    w.path(net, (X_FAR_E, w.y(upper)), (X_FAR_E + FAR_LABEL, w.y(upper)))
-    w.label(net, (X_FAR_E + FAR_LABEL, w.y(upper)), 0)
+def run(x, group, foot):
+    """GND pads `group` (sorted by y), each out to a vertical run at x, the run continuing down to `foot`."""
+    for q in group:
+        w.path("GND", q, (x, w.y(q)))
+    ys = [w.y(q) for q in group] + [foot]
+    for a, b in zip(ys, ys[1:]):
+        w.path("GND", (x, a), (x, b))
 
-# J39's pairs: nested loops under J39, the lowest row innermost; each label on a stub below its loop, in line with
+
+# GND: the five runs, each pad group read from the intent and held to the side and the place layout.py draws it.
+gnd = pads("GND")
+groups = {
+    X_GND: [q for q in gnd if q.startswith("J38.") and number(q) % 2 == 1],
+    X_E38: [q for q in gnd if q.startswith("J38.") and number(q) % 2 == 0],
+    X_W39B: [q for q in gnd if q.startswith("J39.") and number(q) % 2 == 1],
+    X_E39B: [q for q in gnd if q.startswith("J39.") and number(q) % 2 == 0 and w.y(q) > w.y("J39.50")],
+    X_G39: [q for q in gnd if q.startswith("J39.") and number(q) % 2 == 0 and w.y(q) < w.y("J39.20")],
+}
+if sum(len(g) for g in groups.values()) != len(gnd) or not all(groups.values()):
+    raise SystemExit(f"02-wire.py: GND's pads {gnd} do not fall into layout.py's five runs as {groups}")
+for x, group in groups.items():
+    run(x, group, Y_TRUNK)
+taps = sorted(groups)
+for a, b in zip(taps, taps[1:]):
+    w.path("GND", (a, Y_TRUNK), (b, Y_TRUNK))
+top = groups[X_GND][0]
+w.path("GND", (X_GND, w.y(top)), (X_GND - FAR_LABEL, w.y(top)))
+w.label("GND", (X_GND - FAR_LABEL, w.y(top)), 180)
+
+# VA_PROTO: a loop under J38, its label on a stub below the loop's bottom run, in line with J38's west pads.
+odd, even, net = VA
+x0, x1 = w.x(odd), w.x(even)
+if Y_LOOP_38 <= w.y(odd):
+    raise SystemExit(f"02-wire.py: VA_PROTO's bottom run ({Y_LOOP_38}) is not under {odd} ({w.y(odd)})")
+w.path(net, odd, (x0 - LOOP_UNDER_38, w.y(odd)), (x0 - LOOP_UNDER_38, Y_LOOP_38), (x0, Y_LOOP_38))
+w.path(net, (x0, Y_LOOP_38), (x1 + LOOP_UNDER_38, Y_LOOP_38), (x1 + LOOP_UNDER_38, w.y(even)), even)
+w.path(net, (x0, Y_LOOP_38), (x0, Y_LOOP_38 + UNDER_STUB))
+w.label(net, (x0, Y_LOOP_38 + UNDER_STUB), 0)
+
+# J39's pairs: nested loops over J39, the uppermost row innermost; each label on a stub above its loop, in line with
 # J39's west pads.
-last = max(PAIR_ROWS)
-for row, net in PAIRS.items():
-    odd, even = f"J39.{2 * row - 1}", f"J39.{2 * row}"
-    out = LOOP_STEP * (last + 1 - row)
-    bottom = Y_LOOP_17 + LOOP_ROW * (last - row)
+for k, (odd, even, net) in enumerate(LOOPS):
+    out = LOOP_OUT + LOOP_STEP * k
+    top_y = Y_LOOP_TOP - LOOP_ROW * k
+    if top_y >= w.y("J39.1"):
+        raise SystemExit(f"02-wire.py: {net}'s top run ({top_y}) is not over J39's first row ({w.y('J39.1')})")
     x0, x1 = w.x(odd), w.x(even)
-    if x1 - x0 != WEST + EAST:
-        raise SystemExit(f"02-wire.py: {odd} and {even} are {x1 - x0} mil apart, not layout's {WEST + EAST}")
-    w.path(net, odd, (x0 - out, w.y(odd)), (x0 - out, bottom), (x0, bottom))
-    w.path(net, (x0, bottom), (x1 + out, bottom), (x1 + out, w.y(even)), even)
-    w.path(net, (x0, bottom), (x0, bottom + LADDER_STUB))
-    w.label(net, (x0, bottom + LADDER_STUB), 0)
+    w.path(net, odd, (x0 - out, w.y(odd)), (x0 - out, top_y), (x0, top_y))
+    w.path(net, (x0, top_y), (x1 + out, top_y), (x1 + out, w.y(even)), even)
+    w.path(net, (x0, top_y), (x0, top_y - TOP_STUB))
+    w.label(net, (x0, top_y - TOP_STUB), 0)
 
 print(w.op_list(sys.argv[4], f"{board}: {TITLE}", title_block, sys.argv[5]))

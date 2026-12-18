@@ -40,7 +40,7 @@ const toBox = (b: readonly [number, number, number, number], x: number, y: numbe
 
 describe("the bus header's pose (G361, arrangement 3)", () => {
   test("J38 along the west edge, J39 parallel to it PART_SPACING_COLUMNS east, both with column 1 at the north", () => {
-    expect(POSES.map((p) => [p.ref, p.x, p.y, p.rotation, p.side])).toEqual([["J38", 5.81, 3.27, 0, "top"], ["J39", 46.45, 3.27, 0, "top"]])
+    expect(POSES.map((p) => [p.ref, p.x, p.y, p.rotation, p.side])).toEqual([["J38", 5.81, 3.27, 0, "top"], ["J39", 56.61, 3.27, 0, "top"]])
     expect(partPinBoardPoint(2, 1).x - partPinBoardPoint(1, 1).x).toBeCloseTo(PART_SPACING_COLUMNS.value * COLUMN_PITCH, 9)
     expect(partPinBoardPoint(1, 27).y).toBeGreaterThan(partPinBoardPoint(1, 1).y)
     expect(partPinBoardPoint(2, 63).y).toBeGreaterThan(partPinBoardPoint(1, 27).y)
@@ -83,7 +83,7 @@ describe("the bus header's pose (G361, arrangement 3)", () => {
 describe("the standoff holes", () => {
   test("four (G358): a pair at 14 and a pair at the common 40, between the two sockets", () => {
     expect(standoffHoles().map((h) => [h.ref, h.at.x, h.at.y])).toEqual([
-      ["MH1", 13.5, TOP_HOLE_Y.value], ["MH2", 36.5, TOP_HOLE_Y.value], ["MH3", 36.5, LOW_HOLE_Y.value], ["MH4", 13.5, LOW_HOLE_Y.value],
+      ["MH1", 13.5, TOP_HOLE_Y.value], ["MH2", 46.5, TOP_HOLE_Y.value], ["MH3", 46.5, LOW_HOLE_Y.value], ["MH4", 13.5, LOW_HOLE_Y.value],
     ])
   })
 
@@ -107,7 +107,7 @@ describe("every module board's geometry", () => {
       expect(d).toBeLessThanOrEqual(e.height)
       expect(g.outline).toEqual([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: d }, { x: 0, y: d }, { x: 0, y: 0 }])
       expect(g.anchors.slice(0, 2)).toEqual([...POSES])
-      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 52, 38, 0], ["J2", 67.24, 86.26, 180]] : [])
+      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 21, 38, 0], ["J2", 36.24, 86.26, 180]] : [])
       expect(g.boardOnlyFootprints.map((h) => [h.ref, h.x, h.y])).toEqual(standoffHoles().map((h) => [h.ref, h.at.x, h.at.y]))
       expect(g.keepouts.map((k) => k.name)).toEqual(["MH1", "MH2", "MH3", "MH4"].map((r) => `${r} washer keep-out`))
     }

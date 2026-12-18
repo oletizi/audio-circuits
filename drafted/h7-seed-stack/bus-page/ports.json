@@ -2,57 +2,57 @@
  {
   "name": "3V3_PU",
   "pins": [
-   "J39.27",
-   "J39.28"
+   "J39.23",
+   "J39.24"
   ],
   "drafted": true
  },
  {
   "name": "EXPR_DETECT",
   "pins": [
-   "J38.40"
+   "J39.12"
   ],
   "drafted": false
  },
  {
   "name": "EXPR_TIP",
   "pins": [
-   "J38.39"
+   "J39.11"
   ],
   "drafted": false
  },
  {
   "name": "EXP_I2C_SCL",
   "pins": [
-   "J39.7"
+   "J39.35"
   ],
   "drafted": false
  },
  {
   "name": "EXP_I2C_SDA",
   "pins": [
-   "J39.8"
+   "J39.36"
   ],
   "drafted": false
  },
  {
   "name": "FSW1",
   "pins": [
-   "J39.5"
+   "J39.9"
   ],
   "drafted": false
  },
  {
   "name": "FSW2",
   "pins": [
-   "J39.6"
+   "J39.10"
   ],
   "drafted": false
  },
  {
   "name": "FX_IN_L",
   "pins": [
-   "J38.4"
+   "J38.5"
   ],
   "drafted": false
  },
@@ -66,225 +66,239 @@
  {
   "name": "FX_OUT_L",
   "pins": [
-   "J38.16"
+   "J38.18"
   ],
   "drafted": false
  },
  {
   "name": "FX_OUT_R",
   "pins": [
-   "J38.19"
+   "J38.20"
   ],
   "drafted": false
  },
  {
   "name": "GND",
   "pins": [
+   "J38.10",
+   "J38.12",
+   "J38.13",
    "J38.15",
+   "J38.17",
+   "J38.19",
+   "J38.2",
    "J38.21",
-   "J38.27",
-   "J38.3",
-   "J38.32",
-   "J38.9"
+   "J38.23",
+   "J38.25",
+   "J38.4",
+   "J38.6",
+   "J38.8",
+   "J39.18",
+   "J39.55",
+   "J39.56",
+   "J39.59",
+   "J39.60",
+   "J39.63",
+   "J39.64"
   ],
   "drafted": true
  },
  {
   "name": "HW_REV",
   "pins": [
-   "J39.4"
+   "J39.16"
   ],
   "drafted": false
  },
  {
   "name": "LED1",
   "pins": [
-   "J39.15"
+   "J39.43"
   ],
   "drafted": false
  },
  {
   "name": "LED2",
   "pins": [
-   "J39.16"
+   "J39.44"
   ],
   "drafted": false
  },
  {
   "name": "MIDI_UART_RX",
   "pins": [
-   "J39.10"
+   "J39.38"
   ],
   "drafted": false
  },
  {
   "name": "MIDI_UART_TX",
   "pins": [
-   "J39.9"
+   "J39.37"
   ],
   "drafted": false
  },
  {
   "name": "POS1",
   "pins": [
-   "J38.14"
+   "J39.3"
   ],
   "drafted": false
  },
  {
   "name": "POS2",
   "pins": [
-   "J38.18"
+   "J39.4"
   ],
   "drafted": false
  },
  {
   "name": "POS3",
   "pins": [
-   "J38.20"
+   "J39.5"
   ],
   "drafted": false
  },
  {
   "name": "POS4",
   "pins": [
-   "J38.24"
+   "J39.6"
   ],
   "drafted": false
  },
  {
   "name": "POS5",
   "pins": [
-   "J38.26"
+   "J39.7"
   ],
   "drafted": false
  },
  {
   "name": "POS6",
   "pins": [
-   "J38.38"
+   "J39.8"
   ],
   "drafted": false
  },
  {
   "name": "RELAY_EN",
   "pins": [
-   "J39.17"
+   "J39.45"
   ],
   "drafted": false
  },
  {
   "name": "SEED_AUDIO_IN_L",
   "pins": [
-   "J38.11"
+   "J38.9"
   ],
   "drafted": false
  },
  {
   "name": "SEED_AUDIO_IN_R",
   "pins": [
-   "J38.10"
+   "J38.11"
   ],
   "drafted": false
  },
  {
   "name": "SEED_AUDIO_OUT_L",
   "pins": [
-   "J38.13"
+   "J38.14"
   ],
   "drafted": false
  },
  {
   "name": "SEED_AUDIO_OUT_R",
   "pins": [
-   "J38.17"
+   "J38.16"
   ],
   "drafted": false
  },
  {
   "name": "SPARE1",
   "pins": [
-   "J39.18"
+   "J39.46"
   ],
   "drafted": false
  },
  {
   "name": "SPARE2",
   "pins": [
-   "J39.19"
+   "J39.47"
   ],
   "drafted": false
  },
  {
   "name": "SPARE3",
   "pins": [
-   "J39.20"
+   "J39.48"
   ],
   "drafted": false
  },
  {
   "name": "SPARE4",
   "pins": [
-   "J39.21"
+   "J39.49"
   ],
   "drafted": false
  },
  {
   "name": "SPARE5",
   "pins": [
-   "J39.22"
+   "J39.50"
   ],
   "drafted": false
  },
  {
   "name": "USB_DM",
   "pins": [
-   "J38.30"
+   "J39.62"
   ],
   "drafted": false
  },
  {
   "name": "USB_DP",
   "pins": [
-   "J38.28"
+   "J39.61"
   ],
   "drafted": false
  },
  {
   "name": "USB_VBUS_SENSE",
   "pins": [
-   "J38.37"
+   "J39.17"
   ],
   "drafted": false
  },
  {
   "name": "VA_PROTO",
   "pins": [
-   "J38.2",
-   "J38.6"
+   "J38.27",
+   "J38.28"
   ],
   "drafted": true
  },
  {
   "name": "VIN_MOD",
   "pins": [
-   "J39.31",
-   "J39.32"
+   "J39.19",
+   "J39.20"
   ],
   "drafted": true
  },
  {
   "name": "VMID_PROTO",
   "pins": [
-   "J38.25"
+   "J38.26"
   ],
   "drafted": false
  },
  {
   "name": "VREF_A",
   "pins": [
-   "J38.12",
-   "J38.8"
+   "J39.1",
+   "J39.2"
   ],
   "drafted": true
  },
@@ -299,16 +313,16 @@
  {
   "name": "V_LED",
   "pins": [
-   "J39.23",
-   "J39.24"
+   "J39.25",
+   "J39.26"
   ],
   "drafted": true
  },
  {
   "name": "V_MIDI",
   "pins": [
-   "J39.25",
-   "J39.26"
+   "J39.27",
+   "J39.28"
   ],
   "drafted": true
  },
@@ -322,120 +336,120 @@
  {
   "name": "bypass_IN_TIP_R",
   "pins": [
-   "J38.5"
+   "J38.3"
   ],
   "drafted": false
  },
  {
   "name": "bypass_OUT_JACK_L",
   "pins": [
-   "J38.23"
+   "J38.22"
   ],
   "drafted": false
  },
  {
   "name": "bypass_OUT_JACK_R",
   "pins": [
-   "J38.22"
+   "J38.24"
   ],
   "drafted": false
  },
  {
   "name": "io_EXP_RING",
   "pins": [
-   "J39.2"
+   "J39.14"
   ],
   "drafted": false
  },
  {
   "name": "io_EXP_RN",
   "pins": [
-   "J39.3"
+   "J39.15"
   ],
   "drafted": false
  },
  {
   "name": "io_EXP_TIP_J",
   "pins": [
-   "J39.1"
+   "J39.13"
   ],
   "drafted": false
  },
  {
   "name": "io_MIDI_IN_RING",
   "pins": [
-   "J39.14"
+   "J39.42"
   ],
   "drafted": false
  },
  {
   "name": "io_MIDI_IN_TIP",
   "pins": [
-   "J39.13"
+   "J39.41"
   ],
   "drafted": false
  },
  {
   "name": "io_MIDI_OUT_RING",
   "pins": [
-   "J39.12"
+   "J39.40"
   ],
   "drafted": false
  },
  {
   "name": "io_MIDI_OUT_TIP",
   "pins": [
-   "J39.11"
+   "J39.39"
   ],
   "drafted": false
  },
  {
   "name": "io_USB_CC1",
   "pins": [
-   "J38.33"
+   "J39.31"
   ],
   "drafted": false
  },
  {
   "name": "io_USB_CC2",
   "pins": [
-   "J38.34"
+   "J39.32"
   ],
   "drafted": false
  },
  {
   "name": "io_USB_C_DM",
   "pins": [
-   "J38.31"
+   "J39.58"
   ],
   "drafted": false
  },
  {
   "name": "io_USB_C_DP",
   "pins": [
-   "J38.29"
+   "J39.57"
   ],
   "drafted": false
  },
  {
   "name": "io_USB_SHIELD",
   "pins": [
-   "J38.36"
+   "J39.34"
   ],
   "drafted": false
  },
  {
   "name": "io_VBUS",
   "pins": [
-   "J38.35"
+   "J39.33"
   ],
   "drafted": false
  },
  {
   "name": "power_VIN_JACK",
   "pins": [
-   "J39.33",
-   "J39.34"
+   "J39.21",
+   "J39.22"
   ],
   "drafted": true
  }

@@ -124,19 +124,20 @@ const naming = (fs_: readonly Finding[], rule: string): readonly Finding[] => fs
 const ofPart = (f: Finding, ref: string): boolean => f.items.some((i) => new RegExp(` of ${ref}( |$)`).test(i))
 
 /**
- * U2 laid on the power board at (40, 40), inside its 108 x 49 outline (round 5, G358): its package (F.Fab, tab and body)
- * over x 37.54 to 47.54, y 20.54 to 36.19, its screw hole at (42.54, 23.34), its pads at y 40 (x 40, 42.54, 45.08; pad 3 is
- * VA_PROTO). Every copper case below sits 30 north of round 4's, which had U2 at (40, 70) on the 106-deep outline.
+ * U2 laid on the power board at (25, 95), in the supply zone of its 60 x 105 outline (round 8, G361; the power intent's
+ * supply zone, x 0 to 60, y 70.42 to 99.5): its package (F.Fab, tab and body) over x 22.54 to 32.54, y 75.54 to 91.19,
+ * its screw hole at (27.54, 78.34), its pads at y 95 (x 25, 27.54, 30.08; pad 3 is VA_PROTO). Every copper case below
+ * sits 15 west and 55 south of round 5's, which had U2 at (40, 40) on the 108 x 49 outline.
  */
-const U2_ON_BOARD = ["at('U2', 40.0, 40.0)"]
+const U2_ON_BOARD = ["at('U2', 25.0, 95.0)"]
 
 test("finding 1: the washer silk rule fires beside a standoff hole and not on U2's own screw hole; the bench's every-NPTH condition did", () => {
   const dru = committed("power")
-  // beside MH2 at (5, 14) in the board's frame (anchors.ts standoffHoles, G358), the offset round 4 used from (5, 5)
-  const near = naming(drc("power", dru, ["at('R5', 3.0, 17.0)"]), WASHER_SILK_RULE).filter((f) => ofPart(f, "R5"))
+  // beside MH1 at (13.5, 14) in the board's frame (anchors.ts standoffHoles, G361), the offset round 4 used from (5, 5)
+  const near = naming(drc("power", dru, ["at('R5', 11.5, 17.0)"]), WASHER_SILK_RULE).filter((f) => ofPart(f, "R5"))
   expect(near.length).toBeGreaterThan(0)
   for (const f of near) expect(f.severity).toBe("error")
-  expect(naming(drc("power", dru, ["at('R5', 3.0, 27.0)"]), WASHER_SILK_RULE).filter((f) => ofPart(f, "R5"))).toEqual([])
+  expect(naming(drc("power", dru, ["at('R5', 11.5, 27.0)"]), WASHER_SILK_RULE).filter((f) => ofPart(f, "R5"))).toEqual([])
   expect(naming(drc("power", dru, U2_ON_BOARD), WASHER_SILK_RULE).filter((f) => ofPart(f, "U2"))).toEqual([])
   const everyNpth = dru.replace(/\(condition "B\.Pad_Type == 'NPTH, mechanical' && \([^"]*\)"\)/, "(condition \"B.Pad_Type == 'NPTH, mechanical'\")")
   expect(everyNpth).not.toBe(dru)
@@ -146,10 +147,10 @@ test("finding 1: the washer silk rule fires beside a standoff hole and not on U2
 test("G357: another net's front track and any via under U2 fail by the rules' names; U2's own net and the back copper do not; removed, all pass", () => {
   const copper = [
     ...U2_ON_BOARD,
-    "track(30.0, 28.0, 55.0, 28.0, pcbnew.F_Cu, '/V_COIL')",
-    "track(30.0, 32.0, 55.0, 32.0, pcbnew.F_Cu, '/GND')",
-    "track(30.0, 30.0, 55.0, 30.0, pcbnew.B_Cu, '/V_LED')",
-    "via(44.0, 25.0, '/GND')",
+    "track(15.0, 83.0, 40.0, 83.0, pcbnew.F_Cu, '/V_COIL')",
+    "track(15.0, 87.0, 40.0, 87.0, pcbnew.F_Cu, '/GND')",
+    "track(15.0, 85.0, 40.0, 85.0, pcbnew.B_Cu, '/V_LED')",
+    "via(29.0, 80.0, '/GND')",
   ]
   const fired = drc("power", committed("power"), copper)
   const tracks = naming(fired, TAB_TRACK_RULE)
@@ -176,10 +177,10 @@ test("G339: the TO-92's own pads pass DRC under the committed rules and fail wit
 test("G357 pad row: a VA_PROTO track under the tab fails by the rule's name, one on the pad row does not; removed, both pass", () => {
   const copper = [
     ...U2_ON_BOARD,
-    "track(30.0, 35.0, 55.0, 35.0, pcbnew.F_Cu, '/VA_PROTO')",
-    "track(37.7, 36.0, 38.5, 36.0, pcbnew.F_Cu, '/VIN_9V')",
-    "track(45.08, 40.0, 55.0, 40.0, pcbnew.F_Cu, '/VA_PROTO')",
-    "track(30.0, 30.0, 55.0, 30.0, pcbnew.F_Cu, '/GND')",
+    "track(15.0, 90.0, 40.0, 90.0, pcbnew.F_Cu, '/VA_PROTO')",
+    "track(22.7, 91.0, 23.5, 91.0, pcbnew.F_Cu, '/VIN_9V')",
+    "track(30.08, 95.0, 40.0, 95.0, pcbnew.F_Cu, '/VA_PROTO')",
+    "track(15.0, 85.0, 40.0, 85.0, pcbnew.F_Cu, '/GND')",
   ]
   const fired = naming(drc("power", committed("power"), copper), TAB_PAD_ROW_RULE)
   // under the body near the pad side, and inside the package's pad-side corner (13.55 from the hole's centre, the

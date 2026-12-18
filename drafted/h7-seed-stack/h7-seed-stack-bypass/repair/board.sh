@@ -14,14 +14,14 @@ NFLAGS=0
 draft_sha() {
   case "$1" in
     bypass) echo e24dde55fc6980b920d8bdf3dc710ad5a412c49e50c0de3e718dceab67d57710 ;;
-    bus) echo d3622513acf35b4b0ccea8384930a5838a03c57912d64819c80789fdd8b78caf ;;
+    bus) echo c75a41015e134e354dc2411798fed16043b74e20a5e911d6917655e0ed428577 ;;
     *) fail "no draft sha256 recorded for block $1" ;;
   esac
 }
 page_sha() {
   case "$1" in
     bypass) echo 3f3511fee138986f5fcb0e5b7e4cb258e9f933085e1e44b446c2e5999e92c6e5 ;;
-    bus) echo 9efcc26b1532b7cb2d0991bba3aaa92eca6d81835235f7f3d5ac69bd4ff1849a ;;
+    bus) echo 52875db9d003251f4844f99fed498cac8b8efa873a435026af4dc6617c4e46ed ;;
     *) fail "no page sha256 recorded for block $1" ;;
   esac
 }

@@ -5,62 +5,76 @@ and the sheets differ only in their title (`02-wire.py` writes `<board>: bus`).
 Read by `draughting/pages/place.py` (op-list 01), `02-wire.py` and `draughting/pages/text_edits.py`, each given this
 directory as the block directory. Nothing here is computed from the draft.
 
-The page holds the header's two parts (`circuits/h7-seed-stack/bus.ts`, BUS_HEADER_PARTS): J38,
-`Connector_Generic:Conn_02x20_Odd_Even` (bus pins 1-40), and J39, `Connector_Generic:Conn_02x19_Odd_Even` (bus pins
-41-78, numbered 1-38 on the part), side by side, J38 west of J39, each upright with pin 1 at the top, odd pins facing
-west and even pins east. As on the bench's seed page (`drafted/h7-seed-bench/h7-seed-bench/repair/seed/layout.py`),
-each pad with a one-pin port runs out by one stub to its label, so each part has two label columns, one per side.
+REDRAWN 2026-12-17 FOR THE SPLIT HEADER (G360, approved at 3915e0b0). The page held J38 2 x 20 and J39 2 x 19 until then;
+`circuits/h7-seed-stack/bus.ts` (BUS_HEADER_PARTS, AUDIO_COLUMNS, DIGITAL_COLUMNS) is the authority for what follows.
 
-The nine nets with more than one pin on the page are drawn as wire:
+The page holds the header's two parts: J38, `Connector_Generic:Conn_02x14_Odd_Even` (the audio socket, bus pins 1-28),
+and J39, `Connector_Generic:Conn_02x32_Odd_Even` (the digital socket, bus pins 29-92, numbered 1-64 on the part), side by
+side, J38 west of J39, each upright with pin 1 at the top, odd pins facing west and even pins east, as before. As on the
+bench's seed page (`drafted/h7-seed-bench/h7-seed-bench/repair/seed/layout.py`), each pad with a one-pin port runs out by
+one stub to its label, so each part has two label columns, one per side. J38's last row is level with J39's row 30, so
+both parts' ground returns meet one trunk under the page.
 
-- GND (J38.3, .9, .15, .21, .27 west; J38.32 east): each west pad's stub runs past the west label column to a vertical
-  run (X_GND), clear of the labels' text; J38.32's stub runs east past the east label column, down below J38 (Y_BOT38),
-  west under it and up into that run. GND's label is on a stub west of the run, level with J38.3.
-- VA_PROTO (J38.2, .6) and VREF_A (J38.8, .12), each two east pads with one other pad between: both stubs run past the
-  east label column to a vertical run (X_FAR_E), and the net's label is on a stub east of it, level with the upper pad.
-- V_LED, V_MIDI, 3V3_PU, V_COIL, VIN_MOD and power_VIN_JACK, each a pair across one row of J39 (rows 12 to 17, pins 23
-  to 34): each pair is a loop under J39, the west pad's stub out and down, under the part, up and into the east pad.
-  The loops nest, the lower row inside (LOOP_STEP apart at the sides, LOOP_ROW apart at the bottom), and each pair's
-  label hangs on a stub (LADDER_STUB) below its own loop's bottom run, in line with J39's west pads.
+The nine nets with more than one pin on the page are drawn as wire, with one label each:
 
-J39's pins 35-38 (bus 75-78, the reserved spares) carry no net and take the intent's no-connect markers.
+- GND, twenty pads on both parts, one wire. J38's west pads (13-25, rows 7-13) run past the west label column to a
+  vertical run (X_GND), its label on a stub west of the run level with J38.13. J38's east pads (2-12, rows 1-6) run to a
+  vertical run east of J38's east label column (X_E38). J39's west pads 55, 59, 63 and east pads 56, 60, 64 (rows 28,
+  30, 32) each run past their label column to a vertical run (X_W39B, X_E39B). J39.18 (east, row 9) runs east past the
+  pair loops below to a vertical run of its own (X_G39). Each of the five runs goes down to one horizontal trunk under
+  both parts (Y_TRUNK). J39.18's stub crosses the six pair loops' east sides: every path from row 9 to row 28 must cross
+  every loop joining a row between them, so the six crossings are the fewest a wired GND has here.
+- VA_PROTO, J38.27 and J38.28, a pair across J38's last row: a loop under J38, the west pad's stub out and down, under
+  the part, up and into the east pad, its label on a stub below the loop's bottom run (the old page's J39 loop).
+- VREF_A (J39.1/.2, row 1) and the six pairs across J39's rows 10 to 15 (VIN_MOD, power_VIN_JACK, 3V3_PU, V_LED,
+  V_MIDI, V_COIL): each a loop OVER the top of J39, the west pad's stub out and up, over the part, down and into the east
+  pad. The loops nest, the upper row inside (LOOP_STEP apart at the sides, LOOP_ROW apart at the top), so no loop
+  crosses another, and each pair's label sits on a stub above its own loop's top run, in line with J39's west pads.
+
+J39's pins 51-54 (bus 79-82, rows 26 and 27, the reserved pads with no net) take the intent's no-connect markers.
 """
 import json
 import pathlib
 
-from page import above
+from page import above, below
 
-# ref: (x, y, rotation, mirror). Conn_02x20_Odd_Even / Conn_02x19_Odd_Even at rotation 0: odd pins 200 mil west of
-# the origin, even pins 300 mil east, pin 1 900 mil above the origin, 100 mil pitch.
+# ref: (x, y, rotation, mirror). Conn_02x14_Odd_Even / Conn_02x32_Odd_Even at rotation 0: odd pins 200 mil west of the
+# origin, even pins 300 mil east, 100 mil pitch; pin 1 600 mil (2 x 14) or 1500 mil (2 x 32) above the origin.
 PARTS = {
-    "J38": (3500, 3200, 0, "none"),
-    "J39": (7100, 3200, 0, "none"),
+    "J38": (2500, 4700, 0, "none"),
+    "J39": (6500, 4000, 0, "none"),
 }
 WEST = 200            # odd pin ends, west of each part's origin
 EAST = 300            # even pin ends, east of each part's origin
 STUB = 300            # each one-pin pad's wire out to its label
-
-X_GND = 2100          # GND's vertical run, west of J38's west label column and its text
-X_FAR_E = 5000        # VA_PROTO's and VREF_A's vertical runs, east of J38's east label column and its text
 FAR_LABEL = 100       # the stub from a vertical run out to its net's label
-Y_BOT38 = 4400        # J38.32's GND return row, under J38 (its last pad row is 4200)
 
-PAIR_ROWS = range(12, 18)   # J39's rows holding one net on both pads, pins 23/24 to 33/34
-LOOP_STEP = 150       # the loops' sides: the row-17 loop 150 mil out from J39's pin ends, each row above 150 further
-Y_LOOP_17 = 4400      # the row-17 loop's bottom run (J39's last pad row is 4100)
-LOOP_ROW = 200        # each loop above the row-17 loop runs this much lower
-LADDER_STUB = 150     # each loop's label stub, down from its bottom run
+Y_TRUNK = 6100        # GND's trunk under both parts (J39's last pad row is 5600)
+X_GND = 1100          # J38's west GND run, west of J38's west label column and its text
+X_E38 = 4000          # J38's east GND run, east of J38's east label column and its text
+X_W39B = 5100         # J39's west GND run for rows 28-32, west of J39's west label column
+X_E39B = 8000         # J39's east GND run for rows 28-32, east of J39's east label column
+X_G39 = 9100          # J39.18's GND run, east of the outermost pair loop
 
-# Both fields centred above each header (pin 1 is 22.86 mm above the origin), as the bench's seed sockets'.
+LOOP_UNDER_38 = 150   # VA_PROTO's loop: its sides 150 mil out from J38's pin ends
+Y_LOOP_38 = 5700      # VA_PROTO's bottom run (J38's last pad row is 5400)
+UNDER_STUB = 150      # VA_PROTO's label stub, down from its bottom run
+
+PAIR_ROWS = (1, 10, 11, 12, 13, 14, 15)   # J39's rows holding one net on both pads, innermost loop first
+LOOP_OUT = 1200       # the innermost loop's sides, out from J39's pin ends, past rows 2-9's label text
+LOOP_STEP = 150       # each loop further out than the one inside it, at the sides
+Y_LOOP_TOP = 2200     # the innermost loop's top run (J39's first pad row is 2500)
+LOOP_ROW = 200        # each loop's top run this much above the one inside it
+TOP_STUB = 100        # each loop's label stub, up from its top run; the label's text stands in the gap above
+
+# J38's fields centred above it (pin 1 is 15.24 mm above the origin), as the bench's seed sockets'; J39's below it
+# (its last pin is 40.64 mm below the origin), since its pair loops are over its top.
 FIELDS = {
-    "J38": above(29.21, 26.67),
-    "J39": above(29.21, 26.67),
+    "J38": above(21.59, 19.05),
+    "J39": below(44.45, 46.99),
 }
-# The group rectangle (mm): around both parts, their labels' text, the GND run, the loops and their labels. Its top
-# is 10.16 mm above J38's and J39's References so the caption (copperhead's, at the rectangle's top left) stands clear
-# of them; at 50.8 mm the first render showed the caption over J38's Reference and Value. Its west edge is 5.08 mm west
-# of GND's label text, which the first render showed touching the edge at 45.72 mm.
-RECT = (40.64, 41.91, 223.52, 147.32)
+# The group rectangle (mm): around both parts, their labels' text, the GND runs and trunk, the loops and their labels.
+RECT = (16.51, 17.78, 234.95, 158.75)
 # The page's name; 02-wire.py writes the title `<board>: bus`, the board being its argument.
 TITLE = "bus"
 PWR_FLAGS = 0

@@ -13,14 +13,14 @@ NFLAGS=2
 draft_sha() {
   case "$1" in
     audio_in) echo 05c75e5d81bf2a182ecc6c067f7e55e1cee2360bf213f518f3b2c34dbd30497c ;;
-    bus) echo d3622513acf35b4b0ccea8384930a5838a03c57912d64819c80789fdd8b78caf ;;
+    bus) echo c75a41015e134e354dc2411798fed16043b74e20a5e911d6917655e0ed428577 ;;
     *) fail "no draft sha256 recorded for block $1" ;;
   esac
 }
 page_sha() {
   case "$1" in
     audio_in) echo c7a740718fd4716827301ec36e7c32ae5ed42fbe44334e84151734c77477c532 ;;
-    bus) echo 775dcbe75333fcc34bffd8d5026c09d1e7a04410d67e474843556dd27856cd0b ;;
+    bus) echo 1b60500d9e6c53a08288a416a16e4bccf9534ad8f1d08df79eec5f5ff9e406f9 ;;
     *) fail "no page sha256 recorded for block $1" ;;
   esac
 }

@@ -14,14 +14,14 @@ NFLAGS=3
 draft_sha() {
   case "$1" in
     io) echo 1063e099de7de462df1213adb82d47ddd445b7c7a363cc79bb668f4d4cbd5599 ;;
-    bus) echo d3622513acf35b4b0ccea8384930a5838a03c57912d64819c80789fdd8b78caf ;;
+    bus) echo c75a41015e134e354dc2411798fed16043b74e20a5e911d6917655e0ed428577 ;;
     *) fail "no draft sha256 recorded for block $1" ;;
   esac
 }
 page_sha() {
   case "$1" in
     io) echo fda0e3ef8ea42abebe2e05b4d5b6f347a284ad103d69d984b6c93b471030b443 ;;
-    bus) echo b0750ddb435d8ce205b689b3338faf5ec99f894d0562b9892af31d7f44f282c2 ;;
+    bus) echo 1167ede4274fda6e0d4bb3564d076ce48c827b9b5948c42886c7ff3478ab27ae ;;
     *) fail "no page sha256 recorded for block $1" ;;
   esac
 }
