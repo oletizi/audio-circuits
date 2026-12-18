@@ -5822,3 +5822,17 @@ to you."*) and *"Search more first"*, the owner chose, verbatim: *"Smaller gap i
 
 So the board sizes stay; the criteria drafter proposes where G315's 2 mm is relaxed and to what figure, and the
 proposal goes back to him. Until he approves it, G315's 2 mm stands everywhere.
+
+### G369 - OWNER DECISION, 2026-12-18: the stack boards' 2 mm part-to-part rule is replaced by industry practice
+
+Right after G368 (*"Smaller gap in places"*), the owner stopped its recording and said, verbatim: *"Let's change the 2mm
+part to part gap rule to conform to industry standards instead. That large gap rule was put in place for simpler
+boards. It doesn't apply here"*.
+
+What it binds: on the six h7 Seed stack module boards (power, bypass, audio-in, audio-out, io, seed), G315's 2 mm
+part-to-part spacing is replaced by industry practice, the reading G341 gave the bench board and G326 the box board:
+the footprint courtyard is the spacing, and courtyards may touch but never overlap (KiCad Library Convention F5.3,
+citing IPC-7351C; source and what was not verified in docs/h7-seed-prototype/decisions.md
+CR-SEED-PART-SPACING-COURTYARD). It supersedes G368's direction (a smaller gap chosen in places): the board sizes stay,
+and no per-pair figure is drafted. The edits to placement-rules.json, placement-policy.json and the six .kicad_dru files
+that follow change bytes G367 bound, so they go back to him. G315 is not deleted: it still governs other boards.
