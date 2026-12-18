@@ -14,25 +14,28 @@ function tmpPin(body: string): string {
 }
 
 describe("soundsketch.pin", () => {
-  test("the committed pin names our fork, upstream, and a full sha", () => {
+  test("the committed pin names our fork, upstream, and our working branch", () => {
     const pin = readSoundSketchPin(path.join(ROOT, "soundsketch.pin"))
     expect(pin.repo).toBe("git@github.com:oletizi/SoundSketch.git")
     expect(pin.upstream).toBe("https://github.com/GuitarML/SoundSketch.git")
-    expect(pin.commit).toMatch(/^[0-9a-f]{40}$/)
+    expect(pin.branch).toBe("audio-circuits")
   })
 
   test("a missing field is refused by name, not defaulted", () => {
-    const file = tmpPin("repo a\ncommit " + "0".repeat(40) + "\n")
-    expect(() => readSoundSketchPin(file)).toThrow(/missing required field "upstream"/)
+    expect(() => readSoundSketchPin(tmpPin("repo a\nbranch b\n"))).toThrow(/missing required field "upstream"/)
+    expect(() => readSoundSketchPin(tmpPin("repo a\nupstream b\n"))).toThrow(/missing required field "branch"/)
   })
 
-  test("a short sha or branch is refused", () => {
-    const file = tmpPin("repo a\nupstream b\ncommit main\n")
-    expect(() => readSoundSketchPin(file)).toThrow(/not a full 40-hex sha/)
+  test("a sha in place of a branch is refused, since it would detach HEAD", () => {
+    expect(() => readSoundSketchPin(tmpPin("repo a\nupstream b\nbranch 55d02e6\n"))).toThrow(/looks like a commit sha/)
+  })
+
+  test("a leftover commit field is refused by name", () => {
+    const body = "repo a\nupstream b\nbranch c\ncommit " + "a".repeat(40) + "\n"
+    expect(() => readSoundSketchPin(tmpPin(body))).toThrow(/has a "commit" field/)
   })
 
   test("comments and blank lines are skipped", () => {
-    const file = tmpPin("# c\n\nrepo a\nupstream b\ncommit " + "a".repeat(40) + "\n")
-    expect(readSoundSketchPin(file).repo).toBe("a")
+    expect(readSoundSketchPin(tmpPin("# c\n\nrepo a\nupstream b\nbranch c\n")).branch).toBe("c")
   })
 })

@@ -6,11 +6,23 @@ Keith Bloemer, published as open-source hardware and software at
 derives from bkshepherd's DaisySeedProjects 125B pedal.
 
 **It is not our design and none of it is committed here.** We work from a fork,
-<https://github.com/oletizi/SoundSketch>, pinned in `soundsketch.pin`. Changes
-are made as commits on the fork, where they can be offered upstream as pull
-requests. `make soundsketch` checks the pinned commit out into
-`.tools/soundsketch` (gitignored), with `origin` the fork and `upstream`
-GuitarML's repository.
+<https://github.com/oletizi/SoundSketch>. `soundsketch.pin` names the fork
+branch we work on, `audio-circuits`. `make soundsketch` clones the fork into
+`.tools/soundsketch` (gitignored) and leaves it on that branch, fast-forwarded
+to the fork. `origin` is the fork, over SSH, and `upstream` is GuitarML's
+repository.
+
+**Changing the fork:** edit in `.tools/soundsketch`, then commit and push.
+`audio-circuits` is our integration branch, and the pin does not move when it
+does. To offer a change upstream, cut a topic branch for it and open the pull
+request from that branch. `make soundsketch` never discards work: it refuses
+a checkout with uncommitted changes or a branch that has diverged from the
+fork's. When the local branch is ahead it leaves it alone and says how many
+commits are unpushed.
+
+**The cost of pinning a branch rather than a commit:** an order builds from
+whatever `audio-circuits` holds at the time. `make soundsketch` prints the
+commit it ended on, and that commit is the record of what was ordered.
 
 **Why we have it:** to find out whether it can be manufactured and assembled
 by PCBWay. It sits alongside our own digital pedal platform (`circuits/h7-*`),
@@ -54,8 +66,9 @@ spreadsheet in PCBWay's template, and a top-side placement file. The board is
 
 ## Fixed on the fork
 
-Branch `fix/pcbway-order-files` on the fork, two commits on `93bffa7`. The
-pin is the second. Neither has been offered upstream yet.
+Two commits on `93bffa7`, on both `audio-circuits` and the topic branch
+`fix/pcbway-order-files` (which is what a pull request upstream would come
+from). Neither has been offered upstream yet.
 
 **`84f7703`: `hardware/pcbway/` order files**, brought in line with what
 `hardware/jlcpcb/` already had.
@@ -122,10 +135,8 @@ toolbar button has not been seen working in the KiCad editor yet.**
 upgrade. Saving dirties the checkout, and `make soundsketch` then refuses to
 touch it.
 
-**The checkout is a detached HEAD at the pin.** To change the fork, first
-`git switch fix/pcbway-order-files` (or another branch) inside
-`.tools/soundsketch`. A commit made while detached lands on no branch, and
-`git push` reports "Everything up-to-date" without pushing it.
+**Record the commit `make soundsketch` prints** with the order. The branch
+moves, and that commit is what was built.
 
 ## Still open
 

@@ -1,16 +1,15 @@
 # SoundSketch: a Daisy Seed guitar pedal by Keith Bloemer (GuitarML), MIT.
 # One "<field> <value>" pair per line; "#" starts a comment line.
 #
-# This repository does not vendor or submodule it. `repo` is OUR fork, so
-# changes are commits there and can go back to `upstream` as pull requests.
-# `commit` is the authority: tools/soundsketch/acquire.ts checks out exactly
-# this commit into .tools/soundsketch (gitignored) and refuses if it cannot.
-# Advancing the pin is a deliberate edit here, never something acquire does.
+# This repository does not vendor or submodule it. `repo` is OUR fork and
+# `branch` is the fork branch we work on: tools/soundsketch/acquire.ts puts
+# .tools/soundsketch (gitignored) on that branch, fast-forwarded to the fork,
+# so a change is a commit and push there and this pin does not move. Topic
+# branches cut from it go to `upstream` as pull requests. Acquire prints the
+# commit it ended on; that is the record of what a given order built from.
 #
-# Forked 2026-12-17 at upstream main 93bffa7 (2026-09-13). Pinned to the
-# fork's branch fix/pcbway-order-files, two commits on 93bffa7 that make the
-# board orderable with the PCBWay KiCad plug-in. docs/soundsketch/README.md
-# says what was checked and what those commits changed.
+# Forked 2026-12-17 at upstream main 93bffa7 (2026-09-13).
+# docs/soundsketch/README.md says what the branch changes and what was checked.
 repo      git@github.com:oletizi/SoundSketch.git
 upstream  https://github.com/GuitarML/SoundSketch.git
-commit    55d02e66408d12f279ac7367abd660cf6d86a515
+branch    audio-circuits

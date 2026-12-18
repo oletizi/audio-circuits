@@ -1,6 +1,6 @@
 # SoundSketch (GuitarML, MIT), pinned in soundsketch.pin to our fork.
-# `make soundsketch` clones or updates .tools/soundsketch (gitignored) to the
-# pinned commit; tools/soundsketch/acquire.ts does the work and refuses rather
+# `make soundsketch` clones or updates .tools/soundsketch (gitignored) onto the
+# pinned fork branch; tools/soundsketch/acquire.ts does the work and refuses rather
 # than overwrite uncommitted changes there.
 
 ifndef SOUNDSKETCH_MK
