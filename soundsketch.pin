@@ -7,9 +7,10 @@
 # this commit into .tools/soundsketch (gitignored) and refuses if it cannot.
 # Advancing the pin is a deliberate edit here, never something acquire does.
 #
-# Forked 2026-12-17 at upstream main 93bffa7 (2026-09-13); the fork's main
-# was identical to upstream at that moment. docs/soundsketch/README.md says
-# what was checked at this commit.
+# Forked 2026-12-17 at upstream main 93bffa7 (2026-09-13). Pinned to the
+# fork's branch fix/pcbway-order-files, one commit on 93bffa7 that corrects
+# three PCBWay order-file defects. docs/soundsketch/README.md says what was
+# checked and what that commit changed.
 repo      https://github.com/oletizi/SoundSketch.git
 upstream  https://github.com/GuitarML/SoundSketch.git
-commit    93bffa74f61aa0c434496db3c0d5dabfc1642d54
+commit    84f7703711ecb2f79bd213ae4aa724cab2352316
