@@ -1,0 +1,15 @@
+# SoundSketch: a Daisy Seed guitar pedal by Keith Bloemer (GuitarML), MIT.
+# One "<field> <value>" pair per line; "#" starts a comment line.
+#
+# This repository does not vendor or submodule it. `repo` is OUR fork, so
+# changes are commits there and can go back to `upstream` as pull requests.
+# `commit` is the authority: tools/soundsketch/acquire.ts checks out exactly
+# this commit into .tools/soundsketch (gitignored) and refuses if it cannot.
+# Advancing the pin is a deliberate edit here, never something acquire does.
+#
+# Forked 2026-12-17 at upstream main 93bffa7 (2026-09-13); the fork's main
+# was identical to upstream at that moment. docs/soundsketch/README.md says
+# what was checked at this commit.
+repo      https://github.com/oletizi/SoundSketch.git
+upstream  https://github.com/GuitarML/SoundSketch.git
+commit    93bffa74f61aa0c434496db3c0d5dabfc1642d54
