@@ -1327,3 +1327,58 @@ any of them would undo G362 and G363 and bring back the G315 text (that director
 **Cost if wrong.** If the owner meant a non-zero gap, every candidate placed at 0.25 is too tight by that much and is
 re-run. If the reading is right but too generous for hand assembly, the boards are harder to build where parts now pack
 closest (the busiest zones were 86-97 % full at 2.0).
+
+## G370: the keep-out step (controller rulings, 2026-12-18; implemented in f6c3ec58, 1eac956b, ce0f0fb7)
+
+The owner chose a runner keep-out step over the power board's laid-down U2 (G370), because the router reads only
+clearance rules from the `.kicad_dru` and so never sees G357's (task-6-diagnosis.md cause 2). What was built, and each
+choice with its source and its cost if wrong:
+
+- **The board declares it, in `pcb-board.json`** (`"routeKeepouts": [{ "reference": "U2", "layer": "F.Cu",
+  "keepPadRowOpen": true, "source": "G370" }]`, `tools/pcb/route-keepout-config.ts`). It is a declaration of a runner
+  step, not a criterion: `APPROVAL.md` binds the intent, rules, policy, fab floor and `.kicad_dru`
+  (`tools/pcb/approval-record.ts`), not `pcb-board.json`, and the `.kicad_dru` still judges the board. Every key is
+  required and refused by name. *Cost if wrong:* if the owner wants a runner step's presence on a board to be approved
+  like a criterion, the declaration moves into an approved file and the approval binds it.
+- **The policy must list the step.** The runner refuses a board that declares keep-outs, at preflight (before anything
+  is written) and again at the step, unless `placement-policy.json` has `operations.route-keepout`, and holds each
+  region argv to that entry's flag lists as every engine step is held (`tools/pcb/route-keepouts.ts`
+  `requireRouteKeepoutPolicy`). The power board is therefore refused today; the policy entry is for the criteria drafter,
+  reviewer and owner (G370: "the policy changes and comes back to you with the boards"). *Cost if wrong:* none to the
+  boards; if the owner rules the step needs no policy entry, the gate is deleted.
+- **Where the region comes from: KiCad's pcbnew on the PLACED board** (`tools/pcb/route-keepout.py region`), not a
+  coordinate: the part's courtyard on its side as KiCad builds it for DRC (the polygon `intersectsFrontCourtyard('U2')`
+  tests), less a band over its pad row, intersected with KiCad's own polygon boolean.
+- **The band.** The pad row is the line through the part's plated through-hole pads (refused unless collinear to 0.001);
+  its body side is the side the courtyard's centre is on. The band is every point nearer the row, toward the body, than
+  the pads' own reach toward the body (from each pad's polygon: 1.0 for U2, half the library's 2.0 pad height) plus the
+  fab floor's copper `clearance` (0.25, `drafted/h7-seed-stack/layout-criteria/route-fab-floor.txt`), across the row's
+  whole length. For U2 the area's edge is 1.25 from the pad centres toward the body: the body (10.5 x 16.15) and the
+  three legs to 1.25 above the pads. No figure was chosen. *Cost if wrong:* the clearance read from the floor is the
+  router's own pad clearance, so a narrower band would block nothing more; a wider one would wall off pad entries from the
+  body side, which the router does not need.
+- **The area forbids tracks and vias only**, on F.Cu; pads, pours and footprints are allowed (U2 sits in it; the GND pour
+  is on B.Cu). The router blocks vias in it on every layer (`obstacle_map.py` add_rule_area_keepout_obstacles).
+- **When:** after the placement grade (the grader does not see the area) and before the pour, on a staged copy of the
+  placement (`runs/<seed>/route-keepout/`); recorded in `run.json` as `routeKeepouts` (decl, band figures, polygon,
+  areas) and as the `route-keepout-<n>` steps. **The check** `route-keepouts`, after routing: each area is on the final
+  board by name, a rule area on its one layer forbidding tracks and vias with the outline drawn (to 0.001), and no track
+  on its layer or via of any net touches it (`route-keepout.py survey`, pcbnew collision at zero clearance).
+
+**The figures for the power board** (run 5's placement, U2 at 29.711, 90.475, 0 degrees): courtyard 196.0113 mm2, the
+area 177.9898 mm2, the band's 18.0215 mm2 left open. **G357's 12.05 mm hole_clearance region** (the circle 1.75 + 12.05
+about the tab hole) is 598.28 mm2; 171.06 mm2 of it is in the courtyard, all of that inside the area, and none of the
+courtyard's open band is in it (the band is 13.66 from the hole's edge). The other 427.22 mm2 lies outside the courtyard,
+where the rule does not apply (its condition is `intersectsFrontCourtyard('U2')`). The tab hole is wholly inside the
+area. Measured with shapely on the region `route-keepout.py` printed.
+
+**What the area does not cover, which the `.kicad_dru` still judges.** G357's via rule names the whole courtyard; the open
+band is in the courtyard, so a via there would still be a DRC error. The router keeps a via 0.25 from a pad, and the
+courtyard reaches 0.245 beyond the pads, so a via can touch the courtyard only by up to about 0.005 at the row's ends:
+measured, none did. U2's own GND, VIN_9V and VA_PROTO stay off its body on F.Cu, which G357 allows: the accepted cost.
+
+**Scratch route** (`integration/pcb/route-keepout-power.test.ts`, run 5's placement committed as
+`tests/fixtures/pcb/route-keepout/h7-seed-stack-power-run5-placement.kicad_pcb`, the run's pour and route argv): with the
+area, 14 nets routed, 0 failed, 26 vias, 0 DRC errors, 0 unconnected, no track or via in the area, no via under U2; without
+it, 14 routed, 23 vias, G357's 11 track and 1 via items_not_allowed and 1 hole_clearance (11.6019 for 12.05), run 5's 13
+errors. One placement, one router run each; it shows the router honours the area, not that every placement routes.
