@@ -54,31 +54,86 @@ spreadsheet in PCBWay's template, and a top-side placement file. The board is
 
 ## Fixed on the fork
 
-Branch `fix/pcbway-order-files` on the fork, commit `84f7703` (the pinned
-commit), changes `hardware/pcbway/` only, to match what `hardware/jlcpcb/`
-already had. Not yet offered upstream.
+Branch `fix/pcbway-order-files` on the fork, two commits on `93bffa7`. The
+pin is the second. Neither has been offered upstream yet.
 
-- **SW1-SW3 removed from the placement file.** The toggles are soldered by
-  hand and have no BOM line.
-- **BOM line 15: U7 (MCP6002T-I/SN) changed from `thru-hole` to `SMD`.** The
-  part is SOIC-8.
-- **BOM title row:** PCBWay's template placeholder (`xxxx xxxx xxxxx xxPCS
-  BOM`) replaced with the board name. The quantity goes on the order form.
+**`84f7703`: `hardware/pcbway/` order files**, brought in line with what
+`hardware/jlcpcb/` already had.
 
-These were checked by comparing every zip entry of the workbook against
-`93bffa7`. Only `sheet1.xml` and `sharedStrings.xml` differ, and re-reading
-the sheet shows exactly those two cells changed. **The workbook has not been
-opened in a spreadsheet application or PCBWay's BOM upload since the edit.**
+- SW1-SW3 removed from the placement file. The toggles are soldered by hand
+  and have no BOM line.
+- BOM line 15: U7 (MCP6002T-I/SN) changed from `thru-hole` to `SMD`. The part
+  is SOIC-8.
+- BOM title row: PCBWay's template placeholder replaced with the board name.
 
-## Still open before ordering assembled boards
+Checked by comparing every zip entry of the workbook against `93bffa7`. Only
+`sheet1.xml` and `sharedStrings.xml` differ, and exactly those two cells
+changed. **The workbook has not been opened in a spreadsheet application or
+PCBWay's BOM upload since the edit.**
 
-1. **Rotation.** Upstream's README warns that some parts must be rotated by
-   hand in the manufacturer's online preview, because KiCad's placement data
-   uses a different orientation convention. The parts to check are U1-U7,
-   D1-D4, Q1, K1 and K2. Nothing here measures this; it is checked by eye in
-   PCBWay's preview at order time.
+**`55d02e6`: part numbers and exclusions on the board itself, for the PCBWay
+KiCad plug-in.** The plug-in builds its BOM and placement file from the
+board's footprints, never from the spreadsheet. Before this commit no
+footprint carried a part number, and every hand-soldered part was listed for
+assembly.
+
+- Hidden `MPN` and `Manufacturer` fields on the 61 assembled parts, on both
+  the schematic symbols and the board footprints, copied from the PCBWay BOM
+  spreadsheet. They are on the symbols too so that Update PCB from Schematic
+  keeps them.
+- The hand-built parts are marked out of the BOM and the placement file:
+  SW1-SW3, POT1-POT6, FS1-FS2, LED1-LED2, Pwr_9v1 and Pwr_Gnd1. On the
+  schematic that is `in_bom no`; on the board it is `exclude_from_bom` plus
+  `exclude_from_pos_files`. **Cost: the schematic's own BOM export no longer
+  lists the pots and toggles,** so a hand-builder's shopping list has to come
+  from `build-notes.txt` or the board.
+- Made by `scripts/annotate-mpn.py` (with `scripts/xlsx-rows.py`) as text
+  edits, so the files stay in KiCad 9 format and are not re-saved by KiCad 10.
+
+Checks:
+- Undoing exactly the intended edits reproduces the original files byte for
+  byte.
+- The plug-in's own `process.py` (v1.0.5), run headlessly on the board,
+  gives 61 placements and BOM rows whose part numbers match the spreadsheet,
+  with no hand-built part included. It has 27 rows, not 23, because the four
+  jacks have different Value text.
+- DRC, schematic parity and ERC results are identical before and after. That
+  is 101 DRC warnings, 1 unconnected pad, and 4 parity warnings that exist
+  upstream (the jacks' Description field), plus 180 ERC warnings and 0 errors.
+
+## Ordering with the PCBWay KiCad plug-in
+
+The plug-in is "PCBWay Plug-in for KiCad" v1.0.5
+(`com.github.pcbway.PCBWay-Plug-in-for-Kicad`, MIT), from KiCad's official
+package repository; its checksum matched the index. On this machine it was
+installed by hand into `~/.local/share/kicad/10.0/scripting/plugins/`, so it
+works in pcbnew but the Plugin and Content Manager does not list it. **Its
+toolbar button has not been seen working in the KiCad editor yet.**
+
+1. `make soundsketch`, then open
+   `.tools/soundsketch/hardware/pcb/Soundsketch.kicad_pcb` in KiCad.
+2. Click the PCBWay button. It exports gerbers, drill files, an IPC netlist,
+   the BOM and the placement file, uploads them, and opens PCBWay's order page.
+3. On that page, choose quantity, thickness, copper weight and assembly. Then
+   check rotation for U1-U7, D1-D4, Q1, K1 and K2 in the placement preview.
+   Upstream warns that some need turning by hand.
+
+**Do not save the board in KiCad 10** unless you mean to commit the format
+upgrade. Saving dirties the checkout, and `make soundsketch` then refuses to
+touch it.
+
+**The checkout is a detached HEAD at the pin.** To change the fork, first
+`git switch fix/pcbway-order-files` (or another branch) inside
+`.tools/soundsketch`. A commit made while detached lands on no branch, and
+`git push` reports "Everything up-to-date" without pushing it.
+
+## Still open
+
+- **Rotation**, as above. Nothing here measures it.
+- **The four jacks' SnapEDA fields go into the plug-in's BOM as extra
+  columns,** including `Package` = `None`. These are upstream's fields and
+  were left alone.
 
 The following are hand-built and not part of an assembly order, as
 `build-notes.txt` describes: the pots, footswitches, LEDs, toggles, power jack,
-the Daisy Seed, and the enclosure. Board thickness and copper weight are
-choices on PCBWay's order form, and I have not checked them against anything.
+the Daisy Seed, and the enclosure.
