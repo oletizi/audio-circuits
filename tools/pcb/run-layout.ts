@@ -48,6 +48,7 @@ import { FINE_PITCH_FLOOR_KEY, finePassGridStep, finePasses, firstPassVerdict, G
 import { drcOpenNets } from "./closing-scope.ts"
 import { closingStep, CLOSING_STEP } from "./run-closing.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
+import { literalRouteNote, routeArgv as heldRouteArgv } from "./route-argv.ts"
 import { drawRouteKeepouts, requireRouteKeepoutPolicy, ROUTE_KEEPOUT_STEP, type AppliedRouteKeepout } from "./route-keepouts.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
@@ -222,12 +223,12 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   }
   const routed = path.join(steps, "routed.kicad_pcb")
   const routeKeep = fabKeepingFlags(policy, "route")
-  const routeArgvFor = (input: string, output: string, nets: readonly string[], extra: readonly string[]): string[] => {
-    const argv = [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), "--nets", ...nets, "--fab-overrides", config.fabFloor, ...routeKeep, ...extra]
-    checkArgv(operationPolicy(policy, "route"), argv.slice(2), policy, true)
-    return argv
-  }
-  const keepRoute = keepingNote(routeKeep, "route")
+  // Every pass's argv (fine-pitch, whole-board, closing) carries the route policy's literal required flags, G371's
+  // --via-cost 1500 among them (./route-argv.ts), and each pass's record says so through `keepRoute`.
+  const routeArgvFor = (input: string, output: string, nets: readonly string[], extra: readonly string[]): string[] =>
+    heldRouteArgv(policy, fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), nets, config.fabFloor, routeKeep, extra)
+  const literalNote = literalRouteNote(policy).replace(/^; /, "")
+  const keepRoute = [literalNote === "" ? null : literalNote, keepingNote(routeKeep, "route")].filter((n) => n !== null).join("; ") || null
   // FINE-PITCH NETS FIRST (ruling R33 step 5, ./route-order.ts): the nets on the board's fine-pitch parts, measured
   // from the placed board, are routed before the rest so their escapes are not walled in. The whole-board pass routes
   // every OTHER net on their output: each net a fine-pitch pass fully connected is excluded by a "!" pattern, which
