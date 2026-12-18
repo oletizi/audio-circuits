@@ -5807,3 +5807,18 @@ below; the 13.6 limit judged as stated (placement-rules.json heights.limit_readi
 - audio-out: floorplan-intent.json e6f7c8a13132dc226c0dcdb940a462690d4859874523226c92b0aa3934bafb54; h7-seed-stack-audio-out.kicad_dru 9c5994b9441d51633b5fc44de680afb37e375c0d817936e5bfb47ef62bf415f7
 - io: floorplan-intent.json 5c26e2e4281cef1e0c9a698ddb36244807f4a376ff073ef3bd97ef9b6c69a3d2; h7-seed-stack-io.kicad_dru 39b1a94e0cb85301205ab0bc07fbe6e25d12d7267e9253c3e0e40091efbbf0f9
 - seed: floorplan-intent.json b3ae9f33eef3362ffea212f056cfc6679e0571500aaf8e558f9481239da1bf65; h7-seed-stack-seed.kicad_dru 9c5994b9441d51633b5fc44de680afb37e375c0d817936e5bfb47ef62bf415f7
+
+### G368 - OWNER DECISION, 2026-12-18: the stack boards get room by a smaller part-to-part gap in places, not bigger boards
+
+Task 6's first runs left power, audio-in, audio-out and io with no passing candidate
+(docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/task-6-diagnosis.md). Asked, verbatim: *"Four stack
+boards (power, audio-in, audio-out, io) don't fit at your 2 mm part-to-part gap (G315). Each board was sized to the
+smallest outline at which a careful offline packing just fits, so the busiest zones are 86-97% full (audio-in's level
+stage 97%, audio-out's output stage 95%). The layout engine packs less tightly than that, and when a part won't fit it
+quietly retries at 1 mm and then 0.02 mm. That is where all 182 too-close pairs come from. How should the boards get
+room?"*, with *"Bigger boards (Recommended)"*, *"Smaller gap in places"* (*"Keep the board sizes and relax G315's 2 mm
+(for example to 1 mm) between some or all part pairs. The drafter proposes where and the new figure, and it comes back
+to you."*) and *"Search more first"*, the owner chose, verbatim: *"Smaller gap in places"*.
+
+So the board sizes stay; the criteria drafter proposes where G315's 2 mm is relaxed and to what figure, and the
+proposal goes back to him. Until he approves it, G315's 2 mm stands everywhere.
