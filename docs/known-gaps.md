@@ -5751,3 +5751,18 @@ with the question *"What is your verdict on these six boards' placement zones?"*
 
 The verdict was given on the zones; the bus pages sent before it (the redrawn bus.kicad_sch, G360) have no verdict yet.
 A change to any of these files goes back to him.
+
+### G365 - OWNER DECISION, 2026-12-18: the io board's USB data pairs are routed as ordinary signals
+
+Asked, verbatim: *"How should the io board's two USB data pairs (J20 to header J39) be routed? Nothing in the repo
+states a pair gap, width, impedance or length match for them. Both pairs are full-speed USB (12 Mbit/s;
+docs/h7-platform/firmware-facing-requirements.md), and J20 sits next to J39's USB pins, so each run is short (likely
+under ~10 mm). The pair router hands any leg under 5.5 mm to ordinary routing anyway."*, with the options *"Ordinary
+routing (Recommended)"* (*"Route the four nets like any other signal (0.3 width, 0.25 clearance). Full speed over a run
+this short does not need impedance control. usb_pair becomes 'placed short beside J39' with no pair check. No new
+figures needed."*), *"Coupled pair, board widths"* and *"90 Ω controlled pair"*, the owner chose, verbatim:
+*"Ordinary routing (Recommended)"*.
+
+The four nets are /USB_DP, /USB_DM, /io_USB_C_DP and /io_USB_C_DM. placement-rules.json `usb_pair` (approved in G364)
+still describes routing as a pair; its change to match this decision changes that file's bytes, and goes back to him
+with the change.
