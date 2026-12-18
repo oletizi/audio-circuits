@@ -10,7 +10,11 @@
  *   passes, and with the rule removed the one under the tab passes too;
  * - the laid-down U2's two other rules (G357) fire on another net's front-copper track and on a via under U2, and are silent on
  *   U2's own GND net and on the back copper; with them removed, the same copper passes (the loosened rule is caught);
- * - the TO-92's G339 rules accept its own pads, and without them DRC fails inside it.
+ * - the TO-92's G339 rules accept its own pads, and without them DRC fails inside it;
+ * - G369's courtyard rule (courtyards may touch, never overlap; it replaced G315's 2 mm on these boards): raised to 1 mm in
+ *   a scratch copy, a pair fails naming it at DRC's own measured gap; at the committed min 0, overlapping or touching
+ *   courtyards fail and a 0.05 gap and the placer's 0.25 pass. Ported from integration/circuits/h7-seed-bench-drc-rules.test.ts
+ *   (G341), the precedent G369 follows.
  * NEGATIVE CONTROLS on the byte check: a loosened copy of each board's file, and a loosened rules file, are refused.
  */
 import { describe, expect, test } from "bun:test"
@@ -32,7 +36,9 @@ describe("each committed .kicad_dru is what the approved rules generate", () => 
     test(board, () => {
       expect(committed(board)).toBe(stackDruText(RULES, board, RULES_PATH))
       expect(() => verifyDru(RULES, board, committed(board), RULES_PATH)).not.toThrow()
-      expect(committed(board)).toContain(`(rule "${COURTYARD_RULE}"\n\t(constraint courtyard_clearance\n\t\t(min 2mm))`)
+      // G369 (was G315's 2 mm until then): courtyards may touch, never overlap, and no courtyard rule at any other figure
+      expect(committed(board)).toContain(`(rule "${COURTYARD_RULE}"\n\t(constraint courtyard_clearance\n\t\t(min 0mm))`)
+      expect(committed(board).split("courtyard_clearance").length - 1).toBe(1)
     })
   }
 })
@@ -48,7 +54,6 @@ test("each board's own rules are on that board and no other", () => {
 
 test("NEGATIVE CONTROL: a loosened rule, in a board's file or in the rules, is refused", () => {
   const loosened: readonly (readonly [LaidOutBoard, string, string])[] = [
-    ["audio_in", "\t\t(min 2mm))", "\t\t(min 1mm))"],
     ["io", "(constraint annular_width (min 0.15mm))", "(constraint annular_width (min 0.1mm))"],
     ["power", " && A.NetName != '/VA_PROTO'", " && A.NetName != '/VA_PROTO' && A.NetName != '/V_COIL'"],
     ["seed", "(constraint silk_clearance (min 1.9mm))", "(constraint silk_clearance (min 0.5mm))"],
@@ -60,15 +65,20 @@ test("NEGATIVE CONTROL: a loosened rule, in a board's file or in the rules, is r
   }
   const power = committed("power")
   expect(() => verifyDru(RULES, "power", power.slice(0, power.indexOf(`(rule "${TAB_VIA_RULE}"`)), RULES_PATH)).toThrow("is not what")
-  const rules: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8").replace('"min_gap_mm": 2.0', '"min_gap_mm": 1.5'))
+  // the courtyard rule removed from a board's file (at min 0 there is no lower figure to loosen it to)
+  const audioIn = committed("audio_in")
+  const noCourtyard = audioIn.replace(/\(rule "courtyards touch, never overlap \(G369\)"[^]*?\n\)\n/, "")
+  expect(noCourtyard).not.toBe(audioIn)
+  expect(() => verifyDru(RULES, "audio_in", noCourtyard, RULES_PATH)).toThrow("is not what")
+  const rules: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8").replace('"min_gap_mm": 0.0', '"min_gap_mm": 0.5'))
   expect(stackDruText(rules, "bypass", RULES_PATH)).not.toBe(committed("bypass"))
   expect(() => verifyDru(rules, "bypass", committed("bypass"), RULES_PATH)).toThrow("is not what")
 })
 
-test("round 9 (N2): no part pair is excepted from the 2 mm; the header pair's old exception, put back, is refused", () => {
+test("round 9 (N2): no part pair is excepted from the part spacing; the header pair's old exception, put back, is refused", () => {
   for (const board of LAID_OUT_BOARDS) expect(committed(board)).not.toContain("the bus header's two parts")
   const withException: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8").replace(
-    '"min_gap_mm": 2.0,', '"min_gap_mm": 2.0, "exception": { "refs": ["J38", "J39"], "min_gap_mm": 0.0 },'))
+    '"min_gap_mm": 0.0,', '"min_gap_mm": 0.0, "exception": { "refs": ["J38", "J39"], "min_gap_mm": 0.0 },'))
   expect(() => stackDruText(withException, "bypass", RULES_PATH)).toThrow("separation.part_to_part.exception is set")
 })
 
@@ -205,3 +215,44 @@ test("G357 pad row: a VA_PROTO track under the tab fails by the rule's name, one
   expect(naming(drc("power", loosened, copper), TAB_PAD_ROW_RULE)).toEqual([])
   expect(drc("power", loosened, copper).filter((f) => f.type === "hole_clearance" && f.items.some((i) => i.includes("VA_PROTO") || i.includes("VIN_9V")))).toEqual([])
 }, 240_000)
+
+/**
+ * G369's courtyard rule on KiCad DRC's own measured gap, ported from the bench's G341 tests
+ * (integration/circuits/h7-seed-bench-drc-rules.test.ts): on a scratch copy of the bypass board R9 and R10 (axial
+ * resistors, rectangular courtyards) set side by side, R10 shifted `offset` from where pcbnew's courtyard bounding boxes
+ * meet. THE OFFSET IS NOT DRC'S GAP: the bench measured DRC reporting 0.1 more than the offset (0.0 at -0.1 and below), so
+ * the raised-rule test reads DRC's figure rather than trust the offset. At min 0 the rule asks what KiCad's built-in
+ * courtyards_overlap check asks, and KiCad words a 0 mm finding as a plain "Courtyards overlap" without the rule's name, so
+ * the raised copy is what shows the committed rule is the one KiCad applies.
+ */
+function pairFindings(offset: number, druText: string): readonly string[] {
+  const edits = [
+    "a, c = f['R9'], f['R10']",
+    "for p, y in ((a, 50.0), (c, 70.0)):",
+    "    p.SetOrientationDegrees(0)",
+    "    p.SetPosition(pcbnew.VECTOR2I(mm(25.0), mm(y)))",
+    "    p.BuildCourtyardCaches()",
+    "ab = a.GetCourtyard(pcbnew.F_CrtYd).BBox()",
+    "cb = c.GetCourtyard(pcbnew.F_CrtYd).BBox()",
+    `c.SetPosition(pcbnew.VECTOR2I(c.GetPosition().x + ab.GetLeft() - cb.GetLeft(), c.GetPosition().y + ab.GetBottom() - cb.GetTop() + mm(${offset})))`,
+  ]
+  return drc("bypass", druText, edits)
+    .filter((v) => v.type === "courtyards_overlap" && v.items.includes("Footprint R9") && v.items.includes("Footprint R10"))
+    .map((v) => `${v.severity}: ${v.description}`)
+}
+
+const OFFSETS: readonly (readonly [number, string])[] = [[-0.2, "0.0000"], [-0.1, "0.0000"], [-0.05, "0.0500"], [0.25, "0.3500"]]
+
+test("G369: the committed courtyard rule is the one KiCad applies: raised to 1 mm, each pair fails naming it, at DRC's own measured gap", () => {
+  const raised = committed("bypass").replace("\t\t(min 0mm))", "\t\t(min 1mm))")
+  expect(raised).not.toBe(committed("bypass"))
+  for (const [offset, actual] of OFFSETS) {
+    expect({ offset, fired: pairFindings(offset, raised) }).toEqual({ offset, fired: [`error: Courtyards overlap (rule '${COURTYARD_RULE}' clearance 1.0000 mm; actual ${actual} mm)`] })
+  }
+}, 480_000)
+
+test("G369 at min 0: overlapping or touching courtyards (DRC's gap 0.0) fail at error; a 0.05 gap and the placer's 0.25 (0.35 by DRC) pass", () => {
+  const dru = committed("bypass")
+  for (const offset of [-0.2, -0.1]) expect({ offset, fired: pairFindings(offset, dru) }).toEqual({ offset, fired: ["error: Courtyards overlap"] })
+  for (const offset of [-0.05, 0.25]) expect({ offset, fired: pairFindings(offset, dru) }).toEqual({ offset, fired: [] })
+}, 480_000)

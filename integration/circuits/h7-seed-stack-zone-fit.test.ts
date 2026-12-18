@@ -1,7 +1,7 @@
 /**
  * EVERY ZONE OF EVERY STACK MODULE BOARD CAN HOLD ITS PARTS (plan 4 Task 5, criteria review round 4, finding 1). Area
  * alone misled: round 3's audio-out strip had room by area and none for its 8.5 mm radial caps, because under the bus
- * header a courtyard starts at the header's courtyard plus G315's 2.0. So each zone is checked by SHAPE, two ways:
+ * header a courtyard starts at the header's courtyard plus the part gap (G315's 2.0 then). So each zone is checked by SHAPE, two ways:
  *
  * 1. Each part's narrow courtyard dimension against the zone's usable height (and its long one against the usable width):
  *    the zone less, where it lies beside the header, the header's courtyard plus the part gap.
@@ -19,7 +19,15 @@
  * by half the gap a side, over the usable area) is printed.
  *
  * NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at J38's south end (y 40) is refused, C23 and C27 unplaced:
- * beside J38 the strip is narrower than the 8.5 mm caps.
+ * beside J38 the strip is narrower than the 8.5 mm caps AT G315's 2.0 (below).
+ *
+ * G369 (docs/known-gaps.md; docs/h7-seed-stack/decisions.md "G369"): the owner replaced G315's 2 mm part spacing on these
+ * boards with industry practice, courtyards may touch, never overlap (placement-rules.json separation.part_to_part,
+ * min_gap_mm 0), and kept the board sizes and the zones. So the zones are checked at the rules' gap, GAP, which is what
+ * the layout is held to; and the size controls and the negative control are held at SIZED_AT_GAP_MM, G315's 2.0, the gap
+ * the sizes and zones were found and drawn at, because that is the claim they check (placement-rules.json board_sizes.what).
+ * At the rules' gap the sizes are not the least: the last describe states that each board packs one mm smaller there,
+ * which is the room G369 gives back.
  *
  * AND G362 (round 11): every zone of the audio boards at least the binding line's 11.75 from J39's pad centres
  * (placement-rules.json separation.audio_from_switching.audio_boards), with a negative control.
@@ -74,6 +82,12 @@ function boardEdge(): number {
 }
 
 const GAP = partGap()
+/**
+ * G315's 2.0, the part gap at which the drafter's search found each board's size and the zones were drawn
+ * (placement-rules.json board_sizes.what). G369 replaced it as the rule and kept the sizes, so the size controls are held
+ * at the figure the sizes were found at, not at the rules' gap. It is not a criterion: nothing placed is held to it.
+ */
+const SIZED_AT_GAP_MM = 2.0
 const EDGE = boardEdge()
 
 interface Zone { readonly name: string; readonly rect: Bounds; readonly refs: readonly string[] }
@@ -132,13 +146,13 @@ function loadBoard(board: LaidOutBoard, intentPath: string, pcb: string = pcbOf(
 }
 
 /** The zone drawn in by half the gap where it meets another zone, and to the board's edge clearance. */
-function usable(z: Zone, b: Board): Bounds {
+function usable(z: Zone, b: Board, gap: number): Bounds {
   const meets = (edge: "x0" | "y0" | "x1" | "y1"): boolean => b.zones.some((o) => o !== z && (
     edge === "x0" ? Math.abs(o.rect.x1 - z.rect.x0) < 1e-6 && o.rect.y0 < z.rect.y1 && o.rect.y1 > z.rect.y0
       : edge === "x1" ? Math.abs(o.rect.x0 - z.rect.x1) < 1e-6 && o.rect.y0 < z.rect.y1 && o.rect.y1 > z.rect.y0
         : edge === "y0" ? Math.abs(o.rect.y1 - z.rect.y0) < 1e-6 && o.rect.x0 < z.rect.x1 && o.rect.x1 > z.rect.x0
           : Math.abs(o.rect.y0 - z.rect.y1) < 1e-6 && o.rect.x0 < z.rect.x1 && o.rect.x1 > z.rect.x0))
-  const h = GAP / 2
+  const h = gap / 2
   return {
     x0: Math.max(z.rect.x0 + (meets("x0") ? h : 0), b.outline.x0 + EDGE),
     y0: Math.max(z.rect.y0 + (meets("y0") ? h : 0), b.outline.y0 + EDGE),
@@ -147,18 +161,18 @@ function usable(z: Zone, b: Board): Bounds {
   }
 }
 
-const near = (a: Bounds, c: Bounds): boolean => a.x0 < c.x1 + GAP && c.x0 < a.x1 + GAP && a.y0 < c.y1 + GAP && c.y0 < a.y1 + GAP
+const near = (a: Bounds, c: Bounds, gap: number): boolean => a.x0 < c.x1 + gap && c.x0 < a.x1 + gap && a.y0 < c.y1 + gap && c.y0 < a.y1 + gap
 
-function clear(r: Bounds, placed: readonly Bounds[], b: Board): boolean {
-  if (placed.some((p) => near(r, p)) || b.obstacles.some((o) => near(r, o))) return false
-  return b.holes.every((h) => Math.hypot(Math.min(Math.max(h.x, r.x0), r.x1) - h.x, Math.min(Math.max(h.y, r.y0), r.y1) - h.y) >= h.r + GAP)
+function clear(r: Bounds, placed: readonly Bounds[], b: Board, gap: number): boolean {
+  if (placed.some((p) => near(r, p, gap)) || b.obstacles.some((o) => near(r, o, gap))) return false
+  return b.holes.every((h) => Math.hypot(Math.min(Math.max(h.x, r.x0), r.x1) - h.x, Math.min(Math.max(h.y, r.y0), r.y1) - h.y) >= h.r + gap)
 }
 
 const size = (c: Bounds): readonly [number, number] => [c.x1 - c.x0, c.y1 - c.y0]
 
 /** The refs the packing could not set. */
-function pack(z: Zone, b: Board): readonly string[] {
-  const u = usable(z, b)
+function pack(z: Zone, b: Board, gap: number): readonly string[] {
+  const u = usable(z, b, gap)
   const placed: Bounds[] = []
   const missed: string[] = []
   const parts = z.refs.map((ref) => ({ ref, wh: size(courtyardOf(b, ref)) })).sort((p, q) => q.wh[0] * q.wh[1] - p.wh[0] * p.wh[1])
@@ -168,7 +182,7 @@ function pack(z: Zone, b: Board): readonly string[] {
       for (let y = u.y0; !done && y + h <= u.y1 + 1e-9; y += STEP) {
         for (let x = u.x0; x + w <= u.x1 + 1e-9; x += STEP) {
           const r = { x0: x, y0: y, x1: x + w, y1: y + h }
-          if (clear(r, placed, b)) { placed.push(r); done = true; break }
+          if (clear(r, placed, b, gap)) { placed.push(r); done = true; break }
         }
       }
       if (done) break
@@ -191,15 +205,15 @@ function courtyardOf(b: Board, ref: string): Bounds {
   return c
 }
 
-function tooBig(z: Zone, b: Board): readonly string[] {
-  const u = usable(z, b)
-  const over = b.obstacles.filter((o) => o.x0 - GAP < u.x1 && o.x1 + GAP > u.x0 && o.y0 - GAP < u.y1 && o.y1 + GAP > u.y0)
-  const below = over.reduce((t, o) => Math.max(t, o.y1 + GAP), u.y0)
+function tooBig(z: Zone, b: Board, gap: number): readonly string[] {
+  const u = usable(z, b, gap)
+  const over = b.obstacles.filter((o) => o.x0 - gap < u.x1 && o.x1 + gap > u.x0 && o.y0 - gap < u.y1 && o.y1 + gap > u.y0)
+  const below = over.reduce((t, o) => Math.max(t, o.y1 + gap), u.y0)
   const regions: (readonly [number, number])[] = [[u.x1 - u.x0, u.y1 - below]]
   let x = u.x0
   for (const o of [...over].sort((p, q) => p.x0 - q.x0)) {
-    if (o.x0 - GAP > x) regions.push([o.x0 - GAP - x, u.y1 - u.y0])
-    x = Math.max(x, o.x1 + GAP)
+    if (o.x0 - gap > x) regions.push([o.x0 - gap - x, u.y1 - u.y0])
+    x = Math.max(x, o.x1 + gap)
   }
   if (u.x1 > x) regions.push([u.x1 - x, u.y1 - u.y0])
   return z.refs.filter((ref) => {
@@ -210,25 +224,27 @@ function tooBig(z: Zone, b: Board): readonly string[] {
 
 const intentOf = (board: LaidOutBoard): string => path.join(path.dirname(druPath(board)), "floorplan-intent.json")
 
-describe("every zone holds its parts at G315's spacing, by shape", () => {
+describe("every zone holds its parts at the rules' part gap (G369: courtyards may touch, never overlap), by shape", () => {
   for (const board of LAID_OUT_BOARDS) {
     test(board, () => {
       const b = loadBoard(board, intentOf(board))
       for (const z of b.zones) {
-        const u = usable(z, b)
+        const u = usable(z, b, GAP)
         const grown = z.refs.reduce((s, ref) => { const [w, h] = size(courtyardOf(b, ref)); return s + (w + GAP) * (h + GAP) }, 0)
         console.log(`${board} ${z.name}: usable x ${u.x0.toFixed(2)}-${u.x1.toFixed(2)}, y ${u.y0.toFixed(2)}-${u.y1.toFixed(2)}; ${z.refs.length} parts, fill ${(100 * grown / ((u.x1 - u.x0) * (u.y1 - u.y0))).toFixed(0)} % (gross of the header and holes)`)
-        expect({ zone: z.name, tooBig: tooBig(z, b) }).toEqual({ zone: z.name, tooBig: [] })
-        expect({ zone: z.name, unplaced: pack(z, b) }).toEqual({ zone: z.name, unplaced: [] })
+        expect({ zone: z.name, tooBig: tooBig(z, b, GAP) }).toEqual({ zone: z.name, tooBig: [] })
+        expect({ zone: z.name, unplaced: pack(z, b, GAP) }).toEqual({ zone: z.name, unplaced: [] })
       }
     }, 120_000)
   }
 })
 
-test("NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at y 40, beside J38 only, cannot hold the 8.5 mm caps C23 C27", () => {
-  // Beside J38 the strip is x 9.58 (J38's courtyard and the gap) to 16.56 (half the gap short of the binding line at
-  // 17.56): 6.98 wide, less than the 8.5 caps, which fit only below J38. With the strip's south edge moved from 66 to 40
-  // (J38's courtyard ends at 38.06) the packing must refuse them; if it does not, the shape check is not biting.
+test("NEGATIVE CONTROL: at G315's 2.0, audio-out's seed_coupling strip cut off at y 40, beside J38 only, cannot hold the 8.5 mm caps C23 C27", () => {
+  // At 2.0, beside J38 the strip is x 9.58 (J38's courtyard and the gap) to 16.56 (half the gap short of the binding line
+  // at 17.56): 6.98 wide, less than the 8.5 caps, which fit only below J38. With the strip's south edge moved from 66 to 40
+  // (J38's courtyard ends at 38.06) the packing must refuse them; if it does not, the shape check is not biting. Held at
+  // SIZED_AT_GAP_MM: at G369's 0 the strip is 9.98 wide and the caps fit beside J38, so the control would show nothing.
+  // Measured at 0 when G369 was applied: C23 C27 pack, and R29 R37 are what the cut strip cannot hold.
   const text = fs.readFileSync(intentOf("audio_out"), "utf8")
   const cut = text.replace(/("seed_coupling": \{\s*"x0": 0\.0,\s*"y0": 0\.0,\s*"x1": \{\s*"from": "west",\s*"mm": 17\.56\s*\},\s*"y1": \{\s*"from": "north",\s*"mm": )66\.0/, "$140.0")
   expect(cut).not.toBe(text)
@@ -240,7 +256,7 @@ test("NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at y 40, beside 
     const strip = b.zones.find((z) => z.name === "seed_coupling")
     if (strip === undefined) throw new Error("no seed_coupling zone")
     expect(strip.rect.y1).toBe(40)
-    const missed = pack(strip, b)
+    const missed = pack(strip, b, SIZED_AT_GAP_MM)
     console.log(`audio_out seed_coupling cut at y 40: unplaced ${missed.join(", ")}`)
     expect(missed).toContain("C23")
     expect(missed).toContain("C27")
@@ -334,8 +350,11 @@ function smaller(board: LaidOutBoard, dir: string, by: "depth" | "width"): { rea
   return { pcb, intent: file }
 }
 
-/** Some zone of `board` does not pack one mm smaller in `by`: the size is the least, not merely enough. */
-function failsSmaller(board: LaidOutBoard, by: "depth" | "width"): void {
+/**
+ * Some zone of `board` does not pack one mm smaller in `by` at `gap`: the size is the least, not merely enough. With
+ * `expectFit`, the opposite: every zone packs one mm smaller (the room G369's gap gives back).
+ */
+function failsSmaller(board: LaidOutBoard, by: "depth" | "width", gap: number, expectFit = false): void {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `stack-fit-${by}-`))
   try {
     const copy = smaller(board, tmp, by)
@@ -353,15 +372,16 @@ function failsSmaller(board: LaidOutBoard, by: "depth" | "width"): void {
     }
     if (by === "depth") expect(b.outline.y1).toBe(MODULE_SIZES[board].depth - 1)
     else expect(b.outline.x1).toBe(MODULE_SIZES[board].width - 1)
-    const missed = b.zones.flatMap((z) => [...tooBig(z, b), ...pack(z, b)].map((ref) => `${z.name} ${ref}`))
-    console.log(`${board} one mm less in ${by}: unplaced ${missed.join(", ")}`)
-    expect(missed.length).toBeGreaterThan(0)
+    const missed = b.zones.flatMap((z) => [...tooBig(z, b, gap), ...pack(z, b, gap)].map((ref) => `${z.name} ${ref}`))
+    console.log(`${board} one mm less in ${by} at a ${gap} mm part gap: unplaced ${missed.join(", ")}`)
+    if (expectFit) expect(missed).toEqual([])
+    else expect(missed.length).toBeGreaterThan(0)
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 }
 
-describe("each board's size is the least at which its zones pack (G358)", () => {
+describe("each board's size is the least at which its zones pack at G315's 2.0, the gap it was found at (G358; G369 kept the sizes)", () => {
   const deeper = LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].depth > Math.ceil(MIN_DEPTH))
   const wider = LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].width > Math.ceil(MIN_WIDTH))
   // refuses to be empty: with every board at the least size this block would test nothing and still read as a pass
@@ -370,9 +390,24 @@ describe("each board's size is the least at which its zones pack (G358)", () => 
     expect(wider.length).toBeGreaterThan(0)
   })
   for (const board of deeper) {
-    test(`${board}: at ${MODULE_SIZES[board].depth - 1} deep some zone does not pack`, () => failsSmaller(board, "depth"), 120_000)
+    test(`${board}: at ${MODULE_SIZES[board].depth - 1} deep some zone does not pack`, () => failsSmaller(board, "depth", SIZED_AT_GAP_MM), 120_000)
   }
   for (const board of wider) {
-    test(`${board}: at ${MODULE_SIZES[board].width - 1} wide some zone does not pack`, () => failsSmaller(board, "width"), 120_000)
+    test(`${board}: at ${MODULE_SIZES[board].width - 1} wide some zone does not pack`, () => failsSmaller(board, "width", SIZED_AT_GAP_MM), 120_000)
+  }
+})
+
+describe("G369: at the rules' part gap the sizes are NOT the least - each board packs one mm smaller (kept by the owner's decision)", () => {
+  test("the rules' gap is G369's 0, below the 2.0 the sizes were found at", () => {
+    expect(GAP).toBe(0)
+    expect(GAP).toBeLessThan(SIZED_AT_GAP_MM)
+  })
+  // The Seed board's depth is fixed by its seed zone (the Seed's plan from its locked sockets), which the resolver refuses
+  // one mm shallower at any gap; it is not a packing result and is left to the control above.
+  for (const board of LAID_OUT_BOARDS.filter((b) => b !== "seed" && MODULE_SIZES[b].depth > Math.ceil(MIN_DEPTH))) {
+    test(`${board}: at ${MODULE_SIZES[board].depth - 1} deep every zone packs at the rules' gap`, () => failsSmaller(board, "depth", GAP, true), 120_000)
+  }
+  for (const board of LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].width > Math.ceil(MIN_WIDTH))) {
+    test(`${board}: at ${MODULE_SIZES[board].width - 1} wide every zone packs at the rules' gap`, () => failsSmaller(board, "width", GAP, true), 120_000)
   }
 })
