@@ -5766,3 +5766,20 @@ figures needed."*), *"Coupled pair, board widths"* and *"90 Ω controlled pair"*
 The four nets are /USB_DP, /USB_DM, /io_USB_C_DP and /io_USB_C_DM. placement-rules.json `usb_pair` (approved in G364)
 still describes routing as a pair; its change to match this decision changes that file's bytes, and goes back to him
 with the change.
+
+### G366 - OWNER DECISION, 2026-12-18: the stack boards are laid out as previews before the criteria are put to him
+
+Asked to approve the revised stack layout criteria (placement-rules.json and placement-policy.json after G365, commits
+c9ec7d2c and 4f85ce54), the owner declined the question and said, verbatim: *"please show me the boards before asking
+for approval"*. The layout runner (tools/pcb/approval-record.ts) refuses to start unless an APPROVAL.md binds every
+criteria file by sha256, and two of the stack's have never been put to him. Asked, verbatim: *"No board can be laid out
+yet. The layout runner refuses to start until you have approved, by hash, every criteria file a board uses. Two of
+those files have never been put to you: the stack's fab floor (route-fab-floor.txt) and each board's KiCad
+design-rules file (.kicad_dru, generated from the rules). The rules and policy have also changed since G364. How should
+I get the boards in front of you?"*, with *"Preview runs (Recommended)"* (*"Run the six boards outside the branch, under
+a record headed PREVIEW that binds the current files' hashes and says you have not approved them. Show you the
+renders. Then ask for your verdict on the criteria and the layouts together. Nothing is committed as approved."*) and
+*"Ask approval first"*, the owner chose, verbatim: *"Preview runs (Recommended)"*.
+
+So a PREVIEW record is never committed as an APPROVAL.md, and no preview candidate is a layout he approved. His verdict
+on the criteria and on the layouts comes after he has seen the renders.
