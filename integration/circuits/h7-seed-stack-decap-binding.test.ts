@@ -3,19 +3,24 @@
  * 3 and 4). The engine's decap rule (groups.decap_tethers) passes a cap within 10.0 of ANY part of four or more
  * non-collinear pads on its rail, and the bus header J38 / J39 is such a part on VA_PROTO, VREF_A and V_MIDI. So the
  * binding of each cap to its own IC is made with zones (drafted/h7-seed-stack/layout-criteria/placement-rules.json
- * proximity.decoupling.binding): every zone holding a bound cap on a rail the header carries starts at y 18.0 or south.
+ * proximity.decoupling.binding): every zone holding a bound cap on a rail a header part carries lies past that part's
+ * binding line, 11.75 beyond its outermost pad centres (round 8, G361: from J38 east of x 17.56 or south of y 48.04; from
+ * J39 west of x 42.32).
  *
  * For each affected cap, on a scratch copy of its committed board, the committed intent is graded (tools/pcb/grade-cli.ts,
  * which resolves first) with the cap and its own IC moved:
  * - BY THE HEADER, north of its zone, where the engine tethers it to J38 or J39: decap_distance is silent on it and
  *   zone_containment reports it (round 3's construction);
- * - AT THE ZONE'S MOST HEADER-WARD LEGAL POSITION, its courtyard reaching the zone tolerance (0.5) past the zone's north
- *   edge, read from the resolved intent, with its own IC far south in the zone: zone_containment is silent and
+ * - AT THE ZONE'S MOST HEADER-WARD LEGAL POSITION, its courtyard reaching the zone tolerance (0.5) past the zone's edge
+ *   toward the header (its west edge beside J38, its east edge beside J39, its north edge where the zone lies south of
+ *   the line), read from the resolved intent, with its own IC far off in the zone: zone_containment is silent and
  *   decap_distance names it, which holds only if the zone edge keeps it more than 10.0 from the header (round 4, finding
  *   2: a cap set only outside its zone cannot tell a zone edge moved north);
  * - BESIDE ITS OWN IC inside its zone: neither rule names it.
- * NEGATIVE CONTROL: with input_stage's north edge moved to y 15 in a copy of the audio-in intent, the boundary case's cap
+ * NEGATIVE CONTROL: with level_stage's west edge moved to x 12 in a copy of the audio-in intent, the boundary case's cap
  * tethers to J38 and decap_distance is silent, so the boundary assertion fails there.
+ * THE HEADER IS THE BOARD'S: the engine tethers to the J38 / J39 footprints on the board, so this test means what it says
+ * only on boards carrying the 2 x 14 / 2 x 32 parts at the anchors' poses (the page redraws, G360).
  * The parked parts make every grade fail on other parts; only lines naming the moved cap are read.
  */
 import { describe, expect, test } from "bun:test"
@@ -40,39 +45,48 @@ interface Case {
   /** The cap's own IC, set inside its zone (KiCad origin, rotation 0). */
   readonly ic: string
   readonly icNear: At
-  /** The same IC far south in its zone, more than 10.0 from the boundary position. */
+  /** The same IC far off in its zone, more than 10.0 from the boundary position. */
   readonly icFar: At
-  /** Within 10.0 of the header's engine box (y up to 6.77), north of its zone. */
+  /** Within 10.0 of the header part's engine box (its pad centres grown 0.5), outside its zone. */
   readonly byHeader: At
   /** Beside its own IC at icNear, inside its zone. */
   readonly beside: At
-  /** The x of the boundary position; its y is derived from the zone. */
-  readonly boundaryX: number
+  /** The zone edge the boundary position reaches past, and the other coordinate of that position. */
+  readonly edge: Edge
+  readonly along: number
 }
 
-// Round 5 (G358): positions on the 108-wide boards, clear of the standoff holes. Each IC origin is KiCad's (pin 1), so a
-// position is chosen from the part's courtyard about its origin on the parked board, and every courtyard lies in its zone.
+type Edge = "north" | "west" | "east"
+
+
+// Round 8 (G361): positions on the per-board outlines, inside the zones of the round-8 intents. Each origin is KiCad's
+// (pin 1) at rotation 0; the courtyards about it (U2 x -2.71 to 7.79, y -19.71 to 1.25; C5 x -2.5 to 6.0, y -4.25 to
+// 4.25; the DIP-8s x -1.06 to 8.67, y -1.52 to 9.14, U18 to 16.77, U19 to 6.6; the 2.5 mm discs x -1.5 to 4.0, y -1.5
+// to 1.5) were read from the parked boards, and every courtyard of icNear, icFar and beside lies in its zone.
 const CASES: readonly Case[] = [
-  { board: "power", cap: "C5", block: "supply", ic: "U2", icNear: [30.0, 42.0], icFar: [15.0, 42.0], byHeader: [60.0, 12.0], beside: [41.0, 38.0], boundaryX: 55.0 },
-  { board: "power", cap: "C7", block: "vmid", ic: "U3", icNear: [85.0, 30.0], icFar: [88.0, 32.0], byHeader: [80.0, 12.0], beside: [85.0, 23.0], boundaryX: 75.0 },
-  { board: "audio_in", cap: "C19", block: "input_stage", ic: "U4", icNear: [85.0, 32.0], icFar: [88.0, 38.0], byHeader: [80.0, 12.0], beside: [85.0, 25.0], boundaryX: 75.0 },
-  { board: "audio_out", cap: "C31", block: "level_stage", ic: "U6", icNear: [85.0, 32.0], icFar: [88.0, 42.0], byHeader: [80.0, 12.0], beside: [85.0, 25.0], boundaryX: 75.0 },
-  { board: "io", cap: "C85", block: "midi_out", ic: "U18", icNear: [15.0, 25.0], icFar: [15.0, 40.0], byHeader: [20.0, 12.0], beside: [15.0, 20.5], boundaryX: 20.0 },
-  { board: "io", cap: "C86", block: "midi_in", ic: "U19", icNear: [42.0, 30.0], icFar: [42.0, 48.0], byHeader: [44.0, 12.0], beside: [42.0, 24.0], boundaryX: 44.0 },
+  { board: "power", cap: "C5", block: "supply", ic: "U2", icNear: [10.0, 95.0], icFar: [50.0, 95.0], byHeader: [10.0, 30.0], beside: [20.0, 92.0], edge: "north", along: 30.0 },
+  { board: "power", cap: "C7", block: "vmid", ic: "U3", icNear: [20.0, 30.0], icFar: [20.0, 50.0], byHeader: [10.0, 25.0], beside: [20.0, 25.0], edge: "west", along: 22.0 },
+  { board: "audio_in", cap: "C21", block: "level_stage", ic: "U5", icNear: [25.0, 20.0], icFar: [42.0, 33.0], byHeader: [10.0, 25.0], beside: [20.0, 15.0], edge: "west", along: 25.0 },
+  { board: "audio_out", cap: "C31", block: "level_stage", ic: "U6", icNear: [25.0, 20.0], icFar: [42.0, 35.0], byHeader: [10.0, 25.0], beside: [20.0, 15.0], edge: "west", along: 25.0 },
+  { board: "io", cap: "C85", block: "midi_out", ic: "U18", icNear: [25.0, 65.0], icFar: [22.0, 85.0], byHeader: [47.0, 75.0], beside: [36.0, 65.0], edge: "east", along: 75.0 },
+  { board: "io", cap: "C86", block: "midi_in", ic: "U19", icNear: [1.6, 75.0], icFar: [1.6, 95.0], byHeader: [47.0, 75.0], beside: [3.0, 70.0], edge: "north", along: 3.0 },
 ]
 
 const boardDir = (board: LaidOutBoard): string => path.dirname(druPath(board))
 const pcbOf = (board: LaidOutBoard): string => path.join(boardDir(board), `${boardBasename(board)}.kicad_pcb`)
 const intentOf = (board: LaidOutBoard): string => path.join(boardDir(board), "floorplan-intent.json")
 
-/** The block's resolved north edge, from `intentPath` resolved against the committed board. */
-function zoneTop(board: LaidOutBoard, intentPath: string, block: string): number {
+/** The block's resolved zone [x0, y0, x1, y1], from `intentPath` resolved against the committed board. */
+function zoneOf(board: LaidOutBoard, intentPath: string, block: string): readonly [number, number, number, number] {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-binding-zone-"))
   try {
     const resolved: unknown = JSON.parse(fs.readFileSync(resolveToFile(pcbOf(board), intentPath, path.join(tmp, "r.json"), RULES_PATH), "utf8"))
     const blocks = typeof resolved === "object" && resolved !== null && "blocks" in resolved && Array.isArray(resolved.blocks) ? resolved.blocks : []
     for (const b of blocks) {
-      if (typeof b === "object" && b !== null && "name" in b && b.name === block && "zone" in b && Array.isArray(b.zone) && typeof b.zone[1] === "number") return b.zone[1]
+      if (typeof b !== "object" || b === null || !("name" in b) || b.name !== block || !("zone" in b) || !Array.isArray(b.zone)) continue
+      const z: unknown[] = b.zone
+      const [x0, y0, x1, y1] = z
+      if (typeof x0 === "number" && typeof y0 === "number" && typeof x1 === "number" && typeof y1 === "number") return [x0, y0, x1, y1]
     }
     throw new Error(`${intentPath}: no zone for block ${block}`)
   } finally {
@@ -81,17 +95,22 @@ function zoneTop(board: LaidOutBoard, intentPath: string, block: string): number
 }
 
 /**
- * The cap's origin y that puts its courtyard's north edge 0.49 north of the zone's (inside the 0.5 tolerance). The cap
- * is parked at rotation 0 and is moved at rotation 0, so its origin-to-courtyard offset is read from the parked board.
+ * The cap's origin that puts its courtyard's edge 0.49 past the zone's `c.edge` (inside the 0.5 tolerance), at `c.along`
+ * on the other axis. The cap is parked at rotation 0 and is moved at rotation 0, so its origin-to-courtyard offset is
+ * read from the parked board.
  */
-function boundaryY(c: Case, intentPath: string): number {
+function boundaryAt(c: Case, intentPath: string): At {
   const text = fs.readFileSync(pcbOf(c.board), "utf8")
   const box = placedCourtyards(text, pcbOf(c.board)).find((p) => p.ref === c.cap)?.box
   const i = text.indexOf(`"Reference" "${c.cap}"`)
   const at = /\n\t\t\(at ([-\d.]+) ([-\d.]+)( [-\d.]+)?\)/.exec(text.slice(text.lastIndexOf("(footprint ", i), i))
   if (box === undefined || at === null) throw new Error(`${c.board}: no parked ${c.cap}`)
   if (at[3] !== undefined && Number(at[3]) !== 0) throw new Error(`${c.board}: ${c.cap} is parked at rotation ${at[3]}, not 0`)
-  return zoneTop(c.board, intentPath, c.block) - 0.49 + (Number(at[2]) - box.y0)
+  const [ox, oy] = [Number(at[1]), Number(at[2])]
+  const z = zoneOf(c.board, intentPath, c.block)
+  if (c.edge === "north") return [c.along, z[1] - 0.49 + (oy - box.y0)]
+  if (c.edge === "west") return [z[0] - 0.49 + (ox - box.x0), c.along]
+  return [z[2] + 0.49 - (box.x1 - ox), c.along]
 }
 
 /** The grade's [ERROR] lines naming the cap, with the cap and its IC moved on a scratch copy of the committed board. */
@@ -138,7 +157,7 @@ describe("a bound decoupling cap is reported by the header and at its zone's edg
       // the engine's tether takes the header there, so the decap rule alone would have passed it
       expect(rule(byHeader, "decap_distance")).toEqual([])
 
-      const edge = gradeLines(c, [c.boundaryX, boundaryY(c, intentOf(c.board))], c.icFar)
+      const edge = gradeLines(c, boundaryAt(c, intentOf(c.board)), c.icFar)
       expect(rule(edge, "zone_containment")).toEqual([])
       expect(rule(edge, "decap_distance").length).toBe(1)
 
@@ -147,18 +166,18 @@ describe("a bound decoupling cap is reported by the header and at its zone's edg
   }
 })
 
-test("NEGATIVE CONTROL: input_stage's north edge moved to y 15, the boundary case's C19 tethers to J38 and decap_distance is silent", () => {
-  const c = CASES.find((k) => k.cap === "C19")
-  if (c === undefined) throw new Error("no C19 case")
+test("NEGATIVE CONTROL: level_stage's west edge moved to x 12, the boundary case's C21 tethers to J38 and decap_distance is silent", () => {
+  const c = CASES.find((k) => k.cap === "C21")
+  if (c === undefined) throw new Error("no C21 case")
   const text = fs.readFileSync(intentOf("audio_in"), "utf8")
-  const moved = text.replace(/("input_stage": \{\s*"x0": \{[^}]*\},\s*"y0": \{\s*"from": "north",\s*"mm": )20\.0/, "$115.0")
+  const moved = text.replace(/("level_stage": \{\s*"x0": \{\s*"from": "west",\s*"mm": )17\.56/, "$112.0")
   expect(moved).not.toBe(text)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-binding-moved-"))
   try {
     const intent = path.join(tmp, "floorplan-intent.json")
     fs.writeFileSync(intent, moved)
-    expect(zoneTop("audio_in", intent, "input_stage")).toBe(15)
-    const edge = gradeLines(c, [c.boundaryX, boundaryY(c, intent)], c.icFar, intent)
+    expect(zoneOf("audio_in", intent, "level_stage")[0]).toBe(12)
+    const edge = gradeLines(c, boundaryAt(c, intent), c.icFar, intent)
     expect(rule(edge, "zone_containment")).toEqual([])
     expect(rule(edge, "decap_distance")).toEqual([])
   } finally {
