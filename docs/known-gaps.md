@@ -5699,3 +5699,17 @@ What it binds: J38, the audio socket (2 x 14), lies along the board's west edge 
 (2 x 32), lies along the east edge and reaches the south; every board carries both, so every board is at least as deep
 as J39 is long. The figures in the drawing are a lower-bound measurement; the socket spacing, the holes' positions and
 each board's size are set from it as controller rulings, which the owner may override.
+
+### G362 - OWNER DECISION, 2026-12-17: the h7 Seed stack's audio parts are kept about 11 mm from J39's switching pins; the sockets 20 columns apart
+
+Asked, verbatim: *"How far should the audio boards' audio parts be kept from J39's switching pins (USB, switched supplies,
+MIDI, relay)? This sets the gap between the two sockets. The areas are the six boards' total."*, with three options:
+*"~11 mm, 20 cols (Recommended)"* (audio parts at least about 11.25 mm from J39's switching pins, the sockets 20 columns
+apart, about 35,060 mm2 in all, 4% over the least); *"~3 mm, 19 cols"* (about 2.9 mm from the pins' copper, 33,730 mm2);
+and *"All on J38's side, >=27 cols"* (at least about 28 mm, at 27-36 columns, the total not measured). The owner chose,
+verbatim: *"~11 mm, 20 cols (Recommended)"*.
+
+The figures are Task 5 round 9-10's sweep (`docs/h7-seed-stack/header-arrangement/round-8/results/table.md`, reading (b)).
+What it binds: PART_SPACING_COLUMNS is 20; every audio-board zone (audio_in, audio_out) is held west of J39's binding
+line, 11.75 from its pads, so a part's courtyard comes no nearer than about 11.25; the board sizes are the least that
+reading packs at.
