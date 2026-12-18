@@ -5836,3 +5836,15 @@ citing IPC-7351C; source and what was not verified in docs/h7-seed-prototype/dec
 CR-SEED-PART-SPACING-COURTYARD). It supersedes G368's direction (a smaller gap chosen in places): the board sizes stay,
 and no per-pair figure is drafted. The edits to placement-rules.json, placement-policy.json and the six .kicad_dru files
 that follow change bytes G367 bound, so they go back to him. G315 is not deleted: it still governs other boards.
+
+### G370 - OWNER DECISION, 2026-12-18: a runner keep-out step keeps the router out from under the power board's laid-down U2
+
+Task 6 found the router puts other nets' tracks and vias under the laid-down U2 and runs /VIN_9V near its tab, against
+G357's rules: the router reads only clearance rules from the .kicad_dru (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/task-6-diagnosis.md,
+cause 2). Asked, verbatim: *"On the power board the router runs other nets' tracks and vias under the laid-down U2
+(LM2940), and runs VIN_9V near its tab. That breaks your G357 rules. The router never sees those rules: it reads only
+clearance rules from KiCad's design-rules file and skips the rest. How should the router be kept out from under U2?"*,
+with *"Keep-out step (Recommended)"* (*"Before routing, the runner draws a KiCad keep-out area on the front copper over the
+placed U2's body, leaving its pad row open: no tracks and no vias there. This is slightly stricter than G357, which also
+allows U2's own ground and supply under it. It is a new runner step, so the policy changes and comes back to you with
+the boards."*), *"Router option"* and *"Teach the router"*, the owner chose, verbatim: *"Keep-out step (Recommended)"*.
