@@ -1228,3 +1228,27 @@ boards, populated", and G364 binds the intent, rules and policy, not this file).
   change a footprint's record, so the guard catches only a record built without the trim; the trim itself is a build
   instruction (CR-SEED-LEAD-TRIM) that no layout check can see. Cost if wrong: none; kept as a guard on the data the run
   binds.
+
+## Task 6: each board's pour subject (controller ruling, 2026-12-18)
+
+The layout runner refused all six boards before seed 1: each `pcb-board.json` declared no `pourSubject`, so the run had
+no ground net to pour on B.Cu (`tools/pcb/run-layout.ts`, `POUR_NET_WITHOUT_POUR_SUBJECT`). The bench's is
+`{ "groundNet": "/GND", "supplyNet": "Net-(U1-OUT)", "icReference": "U1" }`.
+
+- **groundNet `/GND` on every board.** Each board's `.kicad_pcb` has `/GND` and no other ground net, so the pour net is
+  read off the board, not chosen.
+- **supplyNet and icReference: a measurement subject, chosen here.** They name the part and supply the pour's
+  bypass-return and loop-continuity figures are about (`tools/pcb/pour-pads.ts` `bypassReturnOf`,
+  `tools/pcb/pour-continuity.ts` `continuityAround`). Those figures are recorded and judge nothing (G314;
+  `tools/pcb/run-checks.ts` `pourMeasurement`): the pour check fails only when the measurement refuses the board's
+  shape. The rule used: the active part with a `/GND` pad whose supply carries the most capacitors to `/GND`, lowest
+  reference on a tie; on a board with no IC, the part with a `/GND` pad and a supply pin.
+  - power: U2 (the laid-down LM2940, G357), `/VA_PROTO`, three capacitors to `/GND`.
+  - bypass: Q1, `/V_COIL`. No IC and no capacitor to `/GND` on the board, so the bypass-return figure reads unavailable.
+  - audio-in: U4, `/VA_PROTO`, four capacitors.
+  - audio-out: U6, `/VA_PROTO`, four (U7 ties; lowest reference).
+  - io: U18, `/V_MIDI`, two (U19 ties).
+  - seed: J2 (the Seed's socket), `/VIN_MOD`. No IC and no capacitor to `/GND`; bypass return reads unavailable.
+- **Not criteria.** `pcb-board.json` is not among the files any `APPROVAL.md` binds (G367), and no figure here sets a
+  threshold. Cost if wrong: a pour figure in a run record is about a different part than the owner would have picked;
+  re-running the measurement on another subject changes no copper.

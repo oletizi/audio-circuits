@@ -13,5 +13,10 @@
   "modelBoard": "bypass",
   "geometry": "../../../circuits/h7-seed-stack/layout/board-geometry.ts",
   "geometryBoard": "bypass",
-  "layoutData": "../../../circuits/h7-seed-stack/layout/layout-data.ts"
+  "layoutData": "../../../circuits/h7-seed-stack/layout/layout-data.ts",
+  "pourSubject": {
+    "groundNet": "/GND",
+    "supplyNet": "/V_COIL",
+    "icReference": "Q1"
+  }
 }
