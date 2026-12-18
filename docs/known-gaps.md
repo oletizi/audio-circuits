@@ -5727,3 +5727,27 @@ USB plug points north, the longest Seed audio run is 65 mm, the USB runs 36–40
 the longest audio run is 36 mm, the USB runs 49–53 mm. Either way the plug points at a rail, and how a USB cable reaches
 it is still your open question."*, with *"Rotation 180, plug south (Recommended)"* and *"Rotation 0, plug north"*, the
 owner chose, verbatim: *"Rotation 180, plug south (Recommended)"*. How a USB cable reaches the plug stays open.
+
+### G364 - OWNER DECISION, 2026-12-17: the h7 Seed stack's six placement-zone drafts approved
+
+Shown the six boards' placement zones (drafted/h7-seed-stack/h7-seed-stack-<board>/renders/intent.png, at 9fd36872)
+with the question *"What is your verdict on these six boards' placement zones?"*, the owner answered, verbatim:
+*"approved"*. The approval binds these bytes:
+
+- intent.png: power a106919854b7ecea684a6ee335cda90ebdf5c45f557f3ed62a50c408817ceff6, bypass
+  d842914d6158e1b07f76c33d4c5f48d5b61bdd3554f9e92d9b922fbe53c26c27, audio-in
+  e3303379d8b05020815b6143223d728fc46f2d8052472f881c84fa63a29867bc, audio-out
+  cbb8a80bd4da25f7057a9718667a45496551e201d5ee41cc16d3fbddbf1e8cc1, io
+  e80a08a1e19ee0e380375b009055228c1341f127c3782c86fc79ededbfc773f1, seed
+  3f61b8da6a4a695f080824a1c1f2bf573cd3420a5d91c151315f3bb3423ce7d4;
+- floorplan-intent.json: power 9f60ac0532ec3fffe9115e66860a375807b16c28787b0fccd8a4b1d05ddafa09, bypass
+  36dca6431ba65926009062cab9f994ddee059657b1c96ab7e7abf5ce637e9048, audio-in
+  8490758a55e2cf0cd6c41aac8b593dbfa9771a683ef4e868151bf0493024cdec, audio-out
+  e6f7c8a13132dc226c0dcdb940a462690d4859874523226c92b0aa3934bafb54, io
+  5c26e2e4281cef1e0c9a698ddb36244807f4a376ff073ef3bd97ef9b6c69a3d2, seed
+  b3ae9f33eef3362ffea212f056cfc6679e0571500aaf8e558f9481239da1bf65;
+- layout-criteria placement-rules.json 2416ecdf363a74b1a0ea91babf2b0644859a06f8c31eb7ca0bf9ddb06f2ea611 and
+  placement-policy.json 811014b6436fbb2cd6f8a97422109533100f434c01dc186d295971f2aafde7d8.
+
+The verdict was given on the zones; the bus pages sent before it (the redrawn bus.kicad_sch, G360) have no verdict yet.
+A change to any of these files goes back to him.
