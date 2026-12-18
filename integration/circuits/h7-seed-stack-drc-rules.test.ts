@@ -65,6 +65,13 @@ test("NEGATIVE CONTROL: a loosened rule, in a board's file or in the rules, is r
   expect(() => verifyDru(rules, "bypass", committed("bypass"), RULES_PATH)).toThrow("is not what")
 })
 
+test("round 9 (N2): no part pair is excepted from the 2 mm; the header pair's old exception, put back, is refused", () => {
+  for (const board of LAID_OUT_BOARDS) expect(committed(board)).not.toContain("the bus header's two parts")
+  const withException: unknown = JSON.parse(fs.readFileSync(RULES_PATH, "utf8").replace(
+    '"min_gap_mm": 2.0,', '"min_gap_mm": 2.0, "exception": { "refs": ["J38", "J39"], "min_gap_mm": 0.0 },'))
+  expect(() => stackDruText(withException, "bypass", RULES_PATH)).toThrow("separation.part_to_part.exception is set")
+})
+
 interface Finding { readonly type: string; readonly severity: string; readonly description: string; readonly items: readonly string[] }
 
 const text = (v: unknown, key: string): string => (typeof v === "object" && v !== null && key in v && typeof Reflect.get(v, key) === "string" ? String(Reflect.get(v, key)) : "")

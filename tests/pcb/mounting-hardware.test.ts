@@ -239,8 +239,9 @@ test("rows stated from the north edge put the south pair at one depth on boards 
 })
 
 test("columns stated from the west edge put the holes at one place on boards of any width, and refuse a board too narrow", () => {
-  // The h7 Seed stack on arrangement 3 (owner decision G361): boards of different widths share their west edge and their
-  // four holes, which sit between the two bus sockets, so both columns are measured from the WEST edge.
+  // The h7 Seed stack on the owner's arrangement 3 (G361): by controller ruling the boards, of different widths, share
+  // their west edge and their four holes, which sit between the two bus sockets, so both columns are measured from the
+  // WEST edge.
   const stated = { anchors: { mounting_holes: { count: 4, hole_diameter_mm: 3.2, plated: false, envelope_diameter_mm: 7, centre_inset_mm: 5, centre_rows_from_north_mm: [14, 40], centre_columns_from_west_mm: [13.5, 36.5] } } }
   const both = mountingHoleRule(stated, "stated")
   for (const width of [50, 90]) {

@@ -10,14 +10,6 @@
 	(severity error)
 )
 
-# separation.part_to_part.exception: two locked anchors at the ruled spacing, which no placement can change.
-(rule "the bus header's two parts"
-	(constraint courtyard_clearance
-		(min 0mm))
-	(condition "(A.Reference == 'J38' && B.Reference == 'J39') || (A.Reference == 'J39' && B.Reference == 'J38')")
-	(severity error)
-)
-
 # anchors.mounting_holes (G312): no silkscreen under a standoff's washer; the standoff holes' NPTH pads only.
 (rule "no silkscreen under a washer"
 	(constraint silk_clearance (min 1.9mm))

@@ -6,15 +6,13 @@
  *
  * Every board gets:
  * 1. G315's part spacing: KiCad courtyard_clearance at separation.part_to_part.min_gap_mm, at error.
- * 2. The header pair's exception, separation.part_to_part.exception: courtyard_clearance at its min_gap_mm between its two
- *    refs only. KiCad applies the later of two matching rules, so it follows rule 1.
- * 3. G312's no silkscreen under a washer: silk_clearance (envelope - hole) / 2 from anchors.mounting_holes, from the NPTH
+ * 2. G312's no silkscreen under a washer: silk_clearance (envelope - hole) / 2 from anchors.mounting_holes, from the NPTH
  *    pad of a standoff hole ONLY (the refs are anchors.ts standoffHoles()). The bench's condition took every NPTH pad,
  *    which on the power board also matched U2's own screw hole (criteria review finding 1); the stack's names the holes.
  * Then the board's own rules from custom_design_rules:
- * 4. standard_footprints (G339), per board: pads inside one listed part judged at pad_clearance_mm, its component-hole
+ * 3. standard_footprints (G339), per board: pads inside one listed part judged at pad_clearance_mm, its component-hole
  *    rings at annular_width_mm.
- * 5. laid_down_tab (G357), one board: on F.Cu no track of a net outside own_nets inside the part's front courtyard; no
+ * 4. laid_down_tab (G357), one board: on F.Cu no track of a net outside own_nets inside the part's front courtyard; no
  *    via of any net inside it; and a track of a pad_row_only net that enters the courtyard kept hole_clearance_mm from the
  *    part's NPTH screw hole, which keeps its copper off the tab (the derivation is the rules file's).
  *
@@ -27,7 +25,6 @@ import { standoffHoles } from "./anchors.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "./model-boards.ts"
 
 export const COURTYARD_RULE = "hand assembly courtyard clearance (G315)"
-export const HEADER_PAIR_RULE = "the bus header's two parts"
 export const WASHER_SILK_RULE = "no silkscreen under a washer"
 export const TAB_TRACK_RULE = "no other net's track on the front copper under the laid-down part (G357)"
 export const TAB_VIA_RULE = "no via under the laid-down part (G357)"
@@ -62,18 +59,15 @@ function boardKey(key: string, where: string): LaidOutBoard {
 const mm = (v: number): string => `${Number(v.toFixed(4))}mm`
 const anyOf = (refs: readonly string[], side: "A" | "B"): string => refs.map((r) => `${side}.memberOfFootprint('${r}')`).join(" || ")
 
-/** The three rules every board carries. */
+/** The two rules every board carries. */
 function commonRules(rules: unknown, where: string): readonly string[] {
   const p2p = field(field(rules, "separation", where), "part_to_part", `${where}: separation`)
   const gap = num(p2p, "min_gap_mm", `${where}: separation.part_to_part`)
-  const exception = field(p2p, "exception", `${where}: separation.part_to_part`)
-  const pair = refList(field(exception, "refs", `${where}: separation.part_to_part.exception`), `${where}: separation.part_to_part.exception.refs`)
-  if (pair.length !== 2) throw new Error(`${where}: separation.part_to_part.exception.refs names ${pair.length} parts; the exception is for one pair`)
-  const pairGap = num(exception, "min_gap_mm", `${where}: separation.part_to_part.exception`)
-  if (pairGap >= gap) throw new Error(`${where}: the header pair's exception (${pairGap}) is not below the part gap (${gap}), so it is no exception`)
+  // Round 9 (N2): the header pair's exception is gone. On arrangement 3 the sockets' courtyards are 44.72 apart, so it
+  // admitted nothing; an exception in the rules file now is a part pair closer than G315 allows, refused here.
+  if (isRecord(p2p) && "exception" in p2p) throw new Error(`${where}: separation.part_to_part.exception is set; no part pair is excepted from G315's ${gap} mm on the stack (round 9, N2)`)
   const hole = mountingHoleRule(rules, where)
   const holes = standoffHoles().map((h) => h.ref)
-  const [a, b] = pair
   return [
     "(version 1)",
     "",
@@ -84,14 +78,6 @@ function commonRules(rules: unknown, where: string): readonly string[] {
     `(rule "${COURTYARD_RULE}"`,
     "\t(constraint courtyard_clearance",
     `\t\t(min ${mm(gap)}))`,
-    "\t(severity error)",
-    ")",
-    "",
-    "# separation.part_to_part.exception: two locked anchors at the ruled spacing, which no placement can change.",
-    `(rule "${HEADER_PAIR_RULE}"`,
-    "\t(constraint courtyard_clearance",
-    `\t\t(min ${mm(pairGap)}))`,
-    `\t(condition "(A.Reference == '${a}' && B.Reference == '${b}') || (A.Reference == '${b}' && B.Reference == '${a}')")`,
     "\t(severity error)",
     ")",
     "",

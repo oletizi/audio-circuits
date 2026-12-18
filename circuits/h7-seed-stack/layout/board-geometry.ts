@@ -54,7 +54,8 @@ function seedSockets(): readonly AnchorPose[] {
 }
 
 /**
- * Each board's width and depth (G358, G361): the least whole-mm area at which every zone of its floorplan-intent.json packs
+ * Each board's width and depth (the owner's G358; per-board on arrangement 3 by controller ruling,
+ * docs/h7-seed-stack/decisions.md "Anchors on arrangement 3"), PROPOSED by the Task 5 criteria drafter: the least whole-mm area at which every zone of its floorplan-intent.json packs
  * in integration/circuits/h7-seed-stack-zone-fit.test.ts, which shows each board failing one mm smaller in depth (and in
  * width where it is wider than MIN_WIDTH). Set by the Task 5 criteria drafter, round 8 (placement-rules.json board_sizes),
  * from the zones on this header; a zone redrawn changes its board's size and the test says so. The Seed board's is the

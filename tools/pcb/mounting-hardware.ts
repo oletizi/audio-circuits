@@ -80,7 +80,8 @@ export interface MountingHoleRule {
    * OPTIONAL: the two columns' centres as distances east of the WEST edge, west pair first. Absent, each column is
    * `centreInsetMm` in from its own side edge. Present, the holes are the four corners of one rectangle at those columns:
    * for a set of boards of different widths that share their west edge and one standoff interface (the h7 Seed stack,
-   * owner decision G361, the holes between the two bus sockets), where a hole inset from each board's own east edge would
+   * on the owner's arrangement 3, G361, with the holes between the two bus sockets by controller ruling), where a hole
+   * inset from each board's own east edge would
    * be a different hole on every board.
    */
   readonly columnsFromWestMm?: readonly [number, number]
