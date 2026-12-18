@@ -1343,9 +1343,11 @@ choice with its source and its cost if wrong:
 - **The policy must list the step.** The runner refuses a board that declares keep-outs, at preflight (before anything
   is written) and again at the step, unless `placement-policy.json` has `operations.route-keepout`, and holds each
   region argv to that entry's flag lists as every engine step is held (`tools/pcb/route-keepouts.ts`
-  `requireRouteKeepoutPolicy`). The power board is therefore refused today; the policy entry is for the criteria drafter,
-  reviewer and owner (G370: "the policy changes and comes back to you with the boards"). *Cost if wrong:* none to the
-  boards; if the owner rules the step needs no policy entry, the gate is deleted.
+  `requireRouteKeepoutPolicy`). **Corrected after review:** this said the power board was refused for want of that
+  entry; the drafter added `operations.route-keepout` in be968260, and the power board's keep-out now passes the gate
+  (checked). What stops a power run now is only its `APPROVAL.md`, stale against the revised intent, rules and policy
+  until the owner's verdict on them is recorded (G370: "the policy changes and comes back to you with the boards").
+  *Cost if wrong:* none to the boards; if the owner rules the step needs no policy entry, the gate is deleted.
 - **Where the region comes from: KiCad's pcbnew on the PLACED board** (`tools/pcb/route-keepout.py region`), not a
   coordinate: the part's courtyard on its side as KiCad builds it for DRC (the polygon `intersectsFrontCourtyard('U2')`
   tests), less a band over its pad row, intersected with KiCad's own polygon boolean.
