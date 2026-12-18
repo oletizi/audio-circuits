@@ -86,7 +86,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "05b80c85-6ec6-4f81-94f8-4744194c5343")
-		(at 41.925 107.525)
+		(at 41.925 117.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C84"
@@ -255,7 +255,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "0ea4c60e-5bbb-4cc4-9ee0-07a69bd026a8")
-		(at 11.075 128.425)
+		(at 11.075 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R112"
@@ -435,7 +435,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "0f33dd72-039e-4ec1-ac3e-2392258c10e8")
-		(at 83.075 128.425)
+		(at 83.075 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R117"
@@ -615,7 +615,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "154fb854-66af-4040-8bb0-6a0d3be09393")
-		(at 79.825 107.525)
+		(at 79.825 117.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C88"
@@ -784,7 +784,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "2019cf6a-1d91-4ac6-bcff-760028d14c88")
-		(at 123.095 107.795)
+		(at 123.095 117.795)
 		(descr "Through hole straight pin header, 2x02, 2.54mm pitch, double rows")
 		(tags "Through hole pin header THT 2x02 2.54mm double row")
 		(property "Reference" "J20"
@@ -1050,7 +1050,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "258f9e9e-2298-4e1e-8a06-e0f88d8df3ae")
-		(at 140.675 128.425)
+		(at 140.675 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R121"
@@ -1230,7 +1230,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "2836c4cb-ae25-4c4e-a7e1-e3e160424bcf")
-		(at 11.075 133.525)
+		(at 11.075 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R122"
@@ -1922,7 +1922,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "2fe35e74-ab1a-4987-b062-321cf83dfb13")
-		(at 39.875 128.425)
+		(at 39.875 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R114"
@@ -2102,7 +2102,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "4fc3edc0-e4b7-456d-92dd-67ce5227a5a6")
-		(at 97.475 128.425)
+		(at 97.475 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R118"
@@ -2282,7 +2282,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "53bb6bef-5c1e-4841-b5da-bd2f6046b790")
-		(at 97.475 133.525)
+		(at 97.475 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R128"
@@ -2462,7 +2462,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "54e3352e-d745-44ea-8ba2-0e9c51515bde")
-		(at 34.325 107.525)
+		(at 34.325 117.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C83"
@@ -2631,7 +2631,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "58fba0ee-9a00-435f-b185-cb0824b5dc8c")
-		(at 126.275 133.525)
+		(at 126.275 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R130"
@@ -2811,7 +2811,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "5b8ad9ca-b66c-48c0-90b5-5b25f7afc51f")
-		(at 126.275 128.425)
+		(at 126.275 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R120"
@@ -2991,7 +2991,7 @@
 	(footprint "Package_DIP:DIP-14_W7.62mm"
 		(layer "F.Cu")
 		(uuid "671fe26b-9a02-4dfd-acf8-471a89b6f3cc")
-		(at 66.085 138.655)
+		(at 66.085 148.655)
 		(descr "14-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U18"
@@ -3187,7 +3187,7 @@
 			)
 		)
 		(point
-			(at 69.895 146.275)
+			(at 69.895 156.275)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "794ae567-532c-4196-bdad-2216a94bef6d")
@@ -3336,7 +3336,7 @@
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "6788f066-6409-4e21-ab93-924d0b639768")
-		(at 46.45 3.27)
+		(at 56.61 3.27)
 		(descr "Through hole straight socket strip, 2x32, 2.54mm pitch, double rows (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 2x32 2.54mm double row")
 		(property "Reference" "J39"
@@ -4171,7 +4171,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "687fda38-32ca-4377-85a4-9d271ec17827")
-		(at 25.475 133.525)
+		(at 25.475 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R123"
@@ -4351,7 +4351,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "6b1d1df6-072f-4383-b443-a4116ff62f97")
-		(at 54.275 133.525)
+		(at 54.275 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R125"
@@ -4531,7 +4531,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "6cb6c75e-21ec-4dba-9cee-d0625c331875")
-		(at 140.675 133.525)
+		(at 140.675 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R131"
@@ -4711,7 +4711,7 @@
 	(footprint "Package_DIP:DIP-8_W7.62mm"
 		(layer "F.Cu")
 		(uuid "709e348c-313a-4f29-8e43-551c0321800d")
-		(at 54.285 138.645)
+		(at 54.285 148.645)
 		(descr "8-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U17"
@@ -4907,7 +4907,7 @@
 			)
 		)
 		(point
-			(at 58.095 142.455)
+			(at 58.095 152.455)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "ab0c8671-267f-4caa-b74c-5b62fe5564df")
@@ -5001,7 +5001,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "907f9885-6ec2-4919-b1dc-ba394c3019a2")
-		(at 98.775 107.275)
+		(at 98.775 117.275)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D11"
@@ -5264,7 +5264,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "92688cf4-4e4c-4579-b1e2-87cc862c0bec")
-		(at 110.575 107.275)
+		(at 110.575 117.275)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D12"
@@ -5527,7 +5527,7 @@
 	(footprint "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "a0306ab1-1693-4221-9ba2-538aee71f86c")
-		(at 86.975 107.275)
+		(at 86.975 117.275)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D10"
@@ -5790,7 +5790,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "a0ec4462-f5e7-4a2f-ba04-efab9fe86b76")
-		(at 131.295 107.805)
+		(at 131.295 117.805)
 		(descr "Through hole straight pin header, 1x07, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x07 2.54mm single row")
 		(property "Reference" "J21"
@@ -6063,7 +6063,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "a17a8f71-ea45-42e1-8cbe-4f88f51c7d0d")
-		(at 54.275 128.425)
+		(at 54.275 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R115"
@@ -6243,7 +6243,7 @@
 	(footprint "Package_DIP:DIP-6_W7.62mm"
 		(layer "F.Cu")
 		(uuid "a686ea45-15cf-4473-9a14-430850025ea3")
-		(at 77.885 138.645)
+		(at 77.885 148.645)
 		(descr "6-lead though-hole mounted DIP package, row spacing 7.62mm (300 mils)")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U19"
@@ -6439,7 +6439,7 @@
 			)
 		)
 		(point
-			(at 81.695 141.185)
+			(at 81.695 151.185)
 			(size 1.27)
 			(layer "F.Fab")
 			(uuid "9e51dae0-cc41-49b5-917c-3ff8e40eed79")
@@ -6515,7 +6515,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "aabe9841-b299-49da-91df-86f8bb2fd597")
-		(at 83.075 133.525)
+		(at 83.075 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R127"
@@ -6695,7 +6695,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "ab5251fb-506d-4188-9577-5a8f95769bf4")
-		(at 136.585 108.755)
+		(at 136.585 118.755)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q5"
@@ -6907,7 +6907,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "abf45632-37b3-4bf2-b3b9-49a735c38b3a")
-		(at 57.125 107.525)
+		(at 57.125 117.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C86"
@@ -7076,7 +7076,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "acef7899-b0af-4673-88f9-b426541d1251")
-		(at 143.775 107.525)
+		(at 143.775 117.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R111"
@@ -7256,7 +7256,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "b1f1980a-74fc-47c8-9b96-6d778d1f87a4")
-		(at 25.475 138.625)
+		(at 25.475 148.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R133"
@@ -7436,7 +7436,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "b35e3554-55a7-4ff8-bd36-faf3680b7e23")
-		(at 111.875 133.525)
+		(at 111.875 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R129"
@@ -7616,7 +7616,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "b3f7f68f-1e43-4b04-9ab6-aaa7e638fb6a")
-		(at 11.525 107.525)
+		(at 11.525 117.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C80"
@@ -7785,7 +7785,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "b5b9a488-167d-42d9-adc3-489dc9464e1d")
-		(at 19.125 107.525)
+		(at 19.125 117.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C81"
@@ -7954,7 +7954,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "b81a68fa-c9e5-4f32-ab37-a5369385f8f7")
-		(at 26.725 107.525)
+		(at 26.725 117.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C82"
@@ -8123,7 +8123,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "bcd1eb78-7012-406c-b6c7-6e145d6a57e3")
-		(at 68.675 128.425)
+		(at 68.675 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R116"
@@ -8303,7 +8303,7 @@
 	(footprint "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown"
 		(layer "F.Cu")
 		(uuid "c4f543b8-cc74-4d0e-a0ed-8c4197cd49f9")
-		(at 69.725 118.085)
+		(at 69.725 128.085)
 		(descr "Ceramic disc capacitor laid flat on the board, leads bent 90 degrees into the holes (Vishay BCcomponents S series, S472M47Z5UP63K7R, the h7 Seed stack's io C87, owner decision G357). Vishay Document 28515, revision 08-Sep-2025: p. 4 S472#47Z5UP6###R diameter 12.0 max., thickness 4.5 max.; p. 2 lead configuration K, SH 4.8 max. from the disc to the seating plane, lead spacing code 7 = 7.5 mm, lead diameter code 6 = 0.60 mm. Laid flat, the disc lies 4.8 beyond the pad row and stands 4.5. Holes 1.0, the hole of KiCad's Capacitor_THT:C_Disc_D12.5mm_W5.0mm_P7.50mm for the same leads (the data sheet gives none). Origin on the disc's centre. https://www.vishay.com/docs/28515/sseries.pdf")
 		(tags "capacitor ceramic disc laid down horizontal vishay S series")
 		(property "Reference" "C87"
@@ -8398,7 +8398,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "c9053904-d3cb-4dfb-b84a-694497369dce")
-		(at 68.675 133.525)
+		(at 68.675 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R126"
@@ -8578,7 +8578,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "d9b27804-9ad9-4e3a-9c72-3ec69af0bae6")
-		(at 111.875 128.425)
+		(at 111.875 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R119"
@@ -8758,7 +8758,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "e820b06a-107c-420e-a2ce-7ae5dd49099e")
-		(at 39.875 133.525)
+		(at 39.875 143.525)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R124"
@@ -8938,7 +8938,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f0b19758-978d-4c62-a26a-aa4fa7423056")
-		(at 11.075 138.625)
+		(at 11.075 148.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R132"
@@ -9118,7 +9118,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f24cc8a7-0aad-401b-9dc3-6a2d2d9681f0")
-		(at 25.475 128.425)
+		(at 25.475 138.425)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R113"
@@ -9298,7 +9298,7 @@
 	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f50605e1-28da-4c2b-964b-c340d076fb11")
-		(at 39.875 138.625)
+		(at 39.875 148.625)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R134"
@@ -9478,7 +9478,7 @@
 	(footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 		(layer "F.Cu")
 		(uuid "fe3644b6-bd6a-4bf8-9e3b-c09235336f75")
-		(at 49.525 107.525)
+		(at 49.525 117.525)
 		(descr "C, Disc series, Radial, pin pitch=2.50mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 2.50mm diameter 5mm width 2.5mm Capacitor")
 		(property "Reference" "C85"
@@ -9648,9 +9648,9 @@
 	(gr_poly
 		(pts
 			(xy 0 0)
-			(xy 54 0)
-			(xy 54 96)
-			(xy 0 96)
+			(xy 65 0)
+			(xy 65 106)
+			(xy 0 106)
 		)
 		(stroke
 			(width 0.05)
@@ -9805,38 +9805,38 @@
 		)
 		(polygon
 			(pts
-				(xy 40.0169 14)
-				(xy 39.9494 14.6861)
-				(xy 39.7492 15.3459)
-				(xy 39.4242 15.9539)
-				(xy 38.9868 16.4868)
-				(xy 38.4539 16.9242)
-				(xy 37.8459 17.2492)
-				(xy 37.1861 17.4494)
-				(xy 36.5 17.5169)
-				(xy 35.8139 17.4494)
-				(xy 35.1541 17.2492)
-				(xy 34.5461 16.9242)
-				(xy 34.0132 16.4868)
-				(xy 33.5758 15.9539)
-				(xy 33.2508 15.3459)
-				(xy 33.0506 14.6861)
-				(xy 32.9831 14)
-				(xy 33.0506 13.3139)
-				(xy 33.2508 12.6541)
-				(xy 33.5758 12.0461)
-				(xy 34.0132 11.5132)
-				(xy 34.5461 11.0758)
-				(xy 35.1541 10.7508)
-				(xy 35.8139 10.5506)
-				(xy 36.5 10.4831)
-				(xy 37.1861 10.5506)
-				(xy 37.8459 10.7508)
-				(xy 38.4539 11.0758)
-				(xy 38.9868 11.5132)
-				(xy 39.4242 12.0461)
-				(xy 39.7492 12.6541)
-				(xy 39.9494 13.3139)
+				(xy 50.0169 14)
+				(xy 49.9494 14.6861)
+				(xy 49.7492 15.3459)
+				(xy 49.4242 15.9539)
+				(xy 48.9868 16.4868)
+				(xy 48.4539 16.9242)
+				(xy 47.8459 17.2492)
+				(xy 47.1861 17.4494)
+				(xy 46.5 17.5169)
+				(xy 45.8139 17.4494)
+				(xy 45.1541 17.2492)
+				(xy 44.5461 16.9242)
+				(xy 44.0132 16.4868)
+				(xy 43.5758 15.9539)
+				(xy 43.2508 15.3459)
+				(xy 43.0506 14.6861)
+				(xy 42.9831 14)
+				(xy 43.0506 13.3139)
+				(xy 43.2508 12.6541)
+				(xy 43.5758 12.0461)
+				(xy 44.0132 11.5132)
+				(xy 44.5461 11.0758)
+				(xy 45.1541 10.7508)
+				(xy 45.8139 10.5506)
+				(xy 46.5 10.4831)
+				(xy 47.1861 10.5506)
+				(xy 47.8459 10.7508)
+				(xy 48.4539 11.0758)
+				(xy 48.9868 11.5132)
+				(xy 49.4242 12.0461)
+				(xy 49.7492 12.6541)
+				(xy 49.9494 13.3139)
 			)
 		)
 	)
@@ -9865,38 +9865,38 @@
 		)
 		(polygon
 			(pts
-				(xy 40.0169 14)
-				(xy 39.9494 14.6861)
-				(xy 39.7492 15.3459)
-				(xy 39.4242 15.9539)
-				(xy 38.9868 16.4868)
-				(xy 38.4539 16.9242)
-				(xy 37.8459 17.2492)
-				(xy 37.1861 17.4494)
-				(xy 36.5 17.5169)
-				(xy 35.8139 17.4494)
-				(xy 35.1541 17.2492)
-				(xy 34.5461 16.9242)
-				(xy 34.0132 16.4868)
-				(xy 33.5758 15.9539)
-				(xy 33.2508 15.3459)
-				(xy 33.0506 14.6861)
-				(xy 32.9831 14)
-				(xy 33.0506 13.3139)
-				(xy 33.2508 12.6541)
-				(xy 33.5758 12.0461)
-				(xy 34.0132 11.5132)
-				(xy 34.5461 11.0758)
-				(xy 35.1541 10.7508)
-				(xy 35.8139 10.5506)
-				(xy 36.5 10.4831)
-				(xy 37.1861 10.5506)
-				(xy 37.8459 10.7508)
-				(xy 38.4539 11.0758)
-				(xy 38.9868 11.5132)
-				(xy 39.4242 12.0461)
-				(xy 39.7492 12.6541)
-				(xy 39.9494 13.3139)
+				(xy 50.0169 14)
+				(xy 49.9494 14.6861)
+				(xy 49.7492 15.3459)
+				(xy 49.4242 15.9539)
+				(xy 48.9868 16.4868)
+				(xy 48.4539 16.9242)
+				(xy 47.8459 17.2492)
+				(xy 47.1861 17.4494)
+				(xy 46.5 17.5169)
+				(xy 45.8139 17.4494)
+				(xy 45.1541 17.2492)
+				(xy 44.5461 16.9242)
+				(xy 44.0132 16.4868)
+				(xy 43.5758 15.9539)
+				(xy 43.2508 15.3459)
+				(xy 43.0506 14.6861)
+				(xy 42.9831 14)
+				(xy 43.0506 13.3139)
+				(xy 43.2508 12.6541)
+				(xy 43.5758 12.0461)
+				(xy 44.0132 11.5132)
+				(xy 44.5461 11.0758)
+				(xy 45.1541 10.7508)
+				(xy 45.8139 10.5506)
+				(xy 46.5 10.4831)
+				(xy 47.1861 10.5506)
+				(xy 47.8459 10.7508)
+				(xy 48.4539 11.0758)
+				(xy 48.9868 11.5132)
+				(xy 49.4242 12.0461)
+				(xy 49.7492 12.6541)
+				(xy 49.9494 13.3139)
 			)
 		)
 	)
@@ -9925,38 +9925,38 @@
 		)
 		(polygon
 			(pts
-				(xy 40.0169 40)
-				(xy 39.9494 40.6861)
-				(xy 39.7492 41.3459)
-				(xy 39.4242 41.9539)
-				(xy 38.9868 42.4868)
-				(xy 38.4539 42.9242)
-				(xy 37.8459 43.2492)
-				(xy 37.1861 43.4494)
-				(xy 36.5 43.5169)
-				(xy 35.8139 43.4494)
-				(xy 35.1541 43.2492)
-				(xy 34.5461 42.9242)
-				(xy 34.0132 42.4868)
-				(xy 33.5758 41.9539)
-				(xy 33.2508 41.3459)
-				(xy 33.0506 40.6861)
-				(xy 32.9831 40)
-				(xy 33.0506 39.3139)
-				(xy 33.2508 38.6541)
-				(xy 33.5758 38.0461)
-				(xy 34.0132 37.5132)
-				(xy 34.5461 37.0758)
-				(xy 35.1541 36.7508)
-				(xy 35.8139 36.5506)
-				(xy 36.5 36.4831)
-				(xy 37.1861 36.5506)
-				(xy 37.8459 36.7508)
-				(xy 38.4539 37.0758)
-				(xy 38.9868 37.5132)
-				(xy 39.4242 38.0461)
-				(xy 39.7492 38.6541)
-				(xy 39.9494 39.3139)
+				(xy 50.0169 40)
+				(xy 49.9494 40.6861)
+				(xy 49.7492 41.3459)
+				(xy 49.4242 41.9539)
+				(xy 48.9868 42.4868)
+				(xy 48.4539 42.9242)
+				(xy 47.8459 43.2492)
+				(xy 47.1861 43.4494)
+				(xy 46.5 43.5169)
+				(xy 45.8139 43.4494)
+				(xy 45.1541 43.2492)
+				(xy 44.5461 42.9242)
+				(xy 44.0132 42.4868)
+				(xy 43.5758 41.9539)
+				(xy 43.2508 41.3459)
+				(xy 43.0506 40.6861)
+				(xy 42.9831 40)
+				(xy 43.0506 39.3139)
+				(xy 43.2508 38.6541)
+				(xy 43.5758 38.0461)
+				(xy 44.0132 37.5132)
+				(xy 44.5461 37.0758)
+				(xy 45.1541 36.7508)
+				(xy 45.8139 36.5506)
+				(xy 46.5 36.4831)
+				(xy 47.1861 36.5506)
+				(xy 47.8459 36.7508)
+				(xy 48.4539 37.0758)
+				(xy 48.9868 37.5132)
+				(xy 49.4242 38.0461)
+				(xy 49.7492 38.6541)
+				(xy 49.9494 39.3139)
 			)
 		)
 	)
@@ -9985,38 +9985,38 @@
 		)
 		(polygon
 			(pts
-				(xy 40.0169 40)
-				(xy 39.9494 40.6861)
-				(xy 39.7492 41.3459)
-				(xy 39.4242 41.9539)
-				(xy 38.9868 42.4868)
-				(xy 38.4539 42.9242)
-				(xy 37.8459 43.2492)
-				(xy 37.1861 43.4494)
-				(xy 36.5 43.5169)
-				(xy 35.8139 43.4494)
-				(xy 35.1541 43.2492)
-				(xy 34.5461 42.9242)
-				(xy 34.0132 42.4868)
-				(xy 33.5758 41.9539)
-				(xy 33.2508 41.3459)
-				(xy 33.0506 40.6861)
-				(xy 32.9831 40)
-				(xy 33.0506 39.3139)
-				(xy 33.2508 38.6541)
-				(xy 33.5758 38.0461)
-				(xy 34.0132 37.5132)
-				(xy 34.5461 37.0758)
-				(xy 35.1541 36.7508)
-				(xy 35.8139 36.5506)
-				(xy 36.5 36.4831)
-				(xy 37.1861 36.5506)
-				(xy 37.8459 36.7508)
-				(xy 38.4539 37.0758)
-				(xy 38.9868 37.5132)
-				(xy 39.4242 38.0461)
-				(xy 39.7492 38.6541)
-				(xy 39.9494 39.3139)
+				(xy 50.0169 40)
+				(xy 49.9494 40.6861)
+				(xy 49.7492 41.3459)
+				(xy 49.4242 41.9539)
+				(xy 48.9868 42.4868)
+				(xy 48.4539 42.9242)
+				(xy 47.8459 43.2492)
+				(xy 47.1861 43.4494)
+				(xy 46.5 43.5169)
+				(xy 45.8139 43.4494)
+				(xy 45.1541 43.2492)
+				(xy 44.5461 42.9242)
+				(xy 44.0132 42.4868)
+				(xy 43.5758 41.9539)
+				(xy 43.2508 41.3459)
+				(xy 43.0506 40.6861)
+				(xy 42.9831 40)
+				(xy 43.0506 39.3139)
+				(xy 43.2508 38.6541)
+				(xy 43.5758 38.0461)
+				(xy 44.0132 37.5132)
+				(xy 44.5461 37.0758)
+				(xy 45.1541 36.7508)
+				(xy 45.8139 36.5506)
+				(xy 46.5 36.4831)
+				(xy 47.1861 36.5506)
+				(xy 47.8459 36.7508)
+				(xy 48.4539 37.0758)
+				(xy 48.9868 37.5132)
+				(xy 49.4242 38.0461)
+				(xy 49.7492 38.6541)
+				(xy 49.9494 39.3139)
 			)
 		)
 	)
@@ -10221,7 +10221,7 @@
 	(footprint "h7_seed_bench:MountingHole_3.2mm_M3"
 		(locked yes)
 		(uuid "36e344dc-16b2-4d7a-8886-d9ccb71558fa")
-		(at 36.500000 14.000000)
+		(at 46.500000 14.000000)
 		(layer "F.Cu")
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
@@ -10299,7 +10299,7 @@
 	(footprint "h7_seed_bench:MountingHole_3.2mm_M3"
 		(locked yes)
 		(uuid "89f22738-106c-432f-8d27-dd7bed8b544d")
-		(at 36.500000 40.000000)
+		(at 46.500000 40.000000)
 		(layer "F.Cu")
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
