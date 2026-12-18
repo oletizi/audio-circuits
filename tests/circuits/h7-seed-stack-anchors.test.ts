@@ -107,7 +107,7 @@ describe("every module board's geometry", () => {
       expect(d).toBeLessThanOrEqual(e.height)
       expect(g.outline).toEqual([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: d }, { x: 0, y: d }, { x: 0, y: 0 }])
       expect(g.anchors.slice(0, 2)).toEqual([...POSES])
-      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 21, 38, 0], ["J2", 36.24, 86.26, 180]] : [])
+      expect(g.anchors.slice(2).map((a) => [a.ref, a.x, a.y, a.rotation])).toEqual(board === "seed" ? [["J1", 36, 51, 180], ["J2", 20.76, 2.74, 0]] : [])
       expect(g.boardOnlyFootprints.map((h) => [h.ref, h.x, h.y])).toEqual(standoffHoles().map((h) => [h.ref, h.at.x, h.at.y]))
       expect(g.keepouts.map((k) => k.name)).toEqual(["MH1", "MH2", "MH3", "MH4"].map((r) => `${r} washer keep-out`))
     }

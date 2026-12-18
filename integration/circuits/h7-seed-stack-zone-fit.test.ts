@@ -21,6 +21,9 @@
  * NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at J38's south end (y 40) is refused, C23 and C27 unplaced:
  * beside J38 the strip is narrower than the 8.5 mm caps.
  *
+ * AND G362 (round 11): every zone of the audio boards at least the binding line's 11.75 from J39's pad centres
+ * (placement-rules.json separation.audio_from_switching.audio_boards), with a negative control.
+ *
  * THE HEADER IS READ FROM THE ANCHORS MODULE (round 8, G360 and G361): the sockets' courtyards are anchors.ts partCourtyard,
  * not the board's J38 / J39, which may still be the old 2 x 20 / 2 x 19 stand-ins until the page redraws land. The outline
  * and the holes are the board's, so a board whose outline or holes are not where board-geometry.ts puts them is refused
@@ -41,7 +44,8 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { boardBasename, druPath, RULES_PATH } from "../../circuits/h7-seed-stack/layout/drc-rules.ts"
-import { MIN_DEPTH, MIN_WIDTH, partCourtyard } from "../../circuits/h7-seed-stack/layout/anchors.ts"
+import { MIN_DEPTH, MIN_WIDTH, partCourtyard, partPinBoardPoint } from "../../circuits/h7-seed-stack/layout/anchors.ts"
+import { BUS_HEADER_PARTS } from "../../circuits/h7-seed-stack/bus.ts"
 import { MODULE_SIZES } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
 import { placedCourtyards } from "../../tools/pcb/board-outline.ts"
@@ -223,10 +227,10 @@ describe("every zone holds its parts at G315's spacing, by shape", () => {
 
 test("NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at y 40, beside J38 only, cannot hold the 8.5 mm caps C23 C27", () => {
   // Beside J38 the strip is x 9.58 (J38's courtyard and the gap) to 16.56 (half the gap short of the binding line at
-  // 17.56): 6.98 wide, less than the 8.5 caps, which fit only below J38. With the strip's south edge moved from 72 to 40
+  // 17.56): 6.98 wide, less than the 8.5 caps, which fit only below J38. With the strip's south edge moved from 66 to 40
   // (J38's courtyard ends at 38.06) the packing must refuse them; if it does not, the shape check is not biting.
   const text = fs.readFileSync(intentOf("audio_out"), "utf8")
-  const cut = text.replace(/("seed_coupling": \{\s*"x0": 0\.0,\s*"y0": 0\.0,\s*"x1": \{\s*"from": "west",\s*"mm": 17\.56\s*\},\s*"y1": \{\s*"from": "north",\s*"mm": )72\.0/, "$140.0")
+  const cut = text.replace(/("seed_coupling": \{\s*"x0": 0\.0,\s*"y0": 0\.0,\s*"x1": \{\s*"from": "west",\s*"mm": 17\.56\s*\},\s*"y1": \{\s*"from": "north",\s*"mm": )66\.0/, "$140.0")
   expect(cut).not.toBe(text)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-fit-cut-"))
   try {
@@ -244,6 +248,68 @@ test("NEGATIVE CONTROL: audio-out's seed_coupling strip cut off at y 40, beside 
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 }, 120_000)
+
+/**
+ * G362 AS A CHECK (round 11): the owner's "~11 mm, 20 cols (Recommended)" holds every zone of the audio boards at least
+ * placement-rules.json separation.audio_from_switching.audio_boards.min_zone_to_J39_pad_centres_mm (11.75, the binding line)
+ * from the box of J39's pad centres (anchors.ts partPinBoardPoint, part 2), measured on the resolved committed intent.
+ */
+function audioBoardsRule(): { readonly boards: readonly LaidOutBoard[]; readonly min: number } {
+  const sep = isRecord(RULES) ? RULES["separation"] : undefined
+  const a2s = isRecord(sep) ? sep["audio_from_switching"] : undefined
+  const ab = isRecord(a2s) ? a2s["audio_boards"] : undefined
+  const named = isRecord(ab) && Array.isArray(ab["boards"]) ? ab["boards"] : []
+  const boards = LAID_OUT_BOARDS.filter((b) => named.includes(b))
+  const min = isRecord(ab) ? ab["min_zone_to_J39_pad_centres_mm"] : undefined
+  if (boards.length === 0 || boards.length !== named.length || typeof min !== "number") {
+    throw new Error(`${RULES_PATH}: separation.audio_from_switching.audio_boards needs boards (each a laid-out board) and min_zone_to_J39_pad_centres_mm`)
+  }
+  return { boards, min }
+}
+
+const J39 = 2
+const J39_PADS: Bounds = (() => {
+  const spec = BUS_HEADER_PARTS[J39 - 1]
+  if (spec === undefined) throw new Error("bus.ts BUS_HEADER_PARTS has no J39")
+  const pts = Array.from({ length: 2 * spec.columns }, (_, i) => partPinBoardPoint(J39, i + 1))
+  return { x0: Math.min(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), x1: Math.max(...pts.map((p) => p.x)), y1: Math.max(...pts.map((p) => p.y)) }
+})()
+
+const boxGap = (a: Bounds, c: Bounds): number => Math.hypot(Math.max(0, c.x0 - a.x1, a.x0 - c.x1), Math.max(0, c.y0 - a.y1, a.y0 - c.y1))
+
+/** The zones of `board`'s intent nearer J39's pad centres than `min`, each with its distance. */
+function pastJ39Line(board: LaidOutBoard, intentPath: string, min: number): readonly string[] {
+  return loadBoard(board, intentPath).zones.filter((z) => boxGap(z.rect, J39_PADS) < min - 1e-6).map((z) => `${z.name} ${boxGap(z.rect, J39_PADS).toFixed(2)}`)
+}
+
+describe("G362: no audio-board zone comes nearer J39's pad centres than its binding line", () => {
+  const rule = audioBoardsRule()
+  test("the rule names both audio boards and the binding line's 11.75", () => {
+    expect([...rule.boards].sort()).toEqual(["audio_in", "audio_out"])
+    expect(rule.min).toBe(11.75)
+    expect(J39_PADS.x0).toBe(54.07)
+  })
+  for (const board of rule.boards) {
+    test(board, () => {
+      expect({ board, nearer: pastJ39Line(board, intentOf(board), rule.min) }).toEqual({ board, nearer: [] })
+    }, 120_000)
+  }
+
+  test("NEGATIVE CONTROL: audio in's input_stage moved east to x 45, past J39's binding line, is refused", () => {
+    const text = fs.readFileSync(intentOf("audio_in"), "utf8")
+    const moved = text.replace(/("input_stage": \{\s*"x0": \{[^}]*\},\s*"y0": [^,]*,\s*"x1": \{\s*"from": "west",\s*"mm": )42\.32/, "$145.0")
+    expect(moved).not.toBe(text)
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-j39-line-"))
+    try {
+      const intent = path.join(tmp, "floorplan-intent.json")
+      fs.writeFileSync(intent, moved)
+      // 54.07 - 45 = 9.07, nearer than the line; every other zone is unmoved and passes
+      expect(pastJ39Line("audio_in", intent, rule.min)).toEqual(["input_stage 9.07"])
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true })
+    }
+  }, 120_000)
+})
 
 /**
  * A scratch copy of `board` one mm shallower or one mm narrower: its outline's south (or east) edge and its intent's

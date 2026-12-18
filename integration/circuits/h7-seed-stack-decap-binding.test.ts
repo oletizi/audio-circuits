@@ -17,8 +17,9 @@
  *   decap_distance names it, which holds only if the zone edge keeps it more than 10.0 from the header (round 4, finding
  *   2: a cap set only outside its zone cannot tell a zone edge moved north);
  * - BESIDE ITS OWN IC inside its zone: neither rule names it.
- * NEGATIVE CONTROL: with level_stage's west edge moved to x 12 in a copy of the audio-in intent, the boundary case's cap
- * tethers to J38 and decap_distance is silent, so the boundary assertion fails there.
+ * NEGATIVE CONTROL: with audio in's level_stage north edge moved from y 56 to 40, north of J38's binding line (y 48.04),
+ * in a copy of the intent, the boundary case's cap tethers to J38 and decap_distance is silent, so the boundary assertion
+ * fails there (round 11: level_stage is the south zone under G362's reading (b), bound by its north edge).
  * And with io's midi_out east edge moved from J39's binding line (x 42.32) to x 47, C85's boundary case tethers to J39
  * and decap_distance is silent (round 9, N1).
  * THE HEADER IS THE BOARD'S: the engine tethers to the J38 / J39 footprints on the board, so this test means what it says
@@ -61,17 +62,18 @@ interface Case {
 type Edge = "north" | "west" | "east"
 
 
-// Round 8 (G361): positions on the per-board outlines, inside the zones of the round-8 intents. Each origin is KiCad's
+// Round 8 (G361), moved in round 11 (G362, G363) for the audio boards' reading-(b) zones and I/O's 65 x 100: positions on
+// the per-board outlines, inside the zones of the committed intents. Each origin is KiCad's
 // (pin 1) at rotation 0; the courtyards about it (U2 x -2.71 to 7.79, y -19.71 to 1.25; C5 x -2.5 to 6.0, y -4.25 to
 // 4.25; the DIP-8s x -1.06 to 8.67, y -1.52 to 9.14, U18 to 16.77, U19 to 6.6; the 2.5 mm discs x -1.5 to 4.0, y -1.5
 // to 1.5) were read from the parked boards, and every courtyard of icNear, icFar and beside lies in its zone.
 const CASES: readonly Case[] = [
   { board: "power", cap: "C5", block: "supply", ic: "U2", icNear: [10.0, 95.0], icFar: [50.0, 95.0], byHeader: [10.0, 30.0], beside: [20.0, 92.0], edge: "north", along: 30.0 },
   { board: "power", cap: "C7", block: "vmid", ic: "U3", icNear: [20.0, 30.0], icFar: [20.0, 50.0], byHeader: [10.0, 25.0], beside: [20.0, 25.0], edge: "west", along: 22.0 },
-  { board: "audio_in", cap: "C21", block: "level_stage", ic: "U5", icNear: [25.0, 20.0], icFar: [42.0, 33.0], byHeader: [10.0, 25.0], beside: [20.0, 15.0], edge: "west", along: 25.0 },
-  { board: "audio_out", cap: "C31", block: "level_stage", ic: "U6", icNear: [25.0, 20.0], icFar: [42.0, 35.0], byHeader: [10.0, 25.0], beside: [20.0, 15.0], edge: "west", along: 25.0 },
-  { board: "io", cap: "C85", block: "midi_out", ic: "U18", icNear: [25.0, 65.0], icFar: [22.0, 85.0], byHeader: [47.0, 75.0], beside: [36.0, 65.0], edge: "east", along: 75.0 },
-  { board: "io", cap: "C86", block: "midi_in", ic: "U19", icNear: [1.6, 75.0], icFar: [1.6, 95.0], byHeader: [47.0, 75.0], beside: [3.0, 70.0], edge: "north", along: 3.0 },
+  { board: "audio_in", cap: "C21", block: "level_stage", ic: "U5", icNear: [25.0, 65.0], icFar: [25.0, 85.0], byHeader: [10.0, 25.0], beside: [20.0, 60.0], edge: "north", along: 3.0 },
+  { board: "audio_out", cap: "C31", block: "level_stage", ic: "U6", icNear: [25.0, 20.0], icFar: [33.0, 45.0], byHeader: [10.0, 25.0], beside: [20.0, 15.0], edge: "west", along: 25.0 },
+  { board: "io", cap: "C85", block: "midi_out", ic: "U18", icNear: [25.0, 65.0], icFar: [22.0, 80.0], byHeader: [47.0, 75.0], beside: [36.0, 65.0], edge: "east", along: 60.0 },
+  { board: "io", cap: "C86", block: "midi_in", ic: "U19", icNear: [1.6, 75.0], icFar: [1.6, 90.0], byHeader: [47.0, 75.0], beside: [3.0, 70.0], edge: "north", along: 3.0 },
 ]
 
 const boardDir = (board: LaidOutBoard): string => path.dirname(druPath(board))
@@ -168,17 +170,19 @@ describe("a bound decoupling cap is reported by the header and at its zone's edg
   }
 })
 
-test("NEGATIVE CONTROL: level_stage's west edge moved to x 12, the boundary case's C21 tethers to J38 and decap_distance is silent", () => {
+test("NEGATIVE CONTROL: level_stage's north edge moved from y 56 to 40, the boundary case's C21 tethers to J38 and decap_distance is silent", () => {
+  // At y0 40 the cap's courtyard reaches 39.51 at x 1.5 to 7, its pad centroid about (4.25, 41), 4.2 from J38's engine box
+  // (y to 36.79): the engine takes J38 (VA_PROTO, column 14) for its IC and passes it, with U5 far off.
   const c = CASES.find((k) => k.cap === "C21")
   if (c === undefined) throw new Error("no C21 case")
   const text = fs.readFileSync(intentOf("audio_in"), "utf8")
-  const moved = text.replace(/("level_stage": \{\s*"x0": \{\s*"from": "west",\s*"mm": )17\.56/, "$112.0")
+  const moved = text.replace(/("level_stage": \{\s*"x0": [^,]*,\s*"y0": \{\s*"from": "north",\s*"mm": )56\.0/, "$140.0")
   expect(moved).not.toBe(text)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-binding-moved-"))
   try {
     const intent = path.join(tmp, "floorplan-intent.json")
     fs.writeFileSync(intent, moved)
-    expect(zoneOf("audio_in", intent, "level_stage")[0]).toBe(12)
+    expect(zoneOf("audio_in", intent, "level_stage")[1]).toBe(40)
     const edge = gradeLines(c, boundaryAt(c, intent), c.icFar, intent)
     expect(rule(edge, "zone_containment")).toEqual([])
     expect(rule(edge, "decap_distance")).toEqual([])

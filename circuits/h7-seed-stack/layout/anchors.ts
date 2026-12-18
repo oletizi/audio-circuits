@@ -65,11 +65,12 @@ export const HEADER_EDGE_INSET: Cited<number> = {
  * the one-zone measurement, which is a lower bound: at 16 the power board's VMID buffer has no room on the audio side and
  * the audio boards do not pack up to the rails. ROUND 9: the committed search (docs/h7-seed-stack/header-arrangement/round-8/,
  * results/table.md), widened and at one resolution, puts the least total at 19 under round 8's zones and at 20 with the
- * audio boards held west of J39's binding line. Held at 20 by the coordinator until the owner rules on the trade.
+ * audio boards held west of J39's binding line. ROUND 11: THE OWNER'S, G362 (docs/known-gaps.md), who chose "~11 mm,
+ * 20 cols (Recommended)": the sockets 20 columns apart, every audio-board zone west of J39's binding line.
  */
 export const PART_SPACING_COLUMNS: Cited<number> = {
   value: 20,
-  source: "Task 5 criteria drafter, round 8 (proposed), held by the coordinator in round 9 pending the owner: the zoned fit over 19 to 26 columns under three readings (placement-rules.json board_sizes.socket_spacing)",
+  source: "the owner, G362: \"~11 mm, 20 cols (Recommended)\" (proposed by the Task 5 criteria drafter in round 8 from the zoned fit over 19 to 26 columns under three readings, placement-rules.json board_sizes.socket_spacing)",
 }
 
 /** The header's footprint courtyard about pin 1, read from the KiCad library's PinSocket_2xNN_P2.54mm_Vertical (rotation 0: columns run +y, the even row at -x). */

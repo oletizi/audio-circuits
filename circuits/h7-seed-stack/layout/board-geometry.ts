@@ -39,14 +39,15 @@ function circumscribed(cx: number, cy: number, r: number): readonly GeometryPoin
 }
 
 /**
- * The Seed board's sockets, PROPOSED by the Task 5 criteria drafter (round 8), for the controller to lock: J1's pose is the
- * least-area pose on the anchors at PART_SPACING_COLUMNS 20, found by the arrangement measurement's search
- * (docs/h7-seed-stack/header-arrangement/measurement/seed8.ts, re-run on these figures): rotation 0, the Seed between the
- * two sockets, clear of the header by G315's 2.0 and of the washers, its USB plug reaching the north edge between MH1 and
- * MH2. J2 follows by the bench's own `benchSocketPoses`, and the pair is held by `checkBenchSocketPair` before anything is
- * returned (placement-rules.json seed.pose).
+ * The Seed board's sockets. The rotation is the owner's, G363 (docs/known-gaps.md): "Rotation 180, plug south
+ * (Recommended)". J1's position is the drafter's: the least-area pose at rotation 180 on the anchors at
+ * PART_SPACING_COLUMNS 20, found by the pose search (docs/h7-seed-stack/header-arrangement/round-8/seedposes.ts,
+ * results/seed-poses.jsonl): the Seed between the two sockets, clear of the header by G315's 2.0 and of the washers, its
+ * USB plug's far end within 1.0 of the south edge. J2 follows by the bench's own `benchSocketPoses`, and the pair is held by
+ * `checkBenchSocketPair` before anything is returned (placement-rules.json seed.pose). Round 8 to 10 had rotation 0, J1
+ * (21, 38).
  */
-export const SEED_J1 = { x: 21.0, y: 38.0, rotation: 0, side: "top" } as const
+export const SEED_J1 = { x: 36.0, y: 51.0, rotation: 180, side: "top" } as const
 
 function seedSockets(): readonly AnchorPose[] {
   const pair = benchSocketPoses(SEED_J1)
@@ -56,20 +57,19 @@ function seedSockets(): readonly AnchorPose[] {
 
 /**
  * Each board's width and depth (the owner's G358; per-board on arrangement 3 by controller ruling,
- * docs/h7-seed-stack/decisions.md "Anchors on arrangement 3"), PROPOSED by the Task 5 criteria drafter: the least whole-mm area at which every zone of its floorplan-intent.json packs
- * in integration/circuits/h7-seed-stack-zone-fit.test.ts, which shows each board failing one mm smaller in depth (and in
- * width where it is wider than MIN_WIDTH). Set by the Task 5 criteria drafter, round 8 (placement-rules.json board_sizes),
- * from the zones on this header; a zone redrawn changes its board's size and the test says so. The Seed board's is the
- * Seed's pose (SEED_J1) and the header: its two test pads pack at it. ROUND 9: the widened search finds I/O at 65 x 100
- * with other zones (docs/h7-seed-stack/header-arrangement/round-8/results/table.md); these sizes are round 8's, held until
- * the socket spacing is ruled, and each is still the least at which its COMMITTED zones pack.
+ * docs/h7-seed-stack/decisions.md "Anchors on arrangement 3"), PROPOSED by the Task 5 criteria drafter: the least whole-mm
+ * area at which every zone of its floorplan-intent.json packs in integration/circuits/h7-seed-stack-zone-fit.test.ts, which
+ * shows each board failing one mm smaller in depth (and in width where it is wider than MIN_WIDTH). ROUND 11, on the
+ * owner's G362 (the sockets 20 columns apart, reading (b) binding the audio boards) and G363 (the I/O board 65 wide, the
+ * Seed at rotation 180): the audio boards' zones and sizes are the search's under reading (b) at 20 columns, I/O's the
+ * search's at 20 (docs/h7-seed-stack/header-arrangement/round-8/results/table.md); power, bypass and the Seed as round 8.
  */
 export const MODULE_SIZES: Readonly<Record<LaidOutBoard, { readonly width: number; readonly depth: number }>> = {
   power: { width: 60, depth: 105 },
   bypass: { width: 60, depth: 86 },
-  audio_in: { width: 60, depth: 88 },
-  audio_out: { width: 60, depth: 90 },
-  io: { width: 65, depth: 106 },
+  audio_in: { width: 60, depth: 95 },
+  audio_out: { width: 60, depth: 101 },
+  io: { width: 65, depth: 100 },
   seed: { width: 60, depth: 89 },
 }
 
