@@ -3,7 +3,7 @@
 Asked by the owner after the first layouts went to him: "Are you sure all those vias are necessary?" Run on scratch
 copies of the passing seed and bypass candidates 1-4 (criteria at ecdeffbf, before G369): the router step re-run from
 each run's poured board with the run's own argv plus `--via-cost` at 50, 150, 300, 600 and 1500 (route.py's penalty, in
-0.1 mm grid steps; the default, 50, is 5 mm of path), then the run's checks. Raw rows: `via-test/progress.log`
+0.1 mm grid steps; the router's actual default is 75, 7.5 mm of path, at .tools/krt/py_router/routing_defaults.py:41 - route.py's docstring still says 50, and this note said 50 until the criteria drafter found it; the 'as run (default)' column is therefore at 75), then the run's checks. Raw rows: `via-test/progress.log`
 (`verdictChecks` lists the checks that did not pass; empty means every check passed). The approved policy does not let
 the runner pass `--via-cost`, so every committed run used the default. Partial: some cells had not finished when this
 was written; the run was still going.
