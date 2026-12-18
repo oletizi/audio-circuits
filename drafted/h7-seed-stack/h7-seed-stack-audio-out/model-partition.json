@@ -268,7 +268,7 @@
     {
       "ref": "J38",
       "id": "bus_audio_out_1",
-      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical",
       "pins": [
         {
           "pad": "1",
@@ -278,27 +278,27 @@
         {
           "pad": "2",
           "pin": "2",
-          "net": "VA_PROTO"
+          "net": "GND"
         },
         {
           "pad": "3",
           "pin": "3",
-          "net": "GND"
+          "net": "bypass_IN_TIP_R"
         },
         {
           "pad": "4",
           "pin": "4",
-          "net": "FX_IN_L"
+          "net": "GND"
         },
         {
           "pad": "5",
           "pin": "5",
-          "net": "bypass_IN_TIP_R"
+          "net": "FX_IN_L"
         },
         {
           "pad": "6",
           "pin": "6",
-          "net": "VA_PROTO"
+          "net": "GND"
         },
         {
           "pad": "7",
@@ -308,37 +308,37 @@
         {
           "pad": "8",
           "pin": "8",
-          "net": "VREF_A"
+          "net": "GND"
         },
         {
           "pad": "9",
           "pin": "9",
-          "net": "GND"
+          "net": "SEED_AUDIO_IN_L"
         },
         {
           "pad": "10",
           "pin": "10",
-          "net": "SEED_AUDIO_IN_R"
+          "net": "GND"
         },
         {
           "pad": "11",
           "pin": "11",
-          "net": "SEED_AUDIO_IN_L"
+          "net": "SEED_AUDIO_IN_R"
         },
         {
           "pad": "12",
           "pin": "12",
-          "net": "VREF_A"
+          "net": "GND"
         },
         {
           "pad": "13",
           "pin": "13",
-          "net": "SEED_AUDIO_OUT_L"
+          "net": "GND"
         },
         {
           "pad": "14",
           "pin": "14",
-          "net": "POS1"
+          "net": "SEED_AUDIO_OUT_L"
         },
         {
           "pad": "15",
@@ -348,27 +348,27 @@
         {
           "pad": "16",
           "pin": "16",
-          "net": "FX_OUT_L"
+          "net": "SEED_AUDIO_OUT_R"
         },
         {
           "pad": "17",
           "pin": "17",
-          "net": "SEED_AUDIO_OUT_R"
+          "net": "GND"
         },
         {
           "pad": "18",
           "pin": "18",
-          "net": "POS2"
+          "net": "FX_OUT_L"
         },
         {
           "pad": "19",
           "pin": "19",
-          "net": "FX_OUT_R"
+          "net": "GND"
         },
         {
           "pad": "20",
           "pin": "20",
-          "net": "POS3"
+          "net": "FX_OUT_R"
         },
         {
           "pad": "21",
@@ -378,244 +378,184 @@
         {
           "pad": "22",
           "pin": "22",
-          "net": "bypass_OUT_JACK_R"
+          "net": "bypass_OUT_JACK_L"
         },
         {
           "pad": "23",
           "pin": "23",
-          "net": "bypass_OUT_JACK_L"
+          "net": "GND"
         },
         {
           "pad": "24",
           "pin": "24",
-          "net": "POS4"
+          "net": "bypass_OUT_JACK_R"
         },
         {
           "pad": "25",
           "pin": "25",
-          "net": "VMID_PROTO"
+          "net": "GND"
         },
         {
           "pad": "26",
           "pin": "26",
-          "net": "POS5"
+          "net": "VMID_PROTO"
         },
         {
           "pad": "27",
           "pin": "27",
-          "net": "GND"
+          "net": "VA_PROTO"
         },
         {
           "pad": "28",
           "pin": "28",
-          "net": "USB_DP"
-        },
-        {
-          "pad": "29",
-          "pin": "29",
-          "net": "io_USB_C_DP"
-        },
-        {
-          "pad": "30",
-          "pin": "30",
-          "net": "USB_DM"
-        },
-        {
-          "pad": "31",
-          "pin": "31",
-          "net": "io_USB_C_DM"
-        },
-        {
-          "pad": "32",
-          "pin": "32",
-          "net": "GND"
-        },
-        {
-          "pad": "33",
-          "pin": "33",
-          "net": "io_USB_CC1"
-        },
-        {
-          "pad": "34",
-          "pin": "34",
-          "net": "io_USB_CC2"
-        },
-        {
-          "pad": "35",
-          "pin": "35",
-          "net": "io_VBUS"
-        },
-        {
-          "pad": "36",
-          "pin": "36",
-          "net": "io_USB_SHIELD"
-        },
-        {
-          "pad": "37",
-          "pin": "37",
-          "net": "USB_VBUS_SENSE"
-        },
-        {
-          "pad": "38",
-          "pin": "38",
-          "net": "POS6"
-        },
-        {
-          "pad": "39",
-          "pin": "39",
-          "net": "EXPR_TIP"
-        },
-        {
-          "pad": "40",
-          "pin": "40",
-          "net": "EXPR_DETECT"
+          "net": "VA_PROTO"
         }
       ]
     },
     {
       "ref": "J39",
       "id": "bus_audio_out_2",
-      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x32_P2.54mm_Vertical",
       "pins": [
         {
           "pad": "1",
           "pin": "1",
-          "net": "io_EXP_TIP_J"
+          "net": "VREF_A"
         },
         {
           "pad": "2",
           "pin": "2",
-          "net": "io_EXP_RING"
+          "net": "VREF_A"
         },
         {
           "pad": "3",
           "pin": "3",
-          "net": "io_EXP_RN"
+          "net": "POS1"
         },
         {
           "pad": "4",
           "pin": "4",
-          "net": "HW_REV"
+          "net": "POS2"
         },
         {
           "pad": "5",
           "pin": "5",
-          "net": "FSW1"
+          "net": "POS3"
         },
         {
           "pad": "6",
           "pin": "6",
-          "net": "FSW2"
+          "net": "POS4"
         },
         {
           "pad": "7",
           "pin": "7",
-          "net": "EXP_I2C_SCL"
+          "net": "POS5"
         },
         {
           "pad": "8",
           "pin": "8",
-          "net": "EXP_I2C_SDA"
+          "net": "POS6"
         },
         {
           "pad": "9",
           "pin": "9",
-          "net": "MIDI_UART_TX"
+          "net": "FSW1"
         },
         {
           "pad": "10",
           "pin": "10",
-          "net": "MIDI_UART_RX"
+          "net": "FSW2"
         },
         {
           "pad": "11",
           "pin": "11",
-          "net": "io_MIDI_OUT_TIP"
+          "net": "EXPR_TIP"
         },
         {
           "pad": "12",
           "pin": "12",
-          "net": "io_MIDI_OUT_RING"
+          "net": "EXPR_DETECT"
         },
         {
           "pad": "13",
           "pin": "13",
-          "net": "io_MIDI_IN_TIP"
+          "net": "io_EXP_TIP_J"
         },
         {
           "pad": "14",
           "pin": "14",
-          "net": "io_MIDI_IN_RING"
+          "net": "io_EXP_RING"
         },
         {
           "pad": "15",
           "pin": "15",
-          "net": "LED1"
+          "net": "io_EXP_RN"
         },
         {
           "pad": "16",
           "pin": "16",
-          "net": "LED2"
+          "net": "HW_REV"
         },
         {
           "pad": "17",
           "pin": "17",
-          "net": "RELAY_EN"
+          "net": "USB_VBUS_SENSE"
         },
         {
           "pad": "18",
           "pin": "18",
-          "net": "SPARE1"
+          "net": "GND"
         },
         {
           "pad": "19",
           "pin": "19",
-          "net": "SPARE2"
+          "net": "VIN_MOD"
         },
         {
           "pad": "20",
           "pin": "20",
-          "net": "SPARE3"
+          "net": "VIN_MOD"
         },
         {
           "pad": "21",
           "pin": "21",
-          "net": "SPARE4"
+          "net": "power_VIN_JACK"
         },
         {
           "pad": "22",
           "pin": "22",
-          "net": "SPARE5"
+          "net": "power_VIN_JACK"
         },
         {
           "pad": "23",
           "pin": "23",
-          "net": "V_LED"
+          "net": "3V3_PU"
         },
         {
           "pad": "24",
           "pin": "24",
-          "net": "V_LED"
+          "net": "3V3_PU"
         },
         {
           "pad": "25",
           "pin": "25",
-          "net": "V_MIDI"
+          "net": "V_LED"
         },
         {
           "pad": "26",
           "pin": "26",
-          "net": "V_MIDI"
+          "net": "V_LED"
         },
         {
           "pad": "27",
           "pin": "27",
-          "net": "3V3_PU"
+          "net": "V_MIDI"
         },
         {
           "pad": "28",
           "pin": "28",
-          "net": "3V3_PU"
+          "net": "V_MIDI"
         },
         {
           "pad": "29",
@@ -630,42 +570,172 @@
         {
           "pad": "31",
           "pin": "31",
-          "net": "VIN_MOD"
+          "net": "io_USB_CC1"
         },
         {
           "pad": "32",
           "pin": "32",
-          "net": "VIN_MOD"
+          "net": "io_USB_CC2"
         },
         {
           "pad": "33",
           "pin": "33",
-          "net": "power_VIN_JACK"
+          "net": "io_VBUS"
         },
         {
           "pad": "34",
           "pin": "34",
-          "net": "power_VIN_JACK"
+          "net": "io_USB_SHIELD"
         },
         {
           "pad": "35",
           "pin": "35",
-          "net": null
+          "net": "EXP_I2C_SCL"
         },
         {
           "pad": "36",
           "pin": "36",
-          "net": null
+          "net": "EXP_I2C_SDA"
         },
         {
           "pad": "37",
           "pin": "37",
-          "net": null
+          "net": "MIDI_UART_TX"
         },
         {
           "pad": "38",
           "pin": "38",
+          "net": "MIDI_UART_RX"
+        },
+        {
+          "pad": "39",
+          "pin": "39",
+          "net": "io_MIDI_OUT_TIP"
+        },
+        {
+          "pad": "40",
+          "pin": "40",
+          "net": "io_MIDI_OUT_RING"
+        },
+        {
+          "pad": "41",
+          "pin": "41",
+          "net": "io_MIDI_IN_TIP"
+        },
+        {
+          "pad": "42",
+          "pin": "42",
+          "net": "io_MIDI_IN_RING"
+        },
+        {
+          "pad": "43",
+          "pin": "43",
+          "net": "LED1"
+        },
+        {
+          "pad": "44",
+          "pin": "44",
+          "net": "LED2"
+        },
+        {
+          "pad": "45",
+          "pin": "45",
+          "net": "RELAY_EN"
+        },
+        {
+          "pad": "46",
+          "pin": "46",
+          "net": "SPARE1"
+        },
+        {
+          "pad": "47",
+          "pin": "47",
+          "net": "SPARE2"
+        },
+        {
+          "pad": "48",
+          "pin": "48",
+          "net": "SPARE3"
+        },
+        {
+          "pad": "49",
+          "pin": "49",
+          "net": "SPARE4"
+        },
+        {
+          "pad": "50",
+          "pin": "50",
+          "net": "SPARE5"
+        },
+        {
+          "pad": "51",
+          "pin": "51",
           "net": null
+        },
+        {
+          "pad": "52",
+          "pin": "52",
+          "net": null
+        },
+        {
+          "pad": "53",
+          "pin": "53",
+          "net": null
+        },
+        {
+          "pad": "54",
+          "pin": "54",
+          "net": null
+        },
+        {
+          "pad": "55",
+          "pin": "55",
+          "net": "GND"
+        },
+        {
+          "pad": "56",
+          "pin": "56",
+          "net": "GND"
+        },
+        {
+          "pad": "57",
+          "pin": "57",
+          "net": "io_USB_C_DP"
+        },
+        {
+          "pad": "58",
+          "pin": "58",
+          "net": "io_USB_C_DM"
+        },
+        {
+          "pad": "59",
+          "pin": "59",
+          "net": "GND"
+        },
+        {
+          "pad": "60",
+          "pin": "60",
+          "net": "GND"
+        },
+        {
+          "pad": "61",
+          "pin": "61",
+          "net": "USB_DP"
+        },
+        {
+          "pad": "62",
+          "pin": "62",
+          "net": "USB_DM"
+        },
+        {
+          "pad": "63",
+          "pin": "63",
+          "net": "GND"
+        },
+        {
+          "pad": "64",
+          "pin": "64",
+          "net": "GND"
         }
       ]
     },
