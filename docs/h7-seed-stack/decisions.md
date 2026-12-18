@@ -1373,9 +1373,9 @@ where the rule does not apply (its condition is `intersectsFrontCourtyard('U2')`
 area. Measured with shapely on the region `route-keepout.py` printed.
 
 **What the area does not cover, which the `.kicad_dru` still judges.** G357's via rule names the whole courtyard; the open
-band is in the courtyard, so a via there would still be a DRC error. The router keeps a via 0.25 from a pad, and the
-courtyard reaches 0.245 beyond the pads, so a via can touch the courtyard only by up to about 0.005 at the row's ends:
-measured, none did. U2's own GND, VIN_9V and VA_PROTO stay off its body on F.Cu, which G357 allows: the accepted cost.
+band is in the courtyard, so a via there would still be a DRC error. The router keeps a via 0.25 from a pad's copper; KiCad's
+courtyard reaches 0.245 beyond the pads' long sides and 0.2525 beyond the outer pads' ends, so a via at the router's
+clearance can overlap the courtyard only at the row's ends, by about 0.003: measured on the scratch route, none did. U2's own GND, VIN_9V and VA_PROTO stay off its body on F.Cu, which G357 allows: the accepted cost.
 
 **Scratch route** (`integration/pcb/route-keepout-power.test.ts`, run 5's placement committed as
 `tests/fixtures/pcb/route-keepout/h7-seed-stack-power-run5-placement.kicad_pcb`, the run's pour and route argv): with the
