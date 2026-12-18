@@ -5783,3 +5783,27 @@ renders. Then ask for your verdict on the criteria and the layouts together. Not
 
 So a PREVIEW record is never committed as an APPROVAL.md, and no preview candidate is a layout he approved. His verdict
 on the criteria and on the layouts comes after he has seen the renders.
+
+### G367 - OWNER DECISION, 2026-12-18: the h7 Seed stack's layout criteria approved, all of them, and the guard's baseline moved
+
+After G366 he stopped the preview runs and asked what he had been asked to approve, then said, verbatim: *"I can't offer
+you a verdict on what you asked for because i can't see what you're asking me to review. You must walk me through what
+you are asking"*. He was walked through, in the conversation: why the layout runner needs approved criteria (the five
+files per board and what each controls); the rules and policy changes since G364 field by field (the USB rule to G365;
+the 13.6 limit judged as stated, not net of the bench frame's further 1.0 measurement margin, which would make it 12.6
+and refuse the 13.0 electrolytics; the enforcement wording made true; the bounding-box wording; the status lines); the
+fab floor's eight values, identical in key and value to the bench's approved floor; the design-rules files' rules (G315's
+2 mm, G312's washers, and on power G357's three rules for the laid-down U2); and moving plan 4's model-diff guard
+baseline from 8249569b to 2cb8598c. The owner answered, verbatim: *"everything is approved"*.
+
+Read as: the revised rules and policy, the fab floor, the six intents and the six design-rules files, at the hashes
+below; the 13.6 limit judged as stated (placement-rules.json heights.limit_reading); and the guard baseline moved to
+2cb8598c. Each board's APPROVAL.md carries its rows. A change to any of these bytes goes back to him.
+
+- shared (drafted/h7-seed-stack/layout-criteria/): placement-rules.json 49f3b87f70f7defd2719be2172bd2cb6cf3821abc7233240f975051d4dba1b90; placement-policy.json f3bb40db07649aa4c2a8a2e6c0ba6a71351e270638b28dcf41496eb5a6e60be7; route-fab-floor.txt 558c43529458823cad04c0198bbc7a8148e91305b6af4a16463545d29b25c92d
+- power: floorplan-intent.json 9f60ac0532ec3fffe9115e66860a375807b16c28787b0fccd8a4b1d05ddafa09; h7-seed-stack-power.kicad_dru 33fa20993b8d2685da6deac65a6d317940ed39aea1f96453bba4a59298d53f43
+- bypass: floorplan-intent.json 36dca6431ba65926009062cab9f994ddee059657b1c96ab7e7abf5ce637e9048; h7-seed-stack-bypass.kicad_dru 46fe1ecbb3a99a73bc801d70d48ae36b9d9e5b2c95b67873dad507296be3dad0
+- audio-in: floorplan-intent.json 8490758a55e2cf0cd6c41aac8b593dbfa9771a683ef4e868151bf0493024cdec; h7-seed-stack-audio-in.kicad_dru 9c5994b9441d51633b5fc44de680afb37e375c0d817936e5bfb47ef62bf415f7
+- audio-out: floorplan-intent.json e6f7c8a13132dc226c0dcdb940a462690d4859874523226c92b0aa3934bafb54; h7-seed-stack-audio-out.kicad_dru 9c5994b9441d51633b5fc44de680afb37e375c0d817936e5bfb47ef62bf415f7
+- io: floorplan-intent.json 5c26e2e4281cef1e0c9a698ddb36244807f4a376ff073ef3bd97ef9b6c69a3d2; h7-seed-stack-io.kicad_dru 39b1a94e0cb85301205ab0bc07fbe6e25d12d7267e9253c3e0e40091efbbf0f9
+- seed: floorplan-intent.json b3ae9f33eef3362ffea212f056cfc6679e0571500aaf8e558f9481239da1bf65; h7-seed-stack-seed.kicad_dru 9c5994b9441d51633b5fc44de680afb37e375c0d817936e5bfb47ef62bf415f7

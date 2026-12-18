@@ -54,8 +54,15 @@ and face checks.
 
 - **Plan 2's freeze holds.** Both guards run on the index and on each commit, as in plan 3:
   - the freeze check: `bash docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics-execution/freeze-check.sh`;
-  - the model diff, against baseline `8249569b80a89e62960ebda06cca05785ae3c217`: `circuits/h7-seed-stack/*.ts`,
-    `drawing`, `footprints.pretty` and `drafted/h7-seed-stack/h7-seed-stack-*` pages.
+  - the model diff, against baseline `2cb8598c2690bd60a4c49769d3d8ee1ab2921197` (moved from `8249569b80a89e62960ebda06cca05785ae3c217` by the owner's G367, the commit recording his verdict on the redrawn bus page; the old baseline failed on changes he had approved, G357 and G360): `circuits/h7-seed-stack/*.ts`,
+    `drawing`, `footprints.pretty` and `drafted/h7-seed-stack/h7-seed-stack-*` pages. As a command:
+    `git diff --cached --quiet 2cb8598c2690bd60a4c49769d3d8ee1ab2921197 -- ':(glob)circuits/h7-seed-stack/*.ts'
+    circuits/h7-seed-stack/drawing circuits/h7-seed-stack/footprints.pretty
+    ':(glob)drafted/h7-seed-stack/h7-seed-stack-*/*.kicad_sch'`. The `:(glob)` form holds it to what this bullet names:
+    without it git's `*` crosses `/`, so the plan 3 form also caught `circuits/h7-seed-stack/layout/` and each board's
+    `pcb-board.json`, `APPROVAL.md` and `.kicad_pcb`, which this plan writes by design. Controller ruling, 2026-12-18;
+    cost if wrong: a change to a layout module under `layout/` is not caught by this guard (the tests and the approval
+    records hold those).
 
   A task that needs a frozen file changed stops and puts the change to the owner. The relay rename (G351) is the
   precedent: a footprint corrected for the ESQ header, or a part re-chosen for depth or height, changes an approved page,
