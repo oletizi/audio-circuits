@@ -1162,3 +1162,47 @@ drafter's choice, and says which.
   13 mm longer than at rotation 0 (49.11 to 52.70).
 - **Boards regenerated.** `make pcb-geometry` was run on all six boards. Power and bypass came out unchanged. The four
   `.kicad_pcb` that moved are committed. Every `.kicad_dru` still matches the rules, unchanged.
+
+### Task 6 runner prerequisite: the stack's layout data (implementer notes for the controller)
+
+Who: the implementer of the runner prerequisites, who is neither the criteria's drafter nor the layout agent. Each
+item below is an IMPLEMENTER NOTE FOR THE CONTROLLER, not a ruling: it is how the approved criteria (G364) were encoded
+where they left a reading open, with its cost if wrong. None introduces a figure; every number is read from a module the
+approved rules cite. The module is `circuits/h7-seed-stack/layout/layout-data.ts`; each of the six boards'
+`pcb-board.json` names it as `layoutData` (a board-config file: plan 4's freeze binds the pages only, see "The six module
+boards, populated", and G364 binds the intent, rules and policy, not this file).
+
+- **The bench profile could not carry the height limit, so the tool gained one optional field.** The bench profile
+  judges no face room (G333). `tools/pcb/layout-data.ts` `BenchFrame` now takes `faceLimits` (`above`: a limit and the
+  rectangles other boards cover; `leads`: a limit and the footprints excepted), judged by `tools/pcb/face-limits.ts`
+  inside the height check. A bench board that leaves it out still has "face rooms (no enclosure, G333)" named as not
+  judged on every run, so the bench's results are unchanged (its golden test passes). Cost if wrong: an optional field
+  is a place a stack board could silently lose its limit; `integration/circuits/h7-seed-stack-layout-data.test.ts` holds
+  every stack board to carrying it.
+- **Where the limit binds is the rule's own test, `heights.where_it_binds.rule`**: a part is held when, for some other
+  module board, its courtyard's least x is below that board's width and its least y below its depth, the sizes read from
+  `MODULE_SIZES`. That is stricter than the rule's `what` ("any point of whose courtyard lies where ...") for a round
+  courtyard, whose bounding box can meet a rectangle its circle does not. Cost if wrong: a round part near a rectangle's
+  corner is held to 13.6 where the looser reading would let it stand taller; today nothing on the boards is over 13.6,
+  so no candidate changes.
+- **The limit is judged nominally, not net of the frame's 1.0 tolerance.** `frame.ts` heightLimit() already subtracts a
+  1.0 clearance, and the rule and its census compare a part's height with 13.6 directly. Cost if wrong: if the
+  controller meant the run to apply the bench tolerance on top, every part between 12.6 and 13.6 (the 13.0
+  electrolytics) would fail; that would be a second clearance no approved file states.
+- **The frame is the bench's carried over** (`BENCH_FRAME`: 1.6 thick, 1.0 tolerance, top face), as
+  `heights.enforced_by` says ("the bench profile's frame"). The 1.0 tolerance reaches the stack only through the Seed
+  board's Seed findings (J1 and J2 under the Seed's bottom-side parts), as on the bench. The module refuses if the
+  bench's thickness ever differs from `frame.ts` BOARD_THICKNESS. Cost if wrong: a different stack tolerance would move
+  only the Seed board's J1/J2 finding, which clears by 2.36 nominal.
+- **A footprint with per-part heights (`MPN_HEIGHTS`, the 5 mm disc) is given the tallest of its parts on that board**,
+  the census's own figure, because the shared check keys heights by footprint. Using the footprint's record (15.49, the
+  KEMET 2003 catalogue the census supersedes) would refuse every audio-in candidate for a height the approved census
+  says the parts do not have. Cost if wrong: none toward leniency, since every part on that footprint on that board is
+  held to the tallest one's height.
+- **The population is the bench's manifest cut to each board's parts** (`restrictManifest`): the not-fitted lists,
+  alternatives and selectors where they name a part on the board, `usbLinks` carried as the bench states it. No
+  alternative reaches the six boards (the control fits are the controls board's pull-ups, G356). Cost if wrong: if the
+  stack has a not-fitted part the bench does not, kept-parts would not keep it; nothing in the stack's records names one.
+- **The lead trim is judged at run time too**, the policy's `outside_the_grader` (5) asking for "the 13.6 limit on F and
+  the 1.4 lead trim on B": every through-hole part's `below` against 1.4, the ESQ tails excepted and named as not judged
+  in the check's detail. Cost if wrong: none; it is the census's check repeated on the placed board.

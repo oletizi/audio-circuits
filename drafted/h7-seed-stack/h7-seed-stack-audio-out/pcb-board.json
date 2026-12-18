@@ -11,5 +11,6 @@
   "model": "../../../circuits/h7-seed-stack/layout/model-boards/audio-out.ts",
   "modelBoard": "audio_out",
   "geometry": "../../../circuits/h7-seed-stack/layout/board-geometry.ts",
-  "geometryBoard": "audio_out"
+  "geometryBoard": "audio_out",
+  "layoutData": "../../../circuits/h7-seed-stack/layout/layout-data.ts"
 }

@@ -11,5 +11,6 @@
   "model": "../../../circuits/h7-seed-stack/layout/model-boards/power.ts",
   "modelBoard": "power",
   "geometry": "../../../circuits/h7-seed-stack/layout/board-geometry.ts",
-  "geometryBoard": "power"
+  "geometryBoard": "power",
+  "layoutData": "../../../circuits/h7-seed-stack/layout/layout-data.ts"
 }
