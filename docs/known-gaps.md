@@ -5713,3 +5713,17 @@ The figures are Task 5 round 9-10's sweep (`docs/h7-seed-stack/header-arrangemen
 What it binds: PART_SPACING_COLUMNS is 20; every audio-board zone (audio_in, audio_out) is held west of J39's binding
 line, 11.75 from its pads, so a part's courtyard comes no nearer than about 11.25; the board sizes are the least that
 reading packs at.
+
+### G363 - OWNER DECISIONS, 2026-12-17: the h7 Seed stack's io board may extend past J39; the Seed faces south
+
+Asked, verbatim: *"With the sockets 20 columns apart, the io board's parts don't fit in any searched shape if J39 sits on
+its east edge. Its least is 65 × 100, which puts about 6.6 mm of board (the spare header and part of the USB circuit)
+east of J39. Is the io board extending past J39 acceptable?"*, with *"Yes, 65 wide (Recommended)"* and *"No, find another
+way"*, the owner chose, verbatim: *"Yes, 65 wide (Recommended)"*. So G361's "J39 along the east edge" does not bind the io
+board, which is 65 wide.
+
+Asked, verbatim: *"Which way should the Seed face on its board? Both take the same area (about 60 × 89). Rotation 0: the
+USB plug points north, the longest Seed audio run is 65 mm, the USB runs 36–40 mm. Rotation 180: the plug points south,
+the longest audio run is 36 mm, the USB runs 49–53 mm. Either way the plug points at a rail, and how a USB cable reaches
+it is still your open question."*, with *"Rotation 180, plug south (Recommended)"* and *"Rotation 0, plug north"*, the
+owner chose, verbatim: *"Rotation 180, plug south (Recommended)"*. How a USB cable reaches the plug stays open.
