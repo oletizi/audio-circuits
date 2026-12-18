@@ -7,6 +7,7 @@
 import { afterAll, describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
+import { copperGeometry } from "../../tools/pcb/routed-survey.ts"
 import { loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
 import { sha256Text } from "../../tools/pcb/input-set.ts"
 import { FAB_STANDARD_KEEPING_FLAGS, fabKeepingFlags, runLayout } from "../../tools/pcb/run-layout.ts"
@@ -48,6 +49,12 @@ describe("RunOptions.fromPlacement", () => {
     for (const s of rest) expect({ step: s.name, flag: s.argv.includes("--no-fix-drc-settings") }).toEqual({ step: s.name, flag: false })
     expect(run.placementGrade).not.toBeNull()
     expect(run.checks.length).toBeGreaterThan(0)
+    // G371: every run records its final board's via count, whatever its verdict.
+    const route = rest.find((s) => s.name === "route")
+    expect(run.vias).toBe(copperGeometry(path.join(run.dir, "final", `${config.basename}.kicad_pcb`)).vias.vias)
+    expect(run.viasNote).toContain("copperGeometry")
+    // pt2399-core's policy requires no literal route flag, so none is appended (the stack's --via-cost is unit-tested).
+    expect(route?.argv.includes("--via-cost")).toBe(false)
   }, 600_000)
 
   test("is refused with more than one seed", async () => {

@@ -48,6 +48,7 @@ import { FINE_PITCH_FLOOR_KEY, finePassGridStep, finePasses, firstPassVerdict, G
 import { drcOpenNets } from "./closing-scope.ts"
 import { closingStep, CLOSING_STEP } from "./run-closing.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
+import { runVias } from "./select-candidate.ts"
 import { literalRouteNote, routeArgv as heldRouteArgv } from "./route-argv.ts"
 import { drawRouteKeepouts, requireRouteKeepoutPolicy, ROUTE_KEEPOUT_STEP, type AppliedRouteKeepout } from "./route-keepouts.ts"
 
@@ -152,6 +153,12 @@ export interface LayoutRun {
   readonly candidate: string | null
   /** The keep-outs drawn before routing (G370, `./route-keepouts.ts`): empty when the board declares none. */
   readonly routeKeepouts: readonly AppliedRouteKeepout[]
+  /**
+   * G371: the vias on the final board (`./select-candidate.ts` runVias), whatever the verdict; null only when there is
+   * no final board or it could not be counted, and `viasNote` says which.
+   */
+  readonly vias: number | null
+  readonly viasNote: string
 }
 
 const record = (s: StepResult, t: { operation: string; label: string } | null, deviation: string | null): StepRecord =>
@@ -376,6 +383,15 @@ export async function preflightLayout(config: PcbBoardConfig, seed: number, opti
   return { seed, dir, approval, seedInputBoard: seedInput, prepared, seedInput: prepared.board, inputs }
 }
 
+/** `runVias`, with a board that cannot be counted recorded as such rather than losing the run's record. */
+function viasOf(final: string | null, stoppedAt: string | null): { readonly vias: number | null; readonly viasNote: string } {
+  try {
+    return runVias(final, stoppedAt)
+  } catch (error) {
+    return { vias: null, viasNote: `the final board ${String(final)} could not be counted: ${error instanceof Error ? error.message : String(error)}` }
+  }
+}
+
 /** A run's engine half: from a preflighted seed input to the run's record. `runLayout` writes the record as `run.json`. */
 export type EngineHalf = (config: PcbBoardConfig, preflight: LayoutPreflight) => Promise<LayoutRun>
 
@@ -406,6 +422,7 @@ export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf
       placed = fromPlacement
     }
     if (placed !== null) await routeAndCheck(config, engine, placed, pre.dir, chain)
+    const counted = viasOf(chain.candidate, chain.stoppedAt)
     const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt, [...declaredRunCheckNames(config), ...(await layoutCheckNames(config))])
     return {
       schema: 1, board: config.dir, seed: pre.seed, dir: pre.dir, engineCommit: engine.commit, kicadCli: defaultKicadCli(), approval: pre.approval,
@@ -414,7 +431,7 @@ export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf
       inputs: chain.candidate === null ? pre.inputs.roles : withBoard(pre.inputs, chain.candidate),
       steps: chain.steps, placementGrade: chain.placementGrade, stoppedAt: chain.stoppedAt,
       checks, verdict: verdictOf(checks, chain.stoppedAt !== null || chain.refused !== null), candidate: chain.candidate,
-      routeKeepouts: chain.routeKeepouts,
+      routeKeepouts: chain.routeKeepouts, vias: counted.vias, viasNote: counted.viasNote,
     }
   }
 }
