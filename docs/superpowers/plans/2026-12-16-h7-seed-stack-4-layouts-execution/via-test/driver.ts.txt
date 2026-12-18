@@ -1,0 +1,89 @@
+// Scratch replica of tools/pcb/run-layout.ts routeAndCheck, from the run's poured board, with --via-cost appended.
+// Writes only under the scratch dir given. Usage: bun driver.ts <board-basename-suffix seed|bypass> <seed> <viaCost|default> <outRoot>
+import fs from "node:fs"
+import path from "node:path"
+import { spawnSync } from "node:child_process"
+const REAL = "/home/orion/work/audio-circuits-work/digital-pedal-platform" // engine + runs/ (read only)
+const REPO = "/tmp/claude-1000/s/287322337281/scratchpad/vias/pinned" // git archive ecdeffbf: tools, lib, circuits, criteria
+const T = `${REPO}/tools/pcb`
+const { loadPcbBoardConfig } = await import(`${T}/board-config.ts`)
+const { fill, loadEngine, runStep, template } = await import(`${T}/engine-invocations.ts`)
+const { runChecks } = await import(`${T}/run-checks.ts`)
+const { finePassGridStep, finePasses, routeOrder } = await import(`${T}/route-order.ts`)
+const { drcOpenNets } = await import(`${T}/closing-scope.ts`)
+const { closingStep } = await import(`${T}/run-closing.ts`)
+const { panelFor, stageBoard } = await import(`${T}/run-stage.ts`)
+const { fabKeepingFlags, pourNet } = await import(`${T}/run-layout.ts`)
+const { defaultKicadCli } = await import(`${REPO}/lib/kicad/install.ts`)
+
+const [which, seedS, vcS, outRoot] = process.argv.slice(2)
+const config = loadPcbBoardConfig(`${REPO}/drafted/h7-seed-stack/h7-seed-stack-${which}`)
+const runDir = path.join(REAL, "drafted/h7-seed-stack", `h7-seed-stack-${which}`, "runs", seedS)
+const dir = path.join(outRoot, which, seedS, `vc${vcS}`)
+fs.rmSync(dir, { recursive: true, force: true })
+const steps = path.join(dir, "steps"); const logDir = path.join(dir, "logs")
+fs.mkdirSync(steps, { recursive: true }); fs.mkdirSync(logDir, { recursive: true })
+const engine = loadEngine(REAL)
+const policy = config.policy
+const poured = path.join(steps, "poured.kicad_pcb")
+fs.copyFileSync(path.join(runDir, "steps", "poured.kicad_pcb"), poured)
+fs.copyFileSync(path.join(runDir, "steps", "poured.kicad_pro"), path.join(steps, "poured.kicad_pro"))
+const placement = path.join(runDir, "placement", `${config.basename}.kicad_pcb`) // read only (moved-parts survey)
+const net = pourNet(config)
+const order = routeOrder(poured, config.fabFloor, net)
+if (finePasses(order).length !== 0) throw new Error("fine-pitch passes present; this replica does not run them")
+const routeT = template(engine, "routing", "route the fixture nets")
+const netsAt = routeT.template.indexOf("--nets")
+const routeKeep = fabKeepingFlags(policy, "route")
+const vcArgs = vcS === "default" ? [] : ["--via-cost", vcS]
+const argvFor = (input: string, output: string, nets: readonly string[], extra: readonly string[]): string[] =>
+  [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), "--nets", ...nets, "--fab-overrides", config.fabFloor, ...routeKeep, ...extra, ...vcArgs]
+const routed = path.join(steps, "routed.kicad_pcb")
+const t0 = Date.now()
+const route = runStep("route", argvFor(poured, routed, ["*"], []), path.join(engine.repoRoot, routeT.cwd), logDir)
+const tRoute = (Date.now() - t0) / 1000
+const result: Record<string, unknown> = { which, seed: Number(seedS), viaCost: vcS, routeArgv: route.argv, routeExit: route.exit, routeSeconds: tRoute }
+const write = () => fs.writeFileSync(path.join(dir, "result.json"), JSON.stringify(result, null, 2))
+if (route.exit !== 0 || !fs.existsSync(routed)) { result.stoppedAt = "route"; write(); process.exit(0) }
+const gridStep = finePassGridStep(policy)
+const t1 = Date.now()
+const closing = closingStep(
+  { routed, gridStep, steps, cwd: path.join(engine.repoRoot, routeT.cwd), logDir, template: { operation: routeT.operation, label: routeT.label }, keepNote: null },
+  { argvFor, run: runStep, openNets: (board: string, all: readonly string[]) => drcOpenNets(stageBoard(config, board, path.join(dir, "closing-scope")), all) },
+)
+result.closing = { deviation: closing.step.deviation, argv: closing.step.argv, exit: closing.step.exit, refused: closing.refused, seconds: (Date.now() - t1) / 1000 }
+if (closing.stoppedAt !== null) { result.stoppedAt = closing.stoppedAt; write(); process.exit(0) }
+const final = stageBoard(config, closing.board, path.join(dir, "final"))
+const refillT = template(engine, "zone-refill", "refill zones and save the board (kicad-cli, not the engine)")
+const refillArgv = [...fill(engine, refillT, { report: path.join(dir, "final", "refill-drc.rpt"), board: final })]
+refillArgv[0] = defaultKicadCli()
+const refill = runStep("refill", refillArgv, path.join(engine.repoRoot, refillT.cwd), logDir)
+result.refillExit = refill.exit
+if (refill.exit !== 0) { result.stoppedAt = "refill"; write(); process.exit(0) }
+const routeLogs = [{ label: "route", output: route.output }, ...(closing.ran ? [{ label: "route-closing", output: closing.ran.output }] : [])]
+const routeProjects = [{ label: "route", project: path.join(steps, "routed.kicad_pro") }, ...(closing.ran ? [{ label: "route-closing", project: closing.ran.project }] : [])]
+const pourLog = fs.readFileSync(path.join(runDir, "logs", "pour.log"), "utf8")
+const checks = await runChecks({
+  config, repoRoot: engine.repoRoot, final, placement, panel: await panelFor(config, final), logDir,
+  engineProjects: [{ label: "pour", project: path.join(steps, "poured.kicad_pro") }, ...routeProjects],
+  engineLogs: [{ label: "pour", output: pourLog }, ...routeLogs],
+  enginePython: engine.python, engineDir: engine.dir,
+})
+result.checks = checks
+result.pinnedCriteria = { dru: config.customRules, fabFloor: config.fabFloor, policy: config.policy, rules: config.rules }
+// Own DRC with schematic parity, report kept, counted by type.
+const rpt = path.join(dir, "drc.json")
+const d = spawnSync(defaultKicadCli(), ["pcb", "drc", "--format", "json", "--severity-all", "--schematic-parity", "-o", rpt, final], { encoding: "utf8" })
+result.drcExit = d.status
+if (fs.existsSync(rpt)) {
+  const j = JSON.parse(fs.readFileSync(rpt, "utf8"))
+  const by: Record<string, number> = {}
+  for (const v of j.violations ?? []) { const k = `${v.severity}:${v.type}`; by[k] = (by[k] ?? 0) + 1 }
+  result.drc = { violationsBySeverityType: by, unconnected: (j.unconnected_items ?? []).length, parity: (j.schematic_parity ?? []).length }
+}
+const m = spawnSync("python3", [path.join(import.meta.dir, "measure.py"), final], { encoding: "utf8" })
+result.measure = Object.values(JSON.parse(m.stdout))[0]
+const summ = [...route.output.matchAll(/JSON_SUMMARY_MIN: (.*)/g)].map((x) => x[1])
+result.routeSummaryMin = summ.length ? JSON.parse(summ[summ.length - 1]!) : null
+write()
+console.log(JSON.stringify({ which, seed: seedS, vc: vcS, vias: (result.measure as any).vias, routeSeconds: tRoute, verdictChecks: checks.map((c: any) => `${c.name}:${c.status}`).filter((s: string) => !s.endsWith(":pass")) }))
