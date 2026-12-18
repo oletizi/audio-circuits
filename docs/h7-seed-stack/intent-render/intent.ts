@@ -20,8 +20,8 @@ import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { BOARD_GEOMETRY_SOURCE, SEED_J1 } from "../../../circuits/h7-seed-stack/layout/board-geometry.ts"
-import { WASHER_KEEPOUT_DIAMETER, stackEnvelope } from "../../../circuits/h7-seed-stack/layout/anchors.ts"
+import { BOARD_GEOMETRY_SOURCE, MODULE_SIZES, SEED_J1 } from "../../../circuits/h7-seed-stack/layout/board-geometry.ts"
+import { WASHER_KEEPOUT_DIAMETER } from "../../../circuits/h7-seed-stack/layout/anchors.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../../circuits/h7-seed-stack/layout/model-boards.ts"
 import { benchSeedOutline, benchSeedVolumes } from "../../../circuits/h7-seed-bench/layout/volumes.ts"
 import { benchSocketPoses, socketPad } from "../../../circuits/h7-seed-bench/layout/seed.ts"
@@ -29,15 +29,17 @@ import { placedCourtyards } from "../../../tools/pcb/board-outline.ts"
 import { resolveIntentZones } from "../../../tools/pcb/resolve-intent-zones.ts"
 
 const REPO = path.resolve(import.meta.dir, "../../..")
-const FRAME = stackEnvelope()
-const W = FRAME.width
-const H = FRAME.height
+/** Each board's own outline (G358, G361: the boards are not one size). */
+const sizeOf = (board: LaidOutBoard): { readonly W: number; readonly H: number } => ({ W: MODULE_SIZES[board].width, H: MODULE_SIZES[board].depth })
 
 /** Plain words for each zone, and its colour. */
 const LABELS: Readonly<Record<string, { readonly title: string; readonly colour: string }>> = {
   bus_header: { title: "BUS HEADER J38, J39 (locked)", colour: "#555555" },
   supply: { title: "SUPPLIES: 12 V regulator U2 (laid flat), its caps", colour: "#d35400" },
   vmid: { title: "VMID BUFFER U3 and its caps", colour: "#8e44ad" },
+  ground_loop_nw: { title: "GROUND LOOP", colour: "#7f8c8d" },
+  ground_loop_ne: { title: "GROUND LOOP", colour: "#7f8c8d" },
+  rail_pads: { title: "RAIL TEST PADS", colour: "#c0392b" },
   ground_loop_sw: { title: "GROUND LOOP", colour: "#7f8c8d" },
   ground_loop_se: { title: "GROUND LOOP", colour: "#7f8c8d" },
   relay_in: { title: "INPUT RELAY K1", colour: "#2a6fdb" },
@@ -50,6 +52,8 @@ const LABELS: Readonly<Record<string, { readonly title: string; readonly colour:
   output_stage: { title: "OUTPUT STAGE and its caps", colour: "#2a6fdb" },
   midi_out_and_spare: { title: "MIDI OUT and spare pins", colour: "#8e44ad" },
   midi_in: { title: "MIDI IN (opto)", colour: "#c0392b" },
+  midi_out: { title: "MIDI OUT", colour: "#8e44ad" },
+  spare_header: { title: "SPARE PINS", colour: "#7f8c8d" },
   usb: { title: "USB data and shield", colour: "#d35400" },
   expression: { title: "EXPRESSION", colour: "#b8860b" },
   seed: { title: "DAISY SEED - nothing else under it", colour: "#0b6e75" },
@@ -62,6 +66,7 @@ const dirOf = (board: LaidOutBoard): string => path.join(REPO, `drafted/h7-seed-
 
 function zonesOf(board: LaidOutBoard): readonly Zoned[] {
   const file = path.join(dirOf(board), "floorplan-intent.json")
+  const { W, H } = sizeOf(board)
   const resolved = resolveIntentZones(JSON.parse(fs.readFileSync(file, "utf8")), { x0: 0, y0: 0, x1: W, y1: H }, file)
   const blocks = resolved["blocks"]
   if (!Array.isArray(blocks)) throw new Error(`intent-render: ${file} resolves to no blocks`)
@@ -86,6 +91,7 @@ function page(board: LaidOutBoard): string {
   const ox = 90
   const oy = 130
   const out: string[] = []
+  const { W, H } = sizeOf(board)
   const X = (x: number): number => ox + x * S
   const Y = (y: number): number => oy + y * S
   const text = (x: number, y: number, s: string, size: number, o: { fill?: string; weight?: number; anchor?: string; rotate?: number } = {}): void => {
@@ -114,7 +120,8 @@ function page(board: LaidOutBoard): string {
   }
   const j38 = courts.get("J38")
   if (j38 === undefined) throw new Error(`intent-render: J38 has no courtyard on ${pcb}`)
-  text(X(j38.x1) - 6, Y(j38.y0) - 6, "bus header J38, J39 (locked) - bus column 1 at this end", 15, { fill: "#333333", weight: 700, anchor: "end" })
+  // above the board's top edge, where both parts' column 1 is (G361: the parts run north to south)
+  text(X(j38.x0), Y(0) - 10, "bus header J38 (audio) and J39 (digital), locked - each part's column 1 at this top end", 15, { fill: "#333333", weight: 700 })
   if (board === "seed") {
     const pts = (ring: readonly { x: number; y: number }[]): string => ring.map((p) => `${f(X(p.x))},${f(Y(p.y))}`).join(" ")
     out.push(`<polygon points="${pts(benchSeedOutline(SEED_J1).polygon)}" fill="none" stroke="#1565c0" stroke-width="4"/>`)
@@ -142,8 +149,8 @@ function page(board: LaidOutBoard): string {
     lines.forEach((s, i) => text(X(z.zone[0]) + 8, Y(top) + 8 + size + i * size * 1.3, s, size, { fill: l.colour, weight: i === 0 ? 700 : 400 }))
   }
   text(X(W), Y(H) + 26, "this edge is under the panel's LEFT side", 17, { anchor: "end", weight: 700 })
-  text(X(0), Y(H) + 26, "this edge is under the panel's RIGHT side", 17, { weight: 700 })
-  const legendY = Y(H) + 70
+  text(X(0), Y(H) + 50, "this edge is under the panel's RIGHT side", 17, { weight: 700 })
+  const legendY = Y(H) + 94
   const legend: readonly (readonly [string, string])[] = [
     ["#555555", "grey: the bus header's two sockets, locked on every board"],
     ["#c62828", "red: the four standoff holes and their 7.0 mm washer keep-outs"],
@@ -154,7 +161,8 @@ function page(board: LaidOutBoard): string {
     out.push(`<rect x="${ox}" y="${legendY + i * 32 - 18}" width="26" height="22" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="2"/>`)
     text(ox + 40, legendY + i * 32, s, 19)
   })
-  const pw = Math.round(X(W) + 90)
+  // the title and legend are wider than a narrow board, so the page is at least wide enough for them
+  const pw = Math.max(Math.round(X(W) + 90), 1250)
   const ph = Math.round(legendY + legend.length * 32 + 20)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="0 0 ${pw} ${ph}" font-family="Helvetica, Arial, sans-serif">\n<rect width="100%" height="100%" fill="#ffffff"/>\n${out.join("\n")}\n</svg>\n`
 }
