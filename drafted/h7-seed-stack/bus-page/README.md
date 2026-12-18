@@ -69,7 +69,7 @@ produce, every one on a hierarchical label (a label with no parent sheet, which 
 the Task 3 implementer and recorded by its review (M1); relayed here by Task 4, not re-measured on the superseded sheet,
 which is not committed. Task 3's review re-ran the committed scripts and got the same bytes, so the count is
 deterministic for given bytes; what is not known is why KiCad's choice of which parentless labels to report depends on
-content that does not touch them. It does not bear on the page's verification: `verify.sh` judges ERC under a one-block
+content that does not touch them. **Those two counts are the old header's page.** On the split header's page (2026-12-17), the same invocation on the seed board's bus page alone reports 61 `pin_not_connected` errors, one per hierarchical label, and 52 `isolated_pin_label` warnings (kicad-cli 10.0.9, measured by the redraw; `verify.sh`'s ERC step on the power board's bus page reports the same). It does not bear on the page's verification: `verify.sh` judges ERC under a one-block
 root, where the bus sheet reports no error, and each board's `verify-root.sh` judges the assembled project. What would
 settle it: a scratch sweep moving the rectangle (or one other non-electrical item) and counting the sheet-alone errors,
 or reading kicad-cli's ERC source for how it picks among unparented hierarchical labels.
