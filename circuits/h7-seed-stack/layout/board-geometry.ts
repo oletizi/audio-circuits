@@ -4,8 +4,9 @@
  * module as `geometry` and its board as `geometryBoard`). Plan 4 Task 4.
  *
  * Every board gets the same geometry, in its own KiCad frame (`./anchors.ts`):
- * - the board's own outline (G358, G361): its own width and depth (`MODULE_SIZES`), a rectangle from (0, 0), every
- *   board sharing the west and top edges the header lies along;
+ * - the board's own outline: its own width and depth (`MODULE_SIZES`; per-board sizes the owner's G358), a rectangle from
+ *   (0, 0), every board sharing the west and top edges the header lies along (a controller ruling, decisions.md "Anchors
+ *   on arrangement 3"; the owner's G361 places J38 on the west edge at the north);
  * - the bus header's two parts, J38 and J39, locked at `busHeaderPose`;
  * - MH1-MH4, the standoff holes, board-only footprints at `standoffHoles`, each with the 7.0 washer keep-out of owner
  *   decision G312 on both faces, as the bench board's;

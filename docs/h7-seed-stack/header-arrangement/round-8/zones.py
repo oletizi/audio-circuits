@@ -341,6 +341,10 @@ def first_pack(board, g, W, D, reading="a"):
 
 
 def least_depth(board, g, W, reading="a", Dmax=106):
+    """The least depth at width W, by bisection between MIN_DEPTH and Dmax. ASSUMES MONOTONE PACKING: that a board which
+    packs at depth D also packs at every depth above D. The zone shapes grow with D, but the greedy packing is not
+    proven monotone, so a depth below the one returned could pack where a depth between them does not; the zone-fit
+    test checks only the depth one mm less."""
     lo = math.ceil(g["Dmin"] - 1e-9)
     if first_pack(board, g, W, Dmax, reading) is None:
         return None

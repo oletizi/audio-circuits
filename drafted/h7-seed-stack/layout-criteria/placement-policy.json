@@ -57,7 +57,7 @@
         },
         {
           "flag": "placement-rules.json as the fourth argument",
-          "value": "drafted/h7-seed-stack/layout-criteria/placement-rules.json, whose anchors.mounting_holes states the shared hole positions (G358, G361: columns 13.5 and 46.5 east of the west edge, rows 14.0 and 40.0 below the north edge)",
+          "value": "drafted/h7-seed-stack/layout-criteria/placement-rules.json, whose anchors.mounting_holes states the shared hole positions (the count and the low pair at about 40 the owner's G358; the columns 13.5 and 46.5 east of the west edge, between the sockets, and the rows 14.0 and 40.0 below the north edge controller rulings, docs/h7-seed-stack/decisions.md \"Anchors on arrangement 3\")",
           "reason": "The washer keep-outs and the holes' locks are derived from that rule; without it there would be none."
         }
       ],

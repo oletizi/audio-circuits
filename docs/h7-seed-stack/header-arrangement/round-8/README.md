@@ -18,7 +18,8 @@ Run everything from this directory. You need `bun` on the PATH (`~/.bun/bin`) an
 ```
 bun cy.ts                       # every part's courtyard from the committed boards -> cy.json (sizes only)
 python3 sweep.py 19 20 >> results/sweep-19-20.jsonl    # one process per pair of spacings; about 10-20 min each;
-                                                       # jobs already in results/ are skipped (the round-9 run stopped once and was resumed)
+                                                       # jobs already in results/ are SKIPPED (the round-9 run stopped once
+                                                       # and was resumed), so a full re-run needs results/sweep-*.jsonl removed first
 python3 table.py > results/table.md
 bun seedposes.ts 20 19 > results/seed-poses.jsonl     # S7
 python3 exposure.py > results/exposure-20.txt          # S4, N5
@@ -37,7 +38,9 @@ split positions are listed in each generator's docstring:
 
 `packz.ts` packs each zone. It is the zone-fit test's packing: greedy, largest part first, bottom-left, both quarter
 turns, 2.0 between courtyards, and 0.5 from the edge. `least()` then finds each board's least whole-mm area: the least
-depth at each width, in 1 mm steps.
+depth at each width, found by bisection, over widths in 1 mm steps. The bisection ASSUMES MONOTONE PACKING, that a board
+which packs at some depth packs at every greater one; the shapes grow with depth but the greedy packing is not proven
+monotone, so a smaller depth could exist below the one reported.
 
 The audio boards are run at MIN_WIDTH only. Under every reading their zones are bounded in x by J39 or by the audio
 side, so a wider board gives them nothing. The other boards are run from MIN_WIDTH to MIN_WIDTH + 30.
@@ -54,8 +57,11 @@ audio boards).
 - **b** is as a, but every audio-board zone is held west of J39's binding line, the line 11.75 from its pad centres.
 - **c** uses the true audio side: the points at least as near J38's pin field as J39's (S4). Every audio zone is drawn
   into it and every switching zone is pushed off it. On the audio boards this cannot fit at 19 to 26 columns. Their
-  parts, each courtyard grown 1.0 a side, need 2,997 mm2 (audio in) and 3,161 mm2 (audio out). The side holds 1,577
-  mm2 at 19 columns, rising to 2,690 at 26, and passes those figures only at 28 and 29 columns (`results/side-area.txt`).
+  parts, each courtyard grown 1.0 a side, need 2,997 mm2 (audio in) and 3,161 mm2 (audio out). The side, dilated 1.0
+  past its curved edge and 0.5 past the board's edges (round 10, as the reviewer's bound.py), holds 1,736 mm2 at 19
+  columns, rising to 2,881 at 26: audio in first passes the bound at 27 columns (3,057) and audio out at 28 (3,213)
+  (`results/side-area.txt`). Passing it is necessary, not sufficient; the search first fits both at 36 columns. The
+  reviewer's own figures run about 1 % higher (1,766 at 19, 3,239 at 28) with the same crossings.
 
 Since round 9, the switching boards' split line is also searched at Ya - 10, Ya + 10 and Ya + 20 under every reading.
 This lets an audio zone end shallower than the switching zone below it begins. Round 8 searched Ya alone. So at some
@@ -72,13 +78,14 @@ reach.
 | `sweep.py`, `results/sweep-*.jsonl` | Round 9: the least size per spacing, board and reading, with the zones that packed |
 | `table.py`, `results/table.md` | Round 9: the spacing table (S1, S3) and io at MIN_WIDTH (S6) |
 | `seedposes.ts`, `results/seed-poses.jsonl` | Round 9: the least Seed board per rotation, with its longest audio run (S7) |
+| `usbrun.ts`, `results/seed-usb-runs.txt` | Round 10: the Seed's USB pins to J39's USB_DP / USB_DM (column 31) at rotations 0 and 180 |
 | `results/seed-round8.txt` | Round 8: the least Seed board per spacing (the arrangement measurement's `seed8.ts`, rotation scored, first-found tie) |
 | `exposure.py`, `results/exposure-20.txt` | Round 9: each committed zone against the true audio side and J39's switching pads (S4, N5) |
 | `sidearea.py`, `results/side-area.txt` | Round 9: the area bound for reading c |
 | `results/audio-c-wide.txt` | Round 9: reading c on the audio boards at 28 to 38 columns (first fit at 36) |
 | `choose.py`, `results/chosen.json` | Round 8: the zones at the chosen sizes, and the one-mm-smaller check |
 | `gen12.py` | Round 8: wrote the six `floorplan-intent.json` from `results/chosen.json`. A RECORD: later rounds edited the same text, so re-running it would undo them |
-| `rules12.py`, `rules9.py`, `seed9.py`, `side9.py`, `sizes9.py` | The text edits to `placement-rules.json` and the intents in rounds 8 and 9, as run. RECORDS, not tools |
+| `rules12.py`, `rules9.py`, `seed9.py`, `side9.py`, `sizes9.py`, `fix10.py` | The text edits to `placement-rules.json` and the intents in rounds 8 and 9, as run. RECORDS, not tools |
 
 The round-8 sweep rows quoted in `placement-rules.json` before round 9 were produced at 3 mm width steps for most
 spacings (1 mm at 19 and 20) by an earlier version of `zones.py`. `results/sweep-*.jsonl` replaces them: every
