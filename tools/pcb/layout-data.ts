@@ -80,12 +80,15 @@ export interface NamedRect {
 
 /**
  * The room in front of a stacked board's two faces (`./face-limits.ts` judges it):
+ * - `outline`: the board's own outline, closed. A part whose courtyard is not within it (a part still parked off the
+ *   board) has no room in front of it to judge, and is `unchecked`, never a fit;
  * - `above`: no part on the fitted face stands more than `limit` above it where its courtyard's extent meets one of
  *   `where`, each a rectangle another board can stand over; `where` empty says nothing stands over the face anywhere;
  * - `leads`: no through-hole lead reaches more than `limit` past the other face, except the footprints in `except`
  *   (contacts that leave that face by design).
  */
 export interface FaceLimits {
+  readonly outline: readonly GeometryPoint[]
   readonly above: { readonly limit: number; readonly where: readonly NamedRect[]; readonly source: string }
   readonly leads: { readonly limit: number; readonly except: readonly string[]; readonly source: string }
 }
@@ -175,6 +178,7 @@ export function faceLimits(v: unknown, where: string): FaceLimits {
     return { name: str(r["name"], `${w}.name`), ...rect }
   })
   return {
+    outline: points(v["outline"], `${where}.outline`),
     above: { limit: positive(above["limit"], `${where}.above.limit`), where: rects, source: str(above["source"], `${where}.above.source`) },
     leads: {
       limit: positive(leads["limit"], `${where}.leads.limit`),

@@ -7,12 +7,20 @@
  * limit (the 5 mm disc footprint at 14.6, a test figure: no real part on it is that tall) is refused where another board
  * can stand over it, and is not held to the limit in the strip east of x 60, which only the 65-wide I/O board covers
  * (placement-rules.json heights.where_it_binds). The committed boards are only read.
+ *
+ * NEGATIVE CONTROL, A PART OFF THE BOARD (review S2), through the path a run takes (pcb-board.json, layoutCheckInputs,
+ * heightsResult): on a scratch copy of the bypass board with every part placed on it, the heights pass; bypass Q1 at
+ * 14.6 parked at y 127-132, below the 86-deep outline, is unchecked and the heights are refused, never passed; the same
+ * Q1 on the board under the other boards fails. On the committed boards, whose parts are still parked, the heights are
+ * refused for exactly the parked parts.
  */
 import { afterAll, describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import { LAYOUT_DATA_SOURCE } from "../../circuits/h7-seed-stack/layout/layout-data.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "../../circuits/h7-seed-stack/layout/model-boards.ts"
+import type { HeightFinding } from "../../tools/pcb/height-check.ts"
+import { placeAnchors } from "../../tools/pcb/place-anchors.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../../tests/support/temp-scratch.ts"
 import { movePart } from "../../tests/pcb/layout-checks-fixture.ts"
 import { loadPcbBoardConfig, type PcbBoardConfig } from "../../tools/pcb/board-config.ts"
@@ -70,19 +78,73 @@ describe("the Seed board's volumes are seed.access's three, at the pose in force
   })
 })
 
+const isAnchor = (ref: string): boolean => /^(J38|J39|MH\d|J1|J2)$/.test(ref)
+const readFindings = (dir: string): readonly HeightFinding[] => {
+  const raw: unknown = JSON.parse(fs.readFileSync(path.join(dir, "heights.json"), "utf8"))
+  if (!Array.isArray(raw)) throw new Error("heights.json is not an array")
+  return raw.map((f: unknown): HeightFinding => {
+    if (typeof f !== "object" || f === null) throw new Error("a heights.json finding is not an object")
+    const get = (k: string): string => String(Reflect.get(f, k))
+    const status = get("status")
+    if (status !== "fits" && status !== "exceeds" && status !== "unchecked" && status !== "open" && status !== "hardware" && status !== "exempt") throw new Error(`unexpected status ${status}`)
+    return { ref: get("ref"), region: get("region"), status, detail: get("detail") }
+  })
+}
+
 describe("the run's heights, volumes and faces on the committed boards", () => {
   for (const board of LAID_OUT_BOARDS) {
-    test(`${board}: each check runs and passes on the anchored, parked board`, async () => {
+    test(`${board}: volumes and faces pass; the heights are refused for exactly the parts still parked off the board`, async () => {
       const config = loadPcbBoardConfig(dirOf(board))
       const inputs = await layoutCheckInputs(config)
       const ctx = { final: boardFile(config), logDir: freshTempScratch(`stack-layout-data-${board}-`) }
       const heights = heightsResult(ctx, inputs)
-      expect(heights.status).toBe("pass")
+      expect(heights.status).toBe("refused")
       expect(heights.detail).not.toContain("face rooms")
+      expect(heights.detail.includes("the Seed against the back plate")).toBe(board === "seed")
+      const parked = readBoardBodies(boardFile(config)).filter((b) => !b.boardOnly && !isAnchor(b.ref)).map((b) => b.ref).sort()
+      const unchecked = readFindings(ctx.logDir).filter((f) => f.status === "unchecked").map((f) => f.ref).sort()
+      expect(unchecked).toEqual(parked)
+      expect(parked.length).toBeGreaterThan(0)
       expect(volumesResult(ctx, inputs).status).toBe("pass")
       expect(facesResult(ctx, inputs).status).toBe("pass")
     }, 120_000)
   }
+})
+
+describe("negative control: a part off the board is refused, never passed, through the run's own path", () => {
+  test("bypass: all placed passes; Q1 at 14.6 parked at y 127-132 is unchecked and refused; Q1 at 14.6 on the board fails", async () => {
+    const config = loadPcbBoardConfig(dirOf("bypass"))
+    const scratch = freshTempScratch("stack-offboard-control-")
+    const board = path.join(scratch, path.basename(boardFile(config)))
+    fs.copyFileSync(boardFile(config), board)
+    // Every part placed inside the 60 x 86 outline (overlaps do not matter to the height check).
+    const grid: Readonly<Record<string, readonly [number, number]>> = {
+      R9: [10, 50], R10: [10, 56], D3: [10, 62], D4: [10, 68], D5: [10, 74], D6: [25, 50], Q1: [25, 58], K1: [25, 64], K2: [35, 64],
+    }
+    placeAnchors(board, Object.entries(grid).map(([ref, [x, y]]) => ({ ref, x, y, rotation: 0, side: "top" })))
+    expect(readBoardBodies(board).filter((b) => !b.boardOnly && !isAnchor(b.ref)).map((b) => b.ref).sort()).toEqual(Object.keys(grid).sort())
+
+    const inputs = await layoutCheckInputs(config)
+    const allOn = { final: board, logDir: freshTempScratch("stack-offboard-placed-") }
+    expect(heightsResult(allOn, inputs).status).toBe("pass")
+
+    const TO92 = "Package_TO_SOT_THT:TO-92_Inline"
+    const tall = { ...inputs, rules: { ...inputs.rules, partHeights: { ...inputs.rules.partHeights, [TO92]: { above: 14.6, below: 1.4, source: "test figure: 1 over the 13.6 limit" } } } }
+
+    movePart(board, "Q1", 30, 130, 0, "top")
+    const ys = (readBoardBodies(board).find((b) => b.ref === "Q1")?.courtyard ?? []).flat().map((p) => p.y)
+    expect(Math.min(...ys)).toBeGreaterThan(86)
+    const off = { final: board, logDir: freshTempScratch("stack-offboard-parked-") }
+    const parked = heightsResult(off, tall)
+    expect(parked.status).toBe("refused")
+    expect(parked.detail).toContain("unchecked Q1")
+    const q1 = readFindings(off.logDir).filter((f) => f.ref === "Q1")
+    expect(q1.map((f) => f.status)).toEqual(["unchecked"])
+
+    movePart(board, "Q1", 25, 58, 0, "top")
+    const on = { final: board, logDir: freshTempScratch("stack-offboard-over-") }
+    expect(heightsResult(on, tall).status).toBe("fail")
+  }, 180_000)
 })
 
 describe("negative control: a part 1 over the limit where it binds is refused", () => {

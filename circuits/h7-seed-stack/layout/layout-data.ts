@@ -15,7 +15,9 @@
  *     `./board-geometry.ts` MODULE_SIZES (the rule says read, never copied); none on the rearmost board (`./heights.ts`
  *     REARMOST, the Seed board), which nothing stands behind;
  *   - leads: the lead trim, `./frame.ts` LEAD_PROTRUSION (1.4), on every board, except the bus header's stack-through
- *     tails (`./heights.ts` STACK_THROUGH_FOOTPRINTS).
+ *     tails (`./heights.ts` STACK_THROUGH_FOOTPRINTS); a re-read of the footprint records, which cannot fail for a
+ *     placement (tools/pcb/face-limits.ts);
+ *   - outline: the board's own (`./board-geometry.ts` moduleGeometry), so a part still parked off it is unchecked.
  * - `heights` (`stackHeights`): every footprint on the board with its height from `./heights.ts`. A footprint that carries
  *   parts of different heights (`MPN_HEIGHTS`) is given the TALLEST of its parts ON THIS BOARD, the census's own per-part
  *   figure (`heightCensus`), since the shared check keys heights by footprint; the census holds each part to the limit, so
@@ -38,7 +40,7 @@ import { benchSeedOutline, benchSeedVolumes } from "../../h7-seed-bench/layout/v
 import { MANIFEST } from "../../h7-seed-bench/manifest.ts"
 import type { PopulationManifest } from "../../h7-seed-bench/population.ts"
 import { drawnBoardNetwork } from "../drawing/networks.ts"
-import { MODULE_SIZES, SEED_J1 } from "./board-geometry.ts"
+import { MODULE_SIZES, moduleGeometry, SEED_J1 } from "./board-geometry.ts"
 import { BOARD_THICKNESS, heightLimit, LEAD_PROTRUSION } from "./frame.ts"
 import { heightCensus, REARMOST, STACK_PART_HEIGHTS, STACK_THROUGH_FOOTPRINTS } from "./heights.ts"
 import { LAID_OUT_BOARDS, type LaidOutBoard } from "./model-boards.ts"
@@ -51,6 +53,8 @@ export function stackFaceLimits(board: LaidOutBoard, sizes: Readonly<Record<Laid
   const others = LAID_OUT_BOARDS.filter((o) => o !== board)
   const where = board === REARMOST ? [] : others.map((o) => ({ name: `the ${o} board`, xMin: 0, xMax: sizes[o].width, yMin: 0, yMax: sizes[o].depth }))
   return {
+    // The board's own outline, the one its geometry gives the run: a part off it is unchecked, never a fit.
+    outline: moduleGeometry(board).outline,
     above: {
       limit: heightLimit(),
       where,

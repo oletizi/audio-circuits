@@ -12,7 +12,13 @@
  *   meeting no rectangle is not held to the limit, and its finding says so, so the reader sees the rule applied, not
  *   skipped. With no rectangle at all, nothing stands over the face anywhere (the rearmost board).
  * - `leads`: every through-hole part's leads reach at most `limit` past the other face, the footprints in `except`
- *   excepted (the stack-through contacts, which leave that face by design); `notJudged` names them.
+ *   excepted (the stack-through contacts, which leave that face by design); `notJudged` names them. THIS RE-READS THE
+ *   FOOTPRINT RECORDS AND CANNOT FAIL FOR A PLACEMENT: a lead's reach is its record's `below`, which the height modules
+ *   build already trimmed (the bench's `trimmed`, the stack's `TRIMMED`), and placement does not change it. It is a guard
+ *   on the data the run binds, not run-time enforcement of the trim.
+ * - THE BOARD'S OUTLINE: a part whose courtyard is not within `outline` (a part still parked off the board, or one
+ *   straddling an edge) has no room in front of it that this rule describes, so it is `unchecked` - which the height
+ *   check's verdict refuses, as it does every other unchecked part - and is never reported as a fit.
  *
  * NOMINAL, NOT NET OF THE FRAME'S TOLERANCE: the approved limit already carries its clearance (circuits/h7-seed-stack/
  * layout/frame.ts heightLimit: the standoff less the lead trim less a 1.0 clearance), and the approved rule and its
@@ -22,6 +28,10 @@
 import type { HeightFinding, Checked } from "./height-pairs.ts"
 import { fmt } from "./height-pairs.ts"
 import type { FaceLimits, NamedRect } from "./layout-data.ts"
+import { onBoundary, strictlyInside } from "./plan-geometry.ts"
+
+const onBoard = (c: Checked, outline: FaceLimits["outline"]): boolean =>
+  c.plan.flat().every((p) => strictlyInside(p, outline) || onBoundary(p, outline))
 
 function extent(c: Checked): { readonly xMin: number; readonly xMax: number; readonly yMin: number; readonly yMax: number } {
   const pts = c.plan.flat()
@@ -58,12 +68,20 @@ export function faceLimitFindings(checked: readonly Checked[], limits: FaceLimit
   const out: HeightFinding[] = []
   for (const c of checked) {
     if (c.frame.board !== "main") continue
+    if (!onBoard(c, limits.outline)) {
+      const e = extent(c)
+      out.push({
+        ref: c.body.ref, region: "off the board's outline", status: "unchecked",
+        detail: `its courtyard (x ${fmt(e.xMin)} to ${fmt(e.xMax)}, y ${fmt(e.yMin)} to ${fmt(e.yMax)}) lies outside the board's outline, so neither face's room can be judged for it (a part still parked, or one across an edge)`,
+      })
+      continue
+    }
     if (c.body.side === face) out.push(aboveFinding(c, limits, face))
     if (limits.leads.except.includes(c.body.fpid) || !c.body.pads.some((p) => p.through)) continue
     const fits = c.height.below <= limits.leads.limit
     out.push({
       ref: c.body.ref, region: "lead tails past the other face", status: fits ? "fits" : "exceeds",
-      detail: `${fmt(c.height.below)} past the other face (${c.height.source}), held to ${fmt(limits.leads.limit)} (${limits.leads.source})${fits ? "" : `: ${fmt(c.height.below - limits.leads.limit)} OVER it`}`,
+      detail: `its footprint record gives ${fmt(c.height.below)} past the other face (${c.height.source}), against ${fmt(limits.leads.limit)} (${limits.leads.source})${fits ? "" : `: ${fmt(c.height.below - limits.leads.limit)} OVER it`}; this re-reads the record and cannot fail for a placement`,
     })
   }
   return out

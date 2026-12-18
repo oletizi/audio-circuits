@@ -8,7 +8,7 @@ import { describe, expect, test } from "bun:test"
 import { BENCH_FRAME } from "../../circuits/h7-seed-bench/layout/layout-data.ts"
 import { MANIFEST } from "../../circuits/h7-seed-bench/manifest.ts"
 import type { PopulationManifest } from "../../circuits/h7-seed-bench/population.ts"
-import { MODULE_SIZES } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
+import { MODULE_SIZES, moduleGeometry } from "../../circuits/h7-seed-stack/layout/board-geometry.ts"
 import { heightLimit, LEAD_PROTRUSION } from "../../circuits/h7-seed-stack/layout/frame.ts"
 import { STACK_THROUGH_FOOTPRINTS } from "../../circuits/h7-seed-stack/layout/heights.ts"
 import { restrictManifest, stackFaceLimits, stackFrame } from "../../circuits/h7-seed-stack/layout/layout-data.ts"
@@ -28,6 +28,7 @@ describe("the stack's face limits", () => {
     }
     expect(io.leads).toMatchObject({ limit: LEAD_PROTRUSION.value, except: STACK_THROUGH_FOOTPRINTS })
     expect(io.leads.limit).toBe(1.4)
+    expect(io.outline).toEqual(moduleGeometry("io").outline)
     // Valid as the shared tooling reads it.
     expect(faceLimits(io, "io")).toEqual(io)
   })

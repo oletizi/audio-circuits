@@ -58,11 +58,15 @@ export interface HeightOptions {
   readonly mainBoard?: readonly GeometryPoint[]
 }
 
-/** The judgements the height check does not make under a profile, as its detail names them. */
-export function notJudged(profile: MechanicalProfile): readonly string[] {
+/**
+ * The judgements the height check does not make under a profile, as its detail names them; the Seed's back plate only
+ * on a board that carries a Seed (`board.seed`: its heights' `seed` record is not null), so the detail says only what is
+ * true of the board.
+ */
+export function notJudged(profile: MechanicalProfile, board: { readonly seed: boolean }): readonly string[] {
   if (profile.kind === "box") return []
-  const plate = "the Seed against the back plate (no enclosure, G333)"
-  return profile.faceLimits === undefined ? ["face rooms (no enclosure, G333)", plate] : [plate, ...faceLimitsNotJudged(profile.faceLimits)]
+  const plate = board.seed ? ["the Seed against the back plate (no enclosure, G333)"] : []
+  return profile.faceLimits === undefined ? ["face rooms (no enclosure, G333)", ...plate] : [...plate, ...faceLimitsNotJudged(profile.faceLimits)]
 }
 
 function faceRoom(c: Checked, rules: HeightRules, profile: BoxProfile): HeightFinding {
@@ -176,7 +180,7 @@ if (import.meta.main) {
   if (rest.includes("--json")) console.log(JSON.stringify(findings, null, 2))
   else for (const f of findings.filter((x) => x.status !== "fits")) console.log(`  ${f.status.toUpperCase()} ${f.ref} (${f.region}): ${f.detail}`)
   const verdict = heightVerdict(findings)
-  const skipped = notJudged(inputs.profile)
+  const skipped = notJudged(inputs.profile, { seed: inputs.rules.seed !== null })
   console.log(`heights: ${verdict} (${findings.length} finding(s); ${findings.filter((f) => f.status === "fits").length} fit)${skipped.length > 0 ? `; not judged: ${skipped.join("; ")}` : ""}`)
   process.exit(verdict === "pass" ? 0 : 1)
 }

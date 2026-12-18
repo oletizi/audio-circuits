@@ -16,6 +16,7 @@ import type { Checked } from "../../tools/pcb/height-pairs.ts"
 import { layoutData, type FaceLimits } from "../../tools/pcb/layout-data.ts"
 
 const LIMITS = {
+  outline: [{ x: 0, y: 0 }, { x: 70, y: 0 }, { x: 70, y: 90 }, { x: 0, y: 90 }, { x: 0, y: 0 }],
   above: { limit: 13.6, where: [{ name: "the wide board", xMin: 0, xMax: 60, yMin: 0, yMax: 90 }], source: "test figure" },
   leads: { limit: 1.4, except: ["Test:StackThrough"], source: "test figure" },
 } as const satisfies FaceLimits
@@ -42,14 +43,14 @@ describe("the bench frame's face limits", () => {
     const data = layoutData(bench(undefined), "test")
     expect(data.bench?.faceLimits).toBeUndefined()
     if (data.bench === undefined) throw new Error("no bench")
-    expect(notJudged(benchRules(data.bench))).toContain("face rooms (no enclosure, G333)")
+    expect(notJudged(benchRules(data.bench), { seed: true })).toContain("face rooms (no enclosure, G333)")
   })
 
   test("present, it is read field by field and the face rooms leave the not-judged list", () => {
     const data = layoutData(bench(LIMITS), "test")
     expect(data.bench?.faceLimits).toEqual(LIMITS)
     if (data.bench === undefined) throw new Error("no bench")
-    const skipped = notJudged(benchRules(data.bench))
+    const skipped = notJudged(benchRules(data.bench), { seed: true })
     expect(skipped.some((s) => s.startsWith("face rooms"))).toBe(false)
     expect(skipped.join("; ")).toContain("Test:StackThrough")
   })
@@ -59,7 +60,8 @@ describe("the bench frame's face limits", () => {
     expect(() => layoutData(bench({ ...LIMITS, above: { ...LIMITS.above, limit: 0 } }), "test")).toThrow("positive")
     expect(() => layoutData(bench({ ...LIMITS, above: { limit: 13.6, source: "x" } }), "test")).toThrow("test.bench.faceLimits.above.where")
     expect(() => layoutData(bench({ ...LIMITS, above: { ...LIMITS.above, where: [{ name: "r", xMin: 5, xMax: 5, yMin: 0, yMax: 1 }] } }), "test")).toThrow("empty")
-    expect(() => layoutData(bench({ above: LIMITS.above }), "test")).toThrow("test.bench.faceLimits.leads")
+    expect(() => layoutData(bench({ outline: LIMITS.outline, above: LIMITS.above }), "test")).toThrow("test.bench.faceLimits.leads")
+    expect(() => layoutData(bench({ above: LIMITS.above, leads: LIMITS.leads }), "test")).toThrow("test.bench.faceLimits.outline")
     expect(() => layoutData(bench({ ...LIMITS, leads: { limit: 1.4, except: [3], source: "x" } }), "test")).toThrow("test.bench.faceLimits.leads.except[0]")
   })
 
@@ -85,10 +87,31 @@ describe("the bench frame's face limits", () => {
     expect(findings.find((f) => f.region.startsWith("top face"))?.detail).toContain("no board stands over this board's top face")
   })
 
+  test("a part whose courtyard is not within the board's outline is unchecked, never a fit, whatever its height", () => {
+    // Parked below the 90-deep outline, as the reviewer's bypass Q1 at y 127-132: no board's room can be judged for it.
+    for (const above of [14.6, 1.0]) {
+      const parked = faceLimitFindings([part("Q1", 30, 129.5, above, 1.4)], LIMITS, "top")
+      expect(parked.map((f) => f.status)).toEqual(["unchecked"])
+      expect(parked[0]?.detail).toContain("outside the board's outline")
+    }
+    // Straddling the east edge (courtyard x 69 to 71 on a 70-wide board): also unchecked.
+    expect(faceLimitFindings([part("C9", 70, 30, 1.0, 1.4)], LIMITS, "top").map((f) => f.status)).toEqual(["unchecked"])
+  })
+
+  test("the Seed's back plate is named as not judged only on a board that carries a Seed", () => {
+    const data = layoutData(bench(LIMITS), "test")
+    if (data.bench === undefined) throw new Error("no bench")
+    expect(notJudged(benchRules(data.bench), { seed: false }).join("; ")).not.toContain("Seed")
+    expect(notJudged(benchRules(data.bench), { seed: true }).join("; ")).toContain("the Seed against the back plate")
+  })
+
   test("a lead past its trim exceeds; a listed stack-through footprint is not held to it; a bottom-face part is not held to the top limit", () => {
-    const long = faceLimitFindings([part("R1", 70, 30, 2.6, 1.9)], LIMITS, "top")
-    expect(long.find((f) => f.region.startsWith("lead tails"))?.status).toBe("exceeds")
-    const through = faceLimitFindings([part("J38", 70, 30, 11.05, 10.59, "Test:StackThrough")], LIMITS, "top")
+    const long = faceLimitFindings([part("R1", 65, 30, 2.6, 1.9)], LIMITS, "top")
+    const lead = long.find((f) => f.region.startsWith("lead tails"))
+    expect(lead?.status).toBe("exceeds")
+    // It re-reads the footprint record: a placement cannot change it, so it is not run-time enforcement.
+    expect(lead?.detail).toContain("cannot fail for a placement")
+    const through = faceLimitFindings([part("J38", 65, 30, 11.05, 10.59, "Test:StackThrough")], LIMITS, "top")
     expect(through.filter((f) => f.region.startsWith("lead tails"))).toEqual([])
     const under = part("U1", 30, 30, 14.6, 1.4)
     const flipped: Checked = { ...under, body: { ...under.body, side: "bottom" } }

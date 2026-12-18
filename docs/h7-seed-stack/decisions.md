@@ -1189,6 +1189,23 @@ boards, populated", and G364 binds the intent, rules and policy, not this file).
   1.0 clearance, and the rule and its census compare a part's height with 13.6 directly. Cost if wrong: if the
   controller meant the run to apply the bench tolerance on top, every part between 12.6 and 13.6 (the 13.0
   electrolytics) would fail; that would be a second clearance no approved file states.
+  - **This is a reading of the criteria, not a criterion.** It goes to the criteria drafter and the owner; the
+    controller routes it. Until they rule, the run applies it as written here.
+- **Criterion kept, mechanism deviated: `heights.where_it_binds.enforced_by`.** That field says the check by position
+  is "NOT YET" built and names a mechanism: the census (`heights.ts heightCensus`) reading a placed part's y against the
+  rule, a change to `frame.ts` and `heights.ts`. It was met instead by `tools/pcb/face-limits.ts`, inside the run's
+  height check, applying the rule's own test (`where_it_binds.rule`) to the placed board's courtyards. The criterion is
+  unchanged; only the mechanism differs. Cost if wrong: the census and the run could judge a part differently if the
+  census were later given positions too; today the census judges every part wherever it is, so it is stricter.
+- **A part off the board's outline is `unchecked`, never a fit** (review S2). Each board's face limits carry its own
+  outline (`moduleGeometry(board).outline`). A part whose courtyard is not within it has no room the rule describes, so
+  the face-limit judgement reports it `unchecked`, and the height check's verdict refuses any unchecked part, as it
+  already did for a part with no courtyard. The first version reported such a part as a fit: the reviewer's bypass Q1
+  at 14.6, parked at y 127-132, passed. Consequence: on the committed boards, whose parts are still parked, the heights
+  check is refused for exactly the parked parts; a candidate whose parts are all on the board is judged. Cost if wrong:
+  none toward leniency.
+- **The not-judged list says only what is true of the board** (review note 5): the Seed's back plate is named only on a
+  board whose heights carry a Seed record (the Seed board).
 - **The frame is the bench's carried over** (`BENCH_FRAME`: 1.6 thick, 1.0 tolerance, top face), as
   `heights.enforced_by` says ("the bench profile's frame"). The 1.0 tolerance reaches the stack only through the Seed
   board's Seed findings (J1 and J2 under the Seed's bottom-side parts), as on the bench. The module refuses if the
@@ -1203,6 +1220,11 @@ boards, populated", and G364 binds the intent, rules and policy, not this file).
   alternatives and selectors where they name a part on the board, `usbLinks` carried as the bench states it. No
   alternative reaches the six boards (the control fits are the controls board's pull-ups, G356). Cost if wrong: if the
   stack has a not-fitted part the bench does not, kept-parts would not keep it; nothing in the stack's records names one.
-- **The lead trim is judged at run time too**, the policy's `outside_the_grader` (5) asking for "the 13.6 limit on F and
-  the 1.4 lead trim on B": every through-hole part's `below` against 1.4, the ESQ tails excepted and named as not judged
-  in the check's detail. Cost if wrong: none; it is the census's check repeated on the placed board.
+- **The lead-trim guard re-reads the footprint records and cannot fail for a placement** (corrected after review S1; the
+  first version of this note called it run-time enforcement, which it is not). The policy's `outside_the_grader` (5)
+  asks for "the 13.6 limit on F and the 1.4 lead trim on B". The guard compares every through-hole part's `below` with
+  1.4, the ESQ tails excepted and named as not judged. But every `below` is built already trimmed: the bench's
+  `heights.ts` clamps with `Math.min(..., 1.4)`, and the stack's sets `TRIMMED = LEAD_PROTRUSION`. A placement cannot
+  change a footprint's record, so the guard catches only a record built without the trim; the trim itself is a build
+  instruction (CR-SEED-LEAD-TRIM) that no layout check can see. Cost if wrong: none; kept as a guard on the data the run
+  binds.
