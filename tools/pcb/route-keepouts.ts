@@ -196,6 +196,7 @@ export interface SurveyedArea {
 
 /** Each applied area on `board` as `route-keepout.py survey` finds it. */
 export function surveyRouteKeepouts(board: string, applied: readonly AppliedRouteKeepout[], logDir: string): readonly SurveyedArea[] {
+  fs.mkdirSync(logDir, { recursive: true })
   const areas = path.join(logDir, "route-keepouts.json")
   fs.writeFileSync(areas, `${JSON.stringify(applied.map((a) => ({ name: a.name, layer: a.decl.layer, polygon: a.polygon })), null, 2)}\n`)
   const done = runPython("route-keepouts-survey", [defaultKicadPython(), ROUTE_KEEPOUT_SCRIPT, "survey", board, areas], logDir)

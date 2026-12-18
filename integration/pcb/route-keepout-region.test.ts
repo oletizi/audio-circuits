@@ -14,10 +14,11 @@
  */
 import { afterAll, describe, expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
+import fs from "node:fs"
 import path from "node:path"
 import { defaultFootprintDir, defaultKicadCli, defaultKicadPython } from "../../lib/kicad/install.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../../tests/support/temp-scratch.ts"
-import { ROUTE_KEEPOUT_SCRIPT } from "../../tools/pcb/route-keepouts.ts"
+import { appliedFrom, ROUTE_KEEPOUT_SCRIPT, surveyRouteKeepouts } from "../../tools/pcb/route-keepouts.ts"
 
 afterAll(cleanUpTempScratch)
 
@@ -120,6 +121,26 @@ describe("the keep-out region over a laid-down TO-220 (G370)", () => {
     const r = region(boardWith(TAB, 50, 60, 90), null)
     expect(r.region?.padRow).toBeUndefined()
     expect(r.region?.areaMm2).toBeCloseTo(r.region?.courtyardAreaMm2 ?? Number.NaN, 3)
+  })
+
+  test("a layer that is not the part's side, a board that does not load, and an empty region are refused by name", () => {
+    const front = boardWith(TAB, 50, 60, 0)
+    const wrongSide = spawnSync(PYTHON, [ROUTE_KEEPOUT_SCRIPT, "region", front, "--reference", "U2", "--layer", "B.Cu"], { encoding: "utf8" })
+    expect({ status: wrongSide.status, stderr: wrongSide.stderr.trim() }).toEqual({ status: 2, stderr: "route-keepout.py: U2 is on the F side, and the keep-out is declared on B.Cu; its courtyard is on F.Cu's side, so the area would keep nothing out from under it" })
+    const garbage = path.join(freshTempScratch("route-keepout-region-"), "not-a-board.kicad_pcb")
+    fs.writeFileSync(garbage, "this is not a board\n")
+    const unread = spawnSync(PYTHON, [ROUTE_KEEPOUT_SCRIPT, "region", garbage, "--reference", "U2", "--layer", "F.Cu"], { encoding: "utf8" })
+    expect(unread.status).toBe(2)
+    expect(unread.stderr).toContain(`KiCad could not load ${garbage}`)
+    const empty = region(front, 100)
+    expect(empty.status).toBe(2)
+    expect(empty.stderr).toContain("leaves nothing to keep out")
+  })
+
+  test("the survey makes its log directory", () => {
+    const logs = path.join(freshTempScratch("route-keepout-region-"), "not", "yet")
+    const a = appliedFrom({ reference: "U2", layer: "F.Cu", keepPadRowOpen: true, source: "G370" }, JSON.stringify({ courtyardAreaMm2: 6, areaMm2: 4, padRow: {}, polygon: [[0, 0], [2, 0], [2, 2]] }), "t")
+    expect(surveyRouteKeepouts(boardWith(TAB, 50, 60, 0), [a], logs)).toEqual([{ name: a.name, problems: ["0 zone(s) named 'route keepout: U2 F.Cu (G370)', not one"], intruders: [] }])
   })
 
   test("a part whose plated pads are not in one row, and a part that is not on the board, are refused by name", () => {

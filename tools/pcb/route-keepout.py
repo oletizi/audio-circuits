@@ -52,12 +52,24 @@ def ring(poly, i):
     return [[round(mm(chain.CPoint(k).x), 4), round(mm(chain.CPoint(k).y), 4)] for k in range(chain.PointCount())]
 
 
+def load(path):
+    try:
+        board = pcbnew.LoadBoard(path)
+    except Exception as error:  # pcbnew raises its own IO errors; each is a refusal, not a traceback
+        refuse(f"KiCad could not load {path}: {error}")
+    if board is None:
+        refuse(f"KiCad could not load {path}")
+    return board
+
+
 def region(args):
-    board = pcbnew.LoadBoard(args.board)
+    board = load(args.board)
     fp = board.FindFootprintByReference(args.reference)
     if fp is None:
         refuse(f"{args.board} has no footprint {args.reference}")
     side = "B" if fp.IsFlipped() else "F"
+    if args.layer != f"{side}.Cu":
+        refuse(f"{args.reference} is on the {side} side, and the keep-out is declared on {args.layer}; its courtyard is on {side}.Cu's side, so the area would keep nothing out from under it")
     courtyard = pcbnew.SHAPE_POLY_SET(fp.GetCourtyard(pcbnew.B_CrtYd if side == "B" else pcbnew.F_CrtYd))
     if courtyard.OutlineCount() != 1 or courtyard.HoleCount(0) != 0:
         refuse(f"{args.reference}'s {side} courtyard is {courtyard.OutlineCount()} outline(s); the keep-out is drawn from one outline with no hole")
@@ -108,8 +120,13 @@ def region(args):
             "clearanceMm": args.pad_row_clearance,
             "bandMm": round(band, 4),
         }
+    if kept.OutlineCount() == 0:
+        refuse(f"{args.reference}'s courtyard less its pad row leaves nothing to keep out (no outline)")
     if kept.OutlineCount() != 1 or kept.HoleCount(0) != 0:
         refuse(f"{args.reference}'s courtyard less its pad row is {kept.OutlineCount()} outline(s); the keep-out is one polygon with no hole")
+    # Exactly zero only: no threshold is stated anywhere for a "too small" keep-out, so none is invented here.
+    if kept.Area() <= 0:
+        refuse(f"{args.reference}'s courtyard less its pad row leaves nothing to keep out (area 0)")
     out["polygon"] = ring(kept, 0)
     out["areaMm2"] = round(kept.Area() / 1e12, 4)
     json.dump(out, sys.stdout)
@@ -124,7 +141,7 @@ def zone_outline(points):
 
 
 def survey(args):
-    board = pcbnew.LoadBoard(args.board)
+    board = load(args.board)
     with open(args.areas, encoding="utf8") as f:
         areas = json.load(f)
     results = []
