@@ -56,7 +56,6 @@
       "name": "usb",
       "side": "F",
       "refs": [
-        "C87",
         "C88",
         "J20",
         "R130",
@@ -65,7 +64,16 @@
         "R133",
         "R134"
       ],
-      "note": "The USB link header J20 (the Seed's USB_DP/USB_DM to the receptacle's io_USB_C_DP/io_USB_C_DM), the CC resistors R130 R131, the shield's R132 and laid-down C87 (G357), and the VBUS sense divider R133 R134 C88. Zone: east of J39's binding line, beside the CC, VBUS and shield columns 16-17 and the USB data columns 28-32."
+      "note": "The USB link header J20 (the Seed's USB_DP/USB_DM to the receptacle's io_USB_C_DP/io_USB_C_DM), the CC resistors R130 R131, the shield's R132, and the VBUS sense divider R133 R134 C88. Zone: east of J39's binding line, beside the CC, VBUS and shield columns 16-17 and the USB data columns 28-32, north of the usb_shield_cap pocket. C87, the shield's laid-down cap (G357), was in this block until G374 gave it its own exclusive block, usb_shield_cap."
+    },
+    {
+      "name": "usb_shield_cap",
+      "side": "F",
+      "exclusive": true,
+      "refs": [
+        "C87"
+      ],
+      "note": "C87 alone, the USB shield's laid-down 12.5 mm 2 kV disc (G357; 13.0 x 18.56 courtyard as the engine reads it). THE OWNER'S G374 (docs/known-gaps.md, 2026-12-18), verbatim: \"Reserve the pocket (Recommended)\", the option \"Give C87 its own zone, the pocket south of J39, which no other part may enter\"; diagnosis docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/diag372.md part B. C87 fits the old usb zone only in the pocket south of J39, turned a quarter (diag372: 22.05 x 15.43 free), and on all eight preview seeds the seeder put a resistor there first, then seated C87 outside its zone. EXCLUSIVE ON F: no part but C87 may overlap the zone, with no zone tolerance (the engine's floorplan.rule_zone_exclusive grades it, .tools/krt/py_placer/placement/seeder.py pose_ok and arm_exclusive_zones refuse a seat in it). Zone: why_each_zone.usb_shield_cap."
     },
     {
       "name": "midi_in",
@@ -123,6 +131,7 @@
   "severity": {
     "zone_containment": "error",
     "zone_side": "error",
+    "zone_exclusive": "error",
     "keepout": "error",
     "decap_distance": "error",
     "must_lock": "error",
@@ -132,12 +141,13 @@
     "block_unresolved": "error"
   },
   "context": {
-    "status": "APPROVED BY THE OWNER in G367 (docs/known-gaps.md) at sha256 5c26e2e4281cef1e0c9a698ddb36244807f4a376ff073ef3bd97ef9b6c69a3d2. THIS REVISION (the owner's G369: this file's text brought into line with G369's part spacing, courtyards may touch, never overlap; no zone or other graded field changed) AWAITS HIS VERDICT. Drafted for plan 4 Task 5 step 1 (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts.md) by the criteria drafter, who runs no layout. REDRAFTED IN ROUND 8 for the owner's G360 (the bus split by function: J38 the 2 x 14 audio socket, J39 the 2 x 32 digital socket, circuits/h7-seed-stack/bus.ts) and G361 (the owner's choice of arrangement 3: J38 along the west edge at the north, J39 along the east edge reaching the south), and the controller's rulings on docs/h7-seed-stack/decisions.md \"Anchors on arrangement 3\". No zone of the earlier rounds is kept: every one was drawn on the old header along the top edge. Kept from them: G315's 2 mm (since replaced by G369: courtyards may touch, never overlap; placement-rules.json separation.part_to_part), G359's heights by courtyard, the decoupling binding's derivation, and the zone-fit refusals. ROUND 11 (the owner's G362 and G363, docs/known-gaps.md; decisions.md \"Task 5 round 11\"): the socket spacing is 20 columns and reading (b) binds, G362: \"~11 mm, 20 cols (Recommended)\".",
+    "status": "APPROVED BY THE OWNER in G367 (docs/known-gaps.md) at sha256 5c26e2e4281cef1e0c9a698ddb36244807f4a376ff073ef3bd97ef9b6c69a3d2. THIS REVISION (the owner's G369: this file's text brought into line with G369's part spacing, courtyards may touch, never overlap; no zone or other graded field changed) AWAITS HIS VERDICT. Drafted for plan 4 Task 5 step 1 (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts.md) by the criteria drafter, who runs no layout. REDRAFTED IN ROUND 8 for the owner's G360 (the bus split by function: J38 the 2 x 14 audio socket, J39 the 2 x 32 digital socket, circuits/h7-seed-stack/bus.ts) and G361 (the owner's choice of arrangement 3: J38 along the west edge at the north, J39 along the east edge reaching the south), and the controller's rulings on docs/h7-seed-stack/decisions.md \"Anchors on arrangement 3\". No zone of the earlier rounds is kept: every one was drawn on the old header along the top edge. Kept from them: G315's 2 mm (since replaced by G369: courtyards may touch, never overlap; placement-rules.json separation.part_to_part), G359's heights by courtyard, the decoupling binding's derivation, and the zone-fit refusals. ROUND 11 (the owner's G362 and G363, docs/known-gaps.md; decisions.md \"Task 5 round 11\"): the socket spacing is 20 columns and reading (b) binds, G362: \"~11 mm, 20 cols (Recommended)\". G374 (THE OWNER'S G374 (docs/known-gaps.md, 2026-12-18), verbatim: \"Reserve the pocket (Recommended)\", the option \"Give C87 its own zone, the pocket south of J39, which no other part may enter\"; diagnosis docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/diag372.md part B): C87 leaves the usb block for its own exclusive block usb_shield_cap, whose zone is the pocket south of J39, and the usb zone ends at that pocket's north edge (outline_derivation.zones, why_each_zone); zone_exclusive is declared at error. This revision of the zones AWAITS HIS VERDICT, with the io board (G374: \"It comes back to you with the io board\").",
     "where_the_blocks_came_from": "The stack's model, not the board: each part by its designator (circuits/h7-seed-stack/drawing/designators.ts STACK_DESIGNATORS) and its board (circuits/h7-seed-stack/layout/model-boards.ts boardRefs). Every part of the board is in exactly one block.",
     "frame": "THE FRAME (circuits/h7-seed-stack/layout/frame.ts, anchors.ts, board-geometry.ts; decisions.md \"Anchors on arrangement 3\"; the owner's G358 and G361 for the header's sides, the controller's rulings in decisions.md \"Anchors on arrangement 3\" for the rest). Every module board shares its west edge and its top edge; its width and depth are its own (board-geometry.ts MODULE_SIZES; envelope.why). What every board shares is the interface: the bus header and the four standoff holes. Its KiCad front (F.Cu) faces AWAY from the panel, so its own frame is the stack frame mirrored in x (frame.ts toBoardFrame, anchors.ts MODULE_FACING). J38, the audio socket (2 x 14), lies along the west edge, pin 1 at (5.81, 3.27); J39, the digital socket (2 x 32), lies parallel to it 20 columns (50.8) east (anchors.ts PART_SPACING_COLUMNS), pin 1 at (56.61, 3.27); both at rotation 0, column 1 at the north, columns running south 2.54 apart (anchors.ts busHeaderPose). Each part's odd pins are on the east row (x 5.81 on J38, 56.61 on J39) and its even pins 2.54 west of them (x 3.27, 54.07); column c is at y = 3.27 + 2.54 (c - 1), so J38 runs y 3.27 to 36.29 and J39 y 3.27 to 82.01 (anchors.ts partPinBoardPoint). The courtyards (KiCad's PinSocket_2x14 / 2x32, 4.31 west, 1.77 east, north and past the last column of pin 1): J38 x 1.5 to 7.58, y 1.5 to 38.06; J39 x 52.3 to 58.38, y 1.5 to 83.78 (anchors.ts partCourtyard). The standoff holes (anchors.ts standoffHoles, between the sockets: a controller ruling, decisions.md \"Anchors on arrangement 3\"): MH1 (13.5, 14), MH2 (46.5, 14), MH3 (46.5, 40), MH4 (13.5, 40), each with a 3.45 courtyard and the 7.0 washer keep-out. Every part sits on F (the face toward the next board); B carries only trimmed leads and the ESQ tails. THE BOARDS STILL CARRY THE OLD 2 x 20 / 2 x 19 STAND-IN FOOTPRINTS at these poses until the page redraws land: the zone-fit test reads the sockets' courtyards from anchors.ts, not from the board.",
     "every_rule_and_severity": {
       "zone_containment": "error - a part outside its zone breaks the requirement its zone states (audio by the audio pins, drivers on the switching side, test pads beside their stage); each zone's reason is in why_each_zone.",
       "zone_side": "error - every part of a module board is on F, the face toward the next board, whose room the 13.6 height limit measures (decisions.md \"Stack frame\", The faces); a part on B would stand in the gap the previous board's parts use.",
+      "zone_exclusive": "error - nothing but C87 in the usb_shield_cap pocket (G374: \"which no other part may enter\"): the pocket is the only place on this board C87 fits its USB zone, so a part there leaves C87 nowhere to go.",
       "keepout": "error - the four derived keep-outs are the standoff holes' 7.0 washers (G312, decisions.md \"Anchors\"); a part there is under a washer or a spacer.",
       "decap_distance": "error - a decoupling cap beyond the engine's 10.0 does not decouple its IC (placement-rules.json proximity.decoupling).",
       "must_lock": "error - an anchor that is not locked can be moved, and a header or standoff off by a pitch makes a stack that will not plug together (plan 4 Review Focus 1).",
@@ -185,6 +195,21 @@
             "mm": 22
           },
           "x1": 1.0,
+          "y1": {
+            "from": "north",
+            "mm": 83.78
+          }
+        },
+        "usb_shield_cap": {
+          "x0": {
+            "from": "west",
+            "mm": 42.32
+          },
+          "y0": {
+            "from": "north",
+            "mm": 83.78
+          },
+          "x1": 1.0,
           "y1": 1.0
         },
         "midi_in": {
@@ -218,7 +243,8 @@
       "why_each_zone": {
         "expression": "x 0 to 42.32, y 0 to 50.42. The expression nets are slow, not switching (bus.ts NET_CLASSES), so the zone may lie on the audio side as well as the digital. WEST OF x 42.32, J39's binding line, because C82 is bound to U17 on VREF_A, which J39 carries (placement-rules.json proximity.decoupling.binding (b)); south to y 50.42, where the MIDI zones begin. THE SPLIT y 50.42 IS A DRAFTER'S CHOICE, the search's: round 8's 60.42 moved 10 north, at which this board packs at 65 x 100 (placement-rules.json board_sizes). U17 is the only IC on VREF_A but the header. J38, MH1, MH4 and MH3's washer stand in it; The standoff holes inside or beside it are obstacles the zone-fit packing kept every courtyard 2.0 from when the zones were drawn (derived at G315's 2.0, kept under G369; the packing now holds them at the rules' part gap).",
         "spare_header": "x 42.32 to 65, y 0 to 22. East of the midline x 29.94; whether it is wholly off the audio side is placement-rules.json separation.audio_from_switching.where_it_binds. East of J39's binding line x 42.32: J21 is no cap, so it may stand by J39, beside its spare and I2C columns (18, 23-25, y 46.45 to 64.23) to the south. Its south edge y 22 is A DRAFTER'S CHOICE, room for J21's 18.8 courtyard, which leaves the rest of the strip to usb.",
-        "usb": "x 42.32 to 65, y 22 to 100. East of the midline x 29.94; whether it is wholly off the audio side is placement-rules.json separation.audio_from_switching.where_it_binds. East of J39's binding line x 42.32, across J39 to the east edge: no bound cap (C87 C88 are exempt), so it may stand by J39, beside the CC, VBUS and shield columns 16-17 (y 41.37 to 43.91) and the USB data columns 28-32 (y 71.85 to 82.01), J39's south end, the farthest from J38. ITS SOUTH BOUND IS THE BOARD'S SOUTH EDGE (envelope.why).",
+        "usb": "x 42.32 to 65, y 22 to 83.78. SOUTH BOUND y 83.78 SINCE G374: the north edge of the usb_shield_cap pocket, so the two zones touch and do not overlap (intent_zone_overlap). THE TEXT BEFORE G374, whose south bound was the board's south edge: x 42.32 to 65, y 22 to 100. East of the midline x 29.94; whether it is wholly off the audio side is placement-rules.json separation.audio_from_switching.where_it_binds. East of J39's binding line x 42.32, across J39 to the east edge: no bound cap (C87 C88 are exempt), so it may stand by J39, beside the CC, VBUS and shield columns 16-17 (y 41.37 to 43.91) and the USB data columns 28-32 (y 71.85 to 82.01), J39's south end, the farthest from J38. ITS SOUTH BOUND IS THE BOARD'S SOUTH EDGE (envelope.why).",
+        "usb_shield_cap": "x 42.32 to 65, y 83.78 to 100: the pocket south of J39, C87's alone (THE OWNER'S G374 (docs/known-gaps.md, 2026-12-18), verbatim: \"Reserve the pocket (Recommended)\", the option \"Give C87 its own zone, the pocket south of J39, which no other part may enter\"; diagnosis docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/diag372.md part B). EACH EDGE'S SOURCE: WEST x 42.32, the usb zone's west edge (J39's binding line, placement-rules.json proximity.decoupling.binding (b)); C87 is exempt, so the line binds it for no decap reason, and the pocket keeps the usb zone's west edge rather than choosing one. NORTH y 83.78, J39's courtyard's south edge (anchors.ts partCourtyard; the engine reads the same 83.78 off the board): an exclusive zone may not overlap J39, which is not its member, by any area (floorplan.rule_zone_exclusive has no tolerance), so this is the northmost edge the pocket can have; C87 itself keeps the placer's --clearance 0.25 (placement-policy.json operations.place) from J39's courtyard, so its courtyard starts at 84.03. EAST and SOUTH, the board's edges (x1 1.0, y1 1.0, the usb zone's own), less the seeder's 0.5 board-edge clearance (place_seed's log: \"edge 0.5 (board constraint)\"): usable to x 64.5, y 99.5. ROOM: 99.5 - 84.03 = 15.47 deep for C87's 13.0 courtyard side turned a quarter, 22.18 wide (42.32 to 64.5) for its 18.56; no figure was chosen. COST, stated: as an exclusive zone with no tolerance, it also takes from its neighbours the 0.5 zone tolerance they had across its edges (a usb part may not reach south of 83.78 there, nor a midi_out part east of 42.32 south of 83.78), and the usb parts lose the room south of J39 that the seeder gave a resistor on the preview seeds.",
         "midi_in": "x 0 to 10, y 50.42 to 100. South of y 50.42 (THE SPLIT y 50.42 IS A DRAFTER'S CHOICE, the search's: round 8's 60.42 moved 10 north, at which this board packs at 65 x 100 (placement-rules.json board_sizes).) Whether it is off the audio side is placement-rules.json separation.audio_from_switching.where_it_binds. West of J39's binding line x 42.32: C86 is bound to U19 on V_MIDI, which J39 carries (placement-rules.json proximity.decoupling.binding (b)). midi_in and midi_out are 10 apart in x (10 to 20), the 10.0 that binds each decoupling cap to its own IC (placement-rules.json proximity.decoupling.binding (a)). WEST OF midi_out, NOT SWAPPED (the coordinator's ruling, round 11): A COST, stated: the zone is 44.07 from J39's MIDI columns 19-21 (placement-rules.json midi_opto.distance_to_the_bus). ITS SOUTH BOUND IS THE BOARD'S SOUTH EDGE (envelope.why).",
         "midi_out": "x 20 to 42.32, y 50.42 to 100. South of y 50.42 (THE SPLIT y 50.42 IS A DRAFTER'S CHOICE, the search's: round 8's 60.42 moved 10 north, at which this board packs at 65 x 100 (placement-rules.json board_sizes).) Whether it is off the audio side is placement-rules.json separation.audio_from_switching.where_it_binds. West of J39's binding line x 42.32: C85 is bound to U18 on V_MIDI (placement-rules.json proximity.decoupling.binding (b)). midi_in and midi_out are 10 apart in x (10 to 20) (placement-rules.json proximity.decoupling.binding (a)). ITS SOUTH BOUND IS THE BOARD'S SOUTH EDGE (envelope.why)."
       }

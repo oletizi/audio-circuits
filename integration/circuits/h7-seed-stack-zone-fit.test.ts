@@ -258,6 +258,38 @@ describe("every zone holds its parts at the placer's gap (G369's rule 0; the pla
   }
 })
 
+/**
+ * G374 (docs/known-gaps.md; diag372.md part B): io's C87 has its own exclusive block, usb_shield_cap, the pocket south of
+ * J39, and the usb zone ends at the pocket's north edge, J39's courtyard's south edge (y 83.78). The generic check above
+ * packs both zones; this one states the shape the decision depends on, and its negative control shows the pocket is the
+ * only place in the old usb zone C87 fits: put back into the usb zone as it now stands, C87 is left unplaced.
+ */
+describe("G374: io's C87 alone in the pocket south of J39, and the usb zone without it", () => {
+  test("usb_shield_cap holds C87 alone, at J39's courtyard's south edge, and packs; the usb zone packs the other USB parts", () => {
+    const b = loadBoard("io", intentOf("io"))
+    const pocket = b.zones.find((z) => z.name === "usb_shield_cap")
+    const usb = b.zones.find((z) => z.name === "usb")
+    if (pocket === undefined || usb === undefined) throw new Error("io has no usb_shield_cap or no usb zone")
+    const [, , , j39South] = partCourtyard(J39)
+    expect(j39South).toBe(83.78)
+    expect(pocket.rect).toEqual({ x0: 42.32, y0: j39South, x1: 65, y1: 100 })
+    expect(usb.rect).toEqual({ x0: 42.32, y0: 22, x1: 65, y1: j39South })
+    expect(pocket.refs).toEqual(["C87"])
+    expect(usb.refs).not.toContain("C87")
+    expect(pack(pocket, b, CHECK_GAP)).toEqual([])
+    expect(pack(usb, b, CHECK_GAP)).toEqual([])
+  }, 120_000)
+
+  test("NEGATIVE CONTROL: C87 moved back into the usb zone as it now stands (south edge 83.78) is left unplaced", () => {
+    const b = loadBoard("io", intentOf("io"))
+    const usb = b.zones.find((z) => z.name === "usb")
+    if (usb === undefined) throw new Error("io has no usb zone")
+    const without = b.zones.filter((z) => z.name !== "usb_shield_cap")
+    const withC87: Zone = { ...usb, refs: [...usb.refs, "C87"] }
+    expect(pack(withC87, { ...b, zones: without.map((z) => (z.name === "usb" ? withC87 : z)) }, CHECK_GAP)).toContain("C87")
+  }, 120_000)
+})
+
 /** Packs audio-out's seed_coupling strip with its south edge cut from 66 to 40 (J38's courtyard ends at 38.06) at `gap`: the refs left unplaced. */
 function cutStripMissed(gap: number): readonly string[] {
   const text = fs.readFileSync(intentOf("audio_out"), "utf8")
