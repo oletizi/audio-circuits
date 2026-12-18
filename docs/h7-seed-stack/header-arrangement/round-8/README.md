@@ -55,6 +55,7 @@ audio boards).
 - **a** is round 8's zones. The audio boards' zones lie west of J39's courtyard at any depth. The switching boards'
   audio zones lie in round 8's rectangle, x <= the midline and y <= Ya.
 - **b** is as a, but every audio-board zone is held west of J39's binding line, the line 11.75 from its pad centres.
+  The owner chose it in G362 (round 11), at 20 columns; the committed intents are its zones.
 - **c** uses the true audio side: the points at least as near J38's pin field as J39's (S4). Every audio zone is drawn
   into it and every switching zone is pushed off it. On the audio boards this cannot fit at 19 to 26 columns. Their
   parts, each courtyard grown 1.0 a side, need 2,997 mm2 (audio in) and 3,161 mm2 (audio out). The side, dilated 1.0
@@ -86,6 +87,9 @@ reach.
 | `choose.py`, `results/chosen.json` | Round 8: the zones at the chosen sizes, and the one-mm-smaller check |
 | `gen12.py` | Round 8: wrote the six `floorplan-intent.json` from `results/chosen.json`. A RECORD: later rounds edited the same text, so re-running it would undo them |
 | `rules12.py`, `rules9.py`, `seed9.py`, `side9.py`, `sizes9.py`, `fix10.py` | The text edits to `placement-rules.json` and the intents in rounds 8 and 9, as run. RECORDS, not tools |
+| `round11.py`, `rules11.py` | Round 11 (the owner's G362 and G363): the audio, I/O and Seed intents moved to the search's zones at 20 columns and the Seed at J1 (36, 51, 180), and the text of `placement-rules.json` to match. RECORDS: each refuses to run twice |
+| `seed11.ts`, `results/seed-round11.txt` | Round 11: the Seed's sockets, volumes and pins at the committed `SEED_J1`, by the bench's own functions |
+| `exposure11.py`, `results/exposure-20-round11.txt` | Round 11: `exposure.py`'s measures on the round-11 zones, and the MIDI zones to J39's MIDI columns |
 
 The round-8 sweep rows quoted in `placement-rules.json` before round 9 were produced at 3 mm width steps for most
 spacings (1 mm at 19 and 20) by an earlier version of `zones.py`. `results/sweep-*.jsonl` replaces them: every

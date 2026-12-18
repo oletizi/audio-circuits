@@ -1113,3 +1113,47 @@ re-checked when the anchors are re-set, and recorded here then.
 - **Heights (G359).** The 13.6 limit binds where y is less than the deepest other module board's depth
   (`placement-rules.json` heights.where_it_binds). The heights census still checks every part everywhere, which is the
   stricter case. Taller standoffs and socket extenders are the owner's remedy, adopted by none yet.
+
+### Task 5 round 11 (the owner's G362 and G363; the coordinator's rulings; applied by the criteria drafter)
+
+The owner's words are quoted from `docs/known-gaps.md`. Everything else here is the coordinator's ruling or the
+drafter's choice, and says which.
+
+- **The socket spacing is 20 columns, and reading (b) binds: the owner's G362.** Asked *"How far should the audio
+  boards' audio parts be kept from J39's switching pins (USB, switched supplies, MIDI, relay)? This sets the gap between
+  the two sockets. The areas are the six boards' total."*, he chose *"~11 mm, 20 cols (Recommended)"*. So
+  `PART_SPACING_COLUMNS` stays 20 (`anchors.ts`; J39 pin 1 at (56.61, 3.27), not the 46.45 that "Anchors on arrangement
+  3" gives for the old 16). Every zone of the audio boards is held west of J39's binding line, x 42.32, 11.75 from its
+  pad centres; with the 0.5 zone tolerance no courtyard comes nearer than 11.25. Cost if wrong: the audio boards are
+  deeper than reading (a) needs (95 and 101 against 88 and 90).
+- **The binding line is a check, not prose** (the coordinator's ruling). `placement-rules.json`
+  `separation.audio_from_switching.audio_boards` carries the figure (11.75) and the boards. The zone-fit test reads it
+  and refuses any audio-board zone nearer than that to J39's pad centres (`anchors.ts partPinBoardPoint`). Its negative
+  control moves audio in's `input_stage` to x 45 and is refused at 9.07. Cost if wrong: none to the boards; a rule that
+  was only prose before.
+- **The audio boards take the search's reading-(b) zones at 20 columns** (the coordinator's ruling; the zones are the
+  drafter's search, `docs/h7-seed-stack/header-arrangement/round-8/results/sweep-19-20.jsonl`). Audio in is 60 x 95:
+  `input_filter` beside J38, `input_stage` (U4) north between the binding lines, `level_stage` (U5, with round 8's
+  `level_output` merged in) south. Audio out is 60 x 101: `seed_coupling`, `level_stage` (U6) north, `output_stage` (U7,
+  with `output_bias` merged in) south. Each stage pair is 10.0 apart. Cost if wrong: audio in's level-stage outputs
+  start 40.03 from J38's SEED_AUDIO_IN columns, against 30.39 in round 8.
+- **I/O is 65 x 100: the owner's G363.** Asked *"With the sockets 20 columns apart, the io board's parts don't fit in
+  any searched shape if J39 sits on its east edge. Its least is 65 × 100, which puts about 6.6 mm of board (the spare
+  header and part of the USB circuit) east of J39. Is the io board extending past J39 acceptable?"*, he chose *"Yes, 65
+  wide (Recommended)"*. J39's courtyard ends 6.62 in from the board's east edge, and G361's "J39 along the east edge" does
+  not bind this board. Its zones are the search's at 20: round 8's, with the expression / MIDI split moved from y 60.42
+  to 50.42. Cost if wrong: the I/O board is 5 mm wider than the header needs.
+- **MIDI is not swapped** (the coordinator's ruling on N5). The swap would put more MIDI area on the audio side. The cost
+  is kept on record: `midi_in` is 44.07 from J39's MIDI columns 19-21 (44.53 on round 8's zones), and `midi_out` is
+  11.75 from them (`placement-rules.json` `midi_opto.distance_to_the_bus`).
+- **The Seed faces south: the owner's G363.** Asked *"Which way should the Seed face on its board? ..."*, he chose
+  *"Rotation 180, plug south (Recommended)"*. `SEED_J1` is (36, 51, 180), the search's least at that rotation, and J2 is at
+  (20.76, 2.74, 0) by `benchSocketPoses`. Three things follow from it, and the drafter chose how each is drawn:
+  - The `seed` zone now holds the Seed's plan, its sockets' courtyards and the plug's plan: x 18.5 to 38, y 0.5 to 89. It
+    is exclusive, so no part stands under the plug. Its south bound is what refuses the board one mm shallower.
+  - `seed_side` is x 38 to 52.3, y 44 to 79, every point of it within the bench's 30 mm of the Seed.
+  - The volumes in `seed.access` are recomputed by `benchSeedVolumes`.
+  How a USB cable reaches the plug stays OPEN (`seed.access.cable_from_behind`). Cost if wrong: the USB runs are about
+  13 mm longer than at rotation 0 (49.11 to 52.70).
+- **Boards regenerated.** `make pcb-geometry` was run on all six boards. Power and bypass came out unchanged. The four
+  `.kicad_pcb` that moved are committed. Every `.kicad_dru` still matches the rules, unchanged.
