@@ -26,7 +26,8 @@
  * and the holes are the board's, so a board whose outline or holes are not where board-geometry.ts puts them is refused
  * by the resolver here (run `make pcb-geometry` in the board's directory).
  *
- * AND IT SETS EACH BOARD'S SIZE (G358, G361: each board sized to its own parts). Each board's width and depth,
+ * AND IT SETS EACH BOARD'S SIZE (the owner's G358, each board sized to its own parts; per-board on arrangement 3 by
+ * controller ruling, decisions.md "Anchors on arrangement 3"). Each board's width and depth,
  * circuits/h7-seed-stack/layout/board-geometry.ts MODULE_SIZES, is the least whole-mm area at or above MIN_WIDTH x MIN_DEPTH
  * that the drafter's search found this packing to pack every zone at (placement-rules.json board_sizes, which records
  * the search). The first describe shows it packs at that size; the second resolves a scratch copy of each board one mm shallower (each board deeper than MIN_DEPTH) and one mm
@@ -278,9 +279,9 @@ function failsSmaller(board: LaidOutBoard, by: "depth" | "width"): void {
     } catch (e) {
       // A zone fixed by an anchor (the Seed's plan, from its locked sockets) that no longer fits the smaller outline is
       // refused by the resolver, naming the bound: that is this board failing one mm smaller, for the anchor's reason.
-      // Any other error is not, and is rethrown.
+      // Only the Seed board's seed zone is such a zone; any other error, or this one on another zone, is rethrown.
       const message = e instanceof Error ? e.message : String(e)
-      if (!/is outside the outline/.test(message)) throw e
+      if (!(board === "seed" && /zones\.seed\.[xy][01]: [\d.]+ mm in from the \w+ edge is outside the outline/.test(message))) throw e
       console.log(`${board} one mm less in ${by}: refused, ${message}`)
       return
     }
@@ -294,7 +295,7 @@ function failsSmaller(board: LaidOutBoard, by: "depth" | "width"): void {
   }
 }
 
-describe("each board's size is the least at which its zones pack (G358, G361)", () => {
+describe("each board's size is the least at which its zones pack (G358)", () => {
   const deeper = LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].depth > Math.ceil(MIN_DEPTH))
   const wider = LAID_OUT_BOARDS.filter((b) => MODULE_SIZES[b].width > Math.ceil(MIN_WIDTH))
   // refuses to be empty: with every board at the least size this block would test nothing and still read as a pass

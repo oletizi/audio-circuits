@@ -19,6 +19,8 @@
  * - BESIDE ITS OWN IC inside its zone: neither rule names it.
  * NEGATIVE CONTROL: with level_stage's west edge moved to x 12 in a copy of the audio-in intent, the boundary case's cap
  * tethers to J38 and decap_distance is silent, so the boundary assertion fails there.
+ * And with io's midi_out east edge moved from J39's binding line (x 42.32) to x 47, C85's boundary case tethers to J39
+ * and decap_distance is silent (round 9, N1).
  * THE HEADER IS THE BOARD'S: the engine tethers to the J38 / J39 footprints on the board, so this test means what it says
  * only on boards carrying the 2 x 14 / 2 x 32 parts at the anchors' poses (the page redraws, G360).
  * The parked parts make every grade fail on other parts; only lines naming the moved cap are read.
@@ -177,6 +179,27 @@ test("NEGATIVE CONTROL: level_stage's west edge moved to x 12, the boundary case
     const intent = path.join(tmp, "floorplan-intent.json")
     fs.writeFileSync(intent, moved)
     expect(zoneOf("audio_in", intent, "level_stage")[0]).toBe(12)
+    const edge = gradeLines(c, boundaryAt(c, intent), c.icFar, intent)
+    expect(rule(edge, "zone_containment")).toEqual([])
+    expect(rule(edge, "decap_distance")).toEqual([])
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+}, 180_000)
+
+test("NEGATIVE CONTROL (round 9, N1): midi_out's east edge moved from J39's binding line x 42.32 to x 47, the boundary case's C85 tethers to J39 and decap_distance is silent", () => {
+  // At x1 47 the cap's courtyard reaches 47.49, its pad centroid about 44.7, 8.8 from J39's engine box (x 53.57): the
+  // engine takes J39 (V_MIDI, column 14) for its IC and passes it, with U18 far off. At 42.32 the same case is reported.
+  const c = CASES.find((k) => k.cap === "C85")
+  if (c === undefined) throw new Error("no C85 case")
+  const text = fs.readFileSync(intentOf("io"), "utf8")
+  const moved = text.replace(/("midi_out": \{\s*"x0": \{[^}]*\},\s*"y0": \{[^}]*\},\s*"x1": \{\s*"from": "west",\s*"mm": )42\.32/, "$147.0")
+  expect(moved).not.toBe(text)
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-binding-moved-"))
+  try {
+    const intent = path.join(tmp, "floorplan-intent.json")
+    fs.writeFileSync(intent, moved)
+    expect(zoneOf("io", intent, "midi_out")[2]).toBe(47)
     const edge = gradeLines(c, boundaryAt(c, intent), c.icFar, intent)
     expect(rule(edge, "zone_containment")).toEqual([])
     expect(rule(edge, "decap_distance")).toEqual([])
