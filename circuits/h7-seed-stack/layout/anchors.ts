@@ -58,14 +58,16 @@ export const HEADER_EDGE_INSET: Cited<number> = {
 }
 
 /**
- * Controller ruling (G361), PROVISIONAL: the columns from J38's pin column to J39's, across the board (16 x 2.54 =
- * 40.64), on the 2.54 grid so the two parts read as one 0.1 in field. It puts J39's courtyard about where the drawing
- * the owner chose put it (40, arrangement 3). The one-zone measurement's least total lay at a narrower spacing (28),
- * where several boards reach the rails; the spacing is settled by the Task 5 zoned fit, as the least total area.
+ * The columns from J38's pin column to J39's, across the board (20 x 2.54 = 50.8), on the 2.54 grid so the two parts read
+ * as one 0.1 in field. PROPOSED by the Task 5 criteria drafter (round 8), for the controller to lock: the spacing at which
+ * the six boards' ZONED fit has the least total area (integration/circuits/h7-seed-stack-zone-fit.test.ts packing; the
+ * sweep over 13 to 23 columns is placement-rules.json board_sizes.socket_spacing). It replaced the provisional 16 from
+ * the one-zone measurement, which is a lower bound: at 16 the power board's VMID buffer has no room on the audio side and
+ * the audio boards do not pack up to the rails.
  */
 export const PART_SPACING_COLUMNS: Cited<number> = {
-  value: 16,
-  source: "controller ruling (G361, provisional): J39 about where arrangement 3's drawing put it; settled by the Task 5 zoned fit",
+  value: 20,
+  source: "Task 5 criteria drafter, round 8 (proposed): the least total area of the six boards' zoned fit over 13 to 23 columns (placement-rules.json board_sizes.socket_spacing)",
 }
 
 /** The header's footprint courtyard about pin 1, read from the KiCad library's PinSocket_2xNN_P2.54mm_Vertical (rotation 0: columns run +y, the even row at -x). */

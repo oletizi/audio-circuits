@@ -38,13 +38,14 @@ function circumscribed(cx: number, cy: number, r: number): readonly GeometryPoin
 }
 
 /**
- * Controller ruling (G361; decisions.md, "Anchors on arrangement 3"), PROVISIONAL: the Seed board's sockets. J1's pose is
- * the least-area pose the arrangement measurement found on the anchors' own figures
- * (docs/h7-seed-stack/header-arrangement/measurement/seed8.ts): clear of the header by G315's 2.0, of the washers, with
- * the Seed's USB plug reaching the north edge. J2 follows by the bench's own `benchSocketPoses`, and the pair is held
- * by `checkBenchSocketPair` before anything is returned. The Task 5 rulings' earlier pose was on the old header.
+ * The Seed board's sockets, PROPOSED by the Task 5 criteria drafter (round 8), for the controller to lock: J1's pose is the
+ * least-area pose on the anchors at PART_SPACING_COLUMNS 20, found by the arrangement measurement's search
+ * (docs/h7-seed-stack/header-arrangement/measurement/seed8.ts, re-run on these figures): rotation 0, the Seed between the
+ * two sockets, clear of the header by G315's 2.0 and of the washers, its USB plug reaching the north edge between MH1 and
+ * MH2. J2 follows by the bench's own `benchSocketPoses`, and the pair is held by `checkBenchSocketPair` before anything is
+ * returned (placement-rules.json seed.pose).
  */
-export const SEED_J1 = { x: 52.0, y: 38.0, rotation: 0, side: "top" } as const
+export const SEED_J1 = { x: 21.0, y: 38.0, rotation: 0, side: "top" } as const
 
 function seedSockets(): readonly AnchorPose[] {
   const pair = benchSocketPoses(SEED_J1)
@@ -53,17 +54,19 @@ function seedSockets(): readonly AnchorPose[] {
 }
 
 /**
- * Each board's width and depth (G358, G361), PROVISIONAL: the least whole mm the arrangement measurement packed every
- * part in, as ONE zone (docs/h7-seed-stack/header-arrangement/measurement/, re-run on these anchors' figures). They are
- * lower bounds: the Task 5 zones, redrafted on this header, set the sizes and replace these.
+ * Each board's width and depth (G358, G361): the least whole-mm area at which every zone of its floorplan-intent.json packs
+ * in integration/circuits/h7-seed-stack-zone-fit.test.ts, which shows each board failing one mm smaller in depth (and in
+ * width where it is wider than MIN_WIDTH). Set by the Task 5 criteria drafter, round 8 (placement-rules.json board_sizes),
+ * from the zones on this header; a zone redrawn changes its board's size and the test says so. The Seed board's is the
+ * Seed's pose (SEED_J1) and the header: its two test pads pack at it.
  */
 export const MODULE_SIZES: Readonly<Record<LaidOutBoard, { readonly width: number; readonly depth: number }>> = {
-  power: { width: 50, depth: 86 },
-  bypass: { width: 50, depth: 86 },
-  audio_in: { width: 50, depth: 89 },
-  audio_out: { width: 50, depth: 92 },
-  io: { width: 54, depth: 96 },
-  seed: { width: 70, depth: 89 },
+  power: { width: 60, depth: 105 },
+  bypass: { width: 60, depth: 86 },
+  audio_in: { width: 60, depth: 88 },
+  audio_out: { width: 60, depth: 90 },
+  io: { width: 65, depth: 106 },
+  seed: { width: 60, depth: 89 },
 }
 
 /** One module board's geometry. Every board's is the same but the Seed board's, which also locks the Seed's sockets. */
