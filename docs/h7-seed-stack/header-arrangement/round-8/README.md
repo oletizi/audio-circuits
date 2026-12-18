@@ -17,7 +17,8 @@ Run everything from this directory. You need `bun` on the PATH (`~/.bun/bin`) an
 
 ```
 bun cy.ts                       # every part's courtyard from the committed boards -> cy.json (sizes only)
-python3 sweep.py 19 20 > results/sweep-19-20.jsonl     # one process per pair of spacings; about 10-20 min each
+python3 sweep.py 19 20 >> results/sweep-19-20.jsonl    # one process per pair of spacings; about 10-20 min each;
+                                                       # jobs already in results/ are skipped (the round-9 run stopped once and was resumed)
 python3 table.py > results/table.md
 bun seedposes.ts 20 19 > results/seed-poses.jsonl     # S7
 python3 exposure.py > results/exposure-20.txt          # S4, N5
@@ -74,9 +75,10 @@ reach.
 | `results/seed-round8.txt` | Round 8: the least Seed board per spacing (the arrangement measurement's `seed8.ts`, rotation scored, first-found tie) |
 | `exposure.py`, `results/exposure-20.txt` | Round 9: each committed zone against the true audio side and J39's switching pads (S4, N5) |
 | `sidearea.py`, `results/side-area.txt` | Round 9: the area bound for reading c |
+| `results/audio-c-wide.txt` | Round 9: reading c on the audio boards at 28 to 38 columns (first fit at 36) |
 | `choose.py`, `results/chosen.json` | Round 8: the zones at the chosen sizes, and the one-mm-smaller check |
 | `gen12.py` | Round 8: wrote the six `floorplan-intent.json` from `results/chosen.json`. A RECORD: later rounds edited the same text, so re-running it would undo them |
-| `rules12.py`, `rules9.py`, `seed9.py`, `side9.py` | The text edits to `placement-rules.json` and the intents in rounds 8 and 9, as run. RECORDS, not tools |
+| `rules12.py`, `rules9.py`, `seed9.py`, `side9.py`, `sizes9.py` | The text edits to `placement-rules.json` and the intents in rounds 8 and 9, as run. RECORDS, not tools |
 
 The round-8 sweep rows quoted in `placement-rules.json` before round 9 were produced at 3 mm width steps for most
 spacings (1 mm at 19 and 20) by an earlier version of `zones.py`. `results/sweep-*.jsonl` replaces them: every
