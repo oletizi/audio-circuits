@@ -1124,7 +1124,10 @@ drafter's choice, and says which.
   the two sockets. The areas are the six boards' total."*, he chose *"~11 mm, 20 cols (Recommended)"*. So
   `PART_SPACING_COLUMNS` stays 20 (`anchors.ts`; J39 pin 1 at (56.61, 3.27), not the 46.45 that "Anchors on arrangement
   3" gives for the old 16). Every zone of the audio boards is held west of J39's binding line, x 42.32, 11.75 from its
-  pad centres; with the 0.5 zone tolerance no courtyard comes nearer than 11.25. Cost if wrong: the audio boards are
+  pad centres; with the 0.5 zone tolerance no courtyard comes nearer than 11.25 to J39's pad centres, about 10.40 to
+  the pads' copper (1.7 mm pads). The options were put to the owner on mixed bases: the chosen one was stated to pad
+  centres, while "~3 mm" was stated to copper (3.77 to centres). The coordinator tells the owner; it is not re-asked.
+  Cost if wrong: the audio boards are
   deeper than reading (a) needs (95 and 101 against 88 and 90).
 - **The binding line is a check, not prose** (the coordinator's ruling). `placement-rules.json`
   `separation.audio_from_switching.audio_boards` carries the figure (11.75) and the boards. The zone-fit test reads it
@@ -1136,7 +1139,9 @@ drafter's choice, and says which.
   `input_filter` beside J38, `input_stage` (U4) north between the binding lines, `level_stage` (U5, with round 8's
   `level_output` merged in) south. Audio out is 60 x 101: `seed_coupling`, `level_stage` (U6) north, `output_stage` (U7,
   with `output_bias` merged in) south. Each stage pair is 10.0 apart. Cost if wrong: audio in's level-stage outputs
-  start 40.03 from J38's SEED_AUDIO_IN columns, against 30.39 in round 8.
+  start 40.03 from J38's SEED_AUDIO_IN columns, against 30.39 in round 8, so U5's outputs run about 40 mm north to J38
+  through `input_filter` or `input_stage`; and `input_filter` (FX_IN, x 0 to 17.56, y 0 to 56) now shares its y 56 edge
+  with `level_stage`, which drives SEED_AUDIO_IN.
 - **I/O is 65 x 100: the owner's G363.** Asked *"With the sockets 20 columns apart, the io board's parts don't fit in
   any searched shape if J39 sits on its east edge. Its least is 65 × 100, which puts about 6.6 mm of board (the spare
   header and part of the USB circuit) east of J39. Is the io board extending past J39 acceptable?"*, he chose *"Yes, 65
