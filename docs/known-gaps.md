@@ -5861,3 +5861,25 @@ the proposal being (1) the policy allows the router's via penalty at 1500, the h
 runner records each candidate's via count, and among candidates passing every check the one with the fewest vias goes
 to him; (3) both go into one revision with the G370 keep-out, reviewed, then all six boards re-run. The owner answered,
 verbatim: *"yes"*.
+
+### G372 - OWNER VERDICT, 2026-12-18: the preview layouts of power, audio-in, audio-out and bypass; the seed board's 33 vias are excessive
+
+Shown, one message per board carrying only *"What is your verdict on this layout of the <board> board (candidate N)?"*,
+the passing candidate with the fewest vias (G371) from preview runs (G366) of seeds 1-8 under the G369-G371 revision,
+which he had NOT yet approved (each run bound an uncommitted "PREVIEW - NOT AN APPROVAL" record; the committed
+APPROVAL.md files still bind G367). io had no passing candidate and was not shown. The runs are gitignored; copies are
+kept at /tmp/claude-1000/s/287322337281/scratchpad/shown372/.
+
+| board | candidate | vias | run.json sha256 | final board sha256 |
+| --- | --- | --- | --- | --- |
+| power | 1 | 0 | `2eac1c776d9b8d02...` | `d7259cc74c6b5dba...` |
+| audio-in | 8 | 3 | `807cbf64df061b59...` | `9ba883332113df12...` |
+| audio-out | 6 | 2 | `2698fc74bd5f7972...` | `e533abe218987c7f...` |
+| bypass | 1 | 0 | `9800c7f3a24415cc...` | `c88196e28d0071c1...` |
+| seed | 5 | 33 | `14ea094789060cc8...` | `1efd16c16e16a6eb...` |
+
+The owner's words, verbatim: *"All the boards except the seed board look good. I think 33 vias on the seed board is
+excessive."*
+
+Not yet bound: these are verdicts on layouts made under criteria he has not approved, so no LAYOUT-APPROVAL.md is
+written until the revision's criteria are approved and the candidates' inputs are checked against them by sha256.
