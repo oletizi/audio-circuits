@@ -72,11 +72,13 @@ test("the bench's and pt2399-core's argv are unchanged; of the stack, only a boa
     expect(effectiveRouteFlags(path.join(REPO, policy), board)).toMatchObject({ perBoard: false, wholeBoard: [] })
   }
   const stackPolicy = path.join(REPO, "drafted/h7-seed-stack/layout-criteria/placement-policy.json")
-  for (const b of ["power", "bypass", "audio-in", "audio-out", "io"]) {
+  for (const b of ["power", "bypass", "audio-in", "audio-out"]) {
     expect(effectiveRouteFlags(stackPolicy, `h7-seed-stack-${b}`)).toEqual({ board: `h7-seed-stack-${b}`, perBoard: false, required: ["--via-cost", "1500"], wholeBoard: [] })
   }
-  // G376 (d06abaf7): the seed board alone, 15000 on every pass and the 0.05 grid on its whole-board pass.
+  // G376 (d06abaf7): the seed board, 15000 on every pass and the 0.05 grid on its whole-board pass.
   expect(effectiveRouteFlags(stackPolicy, "h7-seed-stack-seed")).toEqual({ board: "h7-seed-stack-seed", perBoard: true, required: ["--via-cost", "15000"], wholeBoard: ["--grid-step", "0.05"] })
+  // G378: the io board, as a trial, with G376's settings.
+  expect(effectiveRouteFlags(stackPolicy, "h7-seed-stack-io")).toEqual({ board: "h7-seed-stack-io", perBoard: true, required: ["--via-cost", "15000"], wholeBoard: ["--grid-step", "0.05"] })
 })
 
 test("a malformed per-board entry refuses the run at preflight, before anything is placed", () => {
