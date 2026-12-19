@@ -21,6 +21,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { loadPcbBoardConfig, type PcbBoardConfig } from "./board-config.ts"
 import { grade } from "./grade-cli.ts"
+import { requiredRulesFor, requiredRulesHeld } from "./required-rules.ts"
 import { panelFor } from "./run-stage.ts"
 
 export interface Predicate {
@@ -139,10 +140,16 @@ export async function policyHolds(boardPath: string, config: PcbBoardConfig, rep
     throw new Error(`${config.dir}/pcb-board.json declares no policy, intent or rules; the policy check grades against the approved intent and applies the approved predicate, and none is defaulted`)
   }
   const predicate = acceptancePredicate(JSON.parse(fs.readFileSync(config.policy, "utf8")), config.policy)
+  // The board's named required rules (./required-rules.ts) are read from the grader's own --json findings, which the
+  // policy's check-intent operation allows ("Reporting only").
+  const required = requiredRulesFor(config.policy, config.basename)
   const outDir = path.join(path.dirname(boardPath), "policy-grade")
-  const result = grade(repoRoot, boardPath, config.intent, config.rules, outDir, [], await panelFor(config, boardPath))
+  const findings = path.join(outDir, "findings.json")
+  const result = grade(repoRoot, boardPath, config.intent, config.rules, outDir, ["--json", findings], await panelFor(config, boardPath))
   fs.writeFileSync(path.join(outDir, "grade.log"), result.output)
-  return applyPredicate(predicate, result, result.resolved, boardPath)
+  const applied = applyPredicate(predicate, result, result.resolved, boardPath)
+  const named = requiredRulesHeld(required, findings)
+  return named.length === 0 ? applied : { ...applied, status: "fail", reasons: [...applied.reasons, ...named] }
 }
 
 if (import.meta.main) {
