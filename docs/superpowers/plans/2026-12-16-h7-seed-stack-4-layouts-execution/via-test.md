@@ -12,7 +12,7 @@ was written; the run was still going.
 | --- | --- | --- | --- | --- | --- | --- |
 | bypass 1 | 12 | 15 | 10 | 5 | 2 | 0 |
 | bypass 2 | 13 | 15 | 12 | 5 | 3 | 0 |
-| bypass 3 | 14 | 16 | 9 | 7 | - | 0 |
+| bypass 3 | 14 | 16 | 9 | 7 | 2 | 0 |
 | bypass 4 | 10 | 13 | 9 | 6 | 3 | 0 |
 | seed 1 | 88 | 100 | 71 | 53 | 57 (fails: DRC, connectivity) | 33 |
 | seed 2 | 97 | 106 (fails) | 83 | 61 | 40 | 39 |
@@ -26,3 +26,13 @@ pad, so a connection needs a via only where its crossings force it to change lay
 crossing graph (straight lines between pads, and the routed paths) gives 12 to 14 connections that must change layer
 at least once, if B.Cu is free for signals; it is not free (it carries the ground pour), so the true floor is somewhat
 higher. The candidates shown to the owner carry 82 to 120.
+
+**Completed 2026-12-18** (the agent's full report: `via-test/results.md`). The missing cell (bypass 3 at 600) is 2,
+passing. Two findings the partial table did not show:
+
+- **The B.Cu ground pour splits into 2-3 regions on the seed board at most via costs of 300 and above** (bypass stays at
+  one region). The runner's pour check sets no threshold (G314), so it passes a split pour; the connectivity checks
+  pass because every GND pad is still reached. Whether a split pour is acceptable is not decided by any criterion. The
+  G376 seed settings must be read for this too: `seed-vias/table-final.md` carries each cell's pour area and island count.
+- **Back-copper track rises with the via cost** (seed about 430 mm at 75, 770-900 mm at 1500), which is what takes the
+  pour's area.
