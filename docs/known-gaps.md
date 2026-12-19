@@ -5906,3 +5906,14 @@ limit is 10). How should C87 be fixed?"*, with *"Reserve the pocket (Recommended
 pocket south of J39, which no other part may enter. A change to io's zone file only, so your verdicts on the other four
 boards are untouched. It comes back to you with the io board."*), *"Fix the placer"* and *"Enlarge the zone"*. The owner
 chose, verbatim: *"Reserve the pocket (Recommended)"*. C86 was not decided by this answer.
+
+### G375 - OWNER DECISION, 2026-12-18: io's U19 and C86 get a zone of their own inside MIDI-in, at most 17.14 mm tall
+
+Evidence: docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/g374-scratch.md. Asked, verbatim: *"io
+board, C86 (the decoupling capacitor for opto-isolator U19): U19 fills the full 10 mm width of its MIDI-in zone, so C86
+can only sit above or below it, and nothing stops the placer moving it far away. With C87 now in its own pocket, C86
+ends up 13.5–20.5 mm from U19 on 6 of 8 trial placements; the limit is 10 mm. How should C86 be kept within 10 mm?"*,
+with *"U19+C86 own zone (Recommended)"* (*"Give U19 and C86 a zone of their own inside MIDI-in, at most 17.14 mm tall,
+so they can never be more than 10 mm apart. The rest of MIDI-in goes to the other three parts. I'd put the pair at the
+north end, toward J39's MIDI pins; that position is my choice and comes back to you with the board."*), *"Widen
+MIDI-in"* and *"Fix their positions"*. The owner chose, verbatim: *"U19+C86 own zone (Recommended)"*.
