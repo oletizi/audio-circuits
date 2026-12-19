@@ -16,7 +16,10 @@ afterAll(cleanUpTempScratch)
 const TIE = "PROPOSED by the drafter, not the owner's, needing his acceptance: among passing candidates with the same fewest via count, the one with the lowest seed. A tie-break by seed carries no judgement of the layouts; it only makes the choice reproducible."
 
 /** A run as its run.json records it; `approval` and `engine` default to the board's current binding and "E1". */
-interface Run { readonly seed: number; readonly verdict: string; readonly vias?: number | null; readonly approval?: string; readonly engine?: string }
+interface Run { readonly seed: number; readonly verdict: string; readonly vias?: number | null; readonly approval?: string; readonly engine?: string; readonly keepouts?: unknown }
+
+const U2 = { reference: "U2", layer: "F.Cu", keepPadRowOpen: false, source: "G373" }
+const drawn = (decl: unknown): unknown => [{ name: "route keepout: U2 F.Cu (G373)", decl, polygon: [[0, 0], [1, 0], [1, 1]] }]
 
 const sha = (file: string): string => createHash("sha256").update(fs.readFileSync(file)).digest("hex")
 
@@ -31,7 +34,8 @@ function board(runs: readonly Run[], selection: unknown = { tie_break: TIE }): s
   for (const r of runs) {
     fs.mkdirSync(path.join(dir, "runs", String(r.seed)), { recursive: true })
     const { seed, verdict, vias } = r
-    const record = { seed, verdict, engineCommit: r.engine ?? "E1", approval: { sha256: r.approval ?? current }, ...(vias === undefined ? {} : { vias }) }
+    const keepouts = r.keepouts === undefined ? { routeKeepouts: [] } : r.keepouts === "absent" ? {} : { routeKeepouts: r.keepouts }
+    const record = { seed, verdict, engineCommit: r.engine ?? "E1", approval: { sha256: r.approval ?? current }, ...keepouts, ...(vias === undefined ? {} : { vias }) }
     fs.writeFileSync(path.join(dir, "runs", String(seed), "run.json"), JSON.stringify(record))
   }
   return dir
@@ -46,7 +50,7 @@ test("the fewest vias among the passing runs is chosen; failing runs are listed 
   const written: unknown = JSON.parse(fs.readFileSync(path.join(dir, "runs", SELECTION_FILE), "utf8"))
   expect(written).toMatchObject({ selected: { seed: 3, vias: 4 } })
   // the binding the runs were made under, and every considered run.json's sha256
-  expect(s.binding).toEqual({ approvalSha256: sha(path.join(dir, "APPROVAL.md")), engineCommit: "E1" })
+  expect(s.binding).toEqual({ approvalSha256: sha(path.join(dir, "APPROVAL.md")), engineCommit: "E1", routeKeepouts: [] })
   expect(s.runRecords).toEqual([1, 2, 3, 4].map((seed) => ({ seed, sha256: sha(path.join(dir, "runs", String(seed), "run.json")) })))
   expect(written).toMatchObject({ binding: s.binding, runRecords: s.runRecords })
 })
@@ -62,6 +66,14 @@ test("candidates made under different bindings are refused, each seed and its va
   expect(() => selectCandidate(old)).toThrow(/not the board's current APPROVAL.md .*seed 1 a{64}, seed 2 a{64}/)
   // a failing run under another binding is not a candidate and does not refuse
   expect(selectCandidate(board([{ seed: 1, verdict: "pass", vias: 2 }, { seed: 2, verdict: "fail", vias: 0, engine: "E9" }])).selected).toEqual({ seed: 1, vias: 2 })
+})
+
+test("candidates whose drawn keep-outs differ, or are not the board's current declaration, are refused (routeKeepouts is not bound by APPROVAL.md)", () => {
+  const mixed = board([{ seed: 1, verdict: "pass", vias: 2 }, { seed: 2, verdict: "pass", vias: 1, keepouts: drawn(U2) }])
+  expect(() => selectCandidate(mixed)).toThrow(/passing runs drew different route keep-outs: seed 1 \[\], seed 2 \[\{"reference":"U2"/)
+  const notNow = board([{ seed: 1, verdict: "pass", vias: 2, keepouts: drawn(U2) }])
+  expect(() => selectCandidate(notNow)).toThrow(/not the board's current routeKeepouts \(\[\]\)/)
+  expect(() => selectCandidate(board([{ seed: 1, verdict: "pass", vias: 2, keepouts: "absent" }]))).toThrow(/seed 1 none recorded/)
 })
 
 test("a stale APPROVAL.md refuses the selection", () => {

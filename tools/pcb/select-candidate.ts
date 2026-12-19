@@ -16,6 +16,9 @@
  *   another engine (`engineCommit`), or all alike but not the board's CURRENT `APPROVAL.md`, which must itself still
  *   bind the criteria files (`verifyApproval`). Fewest vias across two sets of criteria compares nothing;
  *   `selection.json` records the binding and every considered `run.json`'s sha256;
+ * - passing runs whose drawn route keep-outs (`run.json` `routeKeepouts`, each entry's `decl`) differ, or are not the
+ *   board's current `pcb-board.json` `routeKeepouts`: that declaration is not bound by `APPROVAL.md`, so the selection
+ *   holds the candidates to it here (a run.json with no `routeKeepouts` records none and is refused);
  * - no passing run (the policy's `no_passing_candidate`: nothing is selected), and no run at all.
  *
  * `bun tools/pcb/select-candidate.ts <board-dir>` (`make -C <board-dir> pcb-select`); exit 0 with a selection, 2 on a
@@ -55,9 +58,14 @@ export interface Selection {
   /** Seed directories with no `run.json`: interrupted runs, never candidates. */
   readonly unfinished: readonly string[]
   /** The binding every candidate was made under: the board's current APPROVAL.md and the one engine. */
-  readonly binding: { readonly approvalSha256: string; readonly engineCommit: string }
+  readonly binding: { readonly approvalSha256: string; readonly engineCommit: string; readonly routeKeepouts: readonly unknown[] }
   /** Every considered run's `run.json`, by its sha256. */
   readonly runRecords: readonly { readonly seed: number; readonly sha256: string }[]
+}
+
+/** A keep-out declaration list as one comparable string, its keys in the declaration's own order. */
+function canonicalDecls(decls: readonly unknown[]): string {
+  return JSON.stringify(decls.map((d) => (isRecord(d) ? { reference: d["reference"], layer: d["layer"], keepPadRowOpen: d["keepPadRowOpen"], source: d["source"] } : d)))
 }
 
 const sha256 = (file: string): string => createHash("sha256").update(fs.readFileSync(file)).digest("hex")
@@ -85,7 +93,9 @@ export function selectCandidate(boardDir: string): Selection {
     const approval = raw["approval"]
     const approvalSha = isRecord(approval) && typeof approval["sha256"] === "string" ? approval["sha256"] : null
     const engine = typeof raw["engineCommit"] === "string" ? raw["engineCommit"] : null
-    return { seed: Number(d), verdict: raw["verdict"], vias: typeof vias === "number" ? vias : null, approvalSha, engine, sha256: sha256(file) }
+    const drawn = raw["routeKeepouts"]
+    const keepouts = Array.isArray(drawn) ? canonicalDecls(drawn.map((a: unknown) => (isRecord(a) ? a["decl"] : a))) : null
+    return { seed: Number(d), verdict: raw["verdict"], vias: typeof vias === "number" ? vias : null, approvalSha, engine, keepouts, sha256: sha256(file) }
   })
   if (records.length === 0) throw new Error(`no run.json under ${runs}; run the board first (make pcb-run SEEDS="...")`)
 
@@ -97,7 +107,7 @@ export function selectCandidate(boardDir: string): Selection {
   if (passing.length === 0) {
     throw new Error(`no run passed every check, so nothing is selected: ${notPassing.map((r) => `seed ${r.seed} ${r.verdict}`).join(", ")}`)
   }
-  const binding = sameBinding(config.dir, records.filter((r) => r.verdict === "pass"), () => verifyApproval(config))
+  const binding = sameBinding(config.dir, records.filter((r) => r.verdict === "pass"), () => verifyApproval(config), canonicalDecls(config.routeKeepouts ?? []))
   const [best] = [...passing].sort((a, b) => a.vias - b.vias || a.seed - b.seed)
   if (best === undefined) throw new Error("unreachable: passing runs but no best")
   const runRecords = records.map((r) => ({ seed: r.seed, sha256: r.sha256 }))
@@ -112,8 +122,9 @@ export function selectCandidate(boardDir: string): Selection {
  */
 function sameBinding(
   dir: string,
-  candidates: readonly { readonly seed: number; readonly approvalSha: string | null; readonly engine: string | null }[],
+  candidates: readonly { readonly seed: number; readonly approvalSha: string | null; readonly engine: string | null; readonly keepouts: string | null }[],
   verify: () => unknown,
+  declared: string,
 ): Selection["binding"] {
   const list = (pick: (c: (typeof candidates)[number]) => string | null): string => candidates.map((c) => `seed ${c.seed} ${pick(c) ?? "none recorded"}`).join(", ")
   if (new Set(candidates.map((c) => c.approvalSha)).size !== 1) throw new Error(`the passing runs were made under different approvals (APPROVAL.md sha256): ${list((c) => c.approvalSha)}; re-run them under one`)
@@ -125,8 +136,11 @@ function sameBinding(
   if (first === undefined) throw new Error("unreachable: no candidate")
   if (first.approvalSha !== current) throw new Error(`the passing runs were made under an APPROVAL.md that is not the board's current APPROVAL.md (${current}): ${list((c) => c.approvalSha)}`)
   if (first.engine === null) throw new Error(`the passing runs record no engineCommit: ${list((c) => c.engine)}`)
+  if (new Set(candidates.map((c) => c.keepouts)).size !== 1) throw new Error(`the passing runs drew different route keep-outs: ${list((c) => c.keepouts)}; re-run them under one declaration`)
+  if (first.keepouts !== declared) throw new Error(`the passing runs drew route keep-outs that are not the board's current routeKeepouts (${declared}): ${list((c) => c.keepouts)}`)
   verify()
-  return { approvalSha256: current, engineCommit: first.engine }
+  const decls: unknown = JSON.parse(declared)
+  return { approvalSha256: current, engineCommit: first.engine, routeKeepouts: Array.isArray(decls) ? decls : [] }
 }
 
 if (import.meta.main) {
@@ -139,6 +153,7 @@ if (import.meta.main) {
     const s = selectCandidate(dir)
     console.log(`SELECTED seed ${s.selected.seed}: ${s.selected.vias} via(s), the fewest of the passing runs (tie-break: ${s.tieBreak})`)
     console.log(`  made under APPROVAL.md ${s.binding.approvalSha256}, engine ${s.binding.engineCommit}`)
+    console.log(`  route keep-outs drawn: ${JSON.stringify(s.binding.routeKeepouts)}`)
     for (const p of s.passing) console.log(`  pass  seed ${p.seed}: ${p.vias} via(s)`)
     for (const r of s.notPassing) console.log(`  ${r.verdict.padEnd(5)} seed ${r.seed}: ${r.vias ?? "no"} via(s), not a candidate`)
     for (const u of s.unfinished) console.log(`  unfinished seed ${u}: no run.json, not a candidate`)
