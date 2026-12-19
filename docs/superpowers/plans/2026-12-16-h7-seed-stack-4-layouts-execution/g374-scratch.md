@@ -71,3 +71,26 @@ pose, before U19, with no decap limit.
 
 What these scratch placements show: the C87 change leaves C86 failing on six of eight seeds. A C86 criterion is
 needed, and option 1 is the one that bounds it by geometry.
+
+## G375: the same eight seeds with U19 and C86 in midi_in_opto (G374 + G375 intent)
+
+G375 is the owner's option 1 above. U19 and C86 get a zone `midi_in_opto` of x 0 to 10, y 50.42 to 67.56.
+`midi_in` keeps D12, R128 and R129 from y 67.56 to 100. These runs used the same `run.ts.txt` and the same argv.
+C86's distance is the engine's own measure (`g374-scratch/decap.py`, `groups.decap_tethers` at the intent's
+`search_radius_mm` 450; at the function's default radius of 5.0, a cap more than 5 away is simply left out of the
+print).
+
+| seed | C87 (x, y, rot) | C86 to U19 | C85 to U18 | grade errors |
+| --- | --- | --- | --- | --- |
+| 1 | 54.7, 91.9, 90 | 3.50 | 4.50 | 0 |
+| 2 | 51.7, 91.9, 270 | 3.50 | 5.50 | 0 |
+| 3 | 55.7, 91.9, 90 | 3.50 | 4.75 | 0 |
+| 4 | 51.7, 91.9, 270 | 3.50 | 4.50 | 0 |
+| 5 | 54.7, 91.9, 90 | 3.50 | 5.75 | 0 |
+| 6 | 55.7, 91.9, 90 | 3.51 | 3.75 | 0 |
+| 7 | 51.7, 91.9, 270 | 3.50 | 4.25 | 0 |
+| 8 | 51.7, 91.9, 270 | 3.50 | 4.75 | 0 |
+
+- **Grade:** every seed's placer and grade exit 0, rules_run 7, no violation of any rule.
+- **Seed 4's U18 did not recur.** Its courtyard is x 31.24 to 40.97, west of the pocket's 42.32. The G374 run's
+  intrusion is still not diagnosed; that board can be rebuilt with the G374 intent at a8cb6e13 and `run.ts.txt`.

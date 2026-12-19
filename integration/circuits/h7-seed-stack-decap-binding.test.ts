@@ -73,7 +73,6 @@ const CASES: readonly Case[] = [
   { board: "audio_in", cap: "C21", block: "level_stage", ic: "U5", icNear: [25.0, 65.0], icFar: [25.0, 85.0], byHeader: [10.0, 25.0], beside: [20.0, 60.0], edge: "north", along: 3.0 },
   { board: "audio_out", cap: "C31", block: "level_stage", ic: "U6", icNear: [25.0, 20.0], icFar: [33.0, 45.0], byHeader: [10.0, 25.0], beside: [20.0, 15.0], edge: "west", along: 25.0 },
   { board: "io", cap: "C85", block: "midi_out", ic: "U18", icNear: [25.0, 65.0], icFar: [22.0, 80.0], byHeader: [47.0, 75.0], beside: [36.0, 65.0], edge: "east", along: 60.0 },
-  { board: "io", cap: "C86", block: "midi_in", ic: "U19", icNear: [1.6, 75.0], icFar: [1.6, 90.0], byHeader: [47.0, 75.0], beside: [3.0, 70.0], edge: "north", along: 3.0 },
 ]
 
 const boardDir = (board: LaidOutBoard): string => path.dirname(druPath(board))
@@ -168,6 +167,46 @@ describe("a bound decoupling cap is reported by the header and at its zone's edg
       expect(gradeLines(c, c.beside, c.icNear)).toEqual([])
     }, 180_000)
   }
+})
+
+/**
+ * G375: C86 and U19 share midi_in_opto, at most 17.14 deep, so the zone's-edge case above cannot be built for C86 (no
+ * position in the zone is more than 10.0 from the other end). Instead the same three positions test G375's bound: by J39
+ * the zone reports C86 and the decap rule is silent (the tether takes J39); at the extremes, C86 0.49 past the zone's
+ * north edge and U19 0.49 past its south edge, NEITHER rule names it (the engine measures at most H - 7.60, 9.54 here);
+ * beside U19, nothing. NEGATIVE CONTROL: with the zone stretched to 18.08 deep (y1 68.5), the same extremes put C86 10.48
+ * from U19's box and decap_distance names it.
+ */
+describe("G375: C86 cannot be more than 10.0 from U19 anywhere in midi_in_opto", () => {
+  const c: Case = { board: "io", cap: "C86", block: "midi_in_opto", ic: "U19", icNear: [1.6, 52.5], icFar: [1.6, 0], byHeader: [47.0, 75.0], beside: [3.0, 62.0], edge: "north", along: 3.0 }
+  // U19's courtyard is y -1.52 to 6.6 about its origin (the parked board), so its south edge 0.49 past the zone's y1:
+  const farSouth = (intentPath: string): At => [1.6, zoneOf("io", intentPath, "midi_in_opto")[3] + 0.49 - 6.6]
+
+  test("by J39, at the zone's two extremes, and beside U19", () => {
+    expect(zoneOf("io", intentOf("io"), "midi_in_opto")).toEqual([0, 50.42, 10, 67.56])
+    const byHeader = gradeLines(c, c.byHeader, c.icNear)
+    expect(rule(byHeader, "zone_containment").length).toBe(1)
+    expect(rule(byHeader, "decap_distance")).toEqual([])
+    expect(gradeLines(c, boundaryAt(c, intentOf("io")), farSouth(intentOf("io")))).toEqual([])
+    expect(gradeLines(c, c.beside, c.icNear)).toEqual([])
+  }, 180_000)
+
+  test("NEGATIVE CONTROL: midi_in_opto stretched to y1 68.5, the extremes put C86 beyond 10.0 and decap_distance names it", () => {
+    const text = fs.readFileSync(intentOf("io"), "utf8")
+    const moved = text.replace(/("midi_in_opto": \{\s*"x0": [^,]*,\s*"y0": \{[^}]*\},\s*"x1": \{[^}]*\},\s*"y1": \{\s*"from": "north",\s*"mm": )67\.56/, "$168.5")
+    expect(moved).not.toBe(text)
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stack-binding-g375-"))
+    try {
+      const intent = path.join(tmp, "floorplan-intent.json")
+      fs.writeFileSync(intent, moved)
+      expect(zoneOf("io", intent, "midi_in_opto")[3]).toBe(68.5)
+      const edge = gradeLines(c, boundaryAt(c, intent), farSouth(intent), intent)
+      expect(rule(edge, "zone_containment")).toEqual([])
+      expect(rule(edge, "decap_distance").length).toBe(1)
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true })
+    }
+  }, 180_000)
 })
 
 test("NEGATIVE CONTROL: level_stage's north edge moved from y 56 to 40, the boundary case's C21 tethers to J38 and decap_distance is silent", () => {

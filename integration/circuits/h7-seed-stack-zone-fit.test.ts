@@ -290,6 +290,36 @@ describe("G374: io's C87 alone in the pocket south of J39, and the usb zone with
   }, 120_000)
 })
 
+/**
+ * G375 (docs/known-gaps.md; g374-scratch.md): io's U19 and C86 in a zone of their own, midi_in_opto, at the north end of
+ * midi_in and at most 17.14 deep (G375: H - 7.14 <= 10, so C86 cannot stand more than 10 from U19 anywhere in it); D12,
+ * R128 and R129 in the touching rest of midi_in. NEGATIVE CONTROL: the pair's zone cut to 11.0 deep, below the 11.37 the
+ * two need (8.12 + 0.25 + 3.0), does not pack them.
+ */
+describe("G375: io's U19 and C86 alone in midi_in_opto, at most 17.14 deep; the rest of midi_in holds D12 R128 R129", () => {
+  test("midi_in_opto is [0, 50.42, 10, 67.56] with U19 and C86 and packs; midi_in is [0, 67.56, 10, 100] and packs", () => {
+    const b = loadBoard("io", intentOf("io"))
+    const pair = b.zones.find((z) => z.name === "midi_in_opto")
+    const rest = b.zones.find((z) => z.name === "midi_in")
+    if (pair === undefined || rest === undefined) throw new Error("io has no midi_in_opto or no midi_in zone")
+    expect(pair.rect).toEqual({ x0: 0, y0: 50.42, x1: 10, y1: 67.56 })
+    expect(pair.rect.y1 - pair.rect.y0 - 7.14).toBeLessThanOrEqual(10 + 1e-9)
+    expect(rest.rect).toEqual({ x0: 0, y0: 67.56, x1: 10, y1: 100 })
+    expect([...pair.refs].sort()).toEqual(["C86", "U19"])
+    expect([...rest.refs].sort()).toEqual(["D12", "R128", "R129"])
+    expect(pack(pair, b, CHECK_GAP)).toEqual([])
+    expect(pack(rest, b, CHECK_GAP)).toEqual([])
+  }, 120_000)
+
+  test("NEGATIVE CONTROL: midi_in_opto cut to 11.0 deep, below the pair's 11.37, does not pack U19 and C86", () => {
+    const b = loadBoard("io", intentOf("io"))
+    const pair = b.zones.find((z) => z.name === "midi_in_opto")
+    if (pair === undefined) throw new Error("io has no midi_in_opto zone")
+    const cut: Zone = { ...pair, rect: { ...pair.rect, y1: pair.rect.y0 + 11.0 } }
+    expect(pack(cut, { ...b, zones: b.zones.map((z) => (z.name === "midi_in_opto" ? cut : z)) }, CHECK_GAP).length).toBeGreaterThan(0)
+  }, 120_000)
+})
+
 /** Packs audio-out's seed_coupling strip with its south edge cut from 66 to 40 (J38's courtyard ends at 38.06) at `gap`: the refs left unplaced. */
 function cutStripMissed(gap: number): readonly string[] {
   const text = fs.readFileSync(intentOf("audio_out"), "utf8")
