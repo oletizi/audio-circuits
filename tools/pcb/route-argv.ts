@@ -128,6 +128,6 @@ export function routeArgv(
 export function literalRouteNote(policyPath: string, board: string): string {
   const r = effectiveRouteFlags(policyPath, board)
   if (r.required.length === 0) return ""
-  const whose = r.perBoard ? `placement-policy.json route.per_board.${board}.required (this board's own figure, G376)` : "placement-policy.json route.required"
+  const whose = r.perBoard ? `placement-policy.json route.per_board.${board}.required (this board's own figure; its reason names the owner decision)` : "placement-policy.json route.required"
   return `; "${r.required.join(" ")}" is appended, ${whose} (a literal value, appended as the policy states it)`
 }

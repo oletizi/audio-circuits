@@ -282,7 +282,7 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   const wholeBoard = wholeBoardRouteFlags(policy, config.basename)
   const routeArgv = routeArgvFor(routeInput, routed, secondNets, wholeBoard)
   const route = runStep("route", routeArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
-  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${secondNote}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${wholeBoard.length === 0 ? "" : `; "${wholeBoard.join(" ")}" is appended to this whole-board pass, placement-policy.json route.per_board.${config.basename}.whole_board (G376)`}`
+  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${secondNote}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${wholeBoard.length === 0 ? "" : `; "${wholeBoard.join(" ")}" is appended to this whole-board pass, placement-policy.json route.per_board.${config.basename}.whole_board (its reason names the owner decision)`}`
   chain.steps.push(record(route, routeT, [routeNote, keepRoute].filter((n) => n !== null).join("; ")))
   routeLogs.push({ label: "route", output: route.output })
   routeProjects.push({ label: "route", project: path.join(steps, "routed.kicad_pro") })
