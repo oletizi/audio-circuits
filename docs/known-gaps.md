@@ -5929,3 +5929,30 @@ apply?"*, with *"Seed board only (Recommended)"* (*"Only the seed board routes a
 penalty. Your verdicts on audio-in, audio-out and bypass stand; power is re-routed anyway for the keep-out."*), *"All six
 boards"* and *"Neither yet"*. The owner chose, verbatim: *"Seed board only (Recommended)"*. G371's 1500 stands on the
 other five boards.
+
+### G377 - OWNER VERDICTS, 2026-12-19: on the G369-G376 preview layouts, every board except io
+
+Shown, one message each with only a verdict question: power candidate 1, io candidate 1 and seed candidate 6, from
+preview runs under the G369-G376 revision. audio-in 8, audio-out 6 and bypass 1 were not re-shown: their placement and
+copper are the same as the G372 copies (sorted line sets identical ignoring UUIDs), so his G372 verdicts carry.
+
+| board | candidate | vias | run.json sha256 | final board sha256 |
+| --- | --- | --- | --- | --- |
+| power | 1 | 0 | `38e81f816bdd7efc...` | `0ae73b62081cc681...` |
+| seed | 6 | 10 | `8b7a0f2e2c4def2c...` | `76a0909a45796071...` |
+| audio-in | 8 | 3 | `182da9c355ad07f2...` | `4d0d7c38ba73f0db...` |
+| audio-out | 6 | 2 | `14343566bb2a4530...` | `d8c4eb939aaac390...` |
+| bypass | 1 | 0 | `3ac7212583a34e90...` | `d74af4ab313024ae...` |
+| io | 1 | 30 | `43ea93e5b09a89bb...` | `6c156adcbad8fab9...` |
+
+The owner's words, verbatim: *"all the boards except the io board look fine. I want to try the stricter via settings on
+the io board to see if we can reduce the via count"*
+
+Not yet bound, as with G372: no LAYOUT-APPROVAL.md until the revision's criteria are approved.
+
+### G378 - OWNER DECISION, 2026-12-19: try G376's stricter via settings on the io board
+
+Same message as G377, verbatim: *"I want to try the stricter via settings on the io board to see if we can reduce the
+via count"*. The stricter settings are G376's: the whole-board route pass at the 0.05 mm grid with a via cost of 15000.
+"Try" is recorded as he said it: the io board is to be routed that way and shown to him; it does not by itself decide
+that the setting stays.
