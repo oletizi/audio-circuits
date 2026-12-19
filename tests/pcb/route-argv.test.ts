@@ -26,12 +26,12 @@ function policy(required: readonly Readonly<Record<string, string>>[]): string {
 const VIA = policy([{ flag: "--fab-overrides", value: "floor.txt" }, { flag: "--via-cost", value: "1500" }])
 
 test("the policy's literal required flags are appended to every route argv; a prose value is not", () => {
-  expect(literalRouteFlags(VIA)).toEqual(["--via-cost", "1500"])
-  const argv = routeArgv(VIA, PREFIX, ["*"], "floor.txt", ["--no-fix-drc-settings"], ["--grid-step", "0.05"])
+  expect(literalRouteFlags(VIA, "zz")).toEqual(["--via-cost", "1500"])
+  const argv = routeArgv(VIA, "zz", PREFIX, ["*"], "floor.txt", ["--no-fix-drc-settings"], ["--grid-step", "0.05"])
   expect(argv).toEqual([...PREFIX, "--nets", "*", "--fab-overrides", "floor.txt", "--via-cost", "1500", "--no-fix-drc-settings", "--grid-step", "0.05"])
   const none = policy([{ flag: "--fab-overrides", value: "floor.txt" }])
-  expect(literalRouteFlags(none)).toEqual([])
-  expect(routeArgv(none, PREFIX, ["/A"], "floor.txt", [], [])).toEqual([...PREFIX, "--nets", "/A", "--fab-overrides", "floor.txt"])
+  expect(literalRouteFlags(none, "zz")).toEqual([])
+  expect(routeArgv(none, "zz", PREFIX, ["/A"], "floor.txt", [], [])).toEqual([...PREFIX, "--nets", "/A", "--fab-overrides", "floor.txt"])
 })
 
 test("an argv missing --via-cost, or at 600, is refused; at 1500 it holds", () => {
@@ -43,6 +43,6 @@ test("an argv missing --via-cost, or at 600, is refused; at 1500 it holds", () =
 })
 
 test("the stack's policy puts --via-cost 1500 on every route the runner builds", () => {
-  expect(literalRouteFlags(STACK_POLICY)).toEqual(["--via-cost", "1500"])
-  expect(routeArgv(STACK_POLICY, PREFIX, ["*"], "drafted/h7-seed-stack/layout-criteria/route-fab-floor.txt", [], []).join(" ")).toContain("--via-cost 1500")
+  expect(literalRouteFlags(STACK_POLICY, "h7-seed-stack-bypass")).toEqual(["--via-cost", "1500"])
+  expect(routeArgv(STACK_POLICY, "h7-seed-stack-bypass", PREFIX, ["*"], "drafted/h7-seed-stack/layout-criteria/route-fab-floor.txt", [], []).join(" ")).toContain("--via-cost 1500")
 })

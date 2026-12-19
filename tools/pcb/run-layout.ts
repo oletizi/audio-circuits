@@ -49,7 +49,7 @@ import { drcOpenNets } from "./closing-scope.ts"
 import { closingStep, CLOSING_STEP } from "./run-closing.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 import { runVias } from "./select-candidate.ts"
-import { literalRouteNote, routeArgv as heldRouteArgv } from "./route-argv.ts"
+import { effectiveRouteFlags, literalRouteNote, routeArgv as heldRouteArgv, wholeBoardRouteFlags } from "./route-argv.ts"
 import { drawRouteKeepouts, requireRouteKeepoutPolicy, ROUTE_KEEPOUT_STEP, type AppliedRouteKeepout } from "./route-keepouts.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
@@ -159,6 +159,8 @@ export interface LayoutRun {
    */
   readonly vias: number | null
   readonly viasNote: string
+  /** G376: the board's effective literal route flags and whole-board flags (`./route-argv.ts`), null with no policy. */
+  readonly routeFlags: ReturnType<typeof effectiveRouteFlags> | null
 }
 
 const record = (s: StepResult, t: { operation: string; label: string } | null, deviation: string | null): StepRecord =>
@@ -233,8 +235,8 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   // Every pass's argv (fine-pitch, whole-board, closing) carries the route policy's literal required flags, G371's
   // --via-cost 1500 among them (./route-argv.ts), and each pass's record says so through `keepRoute`.
   const routeArgvFor = (input: string, output: string, nets: readonly string[], extra: readonly string[]): string[] =>
-    heldRouteArgv(policy, fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), nets, config.fabFloor, routeKeep, extra)
-  const literalNote = literalRouteNote(policy).replace(/^; /, "")
+    heldRouteArgv(policy, config.basename, fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), nets, config.fabFloor, routeKeep, extra)
+  const literalNote = literalRouteNote(policy, config.basename).replace(/^; /, "")
   const keepRoute = [literalNote === "" ? null : literalNote, keepingNote(routeKeep, "route")].filter((n) => n !== null).join("; ") || null
   // FINE-PITCH NETS FIRST (ruling R33 step 5, ./route-order.ts): the nets on the board's fine-pitch parts, measured
   // from the placed board, are routed before the rest so their escapes are not walled in. The whole-board pass routes
@@ -261,7 +263,7 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     const which = pass.name === "route-fine-pitch-ties"
       ? `the ${pass.nets.length} fine-pitch net(s) that tie two pads of one part round another of its pads (tools/pcb/route-order.ts tiesOf, CR-BENCH-ROUTE-TIES)`
       : `the ${pass.nets.length} net(s) on the board's fine-pitch parts${order.tieNets.length > 0 ? ", the ties included" : ""}`
-    const passNote = `FINE-PITCH PASS: the template's "--nets {net1} {net2}" is ${which} (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${gridStep === null ? "" : `; "${GRID_STEP_FLAG} ${gridStep}" is appended here, as on every fine-pitch pass and the closing pass (never the whole-board pass), placement-policy.json route.allowed`}`
+    const passNote = `FINE-PITCH PASS: the template's "--nets {net1} {net2}" is ${which} (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${gridStep === null ? "" : `; "${GRID_STEP_FLAG} ${gridStep}" is appended here, as on every fine-pitch pass and the closing pass (the whole-board pass only where route.per_board names this board, G376), placement-policy.json route.allowed`}`
     chain.steps.push(record(result, routeT, [passNote, keepRoute].filter((n) => n !== null).join("; ")))
     routeLogs.push({ label: pass.name, output: result.output })
     routeProjects.push({ label: pass.name, project: out.replace(/\.kicad_pcb$/, ".kicad_pro") })
@@ -275,9 +277,11 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     secondNets = secondPassNets(verdict.connected)
     secondNote = `, on the fine-pitch passes' output, less the ${verdict.connected.length} net(s) the last of them fully connected (from its JSON_SUMMARY_MIN), each a "!" pattern route.py leaves untouched (R33c); the ${verdict.open.length} it left open are routed here${verdict.open.length > 0 ? ` (${verdict.open.join(", ")})` : ""}`
   }
-  const routeArgv = routeArgvFor(routeInput, routed, secondNets, [])
+  // G376: a board's own whole-board flags (the seed board's --grid-step 0.05), from the policy's per_board entry.
+  const wholeBoard = wholeBoardRouteFlags(policy, config.basename)
+  const routeArgv = routeArgvFor(routeInput, routed, secondNets, wholeBoard)
   const route = runStep("route", routeArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
-  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${secondNote}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required`
+  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${secondNote}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${wholeBoard.length === 0 ? "" : `; "${wholeBoard.join(" ")}" is appended to this whole-board pass, placement-policy.json route.per_board.${config.basename}.whole_board (G376)`}`
   chain.steps.push(record(route, routeT, [routeNote, keepRoute].filter((n) => n !== null).join("; ")))
   routeLogs.push({ label: "route", output: route.output })
   routeProjects.push({ label: "route", project: path.join(steps, "routed.kicad_pro") })
@@ -432,6 +436,7 @@ export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf
       steps: chain.steps, placementGrade: chain.placementGrade, stoppedAt: chain.stoppedAt,
       checks, verdict: verdictOf(checks, chain.stoppedAt !== null || chain.refused !== null), candidate: chain.candidate,
       routeKeepouts: chain.routeKeepouts, vias: counted.vias, viasNote: counted.viasNote,
+      routeFlags: config.policy === undefined ? null : effectiveRouteFlags(config.policy, config.basename),
     }
   }
 }

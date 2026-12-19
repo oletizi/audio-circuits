@@ -55,6 +55,8 @@ describe("RunOptions.fromPlacement", () => {
     expect(run.viasNote).toContain("copperGeometry")
     // pt2399-core's policy requires no literal route flag, so none is appended (the stack's --via-cost is unit-tested).
     expect(route?.argv.includes("--via-cost")).toBe(false)
+    // G376: the effective route flags are recorded; pt2399-core's policy overrides nothing for it.
+    expect(run.routeFlags).toEqual({ board: config.basename, perBoard: false, required: [], wholeBoard: [] })
   }, 600_000)
 
   test("is refused with more than one seed", async () => {
