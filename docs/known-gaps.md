@@ -5956,3 +5956,19 @@ Same message as G377, verbatim: *"I want to try the stricter via settings on the
 via count"*. The stricter settings are G376's: the whole-board route pass at the 0.05 mm grid with a via cost of 15000.
 "Try" is recorded as he said it: the io board is to be routed that way and shown to him; it does not by itself decide
 that the setting stays.
+
+### G379 - OWNER VERDICT, 2026-12-19: io candidate 1 under G378's via settings
+
+Shown, in one message with only a verdict question: io candidate 1 from a preview run with G378's settings (whole-board
+pass at the 0.05 mm grid, via cost 15000 on every pass; policy sha256 a9991d92...). 17 vias, against 30 under 1500
+(G377); 2 of 8 seeds passed; its B.Cu GND pour is 4 connected regions, which he was told no criterion addresses.
+
+| board | candidate | vias | run.json sha256 | final board sha256 |
+| --- | --- | --- | --- | --- |
+| io | 1 | 17 | `9bb234a752ee227d...` | `a747088af064d3be...` |
+
+The owner's words, verbatim: *"approved"*
+
+He gave a verdict on the layout; he did not say in words whether G378's trial setting stays. The policy keeps it,
+since this candidate exists only under it, and the criteria walk-through that follows puts that to him with the rest.
+Not yet bound: no LAYOUT-APPROVAL.md until the revision's criteria are approved.
