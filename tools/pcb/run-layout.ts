@@ -49,6 +49,7 @@ import { drcOpenNets } from "./closing-scope.ts"
 import { closingStep, CLOSING_STEP } from "./run-closing.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
 import { runVias } from "./select-candidate.ts"
+import { preflightPolicyChecks } from "./policy-preflight.ts"
 import { effectiveRouteFlags, literalRouteNote, routeArgv as heldRouteArgv, wholeBoardRouteFlags } from "./route-argv.ts"
 import { drawRouteKeepouts, requireRouteKeepoutPolicy, ROUTE_KEEPOUT_STEP, type AppliedRouteKeepout } from "./route-keepouts.ts"
 
@@ -374,7 +375,7 @@ export async function preflightLayout(config: PcbBoardConfig, seed: number, opti
   const bound = verifyApproval(config)
   // Refused here, before hours of seeding, rather than at the pour.
   pourNet(config)
-  requireRouteKeepoutPolicy(config)
+  preflightPolicyChecks(config)
   requireSeedsRunnable(config, [seed])
   const inputs = await inputSet(config)
   const record = path.join(config.dir, APPROVAL_FILE)

@@ -10,6 +10,8 @@ import fs from "node:fs"
 import path from "node:path"
 import { checkArgv } from "../../tools/pcb/policy-flags.ts"
 import { effectiveRouteFlags, routeArgv, routePolicyFor, wholeBoardRouteFlags } from "../../tools/pcb/route-argv.ts"
+import { loadPcbBoardConfig } from "../../tools/pcb/board-config.ts"
+import { preflightPolicyChecks } from "../../tools/pcb/policy-preflight.ts"
 import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 
 afterAll(cleanUpTempScratch)
@@ -73,9 +75,13 @@ test("the bench's and pt2399-core's argv are unchanged; of the stack, only a boa
   for (const b of ["power", "bypass", "audio-in", "audio-out", "io"]) {
     expect(effectiveRouteFlags(stackPolicy, `h7-seed-stack-${b}`)).toEqual({ board: `h7-seed-stack-${b}`, perBoard: false, required: ["--via-cost", "1500"], wholeBoard: [] })
   }
-  const seed = effectiveRouteFlags(stackPolicy, "h7-seed-stack-seed")
-  // Before the drafter's G376 entry the seed board is the shared 1500; with it, 15000 and the 0.05 whole-board grid.
-  expect([JSON.stringify(seed.required), JSON.stringify(seed.wholeBoard)]).toEqual(
-    seed.perBoard ? ['["--via-cost","15000"]', '["--grid-step","0.05"]'] : ['["--via-cost","1500"]', "[]"],
-  )
+  // G376 (d06abaf7): the seed board alone, 15000 on every pass and the 0.05 grid on its whole-board pass.
+  expect(effectiveRouteFlags(stackPolicy, "h7-seed-stack-seed")).toEqual({ board: "h7-seed-stack-seed", perBoard: true, required: ["--via-cost", "15000"], wholeBoard: ["--grid-step", "0.05"] })
+})
+
+test("a malformed per-board entry refuses the run at preflight, before anything is placed", () => {
+  const bad = stack({ c: SEED })
+  expect(() => preflightPolicyChecks(loadPcbBoardConfig(path.join(path.dirname(path.dirname(bad)), "a")))).toThrow(/per_board names "c"/)
+  const good = stack({ a: SEED })
+  expect(() => preflightPolicyChecks(loadPcbBoardConfig(path.join(path.dirname(path.dirname(good)), "b")))).not.toThrow()
 })

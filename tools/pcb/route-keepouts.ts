@@ -67,8 +67,14 @@ export function padRowClearance(config: PcbBoardConfig): number {
   return value
 }
 
+/** The band's clearance for one declaration: the fab floor's, read only when the pad row is left open. */
+function bandClearance(config: PcbBoardConfig, decl: RouteKeepoutDecl): number | null {
+  return decl.keepPadRowOpen ? padRowClearance(config) : null
+}
+
 /** The `region` argv for one declaration: what the step runs and what the policy's flag lists hold. */
-export function regionArgv(python: string, board: string, decl: RouteKeepoutDecl, clearance: number): string[] {
+export function regionArgv(python: string, board: string, decl: RouteKeepoutDecl, clearance: number | null): string[] {
+  if (decl.keepPadRowOpen && clearance === null) throw new Error(`${decl.reference}: the pad row is left open and no band clearance was given`)
   const band = decl.keepPadRowOpen ? ["--pad-row-clearance", String(clearance)] : []
   return [python, ROUTE_KEEPOUT_SCRIPT, "region", board, "--reference", decl.reference, "--layer", decl.layer, ...band]
 }
@@ -82,8 +88,7 @@ export function requireRouteKeepoutPolicy(config: PcbBoardConfig): void {
   if (decls.length === 0) return
   if (config.policy === undefined) throw new Error(`${config.dir}/pcb-board.json declares "routeKeepouts" and no "policy"; the keep-out step runs only where an approved policy lists it`)
   const op = operationPolicy(config.policy, ROUTE_KEEPOUT_OPERATION)
-  const clearance = padRowClearance(config)
-  for (const decl of decls) checkArgv(op, regionArgv("python", "<placed board>", decl, clearance).slice(2), config.policy, true)
+  for (const decl of decls) checkArgv(op, regionArgv("python", "<placed board>", decl, bandClearance(config, decl)).slice(2), config.policy, true)
 }
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v)
@@ -175,11 +180,10 @@ export function withRouteKeepouts(boardText: string, where: string, applied: rea
 export function drawRouteKeepouts(config: PcbBoardConfig, board: string, logDir: string): { readonly runs: readonly KeepoutStepRun[]; readonly applied: readonly AppliedRouteKeepout[] } {
   const decls = config.routeKeepouts ?? []
   const python = defaultKicadPython()
-  const clearance = padRowClearance(config)
   const runs: KeepoutStepRun[] = []
   const applied: AppliedRouteKeepout[] = []
   for (const [i, decl] of decls.entries()) {
-    const done = runPython(`${ROUTE_KEEPOUT_STEP}-${i + 1}`, regionArgv(python, board, decl, clearance), logDir)
+    const done = runPython(`${ROUTE_KEEPOUT_STEP}-${i + 1}`, regionArgv(python, board, decl, bandClearance(config, decl)), logDir)
     runs.push(done.run)
     if (done.run.exit !== 0) throw new Error(`${ROUTE_KEEPOUT_STEP} ${decl.reference} ${decl.layer}: route-keepout.py exited ${String(done.run.exit)}: ${done.stderr.trim()} (log ${done.run.log})`)
     applied.push(appliedFrom(decl, done.stdout, `${ROUTE_KEEPOUT_STEP} ${decl.reference}`))

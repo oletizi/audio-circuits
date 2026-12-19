@@ -66,11 +66,13 @@ test("a board that declares keep-outs refuses until its policy lists the operati
   const noBand = { operations: { [ROUTE_KEEPOUT_OPERATION]: { required: [{ flag: "--reference" }, { flag: "--layer" }] } } }
   expect(() => requireRouteKeepoutPolicy(boardDir({ routeKeepouts: [U2] }, noBand))).toThrow(/--pad-row-clearance is neither required nor allowed/)
   expect(() => requireRouteKeepoutPolicy(boardDir({ routeKeepouts: [{ ...U2, keepPadRowOpen: false }] }, noBand))).not.toThrow()
+  // a closed pad row has no band, so the fab floor's clearance is not read and need not be stated
+  expect(() => requireRouteKeepoutPolicy(boardDir({ routeKeepouts: [{ ...U2, keepPadRowOpen: false }] }, noBand, "track_width = 0.25\n"))).not.toThrow()
 })
 
 test("the region argv carries the band's clearance only when the pad row is kept open", () => {
   expect(regionArgv("py", "b.kicad_pcb", U2, 0.25).slice(2)).toEqual(["region", "b.kicad_pcb", "--reference", "U2", "--layer", "F.Cu", "--pad-row-clearance", "0.25"])
-  expect(regionArgv("py", "b.kicad_pcb", { ...U2, keepPadRowOpen: false }, 0.25).slice(2)).toEqual(["region", "b.kicad_pcb", "--reference", "U2", "--layer", "F.Cu"])
+  expect(regionArgv("py", "b.kicad_pcb", { ...U2, keepPadRowOpen: false }, null).slice(2)).toEqual(["region", "b.kicad_pcb", "--reference", "U2", "--layer", "F.Cu"])
 })
 
 const SQUARE = JSON.stringify({ courtyardAreaMm2: 6, areaMm2: 4, padRow: { bandMm: 1.25 }, polygon: [[0, 0], [2, 0], [2, 2], [0, 2]] })
