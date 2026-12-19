@@ -5917,3 +5917,15 @@ with *"U19+C86 own zone (Recommended)"* (*"Give U19 and C86 a zone of their own 
 so they can never be more than 10 mm apart. The rest of MIDI-in goes to the other three parts. I'd put the pair at the
 north end, toward J39's MIDI pins; that position is my choice and comes back to you with the board."*), *"Widen
 MIDI-in"* and *"Fix their positions"*. The owner chose, verbatim: *"U19+C86 own zone (Recommended)"*.
+
+### G376 - OWNER DECISION, 2026-12-18: the seed board alone routes its whole-board pass at the 0.05 mm grid with a via cost of 15000
+
+Evidence: docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/seed-vias.md. Asked, verbatim: *"Seed
+board vias: the experiment found the router misses gaps between header pins. Routing the whole board on a 0.05 mm grid
+instead of 0.1 mm, with a via penalty of 15000 instead of 1500, brought the six seed placements to 10–20 vias on the four
+that passed every check (they had 33–42). The fewest-vias rule would show you candidate 6 at 10 vias, which equals that
+placement's crossing floor. Layer planning on its own gave 21–39. The cost is about 1.8× routing time. Where should this
+apply?"*, with *"Seed board only (Recommended)"* (*"Only the seed board routes at the 0.05 mm grid with a 15000 via
+penalty. Your verdicts on audio-in, audio-out and bypass stand; power is re-routed anyway for the keep-out."*), *"All six
+boards"* and *"Neither yet"*. The owner chose, verbatim: *"Seed board only (Recommended)"*. G371's 1500 stands on the
+other five boards.
