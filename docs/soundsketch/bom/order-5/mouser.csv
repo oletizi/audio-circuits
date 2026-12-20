@@ -1,8 +1,8 @@
 Mfr Part Number,Manufacturer,Quantity,Customer Part Number
 H11L1SR2M,onsemi,5,U4
 RC0805FR-07470RL,YAGEO,10,R20
-PPTC201LFBN-RC,Sullins Connector Solutions,10,J6 J7
-RC0805FR-072ML,YAGEO,60,R1 R2 R4 R5 R9 R10 R11 R12 R15 R16 R18
+SSW-120-01-T-S,Samtec,10,J6 J7
+ERJ-6ENF2004V,Panasonic,60,R1 R2 R4 R5 R9 R10 R11 R12 R15 R16 R18
 IM03GR,TE Connectivity Potter & Brumfield Relays,10,K1 K2
 OPA1652AID,Texas Instruments,5,U3
 MCP6004T-I/SL,Microchip Technology,5,U2
@@ -19,6 +19,6 @@ ERJ-6ENF1003V,Panasonic,10,R3 R6
 1N4148W-E3-08,Vishay General Semiconductor,5,D2
 NMJ6HCD2,Neutrik,20,J2 J4 J5 J9
 LD1117S50CTR,STMicroelectronics,5,U1
-RC0805FR-07220RL,YAGEO,10,R17
+ERJ-6ENF2200V,Panasonic,10,R17
 1N5819HW-7-F,Diodes Incorporated,5,D1
-MMSS8050-H-TP,MCC (Micro Commercial Components),5,Q1
+MMSS8050-L-TP,MCC (Micro Commercial Components),5,Q1

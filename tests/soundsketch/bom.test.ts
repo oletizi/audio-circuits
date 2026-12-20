@@ -20,4 +20,11 @@ describe("soundsketch order files", () => {
     expect(rows(f.mouser)).toBe(23)
     for (const line of f.tayda.trim().split("\n").slice(1)) expect(line).toMatch(/^A-\d+,\d+,/)
   })
+
+  test("a mouser_mpn override reaches the Mouser file only", () => {
+    const f = build(5)
+    expect(f.mouser).toContain("MMSS8050-L-TP")
+    expect(f.mouser).not.toContain("MMSS8050-H-TP")
+    expect(f.digikey).toContain("MMSS8050-H-TPMSCT-ND")
+  })
 })

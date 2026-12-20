@@ -10,7 +10,8 @@
  *
  * Writes into docs/soundsketch/bom/order-<N>/:
  *   digikey.csv  Digi-Key part number + quantity (BOM Manager upload)
- *   mouser.csv   manufacturer part number + quantity (Mouser BOM Tool upload)
+ *   mouser.csv   manufacturer part number + quantity (Mouser BOM Tool upload); a
+ *                line's optional mouser_mpn column overrides its mpn here
  *   tayda.csv    Tayda SKU + quantity
  *
  * Quantity per line: max(per-pedal x N, the list's single-pedal suggested
@@ -72,7 +73,8 @@ export function build(pedals: number): { digikey: string; mouser: string; tayda:
     const q = orderQty(r.designators, int(r.qty_per_pedal, where), int(r.suggested_order_qty, where), pedals)
     const ref = r.designators.replace(/,/g, " ")
     dk.push(csvLine([r.distributor_pn, q, ref]))
-    mo.push(csvLine([r.mpn, r.manufacturer, q, ref]))
+    // A Mouser-only substitute where the Digi-Key part is not stocked at Mouser.
+    mo.push(csvLine([r.mouser_mpn || r.mpn, r.mouser_mpn ? r.mouser_manufacturer : r.manufacturer, q, ref]))
   }
 
   const ta = [csvLine(["SKU", "Quantity", "Description"])]

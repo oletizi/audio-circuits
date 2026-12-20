@@ -16,7 +16,7 @@ pages on 2026-12-18 and are true for that day only.
 | File | Upload to | Matches on |
 | --- | --- | --- |
 | `digikey.csv` | Digi-Key BOM Manager | Digi-Key part number. `order-5/` checked through the Digi-Key API on 2026-12-20: all 23 lines in stock at the ordered quantity, about $155 at that day's price breaks (after the relay swap below). Tightest: NMJ6HCD2, 393 in stock for 20 needed. |
-| `mouser.csv` | Mouser BOM Tool | Manufacturer part number. **Mouser stock was never checked**; the tool flags anything it can't supply |
+| `mouser.csv` | Mouser BOM Tool | Manufacturer part number. `order-5/` checked through the Mouser API on 2026-12-20: all 23 lines in stock, about $164. Four lines use a Mouser-only part from the `mouser_*` columns of `electronic-parts.csv`, because the Digi-Key part is out of stock or not listed at Mouser: 2M and 220R (Panasonic ERJ-6ENF), Q1 (MMSS8050-L-TP) and the sockets (Samtec SSW-120-01-T-S, $2.13 each; Tayda A-1310 at $0.14 is cheaper). |
 | `tayda.csv` | Tayda cart / quick order | Tayda SKU |
 
 Quantity per line is per-pedal x pedals, but never less than the one-pedal
