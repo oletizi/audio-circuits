@@ -186,11 +186,41 @@ Two consequences:
    on its sockets) to the lid's inner face.
 9. **Knob clearance**: knob to knob, knob to toggle lever, in plan.
 
-Checks 7-9 have no datasheet limit. Their limits are the owner's to set in
-`enclosure.json`; until he does, they report the measurement with "no limit".
-**Every value in SoundSketch's `enclosure.json` is the owner's to confirm
-before it judges anything.** The agent may propose values; a proposal is not a
-rule until he confirms it.
+### Where the limits come from
+
+The owner, 2026-12-20: *"use industry standard tolerances."* So limits with no
+datasheet value are **worst-case tolerance stack-ups of published tolerances**,
+not chosen numbers. For each fit, the parts and processes between the two
+surfaces contribute their published tolerance:
+
+- the enclosure drilling: Tayda's published hole position and diameter
+  tolerance for its drilling service;
+- the enclosure casting: Tayda's (or Hammond's, for the 1590N1) published
+  dimensional tolerance;
+- the board: PCBWay's published tolerances for hole position, hole size and
+  outline;
+- each part: its datasheet tolerances;
+- **ISO 2768-m** (general tolerances, medium class) for any dimension whose
+  source states none.
+
+A clearance passes when it stays above zero with every tolerance against it.
+A hole offset passes when the hole's radial play covers the offset plus the
+stacked position tolerances. Each limit in the report lists its contributors
+and their sources. **A contributor with no published tolerance is a loud gap
+in the report, not a zero.**
+
+The builder finds and cites each published tolerance; a value that cannot be
+found is reported missing, not assumed.
+
+**Knob spacing has no industry standard for pedals.** The nearest general
+standard, MIL-STD-1472 (human engineering), asks for separations no compact
+pedal meets. Check 9 therefore reports the measurement with that note and no
+pass or fail; the owner judges it.
+
+**Allowed overlaps** are a part's own mounting features only (pins in its own
+board holes, a bushing through its own wall hole, its nut or ferrule on the
+wall), each listed in `enclosure.json` with its reason. Anything else that
+overlaps is a collision.
 
 ## Outputs
 
@@ -215,10 +245,6 @@ rule until he confirms it.
 Rewriting the facility from scratch was considered and rejected: slower, and it
 rebuilds what the owner already has. Building in Onshape was excluded: Onshape
 is the owner's independent check, so it cannot also be where the model is made.
-
-## Open: the owner's
-
-- **Fit-rule values and limits for checks 7-9.**
 
 ## Part sets
 
