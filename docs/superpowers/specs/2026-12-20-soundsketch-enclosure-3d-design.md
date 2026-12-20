@@ -218,10 +218,18 @@ is the owner's independent check, so it cannot also be where the model is made.
 
 ## Open: the owner's
 
-- **Digi-Key or Mouser.** The Daisy sockets and relays differ between the
-  order files; socket height decides check 8. Until answered, the Digi-Key
-  set is modelled.
 - **Fit-rule values and limits for checks 7-9.**
+
+## Part sets
+
+The owner, 2026-12-20: *"we will likely want to model multiple options, so
+just pick one for now."* So part sets are a first-class input, and several
+are expected: Digi-Key against Mouser (their Daisy sockets and relays differ,
+and socket height decides check 8), and the template-fitting LED, bezel and DC
+jack against the current list. **The first set modelled is the Digi-Key
+order** (`docs/soundsketch/bom/electronic-parts.csv` Digi-Key columns, with
+`hand-built-parts.csv`); the agent picked it as the set already verified
+through the Digi-Key API. Adding a set must not need code changes.
 
 ## Left to the builder
 
