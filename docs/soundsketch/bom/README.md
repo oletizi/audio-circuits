@@ -15,7 +15,7 @@ pages on 2026-12-18 and are true for that day only.
 
 | File | Upload to | Matches on |
 | --- | --- | --- |
-| `digikey.csv` | Digi-Key BOM Manager | Digi-Key part number (stock checked 2026-12-18) |
+| `digikey.csv` | Digi-Key BOM Manager | Digi-Key part number. `order-5/` checked through the Digi-Key API on 2026-12-20: all 23 lines in stock at the ordered quantity, about $198 at that day's price breaks. Tightest: NMJ6HCD2, 393 in stock for 20 needed. |
 | `mouser.csv` | Mouser BOM Tool | Manufacturer part number. **Mouser stock was never checked**; the tool flags anything it can't supply |
 | `tayda.csv` | Tayda cart / quick order | Tayda SKU |
 
