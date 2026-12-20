@@ -17,12 +17,20 @@ STEP the owner imports into Onshape to check independently.**
 
 ## Starting point: the pedals repository's CAD facility
 
-`~/work/pedals-work/pedals` (commit `1dde5a2`) already does most of this for
-the fuzz pedal. This design brings it here rather than building again, the
+The pedals repository (`github.com/oletizi/pedals`) already does most of this
+for the fuzz pedal. This design brings it here rather than building again, the
 way place-and-route was brought here before
 (`docs/superpowers/specs/2026-10-08-agent-authored-boards-design.md`).
 
-What it has (`docs/cad.md` there):
+**Port from the pedals branch `feature/digital-pedal-platform` at commit
+`5b926d0` (owner's decision, 2026-12-20), not from pedals `main`.** That
+branch is 305 commits ahead of `main` and unmerged. It carries the facility
+below plus two kinds of model with their own checks, and a library of models
+that covers several of SoundSketch's parts. Because the branch keeps moving,
+the port records `5b926d0` as its source, and anything later taken from that
+branch names its own commit.
+
+What `main` already had (`docs/cad.md` there):
 
 - **A pinned CAD environment**: CadQuery 2.8.0 on OpenCascade, an exact
   `cad.lock`, built into `.tools/cad` by a make target, stamped with the lock's
@@ -50,6 +58,33 @@ What it has (`docs/cad.md` there):
   rear-mounting; the ferrule passes through the wall from outside and screws
   into the jack's threaded nose; nose spigot about 11.1 mm across and 3.0 mm
   long; axis 8.14 mm above the board; ferrule shank 5.79 mm long.
+
+What `5b926d0` adds:
+
+- **Datasheet-generated models with checked dimensions** (`tools/cad/generated.ts`):
+  each model's key dimensions are read back from its STEP and compared with a
+  cited datasheet number. This covers parts that have no footprint, which
+  `check-model` cannot reach: exactly SoundSketch's panel parts.
+- **Simple one-piece companions** (`tools/cad/simple.ts`): a single closed
+  solid per part, whose bounding box must match its detailed model's and never
+  be smaller. These are what Onshape handles well.
+- **`h7-platform/mechanical/step/`: 44 model files collected for Onshape,**
+  each with its source, fetch date and licence note in the README. Among them:
+  - Neutrik NMJ6HCD2 (SamacSys);
+  - Alpha RV16AF-41, generated from Alpha's datasheet. Its row is
+    RV16AF-41-15R1-B100K-30H4; our Tayda pot is RV16AF-41-15R1-B10K, so the
+    builder confirms the shaft and body are the same before reusing it;
+  - Electrosmith Daisy Seed Rev7 (manufacturer), with simple pins-down and
+    pins-up versions. **SoundSketch takes the Seed3**, so the builder confirms
+    its outline and pin length against the Rev7 model or models the Seed3;
+  - Kingbright 5 mm LED, Davies knob, Samtec and Mill-Max header models;
+  - Hammond 1590BB and 1590BBS enclosures from Hammond, and a blank board
+    sized to the 1590BB: the pattern for the 125B (Hammond 1590N1).
+- Not SoundSketch's parts, but patterns: Same Sky PJ-057AH and PJ-102A DC
+  jacks, Omron G6K-2F-Y relay.
+
+Most of those files show "no licence" in that README. Committing a copy here
+follows the same rule as any vendor model (see "Left to the builder").
 
 ## Goals
 
@@ -104,9 +139,12 @@ this repo's `CLAUDE.md`; the file-length limit):
   KiCad-reference test;
 - `enclosure`, `enclosure_to_board.py`, `fit`, `fit_check.py`;
 - the renderer and contact sheet;
-- the model generators SoundSketch needs (pot, LED, knob), as models of the
-  parts actually ordered: for example A-2969 is RV16AF-**41**, not -42, so the
-  pot generator is checked against Alpha's datasheet for that variant.
+- `generated` and `simple`, with their tests;
+- the models SoundSketch needs, from `h7-platform/mechanical/step/` and their
+  generators: the NMJ6HCD2, the RV16AF-41 pot, the Daisy Seed, the LED, the
+  knob, the headers. Each is a model of the part actually ordered, or the
+  difference is checked and recorded (pot value and shaft; Seed3 against
+  Rev7).
 
 **New for SoundSketch:**
 
