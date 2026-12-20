@@ -69,3 +69,29 @@ line. Checks made by the agent, relayed rather than re-done here:
   soft-touch), and knob size (19 mm knobs leave about 2.4 mm between them).
 - LEDs are red because the 1K resistors from 3.3V give only about 1.3 mA; blue or
   white would be dim.
+
+## Cheaper relay options (researched 2026-12-20, not yet adopted)
+
+Two research agents read the datasheets; stock and prices are from the Digi-Key
+API the same day. The order files still list the original parts.
+
+**K1/K2, Omron G6K-2G-Y DC5 ($4.54 at 10).** The board's land is 3.2/2.2/2.2 mm
+along the row, rows 5.7 mm apart; coil pins 1(+)/8, COM 3/6, NC 2/7, NO 4/5.
+- **TE IM03GR** (Digi-Key PB1061CT-ND, $3.19, 29,551 in stock): drop-in. Same
+  land and pins, 10 x 6 x 5.65 mm, 5 V 178 ohm coil.
+- **KEMET UB2-5NU** ($2.32, 55,083): same pins, feet land on the pads, but 8.8 mm
+  tall against 5.4 mm. Enclosure clearance not checked.
+- **Not usable:** G6K-2G and G6K-2F (2.54 mm pitch); EE2, TQ2SA, TX2SA (other
+  footprints); IM43GR (TE 5-1462037-9), AGQ210 and AGN210 (latching). UD2 and
+  AGQ200 are marginal: their feet overhang the pads. The Panasonic GN/GQ parts
+  have 4.5 V coils, which their datasheets say to run within 5% of rating.
+- The 5 V alternatives draw about 28 mA per coil against 21 mA. Q1 drives both
+  coils, about 56 mA, well inside MMSS8050's rating.
+
+**U5/U6, CPC1018N ($4.58, obsolete).** The LED is driven from a 3.3 V Daisy
+GPIO through 1 k (R22/R23), so only about 1.9 mA is available. That rules out
+every part guaranteed to switch on only at 3 mA or more: AQY212S, AQY282S,
+G3VM-61VY2/VY3, AB37S, and VO1400AEF (5 mA).
+- **Toshiba TLP171A** (264-TLP171A(TP,F)CT-ND, $1.61, 1,987 in stock): drop-in.
+  0.2 mA max turn-on current, Ron 2 ohm max, 130 pF off-state against 40 pF.
+- Toshiba TLP170AM (1 mA max, $1.31) also fits but showed 0 stock.
