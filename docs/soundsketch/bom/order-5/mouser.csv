@@ -3,7 +3,7 @@ H11L1SR2M,onsemi,5,U4
 RC0805FR-07470RL,YAGEO,10,R20
 PPTC201LFBN-RC,Sullins Connector Solutions,10,J6 J7
 RC0805FR-072ML,YAGEO,60,R1 R2 R4 R5 R9 R10 R11 R12 R15 R16 R18
-G6K-2G-Y DC5,Aratas (formerly Omron Components),10,K1 K2
+IM03GR,TE Connectivity Potter & Brumfield Relays,10,K1 K2
 OPA1652AID,Texas Instruments,5,U3
 MCP6004T-I/SL,Microchip Technology,5,U2
 ERJ-6ENF1000V,Panasonic,10,R13 R14
@@ -14,7 +14,7 @@ S1MFL,onsemi,10,D3 D4
 RC0805FR-073K3L,YAGEO,10,R7 R8
 CC0805KRX7R9BB104,YAGEO,40,C2 C3 C5 C6 C13 C14 C17
 MCP6002-I/SN,Microchip Technology,5,U7
-CPC1018N,Littelfuse/IXYS ICD,10,U5 U6
+"TLP171A(TP,F",Toshiba Semiconductor and Storage,10,U5 U6
 ERJ-6ENF1003V,Panasonic,10,R3 R6
 1N4148W-E3-08,Vishay General Semiconductor,5,D2
 NMJ6HCD2,Neutrik,20,J2 J4 J5 J9

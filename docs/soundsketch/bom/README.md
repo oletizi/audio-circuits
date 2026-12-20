@@ -15,7 +15,7 @@ pages on 2026-12-18 and are true for that day only.
 
 | File | Upload to | Matches on |
 | --- | --- | --- |
-| `digikey.csv` | Digi-Key BOM Manager | Digi-Key part number. `order-5/` checked through the Digi-Key API on 2026-12-20: all 23 lines in stock at the ordered quantity, about $198 at that day's price breaks. Tightest: NMJ6HCD2, 393 in stock for 20 needed. |
+| `digikey.csv` | Digi-Key BOM Manager | Digi-Key part number. `order-5/` checked through the Digi-Key API on 2026-12-20: all 23 lines in stock at the ordered quantity, about $155 at that day's price breaks (after the relay swap below). Tightest: NMJ6HCD2, 393 in stock for 20 needed. |
 | `mouser.csv` | Mouser BOM Tool | Manufacturer part number. **Mouser stock was never checked**; the tool flags anything it can't supply |
 | `tayda.csv` | Tayda cart / quick order | Tayda SKU |
 
@@ -70,10 +70,14 @@ line. Checks made by the agent, relayed rather than re-done here:
 - LEDs are red because the 1K resistors from 3.3V give only about 1.3 mA; blue or
   white would be dim.
 
-## Cheaper relay options (researched 2026-12-20, not yet adopted)
+## Cheaper relays (adopted 2026-12-20 for the self-build)
 
-Two research agents read the datasheets; stock and prices are from the Digi-Key
-API the same day. The order files still list the original parts.
+The self-build lists use **TE IM03GR** for K1/K2 and **Toshiba TLP171A** for
+U5/U6. With them the 5-pedal Digi-Key order re-checked through the API at
+about $155, all 23 lines in stock (it was $198). A PCBWay assembly order still
+uses the board's own part numbers (G6K-2G-Y, CPC1018N) unless the fork's
+footprint fields are changed too. Two research agents read the datasheets;
+stock and prices are from the Digi-Key API the same day.
 
 **K1/K2, Omron G6K-2G-Y DC5 ($4.54 at 10).** The board's land is 3.2/2.2/2.2 mm
 along the row, rows 5.7 mm apart; coil pins 1(+)/8, COM 3/6, NC 2/7, NO 4/5.
