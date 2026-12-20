@@ -9,6 +9,24 @@ pages on 2026-12-18 and are true for that day only.
 | `electronic-parts.csv` | The same lines with manufacturer, MPN, price, stock, URL and the reason for each substitute. |
 | `hand-built-parts.csv` | Pots, toggles, footswitches, LEDs, bezels, DC jack, wire, 125B enclosure, drilling, Daisy Seed. Mostly Tayda. |
 
+## Order files for several pedals
+
+`bun tools/soundsketch/bom.ts <pedals>` writes `order-<pedals>/`:
+
+| File | Upload to | Matches on |
+| --- | --- | --- |
+| `digikey.csv` | Digi-Key BOM Manager | Digi-Key part number (stock checked 2026-12-18) |
+| `mouser.csv` | Mouser BOM Tool | Manufacturer part number. **Mouser stock was never checked**; the tool flags anything it can't supply |
+| `tayda.csv` | Tayda cart / quick order | Tayda SKU |
+
+Quantity per line is per-pedal x pedals, but never less than the one-pedal
+suggested order (the spares on diodes and Q1). Resistors and capacitors are
+rounded up to a multiple of 10. Buy the electronics from Digi-Key **or**
+Mouser, not both. Tayda supplies the mechanical parts. Not in any upload: the
+Daisy Seed3 (from Daisy), Tayda's custom drilling (ordered through the Box
+Tool), and the LoveMySwitches soft-touch footswitch alternative.
+`order-5/` is committed.
+
 ## Where each list came from
 
 Two research agents loaded each distributor page; the facts below were then
