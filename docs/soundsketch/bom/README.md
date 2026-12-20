@@ -5,7 +5,6 @@ pages on 2026-12-18 and are true for that day only.
 
 | File | What it is |
 | --- | --- |
-| `digikey-upload.csv` | Upload to DigiKey's BOM manager. All 23 lines of the PCBWay BOM, with spares on cheap passives. |
 | `electronic-parts.csv` | The same lines with manufacturer, MPN, price, stock, URL and the reason for each substitute. |
 | `hand-built-parts.csv` | Pots, toggles, footswitches, LEDs, bezels, DC jack, wire, 125B enclosure, drilling, Daisy Seed. Mostly Tayda. |
 
