@@ -99,3 +99,20 @@ G3VM-61VY2/VY3, AB37S, and VO1400AEF (5 mA).
 - **Toshiba TLP171A** (264-TLP171A(TP,F)CT-ND, $1.61, 1,987 in stock): drop-in.
   0.2 mA max turn-on current, Ron 2 ohm max, 130 pF off-state against 40 pF.
 - Toshiba TLP170AM (1 mA max, $1.31) also fits but showed 0 stock.
+
+## Other savings looked at (2026-12-20, Digi-Key API; not adopted)
+
+After the relay swap the order is about $155. The lines over $5 are the
+NMJ6HCD2 jacks ($45), IM03GR ($32), OPA1652AID ($19), TLP171A ($16), the
+Sullins sockets ($10) and H11L1SR2M ($6).
+- **Daisy Seed sockets:** Tayda A-1310 (20-pin female, $0.14) instead of Sullins
+  PPTC201LFBN-RC ($0.97). Saves about $8 for 10.
+- **U3 OPA1652AID ($3.83 each at 5; $2.54 at 10):** it is two unity-gain output
+  buffers on a single +5 V rail (pin 8 +5V, pin 4 GND), so NE5532 and TL072
+  (which need 10 V or more) are out. TI TLV9062IDR ($0.90, 193 in stock) is a
+  rail-to-rail-I/O, unity-gain-stable, 1.8-5.5 V dual with standard pinout; it
+  saves about $15, at higher noise (about 10 nV/rtHz against 4.5). The input
+  buffer U2 is already an MCP6004. OPA1678IDR ($0.75) showed 0 stock.
+- **Not worth changing:** the jacks are tied to the Neutrik footprint, and the
+  cheaper NMJ6 variants are out of stock or sold in 200s. H11L1SR2M is cheaper
+  per part at 10, but 10 cost more than the 5 needed.
