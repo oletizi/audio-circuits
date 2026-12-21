@@ -96,3 +96,25 @@ Counts: template 126 rows: 13 pass, 38 fail, 57 not run, 12 no limit, 6 provisio
 Drill table (unchanged): lines 9 and 10 changed 6.0 -> 7.7; line 14 changed 8.1 -> 12.0; the other 15 undecided. The proposed template file is byte-unchanged.
 Checks: report/part-set tests went RED first (6 fails), then GREEN. bun test tests/cad: 205 pass, 0 fail (235 s). typecheck clean. make PUBLISH=1: 53 s.
 Concern: the maker's-hole rows are new fails I added under I3's "the part's own stated hole tolerance". They say the template's 8.0 pot holes exceed Alpha's 7.5 +0.2/-0. Whether to act on that (smaller holes cost check-2 play) is the owner's call, and the report puts it on every pot line. Not done: Important 6 (coordinator's); the 10.35 typed datum and the three datum lookups (review minors left as is).
+
+BUILD ORDER (G352) AND MAKER'S HOLE (R22) (commit a04d6a0f, pushed)
+
+Status: DONE
+
+A, G352: the owner's words are quoted verbatim in a new G352 entry at the end of docs/known-gaps.md, which has 0 control bytes (counted by script). The spec's "How the board sits" now:
+- quotes build-notes.txt step 2;
+- withdraws the jacks-first misreading;
+- states the owner's order: top controls located across the face by the face-part fit, then the jacks with radial room in their holes (the check-2 jack rows), with the ferrules screwing on wherever the board puts them;
+- records the board's height before the jacks go in as open.
+Also changed:
+- check-5 spec clause and the opening Intent sentence;
+- code comments in fit-checks.ts, place.ts and assemble.ts;
+- the check-5 row is renamed "body front to the wall's inner face, where the jack sits", with its note rewritten;
+- the jack-premise finding: new title and meaning, and its question is now only what sets the board's height.
+The report has no "tighten" left. The test asserts the finding is attached and the note has no "tighten".
+B, R22 (RED first: the fit test failed with no row "…maker's recommended mounting hole"): makerHole rows are now no-limit findings. Each quotes the drawing title "PCB MOUNTING HOLE DETAIL" and points to "POTn bushing in hole N" and "POTn washer covers hole N" as the fit test. The mounting_hole_plus datum is removed, and the cite says it is a recommended layout. The spec's check-3 clause is narrowed to holes a maker states as a requirement, and the drill README is corrected.
+Counts:
+- template: 126 rows, 13 pass, 32 fail, 57 not run, 18 no limit, 6 provisional, 0 owner decision;
+- re-run: 13 / 29 / 60 / 18 / 6 / 0.
+Drill table (unchanged): lines 9 and 10 changed 6.0 -> 7.7; line 14 changed 8.1 -> 12.0; the other 15 undecided.
+Checks: bun test tests/cad 205 pass, 0 fail; typecheck clean; make PUBLISH=1 took 52 s.
