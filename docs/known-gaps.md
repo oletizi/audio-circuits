@@ -5613,3 +5613,22 @@ each pot's `build`), against the pot placement's `onPads` in
 `tools/cad/place.ts`; the spec,
 `docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md`; and the
 fit report, `docs/soundsketch/enclosure/fit-report-digikey.md`.
+
+### G354 - OWNER DECLINATION, 2026-12-21: the SoundSketch knobs are not modelled or checked
+
+The owner, 2026-12-21, asked whether the 19 mm Tayda knobs (A-7156) should be
+added to the enclosure model and their clearance checked:
+
+> *"don't worry about the knobs"*
+
+**WHAT IT DECIDES.** No knob is modelled on POT1-6, so the fit report checks no
+knob: not knob to knob, not knob to the enclosure's walls, not knob to any other
+face part. The pot rows stop at the shaft. The report states this under the
+decisions the build follows, so the unchecked clearance cannot read as a pass.
+
+**WHAT IT DOES NOT DECIDE.** Nothing about the pot holes themselves (G353 and
+the fit tool's rows govern those). Control spacing was already ruled an
+aesthetic and ergonomic choice by the owner and is not judged either way.
+Where it is recorded for the tool: the part set,
+`docs/soundsketch/enclosure/parts-digikey.json` (`decisions`), and the fit
+report, `docs/soundsketch/enclosure/fit-report-digikey.md`.

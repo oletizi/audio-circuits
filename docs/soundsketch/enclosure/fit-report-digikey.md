@@ -2,7 +2,7 @@
 
 - Fork commit: `3636d02d3a03843115557e22d22096d741d1f5e5`
 - Part set: digikey
-- Date: 2026-12-20
+- Date: 2026-12-21
 - Side-hole origin reading: half-body-height
 - The STEP files and the renders show the build state the checks measured: every board-borne body moved by the face-part fit (X -0.01, Y 0.1 from the jack-centred pose), and the pots and toggles raised to the face (SW2 2.37, SW3 2.37, SW1 2.37, POT5 1.32, POT3 1.32, POT1 1.32, POT2 1.32, POT6 1.32, POT4 1.32 mm); `build/soundsketch-enclosure/digikey/soundsketch-125B-build-state.step` and its one-solid twin, under build/ (not committed).
 - In the one-solid STEP for Onshape, these bodies are boxed (each is its bounding box, not its shape): K2, K1, POT5, POT3, POT1, POT2, POT6, POT4.
@@ -38,6 +38,7 @@ The template's spacing against the board's, measured on the proposal (a finding 
 
 - **G351** (POT1, POT2, POT3, POT4, POT5, POT6): *"I'll remove the pot alignment tabs. dont worry about them"*. Owner decision, 2026-12-20 (docs/known-gaps.md G351), answering the fit report's pot-tab question: the Alpha pots are fitted with their anti-rotation tabs removed, so the pot model has no tab and the drill template needs no tab holes. It settles nothing else: not the face drilling against the pots' play (the pot lines), nor the jack-pin clearance to POT1 and POT3 (which bears on the side-hole lines that set the board's height, not on the pot lines).
 - **G353** (POT1, POT2, POT3, POT4, POT5, POT6): *"I would rather adjust the drill spec to fit the pot data sheet rather than fudge the parts to force them to fit"*. Owner decision, 2026-12-20 (docs/known-gaps.md G353), settling what the fit report called finding F1 (Alpha's pins are 16 from the shaft, the fork's footprint pads 14.7): the pots go in with their pins straight into their pads, per Alpha's datasheet, and are not bent; the pot model is placed by its pins (tools/cad/place.ts), and the six pot holes are proposed where the shafts then land. It does not settle Tayda's face drilling against the pots' play (the pot lines' check 2 still fails at the moved positions, on the drilling stack alone), the jack-pin clearance to POT1 and POT3 (no pot-hole move changes it; it bears on the side-hole lines that set the board's height), or the pot-row spacing finding (the template's 0.161 mm row disagreement is kept by the move).
+- **G354** (no part is built or placed by it): *"don't worry about the knobs"*. Owner decision, 2026-12-21 (docs/known-gaps.md G354), answering whether the 19 mm Tayda knobs (A-7156) should be added to the model and checked: they are not. No knob is modelled, so NOTHING in this report checks a knob: not knob to knob, not knob to the enclosure's walls, not knob to any other face part. Every pot row stops at the shaft.
 
 | line | side | diameter | x | y | decision | what decides it | what would settle it, or is still open |
 | --- | --- | --- | --- | --- | --- | --- | --- |

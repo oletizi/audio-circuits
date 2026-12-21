@@ -65,7 +65,7 @@ function decisionsRecorded(m: ReportMeta): string[] {
   return [
     "### Your decisions this build follows",
     "",
-    ...m.decisions.map((d) => `- **${d.id}** (${d.refs.join(", ")}): *"${d.owner}"*. ${d.decides}`),
+    ...m.decisions.map((d) => `- **${d.id}**${d.refs.length === 0 ? " (no part is built or placed by it)" : ` (${d.refs.join(", ")})`}: *"${d.owner}"*. ${d.decides}`),
     "",
   ]
 }

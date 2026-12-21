@@ -11,6 +11,11 @@
       "id": "G353",
       "owner": "I would rather adjust the drill spec to fit the pot data sheet rather than fudge the parts to force them to fit",
       "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G353), settling what the fit report called finding F1 (Alpha's pins are 16 from the shaft, the fork's footprint pads 14.7): the pots go in with their pins straight into their pads, per Alpha's datasheet, and are not bent; the pot model is placed by its pins (tools/cad/place.ts), and the six pot holes are proposed where the shafts then land. It does not settle Tayda's face drilling against the pots' play (the pot lines' check 2 still fails at the moved positions, on the drilling stack alone), the jack-pin clearance to POT1 and POT3 (no pot-hole move changes it; it bears on the side-hole lines that set the board's height), or the pot-row spacing finding (the template's 0.161 mm row disagreement is kept by the move)."
+    },
+    {
+      "id": "G354",
+      "owner": "don't worry about the knobs",
+      "decides": "Owner decision, 2026-12-21 (docs/known-gaps.md G354), answering whether the 19 mm Tayda knobs (A-7156) should be added to the model and checked: they are not. No knob is modelled, so NOTHING in this report checks a knob: not knob to knob, not knob to the enclosure's walls, not knob to any other face part. Every pot row stops at the shaft."
     }
   ],
   "board": {
