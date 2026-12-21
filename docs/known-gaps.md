@@ -5670,7 +5670,14 @@ one of two ways, each checked on its own: its body bears on the face's
 underside and one nut goes on top, which needs the part to reach the face
 within the height its pins allow; or it sits lower with a nut below the face
 and a nut on top, which needs the gap to take the lower nut and the thread
-above the face to take the top one. More generally: no pose, allowance, rise, offset or substitution in the
+above the face to take the top one. The owner's preference between the two:
+
+> *"if there is room to fit a lower nut to the pots with the pots' end pins fitted all the way into the board, that's the easiest way manufacture the board. There are many reasons why, but a pair of nuts is easier to set height with than soldering a lead at a specific depth"*
+
+So the pots seated on their pin shoulders with a nut below the face and a nut
+on top is the build to aim for; the fit tool reports whether there is room for
+it, and what board height (set by the side holes) would make room, rather than
+choosing the other way for him. More generally: no pose, allowance, rise, offset or substitution in the
 model may make a part fit that would not fit when assembled. Where the model
 must depart from the parts as designed, the departure is stated in the report
 with its source, and a departure that hides a mismatch is a defect in the tool.
