@@ -234,6 +234,7 @@ describe("the fit checks on the Digi-Key part set", () => {
         if (r.subject.includes("body against the board")) expect(r.verdict).toBe("not run")
         else if (r.subject.includes("to the enclosure body (nearest point)")) {
           expect(r.note).toContain(`own hole ${r.hole}`)
+          expect(r.ownedBy).toBeDefined()
           expect(r.verdict).not.toBe("pass")
         } else expect(r.subject).toContain("enclosure-body")
       }
@@ -323,7 +324,7 @@ describe("the fit checks on the Digi-Key part set", () => {
       // a missing datum is never a pass
       for (const r of results.filter((x) => x.limitSource.includes("MISSING") || x.notRun !== undefined)) expect(r.verdict === "pass").toBe(false)
       const table = resultsTable(results)
-      const counted = results.filter((r) => r.mode === undefined)
+      const counted = results.filter((r) => r.mode === undefined && r.ownedBy === undefined)
       const passes = counted.filter((r) => r.verdict === "pass").length
       const provisional = counted.filter((r) => r.verdict === "provisional").length
       const owner = counted.filter((r) => r.verdict === "owner decision").length

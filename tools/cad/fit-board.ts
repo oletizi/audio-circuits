@@ -5,15 +5,18 @@
  *
  * - `wallRows`: every board-borne body, and the board itself, against the enclosure body at its
  *   nearest point. Across the face the board is located by the face controls in their holes, and
- *   can still move toward the wall until the first of them meets its hole's wall (`boardPlay`), so
+ *   can still move toward the wall until the first of them meets its hole's wall (`boardPlay`; not
+ *   defined, and so missing, where the fit leaves a control colliding with its hole), so
  *   the clearance must exceed that play with the tolerances stacked: Tayda's face drilling and
  *   drilled diameter (missing, and the play depends on it), PCBWay's hole position for a part (its
  *   outline for the board), the casting, and a part's own size, ISO 2768-m on its largest extent
  *   where its source states none (an agent's choice of nominal). Toward the face or the lid, what
- *   sets the board's height (fit-height.ts). A diagonal nearest-point vector takes both families.
+ *   sets the board's height (fit-height.ts). Each family acts by its direction cosine along the
+ *   nearest-point vector, so a drafted wall's slight tilt brings in only that fraction of the height
+ *   stack.
  *   Where the nearest point is the part against its OWN hole's wall (a bushing in its face hole, a
- *   jack's nose in its side hole), checks 2, 3 and 5 own that fit: the row says so and carries the
- *   hole's own stack, the drilled diameter's missing tolerance with it.
+ *   jack's nose in its side hole), checks 1, 2, 3 and 5 own that fit: the row carries the hole's own
+ *   stack, and is shown but not counted (`ownedBy`), so one contact is not counted twice.
  * - `ledLeadRows`: an LED's leads and pads under a jack's body. The leads are modelled uncut and are
  *   trimmed after soldering to a length nobody states, so the row measures the room between the
  *   board and the jack's body over them and holds it to the leads' protrusion, which is missing.
@@ -41,7 +44,7 @@ export function wallPairs(c: Ctx, bodies: readonly string[]): [string, string][]
   return boardBorne(c, bodies).map((b): [string, string] => [b, ENCLOSURE_BODY])
 }
 
-function extentTol(c: Ctx, name: string): string[] {
+export function extentTol(c: Ctx, name: string): string[] {
   if (name === "pcb") return []
   const b = c.a.bodies.find((x) => x.name === name)?.bbox
   if (b === undefined || b.length !== 6) throw new Error(`${name}: the assembly records no bounding box, so its size tolerance cannot be named`)
@@ -54,10 +57,13 @@ const EPS = 1e-3
 /**
  * How far the board can move along `u` (a unit vector across the face) from the face-part fit before
  * the first face control's bushing meets its hole's wall, nominal: for a bushing whose axis is `e` off
- * its hole's centre with radial play P, the travel s along u with |e + s u| = P; 0 for a bushing
- * already at or past its wall (|e| >= P), which holds the board where it is.
+ * its hole's centre with radial play P, the travel s along u with |e + s u| = P. Where the fit leaves
+ * any face control past its hole's wall (a collision), the board's position is not a fit the parts
+ * allow, so its play is NOT DEFINED, and the row names it missing rather than taking 0, which
+ * would lower its limit.
  */
-export function boardPlay(c: Ctx, u: readonly [number, number]): { mm: number; ref: string } {
+export function boardPlay(c: Ctx, u: readonly [number, number]): { mm: number; ref: string } | { undefinedBy: string[] } {
+  const colliding: string[] = []
   const per = faceParts(c).flatMap((p) => {
     if (panelAt(c, p.line) !== undefined) return []
     const b = bushing(p.model)
@@ -69,13 +75,25 @@ export function boardPlay(c: Ctx, u: readonly [number, number]): { mm: number; r
     const play = h.dia / 2 - b.d / 2
     const eu = (e[0] ?? 0) * u[0] + (e[1] ?? 0) * u[1]
     const e2 = (e[0] ?? 0) ** 2 + (e[1] ?? 0) ** 2
-    // a bushing already at or past its hole's wall (play used up, or a collision) holds the board where it is
-    if (e2 >= play * play) return [{ mm: 0, ref: p.ref }]
-    return [{ mm: Math.max(0, -eu + Math.sqrt(eu * eu - e2 + play * play)), ref: p.ref }]
+    if (e2 > play * play + EPS) {
+      colliding.push(`${p.ref} (${r3(Math.sqrt(e2))} off hole ${p.line}'s centre against ${r3(play)} of play)`)
+      return []
+    }
+    return [{ mm: Math.max(0, -eu + Math.sqrt(Math.max(0, eu * eu - e2 + play * play))), ref: p.ref }]
   })
+  if (colliding.length > 0) return { undefinedBy: colliding }
   const least = per.sort((x, y) => x.mm - y.mm)[0]
   if (least === undefined) throw new Error("no face control with a bushing diameter locates the board, so its play across the face cannot be worked out")
   return least
+}
+
+/** A direction cosine, rounded up to 0.001 so the weighted tolerance is never under-stated. */
+export function cosine(part: number, whole: number): number {
+  return Math.min(1, Math.ceil((part / whole) * 1000) / 1000)
+}
+
+export function weigh(names: readonly string[], w: number): string[] {
+  return w >= 1 ? [...names] : names.map((n) => `${n}*${w}`)
 }
 
 /** The hole whose wall the nearest point is on, when it is the body's own (a face part's or a jack's). */
@@ -92,7 +110,7 @@ function ownHole(c: Ctx, body: string, p2: readonly number[]): { line: number; s
 }
 
 export function wallRows(c: Ctx, g: Geometry): FitMeasurement[] {
-  return g.distances.filter((d) => d.b === ENCLOSURE_BODY).map((d) => {
+  return g.distances.filter((d) => d.b === ENCLOSURE_BODY).map((d): FitMeasurement => {
     const dz = Math.abs(d.p2[2] - d.p1[2])
     const dxy = Math.hypot(d.p2[0] - d.p1[0], d.p2[1] - d.p1[1])
     const touching = d.mm <= EPS
@@ -102,21 +120,27 @@ export function wallRows(c: Ctx, g: Geometry): FitMeasurement[] {
     if (own !== null) {
       const H = heightStack(c, "outer", "lid")
       const st = own.side ? [...H.stack, "tayda-drill-diameter", "pcbway-hole-position"] : ["tayda-drill-position-face", "tayda-drill-diameter", "pcbway-hole-position"]
-      return { ...base, hole: own.line, note: `least distance, seated, the board at the face-part fit; ${where}: on the wall of ${d.a}'s own hole ${own.line}, so this is the part in its hole, which checks 2, 3 and 5 judge; the row carries that hole's own stack, its drilled diameter's tolerance among it. Where the rest of ${d.a} stands off the enclosure is not measured here, the nearest point being in its hole`, limit: { kind: "at least" as const, value_mm: 0, valueSource: "a clearance", stack: st, ...(own.side ? { stackMissing: H.missing } : {}) } }
+      return { ...base, hole: own.line, ownedBy: `checks 1, 2, 3 and 5 (${d.a} in its own hole ${own.line})`, note: `NOT COUNTED, judged under the checks that own this contact: least distance, seated, the board at the face-part fit; ${where}: on the wall of ${d.a}'s own hole ${own.line}, so this is the part in its hole, which checks 1 (a collision), 2, 3 and 5 judge; the row carries that hole's own stack, its drilled diameter's tolerance among it. Where the rest of ${d.a} stands off the enclosure is not measured here, the nearest point being in its hole`, limit: { kind: "at least" as const, value_mm: 0, valueSource: "a clearance", stack: st, ...(own.side ? { stackMissing: H.missing } : {}) } }
     }
-    const towardFace = d.p2[2] > d.p1[2]
-    const H = heightStack(c, towardFace ? "inner" : "outer", towardFace ? "face" : "lid")
-    const vertical = touching || dz > EPS
-    const lateral = touching || dxy > EPS
-    const size = d.a === "pcb" ? ["pcbway-outline"] : [extentTol(c, d.a)[0] ?? "", "pcbway-hole-position"]
-    const u: [number, number] = dxy > EPS ? [(d.p2[0] - d.p1[0]) / dxy, (d.p2[1] - d.p1[1]) / dxy] : [1, 0]
-    const play = lateral && !touching ? boardPlay(c, u) : null
-    const across = ["tayda-drill-position-face", "tayda-drill-diameter", "a5165-general-0.0"]
-    const stack = [...new Set([...(lateral ? across : []), ...(vertical ? H.stack : []), ...size])]
+    // each family acts along the nearest-point vector by its direction cosine (touching: no direction, so both in full)
+    const wv = touching ? 1 : cosine(dz, d.mm)
+    const wl = touching ? 1 : cosine(dxy, d.mm)
+    // the face's inner surface is a real face contact; anywhere else (the drafted side walls, the
+    // rim) the board's height is set against the outer face through the side holes
+    const onFace = Math.abs(d.p2[2] - c.faceInnerZ) < 0.01
+    const fromFaceSide = d.p1[2] > c.faceSeatZ - c.boardThk + EPS
+    const H = heightStack(c, onFace ? "inner" : "outer", fromFaceSide ? "face" : "lid")
+    const play = wl > 0 && !touching ? boardPlay(c, dxy > EPS ? [(d.p2[0] - d.p1[0]) / dxy, (d.p2[1] - d.p1[1]) / dxy] : [1, 0]) : null
+    const lateral = wl > 0 ? [...weigh(["tayda-drill-position-face", "a5165-general-0.0", d.a === "pcb" ? "pcbway-outline" : "pcbway-hole-position"], wl), "tayda-drill-diameter"] : []
+    const vertical = wv > 0 ? weigh(H.stack, wv) : []
+    const size = d.a === "pcb" ? [] : extentTol(c, d.a)
+    const playMm = play !== null && "mm" in play ? play.mm * wl : 0
+    const missing = [...(wv > 0 ? H.missing : []), ...(play !== null && "undefinedBy" in play ? [`the board's play across the face (not defined: the face-part fit leaves ${play.undefinedBy.join(", ")} past ${play.undefinedBy.length === 1 ? "its hole's wall" : "their holes' walls"}, so the parts allow no board position there to measure play from)`] : [])]
+    const playText = play === null ? "" : "mm" in play ? `across the face the board can still move ${r3(play.mm)} toward this wall before ${play.ref} meets its hole's wall (nominal), ${r3(playMm)} of it along this distance` : `the board's play across the face is not defined: the face-part fit leaves ${play.undefinedBy.join(", ")} past ${play.undefinedBy.length === 1 ? "its hole's wall" : "their holes' walls"}`
     return {
       ...base,
-      note: `least distance, seated, the board at the face-part fit; ${where}; ${touching ? "touching or overlapping: every contributor is stacked" : `${lateral ? `across the face the board can still move ${r3(play?.mm ?? 0)} toward this wall before ${play?.ref ?? ""} meets its hole's wall (nominal), so the clearance must exceed that, with the face drilling, the drilled diameters the play depends on, and the casting stacked` : ""}${lateral && vertical ? "; and " : ""}${vertical ? `toward the ${towardFace ? "face" : "lid"}, what sets the board's height is stacked` : ""}`}; ${d.a === "pcb" ? "the board's outline tolerance is PCBWay's" : "the part's position on the board is PCBWay's hole position, and its size tolerance ISO 2768-m on its largest extent, its source stating none (an agent's choice of nominal)"}`,
-      limit: { kind: "at least" as const, value_mm: r3(play?.mm ?? 0), valueSource: play === null ? "a clearance" : `a clearance beyond the board's play toward this wall about the face-part fit, ${r3(play.mm)} nominal (${play.ref} meets its hole's wall first; tools/cad/fit-board.ts boardPlay)`, stack, ...(vertical ? { stackMissing: H.missing } : {}) },
+      note: `least distance, seated, the board at the face-part fit; ${where}; ${touching ? "touching or overlapping: every contributor is stacked in full" : `each tolerance acts along this distance by its direction cosine (${wl} across the face, ${wv} along the face axis)${playText === "" ? "" : `; ${playText}`}; along the face axis what sets the board's height against the ${onFace ? "face's inner surface (a contact with the face)" : "outer face through the side holes (not a contact with the face)"}`}; ${d.a === "pcb" ? "the board's outline tolerance is PCBWay's" : "the part's position on the board is PCBWay's hole position, and its size tolerance ISO 2768-m on its largest extent, its source stating none (an agent's choice of nominal)"}`,
+      limit: { kind: "at least" as const, value_mm: r3(playMm), valueSource: play !== null && "mm" in play ? `a clearance beyond the board's play toward this wall about the face-part fit, ${r3(playMm)} along this distance (${play.ref} meets its hole's wall first; tools/cad/fit-board.ts boardPlay)` : "a clearance", stack: [...new Set([...lateral, ...vertical, ...size])], ...(missing.length > 0 ? { stackMissing: missing } : {}) },
     }
   })
 }

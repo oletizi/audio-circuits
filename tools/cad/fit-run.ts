@@ -99,7 +99,7 @@ export function resultsTable(results: readonly FitResult[]): string {
     "",
     "| check | hole | subject | measured | limit | verdict | limit source | note |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
-    ...results.map((r) => `| ${r.check} | ${r.hole ?? ""} | ${cell(r.mode === undefined ? r.subject : `(mode row) ${r.subject}`)} | ${r.measured_mm === null ? "" : `${r.measured_mm} ${r.unit}`} | ${r.limit_mm === null ? "" : Number(r.limit_mm.toFixed(3))} | ${r.verdict} | ${cell(r.limitSource)} | ${cell(r.note)} |`),
+    ...results.map((r) => `| ${r.check} | ${r.hole ?? ""} | ${cell(r.mode !== undefined ? `(mode row) ${r.subject}` : r.ownedBy !== undefined ? `(not counted: ${r.ownedBy}) ${r.subject}` : r.subject)} | ${r.measured_mm === null ? "" : `${r.measured_mm} ${r.unit}`} | ${r.limit_mm === null ? "" : Number(r.limit_mm.toFixed(3))} | ${r.verdict} | ${cell(r.limitSource)} | ${cell(r.note)} |`),
   ]
   return lines.join("\n")
 }

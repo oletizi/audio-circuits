@@ -85,4 +85,11 @@ describe("how a mounting row and a missing datum read", () => {
     const worded = 'the jacks\' radial float in their 12.5 side holes: neutrik-nmj6hcd2 has no datum "ferrule_shank_dia" (record it)'
     expect(shortMissing(worded)).toBe(shortMissing(bare))
   })
+  test("a row another check owns is shown but neither counted nor placed on a line", () => {
+    const owned: FitMeasurement = { check: 1, subject: "POT1 to the enclosure body (nearest point)", measured_mm: 0, unit: "mm", hole: 3, note: "", ownedBy: "checks 1, 2, 3 and 5", limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: [] } }
+    const r = judge([owned, row("thread", 4.2, 2.2, undefined)], RULES)
+    expect(countLine(r)).toMatch(/^1 rows: 1 pass, 0 fail/)
+    expect(countLine(r)).toContain("1 wall rows on a part's own hole")
+    expect(placeRows(r).byLine.get(3)?.length).toBe(1)
+  })
 })

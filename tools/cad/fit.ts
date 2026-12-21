@@ -101,6 +101,17 @@ export interface FitMeasurement {
   mode?: { ref: string; mode: MountingMode; lift: number; heightDependent: boolean }
   /** The control's row whose verdict resolveModes takes from its `mode` rows. */
   mounting?: { ref: string; ranges: string; sides: number[]; summary?: string }
+  /**
+   * A row measuring a contact another check owns (a part against its own hole's wall: checks 1, 2,
+   * 3 and 5 judge that fit). Shown and judged, but not counted and not placed on a drill line, so
+   * one contact is not counted twice. The text says which checks own it.
+   */
+  ownedBy?: string
+}
+
+/** Whether a row is counted and placed on its own: not a mounting-mode row, not a row another check owns. */
+export function counted(r: { mode?: unknown; ownedBy?: string }): boolean {
+  return r.mode === undefined && r.ownedBy === undefined
 }
 
 export type MountingMode = "two nuts" | "body on the face"

@@ -13,7 +13,9 @@
  * the number of decimals the datasheet prints), `iso2768m:<nominal>`, and the tolerances.json
  * names; an entry with `percent` takes its nominal after a colon. A name ending `/2` is half its
  * tolerance, for a position taken from the middle of a toleranced length (a side hole centred on
- * the casting's height L puts L's tolerance on it halved). A stack is the plain sum (worst case). A missing contributor is listed in `missing`, never counted as zero.
+ * the casting's height L puts L's tolerance on it halved). A name ending `*<w>` is its tolerance
+ * times w, the direction cosine of a distance along which the tolerance acts (a shift d moves a
+ * distance at angle theta to it by d cos theta). A stack is the plain sum (worst case). A missing contributor is listed in `missing`, never counted as zero.
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -108,6 +110,13 @@ export function loadTolerances(file: string = defaultTolerancesPath()): Toleranc
 type Resolved = { tol: Tolerance } | { missing: string }
 
 function resolve(name: string, entries: readonly Entry[]): Resolved {
+  const weighted = /^(.*)\*([0-9.]+)$/.exec(name)
+  if (weighted !== null) {
+    const w = Number(weighted[2])
+    if (!Number.isFinite(w) || w < 0 || w > 1) throw new Error(`tolerance "${name}": the weight after * is a direction cosine, from 0 to 1`)
+    const r = resolve(weighted[1] ?? "", entries)
+    return "tol" in r ? { tol: { name, mm: r.tol.mm * w, source: `${r.tol.source}, times ${w} (the direction cosine of the distance it acts along)`, url: r.tol.url } } : { missing: weighted[1] ?? name }
+  }
   if (name.endsWith("/2")) {
     const r = resolve(name.slice(0, -2), entries)
     return "tol" in r ? { tol: { name, mm: r.tol.mm / 2, source: `half of ${r.tol.source} (a position at the middle of the toleranced length)`, url: r.tol.url } } : { missing: name }

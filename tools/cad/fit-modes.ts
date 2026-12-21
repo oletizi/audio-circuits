@@ -18,9 +18,9 @@
  * at that depth), so a two-nut row's position against another body on the board does not; its gap
  * and thread do, against the face. A part on the face hangs from the face, so everything between
  * it and the board moves with the board's height. Each row stacks only what changes its quantity
- * (fit-height.ts heightStack); a clearance stacks the vertical contributors when its nearest-point
- * vector has a vertical component and the lateral ones when it has a lateral one (both, for a
- * diagonal), any component above 0.001 counting.
+ * (fit-height.ts heightStack); in a clearance each family acts by its direction cosine along the
+ * nearest-point vector (fit-board.ts cosine): the vertical ones (what sets the height), and the
+ * lateral ones (each body's position on the board by PCBWay's hole position, and each body's size).
  *
  * Every row is judged as usual, then `resolveModes` gives each control one row: pass when some way
  * passes at some height, FAIL when every way fails at every height checked, otherwise not run. The
@@ -35,6 +35,7 @@ import type { FitMeasurement, FitResult, Limit, MountingMode } from "./fit.ts"
 import { overlapRows } from "./fit.ts"
 import type { Geometry, Pass } from "./fit-geometry.ts"
 import { datumCite, ENCLOSURE_BODY, JACK, r3, datumOf, type Ctx } from "./fit-checks.ts"
+import { cosine, extentTol, weigh } from "./fit-board.ts"
 import { controls, heightStack, twoNutLifts, type Control } from "./fit-height.ts"
 import { margin, rowPhrase } from "./drill.ts"
 import { stack } from "./tolerance.ts"
@@ -137,11 +138,16 @@ function geometryRows(c: Ctx, at: At): FitMeasurement[] {
     const H = heightStack(c, "inner", "lid")
     // vertically: the jack's pin tip against the control's underside, which sits a depth below its
     // mounting face that no source states; ISO 2768-m on the seat height stands in for it (an agent's choice)
-    const vertical = dz > EPS ? (onFace ? [...H.stack, iso(pin), ...k.seatStack] : [`pcbway-board-thickness:${c.boardThk}`, iso(pin), ...k.seatStack]) : []
-    const lateral = dxy > EPS ? ["pcbway-hole-position"] : []
-    const hd = onFace && dz > EPS
+    const wv = cosine(dz, near.mm)
+    const wl = cosine(dxy, near.mm)
+    const vertical = wv > 0 ? weigh(onFace ? [...H.stack, iso(pin), ...k.seatStack] : [`pcbway-board-thickness:${c.boardThk}`, iso(pin), ...k.seatStack], wv) : []
+    // each body placed by its own holes, and each body's size (ISO 2768-m on its largest extent, an agent's choice of nominal)
+    const lateral = wl > 0 ? [...weigh(["pcbway-hole-position", "pcbway-hole-position"], wl), ...extentTol(c, ref), ...extentTol(c, near.a)] : []
+    const hd = onFace && wv > 0
     const cl = at.cleared
-    if (cl !== undefined && cl.under.includes(near.a)) {
+    // clear by construction only where the premise holds: the pair is apart along the face axis alone,
+    // by the stack the lift was built with; otherwise the row is judged like any clearance
+    if (cl !== undefined && cl.under.includes(near.a) && dxy <= EPS && Math.abs(near.mm - cl.stackMm) <= 0.002) {
       rows.push({
         check: 1,
         subject: `${ref} to ${near.a}, which the lift clears, ${at.label}`,
@@ -158,8 +164,8 @@ function geometryRows(c: Ctx, at: At): FitMeasurement[] {
       subject: `${ref} to the nearest jack it does not touch (${near.a}), ${at.label}`,
       measured_mm: r3(near.mm),
       unit: "mm",
-      note: `least distance between the solids, ${at.label}, ${r3(dz)} along the face axis and ${r3(dxy)} across it; the jack's pins run ${pin} below its seating plane (${datumCite(JACK, "pin_len_below")}), through the board toward the face-side parts${onFace ? "; the control hangs from the face, so the clearance moves with the board's height (from the jacks' side of the board: its thickness does not enter)" : "; both held to the board"}${dz > EPS ? "; the control's underside below its mounting face is not stated, so ISO 2768-m on its seat height stands in for it" : ""}`,
-      limit: limitOf("at least", 0, "a clearance", [...vertical, ...lateral], hd ? H.missing : []),
+      note: `least distance between the solids, ${at.label}, ${r3(dz)} along the face axis and ${r3(dxy)} across it (each tolerance weighted by its direction cosine: ${wv} along, ${wl} across); the jack's pins run ${pin} below its seating plane (${datumCite(JACK, "pin_len_below")}), through the board toward the face-side parts${onFace ? "; the control hangs from the face, so the clearance moves with the board's height (from the jacks' side of the board: its thickness does not enter)" : "; both held to the board"}${wv > 0 ? "; the control's underside below its mounting face is not stated, so ISO 2768-m on its seat height stands in for it" : ""}`,
+      limit: limitOf("at least", 0, "a clearance", [...new Set([...vertical, ...lateral])], hd ? H.missing : []),
       mode: tag(at, hd),
     })
   }

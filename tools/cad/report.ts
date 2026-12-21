@@ -8,7 +8,7 @@
  * its rows. "not run", "no limit", "provisional" and "owner decision" are never counted as passes.
  */
 import { dia, placeRows, rowPhrase, shortMissing, type DrillLine } from "./drill.ts"
-import type { EnclosureRules, FitResult } from "./fit.ts"
+import { counted, type EnclosureRules, type FitResult } from "./fit.ts"
 import { FINDINGS } from "./fit-findings.ts"
 import { missingReason } from "./tolerance.ts"
 import { assumptionsSection, mountingSection } from "./report-mounting.ts"
@@ -47,11 +47,11 @@ export interface ReportMeta {
 function rerunLines(results: readonly FitResult[], rerun: readonly FitResult[] | null): string[] {
   if (rerun === null) return []
   const before = new Map(results.map((r) => [`${r.check}|${r.subject}`, r.verdict]))
-  const moved = rerun.filter((r) => r.mode === undefined).flatMap((r) => {
+  const moved = rerun.filter((r) => counted(r)).flatMap((r) => {
     const was = before.get(`${r.check}|${r.subject}`)
     return was === r.verdict ? [] : [`- check ${r.check} ${cell(r.subject)}: ${was ?? "absent"} → ${r.verdict}`]
   })
-  const gone = results.filter((r) => r.mode === undefined && !rerun.some((x) => x.check === r.check && x.subject === r.subject)).map((r) => `- check ${r.check} ${cell(r.subject)}: ${r.verdict} → absent`)
+  const gone = results.filter((r) => counted(r) && !rerun.some((x) => x.check === r.check && x.subject === r.subject)).map((r) => `- check ${r.check} ${cell(r.subject)}: ${r.verdict} → absent`)
   // the template's spacing as the proposal leaves it: a finding with no limit, so no verdict changes to show it
   const spacing = rerun.filter((r) => r.check === 2 && r.subject.startsWith("template spacing")).map((r) => `- ${cell(r.subject)}: ${r.measured_mm ?? "?"} ${r.unit} (${cell(r.note)})`)
   return [
@@ -76,10 +76,11 @@ function decisionsRecorded(m: ReportMeta): string[] {
 const VERDICTS: readonly FitResult["verdict"][] = ["pass", "fail", "not run", "no limit", "provisional", "owner decision"]
 
 export function countLine(all: readonly FitResult[]): string {
-  const results = all.filter((r) => r.mode === undefined)
-  const modes = all.length - results.length
+  const results = all.filter((r) => counted(r))
+  const modes = all.filter((r) => r.mode !== undefined).length
+  const owned = all.filter((r) => r.mode === undefined && r.ownedBy !== undefined).length
   const count = (v: FitResult["verdict"]): number => results.filter((r) => r.verdict === v).length
-  return `${results.length} rows: ${VERDICTS.map((v) => `${count(v)} ${v}`).join(", ")}${modes > 0 ? `, besides ${modes} mounting-mode rows judged under their control's mounting row (one way of mounting failing is no fault when another fits)` : ""} ("not run", "no limit", "provisional" and "owner decision" are not passes; provisional: an overlap within an allowance the owner has not confirmed; owner decision: a row no change to its hole settles, with each option's consequence in its limit source).`
+  return `${results.length} rows: ${VERDICTS.map((v) => `${count(v)} ${v}`).join(", ")}${modes > 0 ? `, besides ${modes} mounting-mode rows judged under their control's mounting row (one way of mounting failing is no fault when another fits)` : ""}${owned > 0 ? `, and ${owned} wall rows on a part's own hole, shown but judged under the checks that own that contact (1, 2, 3 and 5), so one contact is not counted twice` : ""} ("not run", "no limit", "provisional" and "owner decision" are not passes; provisional: an overlap within an allowance the owner has not confirmed; owner decision: a row no change to its hole settles, with each option's consequence in its limit source).`
 }
 
 function cell(s: string): string {
