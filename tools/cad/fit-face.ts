@@ -124,6 +124,7 @@ function spacingRow(row: readonly Spaced[], from: readonly Spaced[], kind: strin
     measured_mm: r3(worst.d),
     unit: "mm",
     hole: worst.x.line,
+    holes: [...new Set([...row, ...from].map((x) => x.line))].sort((a, b) => a - b),
     note: `largest pair: ${worst.x.ref} (hole ${worst.x.line}) and ${worst.y.ref} (hole ${worst.y.line}): the template puts their holes ${r3(template)} apart along the enclosure's length, the board puts their axes ${r3(board)} apart (enclosure frame); a disagreement no board offset can take up, so it is a finding on the template, with no limit of its own (the parts' rows above judge its effect)`,
     limit: null,
   }

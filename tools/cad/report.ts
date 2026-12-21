@@ -7,7 +7,7 @@
  * the unmodelled parts and layer overrides. A part's omitted model features stand beside each of
  * its rows. "not run", "no limit", "provisional" and "owner decision" are never counted as passes.
  */
-import { dia, shortMissing, type DrillLine } from "./drill.ts"
+import { dia, placeRows, rowPhrase, shortMissing, type DrillLine } from "./drill.ts"
 import type { EnclosureRules, FitResult } from "./fit.ts"
 import { FINDINGS } from "./fit-findings.ts"
 import { missingReason } from "./tolerance.ts"
@@ -69,7 +69,7 @@ function rowTable(rows: readonly FitResult[], omitted: Record<string, string[]>)
   ]
 }
 
-function drillSection(m: ReportMeta): string[] {
+function drillSection(m: ReportMeta, results: readonly FitResult[]): string[] {
   const decision = (d: DrillLine): string => (d.status === "changed" && d.newDia !== undefined ? `**changed** (${dia(d.hole.dia)} → ${dia(d.newDia)})` : d.status === "kept" ? "kept" : "undecided")
   const counts = (["kept", "changed", "undecided"] as const).map((s) => `${m.drill.filter((d) => d.status === s).length} ${s}`).join(", ")
   return [
@@ -95,7 +95,18 @@ function drillSection(m: ReportMeta): string[] {
     "",
     ...openItems(m.drill),
     "",
+    "### Rows that bear on no template line",
+    "",
+    "Rows that name no hole and no part with a hole, and do not pass. They stand between the build and an order as much as any line does:",
+    "",
+    ...unplacedItems(results),
+    "",
   ]
+}
+
+function unplacedItems(results: readonly FitResult[]): string[] {
+  const open = placeRows(results).unplaced.filter((r) => r.verdict !== "pass")
+  return open.length === 0 ? ["None."] : open.map((r) => `- ${cell(rowPhrase(r))}`)
 }
 
 /** Every distinct settle item across the lines, with the lines it holds, most lines first. */
@@ -198,7 +209,7 @@ export function writeReport(results: readonly FitResult[], meta: ReportMeta): st
     `- Date: ${meta.date}`,
     `- Side-hole origin reading: ${meta.reading}`,
     "",
-    ...drillSection(meta),
+    ...drillSection(meta, results),
     "## Count",
     "",
     countLine(results),

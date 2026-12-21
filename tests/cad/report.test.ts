@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { decideDrill, proposedTemplate, proposals } from "../../tools/cad/drill.ts"
+import { decideDrill, placeRows, proposedTemplate, proposals } from "../../tools/cad/drill.ts"
 import { judge, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
 import { writeReport, type ReportMeta } from "../../tools/cad/report.ts"
 import { parseTaydaTemplate } from "../../tools/cad/template.ts"
@@ -98,6 +98,41 @@ describe("the drill-template decisions", () => {
     expect(cleared?.newDia).toBe(7.7)
     const still = decideDrill(HOLES, before, rows([ledShort(0.4)]))[1]
     expect(still?.status).toBe("undecided")
+  })
+
+  test("R21: a re-run row may be left only 'not run' for Tayda's drilled-diameter tolerance, nothing else", () => {
+    const before = rows([ledShort(1.7)])
+    const tolOnly: FitMeasurement = { ...ledShort(0), limit: { kind: "at most", value_mm: 0, valueSource: "A-660 needs 7.7", stack: ["tayda-drill-diameter"] } }
+    const changed = decideDrill(HOLES, before, rows([tolOnly]))[1]
+    expect(changed?.status).toBe("changed")
+    expect(changed?.decidedBy.join(" ")).toContain("tayda-drill-diameter")
+    const otherDatum: FitMeasurement = { ...ledShort(0), notRun: 'A-660 (led-bezel-5mm) has no datum "hole_needed"' }
+    expect(decideDrill(HOLES, before, rows([otherDatum]))[1]?.status).toBe("undecided")
+    const noLimit: FitMeasurement = { ...ledShort(0), limit: null }
+    expect(decideDrill(HOLES, before, rows([noLimit]))[1]?.status).toBe("undecided")
+  })
+
+  test("no failing row is orphaned: a row with no hole goes to the lines of the parts it names, or to the unplaced list", () => {
+    const pot: FitMeasurement = { ...passRow }
+    const jack: FitMeasurement = { check: 4, subject: "J5 thread (hole 2)", measured_mm: 4, unit: "mm", hole: 2, note: "", limit: { kind: "at least", value_mm: 2, valueSource: "x", stack: [] } }
+    const clearance: FitMeasurement = { check: 1, subject: "J5 to the nearest face part (POT1), build state", measured_mm: 0.05, unit: "mm", note: "", limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: ["a5165-general-0.0"] } }
+    const nowhere: FitMeasurement = { check: 8, subject: "daisy-seed to the lid's inner face", measured_mm: 1, unit: "mm", note: "", notRun: "daisy-seed has no datum \"x\"" }
+    const results = rows([pot, jack, clearance, nowhere])
+    const placed = placeRows(results)
+    expect(placed.byLine.get(1)?.map((r) => r.subject)).toContain(clearance.subject)
+    expect(placed.byLine.get(2)?.map((r) => r.subject)).toContain(clearance.subject)
+    expect(placed.unplaced.map((r) => r.subject)).toEqual([nowhere.subject])
+    const drill = decideDrill(HOLES, results, null)
+    expect(drill[0]?.status).toBe("undecided")
+    const md = writeReport(results, meta({ drill }))
+    const decision = md.slice(md.indexOf("## Drill template"), md.indexOf("## Count"))
+    for (const r of results.filter((x) => x.verdict === "fail" || x.verdict === "not run")) expect(decision).toContain(r.subject)
+  })
+
+  test("a row naming several holes counts on each of them", () => {
+    const spacing: FitMeasurement = { check: 2, subject: "template spacing: holes 1 from holes 2", measured_mm: 0.2, unit: "mm", hole: 1, holes: [1, 2], note: "", limit: null }
+    const placed = placeRows(rows([spacing]))
+    expect(placed.byLine.get(2)?.length).toBe(1)
   })
 
   test("a proposal without a re-run refuses", () => {

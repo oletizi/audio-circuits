@@ -23,11 +23,11 @@ export const FINDINGS: readonly Finding[] = [
     id: "F1",
     title: "F1: the fork's pot footprint puts the pads 14.7 mm from the shaft; Alpha's pot has its pins 16 mm from it",
     meaning:
-      "With the shaft centred on its hole, each pot's pins land 1.3 mm off their pads and run into the board beside their holes (the `POTn x pcb` overlaps are that). With the pins straight in their pads instead, the shaft lands 1.3 mm from where the template drills. The boards are already made, so either the pins are bent to their pads, or the six pot holes move 1.3 mm: the drill-template table gives the moved positions beside the template's, and does not choose.",
+      "With the shaft centred on its hole, each pot's pins land 1.3 mm off their pads and run into the board beside their holes (the `POTn x pcb` overlaps are that). With the pins straight in their pads instead, the shaft lands 1.3 mm from where the template drills. The boards are already made, so either the pins are bent to their pads, or the six pot holes move 1.3 mm: the drill-template table gives the moved positions beside the template's, and does not choose. The fit was not re-run at the moved positions: only the jack clearances were measured there.",
     question: "With the boards already made, how do the pots go in: shaft on the template's hole with the pins bent 1.3 mm to their pads, or pins straight in their pads with the pot holes moved 1.3 mm?",
     options: [
       "pins bent to the pads: the pot holes stay where the template has them",
-      "pins straight in the pads: the six pot holes move to the other positions the drill-template table gives",
+      "pins straight in the pads: the six pot holes move to the other positions the drill-template table gives. NOT CHECKED: the fit was not re-run at those positions; only each pot's nearest-jack clearance was measured there, and the table gives it beside each position",
       "neither (for example a pot whose pins are 14.7 mm from its shaft): say which, and it is modelled and re-checked",
     ],
   },

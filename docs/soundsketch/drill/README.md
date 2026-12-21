@@ -35,10 +35,12 @@ here):
 - For a powder-coated box Tayda says to add 0.4 mm to every hole diameter
   (`tayda-drill-convention.md`); the proposal does not.
 
-Line 14 in particular: upstream's build notes say there is little room between
-the power-jack nut and the board. The fit's DC jack clearance check (check 7)
-is not run, for want of A-2237's body length, so the 12 mm change rests on the
-hole size alone; the report lists that as open.
+**Line 14 is the weakest of the three changes.** The 12 mm hole is A-2237's
+stated cut-out, but nothing behind the hole is checked: the DC jack clearance
+check (check 7) is not run, because A-2237's body length and thread length are
+not recorded anywhere public, and upstream's build notes say the room between
+the power-jack nut and the board is tight. The 12 mm change rests on the hole
+size alone; the report's line-14 row says NOT CHECKED for the room behind it.
 
 ## The parts the holes are for (`../bom/hand-built-parts.csv`)
 

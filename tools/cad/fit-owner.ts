@@ -10,6 +10,7 @@
  * - A face part's bushing grazing its hole's wall: the row points at the check-2 spacing finding
  *   that explains it, since no board offset centres every part of that kind.
  */
+import { dia } from "./drill.ts"
 import type { FitMeasurement, OwnerDecision } from "./fit.ts"
 import { datumCite, datumOf, ENCLOSURE_BODY, faceParts, hole, r3, threadReach, type Ctx, type FacePart } from "./fit-checks.ts"
 import { riseOf } from "./fit-reach.ts"
@@ -75,7 +76,7 @@ function tabDecision(c: Ctx, p: FacePart, tab: Record<TabName, number>): OwnerDe
     ? `its edge is ${margin} inside the side wall's inner face at the face (A-5165 cavity with its draft; inner corner radii not modelled)`
     : `its edge runs ${r3(-margin)} past the side wall's inner face at the face (A-5165 cavity with its draft), so the hole would cut into the wall's root: this option needs the pot turned, or a hole that is not Alpha's`
   return {
-    question: `${p.ref}'s anti-rotation tab meets the face's inner surface beside hole ${p.line}; the ${hole(c, p.line).dia} pot hole itself is not at fault`,
+    question: `${p.ref}'s anti-rotation tab meets the face's inner surface beside hole ${p.line}; the ${dia(hole(c, p.line).dia)} pot hole itself is not at fault`,
     options: [
       {
         choice: `drill Alpha's tab hole, Ø3 (${tab.tab_hole_dia} +0.2/-0 by the datasheet), ${tab.tab_radius} from hole ${p.line}'s centre at (${r3(at.dx)}, ${r3(at.dy)}): template line "${line}"`,

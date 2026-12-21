@@ -13,8 +13,10 @@ make soundsketch-enclosure PARTS=digikey
 
 `PARTS` names a part set, `docs/soundsketch/enclosure/parts-<set>.json`. There
 is no default: an unset `PARTS` is refused. `PUBLISH=1` also writes the
-committed copies (below). A run is well under a few minutes and prints how long
-it took; the first CadQuery import in a fresh environment is slow on its own.
+committed copies (below). A run takes about a minute on this laptop (42-44 s
+measured, 62 s once the alternative-build clearances were added); the run
+prints its time. The first CadQuery import in a fresh environment is slow on
+its own.
 
 What it needs, each refused loudly when absent: the CAD environment
 (`make cad`), the SoundSketch fork (`make soundsketch`), the manufacturer

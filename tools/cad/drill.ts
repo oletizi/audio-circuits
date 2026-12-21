@@ -131,31 +131,91 @@ function key(r: FitResult): string {
   return `${r.check}|${r.subject}`
 }
 
+const REF = /\b[A-Z]+\d+\b/g
+
+/** The part a row with a hole is about: its subject's first word, when that is a reference. */
+function leadRef(r: FitResult): string | undefined {
+  const first = r.subject.split(" ")[0] ?? ""
+  return /^[A-Z]+\d+$/.test(first) ? first : undefined
+}
+
+/**
+ * Which template lines each row bears on: its `holes`, else its `hole`, else the lines of the
+ * parts it names (an overlap's two bodies, the references in its subject), read off the rows
+ * that do carry a hole. A row that reaches no line is `unplaced`, so that no row, and above all
+ * no failing one, drops out of the drill decision unseen.
+ */
+export function placeRows(results: readonly FitResult[]): { byLine: Map<number, FitResult[]>; unplaced: FitResult[] } {
+  const refLines = new Map<string, Set<number>>()
+  for (const r of results) {
+    const ref = leadRef(r)
+    if (ref === undefined || r.hole === undefined) continue
+    refLines.set(ref, (refLines.get(ref) ?? new Set()).add(r.hole))
+  }
+  const byLine = new Map<number, FitResult[]>()
+  const unplaced: FitResult[] = []
+  for (const r of results) {
+    let lines: number[]
+    if (r.holes !== undefined) lines = r.holes
+    else if (r.hole !== undefined) lines = [r.hole]
+    else {
+      const refs = new Set([...(r.overlap === undefined ? [] : [r.overlap.a, r.overlap.b]), ...[...r.subject.matchAll(REF)].map((m) => m[0])])
+      lines = [...new Set([...refs].flatMap((ref) => [...(refLines.get(ref) ?? [])]))].sort((a, b) => a - b)
+    }
+    if (lines.length === 0) unplaced.push(r)
+    for (const l of lines) byLine.set(l, [...(byLine.get(l) ?? []), r])
+  }
+  return { byLine, unplaced }
+}
+
+/**
+ * Ruling R21: after a change, the row that asked for it may be left short of a pass only for
+ * want of Tayda's drilled-diameter tolerance, which Tayda does not publish and which stops the
+ * hole-size check on every hole alike. Anything else missing, or any other verdict, is not a
+ * cleared row.
+ */
+const R21_MISSING = "tayda-drill-diameter"
+
+function cleared(r: FitResult): boolean {
+  return r.verdict === "pass" || (r.verdict === "not run" && r.missing.length === 1 && r.missing[0] === R21_MISSING)
+}
+
 /** The decision for every template line, from the fit on the template and the fit re-run on the proposal (null when nothing was proposed). */
 export function decideDrill(holes: readonly TemplateHole[], results: readonly FitResult[], rerun: readonly FitResult[] | null): DrillLine[] {
   const props = proposals(results)
   if (props.length > 0 && rerun === null) throw new Error("diameters were proposed but the fit was not re-run on the proposed template; a change is only made when the re-run shows it clears its row")
+  const placed = placeRows(results).byLine
+  const placedAfter = rerun === null ? new Map<number, FitResult[]>() : placeRows(rerun).byLine
   return holes.map((h) => {
-    const rows = results.filter((r) => r.hole === h.line)
+    const rows = placed.get(h.line) ?? []
     const alternatives = [...new Set(rows.flatMap((r) => (r.altPosition === undefined ? [] : [`(${r.altPosition.x}, ${r.altPosition.y}) if ${r.altPosition.reading}`])))]
     const p = props.find((x) => x.line === h.line)
     if (p !== undefined && rerun !== null) {
-      const after = rerun.filter((r) => r.hole === h.line)
+      const after = placedAfter.get(h.line) ?? []
       const failedBefore = new Set(rows.filter((r) => r.verdict === "fail").map(key))
       const proposer = after.find((r) => r.check === 3 && r.subject === p.subject)
       const newFails = after.filter((r) => r.verdict === "fail" && !failedBefore.has(key(r)))
       const before = rows.find((r) => r.subject === p.subject)
-      if (proposer !== undefined && before !== undefined && proposer.verdict !== "fail" && newFails.length === 0) {
+      if (proposer !== undefined && before !== undefined && cleared(proposer) && newFails.length === 0) {
+        const residual = proposer.verdict === "not run" ? ` (R21: the only thing missing is Tayda's drilled-diameter tolerance, ${R21_MISSING}, which no hole can be checked against; "changed" is not a pass)` : ""
+        // a clearance behind the hole that could not be measured is named: the new size is checked, the room behind it is not
+        const behind = after.filter((r) => r.check === 7 && r.verdict === "not run").map((r) => `; NOT CHECKED: ${r.subject} (check 7) is not run, so the room behind the hole is not checked`)
         return {
           hole: h,
           status: "changed",
           newDia: p.mm,
-          decidedBy: [`${rowPhrase(before)} at ${dia(h.dia)}; re-run at ${dia(p.mm)} (the part's own stated hole: ${p.cite}): ${proposer.verdict}${proposer.verdict === "not run" ? `, missing ${proposer.missing.map(shortMissing).join("; ")}` : ""}`],
+          decidedBy: [`${rowPhrase(before)} at ${dia(h.dia)}; re-run at ${dia(p.mm)} (the part's own stated hole: ${p.cite}): ${proposer.verdict}${residual}${behind.join("")}`],
           settle: settleItems(after),
           alternatives,
         }
       }
-      const why = proposer === undefined ? "the re-run has no such row" : proposer.verdict === "fail" ? `the re-run still fails it (${rowPhrase(proposer)})` : `the re-run fails other rows on the line: ${newFails.map(rowPhrase).join("; ")}`
+      const why = proposer === undefined
+        ? "the re-run has no such row"
+        : proposer.verdict === "fail"
+          ? `the re-run still fails it (${rowPhrase(proposer)})`
+          : !cleared(proposer)
+            ? `the re-run leaves it ${rowPhrase(proposer)}, which R21 does not accept as cleared`
+            : `the re-run fails other rows on the line: ${newFails.map(rowPhrase).join("; ")}`
       return { hole: h, status: "undecided", decidedBy: rows.map(rowPhrase), settle: [`${dia(p.mm)} was proposed from ${p.cite}, but ${why}`, ...settleItems(rows)], alternatives }
     }
     if (rows.length > 0 && rows.every((r) => r.verdict === "pass")) return { hole: h, status: "kept", decidedBy: rows.map(rowPhrase), settle: [], alternatives }

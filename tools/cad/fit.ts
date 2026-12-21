@@ -51,6 +51,8 @@ export interface FitMeasurement {
   note: string
   /** The drill-template line (1-based) the row bears on, when it bears on one. */
   hole?: number
+  /** Every template line the row bears on, when it is more than `hole` (a spacing row names two rows of holes). */
+  holes?: number[]
   /** null: nothing publishes a limit for this measurement. */
   limit?: Limit | null
   /** The measurement could not be taken, and why (a missing datum, named). */
