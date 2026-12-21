@@ -182,10 +182,14 @@ function openItems(drill: readonly DrillLine[]): string[] {
 function missingSection(results: readonly FitResult[]): string[] {
   const by = new Map<string, { full: string; rows: number }>()
   for (const r of results) {
+    const seen = new Set<string>()
     for (const mi of new Set(r.missing)) {
       const k = shortMissing(mi)
       const had = by.get(k)
-      by.set(k, { full: had?.full ?? (k.startsWith("tolerance ") ? missingReason(mi) : mi), rows: (had?.rows ?? 0) + 1 })
+      const full = k.startsWith("tolerance ") ? missingReason(mi) : mi
+      // the longer wording of one datum says more (for example why the jacks' float needs it)
+      by.set(k, { full: had !== undefined && had.full.length >= full.length ? had.full : full, rows: (had?.rows ?? 0) + (seen.has(k) ? 0 : 1) })
+      seen.add(k)
     }
   }
   return [...by.entries()].sort((a, b) => b[1].rows - a[1].rows).map(([k, v]) => `- **${k}** (stops ${v.rows} row${v.rows === 1 ? "" : "s"}): ${cell(v.full)}`)
@@ -270,7 +274,7 @@ export function writeReport(results: readonly FitResult[], meta: ReportMeta): st
     `- Date: ${meta.date}`,
     `- Side-hole origin reading: ${meta.reading}`,
     `- The STEP files and the renders show ${meta.stepState}.`,
-    `- In the one-solid STEP for Onshape, these bodies are boxed (each is its bounding box, not its shape): ${meta.boxed.length === 0 ? "none" : meta.boxed.join(", ")}.`,
+    `- In the original template's one-solid STEP for Onshape (each template's is listed with its files above), these bodies are boxed (each is its bounding box, not its shape): ${meta.boxed.length === 0 ? "none" : meta.boxed.join(", ")}.`,
     "",
     ...drillSection(meta, results),
     ...mountingSection(results, meta.rerun),

@@ -5,6 +5,7 @@
  * for the owner.
  */
 import type { FitResult } from "./fit.ts"
+import { margin } from "./drill.ts"
 import { controlOptions } from "./fit-modes.ts"
 
 function cell(s: string): string {
@@ -13,14 +14,6 @@ function cell(s: string): string {
 
 function n3(v: number): string {
   return Number(v.toFixed(3)).toString()
-}
-
-/** A row's margin over its limit (positive clears it), or why there is none. */
-export function margin(r: FitResult): string {
-  if (r.overlap !== undefined) return r.verdict === "fail" ? `collision, ${n3(r.overlap.volume_mm3)} mm3` : r.verdict
-  if (r.measured_mm === null || r.limit_mm === null) return r.verdict === "not run" ? `not run (missing ${r.missing.join("; ")})` : r.verdict
-  const m = r.limit?.kind === "at most" ? r.limit_mm - r.measured_mm : r.measured_mm - r.limit_mm
-  return `${n3(r.measured_mm)} against ${n3(r.limit_mm)}: margin ${n3(m)}`
 }
 
 function rowLine(r: FitResult): string {
@@ -93,6 +86,10 @@ export function assumptionsSection(m: AssumptionMeta): string[] {
     "- **The Daisy Seed's pins in their sockets are allowed exactly their own inserted volume** (enclosure.json, daisy-seed x J6/J7 49.152 mm3). The Seed is posed from the socket centres, so that overlap always equals its bound: it cannot show a pin row out of line with its socket. The sockets' spacing, measured, is 15.25 against the Seed3's 15.24 (datasheet p.9).",
     "- **Each control's lower nut has no washer under it**, and **nothing says whether a second nut ships with the part**.",
     "- **The jacks' radial float in their side holes is not known**, so every row whose value moves with the board's height names it missing and cannot pass.",
+    "- **A part's size tolerance in the wall-clearance rows is ISO 2768-m on its largest bounding-box extent**, its source stating none. The nominal is an agent's choice, not a sourced figure.",
+    "- **A pot's underside below its mounting face is not stated by Alpha**, so where a jack's pins meet it (the lift that clears them, and the jack clearances) ISO 2768-m on the 10.7 seat height stands in for that depth's tolerance. An agent's choice.",
+    "- **A clearance takes the vertical tolerances when its nearest points differ along the face axis, and the lateral ones when they differ across it** (both, for a diagonal; any difference above 0.001 mm counts).",
+    "- **The board's play across the face** (how far it can still move toward a wall about the face-part fit) is worked out from the nominal hole and bushing diameters; the drilled diameter's tolerance, which it depends on, is missing, so those rows cannot pass on it.",
     "",
     "Left out of the enclosure model (cad/enclosures/tayda-125B.json not_modelled):",
     "",

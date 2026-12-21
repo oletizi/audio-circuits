@@ -4,11 +4,16 @@
  * out when there's a problem so we can fix it."*):
  *
  * - `wallRows`: every board-borne body, and the board itself, against the enclosure body at its
- *   nearest point, held above zero with the tolerances that place it stacked: across the face the
- *   board is located by the face parts in their holes (Tayda face drilling), its outline is
- *   PCBWay's, the cavity is the casting's, and a part's own size takes ISO 2768-m on its largest
- *   extent where its source states no tolerance; toward the face or the lid, what sets the board's
- *   height (fit-height.ts).
+ *   nearest point. Across the face the board is located by the face controls in their holes, and
+ *   can still move toward the wall until the first of them meets its hole's wall (`boardPlay`), so
+ *   the clearance must exceed that play with the tolerances stacked: Tayda's face drilling and
+ *   drilled diameter (missing, and the play depends on it), PCBWay's hole position for a part (its
+ *   outline for the board), the casting, and a part's own size, ISO 2768-m on its largest extent
+ *   where its source states none (an agent's choice of nominal). Toward the face or the lid, what
+ *   sets the board's height (fit-height.ts). A diagonal nearest-point vector takes both families.
+ *   Where the nearest point is the part against its OWN hole's wall (a bushing in its face hole, a
+ *   jack's nose in its side hole), checks 2, 3 and 5 own that fit: the row says so and carries the
+ *   hole's own stack, the drilled diameter's missing tolerance with it.
  * - `ledLeadRows`: an LED's leads and pads under a jack's body. The leads are modelled uncut and are
  *   trimmed after soldering to a length nobody states, so the row measures the room between the
  *   board and the jack's body over them and holds it to the leads' protrusion, which is missing.
@@ -19,7 +24,8 @@
  */
 import type { FitMeasurement } from "./fit.ts"
 import type { Geometry, Segment } from "./fit-geometry.ts"
-import { ENCLOSURE_BODY, LEADS_TRIMMED, r3, type Ctx } from "./fit-checks.ts"
+import { axisXY, bushing, ENCLOSURE_BODY, faceParts, hole, LEADS_TRIMMED, panelAt, r3, type Ctx } from "./fit-checks.ts"
+import { placeHole } from "./enclosure.ts"
 import { heightStack } from "./fit-height.ts"
 import { PANEL_PARTS } from "./panel-parts.ts"
 import { applyPose } from "./place.ts"
@@ -43,24 +49,74 @@ function extentTol(c: Ctx, name: string): string[] {
   return [`iso2768m:${r3(ext)}`]
 }
 
+const EPS = 1e-3
+
+/**
+ * How far the board can move along `u` (a unit vector across the face) from the face-part fit before
+ * the first face control's bushing meets its hole's wall, nominal: for a bushing whose axis is `e` off
+ * its hole's centre with radial play P, the travel s along u with |e + s u| = P; 0 for a bushing
+ * already at or past its wall (|e| >= P), which holds the board where it is.
+ */
+export function boardPlay(c: Ctx, u: readonly [number, number]): { mm: number; ref: string } {
+  const per = faceParts(c).flatMap((p) => {
+    if (panelAt(c, p.line) !== undefined) return []
+    const b = bushing(p.model)
+    if ("missing" in b) return []
+    const h = hole(c, p.line)
+    const o = placeHole(c.spec, h).origin
+    const xy = axisXY(c, p)
+    const e = [xy[0] + c.fit.t[0] - o[0], xy[1] + c.fit.t[1] - o[1]]
+    const play = h.dia / 2 - b.d / 2
+    const eu = (e[0] ?? 0) * u[0] + (e[1] ?? 0) * u[1]
+    const e2 = (e[0] ?? 0) ** 2 + (e[1] ?? 0) ** 2
+    // a bushing already at or past its hole's wall (play used up, or a collision) holds the board where it is
+    if (e2 >= play * play) return [{ mm: 0, ref: p.ref }]
+    return [{ mm: Math.max(0, -eu + Math.sqrt(eu * eu - e2 + play * play)), ref: p.ref }]
+  })
+  const least = per.sort((x, y) => x.mm - y.mm)[0]
+  if (least === undefined) throw new Error("no face control with a bushing diameter locates the board, so its play across the face cannot be worked out")
+  return least
+}
+
+/** The hole whose wall the nearest point is on, when it is the body's own (a face part's or a jack's). */
+function ownHole(c: Ctx, body: string, p2: readonly number[]): { line: number; side: boolean } | null {
+  const line = c.a.faceHoles[body] ?? c.a.pose.fits.find((f) => f.ref === body)?.hole
+  if (line === undefined) return null
+  const h = hole(c, line)
+  const ph = placeHole(c.spec, h)
+  const v = [0, 1, 2].map((i) => (p2[i] ?? 0) - (ph.origin[i] ?? 0))
+  const n = ph.outward
+  const ax = (v[0] ?? 0) * n[0] + (v[1] ?? 0) * n[1] + (v[2] ?? 0) * n[2]
+  const rad = Math.hypot((v[0] ?? 0) - ax * n[0], (v[1] ?? 0) - ax * n[1], (v[2] ?? 0) - ax * n[2])
+  return Math.abs(rad - h.dia / 2) < 0.05 && Math.abs(ax) < 6 ? { line, side: h.side !== "A" } : null
+}
+
 export function wallRows(c: Ctx, g: Geometry): FitMeasurement[] {
-  const H = heightStack(c)
   return g.distances.filter((d) => d.b === ENCLOSURE_BODY).map((d) => {
     const dz = Math.abs(d.p2[2] - d.p1[2])
     const dxy = Math.hypot(d.p2[0] - d.p1[0], d.p2[1] - d.p1[1])
-    const vertical = d.mm > 0 && dz >= dxy
-    const lateral = d.mm > 0 && !vertical
-    const own = d.a === "pcb" ? ["pcbway-outline"] : extentTol(c, d.a)
-    const across = ["tayda-drill-position-face", ...(d.a === "pcb" ? [] : ["pcbway-outline"]), "a5165-general-0.0"]
-    const stack = [...new Set([...(vertical ? [] : across), ...(lateral ? [] : H.stack), ...own])]
-    const inHole = d.p2[2] >= c.faceInnerZ - 1e-6 && d.p1[2] >= c.faceInnerZ - 1e-6
+    const touching = d.mm <= EPS
+    const where = `nearest points (${d.p1.map(r3).join(", ")}) and (${d.p2.map(r3).join(", ")}), ${r3(dz)} along the face axis and ${r3(dxy)} across it`
+    const base = { check: 1 as const, subject: `${d.a} to the enclosure body (nearest point)`, measured_mm: r3(d.mm), unit: "mm" as const }
+    const own = ownHole(c, d.a, d.p2)
+    if (own !== null) {
+      const H = heightStack(c, "outer", "lid")
+      const st = own.side ? [...H.stack, "tayda-drill-diameter", "pcbway-hole-position"] : ["tayda-drill-position-face", "tayda-drill-diameter", "pcbway-hole-position"]
+      return { ...base, hole: own.line, note: `least distance, seated, the board at the face-part fit; ${where}: on the wall of ${d.a}'s own hole ${own.line}, so this is the part in its hole, which checks 2, 3 and 5 judge; the row carries that hole's own stack, its drilled diameter's tolerance among it. Where the rest of ${d.a} stands off the enclosure is not measured here, the nearest point being in its hole`, limit: { kind: "at least" as const, value_mm: 0, valueSource: "a clearance", stack: st, ...(own.side ? { stackMissing: H.missing } : {}) } }
+    }
+    const towardFace = d.p2[2] > d.p1[2]
+    const H = heightStack(c, towardFace ? "inner" : "outer", towardFace ? "face" : "lid")
+    const vertical = touching || dz > EPS
+    const lateral = touching || dxy > EPS
+    const size = d.a === "pcb" ? ["pcbway-outline"] : [extentTol(c, d.a)[0] ?? "", "pcbway-hole-position"]
+    const u: [number, number] = dxy > EPS ? [(d.p2[0] - d.p1[0]) / dxy, (d.p2[1] - d.p1[1]) / dxy] : [1, 0]
+    const play = lateral && !touching ? boardPlay(c, u) : null
+    const across = ["tayda-drill-position-face", "tayda-drill-diameter", "a5165-general-0.0"]
+    const stack = [...new Set([...(lateral ? across : []), ...(vertical ? H.stack : []), ...size])]
     return {
-      check: 1 as const,
-      subject: `${d.a} to the enclosure body (nearest point)`,
-      measured_mm: r3(d.mm),
-      unit: "mm" as const,
-      note: `least distance, seated, the board at the face-part fit; nearest points (${d.p1.map(r3).join(", ")}) and (${d.p2.map(r3).join(", ")}), ${d.mm === 0 ? "touching or overlapping: every contributor is stacked" : vertical ? "toward the face or the lid: what sets the board's height is stacked" : "across the face: the face drilling that locates the board, the outline and the casting are stacked"}${inHole ? "; within the face's thickness, so this is the part against its own hole's wall, which check 2 also judges with its own stack" : ""}; ${d.a === "pcb" ? "the board's own outline tolerance is PCBWay's" : "the part's size tolerance is ISO 2768-m on its largest extent, its source stating none"}`,
-      limit: { kind: "at least" as const, value_mm: 0, valueSource: "a clearance", stack, ...(lateral ? {} : { stackMissing: H.missing }) },
+      ...base,
+      note: `least distance, seated, the board at the face-part fit; ${where}; ${touching ? "touching or overlapping: every contributor is stacked" : `${lateral ? `across the face the board can still move ${r3(play?.mm ?? 0)} toward this wall before ${play?.ref ?? ""} meets its hole's wall (nominal), so the clearance must exceed that, with the face drilling, the drilled diameters the play depends on, and the casting stacked` : ""}${lateral && vertical ? "; and " : ""}${vertical ? `toward the ${towardFace ? "face" : "lid"}, what sets the board's height is stacked` : ""}`}; ${d.a === "pcb" ? "the board's outline tolerance is PCBWay's" : "the part's position on the board is PCBWay's hole position, and its size tolerance ISO 2768-m on its largest extent, its source stating none (an agent's choice of nominal)"}`,
+      limit: { kind: "at least" as const, value_mm: r3(play?.mm ?? 0), valueSource: play === null ? "a clearance" : `a clearance beyond the board's play toward this wall about the face-part fit, ${r3(play.mm)} nominal (${play.ref} meets its hole's wall first; tools/cad/fit-board.ts boardPlay)`, stack, ...(vertical ? { stackMissing: H.missing } : {}) },
     }
   })
 }
@@ -80,7 +136,7 @@ export function ledLeadRows(c: Ctx, g: Geometry): FitMeasurement[] {
       measured_mm: r3(gap),
       unit: "mm" as const,
       note: `${led}'s leads pass through the board under ${jack}'s body: between the board's surface on ${jack}'s side and ${jack}'s body over them there is ${r3(gap)} (measured from where the modelled leads enter the body). The leads are modelled uncut (27 min) and are trimmed after soldering to a length no source states, so their protrusion past the board, and the solder fillet on it, are not known; whatever they are, they must fit in this gap, and with ${jack} fitted its body covers the pads`,
-      limit: { kind: "at least" as const, value_mm: null, valueSource: "", valueMissing: `${led}'s lead protrusion past the board, with its solder fillet, as built: not stated by any source (the leads are cut after soldering)`, stack: [`iso2768m:${r3(gap)}`] },
+      limit: { kind: "at least" as const, value_mm: null, valueSource: "", valueMissing: `${led}'s lead protrusion past the board, with its solder fillet, as built: not stated by any source (the leads are cut after soldering)`, stack: [], stackMissing: [`the height of ${jack}'s body over the board where it covers ${led}'s pads: Neutrik's drawing ST-NMJ6HCD2 states no dimension for it, so neither it nor its tolerance is known (the ${r3(gap)} is read from the model)`] },
       boardFinding: `${led} and ${jack} are both placed on the board by their pads; no hole's position or size changes this gap`,
     }]
   })

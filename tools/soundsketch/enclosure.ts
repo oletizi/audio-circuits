@@ -75,7 +75,7 @@ function shownState(a: Assembly, set: PartSet, results: readonly FitResult[], di
   const boxed = simpleAssembly(step, simple)
   const sheet = renderSheet(step, dir, `SoundSketch in its 125B: part set ${set.name}, ${which}`, `fork ${a.forkCommit.slice(0, 12)}, template ${template}, as assembled, rendered ${today()}`).sheet
   const heights = Object.entries(shown).map(([r, v]) => `${r} ${v.why}`).join(", ")
-  return { step, simple, sheet, boxed, text: `for ${which} (\`${template}\`): \`${rel(step)}\`, its one-solid twin \`${rel(simple)}\` and the renders \`${rel(sheet)}\`, every board-borne body moved by the face-part fit (X ${r3(anyBody[0])}, Y ${r3(anyBody[1])} from the jack-centred pose), every part seated on the board, and each pot and toggle at the height of a way of mounting it that fits (its body on the face if that fits, else two nuts), or seated where none is shown to fit: ${heights}` }
+  return { step, simple, sheet, boxed, text: `for ${which} (\`${template}\`): \`${rel(step)}\`, its one-solid twin \`${rel(simple)}\` and the renders \`${rel(sheet)}\`, every board-borne body moved by the face-part fit (X ${r3(anyBody[0])}, Y ${r3(anyBody[1])} from the jack-centred pose), every part seated on the board, and each pot and toggle at the height of a way of mounting it that fits (its body on the face if that fits, else two nuts), or seated where none is shown to fit: ${heights}; its one-solid twin boxes (each its bounding box, not its shape): ${boxed.length === 0 ? "none" : boxed.join(", ")}` }
 }
 
 function main(argv: readonly string[]): void {

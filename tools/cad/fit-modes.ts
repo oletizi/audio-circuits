@@ -9,9 +9,18 @@
  *   seated, also at the lowest of them; and, for a control that collides seated with a body under
  *   it, at the least lift that clears that body (clearLifts).
  * - "body on the face": the part lifted up its pins until its mounting face bears on the face's
- *   inner surface, one washer and nut on top. Its rows: the face within reach above the seated part,
- *   the pins still through the board at that lift, the thread above the face, and every collision
- *   and jack clearance there.
+ *   inner surface, one washer and nut on top. Its rows: the seated mounting face below the face's
+ *   inner surface (a part already into the face cannot be built either way), the pins still through
+ *   the board at that lift (the reach), the thread above the face, and every collision and jack
+ *   clearance there.
+ *
+ * What moves with the board's height: a two-nut lift is set against the board (the pins soldered
+ * at that depth), so a two-nut row's position against another body on the board does not; its gap
+ * and thread do, against the face. A part on the face hangs from the face, so everything between
+ * it and the board moves with the board's height. Each row stacks only what changes its quantity
+ * (fit-height.ts heightStack); a clearance stacks the vertical contributors when its nearest-point
+ * vector has a vertical component and the lateral ones when it has a lateral one (both, for a
+ * diagonal), any component above 0.001 counting.
  *
  * Every row is judged as usual, then `resolveModes` gives each control one row: pass when some way
  * passes at some height, FAIL when every way fails at every height checked, otherwise not run. The
@@ -27,7 +36,7 @@ import { overlapRows } from "./fit.ts"
 import type { Geometry, Pass } from "./fit-geometry.ts"
 import { datumCite, ENCLOSURE_BODY, JACK, r3, datumOf, type Ctx } from "./fit-checks.ts"
 import { controls, heightStack, twoNutLifts, type Control } from "./fit-height.ts"
-import { rowPhrase } from "./drill.ts"
+import { margin, rowPhrase } from "./drill.ts"
 import { stack } from "./tolerance.ts"
 
 export const LID = "enclosure-lid"
@@ -80,6 +89,23 @@ interface At {
   readonly lift: number
   readonly g: Geometry
   readonly label: string
+  /** For the clear option: what the lift was built to clear, and the stack it was built with. */
+  readonly cleared?: Clear
+}
+
+interface Clear {
+  readonly lift: number
+  readonly nominal: number
+  readonly stackMm: number
+  readonly stack: string[]
+  readonly under: string[]
+}
+
+const EPS = 1e-3
+
+/** The vertical and lateral components of a nearest-point pair. */
+function components(p1: readonly number[], p2: readonly number[]): { dz: number; dxy: number } {
+  return { dz: Math.abs((p2[2] ?? 0) - (p1[2] ?? 0)), dxy: Math.hypot((p2[0] ?? 0) - (p1[0] ?? 0), (p2[1] ?? 0) - (p1[1] ?? 0)) }
 }
 
 function tag(at: At, hd: boolean): FitMeasurement["mode"] {
@@ -93,29 +119,48 @@ function limitOf(kind: Limit["kind"], value: number, source: string, st: string[
 /** Collisions of the control at this height, and its nearest jack's clearance where it does not collide with that jack. */
 function geometryRows(c: Ctx, at: At): FitMeasurement[] {
   const ref = at.k.part.ref
-  const H = heightStack(c)
-  const lifted = at.lift > 0
+  const k = at.k
+  const onFace = at.mode === "body on the face"
   const rows: FitMeasurement[] = overlapRows(at.g).filter((r) => r.overlap !== undefined && (r.overlap.a === ref || r.overlap.b === ref)).map((r) => {
     const o = r.overlap
     const other = o === undefined ? "" : o.a === ref ? o.b : o.a
     const inFace = at.g.overlaps.some((x) => x.a === o?.a && x.b === o?.b && x.box[2] >= c.faceInnerZ - 1e-6)
-    const hd = ENCLOSURE.has(other) ? !inFace : lifted
-    return { ...r, subject: `${r.subject}, ${at.label}`, note: `${r.note}, ${at.label}; ${ENCLOSURE.has(other) ? (inFace ? "within the face's thickness: the part against its own hole's wall" : "against the enclosure away from its hole") : lifted ? "the control lifted off the board and the other body on it: how far apart they are moves with the board's height" : "both seated on the board, placed by their pads: the same at every board height"}`, mode: tag(at, hd) }
+    const hd = ENCLOSURE.has(other) ? !inFace : onFace
+    return { ...r, subject: `${r.subject}, ${at.label}`, note: `${r.note}, ${at.label}; ${ENCLOSURE.has(other) ? (inFace ? "within the face's thickness: the part against its own hole's wall" : "against the enclosure away from its hole") : onFace ? "the control hangs from the face and the other body is on the board: how far apart they are moves with the board's height" : "both held to the board (the control at a lift set against the board): the same at every board height"}`, mode: tag(at, hd) }
   })
   const pin = datumOf(JACK, "pin_len_below")
   if (typeof pin !== "number") throw new Error(pin.missing)
   const touching = new Set(at.g.overlaps.flatMap((o) => (o.a === ref ? [o.b] : o.b === ref ? [o.a] : [])))
   const near = at.g.distances.filter((d) => d.b === ref && c.a.pose.fits.some((f) => f.ref === d.a) && !touching.has(d.a)).sort((x, y) => x.mm - y.mm)[0]
   if (near !== undefined) {
-    const st = [`pcbway-board-thickness:${c.boardThk}`, "pcbway-hole-position", iso(pin), iso(at.k.seatHeight), ...(lifted ? H.stack : [])]
+    const { dz, dxy } = components(near.p1, near.p2)
+    const H = heightStack(c, "inner", "lid")
+    // vertically: the jack's pin tip against the control's underside, which sits a depth below its
+    // mounting face that no source states; ISO 2768-m on the seat height stands in for it (an agent's choice)
+    const vertical = dz > EPS ? (onFace ? [...H.stack, iso(pin), ...k.seatStack] : [`pcbway-board-thickness:${c.boardThk}`, iso(pin), ...k.seatStack]) : []
+    const lateral = dxy > EPS ? ["pcbway-hole-position"] : []
+    const hd = onFace && dz > EPS
+    const cl = at.cleared
+    if (cl !== undefined && cl.under.includes(near.a)) {
+      rows.push({
+        check: 1,
+        subject: `${ref} to ${near.a}, which the lift clears, ${at.label}`,
+        measured_mm: r3(near.mm),
+        unit: "mm",
+        note: `clear by construction: the lift ${cl.lift} is the ${cl.nominal} the two overlapped seated plus the ${cl.stackMm} stack between them (${cl.stack.join(", ")}), so at the worst case of that stack they just clear, margin 0; the ${r3(near.mm)} measured at nominal is that stack. Not judged against the same stack again`,
+        limit: { kind: "at least", value_mm: 0, valueSource: `clear by construction (the lift includes the ${cl.stackMm} stack; margin 0 at its worst case)`, stack: [] },
+        mode: tag(at, false),
+      })
+      return rows
+    }
     rows.push({
       check: 1,
       subject: `${ref} to the nearest jack it does not touch (${near.a}), ${at.label}`,
       measured_mm: r3(near.mm),
       unit: "mm",
-      note: `least distance between the solids, ${at.label}; the jack's pins run ${pin} below its seating plane (${datumCite(JACK, "pin_len_below")}), through the board toward the face-side parts${lifted ? "; the control is lifted off the board, so the clearance moves with the board's height" : "; both seated on the board"}`,
-      limit: limitOf("at least", 0, "a clearance", st, lifted ? H.missing : []),
-      mode: tag(at, lifted),
+      note: `least distance between the solids, ${at.label}, ${r3(dz)} along the face axis and ${r3(dxy)} across it; the jack's pins run ${pin} below its seating plane (${datumCite(JACK, "pin_len_below")}), through the board toward the face-side parts${onFace ? "; the control hangs from the face, so the clearance moves with the board's height (from the jacks' side of the board: its thickness does not enter)" : "; both held to the board"}${dz > EPS ? "; the control's underside below its mounting face is not stated, so ISO 2768-m on its seat height stands in for it" : ""}`,
+      limit: limitOf("at least", 0, "a clearance", [...vertical, ...lateral], hd ? H.missing : []),
+      mode: tag(at, hd),
     })
   }
   return rows
@@ -123,11 +168,14 @@ function geometryRows(c: Ctx, at: At): FitMeasurement[] {
 
 function pinsRow(c: Ctx, at: At): FitMeasurement {
   const k = at.k
-  const H = heightStack(c)
-  const lifted = at.lift > 0
-  const st = lifted ? [...H.stack, iso(k.seatHeight), iso(k.pin)] : [`pcbway-board-thickness:${c.boardThk}`, iso(k.pin)]
+  // on the face the part hangs from the face, so its tip against the jacks' side of the board moves
+  // with the board's height (the board's thickness cancels); at a two-nut lift, set against the
+  // board, the tip is the pin less the board and the lift
+  const onFace = at.mode === "body on the face"
+  const H = heightStack(c, "inner", "lid")
+  const st = onFace ? [...H.stack, ...k.seatStack, iso(k.pin)] : [`pcbway-board-thickness:${c.boardThk}`, iso(k.pin)]
   const m = k.minProtrusion
-  const base = { stack: st, ...(lifted ? { stackMissing: H.missing } : {}) }
+  const base = { stack: st, ...(onFace ? { stackMissing: H.missing } : {}) }
   return {
     check: 6,
     subject: `${k.part.ref} pins through the board, ${at.label} (hole ${k.part.line})`,
@@ -138,13 +186,14 @@ function pinsRow(c: Ctx, at: At): FitMeasurement {
     limit: typeof m === "number"
       ? { kind: "at least", value_mm: m, valueSource: datumCite(k.part.model, "min_pin_protrusion"), ...base }
       : { kind: "at least", value_mm: null, valueSource: "", valueMissing: `${m.missing}; a standard's minimum (for example IPC J-STD-001) would also settle it if the owner adopts one`, ...base },
-    mode: tag(at, lifted),
+    mode: tag(at, onFace),
   }
 }
 
 function twoNutRows(c: Ctx, at: At): FitMeasurement[] {
   const k = at.k
-  const H = heightStack(c)
+  const inner = heightStack(c, "inner", "face")
+  const outer = heightStack(c, "outer", "face")
   const gap = k.gap - at.lift
   const m = k.part.model
   const line = k.part.line
@@ -156,7 +205,7 @@ function twoNutRows(c: Ctx, at: At): FitMeasurement[] {
       unit: "mm",
       hole: line,
       note: `the mounting face (${k.seatNote}) lifted ${r3(at.lift)} sits ${r3(gap)} below the face's inner surface; the lower nut must fit there. No lower washer is counted: no source we hold says one is used. Whether the part ships with a second nut is not stated by any source we hold`,
-      limit: limitOf("at least", k.nut, `the nut ${k.nut} (${datumCite(m, "nut_thk")})`, [...H.stack, iso(k.seatHeight), iso(k.nut)], H.missing),
+      limit: limitOf("at least", k.nut, `the nut ${k.nut} (${datumCite(m, "nut_thk")})`, [...inner.stack, ...k.seatStack, iso(k.nut)], inner.missing),
       mode: tag(at, true),
     },
     {
@@ -165,8 +214,8 @@ function twoNutRows(c: Ctx, at: At): FitMeasurement[] {
       measured_mm: r3(k.thread - gap - c.spec.floor_mm),
       unit: "mm",
       hole: line,
-      note: `thread length ${k.thread} minus the ${r3(gap)} gap under the face minus the face's ${c.spec.floor_mm} wall (A-5165 M)`,
-      limit: limitOf("at least", k.nut + k.washer, `nut ${k.nut} (${datumCite(m, "nut_thk")}) plus washer ${k.washer} (${datumCite(m, "washer_thk")})`, [...H.stack, iso(k.seatHeight), iso(k.thread), iso(k.nut), iso(k.washer)], H.missing),
+      note: `thread length ${k.thread} minus the ${r3(gap)} gap under the face minus the face's ${c.spec.floor_mm} wall (A-5165 M): the thread beyond the face's outer surface, so the wall's own tolerance cancels`,
+      limit: limitOf("at least", k.nut + k.washer, `nut ${k.nut} (${datumCite(m, "nut_thk")}) plus washer ${k.washer} (${datumCite(m, "washer_thk")})`, [...outer.stack, ...k.seatStack, iso(k.thread), iso(k.nut), iso(k.washer)], outer.missing),
       mode: tag(at, true),
     },
     pinsRow(c, at),
@@ -176,18 +225,18 @@ function twoNutRows(c: Ctx, at: At): FitMeasurement[] {
 
 function faceRows(c: Ctx, at: At): FitMeasurement[] {
   const k = at.k
-  const H = heightStack(c)
+  const H = heightStack(c, "inner", "face")
   const m = k.part.model
   const line = k.part.line
   return [
     {
       check: 4,
-      subject: `${k.part.ref} face within reach above the seated part (hole ${line})`,
+      subject: `${k.part.ref} seated mounting face below the face's inner surface (hole ${line})`,
       measured_mm: r3(k.gap),
       unit: "mm",
       hole: line,
-      note: `seated, the ${k.seatNote} is ${r3(k.gap)} below the face's inner surface; the part can rise to the face only if it is not already into it`,
-      limit: limitOf("at least", 0, "a clearance", [...H.stack, iso(k.seatHeight)], H.missing),
+      note: `seated, the ${k.seatNote} is ${r3(k.gap)} below the face's inner surface; a part already into the face cannot be built at all. Whether the face is within the pins' reach is the pins row`,
+      limit: limitOf("at least", 0, "a clearance", [...H.stack, ...k.seatStack], H.missing),
       mode: tag(at, true),
     },
     pinsRow(c, at),
@@ -210,36 +259,37 @@ function faceRows(c: Ctx, at: At): FitMeasurement[] {
  * G355: *"The pot end pins should have enough vertical freedom for the pot to be elevated clear of
  * the jack pins--as long as there's enough room under the case for them to be so elevated"*): the
  * vertical extent of each seated overlap with another body on the board (the jack's pins up into
- * the pot's can), plus the stack between them (the board's thickness, which the jack's pins pass
- * through, PCBWay's hole position, the jack's pin length and the control's seated height). Only
- * controls with such an overlap are listed. Both bodies sit on the board, so no board height
- * changes it.
+ * the pot's can), plus the vertical stack between them: the board's thickness, which the jack's pins
+ * pass through, the jack's pin length, and the control's underside below its seat, which no source
+ * states, so ISO 2768-m on the seat height stands in for it (an agent's choice, said in the row).
+ * Only controls with such an overlap are listed. The lift is set against the board, so no board
+ * height changes it.
  */
-export function clearLifts(c: Ctx, seated: Geometry): Record<string, { lift: number; nominal: number; stackMm: number; stack: string[]; under: string[] }> {
+export function clearLifts(c: Ctx, seated: Geometry): Record<string, Clear> {
   const pin = datumOf(JACK, "pin_len_below")
   if (typeof pin !== "number") throw new Error(pin.missing)
   const jacks = new Set(c.a.pose.fits.map((f) => f.ref))
-  const out: Record<string, { lift: number; nominal: number; stackMm: number; stack: string[]; under: string[] }> = {}
+  const out: Record<string, Clear> = {}
   for (const k of controls(c)) {
     const ref = k.part.ref
     const hits = seated.overlaps.filter((o) => (o.a === ref || o.b === ref) && !ENCLOSURE.has(o.a) && !ENCLOSURE.has(o.b))
     if (hits.length === 0) continue
     const others = hits.map((o) => (o.a === ref ? o.b : o.a))
     const nominal = Math.max(...hits.map((o) => o.box[5] - o.box[2]))
-    const st = [`pcbway-board-thickness:${c.boardThk}`, "pcbway-hole-position", iso(k.seatHeight), ...(others.some((n) => jacks.has(n)) ? [iso(pin)] : [])]
+    const st = [`pcbway-board-thickness:${c.boardThk}`, ...k.seatStack, ...(others.some((n) => jacks.has(n)) ? [iso(pin)] : [])]
     const mm = stack(st).mm
     out[ref] = { lift: r3(nominal + mm), nominal: r3(nominal), stackMm: r3(mm), stack: st, under: others }
   }
   return out
 }
 
-function rangesText(c: Ctx, k: Control, clear: ReturnType<typeof clearLifts>[string] | undefined): string {
+function rangesText(c: Ctx, k: Control, clear: Clear | undefined): string {
   const l = twoNutLifts(k)
   const pins = `the pins' upper bound (tip through the board by the minimum protrusion) is ${typeof k.minProtrusion === "number" ? r3(k.pin - c.boardThk - k.minProtrusion) : "not known: the minimum protrusion is not recorded"}`
   const lifted = clear === undefined
     ? "seated, it touches no other body on the board"
-    : `seated, it overlaps ${clear.under.join(", ")}; the least lift that clears them is ${clear.lift} (${clear.nominal} nominal plus the ${clear.stackMm} stack: ${clear.stack.join(", ")}), and at that lift: the face leaves ${r3(k.gap - clear.lift)} above the mounting face (body on the face needs it at least 0), two nuts leave ${r3(k.gap - clear.lift)} for the ${k.nut} lower nut, and the pins pass the board by ${r3(k.pin - c.boardThk - clear.lift)} (the minimum is ${typeof k.minProtrusion === "number" ? k.minProtrusion : "not recorded"})`
-  return `seated, the mounting face is ${r3(k.gap)} below the face's inner surface (${k.seatNote}); two nuts: ${l === null ? `no lift leaves room for both (lower nut ${k.nut}, and the thread allows at most ${r3(k.topRoom)} of gap for the top washer and nut)` : `nominal lifts ${r3(l.lo)} to ${r3(l.hi)}`}; body on the face: lift ${r3(Math.max(0, k.gap))}; ${pins}; ${lifted}`
+    : `seated, it overlaps ${clear.under.join(", ")}; the least lift that clears them is ${clear.lift} (${clear.nominal} nominal plus the ${clear.stackMm} stack: ${clear.stack.join(", ")}, the seat height's ISO tolerance standing in for the unstated depth of the part's underside), and at that lift: the face leaves ${r3(k.gap - clear.lift)} above the mounting face (body on the face needs it at least 0), two nuts leave ${r3(k.gap - clear.lift)} for the ${k.nut} lower nut, and the pins pass the board by ${r3(k.pin - c.boardThk - clear.lift)} (the minimum is ${typeof k.minProtrusion === "number" ? k.minProtrusion : "not recorded"})`
+  return `seated, the mounting face is ${r3(k.gap)} below the face's inner surface (${k.seatNote}); two nuts: ${l === null ? `no lift leaves room for both at nominal (lower nut ${k.nut}, and the thread allows at most ${r3(k.topRoom)} of gap for the top washer and nut)` : `at nominal, before any tolerance, lifts ${r3(l.lo)} to ${r3(l.hi)} leave room for both; the rows below judge them with the stack`}. Lifting shrinks the gap the lower nut needs and lengthens the thread above the face, so the lower nut has most room seated: where its row fails seated it fails at every height, and the heights not sampled cannot pass either; body on the face: lift ${r3(Math.max(0, k.gap))}; ${pins}; ${lifted}`
 }
 
 /** Every control's mode rows and its `mounting` row, from the seated, face, low and clear passes. */
@@ -255,7 +305,7 @@ export function modeRows(c: Ctx, seated: Geometry, face: Geometry, low: Geometry
     const lo = lifts.low?.[ref]
     if (lo !== undefined && low !== null) rows.push(...twoNutRows(c, { k, mode: "two nuts", lift: lo, g: low, label: `lifted ${r3(lo)} (two nuts)` }))
     const up = cl[ref]
-    if (up !== undefined && clear !== null && up.lift < k.gap) rows.push(...twoNutRows(c, { k, mode: "two nuts", lift: up.lift, g: clear, label: `lifted ${up.lift} clear of ${up.under.join(", ")} (two nuts)` }))
+    if (up !== undefined && clear !== null && up.lift < k.gap) rows.push(...twoNutRows(c, { k, mode: "two nuts", lift: up.lift, g: clear, label: `lifted ${up.lift} clear of ${up.under.join(", ")} (two nuts)`, cleared: up }))
     rows.push(...faceRows(c, { k, mode: "body on the face", lift: lifts.face[ref] ?? 0, g: face, label: `lifted ${r3(lifts.face[ref] ?? 0)}, body on the face` }))
     return rows
   })
@@ -303,7 +353,9 @@ export function resolveModes(results: readonly FitResult[]): FitResult[] {
       return `${o.mode} at lift ${o.lift}: ${o.verdict.toUpperCase()}${bad.length > 0 ? ` (${bad.map(rowPhrase).join("; ")})` : ""}`
     })
     const missing = verdict === "not run" ? [...new Set(open.flatMap((x) => x.missing))] : []
-    return { ...r, verdict, limit_mm: null, limitSource: `${verdict === "pass" ? "a way of mounting fits" : verdict === "fail" ? "NO way of mounting fits at any height checked" : "no way of mounting is shown to fit"} | ${text.join(" | ")}`, missing, holes: height ? [...new Set([...(r.hole === undefined ? [] : [r.hole]), ...mt.sides])] : r.hole === undefined ? [] : [r.hole] }
+    const short = (x: FitResult): string => `${x.subject.split(", ")[0]?.replace(`${mt.ref} `, "") ?? x.subject}: ${x.overlap !== undefined || x.verdict !== "not run" ? margin(x) : "not run"}`
+    const summary = `${verdict === "pass" ? "pass: a way of holding it fits" : verdict === "fail" ? "FAIL: no way of holding it fits" : "not run: no way of holding it is shown to fit, none fails at every height"} (${opts.map((o) => `${o.mode} at lift ${o.lift}: ${o.verdict}${o.verdict === "pass" ? "" : `, ${o.rows.filter((x) => x.verdict !== "pass").map(short).join(", ")}`}`).join("; ")})`
+    return { ...r, mounting: { ...mt, summary }, verdict, limit_mm: null, limitSource: `${verdict === "pass" ? "a way of mounting fits" : verdict === "fail" ? "NO way of mounting fits at any height checked" : "no way of mounting is shown to fit"} | ${text.join(" | ")}`, missing, holes: height ? [...new Set([...(r.hole === undefined ? [] : [r.hole]), ...mt.sides])] : r.hole === undefined ? [] : [r.hole] }
   })
 }
 

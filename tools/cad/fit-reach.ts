@@ -217,8 +217,8 @@ export function check7(c: Ctx, g: Geometry): FitMeasurement[] {
       hole: j.line,
       note: `a cylinder of radius ${typeof cut === "number" ? cut / 2 : "the hole's"} from the wall's inner face along the hole axis meets ${first === undefined ? "nothing" : `${first.body} first`}${probe.hits.length > 1 ? ` (then ${probe.hits.slice(1, 4).map((h) => `${h.body} ${r3(h.depth)}`).join(", ")})` : ""}; the jack's body and lugs must fit in that depth, and lugs wider than the cut-out are not covered by this probe`,
       limit: typeof body === "number"
-        ? { kind: "at least", value_mm: body, valueSource: `${j.part.tayda} body length`, stack: ["tayda-drill-position-side", "a5165-general-0", "pcbway-outline"], stackMissing: heightStack(c).missing }
-        : { kind: "at least", value_mm: null, valueSource: "", valueMissing: body.notRun, stack: ["tayda-drill-position-side", "a5165-general-0", "pcbway-outline"], stackMissing: heightStack(c).missing },
+        ? { kind: "at least", value_mm: body, valueSource: `${j.part.tayda} body length`, stack: ["tayda-drill-position-side", "a5165-general-0", "pcbway-outline"], stackMissing: heightStack(c, "inner", "lid").missing }
+        : { kind: "at least", value_mm: null, valueSource: "", valueMissing: body.notRun, stack: ["tayda-drill-position-side", "a5165-general-0", "pcbway-outline"], stackMissing: heightStack(c, "inner", "lid").missing },
     }
   })
 }
@@ -252,7 +252,7 @@ export function check8(c: Ctx, g: Geometry): FitMeasurement[] {
         value_mm: 0,
         valueSource: "a clearance",
         stack: [...base, ...datumTol(ins), ...datumTol(pins)],
-        stackMissing: [...datumGap(ins, `${socketRef}'s insulator height`), ...datumGap(pins, `${s.name}'s pin length below its body`), ...heightStack(c).missing],
+        stackMissing: [...datumGap(ins, `${socketRef}'s insulator height`), ...datumGap(pins, `${s.name}'s pin length below its body`), ...heightStack(c, "inner", "lid").missing],
       },
     })
   }
@@ -270,7 +270,7 @@ export function check8(c: Ctx, g: Geometry): FitMeasurement[] {
       measured_mm: r3(d.mm),
       unit: "mm",
       note: `least distance between the solids, every part seated on the board${d.mm === 0 ? "; 0: it touches or enters the lid (check 1 lists the overlap)" : ""}${trimmed}`,
-      limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: base, stackMissing: heightStack(c).missing },
+      limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: base, stackMissing: heightStack(c, "inner", "lid").missing },
     })
   }
   return rows

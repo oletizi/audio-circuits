@@ -6,6 +6,12 @@ import { loadTolerances, missingReason, stack } from "../../tools/cad/tolerance.
 const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
 
 describe("published tolerances and their stack-ups", () => {
+  test("a name ending /2 is half its tolerance (a position at the middle of a toleranced length), and stays missing when its base is", () => {
+    const half = stack(["a5165-general-0.0/2"])
+    expect(half.mm).toBeCloseTo(spec.tolerance.general_mm["0.0"] / 2, 9)
+    expect(half.contributors[0]?.source).toContain("half of")
+    expect(stack(["tayda-drill-diameter/2"]).missing).toEqual(["tayda-drill-diameter/2"])
+  })
   test("stack sums contributors and lists missing ones", () => {
     const s = stack(["tayda-drill-position-face", "pcbway-hole-position", "tayda-drill-diameter"])
     expect(s.mm).toBeCloseTo(spec.drill_tolerance_mm.face + 0.075, 9)

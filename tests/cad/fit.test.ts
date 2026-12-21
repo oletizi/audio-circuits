@@ -227,10 +227,15 @@ describe("the fit checks on the Digi-Key part set", () => {
       for (const s of ["J2 x LED1", "J4 x LED2"]) expect(row(s).verdict).toBe("fail")
       for (const [l, j] of [["LED1", "J2"], ["LED2", "J4"]]) expect(row(`${l} leads and pads under ${j}'s body`).verdict).toBe("not run")
       // a check-1 row names a template hole only when the other body is the drilled enclosure, or the
-      // body is a panel part the model leaves out (G355 U3: not run, on the hole that places it)
+      // body is a panel part the model leaves out (G355 U3: not run, on the hole that places it), or
+      // a wall-clearance row whose nearest point is on the part's own hole's wall (that hole's stack,
+      // its missing drilled-diameter tolerance with it, so never a pass)
       for (const r of results.filter((x) => x.check === 1 && x.hole !== undefined)) {
         if (r.subject.includes("body against the board")) expect(r.verdict).toBe("not run")
-        else expect(r.subject).toContain("enclosure-body")
+        else if (r.subject.includes("to the enclosure body (nearest point)")) {
+          expect(r.note).toContain(`own hole ${r.hole}`)
+          expect(r.verdict).not.toBe("pass")
+        } else expect(r.subject).toContain("enclosure-body")
       }
       // every part seated (G355): J5's and J9's pins reach into POT1 and POT3 seated, a collision of the
       // two-nut mode at lift 0; each pot is also checked at the least lift that clears them

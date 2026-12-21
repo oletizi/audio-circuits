@@ -58,7 +58,10 @@ export function shortMissing(s: string): string {
   if (panel !== null) return `${panel[1]} datum ${panel[2]}`
   const holds = /holds (A-\d+)\b.*?missing: ([^:]+):/.exec(s)
   if (holds !== null) return `${holds[1]}: ${holds[2]}`
-  if (/^[a-z0-9.:-]+$/.test(s)) return `tolerance ${s}`
+  if (/^[a-z0-9.:/-]+$/.test(s)) return `tolerance ${s}`
+  // a missing item that names a datum anywhere is that datum, so one datum is listed once however it is worded
+  const named = /(\S+) has no datum "([^"]+)"/.exec(s)
+  if (named !== null) return `${named[1]} datum ${named[2]}`
   const cut = s.indexOf(" (")
   return cut > 0 && cut < 140 ? s.slice(0, cut) : s.slice(0, 140)
 }
@@ -68,8 +71,18 @@ function n3(v: number): string {
 }
 
 /** One row as a short phrase: what it is, its verdict, and why it is not a pass. */
+/** A row's margin over its limit (positive clears it), or why there is none. */
+export function margin(r: FitResult): string {
+  if (r.overlap !== undefined) return r.verdict === "fail" ? `collision, ${n3(r.overlap.volume_mm3)} mm3` : r.verdict
+  if (r.measured_mm === null || r.limit_mm === null) return r.verdict === "not run" ? `not run (missing ${r.missing.join("; ")})` : r.verdict
+  const m = r.limit?.kind === "at most" ? r.limit_mm - r.measured_mm : r.measured_mm - r.limit_mm
+  return `${n3(r.measured_mm)} against ${n3(r.limit_mm)}: margin ${n3(m)}`
+}
+
 export function rowPhrase(r: FitResult): string {
   const what = `check ${r.check} ${r.subject}`
+  // a control's mounting row is the verdict of its ways of mounting, with their own margins
+  if (r.mounting?.summary !== undefined) return `${what}: ${r.mounting.summary}`
   const f = r.finding === undefined ? "" : ` (finding ${r.finding})`
   switch (r.verdict) {
     case "pass":

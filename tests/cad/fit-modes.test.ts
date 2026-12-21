@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { placeRows } from "../../tools/cad/drill.ts"
+import { placeRows, rowPhrase, shortMissing } from "../../tools/cad/drill.ts"
 import { judge, type EnclosureRules, type FitMeasurement } from "../../tools/cad/fit.ts"
 import { twoNutLifts, type Control } from "../../tools/cad/fit-height.ts"
 import { displayLifts, resolveModes } from "../../tools/cad/fit-modes.ts"
@@ -66,5 +66,23 @@ describe("resolveModes: a control fits when one way fits at one height; one way 
   test("where both ways fit, the part is shown with its body on the face", () => {
     const r = resolveModes(judge([mounting, row("a", 2, 1, at("body on the face", 1.32, false)), row("b", 2, 1, at("two nuts", 0, false))], RULES))
     expect(displayLifts(r)["POT1"]?.why).toContain("body on the face")
+  })
+})
+
+describe("how a mounting row and a missing datum read", () => {
+  test("the mounting row's phrase gives each way's failing rows and margins, never a missing limit", () => {
+    const r = resolveModes(judge([mounting, row("lower nut", 1.3, 1.8, at("two nuts", 0, true)), row("thread", 1, 2.2, at("body on the face", 1.32, false))], RULES))
+    const m = r.find((x) => x.mounting !== undefined)
+    if (m === undefined) throw new Error("no mounting row")
+    const p = rowPhrase(m)
+    expect(p).not.toContain("missing limit")
+    expect(p).toContain("FAIL: no way of holding it fits")
+    expect(p).toContain("lower nut: 1.3 against 1.8: margin -0.5")
+    expect(p).toContain("body on the face at lift 1.32: fail")
+  })
+  test("one datum named in two wordings is one missing item", () => {
+    const bare = 'neutrik-nmj6hcd2 has no datum "ferrule_shank_dia" (record it)'
+    const worded = 'the jacks\' radial float in their 12.5 side holes: neutrik-nmj6hcd2 has no datum "ferrule_shank_dia" (record it)'
+    expect(shortMissing(worded)).toBe(shortMissing(bare))
   })
 })

@@ -11,8 +11,9 @@
  *
  * Names: `tayda-drill-position-face|side`, `a5165-general-<class>` (class "0", "0.0", "0.00",
  * the number of decimals the datasheet prints), `iso2768m:<nominal>`, and the tolerances.json
- * names; an entry with `percent` takes its nominal after a colon. A stack is the plain sum
- * (worst case). A missing contributor is listed in `missing`, never counted as zero.
+ * names; an entry with `percent` takes its nominal after a colon. A name ending `/2` is half its
+ * tolerance, for a position taken from the middle of a toleranced length (a side hole centred on
+ * the casting's height L puts L's tolerance on it halved). A stack is the plain sum (worst case). A missing contributor is listed in `missing`, never counted as zero.
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -107,6 +108,10 @@ export function loadTolerances(file: string = defaultTolerancesPath()): Toleranc
 type Resolved = { tol: Tolerance } | { missing: string }
 
 function resolve(name: string, entries: readonly Entry[]): Resolved {
+  if (name.endsWith("/2")) {
+    const r = resolve(name.slice(0, -2), entries)
+    return "tol" in r ? { tol: { name, mm: r.tol.mm / 2, source: `half of ${r.tol.source} (a position at the middle of the toleranced length)`, url: r.tol.url } } : { missing: name }
+  }
   const [base, nominalText] = name.split(":")
   const nominal = nominalText === undefined ? undefined : Number(nominalText)
   if (nominalText !== undefined && (nominal === undefined || !Number.isFinite(nominal))) throw new Error(`tolerance "${name}": the nominal after the colon is not a number`)
@@ -130,7 +135,7 @@ function resolve(name: string, entries: readonly Entry[]): Resolved {
 
 /** Why a missing tolerance is missing, for the report. */
 export function missingReason(name: string): string {
-  const e = fixedEntries().find((x) => x.name === name.split(":")[0])
+  const e = fixedEntries().find((x) => x.name === name.replace(/\/2$/, "").split(":")[0])
   if (e === undefined) throw new Error(`no tolerance named "${name}"`)
   if (e.missing === undefined) throw new Error(`tolerance "${name}" is not missing (it has a value); only a missing one has a reason to report`)
   return e.missing

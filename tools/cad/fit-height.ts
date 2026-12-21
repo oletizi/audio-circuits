@@ -8,19 +8,27 @@
  * above its mounting face meeting the face's inner surface. Its `gap` is the distance from its
  * mounting face to the face's inner surface when seated.
  *
- * The rows that depend on the board's height stack what sets it: the casting's floor and body
- * height (A-5165 M and L), Tayda's side-hole position, the jack's axis height (Neutrik
- * ST-NMJ6HCD2 8.14), the board's thickness, and the jacks' radial float in their 12.5 side holes,
- * which is not known (no ferrule shank or nose diameter is recorded), so it is a MISSING
+ * The rows that depend on the board's height stack what sets it, and only that (`heightStack`):
+ * the side hole is centred on the casting's height L, so L's tolerance enters halved; Tayda's
+ * side-hole position; the jack's axis height (Neutrik ST-NMJ6HCD2 8.14); then, measured to the
+ * face's INNER surface, the face's thickness M (it cancels out of a length above the OUTER
+ * surface); and, to the board's FACE-side surface, the board's thickness (it cancels out of
+ * anything measured from the lid-side surface the jacks sit on). The jacks' radial float in their
+ * 12.5 side holes is not known (no ferrule shank or nose diameter is recorded), so it is a MISSING
  * contributor on every such row and none of them can pass while it is.
  */
 import { datumCite, datumOf, faceParts, JACK, panelAt, r3, type BaseCtx, type Datum, type FacePart } from "./fit-checks.ts"
 
-/** The contributors that set the board's height off the face, and the one that is missing. */
-export function heightStack(c: BaseCtx): { stack: string[]; missing: string[] } {
+/**
+ * The contributors that set a board surface's height against a face surface, and the one that is
+ * missing: `to` the face's outer or inner surface, from the board's `board`-side surface (the lid
+ * side, where the jacks sit, or the face side, where the face controls sit).
+ */
+export function heightStack(c: BaseCtx, to: "outer" | "inner", board: "lid" | "face"): { stack: string[]; missing: string[] } {
   const h = datumOf(JACK, "axis_height")
   if (typeof h !== "number") throw new Error(h.missing)
-  return { stack: ["a5165-general-0.0", "a5165-general-0.0", "tayda-drill-position-side", `iso2768m:${h}`, `pcbway-board-thickness:${c.boardThk}`], missing: [jackFloat(c)] }
+  const st = ["a5165-general-0.0/2", "tayda-drill-position-side", `iso2768m:${h}`, ...(to === "inner" ? ["a5165-general-0.0"] : []), ...(board === "face" ? [`pcbway-board-thickness:${c.boardThk}`] : [])]
+  return { stack: st, missing: [jackFloat(c)] }
 }
 
 /** The jacks' radial float in their side holes, as a MISSING contributor naming why. */
@@ -38,6 +46,8 @@ export interface Control {
   readonly part: FacePart
   /** Mounting face above the seat, seated (pots: 10.7; toggles: epoxy + body, the bushing shoulder). */
   readonly seatHeight: number
+  /** Its tolerance contributors: ISO 2768-m on each stated dimension it is the sum of. */
+  readonly seatStack: string[]
   readonly seatNote: string
   /** The narrow pin length below the seat (pots: the 5 tail beyond the shoulder; toggles: the 3.96 lugs). */
   readonly pin: number
@@ -58,12 +68,12 @@ function need(model: string, name: string): number {
   return d
 }
 
-function seat(model: string): { h: number; note: string; pin: number; pinName: string } {
+function seat(model: string): { h: number; st: string[]; note: string; pin: number; pinName: string } {
   const mf = datumOf(model, "mounting_face_height")
-  if (typeof mf === "number") return { h: mf, note: `mounting face ${mf} above the seating plane (${datumCite(model, "mounting_face_height")})`, pin: need(model, "lead_len"), pinName: "lead_len" }
+  if (typeof mf === "number") return { h: mf, st: [`iso2768m:${mf}`], note: `mounting face ${mf} above the seating plane (${datumCite(model, "mounting_face_height")})`, pin: need(model, "lead_len"), pinName: "lead_len" }
   const body = datumOf(model, "body_height")
   const epoxy = datumOf(model, "epoxy_thk")
-  if (typeof body === "number" && typeof epoxy === "number") return { h: body + epoxy, note: `bushing shoulder ${r3(body + epoxy)} above the board (epoxy ${epoxy} + body ${body}, ${datumCite(model, "body_height")})`, pin: need(model, "lug_len"), pinName: "lug_len" }
+  if (typeof body === "number" && typeof epoxy === "number") return { h: body + epoxy, st: [`iso2768m:${body}`, `iso2768m:${epoxy}`], note: `bushing shoulder ${r3(body + epoxy)} above the board (epoxy ${epoxy} + body ${body}, ${datumCite(model, "body_height")})`, pin: need(model, "lug_len"), pinName: "lug_len" }
   throw new Error(`${model}: neither mounting_face_height nor body_height + epoxy_thk is recorded, so where its mounting face sits off the board is not known (tools/cad/generated-parts.ts)`)
 }
 
@@ -77,6 +87,7 @@ export function controls(c: BaseCtx): Control[] {
     return {
       part: p,
       seatHeight: s.h,
+      seatStack: s.st,
       seatNote: s.note,
       pin: s.pin,
       pinName: s.pinName,

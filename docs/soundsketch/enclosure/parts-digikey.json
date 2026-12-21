@@ -5,7 +5,7 @@
     {
       "id": "G351",
       "owner": "I'll remove the pot alignment tabs. dont worry about them",
-      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G351), answering the fit report's pot-tab question: the Alpha pots are fitted with their anti-rotation tabs removed, so the pot model has no tab and the drill template needs no tab holes. It settles nothing else: not the face drilling against the pots' play (the pot lines), nor the jack-pin clearance to POT1 and POT3 (which bears on the side-hole lines that set the board's height, not on the pot lines)."
+      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G351), answering the fit report's pot-tab question: the Alpha pots are fitted with their anti-rotation tabs removed, so the pot model has no tab and the drill template needs no tab holes. It settles nothing else: not the face drilling against the pots' play (the pot lines), nor J5's and J9's pins against POT1 and POT3. With every part seated (G355) those pins enter POT1's and POT3's cans: a collision between two parts placed on the board by their pads, which no drill line changes (a board finding); only with a pot lifted to the face does that clearance move with the board's height, and so with the side-hole lines."
     },
     {
       "id": "G353",

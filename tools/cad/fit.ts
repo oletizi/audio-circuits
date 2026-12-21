@@ -100,7 +100,7 @@ export interface FitMeasurement {
    */
   mode?: { ref: string; mode: MountingMode; lift: number; heightDependent: boolean }
   /** The control's row whose verdict resolveModes takes from its `mode` rows. */
-  mounting?: { ref: string; ranges: string; sides: number[] }
+  mounting?: { ref: string; ranges: string; sides: number[]; summary?: string }
 }
 
 export type MountingMode = "two nuts" | "body on the face"
