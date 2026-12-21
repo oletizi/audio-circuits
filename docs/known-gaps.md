@@ -5647,9 +5647,15 @@ And, on what the model is for:
 
 **WHAT IT DECIDES.** The pots and toggles sit seated on the board; the board's
 height off the face is set by the jacks in their side holes, and nothing lifts a
-part off its seat to meet the face. Any gap between a control's mounting face and
-the face's inner surface is measured and reported as a problem, not closed by the
-model. More generally: no pose, allowance, rise, offset or substitution in the
+part off its seat to meet the face. The owner, the same day, on what a gap there
+means:
+
+> *"gaps under the face arent necessarily a fail. The threaded bushings on the controls allow for some freedom-- but there must be enough thread to screw in the top mounting nut, or the part can't be fit"*
+
+So a gap between a control's mounting face and the face's inner surface is
+measured and stated, not closed by the model and not failed for itself; what
+fails is too little thread above the face, at the seated height, for the top
+nut (and its washer) to be screwed on. More generally: no pose, allowance, rise, offset or substitution in the
 model may make a part fit that would not fit when assembled. Where the model
 must depart from the parts as designed, the departure is stated in the report
 with its source, and a departure that hides a mismatch is a defect in the tool.
