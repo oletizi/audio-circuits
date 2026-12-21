@@ -5520,3 +5520,24 @@ the verdict, which the verdicts record states plainly is a defect in the handove
 sent carrying only the question of whether the verdict still stands. He answered
 after they were sent and did not withdraw it. **That the verdict stands rests on
 his words, not on any check or on the absence of a reply.**
+
+### G351 - OWNER DECISION, 2026-12-20: the SoundSketch pots' anti-rotation tabs are removed at assembly, so the drill template needs no tab holes
+
+The owner, 2026-12-20, answering the fit report's pot-tab question (drill a tab
+hole, remove the tab, or keep it with no hole):
+
+> *"I'll remove the pot alignment tabs. dont worry about them"*
+
+**WHAT IT DECIDES.** The Alpha pots in the SoundSketch 125B build have their
+anti-rotation tabs broken off before fitting. The fit model is to assemble the
+pots without the tab, and the six pot lines of the Tayda drill template are not
+held undecided on a tab hole. The option of keeping the tab with no hole -
+which the model measured would put POT1 and POT3 touching the pins of J5 and J9 -
+is not the build.
+
+**WHAT IT DOES NOT DECIDE.** It settles none of the pot lines' other open
+items: the footprint pad offset (the fork's footprint puts the pads 14.7 mm from
+the shaft against Alpha's 16 mm), Tayda's +/-0.5 mm face drilling against the
+pots' 0.5 mm play, or the jack-pin clearance to POT1 and POT3 in the built state.
+Where it is recorded for the tool: `docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md`
+and the fit report, `docs/soundsketch/enclosure/fit-report-digikey.md`.
