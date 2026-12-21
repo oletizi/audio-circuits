@@ -252,9 +252,13 @@ describe("the fit checks on the Digi-Key part set", () => {
       const toggleCover = row("SW1 nut covers hole 11")
       expect(toggleCover.measured_mm ?? -1).toBeGreaterThan(0)
       expect(toggleCover.missing).toEqual(["tayda-drill-diameter"])
-      // the maker's own stated hole, Ø7.5 +0.2/-0, against the 8.0 drilled: reported, not proposed from
-      const maker = row("POT1 hole 3 against the maker's stated mounting hole")
-      expect(maker.verdict).toBe("fail")
+      // Alpha's PCB MOUNTING HOLE DETAIL (Ø7.5 +0.2/-0) is a recommended layout, not a fit limit (R22):
+      // a no-limit finding that points at the bushing and washer rows, never a fail and never proposed from
+      const maker = row("POT1 hole 3 against the maker's recommended mounting hole")
+      expect(maker.verdict).toBe("no limit")
+      expect(maker.note).toContain("PCB MOUNTING HOLE DETAIL")
+      expect(maker.note).toContain("POT1 bushing in hole 3")
+      expect(maker.note).toContain("POT1 washer covers hole 3")
       expect(maker.proposeDia).toBeUndefined()
       // a part with no published upper bound on its hole is not run on the oversize, never passed
       for (const s of ["LED1 bezel (order-5/tayda.csv A-660) oversize in hole 9", "DC power jack (hand-built-parts.csv A-2237) oversize in hole 14", "J4 ferrule head covers hole 15"]) {
@@ -268,10 +272,12 @@ describe("the fit checks on the Digi-Key part set", () => {
       // the jack rows carry side drilling and the offset the face parts impose
       expect(row("J4 axis to hole 15").limitSource).toContain("tayda-drill-position-side")
       expect(row("J4 axis to hole 15").note).toContain("face-part fit")
-      // check 5: no self-written nose rule; the body front against the design's premise; engagement
+      // check 5: no self-written nose rule; where the jack body sits against its wall (a finding); engagement
       expect(results.some((r) => r.subject.includes("nose tip"))).toBe(false)
       for (const f of a.pose.fits) {
-        const premise = results.find((r) => r.check === 5 && r.hole === f.hole && r.subject.includes("premise"))
+        const premise = results.find((r) => r.check === 5 && r.hole === f.hole && r.subject.includes("where the jack sits"))
+        expect(premise?.finding).toBe("jack-premise")
+        expect(premise?.note).not.toMatch(/tighten/)
         expect(premise?.measured_mm ?? 0).toBeGreaterThan(3.5)
         // a finding on the design, not on the hole: no change to the hole takes it up
         expect(premise?.verdict).toBe("no limit")

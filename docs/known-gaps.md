@@ -5544,3 +5544,31 @@ and the fit report, `docs/soundsketch/enclosure/fit-report-digikey.md`; the
 tool reads it from the part set, `docs/soundsketch/enclosure/parts-digikey.json`
 (`decisions`, and `"build": "G351"` on each pot), against the pot model's
 `asBuilt` in `tools/cad/generated-parts.ts`.
+
+### G352 - OWNER DECISION, 2026-12-20: the SoundSketch build fixes the top controls to the face first, then fits the jacks
+
+The owner, 2026-12-20, on the fit model's assumption that the jacks are
+tightened first and set the board's position:
+
+> *"where did you get the idea that the jacks are secured first? I'm almost certainly going to affix the top controls first."*
+
+The assumption was a misreading of upstream's `build-notes.txt` step 2
+("Install board into enclosure with potentiometers and switches in place, and
+tighten jack nuts. This will ensure everything is set properly before
+soldering."), which installs everything together.
+
+**WHAT IT DECIDES.** The build order the fit model follows: the top controls
+(pots, toggles, and the LEDs in their bezels) are fixed to the face first and
+locate the board across the face, which is what the face-part fit measures;
+the jacks go in after, need radial room in their side holes where the board
+puts them, and their ferrules screw onto the noses wherever that is. The
+jack-body-to-wall gap is a finding on where the jacks sit, not a premise that
+fails.
+
+**WHAT IT DOES NOT DECIDE.** What sets the board's height off the face before
+the jacks go in: the model takes it from the jack axes on the side holes' axes,
+within the jacks' radial play, and the fit report asks. Nor any drill line: the
+template's holes are judged by the same checks as before.
+Where it is recorded for the tool: `docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md`
+("How the board sits"), the code comments in `tools/cad/fit-checks.ts` and
+`tools/cad/place.ts`, and the fit report's finding on where the jacks sit.

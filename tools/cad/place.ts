@@ -11,10 +11,13 @@
  * docs/soundsketch/scripts/drill-check.py also maps it (KiCad x and y both negated: a 180 degree
  * rotation in KiCad's plane, so each part of a left/right pair finds its own hole).
  *
- * The jacks set the board's position (spec, "How the board sits"): each NMJ6HCD2's body front
- * face on its side wall's inner face, its plug axis on the side hole's axis. `boardPose` fits
- * the board's offset to all four at once by least squares and returns each jack's residual;
- * it never picks one jack.
+ * The assembled pose (spec, "How the board sits") puts each NMJ6HCD2's plug axis on its side
+ * hole's axis and its body front toward its side wall's inner face; `boardPose` fits the board's
+ * offset to all four at once by least squares and returns each jack's residual, and never picks
+ * one jack. This pose is a starting point, not the build: the top controls are fixed first and
+ * locate the board across the face (owner, docs/known-gaps.md G352), which is the face-part fit
+ * (fit-face.ts) applied on top of it; the board's height stays the jack-axis height, which the
+ * spec records as open.
  */
 import { GENERATED } from "./generated.ts"
 import type { Transform, Vec3 } from "./geometry.ts"

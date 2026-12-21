@@ -45,13 +45,13 @@ export const FINDINGS: readonly Finding[] = [
   },
   {
     id: "jack-premise",
-    title: "The jacks cannot bear on both side walls at once",
+    title: "The jacks' bodies sit about 4 mm short of both side walls",
     meaning:
-      "The design assumed each jack's front face bears on its side wall's inner face; measured, the cavity is about 4 mm wider than the board's jack-to-jack span on each side, so the board hangs between the four ferrule heads. No change to a jack hole takes this gap up. It is an owner question (how the builds really sit), not a drill question.",
-    question: "Do your builds sit the way the corrected design now says: the board held between the four jack ferrules, with the jacks tightened to the walls first?",
+      "The top controls are fixed to the face first and locate the board (owner, docs/known-gaps.md G352); the jacks go in after, and their ferrules screw onto the noses wherever the board puts them. Measured there, the cavity is about 4 mm wider than the board's jack-to-jack span on each side, so no jack body bears on its wall. No change to a jack hole takes this gap up; the jacks' radial room in their holes is the check-2 jack rows.",
+    question: "What sets the board's height off the face before the jacks go in? The model takes it from the jack axes on the side holes' axes, within the jacks' radial play.",
     options: [
-      "yes: the model's build state stands, and the jack rows are read as they are",
-      "no, the board sits another way (say how): the board's pose is re-derived from that, and every row that depends on the board's height or position is re-run",
+      "nothing in particular: the model's height stands, and the jack rows are read as they are",
+      "something else (say what): the board's height is re-derived from it, and every row that depends on it is re-run",
     ],
   },
 ]
@@ -67,7 +67,7 @@ function findingOf(r: FitMeasurement, f1Refs: ReadonlySet<string>, spacingRefs: 
     }
   }
   if (r.check === 2 && r.subject.startsWith("template spacing")) return "spacing"
-  if (r.check === 5 && r.subject.includes("against the design's premise")) return "jack-premise"
+  if (r.check === 5 && r.subject.includes("where the jack sits")) return "jack-premise"
   if (r.check === 2 && r.limit !== undefined && r.limit !== null && r.limit.kind === "at most" && r.limit.value_mm !== null) {
     const position = r.limit.stack.filter((n) => n === "tayda-drill-position-face" || n === "pcbway-hole-position")
     if (position.includes("tayda-drill-position-face") && r.limit.value_mm < stack(position).mm) return "play-under-stack"

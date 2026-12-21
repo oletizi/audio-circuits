@@ -36,11 +36,11 @@ here):
   (`tayda-drill-convention.md`); the proposal does not.
 - No tab holes: the owner removes the pots' anti-rotation tabs
   (`docs/known-gaps.md` G351), and the fit model builds the pots without them.
-- The pot holes (8.0) are 0.3 over the largest hole Alpha's own mounting
-  detail allows (Ø7.5 +0.2/-0); the report shows that row failing on every
-  pot line and proposes no diameter from it, because a smaller hole leaves the
-  pots less of the play that check 2 already finds short of Tayda's face
-  drilling tolerance.
+- Alpha's datasheet draws a "PCB MOUNTING HOLE DETAIL" with a Ø7.5 +0.2/-0
+  bushing hole beside the Ø3 tab hole. That is a recommended layout, not a fit
+  limit, and nothing on the page says a larger hole does not fit. The report
+  shows the 8.0 pot holes against it as a finding with no limit; whether a pot
+  fits its hole is the bushing-clearance and washer-cover rows.
 
 **Line 14 is the weakest of the three changes.** The 12 mm hole is A-2237's
 stated cut-out, but nothing behind the hole is checked: the DC jack clearance

@@ -7,9 +7,9 @@
  * Rows carry the drill-template line they bear on, so the drill template can be confirmed or
  * changed hole by hole.
  *
- * The build state (build notes; ruling R19): the jacks are tightened first, but their ferrules
- * float radially in the 12.5 holes, so the board is located in the face's plane by the face
- * parts in their face holes: `fit.t` is the board's offset from the jack-centred pose that
+ * The build state (owner, docs/known-gaps.md G352; ruling R19): the top controls are fixed to the
+ * face first, so the board is located in the face's plane by the face parts in their face holes,
+ * and the jacks, fitted after, float radially in the 12.5 holes: `fit.t` is the board's offset from the jack-centred pose that
  * best fits the face parts to their holes (fit-face.ts). The pots and toggles are raised off
  * the board until their mounting face bears on the face's inner surface (check 6), and their
  * pins must still pass through the board.
@@ -181,24 +181,23 @@ function clampCover(ref: string, model: string, line: number, drilled: number): 
 }
 
 /**
- * A face part whose maker states its panel hole with a tolerance: the drilled hole against that
- * hole's upper limit (the lower side is the bushing row's). No diameter is proposed from it: the
- * proposal takes only a panel part's stated need (drill.ts), and the report shows this row for the
- * owner to weigh against the play the hole gives (check 2).
+ * A face part whose maker draws a recommended panel hole (Alpha's "PCB MOUNTING HOLE DETAIL"):
+ * reported against the drilled hole as a "no limit" finding, ruling R22. The drawing is a layout
+ * paired with the tab hole, not a fit limit, and nothing on it says a larger hole does not fit;
+ * the fit test is the bushing-clearance row (lower bound) and the cover row (upper bound). No
+ * diameter is proposed from it.
  */
-function makerHole(ref: string, model: string, line: number, drilled: number): FitMeasurement | null {
+function makerHole(ref: string, model: string, line: number, drilled: number, coverSubject: string): FitMeasurement | null {
   const d = datumOf(model, "mounting_hole_dia")
   if (typeof d !== "number") return null
-  const plus = datumOf(model, "mounting_hole_plus")
-  if (typeof plus !== "number") throw new Error(`${model} states mounting_hole_dia but not its upper tolerance mounting_hole_plus: ${plus.missing}`)
   return {
     check: 3,
-    subject: `${ref} hole ${line} against the maker's stated mounting hole`,
+    subject: `${ref} hole ${line} against the maker's recommended mounting hole`,
     measured_mm: r3(drilled - d),
     unit: "mm",
     hole: line,
-    note: `the ${drilled} drilled minus the maker's Ø${d}; no diameter is proposed from this row (a smaller hole leaves less of the play check 2 measures)`,
-    limit: { kind: "at most", value_mm: plus, valueSource: `${datumCite(model, "mounting_hole_dia")}`, stack: ["tayda-drill-diameter"] },
+    note: `FINDING, not a fit limit: the ${drilled} drilled minus the Ø${d} of ${datumCite(model, "mounting_hole_dia")}. The fit is tested by "${ref} bushing in hole ${line}" (the bushing passes) and "${coverSubject}" (the hardware covers the hole); no diameter is proposed from this row`,
+    limit: null,
   }
 }
 
@@ -251,8 +250,9 @@ export function check3(c: Ctx): FitMeasurement[] {
       note: `diametral clearance: drilled ${h.dia} minus ${b.source}; Tayda adds no allowance unless the box is powder coated (then +0.4 on every diameter, drilled before coating)`,
       limit: { kind: "at least", value_mm: 0, valueSource: "the bushing must pass the hole", stack: ["tayda-drill-diameter", ...b.stack] },
     })
-    rows.push(clampCover(p.ref, p.model, p.line, h.dia))
-    const stated = makerHole(p.ref, p.model, p.line, h.dia)
+    const cover = clampCover(p.ref, p.model, p.line, h.dia)
+    rows.push(cover)
+    const stated = makerHole(p.ref, p.model, p.line, h.dia, cover.subject)
     if (stated !== null) rows.push(stated)
   }
   for (const f of c.a.pose.fits) {
@@ -352,12 +352,12 @@ export function check4(c: Ctx): FitMeasurement[] {
 }
 
 /**
- * Check 5. The design's premise ("How the board sits": each jack's front face bears on its side
- * wall's inner face) is reported against what the model measures, as a finding row with no limit:
- * it cannot hold on both sides at once, and no change to the side hole takes the gap up, so a
- * fail stamped on the hole would condemn a hole no edit can cure. Neutrik's 11.4 cut-out (smaller than the 12.5 hole) means the nose enters the
- * hole, so the board hangs between the ferrule heads in tension. Thread engagement is judged in
- * that state, at the board's face-part fit.
+ * Check 5. Where each jack's body front sits against its side wall's inner face is reported as a
+ * finding row with no limit: the top controls are fixed first (owner, G352) and locate the board,
+ * the jacks go in after, and no change to the side hole takes the gap up, so a fail stamped on the
+ * hole would condemn a hole no edit can cure. Neutrik's 11.4 cut-out (smaller than the 12.5 hole)
+ * means the nose enters the hole, and the ferrule screws onto the nose wherever the board puts it.
+ * Thread engagement is judged in that state, at the board's face-part fit.
  */
 export function check5(c: Ctx): FitMeasurement[] {
   const rows: FitMeasurement[] = []
@@ -378,11 +378,11 @@ export function check5(c: Ctx): FitMeasurement[] {
     const stackAlong = ["a5165-general-0.0", "a5165-general-0.0", "pcbway-hole-position", "iso2768m:10.35", `iso2768m:${nose}`]
     rows.push({
       check: 5,
-      subject: `${f.ref} body front to the wall's inner face, against the design's premise (hole ${f.hole})`,
+      subject: `${f.ref} body front to the wall's inner face, where the jack sits (hole ${f.hole})`,
       measured_mm: r3(gap),
       unit: "mm",
       hole: f.hole,
-      note: `FINDING on the design's premise, not on the hole: hole ${f.hole} is context only, and no change to hole ${f.hole} (its size or its position) takes this gap up, which is set by the cavity's width against the board's jack-to-jack span. The premise (design spec docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md, "How the board sits": each jack's front face bears on its side wall's inner face) is recorded there as measured not to hold (commit 48756acb), with the owner's questions: whether his builds sit this way, and whether he tightens the jacks first. At the face-part fit (board offset X ${r3(c.fit.t[0])} from the jack-centred pose) the body front is ${r3(gap)} short of the inner face; every jack is about as far short on the opposite wall at the same time, so the premise cannot hold on both sides at once: the board hangs between the four ferrule heads in tension, and the nose (Neutrik's cut-out ${cut} is smaller than the ${hole(c, f.hole).dia} hole) enters the hole when drawn in`,
+      note: `FINDING on where the jack sits, not on the hole: hole ${f.hole} is context only, and no change to hole ${f.hole} (its size or its position) takes this gap up, which is set by the cavity's width against the board's jack-to-jack span. The top controls are fixed to the face first and locate the board (owner, docs/known-gaps.md G352; design spec docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md, "How the board sits"), so the jacks go in where the board puts them. At the face-part fit (board offset X ${r3(c.fit.t[0])} from the jack-centred pose) the body front is ${r3(gap)} short of the inner face, and every jack is about as far short on the opposite wall at the same time; the nose (Neutrik's cut-out ${cut} is smaller than the ${hole(c, f.hole).dia} hole) enters the hole as the ferrule is screwed on`,
       limit: null,
     })
     const noseGap = gap - nose

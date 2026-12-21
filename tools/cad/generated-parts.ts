@@ -52,8 +52,7 @@ export const GENERATED: readonly GeneratedModel[] = [
       { name: "body_depth", mm: 9.1, cite: `${ALPHA_A} p.3: 9.1 behind the mounting face` },
       { name: "axis_to_terminal_row", mm: 16, cite: `${ALPHA_A} p.3: 16 (side view and PCB hole detail)` },
       { name: "washer_od", mm: 12, cite: `${ALPHA_B} p.2: washer t=0.4, Ø12 x Ø7.1; drawn for RV16AF-10, same bushing` },
-      { name: "mounting_hole_dia", mm: 7.5, cite: `${ALPHA_A} p.3 RV16AF-41 mounting hole detail: bushing hole Ø7.5 +0.2/-0 (with the Ø3 +0.2/-0 tab hole beside it, which G351 makes unnecessary)` },
-      { name: "mounting_hole_plus", mm: 0.2, cite: `${ALPHA_A} p.3 RV16AF-41 mounting hole detail: Ø7.5 +0.2/-0` },
+      { name: "mounting_hole_dia", mm: 7.5, cite: `${ALPHA_A} p.3 RV16AF-41, the drawing titled "PCB MOUNTING HOLE DETAIL": bushing hole Ø7.5 +0.2/-0, paired with the Ø3 +0.2/-0 tab hole (which G351 makes unnecessary); a recommended layout: nothing on the page says a larger hole does not fit (ruling R22)` },
     ],
   },
   {

@@ -1,12 +1,14 @@
 /**
- * The SoundSketch assembly STEP, with every part where it really goes: the board hung from
- * its four jacks, the face parts through their holes, the Daisy Seed on its sockets, inside
+ * The SoundSketch assembly STEP: the board posed on its four jack axes (the build state, with
+ * the top controls fixed first, is that pose moved by the face-part fit), the face parts through
+ * their holes, the Daisy Seed on its sockets, inside
  * the drilled enclosure. Bodies are named `<ref>`, `<role>@hole<n>`, the stacked module's
  * name, `pcb`, `enclosure-body` and `enclosure-lid`, so Onshape lists them by name.
  *
  * Steps: models go on a render-only copy of the fork's board (apply-models.ts) and
  * `kicad-cli pcb export step` places them; a first, partial export measures where KiCad seats
- * models on each side; the jacks fix the board's pose (place.ts); the face parts take their
+ * models on each side; the jack axes give the board's assembled pose (place.ts; the build state
+ * the checks measure moves it by the face-part fit, fit-run.ts); the face parts take their
  * side from their hole; a second export carries every model; tools/cad/py/assemble.py moves it
  * all into the enclosure frame and writes the STEP.
  *

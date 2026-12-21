@@ -7,7 +7,7 @@ build them into Tayda 125B enclosures drilled to upstream's Tayda template
 (`docs/soundsketch/drill/tayda-125B-soundsketch.txt`). Upstream names no panel
 hardware, and a flat comparison already found two parts on our list that do not
 fit the template (LED bezel 7.7 mm against a 6.0 mm hole; DC jack 12 mm against
-8.1 mm). A flat check cannot say whether the board, hung from its jacks, brings
+8.1 mm). A flat check cannot say whether the board, inside the box, brings
 the pots and toggles to the face, whether the DC jack clears the board, or
 whether the lid closes over the Daisy Seed.
 
@@ -171,23 +171,36 @@ generators.
 
 ## How the board sits
 
-From `build-notes.txt`: the board goes in with pots and toggles loose, the
-four jack ferrules are tightened, and only then are the pots, toggles and LEDs
-soldered. **So the jacks set the board's position**: each jack's front face
-bears on its side wall's inner face, its axis on the side hole's axis. The
-pots, toggles and LEDs then take up the gap on their leads.
+**What `build-notes.txt` says**, step 2: *"Solder potentiometers. Install
+board into enclosure with potentiometers and switches in place, and tighten
+jack nuts. This will ensure everything is set properly before soldering."*
+That installs everything together. **This section said until 2026-12-20 that
+the jacks are tightened first and set the board's position, with each jack's
+front face bearing on its side wall; that was a misreading of step 2, and it
+is withdrawn.**
 
-**Measured, 2026-12-20: that premise cannot hold.** In the 125B built from
-Tayda's A-5165 datasheet, the four jack bodies' fronts sit 3.90-3.97 mm short
-of their walls on both sides at once: the cavity is wider at the jack axis
-than the board's jack-to-jack span. No board position puts both fronts on
-their walls. The consistent built state is the board held between the two
-ferrule heads, each ferrule screwed onto its jack's 3 mm nose (about 2.6-2.7 mm
-of it engaged, by the model), and the jacks do not locate the board along that
-axis. The face parts, seated in their face holes before soldering, locate it
-across the face (controller ruling R19). What this leaves open for the owner:
-whether that is how his SoundSketch builds actually sit, and whether the
-build notes' order (jacks tightened first) is the one he follows.
+**The build order is the owner's** (2026-12-20, `docs/known-gaps.md` G352):
+*"where did you get the idea that the jacks are secured first? I'm almost
+certainly going to affix the top controls first."* So:
+
+- the top controls (pots and toggles, and the LEDs in their bezels) are fixed
+  to the face first, and the face parts locate the board across the face. This
+  is what the face-part fit measures (controller ruling R19): the board's
+  offset that best fits the face parts to their holes;
+- the jacks are fitted after, and must have radial room in their 12.5 mm side
+  holes where the board puts them: the check-2 jack rows;
+- each ferrule screws onto its jack's 3 mm nose wherever the board puts the
+  jack (about 2.6-2.7 mm of the nose engaged, by the model).
+
+Measured, the four jack bodies' fronts sit 3.90-3.97 mm short of their walls on
+both sides at once: the cavity is wider at the jack axis than the board's
+jack-to-jack span. Under the owner's order that is where the jacks sit, and it
+is reported as a finding, not checked against a limit.
+
+**Open: what sets the board's height off the face before the jacks go in.**
+The model takes it from the jack axes on the side holes' axes, within each
+jack's radial play in its hole; nothing in the model settles it otherwise, and
+the report asks the owner.
 
 The Neutrik NMJ6HCD2 is rear-mounting: its body sits inside, and a chrome
 ferrule passes through the wall from outside and screws into the jack's
@@ -214,16 +227,20 @@ Two consequences:
    part's datasheet. *Amended (final review, 2026-12-20): both bounds. The
    lower is the part passing the hole; the upper is what clamps over it
    (washer, nut, ferrule head) still covering the hole with the part pushed to
-   one side, and, where the maker states its panel hole with a tolerance, the
-   hole against that tolerance. With no published upper bound the row is not
-   run, naming what is missing; an oversized hole is never a pass by default.*
+   one side, and, where the maker states its panel hole as a requirement (a
+   hole the part needs, such as A-660's 7.7 mm), the hole against that
+   requirement. A recommended layout is not a requirement: Alpha's "PCB
+   MOUNTING HOLE DETAIL" (Ø7.5 +0.2/-0, paired with the tab hole) is reported
+   as a no-limit finding that points at the bushing and cover rows (ruling
+   R22). With no published upper bound the row is not run, naming what is
+   missing; an oversized hole is never a pass by default.*
 4. **Bushing reach**: thread length beyond the wall's outer face, against nut
    thickness plus washer where supplied (datasheet).
 5. **Jack seating**: the ferrule's thread engagement through the wall
    (Neutrik drawing; wall thickness from the enclosure source). *Amended: the
-   jack's front against the inner wall is reported as a finding on the
-   design's premise, not checked against a limit, since "How the board sits"
-   records that premise measured not to hold.*
+   jack's front against the inner wall is reported as a finding on where the
+   jack sits, not checked against a limit: under the owner's build order ("How
+   the board sits", G352) the jacks go in where the board puts them.*
 6. **Lead reach**: pots, toggles and LEDs, per "How the board sits".
 7. **DC jack clearance**: body and lugs to the board and its tallest parts.
 8. **Lid clearance**: the tallest part on the board's lid side (the Daisy Seed
