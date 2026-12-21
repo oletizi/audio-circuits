@@ -163,7 +163,8 @@ function leadRef(r: FitResult): string | undefined {
  * parts it names (an overlap's two bodies, the references in its subject), read off the rows
  * that do carry a hole. A row that reaches no line is `unplaced`, so that no row, and above all
  * no failing one, drops out of the drill decision unseen. A board finding (`boardFinding`) bears
- * on no line, since no line's change can change it: it goes to `board`, whatever it names.
+ * on no line, since no line's change can change it: it goes to `board`, whatever it names. A
+ * mounting-mode row (`mode`) is in none of them: its control's mounting row stands for it.
  */
 export function placeRows(results: readonly FitResult[]): { byLine: Map<number, FitResult[]>; unplaced: FitResult[]; board: FitResult[] } {
   const refLines = new Map<string, Set<number>>()
@@ -176,6 +177,8 @@ export function placeRows(results: readonly FitResult[]): { byLine: Map<number, 
   const unplaced: FitResult[] = []
   const board: FitResult[] = []
   for (const r of results) {
+    // a mounting-mode row is judged under its control's mounting row (fit-modes.ts), which carries its lines
+    if (r.mode !== undefined) continue
     if (r.boardFinding !== undefined) {
       board.push(r)
       continue
@@ -215,7 +218,7 @@ export function decideDrill(holes: readonly TemplateHole[], results: readonly Fi
   // no line) cannot be laid at one change's door: it holds every change back. A board finding is
   // not among them: no change to the template can have made it fail
   const failedBefore = new Set(results.filter((r) => r.verdict === "fail").map(key))
-  const newFails = (rerun ?? []).filter((r) => r.verdict === "fail" && r.boardFinding === undefined && !failedBefore.has(key(r)))
+  const newFails = (rerun ?? []).filter((r) => r.verdict === "fail" && r.boardFinding === undefined && r.mode === undefined && !failedBefore.has(key(r)))
   return holes.map((h) => {
     const rows = placed.get(h.line) ?? []
     const p = props.find((x) => x.line === h.line)

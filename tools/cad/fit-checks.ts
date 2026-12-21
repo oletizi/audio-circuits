@@ -7,12 +7,13 @@
  * Rows carry the drill-template line they bear on, so the drill template can be confirmed or
  * changed hole by hole.
  *
- * The build state (owner, docs/known-gaps.md G352; ruling R19): the top controls are fixed to the
- * face first, so the board is located in the face's plane by the face parts in their face holes,
- * and the jacks, fitted after, float radially in the 12.5 holes: `fit.t` is the board's offset from the jack-centred pose that
- * best fits the face parts to their holes (fit-face.ts). The pots and toggles are raised off
- * the board until their mounting face bears on the face's inner surface (check 6), and their
- * pins must still pass through the board.
+ * The state measured (owner, docs/known-gaps.md G352 and G355; ruling R19): the top controls are
+ * fixed to the face first, so the board is located in the face's plane by the face parts in their
+ * face holes: `fit.t` is the board's offset from the jack-centred pose that best fits the face
+ * parts to their holes (fit-face.ts). Along the face axis the jacks in their side holes set the
+ * board's height, and every part sits seated on the board: nothing is lifted to meet the face.
+ * How each pot and toggle is then held at its height (two nuts, or its body on the face and one
+ * nut) is checked one way at a time in fit-modes.ts.
  *
  * Shared geometry, enclosure frame (place.ts): the face's inner surface is outer Z minus the
  * floor (the face is the casting's floor); a part's face-side seat is the pose applied to
@@ -23,7 +24,8 @@ import fs from "node:fs"
 import type { Assembly } from "./assemble.ts"
 import { boardThickness, footprintOf, readFootprints, readForkBoard, type BoardFootprint } from "./board.ts"
 import { defaultEnclosureSpecPath, loadEnclosureSpec, placeHole, type EnclosureSpec } from "./enclosure.ts"
-import { overlapRows, type FitMeasurement, type Geometry, type Limit } from "./fit.ts"
+import { overlapRows, type FitMeasurement, type Limit } from "./fit.ts"
+import type { Geometry } from "./fit-geometry.ts"
 import { GENERATED } from "./generated.ts"
 import { PANEL_PARTS, panelDatum } from "./panel-parts.ts"
 import type { PartSet } from "./part-set.ts"
@@ -201,23 +203,30 @@ function makerHole(ref: string, model: string, line: number, drilled: number, co
   }
 }
 
-/** Check 1: overlaps in the build state, and the overlap's template hole only when the other body is the drilled enclosure. */
+/**
+ * Check 1: overlaps with every part seated, and the overlap's template hole only when the other body
+ * is the drilled enclosure. A pot's or toggle's overlap with another body on the board is not here:
+ * it is a row of its two-nut mounting at the seated height (fit-modes.ts), judged under that
+ * control's mounting row, since the control may be mounted at another height.
+ */
 export function check1(c: Ctx, g: Geometry): FitMeasurement[] {
-  return overlapRows(g).map((r) => {
+  const ctrl = new Set(faceParts(c).filter((p) => panelAt(c, p.line) === undefined).map((p) => p.ref))
+  return overlapRows(g).flatMap((r) => {
     const o = r.overlap
-    if (o === undefined) return r
+    if (o === undefined) return [r]
+    if ((ctrl.has(o.a) || ctrl.has(o.b)) && ![o.a, o.b].some((n) => n === ENCLOSURE_BODY || n === "enclosure-lid")) return []
     const trimmed = [o.a, o.b].filter((n) => LEADS_TRIMMED.has(c.set.board[n]?.model ?? ""))
     const part = o.a === ENCLOSURE_BODY ? o.b : o.b === ENCLOSURE_BODY ? o.a : undefined
     const hole = part === undefined ? undefined : c.a.faceHoles[part]
-    const state = "build state: the board at the face-part fit, the pots and toggles raised to the face (check 6)"
-    const leads = trimmed.length > 0 ? `; ${trimmed.join(", ")} is modelled with its uncut leads (lead_len), and leads are trimmed after soldering, which the model does not show` : ""
+    const state = "every part seated on the board, the board at the face-part fit"
+    const leads = trimmed.length > 0 ? `; ${trimmed.join(", ")} is modelled with its uncut leads (lead_len), and leads are trimmed after soldering to a length no source states, which the model does not show${[o.a, o.b].some((n) => c.a.pose.fits.some((f) => f.ref === n)) ? "; the room under the jack's body over the pads is its own row" : ""}` : ""
     const approx = [o.a, o.b].flatMap((n) => {
       const g = GENERATED.find((m) => m.name === c.set.board[n]?.model)
       return g === undefined || g.approximate.length === 0 ? [] : [`${n}'s model approximates: ${g.approximate.join("; ")}`]
     })
     const note = `${r.note}, ${state}${leads}${approx.length > 0 ? `; ${approx.join("; ")}` : ""}`
     // whether a drill line can change a row between two board bodies is settled in fit-reach.ts (boardRows)
-    return { ...r, note, ...(hole === undefined ? {} : { hole }) }
+    return [{ ...r, note, ...(hole === undefined ? {} : { hole }) }]
   })
 }
 
@@ -310,39 +319,9 @@ export function check3(c: Ctx): FitMeasurement[] {
   return rows
 }
 
-/** Check 4's measure for a face part: thread beyond the face with its mounting face on the face's inner surface, and the limit it is held to. */
-export function threadReach(c: BaseCtx, model: string): { measured: number; thread: number; limit: Limit } | { missing: string } {
-  const t = datumOf(model, "thread_len")
-  const nut = datumOf(model, "nut_thk")
-  const washer = datumOf(model, "washer_thk")
-  if (typeof t !== "number") return t
-  if (typeof nut !== "number") return nut
-  if (typeof washer !== "number") return washer
-  return {
-    measured: r3(t - c.spec.floor_mm),
-    thread: t,
-    limit: { kind: "at least", value_mm: r3(nut + washer), valueSource: `nut ${nut} (${datumCite(model, "nut_thk")}) plus washer ${washer} (${datumCite(model, "washer_thk")})`, stack: ["a5165-general-0.0", `iso2768m:${t}`, `iso2768m:${nut}`, `iso2768m:${washer}`] },
-  }
-}
-
+/** Check 4 for the panel parts (the pots' and toggles' thread above the face is a row of each way of mounting them, fit-modes.ts). */
 export function check4(c: Ctx): FitMeasurement[] {
   const rows: FitMeasurement[] = []
-  const wall = c.spec.floor_mm
-  for (const p of faceParts(c)) {
-    if (panelAt(c, p.line) !== undefined) continue
-    const base = { check: 4 as const, subject: `${p.ref} thread beyond the face (hole ${p.line})`, unit: "mm" as const, hole: p.line }
-    const r = threadReach(c, p.model)
-    if ("missing" in r) {
-      rows.push({ ...base, measured_mm: null, note: "", notRun: r.missing })
-      continue
-    }
-    rows.push({
-      ...base,
-      measured_mm: r.measured,
-      note: `thread length ${r.thread} minus the face's ${wall} wall (A-5165 M), with the mounting face on the face's inner surface (check 6); lengths, not thread diameters, so ISO 2768-m applies where the datasheet states no tolerance`,
-      limit: r.limit,
-    })
-  }
   for (const p of c.set.panel) {
     const part = PANEL_PARTS.find((x) => x.name === p.model)
     if (part === undefined) continue
@@ -353,12 +332,14 @@ export function check4(c: Ctx): FitMeasurement[] {
 }
 
 /**
- * Check 5. Where each jack's body front sits against its side wall's inner face is reported as a
- * finding row with no limit: the top controls are fixed first (owner, G352) and locate the board,
- * the jacks go in after, and no change to the side hole takes the gap up, so a fail stamped on the
- * hole would condemn a hole no edit can cure. Neutrik's 11.4 cut-out (smaller than the 12.5 hole)
- * means the nose enters the hole, and the ferrule screws onto the nose wherever the board puts it.
- * Thread engagement is judged in that state, at the board's face-part fit.
+ * Check 5. The NMJ6HCD2 mounts from the rear: its ferrule passes through the wall from outside and
+ * screws into the jack's nose, clamping the wall between its head and the jack body's front
+ * (Neutrik product page, "Rear mounting"; spec, "How the board sits"). So each jack's body front
+ * must bear on its side wall's inner face: held "at most 0" with the cavity, the board and the jack
+ * stacked, it fails wherever the body stands off the wall, and then the ferrule clamps nothing and
+ * the jack is held by its solder joints alone. No change to a side hole's size or position takes the
+ * gap up (it is the cavity's width against the board's jack-to-jack span). Thread engagement is
+ * measured with the ferrule head on the wall's outer face, the board at the face-part fit.
  */
 export function check5(c: Ctx): FitMeasurement[] {
   const rows: FitMeasurement[] = []
@@ -380,22 +361,23 @@ export function check5(c: Ctx): FitMeasurement[] {
     rows.push({
       check: 5,
       subject: `${f.ref} body front to the wall's inner face, where the jack sits (hole ${f.hole})`,
+      finding: "jack-premise",
       measured_mm: r3(gap),
       unit: "mm",
       hole: f.hole,
-      note: `FINDING on where the jack sits, not on the hole: hole ${f.hole} is context only, and no change to hole ${f.hole} (its size or its position) takes this gap up, which is set by the cavity's width against the board's jack-to-jack span. The top controls are fixed to the face first and locate the board (owner, docs/known-gaps.md G352; design spec docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md, "How the board sits"), so the jacks go in where the board puts them. At the face-part fit (board offset X ${r3(c.fit.t[0])} from the jack-centred pose) the body front is ${r3(gap)} short of the inner face, and every jack is about as far short on the opposite wall at the same time; the nose (Neutrik's cut-out ${cut} is smaller than the ${hole(c, f.hole).dia} hole) enters the hole as the ferrule is screwed on`,
-      limit: null,
+      note: `the body front must bear on the wall for the rear-mount ferrule to clamp it; at the face-part fit (board offset X ${r3(c.fit.t[0])} from the jack-centred pose) it is ${r3(gap)} short of the inner face, and every jack is about as far short on the opposite wall at the same time, so nothing is clamped and the jack is held by its solder joints. No change to hole ${f.hole} (its size or its position) takes this gap up: it is set by the cavity's width against the board's jack-to-jack span. The top controls are fixed to the face first and locate the board (owner, docs/known-gaps.md G352; design spec docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md, "How the board sits"); Neutrik's rear cut-out is ${cut}, the hole ${hole(c, f.hole).dia}`,
+      limit: { kind: "at most", value_mm: 0, valueSource: "the rear-mount ferrule clamps the wall between its head and the jack body's front (Neutrik NMJ6HCD2 product page, \"Rear mounting\"; drawing ST-NMJ6HCD2), so the body front must bear on the wall's inner face", stack: stackAlong },
     })
     const noseGap = gap - nose
     const engagement = typeof shank === "number" ? shank - wallAlong - noseGap : null
     const stackEng = [...stackAlong, ...(typeof shank === "number" ? [`iso2768m:${shank}`] : [])]
     rows.push(missingRow({
       check: 5,
-      subject: `${f.ref} ferrule thread engagement on the nose, tensioned (hole ${f.hole})`,
+      subject: `${f.ref} ferrule thread engagement on the nose, ferrule head on the wall (hole ${f.hole})`,
       measured_mm: engagement === null ? null : r3(engagement),
       unit: "mm",
       hole: f.hole,
-      note: `ferrule shank ${typeof shank === "number" ? shank : "?"} minus the wall along the axis ${r3(wallAlong)} (${c.spec.wall_mm} at ${r3(tilt)} deg) minus the nose tip's gap to the inner face ${r3(noseGap)} (body-front gap ${r3(gap)} minus the ${nose} nose), with the ferrule head on the wall's outer face; this is the centred tensioned state, and since the two opposite gaps sum to a constant, drawing the board toward one wall lowers the engagement on the other; if Neutrik's ${washer} plates (${datumCite(JACK, "washer_thk")}) sit under the head, engagement is that much less (where they sit is not recorded)`,
+      note: `ferrule shank ${typeof shank === "number" ? shank : "?"} minus the wall along the axis ${r3(wallAlong)} (${c.spec.wall_mm} at ${r3(tilt)} deg) minus the nose tip's gap to the inner face ${r3(noseGap)} (body-front gap ${r3(gap)} minus the ${nose} nose), with the ferrule head on the wall's outer face and the body standing off the wall (the body-front row), so nothing is clamped; since the two opposite gaps sum to a constant, drawing the board toward one wall lowers the engagement on the other; if Neutrik's ${washer} plates (${datumCite(JACK, "washer_thk")}) sit under the head, engagement is that much less (where they sit is not recorded)`,
       limit: typeof thread === "number"
         ? { kind: "at least", value_mm: thread, valueSource: `nose thread length (${datumCite(JACK, "nose_thread_len")})`, stack: stackEng }
         : { kind: "at least", value_mm: null, valueSource: "", valueMissing: thread.missing, stack: stackEng },

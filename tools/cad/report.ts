@@ -11,6 +11,7 @@ import { dia, placeRows, rowPhrase, shortMissing, type DrillLine } from "./drill
 import type { EnclosureRules, FitResult } from "./fit.ts"
 import { FINDINGS } from "./fit-findings.ts"
 import { missingReason } from "./tolerance.ts"
+import { assumptionsSection, mountingSection } from "./report-mounting.ts"
 
 export interface ReportMeta {
   partSet: string
@@ -30,6 +31,8 @@ export interface ReportMeta {
   rules: EnclosureRules
   /** The enclosure source's drawn-but-not-dimensioned geometry, which the owner is asked to confirm. */
   enclosureOpen: string[]
+  /** What the enclosure model leaves out (its source's not_modelled). */
+  notModelled: string[]
   /** The fit re-run on the proposed template, or null when nothing was proposed. */
   rerun: readonly FitResult[] | null
   /** Bodies the one-solid STEP for Onshape turned into their bounding box. */
@@ -44,11 +47,11 @@ export interface ReportMeta {
 function rerunLines(results: readonly FitResult[], rerun: readonly FitResult[] | null): string[] {
   if (rerun === null) return []
   const before = new Map(results.map((r) => [`${r.check}|${r.subject}`, r.verdict]))
-  const moved = rerun.flatMap((r) => {
+  const moved = rerun.filter((r) => r.mode === undefined).flatMap((r) => {
     const was = before.get(`${r.check}|${r.subject}`)
     return was === r.verdict ? [] : [`- check ${r.check} ${cell(r.subject)}: ${was ?? "absent"} → ${r.verdict}`]
   })
-  const gone = results.filter((r) => !rerun.some((x) => x.check === r.check && x.subject === r.subject)).map((r) => `- check ${r.check} ${cell(r.subject)}: ${r.verdict} → absent`)
+  const gone = results.filter((r) => r.mode === undefined && !rerun.some((x) => x.check === r.check && x.subject === r.subject)).map((r) => `- check ${r.check} ${cell(r.subject)}: ${r.verdict} → absent`)
   // the template's spacing as the proposal leaves it: a finding with no limit, so no verdict changes to show it
   const spacing = rerun.filter((r) => r.check === 2 && r.subject.startsWith("template spacing")).map((r) => `- ${cell(r.subject)}: ${r.measured_mm ?? "?"} ${r.unit} (${cell(r.note)})`)
   return [
@@ -72,9 +75,11 @@ function decisionsRecorded(m: ReportMeta): string[] {
 
 const VERDICTS: readonly FitResult["verdict"][] = ["pass", "fail", "not run", "no limit", "provisional", "owner decision"]
 
-export function countLine(results: readonly FitResult[]): string {
+export function countLine(all: readonly FitResult[]): string {
+  const results = all.filter((r) => r.mode === undefined)
+  const modes = all.length - results.length
   const count = (v: FitResult["verdict"]): number => results.filter((r) => r.verdict === v).length
-  return `${results.length} rows: ${VERDICTS.map((v) => `${count(v)} ${v}`).join(", ")} ("not run", "no limit", "provisional" and "owner decision" are not passes; provisional: an overlap within an allowance the owner has not confirmed; owner decision: a row no change to its hole settles, with each option's consequence in its limit source).`
+  return `${results.length} rows: ${VERDICTS.map((v) => `${count(v)} ${v}`).join(", ")}${modes > 0 ? `, besides ${modes} mounting-mode rows judged under their control's mounting row (one way of mounting failing is no fault when another fits)` : ""} ("not run", "no limit", "provisional" and "owner decision" are not passes; provisional: an overlap within an allowance the owner has not confirmed; owner decision: a row no change to its hole settles, with each option's consequence in its limit source).`
 }
 
 function cell(s: string): string {
@@ -148,7 +153,7 @@ function drillSection(m: ReportMeta, results: readonly FitResult[]): string[] {
     "",
     "### Board findings: no change to the drill template affects these",
     "",
-    "Rows between two bodies on the board that follow the board's height alike (both stay where the board puts them, or both rise to the face by the same rule). Each is placed on the board by its pads, so no hole's position or size changes what these measure, and none of them holds a template line undecided or blocks a change. They are still counted, and still fail where they fail: what would change them is the board, or the parts on it. (A row between a part raised to the face and a seated one, such as a jack's pins against a pot, is not here: the side holes set the board's height and so the raised part's rise, and the row is on those lines. No face hole changes it.)",
+    "Rows between two bodies on the board, both seated on it. Each is placed on the board by its pads, so no hole's position or size changes what these measure, and none of them holds a template line undecided or blocks a change. They are still counted, and still fail where they fail: what would change them is the board, or the parts on it. (A pot's or toggle's collisions and clearances are rows of the ways of mounting it, under its mounting row above, since it may be mounted at another height.)",
     "",
     ...boardItems(results),
     "",
@@ -255,7 +260,7 @@ const CHECK_NAMES: Readonly<Record<number, string>> = {
 }
 
 export function writeReport(results: readonly FitResult[], meta: ReportMeta): string {
-  const loose = results.filter((r) => r.finding === undefined)
+  const loose = results.filter((r) => r.finding === undefined && r.mode === undefined)
   const checks = [...new Set(results.map((r) => r.check))].sort((a, b) => a - b)
   return [
     `# SoundSketch fit report: part set ${meta.partSet}`,
@@ -268,6 +273,7 @@ export function writeReport(results: readonly FitResult[], meta: ReportMeta): st
     `- In the one-solid STEP for Onshape, these bodies are boxed (each is its bounding box, not its shape): ${meta.boxed.length === 0 ? "none" : meta.boxed.join(", ")}.`,
     "",
     ...drillSection(meta, results),
+    ...mountingSection(results),
     "## Count",
     "",
     `Everything from here down is measured on the original template (\`${meta.template}\`), not on the proposal: a moved or changed line's rows below are at its old position or size. The re-run's own values for a changed line are in its row of the drill table above.`,
@@ -282,9 +288,10 @@ export function writeReport(results: readonly FitResult[], meta: ReportMeta): st
     ...findingsSection(results, meta.omitted),
     ...checks.flatMap((n) => {
       const rows = loose.filter((r) => r.check === n)
-      const under = results.filter((r) => r.check === n && r.finding !== undefined).length
+      const under = results.filter((r) => r.check === n && r.finding !== undefined && r.mode === undefined).length
       return [`## Check ${n}: ${CHECK_NAMES[n] ?? ""}`, "", ...(under > 0 ? [`${under} more check-${n} rows are listed under their findings above.`, ""] : []), ...(rows.length > 0 ? rowTable(rows, meta.omitted) : ["Every row of this check is under a finding."]), ""]
     }),
+    ...assumptionsSection({ notModelled: meta.notModelled }),
     "## Unmodelled parts",
     "",
     ...(meta.unmodelled.length === 0 ? ["None."] : meta.unmodelled.map((u) => `- ${u}`)),

@@ -26,7 +26,8 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import { repoRoot, runCadJson } from "./env.ts"
+import { repoRoot } from "./env.ts"
+import { measureGeometry, type Geometry } from "./fit-geometry.ts"
 import { missingReason, stack } from "./tolerance.ts"
 
 export type Check = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
@@ -90,7 +91,19 @@ export interface FitMeasurement {
   boardFinding?: string
   /** The finding (tools/cad/fit-findings.ts) this row is a consequence of; the report shows it under that finding, still counted. */
   finding?: string
+  /**
+   * A row of one way of mounting a face control (owner, docs/known-gaps.md G355): judged like any
+   * row, but not counted on its own and not placed on a drill line; the control's `mounting` row
+   * (fit-modes.ts resolveModes) carries the verdict of the modes together, since one mode failing
+   * is no fault when another fits. `lift`: the control's height off its seat, mm.
+   * `heightDependent`: the row's value moves with the board's height off the face.
+   */
+  mode?: { ref: string; mode: MountingMode; lift: number; heightDependent: boolean }
+  /** The control's row whose verdict resolveModes takes from its `mode` rows. */
+  mounting?: { ref: string; ranges: string; sides: number[] }
 }
+
+export type MountingMode = "two nuts" | "body on the face"
 
 export interface OwnerOption {
   readonly choice: string
@@ -226,71 +239,6 @@ function judgeOne(m: FitMeasurement, rules: EnclosureRules): Omit<FitResult, "mi
 
 export function judge(m: readonly FitMeasurement[], rules: EnclosureRules): FitResult[] {
   return m.map((x) => ({ ...judgeOne(x, rules), missing: missingOf(x) }))
-}
-
-export interface Probe {
-  readonly name: string
-  readonly origin: readonly number[]
-  readonly dir: readonly number[]
-  readonly radius: number
-  readonly length: number
-  readonly exclude: readonly string[]
-}
-
-export interface Geometry {
-  readonly bodies: string[]
-  readonly shellOnly: string[]
-  readonly overlaps: { a: string; b: string; volume: number }[]
-  readonly distances: { a: string; b: string; mm: number }[]
-  readonly probes: { name: string; hits: { body: string; depth: number }[] }[]
-}
-
-/** Overlaps, distances and probes on an assembly STEP (tools/cad/py/fit_check.py). */
-/**
- * `moves`: bodies translated (enclosure frame, mm) before anything is measured, to put the
- * assembly in its build state (the pots and toggles raised off the board to the face).
- */
-export function measureGeometry(step: string, job: { distances?: readonly (readonly [string, string])[]; probes?: readonly Probe[]; moves?: Readonly<Record<string, readonly number[]>> }, scratch: string): Geometry {
-  fs.mkdirSync(scratch, { recursive: true })
-  const file = path.join(scratch, "fit-job.json")
-  fs.writeFileSync(file, JSON.stringify({ step, distances: job.distances ?? [], probes: job.probes ?? [], moves: job.moves ?? {} }))
-  const r = runCadJson("fit_check.py", ["measure", file])
-  if (!isRecord(r) || !Array.isArray(r["bodies"]) || !Array.isArray(r["overlaps"]) || !Array.isArray(r["distances"]) || !Array.isArray(r["probes"]) || !Array.isArray(r["shell_only"])) {
-    throw new Error("fit_check.py printed an unexpected record: the script and tools/cad/fit.ts disagree")
-  }
-  const str = (v: unknown): string => {
-    if (typeof v !== "string") throw new Error("fit_check.py printed a non-string name")
-    return v
-  }
-  const num = (v: unknown): number => {
-    if (typeof v !== "number") throw new Error("fit_check.py printed a non-number measurement")
-    return v
-  }
-  const rec = (v: unknown): Record<string, unknown> => {
-    if (!isRecord(v)) throw new Error("fit_check.py printed a malformed entry")
-    return v
-  }
-  return {
-    bodies: r["bodies"].map(str),
-    shellOnly: r["shell_only"].map(str),
-    overlaps: r["overlaps"].map((o) => ({ a: str(rec(o)["a"]), b: str(rec(o)["b"]), volume: num(rec(o)["volume"]) })),
-    distances: r["distances"].map((d) => ({ a: str(rec(d)["a"]), b: str(rec(d)["b"]), mm: num(rec(d)["mm"]) })),
-    probes: r["probes"].map((p) => {
-      const hits = rec(p)["hits"]
-      if (!Array.isArray(hits)) throw new Error("fit_check.py printed a probe without hits")
-      return { name: str(rec(p)["name"]), hits: hits.map((h) => ({ body: str(rec(h)["body"]), depth: num(rec(h)["depth"]) })) }
-    }),
-  }
-}
-
-/**
- * Every body the assembly was built with must be in the measured geometry: a body the pass did not
- * load has no collision rows, and a collision row missing from a re-run is read as cleared, so a
- * missing body would pass as a fix.
- */
-export function requireBodies(expected: readonly string[], g: Pick<Geometry, "bodies">): void {
-  const missing = expected.filter((n) => !g.bodies.includes(n))
-  if (missing.length > 0) throw new Error(`the geometry pass did not load ${missing.join(", ")}: its collision rows would be missing, not measured; check the assembly STEP's named components (tools/cad/py/xcaf.py)`)
 }
 
 /** Check 1 rows from a measured geometry: one per overlapping pair, and one per body with no solid (it cannot be checked). */

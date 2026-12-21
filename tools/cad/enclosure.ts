@@ -56,6 +56,17 @@ export interface EnclosureSpec {
   readonly not_dimensioned: readonly string[]
   readonly sides: Record<Side, SideFrame>
   readonly cite: Record<string, string>
+  /** The lid's screw pitch [along the length, across the width], mm: where the body's screw bosses stand (not modelled). */
+  readonly lidScrewPitch: readonly [number, number]
+}
+
+function lidScrewPitch(v: unknown, file: string): readonly [number, number] {
+  const screws = isRecord(v) ? v["screws"] : undefined
+  const pitch = isRecord(screws) ? screws["pitch_mm"] : undefined
+  if (!Array.isArray(pitch) || pitch.length !== 2 || !pitch.every((x) => typeof x === "number" && x > 0)) {
+    throw new Error(`${file}: lid.screws.pitch_mm must be [along the length, across the width] in mm; the screw bosses it locates are reported as not checked, which needs to know where they stand`)
+  }
+  return [pitch[0], pitch[1]]
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -160,6 +171,7 @@ export function loadEnclosureSpec(file: string): EnclosureSpec {
       E: frame(sides["E"], "sides.E"),
     },
     cite: cites,
+    lidScrewPitch: lidScrewPitch(r["lid"], file),
   }
   const chosenZ = wallOriginZ(spec)
   for (const side of ["B", "C", "D", "E"] as const) {

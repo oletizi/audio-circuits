@@ -20,14 +20,14 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import { assemble, TEMPLATE } from "../cad/assemble.ts"
+import { assemble, TEMPLATE, type Assembly } from "../cad/assemble.ts"
 import { readFootprints, readForkBoard } from "../cad/board.ts"
 import { decideDrill, proposals, proposedTemplate } from "../cad/drill.ts"
 import { defaultEnclosureSpecPath, loadEnclosureSpec } from "../cad/enclosure.ts"
 import { repoRoot } from "../cad/env.ts"
-import { judge, loadEnclosureRules, type FitResult } from "../cad/fit.ts"
+import { loadEnclosureRules, type FitResult } from "../cad/fit.ts"
 import { r3 } from "../cad/fit-checks.ts"
-import { measureFit, writeBuildState } from "../cad/fit-run.ts"
+import { judgeFit, measureFit, writeBuildState } from "../cad/fit-run.ts"
 import { GENERATED } from "../cad/generated.ts"
 import { loadPartSet, type PartSet } from "../cad/part-set.ts"
 import { renderSheet } from "../cad/render.ts"
@@ -65,6 +65,19 @@ function rel(p: string): string {
   return path.relative(repoRoot(), p)
 }
 
+/** The build-state STEP, its one-solid twin and the renders for one template, and a sentence saying what they show. */
+function shownState(a: Assembly, set: PartSet, results: readonly FitResult[], dir: string, which: string, template: string): { step: string; simple: string; sheet: string; boxed: string[]; text: string } {
+  const step = path.join(dir, "soundsketch-125B-build-state.step")
+  const { moves, shown } = writeBuildState(a, set, results, step)
+  const anyBody = Object.values(moves)[0]
+  if (anyBody === undefined) throw new Error("the build state moved no body; passMoves and the assembly disagree")
+  const simple = path.join(dir, "soundsketch-125B-simple.step")
+  const boxed = simpleAssembly(step, simple)
+  const sheet = renderSheet(step, dir, `SoundSketch in its 125B: part set ${set.name}, ${which}`, `fork ${a.forkCommit.slice(0, 12)}, template ${template}, as assembled, rendered ${today()}`).sheet
+  const heights = Object.entries(shown).map(([r, v]) => `${r} ${v.why}`).join(", ")
+  return { step, simple, sheet, boxed, text: `for ${which} (\`${template}\`): \`${rel(step)}\`, its one-solid twin \`${rel(simple)}\` and the renders \`${rel(sheet)}\`, every board-borne body moved by the face-part fit (X ${r3(anyBody[0])}, Y ${r3(anyBody[1])} from the jack-centred pose), every part seated on the board, and each pot and toggle at the height of a way of mounting it that fits (two nuts first, your preferred build), or seated where none is shown to fit: ${heights}` }
+}
+
 function main(argv: readonly string[]): void {
   const name = argv[0]
   if (name === undefined || name.startsWith("-")) throw new Error("usage: bun tools/soundsketch/enclosure.ts <part-set> [--publish]  (the set is docs/soundsketch/enclosure/parts-<part-set>.json)")
@@ -81,17 +94,18 @@ function main(argv: readonly string[]): void {
   const out = path.join(repoRoot(), "build", "soundsketch-enclosure", set.name)
 
   const a = assemble(set, out)
-  const results = judge(measureFit(a, set), rules)
+  const results = judgeFit(measureFit(a, set), rules)
   console.log(`template: ${countLine(results)}`)
 
   const props = proposals(results)
   const proposedFile = path.join(out, "tayda-125B-soundsketch-proposed.txt")
   const publishedTemplate = path.join(repoRoot(), "docs", "soundsketch", "drill", `tayda-125B-soundsketch-proposed-${set.name}.txt`)
   let rerun: FitResult[] | null = null
+  let b: Assembly | null = null
   if (props.length > 0) {
     fs.writeFileSync(proposedFile, proposedTemplate(templateText, holes, props))
-    const b = assemble(set, path.join(out, "proposed"), { template: proposedFile })
-    rerun = judge(measureFit(b, set), rules)
+    b = assemble(set, path.join(out, "proposed"), { template: proposedFile })
+    rerun = judgeFit(measureFit(b, set), rules)
     console.log(`proposal: ${countLine(rerun)}`)
   } else if (fs.existsSync(proposedFile)) {
     fs.rmSync(proposedFile)
@@ -103,18 +117,14 @@ function main(argv: readonly string[]): void {
   if (changed.length > 0) fs.writeFileSync(proposedFile, decided)
   else if (fs.existsSync(proposedFile)) fs.rmSync(proposedFile)
 
-  // the STEP for Onshape and the renders are in the build state the checks measured, not the
-  // jack-centred pose the assembly is built in
-  const built = path.join(out, "soundsketch-125B-build-state.step")
-  const moves = writeBuildState(a, set, built)
-  const t = a.bodies.find((b) => moves[b.name] !== undefined)
-  const offset = t === undefined ? null : moves[t.name]
-  if (offset === null || offset === undefined) throw new Error("the build state moved no body; buildMoves and the assembly disagree")
-  const raised = Object.entries(moves).filter(([, v]) => v[2] > 0).map(([n, v]) => `${n} ${r3(v[2])}`)
-  const stepState = `the build state the checks measured: every board-borne body moved by the face-part fit (X ${r3(offset[0])}, Y ${r3(offset[1])} from the jack-centred pose), and the pots and toggles raised to the face (${raised.join(", ")} mm); \`${rel(built)}\` and its one-solid twin, under build/ (not committed)`
-  const simple = path.join(out, "soundsketch-125B-simple.step")
-  const boxed = simpleAssembly(built, simple)
-  const sheet = renderSheet(built, out, `SoundSketch in its 125B: part set ${set.name}`, `fork ${a.forkCommit.slice(0, 12)}, template ${TEMPLATE}, build state, rendered ${today()}`)
+  // the STEP for Onshape and the renders, for each template: every part as it can be assembled,
+  // each control at the height of a way of mounting it that fits, or seated where none is shown to
+  const shown = [shownState(a, set, results, path.join(out, "template-original"), "the original template", TEMPLATE)]
+  // the proposal as re-run (every proposed change); where the decision kept fewer, the written template differs and says so
+  const allKept = props.every((p) => changed.some((d) => d.hole.line === p.line))
+  if (rerun !== null && b !== null) shown.push(shownState(b, set, rerun, path.join(out, "template-proposed"), allKept ? "the proposed template" : "the proposal as re-run, with every proposed change (the written template keeps only the changes the re-run cleared)", rel(proposedFile)))
+  const stepState = shown.map((x) => x.text).join("; ")
+  const boxed = shown[0]?.boxed ?? []
 
   const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
   const report = writeReport(results, {
@@ -130,6 +140,7 @@ function main(argv: readonly string[]): void {
     proposedTemplate: changed.length === 0 ? null : rel(publish ? publishedTemplate : proposedFile),
     rules,
     enclosureOpen: [...spec.not_dimensioned],
+    notModelled: [...spec.not_modelled],
     rerun,
     boxed,
     stepState,
@@ -145,7 +156,7 @@ function main(argv: readonly string[]): void {
     console.log(`published ${rel(docReport)}${changed.length > 0 ? ` and ${rel(publishedTemplate)}` : ""}`)
   }
   console.log(`drill template: ${drill.map((d) => `${d.hole.line} ${d.status}${d.newDia === undefined ? "" : ` ${d.hole.dia}->${d.newDia}`}${d.newAt === undefined ? "" : ` (${d.hole.x}, ${d.hole.y})->(${d.newAt.x}, ${d.newAt.y})`}`).join(", ")}`)
-  console.log(`wrote ${rel(a.step)} (assembled pose), ${rel(built)} (build state), ${rel(simple)} (boxed: ${boxed.join(", ") || "none"}), ${rel(path.join(out, "fit-report.md"))}, ${rel(sheet.sheet)}${changed.length > 0 ? `, ${rel(proposedFile)}` : ""}`)
+  console.log(`wrote ${rel(a.step)} (assembled pose), ${shown.map((x) => `${rel(x.step)}, ${rel(x.simple)}, ${rel(x.sheet)}`).join(", ")}, ${rel(path.join(out, "fit-report.md"))}${changed.length > 0 ? `, ${rel(proposedFile)}` : ""}`)
   console.log(`took ${Math.round((Date.now() - started) / 1000)} s`)
 }
 

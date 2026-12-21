@@ -1,11 +1,17 @@
 /**
- * Fit checks 6-8 (spec, "What it checks"): lead reach of the face parts, the DC jack's room
- * behind its wall, and the lid's clearance to the parts on the board's lid side. See
- * fit-checks.ts for the shared geometry and the verdict rules in fit.ts.
+ * Fit checks 6-8 (spec, "What it checks"): the LEDs' lead reach and the pots' pins to their pads
+ * (the pots' and toggles' mounting heights are fit-modes.ts), the DC jack's room behind its wall,
+ * and the lid's clearance to the parts on the board's lid side; the LEDs' clearance to the jacks;
+ * which drill lines a row between two board bodies bears on. Every row here is measured with every
+ * part seated on the board (owner, docs/known-gaps.md G355). See fit-checks.ts for the shared
+ * geometry and the verdict rules in fit.ts. Rows whose value moves with the board's height carry
+ * the jacks' radial float as a missing contributor (fit-height.ts).
  */
 import { toBoard } from "./board.ts"
 import { placeHole } from "./enclosure.ts"
-import { type FitMeasurement, type Geometry, type Limit, type Probe } from "./fit.ts"
+import type { FitMeasurement } from "./fit.ts"
+import type { Geometry, Probe } from "./fit-geometry.ts"
+import { heightStack } from "./fit-height.ts"
 import { datumCite, datumOf, ENCLOSURE_BODY, faceParts, hole, JACK, LEADS_TRIMMED, missingRow, panelAt, r3, type BaseCtx, type Ctx, type Datum, type FacePart } from "./fit-checks.ts"
 import { PANEL_PARTS, panelDatum } from "./panel-parts.ts"
 import { modelOriginOnBoard, mul, placementFor } from "./place.ts"
@@ -13,76 +19,10 @@ import { modelOriginOnBoard, mul, placementFor } from "./place.ts"
 const LID = "enclosure-lid"
 const ENCLOSURE = new Set(["enclosure-body", LID])
 
-/** How far a face part stands off the board when seated, and which pins must reach through it. */
-function seated(model: string): { height: Datum; heightNote: string; pins: Datum; pinsName: string } {
-  const mf = datumOf(model, "mounting_face_height")
-  if (typeof mf === "number") return { height: mf, heightNote: `mounting face ${mf} above the seat (${datumCite(model, "mounting_face_height")})`, pins: datumOf(model, "lead_len"), pinsName: "lead_len" }
-  const body = datumOf(model, "body_height")
-  const epoxy = datumOf(model, "epoxy_thk")
-  if (typeof body === "number" && typeof epoxy === "number") return { height: body + epoxy, heightNote: `bushing shoulder ${r3(body + epoxy)} above the seat (epoxy ${epoxy} + body ${body})`, pins: datumOf(model, "lug_len"), pinsName: "lug_len" }
-  const len = datumOf(model, "body_len")
-  return { height: len, heightNote: `lens tip ${typeof len === "number" ? len : "?"} above the seat`, pins: datumOf(model, "lead_len"), pinsName: "lead_len" }
-}
-
 function axisHeightTol(): string {
   const h = datumOf(JACK, "axis_height")
   if (typeof h !== "number") throw new Error(h.missing)
   return `iso2768m:${h}`
-}
-
-/**
- * How far a pot or toggle rises off the board to bear on the face's inner surface (build state);
- * null for a part held some other way (an LED in a bezel) or with an unknown height.
- */
-export function riseOf(c: BaseCtx, model: string): number | null {
-  if (typeof datumOf(model, "mounting_face_height") !== "number" && typeof datumOf(model, "body_height") !== "number") return null
-  const s = seated(model)
-  return typeof s.height === "number" ? c.faceInnerZ - (c.faceSeatZ + s.height) : null
-}
-
-/**
- * The build state's moves for the geometric pass: every board-borne body by the face-part fit's
- * offset; the pots and toggles further up (enclosure +Z, toward the face) by their rise.
- */
-export function buildMoves(c: BaseCtx & { fit: Ctx["fit"] }, bodies: readonly string[]): Record<string, [number, number, number]> {
-  const rises = new Map(faceParts(c).map((p) => [p.ref, riseOf(c, p.model)]))
-  const moves: Record<string, [number, number, number]> = {}
-  for (const b of bodies) {
-    if (ENCLOSURE.has(b)) continue
-    const r = rises.get(b)
-    moves[b] = [c.fit.t[0], c.fit.t[1], r !== undefined && r !== null && r > 0 ? r : 0]
-  }
-  return moves
-}
-
-/**
- * The distance pairs the jack clearance rows need: every jack against every face part except
- * those modelled with uncut leads (their lead overlaps are check 1's PROPOSED rows, and their
- * modelled leads are not the built part).
- */
-export function jackPairs(c: BaseCtx): [string, string][] {
-  const parts = faceParts(c).filter((p) => !LEADS_TRIMMED.has(p.model)).map((p) => p.ref)
-  return c.a.pose.fits.flatMap((f) => parts.map((p): [string, string] => [f.ref, p]))
-}
-
-/** The limit a jack-to-face-part clearance is held to: above zero with the board height, casting, jack pin and the part's own height stacked against it. */
-export function jackClearanceLimit(c: BaseCtx, model: string): Limit {
-  const pin = datumOf(JACK, "pin_len_below")
-  if (typeof pin !== "number") throw new Error(pin.missing)
-  // the part's height is the one its rise is taken from (riseOf: seated()); absent, it is MISSING, not zero
-  const h = seated(model).height
-  return {
-    kind: "at least",
-    value_mm: 0,
-    valueSource: "a clearance",
-    stack: ["a5165-general-0.0", "a5165-general-0.0", "tayda-drill-position-side", axisHeightTol(), `pcbway-board-thickness:${c.boardThk}`, "pcbway-hole-position", `iso2768m:${pin}`, ...datumTol(h)],
-    stackMissing: datumGap(h, `${model}'s seated height, which sets its rise to the face`),
-  }
-}
-
-/** The ISO 2768-m tolerance of a datum that is present; nothing for an absent one (datumGap names it). */
-function datumTol(d: Datum): string[] {
-  return typeof d === "number" ? [`iso2768m:${r3(d)}`] : []
 }
 
 /** An absent datum as a MISSING stack contributor, saying what it would have contributed. */
@@ -90,53 +30,48 @@ function datumGap(d: Datum, what: string): string[] {
   return typeof d === "number" ? [] : [`the tolerance of ${what}: ${d.missing}`]
 }
 
-/** Check 1 clearance rows: each jack to its nearest face part in the build state (pots and toggles raised). */
-export function jackClearance(c: Ctx, g: Geometry): FitMeasurement[] {
+/** The ISO 2768-m tolerance of a datum that is present; nothing for an absent one (datumGap names it). */
+function datumTol(d: Datum): string[] {
+  return typeof d === "number" ? [`iso2768m:${r3(d)}`] : []
+}
+
+/**
+ * Check 1 rows for the LEDs, which sit seated on the board in their bezels: each LED to the nearest
+ * jack it does not touch, seated. An LED whose modelled leads enter a jack has that overlap as its
+ * own check-1 row, and the room under the jack's body over its pads as a row (fit-board.ts); the
+ * modelled leads are uncut, which is not the built part, and is said so.
+ */
+export function ledJackClearance(c: Ctx, g: Geometry): FitMeasurement[] {
   const pin = datumOf(JACK, "pin_len_below")
   if (typeof pin !== "number") throw new Error(pin.missing)
-  return c.a.pose.fits.map((f) => {
-    const near = g.distances.filter((d) => d.a === f.ref && d.b !== LID).sort((x, y) => x.mm - y.mm)[0]
-    if (near === undefined) throw new Error(`no jack-to-face-part distance was measured for ${f.ref}`)
-    const model = c.set.board[near.b]?.model
-    if (model === undefined) throw new Error(`${f.ref}'s nearest face part ${near.b} is not a board entry of part set ${c.set.name}`)
-    const r = riseOf(c, model)
-    return {
+  const leds = faceParts(c).filter((p) => panelAt(c, p.line) !== undefined)
+  const jacks = new Set(c.a.pose.fits.map((f) => f.ref))
+  return leds.flatMap((p) => {
+    const touching = new Set(g.overlaps.flatMap((o) => (o.a === p.ref ? [o.b] : o.b === p.ref ? [o.a] : [])))
+    const near = g.distances.filter((d) => d.b === p.ref && jacks.has(d.a) && !touching.has(d.a)).sort((x, y) => x.mm - y.mm)[0]
+    if (near === undefined) return []
+    const len = datumOf(p.model, "body_len")
+    return [{
       check: 1 as const,
-      subject: `${f.ref} to the nearest face part (${near.b}), build state`,
+      subject: `${p.ref} to the nearest jack it does not touch (${near.a}), seated`,
       measured_mm: r3(near.mm),
       unit: "mm" as const,
-      note: `least distance between the solids in the build state: ${near.b} ${r === null ? "seated (its rise is not known)" : `raised ${r3(r)} off the board to the face (check 6)`}, the board at the face-part fit; the jack's pins run ${pin} below its seating plane (${datumCite(JACK, "pin_len_below")}), through the board toward the face-side parts`,
-      limit: jackClearanceLimit(c, model),
-    }
+      note: `least distance between the solids, both seated on the board; ${p.ref} is modelled with its uncut leads (lead_len), which run past the board${touching.size > 0 ? `; it touches ${[...touching].join(", ")}, which its own check-1 rows report` : ""}`,
+      limit: { kind: "at least" as const, value_mm: 0, valueSource: "a clearance", stack: [`pcbway-board-thickness:${c.boardThk}`, "pcbway-hole-position", `iso2768m:${pin}`, ...datumTol(len)], stackMissing: datumGap(len, `${p.ref}'s body length`) },
+      boardFinding: `${p.ref} and ${near.a} are both placed on the board by their pads; no hole's position or size moves either against the other`,
+    }]
   })
 }
 
+/** Check 6 for an LED held in a bezel (where the bezel holds it is not known), and each pot's pins against its pads. The pots' and toggles' mounting heights are fit-modes.ts. */
 export function check6(c: Ctx): FitMeasurement[] {
   const rows: FitMeasurement[] = []
   for (const p of faceParts(c)) {
-    const s = seated(p.model)
-    const top = typeof s.height === "number" ? c.faceSeatZ + s.height : null
-    const rise = top === null ? null : c.faceInnerZ - top
-    const protrusion = rise !== null && typeof s.pins === "number" ? s.pins - c.boardThk - rise : null
-    const minimum = datumOf(p.model, "min_pin_protrusion")
-    const stack = ["a5165-general-0.0", "a5165-general-0.0", "tayda-drill-position-side", axisHeightTol(), `pcbway-board-thickness:${c.boardThk}`, ...(typeof s.height === "number" ? [`iso2768m:${r3(s.height)}`] : []), ...(typeof s.pins === "number" ? [`iso2768m:${s.pins}`] : [])]
     const panel = panelAt(c, p.line)
-    const base: Omit<FitMeasurement, "notRun"> = {
-      check: 6,
-      subject: `${p.ref} pins through the board with the part on the face (hole ${p.line})`,
-      measured_mm: protrusion === null ? null : r3(protrusion),
-      unit: "mm",
-      hole: p.line,
-      note: `seated on the board (face-side seat Z ${r3(c.faceSeatZ)}), its ${s.heightNote} is ${rise === null ? "?" : r3(rise)} below the face's inner surface (Z ${r3(c.faceInnerZ)}); raised by that much, its ${s.pinsName} ${typeof s.pins === "number" ? s.pins : "?"} passes the ${c.boardThk} board by the measured amount${rise !== null && rise < 0 ? "; NEGATIVE: seated, the part already reaches into the face" : ""}`,
-      limit: typeof minimum === "number"
-        ? { kind: "at least", value_mm: minimum, valueSource: datumCite(p.model, "min_pin_protrusion"), stack }
-        : { kind: "at least", value_mm: null, valueSource: "", valueMissing: `${minimum.missing}; a standard's minimum (for example IPC J-STD-001) would also settle it if the owner adopts one`, stack },
-    }
-    const absent = [s.height, s.pins].find((d) => typeof d !== "number")
     if (panel !== undefined) {
-      rows.push({ ...base, notRun: `hole ${p.line} holds ${panel.part.tayda} (${panel.role}); where it holds the LED is not known, so how far the LED must rise is not known; missing: ${panel.part.missing}` })
-    } else rows.push(absent === undefined ? base : missingRow(base, absent))
-    if (s.pinsName === "lead_len" && typeof datumOf(p.model, "axis_to_terminal_row") === "number") rows.push(pinsToPads(c, p))
+      rows.push({ check: 6, subject: `${p.ref} pins through the board in its bezel (hole ${p.line})`, measured_mm: null, unit: "mm", hole: p.line, note: `seated on the board (face-side seat Z ${r3(c.faceSeatZ)})`, notRun: `hole ${p.line} holds ${panel.part.tayda} (${panel.role}); where it holds the LED is not known, so how far the LED must rise is not known; missing: ${panel.part.missing}` })
+    }
+    if (panel === undefined && typeof datumOf(p.model, "axis_to_terminal_row") === "number") rows.push(pinsToPads(c, p))
   }
   return rows
 }
@@ -180,37 +115,22 @@ export function proposeOnPads(c: BaseCtx, rows: readonly FitMeasurement[]): FitM
 }
 
 /**
- * How a board body follows the board's height off the face: "raised" for a face part lifted to
- * the face's inner surface in the build state (its rise is face Z minus seat Z minus its height,
- * so it moves against the board when the board's height changes), "seated" for everything that
- * stays where the board puts it (the board, a module on its sockets, a jack, an LED in a bezel).
- */
-function zRule(c: BaseCtx, name: string): "seated" | "raised" {
-  if (name === "pcb" || c.set.stacked.some((s) => s.name === name)) return "seated"
-  const e = c.set.board[name]
-  if (e === undefined) throw new Error(`body "${name}" is neither the board, a stacked module nor a board entry of part set ${c.set.name}; say how it follows the board's height (tools/cad/fit-reach.ts zRule)`)
-  return faceParts(c).some((p) => p.ref === name) && riseOf(c, e.model) !== null ? "raised" : "seated"
-}
-
-/**
  * Which drill lines a row between two board bodies bears on (owner, 2026-12-20: *"why would
  * moving the mounting holes for the pots have any effect on the pots' geometry on the board?"*).
- * In the board's plane every board body is placed by its pads, so no face hole moves one against
- * another. Along the face axis the side holes the jacks are fitted to set the board's height
- * (boardPose), and with it how far each raised part rises: so a row between a raised part and a
- * seated one bears on those side-hole lines, and on them only; a row between two bodies that
- * follow the height alike is a board finding, which no line's position or size can change.
+ * Every base row is measured with every part seated on the board (G355: nothing is lifted to meet
+ * the face), and each is placed on the board by its pads, so no hole's position or size moves one
+ * against another: a check-1 row between two board bodies is a board finding. The controls' rows
+ * at a lifted height are mode rows (fit-modes.ts), judged under their control's mounting row.
  */
 export function boardRows(c: BaseCtx, rows: readonly FitMeasurement[]): FitMeasurement[] {
-  const side = [...new Set(c.a.pose.fits.map((f) => f.hole))].sort((a, b) => a - b)
   return rows.map((r) => {
-    if (r.check !== 1) return r
-    const jack = /^(\S+) to the nearest face part \((\S+)\)/.exec(r.subject)
-    const pair = r.overlap !== undefined ? [r.overlap.a, r.overlap.b] : jack !== null ? [jack[1] ?? "", jack[2] ?? ""] : null
-    if (pair === null || pair.some((n) => ENCLOSURE.has(n))) return r
-    const [a, b] = pair.map((n) => zRule(c, n))
-    if (a === b) return { ...r, boardFinding: `${pair.join(" and ")} both ${a === "raised" ? "rise to the face by the same rule" : "stay where the board puts them"}, and each is placed on the board by its pads; no hole's position or size moves either against the other` }
-    return { ...r, holes: side, note: `${r.note}; bears on the side-hole lines ${side.join(", ")} only: they set the board's height off the face and so how far the raised part rises against the seated one; no face hole moves either against the other` }
+    if (r.check !== 1 || r.mode !== undefined || r.overlap === undefined) return r
+    const pair = [r.overlap.a, r.overlap.b]
+    if (pair.some((n) => ENCLOSURE.has(n))) return r
+    for (const n of pair) {
+      if (n !== "pcb" && c.set.board[n] === undefined && !c.set.stacked.some((s) => s.name === n)) throw new Error(`body "${n}" is neither the board, a stacked module nor a board entry of part set ${c.set.name}; say how it sits on the board (tools/cad/fit-reach.ts boardRows)`)
+    }
+    return { ...r, boardFinding: `${pair.join(" and ")} both sit on the board, each placed by its pads; no hole's position or size moves either against the other` }
   })
 }
 
@@ -297,8 +217,8 @@ export function check7(c: Ctx, g: Geometry): FitMeasurement[] {
       hole: j.line,
       note: `a cylinder of radius ${typeof cut === "number" ? cut / 2 : "the hole's"} from the wall's inner face along the hole axis meets ${first === undefined ? "nothing" : `${first.body} first`}${probe.hits.length > 1 ? ` (then ${probe.hits.slice(1, 4).map((h) => `${h.body} ${r3(h.depth)}`).join(", ")})` : ""}; the jack's body and lugs must fit in that depth, and lugs wider than the cut-out are not covered by this probe`,
       limit: typeof body === "number"
-        ? { kind: "at least", value_mm: body, valueSource: `${j.part.tayda} body length`, stack: ["tayda-drill-position-side", "a5165-general-0", "pcbway-outline"] }
-        : { kind: "at least", value_mm: null, valueSource: "", valueMissing: body.notRun, stack: ["tayda-drill-position-side", "a5165-general-0", "pcbway-outline"] },
+        ? { kind: "at least", value_mm: body, valueSource: `${j.part.tayda} body length`, stack: ["tayda-drill-position-side", "a5165-general-0", "pcbway-outline"], stackMissing: heightStack(c).missing }
+        : { kind: "at least", value_mm: null, valueSource: "", valueMissing: body.notRun, stack: ["tayda-drill-position-side", "a5165-general-0", "pcbway-outline"], stackMissing: heightStack(c).missing },
     }
   })
 }
@@ -332,7 +252,7 @@ export function check8(c: Ctx, g: Geometry): FitMeasurement[] {
         value_mm: 0,
         valueSource: "a clearance",
         stack: [...base, ...datumTol(ins), ...datumTol(pins)],
-        stackMissing: [...datumGap(ins, `${socketRef}'s insulator height`), ...datumGap(pins, `${s.name}'s pin length below its body`)],
+        stackMissing: [...datumGap(ins, `${socketRef}'s insulator height`), ...datumGap(pins, `${s.name}'s pin length below its body`), ...heightStack(c).missing],
       },
     })
   }
@@ -349,8 +269,8 @@ export function check8(c: Ctx, g: Geometry): FitMeasurement[] {
       subject: `${d === nearest ? "nearest other body" : "other body"} (${d.a}) to the lid's inner face`,
       measured_mm: r3(d.mm),
       unit: "mm",
-      note: `least distance between the solids in the build state${d.mm === 0 ? "; 0: it touches or enters the lid (check 1 lists the overlap)" : ""}${trimmed}`,
-      limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: base },
+      note: `least distance between the solids, every part seated on the board${d.mm === 0 ? "; 0: it touches or enters the lid (check 1 lists the overlap)" : ""}${trimmed}`,
+      limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: base, stackMissing: heightStack(c).missing },
     })
   }
   return rows

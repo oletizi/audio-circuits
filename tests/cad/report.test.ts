@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { decideDrill, placeRows, proposedTemplate, proposals, type Proposal } from "../../tools/cad/drill.ts"
-import { judge, requireBodies, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
+import { requireBodies } from "../../tools/cad/fit-geometry.ts"
+import { judge, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
 import { writeReport, type ReportMeta } from "../../tools/cad/report.ts"
 import { parseTaydaTemplate } from "../../tools/cad/template.ts"
 
@@ -41,6 +42,7 @@ function meta(over: Partial<ReportMeta> = {}): ReportMeta {
     proposedTemplate: null,
     rules: RULES,
     enclosureOpen: ["outer wall draft: drawn, not dimensioned"],
+    notModelled: ["the four screw bosses inside the body"],
     rerun: null,
     boxed: [],
     stepState: "the build state",

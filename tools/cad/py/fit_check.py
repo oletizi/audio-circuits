@@ -1,14 +1,24 @@
 """Geometric fit measurements on an assembly STEP: fit_check.py measure <job.json>
 
-job: {step, distances: [[a, b], ...], probes: [{name, origin, dir, radius, length, exclude}],
-      moves: {name: [dx, dy, dz]}}
+job: {step, passes: [pass, ...]}, the STEP read once and measured once per pass, where
+pass: {name, moves: {body: [dx, dy, dz]}, only: [body...] | null,
+       distances: [[a, b], ...], probes: [{name, origin, dir, radius, length, exclude}],
+       segments: [{name, origin, dir, length, exclude}]}
 
-Reads the STEP's named bodies (xcaf.py), translates each body named in `moves` (the build
-state: parts raised off the board to the face), and prints
-  {bodies: [name...],
-   overlaps: [{a, b, volume}],    every pair of bodies whose solids share volume (mm^3)
-   distances: [{a, b, mm}],       minimum distance between the named bodies (0 when they touch or overlap)
-   probes: [{name, hits: [{body, depth}]}]}
+Each pass translates the bodies named in `moves` (a state of the build: the board at the
+face-part fit, a control lifted up its pins to a mounting height) and prints, per pass,
+  {name, bodies: [name...], shell_only: [name...],
+   overlaps: [{a, b, volume, box}],   pairs whose solids share volume (mm^3); box is the common
+                                      solid's [xmin, ymin, zmin, xmax, ymax, zmax]
+   distances: [{a, b, mm, p1, p2}],   least distance between the named bodies (0 when they touch
+                                      or overlap), with the nearest point on each
+   probes: [{name, hits: [{body, depth}]}],
+   segments: [{name, hits: [{body, mm}]}]}  every body's least distance to a line segment
+The whole result is printed as {passes: [...]} on the last line.
+
+`only`: when given, an overlap is measured only for a pair with at least one body in it (a pass
+that moves a few bodies need not re-measure the pairs that did not move).
+
 A probe is a cylinder of `radius` starting at `origin` and running `length` along `dir`;
 each body (not in `exclude`) that it meets is listed with `depth`, the least distance along
 `dir` from `origin` at which the body enters the cylinder.
@@ -57,52 +67,81 @@ def moved(shape, v):
     return shape.Moved(TopLoc_Location(t))
 
 
-def measure(job):
-    moves = job.get("moves", {})
-    bodies = components(job["step"])
-    names_in = {n for n, _ in bodies}
+def xyz(p):
+    return [p.X(), p.Y(), p.Z()]
+
+
+def distance(a, b, what):
+    d = BRepExtrema_DistShapeShape(a, b)
+    if not d.IsDone() or d.NbSolution() < 1:
+        raise SystemExit(f"the distance {what} could not be measured")
+    return d
+
+
+def run_pass(step, base, p):
+    moves = p.get("moves", {})
+    names_in = {n for n, _ in base}
     for n in moves:
         if n not in names_in:
-            raise SystemExit(f"{job['step']} has no body {n} to move")
-    bodies = [(n, moved(s, moves[n]) if n in moves else s) for n, s in bodies]
+            raise SystemExit(f"{step} has no body {n} to move")
+    bodies = [(n, moved(s, moves[n]) if n in moves else s) for n, s in base]
     names = [n for n, _ in bodies]
     shapes = dict(bodies)
     boxes = {n: box(s) for n, s in bodies}
     shell_only = [n for n, s in bodies if len(cq.Shape.cast(s).Solids()) == 0]
+    only = p.get("only")
+    only = None if only is None else set(only)
     overlaps = []
     for i in range(len(bodies)):
         for j in range(i + 1, len(bodies)):
             a, b = names[i], names[j]
+            if only is not None and a not in only and b not in only:
+                continue
             if a in shell_only or b in shell_only or boxes[a].IsOut(boxes[b]):
                 continue
-            v = common(shapes[a], shapes[b]).Volume()
+            c = common(shapes[a], shapes[b])
+            v = c.Volume()
             if v > VOLUME_FLOOR_MM3:
-                overlaps.append({"a": a, "b": b, "volume": v})
+                cb = box(c.wrapped)
+                overlaps.append({"a": a, "b": b, "volume": v, "box": list(cb.Get())})
     distances = []
-    for a, b in job.get("distances", []):
+    for a, b in p.get("distances", []):
         for n in (a, b):
             if n not in shapes:
-                raise SystemExit(f"{job['step']} has no body {n}")
-        d = BRepExtrema_DistShapeShape(shapes[a], shapes[b])
-        if not d.IsDone():
-            raise SystemExit(f"the distance from {a} to {b} could not be measured")
-        distances.append({"a": a, "b": b, "mm": d.Value()})
+                raise SystemExit(f"{step} has no body {n}")
+        d = distance(shapes[a], shapes[b], f"from {a} to {b}")
+        distances.append({"a": a, "b": b, "mm": d.Value(), "p1": xyz(d.PointOnShape1(1)), "p2": xyz(d.PointOnShape2(1))})
     probes = []
-    for p in job.get("probes", []):
-        o, d = cq.Vector(*p["origin"]), cq.Vector(*p["dir"]).normalized()
-        cyl = cq.Solid.makeCylinder(p["radius"], p["length"], o, d)
+    for pr in p.get("probes", []):
+        o, dr = cq.Vector(*pr["origin"]), cq.Vector(*pr["dir"]).normalized()
+        cyl = cq.Solid.makeCylinder(pr["radius"], pr["length"], o, dr)
         cbox = box(cyl.wrapped)
         hits = []
         for n, s in bodies:
-            if n in p.get("exclude", []) or boxes[n].IsOut(cbox):
+            if n in pr.get("exclude", []) or boxes[n].IsOut(cbox):
                 continue
             c = common(cyl.wrapped, s)
             verts = c.Vertices()
             if not verts:
                 continue
-            hits.append({"body": n, "depth": min((v.Center() - o).dot(d) for v in verts)})
-        probes.append({"name": p["name"], "hits": sorted(hits, key=lambda h: h["depth"])})
-    print(json.dumps({"bodies": names, "shell_only": shell_only, "overlaps": overlaps, "distances": distances, "probes": probes}))
+            hits.append({"body": n, "depth": min((v.Center() - o).dot(dr) for v in verts)})
+        probes.append({"name": pr["name"], "hits": sorted(hits, key=lambda h: h["depth"])})
+    segments = []
+    for sg in p.get("segments", []):
+        o, dr = cq.Vector(*sg["origin"]), cq.Vector(*sg["dir"]).normalized()
+        edge = cq.Edge.makeLine(o, o + dr * sg["length"])
+        hits = []
+        for n, s in bodies:
+            if n in sg.get("exclude", []):
+                continue
+            hits.append({"body": n, "mm": distance(edge.wrapped, s, f"from segment {sg['name']} to {n}").Value()})
+        segments.append({"name": sg["name"], "hits": sorted(hits, key=lambda h: h["mm"])})
+    return {"name": p.get("name", ""), "bodies": names, "shell_only": shell_only, "overlaps": overlaps, "distances": distances, "probes": probes, "segments": segments}
+
+
+def measure(job):
+    base = components(job["step"])
+    print(json.dumps({"passes": [run_pass(job["step"], base, p) for p in job["passes"]]}))
 
 
 if len(sys.argv) != 3 or sys.argv[1] != "measure":
