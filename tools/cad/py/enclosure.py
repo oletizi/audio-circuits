@@ -21,8 +21,8 @@ import cadquery as cq
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 
 
-def rounded(w, l, r):
-    return cq.Sketch().rect(w, l).vertices().fillet(r)
+def rect(w, l):
+    return cq.Sketch().rect(w, l)
 
 
 def build(spec, holes, outdir):
@@ -30,10 +30,10 @@ def build(spec, holes, outdir):
     wall, lid, floor = spec["wall_mm"], spec["lid_mm"], spec["floor_mm"]
     depth = oz - lid
     plane = cq.Plane(origin=(0, 0, lid), xDir=(1, 0, 0), normal=(0, 0, 1))
-    body = cq.Workplane(plane).placeSketch(rounded(ox, oy, spec["outer_radius_mm"])).extrude(depth, taper=spec["draft_deg"])
+    body = cq.Workplane(plane).placeSketch(rect(ox, oy)).extrude(depth)
     cavity = (
         cq.Workplane(plane)
-        .placeSketch(rounded(ox - 2 * wall, oy - 2 * wall, spec["inner_radius_mm"]))
+        .placeSketch(rect(ox - 2 * wall, oy - 2 * wall))
         .extrude(depth - floor, taper=spec["draft_deg"])
     )
     body = body.cut(cavity)
@@ -41,7 +41,7 @@ def build(spec, holes, outdir):
         o, d = cq.Vector(*h["origin"]), cq.Vector(*h["outward"])
         cutter = cq.Solid.makeCylinder(h["dia"] / 2, 20, o - d * 10, d)
         body = body.cut(cq.Workplane().add(cutter))
-    lidp = cq.Workplane("XY").placeSketch(rounded(ox, oy, spec["outer_radius_mm"])).extrude(lid)
+    lidp = cq.Workplane("XY").placeSketch(rect(ox, oy)).extrude(lid)
     os.makedirs(outdir, exist_ok=True)
     out = {"body": os.path.join(outdir, "body.step"), "lid": os.path.join(outdir, "lid.step")}
     cq.exporters.export(body, out["body"])

@@ -1,3 +1,4 @@
+import fs from "node:fs"
 import { describe, expect, test } from "bun:test"
 import { defaultEnclosureSpecPath, loadEnclosureSpec, measureBox } from "../../tools/cad/enclosure.ts"
 import { iso2768m } from "../../tools/cad/iso2768.ts"
@@ -23,13 +24,14 @@ describe("Hammond 1590N1 STEP against Hammond's drawing and the spec", () => {
     }, T)
   }
 
-  test("tayda-125B.json carries the measured wall, floor, radii and draft", () => {
+  test("the spec's comparison field records exactly the Hammond outline measured here, and drives nothing", () => {
+    const raw: Record<string, unknown> = JSON.parse(fs.readFileSync(defaultEnclosureSpecPath(), "utf8"))
+    const c = raw["comparison"] as { outer_box_mm: number[] }
+    expect(c.outer_box_mm[0]).toBeCloseTo(m.outer[0], 1)
+    expect(c.outer_box_mm[1]).toBeCloseTo(m.outer[2], 1)
+    expect(c.outer_box_mm[2]).toBeCloseTo(m.outer[1], 1)
+    // the build takes Tayda's datasheet values, not Hammond's measured ones
     const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
-    expect(spec.wall_mm).toBeCloseTo(m.wall.x, 1)
-    expect(spec.wall_mm).toBeCloseTo(m.wall.z, 1)
-    expect(spec.floor_mm).toBeCloseTo(m.floor, 1)
-    expect(spec.inner_radius_mm).toBeCloseTo(m.inner_radius, 1)
-    expect(spec.outer_radius_mm).toBeCloseTo(m.outer_radius, 1)
-    expect(spec.draft_deg).toBeCloseTo(m.draft_deg, 1)
+    expect(spec.wall_mm).not.toBeCloseTo(m.wall.x, 1)
   }, T)
 })

@@ -77,14 +77,61 @@ describe("side frames, folded from Tayda's Box Tool net", () => {
   })
 })
 
-describe("wall_origin: the height of a wall panel's centre is an assumption, and is visible", () => {
-  const wallHoles = holes.filter((h) => h.side !== "A")
-  const readings = spec.wall_origin.readings
+describe("every dimension traces to a letter on Tayda's datasheet TAYDA-A-5165", () => {
+  const raw: Record<string, unknown> = JSON.parse(fs.readFileSync(defaultEnclosureSpecPath(), "utf8"))
+  const tan = Math.tan((spec.draft_deg * Math.PI) / 180)
 
-  test("the spec states the assumption, two readings, and the loader refuses a spec without it", () => {
-    expect(spec.wall_origin.status).toBe("assumed")
-    expect(readings.map((r) => r.name)).toEqual(["body-mid", "shared-edge"])
-    expect(spec.wall_origin.chosen).toBe("body-mid")
+  test("outer J 122.1 x K 67, overall 39.3, body height L 35.3, lid 4 above the rim", () => {
+    expect(spec.outer).toEqual([67, 122.1, 39.3])
+    expect(spec.lid_mm).toBe(4)
+    expect(spec.outer[2] - spec.lid_mm).toBeCloseTo(35.3, 9) // L
+  })
+
+  test("wall N 2.2, floor M 2.3, inside depth I 33, wall angle 92 deg = 2 deg draft", () => {
+    expect(spec.wall_mm).toBe(2.2)
+    expect(spec.floor_mm).toBe(2.3)
+    expect(spec.outer[2] - spec.lid_mm - spec.floor_mm).toBeCloseTo(33, 9) // I = L - M
+    expect(spec.draft_deg).toBe(2)
+  })
+
+  test("the drafted cavity reproduces E 117.7 x G 62.6 at the open end and F 115.4 x H 60.3 at the floor", () => {
+    const [W, L] = spec.outer
+    const open = [L - 2 * spec.wall_mm, W - 2 * spec.wall_mm]
+    expect(open[0]).toBeCloseTo(117.7, 9) // E
+    expect(open[1]).toBeCloseTo(62.6, 9) // G
+    const floor = open.map((v) => v - 2 * 33 * tan)
+    expect(Math.abs(floor[0] - 115.4)).toBeLessThanOrEqual(0.1) // F, sheet tolerance 0.0 = +/-0.10
+    expect(Math.abs(floor[1] - 60.3)).toBeLessThanOrEqual(0.1) // H
+  })
+
+  test("the general tolerance block, the drilling tolerance, and what is not modelled are stored with cites", () => {
+    expect(spec.tolerance.general_mm).toEqual({ "0": 0.5, "0.0": 0.1, "0.00": 0.02 })
+    expect(spec.tolerance.angle_deg).toBe(1)
+    expect(spec.drill_tolerance_mm).toEqual({ face: 0.5, side: 1 })
+    expect(spec.not_modelled.join(" ")).toMatch(/corner radius/)
+    expect(raw["inner_radius_mm"]).toBeUndefined()
+    expect(raw["outer_radius_mm"]).toBeUndefined()
+    expect(spec.cite["tolerance"]).toContain("TAYDA-A-5165")
+    expect(spec.cite["drill_tolerance_mm"]).toContain("+/-0.5")
+  })
+
+  test("the datasheet is cited by URL and sha256, and the Hammond outline is a comparison only", () => {
+    for (const k of ["outer", "wall_mm", "floor_mm", "lid_mm", "draft_deg"]) {
+      expect(spec.cite[k]).toContain("TAYDA-A-5165")
+    }
+    expect(spec.cite["outer"]).toContain("6beb2d3c62948f409496f5c1b998456bc2286569225c27d71c72a45479a1192b")
+    expect(JSON.stringify(spec.cite)).not.toContain("Hammond")
+  })
+})
+
+describe("wall_origin: half the body height from the face edge, confirmed by Tayda's guide and datasheet L", () => {
+  const wallHoles = holes.filter((h) => h.side !== "A")
+
+  test("one confirmed reading, 35.3 / 2 = 17.65 below the face; the loader refuses a spec without it", () => {
+    expect(spec.wall_origin.status).toBe("confirmed")
+    expect(spec.wall_origin.readings.length).toBe(1)
+    expect(spec.wall_origin.readings[0]!.z_mm).toBeCloseTo(39.3 - 17.65, 9)
+    expect(wallOriginZ(spec)).toBeCloseTo(21.65, 9)
     const raw: Record<string, unknown> = JSON.parse(fs.readFileSync(defaultEnclosureSpecPath(), "utf8"))
     delete raw["wall_origin"]
     const file = path.join(tmpDir("cad-nowall-"), "spec.json")
@@ -92,38 +139,28 @@ describe("wall_origin: the height of a wall panel's centre is an assumption, and
     expect(() => loadEnclosureSpec(file)).toThrow(/wall_origin/)
   })
 
-  test("wall-hole heights are pinned under each reading", () => {
-    // z = reading z + (template x or y along the frame's z axis): B -y offset 7 toward the lid,
-    // C x -6.5 toward the lid, E x +6.5 toward the lid.
-    const zOf = (reading: string, side: "B" | "C" | "E") => {
+  test("wall-hole heights are pinned: B 7 mm, C and E 6.5 mm from the panel centre toward the lid", () => {
+    const zOf = (side: "B" | "C" | "E") => {
       const h = wallHoles.find((w) => w.side === side)
       if (h === undefined) throw new Error(`no ${side} hole`)
-      return placeHole(spec, h, reading).origin[2]
+      return placeHole(spec, h).origin[2]
     }
-    expect(zOf("body-mid", "B")).toBeCloseTo(20.5 - 7, 9)
-    expect(zOf("body-mid", "C")).toBeCloseTo(20.5 - 6.5, 9)
-    expect(zOf("body-mid", "E")).toBeCloseTo(20.5 - 6.5, 9)
-    expect(zOf("shared-edge", "B")).toBeCloseTo(21.85 - 7, 9)
-    expect(zOf("shared-edge", "C")).toBeCloseTo(21.85 - 6.5, 9)
-    expect(zOf("shared-edge", "E")).toBeCloseTo(21.85 - 6.5, 9)
-  })
-
-  test("the two readings put the C/E jack centres at different heights by exactly their difference", () => {
-    const diff = readings[1].z_mm - readings[0].z_mm
-    for (const h of wallHoles) {
-      const a = placeHole(spec, h, "body-mid").origin
-      const b = placeHole(spec, h, "shared-edge").origin
-      expect(b[2] - a[2]).toBeCloseTo(diff, 9)
-      expect([b[0] - a[0], b[1] - a[1]]).toEqual([0, 0])
-    }
-    expect(diff).toBeCloseTo(1.35, 9)
+    expect(zOf("B")).toBeCloseTo(21.65 - 7, 9)
+    expect(zOf("C")).toBeCloseTo(21.65 - 6.5, 9)
+    expect(zOf("E")).toBeCloseTo(21.65 - 6.5, 9)
   })
 
   test("a reading that is not in the spec is refused, and the default is the chosen one", () => {
-    const h = wallHoles[0]
+    const h = wallHoles[0]!
     expect(() => placeHole(spec, h, "nope")).toThrow(/wall_origin/)
     expect(placeHole(spec, h).origin).toEqual(placeHole(spec, h, spec.wall_origin.chosen).origin)
-    expect(wallOriginZ(spec)).toBe(20.5)
+  })
+
+  test("the wall panels are centred on the face's full outer extent: B/D at y +/-61.05, C/E at x -/+33.5", () => {
+    expect(spec.sides.B.origin[1]).toBe(61.05)
+    expect(spec.sides.D.origin[1]).toBe(-61.05)
+    expect(spec.sides.C.origin[0]).toBe(-33.5)
+    expect(spec.sides.E.origin[0]).toBe(33.5)
   })
 })
 

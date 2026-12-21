@@ -44,10 +44,14 @@ export interface EnclosureSpec {
   readonly wall_mm: number
   readonly lid_mm: number
   readonly floor_mm: number
-  readonly inner_radius_mm: number
-  readonly outer_radius_mm: number
   readonly draft_deg: number
   readonly wall_origin: WallOrigin
+  /** Tayda's production drilling tolerance, mm. */
+  readonly drill_tolerance_mm: { readonly face: number; readonly side: number }
+  /** The datasheet's general tolerance block (Task 9's casting tolerance). */
+  readonly tolerance: { readonly general_mm: Record<string, number>; readonly angle_deg: number; readonly unspecified_radius_mm: number }
+  /** What the datasheet does not give or the model leaves out; never defaulted. */
+  readonly not_modelled: readonly string[]
   readonly sides: Record<Side, SideFrame>
   readonly cite: Record<string, string>
 }
@@ -104,6 +108,23 @@ function wallOrigin(v: unknown, file: string): WallOrigin {
   return { status, readings, chosen, cite }
 }
 
+function drillTolerance(v: unknown, file: string): EnclosureSpec["drill_tolerance_mm"] {
+  if (!isRecord(v)) throw new Error(`${file}: "drill_tolerance_mm" is missing: Tayda states one for the face and one for the sides; it is not defaulted`)
+  return { face: field(v, "face", `${file}: drill_tolerance_mm`), side: field(v, "side", `${file}: drill_tolerance_mm`) }
+}
+
+function generalTolerance(v: unknown, file: string): EnclosureSpec["tolerance"] {
+  if (!isRecord(v) || !isRecord(v["general_mm"])) throw new Error(`${file}: "tolerance" (the datasheet's general tolerance block) is missing; it is not defaulted`)
+  const general: Record<string, number> = {}
+  for (const k of Object.keys(v["general_mm"])) general[k] = field(v["general_mm"], k, `${file}: tolerance.general_mm`)
+  return { general_mm: general, angle_deg: field(v, "angle_deg", `${file}: tolerance`), unspecified_radius_mm: field(v, "unspecified_radius_mm", `${file}: tolerance`) }
+}
+
+function notModelled(v: unknown, file: string): string[] {
+  if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) throw new Error(`${file}: "not_modelled" must list what the model leaves out, as strings`)
+  return v.map(String)
+}
+
 export function loadEnclosureSpec(file: string): EnclosureSpec {
   const r: unknown = JSON.parse(fs.readFileSync(file, "utf8"))
   if (!isRecord(r)) throw new Error(`${file} must be an object`)
@@ -123,10 +144,11 @@ export function loadEnclosureSpec(file: string): EnclosureSpec {
     wall_mm: field(r, "wall_mm", file),
     lid_mm: field(r, "lid_mm", file),
     floor_mm: field(r, "floor_mm", file),
-    inner_radius_mm: field(r, "inner_radius_mm", file),
-    outer_radius_mm: field(r, "outer_radius_mm", file),
     draft_deg: field(r, "draft_deg", file),
     wall_origin: wallOrigin(r["wall_origin"], file),
+    drill_tolerance_mm: drillTolerance(r["drill_tolerance_mm"], file),
+    tolerance: generalTolerance(r["tolerance"], file),
+    not_modelled: notModelled(r["not_modelled"], file),
     sides: {
       A: frame(sides["A"], "sides.A"),
       B: frame(sides["B"], "sides.B"),
@@ -142,7 +164,7 @@ export function loadEnclosureSpec(file: string): EnclosureSpec {
       throw new Error(`${file}: sides.${side}.origin z (${spec.sides[side].origin[2]}) is not the chosen wall_origin reading (${chosenZ}); keep them equal`)
     }
   }
-  for (const key of ["outer", "sides", "wall_mm", "floor_mm", "lid_mm", "inner_radius_mm", "outer_radius_mm", "draft_deg"]) {
+  for (const key of ["outer", "sides", "wall_mm", "floor_mm", "lid_mm", "draft_deg", "tolerance", "drill_tolerance_mm"]) {
     if (cites[key] === undefined) throw new Error(`${file}: cite.${key} is missing; every dimension names its public source`)
   }
   return spec

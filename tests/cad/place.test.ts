@@ -60,12 +60,10 @@ describe("boardPose: the jacks hang the board", () => {
     expect(pose.fits.map((f) => [f.ref, f.side])).toEqual([["JB", "C"], ["JA", "E"]])
   })
 
-  test("the wall_origin reading moves the board with the holes", () => {
+  test("a wall_origin reading the spec does not have is refused", () => {
     const pair = [atY("C", 41.985), atY("E", 41.985)]
     const jacks = [jackOnBoard(jackFp("JA", 120, 50, 180), 10.35, SEATS, 8.14), jackOnBoard(jackFp("JB", 80, 50, 0), 10.35, SEATS, 8.14)]
-    const a = boardPose(spec, pair, jacks, "B", "body-mid").offset[2]
-    const b = boardPose(spec, pair, jacks, "B", "shared-edge").offset[2]
-    expect(b - a).toBeCloseTo(21.85 - 20.5, 9)
+    expect(() => boardPose(spec, pair, jacks, "B", "body-mid")).toThrow(/wall_origin/)
   })
 
   test("jacks that cannot all reach their walls are fitted by least squares, with each jack's residual, never one picked", () => {
