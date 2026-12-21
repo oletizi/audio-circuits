@@ -1,7 +1,10 @@
 /** The datasheet-built models and their cited dimensions. See generated.ts for what each field means. */
 import type { GeneratedModel } from "./generated.ts"
 
-const ALPHA_A = "Taiwan Alpha 16mm Rotary Type, Metal Shaft Series datasheet (alpha-pcb-mount-pot-RV16AF.pdf)"
+// The copy re-read for the tab (fit round 2): Rapid Electronics' 571098_v1, 6 pages, sha256
+// 95660142b0fb10d5d190b0e540d419283a8f2eff7625f375046ef9422425323c; its p.3 and p.6 carry every
+// figure cited below under the same page numbers.
+const ALPHA_A = "Taiwan Alpha 16mm Rotary Type, Metal Shaft Series datasheet (alpha-pcb-mount-pot-RV16AF.pdf; copy read at https://static.rapidonline.com/pdf/571098_v1.pdf)"
 const ALPHA_B = "Taiwan Alpha RV16AF-10-15R1 outline drawing SLH-202-079 (as hosted by Mouser)"
 const DW = "Dailywell 1M Series Miniature Toggle Switches datasheet (Dailywell_10082019_1M Series.pdf)"
 const SULLINS = "Sullins Female Headers .100 in contact centers datasheet (Female_Headers.100_DS.pdf)"
@@ -47,6 +50,11 @@ export const GENERATED: readonly GeneratedModel[] = [
       { name: "body_dia", mm: 16.5, cite: `${ALPHA_A} p.3: Ø16.5` },
       { name: "body_depth", mm: 9.1, cite: `${ALPHA_A} p.3: 9.1 behind the mounting face` },
       { name: "axis_to_terminal_row", mm: 16, cite: `${ALPHA_A} p.3: 16 (side view and PCB hole detail)` },
+      { name: "tab_radius", mm: 7.8, cite: `${ALPHA_A} p.3 RV16AF-41 front view: anti-rotation tab 7.8 from the axis, on the axis's centre line at 90 degrees to the terminal row (the angle is stated by the drawing; the model puts it there)` },
+      { name: "tab_width", mm: 1.2, cite: `${ALPHA_A} p.3 RV16AF-41 front view: tab 1.2 radially` },
+      { name: "tab_height", mm: 2.8, cite: `${ALPHA_A} p.3 RV16AF-41 front view: tab 2.8 across` },
+      { name: "tab_hole_dia", mm: 3, cite: `${ALPHA_A} p.3 RV16AF-41 mounting hole detail: Ø3 +0.2/-0 at 7.8 from the Ø7.5 +0.2/-0 bushing hole, on the tab's side` },
+      { name: "tab_protrusion", mm: 1.2, cite: `MODELLED, not stated: ${ALPHA_A} p.3 draws the tab proud of the mounting face but does not dimension how far; 1.2 is tools/cad/py/gen/alpha_rv16af41_15r1.py TAB_PROUD, listed there as approximate` },
     ],
   },
   {
@@ -66,8 +74,8 @@ export const GENERATED: readonly GeneratedModel[] = [
     ],
     datums: [
       { name: "bushing_dia", mm: 6.35, cite: `${DW} p.3: 1/4-40 UNS-2A (0.25 in major diameter)` },
-      { name: "bushing_major_max", mm: 6.327, cite: `${DW} p.3 states 1/4-40 UNS-2A; its class 2A major diameter is 0.2491 in max (0.2440 in min): NBS Handbook H28 (1969) Part I, Table 3.1 "Selected combinations, Unified special screw threads, UNS", row .250-40 2A (https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook28-1969p1.pdf, PDF page 95); H28 is the US government's publication of the Unified system that ASME B1.1 now carries` },
-      { name: "bushing_major_min", mm: 6.198, cite: `${DW} p.3 1/4-40 UNS-2A: 0.2440 in min major diameter, NBS Handbook H28 (1969) Part I, Table 3.1, row .250-40 2A (PDF page 95)` },
+      { name: "bushing_major_max", mm: 6.32714, cite: `${DW} p.3 states 1/4-40 UNS-2A; its class 2A major diameter is 0.2491 in max (0.2440 in min), converted exactly (x 25.4, not rounded: rounding a maximum down would credit play the hole does not have): NBS Handbook H28 (1969) Part I, Table 3.1 "Selected combinations, Unified special screw threads, UNS", row .250-40 2A (https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook28-1969p1.pdf, PDF page 95); H28 is the US government's publication of the Unified system that ASME B1.1 now carries` },
+      { name: "bushing_major_min", mm: 6.1976, cite: `${DW} p.3 1/4-40 UNS-2A: 0.2440 in min major diameter, converted exactly (x 25.4, not rounded), NBS Handbook H28 (1969) Part I, Table 3.1, row .250-40 2A (PDF page 95)` },
       { name: "thread_len", mm: 8.89, cite: `${DW} p.1 B1: 8.89 high, and p.3` },
       { name: "nut_thk", mm: 1.57, cite: `${DW} p.10 hardware: 1/4 nut MNU-1M01A, .062 in` },
       { name: "nut_across_flats", mm: 7.92, cite: `${DW} p.10 hardware: 1/4 nut, .312 in` },

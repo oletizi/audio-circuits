@@ -7,14 +7,17 @@ the leads narrow at), +Z up the shaft, model +Y = footprint -Y. The terminal row
 model Y = -16, terminals 1-2-3 at X = -5, 0, +5.
 
 Sources, all Taiwan Alpha Electronic Co. public documents:
-  [A] "16mm Rotary Type, Metal Shaft Series" datasheet (alpha-pcb-mount-pot-RV16AF.pdf).
+  [A] "16mm Rotary Type, Metal Shaft Series" datasheet (alpha-pcb-mount-pot-RV16AF.pdf); a copy
+      with the same page numbers: https://static.rapidonline.com/pdf/571098_v1.pdf (Rapid 571098_v1).
   [B] RV16AF-10-15R1 outline drawing SLH-202-079 (Alpha, as hosted by Mouser), p.2.
 
 EXACT (stated by the datasheet):
   [A] p.3, RV16AF-41 outline: seating plane to bushing mounting face 10.7; shaft axis to
       terminal row 16; lead tail 5 beyond the seating plane; lead thickness 0.5; terminal
       pitch 5; can diameter 16.5, 9.1 deep behind the mounting face; bushing M7x0.75, 6.5
-      long; anti-rotation tab 7.8 from the axis, 1.2 x 2.8 in section.
+      long; anti-rotation tab 7.8 from the axis, 1.2 x 2.8 in section, on the axis's centre
+      line at 90 degrees to the terminal row (front view; the mounting hole detail puts its
+      Ø3 hole there too).
   [A] p.6, R1 shaft type, order code 15R1: shaft diameter 6.35, length L = 15 from the
       mounting face.
 APPROXIMATE (cosmetic or not stated):

@@ -6,6 +6,7 @@ import { readFootprints, readForkBoard } from "../../tools/cad/board.ts"
 import { defaultEnclosureSpecPath, loadEnclosureSpec } from "../../tools/cad/enclosure.ts"
 import { repoRoot } from "../../tools/cad/env.ts"
 import { judge, loadEnclosureRules, measureOverlaps, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
+import { datumOf } from "../../tools/cad/fit-checks.ts"
 import { minimaxFit } from "../../tools/cad/fit-face.ts"
 import { measureFit, resultsTable } from "../../tools/cad/fit-run.ts"
 import { loadPartSet } from "../../tools/cad/part-set.ts"
@@ -94,6 +95,41 @@ describe("judge: limits are published tolerance stack-ups or owner-set values, n
   test('a check with no limit judges "no limit"', () => {
     const m: FitMeasurement = { check: 5, subject: "J4 axis to hole axis", measured_mm: 2, unit: "deg", note: "", limit: null }
     expect(judge([m], NO_RULES)[0]?.verdict).toBe("no limit")
+  })
+
+  test('a row that only the owner can settle judges "owner decision", stating every option and its consequence, and is counted on its own', () => {
+    const m: FitMeasurement = {
+      check: 1,
+      subject: "POT1 x enclosure-body",
+      measured_mm: 4.032,
+      unit: "mm3",
+      note: "",
+      hole: 3,
+      overlap: { a: "POT1", b: "enclosure-body", volume_mm3: 4.032 },
+      ownerDecision: {
+        question: "the anti-rotation tab meets the face",
+        options: [
+          { choice: "drill a tab hole", consequence: "the pot seats on the face" },
+          { choice: "keep the tab, no hole", consequence: "the pot sits 1.2 lower" },
+        ],
+      },
+    }
+    const [r] = judge([m], NO_RULES)
+    if (r === undefined) throw new Error("judge returned no row")
+    expect(r.verdict).toBe("owner decision")
+    expect(r.limitSource).toContain("drill a tab hole")
+    expect(r.limitSource).toContain("the pot sits 1.2 lower")
+    expect(r.options?.length).toBe(2)
+    const table = resultsTable([r, ...judge([clearance(0.5, [])], NO_RULES)])
+    expect(table).toContain("2 rows: 1 pass, 0 fail, 0 not run, 0 no limit, 0 provisional, 1 owner decision")
+    const one: FitMeasurement = { ...m, ownerDecision: { question: "q", options: [{ choice: "only", consequence: "c" }] } }
+    expect(() => judge([one], NO_RULES)).toThrow(/at least two options/)
+  })
+
+  test("the toggle's thread limits are the inch figures converted exactly, never rounded the unsafe way", () => {
+    // a maximum major diameter rounded down would claim more play than the hole has
+    expect(datumOf("dailywell-1ms3t2b1m1", "bushing_major_max")).toBeGreaterThanOrEqual(0.2491 * 25.4 - 1e-12)
+    expect(datumOf("dailywell-1ms3t2b1m1", "bushing_major_min")).toBeLessThanOrEqual(0.244 * 25.4 + 1e-12)
   })
 
   test('a measurement that could not be taken judges "not run", naming why', () => {
@@ -190,6 +226,27 @@ describe("the fit checks on the Digi-Key part set", () => {
       const spacing = results.filter((r) => r.check === 2 && r.subject.startsWith("template spacing"))
       expect(spacing.some((r) => Math.abs((r.measured_mm ?? 0) - 0.254) < 0.002)).toBe(true)
       expect(spacing.some((r) => Math.abs((r.measured_mm ?? 0) - 0.161) < 0.002)).toBe(true)
+      // the pair that binds: toggle against toggle across the two toggle rows (the smallest play)
+      const toggles = spacing.find((r) => r.subject.includes("SW3") && r.subject.includes("SW1") && !r.subject.includes("POT"))
+      expect(toggles?.measured_mm ?? 0).toBeCloseTo(0.286, 2)
+      expect(toggles?.verdict).toBe("no limit")
+      // the toggles' graze on the face points at the spacing finding
+      for (const s of ["SW1 x enclosure-body", "SW2 x enclosure-body", "SW3 x enclosure-body"]) expect(row(s).note).toContain("template spacing")
+      // the pots' anti-rotation tab meets the face: an owner decision, not a collision on a hole that is fine
+      for (const p of ["POT1", "POT2", "POT3", "POT4", "POT5", "POT6"]) {
+        const r = row(`${p} x enclosure-body`)
+        expect(r.verdict).toBe("owner decision")
+        expect(r.subject).toContain("anti-rotation tab")
+        expect(r.hole).toBe(a.faceHoles[p])
+        expect(r.options?.length).toBeGreaterThanOrEqual(3)
+        expect(r.limitSource).toContain("Ø3")
+        expect(r.limitSource).toMatch(/4\.2 to 3 /)
+        // the tab hole's place against the side wall, stated for each pot
+        expect(r.limitSource).toMatch(/(inside|past) the side wall's inner face/)
+        expect(r.note).toContain("static.rapidonline.com")
+        expect(r.note).toMatch(/angle .*stated by the datasheet/)
+        expect(r.note).toContain("tab protrusion: MODELLED, not stated")
+      }
       // the jack rows carry side drilling and the offset the face parts impose
       expect(row("J4 axis to hole 15").limitSource).toContain("tayda-drill-position-side")
       expect(row("J4 axis to hole 15").note).toContain("face-part fit")
@@ -198,7 +255,10 @@ describe("the fit checks on the Digi-Key part set", () => {
       for (const f of a.pose.fits) {
         const premise = results.find((r) => r.check === 5 && r.hole === f.hole && r.subject.includes("premise"))
         expect(premise?.measured_mm ?? 0).toBeGreaterThan(3.5)
-        expect(premise?.verdict).toBe("fail")
+        // a finding on the design, not on the hole: no change to the hole takes it up
+        expect(premise?.verdict).toBe("no limit")
+        expect(premise?.note).toContain("no change to hole")
+        expect(premise?.note).toContain("How the board sits")
         expect(results.some((r) => r.check === 5 && r.hole === f.hole && r.subject.includes("thread engagement"))).toBe(true)
       }
       // published thread limits replace ISO 2768 on bushing diameters
@@ -212,8 +272,9 @@ describe("the fit checks on the Digi-Key part set", () => {
       const table = resultsTable(results)
       const passes = results.filter((r) => r.verdict === "pass").length
       const provisional = results.filter((r) => r.verdict === "provisional").length
+      const owner = results.filter((r) => r.verdict === "owner decision").length
       expect(table).toContain(`${results.length} rows: ${passes} pass,`)
-      expect(table).toContain(`${provisional} provisional`)
+      expect(table).toContain(`${provisional} provisional, ${owner} owner decision`)
     },
     { timeout: 600_000 },
   )

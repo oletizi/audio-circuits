@@ -16,6 +16,9 @@
  *   row that already fails on its known contributors fails, and says what is still missing;
  *   likewise an "at least" row with a missing minimum fails when it fails for a minimum of 0.
  * - No limit at all: "no limit". A measurement that could not be taken: "not run".
+ * - A row only the owner can settle (no change to its hole cures it, and each way of building
+ *   it has a stated consequence): "owner decision", with every option and its consequence;
+ *   never a pass and never a fail, and counted on its own.
  * - Overlaps (check 1) pass only when enclosure.json allows that pair and the volume is within
  *   its max_mm3. Until the owner confirms the list, or while the entry that allows it is only
  *   PROPOSED, an overlap within its allowance is "provisional": neither pass nor fail, and
@@ -53,12 +56,29 @@ export interface FitMeasurement {
   /** The measurement could not be taken, and why (a missing datum, named). */
   notRun?: string
   overlap?: { a: string; b: string; volume_mm3: number }
+  /**
+   * A row only the owner can settle: no change to the hole cures or condemns it, and each way of
+   * building it has a stated consequence. Judged "owner decision", never pass and never fail.
+   */
+  ownerDecision?: OwnerDecision
+}
+
+export interface OwnerOption {
+  readonly choice: string
+  readonly consequence: string
+}
+
+export interface OwnerDecision {
+  readonly question: string
+  readonly options: readonly OwnerOption[]
 }
 
 export interface FitResult extends FitMeasurement {
   limit_mm: number | null
   limitSource: string
-  verdict: "pass" | "fail" | "no limit" | "not run" | "provisional"
+  verdict: "pass" | "fail" | "no limit" | "not run" | "provisional" | "owner decision"
+  /** The owner's options, on an "owner decision" row. */
+  options?: readonly OwnerOption[]
 }
 
 export interface AllowedOverlap {
@@ -135,6 +155,12 @@ function round9(n: number): number {
 
 function judgeOne(m: FitMeasurement, rules: EnclosureRules): FitResult {
   if (m.notRun !== undefined) return { ...m, limit_mm: null, limitSource: `not run: ${m.notRun}`, verdict: "not run" }
+  if (m.ownerDecision !== undefined) {
+    const d = m.ownerDecision
+    if (d.options.length < 2) throw new Error(`${m.subject}: an owner decision needs at least two options, each with its consequence; one option is not a choice`)
+    const opts = d.options.map((o, i) => `(${i + 1}) ${o.choice}: ${o.consequence}`)
+    return { ...m, limit_mm: null, limitSource: `OWNER DECISION: ${d.question} | ${opts.join(" | ")}`, verdict: "owner decision", options: d.options }
+  }
   if (m.overlap !== undefined) return judgeOverlap(m, m.overlap, rules)
   if (m.limit === undefined || m.limit === null) return { ...m, limit_mm: null, limitSource: "no published or owner-set limit", verdict: "no limit" }
   if (m.measured_mm === null) return { ...m, limit_mm: null, limitSource: "not run: nothing was measured", verdict: "not run" }

@@ -25,7 +25,7 @@ import { TEMPLATE, type Assembly } from "./assemble.ts"
 import { boardThickness, footprintOf, readFootprints, readForkBoard, type BoardFootprint } from "./board.ts"
 import { defaultEnclosureSpecPath, loadEnclosureSpec, placeHole, type EnclosureSpec } from "./enclosure.ts"
 import { repoRoot } from "./env.ts"
-import { overlapRows, type FitMeasurement, type Geometry } from "./fit.ts"
+import { overlapRows, type FitMeasurement, type Geometry, type Limit } from "./fit.ts"
 import { GENERATED } from "./generated.ts"
 import { PANEL_PARTS, panelDatum } from "./panel-parts.ts"
 import type { PartSet } from "./part-set.ts"
@@ -228,25 +228,37 @@ export function check3(c: Ctx): FitMeasurement[] {
   return rows
 }
 
+/** Check 4's measure for a face part: thread beyond the face with its mounting face on the face's inner surface, and the limit it is held to. */
+export function threadReach(c: BaseCtx, model: string): { measured: number; thread: number; limit: Limit } | { missing: string } {
+  const t = datumOf(model, "thread_len")
+  const nut = datumOf(model, "nut_thk")
+  const washer = datumOf(model, "washer_thk")
+  if (typeof t !== "number") return t
+  if (typeof nut !== "number") return nut
+  if (typeof washer !== "number") return washer
+  return {
+    measured: r3(t - c.spec.floor_mm),
+    thread: t,
+    limit: { kind: "at least", value_mm: r3(nut + washer), valueSource: `nut ${nut} (${datumCite(model, "nut_thk")}) plus washer ${washer} (${datumCite(model, "washer_thk")})`, stack: ["a5165-general-0.0", `iso2768m:${t}`, `iso2768m:${nut}`, `iso2768m:${washer}`] },
+  }
+}
+
 export function check4(c: Ctx): FitMeasurement[] {
   const rows: FitMeasurement[] = []
   const wall = c.spec.floor_mm
   for (const p of faceParts(c)) {
     if (panelAt(c, p.line) !== undefined) continue
-    const t = datumOf(p.model, "thread_len")
-    const nut = datumOf(p.model, "nut_thk")
-    const washer = datumOf(p.model, "washer_thk")
     const base = { check: 4 as const, subject: `${p.ref} thread beyond the face (hole ${p.line})`, unit: "mm" as const, hole: p.line }
-    if (typeof t !== "number" || typeof nut !== "number" || typeof washer !== "number") {
-      const absent = [t, nut, washer].find((d): d is { missing: string } => typeof d !== "number")
-      rows.push({ ...base, measured_mm: null, note: "", notRun: absent?.missing ?? "a thread-reach datum is missing" })
+    const r = threadReach(c, p.model)
+    if ("missing" in r) {
+      rows.push({ ...base, measured_mm: null, note: "", notRun: r.missing })
       continue
     }
     rows.push({
       ...base,
-      measured_mm: r3(t - wall),
-      note: `thread length ${t} minus the face's ${wall} wall (A-5165 M), with the mounting face on the face's inner surface (check 6); lengths, not thread diameters, so ISO 2768-m applies where the datasheet states no tolerance`,
-      limit: { kind: "at least", value_mm: r3(nut + washer), valueSource: `nut ${nut} (${datumCite(p.model, "nut_thk")}) plus washer ${washer} (${datumCite(p.model, "washer_thk")})`, stack: ["a5165-general-0.0", `iso2768m:${t}`, `iso2768m:${nut}`, `iso2768m:${washer}`] },
+      measured_mm: r.measured,
+      note: `thread length ${r.thread} minus the face's ${wall} wall (A-5165 M), with the mounting face on the face's inner surface (check 6); lengths, not thread diameters, so ISO 2768-m applies where the datasheet states no tolerance`,
+      limit: r.limit,
     })
   }
   for (const p of c.set.panel) {
@@ -260,8 +272,9 @@ export function check4(c: Ctx): FitMeasurement[] {
 
 /**
  * Check 5. The design's premise ("How the board sits": each jack's front face bears on its side
- * wall's inner face) is reported against what the model measures; it cannot hold on both sides
- * at once, and Neutrik's 11.4 cut-out (smaller than the 12.5 hole) means the nose enters the
+ * wall's inner face) is reported against what the model measures, as a finding row with no limit:
+ * it cannot hold on both sides at once, and no change to the side hole takes the gap up, so a
+ * fail stamped on the hole would condemn a hole no edit can cure. Neutrik's 11.4 cut-out (smaller than the 12.5 hole) means the nose enters the
  * hole, so the board hangs between the ferrule heads in tension. Thread engagement is judged in
  * that state, at the board's face-part fit.
  */
@@ -288,8 +301,8 @@ export function check5(c: Ctx): FitMeasurement[] {
       measured_mm: r3(gap),
       unit: "mm",
       hole: f.hole,
-      note: `at the face-part fit (board offset X ${r3(c.fit.t[0])} from the jack-centred pose) the body front is ${r3(gap)} short of the inner face; every jack is about as far short on the opposite wall at the same time, so the premise cannot hold on both sides at once: the board hangs between the four ferrule heads in tension, and the nose (Neutrik's cut-out ${cut} is smaller than the ${hole(c, f.hole).dia} hole) enters the hole when drawn in`,
-      limit: { kind: "at most", value_mm: 0, valueSource: "the design's premise (spec, 'How the board sits'): each jack's front face bears on its side wall's inner face", stack: [] },
+      note: `FINDING on the design's premise, not on the hole: hole ${f.hole} is context only, and no change to hole ${f.hole} (its size or its position) takes this gap up, which is set by the cavity's width against the board's jack-to-jack span. The premise (design spec docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md, "How the board sits": each jack's front face bears on its side wall's inner face) is recorded there as measured not to hold (commit 48756acb), with the owner's questions: whether his builds sit this way, and whether he tightens the jacks first. At the face-part fit (board offset X ${r3(c.fit.t[0])} from the jack-centred pose) the body front is ${r3(gap)} short of the inner face; every jack is about as far short on the opposite wall at the same time, so the premise cannot hold on both sides at once: the board hangs between the four ferrule heads in tension, and the nose (Neutrik's cut-out ${cut} is smaller than the ${hole(c, f.hole).dia} hole) enters the hole when drawn in`,
+      limit: null,
     })
     const noseGap = gap - nose
     const engagement = typeof shank === "number" ? shank - wallAlong - noseGap : null

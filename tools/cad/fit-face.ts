@@ -103,33 +103,62 @@ function faceRows(c: Ctx): FitMeasurement[] {
  * and that of a reference-row part, i.e. the largest pairwise disagreement between template
  * spacing and board spacing, and names the pair.
  */
+interface Spaced {
+  readonly line: number
+  readonly ref: string
+  readonly model: string
+  readonly err: number
+  readonly holeY: number
+  readonly axisY: number
+}
+
+function spacingRow(row: readonly Spaced[], from: readonly Spaced[], kind: string): FitMeasurement {
+  const pairs = row.flatMap((x) => from.map((y) => ({ x, y, d: Math.abs(x.err - y.err) })))
+  const worst = pairs.sort((a, b) => b.d - a.d)[0]
+  if (worst === undefined) throw new Error("a spacing comparison with no parts on one side")
+  const template = Math.abs(worst.x.holeY - worst.y.holeY)
+  const board = Math.abs(worst.x.axisY - worst.y.axisY)
+  return {
+    check: 2,
+    subject: `template spacing: holes ${row.map((x) => x.line).join(", ")} (${row.map((x) => x.ref).join(", ")}) from holes ${from.map((x) => x.line).join(", ")} (${from.map((x) => x.ref).join(", ")})${kind}`,
+    measured_mm: r3(worst.d),
+    unit: "mm",
+    hole: worst.x.line,
+    note: `largest pair: ${worst.x.ref} (hole ${worst.x.line}) and ${worst.y.ref} (hole ${worst.y.line}): the template puts their holes ${r3(template)} apart along the enclosure's length, the board puts their axes ${r3(board)} apart (enclosure frame); a disagreement no board offset can take up, so it is a finding on the template, with no limit of its own (the parts' rows above judge its effect)`,
+    limit: null,
+  }
+}
+
+/**
+ * Rows against the reference row, then the same part across two other rows: parts of one kind
+ * share one play, so where two rows of the same part disagree with the board that pair binds the
+ * fit (the toggles: the smallest play of all), and it is reported on its own.
+ */
 function spacingRows(c: Ctx): FitMeasurement[] {
-  const rows = new Map<number, { line: number; ref: string; err: number; holeY: number; axisY: number }[]>()
+  const rows = new Map<number, Spaced[]>()
   for (const p of faceParts(c)) {
     const h = hole(c, p.line)
     const holeY = placeHole(c.spec, h).origin[1]
     const axisY = axisXY(c, p)[1]
-    rows.set(h.y, [...(rows.get(h.y) ?? []), { line: p.line, ref: p.ref, err: axisY - holeY, holeY, axisY }])
+    rows.set(h.y, [...(rows.get(h.y) ?? []), { line: p.line, ref: p.ref, model: p.model, err: axisY - holeY, holeY, axisY }])
   }
-  const list = [...rows.entries()].sort((a, b) => b[1].length - a[1].length || b[0] - a[0])
-  const refRow = list[0]?.[1]
+  const list = [...rows.entries()].sort((a, b) => b[1].length - a[1].length || b[0] - a[0]).map(([, r]) => r)
+  const refRow = list[0]
   if (refRow === undefined) return []
-  return list.slice(1).map(([, row]) => {
-    const pairs = row.flatMap((x) => refRow.map((y) => ({ x, y, d: Math.abs(x.err - y.err) })))
-    const worst = pairs.sort((a, b) => b.d - a.d)[0]
-    if (worst === undefined) throw new Error("a row of face holes with no parts")
-    const template = Math.abs(worst.x.holeY - worst.y.holeY)
-    const board = Math.abs(worst.x.axisY - worst.y.axisY)
-    return {
-      check: 2 as const,
-      subject: `template spacing: holes ${row.map((x) => x.line).join(", ")} (${row.map((x) => x.ref).join(", ")}) from holes ${refRow.map((x) => x.line).join(", ")} (${refRow.map((x) => x.ref).join(", ")})`,
-      measured_mm: r3(worst.d),
-      unit: "mm" as const,
-      hole: worst.x.line,
-      note: `largest pair: ${worst.x.ref} (hole ${worst.x.line}) and ${worst.y.ref} (hole ${worst.y.line}): the template puts their holes ${r3(template)} apart along the enclosure's length, the board puts their axes ${r3(board)} apart (enclosure frame); a disagreement no board offset can take up, so it is a finding on the template, with no limit of its own (the parts' rows above judge its effect)`,
-      limit: null,
+  const others = list.slice(1)
+  const out = others.map((row) => spacingRow(row, refRow, ""))
+  for (let i = 0; i < others.length; i++) {
+    for (let j = i + 1; j < others.length; j++) {
+      const a = others[i] ?? []
+      const b = others[j] ?? []
+      for (const model of new Set(a.map((x) => x.model))) {
+        const sa = a.filter((x) => x.model === model)
+        const sb = b.filter((x) => x.model === model)
+        if (sb.length > 0) out.push(spacingRow(sa, sb, `, the same part (${model}) in both rows`))
+      }
     }
-  })
+  }
+  return out
 }
 
 function jackRows(c: Ctx): FitMeasurement[] {
