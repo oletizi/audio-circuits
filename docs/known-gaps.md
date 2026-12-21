@@ -5677,7 +5677,15 @@ above the face to take the top one. The owner's preference between the two:
 So the pots seated on their pin shoulders with a nut below the face and a nut
 on top is the build to aim for; the fit tool reports whether there is room for
 it, and what board height (set by the side holes) would make room, rather than
-choosing the other way for him. More generally: no pose, allowance, rise, offset or substitution in the
+choosing the other way for him. And, shown the pot model, on the jack pins
+that reach POT1's and POT3's cases when those pots sit on their shoulders:
+
+> *"The pot end pins should have enough vertical freedom for the pot to be elevated clear of the jack pins--as long as there's enough room under the case for them to be so elevated"*
+
+So a pot may be lifted on its pin tips to clear what is under it; the tool
+reports, per pot, the lift that clearance needs, whether the pins and the face
+leave room for it, and which way of holding the pot (G355 above) still fits at
+that lift. More generally: no pose, allowance, rise, offset or substitution in the
 model may make a part fit that would not fit when assembled. Where the model
 must depart from the parts as designed, the departure is stated in the report
 with its source, and a departure that hides a mismatch is a defect in the tool.
