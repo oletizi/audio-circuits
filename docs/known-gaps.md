@@ -5692,7 +5692,15 @@ that lift. And the same day:
 So clipping a jack's leads is an assembly step the owner accepts: where a
 jack's leads reach a pot, the tool states the length they must be clipped to
 (and that it must be done before the pot is fitted, if the pot then covers
-them), as a build step rather than a failure. More generally: no pose, allowance, rise, offset or substitution in the
+them), as a build step rather than a failure. Then, the same day, setting both
+aside:
+
+> *"Don't worry about clipping the leads or the lower nut. The lower nut is not a requirement."*
+
+So the tool neither aims for the two-nut build nor computes clip lengths or a
+board-height window for it: a control fits if any way of holding it fits (body
+on the face with one nut, or two nuts), and the tool reports which. More
+generally: no pose, allowance, rise, offset or substitution in the
 model may make a part fit that would not fit when assembled. Where the model
 must depart from the parts as designed, the departure is stated in the report
 with its source, and a departure that hides a mismatch is a defect in the tool.
