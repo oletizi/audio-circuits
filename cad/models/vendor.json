@@ -26,7 +26,8 @@
       { "name": "washer_thk", "mm": 1.2, "cite": "Neutrik drawing ST-NMJ6HCD2, exploded side view: 1.2 [.047] on the thin plates between ferrule and body" },
       { "name": "nut_across_flats", "mm": 11, "cite": "Neutrik drawing ST-NMJ6HCD2, front view: A/F 11 [.44]" },
       { "name": "hole_dia_recommended", "mm": 11.4, "cite": "Neutrik drawing ST-NMJ6HCD2, 'Panel cut out (rear side)': diameter 11.4 [.449]; product page lists chassis shape 11.4 mm" },
-      { "name": "pcb_hole_dia", "mm": 1.4, "cite": "Neutrik drawing ST-NMJ6HCD2, PCB layout: diameter 1.4 [.055]" }
+      { "name": "pcb_hole_dia", "mm": 1.4, "cite": "Neutrik drawing ST-NMJ6HCD2, PCB layout: diameter 1.4 [.055]" },
+      { "name": "front_face_from_pin_centre", "mm": 10.35, "cite": "Neutrik's STEP (this entry's url), measured: body front face 10.35 ahead of the middle pin row (rows 4.00, 10.35, 16.70 behind the face, pitch 6.35 as the drawing's PCB layout); the fork's NEUTRIK_NMJ6HCD2 footprint F.SilkS outline ends at the same 10.35. Held to the STEP by tests/cad/place.test.ts" }
     ]
   },
   {

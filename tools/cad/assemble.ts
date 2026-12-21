@@ -24,8 +24,8 @@ import { repoRoot, runCadJson } from "./env.ts"
 import { GENERATED, generatedStepPath } from "./generated.ts"
 import { loadPartSet, type PartSet } from "./part-set.ts"
 import { PANEL_PARTS } from "./panel-parts.ts"
-import { applyPose, boardPose, faceHoleAt, jackOnBoard, modelOriginOnBoard, mountingSide, PLACEMENTS, stackedPose, type BoardPose } from "./place.ts"
-import { parseTaydaTemplate, type TemplateHole } from "./template.ts"
+import { boardPose, facePlacement, jackOnBoard, placementFor, stackedPose, type BoardPose, type MissedHole } from "./place.ts"
+import { parseTaydaTemplate } from "./template.ts"
 import { loadVendorManifest } from "./vendor.ts"
 
 export const TEMPLATE = "docs/soundsketch/drill/tayda-125B-soundsketch.txt"
@@ -41,13 +41,15 @@ export interface Assembly {
   readonly step: string
   readonly bodies: Body[]
   readonly unmodelled: string[]
-  readonly layerOverrides: string[]
+  readonly layerOverrides: readonly string[]
   readonly forkCommit: string
   readonly faceSide: Layer
   readonly seats: Readonly<Record<Layer, number>>
   readonly pose: BoardPose
   /** Reference -> the face hole (template line) its axis passes through. */
   readonly faceHoles: Readonly<Record<string, number>>
+  /** Through-face parts whose axis falls in no face hole: listed with the nearest hole, still turned to the face side. */
+  readonly missedHoles: readonly MissedHole[]
   readonly reading: string
 }
 
@@ -147,28 +149,15 @@ export function assemble(set: PartSet, out: string, opts: AssembleOptions = {}):
   const jacks = Object.entries(set.board).filter(([, e]) => e.model === JACK).map(([ref]) => footprintOf(fps, ref))
   const seats = measureSeats(work, applyModels(pcbText, set, { modelDir, flips: {} }), [...jacks, ...pots].map((f) => ({ ref: f.ref, layer: f.layer })))
 
-  const frontX = PLACEMENTS[JACK]?.transform.offset[0]
-  if (frontX === undefined) throw new Error(`no placement for ${JACK}`)
+  const frontX = datum(JACK, "front_face_from_pin_centre")
   const jackHoles = holes.filter((h) => h.side === "C" || h.side === "E")
   const pose = boardPose(spec, jackHoles, jacks.map((fp) => jackOnBoard(fp, frontX, seats, datum(JACK, "axis_height"))), faceSide, reading)
 
-  const faceHoles: Record<string, number> = {}
-  const layerOverrides: string[] = []
-  const flips: Record<string, number> = {}
-  for (const [ref, e] of Object.entries(set.board)) {
-    const p = PLACEMENTS[e.model]
-    if (e.source === "kicad" || p === undefined || e.model === JACK) continue
-    const fp = footprintOf(fps, ref)
-    const [bx, by] = modelOriginOnBoard(fp, p.transform)
-    const at = applyPose(pose, [bx, by, 0])
-    const hole: TemplateHole | null = faceHoleAt(spec, holes, at[0], at[1])
-    if (hole !== null) faceHoles[ref] = hole.line
-    const m = mountingSide(ref, fp.layer, hole, faceSide)
-    if (m.differsFromLayer) {
-      layerOverrides.push(ref)
-      flips[ref] = seats.F - seats.B
-    }
-  }
+  const faceParts = Object.entries(set.board)
+    .filter(([, e]) => e.source !== "kicad")
+    .map(([ref, e]) => ({ fp: footprintOf(fps, ref), placement: placementFor(e.model, footprintOf(fps, ref).footprint, ref) }))
+  const { faceHoles, missedHoles, layerOverrides } = facePlacement(spec, holes, pose, faceParts, faceSide)
+  const flips: Record<string, number> = Object.fromEntries(layerOverrides.map((ref) => [ref, seats.F - seats.B]))
 
   const applied = applyModels(pcbText, set, { modelDir, flips })
   const pcb = writeCopy(path.join(out, "render"), applied)
@@ -209,7 +198,7 @@ export function assemble(set: PartSet, out: string, opts: AssembleOptions = {}):
   const lost = Object.keys(applied.transforms).filter((r) => !placed.has(r))
   if (lost.length > 0) throw new Error(`the assembly lost bodies the render copy names: ${lost.join(", ")}`)
   if (forkCommit() !== commit) throw new Error("the SoundSketch fork moved while the assembly was built")
-  return { step, bodies, unmodelled, layerOverrides, forkCommit: commit, faceSide, seats, pose, faceHoles, reading }
+  return { step, bodies, unmodelled, layerOverrides, forkCommit: commit, faceSide, seats, pose, faceHoles, missedHoles, reading }
 }
 
 /** The top-level body names of an assembly STEP, read back from the file. */
@@ -230,6 +219,9 @@ function main(argv: readonly string[]): void {
   const set = loadPartSet(file, fps.map((f) => f.ref), holes)
   const a = assemble(set, path.join(repoRoot(), "build", "soundsketch-enclosure", set.name), reading === undefined ? {} : { reading })
   console.log(JSON.stringify({ ...a, bodies: a.bodies.map((b) => b.name) }, null, 2))
+  for (const m of a.missedHoles) {
+    console.log(`MISSED HOLE: ${m.ref} goes through the face but its axis is in no face hole; nearest is template line ${m.nearestHole}, ${m.distanceMm.toFixed(3)} mm away`)
+  }
 }
 
 if (import.meta.main) main(process.argv.slice(2))

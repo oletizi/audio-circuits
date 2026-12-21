@@ -11,6 +11,7 @@ import { repoRoot } from "../../tools/cad/env.ts"
 import { loadPartSet, type PartSet } from "../../tools/cad/part-set.ts"
 import { applyPose, modelOriginOnBoard, PLACEMENTS } from "../../tools/cad/place.ts"
 import { parseTaydaTemplate } from "../../tools/cad/template.ts"
+import { loadVendorManifest } from "../../tools/cad/vendor.ts"
 import { tmpDir } from "./fixtures.ts"
 
 const T = 600_000
@@ -128,8 +129,11 @@ describe("assemble: the Digi-Key set in the drilled 125B", () => {
   test("the toggles are turned to the face side and listed; the face parts find their holes", () => {
     const a = run()
     expect(a.faceSide).toBe("B")
-    expect(a.layerOverrides.sort()).toEqual(["SW1", "SW2", "SW3"])
+    expect([...a.layerOverrides].sort()).toEqual(["SW1", "SW2", "SW3"])
     for (const r of ["POT1", "POT2", "POT3", "POT4", "POT5", "POT6", "SW1", "SW2", "SW3", "LED1", "LED2"]) expect(a.faceHoles[r]).toBeDefined()
+    expect(a.faceHoles["LED1"]).toBe(9)
+    expect(a.faceHoles["LED2"]).toBe(10)
+    expect(a.missedHoles).toEqual([])
   }, T)
 
   test("each pot's shaft is on its face hole's axis and points out through the face; each toggle's bushing faces the face", () => {
@@ -158,12 +162,15 @@ describe("assemble: the Digi-Key set in the drilled 125B", () => {
     }
   }, T)
 
-  test("the jacks hang the board: four fits, each with its residual, the board's F face 8.14 above the jack axes", () => {
+  test("the jacks hang the board: J4/J5 on side C, J2/J9 on side E, each with its residual, the board's F face axis_height above the jack axes", () => {
     const a = run()
-    expect(a.pose.fits.map((f) => f.ref).sort()).toEqual(["J2", "J4", "J5", "J9"])
+    const side = Object.fromEntries(a.pose.fits.map((f) => [f.ref, f.side]))
+    expect(side).toEqual({ J4: "C", J5: "C", J2: "E", J9: "E" })
     const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
     const axisZ = placeHole(spec, holes.find((h) => h.side === "C")!).origin[2]
-    expect(a.pose.offset[2] - a.seats.F).toBeCloseTo(axisZ + 8.14, 6)
+    const axis = loadVendorManifest().find((m) => m.name === "neutrik-nmj6hcd2")?.datums.find((d) => d.name === "axis_height")?.mm
+    if (axis === undefined) throw new Error("neutrik-nmj6hcd2 has no axis_height datum in cad/models/vendor.json")
+    expect(a.pose.offset[2] - a.seats.F).toBeCloseTo(axisZ + axis, 6)
     for (const f of a.pose.fits) for (const r of f.residual) expect(Number.isFinite(r)).toBe(true)
   }, T)
 })

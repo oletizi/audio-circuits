@@ -2,16 +2,25 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import { readFootprints, readForkBoard, type BoardFootprint } from "../../tools/cad/board.ts"
-import { defaultEnclosureSpecPath, loadEnclosureSpec, placeHole } from "../../tools/cad/enclosure.ts"
+import { buildEnclosure, defaultEnclosureSpecPath, loadEnclosureSpec, materialAlong, placeHole, type Ray } from "../../tools/cad/enclosure.ts"
 import { repoRoot } from "../../tools/cad/env.ts"
 import { runGeometry } from "../../tools/cad/geometry.ts"
-import { applyPose, boardPose, faceHoleAt, innerHalfWidth, jackOnBoard, modelOriginOnBoard, mountingSide, PLACEMENTS, stackedPose } from "../../tools/cad/place.ts"
+import { applyPose, boardPose, faceHoleAt, facePlacement, innerHalfWidth, jackOnBoard, modelOriginOnBoard, mountingSide, PLACEMENTS, stackedPose, type BoardPose } from "../../tools/cad/place.ts"
 import { parseTaydaTemplate, type TemplateHole } from "../../tools/cad/template.ts"
-import { vendorModelPath } from "../../tools/cad/vendor.ts"
+import { loadVendorManifest, vendorModelPath } from "../../tools/cad/vendor.ts"
+import { tmpDir } from "./fixtures.ts"
 
 const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
 const holes = parseTaydaTemplate(fs.readFileSync(path.join(repoRoot(), "docs/soundsketch/drill/tayda-125B-soundsketch.txt"), "utf8"))
 const SEATS = { F: 1.6, B: 0 }
+
+function jackDatum(name: string): number {
+  const d = loadVendorManifest().find((m) => m.name === "neutrik-nmj6hcd2")?.datums.find((x) => x.name === name)
+  if (d === undefined) throw new Error(`neutrik-nmj6hcd2 has no datum "${name}" in cad/models/vendor.json`)
+  return d.mm
+}
+const AXIS = jackDatum("axis_height")
+const FRONT = jackDatum("front_face_from_pin_centre")
 
 function jackFp(ref: string, x: number, y: number, angle: number): BoardFootprint {
   return { ref, footprint: "NMJ6HCD2:NEUTRIK_NMJ6HCD2", layer: "F", x, y, angle, pads: [], models: [], start: 0, end: 0 }
@@ -44,16 +53,17 @@ describe("boardPose: the jacks hang the board", () => {
     return h
   }
 
-  test("two side holes at a known height put the board's F face 8.14 above that height, within 0.01", () => {
+  const twoJacks = (xa: number, xb: number, angleA = 180, angleB = 0) =>
+    [jackOnBoard(jackFp("JA", xa, 50, angleA), FRONT, SEATS, AXIS), jackOnBoard(jackFp("JB", xb, 50, angleB), FRONT, SEATS, AXIS)]
+
+  test("two side holes at a known height put the board's F face axis_height above that height, within 0.01", () => {
     const pair = [atY("C", 41.985), atY("E", 41.985)]
     const Z = placeHole(spec, pair[0]!).origin[2]
     const half = innerHalfWidth(spec, Z)
-    const front = 10.35
     // a board whose two jacks' fronts are exactly the cavity's width apart, facing -x and +x
-    const jacks = [jackOnBoard(jackFp("JA", 100 - half + front, 50, 180), front, SEATS, 8.14), jackOnBoard(jackFp("JB", 100 + half - front, 50, 0), front, SEATS, 8.14)]
-    const pose = boardPose(spec, pair, jacks, "B")
+    const pose = boardPose(spec, pair, twoJacks(100 - half + FRONT, 100 + half - FRONT), "B")
     const fSurface = applyPose(pose, [100, -50, SEATS.F])
-    expect(Math.abs(fSurface[2] - (Z + 8.14))).toBeLessThanOrEqual(0.01)
+    expect(Math.abs(fSurface[2] - (Z + AXIS))).toBeLessThanOrEqual(0.01)
     expect(Math.abs(fSurface[0])).toBeLessThan(1e-9)
     for (const f of pose.fits) for (const r of f.residual) expect(Math.abs(r)).toBeLessThan(1e-9)
     // facing board -x is facing enclosure +X (side E): the board is turned over
@@ -62,14 +72,12 @@ describe("boardPose: the jacks hang the board", () => {
 
   test("a wall_origin reading the spec does not have is refused", () => {
     const pair = [atY("C", 41.985), atY("E", 41.985)]
-    const jacks = [jackOnBoard(jackFp("JA", 120, 50, 180), 10.35, SEATS, 8.14), jackOnBoard(jackFp("JB", 80, 50, 0), 10.35, SEATS, 8.14)]
-    expect(() => boardPose(spec, pair, jacks, "B", "body-mid")).toThrow(/wall_origin/)
+    expect(() => boardPose(spec, pair, twoJacks(120, 80), "B", "body-mid")).toThrow(/wall_origin/)
   })
 
   test("jacks that cannot all reach their walls are fitted by least squares, with each jack's residual, never one picked", () => {
     const pair = [atY("C", 41.985), atY("E", 41.985)]
-    const jacks = [jackOnBoard(jackFp("JA", 120, 50, 180), 10.35, SEATS, 8.14), jackOnBoard(jackFp("JB", 80, 50, 0), 10.35, SEATS, 8.14)]
-    const pose = boardPose(spec, pair, jacks, "B")
+    const pose = boardPose(spec, pair, twoJacks(120, 80), "B")
     const [ra, rb] = pose.fits.map((f) => f.residual[0])
     expect(Math.abs(ra!)).toBeGreaterThan(1)
     expect(ra! + rb!).toBeCloseTo(0, 9)
@@ -77,16 +85,58 @@ describe("boardPose: the jacks hang the board", () => {
 
   test("the face side on B turns the board over about its long axis: board +x is enclosure -X", () => {
     const pair = [atY("C", 41.985), atY("E", 41.985)]
-    const jacks = [jackOnBoard(jackFp("JA", 120, 50, 180), 10.35, SEATS, 8.14), jackOnBoard(jackFp("JB", 80, 50, 0), 10.35, SEATS, 8.14)]
-    const pose = boardPose(spec, pair, jacks, "B")
+    const pose = boardPose(spec, pair, twoJacks(120, 80), "B")
     expect(pose.rotation).toEqual([[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
     expect(pose.fits.find((f) => f.ref === "JB")?.side).toBe("C")
   })
 
   test("refuses jacks that do not pair one to one with the holes on their wall", () => {
     const pair = [atY("C", 41.985), atY("E", 41.985)]
-    const jacks = [jackOnBoard(jackFp("JA", 120, 50, 0), 10.35, SEATS, 8.14), jackOnBoard(jackFp("JB", 80, 50, 0), 10.35, SEATS, 8.14)]
-    expect(() => boardPose(spec, pair, jacks, "B")).toThrow(/2 jacks face side C/)
+    expect(() => boardPose(spec, pair, twoJacks(120, 80, 0, 0), "B")).toThrow(/2 jacks face side C/)
+  })
+
+  test("innerHalfWidth is the built body's cavity: probed at each jack hole's height, the inner wall is there within 0.01", () => {
+    const dir = tmpDir("cavity-")
+    const built = buildEnclosure(spec, holes, dir)
+    // rays from the centre along +X and -X at Y 0 (between the side holes), one stopping
+    // 0.01 short of the computed inner wall (must meet no material) and one 0.01 past it
+    const zs = [...new Set(holes.filter((h) => h.side === "C" || h.side === "E").map((h) => placeHole(spec, h).origin[2]))]
+    const rays = zs.flatMap((Z) => [1, -1].flatMap((s) => [-0.01, 0.01].map((d): Ray => ({ origin: [0, 0, Z], dir: [s, 0, 0], length: innerHalfWidth(spec, Z) + d }))))
+    const lengths = materialAlong(built.body, rays, dir)
+    lengths.forEach((l, i) => {
+      if (i % 2 === 0) expect(l).toBeLessThan(1e-6)
+      else expect(l).toBeGreaterThan(1e-3)
+    })
+  }, 600_000)
+})
+
+describe("facePlacement: every part that goes through the face", () => {
+  const fps = readFootprints(readForkBoard())
+  // the board's real pose, as assemble fits it: turned over, centred on the face
+  const pose: BoardPose = { rotation: [[-1, 0, 0], [0, 1, 0], [0, 0, -1]], offset: [141.993, 98.481, 23.7], fits: [] }
+  const parts = ["SW1", "POT1", "LED1"].map((ref) => {
+    const f = fps.find((x) => x.ref === ref)
+    if (f === undefined) throw new Error(`no ${ref}`)
+    const model = ref.startsWith("SW") ? "dailywell-1ms3t2b1m1" : ref.startsWith("POT") ? "alpha-rv16af41-15r1" : "led-5mm-kingbright-wp7113id-standin"
+    return { fp: f, placement: PLACEMENTS[model]! }
+  })
+
+  test("on the template as drawn, each finds its hole, and only the toggle is turned over", () => {
+    const r = facePlacement(spec, holes, pose, parts, "B")
+    expect(r.faceHoles).toEqual({ SW1: 11, POT1: 3, LED1: 9 })
+    expect(r.missedHoles).toEqual([])
+    expect(r.layerOverrides).toEqual(["SW1"])
+  })
+
+  test("a toggle whose hole has moved is listed with its nearest hole and distance, and still turned to the face side", () => {
+    const shifted = holes.map((h) => (h.line === 11 ? { ...h, x: h.x + 5 } : h))
+    const r = facePlacement(spec, shifted, pose, parts, "B")
+    expect(r.faceHoles["SW1"]).toBeUndefined()
+    expect(r.missedHoles.length).toBe(1)
+    expect(r.missedHoles[0]?.ref).toBe("SW1")
+    expect(r.missedHoles[0]?.nearestHole).toBe(11)
+    expect(r.missedHoles[0]?.distanceMm).toBeGreaterThan(4.5)
+    expect(r.layerOverrides).toEqual(["SW1"])
   })
 })
 
@@ -127,10 +177,12 @@ describe("on the SoundSketch board", () => {
 })
 
 describe("the NMJ6HCD2 placement, measured from Neutrik's STEP", () => {
-  test("body front face at footprint x 10.35 and the pin rows on the footprint's pads", () => {
-    const g = runGeometry(vendorModelPath("neutrik-nmj6hcd2"), PLACEMENTS["neutrik-nmj6hcd2"]!.transform)
+  test("body front face at footprint x front_face_from_pin_centre and the pin rows on the footprint's pads", () => {
+    const t = PLACEMENTS["neutrik-nmj6hcd2"]!.transform
+    const g = runGeometry(vendorModelPath("neutrik-nmj6hcd2"), t)
     const body = g.levels.find((l) => l.broadFaces > 0 && l.z > 0.1 && l.z < 1)
-    expect(body?.x1).toBeCloseTo(10.35, 2)
+    expect(body?.x1).toBeCloseTo(FRONT, 2)
+    expect(t.offset[0]).toBe(FRONT)
     const xs = [...new Set(g.narrowFaces.filter((f) => f.z < -3.9).map((f) => (Math.abs(f.x) < 0.005 ? 0 : f.x).toFixed(2)))].map(Number).sort((a, b) => a - b)
     expect(xs).toEqual([-6.35, 0, 6.35])
     const tips = g.narrowFaces.filter((f) => f.z < -3.9)

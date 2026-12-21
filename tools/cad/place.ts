@@ -28,6 +28,8 @@ export type Mat3 = readonly [Vec3, Vec3, Vec3]
 export interface Placement {
   readonly footprint: string
   readonly transform: Transform
+  /** The part passes through a face hole (pots, toggles, LEDs): it is turned to the face side and must find its hole. */
+  readonly throughFace: boolean
   readonly cite: string
 }
 
@@ -36,26 +38,31 @@ const ONE: Vec3 = [1, 1, 1]
 export const PLACEMENTS: Readonly<Record<string, Placement>> = {
   "alpha-rv16af41-15r1": {
     footprint: "CustomFootprints:Pot_RightAngle_LongPin_16mm",
+    throughFace: true,
     transform: { offset: [0, 16, 0], rotate: [0, 0, 0], scale: ONE },
     cite: "The fork's footprint (stored on B.Cu) draws the shaft circle at stored (0, 16), library (0, -16); the model's origin is on the shaft axis (generated-parts.ts), so offset model-Y +16 puts the SHAFT on the footprint's shaft. Its pins then sit 1.3 from the pads (Alpha p.3 says 16 axis-to-row, the footprint 14.7): finding F1, reported by the fit checks, never hidden by moving the model.",
   },
   "dailywell-1ms3t2b1m1": {
     footprint: "CustomFootprints:SW_Toggle_SPDT_lugs",
+    throughFace: true,
     transform: { offset: [0, 0, 0], rotate: [0, 0, 0], scale: ONE },
     cite: "Footprint: bushing circle and centre lug at (0, 0), lugs along X; model: origin on the bushing axis at the epoxy face, lugs along X (generated-parts.ts).",
   },
   "led-5mm-kingbright-wp7113id-standin": {
     footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    throughFace: true,
     transform: { offset: [0, -1.27, 0], rotate: [0, 0, 0], scale: ONE },
     cite: "KiCad PinHeader_1x02: pad 1 at (0, 0), pad 2 at library (0, 2.54); pad 1 is the LED's GND (cathode) on the fork board; the model's cathode lead is at model +Y 1.27, so offset -1.27 puts it on pad 1 and the lens axis between the pads.",
   },
   "neutrik-nmj6hcd2": {
     footprint: "NMJ6HCD2:NEUTRIK_NMJ6HCD2",
+    throughFace: false,
     transform: { offset: [10.35, 0, 0], rotate: [-90, 0, -90], scale: ONE },
     cite: "cad/models/vendor.json transform (rotate X -90) then Z -90 to turn the plug axis to footprint +X; Neutrik's STEP then has its body front face at x 0 and its pin rows at x -4.00, -10.35, -16.70 (measured), so offset 10.35 centres the pins on the footprint's pads (x -6.35, 0, 6.35) and puts the body front face at x 10.35, where the footprint's F.SilkS outline ends.",
   },
   "sullins-pptc201lfbn": {
     footprint: "GuitarPedal125B:PinSocket1x20_P2.54mm_Vertical_JLCPCB",
+    throughFace: false,
     transform: { offset: [0, 0, 0], rotate: [0, 0, 0], scale: ONE },
     cite: "Footprint pads along X from -24.13 (pad 1) to 24.13; model: origin at the row centre on the board surface, pin 1 at X -24.13 (generated-parts.ts).",
   },
@@ -94,6 +101,52 @@ export function faceHoleAt(spec: EnclosureSpec, holes: readonly TemplateHole[], 
     if (d <= h.dia / 2 && (best === null || d < best.d)) best = { h, d }
   }
   return best?.h ?? null
+}
+
+export interface MissedHole {
+  readonly ref: string
+  /** Template line of the nearest face hole, and the axis-to-centre distance to it. */
+  readonly nearestHole: number
+  readonly distanceMm: number
+}
+
+export interface FacePlacement {
+  /** Reference -> the template line of the face hole its axis passes through. */
+  readonly faceHoles: Readonly<Record<string, number>>
+  /** Face parts whose axis falls in no face hole: a drill (or layout) result, listed rather than refused. */
+  readonly missedHoles: readonly MissedHole[]
+  /** Face parts whose footprint is on the other layer: they are turned over to the face side. */
+  readonly layerOverrides: readonly string[]
+}
+
+/**
+ * Where every through-face part (pots, toggles, LEDs: `throughFace` placements) meets the face.
+ * A part whose axis lands in no hole is NOT refused and NOT left on its footprint's layer: it is
+ * listed in `missedHoles` with its nearest hole, and still turned to the face side, because the
+ * board says it goes through the face and a missed hole is exactly what the owner must see.
+ */
+export function facePlacement(spec: EnclosureSpec, holes: readonly TemplateHole[], pose: BoardPose, parts: readonly { fp: BoardFootprint; placement: Placement }[], faceSide: Layer): FacePlacement {
+  const faceHoles: Record<string, number> = {}
+  const missedHoles: MissedHole[] = []
+  const layerOverrides: string[] = []
+  const face = holes.filter((h) => h.side === "A")
+  for (const { fp, placement } of parts) {
+    if (!placement.throughFace) continue
+    const at = applyPose(pose, [...modelOriginOnBoard(fp, placement.transform), 0])
+    let hole = faceHoleAt(spec, holes, at[0], at[1])
+    if (hole === null) {
+      const nearest = face
+        .map((h) => ({ h, d: Math.hypot(placeHole(spec, h).origin[0] - at[0], placeHole(spec, h).origin[1] - at[1]) }))
+        .sort((a, b) => a.d - b.d)[0]
+      if (nearest === undefined) throw new Error(`${fp.ref} goes through the face but the template has no face (side A) holes`)
+      missedHoles.push({ ref: fp.ref, nearestHole: nearest.h.line, distanceMm: nearest.d })
+      hole = nearest.h
+    } else {
+      faceHoles[fp.ref] = hole.line
+    }
+    if (mountingSide(fp.ref, fp.layer, hole, faceSide).differsFromLayer) layerOverrides.push(fp.ref)
+  }
+  return { faceHoles, missedHoles, layerOverrides }
 }
 
 export function faceRotation(faceSide: Layer): Mat3 {
@@ -148,7 +201,11 @@ export interface JackFit {
   readonly residual: Vec3
 }
 
-/** Half the cavity's width at height Z: tools/cad/py/enclosure.py tapers the cavity by draft_deg from the lid joint upward. */
+/**
+ * Half the cavity's width at height Z: tools/cad/py/enclosure.py tapers the cavity by draft_deg
+ * from the rim (z = lid_mm) upward. A second statement of that build, so tests/cad/place.test.ts
+ * probes the built body at every jack hole's height and holds the two together within 0.01.
+ */
 export function innerHalfWidth(spec: EnclosureSpec, Z: number): number {
   return spec.outer[0] / 2 - spec.wall_mm - (Z - spec.lid_mm) * Math.tan((spec.draft_deg * Math.PI) / 180)
 }
