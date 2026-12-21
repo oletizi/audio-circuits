@@ -224,7 +224,7 @@ export function boardPose(spec: EnclosureSpec, jackHoles: readonly TemplateHole[
   const R = faceRotation(faceSide)
   const placed = jackHoles.map((h) => ({ h, p: placeHole(spec, h, reading) }))
   for (const { h, p } of placed) {
-    if (Math.abs(Math.abs(p.outward[0]) - 1) > 1e-9) throw new Error(`template line ${h.line} is on side ${h.side}, whose axis is not along X; only the side walls C and E hold jacks here`)
+    if (Math.abs(p.outward[0]) < Math.cos((spec.draft_deg * Math.PI) / 180) - 1e-9) throw new Error(`template line ${h.line} is on side ${h.side}, whose axis is not along X (within the wall draft); only the side walls C and E hold jacks here`)
   }
   const pairs: { j: JackOnBoard; h: TemplateHole; target: Vec3; p: Vec3 }[] = []
   for (const side of ["C", "E"] as const) {

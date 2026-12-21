@@ -5,8 +5,10 @@ Enclosure coordinates (mm): X the short axis, Y the long axis, Z up; the lid's o
 is z = 0, the front panel's outer face is z = outer.z. The box's open end faces -Z and is
 closed by a flat lid plate of lid_mm.
 
-build: the body is a drafted, filleted shell (taper = draft_deg, wider at the open end),
-with a floor of floor_mm, its walls wall_mm, then one through-hole per entry of holes.json
+build: the body is a shell with sharp vertical corners (the datasheet gives no radius). Outer
+walls and cavity are both drafted by draft_deg, parallel and wider at the open end, so the wall
+stays wall_mm (the datasheet dimensions the angle on the inner wall and draws the outer
+parallel to it). The floor is floor_mm. Then one through-hole per entry of holes.json
 ([{origin:[x,y,z], outward:[x,y,z], dia}], origin a point on the outer face of the panel).
 Writes body.step and lid.step; prints JSON {body, lid}.
 
@@ -30,7 +32,7 @@ def build(spec, holes, outdir):
     wall, lid, floor = spec["wall_mm"], spec["lid_mm"], spec["floor_mm"]
     depth = oz - lid
     plane = cq.Plane(origin=(0, 0, lid), xDir=(1, 0, 0), normal=(0, 0, 1))
-    body = cq.Workplane(plane).placeSketch(rect(ox, oy)).extrude(depth)
+    body = cq.Workplane(plane).placeSketch(rect(ox, oy)).extrude(depth, taper=spec["draft_deg"])
     cavity = (
         cq.Workplane(plane)
         .placeSketch(rect(ox - 2 * wall, oy - 2 * wall))

@@ -7,10 +7,10 @@
   "draft_deg": 2,
   "sides": {
     "A": { "origin": [0, 0, 39.3], "xAxis": [1, 0, 0], "yAxis": [0, 1, 0], "outward": [0, 0, 1] },
-    "B": { "origin": [0, 61.05, 21.65], "xAxis": [1, 0, 0], "yAxis": [0, 0, -1], "outward": [0, 1, 0] },
-    "C": { "origin": [-33.5, 0, 21.65], "xAxis": [0, 0, 1], "yAxis": [0, 1, 0], "outward": [-1, 0, 0] },
-    "D": { "origin": [0, -61.05, 21.65], "xAxis": [1, 0, 0], "yAxis": [0, 0, 1], "outward": [0, -1, 0] },
-    "E": { "origin": [33.5, 0, 21.65], "xAxis": [0, 0, -1], "yAxis": [0, 1, 0], "outward": [1, 0, 0] }
+    "B": { "origin": [0, 60.433648418471, 21.65], "xAxis": [1, 0, 0], "yAxis": [0, 0.034899496703, -0.999390827019], "outward": [0, 0.999390827019, 0.034899496703] },
+    "C": { "origin": [-32.883648418471, 0, 21.65], "xAxis": [0.034899496703, 0, 0.999390827019], "yAxis": [0, 1, 0], "outward": [-0.999390827019, 0, 0.034899496703] },
+    "D": { "origin": [0, -60.433648418471, 21.65], "xAxis": [1, 0, 0], "yAxis": [0, 0.034899496703, 0.999390827019], "outward": [0, -0.999390827019, 0.034899496703] },
+    "E": { "origin": [32.883648418471, 0, 21.65], "xAxis": [0.034899496703, 0, -0.999390827019], "yAxis": [0, 1, 0], "outward": [0.999390827019, 0, 0.034899496703] }
   },
   "wall_origin": {
     "status": "confirmed",
@@ -20,7 +20,7 @@
     "chosen": "half-body-height",
     "cite": "Tayda 'Enclosure Custom Drill Service' guide (docs/soundsketch/drill/tayda-drill-convention.md: all measurements with the lid off; the origin is half of the face's full outer extent) and datasheet TAYDA-A-5165 dimension L, 35.3 (body height, lid off)"
   },
-  "frame_note": "Enclosure coordinates: X short axis (67), Y long axis (122.1), Z up; lid outer face z = 0, front panel outer face z = 39.3, the body's open rim z = 4 (the lid stands 4 above it). Axes: Tayda's guide unfolds the box with +X right and +Y up on every face, origin at the centre of the face's full outer extent, lid off; the frames fold that layout along the shared edges of Side A.",
+  "frame_note": "Enclosure coordinates: X short axis (67), Y long axis (122.1), Z up; lid outer face z = 0, front panel outer face z = 39.3, the body's open rim z = 4 (the lid stands 4 above it). Axes: Tayda's guide unfolds the box with +X right and +Y up on every face, origin at the centre of the face's full outer extent, lid off; the frames fold that layout along the shared edges of Side A, then tilt each wall's frame by the outer draft (see cite.outer_draft).",
   "drill_tolerance_mm": { "face": 0.5, "side": 1 },
   "tolerance": {
     "general_mm": { "0": 0.5, "0.0": 0.1, "0.00": 0.02 },
@@ -33,9 +33,11 @@
     "lip_mm": 1.8,
     "screws": { "pitch_mm": [112, 57], "hole_dia_mm": 3.2, "boss_radius_mm": 2.5 }
   },
+  "not_dimensioned": [
+    "outer wall draft: the datasheet dimensions the 92 degree angle on the inner wall only; the outer wall is drawn parallel to the inner in sections A-A and B-B and is modelled so (2 degrees, wall constant at N 2.2, J and K at the rim); this is drawn geometry with no dimension, and the owner is asked to confirm it"
+  ],
   "not_modelled": [
     "inner and outer vertical corner radius: the datasheet gives none (only 'unspecified radius R0.5'), so the body has sharp vertical corners",
-    "outer wall draft: the datasheet dimensions the 92 degree angle on the inner wall only; the outer walls are modelled straight",
     "the lid's lip (1.8 mm, derived) and its screw bosses: the lid is a solid plate 4 mm above the rim",
     "the four screw bosses inside the body"
   ],
@@ -47,6 +49,7 @@
     "lid_mm": "Tayda datasheet TAYDA-A-5165 section B-B (sha256 6beb2d3c62948f409496f5c1b998456bc2286569225c27d71c72a45479a1192b): the mark 4 is the lid's top above the body rim (39.3 overall - L 35.3 = 4.0); the mark 5.8 is the whole lid, so the lip entering the body is 5.8 - 4 = 1.8 (derived, not modelled). The datasheet states no lid plate thickness. Reading of the two marks is the implementer's from the drawing and is for the owner to confirm",
     "draft_deg": "Tayda datasheet TAYDA-A-5165 section A-A (sha256 6beb2d3c62948f409496f5c1b998456bc2286569225c27d71c72a45479a1192b): 92 degree wall angle on the inner wall, i.e. 2 degrees of draft; it reproduces F 115.4 and H 60.3 at the floor from E 117.7 and G 62.6 at the open end over I 33",
     "tolerance": "Tayda datasheet TAYDA-A-5165 (sha256 6beb2d3c62948f409496f5c1b998456bc2286569225c27d71c72a45479a1192b), general tolerance block: 0 = +/-0.50, 0.0 = +/-0.10, 0.00 = +/-0.02; tolerance on angle +/-1 degree; unspecified radius R0.5",
+    "outer_draft": "Drawn geometry, Tayda datasheet TAYDA-A-5165 sections A-A and B-B: outer wall drawn parallel to the inner; no dimension; owner asked to confirm. J 122.1 and K 67 are taken at the rim, where the sheet dimensions them. The side-wall frames sit on the tilted outer face: origin at the centre of its full extent (Tayda's guide), normal tilted by the draft, holes drilled normal to the face",
     "drill_tolerance_mm": "Tayda 'Enclosure Custom Drill Service' guide, p. 10-11, as quoted in docs/soundsketch/drill/tayda-drill-convention.md: production tolerance +/-0.5 mm on the top face and +/-1 mm on the side faces"
   },
   "comparison": {

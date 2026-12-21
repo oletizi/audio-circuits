@@ -21,8 +21,26 @@ describe("side frames, folded from Tayda's Box Tool net", () => {
     for (const [side, f] of Object.entries(spec.sides)) {
       const [a, b] = [f.xAxis, f.yAxis]
       const cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-      expect([side, ...cross.map((n) => n + 0)]).toEqual([side, ...f.outward.map((n) => n + 0)])
+      cross.forEach((n, i) => expect(Math.abs(n - f.outward[i]!)).toBeLessThan(1e-12))
+      expect(Math.hypot(...f.outward)).toBeCloseTo(1, 12)
     }
+  })
+
+  test("the walls' outer faces are drafted 2 deg like the inner: B, C, D, E normals tilt 2 deg toward the face; side A is square", () => {
+    const d = (spec.draft_deg * Math.PI) / 180
+    expect(spec.sides.A.outward).toEqual([0, 0, 1])
+    for (const side of ["B", "C", "D", "E"] as const) {
+      const f = spec.sides[side]
+      expect(f.outward[2]).toBeCloseTo(Math.sin(d), 12) // tilted toward +z, the face
+      expect(Math.hypot(f.outward[0], f.outward[1])).toBeCloseTo(Math.cos(d), 12)
+    }
+  })
+
+  test("the built body's outer width at the face is J and K less the draft over the 35.3 body height", () => {
+    const t = Math.tan((spec.draft_deg * Math.PI) / 180)
+    expect(L - 2 * 35.3 * t).toBeCloseTo(119.635, 2)
+    expect(spec.sides.B.origin[1]).toBeCloseTo(L / 2 - 17.65 * t, 9) // face centre at mid-height, inboard of J/2
+    expect(spec.sides.C.origin[0]).toBeCloseTo(-(W / 2 - 17.65 * t), 9)
   })
 
   test("face holes land on the front panel, pots toward B (+y), footswitches toward D", () => {
@@ -37,9 +55,9 @@ describe("side frames, folded from Tayda's Box Tool net", () => {
   test("side B's hole is on the end wall nearest the pots, 7 mm from the panel centre toward the lid", () => {
     const b = placed.find((p) => p.side === "B")
     if (b === undefined) throw new Error("no B hole")
-    expect(near(b.origin[1], L / 2)).toBe(true) // the +y end wall, the one the pots are nearest
-    expect(b.outward).toEqual([0, 1, 0])
-    expect(near(b.origin[2], spec.sides.B.origin[2] - 7)).toBe(true)
+    expect(b.origin[1]).toBeGreaterThan(L / 2 - 2) // the +y end wall, the one the pots are nearest
+    expect(b.outward).toEqual(spec.sides.B.outward)
+    expect(near(b.origin[2], spec.sides.B.origin[2] - 7 * Math.cos((spec.draft_deg * Math.PI) / 180))).toBe(true)
     expect(b.origin[2]).toBeLessThan(spec.sides.B.origin[2]) // toward the lid (z = 0)
   })
 
@@ -49,11 +67,11 @@ describe("side frames, folded from Tayda's Box Tool net", () => {
     const zs = new Set(ce.map((p) => p.origin[2].toFixed(6)))
     expect(zs.size).toBe(1)
     const z = ce[0].origin[2]
-    expect(near(z, spec.sides.C.origin[2] - 6.5)).toBe(true) // 6.5 mm from the panel centre, toward the lid
+    expect(near(z, spec.sides.C.origin[2] - 6.5 * Math.cos((spec.draft_deg * Math.PI) / 180))).toBe(true) // 6.5 mm from the panel centre, toward the lid
     expect(z).toBeLessThan(spec.sides.C.origin[2])
     for (const p of ce) {
       expect([41.985, -27.5]).toContain(p.origin[1])
-      expect(near(Math.abs(p.origin[0]), W / 2)).toBe(true)
+      expect(Math.abs(p.origin[0])).toBeGreaterThan(W / 2 - 2)
       expect(p.origin[0] < 0).toBe(p.side === "C")
     }
     expect(ce.filter((p) => p.origin[1] === 41.985).length).toBe(2)
@@ -109,6 +127,8 @@ describe("every dimension traces to a letter on Tayda's datasheet TAYDA-A-5165",
     expect(spec.tolerance.angle_deg).toBe(1)
     expect(spec.drill_tolerance_mm).toEqual({ face: 0.5, side: 1 })
     expect(spec.not_modelled.join(" ")).toMatch(/corner radius/)
+    expect(spec.not_dimensioned.join(" ")).toMatch(/outer wall.*parallel to the inner/)
+    expect(spec.cite["outer_draft"]).toContain("owner asked to confirm")
     expect(raw["inner_radius_mm"]).toBeUndefined()
     expect(raw["outer_radius_mm"]).toBeUndefined()
     expect(spec.cite["tolerance"]).toContain("TAYDA-A-5165")
@@ -145,9 +165,10 @@ describe("wall_origin: half the body height from the face edge, confirmed by Tay
       if (h === undefined) throw new Error(`no ${side} hole`)
       return placeHole(spec, h).origin[2]
     }
-    expect(zOf("B")).toBeCloseTo(21.65 - 7, 9)
-    expect(zOf("C")).toBeCloseTo(21.65 - 6.5, 9)
-    expect(zOf("E")).toBeCloseTo(21.65 - 6.5, 9)
+    const c = Math.cos((spec.draft_deg * Math.PI) / 180)
+    expect(zOf("B")).toBeCloseTo(21.65 - 7 * c, 9)
+    expect(zOf("C")).toBeCloseTo(21.65 - 6.5 * c, 9)
+    expect(zOf("E")).toBeCloseTo(21.65 - 6.5 * c, 9)
   })
 
   test("a reading that is not in the spec is refused, and the default is the chosen one", () => {
@@ -156,11 +177,12 @@ describe("wall_origin: half the body height from the face edge, confirmed by Tay
     expect(placeHole(spec, h).origin).toEqual(placeHole(spec, h, spec.wall_origin.chosen).origin)
   })
 
-  test("the wall panels are centred on the face's full outer extent: B/D at y +/-61.05, C/E at x -/+33.5", () => {
-    expect(spec.sides.B.origin[1]).toBe(61.05)
-    expect(spec.sides.D.origin[1]).toBe(-61.05)
-    expect(spec.sides.C.origin[0]).toBe(-33.5)
-    expect(spec.sides.E.origin[0]).toBe(33.5)
+  test("the wall panels are centred on the tilted outer face's full extent, mid-height: 17.65 * tan 2 deg inboard of J/2 and K/2", () => {
+    const t = Math.tan((spec.draft_deg * Math.PI) / 180)
+    expect(spec.sides.B.origin[1]).toBeCloseTo(61.05 - 17.65 * t, 9)
+    expect(spec.sides.D.origin[1]).toBeCloseTo(-(61.05 - 17.65 * t), 9)
+    expect(spec.sides.C.origin[0]).toBeCloseTo(-(33.5 - 17.65 * t), 9)
+    expect(spec.sides.E.origin[0]).toBeCloseTo(33.5 - 17.65 * t, 9)
   })
 })
 
@@ -177,6 +199,15 @@ describe("the built enclosure", () => {
     expect(Math.abs(hi[0] - lo[0] - W)).toBeLessThanOrEqual(0.1)
     expect(Math.abs(hi[1] - lo[1] - L)).toBeLessThanOrEqual(0.1)
     expect(Math.abs(hi[2] - lo[2] - H)).toBeLessThanOrEqual(0.1)
+  }, T)
+
+  test("the built body's outer end wall is drafted: its outer face 1 mm below the front panel is J/2 less the draft", () => {
+    const t = Math.tan((spec.draft_deg * Math.PI) / 180)
+    const z = H - 1
+    const [along] = materialAlong(built.body, [{ origin: [14.5, 0, z], dir: [0, 1, 0], length: 70 }], dir)
+    expect(Math.abs(along! - (L / 2 - (z - spec.lid_mm) * t))).toBeLessThan(0.05)
+    const [across] = materialAlong(built.body, [{ origin: [0, 5, z], dir: [1, 0, 0], length: 40 }], dir)
+    expect(Math.abs(across! - (W / 2 - (z - spec.lid_mm) * t))).toBeLessThan(0.05)
   }, T)
 
   test("a ray along outward through each hole centre meets no material; one beside the holes does", () => {

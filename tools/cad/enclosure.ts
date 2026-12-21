@@ -52,6 +52,8 @@ export interface EnclosureSpec {
   readonly tolerance: { readonly general_mm: Record<string, number>; readonly angle_deg: number; readonly unspecified_radius_mm: number }
   /** What the datasheet does not give or the model leaves out; never defaulted. */
   readonly not_modelled: readonly string[]
+  /** Drawn geometry the datasheet gives no dimension for, built as drawn and awaiting the owner's confirmation. */
+  readonly not_dimensioned: readonly string[]
   readonly sides: Record<Side, SideFrame>
   readonly cite: Record<string, string>
 }
@@ -121,7 +123,7 @@ function generalTolerance(v: unknown, file: string): EnclosureSpec["tolerance"] 
 }
 
 function notModelled(v: unknown, file: string): string[] {
-  if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) throw new Error(`${file}: "not_modelled" must list what the model leaves out, as strings`)
+  if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) throw new Error(`${file}: "not_modelled" and "not_dimensioned" must list what the model leaves out, as strings`)
   return v.map(String)
 }
 
@@ -149,6 +151,7 @@ export function loadEnclosureSpec(file: string): EnclosureSpec {
     drill_tolerance_mm: drillTolerance(r["drill_tolerance_mm"], file),
     tolerance: generalTolerance(r["tolerance"], file),
     not_modelled: notModelled(r["not_modelled"], file),
+    not_dimensioned: notModelled(r["not_dimensioned"], file),
     sides: {
       A: frame(sides["A"], "sides.A"),
       B: frame(sides["B"], "sides.B"),
