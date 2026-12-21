@@ -5632,3 +5632,29 @@ aesthetic and ergonomic choice by the owner and is not judged either way.
 Where it is recorded for the tool: the part set,
 `docs/soundsketch/enclosure/parts-digikey.json` (`decisions`), and the fit
 report, `docs/soundsketch/enclosure/fit-report-digikey.md`.
+
+### G355 - OWNER DECISION, 2026-12-21: the enclosure model shows the board as it can actually be assembled, and makes nothing fit that would not
+
+The fit tool's build state lifted each pot (1.32 mm) and toggle (2.37 mm) off
+the board, up its own pins, until its mounting face met the inside of the face.
+The owner, 2026-12-21:
+
+> *"The pots and toggles can't be raised to the face--they are constrained by the jacks"*
+
+And, on what the model is for:
+
+> *"The purpose of building a 3d model is to find errors or inconsistencies in the mating between the assembled board and the enclosure. I don't want sneaky workarounds to make it fit--I want to find out when there's a problem so we can fix it."*
+
+**WHAT IT DECIDES.** The pots and toggles sit seated on the board; the board's
+height off the face is set by the jacks in their side holes, and nothing lifts a
+part off its seat to meet the face. Any gap between a control's mounting face and
+the face's inner surface is measured and reported as a problem, not closed by the
+model. More generally: no pose, allowance, rise, offset or substitution in the
+model may make a part fit that would not fit when assembled. Where the model
+must depart from the parts as designed, the departure is stated in the report
+with its source, and a departure that hides a mismatch is a defect in the tool.
+
+**WHAT IT DOES NOT DECIDE.** How a gap it finds is fixed (a moved side hole, a
+spacer, a different part); those go to the owner as findings. Where it is
+recorded for the tool: `tools/cad/fit-checks.ts` (the build state), and the fit
+report, `docs/soundsketch/enclosure/fit-report-digikey.md`.
