@@ -6,9 +6,9 @@ const ALPHA_B = "Taiwan Alpha RV16AF-10-15R1 outline drawing SLH-202-079 (as hos
 const DW = "Dailywell 1M Series Miniature Toggle Switches datasheet (Dailywell_10082019_1M Series.pdf)"
 const SULLINS = "Sullins Female Headers .100 in contact centers datasheet (Female_Headers.100_DS.pdf)"
 const SEED3 = "Electrosmith Daisy Seed3 datasheet (Daisy_Seed3_datasheet.pdf)"
-const KB5 = "Kingbright WP7113ID datasheet, Package Dimensions p.1 (5 mm red diffused, same class as Tayda A-7956)"
-const KB3 = "Kingbright WP710A10ID datasheet, Package Dimensions p.1 (3 mm red diffused, same class as Tayda A-261)"
-const KNOB = "Tayda A-7156 listing as read 2026-12-18 (docs/soundsketch/bom/hand-built-parts.csv)"
+const KB5 = "Kingbright WP7113ID datasheet, Package Dimensions p.1 (5 mm red diffused)"
+const KB3 = "Kingbright WP710A10ID datasheet, Package Dimensions p.1 (3 mm red diffused)"
+const KNOB = "docs/soundsketch/bom/hand-built-parts.csv line for Tayda A-7156 (\"19mm base dia, 14.6mm tall, 6.35mm bore with set screw\")"
 
 const LED_OMITTED = [
   "Tayda's own dimensioned drawing: taydaelectronics.com refuses automated requests, so the outline is a same-class Kingbright datasheet's and no dimension is claimed for Tayda's part",
@@ -19,6 +19,7 @@ const LED_OMITTED = [
 export const GENERATED: readonly GeneratedModel[] = [
   {
     name: "alpha-rv16af41-15r1",
+    standIn: null,
     file: "cad/models/generated/alpha-rv16af41-15r1.step",
     generator: "tools/cad/py/gen/alpha_rv16af41_15r1.py",
     args: [],
@@ -50,6 +51,7 @@ export const GENERATED: readonly GeneratedModel[] = [
   },
   {
     name: "dailywell-1ms3t2b1m1",
+    standIn: null,
     file: "cad/models/generated/dailywell-1ms3t2b1m1.step",
     generator: "tools/cad/py/gen/dailywell_1ms3t2b1m1.py",
     args: [],
@@ -75,28 +77,29 @@ export const GENERATED: readonly GeneratedModel[] = [
       { name: "lever_height", mm: 5.08, cite: `${DW} p.1 T2: 5.08 high above the bushing top` },
     ],
   },
-  ledEntry("led-5mm-red-diffused", "5", KB5, [
+  ledEntry("led-5mm-kingbright-wp7113id-standin", "5", "Tayda A-7956 (5 mm red diffused, flat top)", KB5, [
     { axis: "z", end: "max", mm: 8.6, cite: `${KB5}: 8.6 flange underside to the tip` },
     { axis: "x", end: "size", mm: 5.9, cite: `${KB5}: flange Ø5.9` },
     { axis: "z", end: "min", mm: -27, cite: `${KB5}: leads 27 min` },
   ], [
-    { name: "body_dia", mm: 5, cite: `${KB5}: Ø5; Tayda A-7956 listing: diameter 5 mm` },
+    { name: "body_dia", mm: 5, cite: `${KB5}: Ø5` },
     { name: "flange_dia", mm: 5.9, cite: `${KB5}: Ø5.9` },
-    { name: "body_len", mm: 8.6, cite: `${KB5}: 8.6 from the flange underside to the dome tip (dome; Tayda's flat top is shorter)` },
+    { name: "body_len", mm: 8.6, cite: `${KB5}: 8.6 from the flange underside to the dome tip (a dome; a flat-top LED is shorter)` },
     { name: "lead_len", mm: 27, cite: `${KB5}: 27 min` },
   ]),
-  ledEntry("led-3mm-red-diffused", "3", KB3, [
+  ledEntry("led-3mm-kingbright-wp710a10id-standin", "3", "Tayda A-261 (3 mm red diffused)", KB3, [
     { axis: "z", end: "max", mm: 5.4, cite: `${KB3}: 5.4 flange underside to the tip` },
     { axis: "x", end: "size", mm: 3.2, cite: `${KB3}: flange Ø3.2` },
     { axis: "z", end: "min", mm: -27, cite: `${KB3}: leads 27 min` },
   ], [
-    { name: "body_dia", mm: 2.9, cite: `${KB3}: Ø2.9; Tayda A-261 listing: diameter 3 mm` },
+    { name: "body_dia", mm: 2.9, cite: `${KB3}: Ø2.9` },
     { name: "flange_dia", mm: 3.2, cite: `${KB3}: Ø3.2` },
     { name: "body_len", mm: 5.4, cite: `${KB3}: 5.4 from the flange underside to the tip` },
     { name: "lead_len", mm: 27, cite: `${KB3}: 27 min` },
   ]),
   {
     name: "sullins-pptc201lfbn",
+    standIn: null,
     file: "cad/models/generated/sullins-pptc201lfbn.step",
     generator: "tools/cad/py/gen/sullins_pptc201lfbn.py",
     args: [],
@@ -119,6 +122,7 @@ export const GENERATED: readonly GeneratedModel[] = [
   },
   {
     name: "tayda-a7156-knob",
+    standIn: "Stands in for the Tayda A-7156 knob's real profile with a plain Ø19 x 14.6 envelope, from the figures in docs/soundsketch/bom/hand-built-parts.csv (the Tayda page itself could not be read).",
     file: "cad/models/generated/tayda-a7156-knob.step",
     generator: "tools/cad/py/gen/tayda_a7156_knob.py",
     args: [],
@@ -128,7 +132,6 @@ export const GENERATED: readonly GeneratedModel[] = [
     checks: [
       { axis: "x", end: "size", mm: 19, cite: `${KNOB}: 19 mm base diameter` },
       { axis: "z", end: "max", mm: 14.6, cite: `${KNOB}: 14.6 mm tall` },
-      { axis: "z", end: "min", mm: 0, cite: "origin at the underside, by this model's frame" },
     ],
     datums: [
       { name: "bore_dia", mm: 6.35, cite: `${KNOB}: 6.35 mm bore` },
@@ -138,6 +141,7 @@ export const GENERATED: readonly GeneratedModel[] = [
   },
   {
     name: "daisy-seed3",
+    standIn: null,
     file: "cad/models/generated/daisy-seed3.step",
     generator: "tools/cad/py/gen/daisy_seed3.py",
     args: [],
@@ -168,12 +172,14 @@ export const GENERATED: readonly GeneratedModel[] = [
 function ledEntry(
   name: string,
   size: "5" | "3",
+  stands: string,
   src: string,
   checks: GeneratedModel["checks"],
   datums: GeneratedModel["datums"],
 ): GeneratedModel {
   return {
     name,
+    standIn: `Stands in for ${stands}: the outline and every datum are from the ${src.split(",")[0]}, not Tayda's drawing, which could not be read.`,
     file: `cad/models/generated/${name}.step`,
     generator: "tools/cad/py/gen/led.py",
     args: ["--size", size],

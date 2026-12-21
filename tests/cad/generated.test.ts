@@ -26,6 +26,21 @@ describe("datasheet-built models", () => {
     expect(fs.readFileSync(path.join(repoRoot(), m.generator), "utf8")).toContain("OMITTED")
   })
 
+  test("exactly the two LEDs and the knob are stand-ins, each with a sentence saying for what and from which document", () => {
+    const standIns = GENERATED.filter((m) => m.standIn !== null).map((m) => m.name).sort()
+    expect(standIns).toEqual(["led-3mm-kingbright-wp710a10id-standin", "led-5mm-kingbright-wp7113id-standin", "tayda-a7156-knob"])
+    for (const m of GENERATED) if (m.standIn !== null) expect(m.standIn.trim().length).toBeGreaterThan(20)
+  })
+
+  test("a stand-in's datums cite only documents that were read: no cite names a Tayda page for an LED", () => {
+    for (const m of GENERATED.filter((g) => g.name.startsWith("led-"))) {
+      for (const d of m.datums) {
+        expect(d.cite).toContain("Kingbright")
+        expect(d.cite).not.toContain("Tayda")
+      }
+    }
+  })
+
   test.each(GENERATED.map((m) => [m.name, m] as const))("%s: the committed STEP is what its generator builds (bbox 0.01 mm, volume 0.1%)", (_n, m) => {
     const dir = tmpDir("cad-gen-")
     const fresh = path.join(dir, "fresh.step")
@@ -76,7 +91,7 @@ describe("models against the SoundSketch footprints", () => {
   test("led: both pads pass for each size, pad 1 under the cathode", () => {
     const fp = footprintFile(path.join(dir, "Led.kicad_mod"), "PinHeader_1x02_P2.54mm_Vertical", [[0, 0], [0, 2.54]], 0.9)
     const t: Transform = { offset: [0, -1.27, 0], rotate: [0, 0, 0], scale: [1, 1, 1] }
-    for (const n of ["led-5mm-red-diffused", "led-3mm-red-diffused"]) expect(against(n, fp, t)).toEqual({ ok: true, failures: [] })
+    for (const n of ["led-5mm-kingbright-wp7113id-standin", "led-3mm-kingbright-wp710a10id-standin"]) expect(against(n, fp, t)).toEqual({ ok: true, failures: [] })
   }, T)
 
   test("sockets: every pin of the fork's 1x20 footprint is matched; the only complaint is that a 2.54 mm wide insulator has no 3 mm wide seat face (check-model's feature rule, not a pin mismatch)", () => {

@@ -21,6 +21,8 @@ export { GENERATED }
 
 export interface GeneratedModel {
   readonly name: string
+  /** null for a model of the ordered part; otherwise one sentence: what this stands in for, and from which document. */
+  readonly standIn: string | null
   /** Repository-relative path of the committed STEP. */
   readonly file: string
   /** Repository-relative path of the generator script. */
