@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { createHash } from "node:crypto"
@@ -55,6 +56,22 @@ describe("vendorModelPath", () => {
     expect(() => vendorModelPath("fixture", opts)).toThrow(actual)
   })
 
+  test("an extracted archive member that was altered is replaced from the pinned zip", () => {
+    const zip = path.join(dir, "bundle.zip")
+    fs.rmSync(zip, { force: true })
+    const made = spawnSync("zip", ["-j", "-q", zip, payload])
+    if (made.status !== 0) throw new Error(`the zip command is required by this test: ${String(made.stderr)}`)
+    const zsha = createHash("sha256").update(fs.readFileSync(zip)).digest("hex")
+    const file = path.join(dir, "manifest-zip.json")
+    const base: unknown = JSON.parse(fs.readFileSync(manifest(actual), "utf8"))
+    if (!Array.isArray(base)) throw new Error("fixture manifest is not an array")
+    fs.writeFileSync(file, JSON.stringify([{ ...base[0], url: `file://${zip}`, sha256: zsha, archive_member: "payload.step" }]))
+    const opts = { manifest: file, cacheDir: path.join(dir, "cache-z") }
+    const p = vendorModelPath("fixture", opts)
+    fs.writeFileSync(p, "tampered")
+    expect(fs.readFileSync(vendorModelPath("fixture", opts), "utf8")).toContain("ISO-10303-21")
+  })
+
   test("an unknown name is refused, listing the known names", () => {
     const opts = { manifest: manifest(actual), cacheDir: path.join(dir, "cache-c") }
     expect(() => vendorModelPath("nope", opts)).toThrow(/nope.*fixture/s)
@@ -64,7 +81,7 @@ describe("vendorModelPath", () => {
 describe("the committed manifest", () => {
   const entries = loadVendorManifest()
 
-  test("names the three manufacturer parts the enclosure needs, each with a public https URL", () => {
+  test("names the NMJ6HCD2 and the Daisy Seed, each with a public https URL", () => {
     for (const e of entries) expect(e.url.startsWith("https://")).toBe(true)
     expect(entries.map((e) => e.name)).toContain("neutrik-nmj6hcd2")
     expect(entries.map((e) => e.name)).toContain("daisy-seed")

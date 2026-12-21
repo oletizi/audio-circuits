@@ -15,8 +15,9 @@
       { "axis": "y", "end": "size", "mm": 26.53, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 3 ahead of the body front face plus 23.53 body" }
     ],
     "datums": [
-      { "name": "axis_height", "mm": 8.14, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 8.14 [.320] from the PCB seating plane to the plug axis" },
-      { "name": "body_height", "mm": 15.67, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 15.67 [.617] overall height" },
+      { "name": "axis_height", "mm": 8.14, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 8.14 [.320] runs from the plug centreline down to the PCB seating-plane extension line (where the 4 [.157] pin length begins); measured from the STEP by tests/cad/vendor-axis.test.ts: bore axis 8.14 above the feet" },
+      { "name": "top_to_axis", "mm": 7.53, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 15.67 overall height minus 8.14 axis height; checked against the STEP by tests/cad/vendor-axis.test.ts" },
+      { "name": "overall_height", "mm": 15.67, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 15.67 [.617] from the seating plane to the top of the tabs" },
       { "name": "body_width", "mm": 18.2, "cite": "Neutrik drawing ST-NMJ6HCD2, front view: 18.2 [.717]" },
       { "name": "body_len", "mm": 23.53, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 23.53 [.926] from the body front face to the rear" },
       { "name": "body_front_stub_len", "mm": 3, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 3 [.118] ahead of the body front face" },

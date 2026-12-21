@@ -187,8 +187,9 @@ export function vendorModelPath(name: string, opts: VendorOptions = {}): string 
   }
   if (e.archive_member === undefined) return downloaded
   const out = path.join(dir, `${e.name}.step`)
-  // The zip's bytes are pinned, so its member is too; re-extract only when absent.
-  if (!fs.existsSync(out)) extract(downloaded, e.archive_member, out, e)
+  // The zip's bytes are pinned, so its member is too; extract on every call so a damaged
+  // or replaced extracted file is never trusted.
+  extract(downloaded, e.archive_member, out, e)
   return out
 }
 
