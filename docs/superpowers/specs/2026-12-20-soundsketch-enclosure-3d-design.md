@@ -164,6 +164,18 @@ soldered. **So the jacks set the board's position**: each jack's front face
 bears on its side wall's inner face, its axis on the side hole's axis. The
 pots, toggles and LEDs then take up the gap on their leads.
 
+**Measured, 2026-12-20: that premise cannot hold.** In the 125B built from
+Tayda's A-5165 datasheet, the four jack bodies' fronts sit 3.90-3.97 mm short
+of their walls on both sides at once: the cavity is wider at the jack axis
+than the board's jack-to-jack span. No board position puts both fronts on
+their walls. The consistent built state is the board held between the two
+ferrule heads, each ferrule screwed onto its jack's 3 mm nose (about 2.6-2.7 mm
+of it engaged, by the model), and the jacks do not locate the board along that
+axis. The face parts, seated in their face holes before soldering, locate it
+across the face (controller ruling R19). What this leaves open for the owner:
+whether that is how his SoundSketch builds actually sit, and whether the
+build notes' order (jacks tightened first) is the one he follows.
+
 The Neutrik NMJ6HCD2 is rear-mounting: its body sits inside, and a chrome
 ferrule passes through the wall from outside and screws into the jack's
 threaded nose (Neutrik product page: "chrome ferrule ... mounting nut
