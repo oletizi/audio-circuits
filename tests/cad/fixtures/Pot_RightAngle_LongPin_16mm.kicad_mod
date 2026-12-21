@@ -1,0 +1,7 @@
+(footprint "Pot_RightAngle_LongPin_16mm" (version 20240108) (generator "test fixture")
+  (layer "F.Cu")
+  (descr "Pads of CustomFootprints:Pot_RightAngle_LongPin_16mm as it stands in Soundsketch.kicad_pcb (GuitarML/SoundSketch, MIT), fork commit 3636d02. The footprint's silkscreen puts the shaft axis (16.5 mm body circle) at (0, 16); the pads are at y = 1.3.")
+  (pad "1" thru_hole rect (at -5 1.3) (size 2.75 2.75) (drill 1.5) (layers "*.Cu" "*.Mask"))
+  (pad "2" thru_hole circle (at 0 1.3) (size 2.75 2.75) (drill 1.5) (layers "*.Cu" "*.Mask"))
+  (pad "3" thru_hole circle (at 5 1.3) (size 2.75 2.75) (drill 1.5) (layers "*.Cu" "*.Mask"))
+)

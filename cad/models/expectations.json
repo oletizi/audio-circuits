@@ -1,1 +1,12 @@
-{}
+{
+  "Pot_RightAngle_LongPin_16mm": {
+    "seat_mm": 1.6,
+    "note": "Alpha RV16AF-41 rides on its leads: the can's underside is 10.7 - 9.1 = 1.6 above the seating plane (Alpha 16mm Metal Shaft Series datasheet p.3)",
+    "datums": [
+      {
+        "z_mm": 10.7,
+        "what": "bushing mounting face, Alpha datasheet p.3"
+      }
+    ]
+  }
+}
