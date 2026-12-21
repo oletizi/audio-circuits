@@ -118,3 +118,30 @@ Counts:
 - re-run: 13 / 29 / 60 / 18 / 6 / 0.
 Drill table (unchanged): lines 9 and 10 changed 6.0 -> 7.7; line 14 changed 8.1 -> 12.0; the other 15 undecided.
 Checks: bun test tests/cad 205 pass, 0 fail; typecheck clean; make PUBLISH=1 took 52 s.
+
+## G353 wave (pots seated by their pins) and the board-findings correction
+
+Commit c9964fbf (pushed).
+
+- G353 recorded at the end of docs/known-gaps.md with both owner quotes verbatim; control bytes 0 in 365444.
+- Pot placement seats the pins on the pads (offset 17.3 = pad row 1.3 + Alpha 16); onPads records the footprint axis and decision G353. Part-set build is now a list; G351 and G353 both cited on POT1-6; refusal tests for missing, unrecorded and stray citations.
+- The old-position failing row is the bushing collision with the template hole wall (check 1 POTn x enclosure-body, about 11.3-11.7 mm3); it carries proposeAt (hole carried by the axis displacement, from the model). The pins-to-pads row now passes (0) and is a board finding.
+- Board findings (coordinator correction from the owner's question): rows between two board-mounted parts or a part and the board carry boardFinding, hold no line, are excluded from the new-fail rule, and have their own report section. J5/POT1 and J9/POT3 (0.606 against 1.938, FAIL) are there, not on lines 3, 4, 16, 18.
+- Deleted: F1 finding and question, pins-bent option, altPosition / NOT CHECKED alternatives, fit-alt.ts, the alternatives column.
+- Checks: bun test tests/cad 208 pass 0 fail; typecheck clean; make soundsketch-enclosure PARTS=digikey PUBLISH=1, 45 s.
+- Template run: 126 rows: 19 pass, 26 fail, 57 not run, 18 no limit, 6 provisional, 0 owner decision. Re-run: 120 rows: 19 pass, 17 fail, 60 not run, 18 no limit, 6 provisional, 0 owner decision.
+- Drill: lines 1, 2, 8 moved y 9.378 to 8.078; lines 3, 4, 5 moved y 42.969 to 44.269 (x unchanged, 0.0 text kept); 9, 10 changed 6.0 to 7.7; 14 changed 8.1 to 12.0; 6, 7, 11-13, 15-18 undecided.
+
+## G353 review fixes (I1, I2, M1-M4, M6)
+
+Commit c566eef8 (pushed).
+
+- I1: boardRows (fit-reach.ts) classifies check-1 rows between board bodies by how each follows the board's height: board finding only when both are seated or both raised. J5/POT1, J9/POT3, J4/SW3, J2/SW3 now bear on side-hole lines 15-18 (not the pot lines) and count in the new-fail rule; J2/LED1, J4/LED2, J6/J7 x daisy-seed and the six pins-to-pads rows stay board findings. Fit test rewritten to the faithful rule.
+- I2: each changed line lists the rows that still fail at the new position with values (pot lines: check 2 axis to hole, about 0.07-0.11 mm against the -0.075 effective limit, play-under-stack) and says "changed" is not a pass; the report labels everything below the drill section as measured on the original template.
+- M1: the re-run's template-spacing rows are printed (pot rows 0.161: 36.191 against 36.352).
+- M2: assertOnPads reads the pads every run and refuses an onPads part whose pins miss them; test with pads shifted by 1.3.
+- M3: mmOf refuses a proposal with neither diameter nor position.
+- M4: requireBodies refuses a body the geometry pass did not load; a collision absent from the re-run is not cleared when one of its bodies has no solid. Tests for both.
+- M6: G351/G353 decision texts and the G353 known-gaps entry corrected (control bytes 0 in 365919).
+- Checks: bun test tests/cad 214 pass 0 fail; typecheck clean; make PUBLISH=1 run. Template 126: 19/26/57/18/6/0; re-run 120: 19/17/60/18/6/0. Drill table unchanged: 1, 2, 8 y 9.378 to 8.078; 3, 4, 5 y 42.969 to 44.269; 9, 10 6.0 to 7.7; 14 8.1 to 12.0; rest undecided.
+- Not addressed: M5 (knobs unmodelled, not listed) was not in the coordinator's list of minors to fold in.
