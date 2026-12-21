@@ -5685,7 +5685,14 @@ that reach POT1's and POT3's cases when those pots sit on their shoulders:
 So a pot may be lifted on its pin tips to clear what is under it; the tool
 reports, per pot, the lift that clearance needs, whether the pins and the face
 leave room for it, and which way of holding the pot (G355 above) still fits at
-that lift. More generally: no pose, allowance, rise, offset or substitution in the
+that lift. And the same day:
+
+> *"If i need to clip the jack leads, I will. I suspect the pcb designer knew about these potential interference issues and put enough vertical freedom in the part assembly to allow the controls to fit."*
+
+So clipping a jack's leads is an assembly step the owner accepts: where a
+jack's leads reach a pot, the tool states the length they must be clipped to
+(and that it must be done before the pot is fitted, if the pot then covers
+them), as a build step rather than a failure. More generally: no pose, allowance, rise, offset or substitution in the
 model may make a part fit that would not fit when assembled. Where the model
 must depart from the parts as designed, the departure is stated in the report
 with its source, and a departure that hides a mismatch is a defect in the tool.
