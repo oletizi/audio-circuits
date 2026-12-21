@@ -6,7 +6,7 @@
 import { toBoard } from "./board.ts"
 import { placeHole } from "./enclosure.ts"
 import { type FitMeasurement, type Geometry, type Limit, type Probe } from "./fit.ts"
-import { datumCite, datumOf, ENCLOSURE_BODY, faceParts, hole, JACK, LEADS_TRIMMED, missingRow, panelAt, r3, type BaseCtx, type Ctx, type Datum } from "./fit-checks.ts"
+import { datumCite, datumOf, ENCLOSURE_BODY, faceParts, hole, JACK, LEADS_TRIMMED, missingRow, panelAt, r3, type BaseCtx, type Ctx, type Datum, type FacePart } from "./fit-checks.ts"
 import { PANEL_PARTS, panelDatum } from "./panel-parts.ts"
 import { modelOriginOnBoard, mul, placementFor } from "./place.ts"
 
@@ -105,7 +105,6 @@ export function jackClearance(c: Ctx, g: Geometry): FitMeasurement[] {
       subject: `${f.ref} to the nearest face part (${near.b}), build state`,
       measured_mm: r3(near.mm),
       unit: "mm" as const,
-      boardFinding: `${f.ref} and ${near.b} are both soldered to the board, each placed by its pads; no hole's position or size moves either relative to the other`,
       note: `least distance between the solids in the build state: ${near.b} ${r === null ? "seated (its rise is not known)" : `raised ${r3(r)} off the board to the face (check 6)`}, the board at the face-part fit; the jack's pins run ${pin} below its seating plane (${datumCite(JACK, "pin_len_below")}), through the board toward the face-side parts`,
       limit: jackClearanceLimit(c, model),
     }
@@ -152,6 +151,7 @@ export function check6(c: Ctx): FitMeasurement[] {
 export function onPadsHole(c: BaseCtx, p: ReturnType<typeof faceParts>[number]): { x: number; y: number; cite: string } | null {
   const pl = placementFor(p.model, p.fp.footprint, p.ref)
   if (pl.onPads === undefined) return null
+  assertOnPads(p)
   const at = modelOriginOnBoard(p.fp, pl.transform)
   const drawn = modelOriginOnBoard(p.fp, pl.onPads.footprintAxis)
   const v = mul(c.a.pose.rotation, [at[0] - drawn[0], at[1] - drawn[1], 0])
@@ -179,14 +179,56 @@ export function proposeOnPads(c: BaseCtx, rows: readonly FitMeasurement[]): FitM
   })
 }
 
-/** The pot's pins, axis_to_terminal_row from the shaft (datasheet), against the footprint's pads. */
-function pinsToPads(c: Ctx, p: ReturnType<typeof faceParts>[number]): FitMeasurement {
+/**
+ * How a board body follows the board's height off the face: "raised" for a face part lifted to
+ * the face's inner surface in the build state (its rise is face Z minus seat Z minus its height,
+ * so it moves against the board when the board's height changes), "seated" for everything that
+ * stays where the board puts it (the board, a module on its sockets, a jack, an LED in a bezel).
+ */
+function zRule(c: BaseCtx, name: string): "seated" | "raised" {
+  if (name === "pcb" || c.set.stacked.some((s) => s.name === name)) return "seated"
+  const e = c.set.board[name]
+  if (e === undefined) throw new Error(`body "${name}" is neither the board, a stacked module nor a board entry of part set ${c.set.name}; say how it follows the board's height (tools/cad/fit-reach.ts zRule)`)
+  return faceParts(c).some((p) => p.ref === name) && riseOf(c, e.model) !== null ? "raised" : "seated"
+}
+
+/**
+ * Which drill lines a row between two board bodies bears on (owner, 2026-12-20: *"why would
+ * moving the mounting holes for the pots have any effect on the pots' geometry on the board?"*).
+ * In the board's plane every board body is placed by its pads, so no face hole moves one against
+ * another. Along the face axis the side holes the jacks are fitted to set the board's height
+ * (boardPose), and with it how far each raised part rises: so a row between a raised part and a
+ * seated one bears on those side-hole lines, and on them only; a row between two bodies that
+ * follow the height alike is a board finding, which no line's position or size can change.
+ */
+export function boardRows(c: BaseCtx, rows: readonly FitMeasurement[]): FitMeasurement[] {
+  const side = [...new Set(c.a.pose.fits.map((f) => f.hole))].sort((a, b) => a - b)
+  return rows.map((r) => {
+    if (r.check !== 1) return r
+    const jack = /^(\S+) to the nearest face part \((\S+)\)/.exec(r.subject)
+    const pair = r.overlap !== undefined ? [r.overlap.a, r.overlap.b] : jack !== null ? [jack[1] ?? "", jack[2] ?? ""] : null
+    if (pair === null || pair.some((n) => ENCLOSURE.has(n))) return r
+    const [a, b] = pair.map((n) => zRule(c, n))
+    if (a === b) return { ...r, boardFinding: `${pair.join(" and ")} both ${a === "raised" ? "rise to the face by the same rule" : "stay where the board puts them"}, and each is placed on the board by its pads; no hole's position or size moves either against the other` }
+    return { ...r, holes: side, note: `${r.note}; bears on the side-hole lines ${side.join(", ")} only: they set the board's height off the face and so how far the raised part rises against the seated one; no face hole moves either against the other` }
+  })
+}
+
+type PinPart = Pick<FacePart, "ref" | "model" | "fp">
+
+/**
+ * A pinned part's pins, `axis_to_terminal_row` from its axis (datasheet), against its footprint's
+ * drilled pads as the part is placed (place.ts): the pad row's distance from the axis, the worst
+ * pin's miss of its pad centre, and the smallest pad drill. Read from the footprint every run.
+ */
+export function pinMiss(p: PinPart): { row: number; len: number; miss: number; drill: number } {
   const row = datumOf(p.model, "axis_to_terminal_row")
   if (typeof row !== "number") throw new Error(`${p.model} has no datum "axis_to_terminal_row"`)
   const axis = modelOriginOnBoard(p.fp, placementFor(p.model, p.fp.footprint, p.ref).transform)
-  const pads = p.fp.pads.filter((x) => x.drill !== undefined).map((x) => {
+  const pads = p.fp.pads.flatMap((x) => {
+    if (x.drill === undefined) return []
     const [bx, by] = toBoard(p.fp, x.x, x.y)
-    return { xy: [bx, -by] as const, drill: x.drill ?? NaN }
+    return [{ xy: [bx, -by] as const, drill: x.drill }]
   })
   if (pads.length === 0) throw new Error(`${p.ref}: the footprint has no drilled pads to check the pins against`)
   const cx = pads.reduce((s, x) => s + x.xy[0], 0) / pads.length
@@ -194,7 +236,22 @@ function pinsToPads(c: Ctx, p: ReturnType<typeof faceParts>[number]): FitMeasure
   const len = Math.hypot(cx - axis[0], cy - axis[1])
   const u = [(cx - axis[0]) / len, (cy - axis[1]) / len]
   const miss = Math.max(...pads.map((x) => Math.abs((x.xy[0] - axis[0]) * (u[0] ?? 0) + (x.xy[1] - axis[1]) * (u[1] ?? 0) - row)))
-  const drill = Math.min(...pads.map((x) => x.drill))
+  return { row, len, miss, drill: Math.min(...pads.map((x) => x.drill)) }
+}
+
+/**
+ * A part placed by its pins (`onPads`) must have them in its pads on the footprint as it stands:
+ * the placement's offset is a number written in place.ts, so a footprint edited under the same
+ * name would otherwise move its hole by a stale offset.
+ */
+export function assertOnPads(p: PinPart): void {
+  const m = pinMiss(p)
+  if (m.miss > 1e-6) throw new Error(`${p.ref}: placed by its pins (G353, tools/cad/place.ts), but on footprint ${p.fp.footprint} its pins are ${r3(m.miss)} off their pads (pad row ${r3(m.len)} from the axis, the datasheet's ${m.row}); the footprint's pads are not where the placement's offset assumes, so recompute the offset from them`)
+}
+
+/** The pot's pins against the footprint's pads (pinMiss). */
+function pinsToPads(c: Ctx, p: FacePart): FitMeasurement {
+  const { row, len, miss, drill } = pinMiss(p)
   return {
     check: 6,
     subject: `${p.ref} pins to pads`,

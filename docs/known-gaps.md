@@ -5593,14 +5593,20 @@ it, 1.3 mm beyond the footprint's shaft circle, rows outward. The six pot holes
 of the Tayda template are proposed at those shaft positions - positions only,
 not diameters - and a pot line changes only through the fit tool's re-run rules
 (the row the old position fails is cleared at the new one, and the whole re-run
-fails nothing that passed). The second quote settles what may hold a drill
-line: a row between two parts fixed to the board, or a part and the board
-itself, cannot be changed by any hole and so holds no line; the report shows such
-rows as board findings, still counted.
+fails nothing that passed). The second quote settles that moving a pot hole in
+the face's plane changes nothing between two parts on the board, which are all
+placed by their pads, so such rows do not hold the pot lines. (The fit tool
+first generalised that to "no hole changes a board-to-board row", which a review
+found false: the side holes set the board's height and so how far the raised
+pots and toggles rise against the seated jacks. Rows between a raised and a
+seated part bear on those side-hole lines; rows between two bodies that follow
+the height alike are board findings, still counted.)
 
 **WHAT IT DOES NOT DECIDE.** Tayda's +/-0.5 mm face drilling against the pots'
-0.5 mm radial play; the jack-pin clearance to POT1 and POT3 (a board finding:
-J5, J9 and the pots are all placed by their pads); the pot-row spacing finding.
+0.5 mm radial play (check 2 still fails at the moved positions, on that stack
+alone); the jack-pin clearance to POT1 and POT3 (no pot-hole move changes it;
+it bears on the side-hole lines); the pot-row spacing finding (the template's
+0.161 mm disagreement between its two pot rows is kept by the move).
 Where it is recorded for the tool: the part set,
 `docs/soundsketch/enclosure/parts-digikey.json` (`decisions`, and `"G353"` in
 each pot's `build`), against the pot placement's `onPads` in

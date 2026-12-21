@@ -216,10 +216,8 @@ export function check1(c: Ctx, g: Geometry): FitMeasurement[] {
       return g === undefined || g.approximate.length === 0 ? [] : [`${n}'s model approximates: ${g.approximate.join("; ")}`]
     })
     const note = `${r.note}, ${state}${leads}${approx.length > 0 ? `; ${approx.join("; ")}` : ""}`
-    // two bodies both fixed to the board (a board part, a module on its sockets, the board itself)
-    const onBoard = (n: string): boolean => n === "pcb" || c.set.board[n] !== undefined || c.set.stacked.some((s) => s.name === n)
-    const board = onBoard(o.a) && onBoard(o.b) ? { boardFinding: `${o.a} and ${o.b} are both fixed to the board, placed by its pads; no hole's position or size moves either relative to the other` } : {}
-    return { ...r, note, ...(hole === undefined ? {} : { hole }), ...board }
+    // whether a drill line can change a row between two board bodies is settled in fit-reach.ts (boardRows)
+    return { ...r, note, ...(hole === undefined ? {} : { hole }) }
   })
 }
 

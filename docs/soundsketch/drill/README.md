@@ -36,9 +36,16 @@ here):
   collision with the old hole's wall and fails nothing that passed.
 - Every **undecided** line keeps upstream's value. Undecided does not mean
   wrong: the report says, for each, what stands between it and an order.
-- Rows between two parts on the board (the jack pins against POT1 and POT3,
-  for example) cannot be changed by any hole, so they hold no line: the report
-  lists them as board findings.
+- No pot-hole move changes anything between two parts on the board. The jack
+  pins against POT1 and POT3 bear instead on the side-hole lines (15-18),
+  which set the board's height and so how far the pots rise to the face; rows
+  between bodies that follow the height alike are listed as board findings.
+- On the moved pot lines check 2 still fails: Tayda's +/-0.5 face drilling
+  stack is larger than the pot's 0.5 play wherever the hole is put. The
+  report's drill table gives each moved line's rows that still fail, with
+  their values at the new position. The move keeps the template's 0.161 mm
+  disagreement between its two pot rows (36.191 apart against the shafts'
+  36.352), about 0.08 per pot after the fit.
 - For a powder-coated box Tayda says to add 0.4 mm to every hole diameter
   (`tayda-drill-convention.md`); the proposal does not.
 - No tab holes: the owner removes the pots' anti-rotation tabs

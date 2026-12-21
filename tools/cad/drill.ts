@@ -40,8 +40,14 @@ export interface Proposal {
   readonly check: FitResult["check"]
 }
 
+/** A proposal's diameter; a proposal with neither a diameter nor a position is refused. */
+function mmOf(p: Proposal): number {
+  if (p.mm === undefined) throw new Error(`template line ${p.line}: the proposal from "${p.subject}" has neither a diameter nor a position; proposals() builds one or the other, so something else built this one`)
+  return p.mm
+}
+
 function what(p: Proposal): string {
-  return p.at !== undefined ? `(${p.at.x}, ${p.at.y})` : dia(p.mm ?? NaN)
+  return p.at !== undefined ? `(${p.at.x}, ${p.at.y})` : dia(mmOf(p))
 }
 
 /** Short forms of a row's missing items, for a table cell. */
@@ -135,7 +141,7 @@ export function proposedTemplate(original: string, holes: readonly TemplateHole[
     const side = f[0] ?? h.side
     // a coordinate whose value does not move keeps its own text (0.0 stays 0.0)
     const coord = (old: string | undefined, v: number): string => (old !== undefined && Number(old) === v ? old : String(v))
-    lines[p.line - 1] = p.at !== undefined ? [side, f[1] ?? dia(h.dia), coord(f[2], p.at.x), coord(f[3], p.at.y)].join("\t") : [side, dia(p.mm ?? NaN), ...f.slice(2)].join("\t")
+    lines[p.line - 1] = p.at !== undefined ? [side, f[1] ?? dia(h.dia), coord(f[2], p.at.x), coord(f[3], p.at.y)].join("\t") : [side, dia(mmOf(p)), ...f.slice(2)].join("\t")
   }
   return lines.join("\n")
 }
@@ -218,22 +224,31 @@ export function decideDrill(holes: readonly TemplateHole[], results: readonly Fi
       const proposer = after.find((r) => r.check === p.check && r.subject === p.subject)
       const before = rows.find((r) => r.check === p.check && r.subject === p.subject)
       const was = p.at !== undefined ? `(${h.x}, ${h.y})` : dia(h.dia)
-      // a collision row exists only while the solids share volume: absent from the re-run, it is cleared
-      const gone = proposer === undefined && before?.overlap !== undefined
+      // a collision row exists only while the solids share volume: absent from the re-run, it is
+      // cleared, unless the re-run could not measure one of its bodies (a body with no solid)
+      const o = before?.overlap
+      const unmeasured = o === undefined ? false : (rerun ?? []).some((r) => r.subject === `${o.a} (no solid)` || r.subject === `${o.b} (no solid)`)
+      const gone = proposer === undefined && o !== undefined && !unmeasured
       const result = gone ? "the collision is gone" : proposer === undefined ? "" : proposer.verdict
       if (before !== undefined && (gone || (proposer !== undefined && cleared(proposer))) && newFails.length === 0) {
-        const residual = proposer?.verdict === "not run" ? ` (R21: the only thing missing is Tayda's drilled-diameter tolerance, ${R21_MISSING}, which no hole can be checked against; "changed" is not a pass)` : ""
+        const residual = proposer?.verdict === "not run" ? ` (R21: the only thing missing is Tayda's drilled-diameter tolerance, ${R21_MISSING}, which no hole can be checked against)` : ""
+        // every row on the line that still fails at the new position, with its value: a change clears its own row, not the line
+        const still = after.filter((r) => r.verdict === "fail" && r.boardFinding === undefined)
+        const stillText = still.length > 0 ? `; still FAILS at the new position: ${still.map(rowPhrase).join("; ")}` : ""
+        const notPass = residual !== "" || still.length > 0 ? `; "changed" is not a pass` : ""
         // a clearance behind the hole that could not be measured is named: the new size is checked, the room behind it is not
         const behind = after.filter((r) => r.check === 7 && r.verdict === "not run").map((r) => `; NOT CHECKED: ${r.subject} (check 7) is not run, so the room behind the hole is not checked`)
         return {
           hole: h,
           status: "changed",
-          ...(p.at !== undefined ? { newAt: p.at } : { newDia: p.mm }),
-          decidedBy: [`${rowPhrase(before)} at ${was}; re-run at ${what(p)} (${p.cite}): ${result}${residual}${behind.join("")}`],
+          ...(p.at !== undefined ? { newAt: p.at } : { newDia: mmOf(p) }),
+          decidedBy: [`${rowPhrase(before)} at ${was}; re-run at ${what(p)} (${p.cite}): ${result}${residual}${stillText}${notPass}${behind.join("")}`],
           settle: settleItems(after),
         }
       }
-      const why = before === undefined || (proposer === undefined && !gone)
+      const why = unmeasured
+        ? "the re-run could not measure one of its bodies (no solid), so its collision is not known to be gone"
+        : before === undefined || (proposer === undefined && !gone)
         ? "the re-run has no such row"
         : proposer !== undefined && proposer.verdict === "fail"
           ? `the re-run still fails it (${rowPhrase(proposer)})`

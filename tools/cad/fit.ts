@@ -283,6 +283,16 @@ export function measureGeometry(step: string, job: { distances?: readonly (reado
   }
 }
 
+/**
+ * Every body the assembly was built with must be in the measured geometry: a body the pass did not
+ * load has no collision rows, and a collision row missing from a re-run is read as cleared, so a
+ * missing body would pass as a fix.
+ */
+export function requireBodies(expected: readonly string[], g: Pick<Geometry, "bodies">): void {
+  const missing = expected.filter((n) => !g.bodies.includes(n))
+  if (missing.length > 0) throw new Error(`the geometry pass did not load ${missing.join(", ")}: its collision rows would be missing, not measured; check the assembly STEP's named components (tools/cad/py/xcaf.py)`)
+}
+
 /** Check 1 rows from a measured geometry: one per overlapping pair, and one per body with no solid (it cannot be checked). */
 export function overlapRows(g: Geometry): FitMeasurement[] {
   const rows: FitMeasurement[] = g.overlaps.map((o) => ({

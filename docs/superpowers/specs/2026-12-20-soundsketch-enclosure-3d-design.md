@@ -186,13 +186,18 @@ generators.
    - **a row the drill template cannot change holds no line.** The owner, the
      same day: *"why would moving the mounting holes for the pots have any
      effect on the pots' geometry on the board?"* A row bears on a line only if
-     a change to that line can change what it measures. Rows between two parts
-     fixed to the board (a jack's pins against a pot, a part against the board,
-     a pot's pins against its pads) are board findings (`boardFinding`,
-     `tools/cad/fit.ts`): reported in their own section, still counted, never
-     holding a line undecided or blocking a change. A hole reaches board
-     geometry only through the face-part fit moving the whole board, which
-     moves board parts against the enclosure, not against each other.
+     a change to that line can change what it measures. In the board's plane
+     every board body is placed by its pads, so no face hole moves one against
+     another; the face-part fit moves the whole board, against the enclosure
+     only. Along the face axis the side holes the jacks are fitted to set the
+     board's height, and with it how far the pots and toggles rise to the face.
+     So (`boardRows`, `tools/cad/fit-reach.ts`): a row between two bodies that
+     follow the height alike (both seated, or both raised) is a board finding
+     (`boardFinding`, `tools/cad/fit.ts`), reported in its own section, still
+     counted, never holding a line or blocking a change; a row between a raised
+     and a seated body (a jack's pins against a pot) bears on the side-hole
+     lines, and on no face line, and counts in the new-fail rule. A pot's pins
+     against its own pads are a board finding.
 
 ## How the board sits
 

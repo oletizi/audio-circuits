@@ -17,12 +17,12 @@ import path from "node:path"
 import { assemble, TEMPLATE, type Assembly } from "./assemble.ts"
 import { readFootprints, readForkBoard } from "./board.ts"
 import { repoRoot, runCadJson } from "./env.ts"
-import { judge, loadEnclosureRules, measureGeometry, type FitMeasurement, type FitResult } from "./fit.ts"
+import { judge, loadEnclosureRules, measureGeometry, requireBodies, type FitMeasurement, type FitResult } from "./fit.ts"
 import { check1, check3, check4, check5, context } from "./fit-checks.ts"
 import { check2, faceFit } from "./fit-face.ts"
 import { attachFindings } from "./fit-findings.ts"
 import { refineCheck1 } from "./fit-owner.ts"
-import { buildMoves, check6, check7, check8, jackClearance, jackPairs, lidPairs, probes, proposeOnPads } from "./fit-reach.ts"
+import { boardRows, buildMoves, check6, check7, check8, jackClearance, jackPairs, lidPairs, probes, proposeOnPads } from "./fit-reach.ts"
 import { loadPartSet, type PartSet } from "./part-set.ts"
 import { countLine } from "./report.ts"
 import { parseTaydaTemplate } from "./template.ts"
@@ -48,12 +48,13 @@ export function measureFit(a: Assembly, set: PartSet): FitMeasurement[] {
   const c = { ...base, fit: faceFit(base) }
   const bodies = a.bodies.map((b) => b.name)
   const g = measureGeometry(a.step, { distances: [...lidPairs({ bodies }), ...jackPairs(c)], probes: probes(c), moves: buildMoves(c, bodies) }, path.join(path.dirname(a.step), "fit"))
+  requireBodies(bodies, g)
   const c2 = check2(c)
   const rows = [...refineCheck1(c, check1(c, g), c2), ...jackClearance(c, g), ...c2, ...check3(c), ...check4(c), ...check5(c), ...check6(c), ...check7(c, g), ...check8(c, g)]
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
     if (n !== 1 && !rows.some((r) => r.check === n)) throw new Error(`check ${n} produced no rows for part set ${set.name}: a check that measures nothing must say why, not vanish`)
   }
-  return attachFindings(proposeOnPads(c, rows))
+  return attachFindings(boardRows(c, proposeOnPads(c, rows)))
 }
 
 function cell(s: string): string {

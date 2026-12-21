@@ -42,8 +42,11 @@ What it does (`tools/soundsketch/enclosure.ts`):
    only where a part placed on its pads by an owner decision (the pots by their
    pins, `docs/known-gaps.md` G353) puts its axis off the template's hole: the
    hole is carried with the axis, x and y only, under the same re-run rules.
-   A row between two parts fixed to the board, or a part and the board, holds
-   no line (no hole changes it): the report lists it as a board finding.
+   A row bears on a line only if that line's change can change it. Between two
+   board bodies that follow the board's height alike it holds no line (a board
+   finding); between a part raised to the face and a seated one it bears on the
+   side-hole lines that set the board's height (`boardRows`,
+   `tools/cad/fit-reach.ts`).
    A change stands only if the whole re-run fails no row that did not fail
    before, on any line or on none; the report gives the re-run's count and
    every row whose verdict it changed.

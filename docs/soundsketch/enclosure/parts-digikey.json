@@ -5,12 +5,12 @@
     {
       "id": "G351",
       "owner": "I'll remove the pot alignment tabs. dont worry about them",
-      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G351), answering the fit report's pot-tab question: the Alpha pots are fitted with their anti-rotation tabs removed, so the pot model has no tab and the drill template needs no tab holes. It settles none of the pot lines' other open items (the face drilling against the pots' play, the jack-pin clearance to POT1 and POT3)."
+      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G351), answering the fit report's pot-tab question: the Alpha pots are fitted with their anti-rotation tabs removed, so the pot model has no tab and the drill template needs no tab holes. It settles nothing else: not the face drilling against the pots' play (the pot lines), nor the jack-pin clearance to POT1 and POT3 (which bears on the side-hole lines that set the board's height, not on the pot lines)."
     },
     {
       "id": "G353",
       "owner": "I would rather adjust the drill spec to fit the pot data sheet rather than fudge the parts to force them to fit",
-      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G353), settling what the fit report called finding F1 (Alpha's pins are 16 from the shaft, the fork's footprint pads 14.7): the pots go in with their pins straight into their pads, per Alpha's datasheet, and are not bent; the pot model is placed by its pins (tools/cad/place.ts), and the six pot holes are proposed where the shafts then land. It does not settle Tayda's face drilling against the pots' play, the jack-pin clearance to POT1 and POT3, or the pot-row spacing finding."
+      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G353), settling what the fit report called finding F1 (Alpha's pins are 16 from the shaft, the fork's footprint pads 14.7): the pots go in with their pins straight into their pads, per Alpha's datasheet, and are not bent; the pot model is placed by its pins (tools/cad/place.ts), and the six pot holes are proposed where the shafts then land. It does not settle Tayda's face drilling against the pots' play (the pot lines' check 2 still fails at the moved positions, on the drilling stack alone), the jack-pin clearance to POT1 and POT3 (no pot-hole move changes it; it bears on the side-hole lines that set the board's height), or the pot-row spacing finding (the template's 0.161 mm row disagreement is kept by the move)."
     }
   ],
   "board": {

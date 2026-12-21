@@ -231,10 +231,14 @@ describe("the fit checks on the Digi-Key part set", () => {
         const r = row(`${j} to the nearest face part`)
         expect(r.unit).toBe("mm")
         expect(r.measured_mm ?? -1).toBeGreaterThan(0)
-        // both parts are soldered to the board: no drill line can change it, so it holds none
-        expect(r.boardFinding).toBeDefined()
+        // the pot is raised to the face and the jack is seated: the side holes set the board's height and
+        // so the pot's rise, so the row bears on them, and on them only (no pot-hole move changes it)
+        expect(r.boardFinding).toBeUndefined()
+        expect(r.holes).toEqual(a.pose.fits.map((f) => f.hole).sort((x, y) => x - y))
       }
-      for (const r of results.filter((x) => x.check === 1 && x.overlap !== undefined && x.overlap.a !== "enclosure-body" && x.overlap.b !== "enclosure-body" && x.overlap.a !== "enclosure-lid" && x.overlap.b !== "enclosure-lid")) expect(r.boardFinding).toBeDefined()
+      // two bodies that move alike under every board height (both seated here) are a board finding
+      for (const s of ["J2 x LED1", "J4 x LED2", "J6 x daisy-seed", "J7 x daisy-seed"]) expect(row(s).boardFinding).toBeDefined()
+      for (const p of ["POT1", "POT2", "POT3", "POT4", "POT5", "POT6"]) expect(row(`${p} pins to pads`).boardFinding).toBeDefined()
       // check 2: face parts against their holes after a best fit of the face parts, Tayda face drilling only
       const sw1 = row("SW1 axis to hole 11")
       expect(sw1.limitSource).toContain("tayda-drill-position-face")

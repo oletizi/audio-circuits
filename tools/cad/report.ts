@@ -49,11 +49,14 @@ function rerunLines(results: readonly FitResult[], rerun: readonly FitResult[] |
     return was === r.verdict ? [] : [`- check ${r.check} ${cell(r.subject)}: ${was ?? "absent"} → ${r.verdict}`]
   })
   const gone = results.filter((r) => !rerun.some((x) => x.check === r.check && x.subject === r.subject)).map((r) => `- check ${r.check} ${cell(r.subject)}: ${r.verdict} → absent`)
+  // the template's spacing as the proposal leaves it: a finding with no limit, so no verdict changes to show it
+  const spacing = rerun.filter((r) => r.check === 2 && r.subject.startsWith("template spacing")).map((r) => `- ${cell(r.subject)}: ${r.measured_mm ?? "?"} ${r.unit} (${cell(r.note)})`)
   return [
     `Re-run on the proposed template: ${countLine(rerun)} A change stands only if no row that did not fail before fails in this re-run, on any line or on none. Rows whose verdict the re-run changed:`,
     "",
     ...(moved.length + gone.length === 0 ? ["None."] : [...moved, ...gone]),
     "",
+    ...(spacing.length === 0 ? [] : ["The template's spacing against the board's, measured on the proposal (a finding with no limit; each part's own rows judge its effect):", "", ...spacing, ""]),
   ]
 }
 
@@ -145,7 +148,7 @@ function drillSection(m: ReportMeta, results: readonly FitResult[]): string[] {
     "",
     "### Board findings: no change to the drill template affects these",
     "",
-    "Rows between two parts fixed to the board, or a part and the board itself. Each part's place on the board is set by its pads, so no hole's position or size changes what these measure, and none of them holds a template line undecided or blocks a change. They are still counted, and still fail where they fail: what would change them is the board, or the parts on it.",
+    "Rows between two bodies on the board that follow the board's height alike (both stay where the board puts them, or both rise to the face by the same rule). Each is placed on the board by its pads, so no hole's position or size changes what these measure, and none of them holds a template line undecided or blocks a change. They are still counted, and still fail where they fail: what would change them is the board, or the parts on it. (A row between a part raised to the face and a seated one, such as a jack's pins against a pot, is not here: the side holes set the board's height and so the raised part's rise, and the row is on those lines. No face hole changes it.)",
     "",
     ...boardItems(results),
     "",
@@ -266,6 +269,8 @@ export function writeReport(results: readonly FitResult[], meta: ReportMeta): st
     "",
     ...drillSection(meta, results),
     "## Count",
+    "",
+    `Everything from here down is measured on the original template (\`${meta.template}\`), not on the proposal: a moved or changed line's rows below are at its old position or size. The re-run's own values for a changed line are in its row of the drill table above.`,
     "",
     countLine(results),
     "",

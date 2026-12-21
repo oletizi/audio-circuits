@@ -4,6 +4,7 @@ import path from "node:path"
 import { readFootprints, readForkBoard, type BoardFootprint } from "../../tools/cad/board.ts"
 import { buildEnclosure, defaultEnclosureSpecPath, loadEnclosureSpec, materialAlong, placeHole, type Ray } from "../../tools/cad/enclosure.ts"
 import { repoRoot } from "../../tools/cad/env.ts"
+import { assertOnPads, pinMiss } from "../../tools/cad/fit-reach.ts"
 import { runGeometry } from "../../tools/cad/geometry.ts"
 import { applyPose, boardPose, faceHoleAt, facePlacement, innerHalfWidth, jackOnBoard, modelOriginOnBoard, mountingSide, PLACEMENTS, stackedPose, type BoardPose } from "../../tools/cad/place.ts"
 import { parseTaydaTemplate, type TemplateHole } from "../../tools/cad/template.ts"
@@ -161,7 +162,15 @@ describe("on the SoundSketch board", () => {
       const [dx, dy] = modelOriginOnBoard(fp(ref), pl.onPads.footprintAxis)
       expect(dx).toBeCloseTo(fp(ref).x + 16 * Math.sin(a), 6)
       expect(dy).toBeCloseTo(-(fp(ref).y + 16 * Math.cos(a)), 6)
+      expect(pinMiss({ ref, model: "alpha-rv16af41-15r1", fp: fp(ref) }).miss).toBeCloseTo(0, 9)
     }
+  })
+
+  test("G353: a footprint whose pads are not where the 17.3 offset assumes is refused, not moved by a stale offset", () => {
+    const f = fp("POT1")
+    const edited: BoardFootprint = { ...f, pads: f.pads.map((p) => ({ ...p, y: p.y - 1.3 })) }
+    expect(() => assertOnPads({ ref: "POT1", model: "alpha-rv16af41-15r1", fp: edited })).toThrow(/POT1.*pads/)
+    expect(() => assertOnPads({ ref: "POT1", model: "alpha-rv16af41-15r1", fp: f })).not.toThrow()
   })
 
   test("the stacked Seed sits between J6 and J7, USB-C toward J6 pad 1, above the sockets by insulator height plus the pins' excess over insertion depth", () => {

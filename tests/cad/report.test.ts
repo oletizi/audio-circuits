@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { decideDrill, placeRows, proposedTemplate, proposals } from "../../tools/cad/drill.ts"
-import { judge, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
+import { decideDrill, placeRows, proposedTemplate, proposals, type Proposal } from "../../tools/cad/drill.ts"
+import { judge, requireBodies, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
 import { writeReport, type ReportMeta } from "../../tools/cad/report.ts"
 import { parseTaydaTemplate } from "../../tools/cad/template.ts"
 
@@ -228,16 +228,58 @@ describe("the drill-template decisions", () => {
     expect(md).toContain("**moved** (-21.438, 9.378 → -21.438, 8.078)")
   })
 
-  // owner, 2026-12-20: "why would moving the mounting holes for the pots have any effect on the pots' geometry on the board?"
-  const jackToPot: FitMeasurement = {
-    check: 1,
-    subject: "J5 to the nearest face part (POT1), build state",
-    measured_mm: 0.6,
+  const potAxis = (off: number): FitMeasurement => ({
+    check: 2,
+    subject: "POT1 axis to hole 1 centre",
+    measured_mm: off,
     unit: "mm",
     hole: 1,
     note: "",
-    limit: { kind: "at least", value_mm: 1.9, valueSource: "jack pins", stack: [] },
-    boardFinding: "J5 and POT1 are both soldered to the board",
+    limit: { kind: "at most", value_mm: 0.5, valueSource: "radial play", stack: ["tayda-drill-position-face"] },
+  })
+
+  test("a changed line names every row that still fails at the new position, with its value, and says changed is not a pass", () => {
+    const moved = decideDrill(HOLES, rows([potHit, potAxis(1.38)]), rows([potAxis(0.07)]))[0]
+    expect(moved?.status).toBe("changed")
+    const text = moved?.decidedBy.join(" ") ?? ""
+    expect(text).toContain("still FAILS at the new position: check 2 POT1 axis to hole 1 centre: FAIL, 0.07 mm against 0")
+    expect(text).toContain('"changed" is not a pass')
+  })
+
+  test("a collision missing from the re-run is not cleared when the re-run could not measure its body", () => {
+    const noSolid: FitMeasurement = { check: 1, subject: "POT1 (no solid)", measured_mm: null, unit: "mm3", note: "", notRun: "POT1's model has open shells and no solid" }
+    expect(decideDrill(HOLES, rows([potHit]), rows([noSolid]))[0]?.status).toBe("undecided")
+  })
+
+  test("the geometry pass refuses a body it was not given, rather than dropping its rows", () => {
+    const g = { bodies: ["pcb", "enclosure-body"], shellOnly: [], overlaps: [], distances: [], probes: [] }
+    expect(() => requireBodies(["pcb", "enclosure-body", "POT1"], g)).toThrow(/POT1/)
+    expect(() => requireBodies(["pcb"], g)).not.toThrow()
+  })
+
+  test("a proposal with neither a diameter nor a position is refused, not written as NaN", () => {
+    const bad: Proposal = { line: 1, cite: "x", subject: "y", check: 3 }
+    expect(() => proposedTemplate(TEMPLATE, HOLES, [bad])).toThrow(/neither a diameter nor a position/)
+  })
+
+  test("the report labels the detail tables as measured on the original template, and gives the re-run's spacing rows", () => {
+    const spacing: FitMeasurement = { check: 2, subject: "template spacing: holes 1 (POT4) from holes 2 (POT1)", measured_mm: 0.161, unit: "mm", hole: 1, note: "the template puts their holes 36.191 apart, the board puts their axes 36.352 apart", limit: null }
+    const md = writeReport(rows([passRow]), meta({ rerun: rows([passRow, spacing]) }))
+    expect(md).toContain("measured on the original template")
+    expect(md).toContain("template spacing: holes 1 (POT4) from holes 2 (POT1): 0.161 mm")
+    expect(md).toContain("36.191 apart")
+  })
+
+  // owner, 2026-12-20: "why would moving the mounting holes for the pots have any effect on the pots' geometry on the board?"
+  // a pot's pins against its own pads: the part and the board alone, which no hole changes
+  const jackToPot: FitMeasurement = {
+    check: 6,
+    subject: "POT1 pins to pads",
+    measured_mm: 1.3,
+    unit: "mm",
+    note: "",
+    limit: { kind: "at most", value_mm: 0.75, valueSource: "pad drill radius", stack: [] },
+    boardFinding: "POT1's pins against its own footprint's pads",
   }
 
   test("a board finding holds no line: a pot line whose only failing rows are board findings is kept, and the rows have their own section", () => {
@@ -251,7 +293,7 @@ describe("the drill-template decisions", () => {
     expect(moved?.status).toBe("changed")
     const md = writeReport(before, meta({ drill: decideDrill(HOLES, before, null) }))
     const section = md.slice(md.indexOf("### Board findings: no change to the drill template affects these"))
-    expect(section).toContain("J5 to the nearest face part (POT1), build state: FAIL")
+    expect(section).toContain("POT1 pins to pads: FAIL")
     expect(md.split("\n").find((l) => /^\d+ rows: /.test(l))).toContain("1 fail")
   })
 })
