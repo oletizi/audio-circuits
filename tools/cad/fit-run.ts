@@ -1,0 +1,57 @@
+/**
+ * `measureFit`: every fit check's rows for an assembled part set (checks 1-5 in fit-checks.ts,
+ * 6-8 in fit-reach.ts), from one geometric pass over the assembly STEP.
+ *
+ * `bun tools/cad/fit-run.ts <part-set.json>` assembles the set, measures, judges against
+ * docs/soundsketch/enclosure/enclosure.json and prints the results as a markdown table, with a
+ * count line in which "not run" and "no limit" are never counted as passes.
+ */
+import fs from "node:fs"
+import path from "node:path"
+import { assemble, TEMPLATE, type Assembly } from "./assemble.ts"
+import { readFootprints, readForkBoard } from "./board.ts"
+import { repoRoot } from "./env.ts"
+import { judge, loadEnclosureRules, measureGeometry, type FitMeasurement, type FitResult } from "./fit.ts"
+import { check1, check2, check3, check4, check5, context } from "./fit-checks.ts"
+import { check6, check7, check8, lidPairs, probes } from "./fit-reach.ts"
+import { loadPartSet, type PartSet } from "./part-set.ts"
+import { parseTaydaTemplate } from "./template.ts"
+
+export function measureFit(a: Assembly, set: PartSet): FitMeasurement[] {
+  const c = context(a, set)
+  const g = measureGeometry(a.step, { distances: lidPairs({ bodies: a.bodies.map((b) => b.name) }), probes: probes(c) }, path.join(path.dirname(a.step), "fit"))
+  const rows = [...check1(c, g), ...check2(c), ...check3(c), ...check4(c), ...check5(c), ...check6(c), ...check7(c, g), ...check8(c, g)]
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    if (n !== 1 && !rows.some((r) => r.check === n)) throw new Error(`check ${n} produced no rows for part set ${set.name}: a check that measures nothing must say why, not vanish`)
+  }
+  return rows
+}
+
+function cell(s: string): string {
+  return s.replace(/\|/g, "/").replace(/\n/g, " ")
+}
+
+export function resultsTable(results: readonly FitResult[]): string {
+  const count = (v: FitResult["verdict"]): number => results.filter((r) => r.verdict === v).length
+  const lines = [
+    `${results.length} rows: ${count("pass")} pass, ${count("fail")} fail, ${count("not run")} not run, ${count("no limit")} no limit ("not run" and "no limit" are not passes).`,
+    "",
+    "| check | hole | subject | measured | limit | verdict | limit source | note |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ...results.map((r) => `| ${r.check} | ${r.hole ?? ""} | ${cell(r.subject)} | ${r.measured_mm === null ? "" : `${r.measured_mm} ${r.unit}`} | ${r.limit_mm === null ? "" : Number(r.limit_mm.toFixed(3))} | ${r.verdict} | ${cell(r.limitSource)} | ${cell(r.note)} |`),
+  ]
+  return lines.join("\n")
+}
+
+function main(argv: readonly string[]): void {
+  const file = argv[0]
+  if (file === undefined) throw new Error("usage: bun tools/cad/fit-run.ts <part-set.json>")
+  const fps = readFootprints(readForkBoard())
+  const holes = parseTaydaTemplate(fs.readFileSync(path.join(repoRoot(), TEMPLATE), "utf8"))
+  const set = loadPartSet(file, fps.map((f) => f.ref), holes)
+  const a = assemble(set, path.join(repoRoot(), "build", "soundsketch-enclosure", set.name))
+  console.log(`part set ${set.name}, fork commit ${a.forkCommit}, wall_origin reading ${a.reading}`)
+  console.log(resultsTable(judge(measureFit(a, set), loadEnclosureRules())))
+}
+
+if (import.meta.main) main(process.argv.slice(2))

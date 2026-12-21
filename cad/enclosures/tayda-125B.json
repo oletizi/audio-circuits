@@ -39,7 +39,8 @@
   "not_modelled": [
     "inner and outer vertical corner radius: the datasheet gives none (only 'unspecified radius R0.5'), so the body has sharp vertical corners",
     "the lid's lip (1.8 mm, derived) and its screw bosses: the lid is a solid plate 4 mm above the rim",
-    "the four screw bosses inside the body"
+    "the four screw bosses inside the body",
+    "jack axes are horizontal (the board is level) while the side wall-hole axes are drilled normal to the drafted walls, so they tilt by draft_deg (2 degrees) from the jacks' axes; the fit checks report that angle (check 5) and its lateral effect across the wall (check 2)"
   ],
   "cite": {
     "outer": "Tayda datasheet TAYDA-A-5165 (125B, drawing dated 10/7/2024, https://www.taydaelectronics.com/datasheets/files/TAYDA-A-5165.pdf, sha256 6beb2d3c62948f409496f5c1b998456bc2286569225c27d71c72a45479a1192b): J 122.1 outer length, K 67 outer width, overall 39.3 with lid (section B-B); owner 2026-12-20: 'You *can* use the dimensions from the data sheet'",

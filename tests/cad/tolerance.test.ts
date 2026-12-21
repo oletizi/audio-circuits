@@ -1,0 +1,37 @@
+import { describe, expect, test } from "bun:test"
+import { defaultEnclosureSpecPath, loadEnclosureSpec } from "../../tools/cad/enclosure.ts"
+import { iso2768m } from "../../tools/cad/iso2768.ts"
+import { loadTolerances, stack } from "../../tools/cad/tolerance.ts"
+
+const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
+
+describe("published tolerances and their stack-ups", () => {
+  test("stack sums contributors and lists missing ones", () => {
+    const s = stack(["tayda-drill-position-face", "pcbway-hole-position", "tayda-drill-diameter"])
+    expect(s.mm).toBeCloseTo(spec.drill_tolerance_mm.face + 0.075, 9)
+    expect(s.contributors.map((c) => c.name)).toEqual(["tayda-drill-position-face", "pcbway-hole-position"])
+    expect(s.missing).toEqual(["tayda-drill-diameter"])
+    for (const c of s.contributors) {
+      expect(c.source.length).toBeGreaterThan(0)
+      expect(c.url).toMatch(/^https:\/\//)
+    }
+  })
+
+  test("the Tayda drilling and A-5165 casting tolerances are read from the enclosure spec, not re-entered", () => {
+    const s = stack(["tayda-drill-position-side", "a5165-general-0", "a5165-general-0.0"])
+    expect(s.mm).toBeCloseTo(spec.drill_tolerance_mm.side + (spec.tolerance.general_mm["0"] ?? NaN) + (spec.tolerance.general_mm["0.0"] ?? NaN), 9)
+    expect(s.missing).toEqual([])
+    const fromSpec = loadTolerances().filter((t) => t.name.startsWith("tayda-drill-position") || t.name.startsWith("a5165-"))
+    expect(fromSpec.length).toBe(2 + Object.keys(spec.tolerance.general_mm).length)
+  })
+
+  test("ISO 2768-m and PCBWay's board thickness take the nominal after a colon", () => {
+    const s = stack(["iso2768m:10.35", "pcbway-board-thickness:1.6"])
+    expect(s.mm).toBeCloseTo(iso2768m(10.35).tolMm + 0.16, 9)
+    expect(s.contributors[0]?.name).toBe("iso2768m:10.35")
+  })
+
+  test("an unknown tolerance name is refused, never treated as missing or zero", () => {
+    expect(() => stack(["tayda-drill-postion-face"])).toThrow(/no tolerance named/)
+  })
+})

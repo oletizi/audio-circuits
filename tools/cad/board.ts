@@ -31,6 +31,8 @@ export interface BoardPad {
   readonly number: string
   readonly x: number
   readonly y: number
+  /** Through-hole pads: the drill diameter (an oval drill's narrower width). Absent on SMD pads. */
+  readonly drill?: number
 }
 
 export interface BoardFootprint {
@@ -94,6 +96,14 @@ function xyz(model: SList, head: string, where: string): Vec3 {
   return [num(x.atoms[1]?.value, where), num(x.atoms[2]?.value, where), num(x.atoms[3]?.value, where)]
 }
 
+/** A pad's drill: `(drill d)` gives d; `(drill oval w h)` gives the narrower of w and h (what a lead must pass). */
+function drillOf(d: SList | undefined, where: string): number | undefined {
+  if (d === undefined) return undefined
+  const values = d.atoms.slice(1).map((a) => a.value).filter((v) => v !== "oval")
+  if (values.length === 0) return undefined
+  return Math.min(...values.map((v) => num(v, where)))
+}
+
 function footprint(l: SList): BoardFootprint {
   const name = l.atoms[1]?.value ?? "?"
   const ref = l.lists.find((p) => p.head === "property" && p.atoms[1]?.value === "Reference")?.atoms[2]?.value
@@ -103,7 +113,8 @@ function footprint(l: SList): BoardFootprint {
   const at = sub(l, "at")
   const pads = l.lists.filter((p) => p.head === "pad").map((p) => {
     const pa = sub(p, "at")
-    return { number: p.atoms[1]?.value ?? "", x: num(pa?.atoms[1]?.value, `${ref} pad`), y: num(pa?.atoms[2]?.value, `${ref} pad`) }
+    const drill = drillOf(sub(p, "drill"), `${ref} pad drill`)
+    return { number: p.atoms[1]?.value ?? "", x: num(pa?.atoms[1]?.value, `${ref} pad`), y: num(pa?.atoms[2]?.value, `${ref} pad`), ...(drill === undefined ? {} : { drill }) }
   })
   const models = l.lists.filter((m) => m.head === "model").map((m) => ({
     file: m.atoms[1]?.value ?? "",
@@ -130,6 +141,14 @@ export function readFootprints(pcbText: string): BoardFootprint[] {
   const root = parse(pcbText)
   if (root.head !== "kicad_pcb") throw new Error("not a KiCad board: the document is not a (kicad_pcb ...) list")
   return root.lists.filter((l) => l.head === "footprint").map(footprint)
+}
+
+/** The board's stated thickness, `(general (thickness t))`, mm; refuses a board that does not state it. */
+export function boardThickness(pcbText: string): number {
+  const root = parse(pcbText)
+  const t = sub(root, "general")?.lists.find((l) => l.head === "thickness")?.atoms[1]?.value
+  if (t === undefined) throw new Error("the board file states no (general (thickness ...)); the board thickness is not defaulted")
+  return num(t, "board thickness")
 }
 
 /** A point in the footprint's STORED local frame, in board coordinates (KiCad: Y down; angle counter-clockwise on screen). */

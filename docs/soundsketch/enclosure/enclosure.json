@@ -1,0 +1,20 @@
+{
+  "status": "unconfirmed",
+  "note": "Allowed overlaps for the fit checks' check 1 (spec, 'What it checks' and 'Where the limits come from'): only a part's own mounting features, each with its reason. Any other pair of bodies that shares volume is a collision. The owner confirms this list (plan Task 10); until then every overlap verdict is labelled PROVISIONAL. Not listed, because the model produces no overlap for them: a lead in its own drilled board hole (kicad-cli exports the board with its holes cut, so a lead that is in its hole shares no volume with the board; a lead that misses its hole does, and is a collision), and a bushing or ferrule through its own wall hole (the holes are cut; a bushing that shares volume with the wall is off its hole or larger than it). Nuts, washers and ferrules are not modelled.",
+  "allowed_overlaps": [
+    {
+      "ref": "daisy-seed",
+      "other": "J6",
+      "feature": "header pins in the socket",
+      "max_mm3": 49.152,
+      "note": "The socket model (sullins-pptc201lfbn) is a plain insulator box with its contact receptacles omitted (tools/cad/generated-parts.ts), so the Seed's pins, inserted as far as the socket takes them, pass into solid insulator. Bound: 20 pins x 0.64 x 0.64 (pin section, daisy-seed3 model, approximate: 'pins 0.64 square (standard post size, not stated)') x 6 insertion depth (Sullins insertion_depth, 0.236 in) = 49.152 mm3."
+    },
+    {
+      "ref": "daisy-seed",
+      "other": "J7",
+      "feature": "header pins in the socket",
+      "max_mm3": 49.152,
+      "note": "As for J6: the other 20-pin socket."
+    }
+  ]
+}

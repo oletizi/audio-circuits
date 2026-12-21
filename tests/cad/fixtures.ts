@@ -28,6 +28,12 @@ export function twoSolidStep(out: string): string {
   return out
 }
 
+/** An assembly STEP of two named bodies "a" and "b", 5 mm cubes overlapping by 1 mm along X. */
+export function overlapStep(out: string): string {
+  runFixture("fixture_overlap.py", [out])
+  return out
+}
+
 export function partStep(out: string, seat: number, pins: readonly (readonly [number, number])[]): string {
   runFixture("fixture_part.py", [out, "--seat", String(seat), ...pins.flatMap(([x, y]) => ["--pin", String(x), String(y)])])
   return out

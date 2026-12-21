@@ -1,0 +1,41 @@
+{
+  "note": "Published tolerances the fit checks stack, each with its source and URL. A value no published source gives is entered with \"missing\" (why it is absent), never a number: a stack containing it judges \"not run\". Three families are NOT here because this repository already holds them, and tools/cad/tolerance.ts reads them from there rather than re-entering them: Tayda's drilling position tolerance and the A-5165 casting's general tolerance (cad/enclosures/tayda-125B.json, drill_tolerance_mm and tolerance, with their cites), and ISO 2768-1 class m (tools/cad/iso2768.ts). Entries with \"percent\" take a nominal after a colon (pcbway-board-thickness:1.6).",
+  "tolerances": [
+    {
+      "name": "tayda-drill-diameter",
+      "missing": "Tayda's drill-service guide states a position tolerance (+/-0.5 mm face, +/-1 mm sides) and a powder-coat allowance (+0.4 mm on every hole diameter, drilled before coating) but no tolerance on the drilled diameter itself; settled by Tayda stating one, or by measuring drilled holes",
+      "source": "Tayda Electronics, 'Enclosure Custom Drill Service' guide, p. 10-11 (owner's browser capture, 2026-12-20; quotations in docs/soundsketch/drill/tayda-drill-convention.md)",
+      "url": "https://www.taydaelectronics.com/hardware-tools/enclosures/enclosure-custom-drill-service.html"
+    },
+    {
+      "name": "pcbway-hole-position",
+      "mm": 0.075,
+      "source": "PCBWay PCB Capabilities, Advanced PCB Capabilities, Drills, 'Hole position tolerances': normal process +/-0.075mm (read 2026-12-20; the Standard table states none)",
+      "url": "https://www.pcbway.com/capabilities.html"
+    },
+    {
+      "name": "pcbway-hole-size-pth",
+      "mm": 0.08,
+      "source": "PCBWay PCB Capabilities, Standard PCB Capabilities, 'Finished Hole Size Tolerance(CNC)': PTH +/-0.08mm (read 2026-12-20)",
+      "url": "https://www.pcbway.com/capabilities.html"
+    },
+    {
+      "name": "pcbway-hole-size-npth",
+      "mm": 0.05,
+      "source": "PCBWay PCB Capabilities, Standard PCB Capabilities, 'Finished Hole Size Tolerance(CNC)': NPTH +/-0.05mm (read 2026-12-20)",
+      "url": "https://www.pcbway.com/capabilities.html"
+    },
+    {
+      "name": "pcbway-outline",
+      "mm": 0.2,
+      "source": "PCBWay PCB Capabilities, Standard PCB Capabilities, 'Board Size Tolerance(Outline)': +/-0.2mm for CNC routing (+/-0.5mm for V-scoring) (read 2026-12-20)",
+      "url": "https://www.pcbway.com/capabilities.html"
+    },
+    {
+      "name": "pcbway-board-thickness",
+      "percent": 10,
+      "source": "PCBWay PCB Capabilities, Standard PCB Capabilities, 'Board Thickness Tolerance(t>=1.0mm)': +/-10% (read 2026-12-20)",
+      "url": "https://www.pcbway.com/capabilities.html"
+    }
+  ]
+}
