@@ -23,6 +23,11 @@ export function boxStep(out: string, bump = false): string {
   return out
 }
 
+export function twoSolidStep(out: string): string {
+  runFixture("fixture_two_solids.py", [out])
+  return out
+}
+
 export function partStep(out: string, seat: number, pins: readonly (readonly [number, number])[]): string {
   runFixture("fixture_part.py", [out, "--seat", String(seat), ...pins.flatMap(([x, y]) => ["--pin", String(x), String(y)])])
   return out

@@ -21,5 +21,6 @@ cad:
 cad-models: cad
 	@bun "$(CAD_REPO_ROOT)/tools/cad/vendor.ts" --all
 	@bun "$(CAD_REPO_ROOT)/tools/cad/generated.ts" --all
+	@bun "$(CAD_REPO_ROOT)/tools/cad/simple.ts" --all
 
 endif
