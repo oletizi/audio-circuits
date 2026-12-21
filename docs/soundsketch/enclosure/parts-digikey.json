@@ -1,0 +1,33 @@
+{
+  "name": "digikey",
+  "note": "The Digi-Key order as ordered (docs/soundsketch/bom/order-5/digikey.csv for the electronics; tayda.csv and hand-built-parts.csv for the panel parts). Board parts not listed (the SMD parts: resistors, capacitors, ICs, diodes, Q1, K1/K2) keep KiCad's own library model and are not set entries. FS1/FS2 on the board are wire pads, not parts; the footswitches are panel entries. Recorded as ordered: the template drills LED holes (lines 9, 10) at 6.0 mm but A-660 needs 7.7 mm, and drills the DC jack hole (line 14) at 8.1 mm but A-2237 needs a 12 mm cutout; the fit checks report these, this file does not.",
+  "board": {
+    "POT1": { "model": "alpha-rv16af41-15r1", "source": "generated" },
+    "POT2": { "model": "alpha-rv16af41-15r1", "source": "generated" },
+    "POT3": { "model": "alpha-rv16af41-15r1", "source": "generated" },
+    "POT4": { "model": "alpha-rv16af41-15r1", "source": "generated" },
+    "POT5": { "model": "alpha-rv16af41-15r1", "source": "generated" },
+    "POT6": { "model": "alpha-rv16af41-15r1", "source": "generated" },
+    "SW1": { "model": "dailywell-1ms3t2b1m1", "source": "generated" },
+    "SW2": { "model": "dailywell-1ms3t2b1m1", "source": "generated" },
+    "SW3": { "model": "dailywell-1ms3t2b1m1", "source": "generated" },
+    "LED1": { "model": "led-5mm-kingbright-wp7113id-standin", "source": "generated" },
+    "LED2": { "model": "led-5mm-kingbright-wp7113id-standin", "source": "generated" },
+    "J2": { "model": "neutrik-nmj6hcd2", "source": "vendor" },
+    "J4": { "model": "neutrik-nmj6hcd2", "source": "vendor" },
+    "J5": { "model": "neutrik-nmj6hcd2", "source": "vendor" },
+    "J9": { "model": "neutrik-nmj6hcd2", "source": "vendor" },
+    "J6": { "model": "sullins-pptc201lfbn", "source": "generated" },
+    "J7": { "model": "sullins-pptc201lfbn", "source": "generated" }
+  },
+  "stacked": [
+    { "name": "daisy-seed", "model": "daisy-seed3", "source": "generated", "on": ["J6", "J7"] }
+  ],
+  "panel": [
+    { "hole": 6, "role": "footswitch FS1 (order-5/tayda.csv A-7904)", "model": "footswitch-a7904", "source": "panel" },
+    { "hole": 7, "role": "footswitch FS2 (order-5/tayda.csv A-7904)", "model": "footswitch-a7904", "source": "panel" },
+    { "hole": 9, "role": "LED1 bezel (order-5/tayda.csv A-660)", "model": "led-bezel-5mm", "source": "panel" },
+    { "hole": 10, "role": "LED2 bezel (order-5/tayda.csv A-660)", "model": "led-bezel-5mm", "source": "panel" },
+    { "hole": 14, "role": "DC power jack (hand-built-parts.csv A-2237)", "model": "dc-jack-2.1mm-a2237", "source": "panel" }
+  ]
+}
