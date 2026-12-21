@@ -1,6 +1,6 @@
 {
   "status": "unconfirmed",
-  "note": "Allowed overlaps for the fit checks' check 1 (spec, 'What it checks' and 'Where the limits come from'): only a part's own mounting features, each with its reason. Any other pair of bodies that shares volume is a collision. The owner confirms this list (plan Task 10); until then every overlap verdict is labelled PROVISIONAL. Not listed, because the model produces no overlap for them: a lead in its own drilled board hole (kicad-cli exports the board with its holes cut, so a lead that is in its hole shares no volume with the board; a lead that misses its hole does, and is a collision), and a bushing or ferrule through its own wall hole (the holes are cut; a bushing that shares volume with the wall is off its hole or larger than it). Nuts, washers and ferrules are not modelled.",
+  "note": "Allowed overlaps for the fit checks' check 1 (spec, 'What it checks' and 'Where the limits come from'): only a part's own mounting features, each with its reason. Any other pair of bodies that shares volume is a collision. The owner confirms this list (plan Task 10); until then every overlap verdict is labelled PROVISIONAL. Not listed, because the model produces no overlap for them: a lead in its own drilled board hole (kicad-cli exports the board with its holes cut, so a lead that is in its hole shares no volume with the board; a lead that misses its hole does, and is a collision), and a bushing or ferrule through its own wall hole (the holes are cut; a bushing that shares volume with the wall is off its hole or larger than it). Nuts, washers and ferrules are not modelled. Removed 2026-12-21 (G355): the PROPOSED allowances for LED1's and LED2's leads into the J2 and J4 jack bodies. They were sized to the whole uncut lead and so excused a trimmed lead's collision too; those overlaps are now collisions, and the room under the jack's body over the LED's pads is its own row.",
   "allowed_overlaps": [
     {
       "ref": "daisy-seed",
@@ -31,22 +31,6 @@
       "max_mm3": 13.5,
       "status": "proposed",
       "note": "PROPOSED (R20), as for LED1."
-    },
-    {
-      "ref": "LED1",
-      "other": "J2",
-      "feature": "LED leads beyond the board's far side, trimmed at assembly",
-      "max_mm3": 13.5,
-      "status": "proposed",
-      "note": "PROPOSED (R20): LED1's uncut leads run past the board's far side into the J2 jack body; trimmed at assembly. Bound as for LED1 into the lid."
-    },
-    {
-      "ref": "LED2",
-      "other": "J4",
-      "feature": "LED leads beyond the board's far side, trimmed at assembly",
-      "max_mm3": 13.5,
-      "status": "proposed",
-      "note": "PROPOSED (R20): LED2's uncut leads run past the board's far side into the J4 jack body; trimmed at assembly. Bound as for LED1 into the lid."
     }
   ]
 }

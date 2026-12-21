@@ -2,13 +2,12 @@
  * How each pot and toggle is held at its height, checked one way at a time (owner,
  * docs/known-gaps.md G355). Two ways, each with its own rows:
  *
- * - "two nuts" (the owner's preferred build: *"if there is room to fit a lower nut to the pots with
- *   the pots' end pins fitted all the way into the board, that's the easiest way manufacture the
- *   board"*): the part seated, a nut below the face and a washer and nut on top. Its rows: room in
- *   the gap for the lower nut, thread above the face for the top washer and nut, the pins through
- *   the board, and every collision and jack clearance at that height. Checked seated; and, where the
- *   nominal lifts two nuts allow (fit-height.ts twoNutLifts) do not include seated, also at the
- *   lowest of them.
+ * - "two nuts": the part at a height its pins allow, a nut below the face and a washer and nut on
+ *   top. Its rows: room in the gap for the lower nut, thread above the face for the top washer and
+ *   nut, the pins through the board, and every collision and jack clearance at that height. Checked
+ *   seated; where the nominal lifts two nuts allow (fit-height.ts twoNutLifts) do not include
+ *   seated, also at the lowest of them; and, for a control that collides seated with a body under
+ *   it, at the least lift that clears that body (clearLifts).
  * - "body on the face": the part lifted up its pins until its mounting face bears on the face's
  *   inner surface, one washer and nut on top. Its rows: the face within reach above the seated part,
  *   the pins still through the board at that lift, the thread above the face, and every collision
@@ -96,12 +95,9 @@ function geometryRows(c: Ctx, at: At): FitMeasurement[] {
   const ref = at.k.part.ref
   const H = heightStack(c)
   const lifted = at.lift > 0
-  const jacks = new Set(c.a.pose.fits.map((f) => f.ref))
   const rows: FitMeasurement[] = overlapRows(at.g).filter((r) => r.overlap !== undefined && (r.overlap.a === ref || r.overlap.b === ref)).map((r) => {
     const o = r.overlap
     const other = o === undefined ? "" : o.a === ref ? o.b : o.a
-    const box = at.g.overlaps.find((x) => x.a === o?.a && x.b === o?.b)?.box
-    if (!lifted && jacks.has(other) && box !== undefined && box[2] >= c.faceSeatZ - 1e-6) return clipRow(c, at, other, box[2] - c.faceSeatZ, o?.volume_mm3 ?? 0)
     const inFace = at.g.overlaps.some((x) => x.a === o?.a && x.b === o?.b && x.box[2] >= c.faceInnerZ - 1e-6)
     const hd = ENCLOSURE.has(other) ? !inFace : lifted
     return { ...r, subject: `${r.subject}, ${at.label}`, note: `${r.note}, ${at.label}; ${ENCLOSURE.has(other) ? (inFace ? "within the face's thickness: the part against its own hole's wall" : "against the enclosure away from its hole") : lifted ? "the control lifted off the board and the other body on it: how far apart they are moves with the board's height" : "both seated on the board, placed by their pads: the same at every board height"}`, mode: tag(at, hd) }
@@ -123,25 +119,6 @@ function geometryRows(c: Ctx, at: At): FitMeasurement[] {
     })
   }
   return rows
-}
-
-/**
- * A jack's leads, through the board, reaching a seated control (owner, G355: *"If i need to clip the
- * jack leads, I will."*): clipping them is an assembly step, not a fault. The row is the height above
- * the board's face-side surface they must be clipped to, which is where the control's body comes
- * down over them; it must leave enough lead for a sound joint, a length no source we hold states.
- */
-function clipRow(c: Ctx, at: At, jack: string, height: number, volume: number): FitMeasurement {
-  const k = at.k
-  return {
-    check: 1,
-    subject: `${jack}'s leads clipped under ${k.part.ref}, ${at.label}`,
-    measured_mm: r3(height),
-    unit: "mm",
-    note: `seated, ${k.part.ref}'s body comes down to ${r3(height)} above the board's face-side surface over ${jack}'s leads (they share ${r3(volume)} mm3 uncut); clipped below that, with the stack against it, ${k.part.ref} sits on its shoulders. ${k.part.ref} then covers them, so they must be clipped before it is fitted (and, it being soldered over them, before it is soldered). The lift that clears them uncut is in the control's mounting note`,
-    limit: { kind: "at least", value_mm: null, valueSource: "", valueMissing: `the least lead length above the board's surface for a sound solder joint on ${jack}: no source we hold states one`, stack: [iso(k.seatHeight)] },
-    mode: tag(at, false),
-  }
 }
 
 function pinsRow(c: Ctx, at: At): FitMeasurement {
@@ -323,20 +300,20 @@ export function resolveModes(results: readonly FitResult[]): FitResult[] {
     const height = open.some((x) => x.mode?.heightDependent === true)
     const text = opts.map((o) => {
       const bad = o.rows.filter((x) => x.verdict !== "pass")
-      return `${o.mode}${o.mode === "two nuts" ? " (your preferred build)" : ""} at lift ${o.lift}: ${o.verdict.toUpperCase()}${bad.length > 0 ? ` (${bad.map(rowPhrase).join("; ")})` : ""}`
+      return `${o.mode} at lift ${o.lift}: ${o.verdict.toUpperCase()}${bad.length > 0 ? ` (${bad.map(rowPhrase).join("; ")})` : ""}`
     })
     const missing = verdict === "not run" ? [...new Set(open.flatMap((x) => x.missing))] : []
     return { ...r, verdict, limit_mm: null, limitSource: `${verdict === "pass" ? "a way of mounting fits" : verdict === "fail" ? "NO way of mounting fits at any height checked" : "no way of mounting is shown to fit"} | ${text.join(" | ")}`, missing, holes: height ? [...new Set([...(r.hole === undefined ? [] : [r.hole]), ...mt.sides])] : r.hole === undefined ? [] : [r.hole] }
   })
 }
 
-/** The lift each control is shown at: two nuts if that fits, else its body on the face if that fits, else seated. */
+/** The lift each control is shown at: its body on the face if that fits, else two nuts if that fits, else seated. */
 export function displayLifts(results: readonly FitResult[]): Record<string, { lift: number; why: string }> {
   const out: Record<string, { lift: number; why: string }> = {}
   for (const r of results) {
     if (r.mounting === undefined) continue
     const opts = options(results, r.mounting.ref)
-    const fit = opts.find((o) => o.mode === "two nuts" && o.verdict === "pass") ?? opts.find((o) => o.verdict === "pass")
+    const fit = opts.find((o) => o.mode === "body on the face" && o.verdict === "pass") ?? opts.find((o) => o.verdict === "pass")
     out[r.mounting.ref] = fit === undefined ? { lift: 0, why: "seated: no way of mounting is shown to fit" } : { lift: fit.lift, why: `${fit.mode}, lift ${fit.lift}` }
   }
   return out

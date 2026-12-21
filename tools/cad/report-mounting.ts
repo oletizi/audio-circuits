@@ -1,11 +1,8 @@
 /**
  * The fit report's sections on how each pot and toggle is held at its height (owner,
  * docs/known-gaps.md G355; fit-modes.ts), and on what the model assumes or leaves out.
- *
- * The owner's preferred build comes first: *"if there is room to fit a lower nut to the pots with
- * the pots' end pins fitted all the way into the board, that's the easiest way manufacture the
- * board"*: every control seated, two nuts. Then every way checked, at every height, with its rows
- * and their margins. Nothing here picks a way for him.
+ * Every way checked, at every height, with its rows and their margins. Nothing here picks a way
+ * for the owner.
  */
 import type { FitResult } from "./fit.ts"
 import { controlOptions } from "./fit-modes.ts"
@@ -30,36 +27,44 @@ function rowLine(r: FitResult): string {
   return `| ${cell(r.subject)} | ${r.measured_mm === null ? "" : `${r.measured_mm} ${r.unit}`} | ${r.limit_mm === null ? "" : n3(r.limit_mm)} | ${r.verdict} | ${cell(margin(r))} | ${cell(r.limitSource)} |`
 }
 
-export function mountingSection(results: readonly FitResult[]): string[] {
+/** Each control's ways of mounting on the proposed template, verdict by verdict, with what does not pass. */
+function rerunLines(rerun: readonly FitResult[] | null): string[] {
+  if (rerun === null) return []
+  return [
+    "### On the proposed template (the re-run, every proposed change applied)",
+    "",
+    ...rerun.filter((r) => r.mounting !== undefined).map((m) => {
+      const ref = m.mounting?.ref ?? ""
+      const opts = controlOptions(rerun, ref).map((o) => {
+        const bad = o.rows.filter((x) => x.verdict !== "pass")
+        return `${o.mode} at lift ${o.lift}: ${o.verdict.toUpperCase()}${bad.length > 0 ? ` (${bad.map((x) => `${cell(x.subject)}: ${cell(margin(x))}`).join("; ")})` : ""}`
+      })
+      return `- **${ref}: ${m.verdict.toUpperCase()}**. ${opts.join(". ")}`
+    }),
+    "",
+  ]
+}
+
+export function mountingSection(results: readonly FitResult[], rerun: readonly FitResult[] | null): string[] {
   const mounts = results.filter((r) => r.mounting !== undefined)
   if (mounts.length === 0) return []
-  const preferred = mounts.map((m) => {
-    const ref = m.mounting?.ref ?? ""
-    const o = controlOptions(results, ref).find((x) => x.mode === "two nuts" && x.lift === 0)
-    const bad = o === undefined ? [] : o.rows.filter((x) => x.verdict !== "pass")
-    return `- **${ref}**: ${o === undefined ? "not checked" : o.verdict.toUpperCase()}${bad.length > 0 ? `: ${bad.map((x) => `${cell(x.subject)} (${cell(margin(x))})`).join("; ")}` : ""}`
-  })
   return [
     "## The pots and toggles: how each is held at its height",
     "",
-    "The jacks in their side holes set the board's height off the face, and every part is seated on the board; nothing is lifted to meet the face (G355). Each pot and toggle can be held two ways, and each way is checked on its own at the heights its pins allow: **two nuts** (seated, a nut below the face and a washer and nut on top: your preferred build) and **body on the face** (lifted up its pins until its mounting face bears on the face's inner surface, one washer and nut on top). A control fits when one way passes every row at one height; it FAILS when every way fails at every height checked; otherwise it is not run. No lower washer is counted under the lower nut, since no source we hold says one is used; **whether these parts ship with one nut or two is not stated by any source we hold.**",
+    "The jacks in their side holes set the board's height off the face, and every part is seated on the board; nothing is lifted to meet the face (G355). Each pot and toggle can be held two ways, and each way is checked on its own at the heights its pins allow: **two nuts** (a nut below the face and a washer and nut on top) and **body on the face** (lifted up its pins until its mounting face bears on the face's inner surface, one washer and nut on top). A control fits when one way passes every row at one height; it FAILS when every way fails at every height checked; otherwise it is not run. No lower washer is counted under the lower nut, since no source we hold says one is used; **whether these parts ship with one nut or two is not stated by any source we hold.**",
     "",
-    "### Your preferred build: seated, two nuts",
-    "",
-    ...preferred,
-    "",
-    "The board height at which this build would fit every control is the finding \"The board height at which your preferred build ... fits\" below.",
+    "### On the original template",
     "",
     ...mounts.flatMap((m) => {
       const ref = m.mounting?.ref ?? ""
       const opts = controlOptions(results, ref)
       return [
-        `### ${ref}: ${m.verdict.toUpperCase()}`,
+        `#### ${ref}: ${m.verdict.toUpperCase()}`,
         "",
         cell(m.mounting?.ranges ?? ""),
         "",
         ...opts.flatMap((o) => [
-          `**${o.mode}${o.mode === "two nuts" ? " (your preferred build)" : ""}, lift ${o.lift}: ${o.verdict.toUpperCase()}**`,
+          `**${o.mode}, lift ${o.lift}: ${o.verdict.toUpperCase()}**`,
           "",
           "| row | measured | limit | verdict | margin | limit source |",
           "| --- | --- | --- | --- | --- | --- |",
@@ -68,6 +73,7 @@ export function mountingSection(results: readonly FitResult[]): string[] {
         ]),
       ]
     }),
+    ...rerunLines(rerun),
   ]
 }
 

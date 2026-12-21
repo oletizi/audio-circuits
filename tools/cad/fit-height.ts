@@ -15,7 +15,6 @@
  * contributor on every such row and none of them can pass while it is.
  */
 import { datumCite, datumOf, faceParts, JACK, panelAt, r3, type BaseCtx, type Datum, type FacePart } from "./fit-checks.ts"
-import { stack } from "./tolerance.ts"
 
 /** The contributors that set the board's height off the face, and the one that is missing. */
 export function heightStack(c: BaseCtx): { stack: string[]; missing: string[] } {
@@ -97,27 +96,8 @@ export function controls(c: BaseCtx): Control[] {
  * (the tip still through the board by the minimum) is not in it, since the minimum is not recorded.
  * null when no lift does.
  */
-export function twoNutLifts(k: Control): { lo: number; hi: number } | null {
+export function twoNutLifts(k: Pick<Control, "gap" | "nut" | "topRoom">): { lo: number; hi: number } | null {
   const lo = Math.max(0, k.gap - k.topRoom)
   const hi = k.gap - k.nut
   return hi < lo ? null : { lo, hi }
-}
-
-/**
- * The owner's preferred build (G355: *"if there is room to fit a lower nut to the pots with the pots'
- * end pins fitted all the way into the board, that's the easiest way manufacture the board"*): every
- * control seated, a nut below the face and a washer and nut on top. A board moved `d` farther from
- * the face (d > 0) widens every gap by d; this is the range of d in which every control has room
- * for its lower nut and thread for its top washer and nut, nominal. Collisions at the seated height
- * between two parts on the board, and the pins' protrusion seated, are the same at every board
- * height and are not in it.
- */
-export function boardWindow(ks: readonly Control[]): { lo: number; hi: number; per: { ref: string; lo: number; hi: number }[] } {
-  const per = ks.map((k) => ({ ref: k.part.ref, lo: k.nut - k.gap, hi: k.topRoom - k.gap }))
-  return { lo: Math.max(...per.map((p) => p.lo)), hi: Math.min(...per.map((p) => p.hi)), per }
-}
-
-/** The height stack's known total, for stating a window's width against it. */
-export function heightStackMm(c: BaseCtx, extra: readonly string[] = []): number {
-  return stack([...heightStack(c).stack, ...extra]).mm
 }

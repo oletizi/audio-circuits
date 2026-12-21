@@ -75,7 +75,7 @@ function shownState(a: Assembly, set: PartSet, results: readonly FitResult[], di
   const boxed = simpleAssembly(step, simple)
   const sheet = renderSheet(step, dir, `SoundSketch in its 125B: part set ${set.name}, ${which}`, `fork ${a.forkCommit.slice(0, 12)}, template ${template}, as assembled, rendered ${today()}`).sheet
   const heights = Object.entries(shown).map(([r, v]) => `${r} ${v.why}`).join(", ")
-  return { step, simple, sheet, boxed, text: `for ${which} (\`${template}\`): \`${rel(step)}\`, its one-solid twin \`${rel(simple)}\` and the renders \`${rel(sheet)}\`, every board-borne body moved by the face-part fit (X ${r3(anyBody[0])}, Y ${r3(anyBody[1])} from the jack-centred pose), every part seated on the board, and each pot and toggle at the height of a way of mounting it that fits (two nuts first, your preferred build), or seated where none is shown to fit: ${heights}` }
+  return { step, simple, sheet, boxed, text: `for ${which} (\`${template}\`): \`${rel(step)}\`, its one-solid twin \`${rel(simple)}\` and the renders \`${rel(sheet)}\`, every board-borne body moved by the face-part fit (X ${r3(anyBody[0])}, Y ${r3(anyBody[1])} from the jack-centred pose), every part seated on the board, and each pot and toggle at the height of a way of mounting it that fits (its body on the face if that fits, else two nuts), or seated where none is shown to fit: ${heights}` }
 }
 
 function main(argv: readonly string[]): void {
@@ -118,7 +118,7 @@ function main(argv: readonly string[]): void {
   else if (fs.existsSync(proposedFile)) fs.rmSync(proposedFile)
 
   // the STEP for Onshape and the renders, for each template: every part as it can be assembled,
-  // each control at the height of a way of mounting it that fits, or seated where none is shown to
+  // each control at the height of a way of mounting it that fits, or seated where none is shown to fit
   const shown = [shownState(a, set, results, path.join(out, "template-original"), "the original template", TEMPLATE)]
   // the proposal as re-run (every proposed change); where the decision kept fewer, the written template differs and says so
   const allKept = props.every((p) => changed.some((d) => d.hole.line === p.line))

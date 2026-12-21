@@ -9,7 +9,7 @@ import { judge, loadEnclosureRules, measureOverlaps, type EnclosureRules, type F
 import { datumOf } from "../../tools/cad/fit-checks.ts"
 import { minimaxFit } from "../../tools/cad/fit-face.ts"
 import { FINDINGS } from "../../tools/cad/fit-findings.ts"
-import { measureFit, resultsTable } from "../../tools/cad/fit-run.ts"
+import { judgeFit, measureFit, resultsTable } from "../../tools/cad/fit-run.ts"
 import { loadPartSet } from "../../tools/cad/part-set.ts"
 import { parseTaydaTemplate } from "../../tools/cad/template.ts"
 import { overlapStep, tmpDir } from "./fixtures.ts"
@@ -172,7 +172,7 @@ describe("the fit checks on the Digi-Key part set", () => {
       const holes = parseTaydaTemplate(fs.readFileSync(path.join(repoRoot(), TEMPLATE), "utf8"))
       const set = loadPartSet(path.join(repoRoot(), "docs/soundsketch/enclosure/parts-digikey.json"), fps.map((f) => f.ref), holes)
       const a = assemble(set, tmpDir("fit-digikey-"))
-      const results = judge(measureFit(a, set), loadEnclosureRules())
+      const results = judgeFit(measureFit(a, set), loadEnclosureRules())
       for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) expect(results.some((r) => r.check === n)).toBe(true)
       const row = (s: string): FitResult => {
         const r = results.find((x) => x.subject.startsWith(s))
@@ -182,8 +182,9 @@ describe("the fit checks on the Digi-Key part set", () => {
       // LED bezel A-660 needs 7.7 against the 6.0 drilled; A-2237 needs a 12 cut-out against 8.1:
       // the row measures the shortfall, and carries the part's stated hole for the drill proposal
       for (const s of ["LED1 bezel", "LED2 bezel"]) {
-        const r = row(s)
-        expect(r.check === 3 && r.verdict === "fail" && r.measured_mm === 1.7).toBe(true)
+        const r = results.find((x) => x.check === 3 && x.subject.startsWith(s))
+        if (r === undefined) throw new Error(`no check-3 row "${s}"`)
+        expect(r.verdict === "fail" && r.measured_mm === 1.7).toBe(true)
         expect(r.limitSource).toContain("A-660")
         expect(r.proposeDia?.mm).toBe(7.7)
       }
@@ -221,20 +222,30 @@ describe("the fit checks on the Digi-Key part set", () => {
       expect(row("daisy-seed to the lid").measured_mm).toBeGreaterThan(0)
       // the toggle lugs, turned to match Dailywell's bottom view, go through the footprint's slots
       expect(results.filter((r) => r.check === 1 && /^SW\d x pcb/.test(r.subject))).toEqual([])
-      // LED leads (uncut in the model) against the lid and the jacks: PROPOSED allowed overlaps, provisional
-      for (const r of results.filter((x) => x.check === 1 && /LED\d/.test(x.subject))) expect(r.verdict).toBe("provisional")
-      // a check-1 row names a template hole only when the other body is the drilled enclosure
-      for (const r of results.filter((x) => x.check === 1 && x.hole !== undefined)) expect(r.subject).toContain("enclosure-body")
-      // jacks against the pots in the build state (pots raised to the face): a clearance, not a collision
-      expect(results.some((r) => r.check === 1 && /^J[59] x POT[13]/.test(r.subject))).toBe(false)
-      for (const j of ["J5", "J9"]) {
-        const r = row(`${j} to the nearest face part`)
-        expect(r.unit).toBe("mm")
-        expect(r.measured_mm ?? -1).toBeGreaterThan(0)
-        // the pot is raised to the face and the jack is seated: the side holes set the board's height and
-        // so the pot's rise, so the row bears on them, and on them only (no pot-hole move changes it)
-        expect(r.boardFinding).toBeUndefined()
-        expect(r.holes).toEqual(a.pose.fits.map((f) => f.hole).sort((x, y) => x - y))
+      // LED leads (uncut in the model) against the lid: a PROPOSED allowed overlap, provisional; against
+      // the jack bodies over them (J2, J4) no allowance (G355 W2): a collision, and the room under the jack its own row
+      for (const s of ["J2 x LED1", "J4 x LED2"]) expect(row(s).verdict).toBe("fail")
+      for (const [l, j] of [["LED1", "J2"], ["LED2", "J4"]]) expect(row(`${l} leads and pads under ${j}'s body`).verdict).toBe("not run")
+      // a check-1 row names a template hole only when the other body is the drilled enclosure, or the
+      // body is a panel part the model leaves out (G355 U3: not run, on the hole that places it)
+      for (const r of results.filter((x) => x.check === 1 && x.hole !== undefined)) {
+        if (r.subject.includes("body against the board")) expect(r.verdict).toBe("not run")
+        else expect(r.subject).toContain("enclosure-body")
+      }
+      // every part seated (G355): J5's and J9's pins reach into POT1 and POT3 seated, a collision of the
+      // two-nut mode at lift 0; each pot is also checked at the least lift that clears them
+      for (const [j, p] of [["J5", "POT1"], ["J9", "POT3"]] as const) {
+        const seatedHit = results.find((r) => r.mode?.ref === p && r.mode.lift === 0 && r.overlap !== undefined && [r.overlap.a, r.overlap.b].includes(j))
+        expect(seatedHit?.verdict).toBe("fail")
+        expect(seatedHit?.mode?.heightDependent).toBe(false)
+        expect(results.some((r) => r.mode?.ref === p && r.subject.includes(`clear of ${j}`))).toBe(true)
+      }
+      // one mounting row per pot and toggle carries the verdict of its ways of mounting
+      for (const p of ["POT1", "POT2", "POT3", "POT4", "POT5", "POT6", "SW1", "SW2", "SW3"]) {
+        const m = results.filter((r) => r.mounting?.ref === p)
+        expect(m.length).toBe(1)
+        expect(m[0]?.limitSource).toMatch(/two nuts/)
+        expect(m[0]?.limitSource).toMatch(/body on the face/)
       }
       // two bodies that move alike under every board height (both seated here) are a board finding
       for (const s of ["J2 x LED1", "J4 x LED2", "J6 x daisy-seed", "J7 x daisy-seed"]) expect(row(s).boardFinding).toBeDefined()
@@ -279,7 +290,7 @@ describe("the fit checks on the Digi-Key part set", () => {
         expect(row(s).verdict).toBe("not run")
       }
       // the jack clearance stack carries the face part's own height tolerance, or names it missing
-      const sw3 = results.find((r) => r.check === 1 && r.subject.includes("(SW3)"))
+      const sw3 = results.find((r) => r.check === 1 && r.mode?.ref === "SW3" && r.subject.includes("nearest jack"))
       if (sw3 === undefined) throw new Error("no jack clearance row against SW3")
       expect(sw3.limitSource).toMatch(/iso2768m:\d|MISSING/)
       expect(sw3.limitSource.split("iso2768m").length).toBeGreaterThan(2)
@@ -293,10 +304,9 @@ describe("the fit checks on the Digi-Key part set", () => {
         expect(premise?.finding).toBe("jack-premise")
         expect(premise?.note).not.toMatch(/tighten/)
         expect(premise?.measured_mm ?? 0).toBeGreaterThan(3.5)
-        // a finding on the design, not on the hole: no change to the hole takes it up
-        expect(premise?.verdict).toBe("no limit")
-        expect(premise?.note).toContain("no change to hole")
-        expect(premise?.note).toContain("How the board sits")
+        // a rear-mount ferrule must clamp the wall (at most 0 off it): as measured it FAILS (G355 W4)
+        expect(premise?.verdict).toBe("fail")
+        expect(premise?.limit?.kind).toBe("at most")
         expect(results.some((r) => r.check === 5 && r.hole === f.hole && r.subject.includes("thread engagement"))).toBe(true)
       }
       // published thread limits replace ISO 2768 on bushing diameters
@@ -304,14 +314,15 @@ describe("the fit checks on the Digi-Key part set", () => {
       expect(row("SW1 bushing in hole 11").note).toContain("2A")
       expect(row("POT1 bushing in hole 3").limitSource).toContain("alpha-rv16af41-15r1-bushing-thread")
       // every row other than overlaps, the lid and the board findings bears on a template line
-      for (const r of results.filter((x) => x.check >= 2 && x.check <= 7 && x.boardFinding === undefined)) expect(r.hole).toBeDefined()
+      for (const r of results.filter((x) => x.check >= 2 && x.check <= 7 && x.boardFinding === undefined && x.mode === undefined)) expect(r.hole ?? r.holes).toBeDefined()
       // a missing datum is never a pass
       for (const r of results.filter((x) => x.limitSource.includes("MISSING") || x.notRun !== undefined)) expect(r.verdict === "pass").toBe(false)
       const table = resultsTable(results)
-      const passes = results.filter((r) => r.verdict === "pass").length
-      const provisional = results.filter((r) => r.verdict === "provisional").length
-      const owner = results.filter((r) => r.verdict === "owner decision").length
-      expect(table).toContain(`${results.length} rows: ${passes} pass,`)
+      const counted = results.filter((r) => r.mode === undefined)
+      const passes = counted.filter((r) => r.verdict === "pass").length
+      const provisional = counted.filter((r) => r.verdict === "provisional").length
+      const owner = counted.filter((r) => r.verdict === "owner decision").length
+      expect(table).toContain(`${counted.length} rows: ${passes} pass,`)
       expect(table).toContain(`${provisional} provisional, ${owner} owner decision`)
     },
     { timeout: 600_000 },

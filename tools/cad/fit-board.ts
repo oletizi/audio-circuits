@@ -16,13 +16,11 @@
  *   nothing is checked against them; each row lists the bodies nearest that screw axis, NOT CHECKED.
  * - `panelRows`: a panel part with no solid (footswitch, bezel, DC jack) is checked against nothing;
  *   each gets a not-run row naming what is missing.
- * - `windowRow`: the board height at which the owner's preferred build (every control seated, two
- *   nuts) fits every pot and toggle at nominal, as a finding (fit-height.ts boardWindow).
  */
 import type { FitMeasurement } from "./fit.ts"
 import type { Geometry, Segment } from "./fit-geometry.ts"
 import { ENCLOSURE_BODY, LEADS_TRIMMED, r3, type Ctx } from "./fit-checks.ts"
-import { boardWindow, controls, heightStack, heightStackMm } from "./fit-height.ts"
+import { heightStack } from "./fit-height.ts"
 import { PANEL_PARTS } from "./panel-parts.ts"
 import { applyPose } from "./place.ts"
 
@@ -120,31 +118,4 @@ export function panelRows(c: Ctx): FitMeasurement[] {
       notRun: `${part.tayda} is not modelled: missing ${part.missing}`,
     }]
   })
-}
-
-/** The owner's preferred build's board-height window, as a finding row on the side-hole lines. */
-export function windowRow(c: Ctx, seated: Geometry): FitMeasurement {
-  const ks = controls(c)
-  const w = boardWindow(ks)
-  const sides = [...new Set(c.a.pose.fits.map((f) => f.hole))].sort((a, b) => a - b)
-  const width = w.hi - w.lo
-  const st = heightStackMm(c)
-  const refs = new Set(ks.map((k) => k.part.ref))
-  const stuck = seated.overlaps.filter((o) => (refs.has(o.a) || refs.has(o.b)) && ![o.a, o.b].some((n) => n === ENCLOSURE_BODY || n === LID)).map((o) => `${o.a} x ${o.b} ${r3(o.volume)} mm3`)
-  const move = (["C", "E"] as const).map((s) => {
-    const z = c.spec.sides[s].xAxis[2]
-    const a = r3(-w.lo / z)
-    const b = r3(-w.hi / z)
-    return `side ${s}: template x ${Math.min(a, b)} to ${Math.max(a, b)}`
-  })
-  return {
-    check: 6,
-    subject: "board height for your preferred build: every control seated, two nuts",
-    measured_mm: r3(width),
-    unit: "mm",
-    holes: sides,
-    finding: "board-height-window",
-    note: `the board moved d farther from the face (d > 0) widens every gap by d; each control needs d from its lower nut to its top washer and nut: ${w.per.map((p) => `${p.ref} ${r3(p.lo)} to ${r3(p.hi)}`).join(", ")}. ${width >= 0 ? `Every one fits for d from ${r3(w.lo)} to ${r3(w.hi)} (nominal), a window ${r3(width)} wide` : `No d fits them all: the ranges do not meet (the nearest ends are ${r3(w.hi)} and ${r3(w.lo)})`}. Moving the board by d means moving every side-hole centre on lines ${sides.join(", ")} toward the lid by d/${r3(Math.abs(c.spec.sides.C.xAxis[2]))} along its wall: ${move.join("; ")} from where it is. The height stack against that window is ${r3(st)} known (Tayda side holes, casting, jack axis height, board thickness), plus the jacks' radial float, which is not known. What no board height changes: ${stuck.length > 0 ? `the seated collisions ${stuck.join(", ")} (both bodies on the board; where they are a jack's leads you accept clipping them, G355, and the clip rows give the height)` : "no seated collision between a control and another part"}, and the pins' protrusion seated (the minimum is not recorded)`,
-    limit: null,
-  }
 }

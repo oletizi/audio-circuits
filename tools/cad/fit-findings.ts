@@ -37,12 +37,6 @@ export const FINDINGS: readonly Finding[] = [
     meaning:
       "The NMJ6HCD2 mounts from the rear: its ferrule screws into the nose from outside and clamps the wall between its head and the jack body's front. Measured where the board puts the jacks (the top controls fixed to the face first and locating the board, owner, docs/known-gaps.md G352), the cavity is about 4 mm wider than the board's jack-to-jack span on each side, so no jack body bears on its wall: the ferrule cannot be tightened against anything, and the jack is held by its solder joints alone. Each body-front row FAILS (\"at most 0\"). No change to a jack hole's size or position takes the gap up; it is the board's jack spacing against the cavity, or a spacer, or another jack: how to fix it is yours to decide.",
   },
-  {
-    id: "board-height-window",
-    title: "The board height at which your preferred build (pots and toggles seated, two nuts) fits",
-    meaning:
-      "The jacks in their side holes set the board's height off the face (G355). Seated, each control needs its mounting face far enough below the face for the lower nut, and near enough for the thread to take the top washer and nut; the row below gives, for each control, the range of board heights (as a move of the board away from the face) that does both at nominal, where those ranges meet, and what moving the side-hole centres by that much means in the template. It is a finding, not a proposal: the drill template changes only by the re-run rules. A window narrower than the height tolerance stack cannot be relied on whatever the holes say; and a collision between two parts on the board at the seated height is the same at every board height.",
-  },
 ]
 
 function findingOf(r: FitMeasurement, spacingRefs: ReadonlySet<string>): string | undefined {

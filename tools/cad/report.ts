@@ -273,7 +273,7 @@ export function writeReport(results: readonly FitResult[], meta: ReportMeta): st
     `- In the one-solid STEP for Onshape, these bodies are boxed (each is its bounding box, not its shape): ${meta.boxed.length === 0 ? "none" : meta.boxed.join(", ")}.`,
     "",
     ...drillSection(meta, results),
-    ...mountingSection(results),
+    ...mountingSection(results, meta.rerun),
     "## Count",
     "",
     `Everything from here down is measured on the original template (\`${meta.template}\`), not on the proposal: a moved or changed line's rows below are at its old position or size. The re-run's own values for a changed line are in its row of the drill table above.`,

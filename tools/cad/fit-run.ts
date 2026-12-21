@@ -11,8 +11,8 @@
  * decision" are never counted as passes.
  *
  * `writeBuildState` writes the assembly as shown: the board at the face-part fit, each control at
- * the height of a way of mounting it that fits (two nuts first, the owner's preferred build), or
- * seated where none is shown to fit.
+ * the height of a way of mounting it that fits (its body on the face if that fits, else two nuts),
+ * or seated where none is shown to fit.
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -20,7 +20,7 @@ import { assemble, TEMPLATE, type Assembly } from "./assemble.ts"
 import { readFootprints, readForkBoard } from "./board.ts"
 import { repoRoot, runCadJson } from "./env.ts"
 import { judge, loadEnclosureRules, type EnclosureRules, type FitMeasurement, type FitResult } from "./fit.ts"
-import { bossRows, bossSegments, ledLeadRows, panelRows, wallPairs, wallRows, windowRow } from "./fit-board.ts"
+import { bossRows, bossSegments, ledLeadRows, panelRows, wallPairs, wallRows } from "./fit-board.ts"
 import { check1, check3, check4, check5, context, faceParts } from "./fit-checks.ts"
 import { check2, faceFit } from "./fit-face.ts"
 import { attachFindings } from "./fit-findings.ts"
@@ -58,7 +58,6 @@ export function measureFit(a: Assembly, set: PartSet): FitMeasurement[] {
     ...check5(c),
     ...check6(c),
     ...modeRows(c, seated, face, low ?? null, clear),
-    windowRow(c, seated),
     ...check7(c, seated),
     ...check8(c, seated),
   ]
