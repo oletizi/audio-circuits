@@ -12,6 +12,7 @@ include $(shell git rev-parse --show-toplevel)/make/krt.mk
 include $(shell git rev-parse --show-toplevel)/make/pcb.mk
 include $(shell git rev-parse --show-toplevel)/make/bench-packet.mk
 include $(shell git rev-parse --show-toplevel)/make/soundsketch.mk
+include $(shell git rev-parse --show-toplevel)/make/cad.mk
 
 # The type checker is a GATE and not a thing to remember. Nothing else in this
 # repository runs it: there is no CI, `bun test` does not typecheck, and until
