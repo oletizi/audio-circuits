@@ -59,11 +59,44 @@ describe("part sets", () => {
     expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/J99/)
   })
 
+  test("refuses a set that leaves a board ref unaccounted for, naming it", () => {
+    const f = variant((s) => { (s["kicad"] as string[]).pop() })
+    expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/unaccounted.*U7/)
+  })
+
+  test("refuses a ref listed twice", () => {
+    const f = variant((s) => { (s["kicad"] as string[]).push("POT1") })
+    expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/POT1.*more than once/)
+  })
+
+  test("refuses a none entry with no reason, and a kicad or none ref not on the board", () => {
+    const noReason = variant((s) => { (s["none"] as { reason: string }[])[0].reason = "" })
+    expect(() => loadPartSet(noReason, boardRefs(), holes)).toThrow(/reason/)
+    const ghost = variant((s) => { (s["kicad"] as string[]).push("R99") })
+    expect(() => loadPartSet(ghost, boardRefs(), holes)).toThrow(/R99.*not on the board/)
+  })
+
+  test("refuses a panel hole listed twice", () => {
+    const f = variant((s) => { const p = s["panel"] as { hole: number }[]; p[1].hole = p[0].hole })
+    expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/panel hole 6.*more than once/)
+  })
+
+  test("names the part-set file when it cannot be read or parsed", () => {
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "partset-")), "bad.json")
+    fs.writeFileSync(f, "{ not json")
+    expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/bad\.json/)
+    expect(() => loadPartSet(f + ".missing", boardRefs(), holes)).toThrow(/bad\.json\.missing/)
+  })
+
   test("the Digi-Key set loads against the SoundSketch board and template", () => {
     const set = loadPartSet(SET, boardRefs(), holes)
-    expect(Object.keys(set.board).sort()).toEqual(
+    const placed = Object.entries(set.board).filter(([, e]) => e.source !== "kicad").map(([r]) => r).sort()
+    expect(placed).toEqual(
       ["J2", "J4", "J5", "J6", "J7", "J9", "LED1", "LED2", "POT1", "POT2", "POT3", "POT4", "POT5", "POT6", "SW1", "SW2", "SW3"],
     )
+    expect(set.none.map((n) => n.ref).sort()).toEqual(["FS1", "FS2", "Pwr_9v1", "Pwr_Gnd1"])
+    expect(set.none.every((n) => n.reason.length > 10)).toBe(true)
+    expect(Object.keys(set.board).length + set.none.length).toBe(boardRefs().length)
     expect(set.stacked).toEqual([{ name: "daisy-seed", model: "daisy-seed3", source: "generated", on: ["J6", "J7"] }])
     expect(set.panel.map((p) => p.hole)).toEqual([6, 7, 9, 10, 14])
   })

@@ -13,6 +13,7 @@ import { PANEL_PARTS } from "./panel-parts.ts"
 import type { TemplateHole } from "./template.ts"
 import { loadVendorManifest } from "./vendor.ts"
 
+/** "kicad": the part keeps KiCad's own library model, which is not in a registry here. */
 export type BoardSource = "generated" | "vendor" | "kicad"
 export type ModelSource = "generated" | "vendor"
 export type PanelSource = "generated" | "vendor" | "panel"
@@ -21,6 +22,8 @@ export interface PartSet {
   name: string
   board: Record<string, { model: string; source: BoardSource }>
   stacked: { name: string; model: string; source: ModelSource; on: string[] }[]
+  /** Board references with nothing to place (wire pads, test points), each with the reason. */
+  none: { ref: string; reason: string }[]
   panel: { hole: number; role: string; model: string; source: PanelSource }[]
   note: string
 }
@@ -55,13 +58,38 @@ function obj(v: unknown, where: string): Record<string, unknown> {
 }
 
 function parse(file: string): PartSet {
-  const r = obj(JSON.parse(fs.readFileSync(file, "utf8")), file)
+  let raw: unknown
+  try {
+    raw = JSON.parse(fs.readFileSync(file, "utf8"))
+  } catch (e) {
+    throw new Error(`part set ${file} cannot be read as JSON: ${e instanceof Error ? e.message : String(e)}`)
+  }
+  const r = obj(raw, file)
   const board: PartSet["board"] = {}
+  const seen = new Set<string>()
+  const claim = (ref: string, where: string): void => {
+    if (seen.has(ref)) throw new Error(`${where}: board reference "${ref}" is listed more than once in ${file}; each reference is accounted for exactly once`)
+    seen.add(ref)
+  }
   for (const [ref, v] of Object.entries(obj(r["board"], `${file}: board`))) {
     const w = `${file}: board.${ref}`
     const e = obj(v, w)
-    board[ref] = { model: text(e, "model", w), source: oneOf(text(e, "source", w), ["generated", "vendor", "kicad"], w) }
+    claim(ref, w)
+    const source = oneOf(text(e, "source", w), ["generated", "vendor"], w)
+    board[ref] = { model: text(e, "model", w), source }
   }
+  for (const ref of arr(r["kicad"], `${file}: kicad`)) {
+    if (typeof ref !== "string") throw new Error(`${file}: kicad must hold reference strings`)
+    claim(ref, `${file}: kicad`)
+    board[ref] = { model: "kicad-library", source: "kicad" }
+  }
+  const none = arr(r["none"], `${file}: none`).map((v, i) => {
+    const w = `${file}: none[${i}]`
+    const e = obj(v, w)
+    const ref = text(e, "ref", w)
+    claim(ref, w)
+    return { ref, reason: text(e, "reason", w) }
+  })
   const stacked = arr(r["stacked"], `${file}: stacked`).map((v, i) => {
     const w = `${file}: stacked[${i}]`
     const e = obj(v, w)
@@ -75,14 +103,17 @@ function parse(file: string): PartSet {
       }),
     }
   })
+  const panel_holes = new Set<number>()
   const panel = arr(r["panel"], `${file}: panel`).map((v, i) => {
     const w = `${file}: panel[${i}]`
     const e = obj(v, w)
     const hole = e["hole"]
     if (typeof hole !== "number" || !Number.isInteger(hole)) throw new Error(`${w}: "hole" must be an integer template line number`)
+    if (panel_holes.has(hole)) throw new Error(`${file}: panel hole ${hole} is listed more than once; one part per hole`)
+    panel_holes.add(hole)
     return { hole, role: text(e, "role", w), model: text(e, "model", w), source: oneOf(text(e, "source", w), ["generated", "vendor", "panel"], w) }
   })
-  return { name: text(r, "name", file), board, stacked, panel, note: text(r, "note", file) }
+  return { name: text(r, "name", file), board, none, stacked, panel, note: text(r, "note", file) }
 }
 
 function resolveModel(model: string, source: BoardSource | PanelSource, where: string): void {
@@ -115,6 +146,13 @@ function resolveModel(model: string, source: BoardSource | PanelSource, where: s
 /** Load a part set and check it against the board's references and the drill template's holes; any mismatch throws. */
 export function loadPartSet(file: string, boardRefs: readonly string[], holes: readonly TemplateHole[]): PartSet {
   const set = parse(file)
+  for (const n of set.none) {
+    if (!boardRefs.includes(n.ref)) throw new Error(`${file}: none reference "${n.ref}" is not on the board; fix the part set`)
+  }
+  const unaccounted = boardRefs.filter((ref) => set.board[ref] === undefined && !set.none.some((n) => n.ref === ref))
+  if (unaccounted.length > 0) {
+    throw new Error(`${file}: ${unaccounted.length} board references unaccounted for: ${unaccounted.join(", ")}. List each in board (with a model), kicad, or none (with a reason).`)
+  }
   for (const [ref, e] of Object.entries(set.board)) {
     if (!boardRefs.includes(ref)) throw new Error(`${file}: board reference "${ref}" is not on the board; fix the part set (board has ${boardRefs.length} references)`)
     resolveModel(e.model, e.source, `${file}: board.${ref}`)
