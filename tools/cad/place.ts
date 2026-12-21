@@ -7,9 +7,9 @@
  * an offset taking board-frame points to enclosure-frame points.
  *
  * The board's face side is the side its pots are on. With the face side on B.Cu the board is
- * turned over about the long (Y) axis, so board +X is enclosure -X: the mapping KiCad x ->
- * template x that docs/soundsketch/scripts/drill-check.py uses is a mirror, and agrees with
- * this only because the face holes are symmetric in x.
+ * turned over about the long (Y) axis, so board +X is enclosure -X, as
+ * docs/soundsketch/scripts/drill-check.py also maps it (KiCad x and y both negated: a 180 degree
+ * rotation in KiCad's plane, so each part of a left/right pair finds its own hole).
  *
  * The jacks set the board's position (spec, "How the board sits"): each NMJ6HCD2's body front
  * face on its side wall's inner face, its plug axis on the side hole's axis. `boardPose` fits

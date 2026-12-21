@@ -8,7 +8,7 @@ import { placeHole } from "./enclosure.ts"
 import { type FitMeasurement, type Geometry, type Probe } from "./fit.ts"
 import { datumCite, datumOf, faceParts, hole, JACK, LEADS_TRIMMED, missingRow, panelAt, r3, type BaseCtx, type Ctx, type Datum } from "./fit-checks.ts"
 import { PANEL_PARTS, panelDatum } from "./panel-parts.ts"
-import { modelOriginOnBoard, placementFor } from "./place.ts"
+import { modelOriginOnBoard, mul, placementFor } from "./place.ts"
 
 const LID = "enclosure-lid"
 const ENCLOSURE = new Set(["enclosure-body", LID])
@@ -133,13 +133,22 @@ function pinsToPads(c: Ctx, p: ReturnType<typeof faceParts>[number]): FitMeasure
   const misses = pads.map((x) => Math.abs((x.xy[0] - axis[0]) * (u[0] ?? 0) + (x.xy[1] - axis[1]) * (u[1] ?? 0) - row))
   const miss = Math.max(...misses)
   const drill = Math.min(...pads.map((x) => x.drill))
+  // The other way to build it: pins straight into their pads, so the shaft sits (row - len) farther
+  // from the pad row than the footprint puts it; that offset, carried to face A's template frame,
+  // is where the hole would have to be.
+  const shift = row - len
+  const v = mul(c.a.pose.rotation, [-shift * (u[0] ?? 0), -shift * (u[1] ?? 0), 0])
+  const face = c.spec.sides["A"]
+  const h = hole(c, p.line)
+  const alt = { x: r3(h.x + v[0] * face.xAxis[0] + v[1] * face.xAxis[1] + v[2] * face.xAxis[2]), y: r3(h.y + v[0] * face.yAxis[0] + v[1] * face.yAxis[1] + v[2] * face.yAxis[2]) }
   return {
     check: 6,
     subject: `${p.ref} pins to pads (finding F1)`,
     measured_mm: r3(miss),
     unit: "mm",
     hole: p.line,
-    note: `the pins are ${row} from the shaft (${datumCite(p.model, "axis_to_terminal_row")}); the footprint's pad row is ${r3(len)} from the shaft, so with the shaft on its hole each pin is ${r3(miss)} off its pad centre`,
+    note: `the pins are ${row} from the shaft (${datumCite(p.model, "axis_to_terminal_row")}); the footprint's pad row is ${r3(len)} from the shaft, so with the shaft on its hole each pin is ${r3(miss)} off its pad centre; with the pins straight in their pads instead, the shaft (and so the hole) would be at template (${alt.x}, ${alt.y}), ${r3(Math.abs(shift))} from hole ${p.line}'s (${h.x}, ${h.y})`,
+    altPosition: { ...alt, reading: `the pot's pins go straight into their pads (Alpha's ${row} pin row on the footprint's ${r3(len)} pad row), so the shaft sits ${r3(Math.abs(shift))} from where the footprint puts it` },
     limit: { kind: "at most", value_mm: r3(drill / 2), valueSource: `pad drill radius (${drill} drill, fork board): a necessary condition, the pin's centre line inside its hole`, stack: ["pcbway-hole-position", "pcbway-hole-size-pth", `iso2768m:${row}`] },
   }
 }

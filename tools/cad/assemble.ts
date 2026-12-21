@@ -51,11 +51,15 @@ export interface Assembly {
   /** Through-face parts whose axis falls in no face hole: listed with the nearest hole, still turned to the face side. */
   readonly missedHoles: readonly MissedHole[]
   readonly reading: string
+  /** Absolute path of the drill template the enclosure was drilled to. */
+  readonly template: string
 }
 
 export interface AssembleOptions {
   /** A wall_origin reading of the enclosure spec; default the spec's chosen one. */
   readonly reading?: string
+  /** Absolute path of a drill template in Tayda's format; default the upstream template, TEMPLATE. */
+  readonly template?: string
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -139,7 +143,8 @@ export function assemble(set: PartSet, out: string, opts: AssembleOptions = {}):
   const fps = readFootprints(pcbText)
   const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
   const reading = opts.reading ?? spec.wall_origin.chosen
-  const holes = parseTaydaTemplate(fs.readFileSync(path.join(repoRoot(), TEMPLATE), "utf8"))
+  const template = opts.template ?? path.join(repoRoot(), TEMPLATE)
+  const holes = parseTaydaTemplate(fs.readFileSync(template, "utf8"))
   const modelDir = defaultModelDir(defaultKicadCli())
   const pots = potsOf(set, fps)
   const faceSide = faceSideOf(pots)
@@ -198,7 +203,7 @@ export function assemble(set: PartSet, out: string, opts: AssembleOptions = {}):
   const lost = Object.keys(applied.transforms).filter((r) => !placed.has(r))
   if (lost.length > 0) throw new Error(`the assembly lost bodies the render copy names: ${lost.join(", ")}`)
   if (forkCommit() !== commit) throw new Error("the SoundSketch fork moved while the assembly was built")
-  return { step, bodies, unmodelled, layerOverrides, forkCommit: commit, faceSide, seats, pose, faceHoles, missedHoles, reading }
+  return { step, bodies, unmodelled, layerOverrides, forkCommit: commit, faceSide, seats, pose, faceHoles, missedHoles, reading, template }
 }
 
 /** The top-level body names of an assembly STEP, read back from the file. */

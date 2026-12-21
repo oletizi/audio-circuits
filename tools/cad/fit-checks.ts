@@ -20,11 +20,9 @@
  * board's stated thickness.
  */
 import fs from "node:fs"
-import path from "node:path"
-import { TEMPLATE, type Assembly } from "./assemble.ts"
+import type { Assembly } from "./assemble.ts"
 import { boardThickness, footprintOf, readFootprints, readForkBoard, type BoardFootprint } from "./board.ts"
 import { defaultEnclosureSpecPath, loadEnclosureSpec, placeHole, type EnclosureSpec } from "./enclosure.ts"
-import { repoRoot } from "./env.ts"
 import { overlapRows, type FitMeasurement, type Geometry, type Limit } from "./fit.ts"
 import { GENERATED } from "./generated.ts"
 import { PANEL_PARTS, panelDatum } from "./panel-parts.ts"
@@ -218,7 +216,15 @@ export function check3(c: Ctx): FitMeasurement[] {
     const thread = part.datums.find((d) => d.name === "thread_dia")
     const base = { check: 3 as const, subject: `${p.role} in hole ${p.hole}`, unit: "mm" as const, hole: p.hole }
     if (need !== undefined) {
-      rows.push({ ...base, measured_mm: r3(h.dia - need.mm), note: `drilled ${h.dia} against the ${need.mm} the part needs`, limit: { kind: "at least", value_mm: 0, valueSource: `${part.tayda} needs ${need.mm} (${need.cite})`, stack: ["tayda-drill-diameter"] } })
+      // the shortfall against the part's own stated hole, "at most 0": a hole drilled to exactly the
+      // stated size meets it (an "at least 0" clearance would fail it at exactly zero)
+      rows.push({
+        ...base,
+        measured_mm: r3(need.mm - h.dia),
+        note: `shortfall: the ${need.mm} the part needs minus the ${h.dia} drilled`,
+        limit: { kind: "at most", value_mm: 0, valueSource: `${part.tayda} needs ${need.mm} (${need.cite})`, stack: ["tayda-drill-diameter"] },
+        proposeDia: { mm: need.mm, cite: need.cite },
+      })
     } else if (thread !== undefined) {
       rows.push({ ...base, measured_mm: r3(h.dia - thread.mm), note: `drilled ${h.dia} against a ${thread.mm} thread (no thread class is stated, so its major diameter takes ISO 2768-m)`, limit: { kind: "at least", value_mm: 0, valueSource: `${part.tayda} thread ${thread.mm} (${thread.cite}) must pass the hole`, stack: ["tayda-drill-diameter", `iso2768m:${thread.mm}`] } })
     } else {
@@ -335,7 +341,7 @@ export function check5(c: Ctx): FitMeasurement[] {
 export function context(a: Assembly, set: PartSet): BaseCtx {
   const pcb = readForkBoard()
   const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
-  const holes = parseTaydaTemplate(fs.readFileSync(path.join(repoRoot(), TEMPLATE), "utf8"))
+  const holes = parseTaydaTemplate(fs.readFileSync(a.template, "utf8"))
   const faceSeatZ = applyPose(a.pose, [0, 0, a.seats[a.faceSide]])[2]
   return { a, set, spec, holes, fps: readFootprints(pcb), boardThk: boardThickness(pcb), faceInnerZ: spec.outer[2] - spec.floor_mm, faceSeatZ }
 }

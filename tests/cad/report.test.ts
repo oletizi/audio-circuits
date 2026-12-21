@@ -1,0 +1,122 @@
+import { describe, expect, test } from "bun:test"
+import { decideDrill, proposedTemplate, proposals } from "../../tools/cad/drill.ts"
+import { judge, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
+import { writeReport, type ReportMeta } from "../../tools/cad/report.ts"
+import { parseTaydaTemplate } from "../../tools/cad/template.ts"
+
+const RULES: EnclosureRules = { status: "unconfirmed", allowed_overlaps: [] }
+
+const TEMPLATE = "A\t8.0\t-21.438\t9.378\nA\t6.0\t18.5\t-26.5\n"
+const HOLES = parseTaydaTemplate(TEMPLATE)
+
+function rows(m: FitMeasurement[]): FitResult[] {
+  return judge(m, RULES)
+}
+
+const passRow: FitMeasurement = { check: 4, subject: "POT1 thread beyond the face (hole 1)", measured_mm: 4.2, unit: "mm", hole: 1, note: "", limit: { kind: "at least", value_mm: 2.2, valueSource: "nut and washer", stack: ["pcbway-hole-position"] } }
+const notRunRow: FitMeasurement = { check: 6, subject: "POT1 pins through the board (hole 1)", measured_mm: 2, unit: "mm", hole: 1, note: "", notRun: 'alpha-rv16af41-15r1 has no datum "min_pin_protrusion" (record it with its source)' }
+const noLimitRow: FitMeasurement = { check: 5, subject: "J4 jack axis to hole 15 axis", measured_mm: 2, unit: "deg", note: "", limit: null }
+const ledShort = (shortfall: number): FitMeasurement => ({
+  check: 3,
+  subject: "LED1 bezel (A-660) in hole 2",
+  measured_mm: shortfall,
+  unit: "mm",
+  hole: 2,
+  note: "",
+  limit: { kind: "at most", value_mm: 0, valueSource: "A-660 needs 7.7", stack: [] },
+  proposeDia: { mm: 7.7, cite: "hand-built-parts.csv: 7.7mm mounting hole" },
+})
+
+function meta(over: Partial<ReportMeta> = {}): ReportMeta {
+  return {
+    partSet: "digikey",
+    forkCommit: "3636d02d3a03843115557e22d22096d741d1f5e5",
+    unmodelled: ["U9: model SOIC-8.step is not in /models"],
+    layerOverrides: ["SW1"],
+    omitted: { POT1: ["thread, shaft chamfer, knurl", "can rear embossing"] },
+    date: "2026-12-20",
+    reading: "half-body-height",
+    template: "docs/soundsketch/drill/tayda-125B-soundsketch.txt",
+    drill: decideDrill(HOLES, rows([passRow]), null),
+    proposedTemplate: null,
+    rules: RULES,
+    enclosureOpen: ["outer wall draft: drawn, not dimensioned"],
+    ...over,
+  }
+}
+
+describe("writeReport", () => {
+  test("the report names the fork commit and part set", () => {
+    const md = writeReport(rows([passRow]), meta())
+    const head = md.split("\n").slice(0, 8).join("\n")
+    expect(head).toContain("3636d02d3a03843115557e22d22096d741d1f5e5")
+    expect(head).toContain("digikey")
+    expect(head).toContain("2026-12-20")
+  })
+
+  test("the drill template section comes before every check table", () => {
+    const md = writeReport(rows([passRow]), meta())
+    expect(md.indexOf("## Drill template")).toBeGreaterThan(0)
+    expect(md.indexOf("## Drill template")).toBeLessThan(md.indexOf("## Check 4"))
+  })
+
+  test("an unmodelled part appears in the report", () => {
+    expect(writeReport(rows([passRow]), meta())).toContain("U9: model SOIC-8.step is not in /models")
+  })
+
+  test("omitted features appear beside their part", () => {
+    const line = writeReport(rows([passRow]), meta()).split("\n").find((l) => l.startsWith("| 1 | POT1 thread beyond the face"))
+    expect(line).toContain("thread, shaft chamfer, knurl")
+    expect(line).toContain("can rear embossing")
+  })
+
+  test('"not run" and "no limit" rows are never counted as passes in the summary line', () => {
+    const md = writeReport(rows([passRow, notRunRow, noLimitRow]), meta())
+    const summary = md.split("\n").find((l) => /^\d+ rows: /.test(l))
+    expect(summary).toContain("3 rows: 1 pass, 0 fail, 1 not run, 1 no limit")
+  })
+
+  test("a missing datum is listed among what blocks the checks", () => {
+    expect(writeReport(rows([passRow, notRunRow]), meta())).toContain("alpha-rv16af41-15r1 datum min_pin_protrusion")
+  })
+})
+
+describe("the drill-template decisions", () => {
+  test("a line is kept only where every row bearing on it passes", () => {
+    const [one] = decideDrill(HOLES, rows([passRow]), null)
+    expect(one?.status).toBe("kept")
+    const [again] = decideDrill(HOLES, rows([passRow, notRunRow]), null)
+    expect(again?.status).toBe("undecided")
+    expect(again?.settle.join(" ")).toContain("min_pin_protrusion")
+  })
+
+  test("a line is changed to the part's own stated hole only when the re-run clears its row", () => {
+    const before = rows([ledShort(1.7)])
+    expect(proposals(before).map((p) => [p.line, p.mm])).toEqual([[2, 7.7]])
+    const cleared = decideDrill(HOLES, before, rows([ledShort(0)]))[1]
+    expect(cleared?.status).toBe("changed")
+    expect(cleared?.newDia).toBe(7.7)
+    const still = decideDrill(HOLES, before, rows([ledShort(0.4)]))[1]
+    expect(still?.status).toBe("undecided")
+  })
+
+  test("a proposal without a re-run refuses", () => {
+    expect(() => decideDrill(HOLES, rows([ledShort(1.7)]), null)).toThrow(/re-run/)
+  })
+
+  test("the proposed template changes only the proposed line's diameter, keeping its position text", () => {
+    const text = proposedTemplate(TEMPLATE, HOLES, proposals(rows([ledShort(1.7)])))
+    expect(text).toBe("A\t8.0\t-21.438\t9.378\nA\t7.7\t18.5\t-26.5\n")
+    const dc: FitMeasurement = { ...ledShort(3.9), subject: "DC jack in hole 1", hole: 1, proposeDia: { mm: 12, cite: "12mm panel cutout" } }
+    const b = "B\t8.1\t0.0\t7.0\n"
+    expect(proposedTemplate(b, parseTaydaTemplate(b), proposals(rows([dc])))).toBe("B\t12.0\t0.0\t7.0\n")
+  })
+
+  test("another reading's position is reported beside the template's, never chosen", () => {
+    const alt: FitMeasurement = { ...notRunRow, altPosition: { x: -22.738, y: 9.378, reading: "the pins go straight into their pads" } }
+    const [line] = decideDrill(HOLES, rows([alt]), null)
+    expect(line?.status).toBe("undecided")
+    expect(line?.hole.x).toBe(-21.438)
+    expect(line?.alternatives.join(" ")).toContain("(-22.738, 9.378) if the pins go straight into their pads")
+  })
+})

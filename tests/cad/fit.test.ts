@@ -178,21 +178,30 @@ describe("the fit checks on the Digi-Key part set", () => {
         if (r === undefined) throw new Error(`no row "${s}"`)
         return r
       }
-      // LED bezel A-660 needs 7.7 against the 6.0 drilled; A-2237 needs a 12 cut-out against 8.1
+      // LED bezel A-660 needs 7.7 against the 6.0 drilled; A-2237 needs a 12 cut-out against 8.1:
+      // the row measures the shortfall, and carries the part's stated hole for the drill proposal
       for (const s of ["LED1 bezel", "LED2 bezel"]) {
         const r = row(s)
-        expect(r.check === 3 && r.verdict === "fail" && r.measured_mm === -1.7).toBe(true)
+        expect(r.check === 3 && r.verdict === "fail" && r.measured_mm === 1.7).toBe(true)
         expect(r.limitSource).toContain("A-660")
+        expect(r.proposeDia?.mm).toBe(7.7)
       }
       const dc = results.find((r) => r.check === 3 && r.hole === 14)
       expect(dc?.verdict).toBe("fail")
-      expect(dc?.measured_mm).toBe(-3.9)
+      expect(dc?.measured_mm).toBe(3.9)
+      expect(dc?.proposeDia?.mm).toBe(12)
       // finding F1: every pot's pins miss their pads by 1.3
       for (const p of ["POT1", "POT2", "POT3", "POT4", "POT5", "POT6"]) {
         const r = row(`${p} pins to pads`)
         expect(r.verdict).toBe("fail")
         expect(r.measured_mm).toBeCloseTo(1.3, 2)
         expect(r.hole).toBe(a.faceHoles[p])
+        // grouped under F1 with its pin collision, and the other way to build it is a hole 1.3 away
+        expect(r.finding).toBe("F1")
+        expect(results.find((x) => x.subject === `${p} x pcb`)?.finding).toBe("F1")
+        const h = holes.find((x) => x.line === r.hole)
+        if (h === undefined || r.altPosition === undefined) throw new Error(`${p}: no template hole or no other position`)
+        expect(Math.hypot(r.altPosition.x - h.x, r.altPosition.y - h.y)).toBeCloseTo(1.3, 2)
       }
       const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
       for (const f of a.pose.fits) {

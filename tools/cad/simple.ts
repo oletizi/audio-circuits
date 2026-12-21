@@ -105,6 +105,18 @@ export function checkSimple(m: SimpleModel, file: string = simpleStepPath(m)): s
   return failures
 }
 
+/**
+ * The assembly with one solid per body (py/simple_assembly.py): a one-solid body is kept, a
+ * body of several solids becomes its bounding box, the same rule as the companions above.
+ * Returns the names of the bodies that became boxes.
+ */
+export function simpleAssembly(step: string, out: string): string[] {
+  const raw = runCadJson("simple_assembly.py", [step, out])
+  const boxed = isRecord(raw) ? raw["boxed"] : undefined
+  if (!Array.isArray(boxed) || !boxed.every((b) => typeof b === "string")) throw new Error("simple_assembly.py printed no boxed list; the script and tools/cad/simple.ts disagree")
+  return boxed.map(String)
+}
+
 function main(argv: readonly string[]): void {
   if (!argv.includes("--all")) throw new Error("usage: bun tools/cad/simple.ts --all")
   for (const m of SIMPLE) {

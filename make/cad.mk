@@ -23,4 +23,13 @@ cad-models: cad
 	@bun "$(CAD_REPO_ROOT)/tools/cad/generated.ts" --all
 	@bun "$(CAD_REPO_ROOT)/tools/cad/simple.ts" --all
 
+# The SoundSketch fit model for one part set, end to end: assembly STEP, fit report, proposed
+# drill template, one-solid STEP for Onshape, renders. PARTS names
+# docs/soundsketch/enclosure/parts-$(PARTS).json; there is no default set. PUBLISH=1 also writes
+# the committed copies of the report and the proposed template. See docs/cad.md.
+.PHONY: soundsketch-enclosure
+soundsketch-enclosure: cad
+	@if [ -z "$(PARTS)" ]; then echo "make soundsketch-enclosure needs PARTS=<set>, naming docs/soundsketch/enclosure/parts-<set>.json (e.g. PARTS=digikey); there is no default part set" >&2; exit 2; fi
+	@bun "$(CAD_REPO_ROOT)/tools/soundsketch/enclosure.ts" $(PARTS) $(if $(PUBLISH),--publish)
+
 endif

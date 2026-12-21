@@ -61,6 +61,19 @@ export interface FitMeasurement {
    * building it has a stated consequence. Judged "owner decision", never pass and never fail.
    */
   ownerDecision?: OwnerDecision
+  /**
+   * The hole diameter the part's own cited need asks for (a panel part's stated mounting hole or
+   * cut-out), carried for the drill-template proposal (tools/cad/drill.ts), which never invents one.
+   */
+  proposeDia?: { mm: number; cite: string }
+  /**
+   * Where this row's hole would go (template x, y) under another reading of how the part is built
+   * in, stated in `reading`. The drill-template proposal reports it beside the template's own
+   * position and never chooses between them.
+   */
+  altPosition?: { x: number; y: number; reading: string }
+  /** The finding (tools/cad/fit-findings.ts) this row is a consequence of; the report shows it under that finding, still counted. */
+  finding?: string
 }
 
 export interface OwnerOption {
@@ -79,6 +92,8 @@ export interface FitResult extends FitMeasurement {
   verdict: "pass" | "fail" | "no limit" | "not run" | "provisional" | "owner decision"
   /** The owner's options, on an "owner decision" row. */
   options?: readonly OwnerOption[]
+  /** What the row lacks: missing tolerance names, a missing limit value, or why it could not be measured. Empty when nothing is missing. */
+  missing: string[]
 }
 
 export interface AllowedOverlap {
@@ -135,7 +150,7 @@ function fmt(n: number): string {
   return Number(n.toFixed(3)).toString()
 }
 
-function judgeOverlap(m: FitMeasurement, o: NonNullable<FitMeasurement["overlap"]>, rules: EnclosureRules): FitResult {
+function judgeOverlap(m: FitMeasurement, o: NonNullable<FitMeasurement["overlap"]>, rules: EnclosureRules): Omit<FitResult, "missing"> {
   const provisional = rules.status === "confirmed" ? "" : "PROVISIONAL (enclosure.json allowed_overlaps not yet confirmed by the owner): "
   const rule = rules.allowed_overlaps.find((r) => (r.ref === o.a && r.other === o.b) || (r.ref === o.b && r.other === o.a))
   if (rule === undefined) {
@@ -153,7 +168,14 @@ function round9(n: number): number {
   return Math.round(n * 1e9) / 1e9
 }
 
-function judgeOne(m: FitMeasurement, rules: EnclosureRules): FitResult {
+function missingOf(m: FitMeasurement): string[] {
+  if (m.notRun !== undefined) return [m.notRun]
+  if (m.ownerDecision !== undefined || m.overlap !== undefined || m.limit === undefined || m.limit === null) return []
+  const L = m.limit
+  return [...stack(L.stack).missing, ...(L.value_mm === null ? [L.valueMissing ?? "the limit value"] : [])]
+}
+
+function judgeOne(m: FitMeasurement, rules: EnclosureRules): Omit<FitResult, "missing"> {
   if (m.notRun !== undefined) return { ...m, limit_mm: null, limitSource: `not run: ${m.notRun}`, verdict: "not run" }
   if (m.ownerDecision !== undefined) {
     const d = m.ownerDecision
@@ -186,7 +208,7 @@ function judgeOne(m: FitMeasurement, rules: EnclosureRules): FitResult {
 }
 
 export function judge(m: readonly FitMeasurement[], rules: EnclosureRules): FitResult[] {
-  return m.map((x) => judgeOne(x, rules))
+  return m.map((x) => ({ ...judgeOne(x, rules), missing: missingOf(x) }))
 }
 
 export interface Probe {

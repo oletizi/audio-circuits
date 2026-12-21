@@ -18,9 +18,11 @@ import { repoRoot } from "./env.ts"
 import { judge, loadEnclosureRules, measureGeometry, type FitMeasurement, type FitResult } from "./fit.ts"
 import { check1, check3, check4, check5, context } from "./fit-checks.ts"
 import { check2, faceFit } from "./fit-face.ts"
+import { attachFindings } from "./fit-findings.ts"
 import { refineCheck1 } from "./fit-owner.ts"
 import { buildMoves, check6, check7, check8, jackClearance, jackPairs, lidPairs, probes } from "./fit-reach.ts"
 import { loadPartSet, type PartSet } from "./part-set.ts"
+import { countLine } from "./report.ts"
 import { parseTaydaTemplate } from "./template.ts"
 
 export function measureFit(a: Assembly, set: PartSet): FitMeasurement[] {
@@ -33,7 +35,7 @@ export function measureFit(a: Assembly, set: PartSet): FitMeasurement[] {
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
     if (n !== 1 && !rows.some((r) => r.check === n)) throw new Error(`check ${n} produced no rows for part set ${set.name}: a check that measures nothing must say why, not vanish`)
   }
-  return rows
+  return attachFindings(rows)
 }
 
 function cell(s: string): string {
@@ -41,9 +43,8 @@ function cell(s: string): string {
 }
 
 export function resultsTable(results: readonly FitResult[]): string {
-  const count = (v: FitResult["verdict"]): number => results.filter((r) => r.verdict === v).length
   const lines = [
-    `${results.length} rows: ${count("pass")} pass, ${count("fail")} fail, ${count("not run")} not run, ${count("no limit")} no limit, ${count("provisional")} provisional, ${count("owner decision")} owner decision ("not run", "no limit", "provisional" and "owner decision" are not passes; provisional: an overlap within an allowance the owner has not confirmed; owner decision: a row no change to its hole settles, with each option's consequence in its limit source).`,
+    countLine(results),
     "",
     "| check | hole | subject | measured | limit | verdict | limit source | note |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",

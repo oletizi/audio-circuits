@@ -77,10 +77,11 @@ describe("side frames, folded from Tayda's Box Tool net", () => {
     expect(ce.filter((p) => p.origin[1] === 41.985).length).toBe(2)
   })
 
-  test("face frame reproduces drill-check.py's mapping: board right is +X and board up (KiCad -y) is +Y", () => {
+  test("face frame reproduces drill-check.py's mapping: template x and y are enclosure X and Y, seen from outside the face", () => {
     const a = spec.sides.A
-    expect(a.xAxis).toEqual([1, 0, 0]) // template x = board x - centroid x
-    expect(a.yAxis).toEqual([0, 1, 0]) // template y = -(board y - centroid y)
+    // drill-check.py: template x = -(KiCad x - centroid x) with the pots on B.Cu (the board turned over), +(...) on F.Cu
+    expect(a.xAxis).toEqual([1, 0, 0])
+    expect(a.yAxis).toEqual([0, 1, 0]) // template y = -(KiCad y - centroid y)
     expect(a.outward).toEqual([0, 0, 1])
   })
 
@@ -92,6 +93,10 @@ describe("side frames, folded from Tayda's Box Tool net", () => {
     const pots = r.stdout.split("\n").filter((l) => l.startsWith("POT"))
     expect(pots.length).toBe(6)
     for (const l of pots) expect(Number(l.trim().split(/\s+/).pop())).toBeLessThanOrEqual(0.09)
+    // the board is turned over (pots on B.Cu): each part of a left/right pair is on its own hole,
+    // the one the 3D assembly puts it in (POT1 in hole 3, SW1 in 11, LED1 in 9), not its partner's
+    const holeOf = (ref: string): string | undefined => r.stdout.split("\n").find((l) => l.startsWith(`${ref} `))?.match(/hole\s+(\d+)/)?.[1]
+    expect([holeOf("POT1"), holeOf("POT3"), holeOf("SW1"), holeOf("SW2"), holeOf("LED1"), holeOf("LED2")]).toEqual(["3", "4", "11", "12", "9", "10"])
   })
 })
 
