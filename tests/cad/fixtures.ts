@@ -28,10 +28,11 @@ export function partStep(out: string, seat: number, pins: readonly (readonly [nu
   return out
 }
 
-/** A footprint file with the given through-hole pads (1.6 mm round) and no model. */
-export function footprintFile(out: string, name: string, pads: readonly (readonly [number, number])[]): string {
+/** A footprint file with the given round through-hole pads (drilled `drill` mm) and no model. */
+export function footprintFile(out: string, name: string, pads: readonly (readonly [number, number])[], drill = 0.8): string {
+  const size = Math.max(1.6, drill + 0.8)
   const body = pads
-    .map(([x, y], i) => `  (pad "${i + 1}" thru_hole circle (at ${x} ${y}) (size 1.6 1.6) (drill 0.8) (layers "*.Cu" "*.Mask"))`)
+    .map(([x, y], i) => `  (pad "${i + 1}" thru_hole circle (at ${x} ${y}) (size ${size} ${size}) (drill ${drill}) (layers "*.Cu" "*.Mask"))`)
     .join("\n")
   fs.writeFileSync(out, `(footprint "${name}" (version 20240108) (generator "test")\n  (layer "F.Cu")\n${body}\n)\n`)
   return out

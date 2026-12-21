@@ -28,15 +28,35 @@ describe("checkModel", () => {
     const m = partStep(path.join(dir, "high.step"), 2, PADS)
     const r = checkModel(fp, m, IDENTITY)
     expect(r.ok).toBe(false)
-    expect(r.failures.join(" ")).toContain("seats at 2.0 mm")
+    expect(r.failures.join(" ")).toContain("seats at 2 mm")
     const expect2: Expectation = { seat_mm: 2, note: "test: held on long legs", datums: [] }
     expect(checkModel(fp, m, IDENTITY, expect2).ok).toBe(true)
+  }, T)
+
+  test("a pin inside a large drill's radius but over 0.5 mm off centre passes; just outside fails, naming the pad", () => {
+    const big = footprintFile(path.join(dir, "Big.kicad_mod"), "Big", [[0, 0]], 3)
+    const inside = partStep(path.join(dir, "in.step"), 0, [[1.2, 0]])
+    expect(checkModel(big, inside, IDENTITY)).toEqual({ ok: true, failures: [] })
+    const outside = partStep(path.join(dir, "out.step"), 0, [[1.7, 0]])
+    const r = checkModel(big, outside, IDENTITY)
+    expect(r.ok).toBe(false)
+    expect(r.failures[0]).toContain("pad 1")
+    expect(r.failures[0]).toContain("drill radius 1.5")
+  }, T)
+
+  test("seat tolerance is ISO 2768-m for the nominal: 0.2 mm at 11.6 mm", () => {
+    const e: Expectation = { seat_mm: 11.6, note: "test", datums: [] }
+    expect(checkModel(fp, partStep(path.join(dir, "s15.step"), 11.75, PADS), IDENTITY, e).ok).toBe(true)
+    const r = checkModel(fp, partStep(path.join(dir, "s25.step"), 11.85, PADS), IDENTITY, e)
+    expect(r.ok).toBe(false)
+    expect(r.failures.join(" ")).toContain("ISO 2768-1:1989 Table 1, class m")
+    expect(r.failures.join(" ")).toContain("0.2")
   }, T)
 
   test("a datum with no broad face at its height fails", () => {
     const m = partStep(path.join(dir, "datum.step"), 0, PADS)
     const r = checkModel(fp, m, IDENTITY, { seat_mm: 0, note: "test", datums: [{ z_mm: 9, what: "mounting face" }] })
-    expect(r.failures).toEqual(["no broad face at 9 mm (mounting face)"])
+    expect(r.failures).toEqual(["no broad face at 9 mm +/-0.2 mm (ISO 2768-1:1989 Table 1, class m) (mounting face)"])
   }, T)
 })
 

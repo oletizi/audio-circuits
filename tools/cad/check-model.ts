@@ -1,20 +1,22 @@
 /**
  * Does a footprint's 3D model agree with the footprint?
  *
- * Every through-hole pad needs a model pin within PIN_MM and every model pin a pad;
- * and the model's seat (its lowest horizontal face at least 3 mm wide in X and in Y)
- * sits at the expected height: 0 unless `cad/models/expectations.json` says otherwise
- * for that footprint (a part held above the board on long legs, or on standoff feet).
+ * Pass/fail uses only limits with a source:
+ *  - a model pin matches a through-hole pad when the pin's centre lies within the pad's
+ *    drill radius, read from the footprint file itself;
+ *  - the model's seat (its lowest horizontal face at least 3 mm wide in X and in Y) must
+ *    be within the ISO 2768-1 class m tolerance of the expected height: 0 unless
+ *    `cad/models/expectations.json` says otherwise for that footprint. Datum heights
+ *    are held to the same tolerance.
  *
- * PIN_MM, SEAT_TOLERANCE_MM and the clustering distances are measurement
- * resolutions of this check, not acceptance limits for any part: they say how closely
- * a model's pin must sit on a pad for the model to be recognised as that footprint's,
- * and are stated here so a reader can change them knowingly.
+ * FEATURE_* constants below decide what COUNTS as a pin (feature recognition), never
+ * whether a model passes.
  */
 import fs from "node:fs"
 import path from "node:path"
 import { parse, type SList } from "../../lib/kicad/sexpr.ts"
 import { repoRoot } from "./env.ts"
+import { iso2768m } from "./iso2768.ts"
 import { runGeometry, type Geometry, type Transform, type Vec3 } from "./geometry.ts"
 
 export interface Datum {
@@ -34,14 +36,12 @@ export interface ModelCheck {
   readonly failures: string[]
 }
 
-export const PIN_MM = 0.5
-/** Pin-end clusters this close to a pad belong to its pin; a forked or bevelled end has several. */
-const PIN_GROUP_MM = 2
-export const SEAT_TOLERANCE_MM = 0.3
-/** Narrow faces closer than this (in XY) belong to the same pin. */
-const CLUSTER_MM = 1
-/** Below this, a face is under the board: a pin, not a foot resting on it. */
-const BELOW_MM = -0.1
+/** Feature recognition: a pin end this close to a pad is taken as that pad's (so a misplaced pin is reported against its pad, not as a stray). */
+const FEATURE_PIN_NEAR_PAD_MM = 2
+/** Feature recognition: narrow faces closer than this (in XY) are one pin. */
+const FEATURE_CLUSTER_MM = 1
+/** Feature recognition: below this, a face is under the board (a pin), not a foot resting on it. */
+const FEATURE_BELOW_BOARD_MM = -0.1
 
 export type PadType = "thru_hole" | "smd" | "connect" | "np_thru_hole"
 const PAD_TYPES: readonly PadType[] = ["thru_hole", "smd", "connect", "np_thru_hole"]
@@ -53,6 +53,8 @@ export interface Pad {
   readonly type: PadType
   readonly w: number
   readonly h: number
+  /** Drill diameter, 0 for a pad with no drill. */
+  readonly drill: number
   /** Rotation in degrees, in [0, 360). */
   readonly angle: number
 }
@@ -92,11 +94,17 @@ export function readFootprint(file: string): Footprint {
       const size = p.lists.find((l) => l.head === "size")
       const type = PAD_TYPES.find((k) => k === p.atoms[2]?.value)
       if (type === undefined) throw new Error(`${where} has unknown type "${p.atoms[2]?.value ?? ""}"`)
+      const dn = p.lists.find((l) => l.head === "drill")
+      if (dn?.atoms[1]?.value === "oval") {
+        throw new Error(`${where} has an oval drill; check-model matches pins by drill radius and does not guess one for a slot`)
+      }
+      const drill = dn === undefined ? 0 : numberAt(dn, 1, `${where} (drill d)`)
       const a = at?.atoms[3] === undefined ? 0 : numberAt(at, 3, `${where} angle`)
       return {
         number, type,
         x: numberAt(at, 1, `${where} (at x y)`), y: numberAt(at, 2, `${where} (at x y)`),
         w: numberAt(size, 1, `${where} (size w h)`), h: numberAt(size, 2, `${where} (size w h)`),
+        drill,
         angle: ((a % 360) + 360) % 360,
       }
     })
@@ -124,6 +132,7 @@ export interface PinEnd {
 }
 
 const r1 = (v: number): number => Math.round(v * 10) / 10
+const r2 = (v: number): number => Math.round(v * 100) / 100
 
 /**
  * The model's pins: narrow faces clustered by position, each at the cluster's centre and lowest point.
@@ -131,11 +140,11 @@ const r1 = (v: number): number => Math.round(v * 10) / 10
  * otherwise the pins are drawn flush and the faces at the surface are used.
  */
 export function pinEnds(g: Geometry): PinEnd[] {
-  const below = g.narrowFaces.filter((f) => f.z < BELOW_MM)
+  const below = g.narrowFaces.filter((f) => f.z < FEATURE_BELOW_BOARD_MM)
   const pool = below.length > 0 ? below : g.narrowFaces
   const clusters: PinEnd[][] = []
   for (const f of pool) {
-    const near = clusters.filter((c) => c.some((m) => Math.hypot(m.x - f.x, m.y - f.y) <= CLUSTER_MM))
+    const near = clusters.filter((c) => c.some((m) => Math.hypot(m.x - f.x, m.y - f.y) <= FEATURE_CLUSTER_MM))
     const merged = near.flat()
     merged.push(f)
     for (const c of near) clusters.splice(clusters.indexOf(c), 1)
@@ -160,7 +169,7 @@ function padExtent(p: Pad): { readonly w: number; readonly h: number } {
 
 /** An SMD terminal: a pin end drawn flush (not below the board) inside an SMD pad's copper. */
 function onSmdPad(e: PinEnd, smd: readonly Pad[]): boolean {
-  return e.z >= BELOW_MM && smd.some((p) => {
+  return e.z >= FEATURE_BELOW_BOARD_MM && smd.some((p) => {
     const { w, h } = padExtent(p)
     return Math.abs(e.x - p.x) <= w / 2 && Math.abs(e.y - p.y) <= h / 2
   })
@@ -177,14 +186,15 @@ export function compareModel(fp: Footprint, g: Geometry, expect?: Expectation): 
     failures.push(`the model has no pins at or below the board, but the footprint has ${tht.length} through-hole pads`)
   } else {
     for (const pad of tht) {
-      const near = ends.filter((t) => Math.hypot(t.x - pad.x, t.y - pad.y) <= PIN_GROUP_MM)
-      const offset = near.length > 0
-        ? Math.hypot(near.reduce((s, t) => s + t.x, 0) / near.length - pad.x, near.reduce((s, t) => s + t.y, 0) / near.length - pad.y)
-        : Math.min(...ends.map((t) => Math.hypot(t.x - pad.x, t.y - pad.y)))
-      if (offset > PIN_MM) failures.push(`pad ${pad.number} has no pin within ${PIN_MM} mm (nearest ${r1(offset).toFixed(1)} mm)`)
+      if (!(pad.drill > 0)) throw new Error(`through-hole pad ${pad.number} has no (drill d): the pin match uses the drill radius and does not default one`)
+      const radius = pad.drill / 2
+      const nearest = Math.min(...ends.map((t) => Math.hypot(t.x - pad.x, t.y - pad.y)))
+      if (nearest > radius) {
+        failures.push(`pad ${pad.number} has no pin centre within its drill radius ${r2(radius)} mm (nearest ${r2(nearest)} mm; the radius is read from the footprint)`)
+      }
     }
     for (const e of ends) {
-      if (!tht.some((pad) => Math.hypot(e.x - pad.x, e.y - pad.y) <= PIN_GROUP_MM) && !onSmdPad(e, smd)) {
+      if (!tht.some((pad) => Math.hypot(e.x - pad.x, e.y - pad.y) <= FEATURE_PIN_NEAR_PAD_MM) && !onSmdPad(e, smd)) {
         failures.push(`model pin at (${r1(e.x).toFixed(1)}, ${r1(e.y).toFixed(1)}) has no pad`)
       }
     }
@@ -193,12 +203,16 @@ export function compareModel(fp: Footprint, g: Geometry, expect?: Expectation): 
   const want = expect?.seat_mm ?? 0
   if (seat === undefined) {
     failures.push("the model has no broad horizontal face to seat on")
-  } else if (Math.abs(seat.z - want) > SEAT_TOLERANCE_MM) {
-    failures.push(`seats at ${r1(seat.z).toFixed(1)} mm; expected ${want.toFixed(1)} mm (+/-${SEAT_TOLERANCE_MM}); if the part is meant to sit there, state it in cad/models/expectations.json`)
+  } else {
+    const { tolMm, cite } = iso2768m(want)
+    if (Math.abs(seat.z - want) > tolMm) {
+      failures.push(`seats at ${r2(seat.z)} mm; expected ${r2(want)} mm +/-${tolMm} mm (${cite}); if the part is meant to sit there, state it in cad/models/expectations.json`)
+    }
   }
   for (const d of expect?.datums ?? []) {
-    if (!g.levels.some((l) => l.broadFaces > 0 && Math.abs(l.z - d.z_mm) <= SEAT_TOLERANCE_MM)) {
-      failures.push(`no broad face at ${d.z_mm} mm (${d.what})`)
+    const { tolMm, cite } = iso2768m(d.z_mm)
+    if (!g.levels.some((l) => l.broadFaces > 0 && Math.abs(l.z - d.z_mm) <= tolMm)) {
+      failures.push(`no broad face at ${d.z_mm} mm +/-${tolMm} mm (${cite}) (${d.what})`)
     }
   }
   return { ok: failures.length === 0, failures }
