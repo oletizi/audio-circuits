@@ -13,11 +13,15 @@ quotations below are from that capture; the page numbers are the capture's.
 - Axes (p. 6, steps 3 and 4): "To the right of center is positive X. To the
   left is negative X." "Up is positive Y, down is negative Y."
 - Faces (p. 7-8): "Below is your enclosure unfolded - flat - so you can see all
-  five drillable faces and their independent origins." The 125B drawing labels
-  Side A Face 66 x 122 mm, Side B Top 66 x 35 mm, Side C Left 35 x 122 mm,
-  Side D Bottom 66 x 35 mm, Side E Right 35 x 122 mm, with B above the face, D
-  below, C to its left and E to its right. The top-view drawing on p. 4 and
-  p. 9-10 labels the face 67 x 122 mm.
+  five drillable faces and their independent origins." The drawing lays B out
+  above the face, D below, C to its left and E to its right.
+
+The owner, 2026-12-20: "None of the "drawings" from Tayda are meant to imply
+actual dimensions. They are for reference." So the sizes printed on Tayda's
+drawings (for example 35 x 122 mm on a side) are not used as dimensions
+anywhere; a face's size is measured (here, from Hammond's 1590N1 STEP). The
+drawings are used only for the layout of the unfolded box, which the text
+quoted above also states.
 - Full faces, not artboards (p. 8): "Use the FULL outer dimensions of each face
   - including the rounded corners - to find the (0, 0) center. Do not use the
   dimensions from our UV print templates: those artboard sizes are
@@ -31,6 +35,5 @@ quotations below are from that capture; the page numbers are the capture's.
 
 What follows for the SoundSketch template (tayda-125B-soundsketch.txt): a side
 wall's origin is half its full outer height with the lid off, measured from
-the face edge. Tayda's drawing labels that height 35 mm; Hammond's 1590N1
-STEP measures the body at 35.8 mm. The two place a side-wall origin 0.4 mm
-apart, inside Tayda's +/-1 mm side tolerance.
+the face edge, where the height is measured on the real box; Hammond's 1590N1
+STEP measures the body at 35.8 mm.
