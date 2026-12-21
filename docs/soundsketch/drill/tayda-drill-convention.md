@@ -35,5 +35,9 @@ quoted above also states.
 
 What follows for the SoundSketch template (tayda-125B-soundsketch.txt): a side
 wall's origin is half its full outer height with the lid off, measured from
-the face edge, where the height is measured on the real box; Hammond's 1590N1
-STEP measures the body at 35.8 mm.
+the face edge. Tayda's datasheet for the 125B (TAYDA-A-5165, drawing dated
+10/7/2024, https://www.taydaelectronics.com/datasheets/files/TAYDA-A-5165.pdf;
+the owner, 2026-12-20: "You *can* use the dimensions from the data sheet")
+gives the body height as 35.3 mm (dimension L), so a side wall's origin is
+17.65 mm from the face edge. The same sheet's general tolerance (0 = +/-0.50,
+0.0 = +/-0.10, 0.00 = +/-0.02, angles +/-1 deg) applies to its dimensions.
