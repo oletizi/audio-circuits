@@ -217,6 +217,20 @@ export function defaultKicadPython(platform: string = process.platform): string 
   return firstExisting([platformPath.join(cliDir, "python.exe")])
 }
 
+/**
+ * The 3D-model counterpart of `defaultSymbolDir`: what a footprint's
+ * `${KICAD<n>_3DMODEL_DIR}` resolves to for this install. `kicad-cli` 10 does
+ * not resolve the KiCad 6 variable name the SoundSketch fork's footprints use,
+ * so `tools/cad/apply-models.ts` substitutes this path itself.
+ */
+export function defaultModelDir(cliPath: string, platform: string = process.platform): string {
+  const platformPath = pathFor(platform)
+  return firstExisting([
+    platformPath.join(sharedDataDirFromCli(cliPath, platform), "3dmodels"),
+    platformPath.join(STATIC_SHARED_DATA_DIR, "3dmodels"),
+  ])
+}
+
 /** The footprint-library counterpart of `defaultSymbolDir`. */
 export function defaultFootprintDir(cliPath: string, platform: string = process.platform): string {
   const platformPath = pathFor(platform)

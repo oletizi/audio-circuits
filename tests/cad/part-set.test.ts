@@ -97,7 +97,17 @@ describe("part sets", () => {
     expect(set.none.map((n) => n.ref).sort()).toEqual(["FS1", "FS2", "Pwr_9v1", "Pwr_Gnd1"])
     expect(set.none.every((n) => n.reason.length > 10)).toBe(true)
     expect(Object.keys(set.board).length + set.none.length).toBe(boardRefs().length)
-    expect(set.stacked).toEqual([{ name: "daisy-seed", model: "daisy-seed3", source: "generated", on: ["J6", "J7"] }])
+    expect(set.stacked.map(({ plus_y_at: _, ...s }) => s)).toEqual([{ name: "daisy-seed", model: "daisy-seed3", source: "generated", on: ["J6", "J7"] }])
+    expect(set.stacked[0]?.plus_y_at.ref).toBe("J6")
+    expect(set.stacked[0]?.plus_y_at.pad).toBe("1")
     expect(set.panel.map((p) => p.hole)).toEqual([6, 7, 9, 10, 14])
+  })
+
+  test("refuses a stacked module with no orientation, or one oriented by a pad not on its sockets", () => {
+    const stackedOf = (s: Record<string, unknown>): Record<string, unknown>[] => s["stacked"] as Record<string, unknown>[]
+    const none = variant((s) => { delete stackedOf(s)[0]?.["plus_y_at"] })
+    expect(() => loadPartSet(none, boardRefs(), holes)).toThrow(/plus_y_at/)
+    const elsewhere = variant((s) => { const e = stackedOf(s)[0]; if (e !== undefined) e["plus_y_at"] = { ref: "POT1", pad: "1", cite: "x" } })
+    expect(() => loadPartSet(elsewhere, boardRefs(), holes)).toThrow(/plus_y_at names POT1/)
   })
 })

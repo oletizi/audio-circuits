@@ -21,7 +21,8 @@ export type PanelSource = "generated" | "vendor" | "panel"
 export interface PartSet {
   name: string
   board: Record<string, { model: string; source: BoardSource }>
-  stacked: { name: string; model: string; source: ModelSource; on: string[] }[]
+  /** `plus_y_at`: the socket pad the model's +Y end sits over (its orientation), with the document that says so. */
+  stacked: { name: string; model: string; source: ModelSource; on: string[]; plus_y_at: { ref: string; pad: string; cite: string } }[]
   /** Board references with nothing to place (wire pads, test points), each with the reason. */
   none: { ref: string; reason: string }[]
   panel: { hole: number; role: string; model: string; source: PanelSource }[]
@@ -93,7 +94,9 @@ function parse(file: string): PartSet {
   const stacked = arr(r["stacked"], `${file}: stacked`).map((v, i) => {
     const w = `${file}: stacked[${i}]`
     const e = obj(v, w)
+    const at = obj(e["plus_y_at"], `${w}.plus_y_at (the socket pad the model's +Y end sits over; it is not defaulted, a module turned end for end still fits its sockets)`)
     return {
+      plus_y_at: { ref: text(at, "ref", `${w}.plus_y_at`), pad: text(at, "pad", `${w}.plus_y_at`), cite: text(at, "cite", `${w}.plus_y_at`) },
       name: text(e, "name", w),
       model: text(e, "model", w),
       source: oneOf(text(e, "source", w), ["generated", "vendor"], w),
@@ -161,6 +164,7 @@ export function loadPartSet(file: string, boardRefs: readonly string[], holes: r
     for (const ref of s.on) {
       if (set.board[ref] === undefined) throw new Error(`${file}: stacked "${s.name}" sits on "${ref}", which is not a board entry of this set`)
     }
+    if (!s.on.includes(s.plus_y_at.ref)) throw new Error(`${file}: stacked "${s.name}" plus_y_at names ${s.plus_y_at.ref}, which is not one of its sockets (${s.on.join(", ")})`)
     resolveModel(s.model, s.source, `${file}: stacked ${s.name}`)
   }
   for (const p of set.panel) {

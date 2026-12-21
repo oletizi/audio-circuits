@@ -154,7 +154,12 @@
       "on": [
         "J6",
         "J7"
-      ]
+      ],
+      "plus_y_at": {
+        "ref": "J6",
+        "pad": "1",
+        "cite": "The model's +Y is its USB-C end (tools/cad/py/gen/daisy_seed3.py). Daisy Seed3 datasheet (Daisy_Seed3_datasheet.pdf) p.5 Pinout: the USB-C connector is at the end with pins 1 and 40, and pin 40 is DGND, 39 VIN, 21 3V3 Analog, 20 AGND. On the fork board J6 pad 1 is GND, pad 2 +9V and pad 20 +3.3VA, so J6 pad n is Seed pin 41 - n and J6 pad 1 is pin 40, at the USB-C end."
+      }
     }
   ],
   "panel": [
