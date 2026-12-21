@@ -163,11 +163,36 @@ generators.
      2026-12-20 (`docs/known-gaps.md` G351), answering the fit report's pot-tab
      question: *"I'll remove the pot alignment tabs. dont worry about them"*.
      The generated Alpha model records this as `asBuilt` (G351), and a part set
-     may use it only by citing the decision (`"build": "G351"`, with his words
-     in the set's `decisions`); `tools/cad/part-set.ts` refuses it otherwise.
-     The tab owner-decision rows, and the tab-kept alternative, are gone from
-     the report; the pot lines are no longer held undecided on a tab. G351
-     settles none of the pot lines' other open items.
+     may use it only by citing the decision (`"G351"` in the entry's `build`,
+     with his words in the set's `decisions`); `tools/cad/part-set.ts` refuses
+     it otherwise. The tab owner-decision rows, and the tab-kept alternative,
+     are gone from the report; the pot lines are no longer held undecided on a
+     tab. G351 settles none of the pot lines' other open items.
+   - **the pots are placed by their pins, and their holes move.** Owner
+     decision, 2026-12-20 (`docs/known-gaps.md` G353), settling what the
+     report called finding F1 (Alpha's pins 16 mm from the shaft, the fork's
+     footprint pads 14.7 mm from the shaft circle it draws): *"I would rather
+     adjust the drill spec to fit the pot data sheet rather than fudge the
+     parts to force them to fit"*. The pot placement (`tools/cad/place.ts`)
+     puts the pins straight into their pads, unbent, and records the
+     footprint's own axis beside it (`onPads`, G353); a part set must cite G353
+     in each pot's `build`. The shaft then lands 1.3 mm beyond the footprint's
+     circle, its bushing meets the template hole's wall, and that collision
+     row carries the hole moved with the shaft (`proposeAt`,
+     `tools/cad/fit-reach.ts`). The proposal changes x and y only; a pot line
+     is **moved** only where the re-run at the moved holes no longer has the
+     collision and the whole re-run fails nothing that passed. The F1 question,
+     its pins-bent option and the not-checked alternative positions are gone.
+   - **a row the drill template cannot change holds no line.** The owner, the
+     same day: *"why would moving the mounting holes for the pots have any
+     effect on the pots' geometry on the board?"* A row bears on a line only if
+     a change to that line can change what it measures. Rows between two parts
+     fixed to the board (a jack's pins against a pot, a part against the board,
+     a pot's pins against its pads) are board findings (`boardFinding`,
+     `tools/cad/fit.ts`): reported in their own section, still counted, never
+     holding a line undecided or blocking a change. A hole reaches board
+     geometry only through the face-part fit moving the whole board, which
+     moves board parts against the enclosure, not against each other.
 
 ## How the board sits
 

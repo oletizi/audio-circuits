@@ -22,16 +22,23 @@ confirmed for ordering.** It is written by the fit run for the Digi-Key part
 set, in Tayda's own format (which has no room for a comment, so the warning is
 here):
 
-- Only the lines the report marks **changed** differ from upstream's, and only
-  in diameter: each new diameter is the part's own stated hole (A-660 bezel
-  7.7 mm, A-2237 DC jack 12 mm), never a chosen number. Buying a part sized
+- Only the lines the report marks **changed** (or **moved**) differ from
+  upstream's. A changed diameter is the part's own stated hole (A-660 bezel
+  7.7 mm, A-2237 DC jack 12 mm), never a chosen number; buying a part sized
   for upstream's hole instead settles the same check, and is the owner's
-  choice.
+  choice. A moved line changes only its x and y, every other byte kept.
+- The pot holes move to where the shafts land with the pots' pins straight in
+  their pads, per Alpha's datasheet (`docs/known-gaps.md` G353): Alpha puts
+  the pins 16 mm from the shaft, the fork's footprint draws the shaft 14.7 mm
+  from the pads, so each pot hole moves 1.3 mm outward from its row. The
+  positions come from the model, not from a typed offset, and a pot line moves
+  only where the fit re-run at the new positions clears its bushing's
+  collision with the old hole's wall and fails nothing that passed.
 - Every **undecided** line keeps upstream's value. Undecided does not mean
   wrong: the report says, for each, what stands between it and an order.
-- No position is changed. Where another way of building a part would move its
-  hole (the pots: see finding F1 in the report), the report gives both
-  positions and chooses neither.
+- Rows between two parts on the board (the jack pins against POT1 and POT3,
+  for example) cannot be changed by any hole, so they hold no line: the report
+  lists them as board findings.
 - For a powder-coated box Tayda says to add 0.4 mm to every hole diameter
   (`tayda-drill-convention.md`); the proposal does not.
 - No tab holes: the owner removes the pots' anti-rotation tabs

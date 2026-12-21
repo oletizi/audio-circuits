@@ -5,39 +5,44 @@
     {
       "id": "G351",
       "owner": "I'll remove the pot alignment tabs. dont worry about them",
-      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G351), answering the fit report's pot-tab question: the Alpha pots are fitted with their anti-rotation tabs removed, so the pot model has no tab and the drill template needs no tab holes. It settles none of the pot lines' other open items (finding F1, the face drilling against the pots' play, the jack-pin clearance to POT1 and POT3)."
+      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G351), answering the fit report's pot-tab question: the Alpha pots are fitted with their anti-rotation tabs removed, so the pot model has no tab and the drill template needs no tab holes. It settles none of the pot lines' other open items (the face drilling against the pots' play, the jack-pin clearance to POT1 and POT3)."
+    },
+    {
+      "id": "G353",
+      "owner": "I would rather adjust the drill spec to fit the pot data sheet rather than fudge the parts to force them to fit",
+      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G353), settling what the fit report called finding F1 (Alpha's pins are 16 from the shaft, the fork's footprint pads 14.7): the pots go in with their pins straight into their pads, per Alpha's datasheet, and are not bent; the pot model is placed by its pins (tools/cad/place.ts), and the six pot holes are proposed where the shafts then land. It does not settle Tayda's face drilling against the pots' play, the jack-pin clearance to POT1 and POT3, or the pot-row spacing finding."
     }
   ],
   "board": {
     "POT1": {
       "model": "alpha-rv16af41-15r1",
       "source": "generated",
-      "build": "G351"
+      "build": ["G351", "G353"]
     },
     "POT2": {
       "model": "alpha-rv16af41-15r1",
       "source": "generated",
-      "build": "G351"
+      "build": ["G351", "G353"]
     },
     "POT3": {
       "model": "alpha-rv16af41-15r1",
       "source": "generated",
-      "build": "G351"
+      "build": ["G351", "G353"]
     },
     "POT4": {
       "model": "alpha-rv16af41-15r1",
       "source": "generated",
-      "build": "G351"
+      "build": ["G351", "G353"]
     },
     "POT5": {
       "model": "alpha-rv16af41-15r1",
       "source": "generated",
-      "build": "G351"
+      "build": ["G351", "G353"]
     },
     "POT6": {
       "model": "alpha-rv16af41-15r1",
       "source": "generated",
-      "build": "G351"
+      "build": ["G351", "G353"]
     },
     "SW1": {
       "model": "dailywell-1ms3t2b1m1",

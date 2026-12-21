@@ -74,11 +74,20 @@ export interface FitMeasurement {
    */
   proposeDia?: { mm: number; cite: string }
   /**
-   * Where this row's hole would go (template x, y) under another reading of how the part is built
-   * in, stated in `reading`. The drill-template proposal reports it beside the template's own
-   * position and never chooses between them.
+   * Where the part's own axis puts its hole (template x, y), when the part is located by its pins
+   * under an owner decision (G353) and so its axis is off the template's hole; carried for the
+   * drill-template proposal, which moves the hole there only through the same re-run rules.
    */
-  altPosition?: { x: number; y: number; reading: string }
+  proposeAt?: { x: number; y: number; cite: string }
+  /**
+   * A row between two parts fixed to the board, or a part and the board itself: no change to any
+   * drill-template line (position or diameter) can change what it measures, since the parts' places
+   * on the board are set by their pads. Stated as why; the drill proposal never attaches the row
+   * to a line, and the report gives it its own section, still counted (owner, 2026-12-20: *"why
+   * would moving the mounting holes for the pots have any effect on the pots' geometry on the
+   * board?"*).
+   */
+  boardFinding?: string
   /** The finding (tools/cad/fit-findings.ts) this row is a consequence of; the report shows it under that finding, still counted. */
   finding?: string
 }

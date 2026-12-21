@@ -20,18 +20,6 @@ export interface Finding {
 
 export const FINDINGS: readonly Finding[] = [
   {
-    id: "F1",
-    title: "F1: the fork's pot footprint puts the pads 14.7 mm from the shaft; Alpha's pot has its pins 16 mm from it",
-    meaning:
-      "With the shaft centred on its hole, each pot's pins land 1.3 mm off their pads and run into the board beside their holes (the `POTn x pcb` overlaps are that). With the pins straight in their pads instead, the shaft lands 1.3 mm from where the template drills. The boards are already made, so either the pins are bent to their pads, or the six pot holes move 1.3 mm: the drill-template table gives the moved positions beside the template's, and does not choose. The fit was not re-run at the moved positions: only the jack clearances were measured there.",
-    question: "With the boards already made, how do the pots go in: shaft on the template's hole with the pins bent 1.3 mm to their pads, or pins straight in their pads with the pot holes moved 1.3 mm?",
-    options: [
-      "pins bent to the pads: the pot holes stay where the template has them",
-      "pins straight in the pads: the six pot holes move to the other positions the drill-template table gives. NOT CHECKED: the fit was not re-run at those positions; only each pot's nearest-jack clearance was measured there, and the table gives it beside each position",
-      "neither (for example a pot whose pins are 14.7 mm from its shaft): say which, and it is modelled and re-checked",
-    ],
-  },
-  {
     id: "play-under-stack",
     title: "Tayda's face drilling tolerance (±0.5) is at least as large as the play a face part has in its hole",
     meaning:
@@ -56,12 +44,10 @@ export const FINDINGS: readonly Finding[] = [
   },
 ]
 
-function findingOf(r: FitMeasurement, f1Refs: ReadonlySet<string>, spacingRefs: ReadonlySet<string>): string | undefined {
+function findingOf(r: FitMeasurement, spacingRefs: ReadonlySet<string>): string | undefined {
   if (r.finding !== undefined) return r.finding
-  if (r.check === 6 && r.subject.endsWith("(finding F1)")) return "F1"
   if (r.overlap !== undefined) {
     const { a, b } = r.overlap
-    if ((b === "pcb" && f1Refs.has(a)) || (a === "pcb" && f1Refs.has(b))) return "F1"
     if ((b === "enclosure-body" && spacingRefs.has(a)) || (a === "enclosure-body" && spacingRefs.has(b))) {
       if (r.ownerDecision === undefined) return "spacing"
     }
@@ -87,10 +73,9 @@ function sameKindSpacingRefs(rows: readonly FitMeasurement[]): Set<string> {
 
 /** Every row with the finding it is a consequence of, where it has one. */
 export function attachFindings(rows: readonly FitMeasurement[]): FitMeasurement[] {
-  const f1 = new Set(rows.filter((r) => r.check === 6 && r.subject.endsWith("(finding F1)")).map((r) => r.subject.split(" ")[0] ?? ""))
   const spacing = sameKindSpacingRefs(rows)
   return rows.map((r) => {
-    const id = findingOf(r, f1, spacing)
+    const id = findingOf(r, spacing)
     if (id !== undefined && !FINDINGS.some((f) => f.id === id)) throw new Error(`row "${r.subject}" names finding "${id}", which tools/cad/fit-findings.ts does not define`)
     return id === undefined ? r : { ...r, finding: id }
   })

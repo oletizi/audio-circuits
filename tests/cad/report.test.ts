@@ -191,11 +191,67 @@ describe("the drill-template decisions", () => {
     expect(proposedTemplate(b, parseTaydaTemplate(b), proposals(rows([dc])))).toBe("B\t12.0\t0.0\t7.0\n")
   })
 
-  test("another reading's position is reported beside the template's, never chosen", () => {
-    const alt: FitMeasurement = { ...notRunRow, altPosition: { x: -22.738, y: 9.378, reading: "the pins go straight into their pads" } }
-    const [line] = decideDrill(HOLES, rows([alt]), null)
-    expect(line?.status).toBe("undecided")
-    expect(line?.hole.x).toBe(-21.438)
-    expect(line?.alternatives.join(" ")).toContain("(-22.738, 9.378) if the pins go straight into their pads")
+  // G353: a pot seated by its pins puts its shaft off the template's hole; its bushing against the
+  // hole's wall proposes the hole at the shaft, positions only, through the same re-run rules
+  const potHit: FitMeasurement = {
+    check: 1,
+    subject: "POT1 x enclosure-body",
+    measured_mm: 2.5,
+    unit: "mm3",
+    hole: 1,
+    note: "",
+    overlap: { a: "POT1", b: "enclosure-body", volume_mm3: 2.5 },
+    proposeAt: { x: -21.438, y: 8.078, cite: "G353: the shaft where its pins on their pads put it" },
+  }
+
+  test("a position proposal changes only the line's x and y, keeping every other byte", () => {
+    const text = proposedTemplate(TEMPLATE, HOLES, proposals(rows([potHit])))
+    expect(text).toBe("A\t8.0\t-21.438\t8.078\nA\t6.0\t18.5\t-26.5\n")
+    // a coordinate whose value does not move keeps its text: 0.0 stays 0.0
+    const mid = "A\t8.0\t0.0\t9.378\n"
+    expect(proposedTemplate(mid, parseTaydaTemplate(mid), proposals(rows([{ ...potHit, proposeAt: { x: 0, y: 8.078, cite: "G353" } }])))).toBe("A\t8.0\t0.0\t8.078\n")
+  })
+
+  test("a moved hole is changed only when the re-run no longer has the collision and fails nothing new; a blocking row is named with its margin", () => {
+    const before = rows([potHit, passRow])
+    const after = rows([passRow])
+    const moved = decideDrill(HOLES, before, after)[0]
+    expect(moved?.status).toBe("changed")
+    expect(moved?.newAt).toEqual({ x: -21.438, y: 8.078 })
+    expect(moved?.newDia).toBeUndefined()
+    expect(moved?.decidedBy.join(" ")).toContain("the collision is gone")
+    expect(decideDrill(HOLES, before, rows([potHit, passRow]))[0]?.status).toBe("undecided")
+    const blocked = decideDrill(HOLES, before, rows([{ ...passRow, measured_mm: 1 }]))[0]
+    expect(blocked?.status).toBe("undecided")
+    expect(blocked?.settle.join(" ")).toContain("POT1 thread beyond the face (hole 1): FAIL, 1 mm against 2.2")
+    const md = writeReport(before, meta({ drill: decideDrill(HOLES, before, after), rerun: after }))
+    expect(md).toContain("**moved** (-21.438, 9.378 → -21.438, 8.078)")
+  })
+
+  // owner, 2026-12-20: "why would moving the mounting holes for the pots have any effect on the pots' geometry on the board?"
+  const jackToPot: FitMeasurement = {
+    check: 1,
+    subject: "J5 to the nearest face part (POT1), build state",
+    measured_mm: 0.6,
+    unit: "mm",
+    hole: 1,
+    note: "",
+    limit: { kind: "at least", value_mm: 1.9, valueSource: "jack pins", stack: [] },
+    boardFinding: "J5 and POT1 are both soldered to the board",
+  }
+
+  test("a board finding holds no line: a pot line whose only failing rows are board findings is kept, and the rows have their own section", () => {
+    const before = rows([passRow, jackToPot])
+    const placed = placeRows(before)
+    expect(placed.byLine.get(1)?.map((r) => r.subject)).toEqual([passRow.subject])
+    expect(placed.board.map((r) => r.subject)).toEqual([jackToPot.subject])
+    expect(decideDrill(HOLES, before, null)[0]?.status).toBe("kept")
+    // nor does it block a change, even where it newly fails in the re-run
+    const moved = decideDrill(HOLES, rows([potHit, passRow]), rows([passRow, jackToPot]))[0]
+    expect(moved?.status).toBe("changed")
+    const md = writeReport(before, meta({ drill: decideDrill(HOLES, before, null) }))
+    const section = md.slice(md.indexOf("### Board findings: no change to the drill template affects these"))
+    expect(section).toContain("J5 to the nearest face part (POT1), build state: FAIL")
+    expect(md.split("\n").find((l) => /^\d+ rows: /.test(l))).toContain("1 fail")
   })
 })

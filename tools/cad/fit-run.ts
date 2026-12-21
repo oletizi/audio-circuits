@@ -20,10 +20,9 @@ import { repoRoot, runCadJson } from "./env.ts"
 import { judge, loadEnclosureRules, measureGeometry, type FitMeasurement, type FitResult } from "./fit.ts"
 import { check1, check3, check4, check5, context } from "./fit-checks.ts"
 import { check2, faceFit } from "./fit-face.ts"
-import { altClearances, annotateAlternatives } from "./fit-alt.ts"
 import { attachFindings } from "./fit-findings.ts"
 import { refineCheck1 } from "./fit-owner.ts"
-import { buildMoves, check6, check7, check8, jackClearance, jackPairs, lidPairs, probes } from "./fit-reach.ts"
+import { buildMoves, check6, check7, check8, jackClearance, jackPairs, lidPairs, probes, proposeOnPads } from "./fit-reach.ts"
 import { loadPartSet, type PartSet } from "./part-set.ts"
 import { countLine } from "./report.ts"
 import { parseTaydaTemplate } from "./template.ts"
@@ -54,8 +53,7 @@ export function measureFit(a: Assembly, set: PartSet): FitMeasurement[] {
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
     if (n !== 1 && !rows.some((r) => r.check === n)) throw new Error(`check ${n} produced no rows for part set ${set.name}: a check that measures nothing must say why, not vanish`)
   }
-  // the owner's other ways to build the pots, measured for the jack clearances only (fit-alt.ts)
-  return attachFindings(annotateAlternatives(c, rows, altClearances(c, a, bodies)))
+  return attachFindings(proposeOnPads(c, rows))
 }
 
 function cell(s: string): string {

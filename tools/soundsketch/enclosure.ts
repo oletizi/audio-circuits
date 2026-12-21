@@ -133,7 +133,7 @@ function main(argv: readonly string[]): void {
     rerun,
     boxed,
     stepState,
-    decisions: set.decisions.map((d) => ({ ...d, refs: Object.entries(set.board).filter(([, e]) => e.build === d.id).map(([r]) => r) })),
+    decisions: set.decisions.map((d) => ({ ...d, refs: Object.entries(set.board).filter(([, e]) => (e.build ?? []).includes(d.id)).map(([r]) => r) })),
   })
   fs.writeFileSync(path.join(out, "fit-report.md"), report)
 
@@ -144,7 +144,7 @@ function main(argv: readonly string[]): void {
     else if (fs.existsSync(publishedTemplate)) fs.rmSync(publishedTemplate)
     console.log(`published ${rel(docReport)}${changed.length > 0 ? ` and ${rel(publishedTemplate)}` : ""}`)
   }
-  console.log(`drill template: ${drill.map((d) => `${d.hole.line} ${d.status}${d.newDia === undefined ? "" : ` ${d.hole.dia}->${d.newDia}`}`).join(", ")}`)
+  console.log(`drill template: ${drill.map((d) => `${d.hole.line} ${d.status}${d.newDia === undefined ? "" : ` ${d.hole.dia}->${d.newDia}`}${d.newAt === undefined ? "" : ` (${d.hole.x}, ${d.hole.y})->(${d.newAt.x}, ${d.newAt.y})`}`).join(", ")}`)
   console.log(`wrote ${rel(a.step)} (assembled pose), ${rel(built)} (build state), ${rel(simple)} (boxed: ${boxed.join(", ") || "none"}), ${rel(path.join(out, "fit-report.md"))}, ${rel(sheet.sheet)}${changed.length > 0 ? `, ${rel(proposedFile)}` : ""}`)
   console.log(`took ${Math.round((Date.now() - started) / 1000)} s`)
 }

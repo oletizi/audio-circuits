@@ -148,14 +148,19 @@ describe("on the SoundSketch board", () => {
     return f
   }
 
-  test("each pot model's origin (its shaft axis) is the footprint's stored shaft circle, local (0, 16), on the board", () => {
-    const t = PLACEMENTS["alpha-rv16af41-15r1"]!.transform
+  test("G353: each pot's shaft is 16 from its pad row (Alpha), local (0, 17.3), and the footprint's own shaft circle local (0, 16) is kept beside it", () => {
+    const pl = PLACEMENTS["alpha-rv16af41-15r1"]!
+    if (pl.onPads === undefined) throw new Error("the pot placement has no onPads record (G353)")
+    expect(pl.onPads.decision).toBe("G353")
     for (const ref of ["POT1", "POT2", "POT3", "POT4", "POT5", "POT6"]) {
-      const [x, y] = modelOriginOnBoard(fp(ref), t)
-      // the stored shaft circle is at local (0, 16); rotated by the footprint
       const a = (fp(ref).angle * Math.PI) / 180
-      expect(x).toBeCloseTo(fp(ref).x + 16 * Math.sin(a), 6)
-      expect(y).toBeCloseTo(-(fp(ref).y + 16 * Math.cos(a)), 6)
+      // the pad row is at local y 1.3; the pins sit 16 from the shaft, so the shaft is at local 17.3
+      const [x, y] = modelOriginOnBoard(fp(ref), pl.transform)
+      expect(x).toBeCloseTo(fp(ref).x + 17.3 * Math.sin(a), 6)
+      expect(y).toBeCloseTo(-(fp(ref).y + 17.3 * Math.cos(a)), 6)
+      const [dx, dy] = modelOriginOnBoard(fp(ref), pl.onPads.footprintAxis)
+      expect(dx).toBeCloseTo(fp(ref).x + 16 * Math.sin(a), 6)
+      expect(dy).toBeCloseTo(-(fp(ref).y + 16 * Math.cos(a)), 6)
     }
   })
 

@@ -8,6 +8,7 @@ import { repoRoot } from "../../tools/cad/env.ts"
 import { judge, loadEnclosureRules, measureOverlaps, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
 import { datumOf } from "../../tools/cad/fit-checks.ts"
 import { minimaxFit } from "../../tools/cad/fit-face.ts"
+import { FINDINGS } from "../../tools/cad/fit-findings.ts"
 import { measureFit, resultsTable } from "../../tools/cad/fit-run.ts"
 import { loadPartSet } from "../../tools/cad/part-set.ts"
 import { parseTaydaTemplate } from "../../tools/cad/template.ts"
@@ -190,19 +191,23 @@ describe("the fit checks on the Digi-Key part set", () => {
       expect(dc?.verdict).toBe("fail")
       expect(dc?.measured_mm).toBe(3.9)
       expect(dc?.proposeDia?.mm).toBe(12)
-      // finding F1: every pot's pins miss their pads by 1.3
+      // G353: every pot is seated by its pins on its pads, so no pin meets the board beside its hole,
+      // and its bushing meets the template hole's wall; that row proposes the hole at the shaft, 1.3 away
       for (const p of ["POT1", "POT2", "POT3", "POT4", "POT5", "POT6"]) {
-        const r = row(`${p} pins to pads`)
+        expect(results.some((x) => x.subject === `${p} x pcb`)).toBe(false)
+        const pins = row(`${p} pins to pads`)
+        expect(pins.verdict).toBe("pass")
+        expect(pins.measured_mm).toBeCloseTo(0, 3)
+        const r = row(`${p} x enclosure-body`)
         expect(r.verdict).toBe("fail")
-        expect(r.measured_mm).toBeCloseTo(1.3, 2)
         expect(r.hole).toBe(a.faceHoles[p])
-        // grouped under F1 with its pin collision, and the other way to build it is a hole 1.3 away
-        expect(r.finding).toBe("F1")
-        expect(results.find((x) => x.subject === `${p} x pcb`)?.finding).toBe("F1")
         const h = holes.find((x) => x.line === r.hole)
-        if (h === undefined || r.altPosition === undefined) throw new Error(`${p}: no template hole or no other position`)
-        expect(Math.hypot(r.altPosition.x - h.x, r.altPosition.y - h.y)).toBeCloseTo(1.3, 2)
+        if (h === undefined || r.proposeAt === undefined) throw new Error(`${p}: no template hole or no proposed position`)
+        expect(Math.hypot(r.proposeAt.x - h.x, r.proposeAt.y - h.y)).toBeCloseTo(1.3, 2)
+        expect(r.proposeAt.x).toBeCloseTo(h.x, 3)
+        expect(r.proposeAt.cite).toContain("G353")
       }
+      expect(FINDINGS.some((f) => f.id === "F1")).toBe(false)
       const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
       for (const f of a.pose.fits) {
         const angle = results.find((r) => r.check === 5 && r.unit === "deg" && r.hole === f.hole)
@@ -211,7 +216,8 @@ describe("the fit checks on the Digi-Key part set", () => {
       }
       expect(row("J6 x daisy-seed").verdict).toBe("provisional")
       expect(row("J6 x daisy-seed").limitSource).toMatch(/PROVISIONAL/)
-      expect(results.some((r) => r.check === 1 && r.subject.includes("POT1") && r.subject.includes("pcb") && r.verdict === "fail")).toBe(true)
+      // G353: with the pins in their pads no pot meets the board
+      expect(results.some((r) => r.check === 1 && r.subject.includes("POT1") && r.subject.includes("pcb"))).toBe(false)
       expect(row("daisy-seed to the lid").measured_mm).toBeGreaterThan(0)
       // the toggle lugs, turned to match Dailywell's bottom view, go through the footprint's slots
       expect(results.filter((r) => r.check === 1 && /^SW\d x pcb/.test(r.subject))).toEqual([])
@@ -225,16 +231,20 @@ describe("the fit checks on the Digi-Key part set", () => {
         const r = row(`${j} to the nearest face part`)
         expect(r.unit).toBe("mm")
         expect(r.measured_mm ?? -1).toBeGreaterThan(0)
+        // both parts are soldered to the board: no drill line can change it, so it holds none
+        expect(r.boardFinding).toBeDefined()
       }
+      for (const r of results.filter((x) => x.check === 1 && x.overlap !== undefined && x.overlap.a !== "enclosure-body" && x.overlap.b !== "enclosure-body" && x.overlap.a !== "enclosure-lid" && x.overlap.b !== "enclosure-lid")) expect(r.boardFinding).toBeDefined()
       // check 2: face parts against their holes after a best fit of the face parts, Tayda face drilling only
       const sw1 = row("SW1 axis to hole 11")
       expect(sw1.limitSource).toContain("tayda-drill-position-face")
       expect(sw1.limitSource).not.toContain("tayda-drill-position-side")
       expect(sw1.note).toMatch(/minimax/)
-      // the template's spacing disagrees with the board's: toggle row 0.254 off the pot row, the pot rows 0.161
+      // the template's spacing disagrees with the board's: toggle row 0.254 off the pot row, the pot rows 0.161,
+      // and on the template as drawn the pots' shafts (seated by their pins, G353) sit 1.3 outward of each pot row
       const spacing = results.filter((r) => r.check === 2 && r.subject.startsWith("template spacing"))
-      expect(spacing.some((r) => Math.abs((r.measured_mm ?? 0) - 0.254) < 0.002)).toBe(true)
-      expect(spacing.some((r) => Math.abs((r.measured_mm ?? 0) - 0.161) < 0.002)).toBe(true)
+      expect(spacing.some((r) => Math.abs((r.measured_mm ?? 0) - (0.254 + 1.3)) < 0.002)).toBe(true)
+      expect(spacing.some((r) => Math.abs((r.measured_mm ?? 0) - (0.161 + 2 * 1.3)) < 0.002)).toBe(true)
       // the pair that binds: toggle against toggle across the two toggle rows (the smallest play)
       const toggles = spacing.find((r) => r.subject.includes("SW3") && r.subject.includes("SW1") && !r.subject.includes("POT"))
       expect(toggles?.measured_mm ?? 0).toBeCloseTo(0.286, 2)
@@ -289,8 +299,8 @@ describe("the fit checks on the Digi-Key part set", () => {
       expect(row("SW1 bushing in hole 11").limitSource).not.toContain("iso2768m")
       expect(row("SW1 bushing in hole 11").note).toContain("2A")
       expect(row("POT1 bushing in hole 3").limitSource).toContain("alpha-rv16af41-15r1-bushing-thread")
-      // every row other than overlaps and the lid bears on a template line
-      for (const r of results.filter((x) => x.check >= 2 && x.check <= 7)) expect(r.hole).toBeDefined()
+      // every row other than overlaps, the lid and the board findings bears on a template line
+      for (const r of results.filter((x) => x.check >= 2 && x.check <= 7 && x.boardFinding === undefined)) expect(r.hole).toBeDefined()
       // a missing datum is never a pass
       for (const r of results.filter((x) => x.limitSource.includes("MISSING") || x.notRun !== undefined)) expect(r.verdict === "pass").toBe(false)
       const table = resultsTable(results)

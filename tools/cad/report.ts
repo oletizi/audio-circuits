@@ -105,25 +105,30 @@ function rowTable(rows: readonly FitResult[], omitted: Record<string, string[]>)
 }
 
 function drillSection(m: ReportMeta, results: readonly FitResult[]): string[] {
-  const decision = (d: DrillLine): string => (d.status === "changed" && d.newDia !== undefined ? `**changed** (${dia(d.hole.dia)} → ${dia(d.newDia)})` : d.status === "kept" ? "kept" : "undecided")
+  const decision = (d: DrillLine): string =>
+    d.status === "changed" && d.newDia !== undefined
+      ? `**changed** (${dia(d.hole.dia)} → ${dia(d.newDia)})`
+      : d.status === "changed" && d.newAt !== undefined
+        ? `**moved** (${d.hole.x}, ${d.hole.y} → ${d.newAt.x}, ${d.newAt.y})`
+        : d.status === "kept" ? "kept" : "undecided"
   const counts = (["kept", "changed", "undecided"] as const).map((s) => `${m.drill.filter((d) => d.status === s).length} ${s}`).join(", ")
   return [
     "## Drill template",
     "",
     `The template is \`${m.template}\`, one hole per line (side, diameter, x, y from the centre of that side). ${counts}.`,
     "",
-    "A line is **changed** only where a check with a cited limit fails on it and the fit, re-run on the proposed template, no longer fails that check; the new diameter is always the part's own stated hole, never a chosen number. A line is **kept** where every check bearing on it passes. Every other line is **undecided**, with what would settle it; the proposal keeps it at its original value. No hole position is changed: where another way of building the part would move a hole, both positions are given and neither is chosen. A changed line follows the part on the list; buying a part sized for the original hole instead settles the same row, and which to do is your choice.",
+    "A line is **changed** only where a check with a cited limit fails on it and the fit, re-run on the proposed template, no longer fails that check; the new diameter is always the part's own stated hole, never a chosen number, and a moved hole (**moved**, a kind of change) is where the part's own axis lands when it is built as you decided (G353: the pots seated by their pins on their pads), never a chosen offset. A line is **kept** where every check bearing on it passes. Every other line is **undecided**, with what would settle it; the proposal keeps it at its original value. A changed diameter follows the part on the list; buying a part sized for the original hole instead settles the same row, and which to do is your choice.",
     "",
     m.proposedTemplate === null ? "Nothing is changed, so no proposed template was written." : `The proposed template, in Tayda's format, is \`${m.proposedTemplate}\`. It is a proposal: the undecided lines in it are the original values, not confirmed ones.`,
     "",
     ...rerunLines(results, m.rerun),
     ...decisionsRecorded(m),
-    "| line | side | diameter | x | y | decision | what decides it | what would settle it, or is still open | other positions (reported, not chosen) |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| line | side | diameter | x | y | decision | what decides it | what would settle it, or is still open |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ...m.drill.map((d) => {
       const passing = d.decidedBy.filter((s) => s.endsWith(": pass")).map((s) => s.slice(0, -": pass".length))
       const decides = d.status === "undecided" ? `${d.decidedBy.length - passing.length} of ${d.decidedBy.length} rows do not pass; passing: ${passing.join("; ") || "none"}` : d.decidedBy.join("; ")
-      return `| ${d.hole.line} | ${d.hole.side} | ${dia(d.hole.dia)} | ${d.hole.x} | ${d.hole.y} | ${decision(d)} | ${cell(decides)} | ${cell(d.settle.join("; "))} | ${cell(d.alternatives.join("; "))} |`
+      return `| ${d.hole.line} | ${d.hole.side} | ${dia(d.hole.dia)} | ${d.hole.x} | ${d.hole.y} | ${decision(d)} | ${cell(decides)} | ${cell(d.settle.join("; "))} |`
     }),
     "",
     "### What stands between this template and an order",
@@ -138,12 +143,23 @@ function drillSection(m: ReportMeta, results: readonly FitResult[]): string[] {
     "",
     ...unplacedItems(results),
     "",
+    "### Board findings: no change to the drill template affects these",
+    "",
+    "Rows between two parts fixed to the board, or a part and the board itself. Each part's place on the board is set by its pads, so no hole's position or size changes what these measure, and none of them holds a template line undecided or blocks a change. They are still counted, and still fail where they fail: what would change them is the board, or the parts on it.",
+    "",
+    ...boardItems(results),
+    "",
   ]
 }
 
 function unplacedItems(results: readonly FitResult[]): string[] {
   const open = placeRows(results).unplaced.filter((r) => r.verdict !== "pass")
   return open.length === 0 ? ["None."] : open.map((r) => `- ${cell(rowPhrase(r))}`)
+}
+
+function boardItems(results: readonly FitResult[]): string[] {
+  const rows = placeRows(results).board
+  return rows.length === 0 ? ["None."] : rows.map((r) => `- ${cell(rowPhrase(r))}: ${cell(r.boardFinding ?? "")}`)
 }
 
 /** Every distinct settle item across the lines, with the lines it holds, most lines first. */

@@ -10,6 +10,7 @@
 import fs from "node:fs"
 import { GENERATED } from "./generated.ts"
 import { PANEL_PARTS } from "./panel-parts.ts"
+import { PLACEMENTS } from "./place.ts"
 import type { TemplateHole } from "./template.ts"
 import { loadVendorManifest } from "./vendor.ts"
 
@@ -27,8 +28,8 @@ export interface BuildDecision {
 
 export interface PartSet {
   name: string
-  /** `build`: the owner decision (an id in `decisions`) the part is fitted under, when its model is built to one. */
-  board: Record<string, { model: string; source: BoardSource; build?: string }>
+  /** `build`: the owner decisions (ids in `decisions`) the part is fitted under, when its model is built to one or placed by one. */
+  board: Record<string, { model: string; source: BoardSource; build?: string[] }>
   decisions: BuildDecision[]
   /** `plus_y_at`: the socket pad the model's +Y end sits over (its orientation), with the document that says so. */
   stacked: { name: string; model: string; source: ModelSource; on: string[]; plus_y_at: { ref: string; pad: string; cite: string } }[]
@@ -86,7 +87,11 @@ function parse(file: string): PartSet {
     const e = obj(v, w)
     claim(ref, w)
     const source = oneOf(text(e, "source", w), ["generated", "vendor"], w)
-    board[ref] = { model: text(e, "model", w), source, ...(e["build"] === undefined ? {} : { build: text(e, "build", w) }) }
+    const build = e["build"] === undefined ? undefined : arr(e["build"], `${w}.build (the owner decisions the part is fitted under, as a list of ids)`).map((x) => {
+      if (typeof x !== "string") throw new Error(`${w}.build must hold decision ids`)
+      return x
+    })
+    board[ref] = { model: text(e, "model", w), source, ...(build === undefined ? {} : { build }) }
   }
   const decisions = (r["decisions"] === undefined ? [] : arr(r["decisions"], `${file}: decisions`)).map((v, i) => {
     const w = `${file}: decisions[${i}]`
@@ -134,20 +139,26 @@ function parse(file: string): PartSet {
 }
 
 /**
- * A model built to an owner decision (`asBuilt` in generated-parts.ts) is used only where the
- * entry cites that decision and the set records it with his words; a citation on a model not
- * built to it is refused too, so the record and the geometry cannot drift apart.
+ * A model built to an owner decision (`asBuilt` in generated-parts.ts), or placed on its pads by
+ * one (`decision` on its placement in place.ts), is used only where the entry cites every such
+ * decision and the set records each with his words; a citation the model and its placement do not
+ * follow is refused too, so the record and the geometry cannot drift apart.
  */
 function checkBuild(set: PartSet, file: string): void {
   for (const [ref, e] of Object.entries(set.board)) {
     const g = e.source === "generated" ? GENERATED.find((m) => m.name === e.model) : undefined
-    const want = g?.asBuilt?.decision
-    if (want !== e.build) {
-      if (want === undefined) throw new Error(`${file}: board.${ref} cites build decision ${e.build ?? "?"}, but ${e.model} is not built to it; remove "build" or use the model that is`)
-      throw new Error(`${file}: board.${ref} uses ${e.model}, which is built to owner decision ${want} (${g?.asBuilt?.change ?? ""}); add "build": "${want}" to the entry, and the decision to "decisions"`)
+    const placed = e.source === "kicad" ? undefined : PLACEMENTS[e.model]
+    const want = [
+      ...(g?.asBuilt === undefined ? [] : [{ id: g.asBuilt.decision, what: `${e.model} is built to it (${g.asBuilt.change})` }]),
+      ...(placed?.onPads === undefined ? [] : [{ id: placed.onPads.decision, what: `${e.model} is placed on its pads by it (tools/cad/place.ts)` }]),
+    ]
+    const cited = e.build ?? []
+    for (const w of want) {
+      if (!cited.includes(w.id)) throw new Error(`${file}: board.${ref} does not cite owner decision ${w.id}, but ${w.what}; add "${w.id}" to the entry's "build", and the decision to "decisions"`)
     }
-    if (e.build !== undefined && !set.decisions.some((d) => d.id === e.build)) {
-      throw new Error(`${file}: board.${ref} cites ${e.build}, which is not in the set's "decisions"; record it there with the owner's words (docs/known-gaps.md ${e.build})`)
+    for (const id of cited) {
+      if (!want.some((w) => w.id === id)) throw new Error(`${file}: board.${ref} cites build decision ${id}, but neither ${e.model} nor its placement follows it; remove it from "build" or use the model that does`)
+      if (!set.decisions.some((d) => d.id === id)) throw new Error(`${file}: board.${ref} cites ${id}, which is not in the set's "decisions"; record it there with the owner's words (docs/known-gaps.md ${id})`)
     }
   }
 }

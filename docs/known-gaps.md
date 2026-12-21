@@ -5572,3 +5572,38 @@ template's holes are judged by the same checks as before.
 Where it is recorded for the tool: `docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md`
 ("How the board sits"), the code comments in `tools/cad/fit-checks.ts` and
 `tools/cad/place.ts`, and the fit report's finding on where the jacks sit.
+
+### G353 - OWNER DECISION, 2026-12-20: the SoundSketch pots go in by their pins, per Alpha's datasheet, and the pot holes move to where the shafts land
+
+The owner, 2026-12-20, answering the fit report's question on its finding F1
+(Alpha puts the pot's pins 16 mm from the shaft; the fork's footprint puts the
+pads 14.7 mm from the shaft circle it draws, so either the pins are bent 1.3 mm
+to their pads or the six pot holes move 1.3 mm):
+
+> *"I would rather adjust the drill spec to fit the pot data sheet rather than fudge the parts to force them to fit"*
+
+And, the same day, on the fit tool letting rows between the jacks and the pots
+hold pot lines of the drill template:
+
+> *"why would moving the mounting holes for the pots have any effect on the pots' geometry on the board?"*
+
+**WHAT IT DECIDES.** The pots are placed by their pins: each pot's pins go
+straight into its pads, unbent, and its shaft lands where Alpha's 16 mm then puts
+it, 1.3 mm beyond the footprint's shaft circle, rows outward. The six pot holes
+of the Tayda template are proposed at those shaft positions - positions only,
+not diameters - and a pot line changes only through the fit tool's re-run rules
+(the row the old position fails is cleared at the new one, and the whole re-run
+fails nothing that passed). The second quote settles what may hold a drill
+line: a row between two parts fixed to the board, or a part and the board
+itself, cannot be changed by any hole and so holds no line; the report shows such
+rows as board findings, still counted.
+
+**WHAT IT DOES NOT DECIDE.** Tayda's +/-0.5 mm face drilling against the pots'
+0.5 mm radial play; the jack-pin clearance to POT1 and POT3 (a board finding:
+J5, J9 and the pots are all placed by their pads); the pot-row spacing finding.
+Where it is recorded for the tool: the part set,
+`docs/soundsketch/enclosure/parts-digikey.json` (`decisions`, and `"G353"` in
+each pot's `build`), against the pot placement's `onPads` in
+`tools/cad/place.ts`; the spec,
+`docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md`; and the
+fit report, `docs/soundsketch/enclosure/fit-report-digikey.md`.

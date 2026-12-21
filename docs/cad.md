@@ -38,9 +38,12 @@ What it does (`tools/soundsketch/enclosure.ts`):
 2. Proposes a drill template (`tools/cad/drill.ts`): a diameter changes only
    where a check with a cited limit fails and the part states the hole it
    needs; the set is then re-assembled and re-checked on the proposal, and a
-   change is kept only where the re-run no longer fails it. No position is ever
-   changed; a position another way of building would need is reported beside
-   the template's, not chosen.
+   change is kept only where the re-run no longer fails it. A position changes
+   only where a part placed on its pads by an owner decision (the pots by their
+   pins, `docs/known-gaps.md` G353) puts its axis off the template's hole: the
+   hole is carried with the axis, x and y only, under the same re-run rules.
+   A row between two parts fixed to the board, or a part and the board, holds
+   no line (no hole changes it): the report lists it as a board finding.
    A change stands only if the whole re-run fails no row that did not fail
    before, on any line or on none; the report gives the re-run's count and
    every row whose verdict it changed.
@@ -52,8 +55,10 @@ What it does (`tools/soundsketch/enclosure.ts`):
    states that state, its moves, and the bodies the one-solid STEP boxes.
 
 A model built to an owner decision (the pots without their anti-rotation tab,
-`docs/known-gaps.md` G351) is used only where the part set cites the decision
-and records his words; `tools/cad/part-set.ts` refuses it otherwise.
+`docs/known-gaps.md` G351), or placed by one (the pots seated by their pins,
+G353, `onPads` in `tools/cad/place.ts`), is used only where the part set cites
+every such decision in the part's `build` and records his words;
+`tools/cad/part-set.ts` refuses it otherwise.
 
 ## Outputs
 

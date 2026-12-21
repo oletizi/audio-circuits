@@ -34,6 +34,13 @@ export interface Placement {
   /** The part passes through a face hole (pots, toggles, LEDs): it is turned to the face side and must find its hole. */
   readonly throughFace: boolean
   readonly cite: string
+  /**
+   * A part seated by its pins on its pads under an owner decision, where its axis then lands off
+   * the axis its footprint draws: the decision (cited in the part set, tools/cad/part-set.ts) and
+   * the transform that would put the axis on the footprint's own axis, so the fit can carry the
+   * face hole by the same displacement (G353).
+   */
+  readonly onPads?: { readonly decision: string; readonly footprintAxis: Transform }
 }
 
 const ONE: Vec3 = [1, 1, 1]
@@ -42,8 +49,9 @@ export const PLACEMENTS: Readonly<Record<string, Placement>> = {
   "alpha-rv16af41-15r1": {
     footprint: "CustomFootprints:Pot_RightAngle_LongPin_16mm",
     throughFace: true,
-    transform: { offset: [0, 16, 0], rotate: [0, 0, 0], scale: ONE },
-    cite: "The fork's footprint (stored on B.Cu) draws the shaft circle at stored (0, 16), library (0, -16); the model's origin is on the shaft axis (generated-parts.ts), so offset model-Y +16 puts the SHAFT on the footprint's shaft. Its pins then sit 1.3 from the pads (Alpha p.3 says 16 axis-to-row, the footprint 14.7): finding F1, reported by the fit checks, never hidden by moving the model.",
+    transform: { offset: [0, 17.3, 0], rotate: [0, 0, 0], scale: ONE },
+    cite: "Seated by its pins (owner decision G353, docs/known-gaps.md): the fork's footprint (stored on B.Cu) has its pad row at stored y 1.3 and draws the shaft circle at stored (0, 16), 14.7 from the row; Alpha p.3 puts the pins 16 from the shaft axis, and the model's origin is on that axis with its pins 16 from it (generated-parts.ts, axis_to_terminal_row), so offset model-Y 1.3 + 16 = 17.3 puts the pins straight into their pads and the shaft 1.3 beyond the footprint's circle. The face hole moves with the shaft (the fit's axis-to-hole rows propose it); the pins are not bent.",
+    onPads: { decision: "G353", footprintAxis: { offset: [0, 16, 0], rotate: [0, 0, 0], scale: ONE } },
   },
   "dailywell-1ms3t2b1m1": {
     footprint: "CustomFootprints:SW_Toggle_SPDT_lugs",

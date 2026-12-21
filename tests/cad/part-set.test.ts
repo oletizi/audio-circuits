@@ -49,7 +49,7 @@ const kicad = (s: Record<string, unknown>): unknown[] => list(s["kicad"], "kicad
 
 describe("part sets", () => {
   test("refuses a board ref the board does not have", () => {
-    const f = variant((s) => { board(s)["POT99"] = { model: "alpha-rv16af41-15r1", source: "generated", build: "G351" } })
+    const f = variant((s) => { board(s)["POT99"] = { model: "alpha-rv16af41-15r1", source: "generated", build: ["G351", "G353"] } })
     expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/POT99.*not on the board/)
   })
 
@@ -126,9 +126,19 @@ describe("part sets", () => {
     expect(() => loadPartSet(elsewhere, boardRefs(), holes)).toThrow(/plus_y_at names POT1/)
   })
 
+  test("G353: the pots are seated by their pins on their pads only under the owner's recorded decision, quoted", () => {
+    const set = loadPartSet(SET, boardRefs(), holes)
+    expect(set.board["POT1"]?.build).toEqual(["G351", "G353"])
+    expect(set.decisions.find((d) => d.id === "G353")?.owner).toBe("I would rather adjust the drill spec to fit the pot data sheet rather than fudge the parts to force them to fit")
+    const uncited = variant((s) => { board(s)["POT2"] = { model: "alpha-rv16af41-15r1", source: "generated", build: ["G351"] } })
+    expect(() => loadPartSet(uncited, boardRefs(), holes)).toThrow(/POT2.*G353/)
+    const unrecorded = variant((s) => { s["decisions"] = list(s["decisions"], "decisions").filter((d) => rec(d, "decision")["id"] !== "G353") })
+    expect(() => loadPartSet(unrecorded, boardRefs(), holes)).toThrow(/G353.*decisions/)
+  })
+
   test("G351: the pots are built without their tab only under the owner's recorded decision, quoted", () => {
     const set = loadPartSet(SET, boardRefs(), holes)
-    expect(set.board["POT1"]?.build).toBe("G351")
+    expect(set.board["POT1"]?.build).toContain("G351")
     const g351 = set.decisions.find((d) => d.id === "G351")
     expect(g351?.owner).toBe("I'll remove the pot alignment tabs. dont worry about them")
     // a model built to an owner decision is refused where the set does not cite it
@@ -138,7 +148,7 @@ describe("part sets", () => {
     const unrecorded = variant((s) => { s["decisions"] = [] })
     expect(() => loadPartSet(unrecorded, boardRefs(), holes)).toThrow(/G351.*decisions/)
     // a decision cited on a model that is not built to it is refused
-    const stray = variant((s) => { board(s)["SW1"] = { model: "dailywell-1ms3t2b1m1", source: "generated", build: "G351" } })
+    const stray = variant((s) => { board(s)["SW1"] = { model: "dailywell-1ms3t2b1m1", source: "generated", build: ["G351"] } })
     expect(() => loadPartSet(stray, boardRefs(), holes)).toThrow(/SW1.*G351/)
   })
 })
