@@ -34,6 +34,13 @@ here):
   positions and chooses neither.
 - For a powder-coated box Tayda says to add 0.4 mm to every hole diameter
   (`tayda-drill-convention.md`); the proposal does not.
+- No tab holes: the owner removes the pots' anti-rotation tabs
+  (`docs/known-gaps.md` G351), and the fit model builds the pots without them.
+- The pot holes (8.0) are 0.3 over the largest hole Alpha's own mounting
+  detail allows (Ø7.5 +0.2/-0); the report shows that row failing on every
+  pot line and proposes no diameter from it, because a smaller hole leaves the
+  pots less of the play that check 2 already finds short of Tayda's face
+  drilling tolerance.
 
 **Line 14 is the weakest of the three changes.** The 12 mm hole is A-2237's
 stated cut-out, but nothing behind the hole is checked: the DC jack clearance

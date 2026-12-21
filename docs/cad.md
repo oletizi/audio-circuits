@@ -13,14 +13,22 @@ make soundsketch-enclosure PARTS=digikey
 
 `PARTS` names a part set, `docs/soundsketch/enclosure/parts-<set>.json`. There
 is no default: an unset `PARTS` is refused. `PUBLISH=1` also writes the
-committed copies (below). A run takes about a minute on this laptop (42-44 s
-measured, 62 s once the alternative-build clearances were added); the run
-prints its time. The first CadQuery import in a fresh environment is slow on
-its own.
+committed copies (below). The run prints how long it took. The first CadQuery
+import in a fresh environment is slow on its own.
 
 What it needs, each refused loudly when absent: the CAD environment
 (`make cad`), the SoundSketch fork (`make soundsketch`), the manufacturer
 models (`make cad-models`, network once), and KiCad (`kicad-cli`).
+
+`make cad-models` stops at the Hammond 1590N1 entry in a fresh clone:
+hammfg.com refuses automated downloads, so that zip is placed in the vendor
+cache by hand (the refusal names the URL, the destination and the expected
+sha256). The run itself does not need it: the enclosure is generated from
+Tayda's datasheet, and only the Hammond comparison test
+(`tests/cad/enclosure-measure.test.ts`) reads the zip. Until it is placed,
+`make cad-models` does not reach the generated and one-solid models after it,
+so build those with `bun tools/cad/generated.ts --all` and
+`bun tools/cad/simple.ts --all`.
 
 What it does (`tools/soundsketch/enclosure.ts`):
 
@@ -33,9 +41,19 @@ What it does (`tools/soundsketch/enclosure.ts`):
    change is kept only where the re-run no longer fails it. No position is ever
    changed; a position another way of building would need is reported beside
    the template's, not chosen.
-3. Writes the report (`tools/cad/report.ts`), the one-solid STEP for Onshape
-   (`tools/cad/simple.ts`), and the renders on one contact sheet
-   (`tools/cad/render.ts`).
+   A change stands only if the whole re-run fails no row that did not fail
+   before, on any line or on none; the report gives the re-run's count and
+   every row whose verdict it changed.
+3. Writes the assembly in the build state the checks measured (the board at the
+   face-part fit, the pots and toggles raised to the face:
+   `writeBuildState`, `tools/cad/fit-run.ts`), and from it the one-solid STEP
+   for Onshape (`tools/cad/simple.ts`) and the renders on one contact sheet
+   (`tools/cad/render.ts`); then the report (`tools/cad/report.ts`), which
+   states that state, its moves, and the bodies the one-solid STEP boxes.
+
+A model built to an owner decision (the pots without their anti-rotation tab,
+`docs/known-gaps.md` G351) is used only where the part set cites the decision
+and records his words; `tools/cad/part-set.ts` refuses it otherwise.
 
 ## Outputs
 
@@ -43,8 +61,9 @@ Under `build/soundsketch-enclosure/<set>/` (gitignored, rebuilt every run):
 
 | File | What it is |
 | --- | --- |
-| `soundsketch-125B.step` | the assembly: enclosure body and lid, board, every modelled part, the Daisy Seed; each a named body |
-| `soundsketch-125B-simple.step` | the same with one solid per body, for Onshape: a body of several solids becomes its bounding box (the run prints which) |
+| `soundsketch-125B.step` | the assembly as built, in the jack-centred pose, before the build-state moves: enclosure body and lid, board, every modelled part, the Daisy Seed; each a named body |
+| `soundsketch-125B-build-state.step` | the same assembly in the build state the checks measured; this is the one to open |
+| `soundsketch-125B-simple.step` | the build state with one solid per body, for Onshape: a body of several solids becomes its bounding box (the report lists which) |
 | `fit-report.md` | the report: the drill template first, then the owner's open questions, the findings, one table per check |
 | `tayda-125B-soundsketch-proposed.txt` | the proposed template in Tayda's format, written only when a line changes |
 | `contact-sheet.png`, `views/` | the renders: the face from above, each end, each long side, a cut along the length |
@@ -80,6 +99,7 @@ reference) and run the target with `PARTS=<set>`. No code changes.
 ## The renders
 
 They are drawings: they are shown to the owner, and nothing here judges them
-(`EVALUATING-DRAWINGS.md`). The enclosure is drawn see-through in the outside
+(`EVALUATING-DRAWINGS.md`). They show the build state, as the build-state STEP
+does. The enclosure is drawn see-through in the outside
 views so the parts inside show; the cut view keeps the half of everything on
 the -X side of the enclosure's centre plane.

@@ -124,15 +124,19 @@ generators.
 
 1. **The enclosure is generated.** A generator builds the 125B from Tayda's
    published dimensions (wall and lid thickness, inside corner radii, draft
-   where published, each cited) and cuts the template's 18 holes. Hammond's
-   1590N1 model, downloaded, may be used instead if its outline matches
-   Tayda's 125B within a tolerance the report states.
-2. **The template is read as data.** The builder must confirm Tayda's side
-   letters and axis directions from Tayda's Box Tool documentation before
-   relying on them. Known: side A is the face, and its holes match the board
-   with board y flipped (`docs/soundsketch/scripts/drill-check.py`). Not yet
-   confirmed: which way x and y run on sides B, C and E, and where each side's
-   origin is.
+   where published, each cited) and cuts the template's 18 holes. *Amended
+   (ruling R17, 2026-12-20): the dimensions are the Tayda A-5165 datasheet's,
+   in `cad/enclosures/tayda-125B.json`; Hammond's 1590N1 model is a comparison
+   only and does not replace the generated body. No dimension is read off a
+   Tayda drawing (owner: "None of the drawings from Tayda are meant to imply
+   actual dimensions").*
+2. **The template is read as data.** Side A is the face, and its holes match
+   the board turned over, a 180-degree rotation
+   (`docs/soundsketch/scripts/drill-check.py`). *Amended (ruling R16): the side
+   letters and axis directions are Tayda's unfolded net, from its drilling
+   guide, and each side's origin is the centre of its full outer face with the
+   lid off (`docs/soundsketch/drill/tayda-drill-convention.md`); this replaces
+   the "not yet confirmed" this item said.*
 3. **Panel parts are placed from the template.** The DC jack, footswitches and
    LED bezels are wired or loose, not on the board, so each is placed on its
    template hole and seated on the wall per its datasheet.
@@ -154,7 +158,16 @@ generators.
      against Alpha's datasheet for this one;
    - the Daisy Seed is a Seed3; Electrosmith's published model may be of an
      earlier Seed, so outline and pin length are checked against the Seed3, or
-     it gets its own model.
+     it gets its own model;
+   - **the pots are modelled without their anti-rotation tab.** Owner decision,
+     2026-12-20 (`docs/known-gaps.md` G351), answering the fit report's pot-tab
+     question: *"I'll remove the pot alignment tabs. dont worry about them"*.
+     The generated Alpha model records this as `asBuilt` (G351), and a part set
+     may use it only by citing the decision (`"build": "G351"`, with his words
+     in the set's `decisions`); `tools/cad/part-set.ts` refuses it otherwise.
+     The tab owner-decision rows, and the tab-kept alternative, are gone from
+     the report; the pot lines are no longer held undecided on a tab. G351
+     settles none of the pot lines' other open items.
 
 ## How the board sits
 
@@ -198,12 +211,19 @@ Two consequences:
 2. **Hole alignment**: each part's axis against its hole's centre, against the
    owner's maximum offset.
 3. **Hole size**: bushing or body diameter against hole diameter, from the
-   part's datasheet.
+   part's datasheet. *Amended (final review, 2026-12-20): both bounds. The
+   lower is the part passing the hole; the upper is what clamps over it
+   (washer, nut, ferrule head) still covering the hole with the part pushed to
+   one side, and, where the maker states its panel hole with a tolerance, the
+   hole against that tolerance. With no published upper bound the row is not
+   run, naming what is missing; an oversized hole is never a pass by default.*
 4. **Bushing reach**: thread length beyond the wall's outer face, against nut
    thickness plus washer where supplied (datasheet).
-5. **Jack seating**: the jack's front against the inner wall, and the
-   ferrule's thread engagement through the wall (Neutrik drawing; wall
-   thickness from the enclosure source).
+5. **Jack seating**: the ferrule's thread engagement through the wall
+   (Neutrik drawing; wall thickness from the enclosure source). *Amended: the
+   jack's front against the inner wall is reported as a finding on the
+   design's premise, not checked against a limit, since "How the board sits"
+   records that premise measured not to hold.*
 6. **Lead reach**: pots, toggles and LEDs, per "How the board sits".
 7. **DC jack clearance**: body and lugs to the board and its tallest parts.
 8. **Lid clearance**: the tallest part on the board's lid side (the Daisy Seed
@@ -248,7 +268,12 @@ overlaps is a collision.
 ## Outputs
 
 - `build/soundsketch-enclosure/<part-set>/soundsketch-125B.step`: the
-  assembly, regenerated, not committed.
+  assembly, regenerated, not committed. *Amended: it is in the assembled,
+  jack-centred pose; `soundsketch-125B-build-state.step` is the same assembly
+  in the build state the checks measure (board at the face-part fit, pots and
+  toggles raised to the face), and the one-solid STEP for Onshape and the
+  renders are made from it. The report states the state and the moves, and
+  lists the bodies the one-solid STEP boxes.*
 - `build/soundsketch-enclosure/<part-set>/fit-report.md` and the contact sheets.
 - A committed copy of the report for the part set the owner orders from,
   beside the parts lists in `docs/soundsketch/`.

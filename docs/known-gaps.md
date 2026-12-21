@@ -5540,4 +5540,7 @@ items: the footprint pad offset (the fork's footprint puts the pads 14.7 mm from
 the shaft against Alpha's 16 mm), Tayda's +/-0.5 mm face drilling against the
 pots' 0.5 mm play, or the jack-pin clearance to POT1 and POT3 in the built state.
 Where it is recorded for the tool: `docs/superpowers/specs/2026-12-20-soundsketch-enclosure-3d-design.md`
-and the fit report, `docs/soundsketch/enclosure/fit-report-digikey.md`.
+and the fit report, `docs/soundsketch/enclosure/fit-report-digikey.md`; the
+tool reads it from the part set, `docs/soundsketch/enclosure/parts-digikey.json`
+(`decisions`, and `"build": "G351"` on each pot), against the pot model's
+`asBuilt` in `tools/cad/generated-parts.ts`.

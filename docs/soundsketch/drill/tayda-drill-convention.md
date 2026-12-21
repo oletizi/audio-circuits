@@ -19,9 +19,10 @@ quotations below are from that capture; the page numbers are the capture's.
 The owner, 2026-12-20: "None of the "drawings" from Tayda are meant to imply
 actual dimensions. They are for reference." So the sizes printed on Tayda's
 drawings (for example 35 x 122 mm on a side) are not used as dimensions
-anywhere; a face's size is measured (here, from Hammond's 1590N1 STEP). The
-drawings are used only for the layout of the unfolded box, which the text
-quoted above also states.
+anywhere; a face's size comes from Tayda's A-5165 datasheet (ruling R17, below;
+an earlier reading measured it off Hammond's 1590N1 STEP, which is now a
+comparison only). The drawings are used only for the layout of the unfolded
+box, which the text quoted above also states.
 - Full faces, not artboards (p. 8): "Use the FULL outer dimensions of each face
   - including the rounded corners - to find the (0, 0) center. Do not use the
   dimensions from our UV print templates: those artboard sizes are
