@@ -7,14 +7,19 @@
  * Verdict rules (spec, "Where the limits come from"):
  * - "at least": passes when measured - stack > value (a clearance stays above zero with every
  *   tolerance against it). "at most": passes when measured + stack <= value (a hole's radial
- *   play covers the offset plus the stacked position tolerances).
+ *   play covers the offset plus the stacked position tolerances). At exactly zero margin the
+ *   two rules go opposite ways, as the spec words them: a clearance of exactly zero is not
+ *   "above zero" and fails; a play exactly equal to offset plus stack "covers" it and passes.
+ *   Both sides are rounded to 1e-9 mm first, so floating-point noise cannot decide a tie.
  * - A missing tolerance or a missing limit value is never zero and never a pass: the row is
  *   "not run", naming what is missing. Since a tolerance only ever counts against a fit, a
  *   row that already fails on its known contributors fails, and says what is still missing;
  *   likewise an "at least" row with a missing minimum fails when it fails for a minimum of 0.
  * - No limit at all: "no limit". A measurement that could not be taken: "not run".
  * - Overlaps (check 1) pass only when enclosure.json allows that pair and the volume is within
- *   its max_mm3; until the owner confirms that list every overlap verdict is PROVISIONAL.
+ *   its max_mm3. Until the owner confirms the list, or while the entry that allows it is only
+ *   PROPOSED, an overlap within its allowance is "provisional": neither pass nor fail, and
+ *   counted on its own. An overlap no entry allows, or over its allowance, fails.
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -53,7 +58,7 @@ export interface FitMeasurement {
 export interface FitResult extends FitMeasurement {
   limit_mm: number | null
   limitSource: string
-  verdict: "pass" | "fail" | "no limit" | "not run"
+  verdict: "pass" | "fail" | "no limit" | "not run" | "provisional"
 }
 
 export interface AllowedOverlap {
@@ -64,6 +69,8 @@ export interface AllowedOverlap {
   feature: string
   max_mm3: number
   note: string
+  /** "proposed": put forward for the owner (R20) and not yet confirmed; such an entry never yields a pass. */
+  status?: "proposed"
 }
 
 export interface EnclosureRules {
@@ -97,7 +104,9 @@ export function loadEnclosureRules(file: string = defaultRulesPath()): Enclosure
     }
     const max = v["max_mm3"]
     if (typeof max !== "number" || !(max >= 0)) throw new Error(`${w}: max_mm3 must be a non-negative number`)
-    return { ref: s("ref"), other: s("other"), feature: s("feature"), max_mm3: max, note: s("note") }
+    const st = v["status"]
+    if (st !== undefined && st !== "proposed") throw new Error(`${w}: status, when given, must be "proposed"`)
+    return { ref: s("ref"), other: s("other"), feature: s("feature"), max_mm3: max, note: s("note"), ...(st === "proposed" ? { status: "proposed" as const } : {}) }
   })
   return { status, allowed_overlaps: allowed }
 }
@@ -115,7 +124,13 @@ function judgeOverlap(m: FitMeasurement, o: NonNullable<FitMeasurement["overlap"
   // A relative 1e-9 absorbs floating-point rounding in the boolean's volume (a bound equal to the
   // feature's own volume measures 49.15200000000002 against 49.152); it is not a fit allowance.
   const ok = o.volume_mm3 <= rule.max_mm3 * (1 + 1e-9)
-  return { ...m, limit_mm: rule.max_mm3, limitSource: `${provisional}enclosure.json allows ${rule.ref} into ${rule.other} (${rule.feature}) up to ${fmt(rule.max_mm3)} mm3: ${rule.note}`, verdict: ok ? "pass" : "fail" }
+  const proposed = rule.status === "proposed" ? "PROPOSED entry (R20), awaiting the owner: " : ""
+  const verdict = !ok ? "fail" : proposed !== "" || provisional !== "" ? "provisional" : "pass"
+  return { ...m, limit_mm: rule.max_mm3, limitSource: `${provisional}${proposed}enclosure.json allows ${rule.ref} into ${rule.other} (${rule.feature}) up to ${fmt(rule.max_mm3)} mm3: ${rule.note}`, verdict }
+}
+
+function round9(n: number): number {
+  return Math.round(n * 1e9) / 1e9
 }
 
 function judgeOne(m: FitMeasurement, rules: EnclosureRules): FitResult {
@@ -133,8 +148,9 @@ function judgeOne(m: FitMeasurement, rules: EnclosureRules): FitResult {
     ...(missing.length > 0 ? [`MISSING: ${missing.join("; ")}`] : []),
   ]
   if (L.kind === "at most" && L.value_mm === null) return { ...m, limit_mm: null, limitSource: `not run: ${parts.join(" | ")}`, verdict: "not run" }
-  const limit = L.kind === "at least" ? (L.value_mm ?? 0) + s.mm : (L.value_mm ?? NaN) - s.mm
-  const ok = L.kind === "at least" ? m.measured_mm > limit : m.measured_mm <= limit
+  const limit = round9(L.kind === "at least" ? (L.value_mm ?? 0) + s.mm : (L.value_mm ?? NaN) - s.mm)
+  const measured = round9(m.measured_mm)
+  const ok = L.kind === "at least" ? measured > limit : measured <= limit
   if (!ok) {
     const why = missing.length > 0 ? ` | fails on the known contributors alone${L.value_mm === null ? " and for any minimum of 0 or more" : ""}` : ""
     return { ...m, limit_mm: limit, limitSource: parts.join(" | ") + why, verdict: "fail" }
@@ -165,10 +181,14 @@ export interface Geometry {
 }
 
 /** Overlaps, distances and probes on an assembly STEP (tools/cad/py/fit_check.py). */
-export function measureGeometry(step: string, job: { distances?: readonly (readonly [string, string])[]; probes?: readonly Probe[] }, scratch: string): Geometry {
+/**
+ * `moves`: bodies translated (enclosure frame, mm) before anything is measured, to put the
+ * assembly in its build state (the pots and toggles raised off the board to the face).
+ */
+export function measureGeometry(step: string, job: { distances?: readonly (readonly [string, string])[]; probes?: readonly Probe[]; moves?: Readonly<Record<string, readonly number[]>> }, scratch: string): Geometry {
   fs.mkdirSync(scratch, { recursive: true })
   const file = path.join(scratch, "fit-job.json")
-  fs.writeFileSync(file, JSON.stringify({ step, distances: job.distances ?? [], probes: job.probes ?? [] }))
+  fs.writeFileSync(file, JSON.stringify({ step, distances: job.distances ?? [], probes: job.probes ?? [], moves: job.moves ?? {} }))
   const r = runCadJson("fit_check.py", ["measure", file])
   if (!isRecord(r) || !Array.isArray(r["bodies"]) || !Array.isArray(r["overlaps"]) || !Array.isArray(r["distances"]) || !Array.isArray(r["probes"]) || !Array.isArray(r["shell_only"])) {
     throw new Error("fit_check.py printed an unexpected record: the script and tools/cad/fit.ts disagree")

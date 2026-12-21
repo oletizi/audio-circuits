@@ -6,6 +6,7 @@ import { readFootprints, readForkBoard } from "../../tools/cad/board.ts"
 import { defaultEnclosureSpecPath, loadEnclosureSpec } from "../../tools/cad/enclosure.ts"
 import { repoRoot } from "../../tools/cad/env.ts"
 import { judge, loadEnclosureRules, measureOverlaps, type EnclosureRules, type FitMeasurement, type FitResult } from "../../tools/cad/fit.ts"
+import { minimaxFit } from "../../tools/cad/fit-face.ts"
 import { measureFit, resultsTable } from "../../tools/cad/fit-run.ts"
 import { loadPartSet } from "../../tools/cad/part-set.ts"
 import { parseTaydaTemplate } from "../../tools/cad/template.ts"
@@ -71,8 +72,23 @@ describe("judge: limits are published tolerance stack-ups or owner-set values, n
     const [over] = judge([overlap("J6", "daisy-seed", 12)], rules)
     expect(over?.verdict).toBe("fail")
     const [under] = judge([overlap("J6", "daisy-seed", 8)], rules)
-    expect(under?.verdict).toBe("pass")
+    expect(under?.verdict).toBe("provisional")
     expect(under?.limitSource).toMatch(/PROVISIONAL/)
+    const [confirmed] = judge([overlap("J6", "daisy-seed", 8)], { ...rules, status: "confirmed" })
+    expect(confirmed?.verdict).toBe("pass")
+  })
+
+  test("an overlap allowed only by a PROPOSED entry is provisional, never pass and never fail, even in a confirmed list", () => {
+    const rules: EnclosureRules = { status: "confirmed", allowed_overlaps: [{ ref: "LED1", other: "enclosure-lid", feature: "leads", max_mm3: 13.5, note: "test", status: "proposed" }] }
+    expect(judge([overlap("LED1", "enclosure-lid", 2)], rules)[0]?.verdict).toBe("provisional")
+    expect(judge([overlap("LED1", "enclosure-lid", 20)], rules)[0]?.verdict).toBe("fail")
+  })
+
+  test("the rule at exactly zero margin: a clearance of exactly the stack fails (above zero is strict), an offset of exactly the play passes (covers)", () => {
+    const stack = ["a5165-general-0.0", "iso2768m:3"]
+    expect(judge([clearance(0.2, stack)], NO_RULES)[0]?.verdict).toBe("fail")
+    const play: FitMeasurement = { check: 2, subject: "offset", measured_mm: 0.3, unit: "mm", note: "", limit: { kind: "at most", value_mm: 0.5, valueSource: "play", stack } }
+    expect(judge([play], NO_RULES)[0]?.verdict).toBe("pass")
   })
 
   test('a check with no limit judges "no limit"', () => {
@@ -86,6 +102,28 @@ describe("judge: limits are published tolerance stack-ups or owner-set values, n
     expect(r?.verdict).toBe("not run")
     expect(r?.limitSource).toContain("bushing_len")
     expect(r?.hole).toBe(6)
+  })
+})
+
+describe("minimaxFit: the board offset that minimises the worst face part's excess over its play", () => {
+  test("parts that all sit 1 mm right of their holes are moved 1 mm left", () => {
+    const f = minimaxFit([
+      { xy: [1, 0], hole: [0, 0], play: 0.5 },
+      { xy: [11, 5], hole: [10, 5], play: 0.1 },
+    ])
+    expect(f.t[0]).toBeCloseTo(-1, 3)
+    expect(f.t[1]).toBeCloseTo(0, 3)
+    expect(f.worst).toBeCloseTo(-0.1, 3)
+  })
+
+  test("parts whose spacing disagrees with their holes' share the disagreement; the worst excess is what is left", () => {
+    // spacing off by 0.6 between two parts of play 0.1: best offset splits it, each 0.3 off, 0.2 beyond play
+    const f = minimaxFit([
+      { xy: [0, 0.3], hole: [0, 0], play: 0.1 },
+      { xy: [0, 9.7], hole: [0, 10], play: 0.1 },
+    ])
+    expect(f.t[1]).toBeCloseTo(0, 3)
+    expect(f.worst).toBeCloseTo(0.2, 3)
   })
 })
 
@@ -126,17 +164,56 @@ describe("the fit checks on the Digi-Key part set", () => {
         expect(angle?.verdict).toBe("no limit")
         expect(angle?.measured_mm).toBeCloseTo(spec.draft_deg, 3)
       }
-      expect(row("J6 x daisy-seed").verdict).toBe("pass")
+      expect(row("J6 x daisy-seed").verdict).toBe("provisional")
       expect(row("J6 x daisy-seed").limitSource).toMatch(/PROVISIONAL/)
       expect(results.some((r) => r.check === 1 && r.subject.includes("POT1") && r.subject.includes("pcb") && r.verdict === "fail")).toBe(true)
       expect(row("daisy-seed to the lid").measured_mm).toBeGreaterThan(0)
+      // the toggle lugs, turned to match Dailywell's bottom view, go through the footprint's slots
+      expect(results.filter((r) => r.check === 1 && /^SW\d x pcb/.test(r.subject))).toEqual([])
+      // LED leads (uncut in the model) against the lid and the jacks: PROPOSED allowed overlaps, provisional
+      for (const r of results.filter((x) => x.check === 1 && /LED\d/.test(x.subject))) expect(r.verdict).toBe("provisional")
+      // a check-1 row names a template hole only when the other body is the drilled enclosure
+      for (const r of results.filter((x) => x.check === 1 && x.hole !== undefined)) expect(r.subject).toContain("enclosure-body")
+      // jacks against the pots in the build state (pots raised to the face): a clearance, not a collision
+      expect(results.some((r) => r.check === 1 && /^J[59] x POT[13]/.test(r.subject))).toBe(false)
+      for (const j of ["J5", "J9"]) {
+        const r = row(`${j} to the nearest face part`)
+        expect(r.unit).toBe("mm")
+        expect(r.measured_mm ?? -1).toBeGreaterThan(0)
+      }
+      // check 2: face parts against their holes after a best fit of the face parts, Tayda face drilling only
+      const sw1 = row("SW1 axis to hole 11")
+      expect(sw1.limitSource).toContain("tayda-drill-position-face")
+      expect(sw1.limitSource).not.toContain("tayda-drill-position-side")
+      expect(sw1.note).toMatch(/minimax/)
+      // the template's spacing disagrees with the board's: toggle row 0.254 off the pot row, the pot rows 0.161
+      const spacing = results.filter((r) => r.check === 2 && r.subject.startsWith("template spacing"))
+      expect(spacing.some((r) => Math.abs((r.measured_mm ?? 0) - 0.254) < 0.002)).toBe(true)
+      expect(spacing.some((r) => Math.abs((r.measured_mm ?? 0) - 0.161) < 0.002)).toBe(true)
+      // the jack rows carry side drilling and the offset the face parts impose
+      expect(row("J4 axis to hole 15").limitSource).toContain("tayda-drill-position-side")
+      expect(row("J4 axis to hole 15").note).toContain("face-part fit")
+      // check 5: no self-written nose rule; the body front against the design's premise; engagement
+      expect(results.some((r) => r.subject.includes("nose tip"))).toBe(false)
+      for (const f of a.pose.fits) {
+        const premise = results.find((r) => r.check === 5 && r.hole === f.hole && r.subject.includes("premise"))
+        expect(premise?.measured_mm ?? 0).toBeGreaterThan(3.5)
+        expect(premise?.verdict).toBe("fail")
+        expect(results.some((r) => r.check === 5 && r.hole === f.hole && r.subject.includes("thread engagement"))).toBe(true)
+      }
+      // published thread limits replace ISO 2768 on bushing diameters
+      expect(row("SW1 bushing in hole 11").limitSource).not.toContain("iso2768m")
+      expect(row("SW1 bushing in hole 11").note).toContain("2A")
+      expect(row("POT1 bushing in hole 3").limitSource).toContain("alpha-rv16af41-15r1-bushing-thread")
       // every row other than overlaps and the lid bears on a template line
       for (const r of results.filter((x) => x.check >= 2 && x.check <= 7)) expect(r.hole).toBeDefined()
       // a missing datum is never a pass
       for (const r of results.filter((x) => x.limitSource.includes("MISSING") || x.notRun !== undefined)) expect(r.verdict === "pass").toBe(false)
       const table = resultsTable(results)
       const passes = results.filter((r) => r.verdict === "pass").length
+      const provisional = results.filter((r) => r.verdict === "provisional").length
       expect(table).toContain(`${results.length} rows: ${passes} pass,`)
+      expect(table).toContain(`${provisional} provisional`)
     },
     { timeout: 600_000 },
   )

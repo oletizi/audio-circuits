@@ -1,8 +1,10 @@
 """Geometric fit measurements on an assembly STEP: fit_check.py measure <job.json>
 
-job: {step, distances: [[a, b], ...], probes: [{name, origin, dir, radius, length, exclude}]}
+job: {step, distances: [[a, b], ...], probes: [{name, origin, dir, radius, length, exclude}],
+      moves: {name: [dx, dy, dz]}}
 
-Reads the STEP's named bodies (xcaf.py) and prints
+Reads the STEP's named bodies (xcaf.py), translates each body named in `moves` (the build
+state: parts raised off the board to the face), and prints
   {bodies: [name...],
    overlaps: [{a, b, volume}],    every pair of bodies whose solids share volume (mm^3)
    distances: [{a, b, mm}],       minimum distance between the named bodies (0 when they touch or overlap)
@@ -27,6 +29,8 @@ from OCP.Bnd import Bnd_Box
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+from OCP.gp import gp_Trsf, gp_Vec
+from OCP.TopLoc import TopLoc_Location
 
 from xcaf import components
 
@@ -47,8 +51,20 @@ def common(a, b):
     return cq.Shape.cast(op.Shape())
 
 
+def moved(shape, v):
+    t = gp_Trsf()
+    t.SetTranslation(gp_Vec(*v))
+    return shape.Moved(TopLoc_Location(t))
+
+
 def measure(job):
+    moves = job.get("moves", {})
     bodies = components(job["step"])
+    names_in = {n for n, _ in bodies}
+    for n in moves:
+        if n not in names_in:
+            raise SystemExit(f"{job['step']} has no body {n} to move")
+    bodies = [(n, moved(s, moves[n]) if n in moves else s) for n, s in bodies]
     names = [n for n, _ in bodies]
     shapes = dict(bodies)
     boxes = {n: box(s) for n, s in bodies}

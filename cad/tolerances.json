@@ -8,6 +8,12 @@
       "url": "https://www.taydaelectronics.com/hardware-tools/enclosures/enclosure-custom-drill-service.html"
     },
     {
+      "name": "alpha-rv16af41-15r1-bushing-thread",
+      "missing": "Alpha's datasheet states the bushing thread as M7x0.75 with no tolerance class; an M7x0.75 external thread's major-diameter limits (class 6g, the usual default) are tabulated in ISO 965-2, which is not publicly readable, and no public table of it was found that could be read and cited. Settled by Alpha stating the major-diameter limits, by a readable ISO 965 source, or by measuring the bushing",
+      "source": "Taiwan Alpha 16mm Rotary Type, Metal Shaft Series datasheet (alpha-pcb-mount-pot-RV16AF.pdf) p.3: M7x0.75; ISO 965-2 (not read)",
+      "url": "https://www.iso.org/standard/57779.html"
+    },
+    {
       "name": "pcbway-hole-position",
       "mm": 0.075,
       "source": "PCBWay PCB Capabilities, Advanced PCB Capabilities, Drills, 'Hole position tolerances': normal process +/-0.075mm (read 2026-12-20; the Standard table states none)",

@@ -131,7 +131,9 @@ function resolve(name: string, entries: readonly Entry[]): Resolved {
 /** Why a missing tolerance is missing, for the report. */
 export function missingReason(name: string): string {
   const e = fixedEntries().find((x) => x.name === name.split(":")[0])
-  return e?.missing ?? `${name} is not missing`
+  if (e === undefined) throw new Error(`no tolerance named "${name}"`)
+  if (e.missing === undefined) throw new Error(`tolerance "${name}" is not missing (it has a value); only a missing one has a reason to report`)
+  return e.missing
 }
 
 export function stack(names: readonly string[]): { mm: number; contributors: Tolerance[]; missing: string[] } {

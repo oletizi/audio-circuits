@@ -66,6 +66,8 @@ export const GENERATED: readonly GeneratedModel[] = [
     ],
     datums: [
       { name: "bushing_dia", mm: 6.35, cite: `${DW} p.3: 1/4-40 UNS-2A (0.25 in major diameter)` },
+      { name: "bushing_major_max", mm: 6.327, cite: `${DW} p.3 states 1/4-40 UNS-2A; its class 2A major diameter is 0.2491 in max (0.2440 in min): NBS Handbook H28 (1969) Part I, Table 3.1 "Selected combinations, Unified special screw threads, UNS", row .250-40 2A (https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook28-1969p1.pdf, PDF page 95); H28 is the US government's publication of the Unified system that ASME B1.1 now carries` },
+      { name: "bushing_major_min", mm: 6.198, cite: `${DW} p.3 1/4-40 UNS-2A: 0.2440 in min major diameter, NBS Handbook H28 (1969) Part I, Table 3.1, row .250-40 2A (PDF page 95)` },
       { name: "thread_len", mm: 8.89, cite: `${DW} p.1 B1: 8.89 high, and p.3` },
       { name: "nut_thk", mm: 1.57, cite: `${DW} p.10 hardware: 1/4 nut MNU-1M01A, .062 in` },
       { name: "nut_across_flats", mm: 7.92, cite: `${DW} p.10 hardware: 1/4 nut, .312 in` },

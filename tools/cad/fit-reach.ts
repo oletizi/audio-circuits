@@ -6,7 +6,7 @@
 import { toBoard } from "./board.ts"
 import { placeHole } from "./enclosure.ts"
 import { type FitMeasurement, type Geometry, type Probe } from "./fit.ts"
-import { datumCite, datumOf, faceParts, hole, missingRow, panelAt, r3, type Ctx, type Datum } from "./fit-checks.ts"
+import { datumCite, datumOf, faceParts, hole, JACK, LEADS_TRIMMED, missingRow, panelAt, r3, type BaseCtx, type Ctx, type Datum } from "./fit-checks.ts"
 import { PANEL_PARTS, panelDatum } from "./panel-parts.ts"
 import { modelOriginOnBoard, placementFor } from "./place.ts"
 
@@ -25,9 +25,65 @@ function seated(model: string): { height: Datum; heightNote: string; pins: Datum
 }
 
 function axisHeightTol(): string {
-  const h = datumOf("neutrik-nmj6hcd2", "axis_height")
+  const h = datumOf(JACK, "axis_height")
   if (typeof h !== "number") throw new Error(h.missing)
   return `iso2768m:${h}`
+}
+
+/**
+ * How far a pot or toggle rises off the board to bear on the face's inner surface (build state);
+ * null for a part held some other way (an LED in a bezel) or with an unknown height.
+ */
+export function riseOf(c: BaseCtx, model: string): number | null {
+  if (typeof datumOf(model, "mounting_face_height") !== "number" && typeof datumOf(model, "body_height") !== "number") return null
+  const s = seated(model)
+  return typeof s.height === "number" ? c.faceInnerZ - (c.faceSeatZ + s.height) : null
+}
+
+/**
+ * The build state's moves for the geometric pass: every board-borne body by the face-part fit's
+ * offset; the pots and toggles further up (enclosure +Z, toward the face) by their rise.
+ */
+export function buildMoves(c: BaseCtx & { fit: Ctx["fit"] }, bodies: readonly string[]): Record<string, [number, number, number]> {
+  const rises = new Map(faceParts(c).map((p) => [p.ref, riseOf(c, p.model)]))
+  const moves: Record<string, [number, number, number]> = {}
+  for (const b of bodies) {
+    if (ENCLOSURE.has(b)) continue
+    const r = rises.get(b)
+    moves[b] = [c.fit.t[0], c.fit.t[1], r !== undefined && r !== null && r > 0 ? r : 0]
+  }
+  return moves
+}
+
+/**
+ * The distance pairs the jack clearance rows need: every jack against every face part except
+ * those modelled with uncut leads (their lead overlaps are check 1's PROPOSED rows, and their
+ * modelled leads are not the built part).
+ */
+export function jackPairs(c: BaseCtx): [string, string][] {
+  const parts = faceParts(c).filter((p) => !LEADS_TRIMMED.has(p.model)).map((p) => p.ref)
+  return c.a.pose.fits.flatMap((f) => parts.map((p): [string, string] => [f.ref, p]))
+}
+
+/** Check 1 clearance rows: each jack to its nearest face part in the build state (pots and toggles raised). */
+export function jackClearance(c: Ctx, g: Geometry): FitMeasurement[] {
+  const pin = datumOf(JACK, "pin_len_below")
+  if (typeof pin !== "number") throw new Error(pin.missing)
+  return c.a.pose.fits.map((f) => {
+    const near = g.distances.filter((d) => d.a === f.ref && d.b !== LID).sort((x, y) => x.mm - y.mm)[0]
+    if (near === undefined) throw new Error(`no jack-to-face-part distance was measured for ${f.ref}`)
+    const model = c.set.board[near.b]?.model ?? ""
+    const r = riseOf(c, model)
+    const mf = datumOf(model, "mounting_face_height")
+    return {
+      check: 1 as const,
+      subject: `${f.ref} to the nearest face part (${near.b}), build state`,
+      measured_mm: r3(near.mm),
+      unit: "mm" as const,
+      note: `least distance between the solids in the build state: ${near.b} ${r === null ? "seated (its rise is not known)" : `raised ${r3(r)} off the board to the face (check 6)`}, the board at the face-part fit; the jack's pins run ${pin} below its seating plane (${datumCite(JACK, "pin_len_below")}), through the board toward the face-side parts`,
+      limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: ["a5165-general-0.0", "a5165-general-0.0", "tayda-drill-position-side", axisHeightTol(), `pcbway-board-thickness:${c.boardThk}`, "pcbway-hole-position", `iso2768m:${pin}`, ...(typeof mf === "number" ? [`iso2768m:${mf}`] : [])] },
+    }
+  })
 }
 
 export function check6(c: Ctx): FitMeasurement[] {
@@ -153,16 +209,20 @@ export function check8(c: Ctx, g: Geometry): FitMeasurement[] {
       limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: [...base, ...(typeof ins === "number" ? [`iso2768m:${ins}`] : []), ...(typeof pins === "number" ? [`iso2768m:${pins}`] : [])] },
     })
   }
-  const others = lid.filter((x) => !stackedNames.has(x.a)).sort((x, y) => x.mm - y.mm)
-  const touching = others.filter((x) => x.mm === 0).map((x) => x.a)
-  const nearest = others.find((x) => x.mm > 0)
-  if (nearest !== undefined) {
+  // the nearest other body, and every other body that touches or enters the lid (distance 0): none
+  // is dropped, except a body modelled with uncut leads, which is listed in a note: its lead
+  // overlaps with the lid are check 1's PROPOSED rows (R20) and its modelled leads are not the built part
+  const uncut = lid.filter((x) => LEADS_TRIMMED.has(c.set.board[x.a]?.model ?? ""))
+  const others = lid.filter((x) => !stackedNames.has(x.a) && !uncut.includes(x)).sort((x, y) => x.mm - y.mm)
+  const nearest = others[0]
+  for (const d of others.filter((x) => x === nearest || x.mm === 0)) {
+    const trimmed = uncut.length > 0 ? `; not counted here: ${uncut.map((u) => `${u.a} (${r3(u.mm)}, uncut leads, trimmed at assembly)`).join(", ")}` : ""
     rows.push({
       check: 8,
-      subject: `nearest other body (${nearest.a}) to the lid's inner face`,
-      measured_mm: r3(nearest.mm),
+      subject: `${d === nearest ? "nearest other body" : "other body"} (${d.a}) to the lid's inner face`,
+      measured_mm: r3(d.mm),
       unit: "mm",
-      note: touching.length > 0 ? `${touching.join(", ")} touch or enter the lid (check 1 lists the overlaps); this is the nearest body that does not` : "least distance between the solids",
+      note: `least distance between the solids in the build state${d.mm === 0 ? "; 0: it touches or enters the lid (check 1 lists the overlap)" : ""}${trimmed}`,
       limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: base },
     })
   }

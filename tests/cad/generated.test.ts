@@ -88,6 +88,15 @@ describe("models against the SoundSketch footprints", () => {
     expect(against("dailywell-1ms3t2b1m1", fp, NO_TURN)).toEqual({ ok: true, failures: [] })
   }, T)
 
+  test("toggle: each lug blade's 2.03 width runs ACROSS the terminal row and its thickness along it (Dailywell 1M p.3 bottom view; the footprint's oval slots are 1.0 along the row, 2.3 across)", () => {
+    const g = runGeometry(generatedStepPath(model("dailywell-1ms3t2b1m1")), NO_TURN)
+    const ends = g.levels.find((l) => Math.abs(l.z + 3.96) < 0.01)
+    if (ends === undefined) throw new Error("the toggle model has no lug-end level at z -3.96")
+    // three blades 4.70 apart along X: the row spans 2 x 4.70 plus one blade thickness (0.5, approximate)
+    expect(ends.x1 - ends.x0).toBeCloseTo(2 * 4.7 + 0.5, 2)
+    expect(ends.y1 - ends.y0).toBeCloseTo(2.03, 2)
+  }, T)
+
   test("led: both pads pass for each size, pad 1 under the cathode", () => {
     const fp = footprintFile(path.join(dir, "Led.kicad_mod"), "PinHeader_1x02_P2.54mm_Vertical", [[0, 0], [0, 2.54]], 0.9)
     const t: Transform = { offset: [0, -1.27, 0], rotate: [0, 0, 0], scale: [1, 1, 1] }

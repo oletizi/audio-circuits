@@ -15,6 +15,38 @@
       "feature": "header pins in the socket",
       "max_mm3": 49.152,
       "note": "As for J6: the other 20-pin socket."
+    },
+    {
+      "ref": "LED1",
+      "other": "enclosure-lid",
+      "feature": "LED leads beyond the board's far side, trimmed at assembly",
+      "max_mm3": 13.5,
+      "status": "proposed",
+      "note": "PROPOSED (controller ruling R20), for the owner to confirm: the LED stand-in is modelled with its uncut 27 mm leads, which run past the board's far side into the lid; the leads are cut after soldering. Bound: both leads whole, 2 x 0.5 x 0.5 (Kingbright lead section) x 27 (lead length) = 13.5 mm3. The pairs listed are the ones the Digi-Key run measured."
+    },
+    {
+      "ref": "LED2",
+      "other": "enclosure-lid",
+      "feature": "LED leads beyond the board's far side, trimmed at assembly",
+      "max_mm3": 13.5,
+      "status": "proposed",
+      "note": "PROPOSED (R20), as for LED1."
+    },
+    {
+      "ref": "LED1",
+      "other": "J2",
+      "feature": "LED leads beyond the board's far side, trimmed at assembly",
+      "max_mm3": 13.5,
+      "status": "proposed",
+      "note": "PROPOSED (R20): LED1's uncut leads run past the board's far side into the J2 jack body; trimmed at assembly. Bound as for LED1 into the lid."
+    },
+    {
+      "ref": "LED2",
+      "other": "J4",
+      "feature": "LED leads beyond the board's far side, trimmed at assembly",
+      "max_mm3": 13.5,
+      "status": "proposed",
+      "note": "PROPOSED (R20): LED2's uncut leads run past the board's far side into the J4 jack body; trimmed at assembly. Bound as for LED1 into the lid."
     }
   ]
 }

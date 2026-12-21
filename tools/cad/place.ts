@@ -46,7 +46,7 @@ export const PLACEMENTS: Readonly<Record<string, Placement>> = {
     footprint: "CustomFootprints:SW_Toggle_SPDT_lugs",
     throughFace: true,
     transform: { offset: [0, 0, 0], rotate: [0, 0, 0], scale: ONE },
-    cite: "Footprint: bushing circle and centre lug at (0, 0), lugs along X; model: origin on the bushing axis at the epoxy face, lugs along X (generated-parts.ts).",
+    cite: "Footprint: bushing circle and centre lug at (0, 0), the lug row along X, each oval slot 1.0 along the row and 2.3 across it; model: origin on the bushing axis at the epoxy face, the lug row along X, each blade's 2.03 width across the row (Dailywell 1M p.3 bottom view; tools/cad/py/gen/dailywell_1ms3t2b1m1.py).",
   },
   "led-5mm-kingbright-wp7113id-standin": {
     footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",

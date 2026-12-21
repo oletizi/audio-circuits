@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { defaultEnclosureSpecPath, loadEnclosureSpec } from "../../tools/cad/enclosure.ts"
 import { iso2768m } from "../../tools/cad/iso2768.ts"
-import { loadTolerances, stack } from "../../tools/cad/tolerance.ts"
+import { loadTolerances, missingReason, stack } from "../../tools/cad/tolerance.ts"
 
 const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
 
@@ -33,5 +33,14 @@ describe("published tolerances and their stack-ups", () => {
 
   test("an unknown tolerance name is refused, never treated as missing or zero", () => {
     expect(() => stack(["tayda-drill-postion-face"])).toThrow(/no tolerance named/)
+  })
+
+  test("missingReason gives the reason for a missing tolerance and refuses one that is not missing", () => {
+    expect(missingReason("tayda-drill-diameter")).toContain("powder-coat")
+    expect(() => missingReason("pcbway-hole-position")).toThrow(/not missing/)
+  })
+
+  test("the pot's M7x0.75 6g bushing limits are entered as missing (ISO 965 is not publicly readable)", () => {
+    expect(stack(["alpha-rv16af41-15r1-bushing-thread"]).missing).toEqual(["alpha-rv16af41-15r1-bushing-thread"])
   })
 })
