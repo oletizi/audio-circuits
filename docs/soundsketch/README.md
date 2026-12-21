@@ -151,6 +151,15 @@ electronics and the mostly-Tayda hand-built parts. `bun tools/soundsketch/bom.ts
 parts are out of stock at Digi-Key. It should be reverted on the fork; until
 then, ignore it.
 
+## The enclosure and its drill template
+
+`drill/` holds upstream's Tayda 125B drill template. Whether each of its holes
+is right is answered by the 3D fit model, `make soundsketch-enclosure
+PARTS=digikey` (`../cad.md`): its report, `enclosure/fit-report-digikey.md`,
+opens with one row per template line (kept, changed or undecided) and the
+questions only the owner can answer. `enclosure/README.md` says what else is
+in that directory, and `drill/README.md` what the proposed template is.
+
 ## Still open
 
 - **Rotation**, as above. Nothing here measures it.
