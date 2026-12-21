@@ -43,19 +43,25 @@ What it does (`tools/soundsketch/enclosure.ts`):
    pins, `docs/known-gaps.md` G353) puts its axis off the template's hole: the
    hole is carried with the axis, x and y only, under the same re-run rules.
    A row bears on a line only if that line's change can change it. Between two
-   board bodies that follow the board's height alike it holds no line (a board
-   finding); between a part raised to the face and a seated one it bears on the
-   side-hole lines that set the board's height (`boardRows`,
-   `tools/cad/fit-reach.ts`).
+   seated board bodies it holds no line (a board finding, `boardRows`,
+   `tools/cad/fit-reach.ts`). A pot's or toggle's rows at each height it may be
+   held at are mode rows (`tools/cad/fit-modes.ts`): two nuts, and body on the
+   face, each at the heights its pins allow. They are not counted on their own;
+   the control's one mounting row is, passing when one way passes at one
+   height, failing when every way fails, and holding its face line and, where a
+   failing row moves with the board's height, the side-hole lines.
    A change stands only if the whole re-run fails no row that did not fail
    before, on any line or on none; the report gives the re-run's count and
    every row whose verdict it changed.
-3. Writes the assembly in the build state the checks measured (the board at the
-   face-part fit, the pots and toggles raised to the face:
-   `writeBuildState`, `tools/cad/fit-run.ts`), and from it the one-solid STEP
-   for Onshape (`tools/cad/simple.ts`) and the renders on one contact sheet
-   (`tools/cad/render.ts`); then the report (`tools/cad/report.ts`), which
-   states that state, its moves, and the bodies the one-solid STEP boxes.
+3. Writes, for the original template and for the proposal, the assembly as it
+   can be built (the board at the face-part fit, every part seated, each pot
+   and toggle at the height of a way of holding it that fits, body on the face
+   first, else seated: `writeBuildState`, `tools/cad/fit-run.ts`), and from
+   each the one-solid STEP for Onshape (`tools/cad/simple.ts`) and the renders
+   on one contact sheet (`tools/cad/render.ts`); then the report
+   (`tools/cad/report.ts`, `tools/cad/report-mounting.ts`), which states which
+   file shows which drilling and heights, and the bodies the one-solid STEP
+   boxes.
 
 A model built to an owner decision (the pots without their anti-rotation tab,
 `docs/known-gaps.md` G351), or placed by one (the pots seated by their pins,
@@ -70,11 +76,9 @@ Under `build/soundsketch-enclosure/<set>/` (gitignored, rebuilt every run):
 | File | What it is |
 | --- | --- |
 | `soundsketch-125B.step` | the assembly as built, in the jack-centred pose, before the build-state moves: enclosure body and lid, board, every modelled part, the Daisy Seed; each a named body |
-| `soundsketch-125B-build-state.step` | the same assembly in the build state the checks measured; this is the one to open |
-| `soundsketch-125B-simple.step` | the build state with one solid per body, for Onshape: a body of several solids becomes its bounding box (the report lists which) |
+| `template-original/`, `template-proposed/` | for each template: `soundsketch-125B-build-state.step` (the assembly as it can be built on it; the one to open), `soundsketch-125B-simple.step` (one solid per body, for Onshape: a body of several solids becomes its bounding box, the report lists which), `contact-sheet.png` and `views/` |
 | `fit-report.md` | the report: the drill template first, then the owner's open questions, the findings, one table per check |
 | `tayda-125B-soundsketch-proposed.txt` | the proposed template in Tayda's format, written only when a line changes |
-| `contact-sheet.png`, `views/` | the renders: the face from above, each end, each long side, a cut along the length |
 | `proposed/` | the assembly re-run on the proposed template |
 
 With `PUBLISH=1`, the report is copied to

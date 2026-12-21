@@ -190,14 +190,16 @@ generators.
      every board body is placed by its pads, so no face hole moves one against
      another; the face-part fit moves the whole board, against the enclosure
      only. Along the face axis the side holes the jacks are fitted to set the
-     board's height, and with it how far the pots and toggles rise to the face.
-     So (`boardRows`, `tools/cad/fit-reach.ts`): a row between two bodies that
-     follow the height alike (both seated, or both raised) is a board finding
-     (`boardFinding`, `tools/cad/fit.ts`), reported in its own section, still
-     counted, never holding a line or blocking a change; a row between a raised
-     and a seated body (a jack's pins against a pot) bears on the side-hole
-     lines, and on no face line, and counts in the new-fail rule. A pot's pins
-     against its own pads are a board finding.
+     board's height. *Amended (G355, 2026-12-21): every part is seated on the
+     board; nothing is lifted to meet the face.* So (`boardRows`,
+     `tools/cad/fit-reach.ts`): a row between two seated bodies is a board
+     finding (`boardFinding`, `tools/cad/fit.ts`), reported in its own section,
+     still counted, never holding a line or blocking a change. A pot's or
+     toggle's rows at each height it may be mounted at are mode rows
+     (`tools/cad/fit-modes.ts`), judged under that control's one mounting row,
+     which holds its face line, and the side-hole lines where a failing row
+     moves with the board's height. A pot's pins against its own pads are a
+     board finding.
 
 ## How the board sits
 
@@ -224,13 +226,33 @@ certainly going to affix the top controls first."* So:
 
 Measured, the four jack bodies' fronts sit 3.90-3.97 mm short of their walls on
 both sides at once: the cavity is wider at the jack axis than the board's
-jack-to-jack span. Under the owner's order that is where the jacks sit, and it
-is reported as a finding, not checked against a limit.
+jack-to-jack span. *Amended (G355, 2026-12-21): this is checked, not only
+reported. A rear-mount ferrule clamps the wall between its head and the jack's
+front, so the front must be at most 0 off the wall (Neutrik product page "Rear
+mounting"; ST-NMJ6HCD2), with the stack against it, and as measured every jack
+FAILS it. The earlier reading that the gap "is not a premise that fails" was a
+recorder's gloss on G352, not the owner's words.*
 
-**Open: what sets the board's height off the face before the jacks go in.**
-The model takes it from the jack axes on the side holes' axes, within each
-jack's radial play in its hole; nothing in the model settles it otherwise, and
-the report asks the owner.
+**The board's height off the face** is set by the jacks in their side holes
+(G355): the jack axes on the side holes' axes. The jacks' radial float in their
+12.5 mm holes moves it, and is not known (the ferrule shank or nose diameter is
+not recorded), so every row whose value moves with the board's height names it
+missing.
+
+**How each pot and toggle is held** (G355). Every part is seated on the board,
+and each pot and toggle is checked two ways, each on its own, at the heights
+its pins allow: *two nuts* (a nut below the face, a washer and nut on top: room
+for the lower nut in the gap, thread above the face for the top washer and nut)
+and *body on the face* (lifted up its pins until its mounting face bears on the
+face's inner surface, one washer and nut on top). Both check the pins still
+through the board by their minimum protrusion (not run where that is not
+recorded) and every collision at that height. Two nuts is checked seated, at
+the lowest lift it allows where seated is excluded, and, for a pot whose seated
+body meets a body under it (J5's and J9's pins under POT1 and POT3), at the
+least lift that clears it with the stack. A control fits when one way passes
+at one height, FAILS when every way fails, and is otherwise not run. The owner
+does not require the lower nut (G355: *"The lower nut is not a requirement"*),
+and no way is preferred.
 
 The Neutrik NMJ6HCD2 is rear-mounting: its body sits inside, and a chrome
 ferrule passes through the wall from outside and screws into the jack's
@@ -242,9 +264,8 @@ Two consequences:
 - the template's side holes are 12.5 mm, larger than the jack's nose, so
   nothing centres the jack in its hole; the model places the jack on the hole
   axis and reports the radial play;
-- the pots, toggles and LEDs are checked for **lead reach**: does each part's
-  mounting face reach the inside of the face while its pins still pass through
-  the board by the datasheet's minimum.
+- the pots, toggles and LEDs are checked for **lead reach**: for the pots and
+  toggles, each way of holding them above; for the LEDs, their bezels.
 
 ## What it checks
 
@@ -276,8 +297,10 @@ Two consequences:
 8. **Lid clearance**: the tallest part on the board's lid side (the Daisy Seed
    on its sockets) to the lid's inner face.
 
-Knobs are in the model, so a knob touching another knob or a toggle lever is
-caught by check 1 as a collision. **Control spacing itself is not checked.**
+*Amended (G354, 2026-12-21): the knobs are not modelled or checked ("don't
+worry about the knobs"); this said until then that they were in the model and
+that a knob touching another knob or a toggle lever was caught by check 1. No
+knob clearance is checked.* **Control spacing itself is not checked.**
 The owner, 2026-12-20: *"control spacing is an aesthetic/ergonomic decision
 that is unique to each device."* It is the design's choice, not a fit.
 
@@ -316,11 +339,14 @@ overlaps is a collision.
 
 - `build/soundsketch-enclosure/<part-set>/soundsketch-125B.step`: the
   assembly, regenerated, not committed. *Amended: it is in the assembled,
-  jack-centred pose; `soundsketch-125B-build-state.step` is the same assembly
-  in the build state the checks measure (board at the face-part fit, pots and
-  toggles raised to the face), and the one-solid STEP for Onshape and the
-  renders are made from it. The report states the state and the moves, and
-  lists the bodies the one-solid STEP boxes.*
+  jack-centred pose. *Amended again (G355): under `template-original/` and
+  `template-proposed/`, `soundsketch-125B-build-state.step` is the assembly as
+  it can be built on that template (board at the face-part fit, every part
+  seated, each pot and toggle at the height of a way of holding it that fits,
+  body on the face first, or seated where none is shown to fit), with its
+  one-solid STEP for Onshape and its renders. The report states each file's
+  drilling and each control's height, and lists the bodies the one-solid STEP
+  boxes.*
 - `build/soundsketch-enclosure/<part-set>/fit-report.md` and the contact sheets.
 - A committed copy of the report for the part set the owner orders from,
   beside the parts lists in `docs/soundsketch/`.
