@@ -1,0 +1,61 @@
+[
+  {
+    "name": "neutrik-nmj6hcd2",
+    "mpn": "NMJ6HCD2",
+    "manufacturer": "Neutrik",
+    "url": "https://www.neutrik.com/media/15276/download/3-D%20NMJ6HCD2.stp?v=1",
+    "sha256": "db63ec1a42920f5327b208dd20a4665ef3afc582c40a894b8a43e7eef1c6e54e",
+    "fetched": "2026-12-20",
+    "terms": "none shown",
+    "transform": { "offset": [0, 0, 0], "rotate": [-90, 0, 0], "scale": [1, 1, 1] },
+    "checks": [
+      { "axis": "x", "end": "size", "mm": 18.2, "cite": "Neutrik drawing ST-NMJ6HCD2 (neutrik.com/media/8582), front view: 18.2 overall width" },
+      { "axis": "z", "end": "max", "mm": 15.67, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 15.67 overall height above the PCB seating plane" },
+      { "axis": "z", "end": "min", "mm": -4, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 4 [.157] pin length below the PCB seating plane" },
+      { "axis": "y", "end": "size", "mm": 26.53, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 3 ahead of the body front face plus 23.53 body" }
+    ],
+    "datums": [
+      { "name": "axis_height", "mm": 8.14, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 8.14 [.320] from the PCB seating plane to the plug axis" },
+      { "name": "body_height", "mm": 15.67, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 15.67 [.617] overall height" },
+      { "name": "body_width", "mm": 18.2, "cite": "Neutrik drawing ST-NMJ6HCD2, front view: 18.2 [.717]" },
+      { "name": "body_len", "mm": 23.53, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 23.53 [.926] from the body front face to the rear" },
+      { "name": "body_front_stub_len", "mm": 3, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 3 [.118] ahead of the body front face" },
+      { "name": "pin_len_below", "mm": 4, "cite": "Neutrik drawing ST-NMJ6HCD2, side view: 4 [.157] below the PCB seating plane" },
+      { "name": "ferrule_shank_len", "mm": 5.79, "cite": "Neutrik drawing ST-NMJ6HCD2, exploded side view: 5.79 [.228] on the ferrule (3.74 [.147] is its head)" },
+      { "name": "washer_thk", "mm": 1.2, "cite": "Neutrik drawing ST-NMJ6HCD2, exploded side view: 1.2 [.047] on the thin plates between ferrule and body" },
+      { "name": "nut_across_flats", "mm": 11, "cite": "Neutrik drawing ST-NMJ6HCD2, front view: A/F 11 [.44]" },
+      { "name": "hole_dia_recommended", "mm": 11.4, "cite": "Neutrik drawing ST-NMJ6HCD2, 'Panel cut out (rear side)': diameter 11.4 [.449]; product page lists chassis shape 11.4 mm" },
+      { "name": "pcb_hole_dia", "mm": 1.4, "cite": "Neutrik drawing ST-NMJ6HCD2, PCB layout: diameter 1.4 [.055]" }
+    ]
+  },
+  {
+    "name": "daisy-seed",
+    "mpn": "Daisy Seed3",
+    "manufacturer": "Electrosmith",
+    "url": "https://daisy.nyc3.cdn.digitaloceanspaces.com/products/seed3/Seed3-models.zip",
+    "archive_member": "ES_Daisy_Seed3_Rev5.step",
+    "sha256": "dd5a2c6bd4920da11fb6d0bce8d93b492ff26f1f071b61373ca41203b320a2b1",
+    "fetched": "2026-12-20",
+    "terms": "none shown",
+    "rejected": "Electrosmith's 'ES_Daisy_Seed3_Rev5.step' (the 3D Model on docs.daisy.audio/hardware/Seed3) models a 18 x 51.15 mm board with 1.28 mm USB overhang and header pins 7.56 mm below the board; the Seed3 datasheet gives 51 mm, 1.55 mm overhang and 8.4 mm below the board. It fails the Seed3 checks (y size, z min), so it is not used; Task 4 generates a Seed3 model from the datasheet.",
+    "transform": { "offset": [0, 0, 0], "rotate": [0, 0, 0], "scale": [1, 1, 1] },
+    "checks": [
+      { "axis": "x", "end": "size", "mm": 18, "cite": "Daisy Seed3 datasheet (Daisy_Seed3_datasheet.pdf) p. 8, Technical Drawing: 18 mm board width" },
+      { "axis": "y", "end": "size", "mm": 52.55, "cite": "Daisy Seed3 datasheet p. 8: 51 mm board plus 1.55 mm USB connector overhang" },
+      { "axis": "z", "end": "min", "mm": -8.4, "cite": "Daisy Seed3 datasheet p. 8: 8.4 mm from the board underside to the header pin tips, board underside at Z = 0" },
+      { "axis": "z", "end": "max", "mm": 4.85, "cite": "Daisy Seed3 datasheet p. 8: 1.6 mm board plus 3.25 mm tallest component above it" }
+    ],
+    "datums": [
+      { "name": "board_len", "mm": 51, "cite": "Daisy Seed3 datasheet p. 8, Technical Drawing: 51 mm" },
+      { "name": "board_width", "mm": 18, "cite": "Daisy Seed3 datasheet p. 8, Technical Drawing: 18 mm" },
+      { "name": "board_thk", "mm": 1.6, "cite": "Daisy Seed3 datasheet p. 8, Technical Drawing: 1.6 mm" },
+      { "name": "component_height", "mm": 3.25, "cite": "Daisy Seed3 datasheet p. 8, Technical Drawing: 3.25 mm above the board's top face" },
+      { "name": "usb_overhang", "mm": 1.55, "cite": "Daisy Seed3 datasheet p. 8, Technical Drawing: 1.55 mm" },
+      { "name": "usb_width", "mm": 8.34, "cite": "Daisy Seed3 datasheet p. 8, Technical Drawing: 8.34 mm" },
+      { "name": "pin_len_below", "mm": 8.4, "cite": "Daisy Seed3 datasheet p. 8, Technical Drawing: 8.4 mm below the board underside (header pins down)" },
+      { "name": "header_row_spacing", "mm": 15.24, "cite": "Daisy Seed3 datasheet p. 9, Landing Pattern: 15.24 (0.6 in)" },
+      { "name": "header_pitch", "mm": 2.54, "cite": "Daisy Seed3 datasheet p. 9, Landing Pattern: 2.54 (0.1 in)" },
+      { "name": "header_span", "mm": 48.26, "cite": "Daisy Seed3 datasheet p. 9, Landing Pattern: 48.26 (1.9 in) first to last hole" }
+    ]
+  }
+]

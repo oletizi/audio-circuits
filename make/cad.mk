@@ -9,9 +9,14 @@ CAD_MK := 1
 
 CAD_REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))..)
 
-.PHONY: cad
+.PHONY: cad cad-models
 
 cad:
 	@bun "$(CAD_REPO_ROOT)/tools/cad/acquire.ts"
+
+# Manufacturer 3D models, downloaded into .tools/cad-models/ and verified against
+# the sha256 pinned in cad/models/vendor.json. Needs network access once.
+cad-models: cad
+	@bun "$(CAD_REPO_ROOT)/tools/cad/vendor.ts" --all
 
 endif
