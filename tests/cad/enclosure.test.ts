@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import { spawnSync } from "node:child_process"
-import { buildEnclosure, defaultEnclosureSpecPath, loadEnclosureSpec, materialAlong, placeHole } from "../../tools/cad/enclosure.ts"
+import { buildEnclosure, wallOriginZ, defaultEnclosureSpecPath, loadEnclosureSpec, materialAlong, placeHole } from "../../tools/cad/enclosure.ts"
 import type { Ray } from "../../tools/cad/enclosure.ts"
 import { parseTaydaTemplate } from "../../tools/cad/template.ts"
 import { runGeometry } from "../../tools/cad/geometry.ts"
@@ -74,6 +74,56 @@ describe("side frames, folded from Tayda's Box Tool net", () => {
     const pots = r.stdout.split("\n").filter((l) => l.startsWith("POT"))
     expect(pots.length).toBe(6)
     for (const l of pots) expect(Number(l.trim().split(/\s+/).pop())).toBeLessThanOrEqual(0.09)
+  })
+})
+
+describe("wall_origin: the height of a wall panel's centre is an assumption, and is visible", () => {
+  const wallHoles = holes.filter((h) => h.side !== "A")
+  const readings = spec.wall_origin.readings
+
+  test("the spec states the assumption, two readings, and the loader refuses a spec without it", () => {
+    expect(spec.wall_origin.status).toBe("assumed")
+    expect(readings.map((r) => r.name)).toEqual(["body-mid", "shared-edge"])
+    expect(spec.wall_origin.chosen).toBe("body-mid")
+    const raw: Record<string, unknown> = JSON.parse(fs.readFileSync(defaultEnclosureSpecPath(), "utf8"))
+    delete raw["wall_origin"]
+    const file = path.join(tmpDir("cad-nowall-"), "spec.json")
+    fs.writeFileSync(file, JSON.stringify(raw))
+    expect(() => loadEnclosureSpec(file)).toThrow(/wall_origin/)
+  })
+
+  test("wall-hole heights are pinned under each reading", () => {
+    // z = reading z + (template x or y along the frame's z axis): B -y offset 7 toward the lid,
+    // C x -6.5 toward the lid, E x +6.5 toward the lid.
+    const zOf = (reading: string, side: "B" | "C" | "E") => {
+      const h = wallHoles.find((w) => w.side === side)
+      if (h === undefined) throw new Error(`no ${side} hole`)
+      return placeHole(spec, h, reading).origin[2]
+    }
+    expect(zOf("body-mid", "B")).toBeCloseTo(20.5 - 7, 9)
+    expect(zOf("body-mid", "C")).toBeCloseTo(20.5 - 6.5, 9)
+    expect(zOf("body-mid", "E")).toBeCloseTo(20.5 - 6.5, 9)
+    expect(zOf("shared-edge", "B")).toBeCloseTo(21.85 - 7, 9)
+    expect(zOf("shared-edge", "C")).toBeCloseTo(21.85 - 6.5, 9)
+    expect(zOf("shared-edge", "E")).toBeCloseTo(21.85 - 6.5, 9)
+  })
+
+  test("the two readings put the C/E jack centres at different heights by exactly their difference", () => {
+    const diff = readings[1].z_mm - readings[0].z_mm
+    for (const h of wallHoles) {
+      const a = placeHole(spec, h, "body-mid").origin
+      const b = placeHole(spec, h, "shared-edge").origin
+      expect(b[2] - a[2]).toBeCloseTo(diff, 9)
+      expect([b[0] - a[0], b[1] - a[1]]).toEqual([0, 0])
+    }
+    expect(diff).toBeCloseTo(1.35, 9)
+  })
+
+  test("a reading that is not in the spec is refused, and the default is the chosen one", () => {
+    const h = wallHoles[0]
+    expect(() => placeHole(spec, h, "nope")).toThrow(/wall_origin/)
+    expect(placeHole(spec, h).origin).toEqual(placeHole(spec, h, spec.wall_origin.chosen).origin)
+    expect(wallOriginZ(spec)).toBe(20.5)
   })
 })
 

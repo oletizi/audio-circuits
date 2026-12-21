@@ -20,6 +20,24 @@ export interface SideFrame {
   readonly outward: Vec3
 }
 
+export interface WallReading {
+  readonly name: string
+  readonly z_mm: number
+  readonly basis: string
+}
+
+/**
+ * The height (enclosure Z) of the centre of the wall panels B, C, D and E. Tayda's net does
+ * not state it, so it is an owner decision with two readings; `status` stays "assumed"
+ * until the owner confirms one.
+ */
+export interface WallOrigin {
+  readonly status: "assumed" | "confirmed"
+  readonly readings: readonly WallReading[]
+  readonly chosen: string
+  readonly cite: string
+}
+
 export interface EnclosureSpec {
   readonly name: string
   readonly outer: Vec3
@@ -29,6 +47,7 @@ export interface EnclosureSpec {
   readonly inner_radius_mm: number
   readonly outer_radius_mm: number
   readonly draft_deg: number
+  readonly wall_origin: WallOrigin
   readonly sides: Record<Side, SideFrame>
   readonly cite: Record<string, string>
 }
@@ -62,6 +81,29 @@ function frame(v: unknown, where: string): SideFrame {
   }
 }
 
+function wallOrigin(v: unknown, file: string): WallOrigin {
+  if (!isRecord(v)) {
+    throw new Error(`${file}: "wall_origin" is missing. Tayda's net does not say where a wall panel's centre sits in the box, so the spec must name the readings and which one is chosen; it is not defaulted.`)
+  }
+  const status = v["status"]
+  if (status !== "assumed" && status !== "confirmed") throw new Error(`${file}: wall_origin.status must be "assumed" or "confirmed"`)
+  const raw = v["readings"]
+  if (!Array.isArray(raw) || raw.length === 0) throw new Error(`${file}: wall_origin.readings must list the readings`)
+  const readings = raw.map((r: unknown, i): WallReading => {
+    if (!isRecord(r) || typeof r["name"] !== "string" || typeof r["basis"] !== "string") {
+      throw new Error(`${file}: wall_origin.readings[${i}] needs a name, z_mm and basis`)
+    }
+    return { name: r["name"], z_mm: field(r, "z_mm", `${file}: wall_origin.readings[${i}]`), basis: r["basis"] }
+  })
+  const chosen = v["chosen"]
+  const cite = v["cite"]
+  if (typeof chosen !== "string" || !readings.some((r) => r.name === chosen)) {
+    throw new Error(`${file}: wall_origin.chosen must name one of ${readings.map((r) => r.name).join(", ")}`)
+  }
+  if (typeof cite !== "string" || cite.trim() === "") throw new Error(`${file}: wall_origin.cite must say why the readings are what they are`)
+  return { status, readings, chosen, cite }
+}
+
 export function loadEnclosureSpec(file: string): EnclosureSpec {
   const r: unknown = JSON.parse(fs.readFileSync(file, "utf8"))
   if (!isRecord(r)) throw new Error(`${file} must be an object`)
@@ -84,6 +126,7 @@ export function loadEnclosureSpec(file: string): EnclosureSpec {
     inner_radius_mm: field(r, "inner_radius_mm", file),
     outer_radius_mm: field(r, "outer_radius_mm", file),
     draft_deg: field(r, "draft_deg", file),
+    wall_origin: wallOrigin(r["wall_origin"], file),
     sides: {
       A: frame(sides["A"], "sides.A"),
       B: frame(sides["B"], "sides.B"),
@@ -92,6 +135,12 @@ export function loadEnclosureSpec(file: string): EnclosureSpec {
       E: frame(sides["E"], "sides.E"),
     },
     cite: cites,
+  }
+  const chosenZ = wallOriginZ(spec)
+  for (const side of ["B", "C", "D", "E"] as const) {
+    if (spec.sides[side].origin[2] !== chosenZ) {
+      throw new Error(`${file}: sides.${side}.origin z (${spec.sides[side].origin[2]}) is not the chosen wall_origin reading (${chosenZ}); keep them equal`)
+    }
   }
   for (const key of ["outer", "sides", "wall_mm", "floor_mm", "lid_mm", "inner_radius_mm", "outer_radius_mm", "draft_deg"]) {
     if (cites[key] === undefined) throw new Error(`${file}: cite.${key} is missing; every dimension names its public source`)
@@ -112,12 +161,28 @@ export interface PlacedHole {
   readonly outward: Vec3
 }
 
-export function placeHole(spec: EnclosureSpec, h: TemplateHole): PlacedHole {
+/** The Z of the wall panels' centre under a named reading (default: the spec's chosen one). */
+export function wallOriginZ(spec: EnclosureSpec, reading: string = spec.wall_origin.chosen): number {
+  const r = spec.wall_origin.readings.find((x) => x.name === reading)
+  if (r === undefined) {
+    throw new Error(`wall_origin has no reading "${reading}"; the spec's readings are ${spec.wall_origin.readings.map((x) => x.name).join(", ")}`)
+  }
+  return r.z_mm
+}
+
+/**
+ * Where a template hole lands. The frames' axes and outward directions come from Tayda's
+ * net; the height of a wall panel's centre (z of the B, C, D, E origins) does NOT: it is
+ * `spec.wall_origin`, an assumption the owner has not confirmed, so it is taken from the
+ * named reading rather than from the frame's stored origin. Side A is unaffected.
+ */
+export function placeHole(spec: EnclosureSpec, h: TemplateHole, reading?: string): PlacedHole {
   const f = spec.sides[h.side]
+  const base: Vec3 = h.side === "A" ? f.origin : [f.origin[0], f.origin[1], wallOriginZ(spec, reading)]
   const origin: Vec3 = [
-    f.origin[0] + h.x * f.xAxis[0] + h.y * f.yAxis[0],
-    f.origin[1] + h.x * f.xAxis[1] + h.y * f.yAxis[1],
-    f.origin[2] + h.x * f.xAxis[2] + h.y * f.yAxis[2],
+    base[0] + h.x * f.xAxis[0] + h.y * f.yAxis[0],
+    base[1] + h.x * f.xAxis[1] + h.y * f.yAxis[1],
+    base[2] + h.x * f.xAxis[2] + h.y * f.yAxis[2],
   ]
   return { line: h.line, side: h.side, dia: h.dia, origin, outward: f.outward }
 }
@@ -129,10 +194,10 @@ function writeJson(dir: string, name: string, value: unknown): string {
 }
 
 /** Build the body (drilled) and lid into `out`, as STEP files. */
-export function buildEnclosure(spec: EnclosureSpec, holes: readonly TemplateHole[], out: string): { body: string; lid: string } {
+export function buildEnclosure(spec: EnclosureSpec, holes: readonly TemplateHole[], out: string, reading?: string): { body: string; lid: string } {
   fs.mkdirSync(out, { recursive: true })
   const specFile = writeJson(out, "spec.json", spec)
-  const holesFile = writeJson(out, "holes.json", holes.map((h) => placeHole(spec, h)))
+  const holesFile = writeJson(out, "holes.json", holes.map((h) => placeHole(spec, h, reading)))
   const r = runCadJson("enclosure.py", ["build", specFile, holesFile, out])
   if (!isRecord(r) || typeof r["body"] !== "string" || typeof r["lid"] !== "string") {
     throw new Error("enclosure.py build did not print {body, lid}: the script and tools/cad/enclosure.ts disagree")
