@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { placeRows, rowPhrase, shortMissing } from "../../tools/cad/drill.ts"
 import { judge, type EnclosureRules, type FitMeasurement } from "../../tools/cad/fit.ts"
+import { resolveOwned } from "../../tools/cad/fit-board.ts"
 import { twoNutLifts, type Control } from "../../tools/cad/fit-height.ts"
 import { displayLifts, resolveModes } from "../../tools/cad/fit-modes.ts"
 import { countLine } from "../../tools/cad/report.ts"
@@ -91,5 +92,12 @@ describe("how a mounting row and a missing datum read", () => {
     expect(countLine(r)).toMatch(/^1 rows: 1 pass, 0 fail/)
     expect(countLine(r)).toContain("1 wall rows on a part's own hole")
     expect(placeRows(r).byLine.get(3)?.length).toBe(1)
+  })
+  test("an own-hole wall row is counted unless a counted owning row already fails on that contact", () => {
+    const wall = (ref: string, hole: number): FitMeasurement => ({ check: 1, subject: `${ref} to the enclosure body (nearest point)`, measured_mm: 0.5, unit: "mm", hole, note: "", ownedBy: "checks 1, 2, 3 and 5", limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: [] } })
+    const hit: FitMeasurement = { check: 1, subject: "POT1 x enclosure-body", measured_mm: 2, unit: "mm3", hole: 3, note: "", overlap: { a: "POT1", b: "enclosure-body", volume_mm3: 2 } }
+    const r = resolveOwned(judge([wall("POT1", 3), hit, wall("J4", 15)], RULES))
+    expect(r[0]?.ownedBy).toContain("POT1 x enclosure-body")
+    expect(r[2]?.ownedBy).toBeUndefined()
   })
 })

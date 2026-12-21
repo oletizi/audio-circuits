@@ -25,7 +25,7 @@
  * - `panelRows`: a panel part with no solid (footswitch, bezel, DC jack) is checked against nothing;
  *   each gets a not-run row naming what is missing.
  */
-import type { FitMeasurement } from "./fit.ts"
+import { counted, type FitMeasurement, type FitResult } from "./fit.ts"
 import type { Geometry, Segment } from "./fit-geometry.ts"
 import { axisXY, bushing, ENCLOSURE_BODY, faceParts, hole, LEADS_TRIMMED, panelAt, r3, type Ctx } from "./fit-checks.ts"
 import { placeHole } from "./enclosure.ts"
@@ -120,7 +120,7 @@ export function wallRows(c: Ctx, g: Geometry): FitMeasurement[] {
     if (own !== null) {
       const H = heightStack(c, "outer", "lid")
       const st = own.side ? [...H.stack, "tayda-drill-diameter", "pcbway-hole-position"] : ["tayda-drill-position-face", "tayda-drill-diameter", "pcbway-hole-position"]
-      return { ...base, hole: own.line, ownedBy: `checks 1, 2, 3 and 5 (${d.a} in its own hole ${own.line})`, note: `NOT COUNTED, judged under the checks that own this contact: least distance, seated, the board at the face-part fit; ${where}: on the wall of ${d.a}'s own hole ${own.line}, so this is the part in its hole, which checks 1 (a collision), 2, 3 and 5 judge; the row carries that hole's own stack, its drilled diameter's tolerance among it. Where the rest of ${d.a} stands off the enclosure is not measured here, the nearest point being in its hole`, limit: { kind: "at least" as const, value_mm: 0, valueSource: "a clearance", stack: st, ...(own.side ? { stackMissing: H.missing } : {}) } }
+      return { ...base, hole: own.line, ownedBy: `checks 1, 2, 3 and 5 (${d.a} in its own hole ${own.line})`, note: `least distance, seated, the board at the face-part fit; ${where}: on the wall of ${d.a}'s own hole ${own.line}, so this is the part in its hole, which checks 1 (a collision), 2, 3 and 5 judge; the row carries that hole's own stack, its drilled diameter's tolerance among it. Where the rest of ${d.a} stands off the enclosure is not measured here, the nearest point being in its hole`, limit: { kind: "at least" as const, value_mm: 0, valueSource: "a clearance", stack: st, ...(own.side ? { stackMissing: H.missing } : {}) } }
     }
     // each family acts along the nearest-point vector by its direction cosine (touching: no direction, so both in full)
     const wv = touching ? 1 : cosine(dz, d.mm)
@@ -131,16 +131,17 @@ export function wallRows(c: Ctx, g: Geometry): FitMeasurement[] {
     const fromFaceSide = d.p1[2] > c.faceSeatZ - c.boardThk + EPS
     const H = heightStack(c, onFace ? "inner" : "outer", fromFaceSide ? "face" : "lid")
     const play = wl > 0 && !touching ? boardPlay(c, dxy > EPS ? [(d.p2[0] - d.p1[0]) / dxy, (d.p2[1] - d.p1[1]) / dxy] : [1, 0]) : null
-    const lateral = wl > 0 ? [...weigh(["tayda-drill-position-face", "a5165-general-0.0", d.a === "pcb" ? "pcbway-outline" : "pcbway-hole-position"], wl), "tayda-drill-diameter"] : []
+    const lateral = wl > 0 ? [...weigh(["tayda-drill-position-face", "a5165-general-0.0@the cavity", d.a === "pcb" ? "pcbway-outline" : `pcbway-hole-position@${d.a}`], wl), "tayda-drill-diameter"] : []
     const vertical = wv > 0 ? weigh(H.stack, wv) : []
-    const size = d.a === "pcb" ? [] : extentTol(c, d.a)
+    // a body's size acts along the distance too: weighted by the larger cosine, the one its extent is nearest
+    const size = d.a === "pcb" ? [] : weigh(extentTol(c, d.a).map((n) => `${n}@${d.a}`), Math.max(wl, wv))
     const playMm = play !== null && "mm" in play ? play.mm * wl : 0
     const missing = [...(wv > 0 ? H.missing : []), ...(play !== null && "undefinedBy" in play ? [`the board's play across the face (not defined: the face-part fit leaves ${play.undefinedBy.join(", ")} past ${play.undefinedBy.length === 1 ? "its hole's wall" : "their holes' walls"}, so the parts allow no board position there to measure play from)`] : [])]
     const playText = play === null ? "" : "mm" in play ? `across the face the board can still move ${r3(play.mm)} toward this wall before ${play.ref} meets its hole's wall (nominal), ${r3(playMm)} of it along this distance` : `the board's play across the face is not defined: the face-part fit leaves ${play.undefinedBy.join(", ")} past ${play.undefinedBy.length === 1 ? "its hole's wall" : "their holes' walls"}`
     return {
       ...base,
       note: `least distance, seated, the board at the face-part fit; ${where}; ${touching ? "touching or overlapping: every contributor is stacked in full" : `each tolerance acts along this distance by its direction cosine (${wl} across the face, ${wv} along the face axis)${playText === "" ? "" : `; ${playText}`}; along the face axis what sets the board's height against the ${onFace ? "face's inner surface (a contact with the face)" : "outer face through the side holes (not a contact with the face)"}`}; ${d.a === "pcb" ? "the board's outline tolerance is PCBWay's" : "the part's position on the board is PCBWay's hole position, and its size tolerance ISO 2768-m on its largest extent, its source stating none (an agent's choice of nominal)"}`,
-      limit: { kind: "at least" as const, value_mm: r3(playMm), valueSource: play !== null && "mm" in play ? `a clearance beyond the board's play toward this wall about the face-part fit, ${r3(playMm)} along this distance (${play.ref} meets its hole's wall first; tools/cad/fit-board.ts boardPlay)` : "a clearance", stack: [...new Set([...lateral, ...vertical, ...size])], ...(missing.length > 0 ? { stackMissing: missing } : {}) },
+      limit: { kind: "at least" as const, value_mm: r3(playMm), valueSource: play !== null && "mm" in play ? `a clearance beyond the board's play toward this wall about the face-part fit, ${r3(playMm)} along this distance (${play.ref} meets its hole's wall first; tools/cad/fit-board.ts boardPlay)` : "a clearance", stack: [...lateral, ...vertical, ...size], ...(missing.length > 0 ? { stackMissing: missing } : {}) },
     }
   })
 }
@@ -197,5 +198,22 @@ export function panelRows(c: Ctx): FitMeasurement[] {
       note: "the part has no solid in the model, so nothing it could touch is checked",
       notRun: `${part.tayda} is not modelled: missing ${part.missing}`,
     }]
+  })
+}
+
+/**
+ * A wall row on a part's own hole is not counted only where a counted row of the checks that own
+ * that contact already FAILS on it: a check-1 collision of the part with the enclosure, or the
+ * part's check-2 row on that hole. Where none does (a jack's nose at its side-hole rim, whose check-2
+ * row is not run and whose check 5 judges the body's front), the wall row is the only verdict on
+ * the contact, so it is counted.
+ */
+export function resolveOwned(results: readonly FitResult[]): FitResult[] {
+  return results.map((r) => {
+    if (r.ownedBy === undefined) return r
+    const body = r.subject.split(" ")[0] ?? ""
+    const owner = results.find((x) => counted(x) && x.verdict === "fail" && ((x.check === 1 && x.overlap !== undefined && [x.overlap.a, x.overlap.b].includes(body) && [x.overlap.a, x.overlap.b].includes(ENCLOSURE_BODY)) || (x.check === 2 && x.hole === r.hole && x.subject.startsWith(`${body} `))))
+    if (owner === undefined) return { ...r, ownedBy: undefined, note: `counted: no counted row of the checks that own this contact fails on it, so this is its verdict; ${r.note}` }
+    return { ...r, ownedBy: `check ${owner.check} ${owner.subject}`, note: `NOT COUNTED: check ${owner.check} "${owner.subject}" already fails on this contact; ${r.note}` }
   })
 }

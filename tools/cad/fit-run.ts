@@ -20,7 +20,7 @@ import { assemble, TEMPLATE, type Assembly } from "./assemble.ts"
 import { readFootprints, readForkBoard } from "./board.ts"
 import { repoRoot, runCadJson } from "./env.ts"
 import { judge, loadEnclosureRules, type EnclosureRules, type FitMeasurement, type FitResult } from "./fit.ts"
-import { bossRows, bossSegments, ledLeadRows, panelRows, wallPairs, wallRows } from "./fit-board.ts"
+import { bossRows, bossSegments, ledLeadRows, panelRows, resolveOwned, wallPairs, wallRows } from "./fit-board.ts"
 import { check1, check3, check4, check5, context, faceParts } from "./fit-checks.ts"
 import { check2, faceFit } from "./fit-face.ts"
 import { attachFindings } from "./fit-findings.ts"
@@ -67,9 +67,9 @@ export function measureFit(a: Assembly, set: PartSet): FitMeasurement[] {
   return attachFindings(boardRows(c, proposeOnPads(c, rows)))
 }
 
-/** The rows judged, and each control's mounting row given its verdict from its mode rows. */
+/** The rows judged, each control's mounting row given its verdict from its mode rows, and each own-hole wall row counted unless its owning check already fails on it. */
 export function judgeFit(rows: readonly FitMeasurement[], rules: EnclosureRules): FitResult[] {
-  return resolveModes(judge(rows, rules))
+  return resolveOwned(resolveModes(judge(rows, rules)))
 }
 
 /**

@@ -141,8 +141,10 @@ function geometryRows(c: Ctx, at: At): FitMeasurement[] {
     const wv = cosine(dz, near.mm)
     const wl = cosine(dxy, near.mm)
     const vertical = wv > 0 ? weigh(onFace ? [...H.stack, iso(pin), ...k.seatStack] : [`pcbway-board-thickness:${c.boardThk}`, iso(pin), ...k.seatStack], wv) : []
-    // each body placed by its own holes, and each body's size (ISO 2768-m on its largest extent, an agent's choice of nominal)
-    const lateral = wl > 0 ? [...weigh(["pcbway-hole-position", "pcbway-hole-position"], wl), ...extentTol(c, ref), ...extentTol(c, near.a)] : []
+    // across the face: each body placed by its own holes, and each body's size (ISO 2768-m on its
+    // largest extent, an agent's choice of nominal), all by the lateral cosine; along the face axis
+    // the bodies' sizes there are the pin and seat terms above, so they are not counted twice
+    const lateral = wl > 0 ? weigh([`pcbway-hole-position@${ref}`, `pcbway-hole-position@${near.a}`, ...extentTol(c, ref).map((n) => `${n}@${ref}`), ...extentTol(c, near.a).map((n) => `${n}@${near.a}`)], wl) : []
     const hd = onFace && wv > 0
     const cl = at.cleared
     // clear by construction only where the premise holds: the pair is apart along the face axis alone,
@@ -165,7 +167,7 @@ function geometryRows(c: Ctx, at: At): FitMeasurement[] {
       measured_mm: r3(near.mm),
       unit: "mm",
       note: `least distance between the solids, ${at.label}, ${r3(dz)} along the face axis and ${r3(dxy)} across it (each tolerance weighted by its direction cosine: ${wv} along, ${wl} across); the jack's pins run ${pin} below its seating plane (${datumCite(JACK, "pin_len_below")}), through the board toward the face-side parts${onFace ? "; the control hangs from the face, so the clearance moves with the board's height (from the jacks' side of the board: its thickness does not enter)" : "; both held to the board"}${wv > 0 ? "; the control's underside below its mounting face is not stated, so ISO 2768-m on its seat height stands in for it" : ""}`,
-      limit: limitOf("at least", 0, "a clearance", [...new Set([...vertical, ...lateral])], hd ? H.missing : []),
+      limit: limitOf("at least", 0, "a clearance", [...vertical, ...lateral], hd ? H.missing : []),
       mode: tag(at, hd),
     })
   }

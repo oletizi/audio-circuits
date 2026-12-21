@@ -234,7 +234,9 @@ describe("the fit checks on the Digi-Key part set", () => {
         if (r.subject.includes("body against the board")) expect(r.verdict).toBe("not run")
         else if (r.subject.includes("to the enclosure body (nearest point)")) {
           expect(r.note).toContain(`own hole ${r.hole}`)
-          expect(r.ownedBy).toBeDefined()
+          // not counted only where a counted row of the owning checks already fails on that contact
+          if (r.ownedBy !== undefined) expect(r.note).toContain("already fails on this contact")
+          else expect(r.note).toContain("so this is its verdict")
           expect(r.verdict).not.toBe("pass")
         } else expect(r.subject).toContain("enclosure-body")
       }

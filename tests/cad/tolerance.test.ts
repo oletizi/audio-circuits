@@ -11,6 +11,9 @@ describe("published tolerances and their stack-ups", () => {
     expect(w.mm).toBeCloseTo(spec.drill_tolerance_mm.side * 0.035 + (spec.tolerance.general_mm["0.0"] / 2) * 0.5, 9)
     expect(w.missing).toEqual(["tayda-drill-diameter"])
     expect(() => stack(["pcbway-hole-position*1.5"])).toThrow(/direction cosine/)
+    // a tag names whose dimension it is, so two bodies' terms of one kind stay two terms
+    expect(stack(["pcbway-hole-position@POT2*0.5", "pcbway-hole-position@J9*0.5"]).mm).toBeCloseTo(0.075, 9)
+    expect(stack(["tayda-drill-diameter@J4"]).missing).toEqual(["tayda-drill-diameter"])
   })
   test("a name ending /2 is half its tolerance (a position at the middle of a toleranced length), and stays missing when its base is", () => {
     const half = stack(["a5165-general-0.0/2"])

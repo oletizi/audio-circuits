@@ -80,7 +80,7 @@ export function countLine(all: readonly FitResult[]): string {
   const modes = all.filter((r) => r.mode !== undefined).length
   const owned = all.filter((r) => r.mode === undefined && r.ownedBy !== undefined).length
   const count = (v: FitResult["verdict"]): number => results.filter((r) => r.verdict === v).length
-  return `${results.length} rows: ${VERDICTS.map((v) => `${count(v)} ${v}`).join(", ")}${modes > 0 ? `, besides ${modes} mounting-mode rows judged under their control's mounting row (one way of mounting failing is no fault when another fits)` : ""}${owned > 0 ? `, and ${owned} wall rows on a part's own hole, shown but judged under the checks that own that contact (1, 2, 3 and 5), so one contact is not counted twice` : ""} ("not run", "no limit", "provisional" and "owner decision" are not passes; provisional: an overlap within an allowance the owner has not confirmed; owner decision: a row no change to its hole settles, with each option's consequence in its limit source).`
+  return `${results.length} rows: ${VERDICTS.map((v) => `${count(v)} ${v}`).join(", ")}${modes > 0 ? `, besides ${modes} mounting-mode rows judged under their control's mounting row (one way of mounting failing is no fault when another fits)` : ""}${owned > 0 ? `, and ${owned} wall rows on a part's own hole, shown but not counted because a counted row of the check that owns that contact already fails on it, so one contact is not counted twice` : ""} ("not run", "no limit", "provisional" and "owner decision" are not passes; provisional: an overlap within an allowance the owner has not confirmed; owner decision: a row no change to its hole settles, with each option's consequence in its limit source).`
 }
 
 function cell(s: string): string {
@@ -109,7 +109,7 @@ function rowTable(rows: readonly FitResult[], omitted: Record<string, string[]>)
   return [
     "| hole | subject | measured | limit | verdict | limit source | note | omitted from the part's model |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
-    ...rows.map((r) => `| ${r.hole ?? ""} | ${cell(r.subject)} | ${r.measured_mm === null ? "" : `${r.measured_mm} ${r.unit}`} | ${r.limit_mm === null ? "" : n3(r.limit_mm)} | ${r.verdict} | ${cell(r.limitSource)} | ${cell(r.note)} | ${cell(omittedCell(r, omitted))} |`),
+    ...rows.map((r) => `| ${r.hole ?? ""} | ${cell(r.subject)} | ${r.measured_mm === null ? "" : `${r.measured_mm} ${r.unit}`} | ${r.limit_mm === null ? "" : n3(r.limit_mm)} | ${r.verdict}${r.ownedBy === undefined ? "" : " (not counted)"} | ${cell(r.limitSource)} | ${cell(r.note)} | ${cell(omittedCell(r, omitted))} |`),
   ]
 }
 

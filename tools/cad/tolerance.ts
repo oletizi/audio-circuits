@@ -15,7 +15,9 @@
  * tolerance, for a position taken from the middle of a toleranced length (a side hole centred on
  * the casting's height L puts L's tolerance on it halved). A name ending `*<w>` is its tolerance
  * times w, the direction cosine of a distance along which the tolerance acts (a shift d moves a
- * distance at angle theta to it by d cos theta). A stack is the plain sum (worst case). A missing contributor is listed in `missing`, never counted as zero.
+ * distance at angle theta to it by d cos theta). A name with `@<tag>` before any weight names
+ * which body's dimension it is (`pcbway-hole-position@POT2`), so two bodies' terms of one kind stay
+ * two terms. A stack is the plain sum (worst case). A missing contributor is listed in `missing`, never counted as zero.
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -117,6 +119,11 @@ function resolve(name: string, entries: readonly Entry[]): Resolved {
     const r = resolve(weighted[1] ?? "", entries)
     return "tol" in r ? { tol: { name, mm: r.tol.mm * w, source: `${r.tol.source}, times ${w} (the direction cosine of the distance it acts along)`, url: r.tol.url } } : { missing: weighted[1] ?? name }
   }
+  const at = name.indexOf("@")
+  if (at > 0) {
+    const r = resolve(name.slice(0, at), entries)
+    return "tol" in r ? { tol: { name, mm: r.tol.mm, source: `${r.tol.source}, for ${name.slice(at + 1)}`, url: r.tol.url } } : { missing: name.slice(0, at) }
+  }
   if (name.endsWith("/2")) {
     const r = resolve(name.slice(0, -2), entries)
     return "tol" in r ? { tol: { name, mm: r.tol.mm / 2, source: `half of ${r.tol.source} (a position at the middle of the toleranced length)`, url: r.tol.url } } : { missing: name }
@@ -144,7 +151,7 @@ function resolve(name: string, entries: readonly Entry[]): Resolved {
 
 /** Why a missing tolerance is missing, for the report. */
 export function missingReason(name: string): string {
-  const e = fixedEntries().find((x) => x.name === name.replace(/\/2$/, "").split(":")[0])
+  const e = fixedEntries().find((x) => x.name === name.replace(/[*@].*$/, "").replace(/\/2$/, "").split(":")[0])
   if (e === undefined) throw new Error(`no tolerance named "${name}"`)
   if (e.missing === undefined) throw new Error(`tolerance "${name}" is not missing (it has a value); only a missing one has a reason to report`)
   return e.missing
