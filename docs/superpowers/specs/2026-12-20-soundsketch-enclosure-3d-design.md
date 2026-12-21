@@ -184,7 +184,11 @@ Two consequences:
 7. **DC jack clearance**: body and lugs to the board and its tallest parts.
 8. **Lid clearance**: the tallest part on the board's lid side (the Daisy Seed
    on its sockets) to the lid's inner face.
-9. **Knob clearance**: knob to knob, knob to toggle lever, in plan.
+
+Knobs are in the model, so a knob touching another knob or a toggle lever is
+caught by check 1 as a collision. **Control spacing itself is not checked.**
+The owner, 2026-12-20: *"control spacing is an aesthetic/ergonomic decision
+that is unique to each device."* It is the design's choice, not a fit.
 
 ### Where the limits come from
 
@@ -211,11 +215,6 @@ in the report, not a zero.**
 
 The builder finds and cites each published tolerance; a value that cannot be
 found is reported missing, not assumed.
-
-**Knob spacing has no industry standard for pedals.** The nearest general
-standard, MIL-STD-1472 (human engineering), asks for separations no compact
-pedal meets. Check 9 therefore reports the measurement with that note and no
-pass or fail; the owner judges it.
 
 **Allowed overlaps** are a part's own mounting features only (pins in its own
 board holes, a bushing through its own wall hole, its nut or ferrule on the
