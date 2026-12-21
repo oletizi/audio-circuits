@@ -58,5 +58,19 @@
       { "name": "header_pitch", "mm": 2.54, "cite": "Daisy Seed3 datasheet p. 9, Landing Pattern: 2.54 (0.1 in)" },
       { "name": "header_span", "mm": 48.26, "cite": "Daisy Seed3 datasheet p. 9, Landing Pattern: 48.26 (1.9 in) first to last hole" }
     ]
+  },
+  {
+    "name": "hammond-1590n1",
+    "mpn": "1590N1",
+    "manufacturer": "Hammond Manufacturing",
+    "url": "https://www.hammfg.com/files/parts/stp/1590N1.zip",
+    "archive_member": "1590N1.stp",
+    "sha256": "c1de15b11ee6c9d7e5966b575ebaa21a062599df3428b2557cf6448a219ac729",
+    "fetched": "2026-12-20",
+    "terms": "none shown",
+    "manual": "hammfg.com blocks automated downloads (Cloudflare); the owner downloaded the zip by hand on 2026-12-20",
+    "transform": { "offset": [0, 0, 0], "rotate": [0, 0, 0], "scale": [1, 1, 1] },
+    "checks": [],
+    "datums": []
   }
 ]

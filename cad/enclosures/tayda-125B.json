@@ -1,0 +1,38 @@
+{
+  "name": "tayda-125B",
+  "outer": [66, 122, 39.5],
+  "wall_mm": 1.75,
+  "lid_mm": 1.5,
+  "floor_mm": 1.4,
+  "inner_radius_mm": 3.5,
+  "outer_radius_mm": 4.5,
+  "draft_deg": 1.5,
+  "sides": {
+    "A": { "origin": [0, 0, 39.5], "xAxis": [1, 0, 0], "yAxis": [0, 1, 0], "outward": [0, 0, 1] },
+    "B": { "origin": [0, 61, 20.5], "xAxis": [1, 0, 0], "yAxis": [0, 0, -1], "outward": [0, 1, 0] },
+    "C": { "origin": [-33, 0, 20.5], "xAxis": [0, 0, 1], "yAxis": [0, 1, 0], "outward": [-1, 0, 0] },
+    "D": { "origin": [0, -61, 20.5], "xAxis": [1, 0, 0], "yAxis": [0, 0, 1], "outward": [0, -1, 0] },
+    "E": { "origin": [33, 0, 20.5], "xAxis": [0, 0, -1], "yAxis": [0, 1, 0], "outward": [1, 0, 0] }
+  },
+  "frame_note": "Enclosure coordinates: X short axis (66), Y long axis (122), Z up; lid outer face z = 0, front panel outer face z = 39.5. Built by folding Tayda's Box Tool net (seen from outside, +x right, +y up, origin at each panel's centre) along the shared edges of Side A. Each wall's origin is the middle of the body between the front panel's outer face (z = 39.5) and the lid joint (z = 1.5), z = 20.5; the net does not state a wall panel's extent, so that midpoint is the one assumption in the frames (the net's wall panels measure about 35.3 mm tall at 4.82 px/mm, the body here is 38.0 mm).",
+  "cite": {
+    "outer": "Tayda 125B, 122 x 66 x 39.5 mm, as given in the plan brief for this task (Tayda's published 125B size); the front panel is 66 wide (x of Side A) by 122 tall (y of Side A)",
+    "sides": "Tayda Box Tool 125B layout, supplied by the owner: docs/soundsketch/drill/tayda-box-tool-125B-net.jpg (Side A / Face centre; B / Top at A's +y edge; D / Bottom at its -y edge; C / Left at its -x edge; E / Right at its +x edge; origin at each panel's centre; holes drilled into the outward face)",
+    "wall_mm": "Hammond 1590N1 STEP, measured by tools/cad/py/box_measure.py: 1.75 mm horizontal at mid height along X and Z; owner decision 2026-12-20 'use hammond figures'",
+    "floor_mm": "Hammond 1590N1 STEP, measured by tools/cad/py/box_measure.py: 1.40 mm at the centre; owner decision 2026-12-20 'use hammond figures'",
+    "inner_radius_mm": "Hammond 1590N1 STEP, measured by tools/cad/py/box_measure.py: 3.5 mm inner corner radius; owner decision 2026-12-20 'use hammond figures'",
+    "outer_radius_mm": "Hammond 1590N1 STEP, measured by tools/cad/py/box_measure.py: 4.5 mm outer corner radius; owner decision 2026-12-20 'use hammond figures'",
+    "draft_deg": "Hammond 1590N1 STEP, measured by tools/cad/py/box_measure.py: 1.5 degrees on the inner and outer wall faces; owner decision 2026-12-20 'use hammond figures'",
+    "lid_mm": "Hammond 1590N1 drawing (https://www.hammfg.com/files/parts/pdf/1590N1.pdf, lid side view): 1.50 mm lid thickness; owner decision 2026-12-20 'use hammond figures'. The lid here is a flat plate at the open end; Hammond's lid is recessed and has screw bosses"
+  },
+  "comparison": {
+    "order": "long, short, height",
+    "what": "Hammond 1590N1 outline, kept beside Tayda's size as a comparison; Tayda's size above is the one used",
+    "outer_box_mm": [121.2, 65.5, 35.8],
+    "overall_with_lid_mm": [121.2, 65.5, 39.8],
+    "inside_at_floor_mm": [115.91, 60.21],
+    "inside_height_mm": 35.3,
+    "cite": "Hammond 1590N1 drawing (https://www.hammfg.com/files/parts/pdf/1590N1.pdf, sha256 b8362127891068e829f906070a5b4312277b26bc808b488c9235a36c658ca2b9): top view 121.20 x 65.50, section B-B 35.80 box height, overall 39.80, inside length 115.91, inside width 60.21, inside height 35.30; box outline reproduced from the Hammond STEP (cad/models/vendor.json hammond-1590n1) by tests/cad/enclosure-measure.test.ts",
+    "difference_to_tayda_mm": [0.8, 0.5, -0.3]
+  }
+}

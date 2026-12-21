@@ -34,6 +34,38 @@ describe("vendorModelPath", () => {
     return file
   }
 
+  test("a manual entry that is not in the cache throws with the URL and the cache path, and never fetches", () => {
+    const file = path.join(dir, "manifest-manual.json")
+    const entry = {
+      name: "manual-fixture",
+      mpn: "X",
+      manufacturer: "Y",
+      url: `file://${payload}`,
+      sha256: actual,
+      fetched: "2026-12-20",
+      terms: "none shown",
+      manual: "the maker blocks automated downloads",
+      transform: { offset: [0, 0, 0], rotate: [0, 0, 0], scale: [1, 1, 1] },
+      checks: [],
+      datums: [],
+    }
+    fs.writeFileSync(file, JSON.stringify([entry]))
+    const cacheDir = path.join(dir, "cache-manual")
+    let message = ""
+    try {
+      vendorModelPath("manual-fixture", { manifest: file, cacheDir })
+    } catch (e) {
+      message = e instanceof Error ? e.message : String(e)
+    }
+    expect(message).toContain(`file://${payload}`)
+    expect(message).toContain(path.join(cacheDir, "manual-fixture.download"))
+    expect(message).toContain("by hand")
+    expect(fs.existsSync(path.join(cacheDir, "manual-fixture.download"))).toBe(false)
+    fs.mkdirSync(cacheDir, { recursive: true })
+    fs.copyFileSync(payload, path.join(cacheDir, "manual-fixture.download"))
+    expect(fs.readFileSync(vendorModelPath("manual-fixture", { manifest: file, cacheDir }), "utf8")).toContain("ISO-10303-21")
+  })
+
   test("a checksum mismatch is refused with both hashes and the URL", () => {
     const opts = { manifest: manifest(wrong), cacheDir: path.join(dir, "cache-a") }
     let message = ""

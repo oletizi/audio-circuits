@@ -40,6 +40,8 @@ export interface VendorModel {
   readonly checks: readonly DimCheck[]
   readonly datums: readonly Datum[]
   readonly archive_member?: string
+  /** The manufacturer blocks automated downloads: the owner fetches `url` by hand into the cache; never fetched here. */
+  readonly manual?: string
   /** Why the fetched model is not used. */
   readonly rejected?: string
 }
@@ -108,6 +110,7 @@ function entry(v: unknown, i: number): VendorModel {
   if (!isRecord(t)) throw new Error(`${where}: transform must be an object`)
   const member = optStr(v, "archive_member", where)
   const rejected = optStr(v, "rejected", where)
+  const manual = optStr(v, "manual", where)
   return {
     name: str(v, "name", where),
     mpn: str(v, "mpn", where),
@@ -125,6 +128,7 @@ function entry(v: unknown, i: number): VendorModel {
     datums: list(v["datums"], `${where}: datums`).map((d, j) => datum(d, `${where}: datums[${j}]`)),
     ...(member === undefined ? {} : { archive_member: member }),
     ...(rejected === undefined ? {} : { rejected }),
+    ...(manual === undefined ? {} : { manual }),
   }
 }
 
@@ -176,7 +180,15 @@ export function vendorModelPath(name: string, opts: VendorOptions = {}): string 
   }
   const dir = opts.cacheDir ?? defaultCacheDir()
   const downloaded = path.join(dir, `${e.name}.download`)
-  if (!fs.existsSync(downloaded)) download(e, downloaded)
+  if (!fs.existsSync(downloaded)) {
+    if (e.manual !== undefined) {
+      throw new Error(
+        `"${e.name}" is not in the vendor cache and is never fetched automatically (${e.manual}). ` +
+          `Download ${e.url} by hand and put the file at ${downloaded} (expected sha256 ${e.sha256}).`,
+      )
+    }
+    download(e, downloaded)
+  }
   const actual = sha256File(downloaded)
   if (actual !== e.sha256) {
     throw new Error(
