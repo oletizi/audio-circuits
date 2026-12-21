@@ -30,6 +30,41 @@ export interface ReportMeta {
   rules: EnclosureRules
   /** The enclosure source's drawn-but-not-dimensioned geometry, which the owner is asked to confirm. */
   enclosureOpen: string[]
+  /** The fit re-run on the proposed template, or null when nothing was proposed. */
+  rerun: readonly FitResult[] | null
+  /** Bodies the one-solid STEP for Onshape turned into their bounding box. */
+  boxed: readonly string[]
+  /** Which state the STEP files and the renders show, in words. */
+  stepState: string
+  /** The owner's decisions the part set builds to, with the references each applies to. */
+  decisions: readonly { id: string; owner: string; decides: string; refs: readonly string[] }[]
+}
+
+/** The re-run's count, and every row whose verdict it changed, matched by check and subject. */
+function rerunLines(results: readonly FitResult[], rerun: readonly FitResult[] | null): string[] {
+  if (rerun === null) return []
+  const before = new Map(results.map((r) => [`${r.check}|${r.subject}`, r.verdict]))
+  const moved = rerun.flatMap((r) => {
+    const was = before.get(`${r.check}|${r.subject}`)
+    return was === r.verdict ? [] : [`- check ${r.check} ${cell(r.subject)}: ${was ?? "absent"} → ${r.verdict}`]
+  })
+  const gone = results.filter((r) => !rerun.some((x) => x.check === r.check && x.subject === r.subject)).map((r) => `- check ${r.check} ${cell(r.subject)}: ${r.verdict} → absent`)
+  return [
+    `Re-run on the proposed template: ${countLine(rerun)} A change stands only if no row that did not fail before fails in this re-run, on any line or on none. Rows whose verdict the re-run changed:`,
+    "",
+    ...(moved.length + gone.length === 0 ? ["None."] : [...moved, ...gone]),
+    "",
+  ]
+}
+
+function decisionsRecorded(m: ReportMeta): string[] {
+  if (m.decisions.length === 0) return []
+  return [
+    "### Your decisions this build follows",
+    "",
+    ...m.decisions.map((d) => `- **${d.id}** (${d.refs.join(", ")}): *"${d.owner}"*. ${d.decides}`),
+    "",
+  ]
 }
 
 const VERDICTS: readonly FitResult["verdict"][] = ["pass", "fail", "not run", "no limit", "provisional", "owner decision"]
@@ -81,6 +116,8 @@ function drillSection(m: ReportMeta, results: readonly FitResult[]): string[] {
     "",
     m.proposedTemplate === null ? "Nothing is changed, so no proposed template was written." : `The proposed template, in Tayda's format, is \`${m.proposedTemplate}\`. It is a proposal: the undecided lines in it are the original values, not confirmed ones.`,
     "",
+    ...rerunLines(results, m.rerun),
+    ...decisionsRecorded(m),
     "| line | side | diameter | x | y | decision | what decides it | what would settle it, or is still open | other positions (reported, not chosen) |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...m.drill.map((d) => {
@@ -208,6 +245,8 @@ export function writeReport(results: readonly FitResult[], meta: ReportMeta): st
     `- Part set: ${meta.partSet}`,
     `- Date: ${meta.date}`,
     `- Side-hole origin reading: ${meta.reading}`,
+    `- The STEP files and the renders show ${meta.stepState}.`,
+    `- In the one-solid STEP for Onshape, these bodies are boxed (each is its bounding box, not its shape): ${meta.boxed.length === 0 ? "none" : meta.boxed.join(", ")}.`,
     "",
     ...drillSection(meta, results),
     "## Count",

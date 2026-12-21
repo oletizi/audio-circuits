@@ -7,14 +7,16 @@
  * docs/soundsketch/enclosure/enclosure.json and prints the results as a markdown table, with a
  * count line in which "not run", "no limit", "provisional" and "owner decision" are never
  * counted as passes. Check 1 rows a collision verdict would misreport are rewritten by
- * fit-owner.ts (a pot's anti-rotation tab: an owner decision; a toggle graze: points at the
- * spacing finding).
+ * fit-owner.ts (a toggle graze points at the spacing finding).
+ *
+ * `writeBuildState` writes the assembly in that same build state, so the STEP for Onshape and
+ * the renders show what was measured rather than the jack-centred pose the assembly is built in.
  */
 import fs from "node:fs"
 import path from "node:path"
 import { assemble, TEMPLATE, type Assembly } from "./assemble.ts"
 import { readFootprints, readForkBoard } from "./board.ts"
-import { repoRoot } from "./env.ts"
+import { repoRoot, runCadJson } from "./env.ts"
 import { judge, loadEnclosureRules, measureGeometry, type FitMeasurement, type FitResult } from "./fit.ts"
 import { check1, check3, check4, check5, context } from "./fit-checks.ts"
 import { check2, faceFit } from "./fit-face.ts"
@@ -25,6 +27,22 @@ import { buildMoves, check6, check7, check8, jackClearance, jackPairs, lidPairs,
 import { loadPartSet, type PartSet } from "./part-set.ts"
 import { countLine } from "./report.ts"
 import { parseTaydaTemplate } from "./template.ts"
+
+/** The moves that turn the assembled pose into the build state the checks measure (fit-reach.ts buildMoves). */
+export function buildStateMoves(a: Assembly, set: PartSet): Record<string, [number, number, number]> {
+  const base = context(a, set)
+  return buildMoves({ ...base, fit: faceFit(base) }, a.bodies.map((b) => b.name))
+}
+
+/** Write the assembly in its build state to `out`; returns the moves applied, for the report to state. */
+export function writeBuildState(a: Assembly, set: PartSet, out: string): Record<string, [number, number, number]> {
+  const moves = buildStateMoves(a, set)
+  const file = path.join(path.dirname(out), "build-state-moves.json")
+  fs.writeFileSync(file, JSON.stringify(moves))
+  const r = runCadJson("move_assembly.py", [a.step, file, out])
+  if (typeof r !== "object" || r === null || !("step" in r) || r.step !== out) throw new Error("move_assembly.py did not report writing the build-state STEP; the script and tools/cad/fit-run.ts disagree")
+  return moves
+}
 
 export function measureFit(a: Assembly, set: PartSet): FitMeasurement[] {
   const base = context(a, set)

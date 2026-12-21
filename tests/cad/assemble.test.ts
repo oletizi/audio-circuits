@@ -40,6 +40,7 @@ const PCB = [
 const SET: PartSet = {
   name: "synthetic",
   note: "test",
+  decisions: [],
   board: {
     R1: { model: "kicad-library", source: "kicad" },
     C1: { model: "kicad-library", source: "kicad" },

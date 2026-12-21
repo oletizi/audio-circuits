@@ -22,6 +22,8 @@ export interface ModelEntry {
   readonly file: string
   readonly offset: Vec3
   readonly rotate: Vec3
+  /** KiCad's model scale; [1, 1, 1] when the file omits it (KiCad's own default for the field). */
+  readonly scale: Vec3
   /** Text offsets of the whole `(model ...)` list. */
   readonly start: number
   readonly end: number
@@ -120,6 +122,7 @@ function footprint(l: SList): BoardFootprint {
     file: m.atoms[1]?.value ?? "",
     offset: xyz(m, "offset", `${ref} model offset`),
     rotate: xyz(m, "rotate", `${ref} model rotate`),
+    scale: xyz(m, "scale", `${ref} model scale`),
     start: m.start,
     end: m.end,
   }))

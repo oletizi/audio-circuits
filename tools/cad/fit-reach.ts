@@ -69,8 +69,25 @@ export function jackPairs(c: BaseCtx): [string, string][] {
 export function jackClearanceLimit(c: BaseCtx, model: string): Limit {
   const pin = datumOf(JACK, "pin_len_below")
   if (typeof pin !== "number") throw new Error(pin.missing)
-  const mf = datumOf(model, "mounting_face_height")
-  return { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: ["a5165-general-0.0", "a5165-general-0.0", "tayda-drill-position-side", axisHeightTol(), `pcbway-board-thickness:${c.boardThk}`, "pcbway-hole-position", `iso2768m:${pin}`, ...(typeof mf === "number" ? [`iso2768m:${mf}`] : [])] }
+  // the part's height is the one its rise is taken from (riseOf: seated()); absent, it is MISSING, not zero
+  const h = seated(model).height
+  return {
+    kind: "at least",
+    value_mm: 0,
+    valueSource: "a clearance",
+    stack: ["a5165-general-0.0", "a5165-general-0.0", "tayda-drill-position-side", axisHeightTol(), `pcbway-board-thickness:${c.boardThk}`, "pcbway-hole-position", `iso2768m:${pin}`, ...datumTol(h)],
+    stackMissing: datumGap(h, `${model}'s seated height, which sets its rise to the face`),
+  }
+}
+
+/** The ISO 2768-m tolerance of a datum that is present; nothing for an absent one (datumGap names it). */
+function datumTol(d: Datum): string[] {
+  return typeof d === "number" ? [`iso2768m:${r3(d)}`] : []
+}
+
+/** An absent datum as a MISSING stack contributor, saying what it would have contributed. */
+function datumGap(d: Datum, what: string): string[] {
+  return typeof d === "number" ? [] : [`the tolerance of ${what}: ${d.missing}`]
 }
 
 /** Check 1 clearance rows: each jack to its nearest face part in the build state (pots and toggles raised). */
@@ -80,7 +97,8 @@ export function jackClearance(c: Ctx, g: Geometry): FitMeasurement[] {
   return c.a.pose.fits.map((f) => {
     const near = g.distances.filter((d) => d.a === f.ref && d.b !== LID).sort((x, y) => x.mm - y.mm)[0]
     if (near === undefined) throw new Error(`no jack-to-face-part distance was measured for ${f.ref}`)
-    const model = c.set.board[near.b]?.model ?? ""
+    const model = c.set.board[near.b]?.model
+    if (model === undefined) throw new Error(`${f.ref}'s nearest face part ${near.b} is not a board entry of part set ${c.set.name}`)
     const r = riseOf(c, model)
     return {
       check: 1 as const,
@@ -222,7 +240,9 @@ export function check8(c: Ctx, g: Geometry): FitMeasurement[] {
   for (const s of c.set.stacked) {
     const d = lid.find((x) => x.a === s.name)
     if (d === undefined) throw new Error(`no lid distance was measured for ${s.name}`)
-    const socket = c.set.board[s.on[0] ?? ""]?.model ?? ""
+    const socketRef = s.on[0]
+    const socket = socketRef === undefined ? undefined : c.set.board[socketRef]?.model
+    if (socket === undefined) throw new Error(`stacked ${s.name} names no socket that is a board entry of part set ${c.set.name}`)
     const ins = datumOf(socket, "insulator_height")
     const pins = datumOf(s.model, "pin_len_below")
     rows.push({
@@ -231,7 +251,13 @@ export function check8(c: Ctx, g: Geometry): FitMeasurement[] {
       measured_mm: r3(d.mm),
       unit: "mm",
       note: `least distance between the solids; the module's header strip is not modelled (its thickness is not stated), so it may sit higher off its sockets than modelled, i.e. nearer the lid`,
-      limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: [...base, ...(typeof ins === "number" ? [`iso2768m:${ins}`] : []), ...(typeof pins === "number" ? [`iso2768m:${pins}`] : [])] },
+      limit: {
+        kind: "at least",
+        value_mm: 0,
+        valueSource: "a clearance",
+        stack: [...base, ...datumTol(ins), ...datumTol(pins)],
+        stackMissing: [...datumGap(ins, `${socketRef}'s insulator height`), ...datumGap(pins, `${s.name}'s pin length below its body`)],
+      },
     })
   }
   // the nearest other body, and every other body that touches or enters the lid (distance 0): none

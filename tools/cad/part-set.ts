@@ -18,9 +18,18 @@ export type BoardSource = "generated" | "vendor" | "kicad"
 export type ModelSource = "generated" | "vendor"
 export type PanelSource = "generated" | "vendor" | "panel"
 
+/** An owner decision the set's build follows, with his words verbatim (docs/known-gaps.md holds the entry). */
+export interface BuildDecision {
+  id: string
+  owner: string
+  decides: string
+}
+
 export interface PartSet {
   name: string
-  board: Record<string, { model: string; source: BoardSource }>
+  /** `build`: the owner decision (an id in `decisions`) the part is fitted under, when its model is built to one. */
+  board: Record<string, { model: string; source: BoardSource; build?: string }>
+  decisions: BuildDecision[]
   /** `plus_y_at`: the socket pad the model's +Y end sits over (its orientation), with the document that says so. */
   stacked: { name: string; model: string; source: ModelSource; on: string[]; plus_y_at: { ref: string; pad: string; cite: string } }[]
   /** Board references with nothing to place (wire pads, test points), each with the reason. */
@@ -77,8 +86,13 @@ function parse(file: string): PartSet {
     const e = obj(v, w)
     claim(ref, w)
     const source = oneOf(text(e, "source", w), ["generated", "vendor"], w)
-    board[ref] = { model: text(e, "model", w), source }
+    board[ref] = { model: text(e, "model", w), source, ...(e["build"] === undefined ? {} : { build: text(e, "build", w) }) }
   }
+  const decisions = (r["decisions"] === undefined ? [] : arr(r["decisions"], `${file}: decisions`)).map((v, i) => {
+    const w = `${file}: decisions[${i}]`
+    const e = obj(v, w)
+    return { id: text(e, "id", w), owner: text(e, "owner", w), decides: text(e, "decides", w) }
+  })
   for (const ref of arr(r["kicad"], `${file}: kicad`)) {
     if (typeof ref !== "string") throw new Error(`${file}: kicad must hold reference strings`)
     claim(ref, `${file}: kicad`)
@@ -116,7 +130,26 @@ function parse(file: string): PartSet {
     panel_holes.add(hole)
     return { hole, role: text(e, "role", w), model: text(e, "model", w), source: oneOf(text(e, "source", w), ["generated", "vendor", "panel"], w) }
   })
-  return { name: text(r, "name", file), board, none, stacked, panel, note: text(r, "note", file) }
+  return { name: text(r, "name", file), board, decisions, none, stacked, panel, note: text(r, "note", file) }
+}
+
+/**
+ * A model built to an owner decision (`asBuilt` in generated-parts.ts) is used only where the
+ * entry cites that decision and the set records it with his words; a citation on a model not
+ * built to it is refused too, so the record and the geometry cannot drift apart.
+ */
+function checkBuild(set: PartSet, file: string): void {
+  for (const [ref, e] of Object.entries(set.board)) {
+    const g = e.source === "generated" ? GENERATED.find((m) => m.name === e.model) : undefined
+    const want = g?.asBuilt?.decision
+    if (want !== e.build) {
+      if (want === undefined) throw new Error(`${file}: board.${ref} cites build decision ${e.build ?? "?"}, but ${e.model} is not built to it; remove "build" or use the model that is`)
+      throw new Error(`${file}: board.${ref} uses ${e.model}, which is built to owner decision ${want} (${g?.asBuilt?.change ?? ""}); add "build": "${want}" to the entry, and the decision to "decisions"`)
+    }
+    if (e.build !== undefined && !set.decisions.some((d) => d.id === e.build)) {
+      throw new Error(`${file}: board.${ref} cites ${e.build}, which is not in the set's "decisions"; record it there with the owner's words (docs/known-gaps.md ${e.build})`)
+    }
+  }
 }
 
 function resolveModel(model: string, source: BoardSource | PanelSource, where: string): void {
@@ -139,7 +172,7 @@ function resolveModel(model: string, source: BoardSource | PanelSource, where: s
     throw new Error(`${where}: no vendor model "${model}"; known: ${vendor.map((m) => m.name).join(", ")}. Add it to cad/models/vendor.json or fix the part set.`)
   }
   if (model === ENCLOSURE_MODEL) {
-    throw new Error(`${where}: "${model}" is the enclosure, not a part; the enclosure comes from enclosure.json`)
+    throw new Error(`${where}: "${model}" is the enclosure, not a part; the enclosure comes from cad/enclosures/tayda-125B.json`)
   }
   if (v.rejected !== undefined) {
     throw new Error(`${where}: vendor model "${model}" is rejected (${v.rejected}); use a generated model or another vendor model`)
@@ -173,5 +206,6 @@ export function loadPartSet(file: string, boardRefs: readonly string[], holes: r
     }
     resolveModel(p.model, p.source, `${file}: panel hole ${p.hole}`)
   }
+  checkBuild(set, file)
   return set
 }

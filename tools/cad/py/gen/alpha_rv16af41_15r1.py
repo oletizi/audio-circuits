@@ -15,19 +15,21 @@ EXACT (stated by the datasheet):
   [A] p.3, RV16AF-41 outline: seating plane to bushing mounting face 10.7; shaft axis to
       terminal row 16; lead tail 5 beyond the seating plane; lead thickness 0.5; terminal
       pitch 5; can diameter 16.5, 9.1 deep behind the mounting face; bushing M7x0.75, 6.5
-      long; anti-rotation tab 7.8 from the axis, 1.2 x 2.8 in section, on the axis's centre
-      line at 90 degrees to the terminal row (front view; the mounting hole detail puts its
-      Ø3 hole there too).
+      long.
   [A] p.6, R1 shaft type, order code 15R1: shaft diameter 6.35, length L = 15 from the
       mounting face.
 APPROXIMATE (cosmetic or not stated):
   lug width 2.0 and pin width 0.8 (fits the 1.2 hole); the height at which the lugs
-  leave the can (3.1 behind the face, scaled off the p.3 side view); the tab's
-  protrusion (1.2); the Ø17 frame plate, whose 1.0 thickness is not stated.
+  leave the can (3.1 behind the face, scaled off the p.3 side view); the Ø17 frame plate,
+  whose 1.0 thickness is not stated.
 OMITTED:
   thread, shaft chamfer C0.5, knurl, the nut and washer (datums only: [B] p.2 gives
   nut 1.8 thick, 10 across flats, washer 0.4 thick, Ø12; drawn for the -10 type, the -41
   sheet shows no hardware), the can's rear embossing, the resistance-element detail.
+  The anti-rotation tab ([A] p.3: 7.8 from the axis, 1.2 x 2.8): the owner removes it before
+  fitting (docs/known-gaps.md G351, 2026-12-20: "I'll remove the pot alignment tabs. dont
+  worry about them"), so this is the pot as built; tools/cad/generated-parts.ts records the
+  decision as `asBuilt`, and a part set may use the model only by citing it.
 """
 import argparse
 import json
@@ -45,13 +47,10 @@ BUSH_D = 7.0
 BUSH_L = 6.5
 SHAFT_D = 6.35
 SHAFT_L = 15.0
-TAB_R = 7.8
-TAB_W, TAB_H = 1.2, 2.8
 
 LUG_W = 2.0
 PIN_W = 0.8
 LUG_Z = D_MOUNT - 3.1
-TAB_PROUD = 1.2
 FRAME_D = 17.0
 FRAME_T = 1.0
 
@@ -72,7 +71,6 @@ model = cyl(BODY_D, D_MOUNT - BODY_DEPTH, D_MOUNT)
 model = model.union(cyl(FRAME_D, D_MOUNT - FRAME_T, D_MOUNT))
 model = model.union(cyl(BUSH_D, D_MOUNT, D_MOUNT + BUSH_L))
 model = model.union(cyl(SHAFT_D, D_MOUNT + BUSH_L, D_MOUNT + SHAFT_L))
-model = model.union(box(-TAB_R - TAB_W / 2, -TAB_R + TAB_W / 2, -TAB_H / 2, TAB_H / 2, D_MOUNT, D_MOUNT + TAB_PROUD))
 for x in (-PITCH, 0.0, PITCH):
     model = model.union(box(x - LUG_W / 2, x + LUG_W / 2, -H_ROW - LEAD_T / 2, -(BODY_D / 2 - 1.0), LUG_Z - LEAD_T, LUG_Z))
     model = model.union(box(x - LUG_W / 2, x + LUG_W / 2, -H_ROW - LEAD_T / 2, -H_ROW + LEAD_T / 2, 0.0, LUG_Z))

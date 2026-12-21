@@ -19,21 +19,37 @@ function boardRefs(): string[] {
 
 const holes = parseTaydaTemplate(fs.readFileSync(TEMPLATE, "utf8"))
 
+function isRec(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v)
+}
+
+/** The object itself (narrowed, not copied, so an edit lands in the fixture). */
+function rec(v: unknown, what: string): Record<string, unknown> {
+  if (!isRec(v)) throw new Error(`test fixture: ${what} is not an object in ${SET}`)
+  return v
+}
+
+function list(v: unknown, what: string): unknown[] {
+  if (!Array.isArray(v)) throw new Error(`test fixture: ${what} is not an array in ${SET}`)
+  return v
+}
+
 function variant(edit: (s: Record<string, unknown>) => void): string {
-  const s: Record<string, unknown> = JSON.parse(fs.readFileSync(SET, "utf8"))
+  const s = rec(JSON.parse(fs.readFileSync(SET, "utf8")), "the part set")
   edit(s)
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "partset-")), "set.json")
   fs.writeFileSync(f, JSON.stringify(s))
   return f
 }
 
-function board(s: Record<string, unknown>): Record<string, unknown> {
-  return s["board"] as Record<string, unknown>
-}
+const board = (s: Record<string, unknown>): Record<string, unknown> => rec(s["board"], "board")
+const panel = (s: Record<string, unknown>, i: number): Record<string, unknown> => rec(list(s["panel"], "panel")[i], `panel[${i}]`)
+const stacked = (s: Record<string, unknown>): Record<string, unknown> => rec(list(s["stacked"], "stacked")[0], "stacked[0]")
+const kicad = (s: Record<string, unknown>): unknown[] => list(s["kicad"], "kicad")
 
 describe("part sets", () => {
   test("refuses a board ref the board does not have", () => {
-    const f = variant((s) => { board(s)["POT99"] = { model: "alpha-rv16af41-15r1", source: "generated" } })
+    const f = variant((s) => { board(s)["POT99"] = { model: "alpha-rv16af41-15r1", source: "generated", build: "G351" } })
     expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/POT99.*not on the board/)
   })
 
@@ -43,7 +59,7 @@ describe("part sets", () => {
   })
 
   test("refuses a template hole index that does not exist", () => {
-    const f = variant((s) => { (s["panel"] as { hole: number }[])[0].hole = 99 })
+    const f = variant((s) => { panel(s, 0)["hole"] = 99 })
     expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/panel hole 99/)
   })
 
@@ -55,29 +71,29 @@ describe("part sets", () => {
   })
 
   test("refuses a stacked module on a ref the set does not carry", () => {
-    const f = variant((s) => { (s["stacked"] as { on: string[] }[])[0].on = ["J99"] })
+    const f = variant((s) => { stacked(s)["on"] = ["J99"] })
     expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/J99/)
   })
 
   test("refuses a set that leaves a board ref unaccounted for, naming it", () => {
-    const f = variant((s) => { (s["kicad"] as string[]).pop() })
+    const f = variant((s) => { kicad(s).pop() })
     expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/unaccounted.*U7/)
   })
 
   test("refuses a ref listed twice", () => {
-    const f = variant((s) => { (s["kicad"] as string[]).push("POT1") })
+    const f = variant((s) => { kicad(s).push("POT1") })
     expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/POT1.*more than once/)
   })
 
   test("refuses a none entry with no reason, and a kicad or none ref not on the board", () => {
-    const noReason = variant((s) => { (s["none"] as { reason: string }[])[0].reason = "" })
+    const noReason = variant((s) => { rec(list(s["none"], "none")[0], "none[0]")["reason"] = "" })
     expect(() => loadPartSet(noReason, boardRefs(), holes)).toThrow(/reason/)
-    const ghost = variant((s) => { (s["kicad"] as string[]).push("R99") })
+    const ghost = variant((s) => { kicad(s).push("R99") })
     expect(() => loadPartSet(ghost, boardRefs(), holes)).toThrow(/R99.*not on the board/)
   })
 
   test("refuses a panel hole listed twice", () => {
-    const f = variant((s) => { const p = s["panel"] as { hole: number }[]; p[1].hole = p[0].hole })
+    const f = variant((s) => { panel(s, 1)["hole"] = panel(s, 0)["hole"] })
     expect(() => loadPartSet(f, boardRefs(), holes)).toThrow(/panel hole 6.*more than once/)
   })
 
@@ -104,10 +120,25 @@ describe("part sets", () => {
   })
 
   test("refuses a stacked module with no orientation, or one oriented by a pad not on its sockets", () => {
-    const stackedOf = (s: Record<string, unknown>): Record<string, unknown>[] => s["stacked"] as Record<string, unknown>[]
-    const none = variant((s) => { delete stackedOf(s)[0]?.["plus_y_at"] })
+    const none = variant((s) => { delete stacked(s)["plus_y_at"] })
     expect(() => loadPartSet(none, boardRefs(), holes)).toThrow(/plus_y_at/)
-    const elsewhere = variant((s) => { const e = stackedOf(s)[0]; if (e !== undefined) e["plus_y_at"] = { ref: "POT1", pad: "1", cite: "x" } })
+    const elsewhere = variant((s) => { stacked(s)["plus_y_at"] = { ref: "POT1", pad: "1", cite: "x" } })
     expect(() => loadPartSet(elsewhere, boardRefs(), holes)).toThrow(/plus_y_at names POT1/)
+  })
+
+  test("G351: the pots are built without their tab only under the owner's recorded decision, quoted", () => {
+    const set = loadPartSet(SET, boardRefs(), holes)
+    expect(set.board["POT1"]?.build).toBe("G351")
+    const g351 = set.decisions.find((d) => d.id === "G351")
+    expect(g351?.owner).toBe("I'll remove the pot alignment tabs. dont worry about them")
+    // a model built to an owner decision is refused where the set does not cite it
+    const uncited = variant((s) => { board(s)["POT1"] = { model: "alpha-rv16af41-15r1", source: "generated" } })
+    expect(() => loadPartSet(uncited, boardRefs(), holes)).toThrow(/POT1.*G351/)
+    // and a cited decision the set does not record is refused
+    const unrecorded = variant((s) => { s["decisions"] = [] })
+    expect(() => loadPartSet(unrecorded, boardRefs(), holes)).toThrow(/G351.*decisions/)
+    // a decision cited on a model that is not built to it is refused
+    const stray = variant((s) => { board(s)["SW1"] = { model: "dailywell-1ms3t2b1m1", source: "generated", build: "G351" } })
+    expect(() => loadPartSet(stray, boardRefs(), holes)).toThrow(/SW1.*G351/)
   })
 })

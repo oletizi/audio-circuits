@@ -143,6 +143,65 @@ export function bushing(model: string): { d: number; source: string; stack: stri
   return { d: nom, source: `bushing ${nom} nominal (${datumCite(model, "bushing_dia")}); its thread limits are tolerance ${model}-bushing-thread`, stack: [`${model}-bushing-thread`] }
 }
 
+type Cover = { d: number; source: string } | { missing: string }
+type Inner = { d: number; source: string; stack: string[] } | { missing: string }
+
+/**
+ * Check 3's upper bound on a hole: whatever clamps over it (washer, nut, ferrule head) must still
+ * cover it with the part pushed to one side. The bushing can sit (drilled - bushing) / 2 off the
+ * hole's centre, so the hole's far edge is (drilled - bushing / 2) from the bushing's axis, and the
+ * cover's radius must exceed that. Either diameter absent: the row is not run, naming it.
+ */
+export function coverRow(subject: string, line: number, drilled: number, cover: Cover, inner: Inner): FitMeasurement {
+  const base = { check: 3 as const, subject, unit: "mm" as const, hole: line }
+  if ("missing" in cover) return { ...base, measured_mm: null, note: "an oversized hole is bounded by what clamps over it", notRun: cover.missing }
+  if ("missing" in inner) return { ...base, measured_mm: null, note: "an oversized hole is bounded by what clamps over it", notRun: inner.missing }
+  return {
+    ...base,
+    measured_mm: r3(cover.d / 2 - (drilled - inner.d / 2)),
+    note: `cover margin: half of ${cover.source} minus the far edge of the ${drilled} hole from the axis of ${inner.source} pushed to one side (${r3(drilled - inner.d / 2)})`,
+    limit: { kind: "at least", value_mm: 0, valueSource: `${cover.source} must cover the hole`, stack: ["tayda-drill-diameter", ...inner.stack] },
+  }
+}
+
+/** The cover a face part's own hardware gives its hole: the washer's outer diameter, else the nut's across-flats (its narrowest). */
+function clampCover(ref: string, model: string, line: number, drilled: number): FitMeasurement {
+  const washer = datumOf(model, "washer_od")
+  const flats = datumOf(model, "nut_across_flats")
+  const cover: Cover = typeof washer === "number"
+    ? { d: washer, source: `the washer Ø${washer} (${datumCite(model, "washer_od")})` }
+    : typeof flats === "number"
+      ? { d: flats, source: `the nut's ${flats} across flats (${datumCite(model, "nut_across_flats")})` }
+      : { missing: `${model} records neither washer_od nor nut_across_flats, so what covers an oversized hole is not known` }
+  // the smallest the bushing can be pushes it farthest off the hole's centre
+  const min = datumOf(model, "bushing_major_min")
+  const inner: Inner = typeof min === "number" ? { d: min, source: `the bushing at its thread class's minimum major diameter ${min} (${datumCite(model, "bushing_major_min")})`, stack: [] } : bushing(model)
+  const what = typeof washer === "number" ? "washer" : "nut"
+  return coverRow(`${ref} ${what} covers hole ${line}`, line, drilled, cover, inner)
+}
+
+/**
+ * A face part whose maker states its panel hole with a tolerance: the drilled hole against that
+ * hole's upper limit (the lower side is the bushing row's). No diameter is proposed from it: the
+ * proposal takes only a panel part's stated need (drill.ts), and the report shows this row for the
+ * owner to weigh against the play the hole gives (check 2).
+ */
+function makerHole(ref: string, model: string, line: number, drilled: number): FitMeasurement | null {
+  const d = datumOf(model, "mounting_hole_dia")
+  if (typeof d !== "number") return null
+  const plus = datumOf(model, "mounting_hole_plus")
+  if (typeof plus !== "number") throw new Error(`${model} states mounting_hole_dia but not its upper tolerance mounting_hole_plus: ${plus.missing}`)
+  return {
+    check: 3,
+    subject: `${ref} hole ${line} against the maker's stated mounting hole`,
+    measured_mm: r3(drilled - d),
+    unit: "mm",
+    hole: line,
+    note: `the ${drilled} drilled minus the maker's Ø${d}; no diameter is proposed from this row (a smaller hole leaves less of the play check 2 measures)`,
+    limit: { kind: "at most", value_mm: plus, valueSource: `${datumCite(model, "mounting_hole_dia")}`, stack: ["tayda-drill-diameter"] },
+  }
+}
+
 /** Check 1: overlaps in the build state, and the overlap's template hole only when the other body is the drilled enclosure. */
 export function check1(c: Ctx, g: Geometry): FitMeasurement[] {
   return overlapRows(g).map((r) => {
@@ -192,6 +251,9 @@ export function check3(c: Ctx): FitMeasurement[] {
       note: `diametral clearance: drilled ${h.dia} minus ${b.source}; Tayda adds no allowance unless the box is powder coated (then +0.4 on every diameter, drilled before coating)`,
       limit: { kind: "at least", value_mm: 0, valueSource: "the bushing must pass the hole", stack: ["tayda-drill-diameter", ...b.stack] },
     })
+    rows.push(clampCover(p.ref, p.model, p.line, h.dia))
+    const stated = makerHole(p.ref, p.model, p.line, h.dia)
+    if (stated !== null) rows.push(stated)
   }
   for (const f of c.a.pose.fits) {
     const h = hole(c, f.hole)
@@ -207,6 +269,10 @@ export function check3(c: Ctx): FitMeasurement[] {
       note: `drilled ${h.dia}; Neutrik's rear panel cut-out is ${cut} (${datumCite(JACK, "hole_dia_recommended")}), so the template's hole is ${r3(h.dia - cut)} larger; whether the ferrule head still covers it needs the head diameter, which is not recorded`,
       limit: typeof shank === "number" ? { kind: "at least", value_mm: 0, valueSource: "ferrule shank must pass the hole", stack: ["tayda-drill-diameter"] } : null,
     }, shank))
+    // the upper bound: the ferrule head must cover the hole
+    const head = datumOf(JACK, "ferrule_head_dia")
+    const inner = typeof shank === "number" ? { d: shank, source: `the ferrule shank ${shank} (${datumCite(JACK, "ferrule_shank_dia")})`, stack: [`iso2768m:${shank}`] } : shank
+    rows.push(coverRow(`${f.ref} ferrule head covers hole ${f.hole}`, f.hole, h.dia, typeof head === "number" ? { d: head, source: `the ferrule head Ø${head} (${datumCite(JACK, "ferrule_head_dia")})` } : head, inner))
   }
   for (const p of c.set.panel) {
     const h = hole(c, p.hole)
@@ -225,8 +291,17 @@ export function check3(c: Ctx): FitMeasurement[] {
         limit: { kind: "at most", value_mm: 0, valueSource: `${part.tayda} needs ${need.mm} (${need.cite})`, stack: ["tayda-drill-diameter"] },
         proposeDia: { mm: need.mm, cite: need.cite },
       })
+      // the upper bound: the part states its hole with no upper tolerance, and nothing that would cover an oversized hole is recorded
+      rows.push({
+        ...base,
+        subject: `${p.role} oversize in hole ${p.hole}`,
+        measured_mm: r3(h.dia - need.mm),
+        note: `excess: the ${h.dia} drilled minus the ${need.mm} the part states; an oversized hole is bounded by whatever clamps over it`,
+        limit: { kind: "at most", value_mm: null, valueSource: "", valueMissing: `${part.tayda} states its hole as ${need.mm} with no upper tolerance, and the outer diameter of whatever clamps over the hole (flange, nut) is not recorded; missing: ${part.missing}`, stack: ["tayda-drill-diameter"] },
+      })
     } else if (thread !== undefined) {
       rows.push({ ...base, measured_mm: r3(h.dia - thread.mm), note: `drilled ${h.dia} against a ${thread.mm} thread (no thread class is stated, so its major diameter takes ISO 2768-m)`, limit: { kind: "at least", value_mm: 0, valueSource: `${part.tayda} thread ${thread.mm} (${thread.cite}) must pass the hole`, stack: ["tayda-drill-diameter", `iso2768m:${thread.mm}`] } })
+      rows.push({ ...base, subject: `${p.role} nut covers hole ${p.hole}`, measured_mm: null, note: "an oversized hole is bounded by the nut that clamps over it", notRun: `${part.tayda}: the nut's across-flats or the washer's outer diameter is not recorded; missing: ${part.missing}` })
     } else {
       rows.push({ ...base, measured_mm: null, note: "", notRun: `${part.tayda} states no hole, cut-out or thread diameter; missing: ${part.missing}` })
     }

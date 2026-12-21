@@ -5,11 +5,12 @@
  * 2. propose a template (tools/cad/drill.ts): a diameter changes only where a check fails and the
  *    part states the hole it needs; re-assemble and re-check on the proposal, and keep a change
  *    only where the re-run clears it;
- * 3. write the report, the assembly STEP, its one-solid-per-body twin for Onshape, the renders
- *    and their contact sheet.
+ * 3. write the report, the assembly STEP in the build state the checks measured, its
+ *    one-solid-per-body twin for Onshape, the renders and their contact sheet.
  *
- * Outputs, under build/soundsketch-enclosure/<set>/: soundsketch-125B.step,
- * soundsketch-125B-simple.step, tayda-125B-soundsketch-proposed.txt, fit-report.md,
+ * Outputs, under build/soundsketch-enclosure/<set>/: soundsketch-125B.step (the assembled,
+ * jack-centred pose), soundsketch-125B-build-state.step, soundsketch-125B-simple.step (from the
+ * build state), tayda-125B-soundsketch-proposed.txt, fit-report.md,
  * contact-sheet.png (and views/). With `--publish`, the report and the proposed template are also
  * copied to their committed places: docs/soundsketch/enclosure/fit-report-<set>.md and
  * docs/soundsketch/drill/tayda-125B-soundsketch-proposed-<set>.txt.
@@ -25,7 +26,8 @@ import { decideDrill, proposals, proposedTemplate } from "../cad/drill.ts"
 import { defaultEnclosureSpecPath, loadEnclosureSpec } from "../cad/enclosure.ts"
 import { repoRoot } from "../cad/env.ts"
 import { judge, loadEnclosureRules, type FitResult } from "../cad/fit.ts"
-import { measureFit } from "../cad/fit-run.ts"
+import { r3 } from "../cad/fit-checks.ts"
+import { measureFit, writeBuildState } from "../cad/fit-run.ts"
 import { GENERATED } from "../cad/generated.ts"
 import { loadPartSet, type PartSet } from "../cad/part-set.ts"
 import { renderSheet } from "../cad/render.ts"
@@ -101,6 +103,19 @@ function main(argv: readonly string[]): void {
   if (changed.length > 0) fs.writeFileSync(proposedFile, decided)
   else if (fs.existsSync(proposedFile)) fs.rmSync(proposedFile)
 
+  // the STEP for Onshape and the renders are in the build state the checks measured, not the
+  // jack-centred pose the assembly is built in
+  const built = path.join(out, "soundsketch-125B-build-state.step")
+  const moves = writeBuildState(a, set, built)
+  const t = a.bodies.find((b) => moves[b.name] !== undefined)
+  const offset = t === undefined ? null : moves[t.name]
+  if (offset === null || offset === undefined) throw new Error("the build state moved no body; buildMoves and the assembly disagree")
+  const raised = Object.entries(moves).filter(([, v]) => v[2] > 0).map(([n, v]) => `${n} ${r3(v[2])}`)
+  const stepState = `the build state the checks measured: every board-borne body moved by the face-part fit (X ${r3(offset[0])}, Y ${r3(offset[1])} from the jack-centred pose), and the pots and toggles raised to the face (${raised.join(", ")} mm); \`${rel(built)}\` and its one-solid twin, under build/ (not committed)`
+  const simple = path.join(out, "soundsketch-125B-simple.step")
+  const boxed = simpleAssembly(built, simple)
+  const sheet = renderSheet(built, out, `SoundSketch in its 125B: part set ${set.name}`, `fork ${a.forkCommit.slice(0, 12)}, template ${TEMPLATE}, build state, rendered ${today()}`)
+
   const spec = loadEnclosureSpec(defaultEnclosureSpecPath())
   const report = writeReport(results, {
     partSet: set.name,
@@ -115,12 +130,12 @@ function main(argv: readonly string[]): void {
     proposedTemplate: changed.length === 0 ? null : rel(publish ? publishedTemplate : proposedFile),
     rules,
     enclosureOpen: [...spec.not_dimensioned],
+    rerun,
+    boxed,
+    stepState,
+    decisions: set.decisions.map((d) => ({ ...d, refs: Object.entries(set.board).filter(([, e]) => e.build === d.id).map(([r]) => r) })),
   })
   fs.writeFileSync(path.join(out, "fit-report.md"), report)
-
-  const simple = path.join(out, "soundsketch-125B-simple.step")
-  const boxed = simpleAssembly(a.step, simple)
-  const sheet = renderSheet(a.step, out, `SoundSketch in its 125B: part set ${set.name}`, `fork ${a.forkCommit.slice(0, 12)}, template ${TEMPLATE}, rendered ${today()}`)
 
   if (publish) {
     const docReport = path.join(repoRoot(), "docs", "soundsketch", "enclosure", `fit-report-${set.name}.md`)
@@ -130,7 +145,7 @@ function main(argv: readonly string[]): void {
     console.log(`published ${rel(docReport)}${changed.length > 0 ? ` and ${rel(publishedTemplate)}` : ""}`)
   }
   console.log(`drill template: ${drill.map((d) => `${d.hole.line} ${d.status}${d.newDia === undefined ? "" : ` ${d.hole.dia}->${d.newDia}`}`).join(", ")}`)
-  console.log(`wrote ${rel(a.step)}, ${rel(simple)} (boxed: ${boxed.join(", ") || "none"}), ${rel(path.join(out, "fit-report.md"))}, ${rel(sheet.sheet)}${changed.length > 0 ? `, ${rel(proposedFile)}` : ""}`)
+  console.log(`wrote ${rel(a.step)} (assembled pose), ${rel(built)} (build state), ${rel(simple)} (boxed: ${boxed.join(", ") || "none"}), ${rel(path.join(out, "fit-report.md"))}, ${rel(sheet.sheet)}${changed.length > 0 ? `, ${rel(proposedFile)}` : ""}`)
   console.log(`took ${Math.round((Date.now() - started) / 1000)} s`)
 }
 

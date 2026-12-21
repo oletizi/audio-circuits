@@ -94,7 +94,7 @@ export function applyModels(pcbText: string, set: PartSet, opts: ApplyOptions): 
       for (const m of fp.models) {
         const r = resolveKicadModel(m.file, opts.modelDir)
         if ("missing" in r) unmodelled.push(`${fp.ref}: ${r.missing}`)
-        else kept.push(modelText(r.path, { offset: m.offset, rotate: m.rotate, scale: [1, 1, 1] }))
+        else kept.push(modelText(r.path, { offset: m.offset, rotate: m.rotate, scale: m.scale }))
       }
       if (kept.length > 0) edits.push({ start: close, end: close, text: kept.join("") })
       continue

@@ -29,6 +29,12 @@ export interface GeneratedModel {
   readonly generator: string
   /** Extra generator arguments after the output path. */
   readonly args: readonly string[]
+  /**
+   * The model is of the part as fitted after an owner-decided change (a G<n> entry in
+   * docs/known-gaps.md), not as sold. A part set may use it only by citing that decision
+   * (part-set.ts), so the change is never a silent default.
+   */
+  readonly asBuilt?: { readonly decision: string; readonly change: string }
   readonly exact: readonly string[]
   readonly approximate: readonly string[]
   readonly omitted: readonly string[]

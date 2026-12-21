@@ -1,30 +1,43 @@
 {
   "name": "digikey",
   "note": "The Digi-Key order as ordered (docs/soundsketch/bom/order-5/digikey.csv for the electronics; tayda.csv and hand-built-parts.csv for the panel parts). Every board reference is accounted for: listed in board with a model, listed in kicad (the SMD parts, which keep KiCad's own library model), or listed in none with a reason (wire pads). The footswitches are panel entries. Recorded as ordered: the template drills LED holes (lines 9, 10) at 6.0 mm but A-660 needs 7.7 mm, and drills the DC jack hole (line 14) at 8.1 mm but A-2237 needs a 12 mm cutout; the fit checks report these, this file does not.",
+  "decisions": [
+    {
+      "id": "G351",
+      "owner": "I'll remove the pot alignment tabs. dont worry about them",
+      "decides": "Owner decision, 2026-12-20 (docs/known-gaps.md G351), answering the fit report's pot-tab question: the Alpha pots are fitted with their anti-rotation tabs removed, so the pot model has no tab and the drill template needs no tab holes. It settles none of the pot lines' other open items (finding F1, the face drilling against the pots' play, the jack-pin clearance to POT1 and POT3)."
+    }
+  ],
   "board": {
     "POT1": {
       "model": "alpha-rv16af41-15r1",
-      "source": "generated"
+      "source": "generated",
+      "build": "G351"
     },
     "POT2": {
       "model": "alpha-rv16af41-15r1",
-      "source": "generated"
+      "source": "generated",
+      "build": "G351"
     },
     "POT3": {
       "model": "alpha-rv16af41-15r1",
-      "source": "generated"
+      "source": "generated",
+      "build": "G351"
     },
     "POT4": {
       "model": "alpha-rv16af41-15r1",
-      "source": "generated"
+      "source": "generated",
+      "build": "G351"
     },
     "POT5": {
       "model": "alpha-rv16af41-15r1",
-      "source": "generated"
+      "source": "generated",
+      "build": "G351"
     },
     "POT6": {
       "model": "alpha-rv16af41-15r1",
-      "source": "generated"
+      "source": "generated",
+      "build": "G351"
     },
     "SW1": {
       "model": "dailywell-1ms3t2b1m1",

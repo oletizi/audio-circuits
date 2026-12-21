@@ -241,21 +241,30 @@ describe("the fit checks on the Digi-Key part set", () => {
       expect(toggles?.verdict).toBe("no limit")
       // the toggles' graze on the face points at the spacing finding
       for (const s of ["SW1 x enclosure-body", "SW2 x enclosure-body", "SW3 x enclosure-body"]) expect(row(s).note).toContain("template spacing")
-      // the pots' anti-rotation tab meets the face: an owner decision, not a collision on a hole that is fine
-      for (const p of ["POT1", "POT2", "POT3", "POT4", "POT5", "POT6"]) {
-        const r = row(`${p} x enclosure-body`)
-        expect(r.verdict).toBe("owner decision")
-        expect(r.subject).toContain("anti-rotation tab")
-        expect(r.hole).toBe(a.faceHoles[p])
-        expect(r.options?.length).toBeGreaterThanOrEqual(3)
-        expect(r.limitSource).toContain("Ø3")
-        expect(r.limitSource).toMatch(/4\.2 to 3 /)
-        // the tab hole's place against the side wall, stated for each pot
-        expect(r.limitSource).toMatch(/(inside|past) the side wall's inner face/)
-        expect(r.note).toContain("static.rapidonline.com")
-        expect(r.note).toMatch(/angle .*stated by the datasheet/)
-        expect(r.note).toContain("tab protrusion: MODELLED, not stated")
+      // G351: the pots are fitted with their anti-rotation tab removed, so no tab meets the face and no tab question is asked
+      expect(results.filter((r) => r.verdict === "owner decision")).toEqual([])
+      expect(results.some((r) => r.subject.includes("anti-rotation tab"))).toBe(false)
+      // check 3 bounds an oversized hole too: the pot's washer still covers its hole with the bushing pushed to one side
+      const cover = row("POT1 washer covers hole 3")
+      expect(cover.measured_mm ?? -1).toBeGreaterThan(0)
+      expect(cover.limitSource).toContain("Ø12")
+      expect(cover.verdict).not.toBe("pass")
+      const toggleCover = row("SW1 nut covers hole 11")
+      expect(toggleCover.measured_mm ?? -1).toBeGreaterThan(0)
+      expect(toggleCover.missing).toEqual(["tayda-drill-diameter"])
+      // the maker's own stated hole, Ø7.5 +0.2/-0, against the 8.0 drilled: reported, not proposed from
+      const maker = row("POT1 hole 3 against the maker's stated mounting hole")
+      expect(maker.verdict).toBe("fail")
+      expect(maker.proposeDia).toBeUndefined()
+      // a part with no published upper bound on its hole is not run on the oversize, never passed
+      for (const s of ["LED1 bezel (order-5/tayda.csv A-660) oversize in hole 9", "DC power jack (hand-built-parts.csv A-2237) oversize in hole 14", "J4 ferrule head covers hole 15"]) {
+        expect(row(s).verdict).toBe("not run")
       }
+      // the jack clearance stack carries the face part's own height tolerance, or names it missing
+      const sw3 = results.find((r) => r.check === 1 && r.subject.includes("(SW3)"))
+      if (sw3 === undefined) throw new Error("no jack clearance row against SW3")
+      expect(sw3.limitSource).toMatch(/iso2768m:\d|MISSING/)
+      expect(sw3.limitSource.split("iso2768m").length).toBeGreaterThan(2)
       // the jack rows carry side drilling and the offset the face parts impose
       expect(row("J4 axis to hole 15").limitSource).toContain("tayda-drill-position-side")
       expect(row("J4 axis to hole 15").note).toContain("face-part fit")

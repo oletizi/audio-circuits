@@ -186,16 +186,18 @@ export function decideDrill(holes: readonly TemplateHole[], results: readonly Fi
   if (props.length > 0 && rerun === null) throw new Error("diameters were proposed but the fit was not re-run on the proposed template; a change is only made when the re-run shows it clears its row")
   const placed = placeRows(results).byLine
   const placedAfter = rerun === null ? new Map<number, FitResult[]>() : placeRows(rerun).byLine
+  // the proposals are re-run together, so a new fail anywhere in the re-run (any line, or a row on
+  // no line) cannot be laid at one change's door: it holds every change back
+  const failedBefore = new Set(results.filter((r) => r.verdict === "fail").map(key))
+  const newFails = (rerun ?? []).filter((r) => r.verdict === "fail" && !failedBefore.has(key(r)))
   return holes.map((h) => {
     const rows = placed.get(h.line) ?? []
     const alternatives = [...new Set(rows.flatMap((r) => (r.altPosition === undefined ? [] : [`(${r.altPosition.x}, ${r.altPosition.y}) if ${r.altPosition.reading}`])))]
     const p = props.find((x) => x.line === h.line)
     if (p !== undefined && rerun !== null) {
       const after = placedAfter.get(h.line) ?? []
-      const failedBefore = new Set(rows.filter((r) => r.verdict === "fail").map(key))
       const proposer = after.find((r) => r.check === 3 && r.subject === p.subject)
-      const newFails = after.filter((r) => r.verdict === "fail" && !failedBefore.has(key(r)))
-      const before = rows.find((r) => r.subject === p.subject)
+      const before = rows.find((r) => r.check === 3 && r.subject === p.subject)
       if (proposer !== undefined && before !== undefined && cleared(proposer) && newFails.length === 0) {
         const residual = proposer.verdict === "not run" ? ` (R21: the only thing missing is Tayda's drilled-diameter tolerance, ${R21_MISSING}, which no hole can be checked against; "changed" is not a pass)` : ""
         // a clearance behind the hole that could not be measured is named: the new size is checked, the room behind it is not
@@ -215,7 +217,7 @@ export function decideDrill(holes: readonly TemplateHole[], results: readonly Fi
           ? `the re-run still fails it (${rowPhrase(proposer)})`
           : !cleared(proposer)
             ? `the re-run leaves it ${rowPhrase(proposer)}, which R21 does not accept as cleared`
-            : `the re-run fails other rows on the line: ${newFails.map(rowPhrase).join("; ")}`
+            : `the re-run of the whole proposal fails rows that passed before: ${newFails.map(rowPhrase).join("; ")}`
       return { hole: h, status: "undecided", decidedBy: rows.map(rowPhrase), settle: [`${dia(p.mm)} was proposed from ${p.cite}, but ${why}`, ...settleItems(rows)], alternatives }
     }
     if (rows.length > 0 && rows.every((r) => r.verdict === "pass")) return { hole: h, status: "kept", decidedBy: rows.map(rowPhrase), settle: [], alternatives }

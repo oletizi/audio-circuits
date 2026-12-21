@@ -41,6 +41,10 @@ function meta(over: Partial<ReportMeta> = {}): ReportMeta {
     proposedTemplate: null,
     rules: RULES,
     enclosureOpen: ["outer wall draft: drawn, not dimensioned"],
+    rerun: null,
+    boxed: [],
+    stepState: "the build state",
+    decisions: [],
     ...over,
   }
 }
@@ -133,6 +137,46 @@ describe("the drill-template decisions", () => {
     const spacing: FitMeasurement = { check: 2, subject: "template spacing: holes 1 from holes 2", measured_mm: 0.2, unit: "mm", hole: 1, holes: [1, 2], note: "", limit: null }
     const placed = placeRows(rows([spacing]))
     expect(placed.byLine.get(2)?.length).toBe(1)
+  })
+
+  test("a change stands only if the whole re-run has no new fail: on another line, or on no line", () => {
+    const before = rows([ledShort(1.7), passRow])
+    const otherLine: FitMeasurement = { ...passRow, measured_mm: 1 }
+    const another = decideDrill(HOLES, before, rows([ledShort(0), otherLine]))
+    expect(another[1]?.status).toBe("undecided")
+    expect(another[1]?.settle.join(" ")).toContain("POT1 thread beyond the face")
+    const nowhere: FitMeasurement = { check: 8, subject: "daisy-seed to the lid's inner face", measured_mm: -1, unit: "mm", note: "", limit: { kind: "at least", value_mm: 0, valueSource: "a clearance", stack: [] } }
+    expect(decideDrill(HOLES, before, rows([ledShort(0), passRow, nowhere]))[1]?.status).toBe("undecided")
+    expect(decideDrill(HOLES, before, rows([ledShort(0), passRow]))[1]?.status).toBe("changed")
+  })
+
+  test("the report carries the re-run's count and every row whose verdict it changed", () => {
+    const before = rows([ledShort(1.7), passRow])
+    const rerun = rows([ledShort(0), passRow])
+    const md = writeReport(before, meta({ drill: decideDrill(HOLES, before, rerun), rerun }))
+    const drill = md.slice(md.indexOf("## Drill template"), md.indexOf("## Count"))
+    expect(drill).toContain("Re-run on the proposed template: 2 rows: 2 pass, 0 fail")
+    expect(drill).not.toContain("..")
+    expect(drill).toContain("LED1 bezel (A-660) in hole 2: fail → pass")
+  })
+
+  test("the report says which state the STEP and renders show, and lists the boxed bodies", () => {
+    const md = writeReport(rows([passRow]), meta({ boxed: ["POT1", "K1"], stepState: "the build state the checks measured" }))
+    expect(md).toContain("the build state the checks measured")
+    expect(md).toMatch(/boxed[^\n]*POT1, K1/)
+  })
+
+  test("the owner's recorded build decisions are in the report, quoted", () => {
+    const md = writeReport(rows([passRow]), meta({ decisions: [{ id: "G351", owner: "I'll remove the pot alignment tabs. dont worry about them", decides: "the pots are fitted without their anti-rotation tab", refs: ["POT1"] }] }))
+    expect(md).toContain("G351")
+    expect(md).toContain("I'll remove the pot alignment tabs. dont worry about them")
+  })
+
+  test("a contributor known to be missing makes a passing row not run, named in its MISSING list", () => {
+    const r = rows([{ ...passRow, limit: { kind: "at least", value_mm: 2.2, valueSource: "x", stack: ["pcbway-hole-position"], stackMissing: ['dailywell has no datum "body_height"'] } }])[0]
+    expect(r?.verdict).toBe("not run")
+    expect(r?.missing).toContain('dailywell has no datum "body_height"')
+    expect(r?.limitSource).toContain("MISSING")
   })
 
   test("a proposal without a re-run refuses", () => {

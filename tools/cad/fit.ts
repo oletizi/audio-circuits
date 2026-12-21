@@ -40,6 +40,11 @@ export interface Limit {
   readonly valueMissing?: string
   /** Tolerance names (tools/cad/tolerance.ts) stacked against the fit. */
   readonly stack: readonly string[]
+  /**
+   * Contributors the stack should hold but cannot name, because the datum their tolerance is
+   * taken from is absent: each one says which. Never a zero: they are listed as MISSING.
+   */
+  readonly stackMissing?: readonly string[]
 }
 
 export interface FitMeasurement {
@@ -156,14 +161,15 @@ function judgeOverlap(m: FitMeasurement, o: NonNullable<FitMeasurement["overlap"
   const provisional = rules.status === "confirmed" ? "" : "PROVISIONAL (enclosure.json allowed_overlaps not yet confirmed by the owner): "
   const rule = rules.allowed_overlaps.find((r) => (r.ref === o.a && r.other === o.b) || (r.ref === o.b && r.other === o.a))
   if (rule === undefined) {
-    return { ...m, limit_mm: 0, limitSource: `${provisional}${o.a} and ${o.b} share ${fmt(o.volume_mm3)} mm3; no allowed overlap in enclosure.json names this pair, so it is a collision`, verdict: "fail" }
+    // a collision fails whatever the list's status, so it carries no PROVISIONAL prefix
+    return { ...m, limit_mm: 0, limitSource: `${o.a} and ${o.b} share ${fmt(o.volume_mm3)} mm3; no allowed overlap in enclosure.json names this pair, so it is a collision`, verdict: "fail" }
   }
   // A relative 1e-9 absorbs floating-point rounding in the boolean's volume (a bound equal to the
   // feature's own volume measures 49.15200000000002 against 49.152); it is not a fit allowance.
   const ok = o.volume_mm3 <= rule.max_mm3 * (1 + 1e-9)
   const proposed = rule.status === "proposed" ? "PROPOSED entry (R20), awaiting the owner: " : ""
   const verdict = !ok ? "fail" : proposed !== "" || provisional !== "" ? "provisional" : "pass"
-  return { ...m, limit_mm: rule.max_mm3, limitSource: `${provisional}${proposed}enclosure.json allows ${rule.ref} into ${rule.other} (${rule.feature}) up to ${fmt(rule.max_mm3)} mm3: ${rule.note}`, verdict }
+  return { ...m, limit_mm: rule.max_mm3, limitSource: `${verdict === "fail" ? "" : provisional}${proposed}enclosure.json allows ${rule.ref} into ${rule.other} (${rule.feature}) up to ${fmt(rule.max_mm3)} mm3: ${rule.note}`, verdict }
 }
 
 function round9(n: number): number {
@@ -174,7 +180,7 @@ function missingOf(m: FitMeasurement): string[] {
   if (m.notRun !== undefined) return [m.notRun]
   if (m.ownerDecision !== undefined || m.overlap !== undefined || m.limit === undefined || m.limit === null) return []
   const L = m.limit
-  return [...stack(L.stack).missing, ...(L.value_mm === null ? [L.valueMissing ?? "the limit value"] : [])]
+  return [...stack(L.stack).missing, ...(L.stackMissing ?? []), ...(L.value_mm === null ? [L.valueMissing ?? "the limit value"] : [])]
 }
 
 function judgeOne(m: FitMeasurement, rules: EnclosureRules): Omit<FitResult, "missing"> {
@@ -191,7 +197,7 @@ function judgeOne(m: FitMeasurement, rules: EnclosureRules): Omit<FitResult, "mi
   const L = m.limit
   const s = stack(L.stack)
   const contributors = s.contributors.map((c) => `${c.name} +/-${fmt(c.mm)} (${c.source})`)
-  const missing = [...s.missing.map((n) => `${n}: ${missingReason(n)}`), ...(L.value_mm === null ? [L.valueMissing ?? "the limit value"] : [])]
+  const missing = [...s.missing.map((n) => `${n}: ${missingReason(n)}`), ...(L.stackMissing ?? []), ...(L.value_mm === null ? [L.valueMissing ?? "the limit value"] : [])]
   const parts = [
     L.value_mm === null ? `limit value MISSING` : `${L.kind} ${fmt(L.value_mm)} (${L.valueSource})`,
     `stack ${fmt(s.mm)}: ${contributors.join("; ") || "none"}`,
