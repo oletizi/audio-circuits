@@ -5655,7 +5655,22 @@ means:
 So a gap between a control's mounting face and the face's inner surface is
 measured and stated, not closed by the model and not failed for itself; what
 fails is too little thread above the face, at the seated height, for the top
-nut (and its washer) to be screwed on. More generally: no pose, allowance, rise, offset or substitution in the
+nut (and its washer) to be screwed on. And, the same day, on how a control is
+held at its height:
+
+> *"each control likely use a pair of nuts, above and below the enclosure, to secure them at the proper vertical position"*
+
+> *"If a part's body is physically touching the enclosure, it doesn't need the bottom nut--the body touching the underside of the enclosure serves the purpose of the bottom nut"*
+
+And on the pots' pins: *"The pins have a narrow section at their ends that fit
+through the holes in the board, stopping on a shoulder. Most of the pins length
+is too wide to fit through the hole ij the board--by design. the narrow part of
+the pin offers a fixed range of vertical placement"*. So a control is fitted
+one of two ways, each checked on its own: its body bears on the face's
+underside and one nut goes on top, which needs the part to reach the face
+within the height its pins allow; or it sits lower with a nut below the face
+and a nut on top, which needs the gap to take the lower nut and the thread
+above the face to take the top one. More generally: no pose, allowance, rise, offset or substitution in the
 model may make a part fit that would not fit when assembled. Where the model
 must depart from the parts as designed, the departure is stated in the report
 with its source, and a departure that hides a mismatch is a defect in the tool.
