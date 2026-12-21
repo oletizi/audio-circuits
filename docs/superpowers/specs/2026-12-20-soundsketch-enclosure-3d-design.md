@@ -15,12 +15,24 @@ So: **a 3D model of the enclosure, drilled to the template, with the board and
 every part placed, that measures how each part meets its hole, and exports one
 STEP the owner imports into Onshape to check independently.**
 
+**The purpose is the drill order (owner, 2026-12-20):** *"I want to ensure the
+drill spec is correct or correct it *before* ordering the drilled enclosures.
+That's why we're bothering with the fit test and 3d models."* The deliverable
+the model exists for is a drill template the owner can order from, every hole
+of which is either confirmed by a check or changed with the check that demands
+the change. A check that cannot run before the enclosures are drilled (a
+missing dimension, an unconfirmed convention) is named as such, with what
+would settle it, because ordering past it is the owner's call.
+
 ## Goals
 
 - One STEP assembly: drilled 125B, board, every board-mounted and panel part,
   knobs, Daisy Seed. Opens in Onshape with parts as separate, named bodies.
 - A fit report: each check, the measured value, the limit and where the limit
   came from. Unmodelled parts and omitted model features are listed.
+- A proposed drill template, in Tayda's format, beside the original: one table
+  per hole saying kept or changed, the check behind it, and the open items that
+  stand between it and an order.
 - Re-runnable from this repository with one command, so swapping a part
   (bezel, DC jack) and re-checking is cheap.
 - Part sets are selectable: the current parts list and the candidate

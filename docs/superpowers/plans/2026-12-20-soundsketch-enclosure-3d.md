@@ -253,6 +253,8 @@ Rules from the spec: the board's face side is the side its pots are on (B.Cu her
 - Consumes: everything above.
 - Produces: `writeReport(results: FitResult[], meta: { partSet: string; forkCommit: string; unmodelled: string[]; layerOverrides: string[]; omitted: Record<string, string[]> }): string`; outputs under `build/soundsketch-enclosure/<part-set>/`: `soundsketch-125B.step`, `soundsketch-125B-simple.step`, `fit-report.md`, `contact-sheet.png`.
 
+Also produced (owner, 2026-12-20: the purpose is a drill spec that is correct before ordering): `tayda-125B-soundsketch-proposed.txt` in the template's own format, and a "Drill template" section at the top of the report with one row per template line: kept / changed (old → new) / undecided, the check that decides it, and for undecided rows what would settle it (e.g. the wall-panel origin reading, a panel part's missing dimension). A hole is changed only where a check with a cited limit fails and the change makes it pass; position changes that depend on an unconfirmed reading are reported under both readings, never chosen.
+
 The report opens with the fork commit, part set and date; then one table per check (subject, measured, limit, limit source, verdict); then unmodelled parts, layer overrides, and each modelled part's omitted features beside its rows. Renders: the assembly from top, front, each side, and cut away along the length, on one labelled sheet.
 
 - [ ] **Step 1: Write the failing tests**: `the report names the fork commit and part set`; `an unmodelled part appears in the report`; `omitted features appear beside their part`; `"not run" and "no limit" rows are never counted as passes in the summary line`.
