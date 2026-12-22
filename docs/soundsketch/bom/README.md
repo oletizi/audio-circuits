@@ -99,6 +99,16 @@ G3VM-61VY2/VY3, AB37S, and VO1400AEF (5 mA).
   0.2 mA max turn-on current, Ron 2 ohm max, 130 pF off-state against 40 pF.
 - Toshiba TLP170AM (1 mA max, $1.31) also fits but showed 0 stock.
 
+## Tayda for the electronics (2026-12-22; not adopted)
+
+`tayda-vs-digikey.md` checks each line of `order-5/digikey.csv` against
+Tayda's site, read by a research agent in a browser (Tayda refuses automated
+fetches). Ten lines have an equivalent at Tayda (the resistors, MCP6004,
+MCP6002, 100nF), eleven have none in the board's package, and two are
+unconfirmed (the sockets, U1). For the ten, Tayda came to $22.40 against
+Digi-Key's $13.97, because its SMD passives sell in packs of 50. Tayda's
+shipping and minimum order were not read.
+
 ## Other savings looked at (2026-12-20, Digi-Key API; not adopted)
 
 After the relay swap the order is about $155. The lines over $5 are the

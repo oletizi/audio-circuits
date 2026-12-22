@@ -1,0 +1,76 @@
+Tayda vs Digi-Key, 5-pedal order (order-5/digikey.csv), read 2026-12-22
+
+How it was read: taydaelectronics.com returns HTTP 403 to WebFetch and curl. It loads in a real browser (Playwright), so every Tayda fact below came from a Tayda search or product page loaded that way. Digi-Key prices are the unit prices in electronic-parts.csv (read 2026-12-18/20) times the order quantity; I did not reload Digi-Key pages. Several of those unit prices are at the 1- or 10-piece break, so some Digi-Key totals may be slightly lower at the real order quantity. The csv unit prices sum to $164.09; the README says about $155 at the real breaks.
+
+Tayda page facts that change the arithmetic:
+- Every Tayda SMD resistor and SMD ceramic capacitor page says "available to buy in increments of 50". The cheapest way to buy 10 resistors is therefore 50 (100 for the 60 x 2M). The Tayda totals below use those pack sizes.
+- Tayda quantity breaks on the resistor pages: 100-499 $0.009, 500-999 $0.008, 1000-4999 $0.007, 5000+ $0.006 each; at 50 pieces the price is $0.01 each (page subtotal $0.50).
+- "Available Qty" on Tayda pages is often a placeholder-looking number such as 3988888. I record it as shown and do not rely on it.
+- Shipping: customer-service page says "We ship using DHL Express, FedEx, UPS and USPS" and "usually ship within 1 business day". The FAQ page has a question "Do you have a minimum order amount?" and "Do you ship internationally?" but its answers did not render, so Tayda's minimum order and shipping cost are NOT checked. No shipping cost is included in any Tayda total.
+- Tayda search is unreliable for exact MPNs: a miss returns a fallback list of enclosures. I treated "no results" only after searching the MPN, the family name and the package.
+
+Match types: same MPN / equivalent / possible, unconfirmed / none found.
+
+| Line | Designators | DK part (qty) | DK line total | Match | Tayda SKU, name, URL | Tayda price at order qty | Stock shown | What was compared and where read |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | U4 | H11L1SR2M (5) | $6.00 | none found | A-3697 H11L1M, https://www.taydaelectronics.com/h11l1-h11l1m-high-speed-optocouplers-output-1-channel.html | n/a ($0.50 each, 5 = $2.50, not usable) | 398884 | Tayda page says Package / Case: PDIP-6 (through-hole). The board needs the 6-SMD gull-wing (SOP-6 footprint). Same electrical family, wrong footprint, so not equivalent. No SMD H11L1 found (searches "H11L1", "optocoupler", "photocoupler"). |
+| 2 | R20 | 311-470CRCT-ND, YAGEO RC0805FR-07470RL (10) | $0.38 | equivalent | A-3057 470 Ohm 1/8W 1% 0805 SMD Chip Resistors (Royal Ohm 0805W8F4700T5E), https://www.taydaelectronics.com/50-x-smd-chip-resistors-470-ohm-1-8w-1-0805.html | 50 pcs x $0.01 = $0.50 | 3988838 | Tayda page: 470 Ohm, 0.125W, case 0805 (2012 metric), +-1%. DK part: 470R 1% 1/8W 0805. Tayda page does not list TCR or max working voltage (datasheet link not opened). |
+| 3 | J6 J7 | S7018-ND Sullins PPTC201LFBN-RC, 1x20 female 2.54mm (10) | $11.40 | possible, unconfirmed | A-1310 20 Pin 2.54mm Single Row Female Pin Header, https://www.taydaelectronics.com/20-pin-2-54-mm-single-row-female-pin-header.html | 10 x $0.14 = $1.40 | 398868 (1000 more arriving Jan 17, 2027) | Tayda page lists: 20 pins, single row, 2.54mm pitch, straight, female, "FH Series". Insulator height (DK part is 8.51mm, the Daisy Seed standard) is not on the page, and pin length and plating are not stated. Needs the height measured or the linked datasheet read before use. |
+| 4 | R1 R2 R4 R5 R9 R10 R11 R12 R15 R16 R18 | 311-2.00MCRCT-ND, YAGEO RC0805FR-072ML (60) | $1.80 | equivalent | A-3144 2.0M Ohm 1/8W 1% 0805 SMD Chip Resistors; page opened was the 5% sibling A-3391, https://www.taydaelectronics.com/50-x-smd-chip-resistors-2m-ohm-1-8w-5-0805-html.html (its "People Also Buy" lists A-3144) | 100 pcs (increments of 50) x $0.009 = $0.90 | A-3144: 398888 (from search list) | A-3144 seen in the search list as "2.0M Ohm 1/8W 1% 0805", $0.01, "as low as $0.006". Its own product page was not opened, so 1% / 1/8W come from the listing title; tier prices come from sibling A-3391 which has the same bulk table. |
+| 5 | K1 K2 | PB1061CT-ND TE IM03GR (10) | $31.89 | none found | no TE IM03GR and no Omron G6K at Tayda (search "IM03GR", "G6K", "TE relay", "relay 5V", "relay DPDT", "signal relay DPDT") | n/a | n/a | Tayda DPDT relays found: FTR-B3GB003Z-B10 3V latching 1A (A-3969), FTR-B3GB012Z-B10 12V (A-5360), FTR-F1CA009V 9V power relay (A-8232). None is a 5V non-latching 10x6x5.65mm signal relay with the IM03GR pinout, so not equivalent. |
+| 6 | U3 | 296-30311-5-ND OPA1652AID (5) | $16.90 | none found | none | n/a | n/a | Search "OPA1652", "opa165" returned no results. |
+| 7 | U2 | MCP6004T-I/SLCT-ND MCP6004T-I/SL (5) | $2.65 | equivalent | A-7200 MCP6004 MCP6004-I/SL Single Supply CMOS 1.8V to 5.5V SMD IC SOIC-14, https://www.taydaelectronics.com/mcp6004-single-supply-cmos-ic-soic-14.html | 5 x $0.85 = $4.25 | 398888 | Tayda page: Manufacturer Part No MCP6004-I/SL, Microchip, SOIC-14, 4 channels, 1.8-5.5V, 1MHz. Same Microchip part as the DK line; only the "T" (tape/reel) suffix differs (DK README already treats tube MCP6004-I/SL as the same exact part). Tayda also sells A-6163 MCP6004-I/P (DIP, not usable). |
+| 8 | R13 R14 | P100CCT-ND Panasonic ERJ-6ENF1000V (10) | $0.58 | equivalent | A-3041 100 Ohm 1/8W 1% 0805 SMD Chip Resistors (Royal Ohm 0805W8F1000T5E), https://www.taydaelectronics.com/50-x-smd-chip-resistors-100-ohm-1-8w-1-0805.html | 50 pcs x $0.01 = $0.50 | 398888 | Tayda page: 100 Ohm, 0.125W, 0805, +-1%. Same comparison as line 2 (TCR and voltage rating unread). |
+| 9 | C9 C10 | 1276-2993-1-ND Samsung CL21C222JBFNNNE 2.2nF C0G 50V 5% 0805 (10) | $0.78 | none found | A-8472 2.2nF 50V 10% SMD Ceramic Chip Capacitor 0805 (FH-BK MBK0805X7R222K500NT) is the only 0805 2.2nF; no C0G | n/a | 3988838 | A-8472's MPN says X7R, +-10%. The circuit part is C0G +-5%. X7R is a worse dielectric, so not equivalent. 2200pF 0805 C0G not found (searches "2.2nF", "2200pF", "2.2nF C0G"). |
+| 10 | C1 C4 C7 C8 C11 C12 C15 C16 | 490-5523-1-ND Murata GRM21BR61E106KA73L 10uF X5R 25V 0805 (40) | $3.80 | none found | none | n/a | n/a | No 10uF ceramic 0805 found ("10uF smd", "10uF 25V", "10uF X5R", "10uF 0805 ceramic"). Only SMD aluminum electrolytics (e.g. A-1677, 5x5.4mm), which are a different size, so not equivalent. |
+| 11 | R21-R25 | 311-1.00KCRCT-ND YAGEO RC0805FR-071KL (30) | $1.14 | equivalent | A-3065 1K Ohm 1/8W 1% 0805 SMD Chip Resistors (Royal Ohm 0805W8F1001T5E), seen in search list for "1K Ohm 0805 SMD"; same product-page layout as A-3057 | 50 pcs x $0.01 = $0.50 | 3988688 | Title says 1K, 1/8W, 1%, 0805; tiers from the identical sibling pages. Own page not opened. Ordered 30 -> 50 pack. |
+| 12 | D3 D4 | S1MFLCT-ND onsemi S1MFL 1N4007W-class 1A 1kV SOD-123F (10) | $3.90 | none found | none. Tayda has 1N4007 1A 1000V through-hole A-155 ($0.02) and BYG23M SMD ultrafast A-2798 (SOD-? not read, $0.19) | n/a | n/a | No SOD-123F 1kV rectifier found (searches "1N4007W", "S1M", "SMD rectifier diode", "SOD-123", "diode SMD", "rectifier"). A-155 is through-hole, not equivalent. BYG23M (1.5A 1000V ultrafast avalanche) package not read, so not claimed. |
+| 13 | R7 R8 | 311-3.30KCRCT-ND YAGEO RC0805FR-073K3L (10) | $0.38 | equivalent | A-3077 3.3K Ohm 1/8W 1% 0805 SMD Chip Resistors (Royal Ohm 0805W8F3301T5E), search listing; sibling page A-3394 (5%) opened: https://www.taydaelectronics.com/50-x-smd-chip-resistors-3-3k-ohm-1-8w-5-0805-html.html | 50 pcs x $0.01 = $0.50 | 3988838 | Take the 1% part (A-3077), NOT the 5% A-3394. Own page of A-3077 not opened; title and tiers from listing and sibling. |
+| 14 | C2 C3 C5 C6 C13 C14 C17 | 311-1140-1-ND YAGEO CC0805KRX7R9BB104 100nF X7R 50V 0805 (40) | $3.92 | equivalent | A-942 0.1uF 100nF 50V 10% SMD Chip Capacitor 0805 X7R (KEMET C0805J104K5RACTU), https://www.taydaelectronics.com/0-1uf-50v-smd-ceramic-chip-capacitor-0805.html | 50 pcs x $0.20 = $10.00 (page: 4000+ at $0.08; page subtotal for 50 shown as $10.00) | 943 | Tayda page lists capacitance 0.1uF, 50 VDC, +-10%, X7R, -55 to +125C, 0805. Matches DK part on value, voltage, tolerance, dielectric, size. Cheaper option A-3511 below is not confirmed. |
+| 14b | (same) | | | possible, unconfirmed (alternative) | A-3511 100nF 0.1uF 50V SMD Ceramic Chip Capacitor 0805 (SAMSUNG CL21C104JBNC), https://www.taydaelectronics.com/100nf-50v-smd-ceramic-chip-capacitor.html | 50 pcs x $0.04 = $2.00 | 3988688 | Page says 50V, +-10%, X7R, 125C, but the listed MPN CL21C104JBNC has a "J" (+-5%) tolerance code and a "C" series code, which contradicts the page. Specs and MPN disagree, so unconfirmed. Not counted in the totals. |
+| 15 | U7 | MCP6002-I/SN-ND MCP6002-I/SN (5) | $2.10 | equivalent | A-8629 MCP6002 MCP6002T-I/SN Low-Power CMOS IC SOIC-8, https://www.taydaelectronics.com/mcp6002-low-power-cmos-ic-soic-8.html | 5 x $0.75 = $3.75 | 39888 | Tayda page: Microchip MCP6002T-I/SN, 2 channels, 1MHz, SOIC-8, -40 to 85C. DK line is the tube version of the same part (DK note: "Tube version of MCP6002T-I/SN; identical part, packaging only"). |
+| 16 | U5 U6 | 264-TLP171A(TP,F)CT-ND Toshiba TLP171A (10... listed qty 10) | $16.05 | none found | none. Tayda has TLP240GA photorelay PDIP-4 (A-1179, 9 in stock, $1.70) and TLP185 phototransistor optocoupler (A-1998) | n/a | n/a | No TLP171A / SOP-4 photorelay (searches "TLP171", "TLP", "photorelay", "solid state relay"). TLP240GA is through-hole, TLP185 is a transistor-output coupler: not equivalent. |
+| 17 | R3 R6 | P100KCCT-ND Panasonic ERJ-6ENF1003V (10) | $0.62 | equivalent | A-3113 100K Ohm 1/8W 1% 0805 SMD Chip Resistors (Royal Ohm 0805W8F1003T5E), seen in search list for "100 Ohm 0805 SMD" | 50 pcs x $0.01 = $0.50 | 3988688 (20000 more arriving Mar 9, 2027) | Title: 100K, 1/8W, 1%, 0805; own page not opened, tiers from sibling pages. |
+| 18 | D2 | 1N4148W-E3-08CT-ND Vishay 1N4148W SOD-123 (5) | $1.95 | none found | none in SOD-123. Tayda has 1N4148 through-hole A-157 and 1N4148WX SOD-323 A-3291 ($0.05) | n/a | n/a | Searches "1N4148", "1N4148W": only through-hole 1N4148 and the SOD-323 1N4148WX. Different package from SOD-123, so not equivalent. |
+| 19 | J2 J4 J5 J9 | 6473-NMJ6HCD2-ND Neutrik NMJ6HCD2 (20) | $52.80 | none found | none. Tayda has Neutrik NP2X/NP3X/NP2RX plugs and REAN/NYS/Tayda 1/4in PCB jacks (e.g. A-7115 NYS215 $1.19, A-3617 $0.49) | n/a | n/a | Search "NMJ6HCD2" returns no results; "Neutrik" returns only plugs and an NYS2152G mono jack. The board is tied to the Neutrik NMJ6HCD2 footprint, so the REAN/Tayda jacks are not equivalent (footprint not compared; not the same part). |
+| 20 | U1 | 497-1243-1-ND ST LD1117S50CTR (5) | $2.25 | possible, unconfirmed | A-1599 LM1117 LM1117MPX 5.0V 800mA Low-Dropout Linear Voltage Regulator (National LM1117MPX-5.0), https://www.taydaelectronics.com/lm1117-lm1117mpx-5-0v-800ma-low-dropout-linear-voltage-regulator.html | 5 x $1.17 = $5.85 | 3988888 | Tayda page: SOT-223-3, 5V fixed, 800mA, positive, low dropout. Missing: pinout, max input voltage and dropout were not read (datasheet not opened), so not confirmed as a drop-in for LD1117S50. Dearer than DK. No LD1117 at Tayda (search "LD1117", "LD1117S50", "AMS1117", "1117"). |
+| 21 | R17 | 311-220CRCT-ND YAGEO RC0805FR-07220RL (10) | $0.40 | equivalent | A-3049 220 Ohm 1/8W 1% 0805 SMD Chip Resistors (Royal Ohm 0805W8F2200T5E), https://www.taydaelectronics.com/50-x-smd-chip-resistors-220-ohm-1-8w-1-0805.html | 50 pcs x $0.01 = $0.50 | 3988788 (5000 more arriving Mar 9, 2027) | Tayda page: 220 Ohm, 1/8W, 0805, +-1%. |
+| 22 | D1 | 1N5819HW-FDICT-ND Diodes 1N5819HW-7-F SOD-123 (5) | $1.60 | none found | none. Tayda 1N5819 A-484 (1A 40V Schottky, $0.05) is through-hole | n/a | n/a | Searches "1N5819", "1N5819W", "SS14", "schottky", "SMA diode": only the through-hole DO-41 type. Not equivalent. |
+| 23 | Q1 | MMSS8050-H-TPMSCT-ND MCC MMSS8050-H-TP SS8050 NPN 25V 1.5A SOT-23 (5) | $0.80 | none found | none matching. Tayda SOT-23 8050-type: A-1328 8050SG (UTC) 20V 0.7A $0.04; A-1573 KTC8050S-D-RTK 30V 0.8A $0.06 | n/a | n/a | Both Tayda parts have lower collector current (0.7A, 0.8A vs 1.5A) and 8050SG has lower Vceo (20V vs 25V). Pinout not read. Not equivalent on ratings (the circuit only needs about 56 mA, but the rule here is ratings at least as good). |
+
+Counts by match type (23 lines; line 14b is an alternative on line 14, not a separate line):
+- same MPN: 0
+- equivalent: 10 (lines 2, 4, 7, 8, 11, 13, 14, 15, 17, 21)
+- possible, unconfirmed: 2 (line 3 sockets, line 20 regulator)
+- none found / not equivalent: 11 (lines 1, 5, 6, 9, 10, 12, 16, 18, 19, 22, 23)
+- not checked: 0 lines, but see "Gaps" below
+
+Totals, equivalent lines only (2, 4, 7, 8, 11, 13, 14, 15, 17, 21)
+- Digi-Key subtotal for these 10 lines: $13.97 (resistors $5.30, U2 $2.65, U7 $2.10, 100nF caps $3.92)
+- Tayda subtotal for the same lines, in Tayda pack sizes: $22.40 (resistors $4.40: six values at 50 pcs x $0.01 = $0.50 each, 2M at 100 pcs x $0.009 = $0.90; U2 $4.25; U7 $3.75; 100nF A-942 $10.00)
+- Tayda is dearer for this set. Excluding the 100nF caps, Tayda is $12.40 vs $10.05. The resistors are about $0.10 more than Digi-Key only because of the 50-piece minimum; per piece Tayda is cheaper ($0.01 or less against $0.038-$0.058).
+
+If the two unconfirmed lines and the unconfirmed cheaper capacitor were confirmed
+- Sockets (line 3): DK $11.40 vs Tayda $1.40, saving $10.00 if the 8.5 mm height is right.
+- 100nF A-3511 instead of A-942: $2.00 vs DK $3.92 (Tayda $8.00 cheaper than A-942).
+- U1 regulator: DK $2.25 vs Tayda $5.85, dearer.
+
+Lines Tayda cannot supply (no same-footprint, same-rating part found)
+- Line 1 U4 H11L1 SMD optocoupler: Tayda H11L1M is PDIP-6 only.
+- Line 5 K1 K2 relays: no 5V DPDT signal relay with the IM03GR/G6K footprint.
+- Line 6 U3 OPA1652: not listed.
+- Line 9 C9 C10 2.2nF C0G 0805: only X7R.
+- Line 10 C1 C4 C7 C8 C11 C12 C15 C16 10uF X5R 25V 0805: not listed.
+- Line 12 D3 D4 S1MFL SOD-123F 1kV: only through-hole 1N4007.
+- Line 16 U5 U6 TLP171A: not listed.
+- Line 18 D2 1N4148W SOD-123: only DO-35 and SOD-323 variants.
+- Line 19 J2 J4 J5 J9 Neutrik NMJ6HCD2: not sold; Tayda's REAN/own jacks are not the Neutrik part.
+- Line 22 D1 1N5819HW SOD-123: only through-hole 1N5819.
+- Line 23 Q1 SS8050 SOT-23: Tayda SOT-23 8050 parts have lower ratings.
+
+Gaps / not checked
+- Tayda minimum order amount, shipping cost and international shipping terms: FAQ answers did not render; customer-service page names carriers only. No shipping cost is in any total.
+- Product pages for A-3065 (1K), A-3077 (3.3K), A-3113 (100K) and A-3144 (2M, 1%) were not opened directly; title, price and stock came from search listings, tier prices from the identical sibling pages A-3057, A-3041, A-3049, A-3394, A-3391. Pages for A-3057, A-3041 and A-3049 were opened.
+- Resistor TCR, max working voltage and the Digi-Key line datasheets were not compared.
+- Digi-Key pages were not reloaded; Digi-Key totals use the csv unit prices (some at 1- or 10-piece breaks).
+- Neutrik footprint and the Tayda jack pinouts were not compared (the Neutrik part itself is not sold).
