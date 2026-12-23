@@ -12,6 +12,16 @@ board's design-rules file were walked through with him in the conversation recor
 
 > everything is approved
 
+## The revision approved in G380 (2026-12-22)
+
+The criteria above were revised after G367 by the owner's G369, G370, G371, G373, G374, G375, G376 and G378. Every value
+that changed since G367 was walked through with him in the conversation recorded in docs/known-gaps.md G380, each with
+the decision it came from, together with G378's io setting and the lowest-seed tie-break, and he answered:
+
+> yes to all
+
+The table below carries the hashes he approved then. The G367 hashes it replaces are in G367.
+
 ## The files this approval binds
 
 The files below bind only while their sha256 matches. A changed file invalidates this record for that file, and it
@@ -19,8 +29,8 @@ goes back to the owner.
 
 | file | sha256 |
 | --- | --- |
-| floorplan-intent.json | `9f60ac0532ec3fffe9115e66860a375807b16c28787b0fccd8a4b1d05ddafa09` |
-| ../layout-criteria/placement-rules.json | `49f3b87f70f7defd2719be2172bd2cb6cf3821abc7233240f975051d4dba1b90` |
-| ../layout-criteria/placement-policy.json | `f3bb40db07649aa4c2a8a2e6c0ba6a71351e270638b28dcf41496eb5a6e60be7` |
-| ../layout-criteria/route-fab-floor.txt | `558c43529458823cad04c0198bbc7a8148e91305b6af4a16463545d29b25c92d` |
-| h7-seed-stack-power.kicad_dru | `33fa20993b8d2685da6deac65a6d317940ed39aea1f96453bba4a59298d53f43` |
+| floorplan-intent.json | `d6080686bc2efda6757524daacddcc460d3ff3234b2b85904c96a9d8ee7e55fd` |
+| ../layout-criteria/placement-rules.json | `332be333b59a22264d1e0568256ee29de63caf1db68037544ce5fc531b3f404b` |
+| ../layout-criteria/placement-policy.json | `a9991d92b581657d09cd302f4a6ab56ef75a7ac9e76488cd2060803b7e093d7e` |
+| ../layout-criteria/route-fab-floor.txt | `0bbff961421cf183108a2c0fea530aedb20808d549d5cc12258d3f3961c4a8bc` |
+| h7-seed-stack-power.kicad_dru | `7437e2e880e2abe938e44cf2618bd85bf1f89a36559eeb862d9bfd614bb392fe` |

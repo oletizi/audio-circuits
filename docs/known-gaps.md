@@ -5972,3 +5972,33 @@ The owner's words, verbatim: *"approved"*
 He gave a verdict on the layout; he did not say in words whether G378's trial setting stays. The policy keeps it,
 since this candidate exists only under it, and the criteria walk-through that follows puts that to him with the rest.
 Not yet bound: no LAYOUT-APPROVAL.md until the revision's criteria are approved.
+
+### G380 - OWNER DECISION, 2026-12-22: the stack's revised layout criteria approved; io keeps G378's via settings; ties go to the lowest seed
+
+He was walked through, in the conversation, every value that changed in the layout criteria since G367 (compared against
+commit f3c13f20, prose fields aside), each with the decision it came from: the part spacing (G369: courtyards may touch,
+never overlap; the placer's --clearance 0.25), the via cost of 1500 and the fewest-vias selection (G371), power's keep-out
+over U2's whole courtyard (G370, G373), the seed board's 0.05 mm grid and via cost of 15000 (G376), and io's C87 pocket and
+U19+C86 zone (G374, G375), told that the zone's north-end position was the earlier agent's choice, not his. He was told
+the fab floor, the other five boards' intents, the design-rules files and the layout code changed in wording only, and
+that power, seed, audio-in, audio-out and bypass were laid out on the policy before io's G378 lines were added
+(833718d1... against a9991d92...), which changes nothing on those five, whose run records show the same route flags.
+
+Asked, verbatim: *"So: on (a), does io keep the stricter via setting? On (b), is "lowest seed wins a tie" acceptable? And
+on (c), do you approve the revised rules?"* - where (a) was G378's trial (io at --via-cost 15000 on every pass and
+--grid-step 0.05 on its whole-board pass, which took io from 30 vias to 17 and is the only setting his G379 candidate
+exists under), (b) the drafter's candidate_selection.tie_break (it decided one board so far: bypass, four candidates at
+0 vias, seed 1 shown), and (c) items 1-6 of the walk-through. He was also told, without being asked, that the three route
+options still marked PROPOSED in the policy (--no-fix-drc-settings, --output, and --grid-step 0.05 on the closing pass)
+were in the bytes he approved in G367 and would be read as accepted.
+
+The owner's words, verbatim: *"yes to all"*
+
+Read as: G378's setting stays on the io board (no longer a trial); the lowest-seed tie-break is his; and the criteria are
+approved at the hashes below, which each board's APPROVAL.md now carries. The files' own status texts still say the
+revision awaits his verdict and the three options are proposed: they are not edited, because their bytes are what he
+approved, and an edit would need his approval again. This entry is where the approval is recorded; the texts are brought
+into line with it in the next revision that goes to him.
+
+- shared (drafted/h7-seed-stack/layout-criteria/): placement-rules.json 332be333b59a22264d1e0568256ee29de63caf1db68037544ce5fc531b3f404b; placement-policy.json a9991d92b581657d09cd302f4a6ab56ef75a7ac9e76488cd2060803b7e093d7e; route-fab-floor.txt 0bbff961421cf183108a2c0fea530aedb20808d549d5cc12258d3f3961c4a8bc
+- each board's floorplan-intent.json and design-rules file: in its APPROVAL.md.
