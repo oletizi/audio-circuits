@@ -1,0 +1,20 @@
+h7-seed-stack-audio-out fabrication package: bare boards (no paste layers, no position file, no BOM)
+board: runs/6/final/h7-seed-stack-audio-out.kicad_pcb (the kicad-pcb row of LAYOUT-APPROVAL.md), sha256 d8c4eb939aaac390c68956a8c7ab52f28051dce4756581fc6e5c550d3716782e
+approval: LAYOUT-APPROVAL.md, every row verified unchanged before export
+run: runs/6/run.json (the run.json row of LAYOUT-APPROVAL.md), verdict pass
+run checks (read from that run.json, not re-run): grade pass, drc-routed pass, drc-unrouted pass, schematic-parity pass, engine-drc pass, isolated-copper pass, pour pass, model pass, fab-floor-not-relaxed pass, engine-project-fab-standard pass, engine-connected pass, routed-survey pass, anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
+profile checks (re-run on the approved board for this export): anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
+size: 60 x 101 mm (width x height, kicad-cli pcb export stats)
+100 x 100 mm price break: exceeds by 0 x 1
+
+files (sha256  name  what):
+5ffffe4f20bf89fa525135c1679c1641cee9cdeed753942a2438f0dae4390f9a  h7-seed-stack-audio-out-F_Cu.gtl  Gerber F.Cu
+1cbd1b73aad13a55f757648116150e6caaa6cd1e6e4ef52c6971021b75a78b50  h7-seed-stack-audio-out-B_Cu.gbl  Gerber B.Cu
+e8e3c7ca47598f51b64412ef46fabe56dcdc8b3a2810f1b3168a71ce8c3ef02b  h7-seed-stack-audio-out-F_Mask.gts  Gerber F.Mask
+454cd4db07dfcc28d27581ec004bb14f14d5a6bacf79eb37cc2e299585cd82c0  h7-seed-stack-audio-out-B_Mask.gbs  Gerber B.Mask
+f950f9ccb48f992a5823d74057a7c63c4ae2713cb066c94f2b8fea381af4e558  h7-seed-stack-audio-out-F_Silkscreen.gto  Gerber F.SilkS
+0ca1afe53218eaf4b09f099ab877c8648ea7add9a96fe59c2685a07a6b1af168  h7-seed-stack-audio-out-B_Silkscreen.gbo  Gerber B.SilkS
+5b59d13e7115fc366a7fe82fd593370d036398a958b2379c6bb26069aa1d4782  h7-seed-stack-audio-out-Edge_Cuts.gm1  Gerber Edge.Cuts
+56047ee5cdf40bd9acf9884f7bac8fe2f622b9b0727311b98c08c96ae91d3930  h7-seed-stack-audio-out-PTH.drl  Excellon, plated holes
+2dc2db7990269a1e9ccae887e6636d63d9473a1dc6dd9346357e05d530be6af9  h7-seed-stack-audio-out-NPTH.drl  Excellon, non-plated holes
+edb33341e1ee047f8ccaa44771349e97e3661b9482d556ec6e3c2433530643d8  h7-seed-stack-audio-out.d356  IPC-D-356 netlist
