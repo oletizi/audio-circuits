@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "board": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass",
+  "seed": 1,
+  "dir": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1",
+  "engineCommit": "749cfa8333765288a807f825064b68015fd10ea9+route-finalize-strap-floor.patch@sha256:68c8a28df6e94afc254a432e685058ce45d3d1ffa8952c716507a9bc07b9158e+place-edge-margin.patch@sha256:73581520106b198adaf49124c179c866d8680ec1d54ed551183a7797555c5ef1+oracle-via-floor.patch@sha256:8459df7de849ad8b06d34509ad9076c96b9a071a32e8db597b42b21e9e63e0c6+place-seed-decaps.patch@sha256:5316715debfd5bd85622723212465e0dabc48213f18ee07ebc880996f0f32c85+place-edge-zones.patch@sha256:303974bab3fb594951e7e7b1a5999d5559aea925c555a3da6b40ead837e4b96c+place-exclusive-zones.patch@sha256:527b71b71200c82a37cf4e3e0cb41489822fff480289bfadbf38ababf9919f8c+place-zone-search.patch@sha256:ad5620992a4499dad3741cd8326d2e51be960f8211f9e1db5e1778c72375ab11+route-hands-off.patch@sha256:90ef1c98c57704a7fbef5ff9e7c1f3e4014ba828ba3ddcec6ec81a53fbbccad5+via-pad-bridge-floor.patch@sha256:9c756bc49822653bbb3a013ccbbc6fee5ebc85c9833fb02c5972caba0b445f74+route-measured-reconcile.patch@sha256:7a19b220ffaa117d12d0d0e9c4d8cc8f6a9ef0c7139c2980b1be26efa32bd1f8",
+  "kicadCli": "/usr/bin/kicad-cli",
+  "approval": {
+    "record": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/APPROVAL.md",
+    "sha256": "e5c97246b5cb4945a7a424f504b97ff2dc24f0d8190e946cea863620e9587de0",
+    "bound": {
+      "floorplan-intent.json": "7e5de1f24610aa54fde0cf30ac044b014ca30a9a6bba68358239a5a02aac6e19",
+      "../layout-criteria/placement-rules.json": "4fc87f4123fdcc429ffc7709150f3061a0a5e0decefe5825b2632b7d3e23ce1a",
+      "../layout-criteria/placement-policy.json": "a00710d29a589ddad0fc185e0dcdf85e70b7b9a6ee0f37ea6518b0667bc9ace2",
+      "../layout-criteria/route-fab-floor.txt": "0bbff961421cf183108a2c0fea530aedb20808d549d5cc12258d3f3961c4a8bc",
+      "h7-seed-stack-bypass.kicad_dru": "d303b9bea2593e38d690d745555c888333e6877620263bd6f5d8b4b20a9cf2c3"
+    }
+  },
+  "seedInputBoard": {
+    "role": "seed-input-board",
+    "status": "present",
+    "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/h7-seed-stack-bypass.kicad_pcb",
+    "sha256": "3cc1ab75b5d836262229ce861d6ba59be7113e4e382f1d3c755dd42fd96453d2",
+    "form": "file"
+  },
+  "prepared": {
+    "ownerPlacedLocked": [],
+    "flippedToBlockSide": []
+  },
+  "inputs": {
+    "model-partition": {
+      "role": "model-partition",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/model-partition.json",
+      "sha256": "3f91487fd873141006ab291de7a61d4be69223d65763d2efa2b4b58483a17c25",
+      "form": "canonical-text"
+    },
+    "kicad-pro": {
+      "role": "kicad-pro",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/h7-seed-stack-bypass.kicad_pro",
+      "sha256": "407ae2dc68c74df61e9b567ffa77c48dc22c01247f025a9986e5272ac7c34802",
+      "form": "file"
+    },
+    "kicad-dru": {
+      "role": "kicad-dru",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/h7-seed-stack-bypass.kicad_dru",
+      "sha256": "d303b9bea2593e38d690d745555c888333e6877620263bd6f5d8b4b20a9cf2c3",
+      "form": "file"
+    },
+    "fab-floor": {
+      "role": "fab-floor",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/layout-criteria/route-fab-floor.txt",
+      "sha256": "0bbff961421cf183108a2c0fea530aedb20808d549d5cc12258d3f3961c4a8bc",
+      "form": "file"
+    },
+    "intent": {
+      "role": "intent",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/floorplan-intent.json",
+      "sha256": "7e5de1f24610aa54fde0cf30ac044b014ca30a9a6bba68358239a5a02aac6e19",
+      "form": "file"
+    },
+    "rules": {
+      "role": "rules",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/layout-criteria/placement-rules.json",
+      "sha256": "4fc87f4123fdcc429ffc7709150f3061a0a5e0decefe5825b2632b7d3e23ce1a",
+      "form": "file"
+    },
+    "policy": {
+      "role": "policy",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/layout-criteria/placement-policy.json",
+      "sha256": "a00710d29a589ddad0fc185e0dcdf85e70b7b9a6ee0f37ea6518b0667bc9ace2",
+      "form": "file"
+    },
+    "anchors": {
+      "role": "anchors",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/layout/board-geometry.ts BOARD_GEOMETRY_SOURCE.bypass.anchors+ownerPlaced",
+      "sha256": "0a98f670d4595528b1370ef22534893280d808e51192b8e42fe4121303a39cd2",
+      "form": "canonical-json"
+    },
+    "keepouts": {
+      "role": "keepouts",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/layout/board-geometry.ts BOARD_GEOMETRY_SOURCE.bypass.keepouts",
+      "sha256": "9b12f0fe411e1443c5e5eb738baa7e88caa6bf109c07e2c980a1d8f5c1dcc1b9",
+      "form": "canonical-json"
+    },
+    "volumes": {
+      "role": "volumes",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/layout/layout-data.ts LAYOUT_DATA_SOURCE.bypass.volumes",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "form": "canonical-json"
+    },
+    "heights": {
+      "role": "heights",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/layout/layout-data.ts LAYOUT_DATA_SOURCE.bypass.heights",
+      "sha256": "957455e3025d4b21a6de923cffcb70e7433ae5b6d75319df8b80df8a1378a0a9",
+      "form": "canonical-json"
+    },
+    "bench-frame": {
+      "role": "bench-frame",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/layout/layout-data.ts LAYOUT_DATA_SOURCE.bypass.bench",
+      "sha256": "81310e9e9c18759123fbc5a8de642d55d7831dca1d31b7fece0f2671bac56325",
+      "form": "canonical-json"
+    },
+    "population": {
+      "role": "population",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/layout/layout-data.ts LAYOUT_DATA_SOURCE.bypass.population",
+      "sha256": "9ac6e3644a30d3b26ea7bf57eda8b483e1a9ce260fcc7941a8fb1ac6be7e0a82",
+      "form": "canonical-json"
+    },
+    "kicad-pcb": {
+      "role": "kicad-pcb",
+      "status": "present",
+      "path": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/final/h7-seed-stack-bypass.kicad_pcb",
+      "sha256": "c88196e28d0071c1a4c5f3aafc3dff7ecee6b38aed1bc054d441246ce13cf5ba",
+      "form": "file"
+    }
+  },
+  "steps": [
+    {
+      "name": "place-seed",
+      "argv": [
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt/.venv/bin/python",
+        "py_placer/place_seed.py",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/seed-input/h7-seed-stack-bypass.kicad_pcb",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/seeded.kicad_pcb",
+        "--intent",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/resolved-intent.json",
+        "--force",
+        "--seed",
+        "1",
+        "--clearance",
+        "0.25"
+      ],
+      "cwd": "/home/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt",
+      "exit": 0,
+      "log": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/logs/place-seed.log",
+      "template": {
+        "operation": "seeding",
+        "label": "seed from the intent, discarding the existing placement"
+      },
+      "deviation": "appended --seed 1 --clearance 0.25: --seed selects the candidate (policy place.allowed); --clearance 0.25 is placement-policy.json place.required"
+    },
+    {
+      "name": "pour",
+      "argv": [
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt/.venv/bin/python",
+        "py_router/route_planes.py",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/placement/h7-seed-stack-bypass.kicad_pcb",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/steps/poured.kicad_pcb",
+        "--nets",
+        "/GND",
+        "--plane-layers",
+        "B.Cu",
+        "--no-fix-drc-settings"
+      ],
+      "cwd": "/home/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt",
+      "exit": 0,
+      "log": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/logs/pour.log",
+      "template": {
+        "operation": "zone-refill",
+        "label": "create an unfilled pour on B.Cu"
+      },
+      "deviation": "appended --no-fix-drc-settings: the approved placement-policy.json lists it for zone-refill, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
+    },
+    {
+      "name": "route",
+      "argv": [
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt/.venv/bin/python",
+        "py_router/route.py",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/steps/poured.kicad_pcb",
+        "--output",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/steps/routed.kicad_pcb",
+        "--nets",
+        "*",
+        "--fab-overrides",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/layout-criteria/route-fab-floor.txt",
+        "--via-cost",
+        "1500",
+        "--no-fix-drc-settings"
+      ],
+      "cwd": "/home/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt",
+      "exit": 0,
+      "log": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/logs/route.log",
+      "template": {
+        "operation": "routing",
+        "label": "route the fixture nets"
+      },
+      "deviation": "the template's \"--nets {net1} {net2}\" (the preflight fixture's two nets) is \"--nets *\", every net; no fine-pitch pass, the board has no part with a pad pitch below 0.8 mm and a routable net; \"--fab-overrides <fab floor>\" is appended, placement-policy.json route.required; \"--via-cost 1500\" is appended, placement-policy.json route.required (a literal value, appended as the policy states it); appended --no-fix-drc-settings: the approved placement-policy.json lists it for route, and it keeps the engine from relaxing the project's fab floors (ruling R27)"
+    },
+    {
+      "name": "closing-scope",
+      "argv": [
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--severity-all",
+        "--refill-zones",
+        "-o",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/closing-scope/closing-scope-drc.json",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/closing-scope/h7-seed-stack-bypass.kicad_pcb"
+      ],
+      "cwd": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/closing-scope",
+      "exit": 0,
+      "log": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/closing-scope/closing-scope-drc.json",
+      "template": null,
+      "deviation": "SCOPE DRC (R36, tools/pcb/closing-scope.ts): kicad-cli on the whole-board pass's board staged beside its project, not an engine template; 0 open net(s) in 3.9 s, read from its unconnected_items (log is the report)"
+    },
+    {
+      "name": "route-closing",
+      "argv": [],
+      "cwd": "/home/orion/work/audio-circuits-work/digital-pedal-platform/.tools/krt",
+      "exit": null,
+      "log": "",
+      "template": {
+        "operation": "routing",
+        "label": "route the fixture nets"
+      },
+      "deviation": "NOT RUN: KiCad DRC finds no unconnected item on the whole-board pass's board (/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/closing-scope/closing-scope-drc.json) (R34f, R36)"
+    },
+    {
+      "name": "refill",
+      "argv": [
+        "/usr/bin/kicad-cli",
+        "pcb",
+        "drc",
+        "--refill-zones",
+        "--save-board",
+        "--output",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/final/refill-drc.rpt",
+        "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/final/h7-seed-stack-bypass.kicad_pcb"
+      ],
+      "cwd": "/home/orion/work/audio-circuits-work/digital-pedal-platform",
+      "exit": 0,
+      "log": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/logs/refill.log",
+      "template": {
+        "operation": "zone-refill",
+        "label": "refill zones and save the board (kicad-cli, not the engine)"
+      },
+      "deviation": "argv[0] is this machine's kicad-cli (/usr/bin/kicad-cli), not the recorded /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+    }
+  ],
+  "placementGrade": {
+    "exit": 0,
+    "meaning": "graded, no error-severity violations",
+    "log": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/logs/placement-grade.log"
+  },
+  "stoppedAt": null,
+  "checks": [
+    {
+      "name": "grade",
+      "status": "pass",
+      "detail": "check_floorplan exit 0: graded, no error-severity violations (log final-grade.log)"
+    },
+    {
+      "name": "drc-routed",
+      "status": "pass",
+      "detail": "{\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":6,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":0}; 0 parity finding(s) excused by model parity, each in parity-excused.txt (report /tmp/pcb-drc-SIa2ew/drc.json)"
+    },
+    {
+      "name": "drc-unrouted",
+      "status": "pass",
+      "detail": "the same report under the unrouted policy: {\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":6,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":0}"
+    },
+    {
+      "name": "schematic-parity",
+      "status": "pass",
+      "detail": "0 parity finding(s) against 11 schematic components: 0 parity finding(s) excused by model parity, each in parity-excused.txt; 0 standing"
+    },
+    {
+      "name": "engine-drc",
+      "status": "pass",
+      "detail": "check_drc.py exit 0 (log engine-check-drc.log)"
+    },
+    {
+      "name": "isolated-copper",
+      "status": "pass",
+      "detail": "no [isolated_copper] in the refill report (/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/final/refill-drc.rpt)"
+    },
+    {
+      "name": "pour",
+      "status": "pass",
+      "detail": "measured (figures only, no threshold - G314): regions by layer {\"B.Cu\":1}"
+    },
+    {
+      "name": "model",
+      "status": "pass",
+      "detail": "no finding against 11 model part(s)"
+    },
+    {
+      "name": "fab-floor-not-relaxed",
+      "status": "pass",
+      "detail": "no FAB FLOOR RELAXED in the pour and route logs"
+    },
+    {
+      "name": "engine-project-fab-standard",
+      "status": "pass",
+      "detail": "the project the pour and the route each left beside its output equals the fabrication standard"
+    },
+    {
+      "name": "engine-connected",
+      "status": "pass",
+      "detail": "check_connected.py exit 0 (log engine-check-connected.log)"
+    },
+    {
+      "name": "routed-survey",
+      "status": "pass",
+      "detail": "no copper below the fab floor; no part moved between the placement and the final board"
+    },
+    {
+      "name": "anchors-unmoved",
+      "status": "pass",
+      "detail": "2 anchor(s) and owner-placed part(s) at their recorded poses, exactly"
+    },
+    {
+      "name": "kept-parts",
+      "status": "pass",
+      "detail": "0 kept part(s) keep their footprints, nets and reserved space"
+    },
+    {
+      "name": "heights",
+      "status": "pass",
+      "detail": "20 fit, 0 exceed, 0 open, 0 unchecked, 0 exempt by owner decision (heights.json); not judged: the lead tails of Connector_PinSocket_2.54mm:PinSocket_2x14_P2.54mm_Vertical, Connector_PinSocket_2.54mm:PinSocket_2x32_P2.54mm_Vertical past the other face (excepted by the rule: drafted/h7-seed-stack/layout-criteria/placement-rules.json heights: no lead more than 1.4 past B (CR-SEED-LEAD-TRIM; EC-LEAD-TRIM's 1.4 (MC:102) applied to every THT lead) except the ESQ tails, the stack-through contacts (circuits/h7-seed-stack/layout/heights.ts STACK_THROUGH_FOOTPRINTS))"
+    },
+    {
+      "name": "volumes",
+      "status": "pass",
+      "detail": "0 volume(s) (); 0 finding(s) (volumes.json); bench profile: every volume judged in the board's own frame, and there is no enclosure or hung board to judge (G333)"
+    },
+    {
+      "name": "faces",
+      "status": "pass",
+      "detail": "11 part(s) fitted in seed-default and 0 fitted only in no other configuration (held when through-hole), each where it belongs on the top face"
+    },
+    {
+      "name": "orientations",
+      "status": "pass",
+      "detail": "2 part(s) at their required rotation, every stated silkscreen angle drawn as required"
+    },
+    {
+      "name": "policy",
+      "status": "pass",
+      "detail": "the approved acceptance_predicate holds on a fresh grade of the final board"
+    },
+    {
+      "name": "model-parity-drc",
+      "status": "pass",
+      "detail": "{\"schematicParity\":0,\"errorViolations\":0,\"warningViolations\":6,\"exclusionViolations\":0,\"requiredCheckViolations\":0,\"unconnectedItems\":0} against 11 model part(s), KiCad parity not run (report /tmp/pcb-drc-JqsXxO/drc.json)"
+    }
+  ],
+  "verdict": "pass",
+  "candidate": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/final/h7-seed-stack-bypass.kicad_pcb",
+  "routeKeepouts": [],
+  "vias": 0,
+  "viasNote": "counted on /home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/h7-seed-stack-bypass/runs/1/final/h7-seed-stack-bypass.kicad_pcb (tools/pcb/routed-survey.ts copperGeometry, vias.vias)"
+}

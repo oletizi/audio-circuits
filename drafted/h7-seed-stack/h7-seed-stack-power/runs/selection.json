@@ -1,0 +1,97 @@
+{
+  "selected": {
+    "seed": 1,
+    "vias": 0
+  },
+  "tieBreak": "lowest-seed",
+  "passing": [
+    {
+      "seed": 1,
+      "vias": 0
+    },
+    {
+      "seed": 3,
+      "vias": 4
+    },
+    {
+      "seed": 5,
+      "vias": 2
+    }
+  ],
+  "notPassing": [
+    {
+      "seed": 2,
+      "verdict": "fail",
+      "vias": 1
+    },
+    {
+      "seed": 4,
+      "verdict": "fail",
+      "vias": 1
+    },
+    {
+      "seed": 6,
+      "verdict": "fail",
+      "vias": 0
+    },
+    {
+      "seed": 7,
+      "verdict": "fail",
+      "vias": 6
+    },
+    {
+      "seed": 8,
+      "verdict": "fail",
+      "vias": 0
+    }
+  ],
+  "unfinished": [],
+  "binding": {
+    "approvalSha256": "68184e879793a173b7af82760f54bffe883ba75cac12f26568d6217e54ba8b5d",
+    "engineCommit": "749cfa8333765288a807f825064b68015fd10ea9+route-finalize-strap-floor.patch@sha256:68c8a28df6e94afc254a432e685058ce45d3d1ffa8952c716507a9bc07b9158e+place-edge-margin.patch@sha256:73581520106b198adaf49124c179c866d8680ec1d54ed551183a7797555c5ef1+oracle-via-floor.patch@sha256:8459df7de849ad8b06d34509ad9076c96b9a071a32e8db597b42b21e9e63e0c6+place-seed-decaps.patch@sha256:5316715debfd5bd85622723212465e0dabc48213f18ee07ebc880996f0f32c85+place-edge-zones.patch@sha256:303974bab3fb594951e7e7b1a5999d5559aea925c555a3da6b40ead837e4b96c+place-exclusive-zones.patch@sha256:527b71b71200c82a37cf4e3e0cb41489822fff480289bfadbf38ababf9919f8c+place-zone-search.patch@sha256:ad5620992a4499dad3741cd8326d2e51be960f8211f9e1db5e1778c72375ab11+route-hands-off.patch@sha256:90ef1c98c57704a7fbef5ff9e7c1f3e4014ba828ba3ddcec6ec81a53fbbccad5+via-pad-bridge-floor.patch@sha256:9c756bc49822653bbb3a013ccbbc6fee5ebc85c9833fb02c5972caba0b445f74+route-measured-reconcile.patch@sha256:7a19b220ffaa117d12d0d0e9c4d8cc8f6a9ef0c7139c2980b1be26efa32bd1f8",
+    "routeKeepouts": [
+      {
+        "reference": "U2",
+        "layer": "F.Cu",
+        "keepPadRowOpen": false,
+        "source": "G373"
+      }
+    ]
+  },
+  "runRecords": [
+    {
+      "seed": 1,
+      "sha256": "38e81f816bdd7efc01e183d6ea22fade9e353b342c6255f47cb1d165882cacc5"
+    },
+    {
+      "seed": 2,
+      "sha256": "848f3eed477fda89208e071ff3e195f0ed687581a51499fd39c8cd25ee165bef"
+    },
+    {
+      "seed": 3,
+      "sha256": "9eccfa19bc586675fb260e5bc4c5fa4990fc439f79b87598d0509365a192d663"
+    },
+    {
+      "seed": 4,
+      "sha256": "0337d50d40148cdae907f27ea3c13197b25c35e17ea9b63d11b1a477dbd45e08"
+    },
+    {
+      "seed": 5,
+      "sha256": "2815cf1ddb737de6995572abee9ae02e5f84fcb6b6754bed1b19435c910e88ee"
+    },
+    {
+      "seed": 6,
+      "sha256": "ba33b3bc8796cb8ac658cdf7ce1b0a64cf47c1cf1f481c2b9f86845234f95d1b"
+    },
+    {
+      "seed": 7,
+      "sha256": "fec8c4052e340b677249b7267f0d7daec0d41b72cd6dd454a336ed12bab60c6e"
+    },
+    {
+      "seed": 8,
+      "sha256": "0ea58c95c711f5c4bd8a1a6bb1f45788d1a76026bc1b54849fce5524b666b024"
+    }
+  ],
+  "policy": "/home/orion/work/audio-circuits-work/digital-pedal-platform/drafted/h7-seed-stack/layout-criteria/placement-policy.json",
+  "rule": "candidate_selection: fewest vias among the passing runs"
+}
