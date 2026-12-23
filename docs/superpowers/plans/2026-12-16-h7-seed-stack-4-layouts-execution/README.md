@@ -32,5 +32,13 @@ the verdict was given on is committed beside each, and that equality can be re-c
 
 Not committed: the other seeds of each run, each candidate's intermediate boards, logs and grading, and the G372 copies
 of power and seed (re-routed and re-shown in G377). A full copy of tower's runs, its session scratch and its session
-history is kept off git on the owner's laptop. Whether these runs reproduce byte for byte on a different machine has not
-been measured: tower ran KiCad 10.0.9 on Linux.
+history is kept off git on the owner's laptop.
+
+**A re-run on another machine, measured once (2026-12-22).** bypass seed 1 was re-run on the owner's Mac (macOS, KiCad
+10.0.5) against tower's (Linux, KiCad 10.0.9), on the same committed inputs, through an uncommitted G366 preview record
+that was then restored from git. It passed every check. Its final board differs from the committed one in bytes, so its
+sha256 differs (`6c102eb7...` against `d74af4ab...`), but only in two ways: every UUID is new, and the tracks are written
+in a different order. Everything before the first track is identical with UUIDs ignored (4,263 lines, every footprint
+and its position), and the tracks as sorted line sets are identical (246 segments, 0 vias). So a re-run reproduces the
+layout but never the bytes, on any machine, since the UUIDs are new each run; a verdict bound by sha256 can only be
+checked against the file that was shown, which is why that file is committed. One board and one seed, not the six.
