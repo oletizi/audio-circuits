@@ -59,8 +59,12 @@ export interface BoardFigures {
   readonly board: LaidOutBoard
   readonly header: { readonly pads: number; readonly netsChecked: number; readonly maxDelta: number }
   readonly holes: { readonly count: number; readonly maxDelta: number }
-  /** F, the parts' face: the tallest part anywhere, and the tallest held to the limit (undefined where none is held). */
-  readonly parts: { readonly tallest: Tallest; readonly held: (Tallest & { readonly limit: number }) | undefined }
+  /**
+   * F, the parts' face: the tallest part anywhere, and the tallest held to the limit (undefined where none is held). On the
+   * rearmost board `exemption` states why nothing is held and by how much its tallest part exceeds the limit, so the
+   * exemption is reported, never a silent skip; undefined on every other board.
+   */
+  readonly parts: { readonly tallest: Tallest; readonly held: (Tallest & { readonly limit: number }) | undefined; readonly exemption: string | undefined }
   /** B: the longest trimmed lead against the trim, and the stack-through tails, which leave B by design. */
   readonly leads: { readonly tallest: Tallest; readonly limit: number; readonly tails: number }
 }
@@ -68,8 +72,11 @@ export interface BoardFigures {
 export interface StackDepth {
   /** From the frontmost module board's B face to the top of the rearmost board's tallest part. */
   readonly modules: number
-  /** `modules` plus the longest reach past any board's B face: the frontmost board's ESQ tails. */
-  readonly withFrontTails: number
+  /**
+   * `modules` plus the longest reach past B on ANY board: the largest of every board's ESQ tails and trimmed leads, since any
+   * of the five boards in front of the Seed board may be the frontmost.
+   */
+  readonly withFrontReach: number
   readonly caseDepth: number
   readonly caseSource: string
   readonly working: string
@@ -252,7 +259,8 @@ function heightChecks(b: RoutedBoard, all: readonly RoutedBoard[], heights: Heig
     }
     if (!placed.has(l.ref)) out.push({ board: b.board, check: "heights", detail: `${l.ref} (${l.footprint}) is in the census and not on the board` })
   }
-  return { parts: { tallest, held }, leads: { tallest: lead, limit: LEAD_PROTRUSION.value, tails } }
+  const exemption = b.board !== REARMOST ? undefined : `not held to the ${f3(limit)} limit: the ${b.board} board is the rearmost (circuits/h7-seed-stack/layout/heights.ts REARMOST; the spec's owner decision 3, the Seed at the back of the stack), so no board stands behind its F face; its tallest part, ${tallest.ref} at ${f3(tallest.height)}, is ${f3(tallest.height - limit)} ${tallest.height > limit ? "over" : "under"} ${f3(limit)}`
+  return { parts: { tallest, held, exemption }, leads: { tallest: lead, limit: LEAD_PROTRUSION.value, tails } }
 }
 
 function depthOf(figures: readonly BoardFigures[], out: StackFinding[]): StackDepth {
@@ -262,16 +270,16 @@ function depthOf(figures: readonly BoardFigures[], out: StackFinding[]): StackDe
   const gaps = figures.length - 1
   const modules = round(gaps * p + BOARD_THICKNESS.value + rear.parts.tallest.height)
   const reach = Math.max(...figures.map((f) => Math.max(f.leads.tails, f.leads.tallest.height)))
-  const withFrontTails = round(modules + reach)
-  if (withFrontTails > EURORACK_MAX_DEPTH_MM) {
-    out.push({ board: "stack", check: "depth", detail: `the six module boards reach ${f3(withFrontTails)} behind their frontmost B face, past the case's ${EURORACK_MAX_DEPTH_MM}` })
+  const withFrontReach = round(modules + reach)
+  if (withFrontReach > EURORACK_MAX_DEPTH_MM) {
+    out.push({ board: "stack", check: "depth", detail: `the six module boards reach ${f3(withFrontReach)} behind their frontmost B face, past the case's ${EURORACK_MAX_DEPTH_MM}` })
   }
   return {
     modules,
-    withFrontTails,
+    withFrontReach,
     caseDepth: EURORACK_MAX_DEPTH_MM,
     caseSource: CASE_SOURCE,
-    working: `${gaps} x the ${p} pitch (frame.ts pitch(): the ${f3(p - BOARD_THICKNESS.value)} standoff plus the ${BOARD_THICKNESS.value} board) + the rearmost (${REARMOST}) board's ${BOARD_THICKNESS.value} + its tallest part on F, ${rear.parts.tallest.ref} at ${f3(rear.parts.tallest.height)} = ${f3(modules)}; with the ${f3(reach)} the frontmost board's ESQ tails reach past its B face, ${f3(withFrontTails)}`,
+    working: `${gaps} x the ${p} pitch (frame.ts pitch(): the ${f3(p - BOARD_THICKNESS.value)} standoff plus the ${BOARD_THICKNESS.value} board) + the rearmost (${REARMOST}) board's ${BOARD_THICKNESS.value} + its tallest part on F, ${rear.parts.tallest.ref} at ${f3(rear.parts.tallest.height)} = ${f3(modules)}; with the longest reach past B on any board, ${f3(reach)} (the largest of every board's ESQ tails and trimmed leads, since any board may be frontmost), ${f3(withFrontReach)}`,
     excludes:
       "the controls board, which is set aside (G356): its distance behind the panel is undecided (controls-depth.ts finds no one distance that seats every panel part), so the six module boards' depth is stated from the frontmost module board's B face, and the controls board's distance behind the panel and its own 1.6 are to be added to it",
   }
@@ -300,6 +308,7 @@ if (import.meta.main) {
     const held = b.parts.held === undefined ? "none held (rearmost)" : `held ${b.parts.held.ref} ${f3(b.parts.held.height)} / ${f3(b.parts.held.limit)}`
     console.log(`${b.board}: header ${b.header.pads} pads, ${b.header.netsChecked} nets, max delta ${f3(b.header.maxDelta)}; holes ${b.holes.count}, max delta ${f3(b.holes.maxDelta)}; F tallest ${b.parts.tallest.ref} ${f3(b.parts.tallest.height)}, ${held}; B lead ${b.leads.tallest.ref} ${f3(b.leads.tallest.height)} / ${b.leads.limit}, tails ${f3(b.leads.tails)}`)
   }
+  for (const b of report.boards) if (b.parts.exemption !== undefined) console.log(`EXEMPT ${b.board} heights: ${b.parts.exemption}`)
   for (const n of report.notRun) console.log(`NOT RUN ${n.check}: ${n.reason}`)
   console.log(`depth: ${report.depth.working}; case ${report.depth.caseDepth} (${report.depth.caseSource}); excludes ${report.depth.excludes}`)
   for (const f of report.findings) console.log(`FINDING ${f.board} ${f.check}: ${f.detail}`)

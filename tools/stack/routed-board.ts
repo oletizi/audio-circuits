@@ -70,12 +70,16 @@ function footprintOf(node: SNode, where: string): RoutedFootprint {
   const pads = children(node, "pad").map((pad) => {
     const local = child(pad, "at")?.atoms ?? []
     const [px, py] = toBoard([num(local[0], `${where} ${ref} pad`), num(local[1], `${where} ${ref} pad`)], [x, y], rotation)
-    return { number: pad.atoms[0] ?? "", x: round(px), y: round(py), net: child(pad, "net")?.atoms.at(-1) }
+    const number = pad.atoms[0]
+    if (number === undefined) throw new Error(`${where}: a (pad ...) of footprint ${ref} carries no pad number, so its bus pin and net cannot be matched`)
+    return { number, x: round(px), y: round(py), net: child(pad, "net")?.atoms.at(-1) }
   })
   const lockedNode = child(node, "locked")
+  const fpid = node.atoms[0]
+  if (fpid === undefined) throw new Error(`${where}: the (footprint ...) node of ${ref} carries no footprint name, so its footprint cannot be compared with the bus's or the census's`)
   return {
     ref,
-    fpid: node.atoms[0] ?? "",
+    fpid,
     layer,
     x,
     y,
@@ -98,6 +102,10 @@ function outlineOf(root: SNode, where: string): RoutedBoard["outline"] {
         ys.push(num(p[1], `${where} Edge.Cuts`))
       }
     }
+    // An empty node for a shape with no (pts ...): a gr_line or gr_rect has none and gives its points by start and end
+    // above, so this adds nothing for it. A malformed gr_poly with no points would add nothing too: the refusal below
+    // catches it when it is the only shape, and otherwise the outline check (stack-check.ts, against MODULE_SIZES) sees
+    // the extent it leaves wrong.
     for (const xy of children(child(g, "pts") ?? { name: "", atoms: [], nodes: [] }, "xy")) {
       xs.push(num(xy.atoms[0], `${where} Edge.Cuts`))
       ys.push(num(xy.atoms[1], `${where} Edge.Cuts`))

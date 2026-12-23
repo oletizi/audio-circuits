@@ -104,8 +104,16 @@ describe("the six approved routed module boards", () => {
       if (b.board === "seed") {
         expect(b.parts.held).toBeUndefined()
         expect(b.parts.tallest.height).toBe(15.454)
+        // The exemption is reported by the check itself, with its reason and the figure, never skipped silently.
+        expect(b.parts.exemption).toMatch(/rearmost/)
+        expect(b.parts.exemption).toMatch(/REARMOST/)
+        expect(b.parts.exemption).toMatch(/owner decision 3/)
+        expect(b.parts.exemption).toMatch(/Seed at 15\.454, is 1\.854 over 13\.6/)
       } else {
-        expect(b.parts.held?.height ?? 0).toBeLessThanOrEqual(heightLimit())
+        expect(b.parts.exemption).toBeUndefined()
+        const held = b.parts.held
+        expect({ board: b.board, held: held !== undefined }).toEqual({ board: b.board, held: true })
+        if (held !== undefined) expect(held.height).toBeLessThanOrEqual(heightLimit())
       }
       expect(b.leads.tallest.height).toBeLessThanOrEqual(1.4)
     }
@@ -122,8 +130,12 @@ describe("the six approved routed module boards", () => {
     const seedTop = 15.454
     expect(REPORT.depth.modules).toBeCloseTo(5 * pitch() + BOARD_THICKNESS.value + seedTop, 6)
     expect(REPORT.depth.caseDepth).toBe(EURORACK_MAX_DEPTH_MM)
-    expect(REPORT.depth.withFrontTails).toBeGreaterThan(REPORT.depth.modules)
-    expect(REPORT.depth.withFrontTails).toBeLessThan(REPORT.depth.caseDepth)
+    // The longest reach past B on any board: every board's ESQ tails (10.59) and trimmed leads, the largest of them.
+    const reach = Math.max(...REPORT.boards.map((b) => Math.max(b.leads.tails, b.leads.tallest.height)))
+    expect(reach).toBe(10.59)
+    expect(REPORT.depth.withFrontReach).toBeCloseTo(REPORT.depth.modules + reach, 6)
+    expect(REPORT.depth.withFrontReach).toBeLessThan(REPORT.depth.caseDepth)
+    expect(REPORT.depth.working).toMatch(/longest reach past B on any board/)
     expect(REPORT.depth.excludes).toMatch(/controls board/)
     expect(REPORT.depth.excludes).toMatch(/G356/)
   })

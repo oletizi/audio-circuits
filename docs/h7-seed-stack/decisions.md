@@ -1406,3 +1406,36 @@ clearance can overlap the courtyard only at the row's ends, by about 0.003: meas
 area, 14 nets routed, 0 failed, 26 vias, 0 DRC errors, 0 unconnected, no track or via in the area, no via under U2; without
 it, 14 routed, 23 vias, G357's 11 track and 1 via items_not_allowed and 1 hole_clearance (11.6019 for 12.05), run 5's 13
 errors. One placement, one router run each; it shows the router honours the area, not that every placement routes.
+
+## Task 7: the cross-board checks (controller rulings, 2026-12-22)
+
+`tools/stack/stack-check.ts` and `tools/stack/routed-board.ts` check the six approved routed boards (each
+LAYOUT-APPROVAL.md `kicad-pcb` row, held to its sha256), and
+`integration/circuits/h7-seed-stack-routed-boards.test.ts` holds them. No figure is chosen here. Each item below is a
+reading the implementer made where the plan left one open, ruled by the controller, with its cost if wrong:
+
+- **The overhang region is read from the routed outlines.** The F-face limit (`heightLimit()`, 13.6) holds where
+  another board can stand over a part, by the approved rule's own test (G359, placement-rules.json
+  `heights.where_it_binds`). The other board's width and depth are read from ITS routed file's Edge.Cuts, the board
+  that will be fabricated, rather than from `MODULE_SIZES`, which the rule names. The check's outline test holds every
+  routed outline equal to `MODULE_SIZES` to 0.01, so the two give the same region today. *Cost if wrong:* none while
+  the outline test holds. If a board were ever routed at another size, the outline finding fires first, and the
+  height region follows what is fabricated, not what was planned.
+- **Two depth figures, each stating what it includes.** `modules`, 105.054: from the frontmost module board's B face to
+  the top of the rearmost board's tallest part. That is 5 x the 17.6 pitch, plus the Seed board's 1.6, plus the seated
+  Seed's 15.454. `withFrontReach`, 115.644: `modules` plus the longest reach past B on any board, the largest of every
+  board's ESQ tails and trimmed leads (the tails' 10.59), since any of the five boards in front of the Seed board may be
+  frontmost. Both exclude the controls board (G356), whose distance behind the panel and own thickness are undecided
+  and are to be added. *Cost if wrong:* the stack's real depth is larger by the controls board's distance and
+  thickness. Against a 406.4 case that leaves 290 mm for them, so no reading of either figure changes the outcome.
+- **The case depth is taken from the bench's `EURORACK_MAX_DEPTH_MM`.** That is 406.4, the owner's 16 in, G336, in
+  circuits/h7-seed-bench/layout/outline-size.ts. Plan 3 Task 1's case record (circuits/h7-seed-stack/panel/case.ts) is
+  released and carries no depth. The stack spec's owner decision 2 repeats the same case's figure ("there's at least
+  16 inches of depth behind the front panel"). *Cost if wrong:* if the stack is ever fitted to another case, the figure
+  is the wrong case's. It belongs in case.ts then, by a change to the released panel file that goes back to the owner.
+- **Review Focus 2's negative control acts on the height record.** A part's height is not in the `.kicad_pcb`: the
+  check reads it by reference from the census (`heights.ts` `heightCensus`), injected as a `HeightSource`. So the
+  control raises the record of power C5 (CP_Radial_D8.0mm, 13.0) to the limit plus 1.0, 14.6, and checks a copy of the
+  power board, which is otherwise unchanged. *Cost if wrong:* a fault in reading a part's height from the board itself
+  would not be exercised. There is no such reading: a height is a property of the footprint and part, not of the
+  placement, and the census and the board-model check hold every footprint to the model.
