@@ -1,7 +1,7 @@
 // Round 8 scratch: the least Seed board per header arrangement. Seed geometry from the bench's own functions.
 import fs from "node:fs"
-import { benchSeedVolumes } from "/home/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/volumes.ts"
-import { benchSocketPoses, checkBenchSocketPair, socketPad } from "/home/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-bench/layout/seed.ts"
+import { benchSeedVolumes } from "../../../../circuits/h7-seed-bench/layout/volumes.ts"
+import { benchSocketPoses, checkBenchSocketPair, socketPad } from "../../../../circuits/h7-seed-bench/layout/seed.ts"
 type Bx = [number, number, number, number]
 const g = JSON.parse(fs.readFileSync(process.argv[2]!, "utf8"))
 const WMAX = Number(process.argv[3]), DMAX = Number(process.argv[4])
