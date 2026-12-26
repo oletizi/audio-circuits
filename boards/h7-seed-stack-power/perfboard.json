@@ -3,5 +3,6 @@
   "sch": "../../drafted/h7-seed-stack/h7-seed-stack-power/h7-seed-stack-power.kicad_sch",
   "circuit": "../../circuits/h7-seed-stack/drawing/power.ts",
   "export": "h7SeedStackPower",
+  "bomConditions": "../../circuits/h7-seed-stack/bom/power.ts",
   "netlist": "../../tests/fixtures/h7-seed-stack-power.net"
 }

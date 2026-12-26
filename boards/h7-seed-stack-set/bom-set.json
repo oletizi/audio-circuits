@@ -1,0 +1,12 @@
+{
+  "boards": [
+    "../h7-seed-stack-power",
+    "../h7-seed-stack-seed",
+    "../h7-seed-stack-io",
+    "../h7-seed-stack-audio-in",
+    "../h7-seed-stack-audio-out",
+    "../h7-seed-stack-bypass"
+  ],
+  "sets": 1,
+  "purchasing": { "mode": "prototype", "shrinkage": 0.1, "stockQuantity": 100, "maxStockUnitPrice": 0.15, "maxStockOverage": 0.5 }
+}

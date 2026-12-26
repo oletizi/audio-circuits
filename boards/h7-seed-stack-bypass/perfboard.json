@@ -3,5 +3,6 @@
   "sch": "../../drafted/h7-seed-stack/h7-seed-stack-bypass/h7-seed-stack-bypass.kicad_sch",
   "circuit": "../../circuits/h7-seed-stack/drawing/bypass.ts",
   "export": "h7SeedStackBypass",
+  "bomConditions": "../../circuits/h7-seed-stack/bom/bypass.ts",
   "netlist": "../../tests/fixtures/h7-seed-stack-bypass.net"
 }

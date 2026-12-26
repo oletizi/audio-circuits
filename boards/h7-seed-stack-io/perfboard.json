@@ -3,5 +3,6 @@
   "sch": "../../drafted/h7-seed-stack/h7-seed-stack-io/h7-seed-stack-io.kicad_sch",
   "circuit": "../../circuits/h7-seed-stack/drawing/io.ts",
   "export": "h7SeedStackIo",
+  "bomConditions": "../../circuits/h7-seed-stack/bom/io.ts",
   "netlist": "../../tests/fixtures/h7-seed-stack-io.net"
 }

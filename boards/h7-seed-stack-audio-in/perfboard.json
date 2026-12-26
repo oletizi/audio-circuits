@@ -3,5 +3,6 @@
   "sch": "../../drafted/h7-seed-stack/h7-seed-stack-audio-in/h7-seed-stack-audio-in.kicad_sch",
   "circuit": "../../circuits/h7-seed-stack/drawing/audio-in.ts",
   "export": "h7SeedStackAudioIn",
+  "bomConditions": "../../circuits/h7-seed-stack/bom/audio-in.ts",
   "netlist": "../../tests/fixtures/h7-seed-stack-audio-in.net"
 }

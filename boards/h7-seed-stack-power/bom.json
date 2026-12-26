@@ -1,0 +1,27 @@
+{
+  "purchasing": {
+    "mode": "prototype",
+    "shrinkage": 0.1,
+    "stockQuantity": 100,
+    "maxStockUnitPrice": 0.15,
+    "maxStockOverage": 0.5
+  },
+  "lines": {},
+  "extras": [
+    {
+      "part": "socket-dip8-open-frame-tin-7.62mm",
+      "quantity": 1,
+      "why": "DIP-8 socket (7.62 mm rows) under U3 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)"
+    }
+  ],
+  "excluded": [
+    {
+      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical",
+      "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
+    },
+    {
+      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical",
+      "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
+    }
+  ]
+}
