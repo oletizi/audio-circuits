@@ -5,7 +5,7 @@
  * `checkBomSet`).
  *
  * An upload file that a fresh rendering no longer produces (the order no longer has a
- * source at that supplier) is removed by `make bom` and reported by `check`, so a stale
+ * source at that supplier, or the list is incomplete, tools/bom/upload.ts) is removed by `make bom` and reported by `check`, so a stale
  * order can never sit beside a current BOM.md.
  */
 import path from "node:path"
@@ -54,7 +54,10 @@ export function staleArtifacts(
   for (const name of UPLOAD_FILE_NAMES) {
     const file = path.join(dir, name)
     if (!uploads.has(name) && fs.exists(file)) {
-      problems.push(`${file} should not exist - no bought item has a source at that supplier; run make bom and commit.`)
+      problems.push(
+        `${file} should not exist - a fresh rendering writes no such file (see BOM.md's Upload files section); ` +
+          "run make bom and commit.",
+      )
     }
   }
   return problems

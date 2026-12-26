@@ -48,9 +48,4 @@ Not bought in bulk:
 
 ## Upload files
 
-Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit.
-
-| Supplier | File | Items | Order total | Not carried there |
-| --- | --- | --- | --- | --- |
-| Digi-Key | digikey-upload.csv | 2 | 6.28 USD | pt2399-core: U1 (ic-pt2399-dip16) |
-| Mouser | mouser-upload.csv | 2 | 5.64 USD | pt2399-core: U1 (ic-pt2399-dip16) |
+Withheld until the list is complete: 12 line(s) with no part chosen. A partial order is not written as an upload file; make bom writes the Digi-Key and Mouser files once nothing is missing.

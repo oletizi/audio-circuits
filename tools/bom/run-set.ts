@@ -23,7 +23,7 @@ import { renderSetMarkdown, type RenderedMember } from "./render-set.ts"
 import { isComplete, reportText } from "./report.ts"
 import { evaluate, REAL_BOM_FS, type BomDeps, type BomRun } from "./run.ts"
 import { BOM_SET_FILE, parseBomSet, sumSetParts, type BomSet } from "./set.ts"
-import { uploadFiles } from "./upload.ts"
+import { gatedUploadFiles, setUploadGate, withheldOutput, type UploadGate } from "./upload.ts"
 
 export function bomSetPath(dir: string): string {
   return path.join(dir, BOM_SET_FILE)
@@ -86,6 +86,7 @@ interface SetEvaluation {
   readonly members: readonly RenderedMember[]
   readonly markdown: string
   readonly uploads: ReadonlyMap<string, string>
+  readonly uploadGate: UploadGate
 }
 
 async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
@@ -95,20 +96,23 @@ async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
   for (const boardDir of set.boards) evaluated.push(await evaluateMember(boardDir, file, deps))
   const members = evaluated.map((entry) => entry.member)
   const items = sumSetParts(members, set.sets, set.purchasing).map((part) => part.item)
+  const uploadGate = setUploadGate(members.filter((member) => !member.complete).map((member) => member.name))
   return {
     set, evaluated, members,
     markdown: renderSetMarkdown(path.basename(set.dir), set, members),
-    uploads: uploadFiles(items, planBuys(items, set.purchasing)),
+    uploads: gatedUploadFiles(items, planBuys(items, set.purchasing), uploadGate),
+    uploadGate,
   }
 }
 
 /**
  * Evaluate the set in `dir`, report each incomplete member, and rewrite the set's BOM.md and
- * upload files. They are written whether or not the set is complete, so the gap shows in the
- * file too.
+ * upload files. BOM.md is written whether or not the set is complete, so the gap shows in the
+ * file too; the upload files only when every member is complete (tools/bom/upload.ts), and
+ * any left from before are removed otherwise.
  */
 export async function runBomSet(dir: string, deps: BomDeps = {}): Promise<BomRun> {
-  const { set, evaluated, members, markdown, uploads } = await evaluateSet(dir, deps)
+  const { set, evaluated, members, markdown, uploads, uploadGate } = await evaluateSet(dir, deps)
   const written = writeArtifacts(set.dir, markdown, uploads, deps.fs ?? REAL_BOM_FS)
 
   const output: string[] = [`Set: ${members.map((member) => member.name).join(", ")} (sets: ${set.sets})`, ""]
@@ -118,7 +122,7 @@ export async function runBomSet(dir: string, deps: BomDeps = {}): Promise<BomRun
   }
   const complete = members.every((member) => member.complete)
   output.push("", complete ? "Every member is complete." : "The set is incomplete until every member is.")
-  output.push("", ...written.map((target) => `wrote ${target}`))
+  output.push("", ...withheldOutput(uploadGate), ...written.map((target) => `wrote ${target}`))
   return { exitCode: complete ? 0 : 1, output: output.join("\n") }
 }
 

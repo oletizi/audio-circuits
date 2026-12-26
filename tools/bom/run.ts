@@ -36,7 +36,7 @@ import { railBoundResistorWatts } from "./rail-bound.ts"
 import { renderBomMarkdown } from "./render.ts"
 import type { BomLine, NothingToBuy } from "./types.ts"
 import { compareBom, isComplete, reportText, type BomReport } from "./report.ts"
-import { boardUploadItems, uploadFiles } from "./upload.ts"
+import { boardUploadGate, boardUploadItems, gatedUploadFiles, withheldOutput, type UploadGate } from "./upload.ts"
 import { boardCircuitFrom } from "../perfboard/board-circuit.ts"
 import { assertDesignators, assertPinNumbers } from "../perfboard/circuit-exports.ts"
 import { boardName, type PerfboardDeclaration } from "../perfboard/declaration.ts"
@@ -105,6 +105,7 @@ export interface Evaluation {
   readonly nothingToBuy: readonly NothingToBuy[]
   /** Supplier upload file name -> CSV text (tools/bom/upload.ts). */
   readonly uploads: ReadonlyMap<string, string>
+  readonly uploadGate: UploadGate
 }
 
 function readBoardBom(file: string, fs: BomFs) {
@@ -181,16 +182,18 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
   const today = (deps.today ?? (() => localDate(new Date())))()
 
   const noPart = nothingToBuy(circuit)
-  const items = buyItems(lines, bom, catalog)
-  const uploads = uploadFiles(boardUploadItems(boardName(declaration), items), planBuys(items, bom.purchasing))
+  const report = compareBom(lines, bom, catalog, today, STALE_PRICE_DAYS)
+  const uploadGate = boardUploadGate(report)
+  const items = boardUploadItems(boardName(declaration), buyItems(lines, bom, catalog))
+  const uploads = gatedUploadFiles(items, planBuys(items, bom.purchasing), uploadGate)
   return {
     conditions,
-    report: compareBom(lines, bom, catalog, today, STALE_PRICE_DAYS),
+    report,
     markdown: renderBomMarkdown({
       boardName: boardName(declaration), conditions: conditions.description, lines, bom, catalog,
-      nothingToBuy: noPart,
+      nothingToBuy: noPart, uploadGate,
     }),
-    lines, bom, catalog, nothingToBuy: noPart, uploads,
+    lines, bom, catalog, nothingToBuy: noPart, uploads, uploadGate,
   }
 }
 
@@ -202,16 +205,19 @@ export interface BomRun {
 
 /**
  * Compare, report and rewrite `BOM.md`. `BOM.md` is written whether or not the list is
- * complete, so an incomplete list is visible in the file as well as in the exit code.
+ * complete, so an incomplete list is visible in the file as well as in the exit code. The
+ * upload files are written only for a complete list (tools/bom/upload.ts), and any left
+ * from before are removed otherwise.
  * Throws (writing nothing) for a board with no `bom.json`.
  */
 export async function runBom(declaration: PerfboardDeclaration, deps: BomDeps = {}): Promise<BomRun> {
-  const { conditions, report, markdown, uploads } = await evaluate(declaration, deps)
+  const { conditions, report, markdown, uploads, uploadGate } = await evaluate(declaration, deps)
   const written = writeArtifacts(declaration.dir, markdown, uploads, deps.fs ?? REAL_BOM_FS)
   return {
     exitCode: isComplete(report) ? 0 : 1,
     output: [
-      `Conditions: ${conditions.description}`, "", reportText(report), "", ...written.map((file) => `wrote ${file}`),
+      `Conditions: ${conditions.description}`, "", reportText(report), "", ...withheldOutput(uploadGate),
+      ...written.map((file) => `wrote ${file}`),
     ].join("\n"),
   }
 }

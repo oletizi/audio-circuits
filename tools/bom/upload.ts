@@ -9,6 +9,13 @@
  * customer reference naming the board(s) and designators (the item's label). A file is
  * written only when at least one item has a source at that supplier.
  *
+ * ONLY A COMPLETE LIST GETS UPLOAD FILES (controller ruling, Task 5 fix round 1). A person
+ * uploads a file without reading BOM.md, so a partial order must not exist as one: while a
+ * board has an unchosen, removed, unmet or unknown line - or a set has an incomplete
+ * member - no upload file is written, `make bom` removes any left from before, BOM.md and
+ * the command's output say they are withheld and why, and `check` reports a leftover one
+ * (`UploadGate`, tools/bom/artifacts.ts).
+ *
  * REFUSALS, rather than a file the supplier would misread: a source at the supplier with
  * no `sku` (a line written without one would be matched on the MPN alone, or not at all),
  * and an entry with two sources at the same supplier (which one is ordered is a choice,
@@ -51,6 +58,7 @@
  * inputs, so `check` can compare a committed file with a fresh rendering.
  */
 import type { BuyItem, BuyPlan } from "./bulk.ts"
+import type { BomReport } from "./report.ts"
 import type { Source } from "./catalog.ts"
 import { fromMicros, toMicros, type BuySuggestion } from "./quantity.ts"
 
@@ -74,6 +82,45 @@ export const UPLOAD_FORMATS: readonly UploadFormat[] = [
 ]
 
 export const UPLOAD_FILE_NAMES: readonly string[] = UPLOAD_FORMATS.map((format) => format.file)
+
+/** Whether a list may have upload files: only when it is complete, else what it lacks. */
+export type UploadGate =
+  | { readonly complete: true }
+  | { readonly complete: false; readonly until: string; readonly why: string }
+
+export const COMPLETE: UploadGate = { complete: true }
+
+function counted(count: number, what: string): readonly string[] {
+  return count === 0 ? [] : [`${count} ${what}`]
+}
+
+/** A board's gate, from its report: complete exactly when tools/bom/report.ts `isComplete` is. */
+export function boardUploadGate(report: BomReport): UploadGate {
+  const gaps = [
+    ...counted(report.unchosen.length, "line(s) with no part chosen"),
+    ...counted(report.removed.length, "chosen line(s) no longer in the circuit"),
+    ...counted(report.unmet.length, "chosen part(s) that no longer meet their line"),
+    ...counted(report.unknownParts.length, "catalog id(s) not in parts/"),
+  ]
+  return gaps.length === 0 ? COMPLETE : { complete: false, until: "the list is complete", why: gaps.join("; ") }
+}
+
+/** A set's gate: complete only when every member is. */
+export function setUploadGate(incompleteMembers: readonly string[]): UploadGate {
+  if (incompleteMembers.length === 0) return COMPLETE
+  const verb = incompleteMembers.length === 1 ? "is" : "are"
+  return { complete: false, until: "every member is complete", why: `${incompleteMembers.join(", ")} ${verb} incomplete` }
+}
+
+/** The line `make bom` prints when the gate withholds the files; empty when it does not. */
+export function withheldOutput(gate: UploadGate): readonly string[] {
+  return gate.complete ? [] : [`Upload files withheld until ${gate.until}: ${gate.why}.`]
+}
+
+/** `uploadFiles`, or no files at all while the gate is shut. */
+export function gatedUploadFiles(items: readonly BuyItem[], plan: BuyPlan, gate: UploadGate): ReadonlyMap<string, string> {
+  return gate.complete ? uploadFiles(items, plan) : new Map()
+}
 
 export function csvField(text: string): string {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
@@ -178,9 +225,17 @@ function orderTotal(lines: readonly OrderLine[]): string {
 /**
  * The "Upload files" section of BOM.md: per supplier, its file, how many items it holds,
  * its order total, and the items it does not carry - so the owner can order from one site
- * or split. A supplier with no item writes no file and the row says so.
+ * or split. A supplier with no item writes no file and the row says so. While the gate is
+ * shut the section says the files are withheld, and why, instead.
  */
-export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan): readonly string[] {
+export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan, gate: UploadGate): readonly string[] {
+  if (!gate.complete) {
+    return [
+      "", "## Upload files", "",
+      `Withheld until ${gate.until}: ${gate.why}. A partial order is not written as an upload file; make bom ` +
+        "writes the Digi-Key and Mouser files once nothing is missing.",
+    ]
+  }
   const rows = UPLOAD_FORMATS.map((format) => {
     const order = orderAt(format, items, plan)
     if (order.lines.length === 0) {

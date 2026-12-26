@@ -21,7 +21,7 @@ import {
 import type { BomSet, SetMember, SetPart } from "./set.ts"
 import { sumSetParts } from "./set.ts"
 import type { NothingToBuy } from "./types.ts"
-import { renderUploadNote } from "./upload.ts"
+import { renderUploadNote, setUploadGate } from "./upload.ts"
 
 /** A member as the set renders it: its evaluation, plus whether its own list is complete. */
 export interface RenderedMember extends SetMember {
@@ -111,6 +111,7 @@ export function renderSetMarkdown(setName: string, set: BomSet, members: readonl
   output.push(...section("Not bought here", ["Board", "Designators", "Needs", "Why"], notBoughtRows(members)))
   output.push(...section("Nothing to buy", ["Board", "Designators", "What", "Footprint"], nothingToBuyRows(members)))
   output.push("", "## Totals", "", renderTotalsTable(totals), ...renderBulkNote(plan.decisions))
-  output.push(...renderUploadNote(parts.map((part) => part.item), plan))
+  const incomplete = members.filter((member) => !member.complete).map((member) => member.name)
+  output.push(...renderUploadNote(parts.map((part) => part.item), plan, setUploadGate(incomplete)))
   return `${output.join("\n")}\n`
 }

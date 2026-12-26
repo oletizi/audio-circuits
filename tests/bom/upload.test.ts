@@ -10,7 +10,7 @@ import { planBuys, type BuyItem } from "../../tools/bom/bulk.ts"
 import type { CatalogEntry, Source } from "../../tools/bom/catalog.ts"
 import { checkBoardBom, runBom } from "../../tools/bom/run.ts"
 import { checkBomSet, runBomSet } from "../../tools/bom/run-set.ts"
-import { csvField, renderUploadNote, uploadFiles } from "../../tools/bom/upload.ts"
+import { COMPLETE, csvField, renderUploadNote, uploadFiles } from "../../tools/bom/upload.ts"
 import { deriveNeeds } from "../../tools/bom/needs.ts"
 import { boardCircuitFrom } from "../../tools/perfboard/board-circuit.ts"
 import { bomJson, declarationIn, demoDeps, demoNetwork, fittingResistor, memoryFs } from "./run-fixture.ts"
@@ -65,11 +65,25 @@ test("each supplier file lists every item it carries at the plan's quantity", ()
   expect(mouser.slice(1)).toEqual(['603-MPN-BOTH,MPN-BOTH,4,"board: R1, R2, R3"', "71-MPN-M,MPN-M,10,board: R4"])
 })
 
+test("each file carries its own supplier's quantity when the two sources' breaks differ", () => {
+  const split = entry("split-part", "MPN-S", [
+    source("Digi-Key", "DK-S-ND", 1, 0.1), source("Mouser", "71-MPN-S", 10, 0.05),
+  ])
+  const items = [item("a", "board: R1", split, 1)]
+  const plan = planBuys(items, PURCHASING)
+  // Cover ceil(1 x 1.1) = 2: Digi-Key sells 2; Mouser's minimum order is 10.
+  expect(plan.buy("a", 0).quantity).toBe(2)
+  expect(plan.buy("a", 1).quantity).toBe(10)
+  const files = uploadFiles(items, plan)
+  expect(csvRows(files.get("digikey-upload.csv") ?? "")[1]).toBe("DK-S-ND,MPN-S,2,board: R1")
+  expect(csvRows(files.get("mouser-upload.csv") ?? "")[1]).toBe("71-MPN-S,MPN-S,10,board: R1")
+})
+
 test("an item only at Mouser is absent from the Digi-Key file and named in BOM.md as not carried there", () => {
   const items = [item("a", "board: R1", BOTH, 1), item("b", "board: R4", MOUSER_ONLY, 1)]
   const plan = planBuys(items, PURCHASING)
   expect(uploadFiles(items, plan).get("digikey-upload.csv")).not.toContain("MPN-M")
-  const note = renderUploadNote(items, plan).join("\n")
+  const note = renderUploadNote(items, plan, COMPLETE).join("\n")
   expect(note).toContain("## Upload files")
   expect(note).toContain("| Digi-Key | digikey-upload.csv | 1 | 0.20 USD | board: R4 (mouser-part) |")
   expect(note).toContain("| Mouser | mouser-upload.csv | 2 | 1.20 USD | - |")
@@ -80,12 +94,12 @@ test("a supplier with no source writes no file, and BOM.md says so", () => {
   const items = [item("b", "board: R4", MOUSER_ONLY, 1)]
   const plan = planBuys(items, PURCHASING)
   expect([...uploadFiles(items, plan).keys()]).toEqual(["mouser-upload.csv"])
-  expect(renderUploadNote(items, plan).join("\n")).toContain("| Digi-Key | none: no item has a Digi-Key source |")
+  expect(renderUploadNote(items, plan, COMPLETE).join("\n")).toContain("| Digi-Key | none: no item has a Digi-Key source |")
 
   const elsewhere = [item("c", "board: R9", entry("shop-part", "X", [source("PedalPCB", "PP-1")]), 1)]
   const nowhere = planBuys(elsewhere, PURCHASING)
   expect(uploadFiles(elsewhere, nowhere).size).toBe(0)
-  expect(renderUploadNote(elsewhere, nowhere).join("\n")).toContain("| Mouser | none: no item has a Mouser source |")
+  expect(renderUploadNote(elsewhere, nowhere, COMPLETE).join("\n")).toContain("| Mouser | none: no item has a Mouser source |")
 })
 
 test("a source with no sku refuses", () => {
@@ -99,7 +113,7 @@ test("two sources at one supplier refuse rather than pick", () => {
   const items = [item("a", "board: R1", twice, 1)]
   const plan = planBuys(items, PURCHASING)
   expect(() => uploadFiles(items, plan)).toThrow(/"twice-part".*two Mouser sources/s)
-  expect(() => renderUploadNote(items, plan)).toThrow(/two Mouser sources/)
+  expect(() => renderUploadNote(items, plan, COMPLETE)).toThrow(/two Mouser sources/)
 })
 
 test("csv fields with commas, quotes or line breaks are quoted, quotes doubled", () => {
@@ -177,4 +191,43 @@ test("the set check reports a stale BOM.md or upload file and passes a fresh one
   expect(result.ok).toBe(false)
   expect(result.report).toContain(`${path.join(setDir, "mouser-upload.csv")} is out of date`)
   expect(result.report).toContain(`${path.join(setDir, "BOM.md")} is out of date`)
+})
+
+test("an incomplete board writes no upload file, removes old ones, and says why; a complete one writes them", async () => {
+  const digikey = path.join(DIR, "digikey-upload.csv")
+  const mouser = path.join(DIR, "mouser-upload.csv")
+  const fs = memoryFs({ [path.join(DIR, "bom.json")]: bomJson(), [mouser]: "an old order\n" })
+  const deps = demoDeps(fs, catalog())
+  const result = await runBom(declarationIn(DIR), deps)
+  expect(fs.writes).toEqual([path.join(DIR, "BOM.md")])
+  expect(fs.removes).toEqual([mouser])
+  const why = "1 line(s) with no part chosen"
+  expect(result.output).toContain(`Upload files withheld until the list is complete: ${why}.`)
+  const markdown = fs.files.get(path.join(DIR, "BOM.md")) ?? ""
+  expect(markdown).toContain("## Upload files")
+  expect(markdown).toContain(`Withheld until the list is complete: ${why}.`)
+  expect(markdown).not.toContain("digikey-upload.csv |")
+
+  fs.files.set(digikey, "left over\n")
+  const stale = await checkBoardBom(declarationIn(DIR), deps)
+  expect(stale.applies && stale.report).toContain(`${digikey} should not exist`)
+
+  fs.files.set(path.join(DIR, "bom.json"), chosenBomJson())
+  await runBom(declarationIn(DIR), deps)
+  expect(fs.files.has(mouser)).toBe(true)
+  expect(fs.files.has(digikey)).toBe(false)
+})
+
+test("a set with an incomplete member writes no upload file and names the member", async () => {
+  const setDir = path.join(SET_ROOT, "demo-set")
+  const fs = memoryFs({
+    [path.join(setDir, "bom-set.json")]: setJson(["board-a", "board-b"]),
+    ...memberFiles("board-a"), ...memberFiles("board-b", { lines: {} }),
+  })
+  const result = await runBomSet(setDir, setDeps(fs, { "board-a": { resistors: 1 }, "board-b": { resistors: 1 } }))
+  expect(fs.writes).toEqual([path.join(setDir, "BOM.md")])
+  expect(result.output).toContain("Upload files withheld until every member is complete: board-b is incomplete.")
+  expect(fs.files.get(path.join(setDir, "BOM.md"))).toContain(
+    "Withheld until every member is complete: board-b is incomplete.",
+  )
 })

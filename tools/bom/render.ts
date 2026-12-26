@@ -22,7 +22,7 @@ import type { CatalogEntry, Source } from "./catalog.ts"
 import type { BuySuggestion } from "./quantity.ts"
 import { buyItems, extraItemId, lineItemId, planBuys, type BulkDecision, type BuyPlan } from "./bulk.ts"
 import { bulkDecisionText } from "./bulk-text.ts"
-import { boardUploadItems, renderUploadNote } from "./upload.ts"
+import { boardUploadItems, renderUploadNote, type UploadGate } from "./upload.ts"
 import { sortLines } from "./ordering.ts"
 import { needsText } from "./needs-text.ts"
 
@@ -274,6 +274,8 @@ export function renderBomMarkdown(input: {
   /** Designators with nothing to buy (`nothingToBuy`, tools/bom/needs.ts). Required, not
    * defaulted: an omitted list would drop those parts from the sheet without a word. */
   readonly nothingToBuy: readonly NothingToBuy[]
+  /** Whether the list is complete enough to have upload files (tools/bom/upload.ts). */
+  readonly uploadGate: UploadGate
   readonly bom: BoardBom
   readonly catalog: ReadonlyMap<string, CatalogEntry>
 }): string {
@@ -306,7 +308,7 @@ export function renderBomMarkdown(input: {
   output.push(...renderNothingToBuy(input.nothingToBuy))
 
   output.push("", "## Totals", "", renderTotalsTable(context.totals), ...renderBulkNote(plan.decisions))
-  output.push(...renderUploadNote(boardUploadItems(boardName, items), plan))
+  output.push(...renderUploadNote(boardUploadItems(boardName, items), plan, input.uploadGate))
 
   return `${output.join("\n")}\n`
 }
