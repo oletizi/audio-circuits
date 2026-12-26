@@ -1,4 +1,5 @@
 import { test, expect } from "bun:test"
+import { buyItems } from "../../tools/bom/bulk.ts"
 import { compareBom, isComplete, reportText } from "../../tools/bom/report.ts"
 import type { BomLine } from "../../tools/bom/types.ts"
 import type { BoardBom } from "../../tools/bom/board-bom.ts"
@@ -52,6 +53,7 @@ function bom(overrides: Partial<BoardBom> = {}): BoardBom {
     purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
     lines: { "resistor 100k 0207": "r_100k_0207" },
     extras: [],
+    excluded: [],
     ...overrides,
   }
 }
@@ -170,4 +172,24 @@ test("bulkDropped: a bulk buy taken is not reported", () => {
   const report = compareBom([line()], board, catalog, TODAY, STALE_DAYS)
   expect(report.bulkDropped).toEqual([])
   expect(reportText(report)).not.toContain("bulk")
+})
+
+test("an excluded line is complete, not unchosen and not bought", () => {
+  const catalog = new Map([["r_100k_0207", entry()]])
+  const hdr = line({ key: "connector hdr", designators: ["J1"], quantity: 1, kind: "connector" })
+  const board = bom({ excluded: [{ line: "connector hdr", why: "owner buys the headers" }] })
+  const report = compareBom([line(), hdr], board, catalog, TODAY, STALE_DAYS)
+  expect(report.unchosen).toEqual([])
+  expect(report.removed).toEqual([])
+  expect(isComplete(report)).toBe(true)
+  expect(buyItems([line(), hdr], board, catalog).map((item) => item.key)).toEqual(["resistor 100k 0207"])
+})
+
+test("an exclusion for a line the circuit no longer has is reported", () => {
+  const catalog = new Map([["r_100k_0207", entry()]])
+  const board = bom({ excluded: [{ line: "connector gone", why: "owner buys the headers" }] })
+  const report = compareBom([line()], board, catalog, TODAY, STALE_DAYS)
+  expect(report.removed).toEqual(["connector gone"])
+  expect(isComplete(report)).toBe(false)
+  expect(reportText(report)).toContain("connector gone")
 })

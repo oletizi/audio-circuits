@@ -62,6 +62,7 @@ function bom(overrides: Partial<BoardBom> = {}): BoardBom {
     purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
     lines: { "resistor 100k 0207": "r_100k_0207" },
     extras: [],
+    excluded: [],
     ...overrides,
   }
 }
@@ -299,4 +300,20 @@ test("no \"Bulk buys\" note when no part is a stock part", () => {
   const catalog = new Map([["r_100k_0207", entry({ stock: false })]])
   const text = renderBomMarkdown({ nothingToBuy: [], boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog })
   expect(text).not.toContain("## Bulk buys")
+})
+
+test("an excluded line is complete, not bought, and rendered with its reason", () => {
+  const catalog = new Map([["r_100k_0207", entry()]])
+  const hdr = resistorLine({ key: "connector hdr", designators: ["J1", "J2"], quantity: 2, kind: "connector" })
+  const board = bom({ excluded: [{ line: "connector hdr", why: "owner buys the headers" }] })
+  const text = renderBomMarkdown({ nothingToBuy: [], boardName: "b", conditions: "x", lines: [resistorLine(), hdr], bom: board, catalog })
+  expect(text).toContain("## Not bought here")
+  expect(text).toMatch(/\| J1, J2 \| [^|]+ \| owner buys the headers \|/)
+  expect(text).not.toContain("not chosen")
+  const onBoard = text.slice(text.indexOf("## On the board"), text.indexOf("## Not bought here"))
+  expect(onBoard).not.toContain("J1")
+  expect(text.indexOf("## Not bought here")).toBeLessThan(text.indexOf("## Totals"))
+
+  const none = renderBomMarkdown({ nothingToBuy: [], boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog })
+  expect(none).not.toContain("## Not bought here")
 })

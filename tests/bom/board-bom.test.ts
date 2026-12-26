@@ -218,3 +218,44 @@ test("parseBoardBom throws when lines is not an object of strings", () => {
     ),
   ).toThrow(/lines\["resistor 100k 0207"\]/)
 })
+
+const PROTOTYPE_PURCHASING = { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 }
+
+test("excluded is optional and parses to an empty list when absent", () => {
+  expect(parseBoardBom(VALID_PROTOTYPE, FILE).excluded).toEqual([])
+})
+
+test("parseBoardBom reads excluded lines with their reasons", () => {
+  const bom = parseBoardBom(
+    { purchasing: PROTOTYPE_PURCHASING, lines: {}, extras: [], excluded: [{ line: "connector hdr", why: "owner buys the headers" }] },
+    FILE,
+  )
+  expect(bom.excluded).toEqual([{ line: "connector hdr", why: "owner buys the headers" }])
+})
+
+test("a line in both lines and excluded refuses", () => {
+  expect(() =>
+    parseBoardBom(
+      {
+        purchasing: PROTOTYPE_PURCHASING, lines: { "connector hdr": "hdr" }, extras: [],
+        excluded: [{ line: "connector hdr", why: "owner buys the headers" }],
+      },
+      FILE,
+    ),
+  ).toThrow(/connector hdr.*both.*lines.*excluded/s)
+})
+
+test("an empty why refuses", () => {
+  expect(() =>
+    parseBoardBom({ purchasing: PROTOTYPE_PURCHASING, lines: {}, extras: [], excluded: [{ line: "connector hdr", why: " " }] }, FILE),
+  ).toThrow(/excluded\[0\]\.why/)
+})
+
+test("excluded refuses a non-array, a missing line, and a repeated line", () => {
+  const base = { purchasing: PROTOTYPE_PURCHASING, lines: {}, extras: [] }
+  expect(() => parseBoardBom({ ...base, excluded: "x" }, FILE)).toThrow(/excluded is a string, not an array/)
+  expect(() => parseBoardBom({ ...base, excluded: [{ why: "x" }] }, FILE)).toThrow(/excluded\[0\]\.line/)
+  expect(() =>
+    parseBoardBom({ ...base, excluded: [{ line: "a", why: "x" }, { line: "a", why: "y" }] }, FILE),
+  ).toThrow(/"a".*more than once/s)
+})

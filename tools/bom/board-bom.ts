@@ -35,11 +35,21 @@ export interface Extra {
   readonly spares: boolean
 }
 
+/** A derived line this board does not buy, with the reason (a part the owner sources
+ * elsewhere). It is not unchosen and not bought; `BOM.md` lists it as not bought here. */
+export interface Exclusion {
+  readonly line: string
+  readonly why: string
+}
+
 export interface BoardBom {
   readonly purchasing: Purchasing
   /** Line key (as `deriveNeeds` builds it) -> catalog id. */
   readonly lines: Readonly<Record<string, string>>
   readonly extras: readonly Extra[]
+  /** Derived lines this board does not buy, each with its reason. `"excluded"` in bom.json,
+   * optional; an absent key is an empty list. */
+  readonly excluded: readonly Exclusion[]
 }
 
 function requireRecord(value: unknown, what: string, where: string): Record<string, unknown> {
@@ -177,8 +187,48 @@ function parseExtras(value: unknown, where: string): readonly Extra[] {
   return value.map((item, index) => parseExtra(item, index, where))
 }
 
+function parseExclusion(value: unknown, index: number, where: string): Exclusion {
+  const what = `excluded[${index}]`
+  const record = requireRecord(value, what, where)
+  const line = requireNonEmptyString(record["line"], `${what}.line`, where)
+  const why = requireNonEmptyString(record["why"], `${what}.why`, where)
+  return { line, why }
+}
+
+/** `excluded` is optional (absent means no exclusions), so existing files are unchanged. An
+ * exclusion needs its reason - a part left off the order without one is a part forgotten - and
+ * a line cannot be both chosen and excluded: it would be both bought and not bought. */
+function parseExcluded(
+  value: unknown, lines: Readonly<Record<string, string>>, where: string,
+): readonly Exclusion[] {
+  if (value === undefined) return []
+  if (!Array.isArray(value)) {
+    throw new Error(`${where}: excluded is a ${typeof value}, not an array.`)
+  }
+  const seen = new Set<string>()
+  return value.map((item, index) => {
+    const exclusion = parseExclusion(item, index, where)
+    if (lines[exclusion.line] !== undefined) {
+      throw new Error(
+        `${where}: "${exclusion.line}" is in both "lines" and "excluded". Remove it from one: ` +
+          "a line is either bought or not bought here.",
+      )
+    }
+    if (seen.has(exclusion.line)) {
+      throw new Error(`${where}: "${exclusion.line}" is excluded more than once. Keep one entry.`)
+    }
+    seen.add(exclusion.line)
+    return exclusion
+  })
+}
+
+/** The line keys a board excludes. */
+export function excludedKeys(bom: BoardBom): ReadonlySet<string> {
+  return new Set(bom.excluded.map((exclusion) => exclusion.line))
+}
+
 /** Validate one board's `bom.json`. `file` names it in every refusal. `purchasing`, `lines`
- * and `extras` are all required - a fallback default for a missing key would silently accept
+ * and `extras` are all required (`excluded` is optional) - a fallback default for a missing key would silently accept
  * a typo (e.g. "line" for "lines") as "no lines chosen yet". A board with genuinely no lines
  * or extras yet must say so explicitly, with `{}` / `[]`. */
 export function parseBoardBom(json: unknown, file: string): BoardBom {
@@ -186,5 +236,6 @@ export function parseBoardBom(json: unknown, file: string): BoardBom {
   const purchasing = parsePurchasing(record["purchasing"], file)
   const lines = parseLines(record["lines"], file)
   const extras = parseExtras(record["extras"], file)
-  return { purchasing, lines, extras }
+  const excluded = parseExcluded(record["excluded"], lines, file)
+  return { purchasing, lines, extras, excluded }
 }

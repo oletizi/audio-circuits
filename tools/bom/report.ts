@@ -9,14 +9,14 @@
 import { misfits, type Misfit } from "./fit.ts"
 import { compareLines, sortLines } from "./ordering.ts"
 import type { BomLine } from "./types.ts"
-import type { BoardBom } from "./board-bom.ts"
+import { excludedKeys, type BoardBom } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import { buyItems, planBuys, type BulkDecision } from "./bulk.ts"
 import { bulkDecisionText } from "./bulk-text.ts"
 
 export interface BomReport {
   readonly unchosen: readonly BomLine[]
-  /** Keys in bom.json the circuit no longer has. */
+  /** Keys in bom.json's lines or excluded the circuit no longer has. */
   readonly removed: readonly string[]
   readonly unmet: readonly { readonly line: BomLine; readonly part: string; readonly misfits: readonly Misfit[] }[]
   /** Catalog ids named in bom.json that do not exist. */
@@ -59,9 +59,13 @@ export function compareBom(
 ): BomReport {
   const lineByKey = new Map(lines.map((line) => [line.key, line]))
 
-  const unchosen = sortLines(lines.filter((line) => bom.lines[line.key] === undefined))
+  const excluded = excludedKeys(bom)
+  const unchosen = sortLines(lines.filter((line) => bom.lines[line.key] === undefined && !excluded.has(line.key)))
 
-  const removed = Object.keys(bom.lines).filter((key) => !lineByKey.has(key))
+  const removed = [
+    ...Object.keys(bom.lines),
+    ...bom.excluded.map((exclusion) => exclusion.line),
+  ].filter((key) => !lineByKey.has(key))
 
   const unknownPartIds = new Set<string>()
   for (const partId of Object.values(bom.lines)) {
@@ -138,7 +142,7 @@ export function reportText(report: BomReport): string {
 
   if (report.removed.length > 0) {
     sections.push(
-      `${report.removed.length} chosen line(s) the circuit no longer has - remove the key from bom.json:`,
+      `${report.removed.length} chosen or excluded line(s) the circuit no longer has - remove the key from bom.json:`,
       ...report.removed.map((key) => `  - ${key}`),
     )
   }

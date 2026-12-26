@@ -20,7 +20,7 @@
  * Totals are integer micros, as in tools/bom/quantity.ts.
  */
 import type { BomLine } from "./types.ts"
-import type { BoardBom, Purchasing } from "./board-bom.ts"
+import { excludedKeys, type BoardBom, type Purchasing } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import { coveredBuy, suggestBuy, toMicros, type BuySuggestion } from "./quantity.ts"
 import { sortLines } from "./ordering.ts"
@@ -82,7 +82,9 @@ export function buyItems(
   lines: readonly BomLine[], bom: BoardBom, catalog: ReadonlyMap<string, CatalogEntry>,
 ): readonly BuyItem[] {
   const items: BuyItem[] = []
+  const excluded = excludedKeys(bom)
   for (const line of sortLines(lines)) {
+    if (excluded.has(line.key)) continue
     const partId = bom.lines[line.key]
     if (partId === undefined) continue
     const entry = catalog.get(partId)

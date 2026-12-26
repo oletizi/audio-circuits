@@ -17,7 +17,7 @@
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md
  */
 import type { BomLine, NothingToBuy } from "./types.ts"
-import type { BoardBom, Extra } from "./board-bom.ts"
+import { excludedKeys, type BoardBom, type Extra } from "./board-bom.ts"
 import type { CatalogEntry, Source } from "./catalog.ts"
 import type { BuySuggestion } from "./quantity.ts"
 import { buyItems, extraItemId, lineItemId, planBuys, type BulkDecision, type BuyPlan } from "./bulk.ts"
@@ -231,6 +231,20 @@ function renderNothingToBuy(groups: readonly NothingToBuy[]): readonly string[] 
   return ["", "## Nothing to buy", "", "| Designators | What | Footprint |", "| --- | --- | --- |", ...rows]
 }
 
+/** The "Not bought here" section: derived lines the board excludes, with the reason each is
+ * sourced elsewhere. Empty (no section) when none. */
+function renderNotBoughtHere(lines: readonly BomLine[], bom: BoardBom): readonly string[] {
+  const byKey = new Map(lines.map((line) => [line.key, line]))
+  const rows = sortLines(
+    bom.excluded.flatMap((exclusion) => byKey.get(exclusion.line) ?? []),
+  ).map((line) => {
+    const why = bom.excluded.find((exclusion) => exclusion.line === line.key)?.why ?? ""
+    return `| ${[line.designators.join(", "), needsText(line), why].map(escapeCell).join(" | ")} |`
+  })
+  if (rows.length === 0) return []
+  return ["", "## Not bought here", "", "| Designators | Needs | Why |", "| --- | --- | --- |", ...rows]
+}
+
 /** The "Bulk buys" note under the totals: which prototype `stock` parts are bought in
  * bulk, and which are not and why. Empty (no section) when no bulk buy was considered. */
 function renderBulkNote(decisions: readonly BulkDecision[]): readonly string[] {
@@ -266,9 +280,11 @@ export function renderBomMarkdown(input: {
   const plan = planBuys(buyItems(lines, bom, catalog), bom.purchasing)
   const context: RenderContext = { bom, catalog, plan, totals: new Map<string, Total>() }
 
-  const onBoardRows = sortLines(lines.filter((line) => line.placement === "on-board"))
+  const excluded = excludedKeys(bom)
+  const bought = lines.filter((line) => !excluded.has(line.key))
+  const onBoardRows = sortLines(bought.filter((line) => line.placement === "on-board"))
     .map((line) => rowForLine(line, context))
-  const offBoardRows = sortLines(lines.filter((line) => line.placement === "off-board"))
+  const offBoardRows = sortLines(bought.filter((line) => line.placement === "off-board"))
     .map((line) => rowForLine(line, context))
   const extraRows = sortExtras(bom.extras).map(({ extra, index }) => rowForExtra(extra, index, context))
 
@@ -284,6 +300,7 @@ export function renderBomMarkdown(input: {
     output.push("", "## Extras", "", renderTable(extraRows))
   }
 
+  output.push(...renderNotBoughtHere(lines, bom))
   output.push(...renderNothingToBuy(input.nothingToBuy))
 
   output.push("", "## Totals", "", renderTotalsTable(context.totals), ...renderBulkNote(plan.decisions))
