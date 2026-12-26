@@ -16,7 +16,7 @@
  *
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md
  */
-import type { BomLine } from "./types.ts"
+import type { BomLine, NothingToBuy } from "./types.ts"
 import type { BoardBom, Extra } from "./board-bom.ts"
 import type { CatalogEntry, Source } from "./catalog.ts"
 import type { BuySuggestion } from "./quantity.ts"
@@ -222,6 +222,15 @@ function rowForExtra(extra: Extra, index: number, context: RenderContext): Rende
   return rowForChosen([extra.why], EXTRA_NEEDS, extra.quantity, entry, extraItemId(index), context.plan, context.totals)
 }
 
+/** The "Nothing to buy" section: designators on the board whose footprint is the board's own
+ * copper (a bare test pad), so every model part is on the sheet. Empty (no section) when none. */
+function renderNothingToBuy(groups: readonly NothingToBuy[]): readonly string[] {
+  if (groups.length === 0) return []
+  const rows = groups.map((group) =>
+    `| ${[group.designators.join(", "), group.what, group.footprintName].map(escapeCell).join(" | ")} |`)
+  return ["", "## Nothing to buy", "", "| Designators | What | Footprint |", "| --- | --- | --- |", ...rows]
+}
+
 /** The "Bulk buys" note under the totals: which prototype `stock` parts are bought in
  * bulk, and which are not and why. Empty (no section) when no bulk buy was considered. */
 function renderBulkNote(decisions: readonly BulkDecision[]): readonly string[] {
@@ -247,6 +256,9 @@ export function renderBomMarkdown(input: {
   readonly boardName: string
   readonly conditions: string
   readonly lines: readonly BomLine[]
+  /** Designators with nothing to buy (`nothingToBuy`, tools/bom/needs.ts). Required, not
+   * defaulted: an omitted list would drop those parts from the sheet without a word. */
+  readonly nothingToBuy: readonly NothingToBuy[]
   readonly bom: BoardBom
   readonly catalog: ReadonlyMap<string, CatalogEntry>
 }): string {
@@ -271,6 +283,8 @@ export function renderBomMarkdown(input: {
   if (extraRows.length > 0) {
     output.push("", "## Extras", "", renderTable(extraRows))
   }
+
+  output.push(...renderNothingToBuy(input.nothingToBuy))
 
   output.push("", "## Totals", "", renderTotalsTable(context.totals), ...renderBulkNote(plan.decisions))
 

@@ -70,11 +70,14 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
     if (misfit !== undefined) misfits.push(misfit)
   }
 
-  if (physical.kind === "axial-resistor") {
+  if (physical.kind === "axial-resistor" || physical.kind === "axial-diode") {
     // Only the body decides whether an axial part fits: its leads are bent to the
     // footprint's pitch on the bench, so no datasheet states a lead spacing to check.
     push(checkEqual("package", physical.body, specs.package))
-  } else if (physical.kind === "radial-electrolytic" || physical.kind === "disc-capacitor") {
+  } else if (
+    physical.kind === "radial-electrolytic" || physical.kind === "disc-capacitor" ||
+    physical.kind === "radial-capacitor"
+  ) {
     // The same two checks for both capacitor bodies, because the same two dimensions are
     // what a datasheet and a footprint both state: the body must fit the footprint's
     // across-the-leads extent, and the leads must land on its pitch. The disc family's
@@ -87,9 +90,16 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
   } else if (physical.kind === "to92") {
     push(checkEqual("package", "TO-92", specs.package))
     push(checkPinout(physical.pinOrder, specs.pinout))
+  } else if (physical.kind === "to220") {
+    push(checkEqual("package", "TO-220", specs.package))
+    push(checkEqual("pins", physical.pins, specs.pins))
   } else if (physical.kind === "trimmer") {
     push(checkEqual("package", physical.package, specs.package))
-  } else if (physical.kind === "pin-header") {
+  } else if (physical.kind === "pin-header" || physical.kind === "socket-strip") {
+    // The package tells a male header from a female socket strip, and the rows tell a 2x02
+    // from a 1x04 - both have the same total pin count and pitch.
+    push(checkEqual("package", physical.kind, specs.package))
+    push(checkEqual("rows", physical.rows, specs.rows))
     push(checkEqual("pins", physical.pins, specs.pins))
     push(checkEqual("pitchMm", physical.pitchMm, specs.pitchMm))
   } else if (physical.kind === "dip") {
@@ -98,7 +108,8 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
     push(checkEqual("pitchMm", physical.pitchMm, specs.pitchMm))
   }
   // physical.kind === "panel-pot": value and taper only, checked below regardless of
-  // physical kind - nothing further to check here.
+  // physical kind - nothing further to check here. "test-loop" and "module": the part's
+  // type is the whole match (TYPE_BINDING_PHYSICALS below), so nothing physical to check.
 
   return misfits
 }
@@ -108,7 +119,9 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
  * one misfit (see the module comment); otherwise every applicable field is checked,
  * so a caller sees every mismatch at once rather than one per run.
  */
-const TYPE_BINDING_KINDS: ReadonlySet<string> = new Set(["bjt", "diode", "opamp", "ic"])
+const TYPE_BINDING_KINDS: ReadonlySet<string> = new Set(["bjt", "diode", "opamp", "ic", "photoresistor"])
+/** Footprints that fix no part by themselves: whatever the line's kind, its type is the match. */
+const TYPE_BINDING_PHYSICALS: ReadonlySet<string> = new Set(["module", "test-loop"])
 
 export function misfits(line: BomLine, entry: CatalogEntry): readonly Misfit[] {
   if (entry.kind !== line.kind) {
@@ -123,14 +136,21 @@ export function misfits(line: BomLine, entry: CatalogEntry): readonly Misfit[] {
 
   push(checkEqual("ohms", line.ohms, specs.ohms))
   push(checkEqual("farads", line.farads, specs.farads))
+  push(checkEqual("henries", line.henries, specs.henries))
   push(checkEqual("taper", line.taper, specs.taper))
+  push(checkEqual("poles", line.poles, specs.poles))
+  push(checkEqual("throws", line.throws, specs.throws))
   // The circuit's part type is binding only where it IS the part's identity - an active
   // device, whose type fixes its behaviour. It is compared with the entry's `specs.type`
   // (datasheet-evidenced), never with `entry.mpn`: the mpn is the real order code, which
   // carries packing and grade suffixes (2N3904BU, TL072CP) the type does not. On a passive
   // (resistor, capacitor, trimmer) the part type names the footprint family the layout was
-  // drawn for, which the value, rating and physical checks already cover.
-  if (TYPE_BINDING_KINDS.has(line.kind)) push(checkEqual("type", line.partType, specs.type))
+  // drawn for, which the value, rating and physical checks already cover. A module or test
+  // loop footprint fixes no part at all, so there the type binds whatever the kind (checked
+  // once, not twice, when both hold - a relay modelled as an ic).
+  if (TYPE_BINDING_KINDS.has(line.kind) || TYPE_BINDING_PHYSICALS.has(line.physical.kind)) {
+    push(checkEqual("type", line.partType, specs.type))
+  }
   push(checkAtLeast("volts", line.minVolts, specs.volts))
   push(checkAtLeast("watts", line.minWatts, specs.watts))
   result.push(...physicalMisfits(line, specs))

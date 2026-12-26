@@ -26,7 +26,7 @@ function pot(key: string, ohms: number, taper: "linear" | "log"): BomLine {
 function header(key: string, pins: number): BomLine {
   return {
     key, placement: "on-board", designators: ["J1"], quantity: 1, kind: "connector",
-    physical: { kind: "pin-header", pins, pitchMm: 2.54 },
+    physical: { kind: "pin-header", rows: 1, pins, pitchMm: 2.54 },
   }
 }
 

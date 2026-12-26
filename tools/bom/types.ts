@@ -22,9 +22,32 @@ export type Physical =
    * number nothing checks.
    */
   | { readonly kind: "disc-capacitor"; readonly maxDiameterMm: number; readonly leadSpacingMm: number }
+  /**
+   * A NON-POLARISED radial capacitor body - KiCad's `C_Radial` family, distinct from the
+   * polarised `CP_Radial`. The footprint's `H` (body height) is deliberately absent: `Specs`
+   * has no height field to compare it with, as with the disc family's `W`.
+   */
+  | { readonly kind: "radial-capacitor"; readonly maxDiameterMm: number; readonly leadSpacingMm: number }
+  /** An axial diode body. Its leads are bent to the footprint's pitch on the bench, so - as for
+   * an axial resistor - only the body binds a part; `leadSpacingMm` is carried for the reader. */
+  | { readonly kind: "axial-diode"; readonly body: "DO-35" | "DO-41"; readonly leadSpacingMm: number }
+  /** `pinOrder`: pin names sorted by footprint pin number, from PIN_NUMBERS for the part's own kind. */
   | { readonly kind: "to92"; readonly pinOrder: readonly string[] }
+  | { readonly kind: "to220"; readonly pins: number }
   | { readonly kind: "trimmer"; readonly package: "RM-065" }
-  | { readonly kind: "pin-header"; readonly pins: number; readonly pitchMm: number }
+  /** `pins` is the TOTAL count (rows x pins per row), which is how a datasheet states it. */
+  | { readonly kind: "pin-header"; readonly rows: number; readonly pins: number; readonly pitchMm: number }
+  /** A female pin-socket strip; `pins` is the total, as for `pin-header`. */
+  | { readonly kind: "socket-strip"; readonly rows: number; readonly pins: number; readonly pitchMm: number }
+  /** A wire test loop. Its footprint fixes only a hole; the part is the circuit's `part.mpn`. */
+  | { readonly kind: "test-loop" }
+  /**
+   * A footprint drawn for one manufacturer's own body - a relay, a DC-DC converter, a switch,
+   * a jack, a photoresistor, a wound inductor - whose part is named only by the circuit's
+   * `part.mpn`, so the line is matched on `specs.type`. `footprintName` is the footprint's name
+   * (without its library), for the reader.
+   */
+  | { readonly kind: "module"; readonly footprintName: string }
   /**
    * A dual-in-line package. `rowSpacingMm` is the footprint's `W` - the distance
    * between the two pad rows - which a DIP datasheet states and a socket must match.
@@ -45,14 +68,34 @@ export interface BomLine {
   readonly kind: ComponentKind
   readonly ohms?: number
   readonly farads?: number
+  /** Inductors: the inductance. No current rating is derived (tools/bom/line-input.ts). */
+  readonly henries?: number
   readonly taper?: "linear" | "log"
+  /** Switches: derived from the model's positions and contacts (tools/bom/switch-contacts.ts). */
+  readonly poles?: number
+  readonly throws?: number
   /** The device type the circuit requires, when it names one (e.g. 2N3904) - the circuit
    * model's `part.mpn`. For an active device it is compared with a catalog entry's
    * `specs.type`, never with the entry's `mpn` (tools/bom/fit.ts). */
   readonly partType?: string
   readonly physical: Physical
-  /** Capacitors: the board's highest supply rail, rounded up to the next standard rating. */
+  /** Capacitors: the board's highest supply rail with margin, rounded up to the next standard
+   * rating. Diodes: the board's highest supply rail itself, unrounded (reverse voltage). */
   readonly minVolts?: number
   /** Resistors: operating-point dissipation x 2, never less than 0.25 W. */
   readonly minWatts?: number
+}
+
+/**
+ * Designators whose footprint has NOTHING TO BUY - a bare plated pad, say - grouped by
+ * footprint (`NO_PART_FOOTPRINTS`, tools/bom/footprints.ts). They yield no line, and are
+ * listed in `BOM.md` by name rather than dropped, so every model part is accounted for.
+ */
+export interface NothingToBuy {
+  /** The footprint's name, without its library. */
+  readonly footprintName: string
+  /** What the footprint is, in words, from its rule. */
+  readonly what: string
+  /** Sorted naturally. */
+  readonly designators: readonly string[]
 }

@@ -68,7 +68,7 @@ function bom(overrides: Partial<BoardBom> = {}): BoardBom {
 
 test("renders a title, conditions, an on-board table and a totals table", () => {
   const catalog = new Map([["r_100k_0207", entry()]])
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "staged-board", conditions: "9V rail, gain trim at noon", lines: [resistorLine()], bom: bom(), catalog,
   })
   expect(text).toContain("# staged-board bill of materials")
@@ -84,7 +84,7 @@ test("renders a title, conditions, an on-board table and a totals table", () => 
 
 test("unchosen line renders a row saying \"not chosen\"", () => {
   const catalog = new Map<string, CatalogEntry>()
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom({ lines: {} }), catalog,
   })
   expect(text).toContain(
@@ -95,7 +95,7 @@ test("unchosen line renders a row saying \"not chosen\"", () => {
 
 test("every section table has a Needs column after Designators", () => {
   const catalog = new Map([["r_100k_0207", entry()]])
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog,
   })
   expect(text).toContain("| Designators | Needs | Qty | Buy | Description |")
@@ -103,7 +103,7 @@ test("every section table has a Needs column after Designators", () => {
 })
 
 test("off-board panel pot rows state what they need", () => {
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [PANEL_POT_LINE], bom: bom({ lines: {} }), catalog: new Map(),
   })
   expect(text).toContain("| RV5 | 25K, linear, panel pot | 1 | not chosen |")
@@ -111,7 +111,7 @@ test("off-board panel pot rows state what they need", () => {
 
 test("a chosen id absent from the catalog renders \"unknown part\" instead of throwing", () => {
   const catalog = new Map<string, CatalogEntry>()
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog,
   })
   expect(text).toContain('unknown part "r_100k_0207"')
@@ -122,7 +122,7 @@ test("a stock part whose target is above every break buys the target at the larg
     sources: [source({ breaks: [{ quantity: 1, unitPrice: 0.1 }, { quantity: 100, unitPrice: 0.012 }] })],
   })]])
   // quantity 200 -> cover = ceil(200 * 1.1) = 220, above the largest (100) break: 220 at 0.012.
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [resistorLine({ quantity: 200, designators: ["R1"] })], bom: bom(), catalog,
   })
   expect(text).toContain("| 200 | 220 |")
@@ -135,7 +135,7 @@ test("off-board lines render under \"Off the board\"", () => {
     specs: { ohms: 25_000, taper: "linear" as const }, evidence: [], why: "test", stock: false,
     sources: [source({ breaks: [{ quantity: 1, unitPrice: 1.5 }] })],
   }]])
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [PANEL_POT_LINE],
     bom: bom({ lines: { "potentiometer 25K linear panel-pot": "pot_25k" } }), catalog,
   })
@@ -149,7 +149,7 @@ test("extras render under \"Extras\", using the reason as the identifying label"
     specs: {}, evidence: [], why: "test", stock: true,
     sources: [source({ breaks: [{ quantity: 1, unitPrice: 0.1 }, { quantity: 50, unitPrice: 0.05 }] })],
   }]])
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [], catalog,
     bom: bom({ lines: {}, extras: [{ part: "transistor_socket_to92", quantity: 6, why: "one per BJT, plus spares", spares: true }] }),
   })
@@ -165,13 +165,13 @@ test("an extra with spares false buys its quantity without the shrinkage margin"
     sources: [source({ breaks: [{ quantity: 1, unitPrice: 25.33 }] })],
   }]])
   const extra = { part: "wire_kit", quantity: 1, why: "wiring" }
-  const without = renderBomMarkdown({
+  const without = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [], catalog,
     bom: bom({ lines: {}, extras: [{ ...extra, spares: false }] }),
   })
   expect(without).toContain("| wiring | - | 1 | 1 |")
   expect(without).toContain("| Mouser | USD | 25.33 |")
-  const withSpares = renderBomMarkdown({
+  const withSpares = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [], catalog,
     bom: bom({ lines: {}, extras: [{ ...extra, spares: true }] }),
   })
@@ -183,7 +183,7 @@ test("unit prices under 0.10 show up to four decimals; line and total prices sho
     sources: [source({ breaks: [{ quantity: 1, unitPrice: 0.1 }, { quantity: 100, unitPrice: 0.012 }] })],
   })]])
   // need 2 -> cover 3, target max(3, stockQuantity 100) = 100 -> the 100 break applies.
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [resistorLine({ quantity: 2 })], bom: bom(), catalog,
   })
   expect(text).toContain("0.012 USD")
@@ -205,7 +205,7 @@ test("totals are per supplier AND currency, never combined across currencies", (
     resistorLine({ quantity: 1, designators: ["R1"] }),
     resistorLine({ key: "resistor 47k 0207", quantity: 1, designators: ["R2"], ohms: 47_000 }),
   ]
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines,
     bom: bom({ lines: { "resistor 100k 0207": "r_100k_0207", "resistor 47k 0207": "r_47k_0207" } }),
     catalog,
@@ -218,13 +218,13 @@ test("totals are per supplier AND currency, never combined across currencies", (
 
 test("rendering is byte-for-byte deterministic for the same inputs", () => {
   const catalog = new Map([["r_100k_0207", entry()]])
-  const input = { boardName: "staged-board", conditions: "9V rail", lines: [resistorLine()], bom: bom(), catalog }
+  const input = { nothingToBuy: [], boardName: "staged-board", conditions: "9V rail", lines: [resistorLine()], bom: bom(), catalog }
   expect(renderBomMarkdown(input)).toBe(renderBomMarkdown(input))
 })
 
 test("no date appears anywhere except a source's own \"checked\" date", () => {
   const catalog = new Map([["r_100k_0207", entry({ sources: [source({ checked: "2026-03-15" })] })]])
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog,
   })
   const dates = text.match(/\d{4}-\d{2}-\d{2}/g) ?? []
@@ -240,7 +240,7 @@ test("lines are ordered deterministically within a section by kind then numeric 
     resistorLine({ quantity: 1, designators: ["R1"] }),
     resistorLine({ key: "resistor 47k 0207", quantity: 1, designators: ["R2"], ohms: 47_000 }),
   ]
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines,
     bom: bom({ lines: { "resistor 100k 0207": "r_100k_0207", "resistor 47k 0207": "r_47k_0207" } }),
     catalog,
@@ -264,7 +264,7 @@ test("a \"Bulk buys\" note under the totals says which lines are bought in bulk 
     })],
   ])
   const header = resistorLine({ key: "connector hdr", designators: ["J1"], quantity: 3 })
-  const text = renderBomMarkdown({
+  const text = renderBomMarkdown({ nothingToBuy: [],
     boardName: "b", conditions: "x", lines: [resistorLine(), header], catalog,
     bom: bom({
       purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 0.15, maxStockOverage: 10 },
@@ -281,8 +281,22 @@ test("a \"Bulk buys\" note under the totals says which lines are bought in bulk 
   expect(text).toContain("0.29 USD")
 })
 
+test("a footprint with nothing to buy is listed under \"Nothing to buy\" with its designators", () => {
+  const catalog = new Map([["r_100k_0207", entry()]])
+  const nothing = [{ footprintName: "TestPoint_THTPad_D2.0mm_Drill1.0mm", what: "bare test pad", designators: ["TP1", "TP2"] }]
+  const text = renderBomMarkdown({
+    nothingToBuy: nothing, boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog,
+  })
+  expect(text).toContain("## Nothing to buy")
+  expect(text).toContain("| TP1, TP2 | bare test pad | TestPoint_THTPad_D2.0mm_Drill1.0mm |")
+  expect(text.indexOf("## Nothing to buy")).toBeLessThan(text.indexOf("## Totals"))
+
+  const none = renderBomMarkdown({ nothingToBuy: [], boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog })
+  expect(none).not.toContain("## Nothing to buy")
+})
+
 test("no \"Bulk buys\" note when no part is a stock part", () => {
   const catalog = new Map([["r_100k_0207", entry({ stock: false })]])
-  const text = renderBomMarkdown({ boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog })
+  const text = renderBomMarkdown({ nothingToBuy: [], boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog })
   expect(text).not.toContain("## Bulk buys")
 })

@@ -1,8 +1,8 @@
 /**
  * A deterministic order for derived lines within one section of a report or
  * `BOM.md`: kind, then the line's own numeric value - ohms for a resistor or
- * potentiometer, farads for a capacitor, pin count for a pin header
- * connector - then (breaking a tie between two potentiometers of the same
+ * potentiometer, farads for a capacitor, henries for an inductor, pin count
+ * for a pin header or socket strip connector - then (breaking a tie between two potentiometers of the same
  * value) taper, then the line's key as the final tie-break. A kind with no
  * numeric value of its own (a bjt, keyed by its part type) falls straight through
  * to the key.
@@ -18,7 +18,10 @@ import type { BomLine } from "./types.ts"
 function sortValue(line: BomLine): number | undefined {
   if (line.kind === "resistor" || line.kind === "potentiometer") return line.ohms
   if (line.kind === "capacitor") return line.farads
-  if (line.kind === "connector" && line.physical.kind === "pin-header") return line.physical.pins
+  if (line.kind === "inductor") return line.henries
+  if (line.kind === "connector" && (line.physical.kind === "pin-header" || line.physical.kind === "socket-strip")) {
+    return line.physical.pins
+  }
   return undefined
 }
 

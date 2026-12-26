@@ -119,7 +119,7 @@ const MAX_HENRIES = 100
  * boundary there keeps both spellings free of a leading decimal point: 0.45H
  * would render as ".45H" through `decimal`, which strips the leading zero.
  */
-function inductanceText(henries: number, id: string): string {
+export function inductanceText(henries: number, id: string): string {
   if (!Number.isFinite(henries) || henries < MIN_HENRIES || henries > MAX_HENRIES) {
     throw new Error(
       `inductance ${henries}H on "${id}" is outside the range this formatter has been proven ` +

@@ -24,7 +24,7 @@ import { loadCatalog, type CatalogEntry } from "./catalog.ts"
 import { declaredBomConditions, highestRailVolts, type BomConditions, type SimulatedBomConditions } from "./conditions.ts"
 import { resistorDissipation } from "./dissipation.ts"
 import { localDate } from "./local-date.ts"
-import { deriveNeeds } from "./needs.ts"
+import { deriveNeeds, nothingToBuy } from "./needs.ts"
 import { railBoundResistorWatts } from "./rail-bound.ts"
 import { renderBomMarkdown } from "./render.ts"
 import { compareBom, isComplete, reportText, type BomReport } from "./report.ts"
@@ -134,6 +134,7 @@ async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promi
     report: compareBom(lines, bom, catalog, today, STALE_PRICE_DAYS),
     markdown: renderBomMarkdown({
       boardName: boardName(declaration), conditions: conditions.description, lines, bom, catalog,
+      nothingToBuy: nothingToBuy(circuit),
     }),
   }
 }

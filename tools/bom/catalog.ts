@@ -46,12 +46,20 @@ export interface Specs {
   readonly watts?: number
   readonly leadSpacingMm?: number
   readonly diameterMm?: number
-  /** "0207", "TO-92", "RM-065", "pin-header". */
+  /** An inductor's inductance. */
+  readonly henries?: number
+  /** "0207", "DO-35", "DO-41", "TO-92", "TO-220", "RM-065", "pin-header", "socket-strip". */
   readonly package?: string
   /** TO-92 pin order as the datasheet gives it, e.g. ["emitter", "base", "collector"]. */
   readonly pinout?: readonly string[]
+  /** The TOTAL pin count (rows x pins per row for a header or socket strip). */
   readonly pins?: number
+  /** A header's or socket strip's number of rows - what tells a 2x02 from a 1x04. */
+  readonly rows?: number
   readonly pitchMm?: number
+  /** A switch's poles and throws, as its datasheet states them (e.g. DPDT: 2 and 2). */
+  readonly poles?: number
+  readonly throws?: number
   /** A DIP's distance between its two pad rows (the footprint's `W`), as its datasheet states it. */
   readonly rowSpacingMm?: number
   readonly taper?: "linear" | "log"
@@ -65,8 +73,8 @@ export interface Specs {
  * not to this list into a compile-time error, the same guard `lib/model/kinds.ts` uses
  * for `ALL_KINDS`. */
 const SPEC_KEY_LIST = [
-  "ohms", "farads", "tolerancePercent", "volts", "watts", "leadSpacingMm", "diameterMm",
-  "package", "pinout", "pins", "pitchMm", "rowSpacingMm", "taper", "type",
+  "ohms", "farads", "tolerancePercent", "volts", "watts", "leadSpacingMm", "diameterMm", "henries",
+  "package", "pinout", "pins", "rows", "pitchMm", "poles", "throws", "rowSpacingMm", "taper", "type",
 ] as const
 
 function everySpecKey<T extends readonly (keyof Specs)[]>(
@@ -219,10 +227,14 @@ function parseSpecs(value: unknown, where: string): Specs {
     watts: optionalFiniteNumber(record["watts"], "specs.watts", where),
     leadSpacingMm: optionalFiniteNumber(record["leadSpacingMm"], "specs.leadSpacingMm", where),
     diameterMm: optionalFiniteNumber(record["diameterMm"], "specs.diameterMm", where),
+    henries: optionalFiniteNumber(record["henries"], "specs.henries", where),
     package: optionalNonEmptyString(record["package"], "specs.package", where),
     pinout: optionalStringArray(record["pinout"], "specs.pinout", where),
     pins: optionalFiniteNumber(record["pins"], "specs.pins", where),
+    rows: optionalFiniteNumber(record["rows"], "specs.rows", where),
     pitchMm: optionalFiniteNumber(record["pitchMm"], "specs.pitchMm", where),
+    poles: optionalFiniteNumber(record["poles"], "specs.poles", where),
+    throws: optionalFiniteNumber(record["throws"], "specs.throws", where),
     rowSpacingMm: optionalFiniteNumber(record["rowSpacingMm"], "specs.rowSpacingMm", where),
     taper: optionalTaper(record["taper"], "specs.taper", where),
     type: optionalNonEmptyString(record["type"], "specs.type", where),

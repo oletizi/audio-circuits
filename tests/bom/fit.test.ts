@@ -222,18 +222,122 @@ const HEADER_LINE: BomLine = {
   designators: ["RV5"],
   quantity: 1,
   kind: "connector",
-  physical: { kind: "pin-header", pins: 3, pitchMm: 2.54 },
+  physical: { kind: "pin-header", rows: 1, pins: 3, pitchMm: 2.54 },
 }
 
-test("header: pins and pitch must both equal", () => {
-  const ok = misfits(HEADER_LINE, entry({ kind: "connector", specs: { pins: 3, pitchMm: 2.54 } }))
+const HEADER_SPECS = { package: "pin-header", rows: 1, pins: 3, pitchMm: 2.54 }
+
+test("header: package, rows, pins and pitch must all equal", () => {
+  const ok = misfits(HEADER_LINE, entry({ kind: "connector", specs: HEADER_SPECS }))
   expect(ok).toEqual([])
 
-  const wrongPins = misfits(HEADER_LINE, entry({ kind: "connector", specs: { pins: 2, pitchMm: 2.54 } }))
+  const wrongPins = misfits(HEADER_LINE, entry({ kind: "connector", specs: { ...HEADER_SPECS, pins: 2 } }))
   expect(wrongPins).toContainEqual({ field: "pins", needed: "3", found: "2" })
 
-  const wrongPitch = misfits(HEADER_LINE, entry({ kind: "connector", specs: { pins: 3, pitchMm: 2.0 } }))
+  const wrongPitch = misfits(HEADER_LINE, entry({ kind: "connector", specs: { ...HEADER_SPECS, pitchMm: 2.0 } }))
   expect(wrongPitch).toContainEqual({ field: "pitchMm", needed: "2.54", found: "2" })
+})
+
+test("header: a 2x02 header is not a 1x04 header, and a socket strip is not a header", () => {
+  const twoByTwo: BomLine = { ...HEADER_LINE, physical: { kind: "pin-header", rows: 2, pins: 4, pitchMm: 2.54 } }
+  const oneByFour = misfits(twoByTwo, entry({ kind: "connector", specs: { ...HEADER_SPECS, pins: 4 } }))
+  expect(oneByFour).toEqual([{ field: "rows", needed: "2", found: "1" }])
+
+  const socket = misfits(HEADER_LINE, entry({ kind: "connector", specs: { ...HEADER_SPECS, package: "socket-strip" } }))
+  expect(socket).toEqual([{ field: "package", needed: "pin-header", found: "socket-strip" }])
+
+  const unstatedRows = misfits(HEADER_LINE, entry({ kind: "connector", specs: { package: "pin-header", pins: 3, pitchMm: 2.54 } }))
+  expect(unstatedRows).toEqual([{ field: "rows", needed: "1", found: "not stated" }])
+})
+
+test("socket strip: package, rows, pins and pitch must all equal", () => {
+  const line: BomLine = { ...HEADER_LINE, physical: { kind: "socket-strip", rows: 1, pins: 20, pitchMm: 2.54 } }
+  const specs = { package: "socket-strip", rows: 1, pins: 20, pitchMm: 2.54 }
+  expect(misfits(line, entry({ kind: "connector", specs }))).toEqual([])
+  expect(misfits(line, entry({ kind: "connector", specs: { ...specs, package: "pin-header" } })))
+    .toEqual([{ field: "package", needed: "socket-strip", found: "pin-header" }])
+})
+
+const DIODE_LINE: BomLine = {
+  key: "diode 1N4148-TAP D_DO-35_SOD27_P7.62mm_Horizontal",
+  placement: "on-board", designators: ["D3"], quantity: 1, kind: "diode", partType: "1N4148-TAP",
+  physical: { kind: "axial-diode", body: "DO-35", leadSpacingMm: 7.62 }, minVolts: 12,
+}
+
+test("axial diode: type, body and reverse voltage; lead spacing is not checked (leads are bent to pitch)", () => {
+  const specs = { type: "1N4148-TAP", package: "DO-35", volts: 100 }
+  expect(misfits(DIODE_LINE, entry({ kind: "diode", specs }))).toEqual([])
+  expect(misfits(DIODE_LINE, entry({ kind: "diode", specs: { ...specs, package: "DO-41" } })))
+    .toEqual([{ field: "package", needed: "DO-35", found: "DO-41" }])
+  expect(misfits(DIODE_LINE, entry({ kind: "diode", specs: { ...specs, volts: 10 } })))
+    .toEqual([{ field: "volts", needed: ">= 12", found: "10" }])
+})
+
+test("non-polarised radial capacitor: diameter at most and lead spacing equal", () => {
+  const line: BomLine = {
+    key: "capacitor 10uF UES1H100MPM C_Radial_D8.0mm_H11.5mm_P3.50mm", placement: "on-board", designators: ["C13"],
+    quantity: 1, kind: "capacitor", farads: 1e-5, minVolts: 16,
+    physical: { kind: "radial-capacitor", maxDiameterMm: 8, leadSpacingMm: 3.5 },
+  }
+  const specs = { farads: 1e-5, volts: 50, diameterMm: 8, leadSpacingMm: 3.5 }
+  expect(misfits(line, entry({ kind: "capacitor", specs }))).toEqual([])
+  expect(misfits(line, entry({ kind: "capacitor", specs: { ...specs, diameterMm: 10 } })))
+    .toEqual([{ field: "diameterMm", needed: "<= 8", found: "10" }])
+})
+
+test("TO-220: package and pin count", () => {
+  const line: BomLine = {
+    key: "ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown", placement: "on-board", designators: ["U2"], quantity: 1,
+    kind: "ic", partType: "LM2940CT-12/NOPB", physical: { kind: "to220", pins: 3 },
+  }
+  const specs = { type: "LM2940CT-12/NOPB", package: "TO-220", pins: 3 }
+  expect(misfits(line, entry({ kind: "ic", specs }))).toEqual([])
+  expect(misfits(line, entry({ kind: "ic", specs: { ...specs, pins: 5 } })))
+    .toEqual([{ field: "pins", needed: "3", found: "5" }])
+})
+
+test("module and test loop: matched on type, whatever the line's kind", () => {
+  const loop: BomLine = {
+    key: "connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm", placement: "on-board", designators: ["TP10"],
+    quantity: 1, kind: "connector", partType: "5001", physical: { kind: "test-loop" },
+  }
+  expect(misfits(loop, entry({ kind: "connector", specs: { type: "5001" } }))).toEqual([])
+  expect(misfits(loop, entry({ kind: "connector", specs: {} })))
+    .toEqual([{ field: "type", needed: "5001", found: "not stated" }])
+
+  const relay: BomLine = {
+    key: "ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y", placement: "on-board", designators: ["K1"], quantity: 1,
+    kind: "ic", partType: "G6K-2P-Y-DC3", physical: { kind: "module", footprintName: "Relay_DPDT_Omron_G6K-2P-Y" },
+  }
+  // One type misfit, not two: the kind rule and the module rule are the same check.
+  expect(misfits(relay, entry({ kind: "ic", specs: { type: "G6K-2P-Y-DC5" } })))
+    .toEqual([{ field: "type", needed: "G6K-2P-Y-DC3", found: "G6K-2P-Y-DC5" }])
+})
+
+test("switch: poles and throws must equal; inductor: henries must equal; photoresistor: type", () => {
+  const module = { kind: "module" as const, footprintName: "SW_PUSH_6mm" }
+  const sw: BomLine = {
+    key: "switch X 1P1T SW_PUSH_6mm", placement: "on-board", designators: ["S1"], quantity: 1, kind: "switch",
+    partType: "X", poles: 1, throws: 1, physical: module,
+  }
+  expect(misfits(sw, entry({ kind: "switch", specs: { type: "X", poles: 1, throws: 1 } }))).toEqual([])
+  expect(misfits(sw, entry({ kind: "switch", specs: { type: "X", poles: 2, throws: 1 } })))
+    .toEqual([{ field: "poles", needed: "1", found: "2" }])
+
+  const coil: BomLine = {
+    key: "inductor 4.7mH Y L", placement: "on-board", designators: ["L1"], quantity: 1, kind: "inductor",
+    partType: "Y", henries: 0.0047, physical: { ...module, footprintName: "L" },
+  }
+  expect(misfits(coil, entry({ kind: "inductor", specs: { type: "Y", henries: 0.0047 } }))).toEqual([])
+  expect(misfits(coil, entry({ kind: "inductor", specs: { type: "Y", henries: 0.001 } })))
+    .toEqual([{ field: "henries", needed: "0.0047", found: "0.001" }])
+
+  const ldr: BomLine = {
+    key: "photoresistor Z R_LDR", placement: "on-board", designators: ["R1"], quantity: 1, kind: "photoresistor",
+    partType: "Z", physical: { ...module, footprintName: "R_LDR" },
+  }
+  expect(misfits(ldr, entry({ kind: "photoresistor", specs: { type: "W" } })))
+    .toEqual([{ field: "type", needed: "Z", found: "W" }])
 })
 
 const PANEL_POT_LINE: BomLine = {

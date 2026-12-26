@@ -7,12 +7,17 @@
  *
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md
  */
-import { capacitanceText, resistanceText } from "../../lib/kicad/value-notation.ts"
+import { capacitanceText, inductanceText, resistanceText } from "../../lib/kicad/value-notation.ts"
 import type { BomLine, Physical } from "./types.ts"
 
 /** "emitter" -> "E": a TO-92 pin order as the letters a datasheet pinout uses. */
 function pinLetter(pin: string): string {
   return pin.charAt(0).toUpperCase()
+}
+
+/** "1x20 (20-pin)": rows by pins per row, then the total a datasheet states. */
+function gridText(rows: number, pins: number): string {
+  return `${rows}x${pins / rows} (${pins}-pin)`
 }
 
 function physicalText(physical: Physical): string {
@@ -26,12 +31,28 @@ function physicalText(physical: Physical): string {
     // to get right is that it is NOT an electrolytic.
     case "disc-capacitor":
       return `non-polarised, <= ${physical.maxDiameterMm} mm dia, ${physical.leadSpacingMm} mm leads`
+    case "radial-capacitor":
+      return `non-polarised radial, <= ${physical.maxDiameterMm} mm dia, ${physical.leadSpacingMm} mm leads`
+    case "axial-diode":
+      return `${physical.body} axial, ${physical.leadSpacingMm} mm leads`
     case "to92":
       return `TO-92, ${physical.pinOrder.map(pinLetter).join("-")}`
+    case "to220":
+      return `TO-220-${physical.pins}`
     case "trimmer":
       return `${physical.package} trimmer`
+    // A single-row header keeps the wording it has always had, so a committed BOM.md does
+    // not change; a multi-row one says its rows, which is what tells a 2x2 from a 1x4.
     case "pin-header":
-      return `${physical.pins}-pin ${physical.pitchMm} mm header`
+      return physical.rows === 1
+        ? `${physical.pins}-pin ${physical.pitchMm} mm header`
+        : `${gridText(physical.rows, physical.pins)} ${physical.pitchMm} mm header`
+    case "socket-strip":
+      return `${gridText(physical.rows, physical.pins)} ${physical.pitchMm} mm socket strip`
+    case "test-loop":
+      return "test loop"
+    case "module":
+      return `part for footprint ${physical.footprintName}`
     case "dip":
       return `DIP-${physical.pins}, ${physical.rowSpacingMm} mm rows, ${physical.pitchMm} mm pitch`
     case "panel-pot":
@@ -48,10 +69,12 @@ export function needsText(line: BomLine): string {
   const parts: string[] = []
   if (line.ohms !== undefined) parts.push(resistanceText(line.ohms, line.key))
   if (line.farads !== undefined) parts.push(capacitanceText(line.farads, line.key))
+  if (line.henries !== undefined) parts.push(inductanceText(line.henries, line.key))
   if (line.taper !== undefined) parts.push(line.taper)
   // A trimmer's part type is its package ("RM-065"), already in the physical text: said once.
   const physical = physicalText(line.physical)
   if (line.partType !== undefined && !physical.includes(line.partType)) parts.push(line.partType)
+  if (line.poles !== undefined && line.throws !== undefined) parts.push(`${line.poles}P${line.throws}T`)
   parts.push(physical)
   if (line.minVolts !== undefined) parts.push(`min ${line.minVolts} V`)
   if (line.minWatts !== undefined) parts.push(`min ${wattsText(line.minWatts)} W`)
