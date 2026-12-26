@@ -1,7 +1,7 @@
 import { test, expect } from "bun:test"
 import { circuit } from "../../lib/model/index.ts"
-import { net } from "../../lib/model/types.ts"
-import type { Network } from "../../lib/model/types.ts"
+import { NC, net } from "../../lib/model/types.ts"
+import type { Connection, Network } from "../../lib/model/types.ts"
 import { railBoundResistorWatts } from "../../tools/bom/rail-bound.ts"
 import type { RailBoundPower } from "../../tools/bom/rail-bound.ts"
 import { railBoundMinimumOhms, requiredResistorWatts } from "../../tools/bom/ratings.ts"
@@ -253,4 +253,39 @@ test("a rheostat-wired pot with a volts bound refuses", () => {
   )
   const amps = withBounds({ trim: { amps: 0.001, basis: "a 1 mA bias current" } })
   expect(railBoundResistorWatts(potNetwork("GND"), amps, WHERE).get("trim")).toBeCloseTo(0.001 ** 2 * 10_000, 12)
+})
+
+function potWithEnd(cw: Connection | undefined): Network {
+  const pins: Record<string, Connection> = { ccw: net("VCC"), wiper: net("OUT") }
+  if (cw !== undefined) pins["cw"] = cw
+  return {
+    blocks: [],
+    components: [{
+      id: "trim", kind: "potentiometer",
+      parameters: { ohms: 10_000, taper: { type: "linear" } },
+      pins: {},
+      units: [{ name: "MAIN", pins }],
+    }],
+    ports: { vcc: "VCC", out: "OUT" },
+  }
+}
+
+test("a two-terminal rheostat, one end no-connect, with a volts bound refuses", () => {
+  const bounds = withBounds({ trim: { volts: 12, basis: "the rail across it" } })
+  // ccw to wiper is the only path, and it reaches 0 ohms at one extreme.
+  expect(() => railBoundResistorWatts(potWithEnd(NC), bounds, WHERE)).toThrow(
+    /potentiometer "trim".*not connected.*"amps" bound/,
+  )
+  // An end left off the unit entirely is the same wiring.
+  expect(() => railBoundResistorWatts(potWithEnd(undefined), bounds, WHERE)).toThrow(
+    /potentiometer "trim".*"amps" bound/,
+  )
+  const amps = withBounds({ trim: { amps: 0.001, basis: "a 1 mA bias current" } })
+  expect(railBoundResistorWatts(potWithEnd(NC), amps, WHERE).get("trim")).toBeCloseTo(0.001 ** 2 * 10_000, 12)
+})
+
+test("a pot with all three pins on distinct nets still takes a volts bound", () => {
+  const bounds = withBounds({ trim: { volts: 12, basis: "the rail across its ends" } })
+  expect(railBoundResistorWatts(potWithEnd(net("GND")), { ...bounds, supplies: [{ port: "vcc", volts: 12 }] }, WHERE)
+    .get("trim")).toBeCloseTo(144 / 10_000, 9)
 })

@@ -36,11 +36,12 @@
  * 0 ohms at a taper extreme - is not known here. What IS known is its end-to-end
  * resistance, which carries the whole voltage across the ends whatever the wiper does:
  * a `volts` bound rates a divider-wired pot over it. A pot whose wiper is on one end's
- * net is a rheostat, whose resistance between its terminals reaches 0 ohms, so only a
- * current bound bounds it. A pot with no bound is refused rather than passed over.
+ * net, or with an end not connected, is a rheostat, whose resistance between its
+ * connected terminals reaches 0 ohms, so only a current bound bounds it. A pot with no bound is refused rather than passed over.
  */
 import type { Component, Connection, Network, PotentiometerComponent, ResistorComponent } from "../../lib/model/types.ts"
 import type { SupplyModel } from "../../lib/sim/netlist.ts"
+import { unitPins } from "../../lib/model/kinds.ts"
 import { railBoundMinimumOhms, requiredResistorWatts } from "./ratings.ts"
 
 /**
@@ -215,16 +216,30 @@ function netOf(connection: Connection | undefined): string | undefined {
   return connection !== undefined && connection.kind === "net" ? connection.net : undefined
 }
 
-/** A pot wired as a rheostat: in some unit, the wiper is on the same net as another of
- * its terminals, so the resistance between its terminals reaches 0 ohms. Read from the
- * pins' nets, never from a declared flag. */
-function isRheostatWired(component: PotentiometerComponent): boolean {
-  return component.units.some((unit) => {
+/** The pot's END terminals - its pin vocabulary less the wiper (lib/model/kinds.ts). */
+const POT_ENDS = unitPins("potentiometer").filter((pin) => pin !== "wiper")
+
+/**
+ * Why a pot is wired as a rheostat, or undefined when it is a divider with its whole
+ * track between two connected ends. In some unit either an end is not connected (a
+ * no-connect, or absent), so the only path through the part is wiper to the other end,
+ * or the wiper is on the same net as another terminal. Either way the resistance
+ * between its connected terminals reaches 0 ohms. Read from the pins' nets, never from
+ * a declared flag.
+ */
+function rheostatWiring(component: PotentiometerComponent): string | undefined {
+  for (const unit of component.units) {
     const pins = { ...component.pins, ...unit.pins }
+    const open = POT_ENDS.find((end) => netOf(pins[end]) === undefined)
+    if (open !== undefined) {
+      return `its end "${open}" is not connected, so only the wiper-to-end section carries current`
+    }
     const wiper = netOf(pins["wiper"])
-    if (wiper === undefined) return false
-    return Object.entries(pins).some(([name, connection]) => name !== "wiper" && netOf(connection) === wiper)
-  })
+    if (wiper === undefined) continue
+    const tied = Object.entries(pins).find(([name, connection]) => name !== "wiper" && netOf(connection) === wiper)
+    if (tied !== undefined) return `its wiper is on the same net as "${tied[0]}"`
+  }
+  return undefined
 }
 
 function boundedPotWatts(
@@ -243,10 +258,11 @@ function boundedPotWatts(
         "bomConditions().environment instead).",
     )
   }
-  if ("volts" in bound && isRheostatWired(component)) {
+  const rheostat = "volts" in bound ? rheostatWiring(component) : undefined
+  if ("volts" in bound && rheostat !== undefined) {
     throw new Error(
-      `${where}: potentiometer "${id}" has its wiper on the same net as one of its ends, so it is ` +
-        "a rheostat whose resistance between its terminals reaches 0 ohms, and a voltage bound " +
+      `${where}: potentiometer "${id}" is wired as a rheostat (${rheostat}), so the resistance ` +
+        "between its connected terminals reaches 0 ohms, and a voltage bound " +
         `(${boundText(bound)}; basis: ${bound.basis}) says nothing about its dissipation there. It ` +
         `needs an "amps" bound: declare ${boundPath(id)} = { amps, basis } with the most current ` +
         "through it and the reason.",
