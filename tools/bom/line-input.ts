@@ -175,14 +175,35 @@ export function potentiometerInput(component: PotentiometerComponent): LineInput
 export function packagedPartInput(component: Component, pinNumbers: BoardCircuit["pinNumbers"]): LineInput {
   const footprint = footprintOf(component)
   if (component.kind === "opamp") requiredPartType(component, "an op-amp's type is its identity")
+  const physical = physicalFor(footprint, component, pinNumbers)
+  // A test loop's value field is the NET LABEL it is drawn with ("GND"), which says nothing about
+  // the part: identical loops on different nets are one purchase, so the key carries the part
+  // number (physicalFor has already required one) and not the label.
+  const partType = component.part?.mpn
+  const value = physical.kind === "test-loop" && partType !== undefined ? partType : valueFor(component)
   return {
-    key: lineKey(component.kind, valueFor(component), [], component.part?.mpn, footprintName(footprint)),
-    placement: "on-board", kind: component.kind, partType: component.part?.mpn,
-    physical: physicalFor(footprint, component, pinNumbers),
+    key: lineKey(component.kind, value, [], partType, footprintName(footprint)),
+    placement: "on-board", kind: component.kind, partType, physical,
   }
 }
 
-/** A diode: its type, its body, and a reverse voltage at least the rail (module comment). */
+/** KiCad's zener symbols - `D_Zener`, `D_Zener_Small` and the rest of the family - matched by the
+ * symbol's NAME in any library, never by its library. */
+const ZENER_SYMBOL = /^D_Zener(?:_|$)/
+
+function isZener(component: Component): boolean {
+  const symbol = component.part?.symbol
+  if (symbol === undefined) return false
+  const colon = symbol.indexOf(":")
+  return ZENER_SYMBOL.test(colon === -1 ? symbol : symbol.slice(colon + 1))
+}
+
+/**
+ * A diode: its type, its body, and a reverse voltage at least the rail (module comment) - EXCEPT
+ * a zener (controller ruling, 2026-12-25), which conducts in reverse by design: its zener voltage
+ * is part of its type, matched through `specs.type`, so it has no rail requirement. A diode with
+ * no `part.symbol` keeps the rail rule, which is the conservative case.
+ */
 export function diodeInput(
   component: Component, pinNumbers: BoardCircuit["pinNumbers"], highestRailVolts: number,
 ): LineInput {
@@ -194,7 +215,7 @@ export function diodeInput(
     key: lineKey(component.kind, valueFor(component), [], partType, footprintName(footprint)),
     placement: "on-board", kind: component.kind, partType,
     physical: physicalFor(footprint, component, pinNumbers),
-    minVolts: highestRailVolts,
+    ...(isZener(component) ? {} : { minVolts: highestRailVolts }),
   }
 }
 

@@ -211,16 +211,14 @@ test("TO-220 footprints parse their pin count; an unknown mounting refuses", () 
   expect(() => physicalFor(sideways, part("ic", sideways), {})).toThrow(/TO-220-3_Horizontal_TabSideways/)
 })
 
-test("a TO-92 ic takes its pin order from PIN_NUMBERS for its own kind", () => {
+test("a TO-92 ic with no PIN_NUMBERS is matched by type: its order code fixes its pinout", () => {
   const to92 = "Package_TO_SOT_THT:TO-92_Inline"
-  const fet = part("ic", to92, "TN0702N3-G")
-  expect(physicalFor(to92, fet, { ic: { "1": "1", "2": "2", "3": "3" } }))
-    .toEqual({ kind: "to92", pinOrder: ["1", "2", "3"] })
+  expect(physicalFor(to92, part("ic", to92, "TN0702N3-G"), {})).toEqual({ kind: "to92-by-type" })
 })
 
-test("a TO-92 ic with no PIN_NUMBERS for its kind refuses naming the fix, even when bjt pins are declared", () => {
+test("a TO-92 ic the circuit names no part type for refuses, naming part.mpn", () => {
   const to92 = "Package_TO_SOT_THT:TO-92_Inline"
-  expect(() => physicalFor(to92, part("ic", to92, "TN0702N3-G"), BJT_PIN_NUMBERS)).toThrow(/PIN_NUMBERS\["ic"\]/)
+  expect(() => physicalFor(to92, part("ic", to92), {})).toThrow(/part\.mpn/)
 })
 
 test("relay and DC-DC converter footprints are modules named by the circuit's part number", () => {

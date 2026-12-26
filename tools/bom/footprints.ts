@@ -10,13 +10,17 @@
  * dropped before any pattern is tried. Nothing here names a circuit, a board or
  * a library (the plan's Global Constraints).
  *
- * TO-92 PIN ORDER. Controller ruling: it comes from the circuit module's
- * PIN_NUMBERS for the part's OWN kind ("bjt" for a transistor, "ic" for a
- * TO-92 part modelled as an ic), as carried on BoardCircuit.pinNumbers - pin
+ * TO-92 PIN ORDER, FOR A BJT ONLY. Controller ruling: it comes from the circuit
+ * module's PIN_NUMBERS["bjt"], as carried on BoardCircuit.pinNumbers - pin
  * number to pin name, sorted by pin number (e.g. 1 emitter, 2 base, 3
- * collector). A board that declares none for that kind is refused, naming the
- * fix, rather than assuming the 2N3904's E-B-C order for a part that might not
- * share it.
+ * collector). A board that declares none is refused, naming the fix, rather
+ * than assuming the 2N3904's E-B-C order for a part that might not share it.
+ *
+ * A TO-92 PART OF ANY OTHER KIND (controller ruling, 2026-12-25, overriding an
+ * earlier one that asked PIN_NUMBERS for its own kind): its pin assignment is
+ * fixed by its order code, which the circuit names in `part.mpn`, so it is
+ * `to92-by-type` - matched on `specs.type`, no pinout compared, and refused
+ * when the circuit names no part.
  *
  * NOTHING TO BUY. `NO_PART_FOOTPRINTS` names footprints that are features of the
  * board itself - a bare plated pad - so there is no part to buy. They are not
@@ -113,15 +117,16 @@ function parseMm(text: string, footprint: string, what: string): number {
   return value
 }
 
-/** Pin number (as PIN_NUMBERS spells it) -> pin name, for the component's kind, sorted ascending by pin number. */
+/** Pin number (as PIN_NUMBERS spells it) -> pin name, for a bjt, sorted ascending by pin number. */
 function to92PinOrder(component: Component, pinNumbers: PinNumbers): readonly string[] {
-  const kind = component.kind
+  const kind = "bjt"
   const kindPins = pinNumbers[kind]
   if (kindPins === undefined || Object.keys(kindPins).length === 0) {
     throw new Error(
       `component "${component.id}" uses the TO-92 footprint, but the circuit declares no ` +
-        `PIN_NUMBERS["${kind}"], so its pin order (which lead is which) is unknown. Add ` +
-        `PIN_NUMBERS["${kind}"] (canonical pin name -> footprint pin number) to the circuit module.`,
+        'PIN_NUMBERS["bjt"], so its pin order (which lead is emitter, base or collector) is ' +
+        'unknown. Add PIN_NUMBERS["bjt"] (canonical pin name -> footprint pin number) to the ' +
+        "circuit module.",
     )
   }
   const nameByNumber = new Map<string, string>()
@@ -226,7 +231,9 @@ export function physicalFor(footprint: string, component: Component, pinNumbers:
     )
   }
   if (name === TO92_INLINE) {
-    return { kind: "to92", pinOrder: to92PinOrder(component, pinNumbers) }
+    if (component.kind === "bjt") return { kind: "to92", pinOrder: to92PinOrder(component, pinNumbers) }
+    requireNamedPart(component, footprint, "TO-92 part whose pinout its order code fixes")
+    return { kind: "to92-by-type" }
   }
   if (name === TRIMMER_RM065) {
     return { kind: "trimmer", package: "RM-065" }

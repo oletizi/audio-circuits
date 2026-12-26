@@ -90,6 +90,9 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
   } else if (physical.kind === "to92") {
     push(checkEqual("package", "TO-92", specs.package))
     push(checkPinout(physical.pinOrder, specs.pinout))
+  } else if (physical.kind === "to92-by-type") {
+    // The package, and the type (TYPE_BINDING_PHYSICALS below); the order code fixes the pinout.
+    push(checkEqual("package", "TO-92", specs.package))
   } else if (physical.kind === "to220") {
     push(checkEqual("package", "TO-220", specs.package))
     push(checkEqual("pins", physical.pins, specs.pins))
@@ -121,7 +124,7 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
  */
 const TYPE_BINDING_KINDS: ReadonlySet<string> = new Set(["bjt", "diode", "opamp", "ic", "photoresistor"])
 /** Footprints that fix no part by themselves: whatever the line's kind, its type is the match. */
-const TYPE_BINDING_PHYSICALS: ReadonlySet<string> = new Set(["module", "test-loop"])
+const TYPE_BINDING_PHYSICALS: ReadonlySet<string> = new Set(["module", "test-loop", "to92-by-type"])
 
 export function misfits(line: BomLine, entry: CatalogEntry): readonly Misfit[] {
   if (entry.kind !== line.kind) {

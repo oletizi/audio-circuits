@@ -31,8 +31,13 @@ export type Physical =
   /** An axial diode body. Its leads are bent to the footprint's pitch on the bench, so - as for
    * an axial resistor - only the body binds a part; `leadSpacingMm` is carried for the reader. */
   | { readonly kind: "axial-diode"; readonly body: "DO-35" | "DO-41"; readonly leadSpacingMm: number }
-  /** `pinOrder`: pin names sorted by footprint pin number, from PIN_NUMBERS for the part's own kind. */
+  /** A TO-92 TRANSISTOR (kind bjt). `pinOrder`: pin names sorted by footprint pin number, from
+   * PIN_NUMBERS["bjt"], compared with the entry's datasheet pinout. */
   | { readonly kind: "to92"; readonly pinOrder: readonly string[] }
+  /** A TO-92 part of any other kind (a MOSFET modelled as an ic, say): its pin assignment is fixed
+   * by its order code, which the circuit names (`part.mpn`), so the line is matched on
+   * `specs.type` and no pinout is compared - the same principle as `module`. */
+  | { readonly kind: "to92-by-type" }
   | { readonly kind: "to220"; readonly pins: number }
   | { readonly kind: "trimmer"; readonly package: "RM-065" }
   /** `pins` is the TOTAL count (rows x pins per row), which is how a datasheet states it. */

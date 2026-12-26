@@ -287,7 +287,7 @@ test("diode, opamp, ic (TO-220, TO-92, relay, DC-DC), switch, inductor and photo
     switchPart("tap_switch", ["released", "pressed"], { released: [], pressed: [["1", "2"]] }),
     inductor("filter_inductor", 0.0047),
     photoresistor("gain_cell", "NSL-19M51"),
-  ], { ic: { "1": "1", "2": "2", "3": "3" } })
+  ])
 
   const lines = deriveNeeds(circuit, 12, new Map())
   expect(lines.map((line) => line.key).sort()).toEqual([
@@ -303,7 +303,7 @@ test("diode, opamp, ic (TO-220, TO-92, relay, DC-DC), switch, inductor and photo
   ])
   const byKey = new Map(lines.map((line) => [line.key, line]))
   expect(byKey.get("ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown")?.physical).toEqual({ kind: "to220", pins: 3 })
-  expect(byKey.get("ic TN0702N3-G TO-92_Inline")?.physical).toEqual({ kind: "to92", pinOrder: ["1", "2", "3"] })
+  expect(byKey.get("ic TN0702N3-G TO-92_Inline")?.physical).toEqual({ kind: "to92-by-type" })
   expect(byKey.get("ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y")?.physical)
     .toEqual({ kind: "module", footprintName: "Relay_DPDT_Omron_G6K-2P-Y" })
   expect(byKey.get("opamp TLC2272ACP DIP-8_W7.62mm")).toMatchObject({
@@ -405,4 +405,52 @@ test("a photoresistor is bought by part type: no ohms on the line, and no part t
   expect(line?.ohms).toBeUndefined()
   expect(() => deriveNeeds(boardOf([photoresistor("gain_cell", undefined)]), 12, new Map()))
     .toThrow(/"gain_cell"[\s\S]*part\.mpn/)
+})
+
+test("a TO-92 ic with no PIN_NUMBERS derives a line matched on type, with no pinout compared", () => {
+  const [line] = deriveNeeds(boardOf([packaged("bypass_fet", "ic", "Package_TO_SOT_THT:TO-92_Inline", "TN0702N3-G")]), 12, new Map())
+  expect(line).toMatchObject({ kind: "ic", partType: "TN0702N3-G", physical: { kind: "to92-by-type" } })
+  if (line === undefined) return
+  const fet = (specs: CatalogEntry["specs"]): CatalogEntry => ({
+    id: "fet", kind: "ic", description: "N-MOSFET", specs, evidence: [], why: "test", stock: false, sources: [],
+  })
+  expect(misfits(line, fet({ type: "TN0702N3-G", package: "TO-92" }))).toEqual([])
+  expect(misfits(line, fet({ type: "LP0701N3-G", package: "TO-92" })))
+    .toEqual([{ field: "type", needed: "TN0702N3-G", found: "LP0701N3-G" }])
+})
+
+test("a bjt with no PIN_NUMBERS[\"bjt\"] still refuses", () => {
+  expect(() => deriveNeeds(boardOf([bjt("gain_transistor")]), 12, new Map())).toThrow(/PIN_NUMBERS\["bjt"\]/)
+})
+
+function zener(id: string, symbol: string | undefined): Component {
+  const base = axialDiode(id, "1N5242B")
+  return { ...base, part: { ...base.part, ...(symbol !== undefined ? { symbol } : {}) } }
+}
+
+test("a zener (a D_Zener symbol, in any library) has no rail reverse-voltage requirement", () => {
+  for (const symbol of ["Device:D_Zener", "SomeLib:D_Zener_Small"]) {
+    const [line] = deriveNeeds(boardOf([zener("bias_zener", symbol)]), 12, new Map())
+    expect(line).toMatchObject({ kind: "diode", partType: "1N5242B" })
+    expect(line?.minVolts).toBeUndefined()
+  }
+})
+
+test("every other diode keeps the rail rule, including one with no symbol", () => {
+  for (const symbol of ["Diode:1N4148", undefined]) {
+    const [line] = deriveNeeds(boardOf([zener("clamp", symbol)]), 12, new Map())
+    expect(line?.minVolts).toBe(12)
+  }
+})
+
+test("two test loops with different net labels, the same footprint and part, are one line of quantity 2", () => {
+  const loop = (id: string, label: string): Component => {
+    const base = packaged(id, "connector", "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm", "5001", ["1"])
+    return { ...base, part: { ...base.part, value: label } }
+  }
+  const lines = deriveNeeds(boardOf([loop("tp_gnd", "GND"), loop("tp_va", "VA")]), 12, new Map())
+  expect(lines).toHaveLength(1)
+  expect(lines[0]).toMatchObject({
+    key: "connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm", quantity: 2, designators: ["X1", "X2"],
+  })
 })
